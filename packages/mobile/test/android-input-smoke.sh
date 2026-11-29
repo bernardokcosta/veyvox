@@ -6,7 +6,7 @@ temporary=$(mktemp -d)
 node packages/mobile/test/android-input-fixture.mjs "$temporary/login" >"$temporary/port" &
 fixture=$!
 trap 'kill "$fixture" 2>/dev/null || true' EXIT
-trap 'adb logcat -d -t 250 | grep -E "AndroidRuntime|Veyvox|RustStdoutStderr|FATAL EXCEPTION" || true; adb exec-out screencap -p > "${RUNNER_TEMP:-/tmp}/veyvox-android-input.png" || true' ERR
+trap 'echo "Android input smoke failed at line $LINENO: $BASH_COMMAND" >&2; adb logcat -d -t 250 | grep -E "AndroidRuntime|Veyvox|RustStdoutStderr|FATAL EXCEPTION" || true; adb exec-out screencap -p > "${RUNNER_TEMP:-/tmp}/veyvox-android-input.png" || true' ERR
 
 for _ in {1..20}; do
   if [[ -s "$temporary/port" ]]; then break; fi
@@ -29,9 +29,9 @@ dump_window() {
   adb shell cat /sdcard/veyvox-window.xml
 }
 
-tap_onboarding_control() {
-  # Rust renders on a native surface. Detect the field or primary button in
-  # that surface independently of Android system bars and viewport height.
+tap_rendered_control() {
+  # Rust renders on a native surface. Find the control by its fill along a
+  # vertical scan line clear of the label, within the expected screen region.
   local point x y
   for _ in {1..6}; do
     adb exec-out screencap >"$temporary/screen.rgba"
@@ -41,10 +41,10 @@ import pathlib, struct, sys
 data = pathlib.Path(sys.argv[1]).read_bytes()
 width, height, _ = struct.unpack_from("<III", data)
 start = len(data) - width * height * 4
-red, green, blue, index = map(int, sys.argv[2:])
-x = width * 2 // 5
+red, green, blue, index, column, top, bottom = map(int, sys.argv[2:])
+x = width * column // 100
 groups = []
-for y in range(height):
+for y in range(height * top // 100, height * bottom // 100):
     offset = start + (y * width + x) * 4
     if all(abs(a - b) <= 3 for a, b in zip(data[offset:offset+3], (red, green, blue))):
         if groups and groups[-1][-1] + 1 == y:
@@ -64,12 +64,24 @@ PY
     fi
     sleep 0.5
   done
-  echo 'Did not find the expected onboarding control' >&2
+  echo "Did not find the expected rendered control ($*)" >&2
   return 1
 }
 
+tap_onboarding_control() {
+  tap_rendered_control "$@" 40 0 100
+}
+
 expect_editor() {
-  dump_window | grep -F "content-desc=\"$1\"" | grep -q 'class="android.widget.EditText"'
+  dump_window | python3 -c '
+import sys, xml.etree.ElementTree as xml
+assert any(
+    node.get("content-desc") == sys.argv[1]
+    and node.get("class") == "android.widget.EditText"
+    and node.get("focused") == "true"
+    for node in xml.fromstring(sys.stdin.read()).iter("node")
+), f"Expected a visible, focused EditText for {sys.argv[1]}"
+' "$1"
 }
 
 confirm_editor() {
@@ -121,14 +133,14 @@ done
 cat "$temporary/login"
 sleep 1
 
-# The third bottom tab is You. Friends is the second action below the
-# non-admin profile, and the entry is on the top row of the Friends screen.
-adb shell input tap 668 1216
-adb shell input tap 400 146
-adb shell input tap 90 85
+# The left-aligned third bottom tab is You. Friends is the second action
+# below the non-admin profile; the field is the first dark input in Friends.
+tap_rendered_control 60 60 60 0 34 95 100
+tap_rendered_control 60 60 60 1 40 0 20
+tap_rendered_control 10 10 10 0 16 0 12
 expect_editor 'Username'
 adb shell input text smoke_friend
 confirm_editor
-adb shell input tap 90 85
+tap_rendered_control 10 10 10 0 16 0 12
 dump_window | grep -qF 'text="smoke_friend"'
 echo 'Confirmed server, username, password and a post-login input through Android and Rust'

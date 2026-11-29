@@ -18,10 +18,13 @@ let testDb: ReturnType<typeof drizzle<typeof schema>>;
 let app: FastifyInstance;
 let currentUserId = 'owner';
 const sendToSpace = vi.fn();
+const permissionMuted = vi.fn(() => false);
+const getAllRooms = vi.fn(() => new Map());
 vi.mock('../db/index.js', () => ({ getDb: () => testDb, getRawDb: () => sqlite, schema }));
 vi.mock('../utils/auth.js', () => ({ authenticate: async (req: { userId?: string }) => { req.userId = currentUserId; } }));
 vi.mock('../ws/handler.js', () => ({ connectionManager: {
-  announceSpaceAccessChange: vi.fn(), sendToSpace: (...args: unknown[]) => sendToSpace(...args), getAllRooms: () => new Map(),
+  announceSpaceAccessChange: vi.fn(), sendToSpace: (...args: unknown[]) => sendToSpace(...args), getAllRooms: () => getAllRooms(),
+  isBotSeat: () => false, isPermissionMuted: () => permissionMuted(), setPermissionMuted: vi.fn(),
 } }));
 
 beforeEach(async () => {
@@ -34,6 +37,8 @@ beforeEach(async () => {
   testDb = drizzle(sqlite, { schema });
   currentUserId = 'owner';
   sendToSpace.mockClear();
+  permissionMuted.mockReset();
+  getAllRooms.mockReset();
   for (const id of ['owner', 'manager', 'member']) {
     testDb.insert(schema.users).values({ id, username: id, passwordHash: 'x', createdAt: 1 }).run();
   }
@@ -129,8 +134,10 @@ describe('space AFK settings', () => {
       identity: 'owner:owner', permission: { canSubscribe: true, canPublish: true },
       tracks: [{ source: TrackSource.MICROPHONE, sid: 'TR_fixture', muted: false }],
     }];
-    const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
-      Response.json(String(input).endsWith('/ListParticipants') ? { participants } : {}));
+    const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith('/ListRooms')) return Response.json({ rooms: [{ name: 'voice' }] });
+      return Response.json(String(input).endsWith('/ListParticipants') ? { participants } : {});
+    });
     const bodies = (method: string) => requests.mock.calls
       .filter(([input]) => String(input) === `http://127.0.0.1:7880/twirp/livekit.RoomService/${method}`)
       .map(([, options]) => JSON.parse(String(options?.body)));
@@ -158,14 +165,67 @@ describe('space AFK settings', () => {
     Object.assign(config.livekit, {
       url: 'wss://voice.example.invalid/livekit/', apiKey: 'fixture', apiSecret: 'fixture',
     });
-    const requests = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"participants":[]}'));
+    const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+      Response.json(String(input).endsWith('/ListRooms') ? { rooms: [{ name: 'voice' }] } : { participants: [] }));
     try {
       expect((await patch({ afkChannelId: 'voice' })).statusCode).toBe(200);
-      expect(String(requests.mock.calls[0]?.[0])).toBe(
+      expect(requests.mock.calls.map(([url]) => String(url))).toEqual([
+        'https://voice.example.invalid/livekit/twirp/livekit.RoomService/ListRooms',
         'https://voice.example.invalid/livekit/twirp/livekit.RoomService/ListParticipants',
-      );
+      ]);
     } finally {
       Object.assign(config.livekit, previous);
     }
+  });
+
+  it('retries both active rooms after a partial failure applying the AFK change', async () => {
+    const previous = { ...config.livekit };
+    Object.assign(config.livekit, { url: 'ws://127.0.0.1:7880', apiKey: 'fixture', apiSecret: 'fixture' });
+    testDb.insert(schema.channels).values({ id: 'other-voice', spaceId: 'space', name: 'other-voice', type: 'voice', createdAt: 1 }).run();
+    testDb.update(schema.spaces).set({ afkChannelId: 'other-voice' }).where(eq(schema.spaces.id, 'space')).run();
+    const applied = new Map([
+      ['voice', [TrackSource.MICROPHONE]],
+      ['other-voice', [TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO]],
+    ]);
+    let failRestore = true;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, options) => {
+      const body = JSON.parse(String(options?.body));
+      switch (new URL(String(input)).pathname.split('/').at(-1)) {
+        case 'ListRooms': return Response.json({ rooms: body.names.map((name: string) => ({ name })) });
+        case 'ListParticipants': return Response.json({ participants: [{
+          identity: 'owner:owner', permission: { canPublish: true, canPublishSources: applied.get(body.room) },
+        }] });
+        case 'UpdateParticipant':
+          if (body.room === 'other-voice' && failRestore) return Response.json({ code: 'unavailable' }, { status: 503 });
+          applied.set(body.room, body.permission.canPublishSources.map((source: keyof typeof TrackSource) => TrackSource[source]));
+          return Response.json({});
+        default: throw new Error('Unexpected RoomService request');
+      }
+    });
+    try {
+      expect((await patch({ afkChannelId: 'voice' })).statusCode).toBe(503);
+      expect(applied.get('voice')).not.toContain(TrackSource.MICROPHONE);
+      expect(applied.get('other-voice')).not.toContain(TrackSource.MICROPHONE);
+
+      failRestore = false;
+      expect((await patch({ afkChannelId: 'voice' })).statusCode).toBe(200);
+      expect(applied.get('voice')).not.toContain(TrackSource.MICROPHONE);
+      expect(applied.get('other-voice')).toContain(TrackSource.MICROPHONE);
+    } finally {
+      Object.assign(config.livekit, previous);
+    }
+  });
+
+  it('announces the updated AFK setting before users rebroadcast their unmuted status', async () => {
+    testDb.update(schema.spaces).set({ afkChannelId: 'voice' }).where(eq(schema.spaces.id, 'space')).run();
+    permissionMuted.mockReturnValue(true);
+    getAllRooms.mockReturnValue(new Map([['voice', {
+      roomType: 'space', metadata: { spaceId: 'space' }, participants: new Set(['owner']),
+    }]]));
+    expect((await patch({ afkChannelId: null })).statusCode).toBe(200);
+    expect(sendToSpace.mock.calls.map(([, event]) => event)).toMatchObject([
+      { type: 'space_updated', space: { afkChannelId: null } },
+      { type: 'voice_permission_muted', spaceId: 'space', userId: 'owner', muted: false },
+    ]);
   });
 });

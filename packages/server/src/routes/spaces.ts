@@ -648,24 +648,30 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
     }
 
     let result = updated;
-    if (updated.afkChannelId !== server.afkChannelId) {
+    let mediaSyncFailed = false;
+    if (afkChannelId !== undefined) {
+      const voiceChannels = db.select({ id: schema.channels.id }).from(schema.channels)
+        .where(and(eq(schema.channels.spaceId, id), eq(schema.channels.type, 'voice'))).all();
       try {
-        await refreshAfkGrants(id, [server.afkChannelId, updated.afkChannelId]);
+        await refreshAfkGrants(id, voiceChannels.map((channel) => channel.id));
       } catch (error) {
+        mediaSyncFailed = true;
         request.log.warn({ error, spaceId: id }, 'Could not refresh active LiveKit grants after an AFK change');
       }
       const current = db.select().from(schema.spaces).where(eq(schema.spaces.id, id)).get();
       if (!current) return sendError(reply, 404, 'space_not_found');
+      if (current.afkChannelId !== afkChannelId) return sendError(reply, 409, 'space_update_failed');
       result = current;
-      checkVoicePermissions(id);
     }
     const spaceData = rowToSpace(result);
-    // Broadcast after updating media grants: otherwise another client can try
-    // to resume its microphone before the SFU allows publishing again.
+    // Announce the saved setting before a permission event can make clients
+    // rebroadcast their effective status using the previous AFK designation.
     connectionManager.sendToSpace(id, {
       type: 'space_updated',
       space: spaceData,
     });
+    if (afkChannelId !== undefined) checkVoicePermissions(id);
+    if (mediaSyncFailed) return sendError(reply, 503, 'space_update_failed');
 
     return reply.code(200).send(spaceData);
   });

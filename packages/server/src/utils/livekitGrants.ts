@@ -17,7 +17,7 @@ async function finishUpdates(updates: Promise<void>[]): Promise<void> {
   if (failure) throw failure.reason;
 }
 
-type RoomServiceMethod = 'ListParticipants' | 'UpdateParticipant' | 'MutePublishedTrack';
+type RoomServiceMethod = 'ListRooms' | 'ListParticipants' | 'UpdateParticipant' | 'MutePublishedTrack';
 
 async function callRoomService(url: string, jwt: string, method: RoomServiceMethod, body: object): Promise<Response | null> {
   // The SDK resolves Twirp URLs from the origin, dropping a deployment's
@@ -42,12 +42,20 @@ async function callRoomService(url: string, jwt: string, method: RoomServiceMeth
 }
 
 /** Apply the current room policy to existing SFU participants as well as to new tokens. */
-export function refreshAfkGrants(spaceId: string, channels: readonly (string | null)[]): Promise<void> {
+export function refreshAfkGrants(spaceId: string, channelIds: string[]): Promise<void> {
   const { url, apiKey, apiSecret } = config.livekit;
-  if (!url || !apiKey || !apiSecret) return Promise.resolve();
+  if (!url || !apiKey || !apiSecret || channelIds.length === 0) return Promise.resolve();
   const previous = pendingUpdates.get(spaceId) ?? Promise.resolve();
   const current = previous.catch(() => {}).then(async () => {
-    await finishUpdates(channels.filter((channelId): channelId is string => channelId !== null).map(async (channelId) => {
+    // Discover the active rooms on every explicit save. A retry may no longer
+    // know the old AFK id, even though that room still needs its grant restored.
+    const listToken = new AccessToken(apiKey, apiSecret, { ttl: '30s' });
+    listToken.addGrant({ roomList: true });
+    const listed = await callRoomService(url, await listToken.toJwt(), 'ListRooms', { names: channelIds });
+    if (!listed) throw new Error('LiveKit RoomService/ListRooms was not found');
+    const { rooms = [] } = await listed.json() as { rooms?: { name: string }[] };
+    const activeNames = new Set(rooms.map(({ name }) => name));
+    await finishUpdates(channelIds.filter((channelId) => activeNames.has(channelId)).map(async (channelId) => {
       const token = new AccessToken(apiKey, apiSecret, { ttl: '30s' });
       token.addGrant({ roomAdmin: true, room: channelId });
       const jwt = await token.toJwt();
@@ -59,13 +67,18 @@ export function refreshAfkGrants(spaceId: string, channels: readonly (string | n
         const userId = identity.split(':', 1)[0];
         if (!userId || !permission) return;
         const sources = voicePublishSources(computePermissions(userId, spaceId, channelId));
-        permission.canPublish = sources.length > 0;
-        permission.canPublishSources = sources;
-        const updated = await callRoomService(url, jwt, 'UpdateParticipant', {
-          room: channelId, identity, permission: permission.toJson(),
-        });
-        await updated?.body?.cancel();
-        if (updated && !sources.includes(TrackSource.MICROPHONE)) {
+        const canPublish = sources.length > 0;
+        if (permission.canPublish !== canPublish || permission.canPublishSources.length !== sources.length
+          || sources.some((source) => !permission.canPublishSources.includes(source))) {
+          permission.canPublish = canPublish;
+          permission.canPublishSources = sources;
+          const updated = await callRoomService(url, jwt, 'UpdateParticipant', {
+            room: channelId, identity, permission: permission.toJson(),
+          });
+          if (!updated) return;
+          await updated.body?.cancel();
+        }
+        if (!sources.includes(TrackSource.MICROPHONE)) {
           await finishUpdates(tracks.filter((track) => track.source === TrackSource.MICROPHONE && !track.muted)
             .map(async (track) => {
               const muted = await callRoomService(url, jwt, 'MutePublishedTrack', {
