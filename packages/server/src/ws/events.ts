@@ -35,7 +35,7 @@ export function checkVoicePermissions(spaceId: string): void {
 
     for (const userId of room.participants) {
       const perms = computePermissions(userId, spaceId, roomId);
-      const canSpeak = (perms & PermissionBits.SPEAK) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
+      const canSpeak = (perms & PermissionBits.SPEAK) !== 0n;
       const shouldMute = !canSpeak;
 
       // A bot seat is judged per channel: another seat of the same bot, in a
@@ -587,7 +587,7 @@ function handleBotVoiceJoin(event: Record<string, unknown>, userId: string): voi
 
   // A bot has no SPEAK-less listener mode of its own: a role without SPEAK mutes it like anyone.
   const perms = computePermissions(userId, spaceId, channelId);
-  const canSpeak = (perms & PermissionBits.SPEAK) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
+  const canSpeak = (perms & PermissionBits.SPEAK) !== 0n;
   // Kept per seat: muted here says nothing about the bot's other channels.
   connectionManager.setBotSeatPermissionMuted(channelId, userId, !canSpeak);
   if (!canSpeak) {
@@ -793,7 +793,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
     // Re-check permission mute on re-registration
     {
       const perms = computePermissions(userId, spaceId, channelId);
-      const canSpeak = (perms & PermissionBits.SPEAK) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
+      const canSpeak = (perms & PermissionBits.SPEAK) !== 0n;
       const shouldPermMute = !canSpeak;
       connectionManager.setPermissionMuted(spaceId, userId, shouldPermMute);
       if (shouldPermMute) {
@@ -896,7 +896,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
   // Check SPEAK permission and apply permission mute if needed
   {
     const perms = computePermissions(userId, spaceId, channelId);
-    const canSpeak = (perms & PermissionBits.SPEAK) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
+    const canSpeak = (perms & PermissionBits.SPEAK) !== 0n;
     if (!canSpeak) {
       connectionManager.setPermissionMuted(spaceId, userId, true);
       connectionManager.sendToSpace(spaceId, {
@@ -1862,60 +1862,37 @@ function handleVoiceMove(event: Record<string, unknown>, userId: string): void {
     connectionManager.sendToUser(userId, { type: 'error', message: 'User is already in that channel' });
     return;
   }
+  const targetPermissions = computePermissions(targetUserId, meta.spaceId, targetChannelId);
+  if ((targetPermissions & (PermissionBits.VIEW_CHANNEL | PermissionBits.CONNECT)) !== (PermissionBits.VIEW_CHANNEL | PermissionBits.CONNECT)) {
+    connectionManager.sendToUser(userId, { type: 'error', message: 'Target user cannot connect to that channel' });
+    return;
+  }
 
   const oldChannelId = currentRoom.roomId;
-
-  // Leave current room
-  connectionManager.leaveRoom(oldChannelId, targetUserId);
-
-  // Broadcast leave from old channel
-  connectionManager.sendToSpace(meta.spaceId, {
-    type: 'voice_state_update',
-    channelId: oldChannelId,
-    userId: targetUserId,
-    action: 'leave',
-  });
-
-  // Lazy-create target room and join
   connectionManager.createRoom(targetChannelId, 'space', { type: 'space', spaceId: meta.spaceId });
-  connectionManager.joinRoom(targetChannelId, targetUserId);
-
-  // Read the room after the join: an empty voice channel has no room at all
-  // (leaveRoom tears space rooms down when the last participant leaves), so
-  // looking it up any earlier reports no duration for the channel this move
-  // just occupied.
-  const targetRoom = connectionManager.getRoom(targetChannelId);
-
-  // Broadcast join to new channel
-  connectionManager.sendToSpace(meta.spaceId, {
-    type: 'voice_state_update',
-    channelId: targetChannelId,
-    userId: targetUserId,
-    action: 'join',
-    channelElapsedSeconds: targetRoom ? getVoiceRoomElapsedSeconds(targetRoom) : undefined,
+  const targetRoom = connectionManager.joinRoom(targetChannelId, targetUserId);
+  if (!targetRoom) return;
+  const permissionMuted = (targetPermissions & PermissionBits.SPEAK) === 0n;
+  connectionManager.setPermissionMuted(meta.spaceId, targetUserId, permissionMuted);
+  const status = connectionManager.getVoiceUserStatus(targetUserId);
+  if (status) {
+    connectionManager.setVoiceUserStatus(
+      targetUserId, permissionMuted || status.isMuted, status.isDeafened, false, false,
+    );
+  }
+  connectionManager.sendVoiceRosterMove(meta.spaceId, {
+    type: 'voice_roster_move', spaceId: meta.spaceId, oldChannelId, newChannelId: targetChannelId, userId: targetUserId,
+    channelElapsedSeconds: getVoiceRoomElapsedSeconds(targetRoom),
+    permissionMuted,
   });
 
-  // Notify the moved user so they reconnect to LiveKit
-  connectionManager.sendToUser(targetUserId, {
+  const voiceSocket = connectionManager.getVoiceWs(targetUserId);
+  if (voiceSocket) connectionManager.sendToWs(voiceSocket, {
     type: 'voice_moved',
     userId: targetUserId,
     oldChannelId,
     newChannelId: targetChannelId,
   });
-
-  // Preserve voice user status during move
-  const status = connectionManager.getVoiceUserStatus(targetUserId);
-  if (status) {
-    connectionManager.sendToRoom(targetChannelId, {
-      type: 'voice_status_update',
-      userId: targetUserId,
-      channelId: targetChannelId,
-      isMuted: status.isMuted,
-      isDeafened: status.isDeafened,
-      isCameraOn: status.isCameraOn,
-      isScreenSharing: status.isScreenSharing,
-    });
-  }
 }
 
 /** A moderator takes a bot out of one voice channel; its other seats stay. */

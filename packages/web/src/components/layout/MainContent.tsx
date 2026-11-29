@@ -80,6 +80,7 @@ export function MainContent() {
   const openModal = useUIStore((s) => s.openModal);
 
   const voiceContainerRef = useRef<HTMLDivElement>(null);
+  const videoFilterRef = useRef<HTMLButtonElement>(null);
   // Fullscreen chrome is revealed by pointer movement and hidden once the
   // pointer goes still. It cannot be `group-hover`: fullscreen makes this
   // container the whole viewport, so hover is true wherever the pointer is
@@ -290,8 +291,8 @@ export function MainContent() {
 
           <div className="flex-1 flex overflow-hidden min-h-0">
             <div className={`flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
-              <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} />
-              <VoiceControlBar revealed={chromeRevealed} />
+              <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} />
+              <VoiceControlBar revealed={chromeRevealed} videoFilterRef={videoFilterRef} />
             </div>
             {voiceChatOpen && !voiceFullscreen && (
               <VoiceChatPanel channelId={currentChannelId} channelName={`@${dmName}`} />
@@ -521,8 +522,8 @@ export function MainContent() {
 
         <div className="flex-1 flex overflow-hidden min-h-0">
           <div className={`flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
-            <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} />
-            <VoiceControlBar revealed={chromeRevealed} />
+            <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} />
+            <VoiceControlBar revealed={chromeRevealed} videoFilterRef={videoFilterRef} />
           </div>
           {voiceChatOpen && !voiceFullscreen && (
             <VoiceChatPanel channelId={currentChannelId} channelName={channel.name} />

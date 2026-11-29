@@ -19,6 +19,7 @@ import { GamesButton } from '../games/GamesButton';
 import { deriveGridTiles } from '../../hooks/useLiveKit';
 import { VideoOnlyToggle } from '../voice/VideoOnlyToggle';
 import { requestMicPermission } from '../../utils/voice';
+import { isAfkVoiceChannel } from '../../utils/afkMove';
 
 /**
  * Full-screen mobile voice/video call view.
@@ -38,9 +39,10 @@ export function MobileVoiceFullScreen() {
   const { t } = useTranslation(['voice', 'common']);
   const popMobileScreen = useUIStore((s) => s.popMobileScreen);
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
+  const videoFilterRef = useRef<HTMLButtonElement>(null);
 
   const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
-  const isMuted = useVoiceStore((s) => s.isMuted);
+  const selfMuted = useVoiceStore((s) => s.isMuted);
   const isDeafened = useVoiceStore((s) => s.isDeafened);
   const isCameraOn = useVoiceStore((s) => s.isCameraOn);
   const isScreenSharing = useVoiceStore((s) => s.isScreenSharing);
@@ -51,6 +53,8 @@ export function MobileVoiceFullScreen() {
 
   const channels = useSpaceStore((s) => s.channels);
   const spaces = useSpaceStore((s) => s.spaces);
+  const afk = isAfkVoiceChannel(spaces, currentVoiceChannelId);
+  const isMuted = selfMuted || afk;
   const channelToSpaceMap = useSpaceStore((s) => s.channelToSpaceMap);
 
   const { title: dmCallTitle } = useActiveDmCall();
@@ -308,7 +312,7 @@ export function MobileVoiceFullScreen() {
         <span className="text-xs text-txt-tertiary">
           {t('voice:mobileCall.connectedCount', { count: participants.length })}
         </span>
-        <VideoOnlyToggle className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center" />
+        <VideoOnlyToggle ref={videoFilterRef} className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center" />
         {!isDmCall && (
           <button
             onClick={() => pushMobileScreen('members')}
@@ -379,7 +383,7 @@ export function MobileVoiceFullScreen() {
           screen-share tiles, mute overlays, context menus. Identical
           rendering pipeline to desktop. */}
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <VoiceGrid participants={participants} />
+        <VoiceGrid participants={participants} videoFilterRef={videoFilterRef} />
       </div>
 
       {/* Control bar */}
@@ -389,13 +393,14 @@ export function MobileVoiceFullScreen() {
       >
         {/* Mute */}
         <button
-          onClick={toggleMuteFromControl}
+           onClick={toggleMuteFromControl}
+           disabled={afk}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
             isMuted
               ? 'bg-accent-rose/20 text-accent-rose'
               : 'bg-surface-elevated text-txt-primary hover:bg-interactive-hover'
           }`}
-          aria-label={isMuted ? t('voice:controls.unmute') : t('voice:controls.mute')}
+           aria-label={afk ? t('voice:badges.mutedNoPermission') : t(isMuted ? 'voice:controls.unmute' : 'voice:controls.mute')}
         >
           <svg
             className="w-5 h-5"

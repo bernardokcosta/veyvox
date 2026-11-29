@@ -653,6 +653,7 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
       type: 'space_updated',
       space: spaceData,
     });
+    if (updated.afkChannelId !== server.afkChannelId) checkVoicePermissions(id);
 
     return reply.code(200).send(spaceData);
   });

@@ -4,6 +4,7 @@ import rnnoiseWasmPath from '@sapphi-red/web-noise-suppressor/rnnoise.wasm?url';
 import rnnoiseWasmSimdPath from '@sapphi-red/web-noise-suppressor/rnnoise_simd.wasm?url';
 
 const IDLE_SUSPEND_MS = 1_500;
+const RESUME_TIMEOUT_MS = 1_000;
 
 export class AudioManager {
   private static instance: AudioManager | null = null;
@@ -40,6 +41,8 @@ export class AudioManager {
   private readonly playbacks = new Set<symbol>();
   private idleTimer?: ReturnType<typeof setTimeout>;
   private suspending: Promise<void> | null = null;
+  private resuming: Promise<void> | null = null;
+  private interruptedInVoice = false;
   private releasePendingInput: (() => void) | null = null;
 
   // Cached `getUserMedia` denial. After a NotAllowedError, subsequent
@@ -109,6 +112,8 @@ export class AudioManager {
       if (this.ctx?.state === 'running') {
         this.notifyResumed();
         this.scheduleIdleSuspend();
+      } else if (String(this.ctx?.state) === 'interrupted' && this.hasVoiceSession()) {
+        this.interruptedInVoice = true;
       }
     };
 
@@ -173,7 +178,10 @@ export class AudioManager {
     if (set === this.voiceSessions) this.syncVoiceKeepAlive();
     return () => {
       if (!set.delete(lease)) return;
-      if (set === this.voiceSessions) this.syncVoiceKeepAlive();
+      if (set === this.voiceSessions) {
+        this.syncVoiceKeepAlive();
+        if (!this.hasVoiceSession()) this.interruptedInVoice = false;
+      }
       this.scheduleIdleSuspend();
     };
   }
@@ -194,7 +202,8 @@ export class AudioManager {
 
   /** An unrelated gesture must not wake idle audio; an actual blocked sound can. */
   resumeIfInUse(): void {
-    if (this.ctx && this.ctx.state !== 'closed' && (this.ctx.state !== 'running' || this.suspending) && this.hasAudioActivity()) {
+    if (this.ctx && this.ctx.state !== 'closed' && this.hasAudioActivity()
+      && (this.ctx.state !== 'running' || this.suspending || this.interruptedInVoice)) {
       void this.resumeContext();
     }
   }
@@ -230,20 +239,46 @@ export class AudioManager {
     this.listeners.forEach(cb => cb());
   }
 
-  async resumeContext() {
+  async resumeContext(): Promise<void> {
     this.cancelIdleSuspend();
     const ctx = this.ensureContext();
-    if (ctx.state !== 'closed' && (ctx.state !== 'running' || this.suspending)) {
+    if (this.resuming) return this.resuming;
+    if (ctx.state === 'closed' || (ctx.state === 'running' && !this.suspending && !this.interruptedInVoice)) {
+      this.scheduleIdleSuspend();
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
+    const recover = async () => {
       try {
-        // Queue resume behind a suspend already sent to the browser. Call it in
-        // this turn instead of awaiting suspend and losing user activation.
+        // Safari can report running after foregrounding yet leave output silent.
+        if (this.interruptedInVoice && ctx.state === 'running') {
+          await ctx.suspend();
+          if (timedOut) return;
+        }
+        // The ordinary path queues behind any pending idle suspend without
+        // yielding the user gesture.
         await ctx.resume();
-        console.log('[AudioManager] AudioContext resumed.');
+        if (!timedOut && ctx.state === 'running') this.interruptedInVoice = false;
       } catch (err) {
         console.error('[AudioManager] Failed to resume context:', err);
       }
-    }
-    this.scheduleIdleSuspend();
+    };
+    const resume = Promise.race([
+      recover(),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(() => {
+          timedOut = true;
+          resolve();
+        }, RESUME_TIMEOUT_MS);
+      }),
+    ]).finally(() => {
+      clearTimeout(timer);
+      this.resuming = null;
+      this.scheduleIdleSuspend();
+    });
+    this.resuming = resume;
+    return resume;
   }
 
   async loadSound(name: string): Promise<AudioBuffer | null> {

@@ -47,7 +47,7 @@ ok(!/aarch64-apple-ios|target_os\s*=\s*"ios"|xcode|UIKit/i.test(main + lib), 'iO
 // License rule (AGENTS.md): every direct dependency must be on the
 // reviewed permissive list (MIT / Apache-2.0 / ISC / BSD). Adding a crate
 // means adding it here with its license evidence in mobile-native.md.
-const allowedDeps = new Set(['egui', 'eframe', 'winit', 'log', 'android_logger', 'serde', 'serde_json', 'ureq', 'url', 'uuid', 'chrono', 'tungstenite']);
+const allowedDeps = new Set(['egui', 'eframe', 'winit', 'log', 'android_logger', 'jni', 'serde', 'serde_json', 'ureq', 'url', 'uuid', 'chrono', 'tungstenite']);
 const depLines = cargo.split(/^\[/m)
   .filter((section) => /^(?:dependencies|target\..+\.dependencies)\]\r?\n/.test(section))
   .flatMap((section) => section.split('\n').slice(1))
@@ -58,6 +58,7 @@ for (const line of depLines) {
 }
 
 const sources = ['src/main.rs', 'src/lib.rs', 'src/onboarding.rs', 'src/state.rs', 'src/api.rs', 'src/ws.rs', 'src/voice.rs', 'src/screens.rs'];
+sources.push('src/text_input.rs', 'android/src/VeyvoxActivity.java');
 for (const file of sources) ok(fs.existsSync(path.join(root, file)), `missing ${file}`);
 ok(fs.existsSync(path.join(root, 'rust-toolchain.toml')), 'missing rust-toolchain.toml');
 ok(fs.existsSync(path.join(root, 'android/res/drawable/ic_launcher.png')), 'missing packaged launcher icon');

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VoiceUser } from './VoiceUser';
 import { StreamTile } from './StreamTile';
@@ -16,9 +16,10 @@ interface VoiceGridProps {
   participants: ParticipantInfo[];
   fullscreen?: boolean;
   chromeRevealed?: boolean;
+  videoFilterRef?: RefObject<HTMLButtonElement | null>;
 }
 
-export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = false }: VoiceGridProps) {
+export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = false, videoFilterRef }: VoiceGridProps) {
   const { t } = useTranslation(['voice', 'common']);
   const focusedParticipantId = useVoiceStore((s) => s.focusedParticipantId);
   const setFocusedParticipant = useVoiceStore((s) => s.setFocusedParticipant);
@@ -88,7 +89,10 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
           {hideNonVideo && (
             <button
               type="button"
-              onClick={() => setHideNonVideo(false)}
+              onClick={() => {
+                videoFilterRef?.current?.focus();
+                setHideNonVideo(false);
+              }}
               className="mt-3 rounded-lg px-3 py-2 text-sm font-medium bg-accent-primary/20 text-txt-primary hover:bg-accent-primary/30"
             >
               {t('voice:grid.showAllParticipants')}
@@ -117,13 +121,14 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   // Focus mode: one large tile + bottom strip
   if (focusedTile) {
     const otherTiles = tiles.filter((t) => t.key !== focusedTile.key);
+    const reserveCallBar = edgeToEdge && !stripHidden && otherTiles.length > 0;
     return (
-      <div className={`flex-1 min-h-0 flex flex-col overflow-hidden relative${focusedTile.kind === 'game' ? ' juno-focus-layout' : ''}${edgeToEdge ? ' bg-black' : ''}`}>
+      <div className={`flex-1 min-h-0 flex flex-col overflow-hidden relative${focusedTile.kind === 'game' ? ' juno-focus-layout' : ''}${edgeToEdge ? ' bg-black' : ''}${reserveCallBar ? ' pb-24' : ''}`}>
         {/* Main focused view */}
         <div
           className={`flex-1 min-h-0 relative ${edgeToEdge ? '' : 'p-2'} ${focusedTile.kind === 'game' ? 'flex flex-col' : 'cursor-pointer'}`}
           onClick={focusedTile.kind === 'game' ? undefined : () => setFocusedParticipant(null)}
-          title={focusedTile.kind === 'game' ? undefined : t('voice:grid.returnToGridHint')}
+          title={focusedTile.kind === 'game' || edgeToEdge ? undefined : t('voice:grid.returnToGridHint')}
         >
           {renderTile(focusedTile, true, focusedChrome)}
           {/* Grid button — top-right */}

@@ -158,6 +158,7 @@ export function ChannelSettingsModal() {
 }
 
 function ChannelSettingsContent({ revision }: { revision: number }) {
+  const spaces = useSpaceStore((state) => state.spaces);
   const { t } = useTranslation(['spaces', 'common']);
   const activeModal = useUIStore((s) => s.activeModal);
   const modalData = useUIStore((s) => s.modalData);
@@ -307,7 +308,8 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
                 <PermissionsEditor
                   entityId={channelId}
                   spaceId={currentSpaceId}
-                  permDefs={channel.type === 'voice' ? VOICE_CHANNEL_PERMISSIONS : TEXT_CHANNEL_PERMISSIONS}
+                   permDefs={channel.type === 'voice' ? VOICE_CHANNEL_PERMISSIONS : TEXT_CHANNEL_PERMISSIONS}
+                   forcedDenyBits={channel.type === 'voice' && spaces.some((space) => space.afkChannelId === channelId) ? PermissionBits.SPEAK : 0n}
                   overrides={entityOverrides.overrides}
                   loadError={entityOverrides.error}
                   putOverride={entityOverrides.put}

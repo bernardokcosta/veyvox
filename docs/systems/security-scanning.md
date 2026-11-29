@@ -94,7 +94,9 @@ Fastify 5/Vitest 5 and has no active Cloudflare Workers workspace.
 
 ### The image scan is the exception
 
-The image scan remains report-only. The old explanation that it awaits a Fastify
+CI measures fixable high and critical findings in the same image it boots as
+part of `build-image`. The publication scan remains report-only until the
+refreshed image has a clean measured baseline. The old explanation that it awaits a Fastify
 4→5 migration is obsolete. The published 1.17.0 image has measured OS-package debt
 that must not be hidden by an empty alert list or a host-system upgrade.
 

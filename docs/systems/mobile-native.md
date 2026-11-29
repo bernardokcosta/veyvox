@@ -1,4 +1,4 @@
-# Mobile Native (Android, 100% Rust)
+# Mobile Native (Android)
 
 Source files:
 - `packages/mobile/Cargo.toml` — `veyvox-mobile` crate, permissive deps only (MIT/Apache-2.0/ISC/BSD), cargo-apk Android metadata
@@ -31,13 +31,22 @@ none is planned. The crate, the workflows and every test assert this:
 packaged artifact is the universal `Veyvox-<version>-android.apk`
 (arm64 phones, 32-bit ARM, and the x86_64 slice the CI emulator boots).
 
-100% Rust means the app crate: `egui` + `eframe` rendering,
+The app uses Rust: `egui` + `eframe` rendering,
 `winit`/`android-activity` entry, `ureq` blocking REST on worker
-threads, `tungstenite` WebSocket, `serde` models. No webview, no JS
-bridge, no committed Kotlin/Java. The APK bootstrap (manifest, signing
-block, resource packaging) is produced at build time by `cargo-apk`
+threads, `tungstenite` WebSocket, and `serde` models. `NativeActivity` on its
+own cannot accept composed text or the system clipboard from many keyboards.
+The small `VeyvoxActivity` subclass opens an Android `EditText` for each text
+field, keeping it above the soft keyboard. Android owns selection, clipboard
+and autofill hints; Rust applies the result only to the field that opened it.
+Cancelling preserves the original draft. Committing the field does not send
+a message or submit credentials; those actions still use the Rust screen.
+A WebView or a migration to AndroidX would replace more of the preview than
+this bridge requires.
+
+The APK bootstrap (manifest, signing block, resource packaging) is produced at build time by `cargo-apk`
 (MIT/Apache-2.0, `cargo install cargo-apk --version 0.10.0 --locked`),
-not committed here.
+not committed here. The builder compiles and adds the Activity with the pinned
+SDK tools, then aligns and signs with the existing preview or release keystore.
 
 ## Preview interface mapping
 
@@ -157,11 +166,12 @@ pinned `cargo-apk 0.10.0` → `build-android.mjs` (locked host tests, ephemeral
 keystore on PRs; dedicated secrets, fail-closed, on tags) → canonical
 selection of the signed `target/release/apk/veyvox_mobile.apk`, then
 `aapt dump badging` (package, versionName, SDK 28/34, INTERNET,
-launchable activity) + per-ABI native library listing + `apksigner verify`
+launchable activity) + DEX and per-ABI native library listing + `apksigner verify`
 → `android-apk` artifact. A second job boots an API-34 x86_64 emulator,
-checks the digest, `adb install`s the APK, cold-opens the launcher
-activity with `monkey` and checks that its process is alive and its
-activity is foregrounded. `ci.yml` requires both
+checks the digest, installs and opens the APK, and types, copies, clears and
+pastes text in the server address dialog. Testing vendor-specific keyboards
+and credential providers still needs a device with those providers installed.
+`ci.yml` requires both
 jobs in the `Build & test` gate alongside lint, image and native builds.
 
 Releases (`release.yml`): `mobile-apk` runs the same reusable workflow

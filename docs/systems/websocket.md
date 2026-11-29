@@ -449,9 +449,14 @@ timer that cannot distinguish an old echo from a current terminal event.
 | `voice_space_muted` | userId, channelId, spaceId, muted, botSeat? | space (`botSeat: true`: the mute is that bot seat's only; snapshots key it `spaceId:botId:channelId`) |
 | `voice_space_deafened` | userId, channelId, spaceId, deafened, botSeat? | space (`botSeat: true`: as above) |
 | `voice_permission_muted` | userId, spaceId, channelId?, muted | space (`channelId` only for a bot seat: the mute is that channel's alone) |
-| `voice_moved` | userId, oldChannelId, newChannelId | user (target) |
+| `voice_moved` | userId, oldChannelId, newChannelId | target's bound voice socket |
+| `voice_roster_move` | spaceId, userId, oldChannelId, newChannelId, channelElapsedSeconds, permissionMuted | viewers with access to both channels |
 | `voice_disconnected` | userId, channelId, reason? | user (target) |
-reason: `'displaced'` (new tab) | `'session_closed'`
+
+Move frames arrive before the legacy `leave`/`join` deltas. New clients apply
+both roster changes together and ignore the now-redundant source leave.
+Viewers who can see only one channel receive only its delta.
+Disconnect reasons: `'displaced'` (new tab) or `'session_closed'`.
 
 ### DM Calls
 | type | fields | scope |

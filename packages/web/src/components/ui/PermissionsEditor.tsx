@@ -23,6 +23,7 @@ export interface PermissionsEditorProps {
   entityId: string;
   spaceId: string;
   permDefs: PermissionDef[];
+  forcedDenyBits?: bigint;
   /**
    * The saved overrides. The dialog owns the list (`useEntityOverrides`) so
    * every tab reads the same one; this editor stages changes on top of it.
@@ -48,6 +49,7 @@ export function PermissionsEditor({
   entityId,
   spaceId,
   permDefs,
+  forcedDenyBits,
   overrides,
   loadError = '',
   putOverride,
@@ -475,7 +477,8 @@ export function PermissionsEditor({
                 deny={eff.deny}
                 onChange={(a, d) => handleChange(key, a, d)}
                 onRemove={() => handleRemove(key)}
-                lockedBits={lockedBits}
+                 lockedBits={lockedBits}
+                 forcedDenyBits={forcedDenyBits}
                 removeLocked={isRemoveLocked(key)}
                 readOnlyNote={isAboveViewer(key) ? t('spaces:permissions.aboveYouRole') : undefined}
               />
@@ -549,7 +552,8 @@ export function PermissionsEditor({
                 deny={eff.deny}
                 onChange={(a, d) => handleChange(key, a, d)}
                 onRemove={() => handleRemove(key)}
-                lockedBits={lockedBits}
+                 lockedBits={lockedBits}
+                 forcedDenyBits={forcedDenyBits}
                 removeLocked={isRemoveLocked(key)}
                 readOnlyNote={isAboveViewer(key) ? t('spaces:permissions.aboveYouMember') : undefined}
               />

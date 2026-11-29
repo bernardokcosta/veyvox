@@ -239,6 +239,7 @@ export const config = {
   commit,
 
   trustedProxyHops,
+  trustedProxyAddresses: envOptional('TRUSTED_PROXY_ADDRESSES'),
 
   livekit: {
     url: envOptional('LIVEKIT_URL'),

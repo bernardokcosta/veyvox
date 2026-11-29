@@ -9,11 +9,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const outDir = path.join(root, 'dist');
 const cargoTarget = path.join(root, 'target');
-// cargo-apk 0.10.0's signed --lib output. The sibling *-unaligned.apk
-// is an unsigned staging file, not a candidate for distribution.
+// The final artifact takes the canonical cargo-apk --lib path after the
+// platform input class has been added and the result aligned and signed again.
 const built = path.join(cargoTarget, 'release', 'apk', 'veyvox_mobile.apk');
 const apkName = `Veyvox-${pkg.version}-android.apk`;
 const APP_ID = 'io.github.bernardokcosta.veyvox';
+const ACTIVITY = `${APP_ID}.VeyvoxActivity`;
 
 function run(cmd, args, options = {}) {
   const result = spawnSync(cmd, args, {
@@ -48,7 +49,7 @@ function latestBuildTool(binary) {
   return path.join(tools, versions[versions.length - 1], binary);
 }
 
-console.log(`Building ${apkName} (Android-only, 100% Rust via cargo-apk)…`);
+console.log(`Building ${apkName} (Rust client with Android text input)…`);
 
 // Host checks first: fast, no SDK needed, catches API drift before the APK step.
 if (!run('cargo', ['test', '--locked'])) {
@@ -114,20 +115,44 @@ if (!fs.statSync(built, { throwIfNoEntry: false })?.size) {
 // package, version, SDK floor, INTERNET permission, launchable activity
 // and one native library per ABI the manifest promises.
 const aapt = latestBuildTool(process.platform === 'win32' ? 'aapt.exe' : 'aapt');
+const buildTools = path.dirname(aapt);
+const apksigner = path.join(buildTools, 'lib', 'apksigner.jar');
+const zipalign = path.join(buildTools, process.platform === 'win32' ? 'zipalign.exe' : 'zipalign');
+const androidJar = path.resolve(buildTools, '../../platforms/android-34/android.jar');
+const inputStaging = fs.mkdtempSync(path.join(os.tmpdir(), 'veyvox-text-input-'));
+try {
+  const classes = path.join(inputStaging, 'classes');
+  fs.mkdirSync(classes);
+  capture('javac', ['--release', '8', '-classpath', androidJar, '-d', classes, path.join(root, 'android/src/VeyvoxActivity.java')]);
+  const activityClass = path.join(classes, ...ACTIVITY.split('.')) + '.class';
+  capture('java', ['-cp', path.join(buildTools, 'lib', 'd8.jar'), 'com.android.tools.r8.D8',
+    '--min-api', '28', '--lib', androidJar, '--output', inputStaging, activityClass]);
+  const unsigned = path.join(inputStaging, 'veyvox-unaligned.apk');
+  fs.copyFileSync(path.join(path.dirname(built), 'veyvox_mobile-unaligned.apk'), unsigned);
+  capture(aapt, ['add', unsigned, 'classes.dex'], { cwd: inputStaging });
+  const aligned = path.join(inputStaging, 'veyvox-aligned.apk');
+  capture(zipalign, ['-p', '-f', '4', unsigned, aligned]);
+  capture('java', ['-jar', apksigner, 'sign', '--ks', process.env.CARGO_APK_RELEASE_KEYSTORE,
+    '--ks-pass', 'env:CARGO_APK_RELEASE_KEYSTORE_PASSWORD', '--out', built, aligned]);
+} finally {
+  fs.rmSync(inputStaging, { recursive: true, force: true });
+}
 const badging = capture(aapt, ['dump', 'badging', built]);
-const mustMatch = (pattern, what) => {
-  if (!pattern.test(badging)) {
+const requireBadging = (matches, what) => {
+  if (!matches) {
     console.error(`APK verification failed: ${what}.\n${badging.slice(0, 3000)}`);
     process.exit(1);
   }
 };
-mustMatch(new RegExp(`package: name='${APP_ID}'`), 'applicationId');
-mustMatch(new RegExp(`versionName='${pkg.version.replace(/\./g, '\\.')}'`), 'versionName');
-mustMatch(/sdkVersion:'28'/, 'minSdkVersion 28');
-mustMatch(/targetSdkVersion:'34'/, 'targetSdkVersion 34');
-mustMatch(/uses-permission: name='android.permission.INTERNET'/, 'INTERNET permission');
-mustMatch(/launchable-activity: name='/, 'launchable MAIN/LAUNCHER activity');
+const packageLine = badging.match(/^package: name='([^']*)' .*\bversionName='([^']*)'/m);
+requireBadging(packageLine?.[1] === APP_ID, 'applicationId');
+requireBadging(packageLine?.[2] === pkg.version, 'versionName');
+requireBadging(/^sdkVersion:'28'\r?$/m.test(badging), 'minSdkVersion 28');
+requireBadging(/^targetSdkVersion:'34'\r?$/m.test(badging), 'targetSdkVersion 34');
+requireBadging(/^uses-permission: name='android\.permission\.INTERNET'/m.test(badging), 'INTERNET permission');
+requireBadging(badging.match(/^launchable-activity: name='([^']+)'/m)?.[1] === ACTIVITY, 'launchable text activity');
 const zipEntries = new Set(capture(aapt, ['list', built]).split(/\r?\n/));
+requireBadging(zipEntries.has('classes.dex'), 'Android text editor bytecode');
 for (const abi of ['arm64-v8a', 'armeabi-v7a', 'x86_64']) {
   if (!zipEntries.has(`lib/${abi}/libveyvox_mobile.so`)) {
     console.error(`APK verification failed: no Veyvox native library for ${abi}.`);
@@ -135,7 +160,6 @@ for (const abi of ['arm64-v8a', 'armeabi-v7a', 'x86_64']) {
   }
 }
 // Invoke the same SDK signer JAR on every host without a Windows batch shell.
-const apksigner = path.join(path.dirname(aapt), 'lib', 'apksigner.jar');
 console.log(capture('java', ['-jar', apksigner, 'verify', '--print-certs', built]).split('\n').slice(0, 4).join('\n'));
 fs.mkdirSync(outDir, { recursive: true });
 const target = path.join(outDir, apkName);

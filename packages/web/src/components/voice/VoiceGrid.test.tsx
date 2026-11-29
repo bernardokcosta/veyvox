@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import userEvent from '@testing-library/user-event';
 import { VoiceGrid } from './VoiceGrid';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useJunoStore } from '../../stores/junoStore';
 import { setCameraSubscription, setStreamSubscription, type ParticipantInfo } from '../../hooks/useLiveKit';
+import { VideoOnlyToggle } from './VideoOnlyToggle';
 
 vi.mock('../games/JunoTile', () => ({ JunoTile: () => <button type="button">Juno tile</button> }));
 vi.mock('../games/JunoTable', () => ({ JunoTable: () => <div>Juno table</div> }));
@@ -129,5 +131,17 @@ describe('VoiceGrid video-only display', () => {
     await userEvent.click(screen.getByRole('button', { name: /show all participants/i }));
     expect(screen.getByText('bob')).toBeInTheDocument();
     expect(useVoiceStore.getState().focusedParticipantId).toBeNull();
+  });
+
+  it.each([false, true])('returns keyboard focus to the video filter after showing everyone (fullscreen: %s)', async (fullscreen) => {
+    useVoiceStore.setState({ hideNonVideoParticipants: true });
+    const videoFilterRef = createRef<HTMLButtonElement>();
+    render(<>
+      <VoiceGrid fullscreen={fullscreen} participants={[participant('ada', true)]} videoFilterRef={videoFilterRef} />
+      <VideoOnlyToggle ref={videoFilterRef} className="" />
+    </>);
+    screen.getByRole('button', { name: /show all participants/i }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: /hide participants without video/i })).toHaveFocus();
   });
 });

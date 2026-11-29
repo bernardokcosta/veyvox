@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { eq } from 'drizzle-orm';
 import * as schema from '../db/schema.js';
-import { PermissionBits } from '../utils/permissions.js';
+import { hasPermission, PermissionBits } from '../utils/permissions.js';
 import { setWorkerId } from '../utils/snowflake.js';
 
 setWorkerId(1);
@@ -17,7 +18,9 @@ let currentUserId = 'owner';
 const sendToSpace = vi.fn();
 vi.mock('../db/index.js', () => ({ getDb: () => testDb, getRawDb: () => sqlite, schema }));
 vi.mock('../utils/auth.js', () => ({ authenticate: async (req: { userId?: string }) => { req.userId = currentUserId; } }));
-vi.mock('../ws/handler.js', () => ({ connectionManager: { announceSpaceAccessChange: vi.fn(), sendToSpace: (...args: unknown[]) => sendToSpace(...args) } }));
+vi.mock('../ws/handler.js', () => ({ connectionManager: {
+  announceSpaceAccessChange: vi.fn(), sendToSpace: (...args: unknown[]) => sendToSpace(...args), getAllRooms: () => new Map(),
+} }));
 
 beforeEach(async () => {
   sqlite = new Database(':memory:');
@@ -100,5 +103,19 @@ describe('space AFK settings', () => {
     currentUserId = 'member';
     const res = await app.inject({ method: 'PATCH', url: '/api/spaces/space', headers: { authorization: 'member' }, payload: { afkChannelId: 'voice' } });
     expect(res.statusCode).toBe(403);
+  });
+
+  it('denies SPEAK in AFK for everyone, including administrators and explicit overrides', async () => {
+    testDb.update(schema.users).set({ isAdmin: 1 }).where(eq(schema.users.id, 'manager')).run();
+    testDb.insert(schema.channelOverrides).values({
+      channelId: 'voice', targetType: 'member', targetId: 'member', allow: PermissionBits.SPEAK.toString(), deny: '0',
+    }).run();
+    expect((await patch({ afkChannelId: 'voice' })).statusCode).toBe(200);
+    for (const userId of ['owner', 'manager', 'member']) {
+      expect(hasPermission(userId, 'space', PermissionBits.SPEAK, 'voice')).toBe(false);
+    }
+    expect(hasPermission('owner', 'space', PermissionBits.CONNECT, 'voice')).toBe(true);
+    expect((await patch({ afkChannelId: null })).statusCode).toBe(200);
+    expect(hasPermission('member', 'space', PermissionBits.SPEAK, 'voice')).toBe(true);
   });
 });

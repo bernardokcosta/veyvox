@@ -23,6 +23,7 @@ export { PermissionBits, ALL_PERMISSIONS, permissionsToString, stringToPermissio
  *    a. @everyone role override
  *    b. Role overrides (combined)
  *    c. Member-specific override
+ * 5. The space's AFK voice channel always denies SPEAK.
  */
 export function computePermissions(userId: string, spaceId: string, channelId?: string): bigint {
   const db = getDb();
@@ -30,11 +31,12 @@ export function computePermissions(userId: string, spaceId: string, channelId?: 
   // 1. Owner check
   const space = db.select().from(schema.spaces).where(eq(schema.spaces.id, spaceId)).get();
   if (!space) return 0n;
-  if (space.ownerId === userId) return ALL_PERMISSIONS;
+  const speakingMask = channelId && space.afkChannelId === channelId ? ~PermissionBits.SPEAK : -1n;
+  if (space.ownerId === userId) return ALL_PERMISSIONS & speakingMask;
 
   // 1b. Instance admin — full access across all spaces
   const userRow = db.select().from(schema.users).where(eq(schema.users.id, userId)).get();
-  if (userRow?.isAdmin === 1) return ALL_PERMISSIONS;
+  if (userRow?.isAdmin === 1) return ALL_PERMISSIONS & speakingMask;
 
   // 1c. Membership gate — a user who has not joined the space has NO permissions
   // in it. Without this, the @everyone role below leaks default member rights
@@ -70,14 +72,14 @@ export function computePermissions(userId: string, spaceId: string, channelId?: 
   }
 
   // 3. Admin shortcut
-  if ((base & PermissionBits.ADMINISTRATOR) !== 0n) return ALL_PERMISSIONS;
+  if ((base & PermissionBits.ADMINISTRATOR) !== 0n) return ALL_PERMISSIONS & speakingMask;
 
   // If no channel, return space-level perms
   if (!channelId) return base;
 
   // Look up the channel to get its categoryId
   const channel = db.select().from(schema.channels).where(eq(schema.channels.id, channelId)).get();
-  if (!channel) return base;
+  if (!channel) return base & speakingMask;
 
   // Fetch category overrides (if channel is in a category)
   let catOverrides: typeof schema.categoryOverrides.$inferSelect[] = [];
@@ -93,7 +95,7 @@ export function computePermissions(userId: string, spaceId: string, channelId?: 
     .all();
 
   // If neither has overrides, return base
-  if (catOverrides.length === 0 && chanOverrides.length === 0) return base;
+  if (catOverrides.length === 0 && chanOverrides.length === 0) return base & speakingMask;
 
   // ─── Interleaved Resolution ──────────────────────────────────────────
   // Within each tier (@everyone, roles, member), apply category first,
@@ -150,7 +152,7 @@ export function computePermissions(userId: string, spaceId: string, channelId?: 
     base = (base & ~deny) | allow;
   }
 
-  return base;
+  return base & speakingMask;
 }
 
 /**
@@ -163,9 +165,13 @@ export function hasPermission(
   channelId?: string,
 ): boolean {
   const perms = computePermissions(userId, spaceId, channelId);
-  // ADMINISTRATOR grants everything
-  if ((perms & PermissionBits.ADMINISTRATOR) !== 0n) return true;
   return (perms & permission) === permission;
+}
+
+export function isAfkVoiceChannel(spaceId: string, channelId: string): boolean {
+  const space = getDb().select({ afkChannelId: schema.spaces.afkChannelId })
+    .from(schema.spaces).where(eq(schema.spaces.id, spaceId)).get();
+  return space?.afkChannelId === channelId;
 }
 
 // ─── Existing helpers ───────────────────────────────────────────────────────

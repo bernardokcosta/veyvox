@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as schema from '../db/schema.js';
 import { setWorkerId } from '../utils/snowflake.js';
+import { DEFAULT_EVERYONE_PERMISSIONS } from '@veyvox/shared/src/permissions.js';
 
 setWorkerId(1);
 
@@ -48,6 +49,9 @@ function seedSpace(spaceId: string, ownerId: string): void {
     name: 'Test Space',
     ownerId,
     createdAt: Date.now(),
+  }).run();
+  testDb.insert(schema.roles).values({
+    id: spaceId, spaceId, name: '@everyone', permissions: DEFAULT_EVERYONE_PERMISSIONS.toString(), createdAt: Date.now(),
   }).run();
 }
 
@@ -119,11 +123,12 @@ describe('voice_move channel duration', () => {
       ws as never,
     );
 
-    const join = ws.send.mock.calls
-      .map((c) => JSON.parse(c[0] as string))
-      .find((e) => e.type === 'voice_state_update' && e.action === 'join' && e.channelId === toCh);
-
-    expect(join).toBeDefined();
-    expect(join.channelElapsedSeconds).toBe(0);
+    const frames = ws.send.mock.calls.map((c) => JSON.parse(c[0] as string));
+    expect(frames.find((e) => e.type === 'voice_roster_move')).toMatchObject({
+      userId: 'u-moved', oldChannelId: fromCh, newChannelId: toCh, channelElapsedSeconds: 0,
+    });
+    expect(frames.findIndex((e) => e.type === 'voice_roster_move')).toBeLessThan(
+      frames.findIndex((e) => e.type === 'voice_state_update' && e.action === 'leave'),
+    );
   });
 });

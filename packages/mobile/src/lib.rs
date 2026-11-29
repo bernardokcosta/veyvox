@@ -1,4 +1,4 @@
-//! Veyvox Android client — 100% Rust.
+//! Veyvox Android client — Rust UI with Android's native text editor.
 //!
 //! Android-only `egui` preview based on the web `MobileShell`
 //! (`docs/systems/mobile-ui.md`): root tabs Spaces / DMs / You, pushed
@@ -22,6 +22,7 @@ pub mod api;
 mod onboarding;
 pub mod screens;
 pub mod state;
+mod text_input;
 pub mod voice;
 pub mod ws;
 
@@ -30,6 +31,7 @@ use std::sync::mpsc::{channel, Receiver};
 use std::time::Duration;
 
 use state::{AppState, AuthSession, ChatMessage, Dm, InstanceConfig, Screen, Tab};
+use text_input::{InputRole, TextInput};
 use voice::IncomingCall;
 use ws::{ClientFrame, ServerFrame, WsHandle};
 
@@ -134,6 +136,7 @@ pub struct VeyvoxApp {
     state: AppState,
     voice: voice::VoiceState,
     drafts: Drafts,
+    text_input: TextInput,
     onboarding_language: onboarding::Language,
     login_rx: Option<Receiver<LoginResult>>,
     history_jobs: Vec<PendingHistory>,
@@ -169,6 +172,7 @@ impl Default for VeyvoxApp {
         Self {
             state: AppState::new(),
             voice: voice::VoiceState::default(),
+            text_input: TextInput::default(),
             drafts: Drafts {
                 hide_password: true,
                 ..Drafts::default()
@@ -1377,6 +1381,8 @@ fn short_name(name: &str) -> String {
 
 impl eframe::App for VeyvoxApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(target_os = "android")]
+        self.text_input.begin_frame(ctx);
         match self.drafts.theme() {
             AppTheme::Dark => ctx.set_visuals(egui::Visuals::dark()),
             AppTheme::Light => ctx.set_visuals(egui::Visuals::light()),
@@ -1460,9 +1466,10 @@ impl VeyvoxApp {
                 auth::error(ui, &self.state.status_text);
                 let label = auth::field_label(ui, copy.server, false);
                 let address = auth::input(
+                    &mut self.text_input,
                     ui,
                     &mut self.drafts.instance_url,
-                    &label,
+                    (&label, copy.server),
                     auth::Field::Server,
                     "chat.example.com",
                     false,
@@ -1480,9 +1487,10 @@ impl VeyvoxApp {
             ui.add_enabled_ui(!self.busy, |ui| {
                 let label = auth::field_label(ui, copy.username, true);
                 auth::input(
+                    &mut self.text_input,
                     ui,
                     &mut self.drafts.username,
-                    &label,
+                    (&label, copy.username),
                     auth::Field::Username,
                     "",
                     false,
@@ -1491,9 +1499,10 @@ impl VeyvoxApp {
                 let label = auth::field_label(ui, copy.password, true);
                 let masked = !self.drafts.password_visible();
                 let password = auth::input(
+                    &mut self.text_input,
                     ui,
                     &mut self.drafts.password,
-                    &label,
+                    (&label, copy.password),
                     auth::Field::Password,
                     "",
                     masked,
@@ -1946,7 +1955,14 @@ impl VeyvoxApp {
             .clone();
         let mut draft = draft;
         ui.horizontal(|ui| {
-            ui.text_edit_singleline(&mut draft);
+            self.text_input.show(
+                ui,
+                egui::Id::new(("composer", channel_id, is_dm)),
+                &mut draft,
+                "Message",
+                InputRole::Text,
+                |value| egui::TextEdit::singleline(value),
+            );
             if ui
                 .add(egui::Button::new("Send").min_size(egui::vec2(72.0, screens::TOUCH_TARGET)))
                 .clicked()
@@ -1979,7 +1995,14 @@ impl VeyvoxApp {
             return;
         }
         ui.horizontal(|ui| {
-            ui.text_edit_singleline(&mut self.drafts.friend_username);
+            self.text_input.show(
+                ui,
+                egui::Id::new("friend-username"),
+                &mut self.drafts.friend_username,
+                "Username",
+                InputRole::Text,
+                |value| egui::TextEdit::singleline(value),
+            );
             if ui
                 .add(egui::Button::new("Add").min_size(egui::vec2(72.0, screens::TOUCH_TARGET)))
                 .clicked()
@@ -2311,7 +2334,14 @@ impl VeyvoxApp {
         ui.separator();
         if is_owner {
             ui.horizontal(|ui| {
-                ui.text_edit_singleline(&mut self.drafts.dm_rename);
+                self.text_input.show(
+                    ui,
+                    egui::Id::new(("group-name", channel_id)),
+                    &mut self.drafts.dm_rename,
+                    "Group name",
+                    InputRole::Text,
+                    |value| egui::TextEdit::singleline(value),
+                );
                 if ui
                     .add(
                         egui::Button::new("Rename")
@@ -2524,6 +2554,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
     );
     log::info!("Veyvox starting on Android");
     let locale = app.config().language().unwrap_or_default();
+    let input = TextInput::for_android(app.clone());
     let options = eframe::NativeOptions {
         android_app: Some(app),
         ..Default::default()
@@ -2532,7 +2563,9 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
         "Veyvox",
         options,
         Box::new(move |cc| {
-            Ok(Box::new(VeyvoxApp::with_locale(cc, &locale)) as Box<dyn eframe::App>)
+            let mut app = VeyvoxApp::with_locale(cc, &locale);
+            app.text_input = input;
+            Ok(Box::new(app) as Box<dyn eframe::App>)
         }),
     ) {
         log::error!("Veyvox exited with error: {err:?}");

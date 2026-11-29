@@ -57,6 +57,7 @@ export function OverrideEntry({
   onChange,
   onRemove,
   lockedBits = 0n,
+  forcedDenyBits = 0n,
   removeLocked = false,
   readOnlyNote,
 }: {
@@ -69,6 +70,8 @@ export function OverrideEntry({
   onRemove?: () => void;
   /** Bits the viewer may not switch (held-bits rule): their toggles show their state, locked. */
   lockedBits?: bigint;
+  /** Effective denials set by the channel itself, independently of the saved row. */
+  forcedDenyBits?: bigint;
   /** The saved override sets a bit the viewer does not hold, so they may not remove it. */
   removeLocked?: boolean;
   /**
@@ -82,13 +85,14 @@ export function OverrideEntry({
   const [expanded, setExpanded] = useState(false);
 
   const getState = (bit: bigint): TriState => {
+    if ((forcedDenyBits & bit) !== 0n) return 'deny';
     if ((allow & bit) !== 0n) return 'allow';
     if ((deny & bit) !== 0n) return 'deny';
     return 'neutral';
   };
 
   const readOnly = readOnlyNote !== undefined;
-  const lockedFor = (bit: bigint) => readOnly || (lockedBits & bit) !== 0n;
+  const lockedFor = (bit: bigint) => readOnly || ((lockedBits | forcedDenyBits) & bit) !== 0n;
   const removeDisabled = readOnly || removeLocked;
 
   const setState = (bit: bigint, state: TriState) => {

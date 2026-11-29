@@ -25,13 +25,18 @@ export function VoiceUser({ tile, large, fullscreenChrome }: VoiceUserProps) {
   const { participant } = tile;
   const isDeafened = useVoiceStore((s) => s.isDeafened);
   const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
-  const isSpeaking = useVoiceStore((s) => s.speakingParticipantIds.has(participant.identity));
+  const detectedSpeaking = useVoiceStore((s) => s.speakingParticipantIds.has(participant.identity));
   const spaceMutedUserIds = useVoiceStore((s) => s.spaceMutedUserIds);
   const spaceDeafenedUserIds = useVoiceStore((s) => s.spaceDeafenedUserIds);
   const permissionMutedUserIds = useVoiceStore((s) => s.permissionMutedUserIds);
   const unwatchedCameras = useVoiceStore((s) => s.unwatchedCameras);
   const participantMutes = useVoiceStore((s) => s.participantMutes);
   const spaceId = useSpaceStore((s) => currentVoiceChannelId ? s.channelToSpaceMap.get(currentVoiceChannelId) : null);
+  const isSpaceMutedUser = isVoiceFlagIn(spaceMutedUserIds, spaceId, participant.userId, currentVoiceChannelId);
+  const isSpaceDeafenedUser = isVoiceFlagIn(spaceDeafenedUserIds, spaceId, participant.userId, currentVoiceChannelId);
+  const isPermissionMutedUser = isPermissionMutedIn(permissionMutedUserIds, spaceId, participant.userId, currentVoiceChannelId);
+  const effectivelyMuted = participant.isMuted || isSpaceMutedUser || isSpaceDeafenedUser || isPermissionMutedUser;
+  const isSpeaking = detectedSpeaking && !effectivelyMuted && !participant.isDeafened;
 
   const openContextMenu = useContextMenuStore((s) => s.open);
 
@@ -202,10 +207,6 @@ export function VoiceUser({ tile, large, fullscreenChrome }: VoiceUserProps) {
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
             {(() => {
-              const isSpaceMutedUser = isVoiceFlagIn(spaceMutedUserIds, spaceId, participant.userId, currentVoiceChannelId);
-              const isSpaceDeafenedUser = isVoiceFlagIn(spaceDeafenedUserIds, spaceId, participant.userId, currentVoiceChannelId);
-              const isPermissionMutedUser = isPermissionMutedIn(permissionMutedUserIds, spaceId, participant.userId, currentVoiceChannelId);
-              const effectivelyMuted = participant.isMuted || isSpaceMutedUser || isSpaceDeafenedUser || isPermissionMutedUser;
               const effectivelyDeafened = (isLocal ? isDeafened : participant.isDeafened) || isSpaceDeafenedUser;
               return (
                 <>

@@ -22,11 +22,11 @@ async function loadHops(): Promise<number> {
   return mod.config.trustedProxyHops;
 }
 
-async function clientAddress(headers: Record<string, string>, hops: number): Promise<string> {
+async function clientAddress(headers: Record<string, string>, hops: number, addresses?: string): Promise<string> {
   // Same construction as index.ts (via the shared trustProxyFn helper): the
   // count is expressed as a function because Fastify 5 fails a numeric
   // trustProxy closed.
-  const app: FastifyInstance = Fastify({ trustProxy: trustProxyFn(hops) });
+  const app: FastifyInstance = Fastify({ trustProxy: trustProxyFn(hops, addresses) });
   app.get('/whoami', async (request) => ({ ip: request.ip }));
   try {
     const response = await app.inject({ method: 'GET', url: '/whoami', headers });
@@ -122,6 +122,19 @@ describe('TRUSTED_PROXY_HOPS', () => {
 });
 
 describe('the client address rate limits are keyed on', () => {
+  it('requires both a matching proxy address and a trusted hop when an allowlist is set', async () => {
+    const headers = { 'x-forwarded-for': '203.0.113.7, 192.0.2.20' };
+    expect(await clientAddress(headers, 2, '127.0.0.1, 192.0.2.0/24')).toBe('203.0.113.7');
+    expect(await clientAddress(headers, 1, '127.0.0.1, 192.0.2.0/24')).toBe('192.0.2.20');
+    expect(await clientAddress(headers, 2, '192.0.2.0/24')).toBe('127.0.0.1');
+    expect(await clientAddress(headers, 0, '127.0.0.1')).toBe('127.0.0.1');
+  });
+
+  it('refuses non-address entries and ranges that trust the entire network', () => {
+    for (const invalid of ['proxy.example.com', '0.0.0.0/0', '::/0', '127.0.0.1,']) {
+      expect(() => trustProxyFn(1, invalid)).toThrow(/TRUSTED_PROXY_ADDRESSES/);
+    }
+  });
   it('ignores a forged entry in front of the one the proxy appended', async () => {
     // nginx's `$proxy_add_x_forwarded_for`, which install.sh prints for proxy
     // mode, appends the peer it actually saw to whatever the client sent. The

@@ -61,13 +61,20 @@ export function AppLayout() {
   // A user gesture can unblock requested sound, but must not wake an idle DAC.
   useEffect(() => {
     const resume = () => AudioManager.getInstance().resumeIfInUse();
+    const resumeOnForeground = () => {
+      if (document.visibilityState === 'visible') resume();
+    };
     window.addEventListener('click', resume);
     window.addEventListener('keydown', resume);
     window.addEventListener('touchstart', resume);
+    window.addEventListener('touchend', resume);
+    document.addEventListener('visibilitychange', resumeOnForeground);
     return () => {
       window.removeEventListener('click', resume);
       window.removeEventListener('keydown', resume);
       window.removeEventListener('touchstart', resume);
+      window.removeEventListener('touchend', resume);
+      document.removeEventListener('visibilitychange', resumeOnForeground);
     };
   }, []);
 

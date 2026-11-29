@@ -41,8 +41,8 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
       }
       // Check SPEAK and STREAM permissions for granular token grants
       const perms = computePermissions(request.userId, spaceId, channelId);
-      canSpeak = (perms & PermissionBits.SPEAK) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
-      canStream = (perms & PermissionBits.STREAM) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
+      canSpeak = (perms & PermissionBits.SPEAK) !== 0n;
+      canStream = (perms & PermissionBits.STREAM) !== 0n;
       roomName = channelId;
     } else {
       return sendError(reply, 400, 'validation_failed');
@@ -57,18 +57,13 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
 
     // Build canPublishSources based on permissions
     const canPublishSources: TrackSource[] = [];
-    if (canSpeak) {
-      canPublishSources.push(TrackSource.MICROPHONE);
-      canPublishSources.push(TrackSource.CAMERA);
-    }
-    if (canStream) {
-      canPublishSources.push(TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO);
-    }
+    if (canSpeak) canPublishSources.push(TrackSource.MICROPHONE, TrackSource.CAMERA);
+    if (canStream) canPublishSources.push(TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO);
 
     token.addGrant({
       room: roomName,
       roomJoin: true,
-      canPublish: canSpeak || canStream,
+      canPublish: canPublishSources.length > 0,
       canPublishSources,
       canSubscribe: true,
       canPublishData: true,

@@ -226,4 +226,30 @@ describe('Web Audio activity', () => {
     expect(fixture.ctx.state).toBe('running');
     release();
   });
+
+  it('coalesces a pending browser resume and lets the call proceed after a bounded wait', async () => {
+    manager.ensureContext();
+    fixture.ctx.state = 'suspended';
+    fixture.ctx.resume.mockReturnValueOnce(new Promise(() => {}));
+    const first = manager.resumeContext();
+    const second = manager.resumeContext();
+    expect(fixture.ctx.resume).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1500);
+    await Promise.all([first, second]);
+    await manager.resumeContext();
+    expect(fixture.ctx.state).toBe('running');
+  });
+
+  it('bounces a Safari context that reports running again after a call interruption', async () => {
+    const release = manager.acquireAudioSession();
+    manager.ensureContext();
+    fixture.ctx.state = 'interrupted' as AudioContextState;
+    fixture.ctx.onstatechange?.();
+    fixture.ctx.state = 'running';
+    manager.resumeIfInUse();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fixture.ctx.suspend).toHaveBeenCalledOnce();
+    expect(fixture.ctx.resume).toHaveBeenCalledOnce();
+    release();
+  });
 });
