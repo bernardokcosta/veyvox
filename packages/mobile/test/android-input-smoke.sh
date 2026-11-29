@@ -94,6 +94,7 @@ dump_window | grep -qF "text=\"$address\""
 # Copy with Android's EditText, delete its contents, then paste the clipboard.
 adb shell input keycombination 113 29
 adb shell input keycombination 113 31
+adb shell input keycombination 113 29
 adb shell input keyevent 67
 if dump_window | grep -qF "text=\"$address\""; then
   echo 'Selecting and clearing the field did not work' >&2
@@ -123,7 +124,7 @@ sleep 1
 # The third bottom tab is You. Friends is the second action below the
 # non-admin profile, and the entry is on the top row of the Friends screen.
 adb shell input tap 668 1216
-adb shell input tap 400 132
+adb shell input tap 400 146
 adb shell input tap 90 85
 expect_editor 'Username'
 adb shell input text smoke_friend
