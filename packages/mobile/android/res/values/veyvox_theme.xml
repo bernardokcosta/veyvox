@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="server_address" />
+    <color name="shell_background">#111118</color>
+    <color name="shell_surface">#1A1924</color>
+    <color name="shell_input">#292738</color>
+    <color name="shell_text">#F5F3FE</color>
+    <color name="shell_muted">#B4ADC3</color>
+    <color name="shell_primary">#7C6CF6</color>
+    <style name="VeyvoxTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/shell_background</item>
+        <item name="android:statusBarColor">@color/shell_background</item>
+        <item name="android:navigationBarColor">@color/shell_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">@color/shell_primary</item>
+    </style>
+</resources>

@@ -1,12 +1,11 @@
-name: Mobile Android (Rust APK)
+name: Mobile Android (WebView APK)
 
-# Android-only Rust client (packages/mobile). Builds the universal
-# `Veyvox-<version>-android.apk` (arm64 phones, 32-bit ARM, x86_64 for the
-# emulator) via CI, tag releases or manual dispatch and uploads it as the `android-apk`
+# Builds the Android WebView shell (packages/mobile) and uploads the
+# ABI-independent `Veyvox-<version>-android.apk` as the `android-apk`
 # artifact. The desktop inventory validator never sees it: the artifact
 # name deliberately does NOT match `release-*`, so `release.yml`'s
 # desktop `validate` job keeps assembling exactly its four groups. The
-# emulator job installs the APK and exercises the native text editor.
+# emulator job exercises the native picker and the real Veyvox web client.
 
 on:
   workflow_call:
@@ -42,7 +41,7 @@ jobs:
           "$RUNNER_TEMP/actionlint" -oneline
 
   build-apk:
-    name: Build Android APK (Rust)
+    name: Build Android APK (WebView)
     needs: workflow-validation
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -70,40 +69,8 @@ jobs:
           # the name).
           packages: platform-tools platforms;android-34 build-tools;34.0.0
 
-      - name: Install and select Android NDK r27 and SDK Build Tools 34
-        shell: bash
-        run: |
-          set -euo pipefail
-          sdkmanager "ndk;27.0.12077973"
-          ndk="$ANDROID_HOME/ndk/27.0.12077973"
-          # ndk-build 0.10.0 selects the highest SDK Build Tools directory
-          # it sees, and prefers the ROOT vars inherited from the runner.
-          sdk="$(mktemp -d "$RUNNER_TEMP/veyvox-android-sdk.XXXXXX")"
-          mkdir "$sdk/platforms" "$sdk/build-tools"
-          ln -s "$ANDROID_HOME/platforms/android-34" "$sdk/platforms/android-34"
-          ln -s "$ANDROID_HOME/build-tools/34.0.0" "$sdk/build-tools/34.0.0"
-          cat "$ndk/source.properties"
-          cat "$sdk/build-tools/34.0.0/source.properties"
-          {
-            echo "ANDROID_NDK_ROOT=$ndk"
-            echo "ANDROID_NDK_HOME=$ndk"
-            echo "ANDROID_SDK_ROOT=$sdk"
-            echo "ANDROID_HOME=$sdk"
-          } >> "$GITHUB_ENV"
-
-      - name: Setup Rust stable + Android targets
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          toolchain: stable
-          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
-          components: clippy,rustfmt
-
       - name: Structural checks (versions and Android-only gates)
         run: node packages/mobile/scripts/check.mjs
-
-      - name: Install cargo-apk (Rust APK packager, MIT/Apache)
-        shell: bash
-        run: cargo install cargo-apk --version 0.10.0 --locked
 
       - name: Build the Android APK without keys
         working-directory: packages/mobile
@@ -127,12 +94,19 @@ jobs:
           compression-level: 0
 
   emulator-smoke:
-    name: Install, open, type and paste on Android
+    name: Verify real Veyvox login and chat on Android
     needs: build-apk
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4.4.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Build the actual Veyvox server and responsive client
+        run: pnpm install --frozen-lockfile && pnpm build
       - name: Download the APK under test
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -145,7 +119,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Boot the emulator and verify the Android text input
+      - name: Boot the emulator and verify the Veyvox mobile client
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
@@ -156,10 +130,10 @@ jobs:
           # Each line is executed by a separate POSIX `sh -c`.
           script: set -eu; (cd android-apk; set -- Veyvox-*-android.apk; test "$#" -eq 1; test -s "$1"; sha256sum --check --strict "$1.sha256"; adb install -r "$1"); bash packages/mobile/test/android-input-smoke.sh
 
-      - name: Preserve the emulator screen on input-test failure
-        if: failure()
+      - name: Preserve the Veyvox screen from the emulator
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-input-failure
+          name: android-webview-smoke-screen
           path: ${{ runner.temp }}/veyvox-android-input.png
           if-no-files-found: ignore

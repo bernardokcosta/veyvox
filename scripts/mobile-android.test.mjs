@@ -15,9 +15,9 @@ test('mobile package stays in lockstep and Android-only', () => {
   assert.equal(mobile.name, '@veyvox/mobile');
   assert.equal(mobile.version, root.version);
   assert.equal(mobile.scripts.test, 'node --test "test/*.test.mjs"');
-  const cargo = read('packages/mobile/Cargo.toml');
-  assert.match(cargo, new RegExp(`^version = "${mobile.version}"`, 'm'));
-  assert.doesNotMatch(cargo, /apple-ios|aarch64-apple|xcode/i);
+  const manifest = read('packages/mobile/android/AndroidManifest.xml');
+  assert.match(manifest, /package="io\.github\.bernardokcosta\.veyvox"/);
+  assert.match(manifest, /android:name="\.VeyvoxActivity"/);
 });
 
 test('release publishes the APK on the same draft before flipping it public', () => {
@@ -57,10 +57,10 @@ test('mobile spec and platform helper exist with the canonical APK name', () => 
   const check = read('packages/mobile/scripts/check.mjs');
   assert.ok(check.includes('io.github.bernardokcosta.veyvox'));
   const builder = read('packages/mobile/scripts/build-android.mjs');
-  for (const step of ["'apk'", "'build'", "'--release'", "'--lib'", 'aapt', 'badging', 'apksigner', 'ANDROID_RELEASE_KEYSTORE_BASE64', 'Veyvox-${pkg.version}-android.apk']) {
+  for (const step of ['aapt2', 'AndroidManifest.xml', 'com.android.tools.r8.D8', 'badging', 'apksigner', 'ANDROID_RELEASE_KEYSTORE_BASE64', 'Veyvox-${pkg.version}-android.apk']) {
     assert.ok(builder.includes(step), step);
   }
-  assert.match(builder, /'release', 'apk', 'veyvox_mobile\.apk'/);
+  assert.match(builder, /versionCode = String\(0x01000000 \| major << 16 \| minor << 8 \| patch\)/);
   assert.doesNotMatch(builder, /candidates\.sort/);
   assert.doesNotMatch(builder, /new RegExp\(/, 'APK identity checks must compare literal metadata');
 });

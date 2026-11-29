@@ -8,26 +8,22 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const outDir = path.join(root, 'dist');
-const cargoTarget = path.join(root, 'target');
-const cargoApk = path.join(cargoTarget, 'release', 'apk', 'veyvox_mobile.apk');
-const staging = path.join(path.dirname(cargoApk), 'veyvox-input-unsigned.apk');
+const android = path.join(root, 'android');
+const staging = path.join(root, 'target', 'android', 'veyvox-unsigned.apk');
 const apkName = `Veyvox-${pkg.version}-android.apk`;
 const APP_ID = 'io.github.bernardokcosta.veyvox';
 const ACTIVITY = `${APP_ID}.VeyvoxActivity`;
+const version = pkg.version.split('.').map(Number);
+if (!/^\d+\.\d+\.\d+$/.test(pkg.version) || version.some((value) => value > 255)) {
+  throw new Error('APK version requires three numeric components in 0–255');
+}
+// Keep the same versionCode sequence as the previous Android packager.
+const [major, minor, patch] = version;
+const versionCode = String(0x01000000 | major << 16 | minor << 8 | patch);
 const buildEnv = { ...process.env };
 for (const name of ['ANDROID_RELEASE_KEYSTORE_BASE64', 'ANDROID_RELEASE_KEYSTORE_PASSWORD',
-  'CARGO_APK_RELEASE_KEYSTORE', 'CARGO_APK_RELEASE_KEYSTORE_PASSWORD', 'VEYVOX_APK_KEY_PASSWORD']) {
+  'VEYVOX_APK_KEY_PASSWORD']) {
   delete buildEnv[name];
-}
-
-function run(cmd, args, options = {}) {
-  const result = spawnSync(cmd, args, {
-    cwd: root,
-    stdio: 'inherit',
-    env: buildEnv,
-    ...options,
-  });
-  return result.status === 0;
 }
 
 function capture(cmd, args, options = {}) {
@@ -45,21 +41,15 @@ function capture(cmd, args, options = {}) {
   return result.stdout;
 }
 
-function latestBuildTool(binary) {
-  const home = process.env.ANDROID_SDK_ROOT ?? process.env.ANDROID_HOME;
-  if (!home) throw new Error('ANDROID_HOME is not set (Android SDK requirement)');
-  const tools = path.join(home, 'build-tools');
-  const versions = fs.readdirSync(tools).filter((v) => fs.existsSync(path.join(tools, v, binary)));
-  if (!versions.length) throw new Error(`no Android build-tools ${binary} found under ${tools}`);
-  versions.sort();
-  return path.join(tools, versions[versions.length - 1], binary);
-}
-
-const aapt = latestBuildTool(process.platform === 'win32' ? 'aapt.exe' : 'aapt');
-const buildTools = path.dirname(aapt);
+const sdk = process.env.ANDROID_SDK_ROOT ?? process.env.ANDROID_HOME;
+if (!sdk) throw new Error('ANDROID_HOME is not set (Android SDK requirement)');
+const buildTools = path.join(sdk, 'build-tools', '34.0.0');
+const binary = name => path.join(buildTools, process.platform === 'win32' ? `${name}.exe` : name);
+const aapt = binary('aapt');
+const aapt2 = binary('aapt2');
 const apksigner = path.join(buildTools, 'lib', 'apksigner.jar');
-const zipalign = path.join(buildTools, process.platform === 'win32' ? 'zipalign.exe' : 'zipalign');
-const androidJar = path.resolve(buildTools, '../../platforms/android-34/android.jar');
+const zipalign = binary('zipalign');
+const androidJar = path.join(sdk, 'platforms', 'android-34', 'android.jar');
 const previewPassword = 'veyvox-dev';
 
 function createPreviewKey(directory) {
@@ -75,25 +65,31 @@ function createPreviewKey(directory) {
 function buildUnsigned() {
   console.log(`Compiling ${apkName} without release credentials`);
   fs.rmSync(staging, { force: true });
-  if (!run('cargo', ['test', '--locked'])) throw new Error('cargo test failed');
-  capture('cargo', ['apk', 'version']);
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'veyvox-android-build-'));
   try {
-    // cargo-apk 0.10 needs a key to complete, even though we consume only
-    // its unsigned staging file. Never give it the release key.
-    const buildKey = createPreviewKey(temporary);
-    if (!run('cargo', ['apk', 'build', '--release', '--lib', '-p', 'veyvox-mobile', '--target-dir', cargoTarget], {
-      env: { ...buildEnv, CARGO_APK_RELEASE_KEYSTORE: buildKey, CARGO_APK_RELEASE_KEYSTORE_PASSWORD: previewPassword },
-    })) throw new Error('cargo apk build failed');
+    const sources = path.join(android, 'src');
+    const host = path.join(temporary, 'host');
+    capture('javac', ['--release', '8', '-d', host,
+      path.join(sources, 'ServerAddress.java'), path.join(root, 'test', 'ServerAddressTest.java')]);
+    console.log(capture('java', ['-cp', host, `${APP_ID}.ServerAddressTest`]).trim());
+
     const classes = path.join(temporary, 'classes');
-    fs.mkdirSync(classes);
-    capture('javac', ['--release', '8', '-classpath', androidJar, '-d', classes, path.join(root, 'android/src/VeyvoxActivity.java')]);
-    const activityClass = path.join(classes, ...ACTIVITY.split('.')) + '.class';
-    capture('java', ['-cp', path.join(buildTools, 'lib', 'd8.jar'), 'com.android.tools.r8.D8',
-      '--min-api', '28', '--lib', androidJar, '--output', temporary, activityClass]);
+    const generated = path.join(temporary, 'generated');
+    const resources = path.join(temporary, 'resources.zip');
     const unsigned = path.join(temporary, 'veyvox-unaligned.apk');
-    fs.copyFileSync(path.join(path.dirname(cargoApk), 'veyvox_mobile-unaligned.apk'), unsigned);
+    capture(aapt2, ['compile', '--dir', path.join(android, 'res'), '-o', resources]);
+    capture(aapt2, ['link', '-I', androidJar, '--manifest', path.join(android, 'AndroidManifest.xml'),
+      '--java', generated, '-A', path.join(root, 'assets'), '--min-sdk-version', '28',
+      '--target-sdk-version', '34', '--version-code', versionCode, '--version-name', pkg.version,
+      '-o', unsigned, resources]);
+    capture('javac', ['--release', '8', '-classpath', androidJar, '-d', classes,
+      path.join(generated, ...APP_ID.split('.'), 'R.java'),
+      ...fs.readdirSync(sources).filter(file => file.endsWith('.java')).map(file => path.join(sources, file))]);
+    const bytecode = fs.readdirSync(classes, { recursive: true }).filter(file => file.endsWith('.class'));
+    capture('java', ['-cp', path.join(buildTools, 'lib', 'd8.jar'), 'com.android.tools.r8.D8',
+      '--min-api', '28', '--lib', androidJar, '--output', temporary, ...bytecode.map(file => path.join(classes, file))]);
     capture(aapt, ['add', unsigned, 'classes.dex'], { cwd: temporary });
+    fs.mkdirSync(path.dirname(staging), { recursive: true });
     capture(zipalign, ['-p', '-f', '4', unsigned, staging]);
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
@@ -105,20 +101,20 @@ function verifyArtifact(apk) {
   const requireBadging = (matches, what) => {
     if (!matches) throw new Error(`APK verification failed: ${what}.\n${badging.slice(0, 3000)}`);
   };
-  const packageLine = badging.match(/^package: name='([^']*)' .*\bversionName='([^']*)'/m);
+  const packageLine = badging.match(/^package: name='([^']*)' versionCode='([^']*)' versionName='([^']*)'/m);
   requireBadging(packageLine?.[1] === APP_ID, 'applicationId');
-  requireBadging(packageLine?.[2] === pkg.version, 'versionName');
+  requireBadging(packageLine?.[2] === versionCode, 'versionCode');
+  requireBadging(packageLine?.[3] === pkg.version, 'versionName');
   requireBadging(/^sdkVersion:'28'\r?$/m.test(badging), 'minSdkVersion 28');
   requireBadging(/^targetSdkVersion:'34'\r?$/m.test(badging), 'targetSdkVersion 34');
   requireBadging(/^uses-permission: name='android\.permission\.INTERNET'/m.test(badging), 'INTERNET permission');
-  requireBadging(badging.match(/^launchable-activity: name='([^']+)'/m)?.[1] === ACTIVITY, 'launchable text activity');
+  requireBadging(/^uses-permission: name='android\.permission\.CAMERA'/m.test(badging), 'CAMERA permission');
+  requireBadging(/^uses-permission: name='android\.permission\.RECORD_AUDIO'/m.test(badging), 'RECORD_AUDIO permission');
+  requireBadging(badging.match(/^launchable-activity: name='([^']+)'/m)?.[1] === ACTIVITY, 'WebView launcher activity');
   const manifest = capture(aapt, ['dump', 'xmltree', apk, 'AndroidManifest.xml']);
   requireBadging(/android:hasCode\([^)]*\)=\(type 0x12\)0xffffffff\b/.test(manifest), 'Android loads the Activity bytecode');
   const zipEntries = new Set(capture(aapt, ['list', apk]).split(/\r?\n/));
-  requireBadging(zipEntries.has('classes.dex'), 'Android text editor bytecode');
-  for (const abi of ['arm64-v8a', 'armeabi-v7a', 'x86_64']) {
-    requireBadging(zipEntries.has(`lib/${abi}/libveyvox_mobile.so`), `Veyvox native library for ${abi}`);
-  }
+  requireBadging(zipEntries.has('classes.dex'), 'Android Activity bytecode');
   console.log(capture('java', ['-jar', apksigner, 'verify', '--print-certs', apk]).split('\n').slice(0, 4).join('\n'));
 }
 

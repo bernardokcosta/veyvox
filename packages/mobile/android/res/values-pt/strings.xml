@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_title">Conectar ao Veyvox</string>
+    <string name="picker_description">Digite ou cole o endereço do seu servidor Veyvox.</string>
+    <string name="server_address">Endereço do servidor</string>
+    <string name="connect">Conectar</string>
+    <string name="change_server">Trocar de servidor</string>
+    <string name="invalid_address">Informe um endereço válido, sem usuário nem senha.</string>
+    <string name="insecure_title">Conexão sem criptografia</string>
+    <string name="insecure_description">Este endereço usa HTTP. Use apenas em uma rede confiável. Câmera e microfone exigem uma conexão segura.</string>
+    <string name="continue_http">Conectar com HTTP</string>
+    <string name="cannot_open">Não foi possível conectar</string>
+    <string name="network_error">Não foi possível acessar o servidor. Confira o endereço e a conexão.</string>
+    <string name="certificate_error">O Android não conseguiu verificar o certificado deste servidor. Confira o endereço ou fale com o administrador.</string>
+    <string name="instance_redirect">O servidor tentou abrir outro endereço. Digite o endereço diretamente se confiar no servidor.</string>
+    <string name="no_webview">O Android System WebView está indisponível. Instale ou ative o componente e tente de novo.</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="no_external_app">Nenhum aplicativo pode abrir este link.</string>
+    <string name="download_unavailable">A versão instalada do aplicativo e do servidor não consegue salvar este download.</string>
+    <string name="capture_incompatible">Compartilhar a tela no Android exige um servidor Veyvox compatível.</string>
+</resources>
