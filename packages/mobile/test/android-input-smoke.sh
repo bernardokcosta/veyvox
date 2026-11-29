@@ -25,7 +25,7 @@ server=$!
 node packages/mobile/test/android-origin-fixture.mjs "$temporary/unexpected-origin" >"$temporary/origin.log" 2>&1 &
 origin_fixture=$!
 trap 'kill "$server" "$origin_fixture" 2>/dev/null || true; for reversed in "$port" 38131 38132; do adb reverse --remove "tcp:$reversed" 2>/dev/null || true; done; rm -f packages/web/dist/api/android-media-probe.html packages/web/dist/api/android-media-probe.js; rm -rf -- "$temporary"' EXIT
-trap 'echo "Android WebView smoke failed at line $LINENO: $BASH_COMMAND" >&2; tail -35 "$temporary/server.log"; adb logcat -d -t 250 | grep -E "AndroidRuntime|Veyvox|chromium|FATAL EXCEPTION" || true; adb exec-out screencap -p > "$evidence/veyvox-android-failure.png" || true; adb exec-out cat /sdcard/veyvox-window.xml > "$evidence/veyvox-android-failure.xml" || true' ERR
+trap 'echo "Android WebView smoke failed at line $LINENO: $BASH_COMMAND" >&2; tail -35 "$temporary/server.log"; adb logcat -d | grep -E "AndroidRuntime|Veyvox|chromium|AudioRecord|AudioFlinger|AudioPolicy|FATAL EXCEPTION" | tail -150 || true; adb exec-out screencap -p > "$evidence/veyvox-android-failure.png" || true; adb exec-out cat /sdcard/veyvox-window.xml > "$evidence/veyvox-android-failure.xml" || true' ERR
 
 curl --retry 25 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$address/api/health" >/dev/null
 curl --fail --silent --show-error "$address/api/android-media-probe.html" | grep -F 'Test camera and microphone' >/dev/null
