@@ -647,21 +647,25 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 500, 'space_update_failed');
     }
 
-    const spaceData = rowToSpace(updated);
-
-    // Broadcast space_updated to all space members
-    connectionManager.sendToSpace(id, {
-      type: 'space_updated',
-      space: spaceData,
-    });
+    let result = updated;
     if (updated.afkChannelId !== server.afkChannelId) {
-      checkVoicePermissions(id);
       try {
         await refreshAfkGrants(id, [server.afkChannelId, updated.afkChannelId]);
       } catch (error) {
         request.log.warn({ error, spaceId: id }, 'Could not refresh active LiveKit grants after an AFK change');
       }
+      const current = db.select().from(schema.spaces).where(eq(schema.spaces.id, id)).get();
+      if (!current) return sendError(reply, 404, 'space_not_found');
+      result = current;
+      checkVoicePermissions(id);
     }
+    const spaceData = rowToSpace(result);
+    // Broadcast after updating media grants: otherwise another client can try
+    // to resume its microphone before the SFU allows publishing again.
+    connectionManager.sendToSpace(id, {
+      type: 'space_updated',
+      space: spaceData,
+    });
 
     return reply.code(200).send(spaceData);
   });

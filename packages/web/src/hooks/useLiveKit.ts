@@ -585,16 +585,33 @@ export function useLiveKit() {
       }
     };
 
-    syncMic();
-
-    // Re-sync when AudioManager resumes
-    const unsubscribeResume = AudioManager.getInstance().onResumed(() => {
-      syncMic();
-    });
+    let syncing = false;
+    let syncAgain = false;
+    const requestSync = () => {
+      if (syncing) {
+        syncAgain = true;
+        return;
+      }
+      syncing = true;
+      void syncMic().finally(() => {
+        syncing = false;
+        if (syncAgain && isCurrentRoom()) {
+          syncAgain = false;
+          requestSync();
+        }
+      });
+    };
+    const onPermissionsChanged = (_previous: unknown, participant: Participant) => {
+      if (participant === r.localParticipant) requestSync();
+    };
+    requestSync();
+    const unsubscribeResume = AudioManager.getInstance().onResumed(requestSync);
+    r.on(RoomEvent.ParticipantPermissionsChanged, onPermissionsChanged);
 
     return () => {
       cancelled = true;
       unsubscribeResume();
+      r.off(RoomEvent.ParticipantPermissionsChanged, onPermissionsChanged);
     };
   }, [afk, isMuted, isDeafened, spaceMutedUserIds, spaceDeafenedUserIds, permissionMutedUserIds, inputDeviceId, inputVolume, isConnected, echoCancellation, noiseSuppression, autoGainControl, rnnoiseEnabled, micPermissionDenied]);
 
