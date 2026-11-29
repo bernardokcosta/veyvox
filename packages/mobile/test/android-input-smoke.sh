@@ -64,7 +64,7 @@ for node in nodes:
     if mode == "resource":
         matched = node.get("resource-id") == value
     elif mode == "text":
-        matched = text == value or description == value
+        matched = value.casefold() in (text.casefold(), description.casefold())
     elif mode == "contains":
         matched = value in text or value in description
     elif mode == "field":
@@ -156,7 +156,7 @@ fi
 find_node check web-file 'veyvox-preview.txt'
 find_node tap contains 'Device permissions check'
 find_node tap text 'Test camera and microphone'
-find_node tap text 'Allow'
+find_node tap resource android:id/button1
 find_node tap text 'While using the app'
 find_node tap text 'While using the app'
 find_node check text 'Camera and microphone captured'
