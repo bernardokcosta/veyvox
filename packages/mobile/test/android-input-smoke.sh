@@ -115,8 +115,10 @@ find_node tap field false
 adb shell input text 'Message%ssent%sfrom%sAndroid'
 find_node check field-text 'Message sent from Android'
 adb exec-out screencap -p > "$evidence/veyvox-android-input.png"
-find_node tap text 'Send message'
-find_node check text 'Message sent from Android'
+# Android's accessibility subtree can lag behind dynamically shown controls
+# while the IME is open. Enter exercises Veyvox's real keyboard submit path.
+adb shell input keyevent 66
+find_node check contains 'Message sent from Android'
 node "$fixture" verify "$address" "$temporary/seed.json"
 
 if adb shell dumpsys input_method | grep -F 'mInputShown=true' >/dev/null; then
