@@ -69,6 +69,8 @@ for node in nodes:
         matched = field and node.get("password") == value and node.get("enabled") == "true"
     elif mode == "field-text":
         matched = field and text == value
+    elif mode == "web-file":
+        matched = node.get("package") == "io.github.bernardokcosta.veyvox" and (value in text or value in description)
     else:
         sys.exit(1)
     if matched:
@@ -143,15 +145,13 @@ adb push "$temporary/veyvox-preview.txt" /sdcard/Download/veyvox-preview.txt
 find_node tap text 'Attach file'
 find_node tap text 'Show roots'
 find_node tap text 'Downloads'
-find_node tap contains 'veyvox-preview.txt'
-find_node check contains 'veyvox-preview.txt'
-
-if adb shell dumpsys input_method | grep -F 'mInputShown=true' >/dev/null; then
-  adb shell input keyevent 4  # dismiss the keyboard
+find_node tap text 'veyvox-preview.txt'
+if adb shell dumpsys activity activities | grep -E 'ResumedActivity:.*documentsui' >/dev/null; then
+  # The attachment input allows multiple files. DocumentsUI keeps its
+  # selection screen open until the user confirms the selected entries.
+  find_node tap text 'Open'
 fi
-adb shell input keyevent 4  # the web screen returns to Spaces
-find_node check text 'Spaces'
-find_node tap contains 'android-smoke'
+find_node check web-file 'veyvox-preview.txt'
 find_node tap contains 'Device permissions check'
 find_node tap text 'Test camera and microphone'
 find_node tap text 'Allow'
