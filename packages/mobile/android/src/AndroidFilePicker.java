@@ -22,6 +22,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,13 +40,27 @@ final class AndroidFilePicker {
     static final int REQUEST = 2;
     private static final String PORT_MESSAGE = "veyvox.android.file-picker.v1";
     private static final String FILE_PREFIX = "/__veyvox_android_picked_file/";
+    private static final int MAX_FILES = 10;
+    private static final long MAX_BYTES = 100L * 1024 * 1024;
 
     private final Activity activity;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
-    private final ConcurrentHashMap<String, Uri> files = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, PickedDocument> files = new ConcurrentHashMap<>();
     private WebMessagePort page;
     private WebMessagePort pending;
     private boolean pickerOpen;
+
+    private static final class PickedDocument {
+        final Uri uri;
+        final long size;
+        final JSONObject metadata;
+
+        PickedDocument(Uri uri, long size, JSONObject metadata) {
+            this.uri = uri;
+            this.size = size;
+            this.metadata = metadata;
+        }
+    }
 
     AndroidFilePicker(Activity activity) {
         this.activity = activity;
@@ -118,21 +134,31 @@ final class AndroidFilePicker {
         List<Uri> selected = new ArrayList<>();
         ClipData clip = data.getClipData();
         if (clip != null) {
+            if (clip.getItemCount() > MAX_FILES) {
+                rejectLimit(source);
+                return;
+            }
             for (int i = 0; i < clip.getItemCount(); i++) selected.add(clip.getItemAt(i).getUri());
         } else if (data.getData() != null) {
             selected.add(data.getData());
         }
         io.execute(() -> {
             JSONArray response = new JSONArray();
-            Map<String, Uri> opened = new HashMap<>();
+            Map<String, PickedDocument> opened = new HashMap<>();
+            long total = 0;
             for (Uri uri : selected) {
                 try {
-                    JSONObject file = describe(uri);
+                    PickedDocument file = describe(uri);
                     if (file == null) continue;
+                    if (file.size < 0 || file.size > MAX_BYTES - total) {
+                        activity.runOnUiThread(() -> rejectLimit(source));
+                        return;
+                    }
+                    total += file.size;
                     String id = UUID.randomUUID().toString();
-                    file.put("path", FILE_PREFIX + id);
-                    response.put(file);
-                    opened.put(id, uri);
+                    file.metadata.put("path", FILE_PREFIX + id);
+                    response.put(file.metadata);
+                    opened.put(id, file);
                 } catch (JSONException | RuntimeException unavailable) {
                     // A provider can remove permission before the result is read.
                 }
@@ -146,18 +172,27 @@ final class AndroidFilePicker {
         });
     }
 
-    private JSONObject describe(Uri uri) throws JSONException {
+    private PickedDocument describe(Uri uri) throws JSONException {
         if (uri == null || !"content".equals(uri.getScheme())
             || activity.getPackageName().equals(uri.getAuthority())
             || activity.checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 != PackageManager.PERMISSION_GRANTED) return null;
-        try (Cursor cursor = activity.getContentResolver().query(uri, new String[] { OpenableColumns.DISPLAY_NAME },
-            null, null, null)) {
+        try (Cursor cursor = activity.getContentResolver().query(uri,
+            new String[] { OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE }, null, null, null)) {
             if (cursor == null || !cursor.moveToFirst()) return null;
             String name = cursor.getString(0);
             if (name == null || name.isEmpty()) return null;
-            return new JSONObject().put("name", name).put("mime", activity.getContentResolver().getType(uri));
+            long size = cursor.isNull(1) ? -1 : cursor.getLong(1);
+            return new PickedDocument(uri, size, new JSONObject().put("name", name)
+                .put("mime", activity.getContentResolver().getType(uri)).put("size", size));
         }
+    }
+
+    private void rejectLimit(WebMessagePort source) {
+        pickerOpen = false;
+        if (source != page) return;
+        Toast.makeText(activity, R.string.file_selection_too_large, Toast.LENGTH_LONG).show();
+        send(source, null);
     }
 
     private void send(WebMessagePort target, JSONArray selection) {
@@ -169,23 +204,52 @@ final class AndroidFilePicker {
         if (path == null || !path.startsWith(FILE_PREFIX)) return null;
         if (!request.isForMainFrame() && "GET".equals(request.getMethod())
             && ServerAddress.matches(origin, request.getUrl().toString())) {
-            Uri uri = files.remove(path.substring(FILE_PREFIX.length()));
-            if (uri != null) {
+            PickedDocument file = files.remove(path.substring(FILE_PREFIX.length()));
+            if (file != null) {
                 try {
-                    InputStream stream = activity.getContentResolver().openInputStream(uri);
+                    InputStream stream = activity.getContentResolver().openInputStream(file.uri);
                     if (stream != null) {
                         Map<String, String> headers = new HashMap<>();
                         headers.put("Cache-Control", "no-store");
                         headers.put("X-Content-Type-Options", "nosniff");
-                        return new WebResourceResponse("application/octet-stream", null, 200, "OK", headers, stream);
+                        return new WebResourceResponse("application/octet-stream", null, 200, "OK", headers,
+                            new SizedInputStream(stream, file.size));
                     }
-                } catch (java.io.IOException | SecurityException unavailable) {
+                } catch (IOException | SecurityException unavailable) {
                     // Keep local file errors inside the app; do not try this path on the server.
                 }
             }
         }
         return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
             Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+    }
+
+    private static final class SizedInputStream extends FilterInputStream {
+        private long remaining;
+
+        SizedInputStream(InputStream stream, long size) {
+            super(stream);
+            remaining = size;
+        }
+
+        @Override
+        public int read() throws IOException {
+            int value = super.read();
+            if (value >= 0) account(1);
+            return value;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int count) throws IOException {
+            int read = super.read(buffer, offset, (int) Math.min(count, remaining + 1));
+            if (read > 0) account(read);
+            return read;
+        }
+
+        private void account(int read) throws IOException {
+            if (read > remaining) throw new IOException("Android document exceeded its declared size");
+            remaining -= read;
+        }
     }
 
     void reset() {

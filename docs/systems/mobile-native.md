@@ -31,7 +31,9 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   uses the Android document picker for the existing file inputs. Chosen
   files are read through unguessable, single-use local URLs scoped to the
   same origin; their bytes are never read by the instance server before the
-  web client performs its normal upload. Android denies the legacy WebView
+  web client performs its normal upload. Each selection can stage up to
+  ten known-size files totaling 100 MiB; local reads are bounded by the
+  reported size and the client cancels them on navigation. Android denies the legacy WebView
   file callback because it cannot identify the requesting frame. Attachments
   therefore require a web version with the Android file-picker integration.
 

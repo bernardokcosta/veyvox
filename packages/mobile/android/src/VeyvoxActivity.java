@@ -50,7 +50,7 @@ public final class VeyvoxActivity extends Activity {
     private FrameLayout content;
     private WebView web;
     private String loadingUrl;
-    private boolean committed;
+    private final PageReadiness document = new PageReadiness();
     private boolean connectionFailed;
     private PermissionRequest pendingMedia;
     private boolean mediaDialogOpen;
@@ -161,12 +161,12 @@ public final class VeyvoxActivity extends Activity {
     }
 
     private boolean isActivePage(WebView view) {
-        return view == web && committed && ServerAddress.matches(origin, view.getUrl());
+        return view == web && document.visible && ServerAddress.matches(origin, view.getUrl());
     }
 
     private void clearWeb() {
         cancelPageRequests();
-        committed = false;
+        document.reset();
         loadingUrl = null;
         WebView previous = web;
         web = null;
@@ -265,7 +265,7 @@ public final class VeyvoxActivity extends Activity {
         public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
             if (view != web) return;
             cancelPageRequests();
-            committed = false;
+            document.reset();
             loadingUrl = url;
             if (!ServerAddress.matches(origin, url)) {
                 view.stopLoading();
@@ -277,12 +277,20 @@ public final class VeyvoxActivity extends Activity {
 
         @Override
         public void onPageCommitVisible(WebView view, String url) {
-            if (view == web) committed = ServerAddress.matches(origin, url);
+            if (view != web || !ServerAddress.matches(selectedOrigin, url)) return;
+            document.visible = true;
+            connectFilePicker(view);
         }
 
         @Override
         public void onPageFinished(WebView view, String url) {
-            if (isActivePage(view)) filePicker.connect(view, selectedOrigin);
+            if (view != web || !ServerAddress.matches(selectedOrigin, url)) return;
+            document.finished = true;
+            connectFilePicker(view);
+        }
+
+        private void connectFilePicker(WebView view) {
+            if (document.ready() && isActivePage(view)) filePicker.connect(view, selectedOrigin);
         }
 
         @Override

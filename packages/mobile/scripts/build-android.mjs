@@ -70,7 +70,8 @@ function buildUnsigned() {
     const sources = path.join(android, 'src');
     const host = path.join(temporary, 'host');
     capture('javac', ['--release', '8', '-d', host,
-      path.join(sources, 'ServerAddress.java'), path.join(root, 'test', 'ServerAddressTest.java')]);
+      path.join(sources, 'ServerAddress.java'), path.join(sources, 'PageReadiness.java'),
+      path.join(root, 'test', 'ServerAddressTest.java')]);
     console.log(capture('java', ['-cp', host, `${APP_ID}.ServerAddressTest`]).trim());
 
     const classes = path.join(temporary, 'classes');

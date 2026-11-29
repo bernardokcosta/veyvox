@@ -33,6 +33,16 @@ public final class ServerAddressTest {
         }) {
             expect(false, ServerAddress.matches(origin, url));
         }
+        PageReadiness page = new PageReadiness();
+        page.finished = true;
+        expect(false, page.ready());
+        page.visible = true;
+        expect(true, page.ready());
+        page.reset();
+        page.visible = true;
+        expect(false, page.ready());
+        page.finished = true;
+        expect(true, page.ready());
         System.out.println("Android instance origin tests passed");
     }
 

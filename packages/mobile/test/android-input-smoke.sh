@@ -8,11 +8,12 @@ port=38129
 address="http://127.0.0.1:$port"
 fixture=packages/mobile/test/android-input-fixture.mjs
 screen_width=432
-# These files are copied only into the disposable build output used by the
-# emulator to exercise actual WebView capture, not into the shipped web bundle.
+# Serve the probe under /api, outside Workbox's navigation fallback. These
+# files are present only in the disposable build used by the emulator.
+mkdir -p packages/web/dist/api
 for probe in android-media-probe.html android-media-probe.js; do
-  test ! -e "packages/web/dist/$probe"
-  cp "packages/mobile/test/$probe" "packages/web/dist/$probe"
+  test ! -e "packages/web/dist/api/$probe"
+  cp "packages/mobile/test/$probe" "packages/web/dist/api/$probe"
 done
 
 (cd packages/server && NODE_ENV=test HOST=127.0.0.1 PORT="$port" PUBLIC_ORIGIN="$address" \
@@ -23,10 +24,11 @@ done
 server=$!
 node packages/mobile/test/android-origin-fixture.mjs "$temporary/unexpected-origin" >"$temporary/origin.log" 2>&1 &
 origin_fixture=$!
-trap 'kill "$server" "$origin_fixture" 2>/dev/null || true; for reversed in "$port" 38131 38132; do adb reverse --remove "tcp:$reversed" 2>/dev/null || true; done; rm -f packages/web/dist/android-media-probe.html packages/web/dist/android-media-probe.js; rm -rf -- "$temporary"' EXIT
+trap 'kill "$server" "$origin_fixture" 2>/dev/null || true; for reversed in "$port" 38131 38132; do adb reverse --remove "tcp:$reversed" 2>/dev/null || true; done; rm -f packages/web/dist/api/android-media-probe.html packages/web/dist/api/android-media-probe.js; rm -rf -- "$temporary"' EXIT
 trap 'echo "Android WebView smoke failed at line $LINENO: $BASH_COMMAND" >&2; tail -35 "$temporary/server.log"; adb logcat -d -t 250 | grep -E "AndroidRuntime|Veyvox|chromium|FATAL EXCEPTION" || true; adb exec-out screencap -p > "$evidence/veyvox-android-failure.png" || true; adb exec-out cat /sdcard/veyvox-window.xml > "$evidence/veyvox-android-failure.xml" || true' ERR
 
 curl --retry 25 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$address/api/health" >/dev/null
+curl --fail --silent --show-error "$address/api/android-media-probe.html" | grep -F 'Test camera and microphone' >/dev/null
 node "$fixture" seed "$address" "$temporary/seed.json"
 adb reverse "tcp:$port" "tcp:$port"
 adb reverse tcp:38131 tcp:38131

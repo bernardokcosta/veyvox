@@ -21,6 +21,7 @@
     <string name="download_unavailable">This download cannot be saved by the installed app and server version.</string>
     <string name="file_picker_unavailable">This page cannot open Android files. Attach files from a compatible Veyvox instance.</string>
     <string name="file_read_failed">Could not read the selected file.</string>
+    <string name="file_selection_too_large">Choose up to 10 files with a known size, totaling at most 100 MiB.</string>
     <string name="allow_media_title">Allow capture for this server?</string>
     <string name="allow_media_audio">%1$s is requesting your microphone.</string>
     <string name="allow_media_video">%1$s is requesting your camera.</string>

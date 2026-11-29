@@ -30,3 +30,35 @@ it('uses the Android port only when it is delivered to the top-level app', () =>
     agent.mockRestore();
   }
 });
+
+it.each([
+  [1, 100 * 1024 * 1024 + 1],
+  [11, 1],
+])('rejects a selection of %d files of size %d before reading', (count, size) => {
+  const agent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 VeyvoxAndroid/1');
+  const fetchFile = vi.spyOn(globalThis, 'fetch');
+  const stop = installAndroidFilePicker();
+  const send = vi.fn();
+  const port = { postMessage: send, close: vi.fn(), onmessage: null } as unknown as MessagePort;
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.multiple = true;
+  document.body.append(input);
+  try {
+    window.dispatchEvent(new MessageEvent('message', { data: 'veyvox.android.file-picker.v1', ports: [port] }));
+    input.click();
+    const files = Array.from({ length: count }, () => ({
+      path: '/__veyvox_android_picked_file/10000000-1000-4000-a000-100000000000',
+      name: 'test.bin',
+      size,
+    }));
+    port.onmessage?.call(port, new MessageEvent('message', { data: JSON.stringify(files) }));
+    expect(fetchFile).not.toHaveBeenCalled();
+    expect(send).toHaveBeenLastCalledWith(JSON.stringify({ type: 'read-failed' }));
+  } finally {
+    stop();
+    input.remove();
+    fetchFile.mockRestore();
+    agent.mockRestore();
+  }
+});
