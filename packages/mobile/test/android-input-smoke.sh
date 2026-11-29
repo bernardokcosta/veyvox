@@ -71,8 +71,13 @@ for node in nodes:
         matched = field and node.get("password") == value and node.get("enabled") == "true"
     elif mode == "field-text":
         matched = field and text == value
-    elif mode == "web-file":
+    elif mode in ("web-file", "confirm-file"):
         matched = node.get("package") == "io.github.bernardokcosta.veyvox" and (value in text or value in description)
+        if mode == "confirm-file":
+            if matched:
+                print("already-selected")
+                break
+            matched = node.get("package", "").endswith(".documentsui") and text.casefold() == "open"
     else:
         sys.exit(1)
     if matched:
@@ -83,7 +88,7 @@ for node in nodes:
 else:
     sys.exit(1)
 ' "$@"); then
-      if [[ "$target" == tap ]]; then
+      if [[ "$target" == tap && "$point" != already-selected ]]; then
         local x y
         read -r x y <<< "$point"
         adb shell input tap "$x" "$y"
@@ -148,11 +153,9 @@ find_node tap text 'Attach file'
 find_node tap text 'Show roots'
 find_node tap text 'Downloads'
 find_node tap text 'veyvox-preview.txt'
-if adb shell dumpsys activity activities | grep -E 'ResumedActivity:.*documentsui' >/dev/null; then
-  # The attachment input allows multiple files. DocumentsUI keeps its
-  # selection screen open until the user confirms the selected entries.
-  find_node tap text 'Open'
-fi
+# DocumentsUI may already be closing. Decide whether to confirm or continue
+# from the same window snapshot instead of sampling the activity separately.
+find_node tap confirm-file 'veyvox-preview.txt'
 find_node check web-file 'veyvox-preview.txt'
 find_node tap contains 'Device permissions check'
 find_node tap text 'Test camera and microphone'
