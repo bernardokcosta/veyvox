@@ -32,7 +32,7 @@ dump_window() {
 tap_onboarding_control() {
   # Rust renders on a native surface. Detect the field or primary button in
   # that surface independently of Android system bars and viewport height.
-  local point
+  local point x y
   for _ in {1..6}; do
     adb exec-out screencap >"$temporary/screen.rgba"
     if point=$(python3 - "$temporary/screen.rgba" "$@" <<'PY'
@@ -58,7 +58,8 @@ group = groups[index]
 print(x, group[len(group) // 2])
 PY
     ); then
-      adb shell input tap $point
+      read -r x y <<< "$point"
+      adb shell input tap "$x" "$y"
       return
     fi
     sleep 0.5
@@ -72,7 +73,7 @@ expect_editor() {
 }
 
 confirm_editor() {
-  local point
+  local point x y
   point=$(dump_window | python3 -c '
 import re, sys, xml.etree.ElementTree as xml
 root = xml.fromstring(sys.stdin.read())

@@ -34,6 +34,7 @@ ok(cargo.includes('package = "io.github.bernardokcosta.veyvox"'), 'Android appli
 ok(cargo.includes('resources = "android/res"'), 'packaged res/ overlay missing from android metadata');
 ok(/min_sdk_version\s*=\s*28/.test(cargo), 'Android min_sdk_version metadata missing');
 ok(cargo.includes('android.permission.INTERNET'), 'INTERNET permission missing from the manifest metadata');
+ok(/^has_code\s*=\s*true$/m.test(cargo), 'Android must load the launcher Activity bytecode');
 ok(cargo.includes('aarch64-linux-android') && cargo.includes('x86_64-linux-android'), 'build_targets must cover phones (arm64) and the CI emulator (x86_64)');
 // The OS entry point: NativeActivity android_main feeds the app to eframe,
 // exactly like the upstream hello_android example. It lives in the cdylib

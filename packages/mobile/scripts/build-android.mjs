@@ -112,6 +112,8 @@ function verifyArtifact(apk) {
   requireBadging(/^targetSdkVersion:'34'\r?$/m.test(badging), 'targetSdkVersion 34');
   requireBadging(/^uses-permission: name='android\.permission\.INTERNET'/m.test(badging), 'INTERNET permission');
   requireBadging(badging.match(/^launchable-activity: name='([^']+)'/m)?.[1] === ACTIVITY, 'launchable text activity');
+  const manifest = capture(aapt, ['dump', 'xmltree', apk, 'AndroidManifest.xml']);
+  requireBadging(/android:hasCode\([^)]*\)=\(type 0x12\)0xffffffff\b/.test(manifest), 'Android loads the Activity bytecode');
   const zipEntries = new Set(capture(aapt, ['list', apk]).split(/\r?\n/));
   requireBadging(zipEntries.has('classes.dex'), 'Android text editor bytecode');
   for (const abi of ['arm64-v8a', 'armeabi-v7a', 'x86_64']) {

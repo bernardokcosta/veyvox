@@ -78,6 +78,8 @@ name = "android.permission.ACCESS_NETWORK_STATE"
 [package.metadata.android.application]
 label = "Veyvox"
 icon = "@drawable/ic_launcher"
+# cargo-apk defaults to no DEX code for NativeActivity. Our launcher class is in DEX.
+has_code = true
 
 [package.metadata.android.application.activity]
 name = "io.github.bernardokcosta.veyvox.VeyvoxActivity"
