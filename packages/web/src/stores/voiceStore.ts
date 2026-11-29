@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { ParticipantInfo } from '../hooks/useLiveKit';
+import type { ServerEvent } from '@veyvox/shared';
 import { AudioManager } from '../audio/AudioManager';
 import { useSpaceStore } from './spaceStore';
 import { useAuthStore } from './authStore';
@@ -174,6 +175,7 @@ export interface VoiceState {
   setVoiceChannelElapsedSeconds: (channelId: string, elapsedSeconds: number | null) => void;
   addVoiceUser: (channelId: string, userId: string) => void;
   removeVoiceUser: (channelId: string, userId: string) => void;
+  moveVoiceUser: (event: Extract<ServerEvent, { type: 'voice_roster_move' }>) => void;
   setCurrentVoiceChannel: (channelId: string | null) => void;
   setParticipants: (participants: ParticipantInfo[]) => void;
   setSpeakingParticipants: (ids: Set<string>) => void;
@@ -534,6 +536,31 @@ export const useVoiceStore = create<VoiceState>()(
           return { voiceUsers: newMap, voiceChannelElapsedSeconds };
         });
       },
+
+      moveVoiceUser: ({ spaceId, oldChannelId, newChannelId, userId, channelElapsedSeconds, permissionMuted }) => set((state) => {
+        const voiceUsers = new Map(state.voiceUsers);
+        const remaining = (voiceUsers.get(oldChannelId) ?? []).filter((id) => id !== userId);
+        const destination = voiceUsers.get(newChannelId) ?? [];
+        voiceUsers.set(oldChannelId, remaining);
+        voiceUsers.set(newChannelId, destination.includes(userId) ? destination : [...destination, userId]);
+
+        const voiceChannelElapsedSeconds = new Map(state.voiceChannelElapsedSeconds);
+        if (remaining.length === 0) voiceChannelElapsedSeconds.delete(oldChannelId);
+        voiceChannelElapsedSeconds.set(newChannelId, { elapsedSeconds: channelElapsedSeconds, observedAt: Date.now() });
+
+        const permissionMutedUserIds = new Set(state.permissionMutedUserIds);
+        const permissionKey = voiceFlagKey(spaceId, userId);
+        if (permissionMuted) permissionMutedUserIds.add(permissionKey);
+        else permissionMutedUserIds.delete(permissionKey);
+        const voiceUserStates = new Map(state.voiceUserStates);
+        const previousStatus = voiceUserStates.get(userId);
+        if (previousStatus) {
+          voiceUserStates.set(userId, {
+            ...previousStatus, isMuted: permissionMuted || previousStatus.isMuted, isCameraOn: false, isScreenSharing: false,
+          });
+        }
+        return { voiceUsers, voiceChannelElapsedSeconds, permissionMutedUserIds, voiceUserStates };
+      }),
 
       setCurrentVoiceChannel: (channelId) => set({ 
         currentVoiceChannelId: channelId,

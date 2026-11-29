@@ -39,7 +39,7 @@ jobs:
       security-events: write
     steps:
       - name: Harden the runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -105,15 +105,9 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # Deliberately report-only. The measured 1.17.0 SARIF has fixable Debian
-      # package debt; the old Fastify 4 migration rationale no longer applies.
-      # Preserve the report and assess a base-image refresh / severity gate in
-      # a separately authorized image-remediation pass. Do not suppress debt
-      # or replace an immutable published release to make this green.
-      # See docs/systems/security-scanning.md for dated scan provenance/triage.
-      - name: Trivy image scan (report-only)
+      # Do not publish an amd64 image with fixable high or critical findings.
+      - name: Trivy image scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        continue-on-error: true # report-only: see the note above, not an oversight
         with:
           scan-type: image
           image-ref: backspace:scan
@@ -121,11 +115,13 @@ jobs:
           format: sarif
           output: trivy-image.sarif
           severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true
+          exit-code: '1'
 
       - name: Upload Trivy image SARIF
         if: always()
-        continue-on-error: true # a scanner/SARIF-emit flake must never skip the publish below
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        continue-on-error: true # retain a report when upload is available
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: trivy-image.sarif
           category: trivy-image

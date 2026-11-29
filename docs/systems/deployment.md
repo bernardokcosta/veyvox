@@ -65,6 +65,28 @@ GitHub API/upload hosts and never forwarded to download CDN redirects. Unknown
 redirects fail. The old split v1.15.0 releases are preserved; their cause remains
 unconfirmed. Fork releases do not invoke upstream-only Flatpak metadata writes.
 
+### Android APK (native Rust client)
+
+Every tag also ships `Veyvox-<version>-android.apk`: one universal APK
+(Android-only; arm64 phones, 32-bit ARM, x86_64 for the CI emulator; no
+iOS build), built from `packages/mobile` (Rust `egui`, Android text input, `cargo-apk`)
+by the reusable `.github/workflows/mobile-android.yml` workflow. PR
+builds sign with an ephemeral CI keystore (install-check only); tag
+builds require the dedicated release-keystore secrets and fail closed
+without them, so every published APK shares one certificate. The APK
+travels as the `android-apk` artifact — deliberately outside the
+`release-*` pattern so the desktop `validate` job keeps assembling
+exactly its 16-file inventory. The build verifies package id,
+versionName, SDK floor (28), INTERNET permission, launchable activity,
+one native lib per ABI and the signature (`aapt`/`apksigner`), and a
+second job checks the digest, installs the APK on an API-34 emulator,
+and opens it in the foreground. The sole publisher hashes the APK
+against its sidecar and uploads it to the same draft with the 16 desktop
+assets through the existing API client. Publication requires the
+complete remote inventory, including the exact APK bytes. Reruns reuse
+matching assets and never replace mismatched ones. See
+`docs/systems/mobile-native.md`.
+
 Anonymous installer/update access and OCI revision still need independent
 post-publication checks. Preserve a consistent
 SQLite backup/environment/image rollback record, and restart only Veyvox.
@@ -133,7 +155,7 @@ One installer, three modes, recorded as `DEPLOY_MODE` in `.env`. `install.sh` au
 
 **`COMPOSE_FILE` wiring.** In proxy/tunnel mode install.sh writes `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml` into `.env`. Docker Compose reads `COMPOSE_FILE` from `.env`, so **every** later `docker compose …` command in the directory transparently uses both files — the operator (and the update commands) never need `-f` flags. All-in-One leaves `COMPOSE_FILE` unset (defaults to `docker-compose.yml`).
 
-**Server proxy-awareness.** The server sets Fastify `trustProxy` to a count of trusted hops (`TRUSTED_PROXY_HOPS`, default 1, see below), so it trusts `X-Forwarded-*` from the fronting proxy/tunnel but not from anything beyond it. `getPublicOrigin()` uses `https://${DOMAIN}` whenever `DOMAIN` is set and `PUBLIC_ORIGIN` is unset — correct in all three modes, since the public URL is `https://DOMAIN` regardless of which layer terminates TLS. No `PUBLIC_ORIGIN` is needed for a normal proxy/tunnel deployment.
+**Server proxy-awareness.** The server uses `TRUSTED_PROXY_HOPS` (default 1) to bound how far Fastify reads `X-Forwarded-*`. Set `TRUSTED_PROXY_ADDRESSES` to a comma-separated list of proxy IPs or CIDRs as seen from the application to require an address match at every trusted hop. For example, a single loopback proxy can use `TRUSTED_PROXY_ADDRESSES=127.0.0.1,::1`. Leaving the list unset preserves the previous hop-only behavior for existing deployments. Direct access should use `TRUSTED_PROXY_HOPS=0`. `getPublicOrigin()` uses `https://${DOMAIN}` whenever `DOMAIN` is set and `PUBLIC_ORIGIN` is unset.
 
 **Trusted hop count (`TRUSTED_PROXY_HOPS`).** Configure the actual trusted reverse-proxy count in `.env`, default **1**, rather than trusting every forwarded address. `config.ts` refuses non-integers, negatives and values above 4 at boot; blank uses the default (web-security.md §9). `install.sh` preserves an explicit value and comments the generated default. Compose passes `.env` via `env_file`. The count controls `request.ip`, request logging and IP-keyed rate limits; set it accurately for the deployment rather than accepting a client's leftmost forwarded address. Native account-keyed budgets remain separate (api.md).
 

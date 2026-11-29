@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, type Ref } from 'react';
+import { isAfkVoiceChannel } from '../../utils/afkMove';
 import { useTranslation } from 'react-i18next';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useUIStore } from '../../stores/uiStore';
@@ -22,7 +23,7 @@ const btnGreen = `${btnBase} bg-surface-channel text-status-online hover:bg-surf
  * watches the voice container the pointer actually moves over. It is ignored
  * while docked, where plain hover on the voice panel is the right model.
  */
-export function VoiceControlBar({ revealed = false }: { revealed?: boolean }) {
+export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed?: boolean; videoFilterRef?: Ref<HTMLButtonElement> }) {
   const { t } = useTranslation(['voice', 'common']);
   const isMuted = useVoiceStore((s) => s.isMuted);
   const isDeafened = useVoiceStore((s) => s.isDeafened);
@@ -42,7 +43,8 @@ export function VoiceControlBar({ revealed = false }: { revealed?: boolean }) {
   const activeDmCall = useVoiceStore((s) => s.activeDmCall);
   const channelPerms = useSpaceStore((s) => currentVoiceChannelId ? s.channelPermissions.get(currentVoiceChannelId) : undefined);
   const isDmCall = !!activeDmCall;
-  const canSpeak = isDmCall || hasPermissionBit(channelPerms, PermissionBits.SPEAK);
+  const afk = useSpaceStore((s) => isAfkVoiceChannel(s.spaces, currentVoiceChannelId));
+  const canSpeak = isDmCall || (!afk && hasPermissionBit(channelPerms, PermissionBits.SPEAK));
   const canStream = isDmCall || hasPermissionBit(channelPerms, PermissionBits.STREAM);
   // The screen-share button is the single entry point to stream settings:
   // idle → opens the OS/Electron source picker; live → opens the settings
@@ -57,7 +59,7 @@ export function VoiceControlBar({ revealed = false }: { revealed?: boolean }) {
     : VOICE_CHROME_IDLE;
   const containerClassName = voiceFullscreen
     ? `pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 flex items-end justify-center pb-6 transition-opacity duration-300 ease-out ${fullscreenVisibility}`
-    : 'absolute bottom-6 left-1/2 -translate-x-1/2 z-20 opacity-0 translate-y-4 group-hover/voice:opacity-100 group-hover/voice:translate-y-0 transition-all duration-300 ease-out';
+    : 'absolute bottom-6 left-1/2 -translate-x-1/2 z-20 opacity-0 translate-y-4 group-hover/voice:opacity-100 group-hover/voice:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0 transition-all duration-300 ease-out';
 
   const handleMute = React.useCallback(() => {
     handleMuteAction(isSpaceMuted, isSpaceDeafened);
@@ -214,7 +216,7 @@ export function VoiceControlBar({ revealed = false }: { revealed?: boolean }) {
           </svg>
         </button>
 
-        <VideoOnlyToggle className={`${btnBase} hover:bg-interactive-hover`} />
+        <VideoOnlyToggle ref={videoFilterRef} className={`${btnBase} hover:bg-interactive-hover`} />
 
         {/* Fullscreen Toggle */}
         <button

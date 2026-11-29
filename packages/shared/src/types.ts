@@ -661,6 +661,7 @@ export type ServerEvent =
   | { type: 'voice_space_deafened'; userId: string; channelId: string; spaceId: string; deafened: boolean; /** The restriction is this bot seat's (`channelId`) only. */ botSeat?: boolean }
   | { type: 'voice_permission_muted'; userId: string; spaceId: string; /** Set for a bot seat: the mute is that channel's only. */ channelId?: string; muted: boolean }
   | { type: 'voice_moved'; userId: string; oldChannelId: string; newChannelId: string }
+  | { type: 'voice_roster_move'; spaceId: string; userId: string; oldChannelId: string; newChannelId: string; channelElapsedSeconds: number; permissionMuted: boolean }
   | { type: 'voice_disconnected'; userId: string; channelId: string; reason?: 'displaced' | 'session_closed' | 'rejected' }
   | { type: 'user_updated'; user: User }
   | { type: 'member_banned'; spaceId: string; reason: string | null }

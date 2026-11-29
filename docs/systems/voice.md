@@ -287,11 +287,14 @@ Three independent muting mechanisms:
 - A bot can sit in several channels at once and each seat plays its own audio, so a bot is keyed per seat, `userId@channelId` (`utils/voiceLocalKeys.ts`, `voiceSeatKey`). Muting or turning down a bot in one channel leaves its other seats alone. Reads accept both keys, so a mute stored under the plain id before this existed still holds; unmuting a bot lifts both. Bot detection reads the open space's roster, then the voice participant's cached user.
 
 ### Move & Disconnect
-- `voice_move`: Requires MOVE_MEMBERS. Same space only. Preserves voice status.
+- `voice_move`: Requires MOVE_MEMBERS and role hierarchy. Same space only; the target must be able to see and connect to the destination. The roster changes in one update; LiveKit reconnects separately.
 - `voice_disconnect`: Requires DISCONNECT_MEMBERS. Full teardown.
 - Space mute/deafen, move and disconnect of another member also require outranking them in the role hierarchy (permissions.md, "Role hierarchy"); a refusal is a WS `error` with `code: 'role_hierarchy'`.
 
 ### AFK moves
+
+- The configured AFK voice channel denies `SPEAK` to everyone, including the space owner and all administrators. Channel settings show the permission locked off. Joining does not pre-arm the microphone, and the LiveKit token does not grant microphone publication. Saving the designation reconciles grants in the space's active LiveKit rooms; revocation also mutes any remaining microphone track. The socket announces the saved designation before emitting permission changes so clients report their current mute status. Clearing a restriction preserves the user's mute preference. If LiveKit synchronization fails, the API returns 503 and signaling and new tokens still enforce the saved designation. Saving the same designation again retries all active rooms, including the previous AFK room.
+- The LiveKit reverse proxy must forward RoomService requests through the same `LIVEKIT_URL` path prefix as signaling. The bundled `/livekit/*` proxy already forwards both.
 - Config lives on the space (`afkChannelId`, `afkTimeoutSeconds`; api.md, "Spaces"), set by MANAGE_SPACE; the client enforces it on itself (`hooks/useAfkVoiceMove.ts`, pure rules in `utils/afkMove.ts`).
 - The server cannot see voice activity — audio stays inside LiveKit — so each connected client watches itself: while live in a space voice channel, silence longer than the timeout moves it to the configured channel through the ordinary join flow. Speaking, (un)muting, (un)deafening and joining all count as activity; the check runs every 10 s.
 - No channel set, a deleted or converted channel, the AFK channel itself, a DM call and a disconnected client never move. The move needs no permission: it is the member moving themself.
@@ -774,6 +777,9 @@ oscillator runs only for voice sessions. Connection attempts own independent
 holds so teardown from an older attempt cannot drop a newer call's hold.
 Playback that starts during a pending suspend queues a resume immediately,
 preserving the user gesture where one is available.
+When Safari interrupts an active call, foreground return or the next gesture
+can recover the graph. Concurrent recovery attempts share one bounded wait
+so an unresponsive browser does not stall the voice-room transition.
 
 **Mobile platforms with no per-element output routing (iOS Safari):** `AudioOutputSection` feature-detects `'setSinkId' in HTMLMediaElement.prototype` at module load (cached). When false, the entire section is hidden — no header, no fallback copy. iOS users adjust audio routing via OS controls (Bluetooth menu, Control Center) and do not expect per-app output selection. Android Chrome ≥ 110 supports `setSinkId` and renders the picker normally. The detection runs before any hooks via an outer wrapper (`AudioOutputSection` → early-return-`null` → `AudioOutputSectionInner`) so the inner component's hook order remains stable.
 

@@ -253,8 +253,11 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
     case 'voice_state_update':
       if (event.action === 'join') {
         voice.addVoiceUser(event.channelId, event.userId); if (event.channelElapsedSeconds !== undefined) voice.setVoiceChannelElapsedSeconds(event.channelId, event.channelElapsedSeconds);
-      } else { voice.removeVoiceUser(event.channelId, event.userId); voice.clearVoiceUserStatus(event.userId); }
+      } else if (voice.voiceUsers.get(event.channelId)?.includes(event.userId)) {
+        voice.removeVoiceUser(event.channelId, event.userId); voice.clearVoiceUserStatus(event.userId);
+      }
       break;
+    case 'voice_roster_move': voice.moveVoiceUser(event); break;
     case 'voice_status_update': voice.setVoiceUserStatus(event.userId, event.isMuted, event.isDeafened, event.isCameraOn, event.isScreenSharing); break;
     case 'space_voice_state': applySpaceVoiceState(event); break;
     case 'voice_space_muted':
@@ -267,7 +270,10 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       voice.setSpaceDeafenedUser(event.spaceId, event.userId, event.deafened, event.botSeat ? event.channelId : undefined);
       if (event.userId === auth.user?.id) { broadcastVoiceStatus(); broadcastDeafenViaLiveKit(); } break;
     case 'voice_moved':
-      if (event.userId === auth.user?.id) { voice.setCurrentVoiceChannel(null); joinVoiceChannel(event.newChannelId, voice.connectFn ?? undefined); } break;
+      if (event.userId === auth.user?.id && voice.currentVoiceChannelId === event.oldChannelId) {
+        joinVoiceChannel(event.newChannelId, voice.connectFn ?? undefined);
+      }
+      break;
     case 'voice_disconnected':
       if (event.userId === auth.user?.id && event.channelId === voice.currentVoiceChannelId) {
         voice.handleForceDisconnect(); void getActiveRoom()?.disconnect();

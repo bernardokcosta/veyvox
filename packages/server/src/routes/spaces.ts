@@ -28,6 +28,7 @@ import type {
 import { AVATAR_COLORS } from '@veyvox/shared';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { checkVoicePermissions } from '../ws/events.js';
+import { refreshAfkGrants } from '../utils/livekitGrants.js';
 import { getLocalInvitePreview } from '../utils/spaceInviteSnapshot.js';
 import { sendError } from '../utils/httpErrors';
 import type { ErrorCode, ErrorDetails } from '@veyvox/shared/src/errors';
@@ -646,13 +647,31 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 500, 'space_update_failed');
     }
 
-    const spaceData = rowToSpace(updated);
-
-    // Broadcast space_updated to all space members
+    let result = updated;
+    let mediaSyncFailed = false;
+    if (afkChannelId !== undefined) {
+      const voiceChannels = db.select({ id: schema.channels.id }).from(schema.channels)
+        .where(and(eq(schema.channels.spaceId, id), eq(schema.channels.type, 'voice'))).all();
+      try {
+        await refreshAfkGrants(id, voiceChannels.map((channel) => channel.id));
+      } catch (error) {
+        mediaSyncFailed = true;
+        request.log.warn({ error, spaceId: id }, 'Could not refresh active LiveKit grants after an AFK change');
+      }
+      const current = db.select().from(schema.spaces).where(eq(schema.spaces.id, id)).get();
+      if (!current) return sendError(reply, 404, 'space_not_found');
+      if (current.afkChannelId !== afkChannelId) return sendError(reply, 409, 'space_update_failed');
+      result = current;
+    }
+    const spaceData = rowToSpace(result);
+    // Announce the saved setting before a permission event can make clients
+    // rebroadcast their effective status using the previous AFK designation.
     connectionManager.sendToSpace(id, {
       type: 'space_updated',
       space: spaceData,
     });
+    if (afkChannelId !== undefined) checkVoicePermissions(id);
+    if (mediaSyncFailed) return sendError(reply, 503, 'space_update_failed');
 
     return reply.code(200).send(spaceData);
   });

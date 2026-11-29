@@ -517,6 +517,11 @@ rule (above). Every gated surface:
 | Message author right-click: Mention, Poke | `chat/useAuthorMenu.ts` via `chat/Message.tsx` | both only for someone else's sent message where the viewer can write: SEND_MESSAGES (`channelPermissions`) in a space channel, a DM whose partner still has an account. Mention: only when the author is one of the channel's people (`utils/channelUser`). Poke: space channels only, where the space's instance offered pokes in its `ready`; the server also needs the target to be a member with VIEW_CHANNEL (websocket.md, "Channel pokes"). With neither, the right click opens the message menu |
 | Voice drag-to-move | `hooks/useDragManager.ts` via `layout/ChannelSidebar.tsx` | not draggable for members ranked at or above the viewer |
 
+The configured AFK voice channel denies `SPEAK` after role and override resolution,
+including for the space owner and administrators. The channel editor displays
+the denial as locked and the API rejects new `SPEAK` grants on that channel.
+Existing saved grants are ineffective while the channel is AFK.
+
 The helpers in `web/src/utils/roleHierarchy.ts` are the surface every role
 and permission editor gates with: `myUserIdInSpace`, `myStandingIn`,
 `viewerCanActOn`, `viewerCanManageRoleAt`, `viewerCanActOnUserInSpace`,

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useKeybindStore, Keybind } from '../stores/keybindStore';
 import { useVoiceStore } from '../stores/voiceStore';
+import { useSpaceStore } from '../stores/spaceStore';
 import { isElectron, getElectronAPI } from '../platform/platform';
 import { toggleMuteFromControl, toggleDeafenFromControl, handleCameraAction, handleScreenShareAction, handleDisconnectAction } from '../utils/voiceActions';
 import { broadcastVoiceStatus } from '../utils/voice';
+import { isAfkVoiceChannel } from '../utils/afkMove';
 import { useKeybindPortalStatus } from './useKeybindPortalStatus';
 
 // ---------------------------------------------------------------------------
@@ -43,6 +45,7 @@ function dispatchKeybindAction(actionId: string, pressed: boolean, deduplicate =
       if (pressed) handleDisconnectAction();
       break;
     case 'pushToTalk':
+      if (isAfkVoiceChannel(useSpaceStore.getState().spaces, voice.currentVoiceChannelId)) return;
       voice.setMuted(!pressed); // pressed=true → unmute, pressed=false → mute
       broadcastVoiceStatus();
       break;
@@ -204,7 +207,7 @@ export function useKeybinds(): void {
     const inVoice = !!currentVoiceChannelId;
     const voice = useVoiceStore.getState();
 
-    if (hasPtt && inVoice) {
+    if (hasPtt && inVoice && !isAfkVoiceChannel(useSpaceStore.getState().spaces, currentVoiceChannelId)) {
       voice.setPttActive(true);
       voice.setMuted(true);
       broadcastVoiceStatus();

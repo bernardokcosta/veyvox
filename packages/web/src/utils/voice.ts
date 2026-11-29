@@ -5,6 +5,7 @@ import { wsSend } from '../hooks/useWebSocket';
 import { AudioManager } from '../audio/AudioManager';
 import { useUIStore } from '../stores/uiStore';
 import i18n from '../i18n';
+import { isAfkVoiceChannel } from './afkMove';
 
 // ---------------------------------------------------------------------------
 // Effective-state helpers — single source of truth for broadcasts
@@ -28,7 +29,7 @@ export function broadcastVoiceStatus(): void {
     : null;
   const spaceKey = (spaceId && myId) ? `${spaceId}:${myId}` : '';
 
-  const effectiveMuted = isMuted || spaceMutedUserIds.has(spaceKey);
+  const effectiveMuted = isMuted || spaceMutedUserIds.has(spaceKey) || isAfkVoiceChannel(useSpaceStore.getState().spaces, currentVoiceChannelId);
   const effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(spaceKey);
 
   wsSend({ type: 'voice_status', isMuted: effectiveMuted, isDeafened: effectiveDeafened, isCameraOn, isScreenSharing });
@@ -207,12 +208,13 @@ export function joinVoiceChannel(
 
   // Pre-arm the microphone INSIDE the user-gesture context, before
   // `connectFn` (see `preArmMicrophone`).
-  preArmMicrophone();
+  if (!isAfkVoiceChannel(useSpaceStore.getState().spaces, channelId)) preArmMicrophone();
 
   // Direct connection within gesture context
   if (connectFn) {
     connectFn(channelId).catch((err) => {
       console.error('[voice] Connection failed:', err);
+      if (useVoiceStore.getState().currentVoiceChannelId !== channelId) return;
       setCurrentVoiceChannel(null);
       if (myNewId) removeVoiceUser(channelId, myNewId);
     });

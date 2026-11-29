@@ -69,7 +69,7 @@ async function main(): Promise<void> {
     // Fastify 5 no longer accepts the count directly (a number now trusts
     // nothing), so it is expressed as a function with identical hop semantics
     // — see utils/trustProxy.ts.
-    trustProxy: trustProxyFn(config.trustedProxyHops),
+    trustProxy: trustProxyFn(config.trustedProxyHops, config.trustedProxyAddresses),
     logger: {
       level: 'info',
       base: { version: config.version },

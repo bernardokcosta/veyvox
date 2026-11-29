@@ -14,7 +14,7 @@ list does **not** prove that a published image is vulnerability-free.
 | `.github/workflows/codeql.yml` | JavaScript/TypeScript SAST, build mode `none` | PR; main/master pushes; weekly | Analysis status plus separate alert-based merge protection |
 | `.github/workflows/scorecard.yml` | Repository/supply-chain posture | main/master push; weekly; classic branch-protection changes | Advisory SARIF and public results |
 | `.github/workflows/dast.yml` | Ephemeral-container OWASP ZAP baseline | main/master push; weekly; manual; PRs touching its configuration | Findings advisory; container startup failures fail the job |
-| `.github/workflows/docker-publish.yml` | Published image scan, SBOM and provenance | Tag push; manual | Image findings advisory; not a PR merge check |
+| `.github/workflows/docker-publish.yml` | Published image scan, SBOM and provenance | Tag push; manual | Blocks publication on fixable HIGH/CRITICAL amd64 findings |
 | `.github/dependabot.yml` | npm, GitHub Actions and Dockerfile update PRs | Weekly | Updates must pass ordinary PR checks |
 
 `native-sdr-capture.yml` is reusable from CI and tag releases, with a manual
@@ -94,7 +94,10 @@ Fastify 5/Vitest 5 and has no active Cloudflare Workers workspace.
 
 ### The image scan is the exception
 
-The image scan remains report-only. The old explanation that it awaits a Fastify
+CI gates the same amd64 image it boots as part of `build-image` on fixable
+high and critical findings. The publication workflow applies that same
+threshold before pushing and retains the SARIF report. The historical baseline
+below predates the Node and Debian PAM/Zstandard refresh. The old explanation that it awaits a Fastify
 4→5 migration is obsolete. The published 1.17.0 image has measured OS-package debt
 that must not be hidden by an empty alert list or a host-system upgrade.
 
