@@ -89,6 +89,11 @@ test('android APK has one reusable builder feeding CI and releases', () => {
   for (const command of ['android-emulator-runner', 'adb install', 'bash packages/mobile/test/android-input-smoke.sh']) {
     assert.ok(smoke.includes(command), command);
   }
+  const build = mobile.jobs['build-apk'].steps.find((step) => step.run === 'node scripts/build-android.mjs --build');
+  const sign = mobile.jobs['build-apk'].steps.find((step) => step.run === 'node scripts/build-android.mjs --sign');
+  assert.ok(build && sign);
+  assert.equal(build.env, undefined);
+  assert.ok(sign.env.ANDROID_RELEASE_KEYSTORE_BASE64 && sign.env.ANDROID_RELEASE_KEYSTORE_PASSWORD);
   const interaction = fs.readFileSync(new URL('../packages/mobile/test/android-input-smoke.sh', import.meta.url), 'utf8');
   assert.match(interaction, /am start -W .*VeyvoxActivity/);
   assert.match(interaction, /input text .*[\s\S]*input keycombination 113 50/);

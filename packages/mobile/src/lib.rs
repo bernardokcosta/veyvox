@@ -836,7 +836,9 @@ impl VeyvoxApp {
                     }
                 } else if self.voice.current_voice_channel_id.as_deref() == Some(room) {
                     self.voice_session = Some(VoiceSession { token, url });
-                    self.state.push(Screen::VoiceFull);
+                    if self.state.top() != Some(&Screen::VoiceFull) {
+                        self.state.push(Screen::VoiceFull);
+                    }
                     self.state.status_text = VOICE_PREVIEW_NOTICE.to_string();
                 }
             }
@@ -1019,6 +1021,40 @@ impl VeyvoxApp {
                     _ => {
                         entry.retain(|id| id != &user_id);
                     }
+                }
+            }
+            ServerFrame::VoiceRosterMove {
+                user_id,
+                old_channel_id,
+                new_channel_id,
+            } => {
+                self.voice
+                    .participants
+                    .entry(old_channel_id)
+                    .or_default()
+                    .retain(|id| id != &user_id);
+                let destination = self.voice.participants.entry(new_channel_id).or_default();
+                if !destination.contains(&user_id) {
+                    destination.push(user_id);
+                }
+            }
+            ServerFrame::VoiceMoved {
+                user_id,
+                old_channel_id,
+                new_channel_id,
+            } => {
+                if self
+                    .state
+                    .session
+                    .as_ref()
+                    .is_some_and(|session| session.user_id == user_id)
+                    && self.voice.current_voice_channel_id.as_deref() == Some(&old_channel_id)
+                    && self.voice.join_space_voice(&new_channel_id)
+                {
+                    self.voice_attempt = self.voice_attempt.wrapping_add(1);
+                    self.voice_fetch = None;
+                    self.voice_session = None;
+                    self.fetch_voice_token(&new_channel_id, false);
                 }
             }
             ServerFrame::SpaceVoiceState { voice_states, .. } => {
@@ -2689,6 +2725,35 @@ mod tests {
         assert_eq!(app.voice.outgoing_call.as_deref(), Some("d1"));
         assert!(app.voice_session.is_none());
         assert!(app.state.stack.is_empty());
+    }
+
+    #[test]
+    fn moderator_move_discards_the_previous_channel_pending_credentials() {
+        let mut app = VeyvoxApp::default();
+        app.state.session = Some(AuthSession {
+            user_id: "moved".into(),
+            username: "target".into(),
+            display_name: None,
+            token: "fixture".into(),
+        });
+        assert!(app.voice.join_space_voice("old"));
+        let (old_tx, old_rx) = channel();
+        app.voice_fetch = Some(VoiceFetch {
+            room: "old".into(),
+            is_dm: false,
+            attempt: 1,
+            rx: old_rx,
+        });
+        app.voice_attempt = 1;
+        app.apply_server_frame(ServerFrame::VoiceMoved {
+            user_id: "moved".into(),
+            old_channel_id: "old".into(),
+            new_channel_id: "new".into(),
+        });
+        assert_eq!(app.voice.current_voice_channel_id.as_deref(), Some("new"));
+        assert!(old_tx.send(Ok(("old".into(), "old".into()))).is_err());
+        app.apply_token_result("old", false, 1, Ok(("stale".into(), "old".into())));
+        assert!(app.voice_session.is_none());
     }
 
     #[test]

@@ -748,7 +748,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
   if (currentRoom && currentRoom.roomId === channelId) {
     const status = connectionManager.getVoiceUserStatus(userId);
     if (status) {
-      connectionManager.sendToRoom(channelId, {
+      connectionManager.sendToChannel(spaceId, channelId, {
         type: 'voice_status_update',
         userId,
         channelId,
@@ -850,7 +850,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
   // Also broadcast current voice status if it exists (persisted during moves)
   const status = connectionManager.getVoiceUserStatus(userId);
   if (status) {
-    connectionManager.sendToRoom(channelId, {
+    connectionManager.sendToChannel(spaceId, channelId, {
       type: 'voice_status_update',
       userId,
       channelId,
@@ -952,16 +952,20 @@ function handleVoiceStatus(event: Record<string, unknown>, userId: string, ws: W
 
   connectionManager.setVoiceUserStatus(userId, effectiveMuted, effectiveDeafened, isCameraOn, isScreenSharing);
 
-  // sendToRoom routes to sendToSpace for space rooms, sendToDmMembers for DM rooms
-  connectionManager.sendToRoom(userRoom.roomId, {
-    type: 'voice_status_update',
+  const update = {
+    type: 'voice_status_update' as const,
     userId,
     channelId: userRoom.roomId,
     isMuted: effectiveMuted,
     isDeafened: effectiveDeafened,
     isCameraOn,
     isScreenSharing,
-  });
+  };
+  if (userRoom.room.roomType === 'space') {
+    connectionManager.sendToChannel((userRoom.room.metadata as SpaceRoomMeta).spaceId, userRoom.roomId, update);
+  } else {
+    connectionManager.sendToRoom(userRoom.roomId, update);
+  }
 }
 
 // ─── DM Message Handlers ───────────────────────────────────────────────────

@@ -1,10 +1,11 @@
 import type { FastifyInstance } from 'fastify';
-import { AccessToken, TrackSource } from 'livekit-server-sdk';
+import { AccessToken } from 'livekit-server-sdk';
 import { authenticate } from '../utils/auth.js';
 import { sendError } from '../utils/httpErrors.js';
 import { config } from '../config.js';
 import { getChannelSpaceId, hasPermission, computePermissions, isDmMember, PermissionBits } from '../utils/permissions.js';
 import type { LiveKitTokenRequest, LiveKitTokenResponse } from '@veyvox/shared';
+import { voicePublishSources } from '../utils/livekitGrants.js';
 
 export async function livekitRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: LiveKitTokenRequest & { dmChannelId?: string } }>('/api/livekit/token', {
@@ -20,8 +21,7 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
     let roomName: string;
 
     // Default: full publish (DM calls always get full permissions)
-    let canSpeak = true;
-    let canStream = true;
+    let publishPermissions = PermissionBits.SPEAK | PermissionBits.STREAM;
 
     if (dmChannelId && typeof dmChannelId === 'string') {
       // DM call token
@@ -40,9 +40,7 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
         return sendError(reply, 403, 'voice_connect_forbidden');
       }
       // Check SPEAK and STREAM permissions for granular token grants
-      const perms = computePermissions(request.userId, spaceId, channelId);
-      canSpeak = (perms & PermissionBits.SPEAK) !== 0n;
-      canStream = (perms & PermissionBits.STREAM) !== 0n;
+      publishPermissions = computePermissions(request.userId, spaceId, channelId);
       roomName = channelId;
     } else {
       return sendError(reply, 400, 'validation_failed');
@@ -56,9 +54,7 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
     });
 
     // Build canPublishSources based on permissions
-    const canPublishSources: TrackSource[] = [];
-    if (canSpeak) canPublishSources.push(TrackSource.MICROPHONE, TrackSource.CAMERA);
-    if (canStream) canPublishSources.push(TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO);
+    const canPublishSources = voicePublishSources(publishPermissions);
 
     token.addGrant({
       room: roomName,

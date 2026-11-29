@@ -28,6 +28,7 @@ import type {
 import { AVATAR_COLORS } from '@veyvox/shared';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { checkVoicePermissions } from '../ws/events.js';
+import { refreshAfkGrants } from '../utils/livekitGrants.js';
 import { getLocalInvitePreview } from '../utils/spaceInviteSnapshot.js';
 import { sendError } from '../utils/httpErrors';
 import type { ErrorCode, ErrorDetails } from '@veyvox/shared/src/errors';
@@ -653,7 +654,14 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
       type: 'space_updated',
       space: spaceData,
     });
-    if (updated.afkChannelId !== server.afkChannelId) checkVoicePermissions(id);
+    if (updated.afkChannelId !== server.afkChannelId) {
+      checkVoicePermissions(id);
+      try {
+        await refreshAfkGrants(id, [server.afkChannelId, updated.afkChannelId]);
+      } catch (error) {
+        request.log.warn({ error, spaceId: id }, 'Could not refresh active LiveKit grants after an AFK change');
+      }
+    }
 
     return reply.code(200).send(spaceData);
   });

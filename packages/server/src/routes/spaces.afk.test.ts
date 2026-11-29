@@ -6,9 +6,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
+import { RoomServiceClient, TrackSource } from 'livekit-server-sdk';
 import * as schema from '../db/schema.js';
 import { hasPermission, PermissionBits } from '../utils/permissions.js';
 import { setWorkerId } from '../utils/snowflake.js';
+import { config } from '../config.js';
 
 setWorkerId(1);
 let sqlite: Database.Database;
@@ -53,6 +55,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   await app.close();
   sqlite.close();
 });
@@ -117,5 +120,34 @@ describe('space AFK settings', () => {
     expect(hasPermission('owner', 'space', PermissionBits.CONNECT, 'voice')).toBe(true);
     expect((await patch({ afkChannelId: null })).statusCode).toBe(200);
     expect(hasPermission('member', 'space', PermissionBits.SPEAK, 'voice')).toBe(true);
+  });
+
+  it('updates active LiveKit grants when designating and clearing the AFK room', async () => {
+    const previous = { ...config.livekit };
+    Object.assign(config.livekit, { url: 'ws://127.0.0.1:7880', apiKey: 'fixture', apiSecret: 'fixture' });
+    type Participants = Awaited<ReturnType<RoomServiceClient['listParticipants']>>;
+    vi.spyOn(RoomServiceClient.prototype, 'listParticipants').mockResolvedValue([{
+      identity: 'owner:owner', permission: { canSubscribe: true, canPublish: true },
+      tracks: [{ source: TrackSource.MICROPHONE, sid: 'TR_fixture', muted: false }],
+    }] as Participants);
+    const update = vi.spyOn(RoomServiceClient.prototype, 'updateParticipant');
+    update.mockImplementation(async () => ({}) as Awaited<ReturnType<RoomServiceClient['updateParticipant']>>);
+    const mute = vi.spyOn(RoomServiceClient.prototype, 'mutePublishedTrack');
+    mute.mockImplementation(async () => ({}) as Awaited<ReturnType<RoomServiceClient['mutePublishedTrack']>>);
+    try {
+      expect((await patch({ afkChannelId: 'voice' })).statusCode).toBe(200);
+      expect(update).toHaveBeenLastCalledWith('voice', 'owner:owner', {
+        permission: { canSubscribe: true, canPublish: true, canPublishSources: [TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO] },
+      });
+      expect(mute).toHaveBeenCalledWith('voice', 'owner:owner', 'TR_fixture', true);
+      expect((await patch({ afkChannelId: null })).statusCode).toBe(200);
+      expect(update).toHaveBeenLastCalledWith('voice', 'owner:owner', {
+        permission: { canSubscribe: true, canPublish: true,
+          canPublishSources: [TrackSource.MICROPHONE, TrackSource.CAMERA, TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO] },
+      });
+      expect(mute).toHaveBeenCalledTimes(1); // never override the user's own mute when restoring permission
+    } finally {
+      Object.assign(config.livekit, previous);
+    }
   });
 });

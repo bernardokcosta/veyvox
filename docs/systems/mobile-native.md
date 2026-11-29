@@ -162,14 +162,17 @@ CI (`.github/workflows/mobile-android.yml`, reusable like
 `native-sdr-capture.yml`): actionlint → Java 17 + Android SDK and Build Tools
 34.0.0 + NDK 27.0.12077973 (isolated SDK view so runner defaults don't
 override the versions) → Rust stable + Android targets → structural check →
-pinned `cargo-apk 0.10.0` → `build-android.mjs` (locked host tests, ephemeral
-keystore on PRs; dedicated secrets, fail-closed, on tags) → canonical
-selection of the signed `target/release/apk/veyvox_mobile.apk`, then
+pinned `cargo-apk 0.10.0` → `build-android.mjs --build` (locked host tests
+and aligned unsigned output; cargo-apk receives only a disposable key)
+→ `build-android.mjs --sign` (disposable key on PRs; dedicated secrets,
+fail-closed, on tags; secrets only enter final signing) → verification with
 `aapt dump badging` (package, versionName, SDK 28/34, INTERNET,
 launchable activity) + DEX and per-ABI native library listing + `apksigner verify`
 → `android-apk` artifact. A second job boots an API-34 x86_64 emulator,
 checks the digest, installs and opens the APK, and types, copies, clears and
-pastes text in the server address dialog. Testing vendor-specific keyboards
+pastes the server address. A loopback fixture verifies the Android login
+credentials after the text bridge commits them, and the test checks a field
+after login. Testing vendor-specific keyboards
 and credential providers still needs a device with those providers installed.
 `ci.yml` requires both
 jobs in the `Build & test` gate alongside lint, image and native builds.

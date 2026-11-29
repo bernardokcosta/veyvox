@@ -105,12 +105,16 @@ jobs:
         shell: bash
         run: cargo install cargo-apk --version 0.10.0 --locked
 
-      - name: Build, sign and verify the release APK
+      - name: Build the Android APK without keys
+        working-directory: packages/mobile
+        run: node scripts/build-android.mjs --build
+
+      - name: Sign and verify the Android APK
         working-directory: packages/mobile
         env:
           ANDROID_RELEASE_KEYSTORE_BASE64: ${{ github.ref_type == 'tag' && secrets.ANDROID_RELEASE_KEYSTORE_BASE64 || '' }}
           ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ github.ref_type == 'tag' && secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD || '' }}
-        run: node scripts/build-android.mjs
+        run: node scripts/build-android.mjs --sign
 
       - name: Upload APK artifact (desktop validator ignores this name)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -151,3 +155,11 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           # Each line is executed by a separate POSIX `sh -c`.
           script: set -eu; (cd android-apk; set -- Veyvox-*-android.apk; test "$#" -eq 1; test -s "$1"; sha256sum --check --strict "$1.sha256"; adb install -r "$1"); bash packages/mobile/test/android-input-smoke.sh
+
+      - name: Preserve the emulator screen on input-test failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-input-failure
+          path: ${{ runner.temp }}/veyvox-android-input.png
+          if-no-files-found: ignore
