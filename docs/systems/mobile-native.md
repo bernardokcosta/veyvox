@@ -22,6 +22,9 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   HTTP instances show a confirmation; Android denies media access to insecure
   origins other than loopback. International domains require their ASCII
   spelling; IPv6 literals are normalized to the Chromium serialization.
+- The APK declares `MODIFY_AUDIO_SETTINGS` so Chromium can select a
+  communication audio device. Microphone access still requires Android's
+  `RECORD_AUDIO` runtime grant and consent for the selected origin.
 - Session identity, REST, WebSocket and LiveKit remain in the web client.
   The shell stores the chosen server address; it does not own or inject
   the web login token. Native media permission is limited to the active
