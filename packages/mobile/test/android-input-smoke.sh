@@ -7,6 +7,7 @@ evidence="${RUNNER_TEMP:-/tmp}"
 port=38129
 address="http://127.0.0.1:$port"
 fixture=packages/mobile/test/android-input-fixture.mjs
+screen_width=432
 # These files are copied only into the disposable build output used by the
 # emulator to exercise actual WebView capture, not into the shipped web bundle.
 for probe in android-media-probe.html android-media-probe.js; do
@@ -26,7 +27,7 @@ trap 'echo "Android WebView smoke failed at line $LINENO: $BASH_COMMAND" >&2; ta
 curl --retry 25 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$address/api/health" >/dev/null
 node "$fixture" seed "$address" "$temporary/seed.json"
 adb reverse "tcp:$port" "tcp:$port"
-adb shell wm size 432x840
+adb shell wm size "${screen_width}x840"
 adb shell wm density 160
 adb shell settings put secure show_ime_with_hard_keyboard 1
 adb logcat -c
@@ -64,6 +65,8 @@ for node in nodes:
         matched = field and node.get("password") == value and node.get("enabled") == "true"
     elif mode == "field-text":
         matched = field and text == value
+    elif mode == "message":
+        matched = not field and text == value
     else:
         sys.exit(1)
     if matched:
@@ -78,6 +81,8 @@ else:
         local x y
         read -r x y <<< "$point"
         adb shell input tap "$x" "$y"
+      elif [[ "$target" == point ]]; then
+        printf '%s\n' "$point"
       fi
       return
     fi
@@ -113,12 +118,14 @@ find_node tap contains 'android-smoke'
 find_node check contains 'Fixture came from Veyvox'
 find_node tap field false
 adb shell input text 'Message%ssent%sfrom%sAndroid'
-find_node check field-text 'Message sent from Android'
+point=$(find_node point field-text 'Message sent from Android')
+read -r _ composer_y <<< "$point"
 adb exec-out screencap -p > "$evidence/veyvox-android-input.png"
-# Android's accessibility subtree can lag behind dynamically shown controls
-# while the IME is open. Enter exercises Veyvox's real keyboard submit path.
-adb shell input keyevent 66
-find_node check contains 'Message sent from Android'
+# The WebView does not expose the dynamically inserted send icon in the
+# accessibility dump while the IME is open. Tap its observed position on the
+# fixed-width fixture, aligned with the composer rather than a fixed height.
+adb shell input tap "$((screen_width - 37))" "$composer_y"
+find_node check message 'Message sent from Android'
 node "$fixture" verify "$address" "$temporary/seed.json"
 
 if adb shell dumpsys input_method | grep -F 'mInputShown=true' >/dev/null; then
