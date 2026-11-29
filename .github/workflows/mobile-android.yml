@@ -119,28 +119,33 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Provide a virtual microphone for the emulator
+      - name: Provide a virtual display and microphone for the emulator
         run: |
-          if ! pactl info >/dev/null 2>&1; then
+          if ! command -v Xvfb >/dev/null || ! command -v pactl >/dev/null || ! pactl info >/dev/null 2>&1; then
             sudo apt-get update
-            sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+            sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils xvfb
+          fi
+          if ! pactl info >/dev/null 2>&1; then
             pulseaudio --start --exit-idle-time=-1
           fi
           pactl load-module module-null-sink sink_name=veyvox_ci
           pactl set-default-sink veyvox_ci
           pactl set-default-source veyvox_ci.monitor
           pactl list short sources
+          # The emulator's windowless mode fails to connect to PulseAudio.
+          Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp >"$RUNNER_TEMP/veyvox-xvfb.log" 2>&1 &
 
       - name: Boot the emulator and verify the Veyvox mobile client
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         env:
+          DISPLAY: ":99"
           PULSE_SOURCE: veyvox_ci.monitor
         with:
           api-level: 34
           target: default
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-boot-anim -camera-front emulated -camera-back emulated -allow-host-audio
+          emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-boot-anim -camera-front emulated -camera-back emulated -allow-host-audio
           # Each line is executed by a separate POSIX `sh -c`.
           script: set -eu; (cd android-apk; set -- Veyvox-*-android.apk; test "$#" -eq 1; test -s "$1"; sha256sum --check --strict "$1.sha256"; adb install -r "$1"); bash packages/mobile/test/android-input-smoke.sh
 
