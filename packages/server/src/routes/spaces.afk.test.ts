@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { RoomServiceClient, TrackSource } from 'livekit-server-sdk';
+import { TrackSource } from 'livekit-server-sdk';
 import * as schema from '../db/schema.js';
 import { hasPermission, PermissionBits } from '../utils/permissions.js';
 import { setWorkerId } from '../utils/snowflake.js';
@@ -125,27 +125,45 @@ describe('space AFK settings', () => {
   it('updates active LiveKit grants when designating and clearing the AFK room', async () => {
     const previous = { ...config.livekit };
     Object.assign(config.livekit, { url: 'ws://127.0.0.1:7880', apiKey: 'fixture', apiSecret: 'fixture' });
-    type Participants = Awaited<ReturnType<RoomServiceClient['listParticipants']>>;
-    vi.spyOn(RoomServiceClient.prototype, 'listParticipants').mockResolvedValue([{
+    const participants = [{
       identity: 'owner:owner', permission: { canSubscribe: true, canPublish: true },
       tracks: [{ source: TrackSource.MICROPHONE, sid: 'TR_fixture', muted: false }],
-    }] as Participants);
-    const update = vi.spyOn(RoomServiceClient.prototype, 'updateParticipant');
-    update.mockImplementation(async () => ({}) as Awaited<ReturnType<RoomServiceClient['updateParticipant']>>);
-    const mute = vi.spyOn(RoomServiceClient.prototype, 'mutePublishedTrack');
-    mute.mockImplementation(async () => ({}) as Awaited<ReturnType<RoomServiceClient['mutePublishedTrack']>>);
+    }];
+    const requests = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+      Response.json(String(input).endsWith('/ListParticipants') ? { participants } : {}));
+    const bodies = (method: string) => requests.mock.calls
+      .filter(([input]) => String(input) === `http://127.0.0.1:7880/twirp/livekit.RoomService/${method}`)
+      .map(([, options]) => JSON.parse(String(options?.body)));
     try {
       expect((await patch({ afkChannelId: 'voice' })).statusCode).toBe(200);
-      expect(update).toHaveBeenLastCalledWith('voice', 'owner:owner', {
-        permission: { canSubscribe: true, canPublish: true, canPublishSources: [TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO] },
+      expect(bodies('UpdateParticipant').at(-1)).toEqual({
+        room: 'voice', identity: 'owner:owner',
+        permission: { canSubscribe: true, canPublish: true, canPublishSources: ['SCREEN_SHARE', 'SCREEN_SHARE_AUDIO'] },
       });
-      expect(mute).toHaveBeenCalledWith('voice', 'owner:owner', 'TR_fixture', true);
+      expect(bodies('MutePublishedTrack')).toEqual([{ room: 'voice', identity: 'owner:owner', trackSid: 'TR_fixture', muted: true }]);
       expect((await patch({ afkChannelId: null })).statusCode).toBe(200);
-      expect(update).toHaveBeenLastCalledWith('voice', 'owner:owner', {
+      expect(bodies('UpdateParticipant').at(-1)).toEqual({
+        room: 'voice', identity: 'owner:owner',
         permission: { canSubscribe: true, canPublish: true,
-          canPublishSources: [TrackSource.MICROPHONE, TrackSource.CAMERA, TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO] },
+          canPublishSources: ['MICROPHONE', 'CAMERA', 'SCREEN_SHARE', 'SCREEN_SHARE_AUDIO'] },
       });
-      expect(mute).toHaveBeenCalledTimes(1); // never override the user's own mute when restoring permission
+      expect(bodies('MutePublishedTrack')).toHaveLength(1); // never override the user's own mute when restoring permission
+    } finally {
+      Object.assign(config.livekit, previous);
+    }
+  });
+
+  it('sends RoomService requests through the configured LiveKit reverse-proxy path', async () => {
+    const previous = { ...config.livekit };
+    Object.assign(config.livekit, {
+      url: 'wss://voice.example.invalid/livekit/', apiKey: 'fixture', apiSecret: 'fixture',
+    });
+    const requests = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"participants":[]}'));
+    try {
+      expect((await patch({ afkChannelId: 'voice' })).statusCode).toBe(200);
+      expect(String(requests.mock.calls[0]?.[0])).toBe(
+        'https://voice.example.invalid/livekit/twirp/livekit.RoomService/ListParticipants',
+      );
     } finally {
       Object.assign(config.livekit, previous);
     }
