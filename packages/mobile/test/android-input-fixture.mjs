@@ -13,7 +13,7 @@ async function api(path, { token, body } = {}) {
     method: body === undefined ? 'GET' : 'POST',
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(5_000),
+    signal: globalThis.AbortSignal.timeout(5_000),
   });
   assert.ok(response.ok, `${path} returned ${response.status}`);
   return response.json();
@@ -27,6 +27,10 @@ if (mode === 'seed') {
     body: { name: 'android-smoke', type: 'text' },
   });
   await api(`/channels/${channel.id}/messages`, { token, body: { content: 'Fixture came from Veyvox' } });
+  await api(`/channels/${channel.id}/messages`, {
+    token,
+    body: { content: `[Device permissions check](${origin}/android-media-probe.html)` },
+  });
   writeFileSync(fixture, JSON.stringify({ token, channelId: channel.id }), { mode: 0o600 });
 } else if (mode === 'verify') {
   const { token, channelId } = JSON.parse(readFileSync(fixture, 'utf8'));

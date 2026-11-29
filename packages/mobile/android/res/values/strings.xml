@@ -19,5 +19,10 @@
     <string name="retry">Try again</string>
     <string name="no_external_app">No application can open this link.</string>
     <string name="download_unavailable">This download cannot be saved by the installed app and server version.</string>
-    <string name="capture_incompatible">Android screen sharing requires a compatible Veyvox server.</string>
+    <string name="allow_media_title">Allow capture for this server?</string>
+    <string name="allow_media_audio">%1$s is requesting your microphone.</string>
+    <string name="allow_media_video">%1$s is requesting your camera.</string>
+    <string name="allow_media_both">%1$s is requesting your camera and microphone.</string>
+    <string name="allow_media">Allow</string>
+    <string name="deny_media">Don’t allow</string>
 </resources>

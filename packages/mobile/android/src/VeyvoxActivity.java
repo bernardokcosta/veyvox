@@ -33,7 +33,10 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class VeyvoxActivity extends Activity {
     private static final String PREFERENCES = "instance";
@@ -50,6 +53,8 @@ public final class VeyvoxActivity extends Activity {
     private boolean connectionFailed;
     private PermissionRequest pendingMedia;
     private boolean mediaDialogOpen;
+    private AlertDialog originConsent;
+    private final Set<String> approvedMedia = new HashSet<>();
     private ValueCallback<Uri[]> pendingFiles;
     private boolean fileDialogOpen;
 
@@ -78,6 +83,7 @@ public final class VeyvoxActivity extends Activity {
     private void chooseServer(String selected) {
         Runnable connect = () -> {
             hideKeyboard();
+            if (!selected.equals(origin)) approvedMedia.clear();
             origin = selected;
             getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putString(SERVER, selected).apply();
             showWeb(null);
@@ -122,7 +128,7 @@ public final class VeyvoxActivity extends Activity {
         progress.setMax(100);
         progress.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         view.setWebViewClient(new InstanceNavigation());
-        view.setWebChromeClient(new InstanceChrome(progress));
+        view.setWebChromeClient(new InstanceChrome(view, progress));
         view.setDownloadListener((url, agent, disposition, mime, length) ->
             download(view, url, disposition, mime));
 
@@ -171,6 +177,10 @@ public final class VeyvoxActivity extends Activity {
     }
 
     private void cancelPageRequests() {
+        if (originConsent != null) {
+            originConsent.dismiss();
+            originConsent = null;
+        }
         if (pendingMedia != null) {
             pendingMedia.deny();
             pendingMedia = null;
@@ -199,6 +209,7 @@ public final class VeyvoxActivity extends Activity {
         // A browser download may contain its own signed URL. Do not give
         // DownloadManager app credentials: redirects are outside our control.
         String name = URLUtil.guessFileName(url, disposition, mime).replaceAll("[/\\\\\\p{Cntrl}]", "_");
+        if (name.isEmpty() || ".".equals(name) || "..".equals(name)) name = "download";
         try {
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url))
                 .setTitle(name)
@@ -279,9 +290,11 @@ public final class VeyvoxActivity extends Activity {
     }
 
     private final class InstanceChrome extends WebChromeClient {
+        private final WebView owner;
         private final ProgressBar progress;
 
-        InstanceChrome(ProgressBar progress) {
+        InstanceChrome(WebView owner, ProgressBar progress) {
+            this.owner = owner;
             this.progress = progress;
         }
 
@@ -294,33 +307,48 @@ public final class VeyvoxActivity extends Activity {
 
         @Override
         public void onPermissionRequest(PermissionRequest request) {
-            if (web == null || !isActivePage(web) || mediaDialogOpen
+            if (!isActivePage(owner) || mediaDialogOpen || pendingMedia != null
                 || !ServerAddress.isSecureMediaOrigin(origin)
                 || !ServerAddress.matches(origin, request.getOrigin().toString())) {
                 request.deny();
                 return;
             }
-            List<String> needed = new ArrayList<>();
-            for (String resource : request.getResources()) {
-                String permission = androidPermission(resource);
-                if (permission == null) {
+            List<String> resources = Arrays.asList(request.getResources());
+            for (String resource : resources) {
+                if (androidPermission(resource) == null) {
                     request.deny();
                     return;
                 }
-                if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) needed.add(permission);
             }
-            if (needed.isEmpty()) {
-                grantMedia(request);
-            } else {
-                pendingMedia = request;
-                mediaDialogOpen = true;
-                requestPermissions(needed.toArray(new String[0]), MEDIA_PERMISSION);
+            pendingMedia = request;
+            if (approvedMedia.containsAll(resources)) {
+                requestSystemMedia(request);
+                return;
             }
+            boolean audio = resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+            boolean video = resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+            int description = audio && video ? R.string.allow_media_both
+                : audio ? R.string.allow_media_audio : R.string.allow_media_video;
+            originConsent = new AlertDialog.Builder(VeyvoxActivity.this)
+                .setTitle(R.string.allow_media_title)
+                .setMessage(getString(description, origin))
+                .setPositiveButton(R.string.allow_media, (dialog, which) -> {
+                    originConsent = null;
+                    if (pendingMedia == request && isActivePage(owner)) requestSystemMedia(request);
+                })
+                .setNegativeButton(R.string.deny_media, (dialog, which) -> denyMedia(request))
+                .setOnCancelListener(dialog -> denyMedia(request))
+                .show();
         }
 
         @Override
         public void onPermissionRequestCanceled(PermissionRequest request) {
-            if (pendingMedia == request) pendingMedia = null;
+            if (pendingMedia != request) return;
+            pendingMedia = null;
+            if (originConsent != null) {
+                originConsent.dismiss();
+                originConsent = null;
+            }
         }
 
         @Override
@@ -349,6 +377,29 @@ public final class VeyvoxActivity extends Activity {
         return null;
     }
 
+    private void denyMedia(PermissionRequest request) {
+        originConsent = null;
+        if (pendingMedia == request) {
+            pendingMedia = null;
+            request.deny();
+        }
+    }
+
+    private void requestSystemMedia(PermissionRequest request) {
+        List<String> needed = new ArrayList<>();
+        for (String resource : request.getResources()) {
+            String permission = androidPermission(resource);
+            if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) needed.add(permission);
+        }
+        if (needed.isEmpty()) {
+            pendingMedia = null;
+            grantMedia(request);
+        } else {
+            mediaDialogOpen = true;
+            requestPermissions(needed.toArray(new String[0]), MEDIA_PERMISSION);
+        }
+    }
+
     private void grantMedia(PermissionRequest request) {
         List<String> allowed = new ArrayList<>();
         for (String resource : request.getResources()) {
@@ -358,7 +409,10 @@ public final class VeyvoxActivity extends Activity {
             }
         }
         if (allowed.isEmpty()) request.deny();
-        else request.grant(allowed.toArray(new String[0]));
+        else {
+            approvedMedia.addAll(allowed);
+            request.grant(allowed.toArray(new String[0]));
+        }
     }
 
     @Override

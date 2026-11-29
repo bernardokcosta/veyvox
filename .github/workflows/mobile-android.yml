@@ -126,7 +126,7 @@ jobs:
           target: default
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -no-boot-anim -camera-front emulated -camera-back emulated
           # Each line is executed by a separate POSIX `sh -c`.
           script: set -eu; (cd android-apk; set -- Veyvox-*-android.apk; test "$#" -eq 1; test -s "$1"; sha256sum --check --strict "$1.sha256"; adb install -r "$1"); bash packages/mobile/test/android-input-smoke.sh
 
@@ -135,5 +135,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-webview-smoke-screen
-          path: ${{ runner.temp }}/veyvox-android-input.png
+          path: |
+            ${{ runner.temp }}/veyvox-android-input.png
+            ${{ runner.temp }}/veyvox-android-failure.png
+            ${{ runner.temp }}/veyvox-android-failure.xml
           if-no-files-found: ignore

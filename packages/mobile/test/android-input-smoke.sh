@@ -3,9 +3,16 @@ set -Eeuo pipefail
 
 app=io.github.bernardokcosta.veyvox
 temporary=$(mktemp -d)
+evidence="${RUNNER_TEMP:-/tmp}"
 port=38129
 address="http://127.0.0.1:$port"
 fixture=packages/mobile/test/android-input-fixture.mjs
+# These files are copied only into the disposable build output used by the
+# emulator to exercise actual WebView capture, not into the shipped web bundle.
+for probe in android-media-probe.html android-media-probe.js; do
+  test ! -e "packages/web/dist/$probe"
+  cp "packages/mobile/test/$probe" "packages/web/dist/$probe"
+done
 
 (cd packages/server && NODE_ENV=test HOST=127.0.0.1 PORT="$port" PUBLIC_ORIGIN="$address" \
   JWT_SECRET="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')" \
@@ -13,8 +20,8 @@ fixture=packages/mobile/test/android-input-fixture.mjs
   REGISTRATION_OPEN=true BACKUP_DISABLED=true TRUSTED_PROXY_HOPS=0 \
   exec node --import tsx src/index.ts) >"$temporary/server.log" 2>&1 &
 server=$!
-trap 'kill "$server" 2>/dev/null || true; adb reverse --remove "tcp:$port" 2>/dev/null || true; rm -rf -- "$temporary"' EXIT
-trap 'echo "Android WebView smoke failed at line $LINENO: $BASH_COMMAND" >&2; tail -35 "$temporary/server.log"; adb logcat -d -t 250 | grep -E "AndroidRuntime|Veyvox|chromium|FATAL EXCEPTION" || true; adb exec-out screencap -p > "${RUNNER_TEMP:-/tmp}/veyvox-android-input.png" || true' ERR
+trap 'kill "$server" 2>/dev/null || true; adb reverse --remove "tcp:$port" 2>/dev/null || true; rm -f packages/web/dist/android-media-probe.html packages/web/dist/android-media-probe.js; rm -rf -- "$temporary"' EXIT
+trap 'echo "Android WebView smoke failed at line $LINENO: $BASH_COMMAND" >&2; tail -35 "$temporary/server.log"; adb logcat -d -t 250 | grep -E "AndroidRuntime|Veyvox|chromium|FATAL EXCEPTION" || true; adb exec-out screencap -p > "$evidence/veyvox-android-failure.png" || true; adb exec-out cat /sdcard/veyvox-window.xml > "$evidence/veyvox-android-failure.xml" || true' ERR
 
 curl --retry 25 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$address/api/health" >/dev/null
 node "$fixture" seed "$address" "$temporary/seed.json"
@@ -51,6 +58,8 @@ for node in nodes:
         matched = node.get("resource-id") == value
     elif mode == "text":
         matched = text == value or description == value
+    elif mode == "contains":
+        matched = value in text or value in description
     elif mode == "field":
         matched = field and node.get("password") == value and node.get("enabled") == "true"
     elif mode == "field-text":
@@ -100,12 +109,12 @@ adb shell input text apk-test-only-password
 find_node tap text 'Log In'
 
 find_node check text 'Spaces'
-find_node tap text 'android-smoke'
-find_node check text 'Fixture came from Veyvox'
+find_node tap contains 'android-smoke'
+find_node check contains 'Fixture came from Veyvox'
 find_node tap field false
 adb shell input text 'Message%ssent%sfrom%sAndroid'
 find_node check field-text 'Message sent from Android'
-adb exec-out screencap -p > "${RUNNER_TEMP:-/tmp}/veyvox-android-input.png"
+adb exec-out screencap -p > "$evidence/veyvox-android-input.png"
 find_node tap text 'Send message'
 find_node check text 'Message sent from Android'
 node "$fixture" verify "$address" "$temporary/seed.json"
@@ -115,4 +124,11 @@ if adb shell dumpsys input_method | grep -F 'mInputShown=true' >/dev/null; then
 fi
 adb shell input keyevent 4  # the web screen returns to Spaces
 find_node check text 'Spaces'
-echo 'Confirmed real Veyvox mobile navigation, login, clipboard and chat on Android'
+find_node tap contains 'android-smoke'
+find_node tap contains 'Device permissions check'
+find_node tap text 'Test camera and microphone'
+find_node tap text 'Allow'
+find_node tap text 'While using the app'
+find_node tap text 'While using the app'
+find_node check text 'Camera and microphone captured'
+echo 'Confirmed real Veyvox mobile navigation, login, clipboard, chat and WebView device capture on Android'
