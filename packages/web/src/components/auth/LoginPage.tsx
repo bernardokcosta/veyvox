@@ -100,24 +100,30 @@ export function LoginPage() {
           )}
 
           <div className="mb-5">
-            <label className="block text-xs font-bold text-txt-secondary uppercase mb-2">
+            <label htmlFor="login-username" className="block text-xs font-bold text-txt-secondary uppercase mb-2">
               {t('common:labels.username')} <span className="text-txt-danger">*</span>
             </label>
             <input
+              id="login-username"
+              name="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               className="input-standard w-full py-2.5"
               autoFocus
               autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
             />
           </div>
 
           <div className="mb-5">
-            <label className="block text-xs font-bold text-txt-secondary uppercase mb-2">
+            <label htmlFor="login-password" className="block text-xs font-bold text-txt-secondary uppercase mb-2">
               {t('common:labels.password')} <span className="text-txt-danger">*</span>
             </label>
             <input
+              id="login-password"
+              name="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   mobile-apk:
-    name: Android APK (Rust)
+    name: Android APK (WebView)
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     uses: ./.github/workflows/mobile-android.yml
     secrets:

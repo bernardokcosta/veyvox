@@ -75,17 +75,17 @@ test('android APK has one reusable builder feeding CI and releases', () => {
   assert.equal(release.uses, './.github/workflows/mobile-android.yml');
   assert.equal(release.if, "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')");
   const steps = mobile.jobs['build-apk'].steps.map((step) => step.run ?? step.uses ?? '').join('\n');
-  for (const command of ['packages/mobile/scripts/check.mjs', 'cargo install cargo-apk', 'node scripts/build-android.mjs']) {
+  for (const command of ['packages/mobile/scripts/check.mjs', 'node scripts/build-android.mjs']) {
     assert.ok(steps.includes(command), command);
   }
   const upload = mobile.jobs['build-apk'].steps.find((step) => step.with?.name === 'android-apk');
   assert.ok(upload, 'mobile workflow must upload the android-apk artifact');
   assert.ok(upload.with.path.includes('packages/mobile/dist/Veyvox-*-android.apk'));
   assert.ok(upload.with.path.includes('packages/mobile/dist/Veyvox-*-android.apk.sha256'));
-  assert.match(steps, /ANDROID_NDK_ROOT/);
-  assert.match(steps, /ANDROID_SDK_ROOT/);
-  assert.match(steps, /build-tools\/34\.0\.0/);
+  const setupSdk = mobile.jobs['build-apk'].steps.find(step => step.with?.packages?.includes('build-tools;34.0.0'));
+  assert.ok(setupSdk);
   const smoke = mobile.jobs['emulator-smoke'].steps.map((step) => [step.run, step.with?.script, step.uses].filter(Boolean).join('\n')).join('\n');
+  assert.match(smoke, /pnpm build/);
   for (const command of ['android-emulator-runner', 'adb install', 'bash packages/mobile/test/android-input-smoke.sh']) {
     assert.ok(smoke.includes(command), command);
   }
