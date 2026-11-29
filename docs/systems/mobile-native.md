@@ -16,14 +16,24 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   rejects embedded credentials and keeps permissions scoped to the active
   server. Back follows web history, then opens the server picker.
 - The shell expects HTTPS for hosted media, honors Android permission prompts,
-  cancels invalid TLS certificates and prevents subsequent top-level origins
-  from acquiring its privileges. A user-tapped external HTTP(S) link goes to
-  the system link handler. Explicit HTTP instances show a confirmation;
-  Android denies media access to insecure origins other than loopback.
+  cancels invalid TLS certificates and allows only same-origin GET/HEAD for
+  top-level documents. The Veyvox web client submits mutations through its API.
+  A user-tapped external HTTP(S) link goes to the system link handler. Explicit
+  HTTP instances show a confirmation; Android denies media access to insecure
+  origins other than loopback. International domains require their ASCII
+  spelling; IPv6 literals are normalized to the Chromium serialization.
 - Session identity, REST, WebSocket and LiveKit remain in the web client.
   The shell stores the chosen server address; it does not own or inject
   the web login token. Native media permission is limited to the active
   document's origin and requested Android resources.
+- `AndroidFilePicker.java` gives the selected top-level page a `file-picker-v1`
+  message port. The web platform adapter in `platform/androidFilePicker.ts`
+  uses the Android document picker for the existing file inputs. Chosen
+  files are read through unguessable, single-use local URLs scoped to the
+  same origin; their bytes are never read by the instance server before the
+  web client performs its normal upload. Android denies the legacy WebView
+  file callback because it cannot identify the requesting frame. Attachments
+  therefore require a web version with the Android file-picker integration.
 
 Android screen publication needs the separate `MediaProjection` capability
 defined in the [WebView design](../superpowers/specs/2026-11-28-android-webview-design.md).

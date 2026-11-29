@@ -34,15 +34,16 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.io.ByteArrayInputStream;
 
 public final class VeyvoxActivity extends Activity {
     private static final String PREFERENCES = "instance";
     private static final String SERVER = "origin";
     private static final int MEDIA_PERMISSION = 1;
-    private static final int FILE_PICKER = 2;
 
     private String origin;
     private InstancePicker picker;
@@ -55,13 +56,13 @@ public final class VeyvoxActivity extends Activity {
     private boolean mediaDialogOpen;
     private AlertDialog originConsent;
     private final Set<String> approvedMedia = new HashSet<>();
-    private ValueCallback<Uri[]> pendingFiles;
-    private boolean fileDialogOpen;
+    private AndroidFilePicker filePicker;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         picker = new InstancePicker(this);
+        filePicker = new AndroidFilePicker(this);
         content = new FrameLayout(this);
         content.setBackgroundColor(getColor(R.color.shell_background));
         setContentView(content);
@@ -127,7 +128,7 @@ public final class VeyvoxActivity extends Activity {
         ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
         progress.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        view.setWebViewClient(new InstanceNavigation());
+        view.setWebViewClient(new InstanceNavigation(origin));
         view.setWebChromeClient(new InstanceChrome(view, progress));
         view.setDownloadListener((url, agent, disposition, mime, length) ->
             download(view, url, disposition, mime));
@@ -185,10 +186,7 @@ public final class VeyvoxActivity extends Activity {
             pendingMedia.deny();
             pendingMedia = null;
         }
-        if (pendingFiles != null) {
-            pendingFiles.onReceiveValue(null);
-            pendingFiles = null;
-        }
+        filePicker.reset();
     }
 
     private void openExternal(String url) {
@@ -226,6 +224,24 @@ public final class VeyvoxActivity extends Activity {
     }
 
     private final class InstanceNavigation extends WebViewClient {
+        private final String selectedOrigin;
+
+        InstanceNavigation(String selectedOrigin) {
+            this.selectedOrigin = selectedOrigin;
+        }
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            // shouldOverrideUrlLoading does not see document POSTs. Veyvox
+            // submits forms via the API; only same-origin GET/HEAD can browse.
+            if (request.isForMainFrame()
+                && !ServerAddress.allowsDocument(selectedOrigin, request.getUrl().toString(), request.getMethod())) {
+                return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden",
+                    Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+            }
+            return filePicker.selectedFile(request, selectedOrigin);
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             if (view != web) return true;
@@ -262,6 +278,11 @@ public final class VeyvoxActivity extends Activity {
         @Override
         public void onPageCommitVisible(WebView view, String url) {
             if (view == web) committed = ServerAddress.matches(origin, url);
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            if (isActivePage(view)) filePicker.connect(view, selectedOrigin);
         }
 
         @Override
@@ -353,20 +374,10 @@ public final class VeyvoxActivity extends Activity {
 
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-            if (!isActivePage(view) || fileDialogOpen) {
-                callback.onReceiveValue(null);
-                return true;
-            }
-            try {
-                Intent intent = params.createIntent().addCategory(Intent.CATEGORY_OPENABLE);
-                pendingFiles = callback;
-                fileDialogOpen = true;
-                startActivityForResult(intent, FILE_PICKER);
-            } catch (ActivityNotFoundException unavailable) {
-                fileDialogOpen = false;
-                pendingFiles = null;
-                callback.onReceiveValue(null);
-            }
+            // The Android callback does not identify the frame that asked.
+            // Only our origin-bound, top-level message port may open documents.
+            callback.onReceiveValue(null);
+            if (isActivePage(view)) filePicker.explainUnavailable();
             return true;
         }
     }
@@ -433,21 +444,7 @@ public final class VeyvoxActivity extends Activity {
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
-        if (code != FILE_PICKER) return;
-        fileDialogOpen = false;
-        ValueCallback<Uri[]> callback = pendingFiles;
-        pendingFiles = null;
-        if (callback == null) return;
-        Uri[] files = WebChromeClient.FileChooserParams.parseResult(result, data);
-        if (files != null) {
-            for (Uri file : files) {
-                if (file == null || !"content".equals(file.getScheme()) || getPackageName().equals(file.getAuthority())) {
-                    files = null;
-                    break;
-                }
-            }
-        }
-        callback.onReceiveValue(web != null && isActivePage(web) ? files : null);
+        if (code == AndroidFilePicker.REQUEST) filePicker.finish(result, data);
     }
 
     @Override
@@ -470,6 +467,7 @@ public final class VeyvoxActivity extends Activity {
     @Override
     protected void onDestroy() {
         clearWeb();
+        filePicker.destroy();
         super.onDestroy();
     }
 }

@@ -81,7 +81,13 @@ final class InstancePicker {
     }
 
     private LinearLayout card() {
-        LinearLayout card = new LinearLayout(activity);
+        LinearLayout card = new LinearLayout(activity) {
+            @Override
+            protected void onMeasure(int widthSpec, int heightSpec) {
+                int width = Math.min(MeasureSpec.getSize(widthSpec), dp(440));
+                super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightSpec);
+            }
+        };
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(24), dp(24), dp(24), dp(24));
         card.setBackground(rounded(R.color.shell_surface, 22));
@@ -98,8 +104,8 @@ final class InstancePicker {
         wrapper.setPadding(dp(20), dp(20), dp(20), dp(20));
         scroll.addView(wrapper, new ScrollView.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        int width = Math.min(dp(440), activity.getResources().getDisplayMetrics().widthPixels - dp(40));
-        wrapper.addView(card, new LinearLayout.LayoutParams(Math.max(0, width), ViewGroup.LayoutParams.WRAP_CONTENT));
+        wrapper.addView(card, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         card.requestFocus();
         return scroll;
     }
