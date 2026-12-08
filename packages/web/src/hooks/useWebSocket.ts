@@ -156,7 +156,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       useUnreadCountStore.getState().hydrate(event.unreadCounts);
       if (event.readStates) chat.setReadStates(event.readStates, useSpaceStore.getState().channelLastMessageIds);
       const known = useSpaceStore.getState();
-      const orphaned = new Set([...chat.unreadChannels].filter(id => !known.spaceChannelIndex.has(id) && !known.dmChannels.some(dm => dm.id === id)));
+      const orphaned = new Set([...useChatStore.getState().unreadChannels].filter(id => !known.spaceChannelIndex.has(id) && !known.dmChannels.some(dm => dm.id === id)));
       chat.removeChannelStates(orphaned);
 
       voice.clearAllVoiceUsers();
