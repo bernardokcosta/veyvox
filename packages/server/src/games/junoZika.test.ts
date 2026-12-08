@@ -81,7 +81,7 @@ describe('Juno Zika rare card', () => {
     round.drawPile = [{ id: 'd-skip', color: 'sky', face: 'skip' }];
     round.discard = [
       { id: 'recycled-num', color: 'amber', face: '8' },
-      { id: 'top-card', color: 'mint', face: '4' },
+      { id: 'top-card', color: 'mint', face: 'reverse' },
     ];
 
     actInRound(round, 'a', { type: 'play', cardId: zika.id }, 2_000);
