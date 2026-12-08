@@ -27,6 +27,16 @@
       "swapped": "{{actor}} vaihtoi käden pelaajan {{target}} kanssa!",
       "banner": "Monarkia on alkanut!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle vaihtamatta väriä. Poistaa seuraavan pelaajan kädestä kaikki erikois- ja toimintokortit (+2, Suunnanvaihto, Ohitus, Villi, +4 ja harvinaiset) ja korvaa jokaisen satunnaisella numerokortilla pakasta säilyttäen käden koon. Viimeisenä korttina voitat heti.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} sai Zikan! 1 erikoiskortti vaihdettiin numerokorttiin.",
+      "swapped": "{{target}} sai Zikan! {{amount}} erikoiskorttia vaihdettiin numerokortteihin.",
+      "escaped": "{{target}} väisti Zikan! Kädessä oli vain numerokortteja.",
+      "showcaseTitle": "Kätesi sai Zikan!",
+      "showcaseSubtitle": "Erikoiskortit korvattiin satunnaisilla numerokorteilla"
+    },
     "intoxicated": {
       "title": "Tokkurainen",
       "instruction": "Tokkurassa tämän vuoron: 50% mahdollisuus väärään korttiin tai jokerin väriin.",

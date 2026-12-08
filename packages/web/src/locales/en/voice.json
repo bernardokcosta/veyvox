@@ -27,6 +27,16 @@
       "swapped": "{{actor}} swapped hands with {{target}}!",
       "banner": "The Monarchy Begins!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Play over any color or number without changing the active color. Strips every special and action card from the next player’s hand (+2, Reverse, Skip, Wild, +4 and rare cards) and replaces each with a random numeric card from the draw pile, keeping the same hand size. Playing it as your last card wins immediately.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} got Zika’d! 1 special card replaced with a normal card.",
+      "swapped": "{{target}} got Zika’d! {{amount}} special cards replaced with normal cards.",
+      "escaped": "{{target}} dodged Zika! Already held only normal cards.",
+      "showcaseTitle": "Your hand got Zika’d!",
+      "showcaseSubtitle": "Special cards replaced with random normal cards"
+    },
     "intoxicated": {
       "title": "Intoxicated",
       "instruction": "Intoxicated for this turn: 50% chance of a wrong card or wild color.",
@@ -259,7 +269,7 @@
     "options": {
       "title": "Match options",
       "specials": "Special cards",
-      "specialsHint": "Memory, Entorpecido, Pizza Maluca, and Monarch. Off: classic 108-card deck.",
+      "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, and Zika. Off: classic 108-card deck.",
       "stacking": "Allow stacking",
       "stackingHint": "+2 and +4 pile onto each other. No match? Draw the whole pile.",
       "mode": "Game mode",

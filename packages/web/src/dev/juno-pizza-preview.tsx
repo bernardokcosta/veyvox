@@ -49,28 +49,33 @@ async function command(action: JunoStoreAction) {
   } catch (error) { if (run === generation) { useJunoStore.setState({ error }); await read(); } }
   finally { if (run === generation) useJunoStore.setState({ pending: false }); }
 }
-async function reset(players: number, stacking = false) {
+type PreviewScenario = 'default' | 'zika-hit-me' | 'zika-escape-me' | 'zika-play-bot';
+async function reset(players: number, stacking = false, scenario: PreviewScenario = 'default') {
   generation++;
-  const view = await request('/reset', { players, ...(stacking ? { stacking: true } : {}) });
+  const view = await request('/reset', { players, ...(stacking ? { stacking: true } : {}), ...(scenario !== 'default' ? { scenario } : {}) });
   useJunoStore.setState({ snapshot: null, pending: false });
   if (spectator) await read(); else accept(view);
 }
 function Preview() {
   const [players, setPlayers] = useState(4), [stacking, setStacking] = useState(false), [resetting, setResetting] = useState(false);
+  const runScenario = (scenario: PreviewScenario) => {
+    setResetting(true);
+    void reset(players, stacking, scenario).catch(error => useJunoStore.setState({ error })).finally(() => setResetting(false));
+  };
   return <main className="mx-auto flex h-dvh max-w-[1200px] flex-col gap-3 p-3">
-    <header className="flex flex-wrap items-center gap-3">
-      <strong>Juno (Pizza &amp; Monarca) — preview local</strong>
-      <label>Jogadores <select className="input-standard ml-2" value={players} disabled={resetting} onChange={event => setPlayers(Number(event.target.value))}>
+    <header className="flex flex-wrap items-center gap-2">
+      <strong>Juno (Zika, Monarca &amp; Pizza) — preview local</strong>
+      <label>Jogadores <select className="input-standard ml-1" value={players} disabled={resetting} onChange={event => setPlayers(Number(event.target.value))}>
         {[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
       </select></label>
-      <label className="flex items-center gap-2"><input type="checkbox" checked={stacking} disabled={resetting} onChange={event => setStacking(event.target.checked)} />Empilhar +2/+4</label>
-      <button className="glass rounded-lg px-3 py-2" disabled={resetting} onClick={() => {
-        setResetting(true); void reset(players, stacking).catch(error => useJunoStore.setState({ error })).finally(() => setResetting(false));
-      }}>Recomeçar com Pizza &amp; Monarca</button>
+      <label className="flex items-center gap-1.5"><input type="checkbox" checked={stacking} disabled={resetting} onChange={event => setStacking(event.target.checked)} />Empilhar +2/+4</label>
+      <button className="glass rounded-lg px-3 py-1.5" disabled={resetting} onClick={() => runScenario('default')}>Padrão (Especiais)</button>
+      <button className="glass rounded-lg px-3 py-1.5 text-fuchsia-300" disabled={resetting} onClick={() => runScenario('zika-hit-me')}>1. Levar Zika (perder especiais)</button>
+      <button className="glass rounded-lg px-3 py-1.5 text-cyan-300" disabled={resetting} onClick={() => runScenario('zika-escape-me')}>2. Levar Zika (só normais)</button>
+      <button className="glass rounded-lg px-3 py-1.5 text-amber-300" disabled={resetting} onClick={() => runScenario('zika-play-bot')}>3. Jogar Zika no Bot</button>
       <a className="text-accent-primary underline" href={spectator ? '/dev-juno-pizza.html' : '/dev-juno-pizza.html?spectator=1'} target="_blank" rel="noreferrer">
         {spectator ? 'Abrir jogador' : 'Abrir visão de espectador'}
       </a>
-      <small>Motor e bots reais; sem conta, dados salvos ou XP. Pizza e Monarca começam na sua mão.</small>
     </header>
     <div className="min-h-0 flex-1"><JunoTable /></div>
     <JunoSounds target={target} connected />

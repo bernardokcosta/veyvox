@@ -98,7 +98,7 @@ describe('supplied Juno asset inventory', () => {
   it('covers every legal face independently of opaque runtime ids', () => {
     const faces: JunoFace[] = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'skip', 'reverse', 'draw2'];
     for (const color of JUNO_COLORS) for (const face of faces) expect(existsSync(path.join(root, junoCardUrl({ id: 'not-a-path', color, face }).replace('/games/juno/', '')))).toBe(true);
-    for (const face of ['wild', 'draw4', 'memory', 'intoxicated', 'pizza'] as const) expect(existsSync(path.join(root, junoCardUrl({ id: 'opaque', color: null, face }).replace('/games/juno/', '')))).toBe(true);
+    for (const face of ['wild', 'draw4', 'memory', 'intoxicated', 'pizza', 'monarch', 'zika'] as const) expect(existsSync(path.join(root, junoCardUrl({ id: 'opaque', color: null, face }).replace('/games/juno/', '')))).toBe(true);
     expect(junoCardUrl()).toBe('/games/juno/cards/back.webp');
   });
   it('ships the approved neon stacking digits with recorded 362px crops', () => {
@@ -124,10 +124,10 @@ describe('supplied Juno asset inventory', () => {
     expect(createHash('sha256').update(original).digest('hex')).toBe('782e92bc0e255568f8001b0af6eb6f542a7d849d4390ea117daeacd3e4f25db2');
     expect(existsSync(path.join(root, JUNO_ASSETS.hammerStill.replace('/games/juno/', '')))).toBe(true);
   });
-  it('ships 58 original faces and one back, all hashed and passive', () => {
+  it('ships 59 original faces and one back, all hashed and passive', () => {
     const manifest = JSON.parse(readFileSync(path.join(root, 'manifest.json'), 'utf8')) as Manifest;
     const cards = manifest.files.filter(file => file.path.startsWith('cards/'));
-    expect(cards).toHaveLength(59); expect(cards.some(f => f.path === 'cards/back.webp')).toBe(true);
+    expect(cards).toHaveLength(60); expect(cards.some(f => f.path === 'cards/back.webp')).toBe(true);
     expect(new Set(manifest.files.map(f => f.path)).size).toBe(manifest.files.length);
     for (const file of manifest.files) {
       expect(file.path).not.toMatch(/\.\.|preview|previa|demo|\.png$/i);

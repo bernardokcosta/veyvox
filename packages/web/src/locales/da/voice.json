@@ -27,6 +27,16 @@
       "swapped": "{{actor}} byttede hånd med {{target}}!",
       "banner": "Monarkiet er begyndt!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Kan spilles oven på enhver farve eller tal uden at ændre den aktive farve. Fjerner alle special- og handlingskort fra næste spillers hånd (+2, Vend, Spring over, Joker, +4 og sjældne kort) og erstatter hvert med et tilfældigt talkort fra bunken med samme antal kort. Som sidste kort vinder du straks.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} blev ramt af Zika! 1 specialkort byttet til et normalt kort.",
+      "swapped": "{{target}} blev ramt af Zika! {{amount}} specialkort byttet til normale kort.",
+      "escaped": "{{target}} slap for Zika! Havde kun normale kort.",
+      "showcaseTitle": "Din hånd blev ramt af Zika!",
+      "showcaseSubtitle": "Specialkort erstattet med tilfældige talkort"
+    },
     "intoxicated": {
       "title": "Omtåget",
       "instruction": "Omtåget i denne tur: 50% risiko for forkert kort eller jokerfarve.",

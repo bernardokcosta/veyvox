@@ -27,6 +27,16 @@
       "swapped": "{{actor}} bytte hand med {{target}}!",
       "banner": "Monarkin har börjat!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Kan spelas på vilken färg eller siffra som helst utan att byta aktiv färg. Tar bort alla special- och handlingskort från nästa spelares hand (+2, Vänd, Hoppa över, Vild, +4 och sällsynta kort) och ersätter varje med ett slumpmässigt sifferkort från högen med samma antal kort. Som sista kort vinner du direkt.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} träffades av Zika! 1 specialkort byttes ut mot ett vanligt kort.",
+      "swapped": "{{target}} träffades av Zika! {{amount}} specialkort byttes ut mot vanliga kort.",
+      "escaped": "{{target}} klarade sig från Zika! Hade bara vanliga kort.",
+      "showcaseTitle": "Din hand träffades av Zika!",
+      "showcaseSubtitle": "Specialkort ersatta med slumpmässiga sifferkort"
+    },
     "intoxicated": {
       "title": "Omtöcknad",
       "instruction": "Omtöcknad denna tur: 50% risk för fel kort eller jokerfärg.",

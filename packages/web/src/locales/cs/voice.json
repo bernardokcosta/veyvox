@@ -27,6 +27,16 @@
       "swapped": "{{actor}} si vyměnil(a) ruku s {{target}}!",
       "banner": "Monarchie začala!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Lze zahrát na jakoukoli barvu nebo číslo bez změny aktivní barvy. Odstraní všechny akční a speciální karty z ruky dalšího hráče (+2, Otočit, Přeskočit, Žolík, +4 i vzácné) a nahradí každou náhodnou číselnou kartou z balíčku při stejném počtu karet. Jako poslední karta okamžitě vyhrává.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} dostal Ziku! 1 speciální karta nahrazena normální.",
+      "swapped": "{{target}} dostal Ziku! {{amount}} speciálních karet nahrazeno normálními.",
+      "escaped": "{{target}} unikl Zice! Měl už jen normální karty.",
+      "showcaseTitle": "Tvá ruka dostala Ziku!",
+      "showcaseSubtitle": "Speciální karty nahrazeny náhodnými číselnými kartami"
+    },
     "intoxicated": {
       "title": "Omámený",
       "instruction": "Omámení na tento tah: 50% šance na chybnou kartu nebo barvu žolíka.",

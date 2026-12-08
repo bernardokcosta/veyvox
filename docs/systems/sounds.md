@@ -68,8 +68,9 @@ is already requested.
 | `juno_intoxicated.ogg` | confirmed rare Entorpecido play | supported table followers, including spectators | Same session owner/bus/dubbing and confirmed-id guards; complete user-supplied 2.294542s stereo 24kHz clip, Vorbis-encoded without normalization/content edits. |
 | `juno_pizza.ogg` | confirmed Pizza Maluca activation | supported table followers, including spectators | Same owner/bus/pt-BR edition; complete user-supplied 2.205292s stereo 24kHz clip, Vorbis-encoded without trimming, normalization or content edits. |
 | `juno_monarch.ogg` | confirmed Monarca hand-swap play | supported table followers, including spectators | Same owner/bus/pt-BR edition; complete user-supplied 1.835542s stereo 24kHz clip, Vorbis-encoded without trimming, normalization or content edits. |
+| `juno_zika.ogg` | confirmed Zika special-card purge play | supported table followers, including spectators | Same owner/bus/pt-BR edition; complete user-supplied 2.415042s stereo 24kHz clip, Vorbis-encoded without trimming, normalization or content edits. |
 
-The four supplied rare-card cues are not message/notification alerts and are never published to
+The five supplied rare-card cues are not message/notification alerts and are never published to
 LiveKit or microphone capture. It obeys existing SFX volume, self deafen and
 space deafen for the host-issued identity (microphone mute does not suppress
 local playback). Seen ids are consumed even while silent. Mount/initial read,

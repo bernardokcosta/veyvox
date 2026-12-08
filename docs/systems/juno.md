@@ -25,7 +25,7 @@ new dependency is used.
   volume preferences. `JunoLocale` scopes existing catalogs to Juno; `JunoSettings`
   reuses the shared modal. `JunoMusic` and `audio/junoMusic.ts` own focused-only
   streamed music on the existing output bus.
-- `packages/web/public/games/juno/`: 57 distinct fronts, one back and separate
+- `packages/web/public/games/juno/`: 59 distinct fronts, one back and separate
   cosmic UI assets; hashes/source entries in `manifest.json`, provenance in README.
 
 ## Rules
@@ -212,6 +212,34 @@ landing rings, a brief local hand pulse and a royal banner, plus the complete
 1.835542s `juno_monarch.ogg` clip on the existing effects/output bus. Reduced
 motion keeps only the static royal banner.
 
+### Rare Zika card
+
+Fully capable cohorts use 113 cards, adding exactly one colorless `zika` to the
+existing 112. It plays over any color/face without choosing or changing the
+active color and cannot be the initial numeric discard. Playing it as the last
+card wins immediately without triggering the swap; during a pending stack
+(`stackDraw > 0`), Zika is refused. Otherwise, it targets the next player in the
+current turn direction: every non-numeric card in that player's hand (`skip`,
+`reverse`, `draw2`, `wild`, `draw4`, `memory`, `intoxicated`, `pizza`, `monarch`)
+is removed and replaced in place by a random numeric (`0–9`) card drawn from the
+draw pile (recycling the discard pile beneath its top card if needed), and the
+removed cards are shuffled back into the draw pile. Hand size, strict deck
+conservation, `floured` markers and turn order are preserved (the targeted player
+takes their turn immediately afterward with only normal cards). An intoxicated
+failed attempt never activates Zika; a blind legal Zika clears Memory Curse
+through the ordinary engine path. Public `lastMove` exposes only `targetUserId`
+and swapped `amount` (0 when the victim already held only normal cards); private
+`zikaSwap: { removed, added }` is serialized only to the targeted player.
+
+`JunoZikaEffects` renders a neon cosmic beam and spinning rainbow-magenta vortex
+over the victim's seat, bidirectional card flights between the victim and draw
+pile, radial sparks, a glassmorphic Zika banner (with a dedicated escaped variant
+when `amount === 0`), and — privately for the victim — a 3D card-flip swap
+showcase revealing each removed special card morphing into its replacement normal
+card plus a temporary neon highlight on the newly received cards in hand, paired
+with the complete 2.415042s `juno_zika.ogg` clip on the existing effects/output
+bus. Reduced motion keeps only the static banner and static swap summary.
+
 ### Playable pizza workbench (development only)
 
 Run `pnpm preview:juno`, then open
@@ -290,11 +318,11 @@ Spectators receive `hand: []`. Neither the
 draw order nor opponent hands are serialized. Cards use opaque random ids.
 
 State/command clients declare `?memory=1`, optionally with `intoxicated=1` (which
-requires memory), `pizza=1` (which requires both) and `monarch=1` (which requires
-all three), plus independent `?six=1`
+requires memory), `pizza=1` (which requires both), `monarch=1` (which requires
+all three) and `zika=1` (which requires all four), plus independent `?six=1`
 for six-seat tables, `?stacking=1` for stack-capable UI and `?duos=1` for duos UI.
 All accept only exact `1`; duplicates/unknown keys are invalid. Snapshots advertise root
-`supportsMemory`/`supportsIntoxicated`/`supportsPizza`/`supportsMonarch`/`supportsSix`/`supportsStacking`/`supportsDuos: true`.
+`supportsMemory`/`supportsIntoxicated`/`supportsPizza`/`supportsMonarch`/`supportsZika`/`supportsSix`/`supportsStacking`/`supportsDuos: true`.
 Seated humans refresh their declarations in the lobby;
 at start every human must support it to freeze `memoryEnabled: true`. Computers
 support them internally. `intoxicatedEnabled` additionally requires every human

@@ -27,6 +27,16 @@
       "swapped": "{{actor}} menukar tangan dengan {{target}}!",
       "banner": "Monarki Dimulai!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Dapat dimainkan di atas warna atau angka apa pun tanpa mengubah warna aktif. Menghapus semua kartu spesial dan aksi dari tangan pemain berikutnya (+2, Balik, Lewati, Wild, +4, dan kartu langka) lalu mengganti masing-masing dengan kartu angka acak dari tumpukan sambil menjaga jumlah kartu tetap sama. Dimainkan sebagai kartu terakhir langsung menang.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} kena Zika! 1 kartu spesial diganti dengan kartu biasa.",
+      "swapped": "{{target}} kena Zika! {{amount}} kartu spesial diganti dengan kartu biasa.",
+      "escaped": "{{target}} lolos dari Zika! Sudah hanya memegang kartu biasa.",
+      "showcaseTitle": "Tanganmu terkena Zika!",
+      "showcaseSubtitle": "Kartu spesial diganti dengan kartu angka acak"
+    },
     "intoxicated": {
       "title": "Teler",
       "instruction": "Teler selama giliran ini: peluang 50% salah kartu atau warna joker.",
