@@ -11,6 +11,7 @@ const emptyRanking = (): RankingState => ({ target: null, page: null, loading: f
 interface JunoState {
   target: JunoTarget | null;
   connected: boolean;
+  signalingReady: boolean;
   supported: boolean;
   snapshot: JunoSnapshot | null;
   observedAt: number;
@@ -28,6 +29,7 @@ interface JunoState {
   loadRanking: (target: JunoRankingTarget, query?: { limit?: number; offset?: number }) => Promise<void>;
   clearRanking: () => void;
   setOpen: (open: boolean) => void;
+  setSignalingReady: (ready: boolean) => void;
   setSupported: (supported: boolean) => void;
   bind: (target: JunoTarget | null, connected: boolean) => void;
   load: () => Promise<void>;
@@ -74,7 +76,7 @@ const sameRankingTarget = (a: JunoRankingTarget | null, b: JunoRankingTarget) =>
 const sameTarget = (a: JunoTarget | null, b: JunoTarget | null) => a === b || !!a && !!b
   && a.userId === b.userId && a.origin === b.origin && a.channelId === b.channelId;
 export const useJunoStore = create<JunoState>((set, get) => ({
-  target: null, connected: false, supported: false, snapshot: null, observedAt: 0, loading: false, pending: false, stale: false, error: null, open: false,
+  target: null, connected: false, signalingReady: true, supported: false, snapshot: null, observedAt: 0, loading: false, pending: false, stale: false, error: null, open: false,
   ranking: emptyRanking(), presentedViews: new Set(), playFeedback: null,
   presentView: target => {
     if (!sameTarget(target, get().target)) return () => {};
@@ -108,12 +110,19 @@ export const useJunoStore = create<JunoState>((set, get) => ({
     }
   },
   setOpen: open => set({ open }),
+  setSignalingReady: signalingReady => {
+    const wasReady = get().signalingReady;
+    set({ signalingReady });
+    if (signalingReady && !wasReady && get().target && get().connected && get().supported) {
+      void get().load();
+    }
+  },
   setSupported: supported => {
     set({ supported });
     if (get().target) {
       get().clearRanking();
       epoch++; readRun++; cancelRecovery(); set({ snapshot: null, pending: false, stale: false, error: null, loading: false });
-      if (supported) void get().load();
+      if (supported && get().signalingReady) void get().load();
     }
   },
   bind: (target, connected) => {
@@ -128,7 +137,7 @@ export const useJunoStore = create<JunoState>((set, get) => ({
     } else set({ connected });
   },
   load: async () => {
-    const { target, connected } = get(); if (!target || !connected) return;
+    const { target, connected, signalingReady } = get(); if (!target || !connected || !signalingReady) return;
     if (Date.now() < retryAt) return;
     if (readFlight?.epoch === epoch) return readFlight.promise;
     const currentEpoch = epoch; const run = ++readRun;
@@ -200,6 +209,6 @@ export const useJunoStore = create<JunoState>((set, get) => ({
   reset: () => {
     get().clearRanking();
     epoch++; readRun++; cancelRecovery();
-    set({ target: null, connected: false, supported: false, snapshot: null, loading: false, pending: false, stale: false, error: null, open: false, presentedViews: new Set(), playFeedback: null });
+    set({ target: null, connected: false, signalingReady: true, supported: false, snapshot: null, loading: false, pending: false, stale: false, error: null, open: false, presentedViews: new Set(), playFeedback: null });
   },
 }));

@@ -638,6 +638,9 @@ rtc:
   port_range_start: 50000
   port_range_end: 60000
   use_external_ip: true
+  ips:
+    excludes:
+      - 172.16.0.0/12
 
 turn:
   enabled: true
