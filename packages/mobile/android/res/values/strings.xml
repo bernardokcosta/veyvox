@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Veyvox</string>
+    <string name="picker_title">Connect to Veyvox</string>
+    <string name="picker_description">Enter the address of your Veyvox server.</string>
+    <string name="server_address">Server address</string>
+    <string name="server_address_example">https://chat.example.com</string>
+    <string name="connect">Connect</string>
+    <string name="change_server">Change server</string>
+    <string name="invalid_address">Enter a valid server address without credentials. Use the ASCII spelling of the domain.</string>
+    <string name="insecure_title">Unencrypted connection</string>
+    <string name="insecure_description">This address uses HTTP. Use it only on a trusted network. The camera and microphone require a secure connection.</string>
+    <string name="continue_http">Connect with HTTP</string>
+    <string name="cannot_open">Could not connect</string>
+    <string name="network_error">The server could not be reached. Check its address and your connection.</string>
+    <string name="certificate_error">Android could not verify this server’s certificate. Check the server address or contact its administrator.</string>
+    <string name="instance_redirect">This server tried to open another address. Enter that server’s address directly if you trust it.</string>
+    <string name="no_webview">Android System WebView is unavailable. Install or enable it and try again.</string>
+    <string name="retry">Try again</string>
+    <string name="no_external_app">No application can open this link.</string>
+    <string name="download_unavailable">This download cannot be saved by the installed app and server version.</string>
+    <string name="file_picker_unavailable">This page cannot open Android files. Attach files from a compatible Veyvox instance.</string>
+    <string name="file_read_failed">Could not read the selected file.</string>
+    <string name="file_selection_too_large">Choose up to 10 files with a known size, totaling at most 100 MiB.</string>
+    <string name="allow_media_title">Allow capture for this server?</string>
+    <string name="allow_media_audio">%1$s is requesting your microphone.</string>
+    <string name="allow_media_video">%1$s is requesting your camera.</string>
+    <string name="allow_media_both">%1$s is requesting your camera and microphone.</string>
+    <string name="allow_media">Allow</string>
+    <string name="deny_media">Don’t allow</string>
+</resources>

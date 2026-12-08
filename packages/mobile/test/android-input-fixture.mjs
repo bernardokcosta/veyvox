@@ -1,32 +1,43 @@
-import { createServer } from 'node:http';
-import { writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
 
-const marker = process.argv[2];
-const user = { id: 'smoke-user', username: 'preview_user', displayName: 'Preview user' };
-const server = createServer(async (request, response) => {
-  const respond = (status, value) => {
-    response.writeHead(status, { 'content-type': 'application/json' });
-    response.end(JSON.stringify(value));
-  };
-  if (request.url === '/api/auth/login' && request.method === 'POST') {
-    try {
-      const raw = [];
-      for await (const chunk of request) raw.push(chunk);
-      const { username, password } = JSON.parse(Buffer.concat(raw));
-      if (username === user.username && password === 'apk-smoke-text') {
-        writeFileSync(marker, 'received the expected Android login inputs\n');
-        return respond(200, { user, token: 'disposable-android-fixture' });
-      }
-    } catch {
-      // Return the same refusal for malformed input.
-    }
-    return respond(400, { code: 'validation_failed' });
-  }
-  if (request.headers.authorization === 'Bearer disposable-android-fixture') {
-    if (['/api/spaces', '/api/dm', '/api/social/friends'].includes(request.url)) return respond(200, []);
-    if (request.url === '/api/users/@me') return respond(200, { ...user, isAdmin: false });
-  }
-  if (request.url === '/api/instance/info') return respond(200, { name: 'Android smoke', version: '1.17.18' });
-  return respond(404, { code: 'not_found' });
-});
-server.listen(0, '127.0.0.1', () => console.log(server.address().port));
+const [mode, origin, fixture] = process.argv.slice(2);
+const username = 'android_preview';
+const password = 'apk-test-only-password';
+
+async function api(path, { token, body } = {}) {
+  const headers = {};
+  if (token) headers.authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  const response = await fetch(`${origin}/api${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: globalThis.AbortSignal.timeout(5_000),
+  });
+  assert.ok(response.ok, `${path} returned ${response.status}`);
+  return response.json();
+}
+
+if (mode === 'seed') {
+  const { token } = await api('/auth/register', { body: { username, password, displayName: 'Android preview' } });
+  const space = await api('/spaces', { token, body: { name: 'Android parity fixture' } });
+  const channel = await api(`/spaces/${space.id}/channels`, {
+    token,
+    body: { name: 'android-smoke', type: 'text' },
+  });
+  await api(`/channels/${channel.id}/messages`, { token, body: { content: 'Fixture came from Veyvox' } });
+  await api(`/channels/${channel.id}/messages`, {
+    token,
+    body: { content: `[Device permissions check](${origin}/api/android-media-probe.html)` },
+  });
+  writeFileSync(fixture, JSON.stringify({ token, channelId: channel.id }), { mode: 0o600 });
+} else if (mode === 'verify') {
+  const { token, channelId } = JSON.parse(readFileSync(fixture, 'utf8'));
+  const result = await api(`/channels/${channelId}/messages`, { token });
+  const messages = Array.isArray(result) ? result : result.messages;
+  assert.ok(messages.some(message => message.content === 'Message sent from Android'), 'The Android message was not stored');
+  console.log('Verified Android chat message through the Veyvox API');
+} else {
+  throw new Error('Expected seed or verify');
+}

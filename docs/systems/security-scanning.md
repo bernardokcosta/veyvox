@@ -167,10 +167,11 @@ Full reports remain available regardless of console rule classification.
   mounted-data ownership, then execs the app as `node`. A Dockerfile `USER` before
   that initialization would break a fresh mount. Re-verify actual runtime UID when
   changing the image/entrypoint; the static exemption is not proof by itself.
-- Keep compatibility patches for `@electron/asar`, `dir-compare` and glob 7 until
-  their callers support the safe minimatch/glob APIs. Their packaging regression
-  tests, Workbox build and `COPY patches/ patches/` are load-bearing. Do not remove
-  patches/overrides merely because the original advisory is old.
+- Keep the compatibility patch for `dir-compare` until its callers support the
+  safe minimatch API directly. `@electron/asar` 4.x uses `glob` 14 and
+  `minimatch` 11 natively, and the unused `electron-builder-squirrel-windows`
+  edge is pruned. Packaging regression tests, Workbox build and `COPY patches/ patches/`
+  are load-bearing. Do not remove patches/overrides merely because the original advisory is old.
 - Keep full-SHA Action pins, checksum verification for downloaded actionlint,
   least-privilege job tokens, supported-runner hardening, image SBOM and provenance.
   Build-only jobs must not inherit release-writing tokens. A network-free aggregate

@@ -99,11 +99,11 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # Runtime deps only: ffmpeg (media processing) + gosu (drop to non-root in the
 # entrypoint). No C toolchain. The native modules come from `deps` as prebuilt
-# binaries and are copied in below. Apply Debian fixes for the installed PAM
-# and Zstandard packages measured in the pinned runtime base.
+# binaries and are copied in below. Apply Debian fixes for the installed PAM,
+# Zstandard and zlib packages measured in the pinned runtime base.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends --only-upgrade \
-      libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 && \
+      libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 zlib1g && \
     apt-get install -y --no-install-recommends ffmpeg gosu && \
     rm -rf /var/lib/apt/lists/*
 
