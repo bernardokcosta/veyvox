@@ -104,6 +104,13 @@ export const mobileScreenMap: Readonly<Record<string, (params?: Record<string, s
   },
 };
 
+/** True when running as an installed standalone PWA (iOS Add to Home Screen or display-mode: standalone). */
+export function isStandalonePwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  if ((window.navigator as { standalone?: boolean }).standalone === true) return true;
+  return window.matchMedia?.('(display-mode: standalone)').matches === true;
+}
+
 export function MobileShell() {
   const mobileScreen = useUIStore((s) => s.mobileScreen);
   const popMobileScreen = useUIStore((s) => s.popMobileScreen);
@@ -145,15 +152,28 @@ export function MobileShell() {
   // so a `position: absolute; bottom: 0` child (the chat composer) lands on
   // the keyboard's top edge — independent of how reliably the
   // `visualViewport.resize` event fires in standalone PWA mode. When the
-  // keyboard is closed we use `100dvh` so the shell extends through the
-  // home-indicator safe area as designed. See `useVisualViewportInset` for
-  // the iOS-PWA-specific fallback (focusin polling) that updates `height`
-  // even when no `resize` event ever lands.
+  // keyboard is closed:
+  // - In standalone PWA mode (`viewport-fit=cover`), iOS WebKit's `100dvh`
+  //   can stop short of the physical bottom edge, leaving a blank strip below
+  //   the bottom nav; `100%` fills the full standalone viewport (`#root` is
+  //   `h-full`).
+  // - In regular mobile browsers, `100dvh` tracks the collapsing URL bar.
+  // `paddingTop: var(--safe-top)` keeps headers clear of the translucent
+  // status bar / Dynamic Island in standalone PWA mode (and resolves to 0px
+  // when browser chrome is present).
   const { keyboardOpen, height: vvHeight } = useVisualViewportInset();
-  const shellHeight = keyboardOpen && vvHeight !== null ? `${vvHeight}px` : 'calc(100*var(--app-dvh))';
+  const shellHeight = keyboardOpen && vvHeight !== null
+    ? `${vvHeight}px`
+    : isStandalonePwa()
+      ? '100%'
+      : 'calc(100*var(--app-dvh))';
 
   return (
-    <div className="flex flex-col" style={{ height: shellHeight }}>
+    <div
+      data-testid="mobile-shell"
+      className="flex flex-col bg-surface-base"
+      style={{ height: shellHeight, paddingTop: 'var(--safe-top)' }}
+    >
       <MobileScreenStack
         rootScreen={rootScreens[mobileScreen]}
         screenMap={mobileScreenMap}

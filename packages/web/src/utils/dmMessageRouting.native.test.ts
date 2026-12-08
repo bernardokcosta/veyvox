@@ -26,6 +26,18 @@ describe('native DM event placement', () => {
     useSpaceStore.getState().upsertDmChannel(dm('bob')); await applyIncomingDmMessage(message('20', 'bob', 'bob'), () => true);
     expect([...useChatStore.getState().unreadChannels]).toEqual(['bob']);
   });
+  it('promotes a newly unread DM above newer read DMs even while viewing another channel', async () => {
+    const recentRead: DmChannel = { ...dm('carol'), lastMessage: { ...message('30', 'carol', 'me'), createdAt: 500 } };
+    const olderDm: DmChannel = { ...dm('bob'), lastMessage: { ...message('10', 'bob', 'bob'), createdAt: 100 } };
+    useSpaceStore.getState().upsertDmChannel(recentRead);
+    useSpaceStore.getState().upsertDmChannel(olderDm);
+    useChatStore.setState({ currentChannelId: 'carol' });
+
+    await applyIncomingDmMessage({ ...message('20', 'bob', 'bob'), createdAt: 200 }, () => true);
+
+    expect(useChatStore.getState().unreadChannels.has('bob')).toBe(true);
+    expect(useSpaceStore.getState().dmChannels.map(row => row.id)).toEqual(['bob', 'carol']);
+  });
   it('learns an unknown native DM from the current list instead of inventing/guessing one', async () => {
     const list = vi.spyOn(api.dm, 'list').mockResolvedValue([dm('bob')]); await applyIncomingDmMessage(message('20', 'bob', 'bob'), () => true);
     expect(list).toHaveBeenCalledTimes(1); expect(useSpaceStore.getState().dmChannels[0]?.id).toBe('bob'); expect(useChatStore.getState().messages.get('bob')?.[0]?.id).toBe('20');

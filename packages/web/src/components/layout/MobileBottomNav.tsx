@@ -18,7 +18,6 @@ export function MobileBottomNav() {
   const unreadChannels = useChatStore((s) => s.unreadChannels);
   const voiceChannelIds = useSpaceStore((s) => s.voiceChannelIds);
   const dmChannels = useSpaceStore((s) => s.dmChannels);
-  const readStates = useChatStore((s) => s.readStates);
   const requests = useSocialStore((s) => s.requests);
   const updateBadge = useInstanceUpdateBadge();
   // The Backspace row lives on the You screen, so its dot surfaces here.
@@ -26,15 +25,14 @@ export function MobileBottomNav() {
   // Hide when any screen is pushed (chat, settings, friends, etc.)
   if (mobileStack.length > 0) return null;
 
-  // Compute unread DM count
-  const unreadDmCount = dmChannels.filter((dm) => {
-    const lastMsgId = dm.lastMessage?.id;
-    const readState = readStates.get(dm.id);
-    return lastMsgId && (!readState || readState < lastMsgId);
-  }).length;
+  // Compute unread DM count from the canonical unread set
+  const dmIds = new Set(dmChannels.map((dm) => dm.id));
+  const unreadDmCount = dmChannels.filter((dm) => unreadChannels.has(dm.id)).length;
 
-  // Compute whether any space has unread text channels
-  const hasUnreadSpaces = Array.from(unreadChannels).some(chId => !voiceChannelIds.has(chId));
+  // Compute whether any space has unread text channels (excluding DMs and voice channels)
+  const hasUnreadSpaces = Array.from(unreadChannels).some(
+    (chId) => !voiceChannelIds.has(chId) && !dmIds.has(chId),
+  );
 
   // Pending friend requests — filter for incoming only
   const pendingIncoming = requests.filter(r => r.status === 'pending' && isIncomingRequest(r));

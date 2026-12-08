@@ -1288,6 +1288,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
       newUnread.add(channelId);
       return { unreadChannels: newUnread };
     });
+    if (isDmChannel(channelId)) {
+      useSpaceStore.getState().resortDmChannels();
+    }
   },
 
   markUnread: (channelId: string, messageId: string) => {
@@ -1303,6 +1306,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
       newUnread.add(channelId);
       return { readStates: newReadStates, unreadChannels: newUnread };
     });
+    if (isDmChannel(channelId)) {
+      useSpaceStore.getState().resortDmChannels();
+    }
 
     wsSend({ type: 'mark_unread', channelId, messageId });
   },
@@ -1352,6 +1358,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
       newUnread.delete(channelId);
       return { readStates: newReadStates, unreadChannels: newUnread };
     });
+    if (isDmChannel(channelId)) {
+      useSpaceStore.getState().resortDmChannels();
+    }
   },
 
   onMarkUnread: (channelId: string, messageId: string) => {
@@ -1366,6 +1375,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
       newUnread.add(channelId);
       return { readStates: newReadStates, unreadChannels: newUnread };
     });
+    if (isDmChannel(channelId)) {
+      useSpaceStore.getState().resortDmChannels();
+    }
   },
 
   removeChannelStates: (channelIds: Set<string>) => {
