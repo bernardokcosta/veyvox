@@ -47,6 +47,7 @@ interface Connection {
   sentPings: number;
   receivedPongs: number;
   dmCancelPings: Map<string, number>;
+  voiceReclaimPing?: number;
 }
 let connection: Connection | null = null;
 
@@ -93,6 +94,10 @@ function receivePong(conn: Connection): void {
     }
   }
   if (changed) useVoiceStore.setState({ pendingDmCancels: new Set(conn.dmCancelPings.keys()) });
+  if (conn.voiceReclaimPing !== undefined && conn.voiceReclaimPing <= acknowledged) {
+    conn.voiceReclaimPing = undefined;
+    useJunoStore.getState().setSignalingReady(true);
+  }
 }
 
 function clearPingSequence(conn: Connection): void {
@@ -140,7 +145,6 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       settings.setIsAdmin(event.user.isAdmin ?? false); void settings.fetchStreamingLimits(); void settings.fetchGifEnabled();
       settings.setUpdateAckUser(event.user.id); useDeveloperModeStore.getState().setEnabled(event.user.developerMode === true);
       if (event.user.isAdmin) void settings.fetchUpdateStatus();
-      useJunoStore.getState().setSupported(event.supportsJuno === true);
       useChannelPokeStore.getState().setSupported(event.supportsPoke === true);
       spaces.populateFromReady(event.spaces, event.folders, event.dmChannels, event.spaceLayout, event.layoutUpdatedAt);
       notePendingReady(); void useNotificationSettingsStore.getState().load();
@@ -183,13 +187,22 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
 
       // LiveKit may survive a signaling reconnect. Reclaim the new socket only
       // for a live space session, never a completed disconnect kept for Retry.
+      let reclaimedVoice = false;
       if (voice.currentVoiceChannelId && !readyAlreadyDelivered) {
         const room = getActiveRoom();
         if (voice.voiceConnectionStatus === 'connecting' || voice.voiceConnectionStatus === 'reconnecting'
             || (room && [LiveKitConnectionState.Connected, LiveKitConnectionState.Connecting, LiveKitConnectionState.Reconnecting, LiveKitConnectionState.SignalReconnecting].includes(room.state))) {
-          wsSend({ type: 'voice_join', channelId: voice.currentVoiceChannelId }); broadcastVoiceStatus();
+          reclaimedVoice = wsSend({ type: 'voice_join', channelId: voice.currentVoiceChannelId });
+          broadcastVoiceStatus();
         }
       }
+      if (reclaimedVoice && connection && connection.ws?.readyState === WebSocket.OPEN) {
+        useJunoStore.getState().setSignalingReady(false);
+        connection.voiceReclaimPing = sendPing(connection, connection.ws);
+      } else {
+        useJunoStore.getState().setSignalingReady(true);
+      }
+      useJunoStore.getState().setSupported(event.supportsJuno === true);
       if (voice.activeDmCall) broadcastVoiceStatus();
       const calls = event.activeCalls ?? [];
       // A 1-on-1 left with one member still runs: its countdown survives a reload.
@@ -432,6 +445,8 @@ function connect(conn: Connection): void {
     recordDiagnostic({ event: 'ws-closed', subsystem: 'websocket', level: event.code === 1000 ? 'info' : 'warning', reason: event.code });
     conn.ws = null; stopHeartbeat(conn);
     clearPingSequence(conn);
+    conn.voiceReclaimPing = undefined;
+    useJunoStore.getState().setSignalingReady(false);
     const delay = Math.min(1000 * 2 ** conn.reconnectAttempts, 30000); conn.reconnectAttempts++;
     recordDiagnostic({ event: 'ws-reconnect', subsystem: 'websocket', level: 'warning', attempt: conn.reconnectAttempts });
     conn.reconnectTimer = setTimeout(() => connect(conn), delay);

@@ -271,4 +271,14 @@ describe('Juno ranking scoped reads', () => {
     await useJunoStore.getState().loadRanking(rankingTarget); expect(useJunoStore.getState().ranking.unsupported).toBe(true);
     expect(useJunoStore.getState().ranking.page).toBeNull();
   });
+  it('pauses Juno reads while signaling is reconnecting and resumes once ready', async () => {
+    api.get.mockResolvedValueOnce({ revision: 9, game: null });
+    useJunoStore.getState().setSignalingReady(false);
+    useJunoStore.getState().setSupported(true);
+    await useJunoStore.getState().load();
+    expect(api.get).not.toHaveBeenCalled();
+    useJunoStore.getState().setSignalingReady(true);
+    await Promise.resolve();
+    expect(api.get).toHaveBeenCalledTimes(1);
+  });
 });

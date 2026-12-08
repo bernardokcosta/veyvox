@@ -462,6 +462,7 @@ elif [[ "$NEW_VERSION" == "$CURRENT_VERSION" ]]; then
   exit 1
 else
   success "Updated from $CURRENT_VERSION to $NEW_VERSION"
+  $DOCKER image prune -f >/dev/null 2>&1 || true
 fi
 
 echo ""
