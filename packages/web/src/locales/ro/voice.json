@@ -18,6 +18,15 @@
       "resolving": "Pizza nebună amestecă mâinile…",
       "floured": "Acoperită cu făină"
     },
+    "monarch": {
+      "title": "Monarh",
+      "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea activă. Te obligă să alegi un alt jucător și să schimbi toată mâna cu el. Ca ultimă carte câștigi imediat fără schimb.",
+      "chooseTarget": "Decretul Monarhului",
+      "chooseSubtitle": "Alege jucătorul cu care schimbi toată mâna",
+      "swapWith": "Schimbă mâna cu {{name}}",
+      "swapped": "{{actor}} a schimbat mâna cu {{target}}!",
+      "banner": "Monarhia a început!"
+    },
     "intoxicated": {
       "title": "Amețit",
       "instruction": "Amețit în această tură: 50% șanse să greșești cartea sau culoarea jokerului.",

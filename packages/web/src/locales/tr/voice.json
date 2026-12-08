@@ -18,6 +18,15 @@
       "resolving": "Çılgın Pizza elleri karıştırıyor…",
       "floured": "Unlanmış"
     },
+    "monarch": {
+      "title": "Hükümdar",
+      "rules": "Aktif rengi değiştirmeden herhangi bir renk veya sayının üzerine oynanabilir. Oynandığında başka bir oyuncu seçip tüm elini onunla takas etmeye zorlar. Son kart olarak oynanırsa takas olmadan anında kazanırsın.",
+      "chooseTarget": "Hükümdar Fermanı",
+      "chooseSubtitle": "Tüm elini takas edeceğin oyuncuyu seç",
+      "swapWith": "{{name}} ile elini takas et",
+      "swapped": "{{actor}}, {{target}} ile elini takas etti!",
+      "banner": "Monarşi Başladı!"
+    },
     "intoxicated": {
       "title": "Sersemlemiş",
       "instruction": "Bu tur sersemlemiş: yanlış kart veya joker rengi seçme olasılığı %50.",

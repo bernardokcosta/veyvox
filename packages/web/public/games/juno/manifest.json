@@ -1061,6 +1061,24 @@
       "fit": "exact 362x362 supplier tile, alpha preserved; screen-blended at render",
       "bytes": 47932,
       "sha256": "5424a4adb20a328feef37ef5e3b7d44b600d5b88e41b9b2c2347b690b261a959"
+    },
+    {
+      "path": "cards/monarch.webp",
+      "sourceFile": "monarca.jpg",
+      "sourceSha256": "c786af92f46b61d3c095d8c7dd61a87a331b7df9e007ce9f58d431d00dcc4934",
+      "sourceDimensions": [
+        731,
+        1024
+      ],
+      "roundedMaskRadius": 66,
+      "fit": "fill; normalize full supplied art to existing card dimensions without padding",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 185370,
+      "sha256": "7bbfcb16ed9942dd7253f9d6377d0695fd303c140fd46e1c4aff351c049d1312"
     }
   ],
   "pizzaAudio": {
@@ -1073,5 +1091,16 @@
     "channels": 2,
     "bytes": 21036,
     "sha256": "dccd68e1afa71e56c73f79c5cc2dceada30b84af0e2d35155bf0f2fa07996842"
+  },
+  "monarchAudio": {
+    "path": "/sounds/juno_monarch.ogg",
+    "sourceFile": "monarca.wav",
+    "sourceSha256": "ac22e71fbb70e17d3be4bdd20f102f853896cec9a53327d1b02133f7f04c1690",
+    "format": "Ogg Vorbis",
+    "durationSeconds": 1.8355416666666666,
+    "sampleRate": 24000,
+    "channels": 2,
+    "bytes": 17109,
+    "sha256": "c3d3a393810341efd676f40707c75c5225ac355cd70292d1aa6b9b2868f748c4"
   }
 }

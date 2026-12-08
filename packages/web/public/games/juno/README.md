@@ -1,5 +1,13 @@
 # Juno artwork provenance
 
+Monarca artwork and WAV were supplied and approved for source implementation on
+2026-12-08. `cards/monarch.webp` normalizes the supplied 731×1024 artwork to
+the existing 720×1056 geometry without padding and uses the same radius-66
+corner mask and WebP compression profile as the other rare cards.
+`/sounds/juno_monarch.ogg` is the complete approximately 1.8355-second stereo
+24kHz WAV encoded as Vorbis without trimming or volume changes. Source/output
+hashes, dimensions and sizes are recorded in `manifest.json`.
+
 Pizza Maluca artwork, pizza/flour/particle sprites, impact and WAV were supplied
 and approved for source implementation on 2026-11-14. `cards/pizza.webp` maps the
 complete 1060×1484 artwork to the existing 720×1056 geometry without padding and

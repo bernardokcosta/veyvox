@@ -187,6 +187,31 @@ card-to-recipient identities. A missing/incompatible previous view, initial
 late mount, reduced motion, resize/visibility cancellation, access/roster change
 or resolution completion uses the committed view directly, without replay.
 
+### Rare Monarca card
+
+Fully capable cohorts use 112 cards, adding exactly one colorless `monarch` to
+the existing 111. It plays over any color/face without choosing or changing the
+active color and cannot be the initial numeric discard. Playing it as the last
+card wins immediately without swapping. Otherwise, the player must choose
+another seated player (`targetUserId`) and swap their entire hand with that
+player's hand; under a blind Memory Curse, the server picks a fair random other
+player. Card conservation and existing `floured` markers are preserved intact.
+An intoxicated failed attempt never activates Monarca; during a pending stack
+(`stackDraw > 0`), Monarca is refused. Swapping clears report windows for both
+swapped players and resets the target's announcement without creating a missed
+JUNO report window for receiving a one-card hand. Public `lastMove` names only
+`userId` and `targetUserId`, never swapped card faces or IDs. Computers pick
+the opponent with the fewest cards using public counts only.
+
+`JunoMonarchPicker` renders a glassmorphic royal target picker showing each
+eligible player's avatar, card count, mini card-fan preview and hand-size swap
+comparison (`N ⇄ M`), with live seat highlighting, keyboard focus and Escape
+cancellation. Confirmed swaps animate bidirectional counter-curving card arcs
+between the measured actor and target seats with a midpoint royal starburst,
+landing rings, a brief local hand pulse and a royal banner, plus the complete
+1.835542s `juno_monarch.ogg` clip on the existing effects/output bus. Reduced
+motion keeps only the static royal banner.
+
 ### Playable pizza workbench (development only)
 
 Run `pnpm preview:juno`, then open
@@ -265,10 +290,11 @@ Spectators receive `hand: []`. Neither the
 draw order nor opponent hands are serialized. Cards use opaque random ids.
 
 State/command clients declare `?memory=1`, optionally with `intoxicated=1` (which
-requires memory) and `pizza=1` (which requires both), plus independent `?six=1`
+requires memory), `pizza=1` (which requires both) and `monarch=1` (which requires
+all three), plus independent `?six=1`
 for six-seat tables, `?stacking=1` for stack-capable UI and `?duos=1` for duos UI.
 All accept only exact `1`; duplicates/unknown keys are invalid. Snapshots advertise root
-`supportsMemory`/`supportsIntoxicated`/`supportsPizza`/`supportsSix`/`supportsStacking`/`supportsDuos: true`.
+`supportsMemory`/`supportsIntoxicated`/`supportsPizza`/`supportsMonarch`/`supportsSix`/`supportsStacking`/`supportsDuos: true`.
 Seated humans refresh their declarations in the lobby;
 at start every human must support it to freeze `memoryEnabled: true`. Computers
 support them internally. `intoxicatedEnabled` additionally requires every human

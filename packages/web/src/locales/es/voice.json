@@ -18,6 +18,15 @@
       "resolving": "La Pizza loca está mezclando las manos…",
       "floured": "Con harina"
     },
+    "monarch": {
+      "title": "Monarca",
+      "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color activo. Al jugarla, debes elegir a otro jugador para intercambiar toda tu mano con la suya. Si es tu última carta, ganas al instante sin intercambiar.",
+      "chooseTarget": "Decreto del Monarca",
+      "chooseSubtitle": "Elige con quién intercambiar toda tu mano",
+      "swapWith": "Intercambiar mano con {{name}}",
+      "swapped": "¡{{actor}} intercambió su mano con {{target}}!",
+      "banner": "¡Comenzó la Monarquía!"
+    },
     "intoxicated": {
       "title": "Aturdido",
       "instruction": "Aturdido este turno: 50% de probabilidad de equivocarte de carta o color del comodín.",

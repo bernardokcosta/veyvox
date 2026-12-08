@@ -18,6 +18,15 @@
       "resolving": "Hullu pizza sekoittaa käsien kortteja…",
       "floured": "Jauhoinen"
     },
+    "monarch": {
+      "title": "Monarkki",
+      "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle muuttamatta aktiivista väriä. Pakottaa valitsemaan toisen pelaajan ja vaihtamaan koko käden hänen kanssaan. Viimeisenä korttina voitat heti ilman vaihtoa.",
+      "chooseTarget": "Monarkin määräys",
+      "chooseSubtitle": "Valitse pelaaja, jonka kanssa vaihdat koko kätesi",
+      "swapWith": "Vaihda käsi pelaajan {{name}} kanssa",
+      "swapped": "{{actor}} vaihtoi käden pelaajan {{target}} kanssa!",
+      "banner": "Monarkia on alkanut!"
+    },
     "intoxicated": {
       "title": "Tokkurainen",
       "instruction": "Tokkurassa tämän vuoron: 50% mahdollisuus väärään korttiin tai jokerin väriin.",

@@ -18,6 +18,15 @@
       "resolving": "La Pizza pazza sta mescolando le mani…",
       "floured": "Infarinata"
     },
+    "monarch": {
+      "title": "Monarca",
+      "rules": "Può essere giocata su qualsiasi colore o numero senza cambiare il colore attivo. Ti obbliga a scegliere un altro giocatore con cui scambiare tutta la tua mano. Come ultima carta vinci subito senza scambio.",
+      "chooseTarget": "Decreto del Monarca",
+      "chooseSubtitle": "Scegli con chi scambiare tutta la tua mano",
+      "swapWith": "Scambia la mano con {{name}}",
+      "swapped": "{{actor}} ha scambiato la mano con {{target}}!",
+      "banner": "La Monarchia ha inizio!"
+    },
     "intoxicated": {
       "title": "Stordito",
       "instruction": "Stordito per questo turno: 50% di probabilità di sbagliare carta o colore del jolly.",

@@ -4,8 +4,8 @@ import type { User } from './types.js';
 export const JUNO_COLORS = ['coral', 'amber', 'mint', 'sky'] as const;
 export type JunoColor = typeof JUNO_COLORS[number];
 export type JunoFace = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
-  | 'skip' | 'reverse' | 'draw2' | 'wild' | 'draw4' | 'memory' | 'intoxicated' | 'pizza';
-export const JUNO_MAX_DECK_SIZE = 111;
+  | 'skip' | 'reverse' | 'draw2' | 'wild' | 'draw4' | 'memory' | 'intoxicated' | 'pizza' | 'monarch';
+export const JUNO_MAX_DECK_SIZE = 112;
 export const JUNO_PIZZA_MS = 5_000;
 export interface JunoCard { id: string; color: JunoColor | null; face: JunoFace; floured?: boolean }
 export interface JunoPizzaTransfer { fromUserId: string; toUserId: string; amount: number }
@@ -66,7 +66,7 @@ export type JunoAction = { type: 'join' | 'start' | 'rematch' | 'draw' | 'pass' 
   | { type: 'removeBot'; botId: string }
   | { type: 'options'; specials?: boolean; stacking?: boolean; mode?: JunoMode }
   | { type: 'report'; targetUserId: string; opportunityId: string }
-  | { type: 'play'; cardId: string; color?: JunoColor; announce?: boolean };
+  | { type: 'play'; cardId: string; color?: JunoColor; targetUserId?: string; announce?: boolean };
 export type JunoCommand = { type: 'create' } | (JunoAction & { gameId: string; revision: number });
 export interface JunoMove {
   type: 'start' | 'play' | 'draw' | 'pass' | 'timeout' | 'leave' | 'announce' | 'report' | 'memory_miss' | 'intoxicated_miss';
@@ -115,10 +115,11 @@ export interface JunoView {
   intoxication?: { id: string; targetUserId: string };
   pizzaEnabled?: boolean;
   pizzaResolution?: { id: string; remainingMs: number };
+  monarchEnabled?: boolean;
   /** A cursed viewer receives opaque owned slots, never the concealed faces. */
   maskedHand?: { id: string }[];
 }
-export interface JunoSnapshot { revision: number; game: JunoView | null; supportsMemory?: boolean; supportsIntoxicated?: boolean; supportsPizza?: boolean; supportsSix?: boolean; supportsOptions?: boolean; supportsStacking?: boolean; supportsDuos?: boolean }
+export interface JunoSnapshot { revision: number; game: JunoView | null; supportsMemory?: boolean; supportsIntoxicated?: boolean; supportsPizza?: boolean; supportsMonarch?: boolean; supportsSix?: boolean; supportsOptions?: boolean; supportsStacking?: boolean; supportsDuos?: boolean }
 export const JUNO_TURN_MS = 45_000;
 export const JUNO_REPORT_MS = 10_000;
 export interface JunoReportOpportunity { id: string; targetUserId: string; remainingMs: number }
@@ -127,5 +128,5 @@ export interface JunoReportOpportunity { id: string; targetUserId: string; remai
 export function canPlayJuno(card: JunoCard, hand: readonly JunoCard[], top: JunoCard, color: JunoColor, stackDraw = 0): boolean {
   if (stackDraw > 0) return card.face === 'draw2' || card.face === 'draw4';
   if (card.face === 'draw4') return !hand.some(other => other.color === color);
-  return card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'wild' || card.color === color || card.face === top.face;
+  return card.face === 'memory' || card.face === 'intoxicated' || card.face === 'pizza' || card.face === 'monarch' || card.face === 'wild' || card.color === color || card.face === top.face;
 }

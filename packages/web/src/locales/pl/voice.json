@@ -18,6 +18,15 @@
       "resolving": "Szalona pizza miesza karty w rękach…",
       "floured": "Pokryta mąką"
     },
+    "monarch": {
+      "title": "Monarcha",
+      "rules": "Można zagrać na dowolny kolor lub wartość bez zmiany aktywnego koloru. Zmusza do wyboru innego gracza i wymiany całej ręki. Zagrana jako ostatnia karta daje natychmiastową wygraną bez wymiany.",
+      "chooseTarget": "Dekret Monarchy",
+      "chooseSubtitle": "Wybierz gracza, z którym wymienisz całą rękę",
+      "swapWith": "Wymień karty z {{name}}",
+      "swapped": "{{actor}} wymienił(a) karty z {{target}}!",
+      "banner": "Monarchia się zaczyna!"
+    },
     "intoxicated": {
       "title": "Odurzenie",
       "instruction": "Odurzenie w tej turze: 50% szans na złą kartę lub kolor jokera.",

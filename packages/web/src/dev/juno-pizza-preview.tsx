@@ -59,18 +59,18 @@ function Preview() {
   const [players, setPlayers] = useState(4), [stacking, setStacking] = useState(false), [resetting, setResetting] = useState(false);
   return <main className="mx-auto flex h-dvh max-w-[1200px] flex-col gap-3 p-3">
     <header className="flex flex-wrap items-center gap-3">
-      <strong>Pizza Maluca — preview local</strong>
+      <strong>Juno (Pizza &amp; Monarca) — preview local</strong>
       <label>Jogadores <select className="input-standard ml-2" value={players} disabled={resetting} onChange={event => setPlayers(Number(event.target.value))}>
         {[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
       </select></label>
       <label className="flex items-center gap-2"><input type="checkbox" checked={stacking} disabled={resetting} onChange={event => setStacking(event.target.checked)} />Empilhar +2/+4</label>
       <button className="glass rounded-lg px-3 py-2" disabled={resetting} onClick={() => {
         setResetting(true); void reset(players, stacking).catch(error => useJunoStore.setState({ error })).finally(() => setResetting(false));
-      }}>Recomeçar com Pizza</button>
+      }}>Recomeçar com Pizza &amp; Monarca</button>
       <a className="text-accent-primary underline" href={spectator ? '/dev-juno-pizza.html' : '/dev-juno-pizza.html?spectator=1'} target="_blank" rel="noreferrer">
         {spectator ? 'Abrir jogador' : 'Abrir visão de espectador'}
       </a>
-      <small>Motor e bots reais; sem conta, dados salvos ou XP. A Pizza começa na sua mão.</small>
+      <small>Motor e bots reais; sem conta, dados salvos ou XP. Pizza e Monarca começam na sua mão.</small>
     </header>
     <div className="min-h-0 flex-1"><JunoTable /></div>
     <JunoSounds target={target} connected />
