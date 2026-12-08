@@ -27,6 +27,16 @@
       "swapped": "{{actor}} heeft de hand geruild met {{target}}!",
       "banner": "De Monarchie Begint!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Mag op elke kleur of waarde worden gespeeld zonder de actieve kleur te wijzigen. Verwijdert alle actie- en speciale kaarten uit de hand van de volgende speler (+2, Keer om, Sla over, Joker, +4 en zeldzame kaarten) en vervangt elk door een willekeurige cijferkaart uit de stapel met behoud van handgrootte. Als laatste kaart win je direct.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} is geraakt door Zika! 1 speciale kaart vervangen door een normale kaart.",
+      "swapped": "{{target}} is geraakt door Zika! {{amount}} speciale kaarten vervangen door normale kaarten.",
+      "escaped": "{{target}} ontweek Zika! Had alleen maar normale kaarten.",
+      "showcaseTitle": "Je hand is geraakt door Zika!",
+      "showcaseSubtitle": "Speciale kaarten vervangen door willekeurige cijferkaarten"
+    },
     "intoxicated": {
       "title": "Bedwelmd",
       "instruction": "Deze beurt bedwelmd: 50% kans op een verkeerde kaart of jokerkleur.",

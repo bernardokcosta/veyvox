@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JUNO_MAX_DECK_SIZE, canPlayJuno } from '@veyvox/shared/src/juno.js';
+import { canPlayJuno } from '@veyvox/shared/src/juno.js';
 import { JunoRooms, actInRound, createJunoDeck, startRound } from './juno.js';
 import { chooseJunoBotAction } from './junoBot.js';
 
@@ -11,8 +11,8 @@ const people = [
 
 describe('Juno Monarca rare card', () => {
   it('adds exactly one colorless monarch card to the 112-card deck only when enabled with specials', () => {
-    const full = createJunoDeck(true, true, true, true, true);
-    expect(full).toHaveLength(JUNO_MAX_DECK_SIZE);
+    const full = createJunoDeck(true, true, true, true, true, false);
+    expect(full).toHaveLength(112);
     expect(full.filter(c => c.face === 'monarch')).toEqual([expect.objectContaining({ color: null, face: 'monarch' })]);
     expect(createJunoDeck(true, true, true, false, true)).toHaveLength(108);
     expect(createJunoDeck(true, true, true, true, false)).toHaveLength(111);

@@ -27,6 +27,16 @@
       "swapped": "{{actor}} trocou de mão com {{target}}!",
       "banner": "A Monarquia Começou!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. Remove todas as cartas especiais e de ação da mão do próximo jogador (+2, Reverter, Bloquear, Coringa, +4 e raras) e substitui cada uma por uma carta numérica aleatória do monte, mantendo o mesmo número de cartas. Se for sua última carta, você vence imediatamente.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} levou Zika! 1 carta especial trocada por normal.",
+      "swapped": "{{target}} levou Zika! {{amount}} cartas especiais trocadas por normais.",
+      "escaped": "{{target}} escapou da Zika! Já só tinha cartas normais.",
+      "showcaseTitle": "Sua mão foi Zikada!",
+      "showcaseSubtitle": "Cartas especiais trocadas por cartas normais"
+    },
     "intoxicated": {
       "title": "Entorpecido",
       "instruction": "Entorpecido nesta jogada: 50% de chance de errar a carta ou a cor do coringa.",
@@ -262,7 +272,7 @@
     "options": {
       "title": "Opções da partida",
       "specials": "Cartas especiais",
-      "specialsHint": "Memória, Entorpecido, Pizza Maluca e Monarca. Desligado: baralho clássico de 108 cartas.",
+      "specialsHint": "Memória, Entorpecido, Pizza Maluca, Monarca e Zika. Desligado: baralho clássico de 108 cartas.",
       "stacking": "Permitir empilhar",
       "stackingHint": "+2 e +4 empilham uns sobre os outros. Sem carta para responder? Compre a pilha toda.",
       "mode": "Modo de jogo",

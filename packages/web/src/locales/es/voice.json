@@ -27,6 +27,16 @@
       "swapped": "¡{{actor}} intercambió su mano con {{target}}!",
       "banner": "¡Comenzó la Monarquía!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color activo. Quita todas las cartas especiales y de acción de la mano del siguiente jugador (+2, Reversa, Bloqueo, Comodín, +4 y raras) y reemplaza cada una por una carta numérica aleatoria del mazo, manteniendo el mismo total de cartas. Si es tu última carta, ganas al instante.",
+      "banner": "¡ZIKA!",
+      "swappedOne": "¡{{target}} recibió Zika! 1 carta especial cambiada por una normal.",
+      "swapped": "¡{{target}} recibió Zika! {{amount}} cartas especiales cambiadas por normales.",
+      "escaped": "¡{{target}} esquivó la Zika! Solo tenía cartas normales.",
+      "showcaseTitle": "¡Tu mano fue alcanzada por Zika!",
+      "showcaseSubtitle": "Cartas especiales reemplazadas por cartas normales"
+    },
     "intoxicated": {
       "title": "Aturdido",
       "instruction": "Aturdido este turno: 50% de probabilidad de equivocarte de carta o color del comodín.",

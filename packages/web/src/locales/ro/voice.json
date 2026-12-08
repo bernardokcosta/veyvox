@@ -27,6 +27,16 @@
       "swapped": "{{actor}} a schimbat mâna cu {{target}}!",
       "banner": "Monarhia a început!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea activă. Elimină toate cărțile speciale și de acțiune din mâna jucătorului următor (+2, Inversare, Blocare, Joker, +4 și rare) și le înlocuiește pe fiecare cu o carte numerică aleatorie din teanc, păstrând același număr de cărți. Jucată ca ultimă carte câștigă imediat.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} a luat Zika! 1 carte specială înlocuită cu una normală.",
+      "swapped": "{{target}} a luat Zika! {{amount}} cărți speciale înlocuite cu cărți normale.",
+      "escaped": "{{target}} a scăpat de Zika! Avea deja doar cărți normale.",
+      "showcaseTitle": "Mâna ta a fost lovită de Zika!",
+      "showcaseSubtitle": "Cărți speciale înlocuite cu cărți numerice aleatorii"
+    },
     "intoxicated": {
       "title": "Amețit",
       "instruction": "Amețit în această tură: 50% șanse să greșești cartea sau culoarea jokerului.",

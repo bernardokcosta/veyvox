@@ -424,6 +424,13 @@
       "path": "compact/cards/monarch.webp",
       "bytes": 45244,
       "sha256": "50d313dec778695684a5da2cd234f54c87f562dbfb0aa9e1be8c4beb3cfdc1e8"
+    },
+    {
+      "source": "cards/zika.webp",
+      "sourceSha256": "3dbd4b1eef0d66c2ec77c091aad55a99a86635f2bedb13e9b53f4f0438948718",
+      "path": "compact/cards/zika.webp",
+      "bytes": 35732,
+      "sha256": "74717549ab4fcbfe5957dbbeed6f709dd101c85836a968e35b23083ac4d9972f"
     }
   ]
 }

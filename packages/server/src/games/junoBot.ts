@@ -29,7 +29,7 @@ export function chooseJunoBotAction(
     type: 'play',
     cardId: card.id,
     announce: true,
-    ...(card.color === null && card.face !== 'memory' && card.face !== 'intoxicated' && card.face !== 'pizza' && card.face !== 'monarch' ? { color: colors[0]!.color } : {}),
+    ...(card.color === null && card.face !== 'memory' && card.face !== 'intoxicated' && card.face !== 'pizza' && card.face !== 'monarch' && card.face !== 'zika' ? { color: colors[0]!.color } : {}),
     ...(targetUserId ? { targetUserId } : {}),
   };
 }

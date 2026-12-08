@@ -27,6 +27,16 @@
       "swapped": "{{actor}} ha scambiato la mano con {{target}}!",
       "banner": "La Monarchia ha inizio!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Può essere giocata su qualsiasi colore o numero senza cambiare il colore attivo. Rimuove tutte le carte speciali e d’azione dalla mano del giocatore successivo (+2, Inverti, Salta, Jolly, +4 e rare) e sostituisce ciascuna con una carta numerica casuale dal mazzo, mantenendo lo stesso numero di carte. Giocata come ultima carta fa vincere subito.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} colpito da Zika! 1 carta speciale sostituita con una normale.",
+      "swapped": "{{target}} colpito da Zika! {{amount}} carte speciali sostituite con carte normali.",
+      "escaped": "{{target}} ha schivato Zika! Aveva solo carte normali.",
+      "showcaseTitle": "La tua mano è stata colpita da Zika!",
+      "showcaseSubtitle": "Carte speciali sostituite con carte normali casuali"
+    },
     "intoxicated": {
       "title": "Stordito",
       "instruction": "Stordito per questo turno: 50% di probabilità di sbagliare carta o colore del jolly.",

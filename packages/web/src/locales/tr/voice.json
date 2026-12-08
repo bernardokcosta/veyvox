@@ -27,6 +27,16 @@
       "swapped": "{{actor}}, {{target}} ile elini takas etti!",
       "banner": "Monarşi Başladı!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Aktif rengi değiştirmeden herhangi bir renk veya sayının üzerine oynanabilir. Sıradaki oyuncunun elindeki tüm özel ve aksiyon kartlarını (+2, Yön Değiştir, Pas Geç, Joker, +4 ve nadir kartlar) kaldırır ve el boyutunu koruyarak her birini desteden rastgele sayı kartlarıyla değiştirir. Son kart olarak oynanırsa anında kazandırır.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} Zika yedi! 1 özel kart normal kartla değiştirildi.",
+      "swapped": "{{target}} Zika yedi! {{amount}} özel kart normal kartlarla değiştirildi.",
+      "escaped": "{{target}} Zika’dan kurtuldu! Elinde zaten sadece normal kartlar vardı.",
+      "showcaseTitle": "Elin Zika’ya yakalandı!",
+      "showcaseSubtitle": "Özel kartlar rastgele normal kartlarla değiştirildi"
+    },
     "intoxicated": {
       "title": "Sersemlemiş",
       "instruction": "Bu tur sersemlemiş: yanlış kart veya joker rengi seçme olasılığı %50.",

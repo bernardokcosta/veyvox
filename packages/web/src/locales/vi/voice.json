@@ -27,6 +27,16 @@
       "swapped": "{{actor}} đã đổi bài với {{target}}!",
       "banner": "Chế Độ Quân Chủ Bắt Đầu!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Có thể đánh đè lên mọi màu hoặc số mà không đổi màu hiện tại. Loại bỏ mọi lá đặc biệt và hành động trên tay người chơi tiếp theo (+2, Đổi chiều, Cấm lượt, Đổi màu, +4 và lá hiếm) rồi thay từng lá bằng một lá số ngẫu nhiên từ bộ bài, giữ nguyên số lượng lá. Đánh làm lá cuối sẽ thắng ngay.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} dính Zika! 1 lá đặc biệt đã được đổi thành lá thường.",
+      "swapped": "{{target}} dính Zika! {{amount}} lá đặc biệt đã được đổi thành lá thường.",
+      "escaped": "{{target}} né được Zika! Trên tay chỉ có toàn lá thường.",
+      "showcaseTitle": "Bài của bạn đã dính Zika!",
+      "showcaseSubtitle": "Các lá đặc biệt đã được đổi thành lá số ngẫu nhiên"
+    },
     "intoxicated": {
       "title": "Choáng váng",
       "instruction": "Choáng váng trong lượt này: 50% khả năng đánh nhầm lá hoặc chọn nhầm màu đổi màu.",

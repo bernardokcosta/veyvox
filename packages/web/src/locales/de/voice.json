@@ -27,6 +27,16 @@
       "swapped": "{{actor}} hat die Hand mit {{target}} getauscht!",
       "banner": "Die Monarchie beginnt!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Kann auf jede Farbe oder Zahl gelegt werden, ohne die aktive Farbe zu ändern. Entfernt alle Aktions- und Spezialkarten aus der Hand des nächsten Spielers (+2, Richtungswechsel, Aussetzen, Farbwahl, +4 und seltene Karten) und ersetzt jede durch eine zufällige Zahlenkarte aus dem Stapel, bei gleicher Handgröße. Als letzte Karte gewinnst du sofort.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} wurde von Zika getroffen! 1 Spezialkarte durch eine Zahlenkarte ersetzt.",
+      "swapped": "{{target}} wurde von Zika getroffen! {{amount}} Spezialkarten durch Zahlenkarten ersetzt.",
+      "escaped": "{{target}} ist Zika entkommen! Hatte nur Zahlenkarten.",
+      "showcaseTitle": "Deine Hand wurde von Zika getroffen!",
+      "showcaseSubtitle": "Spezialkarten durch zufällige Zahlenkarten ersetzt"
+    },
     "intoxicated": {
       "title": "Benommen",
       "instruction": "Für diesen Zug benommen: 50% Risiko einer falschen Karte oder Jokerfarbe.",

@@ -27,6 +27,16 @@
       "swapped": "{{actor}} wymienił(a) karty z {{target}}!",
       "banner": "Monarchia się zaczyna!"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Można zagrać na dowolny kolor lub liczbę bez zmiany aktywnego koloru. Usuwa wszystkie karty specjalne i akcji z ręki następnego gracza (+2, Zmiana kierunku, Postój, Dzika, +4 oraz rzadkie) i zastępuje każdą losową kartą liczbową ze stosu, zachowując liczbę kart. Zagrana jako ostatnia daje natychmiastową wygraną.",
+      "banner": "ZIKA!",
+      "swappedOne": "{{target}} dostał Zikę! 1 karta specjalna zamieniona na zwykłą.",
+      "swapped": "{{target}} dostał Zikę! {{amount}} kart specjalnych zamieniono na zwykłe.",
+      "escaped": "{{target}} uniknął Ziki! Miał już tylko zwykłe karty.",
+      "showcaseTitle": "Twoja ręka dostała Zikę!",
+      "showcaseSubtitle": "Karty specjalne zamienione na losowe karty liczbowe"
+    },
     "intoxicated": {
       "title": "Odurzenie",
       "instruction": "Odurzenie w tej turze: 50% szans na złą kartę lub kolor jokera.",

@@ -6,7 +6,8 @@ export const JUNO_MUSIC_URL = `${ROOT}/music/charting-the-dark.mp3`;
 export const JUNO_DUBBINGS = { 'pt-BR': { languageCode: 'pt', memoryCard: `${ROOT}/cards/memory.webp`, memorySound: 'juno_memory',
   intoxicatedCard: `${ROOT}/cards/intoxicated.webp`, intoxicatedSound: 'juno_intoxicated',
   pizzaCard: `${ROOT}/cards/pizza.webp`, pizzaSound: 'juno_pizza',
-  monarchCard: `${ROOT}/cards/monarch.webp`, monarchSound: 'juno_monarch' } } as const;
+  monarchCard: `${ROOT}/cards/monarch.webp`, monarchSound: 'juno_monarch',
+  zikaCard: `${ROOT}/cards/zika.webp`, zikaSound: 'juno_zika' } } as const;
 export type JunoDubbingLanguage = keyof typeof JUNO_DUBBINGS;
 /** Match the game's UI language if a real edition exists; otherwise use supplied pt-BR. */
 export function resolveJunoDubbing(selection: 'auto' | JunoDubbingLanguage, language: string): JunoDubbingLanguage {
@@ -44,6 +45,7 @@ export function junoCardUrl(card?: JunoCard, back = false, dubbing: JunoDubbingL
   if (card.face === 'intoxicated') return JUNO_DUBBINGS[dubbing].intoxicatedCard;
   if (card.face === 'pizza') return JUNO_DUBBINGS[dubbing].pizzaCard;
   if (card.face === 'monarch') return JUNO_DUBBINGS[dubbing].monarchCard;
+  if (card.face === 'zika') return JUNO_DUBBINGS[dubbing].zikaCard;
   if (card.face === 'wild' || card.face === 'draw4') return `${ROOT}/cards/${card.face}.webp`;
   return `${ROOT}/cards/${card.color}-${card.face}.webp`;
 }

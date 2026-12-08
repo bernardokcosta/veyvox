@@ -27,6 +27,16 @@
       "swapped": "{{actor}} a échangé sa main avec {{target}} !",
       "banner": "La Monarchie Commence !"
     },
+    "zika": {
+      "title": "Zika",
+      "rules": "Peut être jouée sur n’importe quelle couleur ou valeur sans changer la couleur active. Retire toutes les cartes spéciales et d’action de la main du joueur suivant (+2, Inversion, Passer, Joker, +4 et cartes rares) et remplace chacune par une carte numérotée aléatoire de la pioche, en gardant le même nombre de cartes. Jouée en dernière carte, vous gagnez immédiatement.",
+      "banner": "ZIKA !",
+      "swappedOne": "{{target}} a pris Zika ! 1 carte spéciale remplacée par une carte normale.",
+      "swapped": "{{target}} a pris Zika ! {{amount}} cartes spéciales remplacées par des cartes normales.",
+      "escaped": "{{target}} a esquivé Zika ! Il n’avait que des cartes normales.",
+      "showcaseTitle": "Votre main a été frappée par Zika !",
+      "showcaseSubtitle": "Cartes spéciales remplacées par des cartes normales"
+    },
     "intoxicated": {
       "title": "Étourdi",
       "instruction": "Étourdi pour ce tour : 50% de risque de mauvaise carte ou couleur de joker.",

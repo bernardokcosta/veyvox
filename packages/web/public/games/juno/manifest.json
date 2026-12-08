@@ -1079,6 +1079,24 @@
       "hasAlpha": true,
       "bytes": 185370,
       "sha256": "7bbfcb16ed9942dd7253f9d6377d0695fd303c140fd46e1c4aff351c049d1312"
+    },
+    {
+      "path": "cards/zika.webp",
+      "sourceFile": "zika.jpg",
+      "sourceSha256": "d3f4fdd3bd213a70341b97f16b16094a02b00a4b4ac6d6fd993ed8d03d8db27c",
+      "sourceDimensions": [
+        768,
+        1024
+      ],
+      "roundedMaskRadius": 66,
+      "fit": "fill; normalize full supplied art to existing card dimensions without padding",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 134654,
+      "sha256": "3dbd4b1eef0d66c2ec77c091aad55a99a86635f2bedb13e9b53f4f0438948718"
     }
   ],
   "pizzaAudio": {
@@ -1102,5 +1120,16 @@
     "channels": 2,
     "bytes": 17109,
     "sha256": "c3d3a393810341efd676f40707c75c5225ac355cd70292d1aa6b9b2868f748c4"
+  },
+  "zikaAudio": {
+    "path": "/sounds/juno_zika.ogg",
+    "sourceFile": "zika.wav",
+    "sourceSha256": "1e6734a6eb80f5bd9b3bf9390609db298d49c502c938c3255faee77f0d72f71d",
+    "format": "Ogg Vorbis",
+    "durationSeconds": 2.4150416666666668,
+    "sampleRate": 24000,
+    "channels": 2,
+    "bytes": 14383,
+    "sha256": "77cbda863cbf128e648ef7faa76bdfbd9aef0ee94312d708ee37bbb77f8055f0"
   }
 }
