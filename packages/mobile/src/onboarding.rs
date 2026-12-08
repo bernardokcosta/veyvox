@@ -227,13 +227,21 @@ pub(crate) fn field_label(ui: &mut Ui, text: &str, required: bool) -> Response {
 }
 
 pub(crate) fn input(
+    text_input: &mut super::text_input::TextInput,
     ui: &mut Ui,
     value: &mut String,
-    label: &Response,
+    label: (&Response, &str),
     field: Field,
     hint: &str,
     password: bool,
 ) -> Response {
+    use super::text_input::InputRole;
+    let role = match field {
+        Field::Server => InputRole::Server,
+        Field::Username => InputRole::Username,
+        Field::Password => InputRole::Password { masked: password },
+    };
+    let (label, title) = label;
     ui.scope(|ui| {
         let visuals = ui.visuals_mut();
         visuals.override_text_color = Some(TEXT);
@@ -249,19 +257,18 @@ pub(crate) fn input(
         }
         visuals.selection.stroke = Stroke::new(2.0_f32, accent);
         visuals.selection.bg_fill = accent.gamma_multiply(0.45);
-        ui.add(
-            TextEdit::singleline(value)
-                .id(field.id())
-                .password(password)
-                .font(dm_sans(false, 16.0))
-                .hint_text(RichText::new(hint).color(MUTED))
-                .background_color(INPUT)
-                .margin(Margin::symmetric(12, 8))
-                .vertical_align(Align::Center)
-                .desired_width(f32::INFINITY)
-                .min_size(vec2(0.0, TOUCH)),
-        )
-        .labelled_by(label.id)
+        text_input
+            .show(ui, field.id(), value, title, role, |value| {
+                TextEdit::singleline(value)
+                    .font(dm_sans(false, 16.0))
+                    .hint_text(RichText::new(hint).color(MUTED))
+                    .background_color(INPUT)
+                    .margin(Margin::symmetric(12, 8))
+                    .vertical_align(Align::Center)
+                    .desired_width(f32::INFINITY)
+                    .min_size(vec2(0.0, TOUCH))
+            })
+            .labelled_by(label.id)
     })
     .inner
 }

@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => ({
     playSound: vi.fn(),
   },
   space: {
+    spaces: [],
     channelToSpaceMap: new Map<string, string>(),
     members: [] as unknown[],
     dmChannels: [] as { id: string; members: { id: string }[] }[],
@@ -51,7 +52,7 @@ vi.mock('./useWebSocket', () => ({ wsSend: vi.fn() }));
 vi.mock('../utils/voice', () => ({ broadcastVoiceStatus: vi.fn(), clearSpaceVoiceForDmCall: vi.fn() }));
 vi.mock('../utils/hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('../stores/spaceStore', () => ({
-  useSpaceStore: { getState: () => mocks.space },
+  useSpaceStore: Object.assign(() => false, { getState: () => mocks.space }),
 }));
 vi.mock('../api/client', async original => ({ ...await original<typeof import('../api/client')>(), api: { livekit: { token: mocks.token, dmToken: mocks.token } } }));
 

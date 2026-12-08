@@ -1234,6 +1234,22 @@ class ConnectionManager {
     }
   }
 
+  /** Send one roster transition to viewers of both rooms; older clients still receive leave/join. */
+  sendVoiceRosterMove(spaceId: string, event: Extract<ServerEvent, { type: 'voice_roster_move' }>): void {
+    const { oldChannelId, newChannelId, userId, permissionMuted, channelElapsedSeconds } = event;
+    for (const [viewerId, spaces] of this.userSpaces) {
+      if (!spaces.has(spaceId)) continue;
+      const seesOld = (computePermissions(viewerId, spaceId, oldChannelId) & PermissionBits.VIEW_CHANNEL) !== 0n;
+      const seesNew = (computePermissions(viewerId, spaceId, newChannelId) & PermissionBits.VIEW_CHANNEL) !== 0n;
+      if (seesOld && seesNew) this.sendToUser(viewerId, event);
+      if (seesOld) this.sendToUser(viewerId, { type: 'voice_state_update', channelId: oldChannelId, userId, action: 'leave' });
+      if (seesNew) {
+        this.sendToUser(viewerId, { type: 'voice_state_update', channelId: newChannelId, userId, action: 'join', channelElapsedSeconds });
+        this.sendToUser(viewerId, { type: 'voice_permission_muted', spaceId, userId, muted: permissionMuted });
+      }
+    }
+  }
+
   /** Expose userSpaces iterator for pre-delete viewer collection. */
   getUserSpaceEntries(): IterableIterator<[string, Set<string>]> {
     return this.userSpaces.entries();

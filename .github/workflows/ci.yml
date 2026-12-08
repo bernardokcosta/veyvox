@@ -199,8 +199,46 @@ jobs:
           context: .
           platforms: linux/amd64
           push: false
+          load: true
+          tags: veyvox:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Smoke test the built Veyvox image
+        shell: bash
+        run: |
+          secret=$(openssl rand -hex 32)
+          container=$(docker run --detach --network none \
+            --env "JWT_SECRET=$secret" --env TRUSTED_PROXY_HOPS=0 \
+            --env BACKUP_DISABLED=true --env TELEMETRY=false veyvox:ci)
+          trap 'docker rm --force "$container" >/dev/null' EXIT
+          for _ in {1..30}; do
+            if docker exec "$container" node --input-type=module -e '
+              const origin = "http://127.0.0.1:3000";
+              const options = { signal: AbortSignal.timeout(2000) };
+              const health = await fetch(`${origin}/api/health`, options);
+              const web = await fetch(`${origin}/`, options);
+              if (!health.ok || (await health.json()).status !== "ok" ||
+                  !web.ok || !(await web.text()).includes("<title>Veyvox</title>")) process.exitCode = 1;
+            ' 2>/dev/null; then
+              exit 0
+            fi
+            if [[ $(docker inspect --format '{{.State.Running}}' "$container") != true ]]; then
+              break
+            fi
+            sleep 1
+          done
+          docker logs "$container"
+          exit 1
+
+      - name: Measure fixable high and critical findings in the candidate image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: veyvox:ci
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          exit-code: '1'
 
   # Aggregate gate reporting a single, matrix-independent "Build & test" status.
   # master protection requires this context, while the matrix job above reports

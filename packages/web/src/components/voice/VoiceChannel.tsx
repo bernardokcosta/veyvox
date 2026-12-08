@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
+import { isAfkVoiceChannel } from '../../utils/afkMove';
 import { useVoiceStore, type VoiceChannelElapsed } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useAuthStore } from '../../stores/authStore';
@@ -67,20 +68,11 @@ interface VoiceChannelProps {
 /** Wrapper component for the volume slider so it can use hooks (useState). */
 export function VoiceChannel({ channelId, channelName, onClick, locked, canManage, onSettingsClick, voiceUserHandlers, dropZone }: VoiceChannelProps) {
   const { t } = useTranslation(['voice', 'common']);
-  const serverVoiceUsers = useVoiceStore((s) => s.voiceUsers.get(channelId)) ?? EMPTY_VOICE_USERS;
+  const voiceUsers = useVoiceStore((s) => s.voiceUsers.get(channelId)) ?? EMPTY_VOICE_USERS;
   const currentVoiceChannel = useVoiceStore((s) => s.currentVoiceChannelId);
   const participants = useVoiceStore((s) => s.participants);
-  const isLiveKitConnected = useVoiceStore((s) => s.isLiveKitConnected);
   const channelElapsedSeconds = useVoiceStore((s) => s.voiceChannelElapsedSeconds.get(channelId) ?? null);
 
-  // For OUR channel: LiveKit participants are the single source of truth.
-  // For other channels: use server-provided voiceUsers (only available source).
-  const voiceUsers = useMemo(() => {
-    if (currentVoiceChannel === channelId && isLiveKitConnected && participants.length > 0) {
-      return [...new Set(participants.map(p => p.userId))];
-    }
-    return serverVoiceUsers;
-  }, [currentVoiceChannel, channelId, isLiveKitConnected, participants, serverVoiceUsers]);
   const localIsDeafened = useVoiceStore((s) => s.isDeafened);
   const localIsMuted = useVoiceStore((s) => s.isMuted);
   const voiceUserStates = useVoiceStore((s) => s.voiceUserStates);
@@ -102,6 +94,7 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
   // All channel rosters use the native authenticated account ID.
   const myIdHere = useAuthStore(state => state.user?.id);
   const isActive = currentVoiceChannel === channelId;
+  const afk = useSpaceStore((s) => isAfkVoiceChannel(s.spaces, channelId));
 
   const openContextMenu = useContextMenuStore((s) => s.open);
   const openUserProfile = useUIStore((s) => s.openUserProfile);
@@ -237,7 +230,7 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
         <div className="ml-9 mt-0.5 space-y-0.5">
           {voiceUsers.map((userId) => {
             const member = members.find(m => m.userId === userId);
-            const participant = participants.find(p => p.userId === userId);
+            const participant = isActive ? participants.find(p => p.userId === userId) : undefined;
             const displayName = member?.user.displayName ?? member?.user.username ?? participant?.username ?? userId;
             const avatar = member?.user.avatar ?? null;
             const avatarColor = member?.user.avatarColor;
@@ -253,7 +246,7 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
             const spaceId = channelToSpaceMap.get(channelId);
             const isSpaceMuted = isVoiceFlagIn(spaceMutedUserIds, spaceId, userId, channelId);
             const isSpaceDeafened = isVoiceFlagIn(spaceDeafenedUserIds, spaceId, userId, channelId);
-            const isPermissionMuted = isPermissionMutedIn(permissionMutedUserIds, spaceId, userId, channelId);
+            const isPermissionMuted = afk || isPermissionMutedIn(permissionMutedUserIds, spaceId, userId, channelId);
             const participantConnectionQuality = participant?.isLocal
               ? localConnectionQuality
               : participant
@@ -306,7 +299,7 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
                   isServerDeafened={isSpaceDeafened}
                   isPermissionMuted={isPermissionMuted}
                   isLocallyMuted={userId !== myIdHere && isLocallyMutedIn(participantMutes, userId, channelId)}
-                  isSpeaking={speakingUserIds.has(userId)}
+                  isSpeaking={isActive && !!participant && speakingUserIds.has(userId)}
                   connectionWarning={connectionWarning}
                 />
               </div>

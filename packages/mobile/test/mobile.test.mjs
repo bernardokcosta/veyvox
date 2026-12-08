@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('mobile crate is Android-only and 100% Rust', () => {
+test('the mobile client stays Android-only with Rust rendering', () => {
   const cargo = read('Cargo.toml');
   assert.match(cargo, /^name = "veyvox-mobile"/m);
   assert.doesNotMatch(cargo, /apple-ios|aarch64-apple|xcode/i);

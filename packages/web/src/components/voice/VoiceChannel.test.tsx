@@ -98,6 +98,23 @@ describe('VoiceChannel connection diagnostics', () => {
 });
 
 describe('VoiceChannel occupancy timer', () => {
+  it('moves a member on the roster before the previous LiveKit room drops their participant', () => {
+    const { container } = render(<>
+      <VoiceChannel channelId="voice-1" channelName="Source" onClick={() => {}} />
+      <VoiceChannel channelId="voice-2" channelName="Destination" onClick={() => {}} />
+    </>);
+    const bob = '[data-voice-user-row="2"]';
+    expect(container.querySelectorAll(bob)).toHaveLength(1);
+    act(() => useVoiceStore.getState().moveVoiceUser({
+      type: 'voice_roster_move', spaceId: 'space-1', userId: '2',
+      oldChannelId: 'voice-1', newChannelId: 'voice-2', channelElapsedSeconds: 0, permissionMuted: true,
+    }));
+    expect(useVoiceStore.getState().participants.some(({ userId }) => userId === '2')).toBe(true);
+    const rows = container.querySelectorAll(bob);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.parentElement?.previousElementSibling).toHaveTextContent('Destination');
+  });
+
   it('shows and updates the server-authoritative channel duration even when viewing another channel', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2038-01-19T03:14:07Z'));

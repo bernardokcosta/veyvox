@@ -3,7 +3,7 @@ import { eq, and, inArray } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { generateSnowflake } from '../utils/snowflake.js';
-import { isMember, hasPermission, getChannelSpaceId, PermissionBits, computePermissions } from '../utils/permissions.js';
+import { isMember, hasPermission, getChannelSpaceId, PermissionBits, computePermissions, isAfkVoiceChannel } from '../utils/permissions.js';
 import {
   permissionsToString,
   stringToPermissions,
@@ -629,6 +629,11 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       eq(schema.channelOverrides.targetType, targetType),
       eq(schema.channelOverrides.targetId, targetId),
     )).get();
+    if ((bits.allow & PermissionBits.SPEAK) !== 0n
+      && (stringToPermissions(existingChannelOverride?.allow) & PermissionBits.SPEAK) === 0n
+      && isAfkVoiceChannel(channel.spaceId, id)) {
+      return sendError(reply, 400, 'override_bits_invalid');
+    }
     // Concurrent edits: refuse a write made from an outdated copy of the row.
     if (isStaleOverrideWrite(existingChannelOverride, expectedVersion.expected)) {
       return sendError(reply, 409, 'overrides_conflict');

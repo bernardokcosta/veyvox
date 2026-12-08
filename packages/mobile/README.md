@@ -1,12 +1,12 @@
-# Veyvox Mobile (Android, 100% Rust)
+# Veyvox Mobile (Android)
 
 Android-only native client for Veyvox. No iOS target exists and none is
 planned: this crate builds one APK (`Veyvox-<version>-android.apk`).
 
-- **100% Rust.** `egui` + `eframe` immediate-mode UI, `ureq` REST,
-  `tungstenite` WebSocket types, `serde` wire models. No webview, no JS
-  bridge, no Kotlin/Java sources in this crate (the APK bootstrap is
-  generated at build time by `cargo-apk`, not committed here).
+- **Rust app.** `egui` + `eframe` immediate-mode UI, `ureq` REST,
+  `tungstenite` WebSocket types, `serde` wire models. No webview or JS
+  bridge. A small Java Activity provides Android's native text editor;
+  `cargo-apk` generates the APK bootstrap at build time.
 - **Preview based on the web `MobileShell`.** Tabs Spaces / DMs / You, pushed
   screen stack (`channel-chat`, `friends`, `settings*`, `members`,
   `group-dm-info`, `voice-full`, `user-profile`), floating composer,

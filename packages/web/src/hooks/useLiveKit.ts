@@ -25,6 +25,8 @@ import { useAuthStore } from '../stores/authStore';
 import { useUIStore } from '../stores/uiStore';
 import type { User } from '@veyvox/shared';
 import { broadcastVoiceStatus, clearSpaceVoiceForDmCall } from '../utils/voice';
+import { isAfkVoiceChannel } from '../utils/afkMove';
+import { isVoiceFlagIn } from '../utils/permissionMute';
 import { consumeIntentionalCameraOff, markIntentionalCameraOff } from '../utils/voiceActions';
 import { AudioManager } from '../audio/AudioManager';
 import { SpeakingDetector } from '../audio/SpeakingDetector';
@@ -310,6 +312,8 @@ export function useLiveKit() {
   const spaceMutedUserIds = useVoiceStore((s) => s.spaceMutedUserIds);
   const spaceDeafenedUserIds = useVoiceStore((s) => s.spaceDeafenedUserIds);
   const permissionMutedUserIds = useVoiceStore((s) => s.permissionMutedUserIds);
+  const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
+  const afk = useSpaceStore((s) => isAfkVoiceChannel(s.spaces, currentVoiceChannelId));
   const inputVolume = useVoiceStore((s) => s.inputVolume);
   const inputDeviceId = useVoiceStore((s) => s.inputDeviceId);
   const cameraDeviceId = useVoiceStore((s) => s.cameraDeviceId);
@@ -403,11 +407,19 @@ export function useLiveKit() {
         const localMyId = useAuthStore.getState().user?.id;
         const localSpaceId = cvId ? useSpaceStore.getState().channelToSpaceMap.get(cvId) : null;
         const localKey = (localSpaceId && localMyId) ? `${localSpaceId}:${localMyId}` : '';
-        isPartMuted = vs.isMuted || vs.spaceMutedUserIds.has(localKey) || vs.permissionMutedUserIds.has(localKey);
+        isPartMuted = vs.isMuted || vs.spaceMutedUserIds.has(localKey) || vs.permissionMutedUserIds.has(localKey)
+          || vs.micPermissionDenied || isAfkVoiceChannel(useSpaceStore.getState().spaces, cvId);
         isPartDeafened = vs.isDeafened || vs.spaceDeafenedUserIds.has(localKey);
       } else {
         isPartDeafened = userState?.isDeafened ?? useVoiceStore.getState().deafenedUserIds.has(userId);
-        if (userState) isPartMuted = userState.isMuted;
+        const voice = useVoiceStore.getState();
+        const channelId = voice.currentVoiceChannelId;
+        const spaces = useSpaceStore.getState();
+        const spaceId = channelId ? spaces.channelToSpaceMap.get(channelId) : null;
+        isPartMuted = isPartMuted
+          || isVoiceFlagIn(voice.spaceMutedUserIds, spaceId, userId, channelId)
+          || isVoiceFlagIn(voice.permissionMutedUserIds, spaceId, userId, channelId)
+          || isAfkVoiceChannel(spaces.spaces, channelId);
       }
 
       allParticipants.push({
@@ -507,7 +519,7 @@ export function useLiveKit() {
     const effMyId = useAuthStore.getState().user?.id;
     const effSpaceId = cvId ? useSpaceStore.getState().channelToSpaceMap.get(cvId) : null;
     const effKey = (effSpaceId && effMyId) ? `${effSpaceId}:${effMyId}` : '';
-    const effectiveMuted = isMuted || spaceMutedUserIds.has(effKey) || permissionMutedUserIds.has(effKey);
+    const effectiveMuted = afk || isMuted || spaceMutedUserIds.has(effKey) || permissionMutedUserIds.has(effKey);
     const effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(effKey);
 
     const syncMic = async () => {
@@ -517,9 +529,6 @@ export function useLiveKit() {
 
         // Sync voice processing settings to AudioManager
         audioManager.setVoiceProcessing({ echoCancellation, noiseSuppression, autoGainControl });
-        await audioManager.setRnnoiseEnabled(rnnoiseEnabled);
-        if (!isCurrentRoom()) return;
-
         const micPub = r.localParticipant.getTrackPublications()
           .find(p => p.source === Track.Source.Microphone);
 
@@ -543,6 +552,8 @@ export function useLiveKit() {
           }
           return;
         }
+        await audioManager.setRnnoiseEnabled(rnnoiseEnabled);
+        if (!isCurrentRoom()) return;
 
         // Not muted — ensure the AudioManager pipeline is on the right device
         // and at the right volume, then republish if the published track is
@@ -574,18 +585,35 @@ export function useLiveKit() {
       }
     };
 
-    syncMic();
-
-    // Re-sync when AudioManager resumes
-    const unsubscribeResume = AudioManager.getInstance().onResumed(() => {
-      syncMic();
-    });
+    let syncing = false;
+    let syncAgain = false;
+    const requestSync = () => {
+      if (syncing) {
+        syncAgain = true;
+        return;
+      }
+      syncing = true;
+      void syncMic().finally(() => {
+        syncing = false;
+        if (syncAgain && isCurrentRoom()) {
+          syncAgain = false;
+          requestSync();
+        }
+      });
+    };
+    const onPermissionsChanged = (_previous: unknown, participant: Participant) => {
+      if (participant === r.localParticipant) requestSync();
+    };
+    requestSync();
+    const unsubscribeResume = AudioManager.getInstance().onResumed(requestSync);
+    r.on(RoomEvent.ParticipantPermissionsChanged, onPermissionsChanged);
 
     return () => {
       cancelled = true;
       unsubscribeResume();
+      r.off(RoomEvent.ParticipantPermissionsChanged, onPermissionsChanged);
     };
-  }, [isMuted, isDeafened, spaceMutedUserIds, spaceDeafenedUserIds, permissionMutedUserIds, inputDeviceId, inputVolume, isConnected, echoCancellation, noiseSuppression, autoGainControl, rnnoiseEnabled, micPermissionDenied]);
+  }, [afk, isMuted, isDeafened, spaceMutedUserIds, spaceDeafenedUserIds, permissionMutedUserIds, inputDeviceId, inputVolume, isConnected, echoCancellation, noiseSuppression, autoGainControl, rnnoiseEnabled, micPermissionDenied]);
 
   // Subscribe to upstream-input-track-end events from AudioManager whenever a
   // room is connected. The published mic track is a clone of a WebAudio
@@ -815,13 +843,13 @@ export function useLiveKit() {
     // room's terminal events stay inert while tearing down).
     // This handles cases where AppLayout might have remounted, losing roomRef but leaving _activeRoom alive.
     // A channel switch retains pre-armed capture.
-    await oldRoomTeardown;
-    if (gen !== _connectGeneration) return;
-    
     try {
       // Media endpoint may be independently hosted; its private credentials
       // are issued only by the authenticated current-server API.
-      const { token, url } = isDm ? await api.livekit.dmToken(channelId) : await api.livekit.token(channelId);
+      const [{ token, url }] = await Promise.all([
+        isDm ? api.livekit.dmToken(channelId) : api.livekit.token(channelId),
+        oldRoomTeardown,
+      ]);
       if (gen !== _connectGeneration) return;
       // A space voice channel carries the admin's chosen microphone quality;
       // a DM call has none, and LiveKit's default stays.

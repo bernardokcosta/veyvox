@@ -34,6 +34,7 @@ ok(cargo.includes('package = "io.github.bernardokcosta.veyvox"'), 'Android appli
 ok(cargo.includes('resources = "android/res"'), 'packaged res/ overlay missing from android metadata');
 ok(/min_sdk_version\s*=\s*28/.test(cargo), 'Android min_sdk_version metadata missing');
 ok(cargo.includes('android.permission.INTERNET'), 'INTERNET permission missing from the manifest metadata');
+ok(/^has_code\s*=\s*true$/m.test(cargo), 'Android must load the launcher Activity bytecode');
 ok(cargo.includes('aarch64-linux-android') && cargo.includes('x86_64-linux-android'), 'build_targets must cover phones (arm64) and the CI emulator (x86_64)');
 // The OS entry point: NativeActivity android_main feeds the app to eframe,
 // exactly like the upstream hello_android example. It lives in the cdylib
@@ -47,7 +48,7 @@ ok(!/aarch64-apple-ios|target_os\s*=\s*"ios"|xcode|UIKit/i.test(main + lib), 'iO
 // License rule (AGENTS.md): every direct dependency must be on the
 // reviewed permissive list (MIT / Apache-2.0 / ISC / BSD). Adding a crate
 // means adding it here with its license evidence in mobile-native.md.
-const allowedDeps = new Set(['egui', 'eframe', 'winit', 'log', 'android_logger', 'serde', 'serde_json', 'ureq', 'url', 'uuid', 'chrono', 'tungstenite']);
+const allowedDeps = new Set(['egui', 'eframe', 'winit', 'log', 'android_logger', 'jni', 'serde', 'serde_json', 'ureq', 'url', 'uuid', 'chrono', 'tungstenite']);
 const depLines = cargo.split(/^\[/m)
   .filter((section) => /^(?:dependencies|target\..+\.dependencies)\]\r?\n/.test(section))
   .flatMap((section) => section.split('\n').slice(1))
@@ -58,6 +59,7 @@ for (const line of depLines) {
 }
 
 const sources = ['src/main.rs', 'src/lib.rs', 'src/onboarding.rs', 'src/state.rs', 'src/api.rs', 'src/ws.rs', 'src/voice.rs', 'src/screens.rs'];
+sources.push('src/text_input.rs', 'android/src/VeyvoxActivity.java');
 for (const file of sources) ok(fs.existsSync(path.join(root, file)), `missing ${file}`);
 ok(fs.existsSync(path.join(root, 'rust-toolchain.toml')), 'missing rust-toolchain.toml');
 ok(fs.existsSync(path.join(root, 'android/res/drawable/ic_launcher.png')), 'missing packaged launcher icon');

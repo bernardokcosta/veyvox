@@ -13,7 +13,7 @@ vi.mock('../stores/voiceStore', () => ({ useVoiceStore: Object.assign(
 ) }));
 vi.mock('../stores/spaceStore', () => ({
   getChannelOrigin: () => 'local', getMyUserIdForOrigin: () => 'me',
-  useSpaceStore: { getState: () => ({ channelToSpaceMap: new Map() }) },
+  useSpaceStore: { getState: () => ({ channelToSpaceMap: new Map(), spaces: [] }) },
 }));
 vi.mock('../utils/voice', () => ({ broadcastVoiceStatus: vi.fn() }));
 vi.mock('../utils/voiceActions', () => ({

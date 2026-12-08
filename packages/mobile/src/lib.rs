@@ -1,4 +1,4 @@
-//! Veyvox Android client — 100% Rust.
+//! Veyvox Android client — Rust UI with Android's native text editor.
 //!
 //! Android-only `egui` preview based on the web `MobileShell`
 //! (`docs/systems/mobile-ui.md`): root tabs Spaces / DMs / You, pushed
@@ -22,6 +22,7 @@ pub mod api;
 mod onboarding;
 pub mod screens;
 pub mod state;
+mod text_input;
 pub mod voice;
 pub mod ws;
 
@@ -30,6 +31,7 @@ use std::sync::mpsc::{channel, Receiver};
 use std::time::Duration;
 
 use state::{AppState, AuthSession, ChatMessage, Dm, InstanceConfig, Screen, Tab};
+use text_input::{InputRole, TextInput};
 use voice::IncomingCall;
 use ws::{ClientFrame, ServerFrame, WsHandle};
 
@@ -134,6 +136,7 @@ pub struct VeyvoxApp {
     state: AppState,
     voice: voice::VoiceState,
     drafts: Drafts,
+    text_input: TextInput,
     onboarding_language: onboarding::Language,
     login_rx: Option<Receiver<LoginResult>>,
     history_jobs: Vec<PendingHistory>,
@@ -169,6 +172,7 @@ impl Default for VeyvoxApp {
         Self {
             state: AppState::new(),
             voice: voice::VoiceState::default(),
+            text_input: TextInput::default(),
             drafts: Drafts {
                 hide_password: true,
                 ..Drafts::default()
@@ -832,7 +836,9 @@ impl VeyvoxApp {
                     }
                 } else if self.voice.current_voice_channel_id.as_deref() == Some(room) {
                     self.voice_session = Some(VoiceSession { token, url });
-                    self.state.push(Screen::VoiceFull);
+                    if self.state.top() != Some(&Screen::VoiceFull) {
+                        self.state.push(Screen::VoiceFull);
+                    }
                     self.state.status_text = VOICE_PREVIEW_NOTICE.to_string();
                 }
             }
@@ -1015,6 +1021,40 @@ impl VeyvoxApp {
                     _ => {
                         entry.retain(|id| id != &user_id);
                     }
+                }
+            }
+            ServerFrame::VoiceRosterMove {
+                user_id,
+                old_channel_id,
+                new_channel_id,
+            } => {
+                self.voice
+                    .participants
+                    .entry(old_channel_id)
+                    .or_default()
+                    .retain(|id| id != &user_id);
+                let destination = self.voice.participants.entry(new_channel_id).or_default();
+                if !destination.contains(&user_id) {
+                    destination.push(user_id);
+                }
+            }
+            ServerFrame::VoiceMoved {
+                user_id,
+                old_channel_id,
+                new_channel_id,
+            } => {
+                if self
+                    .state
+                    .session
+                    .as_ref()
+                    .is_some_and(|session| session.user_id == user_id)
+                    && self.voice.current_voice_channel_id.as_deref() == Some(&old_channel_id)
+                    && self.voice.join_space_voice(&new_channel_id)
+                {
+                    self.voice_attempt = self.voice_attempt.wrapping_add(1);
+                    self.voice_fetch = None;
+                    self.voice_session = None;
+                    self.fetch_voice_token(&new_channel_id, false);
                 }
             }
             ServerFrame::SpaceVoiceState { voice_states, .. } => {
@@ -1377,6 +1417,8 @@ fn short_name(name: &str) -> String {
 
 impl eframe::App for VeyvoxApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(target_os = "android")]
+        self.text_input.begin_frame(ctx);
         match self.drafts.theme() {
             AppTheme::Dark => ctx.set_visuals(egui::Visuals::dark()),
             AppTheme::Light => ctx.set_visuals(egui::Visuals::light()),
@@ -1460,9 +1502,10 @@ impl VeyvoxApp {
                 auth::error(ui, &self.state.status_text);
                 let label = auth::field_label(ui, copy.server, false);
                 let address = auth::input(
+                    &mut self.text_input,
                     ui,
                     &mut self.drafts.instance_url,
-                    &label,
+                    (&label, copy.server),
                     auth::Field::Server,
                     "chat.example.com",
                     false,
@@ -1480,9 +1523,10 @@ impl VeyvoxApp {
             ui.add_enabled_ui(!self.busy, |ui| {
                 let label = auth::field_label(ui, copy.username, true);
                 auth::input(
+                    &mut self.text_input,
                     ui,
                     &mut self.drafts.username,
-                    &label,
+                    (&label, copy.username),
                     auth::Field::Username,
                     "",
                     false,
@@ -1491,9 +1535,10 @@ impl VeyvoxApp {
                 let label = auth::field_label(ui, copy.password, true);
                 let masked = !self.drafts.password_visible();
                 let password = auth::input(
+                    &mut self.text_input,
                     ui,
                     &mut self.drafts.password,
-                    &label,
+                    (&label, copy.password),
                     auth::Field::Password,
                     "",
                     masked,
@@ -1946,7 +1991,14 @@ impl VeyvoxApp {
             .clone();
         let mut draft = draft;
         ui.horizontal(|ui| {
-            ui.text_edit_singleline(&mut draft);
+            self.text_input.show(
+                ui,
+                egui::Id::new(("composer", channel_id, is_dm)),
+                &mut draft,
+                "Message",
+                InputRole::Text,
+                |value| egui::TextEdit::singleline(value),
+            );
             if ui
                 .add(egui::Button::new("Send").min_size(egui::vec2(72.0, screens::TOUCH_TARGET)))
                 .clicked()
@@ -1979,7 +2031,14 @@ impl VeyvoxApp {
             return;
         }
         ui.horizontal(|ui| {
-            ui.text_edit_singleline(&mut self.drafts.friend_username);
+            self.text_input.show(
+                ui,
+                egui::Id::new("friend-username"),
+                &mut self.drafts.friend_username,
+                "Username",
+                InputRole::Text,
+                |value| egui::TextEdit::singleline(value),
+            );
             if ui
                 .add(egui::Button::new("Add").min_size(egui::vec2(72.0, screens::TOUCH_TARGET)))
                 .clicked()
@@ -2311,7 +2370,14 @@ impl VeyvoxApp {
         ui.separator();
         if is_owner {
             ui.horizontal(|ui| {
-                ui.text_edit_singleline(&mut self.drafts.dm_rename);
+                self.text_input.show(
+                    ui,
+                    egui::Id::new(("group-name", channel_id)),
+                    &mut self.drafts.dm_rename,
+                    "Group name",
+                    InputRole::Text,
+                    |value| egui::TextEdit::singleline(value),
+                );
                 if ui
                     .add(
                         egui::Button::new("Rename")
@@ -2524,6 +2590,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
     );
     log::info!("Veyvox starting on Android");
     let locale = app.config().language().unwrap_or_default();
+    let input = TextInput::for_android(app.clone());
     let options = eframe::NativeOptions {
         android_app: Some(app),
         ..Default::default()
@@ -2532,7 +2599,9 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
         "Veyvox",
         options,
         Box::new(move |cc| {
-            Ok(Box::new(VeyvoxApp::with_locale(cc, &locale)) as Box<dyn eframe::App>)
+            let mut app = VeyvoxApp::with_locale(cc, &locale);
+            app.text_input = input;
+            Ok(Box::new(app) as Box<dyn eframe::App>)
         }),
     ) {
         log::error!("Veyvox exited with error: {err:?}");
@@ -2656,6 +2725,35 @@ mod tests {
         assert_eq!(app.voice.outgoing_call.as_deref(), Some("d1"));
         assert!(app.voice_session.is_none());
         assert!(app.state.stack.is_empty());
+    }
+
+    #[test]
+    fn moderator_move_discards_the_previous_channel_pending_credentials() {
+        let mut app = VeyvoxApp::default();
+        app.state.session = Some(AuthSession {
+            user_id: "moved".into(),
+            username: "target".into(),
+            display_name: None,
+            token: "fixture".into(),
+        });
+        assert!(app.voice.join_space_voice("old"));
+        let (old_tx, old_rx) = channel();
+        app.voice_fetch = Some(VoiceFetch {
+            room: "old".into(),
+            is_dm: false,
+            attempt: 1,
+            rx: old_rx,
+        });
+        app.voice_attempt = 1;
+        app.apply_server_frame(ServerFrame::VoiceMoved {
+            user_id: "moved".into(),
+            old_channel_id: "old".into(),
+            new_channel_id: "new".into(),
+        });
+        assert_eq!(app.voice.current_voice_channel_id.as_deref(), Some("new"));
+        assert!(old_tx.send(Ok(("old".into(), "old".into()))).is_err());
+        app.apply_token_result("old", false, 1, Ok(("stale".into(), "old".into())));
+        assert!(app.voice_session.is_none());
     }
 
     #[test]

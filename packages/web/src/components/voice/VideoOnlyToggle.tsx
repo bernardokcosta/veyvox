@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next';
+import type { Ref } from 'react';
 import { useVoiceStore } from '../../stores/voiceStore';
 
-export function VideoOnlyToggle({ className }: { className: string }) {
+export function VideoOnlyToggle({ className, ref }: { className: string; ref?: Ref<HTMLButtonElement> }) {
   const { t } = useTranslation('voice');
   const active = useVoiceStore((s) => s.hideNonVideoParticipants);
   const setActive = useVoiceStore((s) => s.setHideNonVideoParticipants);
   return (
     <button
+      ref={ref}
       type="button"
       className={`${className} ${active ? 'bg-accent-primary/20 text-txt-primary' : 'text-txt-secondary hover:text-txt-primary'}`}
       aria-label={t('controls.hideNonVideo')}

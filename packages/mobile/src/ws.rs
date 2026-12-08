@@ -133,6 +133,22 @@ pub enum ServerFrame {
         user_id: String,
         action: String,
     },
+    VoiceRosterMove {
+        #[serde(rename = "userId")]
+        user_id: String,
+        #[serde(rename = "oldChannelId")]
+        old_channel_id: String,
+        #[serde(rename = "newChannelId")]
+        new_channel_id: String,
+    },
+    VoiceMoved {
+        #[serde(rename = "userId")]
+        user_id: String,
+        #[serde(rename = "oldChannelId")]
+        old_channel_id: String,
+        #[serde(rename = "newChannelId")]
+        new_channel_id: String,
+    },
     SpaceVoiceState {
         #[serde(rename = "spaceId")]
         space_id: String,

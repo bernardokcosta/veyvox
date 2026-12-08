@@ -54,6 +54,7 @@ export function VoiceUserRow({
   // Deafen icon priority: server deafened (amber) > self-deafened (danger)
   const showServerDeafIcon = isServerDeafened;
   const showSelfDeafIcon = !isServerDeafened && isDeafened;
+  const showSpeaking = isSpeaking && !showServerMicIcon && !isMuted && !isDeafened;
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
@@ -63,7 +64,7 @@ export function VoiceUserRow({
         size={avatarSize}
         userId={userId}
         avatarColor={avatarColor}
-        className={isSpeaking ? 'rounded-full ring-2 ring-status-online' : ''}
+        className={showSpeaking ? 'rounded-full ring-2 ring-status-online' : ''}
       />
       <span className="flex items-center gap-1.5 flex-1 min-w-0">
         <span className="text-[13px] text-txt-secondary truncate min-w-0">

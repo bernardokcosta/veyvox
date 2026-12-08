@@ -33,4 +33,16 @@ describe('native local speaking detection', () => {
     expect(useVoiceStore.getState().speakingParticipantIds.has(identity)).toBe(true); vi.advanceTimersByTime(50);
     expect(useVoiceStore.getState().speakingParticipantIds.size).toBe(0); SpeakingDetector.getInstance().clear(); expect(vi.getTimerCount()).toBe(0);
   });
+
+  it('clears the speaking hold immediately when the microphone is permission-muted', () => {
+    vi.advanceTimersByTime(50);
+    expect(useVoiceStore.getState().speakingParticipantIds.has(identity)).toBe(true);
+    useVoiceStore.getState().setPermissionMutedUser('space', 'me', true);
+    vi.advanceTimersByTime(50);
+    expect(useVoiceStore.getState().speakingParticipantIds.has(identity)).toBe(false);
+    audio.sample = 128;
+    useVoiceStore.getState().setPermissionMutedUser('space', 'me', false);
+    vi.advanceTimersByTime(50);
+    expect(useVoiceStore.getState().speakingParticipantIds.has(identity)).toBe(false);
+  });
 });

@@ -45,7 +45,7 @@ vi.mock('../utils/screenShare', async importOriginal => {
   };
 });
 vi.mock('../stores/spaceStore', () => ({
-  useSpaceStore: { getState: () => ({ channelToSpaceMap: new Map(), members: [], dmChannels: [] }) },
+  useSpaceStore: Object.assign(() => false, { getState: () => ({ channelToSpaceMap: new Map(), members: [], dmChannels: [], spaces: [] }) }),
 }));
 vi.mock('../api/client', async original => ({ ...await original<typeof import('../api/client')>(), api: { livekit: { token: mocks.token, dmToken: mocks.token } } }));
 

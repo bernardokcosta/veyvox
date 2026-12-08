@@ -36,7 +36,8 @@ export function VoiceControls() {
 
   // In DM calls, all permissions are granted; in space channels, check SPEAK and STREAM
   const isDmCall = !!activeDmCall;
-  const canSpeak = isDmCall || hasPermissionBit(channelPerms, PermissionBits.SPEAK);
+  const afk = useSpaceStore((s) => isAfkVoiceChannel(s.spaces, currentVoiceChannelId));
+  const canSpeak = isDmCall || (!afk && hasPermissionBit(channelPerms, PermissionBits.SPEAK));
   const canStream = isDmCall || hasPermissionBit(channelPerms, PermissionBits.STREAM);
 
   // A share that ends outside the menu (OS "Stop sharing" bar, track loss,
@@ -243,3 +244,4 @@ export function VoiceControls() {
     </>
   );
 }
+import { isAfkVoiceChannel } from '../../utils/afkMove';

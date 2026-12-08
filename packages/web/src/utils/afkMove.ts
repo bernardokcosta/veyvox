@@ -10,6 +10,10 @@ export interface AfkChannelLike {
   type: string;
 }
 
+export function isAfkVoiceChannel(spaces: readonly AfkSpaceConfig[], channelId: string | null): boolean {
+  return channelId !== null && spaces.some((space) => space.afkChannelId === channelId);
+}
+
 /**
  * The effective AFK target: the configured channel when it exists and is
  * still a voice channel, otherwise null (feature off). A deleted channel or

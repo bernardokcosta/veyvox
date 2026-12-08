@@ -79,7 +79,7 @@ export class SpeakingDetector {
     for (const p of participants) {
       if (p.isLocal) continue; // Local uses AudioManager's analyser
 
-      if (!p.audioTrack || p.audioTrack.readyState !== 'live') {
+      if (p.isMuted || p.isDeafened || !p.audioTrack || p.audioTrack.readyState !== 'live') {
         // No live audio track — remove if we were tracking
         const existing = this.tracks.get(p.identity);
         if (existing) {
@@ -180,7 +180,7 @@ export class SpeakingDetector {
           const myId = useAuthStore.getState().user?.id;
           if (myId) {
             const spaceKey = `${spaceId}:${myId}`;
-            effectiveMuted = effectiveMuted || store.spaceMutedUserIds.has(spaceKey);
+            effectiveMuted = effectiveMuted || store.spaceMutedUserIds.has(spaceKey) || store.permissionMutedUserIds.has(spaceKey);
             effectiveDeafened = effectiveDeafened || store.spaceDeafenedUserIds.has(spaceKey);
           }
         }

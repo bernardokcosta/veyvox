@@ -10,6 +10,7 @@ import { sendDmCallEnd } from './dmCall';
 import { stopScreenShare } from './screenShare';
 import { buildCameraOptions } from './camera';
 import { openScreenShareSetup } from '../stores/screenShareSetupStore';
+import { isAfkVoiceChannel } from './afkMove';
 
 /**
  * One-shot flag used to distinguish user-initiated camera-off from unexpected
@@ -35,7 +36,7 @@ export function consumeIntentionalCameraOff(): boolean {
  * Extracted from VoiceControlBar so keybinds and buttons share the same logic.
  */
 export function handleMuteAction(isSpaceMuted: boolean, isSpaceDeafened: boolean): void {
-  if (isSpaceMuted || isSpaceDeafened) return;
+  if (isSpaceMuted || isSpaceDeafened || getSpaceEnforcementState().isSpaceMuted) return;
   const wasDeafened = useVoiceStore.getState().isDeafened;
   useVoiceStore.getState().toggleMic();
   broadcastVoiceStatus();
@@ -59,13 +60,14 @@ export function handleDeafenAction(isSpaceDeafened: boolean): void {
  * channel they are in. Both false outside a voice channel (a DM call).
  */
 export function getSpaceEnforcementState(): { isSpaceMuted: boolean; isSpaceDeafened: boolean } {
-  const { currentVoiceChannelId, spaceMutedUserIds, spaceDeafenedUserIds } = useVoiceStore.getState();
+  const { currentVoiceChannelId, spaceMutedUserIds, spaceDeafenedUserIds, permissionMutedUserIds } = useVoiceStore.getState();
   if (!currentVoiceChannelId) return { isSpaceMuted: false, isSpaceDeafened: false };
   const myId = useAuthStore.getState().user?.id;
   const spaceId = useSpaceStore.getState().channelToSpaceMap.get(currentVoiceChannelId);
   const spaceKey = spaceId && myId ? `${spaceId}:${myId}` : '';
   return {
-    isSpaceMuted: spaceMutedUserIds.has(spaceKey),
+    isSpaceMuted: spaceMutedUserIds.has(spaceKey) || permissionMutedUserIds.has(spaceKey)
+      || isAfkVoiceChannel(useSpaceStore.getState().spaces, currentVoiceChannelId),
     isSpaceDeafened: spaceDeafenedUserIds.has(spaceKey),
   };
 }
