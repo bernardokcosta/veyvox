@@ -13,6 +13,13 @@ import { useUIStore } from '../stores/uiStore';
 import { openScreenShareSetup } from '../stores/screenShareSetupStore';
 import i18n from '../i18n';
 import { isElectron, getElectronAPI } from '../platform/platform';
+import {
+  acquireAndroidScreenCapture,
+  disposeAndroidScreenCapture,
+  isAndroidScreenShareReady,
+  isAndroidWebView,
+  stopAndroidScreenCapture,
+} from '../platform/androidScreenShare';
 import { acquireAppExcludedSystemAudio } from './systemAudioSource';
 import { acquireSdrScreenCapture, configureSdrScreenCapture, disposeSdrScreenCapture, getSdrCaptureCapability, isSdrScreenCapture, SdrCaptureError } from './sdrScreenCapture';
 import type { InstanceStreamingLimits } from '@veyvox/shared';
@@ -352,6 +359,9 @@ function buildCaptureConstraints(config: ScreenShareConfig, opts: ScreenShareBui
 // ---------------------------------------------------------------------------
 
 export function isScreenCaptureSupported(): boolean {
+  // Android System WebView must negotiate the native MediaProjection bridge
+  // (`screen-share-v1`) and never fall back to `getDisplayMedia`.
+  if (isAndroidWebView()) return isAndroidScreenShareReady();
   return typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia;
 }
 
@@ -380,6 +390,12 @@ export async function stageScreenCapture(options: StageScreenCaptureOptions = {}
   let stream: MediaStream | null = null;
   try {
     if (options.signal?.aborted) throw new DOMException('Capture cancelled', 'AbortError');
+    if (isAndroidWebView()) {
+      stream = await acquireAndroidScreenCapture(opts.capture, options.signal);
+      const video = stream.getVideoTracks()[0];
+      if (video) video.contentHint = opts.contentHint;
+      return stream;
+    }
     const capability = config.forceSdr === true || options.forceSdr === true ? await getSdrCaptureCapability() : null;
     const forceSdr = options.forceSdr ?? (config.forceSdr === true
       && (getElectronAPI()?.platform === 'win32' || capability?.supported === true));
@@ -450,6 +466,7 @@ export async function applyStagedCaptureConfig(stream: MediaStream): Promise<voi
 
 export function stopStagedCapture(stream: MediaStream | null | undefined): void {
   disposeSdrScreenCapture(stream);
+  disposeAndroidScreenCapture(stream);
   stream?.getTracks().forEach((t) => { if (t.readyState !== 'ended') t.stop(); });
 }
 
@@ -501,6 +518,7 @@ let _reconnectingRoom: Room | null = null;
 let _activeSdrCapture: { room: Room; stream: MediaStream } | null = null;
 
 export function disposeActiveScreenShareCapture(room: Room): void {
+  if (isAndroidWebView()) stopAndroidScreenCapture();
   if (_activeSdrCapture?.room !== room) return;
   const capture = _activeSdrCapture;
   _activeSdrCapture = null;

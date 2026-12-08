@@ -12,7 +12,7 @@
  * If anyone re-introduces the avatar-only mobile grid, this test fails.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { DmChannel } from '@veyvox/shared';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -398,5 +398,37 @@ describe('MobileVoiceFullScreen DM call title', () => {
     renderScreen();
     expect(screen.getByText('Bob')).toBeInTheDocument();
     expect(screen.queryByText('Alice')).not.toBeInTheDocument();
+  });
+
+  it('re-enumerates cameras when the camera turns on so the front/rear switcher appears without devicechange', async () => {
+    const enumerateDevices = vi.fn()
+      // Before camera permission, Android WebView returns a single masked videoinput with empty deviceId.
+      .mockResolvedValueOnce([
+        { kind: 'videoinput', deviceId: '', label: '', groupId: '' },
+      ])
+      // After permission is granted, both front and rear cameras are exposed without firing devicechange.
+      .mockResolvedValueOnce([
+        { kind: 'videoinput', deviceId: 'cam-front', label: 'Front Camera', groupId: 'g1' },
+        { kind: 'videoinput', deviceId: 'cam-back', label: 'Back Camera', groupId: 'g2' },
+      ]);
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: {
+        enumerateDevices,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+      configurable: true,
+    });
+
+    renderScreen();
+    await vi.waitFor(() => expect(enumerateDevices).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('button', { name: 'Switch camera' })).not.toBeInTheDocument();
+
+    act(() => {
+      useVoiceStore.setState({ isCameraOn: true });
+    });
+
+    expect(await screen.findByRole('button', { name: 'Switch camera' })).toBeInTheDocument();
+    expect(enumerateDevices).toHaveBeenCalledTimes(2);
   });
 });

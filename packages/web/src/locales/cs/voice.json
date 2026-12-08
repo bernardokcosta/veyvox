@@ -379,6 +379,7 @@
     "audioNeedsRepick": "Nastavení systémového zvuku se uplatní po novém výběru.",
     "cancelled": "Nic nevybráno.",
     "unsupported": "Tento prohlížeč sdílení obrazovky neumí.",
+    "unsupportedAndroid": "Sdílení obrazovky v systému Android vyžaduje Android 10 nebo novější a aktualizovanou aplikaci Veyvox přes HTTPS.",
     "captureFailed": "Zachytávání se nepodařilo spustit.",
     "startFailed": "Tok se nepodařilo spustit.",
     "audioCaptureFailed": "Zachytávání se systémovým zvukem se nepodařilo spustit. Vypni systémový zvuk, pokud jej tvůj systém neumí.",

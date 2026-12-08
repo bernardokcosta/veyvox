@@ -40,11 +40,23 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   file callback because it cannot identify the requesting frame. Attachments
   therefore require a web version with the Android file-picker integration.
 
-Android screen publication needs the separate `MediaProjection` capability
-defined in the [WebView design](../superpowers/specs/2026-11-28-android-webview-design.md).
-Camera and microphone permissions in the shell do not qualify screen
-publication or real-device autofill. Blob-based saves and native Android
-notifications also need platform integration before claiming parity.
+- `AndroidScreenShare.java` + `ScreenShareService.java` give the selected
+  top-level page a `screen-share-v1` message port on Android 10+ (API 29+) over
+  secure media origins. Each share requests fresh `MediaProjection` consent,
+  starts a `mediaProjection` foreground service with a Stop action before
+  obtaining the projection, registers `MediaProjection.Callback.onStop` before
+  creating the virtual display, and streams bounded latest-frame JPEG payloads
+  in-process through a single-use same-origin `shouldInterceptRequest` path
+  (`/__veyvox_android_screen/<uuid>`). The web adapter
+  `platform/androidScreenShare.ts` paints frames onto a canvas and publishes
+  `canvas.captureStream()` into the existing LiveKit session as
+  `Track.Source.ScreenShare`, keeping one visible participant and the standard
+  `STREAM`/AFK/stop lifecycle. When the bridge is unavailable (older APK or
+  insecure HTTP), the web client disables Android screen sharing with a clear
+  reason instead of falling back to `getDisplayMedia`.
+- Real-device autofill, blob-based saves, internal Android audio capture, and
+  native Android notifications still need platform integration before claiming
+  full parity.
 
 ## Build and test
 

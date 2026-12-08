@@ -373,6 +373,7 @@
     "audioNeedsRepick": "Systemljudinställningen gäller när du väljer igen.",
     "cancelled": "Inget valt.",
     "unsupported": "Denna webbläsare kan inte dela din skärm.",
+    "unsupportedAndroid": "Skärmdelning på Android kräver Android 10 eller senare och en uppdaterad Veyvox-app över HTTPS.",
     "captureFailed": "Inspelningen kunde inte startas.",
     "startFailed": "Strömmen kunde inte startas.",
     "audioCaptureFailed": "Inspelningen med systemljud kunde inte startas. Stäng av systemljud om ditt system inte stöder det.",

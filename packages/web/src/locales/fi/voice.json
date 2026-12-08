@@ -373,6 +373,7 @@
     "audioNeedsRepick": "Järjestelmääänen asetus astuu voimaan kun valitset uudelleen.",
     "cancelled": "Mitään ei valittu.",
     "unsupported": "Tämä selain ei osaa jakaa näyttöäsi.",
+    "unsupportedAndroid": "Näytön jakaminen Androidissa vaatii Android 10:n tai uudemman sekä päivitetyn Veyvox-sovelluksen HTTPS-yhteydellä.",
     "captureFailed": "Kaappausta ei voitu aloittaa.",
     "startFailed": "Virtaa ei voitu aloittaa.",
     "audioCaptureFailed": "Kaappausta järjestelmääänellä ei voitu aloittaa. Poista järjestelmäääni käytöstä jos järjestelmäsi ei tue sitä.",

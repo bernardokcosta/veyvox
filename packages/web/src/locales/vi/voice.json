@@ -373,6 +373,7 @@
     "audioNeedsRepick": "Cài đặt âm hệ thống áp dụng khi bạn chọn lại.",
     "cancelled": "Chưa chọn gì.",
     "unsupported": "Trình duyệt này không chia sẻ được màn hình của bạn.",
+    "unsupportedAndroid": "Chia sẻ màn hình trên Android yêu cầu Android 10 trở lên và ứng dụng Veyvox đã cập nhật qua HTTPS.",
     "captureFailed": "Không thể bắt đầu chụp.",
     "startFailed": "Không thể bắt đầu luồng.",
     "audioCaptureFailed": "Không thể bắt đầu chụp với âm hệ thống. Hãy tắt âm hệ thống nếu hệ thống bạn không hỗ trợ.",

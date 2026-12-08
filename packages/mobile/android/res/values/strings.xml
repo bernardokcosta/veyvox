@@ -28,4 +28,8 @@
     <string name="allow_media_both">%1$s is requesting your camera and microphone.</string>
     <string name="allow_media">Allow</string>
     <string name="deny_media">Don’t allow</string>
+    <string name="screen_share_channel_name">Screen sharing</string>
+    <string name="screen_share_notification_title">Sharing your screen</string>
+    <string name="screen_share_notification_text">Veyvox is sharing your screen in a call.</string>
+    <string name="screen_share_stop_action">Stop</string>
 </resources>

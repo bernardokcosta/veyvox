@@ -370,6 +370,7 @@
     "audioNeedsRepick": "ตั้งเสียงระบบมีผลเมื่อเลือกใหม่",
     "cancelled": "ไม่ได้เลือก",
     "unsupported": "เบราว์เซอร์นี้แชร์จอคุณไม่ได้",
+    "unsupportedAndroid": "การแชร์หน้าจอบน Android ต้องใช้ Android 10 ขึ้นไปและแอป Veyvox เวอร์ชันล่าสุดผ่าน HTTPS",
     "captureFailed": "เริ่มจับไม่ได้",
     "startFailed": "เริ่มสตรีมไม่ได้",
     "audioCaptureFailed": "เริ่มจับพร้อมเสียงระบบไม่ได้ ปิดเสียงระบบหากระบบไม่รองรับ",

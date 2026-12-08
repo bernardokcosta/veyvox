@@ -9,15 +9,18 @@ import i18n, { initI18n } from './i18n';
 import './styles/globals.css';
 import { initializeInterfaceScale } from './platform/interfaceScale';
 import { installAndroidFilePicker } from './platform/androidFilePicker';
+import { installAndroidScreenShare } from './platform/androidScreenShare';
 import { waitForEmojiShortcodeNames } from './utils/emojiShortcodes';
 import { recordDiagnostic } from './utils/diagnostics';
 import { diagnosticError } from '@veyvox/shared/src/diagnostics';
 
 const stopInterfaceScale = initializeInterfaceScale();
 const stopAndroidFilePicker = installAndroidFilePicker();
+const stopAndroidScreenShare = installAndroidScreenShare();
 if (import.meta.hot) import.meta.hot.dispose(() => {
   stopInterfaceScale();
   stopAndroidFilePicker();
+  stopAndroidScreenShare();
 });
 
 class ErrorBoundary extends React.Component<
