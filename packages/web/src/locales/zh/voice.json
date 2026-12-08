@@ -379,6 +379,7 @@
     "audioNeedsRepick": "系统音频设置将在您重新选择后生效。",
     "cancelled": "未选择任何内容。",
     "unsupported": "此浏览器无法共享屏幕。",
+    "unsupportedAndroid": "在 Android 上共享屏幕需要 Android 10 或更高版本，并通过 HTTPS 使用更新后的 Veyvox 应用。",
     "captureFailed": "无法开始画面捕获。",
     "startFailed": "无法启动推流。",
     "audioCaptureFailed": "无法携带系统音频启动捕获。如果您的系统不支持，请关闭系统音频共享。",

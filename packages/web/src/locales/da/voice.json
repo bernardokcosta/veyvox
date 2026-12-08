@@ -382,6 +382,7 @@
     "audioNeedsRepick": "Systemlydindstillingen gælder, når du vælger igen.",
     "cancelled": "Intet valgt.",
     "unsupported": "Denne browser kan ikke dele din skærm.",
+    "unsupportedAndroid": "Skærmdeling på Android kræver Android 10 eller nyere og en opdateret Veyvox-app over HTTPS.",
     "captureFailed": "Optagelsen kunne ikke startes.",
     "startFailed": "Strømmen kunne ikke startes.",
     "audioCaptureFailed": "Optagelsen med systemlyd kunne ikke startes. Slå systemlyd fra, hvis dit system ikke understøtter det.",

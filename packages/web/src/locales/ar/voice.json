@@ -394,6 +394,7 @@
     "audioNeedsRepick": "ينطبق إعداد صوت النظام عندما تختار مجددًا.",
     "cancelled": "لم يُختر شيء.",
     "unsupported": "لا يمكن لهذا المتصفح مشاركة شاشتك.",
+    "unsupportedAndroid": "يتطلب مشاركة الشاشة على Android نظام Android 10 أو أحدث وتطبيق Veyvox محدثًا عبر اتصال HTTPS.",
     "captureFailed": "تعذّر بدء الالتقاط.",
     "startFailed": "تعذّر بدء التدفق.",
     "audioCaptureFailed": "تعذّر بدء الالتقاط مع صوت النظام. أوقف صوت النظام إذا لم يدعمه نظامك.",

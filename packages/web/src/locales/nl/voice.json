@@ -382,6 +382,7 @@
     "audioNeedsRepick": "De systeemgeluidsinstelling geldt zodra je opnieuw kiest.",
     "cancelled": "Niets gekozen.",
     "unsupported": "Deze browser kan je scherm niet delen.",
+    "unsupportedAndroid": "Scherm delen op Android vereist Android 10 of nieuwer en een bijgewerkte Veyvox-app via HTTPS.",
     "captureFailed": "De opname kon niet worden gestart.",
     "startFailed": "De stream kon niet worden gestart.",
     "audioCaptureFailed": "De opname met systeemgeluid kon niet worden gestart. Zet systeemgeluid uit als je systeem het niet ondersteunt.",

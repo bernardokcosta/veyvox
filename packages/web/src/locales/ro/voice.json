@@ -385,6 +385,7 @@
     "audioNeedsRepick": "Setarea pentru audio de sistem se aplică după ce alegi din nou.",
     "cancelled": "Nu s-a ales nimic.",
     "unsupported": "Acest browser nu poate partaja ecranul.",
+    "unsupportedAndroid": "Partajarea ecranului pe Android necesită Android 10 sau o versiune mai nouă și o aplicație Veyvox actualizată prin HTTPS.",
     "captureFailed": "Captura nu a putut fi pornită.",
     "startFailed": "Fluxul nu a putut fi pornit.",
     "audioCaptureFailed": "Captura nu a putut fi pornită cu audio de sistem. Dezactivează audio de sistem dacă sistemul tău nu îl acceptă.",

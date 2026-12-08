@@ -385,6 +385,7 @@
     "audioNeedsRepick": "El ajuste de audio del sistema se aplicará cuando vuelvas a elegir.",
     "cancelled": "No se ha elegido nada.",
     "unsupported": "Este navegador no puede compartir tu pantalla.",
+    "unsupportedAndroid": "Compartir pantalla en Android requiere Android 10 o superior y una app de Veyvox actualizada mediante HTTPS.",
     "captureFailed": "No se pudo iniciar la captura.",
     "startFailed": "No se pudo iniciar la transmisión.",
     "audioCaptureFailed": "No se pudo iniciar la captura con audio del sistema. Desactívalo si tu sistema no lo admite.",

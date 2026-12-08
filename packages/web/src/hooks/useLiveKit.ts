@@ -704,7 +704,28 @@ export function useLiveKit() {
     (async () => {
       const prev = currentDeviceId ?? null;
       try {
-        await r.switchActiveDevice('videoinput', target);
+        try {
+          await r.switchActiveDevice('videoinput', target);
+        } catch (hotSwapErr) {
+          // Android Camera2 HALs often reject opening a second lens while the
+          // first camera session is still active. Release the current track
+          // cleanly and re-open on the requested lens before treating it as a
+          // failure.
+          console.warn('[LiveKit] Camera hot-swap failed, retrying with track restart:', hotSwapErr);
+          const options = buildCameraOptions();
+          markIntentionalCameraOff();
+          await r.localParticipant.setCameraEnabled(false);
+          if (myGen !== switchCameraGenRef.current) return;
+          await r.localParticipant.setCameraEnabled(
+            true,
+            {
+              resolution: options.capture,
+              frameRate: options.capture.frameRate,
+              deviceId: target,
+            },
+            options.publish,
+          );
+        }
       } catch (err) {
         console.error('[LiveKit] Camera hot-swap failed:', err);
         // A newer device-switch attempt has superseded ours. Don't write stale

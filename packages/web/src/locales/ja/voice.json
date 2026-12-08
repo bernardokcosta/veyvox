@@ -379,6 +379,7 @@
     "audioNeedsRepick": "システム音声設定は再選択後に適用。",
     "cancelled": "未選択。",
     "unsupported": "このブラウザは画面共有不可。",
+    "unsupportedAndroid": "Android での画面共有には Android 10 以降と HTTPS 経由の最新の Veyvox アプリが必要です。",
     "captureFailed": "キャプチャを開始不可。",
     "startFailed": "ストリームを開始不可。",
     "audioCaptureFailed": "システム音声付きキャプチャを開始不可。非対応ならシステム音声をオフ。",

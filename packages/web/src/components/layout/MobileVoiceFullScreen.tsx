@@ -80,21 +80,26 @@ export function MobileVoiceFullScreen() {
   const [cameraPickerRect, setCameraPickerRect] = useState<{ left: number; bottom: number } | null>(null);
 
   // Enumerate available video inputs. Pure passive — `enumerateDevices`
-  // does NOT light the camera LED. Labels are populated only after an
-  // active camera grant; before that they fall back to "Camera N".
-  // We re-enumerate on every `devicechange` (e.g. AirPods connect, USB
-  // camera plugged in).
+  // does NOT light the camera LED. Labels and per-lens IDs are populated only
+  // after an active camera grant, and Android System WebView does not emit
+  // `devicechange` when permission is granted, so we also re-enumerate whenever
+  // `isCameraOn` changes.
   useEffect(() => {
     let cancelled = false;
+    const mediaDevices = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+    if (!mediaDevices?.enumerateDevices) {
+      setCameraDevices([]);
+      return;
+    }
     const enumerate = async () => {
       try {
-        const all = await navigator.mediaDevices.enumerateDevices();
+        const all = await mediaDevices.enumerateDevices();
         if (cancelled) return;
         const seen = new Set<string>();
         const cams: MediaDeviceInfo[] = [];
         for (const d of all) {
           if (d.kind !== 'videoinput') continue;
-          if (seen.has(d.deviceId)) continue;
+          if (!d.deviceId || seen.has(d.deviceId)) continue;
           seen.add(d.deviceId);
           cams.push(d);
         }
@@ -103,14 +108,14 @@ export function MobileVoiceFullScreen() {
         if (!cancelled) setCameraDevices([]);
       }
     };
-    enumerate();
-    const onChange = () => enumerate();
-    navigator.mediaDevices.addEventListener('devicechange', onChange);
+    void enumerate();
+    const onChange = () => { void enumerate(); };
+    mediaDevices.addEventListener?.('devicechange', onChange);
     return () => {
       cancelled = true;
-      navigator.mediaDevices.removeEventListener('devicechange', onChange);
+      mediaDevices.removeEventListener?.('devicechange', onChange);
     };
-  }, []);
+  }, [isCameraOn]);
 
   // Click-outside to close the picker. Listens to mousedown AND touchstart
   // because iOS Safari does not synthesize mousedown reliably from a single
@@ -586,7 +591,7 @@ export function MobileVoiceFullScreen() {
             ref={cameraPickerPopupRef}
             role="menu"
             aria-label={t('voice:camera.select')}
-            className="fixed z-[60] rounded-md bg-surface-elevated border border-border-hard py-1 shadow-lg overflow-y-auto"
+            className="fixed z-[60] rounded-md glass-modal py-1 overflow-y-auto"
             style={{
               left: cameraPickerRect.left,
               bottom: cameraPickerRect.bottom,

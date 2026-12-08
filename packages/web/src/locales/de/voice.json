@@ -382,6 +382,7 @@
     "audioNeedsRepick": "Die Systemaudio-Einstellung gilt, sobald du erneut auswählst.",
     "cancelled": "Es wurde nichts ausgewählt.",
     "unsupported": "Dieser Browser kann deinen Bildschirm nicht teilen.",
+    "unsupportedAndroid": "Bildschirmfreigabe unter Android erfordert Android 10 oder neuer sowie eine aktualisierte Veyvox-App über HTTPS.",
     "captureFailed": "Die Aufnahme konnte nicht gestartet werden.",
     "startFailed": "Der Stream konnte nicht gestartet werden.",
     "audioCaptureFailed": "Die Aufnahme mit Systemaudio konnte nicht gestartet werden. Schalte Systemaudio aus, wenn dein System es nicht unterstützt.",

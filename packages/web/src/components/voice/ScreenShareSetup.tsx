@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { getElectronAPI, isElectron, isElectronMac } from '../../platform/platform';
+import { isAndroidWebView, subscribeAndroidScreenShare } from '../../platform/androidScreenShare';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useScreenShareSetupStore } from '../../stores/screenShareSetupStore';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
@@ -89,6 +90,8 @@ export function ScreenShareSetup() {
 
   const api = getElectronAPI();
   const electron = isElectron();
+  const [, setAndroidBridgeTick] = useState(0);
+  useEffect(() => subscribeAndroidScreenShare(() => setAndroidBridgeTick((n) => n + 1)), []);
 
   // Who picks: null until the desktop answered (or immediately 'app' where it can't be asked)
   const [pickerMode, setPickerMode] = useState<'app' | 'system' | null>(null);
@@ -734,7 +737,11 @@ export function ScreenShareSetup() {
                       {t('voice:screenPicker.choose')}
                     </button>
                     {!supported && (
-                      <div className="text-[12px] text-txt-danger">{t('voice:screenPicker.unsupported')}</div>
+                      <div className="text-[12px] text-txt-danger">
+                        {isAndroidWebView()
+                          ? t('voice:screenPicker.unsupportedAndroid')
+                          : t('voice:screenPicker.unsupported')}
+                      </div>
                     )}
                   </div>
                 )}
