@@ -66,13 +66,13 @@ function MobileFriendBubble({
 
 function MobileDmRow({
   dm,
-  readStates,
+  isUnread,
   onTap,
   onContextMenu,
   formatTimestamp,
 }: {
   dm: DmChannel;
-  readStates: Map<string, string>;
+  isUnread: boolean;
   onTap: (id: string) => void;
   onContextMenu: (e: React.MouseEvent, id: string, isGroup: boolean) => void;
   formatTimestamp: (ts: number) => string;
@@ -91,10 +91,6 @@ function MobileDmRow({
   const name = isGroup
     ? formatDmHeaderName(dm, selfId)
     : (mainUser && userDisplayName(mainUser)) || t('common:states.unknown');
-
-  const lastMsgId = dm.lastMessage?.id;
-  const readState = readStates.get(dm.id);
-  const isUnread = lastMsgId && (!readState || readState < lastMsgId);
 
   const preview = formatDmSidebarPreview(dm, selfId);
   const previewTime = dm.lastMessage?.createdAt;
@@ -160,7 +156,8 @@ export function MobileDmsScreen() {
   const openModal = useUIStore((s) => s.openModal);
 
   const dmChannels = useSpaceStore((s) => s.dmChannels);
-  const readStates = useChatStore((s) => s.readStates);
+  const unreadChannels = useChatStore((s) => s.unreadChannels);
+  const currentChannelId = useChatStore((s) => s.currentChannelId);
   const friends = useSocialStore((s) => s.friends);
   const navigate = useNavigate();
   const f = useFormatters();
@@ -259,7 +256,7 @@ export function MobileDmsScreen() {
           <MobileDmRow
             key={dm.id}
             dm={dm}
-            readStates={readStates}
+            isUnread={unreadChannels.has(dm.id) && currentChannelId !== dm.id}
             onTap={handleDmTap}
             onContextMenu={handleDmContextMenu}
             formatTimestamp={formatTimestamp}

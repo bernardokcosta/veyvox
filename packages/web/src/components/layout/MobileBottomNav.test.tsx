@@ -20,6 +20,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { User } from '@veyvox/shared';
 import { MemoryRouter } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
+import { useChatStore } from '../../stores/chatStore';
+import { useSpaceStore } from '../../stores/spaceStore';
 import { useSocialStore, type TaggedFriendRequest } from '../../stores/socialStore';
 import { useUIStore } from '../../stores/uiStore';
 import { MobileBottomNav } from './MobileBottomNav';
@@ -43,6 +45,8 @@ beforeEach(() => {
   useUIStore.setState({ mobileScreen: 'spaces', mobileStack: [] });
   useSocialStore.setState({ requests: [] });
   useAuthStore.setState({ user: null });
+  useChatStore.setState({ unreadChannels: new Set(), readStates: new Map() });
+  useSpaceStore.setState({ dmChannels: [], voiceChannelIds: new Set() });
 });
 
 afterEach(async () => {
@@ -136,5 +140,24 @@ describe('MobileBottomNav localization', () => {
     expect(useUIStore.getState().mobileScreen).toBe('you');
     fireEvent.click(screen.getByRole('button', { name: '私信' }));
     expect(useUIStore.getState().mobileScreen).toBe('dms');
+  });
+});
+
+describe('MobileBottomNav: unread DM badge and Spaces dot isolation', () => {
+  it('counts unread DMs from unreadChannels without lighting the Spaces tab dot', () => {
+    useSpaceStore.setState({
+      dmChannels: [
+        { id: 'dm-1', ownerId: null, name: null, icon: null, createdAt: 1, members: [] },
+        { id: 'dm-2', ownerId: null, name: null, icon: null, createdAt: 1, members: [] },
+      ],
+    });
+    useChatStore.setState({ unreadChannels: new Set(['dm-1']) });
+
+    renderNav();
+
+    const dmsTab = screen.getByRole('button', { name: /DMs/ });
+    expect(dmsTab).toHaveTextContent('1');
+    const spacesTab = screen.getByRole('button', { name: 'Spaces' });
+    expect(spacesTab.querySelector('.bg-notification')).toBeNull();
   });
 });
