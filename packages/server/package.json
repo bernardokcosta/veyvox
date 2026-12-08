@@ -19,11 +19,11 @@
   "dependencies": {
     "@veyvox/shared": "workspace:*",
     "@fastify/cors": "^11.4.3",
-    "@fastify/helmet": "^13.2.0",
+    "@fastify/helmet": "^13.2.1",
     "@fastify/multipart": "^10.1.9",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^10.1.12",
-    "@fastify/websocket": "^11.3.7",
+    "@fastify/websocket": "^11.3.8",
     "@tus/file-store": "^2.1.2",
     "@tus/server": "^2.4.7",
     "bcryptjs": "^3.0.3",
@@ -35,7 +35,7 @@
     "ipaddr.js": "^2.5.0",
     "jsonwebtoken": "^9.0.3",
     "livekit-server-sdk": "^2.20.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
@@ -46,7 +46,7 @@
     "cross-env": "^10.1.0",
     "drizzle-kit": "^0.31.11",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.1",
-    "ws": "^8.23.0"
+    "vitest": "^5.1.2",
+    "ws": "^8.23.1"
   }
 }
