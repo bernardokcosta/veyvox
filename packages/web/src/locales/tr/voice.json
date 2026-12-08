@@ -373,6 +373,7 @@
     "audioNeedsRepick": "Sistem sesi ayarı yeniden seçtiğinde uygulanır.",
     "cancelled": "Hiçbir şey seçilmedi.",
     "unsupported": "Bu tarayıcı ekranını paylaşamıyor.",
+    "unsupportedAndroid": "Android’de ekran paylaşımı için Android 10 veya üzeri ve HTTPS üzerinden güncel bir Veyvox uygulaması gerekir.",
     "captureFailed": "Yakalama başlatılamadı.",
     "startFailed": "Akış başlatılamadı.",
     "audioCaptureFailed": "Yakalama sistem sesiyle başlatılamadı. Sistemin desteklemiyorsa sistem sesini kapat.",

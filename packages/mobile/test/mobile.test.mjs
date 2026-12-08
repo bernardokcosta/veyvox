@@ -20,3 +20,17 @@ test('Android smoke verifies the actual server-rendered user journeys', () => {
   assert.match(smoke, /Welcome back!/);
   assert.match(smoke, /fixture" verify/);
 });
+
+test('Android screen sharing declares mediaProjection foreground service and API 29+/34+ lifecycle order', () => {
+  const manifest = read('android/AndroidManifest.xml');
+  const service = read('android/src/ScreenShareService.java');
+  const bridge = read('android/src/AndroidScreenShare.java');
+  assert.match(manifest, /FOREGROUND_SERVICE_MEDIA_PROJECTION/);
+  assert.match(manifest, /android:name="\.ScreenShareService"/);
+  assert.match(manifest, /android:foregroundServiceType="mediaProjection"/);
+  assert.match(bridge, /veyvox\.android\.screen-share\.v1/);
+  assert.match(bridge, /Build\.VERSION_CODES\.Q/);
+  assert.match(bridge, /ServerAddress\.isSecureMediaOrigin\(origin\)/);
+  assert.ok(service.indexOf('startForeground(') < service.indexOf('getMediaProjection('));
+  assert.ok(service.indexOf('registerCallback(') < service.indexOf('createVirtualDisplay('));
+});

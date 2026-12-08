@@ -373,6 +373,7 @@
     "audioNeedsRepick": "Pengaturan audio sistem berlaku setelah Anda memilih lagi.",
     "cancelled": "Tidak ada dipilih.",
     "unsupported": "Peramban ini tak dapat berbagi layar Anda.",
+    "unsupportedAndroid": "Berbagi layar di Android memerlukan Android 10 atau lebih baru dan aplikasi Veyvox yang diperbarui melalui HTTPS.",
     "captureFailed": "Tangkapan tidak dapat dimulai.",
     "startFailed": "Stream tidak dapat dimulai.",
     "audioCaptureFailed": "Tangkapan dengan audio sistem tidak dapat dimulai. Matikan audio sistem jika sistem Anda tak mendukungnya.",

@@ -376,6 +376,7 @@
     "audioNeedsRepick": "L’impostazione dell’audio di sistema si applica quando scegli di nuovo.",
     "cancelled": "Non è stato scelto nulla.",
     "unsupported": "Questo browser non può condividere il tuo schermo.",
+    "unsupportedAndroid": "La condivisione dello schermo su Android richiede Android 10 o successivo e un’app Veyvox aggiornata su HTTPS.",
     "captureFailed": "Impossibile avviare la cattura.",
     "startFailed": "Impossibile avviare lo stream.",
     "audioCaptureFailed": "Impossibile avviare la cattura con l’audio di sistema. Disattiva l’audio di sistema se il tuo sistema non lo supporta.",

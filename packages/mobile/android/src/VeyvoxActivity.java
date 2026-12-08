@@ -57,12 +57,14 @@ public final class VeyvoxActivity extends Activity {
     private AlertDialog originConsent;
     private final Set<String> approvedMedia = new HashSet<>();
     private AndroidFilePicker filePicker;
+    private AndroidScreenShare screenShare;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         picker = new InstancePicker(this);
         filePicker = new AndroidFilePicker(this);
+        screenShare = new AndroidScreenShare(this);
         content = new FrameLayout(this);
         content.setBackgroundColor(getColor(R.color.shell_background));
         setContentView(content);
@@ -187,6 +189,7 @@ public final class VeyvoxActivity extends Activity {
             pendingMedia = null;
         }
         filePicker.reset();
+        screenShare.reset();
     }
 
     private void openExternal(String url) {
@@ -239,7 +242,9 @@ public final class VeyvoxActivity extends Activity {
                 return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden",
                     Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
             }
-            return filePicker.selectedFile(request, selectedOrigin);
+            WebResourceResponse picked = filePicker.selectedFile(request, selectedOrigin);
+            if (picked != null) return picked;
+            return screenShare.streamResponse(request, selectedOrigin);
         }
 
         @Override
@@ -290,7 +295,10 @@ public final class VeyvoxActivity extends Activity {
         }
 
         private void connectFilePicker(WebView view) {
-            if (document.ready() && isActivePage(view)) filePicker.connect(view, selectedOrigin);
+            if (document.ready() && isActivePage(view)) {
+                filePicker.connect(view, selectedOrigin);
+                screenShare.connect(view, selectedOrigin);
+            }
         }
 
         @Override
@@ -453,6 +461,7 @@ public final class VeyvoxActivity extends Activity {
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
         if (code == AndroidFilePicker.REQUEST) filePicker.finish(result, data);
+        else if (code == AndroidScreenShare.REQUEST) screenShare.finish(result, data);
     }
 
     @Override
@@ -476,6 +485,7 @@ public final class VeyvoxActivity extends Activity {
     protected void onDestroy() {
         clearWeb();
         filePicker.destroy();
+        screenShare.destroy();
         super.onDestroy();
     }
 }

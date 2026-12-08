@@ -379,6 +379,7 @@
     "audioNeedsRepick": "Ustawienie dźwięku systemowego zadziała po ponownym wyborze.",
     "cancelled": "Nic nie wybrano.",
     "unsupported": "Ta przeglądarka nie umie udostępniać ekranu.",
+    "unsupportedAndroid": "Udostępnianie ekranu na Androidzie wymaga systemu Android 10 lub nowszego oraz zaktualizowanej aplikacji Veyvox przez HTTPS.",
     "captureFailed": "Nie udało się rozpocząć przechwytywania.",
     "startFailed": "Nie udało się rozpocząć strumienia.",
     "audioCaptureFailed": "Nie udało się rozpocząć przechwytywania z dźwiękiem systemowym. Wyłącz dźwięk systemowy, jeśli Twój system go nie obsługuje.",

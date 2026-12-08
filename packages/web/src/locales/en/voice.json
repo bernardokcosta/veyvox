@@ -411,6 +411,7 @@
     "audioNeedsRepick": "The system audio setting applies once you choose again.",
     "cancelled": "Nothing was chosen.",
     "unsupported": "This browser can't share your screen.",
+    "unsupportedAndroid": "Screen sharing on Android requires Android 10 or newer and an updated Veyvox app over HTTPS.",
     "captureFailed": "The capture could not be started.",
     "startFailed": "The stream could not be started.",
     "audioCaptureFailed": "Could not start the capture with system audio. Turn off system audio if your system does not support it.",

@@ -26,4 +26,8 @@
     <string name="allow_media_both">%1$s está pedindo acesso à câmera e ao microfone.</string>
     <string name="allow_media">Permitir</string>
     <string name="deny_media">Não permitir</string>
+    <string name="screen_share_channel_name">Compartilhamento de tela</string>
+    <string name="screen_share_notification_title">Compartilhando sua tela</string>
+    <string name="screen_share_notification_text">O Veyvox está compartilhando sua tela em uma chamada.</string>
+    <string name="screen_share_stop_action">Parar</string>
 </resources>
