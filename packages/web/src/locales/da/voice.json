@@ -18,6 +18,15 @@
       "resolving": "Den skøre pizza blander hænderne…",
       "floured": "Drysset med mel"
     },
+    "monarch": {
+      "title": "Monark",
+      "rules": "Kan spilles på enhver farve eller værdi uden at ændre den aktive farve. Tvinger dig til at vælge en anden spiller og bytte hele din hånd med dem. Som sidste kort vinder du straks uden bytte.",
+      "chooseTarget": "Kongeligt dekret",
+      "chooseSubtitle": "Vælg en spiller at bytte hele din hånd med",
+      "swapWith": "Byt hånd med {{name}}",
+      "swapped": "{{actor}} byttede hånd med {{target}}!",
+      "banner": "Monarkiet er begyndt!"
+    },
     "intoxicated": {
       "title": "Omtåget",
       "instruction": "Omtåget i denne tur: 50% risiko for forkert kort eller jokerfarve.",

@@ -18,6 +18,15 @@
       "resolving": "De gekke pizza schudt de handen door elkaar…",
       "floured": "Met bloem bestoven"
     },
+    "monarch": {
+      "title": "Vorst",
+      "rules": "Mag op elke kleur of waarde worden gespeeld zonder de actieve kleur te wijzigen. Verplicht je een andere speler te kiezen om je hele hand mee te ruilen. Als laatste kaart win je direct zonder ruil.",
+      "chooseTarget": "Koninklijk Decreet",
+      "chooseSubtitle": "Kies een speler om je hele hand mee te ruilen",
+      "swapWith": "Ruil hand met {{name}}",
+      "swapped": "{{actor}} heeft de hand geruild met {{target}}!",
+      "banner": "De Monarchie Begint!"
+    },
     "intoxicated": {
       "title": "Bedwelmd",
       "instruction": "Deze beurt bedwelmd: 50% kans op een verkeerde kaart of jokerkleur.",

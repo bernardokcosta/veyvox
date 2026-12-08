@@ -18,6 +18,15 @@
       "resolving": "La Pizza folle mélange les mains…",
       "floured": "Couverte de farine"
     },
+    "monarch": {
+      "title": "Monarque",
+      "rules": "Peut être jouée sur n’importe quelle couleur ou valeur sans changer la couleur active. Vous oblige à choisir un autre joueur pour échanger toute votre main avec la sienne. Jouée en dernière carte, vous gagnez immédiatement sans échange.",
+      "chooseTarget": "Décret du Monarque",
+      "chooseSubtitle": "Choisissez avec qui échanger toute votre main",
+      "swapWith": "Échanger la main avec {{name}}",
+      "swapped": "{{actor}} a échangé sa main avec {{target}} !",
+      "banner": "La Monarchie Commence !"
+    },
     "intoxicated": {
       "title": "Étourdi",
       "instruction": "Étourdi pour ce tour : 50% de risque de mauvaise carte ou couleur de joker.",

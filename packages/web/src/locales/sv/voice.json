@@ -18,6 +18,15 @@
       "resolving": "Galna pizzan blandar korten i händerna…",
       "floured": "Mjölbestänkt"
     },
+    "monarch": {
+      "title": "Monark",
+      "rules": "Kan spelas på vilken färg eller siffra som helst utan att ändra aktiv färg. Tvingar dig att välja en annan spelare och byta hela din hand med dem. Som sista kort vinner du direkt utan byte.",
+      "chooseTarget": "Kungligt dekret",
+      "chooseSubtitle": "Välj en spelare att byta hela din hand med",
+      "swapWith": "Byt hand med {{name}}",
+      "swapped": "{{actor}} bytte hand med {{target}}!",
+      "banner": "Monarkin har börjat!"
+    },
     "intoxicated": {
       "title": "Omtöcknad",
       "instruction": "Omtöcknad denna tur: 50% risk för fel kort eller jokerfärg.",

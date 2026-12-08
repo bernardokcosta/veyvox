@@ -464,8 +464,8 @@ export class VeyvoxApiClient {
   };
 
   juno: {
-    get: (channelId: string, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean) => Promise<JunoSnapshot>;
-    command: (channelId: string, command: JunoCommand, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean) => Promise<JunoSnapshot>;
+    get: (channelId: string, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean) => Promise<JunoSnapshot>;
+    command: (channelId: string, command: JunoCommand, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean) => Promise<JunoSnapshot>;
     ranking: (spaceId: string, query?: { limit?: number; offset?: number }) => Promise<JunoRankingPage>;
   };
   soundboard: {
@@ -619,17 +619,18 @@ export class VeyvoxApiClient {
       }), signal));
     }
     this.juno = {
-      get: async (channelId, supportsIntoxicated = true, supportsPizza = supportsIntoxicated, supportsSix = true, supportsStacking = true, supportsDuos = true) => {
+      get: async (channelId, supportsIntoxicated = true, supportsPizza = supportsIntoxicated, supportsSix = true, supportsStacking = true, supportsDuos = true, supportsMonarch = supportsPizza) => {
         const route = `/channels/${encodeURIComponent(channelId)}/juno?memory=1`;
         const generation = sessionGeneration, token = getToken();
-        let intoxicated = supportsIntoxicated, pizza = supportsPizza && intoxicated, six = supportsSix, stacking = supportsStacking, duos = supportsDuos;
+        let intoxicated = supportsIntoxicated, pizza = supportsPizza && intoxicated, monarch = supportsMonarch && pizza, six = supportsSix, stacking = supportsStacking, duos = supportsDuos;
         for (;;) {
-          try { return await request<JunoSnapshot>('GET', route + (intoxicated ? '&intoxicated=1' : '') + (pizza ? '&pizza=1' : '') + (six ? '&six=1' : '') + (stacking ? '&stacking=1' : '') + (duos ? '&duos=1' : '')); }
+          try { return await request<JunoSnapshot>('GET', route + (intoxicated ? '&intoxicated=1' : '') + (pizza ? '&pizza=1' : '') + (monarch ? '&monarch=1' : '') + (six ? '&six=1' : '') + (stacking ? '&stacking=1' : '') + (duos ? '&duos=1' : '')); }
           catch (error) {
-            // Only read-only probes downgrade, at most five times in this session.
-            if ((!pizza && !intoxicated && !six && !stacking && !duos) || !(error instanceof HttpError) || error.status !== 400 || error.code !== 'invalid_body'
+            // Only read-only probes downgrade, at most six times in this session.
+            if ((!monarch && !pizza && !intoxicated && !six && !stacking && !duos) || !(error instanceof HttpError) || error.status !== 400 || error.code !== 'invalid_body'
               || generation !== sessionGeneration || getToken() !== token) throw error;
-            if (duos) duos = false;
+            if (monarch) monarch = false;
+            else if (duos) duos = false;
             else if (stacking) stacking = false;
             else if (six) six = false;
             else if (pizza) pizza = false;
@@ -637,8 +638,8 @@ export class VeyvoxApiClient {
           }
         }
       },
-      command: (channelId, command, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false) => request<JunoSnapshot>('POST',
-        `/channels/${encodeURIComponent(channelId)}/juno?memory=1${supportsIntoxicated ? '&intoxicated=1' : ''}${supportsIntoxicated && supportsPizza ? '&pizza=1' : ''}${supportsSix ? '&six=1' : ''}${supportsStacking ? '&stacking=1' : ''}${supportsDuos ? '&duos=1' : ''}`, command),
+      command: (channelId, command, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false, supportsMonarch = false) => request<JunoSnapshot>('POST',
+        `/channels/${encodeURIComponent(channelId)}/juno?memory=1${supportsIntoxicated ? '&intoxicated=1' : ''}${supportsIntoxicated && supportsPizza ? '&pizza=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch ? '&monarch=1' : ''}${supportsSix ? '&six=1' : ''}${supportsStacking ? '&stacking=1' : ''}${supportsDuos ? '&duos=1' : ''}`, command),
       ranking: (spaceId, query = {}) => {
         const params = new URLSearchParams();
         if (query.limit !== undefined) params.set('limit', String(query.limit));

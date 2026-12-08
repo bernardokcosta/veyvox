@@ -18,6 +18,15 @@
       "resolving": "疯狂披萨正在打乱大家的手牌…",
       "floured": "沾有面粉"
     },
+    "monarch": {
+      "title": "君主",
+      "rules": "可在任意颜色或数字上打出且不改变当前颜色。打出后必须选择另一名玩家并与其交换全部手牌。若作为最后一张牌打出则直接获胜，不进行交换。",
+      "chooseTarget": "君主敕令",
+      "chooseSubtitle": "选择一位玩家交换全部手牌",
+      "swapWith": "与 {{name}} 交换手牌",
+      "swapped": "{{actor}} 与 {{target}} 交换了手牌！",
+      "banner": "君主制开始了！"
+    },
     "intoxicated": {
       "title": "迷醉",
       "instruction": "本回合迷醉：有50%概率出错牌或选错万能牌颜色。",

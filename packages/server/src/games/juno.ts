@@ -13,7 +13,7 @@ function shuffle<T>(cards: T[]): void {
     const j = randomInt(i + 1); [cards[i], cards[j]] = [cards[j]!, cards[i]!];
   }
 }
-export function createJunoDeck(memory = false, intoxicated = false, pizza = false, specials = true): JunoCard[] {
+export function createJunoDeck(memory = false, intoxicated = false, pizza = false, specials = true, monarch = false): JunoCard[] {
   const cards: JunoCard[] = [];
   const add = (color: JunoColor | null, face: JunoCard['face']) => cards.push({ id: randomUUID(), color, face });
   for (const color of JUNO_COLORS) {
@@ -27,6 +27,7 @@ export function createJunoDeck(memory = false, intoxicated = false, pizza = fals
   if (memory) add(null, 'memory');
   if (intoxicated) add(null, 'intoxicated');
   if (pizza) add(null, 'pizza');
+  if (monarch) add(null, 'monarch');
   return cards;
 }
 interface Player extends JunoPerson { hand: JunoCard[]; announced: boolean }
@@ -50,20 +51,21 @@ export interface JunoRound {
   intoxication?: { id: string; targetUserId: string };
   pizzaEnabled?: boolean;
   pizzaResolution?: { id: string; startedAt: number; endsAt: number };
+  monarchEnabled?: boolean;
   specials: boolean;
   stacking: boolean;
   stackDraw: number;
   duos: boolean;
   teams: { a: string[]; b: string[] } | null;
 }
-export function startRound(people: JunoPerson[], now: number, memory = false, intoxicated = false, pizza = false, specials = true, stacking = false, duos = false): JunoRound {
-  const deck = createJunoDeck(memory, intoxicated, pizza, specials); shuffle(deck);
+export function startRound(people: JunoPerson[], now: number, memory = false, intoxicated = false, pizza = false, specials = true, stacking = false, duos = false, monarch = false): JunoRound {
+  const deck = createJunoDeck(memory, intoxicated, pizza, specials, monarch); shuffle(deck);
   const players = people.map(person => ({ ...person, hand: deck.splice(0, 7), announced: false }));
   const first = deck.findIndex(card => /^\d$/.test(card.face));
   const top = deck.splice(first, 1)[0]!;
   return { players, drawPile: deck, discard: [top], color: top.color!, direction: 1, turn: 0,
     drawnCardId: null, deadline: now + JUNO_TURN_MS, winnerId: null, result: null,
-    lastMove: { type: 'start', userId: players[0]!.userId }, blockedTurns: 0, reportWindows: [], memoryEnabled: memory, intoxicatedEnabled: intoxicated, pizzaEnabled: pizza,
+    lastMove: { type: 'start', userId: players[0]!.userId }, blockedTurns: 0, reportWindows: [], memoryEnabled: memory, intoxicatedEnabled: intoxicated, pizzaEnabled: pizza, monarchEnabled: monarch,
     specials, stacking, stackDraw: 0,
     duos: duos && people.length === 4,
     teams: duos && people.length === 4
@@ -208,8 +210,19 @@ export function actInRound(round: JunoRound, userId: string, action: JunoAction,
   if (!card || (round.drawnCardId && card.id !== round.drawnCardId)) refuse('juno_invalid_move');
   const legal = canPlayJuno(card, player.hand, top, round.color);
   if (blind && !legal) { missSpecialTurn(round, player, now, 'memory_miss'); return; }
-  if (!legal || (card.color === null && card.face !== 'memory' && card.face !== 'intoxicated' && card.face !== 'pizza' && !blind
+  if (!legal || (card.color === null && card.face !== 'memory' && card.face !== 'intoxicated' && card.face !== 'pizza' && card.face !== 'monarch' && !blind
       && (!action.color || !JUNO_COLORS.includes(action.color)))) refuse('juno_invalid_move');
+  let monarchTarget: Player | undefined;
+  if (card.face === 'monarch' && player.hand.length > 1) {
+    if (blind) {
+      const others = round.players.filter(p => p.userId !== userId);
+      monarchTarget = others[randomInt(others.length)];
+    } else {
+      if (!action.targetUserId || action.targetUserId === userId) refuse('juno_invalid_move');
+      monarchTarget = round.players.find(p => p.userId === action.targetUserId);
+      if (!monarchTarget) refuse('juno_invalid_move');
+    }
+  }
   let chosenColor = blind ? round.color : action.color;
   let intoxicatedColor = false;
   if (round.intoxication?.targetUserId === userId && randomInt(2) === 0) {
@@ -223,9 +236,10 @@ export function actInRound(round: JunoRound, userId: string, action: JunoAction,
       return;
     }
   }
+  const wasAnnounced = player.announced;
   if (blind) round.memoryCurse = undefined;
   player.hand.splice(index, 1); round.discard.push(card);
-  if (card.face !== 'memory' && card.face !== 'intoxicated' && card.face !== 'pizza') round.color = card.color ?? chosenColor!;
+  if (card.face !== 'memory' && card.face !== 'intoxicated' && card.face !== 'pizza' && card.face !== 'monarch') round.color = card.color ?? chosenColor!;
   round.blockedTurns = 0;
   player.announced = player.hand.length === 1 && (action.announce === true || player.announced);
   round.reportWindows = round.reportWindows.filter(w => w.targetUserId !== userId);
@@ -256,6 +270,18 @@ export function actInRound(round: JunoRound, userId: string, action: JunoAction,
     round.pizzaResolution = { id, startedAt: now, endsAt: now + JUNO_PIZZA_MS };
     for (const window of round.reportWindows) window.deadline += JUNO_PIZZA_MS;
   }
+  if (card.face === 'monarch' && !round.result && monarchTarget) {
+    const previousHand = player.hand;
+    player.hand = monarchTarget.hand;
+    monarchTarget.hand = previousHand;
+    monarchTarget.announced = false;
+    round.reportWindows = round.reportWindows.filter(w => w.targetUserId !== userId && w.targetUserId !== monarchTarget.userId);
+    player.announced = player.hand.length === 1 && (action.announce === true || wasAnnounced);
+    if (previousHand.length === 1 && player.hand.length === 1 && !player.announced) {
+      round.reportWindows.push({ id: randomUUID(), targetUserId: userId, deadline: now + JUNO_REPORT_MS });
+    }
+    round.lastMove = { ...round.lastMove, targetUserId: monarchTarget.userId, announced: player.announced };
+  }
   advance(round, now, steps);
   if (round.pizzaResolution) round.deadline = round.pizzaResolution.endsAt + JUNO_TURN_MS;
   if (card.face === 'memory') {
@@ -283,6 +309,7 @@ interface Table {
   memoryClients: Set<string>;
   intoxicatedClients: Set<string>;
   pizzaClients: Set<string>;
+  monarchClients: Set<string>;
   sixClients: Set<string>;
   stackingClients: Set<string>;
   duosClients: Set<string>;
@@ -346,6 +373,7 @@ export class JunoRooms {
     table.memoryClients.delete(userId);
     table.intoxicatedClients.delete(userId);
     table.pizzaClients.delete(userId);
+    table.monarchClients.delete(userId);
     table.sixClients.delete(userId);
     table.stackingClients.delete(userId);
     table.duosClients.delete(userId);
@@ -434,7 +462,14 @@ export class JunoRooms {
     table.botTurn = undefined;
     const action = round.memoryCurse?.targetUserId === player.userId
       ? { type: 'play' as const, cardId: chooseJunoBlindCard(player.hand.map(card => card.id)), announce: true }
-      : chooseJunoBotAction(player.hand, round.discard.at(-1)!, round.color, round.drawnCardId, round.stacking ? round.stackDraw : 0);
+      : chooseJunoBotAction(
+        player.hand,
+        round.discard.at(-1)!,
+        round.color,
+        round.drawnCardId,
+        round.stacking ? round.stackDraw : 0,
+        round.players.filter(p => p.userId !== player.userId).map(p => ({ userId: p.userId, cardCount: p.hand.length })),
+      );
     actInRound(round, player.userId, action, now);
     this.complete(channelId, table); this.changed(channelId, table);
   }
@@ -448,21 +483,23 @@ export class JunoRooms {
   private sixConsent(table: Table, supportsSix: boolean): boolean {
     return supportsSix && table.people.every(p => p.computer || table.sixClients.has(p.userId));
   }
-  read(channelId: string, userId: string, supportsMemory = false, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false): JunoSnapshot {
+  read(channelId: string, userId: string, supportsMemory = false, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false, supportsMonarch = false): JunoSnapshot {
     this.settle(channelId);
     const table = this.tables.get(channelId);
-    if (!table) return { revision: this.revision, game: null, supportsMemory: true, supportsIntoxicated: true, supportsPizza: true, supportsSix: true, supportsOptions: true, supportsStacking: true, supportsDuos: true };
+    if (!table) return { revision: this.revision, game: null, supportsMemory: true, supportsIntoxicated: true, supportsPizza: true, supportsMonarch: true, supportsSix: true, supportsOptions: true, supportsStacking: true, supportsDuos: true };
     if (this.sixRequired(table) && !supportsSix) refuse('juno_update_required');
     const round = table.round;
     if (round?.memoryEnabled && !supportsMemory) refuse('juno_update_required');
     if (round?.intoxicatedEnabled && !supportsIntoxicated) refuse('juno_update_required');
     if (round?.pizzaEnabled && !supportsPizza) refuse('juno_update_required');
+    if (round?.monarchEnabled && !supportsMonarch) refuse('juno_update_required');
     if (round?.stacking && !supportsStacking) refuse('juno_update_required');
     if (round?.duos && !supportsDuos) refuse('juno_update_required');
     if (!round && table.people.some(person => person.userId === userId && !person.computer)) {
       if (supportsMemory) table.memoryClients.add(userId); else table.memoryClients.delete(userId);
       if (supportsIntoxicated) table.intoxicatedClients.add(userId); else table.intoxicatedClients.delete(userId);
       if (supportsPizza) table.pizzaClients.add(userId); else table.pizzaClients.delete(userId);
+      if (supportsMonarch) table.monarchClients.add(userId); else table.monarchClients.delete(userId);
       if (supportsSix) table.sixClients.add(userId); else table.sixClients.delete(userId);
       if (supportsStacking) table.stackingClients.add(userId); else table.stackingClients.delete(userId);
       if (supportsDuos) table.duosClients.add(userId); else table.duosClients.delete(userId);
@@ -480,7 +517,7 @@ export class JunoRooms {
         ...(publicMove.pizzaTransfers ? { pizzaTransfers: publicMove.pizzaTransfers.map(t => ({ ...t })) } : {}),
         ...(self && !blind && publicMove.userId === userId && misplayedCard ? { misplayedCard: { ...misplayedCard } } : {}) };
     }
-    return { revision: table.revision, supportsMemory: true, supportsIntoxicated: true, supportsPizza: true, supportsSix: true, supportsOptions: true, supportsStacking: true, supportsDuos: true, game: {
+    return { revision: table.revision, supportsMemory: true, supportsIntoxicated: true, supportsPizza: true, supportsMonarch: true, supportsSix: true, supportsOptions: true, supportsStacking: true, supportsDuos: true, game: {
       id: table.id, phase: !round ? 'lobby' : round.result ? 'finished' : 'playing', hostId: table.hostId,
       options: round ? { specials: round.specials, stacking: round.stacking, mode: round.duos ? 'duo' : 'single' } : { ...table.options },
       mode: round ? (round.duos ? 'duo' : 'single') : 'single',
@@ -509,10 +546,11 @@ export class JunoRooms {
       ...(round?.intoxication ? { intoxication: { ...round.intoxication } } : {}),
       pizzaEnabled: round?.pizzaEnabled ?? false,
       ...(round?.pizzaResolution ? { pizzaResolution: { id: round.pizzaResolution.id, remainingMs: Math.max(0, round.pizzaResolution.endsAt - this.now()) } } : {}),
+      monarchEnabled: round?.monarchEnabled ?? false,
       ...(table.scoreboard ? { scoreboard: { ...table.scoreboard, standings: table.scoreboard.standings.map(p => ({ ...p })) } } : {}),
     } };
   }
-  command(channelId: string, person: JunoPerson, command: JunoCommand, supportsMemory = false, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false): JunoSnapshot {
+  command(channelId: string, person: JunoPerson, command: JunoCommand, supportsMemory = false, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false, supportsMonarch = false): JunoSnapshot {
     this.settle(channelId);
     let table = this.tables.get(channelId);
     if (person.computer || table?.people.some(p => p.userId === person.userId && p.computer)) refuse('juno_player_required');
@@ -525,13 +563,15 @@ export class JunoRooms {
         revision: 0, createdAt: this.now(), updatedAt: this.now(),
         spaceId: this.options.spaceIdForChannel?.(channelId) ?? null, starters: [], retryAt: 0,
         memoryClients: new Set(supportsMemory ? [person.userId] : []), intoxicatedClients: new Set(supportsIntoxicated ? [person.userId] : []),
-        pizzaClients: new Set(supportsPizza ? [person.userId] : []), sixClients: new Set(supportsSix ? [person.userId] : []),
+        pizzaClients: new Set(supportsPizza ? [person.userId] : []), monarchClients: new Set(supportsMonarch ? [person.userId] : []),
+        sixClients: new Set(supportsSix ? [person.userId] : []),
         stackingClients: new Set(supportsStacking ? [person.userId] : []), duosClients: new Set(supportsDuos ? [person.userId] : []) };
-      this.tables.set(channelId, table); this.changed(channelId, table); return this.read(channelId, person.userId, supportsMemory, supportsIntoxicated, supportsPizza, supportsSix, supportsStacking, supportsDuos);
+      this.tables.set(channelId, table); this.changed(channelId, table); return this.read(channelId, person.userId, supportsMemory, supportsIntoxicated, supportsPizza, supportsSix, supportsStacking, supportsDuos, supportsMonarch);
     }
     if (table?.round?.memoryEnabled && !supportsMemory && command.type !== 'leave') refuse('juno_update_required');
     if (table?.round?.intoxicatedEnabled && !supportsIntoxicated && command.type !== 'leave') refuse('juno_update_required');
     if (table?.round?.pizzaEnabled && !supportsPizza && command.type !== 'leave') refuse('juno_update_required');
+    if (table?.round?.monarchEnabled && !supportsMonarch && command.type !== 'leave') refuse('juno_update_required');
     if (table?.round?.stacking && !supportsStacking && command.type !== 'leave') refuse('juno_update_required');
     if (table?.round?.duos && !supportsDuos && command.type !== 'leave') refuse('juno_update_required');
     if (table && this.sixRequired(table) && !supportsSix && command.type !== 'leave') refuse('juno_update_required');
@@ -575,9 +615,9 @@ export class JunoRooms {
       // A turn change does not invalidate the caller's seat; a new seat does.
       if (command.revision < joinedAtRevision || command.revision > table.revision) refuse('juno_stale');
       this.remove(channelId, table, person.userId);
-      return (!supportsMemory && table.round?.memoryEnabled) || (!supportsIntoxicated && table.round?.intoxicatedEnabled) || (!supportsPizza && table.round?.pizzaEnabled)
+      return (!supportsMemory && table.round?.memoryEnabled) || (!supportsIntoxicated && table.round?.intoxicatedEnabled) || (!supportsPizza && table.round?.pizzaEnabled) || (!supportsMonarch && table.round?.monarchEnabled)
         || (!supportsSix && this.sixRequired(table)) || (!supportsStacking && !!table.round?.stacking) || (!supportsDuos && !!table.round?.duos)
-        ? { revision: this.revision, game: null, supportsMemory: true, supportsIntoxicated: true, supportsPizza: true, supportsSix: true, supportsOptions: true, supportsStacking: true, supportsDuos: true } : this.read(channelId, person.userId, supportsMemory, supportsIntoxicated, supportsPizza, supportsSix, supportsStacking, supportsDuos);
+        ? { revision: this.revision, game: null, supportsMemory: true, supportsIntoxicated: true, supportsPizza: true, supportsMonarch: true, supportsSix: true, supportsOptions: true, supportsStacking: true, supportsDuos: true } : this.read(channelId, person.userId, supportsMemory, supportsIntoxicated, supportsPizza, supportsSix, supportsStacking, supportsDuos, supportsMonarch);
     } else {
       if (!seated) refuse('juno_player_required');
       if (command.type === 'start' || command.type === 'rematch') {
@@ -590,6 +630,7 @@ export class JunoRooms {
           table.memoryClients = new Set(supportsMemory ? [person.userId] : []);
           table.intoxicatedClients = new Set(supportsIntoxicated ? [person.userId] : []);
           table.pizzaClients = new Set(supportsPizza ? [person.userId] : []);
+          table.monarchClients = new Set(supportsMonarch ? [person.userId] : []);
           table.sixClients = new Set(supportsSix ? [person.userId] : []);
           table.stackingClients = new Set(supportsStacking ? [person.userId] : []);
           table.duosClients = new Set(supportsDuos ? [person.userId] : []);
@@ -599,16 +640,18 @@ export class JunoRooms {
           if (supportsMemory) table.memoryClients.add(person.userId); else table.memoryClients.delete(person.userId);
           if (supportsIntoxicated) table.intoxicatedClients.add(person.userId); else table.intoxicatedClients.delete(person.userId);
           if (supportsPizza) table.pizzaClients.add(person.userId); else table.pizzaClients.delete(person.userId);
+          if (supportsMonarch) table.monarchClients.add(person.userId); else table.monarchClients.delete(person.userId);
           if (supportsSix) table.sixClients.add(person.userId); else table.sixClients.delete(person.userId);
           if (supportsStacking) table.stackingClients.add(person.userId); else table.stackingClients.delete(person.userId);
           if (supportsDuos) table.duosClients.add(person.userId); else table.duosClients.delete(person.userId);
           const memory = table.people.every(p => p.computer || table!.memoryClients.has(p.userId));
           const intoxicated = memory && table.people.every(p => p.computer || table!.intoxicatedClients.has(p.userId));
           const pizza = intoxicated && table.people.every(p => p.computer || table!.pizzaClients.has(p.userId));
+          const monarch = pizza && table.people.every(p => p.computer || table!.monarchClients.has(p.userId));
           const specials = table.options.specials;
           const stacking = table.options.stacking && table.people.every(p => p.computer || table!.stackingClients.has(p.userId));
           const duos = table.options.mode === 'duo' && table.people.every(p => p.computer || table!.duosClients.has(p.userId));
-          table.round = startRound(table.people, this.now(), memory && specials, intoxicated && specials, pizza && specials, specials, stacking, duos); table.createdAt = this.now();
+          table.round = startRound(table.people, this.now(), memory && specials, intoxicated && specials, pizza && specials, specials, stacking, duos, monarch && specials); table.createdAt = this.now();
           table.starters = table.people.map(p => ({ userId: p.userId, name: p.name, ...(p.computer ? { computer: p.computer } : {}) }));
         }
       } else {
@@ -617,6 +660,6 @@ export class JunoRooms {
       }
     }
     this.complete(channelId, table);
-    this.changed(channelId, table); return this.read(channelId, person.userId, supportsMemory, supportsIntoxicated, supportsPizza, supportsSix, supportsStacking, supportsDuos);
+    this.changed(channelId, table); return this.read(channelId, person.userId, supportsMemory, supportsIntoxicated, supportsPizza, supportsSix, supportsStacking, supportsDuos, supportsMonarch);
   }
 }

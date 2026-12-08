@@ -18,6 +18,15 @@
       "resolving": "Crazy Pizza is mixing the hands…",
       "floured": "Flour-covered"
     },
+    "monarch": {
+      "title": "Monarch",
+      "rules": "Play over any color or number without changing the active color. Playing it forces you to choose another player and swap your entire hand with theirs. Playing it as your last card wins immediately without swapping.",
+      "chooseTarget": "Royal Decree",
+      "chooseSubtitle": "Choose a player to swap your entire hand with",
+      "swapWith": "Swap hands with {{name}}",
+      "swapped": "{{actor}} swapped hands with {{target}}!",
+      "banner": "The Monarchy Begins!"
+    },
     "intoxicated": {
       "title": "Intoxicated",
       "instruction": "Intoxicated for this turn: 50% chance of a wrong card or wild color.",
@@ -250,7 +259,7 @@
     "options": {
       "title": "Match options",
       "specials": "Special cards",
-      "specialsHint": "Memory, Intoxicated and Crazy Pizza. Off means a classic 108-card deck.",
+      "specialsHint": "Memory, Entorpecido, Pizza Maluca, and Monarch. Off: classic 108-card deck.",
       "stacking": "Allow stacking",
       "stackingHint": "+2 and +4 pile onto each other. No match? Draw the whole pile.",
       "mode": "Game mode",

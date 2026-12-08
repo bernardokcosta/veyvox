@@ -12,6 +12,7 @@ export const JUNO_SOUNDS = {
   memory: { sound: 'juno_memory', gain: 1, lane: 'move' },
   intoxicated: { sound: 'juno_intoxicated', gain: 1, lane: 'move' },
   pizza: { sound: 'juno_pizza', gain: 1, lane: 'move' },
+  monarch: { sound: 'juno_monarch', gain: 1, lane: 'move' },
   turn: { sound: 'juno/seu_turno', gain: .65, lane: 'turn' },
   announce: { sound: 'juno/uno', gain: .70, lane: 'announcement' },
   report: { sound: 'juno/denuncia_martelo', gain: .70, lane: 'move' },
@@ -47,7 +48,7 @@ export function junoMoveSounds(previous: JunoView, game: JunoView, selfId: strin
   if (move.type === 'start') cues.push('shuffle');
   else if (move.type === 'play' && move.card) {
     const face = move.card.face;
-    cues.push(face === 'draw2' || face === 'draw4' || face === 'reverse' || face === 'skip' || face === 'wild' || face === 'memory' || face === 'intoxicated' || face === 'pizza' ? face : 'play');
+    cues.push(face === 'draw2' || face === 'draw4' || face === 'reverse' || face === 'skip' || face === 'wild' || face === 'memory' || face === 'intoxicated' || face === 'pizza' || face === 'monarch' ? face : 'play');
   } else if (move.type === 'report' && (move.amount ?? 0) > 0) cues.push('report');
   else if ((move.type === 'draw' || move.type === 'timeout') && (move.amount ?? 0) > 0) cues.push('draw');
   else if (move.type === 'memory_miss' || move.type === 'intoxicated_miss') {

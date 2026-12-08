@@ -18,6 +18,15 @@
       "resolving": "Bláznivá pizza míchá karty v rukou…",
       "floured": "Poprášená moukou"
     },
+    "monarch": {
+      "title": "Monarcha",
+      "rules": "Lze zahrát na jakoukoli barvu nebo číslo bez změny aktivní barvy. Nutí tě vybrat jiného hráče a vyměnit si s ním celou ruku. Jako poslední karta vyhrává okamžitě bez výměny.",
+      "chooseTarget": "Dekret monarchy",
+      "chooseSubtitle": "Vyber hráče, se kterým si vyměníš celou ruku",
+      "swapWith": "Vyměnit ruku s {{name}}",
+      "swapped": "{{actor}} si vyměnil(a) ruku s {{target}}!",
+      "banner": "Monarchie začala!"
+    },
     "intoxicated": {
       "title": "Omámený",
       "instruction": "Omámení na tento tah: 50% šance na chybnou kartu nebo barvu žolíka.",

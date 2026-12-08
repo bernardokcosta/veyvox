@@ -18,6 +18,15 @@
       "resolving": "Die verrückte Pizza mischt die Hände…",
       "floured": "Mit Mehl bestäubt"
     },
+    "monarch": {
+      "title": "Herrscher",
+      "rules": "Kann auf jede Farbe oder Zahl gespielt werden, ohne die aktive Farbe zu ändern. Zwingt dich, einen anderen Spieler zu wählen und deine gesamte Hand mit ihm zu tauschen. Als letzte Karte gewinnst du sofort ohne Tausch.",
+      "chooseTarget": "Dekret des Monarchen",
+      "chooseSubtitle": "Wähle einen Spieler für den Handtausch",
+      "swapWith": "Hand tauschen mit {{name}}",
+      "swapped": "{{actor}} hat die Hand mit {{target}} getauscht!",
+      "banner": "Die Monarchie beginnt!"
+    },
     "intoxicated": {
       "title": "Benommen",
       "instruction": "Für diesen Zug benommen: 50% Risiko einer falschen Karte oder Jokerfarbe.",

@@ -18,6 +18,15 @@
       "resolving": "A Pizza Maluca está misturando as mãos…",
       "floured": "Com farinha"
     },
+    "monarch": {
+      "title": "Monarca",
+      "rules": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. Ao jogá-la, você é obrigado a escolher outro jogador para trocar toda a sua mão com a dele. Se for sua última carta, você vence imediatamente sem trocar.",
+      "chooseTarget": "Decreto do Monarca",
+      "chooseSubtitle": "Escolha com quem trocar toda a sua mão",
+      "swapWith": "Trocar mão com {{name}}",
+      "swapped": "{{actor}} trocou de mão com {{target}}!",
+      "banner": "A Monarquia Começou!"
+    },
     "intoxicated": {
       "title": "Entorpecido",
       "instruction": "Entorpecido nesta jogada: 50% de chance de errar a carta ou a cor do coringa.",
@@ -253,7 +262,7 @@
     "options": {
       "title": "Opções da partida",
       "specials": "Cartas especiais",
-      "specialsHint": "Memória, Entorpecido e Pizza Maluca. Desligado: baralho clássico de 108 cartas.",
+      "specialsHint": "Memória, Entorpecido, Pizza Maluca e Monarca. Desligado: baralho clássico de 108 cartas.",
       "stacking": "Permitir empilhar",
       "stackingHint": "+2 e +4 empilham uns sobre os outros. Sem carta para responder? Compre a pilha toda.",
       "mode": "Modo de jogo",

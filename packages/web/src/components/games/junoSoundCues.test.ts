@@ -77,12 +77,13 @@ describe('Juno neon cue selection', () => {
     expect(junoMoveSounds(next, next, 'a')).toEqual([]);
     expect(junoMoveSounds(previous(), { ...next, winnerId: null }, 'a')).toEqual([]);
   });
-  it('has exactly 16 pack files plus three supplied rare-card cues with bounded gains/lanes', () => {
-    expect(Object.keys(JUNO_SOUNDS)).toHaveLength(19);
+  it('has exactly 16 pack files plus four supplied rare-card cues with bounded gains/lanes', () => {
+    expect(Object.keys(JUNO_SOUNDS)).toHaveLength(20);
     expect(JUNO_SOUNDS.memory).toMatchObject({ sound: 'juno_memory', gain: 1 });
     expect(JUNO_SOUNDS.intoxicated).toMatchObject({ sound: 'juno_intoxicated', gain: 1 });
     expect(JUNO_SOUNDS.pizza).toMatchObject({ sound: 'juno_pizza', gain: 1 });
+    expect(JUNO_SOUNDS.monarch).toMatchObject({ sound: 'juno_monarch', gain: 1 });
     expect(JUNO_SOUNDS.button).toMatchObject({ sound: 'juno/botao', gain: .35, lane: 'interface' });
-    expect(new Set(Object.values(JUNO_SOUNDS).map(cue => cue.sound)).size).toBe(19);
+    expect(new Set(Object.values(JUNO_SOUNDS).map(cue => cue.sound)).size).toBe(20);
   });
 });
