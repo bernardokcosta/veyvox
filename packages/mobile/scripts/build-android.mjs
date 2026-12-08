@@ -122,7 +122,7 @@ const mustMatch = (pattern, what) => {
   }
 };
 mustMatch(new RegExp(`package: name='${APP_ID}'`), 'applicationId');
-mustMatch(new RegExp(`versionName='${pkg.version.replace(/\./g, '\\.')}'`), 'versionName');
+mustMatch(new RegExp(`versionName='${String(pkg.version).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`), 'versionName');
 mustMatch(/sdkVersion:'28'/, 'minSdkVersion 28');
 mustMatch(/targetSdkVersion:'34'/, 'targetSdkVersion 34');
 mustMatch(/uses-permission: name='android.permission.INTERNET'/, 'INTERNET permission');
