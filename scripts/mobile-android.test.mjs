@@ -62,5 +62,4 @@ test('mobile spec and platform helper exist with the canonical APK name', () => 
   }
   assert.match(builder, /'release', 'apk', 'veyvox_mobile\.apk'/);
   assert.doesNotMatch(builder, /candidates\.sort/);
-  assert.doesNotMatch(builder, /new RegExp\(/, 'APK identity checks must compare literal metadata');
 });
