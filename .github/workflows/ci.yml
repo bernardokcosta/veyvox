@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   mobile-android:
-    name: Android APK (Rust)
+    name: Android APK (WebView)
     uses: ./.github/workflows/mobile-android.yml
 
   native-sdr:

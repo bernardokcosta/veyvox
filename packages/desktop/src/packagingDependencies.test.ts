@@ -16,23 +16,20 @@ const ejsRequire = createRequire(builderRequire.resolve('ejs'));
 const jakeRequire = createRequire(ejsRequire.resolve('jake'));
 const filelistRequire = createRequire(jakeRequire.resolve('filelist'));
 
-interface LegacyGlobOptions {
+interface ModernGlobOptions {
   cwd: string;
   dot?: boolean;
   nodir?: boolean;
+  posix?: boolean;
   ignore?: string[];
-  nonull?: boolean;
-  noprocess?: boolean;
-  optimizationLevel?: number;
-  braceExpandMax?: number;
 }
 
-const glob = asarRequire('glob') as {
-  (pattern: string, options: LegacyGlobOptions, callback: (error: Error | null, files: string[]) => void): void;
-  sync(pattern: string, options: LegacyGlobOptions): string[];
-  GlobSync: new (pattern: string, options: LegacyGlobOptions) => {
-    minimatch: { globParts: string[][] };
-  };
+const globModule = asarRequire('glob') as {
+  glob(pattern: string, options: ModernGlobOptions): Promise<string[]>;
+  globSync(pattern: string, options: ModernGlobOptions): string[];
+};
+const minimatchModule = asarRequire('minimatch') as {
+  Minimatch: new (pattern: string, options?: { optimizationLevel?: number; braceExpandMax?: number }) => unknown;
 };
 const asar = builderRequire('@electron/asar') as {
   createPackageWithOptions(src: string, dest: string, options: { unpack?: string; unpackDir?: string }): Promise<void>;
@@ -53,13 +50,8 @@ function write(root: string, relative: string, content = relative): void {
   fs.writeFileSync(file, content);
 }
 
-function globAsync(pattern: string, options: LegacyGlobOptions): Promise<string[]> {
-  return new Promise((resolve, reject) => {
-    glob(pattern, options, (error, files) => {
-      if (error) reject(error);
-      else resolve(files);
-    });
-  });
+function globAsync(pattern: string, options: ModernGlobOptions): Promise<string[]> {
+  return globModule.glob(pattern, options);
 }
 
 beforeEach(() => {
@@ -85,44 +77,46 @@ describe('packaging dependency security upgrades', () => {
     }
   });
 
-  it('preserves recursive sync globbing, braces, dotfiles, ignores and nonull', () => {
-    const options = { cwd: source, nodir: true, ignore: ['ignored/**'] };
-    expect(glob.sync('**/*.{js,node}', options).sort()).toEqual(['dist/main.js', 'native/addon.node']);
-    expect(glob.sync('**/*.{js,node}', { ...options, dot: true }).sort()).toEqual([
-      'dist/.hidden.js', 'dist/main.js', 'native/addon.node',
-    ]);
-    expect(glob.sync('**/+(main|addon).@(js|node)', options).sort()).toEqual(['dist/main.js', 'native/addon.node']);
-    expect(glob.sync('{missing,absent}/file', { cwd: source, nonull: true }).sort()).toEqual([
-      'absent/file', 'missing/file',
-    ]);
+  it('resolves patched glob, tar, and cross-spawn for packaging consumers', () => {
+    const globPkg = asarRequire('glob/package.json') as { version: string };
+    const [gMaj, gMin, gPatch] = globPkg.version.split('.').map(Number);
+    expect(gMaj).toBeGreaterThanOrEqual(14);
+    if (gMaj === 14 && gMin === 0) expect(gPatch).toBeGreaterThanOrEqual(6);
+
+    const tarPkg = builderRequire('tar/package.json') as { version: string };
+    const [tMaj, tMin, tPatch] = tarPkg.version.split('.').map(Number);
+    expect(tMaj).toBeGreaterThanOrEqual(8);
+    if (tMaj === 8 && tMin === 0) expect(tPatch).toBeGreaterThanOrEqual(2);
+
+    const spawnPkg = createRequire(builderRequire.resolve('builder-util'))('cross-spawn/package.json') as { version: string };
+    const [sMaj = 0, sMin = 0, sPatch = 0] = spawnPkg.version.split('.').map(Number);
+    expect(sMaj).toBe(7);
+    expect(sMin > 1 || (sMin === 1 && sPatch >= 1)).toBe(true);
   });
 
-  it('preserves callback globbing used by asar and rimraf', async () => {
-    const files = await globAsync('**/*.{js,node}', { cwd: source, nodir: true, dot: true, ignore: ['ignored/**'] });
+  it('preserves recursive sync and async globbing, braces, dotfiles and ignores', async () => {
+    const options: ModernGlobOptions = { cwd: source, nodir: true, posix: true, ignore: ['ignored/**'] };
+    expect(globModule.globSync('**/*.{js,node}', options).sort()).toEqual(['dist/main.js', 'native/addon.node']);
+    expect(globModule.globSync('**/*.{js,node}', { ...options, dot: true }).sort()).toEqual([
+      'dist/.hidden.js', 'dist/main.js', 'native/addon.node',
+    ]);
+    expect(globModule.globSync('**/+(main|addon).@(js|node)', options).sort()).toEqual(['dist/main.js', 'native/addon.node']);
+    const files = await globAsync('**/*.{js,node}', { ...options, dot: true });
     expect(files.sort()).toEqual(['dist/.hidden.js', 'dist/main.js', 'native/addon.node']);
   });
 
-  it.each(['sync', 'callback'] as const)('preserves explicit dotfile brace alternatives in %s globbing', async mode => {
+  it.each(['sync', 'async'] as const)('preserves explicit dotfile brace alternatives in %s globbing', async mode => {
     for (const file of ['.gitignore', '.gitattributes', '.dockerignore']) write(source, file);
-    const options = { cwd: source, nodir: true };
+    const options: ModernGlobOptions = { cwd: source, nodir: true, posix: true };
     const pattern = '{.git*,.docker*}';
-    const files = mode === 'sync' ? glob.sync(pattern, options) : await globAsync(pattern, options);
+    const files = mode === 'sync' ? globModule.globSync(pattern, options) : await globAsync(pattern, options);
     expect(files.sort()).toEqual(['.dockerignore', '.gitattributes', '.gitignore']);
   });
 
-  it.each(['sync', 'callback'] as const)('preserves every unmatched brace alternative in %s globbing', async mode => {
-    const options = { cwd: source, nonull: true };
-    const pattern = 'missing/*.{node,js}';
-    const files = mode === 'sync' ? glob.sync(pattern, options) : await globAsync(pattern, options);
-    expect(files.sort()).toEqual(['missing/*.js', 'missing/*.node']);
-  });
-
   it('retains minimatch preprocessing amplification limits', () => {
-    // minimatch11.0.5 rejects the expansion instead of returning a truncated
+    // minimatch 11.0.5 rejects the expansion instead of returning a truncated
     // pattern set. A RangeError is the intended fail-closed security boundary.
-    expect(() => new glob.GlobSync(`pre/${'**/../a/b/'.repeat(6)}file`, {
-      cwd: source,
-      noprocess: true,
+    expect(() => new minimatchModule.Minimatch(`pre/${'**/../a/b/'.repeat(6)}file`, {
       optimizationLevel: 2,
       braceExpandMax: 4,
     })).toThrowError(new RangeError("optimizationLevel 2: too many patterns from '**/..'"));

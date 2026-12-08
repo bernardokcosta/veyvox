@@ -8,12 +8,17 @@ import { App } from './App';
 import i18n, { initI18n } from './i18n';
 import './styles/globals.css';
 import { initializeInterfaceScale } from './platform/interfaceScale';
+import { installAndroidFilePicker } from './platform/androidFilePicker';
 import { waitForEmojiShortcodeNames } from './utils/emojiShortcodes';
 import { recordDiagnostic } from './utils/diagnostics';
 import { diagnosticError } from '@veyvox/shared/src/diagnostics';
 
 const stopInterfaceScale = initializeInterfaceScale();
-if (import.meta.hot) import.meta.hot.dispose(stopInterfaceScale);
+const stopAndroidFilePicker = installAndroidFilePicker();
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  stopInterfaceScale();
+  stopAndroidFilePicker();
+});
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
