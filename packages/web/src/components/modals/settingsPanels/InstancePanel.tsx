@@ -10,9 +10,10 @@ import { RegistrationPanel } from '../instanceSettingsPanels/RegistrationPanel';
 import { StreamingPanel } from '../instanceSettingsPanels/StreamingPanel';
 import { StoragePanel } from '../instanceSettingsPanels/StoragePanel';
 import { UsersPanel } from '../instanceSettingsPanels/UsersPanel';
+import { GamesPanel } from '../instanceSettingsPanels/GamesPanel';
 import { UpdatesPanel } from '../instanceSettingsPanels/UpdatesPanel';
 
-type SubTab = 'general' | 'registration' | 'streaming' | 'storage' | 'users' | 'updates';
+type SubTab = 'general' | 'registration' | 'streaming' | 'storage' | 'users' | 'games' | 'updates';
 
 export function InstancePanel() {
   const { t } = useTranslation(['settings']);
@@ -27,6 +28,7 @@ export function InstancePanel() {
     { id: 'streaming', label: t('settings:instance.tabs.streaming') },
     { id: 'storage', label: t('settings:instance.tabs.storage') },
     { id: 'users', label: t('settings:instance.tabs.users') },
+    { id: 'games', label: t('settings:instance.tabs.games') },
     { id: 'updates', label: t('settings:instance.tabs.updates'), badgeDot: updateBadge },
   ], [updateBadge, t]);
 
@@ -53,6 +55,7 @@ export function InstancePanel() {
       {subTab === 'streaming' && <StreamingPanel />}
       {subTab === 'storage' && <StoragePanel />}
       {subTab === 'users' && <UsersPanel />}
+      {subTab === 'games' && <GamesPanel />}
       {subTab === 'updates' && <UpdatesPanel />}
     </div>
   );

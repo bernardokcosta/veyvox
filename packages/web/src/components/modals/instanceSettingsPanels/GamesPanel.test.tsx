@@ -1,0 +1,184 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { InstalledGameInfo } from '@veyvox/shared/src/games';
+
+vi.mock('../../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
+
+import { api } from '../../../api/client';
+import { useAuthStore } from '../../../stores/authStore';
+import { useUIStore } from '../../../stores/uiStore';
+import { GamesPanel } from './GamesPanel';
+
+function makeGame(over: Partial<InstalledGameInfo> = {}): InstalledGameInfo {
+  return {
+    id: 'juno',
+    manifestUrl: 'https://example.com/juno/manifest.json',
+    name: 'Juno',
+    version: '1.0.0',
+    description: 'Fast-paced card game for voice channels.',
+    author: 'Veyvox',
+    license: 'AGPL-3.0-only',
+    homepage: 'https://example.com/juno',
+    minPlayers: 2,
+    maxPlayers: 10,
+    capabilities: { ranking: true, bots: true },
+    autoUpdate: true,
+    enabledByDefault: true,
+    status: 'installed',
+    lastError: null,
+    installedAt: '2026-12-09T00:00:00.000Z',
+    updatedAt: '2026-12-09T00:00:00.000Z',
+    lastCheckedAt: '2026-12-09T00:00:00.000Z',
+    hasIcon: true,
+    hasCover: true,
+    ...over,
+  };
+}
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+  useAuthStore.setState({ sessionRevision: 1 });
+  useUIStore.setState({ toasts: [] });
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('GamesPanel', () => {
+  it('lists installed games with metadata, status pill, and error details', async () => {
+    const juno = makeGame();
+    const broken = makeGame({
+      id: 'chess',
+      name: 'Chess',
+      version: '0.2.0',
+      author: 'Community',
+      manifestUrl: 'https://example.com/chess/manifest.json',
+      status: 'error',
+      lastError: 'SHA-256 mismatch',
+      autoUpdate: false,
+      enabledByDefault: false,
+      hasIcon: false,
+    });
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [juno, broken] });
+
+    render(<GamesPanel />);
+
+    expect(await screen.findByText('Juno')).toBeInTheDocument();
+    expect(screen.getByText('v1.0.0')).toBeInTheDocument();
+    expect(screen.getByText('https://example.com/juno/manifest.json')).toBeInTheDocument();
+    expect(screen.getByText('Installed')).toBeInTheDocument();
+
+    expect(screen.getByText('Chess')).toBeInTheDocument();
+    expect(screen.getByText('v0.2.0')).toBeInTheDocument();
+    expect(screen.getByText('Error')).toBeInTheDocument();
+    expect(screen.getByText('SHA-256 mismatch')).toBeInTheDocument();
+    expect(screen.getByText(/execute code on this server/i)).toBeInTheDocument();
+  });
+
+  it('shows an empty state when no games are installed', async () => {
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [] });
+
+    render(<GamesPanel />);
+
+    expect(await screen.findByText('No games installed yet.')).toBeInTheDocument();
+  });
+
+  it('installs a game by manifest URL and appends it to the list', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [] });
+    const installed = makeGame({
+      id: 'poker',
+      name: 'Poker',
+      version: '1.2.3',
+      manifestUrl: 'https://games.example.com/poker/manifest.json',
+    });
+    const installSpy = vi.spyOn(api.adminGames, 'install').mockResolvedValue({ game: installed });
+
+    render(<GamesPanel />);
+    await screen.findByText('No games installed yet.');
+
+    const input = screen.getByLabelText('Manifest URL');
+    await user.type(input, 'https://games.example.com/poker/manifest.json');
+    await user.click(screen.getByRole('button', { name: 'Install game' }));
+
+    await waitFor(() => {
+      expect(installSpy).toHaveBeenCalledWith('https://games.example.com/poker/manifest.json');
+    });
+    expect(await screen.findByText('Poker')).toBeInTheDocument();
+    expect(screen.getByText('v1.2.3')).toBeInTheDocument();
+    expect(input).toHaveValue('');
+  });
+
+  it('triggers manual update and refreshes the game version', async () => {
+    const user = userEvent.setup();
+    const juno = makeGame({ version: '1.0.0' });
+    const updatedJuno = makeGame({ version: '1.1.0' });
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [juno] });
+    const updateSpy = vi.spyOn(api.adminGames, 'update').mockResolvedValue({ game: updatedJuno });
+
+    render(<GamesPanel />);
+    await screen.findByText('Juno');
+
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledWith('juno');
+    });
+    expect(await screen.findByText('v1.1.0')).toBeInTheDocument();
+  });
+
+  it('toggles autoUpdate and enabledByDefault via updateSettings', async () => {
+    const user = userEvent.setup();
+    const juno = makeGame({ autoUpdate: true, enabledByDefault: false });
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [juno] });
+    const settingsSpy = vi
+      .spyOn(api.adminGames, 'updateSettings')
+      .mockResolvedValueOnce({ game: makeGame({ autoUpdate: false, enabledByDefault: false }) })
+      .mockResolvedValueOnce({ game: makeGame({ autoUpdate: false, enabledByDefault: true }) });
+
+    render(<GamesPanel />);
+    await screen.findByText('Juno');
+
+    const autoUpdateSwitch = screen.getByRole('switch', { name: 'Auto-update for Juno' });
+    const defaultSwitch = screen.getByRole('switch', { name: 'Enabled by default in new spaces for Juno' });
+
+    expect(autoUpdateSwitch).toHaveAttribute('aria-checked', 'true');
+    expect(defaultSwitch).toHaveAttribute('aria-checked', 'false');
+
+    await user.click(autoUpdateSwitch);
+    await waitFor(() => {
+      expect(settingsSpy).toHaveBeenNthCalledWith(1, 'juno', { autoUpdate: false });
+    });
+    expect(autoUpdateSwitch).toHaveAttribute('aria-checked', 'false');
+
+    await user.click(defaultSwitch);
+    await waitFor(() => {
+      expect(settingsSpy).toHaveBeenNthCalledWith(2, 'juno', { enabledByDefault: true });
+    });
+    expect(defaultSwitch).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('requires confirmation before removing a game', async () => {
+    const user = userEvent.setup();
+    const juno = makeGame();
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [juno] });
+    const removeSpy = vi.spyOn(api.adminGames, 'remove').mockResolvedValue(undefined);
+
+    render(<GamesPanel />);
+    await screen.findByText('Juno');
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(removeSpy).not.toHaveBeenCalled();
+    expect(screen.getByText('Remove Juno?')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Remove game' }));
+    await waitFor(() => {
+      expect(removeSpy).toHaveBeenCalledWith('juno');
+    });
+    await waitFor(() => {
+      expect(screen.queryByText('Juno')).not.toBeInTheDocument();
+    });
+  });
+});

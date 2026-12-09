@@ -465,6 +465,52 @@
       "confirm": "Excluir usuário"
     }
   },
+  "games": {
+    "title": "Jogos",
+    "description": "Instale e gerencie plugins de jogos de canal de voz disponíveis nesta instância.",
+    "add": {
+      "title": "Adicionar jogo",
+      "manifestLabel": "URL do manifesto",
+      "manifestPlaceholder": "https://exemplo.com/jogo/manifest.json",
+      "submit": "Instalar jogo",
+      "installing": "Instalando…",
+      "trustNotice": "Plugins de jogos executam código neste servidor. Instale apenas manifestos de fontes confiáveis.",
+      "installedToast": "{{name}} instalado",
+      "invalidUrl": "Informe uma URL de manifesto http ou https válida."
+    },
+    "list": {
+      "heading": "Jogos instalados",
+      "empty": "Nenhum jogo instalado ainda.",
+      "emptyHint": "Cole acima a URL de um arquivo manifest.json para instalar seu primeiro plugin de jogo.",
+      "loadFailed": "Falha ao carregar os jogos instalados.",
+      "byAuthor": "por {{author}}",
+      "playersRange": "{{min}}–{{max}} jogadores"
+    },
+    "status": {
+      "installed": "Instalado",
+      "installing": "Instalando",
+      "error": "Erro"
+    },
+    "toggles": {
+      "autoUpdate": "Atualização automática",
+      "autoUpdateAria": "Atualização automática para {{name}}",
+      "enabledByDefault": "Ativado por padrão em novos espaços",
+      "enabledByDefaultAria": "Ativado por padrão em novos espaços para {{name}}"
+    },
+    "actions": {
+      "update": "Atualizar",
+      "updating": "Atualizando…",
+      "updatedToast": "{{name}} atualizado para v{{version}}",
+      "upToDateToast": "{{name}} já está na versão mais recente (v{{version}})",
+      "remove": "Remover",
+      "removedToast": "{{name}} removido"
+    },
+    "removeDialog": {
+      "title": "Remover {{name}}?",
+      "description": "Isso desinstala {{name}} desta instância e o desativa em todos os espaços. Os rankings existentes são mantidos.",
+      "confirm": "Remover jogo"
+    }
+  },
   "mobile": {
     "title": "Instância",
     "sections": {
@@ -472,6 +518,7 @@
       "registration": "Cadastro",
       "streaming": "Transmissão",
       "storage": "Armazenamento",
+      "games": "Jogos",
       "updates": "Atualizações",
       "users": "Usuários"
     }

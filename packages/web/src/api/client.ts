@@ -3,7 +3,13 @@ import type { PersonalSticker, StickerPackSummary, StickerPackDetail, StickerPac
 import type { SoundboardDocument, SoundboardSettings, SoundboardSound } from '@veyvox/shared/src/soundboard';
 import type { GameIconUpload } from '@veyvox/shared/src/gameIcons';
 import type { JunoCommand, JunoSnapshot, JunoRankingPage } from '@veyvox/shared/src/juno';
-import type { AvailableGameInfo, GameRankingPage, GameRoomSummary } from '@veyvox/shared/src/games';
+import type {
+  AvailableGameInfo,
+  GameRankingPage,
+  GameRoomSummary,
+  InstalledGameInfo,
+  SpaceGameInfo,
+} from '@veyvox/shared/src/games';
 import { isErrorCode, type ErrorCode, type ErrorDetails } from '@veyvox/shared/src/errors';
 import i18n from '../i18n';
 import { isRateLimitScope, parseRetryAfterSeconds, type RateLimitScope } from '@veyvox/shared/src/retryAfter';
@@ -478,6 +484,19 @@ export class VeyvoxApiClient {
     commandRoom: (channelId: string, gameId: string, roomId: string, body?: unknown, query?: Record<string, string>) => Promise<unknown>;
     ranking: (spaceId: string, gameId: string, query?: Record<string, string>) => Promise<GameRankingPage>;
   };
+
+  readonly adminGames: {
+    list: () => Promise<{ games: InstalledGameInfo[] }>;
+    install: (manifestUrl: string) => Promise<{ game: InstalledGameInfo }>;
+    updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean }) => Promise<{ game: InstalledGameInfo }>;
+    update: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
+    remove: (gameId: string) => Promise<void>;
+  };
+
+  readonly spaceGames: {
+    list: (spaceId: string) => Promise<{ games: SpaceGameInfo[] }>;
+    setEnabled: (spaceId: string, gameId: string, enabled: boolean) => Promise<{ game: SpaceGameInfo }>;
+  };
   soundboard: {
     list: (spaceId: string) => Promise<SoundboardDocument>;
     settings: (spaceId: string, data: SoundboardSettings) => Promise<SoundboardSettings>;
@@ -693,6 +712,29 @@ export class VeyvoxApiClient {
         request<GameRankingPage>(
           'GET',
           `/spaces/${encodeURIComponent(spaceId)}/games/${encodeURIComponent(gameId)}/ranking${buildQuery(query)}`,
+        ),
+    };
+    this.adminGames = {
+      list: () => request<{ games: InstalledGameInfo[] }>('GET', '/admin/games'),
+      install: (manifestUrl) =>
+        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl }),
+      updateSettings: (gameId, patch) =>
+        request<{ game: InstalledGameInfo }>('PATCH', `/admin/games/${encodeURIComponent(gameId)}`, patch),
+      update: (gameId) =>
+        request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/update`),
+      remove: (gameId) =>
+        send('DELETE', `/admin/games/${encodeURIComponent(gameId)}`, undefined, true, async (response) => {
+          void response.body?.cancel().catch(() => {});
+        }),
+    };
+    this.spaceGames = {
+      list: (spaceId) =>
+        request<{ games: SpaceGameInfo[] }>('GET', `/spaces/${encodeURIComponent(spaceId)}/games`),
+      setEnabled: (spaceId, gameId, enabled) =>
+        request<{ game: SpaceGameInfo }>(
+          'PATCH',
+          `/spaces/${encodeURIComponent(spaceId)}/games/${encodeURIComponent(gameId)}`,
+          { enabled },
         ),
     };
     this.soundboard = {
