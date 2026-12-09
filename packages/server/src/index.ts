@@ -19,6 +19,7 @@ import { stickerLibraryRoutes } from './routes/stickerLibrary.js';
 import { stickerRoutes } from './routes/stickers.js';
 import { soundboardRoutes } from './routes/soundboard.js';
 import { junoRoutes } from './routes/juno.js';
+import { gamesRoutes } from './routes/games.js';
 import { stickerStoreRoutes } from './routes/stickerStore.js';
 import { gameIconRoutes } from './routes/gameIcons.js';
 import { uploadRoutes } from './routes/uploads.js';
@@ -187,7 +188,8 @@ async function main(): Promise<void> {
   app.addHook('onSend', async (_request, reply, payload) => {
     // A route that has already set its own policy is asserting something
     // stricter about its own response than the app policy can. routes/uploads.ts
-    // sandboxes served user files under `default-src 'none'`; overwriting that
+    // sandboxes served user files under `default-src 'none'`, and routes/games.ts
+    // sets a dedicated sandboxed CSP for versioned game assets; overwriting that
     // with the app policy would widen it. The guard and the header below now
     // carry the same name, which is why this reads as a plain "first writer
     // wins" rather than as two competing headers.
@@ -237,6 +239,7 @@ async function main(): Promise<void> {
   await app.register(stickerRoutes);
   await app.register(soundboardRoutes);
   await app.register(junoRoutes);
+  await app.register(gamesRoutes);
   await app.register(stickerStoreRoutes);
   await app.register(gameIconRoutes);
   await app.register(filesRoutes);

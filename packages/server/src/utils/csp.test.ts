@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildCspDirectives, buildCspHeaderValue, EMBED_FRAME_ORIGINS } from './csp.js';
+import { buildCspDirectives, buildCspHeaderValue, buildGameAssetCsp, EMBED_FRAME_ORIGINS } from './csp.js';
 
 const directivesOf = (input: Parameters<typeof buildCspDirectives>[0]) =>
   buildCspDirectives(input);
@@ -35,14 +35,15 @@ describe('buildCspDirectives', () => {
     expect(d['worker-src']).toContain("'self'");
   });
 
-  it('allows the three embed providers to be framed and nothing else', () => {
+  it("allows 'self' and the three embed providers to be framed and nothing else", () => {
     const d = directivesOf({});
     expect(d['frame-src']).toEqual([
+      "'self'",
       'https://www.youtube-nocookie.com',
       'https://player.vimeo.com',
       'https://open.spotify.com',
     ]);
-    expect(EMBED_FRAME_ORIGINS).toEqual(d['frame-src']);
+    expect(d['frame-src']).toEqual(["'self'", ...EMBED_FRAME_ORIGINS]);
   });
 
   it('keeps content origins broad, because the content is arbitrary', () => {
@@ -105,5 +106,34 @@ describe('buildCspHeaderValue', () => {
       expect(segment.trim()).not.toBe('');
       expect(segment.split(' ').length).toBeGreaterThan(1);
     }
+  });
+});
+
+describe('buildGameAssetCsp', () => {
+  it('emits explicit origin for asset loading, blocks network connect-src, and allows framing by self', () => {
+    const csp = buildGameAssetCsp('https://chat.example.com/some/path');
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("script-src https://chat.example.com 'wasm-unsafe-eval'");
+    expect(csp).toContain("style-src https://chat.example.com 'unsafe-inline'");
+    expect(csp).toContain('img-src https://chat.example.com data: blob:');
+    expect(csp).toContain('media-src https://chat.example.com data: blob:');
+    expect(csp).toContain('font-src https://chat.example.com data:');
+    expect(csp).toContain("connect-src 'none'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain('base-uri https://chat.example.com');
+    expect(csp).toContain("form-action 'none'");
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).not.toContain('/some/path');
+    expect(csp).not.toContain('\n');
+  });
+
+  it('rejects non-http(s) or malformed origins without header injection', () => {
+    const csp = buildGameAssetCsp('javascript:alert(1); script-src *');
+    expect(csp).toContain("script-src 'none'");
+    expect(csp).toContain("base-uri 'none'");
+    expect(csp).toContain("connect-src 'none'");
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).not.toContain('javascript:');
+    expect(csp).not.toContain('script-src *');
   });
 });
