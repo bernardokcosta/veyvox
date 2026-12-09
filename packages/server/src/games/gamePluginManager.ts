@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { and, asc, eq } from 'drizzle-orm';
 import {
   compareSemver,
+  GAME_ID_PATTERN,
   validateGameManifest,
   type AvailableGameInfo,
   type GameCapabilities,
@@ -585,7 +586,11 @@ export class GamePluginManager {
 
     this.db.delete(schema.installedGames).where(eq(schema.installedGames.id, gameId)).run();
 
-    const gameDir = path.join(this.dataDir, gameId);
+    const baseRoot = path.resolve(this.dataDir);
+    const gameDir = path.resolve(baseRoot, row.id);
+    if (!GAME_ID_PATTERN.test(row.id) || !gameDir.startsWith(baseRoot + path.sep)) {
+      throw new GamePluginError('game_not_found', 'Invalid game directory', 400);
+    }
     await fs.rm(gameDir, { recursive: true, force: true });
   }
 
