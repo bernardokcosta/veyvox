@@ -226,6 +226,9 @@ const version = readPackageVersion();
  */
 const passwordHashCost = process.env.NODE_ENV === 'test' ? 4 : 12;
 
+const dbPath = env('DB_PATH', resolve(__dirname, '../../../data/backspace.db'));
+const dataDir = dirname(dbPath);
+
 export const config = {
   port: envInt('PORT', 3000),
   host: env('HOST', '0.0.0.0'),
@@ -251,10 +254,19 @@ export const config = {
   tusUploadDir: resolve(env('UPLOAD_DIR', resolve(__dirname, '../../../data/uploads')), '.tus'),
   tusExpirationMs: envInt('TUS_EXPIRATION_HOURS', 24) * 60 * 60 * 1000,
   tusStragglerSweepMs: envInt('TUS_STRAGGLER_SWEEP_HOURS', 48) * 60 * 60 * 1000,
-  dbPath: env('DB_PATH', resolve(__dirname, '../../../data/backspace.db')),
+  dbPath,
   maxUploadSize: envInt('MAX_UPLOAD_SIZE', 104857600),
   maxStickerSize: envInt('MAX_STICKER_SIZE', 5242880),
   registrationOpen: envBool('REGISTRATION_OPEN', true),
+
+  games: {
+    dataDir: process.env.GAMES_DATA_DIR || resolve(dataDir, 'games'),
+    defaultJunoManifestUrl:
+      process.env.DEFAULT_JUNO_MANIFEST_URL ??
+      'https://raw.githubusercontent.com/bernardokcosta/Juno/main/manifest.json',
+    autoUpdateIntervalMs: Number(process.env.GAMES_AUTO_UPDATE_INTERVAL_MS) || 6 * 60 * 60 * 1000,
+    allowLoopbackDev: process.env.NODE_ENV !== 'production',
+  },
 
   updates: {
     /**

@@ -1,0 +1,544 @@
+import { createHash } from 'node:crypto';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { eq } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GameManifest } from '@veyvox/shared/src/games.js';
+import * as schema from '../db/schema.js';
+import { createJunoTestDb, seedJunoTestDb } from './junoTestDb.js';
+import { GamePluginError } from './pluginTypes.js';
+import { GamePluginManager } from './gamePluginManager.js';
+
+interface TarEntrySpec {
+  name: string;
+  content?: Buffer | string;
+  typeflag?: string;
+}
+
+function writeOctal(target: Buffer, offset: number, length: number, value: number): void {
+  const encoded = value.toString(8).padStart(length - 1, '0');
+  target.write(encoded, offset, length - 1, 'ascii');
+  target[offset + length - 1] = 0;
+}
+
+function buildTarHeader(spec: { name: string; size: number; typeflag: string }): Buffer {
+  const header = Buffer.alloc(512, 0);
+  header.write(spec.name, 0, 100, 'utf8');
+  writeOctal(header, 100, 8, spec.typeflag === '5' ? 0o755 : 0o644);
+  writeOctal(header, 108, 8, 0);
+  writeOctal(header, 116, 8, 0);
+  writeOctal(header, 124, 12, spec.size);
+  writeOctal(header, 136, 12, Math.floor(Date.now() / 1000));
+  header.fill(0x20, 148, 156);
+  header.write(spec.typeflag, 156, 1, 'ascii');
+  header.write('ustar\0', 257, 6, 'ascii');
+  header.write('00', 263, 2, 'ascii');
+
+  let checksum = 0;
+  for (let i = 0; i < 512; i += 1) {
+    checksum += header[i]!;
+  }
+  const chksumStr = checksum.toString(8).padStart(6, '0');
+  header.write(chksumStr, 148, 6, 'ascii');
+  header[154] = 0;
+  header[155] = 0x20;
+  return header;
+}
+
+function buildTarGz(entries: TarEntrySpec[]): Buffer {
+  const chunks: Buffer[] = [];
+  for (const entry of entries) {
+    const content =
+      entry.content === undefined
+        ? Buffer.alloc(0)
+        : Buffer.isBuffer(entry.content)
+          ? entry.content
+          : Buffer.from(entry.content, 'utf8');
+    const typeflag = entry.typeflag ?? '0';
+    chunks.push(
+      buildTarHeader({
+        name: entry.name,
+        size: content.byteLength,
+        typeflag,
+      }),
+    );
+    if (content.byteLength > 0) {
+      chunks.push(content);
+      const pad = (512 - (content.byteLength % 512)) % 512;
+      if (pad > 0) chunks.push(Buffer.alloc(pad, 0));
+    }
+  }
+  chunks.push(Buffer.alloc(1024, 0));
+  return gzipSync(Buffer.concat(chunks));
+}
+
+function sha256Hex(buffer: Buffer): string {
+  return createHash('sha256').update(buffer).digest('hex');
+}
+
+function buildTestPluginSource(versionLabel: string): string {
+  return `
+export function createGamePlugin(host) {
+  const rooms = new Map();
+  let counter = 0;
+  let disposed = false;
+
+  return {
+    createRoom(channelId, userId, body) {
+      counter += 1;
+      const roomId = '${versionLabel}-room-' + counter;
+      const room = {
+        roomId,
+        channelId,
+        hostId: userId,
+        version: host.version,
+        label: '${versionLabel}',
+        moves: [],
+        initialBody: body ?? null,
+      };
+      rooms.set(roomId, room);
+      host.notifyChannel(channelId, roomId, true);
+      return { roomId, result: { ...room } };
+    },
+    getState(roomId, channelId, userId) {
+      const room = rooms.get(roomId);
+      if (!room || room.channelId !== channelId) {
+        return null;
+      }
+      return { ...room, viewerId: userId, disposed };
+    },
+    handleCommand(roomId, channelId, userId, body) {
+      const room = rooms.get(roomId);
+      if (!room || room.channelId !== channelId) {
+        return { ok: false, reason: 'missing' };
+      }
+      if (body && typeof body === 'object' && body.type === 'close') {
+        rooms.delete(roomId);
+        host.notifyChannel(channelId, roomId, true);
+        return { ok: true, closed: true, version: host.version };
+      }
+      room.moves.push({ userId, body });
+      host.notifyChannel(channelId, roomId, false);
+      return { ok: true, version: host.version, moves: room.moves.length };
+    },
+    listRooms(channelId) {
+      const result = [];
+      for (const room of rooms.values()) {
+        if (room.channelId === channelId) {
+          result.push({
+            roomId: room.roomId,
+            gameId: host.gameId,
+            version: host.version,
+            phase: 'lobby',
+            playerCount: 1,
+            maxPlayers: 6,
+            hostId: room.hostId,
+            hostName: room.hostId,
+          });
+        }
+      }
+      return result;
+    },
+    hasActiveRooms() {
+      return rooms.size > 0;
+    },
+    tick() {},
+    dispose() {
+      disposed = true;
+      rooms.clear();
+    },
+  };
+}
+`;
+}
+
+function createBundleAndManifest(
+  baseUrl: string,
+  version: string,
+  id = 'demo-game',
+): { bundle: Buffer; manifest: GameManifest } {
+  const bundle = buildTarGz([
+    { name: 'server.mjs', content: buildTestPluginSource(`v${version}`) },
+    { name: 'web/', typeflag: '5' },
+    { name: 'web/index.html', content: `<!doctype html><h1>Demo ${version}</h1>` },
+    { name: 'web/icon.png', content: Buffer.from(`icon-${version}`) },
+    { name: 'web/cover.png', content: Buffer.from(`cover-${version}`) },
+  ]);
+
+  const manifest: GameManifest = {
+    schemaVersion: 1,
+    id,
+    name: `Demo Game ${version}`,
+    version,
+    description: `Demo game version ${version}`,
+    author: 'Veyvox Test',
+    license: 'MIT',
+    minPlayers: 2,
+    maxPlayers: 6,
+    capabilities: { ranking: true, bots: true },
+    bundle: {
+      url: `${baseUrl}/bundles/${id}-${version}.tar.gz`,
+      sha256: sha256Hex(bundle),
+      sizeBytes: bundle.byteLength,
+    },
+    entry: {
+      server: 'server.mjs',
+      client: 'web/index.html',
+      icon: 'web/icon.png',
+      cover: 'web/cover.png',
+    },
+  };
+
+  return { bundle, manifest };
+}
+
+async function exists(targetPath: string): Promise<boolean> {
+  try {
+    await fs.access(targetPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+describe('GamePluginManager', () => {
+  let tmpDir: string;
+  let dbFixture: ReturnType<typeof createJunoTestDb>;
+  let server: http.Server;
+  let baseUrl: string;
+  let currentManifest: GameManifest | null;
+  let currentEtag: string;
+  let bundles: Map<string, Buffer>;
+  let notifyChannel: ReturnType<
+    typeof vi.fn<(channelId: string, gameId: string, roomId: string, roomListChanged?: boolean) => void>
+  >;
+  let managers: GamePluginManager[];
+
+  beforeEach(async () => {
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'veyvox-gpm-test-'));
+    dbFixture = createJunoTestDb();
+    seedJunoTestDb(dbFixture.db);
+    dbFixture.db
+      .insert(schema.instanceSettings)
+      .values({ id: 1, defaultGamesSeeded: 0, updatedAt: Date.now() })
+      .run();
+
+    currentManifest = null;
+    currentEtag = '"etag-1"';
+    bundles = new Map();
+    notifyChannel = vi.fn<(channelId: string, gameId: string, roomId: string, roomListChanged?: boolean) => void>();
+    managers = [];
+
+    server = http.createServer((req, res) => {
+      const pathname = req.url ? new URL(req.url, 'http://127.0.0.1').pathname : '';
+      if (pathname === '/manifest.json') {
+        if (!currentManifest) {
+          res.writeHead(404);
+          res.end('Not found');
+          return;
+        }
+        if (req.headers['if-none-match'] === currentEtag) {
+          res.writeHead(304);
+          res.end();
+          return;
+        }
+        res.writeHead(200, {
+          'Content-Type': 'application/json',
+          ETag: currentEtag,
+        });
+        res.end(JSON.stringify(currentManifest));
+        return;
+      }
+
+      if (req.url?.startsWith('/bundles/')) {
+        const key = req.url.slice('/bundles/'.length);
+        const data = bundles.get(key);
+        if (!data) {
+          res.writeHead(404);
+          res.end('Bundle not found');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/gzip' });
+        res.end(data);
+        return;
+      }
+
+      res.writeHead(404);
+      res.end('Not found');
+    });
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const addr = server.address() as AddressInfo;
+    baseUrl = `http://127.0.0.1:${addr.port}`;
+  });
+
+  afterEach(async () => {
+    for (const manager of managers) {
+      manager.dispose();
+    }
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+    });
+    dbFixture.sqlite.close();
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  });
+
+  function createManager(overrides?: { defaultJunoManifestUrl?: string; autoUpdateIntervalMs?: number }) {
+    const manager = new GamePluginManager({
+      dataDir: path.join(tmpDir, 'games'),
+      defaultJunoManifestUrl: overrides?.defaultJunoManifestUrl ?? '',
+      autoUpdateIntervalMs: overrides?.autoUpdateIntervalMs ?? 60 * 60 * 1000,
+      allowLoopbackDev: true,
+      getChannelSpaceId: (channelId) => (channelId === 'voice' ? 'space' : null),
+      isUserInVoice: () => true,
+      notifyChannel,
+      log: {
+        info: () => {},
+        warn: () => {},
+        error: () => {},
+      },
+      db: dbFixture.db,
+    });
+    managers.push(manager);
+    return manager;
+  }
+
+  it('installs v1.0.0 from manifest, creates a room, reads state, runs commands, and resolves assets safely', async () => {
+    const v1 = createBundleAndManifest(baseUrl, '1.0.0');
+    currentManifest = v1.manifest;
+    bundles.set('demo-game-1.0.0.tar.gz', v1.bundle);
+
+    const manager = createManager();
+    await manager.boot();
+
+    const installed = await manager.installFromManifest(`${baseUrl}/manifest.json`);
+    expect(installed.id).toBe('demo-game');
+    expect(installed.version).toBe('1.0.0');
+    expect(installed.status).toBe('installed');
+    expect(installed.lastError).toBeNull();
+    expect(installed.hasIcon).toBe(true);
+    expect(installed.hasCover).toBe(true);
+
+    const created = await manager.createRoom('voice', 'demo-game', 'a', { mode: 'classic' }, {});
+    expect(created.version).toBe('1.0.0');
+    expect(created.roomId).toBe('v1.0.0-room-1');
+
+    const state = manager.readRoom('voice', 'demo-game', created.roomId, 'a', {}) as {
+      label: string;
+      viewerId: string;
+    };
+    expect(state.label).toBe('v1.0.0');
+    expect(state.viewerId).toBe('a');
+
+    const cmdResult = manager.commandRoom(
+      'voice',
+      'demo-game',
+      created.roomId,
+      'a',
+      { type: 'move', card: 7 },
+      {},
+    ) as { ok: boolean; version: string; moves: number };
+    expect(cmdResult).toEqual({ ok: true, version: '1.0.0', moves: 1 });
+
+    const rooms = manager.listChannelRooms('voice');
+    expect(rooms).toHaveLength(1);
+    expect(rooms[0]?.roomId).toBe('v1.0.0-room-1');
+    expect(rooms[0]?.version).toBe('1.0.0');
+
+    const indexAsset = manager.resolveAssetPath('demo-game', '1.0.0', 'index.html');
+    expect(indexAsset).not.toBeNull();
+    expect(await fs.readFile(indexAsset!, 'utf8')).toContain('Demo 1.0.0');
+
+    expect(manager.resolveAssetPath('demo-game', '1.0.0', '../server.mjs')).toBeNull();
+    expect(manager.resolveAssetPath('demo-game', '1.0.0', '/etc/passwd')).toBeNull();
+    expect(manager.resolveAssetPath('demo-game', '9.9.9', 'index.html')).toBeNull();
+
+    // Reject duplicate install with different manifest URL for same gameId
+    await expect(
+      manager.installFromManifest(`${baseUrl}/manifest.json?alt=1`),
+    ).rejects.toMatchObject({ code: 'game_already_installed' });
+  });
+
+  it('drains v1.0.0 across live update to v1.1.0 and removes v1.0.0 from disk once its room closes', async () => {
+    const v1 = createBundleAndManifest(baseUrl, '1.0.0');
+    currentManifest = v1.manifest;
+    bundles.set('demo-game-1.0.0.tar.gz', v1.bundle);
+
+    const manager = createManager();
+    await manager.boot();
+    await manager.installFromManifest(`${baseUrl}/manifest.json`);
+
+    const roomV1 = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(roomV1.version).toBe('1.0.0');
+
+    // Publish v1.1.0
+    const v11 = createBundleAndManifest(baseUrl, '1.1.0');
+    currentManifest = v11.manifest;
+    currentEtag = '"etag-2"';
+    bundles.set('demo-game-1.1.0.tar.gz', v11.bundle);
+
+    const updated = await manager.updateGame('demo-game');
+    expect(updated.version).toBe('1.1.0');
+    expect(updated.status).toBe('installed');
+
+    // New room uses v1.1.0
+    const roomV11 = await manager.createRoom('voice', 'demo-game', 'b', {}, {});
+    expect(roomV11.version).toBe('1.1.0');
+    expect(roomV11.roomId).toBe('v1.1.0-room-1');
+
+    // Existing v1.0.0 room still accepts commands and resolves v1.0.0 assets
+    const v1Cmd = manager.commandRoom('voice', 'demo-game', roomV1.roomId, 'a', { type: 'move' }, {}) as {
+      ok: boolean;
+      version: string;
+    };
+    expect(v1Cmd).toMatchObject({ ok: true, version: '1.0.0' });
+
+    const v1Asset = manager.resolveAssetPath('demo-game', '1.0.0', 'index.html');
+    const v11Asset = manager.resolveAssetPath('demo-game', '1.1.0', 'index.html');
+    expect(v1Asset).not.toBeNull();
+    expect(v11Asset).not.toBeNull();
+    expect(await fs.readFile(v1Asset!, 'utf8')).toContain('Demo 1.0.0');
+    expect(await fs.readFile(v11Asset!, 'utf8')).toContain('Demo 1.1.0');
+
+    // Both rooms appear in listChannelRooms
+    expect(manager.listChannelRooms('voice').map((r) => `${r.roomId}@${r.version}`).sort()).toEqual([
+      'v1.0.0-room-1@1.0.0',
+      'v1.1.0-room-1@1.1.0',
+    ]);
+
+    const v1Dir = path.join(tmpDir, 'games', 'demo-game', '1.0.0');
+    expect(await exists(v1Dir)).toBe(true);
+
+    // Close the v1.0.0 room, then tick() to drain v1.0.0
+    manager.commandRoom('voice', 'demo-game', roomV1.roomId, 'a', { type: 'close' }, {});
+    manager.tick();
+    await manager.flushCleanups();
+
+    // v1.0.0 is now disposed and removed from disk; v1.1.0 continues working
+    expect(manager.resolveAssetPath('demo-game', '1.0.0', 'index.html')).toBeNull();
+    expect(await exists(v1Dir)).toBe(false);
+    expect(manager.resolveAssetPath('demo-game', '1.1.0', 'index.html')).not.toBeNull();
+    expect(manager.listChannelRooms('voice')).toHaveLength(1);
+    expect(manager.listChannelRooms('voice')[0]?.version).toBe('1.1.0');
+  });
+
+  it('boots cleanly when default Juno manifest URL is unreachable and never re-seeds after removal', async () => {
+    // Point to a closed/unreachable port or 404 URL
+    const unreachableUrl = `${baseUrl}/nonexistent-juno-manifest.json`;
+    const manager = createManager({ defaultJunoManifestUrl: unreachableUrl });
+
+    await expect(manager.boot()).resolves.toBeUndefined();
+
+    const settings = dbFixture.db
+      .select()
+      .from(schema.instanceSettings)
+      .where(eq(schema.instanceSettings.id, 1))
+      .get();
+    expect(settings?.defaultGamesSeeded).toBe(1);
+
+    const installed = manager.listInstalledGames();
+    expect(installed).toHaveLength(1);
+    expect(installed[0]?.id).toBe('juno');
+    expect(installed[0]?.status).toBe('error');
+    expect(installed[0]?.lastError).toBeTruthy();
+
+    // Remove the game; a subsequent boot must NOT re-seed it
+    await manager.removeGame('juno');
+    expect(manager.listInstalledGames()).toHaveLength(0);
+    manager.dispose();
+
+    const secondManager = createManager({ defaultJunoManifestUrl: unreachableUrl });
+    await secondManager.boot();
+    expect(secondManager.listInstalledGames()).toHaveLength(0);
+  });
+
+  it('inherits space enablement from enabledByDefault and applies per-space overrides', async () => {
+    const v1 = createBundleAndManifest(baseUrl, '1.0.0');
+    currentManifest = v1.manifest;
+    bundles.set('demo-game-1.0.0.tar.gz', v1.bundle);
+
+    const manager = createManager();
+    await manager.boot();
+    await manager.installFromManifest(`${baseUrl}/manifest.json`);
+
+    // Enabled by default in both spaces
+    expect(manager.isGameEnabledInSpace('space', 'demo-game')).toBe(true);
+    expect(manager.isGameEnabledInSpace('other', 'demo-game')).toBe(true);
+    expect(manager.listAvailableGamesForSpace('space').map((g) => g.id)).toEqual(['demo-game']);
+
+    // Disable in 'space' only
+    const updatedSpaceGame = manager.setSpaceGameEnabled('space', 'demo-game', false);
+    expect(updatedSpaceGame.enabled).toBe(false);
+    expect(manager.isGameEnabledInSpace('space', 'demo-game')).toBe(false);
+    expect(manager.isGameEnabledInSpace('other', 'demo-game')).toBe(true);
+    expect(manager.listAvailableGamesForSpace('space')).toEqual([]);
+
+    // Creating a room in disabled space is rejected with game_disabled
+    await expect(
+      manager.createRoom('voice', 'demo-game', 'a', {}, {}),
+    ).rejects.toBeInstanceOf(GamePluginError);
+    await expect(
+      manager.createRoom('voice', 'demo-game', 'a', {}, {}),
+    ).rejects.toMatchObject({ code: 'game_disabled', statusCode: 403 });
+
+    // Flip enabledByDefault to false: 'other' inherits false, 'space' explicit true override wins
+    manager.updateGameSettings('demo-game', { enabledByDefault: false });
+    expect(manager.isGameEnabledInSpace('other', 'demo-game')).toBe(false);
+
+    manager.setSpaceGameEnabled('space', 'demo-game', true);
+    expect(manager.isGameEnabledInSpace('space', 'demo-game')).toBe(true);
+    expect(manager.listSpaceGames('space')[0]?.enabled).toBe(true);
+    expect(manager.listSpaceGames('other')[0]?.enabled).toBe(false);
+  });
+
+  it('reloads installed plugins on restart, preserves running version on update failure, and runs auto-updates', async () => {
+    const v1 = createBundleAndManifest(baseUrl, '1.0.0');
+    currentManifest = v1.manifest;
+    bundles.set('demo-game-1.0.0.tar.gz', v1.bundle);
+
+    const firstManager = createManager();
+    await firstManager.boot();
+    await firstManager.installFromManifest(`${baseUrl}/manifest.json`);
+    firstManager.dispose();
+
+    // Restart with a fresh manager pointing at the same DB and dataDir
+    const restarted = createManager();
+    await restarted.boot();
+
+    const room = await restarted.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(room.version).toBe('1.0.0');
+
+    // Break manifest endpoint -> updateGame fails but keeps v1.0.0 running and records lastError
+    currentManifest = null;
+    await expect(restarted.updateGame('demo-game')).rejects.toMatchObject({
+      code: 'game_update_failed',
+    });
+    const afterFailure = restarted.getInstalledGame('demo-game');
+    expect(afterFailure?.status).toBe('installed');
+    expect(afterFailure?.version).toBe('1.0.0');
+    expect(afterFailure?.lastError).toBeTruthy();
+
+    // Existing room still works
+    expect(restarted.commandRoom('voice', 'demo-game', room.roomId, 'a', { type: 'move' }, {})).toMatchObject({
+      ok: true,
+      version: '1.0.0',
+    });
+
+    // Publish v1.2.0 and run checkAutoUpdates()
+    const v12 = createBundleAndManifest(baseUrl, '1.2.0');
+    currentManifest = v12.manifest;
+    currentEtag = '"etag-3"';
+    bundles.set('demo-game-1.2.0.tar.gz', v12.bundle);
+
+    await restarted.checkAutoUpdates();
+    const afterAutoUpdate = restarted.getInstalledGame('demo-game');
+    expect(afterAutoUpdate?.version).toBe('1.2.0');
+    expect(afterAutoUpdate?.lastError).toBeNull();
+  });
+});
