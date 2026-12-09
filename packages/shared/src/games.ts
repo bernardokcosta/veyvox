@@ -123,9 +123,10 @@ export interface GameRoundParticipantInput {
 export interface GameRoundSettlementInput {
   roundId: string;
   spaceId: string;
-  channelId: string;
+  channelId: string | null;
+  scoringVersion?: number;
   mode?: string | null;
-  finishedAt?: string;
+  finishedAt?: string | number;
   participants: GameRoundParticipantInput[];
 }
 
