@@ -254,5 +254,13 @@
   "space_creation_disabled": "इस इंस्टेंस पर नए स्पेस बनाना अक्षम।",
   "game_icon_invalid_image": "{{max}} MB तक PNG, JPEG या WebP छवि अपलोड करें।",
   "game_icon_not_found": "वह गेम आइकन अब नहीं है।",
-  "game_icon_collection_full": "गेम आइकन संग्रह {{max}} आइकन पर पूर्ण है।"
+  "game_icon_collection_full": "गेम आइकन संग्रह {{max}} आइकन पर पूर्ण है।",
+  "game_not_found": "वह गेम नहीं मिला।",
+  "game_disabled": "यह गेम इस स्पेस में अक्षम है।",
+  "game_manifest_invalid": "गेम मेनिफ़ेस्ट मान्य नहीं है।",
+  "game_bundle_invalid": "गेम पैकेज अमान्य है या सत्यापन विफल रहा।",
+  "game_already_installed": "वह गेम पहले से इंस्टॉल है।",
+  "game_room_not_found": "वह गेम रूम अब मौजूद नहीं है।",
+  "game_voice_required": "गेम में शामिल होने से पहले इस वॉइस चैनल से जुड़ें।",
+  "game_update_failed": "गेम अपडेट नहीं हो सका। फिर से प्रयास करें।"
 }

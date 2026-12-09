@@ -255,5 +255,13 @@
   "space_creation_disabled": "Creating new spaces is disabled on this instance.",
   "game_icon_invalid_image": "Upload a PNG, JPEG or WebP image of at most {{max}} MB.",
   "game_icon_not_found": "That game icon no longer exists.",
-  "game_icon_collection_full": "The game icon collection is full at {{max}} icons."
+  "game_icon_collection_full": "The game icon collection is full at {{max}} icons.",
+  "game_not_found": "That game could not be found.",
+  "game_disabled": "This game is disabled in this space.",
+  "game_manifest_invalid": "The game manifest is not valid.",
+  "game_bundle_invalid": "The game package is invalid or failed verification.",
+  "game_already_installed": "That game is already installed.",
+  "game_room_not_found": "That game room no longer exists.",
+  "game_voice_required": "Connect to this voice channel before joining a game.",
+  "game_update_failed": "The game could not be updated. Try again."
 }

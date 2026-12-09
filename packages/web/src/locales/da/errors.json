@@ -254,5 +254,13 @@
   "space_creation_disabled": "Oprettelse af nye rum er slået fra på denne instans.",
   "game_icon_invalid_image": "Upload et PNG-, JPEG- eller WebP-billede på højst {{max}} MB.",
   "game_icon_not_found": "Det spilikon findes ikke længere.",
-  "game_icon_collection_full": "Spilikonsamlingen er fuld med {{max}} ikoner."
+  "game_icon_collection_full": "Spilikonsamlingen er fuld med {{max}} ikoner.",
+  "game_not_found": "Det spil kunne ikke findes.",
+  "game_disabled": "Dette spil er deaktiveret i dette space.",
+  "game_manifest_invalid": "Spilmanifestet er ikke gyldigt.",
+  "game_bundle_invalid": "Spilpakken er ugyldig eller bestod ikke verifikationen.",
+  "game_already_installed": "Det spil er allerede installeret.",
+  "game_room_not_found": "Det spilrum findes ikke længere.",
+  "game_voice_required": "Forbind til denne talekanal, før du deltager i et spil.",
+  "game_update_failed": "Spillet kunne ikke opdateres. Prøv igen."
 }

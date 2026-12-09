@@ -254,5 +254,13 @@
   "space_creation_disabled": "Att skapa nya rum är avstängt på denna instans.",
   "game_icon_invalid_image": "Ladda upp en PNG-, JPEG- eller WebP-bild på högst {{max}} MB.",
   "game_icon_not_found": "Spelikonen finns inte längre.",
-  "game_icon_collection_full": "Spelikonsamlingen är full med {{max}} ikoner."
+  "game_icon_collection_full": "Spelikonsamlingen är full med {{max}} ikoner.",
+  "game_not_found": "Det spelet kunde inte hittas.",
+  "game_disabled": "Det här spelet är inaktiverat i det här utrymmet.",
+  "game_manifest_invalid": "Spelmanifestet är ogiltigt.",
+  "game_bundle_invalid": "Spelpaketet är ogiltigt eller kunde inte verifieras.",
+  "game_already_installed": "Det spelet är redan installerat.",
+  "game_room_not_found": "Det spelrummet finns inte längre.",
+  "game_voice_required": "Anslut till den här röstkanalen innan du går med i ett spel.",
+  "game_update_failed": "Spelet kunde inte uppdateras. Försök igen."
 }

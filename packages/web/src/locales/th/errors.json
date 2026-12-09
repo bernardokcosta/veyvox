@@ -254,5 +254,13 @@
   "space_creation_disabled": "ปิดสร้างสเปซใหม่บนอินสแตนซ์นี้",
   "game_icon_invalid_image": "อัปโหลดรูป PNG JPEG หรือ WebP สูงสุด {{max}} MB",
   "game_icon_not_found": "ไอคอนเกมนั้นไม่มีแล้ว",
-  "game_icon_collection_full": "คอลเลกชันไอคอนเกมเต็มที่ {{max}} ไอคอน"
+  "game_icon_collection_full": "คอลเลกชันไอคอนเกมเต็มที่ {{max}} ไอคอน",
+  "game_not_found": "ไม่พบเกมนั้น",
+  "game_disabled": "เกมนี้ถูกปิดใช้งานในพื้นที่นี้",
+  "game_manifest_invalid": "ไฟล์แมนิเฟสต์ของเกมไม่ถูกต้อง",
+  "game_bundle_invalid": "แพ็กเกจเกมไม่ถูกต้องหรือการตรวจสอบล้มเหลว",
+  "game_already_installed": "ติดตั้งเกมนั้นไว้แล้ว",
+  "game_room_not_found": "ไม่มีห้องเกมนั้นแล้ว",
+  "game_voice_required": "เชื่อมต่อกับช่องเสียงนี้ก่อนเข้าร่วมเกม",
+  "game_update_failed": "ไม่สามารถอัปเดตเกมได้ ลองอีกครั้ง"
 }

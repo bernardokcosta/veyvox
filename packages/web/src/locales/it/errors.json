@@ -254,5 +254,13 @@
   "space_creation_disabled": "La creazione di nuovi spazi è disattivata su questa istanza.",
   "game_icon_invalid_image": "Carica un’immagine PNG, JPEG o WebP di al massimo {{max}} MB.",
   "game_icon_not_found": "Quell’icona di gioco non esiste più.",
-  "game_icon_collection_full": "La raccolta di icone di gioco è piena con {{max}} icone."
+  "game_icon_collection_full": "La raccolta di icone di gioco è piena con {{max}} icone.",
+  "game_not_found": "Impossibile trovare questo gioco.",
+  "game_disabled": "Questo gioco è disabilitato in questo spazio.",
+  "game_manifest_invalid": "Il manifest del gioco non è valido.",
+  "game_bundle_invalid": "Il pacchetto del gioco non è valido o non ha superato la verifica.",
+  "game_already_installed": "Questo gioco è già installato.",
+  "game_room_not_found": "Questa stanza di gioco non esiste più.",
+  "game_voice_required": "Connettiti a questo canale vocale prima di unirti a un gioco.",
+  "game_update_failed": "Impossibile aggiornare il gioco. Riprova."
 }

@@ -7,6 +7,7 @@ import { fetchCurrentActivities } from '../platform/activityBridge';
 import { receiveChannelPoke } from '../components/chat/channelPoke';
 import { receiveSoundboardPlay } from '../audio/soundboardPlayback';
 import { useJunoStore } from '../stores/junoStore';
+import { useGameStore } from '../stores/gameStore';
 import { soundboardKey, useSoundboardStore } from '../stores/soundboardStore';
 import { useChannelPokeStore } from '../stores/channelPokeStore';
 import { useEphemeralReplyStore } from '../stores/ephemeralReplyStore';
@@ -203,6 +204,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
         useJunoStore.getState().setSignalingReady(true);
       }
       useJunoStore.getState().setSupported(event.supportsJuno === true);
+      useGameStore.getState().setSupported(event.supportsGames === true);
       if (voice.activeDmCall) broadcastVoiceStatus();
       const calls = event.activeCalls ?? [];
       // A 1-on-1 left with one member still runs: its countdown survives a reload.
@@ -259,6 +261,8 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       }
       break;
     case 'juno_updated': useJunoStore.getState().invalidate(event.channelId); break;
+    case 'game_updated': useGameStore.getState().onWsGameUpdated(event.channelId, event.gameId, event.roomId, event.roomListChanged); break;
+    case 'space_games_updated': useGameStore.getState().onWsSpaceGamesUpdated(event.spaceId); break;
     case 'soundboard_updated': {
       const store = useSoundboardStore.getState(); if (store.entries[soundboardKey(event.spaceId)]) void store.load(event.spaceId); break;
     }

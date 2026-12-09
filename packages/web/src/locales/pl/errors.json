@@ -254,5 +254,13 @@
   "space_creation_disabled": "Tworzenie nowych przestrzeni jest wyłączone na tej instancji.",
   "game_icon_invalid_image": "Prześlij obraz PNG, JPEG albo WebP do {{max}} MB.",
   "game_icon_not_found": "Tej ikony gry już nie ma.",
-  "game_icon_collection_full": "Kolekcja ikon gier jest pełna ({{max}} ikon)."
+  "game_icon_collection_full": "Kolekcja ikon gier jest pełna ({{max}} ikon).",
+  "game_not_found": "Nie można znaleźć tej gry.",
+  "game_disabled": "Ta gra jest wyłączona w tej przestrzeni.",
+  "game_manifest_invalid": "Manifest gry jest nieprawidłowy.",
+  "game_bundle_invalid": "Pakiet gry jest nieprawidłowy lub nie przeszedł weryfikacji.",
+  "game_already_installed": "Ta gra jest już zainstalowana.",
+  "game_room_not_found": "Ten pokój gry już nie istnieje.",
+  "game_voice_required": "Połącz się z tym kanałem głosowym przed dołączeniem do gry.",
+  "game_update_failed": "Nie udało się zaktualizować gry. Spróbuj ponownie."
 }

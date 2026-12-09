@@ -254,5 +254,13 @@
   "space_creation_disabled": "이 인스턴스에서 새 스페이스 만들기는 꺼져 있음.",
   "game_icon_invalid_image": "최대 {{max}}MB의 PNG·JPEG·WebP 이미지를 업로드하세요.",
   "game_icon_not_found": "그 게임 아이콘은 더 이상 없음.",
-  "game_icon_collection_full": "게임 아이콘 컬렉션이 {{max}}개로 가득 참."
+  "game_icon_collection_full": "게임 아이콘 컬렉션이 {{max}}개로 가득 참.",
+  "game_not_found": "해당 게임을 찾을 수 없습니다.",
+  "game_disabled": "이 공간에서는 해당 게임이 비활성화되어 있습니다.",
+  "game_manifest_invalid": "게임 매니페스트가 올바르지 않습니다.",
+  "game_bundle_invalid": "게임 패키지가 올바르지 않거나 검증에 실패했습니다.",
+  "game_already_installed": "해당 게임은 이미 설치되어 있습니다.",
+  "game_room_not_found": "해당 게임 방은 더 이상 존재하지 않습니다.",
+  "game_voice_required": "게임에 참여하기 전에 이 음성 채널에 연결하세요.",
+  "game_update_failed": "게임을 업데이트할 수 없습니다. 다시 시도해 주세요."
 }

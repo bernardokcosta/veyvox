@@ -3,6 +3,7 @@ import type { PersonalSticker, StickerPackSummary, StickerPackDetail, StickerPac
 import type { SoundboardDocument, SoundboardSettings, SoundboardSound } from '@veyvox/shared/src/soundboard';
 import type { GameIconUpload } from '@veyvox/shared/src/gameIcons';
 import type { JunoCommand, JunoSnapshot, JunoRankingPage } from '@veyvox/shared/src/juno';
+import type { AvailableGameInfo, GameRankingPage, GameRoomSummary } from '@veyvox/shared/src/games';
 import { isErrorCode, type ErrorCode, type ErrorDetails } from '@veyvox/shared/src/errors';
 import i18n from '../i18n';
 import { isRateLimitScope, parseRetryAfterSeconds, type RateLimitScope } from '@veyvox/shared/src/retryAfter';
@@ -468,6 +469,15 @@ export class VeyvoxApiClient {
     command: (channelId: string, command: JunoCommand, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean, supportsZika?: boolean, supportsGalinhauves?: boolean) => Promise<JunoSnapshot>;
     ranking: (spaceId: string, query?: { limit?: number; offset?: number }) => Promise<JunoRankingPage>;
   };
+
+  readonly games: {
+    available: (spaceId: string) => Promise<{ games: AvailableGameInfo[] }>;
+    channelRooms: (channelId: string) => Promise<{ rooms: GameRoomSummary[] }>;
+    createRoom: (channelId: string, gameId: string, body?: unknown, query?: Record<string, string>) => Promise<{ roomId: string; version: string; result: unknown }>;
+    readRoom: (channelId: string, gameId: string, roomId: string, query?: Record<string, string>) => Promise<unknown>;
+    commandRoom: (channelId: string, gameId: string, roomId: string, body?: unknown, query?: Record<string, string>) => Promise<unknown>;
+    ranking: (spaceId: string, gameId: string, query?: Record<string, string>) => Promise<GameRankingPage>;
+  };
   soundboard: {
     list: (spaceId: string) => Promise<SoundboardDocument>;
     settings: (spaceId: string, data: SoundboardSettings) => Promise<SoundboardSettings>;
@@ -648,6 +658,42 @@ export class VeyvoxApiClient {
         if (query.offset !== undefined) params.set('offset', String(query.offset));
         return request<JunoRankingPage>('GET', `/spaces/${encodeURIComponent(spaceId)}/juno/ranking${params.size ? `?${params}` : ''}`);
       },
+    };
+    const buildQuery = (query?: Record<string, string>): string => {
+      if (!query) return '';
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        if (typeof value === 'string') params.set(key, value);
+      }
+      return params.size ? `?${params}` : '';
+    };
+    this.games = {
+      available: (spaceId) =>
+        request<{ games: AvailableGameInfo[] }>('GET', `/spaces/${encodeURIComponent(spaceId)}/games/available`),
+      channelRooms: (channelId) =>
+        request<{ rooms: GameRoomSummary[] }>('GET', `/channels/${encodeURIComponent(channelId)}/games`),
+      createRoom: (channelId, gameId, body, query) =>
+        request<{ roomId: string; version: string; result: unknown }>(
+          'POST',
+          `/channels/${encodeURIComponent(channelId)}/games/${encodeURIComponent(gameId)}/rooms${buildQuery(query)}`,
+          body ?? {},
+        ),
+      readRoom: (channelId, gameId, roomId, query) =>
+        request<unknown>(
+          'GET',
+          `/channels/${encodeURIComponent(channelId)}/games/${encodeURIComponent(gameId)}/rooms/${encodeURIComponent(roomId)}${buildQuery(query)}`,
+        ),
+      commandRoom: (channelId, gameId, roomId, body, query) =>
+        request<unknown>(
+          'POST',
+          `/channels/${encodeURIComponent(channelId)}/games/${encodeURIComponent(gameId)}/rooms/${encodeURIComponent(roomId)}${buildQuery(query)}`,
+          body ?? {},
+        ),
+      ranking: (spaceId, gameId, query) =>
+        request<GameRankingPage>(
+          'GET',
+          `/spaces/${encodeURIComponent(spaceId)}/games/${encodeURIComponent(gameId)}/ranking${buildQuery(query)}`,
+        ),
     };
     this.soundboard = {
       list: (spaceId) => request<SoundboardDocument>('GET', `/spaces/${encodeURIComponent(spaceId)}/soundboard`),

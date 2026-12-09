@@ -254,5 +254,13 @@
   "space_creation_disabled": "Das Erstellen neuer Spaces ist auf dieser Instanz deaktiviert.",
   "game_icon_invalid_image": "Lade ein PNG-, JPEG- oder WebP-Bild mit höchstens {{max}} MB hoch.",
   "game_icon_not_found": "Dieses Spielsymbol gibt es nicht mehr.",
-  "game_icon_collection_full": "Die Sammlung der Spielsymbole ist mit {{max}} Symbolen voll."
+  "game_icon_collection_full": "Die Sammlung der Spielsymbole ist mit {{max}} Symbolen voll.",
+  "game_not_found": "Dieses Spiel wurde nicht gefunden.",
+  "game_disabled": "Dieses Spiel ist in diesem Space deaktiviert.",
+  "game_manifest_invalid": "Das Spielmanifest ist ungültig.",
+  "game_bundle_invalid": "Das Spielpaket ist ungültig oder konnte nicht verifiziert werden.",
+  "game_already_installed": "Dieses Spiel ist bereits installiert.",
+  "game_room_not_found": "Dieser Spielraum existiert nicht mehr.",
+  "game_voice_required": "Verbinde dich mit diesem Sprachkanal, bevor du einem Spiel beitrittst.",
+  "game_update_failed": "Das Spiel konnte nicht aktualisiert werden. Versuche es erneut."
 }
