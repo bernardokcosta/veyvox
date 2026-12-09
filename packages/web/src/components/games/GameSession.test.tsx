@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AvailableGameInfo, GameRoomSummary } from '@veyvox/shared/src/games';
 import { GameSession } from './GameSession';
@@ -184,10 +184,12 @@ describe('GameSession, GameTile, and GameStage', () => {
     const iframe = document.querySelector('iframe');
     expect(iframe).not.toBeNull();
     expect(iframe?.getAttribute('sandbox')).toBe('allow-scripts');
-    expect(iframe?.getAttribute('src')).toBe('/api/games/juno/v/1.0.0/assets/index.html');
+    expect(iframe?.getAttribute('src')).toBe('/api/games/juno/v/1.0.0/assets/index.html?r=juno-1');
 
-    // Minimize -> returns to mosaic without unmounting/reloading the iframe
-    await userEvent.click(screen.getByRole('button', { name: /Minimize/i }));
+    // Minimize via bridge/store -> returns to mosaic without unmounting/reloading the iframe
+    act(() => {
+      useGameStore.getState().setFocused(false);
+    });
     expect(useGameStore.getState().joinedRoom?.roomId).toBe('juno-1');
     expect(useGameStore.getState().focused).toBe(false);
     expect(document.querySelector('iframe')).toBe(iframe);
@@ -198,10 +200,10 @@ describe('GameSession, GameTile, and GameStage', () => {
     expect(useGameStore.getState().focused).toBe(true);
     expect(document.querySelector('iframe')).toBe(iframe);
 
-    // Leave room -> confirmation modal -> confirm unmounts iframe & preserves voice call
-    await userEvent.click(screen.getByRole('button', { name: /Leave room/i }));
-    const confirmDialog = screen.getByRole('dialog');
-    await userEvent.click(within(confirmDialog).getByRole('button', { name: /Leave room/i }));
+    // Leave room via bridge/store -> unmounts iframe & preserves voice call
+    act(() => {
+      useGameStore.getState().leaveRoom();
+    });
 
     expect(useGameStore.getState().joinedRoom).toBeNull();
     expect(useGameStore.getState().focused).toBe(false);

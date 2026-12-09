@@ -157,8 +157,8 @@ function toSpaceGameInfo(row: InstalledGameRow, enabled: boolean): SpaceGameInfo
     enabled,
     enabledByDefault: row.enabledByDefault === 1,
     status: row.status,
-    iconUrl: `/api/games/${row.id}/icon`,
-    coverUrl: `/api/games/${row.id}/cover`,
+    iconUrl: `/api/games/${row.id}/icon?v=${encodeURIComponent(row.version)}`,
+    coverUrl: `/api/games/${row.id}/cover?v=${encodeURIComponent(row.version)}`,
   };
 }
 

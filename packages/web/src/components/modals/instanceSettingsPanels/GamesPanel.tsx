@@ -9,7 +9,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { LoadingSpinner } from '../../ui/LoadingSpinner';
 import { Toggle } from '../../ui/Toggle';
 
-function GameIcon({ gameId, name, hasIcon }: { gameId: string; name: string; hasIcon: boolean }) {
+function GameIcon({ gameId, version, name, hasIcon }: { gameId: string; version: string; name: string; hasIcon: boolean }) {
   const [failed, setFailed] = useState(false);
 
   if (!hasIcon || failed) {
@@ -28,7 +28,7 @@ function GameIcon({ gameId, name, hasIcon }: { gameId: string; name: string; has
 
   return (
     <img
-      src={`/api/games/${encodeURIComponent(gameId)}/icon`}
+      src={`/api/games/${encodeURIComponent(gameId)}/icon?v=${encodeURIComponent(version)}`}
       alt={name}
       onError={() => setFailed(true)}
       className="w-10 h-10 rounded-lg object-cover bg-white/[0.04] flex-shrink-0"
@@ -348,7 +348,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
                   className="rounded-xl bg-white/[0.025] border border-white/[0.06] p-4 space-y-3"
                 >
                   <div className="flex items-start gap-3">
-                    <GameIcon gameId={game.id} name={game.name} hasIcon={game.hasIcon} />
+                    <GameIcon gameId={game.id} version={game.version} name={game.name} hasIcon={game.hasIcon} />
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-txt-primary truncate">{game.name}</span>

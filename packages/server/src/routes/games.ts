@@ -577,12 +577,14 @@ export async function gamesRoutes(
         return sendError(reply, 404, 'file_not_found');
       }
       const origin = resolveRequestOrigin(request);
+      const isHtml = resolvedPath.toLowerCase().endsWith('.html');
       return sendStaticFile(resolvedPath, reply, {
         'Content-Security-Policy': buildGameAssetCsp(origin),
         'X-Frame-Options': 'SAMEORIGIN',
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cache-Control': isHtml ? 'no-cache' : 'public, max-age=31536000, immutable',
         'X-Content-Type-Options': 'nosniff',
         'Cross-Origin-Resource-Policy': 'cross-origin',
+        'Access-Control-Allow-Origin': '*',
       });
     },
   );
@@ -597,7 +599,7 @@ export async function gamesRoutes(
       return sendError(reply, 404, 'file_not_found');
     }
     return sendStaticFile(resolvedPath, reply, {
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
       'Cross-Origin-Resource-Policy': 'cross-origin',
     });
@@ -613,7 +615,7 @@ export async function gamesRoutes(
       return sendError(reply, 404, 'file_not_found');
     }
     return sendStaticFile(resolvedPath, reply, {
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
       'Cross-Origin-Resource-Policy': 'cross-origin',
     });

@@ -203,7 +203,7 @@ export function GameIframeHost({
     };
   }, [gameId, version, roomId, channelId, spaceId, capRanking, capBots]);
 
-  const src = `/api/games/${encodeURIComponent(gameId)}/v/${encodeURIComponent(version)}/assets/index.html`;
+  const src = `/api/games/${encodeURIComponent(gameId)}/v/${encodeURIComponent(version)}/assets/index.html?r=${encodeURIComponent(roomId)}`;
 
   return (
     <iframe

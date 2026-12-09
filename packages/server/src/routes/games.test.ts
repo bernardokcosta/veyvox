@@ -635,7 +635,8 @@ describe('gamesRoutes', () => {
     expect(htmlRes.statusCode).toBe(200);
     expect(htmlRes.headers['content-type']).toContain('text/html');
     expect(htmlRes.headers['x-content-type-options']).toBe('nosniff');
-    expect(htmlRes.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+    expect(htmlRes.headers['cache-control']).toBe('no-cache');
+    expect(htmlRes.headers['access-control-allow-origin']).toBe('*');
     expect(htmlRes.headers['x-frame-options']).toBe('SAMEORIGIN');
 
     const csp = String(htmlRes.headers['content-security-policy'] ?? '');
@@ -660,7 +661,7 @@ describe('gamesRoutes', () => {
     expect(iconRes.statusCode).toBe(200);
     expect(iconRes.headers['content-type']).toBe('image/png');
     expect(iconRes.headers['x-content-type-options']).toBe('nosniff');
-    expect(iconRes.headers['cache-control']).toBe('public, max-age=3600');
+    expect(iconRes.headers['cache-control']).toBe('no-cache');
 
     const coverRes = await app.inject({ method: 'GET', url: '/api/games/delta/cover' });
     expect(coverRes.statusCode).toBe(200);
