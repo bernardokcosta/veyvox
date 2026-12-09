@@ -27,7 +27,7 @@ describe('Juno stacking engine', () => {
   it('keeps rare cards when specials are on and freezes both options into the round', () => {
     const state = startRound([{ userId: 'a', name: 'a' }, { userId: 'b', name: 'b' }], 0, true, true, true, true, true);
     expect(state.specials).toBe(true); expect(state.stacking).toBe(true); expect(state.stackDraw).toBe(0);
-    expect(createJunoDeck(true, true, true, true)).toHaveLength(111);
+    expect(createJunoDeck(true, true, true, true)).toHaveLength(120);
   });
   it('stacks an off-color +2 onto a pending +2 instead of drawing', () => {
     const state = stackingRound();

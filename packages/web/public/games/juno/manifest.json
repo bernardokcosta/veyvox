@@ -1097,6 +1097,74 @@
       "hasAlpha": true,
       "bytes": 134654,
       "sha256": "3dbd4b1eef0d66c2ec77c091aad55a99a86635f2bedb13e9b53f4f0438948718"
+    },
+    {
+      "path": "cards/galinhauves.webp",
+      "sourceFile": "galinhauves.jpg",
+      "sourceSha256": "dfdf4b5110f895dca1f24e225d3d9983f0e1a7a860cc10688facae499f36e1b8",
+      "sourceDimensions": [
+        731,
+        1024
+      ],
+      "roundedMaskRadius": 66,
+      "fit": "fill; normalize full supplied art to existing card dimensions without padding",
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 167200,
+      "sha256": "4c05534cdddf6b275ddbbda43badff86eb6b915673bf2c94923ce9c4b72f7187"
+    },
+    {
+      "path": "ui/chicken.webp",
+      "sourceFile": "chicken.png",
+      "sourceSha256": "cdfbff4087c24e24af766a9557e609777d03deaaac9ab38d0ce7d83e5961e3a3",
+      "sourceDimensions": [
+        362,
+        367
+      ],
+      "dimensions": [
+        362,
+        367
+      ],
+      "hasAlpha": true,
+      "bytes": 15340,
+      "sha256": "66cb8eafac374531845c01c573a51da4659efeb97934b0abbed20b76b47dacbf"
+    },
+    {
+      "path": "ui/egg-heavy.webp",
+      "sourceFile": "egg-heavy.jpg",
+      "sourceSha256": "fb2979451208e97118d55f5b998222d6ef9a61032624eab49c1ea98c115e8ef4",
+      "sourceDimensions": [
+        698,
+        1024
+      ],
+      "roundedMaskRadius": 66,
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 110566,
+      "sha256": "ac699654eb34cab18631ec6d26aaade0ed95ce9843a9ab694f4e3d8857acb544"
+    },
+    {
+      "path": "ui/egg-light.webp",
+      "sourceFile": "egg-light.png",
+      "sourceSha256": "53ff5f7323904496e92a95bde52131e227db0c282ee1ca9baa0748251b23cf7f",
+      "sourceDimensions": [
+        698,
+        1024
+      ],
+      "roundedMaskRadius": 66,
+      "dimensions": [
+        720,
+        1056
+      ],
+      "hasAlpha": true,
+      "bytes": 126550,
+      "sha256": "dc8d8ad04bfa912b9aed473ac9bfce3467fd45a476db8264bf7587a2e3b02493"
     }
   ],
   "pizzaAudio": {
@@ -1131,5 +1199,16 @@
     "channels": 2,
     "bytes": 14383,
     "sha256": "77cbda863cbf128e648ef7faa76bdfbd9aef0ee94312d708ee37bbb77f8055f0"
+  },
+  "galinhauvesAudio": {
+    "path": "/sounds/juno_galinhauves.ogg",
+    "sourceFile": "galinhauves.wav",
+    "sourceSha256": "ece04a08517f969cac883ddbe02ed552d973102ba17feac47b5cbb0745d0fc33",
+    "format": "Ogg Vorbis",
+    "durationSeconds": 3.275916666666667,
+    "sampleRate": 24000,
+    "channels": 2,
+    "bytes": 26405,
+    "sha256": "9e124b49a0a05b28b520c2686bf1f1deec6dd8c2161b4581fcf17b86b5900171"
   }
 }

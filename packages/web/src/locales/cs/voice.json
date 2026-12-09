@@ -37,6 +37,18 @@
       "showcaseTitle": "Tvá ruka dostala Ziku!",
       "showcaseSubtitle": "Speciální karty nahrazeny náhodnými číselnými kartami"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Lze zahrát na jakoukoli barvu či číslo bez změny aktivní barvy. Slepice přeletí nad rukou dalšího hráče a zakryje 1 až 4 náhodné karty vejcem. Lze je hrát naslepo: pokud karta sedí, jde na stůl s lehkou skvrnou; jinak zůstane v ruce odkrytá s lehkou skvrnou a dobereš 2 karty. Jako poslední karta okamžitě vyhrává.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} dostal zásah vejcem! 1 karta je pokrytá vejcem.",
+      "egged": "{{target}} dostal zásah vejci! {{amount}} karty jsou pokryté vejcem.",
+      "escaped": "{{target}} už měl všechny karty pokryté vejcem!",
+      "coveredCard": "Karta pokrytá vejcem",
+      "stainedCard": "potřísněná vejcem",
+      "missBanner": "Rozbité vejce!",
+      "miss": "{{name}} netrefil naslepo a bere {{amount}} karty!"
+    },
     "intoxicated": {
       "title": "Omámený",
       "instruction": "Omámení na tento tah: 50% šance na chybnou kartu nebo barvu žolíka.",

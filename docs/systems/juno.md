@@ -31,8 +31,9 @@ new dependency is used.
 ## Rules
 
 The 108-card deck has four colors, one zero and two of each 1–9, skip, reverse
-and +2 per color, plus four wilds and four wild +4s (six seats still deal from
-the same 108/109/110/111-card decks; the discard pile recycles as before). With
+and +2 per color, plus four wilds and four wild +4s (each enabled special card
+adds 4 copies, up to 132 cards total; six seats still deal from the same deck
+and the discard pile recycles as before). With
 the specials option off the deck is always this classic 108. The server shuffles with
 `crypto.randomInt`, deals seven, and starts on a numeric discard. Match the
 active color or face; a wild chooses the next color. A +4 is legal only if the
@@ -240,6 +241,40 @@ card plus a temporary neon highlight on the newly received cards in hand, paired
 with the complete 2.415042s `juno_zika.ogg` clip on the existing effects/output
 bus. Reduced motion keeps only the static banner and static swap summary.
 
+### Rare Galinhauves card
+
+Fully capable cohorts use 132 cards (108 classic + 4 copies of each of the 6
+special cards: `memory`, `intoxicated`, `pizza`, `monarch`, `zika`, and
+`galinhauves`). It plays over any color/face without choosing or changing
+the active color and cannot be the initial numeric discard. Playing it as the
+last card wins immediately without triggering the egg effect; during a pending
+stack (`stackDraw > 0`), Galinhauves is refused. Otherwise, it targets the next
+player in the current turn direction: crypto RNG selects 1 to 4 eligible cards
+(those not already heavily egged) in that player's hand without replacement and
+marks them `egg: 'heavy'`.
+
+Heavily egged cards conceal their real face and color on both server and client:
+the owner's `hand` and duo `partnerHand` receive redacted placeholder faces with
+`egg: 'heavy'`, while opponent seats expose only aggregate `eggedCardCount`.
+Outside a pending stack (`stackDraw === 0`), a player may attempt to play any
+heavily egged card blind on their turn. If the real underlying card is legal, it
+transitions to `egg: 'light'`, plays to the center discard pile with the subtle
+egg-stain overlay visible, and resolves normally (a blind wild/+4 retains the
+active color and a blind Monarca picks a fair random opponent). If the real card
+is not legal, it stays in hand revealed with `egg: 'light'`, the player draws 2
+cards, `lastMove.type: 'egg_miss'` publishes the penalty (with `misplayedCard`
+serialized privately only to the actor), and the turn advances. Cards returned
+to the draw pile on departure or Zika downgrade `egg: 'heavy'` to `egg: 'light'`
+so hidden egged cards are never drawn from the deck. Bots receive redacted heavy
+egg cards and play fairly.
+
+`JunoGalinhauvesEffects` animates the supplied flying chicken sprite swooping
+over the targeted player's hand/seat, dropping eggs onto each affected card with
+golden splat rings, yolk droplets and drifting feathers, plus a glassmorphic
+Galinhauves banner and an egg-crack penalty banner on `egg_miss`, paired with
+the complete 3.275917s `juno_galinhauves.ogg` clip on the existing
+effects/output bus. Reduced motion keeps only the static banners.
+
 ### Playable pizza workbench (development only)
 
 Run `pnpm preview:juno`, then open
@@ -319,10 +354,11 @@ draw order nor opponent hands are serialized. Cards use opaque random ids.
 
 State/command clients declare `?memory=1`, optionally with `intoxicated=1` (which
 requires memory), `pizza=1` (which requires both), `monarch=1` (which requires
-all three) and `zika=1` (which requires all four), plus independent `?six=1`
+all three), `zika=1` (which requires all four) and `galinhauves=1` (which
+requires all five), plus independent `?six=1`
 for six-seat tables, `?stacking=1` for stack-capable UI and `?duos=1` for duos UI.
 All accept only exact `1`; duplicates/unknown keys are invalid. Snapshots advertise root
-`supportsMemory`/`supportsIntoxicated`/`supportsPizza`/`supportsMonarch`/`supportsZika`/`supportsSix`/`supportsStacking`/`supportsDuos: true`.
+`supportsMemory`/`supportsIntoxicated`/`supportsPizza`/`supportsMonarch`/`supportsZika`/`supportsGalinhauves`/`supportsSix`/`supportsStacking`/`supportsDuos: true`.
 Seated humans refresh their declarations in the lobby;
 at start every human must support it to freeze `memoryEnabled: true`. Computers
 support them internally. `intoxicatedEnabled` additionally requires every human

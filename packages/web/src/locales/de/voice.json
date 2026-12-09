@@ -37,6 +37,18 @@
       "showcaseTitle": "Deine Hand wurde von Zika getroffen!",
       "showcaseSubtitle": "Spezialkarten durch zufällige Zahlenkarten ersetzt"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Kann auf jede Farbe oder Zahl gelegt werden, ohne die Farbe zu ändern. Das Huhn fliegt über die Hand des nächsten Spielers und bedeckt 1 bis 4 zufällige Karten mit Ei. Sie können jederzeit blind gespielt werden: passt die Karte, landet sie leicht befleckt auf dem Stapel; passt sie nicht, bleibt sie leicht befleckt sichtbar auf der Hand und du ziehst 2 Karten. Als letzte Karte gewinnst du sofort.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} wurde getroffen! 1 Karte ist mit Ei bedeckt.",
+      "egged": "{{target}} wurde getroffen! {{amount}} Karten sind mit Ei bedeckt.",
+      "escaped": "{{target}} hatte bereits alle Karten mit Ei bedeckt!",
+      "coveredCard": "Mit Ei bedeckte Karte",
+      "stainedCard": "mit Eifleck",
+      "missBanner": "Ei geplatzt!",
+      "miss": "{{name}} lag blind daneben und zieht {{amount}} Karten!"
+    },
     "intoxicated": {
       "title": "Benommen",
       "instruction": "Für diesen Zug benommen: 50% Risiko einer falschen Karte oder Jokerfarbe.",

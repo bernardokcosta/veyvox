@@ -37,6 +37,18 @@
       "showcaseTitle": "Mâna ta a fost lovită de Zika!",
       "showcaseSubtitle": "Cărți speciale înlocuite cu cărți numerice aleatorii"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea activă. Găina zboară peste mâna următorului jucător și acoperă 1 până la 4 cărți aleatorii cu ou. Pot fi jucate pe nevăzute: dacă se potrivește, merge pe masă cu o urmă ușoară; dacă nu, rămâne descoperită în mână cu o urmă ușoară și tragi 2 cărți. Ca ultimă carte câștigi imediat.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} a primit un ou! 1 carte este acoperită cu ou.",
+      "egged": "{{target}} a primit ouă! {{amount}} cărți sunt acoperite cu ou.",
+      "escaped": "{{target}} avea deja toate cărțile acoperite cu ou!",
+      "coveredCard": "Carte acoperită cu ou",
+      "stainedCard": "pătată cu ou",
+      "missBanner": "Ou spart!",
+      "miss": "{{name}} a greșit pe nevăzute și trage {{amount}} cărți!"
+    },
     "intoxicated": {
       "title": "Amețit",
       "instruction": "Amețit în această tură: 50% șanse să greșești cartea sau culoarea jokerului.",

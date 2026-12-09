@@ -37,6 +37,18 @@
       "showcaseTitle": "你的手牌中了兹卡！",
       "showcaseSubtitle": "特殊牌已随机替换为普通数字牌"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "可打在任意颜色或数字牌上且不改变当前颜色。小鸡会飞过下家手牌，随机用鸡蛋盖住1至4张牌使其不可见。被蛋盖住的牌随时可以盲出：若合法则带着淡蛋渍出到桌面；若不合法则留在手中显露淡蛋渍并罚摸2张牌。作为最后一张打出时直接获胜。",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}}被砸中了！1张牌被鸡蛋盖住了。",
+      "egged": "{{target}}被砸中了！{{amount}}张牌被鸡蛋盖住了。",
+      "escaped": "{{target}}的所有牌都已经被鸡蛋盖住了！",
+      "coveredCard": "被鸡蛋盖住的牌",
+      "stainedCard": "带蛋渍",
+      "missBanner": "鸡蛋碎了！",
+      "miss": "{{name}}盲出失败，罚摸了{{amount}}张牌！"
+    },
     "intoxicated": {
       "title": "迷醉",
       "instruction": "本回合迷醉：有50%概率出错牌或选错万能牌颜色。",

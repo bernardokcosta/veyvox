@@ -24,16 +24,17 @@ function RuleCard({ face, color = null }: { face: Card['face']; color?: Card['co
   return <JunoCard card={{ id: `guide-${color ?? 'wild'}-${face}`, face, color }} />;
 }
 interface Props {
-  game: Pick<JunoView, 'phase' | 'mode' | 'supportsReports' | 'memoryEnabled' | 'supportsBots' | 'intoxicatedEnabled' | 'pizzaEnabled' | 'monarchEnabled' | 'zikaEnabled' | 'options'> | null;
+  game: Pick<JunoView, 'phase' | 'mode' | 'supportsReports' | 'memoryEnabled' | 'supportsBots' | 'intoxicatedEnabled' | 'pizzaEnabled' | 'monarchEnabled' | 'zikaEnabled' | 'galinhauvesEnabled' | 'options'> | null;
   supportsMemory?: boolean;
   supportsIntoxicated?: boolean;
   supportsPizza?: boolean;
   supportsMonarch?: boolean;
   supportsZika?: boolean;
+  supportsGalinhauves?: boolean;
 }
 
 /** Public teaching material only: examples never read the current hand or send moves. */
-export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsPizza, supportsMonarch, supportsZika }: Props) {
+export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsPizza, supportsMonarch, supportsZika, supportsGalinhauves }: Props) {
   const { t } = useTranslation(['voice', 'common']); const { formatNumber } = useFormatters();
   const id = useId(), details = useRef<HTMLDetailsElement>(null), trigger = useRef<HTMLElement>(null);
   const scroll = useRef<HTMLDivElement>(null), headings = useRef<Partial<Record<Section, HTMLHeadingElement | null>>>({});
@@ -44,7 +45,8 @@ export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsP
   const pizza = game?.pizzaEnabled === true || supportsPizza === true && (!game || game.phase === 'lobby');
   const monarch = game?.monarchEnabled === true || supportsMonarch === true && (!game || game.phase === 'lobby');
   const zika = game?.zikaEnabled === true || supportsZika === true && (!game || game.phase === 'lobby');
-  const specialCards = memory || intoxicated || pizza || monarch || zika;
+  const galinhauves = game?.galinhauvesEnabled === true || supportsGalinhauves === true && (!game || game.phase === 'lobby');
+  const specialCards = memory || intoxicated || pizza || monarch || zika || galinhauves;
   const stacking = game?.options?.stacking === true;
   const specialsOff = game?.options !== undefined && !game.options.specials;
   const showMemory = (specialCards && !specialsOff) || specialsOff;
@@ -153,7 +155,6 @@ export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsP
                 {game && game.phase !== 'lobby' && !game.memoryEnabled && <p className="juno-guide-note">{t('juno.guide.memory.inactive')}</p>}
                 <figure className="juno-guide-memory"><RuleCard face="memory" /><figcaption><h4>{t('juno.faces.memory')}</h4><p>{t('juno.guide.memory.intro')}</p></figcaption></figure>
                 {(!game || game.phase === 'lobby') && <p className="juno-guide-note">{t('juno.guide.memory.lobby')}</p>}
-                <p>{t('juno.guide.memory.play')}</p><p>{t('juno.guide.memory.miss')}</p><p>{t('juno.guide.memory.limits')}</p>
               </>}
               {intoxicated && <figure className="juno-guide-memory">
                 <RuleCard face="intoxicated" /><figcaption><h4>{t('juno.intoxicated.title')}</h4><p>{t('juno.intoxicated.rules')}</p></figcaption>
@@ -166,6 +167,9 @@ export function JunoRules({ game, supportsMemory, supportsIntoxicated, supportsP
               </figure>}
               {zika && <figure className="juno-guide-memory">
                 <RuleCard face="zika" /><figcaption><h4>{t('juno.zika.title')}</h4><p>{t('juno.zika.rules')}</p></figcaption>
+              </figure>}
+              {galinhauves && <figure className="juno-guide-memory">
+                <RuleCard face="galinhauves" /><figcaption><h4>{t('juno.galinhauves.title')}</h4><p>{t('juno.galinhauves.rules')}</p></figcaption>
               </figure>}
             </> : <p className="juno-guide-note">{t('juno.guide.memory.disabled')}</p>}
           </section>}

@@ -37,6 +37,18 @@
       "showcaseTitle": "Je hand is geraakt door Zika!",
       "showcaseSubtitle": "Speciale kaarten vervangen door willekeurige cijferkaarten"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Mag op elke kleur of elk cijfer worden gespeeld zonder de actieve kleur te veranderen. De kip vliegt over de hand van de volgende speler en bedekt 1 tot 4 willekeurige kaarten met ei. Je kunt ze blind spelen: klopt de kaart, dan gaat hij met een lichte vlek naar het midden; zo niet, dan wordt hij zichtbaar met een lichte vlek en trek je 2 kaarten. Als laatste kaart win je direct.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} kreeg een ei! 1 kaart is bedekt met ei.",
+      "egged": "{{target}} kreeg eieren! {{amount}} kaarten zijn bedekt met ei.",
+      "escaped": "{{target}} had alle kaarten al bedekt met ei!",
+      "coveredCard": "Met ei bedekte kaart",
+      "stainedCard": "met eivlek",
+      "missBanner": "Ei gebroken!",
+      "miss": "{{name}} gokte verkeerd in het donker en trekt {{amount}} kaarten!"
+    },
     "intoxicated": {
       "title": "Bedwelmd",
       "instruction": "Deze beurt bedwelmd: 50% kans op een verkeerde kaart of jokerkleur.",

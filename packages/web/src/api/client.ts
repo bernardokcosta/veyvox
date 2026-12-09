@@ -464,8 +464,8 @@ export class VeyvoxApiClient {
   };
 
   juno: {
-    get: (channelId: string, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean, supportsZika?: boolean) => Promise<JunoSnapshot>;
-    command: (channelId: string, command: JunoCommand, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean, supportsZika?: boolean) => Promise<JunoSnapshot>;
+    get: (channelId: string, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean, supportsZika?: boolean, supportsGalinhauves?: boolean) => Promise<JunoSnapshot>;
+    command: (channelId: string, command: JunoCommand, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean, supportsZika?: boolean, supportsGalinhauves?: boolean) => Promise<JunoSnapshot>;
     ranking: (spaceId: string, query?: { limit?: number; offset?: number }) => Promise<JunoRankingPage>;
   };
   soundboard: {
@@ -619,17 +619,18 @@ export class VeyvoxApiClient {
       }), signal));
     }
     this.juno = {
-      get: async (channelId, supportsIntoxicated = true, supportsPizza = supportsIntoxicated, supportsSix = true, supportsStacking = true, supportsDuos = true, supportsMonarch = supportsPizza, supportsZika = supportsMonarch) => {
+      get: async (channelId, supportsIntoxicated = true, supportsPizza = supportsIntoxicated, supportsSix = true, supportsStacking = true, supportsDuos = true, supportsMonarch = supportsPizza, supportsZika = supportsMonarch, supportsGalinhauves = supportsZika) => {
         const route = `/channels/${encodeURIComponent(channelId)}/juno?memory=1`;
         const generation = sessionGeneration, token = getToken();
-        let intoxicated = supportsIntoxicated, pizza = supportsPizza && intoxicated, monarch = supportsMonarch && pizza, zika = supportsZika && monarch, six = supportsSix, stacking = supportsStacking, duos = supportsDuos;
+        let intoxicated = supportsIntoxicated, pizza = supportsPizza && intoxicated, monarch = supportsMonarch && pizza, zika = supportsZika && monarch, galinhauves = supportsGalinhauves && zika, six = supportsSix, stacking = supportsStacking, duos = supportsDuos;
         for (;;) {
-          try { return await request<JunoSnapshot>('GET', route + (intoxicated ? '&intoxicated=1' : '') + (pizza ? '&pizza=1' : '') + (monarch ? '&monarch=1' : '') + (zika ? '&zika=1' : '') + (six ? '&six=1' : '') + (stacking ? '&stacking=1' : '') + (duos ? '&duos=1' : '')); }
+          try { return await request<JunoSnapshot>('GET', route + (intoxicated ? '&intoxicated=1' : '') + (pizza ? '&pizza=1' : '') + (monarch ? '&monarch=1' : '') + (zika ? '&zika=1' : '') + (galinhauves ? '&galinhauves=1' : '') + (six ? '&six=1' : '') + (stacking ? '&stacking=1' : '') + (duos ? '&duos=1' : '')); }
           catch (error) {
-            // Only read-only probes downgrade, at most seven times in this session.
-            if ((!zika && !monarch && !pizza && !intoxicated && !six && !stacking && !duos) || !(error instanceof HttpError) || error.status !== 400 || error.code !== 'invalid_body'
+            // Only read-only probes downgrade, at most eight times in this session.
+            if ((!galinhauves && !zika && !monarch && !pizza && !intoxicated && !six && !stacking && !duos) || !(error instanceof HttpError) || error.status !== 400 || error.code !== 'invalid_body'
               || generation !== sessionGeneration || getToken() !== token) throw error;
-            if (zika) zika = false;
+            if (galinhauves) galinhauves = false;
+            else if (zika) zika = false;
             else if (monarch) monarch = false;
             else if (duos) duos = false;
             else if (stacking) stacking = false;
@@ -639,8 +640,8 @@ export class VeyvoxApiClient {
           }
         }
       },
-      command: (channelId, command, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false, supportsMonarch = false, supportsZika = false) => request<JunoSnapshot>('POST',
-        `/channels/${encodeURIComponent(channelId)}/juno?memory=1${supportsIntoxicated ? '&intoxicated=1' : ''}${supportsIntoxicated && supportsPizza ? '&pizza=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch ? '&monarch=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch && supportsZika ? '&zika=1' : ''}${supportsSix ? '&six=1' : ''}${supportsStacking ? '&stacking=1' : ''}${supportsDuos ? '&duos=1' : ''}`, command),
+      command: (channelId, command, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false, supportsMonarch = false, supportsZika = false, supportsGalinhauves = false) => request<JunoSnapshot>('POST',
+        `/channels/${encodeURIComponent(channelId)}/juno?memory=1${supportsIntoxicated ? '&intoxicated=1' : ''}${supportsIntoxicated && supportsPizza ? '&pizza=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch ? '&monarch=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch && supportsZika ? '&zika=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch && supportsZika && supportsGalinhauves ? '&galinhauves=1' : ''}${supportsSix ? '&six=1' : ''}${supportsStacking ? '&stacking=1' : ''}${supportsDuos ? '&duos=1' : ''}`, command),
       ranking: (spaceId, query = {}) => {
         const params = new URLSearchParams();
         if (query.limit !== undefined) params.set('limit', String(query.limit));

@@ -37,6 +37,18 @@
       "showcaseTitle": "Twoja ręka dostała Zikę!",
       "showcaseSubtitle": "Karty specjalne zamienione na losowe karty liczbowe"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Można zagrać na dowolny kolor lub liczbę bez zmiany aktywnego koloru. Kura przelatuje nad ręką kolejnego gracza i zakrywa od 1 do 4 losowych kart jajkiem. Możesz zagrywać je w ciemno: jeśli karta pasuje, trafia na stos z lekkim śladem; jeśli nie, odkrywa się w ręce z lekkim śladem, a ty dobierasz 2 karty. Zagrana jako ostatnia daje natychmiastową wygraną.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} oberwał jajkiem! 1 karta została zakryta jajkiem.",
+      "egged": "{{target}} oberwał jajkami! {{amount}} karty zostały zakryte jajkiem.",
+      "escaped": "{{target}} miał już wszystkie karty zakryte jajkiem!",
+      "coveredCard": "Karta zakryta jajkiem",
+      "stainedCard": "poplamiona jajkiem",
+      "missBanner": "Rozbite jajko!",
+      "miss": "{{name}} pomylił się w ciemno i dobiera {{amount}} karty!"
+    },
     "intoxicated": {
       "title": "Odurzenie",
       "instruction": "Odurzenie w tej turze: 50% szans na złą kartę lub kolor jokera.",

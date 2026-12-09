@@ -56,11 +56,11 @@ export function JunoSounds({ target, connected }: { target: JunoTarget | null; c
         await manager.resumeContext();
         if (!valid() || lanes.get(lane) !== attempt || Date.now() - started > 3_000) return;
         let sound: string = definition.sound;
-        if (name === 'memory' || name === 'intoxicated' || name === 'pizza' || name === 'monarch' || name === 'zika') {
+        if (name === 'memory' || name === 'intoxicated' || name === 'pizza' || name === 'monarch' || name === 'zika' || name === 'galinhauves') {
           const preferences = useJunoPreferences.getState();
           const language = preferences.language === 'auto' ? appI18n.resolvedLanguage ?? appI18n.language : preferences.language;
           const edition = JUNO_DUBBINGS[resolveJunoDubbing(preferences.dubbingLanguage, language)];
-          sound = { memory: edition.memorySound, intoxicated: edition.intoxicatedSound, pizza: edition.pizzaSound, monarch: edition.monarchSound, zika: edition.zikaSound }[name];
+          sound = { memory: edition.memorySound, intoxicated: edition.intoxicatedSound, pizza: edition.pizzaSound, monarch: edition.monarchSound, zika: edition.zikaSound, galinhauves: edition.galinhauvesSound }[name];
         }
         const buffer = await manager.loadSound(sound);
         if (!valid() || lanes.get(lane) !== attempt || Date.now() - started > 3_000 || !buffer) return;

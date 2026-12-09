@@ -43,7 +43,7 @@ describe('Juno memory curse', () => {
         const selected = state.memoryCurse ? player.hand[random(player.hand.length)] : player.hand.find(c => (!state.drawnCardId || c.id === state.drawnCardId) && canPlayJuno(c, player.hand, state.discard.at(-1)!, state.color));
         actInRound(state, player.userId, selected ? { type: 'play', cardId: selected.id, color: 'mint', announce: true } : { type: state.drawnCardId ? 'pass' : 'draw' }, moves);
         const cards = [...state.drawPile, ...state.discard, ...state.players.flatMap(p => p.hand)];
-        expect(cards).toHaveLength(109); expect(new Set(cards.map(c => c.id))).toEqual(original);
+        expect(cards).toHaveLength(112); expect(new Set(cards.map(c => c.id))).toEqual(original);
       }
       expect(state.result).toBeTruthy(); expect(state.memoryCurse).toBeUndefined();
     }
@@ -74,13 +74,13 @@ describe('Juno memory curse', () => {
     next.rooms.command('voice', { userId: 'b', name: 'B' }, { type: 'leave', gameId: view.game!.id, revision: view.revision }, true);
     expect(next.table.round.memoryCurse).toBeUndefined(); expect(next.table.round.result).toBe('playersLeft');
   });
-  it('adds exactly one rare card only in an enabled deck and never starts on it', () => {
+  it('adds four rare cards only in an enabled deck and never starts on them', () => {
     expect(createJunoDeck()).toHaveLength(108);
     const deck = createJunoDeck(true);
-    expect(deck).toHaveLength(109); expect(new Set(deck.map(c => c.id)).size).toBe(109);
-    expect(deck.filter(c => c.face === 'memory')).toHaveLength(1);
+    expect(deck).toHaveLength(112); expect(new Set(deck.map(c => c.id)).size).toBe(112);
+    expect(deck.filter(c => c.face === 'memory')).toHaveLength(4);
     const state = startRound([{ userId: 'a', name: 'A' }, { userId: 'b', name: 'B' }], 0, true);
-    expect(total(state)).toBe(109); expect(state.discard[0]!.face).toMatch(/^\d$/);
+    expect(total(state)).toBe(112); expect(state.discard[0]!.face).toMatch(/^\d$/);
   });
   it.each([1, -1] as const)('keeps the color and targets the next player in direction %i', direction => {
     const state = round(); state.direction = direction; const count = total(state); curse(state);

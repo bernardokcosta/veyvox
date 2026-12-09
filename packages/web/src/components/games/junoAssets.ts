@@ -7,7 +7,8 @@ export const JUNO_DUBBINGS = { 'pt-BR': { languageCode: 'pt', memoryCard: `${ROO
   intoxicatedCard: `${ROOT}/cards/intoxicated.webp`, intoxicatedSound: 'juno_intoxicated',
   pizzaCard: `${ROOT}/cards/pizza.webp`, pizzaSound: 'juno_pizza',
   monarchCard: `${ROOT}/cards/monarch.webp`, monarchSound: 'juno_monarch',
-  zikaCard: `${ROOT}/cards/zika.webp`, zikaSound: 'juno_zika' } } as const;
+  zikaCard: `${ROOT}/cards/zika.webp`, zikaSound: 'juno_zika',
+  galinhauvesCard: `${ROOT}/cards/galinhauves.webp`, galinhauvesSound: 'juno_galinhauves' } } as const;
 export type JunoDubbingLanguage = keyof typeof JUNO_DUBBINGS;
 /** Match the game's UI language if a real edition exists; otherwise use supplied pt-BR. */
 export function resolveJunoDubbing(selection: 'auto' | JunoDubbingLanguage, language: string): JunoDubbingLanguage {
@@ -25,6 +26,7 @@ export const JUNO_ASSETS = {
   hammer: `${ROOT}/ui/hammer.gif`, hammerStill: `${ROOT}/ui/hammer-still.webp`,
   pizza: `${ROOT}/ui/pizza.webp`, flour: `${ROOT}/ui/flour.webp`,
   flourParticle: `${ROOT}/ui/flour-particle.webp`, flourImpact: `${ROOT}/ui/flour-impact.webp`,
+  chicken: `${ROOT}/ui/chicken.webp`, eggHeavy: `${ROOT}/ui/egg-heavy.webp`, eggLight: `${ROOT}/ui/egg-light.webp`,
   stack: {
     plus: `${ROOT}/ui/stack-plus.webp`,
     ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [String(i), `${ROOT}/ui/stack-${i}.webp`])),
@@ -34,7 +36,7 @@ export const JUNO_ASSETS = {
 /** The displayed slot is at most 96 CSS px, including room for its hover effect. */
 export const JUNO_CARD_SIZES = '96px';
 export function junoCardSrcSet(url: string): string | undefined {
-  if (url !== JUNO_ASSETS.flour && !url.startsWith(`${ROOT}/cards/`)) return;
+  if (url !== JUNO_ASSETS.flour && url !== JUNO_ASSETS.eggHeavy && url !== JUNO_ASSETS.eggLight && !url.startsWith(`${ROOT}/cards/`)) return;
   return `${ROOT}/compact${url.slice(ROOT.length)} 288w, ${url} 720w`;
 }
 
@@ -46,6 +48,7 @@ export function junoCardUrl(card?: JunoCard, back = false, dubbing: JunoDubbingL
   if (card.face === 'pizza') return JUNO_DUBBINGS[dubbing].pizzaCard;
   if (card.face === 'monarch') return JUNO_DUBBINGS[dubbing].monarchCard;
   if (card.face === 'zika') return JUNO_DUBBINGS[dubbing].zikaCard;
+  if (card.face === 'galinhauves') return JUNO_DUBBINGS[dubbing].galinhauvesCard;
   if (card.face === 'wild' || card.face === 'draw4') return `${ROOT}/cards/${card.face}.webp`;
   return `${ROOT}/cards/${card.color}-${card.face}.webp`;
 }
