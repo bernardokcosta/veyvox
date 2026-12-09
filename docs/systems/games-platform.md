@@ -1,0 +1,160 @@
+# Games Platform (Voice Channel Plugins)
+
+Source files:
+- `packages/shared/src/games.ts` — Shared types, `GAME_ID_PATTERN`, `GAME_BRIDGE_PROTOCOL_VERSION`, `GAME_MAX_BUNDLE_BYTES`, `validateGameManifest()`, `compareSemver()`
+- `packages/server/src/games/pluginTypes.ts` — `VeyvoxGameServerPlugin`, `GameHostContext`, `GamePluginFactory`, `GamePluginError`
+- `packages/server/src/games/bundleInstaller.ts` — SSRF-checked manifest fetch (`ETag`), `.tar.gz` download, SHA-256 verification, safe extraction
+- `packages/server/src/games/gamePluginManager.ts` — Plugin lifecycle, multi-version room affinity & draining, 1 s tick loop, 6 h auto-update scheduler, fail-soft default seeding
+- `packages/server/src/games/gameProgression.ts` — Atomic `settleGameRound()`, `readGameRanking()`, `getSanitizedSpaceProfiles()`
+- `packages/server/src/routes/games.ts` — Instance admin, space admin, voice channel room, ranking, and versioned asset routes
+- `packages/server/src/utils/csp.ts` — `buildGameAssetCsp(origin)` and `frame-src 'self'`
+- `packages/web/src/components/games/VeyvoxGameBridge.ts` — `postMessage` v1 controller, authenticated API proxy, scoped storage, `AudioManager` SFX/music proxy
+- `packages/web/src/components/games/GameIframeHost.tsx` — Sandboxed `<iframe>` host and bridge lifecycle
+- `packages/web/src/components/games/GamesPicker.tsx` — Available games picker with existing-room join or new-room creation
+- `packages/web/src/components/games/GameSession.tsx`, `GameTile.tsx`, `GameStage.tsx` — Multi-room voice mosaic tiles and focused stage
+- `packages/web/src/components/modals/instanceSettingsPanels/GamesPanel.tsx` — Instance Settings → Games admin panel
+- `packages/web/src/components/modals/SpaceGamesPanel.tsx` — Space Settings → Games enable/disable panel
+
+Cross-references: [database.md](database.md), [api.md](api.md), [websocket.md](websocket.md), [admin.md](admin.md), [spaces.md](spaces.md), [web-security.md](web-security.md).
+
+---
+
+## 1. Overview & Two-Tier Governance
+
+Veyvox hosts voice-channel games as **runtime dual-bundle plugins** installed from public `manifest.json` URLs (e.g., GitHub releases). Each plugin ships a precompiled Node ESM backend (`server.mjs`) and a static web frontend (`web/`), requiring no build toolchain in production containers and no server restart to install, update, or remove.
+
+Governance is split across two administrative tiers:
+
+| Tier | Who | Surface | Capabilities |
+|------|-----|---------|--------------|
+| **Instance** | Instance admin (`users.isAdmin = 1`) | Instance Settings → **Games** (`GamesPanel`) | Add a game by `manifest.json` URL, toggle `autoUpdate` / `enabledByDefault`, trigger manual update, remove installed games. Only instance admins can trust and load third-party server code. |
+| **Space** | Space manager (`MANAGE_SPACE`) | Space Settings → **Games** (`SpaceGamesPanel`) | Enable or disable games already installed on the instance for that space. Cannot install arbitrary URLs. |
+
+Space enablement resolution: if a row exists in `space_enabled_games` for `(spaceId, gameId)`, its `enabled` flag wins; otherwise the space inherits `installed_games.enabled_by_default`.
+
+---
+
+## 2. `manifest.json` Contract & Bundle Verification
+
+`validateGameManifest()` (`packages/shared/src/games.ts`) enforces **schema v1**:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "juno",
+  "name": "Juno",
+  "version": "1.0.0",
+  "description": "Card game for voice channels (2-6 players).",
+  "author": "bernardokcosta",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/bernardokcosta/Juno",
+  "minPlayers": 2,
+  "maxPlayers": 6,
+  "capabilities": { "ranking": true, "bots": true },
+  "bundle": {
+    "url": "https://github.com/bernardokcosta/Juno/releases/download/v1.0.0/juno-plugin-1.0.0.tar.gz",
+    "sha256": "<64-char-hex>",
+    "sizeBytes": 12345678
+  },
+  "entry": {
+    "server": "server.mjs",
+    "client": "web/index.html",
+    "icon": "web/icon.webp",
+    "cover": "web/cover.webp"
+  }
+}
+```
+
+Validation and installation rules (`bundleInstaller.ts`):
+- **`id`**: matches `^[a-z0-9][a-z0-9-]{1,31}$`. Unique per instance; installing a second manifest URL with an already-taken `id` is rejected.
+- **`version`**: strict SemVer (`compareSemver`). Updates require a strictly greater version.
+- **SSRF boundary**: both `manifestUrl` and `bundle.url` go through Veyvox's outbound URL guard (`https:` only in production; `http://127.0.0.1` / `localhost` permitted only when `NODE_ENV !== 'production'`).
+- **Bundle integrity & extraction**: `.tar.gz` download is size-bounded (`GAME_MAX_BUNDLE_BYTES` = 100 MiB uncompressed), verified against `bundle.sha256` before extraction, and extracted to `data/games/<gameId>/<version>/` with tar-slip (`..`, absolute paths, drive letters) and symlink rejection.
+- **Entry paths**: `entry.server`, `entry.client`, `entry.icon`, `entry.cover` must be safe relative paths (no leading slash, backslashes, null bytes, or `.` / `..` segments).
+
+---
+
+## 3. Server Runtime (`GamePluginManager` & `VeyvoxGameServerPlugin`)
+
+### 3.1. Plugin Contract
+
+Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host: GameHostContext): VeyvoxGameServerPlugin`:
+
+- **`GameHostContext`** (scoped to `(gameId, version)` — never exposes raw DB handles, JWT secrets, or other games' data):
+  - `getChannelSpaceId(channelId): string | null`
+  - `isUserInVoice(channelId, userId): boolean`
+  - `notifyChannel(channelId, roomId, roomListChanged?)` — emits WS `game_updated` via `sendToChannel` (`VIEW_CHANNEL`-filtered)
+  - `getProfiles(spaceId, userIds): Record<string, SanitizedGameProfile>` — current sanitized user/nickname profiles
+  - `progression.settleRound(input)` — atomic, idempotent round settlement scoped to `host.gameId`
+  - `progression.readRanking(spaceId, viewerUserId, { limit, offset })` — paginated space ranking + `me`
+  - `log` — game-scoped logger (`info`, `warn`, `error`)
+- **`VeyvoxGameServerPlugin`**:
+  - `createRoom(channelId, userId, body, query)` → `{ roomId, result }`
+  - `getState(roomId, channelId, userId, query)` → private player/spectator snapshot
+  - `handleCommand(roomId, channelId, userId, body, query)` → command result
+  - `listRooms(channelId)` → `GameRoomSummary[]` (`roomId`, `gameId`, `version`, `phase`, `playerCount`, `maxPlayers`, `hostId`, `hostName`)
+  - `hasActiveRooms?()` → used for version draining
+  - `tick()` → invoked every 1 second by `GamePluginManager`'s shared tick loop
+  - `dispose()` → cleanup on unload, drain completion, or server shutdown
+
+*Trust boundary:* `server.mjs` executes in the Veyvox Node process, which is why only instance admins can register manifest URLs and the admin UI displays a trust warning.
+
+### 3.2. Lifecycle, Fail-Soft Seeding, Auto-Update & Multi-Version Draining
+
+- **Persistent storage:** `GAMES_DATA_DIR` (defaults to `<dirname(DB_PATH)>/games`, i.e., `/app/data/games` in Docker).
+- **Default Juno seeding:** on boot, if `instance_settings.default_games_seeded` is `0`, `GamePluginManager` marks it `1` and asynchronously installs `DEFAULT_JUNO_MANIFEST_URL` (default `https://raw.githubusercontent.com/bernardokcosta/Juno/main/manifest.json`). Seeding is **fail-soft**: offline boots still start cleanly and record `status = 'error'` + `last_error` for later retry. Because `default_games_seeded` stays `1`, explicitly removing Juno prevents automatic re-installation on subsequent boots.
+- **Auto-update scheduler:** runs periodically (`GAMES_AUTO_UPDATE_INTERVAL_MS`, default 6 hours) for installed games with `auto_update = 1`, sending `If-None-Match` (`manifest_etag`) to avoid redundant transfers.
+- **Multi-version draining:** when a newer version is installed or auto-updated, the new bundle is downloaded, SHA-256 verified, extracted, and loaded into `loadedVersions` before switching `activeVersion`. New rooms are created on `activeVersion`. Existing rooms remain pinned via `roomAffinity` to their original version (and continue fetching their pinned frontend assets at `/api/games/:gameId/v/:version/assets/*`) until the last room on the old version ends, at which point `GamePluginManager` calls `dispose()` on the old plugin instance and removes its old directory from disk. If an update fails at download, verification, or load time, the active version continues running undisturbed and `last_error` is recorded.
+- **Removal:** `DELETE /api/admin/games/:gameId` disposes all loaded versions, removes `data/games/<gameId>/`, deletes the `installed_games` row (cascading `space_enabled_games`), and broadcasts `space_games_updated` to all spaces. Historical `game_player_stats` / `game_round_*` rows are preserved.
+
+---
+
+## 4. Frontend Isolation & `VeyvoxGameBridge`
+
+### 4.1. Opaque-Origin Sandbox & Explicit-Origin Asset CSP
+
+Game frontends render inside `<iframe src="/api/games/<gameId>/v/<version>/assets/<entry.client>" sandbox="allow-scripts" />` — deliberately **without** `allow-same-origin`. The iframe runs in an opaque `null` origin and cannot read the host's `localStorage`, cookies, DOM, or JWT.
+
+Because `'self'` does not match the server origin inside an opaque-origin iframe, `GET /api/games/:gameId/v/:version/assets/*` emits a dedicated enforcing CSP via `buildGameAssetCsp(origin)` (see [web-security.md](web-security.md#4-route-level-override)):
+- `script-src`, `style-src`, `img-src`, `media-src`, `font-src`, `base-uri` allow the server's explicit request origin (`http(s)://host[:port]`)
+- `connect-src 'none'` forces all network API calls through the `postMessage` bridge
+- `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` restrict framing to the Veyvox app
+- Versioned assets are served with `Cache-Control: public, max-age=31536000, immutable`
+
+### 4.2. `postMessage` v1 Protocol (`VeyvoxGameBridge`)
+
+`VeyvoxGameBridge` validates `event.source === iframe.contentWindow` on every incoming message and posts responses to the iframe (`protocolVersion: 1`):
+
+| Direction | Message `type` | Purpose |
+|-----------|----------------|---------|
+| Game → Host | `game:ready` | Signals iframe mount; host replies with `host:init` (`gameId`, `version`, `roomId`, `channelId`, `spaceId`, sanitized `user`, `locale`, `reducedMotion`, `audio`, `focused`, `capabilities`). |
+| Game → Host | `game:api_request` | Proxies `{ requestId, endpoint: 'state' \| 'command' \| 'ranking', method, query, body }` through Veyvox's authenticated `api.games.*` client and replies with `host:api_response`. The game never sees the JWT. |
+| Game → Host | `game:storage_get` / `game:storage_set` | Scoped preference persistence under `veyvox-game-pref:<gameId>:<key>` (max key 128 chars, max value 32 KiB UTF-8). For `gameId === 'juno'`, transparently migrates legacy `backspace-juno-preferences` on first read. |
+| Game → Host | `game:audio_play_sfx`, `game:audio_music_play`, `game:audio_music_pause`, `game:audio_music_volume` | Proxies audio through `AudioManager`'s master output bus so `outputDeviceId`, limiter, deafen, global SFX volume, and focus-based music pausing work identically to native UI. `assetPath` is strictly validated as a relative path ending in `.ogg`, `.mp3`, `.wav`, or `.webm` under `/api/games/<gameId>/v/<version>/assets/`. |
+| Game → Host | `game:leave_room`, `game:minimize` | Leaves the game room (unmounting the iframe and stopping audio) or returns to the voice mosaic while keeping the room session mounted. |
+| Host → Game | `host:ws_invalidated` | Relays WS `game_updated` events for the active room. |
+| Host → Game | `host:audio_changed`, `host:focus_changed`, `host:locale_changed` | Pushes live deafen/SFX-volume, focus/visibility, and locale changes; host also pauses/resumes proxied music automatically on focus loss or deafen. |
+
+---
+
+## 5. Multi-Room Voice Mosaic UX
+
+Multiple rooms — of the same game or different games — can coexist in a single voice channel:
+
+- **`GamesPicker`**: lists enabled games for the current space (`GET /api/spaces/:spaceId/games/available`) with cover/icon art, description, and player range. Selecting a game that already has active rooms in the voice channel offers **Join existing room** (showing active rooms with player counts and phase) or **Create new room**; otherwise it creates and enters a room directly.
+- **Explicit "Join game room" opt-in (`GameTile` / `GameStage` / `GameSession`)**: active rooms appear in the voice mosaic as cards with a **"Join game room"** action (mirroring the screen-share watch flow). Voice participants do **not** mount the game `<iframe>` or hear any game audio until they explicitly join a room. Once joined, minimizing returns to the mosaic while keeping the iframe mounted so turn alerts and SFX continue until the user leaves the room or disconnects from voice.
+
+---
+
+## 6. Generic Progression & Ranking
+
+Tables added by migration `0057_games_platform.sql` (see [database.md](database.md#games-platform-0057)):
+- `game_round_results`: PK `(game_id, round_id)`
+- `game_round_participants`: PK `(game_id, round_id, user_id)`, optional `place` (`>= 1`), `team`, `score`, `xp` (`>= 0`), `outcome` (`completed | abandoned | unranked`)
+- `game_player_stats`: PK `(game_id, space_id, user_id)`, `total_xp`, `wins`, `completed_rounds`
+
+**Trust model:** each game's `server.mjs` computes standings and XP awards; `host.progression.settleRound()` validates generic invariants (idempotent `roundId`, non-negative integer `xp`, `place >= 1`, real non-bot/non-deleted space members, valid `outcome`) and commits results, participants, and stat increments in a single atomic transaction.
+
+**Migration & account deletion:**
+- `0057_games_platform.sql` copies all historical `juno_round_results`, `juno_round_participants` (`card_count` → `score`), and `juno_player_stats` rows into `game_*` with `game_id = 'juno'`.
+- `tombstoneUser()` deletes a tombstoned account's rows from `game_round_participants` and `game_player_stats` across all `game_id`s.

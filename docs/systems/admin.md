@@ -15,6 +15,7 @@ session boundaries, without peer configuration or remote filters.
 Source files:
 - `packages/server/src/routes/admin.ts` -- User management, storage management endpoints
 - `packages/server/src/routes/adminUpdates.ts` -- Instance version and update-status endpoint
+- `packages/server/src/routes/games.ts` -- Instance game plugin management endpoints (`/api/admin/games*`)
 - `packages/server/src/utils/releaseCheck.ts` -- Lazy, cached, fail-soft latest-release lookup
 - `packages/server/src/routes/instance.ts` -- Public instance info endpoint
 - `packages/server/src/routes/settings.ts` -- Instance settings and streaming limits endpoints
@@ -28,6 +29,7 @@ Source files:
 - `packages/web/src/components/modals/instanceSettingsPanels/StreamingPanel.tsx` -- Streaming config UI
 - `packages/web/src/components/modals/instanceSettingsPanels/UsersPanel.tsx` -- User management UI
 - `packages/web/src/components/modals/instanceSettingsPanels/UpdatesPanel.tsx` -- Instance version and update guidance UI
+- `packages/web/src/components/modals/instanceSettingsPanels/GamesPanel.tsx` -- Game plugin installation, update, and removal UI
 - `packages/server/src/routes/invites.ts` -- Admin invite-link CRUD endpoints
 - `packages/server/src/utils/inviteService.ts` -- Token generation, derived status, atomic redemption transaction
 - `packages/shared/src/types.ts` -- Shared type interfaces
@@ -656,6 +658,14 @@ Manages: user list with search/filter/sort/pagination, admin promotion/demotion,
   - Trash icon: delete user. Disabled for self. Requires ConfirmDialog (danger variant).
 - **Temp password display:** Appears inline below the user row after successful reset. Includes copy-to-clipboard button and "Shown once" notice.
 
+#### GamesPanel
+
+Manages instance-wide voice-channel game plugins (`GET`/`POST`/`PATCH`/`DELETE /api/admin/games*`). See [games-platform.md](games-platform.md).
+
+- **Install form:** Accepts a `manifest.json` URL with a clear trust notice (game server plugins execute in the Veyvox Node process, so only instance admins can install them).
+- **Installed game list:** Displays each plugin's icon, name, installed SemVer version, author, manifest URL, and status (`installed`, `installing`, or `error` with `lastError`).
+- **Per-game controls:** Toggle **Auto-update** (`autoUpdate`), toggle **Enabled by default** (`enabledByDefault` for spaces without an explicit override), trigger an immediate **Update** check (`POST /api/admin/games/:gameId/update`), or **Remove** the plugin (with `ConfirmDialog`). Removing the default Juno plugin does not trigger re-seeding on future boots (`instance_settings.default_games_seeded = 1`).
+
 ---
 
 ## Data Flow: Settings Update Lifecycle
@@ -683,5 +693,6 @@ Manages: user list with search/filter/sort/pagination, admin promotion/demotion,
 - **API endpoints:** [api.md](api.md) -- Full endpoint listing for admin, settings, instance routes
 - **Voice/streaming:** [voice.md](voice.md) -- Client-side enforcement of streaming limits
 - **Permissions:** [permissions.md](permissions.md) -- Admin flag is separate from RBAC; `isAdmin` is a user-level column, not a permission bit
+- **Games platform:** [games-platform.md](games-platform.md) -- Instance-level game plugin installation, auto-update, and draining
 - **Telemetry retirement:** [telemetry.md](telemetry.md) -- Removed; inert persistence retired by 0050.
 - **Space directory retirement:** [directory.md](directory.md) -- Removed; inert persistence retired by 0050.

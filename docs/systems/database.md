@@ -197,6 +197,18 @@ channel deletion keeps XP; space deletion cascades it. Soft tombstones explicitl
 delete personal Juno rows. Native progression survives the standalone upgrade;
 there is no account-reattachment merge path. See [juno.md](juno.md).
 
+### Games platform (0057)
+
+Migration `0057_games_platform.sql` introduces the plugin-based games platform tables and migrates historical Juno progression data (see [games-platform.md](games-platform.md)):
+
+- `installed_games`: `id` text PK, `manifest_url` text UNIQUE NOT NULL, `name`, `version`, `description`, `author`, `license`, `homepage`, `min_players`, `max_players`, `icon_path`, `cover_path`, `capabilities_json`, `bundle_sha256`, `auto_update` (default 1), `enabled_by_default` (default 1), `status` (`installed | installing | error`), `last_error`, `manifest_etag`, `installed_at`, `updated_at`, `last_checked_at`.
+- `space_enabled_games`: PK (`space_id`, `game_id`), FKs to `spaces` and `installed_games` (both CASCADE), `enabled` integer, `updated_at`; index `idx_space_enabled_games_game` on `game_id`. Absent rows inherit `installed_games.enabled_by_default`.
+- `game_round_results`: PK (`game_id`, `round_id`), `space_id` FK/cascade, nullable `channel_id` FK/set-null, `finished_at`, `scoring_version`; index `idx_game_results_game_space` on (`game_id`, `space_id`).
+- `game_round_participants`: PK (`game_id`, `round_id`, `user_id`), composite FK to `game_round_results` (cascade), `user_id` FK/cascade, nullable `place` (`>= 1`), `team`, `score`, `xp` (`>= 0`), `outcome` (`completed | abandoned | unranked`); index `idx_game_participants_user` on `user_id`.
+- `game_player_stats`: PK (`game_id`, `space_id`, `user_id`), `space_id`/`user_id` FKs (cascade), `total_xp`, `wins`, `completed_rounds` (nonnegative; `completed_rounds >= wins`); indexes `idx_game_stats_ranking` and `idx_game_stats_user`.
+
+`0057_games_platform.sql` copies all rows from `juno_round_results`, `juno_round_participants` (`card_count` → `score`), and `juno_player_stats` into `game_*` with `game_id = 'juno'`. `tombstoneUser()` deletes a tombstoned account's rows from `game_round_participants` and `game_player_stats` across all `game_id`s.
+
 ### messages
 | Column | Type | Notes |
 |--------|------|-------|
@@ -595,6 +607,7 @@ The user INSERT, `usedCount` increment, and redemption row INSERT all run in a s
 | allowCustomBitrate | integer NOT NULL | 1 | |
 | maxUploadSizeBytes | integer | | null = use env |
 | maxStickerSizeBytes | integer | | Sticker upload/item byte cap. null = use env (`MAX_STICKER_SIZE`, default 5 MiB). Set by admins in Storage settings; served as `maxStickerSizeMb` on instance info. Migration `0045_flawless_mister_sinister`. |
+| defaultGamesSeeded | integer NOT NULL | 0 | 1 once the default game catalog (Juno) has been seeded; explicitly removing Juno does not re-seed it on subsequent boots. Migration `0057_games_platform.sql`. |
 | installedAt | integer | | First-boot timestamp (epoch ms). Backfilled by `ensureDefaults` from the oldest local non-deleted account, or `Date.now()` on a fresh DB, so it is non-null after boot and never overwritten. |
 | updatedAt | integer NOT NULL | | |
 

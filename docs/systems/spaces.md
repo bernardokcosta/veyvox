@@ -13,13 +13,14 @@ Source files:
 - `packages/web/src/components/modals/InviteFriendModal.tsx` — Pick a space for a friend or one-on-one DM counterpart
 - `packages/web/src/utils/spaceInvite.ts` — Shared native DM invitation sender
 - `packages/web/src/components/modals/TransferOwnershipModal.tsx` — Ownership transfer member picker
-- `packages/web/src/components/modals/SpaceSettings.tsx` — Space settings: overview (including access/description and approval requests), members, roles, bans and soundboard
+- `packages/web/src/components/modals/SpaceSettings.tsx` — Space settings: overview (including access/description and approval requests), members, roles, bans, soundboard, and games
+- `packages/web/src/components/modals/SpaceGamesPanel.tsx` — Per-space enable/disable toggles for instance-installed game plugins
 - `packages/web/src/components/JoinPage.tsx` — Public current-server invitation page
 - `packages/web/src/hooks/useDragManager.ts` — Channel/category/voice-user drag-and-drop
 - `packages/web/src/utils/inviteParser.ts` — Invite code/URL/qualified-code parser
 - `packages/web/src/utils/joinErrors.ts`, `utils/inviteJoinRequest.ts` - `JoinRequestRequiredError` and the join refusal checks; `sendInviteJoinRequest`, the join request an invite to a request space leads to
 
-Cross-references: [database.md](database.md) (table schemas), [permissions.md](permissions.md) (resolution algorithm, override tiers), [websocket.md](websocket.md) (event types), [voice.md](voice.md) (voice channel join)
+Cross-references: [database.md](database.md) (table schemas), [permissions.md](permissions.md) (resolution algorithm, override tiers), [websocket.md](websocket.md) (event types), [voice.md](voice.md) (voice channel join), [games-platform.md](games-platform.md) (per-space game enablement)
 
 ---
 
@@ -28,6 +29,14 @@ Cross-references: [database.md](database.md) (table schemas), [permissions.md](p
 Space Settings includes a MANAGE_SPACE-only [Soundboard](soundboard.md) panel
 for activation, member uploads, duration (including unlimited) and capacity.
 Each space hosts its own shared catalog and settings.
+
+Space Settings also includes a MANAGE_SPACE-only **Games** panel
+(`SpaceGamesPanel`, see [games-platform.md](games-platform.md)) backed by
+`GET /api/spaces/:spaceId/games` and `PATCH /api/spaces/:spaceId/games/:gameId`.
+Space managers can enable or disable games already installed by the instance
+admin (inheriting `installed_games.enabled_by_default` until overridden), which
+broadcasts `space_games_updated` to refresh the voice `GamesPicker` live. Space
+managers cannot install arbitrary game manifest URLs.
 
 ### Creation
 

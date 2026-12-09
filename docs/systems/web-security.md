@@ -4,7 +4,8 @@ Source files:
 - `packages/server/src/utils/csp.ts` - pure policy builder. Turns instance config into a directive map and a header string. No Fastify imports, no I/O.
 - `packages/server/src/routes/cspReport.ts` - the violation sink, plus the two content-type parsers browsers use to post reports.
 - `packages/server/src/index.ts` - CORS registration (line 65), helmet registration (line 104), the `onSend` hook that attaches the policy (line 132), and the sink registration (line 206).
-- `packages/server/src/routes/uploads.ts:49` - the one route that sets its own, stricter policy.
+- `packages/server/src/routes/uploads.ts:49` - route-level CSP sandbox for user-uploaded files.
+- `packages/server/src/routes/games.ts` - route-level explicit-origin CSP for sandboxed game plugin assets (`buildGameAssetCsp`).
 - `packages/web/index.html` - the static meta policy.
 - `Caddyfile` - the reverse proxy, which owns HSTS.
 - `packages/server/test/http-security-headers.test.ts`, `packages/server/test/cors-posture.test.ts` - live-server assertions against spawned instances.
@@ -77,7 +78,7 @@ aside for the route that sets its own.
 The full value with voice unconfigured:
 
 ```
-default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report; report-to csp
+default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report; report-to csp
 ```
 
 With `LIVEKIT_URL=wss://voice.example.org/livekit/` set, the only difference is
@@ -104,14 +105,17 @@ WebAssembly compilation only. It does not re-enable `eval()` or
 `new Function()`, which is why it exists as a separate source expression rather
 than being folded into `'unsafe-eval'`.
 
-**`frame-src` listing three origins** - `packages/server/src/utils/embedClassifier.ts`
+**`frame-src` listing `'self'` and three embed origins** - `'self'` allows the
+Veyvox app to frame same-origin sandboxed game plugin frontends served from
+`/api/games/:gameId/v/:version/assets/*` ([games-platform.md](games-platform.md)).
+In addition, `packages/server/src/utils/embedClassifier.ts`
 produces `embedUrl` values on exactly three hosts:
 `https://www.youtube-nocookie.com` (line 73), `https://player.vimeo.com`
 (line 86) and `https://open.spotify.com` (line 100). `frame-src` falls back to
 `default-src`, which is `'self'`, so without this list the YouTube, Vimeo and
 Spotify embeds render as blank boxes. The list is exported as
 `EMBED_FRAME_ORIGINS` from `csp.ts` and a unit test asserts it matches
-`frame-src` exactly. If a fourth provider is added to `embedClassifier.ts`, it
+`frame-src` alongside `'self'`. If a fourth provider is added to `embedClassifier.ts`, it
 has to be added here too.
 
 **`style-src 'unsafe-inline'`** is a deliberate looseness worth naming so nobody
@@ -151,11 +155,27 @@ The rule for any future route: if you set an enforcing
 `Content-Security-Policy` on a response, you own that response's policy
 completely. The app policy will not be merged in.
 
+### Game plugin asset sandbox (`routes/games.ts`)
+
+`GET /api/games/:gameId/v/:version/assets/*` also sets its own enforcing
+`Content-Security-Policy` via `buildGameAssetCsp(origin)` (`utils/csp.ts`),
+together with `X-Frame-Options: SAMEORIGIN`. Game frontends render inside
+`<iframe sandbox="allow-scripts">` (without `allow-same-origin`), giving them an
+opaque `null` origin so they cannot access host cookies, `localStorage`, DOM, or
+JWTs. Because `'self'` does not match the server origin inside an opaque-origin
+document, `buildGameAssetCsp(origin)` emits the server's explicit `http(s)`
+origin on `script-src` (with `'wasm-unsafe-eval'`), `style-src` (with
+`'unsafe-inline'`), `img-src`, `media-src`, `font-src`, and `base-uri`, while
+locking `default-src 'none'`, `connect-src 'none'` (forcing all API traffic
+through `VeyvoxGameBridge` `postMessage`), `object-src 'none'`,
+`form-action 'none'`, and `frame-ancestors 'self'`. See
+[games-platform.md](games-platform.md).
+
 ## 5. Header ownership
 
 | Header | Owner | Value | Note |
 |---|---|---|---|
-| `Content-Security-Policy` | app (`onSend` hook) | built at boot | Enforcing since 2026-09-03. See "Rollout". `routes/uploads.ts` sets its own and the hook stands aside. |
+| `Content-Security-Policy` | app (`onSend` hook) | built at boot | Enforcing since 2026-09-03. See "Rollout". `routes/uploads.ts` and `routes/games.ts` set their own and the hook stands aside. |
 | `Reporting-Endpoints` | app (`onSend` hook) | `csp="/api/csp-report"` | Attached with the policy. |
 | `Cross-Origin-Resource-Policy` | app (helmet) | `cross-origin` | Deliberate. See below. |
 | `Cross-Origin-Opener-Policy` | app (helmet) | `same-origin` | |

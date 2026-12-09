@@ -97,6 +97,46 @@ the authenticated host row, not request data; normal voice/revision/budget gates
 apply. Confirmed report moves add targetUserId and actual amount. Older hosts omit
 the capability and keep their legacy automatic-penalty rule/UI copy.
 
+## Games Platform (`routes/games.ts`)
+
+Runtime voice-channel game plugin management, multi-room session endpoints, generic ranking, and versioned asset serving. Full architecture and bridge contract: [games-platform.md](games-platform.md).
+
+### Instance Admin (`authenticate` + `requireAdmin`)
+```
+GET    /admin/games                  → { games: InstalledGameInfo[] }
+POST   /admin/games                  { manifestUrl } → 201 { game: InstalledGameInfo }
+PATCH  /admin/games/:gameId          { autoUpdate?, enabledByDefault? } → { game: InstalledGameInfo }
+POST   /admin/games/:gameId/update   → { game: InstalledGameInfo }  (force manifest check & update)
+DELETE /admin/games/:gameId          → 204  (unload plugin, remove disk files & DB row)
+```
+
+### Space Admin (`authenticate` + member + `MANAGE_SPACE`)
+```
+GET    /spaces/:spaceId/games           → { games: SpaceGameInfo[] }
+PATCH  /spaces/:spaceId/games/:gameId   { enabled: boolean } → { game: SpaceGameInfo }
+```
+
+### Space Members (`authenticate` + eligible non-bot/non-deleted member)
+```
+GET    /spaces/:spaceId/games/available          → { games: AvailableGameInfo[] }
+GET    /spaces/:spaceId/games/:gameId/ranking    ?limit=25&offset=0 → GameRankingPage (no-store; limit 1–50, offset 0–1,000,000)
+```
+
+### Voice Channel Rooms (`authenticate` + human member + `VIEW_CHANNEL` + `CONNECT` + live voice socket in channel)
+```
+GET    /channels/:channelId/games                          → { rooms: GameRoomSummary[] }  (no-store)
+POST   /channels/:channelId/games/:gameId/rooms            body → 201 { roomId, version, snapshot }  (5 creates/min/account, 8 KiB body)
+GET    /channels/:channelId/games/:gameId/rooms/:roomId    → private snapshot (1000/min/address budget, no-store, routed to room's pinned version)
+POST   /channels/:channelId/games/:gameId/rooms/:roomId    body → command result (60 actions/min/account, 8 KiB body, routed to room's pinned version)
+```
+
+### Versioned Assets & Media (public, immutable for versioned assets)
+```
+GET    /games/:gameId/v/:version/assets/*   → static plugin web asset (dedicated `buildGameAssetCsp` header, `X-Frame-Options: SAMEORIGIN`, `Cache-Control: public, max-age=31536000, immutable`)
+GET    /games/:gameId/icon                  → active version's icon (`Cache-Control: public, max-age=3600`)
+GET    /games/:gameId/cover                 → active version's cover (`Cache-Control: public, max-age=3600`)
+```
+
 ## Diagnostics
 
 `POST /diagnostics` accepts 1–10 privacy-normalized fault events without credentials
