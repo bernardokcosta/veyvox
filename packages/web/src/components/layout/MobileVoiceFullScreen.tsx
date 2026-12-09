@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
+import { useGameStore } from '../../stores/gameStore';
 import { useActiveDmCall } from '../../hooks/useActiveDmCall';
 import {
   handleCameraAction,
@@ -197,6 +198,8 @@ export function MobileVoiceFullScreen() {
   // - Picks the first live screen-share tile.
   useEffect(() => {
     if (userTouchedFocusRef.current) return;
+    const gameState = useGameStore.getState();
+    if (gameState.joinedRoom && gameState.focused) return;
 
     const liveStreamTiles = tiles.filter(
       (t) => t.kind === 'stream' && t.screenTrack?.readyState === 'live',
