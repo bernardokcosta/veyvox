@@ -37,6 +37,18 @@
       "showcaseTitle": "¡Tu mano fue alcanzada por Zika!",
       "showcaseSubtitle": "Cartas especiales reemplazadas por cartas normales"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color activo. La gallina vuela sobre la mano del siguiente jugador y cubre de 1 a 4 cartas al azar con huevo, ocultándolas. Puedes jugarlas a ciegas en cualquier momento: si encaja, va a la mesa con una marca leve; si falla, se revela con marca leve en tu mano y robas 2 cartas. Si es tu última carta, ganas al instante.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "¡{{target}} recibió un huevazo! 1 carta quedó cubierta de huevo.",
+      "egged": "¡{{target}} recibió un huevazo! {{amount}} cartas quedaron cubiertas de huevo.",
+      "escaped": "¡{{target}} ya tenía todas sus cartas cubiertas de huevo!",
+      "coveredCard": "Carta cubierta de huevo",
+      "stainedCard": "manchada de huevo",
+      "missBanner": "¡Huevo roto!",
+      "miss": "¡{{name}} falló a ciegas y robó {{amount}} cartas!"
+    },
     "intoxicated": {
       "title": "Aturdido",
       "instruction": "Aturdido este turno: 50% de probabilidad de equivocarte de carta o color del comodín.",

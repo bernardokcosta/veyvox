@@ -16,15 +16,15 @@ describe('durable Juno progression', () => {
     const duo = buildJunoStandings(two, [{ userId: 'a', cardCount: 0 }, { userId: 'b', cardCount: 109 }], 'a', 'emptyHand');
     const input = { roundId: 'duo', spaceId: 'space', channelId: 'voice', finishedAt: 100, scoringVersion: 1 as const, result: 'emptyHand' as const, standings: duo, duos: null };
     expect(settleJunoRound(input, fixture.db).standings[1]).toMatchObject({ place: 2, xp: 85, cardCount: 109 });
-    // A coherent proposal above the 113-card deck is still structurally impossible.
-    const over = buildJunoStandings(two, [{ userId: 'a', cardCount: 0 }, { userId: 'b', cardCount: 114 }], 'a', 'emptyHand');
+    // A coherent proposal above the 132-card deck is still structurally impossible.
+    const over = buildJunoStandings(two, [{ userId: 'a', cardCount: 0 }, { userId: 'b', cardCount: 133 }], 'a', 'emptyHand');
     expect(() => settleJunoRound({ roundId: 'over', spaceId: 'space', channelId: 'voice', finishedAt: 100, scoringVersion: 1, result: 'emptyHand', standings: over, duos: null }, fixture.db))
       .toThrow('Invalid Juno settlement');
     // Two zero-card finishers would record two winners.
     const double = buildJunoStandings(two, [{ userId: 'a', cardCount: 0 }, { userId: 'b', cardCount: 0 }], 'a', 'emptyHand');
     expect(() => settleJunoRound({ roundId: 'double', spaceId: 'space', channelId: 'voice', finishedAt: 100, scoringVersion: 1, result: 'emptyHand', standings: double, duos: null }, fixture.db))
       .toThrow('Invalid Juno settlement');
-    const invalid = settlement('invalid'); invalid.standings[1]!.cardCount = 111;
+    const invalid = settlement('invalid'); invalid.standings[1]!.cardCount = 133;
     expect(() => settleJunoRound(invalid, fixture.db)).toThrow('Invalid Juno settlement');
     // A structurally valid proposal with altered XP is still refused.
     const altered = settlement('altered'); altered.standings[0]!.xp += 1;

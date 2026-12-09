@@ -10,12 +10,14 @@ const people = [
 ];
 
 describe('Juno Monarca rare card', () => {
-  it('adds exactly one colorless monarch card to the 112-card deck only when enabled with specials', () => {
+  it('adds four colorless monarch cards to the deck only when enabled with specials', () => {
     const full = createJunoDeck(true, true, true, true, true, false);
-    expect(full).toHaveLength(112);
-    expect(full.filter(c => c.face === 'monarch')).toEqual([expect.objectContaining({ color: null, face: 'monarch' })]);
+    expect(full).toHaveLength(124);
+    const monarchs = full.filter(c => c.face === 'monarch');
+    expect(monarchs).toHaveLength(4);
+    expect(monarchs.every(c => c.color === null)).toBe(true);
     expect(createJunoDeck(true, true, true, false, true)).toHaveLength(108);
-    expect(createJunoDeck(true, true, true, true, false)).toHaveLength(111);
+    expect(createJunoDeck(true, true, true, true, false)).toHaveLength(120);
   });
 
   it('plays over any color or face without changing color, and refuses pending stacks', () => {

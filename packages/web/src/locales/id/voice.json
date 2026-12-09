@@ -37,6 +37,18 @@
       "showcaseTitle": "Tanganmu terkena Zika!",
       "showcaseSubtitle": "Kartu spesial diganti dengan kartu angka acak"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Dapat dimainkan di atas warna atau angka apa pun tanpa mengubah warna aktif. Ayam terbang di atas tangan pemain berikutnya dan menutupi 1 hingga 4 kartu acak dengan telur. Kartu ini bisa dimainkan secara buta kapan saja: jika cocok, masuk ke meja dengan noda tipis; jika salah, terbuka dengan noda tipis di tangan dan ambil 2 kartu. Sebagai kartu terakhir langsung menang.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} kena telur! 1 kartu tertutup telur.",
+      "egged": "{{target}} kena telur! {{amount}} kartu tertutup telur.",
+      "escaped": "Semua kartu {{target}} sudah tertutup telur!",
+      "coveredCard": "Kartu tertutup telur",
+      "stainedCard": "bernoda telur",
+      "missBanner": "Telur Pecah!",
+      "miss": "{{name}} salah menebak secara buta dan mengambil {{amount}} kartu!"
+    },
     "intoxicated": {
       "title": "Teler",
       "instruction": "Teler selama giliran ini: peluang 50% salah kartu atau warna joker.",

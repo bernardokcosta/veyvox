@@ -124,10 +124,10 @@ describe('supplied Juno asset inventory', () => {
     expect(createHash('sha256').update(original).digest('hex')).toBe('782e92bc0e255568f8001b0af6eb6f542a7d849d4390ea117daeacd3e4f25db2');
     expect(existsSync(path.join(root, JUNO_ASSETS.hammerStill.replace('/games/juno/', '')))).toBe(true);
   });
-  it('ships 59 original faces and one back, all hashed and passive', () => {
+  it('ships 60 original faces and one back, all hashed and passive', () => {
     const manifest = JSON.parse(readFileSync(path.join(root, 'manifest.json'), 'utf8')) as Manifest;
     const cards = manifest.files.filter(file => file.path.startsWith('cards/'));
-    expect(cards).toHaveLength(60); expect(cards.some(f => f.path === 'cards/back.webp')).toBe(true);
+    expect(cards).toHaveLength(61); expect(cards.some(f => f.path === 'cards/back.webp')).toBe(true);
     expect(new Set(manifest.files.map(f => f.path)).size).toBe(manifest.files.length);
     for (const file of manifest.files) {
       expect(file.path).not.toMatch(/\.\.|preview|previa|demo|\.png$/i);
@@ -142,7 +142,7 @@ describe('supplied Juno asset inventory', () => {
     const compact = JSON.parse(readFileSync(path.join(root, 'compact/manifest.json'), 'utf8')) as {
       width: number; files: { source: string; sourceSha256: string; path: string; bytes: number; sha256: string }[];
     };
-    const sources = originals.files.filter(file => file.path.startsWith('cards/') || file.path === 'ui/flour.webp');
+    const sources = originals.files.filter(file => file.path.startsWith('cards/') || file.path === 'ui/flour.webp' || file.path === 'ui/egg-heavy.webp' || file.path === 'ui/egg-light.webp');
     expect(compact.width).toBe(288);
     expect(compact.files.map(file => file.source).sort()).toEqual(sources.map(file => file.path).sort());
     for (const item of compact.files) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JUNO_MAX_DECK_SIZE, canPlayJuno, type JunoCard } from '@veyvox/shared/src/juno.js';
+import { canPlayJuno, type JunoCard } from '@veyvox/shared/src/juno.js';
 import { JunoRooms, actInRound, createJunoDeck, startRound } from './juno.js';
 import { chooseJunoBotAction } from './junoBot.js';
 
@@ -10,12 +10,14 @@ const people = [
 ];
 
 describe('Juno Zika rare card', () => {
-  it('adds exactly one colorless zika card to the 113-card deck only when enabled with specials', () => {
+  it('adds four colorless zika cards to the deck only when enabled with specials', () => {
     const full = createJunoDeck(true, true, true, true, true, true);
-    expect(full).toHaveLength(JUNO_MAX_DECK_SIZE);
-    expect(full.filter(c => c.face === 'zika')).toEqual([expect.objectContaining({ color: null, face: 'zika' })]);
+    expect(full).toHaveLength(128);
+    const zikas = full.filter(c => c.face === 'zika');
+    expect(zikas).toHaveLength(4);
+    expect(zikas.every(c => c.color === null)).toBe(true);
     expect(createJunoDeck(true, true, true, false, true, true)).toHaveLength(108);
-    expect(createJunoDeck(true, true, true, true, true, false)).toHaveLength(112);
+    expect(createJunoDeck(true, true, true, true, true, false)).toHaveLength(124);
   });
 
   it('plays over any color or face without changing color, and refuses pending stacks', () => {

@@ -37,6 +37,18 @@
       "showcaseTitle": "Elin Zika’ya yakalandı!",
       "showcaseSubtitle": "Özel kartlar rastgele normal kartlarla değiştirildi"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Aktif rengi değiştirmeden herhangi bir renk veya sayının üzerine oynanabilir. Tavuk sıradaki oyuncunun elinin üzerinden uçar ve rastgele 1 ila 4 kartı yumurtayla kaplayıp gizler. Bu kartlar körlemesine oynanabilir: uyuyorsa hafif izle ortaya gider; uymuyorsa hafif izle elde açılır ve 2 kart çekersin. Son kart olarak oynanırsa anında kazandırır.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} yumurta yedi! 1 kart yumurtayla kaplandı.",
+      "egged": "{{target}} yumurta yedi! {{amount}} kart yumurtayla kaplandı.",
+      "escaped": "{{target}} zaten tüm kartları yumurtayla kaplıydı!",
+      "coveredCard": "Yumurtayla kaplı kart",
+      "stainedCard": "yumurta lekeli",
+      "missBanner": "Yumurta kırıldı!",
+      "miss": "{{name}} kör atışta yanıldı ve {{amount}} kart çekti!"
+    },
     "intoxicated": {
       "title": "Sersemlemiş",
       "instruction": "Bu tur sersemlemiş: yanlış kart veya joker rengi seçme olasılığı %50.",

@@ -37,6 +37,18 @@
       "showcaseTitle": "Din hand träffades av Zika!",
       "showcaseSubtitle": "Specialkort ersatta med slumpmässiga sifferkort"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Kan spelas på vilken färg eller siffra som helst utan att byta aktiv färg. Hönan flyger över nästa spelares hand och täcker 1 till 4 slumpade kort med ägg. De kan spelas i blindo: om kortet passar läggs det med en lätt fläck; annars avslöjas det med en lätt fläck på hand och du drar 2 kort. Som sista kort vinner du direkt.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} fick ägg på handen! 1 kort är täckt av ägg.",
+      "egged": "{{target}} fick ägg på handen! {{amount}} kort är täckta av ägg.",
+      "escaped": "{{target}} hade redan alla kort täckta av ägg!",
+      "coveredCard": "Äggtäckt kort",
+      "stainedCard": "äggfläckat",
+      "missBanner": "Krossat ägg!",
+      "miss": "{{name}} gissade fel i blindo och drar {{amount}} kort!"
+    },
     "intoxicated": {
       "title": "Omtöcknad",
       "instruction": "Omtöcknad denna tur: 50% risk för fel kort eller jokerfärg.",

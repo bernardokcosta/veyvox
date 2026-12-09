@@ -37,6 +37,18 @@
       "showcaseTitle": "Hånden din ble truffet av Zika!",
       "showcaseSubtitle": "Spesialkort erstattet med tilfeldige tallkort"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Kan spilles på hvilken som helst farge eller tall uten å endre aktiv farge. Høna flyr over neste spillers hånd og dekker 1 til 4 tilfeldige kort med egg. De kan spilles i blinde: passer kortet, går det til bordet med en lett flekk; ellers vises det med en lett flekk på hånden og du trekker 2 kort. Som siste kort vinner du umiddelbart.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} fikk egg på hånden! 1 kort er dekket av egg.",
+      "egged": "{{target}} fikk egg på hånden! {{amount}} kort er dekket av egg.",
+      "escaped": "{{target}} hadde allerede alle kort dekket av egg!",
+      "coveredCard": "Kort dekket av egg",
+      "stainedCard": "flekket av egg",
+      "missBanner": "Knust egg!",
+      "miss": "{{name}} gjettet feil i blinde og trekker {{amount}} kort!"
+    },
     "intoxicated": {
       "title": "Omtåket",
       "instruction": "Omtåket denne turen: 50% fare for feil kort eller jokerfarge.",

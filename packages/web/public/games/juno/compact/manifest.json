@@ -431,6 +431,27 @@
       "path": "compact/cards/zika.webp",
       "bytes": 35732,
       "sha256": "74717549ab4fcbfe5957dbbeed6f709dd101c85836a968e35b23083ac4d9972f"
+    },
+    {
+      "source": "cards/galinhauves.webp",
+      "sourceSha256": "4c05534cdddf6b275ddbbda43badff86eb6b915673bf2c94923ce9c4b72f7187",
+      "path": "compact/cards/galinhauves.webp",
+      "bytes": 44216,
+      "sha256": "5d6de54477c726c895dd3a4d1f66260647d8147cc689ac7d34ebe99070f933ea"
+    },
+    {
+      "source": "ui/egg-heavy.webp",
+      "sourceSha256": "ac699654eb34cab18631ec6d26aaade0ed95ce9843a9ab694f4e3d8857acb544",
+      "path": "compact/ui/egg-heavy.webp",
+      "bytes": 32444,
+      "sha256": "cb64df5ce03ed01ab5039d69047add42a9977626d69dd2993c1da459757e5f3d"
+    },
+    {
+      "source": "ui/egg-light.webp",
+      "sourceSha256": "dc8d8ad04bfa912b9aed473ac9bfce3467fd45a476db8264bf7587a2e3b02493",
+      "path": "compact/ui/egg-light.webp",
+      "bytes": 27744,
+      "sha256": "847cd39b0fb07f83f986097c89d1adecf41ac6e66cb22bd07086858179e933c3"
     }
   ]
 }

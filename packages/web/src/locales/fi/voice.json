@@ -37,6 +37,18 @@
       "showcaseTitle": "Kätesi sai Zikan!",
       "showcaseSubtitle": "Erikoiskortit korvattiin satunnaisilla numerokorteilla"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle vaihtamatta väriä. Kana lentää seuraavan pelaajan käden yli ja peittää 1–4 satunnaista korttia kananmunalla. Niitä voi pelata sokkona: jos kortti sopii, se menee pöytään kevyellä tahralla; muuten se paljastuu kädessä kevyellä tahralla ja nostat 2 korttia. Viimeisenä korttina voitat heti.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} sai munasta! 1 kortti peittyi kananmunaan.",
+      "egged": "{{target}} sai munista! {{amount}} korttia peittyi kananmunaan.",
+      "escaped": "{{target}} piti jo kaikki kortit kananmunan peitossa!",
+      "coveredCard": "Kananmunan peittämä kortti",
+      "stainedCard": "munatahrainen",
+      "missBanner": "Muna hajosi!",
+      "miss": "{{name}} arvasi sokkona väärin ja nosti {{amount}} korttia!"
+    },
     "intoxicated": {
       "title": "Tokkurainen",
       "instruction": "Tokkurassa tämän vuoron: 50% mahdollisuus väärään korttiin tai jokerin väriin.",

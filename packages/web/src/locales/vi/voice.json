@@ -37,6 +37,18 @@
       "showcaseTitle": "Bài của bạn đã dính Zika!",
       "showcaseSubtitle": "Các lá đặc biệt đã được đổi thành lá số ngẫu nhiên"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Có thể đánh lên bất kỳ màu hoặc số nào mà không đổi màu hiện tại. Con gà sẽ bay qua bài của người chơi tiếp theo và phủ trứng che kín ngẫu nhiên 1 đến 4 lá bài. Bạn có thể đánh mù bất cứ lúc nào: nếu hợp lệ, lá bài ra bàn với vết trứng mờ; nếu sai, lá bài hiện lại với vết trứng mờ trên tay và bạn rút 2 lá. Đánh làm lá cuối cùng sẽ thắng ngay.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} bị dính trứng! 1 lá bài bị phủ kín trứng.",
+      "egged": "{{target}} bị dính trứng! {{amount}} lá bài bị phủ kín trứng.",
+      "escaped": "Tất cả bài của {{target}} đều đã bị phủ trứng rồi!",
+      "coveredCard": "Lá bài bị phủ trứng",
+      "stainedCard": "dính vết trứng",
+      "missBanner": "Vỡ trứng rồi!",
+      "miss": "{{name}} đánh mù sai và phải rút {{amount}} lá bài!"
+    },
     "intoxicated": {
       "title": "Choáng váng",
       "instruction": "Choáng váng trong lượt này: 50% khả năng đánh nhầm lá hoặc chọn nhầm màu đổi màu.",

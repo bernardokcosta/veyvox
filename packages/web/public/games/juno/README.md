@@ -1,5 +1,17 @@
 # Juno artwork provenance
 
+Galinhauves artwork, flying chicken sprite, heavy/light egg overlays and WAV
+were supplied and approved for source implementation on 2026-12-09.
+`cards/galinhauves.webp` normalizes the supplied 731×1024 artwork to the
+existing 720×1056 geometry without padding and uses the same radius-66 corner
+mask and WebP compression profile as the other rare cards. `ui/chicken.webp`
+preserves the supplied 362×367 transparent sprite; `ui/egg-heavy.webp` and
+`ui/egg-light.webp` normalize the supplied 698×1024 egg overlays to 720×1056
+with radius-66 corners and alpha transparency. `/sounds/juno_galinhauves.ogg`
+is the complete approximately 3.2759-second stereo 24kHz WAV encoded as Vorbis
+without trimming or volume changes. Source/output hashes, dimensions and sizes
+are recorded in `manifest.json`.
+
 Zika artwork and WAV were supplied and approved for source implementation on
 2026-12-08. `cards/zika.webp` normalizes the supplied 768×1024 artwork to
 the existing 720×1056 geometry without padding and uses the same radius-66

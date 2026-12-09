@@ -45,19 +45,19 @@ describe('single-turn Entorpecido', () => {
           : chooseJunoBotAction(player.hand, state.discard.at(-1)!, state.color, state.drawnCardId);
         actInRound(state, player.userId, action, moves);
         const cards = [...state.drawPile, ...state.discard, ...state.players.flatMap(p => p.hand)];
-        expect(cards).toHaveLength(110); expect(new Set(cards.map(c => c.id))).toEqual(original);
+        expect(cards).toHaveLength(116); expect(new Set(cards.map(c => c.id))).toEqual(original);
       }
       expect(state.result).toBeTruthy(); expect(state.intoxication).toBeUndefined(); expect(state.memoryCurse).toBeUndefined();
     }
   });
-  it('adds exactly one distinct card and never uses it as the starting discard', () => {
+  it('adds four distinct cards and never uses them as the starting discard', () => {
     expect(createJunoDeck()).toHaveLength(108);
-    expect(createJunoDeck(true)).toHaveLength(109);
+    expect(createJunoDeck(true)).toHaveLength(112);
     const cards = createJunoDeck(true, true);
-    expect(cards).toHaveLength(110); expect(new Set(cards.map(c => c.id)).size).toBe(110);
-    expect(cards.filter(c => c.face === 'intoxicated')).toHaveLength(1);
+    expect(cards).toHaveLength(116); expect(new Set(cards.map(c => c.id)).size).toBe(116);
+    expect(cards.filter(c => c.face === 'intoxicated')).toHaveLength(4);
     const state = startRound([{ userId: 'a', name: 'A' }, { userId: 'b', name: 'B' }], 0, true, true);
-    expect(total(state)).toBe(110); expect(state.discard[0]!.face).toMatch(/^\d$/);
+    expect(total(state)).toBe(116); expect(state.discard[0]!.face).toMatch(/^\d$/);
   });
   it.each([1, -1] as const)('plays on any face/color, keeps color and targets direction %i', direction => {
     const state = round(); state.direction = direction;

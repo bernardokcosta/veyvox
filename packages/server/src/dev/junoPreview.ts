@@ -17,7 +17,7 @@ const origins = ['http://127.0.0.1:5173', 'http://localhost:5173'];
 export function ensureStackingOpening(round: JunoRound): void {
   const player = round.players[0], next = round.players[1];
   if (!player || !next || round.players.length < 2) throw new JunoError('preview_invalid_request');
-  const pizzaSafeSlot = (hand: JunoCard[]): number => hand.findIndex(c => c.face !== 'pizza' && c.face !== 'monarch' && c.face !== 'zika');
+  const pizzaSafeSlot = (hand: JunoCard[]): number => hand.findIndex(c => c.face !== 'pizza' && c.face !== 'monarch' && c.face !== 'zika' && c.face !== 'galinhauves');
   const findSwap = (skipHands: JunoCard[][], color?: JunoCard['color']) => {
     const preferred = [round.drawPile, ...round.players.flatMap(p => skipHands.includes(p.hand) ? [] : [p.hand])];
     const fallback = [round.drawPile, ...round.players.map(p => p.hand)].filter(h => !preferred.includes(h));
@@ -38,7 +38,7 @@ export function ensureStackingOpening(round: JunoRound): void {
   doSwap(player.hand, round.color, false);
 }
 
-type PreviewScenario = 'default' | 'zika-hit-me' | 'zika-escape-me' | 'zika-play-bot';
+type PreviewScenario = 'default' | 'zika-hit-me' | 'zika-escape-me' | 'zika-play-bot' | 'galinhauves-hit-me' | 'galinhauves-play-bot';
 
 function swapCardInto(round: JunoRound, targetHand: JunoCard[], slot: number, predicate: (c: JunoCard) => boolean, skipHands: JunoCard[][] = []): boolean {
   if (predicate(targetHand[slot]!)) return true;
@@ -77,14 +77,14 @@ export function createJunoPreview() {
   function reset(count: number, stacking = false, scenario: PreviewScenario = 'default') {
     clock = Date.now(); lastTick = clock; started = false;
     rooms.dispose();
-    let view = rooms.command('preview', player, { type: 'create' }, true, true, true, true, true, true, true, true);
+    let view = rooms.command('preview', player, { type: 'create' }, true, true, true, true, true, true, true, true, true);
     if (stacking) {
       view = rooms.command('preview', player,
-        { type: 'options', stacking: true, gameId: view.game!.id, revision: view.revision }, true, true, true, true, true, true, true, true);
+        { type: 'options', stacking: true, gameId: view.game!.id, revision: view.revision }, true, true, true, true, true, true, true, true, true);
     }
     for (let i = 1; i < count; i++) view = rooms.command('preview', player,
-      { type: 'addBot', gameId: view.game!.id, revision: view.revision }, true, true, true, true, true, true, true, true);
-    view = rooms.command('preview', player, { type: 'start', gameId: view.game!.id, revision: view.revision }, true, true, true, true, true, true, true, true);
+      { type: 'addBot', gameId: view.game!.id, revision: view.revision }, true, true, true, true, true, true, true, true, true);
+    view = rooms.command('preview', player, { type: 'start', gameId: view.game!.id, revision: view.revision }, true, true, true, true, true, true, true, true, true);
     // Fixture-only swap, preserving the real deck's identities and all normal rules.
     const round = (rooms as unknown as { tables: Map<string, { round: JunoRound }> }).tables.get('preview')!.round;
     const hand = round.players[0]!.hand;
@@ -117,6 +117,28 @@ export function createJunoPreview() {
       botWanted.forEach((face, i) => {
         if (i < nextBot.hand.length) swapCardInto(round, nextBot.hand, i, c => c.face === face, [hand]);
       });
+    } else if (scenario === 'galinhauves-hit-me') {
+      const prevBot = round.players[round.players.length - 1]!;
+      const top = round.discard.at(-1)!;
+      swapCardInto(round, prevBot.hand, 0, c => c.face === 'galinhauves', [hand]);
+      for (let i = 1; i < prevBot.hand.length; i += 1) {
+        swapCardInto(round, prevBot.hand, i, c => /^\d$/.test(c.face) && c.color !== round.color && c.face !== top.face, [hand]);
+      }
+      // Give the player a mix of playable (matching color) and non-playable cards so both hits and misses can be tested.
+      for (let i = 0; i < Math.min(3, hand.length); i += 1) {
+        swapCardInto(round, hand, i, c => /^\d$/.test(c.face) && c.color === round.color, [prevBot.hand]);
+      }
+      for (let i = 3; i < hand.length; i += 1) {
+        swapCardInto(round, hand, i, c => /^\d$/.test(c.face) && c.color !== round.color && c.face !== top.face, [prevBot.hand]);
+      }
+      round.turn = round.players.length - 1;
+      started = true;
+      lastTick = Date.now();
+    } else if (scenario === 'galinhauves-play-bot') {
+      swapCardInto(round, hand, 0, c => c.face === 'galinhauves');
+      for (let i = 1; i < Math.min(4, hand.length); i += 1) {
+        swapCardInto(round, hand, i, c => /^\d$/.test(c.face) && c.color === round.color);
+      }
     } else {
       if (!hand.some(c => c.face === 'pizza')) {
         const source = [round.drawPile, ...round.players.slice(1).map(p => p.hand)].find(cards => cards.some(c => c.face === 'pizza'))!;
@@ -135,9 +157,15 @@ export function createJunoPreview() {
         const slot = hand.findIndex(c => c.face !== 'pizza' && c.face !== 'monarch');
         if (slot >= 0) [hand[slot], source[index]] = [source[index]!, hand[slot]!];
       }
+      if (!hand.some(c => c.face === 'galinhauves')) {
+        const source = [round.drawPile, ...round.players.slice(1).map(p => p.hand)].find(cards => cards.some(c => c.face === 'galinhauves'))!;
+        const index = source.findIndex(c => c.face === 'galinhauves');
+        const slot = hand.findIndex(c => c.face !== 'pizza' && c.face !== 'monarch' && c.face !== 'zika');
+        if (slot >= 0) [hand[slot], source[index]] = [source[index]!, hand[slot]!];
+      }
       if (stacking && count > 1) ensureStackingOpening(round);
     }
-    return rooms.read('preview', player.userId, true, true, true, true, true, true, true, true);
+    return rooms.read('preview', player.userId, true, true, true, true, true, true, true, true, true);
   }
   reset(4);
   void app.register(cors, { origin: origins });
@@ -153,9 +181,9 @@ export function createJunoPreview() {
   });
   app.get<{ Querystring: { viewer?: 'player' | 'spectator' } }>('/snapshot', {
     schema: { querystring: { type: 'object', additionalProperties: false, properties: { viewer: { type: 'string', enum: ['player', 'spectator'] } } } },
-  }, request => rooms.read('preview', request.query.viewer === 'spectator' ? 'preview-spectator' : player.userId, true, true, true, true, true, true, true, true));
+  }, request => rooms.read('preview', request.query.viewer === 'spectator' ? 'preview-spectator' : player.userId, true, true, true, true, true, true, true, true, true));
   app.post<{ Body: { players: number; stacking?: boolean; scenario?: PreviewScenario } }>('/reset', {
-    schema: { body: { type: 'object', required: ['players'], additionalProperties: false, properties: { players: { type: 'integer', minimum: 2, maximum: 6 }, stacking: { type: 'boolean' }, scenario: { type: 'string', enum: ['default', 'zika-hit-me', 'zika-escape-me', 'zika-play-bot'] } } } },
+    schema: { body: { type: 'object', required: ['players'], additionalProperties: false, properties: { players: { type: 'integer', minimum: 2, maximum: 6 }, stacking: { type: 'boolean' }, scenario: { type: 'string', enum: ['default', 'zika-hit-me', 'zika-escape-me', 'zika-play-bot', 'galinhauves-hit-me', 'galinhauves-play-bot'] } } } },
   }, request => reset(request.body.players, request.body.stacking ?? false, request.body.scenario ?? 'default'));
   app.post<{ Body: JunoCommand }>('/action', {
     schema: { body: {
@@ -173,7 +201,7 @@ export function createJunoPreview() {
     } },
   }, request => {
     if (!started) { started = true; lastTick = Date.now(); }
-    return rooms.command('preview', player, request.body, true, true, true, true, true, true, true, true);
+    return rooms.command('preview', player, request.body, true, true, true, true, true, true, true, true, true);
   });
   const timer = setInterval(() => {
     const now = Date.now();

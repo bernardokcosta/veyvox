@@ -37,6 +37,18 @@
       "showcaseTitle": "Votre main a été frappée par Zika !",
       "showcaseSubtitle": "Cartes spéciales remplacées par des cartes normales"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Se joue sur n’importe quelle couleur ou chiffre sans changer la couleur active. La poule survole la main du joueur suivant et couvre 1 à 4 cartes au hasard d’œuf, les cachant. Vous pouvez les jouer à l’aveugle : si la carte est valide, elle va au centre avec une légère trace ; sinon, elle se révèle avec une trace légère en main et vous piochez 2 cartes. Jouée en dernière carte, vous gagnez immédiatement.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} s’est fait arroser ! 1 carte est couverte d’œuf.",
+      "egged": "{{target}} s’est fait arroser ! {{amount}} cartes sont couvertes d’œuf.",
+      "escaped": "{{target}} avait déjà toutes ses cartes couvertes d’œuf !",
+      "coveredCard": "Carte couverte d’œuf",
+      "stainedCard": "tachée d’œuf",
+      "missBanner": "Œuf cassé !",
+      "miss": "{{name}} s’est trompé à l’aveugle et pioche {{amount}} cartes !"
+    },
     "intoxicated": {
       "title": "Étourdi",
       "instruction": "Étourdi pour ce tour : 50% de risque de mauvaise carte ou couleur de joker.",

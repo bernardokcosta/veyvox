@@ -37,6 +37,18 @@
       "showcaseTitle": "La tua mano è stata colpita da Zika!",
       "showcaseSubtitle": "Carte speciali sostituite con carte normali casuali"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Si gioca su qualsiasi colore o numero senza cambiare il colore attivo. La gallina vola sulla mano del giocatore successivo e copre da 1 a 4 carte casuali di uovo, nascondendole. Puoi giocarle alla cieca: se valida, va al centro con una leggera macchia; se errata, resta in mano rivelata con macchia leggera e peschi 2 carte. Come ultima carta vinci subito.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} è stato colpito! 1 carta è coperta di uovo.",
+      "egged": "{{target}} è stato colpito! {{amount}} carte sono coperte di uovo.",
+      "escaped": "{{target}} aveva già tutte le carte coperte di uovo!",
+      "coveredCard": "Carta coperta di uovo",
+      "stainedCard": "macchiata di uovo",
+      "missBanner": "Uovo rotto!",
+      "miss": "{{name}} ha sbagliato alla cieca e pesca {{amount}} carte!"
+    },
     "intoxicated": {
       "title": "Stordito",
       "instruction": "Stordito per questo turno: 50% di probabilità di sbagliare carta o colore del jolly.",

@@ -9,7 +9,7 @@ const width = 288;
 const options = { quality: 90, alphaQuality: 100 };
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const original = JSON.parse(await readFile(path.join(root, 'manifest.json'), 'utf8'));
-const cards = original.files.filter(({ path: file }) => /^cards\/[a-z0-9-]+\.webp$/.test(file) || file === 'ui/flour.webp');
+const cards = original.files.filter(({ path: file }) => /^cards\/[a-z0-9-]+\.webp$/.test(file) || file === 'ui/flour.webp' || file === 'ui/egg-heavy.webp' || file === 'ui/egg-light.webp');
 const files = [];
 
 for (const item of cards) {

@@ -37,6 +37,18 @@
       "showcaseTitle": "Your hand got Zika’d!",
       "showcaseSubtitle": "Special cards replaced with random normal cards"
     },
+    "galinhauves": {
+      "title": "Galinhauves",
+      "rules": "Play over any color or number without changing the active color. The chicken swoops over the next player’s hand and splats 1 to 4 random cards with egg, hiding them completely. Egg-covered cards can be played blind at any time: if legal, the card plays to the center with a light egg stain; if not, it stays in hand revealed with a light stain and you draw 2 cards. Playing it as your last card wins immediately.",
+      "banner": "GALINHAUVES!",
+      "eggedOne": "{{target}} got egged! 1 card is covered in egg.",
+      "egged": "{{target}} got egged! {{amount}} cards are covered in egg.",
+      "escaped": "{{target}} already had every card covered in egg!",
+      "coveredCard": "Egg-covered card",
+      "stainedCard": "egg-stained",
+      "missBanner": "Cracked Egg!",
+      "miss": "{{name}} guessed wrong in the dark and drew {{amount}} cards!"
+    },
     "intoxicated": {
       "title": "Intoxicated",
       "instruction": "Intoxicated for this turn: 50% chance of a wrong card or wild color.",
@@ -93,7 +105,7 @@
         "detail": "The first valid report makes the accused draw two without changing the current turn or resetting its clock. You can report outside your own turn, but cannot report yourself. Spectators cannot report. The opportunity ends at ten seconds, when the accused gains cards or leaves, or when the round ends. A win is never reopened by a report."
       },
       "memory": {
-        "intro": "An enhanced deck adds exactly one rare Alzheimer card to the classic 108. Play it over any card: it keeps the active color and makes the next player in the current direction play blind. Only that player's hand, middle card and active color are concealed.",
+        "intro": "Play over any color or number without changing the active color. Makes the next player play blind, hiding their hand, center card, and active color: a legal match clears the curse and plays normally; a miss or timeout keeps the card in hand, draws two, and passes. Playing it as your last card wins immediately.",
         "play": "Choose one of your hidden cards without previewing it. A legal match or allowed wild clears the curse and applies that card's normal effect. A blind wild keeps the inherited color without a color picker; the +4 restriction still applies.",
         "miss": "A wrong choice keeps the attempted card hidden in your hand, draws two, clears the curse and passes once. Running out of time also draws two, clears the curse and passes.",
         "limits": "You cannot draw or pass to avoid the blind attempt. Reports do not cure the curse. If the memory card is your last card, you win without leaving another player cursed.",
@@ -269,7 +281,7 @@
     "options": {
       "title": "Match options",
       "specials": "Special cards",
-      "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, and Zika. Off: classic 108-card deck.",
+      "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, Zika, and Galinhauves. Off: classic 108-card deck.",
       "stacking": "Allow stacking",
       "stackingHint": "+2 and +4 pile onto each other. No match? Draw the whole pile.",
       "mode": "Game mode",
