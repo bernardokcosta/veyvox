@@ -329,7 +329,7 @@ function GamesDialog({ onClose, onCreateAndJoin, onJoinExisting }: GamesDialogPr
         /* Rich game cards grid */
         <>
           <p className="text-sm text-txt-secondary mb-4">{t('voice:games.chooseGame')}</p>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto scrollbar-thin pr-0.5">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto scrollbar-thin p-0.5">
             {availableGames.map((game) => {
               const roomCount = channelRooms.filter((r) => r.gameId === game.id).length;
               return (
@@ -372,7 +372,7 @@ function GamePickerCard({ game, activeRoomCount, disabled, onSelect }: GamePicke
       type="button"
       disabled={disabled}
       onClick={onSelect}
-      className="group relative w-full text-left rounded-xl overflow-hidden bg-surface-channel ring-1 ring-white/[0.07] hover:ring-accent-primary/50 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-50 flex flex-col"
+      className="group relative w-full text-left rounded-xl overflow-hidden bg-surface-channel border border-white/[0.08] hover:border-accent-primary/70 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-50 flex flex-col"
     >
       {/* Cover banner */}
       <div className="relative h-28 w-full bg-surface-base overflow-hidden">
