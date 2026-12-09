@@ -10,6 +10,8 @@
   "exports": {
     "./src/juno": "./src/juno.ts",
     "./src/juno.js": "./src/juno.ts",
+    "./src/games": "./src/games.ts",
+    "./src/games.js": "./src/games.ts",
     ".": "./src/types.ts",
     "./src/permissions": "./src/permissions.ts",
     "./src/permissions.js": "./src/permissions.ts",
@@ -40,7 +42,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/*.test.ts"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
