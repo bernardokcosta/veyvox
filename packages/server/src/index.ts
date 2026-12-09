@@ -18,7 +18,6 @@ import { bookmarkRoutes } from './routes/bookmarks.js';
 import { stickerLibraryRoutes } from './routes/stickerLibrary.js';
 import { stickerRoutes } from './routes/stickers.js';
 import { soundboardRoutes } from './routes/soundboard.js';
-import { junoRoutes } from './routes/juno.js';
 import { gamesRoutes } from './routes/games.js';
 import { stickerStoreRoutes } from './routes/stickerStore.js';
 import { gameIconRoutes } from './routes/gameIcons.js';
@@ -238,7 +237,6 @@ async function main(): Promise<void> {
   await app.register(uploadRoutes);
   await app.register(stickerRoutes);
   await app.register(soundboardRoutes);
-  await app.register(junoRoutes);
   await app.register(gamesRoutes);
   await app.register(stickerStoreRoutes);
   await app.register(gameIconRoutes);

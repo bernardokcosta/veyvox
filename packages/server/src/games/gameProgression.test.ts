@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import type { GameRoundSettlementInput } from '@veyvox/shared/src/games.js';
 import * as schema from '../db/schema.js';
-import { createJunoTestDb, seedJunoTestDb } from './junoTestDb.js';
+import { createJunoTestDb, seedJunoTestDb } from './gameTestDb.js';
 
 let fixture: ReturnType<typeof createJunoTestDb>;
 vi.mock('../db/index.js', () => ({ getDb: () => fixture.db, getRawDb: () => fixture.sqlite, schema }));

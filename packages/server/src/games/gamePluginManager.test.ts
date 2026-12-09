@@ -9,7 +9,7 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameManifest } from '@veyvox/shared/src/games.js';
 import * as schema from '../db/schema.js';
-import { createJunoTestDb, seedJunoTestDb } from './junoTestDb.js';
+import { createJunoTestDb, seedJunoTestDb } from './gameTestDb.js';
 import { GamePluginError } from './pluginTypes.js';
 import { GamePluginManager } from './gamePluginManager.js';
 

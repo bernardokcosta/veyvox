@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GameRoomSummary } from '@veyvox/shared/src/games';
 import { useGameStore } from '../../stores/gameStore';
-import { useJunoStore } from '../../stores/junoStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 
@@ -35,7 +34,6 @@ export function GameTile({ room, compact = false }: GameTileProps) {
 
   const focusGameStage = () => {
     useVoiceStore.getState().setFocusedParticipant(null);
-    useJunoStore.getState().setOpen(false);
     const ui = useUIStore.getState();
     if (ui.isMobile && ui.mobileStack.at(-1)?.screen !== 'voice-full') {
       ui.pushMobileScreen('voice-full');

@@ -4,12 +4,12 @@ import { createRef } from 'react';
 import userEvent from '@testing-library/user-event';
 import { VoiceGrid } from './VoiceGrid';
 import { useVoiceStore } from '../../stores/voiceStore';
-import { useJunoStore } from '../../stores/junoStore';
+import { useGameStore } from '../../stores/gameStore';
 import { setCameraSubscription, setStreamSubscription, type ParticipantInfo } from '../../hooks/useLiveKit';
 import { VideoOnlyToggle } from './VideoOnlyToggle';
 
-vi.mock('../games/JunoTile', () => ({ JunoTile: () => <button type="button">Juno tile</button> }));
-vi.mock('../games/JunoTable', () => ({ JunoTable: () => <div>Juno table</div> }));
+vi.mock('../games/GameTile', () => ({ GameTile: () => <button type="button">Game tile</button> }));
+vi.mock('../games/GameStage', () => ({ GameStage: () => <div>Game stage</div> }));
 
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({}) },
@@ -47,7 +47,7 @@ function participant(identity: string, isLocal: boolean): ParticipantInfo {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useJunoStore.setState({ target: null, open: false });
+  useGameStore.getState().reset();
   useVoiceStore.setState({
     focusedParticipantId: 'ada',
     hideNonVideoParticipants: false,
@@ -102,10 +102,14 @@ describe('VoiceGrid participant strip', () => {
 });
 
 describe('VoiceGrid video-only display', () => {
-  it('keeps pending shares, enabled cameras and Juno, without changing subscriptions', () => {
+  it('keeps pending shares, enabled cameras and active game stage, without changing subscriptions', () => {
     useVoiceStore.setState({ hideNonVideoParticipants: true, focusedParticipantId: null, unwatchedCameras: new Set(['hidden']) });
-    const target = { userId: 'ada', channelId: 'voice-1', origin: window.location.origin };
-    useJunoStore.setState({ target, open: true });
+    const target = { userId: 'ada', channelId: 'voice-1', spaceId: 'space-1', origin: window.location.origin };
+    useGameStore.setState({
+      target,
+      joinedRoom: { gameId: 'juno', version: '1.0.0', roomId: 'room-1' },
+      focused: true,
+    });
     render(<VoiceGrid fullscreen participants={[
       participant('ada', true),
       { ...participant('hidden', false), isCameraOn: true },
@@ -113,7 +117,7 @@ describe('VoiceGrid video-only display', () => {
       { ...participant('sharer', false), isScreenSharing: true },
     ]} />);
 
-    expect(screen.getByText('Juno table').closest('.juno-focus-layout')).not.toBeNull();
+    expect(screen.getByText('Game stage').closest('.juno-focus-layout')).not.toBeNull();
     expect(screen.getByRole('button', { name: /hide members/i })).toBeInTheDocument();
     expect(screen.getByText('camera')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /watch stream/i })).toBeInTheDocument();

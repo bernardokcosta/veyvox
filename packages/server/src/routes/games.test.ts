@@ -12,7 +12,7 @@ import type { GameManifest } from '@veyvox/shared/src/games.js';
 import { PermissionBits } from '@veyvox/shared/src/permissions.js';
 import type { DB } from '../db/index.js';
 import * as schema from '../db/schema.js';
-import { createJunoTestDb, seedJunoTestDb } from '../games/junoTestDb.js';
+import { createJunoTestDb, seedJunoTestDb } from '../games/gameTestDb.js';
 import { GamePluginManager } from '../games/gamePluginManager.js';
 import { settleGameRound } from '../games/gameProgression.js';
 

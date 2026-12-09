@@ -6,7 +6,6 @@ import { detectClientKind } from '../platform/clientKind';
 import { fetchCurrentActivities } from '../platform/activityBridge';
 import { receiveChannelPoke } from '../components/chat/channelPoke';
 import { receiveSoundboardPlay } from '../audio/soundboardPlayback';
-import { useJunoStore } from '../stores/junoStore';
 import { useGameStore } from '../stores/gameStore';
 import { soundboardKey, useSoundboardStore } from '../stores/soundboardStore';
 import { useChannelPokeStore } from '../stores/channelPokeStore';
@@ -97,7 +96,6 @@ function receivePong(conn: Connection): void {
   if (changed) useVoiceStore.setState({ pendingDmCancels: new Set(conn.dmCancelPings.keys()) });
   if (conn.voiceReclaimPing !== undefined && conn.voiceReclaimPing <= acknowledged) {
     conn.voiceReclaimPing = undefined;
-    useJunoStore.getState().setSignalingReady(true);
   }
 }
 
@@ -198,12 +196,8 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
         }
       }
       if (reclaimedVoice && connection && connection.ws?.readyState === WebSocket.OPEN) {
-        useJunoStore.getState().setSignalingReady(false);
         connection.voiceReclaimPing = sendPing(connection, connection.ws);
-      } else {
-        useJunoStore.getState().setSignalingReady(true);
       }
-      useJunoStore.getState().setSupported(event.supportsJuno === true);
       useGameStore.getState().setSupported(event.supportsGames === true);
       if (voice.activeDmCall) broadcastVoiceStatus();
       const calls = event.activeCalls ?? [];
@@ -260,7 +254,6 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
         useDiscoverStore.getState().removeDeletedUser(event.user.id); chat.clearTypingForDeletedUser(event.user.id);
       }
       break;
-    case 'juno_updated': useJunoStore.getState().invalidate(event.channelId); break;
     case 'game_updated': useGameStore.getState().onWsGameUpdated(event.channelId, event.gameId, event.roomId, event.roomListChanged); break;
     case 'space_games_updated': useGameStore.getState().onWsSpaceGamesUpdated(event.spaceId); break;
     case 'soundboard_updated': {
@@ -450,7 +443,6 @@ function connect(conn: Connection): void {
     conn.ws = null; stopHeartbeat(conn);
     clearPingSequence(conn);
     conn.voiceReclaimPing = undefined;
-    useJunoStore.getState().setSignalingReady(false);
     const delay = Math.min(1000 * 2 ** conn.reconnectAttempts, 30000); conn.reconnectAttempts++;
     recordDiagnostic({ event: 'ws-reconnect', subsystem: 'websocket', level: 'warning', attempt: conn.reconnectAttempts });
     conn.reconnectTimer = setTimeout(() => connect(conn), delay);

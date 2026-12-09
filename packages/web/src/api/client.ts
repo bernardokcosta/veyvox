@@ -2,7 +2,6 @@ import type { ChatCommandsResponse, CreateInteractionRequest, CreateInteractionR
 import type { PersonalSticker, StickerPackSummary, StickerPackDetail, StickerPackItem, FavoriteSticker } from '@veyvox/shared/src/stickers';
 import type { SoundboardDocument, SoundboardSettings, SoundboardSound } from '@veyvox/shared/src/soundboard';
 import type { GameIconUpload } from '@veyvox/shared/src/gameIcons';
-import type { JunoCommand, JunoSnapshot, JunoRankingPage } from '@veyvox/shared/src/juno';
 import type {
   AvailableGameInfo,
   GameRankingPage,
@@ -470,12 +469,6 @@ export class VeyvoxApiClient {
     addFavoriteToPack: (packId: string, data: { favoriteId: string; name?: string }) => Promise<StickerPackItem>;
   };
 
-  juno: {
-    get: (channelId: string, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean, supportsZika?: boolean, supportsGalinhauves?: boolean) => Promise<JunoSnapshot>;
-    command: (channelId: string, command: JunoCommand, supportsIntoxicated?: boolean, supportsPizza?: boolean, supportsSix?: boolean, supportsStacking?: boolean, supportsDuos?: boolean, supportsMonarch?: boolean, supportsZika?: boolean, supportsGalinhauves?: boolean) => Promise<JunoSnapshot>;
-    ranking: (spaceId: string, query?: { limit?: number; offset?: number }) => Promise<JunoRankingPage>;
-  };
-
   readonly games: {
     available: (spaceId: string) => Promise<{ games: AvailableGameInfo[] }>;
     channelRooms: (channelId: string) => Promise<{ rooms: GameRoomSummary[] }>;
@@ -647,37 +640,6 @@ export class VeyvoxApiClient {
         forward: response.headers.get(MESSAGE_PAGING_HEADER) === MESSAGE_PAGING_AFTER,
       }), signal));
     }
-    this.juno = {
-      get: async (channelId, supportsIntoxicated = true, supportsPizza = supportsIntoxicated, supportsSix = true, supportsStacking = true, supportsDuos = true, supportsMonarch = supportsPizza, supportsZika = supportsMonarch, supportsGalinhauves = supportsZika) => {
-        const route = `/channels/${encodeURIComponent(channelId)}/juno?memory=1`;
-        const generation = sessionGeneration, token = getToken();
-        let intoxicated = supportsIntoxicated, pizza = supportsPizza && intoxicated, monarch = supportsMonarch && pizza, zika = supportsZika && monarch, galinhauves = supportsGalinhauves && zika, six = supportsSix, stacking = supportsStacking, duos = supportsDuos;
-        for (;;) {
-          try { return await request<JunoSnapshot>('GET', route + (intoxicated ? '&intoxicated=1' : '') + (pizza ? '&pizza=1' : '') + (monarch ? '&monarch=1' : '') + (zika ? '&zika=1' : '') + (galinhauves ? '&galinhauves=1' : '') + (six ? '&six=1' : '') + (stacking ? '&stacking=1' : '') + (duos ? '&duos=1' : '')); }
-          catch (error) {
-            // Only read-only probes downgrade, at most eight times in this session.
-            if ((!galinhauves && !zika && !monarch && !pizza && !intoxicated && !six && !stacking && !duos) || !(error instanceof HttpError) || error.status !== 400 || error.code !== 'invalid_body'
-              || generation !== sessionGeneration || getToken() !== token) throw error;
-            if (galinhauves) galinhauves = false;
-            else if (zika) zika = false;
-            else if (monarch) monarch = false;
-            else if (duos) duos = false;
-            else if (stacking) stacking = false;
-            else if (six) six = false;
-            else if (pizza) pizza = false;
-            else intoxicated = false;
-          }
-        }
-      },
-      command: (channelId, command, supportsIntoxicated = false, supportsPizza = false, supportsSix = false, supportsStacking = false, supportsDuos = false, supportsMonarch = false, supportsZika = false, supportsGalinhauves = false) => request<JunoSnapshot>('POST',
-        `/channels/${encodeURIComponent(channelId)}/juno?memory=1${supportsIntoxicated ? '&intoxicated=1' : ''}${supportsIntoxicated && supportsPizza ? '&pizza=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch ? '&monarch=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch && supportsZika ? '&zika=1' : ''}${supportsIntoxicated && supportsPizza && supportsMonarch && supportsZika && supportsGalinhauves ? '&galinhauves=1' : ''}${supportsSix ? '&six=1' : ''}${supportsStacking ? '&stacking=1' : ''}${supportsDuos ? '&duos=1' : ''}`, command),
-      ranking: (spaceId, query = {}) => {
-        const params = new URLSearchParams();
-        if (query.limit !== undefined) params.set('limit', String(query.limit));
-        if (query.offset !== undefined) params.set('offset', String(query.offset));
-        return request<JunoRankingPage>('GET', `/spaces/${encodeURIComponent(spaceId)}/juno/ranking${params.size ? `?${params}` : ''}`);
-      },
-    };
     const buildQuery = (query?: Record<string, string>): string => {
       if (!query) return '';
       const params = new URLSearchParams();

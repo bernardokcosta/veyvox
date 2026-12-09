@@ -8,8 +8,6 @@
   "main": "./src/types.ts",
   "types": "./src/types.ts",
   "exports": {
-    "./src/juno": "./src/juno.ts",
-    "./src/juno.js": "./src/juno.ts",
     "./src/games": "./src/games.ts",
     "./src/games.js": "./src/games.ts",
     ".": "./src/types.ts",

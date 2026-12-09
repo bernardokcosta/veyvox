@@ -5,7 +5,6 @@ import type { AvailableGameInfo, GameRoomSummary } from '@veyvox/shared/src/game
 import { Modal } from '../ui/Modal';
 import { useUIStore } from '../../stores/uiStore';
 import { useGameStore, type GameTarget } from '../../stores/gameStore';
-import { useJunoStore } from '../../stores/junoStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useSpaceStore } from '../../stores/spaceStore';
@@ -80,7 +79,6 @@ export function GamesPicker() {
     const voice = useVoiceStore.getState();
     ui.closeModal();
     voice.setFocusedParticipant(null);
-    useJunoStore.getState().setOpen(false);
     if (ui.isMobile) {
       if (ui.mobileStack.at(-1)?.screen !== 'voice-full') {
         ui.pushMobileScreen('voice-full');

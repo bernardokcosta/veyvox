@@ -14,7 +14,6 @@ import { useNotificationSettingsStore } from './notificationSettingsStore';
 import { useChannelPokeStore } from './channelPokeStore';
 import { useEphemeralReplyStore } from './ephemeralReplyStore';
 import { useSoundboardStore } from './soundboardStore';
-import { useJunoStore } from './junoStore';
 import { useGameStore } from './gameStore';
 import { useUnreadCountStore } from './unreadCountStore';
 import { useTransferStore } from './transferStore';
@@ -53,7 +52,6 @@ function resetUserStores(): void {
   useChannelPokeStore.getState().reset();
   useEphemeralReplyStore.getState().reset();
   useSoundboardStore.getState().reset();
-  useJunoStore.getState().reset();
   useGameStore.getState().reset();
   useUnreadCountStore.getState().reset();
   useSocialStore.getState().reset();
