@@ -129,7 +129,10 @@ export function GameIframeHost({
       },
       onLeaveRoom: () => {
         if (onLeaveRoomRef.current) onLeaveRoomRef.current();
-        else useGameStore.getState().leaveRoom();
+        else {
+          useGameStore.getState().leaveRoom();
+          void useGameStore.getState().loadChannelRooms(channelId);
+        }
       },
       onMinimize: () => {
         if (onMinimizeRef.current) onMinimizeRef.current();
