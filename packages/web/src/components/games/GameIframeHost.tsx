@@ -165,17 +165,38 @@ export function GameIframeHost({
       }
     };
 
-    const onBlur = () => {
-      windowFocused = false;
+    let blurCheckTimer: number | null = null;
+    const clearBlurCheck = () => {
+      if (blurCheckTimer !== null) {
+        window.clearTimeout(blurCheckTimer);
+        blurCheckTimer = null;
+      }
+    };
+    const syncWindowFocus = () => {
+      windowFocused = document.hasFocus();
       sync();
     };
+
+    const onBlur = () => {
+      // Clicking inside the sandboxed game iframe fires `blur` on the parent
+      // window while the top-level document still owns focus (`document.hasFocus()`
+      // stays true). Checking `document.hasFocus()` keeps focus active on iframe
+      // clicks while still pausing when the OS window actually loses focus.
+      syncWindowFocus();
+      clearBlurCheck();
+      blurCheckTimer = window.setTimeout(() => {
+        blurCheckTimer = null;
+        syncWindowFocus();
+      }, 0);
+    };
     const onFocus = () => {
+      clearBlurCheck();
       windowFocused = true;
       sync();
     };
     const onFocusIn = () => {
-      windowFocused = document.hasFocus();
-      sync();
+      clearBlurCheck();
+      syncWindowFocus();
     };
     const onLanguageChanged = (lng: string) => {
       bridge.updateLocale(lng);
@@ -196,6 +217,7 @@ export function GameIframeHost({
     i18n.on('languageChanged', onLanguageChanged);
 
     return () => {
+      clearBlurCheck();
       unsubscribers.forEach((unsub) => unsub());
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
