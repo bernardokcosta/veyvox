@@ -654,5 +654,35 @@
   },
   "callOngoing": "Call in progress",
   "rejoinCall": "Rejoin call",
-  "callWaiting": "Waiting for the other person · ends in {{remaining}}"
+  "callWaiting": "Waiting for the other person · ends in {{remaining}}",
+  "games": {
+    "title": "Games",
+    "chooseGame": "Choose a game to play with the people in your call.",
+    "emptyTitle": "No games available",
+    "emptyHint": "Space admins can enable installed games in Space Settings.",
+    "playerRange": "{{min}}–{{max}} players",
+    "playerCountExact_one": "{{count}} player",
+    "playerCountExact_other": "{{count}} players",
+    "playerCount": "{{current}} / {{max}}",
+    "activeRoomsCount_one": "{{count}} active room",
+    "activeRoomsCount_other": "{{count}} active rooms",
+    "activeRoomsTitle": "Active rooms",
+    "joinRoom": "Join game room",
+    "returnToGame": "Return to game",
+    "leaveRoom": "Leave room",
+    "leaveShort": "Leave",
+    "leaveConfirmTitle": "Leave game room?",
+    "leaveConfirm": "You will leave this game room, but you will stay connected to the voice call.",
+    "minimize": "Minimize",
+    "createNewRoom": "Create new room",
+    "creatingRoom": "Creating room…",
+    "createFailed": "Could not create a game room. Please try again.",
+    "hostLabel": "Host: {{name}}",
+    "roomFallbackName": "Room {{id}}",
+    "phase": {
+      "lobby": "Lobby",
+      "playing": "In progress",
+      "finished": "Finished"
+    }
+  }
 }

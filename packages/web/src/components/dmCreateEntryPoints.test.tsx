@@ -23,7 +23,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useSocialStore } from '../stores/socialStore';
 import { useUIStore } from '../stores/uiStore';
-import { junoUser } from './games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 const me = junoUser('me', 'Me'), bob = junoUser('bob', 'Bob'), carol = junoUser('carol', 'Carol');
 const pair: DmChannel = { id: 'pair', ownerId: null, name: null, icon: null, createdAt: 1, members: [me, bob] };
 const group: DmChannel = { ...pair, id: 'group', ownerId: me.id, members: [me, bob, carol] };

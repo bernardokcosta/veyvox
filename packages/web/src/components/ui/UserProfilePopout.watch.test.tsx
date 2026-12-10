@@ -7,7 +7,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { PermissionBits, permissionsToString } from '../../utils/permissions';
-import { junoUser } from '../games/junoTestFixtures';
+import { testUser as junoUser } from '../../test/userFixtures';
 import type { ParticipantInfo } from '../../hooks/useLiveKit';
 
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({

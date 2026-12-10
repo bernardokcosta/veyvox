@@ -63,6 +63,15 @@ VIEW_CHANNEL-filtered channel audience and contains no cards; only the active
 voice session refetches its private view. Server restart ends ephemeral tables;
 reconnect ready invalidates the client's previous view. See [juno.md](juno.md).
 
+Game plugin commands also use REST ([games-platform.md](games-platform.md)).
+`ready.supportsGames` advertises plugin-platform support (`true` on this server).
+`game_updated {channelId, gameId, roomId, roomListChanged?}` is delivered via
+`sendToChannel` (`VIEW_CHANNEL`-filtered) to invalidate active room snapshots
+and voice-channel room lists without leaking private game state.
+`space_games_updated {spaceId}` is broadcast to space members whenever an
+instance admin installs/updates/removes a game (or changes `enabledByDefault`)
+or a space admin toggles a game in Space Settings, refreshing `GamesPicker` live.
+
 ### Messages
 | type | fields | notes |
 |------|--------|-------|
@@ -344,6 +353,8 @@ its next follow-up or the next `ready`; its unread dot shows meanwhile.
 | `category_deleted` | categoryId, spaceId | space |
 | `channel_layout_updated` | spaceId, channels[], categories[] | space |
 | `space_access_changed` | spaceId | space; one user for an instance admin change |
+| `space_games_updated` | spaceId | space (when instance or space game availability changes; see [games-platform.md](games-platform.md)) |
+| `game_updated` | channelId, gameId, roomId, roomListChanged? | channel (VIEW_CHANNEL; notifies room snapshot / room list changes; see [games-platform.md](games-platform.md)) |
 | `space_layout_updated` | layout[], folders[], updatedAt? | user |
 | `notification_settings_updated` | setting: NotificationSetting | user (all of their sockets on this instance) |
 
@@ -510,6 +521,7 @@ space payloads are otherwise retained. No discovery subscription remains.
   spaceVoiceStates?: Record<string, { spaceMuted, spaceDeafened, permissionMuted }>,
   readStates?: ReadState[],
   supportsPoke?: boolean,          // true from an instance that handles channel_poke (see "Channel pokes"); absent before
+  supportsGames?: boolean,         // true from an instance running the game plugin platform (see games-platform.md)
   unreadCounts?: Record<channelId, number>, // unread messages per countable space channel and open DM, capped at 100 (see "Unread counts")
   activeCalls?: ActiveCallInfo[],  // local DM IDs, caller/participants/state/startedAt only
   userActivities?: Record<userId, Activity[]>,  // space members, DM members and friends; keys are this instance's row ids

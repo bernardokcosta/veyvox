@@ -297,6 +297,16 @@ export const ERROR_CODES = [
   'game_icon_invalid_image',
   'game_icon_not_found',
   'game_icon_collection_full',
+
+  // Game plugin platform
+  'game_not_found',
+  'game_disabled',
+  'game_manifest_invalid',
+  'game_bundle_invalid',
+  'game_already_installed',
+  'game_room_not_found',
+  'game_voice_required',
+  'game_update_failed',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

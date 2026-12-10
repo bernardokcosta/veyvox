@@ -254,5 +254,13 @@
   "space_creation_disabled": "Tạo không gian mới tắt trên máy chủ này.",
   "game_icon_invalid_image": "Tải lên ảnh PNG, JPEG hoặc WebP tối đa {{max}} MB.",
   "game_icon_not_found": "Biểu tượng game đó không còn nữa.",
-  "game_icon_collection_full": "Bộ sưu tập biểu tượng game đầy với {{max}} biểu tượng."
+  "game_icon_collection_full": "Bộ sưu tập biểu tượng game đầy với {{max}} biểu tượng.",
+  "game_not_found": "Không tìm thấy trò chơi đó.",
+  "game_disabled": "Trò chơi này đã bị tắt trong không gian này.",
+  "game_manifest_invalid": "Tệp kê khai trò chơi không hợp lệ.",
+  "game_bundle_invalid": "Gói trò chơi không hợp lệ hoặc xác minh thất bại.",
+  "game_already_installed": "Trò chơi đó đã được cài đặt.",
+  "game_room_not_found": "Phòng trò chơi đó không còn tồn tại.",
+  "game_voice_required": "Hãy kết nối với kênh thoại này trước khi tham gia trò chơi.",
+  "game_update_failed": "Không thể cập nhật trò chơi. Hãy thử lại."
 }

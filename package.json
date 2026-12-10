@@ -1,6 +1,6 @@
 {
   "name": "veyvox",
-  "version": "1.17.22",
+  "version": "1.17.23",
   "private": true,
   "description": "Open, self-hosted communication platform — text, voice, and video",
   "license": "AGPL-3.0-only",
@@ -14,7 +14,6 @@
     "dev:server": "pnpm --filter @veyvox/server dev",
     "dev:web": "pnpm --filter @veyvox/web dev",
     "dev": "pnpm --parallel --filter @veyvox/server --filter @veyvox/web dev",
-    "preview:juno": "pnpm --parallel --filter @veyvox/server --filter @veyvox/web preview:juno",
     "build:shared": "pnpm --filter @veyvox/shared build",
     "build:server": "pnpm --filter @veyvox/server build",
     "build:web": "pnpm --filter @veyvox/web build",
@@ -73,7 +72,8 @@
       "source-map-js@^1": "^1.2.2",
       "lodash@^4": "^4.18.0",
       "typescript@7.0.2": "5.9.3",
-      "esbuild@^0.18": "^0.28.2"
+      "esbuild@^0.18": "^0.28.2",
+      "css-what": "^8.1.0"
     },
     "onlyBuiltDependencies": [
       "esbuild",

@@ -48,7 +48,7 @@ test('retains installed desktop, storage and operational identities', () => {
   for (const required of ['  backspace:', 'container_name: backspace', './data:/app/data', '/app/data/backspace.db', 'BACKSPACE_IMAGE']) assert.ok(compose.includes(required));
   assert.match(read('packages/shared/src/types.ts'), /X-Backspace-Paging/);
   assert.match(read('packages/web/src/stores/authStore.ts'), /backspace_token/);
-  assert.match(read('packages/web/src/stores/junoPreferences.ts'), /backspace-juno-preferences/);
+  assert.match(read('packages/web/src/components/games/VeyvoxGameBridge.ts'), /backspace-juno-preferences/);
 });
 
 test('all 25 complete catalogs and native surfaces use the current product name', () => {

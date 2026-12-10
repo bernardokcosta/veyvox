@@ -10,7 +10,7 @@ import { api } from '../../api/client';
 import { uploadUrl } from '../../utils/assetUrls';
 import { Avatar } from '../ui/Avatar';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
-import { OverviewPanel, MembersPanel, RolesPanel, BansPanel, SoundboardPanel, AfkPanel, StickerPackPanel, SettingsPanelSuspense } from './lazySettingsPanels';
+import { OverviewPanel, MembersPanel, RolesPanel, BansPanel, SoundboardPanel, AfkPanel, StickerPackPanel, SpaceGamesPanel, SettingsPanelSuspense } from './lazySettingsPanels';
 import { useVisibilityOptions } from './spaceSettingsPanels/spaceOptions';
 import type { SpaceVisibility, JoinRequest } from '@veyvox/shared';
 
@@ -189,8 +189,8 @@ function JoinRequestsContent({ spaceId, revision }: { spaceId: string; revision:
   );
 }
 
-type SpaceSettingsTab = 'overview' | 'members' | 'roles' | 'bans' | 'soundboard' | 'stickers';
-const SPACE_SETTINGS_TABS: readonly SpaceSettingsTab[] = ['overview', 'members', 'roles', 'bans', 'soundboard', 'stickers'];
+type SpaceSettingsTab = 'overview' | 'members' | 'roles' | 'bans' | 'soundboard' | 'stickers' | 'games';
+const SPACE_SETTINGS_TABS: readonly SpaceSettingsTab[] = ['overview', 'members', 'roles', 'bans', 'soundboard', 'stickers', 'games'];
 function isSpaceSettingsTab(value: unknown): value is SpaceSettingsTab {
   return typeof value === 'string' && (SPACE_SETTINGS_TABS as readonly string[]).includes(value);
 }
@@ -219,7 +219,7 @@ export function SpaceSettingsModal() {
   useEffect(() => {
     if (!isOpen) return;
     const allowed: Record<SpaceSettingsTab, boolean> = {
-      overview: true, soundboard: canManageSpace, stickers: canManageStickers, members: true, roles: canManageRoles, bans: canBanMembers,
+      overview: true, soundboard: canManageSpace, stickers: canManageStickers, games: canManageSpace, members: true, roles: canManageRoles, bans: canBanMembers,
     };
     const deepLinked = isSpaceSettingsTab(requestedTab) && allowed[requestedTab];
     setTab(deepLinked ? requestedTab : 'overview');
@@ -251,6 +251,7 @@ export function SpaceSettingsModal() {
       <button onClick={() => handleTabClick('members')} className={tabClass('members')}>{t('common:labels.members')}</button>
       {canManageRoles && <button onClick={() => handleTabClick('roles')} className={tabClass('roles')}>{t('spaces:settings.nav.tabs.roles')}</button>}
       {canBanMembers && <button onClick={() => handleTabClick('bans')} className={tabClass('bans')}>{t('spaces:settings.nav.tabs.bans')}</button>}
+      {canManageSpace && <button onClick={() => handleTabClick('games')} className={tabClass('games')}>{t('spaces:settings.nav.tabs.games')}</button>}
     </div>
   );
 
@@ -280,6 +281,7 @@ export function SpaceSettingsModal() {
                 {tab === 'members' && <MembersPanel spaceId={currentSpaceId} />}
                 {tab === 'roles' && canManageRoles && <RolesPanel spaceId={currentSpaceId} />}
                 {tab === 'bans' && canBanMembers && <BansPanel spaceId={currentSpaceId} />}
+                {tab === 'games' && canManageSpace && <SpaceGamesPanel spaceId={currentSpaceId} />}
               </SettingsPanelSuspense>
             </div>
           </div>

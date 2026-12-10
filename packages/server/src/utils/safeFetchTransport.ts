@@ -5,14 +5,14 @@ import { Transform, pipeline } from 'node:stream';
 import { createGunzip, createInflate, createBrotliDecompress } from 'node:zlib';
 
 export interface PinnedAddress { address: string; family: 4 | 6 }
-interface PinnedRequest { method: 'GET' | 'HEAD'; headers: Headers; signal: AbortSignal }
+interface PinnedRequest { method: 'GET' | 'HEAD'; headers: Headers; signal: AbortSignal; maxBytes?: number }
 const MAX_BYTES = 512_000;
 
-function byteLimit(): Transform {
+function byteLimit(maxBytes: number = MAX_BYTES): Transform {
   let bytes = 0;
   return new Transform({ transform(chunk: Buffer, _encoding, callback) {
     bytes += chunk.byteLength;
-    callback(bytes > MAX_BYTES ? new Error('External response byte limit exceeded') : null, bytes <= MAX_BYTES ? chunk : undefined);
+    callback(bytes > maxBytes ? new Error('External response byte limit exceeded') : null, bytes <= maxBytes ? chunk : undefined);
   } });
 }
 
@@ -52,7 +52,8 @@ export function requestPinned(url: URL, address: PinnedAddress, init: PinnedRequ
         incoming.destroy(); reject(new Error('Unsupported response content encoding')); return;
       }
       if (decoder) { headers.delete('content-encoding'); headers.delete('content-length'); }
-      const wire = byteLimit(); output = byteLimit();
+      const limit = init.maxBytes ?? MAX_BYTES;
+      const wire = byteLimit(limit); output = byteLimit(limit);
       const abort = () => {
         const error = init.signal.reason instanceof Error ? init.signal.reason : new Error('External request aborted');
         request.destroy(error); incoming.destroy(error); wire.destroy(error); decoder?.destroy(error); output?.destroy(error);

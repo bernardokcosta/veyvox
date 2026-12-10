@@ -7,7 +7,7 @@ import { AccountPanel } from './AccountPanel';
 import { useAuthStore } from '../../../stores/authStore';
 import { useUIStore } from '../../../stores/uiStore';
 import { api } from '../../../api/client';
-import { junoUser } from '../../games/junoTestFixtures';
+import { testUser as junoUser } from '../../../test/userFixtures';
 const me = { ...junoUser('me', 'Me'), username: 'me@retained.test' };
 const toast = vi.fn();
 beforeEach(() => { vi.restoreAllMocks(); toast.mockClear(); useAuthStore.setState({ user: me }); useUIStore.setState({ addToast: toast }); });

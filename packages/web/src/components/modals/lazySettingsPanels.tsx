@@ -58,6 +58,7 @@ export const RegistrationPanel = lazyPanel(() => import('./instanceSettingsPanel
 export const StreamingPanel = lazyPanel(() => import('./instanceSettingsPanels/StreamingPanel'), (m) => m.StreamingPanel);
 export const StoragePanel = lazyPanel(() => import('./instanceSettingsPanels/StoragePanel'), (m) => m.StoragePanel);
 export const UsersPanel = lazyPanel(() => import('./instanceSettingsPanels/UsersPanel'), (m) => m.UsersPanel);
+export const GamesPanel = lazyPanel(() => import('./instanceSettingsPanels/GamesPanel'), (m) => m.GamesPanel);
 export const UpdatesPanel = lazyPanel(() => import('./instanceSettingsPanels/UpdatesPanel'), (m) => m.UpdatesPanel);
 
 export const OverviewPanel = lazyPanel(() => import('./spaceSettingsPanels/OverviewPanel'), (m) => m.OverviewPanel);
@@ -66,6 +67,7 @@ export const RolesPanel = lazyPanel(() => import('./spaceSettingsPanels/RolesPan
 export const BansPanel = lazyPanel(() => import('./spaceSettingsPanels/BansPanel'), (m) => m.BansPanel);
 export const SoundboardPanel = lazyPanel(() => import('./spaceSettingsPanels/SoundboardPanel'), (m) => m.SoundboardPanel);
 export const StickerPackPanel = lazyPanel(() => import('./spaceSettingsPanels/StickerPackPanel'), (m) => m.StickerPackPanel);
+export const SpaceGamesPanel = lazyPanel(() => import('./spaceSettingsPanels/SpaceGamesPanel'), (m) => m.SpaceGamesPanel);
 export const AfkPanel = lazyPanel(() => import('./spaceSettingsPanels/AfkPanel'), (m) => m.AfkPanel);
 
 /**

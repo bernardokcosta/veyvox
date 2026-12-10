@@ -51,14 +51,14 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: Number(process.env.VITE_DEV_PORT) || 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:3005',
-        changeOrigin: true,
+        target: `http://localhost:${process.env.VITE_API_PORT || '3005'}`,
+        changeOrigin: false,
       },
       '/ws': {
-        target: 'ws://localhost:3005',
+        target: `ws://localhost:${process.env.VITE_API_PORT || '3005'}`,
         ws: true,
       },
     },

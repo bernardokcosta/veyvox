@@ -4,7 +4,7 @@ vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}
 import { useAuthStore } from '../stores/authStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { filterMentionCandidates, getChannelMentionCandidates, resolveChannelUser } from './channelUser';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 import { wireDm } from '../test/dmWireShape';
 const me = { ...junoUser('me'), username: 'alice', displayName: 'Alice' };
 const kai = { ...junoUser('kai'), username: 'kai@retained.test', displayName: 'Kai' };

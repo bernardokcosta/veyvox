@@ -254,5 +254,13 @@
   "space_creation_disabled": "Membuat ruang baru dimatikan di instans ini.",
   "game_icon_invalid_image": "Unggah gambar PNG, JPEG, atau WebP maksimal {{max}} MB.",
   "game_icon_not_found": "Ikon game itu tidak ada lagi.",
-  "game_icon_collection_full": "Koleksi ikon game penuh pada {{max}} ikon."
+  "game_icon_collection_full": "Koleksi ikon game penuh pada {{max}} ikon.",
+  "game_not_found": "Permainan tersebut tidak ditemukan.",
+  "game_disabled": "Permainan ini dinonaktifkan di ruang ini.",
+  "game_manifest_invalid": "Manifes permainan tidak valid.",
+  "game_bundle_invalid": "Paket permainan tidak valid atau gagal diverifikasi.",
+  "game_already_installed": "Permainan tersebut sudah terpasang.",
+  "game_room_not_found": "Ruang permainan tersebut sudah tidak ada.",
+  "game_voice_required": "Hubungkan ke saluran suara ini sebelum bergabung ke permainan.",
+  "game_update_failed": "Permainan tidak dapat diperbarui. Coba lagi."
 }

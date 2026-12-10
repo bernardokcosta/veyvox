@@ -254,5 +254,13 @@
   "space_creation_disabled": "La création d’espaces est désactivée sur cette instance.",
   "game_icon_invalid_image": "Importe une image PNG, JPEG ou WebP de {{max}} Mo au maximum.",
   "game_icon_not_found": "Cette icône de jeu n’existe plus.",
-  "game_icon_collection_full": "La collection d’icônes de jeux a atteint sa limite de {{max}} icônes."
+  "game_icon_collection_full": "La collection d’icônes de jeux a atteint sa limite de {{max}} icônes.",
+  "game_not_found": "Ce jeu est introuvable.",
+  "game_disabled": "Ce jeu est désactivé dans cet espace.",
+  "game_manifest_invalid": "Le manifeste du jeu n’est pas valide.",
+  "game_bundle_invalid": "Le paquet du jeu est invalide ou a échoué à la vérification.",
+  "game_already_installed": "Ce jeu est déjà installé.",
+  "game_room_not_found": "Cette salle de jeu n’existe plus.",
+  "game_voice_required": "Connectez-vous à ce salon vocal avant de rejoindre un jeu.",
+  "game_update_failed": "Le jeu n’a pas pu être mis à jour. Réessayez."
 }

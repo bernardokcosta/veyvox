@@ -5,7 +5,7 @@ import { useSpaceStore } from './spaceStore';
 import { useSocialStore } from './socialStore';
 import { useChatStore } from './chatStore';
 import { useDiscoverStore } from './discoverStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 import { wireDm } from '../test/dmWireShape';
 const first = { ...junoUser('first'), username: 'same@retained.test' };
 const second = { ...junoUser('second'), username: first.username };

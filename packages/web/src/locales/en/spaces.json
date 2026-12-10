@@ -187,8 +187,19 @@
       "tabs": {
         "overview": "Overview",
         "roles": "Roles",
-        "bans": "Bans"
+        "bans": "Bans",
+        "games": "Games"
       }
+    },
+    "games": {
+      "title": "Games",
+      "description": "Choose which installed games are available in this space's voice channels.",
+      "empty": "No games are installed on this instance yet.",
+      "emptyHint": "Ask an instance administrator to install game plugins in Instance Settings.",
+      "loadFailed": "Failed to load games for this space.",
+      "playersRange": "{{min}}–{{max}} players",
+      "toggleAria": "Enable {{name}} in this space",
+      "unavailable": "Unavailable"
     },
     "discardChanges": "Discard",
     "overview": {

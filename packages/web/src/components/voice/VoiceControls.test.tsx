@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { VoiceControls } from './VoiceControls';
 import { useVoiceStore } from '../../stores/voiceStore';
-import { useJunoStore } from '../../stores/junoStore';
+import { useGameStore } from '../../stores/gameStore';
 import { useUIStore } from '../../stores/uiStore';
 
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
@@ -11,11 +11,13 @@ vi.mock('./ScreenShareSettingsPopover', () => ({ ScreenShareSettingsPopover: () 
 vi.mock('./ConnectionInfoPopover', () => ({ ConnectionInfoPopover: () => null }));
 vi.mock('../../utils/voiceActions', () => ({ handleCameraAction: vi.fn(), handleDisconnectAction: vi.fn(),
   handleScreenShareAction: vi.fn(), reconnectVoice: vi.fn() }));
-const target = { userId: 'account', origin: window.location.origin, channelId: 'voice' };
+const target = { userId: 'account', origin: window.location.origin, channelId: 'voice', spaceId: 'space-1' };
 beforeEach(() => {
   useVoiceStore.setState({ currentVoiceChannelId: 'voice', activeDmCall: null, isLiveKitConnected: true,
     voiceConnectionStatus: 'connected', connectionError: null, rnnoiseEnabled: true, isMuted: true });
-  useJunoStore.getState().reset(); useJunoStore.getState().bind(target, true);
+  useGameStore.getState().reset();
+  useGameStore.getState().setSupported(true);
+  useGameStore.getState().bind(target, true);
   useUIStore.setState({ activeModal: null, modalData: {} });
 });
 describe('voice sidebar game entry and audio processing control', () => {
@@ -38,9 +40,9 @@ describe('voice sidebar game entry and audio processing control', () => {
     expect(useVoiceStore.getState().rnnoiseEnabled).toBe(false); expect(useVoiceStore.getState().isMuted).toBe(true);
     expect(screen.getByRole('button', { name: 'Enable AI Noise Suppression' })).toHaveAttribute('aria-pressed', 'false');
   });
-  it('opens the shared list from the sidebar without entering Juno immediately', async () => {
+  it('opens the shared list from the sidebar without entering a game immediately', async () => {
     render(<VoiceControls />); await userEvent.click(screen.getByRole('button', { name: 'Games' }));
     expect(useUIStore.getState().activeModal).toBe('games'); expect(useUIStore.getState().modalData).toEqual(target);
-    expect(useJunoStore.getState().open).toBe(false);
+    expect(useGameStore.getState().joinedRoom).toBeNull();
   });
 });

@@ -31,6 +31,7 @@ import {
   StreamingPanel,
   StoragePanel,
   UsersPanel,
+  GamesPanel,
   SettingsPanelSuspense,
 } from '../modals/lazySettingsPanels';
 
@@ -71,6 +72,12 @@ export const mobileScreenMap: Readonly<Record<string, (params?: Record<string, s
     <div className="flex flex-col h-full bg-surface-base">
       <MobileScreenHeader title={i18n.t('settings:instance.tabs.storage')} rightActions={<TransferIndicator />} />
       <div className="flex-1 overflow-y-auto p-4"><SettingsPanelSuspense><StoragePanel /></SettingsPanelSuspense></div>
+    </div>
+  ),
+  'settings-instance-games': () => (
+    <div className="flex flex-col h-full bg-surface-base">
+      <MobileScreenHeader title={i18n.t('settings:instance.tabs.games')} rightActions={<TransferIndicator />} />
+      <div className="flex-1 overflow-y-auto p-4"><SettingsPanelSuspense><GamesPanel /></SettingsPanelSuspense></div>
     </div>
   ),
   'settings-instance-updates': () => (

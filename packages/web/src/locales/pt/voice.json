@@ -659,5 +659,37 @@
   },
   "callOngoing": "Chamada em andamento",
   "rejoinCall": "Voltar à chamada",
-  "callWaiting": "Aguardando a outra pessoa · encerra em {{remaining}}"
+  "callWaiting": "Aguardando a outra pessoa · encerra em {{remaining}}",
+  "games": {
+    "title": "Jogos",
+    "chooseGame": "Escolha um jogo para jogar com quem está na chamada.",
+    "emptyTitle": "Nenhum jogo disponível",
+    "emptyHint": "Administradores do espaço podem ativar jogos instalados nas Configurações do espaço.",
+    "playerRange": "{{min}}–{{max}} jogadores",
+    "playerCountExact_one": "{{count}} jogador",
+    "playerCountExact_many": "{{count}} jogadores",
+    "playerCountExact_other": "{{count}} jogadores",
+    "playerCount": "{{current}} / {{max}}",
+    "activeRoomsCount_one": "{{count}} sala ativa",
+    "activeRoomsCount_many": "{{count}} salas ativas",
+    "activeRoomsCount_other": "{{count}} salas ativas",
+    "activeRoomsTitle": "Salas ativas",
+    "joinRoom": "Entrar na sala de jogo",
+    "returnToGame": "Voltar ao jogo",
+    "leaveRoom": "Sair da sala",
+    "leaveShort": "Sair",
+    "leaveConfirmTitle": "Sair da sala de jogo?",
+    "leaveConfirm": "Você sairá desta sala de jogo, mas continuará conectado à chamada de voz.",
+    "minimize": "Minimizar",
+    "createNewRoom": "Criar nova sala",
+    "creatingRoom": "Criando sala…",
+    "createFailed": "Não foi possível criar a sala de jogo. Tente novamente.",
+    "hostLabel": "Anfitrião: {{name}}",
+    "roomFallbackName": "Sala {{id}}",
+    "phase": {
+      "lobby": "Sala de espera",
+      "playing": "Em andamento",
+      "finished": "Finalizado"
+    }
+  }
 }

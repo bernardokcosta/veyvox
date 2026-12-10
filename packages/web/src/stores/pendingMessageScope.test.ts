@@ -7,7 +7,7 @@ import { useSpaceStore } from './spaceStore';
 import { useTransferStore } from './transferStore';
 import { usePendingMessageStore, type PendingBubble } from './pendingMessageStore';
 import { notePendingReady, startPendingMessageOrchestrator } from './pendingMessageRehydrate';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 const channel: Channel = { id: 'same-channel', spaceId: 'space', name: 'native', topic: null, type: 'text', categoryId: null, position: 0, createdAt: 1 };
 const bubble = (changes: Partial<PendingBubble> = {}): PendingBubble => ({ clientId: 'same-client', channelId: channel.id, content: 'Private pending text',
   replyToId: null, transferIds: [], createdAtLocal: Date.now(), state: 'sending', tusExpiresAt: Date.now() + 60_000, retryCount: 0, ...changes });

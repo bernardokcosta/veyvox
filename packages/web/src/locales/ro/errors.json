@@ -254,5 +254,13 @@
   "space_creation_disabled": "Crearea de spații noi este dezactivată pe această instanță.",
   "game_icon_invalid_image": "Încarcă o imagine PNG, JPEG sau WebP de cel mult {{max}} MB.",
   "game_icon_not_found": "Acea pictogramă de joc nu mai există.",
-  "game_icon_collection_full": "Colecția de pictograme de joc este plină la {{max}} pictograme."
+  "game_icon_collection_full": "Colecția de pictograme de joc este plină la {{max}} pictograme.",
+  "game_not_found": "Jocul nu a putut fi găsit.",
+  "game_disabled": "Acest joc este dezactivat în acest spațiu.",
+  "game_manifest_invalid": "Manifestul jocului nu este valid.",
+  "game_bundle_invalid": "Pachetul jocului este invalid sau verificarea a eșuat.",
+  "game_already_installed": "Acest joc este deja instalat.",
+  "game_room_not_found": "Această cameră de joc nu mai există.",
+  "game_voice_required": "Conectează-te la acest canal vocal înainte de a intra într-un joc.",
+  "game_update_failed": "Jocul nu a putut fi actualizat. Încearcă din nou."
 }

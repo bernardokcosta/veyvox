@@ -21,7 +21,7 @@ import { startPendingMessageOrchestrator, notePendingReady } from './pendingMess
 import { usePendingMessageStore, type PendingBubble } from './pendingMessageStore';
 import { useSpaceStore } from './spaceStore';
 import { useAuthStore } from './authStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 let stop: (() => void) | undefined;
 beforeEach(() => { useAuthStore.setState({ user: junoUser('native') }); usePendingMessageStore.setState({ bubbles: new Map() }); });
 afterEach(() => { stop?.(); stop = undefined; });

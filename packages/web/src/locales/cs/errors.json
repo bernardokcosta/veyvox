@@ -254,5 +254,13 @@
   "space_creation_disabled": "Vytváření nových prostorů je na této instanci vypnuté.",
   "game_icon_invalid_image": "Nahraj obrázek PNG, JPEG či WebP do {{max}} MB.",
   "game_icon_not_found": "Tato ikona hry už neexistuje.",
-  "game_icon_collection_full": "Sbírka ikon her je plná: {{max}} ikon."
+  "game_icon_collection_full": "Sbírka ikon her je plná: {{max}} ikon.",
+  "game_not_found": "Tuto hru se nepodařilo najít.",
+  "game_disabled": "Tato hra je v tomto prostoru zakázána.",
+  "game_manifest_invalid": "Manifest hry není platný.",
+  "game_bundle_invalid": "Balíček hry je neplatný nebo neprošel ověřením.",
+  "game_already_installed": "Tato hra je již nainstalována.",
+  "game_room_not_found": "Tato herní místnost již neexistuje.",
+  "game_voice_required": "Před připojením ke hře se připojte k tomuto hlasovému kanálu.",
+  "game_update_failed": "Hru se nepodařilo aktualizovat. Zkuste to znovu."
 }

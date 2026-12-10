@@ -8,7 +8,7 @@ import { useNotificationSettingsStore, notificationSettingKey } from '../stores/
 import { useSocialStore } from '../stores/socialStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { installSocketHarness, TestWebSocket } from '../test/socketHarness';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 beforeEach(() => {
   installSocketHarness(); useAuthStore.setState({ token: 'native-token', user: junoUser('me') }); useNotificationSettingsStore.getState().reset();
   vi.spyOn(useNotificationSettingsStore.getState(), 'load').mockResolvedValue(undefined);

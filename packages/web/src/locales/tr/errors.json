@@ -254,5 +254,13 @@
   "space_creation_disabled": "Bu örnekte yeni alan oluşturma devre dışı.",
   "game_icon_invalid_image": "En fazla {{max}} MB boyutunda PNG, JPEG veya WebP görseli yükle.",
   "game_icon_not_found": "O oyun simgesi artık mevcut değil.",
-  "game_icon_collection_full": "Oyun simgesi koleksiyonu {{max}} simgede dolu."
+  "game_icon_collection_full": "Oyun simgesi koleksiyonu {{max}} simgede dolu.",
+  "game_not_found": "Bu oyun bulunamadı.",
+  "game_disabled": "Bu oyun bu alanda devre dışı.",
+  "game_manifest_invalid": "Oyun manifestosu geçersiz.",
+  "game_bundle_invalid": "Oyun paketi geçersiz veya doğrulama başarısız oldu.",
+  "game_already_installed": "Bu oyun zaten yüklü.",
+  "game_room_not_found": "Bu oyun odası artık mevcut değil.",
+  "game_voice_required": "Bir oyuna katılmadan önce bu ses kanalına bağlanın.",
+  "game_update_failed": "Oyun güncellenemedi. Tekrar deneyin."
 }

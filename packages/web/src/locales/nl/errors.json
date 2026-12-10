@@ -254,5 +254,13 @@
   "space_creation_disabled": "Nieuwe ruimtes aanmaken staat uit op deze instantie.",
   "game_icon_invalid_image": "Upload een PNG-, JPEG- of WebP-afbeelding van hooguit {{max}} MB.",
   "game_icon_not_found": "Dat spelpictogram bestaat niet meer.",
-  "game_icon_collection_full": "De spelpictogrammencollectie is vol met {{max}} pictogrammen."
+  "game_icon_collection_full": "De spelpictogrammencollectie is vol met {{max}} pictogrammen.",
+  "game_not_found": "Dat spel kon niet worden gevonden.",
+  "game_disabled": "Dit spel is uitgeschakeld in deze space.",
+  "game_manifest_invalid": "Het spelmanifest is ongeldig.",
+  "game_bundle_invalid": "Het spelpakket is ongeldig of de verificatie is mislukt.",
+  "game_already_installed": "Dat spel is al geïnstalleerd.",
+  "game_room_not_found": "Die spelkamer bestaat niet meer.",
+  "game_voice_required": "Verbind met dit spraakkanaal voordat je aan een spel deelneemt.",
+  "game_update_failed": "Het spel kon niet worden bijgewerkt. Probeer het opnieuw."
 }

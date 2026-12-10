@@ -254,5 +254,13 @@
   "space_creation_disabled": "Створення нових просторів вимкнено на цій інстанції.",
   "game_icon_invalid_image": "Завантажте зображення PNG, JPEG або WebP розміром до {{max}} МБ.",
   "game_icon_not_found": "Цього значка гри більше немає.",
-  "game_icon_collection_full": "Колекція значків ігор заповнена — {{max}} значків."
+  "game_icon_collection_full": "Колекція значків ігор заповнена — {{max}} значків.",
+  "game_not_found": "Цю гру не знайдено.",
+  "game_disabled": "Цю гру вимкнено в цьому просторі.",
+  "game_manifest_invalid": "Маніфест гри недійсний.",
+  "game_bundle_invalid": "Пакет гри недійсний або не пройшов перевірку.",
+  "game_already_installed": "Цю гру вже встановлено.",
+  "game_room_not_found": "Цієї ігрової кімнати більше не існує.",
+  "game_voice_required": "Підключіться до цього голосового каналу перед входом у гру.",
+  "game_update_failed": "Не вдалося оновити гру. Спробуйте ще раз."
 }

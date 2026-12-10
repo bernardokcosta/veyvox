@@ -254,5 +254,13 @@
   "space_creation_disabled": "此实例已禁用创建新空间。",
   "game_icon_invalid_image": "请上传不超过 {{max}} MB 的 PNG、JPEG 或 WebP 图片。",
   "game_icon_not_found": "该游戏图标已不存在。",
-  "game_icon_collection_full": "游戏图标最多可保存 {{max}} 个。"
+  "game_icon_collection_full": "游戏图标最多可保存 {{max}} 个。",
+  "game_not_found": "找不到该游戏。",
+  "game_disabled": "该游戏在此空间中已禁用。",
+  "game_manifest_invalid": "游戏清单无效。",
+  "game_bundle_invalid": "游戏包无效或校验失败。",
+  "game_already_installed": "该游戏已安装。",
+  "game_room_not_found": "该游戏房间已不存在。",
+  "game_voice_required": "加入游戏前请先连接到此语音频道。",
+  "game_update_failed": "无法更新游戏，请重试。"
 }

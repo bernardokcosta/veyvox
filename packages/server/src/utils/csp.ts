@@ -92,7 +92,7 @@ export function buildCspDirectives(input: CspInput): Record<string, string[]> {
     // so omitting blob: here kills every connection's heartbeat silently.
     'worker-src': ["'self'", 'blob:'],
     'child-src': ["'self'", 'blob:'],
-    'frame-src': [...EMBED_FRAME_ORIGINS],
+    'frame-src': ["'self'", ...EMBED_FRAME_ORIGINS],
     'manifest-src': ["'self'"],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
@@ -108,6 +108,51 @@ export function buildCspDirectives(input: CspInput): Record<string, string[]> {
 
 export function buildCspHeaderValue(input: CspInput): string {
   return Object.entries(buildCspDirectives(input))
+    .map(([name, values]) => `${name} ${values.join(' ')}`)
+    .join('; ');
+}
+
+function normalizeHttpOrigin(raw: string): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (trimmed === '') return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return null;
+    }
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Dedicated Content Security Policy for sandboxed game plugin asset responses
+ * (`/api/games/:gameId/v/:version/assets/*`).
+ *
+ * Game iframes run with `sandbox="allow-scripts"` (opaque `null` origin), so
+ * `'self'` does not match the server origin for subresource fetches. Emitting
+ * the server's explicit origin lets the iframe load its own JS/CSS/images/media
+ * while `connect-src 'none'` forces all API traffic through the `postMessage`
+ * bridge and `frame-ancestors 'self'` restricts embedding to the Veyvox app.
+ */
+export function buildGameAssetCsp(origin: string): string {
+  const safeOrigin = normalizeHttpOrigin(origin);
+  const directives: Record<string, string[]> = {
+    'default-src': ["'none'"],
+    'script-src': safeOrigin ? [safeOrigin, "'wasm-unsafe-eval'"] : ["'none'"],
+    'style-src': safeOrigin ? [safeOrigin, "'unsafe-inline'"] : ["'unsafe-inline'"],
+    'img-src': safeOrigin ? [safeOrigin, 'data:', 'blob:'] : ['data:', 'blob:'],
+    'media-src': safeOrigin ? [safeOrigin, 'data:', 'blob:'] : ['data:', 'blob:'],
+    'font-src': safeOrigin ? [safeOrigin, 'data:'] : ['data:'],
+    'connect-src': ["'none'"],
+    'object-src': ["'none'"],
+    'base-uri': safeOrigin ? [safeOrigin] : ["'none'"],
+    'form-action': ["'none'"],
+    'frame-ancestors': ["'self'"],
+  };
+  return Object.entries(directives)
     .map(([name, values]) => `${name} ${values.join(' ')}`)
     .join('; ');
 }

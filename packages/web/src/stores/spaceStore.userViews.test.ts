@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 import { useSpaceStore } from './spaceStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 beforeEach(() => useSpaceStore.getState().reset());
 describe('native cached profile views', () => {
   it('inserts the exact native row and its timestamp', () => {

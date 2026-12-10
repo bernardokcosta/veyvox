@@ -32,7 +32,7 @@ vi.mock('tus-js-client', async original => {
 });
 import { useAuthStore } from './authStore';
 import { useTransferStore } from './transferStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 const file = () => new File(['native bytes'], 'image.png', { type: 'image/png' });
 beforeEach(() => {
   wire.sent.length = 0; wire.options.length = 0; wire.location = '/api/files/upload-1'; wire.blockPatches = false;

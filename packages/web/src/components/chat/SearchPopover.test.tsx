@@ -8,7 +8,7 @@ vi.mock('../../api/client', async original => ({ ...await original<typeof import
 import { SearchPopover } from './SearchPopover';
 import { useAuthStore } from '../../stores/authStore';
 import { useSpaceStore } from '../../stores/spaceStore';
-import { junoUser } from '../games/junoTestFixtures';
+import { testUser as junoUser } from '../../test/userFixtures';
 const message = { id: 'm', content: 'native matching text', createdAt: 1, user: junoUser('author', 'Native Author'), attachments: [] } as unknown as MessageWithUser;
 const response = { results: [message], totalCount: 1 };
 beforeEach(() => { vi.clearAllMocks(); useSpaceStore.getState().reset(); mocks.channel.mockResolvedValue(response); mocks.dm.mockResolvedValue(response); });

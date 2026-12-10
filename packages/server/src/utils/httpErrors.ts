@@ -181,6 +181,15 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   game_icon_invalid_image: 'Upload a PNG, JPEG or WebP image of at most {{max}} MB',
   game_icon_not_found: 'Game icon not found',
   game_icon_collection_full: 'A game icon collection holds at most {{max}} icons',
+  // game plugin platform
+  game_not_found: 'Game not found',
+  game_disabled: 'This game is disabled in this space',
+  game_manifest_invalid: 'Invalid game manifest',
+  game_bundle_invalid: 'Invalid or corrupted game bundle',
+  game_already_installed: 'This game is already installed',
+  game_room_not_found: 'Game room not found',
+  game_voice_required: 'Connect to this voice channel before joining a game',
+  game_update_failed: 'Failed to update game',
   // spaces
   space_creation_disabled: 'Creating new spaces is disabled on this instance',
   space_owner_title_invalid: 'Owner titles can be 1 to {{max}} characters on one line, with at least one visible character and no control characters.',

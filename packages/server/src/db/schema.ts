@@ -119,39 +119,84 @@ export const channels = sqliteTable('channels', {
   spaceIdx: index('idx_channels_space_id').on(table.spaceId),
 }));
 
-export const junoRoundResults = sqliteTable('juno_round_results', {
-  roundId: text('round_id').primaryKey(),
+export const installedGames = sqliteTable('installed_games', {
+  id: text('id').primaryKey(),
+  manifestUrl: text('manifest_url').notNull().unique(),
+  name: text('name').notNull(),
+  version: text('version').notNull(),
+  description: text('description').notNull().default(''),
+  author: text('author').notNull().default(''),
+  license: text('license').notNull().default(''),
+  homepage: text('homepage'),
+  minPlayers: integer('min_players').notNull().default(1),
+  maxPlayers: integer('max_players').notNull().default(16),
+  iconPath: text('icon_path'),
+  coverPath: text('cover_path'),
+  capabilitiesJson: text('capabilities_json').notNull().default('{}'),
+  bundleSha256: text('bundle_sha256').notNull().default(''),
+  autoUpdate: integer('auto_update').notNull().default(1),
+  enabledByDefault: integer('enabled_by_default').notNull().default(1),
+  status: text('status', { enum: ['installed', 'installing', 'error'] }).notNull().default('installing'),
+  lastError: text('last_error'),
+  manifestEtag: text('manifest_etag'),
+  installedAt: integer('installed_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  lastCheckedAt: integer('last_checked_at'),
+});
+
+export const spaceEnabledGames = sqliteTable('space_enabled_games', {
+  spaceId: text('space_id').notNull().references(() => spaces.id, { onDelete: 'cascade' }),
+  gameId: text('game_id').notNull().references(() => installedGames.id, { onDelete: 'cascade' }),
+  enabled: integer('enabled').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.spaceId, table.gameId] }),
+  gameIdx: index('idx_space_enabled_games_game').on(table.gameId),
+}));
+
+export const gameRoundResults = sqliteTable('game_round_results', {
+  gameId: text('game_id').notNull(),
+  roundId: text('round_id').notNull(),
   spaceId: text('space_id').notNull().references(() => spaces.id, { onDelete: 'cascade' }),
   channelId: text('channel_id').references(() => channels.id, { onDelete: 'set null' }),
   finishedAt: integer('finished_at').notNull(),
   scoringVersion: integer('scoring_version').notNull(),
-}, table => ({ spaceIdx: index('idx_juno_results_space').on(table.spaceId) }));
-
-export const junoRoundParticipants = sqliteTable('juno_round_participants', {
-  roundId: text('round_id').notNull().references(() => junoRoundResults.roundId, { onDelete: 'cascade' }),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  place: integer('place').$type<1 | 2 | 3 | 4 | 5 | 6>(),
-  team: integer('team').$type<1 | 2 | null>(),
-  cardCount: integer('card_count'),
-  xp: integer('xp').notNull(),
-  outcome: text('outcome', { enum: ['completed', 'abandoned', 'unranked'] }).notNull(),
-}, table => ({
-  pk: primaryKey({ columns: [table.roundId, table.userId] }),
-  userIdx: index('idx_juno_participants_user').on(table.userId),
-  nonnegative: check('juno_participant_nonnegative', sql`${table.xp} >= 0 AND (${table.cardCount} IS NULL OR ${table.cardCount} >= 0)`),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.gameId, table.roundId] }),
+  gameSpaceIdx: index('idx_game_results_game_space').on(table.gameId, table.spaceId),
 }));
 
-export const junoPlayerStats = sqliteTable('juno_player_stats', {
+export const gameRoundParticipants = sqliteTable('game_round_participants', {
+  gameId: text('game_id').notNull(),
+  roundId: text('round_id').notNull(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  place: integer('place'),
+  team: integer('team'),
+  score: integer('score'),
+  xp: integer('xp').notNull(),
+  outcome: text('outcome', { enum: ['completed', 'abandoned', 'unranked'] }).notNull(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.gameId, table.roundId, table.userId] }),
+  roundFk: foreignKey({
+    columns: [table.gameId, table.roundId],
+    foreignColumns: [gameRoundResults.gameId, gameRoundResults.roundId],
+  }).onDelete('cascade'),
+  userIdx: index('idx_game_participants_user').on(table.userId),
+  validValues: check('game_participant_valid', sql`${table.xp} >= 0 AND (${table.place} IS NULL OR ${table.place} >= 1)`),
+}));
+
+export const gamePlayerStats = sqliteTable('game_player_stats', {
+  gameId: text('game_id').notNull(),
   spaceId: text('space_id').notNull().references(() => spaces.id, { onDelete: 'cascade' }),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   totalXp: integer('total_xp').notNull().default(0),
   wins: integer('wins').notNull().default(0),
   completedRounds: integer('completed_rounds').notNull().default(0),
-}, table => ({
-  pk: primaryKey({ columns: [table.spaceId, table.userId] }),
-  rankIdx: index('idx_juno_stats_ranking').on(table.spaceId, table.totalXp, table.wins, table.userId),
-  userIdx: index('idx_juno_stats_user').on(table.userId),
-  nonnegative: check('juno_stats_nonnegative', sql`${table.totalXp} >= 0 AND ${table.wins} >= 0 AND ${table.completedRounds} >= ${table.wins}`),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.gameId, table.spaceId, table.userId] }),
+  rankIdx: index('idx_game_stats_ranking').on(table.gameId, table.spaceId, table.totalXp, table.wins, table.userId),
+  userIdx: index('idx_game_stats_user').on(table.userId),
+  nonnegative: check('game_stats_nonnegative', sql`${table.totalXp} >= 0 AND ${table.wins} >= 0 AND ${table.completedRounds} >= ${table.wins}`),
 }));
 
 export const messages = sqliteTable('messages', {
@@ -467,6 +512,8 @@ export const instanceSettings = sqliteTable('instance_settings', {
   diskCleanupThresholdPercent: integer('disk_cleanup_threshold_percent').notNull().default(90),
   diskCleanupTargetPercent: integer('disk_cleanup_target_percent').notNull().default(80),
   diskCleanupMinAgeDays: integer('disk_cleanup_min_age_days').notNull().default(30),
+  /** 1 once the default game catalog (Juno) has been seeded; removing a default game does not re-seed it. */
+  defaultGamesSeeded: integer('default_games_seeded').notNull().default(0),
   /** First-boot timestamp (ms); backfilled by ensureDefaults, so non-null after boot. */
   installedAt: integer('installed_at'),
   updatedAt: integer('updated_at').notNull(),

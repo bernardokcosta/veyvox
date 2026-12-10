@@ -450,6 +450,52 @@
       "confirm": "Delete User"
     }
   },
+  "games": {
+    "title": "Games",
+    "description": "Install and manage voice-channel game plugins available on this instance.",
+    "add": {
+      "title": "Add game",
+      "manifestLabel": "Manifest URL",
+      "manifestPlaceholder": "https://example.com/game/manifest.json",
+      "submit": "Install game",
+      "installing": "Installing…",
+      "trustNotice": "Game plugins execute code on this server. Only install manifests from sources you trust.",
+      "installedToast": "Installed {{name}}",
+      "invalidUrl": "Enter a valid http or https manifest URL."
+    },
+    "list": {
+      "heading": "Installed games",
+      "empty": "No games installed yet.",
+      "emptyHint": "Paste a game manifest.json URL above to install your first game plugin.",
+      "loadFailed": "Failed to load installed games.",
+      "byAuthor": "by {{author}}",
+      "playersRange": "{{min}}–{{max}} players"
+    },
+    "status": {
+      "installed": "Installed",
+      "installing": "Installing",
+      "error": "Error"
+    },
+    "toggles": {
+      "autoUpdate": "Auto-update",
+      "autoUpdateAria": "Auto-update for {{name}}",
+      "enabledByDefault": "Enabled by default in new spaces",
+      "enabledByDefaultAria": "Enabled by default in new spaces for {{name}}"
+    },
+    "actions": {
+      "update": "Update",
+      "updating": "Updating…",
+      "updatedToast": "Updated {{name}} to v{{version}}",
+      "upToDateToast": "{{name}} is already up to date (v{{version}})",
+      "remove": "Remove",
+      "removedToast": "Removed {{name}}"
+    },
+    "removeDialog": {
+      "title": "Remove {{name}}?",
+      "description": "This uninstalls {{name}} from this instance and disables it in all spaces. Existing rankings are kept.",
+      "confirm": "Remove game"
+    }
+  },
   "mobile": {
     "title": "Instance",
     "sections": {
@@ -457,6 +503,7 @@
       "registration": "Registration",
       "streaming": "Streaming",
       "storage": "Storage",
+      "games": "Games",
       "updates": "Updates",
       "users": "Users"
     }

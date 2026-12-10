@@ -254,5 +254,13 @@
   "space_creation_disabled": "Oppretting av nye rom er slått av på denne instansen.",
   "game_icon_invalid_image": "Last opp et PNG-, JPEG- eller WebP-bilde på høyst {{max}} MB.",
   "game_icon_not_found": "Det spillikonet finnes ikke lenger.",
-  "game_icon_collection_full": "Spillikonsamlingen er full med {{max}} ikoner."
+  "game_icon_collection_full": "Spillikonsamlingen er full med {{max}} ikoner.",
+  "game_not_found": "Det spillet ble ikke funnet.",
+  "game_disabled": "Dette spillet er deaktivert i dette rommet.",
+  "game_manifest_invalid": "Spillmanifestet er ikke gyldig.",
+  "game_bundle_invalid": "Spillpakken er ugyldig eller bestod ikke verifiseringen.",
+  "game_already_installed": "Det spillet er allerede installert.",
+  "game_room_not_found": "Det spillrommet finnes ikke lenger.",
+  "game_voice_required": "Koble til denne talekanalen før du blir med i et spill.",
+  "game_update_failed": "Spillet kunne ikke oppdateres. Prøv igjen."
 }

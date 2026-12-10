@@ -9,7 +9,7 @@ import { activitiesFor, useActivityStore } from '../stores/activityStore';
 import { useSocialStore } from '../stores/socialStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useNotificationSettingsStore } from '../stores/notificationSettingsStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 import { installSocketHarness, TestWebSocket } from '../test/socketHarness';
 const kai = junoUser('kai'), zed = junoUser('zed');
 const member = (spaceId: string, user: User): MemberWithUser => ({ spaceId, userId: user.id, nickname: null, joinedAt: 1, user, roles: [] });

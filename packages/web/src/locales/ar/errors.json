@@ -254,5 +254,13 @@
   "space_creation_disabled": "إنشاء مساحات جديدة معطل في هذه النسخة.",
   "game_icon_invalid_image": "ارفع صورة PNG أو JPEG أو WebP حتى {{max}} م.ب.",
   "game_icon_not_found": "لم تعد أيقونة اللعبة موجودة.",
-  "game_icon_collection_full": "مجموعة أيقونات الألعاب ممتلئة {{max}} أيقونة."
+  "game_icon_collection_full": "مجموعة أيقونات الألعاب ممتلئة {{max}} أيقونة.",
+  "game_not_found": "تعذر العثور على هذه اللعبة.",
+  "game_disabled": "هذه اللعبة معطّلة في هذه المساحة.",
+  "game_manifest_invalid": "بيان اللعبة غير صالح.",
+  "game_bundle_invalid": "حزمة اللعبة غير صالحة أو فشل التحقق منها.",
+  "game_already_installed": "هذه اللعبة مثبتة بالفعل.",
+  "game_room_not_found": "غرفة اللعبة هذه لم تعد موجودة.",
+  "game_voice_required": "اتصل بهذه القناة الصوتية قبل الانضمام إلى لعبة.",
+  "game_update_failed": "تعذر تحديث اللعبة. حاول مرة أخرى."
 }

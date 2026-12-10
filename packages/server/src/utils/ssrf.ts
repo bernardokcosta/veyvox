@@ -21,7 +21,13 @@ async function during<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
-async function destination(value: string, signal: AbortSignal): Promise<{ url: URL; address: PinnedAddress }> {
+export interface SafeFetchOptions extends RequestInit {
+  maxBytes?: number;
+  allowLoopbackDev?: boolean;
+  timeoutMs?: number;
+}
+
+async function destination(value: string, signal: AbortSignal, allowLoopback = false): Promise<{ url: URL; address: PinnedAddress }> {
   if (signal.aborted) throw aborted(signal);
   let url: URL;
   try { url = new URL(value); } catch { throw new Error('Invalid URL'); }
@@ -32,7 +38,12 @@ async function destination(value: string, signal: AbortSignal): Promise<{ url: U
   const answers = literal ? [{ address: hostname, family: literal }] : await during(dns.promises.lookup(hostname, { all: true }), signal);
   if (!answers.length) throw new Error('DNS lookup failed');
   for (const answer of answers) {
-    if ((answer.family !== 4 && answer.family !== 6) || isIP(answer.address) !== answer.family || isPrivateIp(answer.address)) {
+    if ((answer.family !== 4 && answer.family !== 6) || isIP(answer.address) !== answer.family) {
+      throw new Error('Private IP not allowed');
+    }
+    const addrClass = classifyAddress(answer.address);
+    const allowed = addrClass === 'public' || (allowLoopback && addrClass === 'loopback');
+    if (!allowed) {
       throw new Error('Private IP not allowed');
     }
   }
@@ -47,31 +58,62 @@ export async function validateExternalUrl(url: string): Promise<void> {
   try { await destination(url, controller.signal); } finally { clearTimeout(timeout); }
 }
 
-function requestOptions(init: RequestInit): { method: 'GET' | 'HEAD'; headers: Headers } {
-  for (const key of Object.keys(init)) if (!['method', 'headers', 'signal'].includes(key)) throw new Error('Unsupported external request option');
+function requestOptions(init: SafeFetchOptions): {
+  method: 'GET' | 'HEAD';
+  headers: Headers;
+  maxBytes?: number;
+  allowLoopback: boolean;
+  timeoutMs: number;
+} {
+  for (const key of Object.keys(init)) {
+    if (!['method', 'headers', 'signal', 'maxBytes', 'allowLoopbackDev', 'timeoutMs'].includes(key)) {
+      throw new Error('Unsupported external request option');
+    }
+  }
   const method = init.method?.toUpperCase() ?? 'GET';
   if (method !== 'GET' && method !== 'HEAD') throw new Error('Unsupported external request method');
   const headers = new Headers(init.headers);
   for (const name of ['host', 'connection', 'content-length', 'transfer-encoding', 'upgrade', 'proxy-authorization', 'proxy-connection']) {
     if (headers.has(name)) throw new Error('Unsupported external request header');
   }
-  return { method, headers };
+  if (init.maxBytes !== undefined && (!Number.isSafeInteger(init.maxBytes) || init.maxBytes <= 0)) {
+    throw new Error('Invalid external request maxBytes');
+  }
+  if (init.timeoutMs !== undefined && (!Number.isSafeInteger(init.timeoutMs) || init.timeoutMs <= 0)) {
+    throw new Error('Invalid external request timeoutMs');
+  }
+  const allowLoopback = init.allowLoopbackDev === true && process.env.NODE_ENV !== 'production';
+  return {
+    method,
+    headers,
+    ...(init.maxBytes !== undefined ? { maxBytes: init.maxBytes } : {}),
+    allowLoopback,
+    timeoutMs: init.timeoutMs ?? TIMEOUT_MS,
+  };
 }
 
-/** One 5s lifetime across DNS, redirects, headers and the final streaming body. */
-export async function safeFetch(value: string, init: RequestInit = {}): Promise<Response> {
-  const { method, headers: initialHeaders } = requestOptions(init);
+/** One bounded lifetime across DNS, redirects, headers and the final streaming body. */
+export async function safeFetch(value: string, init: SafeFetchOptions = {}): Promise<Response> {
+  const { method, headers: initialHeaders, maxBytes, allowLoopback, timeoutMs } = requestOptions(init);
   const controller = new AbortController(), signal = controller.signal;
   const abort = () => controller.abort(init.signal?.reason);
   init.signal?.addEventListener('abort', abort, { once: true });
   if (init.signal?.aborted) abort();
-  const timeout = setTimeout(() => controller.abort(new Error('External request timed out')), TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(new Error('External request timed out')), timeoutMs);
   const cleanup = () => { clearTimeout(timeout); init.signal?.removeEventListener('abort', abort); };
   let current = value, headers = initialHeaders;
   try {
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      const target = await destination(current, signal);
-      const response = await during(requestPinned(target.url, target.address, { method, headers, signal }), signal);
+      const target = await destination(current, signal, allowLoopback);
+      const response = await during(
+        requestPinned(target.url, target.address, {
+          method,
+          headers,
+          signal,
+          ...(maxBytes !== undefined ? { maxBytes } : {}),
+        }),
+        signal,
+      );
       const location = response.headers.get('location');
       if (REDIRECTS.has(response.status) && location) {
         await response.body?.cancel();

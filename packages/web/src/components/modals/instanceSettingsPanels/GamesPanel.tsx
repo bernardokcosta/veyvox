@@ -1,0 +1,458 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { InstalledGameInfo, InstalledGameStatus } from '@veyvox/shared/src/games';
+import { api } from '../../../api/client';
+import { describeError } from '../../../i18n/errors';
+import { useAuthStore } from '../../../stores/authStore';
+import { useUIStore } from '../../../stores/uiStore';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { LoadingSpinner } from '../../ui/LoadingSpinner';
+import { Toggle } from '../../ui/Toggle';
+
+function GameIcon({ gameId, version, name, hasIcon }: { gameId: string; version: string; name: string; hasIcon: boolean }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!hasIcon || failed) {
+    return (
+      <div className="w-10 h-10 rounded-lg bg-accent-primary/15 text-accent-primary flex items-center justify-center flex-shrink-0">
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M14.25 6.087c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.036-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959v0a.64.64 0 01-.657.643 48.39 48.39 0 01-4.163-.3c.186 1.613.293 3.25.315 4.907a.656.656 0 01-.658.663v0c-.355 0-.676-.186-.959-.401a1.647 1.647 0 00-1.003-.349c-1.036 0-1.875 1.007-1.875 2.25s.84 2.25 1.875 2.25c.369 0 .713-.128 1.003-.349.283-.215.604-.401.959-.401v0c.31 0 .555.26.532.57a48.039 48.039 0 01-.642 5.056c1.518.19 3.058.309 4.616.354a.64.64 0 00.657-.643v0c0-.355-.186-.676-.401-.959a1.647 1.647 0 01-.349-1.003c0-1.035 1.008-1.875 2.25-1.875 1.243 0 2.25.84 2.25 1.875 0 .369-.128.713-.349 1.003-.215.283-.4.604-.4.959v0c0 .333.277.599.61.58a48.1 48.1 0 005.427-.63 48.05 48.05 0 00.582-4.717.532.532 0 00-.533-.57v0c-.355 0-.676.186-.959.401-.29.221-.634.349-1.003.349-1.035 0-1.875-1.007-1.875-2.25s.84-2.25 1.875-2.25c.37 0 .713.128 1.003.349.283.215.604.401.96.401v0a.656.656 0 00.658-.663 48.422 48.422 0 00-.37-5.36c-1.886.342-3.81.574-5.766.689a.578.578 0 01-.61-.58v0z"
+          />
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={`/api/games/${encodeURIComponent(gameId)}/icon?v=${encodeURIComponent(version)}`}
+      alt={name}
+      onError={() => setFailed(true)}
+      className="w-10 h-10 rounded-lg object-cover bg-white/[0.04] flex-shrink-0"
+    />
+  );
+}
+
+function statusPillClasses(status: InstalledGameStatus): string {
+  switch (status) {
+    case 'installed':
+      return 'bg-status-online/15 text-status-online';
+    case 'installing':
+      return 'bg-accent-amber/15 text-accent-amber';
+    case 'error':
+      return 'bg-accent-rose/15 text-accent-rose';
+  }
+}
+
+function formatVersionTag(version: string): string {
+  return `v${version}`;
+}
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function GamesPanel() {
+  const revision = useAuthStore((s) => s.sessionRevision);
+  return <GamesPanelContent key={revision} revision={revision} />;
+}
+
+function GamesPanelContent({ revision }: { revision: number }) {
+  const { t } = useTranslation(['admin', 'common']);
+  const addToast = useUIStore((s) => s.addToast);
+
+  const [games, setGames] = useState<InstalledGameInfo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const [manifestUrl, setManifestUrl] = useState('');
+  const [installing, setInstalling] = useState(false);
+  const [installError, setInstallError] = useState('');
+
+  const [updatingIds, setUpdatingIds] = useState<Set<string>>(() => new Set());
+  const [savingSettingsIds, setSavingSettingsIds] = useState<Set<string>>(() => new Set());
+  const [actionError, setActionError] = useState('');
+
+  const [removeTarget, setRemoveTarget] = useState<InstalledGameInfo | null>(null);
+  const [removing, setRemoving] = useState(false);
+
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  const isCurrent = useCallback(
+    () => alive.current && revision === useAuthStore.getState().sessionRevision,
+    [revision],
+  );
+
+  const loadGames = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const { games: list } = await api.adminGames.list();
+      if (!isCurrent()) return;
+      setGames(list);
+    } catch (err) {
+      if (isCurrent()) setLoadError(describeError(err) || t('admin:games.list.loadFailed'));
+    } finally {
+      if (isCurrent()) setLoading(false);
+    }
+  }, [isCurrent, t]);
+
+  useEffect(() => {
+    void loadGames();
+  }, [loadGames]);
+
+  const upsertGame = (updated: InstalledGameInfo) => {
+    setGames((prev) => {
+      const idx = prev.findIndex((g) => g.id === updated.id);
+      if (idx === -1) return [...prev, updated];
+      const next = [...prev];
+      next[idx] = updated;
+      return next;
+    });
+  };
+
+  const handleInstall = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = manifestUrl.trim();
+    if (!isValidHttpUrl(trimmed)) {
+      setInstallError(t('admin:games.add.invalidUrl'));
+      return;
+    }
+
+    setInstalling(true);
+    setInstallError('');
+    try {
+      const { game } = await api.adminGames.install(trimmed);
+      if (!isCurrent()) return;
+      upsertGame(game);
+      setManifestUrl('');
+      addToast(t('admin:games.add.installedToast', { name: game.name }), 'success', 3000);
+    } catch (err) {
+      if (isCurrent()) setInstallError(describeError(err));
+    } finally {
+      if (isCurrent()) setInstalling(false);
+    }
+  };
+
+  const handleToggleSetting = async (
+    game: InstalledGameInfo,
+    patch: { autoUpdate?: boolean; enabledByDefault?: boolean },
+  ) => {
+    setActionError('');
+    setSavingSettingsIds((prev) => new Set(prev).add(game.id));
+    try {
+      const { game: updated } = await api.adminGames.updateSettings(game.id, patch);
+      if (!isCurrent()) return;
+      upsertGame(updated);
+    } catch (err) {
+      if (isCurrent()) setActionError(describeError(err));
+    } finally {
+      if (isCurrent()) {
+        setSavingSettingsIds((prev) => {
+          const next = new Set(prev);
+          next.delete(game.id);
+          return next;
+        });
+      }
+    }
+  };
+
+  const handleUpdate = async (game: InstalledGameInfo) => {
+    const previousVersion = game.version;
+    setActionError('');
+    setUpdatingIds((prev) => new Set(prev).add(game.id));
+    try {
+      const { game: updated } = await api.adminGames.update(game.id);
+      if (!isCurrent()) return;
+      upsertGame(updated);
+      if (updated.version !== previousVersion) {
+        addToast(
+          t('admin:games.actions.updatedToast', { name: updated.name, version: updated.version }),
+          'success',
+          3000,
+        );
+      } else {
+        addToast(
+          t('admin:games.actions.upToDateToast', { name: updated.name, version: updated.version }),
+          'info',
+          3000,
+        );
+      }
+    } catch (err) {
+      if (isCurrent()) setActionError(describeError(err));
+    } finally {
+      if (isCurrent()) {
+        setUpdatingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(game.id);
+          return next;
+        });
+      }
+    }
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!removeTarget) return;
+    const target = removeTarget;
+    setRemoving(true);
+    setActionError('');
+    try {
+      await api.adminGames.remove(target.id);
+      if (!isCurrent()) return;
+      setGames((prev) => prev.filter((g) => g.id !== target.id));
+      setRemoveTarget(null);
+      addToast(t('admin:games.actions.removedToast', { name: target.name }), 'success', 3000);
+    } catch (err) {
+      if (isCurrent()) {
+        setActionError(describeError(err));
+        setRemoveTarget(null);
+      }
+    } finally {
+      if (isCurrent()) setRemoving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-lg font-semibold text-txt-primary">{t('admin:games.title')}</h2>
+        <p className="text-xs text-txt-tertiary mt-1">{t('admin:games.description')}</p>
+      </div>
+
+      {/* Add game card */}
+      <form
+        onSubmit={(e) => void handleInstall(e)}
+        className="rounded-xl bg-white/[0.025] border border-white/[0.06] p-4 space-y-3"
+      >
+        <div className="text-sm font-medium text-txt-primary">{t('admin:games.add.title')}</div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="game-manifest-url"
+            className="block text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider"
+          >
+            {t('admin:games.add.manifestLabel')}
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <input
+              id="game-manifest-url"
+              type="url"
+              value={manifestUrl}
+              onChange={(e) => {
+                setManifestUrl(e.target.value);
+                if (installError) setInstallError('');
+              }}
+              placeholder={t('admin:games.add.manifestPlaceholder')}
+              disabled={installing}
+              className="input-standard flex-1 min-w-0"
+            />
+            <button
+              type="submit"
+              disabled={installing || manifestUrl.trim().length === 0}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-50 shrink-0"
+            >
+              {installing && <LoadingSpinner size={14} />}
+              <span>{installing ? t('admin:games.add.installing') : t('admin:games.add.submit')}</span>
+            </button>
+          </div>
+        </div>
+
+        {installError && (
+          <div
+            role="alert"
+            className="rounded-lg bg-accent-rose/10 border border-accent-rose/25 px-3 py-2 text-xs text-txt-danger"
+          >
+            {installError}
+          </div>
+        )}
+
+        <div className="rounded-lg bg-accent-amber/10 border border-accent-amber/20 px-3 py-2 text-xs text-txt-secondary flex items-start gap-2">
+          <svg
+            className="w-4 h-4 text-accent-amber flex-shrink-0 mt-0.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+            />
+          </svg>
+          <span>{t('admin:games.add.trustNotice')}</span>
+        </div>
+      </form>
+
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-lg bg-accent-rose/10 border border-accent-rose/25 px-3 py-2 text-xs text-txt-danger"
+        >
+          {actionError}
+        </div>
+      )}
+
+      {/* Installed games list */}
+      <div className="space-y-2.5">
+        <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider">
+          {t('admin:games.list.heading')}
+        </div>
+
+        {loading ? (
+          <div className="text-sm text-txt-tertiary">{t('common:states.loading')}</div>
+        ) : loadError ? (
+          <div className="space-y-3">
+            <div
+              role="alert"
+              className="rounded-lg bg-accent-rose/10 border border-accent-rose/25 p-3 text-sm text-txt-danger"
+            >
+              {loadError}
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadGames()}
+              className="px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded-lg transition-colors"
+            >
+              {t('common:actions.tryAgain')}
+            </button>
+          </div>
+        ) : games.length === 0 ? (
+          <div className="rounded-xl bg-white/[0.02] border border-white/[0.05] p-6 text-center space-y-1">
+            <div className="text-sm font-medium text-txt-secondary">{t('admin:games.list.empty')}</div>
+            <p className="text-xs text-txt-tertiary">{t('admin:games.list.emptyHint')}</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {games.map((game) => {
+              const isUpdating = updatingIds.has(game.id);
+              const isSavingSettings = savingSettingsIds.has(game.id);
+              return (
+                <div
+                  key={game.id}
+                  className="rounded-xl bg-white/[0.025] border border-white/[0.06] p-4 space-y-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <GameIcon gameId={game.id} version={game.version} name={game.name} hasIcon={game.hasIcon} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-txt-primary truncate">{game.name}</span>
+                        <span className="glass-pill px-2 py-0.5 rounded-full text-[11px] font-medium text-txt-secondary">
+                          {formatVersionTag(game.version)}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${statusPillClasses(game.status)}`}
+                        >
+                          {t(`admin:games.status.${game.status}`)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-txt-tertiary mt-0.5">
+                        <span>{t('admin:games.list.byAuthor', { author: game.author })}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {t('admin:games.list.playersRange', {
+                            min: game.minPlayers,
+                            max: game.maxPlayers,
+                          })}
+                        </span>
+                      </div>
+                      {game.description && (
+                        <p className="text-xs text-txt-secondary mt-1.5">{game.description}</p>
+                      )}
+                      <div
+                        className="text-[11px] font-mono text-txt-tertiary truncate mt-1.5"
+                        title={game.manifestUrl}
+                      >
+                        {game.manifestUrl}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleUpdate(game)}
+                        disabled={isUpdating || removing}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] transition-colors disabled:opacity-50"
+                      >
+                        {isUpdating && <LoadingSpinner size={12} />}
+                        <span>{isUpdating ? t('admin:games.actions.updating') : t('admin:games.actions.update')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRemoveTarget(game)}
+                        disabled={isUpdating || removing}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-txt-danger hover:bg-accent-rose/15 transition-colors disabled:opacity-50"
+                      >
+                        {t('admin:games.actions.remove')}
+                      </button>
+                    </div>
+                  </div>
+
+                  {game.status === 'error' && game.lastError && (
+                    <div
+                      role="alert"
+                      className="rounded-lg bg-accent-rose/10 border border-accent-rose/25 px-3 py-2 text-xs text-txt-danger break-words"
+                    >
+                      {game.lastError}
+                    </div>
+                  )}
+
+                  <div className="pt-2.5 border-t border-white/[0.05] space-y-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs text-txt-secondary">{t('admin:games.toggles.autoUpdate')}</span>
+                      <Toggle
+                        enabled={game.autoUpdate}
+                        onChange={(autoUpdate) => void handleToggleSetting(game, { autoUpdate })}
+                        disabled={isSavingSettings}
+                        ariaLabel={t('admin:games.toggles.autoUpdateAria', { name: game.name })}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs text-txt-secondary">{t('admin:games.toggles.enabledByDefault')}</span>
+                      <Toggle
+                        enabled={game.enabledByDefault}
+                        onChange={(enabledByDefault) => void handleToggleSetting(game, { enabledByDefault })}
+                        disabled={isSavingSettings}
+                        ariaLabel={t('admin:games.toggles.enabledByDefaultAria', { name: game.name })}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <ConfirmDialog
+        isOpen={removeTarget !== null}
+        onClose={() => {
+          if (!removing) setRemoveTarget(null);
+        }}
+        onConfirm={() => void handleConfirmRemove()}
+        title={removeTarget ? t('admin:games.removeDialog.title', { name: removeTarget.name }) : ''}
+        description={
+          removeTarget ? t('admin:games.removeDialog.description', { name: removeTarget.name }) : ''
+        }
+        confirmLabel={t('admin:games.removeDialog.confirm')}
+        variant="danger"
+        loading={removing}
+      />
+    </div>
+  );
+}

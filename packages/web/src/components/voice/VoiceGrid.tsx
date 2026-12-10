@@ -7,9 +7,10 @@ import { deriveGridTiles } from '../../hooks/useLiveKit';
 import { useGridLayout } from '../../hooks/useGridLayout';
 import type { ParticipantInfo, GridTile } from '../../hooks/useLiveKit';
 import { useTrackStats } from '../../hooks/useTrackStats';
-import { useJunoStore } from '../../stores/junoStore';
-import { JunoTile } from '../games/JunoTile';
-import { JunoTable } from '../games/JunoTable';
+import { useGameStore } from '../../stores/gameStore';
+import { GameTile } from '../games/GameTile';
+import { GameStage } from '../games/GameStage';
+import type { GameRoomSummary } from '@veyvox/shared/src/games';
 import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE } from '../../hooks/usePointerReveal';
 
 interface VoiceGridProps {
@@ -28,18 +29,46 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const setHideNonVideo = useVoiceStore((s) => s.setHideNonVideoParticipants);
   const unwatchedCameras = useVoiceStore((s) => s.unwatchedCameras);
   const channelId = useVoiceStore(s => s.currentVoiceChannelId);
-  const gameOpen = useJunoStore(s => s.open);
-  const gameExists = useJunoStore(s => !!s.snapshot?.game);
-  const gameChannelId = useJunoStore(s => s.target?.channelId);
-  const showGame = !!channelId && gameChannelId === channelId && (gameExists || gameOpen);
 
-  const tiles = useMemo<(GridTile | { kind: 'game'; key: string })[]>(() => {
+  const pluginTargetChannelId = useGameStore(s => s.target?.channelId);
+  const pluginRooms = useGameStore(s => s.channelRooms);
+  const pluginJoinedRoom = useGameStore(s => s.joinedRoom);
+  const pluginFocused = useGameStore(s => s.focused);
+  const isPluginChannel = !!channelId && pluginTargetChannelId === channelId;
+  const activePluginRooms = useMemo(
+    () => (isPluginChannel ? pluginRooms : []),
+    [isPluginChannel, pluginRooms],
+  );
+  const pluginStageActive = isPluginChannel && !!pluginJoinedRoom && pluginFocused;
+
+  type MosaicTile =
+    | GridTile
+    | { kind: 'game-room'; key: string; room: GameRoomSummary }
+    | { kind: 'game-stage'; key: string };
+
+  const tiles = useMemo<MosaicTile[]>(() => {
     const callTiles = deriveGridTiles(participants);
     const visible = hideNonVideo ? callTiles.filter((tile) =>
       tile.kind === 'stream' || hasVisibleCamera(tile.participant, unwatchedCameras),
     ) : callTiles;
-    return [...visible, ...(showGame ? [{ kind: 'game' as const, key: 'juno:game' }] : [])];
-  }, [participants, showGame, hideNonVideo, unwatchedCameras]);
+    const roomTiles: MosaicTile[] = activePluginRooms.map((room) => ({
+      kind: 'game-room' as const,
+      key: `game:${room.gameId}:${room.roomId}`,
+      room,
+    }));
+    const joinedKey = pluginJoinedRoom
+      ? `game:${pluginJoinedRoom.gameId}:${pluginJoinedRoom.roomId}`
+      : null;
+    const stageTiles: MosaicTile[] =
+      pluginStageActive && joinedKey && !roomTiles.some((t) => t.key === joinedKey)
+        ? [{ kind: 'game-stage' as const, key: joinedKey }]
+        : [];
+    return [
+      ...visible,
+      ...roomTiles,
+      ...stageTiles,
+    ];
+  }, [participants, activePluginRooms, pluginJoinedRoom, pluginStageActive, hideNonVideo, unwatchedCameras]);
   const shouldCollectStreamStats = tiles.some((tile) =>
     tile.kind === 'stream'
     && (tile.participant.isLocal || watchingStreams.has(tile.participant.userId)),
@@ -50,9 +79,15 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
 
   const { cols, tileWidth, tileHeight, ref: gridRef } = useGridLayout(tiles.length);
 
-  const focusedTile = showGame && gameOpen ? tiles.find(t => t.kind === 'game') : focusedParticipantId
-    ? tiles.find((t) => t.key === focusedParticipantId)
+  const focusedPluginKey = pluginStageActive && pluginJoinedRoom
+    ? `game:${pluginJoinedRoom.gameId}:${pluginJoinedRoom.roomId}`
     : null;
+  const focusedTile = focusedPluginKey
+    ? tiles.find((t) => t.key === focusedPluginKey) ?? null
+    : focusedParticipantId
+        ? tiles.find((t) => t.key === focusedParticipantId)
+        : null;
+  const isFocusedGame = focusedTile?.kind === 'game-room' || focusedTile?.kind === 'game-stage';
   const edgeToEdge = fullscreen && (focusedTile?.kind === 'stream'
     || (focusedTile?.kind === 'user' && hasVisibleCamera(focusedTile.participant, unwatchedCameras)));
   const focusKey = focusedTile?.key;
@@ -107,15 +142,23 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const chromeAttrs = edgeToEdge ? { [VOICE_CHROME_ATTR]: '' } : {};
   const chromeHitArea = chromeRevealed ? 'pointer-events-auto' :
     'pointer-events-none focus:pointer-events-auto [@media(hover:none)]:pointer-events-auto [@media(any-pointer:coarse)]:pointer-events-auto';
-  const renderTile = (tile: GridTile | { kind: 'game'; key: string }, large?: boolean, chrome?: string) =>
-    tile.kind === 'game' ? (large ? <JunoTable /> : <JunoTile />) : tile.kind === 'user' ? (
+  const renderTile = (tile: MosaicTile, large?: boolean, chrome?: string) =>
+    tile.kind === 'game-stage' ? (
+      <GameStage />
+    ) : tile.kind === 'game-room' ? (
+      large ? <GameStage /> : <GameTile room={tile.room} />
+    ) : tile.kind === 'user' ? (
       <VoiceUser tile={tile} large={large} fullscreenChrome={chrome} />
     ) : (
       <StreamTile tile={tile} large={large} stats={streamStats} fullscreenChrome={chrome} />
     );
-  const focusTile = (tile: GridTile | { kind: 'game'; key: string }) => {
-    useJunoStore.getState().setOpen(tile.kind === 'game');
-    setFocusedParticipant(tile.kind === 'game' ? null : tile.key);
+  const focusTile = (tile: MosaicTile) => {
+    if (tile.kind === 'game-room' || tile.kind === 'game-stage') {
+      // Explicit join/return actions live inside GameTile; never auto-join on bare tile click.
+      return;
+    }
+    useGameStore.getState().setFocused(false);
+    setFocusedParticipant(tile.key);
   };
 
   // Focus mode: one large tile + bottom strip
@@ -123,16 +166,16 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
     const otherTiles = tiles.filter((t) => t.key !== focusedTile.key);
     const reserveCallBar = edgeToEdge && !stripHidden && otherTiles.length > 0;
     return (
-      <div className={`flex-1 min-h-0 flex flex-col overflow-hidden relative${focusedTile.kind === 'game' ? ' juno-focus-layout' : ''}${edgeToEdge ? ' bg-black' : ''}${reserveCallBar ? ' pb-24' : ''}`}>
+      <div className={`flex-1 min-h-0 flex flex-col overflow-hidden relative${isFocusedGame ? ' juno-focus-layout' : ''}${edgeToEdge ? ' bg-black' : ''}${reserveCallBar ? ' pb-24' : ''}`}>
         {/* Main focused view */}
         <div
-          className={`flex-1 min-h-0 relative ${edgeToEdge ? '' : 'p-2'} ${focusedTile.kind === 'game' ? 'flex flex-col' : 'cursor-pointer'}`}
-          onClick={focusedTile.kind === 'game' ? undefined : () => setFocusedParticipant(null)}
-          title={focusedTile.kind === 'game' || edgeToEdge ? undefined : t('voice:grid.returnToGridHint')}
+          className={`flex-1 min-h-0 relative ${edgeToEdge ? '' : 'p-2'} ${isFocusedGame ? 'flex flex-col' : 'cursor-pointer'}`}
+          onClick={isFocusedGame ? undefined : () => setFocusedParticipant(null)}
+          title={isFocusedGame || edgeToEdge ? undefined : t('voice:grid.returnToGridHint')}
         >
           {renderTile(focusedTile, true, focusedChrome)}
           {/* Grid button — top-right */}
-          {focusedTile.kind !== 'game' && <div
+          {!isFocusedGame && <div
             {...chromeAttrs}
             className={`absolute right-4 z-10 ${edgeToEdge ? `top-14 pointer-events-none transition-opacity ${focusedChrome}` : 'top-4'}`}
           ><button

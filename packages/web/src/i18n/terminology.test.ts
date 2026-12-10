@@ -3,7 +3,6 @@ import ptAdmin from '../locales/pt/admin.json';
 import ptSettings from '../locales/pt/settings.json';
 import ptVoice from '../locales/pt/voice.json';
 import { supportedLanguages } from './languages';
-import { JUNO_DUBBINGS } from '../components/games/junoAssets';
 import ruDesktop from '../locales/ru/desktop.json';
 import zhDesktop from '../locales/zh/desktop.json';
 import ruSettings from '../locales/ru/settings.json';
@@ -39,7 +38,6 @@ import ptSpaces from '../locales/pt/spaces.json';
 import deSpaces from '../locales/de/spaces.json';
 import ruSpaces from '../locales/ru/spaces.json';
 import zhSpaces from '../locales/zh/spaces.json';
-import enVoice from '../locales/en/voice.json';
 import deVoice from '../locales/de/voice.json';
 import ruVoice from '../locales/ru/voice.json';
 import zhVoice from '../locales/zh/voice.json';
@@ -55,15 +53,9 @@ describe('contextual product terminology', () => {
   it('uses a recognizable Chinese color description for teal', () => {
     expect(zhCommon.colors.teal).toBe('蓝绿色');
   });
-  it('has one Portuguese registry name shared by actual game media', () => {
+  it('has one Portuguese registry entry named Português (Brasil)', () => {
     expect(supportedLanguages.filter(language => language.code === 'pt')).toHaveLength(1);
-    expect(supportedLanguages.find(language => language.code === JUNO_DUBBINGS['pt-BR'].languageCode)?.nativeName).toBe('Português (Brasil)');
-    expect(ptVoice.juno.settings.brazilianPortuguese).toBe('Português (Brasil)');
-  });
-  it('preserves action and special card category meanings, with Alzheimer as the special card name', () => {
-    expect(ptVoice.juno.guide.sections.special).toBe('Cartas de ação');
-    expect(ptVoice.juno.guide.sections.memory).toBe('Cartas especiais');
-    expect(ptVoice.juno.faces.memory).toBe('Carta Alzheimer');
+    expect(supportedLanguages.find(language => language.code === 'pt')?.nativeName).toBe('Português (Brasil)');
   });
   it('names the actual settings tab in translated update-install directions', () => {
     expect(ruDesktop.update.laterHint).toContain(ruSettings.nav.tabs.desktop);
@@ -264,23 +256,6 @@ describe('contextual product terminology', () => {
   it('retains respectful Chinese nickname and notification copy', () => {
     for (const value of [zhSpaces.members.nickname.descriptionSelf, zhSpaces.notifications.dmNote,
       zhSpaces.notifications.mutedIndefinitely, zhSpaces.notifications.massNote]) expect(value).not.toContain('你');
-  });
-  it('keeps Juno ranking scoped to the named German Space and navigation labels consistent', () => {
-    expect(deVoice.juno.rankingTitle).toContain('Space');
-    expect(deVoice.juno.emptyRanking).toContain('Space');
-    expect(deVoice.juno.rankingUnavailable).toContain('Space');
-    expect(deVoice.juno.scoreHint).toContain('Space');
-    expect(deVoice.juno.guide.table.leave).toContain('Kachelansicht');
-    expect(zhVoice.juno.guide.table.leave).toContain('返回网格');
-  });
-  it('describes a failed blind attempt without claiming the hidden card was a color mismatch', () => {
-    expect(enVoice.juno.memory.miss).toContain('blind attempt');
-    expect(ptVoice.juno.memory.miss).toContain('às cegas');
-    expect(deVoice.juno.memory.miss).toContain('blinden Versuch');
-    expect(ruVoice.juno.memory.miss).toContain('вслепую');
-    expect(zhVoice.juno.memory.miss).toContain('盲打');
-    expect(zhVoice.juno.faces.memory).toContain('Alzheimer');
-    expect(zhVoice.juno.memory.title).toBe('模糊记忆');
   });
   it('uses established German Soundboard and Space terms and distinguishes Russian self mute from deafen', () => {
     expect(deVoice.soundboard.title).toBe(deSpaces.soundboardTab);

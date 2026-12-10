@@ -188,8 +188,19 @@
       "tabs": {
         "overview": "Visão geral",
         "roles": "Cargos",
-        "bans": "Banimentos"
+        "bans": "Banimentos",
+        "games": "Jogos"
       }
+    },
+    "games": {
+      "title": "Jogos",
+      "description": "Escolha quais jogos instalados ficam disponíveis nos canais de voz deste espaço.",
+      "empty": "Nenhum jogo foi instalado nesta instância ainda.",
+      "emptyHint": "Peça a um administrador da instância para instalar plugins de jogos nas Configurações da Instância.",
+      "loadFailed": "Falha ao carregar os jogos deste espaço.",
+      "playersRange": "{{min}}–{{max}} jogadores",
+      "toggleAria": "Ativar {{name}} neste espaço",
+      "unavailable": "Indisponível"
     },
     "discardChanges": "Descartar",
     "overview": {

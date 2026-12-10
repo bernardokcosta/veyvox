@@ -254,5 +254,13 @@
   "space_creation_disabled": "Uusien tilojen luonti on pois käytöstä tällä instanssilla.",
   "game_icon_invalid_image": "Lataa PNG-, JPEG- tai WebP-kuva enintään {{max}} Mt.",
   "game_icon_not_found": "Tätä pelikuvaketta ei ole enää olemassa.",
-  "game_icon_collection_full": "Pelikuvakekokoelma on täynnä, {{max}} kuvaketta."
+  "game_icon_collection_full": "Pelikuvakekokoelma on täynnä, {{max}} kuvaketta.",
+  "game_not_found": "Peliä ei löytynyt.",
+  "game_disabled": "Tämä peli on poistettu käytöstä tässä tilassa.",
+  "game_manifest_invalid": "Pelin manifesti ei ole kelvollinen.",
+  "game_bundle_invalid": "Pelipaketti on virheellinen tai sen vahvistus epäonnistui.",
+  "game_already_installed": "Tämä peli on jo asennettu.",
+  "game_room_not_found": "Tätä pelihuonetta ei ole enää olemassa.",
+  "game_voice_required": "Yhdistä tähän puhekanavaan ennen peliin liittymistä.",
+  "game_update_failed": "Peliä ei voitu päivittää. Yritä uudelleen."
 }

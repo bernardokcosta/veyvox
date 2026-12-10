@@ -254,5 +254,13 @@
   "space_creation_disabled": "このインスタンスで新規スペース作成は無効。",
   "game_icon_invalid_image": "最大 {{max}} MB のPNG・JPEG・WebP画像をアップロード。",
   "game_icon_not_found": "そのゲームアイコンはもうありません。",
-  "game_icon_collection_full": "ゲームアイコンコレクションは {{max}} で満杯。"
+  "game_icon_collection_full": "ゲームアイコンコレクションは {{max}} で満杯。",
+  "game_not_found": "そのゲームが見つかりませんでした。",
+  "game_disabled": "このゲームはこのスペースで無効になっています。",
+  "game_manifest_invalid": "ゲームマニフェストが無効です。",
+  "game_bundle_invalid": "ゲームパッケージが無効か、検証に失敗しました。",
+  "game_already_installed": "そのゲームはすでにインストールされています。",
+  "game_room_not_found": "そのゲームルームは存在しません。",
+  "game_voice_required": "ゲームに参加する前にこのボイスチャンネルに接続してください。",
+  "game_update_failed": "ゲームを更新できませんでした。もう一度お試しください。"
 }

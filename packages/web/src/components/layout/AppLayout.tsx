@@ -27,6 +27,7 @@ import { MemberRolesModal } from '../modals/MemberRolesModal';
 import { BookmarksModal } from '../modals/BookmarksModal';
 import { IncomingCallModal } from '../voice/IncomingCallModal';
 import { GamesPicker } from '../games/GamesPicker';
+import { GameSession } from '../games/GameSession';
 import { PictureInPicture } from '../voice/PictureInPicture';
 import { SoundController } from '../voice/SoundController';
 import { GlobalAudioRenderer } from '../voice/GlobalAudioRenderer';
@@ -452,6 +453,7 @@ export function AppLayout() {
             Edit Roles, and its two-pane layout has no mobile form. */}
         <IncomingCallModal />
         <GamesPicker />
+        <GameSession />
         <BookmarksModal />
         <ImagePreview />
         {/* PictureInPicture is desktop-only. Mobile has its own purpose-built
@@ -511,6 +513,7 @@ export function AppLayout() {
       <MemberRolesModal />
       <IncomingCallModal />
       <GamesPicker />
+      <GameSession />
       <BookmarksModal />
       <ImagePreview />
       <PictureInPicture />

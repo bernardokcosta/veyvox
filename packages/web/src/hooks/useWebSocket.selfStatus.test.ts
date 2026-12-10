@@ -4,7 +4,7 @@ vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({ 
 import { useWebSocket } from './useWebSocket';
 import { useAuthStore } from '../stores/authStore';
 import { alertsAllowed } from '../utils/alerts';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 import { installSocketHarness, TestWebSocket } from '../test/socketHarness';
 beforeEach(() => {
   installSocketHarness(); useAuthStore.setState({ token: 'native-token', user: { ...junoUser('me'), status: 'dnd' } });

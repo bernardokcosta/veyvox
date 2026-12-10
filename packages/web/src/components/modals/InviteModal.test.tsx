@@ -33,7 +33,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { useSpaceStore, type SpaceWithMyRoles } from '../../stores/spaceStore';
 import { useSocialStore } from '../../stores/socialStore';
 import { useAuthStore } from '../../stores/authStore';
-import { junoUser } from '../games/junoTestFixtures';
+import { testUser as junoUser } from '../../test/userFixtures';
 
 // Helpers — minimal fixtures for store state.
 function makeFriend(overrides: Partial<Friend> = {}): Friend {
