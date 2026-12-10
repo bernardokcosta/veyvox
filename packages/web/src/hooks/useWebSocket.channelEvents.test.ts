@@ -6,7 +6,7 @@ import { useWebSocket } from './useWebSocket';
 import { useSpaceStore, getChannelKind } from '../stores/spaceStore';
 import { useAuthStore } from '../stores/authStore';
 import { installSocketHarness, TestWebSocket } from '../test/socketHarness';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 const SPACE = 'native-space';
 const channel = (id: string, fields: Partial<Channel> = {}): Channel => ({ id, spaceId: SPACE, name: id, type: 'text', topic: null,
   position: 0, categoryId: null, createdAt: 1, myPermissions: '1', ...fields });

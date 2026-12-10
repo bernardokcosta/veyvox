@@ -5,7 +5,7 @@ import { clearSpaceVoiceForDmCall } from './voice';
 import { wsSend } from '../hooks/useWebSocket';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useAuthStore } from '../stores/authStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 beforeEach(() => { vi.clearAllMocks(); useAuthStore.setState({ user: junoUser('me') }); useVoiceStore.setState({ currentVoiceChannelId: null, activeDmCall: null, voiceUsers: new Map() }); });
 describe('native space voice reset for a DM call', () => {
   it('removes self from the prior channel and clears its channel selection', () => {

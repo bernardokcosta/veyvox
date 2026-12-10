@@ -7,7 +7,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
 import { TransferOwnershipModal } from './TransferOwnershipModal';
-import { junoUser } from '../games/junoTestFixtures';
+import { testUser as junoUser } from '../../test/userFixtures';
 const me = junoUser('owner'), target = { ...junoUser('native'), username: 'native@retained.test', displayName: null };
 const space = { id: 'space', name: 'Space', ownerId: me.id } as Space;
 const member: MemberWithUser = { userId: target.id, spaceId: space.id, user: target, roles: [], nickname: null, joinedAt: 1 };

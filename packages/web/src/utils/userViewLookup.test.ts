@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 import { useSpaceStore } from '../stores/spaceStore';
 import { getCanonicalUserView, useCanonicalUserView } from './userViewLookup';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 const row = { ...junoUser('native'), username: 'native@retained.test', displayName: null };
 beforeEach(() => useSpaceStore.getState().reset());
 afterEach(cleanup);

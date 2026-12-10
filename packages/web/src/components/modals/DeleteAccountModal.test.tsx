@@ -6,7 +6,7 @@ import { DeleteAccountModal } from './DeleteAccountModal';
 import { api } from '../../api/client';
 import { useAuthStore } from '../../stores/authStore';
 import { useSpaceStore } from '../../stores/spaceStore';
-import { junoUser } from '../games/junoTestFixtures';
+import { testUser as junoUser } from '../../test/userFixtures';
 const me = { ...junoUser('me'), username: 'me@retained.test' };
 const owned = { id: 'owned', name: 'Owned Space', ownerId: me.id } as Space;
 beforeEach(() => { vi.restoreAllMocks(); useSpaceStore.getState().reset(); useAuthStore.setState({ user: me });

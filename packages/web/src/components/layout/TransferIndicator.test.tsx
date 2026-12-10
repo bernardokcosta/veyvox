@@ -4,7 +4,7 @@ vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => 
 import { TransferIndicator } from './TransferIndicator';
 import { useAuthStore } from '../../stores/authStore';
 import { useTransferStore } from '../../stores/transferStore';
-import { junoUser } from '../games/junoTestFixtures';
+import { testUser as junoUser } from '../../test/userFixtures';
 afterEach(cleanup);
 describe('transfer tray privacy', () => {
   it('keeps native work but does not reveal another account filename', () => {

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Channel } from '@veyvox/shared';
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({ setOutputDevice: vi.fn(), setVolume: vi.fn() }) } }));
 import { useAuthStore } from './authStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 import { usePendingMessageStore } from './pendingMessageStore';
 import { useTransferStore } from './transferStore';
 import { useSpaceStore } from './spaceStore';

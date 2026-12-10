@@ -12,7 +12,7 @@ import { MobileYouScreen } from '../layout/MobileYouScreen';
 import { MobileInstancePanel } from '../layout/MobileInstancePanel';
 import { useAuthStore } from '../../stores/authStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { junoUser } from '../games/junoTestFixtures';
+import { testUser as junoUser } from '../../test/userFixtures';
 beforeEach(() => { useAuthStore.setState({ user: { ...junoUser('native'), username: 'native@retained.test', isAdmin: true } });
   useSettingsStore.setState({ fetchInstanceSettings: vi.fn().mockResolvedValue(undefined) }); });
 afterEach(cleanup);

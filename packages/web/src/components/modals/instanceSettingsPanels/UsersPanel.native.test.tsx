@@ -5,7 +5,7 @@ vi.mock('../../../audio/AudioManager', () => ({ AudioManager: { getInstance: () 
 import { UsersPanel } from './UsersPanel';
 import { api } from '../../../api/client';
 import { useAuthStore } from '../../../stores/authStore';
-import { junoUser } from '../../games/junoTestFixtures';
+import { testUser as junoUser } from '../../../test/userFixtures';
 const bot: AdminUser = { id: 'native-bot', username: 'radio_bot@retained.test', displayName: null, avatar: null, avatarColor: null,
   status: 'offline', isAdmin: false, isBot: true, isDeleted: false, createdAt: 1 };
 const rows = (users = [bot]): AdminUserListResponse => ({ users, total: users.length, page: 1, pageSize: 50 });

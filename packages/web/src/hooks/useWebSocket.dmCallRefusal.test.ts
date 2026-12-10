@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DmChannel } from '@veyvox/shared';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { installSocketHarness, TestHeartbeatWorker, TestWebSocket } from '../test/socketHarness';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 
 // jsdom has no AudioWorkletNode; the handler's imports reach the voice stack.
 const releaseInputStream = vi.hoisted(() => vi.fn());

@@ -6,7 +6,7 @@ import { RolesPanel } from './RolesPanel';
 import { useSpaceStore } from '../../../stores/spaceStore';
 import { useAuthStore } from '../../../stores/authStore';
 import { api } from '../../../api/client';
-import { junoUser } from '../../games/junoTestFixtures';
+import { testUser as junoUser } from '../../../test/userFixtures';
 const space = { id: 'space', name: 'Space', ownerId: 'owner' } as Space;
 const role: Role = { id: 'r', spaceId: 'space', name: 'Helpers', color: '#c4b5fd', permissions: '0', position: 1, createdAt: 1 };
 const created = { ...role, id: 'new', name: 'new role' };

@@ -6,7 +6,7 @@ vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => 
 import { PinnedMessagesPopover } from './PinnedMessagesPopover';
 import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
-import { junoUser } from '../games/junoTestFixtures';
+import { testUser as junoUser } from '../../test/userFixtures';
 const pin = (pinnedById: string | null): PinWithMessage => ({ messageId: 'm', pinnedById, message: {
   id: 'm', user: junoUser('author', 'Native Author'), createdAt: 1, content: 'Pinned content', attachments: [],
 } }) as PinWithMessage;

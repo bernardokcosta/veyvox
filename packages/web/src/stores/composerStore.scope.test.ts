@@ -3,7 +3,7 @@ vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}
 import { useComposerStore } from './composerStore';
 import { useAuthStore } from './authStore';
 import { useTransferStore } from './transferStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 beforeEach(() => { useComposerStore.setState({ states: new Map() }); useAuthStore.setState({ user: junoUser('owner') }); });
 describe('native composer ownership', () => {
   it('preserves separate drafts and reply targets when accounts share a channel ID', () => {

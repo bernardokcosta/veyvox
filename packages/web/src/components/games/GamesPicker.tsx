@@ -304,7 +304,7 @@ function GamesDialog({ onClose, onCreateAndJoin, onJoinExisting }: GamesDialogPr
               onClick={() => {
                 void startNewRoom(selectedGame.id);
               }}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-semibold transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-accent-primary"
+              className="w-auto px-4 py-2.5 rounded-xl bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-semibold transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
               {creating ? t('voice:games.creatingRoom') : t('voice:games.createNewRoom')}
             </button>
@@ -329,7 +329,7 @@ function GamesDialog({ onClose, onCreateAndJoin, onJoinExisting }: GamesDialogPr
         /* Rich game cards grid */
         <>
           <p className="text-sm text-txt-secondary mb-4">{t('voice:games.chooseGame')}</p>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto scrollbar-thin p-0.5">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 max-h-[calc(var(--app-vh)*60)] overflow-y-auto scrollbar-thin p-0.5">
             {availableGames.map((game) => {
               const roomCount = channelRooms.filter((r) => r.gameId === game.id).length;
               return (

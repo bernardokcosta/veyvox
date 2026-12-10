@@ -15,7 +15,7 @@ import { useNotificationSettingsStore } from '../stores/notificationSettingsStor
 import { ActivityPanel } from '../components/layout/ActivityPanel';
 import { MemberSidebar } from '../components/layout/MemberSidebar';
 import { FriendsPage } from '../components/chat/FriendsPage';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 import { installSocketHarness, TestWebSocket } from '../test/socketHarness';
 const bob = { ...junoUser('bob'), username: 'bob@retained.test', displayName: 'Bob', status: 'offline' as const };
 const playing: Activity[] = [{ type: 'playing', name: 'Factorio' }];

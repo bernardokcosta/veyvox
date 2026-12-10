@@ -35,89 +35,14 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it('advertises negotiated rare-card support on the selected origin only', async () => {
-  answer(200, JSON.stringify({ revision: 1, game: null }));
+it('routes game ranking through the selected origin with encoded space, game id, and pagination', async () => {
+  answer(200, JSON.stringify({ spaceId: 'remote space', gameId: 'my game', entries: [] }));
   const client = createApiClient('https://remote.test', () => 'remote-token');
-  await client.juno.get('remote voice');
-  vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response(JSON.stringify({ revision: 2, game: null }), { status: 200 }));
-  await client.juno.command('remote voice', { type: 'create' }, true, true, true, true, true, true, true, true);
-  expect(globalThis.fetch).toHaveBeenNthCalledWith(1, 'https://remote.test/api/channels/remote%20voice/juno?memory=1&intoxicated=1&pizza=1&monarch=1&zika=1&galinhauves=1&six=1&stacking=1&duos=1', expect.objectContaining({ method: 'GET' }));
-  expect(globalThis.fetch).toHaveBeenNthCalledWith(2, 'https://remote.test/api/channels/remote%20voice/juno?memory=1&intoxicated=1&pizza=1&monarch=1&zika=1&galinhauves=1&six=1&stacking=1&duos=1', expect.objectContaining({ method: 'POST', body: JSON.stringify({ type: 'create' }) }));
-});
-
-it('falls back only an unsupported GET query, while negotiated old-host reads and commands stay memory-only', async () => {
-  globalThis.fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ revision: 1, game: null })))
-    .mockImplementation(async () => new Response(JSON.stringify({ revision: 2, game: null })));
-  const client = createApiClient('https://host.test', () => 'token');
-  expect(await client.juno.get('voice')).toMatchObject({ revision: 1 });
-  expect(vi.mocked(globalThis.fetch).mock.calls.map(c => c[0])).toEqual([
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1&monarch=1&zika=1&galinhauves=1&six=1&stacking=1&duos=1', 'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1&monarch=1&zika=1&six=1&stacking=1&duos=1',
-  ]);
-  await client.juno.get('voice', false); await client.juno.command('voice', { type: 'create' }, false);
-  expect(vi.mocked(globalThis.fetch).mock.calls.slice(2).map(c => c[0])).toEqual([
-    'https://host.test/api/channels/voice/juno?memory=1&six=1&stacking=1&duos=1', 'https://host.test/api/channels/voice/juno?memory=1',
-  ]);
-});
-
-it('bounds galinhauves negotiation to eight downgrade probes', async () => {
-  globalThis.fetch = vi.fn()
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ revision: 1, game: null })));
-  const client = createApiClient('https://host.test', () => 'token');
-  await expect(client.juno.get('voice')).resolves.toMatchObject({ revision: 1 });
-  expect(vi.mocked(globalThis.fetch).mock.calls.map(c => c[0])).toEqual([
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1&monarch=1&zika=1&galinhauves=1&six=1&stacking=1&duos=1',
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1&monarch=1&zika=1&six=1&stacking=1&duos=1',
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1&monarch=1&six=1&stacking=1&duos=1',
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1&six=1&stacking=1&duos=1',
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1&six=1&stacking=1',
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1&six=1',
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1&pizza=1',
-    'https://host.test/api/channels/voice/juno?memory=1&intoxicated=1',
-    'https://host.test/api/channels/voice/juno?memory=1',
-  ]);
-});
-
-it('never downgrades a pizza probe after an account switch or replays a pizza mutation', async () => {
-  let token = 'old';
-  globalThis.fetch = vi.fn().mockImplementation(async () => {
-    token = 'new'; return new Response(JSON.stringify({ code: 'invalid_body' }), { status: 400 });
-  });
-  const client = createApiClient('https://host.test', () => token);
-  await expect(client.juno.get('voice')).rejects.toMatchObject({ name: 'AbortError' });
-  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-  answer(400, JSON.stringify({ code: 'invalid_body' }));
-  await expect(client.juno.command('voice', { type: 'create' }, true, true)).rejects.toMatchObject({ status: 400 });
-  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-});
-
-it.each([400, 403, 409])('never retries an Entorpecido mutation rejected with HTTP%i', async status => {
-  answer(status, JSON.stringify({ code: 'invalid_body' }));
-  const client = createApiClient('https://host.test', () => 'token');
-  await expect(client.juno.command('voice', { type: 'create' }, true)).rejects.toMatchObject({ status });
-  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-});
-
-it.each([[403, 'forbidden'], [400, 'invalid_query'], [409, 'juno_update_required']] as const)('does not hide an authoritative GET refusal %i/%s', async (status, code) => {
-  answer(status, JSON.stringify({ code }));
-  const client = createApiClient('https://host.test', () => 'token');
-  await expect(client.juno.get('voice')).rejects.toMatchObject({ status });
-  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-});
-
-it('routes Juno ranking through the selected origin with encoded space and pagination', async () => {
-  answer(200, JSON.stringify({ spaceId: 'remote space', entries: [] }));
-  const client = createApiClient('https://remote.test', () => 'remote-token');
-  await client.juno.ranking('remote space', { limit: 10, offset: 20 });
-  expect(globalThis.fetch).toHaveBeenCalledWith('https://remote.test/api/spaces/remote%20space/juno/ranking?limit=10&offset=20', expect.objectContaining({ method: 'GET' }));
+  await client.games.ranking('remote space', 'my game', { limit: '10', offset: '20' });
+  expect(globalThis.fetch).toHaveBeenCalledWith(
+    'https://remote.test/api/spaces/remote%20space/games/my%20game/ranking?limit=10&offset=20',
+    expect.objectContaining({ method: 'GET' }),
+  );
 });
 
 describe('privacy-safe API diagnostics', () => {

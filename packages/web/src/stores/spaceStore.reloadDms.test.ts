@@ -3,7 +3,7 @@ vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}
 import { useSpaceStore } from './spaceStore';
 import { api } from '../api/client';
 import { wireDm, copyDm } from '../test/dmWireShape';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 const pair = wireDm({ id: 'pair', createdAt: 1, members: [junoUser('me'), junoUser('bob')] });
 const group = wireDm({ id: 'group', ownerId: 'me', name: 'Weekend plans', icon: 'group.png', metadataUpdatedAt: 42,
   createdAt: 3, members: [junoUser('me'), junoUser('bob'), junoUser('carol')] });

@@ -247,7 +247,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
           >
             {t('admin:games.add.manifestLabel')}
           </label>
-          <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex flex-wrap gap-2">
             <input
               id="game-manifest-url"
               type="url"

@@ -12,7 +12,7 @@ import { useVoiceStore } from '../stores/voiceStore';
 import { useSocialStore } from '../stores/socialStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useNotificationSettingsStore } from '../stores/notificationSettingsStore';
-import { junoUser } from '../components/games/junoTestFixtures';
+import { testUser as junoUser } from '../test/userFixtures';
 import { wireDm } from '../test/dmWireShape';
 import { installSocketHarness, TestWebSocket } from '../test/socketHarness';
 const me = junoUser('me');
