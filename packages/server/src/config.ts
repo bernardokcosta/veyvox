@@ -263,7 +263,9 @@ export const config = {
     dataDir: process.env.GAMES_DATA_DIR || resolve(dataDir, 'games'),
     defaultJunoManifestUrl:
       process.env.DEFAULT_JUNO_MANIFEST_URL ??
-      'https://raw.githubusercontent.com/bernardokcosta/Juno/main/manifest.json',
+      (process.env.NODE_ENV === 'test'
+        ? ''
+        : 'https://raw.githubusercontent.com/bernardokcosta/Juno/main/manifest.json'),
     autoUpdateIntervalMs: Number(process.env.GAMES_AUTO_UPDATE_INTERVAL_MS) || 6 * 60 * 60 * 1000,
     allowLoopbackDev: process.env.NODE_ENV !== 'production',
   },
