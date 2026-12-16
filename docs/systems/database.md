@@ -607,7 +607,7 @@ The user INSERT, `usedCount` increment, and redemption row INSERT all run in a s
 | allowCustomBitrate | integer NOT NULL | 1 | |
 | maxUploadSizeBytes | integer | | null = use env |
 | maxStickerSizeBytes | integer | | Sticker upload/item byte cap. null = use env (`MAX_STICKER_SIZE`, default 5 MiB). Set by admins in Storage settings; served as `maxStickerSizeMb` on instance info. Migration `0045_flawless_mister_sinister`. |
-| defaultGamesSeeded | integer NOT NULL | 0 | 1 once the default game catalog (Juno) has been seeded; explicitly removing Juno does not re-seed it on subsequent boots. Migration `0057_games_platform.sql`. |
+| defaultGamesSeeded | integer NOT NULL | 0 | Per-game bitmask of default games already seeded (`1` = Juno, `2` = Jolf); explicitly removing a default game does not re-seed it on subsequent boots, and upgrades seed newly added defaults without overwriting manual installs. Migration `0057_games_platform.sql`. |
 | installedAt | integer | | First-boot timestamp (epoch ms). Backfilled by `ensureDefaults` from the oldest local non-deleted account, or `Date.now()` on a fresh DB, so it is non-null after boot and never overwritten. |
 | updatedAt | integer NOT NULL | | |
 

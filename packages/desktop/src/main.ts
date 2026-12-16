@@ -12,6 +12,7 @@ import {
   desktopCapturer,
   sharedTexture,
   powerMonitor,
+  powerSaveBlocker,
 } from 'electron';
 import path from 'path';
 import fs from 'fs';
@@ -38,6 +39,7 @@ import {
 } from './mediaDetector';
 import { loadActivitySettings, parseActivitySettingsUpdate, saveActivitySettings } from './activitySettings';
 import { KeybindManager } from './keybindManager';
+import { boostWindowsProcessPriority } from './processPriority';
 import { linuxAutoLaunchEnabled, linuxAutoLaunchEntry, shouldRefreshLinuxAutoLaunch } from './autoLaunch';
 import {
   loadInstanceUrl,
@@ -394,6 +396,9 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      // Keep voice/WebRTC heartbeats and screen-share pipelines active when
+      // Veyvox is minimized or occluded behind a fullscreen game/app.
+      backgroundThrottling: false,
     },
   });
 
@@ -493,6 +498,9 @@ function createWindow(): void {
   mainWindow.webContents.on('render-process-gone', () => {
     systemAudio.stop();
     invalidateSdrCapture('renderer-gone');
+  });
+  mainWindow.webContents.on('did-finish-load', () => {
+    boostWindowsProcessPriority(() => app.getAppMetrics());
   });
   mainWindow.webContents.on('did-navigate', () => systemAudio.stop());
   mainWindow.webContents.on('did-fail-load', (_event, errorCode, _description, _url, isMainFrame) => {
@@ -1300,6 +1308,13 @@ function handleDeepLink(url: string): void {
 }
 
 
+// Prevent Chromium from throttling timers or demoting the renderer/GPU to
+// Windows EcoQoS (Efficiency Mode) when Veyvox is occluded or minimized behind
+// a fullscreen game or heavy foreground app during voice/screen sharing.
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+
 // Electron 36+ defaults to GTK 4 on GNOME, which crashes if GTK 2/3
 // libraries are loaded in the same process. Force GTK 3 for compatibility.
 if (process.platform === 'linux') {
@@ -1431,6 +1446,7 @@ if (!gotTheLock) {
             return;
           }
           console.log('[Main:ScreenShare] Using preselected source:', pending.sourceId, 'audio:', pending.shareAudio);
+          boostWindowsProcessPriority(() => app.getAppMetrics());
           callback({ video: selected, ...(pending.shareAudio ? { audio: 'loopback' } : {}) });
           return;
         }
@@ -1698,11 +1714,32 @@ if (!gotTheLock) {
       }
     }
 
+    // Prevent the OS from suspending or aggressively throttling the desktop
+    // process while Veyvox is running voice calls or screen shares.
+    const appSuspensionBlockerId = powerSaveBlocker.start('prevent-app-suspension');
+    boostWindowsProcessPriority(() => app.getAppMetrics());
+
+    app.on('child-process-gone', (_event, details) => {
+      if (details.reason === 'clean-exit') return;
+      console.warn('[Main] Child process exited unexpectedly:', details.type, details.reason, details.exitCode);
+      if (details.type === 'GPU') {
+        invalidateSdrCapture('renderer-gone');
+        // Re-apply priority once Chromium spawns the replacement GPU process.
+        setTimeout(() => boostWindowsProcessPriority(() => app.getAppMetrics()), 1000);
+      }
+    });
+
     // Check if the app was launched with a deep link (Windows/Linux)
     const launchArg = process.argv.map(normalizeDeepLink).find((url) => url !== null);
     if (launchArg) {
       pendingDeepLink = launchArg;
     }
+
+    app.on('before-quit', () => {
+      if (powerSaveBlocker.isStarted(appSuspensionBlockerId)) {
+        powerSaveBlocker.stop(appSuspensionBlockerId);
+      }
+    });
   });
 
   app.on('window-all-closed', () => {
