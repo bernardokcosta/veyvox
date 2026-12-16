@@ -786,6 +786,7 @@ export const useVoiceStore = create<VoiceState>()(
           // Optimistic: immediately remove self from the channel's voice users
           let voiceUsers = state.voiceUsers;
           let voiceChannelElapsedSeconds = state.voiceChannelElapsedSeconds;
+          let permissionMutedUserIds = state.permissionMutedUserIds;
           if (channelId && myId) {
             const remaining = (state.voiceUsers.get(channelId) ?? []).filter(id => id !== myId);
             voiceUsers = new Map(state.voiceUsers);
@@ -793,6 +794,17 @@ export const useVoiceStore = create<VoiceState>()(
             if (remaining.length === 0) {
               voiceChannelElapsedSeconds = new Map(state.voiceChannelElapsedSeconds);
               voiceChannelElapsedSeconds.delete(channelId);
+            }
+          }
+          if (myId) {
+            const suffix = `:${myId}`;
+            for (const key of state.permissionMutedUserIds) {
+              if (key.endsWith(suffix)) {
+                if (permissionMutedUserIds === state.permissionMutedUserIds) {
+                  permissionMutedUserIds = new Set(state.permissionMutedUserIds);
+                }
+                permissionMutedUserIds.delete(key);
+              }
             }
           }
 
@@ -822,6 +834,7 @@ export const useVoiceStore = create<VoiceState>()(
             streamWatchers: new Map(),
             voiceUsers,
             voiceChannelElapsedSeconds,
+            permissionMutedUserIds,
             // Reset mic permission flag on leave so the next join attempts a
             // fresh getUserMedia (the user may have granted permission via
             // OS settings while disconnected).
@@ -843,31 +856,47 @@ export const useVoiceStore = create<VoiceState>()(
       // Used for involuntary disconnects (identity collision, server shutdown, etc.)
       // where the server is the authority on who's actually in voice.
       handleForceDisconnect: () => {
-        set({
-          currentVoiceChannelId: null,
-          isCameraOn: false,
-          isScreenSharing: false,
-          screenShareSdr: false,
-          participants: [],
-          speakingParticipantIds: new Set(),
-          speakingUserIds: new Set(),
-          connectionError: null,
-          isLiveKitConnected: false,
-          voiceConnectionStatus: 'disconnected',
-          connectionQuality: 'unknown',
-          connectionQualities: new Map(),
-          focusedParticipantId: null,
-          activeDmCall: null,
-          outgoingCall: null,
-          deafenedUserIds: new Set(),
-          participantMutes: new Map(),
-          streamVolumes: new Map(),
-          streamMutes: new Map(),
-          watchingStreams: new Set(),
-          watchingChannels: new Map(),
-          unwatchedCameras: new Set(),
-          streamWatchers: new Map(),
-          micPermissionDenied: false,
+        const myId = useAuthStore.getState().user?.id;
+        set((state) => {
+          let permissionMutedUserIds = state.permissionMutedUserIds;
+          if (myId) {
+            const suffix = `:${myId}`;
+            for (const key of state.permissionMutedUserIds) {
+              if (key.endsWith(suffix)) {
+                if (permissionMutedUserIds === state.permissionMutedUserIds) {
+                  permissionMutedUserIds = new Set(state.permissionMutedUserIds);
+                }
+                permissionMutedUserIds.delete(key);
+              }
+            }
+          }
+          return {
+            currentVoiceChannelId: null,
+            isCameraOn: false,
+            isScreenSharing: false,
+            screenShareSdr: false,
+            participants: [],
+            speakingParticipantIds: new Set(),
+            speakingUserIds: new Set(),
+            connectionError: null,
+            isLiveKitConnected: false,
+            voiceConnectionStatus: 'disconnected',
+            connectionQuality: 'unknown',
+            connectionQualities: new Map(),
+            focusedParticipantId: null,
+            activeDmCall: null,
+            outgoingCall: null,
+            deafenedUserIds: new Set(),
+            participantMutes: new Map(),
+            streamVolumes: new Map(),
+            streamMutes: new Map(),
+            watchingStreams: new Set(),
+            watchingChannels: new Map(),
+            unwatchedCameras: new Set(),
+            streamWatchers: new Map(),
+            permissionMutedUserIds,
+            micPermissionDenied: false,
+          };
         });
       },
 

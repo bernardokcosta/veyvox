@@ -189,6 +189,7 @@ export async function gamesRoutes(
     new GamePluginManager({
       dataDir: config.games.dataDir,
       defaultJunoManifestUrl: config.games.defaultJunoManifestUrl,
+      defaultJolfManifestUrl: config.games.defaultJolfManifestUrl,
       autoUpdateIntervalMs: config.games.autoUpdateIntervalMs,
       allowLoopbackDev: config.games.allowLoopbackDev,
       getChannelSpaceId: (channelId) =>

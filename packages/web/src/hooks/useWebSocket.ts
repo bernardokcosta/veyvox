@@ -265,6 +265,8 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
         voice.addVoiceUser(event.channelId, event.userId); if (event.channelElapsedSeconds !== undefined) voice.setVoiceChannelElapsedSeconds(event.channelId, event.channelElapsedSeconds);
       } else if (voice.voiceUsers.get(event.channelId)?.includes(event.userId)) {
         voice.removeVoiceUser(event.channelId, event.userId); voice.clearVoiceUserStatus(event.userId);
+        const leaveSpaceId = spaces.channelToSpaceMap.get(event.channelId);
+        if (leaveSpaceId) voice.setPermissionMutedUser(leaveSpaceId, event.userId, false);
       }
       break;
     case 'voice_roster_move': voice.moveVoiceUser(event); break;

@@ -795,6 +795,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
       const perms = computePermissions(userId, spaceId, channelId);
       const canSpeak = (perms & PermissionBits.SPEAK) !== 0n;
       const shouldPermMute = !canSpeak;
+      const wasPermMuted = connectionManager.isPermissionMuted(spaceId, userId);
       connectionManager.setPermissionMuted(spaceId, userId, shouldPermMute);
       if (shouldPermMute) {
         connectionManager.sendToUser(userId, {
@@ -802,6 +803,13 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
           userId,
           spaceId,
           muted: true,
+        });
+      } else if (wasPermMuted) {
+        connectionManager.sendToSpace(spaceId, {
+          type: 'voice_permission_muted',
+          userId,
+          spaceId,
+          muted: false,
         });
       }
     }

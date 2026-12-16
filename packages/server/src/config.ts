@@ -266,6 +266,11 @@ export const config = {
       (process.env.NODE_ENV === 'test'
         ? ''
         : 'https://raw.githubusercontent.com/bernardokcosta/Juno/main/manifest.json'),
+    defaultJolfManifestUrl:
+      process.env.DEFAULT_JOLF_MANIFEST_URL ??
+      (process.env.NODE_ENV === 'test'
+        ? ''
+        : 'https://raw.githubusercontent.com/bernardokcosta/Jolf/main/manifest.json'),
     autoUpdateIntervalMs: Number(process.env.GAMES_AUTO_UPDATE_INTERVAL_MS) || 6 * 60 * 60 * 1000,
     allowLoopbackDev: process.env.NODE_ENV !== 'production',
   },

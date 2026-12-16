@@ -929,7 +929,16 @@ class ConnectionManager {
     
     if (room.roomType === 'space') {
       const meta = room.metadata as SpaceRoomMeta;
+      const wasPermissionMuted = this.permissionMutedUsers.has(`${meta.spaceId}:${userId}`);
       this.clearSpaceVoiceState(meta.spaceId, userId);
+      if (wasPermissionMuted) {
+        this.sendToSpace(meta.spaceId, {
+          type: 'voice_permission_muted',
+          userId,
+          spaceId: meta.spaceId,
+          muted: false,
+        });
+      }
     }
 
     // Auto-cleanup empty space rooms (they're lazy-created)
