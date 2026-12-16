@@ -255,7 +255,7 @@ jobs:
             # GITHUB_ACTIONS as a colour-capable terminal), and the escape
             # codes wrap the very words matched below. FORCE_COLOR=0 turns
             # that off; the sed strips any that survive anyway.
-            if ! fuses="$(FORCE_COLOR=0 npx --no @electron/fuses read --app "$artifact" 2>&1 \
+            if ! fuses="$(FORCE_COLOR=0 node node_modules/@electron/fuses/dist/bin.js read --app "$artifact" 2>&1 \
                 | sed -e "s/${esc}\[[0-9;]*m//g")"; then
               echo "$fuses"
               echo "::error::${artifact}: could not read the Electron fuse wire (output above)"

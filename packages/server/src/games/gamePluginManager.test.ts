@@ -212,6 +212,7 @@ describe('GamePluginManager', () => {
   let baseUrl: string;
   let currentManifest: GameManifest | null;
   let currentEtag: string;
+  let extraManifests: Map<string, GameManifest>;
   let bundles: Map<string, Buffer>;
   let notifyChannel: ReturnType<
     typeof vi.fn<(channelId: string, gameId: string, roomId: string, roomListChanged?: boolean) => void>
@@ -229,6 +230,7 @@ describe('GamePluginManager', () => {
 
     currentManifest = null;
     currentEtag = '"etag-1"';
+    extraManifests = new Map();
     bundles = new Map();
     notifyChannel = vi.fn<(channelId: string, gameId: string, roomId: string, roomListChanged?: boolean) => void>();
     managers = [];
@@ -251,6 +253,13 @@ describe('GamePluginManager', () => {
           ETag: currentEtag,
         });
         res.end(JSON.stringify(currentManifest));
+        return;
+      }
+
+      const extra = extraManifests.get(pathname);
+      if (extra) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(extra));
         return;
       }
 
@@ -289,10 +298,15 @@ describe('GamePluginManager', () => {
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
 
-  function createManager(overrides?: { defaultJunoManifestUrl?: string; autoUpdateIntervalMs?: number }) {
+  function createManager(overrides?: {
+    defaultJunoManifestUrl?: string;
+    defaultJolfManifestUrl?: string;
+    autoUpdateIntervalMs?: number;
+  }) {
     const manager = new GamePluginManager({
       dataDir: path.join(tmpDir, 'games'),
       defaultJunoManifestUrl: overrides?.defaultJunoManifestUrl ?? '',
+      defaultJolfManifestUrl: overrides?.defaultJolfManifestUrl ?? '',
       autoUpdateIntervalMs: overrides?.autoUpdateIntervalMs ?? 60 * 60 * 1000,
       allowLoopbackDev: true,
       getChannelSpaceId: (channelId) => (channelId === 'voice' ? 'space' : null),
@@ -456,6 +470,99 @@ describe('GamePluginManager', () => {
     const secondManager = createManager({ defaultJunoManifestUrl: unreachableUrl });
     await secondManager.boot();
     expect(secondManager.listInstalledGames()).toHaveLength(0);
+  });
+
+  it('seeds both Juno and Jolf on fresh install, upgrades existing instances without re-seeding removed Juno, and skips Jolf if already installed manually', async () => {
+    const junoV1 = createBundleAndManifest(baseUrl, '1.0.0', 'juno');
+    const jolfV1 = createBundleAndManifest(baseUrl, '0.4.2', 'jolf');
+    extraManifests.set('/juno/manifest.json', junoV1.manifest);
+    extraManifests.set('/jolf/manifest.json', jolfV1.manifest);
+    bundles.set('juno-1.0.0.tar.gz', junoV1.bundle);
+    bundles.set('jolf-0.4.2.tar.gz', jolfV1.bundle);
+
+    // 1. Fresh install seeds both Juno (bit 1) and Jolf (bit 2) -> bitmask 3
+    const fresh = createManager({
+      defaultJunoManifestUrl: `${baseUrl}/juno/manifest.json`,
+      defaultJolfManifestUrl: `${baseUrl}/jolf/manifest.json`,
+    });
+    await fresh.boot();
+
+    expect(fresh.listInstalledGames().map((g) => g.id).sort()).toEqual(['jolf', 'juno']);
+    const settingsAfterFresh = dbFixture.db
+      .select()
+      .from(schema.instanceSettings)
+      .where(eq(schema.instanceSettings.id, 1))
+      .get();
+    expect(settingsAfterFresh?.defaultGamesSeeded).toBe(3);
+
+    // Removing Jolf must not re-seed it on subsequent boots
+    await fresh.removeGame('jolf');
+    fresh.dispose();
+
+    const afterRemove = createManager({
+      defaultJunoManifestUrl: `${baseUrl}/juno/manifest.json`,
+      defaultJolfManifestUrl: `${baseUrl}/jolf/manifest.json`,
+    });
+    await afterRemove.boot();
+    expect(afterRemove.listInstalledGames().map((g) => g.id)).toEqual(['juno']);
+    afterRemove.dispose();
+
+    // 2. Simulate an existing pre-Jolf instance: defaultGamesSeeded = 1 (Juno was seeded & removed),
+    //    and Jolf was NOT installed yet -> boot should seed ONLY Jolf and NOT re-seed Juno.
+    await fs.rm(path.join(tmpDir, 'games'), { recursive: true, force: true });
+    dbFixture.db.delete(schema.installedGames).run();
+    dbFixture.db
+      .update(schema.instanceSettings)
+      .set({ defaultGamesSeeded: 1 })
+      .where(eq(schema.instanceSettings.id, 1))
+      .run();
+
+    const upgraded = createManager({
+      defaultJunoManifestUrl: `${baseUrl}/juno/manifest.json`,
+      defaultJolfManifestUrl: `${baseUrl}/jolf/manifest.json`,
+    });
+    await upgraded.boot();
+    expect(upgraded.listInstalledGames().map((g) => g.id)).toEqual(['jolf']);
+    expect(upgraded.getInstalledGame('jolf')?.status).toBe('installed');
+    upgraded.dispose();
+
+    // 3. Simulate an existing pre-Jolf instance where the admin ALREADY installed Jolf manually
+    //    from a custom URL/version -> boot must NOT conflict or overwrite the existing Jolf row.
+    await fs.rm(path.join(tmpDir, 'games'), { recursive: true, force: true });
+    dbFixture.db.delete(schema.installedGames).run();
+    dbFixture.db
+      .update(schema.instanceSettings)
+      .set({ defaultGamesSeeded: 1 })
+      .where(eq(schema.instanceSettings.id, 1))
+      .run();
+
+    const manualJolf = createBundleAndManifest(baseUrl, '0.4.1', 'jolf');
+    extraManifests.set('/custom/jolf-manifest.json', manualJolf.manifest);
+    bundles.set('jolf-0.4.1.tar.gz', manualJolf.bundle);
+
+    const preUpgrade = createManager();
+    await preUpgrade.boot();
+    await preUpgrade.installFromManifest(`${baseUrl}/custom/jolf-manifest.json`);
+    preUpgrade.dispose();
+
+    const postUpgrade = createManager({
+      defaultJunoManifestUrl: `${baseUrl}/juno/manifest.json`,
+      defaultJolfManifestUrl: `${baseUrl}/jolf/manifest.json`,
+    });
+    await postUpgrade.boot();
+
+    const jolfRow = postUpgrade.getInstalledGame('jolf');
+    expect(jolfRow?.status).toBe('installed');
+    expect(jolfRow?.version).toBe('0.4.1');
+    expect(jolfRow?.manifestUrl).toBe(`${baseUrl}/custom/jolf-manifest.json`);
+    expect(jolfRow?.lastError).toBeNull();
+    expect(postUpgrade.listInstalledGames().map((g) => g.id)).toEqual(['jolf']);
+    const settingsAfterManual = dbFixture.db
+      .select()
+      .from(schema.instanceSettings)
+      .where(eq(schema.instanceSettings.id, 1))
+      .get();
+    expect(settingsAfterManual?.defaultGamesSeeded).toBe(3);
   });
 
   it('inherits space enablement from enabledByDefault and applies per-space overrides', async () => {

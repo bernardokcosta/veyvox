@@ -1,6 +1,6 @@
 {
   "name": "veyvox",
-  "version": "1.17.24",
+  "version": "1.17.25",
   "private": true,
   "description": "Open, self-hosted communication platform — text, voice, and video",
   "license": "AGPL-3.0-only",
@@ -73,7 +73,8 @@
       "lodash@^4": "^4.18.0",
       "typescript@7.0.2": "5.9.3",
       "esbuild@^0.18": "^0.28.2",
-      "css-what": "^8.1.0"
+      "css-what": "^8.1.0",
+      "semver@^7": "^7.8.6"
     },
     "onlyBuiltDependencies": [
       "esbuild",

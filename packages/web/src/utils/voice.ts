@@ -19,7 +19,7 @@ export function broadcastVoiceStatus(): void {
   const vs = useVoiceStore.getState();
   const {
     isMuted, isDeafened, isCameraOn, isScreenSharing, currentVoiceChannelId,
-    activeDmCall, spaceMutedUserIds, spaceDeafenedUserIds,
+    activeDmCall, spaceMutedUserIds, spaceDeafenedUserIds, permissionMutedUserIds,
   } = vs;
   if (!currentVoiceChannelId && !activeDmCall) return;
 
@@ -29,7 +29,10 @@ export function broadcastVoiceStatus(): void {
     : null;
   const spaceKey = (spaceId && myId) ? `${spaceId}:${myId}` : '';
 
-  const effectiveMuted = isMuted || spaceMutedUserIds.has(spaceKey) || isAfkVoiceChannel(useSpaceStore.getState().spaces, currentVoiceChannelId);
+  const effectiveMuted = isMuted
+    || spaceMutedUserIds.has(spaceKey)
+    || permissionMutedUserIds.has(spaceKey)
+    || isAfkVoiceChannel(useSpaceStore.getState().spaces, currentVoiceChannelId);
   const effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(spaceKey);
 
   wsSend({ type: 'voice_status', isMuted: effectiveMuted, isDeafened: effectiveDeafened, isCameraOn, isScreenSharing });
@@ -196,7 +199,11 @@ export function joinVoiceChannel(
   // The server's voice_join also ends/replaces this user's old DM call.
   if (currentVoiceChannelId) {
     const myOldId = useAuthStore.getState().user?.id;
-    if (myOldId) removeVoiceUser(currentVoiceChannelId, myOldId);
+    if (myOldId) {
+      removeVoiceUser(currentVoiceChannelId, myOldId);
+      const oldSpaceId = useSpaceStore.getState().channelToSpaceMap.get(currentVoiceChannelId);
+      if (oldSpaceId) useVoiceStore.getState().setPermissionMutedUser(oldSpaceId, myOldId, false);
+    }
   }
 
   setCurrentVoiceChannel(channelId);

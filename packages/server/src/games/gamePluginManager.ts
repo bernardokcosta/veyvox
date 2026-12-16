@@ -27,9 +27,21 @@ import {
 const STORED_MANIFEST_FILENAME = '.veyvox-manifest.json';
 const TICK_INTERVAL_MS = 1000;
 
+/**
+ * Bitmask stored in `instance_settings.default_games_seeded`.
+ * Existing instances that already seeded Juno have value `1` (bit 0).
+ * Adding a new default game allocates the next bit so upgrades seed the
+ * new game without re-seeding previously removed defaults.
+ */
+const DEFAULT_GAME_SEED_BIT = {
+  juno: 1 << 0,
+  jolf: 1 << 1,
+} as const;
+
 export interface GamePluginManagerOptions {
   dataDir: string;
   defaultJunoManifestUrl: string;
+  defaultJolfManifestUrl?: string;
   autoUpdateIntervalMs: number;
   allowLoopbackDev?: boolean;
   getChannelSpaceId: (channelId: string) => string | null;
@@ -993,8 +1005,25 @@ export class GamePluginManager {
   }
 
   private async seedDefaultGamesOnce(): Promise<void> {
-    const manifestUrl = this.options.defaultJunoManifestUrl.trim();
-    if (manifestUrl.length === 0) return;
+    const defaults: Array<{
+      id: string;
+      fallbackName: string;
+      seedBit: number;
+      manifestUrl: string;
+    }> = [
+      {
+        id: 'juno',
+        fallbackName: 'Juno',
+        seedBit: DEFAULT_GAME_SEED_BIT.juno,
+        manifestUrl: this.options.defaultJunoManifestUrl.trim(),
+      },
+      {
+        id: 'jolf',
+        fallbackName: 'JOLF',
+        seedBit: DEFAULT_GAME_SEED_BIT.jolf,
+        manifestUrl: (this.options.defaultJolfManifestUrl ?? '').trim(),
+      },
+    ];
 
     const settings = this.db
       .select({ defaultGamesSeeded: schema.instanceSettings.defaultGamesSeeded })
@@ -1002,77 +1031,127 @@ export class GamePluginManager {
       .where(eq(schema.instanceSettings.id, 1))
       .get();
 
-    if (settings && settings.defaultGamesSeeded === 1) {
-      return;
-    }
+    let seededMask = settings?.defaultGamesSeeded ?? 0;
+    let hasSettingsRow = Boolean(settings);
 
-    const now = Date.now();
-    if (settings) {
-      this.db
-        .update(schema.instanceSettings)
-        .set({ defaultGamesSeeded: 1, updatedAt: now })
-        .where(eq(schema.instanceSettings.id, 1))
-        .run();
-    } else {
-      this.db
-        .insert(schema.instanceSettings)
-        .values({ id: 1, defaultGamesSeeded: 1, updatedAt: now })
-        .run();
-    }
+    for (const entry of defaults) {
+      if (entry.manifestUrl.length === 0) continue;
+      if ((seededMask & entry.seedBit) !== 0) continue;
 
-    try {
-      await this.installFromManifest(manifestUrl);
-    } catch (err) {
-      const message = errorToMessage(err);
-      this.log.warn('Failed to seed default Juno game plugin at boot; recording error status', {
-        manifestUrl,
-        error: message,
-      });
+      seededMask |= entry.seedBit;
+      const now = Date.now();
+      if (hasSettingsRow) {
+        this.db
+          .update(schema.instanceSettings)
+          .set({ defaultGamesSeeded: seededMask, updatedAt: now })
+          .where(eq(schema.instanceSettings.id, 1))
+          .run();
+      } else {
+        this.db
+          .insert(schema.instanceSettings)
+          .values({ id: 1, defaultGamesSeeded: seededMask, updatedAt: now })
+          .run();
+        hasSettingsRow = true;
+      }
 
-      const existing = this.db
-        .select()
+      // If the instance admin already installed this game manually (same id or
+      // same manifest URL), skip seeding so we never conflict with or overwrite
+      // their existing installation.
+      const existingById = this.db
+        .select({ id: schema.installedGames.id, status: schema.installedGames.status })
         .from(schema.installedGames)
-        .where(eq(schema.installedGames.manifestUrl, manifestUrl))
+        .where(eq(schema.installedGames.id, entry.id))
         .get();
+      if (existingById) {
+        this.log.info(`Default game "${entry.id}" is already installed; skipping default seed`, {
+          gameId: entry.id,
+          status: existingById.status,
+        });
+        continue;
+      }
 
-      const fallbackId = existing?.id ?? 'juno';
-      const ts = Date.now();
-      this.db
-        .insert(schema.installedGames)
-        .values({
-          id: fallbackId,
-          manifestUrl,
-          name: 'Juno',
-          version: '0.0.0',
-          description: '',
-          author: '',
-          license: '',
-          homepage: null,
-          minPlayers: 2,
-          maxPlayers: 6,
-          iconPath: null,
-          coverPath: null,
-          capabilitiesJson: '{}',
-          bundleSha256: '',
-          autoUpdate: 1,
-          enabledByDefault: 1,
-          status: 'error',
-          lastError: message,
-          manifestEtag: null,
-          installedAt: ts,
-          updatedAt: ts,
-          lastCheckedAt: ts,
-        })
-        .onConflictDoUpdate({
-          target: schema.installedGames.id,
-          set: {
+      const existingByUrl = this.db
+        .select({ id: schema.installedGames.id, status: schema.installedGames.status })
+        .from(schema.installedGames)
+        .where(eq(schema.installedGames.manifestUrl, entry.manifestUrl))
+        .get();
+      if (existingByUrl) {
+        this.log.info(`Default game manifest for "${entry.id}" is already installed as "${existingByUrl.id}"; skipping default seed`, {
+          gameId: existingByUrl.id,
+          manifestUrl: entry.manifestUrl,
+          status: existingByUrl.status,
+        });
+        continue;
+      }
+
+      try {
+        await this.installFromManifest(entry.manifestUrl);
+      } catch (err) {
+        const message = errorToMessage(err);
+        this.log.warn(`Failed to seed default ${entry.fallbackName} game plugin at boot; recording error status`, {
+          gameId: entry.id,
+          manifestUrl: entry.manifestUrl,
+          error: message,
+        });
+
+        // Never overwrite an already-installed row (e.g. from a concurrent manual install).
+        const currentById = this.db
+          .select({ id: schema.installedGames.id, status: schema.installedGames.status })
+          .from(schema.installedGames)
+          .where(eq(schema.installedGames.id, entry.id))
+          .get();
+        if (currentById?.status === 'installed') {
+          continue;
+        }
+
+        const existingForUrl = this.db
+          .select({ id: schema.installedGames.id, status: schema.installedGames.status })
+          .from(schema.installedGames)
+          .where(eq(schema.installedGames.manifestUrl, entry.manifestUrl))
+          .get();
+        if (existingForUrl?.status === 'installed') {
+          continue;
+        }
+
+        const fallbackId = existingForUrl?.id ?? entry.id;
+        const ts = Date.now();
+        this.db
+          .insert(schema.installedGames)
+          .values({
+            id: fallbackId,
+            manifestUrl: entry.manifestUrl,
+            name: entry.fallbackName,
+            version: '0.0.0',
+            description: '',
+            author: '',
+            license: '',
+            homepage: null,
+            minPlayers: 2,
+            maxPlayers: 6,
+            iconPath: null,
+            coverPath: null,
+            capabilitiesJson: '{}',
+            bundleSha256: '',
+            autoUpdate: 1,
+            enabledByDefault: 1,
             status: 'error',
             lastError: message,
+            manifestEtag: null,
+            installedAt: ts,
             updatedAt: ts,
             lastCheckedAt: ts,
-          },
-        })
-        .run();
+          })
+          .onConflictDoUpdate({
+            target: schema.installedGames.id,
+            set: {
+              status: 'error',
+              lastError: message,
+              updatedAt: ts,
+              lastCheckedAt: ts,
+            },
+          })
+          .run();
+      }
     }
   }
 
