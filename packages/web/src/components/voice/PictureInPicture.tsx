@@ -10,6 +10,7 @@ import { Avatar } from '../ui/Avatar';
 import type { ParticipantInfo } from '../../hooks/useLiveKit';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import { useActiveDmCall } from '../../hooks/useActiveDmCall';
+import { maskOwnMedia } from '../../utils/ownView';
 
 /** Stable fallback for useVoiceParticipantMeta when no participant exists */
 const EMPTY_PARTICIPANT: ParticipantInfo = {
@@ -130,7 +131,10 @@ export function PictureInPicture() {
   // call's key, which names no conversation here.
   const { dmChannelId: dmCallChannel } = useActiveDmCall();
   const dmCallKey = activeDmCall?.dmChannelId ?? null;
-  const participants = useVoiceStore((s) => s.participants);
+  const roomParticipants = useVoiceStore((s) => s.participants);
+  const ownViewHidden = useVoiceStore((s) => s.ownViewHidden);
+  // The media of a tile the user hid in the call must not come back here.
+  const participants = useMemo(() => maskOwnMedia(roomParticipants, ownViewHidden), [roomParticipants, ownViewHidden]);
   const focusedParticipantId = useVoiceStore((s) => s.focusedParticipantId);
   const watchingStreams = useVoiceStore((s) => s.watchingStreams);
   const speakingParticipantIds = useVoiceStore((s) => s.speakingParticipantIds);

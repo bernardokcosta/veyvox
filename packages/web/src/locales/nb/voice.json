@@ -622,5 +622,13 @@
   },
   "callOngoing": "Samtale pågår",
   "rejoinCall": "Tilbake til samtalen",
-  "callWaiting": "Venter på den andre · avsluttes om {{remaining}}"
+  "callWaiting": "Venter på den andre · avsluttes om {{remaining}}",
+  "ownView": {
+    "title": "Min visning",
+    "localOnly": "Bare du ser denne endringen. Andre ser deg fortsatt.",
+    "hideTile": "Skjul ruten min",
+    "hideScreen": "Skjul ruten for skjermdelingen min",
+    "remember": "Husk til neste gang",
+    "notSharing": "Du deler ikke skjermen din"
+  }
 }

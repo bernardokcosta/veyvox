@@ -690,5 +690,13 @@
       "playing": "In progress",
       "finished": "Finished"
     }
+  },
+  "ownView": {
+    "title": "My View",
+    "localOnly": "Only you see this change. Others still see you.",
+    "hideTile": "Hide my tile",
+    "hideScreen": "Hide my screen share tile",
+    "remember": "Remember for next time",
+    "notSharing": "You are not sharing your screen"
   }
 }

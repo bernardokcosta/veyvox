@@ -636,5 +636,13 @@
   },
   "callOngoing": "Probíhá hovor",
   "rejoinCall": "Zpět do hovoru",
-  "callWaiting": "Čeká se na druhou stranu · končí za {{remaining}}"
+  "callWaiting": "Čeká se na druhou stranu · končí za {{remaining}}",
+  "ownView": {
+    "title": "Můj pohled",
+    "localOnly": "Tuto změnu vidíš jen ty. Ostatní tě stále vidí.",
+    "hideTile": "Skrýt moji dlaždici",
+    "hideScreen": "Skrýt dlaždici mého sdílení obrazovky",
+    "remember": "Zapamatovat pro příště",
+    "notSharing": "Nesdílíš obrazovku"
+  }
 }

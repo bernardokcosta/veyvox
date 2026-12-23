@@ -622,5 +622,13 @@
   },
   "callOngoing": "Gesprek bezig",
   "rejoinCall": "Terug naar het gesprek",
-  "callWaiting": "Wachten op de ander · eindigt over {{remaining}}"
+  "callWaiting": "Wachten op de ander · eindigt over {{remaining}}",
+  "ownView": {
+    "title": "Mijn weergave",
+    "localOnly": "Alleen jij ziet deze wijziging. Anderen zien je nog steeds.",
+    "hideTile": "Mijn tegel verbergen",
+    "hideScreen": "Tegel van mijn schermdeling verbergen",
+    "remember": "Onthouden voor de volgende keer",
+    "notSharing": "Je deelt je scherm niet"
+  }
 }

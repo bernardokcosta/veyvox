@@ -629,5 +629,13 @@
   },
   "callOngoing": "Llamada en curso",
   "rejoinCall": "Volver a la llamada",
-  "callWaiting": "Esperando a la otra persona · termina en {{remaining}}"
+  "callWaiting": "Esperando a la otra persona · termina en {{remaining}}",
+  "ownView": {
+    "title": "Mi vista",
+    "localOnly": "Solo tú ves este cambio. Los demás te siguen viendo.",
+    "hideTile": "Ocultar mi recuadro",
+    "hideScreen": "Ocultar el recuadro de mi pantalla compartida",
+    "remember": "Recordar para la próxima vez",
+    "notSharing": "No estás compartiendo tu pantalla"
+  }
 }

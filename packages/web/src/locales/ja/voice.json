@@ -615,5 +615,13 @@
   },
   "callOngoing": "通話中",
   "rejoinCall": "通話に戻る",
-  "callWaiting": "相手を待っています · あと {{remaining}} で終了"
+  "callWaiting": "相手を待っています · あと {{remaining}} で終了",
+  "ownView": {
+    "title": "自分の表示",
+    "localOnly": "この変更はあなたにだけ表示されます。他の人からは引き続き見えています。",
+    "hideTile": "自分のタイルを非表示",
+    "hideScreen": "自分の画面共有タイルを非表示",
+    "remember": "次回も適用する",
+    "notSharing": "画面を共有していません"
+  }
 }

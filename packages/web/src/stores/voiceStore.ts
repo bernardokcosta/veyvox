@@ -7,6 +7,7 @@ import { useSpaceStore } from './spaceStore';
 import { clampThresholdDb, VOICE_GATE_DEFAULT_THRESHOLD_DB } from '../audio/voiceGate';
 import { useAuthStore } from './authStore';
 import { isElectron } from '../platform/platform';
+import { NOTHING_HIDDEN, type OwnViewHidden } from '../utils/ownView';
 import { voiceFlagKey } from '../utils/permissionMute';
 import { AUTO_SCREEN_SHARE_QUALITY, normalizeScreenShareCodec, type ScreenShareCodecPreference } from '../utils/screenShareCodec';
 
@@ -157,6 +158,12 @@ export interface VoiceState {
   setMessageSoundAllChannels: (allChannels: boolean) => void;
   pipEnabled: boolean;                       // true (default) = floating window shows while browsing other channels
   setPipEnabled: (enabled: boolean) => void;
+  /** Which of their own tiles the user hides on this device. Never sent. */
+  ownViewHidden: OwnViewHidden;
+  setOwnViewHidden: (patch: Partial<OwnViewHidden>) => void;
+  /** Keep `ownViewHidden` for the next calls. Off (default), it is cleared on leaving voice. */
+  ownViewRemembered: boolean;
+  setOwnViewRemembered: (remembered: boolean) => void;
   streamAttenuationEnabled: boolean;        // global toggle, default true
   streamAttenuationStrength: number;        // 0-100, default 50
   setStreamVolume: (userId: string, volume: number) => void;
@@ -293,6 +300,11 @@ export function isInVoiceRoom(state: Pick<VoiceState, 'isLiveKitConnected' | 'vo
   return state.isLiveKitConnected || state.voiceConnectionStatus === 'reconnecting';
 }
 
+/** The `ownViewHidden` part of the state once the user left voice: kept only when they asked for it. */
+function ownViewAfterLeaving(state: Pick<VoiceState, 'ownViewHidden' | 'ownViewRemembered'>): Pick<VoiceState, 'ownViewHidden'> {
+  return { ownViewHidden: state.ownViewRemembered ? state.ownViewHidden : NOTHING_HIDDEN };
+}
+
 export const useVoiceStore = create<VoiceState>()(
   persist(
     (set, get) => ({
@@ -354,6 +366,10 @@ export const useVoiceStore = create<VoiceState>()(
       setMessageSoundAllChannels: (allChannels) => set({ messageSoundAllChannels: allChannels }),
       pipEnabled: true,
       setPipEnabled: (enabled) => set({ pipEnabled: enabled }),
+      ownViewHidden: NOTHING_HIDDEN,
+      setOwnViewHidden: (patch) => set((state) => ({ ownViewHidden: { ...state.ownViewHidden, ...patch } })),
+      ownViewRemembered: false,
+      setOwnViewRemembered: (remembered) => set({ ownViewRemembered: remembered }),
 
       // Stream widget state
       streamVolumes: new Map(),
@@ -500,7 +516,11 @@ export const useVoiceStore = create<VoiceState>()(
         set({ outgoingCall: null });
         return true;
       },
-      setActiveDmCall: (call) => set({ activeDmCall: call }),
+      setActiveDmCall: (call) => set((state) => ({
+        activeDmCall: call,
+        // Hanging up a DM call does not go through `leaveVoice`.
+        ...(call === null && state.activeDmCall !== null && ownViewAfterLeaving(state)),
+      })),
 
       setVoiceUsers: (channelId, userIds) => {
         set((state) => {
@@ -755,6 +775,7 @@ export const useVoiceStore = create<VoiceState>()(
       resetSession: () => {
         void get().disconnectFn?.().catch(error => console.warn('[voice] Session disconnect failed:', error));
         set({
+          ...ownViewAfterLeaving(get()),
         // Connection state
         voiceUsers: new Map(),
         voiceChannelElapsedSeconds: new Map(),
@@ -852,6 +873,7 @@ export const useVoiceStore = create<VoiceState>()(
             voiceUsers,
             voiceChannelElapsedSeconds,
             permissionMutedUserIds,
+            ...ownViewAfterLeaving(state),
             // Reset mic permission flag on leave so the next join attempts a
             // fresh getUserMedia (the user may have granted permission via
             // OS settings while disconnected).
@@ -888,6 +910,7 @@ export const useVoiceStore = create<VoiceState>()(
             }
           }
           return {
+            ...ownViewAfterLeaving(state),
             currentVoiceChannelId: null,
             isCameraOn: false,
             isScreenSharing: false,
@@ -959,6 +982,8 @@ export const useVoiceStore = create<VoiceState>()(
         spaceMutedUserIds: new Set(),
         spaceDeafenedUserIds: new Set(),
         permissionMutedUserIds: new Set(),
+        ownViewHidden: NOTHING_HIDDEN,
+        ownViewRemembered: false,
         micPermissionDenied: false,
       }),
     }),
@@ -1068,6 +1093,8 @@ export const useVoiceStore = create<VoiceState>()(
         soundEffectVolume: state.soundEffectVolume,
         messageSoundAllChannels: state.messageSoundAllChannels,
         pipEnabled: state.pipEnabled,
+        ownViewHidden: state.ownViewRemembered ? state.ownViewHidden : NOTHING_HIDDEN,
+        ownViewRemembered: state.ownViewRemembered,
         streamAttenuationEnabled: state.streamAttenuationEnabled,
         streamAttenuationStrength: state.streamAttenuationStrength,
         // Per-user preferences (Map → plain object for JSON)

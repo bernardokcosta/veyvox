@@ -636,5 +636,13 @@
   },
   "callOngoing": "Trwa połączenie",
   "rejoinCall": "Wróć do połączenia",
-  "callWaiting": "Oczekiwanie na drugą stronę · koniec za {{remaining}}"
+  "callWaiting": "Oczekiwanie na drugą stronę · koniec za {{remaining}}",
+  "ownView": {
+    "title": "Mój widok",
+    "localOnly": "Tylko ty widzisz tę zmianę. Inni nadal cię widzą.",
+    "hideTile": "Ukryj mój kafelek",
+    "hideScreen": "Ukryj kafelek mojego udostępniania ekranu",
+    "remember": "Zapamiętaj na następny raz",
+    "notSharing": "Nie udostępniasz ekranu"
+  }
 }

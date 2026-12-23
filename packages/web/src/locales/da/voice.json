@@ -622,5 +622,13 @@
   },
   "callOngoing": "Opkald i gang",
   "rejoinCall": "Tilbage til opkaldet",
-  "callWaiting": "Venter på den anden · slutter om {{remaining}}"
+  "callWaiting": "Venter på den anden · slutter om {{remaining}}",
+  "ownView": {
+    "title": "Min visning",
+    "localOnly": "Kun du ser denne ændring. Andre kan stadig se dig.",
+    "hideTile": "Skjul mit felt",
+    "hideScreen": "Skjul feltet med min skærmdeling",
+    "remember": "Husk til næste gang",
+    "notSharing": "Du deler ikke din skærm"
+  }
 }

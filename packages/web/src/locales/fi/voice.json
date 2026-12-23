@@ -622,5 +622,13 @@
   },
   "callOngoing": "Puhelu käynnissä",
   "rejoinCall": "Takaisin puheluun",
-  "callWaiting": "Odotetaan toista · päättyy {{remaining}} kuluttua"
+  "callWaiting": "Odotetaan toista · päättyy {{remaining}} kuluttua",
+  "ownView": {
+    "title": "Oma näkymä",
+    "localOnly": "Vain sinä näet tämän muutoksen. Muut näkevät sinut yhä.",
+    "hideTile": "Piilota oma ruutuni",
+    "hideScreen": "Piilota näytönjakoni ruutu",
+    "remember": "Muista ensi kerralla",
+    "notSharing": "Et jaa näyttöäsi"
+  }
 }

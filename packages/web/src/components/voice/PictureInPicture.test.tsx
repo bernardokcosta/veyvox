@@ -7,6 +7,8 @@ import { useChatStore } from '../../stores/chatStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import type { DmChannel } from '@veyvox/shared';
+import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import { NOTHING_HIDDEN } from '../../utils/ownView';
 
 // AudioManager loads an AudioWorklet module that jsdom cannot evaluate.
 vi.mock('../../audio/AudioManager', () => ({
@@ -53,6 +55,7 @@ beforeEach(() => {
     watchingStreams: new Set(),
     speakingParticipantIds: new Set(),
     pipEnabled: true,
+    ownViewHidden: NOTHING_HIDDEN,
   });
   useChatStore.setState({ currentChannelId: 'text-1' });
   useUIStore.setState({ voiceFullscreen: false, pipCollapsed: false });
@@ -129,6 +132,25 @@ describe('PictureInPicture and the floating window setting', () => {
         cachedUser: null,
       } as never],
     });
+    expect(renderPip().container).toBeEmptyDOMElement();
+  });
+});
+
+describe('PictureInPicture and the own view setting', () => {
+  const me = {
+    identity: 'ada', userId: 'ada', username: 'ada',
+    isMuted: false, isDeafened: false, isCameraOn: true, isScreenSharing: false,
+    isLocal: true, audioTrack: null, videoTrack: { readyState: 'live' }, screenTrack: null,
+    screenAudioTrack: null, lkVideoTrack: null, lkScreenTrack: null, cachedUser: null,
+  } as unknown as ParticipantInfo;
+
+  it('falls back to the own camera only while it is not hidden', () => {
+    useVoiceStore.setState({ participants: [me] });
+    expect(renderPip().container.querySelector('video')).not.toBeNull();
+    cleanup();
+
+    useVoiceStore.setState({ ownViewHidden: { tile: true, screen: false } });
+    // Nothing else is on video, so there is no floating window at all.
     expect(renderPip().container).toBeEmptyDOMElement();
   });
 });

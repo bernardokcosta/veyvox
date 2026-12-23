@@ -620,5 +620,13 @@
   },
   "callOngoing": "Panggilan berlangsung",
   "rejoinCall": "Kembali ke panggilan",
-  "callWaiting": "Menunggu lawan bicara · berakhir dalam {{remaining}}"
+  "callWaiting": "Menunggu lawan bicara · berakhir dalam {{remaining}}",
+  "ownView": {
+    "title": "Tampilan saya",
+    "localOnly": "Hanya kamu yang melihat perubahan ini. Orang lain tetap melihatmu.",
+    "hideTile": "Sembunyikan kotak saya",
+    "hideScreen": "Sembunyikan kotak berbagi layar saya",
+    "remember": "Ingat untuk lain kali",
+    "notSharing": "Kamu tidak sedang berbagi layar"
+  }
 }

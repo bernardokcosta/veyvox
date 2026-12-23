@@ -54,6 +54,7 @@ import { getMediaStreamTrack, preferFullScreenShareLayer } from '../utils/liveki
 import { deactivate as deactivateHwOverdrive } from '../utils/hwOverdrive';
 import { applyMicBitrate, audioPresetForKbps } from '../utils/voiceQuality';
 import { buildCameraOptions, requestCameraQuality } from '../utils/camera';
+import { NOTHING_HIDDEN, type OwnViewHidden } from '../utils/ownView';
 
 let _activeRoom: Room | null = null;
 /**
@@ -149,12 +150,18 @@ export type GridTile = UserTile | StreamTile;
  * video track, so the count does not flap while a camera subscribes, and a
  * camera the viewer chose not to watch keeps its tile (and with it the
  * "Watch camera" menu item).
+ *
+ * `hidden` leaves out the user's own tiles they hid. With their share hidden
+ * they get their own tile back, and with their own tile hidden the share is a
+ * plain stream tile that stands for nobody.
  */
-export function deriveGridTiles(participants: ParticipantInfo[]): GridTile[] {
+export function deriveGridTiles(participants: ParticipantInfo[], hidden: OwnViewHidden = NOTHING_HIDDEN): GridTile[] {
   const tiles: GridTile[] = [];
   for (const p of participants) {
-    const streamStandsForParticipant = p.isScreenSharing && !p.isCameraOn;
-    if (!streamStandsForParticipant) {
+    const showsParticipant = !(p.isLocal && hidden.tile);
+    const showsStream = p.isScreenSharing && !(p.isLocal && hidden.screen);
+    const streamStandsForParticipant = showsParticipant && showsStream && !p.isCameraOn;
+    if (showsParticipant && !streamStandsForParticipant) {
       const hasLiveVideo = p.isCameraOn && p.videoTrack?.readyState === 'live';
       tiles.push({
         kind: 'user',
@@ -165,7 +172,7 @@ export function deriveGridTiles(participants: ParticipantInfo[]): GridTile[] {
         lkVideoTrack: hasLiveVideo ? p.lkVideoTrack : null,
       });
     }
-    if (p.isScreenSharing) {
+    if (showsStream) {
       tiles.push({
         kind: 'stream',
         key: `${p.identity}:stream`,

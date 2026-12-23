@@ -699,5 +699,13 @@
       "playing": "Em andamento",
       "finished": "Finalizado"
     }
+  },
+  "ownView": {
+    "title": "Minha visualização",
+    "localOnly": "Só você vê esta mudança. Os outros continuam vendo você.",
+    "hideTile": "Ocultar meu bloco",
+    "hideScreen": "Ocultar o bloco do meu compartilhamento de tela",
+    "remember": "Lembrar para a próxima vez",
+    "notSharing": "Você não está compartilhando a tela"
   }
 }

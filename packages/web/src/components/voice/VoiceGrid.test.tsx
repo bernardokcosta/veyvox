@@ -11,6 +11,7 @@ import { useContextMenuStore } from '../../stores/contextMenuStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useGameStore } from '../../stores/gameStore';
 import { deriveGridTiles, findFocusedTile, setCameraSubscription, setStreamSubscription, type ParticipantInfo } from '../../hooks/useLiveKit';
+import { NOTHING_HIDDEN } from '../../utils/ownView';
 import { VideoOnlyToggle } from './VideoOnlyToggle';
 
 vi.mock('../games/GameTile', () => ({ GameTile: () => <button type="button">Game tile</button> }));
@@ -64,6 +65,87 @@ beforeEach(() => {
     permissionMutedUserIds: new Set(),
     unwatchedCameras: new Set(),
     participantMutes: new Map(),
+    ownViewHidden: NOTHING_HIDDEN,
+  });
+});
+
+describe('VoiceGrid own view', () => {
+  function liveTrack() {
+    return { readyState: 'live', getSettings: () => ({}), addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  }
+
+  function onAir(identity: string, isLocal: boolean) {
+    return {
+      ...participant(identity, isLocal),
+      isCameraOn: true,
+      videoTrack: liveTrack(),
+      isScreenSharing: true,
+      screenTrack: liveTrack(),
+    };
+  }
+
+  // Ada is the user; Bob streams too, and nothing of his may ever go.
+  const room = [onAir('ada', true), onAir('bob', false)];
+  const tilesOf = (name: string) => [...document.querySelectorAll('[data-context-menu]')]
+    .filter((tile) => tile.textContent?.includes(name)).length;
+  const videos = (container: HTMLElement) => container.querySelectorAll('video').length;
+
+  beforeEach(() => {
+    useVoiceStore.setState({ focusedParticipantId: null, watchingStreams: new Set(['ada', 'bob']) });
+  });
+
+  it('shows two tiles and two videos per participant when nothing is hidden', () => {
+    const { container } = render(<VoiceGrid participants={room} applyOwnView />);
+    expect(tilesOf('ada')).toBe(2);
+    expect(tilesOf('bob')).toBe(2);
+    expect(videos(container)).toBe(4);
+  });
+
+  it('hides the own tile and leaves the own screen share', () => {
+    useVoiceStore.setState({ ownViewHidden: { tile: true, screen: false } });
+    const { container } = render(<VoiceGrid participants={room} applyOwnView />);
+    expect(tilesOf('ada')).toBe(1);
+    expect(tilesOf('bob')).toBe(2);
+    expect(videos(container)).toBe(3);
+  });
+
+  it('hides the own screen share and returns to the grid when it was focused', () => {
+    useVoiceStore.setState({
+      focusedParticipantId: 'ada:stream',
+      ownViewHidden: { tile: false, screen: true },
+    });
+    render(<VoiceGrid participants={room} applyOwnView />);
+    expect(tilesOf('ada')).toBe(1);
+    expect(tilesOf('bob')).toBe(2);
+    expect(useVoiceStore.getState().focusedParticipantId).toBeNull();
+  });
+
+  it('drops the focus on the own tile when it is hidden, and only then', () => {
+    useVoiceStore.setState({
+      focusedParticipantId: 'bob',
+      ownViewHidden: { tile: true, screen: false },
+    });
+    const { unmount } = render(<VoiceGrid participants={room} applyOwnView />);
+    expect(useVoiceStore.getState().focusedParticipantId).toBe('bob');
+    unmount();
+
+    useVoiceStore.setState({ focusedParticipantId: 'ada' });
+    render(<VoiceGrid participants={room} applyOwnView />);
+    expect(useVoiceStore.getState().focusedParticipantId).toBeNull();
+  });
+
+  it('ignores the setting in a layout that offers no control for it', () => {
+    useVoiceStore.setState({ ownViewHidden: { tile: true, screen: true } });
+    render(<VoiceGrid participants={room} />);
+    expect(tilesOf('ada')).toBe(2);
+  });
+
+  it('gives the own tile back when only the merged share is hidden', () => {
+    const sharer = { ...participant('ada', true), isScreenSharing: true };
+    expect(deriveGridTiles([sharer], { tile: false, screen: true }).map((t) => t.key)).toEqual(['ada']);
+    expect(deriveGridTiles([sharer], { tile: true, screen: false }))
+      .toEqual([expect.objectContaining({ key: 'ada:stream', representsParticipant: false })]);
+    expect(deriveGridTiles([sharer], { tile: true, screen: true })).toEqual([]);
   });
 });
 

@@ -629,5 +629,13 @@
   },
   "callOngoing": "Apel în curs",
   "rejoinCall": "Înapoi la apel",
-  "callWaiting": "Se așteaptă cealaltă persoană · se termină în {{remaining}}"
+  "callWaiting": "Se așteaptă cealaltă persoană · se termină în {{remaining}}",
+  "ownView": {
+    "title": "Vizualizarea mea",
+    "localOnly": "Doar tu vezi această modificare. Ceilalți te văd în continuare.",
+    "hideTile": "Ascunde caseta mea",
+    "hideScreen": "Ascunde caseta partajării ecranului meu",
+    "remember": "Ține minte pentru data viitoare",
+    "notSharing": "Nu îți partajezi ecranul"
+  }
 }

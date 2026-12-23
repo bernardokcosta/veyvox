@@ -620,5 +620,13 @@
   },
   "callOngoing": "Cuộc gọi đang diễn ra",
   "rejoinCall": "Quay lại cuộc gọi",
-  "callWaiting": "Đang chờ người kia · kết thúc sau {{remaining}}"
+  "callWaiting": "Đang chờ người kia · kết thúc sau {{remaining}}",
+  "ownView": {
+    "title": "Chế độ xem của tôi",
+    "localOnly": "Chỉ bạn thấy thay đổi này. Người khác vẫn thấy bạn.",
+    "hideTile": "Ẩn ô của tôi",
+    "hideScreen": "Ẩn ô chia sẻ màn hình của tôi",
+    "remember": "Ghi nhớ cho lần sau",
+    "notSharing": "Bạn không chia sẻ màn hình"
+  }
 }

@@ -629,5 +629,13 @@
   },
   "callOngoing": "Appel en cours",
   "rejoinCall": "Revenir à l’appel",
-  "callWaiting": "En attente de l’autre personne · se termine dans {{remaining}}"
+  "callWaiting": "En attente de l’autre personne · se termine dans {{remaining}}",
+  "ownView": {
+    "title": "Ma vue",
+    "localOnly": "Vous seul voyez ce changement. Les autres vous voient toujours.",
+    "hideTile": "Masquer ma vignette",
+    "hideScreen": "Masquer la vignette de mon partage d’écran",
+    "remember": "Mémoriser pour la prochaine fois",
+    "notSharing": "Vous ne partagez pas votre écran"
+  }
 }

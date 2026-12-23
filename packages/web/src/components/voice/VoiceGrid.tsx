@@ -13,6 +13,7 @@ import { GameStage } from '../games/GameStage';
 import type { GameRoomSummary } from '@veyvox/shared/src/games';
 import { useStreamFullscreenClicks } from '../../hooks/useStreamFullscreenClicks';
 import { toggleStreamFullscreen } from '../../utils/voiceActions';
+import { NOTHING_HIDDEN } from '../../utils/ownView';
 import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE, VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 
 interface VoiceGridProps {
@@ -26,6 +27,12 @@ interface VoiceGridProps {
    * which owns the voice container the Fullscreen API acts on, turns it on.
    */
   streamFullscreen?: boolean;
+  /**
+   * Leave out the user's own tiles they hid (`voiceStore.ownViewHidden`).
+   * Off by default: only a layout that also shows `OwnViewControl` may turn it
+   * on, or the user would have no way to bring their tile back.
+   */
+  applyOwnView?: boolean;
 }
 
 type MosaicTile =
@@ -55,7 +62,7 @@ function FullscreenIcon({ exit, size }: { exit: boolean; size: number }) {
   );
 }
 
-export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = false, videoFilterRef, streamFullscreen = false }: VoiceGridProps) {
+export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = false, videoFilterRef, streamFullscreen = false, applyOwnView = false }: VoiceGridProps) {
   const { t } = useTranslation(['voice', 'common']);
   const focusedParticipantId = useVoiceStore((s) => s.focusedParticipantId);
   const setFocusedParticipant = useVoiceStore((s) => s.setFocusedParticipant);
@@ -63,6 +70,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const hideNonVideo = useVoiceStore((s) => s.hideNonVideoParticipants);
   const setHideNonVideo = useVoiceStore((s) => s.setHideNonVideoParticipants);
   const unwatchedCameras = useVoiceStore((s) => s.unwatchedCameras);
+  const ownViewHidden = useVoiceStore((s) => (applyOwnView ? s.ownViewHidden : NOTHING_HIDDEN));
   const channelId = useVoiceStore(s => s.currentVoiceChannelId);
   const { isFullscreenDoubleClick, onFullscreenButton, onFocusedStreamClick } = useStreamFullscreenClicks();
 
@@ -78,7 +86,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const pluginStageActive = isPluginChannel && !!pluginJoinedRoom && pluginFocused;
 
   const tiles = useMemo<MosaicTile[]>(() => {
-    const callTiles = deriveGridTiles(participants);
+    const callTiles = deriveGridTiles(participants, ownViewHidden);
     const visible = hideNonVideo ? callTiles.filter((tile) =>
       tile.kind === 'stream' || hasVisibleCamera(tile.participant, unwatchedCameras),
     ) : callTiles;
@@ -99,7 +107,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
       ...roomTiles,
       ...stageTiles,
     ];
-  }, [participants, activePluginRooms, pluginJoinedRoom, pluginStageActive, hideNonVideo, unwatchedCameras]);
+  }, [participants, ownViewHidden, activePluginRooms, pluginJoinedRoom, pluginStageActive, hideNonVideo, unwatchedCameras]);
   const shouldCollectStreamStats = tiles.some((tile) =>
     tile.kind === 'stream'
     && (tile.participant.isLocal || watchingStreams.has(tile.participant.userId)),
@@ -135,18 +143,20 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   //   video is not live. One standing for its sharer stays, placeholder
   //   included, and in fullscreen the watch action remains available while a
   //   screen track attaches;
-  // - a tile that is gone (share ended, filtered out) is dropped.
+  // - a tile that is gone (share ended, filtered out, own tile hidden) is
+  //   dropped, so that showing it again does not bring the focused view back.
   useEffect(() => {
     if (!focusedParticipantId) return;
     const focused = findFocusedTile(tiles, focusedParticipantId);
     if (!focused) {
-      if (hideNonVideo || focusedParticipantId.endsWith(':stream')) setFocusedParticipant(null);
+      const isHiddenSelf = ownViewHidden.tile && participants.some((p) => p.isLocal && p.identity === focusedParticipantId);
+      if (hideNonVideo || isHiddenSelf || focusedParticipantId.endsWith(':stream')) setFocusedParticipant(null);
     } else if (focused.key !== focusedParticipantId) {
       setFocusedParticipant(focused.key);
     } else if (focused.kind === 'stream' && !focused.representsParticipant && !fullscreen && focused.screenTrack?.readyState !== 'live') {
       setFocusedParticipant(null);
     }
-  }, [tiles, fullscreen, hideNonVideo, focusedParticipantId, setFocusedParticipant]);
+  }, [tiles, participants, ownViewHidden, fullscreen, hideNonVideo, focusedParticipantId, setFocusedParticipant]);
 
   if (tiles.length === 0) {
     return (

@@ -622,5 +622,13 @@
   },
   "callOngoing": "Arama sürüyor",
   "rejoinCall": "Aramaya dön",
-  "callWaiting": "Diğer kişi bekleniyor · {{remaining}} içinde bitiyor"
+  "callWaiting": "Diğer kişi bekleniyor · {{remaining}} içinde bitiyor",
+  "ownView": {
+    "title": "Görünümüm",
+    "localOnly": "Bu değişikliği yalnızca sen görürsün. Diğerleri seni görmeye devam eder.",
+    "hideTile": "Kutumu gizle",
+    "hideScreen": "Ekran paylaşımı kutumu gizle",
+    "remember": "Bir dahaki sefer için hatırla",
+    "notSharing": "Ekranını paylaşmıyorsun"
+  }
 }
