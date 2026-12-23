@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useVoiceStore } from '../../../stores/voiceStore';
 import { AudioManager } from '../../../audio/AudioManager';
 import { useAudioDevices } from '../../../hooks/useAudioDevices';
+import { findActiveInputDevice } from '../../../utils/activeInputDevice';
 import { SectionShell, DropdownItem } from './_shared/SettingsPickerPrimitives';
 import { Toggle } from '../../ui/Toggle';
 import { useFormatters } from '../../../i18n/formatters';
@@ -22,13 +23,9 @@ export function AudioInputSection() {
   const { permState, inputs, inputLabels, requestPermission } = useAudioDevices();
 
   const [listOpen, setListOpen] = useState(false);
-  const [activeUpstreamId, setActiveUpstreamId] = useState<string | null>(null);
-  // Bumped whenever AudioManager's AudioContext transitions to 'running'.
-  // Used as a dep on effects that need to re-run once the context exists —
-  // the user may open Settings before joining voice (no AudioContext yet),
-  // then join voice and expect the resolved-default hint to come alive
-  // without reopening the panel.
-  const [audioCtxGen, setAudioCtxGen] = useState(0);
+  // The live capture, for the "Currently using: X" hint. Null until a call or
+  // a test opens the microphone.
+  const [activeTrack, setActiveTrack] = useState<MediaStreamTrack | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Click-outside-to-close. iOS Safari does not synthesize `mousedown` from
@@ -49,26 +46,15 @@ export function AudioInputSection() {
     };
   }, [listOpen]);
 
-  // Listen for AudioContext resume events so dependent effects re-trigger
-  // when the context first becomes available (e.g. user joins voice after
-  // opening Settings). onResumed fires on every 'running' state transition;
-  // we only need an opaque generation bump to re-run downstream effects.
+  // The manager opens the microphone after the choice is stored, so the hint
+  // follows the manager's own changes rather than the stored device.
   useEffect(() => {
     if (permState !== 'granted') return;
     const am = AudioManager.getInstance();
-    const unsubscribe = am.onResumed(() => setAudioCtxGen((g) => g + 1));
-    return () => { unsubscribe(); };
+    const update = () => setActiveTrack(am.getActiveInputTrack());
+    update();
+    return am.onInputTrackChanged(update);
   }, [permState]);
-
-  // Track the resolved upstream deviceId for the "Currently using: X" hint.
-  // Re-runs on `audioCtxGen` because the resolved-default ID is only known
-  // after AudioManager has actually opened a stream.
-  useEffect(() => {
-    if (permState !== 'granted') return;
-    const am = AudioManager.getInstance();
-    const id = am.getCurrentInputDeviceId();
-    setActiveUpstreamId(id === 'default' ? null : id);
-  }, [permState, inputDeviceId, audioCtxGen]);
 
   if (permState === 'unknown') {
     return (
@@ -120,9 +106,8 @@ export function AudioInputSection() {
   const selectedLabel = inputDeviceId === 'default'
     ? systemDefaultLabel
     : inputLabels.get(inputDeviceId) ?? systemDefaultLabel;
-  const resolvedHint = inputDeviceId === 'default' && activeUpstreamId
-    ? inputLabels.get(activeUpstreamId)
-    : null;
+  const activeDevice = inputDeviceId === 'default' && activeTrack ? findActiveInputDevice(activeTrack, inputs) : null;
+  const resolvedHint = activeDevice ? inputLabels.get(activeDevice.deviceId) : null;
 
   const handleSelect = (id: string) => {
     setInputDevice(id);

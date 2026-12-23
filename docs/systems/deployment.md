@@ -364,7 +364,7 @@ Sequence:
 7. **Skip a no-op.** If the fetched image ID equals the recorded one, report and exit 0 without restarting. Restarting a chat server for nothing disconnects everyone in a voice call.
 8. **Restart.** `docker compose up -d backspace`. **The service is named explicitly and `--remove-orphans` is never passed.** Compose actively suggests that flag on hosts running other containers in the same project, and following it would delete them. Both live instances run co-hosted services behind the same Caddy, so this is a real deletion, not a hypothetical one.
 9. **Health gate.** Polls `docker inspect` for `healthy`, up to 180s. The compose healthcheck is `interval: 30s, retries: 5, start_period: 30s`, so anything under roughly 120s would produce false failures. On timeout it prints the container state, the last health-probe output, and the tail of the logs.
-10. **Verify the version moved.** Reads `/api/instance/info` through the container and compares against the pre-update value. A container that comes up healthy while still running the old code is a failed update, and this is the only check that catches it.
+10. **Verify the new image is running.** Compares the container's image ID with the one just fetched or built. A container that comes up healthy while still running the old code is a failed update, and this is the only check that catches it. The version from `/api/instance/info` is reported, but an unchanged one is not a failure: a source build of newer commits, or a rebuilt image of the same release, keeps its version. Only when the image IDs cannot be read does an unchanged version count as a failed update.
 11. **Roll back on failure.** Re-tags the recorded image ID to the target reference, `up -d backspace`, waits for healthy, and reports both the failure and the restored version. It then warns that the local tag now points at the previous image and should be restored with `docker compose pull backspace` once the problem is fixed.
 
 `--check` is read-only. It reports the running version and the install channel, then looks up the latest release tag from the GitHub API with `curl` or `wget` and compares. It touches no Docker state and degrades to a plain statement of the running version when neither tool is available.
@@ -407,7 +407,7 @@ if (!anyAdmin) {
 }
 ```
 
-If the instance ever ends up with **no admins** (e.g. the sole admin deleted their account), the next restart promotes the earliest-created row in `users`. The query does not skip deleted accounts, whose tombstoned rows stay in the table: when the earliest account is itself deleted, the promotion lands on that row and nobody can use it. Give another account admin rights before deleting the last admin. It does **not** run when an admin already exists, so it never overrides the operator's chosen admin set during normal operation.
+If the instance ever ends up with **no admins** (e.g. the sole admin deleted their account), the next restart promotes the earliest-registered remaining user to admin. Deleted accounts, whose rows stay in `users`, and bots are neither promoted nor counted as an existing admin. It does **not** run when an admin already exists, so it never overrides the operator's chosen admin set during normal operation.
 
 ### Seed-admin remediation (legacy instances only)
 

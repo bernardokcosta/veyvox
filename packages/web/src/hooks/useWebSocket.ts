@@ -27,6 +27,7 @@ import { useDiscoverStore } from '../stores/discoverStore';
 import { useUIStore } from '../stores/uiStore';
 import { useNotificationSettingsStore } from '../stores/notificationSettingsStore';
 import { useBookmarkStore } from '../stores/bookmarkStore';
+import { useJoinRequestStore } from '../stores/joinRequestStore';
 import { notePendingReady } from '../stores/pendingMessageRehydrate';
 import { usePendingMessageStore } from '../stores/pendingMessageStore';
 import { recordDiagnostic } from '../utils/diagnostics';
@@ -415,7 +416,9 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
     case 'member_joined':
       // The member list of a channel lists them only if they can see it.
       useChannelViewersStore.getState().invalidateSpace(event.spaceId);
-      spaces.upsertUserView(event.member.user); spaces.addMember(event.spaceId, event.member); break;
+      spaces.upsertUserView(event.member.user); spaces.addMember(event.spaceId, event.member);
+      // Another manager may have accepted their request.
+      useJoinRequestStore.getState().changed(event.spaceId); break;
     case 'member_left': spaces.removeMember(event.spaceId, event.userId); break;
     case 'member_updated': if (event.spaceId === event.member.spaceId) applySpaceMemberUpdate(event.member); break;
     case 'member_banned': spaces.removeSpace(event.spaceId); break;
@@ -538,7 +541,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
         else if (voice.outgoingCall?.dmChannelId === event.dmChannelId) voice.abandonOutgoingCall(voice.outgoingCall);
       }
       if (event.code) useUIStore.getState().addToast(describeErrorCode(event.code, event.message, event.details), 'warning'); break;
-    case 'join_request_received':
+    case 'join_request_received': useJoinRequestStore.getState().changed(event.request.spaceId); break;
     case 'join_request_declined':
     case 'pong': break;
   }

@@ -4,8 +4,8 @@
 # ============================================================
 # Takes a database snapshot, refreshes the checkout where that is possible,
 # fetches the new image, restarts only the backspace service, waits for it to
-# report healthy, and then verifies the running version actually changed. If any
-# of that fails, it puts the previous image back.
+# report healthy, and then verifies it runs the image it fetched. If any of that
+# fails, it puts the previous image back.
 #
 # Usage:
 #   ./update.sh              Update, with one confirmation prompt.
@@ -41,7 +41,7 @@ step()    { echo ""; echo -e "${BOLD}${CYAN}─── $* ───${NC}"; echo "
 SERVICE="backspace"
 CONTAINER="backspace"
 HEALTH_TIMEOUT=180
-RELEASES_API="https://api.github.com/repos/bernardokcosta/backspace/releases/latest"
+RELEASES_API="https://api.github.com/repos/bernardokcosta/veyvox/releases/latest"
 
 MODE="update"
 ASSUME_YES=false
@@ -145,9 +145,7 @@ success "Compose project and running container found"
 
 # ── Reading the running instance ────────────────────────────
 
-# Asks the app itself rather than inferring from a tag. This is the value the
-# update has to move, and step 9 is the only check that catches a container that
-# comes up healthy while still running the old code.
+# Asks the app itself rather than inferring from a tag.
 running_version() {
   $DOCKER exec "$CONTAINER" node -e '
     const port = process.env.PORT || 3000;
@@ -440,22 +438,33 @@ fi
 
 success "Container is healthy"
 
-# ── Phase 8: Verify the version actually moved ──────────────
+# ── Phase 8: Verify the new image is the one running ────────
 # A container that is healthy but still serving the old code is a failed update,
-# and this is the only check that catches it.
+# and this is the only check that catches it. The image tells, not the version:
+# a from-source build of newer commits, or a rebuilt image of the same release,
+# is a real update that reports the same version.
 
 step "Verifying the running version"
 
 NEW_VERSION="$(running_version)"
+RUNNING_IMAGE_ID="$($DOCKER inspect --format '{{.Image}}' "$CONTAINER" 2>/dev/null || true)"
 
-if [[ -z "$CURRENT_VERSION" ]]; then
+if [[ -n "$NEW_IMAGE_ID" && -n "$RUNNING_IMAGE_ID" && "$RUNNING_IMAGE_ID" != "$NEW_IMAGE_ID" ]]; then
+  error "The container came up healthy but does not run the new image."
+  roll_back || true
+  exit 1
+elif [[ -z "$CURRENT_VERSION" ]]; then
   warn "The pre-update version was unreadable, so there is nothing to compare against."
   success "Backspace is running version ${NEW_VERSION:-unknown}"
 elif [[ -z "$NEW_VERSION" ]]; then
   error "The container is healthy but did not report a version."
   roll_back || true
   exit 1
+elif [[ "$NEW_VERSION" == "$CURRENT_VERSION" && -n "$NEW_IMAGE_ID" && "$RUNNING_IMAGE_ID" == "$NEW_IMAGE_ID" ]]; then
+  success "Updated to a newer build of version $NEW_VERSION"
+  $DOCKER image prune -f >/dev/null 2>&1 || true
 elif [[ "$NEW_VERSION" == "$CURRENT_VERSION" ]]; then
+  # The images could not be compared, so the version is all there is to go by.
   error "The container came up healthy but still reports version $CURRENT_VERSION."
   error "The new image did not take effect."
   roll_back || true

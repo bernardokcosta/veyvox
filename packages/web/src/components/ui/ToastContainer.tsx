@@ -17,8 +17,8 @@ const borderColors = {
  *  - Bottom nav (`MobileBottomNav`): 56px + safe-area-inset-bottom — visible
  *    when the screen stack is empty.
  *  - Voice mini-bar (`MobileVoiceMiniBar`): ~56px on top of whatever sits
- *    below it — visible whenever a voice channel is connected and `voice-full`
- *    is NOT the topmost screen.
+ *    below it — visible whenever a voice channel or a DM call is connected and
+ *    `voice-full` is NOT the topmost screen.
  *  - Voice fullscreen control bar (`MobileVoiceFullScreen`): ~72px including
  *    its `mb-2 + safe-area-inset-bottom` — visible only when `voice-full` is
  *    the topmost screen, and the bottom nav + mini-bar are both hidden in
@@ -62,13 +62,13 @@ export function ToastContainer() {
   const removeToast = useUIStore((s) => s.removeToast);
   const isMobile = useUIStore((s) => s.isMobile);
   const mobileStack = useUIStore((s) => s.mobileStack);
-  const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
+  // What `MobileShell` shows the mini-bar for.
+  const inVoice = useVoiceStore((s) => Boolean(s.currentVoiceChannelId || s.activeDmCall));
 
   if (toasts.length === 0) return null;
 
   const topScreen =
     mobileStack.length > 0 ? mobileStack[mobileStack.length - 1]?.screen ?? null : null;
-  const inVoice = currentVoiceChannelId !== null;
 
   // Mobile: lift above bottom chrome and center horizontally so the toast
   // doesn't get cropped by `right-6` against narrow viewports. Desktop:

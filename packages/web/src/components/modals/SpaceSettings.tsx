@@ -6,6 +6,7 @@ import { Modal } from '../ui/Modal';
 import { useUIStore } from '../../stores/uiStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useAuthStore } from '../../stores/authStore';
+import { useJoinRequestStore } from '../../stores/joinRequestStore';
 import { api } from '../../api/client';
 import { uploadUrl } from '../../utils/assetUrls';
 import { Avatar } from '../ui/Avatar';
@@ -119,22 +120,42 @@ function JoinRequestsContent({ spaceId, revision }: { spaceId: string; revision:
   const [loading, setLoading] = useState(true);
   const [actionError, setActionError] = useState('');
   const generation = useRef(0);
+  const latestFetch = useRef(0);
+  const decided = useRef(new Set<string>());
+  const listRevision = useJoinRequestStore(s => s.revisions[spaceId] ?? 0);
+  const shownRevision = useRef(listRevision);
 
   useEffect(() => {
     let cancelled = false;
     const current = ++generation.current;
+    const fetch = ++latestFetch.current;
     setLoading(true); setRequests([]); setActionError('');
     api.joinRequests.list(spaceId, 'pending').then(({ requests: reqs }) => {
-      if (!cancelled && current === generation.current && revision === useAuthStore.getState().sessionRevision) {
+      if (!cancelled && fetch === latestFetch.current && current === generation.current && revision === useAuthStore.getState().sessionRevision) {
         setRequests(reqs); setLoading(false);
       }
     }).catch((err: unknown) => {
-      if (!cancelled && current === generation.current && revision === useAuthStore.getState().sessionRevision) {
+      if (!cancelled && fetch === latestFetch.current && current === generation.current && revision === useAuthStore.getState().sessionRevision) {
         setLoading(false); setActionError(describeError(err));
       }
     });
     return () => { cancelled = true; generation.current = current + 1; };
   }, [spaceId, revision]);
+
+  // A request arrived, or another manager let someone in: load again behind the list on screen.
+  useEffect(() => {
+    if (shownRevision.current === listRevision) return;
+    shownRevision.current = listRevision;
+    const fetch = ++latestFetch.current;
+    const isCurrent = () => fetch === latestFetch.current && revision === useAuthStore.getState().sessionRevision;
+    api.joinRequests.list(spaceId, 'pending').then(({ requests: reqs }) => {
+      if (!isCurrent()) return;
+      // An answer sent before a decision made here still lists that request.
+      setRequests(reqs.filter(r => !decided.current.has(r.id))); setLoading(false);
+    }).catch((err: unknown) => {
+      if (isCurrent()) { setLoading(false); setActionError(describeError(err)); }
+    });
+  }, [listRevision, spaceId, revision]);
 
   const handleDecide = async (requestId: string, action: 'accept' | 'decline') => {
     const current = generation.current;
@@ -144,6 +165,7 @@ function JoinRequestsContent({ spaceId, revision }: { spaceId: string; revision:
       if (!isCurrent()) return;
       await api.joinRequests.decide(spaceId, requestId, action);
       if (!isCurrent()) return;
+      decided.current.add(requestId);
       setRequests(prev => prev.filter(r => r.id !== requestId));
     } catch (err) { if (isCurrent()) setActionError(describeError(err)); }
   };

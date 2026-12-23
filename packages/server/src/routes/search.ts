@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { eq, and, desc, lt, gt, like, sql, asc } from 'drizzle-orm';
+import { eq, and, or, desc, lt, gt, like, sql, asc } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { sendError } from '../utils/httpErrors.js';
@@ -77,6 +77,14 @@ export async function searchRoutes(app: FastifyInstance): Promise<void> {
       }
     }
 
+    if (has === 'link') {
+      // A sticker's content holds its asset's address, which is not a link.
+      conditions.push(
+        or(like(schema.messages.content, '%http://%'), like(schema.messages.content, '%https://%'))!,
+        notStickerContent(schema.messages.content),
+      );
+    }
+
     const whereClause = and(...conditions)!;
 
     // Handle has: filter with subqueries
@@ -85,8 +93,6 @@ export async function searchRoutes(app: FastifyInstance): Promise<void> {
       hasFilter = sql`EXISTS (SELECT 1 FROM attachments WHERE attachments.message_id = messages.id${
         has === 'image' ? sql` AND attachments.mimetype LIKE 'image/%'` : sql``
       })`;
-    } else if (has === 'link') {
-      conditions.push(like(schema.messages.content, '%http%'));
     }
 
     // Count total
@@ -173,6 +179,14 @@ export async function searchRoutes(app: FastifyInstance): Promise<void> {
       }
     }
 
+    if (has === 'link') {
+      // A sticker's content holds its asset's address, which is not a link.
+      conditions.push(
+        or(like(schema.dmMessages.content, '%http://%'), like(schema.dmMessages.content, '%https://%'))!,
+        notStickerContent(schema.dmMessages.content),
+      );
+    }
+
     const whereClause = and(...conditions)!;
 
     let hasFilter: ReturnType<typeof sql> | null = null;
@@ -180,8 +194,6 @@ export async function searchRoutes(app: FastifyInstance): Promise<void> {
       hasFilter = sql`EXISTS (SELECT 1 FROM attachments WHERE attachments.dm_message_id = dm_messages.id${
         has === 'image' ? sql` AND attachments.mimetype LIKE 'image/%'` : sql``
       })`;
-    } else if (has === 'link') {
-      conditions.push(like(schema.dmMessages.content, '%http%'));
     }
 
     let countQuery;

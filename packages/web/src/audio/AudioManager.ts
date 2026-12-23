@@ -102,6 +102,7 @@ export class AudioManager {
   // the published mic track's `onended` — the published track is a clone of the
   // WebAudio destination node, which never ends on upstream loss.
   private inputTrackEndedListeners: Set<(reason: 'unplug' | 'revoke' | 'unknown') => void> = new Set();
+  private inputTrackChangedListeners: Set<() => void> = new Set();
 
   private constructor() {}
 
@@ -563,6 +564,7 @@ export class AudioManager {
         this.inputSource.connect(this.getInputTarget());
       }
 
+      this.notifyInputTrackChanged();
       return this.currentStream;
     } catch (err) {
       if (generation !== this.inputReleaseGeneration) return null;
@@ -627,6 +629,7 @@ export class AudioManager {
     this.releasePendingInput?.();
     this.releasePendingInput = null;
     this.scheduleIdleSuspend();
+    this.notifyInputTrackChanged();
   }
 
   /**
@@ -648,6 +651,7 @@ export class AudioManager {
         // currentStream.
         this.currentStream = null;
         this.scheduleIdleSuspend();
+        this.notifyInputTrackChanged();
         // Reason classification is the consumer's responsibility — they probe
         // `getUserMedia` to distinguish unplug vs revoke vs unavailable. We
         // emit `'unknown'` so the type is still informative if a future caller
@@ -664,6 +668,21 @@ export class AudioManager {
         }
       };
     }
+  }
+
+  /** The live capture track, or null while no microphone is open. */
+  getActiveInputTrack(): MediaStreamTrack | null {
+    return this.currentStream?.active ? this.currentStream.getTracks()[0] ?? null : null;
+  }
+
+  /** Subscribe to a microphone being opened, replaced, released or lost. Returns an unsubscribe. */
+  onInputTrackChanged(cb: () => void): () => void {
+    this.inputTrackChangedListeners.add(cb);
+    return () => { this.inputTrackChangedListeners.delete(cb); };
+  }
+
+  private notifyInputTrackChanged(): void {
+    for (const cb of Array.from(this.inputTrackChangedListeners)) cb();
   }
 
   /**
@@ -895,15 +914,6 @@ export class AudioManager {
   getMasterOutput(): AudioNode {
     if (!this.ctx) this.initContext();
     return this.masterBoost!;
-  }
-
-  /**
-   * Returns the deviceId of the currently active mic stream (the one being
-   * captured by getUserMedia). May differ from the persisted store value when
-   * the store says 'default' but Chromium has resolved that to a concrete ID.
-   */
-  getCurrentInputDeviceId(): string {
-    return this.currentInputDeviceId;
   }
 
   /**

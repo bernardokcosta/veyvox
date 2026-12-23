@@ -34,6 +34,20 @@ describe('native account and owned-bot deletion', () => {
     expect(verifyBotToken(token)).toBe('invalid'); expect(sqlite.prepare("SELECT * FROM users WHERE id='other'").get()).toEqual(other);
     expect(fetch).not.toHaveBeenCalled(); expect(sqlite.pragma('foreign_key_check')).toEqual([]);
   });
+  it('removes the account\'s own channel and category overrides, and no one else\'s', () => {
+    sqlite.exec(`INSERT INTO spaces (id,name,owner_id,created_at) VALUES ('space','space','other',1);
+      INSERT INTO channel_categories (id,space_id,name,created_at) VALUES ('category','space','category',1);
+      INSERT INTO channels (id,space_id,name,type,created_at) VALUES ('channel','space','channel','text',1);`);
+    for (const [table, column, id] of [['channel_overrides', 'channel_id', 'channel'], ['category_overrides', 'category_id', 'category']]) {
+      const add = sqlite.prepare(`INSERT INTO ${table} (${column},target_type,target_id) VALUES (?,?,?)`);
+      add.run(id, 'member', 'owner'); add.run(id, 'member', 'other'); add.run(id, 'role', 'owner');
+    }
+    tombstoneUser('owner');
+    for (const table of ['channel_overrides', 'category_overrides']) {
+      expect(sqlite.prepare(`SELECT target_type,target_id FROM ${table} ORDER BY target_type`).all())
+        .toEqual([{ target_type: 'member', target_id: 'other' }, { target_type: 'role', target_id: 'owner' }]);
+    }
+  });
   it('ignores an absent account without changing other native rows', () => {
     const before = sqlite.prepare('SELECT * FROM users ORDER BY id').all();
     expect(tombstoneUser('absent')).toEqual([]); expect(sqlite.prepare('SELECT * FROM users ORDER BY id').all()).toEqual(before);

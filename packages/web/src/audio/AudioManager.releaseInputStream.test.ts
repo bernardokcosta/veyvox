@@ -55,6 +55,21 @@ describe('AudioManager.releaseInputStream', () => {
     unsubscribe();
   });
 
+  it('announces the microphone when it opens, is released and is lost', async () => {
+    const first = capture();
+    getUserMedia.mockResolvedValue(first.stream);
+    const seen: unknown[] = [];
+    const unsubscribe = am.onInputTrackChanged(() => seen.push(am.getActiveInputTrack()));
+    await am.setInputDevice('default');
+    am.releaseInputStream();
+    const second = capture();
+    getUserMedia.mockResolvedValue(second.stream);
+    await am.setInputDevice('default');
+    second.track.onended!();
+    expect(seen).toEqual([first.track, null, second.track, null]);
+    unsubscribe();
+  });
+
   it('disconnects the input source', () => {
     const disconnect = vi.fn();
     state.inputSource = { disconnect };
@@ -67,7 +82,7 @@ describe('AudioManager.releaseInputStream', () => {
     state.currentInputDeviceId = 'concrete-mic-id';
     state.streamGeneration = 7;
     am.releaseInputStream();
-    expect(am.getCurrentInputDeviceId()).toBe('default');
+    expect(state.currentInputDeviceId).toBe('default');
     expect(am.getStreamGeneration()).toBe(8);
   });
 
