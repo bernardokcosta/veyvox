@@ -19,5 +19,5 @@ export function getElectronAPI(): VeyvoxElectronAPI | null {
  * `clearInstanceUrl` is the destructive variant (the picker opens empty).
  */
 export function openInstancePicker(): void {
-  window.backspace?.recoveryAction('change-instance');
+  getElectronAPI()?.recoveryAction('change-instance');
 }
