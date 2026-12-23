@@ -34,7 +34,6 @@
     "test": "テストを送信",
     "testBody": "通知は正常に動作しています。",
     "enable": "通知をオンにする",
-    "later": "今はしない",
     "deniedBlocked": "Android が Veyvox のマイクまたはカメラをブロックしています。",
     "deniedBusy": "Android が許可を確認できませんでした。もう一度お試しください。"
   }

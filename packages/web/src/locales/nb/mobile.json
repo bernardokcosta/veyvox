@@ -34,7 +34,6 @@
     "test": "Send en test",
     "testBody": "Varslene fungerer.",
     "enable": "Slå på varsler",
-    "later": "Ikke nå",
     "deniedBlocked": "Android blokkerer mikrofonen eller kameraet for Veyvox.",
     "deniedBusy": "Android kunne ikke spørre om tillatelse. Prøv igjen."
   }

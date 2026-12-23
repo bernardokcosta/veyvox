@@ -104,7 +104,7 @@ describe('androidScreenShare platform adapter', () => {
 
     const drawImage = vi.fn();
     const fillRect = vi.fn();
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
       fillStyle: '#000000',
       fillRect,
       drawImage,
@@ -112,7 +112,7 @@ describe('androidScreenShare platform adapter', () => {
     (HTMLCanvasElement.prototype as unknown as { captureStream: () => MediaStream }).captureStream = vi.fn(() => fakeStream);
 
     const closeBitmap = vi.fn();
-    globalThis.createImageBitmap = vi.fn(async () => ({ close: closeBitmap }) as unknown as ImageBitmap);
+    globalThis.createImageBitmap = vi.fn(async () => ({ width: 1280, height: 720, close: closeBitmap }) as unknown as ImageBitmap);
 
     const payload = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
     const framed = new Uint8Array(4 + payload.length);
@@ -147,6 +147,9 @@ describe('androidScreenShare platform adapter', () => {
     expect(stream).toBe(fakeStream);
     await vi.waitFor(() => expect(drawImage).toHaveBeenCalledTimes(1));
     expect(closeBitmap).toHaveBeenCalledTimes(1);
+    // The phone was on its side by the first frame: the picture takes its shape.
+    const canvas = getContext.mock.contexts[0] as HTMLCanvasElement;
+    expect([canvas.width, canvas.height]).toEqual([1280, 720]);
 
     disposeAndroidScreenCapture(stream);
     releaseReader();

@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { isAppSystemAudioSource } from '../utils/systemAudioSource';
+import { watchMediaPermission } from '../platform/mediaPermission';
 
 /**
  * Permission state machine for audio device enumeration.
  *
- * - `unknown`: initial mount, before `permissions.query` resolves.
+ * - `unknown`: initial mount, before the permission state is known.
  * - `granted`: permission granted; both input + output lists populated.
  * - `prompt`:  permission not yet decided; lists empty until requestPermission().
  * - `denied`:  permission denied; lists empty.
  *
- * `permissions.query({ name: 'microphone' })` is the ONLY mount-time API call.
+ * `watchMediaPermission('microphone')` is the ONLY mount-time API call.
  * It is passive — does NOT light the mic indicator on any platform. We never
  * auto-fire `getUserMedia` to "unlock labels"; that requires an explicit user
  * gesture via `requestPermission()`.
@@ -98,45 +99,12 @@ export function useAudioDevices(): UseAudioDevicesResult {
     }
   }, []);
 
-  // Mount-time permission probe. Mirrors VideoSection.tsx:158-210.
   useEffect(() => {
     mountedRef.current = true;
-    let cancelled = false;
-    let status: PermissionStatus | null = null;
-    let onChange: (() => void) | null = null;
-
-    const apply = (state: PermissionState) => {
-      if (cancelled || !mountedRef.current) return;
-      if (state === 'granted') setPermState('granted');
-      else if (state === 'prompt') setPermState('prompt');
-      else setPermState('denied');
-    };
-
-    const run = async () => {
-      if (!navigator.permissions || typeof navigator.permissions.query !== 'function') {
-        if (!cancelled && mountedRef.current) setPermState('prompt');
-        return;
-      }
-      try {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        const s = await navigator.permissions.query({ name: 'microphone' as PermissionName });
-        status = s;
-        apply(s.state);
-        onChange = () => apply(s.state);
-        s.addEventListener('change', onChange);
-      } catch {
-        if (!cancelled && mountedRef.current) setPermState('prompt');
-      }
-    };
-
-    run();
-
+    const stopWatching = watchMediaPermission('microphone', setPermState);
     return () => {
-      cancelled = true;
       mountedRef.current = false;
-      if (status && onChange) {
-        try { status.removeEventListener('change', onChange); } catch { /* best-effort */ }
-      }
+      stopWatching();
     };
   }, []);
 

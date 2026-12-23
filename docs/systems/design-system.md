@@ -202,6 +202,8 @@ The shared `Modal` (`components/ui/Modal.tsx`) portals itself through this hook,
 
 A glass control inside a dialog (the Save/Discard pill over a scrolling list, the Cancel/Join pill of Join Space, a sticky blurred header) must blur the dialog's own rows under it. An element with `backdrop-filter` is the backdrop root for everything inside it, and a nested `backdrop-filter` then blurs nothing: rows show through sharp. So `.glass-modal` never puts `backdrop-filter` on the dialog element. Its blur and tint sit on a `::before` layer behind the content (`z-index: -1` inside `isolation: isolate`, `position: relative` unless a `fixed`/`absolute` utility places the dialog), and any tier nested in it blurs as it would on the page. Keep it that way for any new surface that hosts glass: filter on a layer, not on the container. The reduced-transparency fallback makes the layer solid (`--bg-elevated`). Workbench: `dev-glass-modals.html`.
 
+**Without `backdrop-filter`** (an Android 10 WebView) glass would be see-through over text. The `@supports not` block at the end of `globals.css` gives those surfaces a solid background; a new `.glass*` class needs an entry there.
+
 **Vendor prefix order is load-bearing.** In `globals.css`, write `-webkit-backdrop-filter` **first** and the unprefixed `backdrop-filter` **last**. Vite 8 minifies CSS with Lightning CSS, which folds a prefixed and an unprefixed declaration of the same property into one and keeps whichever came last. With the unprefixed line first, the build ships only `-webkit-backdrop-filter`, which Firefox does not implement, so every glass surface loses its blur there with nothing in the console. The same order applies to any other property written in both forms.
 
 ---

@@ -153,4 +153,15 @@ describe('PictureInPicture and the own view setting', () => {
     // Nothing else is on video, so there is no floating window at all.
     expect(renderPip().container).toBeEmptyDOMElement();
   });
+
+  it('never shows a phone its own screen, which holds this window', () => {
+    const sharing = { ...me, isCameraOn: false, videoTrack: null, screenTrack: { readyState: 'live' } } as unknown as ParticipantInfo;
+    useVoiceStore.setState({ participants: [sharing], watchingStreams: new Set(['ada']) });
+    expect(renderPip().container.querySelector('video')).not.toBeNull();
+    cleanup();
+
+    const agent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 17) VeyvoxAndroid/1');
+    expect(renderPip().container).toBeEmptyDOMElement();
+    agent.mockRestore();
+  });
 });

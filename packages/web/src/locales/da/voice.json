@@ -418,6 +418,7 @@
     "loadingSources": "Leder efter skærme og vinduer…",
     "chooseTitle": "Vælg hvad du deler",
     "chooseHint": "Din browser spørger, hvilken skærm, vindue eller fane du deler.",
+    "phoneHint": "Android beder dig bekræfte. Derefter ser alle i opkaldet alt på din skærm, også notifikationer.",
     "chooseHintSystem": "Dit system spørger, hvilken skærm eller vindue du deler.",
     "choose": "Vælg",
     "chooseAgain": "Vælg noget andet",
@@ -498,6 +499,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Du deler din skærm",
     "quality": "Streamkvalitet",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Streamlydstyrke",
@@ -570,6 +572,8 @@
     "retry": "Prøv igen"
   },
   "camera": {
+    "front": "Frontkamera",
+    "rear": "Bagkamera",
     "auto": "Auto",
     "autoSystemDefault": "Auto (systemstandard)",
     "selected": "Valgt kamera",

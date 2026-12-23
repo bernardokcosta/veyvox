@@ -34,7 +34,6 @@
     "test": "Gửi thử",
     "testBody": "Thông báo đang hoạt động.",
     "enable": "Bật thông báo",
-    "later": "Để sau",
     "deniedBlocked": "Android đang chặn micrô hoặc camera của Veyvox.",
     "deniedBusy": "Android không thể hỏi quyền. Hãy thử lại."
   }

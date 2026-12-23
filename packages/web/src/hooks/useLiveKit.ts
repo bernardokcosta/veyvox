@@ -60,6 +60,8 @@ import { getMediaStreamTrack, preferFullScreenShareLayer } from '../utils/liveki
 import { deactivate as deactivateHwOverdrive } from '../utils/hwOverdrive';
 import { applyMicBitrate, audioPresetForKbps } from '../utils/voiceQuality';
 import { buildCameraOptions, requestCameraQuality } from '../utils/camera';
+import { isAndroidWebView } from '../platform/androidScreenShare';
+import { openCameraPreview, usesCameraFacing } from '../utils/cameraSource';
 import { NOTHING_HIDDEN, type OwnViewHidden } from '../utils/ownView';
 
 let _activeRoom: Room | null = null;
@@ -744,7 +746,8 @@ export function useLiveKit() {
   // transition is a correct no-op.
   useEffect(() => {
     const r = roomRef.current;
-    if (!r || !isConnected || !isCameraOn) return;
+    // A phone goes by the side the camera is on (selectCameraFacing).
+    if (!r || !isConnected || !isCameraOn || usesCameraFacing()) return;
 
     const camPub = r.localParticipant.getTrackPublications()
       .find(p => p.source === Track.Source.Camera);
@@ -1032,8 +1035,9 @@ export function useLiveKit() {
           });
         }
         if (publication.source === Track.Source.Camera) {
-          const mst = publication.track?.mediaStreamTrack;
-          if (mst) {
+          const watchCapture = () => {
+            const mst = publication.track?.mediaStreamTrack;
+            if (!mst) return;
             // Replace any prior listener — on a re-publish the underlying track is new.
             mst.onended = async () => {
               // User-initiated camera-off → skip the probe + toast entirely.
@@ -1043,12 +1047,9 @@ export function useLiveKit() {
 
               // Re-probe getUserMedia to distinguish hardware unplug from
               // OS-level permission revoke. Keep the probe short and tolerant.
-              const deviceId = useVoiceStore.getState().cameraDeviceId;
               let copy: 'cameraUnavailable' | 'cameraPermissionRevoked' | 'cameraDisconnected' = 'cameraUnavailable';
               try {
-                const probe = await navigator.mediaDevices.getUserMedia({
-                  video: deviceId ? { deviceId: { exact: deviceId } } : true,
-                });
+                const probe = await openCameraPreview();
                 probe.getTracks().forEach(t => t.stop());
                 // Probe succeeded — reason is unknown; keep generic copy.
               } catch (err) {
@@ -1073,7 +1074,10 @@ export function useLiveKit() {
               // Closed feedback-key union above covers every camera outcome.
               useUIStore.getState().addToast(i18n.t(`voice:feedback.${copy}`), 'warning');
             };
-          }
+          };
+          watchCapture();
+          // Another lens or another device is another capture on the same track.
+          publication.track?.on(TrackEvent.Restarted, watchCapture);
         }
         // NOTE: Microphone track-loss is handled at the AudioManager layer via
         // `onInputTrackEnded`, NOT here. The published mic track is a clone of
@@ -1413,7 +1417,8 @@ export function useLiveKit() {
         if (screenPub?.videoTrack) {
           const mediaTrack = getMediaStreamTrack(screenPub.videoTrack);
           if (mediaTrack) {
-            if (await configureSdrScreenCapture(mediaTrack, opts.capture)) {
+            // The phone captures at its own shape; constraints would crop it.
+            if (isAndroidWebView() || await configureSdrScreenCapture(mediaTrack, opts.capture)) {
               mediaTrack.contentHint = opts.contentHint;
             } else if (opts.capture.width > 0 && opts.capture.height > 0) {
               // Standard mode: apply resolution + frameRate together

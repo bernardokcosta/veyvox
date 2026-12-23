@@ -135,6 +135,8 @@ export interface VoiceState {
   inputDeviceId: string;
   outputDeviceId: string;
   cameraDeviceId: string | null; // null = auto-select on next camera enable
+  /** The camera of a phone, where `cameraDeviceId` is not used (utils/cameraSource.ts). */
+  cameraFacing: 'user' | 'environment';
   /**
    * The microphone bitrate ceiling, in kbps, that the admin set on the space
    * voice channel this client is in; null in a DM call or on a server that
@@ -380,6 +382,7 @@ export const useVoiceStore = create<VoiceState>()(
       inputDeviceId: 'default',
       outputDeviceId: 'default',
       cameraDeviceId: null,
+      cameraFacing: 'user',
       channelVoiceBitrateKbps: null,
       dmWaitingUntil: new Map(),
       pendingDmCancels: new Set(),
@@ -1029,6 +1032,7 @@ export const useVoiceStore = create<VoiceState>()(
         inputDeviceId: 'default',
         outputDeviceId: 'default',
         cameraDeviceId: null,
+        cameraFacing: 'user',
         channelVoiceBitrateKbps: null,
         dmWaitingUntil: new Map(),
         pendingDmCancels: new Set(),
@@ -1149,6 +1153,7 @@ export const useVoiceStore = create<VoiceState>()(
         inputDeviceId: state.inputDeviceId,
         outputDeviceId: state.outputDeviceId,
         cameraDeviceId: state.cameraDeviceId,
+        cameraFacing: state.cameraFacing,
         screenShareConfig: state.screenShareConfig,
         cameraConfig: state.cameraConfig,
         hideNonVideoParticipants: state.hideNonVideoParticipants,

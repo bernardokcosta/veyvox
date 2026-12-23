@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -141,8 +142,10 @@ final class InstancePicker {
         button.setAllCaps(false);
         button.setTypeface(bold);
         button.setMinHeight(dp(48));
-        button.setBackgroundTintList(ColorStateList.valueOf(
-            activity.getColor(primary ? R.color.shell_primary : R.color.shell_input)));
+        button.setBackground(new RippleDrawable(
+            ColorStateList.valueOf(activity.getColor(R.color.shell_muted)).withAlpha(64),
+            rounded(primary ? R.color.shell_primary : R.color.shell_input, 14), null));
+        button.setStateListAnimator(null);
         button.setTextColor(activity.getColor(R.color.shell_text));
         button.setOnClickListener(view -> action.run());
         return button;

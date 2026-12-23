@@ -424,6 +424,7 @@
     "loadingSources": "Hledání obrazovek a oken…",
     "chooseTitle": "Vyber, co nasdílet",
     "chooseHint": "Prohlížeč se zeptá, kterou obrazovku, okno či kartu nasdílet.",
+    "phoneHint": "Android tě požádá o potvrzení. Potom všichni v hovoru uvidí vše, co se objeví na tvé obrazovce, včetně oznámení.",
     "chooseHintSystem": "Systém se zeptá, kterou obrazovku či okno nasdílet.",
     "choose": "Vybrat",
     "chooseAgain": "Vybrat něco jiného",
@@ -504,6 +505,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Sdílíš svou obrazovku",
     "quality": "Kvalita streamu",
     "qualityValue": "{{height}}p {{fps}}sn./s",
     "volume": "Hlasitost streamu",
@@ -580,6 +582,8 @@
     "retry": "Zkusit znovu"
   },
   "camera": {
+    "front": "Přední",
+    "rear": "Zadní",
     "auto": "Auto",
     "autoSystemDefault": "Auto (systémové výchozí)",
     "selected": "Vybraná kamera",

@@ -456,6 +456,7 @@
     "loadingSources": "Looking for screens and windows…",
     "chooseTitle": "Choose what to share",
     "chooseHint": "Your browser will ask which screen, window or tab to share.",
+    "phoneHint": "Android will ask you to confirm. After that, everyone in the call sees everything on your screen, including notifications.",
     "chooseHintSystem": "Your system will ask which screen or window to share.",
     "choose": "Choose",
     "chooseAgain": "Choose something else",
@@ -536,6 +537,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "You are sharing your screen",
     "quality": "Stream Quality",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Stream Volume",
@@ -608,6 +610,8 @@
     "retry": "Retry"
   },
   "camera": {
+    "front": "Front",
+    "rear": "Rear",
     "auto": "Auto",
     "autoSystemDefault": "Auto (system default)",
     "selected": "Selected camera",

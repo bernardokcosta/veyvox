@@ -1,4 +1,5 @@
-import type { VideoCaptureOptions } from 'livekit-client';
+import type { Room } from 'livekit-client';
+import i18n from '../i18n';
 import { useVoiceStore, type ActiveDmCall } from '../stores/voiceStore';
 import { useUIStore } from '../stores/uiStore';
 import { getActiveRoom } from '../hooks/useLiveKit';
@@ -8,7 +9,9 @@ import { useAuthStore } from '../stores/authStore';
 import { broadcastVoiceStatus, broadcastDeafenViaLiveKit, preArmMicrophone } from './voice';
 import { sendDmCallEnd } from './dmCall';
 import { stopScreenShare } from './screenShare';
-import { buildCameraOptions } from './camera';
+import { publishCamera, restartCamera } from './camera';
+import { describeCameraProblem, type CameraFacing } from './cameraSource';
+import { getAndroidPermissions } from '../platform/androidHost';
 import { openScreenShareSetup } from '../stores/screenShareSetupStore';
 import { isAfkVoiceChannel } from './afkMove';
 
@@ -105,44 +108,90 @@ export function toggleDeafenFromControl(): void {
  * the voice-bar button, mobile button, and keybind all funnel through here.
  */
 export async function handleCameraAction(): Promise<void> {
-  const room = getActiveRoom();
-  if (!room) return;
-  const isCameraOn = useVoiceStore.getState().isCameraOn;
+  // A camera may take seconds to open; an impatient second tap is not "off".
+  if (cameraStarting) return;
+  return queueCamera(async () => {
+    const room = getActiveRoom();
+    if (!room) return;
+    if (useVoiceStore.getState().isCameraOn) await turnCameraOff(room);
+    else await turnCameraOn(room);
+  });
+}
+
+let cameraStarting = false;
+let cameraQueue: Promise<void> = Promise.resolve();
+
+/** Turning the camera on, off and around must not overlap. */
+function queueCamera(run: () => Promise<void>): Promise<void> {
+  const result = cameraQueue.then(run);
+  cameraQueue = result.catch(() => {});
+  return result;
+}
+
+async function turnCameraOn(room: Room): Promise<void> {
+  cameraStarting = true;
   try {
-    const willEnable = !isCameraOn;
-    if (willEnable) {
-      const cameraDeviceId = useVoiceStore.getState().cameraDeviceId;
-      // Capture and publish follow the instance's camera policy and the
-      // member's saved choice within it (utils/camera.ts).
-      const options = buildCameraOptions();
-      const captureOpts: VideoCaptureOptions = {
-        resolution: options.capture,
-        frameRate: options.capture.frameRate,
-      };
-      if (cameraDeviceId) captureOpts.deviceId = cameraDeviceId;
-      await room.localParticipant.setCameraEnabled(
-        true,
-        captureOpts,
-        options.publish,
-      );
-    } else {
-      // Mark this disable as intentional so the track-`ended` handler skips
-      // its unplug/permission-revoke probe + toast.
-      markIntentionalCameraOff();
-      try {
-        await room.localParticipant.setCameraEnabled(false);
-      } catch (err) {
-        // Disable rejected — consume the flag so it doesn't poison the
-        // next genuine unplug. Re-throw to the outer catch for logging.
-        consumeIntentionalCameraOff();
-        throw err;
-      }
-    }
-    useVoiceStore.getState().toggleCamera();
+    await publishCamera(room);
+    useVoiceStore.setState({ isCameraOn: true });
     broadcastVoiceStatus();
   } catch (err) {
-    console.error('[voiceActions] Failed to toggle camera:', err);
+    console.error('[voiceActions] Failed to turn the camera on:', err);
+    reportCameraProblem(err);
+  } finally {
+    cameraStarting = false;
   }
+}
+
+async function turnCameraOff(room: Room): Promise<void> {
+  // Mark this disable as intentional so the track-`ended` handler skips
+  // its unplug/permission-revoke probe + toast.
+  markIntentionalCameraOff();
+  try {
+    await room.localParticipant.setCameraEnabled(false);
+    useVoiceStore.setState({ isCameraOn: false });
+    broadcastVoiceStatus();
+  } catch (err) {
+    // Disable rejected — consume the flag so it doesn't poison the
+    // next genuine unplug.
+    consumeIntentionalCameraOff();
+    console.error('[voiceActions] Failed to turn the camera off:', err);
+  }
+}
+
+function reportCameraProblem(err: unknown): void {
+  const problem = describeCameraProblem(err);
+  // The shell explains a permission only its settings can restore, with a way there.
+  if (problem === 'denied' && getAndroidPermissions()?.camera === 'blocked') return;
+  const text = problem === 'denied' ? i18n.t('voice:joinSheet.cameraDenied')
+    : problem === 'failed' ? i18n.t('voice:feedback.cameraUnavailable')
+      : i18n.t(`voice:joinSheet.previewError.${problem}`);
+  useUIStore.getState().addToast(text, 'warning');
+}
+
+/**
+ * Choose the front or the rear camera of a phone, moving a live camera to it.
+ * When the other one does not open, the camera goes back to the one it had.
+ */
+export function selectCameraFacing(facing: CameraFacing): Promise<void> {
+  return queueCamera(async () => {
+    const previous = useVoiceStore.getState().cameraFacing;
+    if (previous === facing) return;
+    useVoiceStore.setState({ cameraFacing: facing });
+    const room = getActiveRoom();
+    if (!room || !useVoiceStore.getState().isCameraOn) return;
+    try {
+      await restartCamera(room);
+    } catch (err) {
+      console.error('[voiceActions] Failed to switch cameras:', err);
+      useVoiceStore.setState({ cameraFacing: previous });
+      useUIStore.getState().addToast(i18n.t('voice:feedback.cameraSwitchFailed'), 'warning');
+      try {
+        await restartCamera(room);
+      } catch {
+        await turnCameraOff(room);
+      }
+    }
+  });
 }
 
 /**

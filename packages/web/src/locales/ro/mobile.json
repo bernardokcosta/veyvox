@@ -34,7 +34,6 @@
     "test": "Trimite un test",
     "testBody": "Notificările funcționează.",
     "enable": "Activează notificările",
-    "later": "Nu acum",
     "deniedBlocked": "Android blochează microfonul sau camera pentru Veyvox.",
     "deniedBusy": "Android nu a putut cere permisiunea. Încearcă din nou."
   }

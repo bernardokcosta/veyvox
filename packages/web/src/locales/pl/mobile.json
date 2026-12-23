@@ -34,7 +34,6 @@
     "test": "Wyślij test",
     "testBody": "Powiadomienia działają.",
     "enable": "Włącz powiadomienia",
-    "later": "Nie teraz",
     "deniedBlocked": "Android blokuje mikrofon lub kamerę dla Veyvox.",
     "deniedBusy": "Android nie mógł poprosić o zgodę. Spróbuj ponownie."
   }

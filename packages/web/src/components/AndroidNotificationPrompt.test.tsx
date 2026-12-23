@@ -25,7 +25,6 @@ function permissions(notifications: string, bluetooth?: string) {
   });
 }
 const requests = () => port.postMessage.mock.calls.map(([data]) => JSON.parse(String(data)) as Record<string, unknown>);
-const offer = () => screen.queryByText(i18n.t('mobile:android.later'));
 
 beforeEach(async () => {
   await initI18n();
@@ -44,35 +43,33 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('waits for the client to load and for a call to end, and asks Android only on a yes', () => {
+const asked = [{ type: 'request', permission: 'notifications' }];
+
+it('waits for the client to load and for a call to end, and leaves the question to Android', () => {
   useSpaceStore.setState({ dmChannels: [] });
   useVoiceStore.setState({ voiceConnectionStatus: 'connected' });
-  render(<AndroidNotificationPrompt />);
+  const { container } = render(<AndroidNotificationPrompt />);
   permissions('prompt');
-  expect(offer()).toBeNull();
   act(() => useSpaceStore.setState({ dmChannels: [{ id: 'dm' } as DmChannel] }));
-  expect(offer()).toBeNull();
-  act(() => useVoiceStore.setState({ voiceConnectionStatus: 'disconnected' }));
-  expect(offer()).not.toBeNull();
   expect(requests()).toEqual([]);
-  fireEvent.click(screen.getByText(i18n.t('mobile:android.enable')));
-  expect(requests()).toEqual([{ type: 'request', permission: 'notifications' }]);
-  expect(offer()).toBeNull();
+  act(() => useVoiceStore.setState({ voiceConnectionStatus: 'disconnected' }));
+  expect(requests()).toEqual(asked);
+  expect(container).toBeEmptyDOMElement();
 });
 
-it('is offered once per device, and never after a denial', () => {
-  const first = render(<AndroidNotificationPrompt />);
-  permissions('prompt');
-  fireEvent.click(offer()!);
-  first.unmount();
+it('asks once per device, and never after a denial', () => {
   render(<AndroidNotificationPrompt />);
-  expect(offer()).toBeNull();
-  expect(requests()).toEqual([]);
+  permissions('prompt');
+  permissions('granted');
+  permissions('prompt');
+  cleanup();
+  render(<AndroidNotificationPrompt />);
+  expect(requests()).toEqual(asked);
   cleanup();
   localStorage.clear();
-  render(<AndroidNotificationPrompt />);
   permissions('denied');
-  expect(offer()).toBeNull();
+  render(<AndroidNotificationPrompt />);
+  expect(requests()).toEqual(asked);
 });
 
 it('shows what Android allows, and the one action each state leaves', () => {

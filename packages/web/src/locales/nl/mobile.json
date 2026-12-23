@@ -34,7 +34,6 @@
     "test": "Test sturen",
     "testBody": "Meldingen werken.",
     "enable": "Meldingen inschakelen",
-    "later": "Niet nu",
     "deniedBlocked": "Android blokkeert de microfoon of camera voor Veyvox.",
     "deniedBusy": "Android kon niet om toestemming vragen. Probeer het opnieuw."
   }

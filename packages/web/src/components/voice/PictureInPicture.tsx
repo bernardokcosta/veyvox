@@ -1,4 +1,4 @@
-import { layoutRect, layoutPixels, MOBILE_LAYOUT_BREAKPOINT } from '../../platform/interfaceScale';
+import { layoutRect, layoutPixels, isMobileViewport } from '../../platform/interfaceScale';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import type { ParticipantInfo } from '../../hooks/useLiveKit';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import { useActiveDmCall } from '../../hooks/useActiveDmCall';
 import { maskOwnMedia } from '../../utils/ownView';
+import { isAndroidWebView } from '../../platform/androidScreenShare';
 
 /** Stable fallback for useVoiceParticipantMeta when no participant exists */
 const EMPTY_PARTICIPANT: ParticipantInfo = {
@@ -31,7 +32,7 @@ const DRAG_THRESHOLD = 5;
  * Obstacle elements declare themselves with data-pip-obstacle="left"|"bottom".
  * PiP queries them at boundary-check time — no hardcoded layout values.
  *
- * On mobile (<768px) there are no fixed side/bottom UI obstacles.
+ * In the mobile shell there are no fixed side/bottom UI obstacles.
  */
 function getPipBounds(pipX: number): {
   minX: number;
@@ -46,7 +47,7 @@ function getPipBounds(pipX: number): {
   const minY = PIP_MARGIN;
   let maxY = vh - PIP_HEIGHT - PIP_MARGIN;
 
-  if (vw < MOBILE_LAYOUT_BREAKPOINT) return { minX, maxX, minY, maxY };
+  if (isMobileViewport()) return { minX, maxX, minY, maxY };
 
   const obstacles = document.querySelectorAll<HTMLElement>('[data-pip-obstacle]');
   for (const el of obstacles) {
@@ -134,7 +135,13 @@ export function PictureInPicture() {
   const roomParticipants = useVoiceStore((s) => s.participants);
   const ownViewHidden = useVoiceStore((s) => s.ownViewHidden);
   // The media of a tile the user hid in the call must not come back here.
-  const participants = useMemo(() => maskOwnMedia(roomParticipants, ownViewHidden), [roomParticipants, ownViewHidden]);
+  // Nor may the phone's own screen: this window is on it, and would show itself.
+  const participants = useMemo(() => {
+    const shown = maskOwnMedia(roomParticipants, ownViewHidden);
+    return isAndroidWebView()
+      ? shown.map(p => (p.isLocal && p.screenTrack ? { ...p, screenTrack: null, lkScreenTrack: null } : p))
+      : shown;
+  }, [roomParticipants, ownViewHidden]);
   const focusedParticipantId = useVoiceStore((s) => s.focusedParticipantId);
   const watchingStreams = useVoiceStore((s) => s.watchingStreams);
   const speakingParticipantIds = useVoiceStore((s) => s.speakingParticipantIds);

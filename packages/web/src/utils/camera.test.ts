@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Track, type Room } from 'livekit-client';
 import type { CameraStreamingLimits, InstanceStreamingLimits } from '@veyvox/shared';
 
@@ -17,7 +17,9 @@ vi.mock('./screenShare', () => ({
 import {
   buildCameraOptions,
   effectiveCameraConfig,
+  publishCamera,
   requestCameraQuality,
+  resolveCameraCodec,
   resolveCameraLimits,
   type CameraBuildResult,
 } from './camera';
@@ -141,5 +143,43 @@ describe('requestCameraQuality', () => {
     );
     vi.clearAllTimers();
     vi.useRealTimers();
+  });
+});
+
+describe('the codec and the publication of a phone camera', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const sender = (...mimeTypes: string[]) => vi.stubGlobal('RTCRtpSender', {
+    getCapabilities: () => ({ codecs: mimeTypes.map((mimeType) => ({ mimeType })) }),
+  });
+
+  it.each([
+    ['Mozilla/5.0 (Windows NT 10.0)', ['video/VP8', 'video/H264'], 'h264'],
+    ['Mozilla/5.0 (Windows NT 10.0)', ['video/VP8'], 'vp8'],
+    ['Mozilla/5.0 (Linux; Android 17)', ['video/VP8', 'video/H264'], 'vp8'],
+  ])('%s with %j sends %s', (userAgent, codecs, expected) => {
+    vi.stubGlobal('navigator', { userAgent });
+    sender(...codecs);
+    expect(resolveCameraCodec()).toBe(expected);
+  });
+
+  it('drops the old publication first, and settles for less when the camera does not open', async () => {
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Linux; Android 17)', platform: 'Linux', maxTouchPoints: 5,
+      mediaDevices: { enumerateDevices: async () => [] },
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const order: string[] = [];
+    const setCameraEnabled = vi.fn<(...args: unknown[]) => Promise<void>>(async () => { order.push('open'); });
+    setCameraEnabled.mockRejectedValueOnce(Object.assign(new Error('busy'), { name: 'NotReadableError' }));
+    await publishCamera({
+      localParticipant: {
+        getTrackPublication: () => ({ track: {} }),
+        unpublishTrack: async () => { order.push('unpublish'); },
+        setCameraEnabled,
+      },
+    } as unknown as Room);
+    expect(order).toEqual(['unpublish', 'open']);
+    expect(setCameraEnabled.mock.calls[0]).toMatchObject([true, { facingMode: 'user' }, { videoCodec: 'vp8' }]);
+    expect(setCameraEnabled.mock.calls[1]).toMatchObject([true, { resolution: { width: 640, height: 480 } }, {}]);
   });
 });

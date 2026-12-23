@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.net.http.SslError;
+import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -34,6 +35,7 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -45,7 +47,9 @@ import java.io.ByteArrayInputStream;
 public final class VeyvoxActivity extends Activity {
     private static final String PREFERENCES = "instance";
     private static final String SERVER = "origin";
+    private static final String APPROVED_MEDIA = "approved-media";
     private static final int MEDIA_PERMISSION = 1;
+    private static final int MAX_WAITING_MEDIA = 8;
 
     private String origin;
     private InstancePicker picker;
@@ -57,7 +61,8 @@ public final class VeyvoxActivity extends Activity {
     private PermissionRequest pendingMedia;
     private boolean mediaDialogOpen;
     private AlertDialog originConsent;
-    private final Set<String> approvedMedia = new HashSet<>();
+    /** Requests made while another one is being answered, such as camera and microphone together. */
+    private final ArrayDeque<PermissionRequest> waitingMedia = new ArrayDeque<>();
     private AndroidFilePicker filePicker;
     private AndroidScreenShare screenShare;
     private AndroidHost host;
@@ -130,7 +135,6 @@ public final class VeyvoxActivity extends Activity {
         Runnable connect = () -> {
             hideKeyboard();
             if (!selected.equals(origin)) {
-                approvedMedia.clear();
                 recovery.forget();
                 host.forgetServer();
             }
@@ -253,6 +257,7 @@ public final class VeyvoxActivity extends Activity {
             pendingMedia.deny();
             pendingMedia = null;
         }
+        while (!waitingMedia.isEmpty()) waitingMedia.poll().deny();
         filePicker.reset();
         screenShare.reset();
         host.reset();
@@ -415,17 +420,18 @@ public final class VeyvoxActivity extends Activity {
             progress.setVisibility(percent < 100 ? View.VISIBLE : View.GONE);
         }
 
+        /** No stock play button over a camera or a stream that is starting. */
+        @Override
+        public Bitmap getDefaultVideoPoster() {
+            return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+        }
+
         @Override
         public void onPermissionRequest(PermissionRequest request) {
             // A page of another origin, such as a framed game, learns nothing.
             if (!ServerAddress.isSecureMediaOrigin(origin)
                 || !ServerAddress.matches(origin, request.getOrigin().toString())) {
                 request.deny();
-                return;
-            }
-            if (!isActivePage(owner) || mediaDialogOpen || pendingMedia != null || host.requestingPermission()) {
-                request.deny();
-                host.mediaDenied("busy");
                 return;
             }
             List<String> resources = Arrays.asList(request.getResources());
@@ -435,35 +441,24 @@ public final class VeyvoxActivity extends Activity {
                     return;
                 }
             }
-            pendingMedia = request;
-            if (approvedMedia.containsAll(resources)) {
-                requestSystemMedia(request);
+            if (!isActivePage(owner) || waitingMedia.size() >= MAX_WAITING_MEDIA) {
+                request.deny();
+                host.mediaDenied("busy");
                 return;
             }
-            boolean audio = resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
-            boolean video = resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
-            int description = audio && video ? R.string.allow_media_both
-                : audio ? R.string.allow_media_audio : R.string.allow_media_video;
-            originConsent = new AlertDialog.Builder(VeyvoxActivity.this)
-                .setTitle(R.string.allow_media_title)
-                .setMessage(getString(description, origin))
-                .setPositiveButton(R.string.allow_media, (dialog, which) -> {
-                    originConsent = null;
-                    if (pendingMedia == request && isActivePage(owner)) requestSystemMedia(request);
-                })
-                .setNegativeButton(R.string.deny_media, (dialog, which) -> denyMedia(request))
-                .setOnCancelListener(dialog -> denyMedia(request))
-                .show();
+            waitingMedia.add(request);
+            nextMedia();
         }
-
         @Override
         public void onPermissionRequestCanceled(PermissionRequest request) {
+            waitingMedia.remove(request);
             if (pendingMedia != request) return;
             pendingMedia = null;
             if (originConsent != null) {
                 originConsent.dismiss();
                 originConsent = null;
             }
+            nextMedia();
         }
 
         @Override
@@ -482,13 +477,75 @@ public final class VeyvoxActivity extends Activity {
         return null;
     }
 
+    /** Answer the oldest waiting request, one dialog at a time. */
+    private void nextMedia() {
+        while (pendingMedia == null && !mediaDialogOpen && !host.requestingPermission() && !waitingMedia.isEmpty()) {
+            PermissionRequest request = waitingMedia.poll();
+            if (web == null || !isActivePage(web) || !ServerAddress.matches(origin, request.getOrigin().toString())) {
+                request.deny();
+                continue;
+            }
+            pendingMedia = request;
+            Set<String> approved = approvedMedia();
+            boolean audio = false;
+            boolean video = false;
+            for (String resource : request.getResources()) {
+                boolean granted = checkSelfPermission(androidPermission(resource)) == PackageManager.PERMISSION_GRANTED;
+                if (!PermissionState.asksAboutServer(approved.contains(resource), granted)) continue;
+                audio |= PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource);
+                video |= PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource);
+            }
+            if (audio || video) askAboutServer(request, audio, video);
+            else requestSystemMedia(request);
+        }
+    }
+
+    private void askAboutServer(PermissionRequest request, boolean audio, boolean video) {
+        int description = audio && video ? R.string.allow_media_both
+            : audio ? R.string.allow_media_audio : R.string.allow_media_video;
+        originConsent = new AlertDialog.Builder(this)
+            .setTitle(R.string.allow_media_title)
+            .setMessage(getString(description, origin))
+            .setPositiveButton(R.string.allow_media, (dialog, which) -> {
+                originConsent = null;
+                if (pendingMedia != request || web == null || !isActivePage(web)) return;
+                requestSystemMedia(request);
+                nextMedia();
+            })
+            .setNegativeButton(R.string.deny_media, (dialog, which) -> denyMedia(request))
+            .setOnCancelListener(dialog -> denyMedia(request))
+            .show();
+    }
+
+    /** What the user already allowed the current server to capture, kept between launches. */
+    private Set<String> approvedMedia() {
+        return getSharedPreferences(APPROVED_MEDIA, MODE_PRIVATE).getStringSet(origin, Collections.emptySet());
+    }
+
+    private void approveMedia(List<String> resources) {
+        Set<String> approved = new HashSet<>(approvedMedia());
+        if (approved.addAll(resources)) {
+            getSharedPreferences(APPROVED_MEDIA, MODE_PRIVATE).edit().putStringSet(origin, approved).apply();
+        }
+    }
+
     private void denyMedia(PermissionRequest request) {
         originConsent = null;
         if (pendingMedia == request) {
             pendingMedia = null;
-            request.deny();
-            host.mediaDenied("server_declined");
+            refuseMedia(request, "server_declined");
+            nextMedia();
         }
+    }
+
+    /** One refusal also answers the requests waiting for the same thing. */
+    private void refuseMedia(PermissionRequest request, String reason) {
+        List<String> refused = Arrays.asList(request.getResources());
+        request.deny();
+        for (PermissionRequest waiting : new ArrayList<>(waitingMedia)) {
+            if (refused.containsAll(Arrays.asList(waiting.getResources())) && waitingMedia.remove(waiting)) waiting.deny();
+        }
+        host.mediaDenied(reason);
     }
 
     private void requestSystemMedia(PermissionRequest request) {
@@ -515,15 +572,14 @@ public final class VeyvoxActivity extends Activity {
             }
         }
         if (allowed.isEmpty()) {
-            request.deny();
             boolean blocked = false;
             for (String resource : request.getResources()) {
                 String permission = androidPermission(resource);
                 blocked |= permission != null && host.blocked(permission);
             }
-            host.mediaDenied(blocked ? "system_blocked" : "system_denied");
+            refuseMedia(request, blocked ? "system_blocked" : "system_denied");
         } else {
-            approvedMedia.addAll(allowed);
+            approveMedia(allowed);
             request.grant(allowed.toArray(new String[0]));
         }
     }
@@ -534,10 +590,15 @@ public final class VeyvoxActivity extends Activity {
         if (code != MEDIA_PERMISSION && code != AndroidPermissions.REQUEST) return;
         if (code == MEDIA_PERMISSION) mediaDialogOpen = false;
         host.permissionsChanged();
-        if (code != MEDIA_PERMISSION) return;
-        PermissionRequest request = pendingMedia;
-        pendingMedia = null;
-        if (request == null) return;
+        PermissionRequest request = code == MEDIA_PERMISSION ? pendingMedia : null;
+        if (request != null) {
+            pendingMedia = null;
+            answerMedia(request);
+        }
+        nextMedia();
+    }
+
+    private void answerMedia(PermissionRequest request) {
         if (web == null || !isActivePage(web) || !ServerAddress.matches(origin, request.getOrigin().toString())) {
             request.deny();
         } else {

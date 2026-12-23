@@ -128,8 +128,8 @@ adb shell input text android_preview
 find_node tap field true
 adb shell input text apk-test-only-password
 find_node tap text 'Log In'
-# The client offers notifications once; Android's own dialog must not show yet.
-find_node tap text 'Not now'
+# Notifications: Android's own dialog, once, and only after signing in.
+find_node tap resource com.android.permissioncontroller:id/permission_deny_button
 
 find_node check text 'Spaces'
 find_node tap contains 'android-smoke'
@@ -161,9 +161,18 @@ find_node tap confirm-file 'veyvox-preview.txt'
 find_node check web-file 'veyvox-preview.txt'
 find_node tap contains 'Device permissions check'
 find_node tap text 'Test camera and microphone'
-find_node tap resource android:id/button1
+# Android's dialogs are the only ones: they also answer for this server.
 find_node tap text 'While using the app'
 find_node tap text 'While using the app'
+find_node check text 'Camera and microphone captured'
+
+# Every permission was answered: a new launch asks for none of them again.
+adb shell am force-stop "$app"
+adb shell am start -W -n "$app/.VeyvoxActivity"
+find_node check text 'Spaces'
+find_node tap contains 'android-smoke'
+find_node tap contains 'Device permissions check'
+find_node tap text 'Test camera and microphone'
 find_node check text 'Camera and microphone captured'
 echo 'Confirmed real Veyvox mobile navigation, login, clipboard, chat, file selection and WebView device capture on Android'
 

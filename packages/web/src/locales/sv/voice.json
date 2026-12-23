@@ -418,6 +418,7 @@
     "loadingSources": "Letar efter skärmar och fönster…",
     "chooseTitle": "Välj vad du delar",
     "chooseHint": "Din webbläsare frågar vilken skärm, fönster eller flik du delar.",
+    "phoneHint": "Android ber dig bekräfta. Därefter ser alla i samtalet allt på din skärm, även aviseringar.",
     "chooseHintSystem": "Ditt system frågar vilken skärm eller fönster du delar.",
     "choose": "Välj",
     "chooseAgain": "Välj något annat",
@@ -498,6 +499,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Du delar din skärm",
     "quality": "Streamkvalitet",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Streamvolym",
@@ -570,6 +572,8 @@
     "retry": "Försök igen"
   },
   "camera": {
+    "front": "Fram",
+    "rear": "Bak",
     "auto": "Auto",
     "autoSystemDefault": "Auto (systemstandard)",
     "selected": "Vald kamera",

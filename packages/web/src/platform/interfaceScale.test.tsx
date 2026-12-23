@@ -35,6 +35,16 @@ afterEach(() => {
 
 describe('interface scale', () => {
   it.each([
+    ['a phone held sideways', 915, 412, true], ['a small phone held sideways', 780, 360, true],
+    ['a tablet', 1280, 800, false], ['a tablet upright', 800, 1280, false],
+  ])('fits the shell to %s', (_device, width, height, mobile) => {
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(Number(width));
+    vi.spyOn(window.screen, 'width', 'get').mockReturnValue(Number(width));
+    vi.spyOn(window.screen, 'height', 'get').mockReturnValue(Number(height));
+    expect(isMobileViewport()).toBe(mobile);
+  });
+
+  it.each([
     [390, 50, 'mobile'], [430, 50, 'mobile'], [599, 50, 'mobile'],
     [600, 50, 'desktop'], [600, 100, 'mobile'],
     [575, 75, 'mobile'], [576, 75, 'mobile'], [599, 75, 'mobile'], [600, 75, 'desktop'],

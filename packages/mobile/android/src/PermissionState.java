@@ -22,6 +22,15 @@ final class PermissionState {
     }
 
     /**
+     * Whether to ask about this server before giving it a camera or microphone
+     * Android already allows. Asked once per server, and never next to
+     * Android's own dialog, which the user answers for the server on screen.
+     */
+    static boolean asksAboutServer(boolean approvedBefore, boolean granted) {
+        return granted && !approvedBefore;
+    }
+
+    /**
      * Notifications can be off with the permission granted, and before
      * Android 13 there is no permission at all: only the settings help then.
      */

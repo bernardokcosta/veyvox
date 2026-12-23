@@ -418,6 +418,7 @@
     "loadingSources": "Ekranlar ve pencereler aranıyor…",
     "chooseTitle": "Neyi paylaşacağını seç",
     "chooseHint": "Tarayıcın hangi ekranı, pencereyi veya sekmeyi paylaşacağını soracak.",
+    "phoneHint": "Android onayını isteyecek. Ardından aramadaki herkes, bildirimler dahil ekranında görünen her şeyi görür.",
     "chooseHintSystem": "Sistemin hangi ekranı veya pencereyi paylaşacağını soracak.",
     "choose": "Seç",
     "chooseAgain": "Başka bir şey seç",
@@ -498,6 +499,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Ekranını paylaşıyorsun",
     "quality": "Yayın kalitesi",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Yayın ses düzeyi",
@@ -570,6 +572,8 @@
     "retry": "Yeniden dene"
   },
   "camera": {
+    "front": "Ön",
+    "rear": "Arka",
     "auto": "Otomatik",
     "autoSystemDefault": "Otomatik (sistem varsayılanı)",
     "selected": "Seçili kamera",

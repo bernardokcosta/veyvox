@@ -34,7 +34,6 @@
     "test": "Kirim uji coba",
     "testBody": "Notifikasi berfungsi.",
     "enable": "Aktifkan notifikasi",
-    "later": "Nanti saja",
     "deniedBlocked": "Android memblokir mikrofon atau kamera untuk Veyvox.",
     "deniedBusy": "Android tidak dapat meminta izin. Coba lagi."
   }

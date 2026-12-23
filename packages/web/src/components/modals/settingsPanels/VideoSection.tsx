@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Track } from 'livekit-client';
+import { Track, TrackEvent } from 'livekit-client';
 import { useVoiceStore, type CameraConfig } from '../../../stores/voiceStore';
 import type { CameraStreamingLimits } from '@veyvox/shared';
 import { DEFAULT_STREAMING_LIMITS, useSettingsStore } from '../../../stores/settingsStore';
 import { effectiveCameraConfig, resolveCameraLimits } from '../../../utils/camera';
+import { isCameraMirrored, openCameraPreview, usesCameraFacing } from '../../../utils/cameraSource';
+import { selectCameraFacing } from '../../../utils/voiceActions';
 import { RESOLUTION_LABELS, type Resolution } from '@veyvox/shared/src/constants';
 import { getActiveRoom } from '../../../hooks/useLiveKit';
 import { isElectron, getElectronAPI } from '../../../platform/platform';
+import { watchMediaPermission } from '../../../platform/mediaPermission';
 
 /**
  * Permission state machine for the Video section.
  *
- * - `unknown`     : initial mount, before `permissions.query` resolves.
+ * - `unknown`     : initial mount, before the permission state is known.
  * - `granted`     : permission granted; dropdown is populated; tile is dormant
  *                   until user clicks (or attaches to an in-call LK track).
  * - `prompt`      : permission not yet decided; dropdown hidden; CTA card shown.
@@ -20,7 +23,7 @@ import { isElectron, getElectronAPI } from '../../../platform/platform';
  * - `hard-blocked`: a "Try again" attempt failed with NotAllowedError → escalate
  *                   the banner to platform-specific recovery instructions.
  *
- * `permissions.query({ name: 'camera' })` is the ONLY mount-time camera API
+ * `watchMediaPermission('camera')` is the ONLY mount-time camera API
  * call. It does not light the LED on any platform. `getUserMedia` is fired
  * exclusively from explicit user gestures (dormant-tile click, prompt CTA,
  * "Try again" button).
@@ -81,9 +84,11 @@ function buildDisplayLabels(
 }
 
 export function VideoSection() {
-  const { t } = useTranslation(['settings', 'common']);
+  const { t } = useTranslation(['settings', 'common', 'voice']);
   const cameraDeviceId = useVoiceStore((s) => s.cameraDeviceId);
   const setCameraDeviceId = useVoiceStore((s) => s.setCameraDeviceId);
+  const cameraFacing = useVoiceStore((s) => s.cameraFacing);
+  const byFacing = usesCameraFacing();
   const isCameraOn = useVoiceStore((s) => s.isCameraOn);
   const cameraConfig = useVoiceStore((s) => s.cameraConfig);
   const setCameraConfig = useVoiceStore((s) => s.setCameraConfig);
@@ -172,63 +177,14 @@ export function VideoSection() {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [previewActive]);
 
-  // Mount-time permission probe via the Permissions API. This is the ONLY
-  // automatic camera-related call on mount. It is passive and does not light
-  // the LED. `'camera'` is not in the `PermissionName` union in lib.dom.d.ts
-  // but is supported in Chromium 64+ (every Electron version this project
-  // ships), Firefox 79+, Safari 16+. The `as PermissionName` cast is the
-  // standard escape hatch.
+  // The ONLY automatic camera-related call on mount. It is passive and does
+  // not light the LED.
   useEffect(() => {
     mountedRef.current = true;
-
-    let cancelled = false;
-    let status: PermissionStatus_API | null = null;
-    let onChange: (() => void) | null = null;
-
-    const apply = (state: PermissionState) => {
-      if (cancelled || !mountedRef.current) return;
-      if (state === 'granted') setPermState('granted');
-      else if (state === 'prompt') setPermState('prompt');
-      else setPermState('denied');
-    };
-
-    const run = async () => {
-      // Permissions API may be missing entirely (older Safari, locked-down
-      // environments). If so, we conservatively render the prompt-state CTA so
-      // the user can still grant permission via an explicit click — rather
-      // than firing getUserMedia behind their back.
-      if (!navigator.permissions || typeof navigator.permissions.query !== 'function') {
-        if (!cancelled && mountedRef.current) setPermState('prompt');
-        return;
-      }
-      try {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        const s = await navigator.permissions.query({ name: 'camera' as PermissionName });
-        status = s as PermissionStatus_API;
-        apply(s.state);
-        // Re-render if the user grants/revokes via OS or browser settings while
-        // the section is open.
-        onChange = () => apply(s.state);
-        s.addEventListener('change', onChange);
-      } catch {
-        // Some browsers/platforms throw on `name: 'camera'` (older Firefox).
-        // Fall back to the prompt CTA — never fire getUserMedia automatically.
-        if (!cancelled && mountedRef.current) setPermState('prompt');
-      }
-    };
-
-    run();
-
+    const stopWatching = watchMediaPermission('camera', setPermState);
     return () => {
-      cancelled = true;
       mountedRef.current = false;
-      if (status && onChange) {
-        try {
-          status.removeEventListener('change', onChange);
-        } catch {
-          // ignore — best-effort cleanup
-        }
-      }
+      stopWatching();
     };
   }, []);
 
@@ -289,8 +245,8 @@ export function VideoSection() {
     const camPub = Array.from(room.localParticipant.trackPublications.values()).find(
       (pub) => pub.source === Track.Source.Camera,
     );
-    const mst = camPub?.track?.mediaStreamTrack;
-    if (!mst || mst.readyState !== 'live') return;
+    const track = camPub?.track;
+    if (track?.mediaStreamTrack.readyState !== 'live') return;
 
     // If a pre-call preview is running, stop it cleanly — the in-call track
     // takes over the tile. The LK track's LED is already on for the call.
@@ -305,12 +261,18 @@ export function VideoSection() {
     // Wrap the LK MediaStreamTrack in a fresh MediaStream for srcObject.
     // This mirrors LiveKit's `track.attach()` internally; the wrapper does
     // not duplicate or take ownership of the track.
-    videoEl.srcObject = new MediaStream([mst]);
-    videoEl.play().catch(() => {});
-    setActiveDeviceId(mst.getSettings().deviceId ?? null);
+    const show = () => {
+      videoEl.srcObject = new MediaStream([track.mediaStreamTrack]);
+      videoEl.play().catch(() => {});
+      setActiveDeviceId(track.mediaStreamTrack.getSettings().deviceId ?? null);
+    };
+    show();
+    // Switching cameras swaps the capture behind the same track.
+    track.on(TrackEvent.Restarted, show);
     setPreviewError(null);
 
     return () => {
+      track.off(TrackEvent.Restarted, show);
       detachInCall();
     };
     // We intentionally exclude `previewActive` from deps — its only role here
@@ -334,9 +296,7 @@ export function VideoSection() {
 
     const start = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: cameraDeviceId ? { deviceId: { exact: cameraDeviceId } } : true,
-        });
+        const stream = await openCameraPreview();
         if (gen !== startGenRef.current || !mountedRef.current) {
           stream.getTracks().forEach((t) => t.stop());
           return;
@@ -368,7 +328,7 @@ export function VideoSection() {
       // Bumping gen invalidates the in-flight start; actual track stop happens
       // when the user clicks Stop preview or via the unmount cleanup below.
     };
-  }, [cameraDeviceId, previewActive, isCameraOn, permState]);
+  }, [cameraDeviceId, cameraFacing, previewActive, isCameraOn, permState]);
 
   // Component-unmount cleanup: stop any live preview stream so the LED goes off
   // when the modal closes / settings tab changes / route changes.
@@ -394,9 +354,7 @@ export function VideoSection() {
     setPreviewActive(true);
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: cameraDeviceId ? { deviceId: { exact: cameraDeviceId } } : true,
-      });
+      const stream = await openCameraPreview();
       if (gen !== startGenRef.current || !mountedRef.current) {
         stream.getTracks().forEach((t) => t.stop());
         return;
@@ -547,8 +505,8 @@ export function VideoSection() {
             muted
             playsInline
             autoPlay
-            className={`w-full h-full object-cover ${isDormant ? 'invisible' : ''}`}
-            style={{ transform: 'scaleX(-1)' }}
+            className={`absolute inset-0 w-full h-full object-cover ${isDormant ? 'invisible' : ''}`}
+            style={isCameraMirrored(cameraFacing) ? { transform: 'scaleX(-1)' } : undefined}
           />
           {isDormant && (
             <button
@@ -590,7 +548,23 @@ export function VideoSection() {
           )}
         </div>
         <div className="text-[13px] font-medium text-txt-primary mb-1.5">{t('voice.video.camera.label')}</div>
-        <div ref={dropdownRef}>
+        {byFacing ? (
+          <div className="grid grid-cols-2 gap-1.5">
+            {(['user', 'environment'] as const).map((facing) => (
+              <button
+                key={facing}
+                type="button"
+                onClick={() => { void selectCameraFacing(facing); }}
+                aria-pressed={cameraFacing === facing}
+                className={`min-h-[44px] px-3 rounded-lg text-[13px] font-medium transition-colors ${
+                  cameraFacing === facing ? 'bg-accent-primary text-white' : 'bg-surface-base text-txt-secondary'
+                }`}
+              >
+                {t(facing === 'user' ? 'voice:camera.front' : 'voice:camera.rear')}
+              </button>
+            ))}
+          </div>
+        ) : <div ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setListOpen((v) => !v)}
@@ -624,8 +598,8 @@ export function VideoSection() {
               ))}
             </div>
           )}
-        </div>
-        {cameraDeviceId === null &&
+        </div>}
+        {!byFacing && cameraDeviceId === null &&
           activeDeviceId &&
           (previewActive || isCameraOn) &&
           (() => {
@@ -784,4 +758,3 @@ function DropdownItem({ label, active, onClick }: DropdownItemProps) {
 // Local alias for the runtime PermissionStatus event-target. The lib.dom name
 // `PermissionStatus` clashes with our internal state-machine type name above,
 // so we alias it here at the bottom for the listener-cleanup branch.
-type PermissionStatus_API = globalThis.PermissionStatus;

@@ -415,6 +415,7 @@
     "loadingSources": "화면과 창을 찾는 중…",
     "chooseTitle": "공유할 내용 선택",
     "chooseHint": "어떤 화면, 창, 탭을 공유할지 브라우저가 묻습니다.",
+    "phoneHint": "Android에서 확인을 요청합니다. 그 후 통화 중인 모든 사람이 알림을 포함해 화면에 표시되는 모든 것을 보게 됩니다.",
     "chooseHintSystem": "어떤 화면이나 창을 공유할지 시스템이 묻습니다.",
     "choose": "선택",
     "chooseAgain": "다른 것 선택",
@@ -495,6 +496,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "화면을 공유하고 있습니다",
     "quality": "스트림 품질",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "스트림 볼륨",
@@ -565,6 +567,8 @@
     "retry": "다시 시도"
   },
   "camera": {
+    "front": "전면",
+    "rear": "후면",
     "auto": "자동",
     "autoSystemDefault": "자동 (시스템 기본값)",
     "selected": "선택된 카메라",

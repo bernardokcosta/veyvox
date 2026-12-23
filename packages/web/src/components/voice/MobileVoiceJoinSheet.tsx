@@ -1,4 +1,3 @@
-import { layoutRect, layoutPixels } from '../../platform/interfaceScale';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation, Trans } from 'react-i18next';
@@ -6,7 +5,12 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useDragToClose } from '../../hooks/useDragToClose';
 import { VoiceUserRow } from './VoiceUserRow';
+import { CameraSwitchIcon } from './CameraSwitchIcon';
+import { useBackLayer } from '../../hooks/useBackLayer';
+import { useCameraSwitch } from '../../hooks/useCameraSwitch';
+import { describeCameraProblem, isCameraMirrored, openCameraPreview } from '../../utils/cameraSource';
 import { isPermissionMutedIn, isVoiceFlagIn } from '../../utils/permissionMute';
+import { watchMediaPermission } from '../../platform/mediaPermission';
 
 /**
  * Permission state for the in-sheet camera preview. Mirrors the smaller
@@ -15,10 +19,6 @@ import { isPermissionMutedIn, isVoiceFlagIn } from '../../utils/permissionMute';
  * voice without preview).
  */
 type CameraPermState = 'unknown' | 'granted' | 'prompt' | 'denied';
-
-function errorName(err: unknown): string {
-  return err instanceof Error ? err.name : '';
-}
 
 interface MobileVoiceJoinSheetProps {
   channelId: string;
@@ -47,7 +47,7 @@ export function MobileVoiceJoinSheet({
   const permissionMutedUserIds = useVoiceStore((s) => s.permissionMutedUserIds);
   const speakingUserIds = useVoiceStore((s) => s.speakingUserIds);
   const cameraDeviceId = useVoiceStore((s) => s.cameraDeviceId);
-  const setCameraDeviceId = useVoiceStore((s) => s.setCameraDeviceId);
+  const cameraFacing = useVoiceStore((s) => s.cameraFacing);
 
   const members = useSpaceStore((s) => s.members);
   const channels = useSpaceStore((s) => s.channels);
@@ -55,29 +55,25 @@ export function MobileVoiceJoinSheet({
   // ── Camera preview state (pre-join) ─────────────────────────────────────
   // Mirrors `VideoSection.tsx`'s explicit-gesture pattern. We never fire
   // getUserMedia on mount — only on user-tap of the "Enable preview" CTA or
-  // dropdown re-select while preview is already active. The preview is hard-
+  // switching cameras while the preview is already active. The preview is hard-
   // bound to the sheet lifecycle: closing the sheet (any path: backdrop tap,
   // close button, Join, channel-switch) stops the stream and releases the LED.
   const [permState, setPermState] = useState<CameraPermState>('unknown');
   const [previewActive, setPreviewActive] = useState(false);
+  const [previewLive, setPreviewLive] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
-  const [cameraDevices, setCameraDevices] = useState<MediaDeviceInfo[]>([]);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const { canSwitch, switchCamera } = useCameraSwitch(previewLive);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
   const previewStreamRef = useRef<MediaStream | null>(null);
   const startGenRef = useRef(0);
   const mountedRef = useRef(true);
-  const pickerAnchorRef = useRef<HTMLDivElement>(null);
-  // Portaled-popup ref. The popup is rendered into document.body to escape the
-  // sheet's `aspect-video overflow-hidden` parent (which clipped the top of the
-  // list when the device list was long). Click-outside checks both the anchor
-  // and this portaled popup so taps on list items don't dismiss it.
-  const pickerPopupRef = useRef<HTMLDivElement>(null);
-  const [pickerPopupRect, setPickerPopupRect] = useState<{ left: number; bottom: number } | null>(null);
+
+  useBackLayer(true, onClose);
 
   // Stop the active preview stream (releases the camera LED). macOS holds the
   // LED on for ~2s after release (hardware debounce).
   const stopPreview = useCallback(() => {
+    setPreviewLive(false);
     if (previewStreamRef.current) {
       previewStreamRef.current.getTracks().forEach((t) => t.stop());
       previewStreamRef.current = null;
@@ -97,88 +93,15 @@ export function MobileVoiceJoinSheet({
     });
   }, []);
 
-  // Mount-time camera permission probe. `permissions.query` does not light the
-  // LED; getUserMedia is gated behind explicit user gestures only. If the
-  // Permissions API is missing or rejects 'camera', we fall back to `prompt`
-  // so the user can still trigger the preview manually.
+  // Passive: getUserMedia is gated behind explicit user gestures only.
   useEffect(() => {
     mountedRef.current = true;
-    let cancelled = false;
-    let status: PermissionStatus | null = null;
-    let onChange: (() => void) | null = null;
-
-    const apply = (state: PermissionState) => {
-      if (cancelled || !mountedRef.current) return;
-      if (state === 'granted') setPermState('granted');
-      else if (state === 'prompt') setPermState('prompt');
-      else setPermState('denied');
-    };
-
-    const run = async () => {
-      if (!navigator.permissions || typeof navigator.permissions.query !== 'function') {
-        if (!cancelled && mountedRef.current) setPermState('prompt');
-        return;
-      }
-      try {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        const s = await navigator.permissions.query({ name: 'camera' as PermissionName });
-        status = s;
-        apply(s.state);
-        onChange = () => apply(s.state);
-        s.addEventListener('change', onChange);
-      } catch {
-        if (!cancelled && mountedRef.current) setPermState('prompt');
-      }
-    };
-
-    run();
+    const stopWatching = watchMediaPermission('camera', setPermState);
     return () => {
-      cancelled = true;
       mountedRef.current = false;
-      if (status && onChange) {
-        try {
-          status.removeEventListener('change', onChange);
-        } catch {
-          // best-effort cleanup
-        }
-      }
+      stopWatching();
     };
   }, []);
-
-  // Enumerate cameras when permission is granted; refresh on devicechange.
-  // Passive — does not light the LED.
-  useEffect(() => {
-    if (permState !== 'granted') return;
-
-    let cancelled = false;
-    const enumerate = async () => {
-      try {
-        const all = await navigator.mediaDevices.enumerateDevices();
-        if (cancelled) return;
-        const seen = new Set<string>();
-        const cams: MediaDeviceInfo[] = [];
-        for (const d of all) {
-          if (d.kind !== 'videoinput') continue;
-          if (seen.has(d.deviceId)) continue;
-          seen.add(d.deviceId);
-          cams.push(d);
-        }
-        setCameraDevices(cams);
-      } catch {
-        if (!cancelled) setCameraDevices([]);
-      }
-    };
-
-    enumerate();
-    const onChange = () => {
-      enumerate();
-    };
-    navigator.mediaDevices.addEventListener('devicechange', onChange);
-    return () => {
-      cancelled = true;
-      navigator.mediaDevices.removeEventListener('devicechange', onChange);
-    };
-  }, [permState]);
 
   // Hard cleanup: when the sheet unmounts (any close path), stop the stream
   // and release the camera. This is the single source of truth for "camera
@@ -205,103 +128,46 @@ export function MobileVoiceJoinSheet({
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [previewActive, stopPreview]);
 
-  // Camera-device picker click-outside (mousedown + touchstart).
-  // Both the anchor (in-tile button) AND the portaled popup are excluded — the
-  // popup is rendered into document.body to escape the sheet's overflow-hidden
-  // parent, so it isn't a DOM descendant of the anchor.
-  useEffect(() => {
-    if (!pickerOpen) return;
-    const onPointerDown = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as Node;
-      const inAnchor = pickerAnchorRef.current?.contains(target) ?? false;
-      const inPopup = pickerPopupRef.current?.contains(target) ?? false;
-      if (!inAnchor && !inPopup) setPickerOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('touchstart', onPointerDown, { passive: true });
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('touchstart', onPointerDown);
-    };
-  }, [pickerOpen]);
-
-  // When the picker opens, capture the anchor's screen position so we can
-  // portal the popup to document.body just above it. Using `bottom` keeps the
-  // popup pinned to the top of the anchor's frame (so it expands upward and
-  // is naturally constrained by `max-height + overflow-y-auto`).
-  useEffect(() => {
-    if (!pickerOpen) {
-      setPickerPopupRect(null);
-      return;
-    }
-    const anchorBtn = pickerAnchorRef.current?.querySelector('button');
-    if (!anchorBtn) return;
-    const update = () => {
-      const r = layoutRect(anchorBtn.getBoundingClientRect());
-      setPickerPopupRect({
-        left: r.left,
-        // distance from viewport bottom to anchor top, plus a small gap
-        bottom: layoutPixels(window.innerHeight) - r.top + 4,
-      });
-    };
-    update();
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, true);
-    return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update, true);
-    };
-  }, [pickerOpen]);
-
-  // When the user changes camera selection while preview is running, swap.
-  useEffect(() => {
-    if (permState !== 'granted') return;
-    if (!previewActive) return;
-
+  // Every preview goes through here: the tap that starts it, a retry and a
+  // switch to the other camera. The latest call wins.
+  const openPreview = useCallback(async () => {
     const gen = ++startGenRef.current;
     stopPreview();
-
-    const start = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: cameraDeviceId ? { deviceId: { exact: cameraDeviceId } } : true,
-        });
-        if (gen !== startGenRef.current || !mountedRef.current) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        previewStreamRef.current = stream;
-        const videoEl = previewVideoRef.current;
-        if (videoEl) {
-          // iOS Safari: srcObject + autoPlay + muted + playsInline. The video
-          // element below sets `autoPlay playsInline muted`, so this play() is
-          // redundant on most browsers — but it makes Chrome desktop happy and
-          // doesn't hurt iOS. (Captured in handoff Known Traps.)
-          videoEl.srcObject = stream;
-          videoEl.play().catch(() => {});
-        }
-        setPreviewError(null);
-      } catch (err) {
-        if (gen !== startGenRef.current || !mountedRef.current) return;
-        const name = errorName(err);
-        if (name === 'NotAllowedError') {
-          setPermState('denied');
-          setPreviewActive(false);
-        } else if (name === 'NotReadableError') {
-          setPreviewError(t('voice:joinSheet.previewError.inUse'));
-        } else if (name === 'OverconstrainedError') {
-          setPreviewError(t('voice:joinSheet.previewError.unavailable'));
-        } else if (name === 'NotFoundError') {
-          setPreviewError(t('voice:joinSheet.previewError.notFound'));
-        } else {
-          setPreviewError(t('voice:joinSheet.previewError.failed'));
-        }
+    setPreviewError(null);
+    setPreviewActive(true);
+    try {
+      const stream = await openCameraPreview();
+      if (gen !== startGenRef.current || !mountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
       }
-    };
+      previewStreamRef.current = stream;
+      const videoEl = previewVideoRef.current;
+      if (videoEl) {
+        videoEl.srcObject = stream;
+        videoEl.play().catch(() => {});
+      }
+      setPreviewLive(true);
+      setPermState('granted');
+    } catch (err) {
+      if (gen !== startGenRef.current || !mountedRef.current) return;
+      const problem = describeCameraProblem(err);
+      if (problem === 'denied') {
+        setPermState('denied');
+        setPreviewActive(false);
+      } else {
+        setPreviewError(t(`voice:joinSheet.previewError.${problem}`));
+      }
+    }
+  }, [stopPreview, t]);
 
-    start();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cameraDeviceId, previewActive, permState]);
+  const shownCameraRef = useRef({ cameraDeviceId, cameraFacing });
+  useEffect(() => {
+    const shown = shownCameraRef.current;
+    shownCameraRef.current = { cameraDeviceId, cameraFacing };
+    if (shown.cameraDeviceId === cameraDeviceId && shown.cameraFacing === cameraFacing) return;
+    if (previewActive) void openPreview();
+  }, [cameraDeviceId, cameraFacing, previewActive, openPreview]);
 
   const userIds = useMemo(() => voiceUsers.get(channelId) || [], [voiceUsers, channelId]);
 
@@ -337,62 +203,12 @@ export function MobileVoiceJoinSheet({
     hasInteracted,
   } = useDragToClose({ onClose });
 
-  // Explicit user gesture: open getUserMedia for the selected camera.
-  const startPreviewFromUser = useCallback(async () => {
-    setPreviewError(null);
-    const gen = ++startGenRef.current;
-    stopPreview();
-    setPreviewActive(true);
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: cameraDeviceId ? { deviceId: { exact: cameraDeviceId } } : true,
-      });
-      if (gen !== startGenRef.current || !mountedRef.current) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      previewStreamRef.current = stream;
-      const videoEl = previewVideoRef.current;
-      if (videoEl) {
-        videoEl.srcObject = stream;
-        videoEl.play().catch(() => {});
-      }
-      if (mountedRef.current) {
-        setPermState((prev) => (prev === 'prompt' || prev === 'denied' ? 'granted' : prev));
-      }
-    } catch (err) {
-      if (gen !== startGenRef.current || !mountedRef.current) return;
-      const name = errorName(err);
-      if (name === 'NotAllowedError') {
-        setPermState('denied');
-        setPreviewActive(false);
-      } else if (name === 'NotReadableError') {
-        setPreviewError(t('voice:joinSheet.previewError.inUse'));
-      } else if (name === 'OverconstrainedError') {
-        setPreviewError(t('voice:joinSheet.previewError.unavailable'));
-      } else if (name === 'NotFoundError') {
-        setPreviewError(t('voice:joinSheet.previewError.notFound'));
-      } else {
-        setPreviewError(t('voice:joinSheet.previewError.failed'));
-      }
-    }
-  }, [cameraDeviceId, stopPreview, t]);
-
   const stopPreviewFromUser = useCallback(() => {
     startGenRef.current += 1;
     stopPreview();
     setPreviewActive(false);
     setPreviewError(null);
   }, [stopPreview]);
-
-  // Derived: do we have multiple cameras to expose a picker for?
-  const showCameraPicker = permState === 'granted' && cameraDevices.length > 1;
-  const selectedCameraLabel = useMemo(() => {
-    if (cameraDeviceId === null) return t('voice:camera.auto');
-    const d = cameraDevices.find((c) => c.deviceId === cameraDeviceId);
-    return d?.label || t('voice:camera.selected');
-  }, [cameraDeviceId, cameraDevices, t]);
 
   return createPortal(
     <>
@@ -455,15 +271,15 @@ export function MobileVoiceJoinSheet({
               muted
               playsInline
               autoPlay
-              className={`w-full h-full object-cover ${previewActive && !previewError ? '' : 'invisible'}`}
-              style={{ transform: 'scaleX(-1)' }}
+              className={`absolute inset-0 w-full h-full object-cover ${previewActive && !previewError ? '' : 'invisible'}`}
+              style={isCameraMirrored(cameraFacing) ? { transform: 'scaleX(-1)' } : undefined}
             />
 
             {/* Dormant / prompt state — tap to enable */}
             {!previewActive && !previewError && permState !== 'denied' && (
               <button
                 type="button"
-                onClick={startPreviewFromUser}
+                onClick={() => { void openPreview(); }}
                 className="absolute inset-0 flex flex-col items-center justify-center text-txt-tertiary active:bg-white/[0.03] transition-colors"
                 aria-label={t('voice:joinSheet.enablePreview')}
               >
@@ -482,7 +298,7 @@ export function MobileVoiceJoinSheet({
                 <span className="text-xs">{t('voice:joinSheet.cameraDenied')}</span>
                 <button
                   type="button"
-                  onClick={startPreviewFromUser}
+                  onClick={() => { void openPreview(); }}
                   className="text-[11px] px-3 py-1.5 rounded-md bg-surface-elevated text-txt-secondary"
                 >
                   {t('common:actions.tryAgain')}
@@ -496,7 +312,7 @@ export function MobileVoiceJoinSheet({
                 <span className="text-xs">{previewError}</span>
                 <button
                   type="button"
-                  onClick={startPreviewFromUser}
+                  onClick={() => { void openPreview(); }}
                   className="text-[11px] px-3 py-1.5 rounded-md bg-surface-elevated text-txt-secondary"
                 >
                   {t('common:actions.tryAgain')}
@@ -509,29 +325,21 @@ export function MobileVoiceJoinSheet({
               <button
                 type="button"
                 onClick={stopPreviewFromUser}
-                className="absolute top-2 right-2 rounded-md bg-black/60 text-white/90 text-[11px] px-2.5 py-1.5"
+                className="absolute top-2 right-2 min-h-[40px] rounded-full bg-black/60 text-white/90 text-xs px-3.5"
               >
                 {t('voice:joinSheet.stopPreview')}
               </button>
             )}
 
-            {/* Camera picker — only when permission granted AND multiple cameras.
-                The trigger sits inside the `aspect-video overflow-hidden` tile;
-                the popup portals to document.body so it can extend above the
-                tile when the device list is long. */}
-            {showCameraPicker && (
-              <div ref={pickerAnchorRef} className="absolute bottom-2 left-2">
-                <button
-                  type="button"
-                  onClick={() => setPickerOpen((v) => !v)}
-                  className="rounded-md bg-black/60 text-white/90 text-[11px] px-2.5 py-1.5 flex items-center gap-1 max-w-[160px]"
-                >
-                  <span className="truncate">{selectedCameraLabel}</span>
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" className={`flex-shrink-0 transition-transform ${pickerOpen ? 'rotate-180' : ''}`}>
-                    <path d="M7 10l5 5 5-5z" />
-                  </svg>
-                </button>
-              </div>
+            {previewActive && canSwitch && (
+              <button
+                type="button"
+                onClick={switchCamera}
+                aria-label={t('voice:camera.switch')}
+                className="absolute bottom-2 right-2 w-12 h-12 rounded-full bg-black/60 text-white flex items-center justify-center active:scale-95 transition-transform"
+              >
+                <CameraSwitchIcon className="w-6 h-6" />
+              </button>
             )}
           </div>
         </div>
@@ -632,58 +440,6 @@ export function MobileVoiceJoinSheet({
         </div>
       </div>
 
-      {/* Camera picker popup — portaled to document.body so it escapes the
-          sheet's `aspect-video overflow-hidden` tile. Anchored to the trigger
-          button via getBoundingClientRect (captured in the open effect above).
-          `max-h` + `overflow-y-auto` + iOS scroll momentum keeps the list
-          reachable even with many cameras; using `bottom` (not `top`) makes
-          the popup expand upward from the anchor. */}
-      {showCameraPicker && pickerOpen && pickerPopupRect && (
-        <div
-          ref={pickerPopupRef}
-          className="fixed z-[60] rounded-md bg-surface-elevated border border-border-hard py-1 shadow-lg overflow-y-auto"
-          style={{
-            left: pickerPopupRect.left,
-            bottom: pickerPopupRect.bottom,
-            minWidth: 160,
-            maxWidth: 240,
-            // Cap to leave room above the safe area / sheet header. Combined with
-            // overflow-y-auto this guarantees every entry stays reachable
-            // regardless of device count.
-            maxHeight: 'min(calc(50*var(--app-vh)), 320px)',
-            // iOS Safari scroll momentum
-            WebkitOverflowScrolling: 'touch',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setCameraDeviceId(null);
-              setPickerOpen(false);
-            }}
-            className={`w-full text-left px-3 py-2 text-[12px] truncate ${
-              cameraDeviceId === null ? 'text-txt-primary' : 'text-txt-secondary'
-            } active:bg-interactive-hover`}
-          >
-            {t('voice:camera.autoSystemDefault')}
-          </button>
-          {cameraDevices.map((d, i) => (
-            <button
-              key={d.deviceId}
-              type="button"
-              onClick={() => {
-                setCameraDeviceId(d.deviceId);
-                setPickerOpen(false);
-              }}
-              className={`w-full text-left px-3 py-2 text-[12px] truncate ${
-                cameraDeviceId === d.deviceId ? 'text-txt-primary' : 'text-txt-secondary'
-              } active:bg-interactive-hover`}
-            >
-              {d.label || t('voice:camera.fallbackName', { index: i + 1 })}
-            </button>
-          ))}
-        </div>
-      )}
     </>,
     document.body,
   );

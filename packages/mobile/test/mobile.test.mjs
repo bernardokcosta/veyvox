@@ -51,6 +51,15 @@ test('Android permissions are asked for by a request, never at launch', () => {
   assert.doesNotMatch(launch, /requestPermissions|permissions\.request/);
 });
 
+test('an approved camera or microphone is remembered, and requests wait their turn', () => {
+  const activity = read('android/src/VeyvoxActivity.java');
+  assert.match(activity, /getSharedPreferences\(APPROVED_MEDIA, MODE_PRIVATE\)\.edit\(\)\.putStringSet\(origin, approved\)/);
+  assert.match(activity, /PermissionState\.asksAboutServer\(approved\.contains\(resource\), granted\)/);
+  assert.match(activity, /waitingMedia\.add\(request\);\s*nextMedia\(\);/);
+  const refuse = activity.slice(activity.indexOf('private void refuseMedia('), activity.indexOf('private void answerMedia('));
+  assert.match(refuse, /waitingMedia\.remove\(waiting\)\) waiting\.deny\(\)/);
+});
+
 test('another app cannot answer a call by starting the exported Activity', () => {
   const host = read('android/src/AndroidHost.java');
   assert.match(host, /AlertNotifications\.ACCEPT_TOKEN\.equals\(accept\)/);
@@ -75,4 +84,8 @@ test('Android screen sharing declares mediaProjection foreground service and API
   assert.match(bridge, /ServerAddress\.isSecureMediaOrigin\(origin\)/);
   assert.ok(service.indexOf('startForeground(') < service.indexOf('getMediaProjection('));
   assert.ok(service.indexOf('registerCallback(') < service.indexOf('createVirtualDisplay('));
+  // Android 14 refuses a second createVirtualDisplay: a turned phone resizes the one it has.
+  assert.equal(service.match(/createVirtualDisplay\(/g)?.length, 1);
+  assert.match(service, /display\.resize\(captureWidth, captureHeight, dpi\)/);
+  assert.match(service, /displays\.unregisterDisplayListener\(displayListener\)/);
 });

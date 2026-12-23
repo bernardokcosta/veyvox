@@ -36,6 +36,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Chromium before 108 has no dvh. Without this every height built on it is
+   dropped; the WebView is resized for the keyboard, so vh is the same there. */
+@supports not (height: 1dvh) {
+  :root {
+    --app-dvh: var(--app-vh) !important;
+  }
+}
+
 @layer base {
   :root {
     --interface-scale: 1;
@@ -781,3 +789,28 @@
 /* ── Electron window drag regions ── */
 .titlebar-drag { -webkit-app-region: drag; }
 .titlebar-no-drag { -webkit-app-region: no-drag; }
+
+/* Chromium before 76 blurs nothing behind an element, so glass there is plain
+   see-through: use the solid surfaces of prefers-reduced-transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strip,
+  .glass-bubble,
+  .glass-modal::before,
+  .drop-scrim {
+    background: rgb(var(--bg-channel));
+  }
+  .glass-pill {
+    background: rgb(var(--bg-elevated));
+  }
+}
+
+/* The same engines shrink an absolutely placed button to its content instead
+   of filling the box it is pinned to. */
+@supports not (inset: 0) {
+  button.absolute.inset-0,
+  button.fixed.inset-0 {
+    width: 100%;
+    height: 100%;
+  }
+}

@@ -421,6 +421,7 @@
     "loadingSources": "Recherche d’écrans et de fenêtres…",
     "chooseTitle": "Choisis quoi partager",
     "chooseHint": "Ton navigateur te demandera quel écran, fenêtre ou onglet partager.",
+    "phoneHint": "Android te demandera de confirmer. Ensuite, tout le monde dans l’appel verra tout ce qui s’affiche sur ton écran, y compris les notifications.",
     "chooseHintSystem": "Ton système te demandera quel écran ou fenêtre partager.",
     "choose": "Choisir",
     "chooseAgain": "Choisir autre chose",
@@ -501,6 +502,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Tu partages ton écran",
     "quality": "Qualité de diffusion",
     "qualityValue": "{{height}}p {{fps}} i/s",
     "volume": "Volume de diffusion",
@@ -575,6 +577,8 @@
     "retry": "Réessayer"
   },
   "camera": {
+    "front": "Avant",
+    "rear": "Arrière",
     "auto": "Automatique",
     "autoSystemDefault": "Automatique (défaut du système)",
     "selected": "Caméra sélectionnée",

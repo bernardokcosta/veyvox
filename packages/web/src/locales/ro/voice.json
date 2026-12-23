@@ -421,6 +421,7 @@
     "loadingSources": "Se caută ecrane și ferestre…",
     "chooseTitle": "Alege ce partajezi",
     "chooseHint": "Browserul tău va întreba ce ecran, fereastră sau filă să partajezi.",
+    "phoneHint": "Android îți va cere confirmarea. După aceea, toți cei din apel văd tot ce apare pe ecranul tău, inclusiv notificările.",
     "chooseHintSystem": "Sistemul tău va întreba ce ecran sau fereastră să partajezi.",
     "choose": "Alege",
     "chooseAgain": "Alege altceva",
@@ -501,6 +502,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Îți partajezi ecranul",
     "quality": "Calitatea transmisiei",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Volumul transmisiei",
@@ -575,6 +577,8 @@
     "retry": "Reîncearcă"
   },
   "camera": {
+    "front": "Frontală",
+    "rear": "Spate",
     "auto": "Automat",
     "autoSystemDefault": "Automat (implicitul sistemului)",
     "selected": "Camera selectată",

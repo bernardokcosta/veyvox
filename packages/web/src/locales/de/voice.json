@@ -418,6 +418,7 @@
     "loadingSources": "Bildschirme und Fenster werden gesucht …",
     "chooseTitle": "Wähle, was du teilen möchtest",
     "chooseHint": "Dein Browser fragt dich, welchen Bildschirm, welches Fenster oder welchen Tab du teilen möchtest.",
+    "phoneHint": "Android bittet dich um Bestätigung. Danach sehen alle im Anruf alles auf deinem Bildschirm, auch Benachrichtigungen.",
     "chooseHintSystem": "Dein System fragt dich, welchen Bildschirm oder welches Fenster du teilen möchtest.",
     "choose": "Auswählen",
     "chooseAgain": "Etwas anderes auswählen",
@@ -498,6 +499,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Du teilst deinen Bildschirm",
     "quality": "Stream-Qualität",
     "qualityValue": "{{height}}p {{fps}} fps",
     "volume": "Stream-Lautstärke",
@@ -570,6 +572,8 @@
     "retry": "Erneut versuchen"
   },
   "camera": {
+    "front": "Vorne",
+    "rear": "Hinten",
     "auto": "Auto",
     "autoSystemDefault": "Auto (Systemstandard)",
     "selected": "Ausgewählte Kamera",

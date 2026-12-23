@@ -5,6 +5,22 @@ System WebView. Its chat, spaces, DMs, settings, games and call controls
 are the same `MobileShell` used by a mobile browser. The server chooses
 the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
 
+## Supported Android versions
+
+The APK installs on Android 9 and later. Android 10 to 17 is the range every
+change has to work on; the two ends are what to test. The web client runs in
+the phone's System WebView, which can be as old as Chromium 74 (the one Android
+10 shipped with):
+
+- `build.target` in `packages/web/vite.config.ts` lowers the syntax, audio
+  worklets included. A script served as a file, past the build, is not lowered:
+  import it through a `*.worklet.ts?worker&url` module instead.
+- `platform/legacyEngine.ts` adds the missing APIs before anything else runs.
+- The `legacyEngine` plugin in `tailwind.config.js` replaces flex `gap`,
+  `aspect-ratio` and `inset` where they are missing. It spaces elements only: a
+  text label beside an icon goes in its own `<span>`.
+- `globals.css` makes glass opaque where `backdrop-filter` is missing.
+
 ## Native shell
 
 - `packages/mobile/android/src/VeyvoxActivity.java` owns WebView lifecycle,
@@ -62,6 +78,12 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   `STREAM`/AFK/stop lifecycle. When the bridge is unavailable (older APK or
   insecure HTTP), the web client disables Android screen sharing with a clear
   reason instead of falling back to `getDisplayMedia`.
+- The capture is at most 1920 px on its longer side, 1280 px before Android 12.
+  `ScreenShareService` measures the real display and follows rotation and
+  folding by resizing the same virtual display; the canvas takes the shape of
+  each frame. A frame that comes too soon for the frame rate is sent when its
+  turn comes, so a screen that stops moving is never left on an old picture.
+  From Android 14 the system dialog offers the entire screen first.
 - `AndroidHost.java` gives the same top-level page a `host.v1` port
   (`platform/androidHost.ts`) for everything else Android has to do for the
   client. It follows the rules of the other ports: selected origin only, every
@@ -141,11 +163,29 @@ running.
 
 ## Permissions
 
-Nothing is asked for at launch. The microphone and the camera are requested on
-first use. Notifications are offered once per device after signing in
-(`AndroidNotificationPrompt`), never during a call, and Android's dialog opens
-only on a yes. Bluetooth, needed for a headset from Android 12 on, is requested
-in Settings, Android.
+Nothing is asked for at launch, and each permission is asked for once.
+
+- **Microphone and camera** are requested on first use. Android's own dialog is
+  the only one then: its answer also approves the selected server. Approvals are
+  kept per server and per device kind (`approved-media` preferences), so later
+  launches ask nothing. The app's own question appears only for another server,
+  when Android already allows the device (`PermissionState.asksAboutServer`).
+- Requests that arrive together, such as camera and microphone on joining, wait
+  in a queue of eight and are answered one at a time. A refusal also answers the
+  waiting requests for the same thing.
+- After a refused microphone, joining a call does not ask again: the user joins
+  as a listener, and the "Allow microphone" banner asks when tapped.
+- **Notifications** are requested once per device after signing in
+  (`AndroidNotificationPrompt`), never during a call, with Android's dialog only.
+- **Bluetooth**, needed for a headset from Android 12 on, is requested in
+  Settings, Android.
+- **Screen capture** is the exception: Android requires consent for every share
+  and gives apps no way to keep it.
+
+In this WebView the Permissions API always answers `prompt`. The web client reads
+the state through `platform/mediaPermission.ts`, which asks the shell.
+
+"Only this time" in Android's dialog ends with the session, so Android asks again.
 
 That page (`AndroidPanel`) shows each state, sends a test notification and opens
 the Android settings, the only way back once Android stops showing its dialog.

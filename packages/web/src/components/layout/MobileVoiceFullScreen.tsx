@@ -1,12 +1,11 @@
-import { layoutRect, layoutPixels } from '../../platform/interfaceScale';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../stores/uiStore';
 import { goBackMobile } from '../../utils/mobileHistory';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useGameStore } from '../../stores/gameStore';
+import { useCameraSwitch } from '../../hooks/useCameraSwitch';
 import { useActiveDmCall } from '../../hooks/useActiveDmCall';
 import {
   handleCameraAction,
@@ -20,9 +19,13 @@ import { ConnectionInfoPopover } from '../voice/ConnectionInfoPopover';
 import { SoundboardButton } from '../voice/SoundboardButton';
 import { GamesButton } from '../games/GamesButton';
 import { deriveGridTiles } from '../../hooks/useLiveKit';
+import { CameraSwitchIcon } from '../voice/CameraSwitchIcon';
 import { VideoOnlyToggle } from '../voice/VideoOnlyToggle';
 import { requestMicPermission } from '../../utils/voice';
 import { isAfkVoiceChannel } from '../../utils/afkMove';
+
+/** Seven of these share one row, also on a 320 px wide phone. */
+const CONTROL = 'min-w-0 flex-1 max-w-[44px] h-11 rounded-full flex items-center justify-center transition-colors';
 
 /**
  * Full-screen mobile voice/video call view.
@@ -65,125 +68,9 @@ export function MobileVoiceFullScreen() {
 
   const { title: dmCallTitle } = useActiveDmCall();
 
-  const cameraDeviceId = useVoiceStore((s) => s.cameraDeviceId);
-  const setCameraDeviceId = useVoiceStore((s) => s.setCameraDeviceId);
   const micPermissionDenied = useVoiceStore((s) => s.micPermissionDenied);
 
-  // ── In-call camera switcher ───────────────────────────────────────────────
-  // On mobile, users typically have a front+back camera and need to flip
-  // mid-call. Desktop exposes per-device selection in user settings, but
-  // navigating away from the call screen mid-call breaks the flow.
-  //
-  // Mechanism: `setCameraDeviceId(deviceId)` writes to voiceStore; the
-  // canonical `useLiveKit syncCamera` effect picks that up and calls
-  // `room.switchActiveDevice('videoinput', target)` for an in-place hot-swap
-  // (no republish). This is the same flow desktop's settings panel uses —
-  // see docs/systems/voice.md "Hot-swap mid-call".
-  const [cameraDevices, setCameraDevices] = useState<MediaDeviceInfo[]>([]);
-  const [cameraPickerOpen, setCameraPickerOpen] = useState(false);
-  const cameraPickerAnchorRef = useRef<HTMLDivElement>(null);
-  const cameraPickerPopupRef = useRef<HTMLDivElement>(null);
-  const [cameraPickerRect, setCameraPickerRect] = useState<{ left: number; bottom: number } | null>(null);
-
-  // Enumerate available video inputs. Pure passive — `enumerateDevices`
-  // does NOT light the camera LED. Labels and per-lens IDs are populated only
-  // after an active camera grant, and Android System WebView does not emit
-  // `devicechange` when permission is granted, so we also re-enumerate whenever
-  // `isCameraOn` changes.
-  useEffect(() => {
-    let cancelled = false;
-    const mediaDevices = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
-    if (!mediaDevices?.enumerateDevices) {
-      setCameraDevices([]);
-      return;
-    }
-    const enumerate = async () => {
-      try {
-        const all = await mediaDevices.enumerateDevices();
-        if (cancelled) return;
-        const seen = new Set<string>();
-        const cams: MediaDeviceInfo[] = [];
-        for (const d of all) {
-          if (d.kind !== 'videoinput') continue;
-          if (!d.deviceId || seen.has(d.deviceId)) continue;
-          seen.add(d.deviceId);
-          cams.push(d);
-        }
-        setCameraDevices(cams);
-      } catch {
-        if (!cancelled) setCameraDevices([]);
-      }
-    };
-    void enumerate();
-    const onChange = () => { void enumerate(); };
-    mediaDevices.addEventListener?.('devicechange', onChange);
-    return () => {
-      cancelled = true;
-      mediaDevices.removeEventListener?.('devicechange', onChange);
-    };
-  }, [isCameraOn]);
-
-  // Click-outside to close the picker. Listens to mousedown AND touchstart
-  // because iOS Safari does not synthesize mousedown reliably from a single
-  // tap (same pattern as MobileVoiceJoinSheet's picker).
-  useEffect(() => {
-    if (!cameraPickerOpen) return;
-    const onPointerDown = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as Node;
-      const inAnchor = cameraPickerAnchorRef.current?.contains(target) ?? false;
-      const inPopup = cameraPickerPopupRef.current?.contains(target) ?? false;
-      if (!inAnchor && !inPopup) setCameraPickerOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('touchstart', onPointerDown, { passive: true });
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('touchstart', onPointerDown);
-    };
-  }, [cameraPickerOpen]);
-
-  // Pin the popup to the anchor's screen rect on open, reposition on
-  // resize/scroll. Using `bottom` makes the popup expand upward from the
-  // chevron — natural for a control bar at the screen bottom.
-  useEffect(() => {
-    if (!cameraPickerOpen) {
-      setCameraPickerRect(null);
-      return;
-    }
-    const anchorBtn = cameraPickerAnchorRef.current?.querySelector('button');
-    if (!anchorBtn) return;
-    const update = () => {
-      const r = layoutRect(anchorBtn.getBoundingClientRect());
-      setCameraPickerRect({
-        left: r.left,
-        bottom: layoutPixels(window.innerHeight) - r.top + 6,
-      });
-    };
-    update();
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, true);
-    return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update, true);
-    };
-  }, [cameraPickerOpen]);
-
-  // Close the picker if the camera turns off (the trigger is hidden anyway,
-  // but stale popup state would briefly flash if the camera toggles off
-  // between renders).
-  useEffect(() => {
-    if (!isCameraOn && cameraPickerOpen) setCameraPickerOpen(false);
-  }, [isCameraOn, cameraPickerOpen]);
-
-  const handlePickCamera = useCallback(
-    (deviceId: string | null) => {
-      setCameraDeviceId(deviceId);
-      setCameraPickerOpen(false);
-    },
-    [setCameraDeviceId],
-  );
-
-  const showCameraSwitcher = isCameraOn && cameraDevices.length > 1;
+  const { canSwitch, switchCamera } = useCameraSwitch(isCameraOn);
 
   // Track whether the user has explicitly chosen focus (manual tap) vs.
   // auto-focus we set on screen-share publish. Once the user manually
@@ -200,14 +87,15 @@ export function MobileVoiceFullScreen() {
   // - Trigger only when the user has not manually changed focus during this
   //   screen lifetime AND the current focus is either null or a stale tile
   //   that no longer exists.
-  // - Picks the first live screen-share tile.
+  // - Picks the first live screen-share tile of someone else. The phone's own
+  //   share would show this very screen, inside itself without end.
   useEffect(() => {
     if (userTouchedFocusRef.current) return;
     const gameState = useGameStore.getState();
     if (gameState.joinedRoom && gameState.focused) return;
 
     const liveStreamTiles = tiles.filter(
-      (t) => t.kind === 'stream' && t.screenTrack?.readyState === 'live',
+      (t) => t.kind === 'stream' && !t.participant.isLocal && t.screenTrack?.readyState === 'live',
     );
     if (liveStreamTiles.length === 0) return;
 
@@ -415,16 +303,31 @@ export function MobileVoiceFullScreen() {
         <VoiceGrid participants={participants} videoFilterRef={videoFilterRef} />
       </div>
 
+      {/* Above the bar, or beside it on a phone held sideways: floating over
+          the grid the switch hid names and badges. */}
+      <div className="shrink-0 flex flex-col items-center landscape:flex-row landscape:justify-center landscape:px-2">
+      {isCameraOn && canSwitch && (
+          <button
+            type="button"
+            onClick={switchCamera}
+            className="min-h-[44px] shrink-0 mb-2 landscape:mr-2 px-5 rounded-full bg-surface-elevated text-txt-primary text-sm font-medium flex items-center gap-2 active:scale-95 transition-transform"
+          >
+            <CameraSwitchIcon />
+            <span>{t('voice:camera.switch')}</span>
+          </button>
+      )}
+
       {/* Control bar */}
       <div
-        className="glass-bubble mx-2 mb-2 rounded-2xl flex flex-wrap items-center justify-center gap-2 px-4 py-3 shrink-0"
+        className="glass-bubble w-[calc(100%_-_1rem)] landscape:w-full landscape:max-w-lg landscape:min-w-0 rounded-2xl px-2 py-2.5"
         style={{ marginBottom: 'calc(0.5rem + var(--safe-bottom))' }}
       >
+        <div className="mx-auto max-w-md flex items-center justify-around gap-1">
         {/* Mute */}
         <button
            onClick={toggleMuteFromControl}
            disabled={afk}
-          className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+          className={`${CONTROL} ${
             isMuted
               ? 'bg-accent-rose/20 text-accent-rose'
               : 'bg-surface-elevated text-txt-primary hover:bg-interactive-hover'
@@ -456,7 +359,7 @@ export function MobileVoiceFullScreen() {
         {/* Deafen */}
         <button
           onClick={toggleDeafenFromControl}
-          className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+          className={`${CONTROL} ${
             isDeafened
               ? 'bg-accent-rose/20 text-accent-rose'
               : 'bg-surface-elevated text-txt-primary hover:bg-interactive-hover'
@@ -485,14 +388,10 @@ export function MobileVoiceFullScreen() {
           </svg>
         </button>
 
-        {/* Camera (with in-call switcher chevron when multiple cameras exist
-            and the camera is currently on). The chevron sits in a small
-            attached pill above the bottom-right corner of the camera button —
-            visible only when relevant so single-camera devices are unaffected. */}
-        <div className="relative" ref={cameraPickerAnchorRef}>
-          <button
+        {/* Camera */}
+        <button
             onClick={handleCameraAction}
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+            className={`${CONTROL} ${
               isCameraOn
                 ? 'bg-accent-mint/20 text-accent-mint'
                 : 'bg-surface-elevated text-txt-primary hover:bg-interactive-hover'
@@ -512,41 +411,6 @@ export function MobileVoiceFullScreen() {
               />
             </svg>
           </button>
-          {showCameraSwitcher && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setCameraPickerOpen((v) => !v);
-              }}
-              aria-label={t('voice:camera.switch')}
-              aria-haspopup="menu"
-              aria-expanded={cameraPickerOpen}
-              className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-surface-elevated text-txt-primary flex items-center justify-center shadow-md border border-border-soft active:scale-95 transition-transform"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                {/* Camera-flip icon: arrows around a camera */}
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 7h3l1.5-2h7L17 7h3v12H4V7z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 13a3 3 0 003 3m3-3a3 3 0 00-3-3M9 13l-1.5-1.5M9 13l1.5-1.5M15 13l1.5 1.5M15 13l-1.5 1.5"
-                />
-              </svg>
-            </button>
-          )}
-        </div>
 
         {/* Screen share — uses canonical handleScreenShareAction so the
             getDisplayMedia call actually fires (and propagates errors via
@@ -554,7 +418,7 @@ export function MobileVoiceFullScreen() {
             only the boolean and never started capture. */}
         <button
           onClick={handleScreenShareAction}
-          className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+          className={`${CONTROL} ${
             isScreenSharing
               ? 'bg-accent-mint/20 text-accent-mint'
               : 'bg-surface-elevated text-txt-primary hover:bg-interactive-hover'
@@ -578,12 +442,12 @@ export function MobileVoiceFullScreen() {
           </svg>
         </button>
 
+        <SoundboardButton className={`${CONTROL} bg-surface-elevated text-txt-primary`} />
+        <GamesButton className={`${CONTROL} bg-surface-elevated text-txt-primary`} />
         {/* Disconnect */}
-        <SoundboardButton className="w-10 h-10 rounded-full flex items-center justify-center bg-surface-elevated text-txt-primary shrink-0" />
-        <GamesButton className="w-12 h-12 rounded-full flex items-center justify-center bg-surface-elevated text-txt-primary shrink-0" />
         <button
           onClick={handleDisconnect}
-          className="w-12 h-12 rounded-full bg-accent-rose flex items-center justify-center text-white hover:bg-accent-rose/80 transition-colors"
+          className={`${CONTROL} bg-accent-rose text-white hover:bg-accent-rose/80`}
           aria-label={t('voice:mobileCall.disconnect')}
         >
           <svg
@@ -600,59 +464,9 @@ export function MobileVoiceFullScreen() {
             />
           </svg>
         </button>
+        </div>
       </div>
-
-      {/* Camera picker popup — portaled to document.body so the upward
-          expansion isn't clipped by the control bar's glass-bubble.
-          Anchored to the chevron via getBoundingClientRect (recomputed on
-          resize / scroll). max-height + overflow-y-auto + iOS scroll
-          momentum keep every entry reachable on devices with many cameras. */}
-      {showCameraSwitcher &&
-        cameraPickerOpen &&
-        cameraPickerRect &&
-        createPortal(
-          <div
-            ref={cameraPickerPopupRef}
-            role="menu"
-            aria-label={t('voice:camera.select')}
-            className="fixed z-[60] rounded-md glass-modal py-1 overflow-y-auto"
-            style={{
-              left: cameraPickerRect.left,
-              bottom: cameraPickerRect.bottom,
-              minWidth: 180,
-              maxWidth: 260,
-              maxHeight: 'min(calc(50*var(--app-vh)), 320px)',
-              WebkitOverflowScrolling: 'touch',
-            }}
-          >
-            <button
-              type="button"
-              role="menuitemradio"
-              aria-checked={cameraDeviceId === null}
-              onClick={() => handlePickCamera(null)}
-              className={`w-full text-left px-3 py-2 text-[12px] truncate ${
-                cameraDeviceId === null ? 'text-txt-primary' : 'text-txt-secondary'
-              } active:bg-interactive-hover`}
-            >
-              {t('voice:camera.autoSystemDefault')}
-            </button>
-            {cameraDevices.map((d, i) => (
-              <button
-                key={d.deviceId}
-                type="button"
-                role="menuitemradio"
-                aria-checked={cameraDeviceId === d.deviceId}
-                onClick={() => handlePickCamera(d.deviceId)}
-                className={`w-full text-left px-3 py-2 text-[12px] truncate ${
-                  cameraDeviceId === d.deviceId ? 'text-txt-primary' : 'text-txt-secondary'
-                } active:bg-interactive-hover`}
-              >
-                {d.label || t('voice:camera.fallbackName', { index: i + 1 })}
-              </button>
-            ))}
-          </div>,
-          document.body,
-        )}
+      </div>
     </div>
   );
 }
