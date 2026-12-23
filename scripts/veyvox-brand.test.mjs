@@ -87,9 +87,10 @@ test('keeps the public legacy container channel while advertising Veyvox source'
 
 test('retains the baseline Compose graphs, including project service/mount/env identities', () => {
   // JSON serialization of js-yaml JSON_SCHEMA output measured at baseline
-  // 8ee1b4b4; comments do not influence either graph. No .env or daemon read.
+  // 8ee1b4b4 (docker-compose.yml since changed only the Caddy image tag, to
+  // 2.11.9); comments do not influence either graph. No .env or daemon read.
   for (const [file, expected] of Object.entries({
-    'docker-compose.yml': '79f3d84fe9521d361f94b49de9a858f63b9a0a6d08ccc6d491525877a350bc9a',
+    'docker-compose.yml': '02387cd070c1120353eef6cc25315c42be297d678cab0de2ec0b7254f338627d',
     'docker-compose.proxy.yml': '5e8864652a9c772eb1955986aee9475fbae07153af81993c63b8be5a9261e67d',
   })) assert.equal(createHash('sha256').update(JSON.stringify(readBuildYaml(read(file)))).digest('hex'), expected, file);
 });

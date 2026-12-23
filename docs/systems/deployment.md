@@ -277,7 +277,7 @@ not representative of Linux behaviour).
 | Service | Image / Build | Role |
 |---------|---------------|------|
 | `backspace` | `build: .` | The application server. Binds `./data:/app/data` (DB + uploads + backups), reads `.env`, sets `DB_PATH=/app/data/backspace.db` and `UPLOAD_DIR=/app/data/uploads`. `restart: unless-stopped`. |
-| `caddy` | `caddy:2.11.1-alpine` | Reverse proxy with automatic HTTPS. Owns ports 80/443. `depends_on: backspace` with `condition: service_healthy`. |
+| `caddy` | `caddy:2.11.9-alpine` | Reverse proxy with automatic HTTPS. Owns ports 80/443. `depends_on: backspace` with `condition: service_healthy`. |
 | `livekit` | `livekit/livekit-server:v1.9.11` | Voice/video SFU. `network_mode: host`. Activated only when `COMPOSE_PROFILES=voice`. |
 
 **Health-gated startup.** The `backspace` service declares a healthcheck that polls `/api/health` (a route registered in `packages/server/src/index.ts`) every 30 s with a 30 s `start_period`. Caddy does not start proxying until the app reports healthy, so a deploy never routes traffic to a half-initialized server. The same healthcheck is duplicated in the `Dockerfile` `HEALTHCHECK` directive so the container reports health even when run outside Compose.
@@ -542,7 +542,7 @@ The third-party images are **pinned to explicit tags** in `docker-compose.yml`, 
 
 | Service | Pinned image |
 |---------|--------------|
-| `caddy` | `caddy:2.11.1-alpine` |
+| `caddy` | `caddy:2.11.9-alpine` |
 | `livekit` | `livekit/livekit-server:v1.9.11` |
 
 Pinning makes deploys reproducible — a rebuild pulls the exact same proxy/SFU version every time, so an upstream release can't silently change behavior under you.
@@ -551,7 +551,7 @@ The `backspace` image itself defaults to `ghcr.io/bernardokcosta/backspace:lates
 
 **Upgrade procedure:** bump the tag in `docker-compose.yml` → test the new version (locally or on one box) → redeploy. Concretely:
 
-1. Edit the image tag in `docker-compose.yml` (e.g. `caddy:2.11.1-alpine` → `caddy:2.12.0-alpine`).
+1. Edit the image tag in `docker-compose.yml` (e.g. `caddy:2.11.9-alpine` → `caddy:2.12.0-alpine`).
 2. Deploy to **one** box first (`./deploy.sh vm`) and verify `/api/health` is healthy and (for LiveKit) that voice still connects.
 3. Once verified, roll it to the other box (`./deploy.sh pi`, or `./deploy.sh all` going forward).
 

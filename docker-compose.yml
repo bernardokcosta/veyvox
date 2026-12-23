@@ -57,7 +57,7 @@ services:
 
   # ── Caddy reverse proxy (auto-HTTPS) ─────────────────────
   caddy:
-    image: caddy:2.11.1-alpine
+    image: caddy:2.11.9-alpine
     container_name: caddy
     restart: unless-stopped
     logging:

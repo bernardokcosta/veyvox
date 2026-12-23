@@ -14,9 +14,9 @@
 #
 # The base is node:24-slim, Node v24.24.0. All three stages pin it by the digest
 # of the multi-arch index, so the same pin resolves on amd64 and on arm64.
-FROM node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS deps
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS deps
 
-RUN corepack enable && corepack prepare pnpm@10.34.3 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
 
 WORKDIR /app
 
@@ -44,9 +44,9 @@ RUN pnpm install --prod --frozen-lockfile
 # the native module is installed once, in `deps`.
 #
 # Base: node:24-slim, Node v24.24.0.
-FROM node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS builder
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS builder
 
-RUN corepack enable && corepack prepare pnpm@10.34.3 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
 
 WORKDIR /app
 
@@ -83,7 +83,7 @@ RUN pnpm --filter @veyvox/web build
 # Stage 3: Production runtime
 #
 # Base: node:24-slim, Node v24.24.0.
-FROM node:24-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS runtime
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS runtime
 
 # No package manager ships in the runtime image. This stage installs nothing
 # from a registry: node_modules arrives from `deps` as a finished tree and the
