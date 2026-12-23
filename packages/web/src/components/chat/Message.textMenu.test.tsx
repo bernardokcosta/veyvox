@@ -29,7 +29,6 @@ function makeUser(id: string, username: string): User {
   return {
     id, username, displayName: null, avatar: null, banner: null, accentColor: null, avatarColor: null,
     bio: null, status: 'online', customStatus: null, isAdmin: false, createdAt: 1,
-    homeInstance: null, homeUserId: null, replicatedInstances: [],
   };
 }
 

@@ -220,7 +220,9 @@ export const messages = sqliteTable('messages', {
     columns: [table.replyToId],
     foreignColumns: [table.id],
   }).onDelete('set null'),
-  channelIdx: index('idx_messages_channel_id').on(table.channelId),
+  // History pages (utils/messagePaging.ts): newest first within a channel, so
+  // opening a channel reads one page instead of sorting every message in it.
+  historyIdx: index('idx_messages_channel_history').on(table.channelId, table.createdAt, table.id),
   userIdx: index('idx_messages_user_id').on(table.userId),
   // Unread counts (ws/channelUnreadCounts.ts): the messages of a channel after
   // a read cursor, compared as numbers, with the author to leave out the
@@ -324,7 +326,8 @@ export const dmMessages = sqliteTable('dm_messages', {
     columns: [table.replyToId],
     foreignColumns: [table.id],
   }).onDelete('set null'),
-  channelIdx: index('idx_dm_messages_dm_channel_id').on(table.dmChannelId),
+  // History pages, as idx_messages_channel_history above.
+  historyIdx: index('idx_dm_messages_channel_history').on(table.dmChannelId, table.createdAt, table.id),
   userIdx: index('idx_dm_messages_user_id').on(table.userId),
   // Unread counts, as idx_messages_channel_unread above.
   unreadIdx: index('idx_dm_messages_channel_unread').on(table.dmChannelId, sql`CAST(id AS INTEGER)`, table.userId),
