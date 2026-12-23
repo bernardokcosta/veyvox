@@ -120,6 +120,7 @@ Source files:
 - `packages/server/src/routes/auth.ts` -- first-user-becomes-admin bootstrap
 - `packages/server/src/scripts/snapshot.ts` -- snapshot CLI entrypoint: manual, and `scheduled` for the worker's child process
 - `packages/server/src/utils/metrics.ts` -- optional Prometheus listener (`config.metrics`)
+- `scripts/load/` -- load-test tools, run by hand (see its README)
 - `packages/server/src/scripts/remediate-seed-admin.ts` -- legacy seed-admin password rotation
 
 **Out of scope:** voice/LiveKit operational tuning (see `docs/systems/voice.md`) and upload/storage janitor (see `docs/systems/uploads.md`). Federation is retired, not a deployment mode.
@@ -605,6 +606,8 @@ scrape_configs:
 | `veyvox_backup_scheduled_total{result}`, `veyvox_backup_scheduled_duration_seconds` | | Scheduled snapshots since the start. |
 
 Every label comes from a fixed list. No metric carries a user, space or channel, a name, an address or a URL; keep it that way when adding one.
+
+To measure the limits of a machine, see [`scripts/load/README.md`](../../scripts/load/README.md).
 
 ---
 
