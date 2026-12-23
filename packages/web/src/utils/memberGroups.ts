@@ -152,3 +152,15 @@ export function groupMembers(
   }
   return { groups: [...byKey.values()].sort((a, b) => b.position - a.position), offline };
 }
+
+const rosterIndexes = new WeakMap<readonly MemberWithUser[], ReadonlyMap<string, MemberWithUser>>();
+
+/** The member with `userId` in `members`, which is indexed once: every message row on screen looks its author up. */
+export function rosterMember(members: readonly MemberWithUser[], userId: string): MemberWithUser | undefined {
+  let index = rosterIndexes.get(members);
+  if (!index) {
+    index = new Map(members.map((member) => [member.userId, member]));
+    rosterIndexes.set(members, index);
+  }
+  return index.get(userId);
+}
