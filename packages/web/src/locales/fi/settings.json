@@ -141,6 +141,21 @@
         "label": "Kaksoisnapsautuksen aika",
         "description": "Kuinka kauan ensimmäinen napsautus odottaa toista ennen kysymistä. Suurenna arvoa, jos kaksoisnapsautuksesi avaavat vahvistuksen."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Muiden video",
+      "normal": {
+        "label": "Tavallinen",
+        "description": "Kamerat ja katsomasi virrat."
+      },
+      "saver": {
+        "label": "Datansäästö",
+        "description": "Kamerat heikolla laadulla. Katsomasi virrat pysyvät terävinä."
+      },
+      "audio": {
+        "label": "Vain ääni",
+        "description": "Ei videota. Kuulet puhelun ja katsomasi virrat."
+      }
     }
   },
   "nav": {

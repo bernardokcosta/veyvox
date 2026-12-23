@@ -500,7 +500,8 @@
     "watchersHeading_other": "Urmăresc — {{count}}",
     "watchersHeading_few": "Urmăresc — {{count}}",
     "watchersTitle": "Cine urmărește",
-    "watchersEmpty": "Încă nu urmărește nimeni"
+    "watchersEmpty": "Încă nu urmărește nimeni",
+    "audioOnly": "Doar audio: videoul este oprit"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Rețeaua celui care transmite este instabilă",

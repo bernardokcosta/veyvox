@@ -495,7 +495,8 @@
     "watchersHeading_one": "देख रहे हैं — {{count}}",
     "watchersHeading_other": "देख रहे हैं — {{count}}",
     "watchersTitle": "कौन देख रहा है",
-    "watchersEmpty": "अभी कोई नहीं देख रहा है"
+    "watchersEmpty": "अभी कोई नहीं देख रहा है",
+    "audioOnly": "केवल ऑडियो: वीडियो बंद है"
   },
   "streamDiagnostics": {
     "publisherNetwork": "स्ट्रीमर का नेटवर्क अस्थिर",

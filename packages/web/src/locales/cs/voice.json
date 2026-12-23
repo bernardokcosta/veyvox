@@ -505,7 +505,8 @@
     "watchersHeading_other": "Sledují — {{count}}",
     "watchersHeading_few": "Sledují — {{count}}",
     "watchersTitle": "Kdo sleduje",
-    "watchersEmpty": "Zatím nikdo nesleduje"
+    "watchersEmpty": "Zatím nikdo nesleduje",
+    "audioOnly": "Pouze zvuk: video je vypnuté"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Síť streamujícího je nestabilní",

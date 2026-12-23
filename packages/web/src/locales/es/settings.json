@@ -141,6 +141,21 @@
         "label": "Tiempo de doble clic",
         "description": "Cuánto espera el primer clic a un segundo antes de preguntar. Auméntalo si tus dobles clics abren la confirmación."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Vídeo de los demás",
+      "normal": {
+        "label": "Normal",
+        "description": "Las cámaras y las transmisiones que ves."
+      },
+      "saver": {
+        "label": "Ahorro de datos",
+        "description": "Cámaras en baja calidad. Las transmisiones que ves siguen nítidas."
+      },
+      "audio": {
+        "label": "Solo audio",
+        "description": "Sin vídeo. Oyes la llamada y las transmisiones que ves."
+      }
     }
   },
   "nav": {

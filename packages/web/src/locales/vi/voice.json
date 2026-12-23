@@ -493,7 +493,8 @@
     "watchersLabel_other": "{{count}} người đang xem luồng của bạn",
     "watchersHeading_other": "Đang xem — {{count}}",
     "watchersTitle": "Ai đang xem",
-    "watchersEmpty": "Chưa có ai xem"
+    "watchersEmpty": "Chưa có ai xem",
+    "audioOnly": "Chỉ âm thanh: video đang tắt"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Mạng người phát không ổn định",

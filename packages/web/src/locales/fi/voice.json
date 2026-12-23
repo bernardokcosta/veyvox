@@ -495,7 +495,8 @@
     "watchersHeading_one": "Katsojat — {{count}}",
     "watchersHeading_other": "Katsojat — {{count}}",
     "watchersTitle": "Ketkä katsovat",
-    "watchersEmpty": "Kukaan ei katso vielä"
+    "watchersEmpty": "Kukaan ei katso vielä",
+    "audioOnly": "Vain ääni: video on pois päältä"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Striimaajan verkko on epävakaa",

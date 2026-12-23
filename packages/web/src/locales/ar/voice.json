@@ -515,7 +515,8 @@
     "watchersHeading_zero": "المشاهدون — {{count}}",
     "watchersHeading_two": "المشاهدون — {{count}}",
     "watchersTitle": "من يشاهد",
-    "watchersEmpty": "لا أحد يشاهد بعد"
+    "watchersEmpty": "لا أحد يشاهد بعد",
+    "audioOnly": "الصوت فقط: الفيديو متوقف"
   },
   "streamDiagnostics": {
     "publisherNetwork": "شبكة الباث غير مستقرة",

@@ -141,6 +141,21 @@
         "label": "Tijd voor dubbelklik",
         "description": "Hoelang de eerste klik op een tweede wacht voordat er om bevestiging wordt gevraagd. Verhoog dit als je dubbelklikken de bevestiging opent."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video van anderen",
+      "normal": {
+        "label": "Normaal",
+        "description": "Camera's en de streams die je bekijkt."
+      },
+      "saver": {
+        "label": "Databesparing",
+        "description": "Camera's in lage kwaliteit. Streams die je bekijkt blijven scherp."
+      },
+      "audio": {
+        "label": "Alleen audio",
+        "description": "Geen video. Je hoort het gesprek en de streams die je bekijkt."
+      }
     }
   },
   "nav": {

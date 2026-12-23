@@ -141,6 +141,21 @@
         "label": "Doba dvojkliku",
         "description": "Jak dlouho první kliknutí čeká na druhé, než se zobrazí dotaz. Zvyš ji, pokud tvé dvojkliky otevírají potvrzení."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video ostatních",
+      "normal": {
+        "label": "Normální",
+        "description": "Kamery a streamy, které sleduješ."
+      },
+      "saver": {
+        "label": "Úspora dat",
+        "description": "Kamery v nízké kvalitě. Sledované streamy zůstanou ostré."
+      },
+      "audio": {
+        "label": "Pouze zvuk",
+        "description": "Bez videa. Slyšíš hovor a streamy, které sleduješ."
+      }
     }
   },
   "nav": {

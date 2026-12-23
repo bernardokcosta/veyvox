@@ -533,7 +533,8 @@
     "watchersTitle": "Who's watching",
     "watchersHeading_one": "Watching — {{count}}",
     "watchersHeading_other": "Watching — {{count}}",
-    "watchersEmpty": "No one is watching yet"
+    "watchersEmpty": "No one is watching yet",
+    "audioOnly": "Audio only: video is off"
   },
   "streamDiagnostics": {
     "publisherNetwork": "The streamer's network is unstable",

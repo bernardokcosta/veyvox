@@ -495,7 +495,8 @@
     "watchersTitle": "Wer zuschaut",
     "watchersHeading_one": "Zuschauer — {{count}}",
     "watchersHeading_other": "Zuschauer — {{count}}",
-    "watchersEmpty": "Noch schaut niemand zu"
+    "watchersEmpty": "Noch schaut niemand zu",
+    "audioOnly": "Nur Audio: Video ist aus"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Das Netzwerk des Streamers ist instabil",

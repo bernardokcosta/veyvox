@@ -490,7 +490,8 @@
     "watchersLabel_other": "{{count}}명이 내 방송을 시청 중",
     "watchersHeading_other": "시청 중 — {{count}}",
     "watchersTitle": "시청 중인 사람",
-    "watchersEmpty": "아직 시청하는 사람이 없습니다"
+    "watchersEmpty": "아직 시청하는 사람이 없습니다",
+    "audioOnly": "오디오만: 비디오가 꺼져 있음"
   },
   "streamDiagnostics": {
     "publisherNetwork": "스트리머 네트워크 불안정",

@@ -141,6 +141,21 @@
         "label": "Tid för dubbelklick",
         "description": "Hur länge det första klicket väntar på ett andra innan frågan visas. Öka den om dina dubbelklick öppnar bekräftelsen."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video från andra",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameror och de streams du tittar på."
+      },
+      "saver": {
+        "label": "Datasparläge",
+        "description": "Kameror i låg kvalitet. Streams du tittar på förblir skarpa."
+      },
+      "audio": {
+        "label": "Endast ljud",
+        "description": "Ingen video. Du hör samtalet och de streams du tittar på."
+      }
     }
   },
   "nav": {

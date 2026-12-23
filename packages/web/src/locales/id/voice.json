@@ -493,7 +493,8 @@
     "watchersLabel_other": "{{count}} orang menonton siaran Anda",
     "watchersHeading_other": "Menonton — {{count}}",
     "watchersTitle": "Siapa yang menonton",
-    "watchersEmpty": "Belum ada yang menonton"
+    "watchersEmpty": "Belum ada yang menonton",
+    "audioOnly": "Hanya audio: video dimatikan"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Jaringan streamer tak stabil",

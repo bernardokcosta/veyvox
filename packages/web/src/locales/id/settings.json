@@ -141,6 +141,21 @@
         "label": "Jeda klik dua kali",
         "description": "Berapa lama klik pertama menunggu klik kedua sebelum bertanya. Naikkan jika klik dua kali Anda membuka konfirmasi."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video dari orang lain",
+      "normal": {
+        "label": "Normal",
+        "description": "Kamera dan stream yang Anda tonton."
+      },
+      "saver": {
+        "label": "Hemat data",
+        "description": "Kamera dalam kualitas rendah. Stream yang Anda tonton tetap tajam."
+      },
+      "audio": {
+        "label": "Hanya audio",
+        "description": "Tanpa video. Anda mendengar panggilan dan stream yang Anda tonton."
+      }
     }
   },
   "nav": {

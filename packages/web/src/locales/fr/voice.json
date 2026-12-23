@@ -500,7 +500,8 @@
     "watchersHeading_many": "Spectateurs — {{count}}",
     "watchersHeading_other": "Spectateurs — {{count}}",
     "watchersTitle": "Qui regarde",
-    "watchersEmpty": "Personne ne regarde pour le moment"
+    "watchersEmpty": "Personne ne regarde pour le moment",
+    "audioOnly": "Audio uniquement : la vidéo est désactivée"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Le réseau de la personne qui diffuse est instable",

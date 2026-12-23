@@ -10,6 +10,7 @@ import { isElectron } from '../platform/platform';
 import { NOTHING_HIDDEN, type OwnViewHidden } from '../utils/ownView';
 import { EMPTY_ARRANGEMENT, type TileArrangement, type VoiceLayout } from '../utils/tileArrangement';
 import { voiceFlagKey } from '../utils/permissionMute';
+import { normalizeReceiveVideoMode, type ReceiveVideoMode } from '../utils/receiveVideoMode';
 import { AUTO_SCREEN_SHARE_QUALITY, normalizeScreenShareCodec, type ScreenShareCodecPreference } from '../utils/screenShareCodec';
 
 export interface ScreenShareConfig {
@@ -192,6 +193,9 @@ export interface VoiceState {
   setMessageSoundAllChannels: (allChannels: boolean) => void;
   pipEnabled: boolean;                       // true (default) = floating window shows while browsing other channels
   setPipEnabled: (enabled: boolean) => void;
+  /** How much video of others this client receives (utils/receiveVideoMode.ts). Persisted. */
+  receiveVideoMode: ReceiveVideoMode;
+  setReceiveVideoMode: (mode: ReceiveVideoMode) => void;
   /** Which of their own tiles the user hides on this device. Never sent. */
   ownViewHidden: OwnViewHidden;
   setOwnViewHidden: (patch: Partial<OwnViewHidden>) => void;
@@ -411,6 +415,8 @@ export const useVoiceStore = create<VoiceState>()(
       setMessageSoundAllChannels: (allChannels) => set({ messageSoundAllChannels: allChannels }),
       pipEnabled: true,
       setPipEnabled: (enabled) => set({ pipEnabled: enabled }),
+      receiveVideoMode: 'normal',
+      setReceiveVideoMode: (mode) => set({ receiveVideoMode: mode }),
       ownViewHidden: NOTHING_HIDDEN,
       setOwnViewHidden: (patch) => set((state) => ({ ownViewHidden: { ...state.ownViewHidden, ...patch } })),
       ownViewRemembered: false,
@@ -1155,6 +1161,7 @@ export const useVoiceStore = create<VoiceState>()(
         soundEffectVolume: state.soundEffectVolume,
         messageSoundAllChannels: state.messageSoundAllChannels,
         pipEnabled: state.pipEnabled,
+        receiveVideoMode: state.receiveVideoMode,
         voiceLayout: state.voiceLayout,
         ownViewHidden: state.ownViewRemembered ? state.ownViewHidden : NOTHING_HIDDEN,
         ownViewRemembered: state.ownViewRemembered,
@@ -1169,6 +1176,7 @@ export const useVoiceStore = create<VoiceState>()(
       merge: (persistedState: any, currentState: VoiceState) => {
         const merged = { ...currentState, ...persistedState };
         merged.hideNonVideoParticipants = persistedState?.hideNonVideoParticipants === true;
+        merged.receiveVideoMode = normalizeReceiveVideoMode(persistedState?.receiveVideoMode);
         // Old/partial settings keep the new defaults; invalid codec values must
         // not bypass capability checks even when the stored version is current.
         merged.screenShareConfig = {

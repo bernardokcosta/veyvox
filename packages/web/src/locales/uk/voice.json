@@ -505,7 +505,8 @@
     "watchersHeading_other": "Дивляться — {{count}}",
     "watchersHeading_few": "Дивляться — {{count}}",
     "watchersTitle": "Хто дивиться",
-    "watchersEmpty": "Поки ніхто не дивиться"
+    "watchersEmpty": "Поки ніхто не дивиться",
+    "audioOnly": "Лише звук: відео вимкнено"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Мережа того, хто транслює, нестабільна",

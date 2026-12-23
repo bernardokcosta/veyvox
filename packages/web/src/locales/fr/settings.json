@@ -141,6 +141,21 @@
         "label": "Délai du double-clic",
         "description": "Durée pendant laquelle le premier clic en attend un second avant de demander. Augmentez-la si vos doubles-clics ouvrent la confirmation."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Vidéo des autres",
+      "normal": {
+        "label": "Normal",
+        "description": "Les caméras et les diffusions que vous regardez."
+      },
+      "saver": {
+        "label": "Économie de données",
+        "description": "Caméras en basse qualité. Les diffusions que vous regardez restent nettes."
+      },
+      "audio": {
+        "label": "Audio uniquement",
+        "description": "Aucune vidéo. Vous entendez l’appel et les diffusions que vous regardez."
+      }
     }
   },
   "nav": {

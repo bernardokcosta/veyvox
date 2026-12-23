@@ -4,6 +4,7 @@ import { useSpaceStore } from '../../stores/spaceStore';
 import type { ParticipantInfo } from '../../hooks/useLiveKit';
 import { isPermissionMutedIn, isVoiceFlagIn } from '../../utils/permissionMute';
 import { isLocallyMutedIn } from '../../utils/voiceLocalKeys';
+import { receivesCamera } from '../../utils/receiveVideoMode';
 
 /** What a participant's voice badges show. */
 export interface VoiceStatusBadgeState {
@@ -34,7 +35,7 @@ export function useVoiceStatusBadges(participant: ParticipantInfo): VoiceStatusB
   const spaceMutedUserIds = useVoiceStore((s) => s.spaceMutedUserIds);
   const spaceDeafenedUserIds = useVoiceStore((s) => s.spaceDeafenedUserIds);
   const permissionMutedUserIds = useVoiceStore((s) => s.permissionMutedUserIds);
-  const unwatchedCameras = useVoiceStore((s) => s.unwatchedCameras);
+  const cameraReceived = useVoiceStore((s) => receivesCamera(s, participant.userId));
   const participantMutes = useVoiceStore((s) => s.participantMutes);
   const spaceId = useSpaceStore((s) => currentVoiceChannelId ? s.channelToSpaceMap.get(currentVoiceChannelId) : null);
 
@@ -54,7 +55,7 @@ export function useVoiceStatusBadges(participant: ParticipantInfo): VoiceStatusB
     deafened,
     deafenedByModeration: isSpaceDeafened,
     cameraOn,
-    cameraUnwatched: unwatchedCameras.has(userId),
+    cameraUnwatched: !cameraReceived,
     locallyMuted,
     any: muted || deafened || cameraOn || locallyMuted,
   };

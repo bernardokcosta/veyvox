@@ -234,6 +234,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
   const isSpeaking = detectedSpeaking && !voiceBadges.muted && !participant.isDeafened;
 
   const isWatching = watchingStreams.has(userId);
+  const audioOnly = useVoiceStore((s) => !isLocal && isWatching && s.receiveVideoMode === 'audio');
   const voiceConnectionStatus = useVoiceStore((s) => s.voiceConnectionStatus);
   const localConnectionQuality = useVoiceStore((s) => s.connectionQuality);
   const publisherConnectionQuality = useVoiceStore((s) => s.connectionQualities.get(participant.identity) ?? 'unknown');
@@ -499,7 +500,12 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
               <p className={`text-txt-primary font-semibold ${large ? 'text-sm' : 'text-xs leading-tight line-clamp-2'}`}>
                 {t('voice:stream.isStreaming', { name: displayName })}
               </p>
-              {!isLocal && (
+              {audioOnly && (
+                <p className={`text-txt-tertiary ${large ? 'mt-1 text-xs' : 'mt-0.5 text-[11px] leading-tight'}`}>
+                  {t('voice:stream.audioOnly')}
+                </p>
+              )}
+              {!isLocal && !audioOnly && (
                 <button
                   onClick={(event) => {
                     if (fullscreenChrome) event.stopPropagation();

@@ -500,7 +500,8 @@
     "watchersHeading_many": "Viendo — {{count}}",
     "watchersHeading_other": "Viendo — {{count}}",
     "watchersTitle": "Quién está viendo",
-    "watchersEmpty": "Nadie está viendo todavía"
+    "watchersEmpty": "Nadie está viendo todavía",
+    "audioOnly": "Solo audio: el vídeo está desactivado"
   },
   "streamDiagnostics": {
     "publisherNetwork": "La conexión de quien transmite es inestable",

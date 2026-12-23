@@ -495,7 +495,8 @@
     "watchersHeading_one": "Kijkers — {{count}}",
     "watchersHeading_other": "Kijkers — {{count}}",
     "watchersTitle": "Wie er kijkt",
-    "watchersEmpty": "Er kijkt nog niemand"
+    "watchersEmpty": "Er kijkt nog niemand",
+    "audioOnly": "Alleen audio: video staat uit"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Het netwerk van de streamer is instabiel",

@@ -495,7 +495,8 @@
     "watchersHeading_one": "Tittar — {{count}}",
     "watchersHeading_other": "Tittar — {{count}}",
     "watchersTitle": "Vilka som tittar",
-    "watchersEmpty": "Ingen tittar ännu"
+    "watchersEmpty": "Ingen tittar ännu",
+    "audioOnly": "Endast ljud: video är av"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Streamarens nätverk är instabilt",

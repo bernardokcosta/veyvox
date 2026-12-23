@@ -495,7 +495,8 @@
     "watchersHeading_one": "İzleyenler — {{count}}",
     "watchersHeading_other": "İzleyenler — {{count}}",
     "watchersTitle": "Kimler izliyor",
-    "watchersEmpty": "Henüz kimse izlemiyor"
+    "watchersEmpty": "Henüz kimse izlemiyor",
+    "audioOnly": "Yalnızca ses: video kapalı"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Yayıncının ağı kararsız",

@@ -66,6 +66,7 @@ beforeEach(() => {
     spaceDeafenedUserIds: new Set(),
     permissionMutedUserIds: new Set(),
     unwatchedCameras: new Set(),
+    receiveVideoMode: 'normal',
     participantMutes: new Map(),
     ownViewHidden: NOTHING_HIDDEN,
     voiceLayout: 'grid',
@@ -542,6 +543,32 @@ describe('VoiceGrid merged sharer tile', () => {
     const [bobStream, cyStream] = streamTiles;
     expect(bobStream.className).toContain('ring-status-online');
     expect(cyStream.className).not.toContain('ring-status-online');
+  });
+
+  it('explains the missing picture of a watched stream in Audio only, and offers Watch on others', () => {
+    useVoiceStore.setState({ receiveVideoMode: 'audio', watchingStreams: new Set(['bob']) });
+    const noPicture = (id: string) => ({ ...streamer(id, false), screenTrack: null });
+    const { rerender } = render(<VoiceGrid participants={[noPicture('bob')]} />);
+    expect(screen.getByText('Audio only: video is off')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Watch Stream' })).not.toBeInTheDocument();
+
+    rerender(<VoiceGrid participants={[noPicture('cy')]} />);
+    expect(screen.queryByText('Audio only: video is off')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Watch Stream' })).toBeInTheDocument();
+  });
+
+  it('treats every remote camera as off in Audio only, and says so in its menu', () => {
+    useVoiceStore.setState({ receiveVideoMode: 'audio', hideNonVideoParticipants: true });
+    const bob = { ...participant('bob', false), isCameraOn: true };
+    const { container, rerender } = render(<VoiceGrid participants={[bob]} />);
+    expect(tileCount(container)).toBe(0);
+
+    act(() => useVoiceStore.setState({ hideNonVideoParticipants: false, participants: [bob] }));
+    rerender(<VoiceGrid participants={[bob]} />);
+    fireEvent.contextMenu(container.querySelector('[data-context-menu]') as HTMLElement);
+    const item = useContextMenuStore.getState().menu?.items.find(({ key }) => key === 'camera-toggle');
+    expect(item).toMatchObject({ disabled: true });
+    useVoiceStore.setState({ participants: [] });
   });
 
   it('rings the avatar of a merged placeholder while its sharer speaks', () => {

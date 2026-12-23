@@ -538,7 +538,8 @@
     "watchersHeading_one": "Assistindo — {{count}}",
     "watchersHeading_many": "Assistindo — {{count}}",
     "watchersHeading_other": "Assistindo — {{count}}",
-    "watchersEmpty": "Ninguém está assistindo ainda"
+    "watchersEmpty": "Ninguém está assistindo ainda",
+    "audioOnly": "Somente áudio: o vídeo está desligado"
   },
   "streamDiagnostics": {
     "publisherNetwork": "A rede de quem transmite está instável",

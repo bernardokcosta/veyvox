@@ -505,7 +505,8 @@
     "watchersHeading_other": "Oglądają — {{count}}",
     "watchersHeading_few": "Oglądają — {{count}}",
     "watchersTitle": "Kto ogląda",
-    "watchersEmpty": "Nikt jeszcze nie ogląda"
+    "watchersEmpty": "Nikt jeszcze nie ogląda",
+    "audioOnly": "Tylko dźwięk: wideo jest wyłączone"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Sieć streamującego jest niestabilna",

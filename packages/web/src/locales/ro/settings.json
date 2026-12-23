@@ -141,6 +141,21 @@
         "label": "Intervalul de dublu clic",
         "description": "Cât așteaptă primul clic un al doilea înainte de a întreba. Mărește-l dacă dublele tale clicuri deschid confirmarea."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video de la ceilalți",
+      "normal": {
+        "label": "Normal",
+        "description": "Camerele și transmisiile pe care le urmărești."
+      },
+      "saver": {
+        "label": "Economie de date",
+        "description": "Camere la calitate redusă. Transmisiile pe care le urmărești rămân clare."
+      },
+      "audio": {
+        "label": "Doar audio",
+        "description": "Fără video. Auzi apelul și transmisiile pe care le urmărești."
+      }
     }
   },
   "nav": {

@@ -495,7 +495,8 @@
     "watchersHeading_one": "Seere — {{count}}",
     "watchersHeading_other": "Seere — {{count}}",
     "watchersTitle": "Hvem som ser på",
-    "watchersEmpty": "Ingen ser på ennå"
+    "watchersEmpty": "Ingen ser på ennå",
+    "audioOnly": "Bare lyd: video er slått av"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Strømmerens nettverk er ustabilt",

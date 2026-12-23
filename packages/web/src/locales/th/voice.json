@@ -490,7 +490,8 @@
     "watchersLabel_other": "มี {{count}} คนกำลังดูสตรีมของคุณ",
     "watchersHeading_other": "กำลังดู — {{count}}",
     "watchersTitle": "ใครกำลังดูอยู่",
-    "watchersEmpty": "ยังไม่มีใครดู"
+    "watchersEmpty": "ยังไม่มีใครดู",
+    "audioOnly": "เสียงเท่านั้น: ปิดวิดีโออยู่"
   },
   "streamDiagnostics": {
     "publisherNetwork": "เครือข่ายผู้สตรีมไม่เสถียร",

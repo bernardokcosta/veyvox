@@ -141,6 +141,21 @@
         "label": "Intervalo do clique duplo",
         "description": "Quanto tempo um primeiro clique espera por um segundo antes de pedir confirmação. Aumente se seus cliques duplos abrirem a confirmação."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Vídeo dos outros",
+      "normal": {
+        "label": "Normal",
+        "description": "Câmeras e as transmissões que você assiste."
+      },
+      "saver": {
+        "label": "Economia de dados",
+        "description": "Câmeras em baixa qualidade. As transmissões que você assiste continuam nítidas."
+      },
+      "audio": {
+        "label": "Somente áudio",
+        "description": "Sem vídeo. Você ouve a chamada e as transmissões que assiste."
+      }
     }
   },
   "nav": {

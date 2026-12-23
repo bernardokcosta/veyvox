@@ -141,6 +141,21 @@
         "label": "Tid til dobbeltklik",
         "description": "Hvor længe det første klik venter på det næste, før der spørges. Hæv den, hvis dine dobbeltklik åbner bekræftelsen."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video fra andre",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameraer og de streams, du ser."
+      },
+      "saver": {
+        "label": "Databesparelse",
+        "description": "Kameraer i lav kvalitet. De streams, du ser, forbliver skarpe."
+      },
+      "audio": {
+        "label": "Kun lyd",
+        "description": "Ingen video. Du hører opkaldet og de streams, du ser."
+      }
     }
   },
   "nav": {

@@ -31,6 +31,8 @@ import { isAfkVoiceChannel } from '../utils/afkMove';
 import { isVoiceFlagIn } from '../utils/permissionMute';
 import { consumeIntentionalCameraOff, markIntentionalCameraOff } from '../utils/voiceActions';
 import { republishMicrophone, silenceWhileReconnecting } from '../utils/micPublish';
+import { parseIdentity } from '../utils/liveKitIdentity';
+import { applyReceivePolicy, subscribeIfWanted } from '../utils/receivePolicy';
 import { cancelVoiceAutoRejoin, startVoiceAutoRejoin } from '../utils/voiceAutoRejoin';
 import { AudioManager } from '../audio/AudioManager';
 import { SpeakingDetector } from '../audio/SpeakingDetector';
@@ -209,32 +211,36 @@ export function findFocusedTile<T extends GridTile | { kind: 'game-room' | 'game
     ?? null;
 }
 
+/**
+ * Start or stop receiving a share. Record the watch in the store first:
+ * `subscribeIfWanted` reads it, and leaves the video out in Audio only.
+ */
 export function setStreamSubscription(room: Room | null, targetIdentity: string, subscribed: boolean) {
   if (!room) return;
   const rp = room.remoteParticipants.get(targetIdentity);
   if (!rp) return;
   rp.trackPublications.forEach((pub) => {
     if (pub.source === Track.Source.ScreenShare || pub.source === Track.Source.ScreenShareAudio) {
-      (pub as RemoteTrackPublication).setSubscribed(subscribed);
+      if (subscribed) subscribeIfWanted(pub as RemoteTrackPublication, targetIdentity);
+      else (pub as RemoteTrackPublication).setSubscribed(false);
     }
   });
 }
 
+/** As `setStreamSubscription`, for a camera: the store holds who is unwatched. */
 export function setCameraSubscription(room: Room | null, targetIdentity: string, subscribed: boolean) {
   if (!room) return;
   const rp = room.remoteParticipants.get(targetIdentity);
   if (!rp) return;
   rp.trackPublications.forEach((pub) => {
     if (pub.source === Track.Source.Camera) {
-      (pub as RemoteTrackPublication).setSubscribed(subscribed);
+      if (subscribed) subscribeIfWanted(pub as RemoteTrackPublication, targetIdentity);
+      else (pub as RemoteTrackPublication).setSubscribed(false);
     }
   });
 }
 
-export function parseIdentity(identity: string): { userId: string; username: string } {
-  const parts = identity.split(':');
-  return { userId: parts[0] ?? identity, username: parts[1] ?? identity };
-}
+export { parseIdentity };
 
 /**
  * A remote screen share ended. When this viewer was watching it, the share is
@@ -1102,21 +1108,19 @@ export function useLiveKit() {
           publication.source !== Track.Source.ScreenShare &&
           publication.source !== Track.Source.ScreenShareAudio
         ) {
-          publication.setSubscribed(true);
+          // A camera turned off and on again is a new publication: one the
+          // user stopped watching stays off.
+          subscribeIfWanted(publication, participant.identity);
         } else if (publication.source === Track.Source.ScreenShareAudio) {
           // Stream tracks follow the watch state, and the watch click only
           // subscribed what was published then. System Audio can be turned on
           // mid-stream, so audio arriving for a stream being watched joins it.
-          if (useVoiceStore.getState().watchingStreams.has(parseIdentity(participant.identity).userId)) {
-            publication.setSubscribed(true);
-          }
+          subscribeIfWanted(publication, participant.identity);
         } else if (republish.completeWithPublication(participant.identity)) {
           // The new track of an announced republish: a viewer who was watching
           // keeps watching without clicking Watch again. Its audio, published
           // after the video, is picked up by the branch above.
-          if (useVoiceStore.getState().watchingStreams.has(parseIdentity(participant.identity).userId)) {
-            publication.setSubscribed(true);
-          }
+          subscribeIfWanted(publication, participant.identity);
         } else {
           // A share this viewer watched before a full reconnect, back.
           const stream = resume.takeOnPublication(participant.identity);
@@ -1128,7 +1132,7 @@ export function useLiveKit() {
             // click is enough. No cue here; it played at the click.
             const watcherUserId = parseIdentity(participant.identity).userId;
             if (useVoiceStore.getState().watchingStreams.has(watcherUserId)) {
-              publication.setSubscribed(true);
+              subscribeIfWanted(publication, participant.identity);
               newRoom.localParticipant
                 .publishData(encodeStreamWatch(streamWatchFor({ userId: watcherUserId, identity: participant.identity }, true)), { reliable: true })
                 .catch(() => {});
@@ -1281,12 +1285,12 @@ export function useLiveKit() {
             pub.source !== Track.Source.ScreenShare &&
             pub.source !== Track.Source.ScreenShareAudio
           ) {
-            (pub as RemoteTrackPublication).setSubscribed(true);
+            subscribeIfWanted(pub as RemoteTrackPublication, rp.identity);
             return;
           }
           const watcherUserId = parseIdentity(rp.identity).userId;
           if (useVoiceStore.getState().watchingStreams.has(watcherUserId)) {
-            (pub as RemoteTrackPublication).setSubscribed(true);
+            subscribeIfWanted(pub as RemoteTrackPublication, rp.identity);
             if (pub.source === Track.Source.ScreenShare) {
               newRoom.localParticipant
                 .publishData(encodeStreamWatch(streamWatchFor({ userId: watcherUserId, identity: rp.identity }, true)), { reliable: true })
@@ -1366,6 +1370,14 @@ export function useLiveKit() {
     useVoiceStore.getState().setSpeakingParticipants(new Set());
     useVoiceStore.setState({ participants: [], isLiveKitConnected: false });
   }, [releaseAudioSession]);
+
+  // A changed "Video from others" setting applies to the call at once.
+  useEffect(() => {
+    if (!room) return;
+    return useVoiceStore.subscribe((state, previous) => {
+      if (state.receiveVideoMode !== previous.receiveVideoMode) applyReceivePolicy(room);
+    });
+  }, [room]);
 
   const toggleMic = useCallback(async () => { 
     await AudioManager.getInstance().resumeContext();

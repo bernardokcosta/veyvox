@@ -141,6 +141,21 @@
         "label": "Doppelklick-Zeitfenster",
         "description": "Wie lange ein erster Klick auf einen zweiten wartet, bevor nachgefragt wird. Erhöhe den Wert, wenn deine Doppelklicks die Bestätigung öffnen."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video von anderen",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameras und die Streams, die du ansiehst."
+      },
+      "saver": {
+        "label": "Daten sparen",
+        "description": "Kameras in niedriger Qualität. Streams, die du ansiehst, bleiben scharf."
+      },
+      "audio": {
+        "label": "Nur Audio",
+        "description": "Kein Video. Du hörst den Anruf und die Streams, die du ansiehst."
+      }
     }
   },
   "nav": {

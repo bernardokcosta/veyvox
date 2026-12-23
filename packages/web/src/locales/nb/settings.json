@@ -141,6 +141,21 @@
         "label": "Tid for dobbeltklikk",
         "description": "Hvor lenge det første klikket venter på det neste før det spørres. Øk den hvis dobbeltklikkene dine åpner bekreftelsen."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video fra andre",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameraer og strømmene du ser på."
+      },
+      "saver": {
+        "label": "Datasparing",
+        "description": "Kameraer i lav kvalitet. Strømmene du ser på, forblir skarpe."
+      },
+      "audio": {
+        "label": "Bare lyd",
+        "description": "Ingen video. Du hører samtalen og strømmene du ser på."
+      }
     }
   },
   "nav": {
