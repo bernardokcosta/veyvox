@@ -117,6 +117,8 @@ message/ring. Other tabs receive `dm_channel_closed` when a user hides a thread.
 `loadDmChannelWire` and `loadOpenDmChannels` share `toDmChannelWire`, sanitized
 members, group metadata and message previews. Ready, GET/POST and broadcasts must
 agree. Previews include `type`, avoiding raw system JSON in the sidebar.
+The list preview (`formatDmSidebarPreview`) starts with "You: " when the viewer
+wrote the last message, in pairs and groups; other authors are named only in groups.
 The grouped newest-message lookup and chunked membership/attachment fetches avoid
 quadratic history scans and SQLite variable-limit failures.
 

@@ -12,7 +12,8 @@
     "video": "동영상",
     "audio": "오디오",
     "files_other": "📎 파일 {{count}}개",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "나: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 {{spaceName}} 초대를 보냈습니다",

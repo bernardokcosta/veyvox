@@ -13,7 +13,8 @@
     "audio": "Ääni",
     "files_one": "📎 {{count}} tiedosto",
     "files_other": "📎 {{count}} tiedostoa",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Sinä: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Kutsu kohteeseen {{spaceName}} lähetetty",

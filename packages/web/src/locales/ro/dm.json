@@ -14,7 +14,8 @@
     "files_one": "📎 {{count}} fișier",
     "files_few": "📎 {{count}} fișiere",
     "files_other": "📎 {{count}} de fișiere",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Tu: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Invitație trimisă către {{spaceName}}",

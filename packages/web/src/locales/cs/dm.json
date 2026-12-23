@@ -15,7 +15,8 @@
     "files_few": "📎 {{count}} soubory",
     "files_many": "📎 {{count}} souborů",
     "files_other": "📎 {{count}} souboru",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Ty: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Pozvánka do {{spaceName}} odeslána",

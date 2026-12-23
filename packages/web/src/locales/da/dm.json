@@ -13,7 +13,8 @@
     "audio": "Lyd",
     "files_one": "📎 {{count}} fil",
     "files_other": "📎 {{count}} filer",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Dig: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Invitation til {{spaceName}} sendt",

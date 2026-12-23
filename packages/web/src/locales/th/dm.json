@@ -12,7 +12,8 @@
     "video": "วิดีโอ",
     "audio": "เสียง",
     "files_other": "📎 {{count}} ไฟล์",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "คุณ: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 ส่งคำเชิญไป {{spaceName}}",
