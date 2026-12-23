@@ -142,6 +142,37 @@ channel ID outlives the connection, `joinVoiceChannel` treats re-selecting the
 current channel as a reconnect whenever `voiceConnectionStatus` is
 `disconnected`, and as a no-op otherwise.
 
+**A failed return keeps the call.** `connect(id, isDm, { keepIntent: true })` is
+what Retry, re-selecting the kept channel and the automatic rejoin use. When it
+fails the channel or DM call stays selected with `network_disconnect`, so Retry
+stays too. It leaves with `connect_failed`, as a failed first join does, when
+the token route refuses the call itself (HTTP 401, 403 or 404).
+
+**Automatic rejoin** (`utils/voiceAutoRejoin.ts`). An established session that
+LiveKit gave up on (never one of the terminal reasons above, nor a first join
+that failed) is rejoined by the client:
+
+- Five attempts, 2, 5, 15, 30 and 60 seconds apart, one at a time; `online` and
+  the page becoming visible bring the next one forward. It gives up 180 seconds
+  after the drop by wall clock, so it cannot open the microphone long after a
+  sleep. Then the ordinary Retry state remains.
+- The room, the mute and the deafen are kept. The camera and a screen share stay
+  off, as on any connect.
+- It ends as soon as the call is no longer the one the store holds: leaving, a
+  moderator disconnect, another channel, a DM call, an outgoing ring, the DM call
+  ending, sign-out. Any other `connect()` or a `disconnect()` cancels it too.
+- **Another device of the same account.** Joining the LiveKit room would remove
+  that device, and `voice_join` would take its seat, so an attempt needs an open
+  signalling socket and a roster received from it. The user listed in another
+  call ends the rejoin. The user listed in this one counts as this client's own
+  seat only if the roster never changed hands since the drop; after a new `ready`
+  the rejoin waits for the row to go, which for its own seat happens when the
+  60-second grace ends.
+
+`voiceRejoinPending` is true for the duration. The status reads "Reconnecting…",
+Retry stays available (it connects now), and `hasVoiceSession` counts it as a
+session so an app update does not reload the page.
+
 ---
 
 ## Signaling resume and connection status
@@ -680,6 +711,34 @@ Viewers: `TrackPublished` subscribes a `ScreenShareAudio` publication when the v
 
 ---
 
+## Video From Others (receive policy)
+
+Rooms connect with `autoSubscribe: false`; `subscribeIfWanted()`
+(`utils/receivePolicy.ts`) is the one place that asks for a remote track. The
+join loop, `TrackPublished`, the watch actions and a resumed watch all use it:
+
+| Track | Received when |
+|---|---|
+| Microphone | always |
+| Camera | not in `unwatchedCameras`, and the mode is not Audio only |
+| Screen share video | in `watchingStreams`, and the mode is not Audio only |
+| Screen share audio | in `watchingStreams` |
+
+The store changes first and the subscription follows, so a camera that is turned
+off and on (a new publication) stays off for a viewer who stopped watching it.
+
+`receiveVideoMode` (Voice settings → "Video from others", persisted, per client)
+is `normal`, `saver` or `audio`. **Data saver** caps cameras with
+`setVideoQuality(LOW)`; adaptive stream still asks for less when the tile is
+smaller. Shares are not capped, since text in them would become unreadable.
+**Audio only** unsubscribes every camera and share video; a watched share stays
+watched, its sound goes on, and its tile says that the video is off. A change
+applies to the running call (`applyReceivePolicy(room)`), and returning to Normal
+restores exactly what was watched. The mode adds no timer: it acts on
+publications and on the setting only.
+
+---
+
 ## Voice Grid Tiles
 
 `deriveGridTiles(participants)` (`hooks/useLiveKit.ts`) turns the participant list into the tiles `VoiceGrid` renders, on desktop and mobile alike. Every participant gets one tile, keyed by LiveKit identity (`VoiceUser`), and every live share one more, keyed `${identity}:stream` (`StreamTile`), with one exception:
@@ -987,11 +1046,11 @@ The Audio Input, Audio Output, and Video device dropdowns (`AudioInputSection.ts
 Input device changes flow through `AudioManager.setInputDevice(deviceId)` (serialized chain). The `useLiveKit syncMic` effect detects the bumped stream generation and unpublishes/republishes via `getFreshTrack()`. This asymmetry vs. the camera (which uses `room.switchActiveDevice('videoinput', …)`) is intentional and documented under "Architectural asymmetry" below — the published mic track is the output of a Web Audio graph (RNNoise, gain, AEC), not a raw `getUserMedia` track.
 
 ### Hot-plug seamlessness
-The global `devicechange` handler in `AppLayout.tsx` does four things on every event:
-1. **Prune** persisted IDs that no longer exist (`pruneStaleDevices`).
-2. **Re-acquire** the live mic stream when `inputDeviceId === 'default'` AND `AudioManager.hasActiveStream()`. Chromium does NOT migrate an existing `getUserMedia` track to the new OS-default — calling `setInputDevice('default')` triggers a fresh `getUserMedia` which picks up the new default; `syncMic` then republishes.
+The global `devicechange` handler (`hooks/useAudioDeviceChanges.ts`, mounted by `AppLayout`) does four things on every event:
+1. **Prune** persisted IDs that no longer exist (`pruneStaleDevices`). A speaker reset this way during a call is announced: "Speaker disconnected — switched to system default". A lost microphone is announced by the recovery below.
+2. **Follow the system default microphone** when `inputDeviceId === 'default'` and the `default` entry of the device list changed (`systemDefaultInput`: its label and `groupId`). Chromium does NOT migrate an existing `getUserMedia` track to the new default. With a live capture, `AudioManager.reacquireDefaultInput()` opens the new device, then swaps it into the graph and stops the old one; the published track is a clone of the graph's output, so nothing is republished. If the new device cannot be opened the old capture stays. In a call without a capture (no microphone was connected), `setInputDevice('default')` opens the one that appeared, unless permission was refused. Plain `setInputDevice('default')` does nothing while the default already is the live input.
 3. **Re-apply** `setSinkId('')` when `outputDeviceId === 'default'`, for the analogous reason.
-4. **Toast** on a *new* `audioinput` group appearing (debounced 1s, deduped by `groupId` for 30s). Removals do not toast — the user already knows they unplugged it. Toast is informational ("AirPods Pro detected — choose it in Voice settings to switch") — never auto-switches; auto-switch would be a privacy/UX regression for users who deliberately keep a non-default device selected.
+4. **Toast** on a *new* `audioinput` group appearing (debounced 1s, deduped by `groupId` for 30s). Toast is informational ("AirPods Pro detected — choose it in Voice settings to switch") — never auto-switches; auto-switch would be a privacy/UX regression for users who deliberately keep a non-default device selected.
 
 ### Mic-track-loss recovery
 The published mic track is a *clone* of `AudioManager`'s `MediaStreamAudioDestinationNode` output (see `getFreshTrack()`), and a destination-node track does not end on upstream loss — it just outputs silence. So the published track's `onended` is the wrong signal. Instead, `AudioManager` installs `onended` on every track of the upstream `getUserMedia` stream and exposes a subscription API:
@@ -1004,11 +1063,20 @@ The published mic track is a *clone* of `AudioManager`'s `MediaStreamAudioDestin
 2. Probe `getUserMedia({audio:{deviceId}})` to classify:
    - Probe succeeds → `setInputDevice(deviceId)` to re-acquire AND call `republishMicrophone(subscriberRoom, lastMicGenRef)` directly (the syncMic dep array does not include `streamGeneration`, so we cannot rely on it to re-fire).
    - `NotAllowedError` → `"Microphone permission was revoked"` (warning toast).
-   - `NotFoundError` with non-default device → set store to `'default'` and toast `"Microphone disconnected — switched to system default"`. The store change triggers `syncMic`, which re-acquires + republishes via the shared helper.
-   - `NotFoundError` on default → `"Microphone disconnected"`.
+   - Missing (`isMissingDeviceError`) with non-default device → set store to `'default'` and toast `"Microphone disconnected — switched to system default"`. The store change triggers `syncMic`, which re-acquires + republishes via the shared helper.
+   - Missing on default → `"Microphone disconnected"`.
    - Other → `"Microphone could not be restored"`.
 
-`republishMicrophone` is a module-level helper extracted from `syncMic` so both the normal device-change path and the recovery path share the staleness-check / unpublish / `getFreshTrack` / publish flow.
+A device asked for by exact id is missing with `NotFoundError` when no microphone is left and with `OverconstrainedError` when others are. `isMissingDeviceError` (`utils/mediaErrors.ts`) covers both, here, in the mic pre-arm, in `syncMic` (a join with a saved microphone that is gone falls back to the default) and for the camera.
+
+### A muted microphone is never published
+
+`republishMicrophone` (`utils/micPublish.ts`) is the one function that publishes the microphone, for the normal device-change path and the recovery path. No microphone is audible to the room while `isMicEffectivelyMuted()` (self mute, deafen, space or permission mute, push-to-talk released, listen-only):
+
+- While muted it publishes and unmutes nothing; the next unmute replaces a stale track.
+- Mute is read again after every await, and while a publish is in flight the raw track's `enabled` follows it, since the sender can carry audio before the SDK reports the publication.
+- Publishes of one room run one after another, so a quick mute and unmute cannot leave two microphones.
+- A mute during a reconnect acts on the track itself (`silenceWhileReconnecting`): `setMicrophoneEnabled` would wait for the republish.
 
 ### Privacy gate — never auto-fire `getUserMedia`
 The `useAudioDevices` hook only calls `getUserMedia` from the explicit `requestPermission()` action. The previous `ChannelSidebar.UserAreaPanel.loadDevices` implementation fired `getUserMedia({audio:true})` on every panel open as long as no `AudioContext` existed — which flashed the mic indicator even when permission had been previously granted in another session. That probe has been removed.
@@ -1024,7 +1092,7 @@ Users pick a camera in **User Settings → Voice & Video → Video**. Selection 
 
 ### Store field
 - `cameraDeviceId: string | null` — persisted via `partialize`. No persist-version bump was needed when it was added: the existing merge `{ ...currentState, ...persistedState }` hydrates absent keys from `initialState` automatically.
-- Sister action: `pruneStaleDevices()` — sweeps mic, speaker, and camera persisted IDs, resetting any that aren't present in `enumerateDevices()`. Skips a kind whose enumerated set has no non-empty deviceIds (Firefox/Safari pre-permission obscures IDs and we cannot distinguish stale from obscured). Called from `AppLayout` mount and on every `devicechange` event.
+- Sister action: `pruneStaleDevices()` — sweeps mic, speaker, and camera persisted IDs, resetting any that aren't present in `enumerateDevices()`. Skips a kind whose enumerated set has no non-empty deviceIds (Firefox/Safari pre-permission obscures IDs and we cannot distinguish stale from obscured). Called from `useAudioDeviceChanges` on mount and on every `devicechange` event. Returns which of the three it reset.
 
 ### Camera enable path (canonical)
 `utils/voiceActions.handleCameraAction()` is the **sole** camera-toggle path — voice-bar button, mobile button, and keybind all call it. It applies `CAMERA_PRESET` (720p30 H.264) and injects `cameraDeviceId` into `VideoCaptureOptions.deviceId` when non-null.
@@ -1037,7 +1105,7 @@ Users pick a camera in **User Settings → Voice & Video → Video**. Selection 
 ### Track-end detection
 On `RoomEvent.LocalTrackPublished` for the camera, the underlying `MediaStreamTrack` gets an `onended` listener. When it fires:
 1. If `consumeIntentionalCameraOff()` returns true (user clicked the camera off; flag was set in `handleCameraAction`'s disable branch), bail — no probe, no toast.
-2. Else re-probe `getUserMedia({video:{deviceId}})` to distinguish causes: `NotAllowedError` → `"Camera permission was revoked"` (macOS Privacy revoke); `NotFoundError` → `"Camera disconnected"` (unplug); other → `"Camera unavailable"`.
+2. Else re-probe `getUserMedia({video:{deviceId}})` to distinguish causes: `NotAllowedError` → `"Camera permission was revoked"` (macOS Privacy revoke); missing (`isMissingDeviceError`) → `"Camera disconnected"` (unplug); other → `"Camera unavailable"`.
 3. Tear down camera state via the unified path: `markIntentionalCameraOff()` → `setCameraEnabled(false)` → `isCameraOn = false` → `broadcastVoiceStatus()` → toast.
 
 The `_intentionalCameraOff` module-level flag in `voiceActions.ts` is the gate. Producers: `handleCameraAction` disable branch, `syncCamera` rollback, the track-end handler's own teardown. Consumer: the track-end handler.

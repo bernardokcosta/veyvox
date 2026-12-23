@@ -215,11 +215,8 @@
     }
   },
   "packages/web/src/hooks/useLiveKit.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
+      "count": 2
     }
   },
   "packages/web/src/hooks/useMascotAnimation.ts": {
