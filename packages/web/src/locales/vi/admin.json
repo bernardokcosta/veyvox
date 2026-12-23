@@ -476,7 +476,9 @@
     "install": {
       "title": "Cài đặt {{name}} v{{version}}?",
       "asks": "Trò chơi này yêu cầu:",
-      "nothing": "Trò chơi này không yêu cầu thêm quyền nào."
+      "nothing": "Trò chơi này không yêu cầu thêm quyền nào.",
+      "signed": "Đã ký. Các bản cập nhật sau phải đến từ cùng nhà phát hành.",
+      "unsigned": "Trò chơi này chưa được ký nên không thể xác minh nhà phát hành."
     },
     "permissions": {
       "voicePresence": "Xem ai đang ở trong kênh thoại",

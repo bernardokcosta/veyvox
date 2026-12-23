@@ -35,6 +35,8 @@ const CRASH_WINDOW_MS = 10 * 60_000;
 /** Wait before a crashed version may start again: 1 s, then 4 s. */
 const CRASH_BACKOFF_MS = 1000;
 
+const WRONG_SIGNER = 'The manifest is not signed with the key this game was signed with before';
+
 /** Totals since the server started, for metrics. */
 export const gamePluginStats = { starts: 0, crashes: 0 };
 
@@ -379,7 +381,7 @@ export class GamePluginManager {
 
   /** Reads a manifest for the admin to decide on. Downloads and runs nothing. */
   async previewInstall(manifestUrl: string): Promise<GameInstallPreview> {
-    const { manifest, hash } = await this.fetchForInstall(manifestUrl);
+    const { manifest, hash, signingKey } = await this.fetchForInstall(manifestUrl);
     this.assertInstallable(manifestUrl, manifest.id);
     return {
       id: manifest.id,
@@ -388,17 +390,18 @@ export class GamePluginManager {
       description: manifest.description,
       author: manifest.author,
       permissions: gameManifestPermissions(manifest),
+      signed: signingKey !== null,
       manifestHash: hash,
     };
   }
 
   /** With `manifestHash` only the manifest an admin was shown is installed. */
   async installFromManifest(manifestUrl: string, manifestHash?: string): Promise<InstalledGameInfo> {
-    const { manifest, etag, hash } = await this.fetchForInstall(manifestUrl);
+    const { manifest, etag, hash, signingKey } = await this.fetchForInstall(manifestUrl);
     if (manifestHash !== undefined && manifestHash !== hash) {
       throw new GamePluginError('game_manifest_changed', 'Manifest changed since it was shown', 409);
     }
-    return this.exclusive(manifest.id, () => this.installManifest(manifestUrl, manifest, etag));
+    return this.exclusive(manifest.id, () => this.installManifest(manifestUrl, manifest, etag, signingKey));
   }
 
   private async fetchForInstall(manifestUrl: string) {
@@ -426,8 +429,12 @@ export class GamePluginManager {
     manifestUrl: string,
     manifest: GameManifest,
     etag: string | null,
+    signingKey: string | null,
   ): Promise<InstalledGameInfo> {
     const existingById = this.assertInstallable(manifestUrl, manifest.id);
+    if (existingById?.signingKey && existingById.signingKey !== signingKey) {
+      throw new GamePluginError('game_bundle_invalid', WRONG_SIGNER, 409);
+    }
 
     const versionDir = this.versionDir(manifest.id, manifest.version);
     try {
@@ -461,6 +468,7 @@ export class GamePluginManager {
       lastError: null,
       manifestEtag: etag,
       previousVersion: null,
+      signingKey,
       updatedAt: now,
       lastCheckedAt: now,
     };
@@ -547,7 +555,7 @@ export class GamePluginManager {
       return this.requireInstalledGame(gameId);
     }
 
-    const { manifest, etag } = fetched;
+    const { manifest, etag, signingKey } = fetched;
     if (manifest.id !== gameId) {
       const message = `Manifest id "${manifest.id}" does not match installed game "${gameId}"`;
       this.recordCheckError(gameId, message, now);
@@ -562,6 +570,12 @@ export class GamePluginManager {
         .where(eq(schema.installedGames.id, gameId))
         .run();
       return this.requireInstalledGame(gameId);
+    }
+
+    // The first signed version decides who may publish updates from then on.
+    if (row.signingKey && row.signingKey !== signingKey) {
+      this.recordCheckError(gameId, WRONG_SIGNER, now);
+      throw new GamePluginError('game_update_failed', WRONG_SIGNER, 409);
     }
 
     const approved = approvedPermissions(row);
@@ -591,6 +605,7 @@ export class GamePluginManager {
       status: 'installed',
       lastError: null,
       manifestEtag: etag,
+      signingKey,
       previousVersion,
       updatedAt,
       lastCheckedAt: updatedAt,

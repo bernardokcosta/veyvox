@@ -8,6 +8,7 @@ import {
   type GameManifest,
 } from '@veyvox/shared/src/games.js';
 import { safeFetch } from '../utils/ssrf.js';
+import { readSigningKey } from './manifestSignature.js';
 
 const MANIFEST_MAX_BYTES = 512_000;
 const BUNDLE_DOWNLOAD_TIMEOUT_MS = 60_000;
@@ -16,7 +17,15 @@ const MAX_TAR_ENTRIES = 10_000;
 
 export type FetchGameManifestResult =
   | { status: 'not_modified' }
-  | { status: 'ok'; manifest: GameManifest; etag: string | null; hash: string };
+  | {
+      status: 'ok';
+      manifest: GameManifest;
+      etag: string | null;
+      /** SHA-256 of the manifest as it was served. */
+      hash: string;
+      /** Key of a verified signature, null for an unsigned manifest. */
+      signingKey: string | null;
+    };
 
 export interface FetchGameManifestOptions {
   etag?: string | null;
@@ -416,6 +425,7 @@ export async function fetchGameManifest(
     manifest: validated.manifest,
     etag: response.headers.get('etag'),
     hash: createHash('sha256').update(rawText).digest('hex'),
+    signingKey: readSigningKey(validated.manifest),
   };
 }
 

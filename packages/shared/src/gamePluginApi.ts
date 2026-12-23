@@ -39,6 +39,14 @@ export interface GameEntryPaths {
   cover: string;
 }
 
+/** Ed25519 signature over `<id>\n<version>\n<bundle.sha256>`. */
+export interface GameManifestSignature {
+  /** Public key, SPKI DER in base64. */
+  publicKey: string;
+  /** Signature in base64. */
+  value: string;
+}
+
 export interface GameManifest {
   schemaVersion: 1;
   /** Host API version the server entry is written for. Default 1. */
@@ -60,6 +68,8 @@ export interface GameManifest {
   capabilities: GameCapabilities;
   bundle: GameBundleInfo;
   entry: GameEntryPaths;
+  /** Once a game was signed, a server only updates it to versions signed with the same key. */
+  signature?: GameManifestSignature;
 }
 
 // ─── Host API ────────────────────────────────────────────────────────────────

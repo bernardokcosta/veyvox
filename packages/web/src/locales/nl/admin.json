@@ -476,7 +476,9 @@
     "install": {
       "title": "{{name}} v{{version}} installeren?",
       "asks": "Dit spel vraagt om:",
-      "nothing": "Dit spel vraagt geen extra toegang."
+      "nothing": "Dit spel vraagt geen extra toegang.",
+      "signed": "Ondertekend. Latere updates moeten van dezelfde uitgever komen.",
+      "unsigned": "Dit spel is niet ondertekend, dus de uitgever kan niet worden gecontroleerd."
     },
     "permissions": {
       "voicePresence": "Zien wie er in een spraakkanaal zit",

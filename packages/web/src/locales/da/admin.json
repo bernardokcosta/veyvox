@@ -476,7 +476,9 @@
     "install": {
       "title": "Installér {{name}} v{{version}}?",
       "asks": "Dette spil beder om at:",
-      "nothing": "Dette spil beder ikke om ekstra adgang."
+      "nothing": "Dette spil beder ikke om ekstra adgang.",
+      "signed": "Signeret. Senere opdateringer skal komme fra samme udgiver.",
+      "unsigned": "Dette spil er ikke signeret, så udgiveren kan ikke bekræftes."
     },
     "permissions": {
       "voicePresence": "Se, hvem der er i en talekanal",

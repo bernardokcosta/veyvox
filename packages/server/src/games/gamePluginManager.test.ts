@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameManifest } from '@veyvox/shared/src/games.js';
 import * as schema from '../db/schema.js';
 import { createJunoTestDb, seedJunoTestDb } from './gameTestDb.js';
+import { signedManifestText } from './manifestSignature.js';
 import { GamePluginError } from './pluginTypes.js';
 import { GamePluginManager, gamePluginStats } from './gamePluginManager.js';
 
@@ -787,6 +788,54 @@ describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolati
     expect(await manager.updateGame('demo-game')).toMatchObject({ version: '1.2.0', permissions: [] });
     publish('1.3.0', '"p4"');
     expect((await manager.updateGame('demo-game')).pendingUpdate?.permissions).toHaveLength(4);
+  });
+
+  it('pins the key of the first signed version and refuses updates without it', async () => {
+    const publish = (version: string, signer?: { publicKey: KeyObject; privateKey: KeyObject }) => {
+      const { bundle, manifest } = createBundleAndManifest(baseUrl, version);
+      if (signer) {
+        manifest.signature = {
+          publicKey: signer.publicKey.export({ format: 'der', type: 'spki' }).toString('base64'),
+          value: sign(null, Buffer.from(signedManifestText(manifest)), signer.privateKey).toString('base64'),
+        };
+      }
+      currentManifest = manifest;
+      currentEtag = `"${version}-${Math.random()}"`;
+      bundles.set(`demo-game-${version}.tar.gz`, bundle);
+    };
+    const publisher = generateKeyPairSync('ed25519');
+    const stranger = generateKeyPairSync('ed25519');
+    const manager = createManager();
+    await manager.boot();
+
+    // A broken signature is worse than none
+    publish('1.0.0', publisher);
+    currentManifest!.signature!.value = sign(null, Buffer.from('other'), publisher.privateKey).toString('base64');
+    await expect(manager.installFromManifest(`${baseUrl}/manifest.json`)).rejects.toMatchObject({
+      code: 'game_manifest_invalid',
+    });
+
+    publish('1.0.0');
+    expect((await manager.previewInstall(`${baseUrl}/manifest.json`)).signed).toBe(false);
+    await manager.installFromManifest(`${baseUrl}/manifest.json`);
+    publish('1.1.0', publisher);
+    expect((await manager.updateGame('demo-game')).version).toBe('1.1.0');
+
+    for (const signer of [undefined, stranger]) {
+      publish('1.2.0', signer);
+      await expect(manager.updateGame('demo-game')).rejects.toMatchObject({ code: 'game_update_failed' });
+      expect(manager.getInstalledGame('demo-game')).toMatchObject({
+        version: '1.1.0',
+        status: 'installed',
+        lastError: expect.stringContaining('not signed with the key') as unknown,
+      });
+    }
+    // Going back to the unsigned version does not lift the pin
+    await manager.rollbackGame('demo-game');
+    publish('1.2.0');
+    await expect(manager.updateGame('demo-game')).rejects.toMatchObject({ code: 'game_update_failed' });
+    publish('1.2.0', publisher);
+    expect((await manager.updateGame('demo-game')).version).toBe('1.2.0');
   });
 
   it('keeps updating a game installed before permissions existed', async () => {

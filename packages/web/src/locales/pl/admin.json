@@ -506,7 +506,9 @@
     "install": {
       "title": "Zainstalować {{name}} v{{version}}?",
       "asks": "Ta gra prosi o:",
-      "nothing": "Ta gra nie prosi o dodatkowy dostęp."
+      "nothing": "Ta gra nie prosi o dodatkowy dostęp.",
+      "signed": "Podpisana. Kolejne aktualizacje muszą pochodzić od tego samego wydawcy.",
+      "unsigned": "Ta gra nie jest podpisana, więc nie można zweryfikować jej wydawcy."
     },
     "permissions": {
       "voicePresence": "Sprawdzanie, kto jest na kanale głosowym",

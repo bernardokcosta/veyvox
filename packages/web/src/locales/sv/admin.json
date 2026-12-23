@@ -476,7 +476,9 @@
     "install": {
       "title": "Installera {{name}} v{{version}}?",
       "asks": "Spelet ber om att få:",
-      "nothing": "Spelet ber inte om någon extra åtkomst."
+      "nothing": "Spelet ber inte om någon extra åtkomst.",
+      "signed": "Signerat. Senare uppdateringar måste komma från samma utgivare.",
+      "unsigned": "Spelet är inte signerat, så utgivaren kan inte verifieras."
     },
     "permissions": {
       "voicePresence": "Se vilka som är i en röstkanal",

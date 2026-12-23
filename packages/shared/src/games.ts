@@ -1,4 +1,4 @@
-import type { GameCapabilities, GameManifest, GamePluginPermission } from './gamePluginApi.js';
+import type { GameCapabilities, GameManifest, GameManifestSignature, GamePluginPermission } from './gamePluginApi.js';
 import type { User } from './types.js';
 
 export type * from './gamePluginApi.js';
@@ -67,6 +67,8 @@ export interface GameInstallPreview {
   description: string;
   author: string;
   permissions: GamePluginPermission[];
+  /** The publisher signed it; later updates must be signed with the same key. */
+  signed: boolean;
   /** Sent back with the installation, so nothing else than what was shown gets installed. */
   manifestHash: string;
 }
@@ -477,6 +479,18 @@ export function validateGameManifest(
     return { ok: false, error: 'Manifest entry.cover must be a safe relative path' };
   }
 
+  let signature: GameManifestSignature | undefined;
+  if (raw.signature !== undefined) {
+    if (
+      !isPlainObject(raw.signature) ||
+      !isNonEmptyString(raw.signature.publicKey, 256) ||
+      !isNonEmptyString(raw.signature.value, 256)
+    ) {
+      return { ok: false, error: 'Manifest signature must have a publicKey and a value' };
+    }
+    signature = { publicKey: raw.signature.publicKey, value: raw.signature.value };
+  }
+
   const manifest: GameManifest = {
     schemaVersion: 1,
     ...(apiVersion !== undefined ? { apiVersion } : {}),
@@ -502,6 +516,7 @@ export function validateGameManifest(
       icon: raw.entry.icon,
       cover: raw.entry.cover,
     },
+    ...(signature !== undefined ? { signature } : {}),
   };
 
   return { ok: true, manifest };

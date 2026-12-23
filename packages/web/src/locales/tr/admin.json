@@ -476,7 +476,9 @@
     "install": {
       "title": "{{name}} v{{version}} yüklensin mi?",
       "asks": "Bu oyun şunları istiyor:",
-      "nothing": "Bu oyun ek erişim istemiyor."
+      "nothing": "Bu oyun ek erişim istemiyor.",
+      "signed": "İmzalı. Sonraki güncellemeler aynı yayıncıdan gelmelidir.",
+      "unsigned": "Bu oyun imzalı değil, bu yüzden yayıncısı doğrulanamıyor."
     },
     "permissions": {
       "voicePresence": "Ses kanalında kimlerin olduğunu görme",

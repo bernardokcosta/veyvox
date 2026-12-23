@@ -476,7 +476,9 @@
     "install": {
       "title": "Installere {{name}} v{{version}}?",
       "asks": "Dette spillet ber om å:",
-      "nothing": "Dette spillet ber ikke om ekstra tilgang."
+      "nothing": "Dette spillet ber ikke om ekstra tilgang.",
+      "signed": "Signert. Senere oppdateringer må komme fra samme utgiver.",
+      "unsigned": "Dette spillet er ikke signert, så utgiveren kan ikke bekreftes."
     },
     "permissions": {
       "voicePresence": "Se hvem som er i en talekanal",

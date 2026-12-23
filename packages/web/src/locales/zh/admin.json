@@ -462,7 +462,9 @@
     "install": {
       "title": "安装 {{name}} v{{version}}？",
       "asks": "此游戏请求以下权限：",
-      "nothing": "此游戏不请求额外权限。"
+      "nothing": "此游戏不请求额外权限。",
+      "signed": "已签名。后续更新必须来自同一发布者。",
+      "unsigned": "此游戏未签名，无法验证其发布者。"
     },
     "permissions": {
       "voicePresence": "查看谁在语音频道中",

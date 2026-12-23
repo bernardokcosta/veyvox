@@ -491,7 +491,9 @@
     "install": {
       "title": "Instalezi {{name}} v{{version}}?",
       "asks": "Acest joc cere:",
-      "nothing": "Acest joc nu cere acces suplimentar."
+      "nothing": "Acest joc nu cere acces suplimentar.",
+      "signed": "Semnat. Actualizările următoare trebuie să vină de la același editor.",
+      "unsigned": "Acest joc nu este semnat, deci editorul nu poate fi verificat."
     },
     "permissions": {
       "voicePresence": "Să vadă cine este într-un canal vocal",

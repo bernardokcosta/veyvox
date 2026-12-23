@@ -476,7 +476,9 @@
     "install": {
       "title": "{{name}} v{{version}} installieren?",
       "asks": "Dieses Spiel möchte:",
-      "nothing": "Dieses Spiel verlangt keinen zusätzlichen Zugriff."
+      "nothing": "Dieses Spiel verlangt keinen zusätzlichen Zugriff.",
+      "signed": "Signiert. Spätere Updates müssen vom selben Herausgeber stammen.",
+      "unsigned": "Dieses Spiel ist nicht signiert, der Herausgeber lässt sich daher nicht prüfen."
     },
     "permissions": {
       "voicePresence": "Sehen, wer in einem Sprachkanal ist",

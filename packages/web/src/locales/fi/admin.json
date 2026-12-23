@@ -476,7 +476,9 @@
     "install": {
       "title": "Asennetaanko {{name}} v{{version}}?",
       "asks": "Peli pyytää lupaa:",
-      "nothing": "Peli ei pyydä lisäoikeuksia."
+      "nothing": "Peli ei pyydä lisäoikeuksia.",
+      "signed": "Allekirjoitettu. Myöhempien päivitysten on tultava samalta julkaisijalta.",
+      "unsigned": "Peliä ei ole allekirjoitettu, joten julkaisijaa ei voi varmistaa."
     },
     "permissions": {
       "voicePresence": "Nähdä, ketkä ovat puhekanavalla",

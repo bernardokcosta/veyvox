@@ -8,6 +8,7 @@ Source files:
 - `packages/server/src/games/pluginRunner.ts` — `PluginRunner`, the only way the manager talks to a running version; the `inline` implementation
 - `packages/server/src/games/pluginProcess.ts` — the `process` implementation: spawn, calls, limits, host API on the server side
 - `packages/server/src/games/pluginChild.ts` — entry point of a plugin process: host API on the plugin side, lock-down
+- `packages/server/src/games/manifestSignature.ts` — Ed25519 check of a manifest
 - `packages/server/src/games/gamePluginManager.ts` — Plugin lifecycle, multi-version room affinity & draining, 1 s tick loop, 6 h auto-update scheduler, fail-soft default seeding
 - `packages/server/src/games/gameProgression.ts` — Atomic `settleGameRound()`, `readGameRanking()`, `getSanitizedSpaceProfiles()`
 - `packages/server/src/routes/games.ts` — Instance admin, space admin, voice channel room, ranking, and versioned asset routes
@@ -92,6 +93,24 @@ Validation and installation rules (`bundleInstaller.ts`):
 `gameId`, `version`, `getChannelSpaceId`, `notifyChannel` and `log` need none. The server checks every call on its own side, in both isolation modes; an undeclared one throws in the plugin and is logged. A manifest without `permissions` predates them and asks for all four, which is what games installed before this existed are recorded with.
 
 Installing is two steps: `POST /api/admin/games/preview` shows what the manifest asks for, and `POST /api/admin/games` with the returned `manifestHash` installs that manifest and no other. An update that asks for more than `installed_games.approved_permissions_json` is not downloaded: it is stored in `pending_update_json`, the running version stays, and an admin approves it by sending the shown permissions with `POST /api/admin/games/:gameId/update`. If the manifest asks for yet more by then, it waits again. Asking for less needs no approval, and asking again later does. Rooms still open on an older version keep that version's permissions.
+
+### 2.2. Signature
+
+`bundle.sha256` comes from the same manifest as the URL, so it proves that the download is intact, not who made it. A publisher can add a signature:
+
+```json
+"signature": { "publicKey": "<base64 SPKI DER>", "value": "<base64>" }
+```
+
+It is an Ed25519 signature over the UTF-8 text `<id>\n<version>\n<bundle.sha256 in lower case>`. In Node:
+
+```js
+const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519'); // once; keep the private key off the release server
+const value = crypto.sign(null, Buffer.from(`${id}\n${version}\n${sha256}`), privateKey).toString('base64');
+const key = publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
+```
+
+A signature that does not hold is always refused. An unsigned game can be installed; the dialog says so. The key of the first signed version a server installs is pinned in `installed_games.signing_key`, and from then on an update that is unsigned or signed with another key is refused and recorded in `last_error`. This guards updates against a stolen release account, not the first installation. There is no key rotation: a publisher who lost the key has to ask admins to remove the game and install it again (rankings are kept). `permissions` and `apiVersion` are not signed; widening them needs an admin's approval anyway.
 
 ---
 

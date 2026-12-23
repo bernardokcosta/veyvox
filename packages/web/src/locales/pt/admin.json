@@ -518,7 +518,9 @@
     "install": {
       "title": "Instalar {{name}} v{{version}}?",
       "asks": "Este jogo pede para:",
-      "nothing": "Este jogo não pede nenhum acesso extra."
+      "nothing": "Este jogo não pede nenhum acesso extra.",
+      "signed": "Assinado. As próximas atualizações precisam vir do mesmo publicador.",
+      "unsigned": "Este jogo não é assinado, então não dá para verificar quem o publicou."
     },
     "permissions": {
       "voicePresence": "Ver quem está em um canal de voz",

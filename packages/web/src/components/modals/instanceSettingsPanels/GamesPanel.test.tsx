@@ -106,6 +106,7 @@ describe('GamesPanel', () => {
         description: 'Cards.',
         author: 'Casino',
         permissions: ['ranking.write'],
+        signed: false,
         manifestHash: 'abc',
       },
     });
@@ -122,6 +123,7 @@ describe('GamesPanel', () => {
     expect(previewSpy).toHaveBeenCalledWith('https://games.example.com/poker/manifest.json');
     expect(screen.getByText('Record results and award XP')).toBeInTheDocument();
     expect(screen.queryByText('Read member names and avatars')).not.toBeInTheDocument();
+    expect(screen.getByText(/not signed/)).toBeInTheDocument();
     expect(installSpy).not.toHaveBeenCalled();
     await user.click(screen.getAllByRole('button', { name: 'Install game' }).at(-1)!);
 

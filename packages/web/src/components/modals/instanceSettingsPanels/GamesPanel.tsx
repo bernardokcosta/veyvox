@@ -556,6 +556,9 @@ function GamesPanelContent({ revision }: { revision: number }) {
                   <PermissionList permissions={toConfirm.preview.permissions} />
                 </div>
               )}
+              <div>
+                {t(toConfirm.preview.signed ? 'admin:games.install.signed' : 'admin:games.install.unsigned')}
+              </div>
               <div className="text-xs text-txt-tertiary">{t('admin:games.add.trustNotice')}</div>
             </div>
           )

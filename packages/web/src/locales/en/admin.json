@@ -503,7 +503,9 @@
     "install": {
       "title": "Install {{name}} v{{version}}?",
       "asks": "This game asks to:",
-      "nothing": "This game asks for no extra access."
+      "nothing": "This game asks for no extra access.",
+      "signed": "Signed. Later updates must come from the same publisher.",
+      "unsigned": "This game is not signed, so its publisher cannot be verified."
     },
     "permissions": {
       "voicePresence": "See who is in a voice channel",

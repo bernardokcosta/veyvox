@@ -491,7 +491,9 @@
     "install": {
       "title": "Installare {{name}} v{{version}}?",
       "asks": "Questo gioco chiede di:",
-      "nothing": "Questo gioco non chiede altri accessi."
+      "nothing": "Questo gioco non chiede altri accessi.",
+      "signed": "Firmato. I prossimi aggiornamenti dovranno arrivare dallo stesso editore.",
+      "unsigned": "Questo gioco non è firmato, quindi il suo editore non può essere verificato."
     },
     "permissions": {
       "voicePresence": "Vedere chi è in un canale vocale",
