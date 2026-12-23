@@ -94,11 +94,11 @@ function SettingsPanelFallback() {
  * import, so trying again in place cannot succeed; a reload fetches the
  * current build.
  */
-function SettingsPanelLoadFailed() {
+function SettingsPanelLoadFailed({ message }: { message?: string }) {
   const { t } = useTranslation('common');
   return (
     <div className="p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm flex flex-wrap items-center gap-3">
-      <span>{t('states.loadSettingsFailed')}</span>
+      <span>{message ?? t('states.loadSettingsFailed')}</span>
       <button
         type="button"
         onClick={() => window.location.reload()}
@@ -115,7 +115,7 @@ function SettingsPanelLoadFailed() {
  * and a call in progress, stays up. Any other error is rethrown to the app's
  * error boundary.
  */
-class PanelLoadBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class PanelLoadBoundary extends Component<{ children: ReactNode; message?: string }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError(error: unknown): { failed: boolean } {
@@ -128,17 +128,18 @@ class PanelLoadBoundary extends Component<{ children: ReactNode }, { failed: boo
   }
 
   render() {
-    return this.state.failed ? <SettingsPanelLoadFailed /> : this.props.children;
+    return this.state.failed ? <SettingsPanelLoadFailed message={this.props.message} /> : this.props.children;
   }
 }
 
 /**
  * The boundary every lazily loaded settings panel renders inside. Callers key
- * it by the open tab, so a failed tab does not block the others.
+ * it by the open tab, so a failed tab does not block the others. `message`
+ * replaces the failure text for something that is not a settings panel.
  */
-export function SettingsPanelSuspense({ children }: { children: ReactNode }) {
+export function SettingsPanelSuspense({ children, message }: { children: ReactNode; message?: string }) {
   return (
-    <PanelLoadBoundary>
+    <PanelLoadBoundary message={message}>
       <Suspense fallback={<SettingsPanelFallback />}>{children}</Suspense>
     </PanelLoadBoundary>
   );

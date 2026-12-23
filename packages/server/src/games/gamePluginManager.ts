@@ -736,7 +736,8 @@ export class GamePluginManager {
     if (!GAME_ID_PATTERN.test(row.id) || !gameDir.startsWith(baseRoot + path.sep)) {
       throw new GamePluginError('game_not_found', 'Invalid game directory', 400);
     }
-    await fs.rm(gameDir, { recursive: true, force: true });
+    // Windows can hold a file for a moment after the game's process ended.
+    await fs.rm(gameDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 
   listInstalledGames(): InstalledGameInfo[] {

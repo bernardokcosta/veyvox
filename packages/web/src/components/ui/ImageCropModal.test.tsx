@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ImageCropModal } from './ImageCropModal';
 
 // These cases mount the real react-easy-crop widget rather than a stub. jsdom
@@ -23,6 +23,13 @@ function renderModal(props: Partial<React.ComponentProps<typeof ImageCropModal>>
   return { ...view, onClose, onCropComplete };
 }
 
+/** The cropper is its own chunk, so it mounts a moment after the dialog. */
+async function renderCropper(props?: Parameters<typeof renderModal>[0]) {
+  const view = renderModal(props);
+  await waitFor(() => expect(view.container.querySelector('.reactEasyCrop_Container')).not.toBeNull());
+  return view;
+}
+
 function injectedStyles(): string {
   return Array.from(document.head.querySelectorAll('style'))
     .map((el) => el.textContent ?? '')
@@ -30,8 +37,8 @@ function injectedStyles(): string {
 }
 
 describe('ImageCropModal', () => {
-  it('isolates the cropper from root zoom without unscaling the dialog controls', () => {
-    const { container } = renderModal();
+  it('isolates the cropper from root zoom without unscaling the dialog controls', async () => {
+    const { container } = await renderCropper();
     const cropper = container.querySelector('.reactEasyCrop_Container')!;
     expect((cropper.parentElement as HTMLElement).style.zoom).toBe('calc(1 / var(--interface-scale, 1))');
     expect(container.querySelector('input[type="range"]')?.closest('[style*="zoom"]')).toBeNull();
@@ -49,8 +56,8 @@ describe('ImageCropModal', () => {
     expect(injectedStyles()).not.toContain('.reactEasyCrop_Container');
   });
 
-  it('mounts the cropper with the image and injects its stylesheet', () => {
-    const { container } = renderModal();
+  it('mounts the cropper with the image and injects its stylesheet', async () => {
+    const { container } = await renderCropper();
 
     expect(container.querySelector('.reactEasyCrop_Container')).not.toBeNull();
 
@@ -62,19 +69,19 @@ describe('ImageCropModal', () => {
     expect(injectedStyles()).toContain('.reactEasyCrop_Container');
   });
 
-  it('passes cropShape through to the crop area', () => {
-    const { container } = renderModal();
+  it('passes cropShape through to the crop area', async () => {
+    const { container } = await renderCropper();
     expect(container.querySelector('.reactEasyCrop_CropAreaRound')).not.toBeNull();
   });
 
-  it('renders a square crop area when cropShape is rect', () => {
-    const { container } = renderModal({ cropShape: 'rect' });
+  it('renders a square crop area when cropShape is rect', async () => {
+    const { container } = await renderCropper({ cropShape: 'rect' });
     expect(container.querySelector('.reactEasyCrop_CropArea')).not.toBeNull();
     expect(container.querySelector('.reactEasyCrop_CropAreaRound')).toBeNull();
   });
 
-  it('keeps the grid off', () => {
-    const { container } = renderModal();
+  it('keeps the grid off', async () => {
+    const { container } = await renderCropper();
     expect(container.querySelector('.reactEasyCrop_CropAreaGrid')).toBeNull();
   });
 
@@ -93,8 +100,8 @@ describe('ImageCropModal', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('drives zoom from the slider', () => {
-    const { container } = renderModal();
+  it('drives zoom from the slider', async () => {
+    const { container } = await renderCropper();
     const slider = container.querySelector('input[type="range"]') as HTMLInputElement;
 
     expect(slider.value).toBe('1');
