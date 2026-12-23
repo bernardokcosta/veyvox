@@ -14,6 +14,16 @@ test('the Android activity loads the real client and keeps native resources orig
   assert.doesNotMatch(activity, /addJavascriptInterface|handler\.proceed|NativeActivity/);
 });
 
+test('a device change does not restart the Activity, and an alert does not open a second one', () => {
+  const manifest = read('android/AndroidManifest.xml');
+  const kept = manifest.match(/android:configChanges="([^"]*)"/)?.[1].split('|') ?? [];
+  for (const change of ['orientation', 'screenSize', 'smallestScreenSize', 'screenLayout', 'keyboard',
+    'keyboardHidden', 'navigation', 'uiMode', 'density', 'fontScale']) {
+    assert.ok(kept.includes(change), `the Activity restarts on ${change}`);
+  }
+  assert.match(manifest, /android:launchMode="singleTop"/);
+});
+
 test('Android smoke verifies the actual server-rendered user journeys', () => {
   const smoke = read('test/android-input-smoke.sh');
   assert.match(smoke, /exec node --import tsx src\/index\.ts/);

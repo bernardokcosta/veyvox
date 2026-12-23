@@ -7,6 +7,7 @@ import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
@@ -58,10 +59,15 @@ public final class VeyvoxActivity extends Activity {
     private final Set<String> approvedMedia = new HashSet<>();
     private AndroidFilePicker filePicker;
     private AndroidScreenShare screenShare;
+    private float fontScale;
+    private int densityDpi;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Configuration configuration = getResources().getConfiguration();
+        fontScale = configuration.fontScale;
+        densityDpi = configuration.densityDpi;
         picker = new InstancePicker(this);
         filePicker = new AndroidFilePicker(this);
         screenShare = new AndroidScreenShare(this);
@@ -469,6 +475,21 @@ public final class VeyvoxActivity extends Activity {
         if (web != null && web.canGoBack()) web.goBack();
         else if (web != null || connectionFailed) showPicker();
         else super.onBackPressed();
+    }
+
+    /**
+     * The manifest keeps the Activity through these changes: recreating it
+     * destroys the WebView and whatever call runs in it. WebView reads the font
+     * scale once, and the native screens read both values when they are built,
+     * so those two still rebuild the screen.
+     */
+    @Override
+    public void onConfigurationChanged(Configuration changed) {
+        super.onConfigurationChanged(changed);
+        if (changed.fontScale == fontScale && changed.densityDpi == densityDpi) return;
+        fontScale = changed.fontScale;
+        densityDpi = changed.densityDpi;
+        recreate();
     }
 
     @Override
