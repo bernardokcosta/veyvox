@@ -141,6 +141,31 @@ describe('losing the input device', () => {
     expect(onAir()).toBe(true);
   });
 
+  it.each(['NotFoundError', 'OverconstrainedError'])('falls back to the default microphone when the chosen one is gone (%s)', async (name) => {
+    useVoiceStore.setState({ inputDeviceId: 'usb-mic' });
+    await joined();
+    getUserMedia.mockRejectedValueOnce(Object.assign(new Error('gone'), { name }));
+    mocks.audio.setInputDevice.mockClear();
+    mocks.audio.setInputDevice.mockImplementation(async () => { mocks.generation++; return {}; });
+
+    await act(async () => { await Promise.all(mocks.inputEnded.map((cb) => cb())); });
+
+    expect(useVoiceStore.getState().inputDeviceId).toBe('default');
+    expect(mocks.audio.setInputDevice).toHaveBeenLastCalledWith('default');
+    expect(onAir()).toBe(true);
+  });
+
+  it('joins on the default microphone when the saved one no longer exists', async () => {
+    useVoiceStore.setState({ inputDeviceId: 'usb-mic' });
+    mocks.audio.setInputDevice.mockImplementation(async (id: string) => {
+      if (id === 'usb-mic') throw Object.assign(new Error('gone'), { name: 'OverconstrainedError' });
+      return {};
+    });
+    await joined();
+    expect(useVoiceStore.getState().inputDeviceId).toBe('default');
+    expect(onAir()).toBe(true);
+  });
+
   it('stays silent while muted, and publishes the new device on unmute', async () => {
     await joined();
     const before = published[0]!.track.mediaStreamTrack.id;

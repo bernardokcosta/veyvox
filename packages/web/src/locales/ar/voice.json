@@ -9,7 +9,8 @@
     "cameraUnavailable": "الكاميرا غير متاحة",
     "cameraPermissionRevoked": "أُلغي إذن الكاميرا",
     "cameraDisconnected": "انفصلت الكاميرا",
-    "joinedOtherSession": "انفصل الصوت — تم الانضمام من جلسة أخرى"
+    "joinedOtherSession": "انفصل الصوت — تم الانضمام من جلسة أخرى",
+    "outputDisconnectedDefault": "انفصلت السماعة — تم التبديل إلى افتراضي النظام"
   },
   "juno": {
     "pizza": {

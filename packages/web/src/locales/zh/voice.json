@@ -9,7 +9,8 @@
     "cameraUnavailable": "摄像头不可用",
     "cameraPermissionRevoked": "摄像头权限已被撤销",
     "cameraDisconnected": "摄像头已断开",
-    "joinedOtherSession": "语音连接已断开：您已从另一个会话加入"
+    "joinedOtherSession": "语音连接已断开：您已从另一个会话加入",
+    "outputDisconnectedDefault": "扬声器已断开，已切换到系统默认设备"
   },
   "juno": {
     "pizza": {

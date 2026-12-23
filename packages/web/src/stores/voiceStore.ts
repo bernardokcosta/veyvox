@@ -222,7 +222,8 @@ export interface VoiceState {
   setInputDevice: (deviceId: string) => void;
   setOutputDevice: (deviceId: string) => void;
   setCameraDeviceId: (deviceId: string | null) => void;
-  pruneStaleDevices: () => Promise<void>;
+  /** Back to the default for every saved device that is gone. Says which ones were. */
+  pruneStaleDevices: () => Promise<{ input: boolean; output: boolean; camera: boolean }>;
   pttActive: boolean;
   setMuted: (muted: boolean) => void;
   setPttActive: (active: boolean) => void;
@@ -667,6 +668,7 @@ export const useVoiceStore = create<VoiceState>()(
       setCameraDeviceId: (deviceId) => set({ cameraDeviceId: deviceId }),
 
       pruneStaleDevices: async () => {
+        const next: Partial<VoiceState> = {};
         try {
           const devs = await navigator.mediaDevices.enumerateDevices();
           // Firefox/Safari hide deviceIds pre-permission. If the enumerated set for a
@@ -683,7 +685,6 @@ export const useVoiceStore = create<VoiceState>()(
           );
 
           const s = get();
-          const next: Partial<VoiceState> = {};
           if (audioInIds.size > 0 && s.inputDeviceId !== 'default' && !audioInIds.has(s.inputDeviceId)) {
             next.inputDeviceId = 'default';
           }
@@ -697,6 +698,7 @@ export const useVoiceStore = create<VoiceState>()(
         } catch {
           // enumerateDevices unavailable (no MediaDevices API or permission policy denial) — skip
         }
+        return { input: 'inputDeviceId' in next, output: 'outputDeviceId' in next, camera: 'cameraDeviceId' in next };
       },
 
       setMuted: (muted: boolean) => set({ isMuted: muted }),

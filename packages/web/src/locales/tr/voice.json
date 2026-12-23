@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera kullanılamıyor",
     "cameraPermissionRevoked": "Kamera izni geri alındı",
     "cameraDisconnected": "Kameranın bağlantısı kesildi",
-    "joinedOtherSession": "Ses bağlantısı kesildi — başka bir oturumdan katıldın"
+    "joinedOtherSession": "Ses bağlantısı kesildi — başka bir oturumdan katıldın",
+    "outputDisconnectedDefault": "Hoparlörün bağlantısı kesildi — sistem varsayılanına geçildi"
   },
   "juno": {
     "pizza": {

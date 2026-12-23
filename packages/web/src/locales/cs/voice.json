@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera nedostupná",
     "cameraPermissionRevoked": "Povolení kamery odvoláno",
     "cameraDisconnected": "Kamera odpojena",
-    "joinedOtherSession": "Hlas odpojen — připojení z jiné relace"
+    "joinedOtherSession": "Hlas odpojen — připojení z jiné relace",
+    "outputDisconnectedDefault": "Reproduktor odpojen — přepnuto na systémový výchozí"
   },
   "juno": {
     "pizza": {

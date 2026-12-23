@@ -9,7 +9,8 @@
     "cameraUnavailable": "Камера недоступна",
     "cameraPermissionRevoked": "Дозвіл на камеру відкликано",
     "cameraDisconnected": "Камеру від'єднано",
-    "joinedOtherSession": "Голос від'єднано — приєднання з іншого сеансу"
+    "joinedOtherSession": "Голос від'єднано — приєднання з іншого сеансу",
+    "outputDisconnectedDefault": "Динамік від'єднано — перемкнено на системний типовий"
   },
   "juno": {
     "pizza": {

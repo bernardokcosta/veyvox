@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera niedostępna",
     "cameraPermissionRevoked": "Cofnięto pozwolenie na kamerę",
     "cameraDisconnected": "Odłączono kamerę",
-    "joinedOtherSession": "Rozłączono głos — dołączono z innej sesji"
+    "joinedOtherSession": "Rozłączono głos — dołączono z innej sesji",
+    "outputDisconnectedDefault": "Odłączono głośnik — przełączono na domyślny systemowy"
   },
   "juno": {
     "pizza": {

@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { recordDiagnostic } from '../utils/diagnostics';
 import { recordVoiceFailure, type VoiceFailure } from '../utils/voiceDiagnostics';
+import { isMissingDeviceError, mediaErrorName } from '../utils/mediaErrors';
 import i18n from '../i18n';
 import {
   Room,
@@ -594,19 +595,27 @@ export function useLiveKit() {
         // stale or missing.
         try {
           await audioManager.setInputDevice(inputDeviceId);
-        } catch (err: any) {
+        } catch (err) {
           if (!isCurrentRoom()) return;
           // Late denial (e.g. iOS standalone PWA where the pre-arm in
           // `joinVoiceChannel` ran inside the gesture but the prompt is
           // delivered out-of-band; the user denies after `room.connect()`
           // has already succeeded). Promote to the listener-mode flag so
           // we don't loop forever trying to re-acquire.
-          if (err?.name === 'NotAllowedError') {
+          if (mediaErrorName(err) === 'NotAllowedError') {
             useVoiceStore.getState().setMicPermissionDenied(true);
             useUIStore.getState().addToast(
               i18n.t('voice:feedback.micDeniedListener'),
               'warning',
             );
+            return;
+          }
+          // The chosen microphone is gone: use the default one, through the
+          // run that the store change starts.
+          if (isMissingDeviceError(err) && inputDeviceId !== 'default') {
+            recordVoiceFailure('voice-device-failed', err, 'warning');
+            useVoiceStore.getState().setInputDevice('default');
+            useUIStore.getState().addToast(i18n.t('voice:feedback.micDisconnectedDefault'), 'warning');
             return;
           }
           throw err;
@@ -688,11 +697,11 @@ export function useLiveKit() {
           // copy already holds 'Microphone could not be restored'
           recordVoiceFailure('voice-device-failed', err);
         }
-      } catch (err: any) {
+      } catch (err) {
         recordVoiceFailure('voice-device-failed', err, 'warning');
-        if (err?.name === 'NotAllowedError') {
+        if (mediaErrorName(err) === 'NotAllowedError') {
           copy = 'micPermissionRevoked';
-        } else if (err?.name === 'NotFoundError') {
+        } else if (isMissingDeviceError(err)) {
           if (deviceId !== 'default') {
             // The configured device disappeared. Fall back to default — the
             // store update triggers syncMic via its dep array, which calls
@@ -1027,9 +1036,9 @@ export function useLiveKit() {
                 });
                 probe.getTracks().forEach(t => t.stop());
                 // Probe succeeded — reason is unknown; keep generic copy.
-              } catch (err: any) {
-                if (err?.name === 'NotAllowedError') copy = 'cameraPermissionRevoked';
-                else if (err?.name === 'NotFoundError') copy = 'cameraDisconnected';
+              } catch (err) {
+                if (mediaErrorName(err) === 'NotAllowedError') copy = 'cameraPermissionRevoked';
+                else if (isMissingDeviceError(err)) copy = 'cameraDisconnected';
                 // Any other error → keep generic copy.
               }
 

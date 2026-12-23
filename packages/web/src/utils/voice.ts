@@ -6,6 +6,7 @@ import { AudioManager } from '../audio/AudioManager';
 import { useUIStore } from '../stores/uiStore';
 import i18n from '../i18n';
 import { isAfkVoiceChannel } from './afkMove';
+import { isMissingDeviceError, mediaErrorName } from './mediaErrors';
 
 // ---------------------------------------------------------------------------
 // Effective-state helpers — single source of truth for broadcasts
@@ -129,8 +130,16 @@ export function preArmMicrophone(): void {
   audioManager.resumeContext().catch((err: unknown) => {
     console.warn('[voice] AudioContext resume failed:', err);
   });
-  audioManager.setInputDevice(voiceState.inputDeviceId).catch((err: unknown) => {
-    const name = err instanceof Error ? err.name : '';
+  const { inputDeviceId } = voiceState;
+  audioManager.setInputDevice(inputDeviceId).catch((err: unknown) => {
+    // The saved microphone is gone, not every microphone: fall back like a
+    // loss during the call does.
+    if (inputDeviceId === 'default' || !isMissingDeviceError(err)) throw err;
+    useVoiceStore.getState().setInputDevice('default');
+    useUIStore.getState().addToast(i18n.t('voice:feedback.micDisconnectedDefault'), 'warning');
+    return audioManager.setInputDevice('default');
+  }).catch((err: unknown) => {
+    const name = mediaErrorName(err);
     if (name === 'NotAllowedError') {
       useVoiceStore.getState().setMicPermissionDenied(true);
       useUIStore.getState().addToast(i18n.t('voice:micPrearm.denied'), 'warning');

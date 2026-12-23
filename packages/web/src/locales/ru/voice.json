@@ -9,7 +9,8 @@
     "cameraUnavailable": "Камера недоступна",
     "cameraPermissionRevoked": "Разрешение на доступ к камере отозвано",
     "cameraDisconnected": "Камера отключена",
-    "joinedOtherSession": "Голосовое соединение закрыто: вы подключились из другой сессии"
+    "joinedOtherSession": "Голосовое соединение закрыто: вы подключились из другой сессии",
+    "outputDisconnectedDefault": "Динамик отключён. Используется устройство системы по умолчанию."
   },
   "juno": {
     "pizza": {

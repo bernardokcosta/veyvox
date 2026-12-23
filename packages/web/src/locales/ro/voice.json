@@ -9,7 +9,8 @@
     "cameraUnavailable": "Camera nu este disponibilă",
     "cameraPermissionRevoked": "Permisiunea pentru cameră a fost revocată",
     "cameraDisconnected": "Camera s-a deconectat",
-    "joinedOtherSession": "Vocea s-a deconectat — te-ai alăturat din altă sesiune"
+    "joinedOtherSession": "Vocea s-a deconectat — te-ai alăturat din altă sesiune",
+    "outputDisconnectedDefault": "Difuzorul s-a deconectat — s-a trecut la implicitul sistemului"
   },
   "juno": {
     "pizza": {

@@ -9,7 +9,8 @@
     "cameraUnavailable": "カメラ利用不可",
     "cameraPermissionRevoked": "カメラ権限を取り消し",
     "cameraDisconnected": "カメラ切断",
-    "joinedOtherSession": "音声切断 — 他セッションから参加"
+    "joinedOtherSession": "音声切断 — 他セッションから参加",
+    "outputDisconnectedDefault": "スピーカー切断 — システム既定に切替"
   },
   "juno": {
     "pizza": {

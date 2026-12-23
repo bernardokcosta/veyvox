@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera ei käytettävissä",
     "cameraPermissionRevoked": "Kameran lupa peruttu",
     "cameraDisconnected": "Kamera irrotettu",
-    "joinedOtherSession": "Ääni katkaistu — liitytty toisesta istunnosta"
+    "joinedOtherSession": "Ääni katkaistu — liitytty toisesta istunnosta",
+    "outputDisconnectedDefault": "Kaiutin irrotettu — vaihdettu järjestelmän oletukseen"
   },
   "juno": {
     "pizza": {

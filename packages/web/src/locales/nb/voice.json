@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera ikke tilgjengelig",
     "cameraPermissionRevoked": "Kameratillatelsen ble tilbakekalt",
     "cameraDisconnected": "Kamera frakoblet",
-    "joinedOtherSession": "Stemme frakoblet — ble med fra en annen sesjon"
+    "joinedOtherSession": "Stemme frakoblet — ble med fra en annen sesjon",
+    "outputDisconnectedDefault": "Høyttaler frakoblet — byttet til systemstandard"
   },
   "juno": {
     "pizza": {

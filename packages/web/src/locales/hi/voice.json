@@ -9,7 +9,8 @@
     "cameraUnavailable": "कैमरा उपलब्ध नहीं",
     "cameraPermissionRevoked": "कैमरा अनुमति रद्द",
     "cameraDisconnected": "कैमरा डिस्कनेक्ट",
-    "joinedOtherSession": "वॉयस डिस्कनेक्ट — दूसरे सत्र से जुड़े"
+    "joinedOtherSession": "वॉयस डिस्कनेक्ट — दूसरे सत्र से जुड़े",
+    "outputDisconnectedDefault": "स्पीकर डिस्कनेक्ट — सिस्टम डिफ़ॉल्ट पर बदला गया"
   },
   "juno": {
     "pizza": {

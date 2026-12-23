@@ -9,7 +9,8 @@
     "cameraUnavailable": "Câmera indisponível",
     "cameraPermissionRevoked": "A permissão de acesso à câmera foi revogada",
     "cameraDisconnected": "Câmera desconectada",
-    "joinedOtherSession": "A conexão de voz foi encerrada porque você entrou por outra sessão"
+    "joinedOtherSession": "A conexão de voz foi encerrada porque você entrou por outra sessão",
+    "outputDisconnectedDefault": "O alto-falante foi desconectado. Usando o dispositivo padrão do sistema."
   },
   "juno": {
     "pizza": {

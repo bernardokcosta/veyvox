@@ -9,7 +9,8 @@
     "cameraUnavailable": "กล้องไม่พร้อม",
     "cameraPermissionRevoked": "เพิกถอนสิทธิ์กล้อง",
     "cameraDisconnected": "กล้องตัด",
-    "joinedOtherSession": "เสียงตัด — เข้าร่วมจากเซสชันอื่น"
+    "joinedOtherSession": "เสียงตัด — เข้าร่วมจากเซสชันอื่น",
+    "outputDisconnectedDefault": "ลำโพงตัด — สลับเป็นค่าเริ่มต้นระบบ"
   },
   "juno": {
     "pizza": {

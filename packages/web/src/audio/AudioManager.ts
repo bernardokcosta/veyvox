@@ -453,11 +453,48 @@ export class AudioManager {
     return job;
   }
 
-  private async _setInputDeviceImpl(deviceId: string, generation: number): Promise<MediaStream | null> {
+  /**
+   * Moves a live capture of the default microphone to the device the OS uses
+   * by default now. `setInputDevice('default')` cannot: it keeps a stream that
+   * is already live. Does nothing when the capture already is on that device,
+   * so a devicechange that touched something else causes no gap.
+   *
+   * The current stream runs until the new one is open, and stays if that
+   * fails. The published track is a clone of the graph's output, so it carries
+   * the new device without a republish.
+   */
+  async reacquireDefaultInput(systemDefault: Pick<MediaDeviceInfo, 'groupId' | 'label'>): Promise<void> {
+    const generation = this.inputReleaseGeneration;
+    const job = this.inputSwitchChain.then(async () => {
+      const [track] = this.currentStream?.active ? this.currentStream.getTracks() : [];
+      if (generation !== this.inputReleaseGeneration || this.currentInputDeviceId !== 'default' || !track) return null;
+      if (track.label === systemDefault.label && track.getSettings().groupId === systemDefault.groupId) return null;
+      return this._setInputDeviceImpl('default', generation, true);
+    });
+    this.inputSwitchChain = job.catch(() => null);
+    await job;
+  }
+
+  private stopCurrentStream(): void {
+    if (!this.currentStream) return;
+    // Detach our `onended` handlers BEFORE stopping. `.stop()` synchronously
+    // queues an `ended` event on each track; by clearing the listener first
+    // we guarantee the deliberate-replace path never notifies subscribers,
+    // regardless of microtask/task ordering.
+    const oldTracks = this.currentStream.getTracks();
+    oldTracks.forEach(t => { t.onended = null; });
+    oldTracks.forEach(t => t.stop());
+    // Drop the reference immediately so any stray handler that survived
+    // (e.g. attached by external code) sees `currentStream` no longer
+    // pointing to the old stream and bails out via the identity check.
+    this.currentStream = null;
+  }
+
+  private async _setInputDeviceImpl(deviceId: string, generation: number, replaceLive = false): Promise<MediaStream | null> {
     if (!this.isInitialized) this.initContext();
 
     // Skip if already set and stream is active
-    if (this.currentInputDeviceId === deviceId && this.currentStream?.active) {
+    if (!replaceLive && this.currentInputDeviceId === deviceId && this.currentStream?.active) {
       return this.currentStream;
     }
 
@@ -470,19 +507,7 @@ export class AudioManager {
     const release = this.acquirePlayback();
     this.releasePendingInput = release;
     try {
-      if (this.currentStream) {
-        // Detach our `onended` handlers BEFORE stopping. `.stop()` synchronously
-        // queues an `ended` event on each track; by clearing the listener first
-        // we guarantee the deliberate-replace path never notifies subscribers,
-        // regardless of microtask/task ordering.
-        const oldTracks = this.currentStream.getTracks();
-        oldTracks.forEach(t => { t.onended = null; });
-        oldTracks.forEach(t => t.stop());
-        // Drop the reference immediately so any stray handler that survived
-        // (e.g. attached by external code) sees `currentStream` no longer
-        // pointing to the old stream and bails out via the identity check.
-        this.currentStream = null;
-      }
+      if (!replaceLive) this.stopCurrentStream();
 
       // Chrome AEC stays on during screen share — headphone users unaffected,
       // speaker users get proper echo cancellation.
@@ -519,9 +544,10 @@ export class AudioManager {
       // the explicit `requestMicPermission` retry path, but also covers
       // OS-level grants between calls.)
       this.inputDenialError = null;
+      this.stopCurrentStream();
       this.currentStream = newStream;
       this.currentInputDeviceId = deviceId;
-      this.streamGeneration++;
+      if (!replaceLive) this.streamGeneration++;
 
       // Attach upstream-loss detection to every track in the new stream. If the
       // OS / hardware ends a track (unplug, revoke, audio-service crash), the
