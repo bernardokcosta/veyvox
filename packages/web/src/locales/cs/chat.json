@@ -39,7 +39,8 @@
       "bySelf": "Tvá reakce",
       "byOne": "Reakce od {{name}}",
       "byMany": "Reakce: {{names}}"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "K prohlížení historie zpráv v tomto kanálu nemáš oprávnění",

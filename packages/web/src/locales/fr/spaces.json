@@ -407,7 +407,8 @@
       "moveMembers": "Déplacer des membres",
       "stream": "Diffuser",
       "disconnectMembers": "Déconnecter des membres",
-      "mentionEveryone": "Mentionner @everyone, @here et les rôles"
+      "mentionEveryone": "Mentionner @everyone, @here et les rôles",
+      "manageWebhooks": "Gérer les webhooks"
     },
     "tristate": {
       "deny": "Refuser",
@@ -678,5 +679,18 @@
     "empty": "Cet espace n’a pas encore d’album d’autocollants.",
     "create": "Créer l’album de l’espace",
     "add": "Ajouter un autocollant"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Permets à d’autres applications de publier dans ce canal. Chaque webhook a une URL privée qui accepte les données au format Discord et Slack.",
+    "name": "Nom du webhook",
+    "create": "Créer un webhook",
+    "secret": "Copie les URL maintenant. Elles ne sont affichées qu’une seule fois et quiconque en possède une peut publier ici.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Réinitialiser les URL",
+    "remove": "Supprimer le webhook",
+    "revoke": "Les URL actuelles de {{name}} cesseront immédiatement de fonctionner. Les messages déjà envoyés sont conservés.",
+    "inactive": "Ne publie plus : la personne qui a créé ses URL ne peut plus publier ici. Réinitialise les URL pour l’utiliser à nouveau."
   }
 }

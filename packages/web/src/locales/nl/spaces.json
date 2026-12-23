@@ -406,7 +406,8 @@
       "moveMembers": "Leden verplaatsen",
       "stream": "Streamen",
       "disconnectMembers": "Leden verbreken",
-      "mentionEveryone": "@everyone, @here en rollen noemen"
+      "mentionEveryone": "@everyone, @here en rollen noemen",
+      "manageWebhooks": "Webhooks beheren"
     },
     "tristate": {
       "deny": "Weigeren",
@@ -665,5 +666,18 @@
     "empty": "Deze ruimte heeft nog geen stickeralbum.",
     "create": "Ruimtealbum maken",
     "add": "Sticker toevoegen"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Laat andere apps in dit kanaal berichten plaatsen. Elke webhook heeft een privé-URL die gegevens in de indeling van Discord en Slack aanneemt.",
+    "name": "Naam van de webhook",
+    "create": "Webhook maken",
+    "secret": "Kopieer de URL's nu. Ze worden maar één keer getoond en wie er een heeft, kan hier berichten plaatsen.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "URL's opnieuw instellen",
+    "remove": "Webhook verwijderen",
+    "revoke": "De huidige URL's van {{name}} werken meteen niet meer. Al verzonden berichten blijven staan.",
+    "inactive": "Plaatst niets: wie de URL's heeft gemaakt, kan hier geen berichten meer plaatsen. Stel de URL's opnieuw in om hem weer te gebruiken."
   }
 }

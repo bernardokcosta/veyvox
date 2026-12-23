@@ -7,6 +7,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { Avatar } from '../ui/Avatar';
 import { formatters } from '../../i18n/formatters';
 import type { PinWithMessage } from '@veyvox/shared';
+import { webhookCardText } from '@veyvox/shared/src/webhookCards';
 
 /** Shared empty board: a `?? []` inside the selector below returns a new array
  * on every store change and re-renders (then loops) forever. */
@@ -51,7 +52,7 @@ function PinRow({ pin, canUnpin, onJump, onUnpin }: {
             )}
           </div>
           <div className="text-[13px] text-txt-secondary leading-[1.4] line-clamp-2 mt-0.5">
-            {msg?.content || (msg?.attachments.length ? t('chat:pins.attachmentOnly') : t('chat:pins.deletedMessage'))}
+            {msg?.content || webhookCardText(msg?.embeds) || (msg?.attachments.length || msg?.embeds.length ? t('chat:pins.attachmentOnly') : t('chat:pins.deletedMessage'))}
           </div>
         </div>
       </button>

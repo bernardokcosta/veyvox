@@ -221,7 +221,7 @@ Migration `0057_games_platform.sql` introduces the plugin-based games platform t
 |--------|------|-------|
 | id | text PK | |
 | channelId | text NOT NULL | FK → channels.id CASCADE |
-| userId | text NOT NULL | FK → users.id |
+| userId | text | FK → users.id. Null for a webhook's message, whose author is its `webhook_messages` row |
 | replyToId | text | FK → messages.id SET NULL |
 | content | text | For a system row, JSON (`channelSystemEvents.ts`) |
 | type | text NOT NULL, default `'user'` | `user` (a member wrote it) or `system` (the instance wrote it; a poke is the only one so far, websocket.md "Channel pokes"). Migration `0029_persistent_channel_pokes` |
@@ -231,6 +231,34 @@ Migration `0057_games_platform.sql` introduces the plugin-based games platform t
 A system row's `userId` is the member who acted (the poker). `userWrittenMessages()` in `db/userWrittenMessages.ts` is the one condition for "a message a member wrote": the unread counts, the last message id in `ready`, channel search and the reply target check all take it, so a system row is never unread, never found by a search and never replied to.
 
 Indexes: `idx_messages_channel_id` (channelId); `idx_messages_user_id` (userId); `idx_messages_channel_unread` (channelId, `CAST(id AS INTEGER)`, userId, type), created by migration `0027_unread_count_indexes` and given `type` by `0029_persistent_channel_pokes`. The last one serves the unread counts (websocket.md, "Unread counts"): the messages members wrote in a channel after a read cursor, compared as numbers, without reading the table. SQLite uses an expression index only when the query spells the expression the same way, type name case included, so the count writes `CAST(... AS INTEGER)`; the index names the column unqualified because SQLite refuses a qualified one there.
+
+The count compares `user_id` with `IS NOT`, so a null author counts as someone else.
+
+### webhooks
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | Snowflake, part of the webhook's URL |
+| channelId | text NOT NULL | FK → channels.id CASCADE; `idx_webhooks_channel_id` |
+| issuerId | text NOT NULL | FK → users.id CASCADE. Who issued the current token; deliveries need their permissions |
+| name | text NOT NULL | |
+| avatar | text | Bare upload filename |
+| tokenHash | text NOT NULL | SHA-256 hex of the token, which is never stored |
+| createdAt | integer NOT NULL | |
+
+### webhook_messages
+What a webhook's message showed when it was sent ([webhooks.md](webhooks.md)).
+
+| Column | Type | Notes |
+|--------|------|-------|
+| messageId | text PK | FK → messages.id CASCADE |
+| webhookId | text NOT NULL | Not an FK: the message outlives the webhook |
+| webhookName | text NOT NULL | The webhook's own name then |
+| name | text NOT NULL | The name the message was sent under |
+| avatar | text | Bare upload filename, or an http(s) URL the sender gave |
+| mentionRoleIds | text (JSON) NOT NULL | The role mentions that alert |
+| embeds | text (JSON) NOT NULL | `Embed[]` of type `webhook` |
+
+Two migrations: `webhooks` makes both tables and rebuilds `messages` with a nullable `user_id`; `webhooks_unread_index` creates `idx_messages_channel_unread` again. They are separate because drizzle-kit quotes an expression index as a column name when it rebuilds the table, and generates it correctly on its own.
 
 ### pinned_messages
 | Column | Type | Notes |

@@ -266,5 +266,6 @@
   "channel_not_in_category": "Tento kanál není v žádné kategorii.",
   "everyone_role_not_mentionable": "Role @everyone se zmiňuje pomocí @everyone a nelze ji označit jako zmínitelnou.",
   "everyone_role_not_hoistable": "Role @everyone zahrnuje všechny členy a nelze ji zobrazit jako samostatnou skupinu.",
-  "space_owner_display_invalid": "Toto nastavení zobrazení vlastníka není platné: každý přepínač je zapnutý nebo vypnutý a barva má tvar #rrggbb."
+  "space_owner_display_invalid": "Toto nastavení zobrazení vlastníka není platné: každý přepínač je zapnutý nebo vypnutý a barva má tvar #rrggbb.",
+  "webhook_limit_reached": "Kanál může mít nejvýše {{max}} webhooků."
 }

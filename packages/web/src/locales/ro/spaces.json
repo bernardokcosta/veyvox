@@ -407,7 +407,8 @@
       "moveMembers": "Mută membri",
       "stream": "Transmite",
       "disconnectMembers": "Deconectează membri",
-      "mentionEveryone": "Menționează @everyone, @here și rolurile"
+      "mentionEveryone": "Menționează @everyone, @here și rolurile",
+      "manageWebhooks": "Gestionează webhookurile"
     },
     "tristate": {
       "deny": "Interzice",
@@ -678,5 +679,18 @@
     "empty": "Acest spațiu nu are încă un album de stickere.",
     "create": "Creează albumul spațiului",
     "add": "Adaugă sticker"
+  },
+  "webhooks": {
+    "title": "Webhookuri",
+    "description": "Permite altor aplicații să publice în acest canal. Fiecare webhook are un URL privat care acceptă date în formatul Discord și Slack.",
+    "name": "Numele webhookului",
+    "create": "Creează un webhook",
+    "secret": "Copiază URL-urile acum. Sunt afișate o singură dată, iar cine are unul dintre ele poate publica aici.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Resetează URL-urile",
+    "remove": "Șterge webhookul",
+    "revoke": "URL-urile actuale ale {{name}} nu vor mai funcționa imediat. Mesajele deja trimise rămân.",
+    "inactive": "Nu publică: cine i-a creat URL-urile nu mai poate publica aici. Resetează URL-urile ca să îl folosești din nou."
   }
 }

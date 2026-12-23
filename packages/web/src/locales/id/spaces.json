@@ -406,7 +406,8 @@
       "moveMembers": "Pindah Anggota",
       "stream": "Siaran",
       "disconnectMembers": "Putuskan Anggota",
-      "mentionEveryone": "Sebut @everyone, @here, dan Peran"
+      "mentionEveryone": "Sebut @everyone, @here, dan Peran",
+      "manageWebhooks": "Kelola Webhook"
     },
     "tristate": {
       "deny": "Tolak",
@@ -663,5 +664,18 @@
     "empty": "Ruang ini belum punya album stiker.",
     "create": "Buat album ruang",
     "add": "Tambah stiker"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "Izinkan aplikasi lain mengirim ke saluran ini. Setiap webhook punya URL privat yang menerima data berformat Discord dan Slack.",
+    "name": "Nama webhook",
+    "create": "Buat webhook",
+    "secret": "Salin URL kini. Ditampilkan hanya sekali, dan siapa pun yang memiliki salah satunya dapat mengirim di sini.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Setel ulang URL",
+    "remove": "Hapus webhook",
+    "revoke": "URL {{name}} saat ini langsung berhenti berfungsi. Pesan yang sudah terkirim tetap ada.",
+    "inactive": "Tidak mengirim: pembuat URL-nya tidak lagi dapat mengirim di sini. Setel ulang URL untuk memakainya lagi."
   }
 }

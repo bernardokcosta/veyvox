@@ -4,12 +4,15 @@ import { GenericEmbed } from './embeds/GenericEmbed';
 import { VideoEmbed } from './embeds/VideoEmbed';
 import { ImageEmbed } from './embeds/ImageEmbed';
 import { RichEmbed } from './embeds/RichEmbed';
+import { WebhookEmbed } from './embeds/WebhookEmbed';
 
 interface EmbedRendererProps {
   embed: Embed;
+  /** The channel of the message, which the mentions in a webhook's card resolve against. */
+  channelId: string | null;
 }
 
-export function EmbedRenderer({ embed }: EmbedRendererProps) {
+export function EmbedRenderer({ embed, channelId }: EmbedRendererProps) {
   switch (embed.embedType) {
     case 'video':
       // i18n-check: allow-literal (switch/case punctuation between JSX returns, not text)
@@ -44,6 +47,10 @@ export function EmbedRenderer({ embed }: EmbedRendererProps) {
     case 'rich':
       // i18n-check: allow-literal (switch/case punctuation between JSX returns, not text)
       return <RichEmbed embed={embed} />;
+
+    case 'webhook':
+      // i18n-check: allow-literal (switch/case punctuation between JSX returns, not text)
+      return <WebhookEmbed embed={embed} channelId={channelId} />;
 
     case 'generic':
     default:

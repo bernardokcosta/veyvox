@@ -12,6 +12,7 @@ import crypto from 'crypto';
 import { connectionManager } from '../ws/handler.js';
 import { deleteAttachmentFiles, deleteAttachmentByFilename, deleteUnreferencedUploadFiles,
   getProfileReferencedFilenames, isOwnLooseUpload, isValidAssetUrl, normalizeAssetUrl } from '../utils/fileCleanup.js';
+import { webhookAvatarFiles } from '../utils/webhooks.js';
 import { resizeProfileImage } from '../utils/thumbnail.js';
 import { config } from '../config.js';
 import type {
@@ -717,6 +718,8 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
       }
     }
 
+    const webhookAvatars = webhookAvatarFiles(channelIds);
+
     // Capture space icon/banner before deletion
     const spaceIcon = server.icon;
     const spaceBanner = server.banner;
@@ -737,7 +740,7 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
     deleteAttachmentFiles(attachmentRows);
 
     // Clean up space icon/banner files
-    deleteUnreferencedUploadFiles([spaceIcon, spaceBanner].filter((value): value is string => !!value));
+    deleteUnreferencedUploadFiles([spaceIcon, spaceBanner, ...webhookAvatars].filter((value): value is string => !!value));
 
     return reply.code(200).send({ success: true });
   });

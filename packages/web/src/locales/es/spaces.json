@@ -407,7 +407,8 @@
       "moveMembers": "Mover miembros",
       "stream": "Transmitir",
       "disconnectMembers": "Desconectar miembros",
-      "mentionEveryone": "Mencionar a @everyone, @here y roles"
+      "mentionEveryone": "Mencionar a @everyone, @here y roles",
+      "manageWebhooks": "Gestionar webhooks"
     },
     "tristate": {
       "deny": "Denegar",
@@ -678,5 +679,18 @@
     "empty": "Este espacio aún no tiene álbum de pegatinas.",
     "create": "Crear álbum del espacio",
     "add": "Añadir pegatina"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Permite que otras aplicaciones publiquen en este canal. Cada webhook tiene una URL privada que acepta datos en formato de Discord y de Slack.",
+    "name": "Nombre del webhook",
+    "create": "Crear webhook",
+    "secret": "Copia las URL ahora. Solo se muestran una vez y cualquiera que tenga una podrá publicar aquí.",
+    "discord": "URL de Discord",
+    "slack": "URL de Slack",
+    "rotate": "Restablecer las URL",
+    "remove": "Eliminar webhook",
+    "revoke": "Las URL actuales de {{name}} dejarán de funcionar al instante. Los mensajes ya enviados se conservan.",
+    "inactive": "No publica: quien creó sus URL ya no puede publicar aquí. Restablece las URL para volver a usarlo."
   }
 }

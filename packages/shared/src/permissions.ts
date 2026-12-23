@@ -22,6 +22,7 @@ export const PermissionBits = {
   // shared/src/mentions.ts). Deliberately not in
   // DEFAULT_EVERYONE_PERMISSIONS: mass pings are granted per role.
   MENTION_EVERYONE:     1n << 15n,
+  MANAGE_WEBHOOKS:      1n << 16n,
   CREATE_STICKERS:      1n << 29n,
   MANAGE_STICKERS:      1n << 30n,
   CONNECT:              1n << 20n,

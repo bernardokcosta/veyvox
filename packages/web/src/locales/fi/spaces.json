@@ -406,7 +406,8 @@
       "moveMembers": "Siirrä jäseniä",
       "stream": "Striimaa",
       "disconnectMembers": "Katkaise jäseniä",
-      "mentionEveryone": "Mainitse @everyone, @here ja roolit"
+      "mentionEveryone": "Mainitse @everyone, @here ja roolit",
+      "manageWebhooks": "Hallitse webhookeja"
     },
     "tristate": {
       "deny": "Kiellä",
@@ -665,5 +666,18 @@
     "empty": "Tällä tilalla ei ole vielä tarra-albumia.",
     "create": "Luo tilan albumi",
     "add": "Lisää tarra"
+  },
+  "webhooks": {
+    "title": "Webhookit",
+    "description": "Anna muiden sovellusten kirjoittaa tälle kanavalle. Jokaisella webhookilla on yksityinen URL-osoite, joka hyväksyy Discordin ja Slackin muotoiset tiedot.",
+    "name": "Webhookin nimi",
+    "create": "Luo webhook",
+    "secret": "Kopioi URL-osoitteet nyt. Ne näytetään vain kerran, ja kuka tahansa, jolla on niistä jokin, voi kirjoittaa tänne.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "Nollaa URL-osoitteet",
+    "remove": "Poista webhook",
+    "revoke": "Webhookin {{name}} nykyiset URL-osoitteet lakkaavat toimimasta heti. Jo lähetetyt viestit säilyvät.",
+    "inactive": "Ei kirjoita: sen URL-osoitteiden luoja ei voi enää kirjoittaa tänne. Nollaa URL-osoitteet, niin voit käyttää sitä taas."
   }
 }

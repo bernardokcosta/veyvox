@@ -60,6 +60,9 @@ export const ERROR_CODES = [
   'bot_profile_owner_only',
   'bot_token_limit_reached',
   'bot_token_not_found',
+
+  // Incoming webhooks
+  'webhook_limit_reached',
   'bot_token_name_invalid',
   'bot_token_in_use',
   'bots_cannot_invoke_commands',

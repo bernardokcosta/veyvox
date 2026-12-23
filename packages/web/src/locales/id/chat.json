@@ -37,7 +37,8 @@
       "bySelf": "Anda bereaksi",
       "byOne": "{{name}} bereaksi",
       "byMany": "Reaksi: {{names}}"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Anda tak berizin melihat riwayat pesan di kanal ini",

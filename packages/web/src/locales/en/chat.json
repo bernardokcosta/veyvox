@@ -37,7 +37,8 @@
       "bySelf": "You reacted",
       "byOne": "{{name}} reacted",
       "byMany": "{{names}} reacted"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "You do not have permission to view message history in this channel",

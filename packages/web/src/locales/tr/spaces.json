@@ -406,7 +406,8 @@
       "moveMembers": "Üyeleri taşı",
       "stream": "Yayınla",
       "disconnectMembers": "Üyelerin bağlantısını kes",
-      "mentionEveryone": "@everyone, @here ve rolleri etiketle"
+      "mentionEveryone": "@everyone, @here ve rolleri etiketle",
+      "manageWebhooks": "Webhook'ları yönet"
     },
     "tristate": {
       "deny": "Reddet",
@@ -665,5 +666,18 @@
     "empty": "Bu alanın henüz çıkartma albümü yok.",
     "create": "Alan albümü oluştur",
     "add": "Çıkartma ekle"
+  },
+  "webhooks": {
+    "title": "Webhook'lar",
+    "description": "Diğer uygulamaların bu kanala yazmasına izin ver. Her webhook'un Discord ve Slack biçimindeki verileri kabul eden özel bir URL'si vardır.",
+    "name": "Webhook adı",
+    "create": "Webhook oluştur",
+    "secret": "URL'leri şimdi kopyala. Yalnızca bir kez gösterilir ve birine sahip olan herkes buraya yazabilir.",
+    "discord": "Discord URL'si",
+    "slack": "Slack URL'si",
+    "rotate": "URL'leri sıfırla",
+    "remove": "Webhook'u sil",
+    "revoke": "{{name}} için geçerli URL'ler hemen çalışmayı bırakır. Gönderilmiş mesajlar kalır.",
+    "inactive": "Yazmıyor: URL'lerini oluşturan kişi artık buraya yazamıyor. Yeniden kullanmak için URL'leri sıfırla."
   }
 }

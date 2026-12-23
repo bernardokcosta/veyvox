@@ -2,6 +2,7 @@ import type { WebSocket } from 'ws';
 import { eq } from 'drizzle-orm';
 import { generateSnowflake } from '../utils/snowflake.js';
 import { buildMessageWithUser } from '../routes/messages.js';
+import { accountAuthor } from '../utils/messageAuthors.js';
 import { dmSystemName } from '../utils/dmSystemMessages.js';
 import { channelSystemContent } from '@veyvox/shared/src/channelSystemEvents.js';
 import { getDb, schema } from '../db/index.js';
@@ -91,6 +92,6 @@ export function handleChannelPoke({ event, userId, ws }: {
   // since a poke does not count as unread.
   connectionManager.sendToChannel(spaceId, channelId, {
     type: 'channel_poke',
-    message: buildMessageWithUser(row, actor, []),
+    message: buildMessageWithUser(row, accountAuthor(actor), []),
   });
 }

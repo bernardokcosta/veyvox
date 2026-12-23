@@ -36,7 +36,8 @@
       "bySelf": "내가 반응함",
       "byOne": "{{name}}님이 반응함",
       "byMany": "반응: {{names}}"
-    }
+    },
+    "webhook": "웹후크"
   },
   "list": {
     "noHistoryPermission": "이 채널의 메시지 기록을 볼 권한이 없습니다",

@@ -456,7 +456,7 @@ Deletes the attachment DB record and its thumbnail from disk. Used when profile 
 Idempotent: no-op if no record exists.
 
 Native profile and space updates reuse `isOwnLooseUpload`, the same ownership check as bot
-avatars: a new local image must be the actor's upload with neither message holder.
+and webhook avatars (`resolveAvatarUpload`): a new local image must be the actor's upload with neither message holder.
 The shared file cleanup module owns the janitor's existing reference inventory,
 URL normalization and post-commit deletion check, not a second image store.
 Mutators normalize both accepted local forms before comparison, claim the attachment
@@ -497,7 +497,7 @@ uploaded-file read access or authorize arbitrary local filesystem paths.
 
 All values are `path.basename()`-normalized.
 
-**`getProfileReferencedFilenames()`** is a subset: only user avatars/banners and space icons/banners. Used to protect profile images during cleanup.
+**`getProfileReferencedFilenames()`** is a subset: user avatars/banners, space icons/banners, group icons and webhook avatars (the current one and those old messages still show). Used to protect profile images during cleanup.
 
 ### Unlinked Attachment Detection
 

@@ -406,7 +406,8 @@
       "moveMembers": "Flytt medlemmer",
       "stream": "Strøm",
       "disconnectMembers": "Koble fra medlemmer",
-      "mentionEveryone": "Nevn @everyone, @here og roller"
+      "mentionEveryone": "Nevn @everyone, @here og roller",
+      "manageWebhooks": "Håndter webhooks"
     },
     "tristate": {
       "deny": "Nekt",
@@ -665,5 +666,18 @@
     "empty": "Dette rommet har ennå ikke noe klistremerkealbum.",
     "create": "Opprett rommets album",
     "add": "Legg til klistremerke"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "La andre apper skrive i denne kanalen. Hver webhook har en privat URL som tar imot data i formatet til Discord og Slack.",
+    "name": "Navn på webhooken",
+    "create": "Opprett webhook",
+    "secret": "Kopier URL-ene nå. De vises bare én gang, og den som har en av dem, kan skrive her.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "Tilbakestill URL-er",
+    "remove": "Slett webhook",
+    "revoke": "De nåværende URL-ene til {{name}} slutter å virke med en gang. Meldinger som allerede er sendt, blir værende.",
+    "inactive": "Skriver ikke: den som opprettet URL-ene, kan ikke lenger skrive her. Tilbakestill URL-ene for å bruke den igjen."
   }
 }

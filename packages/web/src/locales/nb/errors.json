@@ -266,5 +266,6 @@
   "channel_not_in_category": "Denne kanalen er ikke i noen kategori.",
   "everyone_role_not_mentionable": "Rollen @everyone nevnes med @everyone og kan ikke gjøres nevnbar.",
   "everyone_role_not_hoistable": "Rollen @everyone omfatter alle medlemmer og kan ikke vises som en egen gruppe.",
-  "space_owner_display_invalid": "Disse innstillingene for eiervisning er ugyldige: hver bryter er på eller av, og fargen er en #rrggbb-verdi."
+  "space_owner_display_invalid": "Disse innstillingene for eiervisning er ugyldige: hver bryter er på eller av, og fargen er en #rrggbb-verdi.",
+  "webhook_limit_reached": "En kanal kan ha høyst {{max}} webhooks."
 }

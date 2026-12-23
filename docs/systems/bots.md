@@ -2,6 +2,10 @@
 
 A bot is an ordinary account that a program controls with a token. The server gives a bot exactly what it gives any member (events, REST, permissions) and applies **no behavioural policy of its own**: what a bot answers, when it reacts and whether it needs a mention is decided by the bot's code.
 
+Something that only needs to post in one channel does not need a bot: an
+[incoming webhook](webhooks.md) is a URL with no account, no membership and no
+program to keep running.
+
 Juno's built-in computer opponents are **not** these accounts: they are ephemeral
 game-only participants with no token, membership or voice connection, and their
 rounds are unranked practice. They reuse Juno's server rules, not these account

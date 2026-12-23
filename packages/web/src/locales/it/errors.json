@@ -266,5 +266,6 @@
   "channel_not_in_category": "Questo canale non è in nessuna categoria.",
   "everyone_role_not_mentionable": "Il ruolo @everyone si menziona con @everyone e non può essere reso menzionabile.",
   "everyone_role_not_hoistable": "Il ruolo @everyone comprende tutti i membri e non può essere mostrato come gruppo separato.",
-  "space_owner_display_invalid": "Queste impostazioni di visualizzazione del proprietario non sono valide: ogni interruttore è attivo o disattivo e il colore è un valore #rrggbb."
+  "space_owner_display_invalid": "Queste impostazioni di visualizzazione del proprietario non sono valide: ogni interruttore è attivo o disattivo e il colore è un valore #rrggbb.",
+  "webhook_limit_reached": "Un canale può avere al massimo {{max}} webhook."
 }

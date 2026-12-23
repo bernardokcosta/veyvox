@@ -281,6 +281,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   interaction_expired: 'This interaction has expired',
   interaction_responses_exceeded: 'The response limit for this interaction is reached',
   bot_limit_reached: 'You can have at most {{max}} bots',
+  webhook_limit_reached: 'A channel can have at most {{max}} webhooks',
   bot_not_found: 'Bot not found',
   bots_native_only: 'Bots can only be managed from an account native to this instance',
   bots_no_friends: 'Cannot send friend requests to bots',

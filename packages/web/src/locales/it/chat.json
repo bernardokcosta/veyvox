@@ -38,7 +38,8 @@
       "bySelf": "Hai reagito",
       "byOne": "{{name}} ha reagito",
       "byMany": "{{names}} hanno reagito"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Non hai il permesso di visualizzare la cronologia dei messaggi in questo canale",

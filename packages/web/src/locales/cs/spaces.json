@@ -408,7 +408,8 @@
       "moveMembers": "Přesouvání členů",
       "stream": "Streamování",
       "disconnectMembers": "Odpojování členů",
-      "mentionEveryone": "Zmiňování @everyone, @here a rolí"
+      "mentionEveryone": "Zmiňování @everyone, @here a rolí",
+      "manageWebhooks": "Správa webhooků"
     },
     "tristate": {
       "deny": "Odepřít",
@@ -691,5 +692,18 @@
     "empty": "Tento prostor zatím nemá album nálepek.",
     "create": "Vytvořit album prostoru",
     "add": "Přidat nálepku"
+  },
+  "webhooks": {
+    "title": "Webhooky",
+    "description": "Umožni jiným aplikacím psát do tohoto kanálu. Každý webhook má soukromou adresu URL, která přijímá data ve formátu Discordu a Slacku.",
+    "name": "Název webhooku",
+    "create": "Vytvořit webhook",
+    "secret": "Zkopíruj adresy URL nyní. Ukazují se jen jednou a kdo některou má, může sem psát.",
+    "discord": "Adresa URL pro Discord",
+    "slack": "Adresa URL pro Slack",
+    "rotate": "Obnovit adresy URL",
+    "remove": "Smazat webhook",
+    "revoke": "Současné adresy URL webhooku {{name}} okamžitě přestanou fungovat. Už odeslané zprávy zůstanou.",
+    "inactive": "Nepíše: kdo vytvořil jeho adresy URL, sem už psát nemůže. Obnov adresy URL, aby zase fungoval."
   }
 }

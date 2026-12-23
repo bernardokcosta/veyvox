@@ -83,6 +83,11 @@ import type {
   SpaceInviteRequest,
   SpaceInviteResponse,
   BotSearchResult,
+  ChannelWebhook,
+  ChannelWebhooksResponse,
+  CreateWebhookRequest,
+  IssuedWebhookResponse,
+  UpdateWebhookRequest,
   BotSummary,
   CreateBotRequest,
   UpdateBotRequest,
@@ -410,6 +415,14 @@ export class VeyvoxApiClient {
     addToSpace: (id: string, spaceId: string, permissions?: string) => Promise<{ success: boolean }>;
     removeFromSpace: (id: string, spaceId: string) => Promise<{ success: boolean }>;
     delete: (id: string) => Promise<{ success: boolean }>;
+  };
+
+  readonly webhooks: {
+    list: (channelId: string) => Promise<ChannelWebhooksResponse>;
+    create: (channelId: string, data: CreateWebhookRequest) => Promise<IssuedWebhookResponse>;
+    update: (channelId: string, id: string, data: UpdateWebhookRequest) => Promise<ChannelWebhook>;
+    rotate: (channelId: string, id: string) => Promise<IssuedWebhookResponse>;
+    delete: (channelId: string, id: string) => Promise<{ success: boolean }>;
   };
 
   readonly invites: {
@@ -1082,6 +1095,14 @@ export class VeyvoxApiClient {
       addToSpace: (id: string, spaceId: string, permissions?: string) => request<{ success: boolean }>('POST', `/bots/${id}/spaces`, permissions === undefined ? { spaceId } : { spaceId, permissions }),
       removeFromSpace: (id: string, spaceId: string) => request<{ success: boolean }>('DELETE', `/bots/${id}/spaces/${spaceId}`),
       delete: (id: string) => request<{ success: boolean }>('DELETE', `/bots/${id}`),
+    };
+
+    this.webhooks = {
+      list: (channelId: string) => request<ChannelWebhooksResponse>('GET', `/channels/${channelId}/webhooks`),
+      create: (channelId: string, data: CreateWebhookRequest) => request<IssuedWebhookResponse>('POST', `/channels/${channelId}/webhooks`, data),
+      update: (channelId: string, id: string, data: UpdateWebhookRequest) => request<ChannelWebhook>('PATCH', `/channels/${channelId}/webhooks/${id}`, data),
+      rotate: (channelId: string, id: string) => request<IssuedWebhookResponse>('POST', `/channels/${channelId}/webhooks/${id}/rotate`),
+      delete: (channelId: string, id: string) => request<{ success: boolean }>('DELETE', `/channels/${channelId}/webhooks/${id}`),
     };
 
     this.invites = {

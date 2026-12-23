@@ -39,14 +39,15 @@ function readCursor(userId: string, channelId: string): string {
 
 /**
  * Messages members wrote in space channel `channelId` after `cursor` by anyone
- * but `userId`, up to the cap. A system row (a poke) is not counted.
+ * but `userId`, up to the cap. A system row (a poke) is not counted; a
+ * webhook's message, whose author column is null, is (hence `IS NOT`).
  */
 export function countChannelUnread(userId: string, channelId: string, cursor: string): number {
   const db = getDb();
   const unread = db.select({ one: sql<number>`1`.as('one') }).from(schema.messages).where(and(
     eq(schema.messages.channelId, channelId),
     sql`CAST(${schema.messages.id} AS INTEGER) > CAST(${cursor} AS INTEGER)`,
-    ne(schema.messages.userId, userId),
+    sql`${schema.messages.userId} IS NOT ${userId}`,
     userWrittenMessages(),
   )).limit(UNREAD_COUNT_CAP).as('unread');
   return db.select({ count: sql<number>`count(*)` }).from(unread).get()?.count ?? 0;

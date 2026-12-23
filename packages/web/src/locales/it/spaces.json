@@ -407,7 +407,8 @@
       "moveMembers": "Sposta membri",
       "stream": "Trasmetti",
       "disconnectMembers": "Disconnetti membri",
-      "mentionEveryone": "Menziona @everyone, @here e i ruoli"
+      "mentionEveryone": "Menziona @everyone, @here e i ruoli",
+      "manageWebhooks": "Gestisci webhook"
     },
     "tristate": {
       "deny": "Nega",
@@ -678,5 +679,18 @@
     "empty": "Questo spazio non ha ancora un album di adesivi.",
     "create": "Crea album dello spazio",
     "add": "Aggiungi adesivo"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "Permetti ad altre app di scrivere in questo canale. Ogni webhook ha un URL privato che accetta dati nel formato di Discord e di Slack.",
+    "name": "Nome del webhook",
+    "create": "Crea webhook",
+    "secret": "Copia subito gli URL. Vengono mostrati una sola volta e chiunque ne possieda uno può scrivere qui.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Reimposta gli URL",
+    "remove": "Elimina webhook",
+    "revoke": "Gli URL attuali di {{name}} smetteranno subito di funzionare. I messaggi già inviati restano.",
+    "inactive": "Non scrive: chi ha creato i suoi URL non può più scrivere qui. Reimposta gli URL per usarlo di nuovo."
   }
 }

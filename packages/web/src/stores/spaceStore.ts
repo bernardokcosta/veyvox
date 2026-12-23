@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Space, Channel, ChannelCategory, MemberWithUser, SpaceWithChannelsAndMembers, Role, SpaceFolder,
   SpaceLayoutItem, DmChannel, User, UpdateSpaceRequest, CreateSpaceRequest, UpdateChannelRequest } from '@veyvox/shared';
-import { DEFAULT_AFK_TIMEOUT_SECONDS } from '@veyvox/shared/src/constants';
+import { DEFAULT_AFK_TIMEOUT_SECONDS, isWebhookAuthorId } from '@veyvox/shared/src/constants';
 import { api, HttpError } from '../api/client';
 import { JoinRequestRequiredError } from '../utils/joinErrors';
 import { sortDmChannels } from '../utils/dmSorting';
@@ -172,7 +172,9 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
     set(state => dmFields(state, channels));
     for (const dm of channels) for (const member of dm.members) get().upsertUserView(member);
   },
-  upsertUserView: user => set(state => {
+  // A webhook's author is a row of its message, not a profile: each message may
+  // have its own name and avatar, so none may stand in for the others.
+  upsertUserView: user => isWebhookAuthorId(user.id) ? undefined : set(state => {
     const userViews = new Map(state.userViews); userViews.set(user.id, { user, updatedAt: Date.now() }); return { userViews };
   }),
   removeDmChannel: id => {

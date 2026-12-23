@@ -37,6 +37,8 @@ import { useTransferStore } from '../../stores/transferStore';
 import { useMessageJump } from './messageJumpContext';
 import { ReactionPill } from './ReactionPill';
 import { BotBadge } from '../ui/BotBadge';
+import { WebhookBadge } from '../ui/WebhookBadge';
+import { webhookCardText } from '@veyvox/shared/src/webhookCards';
 import { useMessageBookmark } from '../../hooks/useBookmarks';
 import { BookmarkIcon } from '../ui/BookmarkIcon';
 import { memberNameColor } from '../../utils/memberGroups';
@@ -303,10 +305,12 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     return () => clearTimeout(confirmDeleteTimeout.current);
   }, []);
 
-  const isGifOnly = isGifOnlyMessage(message.content);
+  const webhookId = isPendingMessage(message) ? undefined : message.webhookId;
+  // A webhook's cards show beside its text, so the text is never drawn as the whole message.
+  const isGifOnly = !webhookId && isGifOnlyMessage(message.content);
   // A sticker draws its own image: no edit (its content is a token, not
   // text), and no embed (an older instance unfurls the asset URL into one).
-  const isSticker = isStickerMessage(message.content);
+  const isSticker = !webhookId && isStickerMessage(message.content);
   const canEdit = isAuthor && !isSticker;
   const imageEmbedSourceUrl = isGifOnly ? null : getImageEmbedSourceUrl(message.content, message.embeds || []);
   // sourceUrl: the original URL for context menu Copy/Open Link actions
@@ -473,6 +477,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
   // loaded member list carries. A DM has no roster.
   const spaceMemberOf = (userId: string) => (isDmMessage ? undefined : members.find(m => m.userId === userId));
   const displayName = spaceMemberName(spaceMemberOf(message.userId), displayIdentity);
+  const webhookName = webhookId && message.webhookName !== displayName ? message.webhookName : undefined;
 
   const getMemberDisplayColor = (userId: string) => {
     if (isDmMessage) return { color: '#d8d8de' };
@@ -562,7 +567,12 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
 
       {/* Avatar or timestamp column */}
       <div className="w-10 flex-shrink-0 flex items-start justify-start">
-        {isFirstInGroup || message.replyTo ? (
+        {webhookId && (isFirstInGroup || message.replyTo) ? (
+          // A webhook has no profile, roles or DM: no card and no author menu.
+          <div className="mt-0.5">
+            <Avatar src={displayIdentity.avatar} name={displayName} size={40} user={displayIdentity} />
+          </div>
+        ) : isFirstInGroup || message.replyTo ? (
           <div className="mt-0.5 relative" data-poke-user={message.userId} onContextMenu={handleAuthorMenu}>
             <ProfileAvatar
               src={displayIdentity.avatar}
@@ -597,7 +607,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
                 style={replyRoleColor(replyTo)}
               />
               <span className="text-[14px] text-txt-message truncate max-w-[400px] group-hover/reply:text-txt-primary transition-colors">
-                {replyTo.content ? <InlineMessageText content={replyTo.content} channelId={mentionChannelId} /> : ''}
+                <InlineMessageText content={replyTo.content ?? webhookCardText(replyTo.embeds)} channelId={mentionChannelId} />
               </span>
             </>
           );
@@ -619,20 +629,27 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
 
         {(isFirstInGroup || message.replyTo) && (
           <div className="flex items-baseline gap-2 mb-0.5">
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={handleUsernameClick}
-              onContextMenu={handleAuthorMenu}
-              onKeyDown={handleUsernameKeyDown}
-              className="rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
-            >
-              <PersonName
-                name={displayName}
-                className="font-semibold cursor-pointer hover:underline text-[15px] leading-tight"
-                style={roleColor}
-              />
-            </span>
+            {webhookId ? (
+              <>
+                <PersonName name={displayName} className="font-semibold text-[15px] leading-tight" style={roleColor} />
+                <WebhookBadge className="ml-1" sentBy={webhookName} />
+              </>
+            ) : (
+              <span
+                role="button"
+                tabIndex={0}
+                onClick={handleUsernameClick}
+                onContextMenu={handleAuthorMenu}
+                onKeyDown={handleUsernameKeyDown}
+                className="rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
+              >
+                <PersonName
+                  name={displayName}
+                  className="font-semibold cursor-pointer hover:underline text-[15px] leading-tight"
+                  style={roleColor}
+                />
+              </span>
+            )}
             {displayIdentity.isBot && <BotBadge className="ml-1" />}
             <span className="text-[11px] text-txt-tertiary leading-tight hover:cursor-default">
               {formatMessageTimestamp(t, fmt, message.createdAt)}
@@ -690,7 +707,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
                 {message.embeds && message.embeds.length > 0 && (
                   <div className="flex flex-col gap-2 mt-1">
                     {message.embeds.map((embed) => (
-                      <EmbedRenderer key={embed.id} embed={embed} />
+                      <EmbedRenderer key={embed.id} embed={embed} channelId={mentionChannelId} />
                     ))}
                   </div>
                 )}
@@ -715,7 +732,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
                 {!isEditing && !isSticker && message.embeds && message.embeds.length > 0 && (
                   <div className="flex flex-col gap-2 mt-1">
                     {message.embeds.map((embed) => (
-                      <EmbedRenderer key={embed.id} embed={embed} />
+                      <EmbedRenderer key={embed.id} embed={embed} channelId={mentionChannelId} />
                     ))}
                   </div>
                 )}

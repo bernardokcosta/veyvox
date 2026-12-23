@@ -37,7 +37,8 @@
       "bySelf": "Tepki verdin",
       "byOne": "{{name}} tepki verdi",
       "byMany": "Tepki verenler: {{names}}"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Bu kanalda mesaj geçmişini görüntüleme iznin yok",

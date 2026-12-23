@@ -266,5 +266,6 @@
   "channel_not_in_category": "ช่องนี้ไม่ได้อยู่ในหมวดหมู่ใด",
   "everyone_role_not_mentionable": "บทบาท @everyone ใช้การกล่าวถึงด้วย @everyone และตั้งให้กล่าวถึงได้ไม่ได้",
   "everyone_role_not_hoistable": "บทบาท @everyone มีสมาชิกทุกคนและแสดงเป็นกลุ่มแยกไม่ได้",
-  "space_owner_display_invalid": "การตั้งค่าการแสดงเจ้าของนี้ไม่ถูกต้อง: แต่ละสวิตช์ต้องเปิดหรือปิด และสีต้องเป็นค่า #rrggbb"
+  "space_owner_display_invalid": "การตั้งค่าการแสดงเจ้าของนี้ไม่ถูกต้อง: แต่ละสวิตช์ต้องเปิดหรือปิด และสีต้องเป็นค่า #rrggbb",
+  "webhook_limit_reached": "ช่องหนึ่งมีเว็บฮุกได้สูงสุด {{max}} ตัว"
 }

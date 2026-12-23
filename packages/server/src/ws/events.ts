@@ -8,13 +8,13 @@ import { connectionManager, getVoiceRoomElapsedSeconds } from './handler.js';
 import type { VoiceRoom, DmRoomMeta, SpaceRoomMeta } from './handler.js';
 import { isMember, getChannelSpaceId, isDmMember, isDeadOneOnOne, hasPermission, computePermissions, PermissionBits } from '../utils/permissions.js';
 import { broadcastDmMessage, getDmMessageWithUser, reopenForClosedMembers } from '../routes/dm.js';
-import { fetchReplyToMessages, isReplyTargetInChannel, storedMassMentionFields } from '../routes/messages.js';
-import { MAX_MESSAGE_LENGTH, isChosenUserStatus, type MessageWithUser, type Attachment, type Embed } from '@veyvox/shared';
+import { hydrateChannelMessages, isReplyTargetInChannel } from '../routes/messages.js';
+import { MAX_MESSAGE_LENGTH, isChosenUserStatus, type MessageWithUser } from '@veyvox/shared';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { applyChosenStatus, publishActivities } from './presence.js';
 import { validateActivities } from './presenceEvent.js';
 import { deleteAttachmentFiles } from '../utils/fileCleanup.js';
-import { resolveEmbeds, reResolveEmbeds, embedRowToEmbed } from '../utils/embedResolver.js';
+import { resolveEmbeds } from '../utils/embedResolver.js';
 import { config } from '../config.js';
 import { canActOnMemberInSpace } from '../utils/roleHierarchy.js';
 import { ERROR_MESSAGES, errorText } from '../utils/httpErrors.js';
@@ -70,75 +70,8 @@ export function checkVoicePermissions(spaceId: string): void {
 }
 
 function getMessageWithUser(messageId: string): MessageWithUser | null {
-  const db = getDb();
-  const message = db.select().from(schema.messages).where(eq(schema.messages.id, messageId)).get();
-  if (!message) return null;
-
-  const user = db.select().from(schema.users).where(eq(schema.users.id, message.userId)).get();
-  if (!user) return null;
-
-  const attachmentRows = db.select()
-    .from(schema.attachments)
-    .where(eq(schema.attachments.messageId, messageId))
-    .all();
-
-  const attachments: Attachment[] = attachmentRows.map(a => ({
-    id: a.id,
-    messageId: a.messageId ?? messageId,
-    filename: a.filename,
-    originalName: a.originalName,
-    mimetype: a.mimetype,
-    size: a.size,
-    thumbnailFilename: a.thumbnailFilename ?? null,
-    width: a.width ?? null,
-    height: a.height ?? null,
-    duration: a.duration ?? null,
-    playable: a.playable ?? null,
-    createdAt: a.createdAt,
-  }));
-
-  const reactionRows = db.select()
-    .from(schema.reactions)
-    .where(eq(schema.reactions.messageId, messageId))
-    .all();
-
-  const reactions = reactionRows.map(r => ({
-    id: r.id,
-    messageId: r.messageId,
-    userId: r.userId,
-    emoji: r.emoji,
-    createdAt: r.createdAt,
-  }));
-
-  const embedRows = db.select()
-    .from(schema.embeds)
-    .where(eq(schema.embeds.messageId, messageId))
-    .all();
-
-  // Reply targets are confined to the message's own channel. This is the same
-  // helper the REST read paths use, so both stay on one rule.
-  let replyTo: MessageWithUser | null = null;
-  if (message.replyToId) {
-    const replyToMap = fetchReplyToMessages(message.channelId, [message]);
-    replyTo = replyToMap.get(message.replyToId) ?? null;
-  }
-
-  return {
-    id: message.id,
-    channelId: message.channelId,
-    userId: message.userId,
-    replyToId: message.replyToId,
-    content: message.content,
-    type: message.type,
-    editedAt: message.editedAt,
-    createdAt: message.createdAt,
-    ...storedMassMentionFields(message),
-    user: sanitizeUser(user),
-    attachments,
-    embeds: embedRows.map(e => embedRowToEmbed(e)),
-    reactions,
-    replyTo,
-  };
+  const message = getDb().select().from(schema.messages).where(eq(schema.messages.id, messageId)).get();
+  return message ? hydrateChannelMessages(message.channelId, [message])[0] ?? null : null;
 }
 
 // Typing timeout tracking (capped to prevent unbounded growth)

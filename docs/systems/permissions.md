@@ -61,6 +61,7 @@ and after the pass.
 | 13 | READ_MESSAGE_HISTORY | View message history |
 | 14 | ADD_REACTIONS | Add emoji reactions |
 | 15 | MENTION_EVERYONE | Send `@everyone`, `@here` and mentions of any role; roles marked mentionable need no bit (see "Mass mentions") |
+| 16 | MANAGE_WEBHOOKS | See, create, change, reset and delete a channel's webhooks ([webhooks.md](webhooks.md)) |
 | 20 | CONNECT | Join voice channels |
 | 21 | SPEAK | Transmit audio |
 | 22 | MUTE_MEMBERS | Space-mute others |
@@ -69,7 +70,7 @@ and after the pass.
 | 25 | STREAM | Screen share |
 | 26 | DISCONNECT_MEMBERS | Disconnect from voice |
 
-**Default @everyone:** VIEW_CHANNEL, SEND_MESSAGES, CREATE_INVITE, CONNECT, SPEAK, ATTACH_FILES, READ_MESSAGE_HISTORY, ADD_REACTIONS, STREAM. MENTION_EVERYONE is not a default: it is granted per role.
+**Default @everyone:** VIEW_CHANNEL, SEND_MESSAGES, CREATE_INVITE, CONNECT, SPEAK, ATTACH_FILES, READ_MESSAGE_HISTORY, ADD_REACTIONS, STREAM. MENTION_EVERYONE and MANAGE_WEBHOOKS are not defaults: they are granted per role.
 
 ---
 
@@ -629,7 +630,7 @@ channel-scoped for editing or deleting one channel. The current split:
 
 | Scope | Actions |
 |---|---|
-| Channel | view, send, attach, react, read history, manage messages, mention everyone, poke (VIEW_CHANNEL and SEND_MESSAGES); connect, speak, stream; edit or delete the channel (`MANAGE_CHANNELS`); mute, deafen, move, disconnect a voice user (checked on the channel the target is in) |
+| Channel | view, send, attach, react, read history, manage messages, manage webhooks, mention everyone, poke (VIEW_CHANNEL and SEND_MESSAGES); connect, speak, stream; edit or delete the channel (`MANAGE_CHANNELS`); mute, deafen, move, disconnect a voice user (checked on the channel the target is in) |
 | Space | create a channel; reorder channels and categories; create, rename or delete a category; read or write any channel or category override (`MANAGE_ROLES`); invites, kick, ban, space settings |
 
 Member and role actions also follow the role hierarchy and the held-bits
@@ -677,7 +678,9 @@ instance, never the home id.
 A control that needs two permissions at different scopes checks each at its own.
 Channel settings is the example: the delete button reads the channel's
 `MANAGE_CHANNELS`, and the privacy row, which reads and writes the @everyone
-override, is shown only with space-wide `MANAGE_ROLES`.
+override, is shown only with space-wide `MANAGE_ROLES`. The Webhooks tab reads
+the channel's `MANAGE_WEBHOOKS`, which alone also opens the dialog; creating a
+webhook and resetting its URL also need the channel's `SEND_MESSAGES`.
 
 Covered by `ChannelSettingsModal.test.tsx` and `voiceMenuItems.test.ts`, which
 grant a bit only through the channel map and deny it only there, and assert the
@@ -845,13 +848,15 @@ permission existed, can still fix the rest of the text. Edits never alert.
 DMs have no roles and no settings to suppress; their tokens are not checked
 and change nothing, since every DM message alerts anyway.
 
-**The stamp.** Every channel message the server sends (`buildMessageWithUser`,
-the WebSocket `getMessageWithUser`) carries `mentionEveryone` and
-`mentionRoleIds` (`storedMassMentionFields`), read from the stored content. Since
+**The stamp.** Every channel message the server sends (`buildMessageWithUser`)
+carries `mentionEveryone` and
+`mentionRoleIds` (`storedMassMentionFields`), read from the stored content of a member's message. Since
 the server stores a new mass mention only from an author with the
 permission, the stamp says the space allowed it. A system message (a poke)
 is stamped empty whatever its content holds: it records names members chose,
-and a nickname of `@everyone` is not a mention. Clients alert on mass
+and a nickname of `@everyone` is not a mention. A webhook's message is stamped
+with the mentionable roles it named when it was delivered and never with
+`@everyone`, whatever its text says (webhooks.md, "Mentions"). Clients alert on mass
 mentions from the stamp alone, never from the text (sounds.md, "Which
 messages alert"). Messages stored before this version are stamped from their
 text too; that matters only for the highlight, since only `message_created`
