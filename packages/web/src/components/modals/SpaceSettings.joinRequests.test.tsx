@@ -4,6 +4,7 @@ vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => 
 import type { JoinRequest } from '@veyvox/shared';
 import { api } from '../../api/client';
 import { useAuthStore } from '../../stores/authStore';
+import { useJoinRequestStore } from '../../stores/joinRequestStore';
 import { JoinRequestsSection } from './SpaceSettings';
 const request = (message: string): JoinRequest => ({ id: 'same-request', spaceId: 'same-space', userId: 'requester', message,
   status: 'pending', decidedBy: null, createdAt: 1, decidedAt: null });
@@ -33,6 +34,24 @@ describe('native space-manager join requests', () => {
     act(() => useAuthStore.setState(s => ({ sessionRevision: s.sessionRevision + 1 })));
     await screen.findByText('Next session request'); await act(async () => finish({ success: true }));
     expect(screen.getByText('Next session request')).toBeInTheDocument();
+  });
+  it('loads again when a request for this space arrives, without clearing the list', async () => {
+    render(<JoinRequestsSection spaceId="same-space" />); await screen.findByText('Native request');
+    act(() => useJoinRequestStore.getState().changed('other-space'));
+    expect(api.joinRequests.list).toHaveBeenCalledTimes(1);
+    vi.mocked(api.joinRequests.list).mockResolvedValue({ requests: [{ ...request('Second request'), id: 'second' }, request('Native request')] });
+    act(() => useJoinRequestStore.getState().changed('same-space'));
+    expect(screen.getByText('Native request')).toBeInTheDocument();
+    expect(await screen.findByText('Second request')).toBeInTheDocument();
+  });
+  it('does not bring a decided request back from an answer that was already on its way', async () => {
+    render(<JoinRequestsSection spaceId="same-space" />); await screen.findByText('Native request');
+    let finish!: (value: { requests: JoinRequest[] }) => void;
+    vi.mocked(api.joinRequests.list).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    act(() => useJoinRequestStore.getState().changed('same-space'));
+    fireEvent.click(screen.getByTitle('Accept')); await waitFor(() => expect(screen.queryByText('Native request')).toBeNull());
+    await act(async () => finish({ requests: [request('Native request'), { ...request('Second request'), id: 'second' }] }));
+    expect(screen.getByText('Second request')).toBeInTheDocument(); expect(screen.queryByText('Native request')).toBeNull();
   });
   it('keeps the request available after a rejected decision', async () => {
     vi.mocked(api.joinRequests.decide).mockRejectedValueOnce(new Error('Decision refused'));

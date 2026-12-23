@@ -351,12 +351,12 @@ export function StreamingPanel() {
               <input
                 type="number"
                 min={50}
-                max={10000}
+                max={5000}
                 step={50}
                 value={draft.bitrateStepKbps}
                 onChange={(e) => {
                   const v = Number(e.target.value);
-                  if (v >= 50 && v <= 10000) setDraft({ ...draft, bitrateStepKbps: v });
+                  if (v >= 50 && v <= 5000) setDraft({ ...draft, bitrateStepKbps: v });
                 }}
                 className="input-standard w-14 px-1.5 py-0 text-[11px] text-center"
               />

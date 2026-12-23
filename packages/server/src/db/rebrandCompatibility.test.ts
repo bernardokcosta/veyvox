@@ -14,7 +14,7 @@ function fixture(): Database.Database {
     allowed_resolutions TEXT, allowed_framerates TEXT, max_resolution INTEGER,
     max_framerate INTEGER, updated_at INTEGER, worker_id INTEGER,
     installed_at INTEGER
-  ); CREATE TABLE users (id TEXT PRIMARY KEY, is_deleted INTEGER DEFAULT 0, created_at INTEGER, is_admin INTEGER);`);
+  ); CREATE TABLE users (id TEXT PRIMARY KEY, is_deleted INTEGER DEFAULT 0, is_bot INTEGER NOT NULL DEFAULT 0, created_at INTEGER, is_admin INTEGER);`);
   return db;
 }
 describe('Veyvox boot defaults and existing instance ownership', () => {

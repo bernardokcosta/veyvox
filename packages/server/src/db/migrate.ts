@@ -43,11 +43,15 @@ export function ensureDefaults(db: Database.Database): void {
     console.log('[defaults] Recorded installed_at');
   }
 
-  // 3. Ensure at least one admin exists (promote earliest registered user)
-  const anyAdmin = db.prepare('SELECT id FROM users WHERE is_admin = 1 LIMIT 1').get();
+  // 3. Ensure at least one admin who can sign in exists: promote the earliest
+  // registered account. A deleted account keeps its row but cannot be used, and
+  // a bot cannot manage the instance, so neither counts nor is promoted.
+  const anyAdmin = db.prepare(
+    'SELECT id FROM users WHERE is_admin = 1 AND COALESCE(is_deleted, 0) = 0 AND COALESCE(is_bot, 0) = 0 LIMIT 1',
+  ).get();
   if (!anyAdmin) {
     const firstUser = db.prepare(
-      'SELECT id FROM users ORDER BY created_at ASC LIMIT 1'
+      'SELECT id FROM users WHERE COALESCE(is_deleted, 0) = 0 AND COALESCE(is_bot, 0) = 0 ORDER BY created_at ASC LIMIT 1',
     ).get() as { id: string } | undefined;
     if (firstUser) {
       db.prepare('UPDATE users SET is_admin = 1 WHERE id = ?').run(firstUser.id);

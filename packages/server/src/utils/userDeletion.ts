@@ -92,7 +92,7 @@ export interface TombstoneOptions {
 
 /**
  * Tombstone a user account: removes them from all spaces, DMs, friends,
- * roles, reactions, folders, bans, voice restrictions, channel overrides,
+ * roles, reactions, folders, bans, voice restrictions, channel and category overrides,
  * transfers group DM ownership, cleans up orphaned DMs, and marks the
  * user row as deleted.
  *
@@ -204,9 +204,12 @@ export function tombstoneUser(uid: string, options?: TombstoneOptions): string[]
       tx.update(schema.joinRequests).set({ decidedBy: null }).where(eq(schema.joinRequests.decidedBy, uid)).run();
     } catch { /* table may not exist */ }
 
-    // Remove member-type channel overrides for this user
+    // Remove member-type channel and category overrides for this user
     tx.delete(schema.channelOverrides).where(
       and(eq(schema.channelOverrides.targetType, 'member'), eq(schema.channelOverrides.targetId, uid))
+    ).run();
+    tx.delete(schema.categoryOverrides).where(
+      and(eq(schema.categoryOverrides.targetType, 'member'), eq(schema.categoryOverrides.targetId, uid))
     ).run();
 
     // Transfer ownership of group DMs to the next remaining member.

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { InstanceStreamingLimits } from '@veyvox/shared';
 import { StreamingPanel } from './StreamingPanel';
@@ -73,6 +73,17 @@ describe('StreamingPanel loading', () => {
 
     finish(LIMITS);
     await waitFor(() => expect(screen.queryByText(FAILED)).not.toBeInTheDocument());
+  });
+
+  it('takes a bitrate step only within what the server accepts (50 to 5000)', async () => {
+    vi.spyOn(api.settings, 'getStreaming').mockResolvedValue({ ...LIMITS, bitrateStepKbps: 250 });
+    render(<StreamingPanel />);
+    const step = await screen.findByDisplayValue('250');
+    expect(step).toHaveAttribute('max', '5000');
+    fireEvent.change(step, { target: { value: '5001' } });
+    expect(step).toHaveValue(250);
+    fireEvent.change(step, { target: { value: '5000' } });
+    expect(step).toHaveValue(5000);
   });
 
   it('a load that works never shows the failure line', async () => {

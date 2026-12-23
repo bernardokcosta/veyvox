@@ -317,7 +317,7 @@ Overview's access/description fields are shown only to `MANAGE_SPACE` holders.
 - Message: optional, max 500 chars
 - Checks for existing pending request (409 if exists)
 - Creates `join_requests` row with status `'pending'`
-- Sends `join_request_received` WS event to all space managers (owner + `MANAGE_SPACE` holders)
+- Sends `join_request_received` WS event to all space managers (owner + `MANAGE_SPACE` holders); an open list of requests in Space Settings loads again (`stores/joinRequestStore.ts`), and also when a member joins
 
 **List requests:** `GET /api/spaces/:id/join-requests?status=pending`
 - Permission: owner or `MANAGE_SPACE`

@@ -1110,7 +1110,7 @@ A device asked for by exact id is missing with `NotFoundError` when no microphon
 The `useAudioDevices` hook only calls `getUserMedia` from the explicit `requestPermission()` action. Opening a picker never does, so it does not flash the mic indicator.
 
 ### Resolved-default hint
-When `inputDeviceId === 'default'` and a stream is active, `AudioInputSection` shows a `Currently using: <label>` subline by reading `AudioManager.getCurrentInputDeviceId()` and looking up the label in `inputLabels`. The manager reports the id it was asked to open, so a capture opened as `'default'` has no concrete id and no hint is shown for it.
+When `inputDeviceId === 'default'` and a stream is active, `AudioInputSection` shows a `Currently using: <label>` subline. It reads the live capture from `AudioManager.getActiveInputTrack()`, follows it through `onInputTrackChanged`, and finds the listed device it records from with `findActiveInputDevice` (`utils/activeInputDevice.ts`): a default capture reports the id `default`, so the device is matched by group, then by label. This makes the "default → which device?" indirection visible to the user.
 
 ---
 
