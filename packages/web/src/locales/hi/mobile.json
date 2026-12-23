@@ -12,5 +12,11 @@
     "openCall": "कॉल खोलें",
     "cancelCall": "कॉल रद्द करें",
     "unknownChannel": "चैनल"
+  },
+  "android": {
+    "channels": {
+      "call": "जारी कॉल"
+    },
+    "cameraPaused": "ऐप बैकग्राउंड में था, इसलिए कैमरा बंद कर दिया गया।"
   }
 }

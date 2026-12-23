@@ -4,6 +4,7 @@ package io.github.bernardokcosta.veyvox;
 public final class HostLogicTest {
     public static void main(String[] args) {
         rendererRecovery();
+        callServiceTypes();
         System.out.println("Android host logic tests passed");
     }
 
@@ -27,6 +28,21 @@ public final class HostLogicTest {
         recovery.forget();
         expect(null, recovery.page(origin));
         expect(true, recovery.allow(61_600));
+    }
+
+    private static void callServiceTypes() {
+        int both = CallServicePolicy.MEDIA_PLAYBACK | CallServicePolicy.MICROPHONE;
+        expect(0, CallServicePolicy.types(28, true));
+        expect(CallServicePolicy.MEDIA_PLAYBACK, CallServicePolicy.types(29, true));
+        expect(both, CallServicePolicy.types(30, true));
+        expect(both, CallServicePolicy.types(34, true));
+        // Android 14 throws for a microphone service without the permission.
+        expect(CallServicePolicy.MEDIA_PLAYBACK, CallServicePolicy.types(34, false));
+
+        // Granting the microphone in a running call upgrades the service once.
+        expect(false, CallServicePolicy.covers(CallServicePolicy.MEDIA_PLAYBACK, both));
+        expect(true, CallServicePolicy.covers(both, both));
+        expect(true, CallServicePolicy.covers(both, CallServicePolicy.MEDIA_PLAYBACK));
     }
 
     private static void expect(Object expected, Object actual) {

@@ -52,7 +52,7 @@ const zipalign = binary('zipalign');
 const androidJar = path.join(sdk, 'platforms', 'android-34', 'android.jar');
 const previewPassword = 'veyvox-dev';
 // Free of Android classes, so a plain JVM can run their tests.
-const HOST_SOURCES = ['ServerAddress', 'PageReadiness', 'RendererRecovery'];
+const HOST_SOURCES = ['ServerAddress', 'PageReadiness', 'RendererRecovery', 'CallServicePolicy'];
 const HOST_TESTS = ['ServerAddressTest', 'HostLogicTest'];
 
 function createPreviewKey(directory) {
@@ -114,6 +114,10 @@ function verifyArtifact(apk) {
   requireBadging(/^uses-permission: name='android\.permission\.INTERNET'/m.test(badging), 'INTERNET permission');
   requireBadging(/^uses-permission: name='android\.permission\.CAMERA'/m.test(badging), 'CAMERA permission');
   requireBadging(/^uses-permission: name='android\.permission\.RECORD_AUDIO'/m.test(badging), 'RECORD_AUDIO permission');
+  for (const type of ['MICROPHONE', 'MEDIA_PLAYBACK', 'MEDIA_PROJECTION']) {
+    requireBadging(badging.includes(`uses-permission: name='android.permission.FOREGROUND_SERVICE_${type}'`),
+      `FOREGROUND_SERVICE_${type} permission`);
+  }
   requireBadging(badging.match(/^launchable-activity: name='([^']+)'/m)?.[1] === ACTIVITY, 'WebView launcher activity');
   const manifest = capture(aapt, ['dump', 'xmltree', apk, 'AndroidManifest.xml']);
   requireBadging(/android:hasCode\([^)]*\)=\(type 0x12\)0xffffffff\b/.test(manifest), 'Android loads the Activity bytecode');

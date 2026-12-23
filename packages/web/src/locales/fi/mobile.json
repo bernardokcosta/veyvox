@@ -12,5 +12,11 @@
     "openCall": "Avaa puhelu",
     "cancelCall": "Peruuta puhelu",
     "unknownChannel": "kanava"
+  },
+  "android": {
+    "channels": {
+      "call": "Käynnissä olevat puhelut"
+    },
+    "cameraPaused": "Kamera sammutettiin, kun sovellus oli taustalla."
   }
 }

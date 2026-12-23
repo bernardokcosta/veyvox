@@ -12,5 +12,11 @@
     "openCall": "통화 열기",
     "cancelCall": "통화 취소",
     "unknownChannel": "채널"
+  },
+  "android": {
+    "channels": {
+      "call": "진행 중인 통화"
+    },
+    "cameraPaused": "앱이 백그라운드에 있는 동안 카메라가 꺼졌습니다."
   }
 }

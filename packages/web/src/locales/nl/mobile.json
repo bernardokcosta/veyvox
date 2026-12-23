@@ -12,5 +12,11 @@
     "openCall": "Oproep openen",
     "cancelCall": "Oproep annuleren",
     "unknownChannel": "kanaal"
+  },
+  "android": {
+    "channels": {
+      "call": "Lopende oproepen"
+    },
+    "cameraPaused": "De camera is uitgeschakeld terwijl de app op de achtergrond stond."
   }
 }

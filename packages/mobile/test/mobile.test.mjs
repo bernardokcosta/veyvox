@@ -24,6 +24,23 @@ test('a device change does not restart the Activity, and an alert does not open 
   assert.match(manifest, /android:launchMode="singleTop"/);
 });
 
+test('a call keeps a typed foreground service that only the app can start', () => {
+  const manifest = read('android/AndroidManifest.xml');
+  const service = manifest.match(/<service\s+android:name="\.VoiceCallService"[^>]*>/)?.[0] ?? '';
+  assert.match(service, /android:exported="false"/);
+  assert.match(service, /android:foregroundServiceType="microphone\|mediaPlayback"/);
+  assert.match(manifest, /FOREGROUND_SERVICE_MICROPHONE/);
+  assert.match(manifest, /FOREGROUND_SERVICE_MEDIA_PLAYBACK/);
+  assert.match(manifest.match(/<receiver[^>]*>/)?.[0] ?? '', /android:exported="false"/);
+});
+
+test('the host port follows the trust rules of the other two', () => {
+  const host = read('android/src/AndroidHost.java');
+  assert.match(host, /veyvox\.android\.host\.v1/);
+  assert.match(host, /source != page \|\| !ServerAddress\.matches\(origin, view\.getUrl\(\)\)/);
+  assert.match(host, /Uri\.parse\(origin\)\)/);
+});
+
 test('Android smoke verifies the actual server-rendered user journeys', () => {
   const smoke = read('test/android-input-smoke.sh');
   assert.match(smoke, /exec node --import tsx src\/index\.ts/);

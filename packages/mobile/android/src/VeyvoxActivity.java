@@ -60,6 +60,7 @@ public final class VeyvoxActivity extends Activity {
     private final Set<String> approvedMedia = new HashSet<>();
     private AndroidFilePicker filePicker;
     private AndroidScreenShare screenShare;
+    private AndroidHost host;
     private final RendererRecovery recovery = new RendererRecovery();
     private boolean visible;
     private boolean restartWhenVisible;
@@ -75,6 +76,7 @@ public final class VeyvoxActivity extends Activity {
         picker = new InstancePicker(this);
         filePicker = new AndroidFilePicker(this);
         screenShare = new AndroidScreenShare(this);
+        host = new AndroidHost(this);
         content = new FrameLayout(this);
         content.setBackgroundColor(getColor(R.color.shell_background));
         setContentView(content);
@@ -94,8 +96,15 @@ public final class VeyvoxActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        host.resumed();
+    }
+
+    @Override
     protected void onStop() {
         visible = false;
+        host.stopped();
         super.onStop();
     }
 
@@ -234,6 +243,7 @@ public final class VeyvoxActivity extends Activity {
         }
         filePicker.reset();
         screenShare.reset();
+        host.reset();
     }
 
     private void openExternal(String url) {
@@ -328,20 +338,21 @@ public final class VeyvoxActivity extends Activity {
         public void onPageCommitVisible(WebView view, String url) {
             if (view != web || !ServerAddress.matches(selectedOrigin, url)) return;
             document.visible = true;
-            connectFilePicker(view);
+            connectPorts(view);
         }
 
         @Override
         public void onPageFinished(WebView view, String url) {
             if (view != web || !ServerAddress.matches(selectedOrigin, url)) return;
             document.finished = true;
-            connectFilePicker(view);
+            connectPorts(view);
         }
 
-        private void connectFilePicker(WebView view) {
+        private void connectPorts(WebView view) {
             if (document.ready() && isActivePage(view)) {
                 filePicker.connect(view, selectedOrigin);
                 screenShare.connect(view, selectedOrigin);
+                host.connect(view, selectedOrigin);
             }
         }
 
@@ -497,6 +508,7 @@ public final class VeyvoxActivity extends Activity {
         super.onRequestPermissionsResult(code, permissions, results);
         if (code != MEDIA_PERMISSION) return;
         mediaDialogOpen = false;
+        host.permissionsChanged();
         PermissionRequest request = pendingMedia;
         pendingMedia = null;
         if (request == null) return;
@@ -517,6 +529,8 @@ public final class VeyvoxActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
+        // The server picker would end the call; leave it running instead.
+        else if (host.inCall()) moveTaskToBack(true);
         else if (web != null || connectionFailed) showPicker();
         else super.onBackPressed();
     }
@@ -531,6 +545,8 @@ public final class VeyvoxActivity extends Activity {
     public void onConfigurationChanged(Configuration changed) {
         super.onConfigurationChanged(changed);
         if (changed.fontScale == fontScale && changed.densityDpi == densityDpi) return;
+        // Not during a call, which recreating the Activity would end.
+        if (host.inCall()) return;
         fontScale = changed.fontScale;
         densityDpi = changed.densityDpi;
         recreate();
@@ -551,6 +567,7 @@ public final class VeyvoxActivity extends Activity {
         clearWeb();
         filePicker.destroy();
         screenShare.destroy();
+        host.destroy();
         super.onDestroy();
     }
 }

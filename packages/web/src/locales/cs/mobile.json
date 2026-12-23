@@ -12,5 +12,11 @@
     "openCall": "Otevřít hovor",
     "cancelCall": "Zrušit hovor",
     "unknownChannel": "kanál"
+  },
+  "android": {
+    "channels": {
+      "call": "Probíhající hovory"
+    },
+    "cameraPaused": "Kamera se vypnula, protože aplikace běžela na pozadí."
   }
 }

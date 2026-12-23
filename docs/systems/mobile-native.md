@@ -62,9 +62,51 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   `STREAM`/AFK/stop lifecycle. When the bridge is unavailable (older APK or
   insecure HTTP), the web client disables Android screen sharing with a clear
   reason instead of falling back to `getDisplayMedia`.
+- `AndroidHost.java` gives the same top-level page a `host.v1` port
+  (`platform/androidHost.ts`) for everything else Android has to do for the
+  client. It follows the rules of the other ports: selected origin only, every
+  message checked again, 4 KB at most, closed on navigation. The shell opens
+  with `ready { version: 1, apiLevel }`. Both sides ignore a message they do
+  not know and the client sends nothing before `ready`, so any client works in
+  any APK; a new capability adds a message, never changes one.
+
+  | Message | Direction | Meaning |
+  |---|---|---|
+  | `labels { labels }` | page to shell | Notification text in the language chosen in Veyvox; `strings.xml` (en, pt) covers the time before it |
+  | `call { active, title, text, muted, canToggleMute }` | page to shell | The call the client is in, or `active: false` |
+  | `call-action { action }` | shell to page | `mute`, `unmute` or `leave` from the call notification |
+  | `error { code }` | shell to page | `call_service_denied`: Android refused the call service |
 - Real-device autofill, blob-based saves, internal Android audio capture, and
   native Android notifications still need platform integration before claiming
   full parity.
+
+## Calls while the app is not on screen
+
+`VoiceCallService` is a foreground service that exists only while the page
+reports a call (`AndroidHostController`): from placing or joining it, through
+reconnects, until it ends or LiveKit gives up. It holds no media. The WebView
+stays the only owner of the call; the service keeps the process from being
+suspended and shows the ongoing notification (return, mute or unmute,
+disconnect). The buttons go to the page, which runs the same actions as the
+call controls and reports the result, so a moderator's mute removes the mute
+button.
+
+- Types (`CallServicePolicy`): Android 9 has none, Android 10
+  `mediaPlayback`, Android 11 and later `microphone|mediaPlayback` once the
+  microphone permission is granted. A call joined to listen only runs as
+  `mediaPlayback`.
+- It starts, or gains the microphone type, only while the Activity is on
+  screen; Android refuses both from the background. A refusal is reported to
+  the page and never ends the call.
+- Without the notification permission the service still runs; Android 13 and
+  later then list it only among the active apps.
+- The camera is turned off when the app leaves the screen, because Android
+  stops it there, and the client offers to turn it on again on return.
+- Back at the start of the web history sends the app to the background during a
+  call instead of opening the server picker. Swiping the app away ends the call.
+
+Whether Android keeps two-way audio with the screen locked for a long call, and
+what a manufacturer's battery saver does to it, depends on the device.
 
 ## Build and test
 

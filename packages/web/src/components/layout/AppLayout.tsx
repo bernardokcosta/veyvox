@@ -33,6 +33,7 @@ import { PictureInPicture } from '../voice/PictureInPicture';
 import { SoundController } from '../voice/SoundController';
 import { GlobalAudioRenderer } from '../voice/GlobalAudioRenderer';
 import { NotificationController } from '../NotificationController';
+import { AndroidHostController } from '../AndroidHostController';
 import { UserProfilePopoutLayer } from '../ui/UserProfilePopoutLayer';
 import { ToastContainer } from '../ui/ToastContainer';
 import { UpdateToast } from '../ui/UpdateToast';
@@ -75,7 +76,7 @@ function Overlays({ mobile = false }: { mobile?: boolean }) {
     // shell whenever a call was connected but the voice-full screen was not on
     // the stack (e.g. right after Join, or after popping voice-full).
     ...(mobile ? {} : { PictureInPicture }),
-    SoundController, GlobalAudioRenderer, NotificationController, UpdateToast,
+    SoundController, GlobalAudioRenderer, NotificationController, AndroidHostController, UpdateToast,
     ...(mobile ? {} : { UserProfilePopoutLayer }),
     InstanceUpdateToast, MediaSetupHint, ToastContainer, ContextMenuRenderer,
   } satisfies Record<string, ComponentType>;

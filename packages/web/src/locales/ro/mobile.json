@@ -12,5 +12,11 @@
     "openCall": "Deschide apelul",
     "cancelCall": "Anulează apelul",
     "unknownChannel": "canal"
+  },
+  "android": {
+    "channels": {
+      "call": "Apeluri în desfășurare"
+    },
+    "cameraPaused": "Camera a fost oprită cât timp aplicația era în fundal."
   }
 }

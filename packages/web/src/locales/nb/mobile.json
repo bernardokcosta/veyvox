@@ -12,5 +12,11 @@
     "openCall": "Åpne samtale",
     "cancelCall": "Avbryt samtale",
     "unknownChannel": "kanal"
+  },
+  "android": {
+    "channels": {
+      "call": "Pågående samtaler"
+    },
+    "cameraPaused": "Kameraet ble slått av mens appen var i bakgrunnen."
   }
 }

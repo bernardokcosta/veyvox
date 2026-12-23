@@ -30,4 +30,8 @@
     <string name="screen_share_notification_title">Compartilhando sua tela</string>
     <string name="screen_share_notification_text">O Veyvox está compartilhando sua tela em uma chamada.</string>
     <string name="screen_share_stop_action">Parar</string>
+    <string name="channel_call">Chamadas em andamento</string>
+    <string name="call_mute">Silenciar</string>
+    <string name="call_unmute">Reativar microfone</string>
+    <string name="call_leave">Desconectar</string>
 </resources>

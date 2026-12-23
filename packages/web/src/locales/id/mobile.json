@@ -12,5 +12,11 @@
     "openCall": "Buka panggilan",
     "cancelCall": "Batalkan panggilan",
     "unknownChannel": "kanal"
+  },
+  "android": {
+    "channels": {
+      "call": "Panggilan berlangsung"
+    },
+    "cameraPaused": "Kamera dimatikan saat aplikasi berada di latar belakang."
   }
 }

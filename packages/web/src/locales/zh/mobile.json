@@ -12,5 +12,11 @@
     "openCall": "打开通话",
     "cancelCall": "取消呼叫",
     "unknownChannel": "频道"
+  },
+  "android": {
+    "channels": {
+      "call": "进行中的通话"
+    },
+    "cameraPaused": "应用在后台时，摄像头已关闭。"
   }
 }

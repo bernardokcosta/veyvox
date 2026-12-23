@@ -12,5 +12,11 @@
     "openCall": "Mở cuộc gọi",
     "cancelCall": "Hủy cuộc gọi",
     "unknownChannel": "kênh"
+  },
+  "android": {
+    "channels": {
+      "call": "Cuộc gọi đang diễn ra"
+    },
+    "cameraPaused": "Camera đã tắt khi ứng dụng chạy trong nền."
   }
 }

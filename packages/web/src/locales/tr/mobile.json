@@ -12,5 +12,11 @@
     "openCall": "Aramayı aç",
     "cancelCall": "Aramayı iptal et",
     "unknownChannel": "kanal"
+  },
+  "android": {
+    "channels": {
+      "call": "Devam eden aramalar"
+    },
+    "cameraPaused": "Uygulama arka plandayken kamera kapatıldı."
   }
 }

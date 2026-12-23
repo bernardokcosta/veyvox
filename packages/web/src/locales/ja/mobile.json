@@ -12,5 +12,11 @@
     "openCall": "通話を開く",
     "cancelCall": "通話をキャンセル",
     "unknownChannel": "チャンネル"
+  },
+  "android": {
+    "channels": {
+      "call": "進行中の通話"
+    },
+    "cameraPaused": "アプリがバックグラウンドにあったため、カメラをオフにしました。"
   }
 }

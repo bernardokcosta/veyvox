@@ -12,5 +12,11 @@
     "openCall": "Open call",
     "cancelCall": "Cancel call",
     "unknownChannel": "channel"
+  },
+  "android": {
+    "channels": {
+      "call": "Ongoing calls"
+    },
+    "cameraPaused": "Your camera was turned off while the app was in the background."
   }
 }
