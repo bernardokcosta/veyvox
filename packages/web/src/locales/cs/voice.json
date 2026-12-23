@@ -369,7 +369,9 @@
       "encoderImplementation": "Implementace kodéru",
       "qpDelta": "Delta součtu QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Akcelerace",
+      "encodeTime": "Čas kódování snímku"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -378,7 +380,25 @@
       "screenAudio": "Zvuk obrazovky",
       "unknown": "Neznámé"
     },
-    "remoteParticipant": "Vzdálený"
+    "remoteParticipant": "Vzdálený",
+    "acceleration": {
+      "hardware": "Hardwarová",
+      "software": "Softwarová",
+      "unknown": "Neznámá"
+    },
+    "limitation": {
+      "cpu": "Omezeno procesorem",
+      "bandwidth": "Omezeno šířkou pásma",
+      "other": "Kvalita omezena"
+    },
+    "recorder": {
+      "title": "Záznam statistik",
+      "hint": "Zaznamenává kvalitu sdílení obrazovky až hodinu, i když je tento panel zavřený. Neukládá jména ani adresy.",
+      "start": "Spustit záznam",
+      "stop": "Zastavit ({{time}})",
+      "copy": "Kopírovat JSON",
+      "copyFailed": "Záznam se nepodařilo zkopírovat"
+    }
   },
   "screenPicker": {
     "borderless": {

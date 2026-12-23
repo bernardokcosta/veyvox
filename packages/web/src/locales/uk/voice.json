@@ -369,7 +369,9 @@
       "encoderImplementation": "Реалізація кодера",
       "qpDelta": "Дельта суми QP",
       "nackDelta": "Дельта NACK",
-      "pliDelta": "Дельта PLI"
+      "pliDelta": "Дельта PLI",
+      "acceleration": "Прискорення",
+      "encodeTime": "Час кодування кадру"
     },
     "source": {
       "microphone": "Мікрофон",
@@ -378,7 +380,25 @@
       "screenAudio": "Звук екрана",
       "unknown": "Невідомо"
     },
-    "remoteParticipant": "Віддалений"
+    "remoteParticipant": "Віддалений",
+    "acceleration": {
+      "hardware": "Апаратне",
+      "software": "Програмне",
+      "unknown": "Невідомо"
+    },
+    "limitation": {
+      "cpu": "Обмежено процесором",
+      "bandwidth": "Обмежено пропускною здатністю",
+      "other": "Якість обмежено"
+    },
+    "recorder": {
+      "title": "Запис статистики",
+      "hint": "Записує якість демонстрацій екрана до однієї години, навіть коли цю панель закрито. Імена й адреси не зберігаються.",
+      "start": "Почати запис",
+      "stop": "Зупинити ({{time}})",
+      "copy": "Копіювати JSON",
+      "copyFailed": "Не вдалося скопіювати запис"
+    }
   },
   "screenPicker": {
     "borderless": {

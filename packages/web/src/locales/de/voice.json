@@ -363,7 +363,9 @@
       "encoderImplementation": "Encoder-Implementierung",
       "qpDelta": "QP-Summenänderung",
       "nackDelta": "NACK-Änderung",
-      "pliDelta": "PLI-Änderung"
+      "pliDelta": "PLI-Änderung",
+      "acceleration": "Beschleunigung",
+      "encodeTime": "Kodierzeit pro Bild"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -372,7 +374,25 @@
       "screenAudio": "Bildschirmaudio",
       "unknown": "Unbekannt"
     },
-    "remoteParticipant": "Gegenstelle"
+    "remoteParticipant": "Gegenstelle",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Unbekannt"
+    },
+    "limitation": {
+      "cpu": "Durch CPU begrenzt",
+      "bandwidth": "Durch Bandbreite begrenzt",
+      "other": "Qualität begrenzt"
+    },
+    "recorder": {
+      "title": "Statistikaufzeichnung",
+      "hint": "Zeichnet bis zu einer Stunde lang die Qualität von Bildschirmfreigaben auf, auch wenn dieses Fenster geschlossen ist. Namen und Adressen werden nicht gespeichert.",
+      "start": "Aufzeichnung starten",
+      "stop": "Stoppen ({{time}})",
+      "copy": "JSON kopieren",
+      "copyFailed": "Die Aufzeichnung konnte nicht kopiert werden"
+    }
   },
   "screenPicker": {
     "borderless": {

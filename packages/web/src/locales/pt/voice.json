@@ -404,7 +404,9 @@
       "encoderImplementation": "Implementação do codificador",
       "qpDelta": "Delta da soma de QP",
       "nackDelta": "Delta de NACK",
-      "pliDelta": "Delta de PLI"
+      "pliDelta": "Delta de PLI",
+      "acceleration": "Aceleração",
+      "encodeTime": "Tempo de codificação por quadro"
     },
     "source": {
       "microphone": "Microfone",
@@ -413,7 +415,25 @@
       "screenAudio": "Áudio da tela",
       "unknown": "Desconhecido"
     },
-    "remoteParticipant": "Remoto"
+    "remoteParticipant": "Remoto",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Desconhecida"
+    },
+    "limitation": {
+      "cpu": "Limitado pela CPU",
+      "bandwidth": "Limitado pela banda",
+      "other": "Qualidade limitada"
+    },
+    "recorder": {
+      "title": "Gravação de estatísticas",
+      "hint": "Registra a qualidade das transmissões de tela por até uma hora, mesmo com este painel fechado. Não guarda nomes nem endereços.",
+      "start": "Iniciar gravação",
+      "stop": "Parar ({{time}})",
+      "copy": "Copiar JSON",
+      "copyFailed": "Não foi possível copiar a gravação"
+    }
   },
   "screenPicker": {
     "borderless": {

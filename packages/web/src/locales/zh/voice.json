@@ -360,7 +360,9 @@
       "encoderImplementation": "编码器实现",
       "qpDelta": "QP 总和差值",
       "nackDelta": "NACK 差值",
-      "pliDelta": "PLI 差值"
+      "pliDelta": "PLI 差值",
+      "acceleration": "加速方式",
+      "encodeTime": "每帧编码时间"
     },
     "source": {
       "microphone": "麦克风",
@@ -369,7 +371,25 @@
       "screenAudio": "屏幕音频",
       "unknown": "未知"
     },
-    "remoteParticipant": "远端参与者"
+    "remoteParticipant": "远端参与者",
+    "acceleration": {
+      "hardware": "硬件",
+      "software": "软件",
+      "unknown": "未知"
+    },
+    "limitation": {
+      "cpu": "受 CPU 限制",
+      "bandwidth": "受带宽限制",
+      "other": "质量受限"
+    },
+    "recorder": {
+      "title": "统计记录",
+      "hint": "最多记录一小时的屏幕共享质量，关闭此面板后仍会继续。不会保存名称或地址。",
+      "start": "开始记录",
+      "stop": "停止 ({{time}})",
+      "copy": "复制 JSON",
+      "copyFailed": "无法复制记录"
+    }
   },
   "screenPicker": {
     "borderless": {

@@ -363,7 +363,9 @@
       "encoderImplementation": "Kodlayıcı uygulaması",
       "qpDelta": "QP toplamı farkı",
       "nackDelta": "NACK farkı",
-      "pliDelta": "PLI farkı"
+      "pliDelta": "PLI farkı",
+      "acceleration": "Hızlandırma",
+      "encodeTime": "Kare başına kodlama süresi"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -372,7 +374,25 @@
       "screenAudio": "Ekran sesi",
       "unknown": "Bilinmiyor"
     },
-    "remoteParticipant": "Uzak"
+    "remoteParticipant": "Uzak",
+    "acceleration": {
+      "hardware": "Donanım",
+      "software": "Yazılım",
+      "unknown": "Bilinmiyor"
+    },
+    "limitation": {
+      "cpu": "İşlemci sınırlıyor",
+      "bandwidth": "Bant genişliği sınırlıyor",
+      "other": "Kalite sınırlı"
+    },
+    "recorder": {
+      "title": "İstatistik kaydı",
+      "hint": "Bu panel kapalıyken bile ekran paylaşımlarının kalitesini en fazla bir saat kaydeder. Ad veya adres saklanmaz.",
+      "start": "Kaydı başlat",
+      "stop": "Durdur ({{time}})",
+      "copy": "JSON’u kopyala",
+      "copyFailed": "Kayıt kopyalanamadı"
+    }
   },
   "screenPicker": {
     "borderless": {

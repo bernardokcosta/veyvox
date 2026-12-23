@@ -363,7 +363,9 @@
       "encoderImplementation": "Triển khai bộ mã",
       "qpDelta": "Delta tổng QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Tăng tốc",
+      "encodeTime": "Thời gian mã hóa mỗi khung hình"
     },
     "source": {
       "microphone": "Micro",
@@ -372,7 +374,25 @@
       "screenAudio": "Âm màn hình",
       "unknown": "Không rõ"
     },
-    "remoteParticipant": "Xa"
+    "remoteParticipant": "Xa",
+    "acceleration": {
+      "hardware": "Phần cứng",
+      "software": "Phần mềm",
+      "unknown": "Không rõ"
+    },
+    "limitation": {
+      "cpu": "Bị giới hạn bởi CPU",
+      "bandwidth": "Bị giới hạn bởi băng thông",
+      "other": "Chất lượng bị giới hạn"
+    },
+    "recorder": {
+      "title": "Ghi số liệu",
+      "hint": "Ghi lại chất lượng chia sẻ màn hình trong tối đa một giờ, kể cả khi đóng bảng này. Không lưu tên hay địa chỉ.",
+      "start": "Bắt đầu ghi",
+      "stop": "Dừng ({{time}})",
+      "copy": "Sao chép JSON",
+      "copyFailed": "Không thể sao chép bản ghi"
+    }
   },
   "screenPicker": {
     "borderless": {

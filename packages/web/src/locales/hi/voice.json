@@ -363,7 +363,9 @@
       "encoderImplementation": "एन्कोडर कार्यान्वयन",
       "qpDelta": "QP योग डेल्टा",
       "nackDelta": "NACK डेल्टा",
-      "pliDelta": "PLI डेल्टा"
+      "pliDelta": "PLI डेल्टा",
+      "acceleration": "एक्सेलेरेशन",
+      "encodeTime": "प्रति फ़्रेम एन्कोड समय"
     },
     "source": {
       "microphone": "माइक्रोफ़ोन",
@@ -372,7 +374,25 @@
       "screenAudio": "स्क्रीन ऑडियो",
       "unknown": "अज्ञात"
     },
-    "remoteParticipant": "रिमोट"
+    "remoteParticipant": "रिमोट",
+    "acceleration": {
+      "hardware": "हार्डवेयर",
+      "software": "सॉफ़्टवेयर",
+      "unknown": "अज्ञात"
+    },
+    "limitation": {
+      "cpu": "CPU के कारण सीमित",
+      "bandwidth": "बैंडविड्थ के कारण सीमित",
+      "other": "गुणवत्ता सीमित"
+    },
+    "recorder": {
+      "title": "आँकड़ों की रिकॉर्डिंग",
+      "hint": "एक घंटे तक स्क्रीन शेयर की गुणवत्ता रिकॉर्ड करता है, यह पैनल बंद होने पर भी। कोई नाम या पता नहीं रखा जाता।",
+      "start": "रिकॉर्डिंग शुरू करें",
+      "stop": "रोकें ({{time}})",
+      "copy": "JSON कॉपी करें",
+      "copyFailed": "रिकॉर्डिंग कॉपी नहीं हो सकी"
+    }
   },
   "screenPicker": {
     "borderless": {

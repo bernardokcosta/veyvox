@@ -33,6 +33,9 @@ Cross-references:
 
 ## Native games in calls
 
+The signal icon in the `MobileVoiceFullScreen` header opens the same connection
+inspector as desktop (`ConnectionInfoPopover`, see `voice.md`).
+
 `MobileVoiceFullScreen` adds the shared Games control for supported space voice
 sessions. It opens the shared glass game picker as a bottom sheet (currently
 Juno only); opening/canceling does not enter a game. Choosing Juno uses the

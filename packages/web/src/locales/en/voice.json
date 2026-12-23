@@ -401,7 +401,9 @@
       "encoderImplementation": "Encoder implementation",
       "qpDelta": "QP sum delta",
       "nackDelta": "NACK delta",
-      "pliDelta": "PLI delta"
+      "pliDelta": "PLI delta",
+      "acceleration": "Acceleration",
+      "encodeTime": "Encode time per frame"
     },
     "source": {
       "microphone": "Microphone",
@@ -410,7 +412,25 @@
       "screenAudio": "Screen Audio",
       "unknown": "Unknown"
     },
-    "remoteParticipant": "Remote"
+    "remoteParticipant": "Remote",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Unknown"
+    },
+    "limitation": {
+      "cpu": "Limited by CPU",
+      "bandwidth": "Limited by bandwidth",
+      "other": "Quality limited"
+    },
+    "recorder": {
+      "title": "Stats recording",
+      "hint": "Records the quality of screen shares for up to an hour, even with this panel closed. No names or addresses are kept.",
+      "start": "Start recording",
+      "stop": "Stop ({{time}})",
+      "copy": "Copy JSON",
+      "copyFailed": "Could not copy the recording"
+    }
   },
   "screenPicker": {
     "borderless": {

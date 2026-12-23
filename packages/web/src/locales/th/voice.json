@@ -360,7 +360,9 @@
       "encoderImplementation": "ใช้ตัวเข้ารหัส",
       "qpDelta": "เดลต้าผลรวม QP",
       "nackDelta": "เดลต้า NACK",
-      "pliDelta": "เดลต้า PLI"
+      "pliDelta": "เดลต้า PLI",
+      "acceleration": "การเร่งความเร็ว",
+      "encodeTime": "เวลาเข้ารหัสต่อเฟรม"
     },
     "source": {
       "microphone": "ไมค์",
@@ -369,7 +371,25 @@
       "screenAudio": "เสียงจอ",
       "unknown": "ไม่ทราบ"
     },
-    "remoteParticipant": "ระยะไกล"
+    "remoteParticipant": "ระยะไกล",
+    "acceleration": {
+      "hardware": "ฮาร์ดแวร์",
+      "software": "ซอฟต์แวร์",
+      "unknown": "ไม่ทราบ"
+    },
+    "limitation": {
+      "cpu": "ถูกจำกัดโดย CPU",
+      "bandwidth": "ถูกจำกัดโดยแบนด์วิดท์",
+      "other": "คุณภาพถูกจำกัด"
+    },
+    "recorder": {
+      "title": "การบันทึกสถิติ",
+      "hint": "บันทึกคุณภาพการแชร์หน้าจอได้นานสูงสุดหนึ่งชั่วโมง แม้จะปิดแผงนี้ โดยไม่เก็บชื่อหรือที่อยู่",
+      "start": "เริ่มบันทึก",
+      "stop": "หยุด ({{time}})",
+      "copy": "คัดลอก JSON",
+      "copyFailed": "คัดลอกบันทึกไม่ได้"
+    }
   },
   "screenPicker": {
     "borderless": {

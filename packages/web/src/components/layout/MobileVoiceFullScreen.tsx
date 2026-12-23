@@ -15,6 +15,7 @@ import {
   toggleMuteFromControl,
 } from '../../utils/voiceActions';
 import { VoiceGrid } from '../voice/VoiceGrid';
+import { ConnectionInfoPopover } from '../voice/ConnectionInfoPopover';
 import { SoundboardButton } from '../voice/SoundboardButton';
 import { GamesButton } from '../games/GamesButton';
 import { deriveGridTiles } from '../../hooks/useLiveKit';
@@ -41,6 +42,9 @@ export function MobileVoiceFullScreen() {
   const popMobileScreen = useUIStore((s) => s.popMobileScreen);
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
   const videoFilterRef = useRef<HTMLButtonElement>(null);
+  const connectionInfoRef = useRef<HTMLButtonElement>(null);
+  const [showConnectionInfo, setShowConnectionInfo] = useState(false);
+  const closeConnectionInfo = useCallback(() => setShowConnectionInfo(false), []);
 
   const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
   const selfMuted = useVoiceStore((s) => s.isMuted);
@@ -320,6 +324,19 @@ export function MobileVoiceFullScreen() {
         <span className="text-xs text-txt-tertiary">
           {t('voice:mobileCall.connectedCount', { count: participants.length })}
         </span>
+        <button
+          ref={connectionInfoRef}
+          type="button"
+          onClick={() => setShowConnectionInfo((open) => !open)}
+          className="w-8 h-8 shrink-0 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+          aria-label={t('voice:controls.connectionInfo')}
+          aria-expanded={showConnectionInfo}
+        >
+          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" />
+          </svg>
+        </button>
+        <ConnectionInfoPopover open={showConnectionInfo} onClose={closeConnectionInfo} anchorRef={connectionInfoRef} />
         <VideoOnlyToggle ref={videoFilterRef} className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center" />
         {!isDmCall && (
           <button

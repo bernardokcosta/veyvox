@@ -18,7 +18,7 @@ import { StreamWatchersBadge } from './StreamWatchersBadge';
 import { VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import type { StreamTile as StreamTileType } from '../../hooks/useLiveKit';
-import type { TrackStatsSnapshot } from '../../hooks/useTrackStats';
+import { primaryScreenTrack, type TrackStatsSnapshot } from '../../hooks/useTrackStats';
 import {
   classifyStreamHealth,
   useStreamHealthWarning,
@@ -246,14 +246,11 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
 
   const openContextMenu = useContextMenuStore((s) => s.open);
 
-  const screenStat = stats?.videoTracks.find((track) =>
-    track.source === 'screen_share'
-    && (isLocal
-      ? track.direction === 'send'
-      // Match stable LiveKit identity, never a display name that another
-      // participant can share.
-      : track.direction === 'recv' && track.participantIdentity === participant.identity),
-  );
+  // Match stable LiveKit identity, never a display name that another
+  // participant can share.
+  const screenStat = !stats ? null : isLocal
+    ? primaryScreenTrack(stats.videoTracks, 'send')
+    : primaryScreenTrack(stats.videoTracks, 'recv', participant.identity);
   const healthCandidate = classifyStreamHealth({
     reconnecting: voiceConnectionStatus === 'reconnecting',
     isLocal,

@@ -363,7 +363,9 @@
       "encoderImplementation": "Koderimplementasjon",
       "qpDelta": "QP-sumdelta",
       "nackDelta": "NACK-delta",
-      "pliDelta": "PLI-delta"
+      "pliDelta": "PLI-delta",
+      "acceleration": "Akselerasjon",
+      "encodeTime": "Kodingstid per bilde"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -372,7 +374,25 @@
       "screenAudio": "Skjermlyd",
       "unknown": "Ukjent"
     },
-    "remoteParticipant": "Ekstern"
+    "remoteParticipant": "Ekstern",
+    "acceleration": {
+      "hardware": "Maskinvare",
+      "software": "Programvare",
+      "unknown": "Ukjent"
+    },
+    "limitation": {
+      "cpu": "Begrenset av CPU",
+      "bandwidth": "Begrenset av båndbredde",
+      "other": "Kvalitet begrenset"
+    },
+    "recorder": {
+      "title": "Opptak av statistikk",
+      "hint": "Tar opp kvaliteten på skjermdelinger i opptil én time, også når dette panelet er lukket. Ingen navn eller adresser lagres.",
+      "start": "Start opptak",
+      "stop": "Stopp ({{time}})",
+      "copy": "Kopier JSON",
+      "copyFailed": "Kunne ikke kopiere opptaket"
+    }
   },
   "screenPicker": {
     "borderless": {

@@ -377,8 +377,11 @@ smaller of 1.5 Mb/s and a quarter of the full bitrate. The SFU moves only the
 constrained viewer down and back. The size comes from the captured track, not
 the request; sources under 540 on the short side keep one layer.
 
-- Not used for VP9 (published as one scalable stream), HEVC (single-codec
-  regression), Android's MediaProjection path, Firefox or Safari.
+- Not used for VP9, HEVC (single-codec regression), Android's MediaProjection
+  path, Firefox or Safari. The SDK publishes a VP9 (or AV1) screen share as
+  `L1T3`: three temporal layers of one picture size. The SFU can lower the frame
+  rate for a constrained viewer but has no smaller picture to give, so a VP9
+  share adapts less per viewer than an H.264 one.
 - `applyOverdrive` re-derives the lighter layer when quality changes live. The
   VP8 backup codec stays single-layer (SDK rule).
 - Viewers ask for twice the painted size of a share
@@ -914,17 +917,68 @@ LiveKit's server-side VAD is not used. `SpeakingDetector` polls every 50 ms and 
 
 The detector used to read 256 bytes (5 ms of every 50 ms) with `getByteTimeDomainData` against a linear RMS of 0.008. That threshold sat at the 8-bit quantization step (1/128 ≈ -42 dBFS), so any voice quieter than about -42 dBFS never lit the ring, although it was clearly audible to others.
 
-**Diagnostics polling:** `VoiceGrid` owns one `useTrackStats` poller for all
-visible/observed stream tiles. The poll interval is 2 s (raised from 1 s when
+**Diagnostics polling:** `subscribeTrackStats` (`hooks/useTrackStats.ts`) runs
+one poller while anything reads it: `VoiceGrid` for all visible/observed stream
+tiles, the open connection inspector and a running stats recording share it,
+and it stops with the last of them. The poll interval is 2 s (raised from 1 s when
 the poller became shared), so the connection inspector refreshes at that rate
 and the health debounce below spans roughly six seconds of degradation. Tiles consume the shared snapshot and apply the
 three-bad-sample / five-stable-second debounce independently, avoiding a full
-PeerConnection scan per tile. The connection inspector may start one additional
-poller only while it is open. Publisher CPU attribution is available on the
+PeerConnection scan per tile. Publisher CPU attribution is available on the
 publisher from outbound stats; viewers receive the publisher's LiveKit
 connection-quality signal but cannot infer a remote encoder's CPU limitation.
 
+`primaryScreenTrack` picks the report that stands for a share, since an H.264
+share yields two in no promised order: the largest picture among the layers
+carrying data, or the largest of all while none is. Packet loss, codec time and
+dropped frames cover the last sample only, so a recovery shows; a counter that
+is missing or restarted reads as unknown (`null`).
+
+**Connection inspector** (`ConnectionInfoPopover`): opened from the signal icon
+in `VoiceControls` and in the `MobileVoiceFullScreen` header. For the share
+being sent it shows the negotiated codec, encoder name, encode time per frame
+and acceleration. `codecAcceleration` says *hardware* or *software* from
+`powerEfficientEncoder` / `powerEfficientDecoder`, and *unknown* when the
+browser reports neither the flag nor a known software library. That flag covers
+all layers together, so the library name of the full layer wins over it.
+
+**Stats recording** (`stores/streamDiagnosticsStore.ts`,
+`utils/streamDiagnostics.ts`): started and stopped by hand in the inspector, it
+keeps running with the panel closed and reads nothing unless started. It ends
+with the call or after 1800 samples (one hour). Copy JSON gives, per share sent
+or received, a summary and one row per sample: size, FPS, bitrate, codec time,
+limitation reason, governor cap, drops, freezes, loss and jitter, plus ping. The
+result stays in memory until the next recording or a reload, is never uploaded,
+and has no names, ids or addresses. GPU, driver, display rate and game are empty
+fields to fill in by hand: a page cannot read them.
+
 **Camera preset:** 1280x720, 2Mbps, 30fps, H.264
+
+### Benchmark procedure
+
+The experimental goal is a 1080p60 share that costs the game under 5% of its
+average FPS on hardware with a video encoder. Nothing in this repository proves
+it; measure per GPU and codec.
+
+1. Pick a repeatable scene (a built-in benchmark or a fixed route), fix the game
+   settings, and close other programs. Leave V-Sync and frame limits off, or the
+   limit hides the cost. Note GPU, driver, display rate and codec.
+2. Join a call with a second device that watches the share at full size, so that
+   the full layer is really encoded and its reception can be checked.
+3. Capture the scene without a share, then with it, for the same length:
+   `PresentMon.exe --process_name game.exe --timed 60 --terminate_after_timed --output_file base1.csv`,
+   then `share1.csv`. Alternate until there are at least three pairs.
+4. During the shared runs, start a recording in the connection inspector on both
+   devices. Confirm there that the encoder is the expected one in hardware, and
+   that the receiver gets 1920x1080 near 60 FPS: a cheap share that arrives
+   reduced does not count. `fpsCap` shows whether the governor stepped in.
+5. Compare: `node scripts/screen-share-benchmark.mjs --gpu "RTX 3060" --codec h264
+   base1.csv share1.csv base2.csv share2.csv base3.csv share3.csv`. It prints
+   `100 × (without − with) / without` for each pair, the median and the worst, and
+   the same for the average FPS of the slowest 1% of the frames. It accepts the
+   `MsBetweenPresents` and `FrameTime` columns, asks for `--process` when a
+   capture holds several programs, and refuses fewer than three pairs.
+   `--gpu` and `--codec` may be repeated to label the pairs after them.
 
 ### Playback resilience
 - The shared `AudioContext` asks for 30 ms of output latency instead of the

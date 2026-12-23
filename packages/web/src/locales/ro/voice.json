@@ -366,7 +366,9 @@
       "encoderImplementation": "Implementarea encoderului",
       "qpDelta": "Delta suma QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Accelerare",
+      "encodeTime": "Timp de codare pe cadru"
     },
     "source": {
       "microphone": "Microfon",
@@ -375,7 +377,25 @@
       "screenAudio": "Audio ecran",
       "unknown": "Necunoscut"
     },
-    "remoteParticipant": "La distanță"
+    "remoteParticipant": "La distanță",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Necunoscută"
+    },
+    "limitation": {
+      "cpu": "Limitat de procesor",
+      "bandwidth": "Limitat de lățimea de bandă",
+      "other": "Calitate limitată"
+    },
+    "recorder": {
+      "title": "Înregistrarea statisticilor",
+      "hint": "Înregistrează calitatea partajărilor de ecran timp de cel mult o oră, chiar și cu acest panou închis. Nu păstrează nume sau adrese.",
+      "start": "Începe înregistrarea",
+      "stop": "Oprește ({{time}})",
+      "copy": "Copiază JSON",
+      "copyFailed": "Înregistrarea nu a putut fi copiată"
+    }
   },
   "screenPicker": {
     "borderless": {

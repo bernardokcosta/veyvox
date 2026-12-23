@@ -363,7 +363,9 @@
       "encoderImplementation": "Encoderimplementatie",
       "qpDelta": "QP-somdelta",
       "nackDelta": "NACK-delta",
-      "pliDelta": "PLI-delta"
+      "pliDelta": "PLI-delta",
+      "acceleration": "Versnelling",
+      "encodeTime": "Coderingstijd per frame"
     },
     "source": {
       "microphone": "Microfoon",
@@ -372,7 +374,25 @@
       "screenAudio": "Schermaudio",
       "unknown": "Onbekend"
     },
-    "remoteParticipant": "Extern"
+    "remoteParticipant": "Extern",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Onbekend"
+    },
+    "limitation": {
+      "cpu": "Beperkt door CPU",
+      "bandwidth": "Beperkt door bandbreedte",
+      "other": "Kwaliteit beperkt"
+    },
+    "recorder": {
+      "title": "Statistieken opnemen",
+      "hint": "Neemt maximaal een uur de kwaliteit van schermdelingen op, ook als dit paneel gesloten is. Er worden geen namen of adressen bewaard.",
+      "start": "Opname starten",
+      "stop": "Stoppen ({{time}})",
+      "copy": "JSON kopiëren",
+      "copyFailed": "De opname kan niet worden gekopieerd"
+    }
   },
   "screenPicker": {
     "borderless": {

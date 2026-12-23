@@ -369,7 +369,9 @@
       "encoderImplementation": "Кодировщик",
       "qpDelta": "Изменение суммы QP",
       "nackDelta": "Изменение NACK",
-      "pliDelta": "Изменение PLI"
+      "pliDelta": "Изменение PLI",
+      "acceleration": "Ускорение",
+      "encodeTime": "Время кодирования кадра"
     },
     "source": {
       "microphone": "Микрофон",
@@ -378,7 +380,25 @@
       "screenAudio": "Звук экрана",
       "unknown": "Неизвестно"
     },
-    "remoteParticipant": "Удалённый"
+    "remoteParticipant": "Удалённый",
+    "acceleration": {
+      "hardware": "Аппаратное",
+      "software": "Программное",
+      "unknown": "Неизвестно"
+    },
+    "limitation": {
+      "cpu": "Ограничено процессором",
+      "bandwidth": "Ограничено пропускной способностью",
+      "other": "Качество ограничено"
+    },
+    "recorder": {
+      "title": "Запись статистики",
+      "hint": "Записывает качество демонстраций экрана до одного часа, даже если эта панель закрыта. Имена и адреса не сохраняются.",
+      "start": "Начать запись",
+      "stop": "Остановить ({{time}})",
+      "copy": "Копировать JSON",
+      "copyFailed": "Не удалось скопировать запись"
+    }
   },
   "screenPicker": {
     "borderless": {

@@ -363,7 +363,9 @@
       "encoderImplementation": "Implementasi encoder",
       "qpDelta": "Delta jumlah QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Akselerasi",
+      "encodeTime": "Waktu enkode per frame"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -372,7 +374,25 @@
       "screenAudio": "Audio Layar",
       "unknown": "Tidak diketahui"
     },
-    "remoteParticipant": "Jarak Jauh"
+    "remoteParticipant": "Jarak Jauh",
+    "acceleration": {
+      "hardware": "Perangkat keras",
+      "software": "Perangkat lunak",
+      "unknown": "Tidak diketahui"
+    },
+    "limitation": {
+      "cpu": "Dibatasi CPU",
+      "bandwidth": "Dibatasi bandwidth",
+      "other": "Kualitas dibatasi"
+    },
+    "recorder": {
+      "title": "Perekaman statistik",
+      "hint": "Merekam kualitas berbagi layar hingga satu jam, meskipun panel ini ditutup. Nama dan alamat tidak disimpan.",
+      "start": "Mulai merekam",
+      "stop": "Hentikan ({{time}})",
+      "copy": "Salin JSON",
+      "copyFailed": "Rekaman tidak dapat disalin"
+    }
   },
   "screenPicker": {
     "borderless": {

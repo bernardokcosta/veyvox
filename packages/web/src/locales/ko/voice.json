@@ -360,7 +360,9 @@
       "encoderImplementation": "인코더 구현",
       "qpDelta": "QP 합 델타",
       "nackDelta": "NACK 델타",
-      "pliDelta": "PLI 델타"
+      "pliDelta": "PLI 델타",
+      "acceleration": "가속",
+      "encodeTime": "프레임당 인코딩 시간"
     },
     "source": {
       "microphone": "마이크",
@@ -369,7 +371,25 @@
       "screenAudio": "화면 오디오",
       "unknown": "알 수 없음"
     },
-    "remoteParticipant": "원격"
+    "remoteParticipant": "원격",
+    "acceleration": {
+      "hardware": "하드웨어",
+      "software": "소프트웨어",
+      "unknown": "알 수 없음"
+    },
+    "limitation": {
+      "cpu": "CPU로 인해 제한됨",
+      "bandwidth": "대역폭으로 인해 제한됨",
+      "other": "품질 제한됨"
+    },
+    "recorder": {
+      "title": "통계 기록",
+      "hint": "이 패널을 닫아도 화면 공유 품질을 최대 1시간 동안 기록합니다. 이름이나 주소는 저장하지 않습니다.",
+      "start": "기록 시작",
+      "stop": "중지 ({{time}})",
+      "copy": "JSON 복사",
+      "copyFailed": "기록을 복사할 수 없습니다"
+    }
   },
   "screenPicker": {
     "borderless": {

@@ -60,6 +60,10 @@ vi.mock('../../utils/voiceActions', async () => ({
   toggleDeafenFromControl: vi.fn(),
 }));
 
+vi.mock('../voice/ConnectionInfoPopover', () => ({
+  ConnectionInfoPopover: ({ open }: { open: boolean }) => (open ? <div>connection stats</div> : null),
+}));
+
 function makeFakeMediaStreamTrack(
   kind: 'video' | 'audio',
   settings: MediaTrackSettings = { height: 720, frameRate: 30 },
@@ -153,6 +157,13 @@ describe('MobileVoiceFullScreen', () => {
     expect(screen.queryByText('alice')).not.toBeInTheDocument();
     expect(screen.getByText('bob')).toBeInTheDocument();
     expect(screen.getByText(/2 connected/i)).toBeInTheDocument();
+  });
+
+  it('opens the connection stats from the header', () => {
+    renderScreen();
+    expect(screen.queryByText('connection stats')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Connection Info' }));
+    expect(screen.getByText('connection stats')).toBeInTheDocument();
   });
 
   it('renders the VoiceGrid waiting state when no participants', () => {

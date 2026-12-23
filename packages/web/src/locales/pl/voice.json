@@ -369,7 +369,9 @@
       "encoderImplementation": "Implementacja kodera",
       "qpDelta": "Delta sumy QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Akceleracja",
+      "encodeTime": "Czas kodowania klatki"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -378,7 +380,25 @@
       "screenAudio": "Dźwięk ekranu",
       "unknown": "Nieznane"
     },
-    "remoteParticipant": "Zdalny"
+    "remoteParticipant": "Zdalny",
+    "acceleration": {
+      "hardware": "Sprzętowa",
+      "software": "Programowa",
+      "unknown": "Nieznana"
+    },
+    "limitation": {
+      "cpu": "Ograniczone przez procesor",
+      "bandwidth": "Ograniczone przez przepustowość",
+      "other": "Jakość ograniczona"
+    },
+    "recorder": {
+      "title": "Rejestrowanie statystyk",
+      "hint": "Rejestruje jakość udostępniania ekranu przez maksymalnie godzinę, także po zamknięciu tego panelu. Nie zapisuje nazw ani adresów.",
+      "start": "Rozpocznij rejestrowanie",
+      "stop": "Zatrzymaj ({{time}})",
+      "copy": "Kopiuj JSON",
+      "copyFailed": "Nie udało się skopiować zapisu"
+    }
   },
   "screenPicker": {
     "borderless": {

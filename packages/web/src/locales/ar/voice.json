@@ -375,7 +375,9 @@
       "encoderImplementation": "تنفيذ المشفر",
       "qpDelta": "دلتا مجموع QP",
       "nackDelta": "دلتا NACK",
-      "pliDelta": "دلتا PLI"
+      "pliDelta": "دلتا PLI",
+      "acceleration": "التسريع",
+      "encodeTime": "وقت ترميز الإطار"
     },
     "source": {
       "microphone": "ميكروفون",
@@ -384,7 +386,25 @@
       "screenAudio": "صوت الشاشة",
       "unknown": "غير معروف"
     },
-    "remoteParticipant": "بعيد"
+    "remoteParticipant": "بعيد",
+    "acceleration": {
+      "hardware": "عتاد",
+      "software": "برمجي",
+      "unknown": "غير معروف"
+    },
+    "limitation": {
+      "cpu": "محدود بالمعالج",
+      "bandwidth": "محدود بعرض النطاق",
+      "other": "الجودة محدودة"
+    },
+    "recorder": {
+      "title": "تسجيل الإحصاءات",
+      "hint": "يسجّل جودة مشاركات الشاشة لمدة تصل إلى ساعة، حتى مع إغلاق هذه اللوحة. لا يحفظ أسماء أو عناوين.",
+      "start": "بدء التسجيل",
+      "stop": "إيقاف ({{time}})",
+      "copy": "نسخ JSON",
+      "copyFailed": "تعذّر نسخ التسجيل"
+    }
   },
   "screenPicker": {
     "borderless": {
