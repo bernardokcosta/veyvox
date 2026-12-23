@@ -500,7 +500,21 @@
     "watch": "مشاهدة البث",
     "watchShort": "مشاهدة",
     "mute": "كتم البث",
-    "isStreaming": "{{name}} يبث"
+    "isStreaming": "{{name}} يبث",
+    "watchersLabel_one": "شخص واحد يشاهد بثك",
+    "watchersLabel_many": "{{count}} شخصًا يشاهدون بثك",
+    "watchersLabel_other": "{{count}} شخص يشاهدون بثك",
+    "watchersLabel_few": "{{count}} أشخاص يشاهدون بثك",
+    "watchersLabel_zero": "{{count}} شخص يشاهدون بثك",
+    "watchersLabel_two": "شخصان يشاهدان بثك",
+    "watchersHeading_one": "المشاهدون — {{count}}",
+    "watchersHeading_many": "المشاهدون — {{count}}",
+    "watchersHeading_other": "المشاهدون — {{count}}",
+    "watchersHeading_few": "المشاهدون — {{count}}",
+    "watchersHeading_zero": "المشاهدون — {{count}}",
+    "watchersHeading_two": "المشاهدون — {{count}}",
+    "watchersTitle": "من يشاهد",
+    "watchersEmpty": "لا أحد يشاهد بعد"
   },
   "streamDiagnostics": {
     "publisherNetwork": "شبكة الباث غير مستقرة",

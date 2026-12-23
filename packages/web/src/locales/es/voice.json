@@ -491,7 +491,15 @@
     "watch": "Ver transmisión",
     "watchShort": "Ver",
     "mute": "Silenciar transmisión",
-    "isStreaming": "{{name}} está transmitiendo"
+    "isStreaming": "{{name}} está transmitiendo",
+    "watchersLabel_one": "{{count}} persona está viendo tu transmisión",
+    "watchersLabel_many": "{{count}} personas están viendo tu transmisión",
+    "watchersLabel_other": "{{count}} personas están viendo tu transmisión",
+    "watchersHeading_one": "Viendo — {{count}}",
+    "watchersHeading_many": "Viendo — {{count}}",
+    "watchersHeading_other": "Viendo — {{count}}",
+    "watchersTitle": "Quién está viendo",
+    "watchersEmpty": "Nadie está viendo todavía"
   },
   "streamDiagnostics": {
     "publisherNetwork": "La conexión de quien transmite es inestable",

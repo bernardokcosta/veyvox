@@ -488,7 +488,11 @@
     "watch": "Xem phát",
     "watchShort": "Xem",
     "mute": "Tắt tiếng phát",
-    "isStreaming": "{{name}} đang phát"
+    "isStreaming": "{{name}} đang phát",
+    "watchersLabel_other": "{{count}} người đang xem luồng của bạn",
+    "watchersHeading_other": "Đang xem — {{count}}",
+    "watchersTitle": "Ai đang xem",
+    "watchersEmpty": "Chưa có ai xem"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Mạng người phát không ổn định",

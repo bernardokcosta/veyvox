@@ -494,7 +494,17 @@
     "watch": "Oglądaj stream",
     "watchShort": "Oglądaj",
     "mute": "Wycisz stream",
-    "isStreaming": "{{name}} streamuje"
+    "isStreaming": "{{name}} streamuje",
+    "watchersLabel_one": "{{count}} osoba ogląda Twoją transmisję",
+    "watchersLabel_many": "{{count}} osób ogląda Twoją transmisję",
+    "watchersLabel_other": "{{count}} osoby oglądają Twoją transmisję",
+    "watchersLabel_few": "{{count}} osoby oglądają Twoją transmisję",
+    "watchersHeading_one": "Oglądają — {{count}}",
+    "watchersHeading_many": "Oglądają — {{count}}",
+    "watchersHeading_other": "Oglądają — {{count}}",
+    "watchersHeading_few": "Oglądają — {{count}}",
+    "watchersTitle": "Kto ogląda",
+    "watchersEmpty": "Nikt jeszcze nie ogląda"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Sieć streamującego jest niestabilna",

@@ -485,7 +485,11 @@
     "watch": "ดูสตรีม",
     "watchShort": "ดู",
     "mute": "ปิดเสียงสตรีม",
-    "isStreaming": "{{name}} กำลังสตรีม"
+    "isStreaming": "{{name}} กำลังสตรีม",
+    "watchersLabel_other": "มี {{count}} คนกำลังดูสตรีมของคุณ",
+    "watchersHeading_other": "กำลังดู — {{count}}",
+    "watchersTitle": "ใครกำลังดูอยู่",
+    "watchersEmpty": "ยังไม่มีใครดู"
   },
   "streamDiagnostics": {
     "publisherNetwork": "เครือข่ายผู้สตรีมไม่เสถียร",

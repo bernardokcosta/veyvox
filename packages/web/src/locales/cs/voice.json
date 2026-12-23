@@ -494,7 +494,17 @@
     "watch": "Sledovat stream",
     "watchShort": "Sledovat",
     "mute": "Ztlumit stream",
-    "isStreaming": "{{name}} streamuje"
+    "isStreaming": "{{name}} streamuje",
+    "watchersLabel_one": "Váš stream sleduje {{count}} člověk",
+    "watchersLabel_many": "Váš stream sleduje {{count}} člověka",
+    "watchersLabel_other": "Váš stream sleduje {{count}} lidí",
+    "watchersLabel_few": "Váš stream sledují {{count}} lidé",
+    "watchersHeading_one": "Sledují — {{count}}",
+    "watchersHeading_many": "Sledují — {{count}}",
+    "watchersHeading_other": "Sledují — {{count}}",
+    "watchersHeading_few": "Sledují — {{count}}",
+    "watchersTitle": "Kdo sleduje",
+    "watchersEmpty": "Zatím nikdo nesleduje"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Síť streamujícího je nestabilní",

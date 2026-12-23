@@ -491,7 +491,15 @@
     "watch": "Guarda lo stream",
     "watchShort": "Guarda",
     "mute": "Silenzia stream",
-    "isStreaming": "{{name}} sta trasmettendo"
+    "isStreaming": "{{name}} sta trasmettendo",
+    "watchersLabel_one": "{{count}} persona sta guardando la tua trasmissione",
+    "watchersLabel_many": "{{count}} persone stanno guardando la tua trasmissione",
+    "watchersLabel_other": "{{count}} persone stanno guardando la tua trasmissione",
+    "watchersHeading_one": "Spettatori — {{count}}",
+    "watchersHeading_many": "Spettatori — {{count}}",
+    "watchersHeading_other": "Spettatori — {{count}}",
+    "watchersTitle": "Chi sta guardando",
+    "watchersEmpty": "Nessuno sta ancora guardando"
   },
   "streamDiagnostics": {
     "publisherNetwork": "La rete di chi trasmette è instabile",

@@ -494,7 +494,17 @@
     "watch": "Дивитися трансляцію",
     "watchShort": "Дивитися",
     "mute": "Заглушити трансляцію",
-    "isStreaming": "{{name}} транслює"
+    "isStreaming": "{{name}} транслює",
+    "watchersLabel_one": "Вашу трансляцію дивиться {{count}} людина",
+    "watchersLabel_many": "Вашу трансляцію дивляться {{count}} людей",
+    "watchersLabel_other": "Вашу трансляцію дивляться {{count}} людини",
+    "watchersLabel_few": "Вашу трансляцію дивляться {{count}} людини",
+    "watchersHeading_one": "Дивляться — {{count}}",
+    "watchersHeading_many": "Дивляться — {{count}}",
+    "watchersHeading_other": "Дивляться — {{count}}",
+    "watchersHeading_few": "Дивляться — {{count}}",
+    "watchersTitle": "Хто дивиться",
+    "watchersEmpty": "Поки ніхто не дивиться"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Мережа того, хто транслює, нестабільна",

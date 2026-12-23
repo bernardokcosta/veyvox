@@ -14,6 +14,8 @@ import { getSfxVolume } from '../../utils/sfx';
 import { ScreenShareSettingsPopover } from './ScreenShareSettingsPopover';
 import { buildParticipantMenuItems } from './voiceMenuItems';
 import { VoiceStatusBadges, useVoiceStatusBadges } from './VoiceStatusBadges';
+import { StreamWatchersBadge } from './StreamWatchersBadge';
+import { VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import type { StreamTile as StreamTileType } from '../../hooks/useLiveKit';
 import type { TrackStatsSnapshot } from '../../hooks/useTrackStats';
@@ -510,15 +512,21 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
         </div>
       )}
 
-      {/* LIVE badge — top left */}
-      <div className={`absolute left-2 px-1.5 py-0.5 bg-accent-rose rounded text-[11px] font-bold text-white uppercase tracking-wide ${fullscreenChrome ? `top-14 pointer-events-none transition-opacity ${fullscreenChrome}` : 'top-2'}`}>
-        {t('voice:badges.live')}
-      </div>
+      {/* Top row: LIVE badge and, on the sharer's own tile, who is watching
+          (left); stream status (right). One flex row so the viewer count
+          never runs under the status chips. */}
+      <div data-testid="stream-tile-status" className={`absolute left-2 ${statusRightClass} ${fullscreenChrome ? `top-14 transition-opacity ${fullscreenChrome}` : 'top-2'} flex items-start gap-1.5 pointer-events-none`}>
+        <div className="flex flex-shrink-0 items-center gap-1">
+          <div className="px-1.5 py-0.5 bg-accent-rose rounded text-[11px] font-bold text-white uppercase tracking-wide">
+            {t('voice:badges.live')}
+          </div>
+          {isLocal && <StreamWatchersBadge sharerIdentity={participant.identity} interactive={!fullscreenChrome || fullscreenChrome === VOICE_CHROME_SHOWN} />}
+        </div>
 
       {/* Stream status — in focus mode this is the visual peer of the Grid
           action: same top edge, height, radius, and surface treatment. */}
       {(healthWarning || (qualityBadge && hasVideo) || statusVoiceBadges) && (
-        <div data-testid="stream-tile-status" className={`absolute left-20 ${statusRightClass} ${fullscreenChrome ? `top-14 transition-opacity ${fullscreenChrome}` : 'top-2'} flex items-start justify-end gap-1.5 pointer-events-none`}>
+        <div className="flex-1 min-w-0 flex items-start justify-end gap-1.5">
           {healthWarning && (
             <div className={`${large ? 'h-7 rounded-lg' : 'rounded'} min-w-0 max-w-full px-2 bg-black/75 border border-status-idle/40 flex items-center text-[10px] leading-[15px] text-white/90 truncate`}>
               {t(STREAM_HEALTH_KEYS[healthWarning])}
@@ -539,6 +547,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
           )}
         </div>
       )}
+      </div>
 
       {/* Bottom overlay */}
       {showsVideo && <div data-testid="stream-tile-caption" className={`absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/70 via-black/30 to-transparent ${fullscreenChrome ? `pointer-events-none transition-opacity ${fullscreenChrome}` : ''}`}>

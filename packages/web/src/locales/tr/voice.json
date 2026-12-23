@@ -488,7 +488,13 @@
     "watch": "Yayını izle",
     "watchShort": "İzle",
     "mute": "Yayının sesini kapat",
-    "isStreaming": "{{name}} yayın yapıyor"
+    "isStreaming": "{{name}} yayın yapıyor",
+    "watchersLabel_one": "Yayınınızı {{count}} kişi izliyor",
+    "watchersLabel_other": "Yayınınızı {{count}} kişi izliyor",
+    "watchersHeading_one": "İzleyenler — {{count}}",
+    "watchersHeading_other": "İzleyenler — {{count}}",
+    "watchersTitle": "Kimler izliyor",
+    "watchersEmpty": "Henüz kimse izlemiyor"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Yayıncının ağı kararsız",

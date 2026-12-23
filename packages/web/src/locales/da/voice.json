@@ -488,7 +488,13 @@
     "watch": "Se stream",
     "watchShort": "Se",
     "mute": "Mute stream",
-    "isStreaming": "{{name}} streamer"
+    "isStreaming": "{{name}} streamer",
+    "watchersLabel_one": "{{count}} person ser din stream",
+    "watchersLabel_other": "{{count}} personer ser din stream",
+    "watchersHeading_one": "Seere — {{count}}",
+    "watchersHeading_other": "Seere — {{count}}",
+    "watchersTitle": "Hvem der ser med",
+    "watchersEmpty": "Ingen ser med endnu"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Streamerens netværk er ustabilt",

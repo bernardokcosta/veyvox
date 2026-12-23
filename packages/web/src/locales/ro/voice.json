@@ -491,7 +491,15 @@
     "watch": "Urmărește transmisia",
     "watchShort": "Urmărește",
     "mute": "Oprește sunetul transmisiei",
-    "isStreaming": "{{name}} transmite"
+    "isStreaming": "{{name}} transmite",
+    "watchersLabel_one": "{{count}} persoană îți urmărește transmisia",
+    "watchersLabel_other": "{{count}} de persoane îți urmăresc transmisia",
+    "watchersLabel_few": "{{count}} persoane îți urmăresc transmisia",
+    "watchersHeading_one": "Urmăresc — {{count}}",
+    "watchersHeading_other": "Urmăresc — {{count}}",
+    "watchersHeading_few": "Urmăresc — {{count}}",
+    "watchersTitle": "Cine urmărește",
+    "watchersEmpty": "Încă nu urmărește nimeni"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Rețeaua celui care transmite este instabilă",

@@ -491,7 +491,15 @@
     "watch": "Regarder la diffusion",
     "watchShort": "Regarder",
     "mute": "Couper le son de la diffusion",
-    "isStreaming": "{{name}} diffuse"
+    "isStreaming": "{{name}} diffuse",
+    "watchersLabel_one": "{{count}} personne regarde votre diffusion",
+    "watchersLabel_many": "{{count}} personnes regardent votre diffusion",
+    "watchersLabel_other": "{{count}} personnes regardent votre diffusion",
+    "watchersHeading_one": "Spectateurs — {{count}}",
+    "watchersHeading_many": "Spectateurs — {{count}}",
+    "watchersHeading_other": "Spectateurs — {{count}}",
+    "watchersTitle": "Qui regarde",
+    "watchersEmpty": "Personne ne regarde pour le moment"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Le réseau de la personne qui diffuse est instable",

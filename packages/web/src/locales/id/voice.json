@@ -488,7 +488,11 @@
     "watch": "Tonton Stream",
     "watchShort": "Tonton",
     "mute": "Bisukan Stream",
-    "isStreaming": "{{name}} streaming"
+    "isStreaming": "{{name}} streaming",
+    "watchersLabel_other": "{{count}} orang menonton siaran Anda",
+    "watchersHeading_other": "Menonton — {{count}}",
+    "watchersTitle": "Siapa yang menonton",
+    "watchersEmpty": "Belum ada yang menonton"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Jaringan streamer tak stabil",

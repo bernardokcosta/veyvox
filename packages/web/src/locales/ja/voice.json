@@ -485,7 +485,11 @@
     "watch": "配信視聴",
     "watchShort": "視聴",
     "mute": "配信ミュート",
-    "isStreaming": "{{name}} が配信中"
+    "isStreaming": "{{name}} が配信中",
+    "watchersLabel_other": "{{count}}人があなたの配信を視聴中",
+    "watchersHeading_other": "視聴中 — {{count}}",
+    "watchersTitle": "視聴しているユーザー",
+    "watchersEmpty": "まだ誰も視聴していません"
   },
   "streamDiagnostics": {
     "publisherNetwork": "配信者のネットワーク不安定",

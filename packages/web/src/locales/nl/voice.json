@@ -488,7 +488,13 @@
     "watch": "Stream bekijken",
     "watchShort": "Kijken",
     "mute": "Stream dempen",
-    "isStreaming": "{{name}} streamt"
+    "isStreaming": "{{name}} streamt",
+    "watchersLabel_one": "{{count}} persoon kijkt naar je stream",
+    "watchersLabel_other": "{{count}} mensen kijken naar je stream",
+    "watchersHeading_one": "Kijkers — {{count}}",
+    "watchersHeading_other": "Kijkers — {{count}}",
+    "watchersTitle": "Wie er kijkt",
+    "watchersEmpty": "Er kijkt nog niemand"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Het netwerk van de streamer is instabiel",

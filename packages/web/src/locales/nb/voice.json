@@ -488,7 +488,13 @@
     "watch": "Se strøm",
     "watchShort": "Se",
     "mute": "Demp strøm",
-    "isStreaming": "{{name}} strømmer"
+    "isStreaming": "{{name}} strømmer",
+    "watchersLabel_one": "{{count}} person ser på strømmen din",
+    "watchersLabel_other": "{{count}} personer ser på strømmen din",
+    "watchersHeading_one": "Seere — {{count}}",
+    "watchersHeading_other": "Seere — {{count}}",
+    "watchersTitle": "Hvem som ser på",
+    "watchersEmpty": "Ingen ser på ennå"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Strømmerens nettverk er ustabilt",

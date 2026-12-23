@@ -488,7 +488,13 @@
     "watch": "Titta på stream",
     "watchShort": "Titta",
     "mute": "Muta stream",
-    "isStreaming": "{{name}} streamar"
+    "isStreaming": "{{name}} streamar",
+    "watchersLabel_one": "{{count}} person tittar på din ström",
+    "watchersLabel_other": "{{count}} personer tittar på din ström",
+    "watchersHeading_one": "Tittar — {{count}}",
+    "watchersHeading_other": "Tittar — {{count}}",
+    "watchersTitle": "Vilka som tittar",
+    "watchersEmpty": "Ingen tittar ännu"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Streamarens nätverk är instabilt",

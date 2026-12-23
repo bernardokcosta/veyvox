@@ -488,7 +488,13 @@
     "watch": "Katso virtaa",
     "watchShort": "Katso",
     "mute": "Mykistä virta",
-    "isStreaming": "{{name}} striimaa"
+    "isStreaming": "{{name}} striimaa",
+    "watchersLabel_one": "{{count}} henkilö katsoo lähetystäsi",
+    "watchersLabel_other": "{{count}} henkilöä katsoo lähetystäsi",
+    "watchersHeading_one": "Katsojat — {{count}}",
+    "watchersHeading_other": "Katsojat — {{count}}",
+    "watchersTitle": "Ketkä katsovat",
+    "watchersEmpty": "Kukaan ei katso vielä"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Striimaajan verkko on epävakaa",

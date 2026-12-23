@@ -488,7 +488,13 @@
     "watch": "प्रवाह देखें",
     "watchShort": "देखें",
     "mute": "प्रवाह म्यूट करें",
-    "isStreaming": "{{name}} स्ट्रीम कर रहा"
+    "isStreaming": "{{name}} स्ट्रीम कर रहा",
+    "watchersLabel_one": "{{count}} व्यक्ति आपकी स्ट्रीम देख रहा है",
+    "watchersLabel_other": "{{count}} लोग आपकी स्ट्रीम देख रहे हैं",
+    "watchersHeading_one": "देख रहे हैं — {{count}}",
+    "watchersHeading_other": "देख रहे हैं — {{count}}",
+    "watchersTitle": "कौन देख रहा है",
+    "watchersEmpty": "अभी कोई नहीं देख रहा है"
   },
   "streamDiagnostics": {
     "publisherNetwork": "स्ट्रीमर का नेटवर्क अस्थिर",

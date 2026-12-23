@@ -485,7 +485,11 @@
     "watch": "스트림 시청",
     "watchShort": "시청",
     "mute": "스트림 음소거",
-    "isStreaming": "{{name}}님이 스트리밍 중"
+    "isStreaming": "{{name}}님이 스트리밍 중",
+    "watchersLabel_other": "{{count}}명이 내 방송을 시청 중",
+    "watchersHeading_other": "시청 중 — {{count}}",
+    "watchersTitle": "시청 중인 사람",
+    "watchersEmpty": "아직 시청하는 사람이 없습니다"
   },
   "streamDiagnostics": {
     "publisherNetwork": "스트리머 네트워크 불안정",

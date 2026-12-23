@@ -13,7 +13,7 @@ import { GameStage } from '../games/GameStage';
 import type { GameRoomSummary } from '@veyvox/shared/src/games';
 import { useStreamFullscreenClicks } from '../../hooks/useStreamFullscreenClicks';
 import { toggleStreamFullscreen } from '../../utils/voiceActions';
-import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE } from '../../hooks/usePointerReveal';
+import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE, VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 
 interface VoiceGridProps {
   participants: ParticipantInfo[];
@@ -181,7 +181,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
     );
   }
 
-  const focusedChrome = edgeToEdge ? (chromeRevealed ? 'opacity-100' : VOICE_CHROME_IDLE) : undefined;
+  const focusedChrome = edgeToEdge ? (chromeRevealed ? VOICE_CHROME_SHOWN : VOICE_CHROME_IDLE) : undefined;
   const chromeAttrs = edgeToEdge ? { [VOICE_CHROME_ATTR]: '' } : {};
   const chromeHitArea = chromeRevealed ? 'pointer-events-auto' :
     'pointer-events-none focus:pointer-events-auto [@media(hover:none)]:pointer-events-auto [@media(any-pointer:coarse)]:pointer-events-auto';
