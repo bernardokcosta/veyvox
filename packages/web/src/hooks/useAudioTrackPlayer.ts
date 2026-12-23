@@ -1,6 +1,16 @@
 import { useRef, useEffect } from 'react';
 import { AudioManager } from '../audio/AudioManager';
 
+/** Waits between attempts to rebuild a graph the browser refused; the last one repeats. */
+const REBUILD_DELAYS_MS = [250, 1_000, 3_000, 5_000] as const;
+const GAIN_RAMP_SECONDS = 0.015;
+
+/** AudioParam throws on NaN/Infinity, so a corrupt stored volume plays at 100%. */
+function targetGain(volume: number, muted: boolean): number {
+  if (muted) return 0;
+  return Number.isFinite(volume) ? Math.max(0, volume) : 1;
+}
+
 interface UseAudioTrackPlayerOptions {
   track: MediaStreamTrack | null;
   volume: number;  // final computed value, 0.0 – 4.0+
@@ -25,6 +35,10 @@ interface UseAudioTrackPlayerOptions {
  *   - Clean mixing (single ctx.destination for all tracks)
  *   - Full volume range (0.0 – 4.0+) via GainNode
  *   - Smooth transitions via setTargetAtTime (no clicks/pops)
+ *
+ * A graph the browser refuses to build is retried, never thrown: this hook runs
+ * in an effect, where an exception unmounts the app and ends the whole call
+ * over one participant's audio.
  */
 export function useAudioTrackPlayer(
   opts: UseAudioTrackPlayerOptions,
@@ -74,41 +88,54 @@ export function useAudioTrackPlayer(
     // --- Web Audio pipeline for actual output ---
     const manager = AudioManager.getInstance();
     const release = manager.acquireAudioSession();
-    const cleanup = () => {
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
+
+    const teardown = () => {
       sourceRef.current?.disconnect();
       gainRef.current?.disconnect();
       sourceRef.current = null;
       gainRef.current = null;
+    };
+    const build = () => {
+      retryTimer = undefined;
+      try {
+        const ctx = manager.ensureContext();
+        const source = ctx.createMediaStreamSource(new MediaStream([track]));
+        sourceRef.current = source;
+        const gain = ctx.createGain();
+        gainRef.current = gain;
+
+        // Start gain at 0 to prevent pop, then ramp to target
+        gain.gain.setValueAtTime(0, ctx.currentTime);
+        gain.gain.setTargetAtTime(targetGain(volumeRef.current, mutedRef.current), ctx.currentTime, GAIN_RAMP_SECONDS);
+        source.connect(gain);
+        gain.connect(manager.getMasterOutput());
+        void manager.resumeContext();
+      } catch (error) {
+        teardown();
+        if (failures === 0) console.error('[AudioTrackPlayer] Failed to build the playback graph, retrying:', error);
+        // An ended track never plays again; its replacement re-runs this effect.
+        if (track.readyState === 'ended') return;
+        const delay = REBUILD_DELAYS_MS[Math.min(failures, REBUILD_DELAYS_MS.length - 1)];
+        failures += 1;
+        retryTimer = setTimeout(build, delay);
+      }
+    };
+    build();
+
+    return () => {
+      clearTimeout(retryTimer);
+      teardown();
       release();
     };
-    try {
-      const ctx = manager.ensureContext();
-      const source = ctx.createMediaStreamSource(new MediaStream([track]));
-      sourceRef.current = source;
-      const gain = ctx.createGain();
-      gainRef.current = gain;
-
-      // Start gain at 0 to prevent pop, then ramp to target
-      gain.gain.setValueAtTime(0, ctx.currentTime);
-      const targetGain = mutedRef.current ? 0 : volumeRef.current;
-      gain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.015);
-      source.connect(gain);
-      gain.connect(manager.getMasterOutput());
-      void manager.resumeContext();
-      return cleanup;
-    } catch (error) {
-      cleanup();
-      throw error;
-    }
   }, [track]);
 
   // Effect 2: Update gain when volume or muted changes (no graph rebuild)
   useEffect(() => {
-    if (!gainRef.current) return;
-
-    const ctx = AudioManager.getInstance().ensureContext();
-    const targetGain = muted ? 0 : volume;
-    gainRef.current.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.015);
+    const gain = gainRef.current;
+    if (!gain) return;
+    gain.gain.setTargetAtTime(targetGain(volume, muted), gain.context.currentTime, GAIN_RAMP_SECONDS);
   }, [volume, muted]);
 
   return audioRef;

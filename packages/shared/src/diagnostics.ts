@@ -51,6 +51,9 @@ const ROUTE_PARTS = new Set(['api', 'auth', 'login', 'register', 'users', '@me',
   'requests', 'search', 'stickers', 'sticker-store', 'packs', 'sticker-packs',
   'join-requests', 'request-join', 'join', 'invites', 'bots', 'diagnostics', 'updates',
   'verify-password', 'change-password']);
+/** Production React replaces its messages with a number, which says which rule was broken and nothing else. */
+const REACT_ERROR_CODE = /^REACT_\d{1,4}$/;
+const REACT_MINIFIED_MESSAGE = /^Minified React error #(\d{1,4});/;
 const VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}(?:-[a-zA-Z0-9.-]{1,32})?$/;
 const FRAME = /^[a-zA-Z0-9_.-]{1,100}\.(?:[cm]?js|tsx?):\d{1,8}:\d{1,8}$/;
 
@@ -81,7 +84,12 @@ export function diagnosticError(value: unknown): Pick<DiagnosticEvent, 'errorNam
   const result: Pick<DiagnosticEvent, 'errorName' | 'errorCode' | 'frames'> = {};
   const name = error.name ?? error.type;
   if (typeof name === 'string' && ERROR_NAMES.has(name)) result.errorName = name;
-  if (typeof error.code === 'string' && (NETWORK_CODES.has(error.code) || isErrorCode(error.code))) result.errorCode = error.code;
+  if (typeof error.code === 'string' && (NETWORK_CODES.has(error.code) || isErrorCode(error.code) || REACT_ERROR_CODE.test(error.code))) {
+    result.errorCode = error.code;
+  } else if (typeof error.message === 'string') {
+    const react = REACT_MINIFIED_MESSAGE.exec(error.message);
+    if (react) result.errorCode = `REACT_${react[1]}`;
+  }
   if (typeof error.stack === 'string' && typeof error.message === 'string' && error.message.length <= 16_384) {
     const stack = error.stack;
     const firstLine = stack.slice(0, 256).split('\n', 1)[0]!;

@@ -845,8 +845,8 @@ Two flags not in the public state: `inRecoveryMode` (private to the store, guard
 | Mechanism | Catches | Notes |
 |-----------|---------|-------|
 | `did-fail-load` | Network/HTTP transport failures (DNS, refused, TLS, transport-level) | Filtered by `isMainFrame`; ignores `errorCode === -3` (ERR_ABORTED). 5xx with body does NOT fire — falls through to boot timer. |
-| `render-process-gone` | Renderer process termination | Filtered by reason; `clean-exit` ignored. Triggers on `crashed`, `killed`, `oom`, `launch-failed`, `integrity-failure`. |
-| `unresponsive` | Main thread blocked >10s | 10s grace period; cancelled by `responsive` event. Matches Chrome's "page not responding" pattern. |
+| `render-process-gone` | Renderer process termination | Filtered by reason; `clean-exit` ignored. A renderer that `crashed`, ran out of memory or was `killed` on an http(s) page is reloaded automatically, once per 5 minutes (`shouldReloadGoneRenderer`); a second loss, `launch-failed` and `integrity-failure` enter recovery. |
+| `unresponsive` | Main thread blocked >20s after Chromium reports it | 20s grace period; cancelled by `responsive` event. Recovery ends the call, so an overloaded computer gets time to catch up. |
 | Boot-completion ping | JS exceptions during boot, module-init throws, broken preload calls — failures the other events don't catch | `window.backspace.rendererReady()` from web side; main-side timer (20s, packaged builds only, http(s):// URLs only) |
 
 The boot ping is **not a heartbeat** — it is a one-shot per-navigation signal. Web-side call sites:
@@ -857,6 +857,25 @@ The boot ping is **not a heartbeat** — it is a one-shot per-navigation signal.
 Main-side gating uses a per-navigation `pingReceivedThisNav` flag (reset on `did-navigate`, set in `handleRendererReady`). If the ping arrives BEFORE the timer is armed — the typical SPA case, because `useEffect` runs in a microtask after bundle execution + React render, which is before `window.onload` that `did-finish-load` waits on — `armBootTimer` checks the flag and short-circuits. If the ping arrives AFTER the timer is armed (less-common ordering), it clears the existing timer via `clearBootTimer`. Either path means a healthy renderer never trips false recovery. The `bootArmed` flag retains its role: it ensures a `clearBootTimer` call inside the timeout callback is a no-op if the timer was already disarmed by the ping.
 
 Navigation-aware arming: `did-navigate` (top-level non-same-document) clears any pending timer, resets `pingReceivedThisNav`, and queues a fresh arm for `did-finish-load`. `did-navigate-in-page` (SPA routing) is ignored, so React Router channel switches don't trip the timer.
+
+### In-app error isolation
+
+`packages/web/src/components/ui/ErrorIsolation.tsx` wraps each area of
+`AppLayout` (sidebars, main content, right panel, every modal, toast and
+always-mounted controller) and the global controllers in `App.tsx`. An exception
+unmounts only that area, which is mounted again after 0.25, 1, 5 and then every
+30 seconds; the main areas also show a "try again" button meanwhile. The room is
+owned by `AppLayout` itself, so the call and a running share survive. An error
+outside every area reaches the root `ErrorBoundary` in `main.tsx`, which retries
+by itself twice a minute before leaving its screen up. Both report
+`runtime-error` diagnostics.
+
+### Windows process priority
+
+`keepWindowsProcessPriority` (`processPriority.ts`) raises Veyvox's processes to
+ABOVE_NORMAL at startup and every 15 seconds, because Chromium starts renderers,
+audio and capture services throughout the app's life and each begins at normal
+priority.
 
 ### Recovery UI
 

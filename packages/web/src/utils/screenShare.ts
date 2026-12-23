@@ -1,5 +1,5 @@
 import { Room, Track, BackupCodecPolicy, AudioPresets, ConnectionState, LocalVideoTrack } from 'livekit-client';
-import type { VideoCodec } from 'livekit-client';
+import type { VideoCodec, VideoPreset } from 'livekit-client';
 import { useVoiceStore } from '../stores/voiceStore';
 import type { ScreenShareConfig, ScreenShareAudioState } from '../stores/voiceStore';
 import { getStreamingLimits } from '../stores/settingsStore';
@@ -22,6 +22,7 @@ import {
 } from '../platform/androidScreenShare';
 import { acquireAppExcludedSystemAudio } from './systemAudioSource';
 import { acquireSdrScreenCapture, configureSdrScreenCapture, disposeSdrScreenCapture, getSdrCaptureCapability, isSdrScreenCapture, SdrCaptureError } from './sdrScreenCapture';
+import { computeScreenShareFallbackLayer, supportsScreenShareFallbackLayer, toSimulcastPreset } from './screenShareFallbackLayer';
 import type { InstanceStreamingLimits } from '@veyvox/shared';
 import {
   STANDARD_RESOLUTIONS, STANDARD_FRAMERATES, WIDTH_MAP,
@@ -46,7 +47,9 @@ export interface ScreenShareBuildResult {
   publish: {
     videoCodec: VideoCodec;
     videoEncoding: { maxBitrate: number; maxFramerate: number; priority: RTCPriorityType };
-    simulcast: false;
+    /** Settled at publish time, from the captured size (`resolveFallbackLayer`). */
+    simulcast: boolean;
+    screenShareSimulcastLayers?: VideoPreset[];
     backupCodec?: ScreenShareBackupEncoding;
     backupCodecPolicy?: BackupCodecPolicy;
     audioPreset: typeof AudioPresets.musicHighQualityStereo;
@@ -202,6 +205,10 @@ export function buildScreenShareOptions(savedConfig: ScreenShareConfig, room?: R
   const requested = resolveScreenShareCodec(config.codec);
   const compatible = room ? resolveAdvertisedScreenShareCodec(room.localParticipant, requested) : requested;
   const videoCodec = compatible ?? requested;
+  // Only a live share is held back; the setup preview shows the user's choice.
+  // The bitrate stays that of the chosen rate, so fewer frames look better.
+  const fpsCap = room ? useVoiceStore.getState().screenShareFpsCap : null;
+  const liveFps = fpsCap === null ? fps : Math.min(fps, fpsCap);
   const bps = screenShareBitrateBps(config, limits, videoCodec);
   // HEVC is opt-in with one active codec: the SFU regresses to H264 for an
   // incompatible viewer, rather than running a second encoder in parallel.
@@ -209,18 +216,18 @@ export function buildScreenShareOptions(savedConfig: ScreenShareConfig, room?: R
   const singleCodec = videoCodec === 'h265' || (config.codec === 'h265' && videoCodec === 'h264');
 
   // Backup encoding: cap at 30fps and proportional bitrate to keep CPU overhead low
-  const backupFps = singleCodec ? fps : Math.min(fps, 30);
-  const backupBps = singleCodec ? screenShareBitrateBps(config, limits, 'h264') : Math.round(bps * (backupFps / fps));
+  const backupFps = singleCodec ? liveFps : Math.min(liveFps, 30);
+  const backupBps = singleCodec ? screenShareBitrateBps(config, limits, 'h264') : Math.round(bps * (Math.min(fps, 30) / fps));
   const backup: ScreenShareBackupEncoding | undefined = videoCodec === 'vp8' ? undefined : {
     codec: singleCodec ? 'h264' : 'vp8', encoding: { maxBitrate: backupBps, maxFramerate: backupFps, priority: VIDEO_PRIORITY },
   };
 
   return {
     canPublish: compatible !== null,
-    capture: { width: captureWidth, height: captureHeight, frameRate: fps },
+    capture: { width: captureWidth, height: captureHeight, frameRate: liveFps },
     publish: {
       videoCodec,
-      videoEncoding: { maxBitrate: bps, maxFramerate: fps, priority: VIDEO_PRIORITY },
+      videoEncoding: { maxBitrate: bps, maxFramerate: liveFps, priority: VIDEO_PRIORITY },
       simulcast: false,
       ...(backup ? { backupCodec: backup, backupCodecPolicy: singleCodec ? BackupCodecPolicy.REGRESSION : BackupCodecPolicy.SIMULCAST } : {}),
       audioPreset: AudioPresets.musicHighQualityStereo,
@@ -230,7 +237,7 @@ export function buildScreenShareOptions(savedConfig: ScreenShareConfig, room?: R
     },
     overdrive: {
       maxBitrate: bps,
-      maxFramerate: fps,
+      maxFramerate: liveFps,
       degradationPreference: mode === 'text' ? 'maintain-resolution' : 'balanced',
       ...(backup ? { backup } : {}),
     },
@@ -262,8 +269,20 @@ export function resolveNativeOverdrive(
   if (backup) {
     backup.encoding.maxBitrate = backup.codec === 'h264'
       ? screenShareBitrateBps(config, limits, 'h264', source)
-      : Math.round(bps * (backup.encoding.maxFramerate / config.fps));
+      : Math.round(bps * (Math.min(config.fps, 30) / config.fps));
   }
+}
+
+/**
+ * Adds the lighter second layer to a publication about to be made. Needs the
+ * real captured size: a shared window can be any size, whatever was asked for.
+ */
+function resolveFallbackLayer(mediaTrack: MediaStreamTrack, opts: ScreenShareBuildResult): void {
+  if (!supportsScreenShareFallbackLayer(opts.publish.videoCodec)) return;
+  const layer = computeScreenShareFallbackLayer(mediaTrack.getSettings(), opts.publish.videoEncoding);
+  if (!layer) return;
+  opts.publish.simulcast = true;
+  opts.publish.screenShareSimulcastLayers = [toSimulcastPreset(layer, VIDEO_PRIORITY)];
 }
 
 // ---------------------------------------------------------------------------
@@ -313,6 +332,16 @@ export async function applyOverdrive(
       params.encodings[idx]!.maxFramerate = ceiling.maxFramerate;
       params.encodings[0]!.priority = VIDEO_PRIORITY;
       params.encodings[0]!.networkPriority = VIDEO_PRIORITY;
+      // A two-layer share: the lighter copy follows a live quality change, or
+      // going from 4K to 720p would leave it at a quarter of 720p.
+      if (isScreenShare && params.encodings.length === 2) {
+        const layer = computeScreenShareFallbackLayer(sender.track?.getSettings() ?? {}, ceiling);
+        if (layer) {
+          params.encodings[0]!.scaleResolutionDownBy = layer.scaleResolutionDownBy;
+          params.encodings[0]!.maxBitrate = layer.maxBitrate;
+          params.encodings[0]!.maxFramerate = layer.maxFramerate;
+        }
+      }
       params.degradationPreference = options.degradationPreference;
       await sender.setParameters(params);
     }
@@ -585,6 +614,7 @@ export async function publishScreenShare(
   let audioPublished = false;
   try {
     resolveNativeOverdrive(videoTrack, config, opts);
+    resolveFallbackLayer(videoTrack, opts);
     videoTrack.contentHint = opts.contentHint;
     const publication = await room.localParticipant.publishTrack(videoTrack, {
       source: Track.Source.ScreenShare,
@@ -595,6 +625,8 @@ export async function publishScreenShare(
       screenShareEncoding: opts.publish.videoEncoding,
       degradationPreference: opts.overdrive.degradationPreference,
       simulcast: opts.publish.simulcast,
+      ...(opts.publish.screenShareSimulcastLayers
+        ? { screenShareSimulcastLayers: opts.publish.screenShareSimulcastLayers } : {}),
       ...(opts.publish.backupCodec ? {
         backupCodec: opts.publish.backupCodec,
         backupCodecPolicy: opts.publish.backupCodecPolicy,
@@ -1093,6 +1125,17 @@ function normalizeVideoCodec(value: string | undefined): PublishedScreenShareCod
   return null;
 }
 
+/**
+ * With two layers Chromium names one encoder per layer, lowest first:
+ * `SimulcastEncoderAdapter (OpenH264, MediaFoundation...)`. Only the full layer
+ * is worth a warning; the light copy in software costs little.
+ */
+export function isSoftwareH264(encoderImpl: string | null): boolean {
+  if (!encoderImpl) return false;
+  const layers = /^SimulcastEncoderAdapter \((.*)\)$/.exec(encoderImpl)?.[1];
+  return /openh264/i.test(layers ? layers.split(', ').at(-1)! : encoderImpl);
+}
+
 async function inspectPublishedEncoder(
   room: Room,
   requestedCodec: VideoCodec,
@@ -1144,7 +1187,7 @@ async function inspectPublishedEncoder(
       : outbound.find((entry) => entry.codec === requestedCodec) ?? outbound[0]!);
   _publishedScreenShareCodec = selected.codec;
 
-  if (selected.codec === 'h264' && selected.encoderImpl && /openh264/i.test(selected.encoderImpl)) {
+  if (selected.codec === 'h264' && isSoftwareH264(selected.encoderImpl)) {
     useUIStore.getState().addToast(
       i18n.t('voice:streamSettings.softwareH264Fallback'),
       'warning',

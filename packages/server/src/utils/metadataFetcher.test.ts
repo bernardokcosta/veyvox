@@ -43,4 +43,20 @@ describe('metadata body lifetime and decoded byte budget', () => {
     expect(await fetchUrlMetadata(url)).toMatchObject({ title: 'Native', imageWidth: 640, imageHeight: 480, url });
     expect(safeFetch).toHaveBeenCalledWith(url, expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
+  it('decodes entities, keeps the first tag and falls back like a browser-shaped page expects', async () => {
+    stream(Buffer.from(`<!doctype html><html><head><!-- <meta property="og:title" content="comment"> -->
+      <script>const x = '<meta property="og:title" content="script">';</script>
+      <TITLE>Tom &amp; Jerry</TITLE><META NAME='description' CONTENT='caf&eacute; &quot;ok&quot;'>
+      <meta property="og:description" content=""><meta property=og:image content=https://cdn.example/a.png?x=1&amp;y=2>
+      <meta property="og:image" content="https://cdn.example/second.png"><meta property="og:site_name" content="Site">
+      <meta property="og:image:width" content="-5"></head><body><p>body`));
+    expect(await fetchUrlMetadata(url)).toEqual({
+      title: 'Tom & Jerry', description: 'café "ok"', image: 'https://cdn.example/a.png?x=1&y=2',
+      siteName: 'Site', url, imageWidth: undefined, imageHeight: undefined,
+    });
+  });
+  it('reports nulls for a page without metadata', async () => {
+    stream(Buffer.from('<p>plain'));
+    expect(await fetchUrlMetadata(url)).toMatchObject({ title: null, description: null, image: null, siteName: null });
+  });
 });

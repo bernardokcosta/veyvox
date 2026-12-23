@@ -1,6 +1,6 @@
 import os from 'node:os';
 import { describe, expect, it, vi } from 'vitest';
-import { boostWindowsProcessPriority } from './processPriority';
+import { boostWindowsProcessPriority, keepWindowsProcessPriority } from './processPriority';
 
 describe('boostWindowsProcessPriority', () => {
   it('is a no-op on non-Windows platforms', () => {
@@ -49,5 +49,25 @@ describe('boostWindowsProcessPriority', () => {
 
     expect(boosted).toBe(2);
     expect(setPriority).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('keepWindowsProcessPriority', () => {
+  it('reaches processes that start later, until stopped', () => {
+    vi.useFakeTimers();
+    try {
+      const setPriority = vi.fn();
+      const metrics = [{ pid: 100, type: 'Browser' }];
+      const stop = keepWindowsProcessPriority(() => metrics, { platform: 'win32', mainPid: 100, setPriority });
+      metrics.push({ pid: 205, type: 'Tab' });
+      vi.advanceTimersByTime(15_000);
+      expect(setPriority).toHaveBeenCalledWith(205, os.constants.priority.PRIORITY_ABOVE_NORMAL);
+      stop();
+      setPriority.mockClear();
+      vi.advanceTimersByTime(60_000);
+      expect(setPriority).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

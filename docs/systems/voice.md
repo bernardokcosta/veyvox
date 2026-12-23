@@ -338,8 +338,37 @@ ScreenShareConfig {
 2. Resolve bitrate (permitted custom > host override > codec recommendation), scaling the recommendation or override to actual dimensions in native mode. VP9 and HEVC retain the existing matrix; H.264 has conservative higher recommendations, such as 10 vs 8 Mb/s at 1080p60. They are ceilings, not received-quality guarantees.
 3. Clamp the primary and H.264 fallback to instance limits (minBitrateKbps, maxBitrateKbps).
 4. VP9/H.264 choices retain a reduced-FPS/bitrate VP8 simulcast backup, paused by dynacast when unused. An HEVC choice instead uses full-FPS H.264 fallback with its own bitrate ceiling and forced codec regression, not permanent dual encoding.
+   On desktop Chromium/Electron an H.264 or VP8 share also gets one lighter layer; see "Lighter layer" below.
 5. Content hint: `'detail'` (text) or `'motion'` (gaming)
 6. Degradation preference: preserve resolution for text, balanced for gaming
+
+### Lighter layer (`utils/screenShareFallbackLayer.ts`)
+A single-layer share leaves the SFU nothing smaller for a viewer whose downlink
+cannot carry it, so the full stream congests the link that also carries voice.
+`publishScreenShare` therefore publishes H.264/VP8 shares as two RID layers
+(`simulcast: true`, `screenShareSimulcastLayers`): the full picture and a copy
+at half size, at most 540 on the short side, at most 30 fps and at most the
+smaller of 1.5 Mb/s and a quarter of the full bitrate. The SFU moves only the
+constrained viewer down and back. The size comes from the captured track, not
+the request; sources under 540 on the short side keep one layer.
+
+- Not used for VP9 (published as one scalable stream), HEVC (single-codec
+  regression), Android's MediaProjection path, Firefox or Safari.
+- `applyOverdrive` re-derives the lighter layer when quality changes live. The
+  VP8 backup codec stays single-layer (SDK rule).
+- Viewers ask for twice the painted size of a share
+  (`preferFullScreenShareLayer`), so only thumbnails settle for the lighter
+  layer by choice.
+- With two layers `encoderImplementation` lists one encoder per layer, lowest
+  first; the software-H.264 warning looks at the full layer only.
+
+### Frame rate governor (`utils/screenShareGovernor.ts`)
+While a share is live its sender stats are read every 4 s. Three consecutive
+reads with `qualityLimitationReason: 'cpu'` lower the live frame rate to 30,
+then 20; 60 s without it raises one step, and that wait doubles (up to 15 min)
+when a raise fails. `voiceStore.screenShareFpsCap` carries the ceiling, applies
+to capture and senders through the normal live-update path, keeps the chosen
+bitrate, is never persisted and never rewrites `screenShareConfig`.
 
 ### Native Mode
 - Captures at display's full resolution
@@ -736,6 +765,17 @@ publisher from outbound stats; viewers receive the publisher's LiveKit
 connection-quality signal but cannot infer a remote encoder's CPU limitation.
 
 **Camera preset:** 1280x720, 2Mbps, 30fps, H.264
+
+### Playback resilience
+- The shared `AudioContext` asks for 30 ms of output latency instead of the
+  browser's 10 ms default. One late quantum otherwise makes every voice crackle
+  whenever a game or a screen-share encoder holds the CPU.
+- A context the system suspends during a voice session is resumed on a bounded
+  schedule, without waiting for a gesture the app may never receive (a
+  fullscreen game has the focus). Idle suspension is unaffected.
+- `useAudioTrackPlayer` retries a playback graph the browser refuses instead of
+  throwing. It runs in an effect, where an exception would unmount the app and
+  end the call over one participant's audio.
 
 ### Capture lifecycle on leave — `AudioManager.releaseInputStream()`
 

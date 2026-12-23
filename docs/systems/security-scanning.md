@@ -85,6 +85,13 @@ The production Workbox build must still pass. Remove the patch/override only
 when an upstream version no longer needs the vulnerable edge or ships a verified
 fix; rerun the same checks. Node's supported ranges all provide structuredClone.
 
+On 2026-12-22 the parse5 7.3.0 (GHSA-wp8c-jm64-5g84) and domutils 3.2.2 findings
+were removed by replacing cheerio 1.2.0, whose latest release still requires both
+vulnerable lines, with htmlparser2 12 for link-preview metadata. plist 3.1.0
+(GHSA-rwwr-mcmf-whxp) is build-time only: the `plist` override forces 5.x on
+app-builder-lib, @electron/osx-sign and @electron/universal, which still declare
+3.x. Remove that override once those packages accept a patched version.
+
 The historical release-paired Flatpak sources remain paired with their old
 upstream source pin, as required by flatpak/README.md; current checkout builds
 regenerate their own ignored source list. This remediation does not rewrite a

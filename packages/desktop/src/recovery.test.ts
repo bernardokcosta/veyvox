@@ -14,6 +14,7 @@ import {
   handleRendererReady,
   resetBootTimerStateForTest,
   isServerErrorNavigation,
+  shouldReloadGoneRenderer,
 } from './recovery';
 
 // Mock electron with isPackaged=true so the real arm path executes in all tests below.
@@ -448,5 +449,20 @@ describe('isServerErrorNavigation', () => {
     expect(isServerErrorNavigation('https://x.ts.net/', 404)).toBe(false);
     expect(isServerErrorNavigation('file:///app/recovery.html', 0)).toBe(false);
     expect(isServerErrorNavigation('file:///app/recovery.html', 502)).toBe(false);
+  });
+});
+
+describe('shouldReloadGoneRenderer', () => {
+  const url = 'https://example.test/channels';
+  it('reloads a crashed app page once per window', () => {
+    expect(shouldReloadGoneRenderer('crashed', url, null, 1_000)).toBe(true);
+    expect(shouldReloadGoneRenderer('oom', url, 1_000, 1_000 + 299_999)).toBe(false);
+    expect(shouldReloadGoneRenderer('oom', url, 1_000, 1_000 + 300_000)).toBe(true);
+  });
+
+  it('leaves failures a reload cannot fix, and local pages, to the recovery screen', () => {
+    expect(shouldReloadGoneRenderer('launch-failed', url, null, 0)).toBe(false);
+    expect(shouldReloadGoneRenderer('integrity-failure', url, null, 0)).toBe(false);
+    expect(shouldReloadGoneRenderer('crashed', 'file:///C:/app/recovery.html', null, 0)).toBe(false);
   });
 });

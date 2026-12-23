@@ -252,4 +252,24 @@ describe('Web Audio activity', () => {
     expect(fixture.ctx.resume).toHaveBeenCalledOnce();
     release();
   });
+
+  it('resumes by itself when the system suspends the context during a call', async () => {
+    const release = manager.acquireAudioSession();
+    manager.ensureContext();
+    fixture.ctx.state = 'suspended';
+    fixture.ctx.resume.mockRejectedValueOnce(new Error('device lost'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fixture.ctx.onstatechange?.();
+    await vi.advanceTimersByTimeAsync(250);
+    expect(fixture.ctx.state).toBe('suspended');
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(fixture.ctx.state).toBe('running');
+
+    release();
+    fixture.ctx.resume.mockClear();
+    fixture.ctx.state = 'suspended';
+    fixture.ctx.onstatechange?.();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fixture.ctx.resume).not.toHaveBeenCalled();
+  });
 });

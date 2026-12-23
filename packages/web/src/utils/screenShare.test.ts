@@ -6,6 +6,7 @@ import i18n from '../i18n';
 import {
   applyOverdrive,
   buildScreenShareOptions,
+  isSoftwareH264,
   CAMERA_OVERDRIVE,
   CAMERA_PRESET,
   getPublishedScreenShareCodec,
@@ -525,6 +526,68 @@ describe('screen-share media options', () => {
       expect(sender.getParameters().encodings).toEqual(encodings);
     },
   );
+
+  describe('on desktop Chromium', () => {
+    beforeEach(() => {
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Windows NT 10.0) Chrome/140.0.0.0 Safari/537.36');
+    });
+    afterEach(() => { vi.restoreAllMocks(); });
+
+    it('publishes an H.264 share with one lighter layer, and a VP9 share without', async () => {
+      const room = fakeRoom();
+      useVoiceStore.getState().setScreenShareConfig({ codec: 'h264' });
+      await publishScreenShare(room, makeStream(makeVideoTrack()));
+      const options = room.localParticipant.publishTrack.mock.calls[0]![1];
+      expect(options.simulcast).toBe(true);
+      expect(options.screenShareSimulcastLayers).toHaveLength(1);
+      expect(options.screenShareSimulcastLayers[0]).toMatchObject({ encoding: { maxBitrate: 1_500_000, maxFramerate: 30, priority: 'low' } });
+
+      room.localParticipant.publishTrack.mockClear();
+      useVoiceStore.getState().setScreenShareConfig({ codec: 'vp9' });
+      await publishScreenShare(room, makeStream(makeVideoTrack()));
+      expect(room.localParticipant.publishTrack.mock.calls[0]![1].simulcast).toBe(false);
+    });
+  });
+
+  it('keeps the lighter layer in step with a live quality change', async () => {
+    const room = fakeRoom();
+    const video = { ...makeVideoTrack(), getSettings: () => ({ width: 1280, height: 720 }) };
+    room.localParticipant.getTrackPublications.mockReturnValue([
+      { source: Track.Source.ScreenShare, track: { mediaStreamTrack: video } },
+    ]);
+    const sender = {
+      track: video,
+      getParameters: () => ({ encodings: [
+        { rid: 'q', active: true, maxBitrate: 1_500_000, maxFramerate: 30, scaleResolutionDownBy: 4 },
+        { rid: 'h', active: true, maxBitrate: 20_000_000, maxFramerate: 60, scaleResolutionDownBy: 1 },
+      ] }),
+      setParameters: vi.fn(),
+    };
+    internals.getPublisherPC.mockReturnValue({ getSenders: () => [sender] });
+    internals.getMediaStreamTrack.mockImplementation((track) => track.mediaStreamTrack);
+    await applyOverdrive(room, Track.Source.ScreenShare, { maxBitrate: 4_000_000, maxFramerate: 30, degradationPreference: 'balanced' });
+    expect(sender.setParameters).toHaveBeenCalledWith(expect.objectContaining({ encodings: [
+      expect.objectContaining({ maxBitrate: 1_000_000, maxFramerate: 30, scaleResolutionDownBy: 2 }),
+      expect.objectContaining({ maxBitrate: 4_000_000, maxFramerate: 30, scaleResolutionDownBy: 1 }),
+    ] }));
+  });
+
+  it('holds only a live share to the overload ceiling, at the chosen bitrate', () => {
+    const config = useVoiceStore.getState().screenShareConfig;
+    useVoiceStore.setState({ screenShareFpsCap: 30 });
+    const live = buildScreenShareOptions(config, fakeRoom());
+    expect(live.capture.frameRate).toBe(30);
+    expect(live.overdrive).toMatchObject({ maxFramerate: 30, maxBitrate: 18_000_000 });
+    expect(buildScreenShareOptions(config).capture.frameRate).toBe(60);
+    expect(useVoiceStore.getState().screenShareConfig.fps).toBe(60);
+  });
+
+  it('judges a two-layer encoder by its full layer', () => {
+    expect(isSoftwareH264('OpenH264')).toBe(true);
+    expect(isSoftwareH264('SimulcastEncoderAdapter (OpenH264, MediaFoundationVideoEncodeAccelerator)')).toBe(false);
+    expect(isSoftwareH264('SimulcastEncoderAdapter (OpenH264, OpenH264)')).toBe(true);
+    expect(isSoftwareH264(null)).toBe(false);
+  });
 
   it('publishes VP9 directly without enabling the H.264 SDP hook', async () => {
     const room = fakeRoom();

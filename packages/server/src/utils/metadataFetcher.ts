@@ -1,4 +1,4 @@
-import * as cheerio from 'cheerio';
+import { Parser } from 'htmlparser2';
 import { safeFetch } from './ssrf.js';
 
 export interface UrlMetadata {
@@ -13,6 +13,31 @@ export interface UrlMetadata {
   imageWidth?: number;
   /** Extracted from og:image:height — only present for HTML pages with OG tags */
   imageHeight?: number;
+}
+
+/** The page's <title> text and the first `content` of each meta property and name. */
+function readHead(html: string): { title: string; property: Map<string, string>; name: Map<string, string> } {
+  const head = { title: '', property: new Map<string, string>(), name: new Map<string, string>() };
+  let titleDepth = 0;
+  const parser = new Parser({
+    onopentag(tag, attributes) {
+      if (tag === 'title') titleDepth += 1;
+      if (tag !== 'meta') return;
+      for (const key of ['property', 'name'] as const) {
+        const value = attributes[key];
+        // The first element wins even when its content is empty or missing.
+        if (value !== undefined && !head[key].has(value)) head[key].set(value, attributes.content ?? '');
+      }
+    },
+    ontext(text) {
+      if (titleDepth > 0) head.title += text;
+    },
+    onclosetag(tag) {
+      if (tag === 'title') titleDepth -= 1;
+    },
+  });
+  parser.end(html);
+  return head;
 }
 
 export async function fetchUrlMetadata(url: string): Promise<UrlMetadata | null> {
@@ -62,21 +87,21 @@ export async function fetchUrlMetadata(url: string): Promise<UrlMetadata | null>
     }
     html += decoder.decode(); // flush remaining
 
-    const $ = cheerio.load(html);
+    const head = readHead(html);
 
-    const rawWidth = $('meta[property="og:image:width"]').attr('content');
-    const rawHeight = $('meta[property="og:image:height"]').attr('content');
+    const rawWidth = head.property.get('og:image:width');
+    const rawHeight = head.property.get('og:image:height');
     const parsedWidth = rawWidth ? parseInt(rawWidth, 10) : NaN;
     const parsedHeight = rawHeight ? parseInt(rawHeight, 10) : NaN;
 
     const metadata: UrlMetadata = {
-      title: $('meta[property="og:title"]').attr('content') || $('title').text() || null,
+      title: head.property.get('og:title') || head.title || null,
       description:
-        $('meta[property="og:description"]').attr('content') ||
-        $('meta[name="description"]').attr('content') ||
+        head.property.get('og:description') ||
+        head.name.get('description') ||
         null,
-      image: $('meta[property="og:image"]').attr('content') || null,
-      siteName: $('meta[property="og:site_name"]').attr('content') || null,
+      image: head.property.get('og:image') || null,
+      siteName: head.property.get('og:site_name') || null,
       url,
       imageWidth: Number.isFinite(parsedWidth) && parsedWidth > 0 ? parsedWidth : undefined,
       imageHeight: Number.isFinite(parsedHeight) && parsedHeight > 0 ? parsedHeight : undefined,

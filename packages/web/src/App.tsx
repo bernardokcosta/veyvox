@@ -7,6 +7,7 @@ import { JoinPage } from './components/JoinPage';
 import { SwAutoUpdate } from './components/ui/SwUpdatePrompt';
 import { ScreenShareSetup } from './components/voice/ScreenShareSetup';
 import { SoundboardController } from './components/voice/SoundboardController';
+import { ErrorIsolation } from './components/ui/ErrorIsolation';
 import { useAuthStore } from './stores/authStore';
 import { isElectron, getElectronAPI } from './platform/platform';
 import { startPendingMessageOrchestrator } from './stores/pendingMessageRehydrate';
@@ -61,8 +62,8 @@ export function App() {
       )}
       <div className={showTitleBar ? 'flex-1 min-h-0' : 'contents'}>
         <SwAutoUpdate />
-        <ScreenShareSetup />
-        <SoundboardController />
+        <ErrorIsolation area="ScreenShareSetup"><ScreenShareSetup /></ErrorIsolation>
+        <ErrorIsolation area="SoundboardController"><SoundboardController /></ErrorIsolation>
         <Routes>
           <Route
             path="/login"

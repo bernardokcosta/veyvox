@@ -27,7 +27,7 @@
     "@tus/server": "^2.4.7",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
-    "cheerio": "^1.2.0",
+    "htmlparser2": "^12.0.0",
     "dotenv": "^18.0.9",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",

@@ -3,7 +3,7 @@
 Source files:
 - `packages/server/src/utils/embedClassifier.ts` — URL classification and provider detection
 - `packages/server/src/utils/embedResolver.ts` — URL extraction, embed resolution pipeline, DB persistence, batch fetching
-- `packages/server/src/utils/metadataFetcher.ts` — OpenGraph/HTML metadata scraping with Cheerio
+- `packages/server/src/utils/metadataFetcher.ts` — OpenGraph/HTML metadata scraping with htmlparser2
 - `packages/server/src/utils/ssrf.ts` — SSRF protection (URL validation, DNS resolution, per-hop redirect re-validation)
 - `packages/server/src/utils/safeFetchTransport.ts` — private pinned Node HTTP(S) adapter and bounded streaming decompression
 - `packages/server/src/utils/ipClass.ts` (address classification: parses an IPv4, IPv6 or IPv4-mapped IPv6 address and reports which range it falls in)
@@ -244,11 +244,11 @@ certificate-error propagation are tested; this is not an OS trust-store test.
 5. **Stream-read with hard limit** — accepts at most 512,000 complete decoded
    bytes; overflow returns `null`, not a partially parsed preview. The 5s controller
    stays active through consumption. Every early return cancels its body/reader.
-6. **HTML parsing** via Cheerio
+6. **HTML parsing** via the htmlparser2 streaming parser
 
 ### Metadata Extraction
 
-Parsed from HTML using Cheerio with the following priority:
+Parsed from HTML using htmlparser2 with the following priority:
 
 | Field | Primary Source | Fallback |
 |-------|---------------|----------|

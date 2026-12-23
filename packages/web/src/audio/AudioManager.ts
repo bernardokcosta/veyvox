@@ -5,6 +5,15 @@ import rnnoiseWasmSimdPath from '@sapphi-red/web-noise-suppressor/rnnoise_simd.w
 
 const IDLE_SUSPEND_MS = 1_500;
 const RESUME_TIMEOUT_MS = 1_000;
+/**
+ * Output buffering, in seconds. The browser default ("interactive") is a single
+ * 10 ms quantum: when a game or a screen-share encoder holds the CPU for longer
+ * than that, every voice crackles at once. 30 ms rides those stalls out and is
+ * still far below what a conversation notices.
+ */
+const OUTPUT_LATENCY_SECONDS = 0.03;
+/** Resume attempts after the system suspends the context in the middle of a call. */
+const VOICE_RESUME_DELAYS_MS = [250, 1_000, 3_000, 10_000, 30_000] as const;
 
 export class AudioManager {
   private static instance: AudioManager | null = null;
@@ -40,6 +49,7 @@ export class AudioManager {
   private readonly voiceSessions = new Set<symbol>();
   private readonly playbacks = new Set<symbol>();
   private idleTimer?: ReturnType<typeof setTimeout>;
+  private voiceResumeTimer?: ReturnType<typeof setTimeout>;
   private suspending: Promise<void> | null = null;
   private resuming: Promise<void> | null = null;
   private interruptedInVoice = false;
@@ -74,7 +84,7 @@ export class AudioManager {
   private initContext() {
     if (this.ctx) return;
     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    this.ctx = new AudioContextClass({ sampleRate: 48000 });
+    this.ctx = new AudioContextClass({ sampleRate: 48000, latencyHint: OUTPUT_LATENCY_SECONDS });
     
     this.inputGain = this.ctx.createGain();
     this.inputDestination = this.ctx.createMediaStreamDestination();
@@ -110,10 +120,13 @@ export class AudioManager {
     this.ctx.onstatechange = () => {
       console.log(`[AudioManager] Context state: ${this.ctx?.state}`);
       if (this.ctx?.state === 'running') {
+        this.cancelVoiceResume();
         this.notifyResumed();
         this.scheduleIdleSuspend();
       } else if (String(this.ctx?.state) === 'interrupted' && this.hasVoiceSession()) {
         this.interruptedInVoice = true;
+      } else if (this.ctx?.state === 'suspended') {
+        this.scheduleVoiceResume();
       }
     };
 
@@ -171,6 +184,29 @@ export class AudioManager {
     }, IDLE_SUSPEND_MS);
   }
 
+  private cancelVoiceResume(): void {
+    clearTimeout(this.voiceResumeTimer);
+    this.voiceResumeTimer = undefined;
+  }
+
+  /**
+   * The system can suspend a running context (an audio device lost or reset, a
+   * renderer starved of CPU). The gesture handlers in AppLayout would bring it
+   * back, but a fullscreen game receives those gestures instead, so the whole
+   * call would stay silent. Only follows a real `suspended` transition: a
+   * context still waiting for its first gesture never reports one.
+   */
+  private scheduleVoiceResume(attempt = 0): void {
+    if (this.voiceResumeTimer !== undefined || attempt >= VOICE_RESUME_DELAYS_MS.length || !this.hasVoiceSession()) return;
+    this.voiceResumeTimer = setTimeout(() => {
+      this.voiceResumeTimer = undefined;
+      if (this.ctx?.state !== 'suspended' || !this.hasVoiceSession()) return;
+      void this.resumeContext().then(() => {
+        if (this.ctx?.state === 'suspended') this.scheduleVoiceResume(attempt + 1);
+      });
+    }, VOICE_RESUME_DELAYS_MS[attempt]);
+  }
+
   private holdAudio(set: Set<symbol>): () => void {
     const lease = Symbol();
     set.add(lease);
@@ -180,7 +216,10 @@ export class AudioManager {
       if (!set.delete(lease)) return;
       if (set === this.voiceSessions) {
         this.syncVoiceKeepAlive();
-        if (!this.hasVoiceSession()) this.interruptedInVoice = false;
+        if (!this.hasVoiceSession()) {
+          this.interruptedInVoice = false;
+          this.cancelVoiceResume();
+        }
       }
       this.scheduleIdleSuspend();
     };

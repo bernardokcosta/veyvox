@@ -74,7 +74,8 @@
       "typescript@7.0.2": "5.9.3",
       "esbuild@^0.18": "^0.28.2",
       "css-what": "^8.1.0",
-      "semver@^7": "^7.8.6"
+      "semver@^7": "^7.8.6",
+      "plist": "^5.2.2"
     },
     "onlyBuiltDependencies": [
       "esbuild",
