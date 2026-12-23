@@ -297,13 +297,14 @@ export function cancelOutgoingDmCall(dmChannelId: string): boolean {
 /**
  * Connect again to the voice the client kept after LiveKit gave up
  * reconnecting: the DM call, or the voice channel. The Retry action of the
- * sidebar and the mobile mini bar.
+ * sidebar and the mobile mini bar. When it fails the call stays selected, so
+ * Retry stays too.
  */
 export function reconnectVoice(): void {
   const { connectFn, activeDmCall, currentVoiceChannelId } = useVoiceStore.getState();
   if (!connectFn) return;
-  if (activeDmCall) void connectFn(activeDmCall.dmChannelId, true);
-  else if (currentVoiceChannelId) void connectFn(currentVoiceChannelId, false);
+  if (activeDmCall) void connectFn(activeDmCall.dmChannelId, true, { keepIntent: true });
+  else if (currentVoiceChannelId) void connectFn(currentVoiceChannelId, false, { keepIntent: true });
 }
 
 /**

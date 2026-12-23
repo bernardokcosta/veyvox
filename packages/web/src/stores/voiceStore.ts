@@ -80,6 +80,19 @@ export interface OutgoingDmCall {
 export type ActiveDmCall = DmCallRef;
 export type VoiceConnectionQuality = 'excellent' | 'good' | 'poor' | 'lost' | 'unknown';
 
+export interface VoiceConnectOptions {
+  /**
+   * This is a return to a call the user already was in: when it fails, the
+   * channel or DM call stays selected for another try. A first join that
+   * fails leaves voice instead. A refusal (no access, no such channel) leaves
+   * in both cases.
+   */
+  keepIntent?: boolean;
+  /** Started by utils/voiceAutoRejoin.ts. Any other connect cancels a pending automatic rejoin. */
+  auto?: boolean;
+}
+export type VoiceConnectFn = (channelId: string, isDm?: boolean, options?: VoiceConnectOptions) => Promise<void>;
+
 export interface VoiceChannelElapsed {
   /** Whole seconds reported by the server when this snapshot was received. */
   elapsedSeconds: number;
@@ -110,6 +123,8 @@ export interface VoiceState {
   connectionError: string | null;
   isLiveKitConnected: boolean;
   voiceConnectionStatus: VoiceConnectionStatus;
+  /** The call was lost to the network and the client is about to rejoin it (utils/voiceAutoRejoin.ts). Not persisted. */
+  voiceRejoinPending: boolean;
   setVoiceConnectionStatus: (status: VoiceConnectionStatus) => void;
   connectionQuality: VoiceConnectionQuality;
   connectionQualities: Map<string, VoiceConnectionQuality>;
@@ -285,9 +300,9 @@ export interface VoiceState {
   micPermissionDenied: boolean;
   setMicPermissionDenied: (denied: boolean) => void;
   // Gesture-aware connect/disconnect refs — registered by AppLayout from useLiveKit()
-  connectFn: ((channelId: string, isDm?: boolean) => Promise<void>) | null;
+  connectFn: VoiceConnectFn | null;
   disconnectFn: (() => Promise<void>) | null;
-  setConnectFn: (fn: ((channelId: string, isDm?: boolean) => Promise<void>) | null) => void;
+  setConnectFn: (fn: VoiceConnectFn | null) => void;
   setDisconnectFn: (fn: (() => Promise<void>) | null) => void;
   reset: () => void;
 }
@@ -300,17 +315,18 @@ export interface VoiceState {
  *   caller's socket goes away; the callee's ring prompt lives only in this
  *   store and is not replayed after a reload;
  * - an accepted DM call on its way into LiveKit (the caller between
- *   `dm_call_accepted` and the connect setting 'connecting').
+ *   `dm_call_accepted` and the connect setting 'connecting');
+ * - a lost call the client is about to rejoin by itself.
  *
- * Not a session: a space channel or DM call kept after LiveKit gave up
- * reconnecting (status 'disconnected' with a `connectionError`). The store
+ * Not a session: a space channel or DM call kept after that gave up too
+ * (status 'disconnected' with a `connectionError`). The store
  * keeps them only so the UI can offer a retry, nothing is live, and a laptop
  * that slept in a call would otherwise count as in one for days.
  */
 export function hasVoiceSession(
-  state: Pick<VoiceState, 'voiceConnectionStatus' | 'connectionError' | 'activeDmCall' | 'outgoingCall' | 'incomingCall'>,
+  state: Pick<VoiceState, 'voiceConnectionStatus' | 'voiceRejoinPending' | 'connectionError' | 'activeDmCall' | 'outgoingCall' | 'incomingCall'>,
 ): boolean {
-  if (state.voiceConnectionStatus !== 'disconnected') return true;
+  if (state.voiceConnectionStatus !== 'disconnected' || state.voiceRejoinPending) return true;
   if (state.outgoingCall !== null || state.incomingCall !== null) return true;
   return state.activeDmCall !== null && state.connectionError === null;
 }
@@ -352,6 +368,7 @@ export const useVoiceStore = create<VoiceState>()(
       connectionError: null,
       isLiveKitConnected: false,
       voiceConnectionStatus: 'disconnected',
+      voiceRejoinPending: false,
       connectionQuality: 'unknown',
       connectionQualities: new Map(),
       inputVolume: 100,

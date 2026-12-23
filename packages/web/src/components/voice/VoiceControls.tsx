@@ -23,6 +23,7 @@ export function VoiceControls() {
   const connectionError = useVoiceStore((s) => s.connectionError);
   const isLiveKitConnected = useVoiceStore((s) => s.isLiveKitConnected);
   const voiceConnectionStatus = useVoiceStore((s) => s.voiceConnectionStatus);
+  const rejoinPending = useVoiceStore((s) => s.voiceRejoinPending);
   const connectionQuality = useVoiceStore((s) => s.connectionQuality);
   const channels = useSpaceStore((s) => s.channels);
   // Screen-share button: idle → source picker; live → settings + stop menu.
@@ -69,13 +70,15 @@ export function VoiceControls() {
   const handleDisconnect = handleDisconnectAction;
   const handleRetry = reconnectVoice;
 
-  const connectionDetail = connectionError === 'network_disconnect'
+  const connectionDetail = rejoinPending
+    ? null
+    : connectionError === 'network_disconnect'
     ? t('voice:status.connectionLost')
     : connectionError === 'connect_failed'
       ? t('voice:status.connectionFailed')
       : connectionError;
 
-  const statusLabel = voiceConnectionStatus === 'reconnecting'
+  const statusLabel = rejoinPending || voiceConnectionStatus === 'reconnecting'
     ? t('voice:status.reconnecting')
     : connectionError === 'network_disconnect'
       ? t('voice:status.disconnected')
@@ -86,13 +89,14 @@ export function VoiceControls() {
           : t('voice:status.connecting');
   const detailLabel = connectionDetail ?? channelName;
 
-  const statusColor = connectionError
+  const failed = !!connectionError && !rejoinPending;
+  const statusColor = failed
     ? 'text-txt-danger'
     : isLiveKitConnected
       ? 'text-status-online'
       : 'text-status-idle';
 
-  const statusBgColor = connectionError
+  const statusBgColor = failed
     ? 'bg-accent-rose/20'
     : isLiveKitConnected
       ? 'bg-status-online/20'

@@ -50,7 +50,7 @@ vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => moc
 vi.mock('../audio/SpeakingDetector', () => ({
   SpeakingDetector: { getInstance: () => ({ clear: vi.fn(), syncTracks: vi.fn() }) },
 }));
-vi.mock('./useWebSocket', () => ({ wsSend: vi.fn() }));
+vi.mock('./useWebSocket', () => ({ wsSend: vi.fn(), getWsConnected: () => true }));
 vi.mock('../utils/voice', () => ({ broadcastVoiceStatus: vi.fn(), clearSpaceVoiceForDmCall: vi.fn() }));
 vi.mock('../utils/hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('../stores/spaceStore', () => ({

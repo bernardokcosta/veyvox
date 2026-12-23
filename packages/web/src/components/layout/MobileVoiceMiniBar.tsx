@@ -23,6 +23,7 @@ export function MobileVoiceMiniBar() {
   const activeDmCall = useVoiceStore((s) => s.activeDmCall);
   const voiceConnectionStatus = useVoiceStore((s) => s.voiceConnectionStatus);
   const connectionError = useVoiceStore((s) => s.connectionError);
+  const rejoinPending = useVoiceStore((s) => s.voiceRejoinPending);
 
   const channels = useSpaceStore((s) => s.channels);
   const { title: dmCallTitle } = useActiveDmCall();
@@ -48,11 +49,11 @@ export function MobileVoiceMiniBar() {
   // The desktop sidebar carries this state in VoiceControls, which is not
   // mounted on mobile. Without it a dropped session looks identical to a live
   // one here, down to the stale participant count.
-  const isReconnecting = voiceConnectionStatus === 'reconnecting';
+  const isReconnecting = rejoinPending || voiceConnectionStatus === 'reconnecting';
   const isDropped = voiceConnectionStatus === 'disconnected' && !!connectionError;
-  const accentClass = isDropped
-    ? 'text-accent-rose'
-    : isReconnecting ? 'text-accent-amber' : 'text-accent-mint';
+  const accentClass = isReconnecting
+    ? 'text-accent-amber'
+    : isDropped ? 'text-accent-rose' : 'text-accent-mint';
 
 
   return (
@@ -63,7 +64,7 @@ export function MobileVoiceMiniBar() {
         className="flex-1 flex items-center gap-2 min-w-0"
       >
         <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-          isDropped ? 'bg-accent-rose/20' : isReconnecting ? 'bg-accent-amber/20' : 'bg-accent-mint/20'
+          isReconnecting ? 'bg-accent-amber/20' : isDropped ? 'bg-accent-rose/20' : 'bg-accent-mint/20'
         }`}>
           <svg className={`w-4 h-4 ${accentClass}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />

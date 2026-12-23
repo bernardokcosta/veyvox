@@ -5,6 +5,8 @@ import type { DiagnosticEvent } from '@veyvox/shared/src/diagnostics';
 import { useLiveKit } from './useLiveKit';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { HttpError } from '../api/client';
+import { REJOIN_DELAYS_MS } from '../utils/voiceAutoRejoin';
 
 const mocks = vi.hoisted(() => ({
   token: vi.fn(),
@@ -34,7 +36,7 @@ vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => moc
 vi.mock('../audio/SpeakingDetector', () => ({
   SpeakingDetector: { getInstance: () => ({ clear: vi.fn(), syncTracks: vi.fn() }) },
 }));
-vi.mock('./useWebSocket', () => ({ wsSend: vi.fn() }));
+vi.mock('./useWebSocket', () => ({ wsSend: vi.fn(), getWsConnected: () => true }));
 vi.mock('../utils/voice', () => ({ broadcastVoiceStatus: vi.fn(), clearSpaceVoiceForDmCall: vi.fn() }));
 vi.mock('../utils/hwOverdrive', () => ({ deactivate: vi.fn() }));
 vi.mock('../utils/diagnostics', () => ({ recordDiagnostic: mocks.recordDiagnostic }));
@@ -67,6 +69,86 @@ beforeEach(() => {
   });
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+describe('returning to a call that dropped', () => {
+  const online = () => mocks.connect.mock.calls.length;
+  /** Joined, then dropped by the network, as LiveKit reports it after its own attempts. */
+  async function dropped(reason = DisconnectReason.STATE_MISMATCH) {
+    useVoiceStore.setState({ currentVoiceChannelId: 'channel' });
+    const { result, unmount } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('channel'); });
+    vi.useFakeTimers();
+    act(() => { result.current.room!.emit(RoomEvent.Disconnected, reason); });
+    return { hook: result, unmount };
+  }
+  afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+  it('keeps the channel when a retry fails, and leaves it when a first join does', async () => {
+    const { hook } = await dropped();
+    mocks.connect.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => { await hook.current.connect('channel', false, { keepIntent: true }); });
+    expect(useVoiceStore.getState()).toMatchObject({
+      currentVoiceChannelId: 'channel', connectionError: 'network_disconnect', voiceConnectionStatus: 'disconnected', isLiveKitConnected: false,
+    });
+    expect(hook.current.isConnecting).toBe(false);
+
+    mocks.connect.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => { await hook.current.connect('channel'); });
+    expect(useVoiceStore.getState()).toMatchObject({ currentVoiceChannelId: null, connectionError: 'connect_failed' });
+  });
+
+  it('leaves the channel when the server refuses the retry', async () => {
+    const { hook } = await dropped();
+    mocks.token.mockRejectedValueOnce(new HttpError(403, 'no'));
+    await act(async () => { await hook.current.connect('channel', false, { keepIntent: true }); });
+    expect(useVoiceStore.getState()).toMatchObject({ currentVoiceChannelId: null, connectionError: 'connect_failed' });
+  });
+
+  it('comes back by itself, with the mute kept and nothing else published', async () => {
+    useVoiceStore.setState({ isMuted: true });
+    const { hook } = await dropped();
+    useVoiceStore.setState({ isMuted: true, isCameraOn: true });
+    expect(online()).toBe(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(REJOIN_DELAYS_MS[0]); });
+    expect(online()).toBe(2);
+    expect(hook.current.isConnected).toBe(true);
+    expect(useVoiceStore.getState()).toMatchObject({
+      voiceConnectionStatus: 'connected', connectionError: null, voiceRejoinPending: false, isMuted: true, isCameraOn: false,
+    });
+  });
+
+  it.each([
+    ['another device joined', DisconnectReason.DUPLICATE_IDENTITY],
+    ['a moderator removed the user', DisconnectReason.PARTICIPANT_REMOVED],
+    ['the room was deleted', DisconnectReason.ROOM_DELETED],
+    ['the user left', DisconnectReason.CLIENT_INITIATED],
+  ])('never comes back after %s', async (_name, reason) => {
+    await dropped(reason);
+    await act(async () => { await vi.advanceTimersByTimeAsync(300_000); });
+    expect(online()).toBe(1);
+  });
+
+  it('stops when the user disconnects, joins another channel, or the app unmounts the call', async () => {
+    const first = await dropped();
+    await act(async () => { await first.hook.current.disconnect(); await vi.advanceTimersByTimeAsync(300_000); });
+    expect(online()).toBe(1);
+    first.unmount(); vi.useRealTimers();
+
+    const second = await dropped();
+    await act(async () => {
+      useVoiceStore.setState({ currentVoiceChannelId: 'other' });
+      await second.hook.current.connect('other');
+      await vi.advanceTimersByTimeAsync(300_000);
+    });
+    expect(online()).toBe(3);
+    second.unmount(); vi.useRealTimers();
+
+    const third = await dropped();
+    third.unmount();
+    await act(async () => { await vi.advanceTimersByTimeAsync(300_000); });
+    expect(online()).toBe(4);
+  });
+});
 
 describe('voice capture teardown', () => {
   it('preserves capture when a waiting DM is canceled before a space retry finishes resuming audio', async () => {

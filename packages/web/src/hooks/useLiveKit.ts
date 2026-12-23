@@ -18,11 +18,11 @@ import {
   DisconnectReason,
   TrackEvent,
 } from 'livekit-client';
-import { api } from '../api/client';
+import { api, HttpError } from '../api/client';
 import { useSpaceStore } from '../stores/spaceStore';
 import { getStreamingLimits, useSettingsStore } from '../stores/settingsStore';
 import { wsSend } from './useWebSocket';
-import { useVoiceStore, type VoiceConnectionQuality } from '../stores/voiceStore';
+import { useVoiceStore, type VoiceConnectionQuality, type VoiceConnectFn, type VoiceConnectOptions } from '../stores/voiceStore';
 import { useAuthStore } from '../stores/authStore';
 import { useUIStore } from '../stores/uiStore';
 import type { User } from '@veyvox/shared';
@@ -31,6 +31,7 @@ import { isAfkVoiceChannel } from '../utils/afkMove';
 import { isVoiceFlagIn } from '../utils/permissionMute';
 import { consumeIntentionalCameraOff, markIntentionalCameraOff } from '../utils/voiceActions';
 import { republishMicrophone, silenceWhileReconnecting } from '../utils/micPublish';
+import { cancelVoiceAutoRejoin, startVoiceAutoRejoin } from '../utils/voiceAutoRejoin';
 import { AudioManager } from '../audio/AudioManager';
 import { SpeakingDetector } from '../audio/SpeakingDetector';
 import { resolveVoiceGateConfig } from '../audio/voiceGate';
@@ -293,6 +294,11 @@ function destroyRoom(room: Room | null): Promise<void> | void {
   return room.disconnect();
 }
 
+/** The server refused the call itself: signed out, no access, or no such channel. Trying again changes nothing. */
+function isCallRefused(error: unknown): boolean {
+  return error instanceof HttpError && (error.status === 401 || error.status === 403 || error.status === 404);
+}
+
 export function useLiveKit() {
   const [room, setRoom] = useState<Room | null>(null);
   const [isConnected, setIsConnected] = useState(false);
@@ -303,6 +309,8 @@ export function useLiveKit() {
   const roomRef = useRef<Room | null>(null);
   const connectedChannelRef = useRef<string | null>(null);
   const switchCameraGenRef = useRef(0);
+  /** `connect`, for the room handlers it creates to start a rejoin with. */
+  const connectRef = useRef<VoiceConnectFn>(async () => {});
   
   const isMuted = useVoiceStore((s) => s.isMuted);
   const isDeafened = useVoiceStore((s) => s.isDeafened);
@@ -820,7 +828,8 @@ export function useLiveKit() {
     void requestCameraQuality(r);
   }, [cameraConfig, isConnected, isCameraOn]);
 
-  const connect = useCallback(async (channelId: string, isDm?: boolean) => {
+  const connect = useCallback(async (channelId: string, isDm?: boolean, options?: VoiceConnectOptions) => {
+    if (!options?.auto) cancelVoiceAutoRejoin();
     const storedId = isDm ? `dm-${channelId}` : channelId;
     if (connectedChannelRef.current === storedId && roomRef.current?.state === ConnectionState.Connected) return;
 
@@ -1241,6 +1250,8 @@ export function useLiveKit() {
         } else if (reason !== DisconnectReason.CLIENT_INITIATED) {
           setConnectionError('network_disconnect');
           useVoiceStore.getState().setConnectionError('network_disconnect');
+          // An attempt that never connected is reported by its caller.
+          if (!initialConnectPending) startVoiceAutoRejoin(channelId, isDm === true, connectRef.current);
         }
       });
 
@@ -1296,17 +1307,35 @@ export function useLiveKit() {
     } catch (err) {
       if (gen === _connectGeneration) {
         recordVoiceFailure('voice-connect-failed', err);
+        // Usually gone already: the SDK reports Disconnected before it rejects.
+        const failedRoom = roomRef.current;
+        roomRef.current = null;
+        if (failedRoom) {
+          clearRoomStreamState(failedRoom);
+          void Promise.resolve(destroyRoom(failedRoom)).catch((cause: unknown) => console.warn('Error disconnecting from failed room:', cause));
+        }
         AudioManager.getInstance().releaseInputStream();
         releaseAudioSession();
-        setConnectionError('connect_failed');
-        useVoiceStore.getState().leaveVoice();
-        useVoiceStore.getState().setConnectionError('connect_failed');
+        setConnectionState(ConnectionState.Disconnected);
+        if (options?.keepIntent && !isCallRefused(err)) {
+          setConnectionError('network_disconnect');
+          useVoiceStore.setState({
+            participants: [], isLiveKitConnected: false,
+            voiceConnectionStatus: 'disconnected', connectionError: 'network_disconnect',
+          });
+        } else {
+          setConnectionError('connect_failed');
+          useVoiceStore.getState().leaveVoice();
+          useVoiceStore.getState().setConnectionError('connect_failed');
+        }
       }
     }
     finally { if (gen === _connectGeneration) setIsConnecting(false); }
   }, [updateParticipants, handleDataReceived, releaseAudioSession]);
+  connectRef.current = connect;
 
   const disconnect = useCallback(async () => {
+    cancelVoiceAutoRejoin();
     const gen = ++_connectGeneration;
     // Release before SDK teardown, even if token fetching has not made a Room
     // yet. A late teardown must never stop a subsequent call's fresh capture.
@@ -1411,6 +1440,7 @@ export function useLiveKit() {
 
   useEffect(() => {
     return () => {
+      cancelVoiceAutoRejoin();
       _connectGeneration++;
       SpeakingDetector.getInstance().clear();
       deactivateHwOverdrive();

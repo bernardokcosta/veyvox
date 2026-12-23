@@ -1,4 +1,4 @@
-import { useVoiceStore } from '../stores/voiceStore';
+import { useVoiceStore, type VoiceConnectFn } from '../stores/voiceStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useAuthStore } from '../stores/authStore';
 import { wsSend } from '../hooks/useWebSocket';
@@ -192,7 +192,7 @@ export function preArmMicrophone(): void {
  */
 export function joinVoiceChannel(
   channelId: string,
-  connectFn?: (channelId: string, isDm?: boolean) => Promise<void>,
+  connectFn?: VoiceConnectFn,
 ): void {
   const {
     currentVoiceChannelId, voiceConnectionStatus,
@@ -204,6 +204,9 @@ export function joinVoiceChannel(
   // "nothing" instead of "reconnect", and hanging up would be the only way
   // back into the channel the user never meant to leave.
   if (currentVoiceChannelId === channelId && voiceConnectionStatus !== 'disconnected') return;
+
+  // Coming back to the channel a dropped session kept: a failure keeps it too.
+  const resuming = currentVoiceChannelId === channelId;
 
   // The server's voice_join also ends/replaces this user's old DM call.
   if (currentVoiceChannelId) {
@@ -228,7 +231,7 @@ export function joinVoiceChannel(
 
   // Direct connection within gesture context
   if (connectFn) {
-    connectFn(channelId).catch((err) => {
+    (resuming ? connectFn(channelId, false, { keepIntent: true }) : connectFn(channelId)).catch((err) => {
       console.error('[voice] Connection failed:', err);
       if (useVoiceStore.getState().currentVoiceChannelId !== channelId) return;
       setCurrentVoiceChannel(null);
