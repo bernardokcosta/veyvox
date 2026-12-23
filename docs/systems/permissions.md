@@ -822,7 +822,7 @@ back off does not touch stored messages, and an edit may keep the mention.
 snowflakes, so no role can have it. The token takes the role path
 everywhere: the scan, the stamp (`mentionRoleIds` holds `owner`), the
 `suppressRoles` switch. A reader who owns the space counts as holding it
-(`ownsSpace` in `notificationFilters.ts`, `selectOwnsChannelSpace`). A client
+(`ownsSpace` in `messageAlerts.ts`, `selectOwnsChannelSpace`). A client
 from before the token shows it as an unknown role and does not alert on it.
 
 A token inside inline code or a fenced block is text. `@everyone` and `@here`
@@ -899,7 +899,7 @@ sent message does.
 
 Covered by `routes/messages.massMentions.test.ts`, `routes/spaces.ownerDisplay.test.ts`,
 `chat/roleMentionCandidates.test.ts`,
-`utils/notificationFilters.test.ts`, `utils/mentionTokens.test.ts`,
+`utils/messageAlerts.test.ts`, `utils/mentionTokens.test.ts`,
 `chat/composerMentions.test.ts`, `chat/MassMentionBadge.test.tsx` and
 `stores/spaceStore.reducedRoles.test.ts`.
 

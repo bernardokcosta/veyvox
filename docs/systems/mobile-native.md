@@ -117,8 +117,9 @@ what a manufacturer's battery saver does to it, depends on the device.
 ## Notifications
 
 The page decides what alerts the user, exactly as it does for the browser and
-the desktop app (sounds.md), and the shell only shows it. There is no push
-service: notifications arrive while Android keeps Veyvox running in the
+the desktop app (sounds.md), and the shell only shows it. The switch is the
+**Notifications** page of the app; the browser's own (push.md) is not shown here.
+There is no push service: notifications arrive while Android keeps Veyvox running in the
 background, and stop once it suspends or ends the process. A call keeps it
 running.
 

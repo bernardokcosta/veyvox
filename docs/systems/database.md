@@ -234,6 +234,8 @@ Indexes: `idx_messages_channel_history` (channelId, createdAt, id), which serves
 
 The count compares `user_id` with `IS NOT`, so a null author counts as someone else.
 
+`idx_messages_channel_mentions` (channelId, `CAST(id AS INTEGER)`) `WHERE instr(content, '@') > 0`, from migration `0066`, serves the unread mention counts (websocket.md, "Unread counts"). It holds only the messages that can carry a mention. A query must repeat the condition as written for the planner to use it.
+
 ### webhooks
 | Column | Type | Notes |
 |--------|------|-------|
@@ -556,6 +558,27 @@ A native user's notification setting for a space (`channelId` NULL) or one chann
 
 A row with nothing chosen (level NULL, not muted and neither suppress flag set) is deleted rather than stored. The suppress flags are written only on the space row: the channel route refuses them, so a channel row always holds 0. Rows are kept when the user leaves the space or loses sight of the channel (the list route filters them out), so they apply again on rejoin.
 
+### push_subscriptions
+A browser's Web Push subscription ([push.md](push.md)). Indexed by `user_id`. Migration `0066`.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| endpoint | text PK | The push service's URL for this browser |
+| userId | text NOT NULL | FK → users.id CASCADE. Moves when another account registers the browser |
+| p256dh, auth | text NOT NULL | The browser's keys, base64url |
+| createdAt | integer NOT NULL | |
+| registeredAt | integer NOT NULL | Last registration; the oldest goes past the limit |
+| expiresAt | integer NOT NULL | End (ms) of the session that registered it |
+
+### sidebar_dms
+PK: (userId, dmChannelId). The conversations kept in the space sidebar (dm-system.md). Migration `0066`.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE |
+| dmChannelId | text NOT NULL | FK → dm_channels.id CASCADE, indexed |
+| position | integer NOT NULL | |
+
 ### space_folders
 | Column | Type | Default | Notes |
 |--------|------|---------|-------|
@@ -678,6 +701,7 @@ The user INSERT, `usedCount` increment, and redemption row INSERT all run in a s
 | maxUploadSizeBytes | integer | | null = use env |
 | maxStickerSizeBytes | integer | | Sticker upload/item byte cap. null = use env (`MAX_STICKER_SIZE`, default 5 MiB). Set by admins in Storage settings; served as `maxStickerSizeMb` on instance info. Migration `0045_flawless_mister_sinister`. |
 | defaultGamesSeeded | integer NOT NULL | 0 | Per-game bitmask of default games already seeded (`1` = Juno, `2` = Jolf); explicitly removing a default game does not re-seed it on subsequent boots, and upgrades seed newly added defaults without overwriting manual installs. Migration `0057_games_platform.sql`. |
+| pushVapidPublicKey, pushVapidPrivateKey | text | | Key pair that signs Web Push, made when the first browser asks for it ([push.md](push.md)). The private key is in no response. Migration `0066`. |
 | installedAt | integer | | First-boot timestamp (epoch ms). Backfilled by `ensureDefaults` from the oldest local non-deleted account, or `Date.now()` on a fresh DB, so it is non-null after boot and never overwritten. |
 | updatedAt | integer NOT NULL | | |
 

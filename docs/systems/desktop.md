@@ -991,7 +991,14 @@ chat screen to the top when the URL already points at that chat.
 
 Do Not Disturb and the badge: see sounds.md ("Do Not Disturb").
 
-Badge count: `set-badge-count` IPC calls `app.setBadgeCount()` (macOS dock badge, Windows taskbar overlay).
+### App badge
+
+`set-badge-count` carries the number described in sounds.md ("App badge"). Only the
+main window's page may send it, and anything but a whole number from 0 up counts as 0.
+`app.setBadgeCount()` draws it on the macOS dock and on Linux launchers that support
+it. Windows has no number there: the taskbar button gets a rose dot
+(`badgeOverlay.ts`), with the count as its spoken description. The window does not
+flash.
 
 **Win32 attribution:** `app.setAppUserModelId('io.github.bernardokcosta.backspacefork')` set early in startup so notifications attribute to "Backspace Fork" in Windows Action Center.
 
@@ -1124,7 +1131,7 @@ All handlers registered in `main.ts:registerIpcHandlers()`.
 |---------|-----------|---------|--------|
 | `show-notification` | R->M | `{ title, body, options?: { channelId?, spaceId?, userId? } }` | Show native notification with optional chat target |
 | `notification-click` | M->R | `{ channelId?, spaceId?, userId? }` | Open the notification's chat in the originating session |
-| `set-badge-count` | R->M | `number` | Set dock/taskbar badge |
+| `set-badge-count` | R->M | `number` | Set the app badge; main window only |
 | `minimize-window` | R->M | — | Minimize window |
 | `maximize-window` | R->M | — | Toggle maximize/unmaximize |
 | `close-window` | R->M | — | Close (hides to tray) |

@@ -719,6 +719,30 @@ GET lists only rows of spaces the caller is a member of, and channel rows of cha
 
 Errors: `400 validation_failed` (no known field, or a value of the wrong kind), `404 space_not_found`, `404 channel_not_found`, `403 not_space_member`, `403 missing_permission` (`{ permission: 'VIEW_CHANNEL' }`) for a channel the caller cannot see.
 
+## Conversations in the sidebar (`routes/users.ts`) — auth required
+```
+PUT /users/@me/sidebar-dms  { dmChannelIds: string[] } → { dmChannelIds: string[] }
+```
+Replaces the list of direct conversations kept in the space sidebar
+([dm-system.md](dm-system.md)), at most 50. Ids that are not a conversation of the
+caller are left out of what is stored and returned. Every socket of the user gets
+`sidebar_dms_updated`. `400 validation_failed` (`dmChannelIds`) for anything that is
+not such a list.
+
+## Web Push (`routes/push.ts`) — auth required
+```
+GET    /push/config                                                → { publicKey: string | null }
+PUT    /push/subscriptions  { endpoint, keys: { p256dh, auth } }   → 204
+DELETE /push/subscriptions  { endpoint }                           → 204
+```
+See [push.md](push.md). `publicKey` is the VAPID key to subscribe with, null when the
+operator turned push off. PUT may be repeated and binds the endpoint to the caller's
+session; the oldest goes past 10 per account. It is limited to 20 a minute. DELETE
+removes only the caller's own endpoint and answers 204 either way.
+
+Errors: `400 validation_failed` (`endpoint` not https or not public, `keys`), `403
+push_disabled`, `403 forbidden` for a bot.
+
 ## Admin (`routes/admin.ts`) — admin required
 ```
 GET    /admin/storage/stats                                → StorageStats
