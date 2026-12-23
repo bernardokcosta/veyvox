@@ -623,5 +623,16 @@
     "hideScreen": "隐藏我的屏幕共享方块",
     "remember": "下次记住此设置",
     "notSharing": "你没有在共享屏幕"
+  },
+  "layout": {
+    "title": "通话布局",
+    "grid": "网格",
+    "stage": "舞台",
+    "stageSide": "舞台（右侧列表）",
+    "moveToStage": "放大显示",
+    "moveToStrip": "移到列表",
+    "emptyStage": "将画面拖到此处以放大显示",
+    "backToStage": "返回舞台视图",
+    "returnToStageHint": "点击返回舞台视图"
   }
 }

@@ -28,6 +28,8 @@ interface StreamTileProps {
   tile: StreamTileType;
   large?: boolean;
   fullscreenChrome?: string;
+  /** Offered at the top of the tile's context menu by a layout that can move it. */
+  layoutMenuItem?: ContextMenuItem;
   stats: TrackStatsSnapshot | null;
   /**
    * VoiceGrid shows a fullscreen button in this tile's top-right corner (in
@@ -212,7 +214,7 @@ function handleViewerWatchToggle(sharer: StreamWatchTarget, watching: boolean): 
   void room.localParticipant.publishData(payload, { reliable: true });
 }
 
-export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreenAction = false }: StreamTileProps) {
+export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreenAction = false, layoutMenuItem }: StreamTileProps) {
   const { t } = useTranslation(['voice', 'common']);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -316,7 +318,9 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
       e.preventDefault();
       e.stopPropagation();
 
-      const items: ContextMenuItem[] = [];
+      const items: ContextMenuItem[] = layoutMenuItem
+        ? [layoutMenuItem, { key: 'layout-sep', type: 'separator' }]
+        : [];
 
       if (isLocal) {
         // Local stream: stop, change, quality
@@ -435,7 +439,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
 
       openContextMenu({ x: e.clientX, y: e.clientY }, items);
     },
-    [isLocal, userId, participant.identity, representsParticipant, currentVoiceChannelId, openContextMenu, t],
+    [isLocal, userId, participant.identity, representsParticipant, currentVoiceChannelId, openContextMenu, t, layoutMenuItem],
   );
 
   const handleWatch = useCallback(() => {

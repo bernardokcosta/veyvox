@@ -630,5 +630,16 @@
     "hideScreen": "Skjul feltet med min skærmdeling",
     "remember": "Husk til næste gang",
     "notSharing": "Du deler ikke din skærm"
+  },
+  "layout": {
+    "title": "Opkaldslayout",
+    "grid": "Gitter",
+    "stage": "Scene",
+    "stageSide": "Scene, stribe til højre",
+    "moveToStage": "Vis stort",
+    "moveToStrip": "Flyt til striben",
+    "emptyStage": "Træk et felt hertil for at vise det stort",
+    "backToStage": "Tilbage til scenevisning",
+    "returnToStageHint": "Klik for at vende tilbage til scenevisning"
   }
 }

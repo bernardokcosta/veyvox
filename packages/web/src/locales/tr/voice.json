@@ -630,5 +630,16 @@
     "hideScreen": "Ekran paylaşımı kutumu gizle",
     "remember": "Bir dahaki sefer için hatırla",
     "notSharing": "Ekranını paylaşmıyorsun"
+  },
+  "layout": {
+    "title": "Arama düzeni",
+    "grid": "Izgara",
+    "stage": "Sahne",
+    "stageSide": "Sahne, şerit sağda",
+    "moveToStage": "Büyük göster",
+    "moveToStrip": "Şeride taşı",
+    "emptyStage": "Büyük göstermek için bir kutuyu buraya sürükle",
+    "backToStage": "Sahne görünümüne dön",
+    "returnToStageHint": "Sahne görünümüne dönmek için tıkla"
   }
 }

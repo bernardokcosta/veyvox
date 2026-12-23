@@ -623,5 +623,16 @@
     "hideScreen": "내 화면 공유 타일 숨기기",
     "remember": "다음에도 기억하기",
     "notSharing": "화면을 공유하고 있지 않습니다"
+  },
+  "layout": {
+    "title": "통화 레이아웃",
+    "grid": "격자",
+    "stage": "무대",
+    "stageSide": "무대, 오른쪽에 목록",
+    "moveToStage": "크게 보기",
+    "moveToStrip": "목록으로 이동",
+    "emptyStage": "타일을 여기로 끌어오면 크게 표시됩니다",
+    "backToStage": "무대 보기로 돌아가기",
+    "returnToStageHint": "클릭하면 무대 보기로 돌아갑니다"
   }
 }

@@ -630,5 +630,16 @@
     "hideScreen": "Skjul ruten for skjermdelingen min",
     "remember": "Husk til neste gang",
     "notSharing": "Du deler ikke skjermen din"
+  },
+  "layout": {
+    "title": "Samtaleoppsett",
+    "grid": "Rutenett",
+    "stage": "Scene",
+    "stageSide": "Scene, stripe til høyre",
+    "moveToStage": "Vis stort",
+    "moveToStrip": "Flytt til stripen",
+    "emptyStage": "Dra en rute hit for å vise den stort",
+    "backToStage": "Tilbake til scenevisning",
+    "returnToStageHint": "Klikk for å gå tilbake til scenevisning"
   }
 }

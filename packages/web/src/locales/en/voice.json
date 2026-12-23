@@ -698,5 +698,16 @@
     "hideScreen": "Hide my screen share tile",
     "remember": "Remember for next time",
     "notSharing": "You are not sharing your screen"
+  },
+  "layout": {
+    "title": "Call layout",
+    "grid": "Grid",
+    "stage": "Stage",
+    "stageSide": "Stage, strip on the right",
+    "moveToStage": "Show large",
+    "moveToStrip": "Move to the strip",
+    "emptyStage": "Drag a tile here to show it large",
+    "backToStage": "Back to stage view",
+    "returnToStageHint": "Click to return to stage view"
   }
 }

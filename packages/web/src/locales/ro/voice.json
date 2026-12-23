@@ -637,5 +637,16 @@
     "hideScreen": "Ascunde caseta partajării ecranului meu",
     "remember": "Ține minte pentru data viitoare",
     "notSharing": "Nu îți partajezi ecranul"
+  },
+  "layout": {
+    "title": "Aspectul apelului",
+    "grid": "Grilă",
+    "stage": "Scenă",
+    "stageSide": "Scenă, bandă în dreapta",
+    "moveToStage": "Afișează mare",
+    "moveToStrip": "Mută în bandă",
+    "emptyStage": "Trage o casetă aici ca să o afișezi mare",
+    "backToStage": "Înapoi la vizualizarea scenă",
+    "returnToStageHint": "Clic pentru a reveni la vizualizarea scenă"
   }
 }

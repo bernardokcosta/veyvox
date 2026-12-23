@@ -637,5 +637,16 @@
     "hideScreen": "Ocultar el recuadro de mi pantalla compartida",
     "remember": "Recordar para la próxima vez",
     "notSharing": "No estás compartiendo tu pantalla"
+  },
+  "layout": {
+    "title": "Diseño de la llamada",
+    "grid": "Cuadrícula",
+    "stage": "Escenario",
+    "stageSide": "Escenario, tira a la derecha",
+    "moveToStage": "Mostrar en grande",
+    "moveToStrip": "Mover a la tira",
+    "emptyStage": "Arrastra un recuadro aquí para mostrarlo en grande",
+    "backToStage": "Volver a la vista de escenario",
+    "returnToStageHint": "Haz clic para volver a la vista de escenario"
   }
 }

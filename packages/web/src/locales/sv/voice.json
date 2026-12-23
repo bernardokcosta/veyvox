@@ -630,5 +630,16 @@
     "hideScreen": "Dölj rutan för min skärmdelning",
     "remember": "Kom ihåg till nästa gång",
     "notSharing": "Du delar inte din skärm"
+  },
+  "layout": {
+    "title": "Samtalslayout",
+    "grid": "Rutnät",
+    "stage": "Scen",
+    "stageSide": "Scen, remsa till höger",
+    "moveToStage": "Visa stort",
+    "moveToStrip": "Flytta till remsan",
+    "emptyStage": "Dra hit en ruta för att visa den stort",
+    "backToStage": "Tillbaka till scenvyn",
+    "returnToStageHint": "Klicka för att återgå till scenvyn"
   }
 }

@@ -628,5 +628,16 @@
     "hideScreen": "Ẩn ô chia sẻ màn hình của tôi",
     "remember": "Ghi nhớ cho lần sau",
     "notSharing": "Bạn không chia sẻ màn hình"
+  },
+  "layout": {
+    "title": "Bố cục cuộc gọi",
+    "grid": "Lưới",
+    "stage": "Sân khấu",
+    "stageSide": "Sân khấu, dải bên phải",
+    "moveToStage": "Hiển thị lớn",
+    "moveToStrip": "Chuyển vào dải",
+    "emptyStage": "Kéo một ô vào đây để hiển thị lớn",
+    "backToStage": "Quay lại chế độ sân khấu",
+    "returnToStageHint": "Nhấp để quay lại chế độ sân khấu"
   }
 }

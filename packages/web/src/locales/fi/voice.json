@@ -630,5 +630,16 @@
     "hideScreen": "Piilota näytönjakoni ruutu",
     "remember": "Muista ensi kerralla",
     "notSharing": "Et jaa näyttöäsi"
+  },
+  "layout": {
+    "title": "Puhelun asettelu",
+    "grid": "Ruudukko",
+    "stage": "Lava",
+    "stageSide": "Lava, nauha oikealla",
+    "moveToStage": "Näytä suurena",
+    "moveToStrip": "Siirrä nauhaan",
+    "emptyStage": "Vedä ruutu tähän näyttääksesi sen suurena",
+    "backToStage": "Takaisin lavanäkymään",
+    "returnToStageHint": "Palaa lavanäkymään napsauttamalla"
   }
 }

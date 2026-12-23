@@ -4,6 +4,7 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE, VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 import { MemberListToggleButton } from './MemberListToggleButton';
 import { TransferIndicator } from './TransferIndicator';
+import { VoiceLayoutButton } from '../voice/VoiceLayoutButton';
 import { VoiceChatToggleButton } from './VoiceChatToggleButton';
 
 /**
@@ -60,6 +61,7 @@ export function CallHeader({ icon, title, countLabel, floating, revealed }: Call
         )}
       </div>
       <div className={`flex items-center gap-1 flex-shrink-0 ${floating ? 'pointer-events-auto' : ''}`}>
+        <VoiceLayoutButton />
         <TransferIndicator />
         <VoiceChatToggleButton />
         <MemberListToggleButton />

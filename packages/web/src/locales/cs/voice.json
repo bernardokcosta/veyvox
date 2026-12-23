@@ -644,5 +644,16 @@
     "hideScreen": "Skrýt dlaždici mého sdílení obrazovky",
     "remember": "Zapamatovat pro příště",
     "notSharing": "Nesdílíš obrazovku"
+  },
+  "layout": {
+    "title": "Rozložení hovoru",
+    "grid": "Mřížka",
+    "stage": "Pódium",
+    "stageSide": "Pódium, pruh vpravo",
+    "moveToStage": "Zobrazit ve velkém",
+    "moveToStrip": "Přesunout do pruhu",
+    "emptyStage": "Přetáhni sem dlaždici, aby se zobrazila ve velkém",
+    "backToStage": "Zpět na pódium",
+    "returnToStageHint": "Kliknutím se vrátíš na pódium"
   }
 }

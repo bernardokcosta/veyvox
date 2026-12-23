@@ -630,5 +630,16 @@
     "hideScreen": "Kachel meiner Bildschirmfreigabe ausblenden",
     "remember": "Für das nächste Mal merken",
     "notSharing": "Du teilst deinen Bildschirm nicht"
+  },
+  "layout": {
+    "title": "Anrufansicht",
+    "grid": "Raster",
+    "stage": "Bühne",
+    "stageSide": "Bühne, Leiste rechts",
+    "moveToStage": "Groß anzeigen",
+    "moveToStrip": "In die Leiste verschieben",
+    "emptyStage": "Ziehe eine Kachel hierher, um sie groß anzuzeigen",
+    "backToStage": "Zurück zur Bühnenansicht",
+    "returnToStageHint": "Klicken, um zur Bühnenansicht zurückzukehren"
   }
 }

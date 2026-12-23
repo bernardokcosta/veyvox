@@ -623,5 +623,16 @@
     "hideScreen": "自分の画面共有タイルを非表示",
     "remember": "次回も適用する",
     "notSharing": "画面を共有していません"
+  },
+  "layout": {
+    "title": "通話のレイアウト",
+    "grid": "グリッド",
+    "stage": "ステージ",
+    "stageSide": "ステージ（右に一覧）",
+    "moveToStage": "大きく表示",
+    "moveToStrip": "一覧に移動",
+    "emptyStage": "タイルをここにドラッグすると大きく表示されます",
+    "backToStage": "ステージ表示に戻る",
+    "returnToStageHint": "クリックしてステージ表示に戻る"
   }
 }

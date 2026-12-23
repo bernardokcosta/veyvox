@@ -644,5 +644,16 @@
     "hideScreen": "Ukryj kafelek mojego udostępniania ekranu",
     "remember": "Zapamiętaj na następny raz",
     "notSharing": "Nie udostępniasz ekranu"
+  },
+  "layout": {
+    "title": "Układ rozmowy",
+    "grid": "Siatka",
+    "stage": "Scena",
+    "stageSide": "Scena, pasek po prawej",
+    "moveToStage": "Pokaż w dużym rozmiarze",
+    "moveToStrip": "Przenieś na pasek",
+    "emptyStage": "Przeciągnij tu kafelek, aby pokazać go w dużym rozmiarze",
+    "backToStage": "Wróć do widoku sceny",
+    "returnToStageHint": "Kliknij, aby wrócić do widoku sceny"
   }
 }

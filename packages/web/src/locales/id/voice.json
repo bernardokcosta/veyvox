@@ -628,5 +628,16 @@
     "hideScreen": "Sembunyikan kotak berbagi layar saya",
     "remember": "Ingat untuk lain kali",
     "notSharing": "Kamu tidak sedang berbagi layar"
+  },
+  "layout": {
+    "title": "Tata letak panggilan",
+    "grid": "Kisi",
+    "stage": "Panggung",
+    "stageSide": "Panggung, strip di kanan",
+    "moveToStage": "Tampilkan besar",
+    "moveToStrip": "Pindahkan ke strip",
+    "emptyStage": "Seret kotak ke sini untuk menampilkannya besar",
+    "backToStage": "Kembali ke tampilan panggung",
+    "returnToStageHint": "Klik untuk kembali ke tampilan panggung"
   }
 }

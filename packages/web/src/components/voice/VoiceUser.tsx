@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProfileAvatar } from '../ui/ProfileAvatar';
 import { useVoiceStore } from '../../stores/voiceStore';
-import { useContextMenuStore } from '../../stores/contextMenuStore';
+import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
 import { buildParticipantMenuItems } from './voiceMenuItems';
 import { VoiceStatusBadges, useVoiceStatusBadges } from './VoiceStatusBadges';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
@@ -13,9 +13,11 @@ interface VoiceUserProps {
   tile: UserTile;
   large?: boolean;
   fullscreenChrome?: string;
+  /** Offered at the top of the tile's context menu by a layout that can move it. */
+  layoutMenuItem?: ContextMenuItem;
 }
 
-export function VoiceUser({ tile, large, fullscreenChrome }: VoiceUserProps) {
+export function VoiceUser({ tile, large, fullscreenChrome, layoutMenuItem }: VoiceUserProps) {
   const { t } = useTranslation(['voice', 'common']);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -63,13 +65,20 @@ export function VoiceUser({ tile, large, fullscreenChrome }: VoiceUserProps) {
   // Context Menu
   const handleContextMenu = useCallback(
     (e: React.MouseEvent) => {
-      if (isLocal || !currentVoiceChannelId) return;
+      const participantItems = !isLocal && currentVoiceChannelId
+        ? buildParticipantMenuItems(participant.userId, currentVoiceChannelId)
+        : [];
+      const items: ContextMenuItem[] = [
+        ...(layoutMenuItem ? [layoutMenuItem] : []),
+        ...(layoutMenuItem && participantItems.length > 0 ? [{ key: 'layout-sep', type: 'separator' } as const] : []),
+        ...participantItems,
+      ];
+      if (items.length === 0) return;
       e.preventDefault();
       e.stopPropagation();
-
-      openContextMenu({ x: e.clientX, y: e.clientY }, buildParticipantMenuItems(participant.userId, currentVoiceChannelId));
+      openContextMenu({ x: e.clientX, y: e.clientY }, items);
     },
-    [isLocal, currentVoiceChannelId, participant.userId, openContextMenu],
+    [isLocal, currentVoiceChannelId, participant.userId, openContextMenu, layoutMenuItem],
   );
 
   return (

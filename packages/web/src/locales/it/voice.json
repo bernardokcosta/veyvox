@@ -637,5 +637,16 @@
     "hideScreen": "Nascondi il riquadro della mia condivisione schermo",
     "remember": "Ricorda per la prossima volta",
     "notSharing": "Non stai condividendo lo schermo"
+  },
+  "layout": {
+    "title": "Layout della chiamata",
+    "grid": "Griglia",
+    "stage": "Palco",
+    "stageSide": "Palco, striscia a destra",
+    "moveToStage": "Mostra in grande",
+    "moveToStrip": "Sposta nella striscia",
+    "emptyStage": "Trascina qui un riquadro per mostrarlo in grande",
+    "backToStage": "Torna alla vista palco",
+    "returnToStageHint": "Clicca per tornare alla vista palco"
   }
 }

@@ -707,5 +707,16 @@
     "hideScreen": "Ocultar o bloco do meu compartilhamento de tela",
     "remember": "Lembrar para a próxima vez",
     "notSharing": "Você não está compartilhando a tela"
+  },
+  "layout": {
+    "title": "Layout da chamada",
+    "grid": "Grade",
+    "stage": "Palco",
+    "stageSide": "Palco, faixa à direita",
+    "moveToStage": "Mostrar em tamanho grande",
+    "moveToStrip": "Mover para a faixa",
+    "emptyStage": "Arraste um bloco para cá para mostrá-lo em tamanho grande",
+    "backToStage": "Voltar à visualização em palco",
+    "returnToStageHint": "Clique para voltar à visualização em palco"
   }
 }

@@ -8,6 +8,7 @@ import { clampThresholdDb, VOICE_GATE_DEFAULT_THRESHOLD_DB } from '../audio/voic
 import { useAuthStore } from './authStore';
 import { isElectron } from '../platform/platform';
 import { NOTHING_HIDDEN, type OwnViewHidden } from '../utils/ownView';
+import { EMPTY_ARRANGEMENT, type TileArrangement, type VoiceLayout } from '../utils/tileArrangement';
 import { voiceFlagKey } from '../utils/permissionMute';
 import { AUTO_SCREEN_SHARE_QUALITY, normalizeScreenShareCodec, type ScreenShareCodecPreference } from '../utils/screenShareCodec';
 
@@ -120,6 +121,10 @@ export interface VoiceState {
   /** Conversation IDs awaiting an ordered acknowledgment after a local DM end. */
   pendingDmCancels: ReadonlySet<string>;
   focusedParticipantId: string | null;
+  /** How the call surface lays out its tiles on desktop. Persisted. */
+  voiceLayout: VoiceLayout;
+  /** Where the user put the tiles in this call; forgotten when the call ends. */
+  tileArrangement: TileArrangement;
   hideNonVideoParticipants: boolean;
   screenShareConfig: ScreenShareConfig;
   cameraConfig: CameraConfig;
@@ -208,6 +213,8 @@ export interface VoiceState {
   toggleScreenShare: () => void;
   toggleDeafen: () => void;
   setFocusedParticipant: (id: string | null) => void;
+  setVoiceLayout: (layout: VoiceLayout) => void;
+  setTileArrangement: (arrangement: Partial<TileArrangement>) => void;
   setHideNonVideoParticipants: (hide: boolean) => void;
   setScreenShareConfig: (config: Partial<ScreenShareConfig>) => void;
   setCameraConfig: (config: Partial<CameraConfig>) => void;
@@ -337,6 +344,8 @@ export const useVoiceStore = create<VoiceState>()(
       dmWaitingUntil: new Map(),
       pendingDmCancels: new Set(),
       focusedParticipantId: null,
+      voiceLayout: 'grid',
+      tileArrangement: EMPTY_ARRANGEMENT,
       hideNonVideoParticipants: false,
       screenShareConfig: { ...AUTO_SCREEN_SHARE_QUALITY, mode: 'gaming', shareAudio: !isElectron(), forceSdr: false },
       cameraConfig: { height: 720, fps: 30, customBitrateKbps: null },
@@ -520,6 +529,8 @@ export const useVoiceStore = create<VoiceState>()(
         activeDmCall: call,
         // Hanging up a DM call does not go through `leaveVoice`.
         ...(call === null && state.activeDmCall !== null && ownViewAfterLeaving(state)),
+        // Tile keys belong to one room; another call starts unarranged.
+        ...(call?.dmChannelId !== state.activeDmCall?.dmChannelId && { tileArrangement: EMPTY_ARRANGEMENT }),
       })),
 
       setVoiceUsers: (channelId, userIds) => {
@@ -595,10 +606,12 @@ export const useVoiceStore = create<VoiceState>()(
         return { voiceUsers, voiceChannelElapsedSeconds, permissionMutedUserIds, voiceUserStates };
       }),
 
-      setCurrentVoiceChannel: (channelId) => set({ 
+      setCurrentVoiceChannel: (channelId) => set((state) => ({
         currentVoiceChannelId: channelId,
-        activeDmCall: null // Clear active DM call when joining a server channel
-      }),
+        activeDmCall: null, // Clear active DM call when joining a server channel
+        // Tile keys belong to one room; another channel starts unarranged.
+        ...(channelId !== state.currentVoiceChannelId && { tileArrangement: EMPTY_ARRANGEMENT }),
+      })),
 
       setParticipants: (participants) => set({ participants }),
       setSpeakingParticipants: (ids) => {
@@ -690,6 +703,10 @@ export const useVoiceStore = create<VoiceState>()(
       toggleScreenShare: () => set((state) => ({ isScreenSharing: !state.isScreenSharing, screenShareSdr: state.isScreenSharing ? false : state.screenShareSdr })),
 
       setFocusedParticipant: (id) => set({ focusedParticipantId: id }),
+      setVoiceLayout: (layout) => set({ voiceLayout: layout }),
+      setTileArrangement: (arrangement) => set((state) => ({
+        tileArrangement: { ...state.tileArrangement, ...arrangement },
+      })),
       setHideNonVideoParticipants: (hide) => set({ hideNonVideoParticipants: hide }),
       setLastScreenShareSourceId: (sourceId) => set({ lastScreenShareSourceId: sourceId }),
       setScreenShareConfig: (config) => set((state) => ({
@@ -790,6 +807,7 @@ export const useVoiceStore = create<VoiceState>()(
         connectionQuality: 'unknown',
         connectionQualities: new Map(),
         focusedParticipantId: null,
+        tileArrangement: EMPTY_ARRANGEMENT,
         // Call state
         pendingDmCancels: new Set(),
         incomingCall: null,
@@ -860,6 +878,7 @@ export const useVoiceStore = create<VoiceState>()(
             connectionQuality: 'unknown',
             connectionQualities: new Map(),
             focusedParticipantId: null,
+            tileArrangement: EMPTY_ARRANGEMENT,
             activeDmCall: null,
             outgoingCall: null,
             deafenedUserIds: new Set(),
@@ -924,6 +943,7 @@ export const useVoiceStore = create<VoiceState>()(
             connectionQuality: 'unknown',
             connectionQualities: new Map(),
             focusedParticipantId: null,
+            tileArrangement: EMPTY_ARRANGEMENT,
             activeDmCall: null,
             outgoingCall: null,
             deafenedUserIds: new Set(),
@@ -966,6 +986,7 @@ export const useVoiceStore = create<VoiceState>()(
         dmWaitingUntil: new Map(),
         pendingDmCancels: new Set(),
         focusedParticipantId: null,
+        tileArrangement: EMPTY_ARRANGEMENT,
         participantVolumes: new Map(),
         participantMutes: new Map(),
         incomingCall: null,
@@ -1093,6 +1114,7 @@ export const useVoiceStore = create<VoiceState>()(
         soundEffectVolume: state.soundEffectVolume,
         messageSoundAllChannels: state.messageSoundAllChannels,
         pipEnabled: state.pipEnabled,
+        voiceLayout: state.voiceLayout,
         ownViewHidden: state.ownViewRemembered ? state.ownViewHidden : NOTHING_HIDDEN,
         ownViewRemembered: state.ownViewRemembered,
         streamAttenuationEnabled: state.streamAttenuationEnabled,

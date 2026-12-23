@@ -630,5 +630,16 @@
     "hideScreen": "Tegel van mijn schermdeling verbergen",
     "remember": "Onthouden voor de volgende keer",
     "notSharing": "Je deelt je scherm niet"
+  },
+  "layout": {
+    "title": "Oproepindeling",
+    "grid": "Raster",
+    "stage": "Podium",
+    "stageSide": "Podium, strook rechts",
+    "moveToStage": "Groot weergeven",
+    "moveToStrip": "Naar de strook verplaatsen",
+    "emptyStage": "Sleep een tegel hierheen om die groot te tonen",
+    "backToStage": "Terug naar podiumweergave",
+    "returnToStageHint": "Klik om terug te gaan naar podiumweergave"
   }
 }

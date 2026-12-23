@@ -637,5 +637,16 @@
     "hideScreen": "Masquer la vignette de mon partage d’écran",
     "remember": "Mémoriser pour la prochaine fois",
     "notSharing": "Vous ne partagez pas votre écran"
+  },
+  "layout": {
+    "title": "Disposition de l’appel",
+    "grid": "Grille",
+    "stage": "Scène",
+    "stageSide": "Scène, bande à droite",
+    "moveToStage": "Afficher en grand",
+    "moveToStrip": "Déplacer vers la bande",
+    "emptyStage": "Faites glisser une vignette ici pour l’afficher en grand",
+    "backToStage": "Retour à la vue scène",
+    "returnToStageHint": "Cliquez pour revenir à la vue scène"
   }
 }
