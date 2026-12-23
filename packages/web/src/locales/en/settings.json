@@ -157,7 +157,8 @@
       "instance": "Instance",
       "bots": "Bots",
       "developer": "Developer",
-      "stickers": "Stickers"
+      "stickers": "Stickers",
+      "android": "Android"
     },
     "logOut": "Log Out",
     "backToMenu": "Back to settings menu"

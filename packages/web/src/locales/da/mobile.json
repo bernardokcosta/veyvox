@@ -15,8 +15,27 @@
   },
   "android": {
     "channels": {
-      "call": "Igangværende opkald"
+      "call": "Igangværende opkald",
+      "dm": "Direkte beskeder",
+      "mention": "Omtaler",
+      "channel": "Kanalbeskeder",
+      "incomingCall": "Indgående opkald"
     },
-    "cameraPaused": "Kameraet blev slukket, mens appen var i baggrunden."
+    "cameraPaused": "Kameraet blev slukket, mens appen var i baggrunden.",
+    "newMessage": "Ny besked",
+    "notifications": "Notifikationer",
+    "notificationsHint": "Beskeder og opkald, mens du bruger en anden app. De stopper, når Android lukker Veyvox.",
+    "onUse": "Du bliver spurgt, første gang du bruger det.",
+    "bluetooth": "Bluetooth-headset",
+    "bluetoothHint": "Til at bruge et Bluetooth-headset i opkald.",
+    "blocked": "Blokeret i Androids indstillinger",
+    "allow": "Tillad",
+    "openSettings": "Åbn Androids indstillinger",
+    "test": "Send en test",
+    "testBody": "Notifikationerne virker.",
+    "enable": "Slå notifikationer til",
+    "later": "Ikke nu",
+    "deniedBlocked": "Android blokerer mikrofonen eller kameraet for Veyvox.",
+    "deniedBusy": "Android kunne ikke spørge om tilladelse. Prøv igen."
   }
 }

@@ -2,19 +2,28 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import {
+  clearAllAndroidAlerts,
+  clearAndroidAlerts,
+  clearAndroidRing,
   getAndroidHost,
   onAndroidCallAction,
+  onAndroidMediaDenied,
+  openAndroidSettings,
   reportAndroidCall,
   setAndroidLabels,
   subscribeAndroidHost,
 } from '../platform/androidHost';
 import { useActiveDmCall } from '../hooks/useActiveDmCall';
 import { useAuthStore } from '../stores/authStore';
+import { useChatStore } from '../stores/chatStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useUIStore } from '../stores/uiStore';
 import { useVoiceStore } from '../stores/voiceStore';
 import { formatDmHeaderName } from '../utils/dmFormatters';
+import { declineIncomingDmCall } from '../utils/dmCall';
+import { isChannelOnScreen } from '../utils/windowAttention';
 import {
+  acceptIncomingDmCall,
   cancelOutgoingDmCall,
   getSpaceEnforcementState,
   handleCameraAction,
@@ -37,13 +46,22 @@ function ConnectedAndroidHost() {
   useAndroidLabels();
   useAndroidCall();
   useCameraOffInBackground();
+  useAlertCleanup();
+  useMediaDeniedHint();
   return null;
 }
 
 function useAndroidLabels(): void {
-  const { t, i18n: { language } } = useTranslation(['mobile', 'voice']);
+  const { t, i18n: { language } } = useTranslation(['mobile', 'voice', 'common']);
   useEffect(() => {
     setAndroidLabels({
+      channelDm: t('mobile:android.channels.dm'),
+      channelMention: t('mobile:android.channels.mention'),
+      channelChannel: t('mobile:android.channels.channel'),
+      channelIncomingCall: t('mobile:android.channels.incomingCall'),
+      newMessage: t('mobile:android.newMessage'),
+      accept: t('common:actions.accept'),
+      decline: t('common:actions.decline'),
       channelCall: t('mobile:android.channels.call'),
       mute: t('voice:controls.mute'),
       unmute: t('voice:controls.unmute'),
@@ -94,9 +112,14 @@ function useAndroidCall(): void {
   // The layout is gone (logout): no page is left to answer the notification.
   useEffect(() => () => reportAndroidCall(null), []);
 
-  useEffect(() => onAndroidCallAction((action) => {
+  useEffect(() => onAndroidCallAction((action, ringingId) => {
     const voice = useVoiceStore.getState();
-    if (action === 'leave') {
+    if (action === 'accept' || action === 'decline') {
+      // The button may be older than the ring: it answers its own call or none.
+      if (!ringingId || voice.incomingCall?.dmChannelId !== ringingId) return;
+      if (action === 'accept') acceptIncomingDmCall();
+      else declineIncomingDmCall();
+    } else if (action === 'leave') {
       if (voice.activeDmCall || voice.currentVoiceChannelId) handleDisconnectAction();
       else if (voice.outgoingCall) cancelOutgoingDmCall(voice.outgoingCall.dmChannelId);
     } else if (voice.isMuted !== (action === 'mute')) {
@@ -130,5 +153,65 @@ function useCameraOffInBackground(): void {
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+}
+
+/** Withdraw notifications the user no longer needs: read here or elsewhere, a ring that ended, a sign-out. */
+function useAlertCleanup(): void {
+  useEffect(() => {
+    // The open conversation never turns unread, and the message list
+    // acknowledges it even in the background: it counts once it is on screen.
+    const clearSeen = (wasUnread: ReadonlySet<string> | null) => {
+      const { currentChannelId, unreadChannels } = useChatStore.getState();
+      clearAndroidAlerts((id) => (id === currentChannelId || isChannelOnScreen(id)
+        ? document.visibilityState === 'visible' && isChannelOnScreen(id)
+        : (wasUnread === null || wasUnread.has(id)) && !unreadChannels.has(id)));
+    };
+    // A notification from before this page is compared with the first unread
+    // state the server sends; until then nothing is known to be read.
+    let hydrated = useChatStore.getState().readStates.size > 0;
+    if (hydrated) clearSeen(null);
+    const stopChat = useChatStore.subscribe((state, previous) => {
+      if (state.unreadChannels === previous.unreadChannels) return;
+      clearSeen(hydrated ? previous.unreadChannels : null);
+      hydrated = true;
+    });
+    const onVisibility = () => clearSeen(useChatStore.getState().unreadChannels);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    const stopVoice = useVoiceStore.subscribe((state, previous) => {
+      if (previous.incomingCall && state.incomingCall?.dmChannelId !== previous.incomingCall.dmChannelId) clearAndroidRing();
+    });
+    const stopAuth = useAuthStore.subscribe((state, previous) => {
+      if (previous.user && state.user?.id !== previous.user.id) clearAllAndroidAlerts();
+    });
+    return () => {
+      stopChat();
+      stopVoice();
+      stopAuth();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+}
+
+const DENIED_HINT_GAP_MS = 10_000;
+
+/**
+ * A capture request the user did not get to answer looks like nothing
+ * happened. A refusal the user just gave needs no words.
+ */
+function useMediaDeniedHint(): void {
+  useEffect(() => {
+    let last = 0;
+    return onAndroidMediaDenied((reason) => {
+      const blocked = reason === 'system_blocked';
+      if ((!blocked && reason !== 'busy') || Date.now() - last < DENIED_HINT_GAP_MS) return;
+      last = Date.now();
+      useUIStore.getState().addToast(
+        i18n.t(blocked ? 'mobile:android.deniedBlocked' : 'mobile:android.deniedBusy'),
+        'warning', 8000,
+        blocked ? { label: i18n.t('mobile:android.openSettings'), onClick: openAndroidSettings } : undefined,
+      );
+    });
   }, []);
 }

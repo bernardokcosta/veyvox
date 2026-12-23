@@ -15,7 +15,14 @@ final class HostLabels {
     private static final int MAX_LENGTH = 60;
     private static final Map<String, Integer> FALLBACKS = new HashMap<>();
     static {
+        FALLBACKS.put("channelDm", R.string.channel_dm);
+        FALLBACKS.put("channelMention", R.string.channel_mention);
+        FALLBACKS.put("channelChannel", R.string.channel_channel);
+        FALLBACKS.put("channelIncomingCall", R.string.channel_incoming_call);
         FALLBACKS.put("channelCall", R.string.channel_call);
+        FALLBACKS.put("newMessage", R.string.new_message);
+        FALLBACKS.put("accept", R.string.call_accept);
+        FALLBACKS.put("decline", R.string.call_decline);
         FALLBACKS.put("mute", R.string.call_mute);
         FALLBACKS.put("unmute", R.string.call_unmute);
         FALLBACKS.put("leave", R.string.call_leave);

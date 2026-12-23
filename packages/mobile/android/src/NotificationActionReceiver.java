@@ -10,6 +10,7 @@ public final class NotificationActionReceiver extends BroadcastReceiver {
     static final String MUTE = "mute";
     static final String UNMUTE = "unmute";
     static final String LEAVE = "leave";
+    static final String DECLINE = "decline";
     private static final String EXTRA_CHANNEL = "channel";
 
     static PendingIntent intent(Context context, String action, String channelId) {

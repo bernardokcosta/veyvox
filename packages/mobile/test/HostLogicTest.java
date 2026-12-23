@@ -5,6 +5,7 @@ public final class HostLogicTest {
     public static void main(String[] args) {
         rendererRecovery();
         callServiceTypes();
+        permissionStates();
         System.out.println("Android host logic tests passed");
     }
 
@@ -43,6 +44,20 @@ public final class HostLogicTest {
         expect(false, CallServicePolicy.covers(CallServicePolicy.MEDIA_PLAYBACK, both));
         expect(true, CallServicePolicy.covers(both, both));
         expect(true, CallServicePolicy.covers(both, CallServicePolicy.MEDIA_PLAYBACK));
+    }
+
+    private static void permissionStates() {
+        expect("prompt", PermissionState.of(false, false, false));
+        // Swiping the first dialog away changes nothing: asking still works.
+        expect("denied", PermissionState.of(false, true, true));
+        expect("blocked", PermissionState.of(false, false, true));
+        expect("granted", PermissionState.of(true, false, false));
+
+        expect("granted", PermissionState.ofNotifications(34, true, "granted"));
+        expect("prompt", PermissionState.ofNotifications(34, false, "prompt"));
+        // Turned off in the settings with the permission still granted.
+        expect("blocked", PermissionState.ofNotifications(34, false, "granted"));
+        expect("blocked", PermissionState.ofNotifications(30, false, "granted"));
     }
 
     private static void expect(Object expected, Object actual) {

@@ -15,8 +15,27 @@
   },
   "android": {
     "channels": {
-      "call": "जारी कॉल"
+      "call": "जारी कॉल",
+      "dm": "डायरेक्ट मैसेज",
+      "mention": "मेंशन",
+      "channel": "चैनल के मैसेज",
+      "incomingCall": "आने वाले कॉल"
     },
-    "cameraPaused": "ऐप बैकग्राउंड में था, इसलिए कैमरा बंद कर दिया गया।"
+    "cameraPaused": "ऐप बैकग्राउंड में था, इसलिए कैमरा बंद कर दिया गया।",
+    "newMessage": "नया मैसेज",
+    "notifications": "नोटिफ़िकेशन",
+    "notificationsHint": "दूसरा ऐप इस्तेमाल करते समय मैसेज और कॉल। Android के Veyvox को बंद करने पर ये रुक जाते हैं।",
+    "onUse": "पहली बार इस्तेमाल करने पर पूछा जाता है।",
+    "bluetooth": "Bluetooth हेडसेट",
+    "bluetoothHint": "कॉल में Bluetooth हेडसेट इस्तेमाल करने के लिए।",
+    "blocked": "Android सेटिंग में ब्लॉक है",
+    "allow": "अनुमति दें",
+    "openSettings": "Android सेटिंग खोलें",
+    "test": "टेस्ट भेजें",
+    "testBody": "नोटिफ़िकेशन काम कर रहे हैं।",
+    "enable": "नोटिफ़िकेशन चालू करें",
+    "later": "अभी नहीं",
+    "deniedBlocked": "Android ने Veyvox के लिए माइक्रोफ़ोन या कैमरा ब्लॉक किया है।",
+    "deniedBusy": "Android अनुमति नहीं पूछ सका। फिर से कोशिश करें।"
   }
 }

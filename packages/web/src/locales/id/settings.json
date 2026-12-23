@@ -157,7 +157,8 @@
       "instance": "Instans",
       "bots": "Bot",
       "developer": "Pengembang",
-      "stickers": "Stiker"
+      "stickers": "Stiker",
+      "android": "Android"
     },
     "logOut": "Keluar",
     "backToMenu": "Kembali ke menu pengaturan"

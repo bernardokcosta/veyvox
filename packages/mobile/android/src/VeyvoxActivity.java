@@ -76,16 +76,27 @@ public final class VeyvoxActivity extends Activity {
         picker = new InstancePicker(this);
         filePicker = new AndroidFilePicker(this);
         screenShare = new AndroidScreenShare(this);
-        host = new AndroidHost(this);
+        host = new AndroidHost(this, () -> mediaDialogOpen);
         content = new FrameLayout(this);
         content.setBackgroundColor(getColor(R.color.shell_background));
         setContentView(content);
         origin = ServerAddress.parse(getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString(SERVER, null));
+        // Android hands a recreated Activity its old intent again.
+        if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            host.opened(getIntent(), origin);
+        }
         if (origin == null) {
             showPicker();
         } else {
             showWeb(state == null ? null : state.getBundle("web"));
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // From the server picker or an error screen, the page has to load first.
+        if (host.opened(intent, origin) && web == null && !restartWhenVisible) showWeb(null);
     }
 
     @Override
@@ -121,6 +132,7 @@ public final class VeyvoxActivity extends Activity {
             if (!selected.equals(origin)) {
                 approvedMedia.clear();
                 recovery.forget();
+                host.forgetServer();
             }
             origin = selected;
             getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putString(SERVER, selected).apply();
@@ -405,10 +417,15 @@ public final class VeyvoxActivity extends Activity {
 
         @Override
         public void onPermissionRequest(PermissionRequest request) {
-            if (!isActivePage(owner) || mediaDialogOpen || pendingMedia != null
-                || !ServerAddress.isSecureMediaOrigin(origin)
+            // A page of another origin, such as a framed game, learns nothing.
+            if (!ServerAddress.isSecureMediaOrigin(origin)
                 || !ServerAddress.matches(origin, request.getOrigin().toString())) {
                 request.deny();
+                return;
+            }
+            if (!isActivePage(owner) || mediaDialogOpen || pendingMedia != null || host.requestingPermission()) {
+                request.deny();
+                host.mediaDenied("busy");
                 return;
             }
             List<String> resources = Arrays.asList(request.getResources());
@@ -470,6 +487,7 @@ public final class VeyvoxActivity extends Activity {
         if (pendingMedia == request) {
             pendingMedia = null;
             request.deny();
+            host.mediaDenied("server_declined");
         }
     }
 
@@ -496,8 +514,15 @@ public final class VeyvoxActivity extends Activity {
                 allowed.add(resource);
             }
         }
-        if (allowed.isEmpty()) request.deny();
-        else {
+        if (allowed.isEmpty()) {
+            request.deny();
+            boolean blocked = false;
+            for (String resource : request.getResources()) {
+                String permission = androidPermission(resource);
+                blocked |= permission != null && host.blocked(permission);
+            }
+            host.mediaDenied(blocked ? "system_blocked" : "system_denied");
+        } else {
             approvedMedia.addAll(allowed);
             request.grant(allowed.toArray(new String[0]));
         }
@@ -506,9 +531,10 @@ public final class VeyvoxActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
-        if (code != MEDIA_PERMISSION) return;
-        mediaDialogOpen = false;
+        if (code != MEDIA_PERMISSION && code != AndroidPermissions.REQUEST) return;
+        if (code == MEDIA_PERMISSION) mediaDialogOpen = false;
         host.permissionsChanged();
+        if (code != MEDIA_PERMISSION) return;
         PermissionRequest request = pendingMedia;
         pendingMedia = null;
         if (request == null) return;

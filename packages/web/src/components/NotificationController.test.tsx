@@ -73,6 +73,16 @@ describe('notification clicks', () => {
     expect(notification.close).toHaveBeenCalledOnce();
   });
 
+  it('opens a click made before the conversations arrived, once they do', () => {
+    useSpaceStore.setState({ channelToSpaceMap: new Map(), dmChannels: [] });
+    const view = mount();
+    sendNotification('Message', 'Hello', { channelId: 'dm', userId: 'me' });
+    act(() => BrowserNotification.instances[0]!.onclick?.());
+    expect(view.getByTestId('route')).toHaveTextContent('/channels/other/old');
+    act(() => useSpaceStore.setState({ dmChannels: [{ id: 'dm' } as DmChannel] }));
+    expect(view.getByTestId('route')).toHaveTextContent('/channels/@me/dm');
+  });
+
   it('routes an Electron click and removes its IPC listener on unmount', () => {
     const off = vi.fn();
     let click: ((options: { channelId: string; userId: string }) => void) | undefined;

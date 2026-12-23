@@ -15,8 +15,27 @@
   },
   "android": {
     "channels": {
-      "call": "Apeluri în desfășurare"
+      "call": "Apeluri în desfășurare",
+      "dm": "Mesaje directe",
+      "mention": "Mențiuni",
+      "channel": "Mesaje din canale",
+      "incomingCall": "Apeluri primite"
     },
-    "cameraPaused": "Camera a fost oprită cât timp aplicația era în fundal."
+    "cameraPaused": "Camera a fost oprită cât timp aplicația era în fundal.",
+    "newMessage": "Mesaj nou",
+    "notifications": "Notificări",
+    "notificationsHint": "Mesaje și apeluri în timp ce folosești altă aplicație. Se opresc când Android închide Veyvox.",
+    "onUse": "Se cere la prima folosire.",
+    "bluetooth": "Căști Bluetooth",
+    "bluetoothHint": "Pentru a folosi căști Bluetooth în apeluri.",
+    "blocked": "Blocat în setările Android",
+    "allow": "Permite",
+    "openSettings": "Deschide setările Android",
+    "test": "Trimite un test",
+    "testBody": "Notificările funcționează.",
+    "enable": "Activează notificările",
+    "later": "Nu acum",
+    "deniedBlocked": "Android blochează microfonul sau camera pentru Veyvox.",
+    "deniedBusy": "Android nu a putut cere permisiunea. Încearcă din nou."
   }
 }

@@ -15,8 +15,27 @@
   },
   "android": {
     "channels": {
-      "call": "進行中の通話"
+      "call": "進行中の通話",
+      "dm": "ダイレクトメッセージ",
+      "mention": "メンション",
+      "channel": "チャンネルのメッセージ",
+      "incomingCall": "着信"
     },
-    "cameraPaused": "アプリがバックグラウンドにあったため、カメラをオフにしました。"
+    "cameraPaused": "アプリがバックグラウンドにあったため、カメラをオフにしました。",
+    "newMessage": "新しいメッセージ",
+    "notifications": "通知",
+    "notificationsHint": "ほかのアプリの使用中に届くメッセージと通話。Android が Veyvox を終了すると届かなくなります。",
+    "onUse": "最初に使うときに確認されます。",
+    "bluetooth": "Bluetooth ヘッドセット",
+    "bluetoothHint": "通話で Bluetooth ヘッドセットを使うために必要です。",
+    "blocked": "Android の設定でブロック中",
+    "allow": "許可",
+    "openSettings": "Android の設定を開く",
+    "test": "テストを送信",
+    "testBody": "通知は正常に動作しています。",
+    "enable": "通知をオンにする",
+    "later": "今はしない",
+    "deniedBlocked": "Android が Veyvox のマイクまたはカメラをブロックしています。",
+    "deniedBusy": "Android が許可を確認できませんでした。もう一度お試しください。"
   }
 }

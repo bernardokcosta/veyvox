@@ -52,7 +52,7 @@ const zipalign = binary('zipalign');
 const androidJar = path.join(sdk, 'platforms', 'android-34', 'android.jar');
 const previewPassword = 'veyvox-dev';
 // Free of Android classes, so a plain JVM can run their tests.
-const HOST_SOURCES = ['ServerAddress', 'PageReadiness', 'RendererRecovery', 'CallServicePolicy'];
+const HOST_SOURCES = ['ServerAddress', 'PageReadiness', 'RendererRecovery', 'CallServicePolicy', 'PermissionState'];
 const HOST_TESTS = ['ServerAddressTest', 'HostLogicTest'];
 
 function createPreviewKey(directory) {

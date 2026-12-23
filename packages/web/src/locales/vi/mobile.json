@@ -15,8 +15,27 @@
   },
   "android": {
     "channels": {
-      "call": "Cuộc gọi đang diễn ra"
+      "call": "Cuộc gọi đang diễn ra",
+      "dm": "Tin nhắn trực tiếp",
+      "mention": "Lượt nhắc đến",
+      "channel": "Tin nhắn trong kênh",
+      "incomingCall": "Cuộc gọi đến"
     },
-    "cameraPaused": "Camera đã tắt khi ứng dụng chạy trong nền."
+    "cameraPaused": "Camera đã tắt khi ứng dụng chạy trong nền.",
+    "newMessage": "Tin nhắn mới",
+    "notifications": "Thông báo",
+    "notificationsHint": "Tin nhắn và cuộc gọi khi bạn dùng ứng dụng khác. Chúng ngừng khi Android đóng Veyvox.",
+    "onUse": "Sẽ hỏi trong lần dùng đầu tiên.",
+    "bluetooth": "Tai nghe Bluetooth",
+    "bluetoothHint": "Để dùng tai nghe Bluetooth trong cuộc gọi.",
+    "blocked": "Bị chặn trong cài đặt Android",
+    "allow": "Cho phép",
+    "openSettings": "Mở cài đặt Android",
+    "test": "Gửi thử",
+    "testBody": "Thông báo đang hoạt động.",
+    "enable": "Bật thông báo",
+    "later": "Để sau",
+    "deniedBlocked": "Android đang chặn micrô hoặc camera của Veyvox.",
+    "deniedBusy": "Android không thể hỏi quyền. Hãy thử lại."
   }
 }

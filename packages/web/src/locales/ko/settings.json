@@ -157,7 +157,8 @@
       "instance": "인스턴스",
       "bots": "봇",
       "developer": "개발자",
-      "stickers": "스티커"
+      "stickers": "스티커",
+      "android": "Android"
     },
     "logOut": "로그아웃",
     "backToMenu": "설정 메뉴로 돌아가기"

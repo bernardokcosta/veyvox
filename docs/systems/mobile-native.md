@@ -66,7 +66,8 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   (`platform/androidHost.ts`) for everything else Android has to do for the
   client. It follows the rules of the other ports: selected origin only, every
   message checked again, 4 KB at most, closed on navigation. The shell opens
-  with `ready { version: 1, apiLevel }`. Both sides ignore a message they do
+  with `ready { version: 1, apiLevel, alerts }`, where `alerts` lists the
+  conversations that already have a notification. Both sides ignore a message they do
   not know and the client sends nothing before `ready`, so any client works in
   any APK; a new capability adds a message, never changes one.
 
@@ -74,11 +75,16 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   |---|---|---|
   | `labels { labels }` | page to shell | Notification text in the language chosen in Veyvox; `strings.xml` (en, pt) covers the time before it |
   | `call { active, title, text, muted, canToggleMute }` | page to shell | The call the client is in, or `active: false` |
-  | `call-action { action }` | shell to page | `mute`, `unmute` or `leave` from the call notification |
+  | `call-action { action, channelId? }` | shell to page | `mute`, `unmute` or `leave` from the call notification; `accept` or `decline` from the ring of `channelId` |
+  | `notify { kind, title, body, channelId, spaceId, userId }` | page to shell | Show a notification: `dm`, `mention`, `channel` or `incoming_call` |
+  | `clear { channelId }`, `clear-call`, `clear-all` | page to shell | Withdraw a conversation's notification, the ring, or everything |
+  | `open { channelId, userId, spaceId? }` | shell to page | A tapped notification |
+  | `request { permission }`, `open-settings` | page to shell | Ask for `notifications` or `bluetooth`, or open the app's Android settings |
+  | `permissions { notifications, microphone, camera, bluetooth? }` | shell to page | `granted`, `prompt`, `denied` or `blocked`; sent after `ready`, after an answer and on every return to the app |
+  | `media-denied { reason }` | shell to page | Why a capture request was refused: `busy`, `system_blocked`, `system_denied` or `server_declined` |
   | `error { code }` | shell to page | `call_service_denied`: Android refused the call service |
-- Real-device autofill, blob-based saves, internal Android audio capture, and
-  native Android notifications still need platform integration before claiming
-  full parity.
+- Real-device autofill, blob-based saves and internal Android audio capture
+  still need platform integration before claiming full parity.
 
 ## Calls while the app is not on screen
 
@@ -107,6 +113,42 @@ button.
 
 Whether Android keeps two-way audio with the screen locked for a long call, and
 what a manufacturer's battery saver does to it, depends on the device.
+
+## Notifications
+
+The page decides what alerts the user, exactly as it does for the browser and
+the desktop app (sounds.md), and the shell only shows it. There is no push
+service: notifications arrive while Android keeps Veyvox running in the
+background, and stop once it suspends or ends the process. A call keeps it
+running.
+
+- Each kind has its own Android category (`veyvox_dm`, `veyvox_mention`,
+  `veyvox_channel`, `veyvox_incoming_call`). They have no sound of their own,
+  because the page already plays Veyvox's.
+- A conversation has one notification, replaced by its newest message. It is
+  withdrawn when the conversation is read here or on another device, when it is
+  opened, and when the account signs out. A ring goes when it is answered,
+  ends, or after 60 seconds.
+- On a locked screen that hides private content, only "New message" or
+  "Incoming call" shows.
+- A tap carries the server and the account. The shell ignores it if another
+  server is selected, the page if another account is signed in. One that starts
+  the app waits until the client has loaded.
+- Accept only works from a notification of the running process: the Activity is
+  exported, so any app could otherwise answer a call. Decline goes through a
+  receiver no other app can reach.
+
+## Permissions
+
+Nothing is asked for at launch. The microphone and the camera are requested on
+first use. Notifications are offered once per device after signing in
+(`AndroidNotificationPrompt`), never during a call, and Android's dialog opens
+only on a yes. Bluetooth, needed for a headset from Android 12 on, is requested
+in Settings, Android.
+
+That page (`AndroidPanel`) shows each state, sends a test notification and opens
+the Android settings, the only way back once Android stops showing its dialog.
+A microphone or camera request that fails for that reason says so.
 
 ## Build and test
 

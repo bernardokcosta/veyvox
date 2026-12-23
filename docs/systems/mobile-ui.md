@@ -391,6 +391,7 @@ Event options: `touchstart` is `{ passive: true }`, `touchmove` is `{ passive: f
 | `settings-voice` | `MobileSettingsScreen` | `initialPanel="voice"` |
 | `settings-privacy` | `MobileSettingsScreen` | `initialPanel="privacy"` |
 | `settings-keybinds` | `MobileSettingsScreen` | `initialPanel="keybinds"` (Electron-only entry; map row always present) |
+| `settings-android` | `MobileSettingsScreen` | `initialPanel="android"` (listed only inside the Android app, see mobile-native.md) |
 | `settings-desktop` | `MobileSettingsScreen` | `initialPanel="desktop"` (reachable everywhere; only the panel body differs by environment) |
 | `settings-instance` | `MobileInstancePanel` | — |
 | `settings-instance-general` | `GeneralPanel` (wrapped) | — |

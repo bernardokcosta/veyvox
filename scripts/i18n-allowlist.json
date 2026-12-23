@@ -7,6 +7,7 @@
   "Galinhauves",
   "GALINHAUVES!",
   "Veyvox Desktop",
+  "Android",
   "BOT",
   "OK",
   "#hex",
@@ -248,5 +249,7 @@
   { "language": "fi", "namespace": "voice", "key": "juno.faces.memory", "value": "Alzheimer", "reason": "Alzheimer is the supplied card's proper name, retained in the Finnish guide and original media." },
   { "language": "fi", "namespace": "voice", "key": "soundboard.selection", "value": "{{duration}} s", "reason": "s is the SI symbol for seconds in the Finnish trim-duration readout." }
   ,
-  { "language": "vi", "namespace": "voice", "key": "juno.faces.memory", "value": "Alzheimer", "reason": "Alzheimer is the supplied card name, retained in the Vietnamese guide and original media." }
+  { "language": "vi", "namespace": "voice", "key": "juno.faces.memory", "value": "Alzheimer", "reason": "Alzheimer is the supplied card name, retained in the Vietnamese guide and original media." },
+  { "language": "fr", "namespace": "mobile", "key": "android.channels.mention", "value": "Mentions", "reason": "Mentions is the ordinary French plural and shares the English spelling." },
+  { "language": "fr", "namespace": "mobile", "key": "android.notifications", "value": "Notifications", "reason": "Notifications is the ordinary French plural and shares the English spelling." }
 ]

@@ -15,8 +15,27 @@
   },
   "android": {
     "channels": {
-      "call": "Llamadas en curso"
+      "call": "Llamadas en curso",
+      "dm": "Mensajes directos",
+      "mention": "Menciones",
+      "channel": "Mensajes de canales",
+      "incomingCall": "Llamadas entrantes"
     },
-    "cameraPaused": "La cámara se apagó mientras la app estaba en segundo plano."
+    "cameraPaused": "La cámara se apagó mientras la app estaba en segundo plano.",
+    "newMessage": "Mensaje nuevo",
+    "notifications": "Notificaciones",
+    "notificationsHint": "Mensajes y llamadas mientras usas otra app. Dejan de llegar cuando Android cierra Veyvox.",
+    "onUse": "Se pide al usarlo por primera vez.",
+    "bluetooth": "Auriculares Bluetooth",
+    "bluetoothHint": "Para usar auriculares Bluetooth en las llamadas.",
+    "blocked": "Bloqueado en los ajustes de Android",
+    "allow": "Permitir",
+    "openSettings": "Abrir los ajustes de Android",
+    "test": "Enviar una prueba",
+    "testBody": "Las notificaciones funcionan.",
+    "enable": "Activar notificaciones",
+    "later": "Ahora no",
+    "deniedBlocked": "Android bloquea el micrófono o la cámara para Veyvox.",
+    "deniedBusy": "Android no pudo pedir el permiso. Inténtalo de nuevo."
   }
 }

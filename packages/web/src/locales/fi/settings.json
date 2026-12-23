@@ -157,7 +157,8 @@
       "instance": "Instanssi",
       "bots": "Botit",
       "developer": "Kehittäjä",
-      "stickers": "Tarrat"
+      "stickers": "Tarrat",
+      "android": "Android"
     },
     "logOut": "Kirjaudu ulos",
     "backToMenu": "Takaisin asetusvalikkoon"

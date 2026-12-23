@@ -1,10 +1,15 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
+  clearAndroidAlerts,
   getAndroidHost,
+  getAndroidPermissions,
   installAndroidHost,
   onAndroidCallAction,
+  onAndroidOpen,
   reportAndroidCall,
+  showAndroidAlert,
 } from './androidHost';
+import { sendNotification } from './notifications';
 
 const HANDSHAKE = 'veyvox.android.host.v1';
 const CALL = { title: 'General', text: 'Connected', muted: false, canToggleMute: true };
@@ -75,6 +80,47 @@ it('ignores malformed and unknown messages and anything from a port it replaced'
   expect(getAndroidHost()).toBeNull();
   expect(heard).not.toHaveBeenCalled();
   deliver(port, { type: 'call-action', action: 'leave' });
-  expect(heard).toHaveBeenCalledExactlyOnceWith('leave');
+  expect(heard).toHaveBeenCalledExactlyOnceWith('leave', null);
   off();
+});
+
+it('keeps a complete permission state only, and forgets it with the port', () => {
+  const port = fakePort();
+  offer(port);
+  deliver(port, { type: 'ready', version: 1, apiLevel: 34 });
+  deliver(port, { type: 'permissions', notifications: 'prompt', microphone: 'granted' });
+  expect(getAndroidPermissions()).toBeNull();
+  deliver(port, { type: 'permissions', notifications: 'prompt', microphone: 'granted', camera: 'denied', bluetooth: 'later' });
+  expect(getAndroidPermissions()).toEqual({ notifications: 'prompt', microphone: 'granted', camera: 'denied' });
+  window.dispatchEvent(new Event('pagehide'));
+  expect(getAndroidPermissions()).toBeNull();
+});
+
+it('holds the notification that started the app until something can open it', () => {
+  const port = fakePort();
+  offer(port);
+  deliver(port, { type: 'open', channelId: 5, userId: 'me' });
+  deliver(port, { type: 'open', channelId: 'dm', userId: 'me' });
+  const opened = vi.fn();
+  onAndroidOpen(opened)();
+  expect(opened).toHaveBeenCalledExactlyOnceWith({ channelId: 'dm', userId: 'me' });
+  onAndroidOpen(opened)();
+  expect(opened).toHaveBeenCalledOnce();
+});
+
+it('raises OS notifications through the shell and withdraws only what it raised', () => {
+  sendNotification('Ana', 'before the port', { channelId: 'dm' });
+  const port = fakePort();
+  offer(port);
+  deliver(port, { type: 'ready', version: 1, apiLevel: 34, alerts: ['earlier'] });
+  sendNotification('Ana', 'Hello', { channelId: 'dm', userId: 'me', kind: 'dm' });
+  showAndroidAlert({ kind: 'incoming_call', title: 'Ana', body: 'is calling', channelId: 'ring' });
+  clearAndroidAlerts(() => true);
+  clearAndroidAlerts(() => true);
+  expect(port.postMessage.mock.calls.map(([data]) => JSON.parse(String(data)) as unknown)).toEqual([
+    { type: 'notify', kind: 'dm', title: 'Ana', body: 'Hello', channelId: 'dm', userId: 'me' },
+    { type: 'notify', kind: 'incoming_call', title: 'Ana', body: 'is calling', channelId: 'ring' },
+    { type: 'clear', channelId: 'earlier' },
+    { type: 'clear', channelId: 'dm' },
+  ]);
 });

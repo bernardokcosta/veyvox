@@ -157,7 +157,8 @@
       "instance": "Instanz",
       "bots": "Bot-Konten",
       "developer": "Entwickler",
-      "stickers": "Sticker"
+      "stickers": "Sticker",
+      "android": "Android"
     },
     "logOut": "Abmelden",
     "backToMenu": "Zurück zum Einstellungsmenü"

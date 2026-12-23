@@ -41,6 +41,21 @@ test('the host port follows the trust rules of the other two', () => {
   assert.match(host, /Uri\.parse\(origin\)\)/);
 });
 
+test('Android permissions are asked for by a request, never at launch', () => {
+  const manifest = read('android/AndroidManifest.xml');
+  const activity = read('android/src/VeyvoxActivity.java');
+  assert.match(manifest, /android\.permission\.POST_NOTIFICATIONS/);
+  assert.match(manifest, /android\.permission\.BLUETOOTH_CONNECT/);
+  const launch = activity.slice(activity.indexOf('void onCreate('), activity.indexOf('void onNewIntent('));
+  assert.ok(launch.length > 0);
+  assert.doesNotMatch(launch, /requestPermissions|permissions\.request/);
+});
+
+test('another app cannot answer a call by starting the exported Activity', () => {
+  const host = read('android/src/AndroidHost.java');
+  assert.match(host, /AlertNotifications\.ACCEPT_TOKEN\.equals\(accept\)/);
+});
+
 test('Android smoke verifies the actual server-rendered user journeys', () => {
   const smoke = read('test/android-input-smoke.sh');
   assert.match(smoke, /exec node --import tsx src\/index\.ts/);

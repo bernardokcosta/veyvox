@@ -15,8 +15,27 @@
   },
   "android": {
     "channels": {
-      "call": "进行中的通话"
+      "call": "进行中的通话",
+      "dm": "私信",
+      "mention": "提及",
+      "channel": "频道消息",
+      "incomingCall": "来电"
     },
-    "cameraPaused": "应用在后台时，摄像头已关闭。"
+    "cameraPaused": "应用在后台时，摄像头已关闭。",
+    "newMessage": "新消息",
+    "notifications": "通知",
+    "notificationsHint": "使用其他应用时的消息和来电。Android 关闭 Veyvox 后将不再收到。",
+    "onUse": "首次使用时询问。",
+    "bluetooth": "蓝牙耳机",
+    "bluetoothHint": "用于在通话中使用蓝牙耳机。",
+    "blocked": "已在 Android 设置中屏蔽",
+    "allow": "允许",
+    "openSettings": "打开 Android 设置",
+    "test": "发送测试",
+    "testBody": "通知工作正常。",
+    "enable": "开启通知",
+    "later": "暂不",
+    "deniedBlocked": "Android 正在阻止 Veyvox 使用麦克风或摄像头。",
+    "deniedBusy": "Android 无法请求权限。请重试。"
   }
 }
