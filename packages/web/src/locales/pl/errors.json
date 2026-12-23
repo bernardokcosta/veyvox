@@ -262,5 +262,6 @@
   "game_already_installed": "Ta gra jest już zainstalowana.",
   "game_room_not_found": "Ten pokój gry już nie istnieje.",
   "game_voice_required": "Połącz się z tym kanałem głosowym przed dołączeniem do gry.",
-  "game_update_failed": "Nie udało się zaktualizować gry. Spróbuj ponownie."
+  "game_update_failed": "Nie udało się zaktualizować gry. Spróbuj ponownie.",
+  "channel_not_in_category": "Ten kanał nie należy do żadnej kategorii."
 }

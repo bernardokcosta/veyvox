@@ -420,7 +420,17 @@
     "removeUnheldShort": "Seule une personne ayant ces permissions peut la retirer",
     "aboveYouRole": "Ce rôle est de rang égal ou supérieur à ton rôle le plus élevé. Tu peux consulter sa dérogation, mais pas la modifier ou la retirer.",
     "aboveYouMember": "Ce membre est de rang égal ou supérieur au tien. Tu peux consulter sa dérogation, mais pas la modifier ou la retirer.",
-    "aboveYouShort": "Rang égal ou supérieur à ton rôle le plus élevé"
+    "aboveYouShort": "Rang égal ou supérieur à ton rôle le plus élevé",
+    "categorySync": {
+      "synced": "Synchronisé avec <strong>{{name}}</strong> : ce salon suit les permissions de la catégorie.",
+      "notSynced": "Non synchronisé avec <strong>{{name}}</strong> : ce salon a ses propres permissions.",
+      "syncNow": "Synchroniser",
+      "syncing": "Synchronisation…",
+      "saveFirst": "Enregistrez ou annulez d’abord vos modifications.",
+      "confirmTitle": "Synchroniser avec {{name}} ?",
+      "confirmDescription": "Les permissions propres à ce salon seront supprimées et il suivra de nouveau <strong>{{name}}</strong>. Les personnes autorisées par la catégorie pourraient voir le salon.",
+      "confirm": "Synchroniser"
+    }
   },
   "sidebar": {
     "directMessages": "Messages privés",

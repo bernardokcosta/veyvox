@@ -417,7 +417,17 @@
     "removeUnheldShort": "Hanya yang punya izin ini yang dapat menghapusnya",
     "aboveYouRole": "Peran ini pada atau di atas peran tertinggi Anda. Anda dapat melihat override-nya tetapi tidak mengubah atau menghapusnya.",
     "aboveYouMember": "Anggota ini pada atau di atas Anda. Anda dapat melihat override-nya tetapi tidak mengubah atau menghapusnya.",
-    "aboveYouShort": "Pada atau di atas peran tertinggi Anda"
+    "aboveYouShort": "Pada atau di atas peran tertinggi Anda",
+    "categorySync": {
+      "synced": "Tersinkron dengan <strong>{{name}}</strong>: saluran ini mengikuti izin kategori.",
+      "notSynced": "Tidak tersinkron dengan <strong>{{name}}</strong>: saluran ini memiliki izin sendiri.",
+      "syncNow": "Sinkronkan sekarang",
+      "syncing": "Menyinkronkan…",
+      "saveFirst": "Simpan atau buang perubahan Anda dahulu.",
+      "confirmTitle": "Sinkronkan dengan {{name}}?",
+      "confirmDescription": "Izin khusus saluran ini akan dihapus dan saluran akan kembali mengikuti <strong>{{name}}</strong>. Orang yang diizinkan kategori mungkin dapat melihat saluran ini.",
+      "confirm": "Sinkronkan"
+    }
   },
   "sidebar": {
     "directMessages": "Pesan Langsung",

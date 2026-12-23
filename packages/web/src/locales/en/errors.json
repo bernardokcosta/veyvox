@@ -263,5 +263,6 @@
   "game_already_installed": "That game is already installed.",
   "game_room_not_found": "That game room no longer exists.",
   "game_voice_required": "Connect to this voice channel before joining a game.",
-  "game_update_failed": "The game could not be updated. Try again."
+  "game_update_failed": "The game could not be updated. Try again.",
+  "channel_not_in_category": "This channel is not in a category."
 }

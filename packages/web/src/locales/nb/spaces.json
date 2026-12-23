@@ -417,7 +417,17 @@
     "removeUnheldShort": "Bare den med disse tillatelsene kan fjerne den",
     "aboveYouRole": "Denne rollen ligger på eller over din høyeste rolle. Du kan vise overstyringen dens, men ikke endre eller fjerne den.",
     "aboveYouMember": "Dette medlemmet ligger på eller over deg. Du kan vise overstyringen dens, men ikke endre eller fjerne den.",
-    "aboveYouShort": "På eller over din høyeste rolle"
+    "aboveYouShort": "På eller over din høyeste rolle",
+    "categorySync": {
+      "synced": "Synkronisert med <strong>{{name}}</strong>: denne kanalen følger kategoriens tillatelser.",
+      "notSynced": "Ikke synkronisert med <strong>{{name}}</strong>: denne kanalen har egne tillatelser.",
+      "syncNow": "Synkroniser nå",
+      "syncing": "Synkroniserer…",
+      "saveFirst": "Lagre eller forkast endringene dine først.",
+      "confirmTitle": "Synkronisere med {{name}}?",
+      "confirmDescription": "Kanalens egne tillatelser fjernes, og den følger <strong>{{name}}</strong> igjen. Personer som kategorien gir tilgang, kan få se kanalen.",
+      "confirm": "Synkroniser"
+    }
   },
   "sidebar": {
     "directMessages": "Direktemeldinger",

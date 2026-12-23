@@ -417,7 +417,17 @@
     "removeUnheldShort": "Yalnızca bu izinlere sahip biri kaldırabilir",
     "aboveYouRole": "Bu rol en yüksek rolünle aynı veya ondan üst sırada. Geçersiz kılmasını görüntüleyebilirsin ama değiştiremez veya kaldıramazsın.",
     "aboveYouMember": "Bu üye seninle aynı veya senden üst sırada. Geçersiz kılmasını görüntüleyebilirsin ama değiştiremez veya kaldıramazsın.",
-    "aboveYouShort": "En yüksek rolünle aynı veya ondan üst sırada"
+    "aboveYouShort": "En yüksek rolünle aynı veya ondan üst sırada",
+    "categorySync": {
+      "synced": "<strong>{{name}}</strong> ile eşitlendi: bu kanal kategorinin izinlerini izliyor.",
+      "notSynced": "<strong>{{name}}</strong> ile eşitlenmedi: bu kanalın kendi izinleri var.",
+      "syncNow": "Şimdi eşitle",
+      "syncing": "Eşitleniyor…",
+      "saveFirst": "Önce değişikliklerini kaydet veya sil.",
+      "confirmTitle": "{{name}} ile eşitlensin mi?",
+      "confirmDescription": "Bu kanalın kendi izinleri kaldırılacak ve yeniden <strong>{{name}}</strong> izinlerini izleyecek. Kategorinin izin verdiği kişiler kanalı görebilir.",
+      "confirm": "Eşitle"
+    }
   },
   "sidebar": {
     "directMessages": "Doğrudan mesajlar",

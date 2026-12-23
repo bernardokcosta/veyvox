@@ -262,5 +262,6 @@
   "game_already_installed": "Ce jeu est déjà installé.",
   "game_room_not_found": "Cette salle de jeu n’existe plus.",
   "game_voice_required": "Connectez-vous à ce salon vocal avant de rejoindre un jeu.",
-  "game_update_failed": "Le jeu n’a pas pu être mis à jour. Réessayez."
+  "game_update_failed": "Le jeu n’a pas pu être mis à jour. Réessayez.",
+  "channel_not_in_category": "Ce salon n’est dans aucune catégorie."
 }

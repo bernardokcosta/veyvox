@@ -262,5 +262,6 @@
   "game_already_installed": "Dieses Spiel ist bereits installiert.",
   "game_room_not_found": "Dieser Spielraum existiert nicht mehr.",
   "game_voice_required": "Verbinde dich mit diesem Sprachkanal, bevor du einem Spiel beitrittst.",
-  "game_update_failed": "Das Spiel konnte nicht aktualisiert werden. Versuche es erneut."
+  "game_update_failed": "Das Spiel konnte nicht aktualisiert werden. Versuche es erneut.",
+  "channel_not_in_category": "Dieser Kanal ist in keiner Kategorie."
 }

@@ -262,5 +262,6 @@
   "game_already_installed": "Det spelet är redan installerat.",
   "game_room_not_found": "Det spelrummet finns inte längre.",
   "game_voice_required": "Anslut till den här röstkanalen innan du går med i ett spel.",
-  "game_update_failed": "Spelet kunde inte uppdateras. Försök igen."
+  "game_update_failed": "Spelet kunde inte uppdateras. Försök igen.",
+  "channel_not_in_category": "Den här kanalen ligger inte i någon kategori."
 }

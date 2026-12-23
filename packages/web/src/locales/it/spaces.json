@@ -420,7 +420,17 @@
     "removeUnheldShort": "Solo chi possiede questi permessi può rimuoverla",
     "aboveYouRole": "Questo ruolo è pari o superiore al tuo ruolo più alto. Puoi vedere la sua deroga ma non modificarla né rimuoverla.",
     "aboveYouMember": "Questo membro è pari o superiore a te. Puoi vedere la sua deroga ma non modificarla né rimuoverla.",
-    "aboveYouShort": "Pari o superiore al tuo ruolo più alto"
+    "aboveYouShort": "Pari o superiore al tuo ruolo più alto",
+    "categorySync": {
+      "synced": "Sincronizzato con <strong>{{name}}</strong>: questo canale segue i permessi della categoria.",
+      "notSynced": "Non sincronizzato con <strong>{{name}}</strong>: questo canale ha permessi propri.",
+      "syncNow": "Sincronizza ora",
+      "syncing": "Sincronizzazione…",
+      "saveFirst": "Prima salva o annulla le modifiche.",
+      "confirmTitle": "Sincronizzare con {{name}}?",
+      "confirmDescription": "I permessi propri di questo canale verranno rimossi e tornerà a seguire <strong>{{name}}</strong>. Le persone ammesse dalla categoria potrebbero vedere il canale.",
+      "confirm": "Sincronizza"
+    }
   },
   "sidebar": {
     "directMessages": "Messaggi diretti",

@@ -262,5 +262,6 @@
   "game_already_installed": "هذه اللعبة مثبتة بالفعل.",
   "game_room_not_found": "غرفة اللعبة هذه لم تعد موجودة.",
   "game_voice_required": "اتصل بهذه القناة الصوتية قبل الانضمام إلى لعبة.",
-  "game_update_failed": "تعذر تحديث اللعبة. حاول مرة أخرى."
+  "game_update_failed": "تعذر تحديث اللعبة. حاول مرة أخرى.",
+  "channel_not_in_category": "هذه القناة ليست في أي فئة."
 }

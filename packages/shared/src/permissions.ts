@@ -324,3 +324,67 @@ export function overrideVersion(row: { allow: string; deny: string } | null | un
   if (!row) return NO_OVERRIDE_VERSION;
   return fnv1a64(`override:${canonicalPermissionString(row.allow)}:${canonicalPermissionString(row.deny)}`);
 }
+
+// ─── Category Sync ──────────────────────────────────────────────────────────
+// A channel in a category takes the category's overrides live and applies its
+// own on top. It is "synced" while its own overrides change nothing: it has
+// none, or they repeat the category's. The client shows that state and
+// `POST /channels/:id/overrides/sync` restores it. See
+// docs/systems/permissions.md, "Channels synced with their category".
+
+/** An override row as the sync reads it: its target and its bits. */
+export interface OverrideSetRow {
+  targetType: string;
+  targetId: string;
+  allow: string;
+  deny: string;
+}
+
+/**
+ * The overrides of one channel or category as the sync compares them: keyed
+ * by `targetType:targetId`, bits in canonical form (`canonicalPermissionString`).
+ * A row that sets no bit has no effect on any check, so it is left out.
+ */
+export function canonicalOverrideSet(rows: readonly OverrideSetRow[]): Map<string, { allow: string; deny: string }> {
+  const set = new Map<string, { allow: string; deny: string }>();
+  for (const row of rows) {
+    const allow = canonicalPermissionString(row.allow);
+    const deny = canonicalPermissionString(row.deny);
+    if (allow === '0' && deny === '0') continue;
+    set.set(`${row.targetType}:${row.targetId}`, { allow, deny });
+  }
+  return set;
+}
+
+/**
+ * The targets (`targetType:targetId`) whose channel override says something
+ * the category's does not. A target the channel leaves out takes the
+ * category's bits, so it is no difference.
+ */
+export function targetsDifferingFromCategory(channelRows: readonly OverrideSetRow[], categoryRows: readonly OverrideSetRow[]): string[] {
+  const category = canonicalOverrideSet(categoryRows);
+  return [...canonicalOverrideSet(channelRows)]
+    .filter(([key, bits]) => {
+      const inherited = category.get(key);
+      return !inherited || inherited.allow !== bits.allow || inherited.deny !== bits.deny;
+    })
+    .map(([key]) => key);
+}
+
+/** Whether a channel is synced with its category: its own overrides change nothing. */
+export function followsCategory(channelRows: readonly OverrideSetRow[], categoryRows: readonly OverrideSetRow[]): boolean {
+  return targetsDifferingFromCategory(channelRows, categoryRows).length === 0;
+}
+
+/**
+ * The version of all the overrides of one channel, as
+ * `POST /channels/:id/overrides/sync` compares `version` with it: derived
+ * from `canonicalOverrideSet`, in target order, so equal sets always give the
+ * same version whatever order the rows were listed in.
+ */
+export function overrideSetVersion(rows: readonly OverrideSetRow[]): string {
+  const lines = [...canonicalOverrideSet(rows)]
+    .map(([key, bits]) => `${key}=${bits.allow}/${bits.deny}`)
+    .sort();
+  return fnv1a64(`overrides:${lines.join(';')}`);
+}

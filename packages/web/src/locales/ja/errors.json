@@ -262,5 +262,6 @@
   "game_already_installed": "そのゲームはすでにインストールされています。",
   "game_room_not_found": "そのゲームルームは存在しません。",
   "game_voice_required": "ゲームに参加する前にこのボイスチャンネルに接続してください。",
-  "game_update_failed": "ゲームを更新できませんでした。もう一度お試しください。"
+  "game_update_failed": "ゲームを更新できませんでした。もう一度お試しください。",
+  "channel_not_in_category": "このチャンネルはどのカテゴリにも属していません。"
 }

@@ -420,7 +420,17 @@
     "removeUnheldShort": "Solo alguien con estos permisos puede quitarla",
     "aboveYouRole": "Este rol tiene un rango igual o superior al de tu rol más alto. Puedes ver su excepción, pero no cambiarla ni quitarla.",
     "aboveYouMember": "Este miembro tiene un rango igual o superior al tuyo. Puedes ver su excepción, pero no cambiarla ni quitarla.",
-    "aboveYouShort": "Rango igual o superior al de tu rol más alto"
+    "aboveYouShort": "Rango igual o superior al de tu rol más alto",
+    "categorySync": {
+      "synced": "Sincronizado con <strong>{{name}}</strong>: este canal sigue los permisos de la categoría.",
+      "notSynced": "No sincronizado con <strong>{{name}}</strong>: este canal tiene permisos propios.",
+      "syncNow": "Sincronizar ahora",
+      "syncing": "Sincronizando…",
+      "saveFirst": "Guarda o descarta primero tus cambios.",
+      "confirmTitle": "¿Sincronizar con {{name}}?",
+      "confirmDescription": "Se quitarán los permisos propios de este canal y volverá a seguir a <strong>{{name}}</strong>. Las personas a las que la categoría da acceso podrían ver el canal.",
+      "confirm": "Sincronizar"
+    }
   },
   "sidebar": {
     "directMessages": "Mensajes directos",

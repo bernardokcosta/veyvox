@@ -417,7 +417,17 @@
     "removeUnheldShort": "Endast den med dessa behörigheter kan ta bort den",
     "aboveYouRole": "Denna roll ligger på eller över din högsta roll. Du kan visa dess överskridning men inte ändra eller ta bort den.",
     "aboveYouMember": "Denna medlem ligger på eller över dig. Du kan visa dess överskridning men inte ändra eller ta bort den.",
-    "aboveYouShort": "På eller över din högsta roll"
+    "aboveYouShort": "På eller över din högsta roll",
+    "categorySync": {
+      "synced": "Synkad med <strong>{{name}}</strong>: kanalen följer kategorins behörigheter.",
+      "notSynced": "Inte synkad med <strong>{{name}}</strong>: kanalen har egna behörigheter.",
+      "syncNow": "Synka nu",
+      "syncing": "Synkar…",
+      "saveFirst": "Spara eller släng dina ändringar först.",
+      "confirmTitle": "Synka med {{name}}?",
+      "confirmDescription": "Kanalens egna behörigheter tas bort och den följer <strong>{{name}}</strong> igen. Personer som kategorin ger åtkomst kan få se kanalen.",
+      "confirm": "Synka"
+    }
   },
   "sidebar": {
     "directMessages": "Direktmeddelanden",

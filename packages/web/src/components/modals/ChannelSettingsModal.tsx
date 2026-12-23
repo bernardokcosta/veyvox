@@ -5,10 +5,12 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useUIStore } from '../../stores/uiStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useAuthStore } from '../../stores/authStore';
-import { PermissionBits, hasPermissionBit, isHiddenFromEveryone } from '../../utils/permissions';
+import { PermissionBits, hasPermissionBit, isHiddenFromEveryone, followsCategory, overrideSetVersion } from '../../utils/permissions';
 import { InlineNameEditor } from '../ui/InlineNameEditor';
 import { PermissionsEditor } from '../ui/PermissionsEditor';
 import type { PermissionDef } from '../ui/OverrideEntry';
+import type { CategorySync } from '../ui/CategorySyncNote';
+import { api } from '../../api/client';
 import { describeError } from '../../i18n/errors';
 import { useEntityOverrides } from '../../hooks/useEntityOverrides';
 import { PrivacySetting } from './PrivacySetting';
@@ -165,6 +167,7 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
   const closeModal = useUIStore((s) => s.closeModal);
   const currentSpaceId = useSpaceStore((s) => s.currentSpaceId);
   const channels = useSpaceStore((s) => s.channels);
+  const categories = useSpaceStore((s) => s.categories);
   const spacePermissions = useSpaceStore((s) => s.spacePermissions);
   const channelPermissions = useSpaceStore((s) => s.channelPermissions);
 
@@ -196,6 +199,12 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
   const isPrivate = currentSpaceId ? isHiddenFromEveryone(entityOverrides.overrides, currentSpaceId) : false;
   const isFetching = !entityOverrides.loaded;
   const shownError = error || entityOverrides.error;
+
+  // A channel in a category is synced with it while its own overrides change
+  // nothing (permissions.md, "Channels synced with their category"). The note
+  // shows only once both lists have loaded.
+  const category = channel?.categoryId ? categories.find((c) => c.id === channel.categoryId) : undefined;
+  const categoryOverrides = useEntityOverrides('category', isOpen ? category?.id : undefined, canManageRoles);
 
   if (!isOpen || !channel || !channelId || !currentSpaceId) return null;
 
@@ -258,6 +267,21 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
     }
   };
 
+  const syncWithCategory = async (): Promise<void> => {
+    if (!current()) return;
+    try {
+      await api.channels.syncOverrides(channelId, overrideSetVersion(entityOverrides.overrides));
+    } finally {
+      // Landed or refused (a conflict included), both lists are read again
+      // so the note and the rows show what the server holds now.
+      await Promise.all([entityOverrides.reload(), categoryOverrides.reload()]);
+    }
+  };
+  const bothListed = entityOverrides.loaded && categoryOverrides.loaded && !entityOverrides.error && !categoryOverrides.error;
+  const categorySync: CategorySync | undefined = category && bothListed
+    ? { categoryName: category.name, synced: followsCategory(entityOverrides.overrides, categoryOverrides.overrides), sync: syncWithCategory }
+    : undefined;
+
   const showTabs = canManageRoles;
 
   const tabClass = (target: typeof tab) =>
@@ -316,6 +340,7 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
                   deleteOverride={entityOverrides.remove}
                   onSaved={entityOverrides.reload}
                   unhideNote={t('spaces:channel.settings.private.unhideOnSave')}
+                  categorySync={categorySync}
                 />
               )}
             </div>

@@ -262,5 +262,6 @@
   "game_already_installed": "Det spillet er allerede installert.",
   "game_room_not_found": "Det spillrommet finnes ikke lenger.",
   "game_voice_required": "Koble til denne talekanalen før du blir med i et spill.",
-  "game_update_failed": "Spillet kunne ikke oppdateres. Prøv igjen."
+  "game_update_failed": "Spillet kunne ikke oppdateres. Prøv igjen.",
+  "channel_not_in_category": "Denne kanalen er ikke i noen kategori."
 }

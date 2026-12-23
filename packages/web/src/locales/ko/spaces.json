@@ -414,7 +414,17 @@
     "removeUnheldShort": "이 권한 가진 사람만 삭제 가능",
     "aboveYouRole": "이 역할은 최고 역할 이상. 재정의는 볼 수 있으나 변경·삭제 불가.",
     "aboveYouMember": "이 멤버는 당신 이상. 재정의는 볼 수 있으나 변경·삭제 불가.",
-    "aboveYouShort": "최고 역할 이상"
+    "aboveYouShort": "최고 역할 이상",
+    "categorySync": {
+      "synced": "<strong>{{name}}</strong>와(과) 동기화됨: 이 채널은 카테고리의 권한을 따릅니다.",
+      "notSynced": "<strong>{{name}}</strong>와(과) 동기화되지 않음: 이 채널에는 자체 권한이 있습니다.",
+      "syncNow": "지금 동기화",
+      "syncing": "동기화 중…",
+      "saveFirst": "먼저 변경 사항을 저장하거나 취소하세요.",
+      "confirmTitle": "{{name}}와(과) 동기화할까요?",
+      "confirmDescription": "이 채널의 자체 권한이 제거되고 다시 <strong>{{name}}</strong>을(를) 따릅니다. 카테고리에서 허용된 사람이 채널을 볼 수 있게 될 수 있습니다.",
+      "confirm": "동기화"
+    }
   },
   "sidebar": {
     "directMessages": "다이렉트 메시지",

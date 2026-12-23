@@ -262,5 +262,6 @@
   "game_already_installed": "该游戏已安装。",
   "game_room_not_found": "该游戏房间已不存在。",
   "game_voice_required": "加入游戏前请先连接到此语音频道。",
-  "game_update_failed": "无法更新游戏，请重试。"
+  "game_update_failed": "无法更新游戏，请重试。",
+  "channel_not_in_category": "该频道不在任何分类中。"
 }

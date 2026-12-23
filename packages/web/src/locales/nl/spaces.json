@@ -417,7 +417,17 @@
     "removeUnheldShort": "Alleen wie deze permissies heeft kan hem verwijderen",
     "aboveYouRole": "Deze rol staat op of boven je hoogste rol. Je kunt zijn override bekijken maar niet wijzigen of verwijderen.",
     "aboveYouMember": "Dit lid staat op of boven jou. Je kunt zijn override bekijken maar niet wijzigen of verwijderen.",
-    "aboveYouShort": "Op of boven je hoogste rol"
+    "aboveYouShort": "Op of boven je hoogste rol",
+    "categorySync": {
+      "synced": "Gesynchroniseerd met <strong>{{name}}</strong>: dit kanaal volgt de rechten van de categorie.",
+      "notSynced": "Niet gesynchroniseerd met <strong>{{name}}</strong>: dit kanaal heeft eigen rechten.",
+      "syncNow": "Nu synchroniseren",
+      "syncing": "Synchroniseren…",
+      "saveFirst": "Sla eerst je wijzigingen op of verwerp ze.",
+      "confirmTitle": "Synchroniseren met {{name}}?",
+      "confirmDescription": "De eigen rechten van dit kanaal worden verwijderd en het volgt weer <strong>{{name}}</strong>. Mensen die de categorie toelaat, kunnen het kanaal mogelijk zien.",
+      "confirm": "Synchroniseren"
+    }
   },
   "sidebar": {
     "directMessages": "Privéberichten",

@@ -262,5 +262,6 @@
   "game_already_installed": "해당 게임은 이미 설치되어 있습니다.",
   "game_room_not_found": "해당 게임 방은 더 이상 존재하지 않습니다.",
   "game_voice_required": "게임에 참여하기 전에 이 음성 채널에 연결하세요.",
-  "game_update_failed": "게임을 업데이트할 수 없습니다. 다시 시도해 주세요."
+  "game_update_failed": "게임을 업데이트할 수 없습니다. 다시 시도해 주세요.",
+  "channel_not_in_category": "이 채널은 카테고리에 속해 있지 않습니다."
 }

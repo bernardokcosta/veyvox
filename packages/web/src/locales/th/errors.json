@@ -262,5 +262,6 @@
   "game_already_installed": "ติดตั้งเกมนั้นไว้แล้ว",
   "game_room_not_found": "ไม่มีห้องเกมนั้นแล้ว",
   "game_voice_required": "เชื่อมต่อกับช่องเสียงนี้ก่อนเข้าร่วมเกม",
-  "game_update_failed": "ไม่สามารถอัปเดตเกมได้ ลองอีกครั้ง"
+  "game_update_failed": "ไม่สามารถอัปเดตเกมได้ ลองอีกครั้ง",
+  "channel_not_in_category": "ช่องนี้ไม่ได้อยู่ในหมวดหมู่ใด"
 }

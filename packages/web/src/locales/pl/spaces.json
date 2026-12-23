@@ -423,7 +423,17 @@
     "removeUnheldShort": "Usunąć może tylko ktoś z tymi uprawnieniami",
     "aboveYouRole": "Ta rola jest na poziomie Twojej najwyższej lub wyżej. Możesz obejrzeć jej nadpisanie, ale nie zmienić ani usunąć.",
     "aboveYouMember": "Ten członek jest na Twoim poziomie lub wyżej. Możesz obejrzeć jego nadpisanie, ale nie zmienić ani usunąć.",
-    "aboveYouShort": "Na poziomie Twojej najwyższej roli lub wyżej"
+    "aboveYouShort": "Na poziomie Twojej najwyższej roli lub wyżej",
+    "categorySync": {
+      "synced": "Zsynchronizowano z <strong>{{name}}</strong>: ten kanał korzysta z uprawnień kategorii.",
+      "notSynced": "Niezsynchronizowano z <strong>{{name}}</strong>: ten kanał ma własne uprawnienia.",
+      "syncNow": "Synchronizuj teraz",
+      "syncing": "Synchronizowanie…",
+      "saveFirst": "Najpierw zapisz lub odrzuć zmiany.",
+      "confirmTitle": "Zsynchronizować z {{name}}?",
+      "confirmDescription": "Własne uprawnienia tego kanału zostaną usunięte i znów będzie on korzystać z uprawnień <strong>{{name}}</strong>. Kanał mogą zobaczyć osoby, którym pozwala na to kategoria.",
+      "confirm": "Synchronizuj"
+    }
   },
   "sidebar": {
     "directMessages": "Wiadomości bezpośrednie",

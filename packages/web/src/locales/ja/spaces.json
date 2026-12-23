@@ -414,7 +414,17 @@
     "removeUnheldShort": "持つ者のみ削除可能",
     "aboveYouRole": "このロールは最高ロール以上。表示は可能だが変更・削除不可。",
     "aboveYouMember": "このメンバーはあなた以上。表示は可能だが変更・削除不可。",
-    "aboveYouShort": "最高ロール以上"
+    "aboveYouShort": "最高ロール以上",
+    "categorySync": {
+      "synced": "<strong>{{name}}</strong> と同期中: このチャンネルはカテゴリの権限に従います。",
+      "notSynced": "<strong>{{name}}</strong> と同期していません: このチャンネルには独自の権限があります。",
+      "syncNow": "今すぐ同期",
+      "syncing": "同期中…",
+      "saveFirst": "先に変更を保存するか破棄してください。",
+      "confirmTitle": "{{name}} と同期しますか？",
+      "confirmDescription": "このチャンネル独自の権限は削除され、再び <strong>{{name}}</strong> に従います。カテゴリで許可されている人にチャンネルが見えるようになる場合があります。",
+      "confirm": "同期"
+    }
   },
   "sidebar": {
     "directMessages": "ダイレクトメッセージ",

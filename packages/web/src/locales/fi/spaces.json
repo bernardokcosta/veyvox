@@ -417,7 +417,17 @@
     "removeUnheldShort": "Vain se jolla nämä luvat on, voi poistaa sen",
     "aboveYouRole": "Tämä rooli on korkeimmallasi tai ylempänä. Voit tarkastella sen ohitusta muttet muuttaa tai poistaa sitä.",
     "aboveYouMember": "Tämä jäsen on tasollasi tai ylempänä. Voit tarkastella sen ohitusta muttet muuttaa tai poistaa sitä.",
-    "aboveYouShort": "Korkeimmalla roolillasi tai ylempänä"
+    "aboveYouShort": "Korkeimmalla roolillasi tai ylempänä",
+    "categorySync": {
+      "synced": "Synkronoitu kategorian <strong>{{name}}</strong> kanssa: kanava noudattaa kategorian oikeuksia.",
+      "notSynced": "Ei synkronoitu kategorian <strong>{{name}}</strong> kanssa: kanavalla on omat oikeutensa.",
+      "syncNow": "Synkronoi nyt",
+      "syncing": "Synkronoidaan…",
+      "saveFirst": "Tallenna tai hylkää ensin muutoksesi.",
+      "confirmTitle": "Synkronoidaanko kategorian {{name}} kanssa?",
+      "confirmDescription": "Kanavan omat oikeudet poistetaan ja se noudattaa taas kategoriaa <strong>{{name}}</strong>. Ne, joille kategoria antaa pääsyn, voivat nähdä kanavan.",
+      "confirm": "Synkronoi"
+    }
   },
   "sidebar": {
     "directMessages": "Suorat viestit",

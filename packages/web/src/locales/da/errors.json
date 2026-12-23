@@ -262,5 +262,6 @@
   "game_already_installed": "Det spil er allerede installeret.",
   "game_room_not_found": "Det spilrum findes ikke længere.",
   "game_voice_required": "Forbind til denne talekanal, før du deltager i et spil.",
-  "game_update_failed": "Spillet kunne ikke opdateres. Prøv igen."
+  "game_update_failed": "Spillet kunne ikke opdateres. Prøv igen.",
+  "channel_not_in_category": "Denne kanal er ikke i en kategori."
 }

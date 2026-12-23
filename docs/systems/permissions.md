@@ -224,6 +224,54 @@ views.
 
 ---
 
+## Channels synced with their category
+
+A channel in a category takes the category's overrides live: the resolution
+applies the category's bits and then the channel's own within each tier
+(above). The channel is **synced** while its own overrides change nothing,
+which is when it has none or they only repeat the category's. A new channel
+starts with none, so it starts synced and follows every later change to the
+category. Nothing is stored for the state: it is read from the two override
+lists.
+
+The category's rows are never copied onto a channel. A copy would win over
+the category from then on, so someone who later lost access to the category
+would keep it in the channel.
+
+**The rule** is written once, in `packages/shared/src/permissions.ts`:
+
+| Function | Purpose |
+|----------|---------|
+| `canonicalOverrideSet(rows)` | The rows keyed by `targetType:targetId`, bits in canonical form; a row that sets no bit is left out |
+| `targetsDifferingFromCategory(channelRows, categoryRows)` | The targets whose channel override says something the category's does not |
+| `followsCategory(channelRows, categoryRows)` | The synced state: no target differs |
+| `overrideSetVersion(rows)` | The version of a channel's whole override list, for the sync's conflict check |
+
+**Syncing.** `POST /channels/:id/overrides/sync { version }` drops every
+override of the channel. It is an override edit and is checked as one:
+
+| Check | Refusal |
+|-------|---------|
+| `MANAGE_ROLES` space-wide (`viewerReadsPermissionData`) | `403 missing_permission` |
+| the channel is in a category | `400 channel_not_in_category` |
+| `version` is `overrideSetVersion` of the channel's overrides now | `409 overrides_conflict`; a missing or empty one `400 validation_failed` |
+| each row that differs from the category's: role hierarchy, then the held-bits rule, as the override `DELETE` checks it | `403 role_hierarchy`, `403 cannot_change_unowned_permissions` |
+
+On success the route sends `channel_updated` / `channel_deleted` per member
+as any override write does (`broadcastOverrideChange`), re-checks voice
+permissions, and answers `{ success, version }`.
+
+**Client.** The channel settings dialog lists the category's overrides next
+to the channel's (`useEntityOverrides('category', …)`) and passes
+`categorySync` to `ui/PermissionsEditor.tsx`, which shows
+`ui/CategorySyncNote.tsx` above the rows once both lists have loaded. The
+**Sync now** button is disabled while the editor holds staged changes and asks
+for confirmation, because a private channel may become visible to the people
+its category lets in. Landed or refused, both lists are read again; a refusal
+shows where a save's would.
+
+---
+
 ## Role hierarchy
 
 A role's `position` ranks it: higher is more senior. `@everyone` (id = space

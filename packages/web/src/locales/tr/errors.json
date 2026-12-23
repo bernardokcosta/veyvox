@@ -262,5 +262,6 @@
   "game_already_installed": "Bu oyun zaten yüklü.",
   "game_room_not_found": "Bu oyun odası artık mevcut değil.",
   "game_voice_required": "Bir oyuna katılmadan önce bu ses kanalına bağlanın.",
-  "game_update_failed": "Oyun güncellenemedi. Tekrar deneyin."
+  "game_update_failed": "Oyun güncellenemedi. Tekrar deneyin.",
+  "channel_not_in_category": "Bu kanal bir kategoride değil."
 }

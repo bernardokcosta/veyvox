@@ -420,7 +420,17 @@
     "removeUnheldShort": "Doar cineva cu aceste permisiuni o poate elimina",
     "aboveYouRole": "Acest rol are rang egal sau mai înalt decât rolul tău cel mai înalt. Îi poți vedea suprascrierea, dar nu o poți modifica sau elimina.",
     "aboveYouMember": "Acest membru are rang egal sau mai înalt decât tine. Îi poți vedea suprascrierea, dar nu o poți modifica sau elimina.",
-    "aboveYouShort": "Rang egal sau mai înalt decât rolul tău cel mai înalt"
+    "aboveYouShort": "Rang egal sau mai înalt decât rolul tău cel mai înalt",
+    "categorySync": {
+      "synced": "Sincronizat cu <strong>{{name}}</strong>: acest canal urmează permisiunile categoriei.",
+      "notSynced": "Nesincronizat cu <strong>{{name}}</strong>: acest canal are permisiuni proprii.",
+      "syncNow": "Sincronizează acum",
+      "syncing": "Se sincronizează…",
+      "saveFirst": "Mai întâi salvează sau renunță la modificări.",
+      "confirmTitle": "Sincronizezi cu {{name}}?",
+      "confirmDescription": "Permisiunile proprii ale acestui canal vor fi eliminate și va urma din nou <strong>{{name}}</strong>. Persoanele cărora categoria le permite accesul ar putea vedea canalul.",
+      "confirm": "Sincronizează"
+    }
   },
   "sidebar": {
     "directMessages": "Mesaje directe",

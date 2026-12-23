@@ -262,5 +262,6 @@
   "game_already_installed": "Acest joc este deja instalat.",
   "game_room_not_found": "Această cameră de joc nu mai există.",
   "game_voice_required": "Conectează-te la acest canal vocal înainte de a intra într-un joc.",
-  "game_update_failed": "Jocul nu a putut fi actualizat. Încearcă din nou."
+  "game_update_failed": "Jocul nu a putut fi actualizat. Încearcă din nou.",
+  "channel_not_in_category": "Acest canal nu se află într-o categorie."
 }

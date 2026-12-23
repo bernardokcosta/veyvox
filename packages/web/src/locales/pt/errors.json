@@ -263,5 +263,6 @@
   "game_already_installed": "Esse jogo já está instalado.",
   "game_room_not_found": "Essa sala de jogo não existe mais.",
   "game_voice_required": "Conecte-se a este canal de voz antes de entrar em um jogo.",
-  "game_update_failed": "Não foi possível atualizar o jogo. Tente novamente."
+  "game_update_failed": "Não foi possível atualizar o jogo. Tente novamente.",
+  "channel_not_in_category": "Este canal não está em nenhuma categoria."
 }

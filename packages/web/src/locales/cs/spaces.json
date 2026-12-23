@@ -423,7 +423,17 @@
     "removeUnheldShort": "Odebrat smí jen ten, kdo tato oprávnění má",
     "aboveYouRole": "Tato role je na úrovni tvé nejvyšší či výše. Její přepsání si smíš prohlédnout, ale ne změnit či odebrat.",
     "aboveYouMember": "Tento člen je na tvé úrovni či výše. Jeho přepsání si smíš prohlédnout, ale ne změnit či odebrat.",
-    "aboveYouShort": "Na úrovni tvé nejvyšší role či výše"
+    "aboveYouShort": "Na úrovni tvé nejvyšší role či výše",
+    "categorySync": {
+      "synced": "Synchronizováno s kategorií <strong>{{name}}</strong>: tento kanál se řídí jejími oprávněními.",
+      "notSynced": "Nesynchronizováno s kategorií <strong>{{name}}</strong>: tento kanál má vlastní oprávnění.",
+      "syncNow": "Synchronizovat",
+      "syncing": "Synchronizuje se…",
+      "saveFirst": "Nejprve ulož nebo zahoď své změny.",
+      "confirmTitle": "Synchronizovat s kategorií {{name}}?",
+      "confirmDescription": "Vlastní oprávnění tohoto kanálu budou odstraněna a kanál se bude znovu řídit kategorií <strong>{{name}}</strong>. Kanál mohou nově vidět lidé, kterým to kategorie povoluje.",
+      "confirm": "Synchronizovat"
+    }
   },
   "sidebar": {
     "directMessages": "Přímé zprávy",

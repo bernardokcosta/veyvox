@@ -248,6 +248,7 @@ export const ERROR_CODES = [
   'camera_default_not_allowed',
   'category_not_in_space',
   'channel_not_in_space',
+  'channel_not_in_category',
   'position_invalid',
   'override_target_invalid',
   'override_target_required',

@@ -417,7 +417,17 @@
     "removeUnheldShort": "Nur wer diese Berechtigungen hat, kann diese Überschreibung entfernen",
     "aboveYouRole": "Diese Rolle steht auf oder über deiner höchsten Rolle. Du kannst ihre Überschreibung ansehen, aber nicht ändern oder entfernen.",
     "aboveYouMember": "Dieses Mitglied steht auf deiner Stufe oder darüber. Du kannst die Überschreibung ansehen, aber nicht ändern oder entfernen.",
-    "aboveYouShort": "Steht auf oder über deiner höchsten Rolle"
+    "aboveYouShort": "Steht auf oder über deiner höchsten Rolle",
+    "categorySync": {
+      "synced": "Mit <strong>{{name}}</strong> synchronisiert: Dieser Kanal folgt den Berechtigungen der Kategorie.",
+      "notSynced": "Nicht mit <strong>{{name}}</strong> synchronisiert: Dieser Kanal hat eigene Berechtigungen.",
+      "syncNow": "Jetzt synchronisieren",
+      "syncing": "Wird synchronisiert…",
+      "saveFirst": "Speichere oder verwirf zuerst deine Änderungen.",
+      "confirmTitle": "Mit {{name}} synchronisieren?",
+      "confirmDescription": "Die eigenen Berechtigungen dieses Kanals werden entfernt und er folgt wieder <strong>{{name}}</strong>. Personen, denen die Kategorie Zugriff gibt, können den Kanal möglicherweise sehen.",
+      "confirm": "Synchronisieren"
+    }
   },
   "sidebar": {
     "directMessages": "Direktnachrichten",

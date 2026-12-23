@@ -417,7 +417,17 @@
     "removeUnheldShort": "Chỉ người có các quyền này mới xóa được",
     "aboveYouRole": "Vai trò này ở hoặc trên vai trò cao nhất của bạn. Bạn xem được ghi đè của nó nhưng không đổi hay xóa được.",
     "aboveYouMember": "Thành viên này ở hoặc trên bạn. Bạn xem được ghi đè của họ nhưng không đổi hay xóa được.",
-    "aboveYouShort": "Ở hoặc trên vai trò cao nhất của bạn"
+    "aboveYouShort": "Ở hoặc trên vai trò cao nhất của bạn",
+    "categorySync": {
+      "synced": "Đã đồng bộ với <strong>{{name}}</strong>: kênh này dùng quyền của danh mục.",
+      "notSynced": "Chưa đồng bộ với <strong>{{name}}</strong>: kênh này có quyền riêng.",
+      "syncNow": "Đồng bộ ngay",
+      "syncing": "Đang đồng bộ…",
+      "saveFirst": "Hãy lưu hoặc hủy các thay đổi trước.",
+      "confirmTitle": "Đồng bộ với {{name}}?",
+      "confirmDescription": "Quyền riêng của kênh này sẽ bị xóa và kênh sẽ dùng lại quyền của <strong>{{name}}</strong>. Những người được danh mục cho phép có thể nhìn thấy kênh.",
+      "confirm": "Đồng bộ"
+    }
   },
   "sidebar": {
     "directMessages": "Tin nhắn trực tiếp",

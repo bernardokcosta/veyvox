@@ -262,5 +262,6 @@
   "game_already_installed": "Permainan tersebut sudah terpasang.",
   "game_room_not_found": "Ruang permainan tersebut sudah tidak ada.",
   "game_voice_required": "Hubungkan ke saluran suara ini sebelum bergabung ke permainan.",
-  "game_update_failed": "Permainan tidak dapat diperbarui. Coba lagi."
+  "game_update_failed": "Permainan tidak dapat diperbarui. Coba lagi.",
+  "channel_not_in_category": "Saluran ini tidak berada dalam kategori."
 }

@@ -12,6 +12,8 @@ import {
   isHiddenFromEveryone,
   idsHiddenFromEveryone,
   overrideVersion,
+  overrideSetVersion,
+  targetsDifferingFromCategory,
   type HeldBitsRefusal,
   type OverrideBits,
 } from '@veyvox/shared/src/permissions.js';
@@ -234,6 +236,30 @@ function parseExpectedVersion(value: unknown): { expected: string | undefined } 
  */
 function isStaleOverrideWrite(stored: { allow: string; deny: string } | undefined, expected: string | undefined): boolean {
   return expected !== undefined && overrideVersion(stored) !== expected;
+}
+
+/**
+ * Why `actorId` may not drop a channel's own overrides so it follows its
+ * category again, or null when they may. Each row that says something the
+ * category's does not is checked as the override `DELETE` checks it: role
+ * hierarchy first, then the held-bits rule. A row that repeats the category's
+ * is not checked, as dropping it changes no one's permissions.
+ */
+function categorySyncRefusal(
+  actorId: string,
+  spaceId: string,
+  channelRows: readonly (typeof schema.channelOverrides.$inferSelect)[],
+  categoryRows: readonly (typeof schema.categoryOverrides.$inferSelect)[],
+): { status: 400 | 403; code: 'role_not_in_space' | 'role_hierarchy' | HeldBitsRefusal } | null {
+  const differing = new Set(targetsDifferingFromCategory(channelRows, categoryRows));
+  for (const row of channelRows) {
+    if (!differing.has(`${row.targetType}:${row.targetId}`)) continue;
+    const targetRefusal = overrideTargetRefusal(actorId, spaceId, row.targetType, row.targetId, 'delete');
+    if (targetRefusal) return targetRefusal;
+    const heldRefusal = overrideWriteRefusal(actorId, spaceId, row, null);
+    if (heldRefusal) return { status: 403, code: heldRefusal };
+  }
+  return null;
 }
 
 export async function channelRoutes(app: FastifyInstance): Promise<void> {
@@ -695,6 +721,59 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       success: true,
       version: overrideVersion({ allow: permissionsToString(bits.allow), deny: permissionsToString(bits.deny) }),
     });
+  });
+
+  // POST /api/channels/:id/overrides/sync - Drop a channel's own overrides so it follows its category
+  app.post<{ Params: { id: string }; Body: { version?: unknown } | undefined }>('/api/channels/:id/overrides/sync', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const { id } = request.params;
+    const version = request.body?.version;
+    const db = getDb();
+
+    if (typeof version !== 'string' || version.length === 0) {
+      return sendError(reply, 400, 'validation_failed');
+    }
+
+    const channel = db.select().from(schema.channels).where(eq(schema.channels.id, id)).get();
+    if (!channel) {
+      return sendError(reply, 404, 'channel_not_found');
+    }
+
+    // The same rule as the override reads and writes (utils/permissionDataView.ts).
+    if (!viewerReadsPermissionData(computePermissions(request.userId, channel.spaceId))) {
+      return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_ROLES' });
+    }
+
+    if (!channel.categoryId) {
+      return sendError(reply, 400, 'channel_not_in_category');
+    }
+
+    const channelRows = db.select().from(schema.channelOverrides)
+      .where(eq(schema.channelOverrides.channelId, id))
+      .all();
+    // Concurrent edits: the sync drops the overrides the editor saw, never an
+    // edit made since (permissions.md, "Concurrent edits").
+    if (overrideSetVersion(channelRows) !== version) {
+      return sendError(reply, 409, 'overrides_conflict');
+    }
+
+    const categoryRows = db.select().from(schema.categoryOverrides)
+      .where(eq(schema.categoryOverrides.categoryId, channel.categoryId))
+      .all();
+    const refusal = categorySyncRefusal(request.userId, channel.spaceId, channelRows, categoryRows);
+    if (refusal) {
+      return sendError(reply, refusal.status, refusal.code);
+    }
+
+    // The checks above and the delete run with no await between them on the
+    // synchronous driver.
+    db.delete(schema.channelOverrides).where(eq(schema.channelOverrides.channelId, id)).run();
+
+    broadcastOverrideChange(channel.spaceId, id);
+    checkVoicePermissions(channel.spaceId);
+
+    return reply.code(200).send({ success: true, version: overrideSetVersion([]) });
   });
 
   // DELETE /api/channels/:id/overrides/:targetType/:targetId - Remove a channel override
