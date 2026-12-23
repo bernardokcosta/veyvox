@@ -232,6 +232,17 @@ A system row's `userId` is the member who acted (the poker). `userWrittenMessage
 
 Indexes: `idx_messages_channel_id` (channelId); `idx_messages_user_id` (userId); `idx_messages_channel_unread` (channelId, `CAST(id AS INTEGER)`, userId, type), created by migration `0027_unread_count_indexes` and given `type` by `0029_persistent_channel_pokes`. The last one serves the unread counts (websocket.md, "Unread counts"): the messages members wrote in a channel after a read cursor, compared as numbers, without reading the table. SQLite uses an expression index only when the query spells the expression the same way, type name case included, so the count writes `CAST(... AS INTEGER)`; the index names the column unqualified because SQLite refuses a qualified one there.
 
+### message_send_keys
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE; primary key with `clientId` |
+| clientId | text NOT NULL | The client's name for the send (`clientId` in the POST) |
+| channelId | text NOT NULL | The channel or DM it was sent to. Not an FK |
+| messageId | text NOT NULL | The message it created. Not an FK: the row outlives a deleted message, so a repeat cannot bring it back |
+| createdAt | integer NOT NULL | |
+
+Written in the transaction that stores the message, only when the request carries a `clientId` (`utils/messageSendKeys.ts`; api.md, "Repeating a send"). The daily pass of the storage janitor deletes rows older than 7 days.
+
 ### pinned_messages
 | Column | Type | Notes |
 |--------|------|-------|

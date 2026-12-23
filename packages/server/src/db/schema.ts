@@ -242,6 +242,23 @@ export const pinnedMessages = sqliteTable('pinned_messages', {
   messageUnique: uniqueIndex('idx_pinned_messages_message').on(table.messageId),
 }));
 
+/**
+ * The sends clients named (`clientId`), each with the message it created, so a
+ * repeated request answers with that message (utils/messageSendKeys.ts).
+ * `channel_id` and `message_id` name a space or a DM message and carry no
+ * foreign key: the row outlives a deleted message, which a repeat must not
+ * bring back. The storage janitor drops rows after 7 days.
+ */
+export const messageSendKeys = sqliteTable('message_send_keys', {
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  clientId: text('client_id').notNull(),
+  channelId: text('channel_id').notNull(),
+  messageId: text('message_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.userId, table.clientId] }),
+}));
+
 export const attachments = sqliteTable('attachments', {
   id: text('id').primaryKey(),
   messageId: text('message_id').references(() => messages.id, { onDelete: 'cascade' }),
