@@ -215,6 +215,7 @@ incoming modal) leaves it again on `dm_call_not_found` or `not_dm_member`.
 **Edge cases:**
 - Starting a new call or joining a voice channel ends any other call the same caller still rings (`endRingingCallsPlacedBy`; the voice join seats the user first, so the end does not unbind the new session)
 - Socket close during ringing → auto-cleanup
+- A ring nobody answers is never declined by the client. The incoming card stays for the server's 60 seconds and then clears locally, so the history says `missed` and the account's other devices keep ringing until then
 - Participants drop to 0 in active state → room destroyed, also after the last participant's grace expiry, room change or account deletion (`forceDisconnectUser`)
 - `ready` does not report a ringing group call to a member who declined it, so a reload within the ring does not ring them again
 
