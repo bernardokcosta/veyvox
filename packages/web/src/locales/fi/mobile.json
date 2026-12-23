@@ -34,7 +34,6 @@
     "test": "Lähetä testi",
     "testBody": "Ilmoitukset toimivat.",
     "enable": "Ota ilmoitukset käyttöön",
-    "later": "Ei nyt",
     "deniedBlocked": "Android estää Veyvoxia käyttämästä mikrofonia tai kameraa.",
     "deniedBusy": "Android ei voinut kysyä lupaa. Yritä uudelleen."
   }

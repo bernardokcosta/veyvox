@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { getElectronAPI, isElectron, isElectronMac } from '../../platform/platform';
-import { isAndroidWebView, subscribeAndroidScreenShare } from '../../platform/androidScreenShare';
+import { isAndroidWebView } from '../../platform/androidScreenShare';
+import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useScreenShareSetupStore } from '../../stores/screenShareSetupStore';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
@@ -17,12 +18,14 @@ import {
   isCaptureCancellation,
   canAddScreenShareAudioLater,
 } from '../../utils/screenShare';
+import { ScreenShareSheet } from './ScreenShareSheet';
 import { StreamQualityControls, StreamSummary } from './StreamQualityControls';
 import { pickAutoStageSource, type ScreenSourceTab } from '../../utils/screenShareSources';
 import { getSdrCaptureCapability, isSdrScreenCapture, SdrCaptureError } from '../../utils/sdrScreenCapture';
 
 /**
- * ScreenShareSetup — the one screen every screen share starts from.
+ * ScreenShareSetup — the one screen every screen share starts from, except on
+ * a phone (ScreenShareSheet).
  *
  * Flow on every platform: pick a source → the capture is *staged* (live, but
  * not published; previewed here) → tune quality → "Start stream" publishes.
@@ -79,7 +82,13 @@ function errorKey(err: unknown): SetupError {
   return 'captureFailed';
 }
 
+/** A phone gets a sheet of its own; everything else the full setup card. */
 export function ScreenShareSetup() {
+  const isMobile = useUIStore((s) => s.isMobile);
+  return isAndroidWebView() || (isMobile && !isElectron()) ? <ScreenShareSheet /> : <ScreenShareSetupCard />;
+}
+
+function ScreenShareSetupCard() {
   const { t } = useTranslation(['voice', 'common']);
   const isOpen = useScreenShareSetupStore((s) => s.isOpen);
   const close = useScreenShareSetupStore((s) => s.close);
@@ -90,8 +99,6 @@ export function ScreenShareSetup() {
 
   const api = getElectronAPI();
   const electron = isElectron();
-  const [, setAndroidBridgeTick] = useState(0);
-  useEffect(() => subscribeAndroidScreenShare(() => setAndroidBridgeTick((n) => n + 1)), []);
 
   // Who picks: null until the desktop answered (or immediately 'app' where it can't be asked)
   const [pickerMode, setPickerMode] = useState<'app' | 'system' | null>(null);
@@ -738,9 +745,7 @@ export function ScreenShareSetup() {
                     </button>
                     {!supported && (
                       <div className="text-[12px] text-txt-danger">
-                        {isAndroidWebView()
-                          ? t('voice:screenPicker.unsupportedAndroid')
-                          : t('voice:screenPicker.unsupported')}
+                        {t('voice:screenPicker.unsupported')}
                       </div>
                     )}
                   </div>

@@ -235,7 +235,7 @@ function DesktopLeafItem({ item, close }: DesktopLeafItemProps) {
           }}
         >
           {item.icon && <span className="w-4 h-4">{item.icon}</span>}
-          {item.label}
+          <span>{item.label}</span>
         </button>
       );
     }
@@ -488,7 +488,7 @@ function MobileLeafItem({ item, close }: MobileLeafItemProps) {
           }}
         >
           {item.icon && <span className="w-5 h-5">{item.icon}</span>}
-          {item.label}
+          <span>{item.label}</span>
         </button>
       );
     }

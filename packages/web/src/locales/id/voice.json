@@ -418,6 +418,7 @@
     "loadingSources": "Mencari layar dan jendela…",
     "chooseTitle": "Pilih yang dibagikan",
     "chooseHint": "Peramban Anda bertanya layar, jendela, atau tab mana yang dibagikan.",
+    "phoneHint": "Android akan meminta konfirmasi. Setelah itu, semua orang dalam panggilan melihat semua yang tampil di layar Anda, termasuk notifikasi.",
     "chooseHintSystem": "Sistem Anda bertanya layar atau jendela mana yang dibagikan.",
     "choose": "Pilih",
     "chooseAgain": "Pilih yang lain",
@@ -498,6 +499,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Anda sedang membagikan layar",
     "quality": "Kualitas Stream",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Volume Stream",
@@ -568,6 +570,8 @@
     "retry": "Coba lagi"
   },
   "camera": {
+    "front": "Depan",
+    "rear": "Belakang",
     "auto": "Otomatis",
     "autoSystemDefault": "Otomatis (bawaan sistem)",
     "selected": "Kamera Terpilih",

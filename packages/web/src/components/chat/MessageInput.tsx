@@ -203,9 +203,10 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
   const remaining = MAX_MESSAGE_LENGTH - draftText.length;
   const isOverLimit = remaining < 0;
 
-  // Auto-focus textarea on channel navigation
+  // Auto-focus textarea on channel navigation. Not on a phone, where focus
+  // raises the keyboard over the messages the user opened the channel to read.
   useEffect(() => {
-    textareaRef.current?.focus();
+    if (!useUIStore.getState().isMobile) textareaRef.current?.focus();
   }, [channelId]);
 
   // Auto-focus textarea when replying (chatStore is the live source of truth)
@@ -217,7 +218,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
 
   // Return focus to the composer after inline editing is saved or cancelled.
   useEffect(() => {
-    if (!editingMessageId) textareaRef.current?.focus();
+    if (!editingMessageId && !useUIStore.getState().isMobile) textareaRef.current?.focus();
   }, [editingMessageId]);
 
   // Close popover on channel change

@@ -418,6 +418,7 @@
     "loadingSources": "Schermen en vensters zoeken…",
     "chooseTitle": "Kies wat je deelt",
     "chooseHint": "Je browser vraagt welk scherm, venster of tabblad je deelt.",
+    "phoneHint": "Android vraagt je om bevestiging. Daarna ziet iedereen in het gesprek alles op je scherm, ook meldingen.",
     "chooseHintSystem": "Je systeem vraagt welk scherm of venster je deelt.",
     "choose": "Kiezen",
     "chooseAgain": "Iets anders kiezen",
@@ -498,6 +499,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Je deelt je scherm",
     "quality": "Streamkwaliteit",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Streamvolume",
@@ -570,6 +572,8 @@
     "retry": "Opnieuw proberen"
   },
   "camera": {
+    "front": "Voorkant",
+    "rear": "Achterkant",
     "auto": "Auto",
     "autoSystemDefault": "Auto (systeemstandaard)",
     "selected": "Geselecteerde camera",

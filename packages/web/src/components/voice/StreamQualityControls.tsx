@@ -2,9 +2,10 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVoiceStore } from '../../stores/voiceStore';
 import type { ScreenShareConfig, ScreenShareAudioState } from '../../stores/voiceStore';
-import { buildScreenShareOptions, effectiveScreenShareConfig } from '../../utils/screenShare';
+import { buildScreenShareOptions, effectiveScreenShareConfig, fitLimitsToDevice } from '../../utils/screenShare';
 import { DEFAULT_STREAMING_LIMITS, useSettingsStore } from '../../stores/settingsStore';
 import { Toggle } from '../ui/Toggle';
+import { isAndroidWebView } from '../../platform/androidScreenShare';
 import { isElectron, getElectronAPI } from '../../platform/platform';
 import { RESOLUTION_LABELS } from '@veyvox/shared/src/constants';
 import i18n from '../../i18n';
@@ -22,6 +23,9 @@ import { AUTO_SCREEN_SHARE_QUALITY, supportsScreenShareH265 } from '../../utils/
  * the pills show the effective config (`effectiveScreenShareConfig`, the saved
  * choice fitted to the current instance's limits), and only a click saves. The limits never write
  * into the saved config, so a strict host does not lower it for later streams.
+ *
+ * The Android app offers only what its capture can follow: it always sends VP8,
+ * has no HDR to convert and cannot capture sound.
  */
 
 const MODES: { value: ScreenShareConfig['mode']; labelKey: 'voice:streamSettings.mode.gaming' | 'voice:streamSettings.mode.text' }[] = [
@@ -127,7 +131,8 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
 
   // Unknown limits (not yet fetched, or a host that cannot be asked) show the
   // same defaults the stream itself falls back to.
-  const hostLimits = limits ?? DEFAULT_STREAMING_LIMITS;
+  const hostLimits = fitLimitsToDevice(limits ?? DEFAULT_STREAMING_LIMITS);
+  const phone = isAndroidWebView();
   const effective = effectiveScreenShareConfig(config, hostLimits);
 
   const RESOLUTIONS = hostLimits.allowedResolutions.map((r) => ({
@@ -147,7 +152,7 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
   return (
     <div className="flex flex-col gap-3">
       {/* Resolution */}
-      <div>
+      {(!phone || RESOLUTIONS.length > 1) && <div>
         <div className="text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider mb-1.5">
           {t('voice:streamSettings.resolution')}
         </div>
@@ -163,10 +168,10 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* Frame Rate */}
-      <div>
+      {(!phone || FRAME_RATES.length > 1) && <div>
         <div className="text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider mb-1.5">
           {t('voice:streamSettings.frameRate')}
         </div>
@@ -182,7 +187,7 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* Content Mode */}
       <div>
@@ -204,7 +209,7 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
       </div>
 
       {/* Codec */}
-      <div>
+      {!phone && <div>
         <div className="text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider mb-1.5">
           {t('voice:streamSettings.codec')}
         </div>
@@ -244,7 +249,7 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
               : t('voice:streamSettings.h265Unavailable')}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Bitrate — Auto | Custom pills like every other row; the slider only exists in Custom */}
       <div>
@@ -307,7 +312,7 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
       </div>
 
       {/* Force SDR is capture-scoped, not a display/HDR setting. */}
-      <div className="flex items-start justify-between gap-4">
+      {!phone && <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1 pt-1">
           <div className="text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider">
             {t('voice:streamSettings.forceSdr')}
@@ -324,10 +329,10 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
           onChange={(forceSdr) => setConfig({ forceSdr })}
           ariaLabel={t('voice:streamSettings.forceSdr')}
         />
-      </div>
+      </div>}
 
       {/* System Audio */}
-      <div>
+      {!phone && <div>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 pt-1">
             <div className="text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider">
@@ -358,7 +363,7 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
             ariaLabel={t('voice:streamSettings.systemAudio')}
           />
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

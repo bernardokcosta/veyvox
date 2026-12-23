@@ -34,7 +34,6 @@
     "test": "Test gönder",
     "testBody": "Bildirimler çalışıyor.",
     "enable": "Bildirimleri aç",
-    "later": "Şimdi değil",
     "deniedBlocked": "Android, Veyvox için mikrofonu veya kamerayı engelliyor.",
     "deniedBusy": "Android izin isteyemedi. Tekrar dene."
   }

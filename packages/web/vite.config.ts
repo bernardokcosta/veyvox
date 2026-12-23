@@ -38,6 +38,17 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    // Chromium 74 is the System WebView Android 10 shipped with, the oldest the
+    // Android app runs on. The APIs and CSS that lowering cannot supply are in
+    // src/platform/legacyEngine.ts and tailwind.config.js. The rest is Vite's
+    // own default.
+    target: ['chrome74', 'edge111', 'firefox114', 'safari16.4'],
+  },
+  // Audio worklets are the only workers, and always modules. The default format
+  // rewrites `import.meta` to `self.location`, which their scope does not have:
+  // RNNoise would then load without ever registering.
+  worker: { format: 'es' },
   test: {
     globals: true,
     environment: 'jsdom',

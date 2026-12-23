@@ -17,9 +17,16 @@ export const MOBILE_LAYOUT_BREAKPOINT = 768;
 /** Physically narrow viewports stay mobile at any scale. Phones are 390-430px. */
 export const NARROW_VIEWPORT_BREAKPOINT = 600;
 
+/** A phone on its side is wide enough for the desktop shell, but far too short. */
+function isPhoneScreen(): boolean {
+  const shortSide = Math.min(window.screen.width, window.screen.height);
+  return shortSide > 0 && shortSide < NARROW_VIEWPORT_BREAKPOINT;
+}
+
 export function isMobileViewport(): boolean {
   // Zooming out must not turn a physically narrow phone into the desktop shell.
   return window.innerWidth < NARROW_VIEWPORT_BREAKPOINT
+    || isPhoneScreen()
     || layoutPixels(window.innerWidth) < MOBILE_LAYOUT_BREAKPOINT;
 }
 

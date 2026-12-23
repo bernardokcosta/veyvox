@@ -5,6 +5,7 @@ import { Avatar } from '../ui/Avatar';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
 import { getActiveRoom, setStreamSubscription } from '../../hooks/useLiveKit';
+import { isAndroidWebView } from '../../platform/androidScreenShare';
 import { stopScreenShare, changeScreenShare, effectiveScreenShareConfig } from '../../utils/screenShare';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { DEFAULT_STREAMING_LIMITS } from '../../stores/settingsStore';
@@ -286,7 +287,8 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
     }
     const update = () => {
       const settings = liveScreenTrack.getSettings();
-      const h = finitePositiveRounded(settings.height);
+      // The shorter side, so a phone held upright is not called 1920p.
+      const h = finitePositiveRounded(Math.min(settings.height ?? NaN, settings.width ?? Infinity));
       const fps = finitePositiveRounded(settings.frameRate);
       if (h !== null && fps !== null) {
         setQualityBadge({ height: h, fps });
@@ -447,7 +449,9 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
   }, [userId, participant.identity]);
 
   const hasVideo = liveScreenTrack !== null;
-  const showsVideo = hasVideo && isWatching;
+  // The phone's own screen would show this tile, inside itself without end.
+  const sharesThisScreen = isLocal && isAndroidWebView();
+  const showsVideo = hasVideo && isWatching && !sharesThisScreen;
   // The placeholder hides the bottom caption (it would cover the Watch
   // button), so there the voice badges join the top status row.
   const statusVoiceBadges = representsParticipant && !showsVideo && voiceBadges.any;
@@ -495,8 +499,20 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
             </div>
             <div className={`${large ? 'text-center' : 'text-left flex-1'} min-w-0`}>
               <p className={`text-txt-primary font-semibold ${large ? 'text-sm' : 'text-xs leading-tight line-clamp-2'}`}>
-                {t('voice:stream.isStreaming', { name: displayName })}
+                {sharesThisScreen ? t('voice:stream.sharingYourScreen') : t('voice:stream.isStreaming', { name: displayName })}
               </p>
+              {sharesThisScreen && (
+                <button
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    const room = getActiveRoom();
+                    if (room) void stopScreenShare(room);
+                  }}
+                  className="mt-2 min-h-[40px] px-4 rounded-full bg-accent-rose text-white text-xs font-semibold"
+                >
+                  {t('voice:stream.stop')}
+                </button>
+              )}
               {audioOnly && (
                 <p className={`text-txt-tertiary ${large ? 'mt-1 text-xs' : 'mt-0.5 text-[11px] leading-tight'}`}>
                   {t('voice:stream.audioOnly')}

@@ -1,4 +1,4 @@
-import React, { useEffect, type ComponentType } from 'react';
+import React, { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { isMobileViewport } from '../../platform/interfaceScale';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -17,8 +17,6 @@ import { InviteModal } from '../modals/InviteModal';
 import { InviteFriendModal } from '../modals/InviteFriendModal';
 import { UserSettingsModal } from '../modals/UserSettings';
 import { SpaceSettingsModal } from '../modals/SpaceSettings';
-import { ChannelSettingsModal } from '../modals/ChannelSettingsModal';
-import { CategorySettingsModal } from '../modals/CategorySettingsModal';
 import { NewDmModal } from '../modals/NewDmModal';
 import { AddDmMemberModal } from '../modals/AddDmMemberModal';
 import { GroupDmSettings } from '../modals/GroupDmSettings';
@@ -58,6 +56,11 @@ import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { AudioManager } from '../../audio/AudioManager';
 
+// Out of the main chunk (see `src/build/precache.ts`), but mounted with the
+// others, so they are loaded well before someone opens one.
+const ChannelSettingsModal = lazy(() => import('../modals/ChannelSettingsModal').then((m) => ({ default: m.ChannelSettingsModal })));
+const CategorySettingsModal = lazy(() => import('../modals/CategorySettingsModal').then((m) => ({ default: m.CategorySettingsModal })));
+
 /**
  * Modals, toasts and always-mounted controllers, in stacking order. Each has
  * its own boundary, so a failing one cannot take the call down with it.
@@ -82,7 +85,7 @@ function Overlays({ mobile = false }: { mobile?: boolean }) {
     InstanceUpdateToast, MediaSetupHint, ToastContainer, ContextMenuRenderer,
   } satisfies Record<string, ComponentType>;
   return Object.entries<ComponentType>(shared).map(([area, Overlay]) => (
-    <ErrorIsolation key={area} area={area}><Overlay /></ErrorIsolation>
+    <ErrorIsolation key={area} area={area}><Suspense fallback={null}><Overlay /></Suspense></ErrorIsolation>
   ));
 }
 

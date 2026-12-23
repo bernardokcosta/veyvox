@@ -83,8 +83,8 @@ const checkMobile = () => setIsMobile(isMobileViewport());
 
 | Breakpoint | Value | Layout |
 |------------|-------|--------|
-| Desktop | `>= 768` layout px **and** `innerWidth >= 600` | AppLayout three-column grid (sidebar + chat + member list) |
-| Mobile | `< 768` layout px **or** `innerWidth < 600` | MobileShell (tab bar + screen stack) |
+| Desktop | `>= 768` layout px **and** `innerWidth >= 600` **and** not a phone screen | AppLayout three-column grid (sidebar + chat + member list) |
+| Mobile | `< 768` layout px **or** `innerWidth < 600` **or** a phone screen (shorter side under 600 px) | MobileShell (tab bar + screen stack) |
 
 `AppLayout` conditionally renders `<MobileShell />` when `isMobile === true`. Modals render globally in both modes.
 
@@ -98,8 +98,9 @@ layout viewport and belongs in MobileShell. `isMobileViewport()` in
 needs the breakpoint should call it rather than compare `innerWidth` itself.
 It also keeps `window.innerWidth < 600` mobile regardless of scale: at 50%, a
 390px phone has 780 layout pixels but must not switch into the desktop shell.
-(`PictureInPicture` uses `layoutPixels(innerWidth) < 768` for its own obstacle
-geometry, not for choosing the app shell; `platform/clientKind.ts`
+The shorter side of `window.screen` decides for phones, so turning one on its
+side keeps the mobile shell instead of loading a desktop layout 360 px high.
+(`platform/clientKind.ts`
 deliberately keeps raw `innerWidth`, since telemetry classifies the physical
 device rather than the scaled layout.)
 
@@ -591,9 +592,9 @@ The unmount cleanup clears `focusedParticipantId` so re-entering the call screen
 
 **Screen-share button wiring (load-bearing).** The button calls `handleScreenShareAction`, **not** `voiceStore.toggleScreenShare`. The store action only flips the boolean — it never calls `getDisplayMedia` or publishes a track. `handleScreenShareAction` is the canonical path (also used by `VoiceControlBar` and the keybind handler): idle it opens `ScreenShareSetup` (source + quality, then "Start stream"), live it calls `stopScreenShare(room)` and broadcasts voice status. iOS Safari does not support `getDisplayMedia` and the call rejects there — that's a platform limitation, not a Veyvox bug; the same call behaves identically on desktop and Android.
 
-**In-call camera switcher (mobile-only).** When `isCameraOn === true` AND `enumerateDevices()` returns more than one `videoinput`, a small chevron pill ("Switch camera", `aria-haspopup="menu"`) is overlaid on the top-right corner of the camera control button. Tapping it opens an upward-expanding menu portaled to `document.body` (so the popup escapes the control bar's `glass-bubble` clipping), pinned to the chevron's screen rect via `getBoundingClientRect()` and re-pinned on resize / capturing scroll. The menu lists every videoinput plus an "Auto (system default)" entry; the current selection is highlighted via `aria-checked` + a `text-txt-primary` accent. Selecting an entry calls `voiceStore.setCameraDeviceId(deviceId)` and closes the picker. The `useLiveKit` `syncCamera` effect picks up the store change and calls `room.switchActiveDevice('videoinput', target)` for an in-place hot-swap (no republish) — see `docs/systems/voice.md` "Hot-swap mid-call". Click-outside dismissal listens to both `mousedown` AND `touchstart` (iOS Safari does not synthesize `mousedown` reliably from a single tap).
+**In-call camera switcher (mobile-only).** While the camera is on and more than one `videoinput` exists, a labelled "Switch camera" pill sits in its own row above the control bar, or beside it in landscape. One tap moves between the front and the rear camera (`useCameraSwitch`); outside phones it goes to the next device. The list is read again once a camera is open, since it is incomplete before the grant. See [voice.md](voice.md), "Front and rear camera".
 
-The chevron is gated on `isCameraOn && cameraDevices.length > 1` so single-camera phones / desktops never see it. On iOS Safari the videoinput list is populated only after the OS-level camera permission has been granted at least once in the current session — that grant happens when the user first turns on the camera via `handleCameraAction` (which calls `getUserMedia`), so by the time the chevron is eligible to show, labels and device IDs are available. Before grant, `enumerateDevices()` returns one entry with empty `deviceId` and no label; the gate (`length > 1`) keeps the chevron hidden, so the user sees no broken-state UI.
+**Own share in the Android app.** The local `StreamTile` shows "You are sharing your screen" and a Stop button instead of the picture: the phone's screen would show itself, endlessly.
 
 **Voice tile text-selection suppression.** `VoiceUser` and `StreamTile` outer containers carry `data-context-menu` attribute. The global `html[data-viewport="mobile"]` rule in `globals.css` applies `user-select: none` (and inheriting `-webkit-touch-callout: none` via the `*` rule) to every `[data-context-menu]` element, which also inherits to children. Without this, iOS Safari's long-press handler synthesizes the context menu correctly via `useGlobalLongPress`, but the OS *also* triggers native text selection during the 500 ms hold, leaving the entire page's text highlighted in the background after the menu opens. The `data-context-menu` opt-in is the established convention used by `Message.tsx`, `MobileDmsScreen.tsx`, `MobileFolderSheet.tsx`, and `MobileSpacesScreen.tsx`.
 
@@ -771,6 +772,10 @@ The component declares one `composerClass` shared by both modes. Differences:
 - Tailwind: `absolute left-2 right-2 z-[110] glass-bubble rounded-[14px] desktop:left-3 desktop:right-3 desktop:bottom-3`. The `left-2/right-2` 8 px inset is mobile; `desktop:left-3/right-3/bottom-3` overrides to 12 px on desktop. `bottom` is intentionally NOT in the Tailwind class on mobile — the inline `style.bottom` provides the dynamic value.
 
 `TypingIndicator` is rendered inside `MessageInput` (anchored `absolute bottom-full` to the bubble) so it appears just above the composer. Mobile chat screens must NOT render an additional `TypingIndicator` themselves.
+
+#### Focus
+
+Opening a channel or finishing an edit focuses the composer on desktop only. On mobile it would raise the keyboard over the conversation; the user taps the composer to write.
 
 #### Composer-element ref shape
 

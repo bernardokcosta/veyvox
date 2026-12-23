@@ -415,6 +415,7 @@
     "loadingSources": "画面とウィンドウを検索中…",
     "chooseTitle": "共有内容を選択",
     "chooseHint": "どの画面・ウィンドウ・タブを共有するかブラウザが質問。",
+    "phoneHint": "Androidの確認画面が表示されます。許可すると、通知も含めて画面に映るすべてが通話中の全員に表示されます。",
     "chooseHintSystem": "どの画面・ウィンドウを共有するかシステムが質問。",
     "choose": "選択",
     "chooseAgain": "別を選択",
@@ -495,6 +496,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "画面を共有しています",
     "quality": "配信品質",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "配信音量",
@@ -565,6 +567,8 @@
     "retry": "再試行"
   },
   "camera": {
+    "front": "前面",
+    "rear": "背面",
     "auto": "自動",
     "autoSystemDefault": "自動 (システム既定)",
     "selected": "選択カメラ",

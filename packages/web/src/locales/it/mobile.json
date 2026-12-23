@@ -34,7 +34,6 @@
     "test": "Invia una prova",
     "testBody": "Le notifiche funzionano.",
     "enable": "Attiva le notifiche",
-    "later": "Non ora",
     "deniedBlocked": "Android blocca il microfono o la fotocamera per Veyvox.",
     "deniedBusy": "Android non ha potuto chiedere il permesso. Riprova."
   }

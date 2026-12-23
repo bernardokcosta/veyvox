@@ -12,8 +12,12 @@ vi.mock('../audio/AudioManager', () => ({
   },
 }));
 
+const getAndroidPermissions = vi.hoisted(() => vi.fn<() => { microphone: string } | null>(() => null));
+vi.mock('../platform/androidHost', () => ({ getAndroidPermissions }));
+
 import { useUIStore } from '../stores/uiStore';
-import { requestMicPermission } from './voice';
+import { useVoiceStore } from '../stores/voiceStore';
+import { preArmMicrophone, requestMicPermission } from './voice';
 import i18n, { initI18n, setLanguage } from '../i18n';
 
 function failWith(name: string): void {
@@ -42,5 +46,31 @@ describe('the "Allow microphone" retry', () => {
     const messages = useUIStore.getState().toasts.map((t) => t.message);
     expect(messages).toEqual([i18n.t(key)]);
     expect(messages[0]).not.toBe(i18n.t(key, { lng: 'en' }));
+  });
+});
+
+describe('joining a call in the Android app', () => {
+  beforeEach(() => {
+    setInputDevice.mockReset().mockResolvedValue({});
+    useUIStore.setState({ toasts: [] });
+  });
+  afterEach(() => {
+    getAndroidPermissions.mockReturnValue(null);
+    useVoiceStore.setState({ micPermissionDenied: false });
+  });
+
+  it.each(['denied', 'blocked'])('joins as a listener instead of asking again for a %s microphone', (microphone) => {
+    getAndroidPermissions.mockReturnValue({ microphone });
+    preArmMicrophone();
+    expect(setInputDevice).not.toHaveBeenCalled();
+    expect(useVoiceStore.getState().micPermissionDenied).toBe(true);
+    expect(useUIStore.getState().toasts).toHaveLength(1);
+  });
+
+  it.each(['granted', 'prompt'])('opens a microphone that is %s', (microphone) => {
+    getAndroidPermissions.mockReturnValue({ microphone });
+    preArmMicrophone();
+    expect(setInputDevice).toHaveBeenCalledTimes(1);
+    expect(useVoiceStore.getState().micPermissionDenied).toBe(false);
   });
 });

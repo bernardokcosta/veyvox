@@ -418,6 +418,7 @@
     "loadingSources": "Đang tìm màn hình và cửa sổ…",
     "chooseTitle": "Chọn thứ bạn chia sẻ",
     "chooseHint": "Trình duyệt hỏi màn hình, cửa sổ hay tab nào bạn chia sẻ.",
+    "phoneHint": "Android sẽ yêu cầu bạn xác nhận. Sau đó, mọi người trong cuộc gọi sẽ thấy mọi thứ trên màn hình của bạn, kể cả thông báo.",
     "chooseHintSystem": "Hệ thống hỏi màn hình hay cửa sổ nào bạn chia sẻ.",
     "choose": "Chọn",
     "chooseAgain": "Chọn khác",
@@ -498,6 +499,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Bạn đang chia sẻ màn hình",
     "quality": "Chất lượng phát",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Âm lượng phát",
@@ -568,6 +570,8 @@
     "retry": "Thử lại"
   },
   "camera": {
+    "front": "Trước",
+    "rear": "Sau",
     "auto": "Tự động",
     "autoSystemDefault": "Tự động (mặc định hệ thống)",
     "selected": "Camera đã chọn",

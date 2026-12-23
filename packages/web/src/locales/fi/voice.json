@@ -418,6 +418,7 @@
     "loadingSources": "Etsitään näyttöjä ja ikkunoita…",
     "chooseTitle": "Valitse mitä jaat",
     "chooseHint": "Selaimesi kysyy minkä näytön, ikkunan tai välilehden jaat.",
+    "phoneHint": "Android pyytää vahvistusta. Sen jälkeen kaikki puhelussa näkevät kaiken näytölläsi, myös ilmoitukset.",
     "chooseHintSystem": "Järjestelmäsi kysyy minkä näytön tai ikkunan jaat.",
     "choose": "Valitse",
     "chooseAgain": "Valitse jotain muuta",
@@ -498,6 +499,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Jaat näyttöäsi",
     "quality": "Virran laatu",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Virran voimakkuus",
@@ -570,6 +572,8 @@
     "retry": "Yritä uudelleen"
   },
   "camera": {
+    "front": "Etukamera",
+    "rear": "Takakamera",
     "auto": "Auto",
     "autoSystemDefault": "Auto (järjestelmän oletus)",
     "selected": "Valittu kamera",

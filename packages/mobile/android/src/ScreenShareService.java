@@ -22,6 +22,7 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.util.DisplayMetrics;
+import android.view.Display;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -38,7 +39,7 @@ public final class ScreenShareService extends Service {
 
     private static final String CHANNEL_ID = "veyvox_screen_share";
     private static final int NOTIFICATION_ID = 4201;
-    private static final int JPEG_QUALITY = 72;
+    private static final int JPEG_QUALITY = 80;
 
     interface Listener {
         void onStarted(int width, int height, int fps);
@@ -140,8 +141,30 @@ public final class ScreenShareService extends Service {
     private Handler captureHandler;
     private Bitmap reusableBitmap;
     private final ByteArrayOutputStream jpegBuffer = new ByteArrayOutputStream(65536);
+    private DisplayManager displays;
+    private int maxWidth;
+    private int maxHeight;
+    private int captureWidth;
+    private int captureHeight;
+    private long minIntervalNs;
     private long lastFrameNs;
-    private boolean stopping;
+    private boolean framePending;
+    private volatile boolean stopping;
+
+    private final DisplayManager.DisplayListener displayListener = new DisplayManager.DisplayListener() {
+        @Override
+        public void onDisplayAdded(int displayId) {
+        }
+
+        @Override
+        public void onDisplayRemoved(int displayId) {
+        }
+
+        @Override
+        public void onDisplayChanged(int displayId) {
+            if (displayId == Display.DEFAULT_DISPLAY) followDisplay();
+        }
+    };
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -173,8 +196,8 @@ public final class ScreenShareService extends Service {
             return START_NOT_STICKY;
         }
 
-        int requestedWidth = clamp(intent.getIntExtra(EXTRA_WIDTH, 720), 320, 1920);
-        int requestedHeight = clamp(intent.getIntExtra(EXTRA_HEIGHT, 1280), 320, 1920);
+        maxWidth = clamp(intent.getIntExtra(EXTRA_WIDTH, 720), 320, 1920);
+        maxHeight = clamp(intent.getIntExtra(EXTRA_HEIGHT, 1280), 320, 1920);
         int fps = clamp(intent.getIntExtra(EXTRA_FPS, 20), 5, 30);
 
         teardownCaptureOnly();
@@ -210,16 +233,10 @@ public final class ScreenShareService extends Service {
             return START_NOT_STICKY;
         }
 
-        DisplayMetrics metrics = getResources().getDisplayMetrics();
-        int screenWidth = Math.max(metrics.widthPixels, 1);
-        int screenHeight = Math.max(metrics.heightPixels, 1);
-        double scale = Math.min(
-            1.0,
-            Math.min((double) requestedWidth / screenWidth, (double) requestedHeight / screenHeight)
-        );
-        int captureWidth = makeEven(Math.max(320, (int) Math.round(screenWidth * scale)));
-        int captureHeight = makeEven(Math.max(320, (int) Math.round(screenHeight * scale)));
-        int dpi = Math.max(metrics.densityDpi, 160);
+        displays = getSystemService(DisplayManager.class);
+        int dpi = measureDisplay();
+        int startWidth = captureWidth;
+        int startHeight = captureHeight;
 
         captureThread = new HandlerThread("VeyvoxScreenCapture");
         captureThread.start();
@@ -237,57 +254,15 @@ public final class ScreenShareService extends Service {
         FrameStream stream = new FrameStream();
         activeStream = stream;
         lastFrameNs = 0L;
-        long minIntervalNs = 1_000_000_000L / fps;
-
-        imageReader = ImageReader.newInstance(captureWidth, captureHeight, PixelFormat.RGBA_8888, 2);
-        imageReader.setOnImageAvailableListener(reader -> {
-            Image image = null;
-            try {
-                image = reader.acquireLatestImage();
-                if (image == null) return;
-                long now = System.nanoTime();
-                if (lastFrameNs != 0L && (now - lastFrameNs) < minIntervalNs) return;
-                lastFrameNs = now;
-
-                Image.Plane[] planes = image.getPlanes();
-                if (planes == null || planes.length == 0) return;
-                ByteBuffer buffer = planes[0].getBuffer();
-                int pixelStride = planes[0].getPixelStride();
-                int rowStride = planes[0].getRowStride();
-                int rowPadding = rowStride - pixelStride * captureWidth;
-                int bitmapWidth = captureWidth + (pixelStride > 0 ? rowPadding / pixelStride : 0);
-
-                if (reusableBitmap == null
-                    || reusableBitmap.getWidth() != bitmapWidth
-                    || reusableBitmap.getHeight() != captureHeight) {
-                    if (reusableBitmap != null) reusableBitmap.recycle();
-                    reusableBitmap = Bitmap.createBitmap(bitmapWidth, captureHeight, Bitmap.Config.ARGB_8888);
-                }
-                buffer.rewind();
-                reusableBitmap.copyPixelsFromBuffer(buffer);
-
-                Bitmap frameBitmap = reusableBitmap;
-                Bitmap cropped = null;
-                if (bitmapWidth != captureWidth) {
-                    cropped = Bitmap.createBitmap(reusableBitmap, 0, 0, captureWidth, captureHeight);
-                    frameBitmap = cropped;
-                }
-                jpegBuffer.reset();
-                frameBitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, jpegBuffer);
-                if (cropped != null) cropped.recycle();
-                stream.offer(jpegBuffer.toByteArray());
-            } catch (RuntimeException ignored) {
-                // Skip transient frame read errors during display rotation or teardown.
-            } finally {
-                if (image != null) image.close();
-            }
-        }, captureHandler);
+        framePending = false;
+        minIntervalNs = 1_000_000_000L / fps;
+        imageReader = openReader(stream);
 
         try {
             virtualDisplay = projection.createVirtualDisplay(
                 "VeyvoxScreenShare",
-                captureWidth,
-                captureHeight,
+                startWidth,
+                startHeight,
                 dpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 imageReader.getSurface(),
@@ -300,11 +275,111 @@ public final class ScreenShareService extends Service {
             return START_NOT_STICKY;
         }
 
+        displays.registerDisplayListener(displayListener, captureHandler);
+
         Listener listener = activeListener;
         if (listener != null) {
-            mainHandler.post(() -> listener.onStarted(captureWidth, captureHeight, fps));
+            mainHandler.post(() -> listener.onStarted(startWidth, startHeight, fps));
         }
         return START_NOT_STICKY;
+    }
+
+    /**
+     * Fit the whole screen, as it is held now, into the requested size. The
+     * real metrics include the system bars, which the capture shows too.
+     */
+    @SuppressWarnings("deprecation")
+    private int measureDisplay() {
+        DisplayMetrics metrics = new DisplayMetrics();
+        displays.getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(metrics);
+        int width = Math.max(metrics.widthPixels, 1);
+        int height = Math.max(metrics.heightPixels, 1);
+        double scale = Math.min(1.0, Math.min((double) maxWidth / width, (double) maxHeight / height));
+        captureWidth = makeEven(Math.max(320, (int) Math.round(width * scale)));
+        captureHeight = makeEven(Math.max(320, (int) Math.round(height * scale)));
+        return Math.max(metrics.densityDpi, 160);
+    }
+
+    /** The phone was turned or folded. Runs on the capture thread. */
+    private void followDisplay() {
+        FrameStream stream = activeStream;
+        VirtualDisplay display = virtualDisplay;
+        if (stopping || stream == null || display == null) return;
+        int width = captureWidth;
+        int height = captureHeight;
+        int dpi = measureDisplay();
+        if (width == captureWidth && height == captureHeight) return;
+        try {
+            ImageReader previous = imageReader;
+            ImageReader next = openReader(stream);
+            imageReader = next;
+            display.resize(captureWidth, captureHeight, dpi);
+            display.setSurface(next.getSurface());
+            if (previous != null) previous.close();
+        } catch (RuntimeException resizeFailure) {
+            // The capture ended meanwhile, or keeps its old shape until it does.
+        }
+    }
+
+    private ImageReader openReader(FrameStream stream) {
+        int width = captureWidth;
+        int height = captureHeight;
+        ImageReader reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2);
+        reader.setOnImageAvailableListener(source -> {
+            // Too soon for the frame rate: take it when its turn comes. Dropping
+            // it could leave viewers with an old picture, as a screen that
+            // stands still sends no other.
+            if (framePending) return;
+            long waitNs = lastFrameNs == 0L ? 0L : lastFrameNs + minIntervalNs - System.nanoTime();
+            if (waitNs <= 0L) {
+                sendFrame(source, width, height, stream);
+                return;
+            }
+            Handler handler = captureHandler;
+            if (handler == null) return;
+            framePending = true;
+            handler.postDelayed(() -> {
+                framePending = false;
+                if (source == imageReader) sendFrame(source, width, height, stream);
+            }, waitNs / 1_000_000L + 1L);
+        }, captureHandler);
+        return reader;
+    }
+
+    private void sendFrame(ImageReader reader, int width, int height, FrameStream stream) {
+        Image image = null;
+        try {
+            image = reader.acquireLatestImage();
+            if (image == null) return;
+            lastFrameNs = System.nanoTime();
+
+            Image.Plane[] planes = image.getPlanes();
+            if (planes == null || planes.length == 0) return;
+            ByteBuffer buffer = planes[0].getBuffer();
+            int pixelStride = planes[0].getPixelStride();
+            int rowPadding = planes[0].getRowStride() - pixelStride * width;
+            int bitmapWidth = width + (pixelStride > 0 ? rowPadding / pixelStride : 0);
+
+            if (reusableBitmap == null
+                || reusableBitmap.getWidth() != bitmapWidth
+                || reusableBitmap.getHeight() != height) {
+                if (reusableBitmap != null) reusableBitmap.recycle();
+                reusableBitmap = Bitmap.createBitmap(bitmapWidth, height, Bitmap.Config.ARGB_8888);
+            }
+            buffer.rewind();
+            reusableBitmap.copyPixelsFromBuffer(buffer);
+
+            Bitmap frame = bitmapWidth == width
+                ? reusableBitmap : Bitmap.createBitmap(reusableBitmap, 0, 0, width, height);
+            jpegBuffer.reset();
+            frame.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, jpegBuffer);
+            if (frame != reusableBitmap) frame.recycle();
+            stream.offer(jpegBuffer.toByteArray());
+        } catch (RuntimeException ignored) {
+            // Skip transient frame read errors during display rotation or teardown.
+        } finally {
+            if (image != null) image.close();
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -339,7 +414,7 @@ public final class ScreenShareService extends Service {
         ).build();
 
         return new Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.screen_share_notification_title))
             .setContentText(getString(R.string.screen_share_notification_text))
             .setOngoing(true)
@@ -352,6 +427,7 @@ public final class ScreenShareService extends Service {
         FrameStream stream = activeStream;
         activeStream = null;
         if (stream != null) stream.close();
+        if (displays != null) displays.unregisterDisplayListener(displayListener);
 
         if (virtualDisplay != null) {
             virtualDisplay.release();

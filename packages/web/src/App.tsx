@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { LoginPage } from './components/auth/LoginPage';
 import { RegisterPage } from './components/auth/RegisterPage';
@@ -6,12 +6,16 @@ import { AppLayout } from './components/layout/AppLayout';
 import { TitleBarStrip } from './components/layout/TitleBarStrip';
 import { JoinPage } from './components/JoinPage';
 import { SwAutoUpdate } from './components/ui/SwUpdatePrompt';
-import { ScreenShareSetup } from './components/voice/ScreenShareSetup';
 import { SoundboardController } from './components/voice/SoundboardController';
 import { ErrorIsolation } from './components/ui/ErrorIsolation';
 import { useAuthStore } from './stores/authStore';
 import { isElectron, getElectronAPI } from './platform/platform';
 import { startPendingMessageOrchestrator } from './stores/pendingMessageRehydrate';
+
+// Not needed to draw the first screen, so it stays out of the main chunk (see
+// `src/build/precache.ts`). It is mounted at once all the same: the chunk is
+// here before anyone starts a share, even if a deploy replaces it meanwhile.
+const ScreenShareSetup = lazy(() => import('./components/voice/ScreenShareSetup').then((m) => ({ default: m.ScreenShareSetup })));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const token = useAuthStore((s) => s.token);
@@ -60,7 +64,7 @@ export function App() {
       {showTitleBar && <TitleBarStrip />}
       <div className={showTitleBar ? 'flex-1 min-h-0' : 'contents'}>
         <SwAutoUpdate />
-        <ErrorIsolation area="ScreenShareSetup"><ScreenShareSetup /></ErrorIsolation>
+        <ErrorIsolation area="ScreenShareSetup"><Suspense fallback={null}><ScreenShareSetup /></Suspense></ErrorIsolation>
         <ErrorIsolation area="SoundboardController"><SoundboardController /></ErrorIsolation>
         <Routes>
           <Route

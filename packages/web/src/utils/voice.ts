@@ -7,6 +7,7 @@ import { useUIStore } from '../stores/uiStore';
 import i18n from '../i18n';
 import { isAfkVoiceChannel } from './afkMove';
 import { isMissingDeviceError, mediaErrorName } from './mediaErrors';
+import { getAndroidPermissions } from '../platform/androidHost';
 
 // ---------------------------------------------------------------------------
 // Effective-state helpers — single source of truth for broadcasts
@@ -119,6 +120,9 @@ export function clearSpaceVoiceForDmCall(): void {
  * `inputSwitchChain`, so `syncMic` later reuses the stream acquired here
  * instead of prompting again. A refusal or a missing microphone sets
  * `micPermissionDenied`, and the user is in voice as a listener.
+ *
+ * In the Android app a microphone the user already refused is not asked for at
+ * every call: they join as a listener, and the call offers to allow it.
  */
 export function preArmMicrophone(): void {
   const voiceState = useVoiceStore.getState();
@@ -130,6 +134,12 @@ export function preArmMicrophone(): void {
   audioManager.resumeContext().catch((err: unknown) => {
     console.warn('[voice] AudioContext resume failed:', err);
   });
+  const androidMicrophone = getAndroidPermissions()?.microphone;
+  if (androidMicrophone === 'denied' || androidMicrophone === 'blocked') {
+    voiceState.setMicPermissionDenied(true);
+    useUIStore.getState().addToast(i18n.t('voice:micPrearm.denied'), 'warning');
+    return;
+  }
   const { inputDeviceId } = voiceState;
   audioManager.setInputDevice(inputDeviceId).catch((err: unknown) => {
     // The saved microphone is gone, not every microphone: fall back like a

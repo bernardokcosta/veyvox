@@ -3,6 +3,7 @@ package io.github.bernardokcosta.veyvox;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
@@ -24,7 +25,8 @@ final class AndroidScreenShare {
     static final int REQUEST = 3;
     private static final String PORT_MESSAGE = "veyvox.android.screen-share.v1";
     private static final String STREAM_PREFIX = "/__veyvox_android_screen/";
-    private static final int MAX_DIMENSION = 1280;
+    /** Longer side of the picture. Phones before Android 12 are slower on average. */
+    private static final int MAX_DIMENSION = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? 1920 : 1280;
     private static final int MAX_FPS = 30;
 
     private final Activity activity;
@@ -100,7 +102,12 @@ final class AndroidScreenShare {
             }
             promptOpen = true;
             // Every capture session requests fresh MediaProjection consent.
-            activity.startActivityForResult(manager.createScreenCaptureIntent(), REQUEST);
+            // Android 14 otherwise suggests sharing a single app, which would
+            // most likely be this one.
+            Intent consent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                ? manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+                : manager.createScreenCaptureIntent();
+            activity.startActivityForResult(consent, REQUEST);
         } catch (ActivityNotFoundException | SecurityException | JSONException rejected) {
             promptOpen = false;
             sendError(source, "start_failed");

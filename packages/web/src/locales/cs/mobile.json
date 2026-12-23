@@ -34,7 +34,6 @@
     "test": "Poslat test",
     "testBody": "Oznámení fungují.",
     "enable": "Zapnout oznámení",
-    "later": "Teď ne",
     "deniedBlocked": "Android blokuje aplikaci Veyvox mikrofon nebo kameru.",
     "deniedBusy": "Android se nemohl zeptat na oprávnění. Zkus to znovu."
   }

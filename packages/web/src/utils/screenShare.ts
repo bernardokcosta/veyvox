@@ -17,6 +17,7 @@ import { isElectron, getElectronAPI } from '../platform/platform';
 import {
   acquireAndroidScreenCapture,
   disposeAndroidScreenCapture,
+  getAndroidScreenShareCapability,
   isAndroidScreenShareReady,
   isAndroidWebView,
   stopAndroidScreenCapture,
@@ -158,6 +159,24 @@ function nearest(values: readonly number[], target: number): number {
 }
 
 /**
+ * The host's limits without the choices this device cannot capture. Only the
+ * Android app has such a ceiling. A host that allows nothing below it keeps its
+ * list, and the capture then stays under what was asked for.
+ */
+export function fitLimitsToDevice(limits: InstanceStreamingLimits): InstanceStreamingLimits {
+  const capability = isAndroidWebView() ? getAndroidScreenShareCapability() : null;
+  if (!capability) return limits;
+  const resolutions = limits.allowedResolutions.filter((r) => r !== 'native'
+    && (WIDTH_MAP[r as StandardResolution] ?? Infinity) <= capability.maxWidth);
+  const framerates = limits.allowedFramerates.filter((f) => f <= capability.maxFps);
+  return {
+    ...limits,
+    ...(resolutions.length > 0 ? { allowedResolutions: resolutions } : {}),
+    ...(framerates.length > 0 ? { allowedFramerates: framerates } : {}),
+  };
+}
+
+/**
  * The saved config as the stream on this host will use it. Pure, and never
  * written back: the saved choice is the user's, and a strict host (or a
  * stricter home policy) must not overwrite it for every later stream. Only an
@@ -173,8 +192,9 @@ function nearest(values: readonly number[], target: number): number {
  */
 export function effectiveScreenShareConfig(
   config: ScreenShareConfig,
-  limits: InstanceStreamingLimits,
+  hostLimits: InstanceStreamingLimits,
 ): ScreenShareConfig {
+  const limits = fitLimitsToDevice(hostLimits);
   let { height, fps, customBitrateKbps } = config;
   if (limits.allowedResolutions.length > 0 && !limits.allowedResolutions.includes(height)) {
     const numeric = limits.allowedResolutions.filter((r): r is number => r !== 'native');
@@ -421,7 +441,12 @@ export async function stageScreenCapture(options: StageScreenCaptureOptions = {}
   try {
     if (options.signal?.aborted) throw new DOMException('Capture cancelled', 'AbortError');
     if (isAndroidWebView()) {
-      stream = await acquireAndroidScreenCapture(opts.capture, options.signal);
+      // A phone's screen stands upright, so the size bounds its longer side.
+      const longSide = Math.max(opts.capture.width, opts.capture.height) || getAndroidScreenShareCapability()?.maxHeight || 1280;
+      stream = await acquireAndroidScreenCapture(
+        { width: longSide, height: longSide, frameRate: opts.capture.frameRate },
+        options.signal,
+      );
       const video = stream.getVideoTracks()[0];
       if (video) video.contentHint = opts.contentHint;
       return stream;
@@ -479,7 +504,7 @@ export async function stageScreenCapture(options: StageScreenCaptureOptions = {}
  */
 export async function applyStagedCaptureConfig(stream: MediaStream): Promise<void> {
   const track = stream.getVideoTracks()[0];
-  if (!track || track.readyState !== 'live') return;
+  if (!track || track.readyState !== 'live' || isAndroidWebView()) return;
   const config = useVoiceStore.getState().screenShareConfig;
   const opts = buildScreenShareOptions(config);
   try {
@@ -1057,7 +1082,8 @@ export function scheduleScreenShareOverdrive(room: Room): void {
       if (!captureConfigured) {
         captureConfigured = true;
         try {
-          if (await configureSdrScreenCapture(mediaTrack, freshOpts.capture)) {
+          // The phone captures at its own shape; constraints would crop it.
+          if (isAndroidWebView() || await configureSdrScreenCapture(mediaTrack, freshOpts.capture)) {
             mediaTrack.contentHint = freshOpts.contentHint;
           } else if (freshOpts.capture.width > 0 && freshOpts.capture.height > 0) {
             // Standard mode: apply resolution + frameRate together

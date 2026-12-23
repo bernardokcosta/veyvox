@@ -237,7 +237,12 @@ async function pumpJpegFrames(
           const bitmap = await createImageBitmap(blob);
           try {
             if (!signal.aborted) {
-              ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+              // The phone was turned: the picture follows its new shape.
+              if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+                canvas.width = bitmap.width;
+                canvas.height = bitmap.height;
+              }
+              ctx.drawImage(bitmap, 0, 0);
             }
           } finally {
             bitmap.close();

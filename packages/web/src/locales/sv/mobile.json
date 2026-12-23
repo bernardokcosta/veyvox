@@ -34,7 +34,6 @@
     "test": "Skicka ett test",
     "testBody": "Aviseringarna fungerar.",
     "enable": "Slå på aviseringar",
-    "later": "Inte nu",
     "deniedBlocked": "Android blockerar mikrofonen eller kameran för Veyvox.",
     "deniedBusy": "Android kunde inte fråga om tillstånd. Försök igen."
   }

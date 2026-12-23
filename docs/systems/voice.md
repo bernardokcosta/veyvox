@@ -509,7 +509,9 @@ acceptance gates are documented in [desktop.md](desktop.md),
    why. Voice settings schema 18 preserves valid codec preferences, normalizes
   invalid values to VP9, and fills missing config fields on hydration. A saved
   HEVC preference is never rewritten just because another device lacks support.
-- H.265 is screen-share-only; cameras remain H.264. Chromium/driver selects its
+- H.265 is screen-share-only; cameras use H.264, or VP8 on Android (see "Camera codec").
+  The Android app also shares its screen in VP8 whatever codec is chosen: its WebView has
+  no software H.264 encoder. Chromium/driver selects the HEVC
   encoder: no native AMF/NVENC integration or unconditional hardware claim. Its
   H.264 backup uses `BackupCodecPolicy.REGRESSION` (2), not `SIMULCAST` or merely
   `PREFER_REGRESSION`: an incompatible subscriber makes the SFU regress the track
@@ -587,6 +589,8 @@ The pipeline in `utils/screenShare.ts` is **stage → publish**:
 The card is a fixed, near-viewport `glass-modal` surface (viewport width minus 6 rem, capped at `max-w-6xl`, 88 % of the app-scaled height) so the layout never jumps with its content. Where the app lists sources, a segmented control under the header switches **Screens / Windows** (with a window search field on the Windows tab). Browsers and system-picker mode have no such control: their picker decides, and the stage reports what came back instead. The source area is a **stage**: the app's thumbnail grid, or in browsers and system-picker mode an empty stage (monitor illustration, "Choose screen" button) that becomes the full-size live preview once staged.
 
 **What was captured.** The ready bar's kind and name come *only* from a tile the app enumerated and the user clicked (`isScreen` → "Screen" / "Window", plus the source name). Nothing is read off the captured track: `MediaTrackSettings.displaySurface` looks like the right source for this and is not — Firefox omits it, and Electron on a Wayland portal session reports `window` for a whole monitor — and Firefox's `track.label` names a monitor after picking a window there. A confidently wrong label is worse than none, so browser and portal captures show the plain "Ready to go live" and let the live preview, which is the ground truth everywhere, speak for itself.
+
+**Phones** get `ScreenShareSheet` instead of the card, because there is no source to choose: a bottom sheet with a hint, the effective quality, the settings folded away, and one "Start stream" button that captures and publishes at once, right after the system's own question. Declining that question leaves the sheet open; closing it aborts a pending capture. `fitLimitsToDevice()` hides the resolutions and frame rates the phone cannot capture.
 
 The quality panel is a **drawer** that slides in over the stage from the right with a scrim. It opens from the **Stream settings** button in the footer's action pill (icon + label, icon-only on phones, next to Cancel / Start) or from the footer summary line; its own close button, the scrim, and Escape (before the screen) close it. It starts collapsed on every open.
 
@@ -1153,9 +1157,19 @@ Users pick a camera in **User Settings → Voice & Video → Video**. Selection 
 - Sister action: `pruneStaleDevices()` — sweeps mic, speaker, and camera persisted IDs, resetting any that aren't present in `enumerateDevices()`. Skips a kind whose enumerated set has no non-empty deviceIds (Firefox/Safari pre-permission obscures IDs and we cannot distinguish stale from obscured). Called from `useAudioDeviceChanges` on mount and on every `devicechange` event. Returns which of the three it reset.
 
 ### Camera enable path (canonical)
-`utils/voiceActions.handleCameraAction()` is the **sole** camera-toggle path — voice-bar button, mobile button, and keybind all call it. It applies `CAMERA_PRESET` (720p30 H.264) and injects `cameraDeviceId` into `VideoCaptureOptions.deviceId` when non-null.
+`utils/voiceActions.handleCameraAction()` is the **sole** camera-toggle path — voice-bar button, mobile button, and keybind all call it. It publishes through `publishCamera()` (`utils/camera.ts`), which applies the instance's camera quality and the source from `resolveCameraSource()`. Actions run one at a time and a tap while the camera opens is ignored; a failure is reported by its cause (`describeCameraProblem`).
+
+### Camera codec
+`resolveCameraCodec()`: H.264, except VP8 on Android or where the browser has no H.264 sender. On Android H.264 depends on the phone's hardware encoder accepting every simulcast size, and an Android 10 WebView has none; VP8 is encoded in software and every client decodes it.
+
+### Front and rear camera
+Phones and tablets (`usesCameraFacing()`) choose a side, not a device: `voiceStore.cameraFacing` (`user` or `environment`, persisted), and `cameraDeviceId` is ignored. On Android the main lens of that side is preferred, as `facingMode` alone may open the ultra-wide. The rear camera is never mirrored.
+
+`selectCameraFacing()` is the only way to change side. With a live camera it calls `restartCamera()`, which swaps the capture behind the same published track, so viewers keep it. If the new side does not open, it goes back to the previous one; if that fails too, the camera turns off. A phone's camera is tried twice (`withCameraRetry`), the second time after 400 ms at 640×480, because Android releases a lens late and some phones refuse a size they list. A swapped capture fires `TrackEvent.Restarted`: anything holding the `MediaStreamTrack` must attach again.
 
 ### Hot-swap mid-call
+Desktop only; phones use `selectCameraFacing()` above.
+
 `useLiveKit`'s `syncCamera` effect watches `cameraDeviceId`, `isCameraOn`, `isConnected`. When the published track's actual `getSettings().deviceId` differs from the store target (and target is non-null), it calls `room.switchActiveDevice('videoinput', targetId)` — an in-place source swap, no re-publish. Failure path: try to restore the previous deviceId in store (if its track is still live), else disable the camera entirely; toast `"Could not switch camera"`. The `null` ("Auto") target is intentionally a no-op: no force-switch of an already-live publication.
 
 `isConnected` here is strictly `state === ConnectionState.Connected` (`useLiveKit.ts`). Do **not** broaden it to include `Reconnecting` without revisiting the effect — `switchActiveDevice` against a reconnecting room would fail.
@@ -1176,17 +1190,16 @@ The `_intentionalCameraOff` module-level flag in `voiceActions.ts` is the gate. 
 
 Mode is reactive on `isCameraOn` changes. Pre-call streams stop on tab hide (`visibilitychange`), modal close, panel switch, and component unmount; in-call attaches detach the same way but the LK track keeps running.
 
-**Privacy: dormant-by-default.** The pre-call mode never auto-starts. On section mount, `navigator.permissions.query({ name: 'camera' as PermissionName })` reports the permission state without firing the camera. The preview tile is dormant (placeholder + "Click to test camera" overlay) until the user explicitly clicks it, or until the prompt-state CTA button triggers `getUserMedia` (which both grants permission and opens preview in one step). Rationale: macOS holds the camera LED on for ~2s after release, so any incidental `getUserMedia` call (probe, transient mount) flashes the LED — a privacy/UX defect. The only entry points to `getUserMedia` are explicit user gestures: dormant-tile click, prompt CTA, "Try again" in the denied banner, and dropdown change while preview is already running.
+**Privacy: dormant-by-default.** The pre-call mode never auto-starts. On section mount, `watchMediaPermission('camera')` (`platform/mediaPermission.ts`: the Android shell, else the Permissions API) reports the permission state without firing the camera. The preview tile is dormant (placeholder + "Click to test camera" overlay) until the user explicitly clicks it, or until the prompt-state CTA button triggers `getUserMedia` (which both grants permission and opens preview in one step). Rationale: macOS holds the camera LED on for ~2s after release, so any incidental `getUserMedia` call (probe, transient mount) flashes the LED — a privacy/UX defect. The only entry points to `getUserMedia` are explicit user gestures: dormant-tile click, prompt CTA, "Try again" in the denied banner, and dropdown change while preview is already running.
 
 ### Mobile pre-join preview (in `MobileVoiceJoinSheet.tsx`)
-The mobile bottom-sheet voice-join flow exposes the same dormant-by-default camera preview pattern as `VideoSection`'s pre-call mode. When the user taps a voice channel on `MobileSpacesScreen`, the join sheet opens with a 16:9 preview tile. The tile starts dormant ("Tap to preview camera") — never auto-fires `getUserMedia`. Tapping the tile, the prompt-state CTA, or "Try again" after a denial calls `getUserMedia({ video: { deviceId: ... } })` with the user's persisted `cameraDeviceId` from `voiceStore`.
+The mobile bottom-sheet voice-join flow exposes the same dormant-by-default camera preview pattern as `VideoSection`'s pre-call mode. When the user taps a voice channel on `MobileSpacesScreen`, the join sheet opens with a 16:9 preview tile. The tile starts dormant ("Tap to preview camera") — never auto-fires `getUserMedia`. Tapping the tile, the prompt-state CTA, or "Try again" after a denial calls `openCameraPreview()`, which opens the chosen side on a phone and the persisted `cameraDeviceId` elsewhere.
 
 Lifecycle is hard-bound to the sheet:
 - **Arm:** explicit user tap inside the sheet (any of the entry-point buttons).
 - **Disarm:** sheet close (any path: backdrop tap, close button, channel switch, Join Voice tap which transitions to the in-call flow). The single source of truth for "camera off when sheet closes" is the cleanup effect on the component's unmount — the parent (`MobileSpacesScreen`) removes the sheet, the cleanup runs `stopPreview()`, and tracks are stopped + `srcObject` cleared.
 - **Tab-hide:** matches `VideoSection` — release on `visibilitychange === 'hidden'`, no auto-resume; user must re-tap.
-- **Camera switch:** when multiple cameras are present, a picker overlay in the bottom-left of the tile lets the user swap. The picker is gated on `permState === 'granted' && cameraDevices.length > 1` so it doesn't appear for single-camera devices. Switching cameras while preview is running re-opens `getUserMedia` for the new `deviceId`; `cameraDeviceId` is shared with `voiceStore` so the selection persists into the call.
-  - **Picker popup is portaled to `document.body`.** The trigger button sits inside the `aspect-video overflow-hidden` preview tile, but the dropdown list is rendered as a `position: fixed` element via `createPortal` so it can extend above the tile. Position is captured from the trigger's `getBoundingClientRect()` (re-captured on `resize` / capturing `scroll`) and pinned via `bottom = window.innerHeight - rect.top + 4` so the popup expands upward. The list has `max-height: min(50vh, 320px)`, `overflow-y: auto`, and `-webkit-overflow-scrolling: touch` so every entry stays reachable on a long device list. Click-outside dismissal listens for both `mousedown` and `touchstart`, and excludes both the anchor and the portaled popup (the popup is not a DOM descendant of the anchor since it lives in `document.body`).
+- **Camera switch:** while the preview is live and more than one camera exists, a button on the tile moves to the next one (`useCameraSwitch`, the same hook as the in-call pill). The choice is kept and carries into the call.
 
 The `<video>` element is set up identically to `VideoSection` for iOS Safari compatibility: `autoPlay playsInline muted` attributes on the element, `srcObject` set after the `await getUserMedia`, and a defensive `videoEl.play().catch(() => {})`. iOS Safari requires `autoPlay` because the user-gesture context expires across the await — `play()` alone fails silently.
 

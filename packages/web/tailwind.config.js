@@ -1,3 +1,42 @@
+import plugin from 'tailwindcss/plugin.js';
+
+/**
+ * Android 10's first System WebView (Chromium 74) has neither flex `gap` nor
+ * `aspect-ratio`. `platform/legacyEngine.ts` sets `data-flex-gap="off"` there;
+ * nothing below matches on a current engine.
+ */
+const legacyEngine = plugin(({ matchUtilities, theme }) => {
+  const off = 'html[data-flex-gap="off"]';
+  const flowing = ':not(.absolute):not(.fixed):not(.sr-only)';
+  const row = (value) => ({
+    [`${off} &.flex:not(.flex-col):not(.flex-wrap) > *${flowing} + *${flowing}:not(.ml-auto)`]: { marginLeft: value },
+    [`${off} &.inline-flex:not(.flex-col) > *${flowing} + *${flowing}:not(.ml-auto)`]: { marginLeft: value },
+    [`${off} &.flex-wrap > *${flowing}:not(.ml-auto)`]: { marginRight: value },
+    // An icon followed by bare text, which no selector can reach.
+    [`${off} &:not(.flex-col) > svg:only-child`]: { marginRight: value },
+  });
+  const column = (value) => ({
+    [`${off} &.flex-col > *${flowing} + *${flowing}:not(.mt-auto)`]: { marginTop: value },
+    [`${off} &.flex-wrap > *${flowing}`]: { marginBottom: value },
+  });
+  matchUtilities({
+    gap: (value) => ({ ...row(value), ...column(value) }),
+    'gap-x': row,
+    'gap-y': column,
+  }, { values: theme('gap') });
+  matchUtilities({
+    aspect: (value) => {
+      const [width, height = 1] = String(value).split('/').map(Number);
+      if (!width || !height) return {};
+      return {
+        '@supports not (aspect-ratio: 1)': {
+          '&::before': { content: '""', float: 'left', paddingTop: `${(height / width) * 100}%` },
+        },
+      };
+    },
+  }, { values: theme('aspectRatio') });
+});
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -90,5 +129,6 @@ export default {
     ({ addVariant }) => {
       addVariant('desktop', 'html[data-viewport="desktop"] &');
     },
+    legacyEngine,
   ],
 };

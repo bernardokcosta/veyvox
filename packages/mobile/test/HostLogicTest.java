@@ -58,6 +58,12 @@ public final class HostLogicTest {
         // Turned off in the settings with the permission still granted.
         expect("blocked", PermissionState.ofNotifications(34, false, "granted"));
         expect("blocked", PermissionState.ofNotifications(30, false, "granted"));
+
+        // One question per permission: Android's, or ours where it has none left.
+        expect(false, PermissionState.asksAboutServer(false, false));
+        expect(true, PermissionState.asksAboutServer(false, true));
+        expect(false, PermissionState.asksAboutServer(true, true));
+        expect(false, PermissionState.asksAboutServer(true, false));
     }
 
     private static void expect(Object expected, Object actual) {

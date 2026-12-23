@@ -424,6 +424,7 @@
     "loadingSources": "Szukanie ekranów i okien…",
     "chooseTitle": "Wybierz, co udostępnić",
     "chooseHint": "Przeglądarka zapyta, który ekran, okno albo kartę udostępnić.",
+    "phoneHint": "Android poprosi o potwierdzenie. Potem wszyscy w rozmowie zobaczą wszystko na twoim ekranie, także powiadomienia.",
     "chooseHintSystem": "System zapyta, który ekran albo okno udostępnić.",
     "choose": "Wybierz",
     "chooseAgain": "Wybierz coś innego",
@@ -504,6 +505,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "Udostępniasz swój ekran",
     "quality": "Jakość streamu",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Głośność streamu",
@@ -580,6 +582,8 @@
     "retry": "Ponów"
   },
   "camera": {
+    "front": "Przednia",
+    "rear": "Tylna",
     "auto": "Auto",
     "autoSystemDefault": "Auto (domyślna systemowa)",
     "selected": "Wybrana kamera",

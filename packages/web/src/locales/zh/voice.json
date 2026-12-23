@@ -415,6 +415,7 @@
     "loadingSources": "正在查找屏幕与窗口…",
     "chooseTitle": "选择要共享的内容",
     "chooseHint": "您的浏览器将询问要共享哪个屏幕、窗口或标签页。",
+    "phoneHint": "Android 会请您确认。之后，通话中的所有人都会看到您屏幕上的一切内容，包括通知。",
     "chooseHintSystem": "您的系统将询问要共享哪个屏幕或窗口。",
     "choose": "选择",
     "chooseAgain": "选择其他内容",
@@ -495,6 +496,7 @@
     "summary": "{{bitrate}} · {{degradation}}"
   },
   "stream": {
+    "sharingYourScreen": "您正在共享屏幕",
     "quality": "推流画质",
     "qualityValue": "{{height}}p {{fps}} 帧/秒",
     "volume": "直播音量",
@@ -565,6 +567,8 @@
     "retry": "重试"
   },
   "camera": {
+    "front": "前置",
+    "rear": "后置",
     "auto": "自动",
     "autoSystemDefault": "自动（系统默认）",
     "selected": "已选摄像头",

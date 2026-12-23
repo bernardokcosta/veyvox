@@ -34,7 +34,6 @@
     "test": "发送测试",
     "testBody": "通知工作正常。",
     "enable": "开启通知",
-    "later": "暂不",
     "deniedBlocked": "Android 正在阻止 Veyvox 使用麦克风或摄像头。",
     "deniedBusy": "Android 无法请求权限。请重试。"
   }

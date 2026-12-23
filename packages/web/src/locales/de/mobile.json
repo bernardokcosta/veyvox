@@ -34,7 +34,6 @@
     "test": "Test senden",
     "testBody": "Benachrichtigungen funktionieren.",
     "enable": "Benachrichtigungen aktivieren",
-    "later": "Nicht jetzt",
     "deniedBlocked": "Android blockiert das Mikrofon oder die Kamera für Veyvox.",
     "deniedBusy": "Android konnte nicht nach der Berechtigung fragen. Versuch es noch einmal."
   }

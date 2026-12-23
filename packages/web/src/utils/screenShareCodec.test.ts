@@ -39,6 +39,12 @@ describe('screen-share codec capabilities', () => {
     expect(resolveScreenShareCodec('h265')).toBe('h265');
   });
 
+  it('always sends VP8 from the Android app', () => {
+    capabilities(['video/H264', 'video/H265']);
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 17) VeyvoxAndroid/1' });
+    for (const codec of ['auto', 'h264', 'h265', 'vp9'] as const) expect(resolveScreenShareCodec(codec)).toBe('vp8');
+  });
+
   it('does not fall into a host-forced HEVC choice when VP9 is unavailable or Auto is set', () => {
     const host = (...codecs: string[]) => ({ enabledPublishVideoCodecs: codecs.map(codec => ({ mime: `video/${codec}` })) });
     capabilities(['video/VP8', 'video/H264']);

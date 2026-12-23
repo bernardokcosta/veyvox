@@ -702,6 +702,7 @@ export function MobileSpacesScreen() {
             setMobileTab('dms');
             navigate('/channels/@me', { replace: true });
           }}
+          aria-label={t('spaces:sidebar.directMessages')}
           className="w-10 h-10 rounded-2xl bg-surface-elevated flex items-center justify-center text-txt-secondary hover:text-txt-primary hover:bg-accent-primary transition-all"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -726,6 +727,7 @@ export function MobileSpacesScreen() {
                 </div>
                 <button
                   onClick={() => setOpenFolderId(folder.id)}
+                  aria-label={folder.name || undefined}
                   onContextMenu={(e) => e.preventDefault()}
                   className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all ${
                     isSelected ? 'rounded-xl ring-2 ring-accent-primary/50' : 'hover:rounded-xl'
@@ -764,6 +766,7 @@ export function MobileSpacesScreen() {
                 data-context-menu
                 onClick={() => handleSpaceSelect(space.id)}
                 onContextMenu={(e) => handleSpaceContextMenu(e, space.id)}
+                aria-label={space.name}
                 className={`w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center transition-all ${
                   isSelected ? 'rounded-xl ring-2 ring-accent-primary/50' : 'hover:rounded-xl'
                 }`}
@@ -787,6 +790,7 @@ export function MobileSpacesScreen() {
         {/* Add space button */}
         <button
           onClick={() => setShowAddSheet(true)}
+          aria-label={t('spaces:sidebar.addSpace')}
           className="w-10 h-10 rounded-2xl bg-surface-elevated flex items-center justify-center text-accent-mint hover:bg-accent-mint/10 transition-colors"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -806,7 +810,8 @@ export function MobileSpacesScreen() {
             {canInvite && (
               <button
                 onClick={() => openModal('invite', { spaceId: selectedSpaceId })}
-                className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+                aria-label={t('common:actions.invitePeople')}
+                className="w-10 h-10 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
@@ -816,7 +821,8 @@ export function MobileSpacesScreen() {
             {canManageSpace && (
               <button
                 onClick={() => openModal('spaceSettings', { spaceId: selectedSpaceId })}
-                className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+                aria-label={t('spaces:sidebar.space.settings')}
+                className="w-10 h-10 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
