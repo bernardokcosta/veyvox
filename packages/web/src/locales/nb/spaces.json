@@ -438,7 +438,8 @@
       "created": "Mappe opprettet",
       "moved": "Flyttet til mappe",
       "removed": "Fjernet fra mappe",
-      "ungrouped": "Mappe delt opp"
+      "ungrouped": "Mappe delt opp",
+      "voiceActive": "Det er noen i tale i denne mappen"
     },
     "space": {
       "inviteCopied": "Invitasjonslenke kopiert til utklippstavlen",
@@ -456,7 +457,13 @@
       "leaveFailed": "Kunne ikke forlate rommet",
       "unreadMessages_one": "{{count}} ulest melding",
       "unreadMessages_other": "{{count}} uleste meldinger",
-      "unreadMessagesOver99": "Mer enn 99 uleste meldinger"
+      "unreadMessagesOver99": "Mer enn 99 uleste meldinger",
+      "voiceActive": "Det er noen i tale",
+      "voiceHeading_one": "I tale — {{count}}",
+      "voiceHeading_other": "I tale — {{count}}",
+      "voiceMore_one": "{{count}} person til i tale",
+      "voiceMore_other": "{{count}} personer til i tale",
+      "voiceLoading": "Laster inn…"
     },
     "dmList": {
       "newDm": "Ny direktemelding",

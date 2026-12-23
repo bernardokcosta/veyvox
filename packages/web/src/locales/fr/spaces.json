@@ -443,7 +443,8 @@
       "created": "Dossier créé",
       "moved": "Déplacé dans le dossier",
       "removed": "Retiré du dossier",
-      "ungrouped": "Dossier dissocié"
+      "ungrouped": "Dossier dissocié",
+      "voiceActive": "Des personnes sont en vocal dans ce dossier"
     },
     "space": {
       "inviteCopied": "Lien d’invitation copié dans le presse-papiers",
@@ -462,7 +463,15 @@
       "unreadMessages_one": "{{count}} message non lu",
       "unreadMessages_many": "{{count}} messages non lus",
       "unreadMessages_other": "{{count}} messages non lus",
-      "unreadMessagesOver99": "Plus de 99 messages non lus"
+      "unreadMessagesOver99": "Plus de 99 messages non lus",
+      "voiceActive": "Des personnes sont en vocal",
+      "voiceHeading_one": "En vocal — {{count}}",
+      "voiceHeading_many": "En vocal — {{count}}",
+      "voiceHeading_other": "En vocal — {{count}}",
+      "voiceMore_one": "{{count}} autre personne en vocal",
+      "voiceMore_many": "{{count}} autres personnes en vocal",
+      "voiceMore_other": "{{count}} autres personnes en vocal",
+      "voiceLoading": "Chargement…"
     },
     "dmList": {
       "newDm": "Nouveau message privé",

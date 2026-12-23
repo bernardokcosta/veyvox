@@ -438,7 +438,8 @@
       "created": "Klasör oluşturuldu",
       "moved": "Klasöre taşındı",
       "removed": "Klasörden kaldırıldı",
-      "ungrouped": "Klasör grubu çözüldü"
+      "ungrouped": "Klasör grubu çözüldü",
+      "voiceActive": "Bu klasörde seste olanlar var"
     },
     "space": {
       "inviteCopied": "Davet bağlantısı panoya kopyalandı",
@@ -456,7 +457,13 @@
       "leaveFailed": "Alandan ayrılınamadı",
       "unreadMessages_one": "{{count}} okunmamış mesaj",
       "unreadMessages_other": "{{count}} okunmamış mesaj",
-      "unreadMessagesOver99": "99'dan fazla okunmamış mesaj"
+      "unreadMessagesOver99": "99'dan fazla okunmamış mesaj",
+      "voiceActive": "Seste olanlar var",
+      "voiceHeading_one": "Seste — {{count}}",
+      "voiceHeading_other": "Seste — {{count}}",
+      "voiceMore_one": "Seste {{count}} kişi daha",
+      "voiceMore_other": "Seste {{count}} kişi daha",
+      "voiceLoading": "Yükleniyor…"
     },
     "dmList": {
       "newDm": "Yeni doğrudan mesaj",

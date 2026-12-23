@@ -433,7 +433,8 @@
       "created": "สร้างโฟลเดอร์แล้ว",
       "moved": "ย้ายไปโฟลเดอร์แล้ว",
       "removed": "ลบจากโฟลเดอร์แล้ว",
-      "ungrouped": "แยกกลุ่มโฟลเดอร์แล้ว"
+      "ungrouped": "แยกกลุ่มโฟลเดอร์แล้ว",
+      "voiceActive": "มีคนอยู่ในช่องเสียงในโฟลเดอร์นี้"
     },
     "space": {
       "inviteCopied": "คัดลอกลิงก์เชิญสู่คลิปบอร์ดแล้ว",
@@ -450,7 +451,11 @@
       "left": "ออกจากสเปซแล้ว",
       "leaveFailed": "ออกจากสเปซไม่ได้",
       "unreadMessages_other": "ยังไม่อ่าน {{count}} ข้อความ",
-      "unreadMessagesOver99": "ยังไม่อ่านกว่า 99 ข้อความ"
+      "unreadMessagesOver99": "ยังไม่อ่านกว่า 99 ข้อความ",
+      "voiceActive": "มีคนอยู่ในช่องเสียง",
+      "voiceHeading_other": "อยู่ในช่องเสียง — {{count}}",
+      "voiceMore_other": "อีก {{count}} คนอยู่ในช่องเสียง",
+      "voiceLoading": "กำลังโหลด…"
     },
     "dmList": {
       "newDm": "ข้อความตรงใหม่",

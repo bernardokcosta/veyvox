@@ -438,7 +438,8 @@
       "created": "Folder dibuat",
       "moved": "Dipindah ke folder",
       "removed": "Dihapus dari folder",
-      "ungrouped": "Folder diurai"
+      "ungrouped": "Folder diurai",
+      "voiceActive": "Ada orang di suara dalam folder ini"
     },
     "space": {
       "inviteCopied": "Tautan undangan disalin ke papan klip",
@@ -456,7 +457,11 @@
       "leaveFailed": "Gagal keluar ruang",
       "unreadMessages_one": "{{count}} pesan belum dibaca",
       "unreadMessages_other": "{{count}} pesan belum dibaca",
-      "unreadMessagesOver99": "Lebih dari 99 pesan belum dibaca"
+      "unreadMessagesOver99": "Lebih dari 99 pesan belum dibaca",
+      "voiceActive": "Ada orang di suara",
+      "voiceHeading_other": "Di suara — {{count}}",
+      "voiceMore_other": "{{count}} orang lagi di suara",
+      "voiceLoading": "Memuat…"
     },
     "dmList": {
       "newDm": "Pesan Langsung Baru",

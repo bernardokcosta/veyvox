@@ -18,6 +18,7 @@ import { useGameStore } from './gameStore';
 import { useUnreadCountStore } from './unreadCountStore';
 import { useTransferStore } from './transferStore';
 import { useBookmarkStore } from './bookmarkStore';
+import { useSpaceVoiceRosterStore } from './spaceVoiceRosterStore';
 
 interface AuthState {
   /** In-memory lifecycle revision; distinct sessions may reuse the same JWT bytes. */
@@ -62,6 +63,7 @@ function resetUserStores(): void {
   useSettingsStore.getState().resetUpdateState();
   useDeveloperModeStore.getState().reset();
   useBookmarkStore.getState().reset();
+  useSpaceVoiceRosterStore.getState().reset();
 }
 
 function readSessionToken(): string | null {

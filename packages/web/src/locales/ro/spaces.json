@@ -443,7 +443,8 @@
       "created": "Dosar creat",
       "moved": "Mutat în dosar",
       "removed": "Eliminat din dosar",
-      "ungrouped": "Dosarul a fost desfăcut"
+      "ungrouped": "Dosarul a fost desfăcut",
+      "voiceActive": "Sunt persoane în voce în acest dosar"
     },
     "space": {
       "inviteCopied": "Link de invitație copiat în clipboard",
@@ -462,7 +463,15 @@
       "unreadMessages_one": "{{count}} mesaj necitit",
       "unreadMessages_few": "{{count}} mesaje necitite",
       "unreadMessages_other": "{{count}} de mesaje necitite",
-      "unreadMessagesOver99": "Peste 99 de mesaje necitite"
+      "unreadMessagesOver99": "Peste 99 de mesaje necitite",
+      "voiceActive": "Sunt persoane în voce",
+      "voiceHeading_one": "În voce — {{count}}",
+      "voiceHeading_other": "În voce — {{count}}",
+      "voiceHeading_few": "În voce — {{count}}",
+      "voiceMore_one": "Încă {{count}} persoană în voce",
+      "voiceMore_other": "Încă {{count}} de persoane în voce",
+      "voiceMore_few": "Încă {{count}} persoane în voce",
+      "voiceLoading": "Se încarcă…"
     },
     "dmList": {
       "newDm": "Mesaj direct nou",

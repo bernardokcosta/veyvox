@@ -458,7 +458,8 @@
       "created": "أُنشئ المجلد",
       "moved": "نُقل إلى مجلد",
       "removed": "أُزيل من مجلد",
-      "ungrouped": "فُك تجميع المجلد"
+      "ungrouped": "فُك تجميع المجلد",
+      "voiceActive": "يوجد أشخاص في الصوت في هذا المجلد"
     },
     "space": {
       "inviteCopied": "نُسخ رابط الدعوة إلى الحافظة",
@@ -480,7 +481,21 @@
       "unreadMessages_few": "{{count}} رسائل غير مقروءة",
       "unreadMessages_many": "{{count}} رسالة غير مقروءة",
       "unreadMessages_other": "{{count}} رسالة غير مقروءة",
-      "unreadMessagesOver99": "أكثر من 99 رسالة غير مقروءة"
+      "unreadMessagesOver99": "أكثر من 99 رسالة غير مقروءة",
+      "voiceActive": "يوجد أشخاص في الصوت",
+      "voiceHeading_one": "في الصوت — {{count}}",
+      "voiceHeading_many": "في الصوت — {{count}}",
+      "voiceHeading_other": "في الصوت — {{count}}",
+      "voiceHeading_few": "في الصوت — {{count}}",
+      "voiceHeading_zero": "في الصوت — {{count}}",
+      "voiceHeading_two": "في الصوت — {{count}}",
+      "voiceMore_one": "{{count}} شخص آخر في الصوت",
+      "voiceMore_many": "{{count}} شخصًا آخر في الصوت",
+      "voiceMore_other": "{{count}} شخص آخر في الصوت",
+      "voiceMore_few": "{{count}} أشخاص آخرين في الصوت",
+      "voiceMore_zero": "{{count}} أشخاص آخرين في الصوت",
+      "voiceMore_two": "{{count}} شخصان آخران في الصوت",
+      "voiceLoading": "جارٍ التحميل…"
     },
     "dmList": {
       "newDm": "رسالة مباشرة جديدة",

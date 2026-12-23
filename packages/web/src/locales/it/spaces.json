@@ -443,7 +443,8 @@
       "created": "Cartella creata",
       "moved": "Spostato nella cartella",
       "removed": "Rimosso dalla cartella",
-      "ungrouped": "Cartella separata"
+      "ungrouped": "Cartella separata",
+      "voiceActive": "Ci sono persone in vocale in questa cartella"
     },
     "space": {
       "inviteCopied": "Link d’invito copiato negli appunti",
@@ -462,7 +463,15 @@
       "unreadMessages_one": "{{count}} messaggio non letto",
       "unreadMessages_many": "{{count}} messaggi non letti",
       "unreadMessages_other": "{{count}} messaggi non letti",
-      "unreadMessagesOver99": "Più di 99 messaggi non letti"
+      "unreadMessagesOver99": "Più di 99 messaggi non letti",
+      "voiceActive": "Ci sono persone in vocale",
+      "voiceHeading_one": "In vocale — {{count}}",
+      "voiceHeading_many": "In vocale — {{count}}",
+      "voiceHeading_other": "In vocale — {{count}}",
+      "voiceMore_one": "{{count}} altra persona in vocale",
+      "voiceMore_many": "Altre {{count}} persone in vocale",
+      "voiceMore_other": "Altre {{count}} persone in vocale",
+      "voiceLoading": "Caricamento…"
     },
     "dmList": {
       "newDm": "Nuovo messaggio diretto",

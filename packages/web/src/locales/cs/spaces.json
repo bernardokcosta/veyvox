@@ -448,7 +448,8 @@
       "created": "Složka vytvořena",
       "moved": "Přesunuto do složky",
       "removed": "Odebráno ze složky",
-      "ungrouped": "Skupina zrušena"
+      "ungrouped": "Skupina zrušena",
+      "voiceActive": "V této složce je někdo v hlasovém kanálu"
     },
     "space": {
       "inviteCopied": "Odkaz zkopírován do schránky",
@@ -468,7 +469,17 @@
       "unreadMessages_few": "{{count}} nepřečtené zprávy",
       "unreadMessages_many": "{{count}} nepřečtených zpráv",
       "unreadMessages_other": "{{count}} nepřečtené zprávy",
-      "unreadMessagesOver99": "Více než 99 nepřečtených zpráv"
+      "unreadMessagesOver99": "Více než 99 nepřečtených zpráv",
+      "voiceActive": "Někdo je v hlasovém kanálu",
+      "voiceHeading_one": "V hlasovém — {{count}}",
+      "voiceHeading_many": "V hlasovém — {{count}}",
+      "voiceHeading_other": "V hlasovém — {{count}}",
+      "voiceHeading_few": "V hlasovém — {{count}}",
+      "voiceMore_one": "Ještě {{count}} člověk v hlasovém",
+      "voiceMore_many": "Ještě {{count}} člověka v hlasovém",
+      "voiceMore_other": "Ještě {{count}} lidí v hlasovém",
+      "voiceMore_few": "Ještě {{count}} lidé v hlasovém",
+      "voiceLoading": "Načítání…"
     },
     "dmList": {
       "newDm": "Nová přímá zpráva",

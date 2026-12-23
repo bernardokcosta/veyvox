@@ -448,7 +448,8 @@
       "created": "Utworzono folder",
       "moved": "Przeniesiono do folderu",
       "removed": "Usunięto z folderu",
-      "ungrouped": "Rozgrupowano folder"
+      "ungrouped": "Rozgrupowano folder",
+      "voiceActive": "W tym folderze ktoś jest na kanale głosowym"
     },
     "space": {
       "inviteCopied": "Skopiowano link do schowka",
@@ -468,7 +469,17 @@
       "unreadMessages_few": "{{count}} nieprzeczytane wiadomości",
       "unreadMessages_many": "{{count}} nieprzeczytanych wiadomości",
       "unreadMessages_other": "{{count}} nieprzeczytanej wiadomości",
-      "unreadMessagesOver99": "Ponad 99 nieprzeczytanych wiadomości"
+      "unreadMessagesOver99": "Ponad 99 nieprzeczytanych wiadomości",
+      "voiceActive": "Ktoś jest na kanale głosowym",
+      "voiceHeading_one": "Na głosowym — {{count}}",
+      "voiceHeading_many": "Na głosowym — {{count}}",
+      "voiceHeading_other": "Na głosowym — {{count}}",
+      "voiceHeading_few": "Na głosowym — {{count}}",
+      "voiceMore_one": "Jeszcze {{count}} osoba na głosowym",
+      "voiceMore_many": "Jeszcze {{count}} osób na głosowym",
+      "voiceMore_other": "Jeszcze {{count}} osoby na głosowym",
+      "voiceMore_few": "Jeszcze {{count}} osoby na głosowym",
+      "voiceLoading": "Wczytywanie…"
     },
     "dmList": {
       "newDm": "Nowa wiadomość bezpośrednia",

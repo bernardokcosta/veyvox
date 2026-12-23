@@ -438,7 +438,8 @@
       "created": "Mapp skapad",
       "moved": "Flyttad till mapp",
       "removed": "Borttagen från mapp",
-      "ungrouped": "Mapp uppdelad"
+      "ungrouped": "Mapp uppdelad",
+      "voiceActive": "Det finns personer i röst i den här mappen"
     },
     "space": {
       "inviteCopied": "Inbjudningslänk kopierad till urklipp",
@@ -456,7 +457,13 @@
       "leaveFailed": "Kunde inte lämna rummet",
       "unreadMessages_one": "{{count}} oläst meddelande",
       "unreadMessages_other": "{{count}} olästa meddelanden",
-      "unreadMessagesOver99": "Fler än 99 olästa meddelanden"
+      "unreadMessagesOver99": "Fler än 99 olästa meddelanden",
+      "voiceActive": "Det finns personer i röst",
+      "voiceHeading_one": "I röst — {{count}}",
+      "voiceHeading_other": "I röst — {{count}}",
+      "voiceMore_one": "{{count}} person till i röst",
+      "voiceMore_other": "{{count}} personer till i röst",
+      "voiceLoading": "Läser in…"
     },
     "dmList": {
       "newDm": "Nytt direktmeddelande",

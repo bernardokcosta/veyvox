@@ -433,7 +433,8 @@
       "created": "フォルダ作成済み",
       "moved": "フォルダへ移動済み",
       "removed": "フォルダから削除済み",
-      "ungrouped": "グループ解除済み"
+      "ungrouped": "グループ解除済み",
+      "voiceActive": "このフォルダー内でボイスに参加中の人がいます"
     },
     "space": {
       "inviteCopied": "招待リンクをクリップボードにコピー",
@@ -450,7 +451,11 @@
       "left": "スペースを退出",
       "leaveFailed": "スペースを退出不可",
       "unreadMessages_other": "未読 {{count}}",
-      "unreadMessagesOver99": "未読99超"
+      "unreadMessagesOver99": "未読99超",
+      "voiceActive": "ボイスに参加中の人がいます",
+      "voiceHeading_other": "ボイス参加中 — {{count}}",
+      "voiceMore_other": "ほか{{count}}人がボイスに参加中",
+      "voiceLoading": "読み込み中…"
     },
     "dmList": {
       "newDm": "新規DM",

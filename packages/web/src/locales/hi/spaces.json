@@ -438,7 +438,8 @@
       "created": "फ़ोल्डर बनाया गया",
       "moved": "फ़ोल्डर में ले जाया गया",
       "removed": "फ़ोल्डर से हटाया गया",
-      "ungrouped": "समूह हटाया गया"
+      "ungrouped": "समूह हटाया गया",
+      "voiceActive": "इस फ़ोल्डर में लोग वॉइस में हैं"
     },
     "space": {
       "inviteCopied": "आमंत्रण लिंक क्लिपबोर्ड पर कॉपी हुआ",
@@ -456,7 +457,13 @@
       "leaveFailed": "स्पेस छोड़ना विफल",
       "unreadMessages_one": "{{count}} अपठित संदेश",
       "unreadMessages_other": "{{count}} अपठित संदेश",
-      "unreadMessagesOver99": "99 से अधिक अपठित संदेश"
+      "unreadMessagesOver99": "99 से अधिक अपठित संदेश",
+      "voiceActive": "लोग वॉइस में हैं",
+      "voiceHeading_one": "वॉइस में — {{count}}",
+      "voiceHeading_other": "वॉइस में — {{count}}",
+      "voiceMore_one": "वॉइस में {{count}} और व्यक्ति",
+      "voiceMore_other": "वॉइस में {{count}} और लोग",
+      "voiceLoading": "लोड हो रहा है…"
     },
     "dmList": {
       "newDm": "नया प्रत्यक्ष संदेश",

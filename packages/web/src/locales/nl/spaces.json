@@ -438,7 +438,8 @@
       "created": "Map aangemaakt",
       "moved": "Naar map verplaatst",
       "removed": "Uit map verwijderd",
-      "ungrouped": "Map gedegroepeerd"
+      "ungrouped": "Map gedegroepeerd",
+      "voiceActive": "Er zitten mensen in spraak in deze map"
     },
     "space": {
       "inviteCopied": "Uitnodigingslink naar klembord gekopieerd",
@@ -456,7 +457,13 @@
       "leaveFailed": "Ruimte verlaten mislukt",
       "unreadMessages_one": "{{count}} ongelezen bericht",
       "unreadMessages_other": "{{count}} ongelezen berichten",
-      "unreadMessagesOver99": "Meer dan 99 ongelezen berichten"
+      "unreadMessagesOver99": "Meer dan 99 ongelezen berichten",
+      "voiceActive": "Er zitten mensen in spraak",
+      "voiceHeading_one": "In spraak — {{count}}",
+      "voiceHeading_other": "In spraak — {{count}}",
+      "voiceMore_one": "Nog {{count}} persoon in spraak",
+      "voiceMore_other": "Nog {{count}} mensen in spraak",
+      "voiceLoading": "Laden…"
     },
     "dmList": {
       "newDm": "Nieuw privébericht",

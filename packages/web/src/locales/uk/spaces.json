@@ -448,7 +448,8 @@
       "created": "Папку створено",
       "moved": "Переміщено до папки",
       "removed": "Прибрано з папки",
-      "ungrouped": "Папку розгруповано"
+      "ungrouped": "Папку розгруповано",
+      "voiceActive": "У цій папці є люди в голосі"
     },
     "space": {
       "inviteCopied": "Посилання-запрошення скопійовано",
@@ -468,7 +469,17 @@
       "unreadMessages_few": "{{count}} непрочитані повідомлення",
       "unreadMessages_many": "{{count}} непрочитаних повідомлень",
       "unreadMessages_other": "{{count}} непрочитаного повідомлення",
-      "unreadMessagesOver99": "Понад 99 непрочитаних повідомлень"
+      "unreadMessagesOver99": "Понад 99 непрочитаних повідомлень",
+      "voiceActive": "Є люди в голосі",
+      "voiceHeading_one": "У голосі — {{count}}",
+      "voiceHeading_many": "У голосі — {{count}}",
+      "voiceHeading_other": "У голосі — {{count}}",
+      "voiceHeading_few": "У голосі — {{count}}",
+      "voiceMore_one": "Ще {{count}} людина в голосі",
+      "voiceMore_many": "Ще {{count}} людей у голосі",
+      "voiceMore_other": "Ще {{count}} людини в голосі",
+      "voiceMore_few": "Ще {{count}} людини в голосі",
+      "voiceLoading": "Завантаження…"
     },
     "dmList": {
       "newDm": "Нове особисте повідомлення",

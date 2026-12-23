@@ -438,7 +438,8 @@
       "created": "Đã tạo thư mục",
       "moved": "Đã chuyển tới thư mục",
       "removed": "Đã xóa khỏi thư mục",
-      "ungrouped": "Đã rã nhóm thư mục"
+      "ungrouped": "Đã rã nhóm thư mục",
+      "voiceActive": "Có người đang ở kênh thoại trong thư mục này"
     },
     "space": {
       "inviteCopied": "Đã sao chép liên kết thư mời vào khay nhớ",
@@ -456,7 +457,11 @@
       "leaveFailed": "Rời không gian thất bại",
       "unreadMessages_one": "{{count}} tin chưa đọc",
       "unreadMessages_other": "{{count}} tin chưa đọc",
-      "unreadMessagesOver99": "Hơn 99 tin chưa đọc"
+      "unreadMessagesOver99": "Hơn 99 tin chưa đọc",
+      "voiceActive": "Có người đang ở kênh thoại",
+      "voiceHeading_other": "Đang thoại — {{count}}",
+      "voiceMore_other": "{{count}} người khác đang thoại",
+      "voiceLoading": "Đang tải…"
     },
     "dmList": {
       "newDm": "Tin nhắn trực tiếp mới",
