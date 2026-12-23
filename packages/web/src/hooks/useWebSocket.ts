@@ -154,7 +154,8 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
 
       // A replacement socket may have missed messages; a same-socket refresh did not.
       if (!readyAlreadyDelivered) {
-        useChatStore.setState({ messages: new Map(), hasMore: new Map() });
+        // Messages held for a detached window may have been deleted or edited too.
+        useChatStore.setState({ messages: new Map(), hasMore: new Map(), detachedChannels: new Map() });
         if (chat.currentChannelId) void chat.loadMessages(chat.currentChannelId, true);
         // Bookmarks pushed while no socket was open are gone from the store.
         useBookmarkStore.getState().resync();

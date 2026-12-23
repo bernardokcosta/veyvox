@@ -46,6 +46,10 @@ describe.each(['dm', 'channel'])('native %s ready cache behavior', channelId => 
     ws.deliver(ready()); expect(useChatStore.getState().messages.get(channelId)).toBe(cached);
     expect(useChatStore.getState().hasMore.get(channelId)).toBe(false); expect(useChatStore.getState().loadMessages).not.toHaveBeenCalled();
   });
+  it('drops messages held for a detached window, which may have been deleted meanwhile', () => {
+    cache(channelId); useChatStore.setState({ detachedChannels: new Map([[channelId, cached]]) });
+    open().deliver(ready()); expect(useChatStore.getState().detachedChannels.size).toBe(0);
+  });
   it('reloads again on the replacement socket after a reconnect', () => {
     const first = open(); first.deliver(ready()); cache(channelId); vi.mocked(useChatStore.getState().loadMessages).mockClear();
     act(() => first.fail()); act(() => vi.advanceTimersByTime(1000)); const next = TestWebSocket.all.at(-1)!;
