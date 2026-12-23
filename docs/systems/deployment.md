@@ -112,13 +112,15 @@ Source files:
 - `update.sh` -- operator update: snapshot, fetch, restart, verify, roll back
 - `backup.sh` / `restore.sh` -- manual snapshot + restore tooling (host side)
 - `packages/server/src/config.ts` -- `config.backup.*` env parsing
-- `packages/server/src/utils/backup.ts` -- `createSnapshot` (VACUUM INTO), `listSnapshots`, `pruneSnapshots`, off-box hook
+- `packages/server/src/utils/backup.ts` -- `createSnapshot` / `writeSnapshot` (VACUUM INTO, check, rename), `sweepPartialSnapshots`, `listSnapshots`, `pruneSnapshots`, off-box hook
 - `packages/server/src/utils/backupWorker.ts` -- scheduled-snapshot interval worker
 - `packages/server/src/db/index.ts` -- pre-migration snapshot trigger + WAL-checkpointing shutdown
 - `packages/server/src/db/pendingMigrations.ts` -- `hasPendingMigrations` (gating predicate)
 - `packages/server/src/db/migrate.ts` -- `ensureDefaults` (admin recovery net)
 - `packages/server/src/routes/auth.ts` -- first-user-becomes-admin bootstrap
-- `packages/server/src/scripts/snapshot.ts` -- manual snapshot CLI entrypoint
+- `packages/server/src/scripts/snapshot.ts` -- snapshot CLI entrypoint: manual, and `scheduled` for the worker's child process
+- `packages/server/src/utils/metrics.ts` -- optional Prometheus listener (`config.metrics`)
+- `scripts/load/` -- load-test tools, run by hand (see its README)
 - `packages/server/src/scripts/remediate-seed-admin.ts` -- legacy seed-admin password rotation
 
 **Out of scope:** voice/LiveKit operational tuning (see `docs/systems/voice.md`) and upload/storage janitor (see `docs/systems/uploads.md`). Federation is retired, not a deployment mode.
@@ -420,17 +422,23 @@ Remediation applies only to pre-change instances; newly installed instances neve
 
 ## 3. Database Backups
 
-Veyvox takes **DB-only** SQLite snapshots via `VACUUM INTO`, which produces a consistent, fully-checkpointed copy of the live database without locking it for the duration of a file copy. Snapshots live in `data/backups/` (configurable). Uploads and other files under `data/` are **not** included — see the same-disk limitation below.
+Veyvox takes **DB-only** SQLite snapshots via `VACUUM INTO`, which produces a consistent, fully-checkpointed copy of the live database while other connections keep writing. Snapshots live in `data/backups/` (configurable). Uploads and other files under `data/` are **not** included — see the same-disk limitation below.
 
 ### Triggers
 
 | Trigger | Where | Reason tag | When |
 |---------|-------|-----------|------|
 | **Pre-migration** | `packages/server/src/db/index.ts` (`initDatabase`) | `pre-migration` | On startup, **only when a migration is actually pending** or a boot pass is about to rewrite rows (see gating). |
-| **Scheduled** | `packages/server/src/utils/backupWorker.ts` (`startBackupWorker`) | `scheduled` | Every `BACKUP_INTERVAL_HOURS`, via an `unref`'d `setInterval`. |
+| **Scheduled** | `packages/server/src/utils/backupWorker.ts` (`startBackupWorker`) | `scheduled` | Every `BACKUP_INTERVAL_HOURS`, via an `unref`'d `setInterval`, in a child process. |
 | **Manual** | `./backup.sh` → `src/scripts/snapshot.ts` | `manual` | On demand by the operator. |
 
 Snapshot filenames encode a millisecond-precision UTC timestamp and the reason tag — `backspace-<ts>-<reason>.db` — so they sort chronologically and never collide (`createSnapshot` disambiguates with a counter on the rare same-millisecond collision, since `VACUUM INTO` refuses to overwrite an existing file).
+
+### How a snapshot is written
+
+`VACUUM INTO` writes to `<final name>.<pid>.partial`. The copy is then opened read-only, checked with `PRAGMA quick_check`, flushed to disk (SQLite does not flush a `VACUUM INTO` target) and only then renamed to its final name. So a file named `backspace-*.db` is always complete: a killed process, a full disk or a damaged copy throws, removes the partial file, and never evicts an older snapshot from retention. A partial file left by a killed process is not listed anywhere and is removed before the next snapshot, once its process is gone or it is over 6 hours old.
+
+`VACUUM INTO` is synchronous and takes as long as reading the whole database. The **scheduled** worker therefore runs `src/scripts/snapshot.ts scheduled` in a child process, at lower priority, so chat and voice signalling do not stop meanwhile; it needs roughly 100 MB of memory while it runs. Two scheduled snapshots never overlap, a child that takes over 6 hours is ended, and one still running at shutdown is stopped with the server. The **pre-migration** snapshot stays in the server process on purpose: nothing may run before it is finished.
 
 ### Pre-migration snapshot: gated and fail-closed
 
@@ -466,7 +474,7 @@ All vars are parsed in `packages/server/src/config.ts` under `config.backup`. De
 
 ### Off-box replication hook
 
-After writing a snapshot, `createSnapshot` invokes `BACKUP_OFFSITE_CMD` (if set). The command is run as `sh -c '<cmd> "$1"'` with the new snapshot's absolute path passed as `$1`, so your command is **appended** the snapshot path as a trailing argument (and may also reference `"$1"` explicitly for full control over the destination). This is **best-effort**: failures are logged, never fatal, and run asynchronously. Examples:
+After writing a snapshot, the server (or `./backup.sh`) invokes `BACKUP_OFFSITE_CMD` (if set). It only ever receives a complete, checked file. The command is run as `sh -c '<cmd> "$1"'` with the new snapshot's absolute path passed as `$1`, so your command is **appended** the snapshot path as a trailing argument (and may also reference `"$1"` explicitly for full control over the destination). This is **best-effort**: failures are logged, never fatal, and run asynchronously. Examples:
 
 ```bash
 # Each resolves to:  <cmd> "<absolute snapshot path>"
@@ -510,18 +518,21 @@ Lists every `*.db` in `data/backups/` newest-first with its size, and prints the
 ./restore.sh <snapshot-filename>
 ```
 
-The argument is reduced to a basename — restore is always **from** `data/backups/`. After a `y/N` confirmation, the script performs:
+The argument is reduced to a basename — restore is always **from** `data/backups/`. The snapshot is first checked with `PRAGMA quick_check` in a one-off container of the app image, while the server keeps running: a damaged one is refused and nothing changes. If the check itself cannot run (for example, no image on this host), the script warns and leaves the decision to the confirmation. After a `y/N` confirmation, the script performs:
 
 1. **`[1/3]` Stop the `backspace` container** (`docker compose stop backspace`) so nothing is writing to the DB.
 2. **`[2/3]` Swap inside a root `alpine` container** (`docker run --rm -v ./data:/data alpine sh -c …`):
-   - **Pre-restore copy** — if `data/backspace.db` exists, copy it to `data/backups/backspace-<ts>-pre-restore.db` so the pre-restore state is recoverable.
+   - **Copy the snapshot** to `data/backspace.db.restoring`, next to the live database.
+   - **Pre-restore copy** — if `data/backspace.db` exists, copy it to `data/backups/backspace-<ts>-pre-restore.db` so the pre-restore state is recoverable. A non-empty `backspace.db-wal` is kept with it as `…-pre-restore.db-wal`: after a crash or a forced stop, the newest messages are only there. **The two files belong together**; copy or delete them as a pair.
    - **Clear WAL/SHM** — `rm -f data/backspace.db-wal data/backspace.db-shm` so stale sidecar files don't corrupt the restored DB.
-   - **Install** — copy the chosen snapshot over `data/backspace.db`.
+   - **Install** — rename `backspace.db.restoring` to `backspace.db`.
 3. **`[3/3]` Start the container** (`docker compose start backspace`). On boot the server checkpoints/opens the restored DB and the healthcheck reports status (`docker compose logs -f backspace`).
 
-The pre-restore copy means a mistaken restore is itself undoable: the previous DB is preserved as a `*-pre-restore.db` snapshot in `data/backups/`.
+Every step that can run out of space comes before the live files are touched, so a failed copy leaves the database as it was. The script then says so and leaves the container stopped; free space and run it again, or bring the server back with `docker compose start backspace`. The restore needs free space for one more copy of the snapshot and of the current database.
 
-> The `pre-restore` reason tag is **not** in the auto-pruned reason set (`pre-migration` / `scheduled` / `manual`), so pre-restore copies are retained until manually cleaned up. Periodically prune old `*-pre-restore.db` files by hand if disk is tight.
+The pre-restore copy means a mistaken restore is itself undoable: run `./restore.sh` with the `*-pre-restore.db` name it printed. Its `-wal`, if there is one, is restored with it.
+
+> The `pre-restore` reason tag is **not** in the auto-pruned reason set (`pre-migration` / `scheduled` / `manual`), so pre-restore copies are retained until manually cleaned up. Periodically prune old `*-pre-restore.db` files (with their `-wal`) by hand if disk is tight.
 
 ### Restoring an older snapshot into a newer build
 
@@ -559,7 +570,48 @@ Never pin to a floating tag like `latest` or a bare major — it defeats reprodu
 
 ---
 
-## 6. Known Limitations (out of scope)
+## 6. Metrics
+
+Optional [Prometheus](https://prometheus.io/) metrics, **off by default** (`packages/server/src/utils/metrics.ts`). No external service is needed to run the server, and with metrics off nothing is collected.
+
+| Var | Default | Meaning |
+|-----|---------|---------|
+| `METRICS_PORT` | _(unset: off)_ | Port of the metrics listener. Must differ from `PORT`. |
+| `METRICS_HOST` | `127.0.0.1` | Address it listens on. |
+| `METRICS_TOKEN` | _(unset)_ | When set, every request needs `Authorization: Bearer <token>`. |
+
+- **It has its own listener** and serves only `GET /metrics`. It is never a route of the app port, so Caddy or your own proxy cannot expose it by accident. Do not publish the port in Compose.
+- **Unsafe settings refuse to boot.** Any `METRICS_HOST` other than `localhost`, `127.x.x.x` or `::1` needs a `METRICS_TOKEN` of at least 32 characters (`openssl rand -hex 32`). A port that is already taken is different: it is logged, metrics stay off, and the server runs.
+- **In Docker, loopback means inside the container.** To look once: `docker exec backspace node -e "fetch('http://127.0.0.1:9464/metrics').then(r => r.text()).then(console.log)"`. For a Prometheus container on the same Compose network, set `METRICS_HOST=0.0.0.0` and a token, and scrape `backspace:9464`:
+
+```yaml
+scrape_configs:
+  - job_name: veyvox
+    authorization:
+      credentials: <METRICS_TOKEN>
+    static_configs:
+      - targets: ['backspace:9464']
+```
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `veyvox_ws_connections`, `veyvox_ws_connected_users` | gauge | Authenticated sockets, and the accounts behind them. |
+| `veyvox_ws_events_total{type}` | counter | Messages received on them. Unknown types count as `other`. |
+| `veyvox_http_request_duration_seconds{method,route,status}` | histogram | By route template (`/api/channels/:id/messages`) and status class (`2xx`). Web files share `static`, 404s `unmatched`; WebSocket sessions are left out. |
+| `veyvox_event_loop_delay_seconds{quantile}` | gauge | Since the previous scrape, so use one scraper. An idle server reads about the 20 ms sampling interval, or 30 ms on Windows. |
+| `process_cpu_seconds_total`, `process_resident_memory_bytes`, `process_start_time_seconds` | | The server process. |
+| `veyvox_heap_used_bytes`, `veyvox_external_memory_bytes` | gauge | JavaScript heap, and native memory such as buffers. |
+| `veyvox_db_size_bytes`, `veyvox_db_wal_size_bytes` | gauge | Database and WAL files. |
+| `veyvox_backup_last_success_timestamp_seconds{reason}`, `veyvox_backup_last_size_bytes{reason}` | gauge | Newest snapshot on disk, manual ones included. **Worth an alert** when `scheduled` gets older than the interval. |
+| `veyvox_backup_scheduled_total{result}`, `veyvox_backup_scheduled_duration_seconds` | | Scheduled snapshots since the start. |
+
+Every label comes from a fixed list. No metric carries a user, space or channel, a name, an address or a URL; keep it that way when adding one.
+
+To measure the limits of a machine, see [`scripts/load/README.md`](../../scripts/load/README.md).
+
+---
+
+## 7. Known Limitations (out of scope)
 
 These are accepted constraints of the current deploy model, documented so operators aren't surprised:
 
@@ -571,7 +623,7 @@ These are accepted constraints of the current deploy model, documented so operat
 
 ---
 
-## 7. Quick Operator Reference
+## 8. Quick Operator Reference
 
 | Task | Command |
 |------|---------|
