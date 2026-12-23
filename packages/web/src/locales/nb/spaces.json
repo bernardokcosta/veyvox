@@ -484,15 +484,13 @@
       },
       "left": "Forlot rommet",
       "leaveFailed": "Kunne ikke forlate rommet",
-      "unreadMessages_one": "{{count}} ulest melding",
-      "unreadMessages_other": "{{count}} uleste meldinger",
-      "unreadMessagesOver99": "Mer enn 99 uleste meldinger",
       "voiceActive": "Det er noen i tale",
       "voiceHeading_one": "I tale — {{count}}",
       "voiceHeading_other": "I tale — {{count}}",
       "voiceMore_one": "{{count}} person til i tale",
       "voiceMore_other": "{{count}} personer til i tale",
-      "voiceLoading": "Laster inn…"
+      "voiceLoading": "Laster inn…",
+      "unreadMentions": "Uleste omtaler: {{n}}"
     },
     "dmList": {
       "newDm": "Ny direktemelding",
@@ -525,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} ulest direktemelding",
     "dmUnreadMessages_other": "{{count}} uleste direktemeldinger",
-    "dmUnreadMessagesOver99": "Mer enn 99 uleste direktemeldinger"
+    "dmUnreadMessagesOver99": "Mer enn 99 uleste direktemeldinger",
+    "friendRequests": "Venneforespørsler: {{n}}",
+    "keptDms": {
+      "keep": "Behold i sidefeltet",
+      "remove": "Fjern fra sidefeltet"
+    }
   },
   "channels": {
     "resizeHandle": "Endre størrelse på kanallisten",

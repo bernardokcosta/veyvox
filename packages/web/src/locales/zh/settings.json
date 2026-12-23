@@ -173,7 +173,8 @@
       "bots": "机器人",
       "developer": "开发者",
       "stickers": "贴纸",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "通知"
     },
     "logOut": "退出登录",
     "backToMenu": "返回设置菜单"
@@ -604,5 +605,17 @@
     "deletePackTitle": "删除\"{{name}}\"？",
     "deletePackDescription": "专辑将被移除。已发送的贴纸仍保留在聊天中。",
     "deletePackSuccess": "专辑已删除。"
+  },
+  "notifications": {
+    "label": "此设备上的通知",
+    "hint": "当你没有查看 Veyvox 时的私信、提及、通话和好友请求。每个空间都有自己的设置。",
+    "unsupported": "此浏览器无法显示通知。",
+    "needsHttps": "通知需要安全连接（https）。",
+    "homeScreen": "在 iPhone 或 iPad 上，请先将 Veyvox 添加到主屏幕，再从那里打开。",
+    "blocked": "已被浏览器阻止。请在浏览器设置中允许此网站发送通知。",
+    "active": "Veyvox 关闭时也会收到。",
+    "disabled": "仅在 Veyvox 打开时：此服务器已关闭推送。",
+    "failed": "仅在 Veyvox 打开时：无法连接浏览器的推送服务。",
+    "privacy": "Veyvox 关闭时，通知会经过浏览器厂商的服务加密送达。该服务知道通知何时到达，但看不到内容。"
   }
 }

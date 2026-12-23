@@ -489,10 +489,6 @@
       },
       "left": "Ai părăsit spațiul",
       "leaveFailed": "Părăsirea spațiului a eșuat",
-      "unreadMessages_one": "{{count}} mesaj necitit",
-      "unreadMessages_few": "{{count}} mesaje necitite",
-      "unreadMessages_other": "{{count}} de mesaje necitite",
-      "unreadMessagesOver99": "Peste 99 de mesaje necitite",
       "voiceActive": "Sunt persoane în voce",
       "voiceHeading_one": "În voce — {{count}}",
       "voiceHeading_other": "În voce — {{count}}",
@@ -500,7 +496,8 @@
       "voiceMore_one": "Încă {{count}} persoană în voce",
       "voiceMore_other": "Încă {{count}} de persoane în voce",
       "voiceMore_few": "Încă {{count}} persoane în voce",
-      "voiceLoading": "Se încarcă…"
+      "voiceLoading": "Se încarcă…",
+      "unreadMentions": "Mențiuni necitite: {{n}}"
     },
     "dmList": {
       "newDm": "Mesaj direct nou",
@@ -534,7 +531,12 @@
     "dmUnreadMessages_one": "{{count}} mesaj direct necitit",
     "dmUnreadMessages_few": "{{count}} mesaje directe necitite",
     "dmUnreadMessages_other": "{{count}} de mesaje directe necitite",
-    "dmUnreadMessagesOver99": "Peste 99 de mesaje directe necitite"
+    "dmUnreadMessagesOver99": "Peste 99 de mesaje directe necitite",
+    "friendRequests": "Cereri de prietenie: {{n}}",
+    "keptDms": {
+      "keep": "Păstrează în bara laterală",
+      "remove": "Elimină din bara laterală"
+    }
   },
   "channels": {
     "resizeHandle": "Redimensionează lista de canale",

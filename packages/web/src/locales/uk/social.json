@@ -105,5 +105,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Відкрити трек"
+  },
+  "notification": {
+    "requestTitle": "Запит у друзі",
+    "requestBody": "{{name}} хоче додати вас у друзі"
   }
 }

@@ -1,14 +1,16 @@
-import type { ChosenUserStatus } from '@veyvox/shared';
+import type { ChosenUserStatus, FriendRequest } from '@veyvox/shared';
+import i18n from '../i18n';
 import { selectMyChosenStatus, useAuthStore } from '../stores/authStore';
 import type { RealtimeMessageEvent } from '../stores/chatStore';
 import { isDmChannel, selectMyRoleIdsInChannel, selectOwnsChannelSpace, useSpaceStore } from '../stores/spaceStore';
 import { AudioManager } from '../audio/AudioManager';
-import { sendNotification, type NotificationOptions } from '../platform/notifications';
+import { sendNotification, type AlertOptions } from '../platform/notifications';
+import { deviceNotificationsOn } from '../stores/deviceNotificationStore';
 import type { AndroidAlertKind } from '../platform/androidHost';
-import { isAlertAllowed, isMessageAlert, mentionsReader, type AlertKind, type MessageMentionInput } from './notificationFilters';
+import { isAlertAllowed, isMessageAlert, mentionsReader, type AlertKind, type MessageMentionInput } from '@veyvox/shared/src/messageAlerts';
 import { getSfxVolume } from './sfx';
 import { getChannelNotificationPolicy } from '../hooks/useNotificationSettings';
-import { isChannelInView } from './windowAttention';
+import { hasWindowAttention, isChannelInView } from './windowAttention';
 
 /**
  * The only way the client raises an alert (see `AlertKind`). Both outputs, the
@@ -18,9 +20,10 @@ import { isChannelInView } from './windowAttention';
  * docs/systems/sounds.md ("Do Not Disturb").
  */
 
-const ALERT_SOUNDS: Record<AlertKind, string> = {
+const ALERT_SOUNDS: Record<AlertKind, string | null> = {
   message: 'message',
   incoming_call: 'call_ringing',
+  friend_request: null,
 };
 
 /**
@@ -112,21 +115,33 @@ export function playAlertSound(
   kind: AlertKind,
   options: { loop?: boolean; signal?: AbortSignal } = {},
 ): Promise<AudioBufferSourceNode | null> {
-  if (!alertsAllowed(kind)) return Promise.resolve(null);
-  return AudioManager.getInstance().playSound(ALERT_SOUNDS[kind], {
+  const sound = ALERT_SOUNDS[kind];
+  if (!sound || !alertsAllowed(kind)) return Promise.resolve(null);
+  return AudioManager.getInstance().playSound(sound, {
     loop: options.loop === true,
     volume: getSfxVolume(),
     ...(options.signal ? { signal: options.signal } : {}),
   });
 }
 
-/** Raises the OS notification for an alert kind, unless the gate withholds it. */
+/** Raises the OS notification for an alert kind, unless the gate withholds it or this device shows none. */
 export function showAlertNotification(
   kind: AlertKind,
   title: string,
   body: string,
-  options?: NotificationOptions,
+  options?: AlertOptions,
 ): void {
-  if (!alertsAllowed(kind)) return;
+  if (!alertsAllowed(kind) || !deviceNotificationsOn()) return;
   sendNotification(title, body, options);
+}
+
+/** Someone asks to be friends. The badge on the home button shows it either way. */
+export function notifyFriendRequest({ user }: FriendRequest): void {
+  if (!user || hasWindowAttention()) return;
+  showAlertNotification(
+    'friend_request',
+    i18n.t('social:notification.requestTitle'),
+    i18n.t('social:notification.requestBody', { name: user.displayName || user.username }),
+    { kind: 'friend_request', userId: user.id, own: true },
+  );
 }

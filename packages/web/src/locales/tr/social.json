@@ -101,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Parçayı aç"
+  },
+  "notification": {
+    "requestTitle": "Arkadaşlık isteği",
+    "requestBody": "{{name}} arkadaşın olmak istiyor"
   }
 }

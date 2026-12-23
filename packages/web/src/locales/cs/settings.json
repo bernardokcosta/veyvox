@@ -173,7 +173,8 @@
       "bots": "Boti",
       "developer": "Vývojář",
       "stickers": "Nálepky",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Oznámení"
     },
     "logOut": "Odhlásit",
     "backToMenu": "Zpět do nabídky nastavení"
@@ -607,5 +608,17 @@
     "deletePackTitle": "Smazat \"{{name}}\"?",
     "deletePackDescription": "Album se odebere. Odeslané nálepky zůstanou v chatu dostupné.",
     "deletePackSuccess": "Album smazáno."
+  },
+  "notifications": {
+    "label": "Oznámení na tomto zařízení",
+    "hint": "Přímé zprávy, zmínky, hovory a žádosti o přátelství, když se na Veyvox nedíváte. Každý prostor má vlastní nastavení.",
+    "unsupported": "Tento prohlížeč neumí zobrazovat oznámení.",
+    "needsHttps": "Oznámení vyžadují zabezpečené připojení (https).",
+    "homeScreen": "Na iPhonu nebo iPadu si Veyvox nejdřív přidejte na plochu a otevřete ho odtud.",
+    "blocked": "Blokováno v prohlížeči. Povolte oznámení pro tento web v jeho nastavení.",
+    "active": "Chodí, i když je Veyvox zavřený.",
+    "disabled": "Jen když je Veyvox otevřený: tento server má push oznámení vypnutá.",
+    "failed": "Jen když je Veyvox otevřený: push služba prohlížeče není dostupná.",
+    "privacy": "Když je Veyvox zavřený, chodí šifrovaně přes službu výrobce prohlížeče. Ta vidí, kdy oznámení přijde, ne co v něm je."
   }
 }

@@ -15,6 +15,7 @@ import {
   DesktopPanel,
   DesktopDownloadPanel,
   AndroidPanel,
+  NotificationsPanel,
   InstancePanel,
   KeybindsPanel,
   BotsPanel,
@@ -38,6 +39,7 @@ const USER_SETTINGS_TABS = [
   { id: 'account', group: 'user', label: 'settings:nav.tabs.account' },
   { id: 'appearance', group: 'user', label: 'settings:nav.tabs.appearance' },
   { id: 'voice', group: 'user', label: 'settings:nav.tabs.voice' },
+  { id: 'notifications', group: 'user', label: 'settings:nav.tabs.notifications' },
   { id: 'privacy', group: 'user', label: 'settings:nav.tabs.privacy' },
   { id: 'stickers', group: 'user', label: 'settings:nav.tabs.stickers' },
   { id: 'keybinds', group: 'app', label: 'settings:nav.tabs.keybinds' },
@@ -71,6 +73,8 @@ function tabVisible(tab: UserSettingsTab, isAdmin: boolean, developerMode: boole
   if (group === 'admin' && !isAdmin) return false;
   // Only the Android app has these; a phone's browser manages its own permissions.
   if (tab === 'android' && !getAndroidHost()) return false;
+  // There its own settings page has them.
+  if (tab === 'notifications' && getAndroidHost()) return false;
   return !DEVELOPER_ONLY_TABS.includes(tab) || developerMode;
 }
 
@@ -216,6 +220,7 @@ export function UserSettingsModal() {
     account: () => <AccountPanel />,
     appearance: () => <AppearancePanel />,
     voice: () => <VoicePanel />,
+    notifications: () => <NotificationsPanel />,
     privacy: () => <PrivacyPanel />,
     stickers: () => <StickerLibraryPanel />,
     bots: () => <BotsPanel />,

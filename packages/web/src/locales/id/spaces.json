@@ -484,13 +484,11 @@
       },
       "left": "Keluar ruang",
       "leaveFailed": "Gagal keluar ruang",
-      "unreadMessages_one": "{{count}} pesan belum dibaca",
-      "unreadMessages_other": "{{count}} pesan belum dibaca",
-      "unreadMessagesOver99": "Lebih dari 99 pesan belum dibaca",
       "voiceActive": "Ada orang di suara",
       "voiceHeading_other": "Di suara — {{count}}",
       "voiceMore_other": "{{count}} orang lagi di suara",
-      "voiceLoading": "Memuat…"
+      "voiceLoading": "Memuat…",
+      "unreadMentions": "Sebutan belum dibaca: {{n}}"
     },
     "dmList": {
       "newDm": "Pesan Langsung Baru",
@@ -523,7 +521,12 @@
     },
     "dmUnreadMessages_one": "{{count}} DM belum dibaca",
     "dmUnreadMessages_other": "{{count}} DM belum dibaca",
-    "dmUnreadMessagesOver99": "Lebih dari 99 DM belum dibaca"
+    "dmUnreadMessagesOver99": "Lebih dari 99 DM belum dibaca",
+    "friendRequests": "Permintaan pertemanan: {{n}}",
+    "keptDms": {
+      "keep": "Simpan di bilah sisi",
+      "remove": "Hapus dari bilah sisi"
+    }
   },
   "channels": {
     "resizeHandle": "Ubah ukuran daftar kanal",

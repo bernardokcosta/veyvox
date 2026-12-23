@@ -269,5 +269,6 @@
   "space_owner_display_invalid": "Pengaturan tampilan pemilik ini tidak valid: setiap sakelar aktif atau nonaktif, dan warnanya berupa nilai #rrggbb.",
   "game_crashed": "Permainan berhenti tiba-tiba. Mulai yang baru sebentar lagi.",
   "game_manifest_changed": "Permainan berubah saat Anda meninjaunya. Periksa lagi.",
-  "webhook_limit_reached": "Satu saluran maksimal punya {{max}} webhook."
+  "webhook_limit_reached": "Satu saluran maksimal punya {{max}} webhook.",
+  "push_disabled": "Notifikasi push dimatikan di server ini."
 }

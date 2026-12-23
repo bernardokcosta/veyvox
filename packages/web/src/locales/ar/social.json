@@ -109,5 +109,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "فتح المقطع"
+  },
+  "notification": {
+    "requestTitle": "طلب صداقة",
+    "requestBody": "يريد {{name}} أن يكون صديقك"
   }
 }

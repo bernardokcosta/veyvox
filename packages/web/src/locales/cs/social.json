@@ -105,5 +105,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Otevřít skladbu"
+  },
+  "notification": {
+    "requestTitle": "Žádost o přátelství",
+    "requestBody": "{{name}} se s vámi chce přátelit"
   }
 }

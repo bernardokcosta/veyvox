@@ -173,7 +173,8 @@
       "bots": "Bots",
       "developer": "Udvikler",
       "stickers": "Klistermærker",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Notifikationer"
     },
     "logOut": "Log ud",
     "backToMenu": "Tilbage til indstillingsmenu"
@@ -605,5 +606,17 @@
     "deletePackTitle": "Slet \"{{name}}\"?",
     "deletePackDescription": "Albummet fjernes. Allerede sendte stickers forbliver i chatten.",
     "deletePackSuccess": "Album slettet."
+  },
+  "notifications": {
+    "label": "Notifikationer på denne enhed",
+    "hint": "Direkte beskeder, omtaler, opkald og venneanmodninger, når du ikke kigger på Veyvox. Hvert rum har sine egne indstillinger.",
+    "unsupported": "Denne browser kan ikke vise notifikationer.",
+    "needsHttps": "Notifikationer kræver en sikker forbindelse (https).",
+    "homeScreen": "På en iPhone eller iPad skal du først føje Veyvox til hjemmeskærmen og åbne det derfra.",
+    "blocked": "Blokeret i din browser. Tillad notifikationer for dette websted i dens indstillinger.",
+    "active": "De kommer også, når Veyvox er lukket.",
+    "disabled": "Kun mens Veyvox er åbent: denne server har slået push fra.",
+    "failed": "Kun mens Veyvox er åbent: din browsers push-tjeneste kunne ikke nås.",
+    "privacy": "Når Veyvox er lukket, kommer de krypteret gennem browserproducentens tjeneste. Den ser, hvornår en kommer, ikke hvad der står."
   }
 }

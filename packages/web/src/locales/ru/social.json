@@ -105,5 +105,9 @@
       "yandexmusic": "Яндекс Музыка"
     },
     "openTrack": "Открыть трек"
+  },
+  "notification": {
+    "requestTitle": "Запрос в друзья",
+    "requestBody": "{{name}} хочет добавить вас в друзья"
   }
 }

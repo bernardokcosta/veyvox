@@ -484,15 +484,13 @@
       },
       "left": "Poistuttu tilasta",
       "leaveFailed": "Tilasta poistuminen epäonnistui",
-      "unreadMessages_one": "{{count}} lukematon viesti",
-      "unreadMessages_other": "{{count}} lukematonta viestiä",
-      "unreadMessagesOver99": "Yli 99 lukematonta viestiä",
       "voiceActive": "Ihmisiä on puhekanavalla",
       "voiceHeading_one": "Puhekanavalla — {{count}}",
       "voiceHeading_other": "Puhekanavalla — {{count}}",
       "voiceMore_one": "Vielä {{count}} henkilö puhekanavalla",
       "voiceMore_other": "Vielä {{count}} henkilöä puhekanavalla",
-      "voiceLoading": "Ladataan…"
+      "voiceLoading": "Ladataan…",
+      "unreadMentions": "Lukemattomia mainintoja: {{n}}"
     },
     "dmList": {
       "newDm": "Uusi suora viesti",
@@ -525,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} lukematon suora viesti",
     "dmUnreadMessages_other": "{{count}} lukematonta suoraa viestiä",
-    "dmUnreadMessagesOver99": "Yli 99 lukematonta suoraa viestiä"
+    "dmUnreadMessagesOver99": "Yli 99 lukematonta suoraa viestiä",
+    "friendRequests": "Kaveripyyntöjä: {{n}}",
+    "keptDms": {
+      "keep": "Pidä sivupalkissa",
+      "remove": "Poista sivupalkista"
+    }
   },
   "channels": {
     "resizeHandle": "Muuta kanavaluettelon kokoa",

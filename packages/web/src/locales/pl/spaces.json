@@ -494,11 +494,6 @@
       },
       "left": "Wyszedłeś z przestrzeni",
       "leaveFailed": "Nie udało się wyjść z przestrzeni",
-      "unreadMessages_one": "{{count}} nieprzeczytana wiadomość",
-      "unreadMessages_few": "{{count}} nieprzeczytane wiadomości",
-      "unreadMessages_many": "{{count}} nieprzeczytanych wiadomości",
-      "unreadMessages_other": "{{count}} nieprzeczytanej wiadomości",
-      "unreadMessagesOver99": "Ponad 99 nieprzeczytanych wiadomości",
       "voiceActive": "Ktoś jest na kanale głosowym",
       "voiceHeading_one": "Na głosowym — {{count}}",
       "voiceHeading_many": "Na głosowym — {{count}}",
@@ -508,7 +503,8 @@
       "voiceMore_many": "Jeszcze {{count}} osób na głosowym",
       "voiceMore_other": "Jeszcze {{count}} osoby na głosowym",
       "voiceMore_few": "Jeszcze {{count}} osoby na głosowym",
-      "voiceLoading": "Wczytywanie…"
+      "voiceLoading": "Wczytywanie…",
+      "unreadMentions": "Nieprzeczytane wzmianki: {{n}}"
     },
     "dmList": {
       "newDm": "Nowa wiadomość bezpośrednia",
@@ -543,7 +539,12 @@
     "dmUnreadMessages_few": "{{count}} nieprzeczytane wiadomości bezpośrednie",
     "dmUnreadMessages_many": "{{count}} nieprzeczytanych wiadomości bezpośrednich",
     "dmUnreadMessages_other": "{{count}} nieprzeczytanej wiadomości bezpośredniej",
-    "dmUnreadMessagesOver99": "Ponad 99 nieprzeczytanych wiadomości bezpośrednich"
+    "dmUnreadMessagesOver99": "Ponad 99 nieprzeczytanych wiadomości bezpośrednich",
+    "friendRequests": "Zaproszenia do znajomych: {{n}}",
+    "keptDms": {
+      "keep": "Zachowaj na pasku bocznym",
+      "remove": "Usuń z paska bocznego"
+    }
   },
   "channels": {
     "resizeHandle": "Zmień rozmiar listy kanałów",

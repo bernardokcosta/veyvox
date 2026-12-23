@@ -101,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Avaa kappale"
+  },
+  "notification": {
+    "requestTitle": "Kaveripyyntö",
+    "requestBody": "{{name}} haluaa kaveriksesi"
   }
 }

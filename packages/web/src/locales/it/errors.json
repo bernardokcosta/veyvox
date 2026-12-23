@@ -269,5 +269,6 @@
   "space_owner_display_invalid": "Queste impostazioni di visualizzazione del proprietario non sono valide: ogni interruttore è attivo o disattivo e il colore è un valore #rrggbb.",
   "game_crashed": "Il gioco si è interrotto in modo imprevisto. Avviane un altro tra poco.",
   "game_manifest_changed": "Il gioco è cambiato mentre lo controllavi. Ricontrollalo.",
-  "webhook_limit_reached": "Un canale può avere al massimo {{max}} webhook."
+  "webhook_limit_reached": "Un canale può avere al massimo {{max}} webhook.",
+  "push_disabled": "Le notifiche push sono disattivate su questo server."
 }

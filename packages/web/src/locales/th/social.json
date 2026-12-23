@@ -99,5 +99,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "เปิดแทร็ก"
+  },
+  "notification": {
+    "requestTitle": "คำขอเป็นเพื่อน",
+    "requestBody": "{{name}} อยากเป็นเพื่อนกับคุณ"
   }
 }

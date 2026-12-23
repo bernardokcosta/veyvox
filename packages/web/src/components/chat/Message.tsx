@@ -26,7 +26,7 @@ import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import { isDeletedPartnerDm } from '../../utils/dmFormatters';
 import { spaceMemberName } from '../../utils/identity';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
-import { mentionsReader } from '../../utils/notificationFilters';
+import { mentionsReader } from '@veyvox/shared/src/messageAlerts';
 import {
   isPendingMessage,
   usePendingMessageStore,

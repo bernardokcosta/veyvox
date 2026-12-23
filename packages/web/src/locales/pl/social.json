@@ -105,5 +105,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Otwórz utwór"
+  },
+  "notification": {
+    "requestTitle": "Zaproszenie do znajomych",
+    "requestBody": "{{name}} chce dodać cię do znajomych"
   }
 }

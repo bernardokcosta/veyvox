@@ -269,5 +269,6 @@
   "space_owner_display_invalid": "Nämä omistajan näyttöasetukset eivät kelpaa: jokainen kytkin on päällä tai pois, ja väri on muotoa #rrggbb.",
   "game_crashed": "Peli pysähtyi odottamatta. Aloita uusi hetken kuluttua.",
   "game_manifest_changed": "Peli muuttui tarkistuksen aikana. Tarkista se uudelleen.",
-  "webhook_limit_reached": "Kanavalla voi olla enintään {{max}} webhookia."
+  "webhook_limit_reached": "Kanavalla voi olla enintään {{max}} webhookia.",
+  "push_disabled": "Push-ilmoitukset on poistettu käytöstä tällä palvelimella."
 }

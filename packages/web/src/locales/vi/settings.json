@@ -173,7 +173,8 @@
       "bots": "Bot",
       "developer": "Nhà phát triển",
       "stickers": "Nhãn dán",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Thông báo"
     },
     "logOut": "Đăng xuất",
     "backToMenu": "Về menu cài đặt"
@@ -605,5 +606,17 @@
     "deletePackTitle": "Xóa \"{{name}}\"?",
     "deletePackDescription": "Album sẽ bị xóa. Nhãn dán đã gửi vẫn ở lại trong chat.",
     "deletePackSuccess": "Đã xóa album."
+  },
+  "notifications": {
+    "label": "Thông báo trên thiết bị này",
+    "hint": "Tin nhắn trực tiếp, lượt nhắc tên, cuộc gọi và lời mời kết bạn khi bạn không xem Veyvox. Mỗi không gian có cài đặt riêng.",
+    "unsupported": "Trình duyệt này không thể hiển thị thông báo.",
+    "needsHttps": "Thông báo cần kết nối an toàn (https).",
+    "homeScreen": "Trên iPhone hoặc iPad, trước tiên hãy thêm Veyvox vào Màn hình chính rồi mở từ đó.",
+    "blocked": "Bị chặn trong trình duyệt. Hãy cho phép thông báo của trang này trong cài đặt trình duyệt.",
+    "active": "Thông báo vẫn đến khi Veyvox đã đóng.",
+    "disabled": "Chỉ khi Veyvox đang mở: máy chủ này đã tắt thông báo đẩy.",
+    "failed": "Chỉ khi Veyvox đang mở: không thể kết nối với dịch vụ đẩy của trình duyệt.",
+    "privacy": "Khi Veyvox đã đóng, thông báo đi qua dịch vụ của hãng làm trình duyệt và được mã hóa. Dịch vụ đó thấy lúc thông báo đến, không thấy nội dung."
   }
 }

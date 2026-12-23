@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isAlertAllowed, isMessageAlert, mentionsReader, messageMentions, type MessageAlertInput } from './notificationFilters';
+import { isAlertAllowed, isMessageAlert, mentionsReader, messageMentions, type MessageAlertInput } from '@veyvox/shared/src/messageAlerts';
 
 /** A space channel nobody configured: mentions, not muted. */
 const DEFAULT_POLICY: MessageAlertInput['notification'] = { level: 'mentions', muted: false };

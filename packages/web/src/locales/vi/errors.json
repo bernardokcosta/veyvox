@@ -269,5 +269,6 @@
   "space_owner_display_invalid": "Các cài đặt hiển thị chủ sở hữu này không hợp lệ: mỗi công tắc phải bật hoặc tắt, và màu phải là giá trị #rrggbb.",
   "game_crashed": "Trò chơi đã dừng đột ngột. Hãy bắt đầu ván mới sau giây lát.",
   "game_manifest_changed": "Trò chơi đã thay đổi trong lúc bạn xem xét. Hãy kiểm tra lại.",
-  "webhook_limit_reached": "Một kênh có tối đa {{max}} webhook."
+  "webhook_limit_reached": "Một kênh có tối đa {{max}} webhook.",
+  "push_disabled": "Thông báo đẩy đã bị tắt trên máy chủ này."
 }

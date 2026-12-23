@@ -484,15 +484,13 @@
       },
       "left": "Du hast den Space verlassen",
       "leaveFailed": "Space konnte nicht verlassen werden",
-      "unreadMessages_one": "{{count}} ungelesene Nachricht",
-      "unreadMessages_other": "{{count}} ungelesene Nachrichten",
-      "unreadMessagesOver99": "Mehr als 99 ungelesene Nachrichten",
       "voiceActive": "Personen im Sprachkanal",
       "voiceHeading_one": "Im Sprachkanal — {{count}}",
       "voiceHeading_other": "Im Sprachkanal — {{count}}",
       "voiceMore_one": "{{count}} weitere Person im Sprachkanal",
       "voiceMore_other": "{{count}} weitere Personen im Sprachkanal",
-      "voiceLoading": "Wird geladen…"
+      "voiceLoading": "Wird geladen…",
+      "unreadMentions": "Ungelesene Erwähnungen: {{n}}"
     },
     "dmList": {
       "newDm": "Neue Direktnachricht",
@@ -525,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} ungelesene Direktnachricht",
     "dmUnreadMessages_other": "{{count}} ungelesene Direktnachrichten",
-    "dmUnreadMessagesOver99": "Mehr als 99 ungelesene Direktnachrichten"
+    "dmUnreadMessagesOver99": "Mehr als 99 ungelesene Direktnachrichten",
+    "friendRequests": "Freundschaftsanfragen: {{n}}",
+    "keptDms": {
+      "keep": "In der Seitenleiste behalten",
+      "remove": "Aus der Seitenleiste entfernen"
+    }
   },
   "channels": {
     "resizeHandle": "Breite der Kanalliste ändern",

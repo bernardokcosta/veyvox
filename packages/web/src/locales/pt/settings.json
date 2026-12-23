@@ -173,7 +173,8 @@
       "bots": "Contas de bot",
       "developer": "Desenvolvedor",
       "stickers": "Figurinhas",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Notificações"
     },
     "logOut": "Sair",
     "backToMenu": "Voltar ao menu de configurações"
@@ -607,5 +608,17 @@
     "deletePackTitle": "Apagar \"{{name}}\"?",
     "deletePackDescription": "O álbum será removido. Figurinhas já enviadas continuam disponíveis no chat.",
     "deletePackSuccess": "Álbum apagado."
+  },
+  "notifications": {
+    "label": "Notificações neste dispositivo",
+    "hint": "Mensagens diretas, menções, chamadas e pedidos de amizade enquanto você não está olhando para o Veyvox. Cada espaço tem as próprias configurações.",
+    "unsupported": "Este navegador não consegue mostrar notificações.",
+    "needsHttps": "As notificações precisam de uma conexão segura (https).",
+    "homeScreen": "No iPhone ou iPad, adicione primeiro o Veyvox à Tela de Início e abra por lá.",
+    "blocked": "Bloqueadas no navegador. Permita as notificações deste site nas configurações dele.",
+    "active": "Elas também chegam com o Veyvox fechado.",
+    "disabled": "Só com o Veyvox aberto: este servidor desativou o envio push.",
+    "failed": "Só com o Veyvox aberto: não foi possível acessar o serviço de push do navegador.",
+    "privacy": "Com o Veyvox fechado, elas passam criptografadas pelo serviço do fabricante do navegador. Ele vê quando uma chega, não o que ela diz."
   }
 }

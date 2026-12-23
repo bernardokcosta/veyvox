@@ -489,10 +489,6 @@
       },
       "left": "Uscita dallo spazio effettuata",
       "leaveFailed": "Impossibile uscire dallo spazio",
-      "unreadMessages_one": "{{count}} messaggio non letto",
-      "unreadMessages_many": "{{count}} messaggi non letti",
-      "unreadMessages_other": "{{count}} messaggi non letti",
-      "unreadMessagesOver99": "Più di 99 messaggi non letti",
       "voiceActive": "Ci sono persone in vocale",
       "voiceHeading_one": "In vocale — {{count}}",
       "voiceHeading_many": "In vocale — {{count}}",
@@ -500,7 +496,8 @@
       "voiceMore_one": "{{count}} altra persona in vocale",
       "voiceMore_many": "Altre {{count}} persone in vocale",
       "voiceMore_other": "Altre {{count}} persone in vocale",
-      "voiceLoading": "Caricamento…"
+      "voiceLoading": "Caricamento…",
+      "unreadMentions": "Menzioni non lette: {{n}}"
     },
     "dmList": {
       "newDm": "Nuovo messaggio diretto",
@@ -534,7 +531,12 @@
     "dmUnreadMessages_one": "{{count}} messaggio diretto non letto",
     "dmUnreadMessages_many": "{{count}} messaggi diretti non letti",
     "dmUnreadMessages_other": "{{count}} messaggi diretti non letti",
-    "dmUnreadMessagesOver99": "Più di 99 messaggi diretti non letti"
+    "dmUnreadMessagesOver99": "Più di 99 messaggi diretti non letti",
+    "friendRequests": "Richieste di amicizia: {{n}}",
+    "keptDms": {
+      "keep": "Tieni nella barra laterale",
+      "remove": "Rimuovi dalla barra laterale"
+    }
   },
   "channels": {
     "resizeHandle": "Ridimensiona elenco canali",

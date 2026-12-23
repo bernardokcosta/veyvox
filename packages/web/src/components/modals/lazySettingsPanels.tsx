@@ -48,6 +48,7 @@ export const PrivacyPanel = lazyPanel(() => import('./settingsPanels/PrivacyPane
 export const KeybindsPanel = lazyPanel(() => import('./settingsPanels/KeybindsPanel'), (m) => m.KeybindsPanel);
 export const DesktopPanel = lazyPanel(() => import('./settingsPanels/DesktopPanel'), (m) => m.DesktopPanel);
 export const DesktopDownloadPanel = lazyPanel(() => import('./settingsPanels/DesktopDownloadPanel'), (m) => m.DesktopDownloadPanel);
+export const NotificationsPanel = lazyPanel(() => import('./settingsPanels/NotificationsPanel'), (m) => m.NotificationsPanel);
 export const AndroidPanel = lazyPanel(() => import('./settingsPanels/AndroidPanel'), (m) => m.AndroidPanel);
 export const InstancePanel = lazyPanel(() => import('./settingsPanels/InstancePanel'), (m) => m.InstancePanel);
 export const BotsPanel = lazyPanel(() => import('./settingsPanels/BotsPanel'), (m) => m.BotsPanel);

@@ -504,13 +504,6 @@
       },
       "left": "غادرت المساحة",
       "leaveFailed": "تعذّرت مغادرة المساحة",
-      "unreadMessages_zero": "لا رسائل غير مقروءة ({{count}})",
-      "unreadMessages_one": "رسالة غير مقروءة {{count}}",
-      "unreadMessages_two": "رسالتان غير مقروءتين ({{count}})",
-      "unreadMessages_few": "{{count}} رسائل غير مقروءة",
-      "unreadMessages_many": "{{count}} رسالة غير مقروءة",
-      "unreadMessages_other": "{{count}} رسالة غير مقروءة",
-      "unreadMessagesOver99": "أكثر من 99 رسالة غير مقروءة",
       "voiceActive": "يوجد أشخاص في الصوت",
       "voiceHeading_one": "في الصوت — {{count}}",
       "voiceHeading_many": "في الصوت — {{count}}",
@@ -524,7 +517,8 @@
       "voiceMore_few": "{{count}} أشخاص آخرين في الصوت",
       "voiceMore_zero": "{{count}} أشخاص آخرين في الصوت",
       "voiceMore_two": "{{count}} شخصان آخران في الصوت",
-      "voiceLoading": "جارٍ التحميل…"
+      "voiceLoading": "جارٍ التحميل…",
+      "unreadMentions": "إشارات غير مقروءة: {{n}}"
     },
     "dmList": {
       "newDm": "رسالة مباشرة جديدة",
@@ -561,7 +555,12 @@
     "dmUnreadMessages_few": "{{count}} رسائل مباشرة غير مقروءة",
     "dmUnreadMessages_many": "{{count}} رسالة مباشرة غير مقروءة",
     "dmUnreadMessages_other": "{{count}} رسالة مباشرة غير مقروءة",
-    "dmUnreadMessagesOver99": "أكثر من 99 رسالة مباشرة غير مقروءة"
+    "dmUnreadMessagesOver99": "أكثر من 99 رسالة مباشرة غير مقروءة",
+    "friendRequests": "طلبات الصداقة: {{n}}",
+    "keptDms": {
+      "keep": "إبقاء في الشريط الجانبي",
+      "remove": "إزالة من الشريط الجانبي"
+    }
   },
   "channels": {
     "resizeHandle": "تغيير حجم قائمة القنوات",

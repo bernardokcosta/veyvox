@@ -101,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Open Track"
+  },
+  "notification": {
+    "requestTitle": "Friend request",
+    "requestBody": "{{name}} wants to be your friend"
   }
 }

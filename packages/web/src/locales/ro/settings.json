@@ -173,7 +173,8 @@
       "bots": "Boți",
       "developer": "Dezvoltator",
       "stickers": "Stickere",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Notificări"
     },
     "logOut": "Deconectează-te",
     "backToMenu": "Înapoi la meniul de setări"
@@ -606,5 +607,17 @@
     "deletePackTitle": "Ștergi \"{{name}}\"?",
     "deletePackDescription": "Albumul este eliminat. Stickerele deja trimise rămân în chat.",
     "deletePackSuccess": "Album șters."
+  },
+  "notifications": {
+    "label": "Notificări pe acest dispozitiv",
+    "hint": "Mesaje directe, mențiuni, apeluri și cereri de prietenie când nu te uiți la Veyvox. Fiecare spațiu are propriile setări.",
+    "unsupported": "Acest browser nu poate afișa notificări.",
+    "needsHttps": "Notificările au nevoie de o conexiune securizată (https).",
+    "homeScreen": "Pe un iPhone sau iPad, adaugă întâi Veyvox pe ecranul principal și deschide-l de acolo.",
+    "blocked": "Blocate în browser. Permite notificările pentru acest site în setările lui.",
+    "active": "Ajung și când Veyvox este închis.",
+    "disabled": "Doar cât Veyvox este deschis: acest server a dezactivat notificările push.",
+    "failed": "Doar cât Veyvox este deschis: serviciul push al browserului nu a putut fi contactat.",
+    "privacy": "Când Veyvox este închis, trec criptate prin serviciul producătorului browserului. Acesta vede când sosește una, nu ce spune."
   }
 }

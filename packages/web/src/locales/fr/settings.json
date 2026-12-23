@@ -173,7 +173,8 @@
       "bots": "Bots",
       "developer": "Développeur",
       "stickers": "Autocollants",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Notifications"
     },
     "logOut": "Se déconnecter",
     "backToMenu": "Retour au menu des paramètres"
@@ -606,5 +607,17 @@
     "deletePackTitle": "Supprimer « {{name}} » ?",
     "deletePackDescription": "L’album est supprimé. Les autocollants déjà envoyés restent dans le chat.",
     "deletePackSuccess": "Album supprimé."
+  },
+  "notifications": {
+    "label": "Notifications sur cet appareil",
+    "hint": "Messages privés, mentions, appels et demandes d’ami quand vous ne regardez pas Veyvox. Chaque espace a ses propres réglages.",
+    "unsupported": "Ce navigateur ne peut pas afficher de notifications.",
+    "needsHttps": "Les notifications nécessitent une connexion sécurisée (https).",
+    "homeScreen": "Sur un iPhone ou un iPad, ajoutez d’abord Veyvox à l’écran d’accueil et ouvrez-le depuis là.",
+    "blocked": "Bloquées dans votre navigateur. Autorisez les notifications de ce site dans ses réglages.",
+    "active": "Elles arrivent aussi quand Veyvox est fermé.",
+    "disabled": "Seulement quand Veyvox est ouvert : ce serveur a désactivé les notifications push.",
+    "failed": "Seulement quand Veyvox est ouvert : le service push de votre navigateur est injoignable.",
+    "privacy": "Quand Veyvox est fermé, elles passent, chiffrées, par le service de l’éditeur de votre navigateur. Il voit quand une notification arrive, pas ce qu’elle dit."
   }
 }

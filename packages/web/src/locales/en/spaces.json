@@ -495,15 +495,13 @@
       },
       "left": "Left space",
       "leaveFailed": "Failed to leave space",
-      "unreadMessages_one": "{{count}} unread message",
-      "unreadMessages_other": "{{count}} unread messages",
-      "unreadMessagesOver99": "More than 99 unread messages",
       "voiceActive": "People are in voice",
       "voiceHeading_one": "In Voice — {{count}}",
       "voiceHeading_other": "In Voice — {{count}}",
       "voiceMore_one": "{{count}} more person in voice",
       "voiceMore_other": "{{count}} more people in voice",
-      "voiceLoading": "Loading…"
+      "voiceLoading": "Loading…",
+      "unreadMentions": "Unread mentions: {{n}}"
     },
     "dmList": {
       "newDm": "New Direct Message",
@@ -536,7 +534,12 @@
     },
     "dmUnreadMessages_one": "{{count}} unread direct message",
     "dmUnreadMessages_other": "{{count}} unread direct messages",
-    "dmUnreadMessagesOver99": "More than 99 unread direct messages"
+    "dmUnreadMessagesOver99": "More than 99 unread direct messages",
+    "friendRequests": "Friend requests: {{n}}",
+    "keptDms": {
+      "keep": "Keep in sidebar",
+      "remove": "Remove from sidebar"
+    }
   },
   "channels": {
     "resizeHandle": "Resize channel list",

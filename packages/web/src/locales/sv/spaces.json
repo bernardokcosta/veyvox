@@ -484,15 +484,13 @@
       },
       "left": "Lämnade rummet",
       "leaveFailed": "Kunde inte lämna rummet",
-      "unreadMessages_one": "{{count}} oläst meddelande",
-      "unreadMessages_other": "{{count}} olästa meddelanden",
-      "unreadMessagesOver99": "Fler än 99 olästa meddelanden",
       "voiceActive": "Det finns personer i röst",
       "voiceHeading_one": "I röst — {{count}}",
       "voiceHeading_other": "I röst — {{count}}",
       "voiceMore_one": "{{count}} person till i röst",
       "voiceMore_other": "{{count}} personer till i röst",
-      "voiceLoading": "Läser in…"
+      "voiceLoading": "Läser in…",
+      "unreadMentions": "Olästa omnämnanden: {{n}}"
     },
     "dmList": {
       "newDm": "Nytt direktmeddelande",
@@ -525,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} oläst direktmeddelande",
     "dmUnreadMessages_other": "{{count}} olästa direktmeddelanden",
-    "dmUnreadMessagesOver99": "Fler än 99 olästa direktmeddelanden"
+    "dmUnreadMessagesOver99": "Fler än 99 olästa direktmeddelanden",
+    "friendRequests": "Vänförfrågningar: {{n}}",
+    "keptDms": {
+      "keep": "Behåll i sidofältet",
+      "remove": "Ta bort från sidofältet"
+    }
   },
   "channels": {
     "resizeHandle": "Ändra storlek på kanallistan",

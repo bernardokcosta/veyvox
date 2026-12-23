@@ -269,5 +269,6 @@
   "space_owner_display_invalid": "Toto nastavení zobrazení vlastníka není platné: každý přepínač je zapnutý nebo vypnutý a barva má tvar #rrggbb.",
   "game_crashed": "Hra se neočekávaně zastavila. Za chvíli spusť novou.",
   "game_manifest_changed": "Hra se během kontroly změnila. Zkontroluj ji znovu.",
-  "webhook_limit_reached": "Kanál může mít nejvýše {{max}} webhooků."
+  "webhook_limit_reached": "Kanál může mít nejvýše {{max}} webhooků.",
+  "push_disabled": "Push oznámení jsou na tomto serveru vypnutá."
 }

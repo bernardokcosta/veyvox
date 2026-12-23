@@ -494,11 +494,6 @@
       },
       "left": "Ви вийшли з простору",
       "leaveFailed": "Не вдалося вийти з простору",
-      "unreadMessages_one": "{{count}} непрочитане повідомлення",
-      "unreadMessages_few": "{{count}} непрочитані повідомлення",
-      "unreadMessages_many": "{{count}} непрочитаних повідомлень",
-      "unreadMessages_other": "{{count}} непрочитаного повідомлення",
-      "unreadMessagesOver99": "Понад 99 непрочитаних повідомлень",
       "voiceActive": "Є люди в голосі",
       "voiceHeading_one": "У голосі — {{count}}",
       "voiceHeading_many": "У голосі — {{count}}",
@@ -508,7 +503,8 @@
       "voiceMore_many": "Ще {{count}} людей у голосі",
       "voiceMore_other": "Ще {{count}} людини в голосі",
       "voiceMore_few": "Ще {{count}} людини в голосі",
-      "voiceLoading": "Завантаження…"
+      "voiceLoading": "Завантаження…",
+      "unreadMentions": "Непрочитані згадки: {{n}}"
     },
     "dmList": {
       "newDm": "Нове особисте повідомлення",
@@ -543,7 +539,12 @@
     "dmUnreadMessages_few": "{{count}} непрочитані особисті повідомлення",
     "dmUnreadMessages_many": "{{count}} непрочитаних особистих повідомлень",
     "dmUnreadMessages_other": "{{count}} непрочитаного особистого повідомлення",
-    "dmUnreadMessagesOver99": "Понад 99 непрочитаних особистих повідомлень"
+    "dmUnreadMessagesOver99": "Понад 99 непрочитаних особистих повідомлень",
+    "friendRequests": "Запити в друзі: {{n}}",
+    "keptDms": {
+      "keep": "Залишити на бічній панелі",
+      "remove": "Прибрати з бічної панелі"
+    }
   },
   "channels": {
     "resizeHandle": "Змінити розмір списку каналів",

@@ -173,7 +173,8 @@
       "bots": "Bots",
       "developer": "Desarrollador",
       "stickers": "Pegatinas",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Notificaciones"
     },
     "logOut": "Cerrar sesión",
     "backToMenu": "Volver al menú de ajustes"
@@ -606,5 +607,17 @@
     "deletePackTitle": "¿Eliminar \"{{name}}\"?",
     "deletePackDescription": "El álbum se elimina. Las pegatinas ya enviadas siguen en el chat.",
     "deletePackSuccess": "Álbum eliminado."
+  },
+  "notifications": {
+    "label": "Notificaciones en este dispositivo",
+    "hint": "Mensajes directos, menciones, llamadas y solicitudes de amistad cuando no estás mirando Veyvox. Cada espacio tiene sus propios ajustes.",
+    "unsupported": "Este navegador no puede mostrar notificaciones.",
+    "needsHttps": "Las notificaciones necesitan una conexión segura (https).",
+    "homeScreen": "En un iPhone o iPad, añade primero Veyvox a la pantalla de inicio y ábrelo desde ahí.",
+    "blocked": "Bloqueadas en tu navegador. Permite las notificaciones de este sitio en sus ajustes.",
+    "active": "También llegan con Veyvox cerrado.",
+    "disabled": "Solo con Veyvox abierto: este servidor tiene desactivado el envío push.",
+    "failed": "Solo con Veyvox abierto: no se pudo contactar con el servicio push del navegador.",
+    "privacy": "Con Veyvox cerrado llegan cifradas por el servicio del fabricante de tu navegador. Ve cuándo llega una, no lo que dice."
   }
 }

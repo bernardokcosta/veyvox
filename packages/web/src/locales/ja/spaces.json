@@ -479,12 +479,11 @@
       },
       "left": "スペースを退出",
       "leaveFailed": "スペースを退出不可",
-      "unreadMessages_other": "未読 {{count}}",
-      "unreadMessagesOver99": "未読99超",
       "voiceActive": "ボイスに参加中の人がいます",
       "voiceHeading_other": "ボイス参加中 — {{count}}",
       "voiceMore_other": "ほか{{count}}人がボイスに参加中",
-      "voiceLoading": "読み込み中…"
+      "voiceLoading": "読み込み中…",
+      "unreadMentions": "未読のメンション: {{n}}"
     },
     "dmList": {
       "newDm": "新規DM",
@@ -516,7 +515,12 @@
       "permissionMuted": "ミュート (発言権限なし)"
     },
     "dmUnreadMessages_other": "未読DM {{count}}",
-    "dmUnreadMessagesOver99": "未読DM99超"
+    "dmUnreadMessagesOver99": "未読DM99超",
+    "friendRequests": "フレンド申請: {{n}}",
+    "keptDms": {
+      "keep": "サイドバーに残す",
+      "remove": "サイドバーから外す"
+    }
   },
   "channels": {
     "resizeHandle": "チャンネル一覧のサイズ変更",

@@ -99,5 +99,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "打开歌曲"
+  },
+  "notification": {
+    "requestTitle": "好友请求",
+    "requestBody": "{{name}} 想加你为好友"
   }
 }

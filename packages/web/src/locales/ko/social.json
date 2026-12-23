@@ -99,5 +99,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "트랙 열기"
+  },
+  "notification": {
+    "requestTitle": "친구 요청",
+    "requestBody": "{{name}}님이 친구가 되고 싶어 합니다"
   }
 }

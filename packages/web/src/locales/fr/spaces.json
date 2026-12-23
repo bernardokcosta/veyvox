@@ -489,10 +489,6 @@
       },
       "left": "Tu as quitté l’espace",
       "leaveFailed": "Impossible de quitter l’espace",
-      "unreadMessages_one": "{{count}} message non lu",
-      "unreadMessages_many": "{{count}} messages non lus",
-      "unreadMessages_other": "{{count}} messages non lus",
-      "unreadMessagesOver99": "Plus de 99 messages non lus",
       "voiceActive": "Des personnes sont en vocal",
       "voiceHeading_one": "En vocal — {{count}}",
       "voiceHeading_many": "En vocal — {{count}}",
@@ -500,7 +496,8 @@
       "voiceMore_one": "{{count}} autre personne en vocal",
       "voiceMore_many": "{{count}} autres personnes en vocal",
       "voiceMore_other": "{{count}} autres personnes en vocal",
-      "voiceLoading": "Chargement…"
+      "voiceLoading": "Chargement…",
+      "unreadMentions": "Mentions non lues : {{n}}"
     },
     "dmList": {
       "newDm": "Nouveau message privé",
@@ -534,7 +531,12 @@
     "dmUnreadMessages_one": "{{count}} message privé non lu",
     "dmUnreadMessages_many": "{{count}} messages privés non lus",
     "dmUnreadMessages_other": "{{count}} messages privés non lus",
-    "dmUnreadMessagesOver99": "Plus de 99 messages privés non lus"
+    "dmUnreadMessagesOver99": "Plus de 99 messages privés non lus",
+    "friendRequests": "Demandes d’ami : {{n}}",
+    "keptDms": {
+      "keep": "Garder dans la barre latérale",
+      "remove": "Retirer de la barre latérale"
+    }
   },
   "channels": {
     "resizeHandle": "Redimensionner la liste des canaux",

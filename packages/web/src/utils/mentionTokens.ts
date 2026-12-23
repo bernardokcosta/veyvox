@@ -1,5 +1,3 @@
-import { splitMentions } from '@veyvox/shared/src/mentions';
-
 /**
  * The client's readers of mention tokens in message content.
  *
@@ -10,11 +8,7 @@ import { splitMentions } from '@veyvox/shared/src/mentions';
  * client reader goes through it, so the rendered message
  * (`MarkdownRenderer`), the reply preview (`InlineMessageText`), the mention
  * highlight (`Message`), the composer's labels (`composerMentions`) and the
- * alert rule (`notificationFilters`) agree on which native tokens are mentions.
+ * alert rule (`@veyvox/shared/src/messageAlerts`) agree on which native tokens are mentions.
  */
 export { splitMentions, type MentionPart } from '@veyvox/shared/src/mentions';
-
-/** Whether `content` mentions any of `userIds` with a `<@id>` token outside code. */
-export function contentMentionsAny(content: string, userIds: ReadonlySet<string>): boolean {
-  return splitMentions(content).some((part) => part.kind === 'user' && userIds.has(part.userId));
-}
+export { contentMentionsAny } from '@veyvox/shared/src/messageAlerts';
