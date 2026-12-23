@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import type { DmChannel, MemberWithUser, User } from '@veyvox/shared';
 import { useAuthStore } from '../stores/authStore';
+import { useChannelViewersStore } from '../stores/channelViewersStore';
+import { useChannelViewerIds } from '../hooks/useChannelViewerIds';
 import { useSpaceStore, type SpaceWithMyRoles } from '../stores/spaceStore';
 import { canonicalUserViewIn, getCanonicalUserView, useCanonicalUserView } from './userViewLookup';
 
@@ -37,9 +39,10 @@ function userInRoster(roster: ChannelRoster, userId: string): ChannelUser | null
   if (roster.kind === 'space') { const member = roster.members.find(row => row.userId === userId); return member ? fromMember(member, roster.ownerId) : null; }
   return null;
 }
-function channelCandidates(roster: ChannelRoster, selfId: string | undefined): ChannelUser[] {
+/** `viewerIds` narrows a space channel to the members who can see it; null or undefined (no list known) leaves the whole roster. */
+function channelCandidates(roster: ChannelRoster, selfId: string | undefined, viewerIds: ReadonlySet<string> | null | undefined): ChannelUser[] {
   if (roster.kind === 'dm') return roster.people.filter(user => user.id !== selfId).map(fromUser);
-  if (roster.kind === 'space') return roster.members.map(member => fromMember(member, roster.ownerId));
+  if (roster.kind === 'space') return roster.members.filter(member => !viewerIds || viewerIds.has(member.userId)).map(member => fromMember(member, roster.ownerId));
   return [];
 }
 function useRoster(channelId: string | null): ChannelRoster {
@@ -54,9 +57,10 @@ export function resolveChannelUser(channelId: string, userId: string): ChannelUs
   const found = userInRoster(rosterOf(state, state.channelToSpaceMap.get(channelId), channelId), userId);
   return found ? { ...found, user: getCanonicalUserView(found.user) } : null;
 }
+/** A DM's other members, or the space members who can see the channel (the whole roster while no list is held). */
 export function getChannelMentionCandidates(channelId: string): ChannelUser[] {
-  const state = useSpaceStore.getState();
-  return channelCandidates(rosterOf(state, state.channelToSpaceMap.get(channelId), channelId), useAuthStore.getState().user?.id);
+  const state = useSpaceStore.getState(), viewers = useChannelViewersStore.getState().entries[channelId];
+  return channelCandidates(rosterOf(state, state.channelToSpaceMap.get(channelId), channelId), useAuthStore.getState().user?.id, viewers?.userIds);
 }
 export function filterMentionCandidates(candidates: readonly ChannelUser[], query: string, limit = MENTION_CANDIDATE_LIMIT): ChannelUser[] {
   const q = query.toLowerCase();
@@ -80,6 +84,6 @@ export function useChannelUserResolver(channelId: string): (userId: string) => C
   }, [roster, views]);
 }
 export function useChannelMentionCandidates(channelId: string): ChannelUser[] {
-  const roster = useRoster(channelId), selfId = useAuthStore(state => state.user?.id);
-  return useMemo(() => channelCandidates(roster, selfId), [roster, selfId]);
+  const roster = useRoster(channelId), selfId = useAuthStore(state => state.user?.id), viewerIds = useChannelViewerIds(channelId);
+  return useMemo(() => channelCandidates(roster, selfId, viewerIds), [roster, selfId, viewerIds]);
 }

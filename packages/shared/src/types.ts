@@ -203,6 +203,16 @@ export interface Channel {
   myPermissions?: string; // Computed per-user BigInt decimal string
 }
 
+/**
+ * `GET /api/channels/:id/viewers`: the members listed in a space channel's
+ * member list (docs/systems/permissions.md, "Channel viewers"). A text channel lists the members who can see it; a voice
+ * channel those who can see it and join it.
+ */
+export interface ChannelViewersResponse {
+  channelId: string;
+  userIds: string[];
+}
+
 export interface ReadState {
   channelId: string;
   lastReadMessageId: string;

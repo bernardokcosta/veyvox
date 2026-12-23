@@ -25,6 +25,7 @@ import type {
   SpaceWithChannelsAndMembers,
   Channel,
   ChannelCategory,
+  ChannelViewersResponse,
   MessageWithUser,
   PinnedMessage,
   PinWithMessage,
@@ -286,6 +287,7 @@ export class VeyvoxApiClient {
     pins: (id: string) => Promise<{ pins: PinWithMessage[] }>;
     pinMessage: (id: string, messageId: string) => Promise<{ pin: PinnedMessage }>;
     unpinMessage: (id: string, messageId: string) => Promise<{ success: boolean }>;
+    viewers: (channelId: string) => Promise<ChannelViewersResponse>;
     getOverrides: (channelId: string) => Promise<{ channelId: string; targetType: string; targetId: string; allow: string; deny: string; version?: string }[]>;
     putOverride: (channelId: string, data: OverrideWriteBody) => Promise<{ success: boolean; version?: string }>;
     deleteOverride: (channelId: string, targetType: string, targetId: string, version?: string) => Promise<{ success: boolean }>;
@@ -866,6 +868,8 @@ export class VeyvoxApiClient {
         request<{ pin: PinnedMessage }>('POST', `/channels/${id}/pins`, { messageId }),
       unpinMessage: (id: string, messageId: string) =>
         request<{ success: boolean }>('DELETE', `/channels/${id}/pins/${messageId}`),
+      viewers: (channelId: string) =>
+        request<ChannelViewersResponse>('GET', `/channels/${channelId}/viewers`),
       getOverrides: (channelId: string) =>
         request<{ channelId: string; targetType: string; targetId: string; allow: string; deny: string; version?: string }[]>(
           'GET', `/channels/${channelId}/overrides`

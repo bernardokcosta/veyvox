@@ -19,6 +19,7 @@ import { useUnreadCountStore } from './unreadCountStore';
 import { useTransferStore } from './transferStore';
 import { useBookmarkStore } from './bookmarkStore';
 import { useSpaceVoiceRosterStore } from './spaceVoiceRosterStore';
+import { useChannelViewersStore } from './channelViewersStore';
 
 interface AuthState {
   /** In-memory lifecycle revision; distinct sessions may reuse the same JWT bytes. */
@@ -51,6 +52,7 @@ function resetUserStores(): void {
   useChatStore.getState().clearAllMessages();
   useSpaceStore.getState().reset();
   useChannelPokeStore.getState().reset();
+  useChannelViewersStore.getState().reset();
   useEphemeralReplyStore.getState().reset();
   useSoundboardStore.getState().reset();
   useGameStore.getState().reset();

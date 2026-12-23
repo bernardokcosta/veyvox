@@ -9,6 +9,7 @@ import { receiveSoundboardPlay } from '../audio/soundboardPlayback';
 import { useGameStore } from '../stores/gameStore';
 import { soundboardKey, useSoundboardStore } from '../stores/soundboardStore';
 import { useChannelPokeStore } from '../stores/channelPokeStore';
+import { useChannelViewersStore } from '../stores/channelViewersStore';
 import { useEphemeralReplyStore } from '../stores/ephemeralReplyStore';
 import { applySpaceMemberUpdate } from '../stores/spaceMemberUpdates';
 import { useUnreadCountStore } from '../stores/unreadCountStore';
@@ -145,6 +146,8 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       settings.setUpdateAckUser(event.user.id); useDeveloperModeStore.getState().setEnabled(event.user.developerMode === true);
       if (event.user.isAdmin) void settings.fetchUpdateStatus();
       useChannelPokeStore.getState().setSupported(event.supportsPoke === true);
+      // Who can see each channel may have changed while the socket was down.
+      useChannelViewersStore.getState().invalidateAll();
       spaces.populateFromReady(event.spaces, event.folders, event.dmChannels, event.spaceLayout, event.layoutUpdatedAt);
       notePendingReady(); void useNotificationSettingsStore.getState().load();
       if (spaces.currentSpaceId) void spaces.loadSpaceDetail(spaces.currentSpaceId);
@@ -292,7 +295,10 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
         if (event.reason === 'displaced') useUIStore.getState().addToast(i18n.t('voice:feedback.joinedOtherSession'), 'info');
       }
       break;
-    case 'member_joined': spaces.upsertUserView(event.member.user); spaces.addMember(event.spaceId, event.member); break;
+    case 'member_joined':
+      // The member list of a channel lists them only if they can see it.
+      useChannelViewersStore.getState().invalidateSpace(event.spaceId);
+      spaces.upsertUserView(event.member.user); spaces.addMember(event.spaceId, event.member); break;
     case 'member_left': spaces.removeMember(event.spaceId, event.userId); break;
     case 'member_updated': if (event.spaceId === event.member.spaceId) applySpaceMemberUpdate(event.member); break;
     case 'member_banned': spaces.removeSpace(event.spaceId); break;
@@ -365,6 +371,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
     case 'channel_created':
     case 'channel_updated': {
       spaces.upsertChannel(event.channel, event.spaceId);
+      useChannelViewersStore.getState().invalidateChannel(event.channel.id);
       // An admin changed the quality of the call this client is in: the live
       // microphone follows it (useLiveKit).
       if (event.channel.id === useVoiceStore.getState().currentVoiceChannelId) {
@@ -373,16 +380,24 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       break;
     }
     case 'channel_deleted': {
-      spaces.removeChannel(event.channelId); if (chat.currentChannelId === event.channelId) chat.setCurrentChannel(null);
+      spaces.removeChannel(event.channelId); useChannelViewersStore.getState().remove(event.channelId);
+      if (chat.currentChannelId === event.channelId) chat.setCurrentChannel(null);
       const voiceUsers = new Map(voice.voiceUsers), voiceChannelElapsedSeconds = new Map(voice.voiceChannelElapsedSeconds);
       voiceUsers.delete(event.channelId); voiceChannelElapsedSeconds.delete(event.channelId); useVoiceStore.setState({ voiceUsers, voiceChannelElapsedSeconds });
       break;
     }
     case 'space_updated': spaces.setSpaces(spaces.spaces.map(space => space.id === event.space.id ? { ...space, ...event.space } : space)); break;
     case 'category_created':
-    case 'category_updated': spaces.upsertCategory(event.category); break;
+    case 'category_updated':
+      spaces.upsertCategory(event.category);
+      // A category's overrides apply to every channel in it.
+      if (event.type === 'category_updated') useChannelViewersStore.getState().invalidateSpace(event.category.spaceId);
+      break;
     case 'category_deleted': spaces.removeCategory(event.categoryId, event.spaceId); break;
-    case 'channel_layout_updated': spaces.applyChannelLayout(event.spaceId, event.channels, event.categories); break;
+    case 'channel_layout_updated':
+      spaces.applyChannelLayout(event.spaceId, event.channels, event.categories);
+      // A channel that moves to another category takes that category's overrides.
+      useChannelViewersStore.getState().invalidateSpace(event.spaceId); break;
     case 'notification_settings_updated': useNotificationSettingsStore.getState().apply(event.setting); break;
     case 'bookmark_added': useBookmarkStore.getState().applyAdded(event.bookmark); break;
     case 'bookmark_removed': useBookmarkStore.getState().applyRemoved(event.kind, event.channelId, event.messageId); break;
@@ -394,7 +409,9 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       if (settings.instanceSettings) useSettingsStore.setState({ instanceSettings: { ...settings.instanceSettings, spaceCreationOpen: event.spaceCreationOpen } });
       if (!event.spaceCreationOpen && !auth.user?.isAdmin && !settings.isAdmin && useUIStore.getState().activeModal === 'createSpace') useUIStore.getState().closeModal(); break;
     }
-    case 'space_access_changed': void refreshSpaceAccess(event.spaceId, current); break;
+    case 'space_access_changed':
+      useChannelViewersStore.getState().invalidateSpace(event.spaceId);
+      void refreshSpaceAccess(event.spaceId, current); break;
     case 'error':
       recordDiagnostic({ event: 'ws-error', subsystem: 'websocket', level: 'error', errorCode: event.code });
       console.error('WebSocket error:', event.message);

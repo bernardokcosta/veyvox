@@ -3,7 +3,7 @@ import { eq, and, inArray } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { generateSnowflake } from '../utils/snowflake.js';
-import { isMember, hasPermission, getChannelSpaceId, PermissionBits, computePermissions, isAfkVoiceChannel } from '../utils/permissions.js';
+import { isMember, hasPermission, getChannelSpaceId, PermissionBits, computePermissions, computeChannelViewers, isAfkVoiceChannel } from '../utils/permissions.js';
 import {
   permissionsToString,
   stringToPermissions,
@@ -37,6 +37,7 @@ import type {
   UpdateChannelRequest,
   Channel,
   ChannelCategory,
+  ChannelViewersResponse,
 } from '@veyvox/shared';
 
 function rowToChannel(row: typeof schema.channels.$inferSelect): Channel {
@@ -549,6 +550,28 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // ─── Channel Override Endpoints ───────────────────────────────────────────
+
+  // GET /api/channels/:id/viewers - The members listed in the channel's member
+  // list (permissions.md, "Channel viewers"). Only for a member who can see
+  // the channel: the list says who else can, which nobody outside needs.
+  app.get<{ Params: { id: string } }>('/api/channels/:id/viewers', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const { id } = request.params;
+    const spaceId = getChannelSpaceId(id);
+    if (!spaceId) {
+      return sendError(reply, 404, 'channel_not_found');
+    }
+    if (!hasPermission(request.userId, spaceId, PermissionBits.VIEW_CHANNEL, id)) {
+      return sendError(reply, 403, 'missing_permission', { permission: 'VIEW_CHANNEL' });
+    }
+    const userIds = computeChannelViewers(id);
+    if (!userIds) {
+      return sendError(reply, 404, 'channel_not_found');
+    }
+    const body: ChannelViewersResponse = { channelId: id, userIds };
+    return reply.code(200).send(body);
+  });
 
   // GET /api/channels/:id/overrides - List channel permission overrides
   app.get<{ Params: { id: string } }>('/api/channels/:id/overrides', {
