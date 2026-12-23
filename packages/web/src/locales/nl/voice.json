@@ -9,7 +9,8 @@
     "cameraUnavailable": "Camera niet beschikbaar",
     "cameraPermissionRevoked": "Cameratoestemming ingetrokken",
     "cameraDisconnected": "Camera losgekoppeld",
-    "joinedOtherSession": "Voice verbroken — deelgenomen vanaf een andere sessie"
+    "joinedOtherSession": "Voice verbroken — deelgenomen vanaf een andere sessie",
+    "outputDisconnectedDefault": "Luidspreker losgekoppeld — overgeschakeld naar systeemstandaard"
   },
   "juno": {
     "pizza": {
@@ -514,7 +515,8 @@
     "watchersHeading_one": "Kijkers — {{count}}",
     "watchersHeading_other": "Kijkers — {{count}}",
     "watchersTitle": "Wie er kijkt",
-    "watchersEmpty": "Er kijkt nog niemand"
+    "watchersEmpty": "Er kijkt nog niemand",
+    "audioOnly": "Alleen audio: video staat uit"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Het netwerk van de streamer is instabiel",

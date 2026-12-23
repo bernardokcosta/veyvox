@@ -147,6 +147,8 @@ export function buildParticipantMenuItems(targetUserId: string, channelId: strin
     items.push({
       key: 'camera-toggle',
       type: 'action',
+      // "Audio only" turns every camera off: this choice has no effect until it is changed.
+      disabled: useVoiceStore.getState().receiveVideoMode === 'audio',
       label: isCameraUnwatched ? i18n.t('voice:participantMenu.watchCamera') : i18n.t('voice:participantMenu.stopWatchingCamera'),
       icon: React.createElement('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'currentColor', className: 'flex-shrink-0' },
         ...(isCameraUnwatched

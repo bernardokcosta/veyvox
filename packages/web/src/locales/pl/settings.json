@@ -141,6 +141,21 @@
         "label": "Czas podwójnego kliknięcia",
         "description": "Jak długo pierwsze kliknięcie czeka na drugie, zanim pojawi się pytanie. Zwiększ, jeśli Twoje podwójne kliknięcia otwierają potwierdzenie."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Wideo innych osób",
+      "normal": {
+        "label": "Normalny",
+        "description": "Kamery i streamy, które oglądasz."
+      },
+      "saver": {
+        "label": "Oszczędzanie danych",
+        "description": "Kamery w niskiej jakości. Oglądane streamy pozostają ostre."
+      },
+      "audio": {
+        "label": "Tylko dźwięk",
+        "description": "Bez wideo. Słyszysz rozmowę i oglądane streamy."
+      }
     }
   },
   "nav": {

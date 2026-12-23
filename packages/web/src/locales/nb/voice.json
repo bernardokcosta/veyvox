@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera ikke tilgjengelig",
     "cameraPermissionRevoked": "Kameratillatelsen ble tilbakekalt",
     "cameraDisconnected": "Kamera frakoblet",
-    "joinedOtherSession": "Stemme frakoblet — ble med fra en annen sesjon"
+    "joinedOtherSession": "Stemme frakoblet — ble med fra en annen sesjon",
+    "outputDisconnectedDefault": "Høyttaler frakoblet — byttet til systemstandard"
   },
   "juno": {
     "pizza": {
@@ -514,7 +515,8 @@
     "watchersHeading_one": "Seere — {{count}}",
     "watchersHeading_other": "Seere — {{count}}",
     "watchersTitle": "Hvem som ser på",
-    "watchersEmpty": "Ingen ser på ennå"
+    "watchersEmpty": "Ingen ser på ennå",
+    "audioOnly": "Bare lyd: video er slått av"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Strømmerens nettverk er ustabilt",

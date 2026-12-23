@@ -48,6 +48,16 @@ proof. The server records its own receipt time separately from client time.
 A minified React error keeps its number as `errorCode: 'REACT_<n>'` (for example
 `REACT_185`, an update loop). The message and its arguments are still dropped.
 
+Voice failures have four events (`utils/voiceDiagnostics.ts`), each with the
+error's class and recognized code only: `voice-connect-failed` (the media token
+or the room), `voice-device-failed` (opening or losing a microphone or camera),
+`voice-track-failed` (publishing or adjusting a track of ours) and
+`voice-data-invalid` (a room data message this client cannot read, once per
+room). For `voice-connect-failed`, `status` is the HTTP status of the token
+route and `reason` is LiveKit's `ConnectionErrorReason`; for `voice-state`,
+`reason` stays the `DisconnectReason`. No device label, channel, user or
+message text is sent.
+
 HTTP failure reports retain the recognized wire `ErrorCode` (including 429),
 never the response text/body/details. `ws-error` explicitly records a received
 WS refusal under `websocket`, with its recognized code when supplied by the

@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera nicht verfügbar",
     "cameraPermissionRevoked": "Die Kameraberechtigung wurde entzogen",
     "cameraDisconnected": "Kamera getrennt",
-    "joinedOtherSession": "Sprachverbindung getrennt: Du bist über eine andere Sitzung beigetreten"
+    "joinedOtherSession": "Sprachverbindung getrennt: Du bist über eine andere Sitzung beigetreten",
+    "outputDisconnectedDefault": "Lautsprecher getrennt. Auf das Standardgerät des Systems umgeschaltet."
   },
   "juno": {
     "pizza": {
@@ -514,7 +515,8 @@
     "watchersTitle": "Wer zuschaut",
     "watchersHeading_one": "Zuschauer — {{count}}",
     "watchersHeading_other": "Zuschauer — {{count}}",
-    "watchersEmpty": "Noch schaut niemand zu"
+    "watchersEmpty": "Noch schaut niemand zu",
+    "audioOnly": "Nur Audio: Video ist aus"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Das Netzwerk des Streamers ist instabil",

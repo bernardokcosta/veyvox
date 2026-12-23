@@ -10,6 +10,7 @@ import { isElectron } from '../platform/platform';
 import { NOTHING_HIDDEN, type OwnViewHidden } from '../utils/ownView';
 import { EMPTY_ARRANGEMENT, type TileArrangement, type VoiceLayout } from '../utils/tileArrangement';
 import { voiceFlagKey } from '../utils/permissionMute';
+import { normalizeReceiveVideoMode, type ReceiveVideoMode } from '../utils/receiveVideoMode';
 import { AUTO_SCREEN_SHARE_QUALITY, normalizeScreenShareCodec, type ScreenShareCodecPreference } from '../utils/screenShareCodec';
 
 export interface ScreenShareConfig {
@@ -80,6 +81,19 @@ export interface OutgoingDmCall {
 export type ActiveDmCall = DmCallRef;
 export type VoiceConnectionQuality = 'excellent' | 'good' | 'poor' | 'lost' | 'unknown';
 
+export interface VoiceConnectOptions {
+  /**
+   * This is a return to a call the user already was in: when it fails, the
+   * channel or DM call stays selected for another try. A first join that
+   * fails leaves voice instead. A refusal (no access, no such channel) leaves
+   * in both cases.
+   */
+  keepIntent?: boolean;
+  /** Started by utils/voiceAutoRejoin.ts. Any other connect cancels a pending automatic rejoin. */
+  auto?: boolean;
+}
+export type VoiceConnectFn = (channelId: string, isDm?: boolean, options?: VoiceConnectOptions) => Promise<void>;
+
 export interface VoiceChannelElapsed {
   /** Whole seconds reported by the server when this snapshot was received. */
   elapsedSeconds: number;
@@ -110,6 +124,8 @@ export interface VoiceState {
   connectionError: string | null;
   isLiveKitConnected: boolean;
   voiceConnectionStatus: VoiceConnectionStatus;
+  /** The call was lost to the network and the client is about to rejoin it (utils/voiceAutoRejoin.ts). Not persisted. */
+  voiceRejoinPending: boolean;
   setVoiceConnectionStatus: (status: VoiceConnectionStatus) => void;
   connectionQuality: VoiceConnectionQuality;
   connectionQualities: Map<string, VoiceConnectionQuality>;
@@ -177,6 +193,9 @@ export interface VoiceState {
   setMessageSoundAllChannels: (allChannels: boolean) => void;
   pipEnabled: boolean;                       // true (default) = floating window shows while browsing other channels
   setPipEnabled: (enabled: boolean) => void;
+  /** How much video of others this client receives (utils/receiveVideoMode.ts). Persisted. */
+  receiveVideoMode: ReceiveVideoMode;
+  setReceiveVideoMode: (mode: ReceiveVideoMode) => void;
   /** Which of their own tiles the user hides on this device. Never sent. */
   ownViewHidden: OwnViewHidden;
   setOwnViewHidden: (patch: Partial<OwnViewHidden>) => void;
@@ -222,7 +241,8 @@ export interface VoiceState {
   setInputDevice: (deviceId: string) => void;
   setOutputDevice: (deviceId: string) => void;
   setCameraDeviceId: (deviceId: string | null) => void;
-  pruneStaleDevices: () => Promise<void>;
+  /** Back to the default for every saved device that is gone. Says which ones were. */
+  pruneStaleDevices: () => Promise<{ input: boolean; output: boolean; camera: boolean }>;
   pttActive: boolean;
   setMuted: (muted: boolean) => void;
   setPttActive: (active: boolean) => void;
@@ -284,9 +304,9 @@ export interface VoiceState {
   micPermissionDenied: boolean;
   setMicPermissionDenied: (denied: boolean) => void;
   // Gesture-aware connect/disconnect refs — registered by AppLayout from useLiveKit()
-  connectFn: ((channelId: string, isDm?: boolean) => Promise<void>) | null;
+  connectFn: VoiceConnectFn | null;
   disconnectFn: (() => Promise<void>) | null;
-  setConnectFn: (fn: ((channelId: string, isDm?: boolean) => Promise<void>) | null) => void;
+  setConnectFn: (fn: VoiceConnectFn | null) => void;
   setDisconnectFn: (fn: (() => Promise<void>) | null) => void;
   reset: () => void;
 }
@@ -299,17 +319,18 @@ export interface VoiceState {
  *   caller's socket goes away; the callee's ring prompt lives only in this
  *   store and is not replayed after a reload;
  * - an accepted DM call on its way into LiveKit (the caller between
- *   `dm_call_accepted` and the connect setting 'connecting').
+ *   `dm_call_accepted` and the connect setting 'connecting');
+ * - a lost call the client is about to rejoin by itself.
  *
- * Not a session: a space channel or DM call kept after LiveKit gave up
- * reconnecting (status 'disconnected' with a `connectionError`). The store
+ * Not a session: a space channel or DM call kept after that gave up too
+ * (status 'disconnected' with a `connectionError`). The store
  * keeps them only so the UI can offer a retry, nothing is live, and a laptop
  * that slept in a call would otherwise count as in one for days.
  */
 export function hasVoiceSession(
-  state: Pick<VoiceState, 'voiceConnectionStatus' | 'connectionError' | 'activeDmCall' | 'outgoingCall' | 'incomingCall'>,
+  state: Pick<VoiceState, 'voiceConnectionStatus' | 'voiceRejoinPending' | 'connectionError' | 'activeDmCall' | 'outgoingCall' | 'incomingCall'>,
 ): boolean {
-  if (state.voiceConnectionStatus !== 'disconnected') return true;
+  if (state.voiceConnectionStatus !== 'disconnected' || state.voiceRejoinPending) return true;
   if (state.outgoingCall !== null || state.incomingCall !== null) return true;
   return state.activeDmCall !== null && state.connectionError === null;
 }
@@ -351,6 +372,7 @@ export const useVoiceStore = create<VoiceState>()(
       connectionError: null,
       isLiveKitConnected: false,
       voiceConnectionStatus: 'disconnected',
+      voiceRejoinPending: false,
       connectionQuality: 'unknown',
       connectionQualities: new Map(),
       inputVolume: 100,
@@ -393,6 +415,8 @@ export const useVoiceStore = create<VoiceState>()(
       setMessageSoundAllChannels: (allChannels) => set({ messageSoundAllChannels: allChannels }),
       pipEnabled: true,
       setPipEnabled: (enabled) => set({ pipEnabled: enabled }),
+      receiveVideoMode: 'normal',
+      setReceiveVideoMode: (mode) => set({ receiveVideoMode: mode }),
       ownViewHidden: NOTHING_HIDDEN,
       setOwnViewHidden: (patch) => set((state) => ({ ownViewHidden: { ...state.ownViewHidden, ...patch } })),
       ownViewRemembered: false,
@@ -667,6 +691,7 @@ export const useVoiceStore = create<VoiceState>()(
       setCameraDeviceId: (deviceId) => set({ cameraDeviceId: deviceId }),
 
       pruneStaleDevices: async () => {
+        const next: Partial<VoiceState> = {};
         try {
           const devs = await navigator.mediaDevices.enumerateDevices();
           // Firefox/Safari hide deviceIds pre-permission. If the enumerated set for a
@@ -683,7 +708,6 @@ export const useVoiceStore = create<VoiceState>()(
           );
 
           const s = get();
-          const next: Partial<VoiceState> = {};
           if (audioInIds.size > 0 && s.inputDeviceId !== 'default' && !audioInIds.has(s.inputDeviceId)) {
             next.inputDeviceId = 'default';
           }
@@ -697,6 +721,7 @@ export const useVoiceStore = create<VoiceState>()(
         } catch {
           // enumerateDevices unavailable (no MediaDevices API or permission policy denial) — skip
         }
+        return { input: 'inputDeviceId' in next, output: 'outputDeviceId' in next, camera: 'cameraDeviceId' in next };
       },
 
       setMuted: (muted: boolean) => set({ isMuted: muted }),
@@ -1136,6 +1161,7 @@ export const useVoiceStore = create<VoiceState>()(
         soundEffectVolume: state.soundEffectVolume,
         messageSoundAllChannels: state.messageSoundAllChannels,
         pipEnabled: state.pipEnabled,
+        receiveVideoMode: state.receiveVideoMode,
         voiceLayout: state.voiceLayout,
         ownViewHidden: state.ownViewRemembered ? state.ownViewHidden : NOTHING_HIDDEN,
         ownViewRemembered: state.ownViewRemembered,
@@ -1150,6 +1176,7 @@ export const useVoiceStore = create<VoiceState>()(
       merge: (persistedState: any, currentState: VoiceState) => {
         const merged = { ...currentState, ...persistedState };
         merged.hideNonVideoParticipants = persistedState?.hideNonVideoParticipants === true;
+        merged.receiveVideoMode = normalizeReceiveVideoMode(persistedState?.receiveVideoMode);
         // Old/partial settings keep the new defaults; invalid codec values must
         // not bypass capability checks even when the stored version is current.
         merged.screenShareConfig = {

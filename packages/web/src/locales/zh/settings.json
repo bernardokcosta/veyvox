@@ -141,6 +141,21 @@
         "label": "双击间隔",
         "description": "第一次单击在请求确认前等待第二次单击的时长。如果双击时弹出了确认框，请调大此值。"
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "他人的视频",
+      "normal": {
+        "label": "正常",
+        "description": "显示摄像头和你观看的直播。"
+      },
+      "saver": {
+        "label": "节省流量",
+        "description": "摄像头以低画质显示。你观看的直播保持清晰。"
+      },
+      "audio": {
+        "label": "仅音频",
+        "description": "不显示视频。你仍能听到通话和你观看的直播。"
+      }
     }
   },
   "nav": {

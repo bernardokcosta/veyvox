@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera tak tersedia",
     "cameraPermissionRevoked": "Izin kamera dicabut",
     "cameraDisconnected": "Kamera terputus",
-    "joinedOtherSession": "Voice terputus — bergabung dari sesi lain"
+    "joinedOtherSession": "Voice terputus — bergabung dari sesi lain",
+    "outputDisconnectedDefault": "Speaker terputus — dialihkan ke bawaan sistem"
   },
   "juno": {
     "pizza": {
@@ -512,7 +513,8 @@
     "watchersLabel_other": "{{count}} orang menonton siaran Anda",
     "watchersHeading_other": "Menonton — {{count}}",
     "watchersTitle": "Siapa yang menonton",
-    "watchersEmpty": "Belum ada yang menonton"
+    "watchersEmpty": "Belum ada yang menonton",
+    "audioOnly": "Hanya audio: video dimatikan"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Jaringan streamer tak stabil",

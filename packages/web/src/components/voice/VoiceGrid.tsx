@@ -18,6 +18,7 @@ import { moveTile, orderTiles, resolveStagedKeys, swapTileOrder, swapTiles, type
 import { useStreamFullscreenClicks } from '../../hooks/useStreamFullscreenClicks';
 import { toggleStreamFullscreen } from '../../utils/voiceActions';
 import { NOTHING_HIDDEN } from '../../utils/ownView';
+import { receivesCamera } from '../../utils/receiveVideoMode';
 import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE, VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 
 interface VoiceGridProps {
@@ -75,6 +76,8 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const hideNonVideo = useVoiceStore((s) => s.hideNonVideoParticipants);
   const setHideNonVideo = useVoiceStore((s) => s.setHideNonVideoParticipants);
   const unwatchedCameras = useVoiceStore((s) => s.unwatchedCameras);
+  const receiveVideoMode = useVoiceStore((s) => s.receiveVideoMode);
+  const received = useMemo(() => ({ receiveVideoMode, unwatchedCameras }), [receiveVideoMode, unwatchedCameras]);
   const ownViewHidden = useVoiceStore((s) => (applyOwnView ? s.ownViewHidden : NOTHING_HIDDEN));
   const channelId = useVoiceStore(s => s.currentVoiceChannelId);
   const layout = useVoiceStore((s) => (arrangeable ? s.voiceLayout : 'grid'));
@@ -96,7 +99,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const tiles = useMemo<MosaicTile[]>(() => {
     const callTiles = deriveGridTiles(participants, ownViewHidden);
     const visible = hideNonVideo ? callTiles.filter((tile) =>
-      tile.kind === 'stream' || hasVisibleCamera(tile.participant, unwatchedCameras),
+      tile.kind === 'stream' || hasVisibleCamera(tile.participant, received),
     ) : callTiles;
     const roomTiles: MosaicTile[] = activePluginRooms.map((room) => ({
       kind: 'game-room' as const,
@@ -112,7 +115,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
         : [];
     const mosaic = [...visible, ...roomTiles, ...stageTiles];
     return arrangeable ? orderTiles(mosaic, tileOrder) : mosaic;
-  }, [participants, ownViewHidden, activePluginRooms, pluginJoinedRoom, pluginStageActive, hideNonVideo, unwatchedCameras, arrangeable, tileOrder]);
+  }, [participants, ownViewHidden, activePluginRooms, pluginJoinedRoom, pluginStageActive, hideNonVideo, received, arrangeable, tileOrder]);
   const shouldCollectStreamStats = tiles.some((tile) =>
     tile.kind === 'stream'
     && (tile.participant.isLocal || watchingStreams.has(tile.participant.userId)),
@@ -131,7 +134,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
         : null;
   const isFocusedGame = focusedTile?.kind === 'game-room' || focusedTile?.kind === 'game-stage';
   const edgeToEdge = fullscreen && (focusedTile?.kind === 'stream'
-    || (focusedTile?.kind === 'user' && hasVisibleCamera(focusedTile.participant, unwatchedCameras)));
+    || (focusedTile?.kind === 'user' && hasVisibleCamera(focusedTile.participant, received)));
   const focusKey = focusedTile?.key;
   // The fullscreen call's header and control bar float over the strip's
   // surroundings: over a video that fills the screen, and over the stage.
@@ -420,6 +423,6 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   return <TileGrid count={tiles.length}>{tiles.map(renderCell)}</TileGrid>;
 }
 
-function hasVisibleCamera(participant: ParticipantInfo, unwatchedCameras: ReadonlySet<string>): boolean {
-  return participant.isCameraOn && (participant.isLocal || !unwatchedCameras.has(participant.userId));
+function hasVisibleCamera(participant: ParticipantInfo, received: Parameters<typeof receivesCamera>[0]): boolean {
+  return participant.isCameraOn && (participant.isLocal || receivesCamera(received, participant.userId));
 }

@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera inte tillgänglig",
     "cameraPermissionRevoked": "Kameratillståndet återkallades",
     "cameraDisconnected": "Kamera frånkopplad",
-    "joinedOtherSession": "Röst frånkopplad — gick med från en annan session"
+    "joinedOtherSession": "Röst frånkopplad — gick med från en annan session",
+    "outputDisconnectedDefault": "Högtalare frånkopplad — växlade till systemstandard"
   },
   "juno": {
     "pizza": {
@@ -514,7 +515,8 @@
     "watchersHeading_one": "Tittar — {{count}}",
     "watchersHeading_other": "Tittar — {{count}}",
     "watchersTitle": "Vilka som tittar",
-    "watchersEmpty": "Ingen tittar ännu"
+    "watchersEmpty": "Ingen tittar ännu",
+    "audioOnly": "Endast ljud: video är av"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Streamarens nätverk är instabilt",

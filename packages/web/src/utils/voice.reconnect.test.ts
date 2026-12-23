@@ -58,7 +58,7 @@ describe('rejoining a dropped session', () => {
 
     joinVoiceChannel('channel-1', connectFn);
 
-    expect(connectFn).toHaveBeenCalledWith('channel-1');
+    expect(connectFn).toHaveBeenCalledWith('channel-1', false, { keepIntent: true });
     expect(useVoiceStore.getState().currentVoiceChannelId).toBe('channel-1');
   });
 

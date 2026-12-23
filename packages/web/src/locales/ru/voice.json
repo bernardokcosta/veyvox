@@ -9,7 +9,8 @@
     "cameraUnavailable": "Камера недоступна",
     "cameraPermissionRevoked": "Разрешение на доступ к камере отозвано",
     "cameraDisconnected": "Камера отключена",
-    "joinedOtherSession": "Голосовое соединение закрыто: вы подключились из другой сессии"
+    "joinedOtherSession": "Голосовое соединение закрыто: вы подключились из другой сессии",
+    "outputDisconnectedDefault": "Динамик отключён. Используется устройство системы по умолчанию."
   },
   "juno": {
     "pizza": {
@@ -524,7 +525,8 @@
     "watchersHeading_few": "Зрители — {{count}}",
     "watchersHeading_many": "Зрители — {{count}}",
     "watchersHeading_other": "Зрители — {{count}}",
-    "watchersEmpty": "Пока никто не смотрит"
+    "watchersEmpty": "Пока никто не смотрит",
+    "audioOnly": "Только звук: видео отключено"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Нестабильная сеть у транслирующего",

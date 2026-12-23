@@ -1,4 +1,4 @@
-import { useVoiceStore } from '../stores/voiceStore';
+import { useVoiceStore, type VoiceConnectFn } from '../stores/voiceStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useAuthStore } from '../stores/authStore';
 import { wsSend } from '../hooks/useWebSocket';
@@ -6,6 +6,7 @@ import { AudioManager } from '../audio/AudioManager';
 import { useUIStore } from '../stores/uiStore';
 import i18n from '../i18n';
 import { isAfkVoiceChannel } from './afkMove';
+import { isMissingDeviceError, mediaErrorName } from './mediaErrors';
 
 // ---------------------------------------------------------------------------
 // Effective-state helpers — single source of truth for broadcasts
@@ -129,8 +130,16 @@ export function preArmMicrophone(): void {
   audioManager.resumeContext().catch((err: unknown) => {
     console.warn('[voice] AudioContext resume failed:', err);
   });
-  audioManager.setInputDevice(voiceState.inputDeviceId).catch((err: unknown) => {
-    const name = err instanceof Error ? err.name : '';
+  const { inputDeviceId } = voiceState;
+  audioManager.setInputDevice(inputDeviceId).catch((err: unknown) => {
+    // The saved microphone is gone, not every microphone: fall back like a
+    // loss during the call does.
+    if (inputDeviceId === 'default' || !isMissingDeviceError(err)) throw err;
+    useVoiceStore.getState().setInputDevice('default');
+    useUIStore.getState().addToast(i18n.t('voice:feedback.micDisconnectedDefault'), 'warning');
+    return audioManager.setInputDevice('default');
+  }).catch((err: unknown) => {
+    const name = mediaErrorName(err);
     if (name === 'NotAllowedError') {
       useVoiceStore.getState().setMicPermissionDenied(true);
       useUIStore.getState().addToast(i18n.t('voice:micPrearm.denied'), 'warning');
@@ -183,7 +192,7 @@ export function preArmMicrophone(): void {
  */
 export function joinVoiceChannel(
   channelId: string,
-  connectFn?: (channelId: string, isDm?: boolean) => Promise<void>,
+  connectFn?: VoiceConnectFn,
 ): void {
   const {
     currentVoiceChannelId, voiceConnectionStatus,
@@ -195,6 +204,9 @@ export function joinVoiceChannel(
   // "nothing" instead of "reconnect", and hanging up would be the only way
   // back into the channel the user never meant to leave.
   if (currentVoiceChannelId === channelId && voiceConnectionStatus !== 'disconnected') return;
+
+  // Coming back to the channel a dropped session kept: a failure keeps it too.
+  const resuming = currentVoiceChannelId === channelId;
 
   // The server's voice_join also ends/replaces this user's old DM call.
   if (currentVoiceChannelId) {
@@ -219,7 +231,7 @@ export function joinVoiceChannel(
 
   // Direct connection within gesture context
   if (connectFn) {
-    connectFn(channelId).catch((err) => {
+    (resuming ? connectFn(channelId, false, { keepIntent: true }) : connectFn(channelId)).catch((err) => {
       console.error('[voice] Connection failed:', err);
       if (useVoiceStore.getState().currentVoiceChannelId !== channelId) return;
       setCurrentVoiceChannel(null);

@@ -141,6 +141,21 @@
         "label": "Çift tıklama süresi",
         "description": "Sormadan önce ilk tıklamanın ikincisini ne kadar bekleyeceği. Çift tıklamaların onayı açıyorsa süreyi artır."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Başkalarının videosu",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameralar ve izlediğiniz yayınlar."
+      },
+      "saver": {
+        "label": "Veri tasarrufu",
+        "description": "Kameralar düşük kalitede gelir. İzlediğiniz yayınlar net kalır."
+      },
+      "audio": {
+        "label": "Yalnızca ses",
+        "description": "Video yok. Aramayı ve izlediğiniz yayınları duyarsınız."
+      }
     }
   },
   "nav": {

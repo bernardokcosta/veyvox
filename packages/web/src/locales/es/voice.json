@@ -9,7 +9,8 @@
     "cameraUnavailable": "Cámara no disponible",
     "cameraPermissionRevoked": "Se ha revocado el permiso de la cámara",
     "cameraDisconnected": "Cámara desconectada",
-    "joinedOtherSession": "Se ha desconectado la voz porque has entrado desde otra sesión"
+    "joinedOtherSession": "Se ha desconectado la voz porque has entrado desde otra sesión",
+    "outputDisconnectedDefault": "Altavoz desconectado. Se ha cambiado al predeterminado del sistema"
   },
   "juno": {
     "pizza": {
@@ -519,7 +520,8 @@
     "watchersHeading_many": "Viendo — {{count}}",
     "watchersHeading_other": "Viendo — {{count}}",
     "watchersTitle": "Quién está viendo",
-    "watchersEmpty": "Nadie está viendo todavía"
+    "watchersEmpty": "Nadie está viendo todavía",
+    "audioOnly": "Solo audio: el vídeo está desactivado"
   },
   "streamDiagnostics": {
     "publisherNetwork": "La conexión de quien transmite es inestable",

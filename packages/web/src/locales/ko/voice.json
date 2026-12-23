@@ -9,7 +9,8 @@
     "cameraUnavailable": "카메라를 사용할 수 없습니다",
     "cameraPermissionRevoked": "카메라 권한이 취소되었습니다",
     "cameraDisconnected": "카메라 연결 끊김",
-    "joinedOtherSession": "음성 연결 끊김 — 다른 세션에서 참가함"
+    "joinedOtherSession": "음성 연결 끊김 — 다른 세션에서 참가함",
+    "outputDisconnectedDefault": "스피커 연결 끊김 — 시스템 기본값으로 전환됨"
   },
   "juno": {
     "pizza": {
@@ -509,7 +510,8 @@
     "watchersLabel_other": "{{count}}명이 내 방송을 시청 중",
     "watchersHeading_other": "시청 중 — {{count}}",
     "watchersTitle": "시청 중인 사람",
-    "watchersEmpty": "아직 시청하는 사람이 없습니다"
+    "watchersEmpty": "아직 시청하는 사람이 없습니다",
+    "audioOnly": "오디오만: 비디오가 꺼져 있음"
   },
   "streamDiagnostics": {
     "publisherNetwork": "스트리머 네트워크 불안정",

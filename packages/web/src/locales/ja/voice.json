@@ -9,7 +9,8 @@
     "cameraUnavailable": "カメラ利用不可",
     "cameraPermissionRevoked": "カメラ権限を取り消し",
     "cameraDisconnected": "カメラ切断",
-    "joinedOtherSession": "音声切断 — 他セッションから参加"
+    "joinedOtherSession": "音声切断 — 他セッションから参加",
+    "outputDisconnectedDefault": "スピーカー切断 — システム既定に切替"
   },
   "juno": {
     "pizza": {
@@ -509,7 +510,8 @@
     "watchersLabel_other": "{{count}}人があなたの配信を視聴中",
     "watchersHeading_other": "視聴中 — {{count}}",
     "watchersTitle": "視聴しているユーザー",
-    "watchersEmpty": "まだ誰も視聴していません"
+    "watchersEmpty": "まだ誰も視聴していません",
+    "audioOnly": "音声のみ：映像はオフです"
   },
   "streamDiagnostics": {
     "publisherNetwork": "配信者のネットワーク不安定",

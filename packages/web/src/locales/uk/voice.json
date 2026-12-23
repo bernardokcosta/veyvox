@@ -9,7 +9,8 @@
     "cameraUnavailable": "Камера недоступна",
     "cameraPermissionRevoked": "Дозвіл на камеру відкликано",
     "cameraDisconnected": "Камеру від'єднано",
-    "joinedOtherSession": "Голос від'єднано — приєднання з іншого сеансу"
+    "joinedOtherSession": "Голос від'єднано — приєднання з іншого сеансу",
+    "outputDisconnectedDefault": "Динамік від'єднано — перемкнено на системний типовий"
   },
   "juno": {
     "pizza": {
@@ -524,7 +525,8 @@
     "watchersHeading_other": "Дивляться — {{count}}",
     "watchersHeading_few": "Дивляться — {{count}}",
     "watchersTitle": "Хто дивиться",
-    "watchersEmpty": "Поки ніхто не дивиться"
+    "watchersEmpty": "Поки ніхто не дивиться",
+    "audioOnly": "Лише звук: відео вимкнено"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Мережа того, хто транслює, нестабільна",

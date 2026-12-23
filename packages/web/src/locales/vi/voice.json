@@ -9,7 +9,8 @@
     "cameraUnavailable": "Camera không khả dụng",
     "cameraPermissionRevoked": "Quyền camera bị thu hồi",
     "cameraDisconnected": "Camera ngắt",
-    "joinedOtherSession": "Voice ngắt — tham gia từ phiên khác"
+    "joinedOtherSession": "Voice ngắt — tham gia từ phiên khác",
+    "outputDisconnectedDefault": "Loa ngắt — chuyển sang mặc định hệ thống"
   },
   "juno": {
     "pizza": {
@@ -512,7 +513,8 @@
     "watchersLabel_other": "{{count}} người đang xem luồng của bạn",
     "watchersHeading_other": "Đang xem — {{count}}",
     "watchersTitle": "Ai đang xem",
-    "watchersEmpty": "Chưa có ai xem"
+    "watchersEmpty": "Chưa có ai xem",
+    "audioOnly": "Chỉ âm thanh: video đang tắt"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Mạng người phát không ổn định",

@@ -12,6 +12,7 @@ import { useFormatters } from '../../i18n/formatters';
 import { useSharedSecondBeat } from '../../hooks/useSharedSecondBeat';
 import { isPermissionMutedIn, isVoiceFlagIn } from '../../utils/permissionMute';
 import { isLocallyMutedIn, setLocalMute } from '../../utils/voiceLocalKeys';
+import { receivesCamera } from '../../utils/receiveVideoMode';
 
 const EMPTY_VOICE_USERS: string[] = [];
 
@@ -81,6 +82,7 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
   const permissionMutedUserIds = useVoiceStore((s) => s.permissionMutedUserIds);
   const participantMutes = useVoiceStore((s) => s.participantMutes);
   const unwatchedCameras = useVoiceStore((s) => s.unwatchedCameras);
+  const receiveVideoMode = useVoiceStore((s) => s.receiveVideoMode);
   const speakingUserIds = useVoiceStore((s) => s.speakingUserIds);
   const localConnectionQuality = useVoiceStore((s) => s.connectionQuality);
   const connectionQualities = useVoiceStore((s) => s.connectionQualities);
@@ -293,7 +295,10 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
                   isMuted={isMuted}
                   isDeafened={isParticipantDeafened}
                   isCameraOn={hasCamera}
-                  isUnwatchedCamera={userId !== myIdHere && unwatchedCameras.has(userId)}
+                  isUnwatchedCamera={userId !== myIdHere && !receivesCamera({
+                    // The setting is about the call this client is in.
+                    receiveVideoMode: isActive ? receiveVideoMode : 'normal', unwatchedCameras,
+                  }, userId)}
                   isScreenSharing={isScreenSharing}
                   isServerMuted={isSpaceMuted}
                   isServerDeafened={isSpaceDeafened}

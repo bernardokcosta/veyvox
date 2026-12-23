@@ -9,7 +9,8 @@
     "cameraUnavailable": "Câmera indisponível",
     "cameraPermissionRevoked": "A permissão de acesso à câmera foi revogada",
     "cameraDisconnected": "Câmera desconectada",
-    "joinedOtherSession": "A conexão de voz foi encerrada porque você entrou por outra sessão"
+    "joinedOtherSession": "A conexão de voz foi encerrada porque você entrou por outra sessão",
+    "outputDisconnectedDefault": "O alto-falante foi desconectado. Usando o dispositivo padrão do sistema."
   },
   "juno": {
     "pizza": {
@@ -557,7 +558,8 @@
     "watchersHeading_one": "Assistindo — {{count}}",
     "watchersHeading_many": "Assistindo — {{count}}",
     "watchersHeading_other": "Assistindo — {{count}}",
-    "watchersEmpty": "Ninguém está assistindo ainda"
+    "watchersEmpty": "Ninguém está assistindo ainda",
+    "audioOnly": "Somente áudio: o vídeo está desligado"
   },
   "streamDiagnostics": {
     "publisherNetwork": "A rede de quem transmite está instável",

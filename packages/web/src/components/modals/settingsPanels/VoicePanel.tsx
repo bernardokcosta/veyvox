@@ -5,6 +5,7 @@ import {
   VOICE_JOIN_CLICK_DELAY_MAX_MS,
 } from '../../../stores/voiceStore';
 import { useUIStore } from '../../../stores/uiStore';
+import { RECEIVE_VIDEO_MODES } from '../../../utils/receiveVideoMode';
 import { useFormatters } from '../../../i18n/formatters';
 import { Toggle } from '../../ui/Toggle';
 import { VideoSection } from './VideoSection';
@@ -24,6 +25,8 @@ export function VoicePanel() {
   const setSoundEffectVolume = useVoiceStore((s) => s.setSoundEffectVolume);
   const messageSoundAllChannels = useVoiceStore((s) => s.messageSoundAllChannels);
   const setMessageSoundAllChannels = useVoiceStore((s) => s.setMessageSoundAllChannels);
+  const receiveVideoMode = useVoiceStore((s) => s.receiveVideoMode);
+  const setReceiveVideoMode = useVoiceStore((s) => s.setReceiveVideoMode);
   const pipEnabled = useVoiceStore((s) => s.pipEnabled);
   const setPipEnabled = useVoiceStore((s) => s.setPipEnabled);
   const voiceJoinConfirmEnabled = useVoiceStore((s) => s.voiceJoinConfirmEnabled);
@@ -145,6 +148,34 @@ export function VoicePanel() {
       )}
 
       <VideoSection />
+
+      <div>
+        <div id="receive-video-title" className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
+          {t('settings:voice.receiveVideo.sectionTitle')}
+        </div>
+        <div role="radiogroup" aria-labelledby="receive-video-title" className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+          {RECEIVE_VIDEO_MODES.map((mode) => (
+            <label key={mode} className="flex items-start gap-3 py-2 cursor-pointer">
+              <input
+                type="radio"
+                name="receiveVideoMode"
+                value={mode}
+                checked={receiveVideoMode === mode}
+                onChange={() => setReceiveVideoMode(mode)}
+                aria-describedby={`receive-video-${mode}`}
+                aria-label={t(`settings:voice.receiveVideo.${mode}.label`)}
+                className="mt-0.5 accent-accent-primary"
+              />
+              <span className="flex-1">
+                <span className="block text-sm text-txt-primary">{t(`settings:voice.receiveVideo.${mode}.label`)}</span>
+                <span id={`receive-video-${mode}`} className="block text-xs text-txt-tertiary">
+                  {t(`settings:voice.receiveVideo.${mode}.description`)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
 
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">

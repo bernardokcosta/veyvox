@@ -1,9 +1,12 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Room, RoomEvent, DisconnectReason, ConnectionState, Track, TrackEvent } from 'livekit-client';
+import { ConnectionError, ConnectionErrorReason, Room, RoomEvent, DisconnectReason, ConnectionState, Track, TrackEvent } from 'livekit-client';
+import type { DiagnosticEvent } from '@veyvox/shared/src/diagnostics';
 import { useLiveKit } from './useLiveKit';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { HttpError } from '../api/client';
+import { REJOIN_DELAYS_MS } from '../utils/voiceAutoRejoin';
 
 const mocks = vi.hoisted(() => ({
   token: vi.fn(),
@@ -20,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   scheduleScreenShareOverdrive: vi.fn(),
   syncScreenShareAudio: vi.fn(),
   applyOverdrive: vi.fn(),
+  recordDiagnostic: vi.fn(),
 }));
 vi.mock('livekit-client', async importOriginal => {
   const sdk = await importOriginal<typeof import('livekit-client')>();
@@ -32,9 +36,10 @@ vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => moc
 vi.mock('../audio/SpeakingDetector', () => ({
   SpeakingDetector: { getInstance: () => ({ clear: vi.fn(), syncTracks: vi.fn() }) },
 }));
-vi.mock('./useWebSocket', () => ({ wsSend: vi.fn() }));
+vi.mock('./useWebSocket', () => ({ wsSend: vi.fn(), getWsConnected: () => true }));
 vi.mock('../utils/voice', () => ({ broadcastVoiceStatus: vi.fn(), clearSpaceVoiceForDmCall: vi.fn() }));
 vi.mock('../utils/hwOverdrive', () => ({ deactivate: vi.fn() }));
+vi.mock('../utils/diagnostics', () => ({ recordDiagnostic: mocks.recordDiagnostic }));
 vi.mock('../utils/screenShare', async importOriginal => {
   const original = await importOriginal<typeof import('../utils/screenShare')>();
   return {
@@ -64,6 +69,86 @@ beforeEach(() => {
   });
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+describe('returning to a call that dropped', () => {
+  const online = () => mocks.connect.mock.calls.length;
+  /** Joined, then dropped by the network, as LiveKit reports it after its own attempts. */
+  async function dropped(reason = DisconnectReason.STATE_MISMATCH) {
+    useVoiceStore.setState({ currentVoiceChannelId: 'channel' });
+    const { result, unmount } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('channel'); });
+    vi.useFakeTimers();
+    act(() => { result.current.room!.emit(RoomEvent.Disconnected, reason); });
+    return { hook: result, unmount };
+  }
+  afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+  it('keeps the channel when a retry fails, and leaves it when a first join does', async () => {
+    const { hook } = await dropped();
+    mocks.connect.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => { await hook.current.connect('channel', false, { keepIntent: true }); });
+    expect(useVoiceStore.getState()).toMatchObject({
+      currentVoiceChannelId: 'channel', connectionError: 'network_disconnect', voiceConnectionStatus: 'disconnected', isLiveKitConnected: false,
+    });
+    expect(hook.current.isConnecting).toBe(false);
+
+    mocks.connect.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => { await hook.current.connect('channel'); });
+    expect(useVoiceStore.getState()).toMatchObject({ currentVoiceChannelId: null, connectionError: 'connect_failed' });
+  });
+
+  it('leaves the channel when the server refuses the retry', async () => {
+    const { hook } = await dropped();
+    mocks.token.mockRejectedValueOnce(new HttpError(403, 'no'));
+    await act(async () => { await hook.current.connect('channel', false, { keepIntent: true }); });
+    expect(useVoiceStore.getState()).toMatchObject({ currentVoiceChannelId: null, connectionError: 'connect_failed' });
+  });
+
+  it('comes back by itself, with the mute kept and nothing else published', async () => {
+    useVoiceStore.setState({ isMuted: true });
+    const { hook } = await dropped();
+    useVoiceStore.setState({ isMuted: true, isCameraOn: true });
+    expect(online()).toBe(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(REJOIN_DELAYS_MS[0]); });
+    expect(online()).toBe(2);
+    expect(hook.current.isConnected).toBe(true);
+    expect(useVoiceStore.getState()).toMatchObject({
+      voiceConnectionStatus: 'connected', connectionError: null, voiceRejoinPending: false, isMuted: true, isCameraOn: false,
+    });
+  });
+
+  it.each([
+    ['another device joined', DisconnectReason.DUPLICATE_IDENTITY],
+    ['a moderator removed the user', DisconnectReason.PARTICIPANT_REMOVED],
+    ['the room was deleted', DisconnectReason.ROOM_DELETED],
+    ['the user left', DisconnectReason.CLIENT_INITIATED],
+  ])('never comes back after %s', async (_name, reason) => {
+    await dropped(reason);
+    await act(async () => { await vi.advanceTimersByTimeAsync(300_000); });
+    expect(online()).toBe(1);
+  });
+
+  it('stops when the user disconnects, joins another channel, or the app unmounts the call', async () => {
+    const first = await dropped();
+    await act(async () => { await first.hook.current.disconnect(); await vi.advanceTimersByTimeAsync(300_000); });
+    expect(online()).toBe(1);
+    first.unmount(); vi.useRealTimers();
+
+    const second = await dropped();
+    await act(async () => {
+      useVoiceStore.setState({ currentVoiceChannelId: 'other' });
+      await second.hook.current.connect('other');
+      await vi.advanceTimersByTimeAsync(300_000);
+    });
+    expect(online()).toBe(3);
+    second.unmount(); vi.useRealTimers();
+
+    const third = await dropped();
+    third.unmount();
+    await act(async () => { await vi.advanceTimersByTimeAsync(300_000); });
+    expect(online()).toBe(4);
+  });
+});
 
 describe('voice capture teardown', () => {
   it('preserves capture when a waiting DM is canceled before a space retry finishes resuming audio', async () => {
@@ -338,6 +423,58 @@ describe('voice capture teardown', () => {
   });
 });
 
+describe('voice failure diagnostics', () => {
+  const failures = () => mocks.recordDiagnostic.mock.calls.map(([event]) => event as DiagnosticEvent)
+    .filter((event) => event.event !== 'voice-state');
+
+  it('reports a failed connect once, by error class and reason, without the room', async () => {
+    mocks.connect.mockImplementationOnce(async function (this: Room) {
+      this.emit(RoomEvent.Disconnected, DisconnectReason.JOIN_FAILURE);
+      throw ConnectionError.serverUnreachable('could not reach wss://private.example', 503);
+    });
+    const { result } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('private-channel'); });
+    expect(failures()).toEqual([expect.objectContaining({
+      event: 'voice-connect-failed', subsystem: 'voice', level: 'error', errorName: 'ConnectionError',
+      status: 503, reason: ConnectionErrorReason.ServerUnreachable,
+    })]);
+    expect(JSON.stringify(failures())).not.toContain('private');
+  });
+
+  it('does not report an attempt the user already left', async () => {
+    let fail!: (error: Error) => void;
+    mocks.token.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+    const { result } = renderHook(() => useLiveKit());
+    let connecting!: Promise<void>;
+    await act(async () => { connecting = result.current.connect('channel'); });
+    await act(async () => { await result.current.disconnect(); });
+    await act(async () => { fail(new Error('late')); await connecting; });
+    expect(failures()).toEqual([]);
+  });
+
+  it('reports a live track update that failed', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { result } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('channel'); });
+    mocks.syncScreenShareAudio.mockRejectedValueOnce(new DOMException('private', 'NotReadableError'));
+    await act(async () => { useVoiceStore.setState({ isScreenSharing: true }); });
+    expect(failures()).toEqual([expect.objectContaining({ event: 'voice-track-failed', errorName: 'NotReadableError' })]);
+  });
+
+  it('reports an unreadable data message once per room', async () => {
+    const { result } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('channel'); });
+    const send = (text: string) => act(() => {
+      result.current.room!.emit(RoomEvent.DataReceived, new TextEncoder().encode(text), { identity: 'u2:Bob' } as never);
+    });
+    send(JSON.stringify({ type: 'deafen', deafened: true }));
+    send('private text');
+    send('more private text');
+    expect(failures()).toEqual([expect.objectContaining({ event: 'voice-data-invalid', level: 'warning', errorName: 'SyntaxError' })]);
+    expect(JSON.stringify(failures())).not.toContain('private');
+  });
+});
+
 describe('screen-share audio published mid-stream', () => {
   // A streamer can turn System Audio on after starting (#301). Stream tracks
   // are only subscribed while watching, and the watch click subscribed the
@@ -410,6 +547,12 @@ describe('current instance media policy and private tokens', () => {
     await act(async () => { await result.current.connect('dm-1', true); });
     expect(mocks.token).toHaveBeenCalledWith('dm-1');
     expect(useVoiceStore.getState()).not.toHaveProperty('livekitHostOrigin');
+  });
+
+  it('keeps the SDK default microphone bitrate in a DM call, which has no channel quality', async () => {
+    const { result } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('dm-1', true); });
+    expect(result.current.room!.options.publishDefaults?.audioPreset?.maxBitrate).toBeGreaterThan(0);
   });
 
   it('re-applies the encoding when the host limits arrive after the share started', async () => {

@@ -141,6 +141,21 @@
         "label": "Intervallo del doppio clic",
         "description": "Quanto il primo clic attende il secondo prima di chiedere. Aumentalo se i tuoi doppi clic aprono la conferma."
       }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video degli altri",
+      "normal": {
+        "label": "Normale",
+        "description": "Le fotocamere e gli stream che guardi."
+      },
+      "saver": {
+        "label": "Risparmio dati",
+        "description": "Fotocamere in bassa qualità. Gli stream che guardi restano nitidi."
+      },
+      "audio": {
+        "label": "Solo audio",
+        "description": "Nessun video. Senti la chiamata e gli stream che guardi."
+      }
     }
   },
   "nav": {

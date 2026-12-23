@@ -9,7 +9,8 @@
     "cameraUnavailable": "Camera unavailable",
     "cameraPermissionRevoked": "Camera permission was revoked",
     "cameraDisconnected": "Camera disconnected",
-    "joinedOtherSession": "Voice disconnected — joined from another session"
+    "joinedOtherSession": "Voice disconnected — joined from another session",
+    "outputDisconnectedDefault": "Speaker disconnected — switched to system default"
   },
   "juno": {
     "pizza": {
@@ -552,7 +553,8 @@
     "watchersTitle": "Who's watching",
     "watchersHeading_one": "Watching — {{count}}",
     "watchersHeading_other": "Watching — {{count}}",
-    "watchersEmpty": "No one is watching yet"
+    "watchersEmpty": "No one is watching yet",
+    "audioOnly": "Audio only: video is off"
   },
   "streamDiagnostics": {
     "publisherNetwork": "The streamer's network is unstable",

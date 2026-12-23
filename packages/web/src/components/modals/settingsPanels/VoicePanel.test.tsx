@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { VoicePanel } from './VoicePanel';
 import { useUIStore } from '../../../stores/uiStore';
 import { useVoiceStore } from '../../../stores/voiceStore';
@@ -22,6 +22,26 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   useUIStore.setState({ isMobile: false });
+});
+
+describe('VoicePanel video from others', () => {
+  it('stores the chosen mode, keeps it across a reload, and ignores one it does not know', async () => {
+    useVoiceStore.setState({ receiveVideoMode: 'normal' });
+    render(<VoicePanel />);
+    const group = within(screen.getByRole('radiogroup', { name: 'Video from others' }));
+    expect(group.getByRole('radio', { name: 'Normal' })).toBeChecked();
+    fireEvent.click(group.getByRole('radio', { name: 'Audio only' }));
+    expect(group.getByRole('radio', { name: 'Audio only' })).toBeChecked();
+    expect(useVoiceStore.getState().receiveVideoMode).toBe('audio');
+
+    const { name, version } = useVoiceStore.persist.getOptions();
+    expect(JSON.parse(localStorage.getItem(name!)!).state.receiveVideoMode).toBe('audio');
+    await act(async () => {
+      localStorage.setItem(name!, JSON.stringify({ state: { receiveVideoMode: 'everything' }, version }));
+      await useVoiceStore.persist.rehydrate();
+    });
+    expect(useVoiceStore.getState().receiveVideoMode).toBe('normal');
+  });
 });
 
 describe('VoicePanel floating window setting', () => {

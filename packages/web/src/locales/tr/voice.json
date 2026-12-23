@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera kullanılamıyor",
     "cameraPermissionRevoked": "Kamera izni geri alındı",
     "cameraDisconnected": "Kameranın bağlantısı kesildi",
-    "joinedOtherSession": "Ses bağlantısı kesildi — başka bir oturumdan katıldın"
+    "joinedOtherSession": "Ses bağlantısı kesildi — başka bir oturumdan katıldın",
+    "outputDisconnectedDefault": "Hoparlörün bağlantısı kesildi — sistem varsayılanına geçildi"
   },
   "juno": {
     "pizza": {
@@ -514,7 +515,8 @@
     "watchersHeading_one": "İzleyenler — {{count}}",
     "watchersHeading_other": "İzleyenler — {{count}}",
     "watchersTitle": "Kimler izliyor",
-    "watchersEmpty": "Henüz kimse izlemiyor"
+    "watchersEmpty": "Henüz kimse izlemiyor",
+    "audioOnly": "Yalnızca ses: video kapalı"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Yayıncının ağı kararsız",

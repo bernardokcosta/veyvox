@@ -91,6 +91,50 @@ describe('AudioManager.releaseInputStream', () => {
     expect(next.track.stop).not.toHaveBeenCalled();
   });
 
+  describe('following the system default', () => {
+    const micOn = (groupId: string) => {
+      const { track, stream } = capture();
+      Object.assign(track, { label: `Default - ${groupId}`, getSettings: () => ({ groupId }) });
+      return { track, stream };
+    };
+    const headset = { groupId: 'headset', label: 'Default - headset' };
+
+    it('opens the new default before dropping the old one, without a republish', async () => {
+      const laptop = micOn('laptop'), next = micOn('headset');
+      getUserMedia.mockResolvedValueOnce(laptop.stream).mockImplementationOnce(async () => {
+        expect(laptop.track.stop).not.toHaveBeenCalled();
+        return next.stream;
+      });
+      await am.setInputDevice('default');
+      const generation = am.getStreamGeneration();
+
+      await am.reacquireDefaultInput(headset);
+
+      expect(state.currentStream).toBe(next.stream);
+      expect(laptop.track.stop).toHaveBeenCalledOnce();
+      expect(am.getStreamGeneration()).toBe(generation);
+    });
+
+    it('keeps the running microphone when the new default cannot be opened', async () => {
+      const laptop = micOn('laptop');
+      getUserMedia.mockResolvedValueOnce(laptop.stream).mockRejectedValueOnce(new Error('busy'));
+      vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+      await am.setInputDevice('default');
+      await expect(am.reacquireDefaultInput(headset)).rejects.toThrow('busy');
+      expect(state.currentStream).toBe(laptop.stream);
+      expect(laptop.track.stop).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when the capture already is on it, or is of a chosen microphone', async () => {
+      getUserMedia.mockResolvedValueOnce(micOn('headset').stream).mockResolvedValueOnce(micOn('laptop').stream);
+      await am.setInputDevice('default');
+      await am.reacquireDefaultInput(headset);
+      await am.setInputDevice('usb-mic');
+      await am.reacquireDefaultInput(headset);
+      expect(getUserMedia).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('cancels queued capture without requesting permission', async () => {
     const pending = am.setInputDevice('mic');
     am.releaseInputStream();

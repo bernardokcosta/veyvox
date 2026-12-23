@@ -9,7 +9,8 @@
     "cameraUnavailable": "Fotocamera non disponibile",
     "cameraPermissionRevoked": "Il permesso per la fotocamera è stato revocato",
     "cameraDisconnected": "Fotocamera disconnessa",
-    "joinedOtherSession": "Voce disconnessa: accesso da un’altra sessione"
+    "joinedOtherSession": "Voce disconnessa: accesso da un’altra sessione",
+    "outputDisconnectedDefault": "Altoparlante disconnesso: passaggio al predefinito del sistema"
   },
   "juno": {
     "pizza": {
@@ -519,7 +520,8 @@
     "watchersHeading_many": "Spettatori — {{count}}",
     "watchersHeading_other": "Spettatori — {{count}}",
     "watchersTitle": "Chi sta guardando",
-    "watchersEmpty": "Nessuno sta ancora guardando"
+    "watchersEmpty": "Nessuno sta ancora guardando",
+    "audioOnly": "Solo audio: il video è disattivato"
   },
   "streamDiagnostics": {
     "publisherNetwork": "La rete di chi trasmette è instabile",
