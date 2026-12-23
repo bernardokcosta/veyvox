@@ -172,7 +172,8 @@
       "instance": "Instância",
       "bots": "Contas de bot",
       "developer": "Desenvolvedor",
-      "stickers": "Figurinhas"
+      "stickers": "Figurinhas",
+      "android": "Android"
     },
     "logOut": "Sair",
     "backToMenu": "Voltar ao menu de configurações"

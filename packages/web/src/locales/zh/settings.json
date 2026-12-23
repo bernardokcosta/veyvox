@@ -172,7 +172,8 @@
       "instance": "实例",
       "bots": "机器人",
       "developer": "开发者",
-      "stickers": "贴纸"
+      "stickers": "贴纸",
+      "android": "Android"
     },
     "logOut": "退出登录",
     "backToMenu": "返回设置菜单"

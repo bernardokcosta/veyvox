@@ -114,7 +114,7 @@ export function PinnedMessagesPopover({ open, onClose, anchorRef, channelId, can
 
   if (!open) return null;
   return createPortal(
-    <div ref={floatingRef} style={style} role="dialog" aria-label={t('chat:pins.title')} className="glass z-50 w-[380px] max-w-[calc(100vw-16px)] max-h-[min(500px,70vh)] overflow-y-auto rounded-xl py-1.5">
+    <div ref={floatingRef} style={style} role="dialog" aria-label={t('chat:pins.title')} className="glass z-50 w-[380px] max-w-[calc(calc(100*var(--app-vw))-16px)] max-h-[min(500px,calc(70*var(--app-vh)))] overflow-y-auto rounded-xl py-1.5">
       <div className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-txt-tertiary">
         {t('chat:pins.title')} · {pins.length}
       </div>

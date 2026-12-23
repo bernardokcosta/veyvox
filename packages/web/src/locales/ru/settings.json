@@ -172,7 +172,8 @@
       "instance": "Сервер",
       "bots": "Боты",
       "developer": "Разработчик",
-      "stickers": "Стикеры"
+      "stickers": "Стикеры",
+      "android": "Android"
     },
     "logOut": "Выйти",
     "backToMenu": "Назад к меню настроек"

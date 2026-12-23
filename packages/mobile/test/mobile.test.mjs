@@ -14,6 +14,48 @@ test('the Android activity loads the real client and keeps native resources orig
   assert.doesNotMatch(activity, /addJavascriptInterface|handler\.proceed|NativeActivity/);
 });
 
+test('a device change does not restart the Activity, and an alert does not open a second one', () => {
+  const manifest = read('android/AndroidManifest.xml');
+  const kept = manifest.match(/android:configChanges="([^"]*)"/)?.[1].split('|') ?? [];
+  for (const change of ['orientation', 'screenSize', 'smallestScreenSize', 'screenLayout', 'keyboard',
+    'keyboardHidden', 'navigation', 'uiMode', 'density', 'fontScale']) {
+    assert.ok(kept.includes(change), `the Activity restarts on ${change}`);
+  }
+  assert.match(manifest, /android:launchMode="singleTop"/);
+});
+
+test('a call keeps a typed foreground service that only the app can start', () => {
+  const manifest = read('android/AndroidManifest.xml');
+  const service = manifest.match(/<service\s+android:name="\.VoiceCallService"[^>]*>/)?.[0] ?? '';
+  assert.match(service, /android:exported="false"/);
+  assert.match(service, /android:foregroundServiceType="microphone\|mediaPlayback"/);
+  assert.match(manifest, /FOREGROUND_SERVICE_MICROPHONE/);
+  assert.match(manifest, /FOREGROUND_SERVICE_MEDIA_PLAYBACK/);
+  assert.match(manifest.match(/<receiver[^>]*>/)?.[0] ?? '', /android:exported="false"/);
+});
+
+test('the host port follows the trust rules of the other two', () => {
+  const host = read('android/src/AndroidHost.java');
+  assert.match(host, /veyvox\.android\.host\.v1/);
+  assert.match(host, /source != page \|\| !ServerAddress\.matches\(origin, view\.getUrl\(\)\)/);
+  assert.match(host, /Uri\.parse\(origin\)\)/);
+});
+
+test('Android permissions are asked for by a request, never at launch', () => {
+  const manifest = read('android/AndroidManifest.xml');
+  const activity = read('android/src/VeyvoxActivity.java');
+  assert.match(manifest, /android\.permission\.POST_NOTIFICATIONS/);
+  assert.match(manifest, /android\.permission\.BLUETOOTH_CONNECT/);
+  const launch = activity.slice(activity.indexOf('void onCreate('), activity.indexOf('void onNewIntent('));
+  assert.ok(launch.length > 0);
+  assert.doesNotMatch(launch, /requestPermissions|permissions\.request/);
+});
+
+test('another app cannot answer a call by starting the exported Activity', () => {
+  const host = read('android/src/AndroidHost.java');
+  assert.match(host, /AlertNotifications\.ACCEPT_TOKEN\.equals\(accept\)/);
+});
+
 test('Android smoke verifies the actual server-rendered user journeys', () => {
   const smoke = read('test/android-input-smoke.sh');
   assert.match(smoke, /exec node --import tsx src\/index\.ts/);

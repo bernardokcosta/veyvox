@@ -172,7 +172,8 @@
       "instance": "Istanza",
       "bots": "Bot",
       "developer": "Sviluppatore",
-      "stickers": "Adesivi"
+      "stickers": "Adesivi",
+      "android": "Android"
     },
     "logOut": "Esci",
     "backToMenu": "Torna al menu delle impostazioni"

@@ -172,7 +172,8 @@
       "instance": "インスタンス",
       "bots": "ボット",
       "developer": "開発者",
-      "stickers": "スタンプ"
+      "stickers": "スタンプ",
+      "android": "Android"
     },
     "logOut": "ログアウト",
     "backToMenu": "設定メニューに戻る"

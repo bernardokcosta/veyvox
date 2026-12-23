@@ -32,4 +32,15 @@
     <string name="screen_share_notification_title">Sharing your screen</string>
     <string name="screen_share_notification_text">Veyvox is sharing your screen in a call.</string>
     <string name="screen_share_stop_action">Stop</string>
+    <string name="channel_dm">Direct messages</string>
+    <string name="channel_mention">Mentions</string>
+    <string name="channel_channel">Channel messages</string>
+    <string name="channel_incoming_call">Incoming calls</string>
+    <string name="new_message">New message</string>
+    <string name="call_accept">Accept</string>
+    <string name="call_decline">Decline</string>
+    <string name="channel_call">Ongoing calls</string>
+    <string name="call_mute">Mute</string>
+    <string name="call_unmute">Unmute</string>
+    <string name="call_leave">Disconnect</string>
 </resources>

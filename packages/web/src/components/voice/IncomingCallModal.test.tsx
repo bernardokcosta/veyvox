@@ -58,6 +58,22 @@ describe('IncomingCallModal decline', () => {
   });
 });
 
+describe('IncomingCallModal without an answer', () => {
+  it('clears the card when the server ring is over and never declines for the user', () => {
+    vi.useFakeTimers();
+    try {
+      render(<IncomingCallModal />);
+      act(() => { vi.advanceTimersByTime(59_000); });
+      expect(useVoiceStore.getState().incomingCall).toEqual(RING);
+      act(() => { vi.advanceTimersByTime(1_000); });
+      expect(useVoiceStore.getState().incomingCall).toBeNull();
+      expect(wsSend).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('IncomingCallModal accept', () => {
   it('disables only matching answers, then waits for a fresh click', () => {
     const connectFn = vi.fn().mockResolvedValue(undefined);

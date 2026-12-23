@@ -73,6 +73,16 @@ describe('notification clicks', () => {
     expect(notification.close).toHaveBeenCalledOnce();
   });
 
+  it('opens a click made before the conversations arrived, once they do', () => {
+    useSpaceStore.setState({ channelToSpaceMap: new Map(), dmChannels: [] });
+    const view = mount();
+    sendNotification('Message', 'Hello', { channelId: 'dm', userId: 'me' });
+    act(() => BrowserNotification.instances[0]!.onclick?.());
+    expect(view.getByTestId('route')).toHaveTextContent('/channels/other/old');
+    act(() => useSpaceStore.setState({ dmChannels: [{ id: 'dm' } as DmChannel] }));
+    expect(view.getByTestId('route')).toHaveTextContent('/channels/@me/dm');
+  });
+
   it('routes an Electron click and removes its IPC listener on unmount', () => {
     const off = vi.fn();
     let click: ((options: { channelId: string; userId: string }) => void) | undefined;
@@ -162,6 +172,29 @@ describe('notification clicks', () => {
     }] }));
     // The notification strips Markdown punctuation (backticks, underscores) after conversion.
     expect(BrowserNotification.instances[0]!.options?.body).toBe('type :smile: for 😄');
+  });
+});
+
+describe('what a notification says', () => {
+  function receive(content: string, type?: 'system') {
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => useChatStore.setState({ realtimeMessageEvents: [{
+      channelId: 'dm', message: { id: 'line', channelId: 'dm', userId: 'other', content, type } as MessageWithUser,
+    }] }));
+    return BrowserNotification.instances.map((n) => n.body);
+  }
+
+  it('names the people it mentions instead of their ids', () => {
+    useSpaceStore.setState({ dmChannels: [{ id: 'dm', members: [{ id: 'me', username: 'me', displayName: 'Bo_B' }] } as unknown as DmChannel] });
+    mount();
+    expect(receive('<@me> and <@gone> *look*')).toEqual(['@Bo_B and @Unknown User look']);
+  });
+
+  it('reads a system message as the app does, and leaves a ringing call to its own notification', () => {
+    const call = { event: 'call_history', startedAt: 1, connectedAt: null, endedAt: null, status: 'ringing' };
+    mount();
+    expect(receive(JSON.stringify(call), 'system')).toEqual([]);
+    expect(receive(JSON.stringify({ ...call, endedAt: 2, status: 'missed' }), 'system')).toEqual(['Missed call']);
   });
 });
 

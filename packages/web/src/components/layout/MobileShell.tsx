@@ -48,6 +48,7 @@ export const mobileScreenMap: Readonly<Record<string, (params?: Record<string, s
   'settings-stickers': () => <MobileSettingsScreen initialPanel="stickers" />,
   'settings-keybinds': () => <MobileSettingsScreen initialPanel="keybinds" />,
   'settings-desktop': () => <MobileSettingsScreen initialPanel="desktop" />,
+  'settings-android': () => <MobileSettingsScreen initialPanel="android" />,
   'settings-developer': () => <MobileSettingsScreen initialPanel="developer" />,
   'settings-bots': () => <MobileSettingsScreen initialPanel="bots" />,
   'settings-instance': () => <MobileInstancePanel />,
