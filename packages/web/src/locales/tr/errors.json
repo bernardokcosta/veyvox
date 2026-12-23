@@ -207,7 +207,7 @@
   "layout_arrays_required": "Düzen hem kanalları hem kategorileri içermeli.",
   "message_empty": "Bir mesajın metne veya eke ihtiyacı var.",
   "pin_not_found": "O mesaj sabitlenmemiş",
-  "pin_limit_reached": "Bu kanalda zaten {{max}} sabitlenmiş mesaj var",
+  "pin_limit_reached": "Burada zaten {{max}} sabitlenmiş mesaj var",
   "message_edit_not_author": "Yalnızca kendi mesajlarını düzenleyebilirsin.",
   "message_delete_forbidden": "Bu mesajı silemezsin.",
   "poke_target_no_access": "O üye bu kanalı göremiyor, bu yüzden burada dürtülemez.",

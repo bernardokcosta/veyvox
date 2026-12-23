@@ -313,6 +313,8 @@
     "jump": "Ir para a mensagem",
     "unpin": "Desafixar",
     "deletedMessage": "Mensagem apagada",
-    "attachmentOnly": "Anexo"
+    "attachmentOnly": "Anexo",
+    "system": "{{actor}} fixou <message>uma mensagem</message>",
+    "titleUnseen": "Mensagens fixadas, com novidades"
   }
 }

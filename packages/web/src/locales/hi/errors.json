@@ -207,7 +207,7 @@
   "layout_arrays_required": "लेआउट में चैनल और श्रेणियां दोनों हों।",
   "message_empty": "संदेश को पाठ या अनुलग्नक चाहिए।",
   "pin_not_found": "वह संदेश पिन नहीं",
-  "pin_limit_reached": "इस चैनल में पहले से {{max}} पिन संदेश हैं",
+  "pin_limit_reached": "यहां पहले से {{max}} पिन संदेश हैं",
   "message_edit_not_author": "आप केवल अपने संदेश संपादित कर सकते हैं।",
   "message_delete_forbidden": "आप यह संदेश नहीं हटा सकते।",
   "poke_target_no_access": "वह सदस्य यह चैनल नहीं देख सकता, इसलिए यहां पोक नहीं हो सकता।",

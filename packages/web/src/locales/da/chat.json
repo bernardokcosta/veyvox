@@ -304,6 +304,8 @@
     "jump": "Spring til besked",
     "unpin": "Frigør",
     "deletedMessage": "Besked slettet",
-    "attachmentOnly": "Vedhæftning"
+    "attachmentOnly": "Vedhæftning",
+    "system": "{{actor}} fastgjorde <message>en besked</message>",
+    "titleUnseen": "Fastgjorte beskeder, med nye"
   }
 }

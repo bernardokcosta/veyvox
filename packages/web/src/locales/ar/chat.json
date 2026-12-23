@@ -340,6 +340,8 @@
     "jump": "الانتقال إلى الرسالة",
     "unpin": "إلغاء التثبيت",
     "deletedMessage": "حُذفت الرسالة",
-    "attachmentOnly": "مرفق"
+    "attachmentOnly": "مرفق",
+    "system": "ثبّت {{actor}} <message>رسالة</message>",
+    "titleUnseen": "الرسائل المثبتة، وفيها الجديد"
   }
 }

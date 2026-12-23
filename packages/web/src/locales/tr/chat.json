@@ -304,6 +304,8 @@
     "jump": "Mesaja git",
     "unpin": "Sabitlemeyi kaldır",
     "deletedMessage": "Mesaj silindi",
-    "attachmentOnly": "Ek"
+    "attachmentOnly": "Ek",
+    "system": "{{actor}} <message>bir mesajı</message> sabitledi",
+    "titleUnseen": "Sabitlenen mesajlar, yenileri var"
   }
 }

@@ -207,7 +207,7 @@
   "layout_arrays_required": "Das Layout muss Kanäle und Kategorien enthalten.",
   "message_empty": "Eine Nachricht braucht Text oder einen Anhang.",
   "pin_not_found": "Diese Nachricht ist nicht angeheftet",
-  "pin_limit_reached": "Dieser Kanal hat bereits {{max}} angeheftete Nachrichten",
+  "pin_limit_reached": "Hier sind bereits {{max}} Nachrichten angeheftet",
   "message_edit_not_author": "Du kannst nur deine eigenen Nachrichten bearbeiten.",
   "message_delete_forbidden": "Du kannst diese Nachricht nicht löschen.",
   "poke_target_no_access": "Dieses Mitglied kann diesen Kanal nicht sehen und kann hier nicht angestupst werden.",

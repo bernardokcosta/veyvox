@@ -313,6 +313,8 @@
     "jump": "Sari la mesaj",
     "unpin": "Anulează fixarea",
     "deletedMessage": "Mesaj șters",
-    "attachmentOnly": "Atașament"
+    "attachmentOnly": "Atașament",
+    "system": "{{actor}} a fixat <message>un mesaj</message>",
+    "titleUnseen": "Mesaje fixate, cu noutăți"
   }
 }

@@ -304,6 +304,8 @@
     "jump": "Zur Nachricht springen",
     "unpin": "Lösen",
     "deletedMessage": "Nachricht gelöscht",
-    "attachmentOnly": "Anhang"
+    "attachmentOnly": "Anhang",
+    "system": "{{actor}} hat <message>eine Nachricht</message> angeheftet",
+    "titleUnseen": "Angeheftete Nachrichten, mit neuen"
   }
 }

@@ -304,6 +304,8 @@
     "jump": "Hopp til melding",
     "unpin": "Løsne",
     "deletedMessage": "Melding slettet",
-    "attachmentOnly": "Vedlegg"
+    "attachmentOnly": "Vedlegg",
+    "system": "{{actor}} festet <message>en melding</message>",
+    "titleUnseen": "Festede meldinger, med nye"
   }
 }

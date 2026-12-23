@@ -313,6 +313,8 @@
     "jump": "Vai al messaggio",
     "unpin": "Rimuovi dai fissati",
     "deletedMessage": "Messaggio eliminato",
-    "attachmentOnly": "Allegato"
+    "attachmentOnly": "Allegato",
+    "system": "{{actor}} ha fissato <message>un messaggio</message>",
+    "titleUnseen": "Messaggi fissati, con novità"
   }
 }

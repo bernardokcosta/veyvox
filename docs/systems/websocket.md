@@ -160,8 +160,9 @@ All four also need the actor to outrank the target (permissions.md, "Role hierar
 | `message_created` | message: MessageWithUser | channel (VIEW_CHANNEL). The message carries `mentionEveryone` and `mentionRoleIds`, the mass mentions the space allowed (permissions.md, "Mass mentions"); clients alert on mass mentions from these alone. A webhook's message has `webhookId`, `webhookName` and an author that is not an account (webhooks.md) |
 | `message_updated` | message: MessageWithUser | channel (VIEW_CHANNEL) |
 | `message_deleted` | messageId, channelId | channel (VIEW_CHANNEL) |
-| `message_pinned` | channelId, messageId, pinnedById (null for legacy rows) | channel (VIEW_CHANNEL); the event carries no body, clients refresh `GET /channels/:id/pins` for the preview |
-| `message_unpinned` | channelId, messageId | channel (VIEW_CHANNEL) |
+| `message_pinned` | channelId, messageId, pinnedById, createdAt, systemMessage | channel (VIEW_CHANNEL) or DM members; see "Pins" |
+| `message_unpinned` | channelId, messageId | channel (VIEW_CHANNEL) or DM members |
+| `pins_ack` | channelId, seenAt | user (multi-tab sync); see "Pins" |
 | `typing` | channelId, userId, username | channel (VIEW_CHANNEL, excludes sender) |
 | `reaction_added` | messageId, reaction (includes user) | channel (VIEW_CHANNEL) |
 | `reaction_removed` | messageId, userId, emoji | channel (VIEW_CHANNEL) |
@@ -249,6 +250,32 @@ motion, nor, unless the viewer is the actor, in DND or in a channel that is
 muted or set to `nothing`. Loading history never plays it. An older client
 shows a stored poke as "System message" when it loads history.
 
+#### Pins
+
+The pin events serve channels and DMs alike: `channelId` is the channel's id
+or the DM's. The routes are in api.md, "Pins".
+
+**The notice.** A new pin stores a system row authored by the pinner with the
+content `{ event: 'message_pinned', messageId }`, in the same transaction, and
+`message_pinned` carries it hydrated as `systemMessage` (`MessageWithUser`
+or `DmMessageWithUser`). As with a poke it is never sent as a
+`message_created` or `dm_message_created`, and no `channel_unread_count`
+follows it. It is passive in both places: no unread, sound or notification.
+Pinning a pinned message again and unpinning store nothing. The row stays
+when the message is unpinned or deleted; its jump then says the message is
+not available.
+
+**Client.** The event adds the row to the timeline and refreshes the board
+for the previews. A conversation the client does not list, such as a DM the
+user closed, ignores it. `PinnedSystemRow` renders "{actor} pinned a
+message", where "a message" jumps to it.
+
+**Unseen pins.** The pin button shows a dot while the board holds a pin newer
+than `seenAt` that somebody else made (`hasUnseenPins` in `chatStore`).
+Opening the panel acknowledges the newest pin shown, and `pins_ack` clears
+the dot in the user's other sessions. `seenAt` comes with the board, which
+loads when a conversation opens; there is no mark in the sidebar.
+
 ### DM Messages
 | type | fields | scope |
 |------|--------|-------|
@@ -280,8 +307,9 @@ VIEW_CHANNEL and READ_MESSAGE_HISTORY there (or ADMINISTRATOR); a DM only
 while the user is an open member of a conversation that is not deleted.
 Deleted messages are gone from the table and drop out of the next count.
 DM system messages count like any other message, as they do for the
-unread dot. A space channel's system rows (pokes) do not count, as they do
-not move the unread dot (see "Channel pokes").
+unread dot, except pin notices. A space channel's system rows (pokes, pin
+notices) do not count, as they do not move the unread dot (see "Channel
+pokes" and "Pins").
 
 **The cap.** A count stops at 100, which reads "100 or more". The badges
 show anything above 99 as "99+", and a sum of capped counts reaches 100

@@ -207,7 +207,7 @@
   "layout_arrays_required": "Oppsettet må inneholde både kanaler og kategorier.",
   "message_empty": "En melding trenger tekst eller et vedlegg.",
   "pin_not_found": "Den meldingen er ikke festet",
-  "pin_limit_reached": "Denne kanalen har allerede {{max}} festede meldinger",
+  "pin_limit_reached": "Det er allerede {{max}} festede meldinger her",
   "message_edit_not_author": "Du kan bare redigere dine egne meldinger.",
   "message_delete_forbidden": "Du kan ikke slette denne meldingen.",
   "poke_target_no_access": "Det medlemmet kan ikke se denne kanalen, så det kan ikke dultes her.",

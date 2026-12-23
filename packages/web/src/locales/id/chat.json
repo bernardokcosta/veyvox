@@ -304,6 +304,8 @@
     "jump": "Lompat ke pesan",
     "unpin": "Lepas sematan",
     "deletedMessage": "Pesan dihapus",
-    "attachmentOnly": "Lampiran"
+    "attachmentOnly": "Lampiran",
+    "system": "{{actor}} menyematkan <message>sebuah pesan</message>",
+    "titleUnseen": "Pesan Tersemat, ada yang baru"
   }
 }

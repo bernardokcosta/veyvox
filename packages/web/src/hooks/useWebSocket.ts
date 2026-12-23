@@ -14,7 +14,7 @@ import { useEphemeralReplyStore } from '../stores/ephemeralReplyStore';
 import { applySpaceMemberUpdate } from '../stores/spaceMemberUpdates';
 import { useUnreadCountStore } from '../stores/unreadCountStore';
 import { useAuthStore } from '../stores/authStore';
-import { useSpaceStore } from '../stores/spaceStore';
+import { getChannelKind, isDmChannel, useSpaceStore } from '../stores/spaceStore';
 import { useChatStore } from '../stores/chatStore';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useSocialStore } from '../stores/socialStore';
@@ -156,6 +156,8 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       if (!readyAlreadyDelivered) {
         useChatStore.setState({ messages: new Map(), hasMore: new Map() });
         if (chat.currentChannelId) void chat.loadMessages(chat.currentChannelId, true);
+        // A text channel's board reloads with its new metadata (`usePinsPreload`).
+        if (chat.currentChannelId && isDmChannel(chat.currentChannelId)) void chat.loadPins(chat.currentChannelId);
         // Bookmarks pushed while no socket was open are gone from the store.
         useBookmarkStore.getState().resync();
       }
@@ -235,8 +237,13 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       chat.updateMessage(event.message); break;
     case 'message_deleted': chat.removeMessage(event.messageId, event.channelId); break;
     case 'message_pinned':
-      chat.applyPinEvent({ id: `${event.channelId}:${event.messageId}`, channelId: event.channelId, messageId: event.messageId, pinnedById: event.pinnedById, createdAt: Date.now(), message: null });
+      // A DM this user closed: a pin does not reopen it.
+      if (getChannelKind(event.channelId) === 'unknown') break;
+      spaces.upsertUserView(event.systemMessage.user);
+      chat.addRealtimeMessage(event.channelId, event.systemMessage as unknown as MessageWithUser);
+      chat.applyPinEvent({ id: `${event.channelId}:${event.messageId}`, channelId: event.channelId, messageId: event.messageId, pinnedById: event.pinnedById, createdAt: event.createdAt, message: null });
       void chat.loadPins(event.channelId); break;
+    case 'pins_ack': chat.markPinsSeen(event.channelId, event.seenAt); break;
     case 'message_unpinned': chat.applyUnpinEvent(event.channelId, event.messageId); break;
     case 'typing': chat.setTyping(event.channelId, event.userId, event.username); break;
     case 'presence_update':

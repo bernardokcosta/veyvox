@@ -3,7 +3,7 @@ import type { ErrorCode, ErrorDetails } from './errors.js';
 // ─── Constants ──────────────────────────────────────────────────────────────
 
 export const MAX_MESSAGE_LENGTH = 4000;
-/** How many messages one text channel may hold pinned at once. */
+/** How many messages one text channel or DM may hold pinned at once. */
 export const MAX_PINS_PER_CHANNEL = 50;
 
 // ─── User Types ─────────────────────────────────────────────────────────────
@@ -450,6 +450,7 @@ export interface MessageWithUser extends Message {
   replyTo?: MessageWithUser | null;
 }
 
+/** A pin of a text channel or a DM; `channelId` is either id. `createdAt` is when it was pinned. */
 export interface PinnedMessage {
   id: string;
   channelId: string;
@@ -460,7 +461,13 @@ export interface PinnedMessage {
 
 export interface PinWithMessage extends PinnedMessage {
   /** Null when the message row is gone but the pin lingers (deletedMessages sweep it next). */
-  message: MessageWithUser | null;
+  message: MessageWithUser | DmMessageWithUser | null;
+}
+
+/** `GET .../pins`. `seenAt`: the `createdAt` of the newest pin the caller has seen there, null when they never looked. */
+export interface PinsResponse {
+  pins: PinWithMessage[];
+  seenAt: number | null;
 }
 
 // ─── Reaction Types ────────────────────────────────────────────────────────
@@ -690,8 +697,13 @@ export type ServerEvent =
   | { type: 'interaction_ephemeral'; reply: EphemeralReply }
   | { type: 'message_updated'; message: MessageWithUser }
   | { type: 'message_deleted'; messageId: string; channelId: string }
-  | { type: 'message_pinned'; channelId: string; messageId: string; pinnedById: string | null }
+  // `channelId` of the pin events is a text channel's or a DM's. The stored
+  // "X pinned a message" row rides in the event, never in a *_message_created:
+  // it is passive (no unread, no sound, no notification).
+  | { type: 'message_pinned'; channelId: string; messageId: string; pinnedById: string | null; createdAt: number; systemMessage: MessageWithUser | DmMessageWithUser }
   | { type: 'message_unpinned'; channelId: string; messageId: string }
+  // The user saw the pins of a conversation in one of their sessions.
+  | { type: 'pins_ack'; channelId: string; seenAt: number }
   | { type: 'typing'; channelId: string; userId: string; username: string }
   | { type: 'presence_update'; userId: string; status: string; activities?: Activity[] }
   | { type: 'voice_state_update'; channelId: string; userId: string; action: 'join' | 'leave'; channelElapsedSeconds?: number }

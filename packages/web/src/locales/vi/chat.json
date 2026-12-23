@@ -304,6 +304,8 @@
     "jump": "Nhảy tới tin nhắn",
     "unpin": "Bỏ ghim",
     "deletedMessage": "Tin nhắn đã xóa",
-    "attachmentOnly": "Tệp đính kèm"
+    "attachmentOnly": "Tệp đính kèm",
+    "system": "{{actor}} đã ghim <message>một tin nhắn</message>",
+    "titleUnseen": "Tin nhắn ghim, có tin mới"
   }
 }

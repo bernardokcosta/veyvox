@@ -296,6 +296,8 @@
     "jump": "メッセージへ移動",
     "unpin": "ピン外し",
     "deletedMessage": "メッセージ削除済み",
-    "attachmentOnly": "添付"
+    "attachmentOnly": "添付",
+    "system": "{{actor}} が<message>メッセージ</message>をピン留めしました",
+    "titleUnseen": "ピン留めメッセージ（新着あり）"
   }
 }

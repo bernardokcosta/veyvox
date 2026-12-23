@@ -224,11 +224,11 @@ Migration `0057_games_platform.sql` introduces the plugin-based games platform t
 | userId | text | FK → users.id. Null for a webhook's message, whose author is its `webhook_messages` row |
 | replyToId | text | FK → messages.id SET NULL |
 | content | text | For a system row, JSON (`channelSystemEvents.ts`) |
-| type | text NOT NULL, default `'user'` | `user` (a member wrote it) or `system` (the instance wrote it; a poke is the only one so far, websocket.md "Channel pokes"). Migration `0029_persistent_channel_pokes` |
+| type | text NOT NULL, default `'user'` | `user` (a member wrote it) or `system` (the instance wrote it: a poke or a pin notice, websocket.md "Channel pokes" and "Pins"). Migration `0029_persistent_channel_pokes` |
 | editedAt | integer | |
 | createdAt | integer NOT NULL | |
 
-A system row's `userId` is the member who acted (the poker). `userWrittenMessages()` in `db/userWrittenMessages.ts` is the one condition for "a message a member wrote": the unread counts, the last message id in `ready`, channel search and the reply target check all take it, so a system row is never unread, never found by a search and never replied to.
+A system row's `userId` is the member who acted (the poker, the pinner). `userWrittenMessages()` in `db/userWrittenMessages.ts` is the one condition for "a message a member wrote": the unread counts, the last message id in `ready`, channel search and the reply target check all take it, so a system row is never unread, never found by a search and never replied to.
 
 Indexes: `idx_messages_channel_history` (channelId, createdAt, id), which serves history pages without sorting the channel and replaced `idx_messages_channel_id` in `0060`; `idx_messages_user_id` (userId); `idx_messages_channel_unread` (channelId, `CAST(id AS INTEGER)`, userId, type), created by migration `0027_unread_count_indexes` and given `type` by `0029_persistent_channel_pokes`. The last one serves the unread counts (websocket.md, "Unread counts"): the messages members wrote in a channel after a read cursor, compared as numbers, without reading the table. SQLite uses an expression index only when the query spells the expression the same way, type name case included, so the count writes `CAST(... AS INTEGER)`; the index names the column unqualified because SQLite refuses a qualified one there.
 
@@ -270,6 +270,28 @@ Two migrations: `webhooks` makes both tables and rebuilds `messages` with a null
 | createdAt | integer NOT NULL | Pin order: the list sorts by `createdAt`, the id breaking ties |
 
 Migration `0044_channel_pins`. At most `MAX_PINS_PER_CHANNEL` (50) rows per channel, enforced on POST. Deleting the message or the channel cascades the pin away.
+
+### dm_pinned_messages
+`pinned_messages` for DMs and group DMs, with the same columns, rules and limit: `dmChannelId` → dm_channels.id CASCADE (`idx_dm_pinned_messages_channel`), `messageId` → dm_messages.id CASCADE, unique (`idx_dm_pinned_messages_message`).
+
+### dm_pin_notices
+| Column | Type | Notes |
+|--------|------|-------|
+| messageId | text PK | FK → dm_messages.id CASCADE. A "X pinned a message" row |
+
+The other DM system rows count as unread, these do not (dm-system.md, "Pins"). `notDmPinNotice()` in `db/dmPinNotices.ts` is the one condition for it. They have their own table so the unread count can leave them out and still read `idx_dm_messages_channel_unread` alone, instead of the content of every unread message. The condition spells the id as that index does, `CAST(id AS INTEGER)`.
+
+### pin_read_states
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE |
+| channelId | text | FK → channels.id CASCADE; unique with userId (`idx_pin_read_states_channel_user`) |
+| dmChannelId | text | FK → dm_channels.id CASCADE; unique with userId (`idx_pin_read_states_dm_channel_user`) |
+| seenAt | integer NOT NULL | `createdAt` of the newest pin the user's pins panel showed |
+
+A check keeps exactly one of `channelId` and `dmChannelId` set. No row: the user never opened that panel. Deleting an account deletes its rows.
+
+Migration `0063_dm_pins` creates these three tables and touches no existing one.
 
 ### attachments
 | Column | Type | Default | Notes |

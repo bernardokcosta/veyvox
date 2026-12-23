@@ -304,6 +304,8 @@
     "jump": "Hoppa till meddelande",
     "unpin": "Lossa",
     "deletedMessage": "Meddelande borttaget",
-    "attachmentOnly": "Bilaga"
+    "attachmentOnly": "Bilaga",
+    "system": "{{actor}} fäste <message>ett meddelande</message>",
+    "titleUnseen": "Fästa meddelanden, med nya"
   }
 }

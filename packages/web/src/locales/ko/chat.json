@@ -296,6 +296,8 @@
     "jump": "메시지로 이동",
     "unpin": "고정 해제",
     "deletedMessage": "메시지 삭제됨",
-    "attachmentOnly": "첨부"
+    "attachmentOnly": "첨부",
+    "system": "{{actor}}님이 <message>메시지</message>를 고정했습니다",
+    "titleUnseen": "고정된 메시지, 새 고정 있음"
   }
 }
