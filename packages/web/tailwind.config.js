@@ -68,7 +68,7 @@ export default {
         // hairlines and rings drawn over a surface, never over media.
         tint: 'rgb(var(--tint) / calc(<alpha-value> * var(--tint-strength)))',
         // A sunken area inside a panel.
-        well: 'rgb(0 0 0 / calc(<alpha-value> * var(--well-strength)))',
+        well: 'rgb(var(--well) / calc(<alpha-value> * var(--well-strength)))',
         // Text on a solid pastel accent (mint, amber, rose, status colours).
         'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
         thumb: 'rgb(var(--thumb) / <alpha-value>)',
@@ -92,6 +92,8 @@ export default {
           primary:   'rgb(var(--text-primary) / <alpha-value>)',
           secondary: 'rgb(var(--text-secondary) / <alpha-value>)',
           tertiary:  'rgb(var(--text-tertiary) / <alpha-value>)',
+          // Placeholders and secondary actions: tertiary, softened per theme.
+          faint:     'rgb(var(--text-tertiary) / calc(<alpha-value> * var(--faint)))',
           message:   'rgb(var(--text-message) / <alpha-value>)',
           link:      'rgb(var(--text-link) / <alpha-value>)',
           positive:  'rgb(var(--text-positive) / <alpha-value>)',
@@ -118,6 +120,7 @@ export default {
         },
         notification: 'rgb(var(--notification) / <alpha-value>)',
       },
+      opacity: { faint: 'var(--faint)' },
       boxShadow: {
         'header': '0 1px 0 rgb(4 4 5 / calc(0.2 * var(--shadow-strength))), 0 1.5px 0 rgb(6 6 7 / calc(0.05 * var(--shadow-strength))), 0 2px 0 rgb(4 4 5 / calc(0.05 * var(--shadow-strength)))',
         'elevation-low': '0 1px 0 rgb(4 4 5 / calc(0.2 * var(--shadow-strength))), 0 1.5px 0 rgb(6 6 7 / calc(0.05 * var(--shadow-strength))), 0 2px 0 rgb(4 4 5 / calc(0.05 * var(--shadow-strength)))',

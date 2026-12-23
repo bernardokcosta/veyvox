@@ -89,7 +89,7 @@ function MemberSidebarRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1 min-w-0">
           <span
-            className={`min-w-0 text-[13.5px] leading-[1.2] font-medium truncate ${colorStyle ? (isOffline ? 'opacity-60' : '') : (isOffline ? 'text-txt-tertiary' : 'text-txt-primary')}`}
+            className={`min-w-0 text-[13.5px] leading-[1.2] font-medium truncate ${colorStyle ? (isOffline ? 'opacity-faint' : '') : (isOffline ? 'text-txt-tertiary' : 'text-txt-primary')}`}
             style={colorStyle}
           >
             {displayName}

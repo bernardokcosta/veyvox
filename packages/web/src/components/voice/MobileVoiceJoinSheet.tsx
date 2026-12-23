@@ -391,7 +391,7 @@ export function MobileVoiceJoinSheet({
         {userCount === 0 && (
           <div className="px-5 mb-4 py-3 text-center">
             <p className="text-sm text-txt-tertiary">{t('voice:joinSheet.empty.title')}</p>
-            <p className="text-xs text-txt-tertiary/60 mt-1">{t('voice:joinSheet.empty.hint')}</p>
+            <p className="text-xs text-txt-faint mt-1">{t('voice:joinSheet.empty.hint')}</p>
           </div>
         )}
 

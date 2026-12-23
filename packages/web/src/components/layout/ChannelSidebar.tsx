@@ -757,7 +757,7 @@ export function ChannelSidebar() {
             {sortedCategories.length > 0 && (
               <button
                 onClick={() => openModal('createChannel')}
-                className="w-full flex items-center gap-1.5 px-[10px] py-1 touch:min-h-10 rounded-[6px] text-txt-tertiary/60 hover:text-txt-secondary hover:bg-interactive-hover transition-colors"
+                className="w-full flex items-center gap-1.5 px-[10px] py-1 touch:min-h-10 rounded-[6px] text-txt-faint hover:text-txt-secondary hover:bg-interactive-hover transition-colors"
               >
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="flex-shrink-0 opacity-70">
                   <path d="M8 2a.5.5 0 01.5.5v5h5a.5.5 0 010 1h-5v5a.5.5 0 01-1 0v-5h-5a.5.5 0 010-1h5v-5A.5.5 0 018 2z" />
@@ -767,7 +767,7 @@ export function ChannelSidebar() {
             )}
             <button
               onClick={() => openModal('createCategory')}
-              className="w-full flex items-center gap-1.5 px-[10px] py-1 touch:min-h-10 rounded-[6px] text-txt-tertiary/60 hover:text-txt-secondary hover:bg-interactive-hover transition-colors"
+              className="w-full flex items-center gap-1.5 px-[10px] py-1 touch:min-h-10 rounded-[6px] text-txt-faint hover:text-txt-secondary hover:bg-interactive-hover transition-colors"
             >
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="flex-shrink-0 opacity-70">
                 <path d="M8 2a.5.5 0 01.5.5v5h5a.5.5 0 010 1h-5v5a.5.5 0 01-1 0v-5h-5a.5.5 0 010-1h5v-5A.5.5 0 018 2z" />

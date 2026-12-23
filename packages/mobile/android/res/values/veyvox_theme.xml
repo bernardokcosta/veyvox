@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item type="id" name="server_address" />
-    <color name="shell_background">#ECECF3</color>
+    <color name="shell_background">#D4D4E2</color>
     <color name="shell_surface">#FFFFFF</color>
     <color name="shell_input">#F3F3F8</color>
     <color name="shell_text">#1B1A26</color>

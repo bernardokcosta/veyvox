@@ -114,6 +114,7 @@
 
     /* ── Glass Material ── */
     --glass-bg: rgba(20, 20, 26, 0.52);
+    --glass-strip-bg: rgba(20, 20, 26, 0.52);
     --glass-modal-bg: rgba(20, 20, 26, 0.82);
     --glass-border: rgba(255, 255, 255, 0.07);
     --glass-highlight: rgba(255, 255, 255, 0.05);
@@ -125,74 +126,82 @@
     /* ── Theme-dependent helpers (see design-system.md, "Themes") ── */
     --tint: 255 255 255;
     --tint-strength: 1;
+    --well: 0 0 0;
     --well-strength: 1;
     --shadow-strength: 1;
     --on-accent: 13 13 20;
     --thumb: 255 255 255;
+    --faint: 0.6;
     --home-idle: 58 58 68;
   }
 
   :root[data-theme="light"] {
     color-scheme: light;
-    --bg-base: 236 236 243;
-    --bg-channel: 245 245 250;
-    --bg-chat: 255 255 255;
-    --bg-members: 245 245 250;
-    --bg-elevated: 230 230 239;
+    /* Darkest at the edge, lightest in the conversation; pure white is left to
+       what floats or is raised. theme.test.ts keeps the steps and the text
+       contrast. */
+    --bg-base: 212 212 226;
+    --bg-channel: 226 226 237;
+    --bg-chat: 243 243 248;
+    --bg-members: 226 226 237;
+    --bg-elevated: 208 206 226;
     --bg-card: 255 255 255;
-    --bg-input: 239 239 246;
+    --bg-input: 232 232 241;
     --bg-overlay: rgba(255, 255, 255, 0.94);
 
-    --border-hard: 217 217 228;
-    --border-soft: 224 224 234;
+    --border-hard: 196 196 214;
+    --border-soft: 206 206 221;
 
-    /* The pastels, deep enough to read as text on white. */
-    --accent-mint: 21 121 66;
-    --accent-peach: 196 50 50;
-    --accent-lavender: 104 80 200;
-    --accent-sky: 3 105 161;
-    --accent-amber: 148 92 6;
-    --accent-rose: 200 32 72;
-    --accent-coral: 184 70 12;
+    /* The pastels, deep enough to read as text on every surface. */
+    --accent-mint: 12 98 52;
+    --accent-peach: 172 36 36;
+    --accent-lavender: 88 64 184;
+    --accent-sky: 2 84 132;
+    --accent-amber: 122 74 2;
+    --accent-rose: 176 22 58;
+    --accent-coral: 152 54 6;
 
-    --accent-primary: 99 82 224;
-    --accent-primary-hover: 85 68 205;
-    --accent-primary-active: 72 56 184;
+    --accent-primary: 92 74 216;
+    --accent-primary-hover: 78 60 196;
+    --accent-primary-active: 66 50 174;
 
-    --text-primary: 26 25 36;
-    --text-secondary: 80 80 98;
-    --text-tertiary: 104 104 122;
-    --text-category: 104 104 122;
-    --text-message: 44 43 57;
-    --text-link: 3 105 161;
-    --text-positive: 21 121 66;
-    --text-warning: 148 92 6;
-    --text-danger: 190 32 56;
+    --text-primary: 22 21 32;
+    --text-secondary: 62 61 80;
+    --text-tertiary: 82 81 102;
+    --text-category: 82 81 102;
+    --text-message: 34 33 46;
+    --text-link: 2 84 132;
+    --text-positive: 12 98 52;
+    --text-warning: 122 74 2;
+    --text-danger: 166 22 46;
 
-    --interactive-hover: rgba(34, 30, 72, 0.06);
-    --interactive-active: rgba(34, 30, 72, 0.10);
-    --interactive-selected: rgba(34, 30, 72, 0.12);
-    --interactive-muted: 188 188 204;
+    --interactive-hover: rgba(34, 30, 72, 0.08);
+    --interactive-active: rgba(34, 30, 72, 0.13);
+    --interactive-selected: rgba(34, 30, 72, 0.16);
+    --interactive-muted: 166 166 186;
 
-    --status-online: 24 138 76;
-    --status-idle: 190 124 8;
-    --status-dnd: 212 52 68;
-    --status-offline: 146 146 164;
+    --status-online: 20 128 68;
+    --status-idle: 160 98 0;
+    --status-dnd: 204 40 58;
+    --status-offline: 122 122 142;
 
-    --glass-bg: rgba(255, 255, 255, 0.78);
+    --glass-bg: rgba(255, 255, 255, 0.86);
+    --glass-strip-bg: rgba(206, 206, 222, 0.94);
     --glass-modal-bg: rgba(252, 252, 254, 0.94);
-    --glass-border: rgba(34, 30, 72, 0.12);
+    --glass-border: rgba(34, 30, 72, 0.18);
     --glass-highlight: rgba(255, 255, 255, 0.7);
     --glass-ring: rgba(255, 255, 255, 0.92);
 
-    --notification: 208 34 76;
+    --notification: 196 24 64;
 
     --tint: 34 30 72;
-    --tint-strength: 1.4;
-    --well-strength: 0.3;
-    --shadow-strength: 0.45;
+    --tint-strength: 1.8;
+    --well: 34 30 72;
+    --well-strength: 0.36;
+    --shadow-strength: 0.6;
     --on-accent: 255 255 255;
-    --thumb: 99 82 224;
+    --thumb: 92 74 216;
+    --faint: 0.85;
     --home-idle: 122 116 160;
   }
 
@@ -457,7 +466,7 @@
   }
   .input-embedded {
     @apply bg-transparent text-txt-primary
-           placeholder:text-txt-tertiary/60 outline-none;
+           placeholder:text-txt-faint outline-none;
   }
   .input-danger {
     @apply bg-surface-input rounded px-3 py-2 text-sm text-txt-primary
@@ -592,7 +601,7 @@
   .glass-strip {
     -webkit-backdrop-filter: blur(20px) saturate(120%);
     backdrop-filter: blur(20px) saturate(120%);
-    background: var(--glass-bg);
+    background: var(--glass-strip-bg);
     border-right: 1px solid rgb(var(--tint) / calc(0.05 * var(--tint-strength)));
     box-shadow:
       inset 0 1px 0 rgb(var(--tint) / calc(0.03 * var(--tint-strength))),
@@ -640,8 +649,8 @@
 
 :root[data-theme="light"] .emoji-picker-wrapper em-emoji-picker {
   --em-rgb-background: 252, 252, 254;
-  --em-rgb-input: 239, 239, 246;
-  --em-rgb-color: 44, 43, 57;
+  --em-rgb-input: 232, 232, 241;
+  --em-rgb-color: 34, 33, 46;
   --em-color-border: rgba(34, 30, 72, 0.10);
   --em-color-border-over: rgba(34, 30, 72, 0.18);
 }

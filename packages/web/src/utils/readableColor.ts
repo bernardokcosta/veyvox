@@ -12,7 +12,7 @@ const HEX = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
 /** WCAG AA for text of any size. */
 const MIN_CONTRAST = 4.5;
 /** Luminance of the light theme's side panels, the darkest surface a name sits on. */
-const LIGHT_SURFACE_LUMINANCE = 0.89;
+const LIGHT_SURFACE_LUMINANCE = 0.76;
 
 function luminance(channels: readonly number[]): number {
   const [r = 0, g = 0, b = 0] = channels.map((channel) => {

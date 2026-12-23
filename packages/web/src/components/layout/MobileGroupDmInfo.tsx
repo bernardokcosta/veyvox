@@ -526,7 +526,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
           )}
 
           {offlineMembers.length > 0 && (
-            <div data-mobile-group-section="offline" className="opacity-60">
+            <div data-mobile-group-section="offline" className="opacity-faint">
               <h3 className="text-[10.5px] font-bold text-txt-tertiary uppercase tracking-[0.06em] px-2 mb-1">
                 {t('dm:roster.sectionCount', { label: t('common:states.offline'), total: offlineMembers.length })}
               </h3>

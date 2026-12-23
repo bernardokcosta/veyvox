@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useThemeStore } from '../stores/themeStore';
+import { readableColor } from '../utils/readableColor';
 import { installAndroidHost } from './androidHost';
 import { initializeTheme, SYSTEM_THEME_KEY, THEME_COLORS } from './theme';
 
@@ -66,6 +67,51 @@ it('gives the browser toolbar and the desktop title bar the page background', ()
   const bases = [...css.matchAll(/--bg-base:\s*(\d+) (\d+) (\d+)/g)]
     .map((match) => `#${match.slice(1).map((part) => Number(part).toString(16).padStart(2, '0')).join('')}`);
   expect(bases).toEqual(expect.arrayContaining(Object.values(THEME_COLORS)));
+});
+
+describe('the light palette', () => {
+  const css = readFileSync(join(webRoot, 'src/styles/globals.css'), 'utf8');
+  const block = /:root\[data-theme="light"\] \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  const tokens = new Map([...block.matchAll(/--([\w-]+):\s*(\d+) (\d+) (\d+);/g)]
+    .map((match) => [match[1], match.slice(2).map(Number)]));
+  const luminance = (channels: number[]) => {
+    const [r = 0, g = 0, b = 0] = channels.map((channel) => {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const token = (name: string) => {
+    const channels = tokens.get(name);
+    if (!channels) throw new Error(`No light value for --${name}`);
+    return luminance(channels);
+  };
+  const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+  it('keeps neighbouring surfaces apart, lightest in the conversation', () => {
+    const steps = ['bg-base', 'bg-channel', 'bg-chat', 'bg-card'].map(token);
+    for (let at = 1; at < steps.length; at += 1) {
+      expect(steps[at]!).toBeGreaterThan(steps[at - 1]!);
+      expect(contrast(steps[at]!, steps[at - 1]!)).toBeGreaterThanOrEqual(1.1);
+    }
+    expect(contrast(token('bg-elevated'), token('bg-channel'))).toBeGreaterThanOrEqual(1.15);
+  });
+
+  it.each([
+    'text-primary', 'text-secondary', 'text-tertiary', 'text-category', 'text-message', 'text-link',
+    'text-positive', 'text-warning', 'text-danger',
+    'accent-mint', 'accent-peach', 'accent-lavender', 'accent-sky', 'accent-amber', 'accent-rose', 'accent-coral',
+  ])('keeps --%s readable on every surface', (name) => {
+    for (const surface of ['bg-base', 'bg-channel', 'bg-members', 'bg-chat', 'bg-card', 'bg-input']) {
+      expect(contrast(token(name), token(surface)), surface).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('darkens role colours enough for the member list', () => {
+    const color = readableColor('#ffe066', 'light');
+    const channels = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+    expect(contrast(luminance(channels), token('bg-members'))).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 it('takes the system theme from the Android shell, and tells it the one on screen', () => {

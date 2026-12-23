@@ -59,7 +59,7 @@ export function TransferIndicator() {
         onClick={() => setOpen((v) => !v)}
         className={`relative w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center rounded-[6px] transition-colors ${
           idle
-            ? 'text-txt-tertiary/60 hover:text-txt-tertiary hover:bg-interactive-hover'
+            ? 'text-txt-faint hover:text-txt-tertiary hover:bg-interactive-hover'
             : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'
         }`}
         title={t('uploads:transfers.title')}
