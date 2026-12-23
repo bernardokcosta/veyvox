@@ -157,7 +157,8 @@ Deferred channel/DM sends have separate receipt-only methods using
 the same existing endpoints: a successful HTTP response acknowledges delivery,
 even if the orchestrator stopped during the request. No response body is
 applied to stores. Failed/unconfirmed requests are not treated as delivered;
-no new wire endpoint or server-side idempotency contract is introduced.
+they carry the same `clientId` on every attempt, so a request whose answer was
+lost can be repeated (see "Repeating a send").
 
 ---
 
@@ -391,7 +392,7 @@ DELETE /categories/:id/overrides/:tt/:tid  ?version=        → { success }  [MA
 ## Messages (`routes/messages.ts`) — auth required
 ```
 GET    /channels/:id/messages  ?before=|after=&limit=50 (1-100) → MessageWithUser[]  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
-POST   /channels/:id/messages  { content, attachments?, replyToId? } → { message }  [SEND_MESSAGES, +ATTACH_FILES, +MENTION_EVERYONE]
+POST   /channels/:id/messages  { content, attachments?, replyToId?, clientId? } → 201 MessageWithUser  [SEND_MESSAGES, +ATTACH_FILES, +MENTION_EVERYONE]
 PATCH  /messages/:id           { content }                → { message }  [author, +MENTION_EVERYONE]
 DELETE /messages/:id                                      → { success }  [author|MANAGE_MESSAGES]
 ```
@@ -408,6 +409,20 @@ POST   /channels/:id/pins  { messageId } → { pin: PinnedMessage }    [MANAGE_M
 DELETE /channels/:id/pins/:messageId   → { success }                 [pinner|MANAGE_MESSAGES]
 ```
 A pin is one message on the board; the board holds at most `MAX_PINS_PER_CHANNEL` (50). POST names a message of the same channel (`404 message_not_found` otherwise) and is idempotent: pinning a pinned message answers `200` with the existing pin. A full board is `409 pin_limit_reached` (`details: { max }`). DELETE takes the pinner themself (matched by `pinned_by_id`) or anyone holding `MANAGE_MESSAGES` on the channel; anything else pinned is `404 pin_not_found`. Voice channels, unknown channels and DMs all answer `404 channel_not_found`: pins are space text channels in v1. Every write broadcasts (`message_pinned` with `pinnedById`, `message_unpinned`; websocket.md, "Messages"). GET hydrates each pin lightly — author plus attachments, no embeds, no reactions, no reply chain — oldest first (`createdAt`, id breaking ties); a pin whose message row is gone hydrates to `message: null` instead of failing the list. Deleted messages and channels cascade their pins away.
+
+### Repeating a send
+
+`POST /channels/:id/messages` and `POST /dm/:id/messages` take an optional `clientId`, the client's own name for that send: 8 to 64 characters of `A-Z a-z 0-9 _ -` (`MESSAGE_CLIENT_ID_PATTERN`; a UUID fits). The key is stored with the message, in one transaction (`message_send_keys`, database.md), and belongs to the user who sent it. It is kept for 7 days.
+
+| Request | Answer |
+|---------|--------|
+| no `clientId` (bots, older clients) | `201`; every request is a new message |
+| a key not used before | `201` with the new message |
+| the same key again, same channel | `200` with the stored message as it is now. Nothing is stored, broadcast, unfurled or counted against the message rate limit |
+| the same key, message deleted since | `404 message_not_found`; the message is not created again |
+| the same key in another channel, or a malformed key | `400 validation_failed` |
+
+The check runs after the caller's right to post (SEND_MESSAGES, or DM membership), so someone who lost it is refused as for a new message, and before the attachment checks, since the first request already linked the attachments. The body of a repeat is not compared with the stored message. `ready.supportsSendKeys` tells a client the server does this; without it a client must not repeat a send of unknown outcome on its own. The WebSocket event `dm_message_create` takes no key.
 
 ### Message history paging
 
@@ -439,7 +454,7 @@ DELETE /dm/:id/members/:targetUserId                                → { succes
 POST   /dm/:id/transfer        { newOwnerId }                        → { success } [owner; group only; existing live member; not self]
 POST   /dm/space-invite        { target: { userId }, spaceId, spaceInstanceOrigin, inviteCode } → SpaceInviteResponse [local friend/current-instance invite; foreign host refused; request-to-join gate unchanged]
 GET    /dm/:id/messages        ?before=|after=&limit=50 (1-100)     → DmMessageWithUser[] [member]
-POST   /dm/:id/messages        { content?, attachments?, replyToId? } → 201 DmMessageWithUser [member; content or attachments required]
+POST   /dm/:id/messages        { content?, attachments?, replyToId?, clientId? } → 201 DmMessageWithUser [member; content or attachments required]
 PATCH  /dm/messages/:id        { content }                          → DmMessageWithUser [member and author; 403 not_dm_member after leaving the group; 403 system_message_immutable for a system message]
 DELETE /dm/messages/:id                                             → { success } [member and author; 403 not_dm_member after leaving the group]
 ```

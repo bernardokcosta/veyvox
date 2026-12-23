@@ -521,6 +521,7 @@ space payloads are otherwise retained. No discovery subscription remains.
   spaceVoiceStates?: Record<string, { spaceMuted, spaceDeafened, permissionMuted }>,
   readStates?: ReadState[],
   supportsPoke?: boolean,          // true from an instance that handles channel_poke (see "Channel pokes"); absent before
+  supportsSendKeys?: boolean,      // true from an instance that recognises a repeated message POST by its clientId (api.md, "Repeating a send")
   supportsGames?: boolean,         // true from an instance running the game plugin platform (see games-platform.md)
   unreadCounts?: Record<channelId, number>, // unread messages per countable space channel and open DM, capped at 100 (see "Unread counts")
   activeCalls?: ActiveCallInfo[],  // local DM IDs, caller/participants/state/startedAt only
