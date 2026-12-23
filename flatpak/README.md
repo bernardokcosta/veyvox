@@ -2,7 +2,7 @@
 
 The current checkout builds Veyvox for x86_64 and aarch64 using the Electron
 BaseApp and the generated CI manifest below. All pnpm packages, Electron binaries, and
-native dependency archives are declared in `node-sources.json`, so compilation
+native dependency archives are declared in the generated source list, so compilation
 runs without network access. Flatpak, rather than Electron's built-in updater,
 owns upgrades of this installation.
 
@@ -56,7 +56,7 @@ build. Generate and build locally using the commands above when testing the
 actual sandbox package; ordinary dependency changes need no committed generated
 source list.
 
-To build a single-file bundle after either build above, export the local
+To build a single-file bundle after the build above, export the local
 repository created by `flatpak-builder`:
 
 ```sh

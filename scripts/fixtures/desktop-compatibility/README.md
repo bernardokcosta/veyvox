@@ -46,6 +46,6 @@ such. Do not choose legacy-version parsing rules from Electron's version.
   production-API or LiveKit simulator and immediately closes WebSocket handshakes.
 - Real updater readiness/relaunch from old hosts in those disposable profiles.
 
-Until those gates pass, server enforcement, release and production policy
-activation are blocked. Do not fabricate header samples or treat the sanitized
+The server enforces no minimum desktop version, so this evidence gates nothing
+today; collect it before any version rule is designed. Do not fabricate header samples or treat the sanitized
 fixture/test UA as an observed Backspace client.

@@ -2,15 +2,12 @@
 
 ## Standalone administration conversion
 
-The native API and UI no longer expose peer registration, instance filters,
-blocked remote bots, relay/reset/approval configuration or Connections/Federation
-panels. Registration retains the local signup gate, space-creation gate and the
-existing invite-link manager. Users retains native search/role/date/sort/deleted
-filters, pagination, promote/demote, password reset and deletion. IDs and retained
-`@` handles are not interpreted as remote identities. User listing/mutations and
-temporary-password display are session-owned; stale results cannot enter a
-replacement session. Administration uses the existing native permission and
-session boundaries, without peer configuration or remote filters.
+Administration covers one server and its own accounts. Registration holds the
+local signup gate, the space-creation gate and the invite-link manager. Users
+holds search/role/date/sort/deleted filters, pagination, promote/demote, password
+reset and deletion. IDs and retained `@` handles are not interpreted as remote
+identities. User listing/mutations and temporary-password display are
+session-owned; stale results cannot enter a replacement session.
 
 Source files:
 - `packages/server/src/routes/admin.ts` -- User management, storage management endpoints
@@ -22,10 +19,12 @@ Source files:
 - `packages/server/src/utils/auth.ts` -- `requireAdmin` middleware
 - `packages/server/src/utils/userDeletion.ts` -- `tombstoneUser()` deletion logic
 - `packages/server/src/utils/storageJanitor.ts` -- Storage stats, orphan detection, cleanup
+- `packages/server/src/utils/diskPressure.ts` -- Automatic cleanup when the disk is nearly full
 - `packages/web/src/stores/settingsStore.ts` -- Zustand store for instance/streaming settings
 - `packages/web/src/components/modals/instanceSettingsPanels/GeneralPanel.tsx` -- General settings UI
 - `packages/web/src/components/modals/instanceSettingsPanels/RegistrationPanel.tsx` -- Registration toggles + invite-link CRUD UI
 - `packages/web/src/components/modals/instanceSettingsPanels/StoragePanel.tsx` -- Storage management UI
+- `packages/web/src/components/modals/instanceSettingsPanels/DiskCleanupSection.tsx` -- Automatic cleanup settings, shown in the Storage panel
 - `packages/web/src/components/modals/instanceSettingsPanels/StreamingPanel.tsx` -- Streaming config UI
 - `packages/web/src/components/modals/instanceSettingsPanels/UsersPanel.tsx` -- User management UI
 - `packages/web/src/components/modals/instanceSettingsPanels/UpdatesPanel.tsx` -- Instance version and update guidance UI
@@ -72,12 +71,19 @@ Settings are split into two API surfaces:
 
 | Field | Type | DB Column | Validation | Notes |
 |-------|------|-----------|------------|-------|
-| instanceName | string | instanceName | 1-32 chars, trimmed | Default: `'Backspace'` |
-| registrationOpen | boolean | registrationOpen | boolean | Local-account registration. DB null = use env `REGISTRATION_OPEN` (default true) |
+| instanceName | string | instanceName | 1-32 chars, trimmed | A new database starts with `'Veyvox'` |
+| registrationOpen | boolean | registrationOpen | coerced to boolean | Local-account registration. DB null = use env `REGISTRATION_OPEN` (default true) |
 | spaceCreationOpen | boolean | spaceCreationOpen | boolean | Whether non-admin users can create new spaces on this instance. NOT NULL DEFAULT 1. Instance admins (`isAdmin = 1`) are exempt |
 | gifApiKey | string? | gifApiKey | string or empty to clear | Returned masked as `****{last4}` for security |
 | gifEnabled | boolean? | (derived) | -- | Read-only; true when gifApiKey is non-null |
 | maxUploadSizeMb | number | maxUploadSizeBytes | positive integer (>=1 MB), upper bound is JS safe-integer ceiling (~8 EB) — effectively unlimited | Operator-set; no application cap. Stored as bytes; converted on read/write. DB null = use env `MAX_UPLOAD_SIZE` (default 100MB) |
+| maxStickerSizeMb | number | maxStickerSizeBytes | positive integer (>=1 MB), same upper bound | DB null = use env `MAX_STICKER_SIZE` (default 5MB) |
+| diskCleanupEnabled | boolean | diskCleanupEnabled | boolean | Default off |
+| diskCleanupThresholdPercent | number | diskCleanupThresholdPercent | integer 50-99 | Default 90 |
+| diskCleanupTargetPercent | number | diskCleanupTargetPercent | integer from 10 to threshold - 5 | Default 80 |
+| diskCleanupMinAgeDays | number | diskCleanupMinAgeDays | integer 1-3650 | Default 30 |
+
+A PATCH that changes `spaceCreationOpen` broadcasts `instance_settings_updated` to every connected client.
 
 ### Streaming Settings Schema (InstanceStreamingLimits)
 
@@ -92,6 +98,9 @@ Settings are split into two API surfaces:
 | maxFramerate | number | maxFramerate | Must be in STANDARD_FRAMERATES | 60 |
 | bitrateMatrixOverrides | Record<string,number>\|null | bitrateMatrixOverrides | Keys: `{res}_{fps}`, values: 1-1000000 | null |
 | allowCustomBitrate | boolean | allowCustomBitrate | boolean | true |
+| camera | CameraStreamingLimits | `camera*` columns | see below | see below |
+
+`camera` holds the webcam policy: `mode` (`fixed` or `user-choice`, default `fixed`), `defaultResolution` (720), `defaultFramerate` (30), `defaultBitrateKbps` (2000), `allowedResolutions` ([540,720,1080]), `allowedFramerates` ([30,60]), `minBitrateKbps` (300), `maxBitrateKbps` (4000) and `allowCustomBitrate` (true). Bitrates must be 100-1000000, and the defaults must be among the allowed values.
 
 **Streaming constants** (`packages/shared/src/constants.ts`):
 ```
@@ -198,11 +207,7 @@ GET  /api/settings/instance    — admin only → InstanceAdminSettings
 PATCH /api/settings/instance   — admin only → InstanceAdminSettings
 ```
 
-See field table above for validation rules. Discovery/directory settings and
-status fields were retired in 1.15.2: serializers omit them and legacy PATCH
-keys are ignored without changing their stored values. No directory invariant,
-dirty mark, pinger or frontend streaming-policy mirror remains. See
-[directory.md](directory.md).
+See field table above for validation rules. Unknown PATCH keys are ignored.
 
 ### Streaming Settings
 
@@ -224,9 +229,13 @@ GET  /api/admin/storage/orphans       → { orphans: OrphanedFile[] }
 POST /api/admin/storage/cleanup       { dryRun?: boolean } → CleanupResult
 POST /api/admin/storage/cleanup-media { maxAgeDays: number, dryRun?: boolean } → CleanupResult
 POST /api/admin/storage/cleanup-tus   { maxAgeHours?: number = 1, dryRun?: boolean = false } → CleanupResult
+GET  /api/admin/storage/disk          → DiskPressureStatus
+POST /api/admin/storage/disk/sweep    → { run: DiskPressureRun | null, status: DiskPressureStatus }
 ```
 
 The `cleanup-tus` route walks `.tus/`, deleting (or counting, if `dryRun`) any entry whose mtime is older than `maxAgeHours`. No DB rows are touched — `.tus/` is filesystem-only — so `deletedAttachmentRecords` in the response is always `0`. See `docs/systems/uploads.md` §Janitor for the full lifecycle (immediate-DELETE on cancel/discard, automatic 24 h `cleanupTusUploads`, 48 h defensive `cleanupTusStragglers`, and this admin-driven sweep).
+
+`disk` reports the disk usage, the saved automatic-cleanup settings and the last sweep. `disk/sweep` runs the check now: `409 disk_cleanup_disabled` while the feature is off, `run: null` when the disk is under the threshold. See `docs/systems/uploads.md`, "Disk-pressure cleanup".
 
 **StorageStats shape:**
 ```typescript
@@ -239,7 +248,7 @@ The `cleanup-tus` route walks `.tus/`, deleting (or counting, if `dryRun`) any e
   orphanedSize: number;
   unlinkedAttachments: number; // Attachment records with no message
   unlinkedSize: number;
-  danglingAttachments: number; // Attachment records pointing to missing files
+  danglingAttachments: number; // Attachment records pointing to deleted messages
   danglingSize: number;
   staleTusSessions: number;    // .tus/ payload + sidecar files with mtime > 1 h old
   staleTusSize: number;        // Total bytes of those stale tus entries
@@ -269,7 +278,7 @@ Storage functions (`getStorageStats`, `getOrphanedFiles`, `cleanupStorage`, `cle
 4. Live cleanup calls same endpoint with `dryRun=false`
 5. Stats refreshed after live cleanup
 
-**Media cleanup validation:** `maxAgeDays` must be a positive integer >= 1. Returns 400 otherwise.
+**Media cleanup validation:** `maxAgeDays` must be a number >= 1. Returns 400 otherwise.
 
 ### Instance Updates
 
@@ -307,10 +316,10 @@ ever matters, is a longer failure TTL rather than a narrower trigger.
 `releaseCheck.ts` details:
 
 - The URL is the compile-time constant
-  `https://api.github.com/repos/TheZwiss/backspace/releases/latest`. It is never
+  `https://api.github.com/repos/bernardokcosta/veyvox/releases/latest`. It is never
   derived from user input, so the SSRF policy in [embeds.md](embeds.md) does not
   apply.
-- `User-Agent: Backspace`. GitHub requires one. The running version is
+- `User-Agent: Backspace-Fork`. GitHub requires one. The running version is
   deliberately omitted so the request carries nothing identifying the instance
   beyond the IP any outbound request would expose, and so GitHub's logs do not
   become a version census of every deployment.
@@ -372,7 +381,7 @@ DELETE /api/admin/users/:id          → { success: boolean }
 | page | number | 1 | Page number, min 1 |
 | pageSize | number | 50 | Results per page, clamped to 1-100 |
 | showDeleted | 'true' | false | Include tombstoned users |
-| role | string | -- | `'admin'` or `'non-admin'` |
+| role | string | -- | `'admin'`, `'non-admin'` or `'bot'` |
 | joinedAfter | date string | -- | Parsed as `new Date(value).getTime()` |
 | joinedBefore | date string | -- | Parsed as `new Date(value + 'T23:59:59.999Z').getTime()` (inclusive end-of-day) |
 | sort | string | 'newest' | One of: `newest`, `oldest`, `az`, `za` |
@@ -401,6 +410,7 @@ Filters are combined with AND. When `showDeleted` is false (default), `isDeleted
   avatarColor: string | null;
   status: string;         // 'online'|'idle'|'dnd'|'offline', defaults to 'offline' if null
   isAdmin: boolean;
+  isBot: boolean;
   isDeleted: boolean;
   createdAt: number;      // epoch ms
 }
@@ -439,8 +449,9 @@ Request: { isAdmin: boolean }
 1. Generate 12 random bytes, encode as `base64url` -- this is the temporary password
 2. Hash with bcrypt via `hashPassword()`
 3. Update `users.passwordHash` and `users.passwordChangedAt = Date.now()`
-4. Force-disconnect all of target's WebSocket sessions via `connectionManager.forceDisconnectUser()`
-5. Return `{ temporaryPassword }` in response
+4. Delete the target's push subscriptions (`deletePushSubscriptionsOf`)
+5. Force-disconnect all of target's WebSocket sessions via `connectionManager.forceDisconnectUser()`
+6. Return `{ temporaryPassword }` in response
 
 The `passwordChangedAt` update ensures all existing JWTs for the user are invalidated (tokens issued before this timestamp are rejected by the auth middleware).
 
@@ -456,11 +467,13 @@ The temporary password is shown exactly once in the admin UI -- the UsersPanel d
 
 **Process:**
 1. Call `tombstoneUser(targetId)` -- returns list of files to delete (avatar, banner)
-   - Tombstone sets `isDeleted=1`, clears personal data, removes from spaces/friends/DMs/reactions/read-states/folders in a transaction
+   - Tombstone sets `isDeleted=1`, clears personal data, removes from spaces/friends/group DMs/reactions/read-states/folders in a transaction; 1-on-1 DM membership is kept
    - Transfers group DM ownership to next member
-2. Delete returned files from disk via `deleteUploadFile()`
-3. Force-disconnect all WebSocket sessions
-4. Return `{ success: true }`
+   - Deletes the bots the user owned
+2. Delete returned files from disk via `deleteUnreferencedUploadFiles()`
+3. Send `member_left` to each space the user was in, and `user_updated` (deleted-user data) to co-members, DM partners and friends
+4. Force-disconnect all WebSocket sessions
+5. Return `{ success: true }`
 
 ---
 
@@ -468,7 +481,7 @@ The temporary password is shown exactly once in the admin UI -- the UsersPanel d
 
 ### Settings Store (settingsStore.ts)
 
-Zustand store managing two data objects:
+Zustand store managing two data objects and the instance update status (`updateStatus`, with the per-user acknowledgements behind the dot and toast):
 
 | State | Type | Fetched Via | Updated Via |
 |-------|------|-------------|-------------|
@@ -480,9 +493,9 @@ Zustand store managing two data objects:
 **A failed fetch leaves `streamingLimits` null.** `fetchStreamingLimits()` logs
 and keeps an unknown policy unknown; `StreamingPanel` must not save invented
 limits over the instance's real configuration. Screen-share setup uses numeric
-defaults only at read time through `getStreamingLimits(origin)`.
+defaults only at read time through `getStreamingLimits()`.
 
-`DEFAULT_LIMITS` still exists, as the read-time fallback inside `getStreamingLimits()`:
+`DEFAULT_STREAMING_LIMITS` is the read-time fallback inside `getStreamingLimits()`:
 ```typescript
 {
   maxBitrateKbps: 20000,
@@ -494,15 +507,16 @@ defaults only at read time through `getStreamingLimits(origin)`.
   maxFramerate: 60,
   bitrateMatrixOverrides: null,
   allowCustomBitrate: true,
+  camera: DEFAULT_CAMERA_LIMITS,
 }
 ```
 
 Instance-setting saves replace the admin document with the server's answer
 and invalidate shared public info. They do not rewrite streaming limits.
 
-**Exported helper:** `getStreamingLimits()` returns current limits or defaults -- used by voice/streaming code outside React. It is the one place a default may stand in: a screen share has to pick a bitrate whatever the server said. Anything that states a fact to the user, or offers to change one, reads `streamingLimits` and treats null as unknown.
+**Exported helper:** `getStreamingLimits()` returns current limits or defaults -- used by screen-share, camera and voice code outside React. It is the one place a default may stand in: a screen share has to pick a bitrate whatever the server said. Anything that states a fact to the user, or offers to change one, reads `streamingLimits` and treats null as unknown.
 
-**Who fetches it:** the WS ready handler for every session (`useWebSocket.ts`), and `StreamingPanel` for itself when it opens. `InstancePanel` and `MobileInstancePanel` no longer pre-fetch it: the panel is the only reader of this document inside the instance-settings tree, and a parent's fetch cannot report its outcome to the panel that needs it.
+**Who fetches it:** the WS ready handler for every session (`useWebSocket.ts`), and `StreamingPanel` for itself when it opens. `InstancePanel` and `MobileInstancePanel` do not pre-fetch it: the panel is the only reader of this document inside the instance-settings tree, and a parent's fetch cannot report its outcome to the panel that needs it.
 
 ### Admin UI Panels
 
@@ -524,11 +538,6 @@ from 1.0.5 onward, so an operator on 1.0.4 does not have it yet.
 Registered as the `updates` sub-tab in `InstancePanel.tsx`, and as
 `settings-instance-updates` in `MobileShell.tsx` / `MobileInstancePanel.tsx`.
 
-**It always reads the home instance.** `api.admin.updateStatus()` goes through
-the origin-relative client, so a client with remote instances connected still
-reports only the instance that served it. An operator running two instances gets no signal here that the second
-one is behind; they see it when they sign in to that instance.
-
 **The dot.** When a release is available, an amber dot appears on the settings
 gear, on the Instance nav item, on the Updates sub-tab, and through the mobile
 chain (bottom-nav "You" tab, the You-screen gear, the Instance row, the Updates
@@ -544,43 +553,38 @@ re-arms both, and clearing site data brings them back.
 Manages: instance name and GIF API key.
 
 - Instance name input: max 32 chars, enforced client-side via `slice(0, 32)`
-- Discovery/listing/browsing controls, disclosures and directory-only polling
-  were removed in 1.15.2. Name/GIF drafts still survive external refreshes;
-  save/reset and shared-info invalidation remain.
+- Name/GIF drafts survive external refreshes.
 - GIF key: password input, separate dirty tracking (`gifKeyDirty`). Only sent on save if modified. "Clear key" button sets empty string.
-- The former Support-card switch was retired with the project hub in 1.15.2.
-  Its wire field is omitted and legacy PATCH input ignored; the historical DB
-  column is removed by generated 0050. Successful saves still invalidate the
-  shared public-info cache used by sticker limits.
+- Successful saves invalidate the shared public-info cache used by sticker limits.
 
 The registration/space-creation toggles and invite-link manager live in [RegistrationPanel](#registrationpanel).
 
 #### RegistrationPanel
 
-Owns the native signup gate, independent space-creation gate and admin invite-link CRUD surface. Mounted in the instance settings sidebar between **General** and **Users**.
+Owns the native signup gate, independent space-creation gate and admin invite-link CRUD surface. Mounted in the instance settings sidebar between **General** and **Streaming**.
 
 **Toggles** (top of panel) — bound to `settingsStore.instanceSettings.registrationOpen` and `.spaceCreationOpen`. Save bar appears when either differs from the synced value:
 
-- **Public registration** (`registrationOpen`) — "Allow anyone to create a local account from `/register`. When off, only invite links work for new local accounts."
-- **Space creation** (`spaceCreationOpen`) — "Allow non-admin users to create new spaces on this instance. When off, only instance administrators can create spaces."
+- **Public registration** (`registrationOpen`) — "Anyone can create a local account from the registration page. When off, only invite links can create new local accounts."
+- **Space creation** (`spaceCreationOpen`) — "Users can create new spaces on this instance. When off, only instance admins can create spaces and regular users can only join existing ones."
 
-**Invite Links** (below the toggles) — segmented `[Active] [Archived]` tabs (local component state, default `active`). Tab switch refetches via `GET /api/admin/invites?status=...`. A `tabRef` discards stale in-flight fetches when the admin switches tabs mid-load. `[+ Create link]` button opens the Create modal.
+**Invite Links** (below the toggles) — segmented `[Active] [Archived]` tabs with counts (local component state, default `active`), beside a filter dropdown that sorts each tab and, on the archived one, filters by status. Tab switch refetches via `GET /api/admin/invites?status=...`. A `tabRef` discards stale in-flight fetches when the admin switches tabs mid-load. `[+ Create link]` button opens the Create modal.
 
-**Invite row** — name (left, primary text), usage indicator (`usedCount / maxUses` or `usedCount uses · unlimited`, color-coded amber at >=80%), status pill on archived tab (`Expired` rose / `Exhausted` amber / `Revoked` txt-tertiary), expiry summary subline (active: `Expires in 4 days` / `No expiration`; archived: `Expired Apr 25` / `Exhausted Apr 27` / `Revoked Apr 28`), creator + relative-time created.
+**Invite row** — collapsed: status dot, name, a subline (`Uses: 2 / 10` or `2 / ∞`, then the expiry, then the creator on an active row or the relative creation time on an archived one) and, on the archived tab, a status pill. One row is expanded at a time; it shows used (amber at >=80%), expiry or the time the link ended, created, creator, the last six token characters and the last redemption, with the action buttons below.
 
 **Row actions** branch on derived status:
-- **Active rows:** `Copy link`, `Edit`, `Revoke`, kebab → `Delete permanently`, `View redemptions`.
-- **Archived rows:** `Reinstate`, kebab → `Delete permanently`, `View redemptions`.
+- **Active rows:** `Copy link`, `Edit`, `Revoke` (with a confirmation), `View redemptions`.
+- **Archived rows:** `Reinstate`, `Delete permanently`, `View redemptions`.
 
 **Modals:** Create / Edit / Reinstate / Redemptions all use the shared [`Modal`](../../packages/web/src/components/ui/Modal.tsx) component with `mobileStyle="fullscreen"`, portaled to `document.body` (the parent settings dialog uses `glass-modal`'s `backdrop-filter`, which establishes a containing block — portaling escapes it so the child modal renders viewport-relative). On desktop they appear as the standard centered dialog with `max-w-md` (Redemptions: `max-w-lg`); on mobile they slide in fullscreen with the Modal's standard close button + safe-area padding. The decorative lavender/sky icon chip and helper paragraph live inside `children` (Modal's `title` prop renders the heading + close X).
 
-- **Create Invite** — Name (1-64 chars), Max uses (radio: Unlimited / `[N >= 1]`), Expires (preset: `1 hour` / `24 hours` / `7 days` / `30 days` / `Never` / `Custom…`). Defaults: `maxUses: null`, `expiresAt: now + 7 days`. On success the URL is auto-copied to clipboard and the new row animates in at the top of the active list.
-- **Edit Invite** — same shape as Create, pre-filled. Hidden for `revoked` rows (Reinstate is the only path back).
-- **Reinstate — Variant A** (was `revoked`): rotates the token (`tokenRotated: true`). Modal copy: "This will generate a new link. The previously revoked URL stays inactive." Required to bump `maxUses` and/or `expiresAt` so the resulting row derives status `active` (server returns 400 otherwise).
-- **Reinstate — Variant B** (was `expired` or `exhausted`): preserves the same token (`tokenRotated: false`). Modal copy: "The same link will start working again. Anyone who saved the URL will be able to use it." Same bump-to-active validation.
-- **Delete confirmation** — uses the existing `ConfirmDialog` with `variant="danger"`, copy: "Delete `<name>` permanently? This cannot be undone. Redemption history for this link will also be removed. If you only want to stop the link from working, use Revoke instead — that preserves the redemption record." (Spec §4.2 originally proposed type-to-confirm, but the codebase uses the existing `ConfirmDialog` precedent for high-blast-radius admin actions; type-to-confirm was not introduced as a one-off pattern.)
+- **Create Invite** — Name (1-64 chars), Max uses (radio: Unlimited / `[N >= 1]`), Expires (preset: `1 hour` / `24 hours` / `7 days` / `30 days` / `Never` / `Custom…`). Defaults: `maxUses: null`, `expiresAt: now + 7 days`. On success the URL is auto-copied to clipboard.
+- **Edit Invite** — same shape as Create, pre-filled, with `Keep current` as the default expiry; max uses cannot go below the current uses. Offered on active rows only (Reinstate is the path back for the others).
+- **Reinstate — Variant A** (was `revoked`): rotates the token (`tokenRotated: true`). Modal copy: "Reinstating generates a new link with a different URL — the old URL stays inactive." `maxUses` and `expiresAt` must be such that the resulting row derives status `active` (server returns 400 otherwise).
+- **Reinstate — Variant B** (was `expired` or `exhausted`): preserves the same token (`tokenRotated: false`). Modal copy: "Reinstating reactivates the same URL — anyone who saved it will be able to use it again." Same bump-to-active validation.
+- **Delete confirmation** — uses the existing `ConfirmDialog` with `variant="danger"`, copy: "Delete `<name>` permanently? This cannot be undone. Redemption history for this link will also be removed. If you only want to stop the link from working, use Revoke instead — that preserves the redemption record."
 
-**Redemption viewer** — opens via `View redemptions` action. Shows `usedCount of maxUses` header (or `usedCount uses · unlimited`), then one row per redemption: `registrantUsername` (left) + `redeemedAt` formatted (right). When `currentUsername !== registrantUsername` (post-rename) or `isDeleted === true`, the registrant name is annotated `alice (now Anastasia)` / `alice (now Deleted User)` — snapshot stable, live state visible. Clicking a non-deleted row opens the user's profile (`UserPopover`). If the invite is revoked, a banner at the top notes "The redemptions above represent users who registered before revocation."
+**Redemption viewer** — opens via `View redemptions` action. Shows a `2 of 10 uses` header (or `2 uses`), then one row per redemption: `registrantUsername` (left) + `redeemedAt` formatted (right). When `currentUsername !== registrantUsername` (post-rename) or `isDeleted === true`, the registrant name is annotated `alice (now Anastasia)` / `alice (now Deleted User)` — snapshot stable, live state visible. Rows are not clickable. If the invite is revoked, a banner at the top notes "The redemptions below represent users who registered before revocation."
 
 **Invites outlive their creator's account.** `invite_links.createdBy` has no CASCADE — when an admin is tombstoned, their invites stay live and any current admin can manage them. The list joins `users` to surface `createdByUsername`, which resolves to `'Deleted User'` when the creator has `isDeleted = 1` (matching the `sanitizeUser` convention).
 
@@ -615,29 +619,31 @@ type InviteRedemption = {
 };
 ```
 
-See [api.md → Admin: Invite Management](api.md#admin-invite-management-routesinvitests) for full endpoint signatures and the [auth.md → Invite Tokens](auth.md#invite-tokens) section for the redemption transaction + audit trail.
+See [api.md → Admin: Invite Management](api.md#admin-invite-management-routesinvitests--admin-required) for full endpoint signatures and the [auth.md → Invite Tokens](auth.md#invitations) section for the redemption transaction + audit trail.
 
 #### StoragePanel
 
-Manages: storage overview, file type breakdown, upload limit, orphan cleanup, media retention cleanup.
+Manages: storage overview, file type breakdown, upload and sticker size limits, orphan cleanup, stale upload cleanup, media retention cleanup, automatic cleanup.
 
-- **Stats grid:** 5 cards (total files, referenced, orphaned, unlinked uploads, dangling records) with byte formatting
+- **Stats grid:** 6 cards (total files, referenced, orphaned, unlinked uploads, dangling records, stale uploads) with byte formatting
 - **File type breakdown:** List of categories (image/video/audio/document/other) with file counts and sizes
-- **Upload limit:** Number input (1-5120 MB) with save button, persisted via `updateInstanceSettings({ maxUploadSizeMb })`
+- **Upload limit:** Number input in MB or GB with save button, persisted via `updateInstanceSettings({ maxUploadSizeMb })`; a second input sets the sticker limit (`maxStickerSizeMb`)
 - **Orphan cleanup:** Two-step (preview dry-run, then live). "Clean Up Now" disabled until preview completes
 - **Media retention:** Age-based cleanup with configurable days input. Same two-step preview/execute pattern.
+- **Stale uploads:** Sweep of abandoned `.tus/` sessions older than a number of hours. Same two-step pattern.
+- **Automatic cleanup** (`DiskCleanupSection`): current disk usage, the enable toggle, start and target levels, minimum age, the last run and "Check now".
 - "Refresh Stats" link at bottom re-fetches all stats
 
 #### StreamingPanel
 
-Manages: bitrate range (min/max/step), custom bitrate toggle, resolution/framerate allowlists, bitrate matrix.
+Manages: bitrate range (min/max/step), custom bitrate toggle, resolution/framerate allowlists, bitrate matrix, webcam policy (`camera`).
 
 - **Its own load:** the panel calls `fetchStreamingLimits()` on mount and reads the outcome from the store afterwards (the action swallows its error, so "the document arrived" is the signal). Until it does, the panel shows the loading line; a load that leaves the document null shows the panel's rose failure block, the same treatment its save errors use, with a Retry that stays in place and is disabled while the request is in flight.
 
 - **Bandwidth section:** Range sliders + number inputs for min/max bitrate. Step size via preset pills (100, 250, 500, 1000, 2500, 5000 kbps) + custom number input.
 - **Custom Bitrate toggle:** Controls whether users can set their own bitrate vs using matrix defaults
 - **Quality section:** Toggle pills for each resolution (540p, 720p, 1080p, 1440p, 4K, Native) and framerate (30, 45, 60, 75, 90, 120 fps). At least one of each must remain enabled.
-- **High-end warning:** Shown when resolutions >= 1440 or framerates >= 75 are enabled. Warns about CPU/GPU/bandwidth requirements.
+- **High-end warning:** Shown when resolutions >= 1440, Native or framerates >= 75 are enabled. Warns about CPU/GPU/bandwidth requirements.
 - **Bitrate matrix:** Interactive grid of resolution x framerate cells. Displays in Mbps (stored as kbps). Click to edit. Overridden cells highlighted in accent-primary. Cells exceeding maxBitrateKbps highlighted in amber.
 - **Scale slider:** Multiplies all matrix values by 0.5x-2.0x. Captures snapshot on drag start, applies factor during drag, releases on pointer up.
 - **Save payload:** Only cells differing from defaults are sent as `bitrateMatrixOverrides`; identical-to-default cells are omitted (sparse representation). If no overrides, `null` is sent.
@@ -647,11 +653,11 @@ Manages: bitrate range (min/max/step), custom bitrate toggle, resolution/framera
 Manages: user list with search/filter/sort/pagination, admin promotion/demotion, password reset, account deletion.
 
 - **Search:** Debounced (300ms) text input, resets to page 1 on change
-- **Filters:** Role (admin/non-admin), joined-after/joined-before date pickers, sort dropdown
+- **Filters:** Role (admin/non-admin/bot), show deleted, joined-after/joined-before date pickers, sort dropdown
 - **"Clear filters" link:** Visible when any filter/sort/search is active. Resets all to defaults.
 - **Page size:** Fixed at 50 (not user-configurable)
 - **Pagination:** Previous/Next buttons, "Page X of Y (N users)" label
-- **User rows:** Avatar, exact username, display name, badges (Admin amber, Deleted rose), join date
+- **User rows:** Avatar, exact username, display name, badges (Admin amber, bot, Deleted rose), join date
 - **Action buttons** (per user, hidden if deleted):
   - Shield icon: promote/demote native admin. Demotion requires ConfirmDialog and cannot remove the last admin.
   - Key icon: reset native password. Requires ConfirmDialog. Shows temporary password inline only to the owning session.
@@ -694,5 +700,3 @@ Manages instance-wide voice-channel game plugins (`GET`/`POST`/`PATCH`/`DELETE /
 - **Voice/streaming:** [voice.md](voice.md) -- Client-side enforcement of streaming limits
 - **Permissions:** [permissions.md](permissions.md) -- Admin flag is separate from RBAC; `isAdmin` is a user-level column, not a permission bit
 - **Games platform:** [games-platform.md](games-platform.md) -- Instance-level game plugin installation, auto-update, and draining
-- **Telemetry retirement:** [telemetry.md](telemetry.md) -- Removed; inert persistence retired by 0050.
-- **Space directory retirement:** [directory.md](directory.md) -- Removed; inert persistence retired by 0050.

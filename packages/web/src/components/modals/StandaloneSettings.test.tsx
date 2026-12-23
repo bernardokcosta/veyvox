@@ -5,7 +5,7 @@ vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => 
 vi.mock('../../hooks/useWebSocket', () => ({ wsSend: vi.fn() }));
 vi.mock('./lazySettingsPanels', () => ({ SettingsPanelSuspense: ({ children }: { children: React.ReactNode }) => children,
   AccountPanel: () => null, AppearancePanel: () => null, VoicePanel: () => null, PrivacyPanel: () => null,
-  ConnectionsPanel: () => null, KeybindsPanel: () => null, DesktopPanel: () => null, DesktopDownloadPanel: () => null,
+  KeybindsPanel: () => null, DesktopPanel: () => null, DesktopDownloadPanel: () => null,
   BotsPanel: () => null, DeveloperPanel: () => null }));
 import { MobileSettingsScreen } from '../layout/MobileSettingsScreen';
 import { MobileYouScreen } from '../layout/MobileYouScreen';

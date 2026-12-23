@@ -13,8 +13,8 @@ Source files:
 - `packages/web/src/components/modals/InviteFriendModal.tsx` — Pick a space for a friend or one-on-one DM counterpart
 - `packages/web/src/utils/spaceInvite.ts` — Shared native DM invitation sender
 - `packages/web/src/components/modals/TransferOwnershipModal.tsx` — Ownership transfer member picker
-- `packages/web/src/components/modals/SpaceSettings.tsx` — Space settings: overview (including access/description and approval requests), members, roles, bans, soundboard, and games
-- `packages/web/src/components/modals/SpaceGamesPanel.tsx` — Per-space enable/disable toggles for instance-installed game plugins
+- `packages/web/src/components/modals/SpaceSettings.tsx` — Space settings: overview (including access/description, approval requests and AFK), soundboard, stickers, members, roles, bans, and games
+- `packages/web/src/components/modals/spaceSettingsPanels/SpaceGamesPanel.tsx` — Per-space enable/disable toggles for instance-installed game plugins
 - `packages/web/src/components/JoinPage.tsx` — Public current-server invitation page
 - `packages/web/src/hooks/useDragManager.ts` — Channel/category/voice-user drag-and-drop
 - `packages/web/src/utils/inviteParser.ts` — Invite code/URL/qualified-code parser
@@ -52,8 +52,8 @@ managers cannot install arbitrary game manifest URLs.
 | icon | string | no | Own loose upload, normalized bare filename; valid HTTP(S) reference also accepted |
 | banner | string | no | Same ownership/path rule as icon |
 | avatarColor | AvatarColor | no | Must be in `AVATAR_COLORS`; random if omitted |
-| visibility | SpaceVisibility | no | `'public'` / `'request'` / `'private'`; defaults to `'private'` |
-| description | string | no | trimmed, max 200 chars |
+| visibility | SpaceVisibility | no | `'public'` / `'request'` / `'private'`; anything else, or nothing, is stored as `'private'` |
+| description | string | no | trimmed, cut to 200 chars |
 
 **AVATAR_COLORS:** `['mint', 'sky', 'lavender', 'coral', 'rose', 'teal', 'amber']`
 
@@ -100,21 +100,17 @@ neither delete nor resize it. Malformed paths/types use `icon_url_invalid` or
 **Endpoint:** `PATCH /api/spaces/:id`
 **Permission:** `MANAGE_SPACE`; `ownerTitle` and `ownerDisplay` the owner only
 
-**Updatable fields:** name (1-100 chars), icon, banner, avatarColor (validated against AVATAR_COLORS), visibility (public/request/private), description (max 200 chars), ownerTitle (see "Owner title" below), ownerDisplay (see "Owner display" below), afkChannelId (a same-space voice channel id, or `null` to switch the feature off) and afkTimeoutSeconds (one of 60/300/900/1800/3600; api.md, "Spaces").
+**Updatable fields:** name (1-100 chars), icon, banner, avatarColor (validated against AVATAR_COLORS), visibility (public/request/private), description (cut to 200 chars), ownerTitle (see "Owner title" below), ownerDisplay (see "Owner display" below), afkChannelId (a same-space voice channel id, or `null` to switch the feature off) and afkTimeoutSeconds (one of 60/300/900/1800/3600; api.md, "Spaces").
 
 Every field is checked before anything is written. A body with `ownerTitle` or `ownerDisplay` from anyone but the owner is refused with `403 space_owner_only` as a whole, so a member with `MANAGE_SPACE` cannot rename the space in the same request either. An `afkChannelId` naming an unknown id, a text channel or another space's channel is `400 space_afk_invalid_channel`; any other `afkTimeoutSeconds` is `400 space_afk_invalid_timeout`.
-
-Every field is checked before anything is written. A body with `ownerTitle` from anyone but the owner is refused with `403 space_owner_only` as a whole, so a member with `MANAGE_SPACE` cannot rename the space in the same request either.
-
-**Directory retired in 1.15.2:** legacy listing input is ignored. No response
-exposes the flag, the inert column is removed by generated 0050, and no write
-schedules directory work. See [directory.md](directory.md).
 
 **Side effects:**
 - Old icon/banner files deleted only without surviving native references
 - Only newly claimed icon/banner files resized via `resizeProfileImage`
 - Attachment records cleaned up for newly-set images
+- A changed `afkChannelId` refreshes the LiveKit grants of everyone in the space's voice channels (`refreshAfkGrants`)
 - `space_updated` WS event broadcast to all space members
+- After an `afkChannelId` in the body: `checkVoicePermissions`, then `503 space_update_failed` if the grants could not be refreshed (the setting is saved)
 
 ### Delete
 
@@ -128,7 +124,7 @@ schedules directory work. See [directory.md](directory.md).
 4. All `space_folder_members` referencing this space
 5. The space itself
 
-**Post-transaction:** All attachment files and space icon/banner files deleted from disk.
+**Post-transaction:** All attachment files and unreferenced space icon/banner and webhook avatar files deleted from disk.
 
 ---
 
@@ -243,7 +239,7 @@ Both run the same check after the code matches (`inviteJoinRefusal` in `spaces.t
 | `request` space, otherwise (a declined request included) | `403 join_request_required`, `details: { spaceId }` |
 | `private` or `public` space | joins (side effects below) |
 
-**A code never admits anyone to a `request` space.** Entry is `POST /api/spaces/:id/request-join` and a manager's approval; `details.spaceId` is the id to send that request to, so a client holding only a code can do it. An instance up to 1.9.0 sends `join_request_required` without `details`; the client then reads the id from the invite preview. `private` and `public` spaces are joined by code; discovery-only public join was retired in 1.15.2. Combined with the permission membership gate (a non-member cannot obtain `CREATE_INVITE`, see [permissions.md](permissions.md)), a non-member cannot mint a code for a request space, and a code to one leads only to a request.
+**A code never admits anyone to a `request` space.** Entry is `POST /api/spaces/:id/request-join` and a manager's approval; `details.spaceId` is the id to send that request to, so a client holding only a code can do it. An instance up to 1.9.0 sends `join_request_required` without `details`; the client then reads the id from the invite preview. `private` and `public` spaces are joined by code. Combined with the permission membership gate (a non-member cannot obtain `CREATE_INVITE`, see [permissions.md](permissions.md)), a non-member cannot mint a code for a request space, and a code to one leads only to a request.
 
 **Side effects:**
 1. Insert `space_members` row
@@ -292,13 +288,10 @@ code/URL runs `parseInviteInput`, rejects any foreign host, then calls native
 `joinByCode(code)`.
 
 The `request` and `request-sent` phases use the independent invitation request
-utility. Desktop/mobile Explore launchers, previews, stores and workbenches
-were removed in 1.15.2; old `/explore` bookmarks redirect to Friends with history
-replacement. No peer connection or alternate-session flow remains here.
+utility. Old `/explore` bookmarks redirect to Friends with history replacement.
 
 Space managers edit visibility and invitation description in Overview's
-`AccessPanel`, without directory flags or requests for instance discovery
-settings. Pending requests use native listing/approval there.
+`AccessPanel`. Pending requests use native listing/approval there.
 
 ---
 
@@ -350,8 +343,7 @@ Decline flow:
 
 **User's own requests:** `GET /api/users/@me/join-requests?status=<optional>`
 - Returns all requests for the current user, optionally filtered by status
-- `BackspaceApiClient.joinRequests.mine` retains this API independently; no
-  discovery store or background request fan-out is recreated.
+- `VeyvoxApiClient.joinRequests.mine` wraps it; no surface calls it in the background.
 
 The manager UI uses `api.joinRequests` for native listing and decisions;
 changing space/session or unmounting retires its
@@ -398,6 +390,8 @@ All paths: insert `space_members`, register in `connectionManager`, broadcast `m
 3. Delete `read_states` for the member in all space channels
 4. Broadcast `member_left` WS event
 
+A person's `member_roles` rows stay, so a member who joins again has their roles back. Removing a bot also deletes its role assignments, its seat restrictions, its member channel overrides and its managed role.
+
 ### Ban
 
 **Endpoint:** `POST /api/spaces/:id/bans`
@@ -412,6 +406,7 @@ All paths: insert `space_members`, register in `connectionManager`, broadcast `m
 3. Delete `member_roles`
 4. Delete `read_states` for all space channels
 5. Delete `voice_restrictions`
+6. For a bot, delete its managed role
 
 **WS events:**
 - `member_left` to space (so other members update their list)
@@ -442,10 +437,11 @@ Updates `spaces.ownerId`, clears `spaces.ownerTitle` and resets the owner displa
 - Followed by `member_updated` to the space (websocket.md)
 
 Rules for `roleIds`:
-- Cannot change own roles
-- Cannot modify owner's roles (unless you are the owner)
+- Only the owner can change their own roles (`400 cannot_change_own_roles`)
 - @everyone role (id=spaceId) cannot be assigned
-- Role hierarchy: the member must rank below the actor, and every role added or removed must sit below the actor's top role (`403 role_hierarchy`, permissions.md)
+- A bot's managed role is never given to anyone else or taken from the bot (`400 role_managed_by_bot`)
+- Every role added carries only bits the actor holds (permissions.md, "Held-bits rule")
+- Role hierarchy: the member must rank below the actor (the owner's roles are open to every manager; permissions.md, "The owner's roles"), and every role added or removed must sit below the actor's top role (`403 role_hierarchy`, permissions.md)
 - Atomically deletes all existing `member_roles` then inserts new ones
 - Answers the member with their roles (display fields only)
 - Followed by `space_access_changed` to the space, and a `space_voice_state` to the member (websocket.md); their client refetches the space's detail, which carries role bits only once they hold `MANAGE_ROLES`
@@ -455,7 +451,7 @@ Rules for `roleIds`:
 
 **Remove single role:** `DELETE /api/spaces/:id/members/:uid/roles/:roleId` — requires `MANAGE_ROLES`
 
-Both single-role routes apply the same checks as the replace route (not own roles, not the owner's, member of the space, role of this space other than @everyone, role hierarchy) and are followed by `space_access_changed` in the same way.
+Both single-role routes apply the same checks as the replace route (own roles for the owner only, member of the space, role of this space other than @everyone, not a bot's managed role, role hierarchy, held bits when adding) and are followed by `space_access_changed` in the same way.
 
 **Where a nickname shows.** `spaceMemberName` in `web/src/utils/identity.ts` names a member inside a space: the nickname from the space's roster row, else the display name. The member lists (desktop and phone), a space message's author and reply line, mentions, the mention picker (which also matches on it), the typing line and the poke row (both people; websocket.md, "Channel pokes") use it. DMs, friends and the profile's name and username show the account; the profile card adds a "Nickname in this space" line above the name.
 
@@ -487,13 +483,13 @@ The editor is the "Owner" entry above the role list in Space Settings > Roles (`
 
 **Endpoint:** `POST /api/spaces/:id/roles`
 **Permission:** `MANAGE_ROLES`
-**Body:** `{ name: string, color?: string, permissions?: string }`
+**Body:** `{ name: string, color?: string, permissions?: string, mentionable?: boolean, hoisted?: boolean }`
 
 - Name defaults to `'new role'` if empty
-- Duplicate name check (case-insensitive, raw SQL COLLATE NOCASE)
+- Duplicate name check (case-insensitive, raw SQL COLLATE NOCASE; `409 role_name_taken`)
 - Permissions default to `DEFAULT_EVERYONE_PERMISSIONS` limited to the bits the actor holds; given permissions must all be held (`403 cannot_grant_unowned_permissions`, permissions.md "Held-bits rule")
 - Created at the bottom: position 1, the other roles move up one (`normalizeRolePositions`); refused with `403 role_hierarchy` unless the actor ranks above 1
-- Color defaults to `'#b9bbbe'`
+- Color defaults to `'#b9bbbe'`; `mentionable` and `hoisted` default to false (`400 field_not_boolean` for anything but a boolean)
 - After creation: `space_access_changed` to the space, checks voice permissions
 - Answers the role, with `permissions` (the actor holds `MANAGE_ROLES`)
 
@@ -501,13 +497,15 @@ The editor is the "Owner" entry above the role list in Space Settings > Roles (`
 
 **Endpoint:** `PATCH /api/spaces/:id/roles/:roleId`
 **Permission:** `MANAGE_ROLES`
-**Body:** `{ name?, color?, position?, permissions? }`
+**Body:** `{ name?, color?, position?, above?, below?, permissions?, permissionsVersion?, mentionable?, hoisted? }`
 
-- Name: trimmed, non-empty, duplicate check (case-insensitive, excludes self)
-- Permissions: a non-negative integer string (`400 permissions_invalid`); only bits the actor holds may be switched (`403 cannot_grant_unowned_permissions` on, `403 cannot_change_unowned_permissions` off; permissions.md "Held-bits rule")
+- Name: trimmed, non-empty, duplicate check (case-insensitive, excludes self; `409 role_name_taken`)
+- Permissions: a non-negative integer string (`400 permissions_invalid`); only bits the actor holds may be switched (`403 cannot_grant_unowned_permissions` on, `403 cannot_change_unowned_permissions` off; permissions.md "Held-bits rule"). `permissionsVersion` names the permissions the edit started from (`409 role_permissions_conflict` when they changed since; permissions.md, "Concurrent edits")
+- `mentionable`, `hoisted`: booleans; never on for @everyone (`400 everyone_role_not_mentionable`, `400 everyone_role_not_hoistable`)
 - `404 role_not_in_space` for a role of another space; `403 role_hierarchy` for a role at or above the actor's top role
 - Position: an integer from 1 (not for @everyone, `400 validation_failed`) below the actor's top role; the role moves there and the others are renumbered so positions stay distinct
-- Client: the role list in Space Settings > Roles sends `{ position }` alone to reorder (drag handle, arrow keys, up and down buttons; permissions.md, "Setting the order")
+- `above` or `below`: the id of another role of the space (one of the two, not both); the role lands next to it in the current order and `position` is ignored
+- Client: the role list in Space Settings > Roles sends the neighbouring role as anchor, with the `position` older servers read, to reorder (drag handle, arrow keys, up and down buttons; permissions.md, "Setting the order")
 - After update: `space_access_changed` to the space, checks voice permissions
 - Answers the role, with `permissions` only while the actor still holds `MANAGE_ROLES` after the change
 
@@ -516,7 +514,7 @@ The editor is the "Owner" entry above the role list in Space Settings > Roles (`
 **Endpoint:** `DELETE /api/spaces/:id/roles/:roleId`
 **Permission:** `MANAGE_ROLES`
 
-- Cannot delete @everyone role (roleId === spaceId)
+- Cannot delete @everyone role (roleId === spaceId) or a bot's managed role (`400 role_managed_by_bot`)
 - `404 role_not_in_space` for a role of another space; `403 role_hierarchy` for a role at or above the actor's top role; `403 cannot_change_unowned_permissions` for a role carrying a bit the actor does not hold (permissions.md "Held-bits rule")
 - Deletes channel and category overrides referencing this role, then renumbers the remaining roles
 - After delete: `space_access_changed` to the space, checks voice permissions
@@ -556,18 +554,19 @@ Position: `max(existing positions) + 1`.
 
 **Endpoint:** `PATCH /api/channels/:id`
 **Permission:** `MANAGE_CHANNELS` (checked with channel-level override context)
-**Body:** `{ name?, topic?, position?, categoryId? }`
+**Body:** `{ name?, topic?, position?, categoryId?, voiceBitrateKbps? }`
 
 - Name: same normalization as create; a non-string answers `channel_name_required`
 - Topic: same normalization and limit as create (`checkChannelTopic` in `utils/channelTopic.ts` serves both routes); `null` or a value that trims to nothing clears it
 - Position: non-negative number
 - categoryId: `null` to unassign, or valid category ID in same space
+- voiceBitrateKbps: 64, 128 or 256, voice channels only (`400 voice_bitrate_invalid`, `400 voice_bitrate_text_channel`); new channels have 128
 
 **Broadcast behavior:**
 - If `categoryId` changed: calls `broadcastOverrideChange` (per-user VIEW_CHANNEL recheck, may send `channel_deleted` to users who lost access, and `space_voice_state` to viewers of a voice channel; see "Channel/Category Permission Overrides" below), and `checkVoicePermissions` for a voice channel
 - Otherwise: simple `channel_updated` broadcast to channel viewers
 
-**Client:** the Overview tab of channel settings renames through the `updateChannel` store action, which sends the request to the space's own instance and applies the returned row, so the editor shows the stored (normalized) name at once. The editor is the shared `InlineNameEditor` (`components/ui/`): Save or Enter commits, Cancel or Escape abandons, blur does nothing, and Escape never reaches the settings modal's own close handler. It compares edits with `normalizeChannelName` and sends nothing when the stored name would not change. The control shows when the user holds `MANAGE_CHANNELS` on that channel (see "Client gating" in permissions.md).
+**Client:** the Overview tab of channel settings renames through the `updateChannel` store action, which sends the request to the current server and applies the returned row, so the editor shows the stored (normalized) name at once. The editor is the shared `InlineNameEditor` (`components/ui/`): Save or Enter commits, Cancel or Escape abandons, blur does nothing, and Escape never reaches the settings modal's own close handler. It compares edits with `normalizeChannelName` and sends nothing when the stored name would not change. The control shows when the user holds `MANAGE_CHANNELS` on that channel (see "Client gating" in permissions.md).
 
 The same Overview edits a text channel's topic with `ChannelTopicEditor` (`components/modals/`), also through `updateChannel`. The field always holds the stored topic; Save and Discard Changes appear only while `normalizeChannelTopic(draft)` differs from it, Ctrl/Cmd+Enter saves, and Escape with unsaved changes discards them without closing the modal. Its counter measures the normalized draft against `CHANNEL_TOPIC_MAX_LENGTH`, so it agrees with the server; a topic stored before the limit existed is shown whole and can be saved once it is short enough. Without `MANAGE_CHANNELS` the topic is read-only text. Voice channels get no topic field, as in the create dialog.
 
@@ -585,7 +584,7 @@ The same Overview edits a text channel's topic with `ChannelTopicEditor` (`compo
 4. Delete `read_states` (no FK)
 5. Delete `messages` (attachments cascade)
 6. Delete `channels` row
-7. Delete attachment files from disk
+7. Delete attachment files and unreferenced webhook avatar files from disk
 8. Broadcast `channel_deleted` only to users who could see the channel
 
 ### Category Management
@@ -628,9 +627,12 @@ Override endpoints documented here for API completeness:
 | `GET /api/channels/:id/overrides` | `MANAGE_ROLES` | List channel overrides |
 | `PUT /api/channels/:id/overrides` | `MANAGE_ROLES` | Upsert (delete+insert in tx). Role hierarchy on the target, held-bits rule against the stored row. |
 | `DELETE /api/channels/:id/overrides/:targetType/:targetId` | `MANAGE_ROLES` | Remove override; refused for a target at or above the actor, or when it sets a bit the actor does not hold |
+| `POST /api/channels/:id/overrides/sync` | `MANAGE_ROLES` | Drop the channel's own overrides so it follows its category (permissions.md, "Channels synced with their category") |
 | `GET /api/categories/:id/overrides` | `MANAGE_ROLES` | List category overrides |
 | `PUT /api/categories/:id/overrides` | `MANAGE_ROLES` | Upsert; role hierarchy on the target, held-bits rule against the stored row |
 | `DELETE /api/categories/:id/overrides/:targetType/:targetId` | `MANAGE_ROLES` | Remove override; refused for a target at or above the actor, or when it sets a bit the actor does not hold |
+
+A mutation may carry the `version` it was edited from (the sync endpoint requires it); a stored row that changed since is refused with `409 overrides_conflict` (permissions.md, "Concurrent edits"). `GET /api/channels/:id/viewers` lists who can see a channel (permissions.md, "Channel viewers").
 
 All override mutations call `broadcastOverrideChange` (channel) or `broadcastCategoryOverrideChange` (category, every channel in it). Both go through `broadcastChannelVisibility(spaceId, channelIds)`, which re-evaluates VIEW_CHANNEL per-user and sends `channel_updated` (can see it, with `isPrivate` and their `myPermissions`) or `channel_deleted` (cannot). A member who can see a voice channel among them is then sent `space_voice_state` once (`ConnectionManager.pushSpaceVoiceState`), as after a role change: `channel_updated` carries no voice presence, so a voice channel an override just showed them would otherwise appear empty until the space is loaded again. Voice permission enforcement via `checkVoicePermissions` runs after every override change.
 
@@ -642,7 +644,7 @@ Client-side hook managing three drag types:
 |------|-----------|-------------|------------|
 | `channel` | Channel items | Before/after channels or categories | `MANAGE_CHANNELS` (`canManage`) |
 | `category` | Category headers | Before/after channels or categories | `MANAGE_CHANNELS` (`canManage`) |
-| `voiceUser` | Voice participant | Different voice channel | `MOVE_MEMBERS` (`canMoveMembers`) |
+| `voiceUser` | Voice participant | Different voice channel | `MOVE_MEMBERS` on the channel they leave, and the role hierarchy (`canMoveMember`) |
 
 **Drop position normalization:** "before B" is normalized to "after A" (the preceding item in `orderedItems`) to prevent double drop-indicator rendering.
 
@@ -696,10 +698,10 @@ interface SpaceFolder {
 
 **Server-generated folder IDs:** Clients use `new:*` prefixed keys for new folders. The server maps each `new:*` key to a `generateSnowflake()` ID. The response returns resolved IDs so the client can update references.
 
-**Remote folder adoption:** If a folder ID does not match an existing folder and does not start with `new:`, the server creates it with the provided ID (handles folders created on another instance being pushed to this one).
+**Ownership check:** a `new:*` key is the only way to create a folder. Any other folder ID must be one of the caller's folders, every space must be one the caller is a member of, and an item must name such a space or a folder in the request; otherwise the write is refused with `400 validation_failed`.
 
 **Transaction:**
-1. For each folder in request: create new / update existing / adopt remote
+1. For each folder in request: create new / update existing
 2. Clear and re-insert `space_folder_members` with ordered positions
 3. Delete folders not in request (with their members)
 4. Replace `new:*` keys in items array with resolved IDs
@@ -797,9 +799,9 @@ Native membership, bans, visibility, invitation and approval gates remain.
 Two distinct flags track per-space load progress:
 
 - `loadingSpaceId: string | null` — set when a plain `loadSpaceDetail` starts (a `quiet` one never sets it) and cleared when the newest load of that space lands or fails. Drives the channel-list and member-list skeletons (gated through `useDelayedLoading`).
+- `loadedSpaceIds: Set<string>` — populated only on successful `loadSpaceDetail` completion. Used to differentiate "load not yet attempted" from "loaded with empty result." Required by mobile UI to gate the empty-state mascot — without it, the mascot flashes during the pre-skeleton load window because `state.channels` is overwritten on each `loadSpaceDetail` and a fresh space switch leaves `spaceChannels` momentarily filtered to `[]`.
 
 Only the newest `loadSpaceDetail` of a space applies its response; an older one landing later changes nothing and resolves to what the newest resolves to. A detail lands in `channels`/`categories`/`members`/`roles` only when its space is still the open one (`currentSpaceId`; every caller opens the space before loading it); otherwise only that space's channel index entries and permission entries are updated. websocket.md (`space_access_changed`) says why loads of one space overlap.
-- `loadedSpaceIds: Set<string>` — populated only on successful `loadSpaceDetail` completion. Used to differentiate "load not yet attempted" from "loaded with empty result." Required by mobile UI to gate the empty-state mascot — without it, the mascot flashes during the pre-skeleton load window because `state.channels` is overwritten on each `loadSpaceDetail` and a fresh space switch leaves `spaceChannels` momentarily filtered to `[]`.
 
 `loadedSpaceIds` lifecycle:
 - Added when a `loadSpaceDetail` response lands in the open space (the same `set()` that replaces `channels`/`categories`/`members`).

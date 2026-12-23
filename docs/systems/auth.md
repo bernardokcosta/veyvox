@@ -2,8 +2,7 @@
 
 `routes/auth.ts` and `utils/auth.ts` authenticate local accounts only. Credentials
 are never forwarded to another server, and a failed password never rewrites a
-stored hash. The standalone auth/DM conversion is implemented; remaining account,
-client/desktop conversion still needs whole-application acceptance before release.
+stored hash.
 
 ## Sources
 
@@ -23,7 +22,7 @@ non-configurable test policy. Stored hashes retain their encoded cost.
 `PASSWORD_MIN_LENGTH` is the single shared minimum (8), consumed by signup,
 password change and client validation. Temporary admin passwords exceed it.
 
-User JWTs carry `{userId,username,iat}`. Signing uses the configured secret and
+User JWTs carry `{userId,username,iat,exp}`. Signing uses the configured secret and
 expiry (default 30 days); verification enforces HS256. `JWT_SECRET` must contain
 at least 32 characters or configuration fails. `verifyAccessToken`:
 
@@ -152,7 +151,7 @@ merely because its other author was deleted.
 
 ## Current session lifecycle
 
-The target client model is one selected server/account/session and one socket.
+The client model is one selected server/account/session and one socket.
 Changing server ends the old session/call/socket and resets user-scoped state
 before any request reaches a new base. Never send an old instance's bearer token,
 password or stored bot credential to the replacement server. Current-server cache
@@ -162,7 +161,7 @@ scope/generations remain necessary when explicit switching encounters equal ids.
 social, voice, activity and session-scoped settings. Initial selection/desktop
 Change Instance stay supported; simultaneous peer sessions, remote credential
 issuance, attach/provision and registry synchronization are removed, not emulated
-with no-op adapters. Complete client/desktop acceptance remains pending.
+with no-op adapters.
 
 Native account settings keep profile/status/image/password controls; they no
 longer offer detached-account reattachment. Drafts, image waits and mutation

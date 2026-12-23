@@ -29,7 +29,7 @@ interface BookmarkParams {
 }
 
 /**
- * Personal bookmarks (docs/systems/bookmarks.md). Every route reads and writes
+ * Personal bookmarks (docs/systems/api.md). Every route reads and writes
  * the caller's own bookmarks only. A change is pushed to the caller's own
  * sockets as `bookmark_added` / `bookmark_removed`, so their other sessions stay
  * in step.

@@ -33,7 +33,8 @@ the phone's System WebView, which can be as old as Chromium 74 (the one Android
   server. Back follows web history, then opens the server picker.
 - The Activity handles rotation, folding, keyboards, the system theme and
   window resizing itself, because recreating it destroys the WebView and any
-  call in it. A new font scale or display density still rebuilds the screen.
+  call in it. A new font scale or display density still
+  rebuilds the screen, except during a call.
 - `RendererRecovery.java`: when Android ends the WebView renderer, the shell
   opens the last page of the selected server again, at most twice a minute;
   after that it shows the connection error screen. A renderer lost in the

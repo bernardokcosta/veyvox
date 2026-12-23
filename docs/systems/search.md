@@ -28,7 +28,7 @@ For full endpoint signatures, see [api.md](api.md) under "Search".
 
 ## Filter Syntax
 
-All filters are query string parameters on the search endpoints.
+All filters are query string parameters on the search endpoints. Channel search covers only what members and webhooks wrote (`userWrittenMessages`: system rows such as pokes and pin notices never match); DM search leaves out pin notices (`notDmPinNotice`).
 
 | Parameter | Type | Description | SQL Behavior |
 |-----------|------|-------------|-------------|
@@ -48,7 +48,7 @@ The `has` filter uses two different mechanisms depending on the value:
 |-------|-----------|-----|
 | `file` | `EXISTS` subquery on `attachments` table | `EXISTS (SELECT 1 FROM attachments WHERE attachments.message_id = messages.id)` |
 | `image` | `EXISTS` subquery with mimetype filter | `EXISTS (SELECT 1 FROM attachments WHERE attachments.message_id = messages.id AND attachments.mimetype LIKE 'image/%')` |
-| `link` | LIKE on content column | `content LIKE '%http%'` — appended to the WHERE conditions (not a subquery) |
+| `link` | None in effect | The route adds `content LIKE '%http%'` to its condition list after the WHERE clause has been built from it, so the value is accepted and filters nothing |
 
 For DM search, the subquery joins on `attachments.dm_message_id = dm_messages.id` instead.
 
@@ -141,7 +141,7 @@ Used for jump-to-message navigation (from search results and reply previews). Lo
 - Channel: Checks `getChannelSpaceId()` + `hasPermission()` with `VIEW_CHANNEL | READ_MESSAGE_HISTORY`
 - DM: Checks `isDmMember()`
 - Channel: Queries `messages` table, uses `fetchReactionsForMessages`, `fetchEmbedsForMessages`, `fetchReplyToMessages`
-- DM: Queries `dm_messages` table, uses `fetchDmReactionsForMessages`, `fetchDmEmbedsForMessages`, inline reply fetch
+- DM: Queries `dm_messages` table, uses `fetchDmReactionsForMessages`, `fetchDmEmbedsForMessages`, `fetchDmReplyToMessages`
 
 ---
 
@@ -213,8 +213,8 @@ The client always sends `limit: 25` (hardcoded in SearchPopover).
 
 Each result shows:
 - User avatar (via `<Avatar>` component)
-- Display name (falls back to username, then "Unknown")
-- Timestamp via `formatTime()`: "Today at HH:MM", "Yesterday at HH:MM", or "MM/DD/YYYY HH:MM"
+- Display name (falls back to username, then "?")
+- Timestamp via `formatTime()`: today or yesterday with the time, otherwise the date and time, in the user's language
 - Content with query term highlighting (case-insensitive match on the stored text) and `:shortcode:` emoji; a sticker shows the word "Sticker" (`messageTextForPreview`), which a search can reach only through `from:`, `before:` or `after:` without text
 - Attachment count badge (paperclip icon) if `msg.attachments.length > 0`
 
@@ -229,7 +229,7 @@ Search results and reply previews share one jump path in `MessageList.tsx`. [mes
 ```
 1. User clicks search result in SearchPopover
      → onJumpToMessage(messageId) callback fires
-     → MainContent: setJumpToMessageId(id), setSearchOpen(false)
+     → MainContent: setLocalJumpToMessageId(id), setSearchOpen(false)
 
 2. MessageList takes the request once (onJumpHandled clears it in MainContent)
      → jumpToMessage(id)
@@ -276,7 +276,7 @@ Primary-coloured flash (accent color at 20% opacity) that fades to transparent o
 
 1. **SQL LIKE for text search:** Uses `LIKE '%query%'` — no full-text indexing (FTS5), no relevance ranking, no word boundary matching. Performance degrades linearly with message count.
 2. **from: filter is exact match:** Uses `LIKE` without wildcards on username, but SQLite LIKE is case-insensitive for ASCII by default. Does not search display names.
-3. **has:link is content-based:** Searches for `'%http%'` in message content — does not check the `embeds` table. May miss non-HTTP links or match false positives (e.g., a message containing the word "http" in prose).
+3. **has:link does not filter:** its condition never reaches the query ("has: Filter Implementation"), so the results are those of the other filters.
 4. **No cross-channel search:** Each search is scoped to a single channel or DM. There is no global/space-wide search endpoint.
-5. **DM reply hydration is minimal:** Reply-to messages in DM search results have empty `attachments`, `embeds`, and `reactions` arrays (unlike channel search which uses `fetchReplyToMessages` with full attachment hydration).
+5. **DM reply hydration is minimal:** Reply-to messages in DM search results have empty `attachments`, `embeds`, and `reactions` arrays (channel search fills in `attachments` through `fetchReplyToMessages`).
 6. **Offset pagination:** Uses offset/limit (not cursor-based). Large offsets may have performance implications on big result sets since SQLite must scan and skip rows.

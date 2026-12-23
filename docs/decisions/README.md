@@ -6,11 +6,11 @@ that close off a path. The code shows what was decided. These files record
 why, what else was on the table, and what it costs, so that the next person
 does not have to reconstruct the argument from a pull request thread.
 
-An ADR is written before implementation, as the outcome of a design proposal
-issue (see "Design before code" in `CONTRIBUTING.md`). Not every proposal needs
+An ADR is written before implementation, as the outcome of a design note
+issue (see "Architectural changes need a design note first" in
+[AGENTS.md](../../AGENTS.md)). Not every proposal needs
 one; a maintainer asks for an ADR when the decision is large enough that its
-reasoning should outlive the pull request. The mobile client architecture is
-the first example (#125).
+reasoning should outlive the pull request.
 
 ## When an ADR is required
 
@@ -49,7 +49,7 @@ what was chosen and the single strongest reason.
 ## Context
 
 What exists today, what is missing, and the constraints that bound the
-choice: platform facts, licensing, review capacity, federation. Facts here
+choice: platform facts, licensing, review capacity. Facts here
 should be checkable; cite primary sources for platform behaviour.
 
 ## Decision
@@ -85,6 +85,5 @@ must now follow. Include what is deliberately not tested or not supported.
 
 | Number | Title | Status |
 |---|---|---|
-| 0001 | Mobile client architecture (#125) | Proposed |
-| 0001 | DM conversation identity (#345) | Proposed |
-| 0003 | [Native session revocation precision](0003-native-session-revocation-precision.md) | Proposed; synthetic audit regressions and implementation in the standalone branch |
+| 0002 | [DM conversation identity](0002-dm-conversation-identity.md) | Accepted |
+| 0003 | [Native session revocation precision](0003-native-session-revocation-precision.md) | Accepted |

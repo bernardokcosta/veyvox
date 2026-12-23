@@ -8,11 +8,14 @@ Source files:
 - `packages/web/src/hooks/useWebSocket.ts` — Ready payload handling, presence_update reception, reconnect re-push
 - `packages/web/src/components/layout/ActivityPanel.tsx` — Friends activity sidebar (DM home view)
 - `packages/web/src/components/layout/MemberSidebar.tsx` — Space member list with activity display
-- `packages/web/src/components/ui/ActivityCard.tsx` — Activity display component (rows show the details line when the activity carries one; `ActivityDetailCard` is the profile popout's full card with state, elapsed time and assets), accent color helpers
-- `packages/web/src/components/ui/UserProfilePopout.tsx` — Profile popout; renders the full activity card via `ActivityDetailCard`
+- `packages/web/src/components/ui/ActivityCard.tsx` — Activity display component (the compact line of a member or friend row), accent color helpers
+- `packages/web/src/components/ui/ProfileActivities.tsx` — The activity cards of the profile popout and the full profile
+- `packages/web/src/components/ui/UserProfilePopout.tsx` — Profile popout; renders `ProfileActivities`
 - `packages/web/src/components/modals/settingsPanels/PrivacyPanel.tsx` — showActivity toggle UI
 - `packages/server/src/ws/handler.ts` — ConnectionManager (in-memory activity state, rate limiting, disconnect cleanup)
-- `packages/server/src/ws/events.ts` — handlePresenceUpdate, handleActivityUpdate, validateActivities
+- `packages/server/src/ws/events.ts` — handlePresenceUpdate, handleActivityUpdate
+- `packages/server/src/ws/presenceEvent.ts` — validateActivities, the `presence_update` builders, snapshotActivities, projectActivityPlayback
+- `packages/server/src/ws/presence.ts` — applyChosenStatus, publishActivities, the friendship snapshot
 - `packages/server/src/utils/presenceBoot.ts` — boot-time reset of stale native `users.status` rows
 - `packages/server/src/routes/users.ts` — REST showActivity toggle with server-side activity clear
 - `packages/desktop/src/activityDetector.ts` — Process polling, dictionary + local-source matching, the IPC activity overlay (boundary: see Desktop section)
@@ -147,7 +150,7 @@ The rules live in `utils/presenceStatus.ts` (pure) and `ws/presence.ts`:
 
 ### The client's copy of the user's own status
 
-Every retained account owns its native chosen status. `authStore.user` receives
+Every account owns its chosen status. `authStore.user` receives
 the current socket's own `ready`, user update and presence events; identity
 comparisons use the account ID. `selectMyChosenStatus` is the shared read for
 Do Not Disturb, ringing, settings and self-status display. `useShownStatus`
@@ -155,20 +158,18 @@ substitutes that choice only for the current native user; other roster rows keep
 their published status. The status is changed in Settings › Account and, on desktop,
 from the user's own profile card opened from the user area at the bottom of the
 channel sidebar (`ProfileStatusPicker`). Both call
-`authStore.updateProfile({ status })`, which writes through the primary API. There is no secondary status authority, old-host cache or resend to
-peer sessions. Logout/replacement invalidates old reports.
+`authStore.updateProfile({ status })`, which writes through the primary API.
 
 ### Boot Reset (`utils/presenceBoot.ts`)
 
 `users.status` is only flipped back to `'offline'` by `ConnectionManager.finalizeDisconnect()` after a real WS close + 5s grace timer. Those timers live in process memory, so a server restart (deploy, crash, OOM, kill) loses them and any row currently set to `'online'`, `'idle'`, or `'dnd'` stays frozen at that value forever — making the user appear permanently online to friends and space co-members until they next connect.
 
-`resetStalePresenceOnBoot()` runs once during server boot in `index.ts`, after `getDb()`/`seedDatabase()` and before WebSocket route registration. It sets `status = 'offline'` on every row that passes three guards:
+`resetStalePresenceOnBoot()` runs once during server boot in `index.ts`, after `getDb()` and before WebSocket route registration. It sets `status = 'offline'` on every row that passes two guards:
 
-1. **Native live state belongs to this process.** No retained account's presence is projected from another server.
-2. **`is_deleted = 0`** — tombstoned users are excluded from presence broadcasts already; their stored status is left alone as a maintenance courtesy (no behavioral effect either way, but avoids silent rewrites).
-3. **`status != 'offline'`** — keeps the operation a no-op once steady-state is reached; `changes` is logged only when non-zero.
+1. **`is_deleted = 0`** — tombstoned users are excluded from presence broadcasts already; their stored status is left alone as a maintenance courtesy (no behavioral effect either way, but avoids silent rewrites).
+2. **`status != 'offline'`** — keeps the operation a no-op once steady-state is reached; `changes` is logged only when non-zero.
 
-The candidate rows (guards 2 and 3) are selected in SQL. No provenance lookup or remote projection is consulted.
+Both guards are part of the SQL selection.
 
 Because the in-memory `ConnectionManager` is empty at boot by construction, no live connection can be misrepresented by this reset.
 
@@ -189,7 +190,8 @@ Every emitter builds the event with `presenceUpdateFor` / `presenceUpdateEvent` 
 | Trigger | Where | Also to the user's own connections |
 |---------|-------|------------------------------------|
 | Status change (REST or WS) | `applyChosenStatus` (`ws/presence.ts`) | yes |
-| `activity_update` | `handleActivityUpdate` (`ws/events.ts`) | yes |
+| `activity_update`, or a connected bot's stored activity changed | `publishActivities` (`ws/presence.ts`) | yes |
+| The socket that published the activities closed | `removeConnection` (`ws/handler.ts`), `activities: []` | yes |
 | `showActivity` turned off | `PATCH /api/users/@me` (`routes/users.ts`), `activities: []` | yes |
 | Connect | WS auth (`ws/handler.ts`) | no |
 | Disconnect after the grace period | `finalizeDisconnect` (`ws/handler.ts`), `offline` with `activities: []` | no (none left) |
@@ -200,7 +202,7 @@ The one targeted send is the friendship snapshot (`sendPresenceSnapshot`, below)
 
 ## Activity Lifecycle
 
-Activities are **ephemeral** — stored only in server memory (`ConnectionManager.userActivities: Map<string, Activity[]>`), never persisted to the database. The publishing socket/account owns the entry; disconnect or disabling activity sharing clears it. No remote server projects activities into this map.
+Activities are **ephemeral** — stored only in server memory (`ConnectionManager.userActivities: Map<string, Activity[]>`), never persisted to the database. The publishing socket owns the entry; its disconnect or disabling activity sharing clears it. A bot's stored activity (bots.md) is put into the map when the bot connects.
 
 ### Data Flow: Detection to Display
 
@@ -208,7 +210,7 @@ Activities are **ephemeral** — stored only in server memory (`ConnectionManage
 Desktop Process Scanner (15s poll)
   → IPC 'activities-detected' (list; 'activity-detected' for older web clients) → preload bridge
     → activityBridge.ts → activityStore.pushActivities()
-      → 5s debounce (500ms when an activity carries `playback`; an empty list is sent at once) → wsSendAll('activity_update')
+      → 5s debounce (500ms when an activity carries `playback`; an empty list is sent at once) → wsSend('activity_update')
         → Server validates, rate-limits (3s; removing a published activity is exempt)
           → Stores in ConnectionManager.userActivities
             → Sends 'presence_update' to the user's profile audience (see Presence Broadcast Scope)
@@ -221,8 +223,8 @@ Desktop Process Scanner (15s poll)
 
 | Map | Key | Value | Lifecycle |
 |-----|-----|-------|-----------|
-| `userActivities` | userId | `Activity[]` | Native account: set on validated `activity_update`, cleared on publisher disconnect or `showActivity=false` |
-| `userShowActivity` | userId | boolean | Cached from DB at auth, updated via REST `PATCH /users/me` |
+| `userActivities` | userId | `Activity[]` | Set on validated `activity_update`, cleared on publisher disconnect or `showActivity=false` |
+| `userShowActivity` | userId | boolean | Cached from DB at auth, updated via REST `PATCH /api/users/@me` |
 | `userStatuses` | userId | string | Cached from DB at auth, updated on `presence_update` |
 | `lastActivityUpdate` | userId | timestamp (ms) | Used for 3s rate limiting |
 | `activityObservedAt` | userId | timestamp (ms) | When the held `userActivities` were last set; `getUserActivities` advances every `playback.positionMs` by the time elapsed since (`projectActivityPlayback`, capped at `durationMs`), so a `ready` payload built later shows the current point, not the one last reported |
@@ -234,8 +236,8 @@ Two independent throttling mechanisms prevent activity spam:
 
 | Layer | Mechanism | Interval | Location |
 |-------|-----------|----------|----------|
-| Client | Debounce timer in `activityStore.pushActivities()` | 5 seconds | `activityStore.ts:72` |
-| Server | `checkActivityRateLimit()` — rejects if `< 3000ms` since last update | 3 seconds | `ws/handler.ts:349-355` |
+| Client | Debounce timer in `activityStore.pushActivities()` | 5 seconds (500 ms for media) | `activityStore.ts` |
+| Server | `checkActivityRateLimit()` — rejects if `< 3000ms` since last update | 3 seconds | `ws/handler.ts` |
 
 The client debounce is a trailing-edge timer: each new `pushActivities()` call resets the timer, and only the final state is sent. The delay is 5 seconds for games (a scan can briefly report one process with different metadata) and 500 ms (`MEDIA_ACTIVITY_PUSH_DELAY_MS`) when any activity carries `playback`, so a track change appears promptly. A call that leaves no effective activity (music paused, sharing off) cancels the timer and sends `activity_update` with `[]` immediately, bumping `pushSeq` so an icon upload in flight cannot send afterwards.
 
@@ -243,7 +245,7 @@ The server rate limit is a hard gate: updates arriving within 3s of the last acc
 
 ### Ready Payload — Initial Activity Snapshot
 
-On WebSocket auth, `buildReadyPayload()` constructs a `userActivities` map for visible native users: space members, DM members and **friends** (a friend may share neither a space nor a DM with the user). Keys are native account IDs, with no companion projected-identity map.
+On WebSocket auth, `buildReadyPayload()` constructs a `userActivities` map for visible native users: space members, DM members and **friends** (a friend may share neither a space nor a DM with the user). Keys are native account IDs.
 
 `snapshotActivities(live, customStatus)` (`ws/presenceEvent.ts`) picks each entry: the user's live activities, else a synthetic `custom` activity from `customStatus`. The friendship snapshot (below) uses the same function.
 
@@ -251,17 +253,15 @@ This synthetic injection only occurs in snapshots (ready, friendship), not in li
 
 ### Friendship Snapshot
 
-Presence events fire only on change, so a friend who was already in a game when the friendship formed would otherwise show no activity until it changed. When native request acceptance inserts the friendship, `exchangeFriendPresence(a, b)` (`ws/presence.ts`) provides a best-effort current snapshot without changing the transaction's success:
-
-1. sends each side's sessions a `presence_update` about the other with its current status and snapshot activities (`sendPresenceSnapshot`; an offline subject reports none);
+Presence events fire only on change, so a friend who was already in a game when the friendship formed would otherwise show no activity until it changed. When native request acceptance inserts the friendship, `exchangeFriendPresence(a, b)` (`ws/presence.ts`) provides a best-effort current snapshot without changing the transaction's success: it sends each side's sessions a `presence_update` about the other with its current status and snapshot activities (`sendPresenceSnapshot`; an offline subject reports none).
 
 ### Reconnect Re-Push
 
-After receiving a `ready` event, the client performs two re-push operations (`useWebSocket.ts:217-236`):
+After receiving a `ready` event, the client publishes its own activities again (`useWebSocket.ts`):
 
-1. **Electron re-query:** On desktop, calls the existing bridge's `getCurrentActivity()` and pushes the result. This handles sleep/wake scenarios where the process scanner did not fire a change event.
+1. **Desktop:** asks the bridge for the current list (`fetchCurrentActivities()`) and pushes it. This handles sleep/wake scenarios where the process scanner did not fire a change event.
 
-2. **Native re-push:** Republishes effective activities through the current socket, scoped to its account/session generation. There is no secondary connection fan-out.
+2. **Browser, or a desktop that detects nothing:** `republish()` sends what was, or a name-only manual game is, shown.
 
 ---
 
@@ -274,24 +274,25 @@ After receiving a `ready` event, the client performs two re-push operations (`us
 ### Toggle Flow
 
 1. User toggles in Privacy panel → `api.users.update({ showActivity: enabled })` (REST PATCH)
-2. Server persists `showActivity` to DB (`routes/users.ts:324`)
-3. Server updates `ConnectionManager.userShowActivity` cache (`routes/users.ts:357`)
+2. Server persists `showActivity` to DB (`routes/users.ts`)
+3. Server updates `ConnectionManager.userShowActivity` cache
 4. If toggled **off**, server immediately:
    - Clears `ConnectionManager.userActivities` for the user
    - Sends `presence_update` with `activities: []` to the user's profile audience (see Presence Broadcast Scope)
    - Sends same to user's own connections
-5. Client calls `activityStore.setShowActivity(enabled)` (`PrivacyPanel.tsx:73`)
+5. Client calls `activityStore.setShowActivity(enabled)` (`PrivacyPanel.tsx`)
 6. If toggled **off**, client immediately:
    - Cancels any pending debounce timer
-   - Sends `activity_update` with `activities: []` to all connected instances via `wsSendAll`
+   - Sends `activity_update` with `activities: []` via `wsSend`
    - Sets `myActivities` to `null`
+7. If toggled **on**, the client republishes its current activities
 
 ### Server-Side Guard
 
-When `showActivity` is false, the server silently drops incoming `activity_update` events (`ws/events.ts:505`):
+When `showActivity` is false, the server silently drops incoming `activity_update` events (`ws/events.ts`):
 
 ```typescript
-function handleActivityUpdate(event, userId) {
+function handleActivityUpdate(event, userId, ws) {
   if (!connectionManager.getUserShowActivity(userId)) return;
   // ...
 }
@@ -299,7 +300,7 @@ function handleActivityUpdate(event, userId) {
 
 ### Client-Side Guard
 
-`activityStore.pushActivities()` checks `showActivity` and returns early if false (`activityStore.ts:69`).
+`activityStore.pushActivities()` records what was detected, then returns without sending when `showActivity` is false.
 
 ---
 
@@ -309,9 +310,9 @@ This spec covers how detected activities enter the broadcast pipeline. The detec
 
 Detection combines three sources:
 
-1. **Process scanning** — a curated process-name dictionary (`games.json`, synced from the repo) plus local install metadata for Steam, Flatpak and GOG games, so any installed title is detectable even when unlisted. The dictionary wins on conflicts; sources fill the gaps. Polled every 15s.
-2. **Rich presence IPC pushes** — games speaking the rich presence IPC protocol (osu!lazer & co.) push rich activities to the desktop's IPC server: details, state, absolute timestamps and art. Applied immediately as an overlay over the scan result; the last push wins.
-3. **Media detection** (`mediaDetector/`, `desktop.md` → Media Detection) — what is actually playing, read from the OS media session (Windows SMTC, Linux MPRIS, macOS Spotify / Apple Music notifications). Yields one `listening` (or `watching`, for video) activity with `playback`, a canonical track `url` (`sanitizeTrackUrl`, an allow-list of music services) and the player name in `assets.smallText`. A *running* media player found by the process scan (`type: listening | watching` in `games.json`) is **not** an activity by itself: `main.ts` drops those and only media detection can publish one, so a player idling in the tray shows nothing. Sessions from this app itself are never reported (`isOwnAppSession`: our AppUserModelId + document title would otherwise surface any in-app audible element — e.g. while screen sharing — as "Backspace Fork" music), and remote camera tiles render muted since all voice audio flows through the Web Audio pipeline.
+1. **Process scanning** — a curated process-name dictionary (`games.json`, synced from the repo) plus local install metadata for Steam, Flatpak, GOG, Heroic, Bottles and Lutris games, so any installed title is detectable even when unlisted. The dictionary wins on conflicts; sources fill the gaps. Polled every 15s.
+2. **Rich presence IPC pushes** — games speaking the rich presence IPC protocol (osu!lazer & co.) push rich activities to the desktop's IPC server: details, state, absolute timestamps and art. Applied immediately: the push stands in for the scanned game of the same name, or leads the list when the scan found none (`mergeActivities`); the last push wins.
+3. **Media detection** (`mediaDetector/`, `desktop.md` → Media Detection) — what is actually playing, read from the OS media session (Windows SMTC, Linux MPRIS, macOS Spotify / Apple Music notifications). Yields one `listening` (or `watching`, for video) activity with `playback`, a canonical track `url` (`sanitizeTrackUrl`, an allow-list of music services) and the player name in `assets.smallText`. A *running* media player found by the process scan (`type: listening | watching` in `games.json`) is **not** an activity by itself: `main.ts` drops those and only media detection can publish one, so a player idling in the tray shows nothing. Sessions from this app itself are never reported (`isOwnAppSession`, by our AppUserModelId: any in-app audible element — e.g. while screen sharing — would otherwise surface as "Veyvox" music), and remote camera tiles render muted since all voice audio flows through the Web Audio pipeline.
 
 The effective list sent to the renderer is process activities (minus listening/watching) followed by the media activity, so games keep their place at the front.
 
@@ -323,31 +324,31 @@ The player has a say over the games shown as playing (Settings → Privacy, unde
 
 - **Created manually.** A list of games rich presence missed (at most 30). On the desktop an entry is tied to a running program: the player picks one from `list-running-programs` (their own non-system processes; a Wine program under its Windows name) and names the game. The renderer hands the tied entries `[{ name, process }]` to the detector (`set-manual-game-bindings`, in memory; `initActivityBridge` and every change resend them; a desktop from before the list gets the first one through `set-manual-game-binding`), and the detector reports each game, with its own start time and icon lookup, only while a process matching `process` runs: `detectActivitiesWithInfo` lists them first and claims every process they match, so the dictionary and the stores do not list the same game again. An entry without a program (a browser sees no processes) is added by this client and shown until removed. A previous single manual game is migrated into the list on load. A listed game can be renamed (`renameManualGame`): the program stays, the hidden and order keys follow the new name, and the desktop gets the new bindings; a blank, unchanged or already used name is refused.
 - **Hide.** A game can be hidden by name key: still detected (it stays in the settings list so it can be shown again), never sent.
-- **Order.** The player's priority order of games, by name key (↑/↓ buttons or dragging a row by its left handle in settings (the row is the drag source, as in `RoleOrderList`, and only a press on the handle arms it; while dragging, the window's `dragover`/`drop` pick the row nearest to the pointer's height, so a game can be pulled just up or down without aiming at a row); HTML5 drag-and-drop does not work on touch screens, where the buttons remain). Games the order does not list come after the listed ones. The first game sent is what the member and friend lists and the profile popout lead with. The full profile (`ProfileGamesList`) lists every game with its icon (`assets.largeImage`, http(s) only), time and details. A game without an icon, or whose icon failed to load, gets a drawn placeholder so the names stay aligned; it is never cached or uploaded, and the lookup is tried again on the next launch (misses live in memory only).
+- **Order.** The player's priority order of games, by name key (↑/↓ buttons or dragging a row by its left handle in settings (the row is the drag source, as in `RoleOrderList`, and only a press on the handle arms it; while dragging, the window's `dragover`/`drop` pick the row nearest to the pointer's height, so a game can be pulled just up or down without aiming at a row); HTML5 drag-and-drop does not work on touch screens, where the buttons remain). Games the order does not list come after the listed ones. The first game sent is what the member and friend lists and the profile lead with. The profile popout and the full profile (`ProfileActivities`) show every game with its icon (`assets.largeImage`, http(s) only), time and details. A game without an icon, or whose icon failed to load, gets a drawn placeholder; it is never cached or uploaded, and the lookup is tried again on the next launch (misses live in memory only).
 - **Rename.** A detected game can be shown under another name, remembered by detected name (case-insensitive, at most 200, oldest dropped). Applies to `playing` activities only.
 
-Order in `pushActivities`: detected → manual games → hidden-game removal → player ordering → five-game cap → icon lookup by detected name → renames → send. Hidden/reordered games match detected names, never renamed labels. Overrides stay in profile-local `backspace_game_overrides`, cleared on sign-in/out; the native server sees ordinary `playing` activities with no wire change.
+Order in `pushActivities`: detected → manual games → hidden-game removal → player ordering → five-game cap → icon lookup by detected name → renames → send. Hidden/reordered games match detected names, never renamed labels. Overrides stay in this client's `backspace_game_overrides`, cleared on sign-in/out.
 
 ### Game icons
 
-The activity card shows an icon for the detected game. Icons never come from a third-party art service: the desktop extracts them from the player's own machine — Steam's `appcache/librarycache` (by app id), Flatpak's exported hicolor icons, GOG's `support/icon.png`, an AppImage mount's `.DirIcon` (the pushing process's `/proc/<pid>/exe` leads there), and `.desktop` entries resolved through the hicolor theme directories (`gameIcons.ts`). A game installed through Lutris or Bottles may have an icon its launcher keeps (`lutris_<slug>.png`, the bottle's `icons/<name>.png`). A game running under Wine (Sleepy Launcher, Bottles, Heroic, Proton without a Steam icon) has none of these, so the icon is read out of its own `.exe`: the detector passes the Windows program names and the process's working directory, `gameIcons.ts` finds the file there (exact name, then ignoring case) and `peIcon.ts` reads its `RT_GROUP_ICON` / `RT_ICON` resources (the largest image under the size limit; PNG frames as stored, DIB frames converted to PNG). The PE parser reads bounded ranges, never trusts offsets, and answers null on anything malformed. A game the dictionary matched, or one the player typed, is looked up in the Steam, Flatpak and GOG indexes too — by its running executable, then by a display name equal to the store's, ignoring case — so a dictionary entry for a Steam game still gets its library-cache icon. The icon is warmed in the background when a game is matched, and the renderer picks it up through the `get-game-icon` IPC, uploads it to the user's own instance (`POST /api/game-icons`, uploads.md §15) and caches the instance URL by game name, so every later activity for that game carries the URL without another upload. The protocol's Discord asset keys are dropped at normalization; only http(s) art a game pushes as a full URL passes through.
+The activity card shows an icon for the detected game. Icons never come from a third-party art service: the desktop extracts them from the player's own machine — Steam's `appcache/librarycache` (by app id), Flatpak's exported hicolor icons, GOG's `support/icon.png`, an AppImage mount's `.DirIcon` (the pushing process's `/proc/<pid>/exe` leads there), and `.desktop` entries resolved through the hicolor theme directories (`gameIcons.ts`). A game installed through Lutris or Bottles may have an icon its launcher keeps (`lutris_<slug>.png`, the bottle's `icons/<name>.png`). A game running under Wine (Sleepy Launcher, Bottles, Heroic, Proton without a Steam icon) has none of these, so the icon is read out of its own `.exe`: the detector passes the Windows program names and the process's working directory, `gameIcons.ts` finds the file there (exact name, then ignoring case) and `peIcon.ts` reads its `RT_GROUP_ICON` / `RT_ICON` resources (the largest image under the size limit; PNG frames as stored, DIB frames converted to PNG). The PE parser reads bounded ranges, never trusts offsets, and answers null on anything malformed. A game the dictionary matched, or one the player typed, is looked up in the Steam, Flatpak, GOG and launcher (Heroic, Bottles, Lutris) indexes too — by its running executable, then by a display name equal to the store's, ignoring case — so a dictionary entry for a Steam game still gets its library-cache icon. The icon is warmed in the background when a game is matched, and the renderer picks it up through the `get-game-icon` IPC, uploads it to the server (`POST /api/game-icons`, uploads.md §15) and caches the returned URL by game name, so later activities for that game carry the URL without another upload; an icon still in use is uploaded again after 30 days, because the server drops one nobody uploaded for a year. The protocol's Discord asset keys are dropped at normalization; only http(s) art a game pushes as a full URL passes through.
 
-The extractor reads only regular files of at most 512 KiB (a `stat` first, then a read bounded to that size; the same limit as the server's `MAX_GAME_ICON_BYTES`) and never the game's own executable. A `.desktop` entry is matched when its `Exec=` runs the same program as the game's executable (`execProgramName`: `env` and its assignments skipped, directory dropped, compared whole) or its `Name=` equals the game's display name. A host program (java, wine, python, mono, sh, steam, ...) never matches by `Exec=`, since every game it hosts has that executable name: such a game matches by name only. The store clears the push in flight when sharing is switched off (`pushSeq`), so an icon upload that was running cannot send the activity afterwards.
+The extractor reads only regular files of at most 512 KiB (a `stat` first, then a read bounded to that size; the same limit as the server's `MAX_GAME_ICON_BYTES`); of a Windows `.exe` only the bounded resource ranges above. A `.desktop` entry is matched when its `Exec=` runs the same program as the game's executable (`execProgramName`: `env` and its assignments skipped, directory dropped, compared whole) or its `Name=` equals the game's display name. A host program (java, wine, python, mono, sh, steam, ...) never matches by `Exec=`, since every game it hosts has that executable name: such a game matches by name only. The store clears the push in flight when sharing is switched off (`pushSeq`), so an icon upload that was running cannot send the activity afterwards.
 
 ### Summary of Detection Interface
 
 | Component | Role |
 |-----------|------|
-| `activityDetector.ts:startActivityDetection(callback)` | Starts 15s polling loop; calls `callback` with the effective `Activity \| null` on change |
-| `activityDetector.ts:applyIpcActivity(push \| null)` | Overlays an IPC push immediately; `null` falls back to the scan |
-| `activityDetector.ts:nextScanActivity(matched, previous, now)` | The scan layer's activity per poll; returns `previous` while the same game runs, so `timestamps.start` (the elapsed clock) is stable |
+| `activityDetector.ts:startActivityDetection(onActivityChange, onActivitiesChange?)` | Starts 15s polling loop; on change calls the second callback with the effective list (`main.ts` uses only this one) and the first with its first entry |
+| `activityDetector.ts:applyIpcActivity(push \| null)` | Overlays an IPC push immediately; `null` clears it |
+| `activityDetector.ts:nextScanActivities(matched, previous, now)` | The scan layer's activities per poll; keeps each game's previous object while it runs, so `timestamps.start` (the elapsed clock) is stable |
 | `activityDetector.ts:resolveIpcGameName(pid)` | Display name for an unnamed push, from the dictionary via the pushing pid |
-| `activityDetector.ts:getCurrentActivity()` | Returns the effective `Activity \| null` (IPC push ?? scan, synchronous) |
+| `activityDetector.ts:getCurrentActivities()` | Returns the effective list (synchronous) |
 | `richPresenceIpc.ts:startRichPresenceIpcServer({ onActivity })` | Binds the ten protocol sockets and feeds pushes to `applyIpcActivity` |
 | `gameIcons.ts:warmGameIcon(target)` / `warmGameIconForIpc(name, pid)` | Extract the detected game's icon locally in the background (Steam cache, Flatpak, GOG, AppImage, .desktop) and cache it by game name |
 | `gameIcons.ts:resolveGameIcon(name)` | The icon for a game name, served to the renderer over the `get-game-icon` IPC; waits for a lookup in flight and starts one for a name nothing warmed |
-| `main.ts` → renderer → `POST /api/game-icons` | The renderer uploads the extracted bytes to the user's own instance and attaches the returned URL to the activity's `assets.largeImage` (cached per game name) |
-| `main.ts` | Starts detection and the IPC server on app ready; forwards changes via IPC `activities-detected` (the full list) and `activity-detected` (the first activity, only when it changes, for web clients that predate the list); registers `get-current-activity` and `get-current-activities`; stops both in `before-quit` |
+| `main.ts` → renderer → `POST /api/game-icons` | The renderer uploads the extracted bytes to the server and attaches the returned URL to the activity's `assets.largeImage` (cached per game name) |
+| `main.ts` | Starts detection and the IPC server on app ready; forwards changes via IPC `activities-detected` (the full list) and `activity-detected` (the first activity, for web clients that predate the list); registers `get-current-activity` and `get-current-activities`; stops both in `before-quit` |
 | `preload.ts` | Exposes `onActivitiesDetected` / `getCurrentActivities` and, for older web clients, `onActivityDetected` / `getCurrentActivity` to renderer |
 
 ### Bridge to Activity Store
@@ -357,9 +358,9 @@ The extractor reads only regular files of at most 512 KiB (a `stat` first, then 
 1. Calls `initActivityBridge()` → subscribes to `window.backspace.onActivitiesDetected` when the desktop has it, otherwise to `onActivityDetected` (never both: a new desktop would push the same state twice)
 2. On change: calls `pushActivities(list)`; an older desktop's single activity becomes a one-item list, null becomes `[]` (`toActivityList`)
 3. On init: also queries `getCurrentActivities()` (or `getCurrentActivity()`) for immediate state; the reconnect re-push in `useWebSocket` uses the same `fetchCurrentActivities()`
-
-Several games at once travel as several `playing` activities (the server accepts up to five). Wine programs no detected game owns are offered in settings (`get-unknown-wine-programs`, "Add to my games" adds that program to the manual list with one click). The member and friend lists show the first game and "+N" for the others, text only. The profile popout shows the first game with "+N", and the full profile (About tab, "Playing now") lists every game as a row with its own running time.
 4. Cleanup: `teardownActivityBridge()` removes the IPC listener
+
+Several games at once travel as several `playing` activities (the server accepts up to five). Wine programs no detected game owns are offered in settings (`get-unknown-wine-programs`, "Add to my games" adds that program to the manual list with one click). The member and friend lists show the first game and "+N" for the others, text only. The profile popout and the full profile's About tab show every game as a card with its own running time (`ProfileActivities`).
 
 ---
 
@@ -369,9 +370,7 @@ Several games at once travel as several `playing` activities (the server accepts
 
 ```typescript
 interface ActivityState {
-  userActivities: Map<string, Activity[]>;  // All users' activities, keyed by userKey (never a raw row id)
-  activityWriters: Map<string, string>;     // userKey → origin whose delivery set that entry last
-  originRows: Map<string, Map<string, PresenceSubject>>; // origin → (row id → subject), older servers' ready rows only
+  userActivities: Map<string, Activity[]>;  // All users' activities, keyed by native user ID
   showActivity: boolean;                     // Current user's visibility preference
   myActivities: Activity[] | null;           // Current user's own activities as sent: manual game and renames applied
   detectedActivities: Activity[];            // What the machine detected, before the player's own choices
@@ -386,13 +385,13 @@ interface ActivityState {
 
 | Method | Behavior |
 |--------|----------|
-| `setUserActivities(subject, origin, activities)` | Updates the entry at `userKey(subject, origin)` and records `origin` as its writer; deletes both if empty array |
-| `clearUserActivities(subject, origin)` | Removes that entry and its writer |
-| `initActivities(entries, origin, coveredRows?)` | A `ready` is the origin's snapshot: removes the entries whose writer is `origin`, then sets the snapshot's entries (`readyActivityEntries`) with `origin` as writer. Entries another origin set last are left to that origin. A current server's snapshot covers everyone it reports on (space and DM members and friends), so all its entries are replaced (`coveredRows` null). An older server's covered only the space and DM members its `ready` lists (`readyRowIndex`, passed as `coveredRows`), so only those rows' entries are replaced; a friend it reports on only live keeps what it last reported |
-| `setOriginRows(origin, rows)` | Keeps the rows an older server's `ready` listed (`readyRowIndex`), or drops them (`null`, a current server) |
-| `setShowActivity(show)` | Sets flag; if `false`: cancels debounce, sends empty `activity_update` via `wsSendAll`, clears `myActivities` |
-| `pushActivities(activities)` | Records `activities` as `detectedActivities`; guards on `showActivity`; sets `myActivities` (manual game and renames applied) immediately; starts/resets 5s debounce timer; on fire: sends `activity_update` via `wsSendAll` |
+| `setUserActivities(userId, activities)` | Replaces the user's entry, media re-anchored to this clock; deletes it if empty array |
+| `clearUserActivities(userId)` | Removes that entry |
+| `initActivities(entries)` | Replaces the whole map with the `ready` snapshot |
+| `setShowActivity(show)` | Sets flag; if `false`: cancels debounce, sends empty `activity_update` via `wsSend`, clears `myActivities`; if `true`: `republish()` |
+| `pushActivities(activities)` | Records `activities` as `detectedActivities`; guards on `showActivity`; sets `myActivities` (manual game and renames applied) immediately; starts/resets the debounce timer (5s, 500 ms with media); on fire: sends `activity_update` via `wsSend` |
 | `addManualGame(name, process?)` / `removeManualGame(name)` | Edit the manual list (sanitized, replaced by name), persist, resend the desktop bindings, republish |
+| `renameManualGame(from, to)` | Renames a manual game; its program, place and hidden state follow |
 | `setGameHidden(name, hidden)` / `setGameOrder(keys)` | Hide a game / set the priority order; persist, republish |
 | `setGameRename(detectedName, chosen \| null)` | Remembers the name to show for a detected game (null restores it), persists, republishes |
 | `republish()` | Pushes `detectedActivities` again when something is, or was, shown; used after a choice changes, when sharing is switched on and on connect (a manual game stands even with nothing detected) |
@@ -400,16 +399,15 @@ interface ActivityState {
 
 ### Keying
 
-Presence, activity and canonical user views are keyed by native account ID.
-The current socket's `presence_update` and `ready.userActivities` update those
-same keys in social/member/activity stores; readers use the same native ID.
-No hostname comparison, projected identity, per-origin roster fallback or
-old-server identity compatibility lookup remains. Session reset clears cached
-views and invalidates old asynchronous activity work.
+Presence, activity and user views are keyed by native account ID.
+The socket's `presence_update` and `ready.userActivities` update those
+same keys in the social, space and activity stores; components read with
+`activitiesFor(userActivities, userId)`. Session reset clears the map and
+invalidates icon uploads still running.
 
 ### Module-Level State
 
-The 5s debounce timer is stored as a module-level `let pushTimer` variable (not in Zustand state), ensuring it survives React re-renders but is properly cleared on `reset()` or `setShowActivity(false)`.
+The debounce timer is stored as a module-level `let pushTimer` variable (not in Zustand state), ensuring it survives React re-renders but is properly cleared on `reset()` or `setShowActivity(false)`.
 
 ---
 
@@ -417,36 +415,38 @@ The 5s debounce timer is stored as a module-level `let pushTimer` variable (not 
 
 ### ActivityCard (`ui/ActivityCard.tsx`)
 
-Renders the primary activity for a user. Used inside both `ActivityPanel` and `MemberSidebar`.
+Renders a user's activities in the two lines under their name. Used inside both `ActivityPanel` and `MemberSidebar`.
 
 **Props:** `{ activities: Activity[], fallbackCustomStatus?: string | null }`
 
 **Rendering logic:**
-1. Get primary activity via `getPrimaryActivity(activities)`
-2. If no primary and `fallbackCustomStatus` exists → render custom status as plain text
-3. If primary is `custom` → render `primary.name` as plain text
-4. If primary is rich (non-custom) → render `primary.name` + elapsed time (if `timestamps.start` set)
+1. A process activity (first `streaming`, else `playing`, else `watching`) and a `listening` one → two lines: the app name, and track · artist
+2. Only `listening` → track · artist, then the time left or elapsed (the player name when there is no time)
+3. Only a process activity → its name, "+N" for the other games, then the time left or elapsed
+4. Neither → the `custom` activity's text, else `fallbackCustomStatus`, as plain text
 
-**Art:** rendered by `ActivityArtwork`, which owns the load state of both images. An image that fails to load is dropped, a badge left without its large image is promoted to the full-size image, and with nothing left the frame is not rendered (no empty box). A failure is remembered per URL, so a new URL is tried.
+A row that loses its content collapses before it is removed: it expands and collapses with the `activity-card-expand` grid-rows transition (`0fr` → `1fr`, `globals.css`; opacity only under `prefers-reduced-motion`) and keeps a constant border width so the row does not jump.
+
+**Art** (`ActivityArtwork`, used by the profile cards) owns the load state of both images. An image that fails to load is dropped, a badge left without its large image is promoted to the full-size image, and with nothing left the placeholder is shown (no empty box). A failure is remembered per URL, so a new URL is tried.
 
 **Elapsed time format** (`formatElapsed`): `"Xh Ym"` if hours > 0, otherwise `"Xm"`.
 
-**Media rows.** A `listening` activity renders as a music card: artwork, title, artist, a progress bar from `timestamps.start/end` and, when `url` is set, an "Open" link. A shared `useNowTick` drives the clocks. The player name (`assets.smallText`) is shown through `formatPlayerName` (NetEase, QQ Music, KuGou, Kuwo, Spotify, Apple Music, Yandex Music, localized). The rich row of a member expands and collapses with the `activity-card-expand` grid-rows transition (`0fr` → `1fr`, `globals.css`; opacity only under `prefers-reduced-motion`) and keeps a constant border width so the row does not jump.
+A shared `useNowTick` drives the clocks. The player name (`assets.smallText`) is shown through `formatPlayerName` (NetEase, QQ Music, KuGou, Kuwo, Spotify, Apple Music, Yandex Music, localized).
 
 ### ProfileActivities (`ui/ProfileActivities.tsx`)
 
-The activity block at the top of the full profile's About tab and the profile popout, replacing the old "Playing now" list. It shows the custom status (unless the profile shows its own), then one card per non-custom activity ordered by `ACTIVITY_PRIORITY` (streaming, playing, watching, listening): music cards for `listening`, process cards headed "Playing a Game" / "Watching" / "Streaming" for the rest, each with its own timer, art and link. Art goes through `ActivityArtwork` (no empty box on a failed load) and `AppIcon` draws a placeholder per app type. Only `playing` activities get a game icon looked up and uploaded (`GAME_ICON_TYPES` in `activityStore`); media art comes from the player.
+The activity block at the top of the full profile's About tab and the profile popout. It shows the custom status (unless the profile shows its own), then one card per non-custom activity in its own order (streaming, playing, watching, listening; not the shared `ACTIVITY_PRIORITY`): music cards for `listening` (artwork, title, artist, a progress bar from `timestamps.start/end` and, when `url` is set, an "Open Track" link), process cards headed "Playing a Game" / "Watching" / "Streaming" for the rest, each with its own timer, art and link. The process cards' art goes through `ActivityArtwork`, and `AppIcon` draws a placeholder per app type. Only `playing` activities get a game icon looked up and uploaded (`GAME_ICON_TYPES` in `activityStore`); media art comes from the player.
 
 ### MediaSetupHint (`ui/MediaSetupHint.tsx`)
 
-A one-time Windows hint: NetEase Cloud Music is running with a track title in its window but has published no SMTC session, so nothing can be detected until its "Windows media controls" option is enabled. The desktop reports it over `get-media-setup-hint` / `media-setup-hint`; the hint is dismissible for the app run (`sessionStorage`) or permanently (`localStorage`, `backspace_netease_smtc_hint_dismissed`).
+A one-time Windows hint: NetEase Cloud Music is running with a track title in its window but has published no SMTC session, so nothing can be detected until its "Windows media controls" option is enabled. The desktop reports it over `get-media-setup-hint` / `media-setup-hint`; the hint is shown once per app run (`sessionStorage`) or permanently (`localStorage`, `backspace_netease_smtc_hint_dismissed`).
 
 ### Helper Functions (exported from `ActivityCard.tsx`)
 
 | Function | Returns | Purpose |
 |----------|---------|---------|
 | `getActivityAccentClass(type)` | Tailwind border class | Left-border accent color for glass pill rows |
-| `hasRichActivity(activities)` | boolean | True if primary activity is non-custom |
+| `hasRichActivity(activities)` | boolean | True if any activity is non-custom |
 
 ### Accent Colors by Activity Type
 
@@ -468,7 +468,7 @@ Both `ActivityPanel` and `MemberSidebar` use the same row rendering logic:
 
 ## ActivityPanel (`layout/ActivityPanel.tsx`)
 
-Displayed in the DM home view (right sidebar, 240px wide). Shows friends grouped by activity status.
+Displayed in the DM home view (right sidebar, 240px wide by default, resizable by its left border). Shows friends grouped by activity status.
 
 ### Friend Categorization
 
@@ -477,12 +477,12 @@ Friends are sorted into three groups using `useMemo`:
 | Group | Criteria | Display |
 |-------|----------|---------|
 | `activeFriends` | Not offline AND primary activity is non-custom | Shown first, no header |
-| `onlineFriends` | Not offline AND (no primary OR primary is custom) | Header: "ONLINE -- {count}" |
-| `offlineFriends` | Status is `offline` | Header: "OFFLINE -- {count}" |
+| `onlineFriends` | Not offline AND (no primary OR primary is custom) | Header: "Online — {count}" (shown in capitals) |
+| `offlineFriends` | Status is `offline` | Header: "Offline — {count}" (shown in capitals) |
 
 ### User ID Resolution
 
-Activities are read with `activitiesFor(userActivities, friend, friend._instanceOrigin)`; see "Keying" under `activityStore`.
+Activities are read with `activitiesFor(userActivities, friend.id)`; see "Keying" under `activityStore`.
 
 ### Empty State
 
@@ -492,15 +492,15 @@ When all three groups are empty, displays: "It's quiet for now..." with explanat
 
 ## MemberSidebar (`layout/MemberSidebar.tsx`)
 
-Displayed in space views (right sidebar, 240px wide). Shows space members grouped by role, with activity display.
+Displayed in space views (right sidebar, the same resizable width). Shows space members grouped by role, with activity display.
 
 ### Activity Integration
 
-Activities are read with `activitiesFor(userActivities, member.user, spaceOrigin)` (the space's `_instanceOrigin`); see "Keying". Each member row renders an `ActivityCard` with `fallbackCustomStatus` from `member.user.customStatus`. Offline members do not display activities.
+Activities are read with `activitiesFor(userActivities, member.userId)`; see "Keying". Each member row renders an `ActivityCard` with `fallbackCustomStatus` from `member.user.customStatus`. Offline members do not display activities.
 
 ### Role Grouping
 
-Members are grouped by highest-positioned role (see `getMemberGroup`). The owner always sorts first. Activity display is orthogonal to role grouping.
+Online members are grouped by their highest role shown apart (`groupMembers` in `utils/memberGroups.ts`); the owner comes first unless the space's owner display lists them with everyone else. Offline members form one list. Activity display is orthogonal to role grouping.
 
 ---
 
@@ -513,15 +513,15 @@ See websocket.md for full wire format. Summary of activity-related events:
 | Event | Fields | Notes |
 |-------|--------|-------|
 | `presence_update` | `status: 'online' \| 'idle' \| 'dnd'` | Persisted as the chosen status (`applyChosenStatus`) |
-| `activity_update` | `activities: Activity[]` | Rate-limited 3s server-side (an update that removes a published activity is exempt); rejected if `showActivity=false` |
+| `activity_update` | `activities: Activity[]` | Rate-limited 3s server-side (an update that removes a published activity is exempt); silently dropped if `showActivity=false` |
 
 ### Server to Client
 
 | Event | Fields | Scope |
 |-------|--------|-------|
-| `presence_update` | `userId, status, activities?` | Friends + DM co-members + space co-members + self |
+| `presence_update` | `userId, status, activities?` | Friends + DM co-members + space co-members; self as in Presence Broadcast Scope |
 
-Note: `activities` absent means unchanged; an empty array clears. Every emitter builds native account events with `presenceUpdateFor`/`presenceUpdateEvent` (`ws/presenceEvent.ts`). Both status and activity changes result in outbound `presence_update` events to authorized clients.
+Note: `activities` absent means unchanged; an empty array clears. Every emitter builds the event with `presenceUpdateFor`/`presenceUpdateEvent` (`ws/presenceEvent.ts`). Both status and activity changes result in outbound `presence_update` events to authorized clients.
 
 ### Ready Payload
 

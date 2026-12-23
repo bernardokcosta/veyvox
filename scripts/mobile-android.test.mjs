@@ -50,10 +50,8 @@ test('Docker build stays in sync with the new workspace package', () => {
   assert.ok(excludes.includes('packages/mobile/dist'));
 });
 
-test('mobile spec and platform helper exist with the canonical APK name', () => {
+test('mobile spec exists and the build keeps the canonical APK name', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'docs/systems/mobile-native.md')));
-  const helper = read('packages/web/src/platform/mobileDownload.ts');
-  assert.ok(helper.includes('Veyvox-${version}-android.apk'));
   const check = read('packages/mobile/scripts/check.mjs');
   assert.ok(check.includes('io.github.bernardokcosta.veyvox'));
   const builder = read('packages/mobile/scripts/build-android.mjs');

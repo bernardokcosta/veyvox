@@ -3,8 +3,7 @@
 The native server graph is implemented in `routes/social.ts`, using existing local
 `users`, `friends` and `friend_requests` rows. All endpoints authenticate. There
 are no remote lookups, account provisioning, pair clocks, queueing or peer calls.
-The client uses the current server's native graph. Whole-application acceptance
-of the coordinated retirement remains a separate validation gate.
+The client uses the current server's native graph.
 
 ## Requests and friendships
 

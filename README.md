@@ -25,7 +25,7 @@ listed in the published releases.
 **Want to join a community?** You do not need to run a server:
 
 1. Ask your community for its instance address, such as `https://chat.example.com`.
-2. Open it in your browser, or download a desktop build from [Releases](https://github.com/bernardokcosta/veyvox/releases).
+2. Open it in your browser, or download a desktop or Android build from [Releases](https://github.com/bernardokcosta/veyvox/releases).
 3. Sign in or register according to that instance's registration policy, then use its invitations to join spaces.
 
 **Want to host your own instance?** Follow [Installation](#installation).
@@ -36,9 +36,9 @@ listed in the published releases.
 - **Chat and organization:** spaces, channels, roles and permission overrides; Markdown, replies, reactions, attachments, search and unread indicators.
 - **Private conversations:** friends, direct messages and group DMs; optional voice/video calls.
 - **Voice, video and screen sharing:** optional LiveKit integration, quality controls, per-person/per-stream volume, push-to-talk and noise suppression. Availability depends on your server, OS, browser and hardware.
-- **Minigames and soundboard:** play minigames such as Juno in space voice channels and use personal sound shortcuts.
+- **Minigames and soundboard:** play plugin minigames such as Juno in space voice channels and use personal sound shortcuts.
 - **25 interface languages:** automatic system-language selection or an explicit choice, including Brazilian Portuguese and Arabic RTL.
-- **Web, desktop and mobile:** responsive web client, Electron desktop app and installable mobile PWA.
+- **Web, desktop and mobile:** responsive web client, Electron desktop app, Android app and installable mobile PWA.
 - **Operator tools:** registration/moderation controls, SQLite snapshots, backup/restore tooling and source-version information.
 
 ## Desktop app
@@ -60,12 +60,17 @@ and the [local Flatpak build guide](flatpak/README.md).
 
 ## Mobile
 
-Open your instance in a phone browser and use **Add to Home Screen / Install**
-where supported. The PWA has a touch-oriented interface and an offline outgoing
-message queue. The [native Rust Android preview](docs/systems/mobile-native.md)
-is built as `Veyvox-<version>-android.apk` and downloadable from a successful
-CI run's `android-apk` artifact. It does not yet support voice or video media.
-See also the [responsive web shell](docs/systems/mobile-ui.md).
+**Android:** download `Veyvox-<version>-android.apk` from the same
+[Releases](https://github.com/bernardokcosta/veyvox/releases) page. The
+[Android app](docs/systems/mobile-native.md) opens your instance in the system
+WebView on Android 9 or newer, with chat, voice and video calls and the camera;
+screen sharing needs Android 10. Calls need an HTTPS instance. There is no push
+service: notifications arrive while Android keeps the app running.
+
+**iPhone and other phones:** open your instance in the browser and use
+**Add to Home Screen / Install** where supported. The PWA has a touch-oriented
+interface and an offline outgoing message queue. See also the
+[responsive web shell](docs/systems/mobile-ui.md).
 
 ## Installation
 
@@ -163,16 +168,16 @@ pnpm gen-icons
 ```
 
 The strict TypeScript monorepo uses React 19/Vite/Tailwind/Zustand on the web,
-Fastify 5/Drizzle/SQLite on the server, and Electron 45 on desktop. Workspace
-packages use `@veyvox/*`. Read [AGENTS.md](AGENTS.md) and the relevant
+Fastify 5/Drizzle/SQLite on the server, and Electron 45 on desktop; the Android
+app is a small Java WebView shell. Workspace packages use `@veyvox/*`. Read [AGENTS.md](AGENTS.md) and the relevant
 [subsystem specification](docs/systems/) before changing behavior. No production
 deployment is implied by local development commands.
 
 ## Privacy and security
 
 Self-hosting gives your operator control over instance data, not automatic
-end-to-end encryption. This release does **not** claim E2EE: trust your operator
-and the instances/peers you connect to. Instance-side diagnostics and moderation
+end-to-end encryption. This release does **not** claim E2EE: trust the
+operator of the instance you connect to. Instance-side diagnostics and moderation
 records have the limits described in [diagnostics](docs/systems/diagnostics.md).
 Optional update checks, embeds, activity resources and integrations may contact
 their respective services; do not assume all operations stay offline.

@@ -208,7 +208,7 @@ export interface VoiceState {
   setVoiceJoinConfirmEnabled: (enabled: boolean) => void;
   voiceJoinClickDelayMs: number;             // double-click window, VOICE_JOIN_CLICK_DELAY_{MIN,MAX}_MS, default 250
   setVoiceJoinClickDelayMs: (ms: number) => void;
-  streamAttenuationEnabled: boolean;        // global toggle, default true
+  streamAttenuationEnabled: boolean;        // global toggle, default false
   streamAttenuationStrength: number;        // 0-100, default 50
   setStreamVolume: (userId: string, volume: number) => void;
   setStreamMute: (userId: string, muted: boolean) => void;

@@ -27,7 +27,6 @@ chroma filtering is applied, and neither V is redrawn or eroded.
 The cleaned symbol is cropped to its alpha bounds. UI/tray silhouettes reuse that
 alpha with flat lavender `#7c6cf6`, white or black; colored standalone/maskable
 outputs retain source RGB. These outputs are PNGs, not falsely labeled vectors.
-Historical Backspace SVGs/design archives are not generator inputs.
 
 The maintainer also requested removal of the app tile's black exterior corners.
 `cleanAppIcon` clears alpha only for four-connected, edge-reachable pixels with

@@ -39,7 +39,7 @@ page, preserving independent app/server versions.
 
 POSTs go only to the current serving origin's `/api/diagnostics`, without cookies,
 bearer tokens or redirect following. Do not record usernames, message text,
-media, authorization, URLs/queries/fragments, peer domains, device names or local
+media, authorization, URLs/queries/fragments, domains, device names or local
 paths. Routes replace non-vocabulary segments with `:id`. Error frames contain
 only source/bundle basenames and line/column numbers, not messages or arguments.
 Client reports are untrusted operational hints, never authentication or audit

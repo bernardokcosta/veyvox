@@ -11,12 +11,12 @@ The chat message list (`packages/web/src/components/chat/MessageList.tsx`) is re
 | `packages/web/src/stores/chatStore.ts` | `messages`, `hasMore`, `loadStates` (per channel: waiting for an unknown channel, loading, or failed with its error), `scrollPositions` (saved anchors, in memory, session-scoped), `readStates`, `detachedChannels` (detached windows and the live messages held for each), `presentReturns`; `loadMoreMessages` and `loadNewerMessages` page backward and forward. |
 | `packages/web/src/components/chat/messageJumpContext.ts` | `MessageJumpContext` / `useMessageJump()`: the list's jump handle for its rows. |
 | `packages/web/src/components/chat/embeds/*.tsx` | Embed renderers — must obey the dimension reservation contract below. |
-| `packages/web/src/components/chat/AttachmentRenderer.tsx` | Reference for the dimension reservation pattern (`AttachmentRenderer.tsx:81-100`). |
+| `packages/web/src/components/chat/AttachmentRenderer.tsx` | Reference for the dimension reservation pattern (`aspectRatio` from the attachment's own `width` and `height`). |
 | `packages/web/src/components/chat/EphemeralReplyRow.tsx` | A bot's answer only the signed-in person sees (`stores/ephemeralReplyStore.ts`): drawn after the last row it is not older than, outside `interleavedMessages`, so it takes no part in anchors, unread or paging; in a detached window one newer than the last row is not drawn. The row after it starts a new group. See bots.md, "Answering". |
 
 ## Bottom clearance — `--composer-clearance`
 
-The MessageList content's `paddingBottom` is dynamic — it reads the CSS variable `var(--composer-clearance, 80px)` written to the chat region's wrapper element by `MessageInput` via a `ResizeObserver`. The variable's value is `composer.height + composer.bottom-offset + 12 px` so the last message always lands 12 px above the composer's top edge regardless of (a) composer height (reply banner, staged-attachment tile row, multi-line autosize), (b) the composer's own `bottom` style (desktop 12 px / mobile-keyboard-closed `env(safe-area-inset-bottom) + 6` / mobile-keyboard-open 0).
+The MessageList content's `paddingBottom` is dynamic — it reads the CSS variable `var(--composer-clearance, 80px)` written to the chat region's wrapper element by `MessageInput` via a `ResizeObserver`. The variable's value is `composer.height + composer.bottom-offset + 12 px` so the last message always lands 12 px above the composer's top edge regardless of (a) composer height (reply banner, staged-attachment tile row, multi-line autosize), (b) the composer's own `bottom` style (desktop 12 px / mobile-keyboard-closed `env(safe-area-inset-bottom) + 6` / mobile-keyboard-open 0 / 4 px with the composer focused in an iOS PWA).
 
 The 80 px fallback is sized for the desktop case during the brief mount window before the first measurement — it matches the previous static `pb-20`.
 
@@ -74,7 +74,7 @@ The open target is resolved when the channel opens, from a snapshot of `readStat
 
 The first unread row (never the user's own message, nor a passive system row: a poke or a pin notice) is held 64 px (`UNREAD_ROW_OFFSET_PX`) below the viewport top, with a divider above it (`UnreadDivider`: a pastel rose rule and a "New" pill, `role="separator"` named `chat:list.unread.divider`; when the first unread message also starts a new day, the date sits inside the same rule instead of a second divider, and the separator is named `chat:list.unread.dividerWithDate`, which interpolates the date). The workbench `dev-message-list.html` renders these states. If everything unread fits on screen the view is at the bottom anyway, so the anchor becomes the bottom: the list keeps following and the channel is marked read. The divider is a snapshot for the visit; acking does not move it, Mark Unread on a message of the open channel moves it to the first unread message after that one.
 
-Read state, message IDs and history queries belong to the selected server/native session. No peer-origin lookup or alternate credential source participates.
+Read state, message IDs and history queries belong to the selected server/native session.
 
 ## Load state
 
@@ -100,7 +100,7 @@ The 5000px user-intent threshold matches the `nearBottom` band: distances larger
 
 ## Jump to message
 
-Every jump goes through one function, `jumpToMessage(messageId)` in `MessageList.tsx`, with an id on the channel's origin. Three entry points feed it:
+Every jump goes through one function, `jumpToMessage(messageId)` in `MessageList.tsx`. Three entry points feed it:
 
 - **Search results**: `MainContent` passes `jumpToMessageId`; an effect takes each request once (`handledJumpRequestRef`, so a parent that re-renders before clearing it, or passes a new `onJumpHandled` each render, does not start the load again), calls `onJumpHandled` and jumps.
 - **Reply previews**: `MessageList` provides `MessageJumpContext`; `Message.tsx` renders the preview as a `<button>` that calls it with `message.replyTo.id`. Outside a list (no context) the preview is inert. The preview holds no interactive content of its own: mentions in it render through `InlineMessageText` as `MentionBadge` with `interactive={false}` (same look, plain text, no profile click), so a click anywhere on the preview jumps.
@@ -109,9 +109,9 @@ Every jump goes through one function, `jumpToMessage(messageId)` in `MessageList
 Order of work:
 
 1. The target is in the cache and rendered: scroll and flash, done.
-2. Otherwise `chatStore.loadMessagesAround` loads the window around it on the channel's origin. It returns `'loaded' | 'not_found' | 'failed'`.
+2. Otherwise `chatStore.loadMessagesAround` loads the window around it. It returns `'loaded' | 'not_found' | 'failed'`.
 3. On `'loaded'`, two frames later the target is looked up again and scrolled to.
-4. Anything else leaves the view where it was and shows an info toast: `chat:list.jump.unavailable` (the message is gone, or the origin never had that id) or `chat:list.jump.failed`.
+4. Anything else leaves the view where it was and shows an info toast: `chat:list.jump.unavailable` (the message is gone) or `chat:list.jump.failed`.
 
 The scroll is `scrollIntoView({ behavior: 'smooth', block: 'center' })` under the `'message'` intent, and the row gets `.message-jump-highlight` (a 2 s primary-tint background fade, `message-jump-flash` in `globals.css`), removed on its own `animationend` and restartable when the same row is jumped to again. Keyboard focus moves to the row (`focusJumpTarget`: `tabindex="-1"` for as long as it holds focus, removed on blur, `focus({ preventScroll: true })` so the smooth scroll is not cut short), so the next Tab continues from the target rather than from a preview that may be off screen. It does so only if focus is still where it was when the jump started (or on `body`): a jump that waited on the network leaves alone a composer the user clicked into meanwhile. The row shows its ring only under `:focus-visible`, so a mouse-driven jump draws none. `jumpSeqRef` makes the newest request that moves the view on purpose (a jump, Jump to Present, a restore, opening at the first unread window) cancel an older one still waiting on its load, and the channel is re-checked after every await.
 
@@ -130,7 +130,7 @@ A jump that ends without scrolling takes the anchor from the layout (`deriveAnch
 - **Jump to Present** sets the bottom anchor and reloads the newest page (`loadMessages(channelId, true)`, which attaches the window), then pins to the bottom unless a newer jump started meanwhile. `loadMessages` resolves false when the page could not be loaded; Jump to Present then does not pin to the window's bottom (which is not the present), takes the anchor from the layout, and shows the info toast `chat:list.jump.presentFailed`. A non-detached channel keeps the plain smooth scroll.
 - **Returns to the present by itself** in two cases. `chatStore` replaces the window with the newest page and increments `presentReturns`; the open list sees the change with the new rows, takes the bottom anchor and cancels any jump or restore still loading.
   - A message sent from the window (`chatStore.sendMessage`, and the attachment path in `MessageInput`) will appear at the newest end, so `returnToPresent` loads it. The optimistic message is carried into the newest page until its own message arrives.
-  - An origin that predates forward paging ignores `after` and answers with its newest page, without `X-Backspace-Paging`. `loadNewerMessages` applies that page as the newest page; it is never spliced after the window.
+  - A server that predates forward paging ignores `after` and answers with its newest page, without `X-Backspace-Paging`. `loadNewerMessages` applies that page as the newest page; it is never spliced after the window.
 
 ## Position memory
 
@@ -160,7 +160,7 @@ A channel's cache holds 200 messages; a live message past that drops the oldest 
 
 ## Embed renderer contract
 
-Every renderer that contains an image, iframe, or video MUST reserve dimensions when they are known. The reference pattern is `AttachmentRenderer.tsx:81-100`. See `docs/systems/embeds.md` for the bidirectional server-and-client contract.
+Every renderer that contains an image, iframe, or video MUST reserve dimensions when they are known. The reference pattern is `AttachmentRenderer.tsx`. See `docs/systems/embeds.md` for the bidirectional server-and-client contract.
 
 When dimensions are not known (probe failed, no OG tags, non-image type), the renderer must rely on a structurally fixed layout (iframe with hardcoded height, fixed-size thumbnail) rather than a dimension-fallback wrapper. Fallback wrappers using a default `aspect-ratio` (e.g. 4/3) cause visible letterbox bars on content whose true ratio differs — that exact failure caused the revert in commit `0c84029`. The size and load handlers of the anchoring model absorb residual layout shift from un-reserved content.
 
@@ -170,16 +170,18 @@ Renderers known to satisfy the contract today:
 - `embeds/VideoEmbed.tsx` — fixed 16:9 reservation for both branches: `aspectRatio: '16/9'` for the direct-video container, `paddingBottom: 56.25%` for the provider-iframe container.
 - `embeds/RichEmbed.tsx` — explicit `height` from `getIframeHeight()`; fixed 80×80 thumbnail in collapsed state.
 - `embeds/GenericEmbed.tsx` — fixed 80×80 thumbnail.
+- `embeds/WebhookEmbed.tsx` — fixed 64×64 thumbnail; its large image does not reserve (see below).
 
 Renderers that do not reserve (they shift on load; see "Known limitations"):
 - Bare GIF URLs in `Message.tsx` — Tenor/Klipy URLs are not embed records, no dims.
+- The large image of a webhook card (`embeds/WebhookEmbed.tsx`) — the card carries no dims.
 - Markdown inline images in `MarkdownRenderer.tsx` — `![](url)` syntax carries no dims.
 
 ## Known limitations
 
-- Bare GIFs and markdown images shift on load. The ResizeObserver and load handlers re-apply the anchor, so the view stays on its anchor while they settle.
+- Bare GIFs, webhook card images and markdown images shift on load. The ResizeObserver and load handlers re-apply the anchor, so the view stays on its anchor while they settle.
 - The 150px at-bottom tolerance is generous — sending a new message while the user is reading the last few messages 100px up from the bottom yanks them down. This is intentional today; if changed, update this doc and the spec history.
-- A channel that stays unknown after every instance has delivered its `ready` (a stale DM URL) stays `waiting` and keeps the skeleton. A space channel URL is redirected by `AppLayout` once the space's channels load; nothing does that for a DM. `pendingMessageRehydrate` knows when every `ready` is in (`channelsSettled`) but keeps it to itself.
+- A channel that stays unknown after the server has delivered its `ready` (a stale DM URL) stays `waiting` and keeps the skeleton. A space channel URL is redirected by `AppLayout` once the space's channels load; nothing does that for a DM. `pendingMessageRehydrate` knows when the `ready` is in (`channelsSettled`) but keeps it to itself.
 - A user scroll in the same frame as a layout change is read as layout and re-anchored; the next scroll event moves the anchor.
 - The smooth scroll is kept deliberately for Jump to Present and started for new-message arrival, per UX call; a new message usually lands at once instead (see "Rows change" in the anchoring table). The 2026-04-27 fix (smooth-scroll intent + scrollend final pin) closes the residual above-bottom-landing race without removing the animation.
 

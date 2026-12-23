@@ -3,8 +3,8 @@
 Source files:
 - `packages/server/src/utils/csp.ts` - pure policy builder. Turns instance config into a directive map and a header string. No Fastify imports, no I/O.
 - `packages/server/src/routes/cspReport.ts` - the violation sink, plus the two content-type parsers browsers use to post reports.
-- `packages/server/src/index.ts` - CORS registration (line 65), helmet registration (line 104), the `onSend` hook that attaches the policy (line 132), and the sink registration (line 206).
-- `packages/server/src/routes/uploads.ts:49` - route-level CSP sandbox for user-uploaded files.
+- `packages/server/src/index.ts` - CORS registration, helmet registration, the `onSend` hook that attaches the policy, and the sink registration.
+- `packages/server/src/routes/uploads.ts`, `stickers.ts`, `gameIcons.ts` - route-level CSP sandbox for user-uploaded files, stickers and game icons.
 - `packages/server/src/routes/games.ts` - route-level explicit-origin CSP for sandboxed game plugin assets (`buildGameAssetCsp`).
 - `packages/web/index.html` - the static meta policy.
 - `Caddyfile` - the reverse proxy, which owns HSTS.
@@ -90,14 +90,14 @@ Each of these exists because a specific piece of code needs it. Removing one
 does not produce an error at the removal site. It produces a silently broken
 feature somewhere else, so the code is named here.
 
-**`worker-src 'self' blob:`** - `packages/web/src/hooks/useWebSocket.ts:78-90`.
-`createHeartbeatWorker()` builds a `Blob` of worker source and calls
-`new Worker(URL.createObjectURL(blob))`. That worker runs the 15 second
+**`worker-src 'self' blob:`** - `packages/web/src/hooks/useWebSocket.ts`.
+`startHeartbeat()` builds a `Blob` of worker source and starts a worker from its
+object URL. That worker runs the 15 second
 WebSocket keepalive. `worker-src` falls back to `script-src` when absent, and
 `script-src` has no `blob:`, so omitting this kills every connection's
 heartbeat with nothing but a console entry to show for it.
 
-**`script-src 'wasm-unsafe-eval'`** - `packages/web/src/audio/AudioManager.ts:399`.
+**`script-src 'wasm-unsafe-eval'`** - `packages/web/src/audio/AudioManager.ts`.
 `loadRnnoise({ url: rnnoiseWasmPath, simdUrl: rnnoiseWasmSimdPath })`
 instantiates the RNNoise WebAssembly module for noise suppression. Without the
 directive, noise suppression fails to initialise. `'wasm-unsafe-eval'` permits
@@ -110,8 +110,8 @@ Veyvox app to frame same-origin sandboxed game plugin frontends served from
 `/api/games/:gameId/v/:version/assets/*` ([games-platform.md](games-platform.md)).
 In addition, `packages/server/src/utils/embedClassifier.ts`
 produces `embedUrl` values on exactly three hosts:
-`https://www.youtube-nocookie.com` (line 73), `https://player.vimeo.com`
-(line 86) and `https://open.spotify.com` (line 100). `frame-src` falls back to
+`https://www.youtube-nocookie.com`, `https://player.vimeo.com` and
+`https://open.spotify.com`. `frame-src` falls back to
 `default-src`, which is `'self'`, so without this list the YouTube, Vimeo and
 Spotify embeds render as blank boxes. The list is exported as
 `EMBED_FRAME_ORIGINS` from `csp.ts` and a unit test asserts it matches
@@ -127,8 +127,8 @@ than its `script-src` namesake, which stays clean.
 
 ## 4. Route-level override
 
-`routes/uploads.ts:49` serves user-uploaded files under its own enforcing
-policy:
+`routes/uploads.ts` serves user-uploaded files under its own enforcing policy,
+and `routes/stickers.ts` and `routes/gameIcons.ts` use the same one:
 
 ```
 default-src 'none'; style-src 'unsafe-inline'; img-src 'self'
@@ -175,15 +175,15 @@ through `VeyvoxGameBridge` `postMessage`), `object-src 'none'`,
 
 | Header | Owner | Value | Note |
 |---|---|---|---|
-| `Content-Security-Policy` | app (`onSend` hook) | built at boot | Enforcing since 2026-09-03. See "Rollout". `routes/uploads.ts` and `routes/games.ts` set their own and the hook stands aside. |
+| `Content-Security-Policy` | app (`onSend` hook) | built at boot | Enforcing since 2026-09-03. See "Rollout". `routes/uploads.ts`, `routes/stickers.ts`, `routes/gameIcons.ts` and `routes/games.ts` set their own and the hook stands aside. |
 | `Reporting-Endpoints` | app (`onSend` hook) | `csp="/api/csp-report"` | Attached with the policy. |
 | `Cross-Origin-Resource-Policy` | app (helmet) | `cross-origin` | Deliberate. See below. |
 | `Cross-Origin-Opener-Policy` | app (helmet) | `same-origin` | |
 | `Cross-Origin-Embedder-Policy` | app (helmet) | not sent | Disabled. It would require CORP headers on every third-party image an embed pulls in, which this app does not control. |
 | `Referrer-Policy` | app (helmet) | `strict-origin-when-cross-origin` | |
 | `X-Content-Type-Options` | app (helmet) | `nosniff` | |
-| `X-Frame-Options` | app (helmet) | `DENY` | Belt and braces with `frame-ancestors 'none'`. |
-| `Origin-Agent-Cluster`, `X-DNS-Prefetch-Control`, `X-Download-Options`, `X-Permitted-Cross-Domain-Policies`, `X-XSS-Protection` | app (helmet) | helmet 11 defaults, unchanged | |
+| `X-Frame-Options` | app (helmet) | `DENY` | Belt and braces with `frame-ancestors 'none'`. Game assets send `SAMEORIGIN`. |
+| `Origin-Agent-Cluster`, `X-DNS-Prefetch-Control`, `X-Download-Options`, `X-Permitted-Cross-Domain-Policies`, `X-XSS-Protection` | app (helmet) | helmet 8 defaults, unchanged | |
 | `Strict-Transport-Security` | Caddy | `max-age=31536000; includeSubDomains` | The app never sends it. |
 | `Access-Control-*` | app (`@fastify/cors`) | see section 6 | |
 
@@ -218,14 +218,15 @@ This section exists because the posture looks wrong at a glance and is the part
 of this document most likely to be "corrected" by a reader who has not checked
 the code. Read all of it before changing `@fastify/cors` options.
 
-**What ships.** `index.ts:65` registers `@fastify/cors` with `origin: true`,
+**What ships.** `index.ts` registers `@fastify/cors` with `origin: true`,
 which reflects whatever `Origin` the request carried, including `null`.
 `credentials` is not set, so `Access-Control-Allow-Credentials` is never sent.
 `allowedHeaders` and `exposedHeaders` carry the `Tus-*` and `Upload-*` headers
 that a separately hosted native client needs on a cross-origin preflight.
 `exposedHeaders` also carries `X-Backspace-Paging`, the header a client on
 another origin reads to tell whether a message history request honoured
-`after` (api.md, "Message history paging").
+`after` (api.md, "Message history paging"), and the `Retry-After` and
+`X-RateLimit-*` headers.
 
 **Retained native-client access.** Server selection and separately hosted native
 clients can contact one selected server. No peer registry, linked-account signup,
@@ -239,7 +240,7 @@ no ambient credential to ride on:
 
 - No cookies. There is no cookie plugin, no `setCookie`, no session middleware. Every occurrence of the word "cookie" under `packages/server/src` is either `youtube-nocookie.com` or a comment explaining this posture.
 - No HTTP authentication.
-- Auth is a bearer token read from `localStorage` (`packages/web/src/stores/authStore.ts:42`) and attached explicitly by our own client (`packages/web/src/api/client.ts:348`). No `fetch` in the web package sets a `credentials` mode.
+- Auth is a bearer token read from `localStorage` (`packages/web/src/stores/authStore.ts`) and attached explicitly by our own client (`packages/web/src/api/client.ts`). No `fetch` in the web package asks for credentials; the few that set a `credentials` mode set `omit`.
 
 A cross-origin page cannot obtain that token and the browser will not attach it
 for the page. CORS does not replace authentication or permissions, and cannot
@@ -559,7 +560,8 @@ the file sandbox is identified by `default-src 'none'` and by the absence of
   Which provider origins are permitted is still carried by construction rather
   than observation, because both embed components are click-to-load
   (`RichEmbed.tsx`, `VideoEmbed.tsx`) and no page load creates an iframe on its
-  own. Those two are the only iframes in the client, both take their `src` from
+  own. The only other iframe in the client is the game host
+  (`GameIframeHost.tsx`), which `'self'` covers. Both embeds take their `src` from
   `embed.embedUrl`, and `utils/embedClassifier.ts` sets that field to exactly
   three values, which are exactly the three entries in `EMBED_FRAME_ORIGINS`. A
   unit test asserts that list matches `frame-src`. A fourth provider added to
@@ -619,9 +621,9 @@ It is defence in depth for the case where a response reaches a browser without
 the server's header, which is what happens when the SPA is served by something
 other than the Fastify static handler.
 
-**It enforces immediately.** There is no report-only form of a meta policy. So
-while the server policy blocks nothing today, these four directives do block,
-on every page load, in every deployment. Treat any change to this tag as a
+**It enforces immediately.** There is no report-only form of a meta policy. These
+four directives block on every page load, in every deployment, whatever header
+the server sends. Treat any change to this tag as a
 change to enforced behaviour and load the built page in a real browser before
 committing it.
 
@@ -629,7 +631,7 @@ committing it.
 apply, and a resource has to satisfy both. That is the whole reason this tag
 carries so little:
 
-- No `connect-src`, `img-src`, `media-src` or `frame-src`. They depend on operator config and on peers discovered at runtime. A meta tag cannot know them, and a stale copy here would silently block things the server policy allows.
+- No `connect-src`, `img-src`, `media-src` or `frame-src`. They depend on operator config and on server-owned lists. A meta tag cannot know them, and a stale copy here would silently block things the server policy allows.
 - No `frame-ancestors`, `report-uri` or `sandbox`. A meta policy ignores all three. Putting them here would read as protection that is not there.
 - No `child-src`. `frame-src` falls back to it, and the embed origins are server-owned config that must not appear in this file.
 
@@ -677,13 +679,15 @@ server renders different HTML.
 
 `request.ip` supplies early flood admission and anonymous/public quotas, so where
 it comes from is a security property, not a detail. The app runs Fastify
-with `trustProxy: config.trustedProxyHops`, a **count of trusted hops** that
-defaults to 1 and is set with the `TRUSTED_PROXY_HOPS` environment variable
+with `trustProxyFn(config.trustedProxyHops, config.trustedProxyAddresses)`
+(`utils/trustProxy.ts`), because Fastify 5 no longer accepts a number. The core of
+it is a **count of trusted hops** that defaults to 1 and is set with the `TRUSTED_PROXY_HOPS` environment variable
 (read and validated in `packages/server/src/config.ts`, documented there and in
 `.env.example`). One hop means: trust the proxy directly in front of the app
 and nothing further out. `request.ip` is then the entry that proxy appended,
 which is the peer it actually saw, and entries a client puts in the header sit
-further left and are ignored.
+further left and are ignored. The optional `TRUSTED_PROXY_ADDRESSES` list adds a
+second condition: every trusted hop must also match one of its IPs or CIDRs.
 
 It is a variable rather than a constant because this describes the operator's
 topology, which only the operator knows, and because the app ships as a
@@ -719,20 +723,21 @@ appended the real address after it.
 
 **The count governs the address, and only the address.** The rest of the
 `X-Forwarded-*` family is trusted or not, without following the number: at 1 or
-more, `request.protocol` and `request.hostname` are taken from
+more, `request.protocol` and `request.host` are taken from
 `X-Forwarded-Proto` and `X-Forwarded-Host` (the last entry, at any count), and
 at 0 they come from the socket and the `Host` header. Raising the count to 2
 for a CDN changes which address is billed and leaves protocol and host where
-they were. Nothing in this server reads those two, which is what keeps it from
-mattering; a route that builds a URL from the request host would change that
+they were. One route reads those two: `resolveRequestOrigin()` in
+`routes/games.ts` builds the origin that the game asset policy names, so a proxy
+that forwards the wrong scheme or host blocks a game's own scripts. Durable URLs
+use `getPublicOrigin()` instead. Do not build other URLs from the request host
 (see the CVE note in
 `docs/superpowers/plans/2026-09-03-deferred-dependency-upgrades.md`).
 
 **What rests on the address.** Independent early API/assets/upload/WS/health
 admission and public auth/diagnostic/first-contact quotas use the trusted
 normalized address (IPv6 /64). Ordinary protected HTTP/action quotas instead
-use the verified hosting-instance account after authentication; peer quotas
-follow HMAC+nonce validation. A forged token or claimed origin cannot spend
+use the verified hosting-instance account after authentication. A forged token or claimed origin cannot spend
 another actor's budget. See [api.md](api.md), "Rate limiting", for thresholds.
 No proxy trust semantics changed with that split. Diagnostics do not retain
 visitor addresses; normal Fastify address resolution remains authoritative.
@@ -778,26 +783,21 @@ what a proxy should do, and it is what the hop count expects. Rewriting it to
 client address on any deployment that later puts a CDN in front. It was left
 alone deliberately.
 
-`packages/server/src/config.trustedProxyHops.test.ts` holds both halves, 18
-cases. The parse: a number an operator set, 0, the cap itself, an unset
+`packages/server/src/config.trustedProxyHops.test.ts` holds both halves. The parse: a number an operator set, 0, the cap itself, an unset
 variable and a blank one both landing on 1, four junk values and two
 above-the-cap values that must refuse the import, and the refusal's parts
 asserted, including that it names no source file. The resulting address: a
 forged left-most entry, a forged chain, an overwriting proxy, no header at
-all, the two-proxy case and the zero case. Reading the value with the lenient
-`envInt` fails five of them, moving the default off 1 fails five, and deleting
-the cap check fails two. See also [deployment.md](deployment.md), "Server
+all, the two-proxy case and the zero case. See also [deployment.md](deployment.md), "Server
 proxy-awareness".
 
 ---
 
 ## Dependency note
 
-`@fastify/helmet` is pinned to `^11.1.1` and must stay on the 11.x line. The
-12.x line depends on `fastify-plugin@^5` and 13.x on `^6`, and both target
-Fastify 5. This repo is on Fastify 4 and every other plugin is pinned to its
-Fastify 4 major (`@fastify/cors@^9`, `rate-limit@^9`, `static@^7`,
-`websocket@^10`). A helmet bump is a Fastify 5 migration, not a version bump.
+The server is on Fastify 5, and each plugin stays on a major that targets it:
+`@fastify/helmet@^13`, `@fastify/cors@^11`, `@fastify/rate-limit@^11`,
+`@fastify/static@^11` and `@fastify/websocket@^11`.
 
 `livekit-client` is the dependency the meta policy's two script directives are
 measured against, because it is the only one in the voice path that could start
@@ -809,11 +809,13 @@ cd packages/web/node_modules/livekit-client
 grep -n "WebAssembly\|new Worker\|importScripts\|wasm" dist/livekit-client.esm.mjs
 ```
 
-As of 2.22.2 the only hit is a commented-out `// this.worker = new Worker('')`
+As of 2.26.3 the only hit is a commented-out `// this.worker = new Worker('')`
 inside the E2EE manager. The library never constructs a worker itself: both the
 E2EE worker and the frame-metadata worker added in the 2.2x line are read from
 `RoomOptions.e2ee.worker` / `RoomOptions.frameMetadata.worker`, which the app
 never passes, and it compiles no WebAssembly. The single `new Worker` and the
-single `WebAssembly.validate` in the built bundle come from
+single `WebAssembly.validate` in the main built chunk come from
 `useWebSocket.ts` and from RNNoise's SIMD probe, which are the two directives
-already documented above.
+already documented above. `mediabunny`, loaded on demand to compress video
+(`utils/mediaCompression.ts`), can also start workers from `blob:` URLs, which
+`worker-src` allows.

@@ -3,7 +3,7 @@ import { BOOKMARKS_PAGE_DEFAULT, type Bookmark, type BookmarkKind } from '@veyvo
 import { api } from '../api/client';
 
 /**
- * The signed-in user's bookmarks (docs/systems/bookmarks.md).
+ * The signed-in user's bookmarks (docs/systems/api.md).
  *
  * Two things are held:
  *

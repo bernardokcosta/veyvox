@@ -21,7 +21,7 @@ import { hasPermission, isDmMember, PermissionBits } from './permissions.js';
 import { generateSnowflake } from './snowflake.js';
 
 /**
- * Personal bookmarks (docs/systems/bookmarks.md): a frozen copy of a message plus
+ * Personal bookmarks (docs/systems/api.md): a frozen copy of a message plus
  * the ids needed to open it. Everything here runs on the instance that serves
  * the message.
  */
