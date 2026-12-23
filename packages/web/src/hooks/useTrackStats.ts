@@ -136,16 +136,20 @@ export function useTrackStats(enabled: boolean): TrackStatsSnapshot | null {
       return;
     }
 
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const publish = (next: TrackStatsSnapshot | null) => { if (!stopped) setSnapshot(next); };
+
     const poll = async () => {
       const room = getActiveRoom();
       if (!room) {
-        setSnapshot(null);
+        publish(null);
         return;
       }
 
       const pcs = discoverPeerConnections(room as any);
       if (pcs.length === 0) {
-        setSnapshot(null);
+        publish(null);
         return;
       }
 
@@ -590,12 +594,24 @@ export function useTrackStats(enabled: boolean): TrackStatsSnapshot | null {
         }
       }
 
-      setSnapshot({ network, audioTracks, videoTracks: filteredVideoTracks });
+      publish({ network, audioTracks, videoTracks: filteredVideoTracks });
     };
 
-    poll();
-    const interval = setInterval(poll, 2000);
-    return () => clearInterval(interval);
+    // The next poll waits for this one. On a busy computer getStats can take
+    // longer than the period, and an interval would pile the reads up.
+    const run = async () => {
+      try {
+        await poll();
+      } catch (error) {
+        console.warn('[TrackStats] Could not read connection stats:', error);
+      }
+      if (!stopped) timer = setTimeout(() => { void run(); }, 2000);
+    };
+    void run();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
   }, [enabled]);
 
   return snapshot;

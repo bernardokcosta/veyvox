@@ -519,7 +519,22 @@ export function handleRecoveryAction(action: RecoveryAction): void {
 // function call so each window attachment gets its own independent instance.
 // ---------------------------------------------------------------------------
 
-const UNRESPONSIVE_GRACE_MS = 10_000;
+// Entering recovery ends the call, so a computer that is only overloaded (a
+// game loading, a build running) gets time to catch up first.
+const UNRESPONSIVE_GRACE_MS = 20_000;
+
+/** One automatic reload per window; a renderer that dies again needs the user. */
+const RENDERER_RELOAD_WINDOW_MS = 5 * 60_000;
+const RENDERER_RELOAD_DELAY_MS = 500;
+/** Reasons a fresh renderer can fix. A failed launch or integrity check would only repeat. */
+const RELOADABLE_GONE_REASONS: ReadonlySet<string> = new Set(['crashed', 'oom', 'killed', 'abnormal-exit', 'memory-eviction']);
+
+/** Whether a renderer that just died is reloaded without asking. */
+export function shouldReloadGoneRenderer(reason: string, url: string, lastReloadAt: number | null, now: number): boolean {
+  return RELOADABLE_GONE_REASONS.has(reason)
+    && /^https?:\/\//.test(url)
+    && (lastReloadAt === null || now - lastReloadAt >= RENDERER_RELOAD_WINDOW_MS);
+}
 
 /**
  * A proxy in front of an unreachable Veyvox server (Caddy, a tunnel) answers
@@ -535,6 +550,7 @@ export function isServerErrorNavigation(url: string, httpResponseCode: number): 
 export function attachRecoveryHandlers(win: BrowserWindow): void {
   let pendingArm = false;
   let unresponsiveTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastRendererReloadAt: number | null = null;
 
   // did-navigate fires only for top-level non-same-document navigation.
   // SPA in-page routing (history.pushState, hash) fires did-navigate-in-page,
@@ -569,6 +585,15 @@ export function attachRecoveryHandlers(win: BrowserWindow): void {
 
   win.webContents.on('render-process-gone', (_e, details) => {
     if (details.reason === 'clean-exit') return;  // normal quit, ignore
+    if (unresponsiveTimer) { clearTimeout(unresponsiveTimer); unresponsiveTimer = null; }
+    const now = Date.now();
+    if (!recoveryStore.isInRecoveryMode()
+        && shouldReloadGoneRenderer(details.reason, win.webContents.getURL(), lastRendererReloadAt, now)) {
+      lastRendererReloadAt = now;
+      console.warn('[recovery] renderer gone, reloading once:', details.reason);
+      setTimeout(() => { if (!win.isDestroyed()) win.webContents.reload(); }, RENDERER_RELOAD_DELAY_MS);
+      return;
+    }
     enterRecoveryMode({
       code: 'render-gone',
       detail: details.reason,  // crashed | killed | oom | launch-failed | integrity-failure

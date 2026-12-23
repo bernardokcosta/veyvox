@@ -39,7 +39,7 @@ import {
 } from './mediaDetector';
 import { loadActivitySettings, parseActivitySettingsUpdate, saveActivitySettings } from './activitySettings';
 import { KeybindManager } from './keybindManager';
-import { boostWindowsProcessPriority } from './processPriority';
+import { boostWindowsProcessPriority, keepWindowsProcessPriority } from './processPriority';
 import { linuxAutoLaunchEnabled, linuxAutoLaunchEntry, shouldRefreshLinuxAutoLaunch } from './autoLaunch';
 import {
   loadInstanceUrl,
@@ -1717,7 +1717,7 @@ if (!gotTheLock) {
     // Prevent the OS from suspending or aggressively throttling the desktop
     // process while Veyvox is running voice calls or screen shares.
     const appSuspensionBlockerId = powerSaveBlocker.start('prevent-app-suspension');
-    boostWindowsProcessPriority(() => app.getAppMetrics());
+    const stopKeepingPriority = keepWindowsProcessPriority(() => app.getAppMetrics());
 
     app.on('child-process-gone', (_event, details) => {
       if (details.reason === 'clean-exit') return;
@@ -1739,6 +1739,7 @@ if (!gotTheLock) {
       if (powerSaveBlocker.isStarted(appSuspensionBlockerId)) {
         powerSaveBlocker.stop(appSuspensionBlockerId);
       }
+      stopKeepingPriority();
     });
   });
 

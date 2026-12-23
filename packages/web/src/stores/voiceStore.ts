@@ -82,6 +82,11 @@ export interface VoiceState {
   screenShareAudio: ScreenShareAudioState | null;
   /** Actual local video mode, separate from the saved next-capture preference. */
   screenShareSdr: boolean;
+  /**
+   * Frame rate ceiling while this computer cannot keep up with the live share
+   * (utils/screenShareGovernor.ts). Session only: never the saved choice.
+   */
+  screenShareFpsCap: number | null;
   participants: ParticipantInfo[];
   speakingParticipantIds: Set<string>;
   speakingUserIds: Set<string>;
@@ -294,6 +299,7 @@ export const useVoiceStore = create<VoiceState>()(
       isScreenSharing: false,
       screenShareAudio: null,
       screenShareSdr: false,
+      screenShareFpsCap: null,
       micPermissionDenied: false,
       participants: [],
       speakingParticipantIds: new Set(),

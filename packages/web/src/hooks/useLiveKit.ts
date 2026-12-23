@@ -18,7 +18,7 @@ import {
 } from 'livekit-client';
 import { api } from '../api/client';
 import { useSpaceStore } from '../stores/spaceStore';
-import { useSettingsStore } from '../stores/settingsStore';
+import { getStreamingLimits, useSettingsStore } from '../stores/settingsStore';
 import { wsSend } from './useWebSocket';
 import { useVoiceStore, type VoiceConnectionQuality } from '../stores/voiceStore';
 import { useAuthStore } from '../stores/authStore';
@@ -40,14 +40,16 @@ import {
   handleScreenShareAudioUnpublished,
   settleScreenShareAfterReconnect,
   resolveNativeOverdrive,
+  effectiveScreenShareConfig,
   syncScreenShareAudio,
   disposeActiveScreenShareCapture,
 } from '../utils/screenShare';
 import { configureSdrScreenCapture } from '../utils/sdrScreenCapture';
+import { startScreenShareGovernor } from '../utils/screenShareGovernor';
 import { encodeStreamWatch, parseShareSignal, parseStreamWatch, streamWatchFor, streamWatchKey } from '../utils/streamWatchProtocol';
 import { StreamRepublishTracker } from '../utils/streamRepublish';
 import { StreamResumeMemory, type RememberedStream } from '../utils/streamResume';
-import { getMediaStreamTrack } from '../utils/livekitInternals';
+import { getMediaStreamTrack, preferFullScreenShareLayer } from '../utils/livekitInternals';
 import { deactivate as deactivateHwOverdrive } from '../utils/hwOverdrive';
 import { applyMicBitrate, audioPresetForKbps } from '../utils/voiceQuality';
 import { buildCameraOptions, requestCameraQuality } from '../utils/camera';
@@ -307,6 +309,7 @@ export function useLiveKit() {
   const channelVoiceBitrateKbps = useVoiceStore((s) => s.channelVoiceBitrateKbps);
   // The host's limits shape the effective config, so a document that arrives
   // after the share started must reach the running encoder too.
+  const screenShareFpsCap = useVoiceStore((s) => s.screenShareFpsCap);
   const streamingLimits = useSettingsStore(state => state.streamingLimits);
   const voiceUserStates = useVoiceStore((s) => s.voiceUserStates);
   const spaceMutedUserIds = useVoiceStore((s) => s.spaceMutedUserIds);
@@ -946,6 +949,8 @@ export function useLiveKit() {
         // Detach LiveKit's internal element to prevent double-playback.
         if (track.kind === Track.Kind.Audio) {
           (track as RemoteAudioTrack).detach();
+        } else if (publication.source === Track.Source.ScreenShare) {
+          preferFullScreenShareLayer(track);
         }
         guardedUpdate();
       });
@@ -1338,7 +1343,17 @@ export function useLiveKit() {
     };
     _activeTrackUpdate = _activeTrackUpdate.then(updateActiveTracks).catch(() => {});
     return () => { superseded = true; };
-  }, [room, screenShareConfig, streamingLimits, cameraConfig, isScreenSharing, isCameraOn]);
+  }, [room, screenShareConfig, screenShareFpsCap, streamingLimits, cameraConfig, isScreenSharing, isCameraOn]);
+
+  // The cap it sets re-runs the effect above, which applies it to the live share.
+  useEffect(() => {
+    if (!room || !isScreenSharing) return;
+    return startScreenShareGovernor(
+      room,
+      () => effectiveScreenShareConfig(useVoiceStore.getState().screenShareConfig, getStreamingLimits()).fps,
+      (cap) => useVoiceStore.setState({ screenShareFpsCap: cap }),
+    );
+  }, [room, isScreenSharing]);
 
   useEffect(() => {
     return () => {

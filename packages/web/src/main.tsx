@@ -23,10 +23,22 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
   stopAndroidScreenShare();
 });
 
+/** Automatic recoveries allowed in the window; past them the error screen stays up. */
+const MAX_AUTO_RECOVERIES = 2;
+const AUTO_RECOVERY_WINDOW_MS = 60_000;
+const AUTO_RECOVERY_DELAY_MS = 1_000;
+
+/**
+ * The last resort. Each area of the app has its own boundary (ErrorIsolation),
+ * so only an error outside all of them gets here. It tries the app again by
+ * itself, because someone in a fullscreen game does not see a button.
+ */
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { hasError: boolean; error: Error | null; showStack: boolean }
 > {
+  private recoveries: number[] = [];
+
   constructor(props: { children: React.ReactNode }) {
     super(props);
     this.state = { hasError: false, error: null, showStack: false };
@@ -39,6 +51,12 @@ class ErrorBoundary extends React.Component<
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     recordDiagnostic({ event: 'runtime-error', subsystem: 'app', level: 'error', ...diagnosticError(error) });
     console.error('[ErrorBoundary]', error, errorInfo.componentStack);
+    const now = Date.now();
+    this.recoveries = this.recoveries.filter((at) => now - at < AUTO_RECOVERY_WINDOW_MS);
+    if (this.recoveries.length < MAX_AUTO_RECOVERIES) {
+      this.recoveries.push(now);
+      setTimeout(() => this.setState({ hasError: false, error: null }), AUTO_RECOVERY_DELAY_MS);
+    }
     // Renderer is alive enough to show the fallback UI — disarm the boot timer.
     // Without this, the timer fires 20s after a caught render error and
     // overrides the in-app error UI with native recovery, which is wrong.

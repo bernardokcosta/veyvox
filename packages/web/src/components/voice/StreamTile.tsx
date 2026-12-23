@@ -258,7 +258,8 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
     } else {
       videoEl.srcObject = null;
     }
-  }, [liveLkScreenTrack]);
+    // `isWatching` mounts and unmounts the <video>, so watching again needs a new attach.
+  }, [liveLkScreenTrack, isWatching]);
 
   // Quality badge (poll every 3s)
   useEffect(() => {

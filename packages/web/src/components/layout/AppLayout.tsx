@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, type ComponentType } from 'react';
 import { isMobileViewport } from '../../platform/interfaceScale';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -38,6 +38,7 @@ import { UpdateToast } from '../ui/UpdateToast';
 import { InstanceUpdateToast } from '../ui/InstanceUpdateToast';
 import { MediaSetupHint } from '../ui/MediaSetupHint';
 import { ContextMenuRenderer } from '../ui/ContextMenuRenderer';
+import { ErrorIsolation } from '../ui/ErrorIsolation';
 import { useAuth } from '../../hooks/useAuth';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { useWebSocket } from '../../hooks/useWebSocket';
@@ -53,6 +54,34 @@ import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { AudioManager } from '../../audio/AudioManager';
 import { isAppSystemAudioSource, userDevicesSignature } from '../../utils/systemAudioSource';
+
+/**
+ * Modals, toasts and always-mounted controllers, in stacking order. Each has
+ * its own boundary, so a failing one cannot take the call down with it.
+ */
+function Overlays({ mobile = false }: { mobile?: boolean }) {
+  const shared = {
+    CreateSpaceModal, JoinSpaceModal, CreateChannelModal, CreateCategoryModal, InviteModal, InviteFriendModal,
+    // A pushed screen on mobile (MobileSettingsScreen), not a modal.
+    ...(mobile ? {} : { UserSettingsModal }),
+    SpaceSettingsModal, ChannelSettingsModal, CategorySettingsModal, NewDmModal, AddDmMemberModal, GroupDmSettings,
+    UserProfileModal,
+    // Opens from the profile card's Edit Roles; its two-pane layout has no mobile form.
+    ...(mobile ? {} : { MemberRolesModal }),
+    IncomingCallModal, GamesPicker, GameSession, BookmarksModal, ImagePreview,
+    // Mobile has its own voice chrome (MobileVoiceMiniBar + MobileVoiceFullScreen)
+    // inside MobileShell. Mounting PiP there too put a grey view on top of the
+    // shell whenever a call was connected but the voice-full screen was not on
+    // the stack (e.g. right after Join, or after popping voice-full).
+    ...(mobile ? {} : { PictureInPicture }),
+    SoundController, GlobalAudioRenderer, NotificationController, UpdateToast,
+    ...(mobile ? {} : { UserProfilePopoutLayer }),
+    InstanceUpdateToast, MediaSetupHint, ToastContainer, ContextMenuRenderer,
+  } satisfies Record<string, ComponentType>;
+  return Object.entries<ComponentType>(shared).map(([area, Overlay]) => (
+    <ErrorIsolation key={area} area={area}><Overlay /></ErrorIsolation>
+  ));
+}
 
 export function AppLayout() {
   const { t } = useTranslation('common');
@@ -433,44 +462,8 @@ export function AppLayout() {
   if (isMobile) {
     return (
       <>
-        <MobileShell />
-        {/* Modals still render globally for both mobile and desktop */}
-        <CreateSpaceModal />
-        <JoinSpaceModal />
-        <CreateChannelModal />
-        <CreateCategoryModal />
-        <InviteModal />
-        <InviteFriendModal />
-        {/* UserSettings is a pushed screen on mobile (MobileSettingsScreen), not a modal */}
-        <SpaceSettingsModal />
-        <ChannelSettingsModal />
-        <CategorySettingsModal />
-        <NewDmModal />
-        <AddDmMemberModal />
-        <GroupDmSettings />
-        <UserProfileModal />
-        {/* MemberRolesModal is desktop-only: it opens from the profile card's
-            Edit Roles, and its two-pane layout has no mobile form. */}
-        <IncomingCallModal />
-        <GamesPicker />
-        <GameSession />
-        <BookmarksModal />
-        <ImagePreview />
-        {/* PictureInPicture is desktop-only. Mobile has its own purpose-built
-            voice chrome (MobileVoiceMiniBar + MobileVoiceFullScreen) mounted
-            inside MobileShell. Mounting PiP here too caused a "PiP-style grey
-            view" to appear on top of the mobile shell whenever a voice call
-            was connected but the voice-full screen was not on the stack
-            (e.g. immediately after Join, or after popping voice-full back to
-            the root). */}
-        <SoundController />
-        <GlobalAudioRenderer />
-        <NotificationController />
-        <UpdateToast />
-        <InstanceUpdateToast />
-        <MediaSetupHint />
-        <ToastContainer />
-        <ContextMenuRenderer />
+        <ErrorIsolation area="MobileShell" fallback="panel"><MobileShell /></ErrorIsolation>
+        <Overlays mobile />
       </>
     );
   }
@@ -485,49 +478,17 @@ export function AppLayout() {
     <div className="h-full flex flex-col desktop:grid desktop:grid-rows-[minmax(0,1fr)] bg-surface-base overflow-hidden" style={{ gridTemplateColumns: `${leftPanelWidth}px 1fr` }}>
       {/* Space sidebar - always visible on desktop */}
       <div className={`fixed inset-y-0 left-0 z-40 flex transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full desktop:translate-x-0'} desktop:static desktop:z-auto desktop:w-auto desktop:transform-none`} style={{ width: leftPanelWidth }}>
-        <SpaceSidebar />
-        <ChannelSidebar />
+        <ErrorIsolation area="SpaceSidebar"><SpaceSidebar /></ErrorIsolation>
+        <ErrorIsolation area="ChannelSidebar" fallback="panel"><ChannelSidebar /></ErrorIsolation>
       </div>
 
       {/* Main content area */}
       <div className="flex-1 flex min-w-0 min-h-0 bg-surface-chat relative">
-        <MainContent />
-        <RightPanel />
+        <ErrorIsolation area="MainContent" fallback="panel"><MainContent /></ErrorIsolation>
+        <ErrorIsolation area="RightPanel"><RightPanel /></ErrorIsolation>
       </div>
 
-      {/* Modals */}
-      <CreateSpaceModal />
-      <JoinSpaceModal />
-      <CreateChannelModal />
-      <CreateCategoryModal />
-      <InviteModal />
-      <InviteFriendModal />
-      <UserSettingsModal />
-      <SpaceSettingsModal />
-      <ChannelSettingsModal />
-      <CategorySettingsModal />
-      <NewDmModal />
-      <AddDmMemberModal />
-      <GroupDmSettings />
-      <UserProfileModal />
-      <MemberRolesModal />
-      <IncomingCallModal />
-      <GamesPicker />
-      <GameSession />
-      <BookmarksModal />
-      <ImagePreview />
-      <PictureInPicture />
-      <SoundController />
-      <GlobalAudioRenderer />
-      <NotificationController />
-      <UpdateToast />
-
-      <UserProfilePopoutLayer />
-
-      <InstanceUpdateToast />
-      <MediaSetupHint />
-      <ToastContainer />
-      <ContextMenuRenderer />
+      <Overlays />
     </div>
   );
 }

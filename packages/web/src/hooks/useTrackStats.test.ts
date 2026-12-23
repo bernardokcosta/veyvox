@@ -54,4 +54,18 @@ describe('screen-share fallback stats', () => {
     expect(primary.getStats).not.toHaveBeenCalled();
     unmount();
   });
+
+  it('never starts a second read while one is still running', async () => {
+    vi.useFakeTimers();
+    let finish = () => {};
+    const getStats = vi.fn(() => new Promise<Map<string, unknown>>((resolve) => { finish = () => resolve(new Map()); }));
+    mocks.getActiveRoom.mockReturnValue({ localParticipant: { trackPublications: new Map() }, remoteParticipants: new Map() });
+    mocks.discoverPeerConnections.mockReturnValue([{ getStats, getSenders: () => [], getReceivers: () => [] }]);
+    const { unmount } = renderHook(() => useTrackStats(true));
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+    expect(getStats).toHaveBeenCalledTimes(1);
+    await act(async () => { finish(); await vi.advanceTimersByTimeAsync(2_000); });
+    expect(getStats).toHaveBeenCalledTimes(2);
+    unmount();
+  });
 });

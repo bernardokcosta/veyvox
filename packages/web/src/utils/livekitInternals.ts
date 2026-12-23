@@ -61,6 +61,19 @@ export function getMediaStreamTrack(track: unknown): MediaStreamTrack | null {
   return t.mediaStreamTrack ?? t._mediaStreamTrack ?? null;
 }
 
+/**
+ * Adaptive stream asks the SFU for the smallest layer that covers the element.
+ * A share is mostly text, so ask for twice the painted size: only thumbnails
+ * settle for the share's lighter layer, and anything larger gets the full
+ * picture unless the connection cannot carry it. Set per track because the
+ * room-wide option would raise every camera too. Call before attaching.
+ */
+export function preferFullScreenShareLayer(track: unknown): void {
+  const state = track as { adaptiveStreamSettings?: { pixelDensity?: number | 'screen' } } | null;
+  if (!state?.adaptiveStreamSettings) return;
+  state.adaptiveStreamSettings = { ...state.adaptiveStreamSettings, pixelDensity: 2 };
+}
+
 interface VideoEncodingState {
   encodings?: RTCRtpEncodingParameters[];
   publishOptions?: TrackPublishOptions;

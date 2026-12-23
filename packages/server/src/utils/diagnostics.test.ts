@@ -62,3 +62,12 @@ describe('privacy-safe diagnostic contract', () => {
 it('recognizes the fixed absent-media-tool code without retaining command output', () => {
   expect(diagnosticError(Object.assign(new Error('private command output'), { code: 'ENOENT' }))).toMatchObject({ errorName: 'Error', errorCode: 'ENOENT' });
 });
+
+it('keeps the number of a minified React error, on both sides, and nothing else of it', () => {
+  const error = new Error('Minified React error #185; visit https://react.dev/errors/185?args[]=secret for the full message');
+  const sent = diagnosticError(error);
+  expect(sent.errorCode).toBe('REACT_185');
+  expect(JSON.stringify(sent)).not.toContain('secret');
+  expect(normalizeDiagnostic({ event: 'runtime-error', subsystem: 'app', level: 'error', ...sent })?.errorCode).toBe('REACT_185');
+  expect(diagnosticError({ code: 'REACT_x' }).errorCode).toBeUndefined();
+});

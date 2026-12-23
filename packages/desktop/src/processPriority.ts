@@ -61,3 +61,22 @@ export function boostWindowsProcessPriority(
   }
   return boosted;
 }
+
+const KEEP_PRIORITY_INTERVAL_MS = 15_000;
+
+/**
+ * Boosts now and again on a timer. Chromium starts processes throughout the
+ * app's life (a new renderer after a navigation or crash, audio and capture
+ * services when first used) and each one starts at normal priority, so a boost
+ * at startup alone misses exactly the ones a call and a share depend on.
+ * Returns the stop function.
+ */
+export function keepWindowsProcessPriority(
+  getAppMetrics: () => ReadonlyArray<ProcessMetricLike>,
+  options?: Parameters<typeof boostWindowsProcessPriority>[1],
+): () => void {
+  if ((options?.platform ?? process.platform) !== 'win32') return () => {};
+  boostWindowsProcessPriority(getAppMetrics, options);
+  const timer = setInterval(() => boostWindowsProcessPriority(getAppMetrics, options), KEEP_PRIORITY_INTERVAL_MS);
+  return () => clearInterval(timer);
+}
