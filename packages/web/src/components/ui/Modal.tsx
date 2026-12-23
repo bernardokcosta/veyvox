@@ -60,7 +60,7 @@ function ModalSurface({ onClose, title, children, maxWidth = 'max-w-md', size, m
             {title ? <h2 className="text-xl font-bold text-txt-primary">{title}</h2> : <div />}
             <button
               onClick={onClose}
-              className="text-txt-tertiary hover:text-txt-primary transition-colors p-1"
+              className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 touch-hit"
               aria-label={closeLabel}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -90,7 +90,7 @@ function ModalSurface({ onClose, title, children, maxWidth = 'max-w-md', size, m
               <h2 className="text-xl font-bold text-txt-primary">{title}</h2>
               <button
                 onClick={onClose}
-                className="text-txt-tertiary hover:text-txt-primary transition-colors p-1"
+                className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 touch-hit"
                 aria-label={closeLabel}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -119,7 +119,7 @@ function ModalSurface({ onClose, title, children, maxWidth = 'max-w-md', size, m
           {/* Floating close button */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 z-10 p-1.5 rounded-full bg-surface-elevated/50 backdrop-blur-sm text-txt-tertiary hover:text-txt-primary transition-colors"
+            className="absolute top-4 right-4 z-10 p-1.5 touch-hit rounded-full bg-surface-elevated/50 backdrop-blur-sm text-txt-tertiary hover:text-txt-primary transition-colors"
             aria-label={closeLabel}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -145,7 +145,7 @@ function ModalSurface({ onClose, title, children, maxWidth = 'max-w-md', size, m
             <h2 className="text-xl font-bold text-txt-primary">{title}</h2>
             <button
               onClick={onClose}
-              className="text-txt-tertiary hover:text-txt-primary transition-colors p-1"
+              className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 touch-hit"
               aria-label={closeLabel}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">

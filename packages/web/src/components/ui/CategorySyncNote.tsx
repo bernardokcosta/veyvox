@@ -55,7 +55,7 @@ export function CategorySyncNote({
       type="button"
       onClick={() => setConfirming(true)}
       disabled={blocked || syncing}
-      className="flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-medium text-txt-primary bg-white/[0.06] hover:bg-white/[0.1] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      className="flex-shrink-0 px-2.5 py-1 touch:min-h-10 rounded-full text-xs font-medium text-txt-primary bg-tint/[0.06] hover:bg-tint/[0.1] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
     >
       {syncing ? t('spaces:permissions.categorySync.syncing') : t('spaces:permissions.categorySync.syncNow')}
     </button>
@@ -63,7 +63,7 @@ export function CategorySyncNote({
 
   return (
     <>
-      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03] text-[13px] text-txt-secondary">
+      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-tint/[0.03] text-[13px] text-txt-secondary">
         <svg
           width="14"
           height="14"

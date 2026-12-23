@@ -31,7 +31,7 @@ export function DeveloperPanel() {
   return (
     <div className="space-y-5">
       <h2 className="text-lg font-semibold text-txt-primary mb-6">{t('settings:developer.title')}</h2>
-      <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+      <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
         <div className="flex items-center justify-between py-1">
           <div className="flex-1 mr-4">
             <div className="text-sm text-txt-primary">{t('settings:developer.mode.label')}</div>

@@ -5,6 +5,7 @@ import { Avatar } from '../ui/Avatar';
 import { useFloatingPosition } from '../../hooks/useFloatingPosition';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
 import { spaceMemberName } from '../../utils/identity';
+import { useReadableColor } from '../../utils/readableColor';
 import { useUIStore } from '../../stores/uiStore';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import type { ChannelUser } from '../../utils/channelUser';
@@ -24,7 +25,7 @@ function MentionMemberRow({
   mobile: boolean;
 }) {
   const canonical = useCanonicalUserView(candidate.user);
-  const roleColor = candidate.nameColor;
+  const roleColor = useReadableColor()(candidate.nameColor);
   const displayName = spaceMemberName(candidate.member, canonical);
   // The username is the second label whenever it says more than the name:
   // a display name or space nickname is set.
@@ -85,6 +86,7 @@ function MentionRoleRow({
   onSelect: (candidate: RoleMentionCandidate) => void;
   mobile: boolean;
 }) {
+  const color = useReadableColor()(candidate.color);
   const rowSizing = mobile
     ? 'gap-3 px-3 py-2.5 min-h-[44px]'
     : 'gap-2.5 px-2 py-1.5';
@@ -99,13 +101,13 @@ function MentionRoleRow({
       <span
         aria-hidden="true"
         className={`${mobile ? 'w-7 h-7 text-[15px]' : 'w-6 h-6 text-[13px]'} shrink-0 rounded-full flex items-center justify-center font-semibold`}
-        style={{ color: candidate.color, backgroundColor: `color-mix(in srgb, ${candidate.color} 16%, transparent)` }}
+        style={{ color, backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)` }}
       >
         @
       </span>
       <span
         className={`${mobile ? 'text-[15px]' : 'text-[14px]'} font-medium min-w-0 truncate`}
-        style={{ color: candidate.color }}
+        style={{ color }}
       >
         {candidate.name}
       </span>

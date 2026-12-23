@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Design",
+    "description": "Automatisch folgt deinem Gerät. Wird in diesem Browser oder dieser App auf diesem Gerät gespeichert.",
+    "auto": "Automatisch",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
   "interfaceScale": {
     "label": "Oberflächenskalierung",
     "description": "Größe von Text, Schaltflächen und Bereichen. Wird in diesem Browser oder dieser App auf diesem Gerät gespeichert.",

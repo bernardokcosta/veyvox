@@ -44,7 +44,7 @@ function SoundboardPanelContent({ spaceId }: { spaceId: string }) {
       <label className="block text-sm text-txt-secondary">{t('voice:soundboard.maxSounds')}<input type="number" min={1} max={100} step={1} value={draft.maxSounds} disabled={saving} onChange={e => change({ maxSounds: Number(e.target.value) })} className="input-standard w-28 block mt-2" /></label>
       <p className="text-xs text-txt-tertiary">{t('voice:soundboard.policyHint')}</p>
       {error && <p role="alert" className="text-sm text-accent-rose">{error}</p>}
-      {dirty && <div className="flex gap-3"><button disabled={saving || !valid} onClick={() => void save()} className="bg-accent-primary text-white px-4 py-2 rounded-lg disabled:opacity-40">{saving ? t('common:states.loading') : t('common:actions.save')}</button><button disabled={saving} onClick={() => { setDirty(false); setDraft(document?.settings ?? null); }} className="text-txt-tertiary">{t('common:actions.cancel')}</button></div>}
+      {dirty && <div className="flex gap-3"><button disabled={saving || !valid} onClick={() => void save()} className="bg-accent-primary text-white px-4 py-2 touch:min-h-10 rounded-lg disabled:opacity-40">{saving ? t('common:states.loading') : t('common:actions.save')}</button><button disabled={saving} onClick={() => { setDirty(false); setDraft(document?.settings ?? null); }} className="text-txt-tertiary">{t('common:actions.cancel')}</button></div>}
     </div>
     <SoundboardLibrary spaceId={spaceId} />
   </div>;

@@ -27,11 +27,11 @@ interface RevealedToken {
 }
 
 const buttonClass =
-  'px-3 py-1.5 rounded-md text-sm bg-interactive-selected text-txt-primary hover:bg-interactive-hover transition-colors disabled:opacity-50';
+  'px-3 py-1.5 touch:min-h-10 rounded-md text-sm bg-interactive-selected text-txt-primary hover:bg-interactive-hover transition-colors disabled:opacity-50';
 const quietButtonClass =
-  'px-3 py-1.5 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50';
+  'px-3 py-1.5 touch:min-h-10 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50';
 const dangerButtonClass =
-  'px-3 py-1.5 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors disabled:opacity-50';
+  'px-3 py-1.5 touch:min-h-10 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors disabled:opacity-50';
 
 /** The status select: a stored type, or no status. */
 type StatusChoice = BotActivityType | 'none';
@@ -367,7 +367,7 @@ export function BotsPanel() {
       )}
 
       {revealed && (
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-2">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-2">
           <div className="text-sm font-medium text-txt-primary">
             {t('settings:bots.token.title', { name: revealed.username })}
           </div>
@@ -390,7 +390,7 @@ export function BotsPanel() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('settings:bots.create.sectionTitle')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-2">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-2">
           <label className="block text-sm text-txt-primary" htmlFor="bot-name">
             {t('settings:bots.create.nameLabel')}
           </label>
@@ -432,7 +432,7 @@ export function BotsPanel() {
           {t('settings:bots.list.sectionTitle')}
         </div>
         {!loading && bots.length === 0 && (
-          <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 text-sm text-txt-tertiary">
+          <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 text-sm text-txt-tertiary">
             {t('settings:bots.list.empty')}
           </div>
         )}
@@ -444,7 +444,7 @@ export function BotsPanel() {
             return (
               <li
                 key={bot.id}
-                className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-3"
+                className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-3"
                 aria-label={bot.displayName || bot.username}
               >
                 <div className="flex items-center gap-3">
@@ -547,7 +547,7 @@ export function BotsPanel() {
                     <div>
                       <div className="text-xs text-txt-secondary mb-1">{t('settings:bots.permissions.label')}</div>
                       <div className="text-xs text-txt-tertiary mb-2">{t('settings:bots.permissions.hint')}</div>
-                      <div className="rounded-lg bg-white/[0.02] p-3">
+                      <div className="rounded-lg bg-tint/[0.02] p-3">
                         <BotPermissionChecklist
                           offered={permissionsToString(ALL_PERMISSIONS)}
                           value={editRequested}
@@ -608,7 +608,7 @@ export function BotsPanel() {
                         {t('settings:bots.actions.tokens')}
                       </button>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1 border-t border-white/[0.04] pt-2">
+                    <div className="flex flex-wrap items-center gap-1 border-t border-tint/[0.04] pt-2">
                       <button type="button" className={quietButtonClass} disabled={busy} onClick={() => void handleRegenerate(bot)}>
                         {t('settings:bots.actions.regenerate')}
                       </button>

@@ -28,7 +28,7 @@ export function SidebarDms() {
   if (list.length === 0) return null;
   return (
     <>
-      <div className="w-8 h-[2px] bg-white/[0.06] rounded-full mb-1.5 shrink-0" />
+      <div className="w-8 h-[2px] bg-tint/[0.06] rounded-full mb-1.5 shrink-0" />
       {list.map(({ dm }) => <SidebarDm key={dm.id} dm={dm} />)}
     </>
   );
@@ -93,7 +93,7 @@ function SidebarDmButton({ dm, name, avatar, status }: { dm: DmChannel; name: st
       }}
     >
       <div className="absolute left-0 w-1 h-10 flex items-center">
-        <div className={`bg-white rounded-r-full transition-all duration-200 origin-left w-1 ${active ? 'h-8' : hovered ? 'h-4' : isUnread ? 'h-2' : 'h-2 scale-0'}`} />
+        <div className={`bg-txt-primary rounded-r-full transition-all duration-200 origin-left w-1 ${active ? 'h-8' : hovered ? 'h-4' : isUnread ? 'h-2' : 'h-2 scale-0'}`} />
       </div>
       <Tooltip content={name} position="right" delay={300}>
         <div className="relative">

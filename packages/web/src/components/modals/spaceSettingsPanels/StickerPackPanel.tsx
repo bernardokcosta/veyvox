@@ -263,7 +263,7 @@ export function StickerPackPanel({ spaceId }: { spaceId: string }) {
                     <button data-icon-motion="press"
                       type="button"
                       onClick={() => setRenamingItem({ id: item.id, name: item.name })}
-                      className="absolute left-1 top-1 rounded-full bg-surface-overlay px-1.5 text-xs text-txt-secondary opacity-100 transition-opacity focus-visible:opacity-100 desktop:opacity-0 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100"
+                      className="absolute left-1 top-1 touch-hit rounded-full bg-surface-overlay px-1.5 text-xs text-txt-secondary opacity-100 transition-opacity focus-visible:opacity-100 desktop:opacity-0 touch:opacity-100 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100"
                       aria-label={t('chat:stickers.renameNamed', { name: item.name })}
                     >
                       ✎
@@ -274,7 +274,7 @@ export function StickerPackPanel({ spaceId }: { spaceId: string }) {
                         await api.stickerLibrary.removeItem(pack.id, item.id);
                         await load();
                       })().catch((err) => setError(describeError(err)))}
-                      className="absolute right-1 top-1 rounded-full bg-surface-overlay px-1.5 text-xs text-accent-rose opacity-100 transition-opacity focus-visible:opacity-100 desktop:opacity-0 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100"
+                      className="absolute right-1 top-1 touch-hit rounded-full bg-surface-overlay px-1.5 text-xs text-accent-rose opacity-100 transition-opacity focus-visible:opacity-100 desktop:opacity-0 touch:opacity-100 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100"
                       aria-label={t('chat:stickers.remove')}
                     >
                       ×

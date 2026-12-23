@@ -74,7 +74,7 @@ export function AudioInputSection() {
           </div>
           <button
             onClick={() => { requestPermission().catch(() => {}); }}
-            className="text-xs px-3 py-1.5 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors"
+            className="text-xs px-3 py-1.5 touch:min-h-10 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors"
           >
             {t('voice.input.accessDenied.retry')}
           </button>
@@ -92,7 +92,7 @@ export function AudioInputSection() {
           </div>
           <button
             onClick={() => { requestPermission().catch(() => {}); }}
-            className="text-[13px] px-3 py-2 rounded-md bg-accent-primary hover:bg-accent-primary-hover text-white font-medium transition-colors"
+            className="text-[13px] px-3 py-2 touch:min-h-10 rounded-md bg-accent-primary hover:bg-accent-primary-hover text-white font-medium transition-colors"
           >
             {t('voice.input.permissionPrompt.enable')}
           </button>
@@ -124,7 +124,7 @@ export function AudioInputSection() {
           <button
             type="button"
             onClick={() => setListOpen((v) => !v)}
-            className="w-full px-3 py-2 flex items-center justify-between rounded-md bg-surface-base hover:bg-interactive-hover transition-colors"
+            className="w-full px-3 py-2 touch:min-h-10 flex items-center justify-between rounded-md bg-surface-base hover:bg-interactive-hover transition-colors"
           >
             <span className="text-[13px] text-txt-primary truncate text-left">{selectedLabel}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"
@@ -164,7 +164,7 @@ export function AudioInputSection() {
             max={200}
             value={inputVolume}
             onChange={(e) => setInputVolume(Number(e.target.value))}
-            className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md"
+            className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md"
             style={{
               background: `linear-gradient(to right, rgb(var(--accent-primary)) 0%, rgb(var(--accent-primary)) ${inputVolume / 2}%, rgb(var(--interactive-muted)) ${inputVolume / 2}%, rgb(var(--interactive-muted)) 100%)`,
             }}

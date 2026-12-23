@@ -68,14 +68,14 @@ export function ConfirmDialog({
             <button
               onClick={onClose}
               disabled={loading}
-              className="flex-1 py-2.5 text-sm font-medium text-txt-secondary bg-interactive-hover hover:bg-interactive-selected rounded-lg transition-colors disabled:opacity-50"
+              className="flex-1 py-2.5 touch:min-h-10 text-sm font-medium text-txt-secondary bg-interactive-hover hover:bg-interactive-selected rounded-lg transition-colors disabled:opacity-50"
             >
               {cancelLabel ?? t('common:actions.cancel')}
             </button>
             <button
               onClick={onConfirm}
               disabled={loading}
-              className={`flex-1 py-2.5 ${confirmBg} text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50`}
+              className={`flex-1 py-2.5 touch:min-h-10 ${confirmBg} text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50`}
             >
               {loading ? t('common:states.pleaseWait') : (confirmLabel ?? t('common:actions.confirm'))}
             </button>

@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, type ComponentType } from 'react';
-import { isMobileViewport } from '../../platform/interfaceScale';
+import { isCompactViewport, isMobileViewport } from '../../platform/interfaceScale';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SpaceSidebar } from './SpaceSidebar';
@@ -55,6 +55,8 @@ import { useChatStore } from '../../stores/chatStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { AudioManager } from '../../audio/AudioManager';
+import { isTouchFirst } from '../../platform/touchInput';
+import { watchMobileBack } from '../../utils/mobileHistory';
 
 // Out of the main chunk (see `src/build/precache.ts`), but mounted with the
 // others, so they are loaded well before someone opens one.
@@ -154,6 +156,7 @@ export function AppLayout() {
   const setCurrentChannel = useChatStore((s) => s.setCurrentChannel);
   const loadMessages = useChatStore((s) => s.loadMessages);
   const setIsMobile = useUIStore((s) => s.setIsMobile);
+  const setCompactLayout = useUIStore((s) => s.setCompactLayout);
   const setShowDms = useUIStore((s) => s.setShowDms);
 
   const sidebarOpen = useUIStore((s) => s.sidebarOpen);
@@ -202,11 +205,18 @@ export function AppLayout() {
 
   // Responsive detection
   useEffect(() => {
-    const checkMobile = () => setIsMobile(isMobileViewport());
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, [setIsMobile]);
+    const checkViewport = () => {
+      setIsMobile(isMobileViewport());
+      setCompactLayout(isCompactViewport());
+    };
+    checkViewport();
+    window.addEventListener('resize', checkViewport);
+    return () => window.removeEventListener('resize', checkViewport);
+  }, [setIsMobile, setCompactLayout]);
+
+  // A tablet has a back button too: it closes what is open over the page. The
+  // mobile shell handles its own.
+  useEffect(() => (!isMobile && isTouchFirst() ? watchMobileBack() : undefined), [isMobile]);
 
   // Handle route params
   useEffect(() => {
@@ -315,7 +325,7 @@ export function AppLayout() {
         {/* Main chat area */}
         <div className="flex-1 bg-surface-chat flex flex-col">
           {/* Channel header */}
-          <div className="h-12 flex items-center px-4 border-b border-white/[0.04]">
+          <div className="h-12 flex items-center px-4 border-b border-tint/[0.04]">
             <div className="skeleton skeleton-bar w-32 h-3.5" />
           </div>
 

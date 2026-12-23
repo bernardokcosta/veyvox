@@ -21,6 +21,7 @@ import {
 import { useFormatters } from '../../../i18n/formatters';
 import { LOCK_ICON } from '../../ui/LockNote';
 import { describeError } from '../../../i18n/errors';
+import { useReadableColor } from '../../../utils/readableColor';
 import { isBotManagedRole, isListedForMember } from '../../../utils/botRoles';
 import type { MemberWithUser, Role } from '@veyvox/shared';
 
@@ -73,6 +74,7 @@ function MembersPanelRow({
   onPendingAction: (action: { type: 'kick' | 'ban'; userId: string; displayName: string }) => void;
 }) {
   const { t } = useTranslation(['spaces', 'common']);
+  const readable = useReadableColor();
   const canonical = useCanonicalUserView(member.user);
   const isOwner = member.userId === ownerId;
   const displayName = userDisplayName(canonical);
@@ -130,7 +132,7 @@ function MembersPanelRow({
                 <span
                   key={r.id}
                   className="text-[10px] px-1.5 py-0.5 rounded font-medium"
-                  style={{ backgroundColor: `${r.color}20`, color: r.color }}
+                  style={{ backgroundColor: `${r.color}20`, color: readable(r.color) }}
                 >
                   {r.name}
                 </span>
@@ -146,7 +148,7 @@ function MembersPanelRow({
           {canBan && !isSelf && !isOwner && (
             <button
               onClick={(e) => { e.stopPropagation(); onPendingAction({ type: 'ban', userId: member.userId, displayName }); }}
-              className="px-2 py-1 text-xs text-txt-danger hover:bg-accent-rose/10 rounded transition-colors"
+              className="px-2 py-1 touch:min-h-10 text-xs text-txt-danger hover:bg-accent-rose/10 rounded transition-colors"
             >
               {t('spaces:settings.members.ban')}
             </button>
@@ -154,7 +156,7 @@ function MembersPanelRow({
           {canKick && !isSelf && !isOwner && (
             <button
               onClick={(e) => { e.stopPropagation(); onPendingAction({ type: 'kick', userId: member.userId, displayName }); }}
-              className="px-2 py-1 text-xs text-txt-danger hover:bg-accent-rose/10 rounded transition-colors"
+              className="px-2 py-1 touch:min-h-10 text-xs text-txt-danger hover:bg-accent-rose/10 rounded transition-colors"
             >
               {t('spaces:settings.members.kick')}
             </button>
@@ -194,7 +196,7 @@ function MembersPanelRow({
                 />
                 <span
                   className="text-xs font-medium"
-                  style={{ color: role.color !== '#9ca3af' ? role.color : undefined }}
+                  style={{ color: role.color !== '#9ca3af' ? readable(role.color) : undefined }}
                 >
                   {role.name}
                 </span>
@@ -215,13 +217,13 @@ function MembersPanelRow({
             <div className="flex items-center gap-2 mt-1.5">
               <button
                 onClick={() => onSaveRoles(member.userId)}
-                className="px-2 py-0.5 text-xs bg-accent-primary hover:bg-accent-primary/80 text-white rounded transition-colors"
+                className="px-2 py-0.5 touch:min-h-10 text-xs bg-accent-primary hover:bg-accent-primary/80 text-white rounded transition-colors"
               >
                 {t('common:actions.save')}
               </button>
               <button
                 onClick={() => onCancelRoleChange(member.userId)}
-                className="px-2 py-0.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors"
+                className="px-2 py-0.5 touch:min-h-10 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors"
               >
                 {t('common:actions.cancel')}
               </button>
@@ -349,7 +351,7 @@ function MembersContent({ spaceId, revision }: MembersPanelProps & { revision: n
           <button
             type="button"
             onClick={() => setShowAddBot(true)}
-            className="px-3 py-1.5 rounded-md border border-white/10 text-xs font-medium text-txt-secondary hover:text-txt-primary transition-colors"
+            className="px-3 py-1.5 touch:min-h-10 rounded-md border border-tint/10 text-xs font-medium text-txt-secondary hover:text-txt-primary transition-colors"
           >
             {t('spaces:settings.members.botInvite.button')}
           </button>
@@ -364,7 +366,7 @@ function MembersContent({ spaceId, revision }: MembersPanelProps & { revision: n
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('spaces:settings.members.listHeading', { total: f.formatNumber(members.length) })}
         </div>
-        <div className="rounded-lg bg-white/[0.02] p-2">
+        <div className="rounded-lg bg-tint/[0.02] p-2">
           <div className="space-y-0.5">
             {members.map((member) => (
               <MembersPanelRow

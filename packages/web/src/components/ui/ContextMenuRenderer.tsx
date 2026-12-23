@@ -1,4 +1,5 @@
 import { layoutRect, layoutPixels } from '../../platform/interfaceScale';
+import { isTouchFirst } from '../../platform/touchInput';
 import React, { useEffect, useLayoutEffect, useRef, useCallback, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -18,11 +19,11 @@ import { usePortalContainer } from '../../hooks/usePortalContainer';
 
 // An item the arrow keys moved to looks like a hovered one.
 const ITEM_CLASS =
-  'w-full text-left px-2 py-1.5 mx-1.5 text-sm rounded-sm flex items-center gap-2 text-txt-secondary hover:bg-accent-primary hover:text-white outline-none focus-visible:bg-accent-primary focus-visible:text-white';
+  'w-full text-left px-2 py-1.5 touch:min-h-11 mx-1.5 text-sm rounded-sm flex items-center gap-2 text-txt-secondary hover:bg-accent-primary hover:text-white outline-none focus-visible:bg-accent-primary focus-visible:text-white';
 const ITEM_DANGER_CLASS =
-  'w-full text-left px-2 py-1.5 mx-1.5 text-sm rounded-sm flex items-center gap-2 text-txt-danger hover:bg-accent-rose hover:text-white outline-none focus-visible:bg-accent-rose focus-visible:text-white';
+  'w-full text-left px-2 py-1.5 touch:min-h-11 mx-1.5 text-sm rounded-sm flex items-center gap-2 text-txt-danger hover:bg-accent-rose hover:text-white outline-none focus-visible:bg-accent-rose focus-visible:text-white';
 const ITEM_DISABLED_CLASS =
-  'w-full text-left px-2 py-1.5 mx-1.5 text-sm rounded-sm flex items-center gap-2 text-txt-secondary opacity-50 cursor-default';
+  'w-full text-left px-2 py-1.5 touch:min-h-11 mx-1.5 text-sm rounded-sm flex items-center gap-2 text-txt-secondary opacity-50 cursor-default';
 const ITEM_STYLE: React.CSSProperties = { width: 'calc(100% - 12px)' };
 
 // ── Mobile item button ───────────────────────────────────────────────────────
@@ -206,7 +207,7 @@ interface DesktopLeafItemProps {
 function DesktopLeafItem({ item, close }: DesktopLeafItemProps) {
   switch (item.type) {
     case 'separator':
-      return <div role="separator" className="h-px bg-white/[0.06] my-1 mx-1.5" />; // i18n-check: allow-literal (the check reads the following `case` as JSX text)
+      return <div role="separator" className="h-px bg-tint/[0.06] my-1 mx-1.5" />; // i18n-check: allow-literal (the check reads the following `case` as JSX text)
 
     case 'custom':
       return <div role="group">{item.render(close)}</div>; // i18n-check: allow-literal (the check reads the following `case` as JSX text)
@@ -362,6 +363,7 @@ interface DesktopMenuProps {
 function DesktopMenu({ items, position, close, closeGuard }: DesktopMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const portalContainer = usePortalContainer();
+  useBackLayer(true, close);
 
   // Viewport-aware positioning via direct DOM mutation
   useLayoutEffect(() => {
@@ -464,7 +466,7 @@ interface MobileLeafItemProps {
 function MobileLeafItem({ item, close }: MobileLeafItemProps) {
   switch (item.type) {
     case 'separator':
-      return <div role="separator" className="h-px bg-white/[0.06] my-1 mx-1.5" />; // i18n-check: allow-literal (the check reads the following `case` as JSX text)
+      return <div role="separator" className="h-px bg-tint/[0.06] my-1 mx-1.5" />; // i18n-check: allow-literal (the check reads the following `case` as JSX text)
 
     case 'custom':
       return <div role="group">{item.render(close)}</div>; // i18n-check: allow-literal (the check reads the following `case` as JSX text)
@@ -583,7 +585,7 @@ function MobileMenu({ items, close }: MobileMenuProps) {
   );
 }
 
-// ── Global long-press → contextmenu for mobile ──────────────────────────────
+// ── Global long-press → contextmenu for touch ───────────────────────────────
 
 /**
  * Adds document-level touch listeners that detect long-press (500ms hold,
@@ -591,9 +593,9 @@ function MobileMenu({ items, close }: MobileMenuProps) {
  * touched element. This allows ALL existing onContextMenu handlers to work
  * on touch devices without per-component changes.
  */
-function useGlobalLongPress(isMobile: boolean) {
+function useGlobalLongPress(enabled: boolean) {
   useEffect(() => {
-    if (!isMobile) return;
+    if (!enabled) return;
 
     let timer: ReturnType<typeof setTimeout> | null = null;
     let originX = 0;
@@ -675,7 +677,7 @@ function useGlobalLongPress(isMobile: boolean) {
       document.removeEventListener('touchend', onTouchEnd);
       document.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [isMobile]);
+  }, [enabled]);
 }
 
 // ── Main renderer ────────────────────────────────────────────────────────────
@@ -686,8 +688,9 @@ export function ContextMenuRenderer() {
   const closeGuard = useContextMenuStore((s) => s.closeGuard);
   const isMobile = useUIStore((s) => s.isMobile);
 
-  // Global long-press detection — enables context menus on all touch targets
-  useGlobalLongPress(isMobile);
+  // Global long-press detection — enables context menus on all touch targets.
+  // A tablet gets the desktop shell and still has no right click.
+  useGlobalLongPress(isMobile || isTouchFirst());
 
   if (!menu) return null;
 

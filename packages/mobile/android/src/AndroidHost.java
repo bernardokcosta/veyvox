@@ -31,6 +31,7 @@ final class AndroidHost {
     private final Activity activity;
     private final AndroidPermissions permissions;
     private final BooleanSupplier dialogOpen;
+    private final PageTheme pageTheme;
     private WebMessagePort page;
     private boolean visible;
     private VoiceCallService.Call call;
@@ -40,9 +41,10 @@ final class AndroidHost {
     private String accepted;
 
     /** `dialogOpen` tells whether another permission dialog is up: Android drops a second one. */
-    AndroidHost(Activity activity, BooleanSupplier dialogOpen) {
+    AndroidHost(Activity activity, BooleanSupplier dialogOpen, PageTheme pageTheme) {
         this.activity = activity;
         this.dialogOpen = dialogOpen;
+        this.pageTheme = pageTheme;
         permissions = new AndroidPermissions(activity);
         current = this;
     }
@@ -63,7 +65,13 @@ final class AndroidHost {
         send("ready", message -> message.put("version", 1).put("apiLevel", Build.VERSION.SDK_INT)
             .put("alerts", new JSONArray(AlertNotifications.conversations(activity))));
         send("permissions", permissions::describe);
+        systemThemeChanged();
         openConversation();
+    }
+
+    /** WebView's own `prefers-color-scheme` does not follow the system on every version. */
+    void systemThemeChanged() {
+        send("system-theme", message -> message.put("dark", ShellTheme.systemDark(activity)));
     }
 
     private void handle(String origin, String data) {
@@ -84,6 +92,9 @@ final class AndroidHost {
                 break;
             case "open-settings":
                 if (visible) permissions.openSettings(false);
+                break;
+            case "theme":
+                if (request.opt("dark") instanceof Boolean) pageTheme.changed(request.optBoolean("dark"));
                 break;
             case "notify":
                 AlertNotifications.post(activity, origin, request);
@@ -226,6 +237,10 @@ final class AndroidHost {
     void destroy() {
         reset();
         if (current == this) current = null;
+    }
+
+    interface PageTheme {
+        void changed(boolean dark);
     }
 
     private interface Fields {

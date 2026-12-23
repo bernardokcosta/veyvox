@@ -20,7 +20,7 @@ export function AttachmentProgress({ loaded, total, state, filename, error, onPa
   const { t } = useTranslation(['chat', 'common']);
   const { formatBytes, formatPercent } = useFormatters();
   const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
-  const bg = state === 'failed' ? 'bg-accent-rose/30' : state === 'paused' ? 'bg-white/5' : 'bg-accent-mint/30';
+  const bg = state === 'failed' ? 'bg-accent-rose/30' : state === 'paused' ? 'bg-tint/5' : 'bg-accent-mint/30';
   const isFinal = state === 'completed' || state === 'aborted';
   // Desaturate the conic-gradient ring when paused so it can't be mistaken for
   // active progress. Active uses mint; paused uses a muted grey.
@@ -60,13 +60,13 @@ export function AttachmentProgress({ loaded, total, state, filename, error, onPa
       {!isFinal && (
         <div className="absolute top-1 right-1 flex gap-1">
           {state === 'paused' && onResume && (
-            <button onClick={onResume} className="bg-black/60 hover:bg-black/80 text-white w-5 h-5 rounded text-[9px]" aria-label={t('common:actions.resume')}>▶</button>
+            <button onClick={onResume} className="bg-black/60 hover:bg-black/80 text-white w-5 h-5 touch:w-9 touch:h-9 rounded text-[9px]" aria-label={t('common:actions.resume')}>▶</button>
           )}
           {state === 'active' && onPause && (
-            <button onClick={onPause} className="bg-black/60 hover:bg-black/80 text-white w-5 h-5 rounded text-[9px]" aria-label={t('common:actions.pause')}>⏸</button>
+            <button onClick={onPause} className="bg-black/60 hover:bg-black/80 text-white w-5 h-5 touch:w-9 touch:h-9 rounded text-[9px]" aria-label={t('common:actions.pause')}>⏸</button>
           )}
           {onAbort && (
-            <button onClick={onAbort} className="bg-black/60 hover:bg-black/80 text-white w-5 h-5 rounded text-[9px]" aria-label={t('common:actions.abort')}>✕</button>
+            <button onClick={onAbort} className="bg-black/60 hover:bg-black/80 text-white w-5 h-5 touch:w-9 touch:h-9 rounded text-[9px]" aria-label={t('common:actions.abort')}>✕</button>
           )}
         </div>
       )}

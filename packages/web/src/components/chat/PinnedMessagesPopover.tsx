@@ -8,6 +8,7 @@ import { Avatar } from '../ui/Avatar';
 import { formatters } from '../../i18n/formatters';
 import type { PinWithMessage } from '@veyvox/shared';
 import { webhookCardText } from '@veyvox/shared/src/webhookCards';
+import { useBackLayer } from '../../hooks/useBackLayer';
 
 /** Shared empty board: a `?? []` inside the selector below returns a new array
  * on every store change and re-renders (then loops) forever. */
@@ -62,7 +63,7 @@ function PinRow({ pin, canUnpin, onJump, onUnpin }: {
       {canUnpin && (
         <button
           onClick={() => onUnpin(pin.messageId)}
-          className="flex-shrink-0 mt-1 px-2 h-7 text-[12px] text-txt-tertiary hover:text-txt-danger hover:bg-interactive-hover rounded transition-colors desktop:opacity-0 desktop:group-hover/pin:opacity-100 desktop:focus-visible:opacity-100"
+          className="flex-shrink-0 mt-1 px-2 h-7 touch:h-10 text-[12px] text-txt-tertiary hover:text-txt-danger hover:bg-interactive-hover rounded transition-colors desktop:opacity-0 touch:opacity-100 desktop:group-hover/pin:opacity-100 desktop:focus-visible:opacity-100"
           title={t('chat:menu.unpinMessage')}
         >
           {t('chat:pins.unpin')}
@@ -82,6 +83,8 @@ export function PinnedMessagesPopover({ open, onClose, anchorRef, channelId, can
   const revision = useAuthStore(s => s.sessionRevision);
 
   const { style } = useFloatingPosition(anchorRef, floatingRef, { placement: 'bottom', offset: 8, enabled: open });
+
+  useBackLayer(open, onClose);
 
   useEffect(() => {
     if (open) void loadPins(channelId);

@@ -183,7 +183,7 @@ function UpdateSettings() {
           {action && (
             <button
               onClick={action.onClick}
-              className="px-3 py-1.5 text-sm font-medium text-white bg-accent-primary hover:bg-accent-primary/80 rounded-lg transition-colors"
+              className="px-3 py-1.5 touch:min-h-10 text-sm font-medium text-white bg-accent-primary hover:bg-accent-primary/80 rounded-lg transition-colors"
             >
               {action.label}
             </button>
@@ -192,7 +192,7 @@ function UpdateSettings() {
             <button
               onClick={checkNow}
               disabled={busy}
-              className="px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded-lg transition-colors disabled:opacity-50"
+              className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors disabled:opacity-50"
             >
               {status.phase === 'checking' ? t('desktop.updates.checkingShort') : t('desktop.updates.checkNow')}
             </button>
@@ -201,7 +201,7 @@ function UpdateSettings() {
       </div>
 
       {status.phase === 'downloading' && (
-        <div className="h-1 rounded-full bg-white/[0.06] overflow-hidden" role="progressbar" aria-valuenow={status.percent} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-1 rounded-full bg-tint/[0.06] overflow-hidden" role="progressbar" aria-valuenow={status.percent} aria-valuemin={0} aria-valuemax={100}>
           <div
             className="h-full bg-accent-primary transition-[width] duration-300"
             style={{ width: `${status.percent}%` }}
@@ -244,11 +244,11 @@ export function DesktopPanel() {
     <div className="space-y-5">
       <h2 className="text-lg font-semibold text-txt-primary mb-6">{t('desktop.title')}</h2>
 
-      <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-3">
+      <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-3">
         {sandboxed === false && <AutoLaunchSettings />}
         <UpdateSettings />
 
-        <div className="border-t border-white/[0.04]" />
+        <div className="border-t border-tint/[0.04]" />
 
         <div className="flex items-center justify-between">
           <div>
@@ -257,7 +257,7 @@ export function DesktopPanel() {
           </div>
           <button
             onClick={() => getElectronAPI()?.clearInstanceUrl()}
-            className="px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded-lg transition-colors"
+            className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors"
           >
             {t('desktop.instance.change')}
           </button>

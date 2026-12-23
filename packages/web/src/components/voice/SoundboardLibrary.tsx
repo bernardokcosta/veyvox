@@ -59,7 +59,7 @@ export function SoundboardLibrary({ spaceId, channelId }: { spaceId: string; cha
     {channelId && !canPlay && <p className="text-sm text-accent-amber">{t('voice:soundboard.cannotPlay')}</p>}
     <div className="flex items-center gap-3">
       <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('voice:soundboard.search')} aria-label={t('voice:soundboard.search')} className="input-search flex-1 min-w-0" />
-      {canUpload && <button disabled={sounds.length >= settings.maxSounds || adding} onClick={() => setAdding(true)} className="bg-accent-primary/15 text-accent-primary px-3 py-2 rounded-lg text-sm disabled:opacity-40">{t('voice:soundboard.add')}</button>}
+      {canUpload && <button disabled={sounds.length >= settings.maxSounds || adding} onClick={() => setAdding(true)} className="bg-accent-primary/15 text-accent-primary px-3 py-2 touch:min-h-10 rounded-lg text-sm disabled:opacity-40">{t('voice:soundboard.add')}</button>}
     </div>
     <div className="flex justify-between gap-3 text-xs text-txt-tertiary"><span>{formatNumber(sounds.length)} / {formatNumber(settings.maxSounds)}</span><span>{t('voice:soundboard.limit', { max: formatNumber(settings.maxDurationSeconds) })}</span></div>
     {adding && <SoundboardUpload spaceId={spaceId} maxDuration={settings.maxDurationSeconds} onCancel={() => setAdding(false)} onDone={() => { setAdding(false); void reload(); }} />}
@@ -98,15 +98,15 @@ export function SoundboardLibrary({ spaceId, channelId }: { spaceId: string; cha
             {binding && <button onClick={() => setShortcut(prefix + sound.id, null)} aria-label={t('voice:soundboard.clearShortcut')} className="px-2 text-txt-tertiary">×</button>}
           </div>}
           <div className="flex justify-between gap-2 text-xs">
-            {channelId && <button onClick={() => void receiveSoundboardPlay(channelId, spaceId, sound)} className="text-accent-primary py-1">{t('voice:soundboard.preview')}</button>}
-            {(manager || sound.uploaderId === myId) && <button disabled={!!pending} onClick={() => setDeleting(sound.id)} className="text-accent-rose py-1">{t('common:actions.delete')}</button>}
+            {channelId && <button onClick={() => void receiveSoundboardPlay(channelId, spaceId, sound)} className="text-accent-primary py-1 touch:min-h-10">{t('voice:soundboard.preview')}</button>}
+            {(manager || sound.uploaderId === myId) && <button disabled={!!pending} onClick={() => setDeleting(sound.id)} className="text-accent-rose py-1 touch:min-h-10">{t('common:actions.delete')}</button>}
           </div>
           {deleting === sound.id && <div className="text-xs space-y-2"><p className="text-txt-secondary">{t('voice:soundboard.deleteConfirm')}</p><div className="flex flex-wrap gap-2"><button disabled={!!pending} onClick={() => void remove(sound.id)} className="text-accent-rose">{t('common:actions.delete')}</button><button onClick={() => setDeleting(null)} className="text-txt-tertiary">{t('common:actions.cancel')}</button></div></div>}
         </div>;
       })}
     </div>
     {!filtered.length && <p className="text-center py-8 text-sm text-txt-tertiary">{query ? t('voice:soundboard.noResults') : t('voice:soundboard.empty')}</p>}
-    {channelId && <div className="border-t border-white/[0.06] pt-4 space-y-3">
+    {channelId && <div className="border-t border-tint/[0.06] pt-4 space-y-3">
       <div className="flex items-center gap-3"><label htmlFor="soundboard-volume" className="text-sm text-txt-secondary">{t('voice:soundboard.volume')}</label><input id="soundboard-volume" type="range" min={0} max={100} value={volume} onChange={e => useSoundboardPreferences.getState().setVolume(Number(e.target.value))} className="flex-1 min-w-0 accent-accent-primary" /><button onClick={stopSoundboardPlayback} className="text-sm text-txt-tertiary">{t('voice:soundboard.stop')}</button></div>
       <p className="text-xs text-txt-tertiary">{t('voice:soundboard.shortcutHint')}</p>
     </div>}

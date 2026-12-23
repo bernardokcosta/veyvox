@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Tema",
+    "description": "Otomatik, cihazınızı izler. Bu cihazda bu tarayıcıya veya uygulamaya kaydedilir.",
+    "auto": "Otomatik",
+    "light": "Açık",
+    "dark": "Koyu"
+  },
   "interfaceScale": {
     "label": "Arayüz ölçeği",
     "description": "Metni, düğmeleri ve panelleri yeniden boyutlandır. Bu cihazdaki tarayıcıda veya uygulamada kaydedilir.",

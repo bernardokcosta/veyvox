@@ -238,7 +238,7 @@ export function MobileVoiceJoinSheet({
         {/* Drag handle + header — both belong to the drag-to-close region.
             The user can grab the visible pill OR the title row to drag down. */}
         <div {...dragHandleProps} className="touch-none">
-          <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mt-3 mb-4" />
+          <div className="w-10 h-1 rounded-full bg-tint/20 mx-auto mt-3 mb-4" />
 
           {/* Header */}
           <div className="flex items-center justify-between px-5 mb-2">
@@ -280,7 +280,7 @@ export function MobileVoiceJoinSheet({
               <button
                 type="button"
                 onClick={() => { void openPreview(); }}
-                className="absolute inset-0 flex flex-col items-center justify-center text-txt-tertiary active:bg-white/[0.03] transition-colors"
+                className="absolute inset-0 flex flex-col items-center justify-center text-txt-tertiary active:bg-tint/[0.03] transition-colors"
                 aria-label={t('voice:joinSheet.enablePreview')}
               >
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" className="mb-1.5">
@@ -299,7 +299,7 @@ export function MobileVoiceJoinSheet({
                 <button
                   type="button"
                   onClick={() => { void openPreview(); }}
-                  className="text-[11px] px-3 py-1.5 rounded-md bg-surface-elevated text-txt-secondary"
+                  className="text-[11px] px-3 py-1.5 touch:min-h-10 rounded-md bg-surface-elevated text-txt-secondary"
                 >
                   {t('common:actions.tryAgain')}
                 </button>
@@ -313,7 +313,7 @@ export function MobileVoiceJoinSheet({
                 <button
                   type="button"
                   onClick={() => { void openPreview(); }}
-                  className="text-[11px] px-3 py-1.5 rounded-md bg-surface-elevated text-txt-secondary"
+                  className="text-[11px] px-3 py-1.5 touch:min-h-10 rounded-md bg-surface-elevated text-txt-secondary"
                 >
                   {t('common:actions.tryAgain')}
                 </button>
@@ -422,7 +422,7 @@ export function MobileVoiceJoinSheet({
           {/* Join Voice button */}
           <button
             onClick={handleJoin}
-            className="bg-accent-mint text-black font-semibold rounded-full px-8 py-3 active:scale-95 transition-transform"
+            className="bg-accent-mint text-on-accent font-semibold rounded-full px-8 py-3 active:scale-95 transition-transform"
           >
             {isSwitching ? t('voice:joinSheet.switchChannel') : t('voice:joinSheet.join')}
           </button>

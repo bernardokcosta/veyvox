@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { isTouchFirst } from '../../platform/touchInput';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@veyvox/shared';
@@ -76,6 +77,7 @@ export function SpaceHoverCard({ spaceId, title, children, voiceOnly = false, an
   }, []);
 
   const show = useCallback(() => {
+    if (isTouchFirst()) return;
     if (hideTimer.current) {
       clearTimeout(hideTimer.current);
       hideTimer.current = undefined;
@@ -177,7 +179,7 @@ function SpaceVoiceCardBody({ spaceId, title }: { spaceId: string; title: string
             <VoiceMemberAvatar key={userId} user={user} />
           ) : (
             <li key={userId} className="flex" data-testid="space-voice-placeholder">
-              <span aria-hidden="true" className="block w-8 h-8 rounded-full bg-white/[0.06] animate-pulse" />
+              <span aria-hidden="true" className="block w-8 h-8 rounded-full bg-tint/[0.06] animate-pulse" />
               <span className="sr-only">{t('sidebar.space.voiceLoading')}</span>
             </li>
           );
@@ -186,7 +188,7 @@ function SpaceVoiceCardBody({ spaceId, title }: { spaceId: string; title: string
           <li className="flex" data-testid="space-voice-overflow">
             <span
               aria-hidden="true"
-              className="flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.08] text-[12px] font-bold tabular-nums text-txt-secondary"
+              className="flex items-center justify-center w-8 h-8 rounded-full bg-tint/[0.08] text-[12px] font-bold tabular-nums text-txt-secondary"
             >
               +{overflow}
             </span>

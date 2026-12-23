@@ -89,7 +89,7 @@ export const BookmarkRow = memo(function BookmarkRow({ bookmark, author, removin
           onClick={() => onRemove(bookmark)}
           disabled={removing}
           aria-label={t('list.remove')}
-          className="flex-shrink-0 p-1.5 rounded text-accent-primary hover:bg-interactive-hover disabled:opacity-50 transition-colors"
+          className="flex-shrink-0 p-1.5 touch-hit rounded text-accent-primary hover:bg-interactive-hover disabled:opacity-50 transition-colors"
         >
           <BookmarkIcon filled size={18} />
         </button>

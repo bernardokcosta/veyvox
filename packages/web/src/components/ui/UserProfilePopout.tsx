@@ -30,6 +30,7 @@ import { ProfileSpaceNickname } from './ProfileSpaceNickname';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ProfileActivities } from './ProfileActivities';
 import { ProfileStatusPicker } from './ProfileStatusPicker';
+import { useBackLayer } from '../../hooks/useBackLayer';
 
 /** Gap between the card and the element it was opened from. */
 const ANCHOR_OFFSET = 8;
@@ -68,6 +69,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
   const roles = useProfileMemberRoles(member);
   const ownedSpace = useProfileOwnedSpace(member);
   const isMobile = useUIStore((s) => s.isMobile);
+  useBackLayer(true, onClose);
   // Edit Roles opens the member role editor, which is desktop-only. It is
   // offered by the rule the editor gates with (permissions.md, "Role
   // hierarchy"), read from the loaded space the card was opened in.
@@ -236,7 +238,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
           userId={user.id}
           user={user}
           onClick={handleAvatarClick}
-          ring={{ width: 4, color: 'rgba(20,20,26,0.85)' }}
+          ring={{ width: 4, color: 'var(--glass-ring)' }}
           className="mt-[-44px] mb-3"
         />
 
@@ -263,7 +265,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
               <button
                 onClick={handleStopWatchingStream}
                 aria-label={t('voice:stream.stopWatching')}
-                className="w-full mt-3 py-2 rounded-lg text-[13px] font-medium text-txt-secondary hover:text-txt-primary bg-transparent hover:bg-white/[0.04] transition-colors"
+                className="w-full mt-3 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-txt-secondary hover:text-txt-primary bg-transparent hover:bg-tint/[0.04] transition-colors"
               >
                 {t('voice:stream.stopWatching')}
               </button>
@@ -273,7 +275,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
                 disabled={!canWatchChannel}
                 aria-label={t('voice:stream.watch')}
                 title={t('voice:stream.watch')}
-                className="w-full mt-3 py-2 rounded-lg text-[13px] font-semibold text-white bg-accent-primary hover:bg-accent-primary/80 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+                className="w-full mt-3 py-2 touch:min-h-10 rounded-lg text-[13px] font-semibold text-white bg-accent-primary hover:bg-accent-primary/80 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
               >
                 {t('voice:stream.watchShort')}
               </button>
@@ -283,7 +285,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
 
         {statusPicker && isYou && (
           <>
-            <div className="border-t border-white/[0.06] my-3" />
+            <div className="border-t border-tint/[0.06] my-3" />
             <ProfileStatusPicker />
           </>
         )}
@@ -294,7 +296,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
         {/* Bio */}
         {user.bio && (
           <>
-            <div className="border-t border-white/[0.06] my-3" />
+            <div className="border-t border-tint/[0.06] my-3" />
             <div>
               <span className="text-[11px] uppercase tracking-wide font-semibold text-txt-tertiary">
                 {t('social:profile.aboutMe')}
@@ -306,12 +308,12 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
 
         {(roles.length > 0 || ownedSpace) && (
           <>
-            <div className="border-t border-white/[0.06] my-3" />
+            <div className="border-t border-tint/[0.06] my-3" />
             <ProfileRoles roles={roles} ownerSpace={ownedSpace} />
           </>
         )}
 
-        <div className="border-t border-white/[0.06] my-3" />
+        <div className="border-t border-tint/[0.06] my-3" />
 
         {/* Member since + Mutuals */}
         <div className="space-y-1.5">
@@ -342,7 +344,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
         {!isYou && (
           <button
             onClick={handleSendMessage}
-            className="w-full mt-3 py-2 rounded-lg text-[13px] font-medium text-txt-primary bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] transition-colors"
+            className="w-full mt-3 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-txt-primary bg-tint/[0.06] hover:bg-tint/[0.10] border border-tint/[0.08] transition-colors"
           >
             {t('social:profile.sendMessage')}
           </button>
@@ -350,14 +352,14 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
         {canEditRoles && (
           <button
             onClick={handleEditRoles}
-            className="w-full mt-1.5 py-2 rounded-lg text-[13px] font-medium text-txt-secondary hover:text-txt-primary bg-transparent hover:bg-white/[0.04] transition-colors"
+            className="w-full mt-1.5 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-txt-secondary hover:text-txt-primary bg-transparent hover:bg-tint/[0.04] transition-colors"
           >
             {t('social:profile.editRoles')}
           </button>
         )}
         <button
           onClick={handleViewFullProfile}
-          className="w-full mt-1.5 py-2 rounded-lg text-[13px] font-medium text-txt-tertiary hover:text-txt-secondary bg-transparent hover:bg-white/[0.04] transition-colors"
+          className="w-full mt-1.5 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-txt-tertiary hover:text-txt-secondary bg-transparent hover:bg-tint/[0.04] transition-colors"
         >
           {t('social:profile.viewFull')}
         </button>

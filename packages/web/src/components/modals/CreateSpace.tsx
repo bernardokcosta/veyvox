@@ -214,7 +214,7 @@ export function CreateSpaceModal() {
                   key={key}
                   type="button"
                   onClick={() => setAvatarColor(key)}
-                  className="w-7 h-7 rounded-full border-2 transition-all hover:scale-110"
+                  className="w-7 h-7 touch:w-9 touch:h-9 rounded-full border-2 transition-all hover:scale-110"
                   style={{
                     background: entry.gradient,
                     borderColor: avatarColor === key ? 'white' : 'transparent',
@@ -298,14 +298,14 @@ export function CreateSpaceModal() {
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+                className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
               >
                 {t('common:actions.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isLoading || uploadingIcon}
-                className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
               >
                 {isLoading ? t('spaces:create.submitting') : t('spaces:create.submit')}
               </button>

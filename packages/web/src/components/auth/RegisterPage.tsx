@@ -417,7 +417,7 @@ export function RegisterPage() {
     <div className="h-full overflow-y-auto bg-surface-base relative">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgb(var(--accent-primary)/0.06)_0%,transparent_50%)] pointer-events-none" />
       <div className="min-h-full flex items-center justify-center px-4 py-6 md:py-10 relative z-10">
-        <div className="w-full max-w-[480px] bg-surface-elevated rounded-md p-6 md:p-8 shadow-elevation-high overflow-hidden">
+        <div className="w-full max-w-[480px] bg-surface-card rounded-md p-6 md:p-8 shadow-elevation-high overflow-hidden">
         {/* Progress dots */}
         <div className="flex justify-center gap-2 mb-5">
           <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${step === 1 ? 'bg-accent-primary' : 'bg-txt-tertiary/30'}`} />
@@ -440,7 +440,7 @@ export function RegisterPage() {
               {/* Closed-registration invite entry — shown when registration is closed and:
                   (a) no URL token is present, or (b) the URL token has already failed validation */}
               {showManualEntry && (
-                <div className="mb-4 p-3 rounded-lg bg-surface-elevated border border-white/[0.06] space-y-2">
+                <div className="mb-4 p-3 rounded-lg bg-surface-elevated border border-tint/[0.06] space-y-2">
                   <div className="text-sm text-txt-secondary">
                     {t('auth:register.invite.closedNotice')}
                   </div>
@@ -692,7 +692,7 @@ export function RegisterPage() {
                       key={key}
                       type="button"
                       onClick={() => setAvatarColor(key)}
-                      className="w-8 h-8 rounded-full border-2 transition-all hover:scale-110"
+                      className="w-8 h-8 touch:w-10 touch:h-10 rounded-full border-2 transition-all hover:scale-110"
                       style={{
                         background: entry.gradient,
                         borderColor: avatarColor === key ? 'white' : 'transparent',
@@ -727,7 +727,7 @@ export function RegisterPage() {
                 onClick={() => { setError(''); setRetryAfter(0); setDirection('back'); setStep(1); }}
                 disabled={isRegistering}
                 // py-2 px-1 widens the tap area on mobile while keeping the visual link style.
-                className="text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50 py-2 px-1 -mx-1"
+                className="text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50 py-2 touch:min-h-10 px-1 -mx-1"
               >
                 {t('common:actions.back')}
               </button>
@@ -735,7 +735,7 @@ export function RegisterPage() {
                 type="button"
                 onClick={() => handleRegister(true)}
                 disabled={isDisabled}
-                className="text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50 py-2 px-1 -mx-1"
+                className="text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50 py-2 touch:min-h-10 px-1 -mx-1"
               >
                 {t('auth:register.skip')}
               </button>
@@ -745,7 +745,7 @@ export function RegisterPage() {
 
         {/* AGPL § 13: source offer for anonymous visitors, shown on both steps. */}
         {instanceInfo && (
-          <div className="mt-6 pt-4 border-t border-white/[0.04] flex justify-center">
+          <div className="mt-6 pt-4 border-t border-tint/[0.04] flex justify-center">
             <SourceCodeLink sourceCodeUrl={instanceInfo.sourceCodeUrl} version={instanceInfo.version} commit={instanceInfo.commit} />
           </div>
         )}

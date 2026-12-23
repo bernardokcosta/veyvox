@@ -2,6 +2,7 @@ package io.github.bernardokcosta.veyvox;
 
 import android.app.Activity;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -146,7 +147,7 @@ final class InstancePicker {
             ColorStateList.valueOf(activity.getColor(R.color.shell_muted)).withAlpha(64),
             rounded(primary ? R.color.shell_primary : R.color.shell_input, 14), null));
         button.setStateListAnimator(null);
-        button.setTextColor(activity.getColor(R.color.shell_text));
+        button.setTextColor(primary ? Color.WHITE : activity.getColor(R.color.shell_text));
         button.setOnClickListener(view -> action.run());
         return button;
     }

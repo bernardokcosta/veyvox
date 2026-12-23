@@ -52,7 +52,7 @@ export function VoicePanel() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('settings:voice.volume.sectionTitle')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
           <div className="py-1">
             <div className="flex items-center justify-between mb-2">
               <div className="text-sm text-txt-primary">{t('settings:voice.volume.soundEffects.label')}</div>
@@ -64,7 +64,7 @@ export function VoicePanel() {
               max={200}
               value={soundEffectVolume}
               onChange={(e) => setSoundEffectVolume(Number(e.target.value))}
-              className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md"
+              className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md"
               style={{
                 background: `linear-gradient(to right, rgb(var(--accent-primary)) 0%, rgb(var(--accent-primary)) ${soundEffectVolume / 2}%, rgb(var(--interactive-muted)) ${soundEffectVolume / 2}%, rgb(var(--interactive-muted)) 100%)`,
               }}
@@ -87,7 +87,7 @@ export function VoicePanel() {
           <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
             {t('settings:voice.pip.sectionTitle')}
           </div>
-          <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+          <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
             <div className="flex items-center justify-between py-2">
               <div className="flex-1 mr-4">
                 <div className="text-sm text-txt-primary">{t('settings:voice.pip.showOnSwitch.label')}</div>
@@ -108,7 +108,7 @@ export function VoicePanel() {
           <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
             {t('settings:voice.joinConfirm.sectionTitle')}
           </div>
-          <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+          <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
             <div className="flex items-center justify-between py-2">
               <div className="flex-1 mr-4">
                 <div className="text-sm text-txt-primary">{t('settings:voice.joinConfirm.enabled.label')}</div>
@@ -137,7 +137,7 @@ export function VoicePanel() {
                 value={voiceJoinClickDelayMs}
                 disabled={!voiceJoinConfirmEnabled}
                 onChange={(e) => setVoiceJoinClickDelayMs(Number(e.target.value))}
-                className="w-full h-1.5 rounded-full appearance-none cursor-pointer disabled:cursor-not-allowed bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md"
+                className="w-full h-1.5 rounded-full appearance-none cursor-pointer disabled:cursor-not-allowed bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md"
                 style={{
                   background: `linear-gradient(to right, rgb(var(--accent-primary)) 0%, rgb(var(--accent-primary)) ${clickDelayFill}%, rgb(var(--interactive-muted)) ${clickDelayFill}%, rgb(var(--interactive-muted)) 100%)`,
                 }}
@@ -153,7 +153,7 @@ export function VoicePanel() {
         <div id="receive-video-title" className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('settings:voice.receiveVideo.sectionTitle')}
         </div>
-        <div role="radiogroup" aria-labelledby="receive-video-title" className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+        <div role="radiogroup" aria-labelledby="receive-video-title" className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
           {RECEIVE_VIDEO_MODES.map((mode) => (
             <label key={mode} className="flex items-start gap-3 py-2 cursor-pointer">
               <input
@@ -181,7 +181,7 @@ export function VoicePanel() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('settings:voice.processing.sectionTitle')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
           <div className="flex items-center justify-between py-2">
             <div className="flex-1 mr-4">
               <div className="text-sm text-txt-primary">{t('settings:voice.processing.noiseSuppression.label')}</div>

@@ -83,12 +83,12 @@ export function SidebarSubLinks() {
   if (!ctx || ctx.sections.length === 0) return null;
 
   return (
-    <div className="overflow-hidden">
+    <div className="overflow-hidden flex-shrink-0">
       {ctx.sections.map((section) => (
         <button
           key={section.id}
           onClick={() => ctx.scrollToSection(section.id)}
-          className={`w-full flex items-center gap-1.5 text-left pl-6 pr-2 py-1 text-xs rounded-md transition-colors ${
+          className={`w-full flex items-center gap-1.5 text-left pl-6 pr-2 py-1 touch:min-h-10 text-xs rounded-md transition-colors ${
             ctx.activeSection === section.id
               ? 'text-txt-primary'
               : 'text-txt-tertiary hover:text-txt-secondary'
@@ -174,7 +174,7 @@ export function UserSettingsModal() {
   };
 
   const tabClass = (target: UserSettingsTab) =>
-    `w-full min-w-0 truncate text-left px-3 py-2 rounded-md text-sm transition-colors ${
+    `w-full min-w-0 truncate text-left px-3 py-2 touch:min-h-11 rounded-md text-sm transition-colors ${
       tab === target ? 'bg-interactive-selected text-txt-primary font-medium' : 'text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover'
     }`;
 
@@ -186,7 +186,7 @@ export function UserSettingsModal() {
   const renderNav = (layout: 'desktop' | 'mobile'): ReactNode =>
     GROUP_ORDER.filter((group) => group !== 'admin' || isAdmin).map((group, index) => (
       <Fragment key={group}>
-        {index > 0 && <div className="border-t border-white/[0.04] my-2 mx-2" />}
+        {index > 0 && <div className="border-t border-tint/[0.04] my-2 mx-2" />}
         <div className="text-[10px] font-semibold text-txt-tertiary uppercase tracking-wider px-3 py-1">{t(GROUP_HEADINGS[group])}</div>
         {USER_SETTINGS_TABS.filter((entry) => entry.group === group
           && tabVisible(entry.id, isAdmin === true, developerMode)).map((entry) => (
@@ -255,15 +255,15 @@ export function UserSettingsModal() {
           </div>
 
           {/* Nav list */}
-          <div className="glass-bubble rounded-lg p-2 flex-1 flex flex-col">
+          <div className="glass-bubble rounded-lg p-2 flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col">
             {renderNav('desktop')}
 
             <div className="flex-1" />
 
-            <div className="border-t border-white/[0.04] my-2 mx-2" />
+            <div className="border-t border-tint/[0.04] my-2 mx-2" />
             <button
               onClick={handleLogout}
-              className="w-full text-left px-3 py-2 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors"
+              className="w-full text-left px-3 py-2 touch:min-h-10 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors"
             >
               {t('settings:nav.logOut')}
             </button>
@@ -297,10 +297,10 @@ export function UserSettingsModal() {
             <div className="glass-bubble rounded-lg p-2 space-y-0.5">
               {renderNav('mobile')}
 
-              <div className="border-t border-white/[0.04] my-2 mx-2" />
+              <div className="border-t border-tint/[0.04] my-2 mx-2" />
               <button
                 onClick={handleLogout}
-                className="w-full text-left px-3 py-2 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors"
+                className="w-full text-left px-3 py-2 touch:min-h-10 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors"
               >
                 {t('settings:nav.logOut')}
               </button>

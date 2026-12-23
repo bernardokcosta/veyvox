@@ -396,7 +396,7 @@ export function GroupDmSettings() {
               onClick={handleClearIcon}
               data-group-dm-icon-clear
               aria-label={t('dm:groupSettings.removeIcon')}
-              className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-surface-elevated border border-border-hard flex items-center justify-center text-txt-tertiary hover:text-txt-danger hover:bg-accent-rose/10 transition-colors"
+              className="absolute -top-1 -right-1 w-6 h-6 touch-hit rounded-full bg-surface-elevated border border-border-hard flex items-center justify-center text-txt-tertiary hover:text-txt-danger hover:bg-accent-rose/10 transition-colors"
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.4 4L12 10.4L5.6 4L4 5.6L10.4 12L4 18.4L5.6 20L12 13.6L18.4 20L20 18.4L13.6 12L20 5.6L18.4 4Z" />
@@ -451,7 +451,7 @@ export function GroupDmSettings() {
           <button
             type="button"
             onClick={handleCancel}
-            className="px-3 py-1.5 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+            className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
             data-group-dm-cancel
           >
             {t('common:actions.cancel')}
@@ -460,7 +460,7 @@ export function GroupDmSettings() {
             type="button"
             onClick={handleSave}
             disabled={!isDirty || saving}
-            className="px-4 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             data-group-dm-save
           >
             {saving ? t('common:states.saving') : t('common:actions.save')}
@@ -474,7 +474,7 @@ export function GroupDmSettings() {
           <button
             type="button"
             onClick={closeModal}
-            className="px-4 py-1.5 bg-surface-elevated hover:bg-interactive-hover text-txt-primary text-sm font-medium rounded-full transition-colors"
+            className="px-4 py-1.5 touch:min-h-10 bg-surface-elevated hover:bg-interactive-hover text-txt-primary text-sm font-medium rounded-full transition-colors"
             data-group-dm-close
           >
             {t('common:actions.close')}
@@ -494,7 +494,7 @@ export function GroupDmSettings() {
           type="button"
           onClick={handleLeaveClick}
           disabled={leaving}
-          className="px-4 py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded transition-colors disabled:opacity-50"
+          className="px-4 py-2 touch:min-h-10 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded transition-colors disabled:opacity-50"
           data-group-dm-leave
         >
           {leaving ? t('dm:leave.inProgress') : t('dm:leave.title')}
@@ -528,7 +528,7 @@ export function GroupDmSettings() {
         onClick={() => useUIStore.getState().openModal('addDmMember', { dmChannelId })}
         disabled={!canAddMembers}
         data-group-dm-add-member
-        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-accent-mint/10 hover:bg-accent-mint/20 text-accent-mint text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full flex items-center gap-2.5 px-3 py-2.5 touch:min-h-10 rounded-md bg-accent-mint/10 hover:bg-accent-mint/20 text-accent-mint text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -586,7 +586,7 @@ export function GroupDmSettings() {
           </div>
 
           {/* Nav list */}
-          <div className="glass-bubble rounded-lg p-2 flex-1 flex flex-col">
+          <div className="glass-bubble rounded-lg p-2 flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col">
             <div className="text-[10px] font-semibold text-txt-tertiary uppercase tracking-wider px-3 py-1">
               {t('dm:groupSettings.general')}
             </div>

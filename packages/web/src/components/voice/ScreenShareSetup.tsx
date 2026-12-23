@@ -564,7 +564,7 @@ function ScreenShareSetupCard() {
           </div>
           <button
             onClick={handleClose}
-            className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 -mr-1 flex-shrink-0"
+            className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 touch-hit -mr-1 flex-shrink-0"
             aria-label={t('common:actions.close')}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -576,7 +576,7 @@ function ScreenShareSetupCard() {
         {/* Toolbar — Screens / Windows plus window search; only where the app lists sources */}
         {showGrid && (
           <div className="flex items-center justify-between gap-3 px-6 pb-3 flex-shrink-0">
-            <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.04] ring-1 ring-white/[0.06]">
+            <div className="flex items-center gap-1 p-1 rounded-full bg-tint/[0.04] ring-1 ring-tint/[0.06]">
               <TabButton
                 active={activeTab === 'screens'}
                 onClick={() => setActiveTab('screens')}
@@ -610,7 +610,7 @@ function ScreenShareSetupCard() {
             {showGrid ? (
               <>
                 {/* Source grid */}
-                <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin rounded-xl bg-black/20 ring-1 ring-white/[0.06] p-3">
+                <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin rounded-xl bg-well/20 ring-1 ring-tint/[0.06] p-3">
                   {loadingSources && sources.length === 0 ? (
                     <div className="h-full flex items-center justify-center text-txt-tertiary text-sm">
                       {t('voice:screenPicker.loadingSources')}
@@ -639,7 +639,7 @@ function ScreenShareSetupCard() {
                           <button
                             onClick={() => setSourcesNonce((n) => n + 1)}
                             disabled={loadingSources}
-                            className="px-4 py-2 rounded-full glass text-txt-primary hover:bg-white/[0.08] text-[13px] font-medium transition-colors disabled:opacity-40"
+                            className="px-4 py-2 touch:min-h-10 rounded-full glass text-txt-primary hover:bg-tint/[0.08] text-[13px] font-medium transition-colors disabled:opacity-40"
                           >
                             {t('voice:screenPicker.retrySources')}
                           </button>
@@ -665,7 +665,7 @@ function ScreenShareSetupCard() {
                 <div className={`flex-shrink-0 overflow-hidden transition-all duration-300 ${staged ? 'max-h-40 mt-3 opacity-100' : 'max-h-0 mt-0 opacity-0'}`}>
                   <div className="flex items-center gap-4 rounded-xl glass px-3 py-3">
                     <div className="w-44 flex-shrink-0">
-                      <div className="relative rounded-lg overflow-hidden bg-black/60 aspect-video ring-1 ring-white/[0.08]">
+                      <div className="relative rounded-lg overflow-hidden bg-black/60 aspect-video ring-1 ring-tint/[0.08]">
                         <video ref={previewRef} autoPlay muted playsInline className="w-full h-full object-contain" />
                       </div>
                     </div>
@@ -683,7 +683,7 @@ function ScreenShareSetupCard() {
               </>
             ) : (
               /* Browser, system picker, or older desktop before its prompt: the stage */
-              <div className="relative flex-1 min-h-0 rounded-xl overflow-hidden bg-surface-base ring-1 ring-white/[0.06]">
+              <div className="theme-dark relative flex-1 min-h-0 rounded-xl overflow-hidden bg-surface-base ring-1 ring-tint/[0.06]">
                 {/* Ambient glow so the empty stage reads as a screen, not a form field */}
                 <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_40%,rgba(255,255,255,0.05),transparent_60%)]" />
                 <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_110%,rgba(140,130,255,0.12),transparent_55%)]" />
@@ -707,7 +707,7 @@ function ScreenShareSetupCard() {
                       <button
                         onClick={stageNow}
                         disabled={staging}
-                        className="flex-shrink-0 px-3 py-1.5 rounded-full glass text-txt-primary hover:bg-white/[0.08] text-[13px] font-medium transition-colors disabled:opacity-40"
+                        className="flex-shrink-0 px-3 py-1.5 touch:min-h-10 rounded-full glass text-txt-primary hover:bg-tint/[0.08] text-[13px] font-medium transition-colors disabled:opacity-40"
                       >
                         {t('voice:screenPicker.chooseAgain')}
                       </button>
@@ -739,7 +739,7 @@ function ScreenShareSetupCard() {
                     <button
                       onClick={stageNow}
                       disabled={staging || !supported || (electron && pickerMode === null)}
-                      className="px-5 py-2.5 rounded-full bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-semibold transition-colors shadow-lg shadow-accent-primary/20 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+                      className="px-5 py-2.5 touch:min-h-10 rounded-full bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-semibold transition-colors shadow-lg shadow-accent-primary/20 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
                     >
                       {t('voice:screenPicker.choose')}
                     </button>
@@ -776,7 +776,7 @@ function ScreenShareSetupCard() {
               </div>
               <button
                 onClick={() => setSettingsOpen(false)}
-                className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 -mr-1"
+                className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 touch-hit -mr-1"
                 aria-label={t('common:actions.close')}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -820,10 +820,10 @@ function ScreenShareSetupCard() {
               aria-controls="stream-settings-drawer-panel"
               aria-label={t('voice:streamSettings.title')}
               title={t('voice:streamSettings.title')}
-              className={`flex items-center gap-2 pl-3 pr-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2 pl-3 pr-3.5 py-1.5 touch:min-h-10 rounded-full text-sm font-medium transition-colors ${
                 settingsOpen
-                  ? 'bg-white/[0.1] text-txt-primary'
-                  : 'text-txt-secondary hover:text-txt-primary hover:bg-white/[0.06]'
+                  ? 'bg-tint/[0.1] text-txt-primary'
+                  : 'text-txt-secondary hover:text-txt-primary hover:bg-tint/[0.06]'
               }`}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0">
@@ -831,17 +831,17 @@ function ScreenShareSetupCard() {
               </svg>
               <span className="hidden desktop:inline">{t('voice:streamSettings.title')}</span>
             </button>
-            <div className="w-px h-5 bg-white/10 mx-1" />
+            <div className="w-px h-5 bg-tint/10 mx-1" />
             <button
               onClick={handleClose}
-              className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+              className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
             >
               {t('common:actions.cancel')}
             </button>
             <button
               onClick={() => void handleStart()}
               disabled={!canStart}
-              className="px-4 py-1.5 bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-semibold rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-4 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-semibold rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {t('voice:screenPicker.start')}
             </button>
@@ -867,10 +867,10 @@ function TabButton({ active, onClick, label, count }: {
   return (
     <button
       onClick={onClick}
-      className={`px-3.5 py-1.5 text-sm font-medium rounded-full transition-colors ${
+      className={`px-3.5 py-1.5 touch:min-h-10 text-sm font-medium rounded-full transition-colors ${
         active
           ? 'bg-accent-primary text-white shadow-sm'
-          : 'text-txt-secondary hover:text-txt-primary hover:bg-white/[0.06]'
+          : 'text-txt-secondary hover:text-txt-primary hover:bg-tint/[0.06]'
       }`}
     >
       {label}
@@ -896,7 +896,7 @@ function SourceCard({ source, selected, onClick, onDoubleClick }: {
       className={`group flex flex-col rounded-lg overflow-hidden transition-all text-left ring-2 ${
         selected
           ? 'ring-accent-primary bg-accent-primary/10'
-          : 'ring-transparent hover:ring-white/20 bg-surface-elevated/60 hover:bg-surface-elevated'
+          : 'ring-transparent hover:ring-tint/20 bg-surface-elevated/60 hover:bg-surface-elevated'
       }`}
     >
       {/* Thumbnail */}

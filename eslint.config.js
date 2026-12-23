@@ -138,12 +138,13 @@ module.exports = tseslint.config(
   },
 
   {
-    // Scripts the generated service worker imports (vite.config.ts,
-    // `workbox.importScripts`). Classic worker scripts, no bundler.
+    // The theme script index.html loads first (theme-init.js), and the ones the
+    // generated service worker imports (vite.config.ts,
+    // `workbox.importScripts`). Classic scripts, no bundler.
     files: ['packages/web/public/**/*.js'],
     languageOptions: {
       sourceType: 'script',
-      globals: { self: 'readonly', console: 'readonly' },
+      globals: { self: 'readonly', console: 'readonly', window: 'readonly', document: 'readonly', localStorage: 'readonly' },
     },
     rules: {
       'no-undef': 'error',

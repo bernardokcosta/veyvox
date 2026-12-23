@@ -288,7 +288,7 @@ function AccountContent({ revision }: { revision: number }) {
         </div>
 
         {/* Live Preview Card */}
-        <div className="rounded-lg overflow-hidden border border-white/[0.06] mb-4 bg-surface-channel">
+        <div className="rounded-lg overflow-hidden border border-tint/[0.06] mb-4 bg-surface-channel">
           {/* Banner area */}
           <div
             className="h-[80px]"
@@ -305,7 +305,7 @@ function AccountContent({ revision }: { revision: number }) {
               size={56}
               userId={user.id}
               user={{ ...user, avatarColor: effectiveAvatarColor } as User}
-              ring={{ width: 4, color: 'var(--color-surface-channel, #1e1e2a)' }}
+              ring={{ width: 4, color: 'rgb(var(--bg-channel))' }}
               className="mt-[-32px] mb-2"
             />
             <div
@@ -323,7 +323,7 @@ function AccountContent({ revision }: { revision: number }) {
         </div>
 
         {/* Upload controls */}
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-4">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-4">
           {/* Avatar upload */}
           <div>
             <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.profile.avatar.label')}</label>
@@ -367,7 +367,7 @@ function AccountContent({ revision }: { revision: number }) {
                   type="button"
                   onClick={() => avatarInputRef.current?.click()}
                   disabled={uploadingAvatar}
-                  className="text-xs text-accent-primary hover:underline text-left"
+                  className="text-xs touch:min-h-10 text-accent-primary hover:underline text-left"
                 >
                   {t('settings:account.profile.avatar.change')}
                 </button>
@@ -398,7 +398,7 @@ function AccountContent({ revision }: { revision: number }) {
               type="button"
               onClick={() => bannerInputRef.current?.click()}
               disabled={uploadingBanner}
-              className="relative group w-full h-[72px] rounded-lg overflow-hidden border border-white/[0.06]"
+              className="relative group w-full h-[72px] rounded-lg overflow-hidden border border-tint/[0.06]"
             >
               <div
                 className="w-full h-full"
@@ -431,7 +431,7 @@ function AccountContent({ revision }: { revision: number }) {
                 type="button"
                 onClick={() => bannerInputRef.current?.click()}
                 disabled={uploadingBanner}
-                className="text-xs text-accent-primary hover:underline"
+                className="text-xs touch:min-h-10 text-accent-primary hover:underline"
               >
                 {t('settings:account.profile.banner.change')}
               </button>
@@ -465,7 +465,7 @@ function AccountContent({ revision }: { revision: number }) {
                     key={key}
                     type="button"
                     onClick={() => setAvatarColorState(key)}
-                    className="w-7 h-7 rounded-full border-2 transition-all hover:scale-110"
+                    className="w-7 h-7 touch:w-9 touch:h-9 rounded-full border-2 transition-all hover:scale-110"
                     style={{
                       background: entry.gradient,
                       borderColor: avatarColorState === key ? 'white' : 'transparent',
@@ -491,7 +491,7 @@ function AccountContent({ revision }: { revision: number }) {
                       key={color}
                       type="button"
                       onClick={() => { setAccentColor(color); setCustomHex(color); }}
-                      className="w-7 h-7 rounded-full border-2 transition-all hover:scale-110"
+                      className="w-7 h-7 touch:w-9 touch:h-9 rounded-full border-2 transition-all hover:scale-110"
                       style={{
                         backgroundColor: color,
                         borderColor: accentColor === color ? 'white' : 'transparent',
@@ -520,7 +520,7 @@ function AccountContent({ revision }: { revision: number }) {
               />
               {accentColor && (
                 <div
-                  className="w-6 h-6 rounded-full border border-white/10 flex-shrink-0"
+                  className="w-6 h-6 rounded-full border border-tint/10 flex-shrink-0"
                   style={{ backgroundColor: accentColor }}
                 />
               )}
@@ -561,7 +561,7 @@ function AccountContent({ revision }: { revision: number }) {
       {/* ── Account ── */}
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('settings:account.details.sectionTitle')}</div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-4">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-4">
           <div>
             <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.details.status.label')}</label>
             <select
@@ -601,7 +601,7 @@ function AccountContent({ revision }: { revision: number }) {
       {/* ── Password ── */}
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('common:labels.password')}</div>
-        <form onSubmit={(e) => { e.preventDefault(); handleChangePassword(); }} className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-3">
+        <form onSubmit={(e) => { e.preventDefault(); handleChangePassword(); }} className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-3">
           <input type="text" autoComplete="username" value={user.username} readOnly tabIndex={-1} className="sr-only" />
           <div>
             <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.password.current.label')}</label>
@@ -681,7 +681,7 @@ function AccountContent({ revision }: { revision: number }) {
           <button
             type="submit"
             disabled={passwordLoading || !currentPassword || !newPassword || !confirmNewPassword}
-            className="px-4 py-2 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {passwordLoading ? t('settings:account.password.submitting') : t('settings:account.password.submit')}
           </button>
@@ -697,7 +697,7 @@ function AccountContent({ revision }: { revision: number }) {
           </p>
           <button
             onClick={() => setShowDeleteModal(true)}
-            className="px-4 py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors"
+            className="px-4 py-2 touch:min-h-10 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors"
           >
             {t('settings:account.danger.deleteButton')}
           </button>
@@ -714,14 +714,14 @@ function AccountContent({ revision }: { revision: number }) {
             <div className="glass-bubble rounded-full px-4 py-2 flex items-center gap-2 animate-slide-up pointer-events-auto">
               <button
                 onClick={handleReset}
-                className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+                className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
               >
                 {t('common:actions.reset')}
               </button>
               <button
                 onClick={handleSave}
                 disabled={isLoading || uploadingAvatar || uploadingBanner}
-                className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
               >
                 {isLoading ? t('common:states.saving') : t('common:actions.save')}
               </button>

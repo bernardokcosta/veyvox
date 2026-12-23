@@ -4,13 +4,13 @@ import { useFormatters } from '../../i18n/formatters';
 import type { CallHistoryEvent } from '@veyvox/shared/src/dmSystemEvents';
 
 const appearance = {
-  active: { frame: 'border-emerald-400/25 bg-emerald-400/[0.04]', text: 'text-emerald-300', badge: 'bg-emerald-400/10', mark: 'M7 12h2l2-5 2 10 2-5h2' },
-  ended: { frame: 'border-sky-400/20 bg-sky-400/[0.04]', text: 'text-sky-300', badge: 'bg-sky-400/10', mark: 'm7 12 3 3 7-7' },
-  ringing: { frame: 'border-amber-400/25 bg-amber-400/[0.04]', text: 'text-amber-300', badge: 'bg-amber-400/10', mark: 'M12 8v4l3 2' },
-  cancelled: { frame: 'border-slate-400/20 bg-slate-400/[0.04]', text: 'text-slate-300', badge: 'bg-slate-400/10', mark: 'm8 8 8 8m0-8-8 8' },
-  missed: { frame: 'border-rose-400/25 bg-rose-400/[0.04]', text: 'text-rose-300', badge: 'bg-rose-400/10', mark: 'M16 8 8 16m0-7v7h7' },
-  rejected: { frame: 'border-rose-400/25 bg-rose-400/[0.04]', text: 'text-rose-300', badge: 'bg-rose-400/10', mark: 'm7 17 10-10' },
-  interrupted: { frame: 'border-orange-400/25 bg-orange-400/[0.04]', text: 'text-orange-300', badge: 'bg-orange-400/10', mark: 'M12 7v6m0 3v1' },
+  active: { frame: 'border-accent-mint/25 bg-accent-mint/[0.04]', text: 'text-accent-mint', badge: 'bg-accent-mint/10', mark: 'M7 12h2l2-5 2 10 2-5h2' },
+  ended: { frame: 'border-accent-sky/20 bg-accent-sky/[0.04]', text: 'text-accent-sky', badge: 'bg-accent-sky/10', mark: 'm7 12 3 3 7-7' },
+  ringing: { frame: 'border-accent-amber/25 bg-accent-amber/[0.04]', text: 'text-accent-amber', badge: 'bg-accent-amber/10', mark: 'M12 8v4l3 2' },
+  cancelled: { frame: 'border-txt-secondary/20 bg-txt-secondary/[0.04]', text: 'text-txt-secondary', badge: 'bg-txt-secondary/10', mark: 'm8 8 8 8m0-8-8 8' },
+  missed: { frame: 'border-accent-rose/25 bg-accent-rose/[0.04]', text: 'text-accent-rose', badge: 'bg-accent-rose/10', mark: 'M16 8 8 16m0-7v7h7' },
+  rejected: { frame: 'border-accent-rose/25 bg-accent-rose/[0.04]', text: 'text-accent-rose', badge: 'bg-accent-rose/10', mark: 'm7 17 10-10' },
+  interrupted: { frame: 'border-accent-coral/25 bg-accent-coral/[0.04]', text: 'text-accent-coral', badge: 'bg-accent-coral/10', mark: 'M12 7v6m0 3v1' },
 } satisfies Record<CallHistoryEvent['status'], { frame: string; text: string; badge: string; mark: string }>;
 
 /**
@@ -63,7 +63,7 @@ export function CallHistoryMessage({ event, actorName }: { event: CallHistoryEve
           <div className="mt-1 text-ui-micro text-txt-tertiary">{t('history.duration')}</div>
         </div>}
       </div>
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-x-4 gap-y-3 border-t border-border-soft bg-black/10 px-4 py-3">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-x-4 gap-y-3 border-t border-border-soft bg-well/10 px-4 py-3">
         {timestamp(t('history.from'), event.connectedAt ?? event.startedAt)}
         {event.endedAt !== null && timestamp(t('history.to'), event.endedAt)}
       </div>

@@ -154,7 +154,7 @@ export function SoundboardUpload({ spaceId, maxDuration, onDone, onCancel }: {
         title={t('voice:soundboard.dragHint')}
         onPointerDown={onWavePointerDown} onPointerMove={onWavePointerMove} onPointerUp={onWavePointerUp} onPointerCancel={onWavePointerUp}
       >
-        {peaks.map((peak, i) => <div key={i} className={`flex-1 rounded-full pointer-events-none ${i / 80 * buffer.duration >= start && i / 80 * buffer.duration <= end ? 'bg-accent-primary' : 'bg-white/10'}`} style={{ height: `${Math.max(4, peak * 100)}%` }} />)}
+        {peaks.map((peak, i) => <div key={i} className={`flex-1 rounded-full pointer-events-none ${i / 80 * buffer.duration >= start && i / 80 * buffer.duration <= end ? 'bg-accent-primary' : 'bg-tint/10'}`} style={{ height: `${Math.max(4, peak * 100)}%` }} />)}
       </div>
       <div className="flex items-center justify-between text-xs text-txt-tertiary">
         <span>{formatDuration(start)}</span>
@@ -175,9 +175,9 @@ export function SoundboardUpload({ spaceId, maxDuration, onDone, onCancel }: {
     </>}
     {error && <p role="alert" className="text-sm text-accent-rose">{error}</p>}
     <div className="flex flex-wrap justify-end gap-2">
-      <button type="button" disabled={!valid || busy} onClick={() => void preview()} className="px-3 py-2 rounded-lg text-sm bg-surface-input text-txt-secondary disabled:opacity-40">{previewing ? t('voice:soundboard.stop') : t('voice:soundboard.preview')}</button>
-      <button type="button" disabled={busy} onClick={onCancel} className="px-3 py-2 rounded-lg text-sm text-txt-secondary">{t('common:actions.cancel')}</button>
-      <button type="button" disabled={!valid || !name.trim() || !emoji.trim() || busy} onClick={() => void save()} className="px-4 py-2 rounded-lg text-sm bg-accent-primary text-white disabled:opacity-40">{busy ? t('common:states.loading') : t('voice:soundboard.add')}</button>
+      <button type="button" disabled={!valid || busy} onClick={() => void preview()} className="px-3 py-2 touch:min-h-10 rounded-lg text-sm bg-surface-input text-txt-secondary disabled:opacity-40">{previewing ? t('voice:soundboard.stop') : t('voice:soundboard.preview')}</button>
+      <button type="button" disabled={busy} onClick={onCancel} className="px-3 py-2 touch:min-h-10 rounded-lg text-sm text-txt-secondary">{t('common:actions.cancel')}</button>
+      <button type="button" disabled={!valid || !name.trim() || !emoji.trim() || busy} onClick={() => void save()} className="px-4 py-2 touch:min-h-10 rounded-lg text-sm bg-accent-primary text-white disabled:opacity-40">{busy ? t('common:states.loading') : t('voice:soundboard.add')}</button>
     </div>
   </section>;
 }

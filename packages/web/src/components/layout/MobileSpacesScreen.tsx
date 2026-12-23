@@ -621,7 +621,7 @@ export function MobileSpacesScreen() {
           onClick={() => handleChannelTap(channel)}
           onContextMenu={(e) => handleChannelContextMenu(e, channel.id)}
           data-context-menu={`channel-${channel.id}`}
-          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors ${
+          className={`w-full flex items-center gap-2 px-3 py-2 touch:min-h-10 rounded-lg text-left transition-colors ${
             isActive ? 'bg-interactive-selected text-txt-primary' :
             isInVoice ? 'bg-accent-mint/10 text-accent-mint' :
             'text-txt-secondary hover:bg-interactive-hover hover:text-txt-primary'
@@ -721,7 +721,7 @@ export function MobileSpacesScreen() {
             return (
               <div key={`folder-${folder.id}`} className="relative">
                 <div className="absolute -left-1 top-1/2 -translate-y-1/2 w-1 flex items-center">
-                  <div className={`bg-white rounded-r-full transition-all duration-200 w-full ${
+                  <div className={`bg-txt-primary rounded-r-full transition-all duration-200 w-full ${
                     isSelected ? 'h-8' : hasUnread ? 'h-2' : 'h-0'
                   }`} />
                 </div>
@@ -757,7 +757,7 @@ export function MobileSpacesScreen() {
               {/* Unread / selected pill */}
               <div className="absolute -left-1 top-1/2 -translate-y-1/2 w-1 flex items-center">
                 <div
-                  className={`bg-white rounded-r-full transition-all duration-200 w-full ${
+                  className={`bg-txt-primary rounded-r-full transition-all duration-200 w-full ${
                     isSelected ? 'h-8' : hasUnread ? 'h-2' : 'h-0'
                   }`}
                 />
@@ -897,7 +897,7 @@ export function MobileSpacesScreen() {
                       data-context-menu
                       onClick={() => toggleCategory(category.id)}
                       onContextMenu={(e) => handleCategoryContextMenu(e, category.id)}
-                      className="flex items-center gap-1 px-1 py-1 w-full text-left"
+                      className="flex items-center gap-1 px-1 py-1 touch:min-h-10 w-full text-left"
                     >
                       <svg
                         className={`w-3 h-3 text-txt-tertiary transition-transform ${isCollapsed ? '' : 'rotate-90'}`}

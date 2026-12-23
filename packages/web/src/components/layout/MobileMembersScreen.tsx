@@ -15,6 +15,7 @@ import { OwnerTitleHeading } from './OwnerTitleHeading';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { useChannelMemberList } from '../../hooks/useChannelViewers';
 import { groupMembers, memberNameColor, memberShowsCrown, type MemberGroupKind } from '../../utils/memberGroups';
+import { useReadableColor } from '../../utils/readableColor';
 import { OwnerCrown } from '../ui/OwnerCrown';
 
 function MobileMemberRow({
@@ -101,12 +102,13 @@ export function MobileMembersScreen({ params }: MobileMembersScreenProps) {
   const isLoadingSpace = !!loadingSpaceId && loadingSpaceId === spaceId;
   const showMemberSkeleton = useDelayedLoading(isLoadingSpace || viewersPending);
 
+  const readable = useReadableColor();
   const { groups: roleGroups, offline: offlineMembers } = useMemo(() => groupMembers(members, space), [members, space]);
 
   const totalCount = members.length;
 
   const getMemberColor = (member: MemberWithUser): React.CSSProperties | undefined => {
-    const color = memberNameColor(member, space);
+    const color = readable(memberNameColor(member, space));
     return color ? { color } : undefined;
   };
 

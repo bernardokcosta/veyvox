@@ -146,13 +146,13 @@ function DeleteAccountContent({ onClose, revision }: { onClose: () => void; revi
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center animate-fade-in">
-      <div className="absolute inset-0 bg-surface-overlay" onClick={step !== 'complete' ? onClose : undefined} />
+      <div className="absolute inset-0 bg-black/85" onClick={step !== 'complete' ? onClose : undefined} />
       <div className="relative max-w-lg w-full mx-4 max-h-[calc(calc(100*var(--app-vh))-2rem)] flex flex-col bg-surface-elevated rounded-lg shadow-xl animate-slide-up overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 flex-shrink-0">
           <h2 className="text-lg font-bold text-txt-primary">{t('settings:account.deletion.title')}</h2>
           {step !== 'complete' && (
-            <button onClick={onClose} className="text-txt-tertiary hover:text-txt-primary transition-colors p-1" aria-label={t('common:actions.close')}>
+            <button onClick={onClose} className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 touch-hit" aria-label={t('common:actions.close')}>
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -181,25 +181,25 @@ function DeleteAccountContent({ onClose, revision }: { onClose: () => void; revi
                   </p>
                   <div className="space-y-3">
                     {ownedSpaces.map(space => (
-                      <div key={space.id} className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3">
+                      <div key={space.id} className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3">
                         <div className="text-sm font-medium text-txt-primary mb-2">{space.name}</div>
                         <div className="flex gap-2 mb-2">
                           <button
                             onClick={() => handleSpaceAction(space.id, 'transfer')}
-                            className={`px-2.5 py-1 text-xs rounded transition-colors ${
+                            className={`px-2.5 py-1 touch:min-h-10 text-xs rounded transition-colors ${
                               space.action === 'transfer'
                                 ? 'bg-accent-primary text-white'
-                                : 'bg-white/[0.06] text-txt-secondary hover:text-txt-primary'
+                                : 'bg-tint/[0.06] text-txt-secondary hover:text-txt-primary'
                             }`}
                           >
                             {t('settings:account.deletion.ownedSpaces.transfer')}
                           </button>
                           <button
                             onClick={() => handleSpaceAction(space.id, 'delete')}
-                            className={`px-2.5 py-1 text-xs rounded transition-colors ${
+                            className={`px-2.5 py-1 touch:min-h-10 text-xs rounded transition-colors ${
                               space.action === 'delete'
                                 ? 'bg-accent-rose text-white'
-                                : 'bg-white/[0.06] text-txt-secondary hover:text-txt-primary'
+                                : 'bg-tint/[0.06] text-txt-secondary hover:text-txt-primary'
                             }`}
                           >
                             {t('settings:account.deletion.ownedSpaces.delete')}
@@ -235,7 +235,7 @@ function DeleteAccountContent({ onClose, revision }: { onClose: () => void; revi
                   isLoading || !ownedLoaded ||
                   (ownedSpaces.length > 0 && (!allOwnedHandled || ownedSpaces.some(s => s.action === 'transfer' && !s.transferTo)))
                 }
-                className="w-full py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-2 touch:min-h-10 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? t('settings:account.deletion.processing') : t('common:actions.continue')}
               </button>
@@ -287,14 +287,14 @@ function DeleteAccountContent({ onClose, revision }: { onClose: () => void; revi
                   <button
                     type="button"
                     onClick={() => { setStep('warning'); setError(''); }}
-                  className="flex-1 py-2 bg-white/[0.06] hover:bg-white/[0.1] text-txt-secondary text-sm font-medium rounded-lg transition-colors"
+                  className="flex-1 py-2 touch:min-h-10 bg-tint/[0.06] hover:bg-tint/[0.1] text-txt-secondary text-sm font-medium rounded-lg transition-colors"
                 >
                   {t('common:actions.back')}
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading || confirmUsername !== user.username || !confirmPassword}
-                  className="flex-1 py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 py-2 touch:min-h-10 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isLoading ? t('settings:account.deletion.confirm.deleting') : t('settings:account.deletion.confirm.submit')}
                 </button>

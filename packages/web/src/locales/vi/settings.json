@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Giao diện",
+    "description": "Tự động theo thiết bị của bạn. Được lưu trong trình duyệt hoặc ứng dụng này trên thiết bị này.",
+    "auto": "Tự động",
+    "light": "Sáng",
+    "dark": "Tối"
+  },
   "interfaceScale": {
     "label": "Tỉ lệ giao diện",
     "description": "Đổi cỡ chữ, nút và panel. Lưu trong trình duyệt hay app này trên thiết bị này.",

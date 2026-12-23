@@ -71,7 +71,7 @@ function InviteSelectFriendRow({
     <button
       onClick={() => onToggle(friend.id, friend)}
       disabled={alreadyMember || sending}
-      className={`w-full flex items-center gap-3 px-3 py-2 rounded-[4px] transition-colors text-left ${
+      className={`w-full flex items-center gap-3 px-3 py-2 touch:min-h-10 rounded-[4px] transition-colors text-left ${
         alreadyMember
           ? 'opacity-40 cursor-not-allowed'
           : isSelected
@@ -387,14 +387,14 @@ export function InviteModal() {
               <button
                 onClick={onRetryFailed}
                 disabled={sending}
-                className="flex-1 py-2 rounded-md text-[13px] font-semibold transition-colors bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 py-2 touch:min-h-10 rounded-md text-[13px] font-semibold transition-colors bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t('spaces:invite.retryFailed')}
               </button>
             )}
             <button
               onClick={closeModal}
-              className="flex-1 py-2 rounded-md text-[13px] font-semibold glass-pill text-txt-primary"
+              className="flex-1 py-2 touch:min-h-10 rounded-md text-[13px] font-semibold glass-pill text-txt-primary"
             >
               {t('common:actions.done')}
             </button>
@@ -403,14 +403,14 @@ export function InviteModal() {
           <button
             onClick={onSubmit}
             disabled={selectedFriends.length === 0 || sending || codeLoading}
-            className="w-full py-2 rounded-md text-[13px] font-semibold transition-colors bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-2 touch:min-h-10 rounded-md text-[13px] font-semibold transition-colors bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {sending ? t('spaces:invite.sending') : submitLabel}
           </button>
         )}
 
         {/* Share-link footer */}
-        <div className="pt-3 border-t border-white/[0.06]">
+        <div className="pt-3 border-t border-tint/[0.06]">
           <p className="text-[12px] text-txt-tertiary mb-2">
             {t('spaces:invite.shareLink')}
           </p>
@@ -427,7 +427,7 @@ export function InviteModal() {
             <button
               onClick={handleCopy}
               disabled={codeLoading || !inviteUrl}
-              className={`glass-pill px-3 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`glass-pill px-3 py-1.5 touch:min-h-10 text-[12px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                 linkCopied ? 'text-accent-mint' : 'text-txt-primary'
               }`}
             >

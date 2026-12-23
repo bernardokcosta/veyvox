@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Thema",
+    "description": "Automatisch volgt je apparaat. Opgeslagen in deze browser of app op dit apparaat.",
+    "auto": "Automatisch",
+    "light": "Licht",
+    "dark": "Donker"
+  },
   "interfaceScale": {
     "label": "Interfacegrootte",
     "description": "Wijzig tekst-, knop- en paneelgrootte. Opgeslagen in deze browser of app op dit apparaat.",

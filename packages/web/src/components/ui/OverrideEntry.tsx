@@ -112,7 +112,7 @@ export function OverrideEntry({
   const hasLockedRow = !readOnly && permDefs.some((p) => (lockedBits & p.bit) !== 0n);
 
   return (
-    <div className="rounded-lg bg-white/[0.02] overflow-hidden">
+    <div className="rounded-lg bg-tint/[0.02] overflow-hidden">
       {/* The expand toggle and the remove action are siblings: a button inside
           a button is invalid HTML and reads as one control. */}
       <div className="flex items-center hover:bg-interactive-hover transition-colors">
@@ -121,7 +121,7 @@ export function OverrideEntry({
           onClick={() => setExpanded(!expanded)}
           aria-expanded={expanded}
           aria-controls={panelId}
-          className="flex-1 min-w-0 flex items-center gap-2 pl-3 pr-1.5 py-2 text-left"
+          className="flex-1 min-w-0 flex items-center gap-2 pl-3 pr-1.5 py-2 touch:min-h-10 text-left"
         >
           <span
             className="w-3 h-3 rounded-full flex-shrink-0"
@@ -152,7 +152,7 @@ export function OverrideEntry({
               onClick={removeDisabled ? undefined : onRemove}
               disabled={removeDisabled}
               aria-label={t('spaces:permissions.removeOverrideFor', { name: label })}
-              className={`w-7 h-7 mr-1.5 flex items-center justify-center rounded text-txt-tertiary transition-colors ${
+              className={`w-7 h-7 touch-hit mr-1.5 flex items-center justify-center rounded text-txt-tertiary transition-colors ${
                 removeDisabled ? 'opacity-40 cursor-not-allowed' : 'hover:text-accent-rose hover:bg-accent-rose/10'
               }`}
             >
@@ -171,7 +171,7 @@ export function OverrideEntry({
           id={panelId}
           role="region"
           aria-label={label}
-          className="px-3 pb-3 space-y-1.5 border-t border-white/[0.04] pt-2"
+          className="px-3 pb-3 space-y-1.5 border-t border-tint/[0.04] pt-2"
         >
           {(readOnly || hasLockedRow) && (
             <div className="flex items-start gap-2 pb-1 text-[12px] leading-snug text-txt-tertiary">
@@ -211,7 +211,7 @@ export function OverrideEntry({
             );
           })}
           {removable && !readOnly && (
-            <div className="flex items-center justify-between gap-3 pt-2.5 !mt-2.5 border-t border-white/[0.04]">
+            <div className="flex items-center justify-between gap-3 pt-2.5 !mt-2.5 border-t border-tint/[0.04]">
               <span className="text-[12px] leading-snug text-txt-tertiary">
                 {t(removeLocked ? 'spaces:permissions.removeUnheld' : 'spaces:permissions.removeOverrideHint')}
               </span>
@@ -219,7 +219,7 @@ export function OverrideEntry({
                 type="button"
                 onClick={removeLocked ? undefined : onRemove}
                 disabled={removeLocked}
-                className={`flex-shrink-0 px-2.5 py-1 rounded text-[12.5px] font-medium text-accent-rose transition-colors ${
+                className={`flex-shrink-0 px-2.5 py-1 touch:min-h-10 rounded text-[12.5px] font-medium text-accent-rose transition-colors ${
                   removeLocked ? 'opacity-40 cursor-not-allowed' : 'hover:bg-accent-rose/10'
                 }`}
               >

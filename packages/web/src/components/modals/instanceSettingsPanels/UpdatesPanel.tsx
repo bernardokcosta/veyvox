@@ -42,7 +42,7 @@ function CommandBlock({ command }: { command: string }) {
       <button
         type="button"
         onClick={copy}
-        className="shrink-0 px-3 py-2 text-xs font-medium rounded-lg text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] transition-colors"
+        className="shrink-0 px-3 py-2 touch:min-h-10 text-xs font-medium rounded-lg text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] transition-colors"
       >
         {copied ? t('common:actions.copied') : t('common:actions.copy')}
       </button>
@@ -117,7 +117,7 @@ export function UpdatesPanel() {
         <button
           type="button"
           onClick={() => void load(false)}
-          className="px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded-lg transition-colors"
+          className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors"
         >
           {t('common:actions.tryAgain')}
         </button>
@@ -164,7 +164,7 @@ export function UpdatesPanel() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('admin:updates.running.label')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
           <div className="text-sm text-txt-primary font-medium">
             {t('common:appName')} {status.current.version}
           </div>
@@ -212,7 +212,7 @@ export function UpdatesPanel() {
                 type="button"
                 onClick={() => setShowManual((v) => !v)}
                 aria-expanded={showManual}
-                className="flex items-center gap-1 -ml-1 px-1 py-0.5 rounded text-xs text-txt-secondary hover:text-txt-primary transition-colors"
+                className="flex items-center gap-1 -ml-1 px-1 py-0.5 touch:min-h-10 rounded text-xs text-txt-secondary hover:text-txt-primary transition-colors"
               >
                 <svg
                   className={`w-3 h-3 transition-transform ${showManual ? 'rotate-90' : ''}`}
@@ -259,7 +259,7 @@ export function UpdatesPanel() {
           </div>
         </div>
       ) : (
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
           {status.state === 'up-to-date' && (
             <div className="text-sm text-accent-mint">{t('admin:updates.upToDate')}</div>
           )}
@@ -302,7 +302,7 @@ export function UpdatesPanel() {
           type="button"
           onClick={() => void load(true)}
           disabled={checking || !status.checkEnabled}
-          className="px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded-lg transition-colors disabled:opacity-50"
+          className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors disabled:opacity-50"
         >
           {checking ? t('admin:updates.checking') : t('admin:updates.checkAgain')}
         </button>

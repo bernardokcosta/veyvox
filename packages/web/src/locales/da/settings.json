@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Tema",
+    "description": "Automatisk følger din enhed. Gemmes i denne browser eller app på denne enhed.",
+    "auto": "Automatisk",
+    "light": "Lyst",
+    "dark": "Mørkt"
+  },
   "interfaceScale": {
     "label": "Grænsefladeskala",
     "description": "Skift størrelse på tekst, knapper og paneler. Gemmes i denne browser eller app på denne enhed.",

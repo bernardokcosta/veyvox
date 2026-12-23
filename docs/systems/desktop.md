@@ -303,9 +303,13 @@ native Automatic/25-language support merely by loading a newer web client.
 Default size: 1280 x 800
 Minimum size: 940 x 500
 Title bar: hiddenInset (macOS), hidden with titleBarOverlay (Windows/Linux)
-Title bar overlay: bg #0b0b10, symbol #d8d8de, height 32px
+Title bar overlay: dark theme until the page loads, height 32px
 Background color: #313338
 ```
+
+On Windows and Linux the overlay takes its background from the page's `theme-color`
+(`did-change-theme-color`) and picks dark or light symbols to match
+(`titleBarTheme.ts`), so it follows the web client's theme.
 
 ### State Persistence
 

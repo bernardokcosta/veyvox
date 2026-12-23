@@ -51,7 +51,7 @@ export function AfkPanel({ spaceId }: { spaceId: string }) {
         <h2 className="text-lg font-semibold text-txt-primary">{t('spaces:settings.afk.title')}</h2>
         <p className="text-xs text-txt-tertiary mt-1">{t('spaces:settings.afk.hint')}</p>
       </div>
-      <div className="rounded-lg bg-white/[0.02] p-4 space-y-4">
+      <div className="rounded-lg bg-tint/[0.02] p-4 space-y-4">
         <div>
           <label htmlFor="afk-channel" className="block text-xs text-txt-secondary mb-1.5">
             {t('spaces:settings.afk.channelLabel')}
@@ -89,7 +89,7 @@ export function AfkPanel({ spaceId }: { spaceId: string }) {
       {error && <p role="alert" className="text-sm text-accent-rose">{error}</p>}
       {dirty && (
         <div className="flex gap-3">
-          <button disabled={saving} onClick={() => void save()} className="bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-40">
+          <button disabled={saving} onClick={() => void save()} className="bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium px-4 py-2 touch:min-h-10 rounded-lg transition-colors disabled:opacity-40">
             {saving ? t('common:states.loading') : t('common:actions.save')}
           </button>
         </div>

@@ -35,7 +35,7 @@ function AddDmFriendRow({
     <button
       onClick={() => onToggle(friend.id)}
       disabled={isInDm || isAdding || atCapacity}
-      className={`w-full flex items-center gap-3 px-3 py-2 rounded-[4px] transition-colors text-left ${
+      className={`w-full flex items-center gap-3 px-3 py-2 touch:min-h-10 rounded-[4px] transition-colors text-left ${
         isInDm
           ? 'opacity-40 cursor-not-allowed'
           : isSelected
@@ -99,7 +99,7 @@ function AddDmBotRow({
     <button
       onClick={() => onToggle(bot.id)}
       disabled={isInDm || isAdding || atCapacity}
-      className={`w-full flex items-center gap-3 px-3 py-2 rounded-[4px] transition-colors text-left ${
+      className={`w-full flex items-center gap-3 px-3 py-2 touch:min-h-10 rounded-[4px] transition-colors text-left ${
         isInDm ? 'opacity-40 cursor-not-allowed' : isSelected ? 'bg-accent-mint/[0.08]' : 'hover:bg-interactive-hover'
       } ${atCapacity && !isInDm ? 'opacity-50 cursor-not-allowed' : ''}`}
     >
@@ -398,7 +398,7 @@ export function AddDmMemberModal() {
         <button
           onClick={handleSubmit}
           disabled={totalSelected === 0 || isAdding}
-          className="w-full py-2 rounded-md text-[13px] font-semibold transition-colors bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full py-2 touch:min-h-10 rounded-md text-[13px] font-semibold transition-colors bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isAdding ? t('dm:addMember.adding') : buttonText}
         </button>

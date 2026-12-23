@@ -66,7 +66,7 @@ export function NotificationsPanel() {
       {on && (
         <button
           type="button"
-          className="mt-3 px-3 py-1.5 text-xs font-medium rounded-lg bg-interactive-hover hover:bg-interactive-selected text-txt-primary transition-colors"
+          className="mt-3 px-3 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg bg-interactive-hover hover:bg-interactive-selected text-txt-primary transition-colors"
           onClick={() => sendNotification('Veyvox', t('mobile:android.testBody'), { messageId: 'test', own: true })}
         >
           {t('mobile:android.test')}

@@ -38,8 +38,8 @@ export function ColorField({
             type="button"
             onClick={onReset}
             aria-pressed={value === null}
-            className={`h-7 px-2.5 rounded-full text-xs border-2 transition-all ${
-              value === null ? 'border-white text-txt-primary' : 'border-transparent text-txt-secondary hover:text-txt-primary bg-white/[0.04]'
+            className={`h-7 touch:h-10 px-2.5 rounded-full text-xs border-2 transition-all ${
+              value === null ? 'border-white text-txt-primary' : 'border-transparent text-txt-secondary hover:text-txt-primary bg-tint/[0.04]'
             }`}
           >
             {t('roles.owner.colorDefault')}
@@ -52,7 +52,7 @@ export function ColorField({
             aria-label={c}
             aria-pressed={value === c}
             onClick={() => onChange(c)}
-            className={`w-7 h-7 rounded-full border-2 transition-all ${
+            className={`w-7 h-7 touch:w-9 touch:h-9 rounded-full border-2 transition-all ${
               value === c ? 'border-white scale-110' : 'border-transparent hover:scale-105'
             }`}
             style={{ backgroundColor: c }}

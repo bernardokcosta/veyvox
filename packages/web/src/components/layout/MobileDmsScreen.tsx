@@ -228,7 +228,7 @@ export function MobileDmsScreen() {
         <div className="flex items-center gap-1">
           <button
             onClick={() => pushMobileScreen('friends')}
-            className="h-8 px-3 rounded-lg text-xs font-medium text-accent-primary hover:bg-interactive-hover transition-colors"
+            className="h-8 touch:h-10 px-3 rounded-lg text-xs font-medium text-accent-primary hover:bg-interactive-hover transition-colors"
           >
             {t('common:labels.friends')}
           </button>

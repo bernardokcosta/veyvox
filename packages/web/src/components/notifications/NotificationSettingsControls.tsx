@@ -151,7 +151,7 @@ export function NotificationSettingsControls({ spaceId, channelId }: Notificatio
                 disabled={saving}
                 onClick={() => onChoose(choice)}
                 onKeyDown={(e) => onRadioKeyDown(e, index)}
-                className={`w-full flex items-center gap-2.5 px-2.5 h-9 rounded-[6px] text-left text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-60 ${
+                className={`w-full flex items-center gap-2.5 px-2.5 h-9 touch:h-10 rounded-[6px] text-left text-[14px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-60 ${
                   checked ? 'text-txt-primary bg-interactive-selected' : 'text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover'
                 }`}
               >
@@ -180,7 +180,7 @@ export function NotificationSettingsControls({ spaceId, channelId }: Notificatio
               type="button"
               disabled={saving}
               onClick={() => void save({ mute: null })}
-              className="flex-shrink-0 px-3 h-8 rounded-[6px] text-[13px] font-medium text-txt-primary bg-interactive-hover hover:bg-interactive-active transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-60"
+              className="flex-shrink-0 px-3 h-8 touch:h-10 rounded-[6px] text-[13px] font-medium text-txt-primary bg-interactive-hover hover:bg-interactive-active transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-60"
             >
               {t('spaces:notifications.unmute')}
             </button>
@@ -193,7 +193,7 @@ export function NotificationSettingsControls({ spaceId, channelId }: Notificatio
                 type="button"
                 disabled={saving}
                 onClick={() => void save({ mute: duration })}
-                className="px-2.5 h-8 rounded-[6px] text-left text-[13px] text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors truncate focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-60"
+                className="px-2.5 h-8 touch:h-10 rounded-[6px] text-left text-[13px] text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors truncate focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-60"
               >
                 {durationLabel(duration)}
               </button>

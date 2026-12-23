@@ -39,6 +39,9 @@ const legacyEngine = plugin(({ matchUtilities, theme }) => {
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  // A tap leaves `hover:` styles stuck on the element until the next tap, so
+  // they apply only where a pointer can hover.
+  future: { hoverOnlyWhenSupported: true },
   content: [
     './index.html',
     './src/**/*.{js,ts,jsx,tsx}',
@@ -56,9 +59,19 @@ export default {
           chat:     'rgb(var(--bg-chat) / <alpha-value>)',
           members:  'rgb(var(--bg-members) / <alpha-value>)',
           elevated: 'rgb(var(--bg-elevated) / <alpha-value>)',
+          // A panel lifted off the page: lighter than it in both themes.
+          card:     'rgb(var(--bg-card) / <alpha-value>)',
           input:    'rgb(var(--bg-input) / <alpha-value>)',
           overlay:  'var(--bg-overlay)',
         },
+        // Overlays that lighten the dark theme and darken the light one: fills,
+        // hairlines and rings drawn over a surface, never over media.
+        tint: 'rgb(var(--tint) / calc(<alpha-value> * var(--tint-strength)))',
+        // A sunken area inside a panel.
+        well: 'rgb(0 0 0 / calc(<alpha-value> * var(--well-strength)))',
+        // Text on a solid pastel accent (mint, amber, rose, status colours).
+        'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
+        thumb: 'rgb(var(--thumb) / <alpha-value>)',
         border: {
           hard: 'rgb(var(--border-hard) / <alpha-value>)',
           soft: 'rgb(var(--border-soft) / <alpha-value>)',
@@ -101,26 +114,32 @@ export default {
           bg:        'var(--glass-bg)',
           border:    'var(--glass-border)',
           highlight: 'var(--glass-highlight)',
+          ring:      'var(--glass-ring)',
         },
         notification: 'rgb(var(--notification) / <alpha-value>)',
       },
       boxShadow: {
-        'header': '0 1px 0 rgba(4, 4, 5, 0.2), 0 1.5px 0 rgba(6, 6, 7, 0.05), 0 2px 0 rgba(4, 4, 5, 0.05)',
-        'elevation-low': '0 1px 0 rgba(4, 4, 5, 0.2), 0 1.5px 0 rgba(6, 6, 7, 0.05), 0 2px 0 rgba(4, 4, 5, 0.05)',
-        'elevation-high': '0 8px 16px rgba(0, 0, 0, 0.24)',
-        'glass': '0 2px 8px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.15), inset 0 1px 0 var(--glass-highlight)',
-        'input': 'inset 0 1px 2px rgba(0, 0, 0, 0.25)',
+        'header': '0 1px 0 rgb(4 4 5 / calc(0.2 * var(--shadow-strength))), 0 1.5px 0 rgb(6 6 7 / calc(0.05 * var(--shadow-strength))), 0 2px 0 rgb(4 4 5 / calc(0.05 * var(--shadow-strength)))',
+        'elevation-low': '0 1px 0 rgb(4 4 5 / calc(0.2 * var(--shadow-strength))), 0 1.5px 0 rgb(6 6 7 / calc(0.05 * var(--shadow-strength))), 0 2px 0 rgb(4 4 5 / calc(0.05 * var(--shadow-strength)))',
+        'elevation-high': '0 8px 16px rgb(0 0 0 / calc(0.24 * var(--shadow-strength)))',
+        'glass': '0 2px 8px rgb(0 0 0 / calc(0.25 * var(--shadow-strength))), 0 8px 24px rgb(0 0 0 / calc(0.15 * var(--shadow-strength))), inset 0 1px 0 var(--glass-highlight)',
+        'input': 'inset 0 1px 2px rgb(0 0 0 / calc(0.25 * var(--shadow-strength)))',
       },
       fontFamily: {
         sans: ['DM Sans', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
       },
       animation: {
         'slide-up-sheet': 'slide-up-sheet 200ms ease-out',
+        'slide-in-right': 'slide-in-right 180ms ease-out',
       },
       keyframes: {
         'slide-up-sheet': {
           '0%': { transform: 'translateY(100%)' },
           '100%': { transform: 'translateY(0)' },
+        },
+        'slide-in-right': {
+          '0%': { transform: 'translateX(100%)' },
+          '100%': { transform: 'translateX(0)' },
         },
       },
     },
@@ -128,6 +147,9 @@ export default {
   plugins: [
     ({ addVariant }) => {
       addVariant('desktop', 'html[data-viewport="desktop"] &');
+      // A finger is the main pointer: phones and tablets, not touchscreen
+      // laptops (platform/touchInput.ts). After `desktop`, so it wins over it.
+      addVariant('touch', 'html[data-touch] &');
     },
     legacyEngine,
   ],

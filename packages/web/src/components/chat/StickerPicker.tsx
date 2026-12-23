@@ -322,7 +322,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
                       type="button"
                       onClick={() => setSearch('')}
                       aria-label={t('common:actions.clear')}
-                      className="absolute right-1.5 flex h-6 w-6 items-center justify-center rounded-md text-txt-tertiary hover:bg-interactive-hover hover:text-txt-primary"
+                      className="absolute right-1.5 flex h-6 w-6 touch-hit items-center justify-center rounded-md text-txt-tertiary hover:bg-interactive-hover hover:text-txt-primary"
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="M18 6 6 18M6 6l12 12" />
@@ -428,7 +428,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
                 onClick={() => setActiveTab('personal')}
                 title={t('stickers.title')}
                 aria-label={t('stickers.title')}
-                className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                className={`shrink-0 flex h-7 w-7 touch:h-10 touch:w-10 items-center justify-center rounded-lg transition-colors ${
                   activeTab === 'personal'
                     ? 'bg-interactive-active text-accent-primary shadow-sm'
                     : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-primary'
@@ -446,7 +446,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
                   onClick={() => setActiveTab('favorites')}
                   title={t('stickers.favoritesTitle')}
                   aria-label={t('stickers.favoritesTitle')}
-                  className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-lg text-sm transition-colors ${
+                  className={`shrink-0 flex h-7 w-7 touch:h-10 touch:w-10 items-center justify-center rounded-lg text-sm transition-colors ${
                     activeTab === 'favorites'
                       ? 'bg-interactive-active text-accent-amber shadow-sm'
                       : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-primary'
@@ -467,7 +467,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
                     onClick={() => setActiveTab(`user:${pack.id}`)}
                     title={pack.name}
                     aria-label={pack.name}
-                    className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-lg overflow-hidden transition-colors ${
+                    className={`shrink-0 flex h-7 w-7 touch:h-10 touch:w-10 items-center justify-center rounded-lg overflow-hidden transition-colors ${
                       isActive
                         ? 'bg-interactive-active ring-1 ring-inset ring-accent-primary text-txt-primary'
                         : 'opacity-70 hover:opacity-100 hover:bg-interactive-hover'
@@ -493,7 +493,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
                     onClick={() => setActiveTab(`space:${space.spaceId}`)}
                     title={space.pack.name}
                     aria-label={space.pack.name}
-                    className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-lg overflow-hidden transition-colors ${
+                    className={`shrink-0 flex h-7 w-7 touch:h-10 touch:w-10 items-center justify-center rounded-lg overflow-hidden transition-colors ${
                       isActive
                         ? 'bg-interactive-active ring-1 ring-inset ring-accent-primary text-txt-primary'
                         : 'opacity-70 hover:opacity-100 hover:bg-interactive-hover'
@@ -523,7 +523,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
                     onClick={() => setActiveTab(pack.id)}
                     title={pack.name}
                     aria-label={pack.name}
-                    className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-lg overflow-hidden transition-colors ${
+                    className={`shrink-0 flex h-7 w-7 touch:h-10 touch:w-10 items-center justify-center rounded-lg overflow-hidden transition-colors ${
                       isActive
                         ? 'bg-interactive-active ring-1 ring-inset ring-accent-primary text-txt-primary'
                         : 'opacity-70 hover:opacity-100 hover:bg-interactive-hover'
@@ -546,7 +546,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
                 onClick={() => setShowStore(true)}
                 title={t('stickers.store')}
                 aria-label={t('stickers.store')}
-                className="flex h-7 px-2 items-center gap-1.5 rounded-lg text-xs font-medium text-accent-primary hover:bg-accent-primary/10 transition-colors shrink-0 ml-1"
+                className="flex h-7 touch:h-10 px-2 items-center gap-1.5 rounded-lg text-xs font-medium text-accent-primary hover:bg-accent-primary/10 transition-colors shrink-0 ml-1"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />

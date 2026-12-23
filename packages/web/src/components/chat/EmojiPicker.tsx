@@ -3,6 +3,8 @@ import { StickerPicker } from './StickerPicker';
 import React, { useRef, useEffect, useState } from 'react';
 import Picker from '@emoji-mart/react';
 import { loadEmojiData } from '../../utils/emojiData';
+import { useTheme } from '../../stores/themeStore';
+import { isTouchFirst } from '../../platform/touchInput';
 
 interface EmojiPickerProps {
   onEmojiSelect: (emoji: { native: string }) => void;
@@ -32,6 +34,7 @@ export function EmojiPicker({
   manageable = true,
 }: EmojiPickerProps) {
   const { t } = useTranslation('chat');
+  const theme = useTheme();
   const [showStickers, setShowStickers] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -56,6 +59,8 @@ export function EmojiPicker({
   // unless we force it to fill. The `emoji-picker-wrapper--mobile` modifier
   // applies that override (see globals.css) — desktop keeps the legacy
   // intrinsic-width sizing.
+  // A tablet shows the desktop popover, with emoji a finger can hit.
+  const large = mobile || isTouchFirst();
   const wrapperClass = mobile
     ? 'emoji-picker-wrapper emoji-picker-wrapper--mobile flex-1 min-h-0 w-full overflow-hidden'
     : 'emoji-picker-wrapper flex flex-col';
@@ -68,7 +73,7 @@ export function EmojiPicker({
             type="button"
             aria-pressed={!showStickers}
             onClick={() => setShowStickers(false)}
-            className={`rounded-md px-3 py-1 text-[13px] font-medium transition-colors ${
+            className={`rounded-md px-3 py-1 touch:min-h-10 text-[13px] font-medium transition-colors ${
               !showStickers
                 ? 'bg-interactive-selected text-txt-primary'
                 : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-secondary'
@@ -82,7 +87,7 @@ export function EmojiPicker({
             aria-label={t('stickers.title')}
             title={t('stickers.title')}
             onClick={() => setShowStickers(true)}
-            className={`flex items-center justify-center rounded-md px-2.5 py-1 font-medium transition-colors ${
+            className={`flex items-center justify-center rounded-md px-2.5 py-1 touch:min-h-10 font-medium transition-colors ${
               showStickers
                 ? 'bg-interactive-selected text-txt-primary'
                 : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-secondary'
@@ -95,15 +100,15 @@ export function EmojiPicker({
       {stickers && showStickers ? <StickerPicker mobile={mobile} manageable={manageable} onSelect={token => onEmojiSelect({ native: token })} /> : <Picker
         data={loadEmojiData}
         onEmojiSelect={onEmojiSelect}
-        theme="dark"
+        theme={theme}
         set="native"
         skinTonePosition="search"
         previewPosition="none"
         navPosition="bottom"
-        perLine={mobile ? 8 : 10}
+        perLine={large ? 8 : 10}
         maxFrequentRows={2}
-        emojiSize={mobile ? 28 : 24}
-        emojiButtonSize={mobile ? 40 : 32}
+        emojiSize={large ? 28 : 24}
+        emojiButtonSize={large ? 40 : 32}
         dynamicWidth={mobile ? true : false}
         categories={['frequent', 'people', 'nature', 'foods', 'activity', 'places', 'objects', 'symbols', 'flags']}
       />}

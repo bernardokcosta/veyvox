@@ -124,17 +124,18 @@ export function useMascotAnimation(
       if (anim && anim.playState === 'running') {
         return anim;
       }
-      // Safari fallback: use scaleY from the center of the ellipse
+      // Fallback for Safari and old WebViews: scaleY from the center of the
+      // ellipse, relative to its own ry (opening starts from a closed eye).
       if (anim) {
         try { anim.cancel(); } catch { /* ignore */ }
       }
-      const ratio = toRy / (fromRy || 1);
+      const ownRy = parseFloat(el.getAttribute('ry') ?? '') || Math.max(fromRy, toRy);
       const cy = el.getAttribute('cy') ?? '0';
       return animate(
         el,
         [
-          { transform: 'scaleY(1)', transformOrigin: `center ${cy}px` },
-          { transform: `scaleY(${ratio})`, transformOrigin: `center ${cy}px` },
+          { transform: `scaleY(${fromRy / ownRy})`, transformOrigin: `center ${cy}px` },
+          { transform: `scaleY(${toRy / ownRy})`, transformOrigin: `center ${cy}px` },
         ],
         options,
       );

@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Thème",
+    "description": "Le mode automatique suit votre appareil. Enregistré dans ce navigateur ou cette application sur cet appareil.",
+    "auto": "Automatique",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
   "interfaceScale": {
     "label": "Échelle de l’interface",
     "description": "Redimensionne le texte, les boutons et les panneaux. Ce réglage est enregistré dans ce navigateur ou cette application, sur cet appareil.",

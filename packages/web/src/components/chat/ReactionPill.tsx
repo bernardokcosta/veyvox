@@ -131,7 +131,7 @@ export function ReactionPill({ emoji, reactions, onToggle }: ReactionPillProps) 
         onBlur={hide}
         aria-pressed={mine}
         aria-describedby={descriptionId}
-        className={`glass-pill flex items-center gap-1 rounded-[6px] cursor-pointer transition-all duration-[120ms] ease-out focus-visible:ring-2 focus-visible:ring-accent-primary/60 ${
+        className={`glass-pill flex items-center gap-1 touch:min-h-9 rounded-[6px] cursor-pointer transition-all duration-[120ms] ease-out focus-visible:ring-2 focus-visible:ring-accent-primary/60 ${
           mine ? 'glass-pill-mine' : ''
         }`}
         style={{ padding: '2px 8px', fontSize: '13px', lineHeight: 1 }}

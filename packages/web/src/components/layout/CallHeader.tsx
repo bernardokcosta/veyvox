@@ -23,7 +23,7 @@ import { VoiceChatToggleButton } from './VoiceChatToggleButton';
 function headerClassName(floating: boolean, revealed: boolean): string {
   const base = 'h-12 px-5 flex items-center justify-between bg-surface-base transition-opacity duration-300';
   if (!floating) return `${base} border-b border-border-hard flex-shrink-0`;
-  return `${base} pointer-events-none absolute inset-x-0 top-0 z-30 border-b border-white/5 bg-gradient-to-b from-black/90 via-black/70 to-transparent ${revealed ? VOICE_CHROME_SHOWN : VOICE_CHROME_IDLE}`;
+  return `${base} pointer-events-none absolute inset-x-0 top-0 z-30 border-b border-tint/5 bg-gradient-to-b from-black/90 via-black/70 to-transparent ${revealed ? VOICE_CHROME_SHOWN : VOICE_CHROME_IDLE}`;
 }
 
 interface CallHeaderProps {

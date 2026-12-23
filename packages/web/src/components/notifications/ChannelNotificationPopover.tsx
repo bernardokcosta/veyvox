@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFloatingPosition } from '../../hooks/useFloatingPosition';
 import { useSpaceChannelLocation } from '../../hooks/useNotificationSettings';
 import { NotificationSettingsControls } from './NotificationSettingsControls';
+import { useBackLayer } from '../../hooks/useBackLayer';
 
 interface ChannelNotificationPopoverProps {
   open: boolean;
@@ -29,6 +30,8 @@ export function ChannelNotificationPopover({ open, onClose, anchorRef, channelId
     offset: 8,
     enabled: open,
   });
+
+  useBackLayer(open, onClose);
 
   useEffect(() => {
     if (!open) return;

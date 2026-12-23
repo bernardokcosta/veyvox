@@ -183,12 +183,12 @@ export function MobileVoiceFullScreen() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-surface-base">
+    <div className="theme-dark flex flex-col h-full bg-surface-base">
       {/* Header */}
       <header className="h-12 flex items-center gap-2 px-3 border-b border-border-soft shrink-0">
         <button
           onClick={goBackMobile}
-          className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+          className="w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
           aria-label={t('voice:mobileCall.collapse')}
         >
           <svg
@@ -220,7 +220,7 @@ export function MobileVoiceFullScreen() {
           ref={connectionInfoRef}
           type="button"
           onClick={() => setShowConnectionInfo((open) => !open)}
-          className="w-8 h-8 shrink-0 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+          className="w-8 h-8 touch:w-10 touch:h-10 shrink-0 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
           aria-label={t('voice:controls.connectionInfo')}
           aria-expanded={showConnectionInfo}
         >
@@ -233,7 +233,7 @@ export function MobileVoiceFullScreen() {
         {!isDmCall && (
           <button
             onClick={() => pushMobileScreen('members')}
-            className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+            className="w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
             aria-label={t('voice:mobileCall.viewMembers')}
           >
             <svg
@@ -289,7 +289,7 @@ export function MobileVoiceFullScreen() {
             onClick={() => {
               void requestMicPermission();
             }}
-            className="text-[11px] font-medium px-3 py-1.5 rounded-md bg-accent-amber/20 text-accent-amber hover:bg-accent-amber/30 transition-colors shrink-0"
+            className="text-[11px] font-medium px-3 py-1.5 touch:min-h-10 rounded-md bg-accent-amber/20 text-accent-amber hover:bg-accent-amber/30 transition-colors shrink-0"
           >
             {t('voice:mobileCall.micDenied.allow')}
           </button>

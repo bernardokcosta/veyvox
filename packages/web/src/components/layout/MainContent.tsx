@@ -251,7 +251,7 @@ export function MainContent() {
           {!floatingCallHeader && callHeader}
 
           <div className="flex-1 flex overflow-hidden min-h-0">
-            <div className={`flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
+            <div className={`theme-dark bg-surface-base flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
               {floatingCallHeader && callHeader}
               <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} streamFullscreen applyOwnView arrangeable />
               <VoiceControlBar revealed={chromeRevealed} videoFilterRef={videoFilterRef} />
@@ -277,7 +277,7 @@ export function MainContent() {
             </div>
             <button
               onClick={handleCancelCall}
-              className="px-3 py-1 bg-accent-rose hover:bg-accent-rose/80 text-white text-xs font-medium rounded transition-colors"
+              className="px-3 py-1 touch:min-h-10 bg-accent-rose hover:bg-accent-rose/80 text-white text-xs font-medium rounded transition-colors"
             >
               {t('common:actions.cancel')}
             </button>
@@ -322,7 +322,7 @@ export function MainContent() {
             {isGroupDm && (
               <button
                 onClick={() => openModal('groupDmSettings', { dmChannelId: currentChannelId, initialTab: 'overview' })}
-                className="w-7 h-7 flex items-center justify-center text-txt-tertiary hover:text-txt-primary transition-colors rounded-[6px] hover:bg-interactive-hover flex-shrink-0"
+                className="w-7 h-7 touch-hit flex items-center justify-center text-txt-tertiary hover:text-txt-primary transition-colors rounded-[6px] hover:bg-interactive-hover flex-shrink-0"
                 title={t('spaces:main.dm.groupSettings')}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -338,7 +338,7 @@ export function MainContent() {
                 <button
                   onClick={() => handleStartCall(false)}
                   disabled={!canStartCall}
-                  className={`w-8 h-8 flex items-center justify-center transition-colors rounded-[6px] hover:bg-interactive-hover disabled:opacity-50 disabled:cursor-not-allowed ${dmCallRunning ? 'text-accent-mint hover:text-accent-mint/80' : 'text-txt-tertiary hover:text-txt-primary'}`}
+                  className={`w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center transition-colors rounded-[6px] hover:bg-interactive-hover disabled:opacity-50 disabled:cursor-not-allowed ${dmCallRunning ? 'text-accent-mint hover:text-accent-mint/80' : 'text-txt-tertiary hover:text-txt-primary'}`}
                   title={dmCallRunning ? t('spaces:main.dm.joinCall') : t('spaces:main.dm.startVoiceCall')}
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -348,7 +348,7 @@ export function MainContent() {
                 <button
                   onClick={() => handleStartCall(true)}
                   disabled={!canStartCall}
-                  className={`w-8 h-8 flex items-center justify-center transition-colors rounded-[6px] hover:bg-interactive-hover disabled:opacity-50 disabled:cursor-not-allowed ${dmCallRunning ? 'text-accent-mint hover:text-accent-mint/80' : 'text-txt-tertiary hover:text-txt-primary'}`}
+                  className={`w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center transition-colors rounded-[6px] hover:bg-interactive-hover disabled:opacity-50 disabled:cursor-not-allowed ${dmCallRunning ? 'text-accent-mint hover:text-accent-mint/80' : 'text-txt-tertiary hover:text-txt-primary'}`}
                   title={dmCallRunning ? t('spaces:main.dm.joinCall') : t('spaces:main.dm.startVideoCall')}
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -359,7 +359,7 @@ export function MainContent() {
             )}
             <button
               onClick={() => openModal('addDmMember', { dmChannelId: currentChannelId })}
-              className="w-8 h-8 flex items-center justify-center text-txt-tertiary hover:text-txt-primary transition-colors rounded-[6px] hover:bg-interactive-hover"
+              className="w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center text-txt-tertiary hover:text-txt-primary transition-colors rounded-[6px] hover:bg-interactive-hover"
               title={t('spaces:main.dm.addFriends')}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -370,7 +370,7 @@ export function MainContent() {
             <button
               ref={searchButtonRef}
               onClick={() => setSearchOpen(!searchOpen)}
-              className={`w-8 h-8 flex items-center justify-center transition-colors rounded-[6px] ${searchOpen ? 'text-txt-primary bg-interactive-active' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'}`}
+              className={`w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center transition-colors rounded-[6px] ${searchOpen ? 'text-txt-primary bg-interactive-active' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'}`}
               title={t('common:actions.search')}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -438,7 +438,7 @@ export function MainContent() {
           <div className="flex-1 flex flex-col items-center justify-center gap-8 relative">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(var(--accent-primary)/0.12)_0%,transparent_70%)] animate-gradient-pulse pointer-events-none" />
             <div className="text-center relative z-10">
-              <h2 className="text-[28px] font-bold text-white mb-3">{channel.name}</h2>
+              <h2 className="text-[28px] font-bold text-txt-primary mb-3">{channel.name}</h2>
               <p className="text-txt-tertiary text-[15px]">{t('spaces:main.voice.empty')}</p>
             </div>
             <button
@@ -471,7 +471,7 @@ export function MainContent() {
         {!floatingCallHeader && callHeader}
 
         <div className="flex-1 flex overflow-hidden min-h-0">
-          <div className={`flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
+          <div className={`theme-dark bg-surface-base flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
             {floatingCallHeader && callHeader}
             <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} streamFullscreen applyOwnView arrangeable />
             <VoiceControlBar revealed={chromeRevealed} videoFilterRef={videoFilterRef} />
@@ -488,9 +488,9 @@ export function MainContent() {
   return (
     <div className="flex-1 flex flex-col bg-surface-chat min-w-0 relative">
       <div className="h-12 px-5 flex items-center justify-between border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
-        <div className="flex items-center gap-[10px] min-w-0">
+        <div className="flex items-center gap-[10px] min-w-0 flex-1">
           <span className="text-[20px] font-medium text-txt-tertiary flex-shrink-0 leading-none">#</span>
-          <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate leading-tight">{channel.name}</span>
+          <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate leading-tight flex-shrink-0 max-w-full">{channel.name}</span>
           {channel.topic && (
             <ChannelHeaderTopic key={channel.id} channelName={channel.name} topic={channel.topic} />
           )}
@@ -501,7 +501,7 @@ export function MainContent() {
           <button
             ref={searchButtonRef}
             onClick={() => setSearchOpen(!searchOpen)}
-            className={`w-8 h-8 flex items-center justify-center transition-colors rounded-[6px] ${searchOpen ? 'text-txt-primary bg-interactive-active' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'}`}
+            className={`w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center transition-colors rounded-[6px] ${searchOpen ? 'text-txt-primary bg-interactive-active' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'}`}
             title={t('common:actions.search')}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">

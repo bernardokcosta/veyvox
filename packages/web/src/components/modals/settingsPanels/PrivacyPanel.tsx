@@ -39,7 +39,7 @@ export function PrivacyPanel() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('settings:privacy.discovery.sectionTitle')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
           <div className="flex items-center justify-between py-1">
             <div className="flex-1 mr-4">
               <div className="text-sm text-txt-primary">{t('settings:privacy.discovery.label')}</div>
@@ -60,7 +60,7 @@ export function PrivacyPanel() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('settings:privacy.activity.sectionTitle')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
           <div className="flex items-center justify-between py-1">
             <div className="flex-1 mr-4">
               <div className="text-sm text-txt-primary">{t('settings:privacy.activity.label')}</div>

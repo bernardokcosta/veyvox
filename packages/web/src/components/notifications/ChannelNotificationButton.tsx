@@ -30,7 +30,7 @@ export function ChannelNotificationButton({ channelId, channelName }: { channelI
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`w-8 h-8 flex items-center justify-center transition-colors rounded-[6px] ${
+        className={`w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center transition-colors rounded-[6px] ${
           open ? 'text-txt-primary bg-interactive-active' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'
         }`}
         title={muted ? `${t('spaces:main.notificationSettings')} (${t('spaces:notifications.mutedIndicator')})` : t('spaces:main.notificationSettings')}

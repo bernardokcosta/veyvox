@@ -101,7 +101,7 @@ export function VoiceStatusBadges({ badges }: { badges: VoiceStatusBadgeState })
         </div>
       )}
       {badges.cameraOn && (
-        <div data-testid="voice-badge-camera" className="w-5 h-5 bg-white/20 rounded-full flex items-center justify-center">
+        <div data-testid="voice-badge-camera" className="w-5 h-5 bg-tint/20 rounded-full flex items-center justify-center">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="white">
             <path d="M17 10.5V7c0-.55-.45-1-1-1H2c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" />
             {badges.cameraUnwatched && (
@@ -111,7 +111,7 @@ export function VoiceStatusBadges({ badges }: { badges: VoiceStatusBadgeState })
         </div>
       )}
       {badges.locallyMuted && (
-        <div data-testid="voice-badge-locally-muted" className="w-5 h-5 bg-white/20 rounded-full flex items-center justify-center" title={t('voice:badges.locallyMuted')}>
+        <div data-testid="voice-badge-locally-muted" className="w-5 h-5 bg-tint/20 rounded-full flex items-center justify-center" title={t('voice:badges.locallyMuted')}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="white">
             <path d="M3 9v6h4l5 5V4L7 9H3z" />
             <line x1="17" y1="7" x2="23" y2="13" stroke="white" strokeWidth="2" strokeLinecap="round" />

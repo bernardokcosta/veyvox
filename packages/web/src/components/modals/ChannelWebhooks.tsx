@@ -12,12 +12,12 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { ImageCropModal } from '../ui/ImageCropModal';
 
 const buttonClass =
-  'px-3 py-1.5 rounded-md text-sm bg-interactive-selected text-txt-primary hover:bg-interactive-hover transition-colors disabled:opacity-50';
+  'px-3 py-1.5 touch:min-h-10 rounded-md text-sm bg-interactive-selected text-txt-primary hover:bg-interactive-hover transition-colors disabled:opacity-50';
 const quietButtonClass =
-  'px-3 py-1.5 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50';
+  'px-3 py-1.5 touch:min-h-10 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50';
 const dangerButtonClass =
-  'px-3 py-1.5 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors disabled:opacity-50';
-const cardClass = 'rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5';
+  'px-3 py-1.5 touch:min-h-10 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors disabled:opacity-50';
+const cardClass = 'rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5';
 
 function webhookUrl({ webhook, token }: IssuedWebhookResponse): string {
   return new URL(`/api/webhooks/${webhook.id}/${token}`, window.location.origin).toString();

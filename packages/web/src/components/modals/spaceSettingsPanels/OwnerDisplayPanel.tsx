@@ -7,6 +7,7 @@ import { useSpaceStore } from '../../../stores/spaceStore';
 import { useUIStore } from '../../../stores/uiStore';
 import { describeError } from '../../../i18n/errors';
 import { ownerColor, ownerDisplayOf, ownerGroupTitle } from '../../../utils/memberGroups';
+import { useReadableColor } from '../../../utils/readableColor';
 import { useOwnerGroupName } from '../../../utils/ownerGroupName';
 import { usePermissionNames } from '../../ui/OverrideEntry';
 import { LockNote } from '../../ui/LockNote';
@@ -37,15 +38,16 @@ function CrownIcon() {
 export function OwnerDisplayEntry({ space, onOpen }: { space: Space; onOpen: () => void }) {
   const { t } = useTranslation('spaces');
   const name = useOwnerGroupName(space);
+  const readable = useReadableColor();
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="w-full flex items-center gap-2.5 px-2 py-2 rounded text-left hover:bg-interactive-hover transition-colors"
+      className="w-full flex items-center gap-2.5 px-2 py-2 touch:min-h-10 rounded text-left hover:bg-interactive-hover transition-colors"
     >
       <CrownIcon />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium truncate" style={{ color: ownerColor(space) }}>{name}</span>
+        <span className="block text-sm font-medium truncate" style={{ color: readable(ownerColor(space)) }}>{name}</span>
         <span className="block text-xs text-txt-tertiary">{t('roles.owner.entryHint')}</span>
       </span>
       <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-txt-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -137,7 +139,7 @@ export function OwnerDisplayEditView({ space, onBack }: { space: Space; onBack: 
         <button
           type="button"
           onClick={onBack}
-          className="glass-bubble rounded-full px-3 py-1.5 flex items-center gap-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors pointer-events-auto"
+          className="glass-bubble rounded-full px-3 py-1.5 touch:min-h-10 flex items-center gap-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors pointer-events-auto"
         >
           <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -153,7 +155,7 @@ export function OwnerDisplayEditView({ space, onBack }: { space: Space; onBack: 
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('spaces:roles.identity')}</div>
         {/* A disabled fieldset disables every control inside it. */}
-        <fieldset disabled={!isOwner} className={`rounded-lg bg-white/[0.02] p-3.5 space-y-4 min-w-0 ${isOwner ? '' : 'opacity-60'}`}>
+        <fieldset disabled={!isOwner} className={`rounded-lg bg-tint/[0.02] p-3.5 space-y-4 min-w-0 ${isOwner ? '' : 'opacity-60'}`}>
           <div>
             <label htmlFor="owner-display-title" className="block text-xs text-txt-secondary mb-1.5">
               {t('spaces:members.ownerTitle.label')}
@@ -180,7 +182,7 @@ export function OwnerDisplayEditView({ space, onBack }: { space: Space; onBack: 
 
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('spaces:roles.owner.display')}</div>
-        <fieldset disabled={!isOwner} className={`rounded-lg bg-white/[0.02] p-3.5 space-y-4 min-w-0 ${isOwner ? '' : 'opacity-60'}`}>
+        <fieldset disabled={!isOwner} className={`rounded-lg bg-tint/[0.02] p-3.5 space-y-4 min-w-0 ${isOwner ? '' : 'opacity-60'}`}>
           <SwitchRow label={t('spaces:roles.owner.hoisted')} enabled={draft.hoisted} onChange={(v) => set('hoisted', v)} disabled={!isOwner} />
           <SwitchRow label={t('spaces:roles.owner.colorOverrides')} enabled={draft.colorOverridesRoles} onChange={(v) => set('colorOverridesRoles', v)} disabled={!isOwner} />
           <SwitchRow label={t('spaces:roles.owner.crown')} enabled={draft.crown} onChange={(v) => set('crown', v)} disabled={!isOwner} />
@@ -204,7 +206,7 @@ export function OwnerDisplayEditView({ space, onBack }: { space: Space; onBack: 
               <button
                 type="button"
                 onClick={discard}
-                className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+                className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
               >
                 {t('spaces:settings.discardChanges')}
               </button>
@@ -212,7 +214,7 @@ export function OwnerDisplayEditView({ space, onBack }: { space: Space; onBack: 
                 type="button"
                 onClick={() => { void save(); }}
                 disabled={saving || colorIncomplete}
-                className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
               >
                 {saving ? t('common:states.saving') : t('common:actions.save')}
               </button>

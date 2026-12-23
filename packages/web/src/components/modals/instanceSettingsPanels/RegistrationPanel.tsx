@@ -48,7 +48,7 @@ function inviteStatusPillColor(status: InviteStatus): string {
   switch (status) {
     case 'expired':   return 'bg-accent-rose/15 text-accent-rose';
     case 'exhausted': return 'bg-accent-amber/15 text-accent-amber';
-    case 'revoked':   return 'bg-white/5 text-txt-tertiary';
+    case 'revoked':   return 'bg-tint/5 text-txt-tertiary';
     case 'active':    return ''; // never rendered for active
   }
 }
@@ -164,7 +164,7 @@ function FilterDropdown({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] text-txt-tertiary hover:text-txt-secondary bg-white/[0.04] hover:bg-white/[0.06] rounded transition-colors"
+        className="flex items-center gap-1.5 px-2.5 py-1 touch:min-h-10 text-[11px] text-txt-tertiary hover:text-txt-secondary bg-tint/[0.04] hover:bg-tint/[0.06] rounded transition-colors"
       >
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none" className="opacity-60">
           <path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -187,17 +187,17 @@ function FilterDropdown({
                     key={s}
                     type="button"
                     onClick={() => handleArchivedStatusToggle(s)}
-                    className={`w-full flex items-center gap-2 px-2 py-1.5 text-xs rounded ${
+                    className={`w-full flex items-center gap-2 px-2 py-1.5 touch:min-h-10 text-xs rounded ${
                       archivedStatusFilter.has(s)
-                        ? 'text-txt-primary bg-white/[0.04]'
+                        ? 'text-txt-primary bg-tint/[0.04]'
                         : 'text-txt-tertiary'
-                    } hover:bg-white/[0.06] transition-colors`}
+                    } hover:bg-tint/[0.06] transition-colors`}
                   >
                     <div className={`w-2 h-2 rounded-full ${inviteStatusDotColor(s)}`} />
                     <span>{inviteStatusLabel(s)}</span>
                   </button>
                 ))}
-                <div className="h-px bg-white/[0.06] my-1" />
+                <div className="h-px bg-tint/[0.06] my-1" />
               </>
             )}
             <div className="text-[10px] font-semibold text-txt-tertiary uppercase tracking-wider px-2 py-1">
@@ -209,11 +209,11 @@ function FilterDropdown({
                     key={opt.key}
                     type="button"
                     onClick={() => { onActiveSortChange(opt.key); setOpen(false); }}
-                    className={`w-full text-left px-2 py-1.5 text-xs rounded ${
+                    className={`w-full text-left px-2 py-1.5 touch:min-h-10 text-xs rounded ${
                       activeSort === opt.key
                         ? 'text-accent-lavender bg-accent-lavender/[0.08]'
                         : 'text-txt-primary'
-                    } hover:bg-white/[0.06] transition-colors`}
+                    } hover:bg-tint/[0.06] transition-colors`}
                   >
                     {opt.label}
                   </button>
@@ -223,11 +223,11 @@ function FilterDropdown({
                     key={opt.key}
                     type="button"
                     onClick={() => { onArchivedSortChange(opt.key); setOpen(false); }}
-                    className={`w-full text-left px-2 py-1.5 text-xs rounded ${
+                    className={`w-full text-left px-2 py-1.5 touch:min-h-10 text-xs rounded ${
                       archivedSort === opt.key
                         ? 'text-accent-lavender bg-accent-lavender/[0.08]'
                         : 'text-txt-primary'
-                    } hover:bg-white/[0.06] transition-colors`}
+                    } hover:bg-tint/[0.06] transition-colors`}
                   >
                     {opt.label}
                   </button>
@@ -306,7 +306,7 @@ function ExpirySelector({ value, customDateTime, onChange, showKeep, disabled }:
             type="button"
             onClick={() => onChange('keep', customDateTime)}
             disabled={disabled}
-            className={`px-2.5 py-1 text-xs rounded transition-colors disabled:opacity-50 ${
+            className={`px-2.5 py-1 touch:min-h-10 text-xs rounded transition-colors disabled:opacity-50 ${
               value === 'keep'
                 ? 'bg-accent-primary text-white'
                 : 'bg-surface-input text-txt-tertiary hover:text-txt-secondary'
@@ -321,7 +321,7 @@ function ExpirySelector({ value, customDateTime, onChange, showKeep, disabled }:
             type="button"
             onClick={() => onChange(p.id, customDateTime)}
             disabled={disabled}
-            className={`px-2.5 py-1 text-xs rounded transition-colors disabled:opacity-50 ${
+            className={`px-2.5 py-1 touch:min-h-10 text-xs rounded transition-colors disabled:opacity-50 ${
               value === p.id
                 ? 'bg-accent-primary text-white'
                 : 'bg-surface-input text-txt-tertiary hover:text-txt-secondary'
@@ -567,14 +567,14 @@ function CreateInviteModal({ onClose, onCreated }: CreateInviteModalProps) {
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-3 py-1 text-sm text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50"
+              className="px-3 py-1 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50"
             >
               {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+              className="px-4 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
             >
               {submitting ? t('admin:invites.createModal.submitting') : t('admin:invites.createModal.submit')}
             </button>
@@ -787,14 +787,14 @@ function EditInviteModal({ invite, onClose, onUpdated }: EditInviteModalProps) {
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-3 py-1 text-sm text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50"
+              className="px-3 py-1 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50"
             >
               {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+              className="px-4 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
             >
               {submitting ? t('admin:invites.editModal.submitting') : t('admin:invites.editModal.submit')}
             </button>
@@ -1003,14 +1003,14 @@ function ReinstateInviteModal({ invite, onClose, onReinstated }: ReinstateInvite
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-3 py-1 text-sm text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50"
+              className="px-3 py-1 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50"
             >
               {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+              className="px-4 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
             >
               {submitting
                 ? t('admin:invites.reinstateModal.submitting')
@@ -1267,13 +1267,13 @@ function InviteRow({ invite, expanded, onToggleExpand, onMutate }: InviteRowProp
   return (
     <>
       <div
-        className={`bg-white/[0.02] rounded-md transition-colors ${
-          expanded ? 'border border-white/[0.06]' : ''
+        className={`bg-tint/[0.02] rounded-md transition-colors ${
+          expanded ? 'border border-tint/[0.06]' : ''
         }`}
       >
         {/* Collapsed clickable header */}
         <div
-          className="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-white/[0.02] rounded-md"
+          className="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-tint/[0.02] rounded-md"
           onClick={onToggleExpand}
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -1303,7 +1303,7 @@ function InviteRow({ invite, expanded, onToggleExpand, onMutate }: InviteRowProp
         {/* Expanded body */}
         {expanded && (
           <div className="px-3 pb-3">
-            <div className="border-t border-white/[0.05] pt-3">
+            <div className="border-t border-tint/[0.05] pt-3">
               {/* Row 1: USED · (EXPIRES | terminal-status AT) · CREATED */}
               <div className="grid grid-cols-3 gap-3 mb-3">
                 <div>
@@ -1362,21 +1362,21 @@ function InviteRow({ invite, expanded, onToggleExpand, onMutate }: InviteRowProp
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleCopy(); }}
-                      className="px-3 py-1.5 text-xs font-medium bg-accent-lavender/10 text-accent-lavender hover:bg-accent-lavender/20 rounded transition-colors"
+                      className="px-3 py-1.5 touch:min-h-10 text-xs font-medium bg-accent-lavender/10 text-accent-lavender hover:bg-accent-lavender/20 rounded transition-colors"
                     >
                       {t('admin:invites.row.copyLink')}
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setShowEdit(true); }}
-                      className="px-3 py-1.5 text-xs font-medium bg-accent-lavender/10 text-accent-lavender hover:bg-accent-lavender/20 rounded transition-colors"
+                      className="px-3 py-1.5 touch:min-h-10 text-xs font-medium bg-accent-lavender/10 text-accent-lavender hover:bg-accent-lavender/20 rounded transition-colors"
                     >
                       {t('common:actions.edit')}
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setConfirmRevoke(true); }}
-                      className="px-3 py-1.5 text-xs font-medium bg-accent-rose/10 text-txt-danger hover:bg-accent-rose/20 rounded transition-colors"
+                      className="px-3 py-1.5 touch:min-h-10 text-xs font-medium bg-accent-rose/10 text-txt-danger hover:bg-accent-rose/20 rounded transition-colors"
                     >
                       {t('admin:invites.row.revoke')}
                     </button>
@@ -1393,14 +1393,14 @@ function InviteRow({ invite, expanded, onToggleExpand, onMutate }: InviteRowProp
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setShowReinstate(true); }}
-                      className="px-3 py-1.5 text-xs font-medium bg-status-online/10 text-status-online hover:bg-status-online/20 rounded transition-colors"
+                      className="px-3 py-1.5 touch:min-h-10 text-xs font-medium bg-status-online/10 text-status-online hover:bg-status-online/20 rounded transition-colors"
                     >
                       {t('admin:invites.row.reinstate')}
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setConfirmDelete(true); }}
-                      className="px-3 py-1.5 text-xs font-medium bg-accent-rose/10 text-txt-danger hover:bg-accent-rose/20 rounded transition-colors"
+                      className="px-3 py-1.5 touch:min-h-10 text-xs font-medium bg-accent-rose/10 text-txt-danger hover:bg-accent-rose/20 rounded transition-colors"
                     >
                       {t('admin:invites.row.deletePermanently')}
                     </button>
@@ -1629,7 +1629,7 @@ export function RegistrationPanel() {
       {/* Public registration */}
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:registration.public.label')}</div>
-        <div className="rounded-lg bg-white/[0.02] p-3.5">
+        <div className="rounded-lg bg-tint/[0.02] p-3.5">
           <label className="flex items-center justify-between cursor-pointer gap-4">
             <div className="flex-1">
               <div className="text-sm font-medium text-txt-primary">{t('admin:registration.public.toggleLabel')}</div>
@@ -1648,7 +1648,7 @@ export function RegistrationPanel() {
       {/* Space creation */}
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:registration.spaceCreation.label')}</div>
-        <div className="rounded-lg bg-white/[0.02] p-3.5">
+        <div className="rounded-lg bg-tint/[0.02] p-3.5">
           <label className="flex items-center justify-between cursor-pointer gap-4">
             <div className="flex-1">
               <div className="text-sm font-medium text-txt-primary">{t('admin:registration.spaceCreation.toggleLabel')}</div>
@@ -1665,14 +1665,14 @@ export function RegistrationPanel() {
       </div>
 
       {/* Invite Links */}
-      <div className="border-t border-white/[0.06] pt-5">
+      <div className="border-t border-tint/[0.06] pt-5">
         {/* Row 1: heading + create button */}
         <div className="flex items-center justify-between mb-3">
           <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider">{t('admin:invites.label')}</div>
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-lg transition-colors"
+            className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-lg transition-colors"
           >
             {t('admin:invites.create')}
           </button>
@@ -1680,12 +1680,12 @@ export function RegistrationPanel() {
 
         {/* Row 2: tab strip (left) + FilterDropdown (right) */}
         <div className="flex items-center justify-between mb-3">
-          <div className="flex bg-white/[0.04] rounded-md p-0.5">
+          <div className="flex bg-tint/[0.04] rounded-md p-0.5">
             <button
               type="button"
               onClick={() => handleTabSwitch('active')}
-              className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
-                tab === 'active' ? 'bg-white/[0.08] text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary'
+              className={`px-3 py-1 touch:min-h-10 text-xs font-medium rounded transition-colors ${
+                tab === 'active' ? 'bg-tint/[0.08] text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary'
               }`}
             >
               {t('admin:invites.tabs.active')} <span className="text-[10px] text-txt-tertiary ml-0.5">{activeCount}</span>
@@ -1693,8 +1693,8 @@ export function RegistrationPanel() {
             <button
               type="button"
               onClick={() => handleTabSwitch('archived')}
-              className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
-                tab === 'archived' ? 'bg-white/[0.08] text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary'
+              className={`px-3 py-1 touch:min-h-10 text-xs font-medium rounded transition-colors ${
+                tab === 'archived' ? 'bg-tint/[0.08] text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary'
               }`}
             >
               {t('admin:invites.tabs.archived')} <span className="text-[10px] text-txt-tertiary ml-0.5">{archivedCount}</span>
@@ -1749,14 +1749,14 @@ export function RegistrationPanel() {
             <div className="glass-bubble rounded-full px-4 py-2 flex items-center gap-2 animate-slide-up pointer-events-auto">
               <button
                 onClick={handleReset}
-                className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+                className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
               >
                 {t('common:actions.reset')}
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
               >
                 {saving ? t('common:states.saving') : t('common:actions.save')}
               </button>

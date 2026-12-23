@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "主题",
+    "description": "“自动”会跟随你的设备。保存在此设备的此浏览器或应用中。",
+    "auto": "自动",
+    "light": "浅色",
+    "dark": "深色"
+  },
   "interfaceScale": {
     "label": "界面缩放",
     "description": "调整文字、按钮和面板的大小。设置保存在此设备上的当前浏览器或应用中。",

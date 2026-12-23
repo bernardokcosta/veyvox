@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { User } from '@veyvox/shared';
 import { useChatStore } from '../../stores/chatStore';
 import { useSpaceStore } from '../../stores/spaceStore';
-import { useUIStore } from '../../stores/uiStore';
+import { selectRightPanelOpen, useUIStore } from '../../stores/uiStore';
 import { RightPanelResizeHandle } from './RightPanelResizeHandle';
 import { useSocialStore } from '../../stores/socialStore';
 import { userDisplayName } from '../../utils/identity';
@@ -25,7 +25,7 @@ import { pointAnchor } from '../../hooks/useFloatingPosition';
  */
 export function DmRosterPanel() {
   const { t } = useTranslation(['dm', 'common']);
-  const memberListOpen = useUIStore((s) => s.memberListOpen);
+  const memberListOpen = useUIStore(selectRightPanelOpen);
   const rightPanelWidth = useUIStore((s) => s.rightPanelWidth);
   const openUserProfile = useUIStore((s) => s.openUserProfile);
   const addToast = useUIStore((s) => s.addToast);

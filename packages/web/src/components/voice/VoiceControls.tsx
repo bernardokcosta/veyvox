@@ -124,7 +124,7 @@ export function VoiceControls() {
             setShowConnectionInfo(!showConnectionInfo);
             if (!showConnectionInfo) setShowShareMenu(false);
           }}
-          className={`w-8 h-8 rounded-lg ${statusBgColor} flex items-center justify-center flex-shrink-0 hover:brightness-125 transition-all`}
+          className={`w-8 h-8 touch:w-10 touch:h-10 rounded-lg ${statusBgColor} flex items-center justify-center flex-shrink-0 hover:brightness-125 transition-all`}
           title={t('voice:controls.connectionInfo')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className={qualityColor}>
@@ -145,7 +145,7 @@ export function VoiceControls() {
           {voiceConnectionStatus === 'disconnected' && connectionError && (
             <button
               onClick={handleRetry}
-              className="px-2 h-7 text-[12px] text-accent-primary hover:bg-interactive-hover rounded"
+              className="px-2 h-7 touch:h-10 text-[12px] text-accent-primary hover:bg-interactive-hover rounded"
             >
               {t('voice:status.retry')}
             </button>
@@ -157,7 +157,7 @@ export function VoiceControls() {
             aria-label={rnnoiseEnabled ? t('voice:controls.noiseSuppressionOff') : t('voice:controls.noiseSuppressionOn')}
             aria-description={t('voice:controls.audioTreatmentHint')}
             title={`${rnnoiseEnabled ? t('voice:controls.noiseSuppressionOff') : t('voice:controls.noiseSuppressionOn')}\n${t('voice:controls.audioTreatmentHint')}`}
-            className={`w-7 h-7 flex items-center justify-center shrink-0 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary ${
+            className={`w-7 h-7 touch-hit flex items-center justify-center shrink-0 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary ${
               rnnoiseEnabled ? 'text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'
             }`}
           >
@@ -169,7 +169,7 @@ export function VoiceControls() {
           </button>
           <button
             onClick={handleDisconnect}
-            className="w-7 h-7 flex items-center justify-center text-txt-tertiary hover:text-txt-primary transition-colors rounded-lg"
+            className="w-7 h-7 touch-hit flex items-center justify-center text-txt-tertiary hover:text-txt-primary transition-colors rounded-lg"
             title={t('voice:controls.disconnect')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">

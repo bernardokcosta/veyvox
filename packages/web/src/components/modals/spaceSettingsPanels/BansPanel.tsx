@@ -81,7 +81,7 @@ function BansContent({ spaceId, revision }: BansPanelProps & { revision: number 
           <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
             {t('spaces:bans.listHeading', { total: f.formatNumber(bans.length) })}
           </div>
-          <div className="rounded-lg bg-white/[0.02] p-2">
+          <div className="rounded-lg bg-tint/[0.02] p-2">
             <div className="space-y-0.5">
               {bans.map((ban) => {
                 const displayName = ban.user?.displayName ?? ban.user?.username ?? ban.userId;
@@ -108,7 +108,7 @@ function BansContent({ spaceId, revision }: BansPanelProps & { revision: number 
                     </div>
                     <button
                       onClick={() => handleUnban(ban.userId)}
-                      className="px-2 py-1 text-xs text-txt-secondary hover:text-txt-primary hover:bg-surface-base rounded transition-colors flex-shrink-0"
+                      className="px-2 py-1 touch:min-h-10 text-xs text-txt-secondary hover:text-txt-primary hover:bg-surface-base rounded transition-colors flex-shrink-0"
                     >
                       {t('spaces:bans.unban')}
                     </button>

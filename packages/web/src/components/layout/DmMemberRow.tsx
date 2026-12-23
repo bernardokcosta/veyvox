@@ -218,10 +218,10 @@ export function DmMemberRow({
             // Right-click on the kebab still opens the same menu at cursor.
             handleContextMenu(e);
           }}
-          className={`flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-[4px] text-txt-tertiary hover:text-txt-primary hover:bg-interactive-active transition-opacity ${
+          className={`flex-shrink-0 w-6 h-6 touch-hit flex items-center justify-center rounded-[4px] text-txt-tertiary hover:text-txt-primary hover:bg-interactive-active transition-opacity ${
             alwaysShowKebab
               ? 'opacity-100'
-              : 'opacity-0 group-hover:opacity-100 focus:opacity-100'
+              : 'opacity-0 touch:opacity-100 group-hover:opacity-100 focus:opacity-100'
           }`}
         >
           <KebabIcon />

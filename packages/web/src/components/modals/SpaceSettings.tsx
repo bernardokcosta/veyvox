@@ -66,7 +66,7 @@ function AccessContent({ spaceId, revision }: { spaceId: string; revision: numbe
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1">{t('spaces:settings.access.visibility.label')}</div>
         <p className="text-xs text-txt-tertiary mb-2.5">{t('spaces:settings.access.visibility.hint')}</p>
-        <div className="rounded-lg bg-white/[0.02] p-4 space-y-1.5">
+        <div className="rounded-lg bg-tint/[0.02] p-4 space-y-1.5">
           {visibilityOptions.map(opt => (
             <label key={opt.value} className={`flex items-start gap-3 p-2.5 rounded cursor-pointer transition-colors ${visibility === opt.value ? 'bg-interactive-selected' : 'hover:bg-interactive-hover'}`}>
               <input type="radio" name="visibility" value={opt.value} checked={visibility === opt.value}
@@ -82,7 +82,7 @@ function AccessContent({ spaceId, revision }: { spaceId: string; revision: numbe
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1">{t('spaces:settings.access.description.label')}</div>
         <p className="text-xs text-txt-tertiary mb-2.5">{t('spaces:settings.access.description.hint')}</p>
-        <div className="rounded-lg bg-white/[0.02] p-4">
+        <div className="rounded-lg bg-tint/[0.02] p-4">
           <textarea value={description} onChange={e => setDescription(e.target.value.slice(0, DESCRIPTION_MAX_LENGTH))}
             placeholder={t('spaces:settings.access.description.placeholder')} rows={3} className="input-standard w-full resize-none" />
           <div className="text-[11px] text-txt-tertiary text-right mt-1.5">
@@ -96,8 +96,8 @@ function AccessContent({ spaceId, revision }: { spaceId: string; revision: numbe
         <div className="sticky bottom-0 z-10 pointer-events-none">
           <div className="flex justify-center pt-3 pb-1">
             <div className="glass-bubble rounded-full px-4 py-2 flex items-center gap-2 animate-slide-up pointer-events-auto">
-              <button onClick={handleReset} className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors">{t('common:actions.reset')}</button>
-              <button onClick={handleSave} disabled={saving} className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50">
+              <button onClick={handleReset} className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors">{t('common:actions.reset')}</button>
+              <button onClick={handleSave} disabled={saving} className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50">
                 {saving ? t('common:states.saving') : t('common:actions.save')}
               </button>
             </div>
@@ -195,10 +195,10 @@ function JoinRequestsContent({ spaceId, revision }: { spaceId: string; revision:
                   <span className="text-[10px] text-txt-tertiary">{f.formatNumericDate(req.createdAt)}</span>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => handleDecide(req.id, 'accept')} className="p-1.5 rounded text-status-online hover:bg-status-online/20 transition-colors" title={t('common:actions.accept')}>
+                  <button onClick={() => handleDecide(req.id, 'accept')} className="p-1.5 touch:p-2.5 rounded text-status-online hover:bg-status-online/20 transition-colors" title={t('common:actions.accept')}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
                   </button>
-                  <button onClick={() => handleDecide(req.id, 'decline')} className="p-1.5 rounded text-txt-danger hover:bg-accent-rose/20 transition-colors" title={t('common:actions.decline')}>
+                  <button onClick={() => handleDecide(req.id, 'decline')} className="p-1.5 touch:p-2.5 rounded text-txt-danger hover:bg-accent-rose/20 transition-colors" title={t('common:actions.decline')}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
                   </button>
                 </div>
@@ -252,7 +252,7 @@ export function SpaceSettingsModal() {
 
   if (!space || !currentSpaceId) return null;
   const tabClass = (target: SpaceSettingsTab) =>
-    `w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${tab === target ? 'bg-interactive-selected text-txt-primary font-medium' : 'text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover'}`;
+    `w-full text-left px-3 py-2 touch:min-h-11 rounded-md text-sm transition-colors ${tab === target ? 'bg-interactive-selected text-txt-primary font-medium' : 'text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover'}`;
   const handleTabClick = (target: SpaceSettingsTab) => {
     setTab(target); if (isMobile) setMobileView('content');
   };
@@ -263,12 +263,12 @@ export function SpaceSettingsModal() {
     </div>
   );
   const navigation = (
-    <div className="glass-bubble rounded-lg p-2 flex-1 flex flex-col">
+    <div className="glass-bubble rounded-lg p-2 flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col">
       <div className="text-[10px] font-semibold text-txt-tertiary uppercase tracking-wider px-3 py-1">{t('spaces:settings.nav.general')}</div>
       <button onClick={() => handleTabClick('overview')} className={tabClass('overview')}>{t('spaces:settings.nav.tabs.overview')}</button>
       {canManageSpace && <button onClick={() => handleTabClick('soundboard')} className={tabClass('soundboard')}>{t('spaces:soundboardTab')}</button>}
       {canManageStickers && <button onClick={() => handleTabClick('stickers')} className={tabClass('stickers')}>{t('spaces:stickers.title')}</button>}
-      <div className="border-t border-white/[0.04] my-2 mx-2" />
+      <div className="border-t border-tint/[0.04] my-2 mx-2" />
       <div className="text-[10px] font-semibold text-txt-tertiary uppercase tracking-wider px-3 py-1">{t('spaces:settings.nav.management')}</div>
       <button onClick={() => handleTabClick('members')} className={tabClass('members')}>{t('common:labels.members')}</button>
       {canManageRoles && <button onClick={() => handleTabClick('roles')} className={tabClass('roles')}>{t('spaces:settings.nav.tabs.roles')}</button>}
