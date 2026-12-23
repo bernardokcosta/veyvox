@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "Rooli @everyone mainitaan tekstillä @everyone, eikä sitä voi merkitä mainittavaksi.",
   "everyone_role_not_hoistable": "Rooli @everyone sisältää kaikki jäsenet, eikä sitä voi näyttää erillisenä ryhmänä.",
   "space_owner_display_invalid": "Nämä omistajan näyttöasetukset eivät kelpaa: jokainen kytkin on päällä tai pois, ja väri on muotoa #rrggbb.",
+  "game_crashed": "Peli pysähtyi odottamatta. Aloita uusi hetken kuluttua.",
+  "game_manifest_changed": "Peli muuttui tarkistuksen aikana. Tarkista se uudelleen.",
   "webhook_limit_reached": "Kanavalla voi olla enintään {{max}} webhookia."
 }

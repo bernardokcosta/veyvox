@@ -48,6 +48,7 @@ import { buildCspHeaderValue, CSP_REPORT_GROUP, CSP_REPORT_PATH } from './utils/
 import { startStorageWorker, stopStorageWorker } from './utils/storageWorker.js';
 import { startDiskPressureWorker, stopDiskPressureWorker } from './utils/diskPressure.js';
 import { startBackupWorker, stopBackupWorker } from './utils/backupWorker.js';
+import { gamePluginStats } from './games/gamePluginManager.js';
 import { recordHttpRequest, startMetricsServer, type MetricsServer } from './utils/metrics.js';
 import { resetStalePresenceOnBoot } from './utils/presenceBoot.js';
 import { recoverInterruptedDmCalls } from './utils/dmCallHistory.js';
@@ -319,6 +320,7 @@ async function main(): Promise<void> {
           for (const connections of users.values()) sockets += connections.size;
           return { sockets, users: users.size };
         },
+        gamePlugins: () => gamePluginStats,
       });
       console.log(`[metrics] listening on ${config.metrics.host}:${metricsServer.port}`);
     } catch (err) {

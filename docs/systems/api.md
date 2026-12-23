@@ -104,9 +104,11 @@ Runtime voice-channel game plugin management, multi-room session endpoints, gene
 ### Instance Admin (`authenticate` + `requireAdmin`)
 ```
 GET    /admin/games                  → { games: InstalledGameInfo[] }
-POST   /admin/games                  { manifestUrl } → 201 { game: InstalledGameInfo }
-PATCH  /admin/games/:gameId          { autoUpdate?, enabledByDefault? } → { game: InstalledGameInfo }
-POST   /admin/games/:gameId/update   → { game: InstalledGameInfo }  (force manifest check & update)
+POST   /admin/games/preview          { manifestUrl } → { preview: GameInstallPreview }  (what the manifest asks for and whether it is signed; downloads no bundle, runs nothing)
+POST   /admin/games                  { manifestUrl, manifestHash? } → 201 { game: InstalledGameInfo }  (409 game_manifest_changed when the manifest is no longer the previewed one)
+PATCH  /admin/games/:gameId          { autoUpdate?, enabledByDefault?, disabled? } → { game: InstalledGameInfo }  (disabled: ends its rooms and hides it from every space)
+POST   /admin/games/:gameId/update   { permissions? } → { game: InstalledGameInfo }  (force manifest check & update; a version asking for new permissions comes back as `pendingUpdate` until they are passed here)
+POST   /admin/games/:gameId/rollback → { game: InstalledGameInfo }  (back to `previousVersion`, turns autoUpdate off; 409 game_update_failed when none is kept)
 DELETE /admin/games/:gameId          → 204  (unload plugin, remove disk files & DB row)
 ```
 

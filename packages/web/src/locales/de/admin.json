@@ -460,5 +460,35 @@
       "updates": "Updates",
       "users": "Nutzer"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Auf dieser Instanz verfügbar",
+      "enabledAria": "{{name}} auf dieser Instanz verfügbar"
+    },
+    "status": {
+      "disabled": "Aus"
+    },
+    "actions": {
+      "rollback": "Zurück zu v{{version}}",
+      "rolledBackToast": "{{name}} läuft wieder mit v{{version}}. Automatische Updates sind aus."
+    },
+    "install": {
+      "title": "{{name}} v{{version}} installieren?",
+      "asks": "Dieses Spiel möchte:",
+      "nothing": "Dieses Spiel verlangt keinen zusätzlichen Zugriff.",
+      "signed": "Signiert. Spätere Updates müssen vom selben Herausgeber stammen.",
+      "unsigned": "Dieses Spiel ist nicht signiert, der Herausgeber lässt sich daher nicht prüfen."
+    },
+    "permissions": {
+      "voicePresence": "Sehen, wer in einem Sprachkanal ist",
+      "profilesRead": "Namen und Avatare von Mitgliedern lesen",
+      "rankingRead": "Die Rangliste lesen",
+      "rankingWrite": "Ergebnisse speichern und XP vergeben"
+    },
+    "pending": {
+      "message": "Version {{version}} verlangt mehr Zugriff:",
+      "approve": "Zustimmen und aktualisieren"
+    }
   }
 }

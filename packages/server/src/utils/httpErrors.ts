@@ -190,6 +190,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   game_room_not_found: 'Game room not found',
   game_voice_required: 'Connect to this voice channel before joining a game',
   game_update_failed: 'Failed to update game',
+  game_crashed: 'The game stopped unexpectedly',
+  game_manifest_changed: 'The game manifest changed since it was shown',
   // spaces
   space_creation_disabled: 'Creating new spaces is disabled on this instance',
   space_owner_title_invalid: 'Owner titles can be 1 to {{max}} characters on one line, with at least one visible character and no control characters.',

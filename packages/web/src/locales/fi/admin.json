@@ -460,5 +460,35 @@
       "updates": "Päivitykset",
       "users": "Käyttäjät"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Käytettävissä tässä instanssissa",
+      "enabledAria": "{{name}} käytettävissä tässä instanssissa"
+    },
+    "status": {
+      "disabled": "Pois päältä"
+    },
+    "actions": {
+      "rollback": "Palaa versioon v{{version}}",
+      "rolledBackToast": "{{name}} on taas versiossa v{{version}}. Automaattinen päivitys on pois päältä."
+    },
+    "install": {
+      "title": "Asennetaanko {{name}} v{{version}}?",
+      "asks": "Peli pyytää lupaa:",
+      "nothing": "Peli ei pyydä lisäoikeuksia.",
+      "signed": "Allekirjoitettu. Myöhempien päivitysten on tultava samalta julkaisijalta.",
+      "unsigned": "Peliä ei ole allekirjoitettu, joten julkaisijaa ei voi varmistaa."
+    },
+    "permissions": {
+      "voicePresence": "Nähdä, ketkä ovat puhekanavalla",
+      "profilesRead": "Lukea jäsenten nimet ja avatarit",
+      "rankingRead": "Lukea ranking-lista",
+      "rankingWrite": "Tallentaa tuloksia ja antaa XP:tä"
+    },
+    "pending": {
+      "message": "Versio {{version}} pyytää lisää oikeuksia:",
+      "approve": "Hyväksy ja päivitä"
+    }
   }
 }

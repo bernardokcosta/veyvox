@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "Rolę @everyone wspomina się przez @everyone i nie można jej oznaczyć jako możliwej do wspomnienia.",
   "everyone_role_not_hoistable": "Rola @everyone obejmuje wszystkich członków i nie można jej pokazać jako osobnej grupy.",
   "space_owner_display_invalid": "Te ustawienia wyświetlania właściciela są nieprawidłowe: każdy przełącznik jest włączony lub wyłączony, a kolor ma postać #rrggbb.",
+  "game_crashed": "Gra niespodziewanie się zatrzymała. Za chwilę uruchom nową.",
+  "game_manifest_changed": "Gra zmieniła się podczas sprawdzania. Sprawdź ją ponownie.",
   "webhook_limit_reached": "Kanał może mieć maksymalnie {{max}} webhooków."
 }

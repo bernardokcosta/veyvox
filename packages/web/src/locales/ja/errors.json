@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "@everyone ロールは @everyone でメンションするため、メンション可能に設定できません。",
   "everyone_role_not_hoistable": "@everyone ロールには全メンバーが含まれるため、別グループとして表示できません。",
   "space_owner_display_invalid": "オーナー表示の設定が正しくありません。各スイッチはオンかオフ、色は #rrggbb 形式で指定してください。",
+  "game_crashed": "ゲームが予期せず停止しました。少し待ってから新しく始めてください。",
+  "game_manifest_changed": "確認中にゲームの内容が変わりました。もう一度確認してください。",
   "webhook_limit_reached": "1 つのチャンネルに作成できる Webhook は最大 {{max}} 個です。"
 }

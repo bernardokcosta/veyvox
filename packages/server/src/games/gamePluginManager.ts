@@ -1,31 +1,44 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { and, asc, eq } from 'drizzle-orm';
 import {
   compareSemver,
   GAME_ID_PATTERN,
+  GAME_PLUGIN_PERMISSIONS,
+  gameManifestPermissions,
   validateGameManifest,
   type AvailableGameInfo,
   type GameCapabilities,
+  type GameInstallPreview,
   type GameManifest,
+  type GamePluginPermission,
   type GameRoomSummary,
   type InstalledGameInfo,
+  type PendingGameUpdate,
   type SpaceGameInfo,
 } from '@veyvox/shared/src/games.js';
 import { getDb, schema, type DB } from '../db/index.js';
 import { downloadAndExtractBundle, fetchGameManifest } from './bundleInstaller.js';
 import { getSanitizedSpaceProfiles, readGameRanking, settleGameRound } from './gameProgression.js';
-import {
-  GamePluginError,
-  type GameHostContext,
-  type GameHostLogger,
-  type GamePluginFactory,
-  type VeyvoxGameServerPlugin,
-} from './pluginTypes.js';
+import { startPluginProcess } from './pluginProcess.js';
+import { startInlinePlugin, type PluginRunner, type PluginStartSpec, type PluginStatus } from './pluginRunner.js';
+import { GamePluginError, type GameHostContext, type GameHostLogger } from './pluginTypes.js';
 
 const STORED_MANIFEST_FILENAME = '.veyvox-manifest.json';
 const TICK_INTERVAL_MS = 1000;
+/** How long a version without rooms keeps running before it is stopped. */
+const IDLE_STOP_MS = 60_000;
+const DEFAULT_MEMORY_MB = 128;
+/** This many crashes inside the window put the game in the `error` status. */
+const MAX_CRASHES = 3;
+const CRASH_WINDOW_MS = 10 * 60_000;
+/** Wait before a crashed version may start again: 1 s, then 4 s. */
+const CRASH_BACKOFF_MS = 1000;
+
+const WRONG_SIGNER = 'The manifest is not signed with the key this game was signed with before';
+
+/** Totals since the server started, for metrics. */
+export const gamePluginStats = { starts: 0, crashes: 0 };
 
 /**
  * Bitmask stored in `instance_settings.default_games_seeded`.
@@ -47,24 +60,42 @@ export interface GamePluginManagerOptions {
   getChannelSpaceId: (channelId: string) => string | null;
   isUserInVoice: (channelId: string, userId: string) => boolean;
   notifyChannel: (channelId: string, gameId: string, roomId: string, roomListChanged?: boolean) => void;
+  /** Called when a game stops being available without a request asking for it. */
+  onGamesChanged?: () => void;
+  /** Where plugin code runs. `inline` puts it back into this process, without any containment. */
+  isolation?: 'process' | 'inline';
+  /** Heap limit of a plugin process in MiB. */
+  memoryMb?: number;
+  callTimeoutMs?: number;
+  idleStopMs?: number;
   log?: GameHostLogger;
   db?: DB;
 }
 
-interface LoadedPluginVersion {
+/** A version present on disk. Its code only runs while `runner` is set. */
+interface GameVersion {
   version: string;
   dir: string;
-  serverEntry: string;
-  clientEntry: string;
-  iconEntry: string | null;
-  coverEntry: string | null;
-  plugin: VeyvoxGameServerPlugin;
+  entries: EntryPathsSpec;
+  /** What its manifest asked for; never more than was approved. */
+  permissions: GamePluginPermission[];
+  runner: PluginRunner | null;
+  starting: Promise<PluginRunner> | null;
+  /** Room calls in progress; a busy version is never stopped as idle. */
+  busy: number;
+  ticking: boolean;
+  idleSince: number | null;
+  crashTimes: number[];
+  retryAt: number;
+  /** Set once the version was removed, so a late start is thrown away. */
+  retired: boolean;
 }
 
 interface ManagedGameRuntime {
   gameId: string;
   activeVersion: string;
-  loadedVersions: Map<string, LoadedPluginVersion>;
+  previousVersion: string | null;
+  versions: Map<string, GameVersion>;
 }
 
 interface RoomAffinityEntry {
@@ -132,6 +163,33 @@ function parseCapabilities(raw: string): GameCapabilities {
   }
 }
 
+function parseJson(raw: string | null): unknown {
+  if (raw === null) return null;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function readPermissions(value: unknown): GamePluginPermission[] {
+  return Array.isArray(value) ? GAME_PLUGIN_PERMISSIONS.filter((permission) => value.includes(permission)) : [];
+}
+
+/** Null marks a game installed before permissions existed: it had everything. */
+function approvedPermissions(row: InstalledGameRow): GamePluginPermission[] {
+  return row.approvedPermissionsJson === null
+    ? [...GAME_PLUGIN_PERMISSIONS]
+    : readPermissions(parseJson(row.approvedPermissionsJson));
+}
+
+function pendingUpdate(row: InstalledGameRow): PendingGameUpdate | null {
+  const stored = parseJson(row.pendingUpdateJson) as { version?: unknown; permissions?: unknown } | null;
+  return typeof stored?.version === 'string'
+    ? { version: stored.version, permissions: readPermissions(stored.permissions) }
+    : null;
+}
+
 function toInstalledGameInfo(row: InstalledGameRow): InstalledGameInfo {
   return {
     id: row.id,
@@ -154,6 +212,10 @@ function toInstalledGameInfo(row: InstalledGameRow): InstalledGameInfo {
     lastCheckedAt: row.lastCheckedAt !== null ? new Date(row.lastCheckedAt).toISOString() : null,
     hasIcon: Boolean(row.iconPath),
     hasCover: Boolean(row.coverPath),
+    disabled: row.disabled === 1,
+    previousVersion: row.previousVersion,
+    permissions: approvedPermissions(row),
+    pendingUpdate: pendingUpdate(row),
   };
 }
 
@@ -197,17 +259,46 @@ function resolveContainedPath(rootDir: string, relativePath: string): string | n
   return resolvedTarget;
 }
 
-function isValidPluginInstance(value: unknown): value is VeyvoxGameServerPlugin {
-  if (typeof value !== 'object' || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.createRoom === 'function' &&
-    typeof candidate.getState === 'function' &&
-    typeof candidate.handleCommand === 'function' &&
-    typeof candidate.listRooms === 'function' &&
-    typeof candidate.tick === 'function' &&
-    typeof candidate.dispose === 'function'
-  );
+function createGameVersion(
+  version: string,
+  dir: string,
+  entries: EntryPathsSpec,
+  permissions: GamePluginPermission[],
+): GameVersion {
+  return {
+    version,
+    dir,
+    entries,
+    permissions,
+    runner: null,
+    starting: null,
+    busy: 0,
+    ticking: false,
+    idleSince: null,
+    crashTimes: [],
+    retryAt: 0,
+    retired: false,
+  };
+}
+
+/** The `installed_games` columns that come straight from a version's manifest. */
+function manifestColumns(manifest: GameManifest) {
+  return {
+    name: manifest.name,
+    version: manifest.version,
+    description: manifest.description,
+    author: manifest.author,
+    license: manifest.license,
+    homepage: manifest.homepage ?? null,
+    minPlayers: manifest.minPlayers,
+    maxPlayers: manifest.maxPlayers,
+    iconPath: manifest.entry.icon,
+    coverPath: manifest.entry.cover,
+    capabilitiesJson: JSON.stringify(manifest.capabilities),
+    bundleSha256: manifest.bundle.sha256,
+    approvedPermissionsJson: JSON.stringify(gameManifestPermissions(manifest)),
+    pendingUpdateJson: null,
+  };
 }
 
 function isValidHttpUrl(raw: string): boolean {
@@ -227,6 +318,8 @@ export class GamePluginManager {
   private readonly games = new Map<string, ManagedGameRuntime>();
   private readonly roomAffinities = new Map<string, RoomAffinityEntry>();
   private readonly pendingCleanups = new Set<Promise<void>>();
+  /** Tail of the running administrative operation per game. */
+  private readonly gameLocks = new Map<string, Promise<unknown>>();
   private tickTimer: ReturnType<typeof setInterval> | null = null;
   private autoUpdateTimer: ReturnType<typeof setInterval> | null = null;
   private disposed = false;
@@ -248,47 +341,70 @@ export class GamePluginManager {
 
     await this.seedDefaultGamesOnce();
 
-    const installedRows = this.db
+    const rows = this.db
       .select()
       .from(schema.installedGames)
-      .where(eq(schema.installedGames.status, 'installed'))
       .orderBy(asc(schema.installedGames.installedAt))
       .all();
 
-    for (const row of installedRows) {
+    for (const row of rows) {
       if (this.games.has(row.id)) continue;
-      const versionDir = this.versionDir(row.id, row.version);
-      try {
-        const entries = await this.readStoredEntries(versionDir, row);
-        const loaded = await this.loadPluginVersion(row.id, row.version, versionDir, entries);
+      // Nothing is executed at boot: a version starts with its first room.
+      const active = await this.findVersionOnDisk(row.id, row.version, row);
+      if (active) {
+        const previous = row.previousVersion
+          ? await this.findVersionOnDisk(row.id, row.previousVersion, null)
+          : null;
+        const versions = new Map([[active.version, active]]);
+        if (previous) versions.set(previous.version, previous);
         this.games.set(row.id, {
           gameId: row.id,
-          activeVersion: row.version,
-          loadedVersions: new Map([[row.version, loaded]]),
+          activeVersion: active.version,
+          previousVersion: previous?.version ?? null,
+          versions,
         });
-      } catch (err) {
-        const message = errorToMessage(err);
+        if (row.previousVersion && !previous) this.updateRow(row.id, { previousVersion: null });
+        await this.removeStrayVersions(row.id, new Set(versions.keys()));
+      } else if (row.status === 'installed') {
+        const message = `Game files for v${row.version} are missing`;
         this.log.error(`Failed to load installed game "${row.id}" v${row.version} at boot`, {
           gameId: row.id,
           version: row.version,
           error: message,
         });
-        this.db
-          .update(schema.installedGames)
-          .set({
-            status: 'error',
-            lastError: message,
-            updatedAt: Date.now(),
-          })
-          .where(eq(schema.installedGames.id, row.id))
-          .run();
+        this.updateRow(row.id, { status: 'error', lastError: message, updatedAt: Date.now() });
       }
     }
 
     this.startTimers();
   }
 
-  async installFromManifest(manifestUrl: string): Promise<InstalledGameInfo> {
+  /** Reads a manifest for the admin to decide on. Downloads and runs nothing. */
+  async previewInstall(manifestUrl: string): Promise<GameInstallPreview> {
+    const { manifest, hash, signingKey } = await this.fetchForInstall(manifestUrl);
+    this.assertInstallable(manifestUrl, manifest.id);
+    return {
+      id: manifest.id,
+      name: manifest.name,
+      version: manifest.version,
+      description: manifest.description,
+      author: manifest.author,
+      permissions: gameManifestPermissions(manifest),
+      signed: signingKey !== null,
+      manifestHash: hash,
+    };
+  }
+
+  /** With `manifestHash` only the manifest an admin was shown is installed. */
+  async installFromManifest(manifestUrl: string, manifestHash?: string): Promise<InstalledGameInfo> {
+    const { manifest, etag, hash, signingKey } = await this.fetchForInstall(manifestUrl);
+    if (manifestHash !== undefined && manifestHash !== hash) {
+      throw new GamePluginError('game_manifest_changed', 'Manifest changed since it was shown', 409);
+    }
+    return this.exclusive(manifest.id, () => this.installManifest(manifestUrl, manifest, etag, signingKey));
+  }
+
+  private async fetchForInstall(manifestUrl: string) {
     if (!isValidHttpUrl(manifestUrl)) {
       throw new GamePluginError('game_manifest_invalid', 'Manifest URL must be http or https', 400);
     }
@@ -306,36 +422,18 @@ export class GamePluginManager {
       throw new GamePluginError('game_manifest_invalid', 'Manifest returned unexpected 304 response', 400);
     }
 
-    const { manifest, etag } = fetched;
+    return fetched;
+  }
 
-    const existingById = this.db
-      .select()
-      .from(schema.installedGames)
-      .where(eq(schema.installedGames.id, manifest.id))
-      .get();
-
-    if (existingById) {
-      if (existingById.manifestUrl !== manifestUrl || existingById.status === 'installed') {
-        throw new GamePluginError(
-          'game_already_installed',
-          `Game "${manifest.id}" is already installed`,
-          409,
-        );
-      }
-    }
-
-    const existingByUrl = this.db
-      .select()
-      .from(schema.installedGames)
-      .where(eq(schema.installedGames.manifestUrl, manifestUrl))
-      .get();
-
-    if (existingByUrl && existingByUrl.id !== manifest.id) {
-      throw new GamePluginError(
-        'game_already_installed',
-        `Manifest URL is already registered for game "${existingByUrl.id}"`,
-        409,
-      );
+  private async installManifest(
+    manifestUrl: string,
+    manifest: GameManifest,
+    etag: string | null,
+    signingKey: string | null,
+  ): Promise<InstalledGameInfo> {
+    const existingById = this.assertInstallable(manifestUrl, manifest.id);
+    if (existingById?.signingKey && existingById.signingKey !== signingKey) {
+      throw new GamePluginError('game_bundle_invalid', WRONG_SIGNER, 409);
     }
 
     const versionDir = this.versionDir(manifest.id, manifest.version);
@@ -349,79 +447,46 @@ export class GamePluginManager {
 
     await this.writeStoredManifest(versionDir, manifest);
 
-    let loaded: LoadedPluginVersion;
+    const loaded = createGameVersion(
+      manifest.version,
+      versionDir,
+      manifest.entry,
+      gameManifestPermissions(manifest),
+    );
     try {
-      loaded = await this.loadPluginVersion(manifest.id, manifest.version, versionDir, {
-        server: manifest.entry.server,
-        client: manifest.entry.client,
-        icon: manifest.entry.icon,
-        cover: manifest.entry.cover,
-      });
+      await this.verifyVersion(manifest.id, loaded);
     } catch (err) {
       await fs.rm(versionDir, { recursive: true, force: true }).catch(() => {});
       throw new GamePluginError('game_bundle_invalid', errorToMessage(err), 400);
     }
 
     const now = Date.now();
+    const columns = {
+      ...manifestColumns(manifest),
+      manifestUrl,
+      status: 'installed' as const,
+      lastError: null,
+      manifestEtag: etag,
+      previousVersion: null,
+      signingKey,
+      updatedAt: now,
+      lastCheckedAt: now,
+    };
     if (existingById) {
-      this.db
-        .update(schema.installedGames)
-        .set({
-          manifestUrl,
-          name: manifest.name,
-          version: manifest.version,
-          description: manifest.description,
-          author: manifest.author,
-          license: manifest.license,
-          homepage: manifest.homepage ?? null,
-          minPlayers: manifest.minPlayers,
-          maxPlayers: manifest.maxPlayers,
-          iconPath: manifest.entry.icon,
-          coverPath: manifest.entry.cover,
-          capabilitiesJson: JSON.stringify(manifest.capabilities),
-          bundleSha256: manifest.bundle.sha256,
-          status: 'installed',
-          lastError: null,
-          manifestEtag: etag,
-          updatedAt: now,
-          lastCheckedAt: now,
-        })
-        .where(eq(schema.installedGames.id, manifest.id))
-        .run();
+      await this.stopRuntime(manifest.id);
+      this.updateRow(manifest.id, columns);
     } else {
       this.db
         .insert(schema.installedGames)
-        .values({
-          id: manifest.id,
-          manifestUrl,
-          name: manifest.name,
-          version: manifest.version,
-          description: manifest.description,
-          author: manifest.author,
-          license: manifest.license,
-          homepage: manifest.homepage ?? null,
-          minPlayers: manifest.minPlayers,
-          maxPlayers: manifest.maxPlayers,
-          iconPath: manifest.entry.icon,
-          coverPath: manifest.entry.cover,
-          capabilitiesJson: JSON.stringify(manifest.capabilities),
-          bundleSha256: manifest.bundle.sha256,
-          autoUpdate: 1,
-          enabledByDefault: 1,
-          status: 'installed',
-          lastError: null,
-          manifestEtag: etag,
-          installedAt: now,
-          updatedAt: now,
-          lastCheckedAt: now,
-        })
+        .values({ id: manifest.id, ...columns, autoUpdate: 1, enabledByDefault: 1, installedAt: now })
         .run();
     }
 
     this.games.set(manifest.id, {
       gameId: manifest.id,
       activeVersion: manifest.version,
-      loadedVersions: new Map([[manifest.version, loaded]]),
+      previousVersion: null,
+      versions: new Map([[manifest.version, loaded]]),
     });
 
     const saved = this.getInstalledGame(manifest.id);
@@ -431,16 +496,42 @@ export class GamePluginManager {
     return saved;
   }
 
-  async updateGame(gameId: string): Promise<InstalledGameInfo> {
-    const row = this.db
+  /** Refuses an id or URL that is taken; returns the row of a failed install to repair. */
+  private assertInstallable(manifestUrl: string, gameId: string): InstalledGameRow | undefined {
+    const existingById = this.db
       .select()
       .from(schema.installedGames)
       .where(eq(schema.installedGames.id, gameId))
       .get();
-
-    if (!row) {
-      throw new GamePluginError('game_not_found', `Game "${gameId}" is not installed`, 404);
+    if (existingById && (existingById.manifestUrl !== manifestUrl || existingById.status === 'installed')) {
+      throw new GamePluginError('game_already_installed', `Game "${gameId}" is already installed`, 409);
     }
+
+    const existingByUrl = this.db
+      .select()
+      .from(schema.installedGames)
+      .where(eq(schema.installedGames.manifestUrl, manifestUrl))
+      .get();
+    if (existingByUrl && existingByUrl.id !== gameId) {
+      throw new GamePluginError(
+        'game_already_installed',
+        `Manifest URL is already registered for game "${existingByUrl.id}"`,
+        409,
+      );
+    }
+    return existingById;
+  }
+
+  /**
+   * Installs the newest version. One that asks for more permissions than the
+   * game has is only recorded as `pendingUpdate`, until an admin passes them.
+   */
+  async updateGame(gameId: string, granted: GamePluginPermission[] = []): Promise<InstalledGameInfo> {
+    return this.exclusive(gameId, () => this.updateGameNow(gameId, granted));
+  }
+
+  private async updateGameNow(gameId: string, granted: GamePluginPermission[]): Promise<InstalledGameInfo> {
+    const row = this.requireRow(gameId);
 
     const now = Date.now();
     let fetched: Awaited<ReturnType<typeof fetchGameManifest>>;
@@ -458,13 +549,13 @@ export class GamePluginManager {
     if (fetched.status === 'not_modified') {
       this.db
         .update(schema.installedGames)
-        .set({ lastCheckedAt: now })
+        .set({ lastCheckedAt: now, pendingUpdateJson: null })
         .where(eq(schema.installedGames.id, gameId))
         .run();
       return this.requireInstalledGame(gameId);
     }
 
-    const { manifest, etag } = fetched;
+    const { manifest, etag, signingKey } = fetched;
     if (manifest.id !== gameId) {
       const message = `Manifest id "${manifest.id}" does not match installed game "${gameId}"`;
       this.recordCheckError(gameId, message, now);
@@ -475,87 +566,146 @@ export class GamePluginManager {
     if (!isRecoveringFromError && compareSemver(manifest.version, row.version) <= 0) {
       this.db
         .update(schema.installedGames)
-        .set({ lastCheckedAt: now, manifestEtag: etag })
+        .set({ lastCheckedAt: now, manifestEtag: etag, pendingUpdateJson: null })
         .where(eq(schema.installedGames.id, gameId))
         .run();
       return this.requireInstalledGame(gameId);
     }
 
-    const newVersionDir = this.versionDir(gameId, manifest.version);
-    try {
-      await downloadAndExtractBundle(manifest, newVersionDir, {
-        allowLoopbackDev: this.allowLoopbackDev,
-      });
-    } catch (err) {
-      const message = errorToMessage(err);
-      this.recordCheckError(gameId, message, now);
-      throw new GamePluginError('game_update_failed', message, 502);
+    // The first signed version decides who may publish updates from then on.
+    if (row.signingKey && row.signingKey !== signingKey) {
+      this.recordCheckError(gameId, WRONG_SIGNER, now);
+      throw new GamePluginError('game_update_failed', WRONG_SIGNER, 409);
     }
 
-    await this.writeStoredManifest(newVersionDir, manifest);
-
-    let loaded: LoadedPluginVersion;
-    try {
-      loaded = await this.loadPluginVersion(gameId, manifest.version, newVersionDir, {
-        server: manifest.entry.server,
-        client: manifest.entry.client,
-        icon: manifest.entry.icon,
-        cover: manifest.entry.cover,
-      });
-    } catch (err) {
-      await fs.rm(newVersionDir, { recursive: true, force: true }).catch(() => {});
-      const message = errorToMessage(err);
-      this.recordCheckError(gameId, message, now);
-      throw new GamePluginError('game_update_failed', message, 500);
+    const approved = approvedPermissions(row);
+    const added = gameManifestPermissions(manifest).filter((permission) => !approved.includes(permission));
+    if (added.some((permission) => !granted.includes(permission))) {
+      // The ETag is not stored: the approval has to see this manifest again.
+      const pending: PendingGameUpdate = { version: manifest.version, permissions: added };
+      this.updateRow(gameId, { pendingUpdateJson: JSON.stringify(pending), lastCheckedAt: now });
+      return this.requireInstalledGame(gameId);
     }
+
+    // Busy while it is looked at, so a tick cannot remove it as unused meanwhile.
+    const onDisk = this.games.get(gameId)?.versions.get(manifest.version);
+    const prepare = () => this.prepareVersion(gameId, manifest, isRecoveringFromError ? null : (onDisk ?? null), now);
+    const next = await (onDisk ? this.whileBusy(onDisk, prepare) : prepare());
 
     const updatedAt = Date.now();
-    this.db
-      .update(schema.installedGames)
-      .set({
-        name: manifest.name,
-        version: manifest.version,
-        description: manifest.description,
-        author: manifest.author,
-        license: manifest.license,
-        homepage: manifest.homepage ?? null,
-        minPlayers: manifest.minPlayers,
-        maxPlayers: manifest.maxPlayers,
-        iconPath: manifest.entry.icon,
-        coverPath: manifest.entry.cover,
-        capabilitiesJson: JSON.stringify(manifest.capabilities),
-        bundleSha256: manifest.bundle.sha256,
-        status: 'installed',
-        lastError: null,
-        manifestEtag: etag,
-        updatedAt,
-        lastCheckedAt: updatedAt,
-      })
-      .where(eq(schema.installedGames.id, gameId))
-      .run();
-
     const runtime = this.games.get(gameId);
+    // The version being replaced is what a rollback returns to, unless it was
+    // already broken: then the last good one stays.
+    const candidate = row.status === 'installed' && row.version !== manifest.version ? row.version : row.previousVersion;
+    const previousVersion =
+      candidate && candidate !== manifest.version && runtime?.versions.has(candidate) ? candidate : null;
+
+    this.updateRow(gameId, {
+      ...manifestColumns(manifest),
+      status: 'installed',
+      lastError: null,
+      manifestEtag: etag,
+      signingKey,
+      previousVersion,
+      updatedAt,
+      lastCheckedAt: updatedAt,
+    });
+
     if (!runtime) {
       this.games.set(gameId, {
         gameId,
         activeVersion: manifest.version,
-        loadedVersions: new Map([[manifest.version, loaded]]),
+        previousVersion: null,
+        versions: new Map([[manifest.version, next]]),
       });
     } else {
-      runtime.loadedVersions.set(manifest.version, loaded);
+      const replaced = runtime.versions.get(manifest.version);
+      runtime.versions.set(manifest.version, next);
       runtime.activeVersion = manifest.version;
-      this.drainIdleVersionsForGame(runtime);
-      await this.flushCleanups();
+      runtime.previousVersion = previousVersion;
+      if (replaced && replaced !== next) await this.stopVersion(gameId, replaced, true);
+      await this.refreshRuntime(runtime, false);
     }
 
     return this.requireInstalledGame(gameId);
+  }
+
+  /** Downloads and tries out a version, unless the very same one is still on disk. */
+  private async prepareVersion(
+    gameId: string,
+    manifest: GameManifest,
+    onDisk: GameVersion | null,
+    checkedAt: number,
+  ): Promise<GameVersion> {
+    // Left by a rollback with rooms still open: replacing its files would only end those rooms.
+    const stored = onDisk ? await this.readStoredManifest(onDisk.dir) : null;
+    if (onDisk && stored?.bundle.sha256 === manifest.bundle.sha256) return onDisk;
+
+    await this.flushCleanups();
+    const dir = this.versionDir(gameId, manifest.version);
+    try {
+      await downloadAndExtractBundle(manifest, dir, {
+        allowLoopbackDev: this.allowLoopbackDev,
+      });
+    } catch (err) {
+      const message = errorToMessage(err);
+      this.recordCheckError(gameId, message, checkedAt);
+      throw new GamePluginError('game_update_failed', message, 502);
+    }
+
+    await this.writeStoredManifest(dir, manifest);
+
+    const next = createGameVersion(manifest.version, dir, manifest.entry, gameManifestPermissions(manifest));
+    try {
+      await this.verifyVersion(gameId, next);
+    } catch (err) {
+      await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+      const message = errorToMessage(err);
+      this.recordCheckError(gameId, message, checkedAt);
+      throw new GamePluginError('game_update_failed', message, 500);
+    }
+    return next;
+  }
+
+  /**
+   * Goes back to the version that ran before the last update. Rooms open on the
+   * version left behind finish there, as after an update. Auto-update is turned
+   * off, or the next check would install the same version again.
+   */
+  async rollbackGame(gameId: string): Promise<InstalledGameInfo> {
+    return this.exclusive(gameId, async () => {
+      const row = this.requireRow(gameId);
+      const runtime = this.games.get(gameId);
+      const target = row.previousVersion ? runtime?.versions.get(row.previousVersion) : undefined;
+      const manifest = target ? await this.readStoredManifest(target.dir) : null;
+      if (!runtime || !target || !manifest) {
+        throw new GamePluginError('game_update_failed', `Game "${gameId}" has no version to return to`, 409);
+      }
+
+      this.updateRow(gameId, {
+        ...manifestColumns(manifest),
+        status: 'installed',
+        lastError: null,
+        // Forget the ETag: a later manual update must see the manifest again.
+        manifestEtag: null,
+        autoUpdate: 0,
+        previousVersion: null,
+        updatedAt: Date.now(),
+      });
+      target.crashTimes = [];
+      target.retryAt = 0;
+      runtime.activeVersion = target.version;
+      runtime.previousVersion = null;
+      await this.refreshRuntime(runtime, false);
+      return this.requireInstalledGame(gameId);
+    });
   }
 
   async checkAutoUpdates(): Promise<void> {
     const autoUpdateRows = this.db
       .select({ id: schema.installedGames.id })
       .from(schema.installedGames)
-      .where(eq(schema.installedGames.autoUpdate, 1))
+      .where(and(eq(schema.installedGames.autoUpdate, 1), eq(schema.installedGames.disabled, 0)))
       .all();
 
     for (const row of autoUpdateRows) {
@@ -572,29 +722,12 @@ export class GamePluginManager {
   }
 
   async removeGame(gameId: string): Promise<void> {
-    const row = this.db
-      .select()
-      .from(schema.installedGames)
-      .where(eq(schema.installedGames.id, gameId))
-      .get();
+    return this.exclusive(gameId, () => this.removeGameNow(gameId));
+  }
 
-    if (!row) {
-      throw new GamePluginError('game_not_found', `Game "${gameId}" is not installed`, 404);
-    }
-
-    const runtime = this.games.get(gameId);
-    if (runtime) {
-      for (const loaded of runtime.loadedVersions.values()) {
-        this.safeDisposePlugin(gameId, loaded);
-      }
-      this.games.delete(gameId);
-    }
-
-    for (const [key, entry] of this.roomAffinities.entries()) {
-      if (entry.gameId === gameId) {
-        this.roomAffinities.delete(key);
-      }
-    }
+  private async removeGameNow(gameId: string): Promise<void> {
+    const row = this.requireRow(gameId);
+    await this.stopRuntime(gameId);
 
     this.db.delete(schema.installedGames).where(eq(schema.installedGames.id, gameId)).run();
 
@@ -624,20 +757,11 @@ export class GamePluginManager {
     return row ? toInstalledGameInfo(row) : null;
   }
 
-  updateGameSettings(
+  async updateGameSettings(
     gameId: string,
-    patch: { autoUpdate?: boolean; enabledByDefault?: boolean },
-  ): InstalledGameInfo {
-    const row = this.db
-      .select()
-      .from(schema.installedGames)
-      .where(eq(schema.installedGames.id, gameId))
-      .get();
-
-    if (!row) {
-      throw new GamePluginError('game_not_found', `Game "${gameId}" is not installed`, 404);
-    }
-
+    patch: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean },
+  ): Promise<InstalledGameInfo> {
+    const row = this.requireRow(gameId);
     const updates: Partial<typeof schema.installedGames.$inferInsert> = {
       updatedAt: Date.now(),
     };
@@ -647,15 +771,36 @@ export class GamePluginManager {
     if (patch.enabledByDefault !== undefined) {
       updates.enabledByDefault = patch.enabledByDefault ? 1 : 0;
     }
+    if (patch.disabled !== undefined) {
+      updates.disabled = patch.disabled ? 1 : 0;
+    }
 
-    this.db.update(schema.installedGames).set(updates).where(eq(schema.installedGames.id, gameId)).run();
+    const runtime = this.games.get(gameId);
+    if (patch.disabled === false && row.disabled === 1 && row.status === 'error' && runtime) {
+      // Turning a game off and on again is how an admin retries one that kept crashing.
+      updates.status = 'installed';
+      updates.lastError = null;
+      for (const version of runtime.versions.values()) {
+        version.crashTimes = [];
+        version.retryAt = 0;
+      }
+    }
+    // Written first: from here on no new room can start.
+    this.updateRow(gameId, updates);
+
+    if (patch.disabled === true && runtime) {
+      await Promise.all([...runtime.versions.values()].map((version) => this.stopVersion(gameId, version, false)));
+      await this.refreshRuntime(runtime, false);
+    }
     return this.requireInstalledGame(gameId);
   }
 
   listSpaceGames(spaceId: string): SpaceGameInfo[] {
+    // A game turned off for the instance is not a choice a space has.
     const games = this.db
       .select()
       .from(schema.installedGames)
+      .where(eq(schema.installedGames.disabled, 0))
       .orderBy(asc(schema.installedGames.installedAt))
       .all();
 
@@ -711,7 +856,7 @@ export class GamePluginManager {
       .where(eq(schema.installedGames.id, gameId))
       .get();
 
-    if (!game || game.status !== 'installed') {
+    if (!game || game.status !== 'installed' || game.disabled === 1) {
       return false;
     }
 
@@ -755,79 +900,84 @@ export class GamePluginManager {
       throw new GamePluginError('game_not_found', `Game "${gameId}" is not loaded`, 404);
     }
 
+    const row = this.requireRow(gameId);
     const spaceId = this.options.getChannelSpaceId(channelId);
-    if (spaceId && !this.isGameEnabledInSpace(spaceId, gameId)) {
+    if (
+      row.disabled === 1 ||
+      row.status !== 'installed' ||
+      (spaceId && !this.isGameEnabledInSpace(spaceId, gameId))
+    ) {
       throw new GamePluginError('game_disabled', `Game "${gameId}" is disabled in this space`, 403);
     }
 
-    const loaded = runtime.loadedVersions.get(runtime.activeVersion);
-    if (!loaded) {
+    const active = runtime.versions.get(runtime.activeVersion);
+    if (!active) {
       throw new GamePluginError('game_not_found', `Active version for "${gameId}" is not loaded`, 404);
     }
 
-    const { roomId, result } = loaded.plugin.createRoom(channelId, userId, body, query);
-    const key = roomAffinityKey(channelId, gameId, roomId);
-    this.roomAffinities.set(key, {
-      channelId,
-      gameId,
-      roomId,
-      version: loaded.version,
+    return this.whileBusy(active, async () => {
+      const runner = await this.ensureRunner(gameId, active);
+      const { roomId, result } = await runner.createRoom(channelId, userId, body, query);
+      if (active.runner !== runner) {
+        throw new GamePluginError('game_crashed', `Game "${gameId}" stopped while creating a room`, 503);
+      }
+      this.roomAffinities.set(roomAffinityKey(channelId, gameId, roomId), {
+        channelId,
+        gameId,
+        roomId,
+        version: active.version,
+      });
+      return { roomId, version: active.version, result };
     });
-
-    return {
-      roomId,
-      version: loaded.version,
-      result,
-    };
   }
 
-  readRoom(
+  async readRoom(
     channelId: string,
     gameId: string,
     roomId: string,
     userId: string,
     query: Record<string, string>,
-  ): unknown {
-    const loaded = this.resolveRoomPlugin(channelId, gameId, roomId);
-    return loaded.plugin.getState(roomId, channelId, userId, query);
+  ): Promise<unknown> {
+    const { version, runner } = this.resolveRoomRunner(channelId, gameId, roomId);
+    return this.whileBusy(version, () => runner.getState(roomId, channelId, userId, query));
   }
 
-  commandRoom(
+  async commandRoom(
     channelId: string,
     gameId: string,
     roomId: string,
     userId: string,
     body: unknown,
     query: Record<string, string>,
-  ): unknown {
-    const loaded = this.resolveRoomPlugin(channelId, gameId, roomId);
-    return loaded.plugin.handleCommand(roomId, channelId, userId, body, query);
+  ): Promise<unknown> {
+    const { version, runner } = this.resolveRoomRunner(channelId, gameId, roomId);
+    return this.whileBusy(version, () => runner.handleCommand(roomId, channelId, userId, body, query));
   }
 
-  listChannelRooms(channelId: string): GameRoomSummary[] {
-    const summaries: GameRoomSummary[] = [];
+  async listChannelRooms(channelId: string): Promise<GameRoomSummary[]> {
+    const pending: Promise<GameRoomSummary[]>[] = [];
     for (const runtime of this.games.values()) {
-      for (const loaded of runtime.loadedVersions.values()) {
-        try {
-          const rooms = loaded.plugin.listRooms(channelId);
-          for (const room of rooms) {
-            summaries.push(room);
-          }
-        } catch (err) {
-          this.log.error(`Plugin listRooms failed for "${runtime.gameId}" v${loaded.version}`, {
-            gameId: runtime.gameId,
-            version: loaded.version,
-            channelId,
-            error: errorToMessage(err),
-          });
-        }
+      for (const version of runtime.versions.values()) {
+        // A version that is not running has no rooms.
+        if (!version.runner) continue;
+        pending.push(
+          version.runner.listRooms(channelId).catch((err: unknown) => {
+            this.log.error(`Plugin listRooms failed for "${runtime.gameId}" v${version.version}`, {
+              gameId: runtime.gameId,
+              version: version.version,
+              channelId,
+              error: errorToMessage(err),
+            });
+            return [];
+          }),
+        );
       }
     }
-    return summaries;
+    return (await Promise.all(pending)).flat();
   }
 
   resolveAssetPath(gameId: string, version: string, relativePath: string): string | null {
-    const loaded = this.games.get(gameId)?.loadedVersions.get(version);
+    const loaded = this.games.get(gameId)?.versions.get(version);
     if (!loaded) return null;
     const webRoot = path.resolve(loaded.dir, 'web');
     return resolveContainedPath(webRoot, relativePath);
@@ -836,34 +986,22 @@ export class GamePluginManager {
   resolveIconPath(gameId: string): string | null {
     const runtime = this.games.get(gameId);
     if (!runtime) return null;
-    const loaded = runtime.loadedVersions.get(runtime.activeVersion);
-    if (!loaded || !loaded.iconEntry) return null;
-    return resolveContainedPath(loaded.dir, loaded.iconEntry);
+    const loaded = runtime.versions.get(runtime.activeVersion);
+    if (!loaded || !loaded.entries.icon) return null;
+    return resolveContainedPath(loaded.dir, loaded.entries.icon);
   }
 
   resolveCoverPath(gameId: string): string | null {
     const runtime = this.games.get(gameId);
     if (!runtime) return null;
-    const loaded = runtime.loadedVersions.get(runtime.activeVersion);
-    if (!loaded || !loaded.coverEntry) return null;
-    return resolveContainedPath(loaded.dir, loaded.coverEntry);
+    const loaded = runtime.versions.get(runtime.activeVersion);
+    if (!loaded || !loaded.entries.cover) return null;
+    return resolveContainedPath(loaded.dir, loaded.entries.cover);
   }
 
-  tick(): void {
-    for (const runtime of this.games.values()) {
-      for (const loaded of runtime.loadedVersions.values()) {
-        try {
-          loaded.plugin.tick();
-        } catch (err) {
-          this.log.error(`Plugin tick failed for "${runtime.gameId}" v${loaded.version}`, {
-            gameId: runtime.gameId,
-            version: loaded.version,
-            error: errorToMessage(err),
-          });
-        }
-      }
-      this.drainIdleVersionsForGame(runtime);
-    }
+  /** One second of game time for every running version. Resolves when all answered. */
+  async tick(): Promise<void> {
+    await Promise.all([...this.games.values()].map((runtime) => this.refreshRuntime(runtime, true)));
   }
 
   async flushCleanups(): Promise<void> {
@@ -871,7 +1009,8 @@ export class GamePluginManager {
     await Promise.allSettled([...this.pendingCleanups]);
   }
 
-  dispose(): void {
+  /** Stops every plugin. Resolves once none is running any more. */
+  async dispose(): Promise<void> {
     this.disposed = true;
     if (this.tickTimer) {
       clearInterval(this.tickTimer);
@@ -882,99 +1021,245 @@ export class GamePluginManager {
       this.autoUpdateTimer = null;
     }
 
-    for (const runtime of this.games.values()) {
-      for (const loaded of runtime.loadedVersions.values()) {
-        this.safeDisposePlugin(runtime.gameId, loaded);
-      }
-    }
+    const versions = [...this.games.values()].flatMap((runtime) => [...runtime.versions.values()]);
     this.games.clear();
     this.roomAffinities.clear();
+    await Promise.all(
+      versions.map(async (version) => {
+        version.retired = true;
+        const runner = version.runner;
+        version.runner = null;
+        // One that is still starting is thrown away by ensureRunner() once it is up.
+        await runner?.dispose();
+      }),
+    );
   }
 
-  private resolveRoomPlugin(channelId: string, gameId: string, roomId: string): LoadedPluginVersion {
-    const affinity = this.roomAffinities.get(roomAffinityKey(channelId, gameId, roomId));
+  private resolveRoomRunner(
+    channelId: string,
+    gameId: string,
+    roomId: string,
+  ): { version: GameVersion; runner: PluginRunner } {
+    const key = roomAffinityKey(channelId, gameId, roomId);
+    const affinity = this.roomAffinities.get(key);
     if (!affinity) {
       throw new GamePluginError('game_room_not_found', `Room "${roomId}" not found`, 404);
     }
-    const loaded = this.games.get(gameId)?.loadedVersions.get(affinity.version);
-    if (!loaded) {
-      this.roomAffinities.delete(roomAffinityKey(channelId, gameId, roomId));
+    const version = this.games.get(gameId)?.versions.get(affinity.version);
+    if (!version?.runner) {
+      this.roomAffinities.delete(key);
       throw new GamePluginError('game_room_not_found', `Room "${roomId}" version is no longer loaded`, 404);
     }
-    return loaded;
+    return { version, runner: version.runner };
   }
 
-  private drainIdleVersionsForGame(runtime: ManagedGameRuntime): void {
-    for (const [version, loaded] of runtime.loadedVersions.entries()) {
-      this.pruneClosedRoomsForVersion(runtime.gameId, loaded);
-
-      if (version === runtime.activeVersion) continue;
-
-      if (!this.versionHasActiveRooms(runtime.gameId, loaded)) {
-        this.safeDisposePlugin(runtime.gameId, loaded);
-        runtime.loadedVersions.delete(version);
-        this.clearAffinitiesForVersion(runtime.gameId, version);
-        this.scheduleDirRemoval(loaded.dir);
-      }
+  private async whileBusy<T>(version: GameVersion, work: () => Promise<T>): Promise<T> {
+    version.busy += 1;
+    try {
+      return await work();
+    } finally {
+      version.busy -= 1;
     }
   }
 
-  private pruneClosedRoomsForVersion(gameId: string, loaded: LoadedPluginVersion): void {
-    const channels = new Set<string>();
-    for (const entry of this.roomAffinities.values()) {
-      if (entry.gameId === gameId && entry.version === loaded.version) {
-        channels.add(entry.channelId);
-      }
+  /** Runs one administrative operation per game at a time. */
+  private async exclusive<T>(gameId: string, work: () => Promise<T>): Promise<T> {
+    const before = this.gameLocks.get(gameId) ?? Promise.resolve();
+    const run = before.catch(() => {}).then(work);
+    this.gameLocks.set(gameId, run);
+    try {
+      return await run;
+    } finally {
+      if (this.gameLocks.get(gameId) === run) this.gameLocks.delete(gameId);
     }
+  }
 
-    for (const channelId of channels) {
-      let activeIds: Set<string>;
+  // ─── Running versions ─────────────────────────────────────────────────────
+
+  private startRunner(gameId: string, version: GameVersion): Promise<PluginRunner> {
+    const serverPath = resolveContainedPath(version.dir, version.entries.server);
+    if (!serverPath) {
+      return Promise.reject(new Error(`Invalid server entry path "${version.entries.server}"`));
+    }
+    gamePluginStats.starts += 1;
+    const spec: PluginStartSpec = {
+      gameId,
+      version: version.version,
+      dir: version.dir,
+      serverPath,
+      host: this.buildHostContext(gameId, version),
+      onExit: (reason) => {
+        this.handleCrash(gameId, version, reason);
+      },
+    };
+    if (this.options.isolation === 'inline') return startInlinePlugin(spec);
+    return startPluginProcess(spec, {
+      memoryMb: this.options.memoryMb ?? DEFAULT_MEMORY_MB,
+      callTimeoutMs: this.options.callTimeoutMs,
+    });
+  }
+
+  /** Starts a new version once so a broken bundle is refused before it is activated. */
+  private async verifyVersion(gameId: string, version: GameVersion): Promise<void> {
+    const runner = await this.startRunner(gameId, version);
+    if (runner.stopWhenIdle) {
+      await runner.dispose();
+    } else {
+      version.runner = runner;
+    }
+  }
+
+  private async ensureRunner(gameId: string, version: GameVersion): Promise<PluginRunner> {
+    if (version.runner) return version.runner;
+    if (!version.starting) {
+      if (Date.now() < version.retryAt) {
+        throw new GamePluginError('game_crashed', `Game "${gameId}" is waiting to restart`, 503);
+      }
+      version.starting = this.startRunner(gameId, version).then(
+        async (runner) => {
+          version.starting = null;
+          if (version.retired) {
+            await runner.dispose();
+            throw new GamePluginError('game_crashed', `Game "${gameId}" was stopped while starting`, 503);
+          }
+          version.runner = runner;
+          version.idleSince = null;
+          return runner;
+        },
+        (err: unknown) => {
+          version.starting = null;
+          this.handleCrash(gameId, version, errorToMessage(err));
+          throw new GamePluginError('game_crashed', errorToMessage(err), 503);
+        },
+      );
+    }
+    return version.starting;
+  }
+
+  /** A version stopped by itself: its rooms are gone and it may not come back at once. */
+  private handleCrash(gameId: string, version: GameVersion, reason: string): void {
+    version.runner = null;
+    if (version.retired || this.disposed) return;
+
+    gamePluginStats.crashes += 1;
+    const now = Date.now();
+    version.crashTimes = [...version.crashTimes.filter((time) => now - time < CRASH_WINDOW_MS), now];
+    version.retryAt = now + CRASH_BACKOFF_MS * 4 ** (version.crashTimes.length - 1);
+    this.log.error(`Game plugin "${gameId}" v${version.version} crashed`, {
+      gameId,
+      version: version.version,
+      error: reason,
+    });
+    this.dropRooms(gameId, version.version);
+
+    const runtime = this.games.get(gameId);
+    if (version.crashTimes.length >= MAX_CRASHES && runtime?.versions.get(runtime.activeVersion) === version) {
+      this.updateRow(gameId, {
+        status: 'error',
+        lastError: `Stopped after ${MAX_CRASHES} crashes in ${CRASH_WINDOW_MS / 60_000} minutes: ${reason}`,
+        updatedAt: now,
+      });
+      this.options.onGamesChanged?.();
+    }
+  }
+
+  /** Forgets a version's rooms and tells their channels, so clients leave them. */
+  private dropRooms(gameId: string, version: string): void {
+    for (const [key, entry] of this.roomAffinities.entries()) {
+      if (entry.gameId !== gameId || entry.version !== version) continue;
+      this.roomAffinities.delete(key);
+      this.options.notifyChannel(entry.channelId, gameId, entry.roomId, true);
+    }
+  }
+
+  private async stopVersion(gameId: string, version: GameVersion, retire: boolean): Promise<void> {
+    if (retire) version.retired = true;
+    if (version.starting) await version.starting.catch(() => {});
+    const runner = version.runner;
+    version.runner = null;
+    version.idleSince = null;
+    this.dropRooms(gameId, version.version);
+    await runner?.dispose();
+  }
+
+  private async stopRuntime(gameId: string): Promise<void> {
+    const runtime = this.games.get(gameId);
+    if (!runtime) return;
+    this.games.delete(gameId);
+    await Promise.all([...runtime.versions.values()].map((version) => this.stopVersion(gameId, version, true)));
+  }
+
+  /** Asks every version for its rooms, then stops and removes the ones nobody needs. */
+  private async refreshRuntime(runtime: ManagedGameRuntime, runTick: boolean): Promise<void> {
+    await Promise.all(
+      [...runtime.versions.values()].map((version) => this.refreshVersion(runtime, version, runTick)),
+    );
+  }
+
+  private async refreshVersion(runtime: ManagedGameRuntime, version: GameVersion, runTick: boolean): Promise<void> {
+    // A slow plugin gets its next tick after it answered this one, never two at once.
+    if (runTick && version.ticking) return;
+
+    const { runner } = version;
+    let inUse = version.busy > 0 || version.starting !== null;
+    if (runner) {
+      // Rooms created while the question is on its way are not in the answer.
+      const asked = this.roomsOfVersion(runtime.gameId, version.version);
+      let status: PluginStatus;
+      if (runTick) version.ticking = true;
       try {
-        activeIds = new Set(loaded.plugin.listRooms(channelId).map((room) => room.roomId));
+        status = await runner.status([...new Set(asked.map(([, entry]) => entry.channelId))], runTick);
       } catch {
-        continue;
+        return; // It stopped; handleCrash() took care of it.
+      } finally {
+        if (runTick) version.ticking = false;
       }
-
-      for (const [key, entry] of this.roomAffinities.entries()) {
-        if (
-          entry.gameId === gameId &&
-          entry.version === loaded.version &&
-          entry.channelId === channelId &&
-          !activeIds.has(entry.roomId)
-        ) {
-          this.roomAffinities.delete(key);
-        }
-      }
-    }
-  }
-
-  private versionHasActiveRooms(gameId: string, loaded: LoadedPluginVersion): boolean {
-    if (typeof loaded.plugin.hasActiveRooms === 'function') {
-      try {
-        return loaded.plugin.hasActiveRooms();
-      } catch (err) {
-        this.log.warn(`Plugin hasActiveRooms failed for "${gameId}" v${loaded.version}`, {
-          gameId,
-          version: loaded.version,
-          error: errorToMessage(err),
+      if (version.runner !== runner) return;
+      if (status.tickError !== undefined) {
+        this.log.error(`Plugin tick failed for "${runtime.gameId}" v${version.version}`, {
+          gameId: runtime.gameId,
+          version: version.version,
+          error: status.tickError,
         });
       }
+      for (const [key, entry] of asked) {
+        const open = status.rooms[entry.channelId];
+        if (open && !open.includes(entry.roomId)) this.roomAffinities.delete(key);
+      }
+      const tracked = this.roomsOfVersion(runtime.gameId, version.version).length > 0;
+      const isActiveVersion = version.version === runtime.activeVersion;
+      inUse =
+        version.busy > 0 ||
+        // An old version follows its own answer; the active one stays up while either says so.
+        (status.active === null ? tracked : status.active || (isActiveVersion && tracked));
     }
 
-    for (const entry of this.roomAffinities.values()) {
-      if (entry.gameId === gameId && entry.version === loaded.version) {
-        return true;
-      }
+    if (inUse) {
+      version.idleSince = null;
+      return;
     }
-    return false;
+    if (version.version === runtime.activeVersion) {
+      if (!version.runner?.stopWhenIdle) return;
+      version.idleSince ??= Date.now();
+      if (Date.now() - version.idleSince < (this.options.idleStopMs ?? IDLE_STOP_MS)) return;
+      await this.stopVersion(runtime.gameId, version, false);
+      return;
+    }
+    if (version.version === runtime.previousVersion) {
+      // Kept on disk for a rollback, but there is no reason to keep it running.
+      if (version.runner) await this.stopVersion(runtime.gameId, version, false);
+      return;
+    }
+    if (runtime.versions.get(version.version) !== version) return;
+    runtime.versions.delete(version.version);
+    await this.stopVersion(runtime.gameId, version, true);
+    this.scheduleDirRemoval(version.dir);
   }
 
-  private clearAffinitiesForVersion(gameId: string, version: string): void {
-    for (const [key, entry] of this.roomAffinities.entries()) {
-      if (entry.gameId === gameId && entry.version === version) {
-        this.roomAffinities.delete(key);
-      }
-    }
+  private roomsOfVersion(gameId: string, version: string): [string, RoomAffinityEntry][] {
+    return [...this.roomAffinities.entries()].filter(
+      ([, entry]) => entry.gameId === gameId && entry.version === version,
+    );
   }
 
   private scheduleDirRemoval(dir: string): void {
@@ -990,18 +1275,6 @@ export class GamePluginManager {
         this.pendingCleanups.delete(promise);
       });
     this.pendingCleanups.add(promise);
-  }
-
-  private safeDisposePlugin(gameId: string, loaded: LoadedPluginVersion): void {
-    try {
-      loaded.plugin.dispose();
-    } catch (err) {
-      this.log.warn(`Plugin dispose failed for "${gameId}" v${loaded.version}`, {
-        gameId,
-        version: loaded.version,
-        error: errorToMessage(err),
-      });
-    }
   }
 
   private async seedDefaultGamesOnce(): Promise<void> {
@@ -1158,7 +1431,7 @@ export class GamePluginManager {
   private startTimers(): void {
     if (!this.tickTimer) {
       this.tickTimer = setInterval(() => {
-        this.tick();
+        void this.tick();
       }, TICK_INTERVAL_MS);
       this.tickTimer.unref();
     }
@@ -1171,61 +1444,43 @@ export class GamePluginManager {
     }
   }
 
-  private buildHostContext(gameId: string, version: string): GameHostContext {
+  /** Checked here, on the server's side, whatever process the plugin runs in. */
+  private buildHostContext(gameId: string, { version, permissions }: GameVersion): GameHostContext {
+    const need = (permission: GamePluginPermission): void => {
+      if (permissions.includes(permission)) return;
+      this.log.warn(`Game plugin "${gameId}" v${version} used an undeclared permission`, {
+        gameId,
+        version,
+        permission,
+      });
+      throw new Error(`The manifest does not ask for the permission "${permission}"`);
+    };
     return {
       gameId,
       version,
       getChannelSpaceId: (channelId) => this.options.getChannelSpaceId(channelId),
-      isUserInVoice: (channelId, userId) => this.options.isUserInVoice(channelId, userId),
+      isUserInVoice: (channelId, userId) => {
+        need('voice.presence');
+        return this.options.isUserInVoice(channelId, userId);
+      },
       notifyChannel: (channelId, roomId, roomListChanged) => {
         this.options.notifyChannel(channelId, gameId, roomId, roomListChanged);
       },
-      getProfiles: (spaceId, userIds) => getSanitizedSpaceProfiles(spaceId, userIds, this.db),
+      getProfiles: (spaceId, userIds) => {
+        need('profiles.read');
+        return getSanitizedSpaceProfiles(spaceId, userIds, this.db);
+      },
       progression: {
-        settleRound: (input) => settleGameRound(gameId, input, this.db),
-        readRanking: (spaceId, viewerUserId, page) =>
-          readGameRanking(gameId, spaceId, viewerUserId, page, this.db),
+        settleRound: (input) => {
+          need('ranking.write');
+          return settleGameRound(gameId, input, this.db);
+        },
+        readRanking: (spaceId, viewerUserId, page) => {
+          need('ranking.read');
+          return readGameRanking(gameId, spaceId, viewerUserId, page, this.db);
+        },
       },
       log: this.log,
-    };
-  }
-
-  private async loadPluginVersion(
-    gameId: string,
-    version: string,
-    versionDir: string,
-    entries: EntryPathsSpec,
-  ): Promise<LoadedPluginVersion> {
-    const serverPath = resolveContainedPath(versionDir, entries.server);
-    if (!serverPath) {
-      throw new Error(`Invalid server entry path "${entries.server}"`);
-    }
-
-    const moduleUrl = `${pathToFileURL(serverPath).href}?v=${encodeURIComponent(version)}&t=${Date.now()}`;
-    const imported: unknown = await import(moduleUrl);
-    if (typeof imported !== 'object' || imported === null) {
-      throw new Error(`Plugin "${gameId}" server module did not export an object`);
-    }
-
-    const factory = (imported as Record<string, unknown>).createGamePlugin;
-    if (typeof factory !== 'function') {
-      throw new Error(`Plugin "${gameId}" server module must export createGamePlugin(host)`);
-    }
-
-    const host = this.buildHostContext(gameId, version);
-    const plugin = (factory as GamePluginFactory)(host);
-    if (!isValidPluginInstance(plugin)) {
-      throw new Error(`Plugin "${gameId}" createGamePlugin(host) returned an invalid plugin interface`);
-    }
-
-    return {
-      version,
-      dir: versionDir,
-      serverEntry: entries.server,
-      clientEntry: entries.client,
-      iconEntry: entries.icon,
-      coverEntry: entries.cover,
-      plugin,
     };
   }
 
@@ -1238,40 +1493,72 @@ export class GamePluginManager {
     await fs.writeFile(manifestPath, JSON.stringify(manifest), 'utf8');
   }
 
-  private async readStoredEntries(versionDir: string, row: InstalledGameRow): Promise<EntryPathsSpec> {
-    const manifestPath = path.join(versionDir, STORED_MANIFEST_FILENAME);
+  private async readStoredManifest(versionDir: string): Promise<GameManifest | null> {
     try {
-      const raw = await fs.readFile(manifestPath, 'utf8');
+      const raw = await fs.readFile(path.join(versionDir, STORED_MANIFEST_FILENAME), 'utf8');
       const validated = validateGameManifest(JSON.parse(raw));
-      if (validated.ok) {
-        return {
-          server: validated.manifest.entry.server,
-          client: validated.manifest.entry.client,
-          icon: validated.manifest.entry.icon,
-          cover: validated.manifest.entry.cover,
-        };
-      }
+      return validated.ok ? validated.manifest : null;
     } catch {
-      // Fall back to conventional defaults if stored manifest file is absent.
+      return null;
     }
+  }
 
-    return {
-      server: 'server.mjs',
-      client: 'web/index.html',
-      icon: row.iconPath ?? null,
-      cover: row.coverPath ?? null,
-    };
+  /**
+   * A version extracted earlier, or null when its server entry is gone. `row`
+   * gives the conventional entry paths of an install without a stored manifest.
+   */
+  private async findVersionOnDisk(
+    gameId: string,
+    version: string,
+    row: InstalledGameRow | null,
+  ): Promise<GameVersion | null> {
+    const dir = this.versionDir(gameId, version);
+    const manifest = await this.readStoredManifest(dir);
+    const entries: EntryPathsSpec | null =
+      manifest?.entry ??
+      (row && { server: 'server.mjs', client: 'web/index.html', icon: row.iconPath, cover: row.coverPath });
+    const serverPath = entries && resolveContainedPath(dir, entries.server);
+    if (!entries || !serverPath) return null;
+    try {
+      if (!(await fs.stat(serverPath)).isFile()) return null;
+    } catch {
+      return null;
+    }
+    return createGameVersion(
+      version,
+      dir,
+      entries,
+      manifest ? gameManifestPermissions(manifest) : [...GAME_PLUGIN_PERMISSIONS],
+    );
+  }
+
+  /** Versions that were still finishing rooms, or half downloaded, when the server stopped. */
+  private async removeStrayVersions(gameId: string, keep: Set<string>): Promise<void> {
+    const gameDir = path.join(this.dataDir, gameId);
+    const entries = await fs.readdir(gameDir, { withFileTypes: true }).catch(() => []);
+    for (const entry of entries) {
+      if (entry.isDirectory() && !keep.has(entry.name)) this.scheduleDirRemoval(path.join(gameDir, entry.name));
+    }
   }
 
   private recordCheckError(gameId: string, message: string, checkedAt: number): void {
-    this.db
-      .update(schema.installedGames)
-      .set({
-        lastError: message,
-        lastCheckedAt: checkedAt,
-      })
+    this.updateRow(gameId, { lastError: message, lastCheckedAt: checkedAt });
+  }
+
+  private updateRow(gameId: string, values: Partial<typeof schema.installedGames.$inferInsert>): void {
+    this.db.update(schema.installedGames).set(values).where(eq(schema.installedGames.id, gameId)).run();
+  }
+
+  private requireRow(gameId: string): InstalledGameRow {
+    const row = this.db
+      .select()
+      .from(schema.installedGames)
       .where(eq(schema.installedGames.id, gameId))
-      .run();
+      .get();
+    if (!row) {
+      throw new GamePluginError('game_not_found', `Game "${gameId}" is not installed`, 404);
+    }
+    return row;
   }
 
   private requireInstalledGame(gameId: string): InstalledGameInfo {

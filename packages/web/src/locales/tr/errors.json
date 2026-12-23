@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "@everyone rolünden @everyone ile bahsedilir ve bahsedilebilir olarak işaretlenemez.",
   "everyone_role_not_hoistable": "@everyone rolü tüm üyeleri kapsar ve ayrı bir grup olarak gösterilemez.",
   "space_owner_display_invalid": "Bu sahip görünümü ayarları geçerli değil: her anahtar açık veya kapalıdır ve renk #rrggbb değeridir.",
+  "game_crashed": "Oyun beklenmedik şekilde durdu. Birazdan yenisini başlat.",
+  "game_manifest_changed": "Oyun sen incelerken değişti. Yeniden kontrol et.",
   "webhook_limit_reached": "Bir kanalda en fazla {{max}} webhook olabilir."
 }

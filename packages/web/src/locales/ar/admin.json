@@ -520,5 +520,35 @@
       "updates": "التحديثات",
       "users": "المستخدمون"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "متاحة على هذا الخادم",
+      "enabledAria": "{{name}} متاحة على هذا الخادم"
+    },
+    "status": {
+      "disabled": "متوقفة"
+    },
+    "actions": {
+      "rollback": "الرجوع إلى v{{version}}",
+      "rolledBackToast": "عادت {{name}} إلى v{{version}}. التحديث التلقائي متوقف."
+    },
+    "install": {
+      "title": "هل تريد تثبيت {{name}} v{{version}}؟",
+      "asks": "تطلب هذه اللعبة:",
+      "nothing": "لا تطلب هذه اللعبة أي وصول إضافي.",
+      "signed": "موقّعة. يجب أن تأتي التحديثات اللاحقة من الناشر نفسه.",
+      "unsigned": "هذه اللعبة غير موقّعة، لذا لا يمكن التحقق من ناشرها."
+    },
+    "permissions": {
+      "voicePresence": "معرفة من في قناة صوتية",
+      "profilesRead": "قراءة أسماء الأعضاء وصورهم الرمزية",
+      "rankingRead": "قراءة الترتيب",
+      "rankingWrite": "تسجيل النتائج ومنح XP"
+    },
+    "pending": {
+      "message": "يطلب الإصدار {{version}} وصولاً إضافياً:",
+      "approve": "الموافقة والتحديث"
+    }
   }
 }

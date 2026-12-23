@@ -1,4 +1,16 @@
+import type { GameCapabilities, GameManifest, GameManifestSignature, GamePluginPermission } from './gamePluginApi.js';
 import type { User } from './types.js';
+
+export type * from './gamePluginApi.js';
+
+/** Versions of the plugin host API this server offers. */
+export const GAME_PLUGIN_API_VERSIONS: readonly number[] = [1];
+export const GAME_PLUGIN_PERMISSIONS: readonly GamePluginPermission[] = [
+  'voice.presence',
+  'profiles.read',
+  'ranking.read',
+  'ranking.write',
+];
 
 export const GAME_ID_PATTERN = /^[a-z0-9][a-z0-9-]{1,31}$/;
 export const GAME_BRIDGE_PROTOCOL_VERSION = 1 as const;
@@ -7,40 +19,6 @@ export const GAME_MAX_BUNDLE_BYTES = 104_857_600;
 const SHA256_HEX_PATTERN = /^[a-f0-9]{64}$/i;
 const SEMVER_PATTERN =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
-
-export interface GameCapabilities {
-  ranking?: boolean;
-  bots?: boolean;
-}
-
-export interface GameBundleInfo {
-  url: string;
-  sha256: string;
-  sizeBytes: number;
-}
-
-export interface GameEntryPaths {
-  server: string;
-  client: string;
-  icon: string;
-  cover: string;
-}
-
-export interface GameManifest {
-  schemaVersion: 1;
-  id: string;
-  name: string;
-  version: string;
-  description: string;
-  author: string;
-  license: string;
-  homepage?: string;
-  minPlayers: number;
-  maxPlayers: number;
-  capabilities: GameCapabilities;
-  bundle: GameBundleInfo;
-  entry: GameEntryPaths;
-}
 
 export type InstalledGameStatus = 'installed' | 'installing' | 'error';
 
@@ -65,6 +43,34 @@ export interface InstalledGameInfo {
   lastCheckedAt: string | null;
   hasIcon: boolean;
   hasCover: boolean;
+  /** Turned off for the whole instance; spaces do not see it. */
+  disabled: boolean;
+  /** Version a rollback returns to, if one is kept. */
+  previousVersion: string | null;
+  /** What the game was allowed to use. */
+  permissions: GamePluginPermission[];
+  /** An update that asks for more than that and waits for an admin. */
+  pendingUpdate: PendingGameUpdate | null;
+}
+
+export interface PendingGameUpdate {
+  version: string;
+  /** Only the permissions that were not granted yet. */
+  permissions: GamePluginPermission[];
+}
+
+/** What an admin sees before confirming an installation. */
+export interface GameInstallPreview {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  author: string;
+  permissions: GamePluginPermission[];
+  /** The publisher signed it; later updates must be signed with the same key. */
+  signed: boolean;
+  /** Sent back with the installation, so nothing else than what was shown gets installed. */
+  manifestHash: string;
 }
 
 export interface SpaceGameInfo {
@@ -96,40 +102,6 @@ export interface AvailableGameInfo {
   coverUrl: string;
 }
 
-export type GameRoomPhase = 'lobby' | 'playing' | 'finished';
-
-export interface GameRoomSummary {
-  roomId: string;
-  gameId: string;
-  version: string;
-  phase: GameRoomPhase;
-  playerCount: number;
-  maxPlayers: number;
-  hostId: string | null;
-  hostName: string | null;
-}
-
-export type GameRoundOutcome = 'completed' | 'abandoned' | 'unranked';
-
-export interface GameRoundParticipantInput {
-  userId: string;
-  place: number | null;
-  score: number | null;
-  xp: number;
-  outcome: GameRoundOutcome;
-  team?: number | null;
-}
-
-export interface GameRoundSettlementInput {
-  roundId: string;
-  spaceId: string;
-  channelId: string | null;
-  scoringVersion?: number;
-  mode?: string | null;
-  finishedAt?: string | number;
-  participants: GameRoundParticipantInput[];
-}
-
 export interface GameRankingEntry {
   user: User;
   nickname: string | null;
@@ -147,15 +119,6 @@ export interface GameRankingPage {
   total: number;
   entries: (GameRankingEntry & { rank: number })[];
   me: GameRankingEntry;
-}
-
-export interface SanitizedGameProfile {
-  userId: string;
-  username: string;
-  displayName: string;
-  nickname: string | null;
-  avatarUrl: string | null;
-  avatarColor: string;
 }
 
 export type VeyvoxGameBridgeHostMessage =
@@ -373,6 +336,11 @@ function isNonEmptyString(value: unknown, maxLength: number): value is string {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength;
 }
 
+/** The permissions a manifest asks for. One that declares nothing predates them and gets the full set. */
+export function gameManifestPermissions(manifest: GameManifest): GamePluginPermission[] {
+  return manifest.permissions ?? [...GAME_PLUGIN_PERMISSIONS];
+}
+
 export function validateGameManifest(
   raw: unknown,
 ): { ok: true; manifest: GameManifest } | { ok: false; error: string } {
@@ -406,6 +374,33 @@ export function validateGameManifest(
 
   if (!isNonEmptyString(raw.license, 64)) {
     return { ok: false, error: 'Manifest license must be a non-empty string (max 64 chars)' };
+  }
+
+  let apiVersion: number | undefined;
+  if (raw.apiVersion !== undefined) {
+    if (typeof raw.apiVersion !== 'number' || !GAME_PLUGIN_API_VERSIONS.includes(raw.apiVersion)) {
+      return {
+        ok: false,
+        error: `Manifest apiVersion is not supported by this server (supported: ${GAME_PLUGIN_API_VERSIONS.join(', ')})`,
+      };
+    }
+    apiVersion = raw.apiVersion;
+  }
+
+  let permissions: GamePluginPermission[] | undefined;
+  if (raw.permissions !== undefined) {
+    if (!Array.isArray(raw.permissions)) {
+      return { ok: false, error: 'Manifest permissions must be an array' };
+    }
+    const asked: unknown[] = raw.permissions;
+    const unknownPermission = asked.find((entry) => !GAME_PLUGIN_PERMISSIONS.some((permission) => permission === entry));
+    if (unknownPermission !== undefined) {
+      return {
+        ok: false,
+        error: `Manifest permissions contains an unknown permission: ${String(unknownPermission).slice(0, 64)}`,
+      };
+    }
+    permissions = GAME_PLUGIN_PERMISSIONS.filter((permission) => asked.includes(permission));
   }
 
   let homepage: string | undefined;
@@ -484,8 +479,22 @@ export function validateGameManifest(
     return { ok: false, error: 'Manifest entry.cover must be a safe relative path' };
   }
 
+  let signature: GameManifestSignature | undefined;
+  if (raw.signature !== undefined) {
+    if (
+      !isPlainObject(raw.signature) ||
+      !isNonEmptyString(raw.signature.publicKey, 256) ||
+      !isNonEmptyString(raw.signature.value, 256)
+    ) {
+      return { ok: false, error: 'Manifest signature must have a publicKey and a value' };
+    }
+    signature = { publicKey: raw.signature.publicKey, value: raw.signature.value };
+  }
+
   const manifest: GameManifest = {
     schemaVersion: 1,
+    ...(apiVersion !== undefined ? { apiVersion } : {}),
+    ...(permissions !== undefined ? { permissions } : {}),
     id: raw.id,
     name: raw.name.trim(),
     version: raw.version,
@@ -507,6 +516,7 @@ export function validateGameManifest(
       icon: raw.entry.icon,
       cover: raw.entry.cover,
     },
+    ...(signature !== undefined ? { signature } : {}),
   };
 
   return { ok: true, manifest };

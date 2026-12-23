@@ -115,12 +115,14 @@ export interface MetricsSources {
   dbPath: string;
   /** Read at scrape time only. */
   webSocketConnections: () => { sockets: number; users: number };
+  gamePlugins: () => { starts: number; crashes: number };
 }
 
 /** The whole exposition, in Prometheus text format 0.0.4. */
 export function renderMetrics(sources: MetricsSources): string {
   if (!state) return '';
   const { sockets, users } = sources.webSocketConnections();
+  const games = sources.gamePlugins();
   const memory = process.memoryUsage();
   const cpu = process.cpuUsage();
   const loop = state.eventLoop;
@@ -162,6 +164,8 @@ export function renderMetrics(sources: MetricsSources): string {
         ['{quantile="0.99"}', loopSeconds(loop.percentile(99))],
         ['{quantile="1"}', loopSeconds(loop.max)],
       ]),
+    family('veyvox_game_plugin_starts_total', 'counter', 'Game plugin starts.', [['', games.starts]]),
+    family('veyvox_game_plugin_crashes_total', 'counter', 'Game plugins that stopped unexpectedly.', [['', games.crashes]]),
     family('process_cpu_seconds_total', 'counter', 'User and system CPU time.', [['', (cpu.user + cpu.system) / 1e6]]),
     family('process_resident_memory_bytes', 'gauge', 'Resident memory.', [['', memory.rss]]),
     family('process_start_time_seconds', 'gauge', 'Process start, Unix time.', [['', Math.round(Date.now() / 1000 - process.uptime())]]),
