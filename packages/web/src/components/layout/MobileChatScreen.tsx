@@ -89,7 +89,7 @@ export function MobileChatScreen({ params }: MobileChatScreenProps) {
     : callState === 'ringing'
       ? 'bg-accent-rose/20 text-accent-rose group-hover:bg-accent-rose/30'
       : callState === 'join' ? 'text-accent-mint group-hover:text-accent-mint/80'
-        : callState === 'idle' ? 'text-txt-secondary group-hover:text-txt-primary' : 'text-txt-tertiary/60';
+        : callState === 'idle' ? 'text-txt-secondary group-hover:text-txt-primary' : 'text-txt-faint';
 
   // Resolve channel/DM name. Group DMs route through `formatDmHeaderName` so
   // a renamed group shows `dm.name` (previously this surface silently dropped

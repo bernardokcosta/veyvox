@@ -84,7 +84,7 @@ export function ImageCropModal({
   return (
     <div className="fixed inset-0 z-[210] flex items-center justify-center animate-fade-in">
       <div className="absolute inset-0 bg-black/85" onClick={onClose} />
-      <div className="relative max-w-md w-full mx-4 bg-surface-elevated rounded-lg shadow-xl animate-slide-up">
+      <div className="relative max-w-md w-full mx-4 bg-surface-card rounded-lg shadow-xl animate-slide-up">
         {/* Title bar */}
         <div className="flex items-center justify-between px-4 pt-4">
           <h2 className="text-xl font-bold text-txt-primary">{heading}</h2>

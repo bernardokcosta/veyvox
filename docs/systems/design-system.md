@@ -39,11 +39,17 @@ in `backspace-theme` (`stores/themeStore.ts`).
   reports the system theme and receives the one on screen (mobile-native.md).
 - Every colour token in `globals.css` has a dark value (`:root`) and a light one
   (`:root[data-theme="light"]`). A new token needs both.
+- The light theme separates surfaces by depth, not by lines alone: the space
+  strip and `--bg-base` are the darkest, then the side columns, then the
+  conversation. Pure white is only for what floats (glass) or is raised
+  (`--bg-card`). `theme.test.ts` checks the steps between surfaces and that
+  text and accents keep 4.5:1 on all of them.
 
 | Use | For |
 |-----|-----|
 | `bg-tint/*`, `border-tint/*`, `ring-tint/*` | Washes, hairlines and rings over a surface: white in the dark theme, black in the light one. Not `white/*` |
 | `bg-well/*` | A sunken area, instead of `black/*` |
+| `text-txt-faint`, `opacity-faint` | Placeholders, secondary actions and offline names: 60% in the dark theme, 85% in the light one, where 60% does not read |
 | `text-on-accent` | Text on a pastel accent |
 | `bg-thumb` | The knob of a switch or slider |
 | `text-white`, `black/*` | Only over media, over `accent-primary`, or as a dialog backdrop |
@@ -145,7 +151,7 @@ breakpoint. Native browser zoom and pinch gestures retain their normal behavior.
 | `--bg-channel` | Channel sidebar (dark #1a1a23) |
 | `--bg-chat` | Chat area (dark #13131a) |
 | `--bg-members` | Member list |
-| `--bg-card` | Sign-in cards (`bg-surface-card`): raised in both themes |
+| `--bg-card` | Sign-in cards, code blocks and solid dialogs (`bg-surface-card`): raised in both themes |
 | `--bg-elevated` | Static structural panels only |
 | `--bg-input` | Input backgrounds (sunken) |
 | `--bg-overlay` | Overlay backgrounds |

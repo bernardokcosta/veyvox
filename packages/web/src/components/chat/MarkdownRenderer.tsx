@@ -70,22 +70,26 @@ function urlTransform(url: string): string {
 }
 
 // ─── Custom Theme (Aether Drift) ──────────────────────────────────────────
-// Based on One Dark and One Light, tuned to match Aether Drift's elevated surface aesthetic.
+// Based on One Dark and One Light, on the card surface.
 
-function aetherTheme(base: PrismTheme): PrismTheme {
+function aetherTheme(base: PrismTheme, styles: PrismTheme['styles'] = []): PrismTheme {
   return {
     ...base,
     plain: {
       ...base.plain,
-      backgroundColor: 'rgb(var(--bg-elevated))',
+      backgroundColor: 'rgb(var(--bg-card))',
       color: 'rgb(var(--text-message))',
     },
+    styles: [...base.styles, ...styles],
   };
 }
 
 const CODE_THEMES: Record<Theme, PrismTheme> = {
   dark: aetherTheme(themes.oneDark),
-  light: aetherTheme(themes.oneLight),
+  light: aetherTheme(themes.oneLight, [
+    // One Light's comment grey is 2.6:1 on white.
+    { types: ['comment', 'prolog'], style: { color: 'rgb(var(--text-tertiary))' } },
+  ]),
 };
 
 // ─── Markdown Component Overrides ──────────────────────────────────────────
@@ -97,7 +101,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   // 'text' means a bare fenced block with no language — render without highlighting
   if (language === 'text') {
     return (
-      <pre className="mt-1 p-3 bg-surface-elevated border border-tint/[0.06] rounded text-[0.875rem] leading-[1.125rem] font-mono overflow-x-auto whitespace-pre">
+      <pre className="mt-1 p-3 bg-surface-card border border-tint/[0.06] rounded text-[0.875rem] leading-[1.125rem] font-mono overflow-x-auto whitespace-pre">
         <code>{code}</code>
       </pre>
     );
