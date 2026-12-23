@@ -61,4 +61,4 @@ scripts/          — one-off Node tooling (bump-version, check-i18n, gen-icons)
 
 ## Subsystem specs
 
-One file per subsystem under `docs/systems/` — **read the one you touch before changing it**: `database`, `api`, `websocket`, `federation`, `client-federation`, `permissions`, `voice`, `auth`, `bots`, `dm-system`, `spaces`, `social`, `sounds`, `soundboard`, `admin`, `uploads`, `embeds`, `search`, `desktop`, `desktop-security`, `mobile-ui`, `message-list`, `design-system`, `localization`, `telemetry`, `directory`, `project-hub`, `deployment`, `security-scanning`, `web-security` (all `.md`).
+One file per subsystem under `docs/systems/` — **read the one you touch before changing it**: `database`, `api`, `websocket`, `federation`, `client-federation`, `permissions`, `voice`, `auth`, `bots`, `webhooks`, `dm-system`, `spaces`, `social`, `sounds`, `soundboard`, `admin`, `uploads`, `embeds`, `search`, `desktop`, `desktop-security`, `mobile-ui`, `message-list`, `design-system`, `localization`, `telemetry`, `directory`, `project-hub`, `deployment`, `security-scanning`, `web-security` (all `.md`).

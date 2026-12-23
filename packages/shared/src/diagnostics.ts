@@ -49,7 +49,7 @@ const ROUTE_PARTS = new Set(['api', 'auth', 'login', 'register', 'users', '@me',
   'messages', 'dm', 'pins', 'reactions', 'members', 'roles', 'settings', 'admin', 'instance', 'info',
   'health', 'files', 'uploads', 'livekit', 'token', 'soundboard', 'play', 'social', 'friends',
   'requests', 'search', 'stickers', 'sticker-store', 'packs', 'sticker-packs',
-  'join-requests', 'request-join', 'join', 'invites', 'bots', 'diagnostics', 'updates',
+  'join-requests', 'request-join', 'join', 'invites', 'bots', 'webhooks', 'diagnostics', 'updates',
   'verify-password', 'change-password']);
 /** Production React replaces its messages with a number, which says which rule was broken and nothing else. */
 const REACT_ERROR_CODE = /^REACT_\d{1,4}$/;

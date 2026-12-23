@@ -1,5 +1,6 @@
 import { sqliteTable, text, integer, primaryKey, foreignKey, real, index, uniqueIndex, check } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
+import type { Embed } from '@veyvox/shared';
 
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
@@ -209,7 +210,8 @@ export const gamePlayerStats = sqliteTable('game_player_stats', {
 export const messages = sqliteTable('messages', {
   id: text('id').primaryKey(),
   channelId: text('channel_id').notNull().references(() => channels.id, { onDelete: 'cascade' }),
-  userId: text('user_id').notNull().references(() => users.id),
+  /** The member who wrote it (for a system row, who caused it). Null for a webhook's message, whose author is its `webhook_messages` row. */
+  userId: text('user_id').references(() => users.id),
   replyToId: text('reply_to_id'),
   content: text('content'),
   type: text('type', { enum: ['user', 'system'] }).notNull().default('user'),
@@ -232,6 +234,40 @@ export const messages = sqliteTable('messages', {
   // `CAST(... AS INTEGER)` in this case for the planner to match it.
   unreadIdx: index('idx_messages_channel_unread').on(table.channelId, sql`CAST(id AS INTEGER)`, table.userId, table.type),
 }));
+
+/** Incoming webhooks of text channels (docs/systems/webhooks.md). */
+export const webhooks = sqliteTable('webhooks', {
+  id: text('id').primaryKey(),
+  channelId: text('channel_id').notNull().references(() => channels.id, { onDelete: 'cascade' }),
+  /** Who issued the current token. Every delivery needs their permissions in the channel. */
+  issuerId: text('issuer_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  /** Bare upload filename. */
+  avatar: text('avatar'),
+  /** SHA-256 of the token, hex. The token itself is shown once and never stored. */
+  tokenHash: text('token_hash').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (table) => ({
+  channelIdx: index('idx_webhooks_channel_id').on(table.channelId),
+}));
+
+/**
+ * What a webhook's message showed when it was sent: its author and its cards.
+ * A copy, so renaming or deleting the webhook does not rewrite history; hence
+ * no foreign key to `webhooks`.
+ */
+export const webhookMessages = sqliteTable('webhook_messages', {
+  messageId: text('message_id').primaryKey().references(() => messages.id, { onDelete: 'cascade' }),
+  webhookId: text('webhook_id').notNull(),
+  /** The webhook's own name; `name` is the one this message was sent under. */
+  webhookName: text('webhook_name').notNull(),
+  name: text('name').notNull(),
+  /** Bare upload filename (the webhook's own avatar) or the http(s) URL the sender gave. */
+  avatar: text('avatar'),
+  /** The role mentions that alert, decided on delivery (utils/massMentionGate.ts). */
+  mentionRoleIds: text('mention_role_ids', { mode: 'json' }).$type<string[]>().notNull(),
+  embeds: text('embeds', { mode: 'json' }).$type<Embed[]>().notNull(),
+});
 
 export const pinnedMessages = sqliteTable('pinned_messages', {
   id: text('id').primaryKey(),

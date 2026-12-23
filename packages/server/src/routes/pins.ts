@@ -6,6 +6,7 @@ import { hasPermission, getChannelSpaceId, PermissionBits } from '../utils/permi
 import { connectionManager } from '../ws/handler.js';
 import { sendError } from '../utils/httpErrors.js';
 import { generateSnowflake } from '../utils/snowflake.js';
+import { loadMessageAuthors } from '../utils/messageAuthors.js';
 import { buildMessageWithUser } from './messages.js';
 import { MAX_PINS_PER_CHANNEL, type PinnedMessage, type PinWithMessage } from '@veyvox/shared';
 
@@ -20,8 +21,8 @@ function toPinnedMessage(row: typeof schema.pinnedMessages.$inferSelect): Pinned
 }
 
 /**
- * Light hydration for pin previews: author + attachments, no embeds (no
- * network), no reactions, no reply chains. A pin whose message row is gone
+ * Light hydration for pin previews: author + attachments, no link previews (no
+ * network; a webhook's own cards come with its author), no reactions, no reply chains. A pin whose message row is gone
  * (deleted-message sweep pending) hydrates to null rather than 404ing the
  * whole list.
  */
@@ -32,11 +33,7 @@ function hydratePins(rows: (typeof schema.pinnedMessages.$inferSelect)[]): PinWi
     ? db.select().from(schema.messages).where(inArray(schema.messages.id, messageIds)).all()
     : [];
   const messageMap = new Map(messageRows.map((m) => [m.id, m]));
-  const userIds = [...new Set(messageRows.map((m) => m.userId))];
-  const users = userIds.length > 0
-    ? db.select().from(schema.users).where(inArray(schema.users.id, userIds)).all()
-    : [];
-  const userMap = new Map(users.map((u) => [u.id, u]));
+  const authors = loadMessageAuthors(messageRows);
   const attachments = messageIds.length > 0
     ? db.select().from(schema.attachments).where(inArray(schema.attachments.messageId, messageIds)).all()
     : [];
@@ -48,10 +45,10 @@ function hydratePins(rows: (typeof schema.pinnedMessages.$inferSelect)[]): PinWi
   }
   return rows.map((row) => {
     const message = messageMap.get(row.messageId);
-    const user = message ? userMap.get(message.userId) : undefined;
+    const author = message && authors.get(message.id);
     return {
       ...toPinnedMessage(row),
-      message: message && user ? buildMessageWithUser(message, user, attachmentMap.get(message.id) ?? []) : null,
+      message: message && author ? buildMessageWithUser(message, author, attachmentMap.get(message.id) ?? []) : null,
     };
   });
 }

@@ -266,5 +266,6 @@
   "channel_not_in_category": "Dit kanaal staat niet in een categorie.",
   "everyone_role_not_mentionable": "De rol @everyone wordt vermeld met @everyone en kan niet als vermeldbaar worden ingesteld.",
   "everyone_role_not_hoistable": "De rol @everyone omvat alle leden en kan niet als aparte groep worden getoond.",
-  "space_owner_display_invalid": "Deze weergave-instellingen voor de eigenaar zijn ongeldig: elke schakelaar is aan of uit en de kleur is een #rrggbb-waarde."
+  "space_owner_display_invalid": "Deze weergave-instellingen voor de eigenaar zijn ongeldig: elke schakelaar is aan of uit en de kleur is een #rrggbb-waarde.",
+  "webhook_limit_reached": "Een kanaal kan hooguit {{max}} webhooks hebben."
 }

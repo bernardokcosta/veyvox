@@ -29,7 +29,8 @@ import {
 } from '@veyvox/shared/src/constants.js';
 import { connectionManager } from '../ws/handler.js';
 import { checkVoicePermissions } from '../ws/events.js';
-import { deleteAttachmentFiles } from '../utils/fileCleanup.js';
+import { deleteAttachmentFiles, deleteUnreferencedUploadFiles } from '../utils/fileCleanup.js';
+import { webhookAvatarFiles } from '../utils/webhooks.js';
 import { sendError } from '../utils/httpErrors.js';
 import { checkChannelTopic } from '../utils/channelTopic.js';
 import { canActOnMemberInSpace, canManageRoleInSpace } from '../utils/roleHierarchy.js';
@@ -556,6 +557,8 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
         .from(schema.attachments).where(inArray(schema.attachments.messageId, channelMsgIds)).all();
     }
 
+    const webhookAvatars = webhookAvatarFiles([id]);
+
     // Clean up read_states (no FK, rows would be orphaned)
     db.delete(schema.readStates).where(eq(schema.readStates.channelId, id)).run();
 
@@ -565,6 +568,7 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
 
     // Delete attachment files from disk
     deleteAttachmentFiles(attachmentRows);
+    deleteUnreferencedUploadFiles(webhookAvatars);
 
     // Broadcast channel_deleted only to users who could see the channel
     const deleteEvent = { type: 'channel_deleted' as const, channelId: id, spaceId };

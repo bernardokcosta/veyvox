@@ -175,9 +175,11 @@ function focusJumpTarget(el: HTMLElement): void {
   el.focus({ preventScroll: true });
 }
 
-function isSameGroup(prev: MessageWithUser, curr: MessageWithUser): boolean {
+export function isSameGroup(prev: MessageWithUser, curr: MessageWithUser): boolean {
   if (prev.type === 'system' || curr.type === 'system') return false;
   if (prev.userId !== curr.userId) return false;
+  // One webhook may post under several names and avatars.
+  if (curr.webhookId && (prev.user.displayName !== curr.user.displayName || prev.user.avatar !== curr.user.avatar)) return false;
   const timeDiff = curr.createdAt - prev.createdAt;
   return timeDiff < 5 * 60 * 1000; // 5 minutes
 }

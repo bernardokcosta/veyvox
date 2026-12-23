@@ -4,7 +4,7 @@ import { getDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { sendError } from '../utils/httpErrors.js';
 import { tombstoneUser, collectProfileBroadcastTargetIds } from '../utils/userDeletion.js';
-import { deleteUnreferencedUploadFiles, deleteAttachmentByFilename, isOwnLooseUpload, getProfileReferencedFilenames } from '../utils/fileCleanup.js';
+import { deleteUnreferencedUploadFiles, deleteAttachmentByFilename, resolveAvatarUpload } from '../utils/fileCleanup.js';
 import { connectionManager } from '../ws/handler.js';
 import { generateSnowflake } from '../utils/snowflake.js';
 import { BOT_NAME_MAX_LENGTH, BOT_NAME_MIN_LENGTH, MAX_BOTS_PER_USER, PROFILE_BIO_MAX_LENGTH } from '@veyvox/shared/src/constants.js';
@@ -17,7 +17,6 @@ import {
   revokeAllBotTokens,
   revokeBotToken,
 } from '../utils/botTokens.js';
-import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../config.js';
 import { resizeProfileImage } from '../utils/thumbnail.js';
@@ -45,8 +44,6 @@ const BOT_NAME_RE = /^[a-z0-9_]+$/;
 /** Bounds of the invite search string: a username is 5-32 characters, so nothing outside can match. */
 const BOT_SEARCH_MIN_QUERY = 2;
 const BOT_SEARCH_MAX_QUERY = 32;
-/** A bare upload filename: starts alphanumeric, so `..` and dotfiles cannot pass. */
-const AVATAR_FILE_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/;
 
 /** Same palette as registration (routes/auth.ts). */
 const AVATAR_COLORS = ['mint', 'sky', 'lavender', 'coral', 'rose', 'teal', 'amber'] as const;
@@ -260,21 +257,8 @@ export async function botRoutes(app: FastifyInstance): Promise<void> {
       if (avatar === null) {
         newAvatar = null;
       } else if (typeof avatar === 'string') {
-        const sent = avatar.startsWith('/api/uploads/') ? avatar.slice('/api/uploads/'.length) : avatar;
-        // Only a bare filename in the upload directory: the name is taken through
-        // `path.basename` (as in PATCH /api/users/@me), and anything path-shaped
-        // is refused rather than cut down to its last part.
-        const bare = path.basename(sent);
-        if (bare !== sent || !AVATAR_FILE_RE.test(bare) || !fs.existsSync(path.join(config.uploadDir, bare))) {
-          return sendError(reply, 400, 'avatar_url_invalid');
-        }
-        // The file must be the owner's own upload that no message holds (or the
-        // bot's current avatar): any other file on disk belongs to someone else,
-        // and taking it would let a later change of avatar delete it.
-        if (bare !== bot.avatar && (!isOwnLooseUpload(bare, request.userId) || getProfileReferencedFilenames().has(bare))) {
-          return sendError(reply, 400, 'avatar_url_invalid');
-        }
-        newAvatar = bare;
+        newAvatar = resolveAvatarUpload(avatar, request.userId, bot.avatar);
+        if (newAvatar === null) return sendError(reply, 400, 'avatar_url_invalid');
       } else {
         return sendError(reply, 400, 'avatar_url_invalid');
       }

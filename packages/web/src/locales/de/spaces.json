@@ -406,7 +406,8 @@
       "moveMembers": "Mitglieder verschieben",
       "stream": "Streamen",
       "disconnectMembers": "Mitglieder trennen",
-      "mentionEveryone": "@everyone, @here und Rollen erwähnen"
+      "mentionEveryone": "@everyone, @here und Rollen erwähnen",
+      "manageWebhooks": "Webhooks verwalten"
     },
     "tristate": {
       "deny": "Verbieten",
@@ -665,5 +666,18 @@
     "empty": "Dieser Space hat noch kein Sticker-Album.",
     "create": "Space-Album erstellen",
     "add": "Sticker hinzufügen"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Lass andere Apps in diesem Kanal schreiben. Jeder Webhook hat eine private URL, die Daten im Format von Discord und Slack annimmt.",
+    "name": "Webhook-Name",
+    "create": "Webhook erstellen",
+    "secret": "Kopiere die URLs jetzt. Sie werden nur einmal angezeigt, und wer eine davon hat, kann hier schreiben.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "URLs zurücksetzen",
+    "remove": "Webhook löschen",
+    "revoke": "Die aktuellen URLs von {{name}} funktionieren sofort nicht mehr. Bereits gesendete Nachrichten bleiben erhalten.",
+    "inactive": "Sendet nicht: Wer die URLs erstellt hat, kann hier nicht mehr schreiben. Setze die URLs zurück, um ihn wieder zu verwenden."
   }
 }

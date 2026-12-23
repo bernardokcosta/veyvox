@@ -127,12 +127,17 @@ export function embedRowToEmbed(row: typeof schema.embeds.$inferSelect): Embed {
 
 // ─── Embed Resolution ─────────────────────────────────────────────────────
 
+/**
+ * `suppliedEmbeds` are the cards a webhook's message already has: clients
+ * replace a message's embeds with the event's, so the event repeats them.
+ */
 export async function resolveEmbeds(
   messageId: string,
   content: string | null,
   channelId: string,
   isDm: boolean,
   spaceId: string | null,
+  suppliedEmbeds: Embed[] = [],
 ): Promise<void> {
   const urls = extractUrls(content);
   if (urls.length === 0) return;
@@ -253,7 +258,7 @@ export async function resolveEmbeds(
       type: 'embeds_resolved',
       messageId,
       channelId,
-      embeds: resolvedEmbeds,
+      embeds: [...suppliedEmbeds, ...resolvedEmbeds],
     });
   }
 }

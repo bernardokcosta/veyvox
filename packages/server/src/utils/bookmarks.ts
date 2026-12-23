@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { and, desc, eq, inArray, isNotNull, lt, ne, or } from 'drizzle-orm';
+import type { Embed } from '@veyvox/shared';
 import type { ErrorCode } from '@veyvox/shared/src/errors.js';
+import { webhookAuthorId } from '@veyvox/shared/src/constants.js';
+import { webhookCardText } from '@veyvox/shared/src/webhookCards.js';
 import {
   BOOKMARKS_PAGE_DEFAULT,
   BOOKMARKS_PAGE_MAX,
@@ -48,6 +51,8 @@ interface SourceMessage {
   /** Null for a DM. */
   spaceId: string | null;
   authorId: string;
+  /** The name a webhook's message was sent under; null when a member wrote it. */
+  webhookName: string | null;
   content: string | null;
   type: string;
   createdAt: number;
@@ -63,15 +68,20 @@ function loadSourceMessage(db: Db, kind: BookmarkKind, messageId: string): Sourc
       content: schema.messages.content,
       type: schema.messages.type,
       createdAt: schema.messages.createdAt,
+      webhookId: schema.webhookMessages.webhookId,
+      webhookName: schema.webhookMessages.name,
+      cards: schema.webhookMessages.embeds,
     })
       .from(schema.messages)
       .innerJoin(schema.channels, eq(schema.messages.channelId, schema.channels.id))
+      .leftJoin(schema.webhookMessages, eq(schema.webhookMessages.messageId, schema.messages.id))
       .where(eq(schema.messages.id, messageId))
       .get();
-    if (!row) return undefined;
+    const authorId = row && (row.userId ?? (row.webhookId && webhookAuthorId(row.webhookId)));
+    if (!row || !authorId) return undefined;
     return {
       kind, messageId: row.id, channelId: row.channelId, spaceId: row.spaceId,
-      authorId: row.userId, content: row.content, type: row.type, createdAt: row.createdAt,
+      authorId, webhookName: row.webhookName, content: savedContent(row), type: row.type, createdAt: row.createdAt,
     };
   }
   const row = db.select({
@@ -88,7 +98,7 @@ function loadSourceMessage(db: Db, kind: BookmarkKind, messageId: string): Sourc
   if (!row) return undefined;
   return {
     kind, messageId: row.id, channelId: row.channelId, spaceId: null,
-    authorId: row.userId, content: row.content, type: row.type, createdAt: row.createdAt,
+    authorId: row.userId, webhookName: null, content: row.content, type: row.type, createdAt: row.createdAt,
   };
 }
 
@@ -209,6 +219,11 @@ function resolveAttachment(row: BookmarkAttachmentRow): BookmarkAttachment {
 
 // ─── Reading ──────────────────────────────────────────────────────────────────
 
+/** What a bookmark keeps as the text: a webhook's message may be only a card. */
+function savedContent({ content, cards }: { content: string | null; cards: Embed[] | null }): string | null {
+  return content ?? (webhookCardText(cards ?? []) || null);
+}
+
 interface LiveMessage {
   channelId: string;
   spaceId: string | null;
@@ -225,13 +240,15 @@ function loadLiveMessages(db: Db, rows: BookmarkRow[]): Map<string, LiveMessage>
       channelId: schema.messages.channelId,
       spaceId: schema.channels.spaceId,
       content: schema.messages.content,
+      cards: schema.webhookMessages.embeds,
     })
       .from(schema.messages)
       .innerJoin(schema.channels, eq(schema.messages.channelId, schema.channels.id))
+      .leftJoin(schema.webhookMessages, eq(schema.webhookMessages.messageId, schema.messages.id))
       .where(inArray(schema.messages.id, channelIds))
       .all();
     for (const row of found) {
-      live.set(`channel:${row.id}`, { channelId: row.channelId, spaceId: row.spaceId, content: row.content });
+      live.set(`channel:${row.id}`, { channelId: row.channelId, spaceId: row.spaceId, content: savedContent(row) });
     }
   }
   const dmIds = rows.filter((row) => row.kind === 'dm').map((row) => row.messageId);
@@ -415,7 +432,7 @@ export function createBookmark(userId: string, kind: BookmarkKind, messageId: st
       spaceId: source.spaceId,
       content: source.content,
       authorId: source.authorId,
-      authorName: displayNameOf(author),
+      authorName: source.webhookName ?? displayNameOf(author),
       spaceName: names.spaceName,
       channelName: names.channelName,
       messageCreatedAt: source.createdAt,

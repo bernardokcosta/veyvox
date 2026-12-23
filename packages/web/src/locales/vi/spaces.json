@@ -406,7 +406,8 @@
       "moveMembers": "Chuyển thành viên",
       "stream": "Phát trực tiếp",
       "disconnectMembers": "Ngắt thành viên",
-      "mentionEveryone": "Nhắc @everyone, @here và vai trò"
+      "mentionEveryone": "Nhắc @everyone, @here và vai trò",
+      "manageWebhooks": "Quản lý webhook"
     },
     "tristate": {
       "deny": "Từ chối",
@@ -663,5 +664,18 @@
     "empty": "Không gian này chưa có album nhãn dán.",
     "create": "Tạo album của không gian",
     "add": "Thêm nhãn dán"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "Cho phép ứng dụng khác đăng vào kênh này. Mỗi webhook có một URL riêng tư nhận dữ liệu theo định dạng Discord và Slack.",
+    "name": "Tên webhook",
+    "create": "Tạo webhook",
+    "secret": "Hãy sao chép các URL ngay. Chúng chỉ hiện một lần, và ai có một trong hai đều đăng được ở đây.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Đặt lại URL",
+    "remove": "Xóa webhook",
+    "revoke": "Các URL hiện tại của {{name}} sẽ ngừng hoạt động ngay. Tin nhắn đã gửi vẫn được giữ lại.",
+    "inactive": "Không đăng: người tạo URL của nó không còn đăng được ở đây. Hãy đặt lại URL để dùng lại."
   }
 }

@@ -39,7 +39,8 @@
       "bySelf": "Twoja reakcja",
       "byOne": "Reakcja od {{name}}",
       "byMany": "Reakcje: {{names}}"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Nie masz uprawnień do przeglądania historii wiadomości na tym kanale",

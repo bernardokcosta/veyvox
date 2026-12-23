@@ -15,6 +15,7 @@ import { describeError } from '../../i18n/errors';
 import { useEntityOverrides } from '../../hooks/useEntityOverrides';
 import { PrivacySetting } from './PrivacySetting';
 import { ChannelTopicEditor } from './ChannelTopicEditor';
+import { ChannelWebhooks } from './ChannelWebhooks';
 import { VoiceQualitySetting } from './VoiceQualitySetting';
 import { LOCK_ICON } from '../ui/LockNote';
 import { CHANNEL_NAME_MAX_LENGTH, normalizeChannelName, type VoiceBitrateKbps } from '@veyvox/shared/src/constants';
@@ -25,6 +26,7 @@ const TEXT_CHANNEL_PERMISSIONS: PermissionDef[] = [
   { key: 'VIEW_CHANNEL', bit: PermissionBits.VIEW_CHANNEL },
   { key: 'SEND_MESSAGES', bit: PermissionBits.SEND_MESSAGES },
   { key: 'MANAGE_MESSAGES', bit: PermissionBits.MANAGE_MESSAGES },
+  { key: 'MANAGE_WEBHOOKS', bit: PermissionBits.MANAGE_WEBHOOKS },
   { key: 'ATTACH_FILES', bit: PermissionBits.ATTACH_FILES },
   { key: 'MENTION_EVERYONE', bit: PermissionBits.MENTION_EVERYONE },
   { key: 'READ_MESSAGE_HISTORY', bit: PermissionBits.READ_MESSAGE_HISTORY },
@@ -171,7 +173,7 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
   const spacePermissions = useSpaceStore((s) => s.spacePermissions);
   const channelPermissions = useSpaceStore((s) => s.channelPermissions);
 
-  const [tab, setTab] = useState<'overview' | 'permissions'>('overview');
+  const [tab, setTab] = useState<'overview' | 'permissions' | 'webhooks'>('overview');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -183,8 +185,11 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
 
   // Each flag reads the scope its server route checks (permissions.md, "Client
   // gating"): editing or deleting this channel resolves MANAGE_CHANNELS with the
-  // channel's overrides, the override routes check MANAGE_ROLES space-wide.
-  const canManageChannels = hasPermissionBit(channelId ? channelPermissions.get(channelId) : undefined, PermissionBits.MANAGE_CHANNELS);
+  // channel's overrides, the webhook routes check MANAGE_WEBHOOKS the same way,
+  // the override routes check MANAGE_ROLES space-wide.
+  const myPermissionsHere = channelId ? channelPermissions.get(channelId) : undefined;
+  const canManageChannels = hasPermissionBit(myPermissionsHere, PermissionBits.MANAGE_CHANNELS);
+  const canManageWebhooks = channel?.type === 'text' && hasPermissionBit(myPermissionsHere, PermissionBits.MANAGE_WEBHOOKS);
   const canManageRoles = hasPermissionBit(currentSpaceId ? spacePermissions.get(currentSpaceId) : undefined, PermissionBits.MANAGE_ROLES);
 
   const alive = useRef(true);
@@ -282,33 +287,42 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
     ? { categoryName: category.name, synced: followsCategory(entityOverrides.overrides, categoryOverrides.overrides), sync: syncWithCategory }
     : undefined;
 
-  const showTabs = canManageRoles;
+  const showTabs = canManageRoles || canManageWebhooks;
+  // A tab whose permission went away while the dialog was open.
+  const activeTab = (tab === 'permissions' && !canManageRoles) || (tab === 'webhooks' && !canManageWebhooks) ? 'overview' : tab;
 
   const tabClass = (target: typeof tab) =>
     `w-full text-left px-2.5 py-1.5 rounded text-sm transition-colors ${
-      tab === target ? 'bg-interactive-selected text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover'
+      activeTab === target ? 'bg-interactive-selected text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover'
     }`;
 
   return (
     <>
       <Modal isOpen={isOpen} onClose={closeModal} title={t('spaces:channel.settings.title')} mobileStyle="fullscreen" maxWidth={showTabs ? 'max-w-2xl' : 'max-w-md'}>
         {showTabs ? (
-          <div className="flex gap-4 h-[min(520px,calc(70*var(--app-vh)))]">
+          <div className="flex flex-col desktop:flex-row gap-4 h-[min(520px,calc(70*var(--app-vh)))]">
             {/* Tabs */}
-            <div className="w-32 flex-shrink-0 self-start z-10">
-              <div className="glass-bubble rounded-lg p-1.5 space-y-0.5">
+            <div className="w-full desktop:w-32 flex-shrink-0 self-start z-10">
+              <div className="glass-bubble rounded-lg p-1.5 flex gap-1 desktop:block desktop:space-y-0.5">
                 <button onClick={() => setTab('overview')} className={tabClass('overview')}>
                   {t('spaces:settings.nav.tabs.overview')}
                 </button>
-                <button onClick={() => setTab('permissions')} className={tabClass('permissions')}>
-                  {t('spaces:permissions.title')}
-                </button>
+                {canManageRoles && (
+                  <button onClick={() => setTab('permissions')} className={tabClass('permissions')}>
+                    {t('spaces:permissions.title')}
+                  </button>
+                )}
+                {canManageWebhooks && (
+                  <button onClick={() => setTab('webhooks')} className={tabClass('webhooks')}>
+                    {t('spaces:webhooks.title')}
+                  </button>
+                )}
               </div>
             </div>
 
             {/* Content */}
-            <div className="flex-1 min-w-0 overflow-y-auto scrollbar-thin">
-              {tab === 'overview' && (
+            <div className="flex-1 min-w-0 min-h-0 overflow-y-auto scrollbar-thin">
+              {activeTab === 'overview' && (
                 <OverviewTab
                   channelId={channelId}
                   channelName={channel.name}
@@ -328,7 +342,10 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
                   onSaveVoiceQuality={handleSaveVoiceQuality}
                 />
               )}
-              {tab === 'permissions' && (
+              {activeTab === 'webhooks' && (
+                <ChannelWebhooks channelId={channelId} canIssue={hasPermissionBit(myPermissionsHere, PermissionBits.SEND_MESSAGES)} />
+              )}
+              {activeTab === 'permissions' && (
                 <PermissionsEditor
                   entityId={channelId}
                   spaceId={currentSpaceId}

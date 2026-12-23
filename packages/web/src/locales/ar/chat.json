@@ -41,7 +41,8 @@
       "bySelf": "تفاعلت",
       "byOne": "تفاعل {{name}}",
       "byMany": "التفاعلات: {{names}}"
-    }
+    },
+    "webhook": "ويب هوك"
   },
   "list": {
     "noHistoryPermission": "ليس لديك إذن لعرض سجل الرسائل في هذه القناة",

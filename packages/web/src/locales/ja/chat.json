@@ -36,7 +36,8 @@
       "bySelf": "あなたが反応",
       "byOne": "{{name}} が反応",
       "byMany": "反応: {{names}}"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "このチャンネルの履歴表示権限がありません",

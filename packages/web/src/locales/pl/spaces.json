@@ -408,7 +408,8 @@
       "moveMembers": "Przenoszenie członków",
       "stream": "Streamowanie",
       "disconnectMembers": "Rozłączanie członków",
-      "mentionEveryone": "Wspominanie @everyone, @here i ról"
+      "mentionEveryone": "Wspominanie @everyone, @here i ról",
+      "manageWebhooks": "Zarządzanie webhookami"
     },
     "tristate": {
       "deny": "Odmów",
@@ -691,5 +692,18 @@
     "empty": "Ta przestrzeń nie ma jeszcze albumu naklejek.",
     "create": "Utwórz album przestrzeni",
     "add": "Dodaj naklejkę"
+  },
+  "webhooks": {
+    "title": "Webhooki",
+    "description": "Pozwól innym aplikacjom pisać na tym kanale. Każdy webhook ma prywatny adres URL, który przyjmuje dane w formacie Discorda i Slacka.",
+    "name": "Nazwa webhooka",
+    "create": "Utwórz webhook",
+    "secret": "Skopiuj adresy URL teraz. Pokazywane są tylko raz, a każdy, kto ma jeden z nich, może tu pisać.",
+    "discord": "Adres URL dla Discorda",
+    "slack": "Adres URL dla Slacka",
+    "rotate": "Zresetuj adresy URL",
+    "remove": "Usuń webhook",
+    "revoke": "Obecne adresy URL webhooka {{name}} natychmiast przestaną działać. Wysłane już wiadomości pozostaną.",
+    "inactive": "Nie pisze: osoba, która utworzyła jego adresy URL, nie może już tu pisać. Zresetuj adresy URL, aby znów go używać."
   }
 }

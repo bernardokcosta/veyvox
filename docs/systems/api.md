@@ -210,6 +210,10 @@ atomic account+room 1/2s limits. Other protected route overrides retain their
 counts/windows, now per verified account. `DISABLE_RATE_LIMITS=1|true` is an
 explicit test-only bypass, never set in production.
 
+A webhook's URL takes a burst of 10 messages, then one every two seconds,
+whichever address they come from; each execute route also takes 120
+requests/min/address ([webhooks.md](webhooks.md)).
+
 Over the limit: `429` with the shared error body (`{ error, code:
 'rate_limited', statusCode: 429 }`, see [localization.md](localization.md))
 plus numeric `retryAfter` in whole seconds and `Retry-After`, including manual
@@ -400,6 +404,21 @@ DELETE /messages/:id                                      → { success }  [auth
 Content with `@everyone`, `@here` or a role token (`<@&roleId>`) outside code needs MENTION_EVERYONE on the channel: without it POST answers `403 missing_permission` (`details.permission` = `MENTION_EVERYONE`) and nothing is stored. PATCH refuses the same way only when the edit adds a mass mention the stored message did not have. Every channel message the server returns or broadcasts carries `mentionEveryone: boolean` and `mentionRoleIds: string[]`, read from its content; a system message carries `false` and `[]` whatever its content holds. See permissions.md, "Mass mentions".
 
 Every channel message also carries `type`: `user`, or `system` for a row the instance wrote (a poke; websocket.md, "Channel pokes"). History and messages-around return system rows in place; a 1.10.0 or older server sends no `type` and has no channel system rows. A system row is never created over REST. PATCH on one answers `403 system_message_immutable`, its author included, before the author check. A POST whose `replyToId` names a system row is `400 reply_target_invalid`. Channel search (below) leaves system rows out of its results and its count.
+
+## Webhooks (`routes/webhooks.ts`)
+
+Full reference in [webhooks.md](webhooks.md). The first five need auth and, in that text channel, VIEW_CHANNEL and MANAGE_WEBHOOKS.
+```
+GET    /channels/:channelId/webhooks             → { webhooks: ChannelWebhook[] }
+POST   /channels/:channelId/webhooks             { name, avatar? } → 201 { webhook, token }  [+SEND_MESSAGES; max 15 per channel; token shown once]
+PATCH  /channels/:channelId/webhooks/:id         { name?, avatar? } → ChannelWebhook
+POST   /channels/:channelId/webhooks/:id/rotate  → { webhook, token }                        [+SEND_MESSAGES; the old URL stops at once]
+DELETE /channels/:channelId/webhooks/:id         → { success }
+POST   /webhooks/:id/:token                      Discord body → 204 | message with ?wait=true [public; the token is the authority]
+POST   /webhooks/:id/:token/slack                Slack body → "ok"                            [public; JSON or form]
+```
+
+---
 
 ## Pins (`routes/pins.ts`) — auth required, text channels only
 ```

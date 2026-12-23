@@ -266,5 +266,6 @@
   "channel_not_in_category": "Dieser Kanal ist in keiner Kategorie.",
   "everyone_role_not_mentionable": "Die Rolle @everyone wird mit @everyone erwähnt und kann nicht als erwähnbar markiert werden.",
   "everyone_role_not_hoistable": "Die Rolle @everyone umfasst alle Mitglieder und kann nicht als eigene Gruppe angezeigt werden.",
-  "space_owner_display_invalid": "Diese Anzeigeeinstellungen für den Besitzer sind ungültig: Jeder Schalter ist an oder aus, und die Farbe ist ein #rrggbb-Wert."
+  "space_owner_display_invalid": "Diese Anzeigeeinstellungen für den Besitzer sind ungültig: Jeder Schalter ist an oder aus, und die Farbe ist ein #rrggbb-Wert.",
+  "webhook_limit_reached": "Ein Kanal kann höchstens {{max}} Webhooks haben."
 }

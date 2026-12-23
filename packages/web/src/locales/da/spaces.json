@@ -406,7 +406,8 @@
       "moveMembers": "Flyt medlemmer",
       "stream": "Streame",
       "disconnectMembers": "Afbryd medlemmer",
-      "mentionEveryone": "Nævn @everyone, @here og roller"
+      "mentionEveryone": "Nævn @everyone, @here og roller",
+      "manageWebhooks": "Håndtér webhooks"
     },
     "tristate": {
       "deny": "Nægt",
@@ -665,5 +666,18 @@
     "empty": "Dette rum har endnu intet stickeralbum.",
     "create": "Opret rummets album",
     "add": "Tilføj sticker"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Lad andre apps skrive i denne kanal. Hver webhook har en privat URL, der tager imod data i Discords og Slacks format.",
+    "name": "Webhookens navn",
+    "create": "Opret webhook",
+    "secret": "Kopiér URL'erne nu. De vises kun én gang, og den, der har en af dem, kan skrive her.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "Nulstil URL'er",
+    "remove": "Slet webhook",
+    "revoke": "De nuværende URL'er til {{name}} holder op med at virke med det samme. Beskeder, der allerede er sendt, bliver.",
+    "inactive": "Skriver ikke: den, der oprettede dens URL'er, kan ikke længere skrive her. Nulstil URL'erne for at bruge den igen."
   }
 }

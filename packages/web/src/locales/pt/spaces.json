@@ -418,7 +418,8 @@
       "moveMembers": "Mover membros",
       "stream": "Transmitir",
       "disconnectMembers": "Desconectar membros",
-      "mentionEveryone": "Mencionar @everyone, @here e cargos"
+      "mentionEveryone": "Mencionar @everyone, @here e cargos",
+      "manageWebhooks": "Gerenciar webhooks"
     },
     "tristate": {
       "deny": "Negar",
@@ -689,5 +690,18 @@
     "empty": "Este espaço ainda não tem um álbum de figurinhas.",
     "create": "Criar álbum do espaço",
     "add": "Adicionar figurinha"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Permita que outros aplicativos publiquem neste canal. Cada webhook tem uma URL privada que aceita dados no formato do Discord e do Slack.",
+    "name": "Nome do webhook",
+    "create": "Criar webhook",
+    "secret": "Copie as URLs agora. Elas são mostradas só uma vez, e qualquer pessoa que tenha uma delas pode publicar aqui.",
+    "discord": "URL do Discord",
+    "slack": "URL do Slack",
+    "rotate": "Redefinir URLs",
+    "remove": "Excluir webhook",
+    "revoke": "As URLs atuais de {{name}} param de funcionar imediatamente. As mensagens já enviadas são mantidas.",
+    "inactive": "Não está publicando: quem criou as URLs não pode mais publicar aqui. Redefina as URLs para usá-lo de novo."
   }
 }

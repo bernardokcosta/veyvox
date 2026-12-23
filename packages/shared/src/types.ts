@@ -418,6 +418,7 @@ export function resolveChannelNotificationPolicy(
 export interface Message {
   id: string;
   channelId: string;
+  /** The author's account id, or `webhookAuthorId` for a webhook, which has no account. */
   userId: string;
   replyToId: string | null;
   content: string | null;
@@ -438,6 +439,10 @@ export interface Message {
 }
 
 export interface MessageWithUser extends Message {
+  /** Set only on a message an incoming webhook sent. */
+  webhookId?: string;
+  /** The webhook's own name when it sent the message; `user.displayName` is the name the sender chose. */
+  webhookName?: string;
   user: User;
   attachments: Attachment[];
   embeds: Embed[];
@@ -494,7 +499,8 @@ export interface Attachment {
 
 // ─── Embed Types ──────────────────────────────────────────────────────────
 
-export type EmbedType = 'generic' | 'video' | 'image' | 'audio' | 'rich';
+/** `webhook` is a card an incoming webhook supplied; the rest are link previews. */
+export type EmbedType = 'generic' | 'video' | 'image' | 'audio' | 'rich' | 'webhook';
 export type EmbedProvider = 'youtube' | 'vimeo' | 'spotify';
 
 export interface Embed {
@@ -512,6 +518,17 @@ export interface Embed {
   height: number | null;
   color: string | null;
   createdAt: number;
+  // Cards of incoming webhooks only.
+  author?: string;
+  footer?: string;
+  thumbnail?: string;
+  fields?: EmbedField[];
+}
+
+export interface EmbedField {
+  name: string;
+  value: string;
+  inline: boolean;
 }
 
 // ─── Active Call Types ───────────────────────────────────────────────────────
@@ -1350,6 +1367,40 @@ export interface CreateBotTokenRequest {
 
 /** `token` is the only time the secret is shown. */
 export interface CreateBotTokenResponse extends BotTokenSummary {
+  token: string;
+}
+
+/** An incoming webhook as its managers see it: never with its token. */
+export interface ChannelWebhook {
+  id: string;
+  channelId: string;
+  name: string;
+  /** Bare upload filename, or null. */
+  avatar: string | null;
+  createdAt: number;
+  /**
+   * False while messages sent to it are refused: whoever issued its current
+   * URL has left or lost a permission. Resetting the URL takes it over.
+   */
+  active: boolean;
+}
+
+export interface CreateWebhookRequest {
+  /** 1 to `WEBHOOK_NAME_MAX_LENGTH` visible characters on one line, after trim. */
+  name: string;
+  /** Bare filename from an upload of the caller, or null. */
+  avatar?: string | null;
+}
+
+export type UpdateWebhookRequest = Partial<CreateWebhookRequest>;
+
+export interface ChannelWebhooksResponse {
+  webhooks: ChannelWebhook[];
+}
+
+export interface IssuedWebhookResponse {
+  webhook: ChannelWebhook;
+  /** Shown once; never stored in readable form. */
   token: string;
 }
 

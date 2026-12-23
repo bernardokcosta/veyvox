@@ -406,7 +406,8 @@
       "moveMembers": "Flytta medlemmar",
       "stream": "Streama",
       "disconnectMembers": "Koppla från medlemmar",
-      "mentionEveryone": "Nämna @everyone, @here och roller"
+      "mentionEveryone": "Nämna @everyone, @here och roller",
+      "manageWebhooks": "Hantera webhookar"
     },
     "tristate": {
       "deny": "Neka",
@@ -665,5 +666,18 @@
     "empty": "Detta rum har ännu inget klistermärkesalbum.",
     "create": "Skapa rummets album",
     "add": "Lägg till klistermärke"
+  },
+  "webhooks": {
+    "title": "Webhookar",
+    "description": "Låt andra appar skriva i den här kanalen. Varje webhook har en privat URL som tar emot data i Discords och Slacks format.",
+    "name": "Webhookens namn",
+    "create": "Skapa webhook",
+    "secret": "Kopiera URL:erna nu. De visas bara en gång och den som har en av dem kan skriva här.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "Återställ URL:er",
+    "remove": "Ta bort webhook",
+    "revoke": "De nuvarande URL:erna för {{name}} slutar fungera direkt. Meddelanden som redan skickats finns kvar.",
+    "inactive": "Skriver inte: den som skapade dess URL:er kan inte längre skriva här. Återställ URL:erna för att använda den igen."
   }
 }

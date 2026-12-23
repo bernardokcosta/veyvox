@@ -417,7 +417,8 @@
       "moveMembers": "Move Members",
       "stream": "Stream",
       "disconnectMembers": "Disconnect Members",
-      "mentionEveryone": "Mention @everyone, @here and Roles"
+      "mentionEveryone": "Mention @everyone, @here and Roles",
+      "manageWebhooks": "Manage Webhooks"
     },
     "tristate": {
       "deny": "Deny",
@@ -676,5 +677,18 @@
     "empty": "This space does not have a sticker album yet.",
     "create": "Create space album",
     "add": "Add sticker"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Let other apps post in this channel. Each webhook has a private URL that accepts data in the Discord and Slack formats.",
+    "name": "Webhook name",
+    "create": "Create webhook",
+    "secret": "Copy the URLs now. They are shown only once, and anyone who has one can post here.",
+    "discord": "Discord URL",
+    "slack": "Slack URL",
+    "rotate": "Reset URLs",
+    "remove": "Delete webhook",
+    "revoke": "The current URLs of {{name}} stop working at once. Messages already sent stay.",
+    "inactive": "Not posting: whoever created its URLs can no longer post here. Reset the URLs to use it again."
   }
 }

@@ -405,7 +405,8 @@
       "moveMembers": "メンバー移動",
       "stream": "配信",
       "disconnectMembers": "メンバー切断",
-      "mentionEveryone": "@everyone・@here・ロールに言及"
+      "mentionEveryone": "@everyone・@here・ロールに言及",
+      "manageWebhooks": "Webhook 管理"
     },
     "tristate": {
       "deny": "拒否",
@@ -652,5 +653,18 @@
     "empty": "このスペースにはまだスタンプアルバムがありません。",
     "create": "スペースのアルバムを作成",
     "add": "スタンプを追加"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "ほかのアプリがこのチャンネルに投稿できるようにします。Webhook ごとに、Discord 形式と Slack 形式のデータを受け付ける非公開の URL があります。",
+    "name": "Webhook の名前",
+    "create": "Webhook を作成",
+    "secret": "今すぐ URL をコピーしてください。表示は一度だけで、どちらかを持つ人は誰でもここに投稿できます。",
+    "discord": "Discord 用 URL",
+    "slack": "Slack 用 URL",
+    "rotate": "URL をリセット",
+    "remove": "Webhook を削除",
+    "revoke": "{{name}} の現在の URL はすぐに使えなくなります。送信済みのメッセージは残ります。",
+    "inactive": "投稿停止中：URL を作成した人がここに投稿できなくなりました。再び使うには URL をリセットしてください。"
   }
 }

@@ -38,7 +38,8 @@
       "bySelf": "Tu as réagi",
       "byOne": "{{name}} a réagi",
       "byMany": "Réactions : {{names}}"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Tu n’as pas la permission de voir l’historique des messages de ce canal",

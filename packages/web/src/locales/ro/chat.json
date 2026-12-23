@@ -38,7 +38,8 @@
       "bySelf": "Ai reacționat",
       "byOne": "{{name}} a reacționat",
       "byMany": "Reacții: {{names}}"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Nu ai permisiunea de a vedea istoricul mesajelor în acest canal",

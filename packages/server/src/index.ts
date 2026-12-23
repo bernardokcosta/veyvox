@@ -13,6 +13,7 @@ import { userRoutes } from './routes/users.js';
 import { spaceRoutes } from './routes/spaces.js';
 import { channelRoutes } from './routes/channels.js';
 import { messageRoutes } from './routes/messages.js';
+import { webhookRoutes } from './routes/webhooks.js';
 import { pinRoutes } from './routes/pins.js';
 import { bookmarkRoutes } from './routes/bookmarks.js';
 import { stickerLibraryRoutes } from './routes/stickerLibrary.js';
@@ -239,6 +240,7 @@ async function main(): Promise<void> {
   await app.register(spaceRoutes);
   await app.register(channelRoutes);
   await app.register(messageRoutes);
+  await app.register(webhookRoutes);
   await app.register(pinRoutes);
   await app.register(bookmarkRoutes);
   await app.register(stickerLibraryRoutes);

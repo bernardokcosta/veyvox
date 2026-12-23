@@ -36,7 +36,8 @@
       "bySelf": "您做出了反应",
       "byOne": "{{name}} 做出了反应",
       "byMany": "{{names}} 做出了反应"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "您没有权限查看此频道的历史消息",

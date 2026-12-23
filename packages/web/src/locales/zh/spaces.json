@@ -405,7 +405,8 @@
       "moveMembers": "移动成员",
       "stream": "视频推流",
       "disconnectMembers": "断开成员连接",
-      "mentionEveryone": "提及 @everyone、@here 和身份组"
+      "mentionEveryone": "提及 @everyone、@here 和身份组",
+      "manageWebhooks": "管理 Webhook"
     },
     "tristate": {
       "deny": "拒绝",
@@ -652,5 +653,18 @@
     "empty": "此空间还没有贴纸专辑。",
     "create": "创建空间专辑",
     "add": "添加贴纸"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "允许其他应用在此频道发送消息。每个 Webhook 都有一个私密地址，接受 Discord 和 Slack 格式的数据。",
+    "name": "Webhook 名称",
+    "create": "创建 Webhook",
+    "secret": "请立即复制这些地址。它们只显示一次，持有任一地址的人都可以在此发送消息。",
+    "discord": "Discord 地址",
+    "slack": "Slack 地址",
+    "rotate": "重置地址",
+    "remove": "删除 Webhook",
+    "revoke": "{{name}} 的现有地址将立即失效。已发送的消息会保留。",
+    "inactive": "未在发送：创建其地址的人已无法在此发送消息。重置地址即可重新使用。"
   }
 }

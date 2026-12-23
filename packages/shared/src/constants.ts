@@ -111,6 +111,23 @@ export const GROUP_DM_ICON_MAX_BYTES = 8 * 1024 * 1024; // 8 MB
 export const GROUP_DM_ICON_MIME_PREFIX = 'image/';
 
 export const MAX_BOTS_PER_USER = 10;
+
+/** Incoming webhooks (docs/systems/webhooks.md). */
+export const WEBHOOK_NAME_MAX_LENGTH = 80;
+export const MAX_WEBHOOKS_PER_CHANNEL = 15;
+const WEBHOOK_AUTHOR_PREFIX = 'webhook:';
+
+/**
+ * The author id of a webhook's messages on the wire. A webhook has no account:
+ * the id only groups its messages, and no user route accepts it.
+ */
+export function webhookAuthorId(webhookId: string): string {
+  return `${WEBHOOK_AUTHOR_PREFIX}${webhookId}`;
+}
+
+export function isWebhookAuthorId(userId: string): boolean {
+  return userId.startsWith(WEBHOOK_AUTHOR_PREFIX);
+}
 /** Access tokens one bot may hold at once; each can be revoked on its own. */
 export const MAX_BOT_TOKENS_PER_BOT = 5;
 /** Longest owner label of a bot token. */

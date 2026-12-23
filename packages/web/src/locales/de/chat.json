@@ -37,7 +37,8 @@
       "bySelf": "Du hast reagiert",
       "byOne": "{{name}} hat reagiert",
       "byMany": "Reaktionen: {{names}}"
-    }
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Du hast keine Berechtigung, den Nachrichtenverlauf dieses Kanals zu sehen",
