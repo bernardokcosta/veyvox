@@ -99,7 +99,6 @@ vi.mock('../modals/settingsPanels/AccountPanel', () => ({ AccountPanel: () => nu
 vi.mock('../modals/settingsPanels/AppearancePanel', () => ({ AppearancePanel: () => null }));
 vi.mock('../modals/settingsPanels/VoicePanel', () => ({ VoicePanel: () => null }));
 vi.mock('../modals/settingsPanels/PrivacyPanel', () => ({ PrivacyPanel: () => null }));
-vi.mock('../modals/settingsPanels/ConnectionsPanel', () => ({ ConnectionsPanel: () => null }));
 vi.mock('../modals/settingsPanels/KeybindsPanel', () => ({ KeybindsPanel: () => null }));
 vi.mock('../modals/settingsPanels/BotsPanel', () => ({ BotsPanel: () => <p>BotsPanel stub</p> }));
 

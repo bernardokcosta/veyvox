@@ -210,7 +210,7 @@ jobs:
           secret=$(openssl rand -hex 32)
           container=$(docker run --detach --network none \
             --env "JWT_SECRET=$secret" --env TRUSTED_PROXY_HOPS=0 \
-            --env BACKUP_DISABLED=true --env TELEMETRY=false veyvox:ci)
+            --env BACKUP_DISABLED=true veyvox:ci)
           trap 'docker rm --force "$container" >/dev/null' EXIT
           for _ in {1..30}; do
             if docker exec "$container" node --input-type=module -e '

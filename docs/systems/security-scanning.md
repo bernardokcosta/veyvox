@@ -9,7 +9,7 @@ list does **not** prove that a published image is vulnerability-free.
 
 | File | Purpose | Trigger | Enforcement |
 |------|---------|---------|-------------|
-| `.github/workflows/ci.yml` | Build, tooling/workspace tests, lint, desktop/e2e typechecks, image build and reusable Windows native validation | Every PR; main/master pushes | Stable `Build & test` aggregate rejects unsuccessful dependencies |
+| `.github/workflows/ci.yml` | Build, tooling/workspace tests, lint, desktop/e2e typechecks, image build with smoke test and Trivy gate, reusable Windows native and Android APK validation | Every PR; main/master pushes | Stable `Build & test` aggregate rejects unsuccessful dependencies |
 | `.github/workflows/security.yml` | Full-history Gitleaks, OSV dependencies, Trivy config and licenses | Every PR; main/master pushes; weekly | Four separate enforcing checks |
 | `.github/workflows/codeql.yml` | JavaScript/TypeScript SAST, build mode `none` | PR; main/master pushes; weekly | Analysis status plus separate alert-based merge protection |
 | `.github/workflows/scorecard.yml` | Repository/supply-chain posture | main/master push; weekly; classic branch-protection changes | Advisory SARIF and public results |
@@ -17,9 +17,9 @@ list does **not** prove that a published image is vulnerability-free.
 | `.github/workflows/docker-publish.yml` | Published image scan, SBOM and provenance | Tag push; manual | Blocks publication on fixable HIGH/CRITICAL amd64 findings |
 | `.github/dependabot.yml` | npm, GitHub Actions and Dockerfile update PRs | Weekly | Updates must pass ordinary PR checks |
 
-`native-sdr-capture.yml` is reusable from CI and tag releases, with a manual
-diagnostic trigger. It has no independent push trigger duplicating its callers.
-Its checksum-verified actionlint validates **all** retained workflows. CI runs
+`native-sdr-capture.yml` and `mobile-android.yml` are reusable from CI and tag
+releases, with a manual trigger. Neither has an independent push trigger
+duplicating its callers. Their checksum-verified actionlint validates **all** retained workflows. CI runs
 Node 24 (the pinned `.nvmrc`/Docker line); root engines are now
 `^22.22.2 || ^24.15.0 || >=26.0.0`, matching jsdom31. This does not claim
 separate Node 22/26 CI legs.
@@ -38,7 +38,9 @@ separate Node 22/26 CI legs.
 - **CodeQL:** require completed analysis and block new high/critical security
   alerts with the repository's code-scanning rule. A successful analysis job
   alone is not alert-based merge protection.
-- **Image/ZAP/Scorecard:** retain advisory findings and reports. Never dismiss or
+- **Image:** a fixable HIGH/CRITICAL finding in the amd64 image fails `build-image`
+  in CI and stops the publication workflow.
+- **ZAP/Scorecard:** retain advisory findings and reports. Never dismiss or
   filter a real finding merely to obtain a green release or a better score.
 
 ### Historical secret-scan exceptions
@@ -99,16 +101,15 @@ historical release or prove old published artifacts are vulnerability-free.
 The old Fastify4 backlog is also not the current dependency state: the fork uses
 Fastify 5/Vitest 5 and has no active Cloudflare Workers workspace.
 
-### The image scan is the exception
+### The image scan
 
 CI gates the same amd64 image it boots as part of `build-image` on fixable
 high and critical findings. The publication workflow applies that same
 threshold before pushing and retains the SARIF report. The historical baseline
-below predates the Node and Debian PAM/Zstandard refresh. The old explanation that it awaits a Fastify
-4→5 migration is obsolete. The published 1.17.0 image has measured OS-package debt
-that must not be hidden by an empty alert list or a host-system upgrade.
+predates this gate, the current Node base image and the `apt-get upgrade` in the
+runtime stage. It describes the published 1.17.0 image only.
 
-**Measurement:** GitHub SARIF analysis
+**1.17.0 measurement:** GitHub SARIF analysis
 [2126525016](https://api.github.com/repos/bernardokcosta/veyvox/code-scanning/analyses/2126525016),
 category `trivy-image`, `refs/tags/v1.17.0`, commit
 `25d7a8f41766045ba6e5d211e5a8121f6c9e20df`, recorded 2026-11-09.
@@ -130,13 +131,8 @@ advisory is reachable through a request or that the present source tree has the
 same inventory. The scan covers the amd64 artifact; it does not establish the
 arm64 image's state. OSV's lockfile scan answers a different question.
 
-**Follow-up:** inventory the current multi-architecture base-image digest and
-Debian repositories; evaluate a maintained base/package refresh that includes the
-reported fixes; build both architectures, rescan and run health/migration/data
-compatibility checks. Propose a measured severity/fix-availability gate after that
-baseline is understood. Obtain separate release/deployment authorization. Do not
-replace immutable 1.17.0 assets/tags, republish its image or deploy production as
-part of repository hygiene. Upgrading the host does not update image packages.
+Do not replace immutable 1.17.0 assets/tags or republish its image to clear these.
+Upgrading the host does not update image packages.
 
 ## Dynamic scanning (DAST)
 
@@ -245,5 +241,5 @@ while there is only one maintainer; that does not mean direct master pushes.
 
 There is no active metrics/CLA store, upstream release-bot writer or Cloudflare
 Workers deployment in this fork. Do not provision their old secrets/environments
-from historical upstream instructions. Optional provider validity checks and
-future image enforcement are separate decisions, not silently enabled here.
+from historical upstream instructions. Optional provider validity checks are a
+separate decision, not silently enabled here.

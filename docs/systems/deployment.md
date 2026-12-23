@@ -105,17 +105,17 @@ Source files:
 - `docker-compose.yml` -- base stack: `backspace` + `caddy` (+ optional `livekit`) services, healthcheck
 - `docker-compose.proxy.yml` -- proxy/tunnel overlay: publishes the app on `127.0.0.1:APP_PORT` and drops Caddy
 - `.github/workflows/docker-publish.yml` -- multi-arch (amd64+arm64) GHCR image publish
-- `.github/workflows/ci.yml` (`build-image` job) -- builds the amd64 image on every PR and push to main without pushing it, so a Dockerfile that no longer matches the build scripts fails before a tag does (1.1.0 shipped without an image for that reason)
+- `.github/workflows/ci.yml` (`build-image` job) -- builds the amd64 image on every PR and push to master, boots and scans it, without pushing it, so a Dockerfile that no longer matches the build scripts fails before a tag does (1.1.0 shipped without an image for that reason)
 - `Caddyfile` -- reverse proxy / auto-HTTPS config (All-in-One mode only)
 - `install.sh` -- interactive first-time setup, mode-aware (allinone / proxy / tunnel)
-- `deploy.sh` -- rsync + rebuild to Heidi's two boxes
+- `deploy.sh` -- rsync + rebuild to Heidi's two boxes (hosts overridable in the git-ignored `.deploy.local`)
 - `update.sh` -- operator update: snapshot, fetch, restart, verify, roll back
 - `backup.sh` / `restore.sh` -- manual snapshot + restore tooling (host side)
 - `packages/server/src/config.ts` -- `config.backup.*` env parsing
 - `packages/server/src/utils/backup.ts` -- `createSnapshot` / `writeSnapshot` (VACUUM INTO, check, rename), `sweepPartialSnapshots`, `listSnapshots`, `pruneSnapshots`, off-box hook
 - `packages/server/src/utils/backupWorker.ts` -- scheduled-snapshot interval worker
 - `packages/server/src/db/index.ts` -- pre-migration snapshot trigger + WAL-checkpointing shutdown
-- `packages/server/src/db/pendingMigrations.ts` -- `hasPendingMigrations` (gating predicate)
+- `packages/server/src/db/migrationRunner.ts` -- `readMigrationState` (which migrations are pending), `runMigrations`
 - `packages/server/src/db/migrate.ts` -- `ensureDefaults` (admin recovery net)
 - `packages/server/src/routes/auth.ts` -- first-user-becomes-admin bootstrap
 - `packages/server/src/scripts/snapshot.ts` -- snapshot CLI entrypoint: manual, and `scheduled` for the worker's child process
@@ -202,13 +202,13 @@ not disable rate limits or change credentials, user data or the application imag
 
 1. **`deps`** (`node:24-slim`): enables pnpm via corepack and produces the production dependency tree with `pnpm install --prod --frozen-lockfile` (`tsx` is a server runtime dependency). This is the only stage that installs `better-sqlite3`. It carries no C toolchain: the prebuilt binary ships inside the npm package and nothing is compiled.
 2. **`builder`** (`node:24-slim`): installs just the frontend's dependency subset with `pnpm install --frozen-lockfile --filter @veyvox/web...`, copies `shared`/`web` source, and runs `pnpm --filter @veyvox/web build` to produce the static frontend (`packages/web/dist`). The filter keeps the server's dependencies out of this stage, so no toolchain is needed here either.
-3. **`runtime`** (`node:24-slim`): installs `ffmpeg` (media) + `gosu` (privilege drop) only, with **no C toolchain**. Copies the production `node_modules` from `deps`, `shared` + `server` source, and the prebuilt `web/dist` from `builder`, creates `/app/data/uploads`, and runs the server **as the non-root `node` user** via `docker-entrypoint.sh` (which chowns `/app/data` as root, then `exec gosu node`) with `node --disable-sigusr1 --import tsx/esm src/index.ts` from `/app/packages/server` (the flag keeps other processes, such as a game plugin, from opening the server's debugger with a signal). It runs no `pnpm install` of its own.
+3. **`runtime`** (`node:24-slim`): applies Debian security updates (`apt-get upgrade`) and installs `ffmpeg` (media) + `gosu` (privilege drop) only, with **no C toolchain**. Copies the production `node_modules` from `deps`, `shared` + `server` source, and the prebuilt `web/dist` from `builder`, creates `/app/data/uploads`, and runs the server **as the non-root `node` user** via `docker-entrypoint.sh` (which chowns `/app/data` as root, then `exec gosu node`) with `node --disable-sigusr1 --import tsx/esm src/index.ts` from `/app/packages/server` (the flag keeps other processes, such as a game plugin, from opening the server's debugger with a signal). It runs no `pnpm install` of its own.
 
 **No package manager ships in the runtime stage.** It installs nothing from a registry, so `pnpm` is not activated there and the `npm`/`npx` that `node:24-slim` bundles are deleted. Both used to ride along unused, and together they accounted for 17 of the image's 20 fixable HIGH/CRITICAL scan findings, in code that never executed (see [security-scanning.md](security-scanning.md)). Anything a future change needs to install at build time belongs in `deps`, copied into `runtime` the way `better-sqlite3` already is.
 
 **Why the `deps` stage exists.** It keeps the dependency install in one place, so the runtime stage copies a finished `node_modules` and runs no install of its own.
 
-**Why the base is Node 24.** Node 20 reached end of life on 2026-04-30. Node 24 is the existing `.nvmrc`, Docker and CI line; a Node 26 image migration remains a separate measured change, not an accidental consequence of dependency cleanup. The current multi-arch pin contains Node 24.22.2 on both amd64 and arm64 (registry configuration inspected on 2026-11-10).
+**Why the base is Node 24.** Node 20 reached end of life on 2026-04-30. Node 24 is the existing `.nvmrc`, Docker and CI line; a Node 26 image migration remains a separate measured change, not an accidental consequence of dependency cleanup. The `Dockerfile` comment above each stage records the exact version of the current pin (24.24.0).
 
 **Why the image carries no C toolchain.** `better-sqlite3` 13.x is an N-API addon (`NAPI_VERSION=10`, which is why it declares `engines.node: >=22`) and publishes its prebuilt binaries inside the npm package itself: `prebuilds/linux-x64.node`, `linux-arm64.node`, the musl pair, darwin and win32. The binary is not tied to one Node ABI, so a Node major bump within the supported range needs no new asset, and the install downloads nothing beyond the package. That is why the `deps` stage installs neither `python3`, `make` nor `g++`, and it is also why the root `package.json` lists `better-sqlite3` under `pnpm.ignoredBuiltDependencies` rather than `onlyBuiltDependencies`: the package still carries a `binding.gyp`, and pnpm runs `node-gyp rebuild` on sight of one regardless of the package's `gypfile: false`, which on an image with no Python fails the build. Ignoring the build script is the correct call because there is nothing to build. Before changing the base again, confirm the `better-sqlite3` release still ships `prebuilds/linux-x64.node` and `prebuilds/linux-arm64.node` (`npm pack better-sqlite3@<version>` and list the tarball) and that its `engines.node` still admits the new major. If a future version drops a prebuild, the build fails at import time inside the container rather than falling back to a compile, and the toolchain has to come back together with the `onlyBuiltDependencies` entry.
 
@@ -227,7 +227,7 @@ Empty/unset → `config.commit` is `null` (local dev, tarball install, or git un
 
 ### Web bundle and the precache limit
 
-The frontend's service worker (vite-plugin-pwa, `generateSW`) precaches the whole build so the app starts offline. Workbox leaves any file larger than `maximumFileSizeToCacheInBytes` out of the precache manifest with only a build warning, so a main chunk that outgrows the limit silently stops being cached. The limit is defined once, as `PRECACHE_MAX_FILE_BYTES` in `packages/web/src/build/precache.ts`, next to `PRECACHE_FILE_EXTENSIONS` (js, wasm, css, html: the file types the worker precaches, workbox's defaults written down), and `vite.config.ts` builds the worker with both (`globPatterns` comes from the extensions).
+The frontend's service worker (vite-plugin-pwa, `generateSW`) precaches the whole build so the app starts offline. Workbox leaves any file larger than `maximumFileSizeToCacheInBytes` out of the precache manifest with only a build warning, so a main chunk that outgrows the limit silently stops being cached. The limit is defined once, as `PRECACHE_MAX_FILE_BYTES` in `packages/web/src/build/precache.ts`, next to `PRECACHE_FILE_EXTENSIONS` (js, wasm, css, html, webmanifest: the file types the worker precaches, workbox's defaults plus the localized install manifests), and `vite.config.ts` builds the worker with both (`globPatterns` comes from the extensions).
 
 `scripts/check-precache-size.mjs` runs in CI's build job right after `pnpm build`. It reads the limit and the file types from that module (through Vite's `runnerImport`), lists the precached files from `packages/web/dist/sw.js`, adds any file under `dist/assets/` of a precached type that the manifest is missing (which is where a file over the limit ends up; a font or image was never a candidate, so it is not counted), and fails when any of them is larger than 90% of the limit. Run it locally the same way after a web build.
 
@@ -247,7 +247,8 @@ That keeps the runtime attack surface small. `ffmpeg` remains (a real runtime
 dependency).
 
 The published image carries an SBOM and SLSA provenance attestation, and the
-amd64 image is scanned by Trivy before publish (report-only). Note: only the
+amd64 image is scanned by Trivy before publish: a fixable HIGH or CRITICAL
+finding blocks it. Note: only the
 amd64 image is scanned; the arm64 image is published unscanned.
 
 **Game plugins** run in child Node processes, started with the first room of a
@@ -306,7 +307,7 @@ Caddy provisions and renews TLS certificates automatically for `DOMAIN`; the per
 
 `./install.sh` is the interactive installer for a fresh Linux host. It prompts for the domain, whether to enable voice, and an instance name (each skippable via the `DOMAIN` / `ENABLE_VOICE` / `INSTANCE_NAME` env vars for a non-interactive run), generates a `JWT_SECRET`, writes `.env`, optionally configures LiveKit (`livekit.yaml` + `COMPOSE_PROFILES=voice`), and brings the stack up.
 
-**Mode selection.** Before configuring, it determines the deployment mode (precedence: explicit `DEPLOY_MODE` env → existing `.env` → auto-detect + prompt). Auto-detection checks whether ports 80/443 are free — and does so **Docker-aware**: it consults both `ss` *and* `docker ps` published ports, because a host running Docker with the userland proxy disabled DNATs 80/443 via iptables with **no listening socket for `ss` to see** (a box whose Caddy already owns those ports would otherwise be misread as "ports free"). When 80/443 are free it offers All-in-One (default); when taken it never dead-ends — it explains what holds them and steers to `proxy`/`tunnel`. In proxy/tunnel mode it auto-picks a free loopback `APP_PORT` (scanning past commonly-taken 3000/8080), force-lowers `MAX_UPLOAD_SIZE` to 90 MB for `tunnel` (Cloudflare's 100 MB body cap), and force-disables voice for `tunnel`.
+**Mode selection.** Before configuring, it determines the deployment mode (precedence: explicit `DEPLOY_MODE` env → existing `.env` → auto-detect + prompt). Auto-detection checks whether ports 80/443 are free — and does so **Docker-aware**: it consults both `ss` *and* `docker ps` published ports, because a host running Docker with the userland proxy disabled DNATs 80/443 via iptables with **no listening socket for `ss` to see** (a box whose Caddy already owns those ports would otherwise be misread as "ports free"). When 80/443 are free it offers All-in-One (default); when taken it never dead-ends — it explains what holds them and steers to `proxy`/`tunnel`. In proxy/tunnel mode it auto-picks a free loopback `APP_PORT` (scanning past commonly-taken 3000/8080), defaults `MAX_UPLOAD_SIZE` to 90 MB for `tunnel` (Cloudflare's 100 MB body cap; an explicit or existing value wins), and force-disables voice for `tunnel`.
 
 **Image acquisition.** By default it pulls the prebuilt image (`docker compose pull backspace`). If the pull fails but a usable image is already present on the host (a prior run, an air-gapped `docker load`, or a previous from-source build tagged under the ref) it uses that copy rather than forcing a needless rebuild; only if neither pull nor a local image is available does it fall back to `docker compose build` (or when `BACKSPACE_BUILD=true` forces a source build, e.g. a fork). The commit is captured from the checkout and passed as `--build-arg BACKSPACE_COMMIT=<sha>` on the build path.
 
@@ -317,21 +318,14 @@ Caddy provisions and renews TLS certificates automatically for `DOMAIN`; the per
 - It polls `curl -fsS --resolve DOMAIN:443:127.0.0.1 https://DOMAIN/api/health` for ~30 s. Using `--resolve` connects to the **local** Caddy while presenting the real SNI/Host and performing full certificate verification, so a pass proves a valid public cert is installed *and* the app answers over TLS. This is deliberately **hairpin-safe**: many self-hosted boxes cannot reach their own public address (router NAT hairpin), so a plain external self-request would false-negative even when the site is fine for everyone else.
 - **Live** → the summary shows `HTTPS: Live`. **Not live yet** → `HTTPS: Not live yet` plus guidance (point DNS here, open/forward ports 80/443, watch `docker compose logs -f caddy`); Caddy keeps retrying and HTTPS comes up automatically once both are in place.
 
-**Telemetry environment.** Two variables, neither required. Full detail in [telemetry.md](telemetry.md).
-
-| Var | Default | Meaning |
-|-----|---------|---------|
-| `TELEMETRY` | _(unset)_ | Read by `install.sh` only, for unattended installs. `on` or `off` runs the same transition the admin route runs (`setTelemetryEnabled` in `packages/server/src/telemetry/state.ts`), written into the running container after the health check the same way the instance name is; `on` for an instance that is already on keeps its id and its last reported day. Any other value prints an error and changes nothing. Unset, the installer writes nothing and the admin panel asks after the first login. The running server never reads it. |
-| `TELEMETRY_ENDPOINT` | `https://hello.backspacechat.com` | Receiver base URL for the daily ping, read by the server and by the metrics collector. Point it at a local `wrangler dev` to test end to end. |
-
-**Space directory retired in 1.15.2.** `DIRECTORY_ENDPOINT` is ignored and no
-directory worker/proxy/document starts, even with old enabled flags. No operator
-opt-out is needed. Legacy columns/migrations remain inert for rollback; do not
-erase instance data as part of this upgrade. See [directory.md](directory.md).
+**Retired variables.** `TELEMETRY`, `TELEMETRY_ENDPOINT` and `DIRECTORY_ENDPOINT`
+in an old `.env` are ignored: no usage ping and no directory worker, proxy or
+document starts. No operator opt-out is needed; do not erase instance data over
+them. See [telemetry.md](telemetry.md) and [directory.md](directory.md).
 
 ### Redeploy: `deploy.sh [pi|vm|all]`
 
-`./deploy.sh` is Heidi's redeploy helper for the two live instances — `nova.ddns.net` (Raspberry Pi) and `orbit.ddns.net` (VM). It does **not** build locally; it `rsync`s the working tree to the target (excluding `node_modules`, `.env`, `data/`, build output, and a list of local-only paths) and then runs `docker compose up -d --build` on the remote so the image is rebuilt in place. Targets:
+`./deploy.sh` is Heidi's redeploy helper for two live instances, a Raspberry Pi and a VM. The committed hosts and paths are placeholders; put the real ones in a git-ignored `./.deploy.local`, which the script sources. It does **not** build locally; it `rsync`s the working tree to the target (excluding `node_modules`, `.env`, `data/`, build output, and a list of local-only paths) and then runs `docker compose up -d --build` on the remote so the image is rebuilt in place. Targets:
 
 | Arg | Target |
 |-----|--------|
@@ -413,7 +407,7 @@ if (!anyAdmin) {
 }
 ```
 
-If the instance ever ends up with **no admins** (e.g. the sole admin deleted their account), the next restart promotes the earliest-registered remaining user back to admin. This guarantees an instance can never become permanently un-administerable. It does **not** run when an admin already exists, so it never overrides the operator's chosen admin set during normal operation.
+If the instance ever ends up with **no admins** (e.g. the sole admin deleted their account), the next restart promotes the earliest-created row in `users`. The query does not skip deleted accounts, whose tombstoned rows stay in the table: when the earliest account is itself deleted, the promotion lands on that row and nobody can use it. Give another account admin rights before deleting the last admin. It does **not** run when an admin already exists, so it never overrides the operator's chosen admin set during normal operation.
 
 ### Seed-admin remediation (legacy instances only)
 
@@ -461,9 +455,9 @@ Snapshot filenames encode a millisecond-precision UTC timestamp and the reason t
 
 The pre-migration snapshot is deliberately conservative:
 
-- **Gated on a pending migration.** `initDatabase` snapshots only when **(a)** the DB file already existed before this boot (captured *before* opening the handle, since opening creates the file — a post-open check would snapshot an empty 0-row DB on first boot) **and (b)** `hasPendingMigrations(sqlite, migrationsFolder)` returns true. `hasPendingMigrations` (`db/pendingMigrations.ts`) compares the applied-migration count in `__drizzle_migrations` against the journal's entry count; a missing table (pre-drizzle / empty DB) counts as pending. Because schema history is stable across most restarts, this avoids churning the pre-migration retention with identical copies on every reboot.
+- **Gated on a pending migration.** `initDatabase` snapshots only when **(a)** the DB file already existed before this boot (captured *before* opening the handle, since opening creates the file — a post-open check would snapshot an empty 0-row DB on first boot) **and (b)** `runMigrations` (`db/migrationRunner.ts`) finds something pending. Its `readMigrationState` matches the hash and timestamp of each row in `__drizzle_migrations` against the generated migrations; a missing table (pre-drizzle / empty DB) means all are pending, and an unknown, duplicate or missing interior entry stops the boot. Because schema history is stable across most restarts, this avoids churning the pre-migration retention with identical copies on every reboot.
 - **Boot passes that rewrite rows take it too.** After migrating, `initDatabase` runs passes that repair stored data: the 1-on-1 DM key backfill (dm-system.md) and the stored permission normalisation (permissions.md, "Stored form"). Each calls `snapshotBefore` only when it is about to change a row, before the first write, so a clean database gets no snapshot; one snapshot per boot covers the migration and every pass.
-- **Fail-closed: a snapshot failure aborts startup by design.** If the snapshot throws (e.g. **disk full**), `initDatabase` logs and **re-throws — the migration does not run and the server does not start.** The box stays on the *old* code with its data intact until the operator frees space and restarts. **Backspace never migrates the schema without first securing a backup.** This is intentional: a failed-but-applied migration on an unbacked-up DB is the one unrecoverable scenario, so we refuse to enter it.
+- **Fail-closed: a snapshot failure aborts startup by design.** If the snapshot throws (e.g. **disk full**), `initDatabase` logs and **re-throws — the migration does not run and the server does not start.** The box stays on the *old* code with its data intact until the operator frees space and restarts. **Veyvox never migrates the schema without first securing a backup.** This is intentional: a failed-but-applied migration on an unbacked-up DB is the one unrecoverable scenario, so we refuse to enter it.
 
 `BACKUP_DISABLED=true` turns off both the pre-migration snapshot **and** the scheduled worker (the gate at the top of `initDatabase` and the early return in `startBackupWorker`). Use it only when an external backup system owns `data/`.
 
@@ -491,17 +485,16 @@ All vars are parsed in `packages/server/src/config.ts` under `config.backup`. De
 
 ### Off-box replication hook
 
-After writing a snapshot, the server (or `./backup.sh`) invokes `BACKUP_OFFSITE_CMD` (if set). It only ever receives a complete, checked file. The command is run as `sh -c '<cmd> "$1"'` with the new snapshot's absolute path passed as `$1`, so your command is **appended** the snapshot path as a trailing argument (and may also reference `"$1"` explicitly for full control over the destination). This is **best-effort**: failures are logged, never fatal, and run asynchronously. Examples:
+After writing a snapshot, the server (or `./backup.sh`) invokes `BACKUP_OFFSITE_CMD` (if set). It only ever receives a complete, checked file. The command is run as `sh -c '<cmd> "$1"'` with the new snapshot's absolute path passed as `$1`, so the snapshot path is **always appended** as a trailing argument. A command that needs the path elsewhere references `"$1"` itself and ends with `&& :`, so that the appended copy goes to the no-op `:`. It runs inside the `backspace` container, whose image ships none of `rclone`, `aws` or `rsync`: use an image that adds the tool you call. This is **best-effort**: failures are logged, never fatal, and run asynchronously. Examples:
 
 ```bash
-# Each resolves to:  <cmd> "<absolute snapshot path>"
-BACKUP_OFFSITE_CMD='rclone copy --quiet'        # → rclone copy --quiet "<snapshot>"  (dest must be in cmd, see below)
-BACKUP_OFFSITE_CMD='aws s3 cp'                   # → aws s3 cp "<snapshot>"            (append the bucket, see below)
+# The path comes last on its own:  <cmd> "<absolute snapshot path>"
+BACKUP_OFFSITE_CMD='/app/data/push-snapshot.sh'
 
-# When you need to control the destination, reference "$1" yourself:
-BACKUP_OFFSITE_CMD='rclone copyto -- "$1" remote:backspace/$(basename "$1")'
-BACKUP_OFFSITE_CMD='aws s3 cp -- "$1" s3://my-bucket/backspace/'
-BACKUP_OFFSITE_CMD='rsync -a -- "$1" backup-host:/srv/backspace-backups/'
+# The path comes before the destination: reference "$1" and end with "&& :"
+BACKUP_OFFSITE_CMD='rclone copyto -- "$1" remote:backspace/$(basename "$1") && :'
+BACKUP_OFFSITE_CMD='aws s3 cp "$1" s3://my-bucket/backspace/ && :'
+BACKUP_OFFSITE_CMD='rsync -a -- "$1" backup-host:/srv/backspace-backups/ && :'
 ```
 
 ### Same-disk limitation (important)
@@ -559,8 +552,7 @@ The standalone upgrade uses the same generated-history runner and snapshot
 boundary for old backups. It preserves native accounts/content and refuses
 ambiguous dependencies before mutation; do not reset the database, delete uploads
 or hand-edit migration history to bypass a refusal. Preserve the snapshot and
-review the reported category using [database.md](database.md). No remote
-credential repair or peer reconnection is available after restoration.
+review the reported category using [database.md](database.md).
 
 ---
 
@@ -612,6 +604,7 @@ scrape_configs:
 
 | Metric | Type | Meaning |
 |---|---|---|
+| `veyvox_build_info{version}` | gauge | Always 1; the label is the running version. |
 | `veyvox_ws_connections`, `veyvox_ws_connected_users` | gauge | Authenticated sockets, and the accounts behind them. |
 | `veyvox_ws_events_total{type}` | counter | Messages received on them. Unknown types count as `other`. |
 | `veyvox_http_request_duration_seconds{method,route,status}` | histogram | By route template (`/api/channels/:id/messages`) and status class (`2xx`). Web files share `static`, 404s `unmatched`; WebSocket sessions are left out. |
@@ -633,7 +626,7 @@ To measure the limits of a machine, see [`scripts/load/README.md`](../../scripts
 
 These are accepted constraints of the current deploy model, documented so operators aren't surprised:
 
-- **`deploy.sh` still builds on each target host.** The public `install.sh` path now defaults to the prebuilt GHCR image (multi-arch, so a Pi pulls a native image), but `deploy.sh` — Heidi's rsync-then-`up -d --build` helper for `nova`/`orbit` — deliberately builds from the rsynced working tree on the box (it caps the build cache and prunes old images to compensate). A native-module or toolchain regression can still surface on ARM but not x86, or vice-versa, on that path; the CI multi-arch build catches most such regressions before release.
+- **`deploy.sh` still builds on each target host.** The public `install.sh` path now defaults to the prebuilt GHCR image (multi-arch, so a Pi pulls a native image), but `deploy.sh` — Heidi's rsync-then-`up -d --build` helper — deliberately builds from the rsynced working tree on the box (it caps the build cache and prunes old images to compensate). A native-module or toolchain regression can still surface on ARM but not x86, or vice-versa, on that path; the CI multi-arch build catches most such regressions before release.
 - **A deploy causes brief downtime + WebSocket reconnect.** `docker compose up -d --build` rebuilds and recreates the `backspace` container; while it restarts, the server is briefly unavailable and every connected client's WebSocket drops and must reconnect. There is no rolling/zero-downtime deploy. Clients reconnect automatically, but in-flight requests during the swap can fail.
 - **Open clients switch to a new web build within about a minute of the deploy, by reloading.** A client in a voice channel or DM call (including one still ringing) keeps running the old build until the call ends, then reloads onto the new one. While any tab in a browser has a call, the other tabs of that browser wait with it. The web and desktop clients behave the same way.
 - **A custom public port belongs in `DOMAIN`.** Native operation supports it in proxy mode; URLs preserve the scheme, host and explicit port. There is no cross-server identity/peering configuration.
@@ -646,8 +639,9 @@ These are accepted constraints of the current deploy model, documented so operat
 | Task | Command |
 |------|---------|
 | First-time install | `./install.sh` (or `DOMAIN=chat.example.com DEPLOY_MODE=proxy ./install.sh`) |
-| Update (prebuilt image — default) | `git pull && docker compose pull && docker compose up -d` |
-| Update (from source / fork) | `git pull && docker compose up -d --build` |
+| Update (snapshot, health check, rollback) | `./update.sh` |
+| Update by hand (prebuilt image) | `git pull && docker compose pull && docker compose up -d` |
+| Update by hand (from source / fork) | `git pull && docker compose up -d --build` |
 | Redeploy both boxes | `./deploy.sh all` |
 | Redeploy one box | `./deploy.sh pi` / `./deploy.sh vm` |
 | Bring stack up manually | `docker compose up -d` (proxy/tunnel: `.env`'s `COMPOSE_FILE` auto-adds the overlay) |

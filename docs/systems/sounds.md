@@ -3,16 +3,15 @@
 Single source of truth for the in-app audio cue layer. Files live in
 `packages/web/public/sounds/` as **Ogg Vorbis** (`.ogg`). Most cues are wired
 to exactly one event; the two `stream_user_*` cues are dual-audience (see
-their rows). Ordinary cues are self-authored (no third-party/Discord audio).
-The Juno memory clip is separately user-supplied; no authorship/license claim
-is inferred (source/output hashes in `public/games/juno/manifest.json`). Juno's
-16 user-supplied neon effects live in `public/sounds/juno/`, with unchanged
-Ogg bytes/hashes and the supplied provenance statement in its `manifest.json`.
+their rows). The cues are self-authored (no third-party/Discord audio).
+A game brings its own sounds in its bundle and plays them through the game
+bridge (games-platform.md, "`postMessage` v1 Protocol").
 
 Source files:
 - Controller: `packages/web/src/components/voice/SoundController.tsx`
 - Viewer-action cues: `packages/web/src/components/voice/StreamTile.tsx`
-  (`handleViewerWatchToggle`)
+  (`handleViewerWatchToggle`) and `packages/web/src/utils/watchStream.ts` (the
+  profile popout's watch/stop)
 - Audio engine: `packages/web/src/audio/AudioManager.ts`
 - Alert gate (Do Not Disturb): `packages/web/src/utils/alerts.ts`
   (`playAlertSound`, `showAlertNotification`), pure rule `isAlertAllowed` in
@@ -43,145 +42,30 @@ User-uploaded space clips are separate from system cues: see
 [soundboard.md](soundboard.md). They share AudioManager's output bus/device and
 limiter, but have an independent panel volume and voice-scoped lifecycle.
 
-System cues (including ringing loops and output test tones), Juno effects and
-music hold the audio context during startup and playback. Playback owners
+System cues (including ringing loops and output test tones), game effects and
+game music hold the audio context during startup and playback. Playback owners
 release on end, cancellation or failure; the 1.5-second idle suspend does not
 cut off a playing source. An unrelated gesture only retries a resume if audio
 is already requested.
 
 | File | Event | Audience | Trigger |
 |---|---|---|---|
-| `mute.ogg` | "I am now muted" (any cause) | self | `effectiveMuted` flips true while LK-connected. Effective = self toggle ∪ space-mute ∪ permission-mute. Suppressed when the deafen state also flipped this tick (see Mute/deafen cue selection). |
-| `unmute.ogg` | "I am no longer muted" | self | `effectiveMuted` flips false while LK-connected. Suppressed when the deafen state also flipped this tick. |
-| `deafen.ogg` | "I am now deafened" | self | `effectiveDeafened` flips true while LK-connected. Takes priority over the coincident mute cue. |
-| `undeafen.ogg` | "I am no longer deafened" | self | `effectiveDeafened` flips false while LK-connected. Takes priority over the coincident unmute cue. |
+| `mute.ogg` | "I am now muted" (any cause) | self | `effectiveMuted` flips true while in the room. Effective = self toggle ∪ space-mute ∪ permission-mute. Suppressed when the deafen state also flipped this tick (see Mute/deafen cue selection). |
+| `unmute.ogg` | "I am no longer muted" | self | `effectiveMuted` flips false while in the room. Suppressed when the deafen state also flipped this tick. |
+| `deafen.ogg` | "I am now deafened" | self | `effectiveDeafened` flips true while in the room. Takes priority over the coincident mute cue. |
+| `undeafen.ogg` | "I am no longer deafened" | self | `effectiveDeafened` flips false while in the room. Takes priority over the coincident unmute cue. |
 | `camera_on.ogg` | self camera enabled | self | `voiceStore.isCameraOn` flips true. |
 | `camera_off.ogg` | self camera disabled | self | `voiceStore.isCameraOn` flips false. |
-| `user_join.ogg` | someone (incl. self) joined the voice channel | everyone in call | self `isLiveKitConnected` flips true OR a remote participant appears in `participants[]`. |
+| `user_join.ogg` | someone (incl. self) joined the voice channel | everyone in call | self `isInVoiceRoom` flips true OR a remote participant appears in `participants[]`. |
 | `user_leave.ogg` | a remote participant left voice | everyone in call (excl. the leaver) | a userId disappears from `participants[]`. Suppressed for self (uses `disconnect.ogg`) and during teardown (`justDisconnected` guard). |
-| `disconnect.ogg` | self left voice | self | `isLiveKitConnected` flips false. |
+| `disconnect.ogg` | self left voice | self | `isInVoiceRoom` flips false: a leave, or a reconnect that gave up. A reconnect in progress is not a leave. |
 | `call_ringing.ogg` | incoming DM call (loop) | callee | `voiceStore.incomingCall !== null`. Loops while ringing; cleaned up on accept/reject/timeout. Alert: withheld on Do Not Disturb (see below). |
 | `call_calling.ogg` | outgoing DM call (loop) | caller | `voiceStore.outgoingCall !== null`. |
 | `stream_started.ogg` | any participant started a screen share | everyone in call (incl. the streamer) | a userId appears in the `participants[].isScreenSharing` set. |
 | `stream_ended.ogg` | any participant stopped a screen share | everyone in call | a userId leaves the `participants[].isScreenSharing` set. |
-| `stream_user_joined.ogg` | (a) a viewer started watching **my** stream; (b) **I** started watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers[own LiveKit identity]` gains a watcher identity. (b) viewer-side: local feedback played by `handleViewerWatchToggle(_, true)` on the explicit "Watch Stream" action. |
-| `stream_user_left.ogg` | (a) a viewer stopped watching **my** stream; (b) **I** stopped watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers[own LiveKit identity]` loses a watcher identity (suppressed for the whole set when self-stream-end fires — see Mechanism Notes). (b) viewer-side: local feedback played by `handleViewerWatchToggle(_, false)` on the explicit "Stop Watching" action. |
+| `stream_user_joined.ogg` | (a) a viewer started watching **my** stream; (b) **I** started watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers[own LiveKit identity]` gains a watcher identity. (b) viewer-side: local feedback played by `handleViewerWatchToggle(_, true)` or `watchUserScreen` on the explicit "Watch Stream" action. |
+| `stream_user_left.ogg` | (a) a viewer stopped watching **my** stream; (b) **I** stopped watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers[own LiveKit identity]` loses a watcher identity (suppressed for the whole set when self-stream-end fires — see Mechanism Notes). (b) viewer-side: local feedback played by `handleViewerWatchToggle(_, false)` or `stopWatchingUserScreen` on the explicit "Stop Watching" action. |
 | `message.ogg` | new chat message arrived | self | The message is a `message` alert (see "Which messages alert" below). User can flip `messageSoundAllChannels` to fire on every channel. Alert: withheld on Do Not Disturb (see below). |
-| `juno_memory.ogg` | confirmed rare memory-card play | supported clients following the voice table, including spectators | `JunoSession` owns one `JunoSounds`; a new confirmed memory `lastMove.id` plays the user-supplied 2.79s clip through AudioManager/SFX output only. |
-| `juno_intoxicated.ogg` | confirmed rare Entorpecido play | supported table followers, including spectators | Same session owner/bus/dubbing and confirmed-id guards; complete user-supplied 2.294542s stereo 24kHz clip, Vorbis-encoded without normalization/content edits. |
-| `juno_pizza.ogg` | confirmed Pizza Maluca activation | supported table followers, including spectators | Same owner/bus/pt-BR edition; complete user-supplied 2.205292s stereo 24kHz clip, Vorbis-encoded without trimming, normalization or content edits. |
-| `juno_monarch.ogg` | confirmed Monarca hand-swap play | supported table followers, including spectators | Same owner/bus/pt-BR edition; complete user-supplied 1.835542s stereo 24kHz clip, Vorbis-encoded without trimming, normalization or content edits. |
-| `juno_zika.ogg` | confirmed Zika special-card purge play | supported table followers, including spectators | Same owner/bus/pt-BR edition; complete user-supplied 2.415042s stereo 24kHz clip, Vorbis-encoded without trimming, normalization or content edits. |
-| `juno_galinhauves.ogg` | confirmed Galinhauves egg-drop play | supported table followers, including spectators | Same owner/bus/pt-BR edition; complete user-supplied 3.275917s stereo 24kHz clip, Vorbis-encoded without trimming, normalization or content edits. |
-
-The six supplied rare-card cues are not message/notification alerts and are never published to
-LiveKit or microphone capture. It obeys existing SFX volume, self deafen and
-space deafen for the host-issued identity (microphone mute does not suppress
-local playback). Seen ids are consumed even while silent. Mount/initial read,
-same-id polling and reconnect do not replay history; state with less than 42s
-remaining of a 45s turn is considered stale for audio. Loads older than three
-seconds are stopped on completion. Pending and playing cues are canceled on
-scope/account/room exit, disconnection, deafen or zero SFX volume. Audio/autoplay
-failure never rejects a game update. Browser validation proves decode/output
-playback, not the clip's spoken content or a live multi-device voice session.
-
-### Juno neon effects
-
-`components/games/junoSoundCues.ts` is the typed inventory/transition selector;
-the session's `JunoSounds` owns all short cues, including original memory dubbing.
-Every file below is under `public/sounds/juno/`, unchanged from the supplied pack:
-
-| File | Confirmed event / audience |
-|---|---|
-| `carta_jogada.ogg` | Ordinary numbered-card play; all followers |
-| `carta_comprada.ogg` | Positive-amount draw/timeout; all followers; memory miss for other followers |
-| `mais_dois.ogg`, `mais_quatro.ogg` | +2 / +4 play, replacing ordinary play |
-| `inverter.ogg`, `bloquear.ogg`, `coringa.ogg` | Reverse / skip / wild play, replacing ordinary play |
-| `embaralhar.ogg` | New confirmed round start, including after a rematch lobby |
-| `uno.ogg` | Confirmed announce or newly announced play; prior explicit announcement is not repeated |
-| `denuncia_martelo.ogg` | Confirmed positive-amount report; all followers |
-| `seu_turno.ogg` | Transition to the local seated player's turn, including first turn |
-| `vitoria.ogg`, `derrota.ogg` | Live playing→finished transition with a winner, for seated players only |
-| `jogada_invalida.ogg` | New `juno_invalid_move` refusal or own confirmed memory/intoxicated miss, local only |
-| `botao.ogg`, `selecionar_carta.ogg` | Enabled button/summary click or hand-card selection, local only |
-
-The table's capture handler also covers keyboard-generated clicks and its React
-portal controls. Disabled controls, hovering, focus and slider movement do not
-make click sounds. A transient callback in the existing Juno store reaches only
-the current session owner; no local feedback is sent to the server.
-
-Gain multiplies `getSfxVolume() * effectsPercent/100` by pack gain 0.65 for ordinary
-cues, 0.70 for specials/announcement/report/victory, and 0.35 for UI/invalid cues.
-Memory keeps its existing gain 1. Separate envelope and volume gains provide
-10ms fades and live slider changes without restarting any source. Five bounded
-lanes (move, announcement, turn, result, interface) replace older same-lane work,
-including pending loads. Results supersede all prior audio and do not stack a
-final-card sound. Spectators get game actions but never victory/defeat/turn cues.
-
-Initial views, different rounds, polls and reconnect are silent; stale/private
-state loss stops audio and rebaselines. Turn-resetting moves use the existing
-42s-remaining freshness check, including every memory miss and a draw whose actor
-is no longer the current player (an unplayable/empty draw advances the turn).
-Announce/report and playable draws retain the deadline, so new confirmed ids are
-their trigger even late in a turn; the wire contract has no independent move
-timestamp. All loads still expire after 3s.
-
-Entorpecido uses the same gain 1/real pt-BR edition as memory. An ordinary
-`intoxicated_miss` reuses local invalid feedback for its actor and draw feedback
-for other followers, respecting actual draw amount; it resets the turn and uses
-the same freshness cutoff. A wrong-color wild remains the ordinary wild cue,
-without an additional penalty sound. Initial reads/polls/reconnect/silence never
-replay the 2.29s clip. No new audio bus, dependency or voice publication.
-Every lane and pending load obeys local/global SFX zero, self/space deafen,
-account/origin/channel identity, voice disconnection and owner cleanup. Failures
-never reject gameplay. Music and microphone/publication routing are unchanged.
-
-Pizza uses the same gain 1 and actual pt-BR edition. Its cue requires a new
-confirmed active-resolution move no more than three seconds old. It never replays
-on initial mount, polling or reopening, even while the pause is active. The
-next-player cue is deferred until the server clears resolution, without repeating
-the pizza cue on that same move ID. Last-card victory keeps result-only audio.
-All existing lane limits, output/volume/deafen and scope/load cleanup apply.
-
-### Juno personal audio and focused music
-
-Juno's personal effects/music controls live in its gear modal and default to
-100%, stored only in `backspace-juno-preferences`. The effects percentage
-multiplies `getSfxVolume()` through a Juno-owned gain on cached short buffers;
-current sources change gain live without replay. Zero/deafen cancels pending
-loads too. The existing memory move-id, freshness, initial-read and reconnect
-suppression rules above remain unchanged. Dubbing and special-card artwork share
-the real `JUNO_DUBBINGS` catalog: Automatic (the default) currently resolves to
-the only supplied pt-BR edition for any UI language; explicit pt-BR also works.
-
-The separate unchanged `public/games/juno/music/charting-the-dark.mp3` is the
-user-supplied approximately 181.52s background track, not a new system cue. Its
-4,363,065 bytes/SHA-256/source provenance live in `games/juno/manifest.json`;
-no authorship/license claim or offline availability is inferred. A managed
-HTMLAudioElement streams it to `ensureContext()` → local GainNode → existing
-`getMasterOutput()`/limiter/device. It does not allocate a second AudioContext or
-cache roughly 64MB of decoded music PCM. The music is first loaded only when
-Juno is eligible, loops locally and is never captured/published into LiveKit.
-
-The 100% control represents gain `0.20` before global output-volume scaling and
-the existing master boost/limiter. Formula: `0.20 * music/100 * output/100`.
-It is independent of the global SFX slider, respects self/space deafen and global
-output zero, and ignores ordinary microphone mute. Preferences never write
-global volume/device settings. Music pauses outside the main focused Juno view,
-including hidden tabs, window blur/minimize and actual mobile transition/overlay
-state. Settings/rules/ranking within the game keep it eligible. Music
-also pauses for the soundboard, screen-share setup and incoming-call overlays,
-whose existing state lives outside `activeModal`. The same target
-resumes from its in-memory position; scope exit removes media source/gain and
-aborts the element load. Generation checks and zero gain prevent stale starts.
-Autoplay/setup failure is contained and exposes a gesture retry in game settings;
-no game mutation, forced autoplay or repeated alert. Headless validation verifies
-real HTTP 503 → 200 recovery through the retry control: a media error requires
-`load()` to reselect the resource on the same routed element, with generation
-invalidation and zero gain retained. Headless validation also measures
-real streamed MP3 playback/nonzero PCM/gains and navigation pause/resume; OS
-window focus/hidden policy is also covered by controlled event/unit tests, not
-claimed as installed-app or real multi-device media acceptance.
 
 ---
 
@@ -243,13 +127,11 @@ as seen.
   focus or is hidden, alerts as the rest of this section says.
 
 **Mass mentions come from the stamp.** `@everyone`, `@here` and roles are read
-from the message's `mentionEveryone` and `mentionRoleIds`, which the instance
-hosting the space sets only for what it let through: anything from an author
+from the message's `mentionEveryone` and `mentionRoleIds`, which the server
+sets only for what it let through: anything from an author
 with MENTION_EVERYONE, and mentions of roles marked mentionable from anyone
-(permissions.md, "Mass mentions"), never from the text. A space on an
-instance from before the permission sends no stamp, so its `@everyone` does
-not alert. Direct `<@id>` mentions are read from the text, as before. The
-user's roles are their roles on the space's instance (`myRoleIds` on the
+(permissions.md, "Mass mentions"), never from the text. Direct `<@id>` mentions are read from the text. The
+user's roles are their roles in the space (`myRoleIds` on the
 space, from `ready` and from each `GET /api/spaces/:id`, kept for spaces that
 are not open, read by `selectMyRoleIdsInChannel`). The owner group mention
 (`<@&owner>`, stamped as the role id `owner`) counts as a role the space's
@@ -317,14 +199,13 @@ settings, with distinct native space/channel key namespaces. The
 list is loaded on `ready`; pushes and the response to the
 user's own change are merged last-write-wins on the server's `updatedAt`, and
 a push that lands while a list is loading is merged over the list rather than
-lost. The entries of an instance go when it is removed
-(`removeInstanceSpaces`) and all of them on sign-out (`resetUserStores`). One
+lost. All of them go on sign-out (`resetUserStores`). One
 timer fires at the nearest end of a timed mute and bumps the store's `clock`,
 so the muted indicator and the open controls update at that moment; the
 filter itself compares `mutedUntil` with the time of each message.
-`hooks/useNotificationSettings.ts` resolves a channel's origin and space from
-the space-channel index (`getChannelNotificationPolicy` for event-time code,
-`useChannelNotificationPolicy` for render). A channel the index does not know
+`hooks/useNotificationSettings.ts` resolves a channel's space from
+`channelToSpaceMap` (`getChannelNotificationPolicy` for event-time code,
+`useChannelNotificationPolicy` for render). A channel the map does not know
 yet resolves to the defaults.
 
 **Applied in one place.** `messageAlertsUser` reads the channel's policy and
@@ -410,10 +291,8 @@ without re-subscribing. A new alert source gets a new `AlertKind`, and the
 compiler then requires `isAlertAllowed` and the kind-to-cue table to cover it.
 
 **Whose status.** The gate reads the user's chosen status through
-`selectMyChosenStatus`, from the account that owns it. Which account that is,
-and why no other instance's view of the user counts, is stated once in
-activity-presence.md ("The client's copy of the user's own status"). One status
-covers every connected instance, as it does in Discord.
+`selectMyChosenStatus`; see activity-presence.md ("The client's copy of the
+user's own status").
 
 **Desktop.** The gate runs in the renderer, before `window.backspace.showNotification`
 is called; the preload and main process are unchanged. Any desktop build works
@@ -436,7 +315,8 @@ whose browser has the Badging API. It is only updated while Veyvox runs.
 ### Effective-mute / deafen gating
 
 `SoundController` computes `effectiveMuted` and `effectiveDeafened` on each
-voice-store transition. The formulas mirror `useLiveKit.ts` (line ~322):
+voice-store transition. The formulas mirror `useLiveKit.ts` (which also mutes
+in an AFK channel; the cues do not count that):
 
 ```
 effectiveMuted    = isMuted    || spaceMutedUserIds.has(key) || permissionMutedUserIds.has(key)
@@ -445,8 +325,9 @@ effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(key)
 
 Where `key = "${spaceId}:${userId}"` for the current voice channel.
 
-**LK-connect-boundary rule:** the cue only fires when **both** the previous and
-current samples were captured while `isLiveKitConnected === true`. This prevents
+**Connect-boundary rule:** the cue only fires when **both** the previous and
+current samples were captured in the room (`isInVoiceRoom`: connected, or
+reconnecting). This prevents
 a phantom mute cue on join (where you might be pre-muted by a moderator before
 ever entering the channel — the `effectiveMuted` flag flips true *after*
 connect because the keyed lookup resolves only once `currentVoiceChannelId` is
@@ -469,8 +350,9 @@ otherwise a mute change returns `mute`/`unmute`. Pure helper, unit-tested.
 
 `stream_user_joined` / `stream_user_left` also play on the **viewer's own**
 machine as feedback for an explicit watch/stop action, via
-`handleViewerWatchToggle` in `StreamTile.tsx` — the same chokepoint that
-broadcasts the `stream_watch` ping. The cue is played directly (not derived
+`handleViewerWatchToggle` in `StreamTile.tsx` or `watchUserScreen` /
+`stopWatchingUserScreen` in `utils/watchStream.ts` — the same places that
+broadcast the `stream_watch` ping. The cue is played directly (not derived
 from a `watchingStreams` diff) for two reasons: (1) automatic teardown paths
 (streamer stops sharing, participant disconnect) mutate `watchingStreams`
 without being the viewer's action and must stay silent on the viewer side —
@@ -491,7 +373,7 @@ Mirrors the envelope already used by `playTestTone`.
 
 ### Viewer tracking — data-channel protocol
 
-LiveKit JS 2.17 does **not** expose per-subscriber events on the publisher
+LiveKit JS (2.26) does **not** expose per-subscriber events on the publisher
 side: `LocalTrackSubscribed` only fires for the *first* subscriber and has no
 unsubscribe twin; there is no public `numSubscribers` API. Veyvox uses a
 small data-channel ping instead, mirroring the existing `deafen` pattern in
@@ -532,10 +414,14 @@ within 15 s, the share ends and `stream_ended` plays then. What
 mixed-version rules are in `docs/systems/voice.md` (Screen Sharing → "A share,
 not a publication" and "Viewers across a republish").
 
-**Senders.** `StreamTile.tsx` is the **only** broadcast site, and only on
-explicit user actions:
-- "Watch Stream" / "Stop Watching" context-menu items.
-- Click-to-watch handler.
+**Senders.** Explicit user actions, each with its own cue:
+- `StreamTile.tsx`: "Watch Stream" / "Stop Watching" context-menu items and the
+  click-to-watch handler.
+- `utils/watchStream.ts`: watch / stop in the profile popout.
+
+`useLiveKit.ts` sends `watching: true` without a cue when it subscribes a share
+the viewer already asked for: one that was not published yet at the click, and
+one that is back after a full reconnect.
 
 The viewer-side automatic-teardown paths in `useLiveKit.ts`
 (`LocalTrackUnpublished` for self, `TrackUnpublished` for the streamer's
@@ -545,9 +431,8 @@ sharing would receive a flurry of `watching: false` pings from every former
 viewer and play `stream_user_left` on top of their own `stream_ended` cue.
 
 **Keys.** `voiceStore.streamWatchers` maps the sharer's LiveKit identity to
-the set of watcher LiveKit identities. Identities on both sides, because a
-user id is per instance while the identity is the one string every client in
-the room knows a participant by. Viewers send `streamWatchFor(sharer, watching)`
+the set of watcher LiveKit identities. The identity is the string LiveKit itself
+knows a participant by on every client in the room. Viewers send `streamWatchFor(sharer, watching)`
 (`streamWatchProtocol.ts`), which carries both `target` (for sharers that
 predate `targetIdentity` and read only that) and `targetIdentity`.
 
@@ -583,7 +468,7 @@ cycle fire `clearStreamWatchers` on `selfStreamJustStarted`, dropping any
 stale watcher entries from the previous run.
 
 **Why not `LocalTrackSubscribed`?** Insufficient: fires only for the first
-subscriber and has no unsubscribe counterpart in LiveKit JS 2.17.
+subscriber and has no unsubscribe counterpart in LiveKit JS.
 
 **Showing the viewers.** The same watcher set is shown to the sharer on its
 own stream tile: `StreamWatchersBadge` (`components/voice/`), next to the
@@ -605,8 +490,7 @@ count as it is from the cues.
 
 LiveKit data channels stay inside the connected room. Watcher sets use the
 room's participant identity, and the sharer identifies itself through the local
-participant (see Keys and Receiver above). Native account IDs determine people;
-the client performs no cross-server identity projection or signaling relay.
+participant (see Keys and Receiver above). Native account IDs determine people.
 
 ---
 
@@ -621,9 +505,9 @@ UI lives in `VoicePanel.tsx` for both today.
 
 > **Long-term placement note:** `messageSoundAllChannels` is conceptually a
 > notifications preference, not a voice preference. It currently lives in the
-> Voice settings panel because that's where `soundEffectVolume` already lives.
-> When a Notifications settings panel is added, both this toggle and the
-> SFX volume slider should move there.
+> Voice settings panel because that's where `soundEffectVolume` already lives,
+> while Settings > Notifications (`NotificationsPanel.tsx`) only holds this
+> device's notification switch.
 
 ---
 
@@ -638,4 +522,4 @@ of them is a future change that requires sourcing new audio:
 - Moderator move-to-channel / kick-from-voice (the LK disconnect already plays
   `disconnect.ogg` for forced disconnects)
 - Friend request received / accepted
-- Mention-everyone / @here (Veyvox doesn't currently parse these)
+- A separate cue for `@everyone` / `@here` or a role mention (they play `message.ogg`)

@@ -1,5 +1,5 @@
 /**
- * Bookmarks: a user's personal copies of messages (docs/systems/bookmarks.md).
+ * Bookmarks: a user's personal copies of messages (docs/systems/api.md).
  * The wire shapes of `GET/PUT /api/bookmarks` and the limits both sides use.
  */
 

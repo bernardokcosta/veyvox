@@ -260,11 +260,6 @@
       "count": 1
     }
   },
-  "packages/web/src/utils/colorExtractor.ts": {
-    "prefer-const": {
-      "count": 1
-    }
-  },
   "packages/web/src/utils/livekitInternals.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5

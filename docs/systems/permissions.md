@@ -50,27 +50,29 @@ and after the pass.
 | 0 | ADMINISTRATOR | Full access, bypasses all checks |
 | 1 | VIEW_CHANNEL | See channel, read messages |
 | 2 | MANAGE_CHANNELS | Create/edit/delete channels + categories |
-| 3 | MANAGE_ROLES | Create/edit/delete roles, assign roles |
-| 4 | MANAGE_SPACE | Edit space settings, manage join requests |
+| 3 | MANAGE_ROLES | Create/edit/delete roles, assign roles, read and write channel and category overrides |
+| 4 | MANAGE_SPACE | Edit space settings, manage join requests, the soundboard, games and bots, other members' nicknames |
 | 5 | CREATE_INVITE | Generate invite codes |
 | 6 | KICK_MEMBERS | Remove members |
 | 7 | BAN_MEMBERS | Ban members |
 | 10 | SEND_MESSAGES | Post in text channels |
-| 11 | MANAGE_MESSAGES | Delete others' messages |
+| 11 | MANAGE_MESSAGES | Delete others' messages, pin messages and unpin what others pinned |
 | 12 | ATTACH_FILES | Upload files |
 | 13 | READ_MESSAGE_HISTORY | View message history |
 | 14 | ADD_REACTIONS | Add emoji reactions |
 | 15 | MENTION_EVERYONE | Send `@everyone`, `@here` and mentions of any role; roles marked mentionable need no bit (see "Mass mentions") |
 | 16 | MANAGE_WEBHOOKS | See, create, change, reset and delete a channel's webhooks ([webhooks.md](webhooks.md)) |
 | 20 | CONNECT | Join voice channels |
-| 21 | SPEAK | Transmit audio |
+| 21 | SPEAK | Transmit microphone audio and camera video |
 | 22 | MUTE_MEMBERS | Space-mute others |
 | 23 | DEAFEN_MEMBERS | Space-deafen others |
 | 24 | MOVE_MEMBERS | Move between voice channels |
-| 25 | STREAM | Screen share |
+| 25 | STREAM | Screen share, with its audio |
 | 26 | DISCONNECT_MEMBERS | Disconnect from voice |
+| 29 | CREATE_STICKERS | Create the space's sticker album and add stickers to it |
+| 30 | MANAGE_STICKERS | Create the space's sticker album; rename and remove what is in it |
 
-**Default @everyone:** VIEW_CHANNEL, SEND_MESSAGES, CREATE_INVITE, CONNECT, SPEAK, ATTACH_FILES, READ_MESSAGE_HISTORY, ADD_REACTIONS, STREAM. MENTION_EVERYONE and MANAGE_WEBHOOKS are not defaults: they are granted per role.
+**Default @everyone:** VIEW_CHANNEL, SEND_MESSAGES, CREATE_INVITE, CONNECT, SPEAK, ATTACH_FILES, READ_MESSAGE_HISTORY, ADD_REACTIONS, STREAM. MENTION_EVERYONE, MANAGE_WEBHOOKS, CREATE_STICKERS and MANAGE_STICKERS are not defaults: they are granted per role.
 
 ---
 
@@ -132,6 +134,9 @@ if channelOverride:  base = (base & ~deny) | allow
 ```
 
 **Key rule:** Channel bits always win — applied after category, overwriting conflicting bits. Deny applied first (clears bits), then allow (sets bits).
+
+### Step 4: AFK channel (if channelId is the space's AFK voice channel)
+- `computePermissions` clears SPEAK from the result, the owner's and instance admins' included
 
 ---
 
@@ -303,8 +308,6 @@ may touch the owner. The held-bits rule still applies to the actor. The
 client offers the member role editor on these terms (`viewerCanEditMemberRoles`).
 The owner's own rank stays above every role: `getHierarchyStanding` answers
 `isOwner`, which every comparison checks first.
-Acting on oneself is not moderation (leaving, moving oneself between
-channels). Unban has no target rank and needs only `BAN_MEMBERS`.
 
 `ADMINISTRATOR` does not exempt: a role with it still sits at its position.
 Acting on oneself is not moderation (leaving, moving oneself between
@@ -421,8 +424,7 @@ instance admin or an `ADMINISTRATOR` holder can.
 
 The rule is `roleBitsChangeRefusal` / `overrideChangeRefusal` in
 `packages/shared/src/permissions.ts`, used by the routes and by the client.
-The client reads "held" from `spacePermissions` (the `myPermissions` the
-space's own instance computed for the viewer's id there) through
+The client reads "held" from `spacePermissions` (the space's `myPermissions`) through
 `useViewerHeldPermissions` in `web/src/utils/roleHierarchy.ts`. When that is
 not loaded, nothing is locked and the server decides.
 
@@ -631,7 +633,7 @@ channel-scoped for editing or deleting one channel. The current split:
 | Scope | Actions |
 |---|---|
 | Channel | view, send, attach, react, read history, manage messages, manage webhooks, mention everyone, poke (VIEW_CHANNEL and SEND_MESSAGES); connect, speak, stream; edit or delete the channel (`MANAGE_CHANNELS`); mute, deafen, move, disconnect a voice user (checked on the channel the target is in) |
-| Space | create a channel; reorder channels and categories; create, rename or delete a category; read or write any channel or category override (`MANAGE_ROLES`); invites, kick, ban, space settings |
+| Space | create a channel; reorder channels and categories; create, rename or delete a category; read or write any channel or category override (`MANAGE_ROLES`); invites, kick, ban, space settings, the sticker album (`CREATE_STICKERS`, `MANAGE_STICKERS`) |
 
 Member and role actions also follow the role hierarchy and the held-bits
 rule (above). Every gated surface:
@@ -658,22 +660,22 @@ rule (above). Every gated surface:
 | Channel and category overrides: toggles | `ui/OverrideEntry.tsx` via `ui/PermissionsEditor.tsx` | a tri-state toggle for a bit the viewer does not hold is locked, shows its state and a lock, and the `permissions.unheldLocked` note says why |
 | Channel and category overrides: remove | `ui/OverrideEntry.tsx` via `ui/PermissionsEditor.tsx` | disabled for a saved override that sets a bit the viewer does not hold (`permissions.removeUnheld`); a row added in the same edit can always be dropped |
 | Voice user menu: mute, deafen, move, disconnect | `voice/voiceMenuItems.tsx` | no moderation items for members ranked at or above the viewer |
-| Message author right-click: Mention, Poke | `chat/useAuthorMenu.ts` via `chat/Message.tsx` | both only for someone else's sent message where the viewer can write: SEND_MESSAGES (`channelPermissions`) in a space channel, a DM whose partner still has an account. Mention: only when the author is one of the channel's people (`utils/channelUser`). Poke: space channels only, where the space's instance offered pokes in its `ready`; the server also needs the target to be a member with VIEW_CHANNEL (websocket.md, "Channel pokes"). With neither, the right click opens the message menu |
+| Message author right-click: Mention, Poke | `chat/useAuthorMenu.ts` via `chat/Message.tsx` | both only for someone else's sent message where the viewer can write: SEND_MESSAGES (`channelPermissions`) in a space channel, a DM whose partner still has an account. Mention: only when the author is one of the channel's people (`utils/channelUser`). Poke: space channels only, where the server offered pokes in its `ready` (`supportsPoke`); the server also needs the target to be a member with VIEW_CHANNEL (websocket.md, "Channel pokes"). With neither, the right click opens the message menu |
 | Voice drag-to-move | `hooks/useDragManager.ts` via `layout/ChannelSidebar.tsx` | not draggable for members ranked at or above the viewer |
 
 The configured AFK voice channel denies `SPEAK` after role and override resolution,
 including for the space owner and administrators. The channel editor displays
-the denial as locked and the API rejects new `SPEAK` grants on that channel.
+the denial as locked and the channel override `PUT` rejects new `SPEAK` grants on that channel.
 Existing saved grants are ineffective while the channel is AFK.
 
 The helpers in `web/src/utils/roleHierarchy.ts` are the surface every role
-and permission editor gates with: `myUserIdInSpace`, `myStandingIn`,
+and permission editor gates with: `standingOf`, `spaceRanksRoles`, `myStandingIn`,
 `viewerCanActOn`, `viewerCanManageRoleAt`, `viewerCanActOnUserInSpace`,
 `useViewerHeldPermissions` / `viewerHeldPermissions`, `viewerCanSwitchBit`,
-`unswitchableBits`, `viewerCanCreateRoleWith`, `viewerCanRemoveOverride` and
-`viewerCanEditMemberRoles`.
-Each compares with the viewer's id and permissions on the space's own
-instance, never the home id.
+`unswitchableBits`, `viewerHoldsEveryBit`, `viewerCanCreateRoleWith`,
+`viewerCanRemoveOverride` and `viewerCanEditMemberRoles`.
+Each compares with the viewer's native account ID and the permissions the
+current server sent.
 
 A control that needs two permissions at different scopes checks each at its own.
 Channel settings is the example: the delete button reads the channel's
@@ -700,7 +702,7 @@ and category Permissions tabs, and every one of those needs `MANAGE_ROLES`
 
 | Viewer | Roles | Member rows' roles | Override rows | Own permissions |
 |---|---|---|---|---|
-| Not a member (explore, invite preview, directory, join previews) | none | none | none | none |
+| Not a member (invite preview) | none | none | none | none |
 | Member without `MANAGE_ROLES` (a `MANAGE_CHANNELS` holder and a member whose role has overrides included) | every role: `id`, `spaceId`, `name`, `color`, `position`, `isEveryone`, `createdAt`; no `permissions` field | display fields only | refused (`403 missing_permission`) | `myPermissions` on the space and on each channel it can see. `isPrivate` comes on channels and categories in `GET /api/spaces/:id`, on channels only in `ready`, and on neither in `join_request_accepted` |
 | Member who holds `MANAGE_ROLES` in the space (the owner, instance admins and `ADMINISTRATOR` holders hold it) | every role with its display fields and `permissions` | display fields only | `GET /channels/:id/overrides`, `GET /categories/:id/overrides` | the same |
 
@@ -770,8 +772,8 @@ Space membership and channel access are not the same thing, so the two
 
 | Helper | Recipients | Carries |
 |--------|-----------|---------|
-| `sendToSpace(spaceId, event)` | every member of the space | space-level facts: `space_updated`, `member_joined`, `member_left`, `category_created` / `category_updated` / `category_deleted`, voice presence |
-| `sendToChannel(spaceId, channelId, event)` | members whose `computePermissions` grants `VIEW_CHANNEL` on that channel | anything scoped to one channel: `message_created`, `message_updated`, `message_deleted`, `typing`, `reaction_added`, `reaction_removed`, `embeds_resolved`, `channel_poke` |
+| `sendToSpace(spaceId, event)` | every member of the space | space-level facts: `space_updated`, `member_joined`, `member_left`, `category_created` / `category_updated` / `category_deleted`, `member_updated`, `space_access_changed`, `soundboard_updated`, `space_games_updated`, voice presence |
+| `sendToChannel(spaceId, channelId, event)` | members whose `computePermissions` grants `VIEW_CHANNEL` on that channel | anything scoped to one channel: `message_created`, `message_updated`, `message_deleted`, `typing`, `reaction_added`, `reaction_removed`, `embeds_resolved`, `message_pinned`, `message_unpinned`, `game_updated`, `channel_poke` |
 
 Anything naming a channel or carrying its content goes through `sendToChannel`.
 A message edit ships the full `MessageWithUser` (content, author, attachments), a
@@ -911,7 +913,7 @@ A message's `replyToId` must name a message in the **same channel**, and one a
 member wrote: a system row such as a poke takes no replies. Both create
 paths enforce it (`POST /api/channels/:id/messages` and the WebSocket
 `message_create` handler) via `isReplyTargetInChannel`, answering
-`400 Invalid reply target` / a WS `error` event without inserting anything. Every
+`400 reply_target_invalid` / a WS `error` event without inserting anything. Every
 channel read path hydrates `replyTo` through `fetchReplyToMessages(channelId, rows)`,
 which scopes the lookup to the channel being read, so a `replyToId` pointing
 elsewhere hydrates as `replyTo: null` even for rows written before the

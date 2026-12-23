@@ -18,7 +18,7 @@ Source files:
 - `packages/web/src/components/games/GamesPicker.tsx` — Available games picker with existing-room join or new-room creation
 - `packages/web/src/components/games/GameSession.tsx`, `GameTile.tsx`, `GameStage.tsx` — Multi-room voice mosaic tiles and focused stage
 - `packages/web/src/components/modals/instanceSettingsPanels/GamesPanel.tsx` — Instance Settings → Games admin panel
-- `packages/web/src/components/modals/SpaceGamesPanel.tsx` — Space Settings → Games enable/disable panel
+- `packages/web/src/components/modals/spaceSettingsPanels/SpaceGamesPanel.tsx` — Space Settings → Games enable/disable panel
 
 Cross-references: [database.md](database.md), [api.md](api.md), [websocket.md](websocket.md), [admin.md](admin.md), [spaces.md](spaces.md), [web-security.md](web-security.md).
 
@@ -144,7 +144,7 @@ Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host
 - **Persistent storage:** `GAMES_DATA_DIR` (defaults to `<dirname(DB_PATH)>/games`, i.e., `/app/data/games` in Docker).
 - **Default game seeding (Juno & Jolf):** `instance_settings.default_games_seeded` stores a per-game bitmask (`1` = Juno, `2` = Jolf). On boot, for each default game whose bit is unset and whose manifest URL (`DEFAULT_JUNO_MANIFEST_URL`, `DEFAULT_JOLF_MANIFEST_URL`) is non-empty, `GamePluginManager` sets its bit and asynchronously installs it if neither its `id` nor its `manifestUrl` already exists in `installed_games`. Existing instances upgrading from pre-Jolf versions (`default_games_seeded = 1`) seed Jolf without re-seeding a removed Juno, and instances that already installed Jolf manually are left untouched. Seeding is **fail-soft**: offline boots still start cleanly and record `status = 'error'` + `last_error` for later retry (never overwriting an existing `installed` row). Because each game's bit stays set, explicitly removing a default game prevents automatic re-installation on subsequent boots.
 - **Auto-update scheduler:** runs periodically (`GAMES_AUTO_UPDATE_INTERVAL_MS`, default 6 hours) for installed games with `auto_update = 1`, sending `If-None-Match` (`manifest_etag`) to avoid redundant transfers.
-- **Multi-version draining:** when a newer version is installed or auto-updated, the new bundle is downloaded, SHA-256 verified, extracted, and loaded into `loadedVersions` before switching `activeVersion`. New rooms are created on `activeVersion`. Existing rooms remain pinned via `roomAffinity` to their original version (and continue fetching their pinned frontend assets at `/api/games/:gameId/v/:version/assets/*`) until the last room on the old version ends, at which point `GamePluginManager` calls `dispose()` on the old plugin instance. The version that was just replaced stays on disk as `previous_version`; anything older is removed. Directories left by a server stopped mid-drain are removed at the next boot. If an update fails at download, verification, or load time, the active version continues running undisturbed and `last_error` is recorded.
+- **Multi-version draining:** when a newer version is installed or auto-updated, the new bundle is downloaded, SHA-256 verified, extracted, and started once as a check before `activeVersion` switches to it. New rooms are created on `activeVersion`. Existing rooms remain pinned via `roomAffinities` to their original version (and continue fetching their pinned frontend assets at `/api/games/:gameId/v/:version/assets/*`) until the last room on the old version ends, at which point `GamePluginManager` calls `dispose()` on the old plugin instance. The version that was just replaced stays on disk as `previous_version`; anything older is removed. Directories left by a server stopped mid-drain are removed at the next boot. If an update fails at download, verification, or load time, the active version continues running undisturbed and `last_error` is recorded.
 - **Rollback:** `POST /api/admin/games/:gameId/rollback` makes `previous_version` active again. Rooms open on the version left behind finish there. It turns `auto_update` off, or the next check would install the same version again; a manual update still can. Only one step back exists.
 - **Turning a game off:** `PATCH /api/admin/games/:gameId {disabled: true}` stops its code, ends its rooms (clients get `game_updated` with `roomListChanged`) and keeps its files, settings and rankings. Turning it on again also clears an `error` status caused by crashes.
 - **Lazy start:** boot only checks that the files are there. A version starts with the first room created on it, and once at install or update, so a broken bundle is refused before it becomes active.
@@ -172,13 +172,13 @@ Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host
 
 ### 4.1. Opaque-Origin Sandbox & Explicit-Origin Asset CSP
 
-Game frontends render inside `<iframe src="/api/games/<gameId>/v/<version>/assets/<entry.client>" sandbox="allow-scripts" />` — deliberately **without** `allow-same-origin`. The iframe runs in an opaque `null` origin and cannot read the host's `localStorage`, cookies, DOM, or JWT.
+Game frontends render inside `<iframe src="/api/games/<gameId>/v/<version>/assets/index.html?r=<roomId>" sandbox="allow-scripts" />` — deliberately **without** `allow-same-origin`. The asset route serves the bundle's `web/` directory, so the page is always `web/index.html`; `entry.client` is only checked to exist at install. The iframe runs in an opaque `null` origin and cannot read the host's `localStorage`, cookies, DOM, or JWT.
 
 Because `'self'` does not match the server origin inside an opaque-origin iframe, `GET /api/games/:gameId/v/:version/assets/*` emits a dedicated enforcing CSP via `buildGameAssetCsp(origin)` (see [web-security.md](web-security.md#4-route-level-override)):
 - `script-src`, `style-src`, `img-src`, `media-src`, `font-src`, `base-uri` allow the server's explicit request origin (`http(s)://host[:port]`)
 - `connect-src 'none'` forces all network API calls through the `postMessage` bridge
 - `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` restrict framing to the Veyvox app
-- Versioned assets are served with `Cache-Control: public, max-age=31536000, immutable`
+- Versioned assets are served with `Cache-Control: public, max-age=31536000, immutable`; HTML files with `no-cache`
 
 ### 4.2. `postMessage` v1 Protocol (`VeyvoxGameBridge`)
 
@@ -215,5 +215,5 @@ Tables added by migration `0057_games_platform.sql` (see [database.md](database.
 **Trust model:** each game's `server.mjs` computes standings and XP awards; `host.progression.settleRound()` validates generic invariants (idempotent `roundId`, non-negative integer `xp`, `place >= 1`, real non-bot/non-deleted space members, valid `outcome`) and commits results, participants, and stat increments in a single atomic transaction.
 
 **Migration & account deletion:**
-- `0057_games_platform.sql` copies all historical `juno_round_results`, `juno_round_participants` (`card_count` → `score`), and `juno_player_stats` rows into `game_*` with `game_id = 'juno'`.
+- `0057_games_platform.sql` copies all historical `juno_round_results`, `juno_round_participants` (`card_count` → `score`), and `juno_player_stats` rows into `game_*` with `game_id = 'juno'`; `0058_drop_legacy_juno_tables.sql` then drops the `juno_*` tables.
 - `tombstoneUser()` deletes a tombstoned account's rows from `game_round_participants` and `game_player_stats` across all `game_id`s.

@@ -11,7 +11,6 @@ import { MAX_MESSAGE_LENGTH } from '@veyvox/shared';
 import * as schema from '../db/schema.js';
 import { setWorkerId, generateSnowflake } from '../utils/snowflake.js';
 import { registerHttpRateLimits } from '../utils/httpRateLimit.js';
-import { recordSocketAddress } from './socketAddress.js';
 import {
   MESSAGE_CREATE_LIMIT,
   _resetActionLimits,
@@ -151,10 +150,9 @@ function messageRow(id: string): typeof schema.dmMessages.$inferSelect | undefin
 /** The socket of the last `send`, a fresh object per call. */
 let lastSocket: WebSocket | undefined;
 
-async function send(event: Record<string, unknown>, userId = 'alice', address?: string): Promise<void> {
+async function send(event: Record<string, unknown>, userId = 'alice'): Promise<void> {
   const { handleClientEvent } = await import('./events.js');
   lastSocket = {} as WebSocket;
-  if (address) recordSocketAddress(lastSocket, address);
   handleClientEvent(event, userId, userId, lastSocket);
 }
 
@@ -430,30 +428,30 @@ describe('every other refusal on the WS DM message paths carries a code', () => 
 describe('the WS dm_message_create rate limit', () => {
   const max = MESSAGE_CREATE_LIMIT.capacity;
 
-  async function createFrom(address: string, userId = 'alice', dmChannelId = LIVE): Promise<void> {
+  async function create(userId = 'alice', dmChannelId = LIVE): Promise<void> {
     sendToWs.mockClear();
-    await send({ type: 'dm_message_create', dmChannelId, content: 'hi' }, userId, address);
+    await send({ type: 'dm_message_create', dmChannelId, content: 'hi' }, userId);
   }
 
   it('admits a natural burst for one account, then refuses without storing or HTTP', async () => {
-    for (let i = 0; i < max; i += 1) await createFrom('198.51.100.7');
+    for (let i = 0; i < max; i += 1) await create();
     expect(messagesIn(LIVE)).toHaveLength(max);
     expect(sendToWs).not.toHaveBeenCalled();
 
     sendToUser.mockClear();
-    await createFrom('198.51.100.7');
+    await create();
 
     expectOnlyRefusal('rate_limited');
     expect(messagesIn(LIVE)).toHaveLength(max);
     expect(outgoingHttp).not.toHaveBeenCalled();
   });
 
-  it('counts by verified actor across sockets and addresses, not NAT neighbors', async () => {
-    for (let i = 0; i < max; i += 1) await createFrom('198.51.100.7', 'alice');
+  it('counts by verified actor across sockets, not other accounts', async () => {
+    for (let i = 0; i < max; i += 1) await create('alice');
     sendToUser.mockClear();
-    await createFrom('203.0.113.9', 'alice');
+    await create('alice');
     expectOnlyRefusal('rate_limited');
-    await createFrom('198.51.100.7', 'bob');
+    await create('bob');
     expect(sendToWs).not.toHaveBeenCalled();
     expect(messagesIn(LIVE)).toHaveLength(max + 1);
   });
@@ -461,10 +459,10 @@ describe('the WS dm_message_create rate limit', () => {
   it('does not count edits or deletes', async () => {
     const id = seedMessage(LIVE, 'alice', 'mine');
     for (let i = 0; i < max + 2; i += 1) {
-      await send({ type: 'dm_message_edit', messageId: id, content: `edit ${i}` }, 'alice', '198.51.100.7');
+      await send({ type: 'dm_message_edit', messageId: id, content: `edit ${i}` }, 'alice');
     }
     sendToWs.mockClear();
-    await createFrom('198.51.100.7');
+    await create();
     expect(sendToWs).not.toHaveBeenCalled();
   });
 });
@@ -517,12 +515,12 @@ describe('the REST create rate limit', () => {
     const { dmRoutes } = await import('../routes/dm.js');
     await app.register(dmRoutes);
     for (let i = 0; i < 10; i++) expect((await app.inject({ method: 'POST', url: `/api/dm/${LIVE}/messages`, payload: { content: 'hi' } })).statusCode).toBe(201);
-    await send({ type: 'dm_message_create', dmChannelId: LIVE, content: 'ws' }, 'alice', '198.51.100.7');
+    await send({ type: 'dm_message_create', dmChannelId: LIVE, content: 'ws' }, 'alice');
     // Another creation path (channel posts use the same helper) shares capacity.
     expect(consumeMessageCreate('alice')).toBe(0);
     sendToUser.mockClear();
     sendToWs.mockClear();
-    await send({ type: 'dm_message_create', dmChannelId: LIVE, content: 'too many' }, 'alice', '203.0.113.9');
+    await send({ type: 'dm_message_create', dmChannelId: LIVE, content: 'too many' }, 'alice');
     expectOnlyRefusal('rate_limited');
     expect(messagesIn(LIVE)).toHaveLength(11);
     await app.close();

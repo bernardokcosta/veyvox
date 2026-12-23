@@ -70,7 +70,7 @@ that remains part of the platform installed-upgrade acceptance gate.
 
 Three fuses are flipped on every packaged build (`RunAsNode`, `EnableNodeCliInspectArguments`, `OnlyLoadAppFromAsar`), via `@electron/fuses`' `flipFuses()` called from `scripts/afterPack.js` (electron-builder's single `afterPack` hook). This is *not* done via electron-builder's top-level `electronFuses:` config key.
 
-The reason changed with electron-builder 26. Under `^25.1.8` the key did not exist: grepping the installed `app-builder-lib` for fuse-related code returned zero hits, and `app-builder-lib@25.1.8`'s dependencies do not include `@electron/fuses` at all. Under `^26.15.3` the key does exist. `app-builder-lib@26.15.3` declares `@electron/fuses@^1.8.0` as a dependency, `configuration.d.ts` declares `readonly electronFuses?: FuseOptionsV1 | null`, and `platformPackager.js` reads it in `doAddElectronFuses()`.
+The reason changed with electron-builder 26. Under `^25.1.8` the key did not exist: grepping the installed `app-builder-lib` for fuse-related code returned zero hits, and `app-builder-lib@25.1.8`'s dependencies do not include `@electron/fuses` at all. Under `^26.18.0` the key does exist. `app-builder-lib@26.18.0` declares `@electron/fuses@^1.8.0` as a dependency, `configuration.d.ts` declares `readonly electronFuses?: FuseOptionsV1 | null`, and `platformPackager.js` reads it in `doAddElectronFuses()`.
 
 The hand-rolled hook stays anyway, for a reason specific to this pipeline. `platformPackager.js` calls `doAddElectronFuses()` *after* `emitAfterPack()` and immediately before signing, with the comment "the fuses MUST be flipped right before signing". Here `afterPack.js` is also where `macSign.js` ad-hoc seals the macOS bundle, so electron-builder's own flip would rewrite the Electron binary after that seal and invalidate it. Moving to the config key therefore means dropping the ad-hoc signing out of `afterPack` as well, or setting `resetAdHocDarwinSignature`, which reseals only the one binary and not the nested Mach-O files under `Contents/Resources`. That is a release-pipeline change and has to be verified on all six shipped artifacts from the four release runners, not on one local `--dir` build. Note that when `electronFuses:` is absent from the config, `doAddElectronFuses()` returns immediately, so electron-builder 26 does nothing to the fuse wire and there is no conflict with the hook.
 
@@ -78,19 +78,19 @@ Path resolution in `afterPack.js` matches electron-builder 26's own `addElectron
 
 | Fuse | State | Why |
 |---|---|---|
-| `RunAsNode` | Disabled | Prevents `ELECTRON_RUN_AS_NODE=1 ./Backspace` (or an equivalent env var) from turning the packaged binary into an arbitrary Node.js code execution vector. This codebase never sets that env var or calls `process.fork()` on itself, so disabling it has no functional impact. |
+| `RunAsNode` | Disabled | Prevents `ELECTRON_RUN_AS_NODE=1 "./Backspace Fork"` (or an equivalent env var) from turning the packaged binary into an arbitrary Node.js code execution vector. This codebase never sets that env var or calls `process.fork()` on itself, so disabling it has no functional impact. |
 | `EnableNodeCliInspectArguments` | Disabled | Prevents `--inspect`/`--inspect-brk` from attaching a debugger to a running instance, which would otherwise let a local attacker read/write the main process's memory and call any Electron/Node API it has access to. |
 | `OnlyLoadAppFromAsar` | Enabled | Electron will only load application code from `app.asar`, refusing to load from a sibling unpacked directory an attacker could plant. Compatible with the existing `asarUnpack: **/*.node` config: that setting unpacks native `.node` addons only, which are loaded via Node's own `dlopen`, not Electron's asar-aware app-code loader — `OnlyLoadAppFromAsar` does not affect them. |
 
 Inspect a packaged build's fuse states with:
 ```bash
-pnpm --filter @veyvox/desktop exec electron-fuses read --app /path/to/Backspace.app
+pnpm --filter @veyvox/desktop exec electron-fuses read --app "/path/to/Backspace Fork.app"
 ```
 
 `@electron/fuses` is on the `^2.1.3` line. It was held at `^1.8.0` while `release.yml`'s desktop `build` job ran on Node 20: `2.0.0` made the package ESM-only and declared `engines: >=22.12.0`, and `afterPack.js` is CommonJS, so a plain `require()` of it resolves only on Node `>=20.19`/`>=22.12`. Two things moved to lift that:
 
 - `afterPack.js` loads the package with `await import('@electron/fuses')` rather than `require()`. `flipElectronFuses()` was already `async`, and a dynamic import is the one form that works from CommonJS on every Node version, so the hook no longer depends on the `require(esm)` backport being present.
-- The desktop `build` job runs on Node 24, matching `.nvmrc`, the CI matrix's upper leg and the `org.freedesktop.Sdk.Extension.node24` SDK the Flatpak build already packages this same app with. That satisfies the package's own `engines` floor instead of working around it.
+- The desktop `build` job runs on Node 24, matching `.nvmrc`, CI and the `org.freedesktop.Sdk.Extension.node24` SDK the Flatpak build already packages this same app with. That satisfies the package's own `engines` floor instead of working around it.
 
 This is the *build* Node only. The shipped app runs on the Node that Electron bundles, which none of this touches.
 
@@ -126,7 +126,7 @@ Why:
 - If the fuse is enabled without the matching hash being present/correct, Electron **fails closed**: the app refuses to launch entirely. Given this codebase's release pipeline has no Developer ID signing (see below), shipping a broken launch path was judged a worse outcome than the marginal protection this fuse adds today.
 - **Even if wired up correctly, its protection is limited without Developer ID signing.** The hash lives in `Info.plist`, which is itself just a file inside the `.app` bundle — an attacker capable of modifying `app.asar` on disk is equally capable of recomputing the hash and rewriting `Info.plist` to match. macOS bundles *are* code-signed today, but only ad-hoc (`codesign --sign -`, see `scripts/macSign.js`), and an ad-hoc signature requires no identity to produce: after tampering, an attacker simply re-runs `codesign --force --sign - --deep` over the bundle and the result verifies exactly as well as the original did. That is why an ad-hoc signature buys no tamper-evidence. Only a signature an attacker cannot forge — one made with a Developer ID certificate they do not hold — makes the OS's own verification detect *any* modification, including to `Info.plist`. Asar integrity validation is meant to complement code signing, not substitute for it.
 
-**Follow-up (gated on Developer ID signing, see below):** once macOS Developer ID signing is in place, revisit adding `EnableEmbeddedAsarIntegrityValidation` with correct `Info.plist` hash injection in `afterPack.js`, and re-verify the packaged app still launches (per Task 3's boot-test pattern) before shipping it.
+**Follow-up (gated on Developer ID signing, see below):** once macOS Developer ID signing is in place, revisit adding `EnableEmbeddedAsarIntegrityValidation` with correct `Info.plist` hash injection in `afterPack.js`, and re-verify the packaged app still launches before shipping it.
 
 ## `will-navigate` deny handler
 
@@ -148,7 +148,7 @@ interception in `setWindowOpenHandler`.
 
 Anything else is denied (`event.preventDefault()`) and logged as a warning in the main process's console.
 
-`setWindowOpenHandler` (`main.ts:454-470`) is unrelated and unchanged by this — it governs `window.open()`/new-window requests (used for `/join/*` deep-link interception and external-link handling), not same-window top-level navigation.
+`setWindowOpenHandler` is separate: it governs `window.open()`/new-window requests (used for `/join/*` deep-link interception and external-link handling), not same-window top-level navigation.
 
 ## Screen-source enumeration
 
@@ -192,13 +192,13 @@ AppImage/`.deb` distribution does not require a paid certificate; Linux package 
 
 ### Known gap: auto-update without a verifiable signature
 
-`main.ts`'s `initAutoUpdater()` runs unconditionally on every platform (`electron-updater`'s GitHub provider, configured in `electron-builder.yml`'s `publish:` block; first check 10s after launch, then every 4 hours). What that buys differs per platform:
+`main.ts`'s `initAutoUpdater()` runs on every build except those whose updates are `external` (Flatpak), where it returns before loading the updater (`electron-updater`'s GitHub provider, configured in `electron-builder.yml`'s `publish:` block; first check 10s after launch, then every 4 hours). What that buys differs per platform:
 
 - **Windows — updates install without a code-signature check**, because there is no signature to check: the app is unsigned, so `electron-updater`'s NSIS path has no publisher name to validate the downloaded installer against. A compromised GitHub release or publishing token could therefore ship a malicious update that installs with nothing to alert the user. (Releases are served over HTTPS, so a plain network MITM is not the concern here.)
-- **macOS — auto-update is unavailable, not merely unverified.** There *is* a signature, but it is ad-hoc. `electron-updater` checks and downloads, then hands the update to Electron's native `autoUpdater` (Squirrel.Mac), which will only swap in a bundle whose code signature matches the running app's. An ad-hoc signature carries no team identifier and its cdhash changes with every build, so no new release can ever match — the install step fails and the app stays on the old version. Until Developer ID signing lands, macOS users have to download new releases by hand. Measured on a shipped 1.0.3 build, and see "The exact mechanism" below.
+- **macOS — auto-update is unavailable, not merely unverified.** There *is* a signature, but it is ad-hoc. Installing in place goes through Electron's native `autoUpdater` (Squirrel.Mac), which will only swap in a bundle whose code signature matches the running app's. An ad-hoc signature carries no team identifier and its cdhash changes with every build, so no new release can ever match. The app therefore runs in `manual` mode: `electron-updater` only checks, and the update prompt links to the download page. Until Developer ID signing lands, macOS users have to download new releases by hand. Measured on a shipped 1.0.3 build, and see "The exact mechanism" below.
 - **Linux — no signature check either.** `electron-updater` selects its AppImage or `.deb` updater from how the app was installed; neither verifies a signature, and the artifacts are unsigned.
 
-Once Developer ID / Authenticode signing (above) is wired up, `electron-updater` will verify the update package's signature before install on Windows, and Squirrel.Mac will be able to validate macOS updates at all. This is flagged as a known gap, not fixed by this plan.
+Once Developer ID / Authenticode signing (above) is wired up, `electron-updater` will verify the update package's signature before install on Windows, and Squirrel.Mac will be able to validate macOS updates at all. Until then this remains a known gap.
 
 #### The exact mechanism
 
@@ -295,7 +295,7 @@ the fixture is not proof of the whole application flow.
 
 What follows is what has and has not actually been checked, so the sections above are not read as broader assurance than they are.
 
-- **Fuse flipping is verified on macOS arm64 only.** The states were read back out of a packaged macOS arm64 `.app` with the `electron-fuses read` command above. Windows, Linux, and macOS x64 packaged builds have not been checked. This is not a symmetry argument that can be waved through: `flipElectronFuses()` resolves the binary path differently per platform (`.app` / `.exe` / no extension, and `packager.executableName` on Linux versus `appInfo.productFilename` elsewhere), so a wrong path on an unverified platform would surface as a build error or a silently unflipped binary, and nobody has looked.
+- **Fuse states are verified on every packaged target, by the release workflow.** The "Verify Electron security fuses" step of `release.yml` reads the three fuses out of all six packaged binaries (macOS, Windows and Linux, x64 and arm64) and fails the build on a missing binary or a wrong state. It matters because `flipElectronFuses()` resolves the binary path differently per platform. A local `electron-builder` run has no such check: use the `electron-fuses read` command above.
 - **The current-URL-only navigation deny handler still needs packaged acceptance.**
   Its policy and preload retirement are unit-tested; packaged foreign-navigation
   wiring remains a hosted installed-acceptance gate, not a claimed local result.

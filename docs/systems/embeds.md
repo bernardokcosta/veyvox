@@ -12,6 +12,7 @@ Source files:
 - `packages/web/src/components/chat/embeds/ImageEmbed.tsx` — Direct image embed with lightbox
 - `packages/web/src/components/chat/embeds/RichEmbed.tsx` — Rich iframe embed (Spotify)
 - `packages/web/src/components/chat/embeds/VideoEmbed.tsx` — Video embed (YouTube, Vimeo, direct)
+- `packages/web/src/components/chat/embeds/WebhookEmbed.tsx` — Card supplied by an incoming webhook
 - `packages/shared/src/types.ts` — `Embed`, `EmbedType`, `EmbedProvider` type definitions
 
 ---
@@ -44,7 +45,7 @@ interface Embed {
 }
 ```
 
-DB schema: see `embeds` table in [database.md](database.md). Constraint: exactly one of `messageId`/`dmMessageId` is set.
+DB schema: see `embeds` table in [database.md](database.md). The pipeline sets exactly one of `messageId`/`dmMessageId`.
 
 **Webhook cards.** An embed of type `webhook` is supplied by an incoming webhook ([webhooks.md](webhooks.md)), not resolved from a link. It is stored in `webhook_messages.embeds`, never in `embeds`, and comes before the message's link previews. The pipeline below does not touch it: the server fetches none of its URLs. `resolveEmbeds` takes the cards of the message and repeats them in `embeds_resolved`, since clients replace the whole list.
 
@@ -147,10 +148,11 @@ Invalid URLs (fail `new URL()` parsing): same as fallthrough.
 
 `ssrf.ts:validateExternalUrl()` and `ssrf.ts:safeFetch()`
 
-Native metadata and image probes use `safeFetch()`. The public
-`validateExternalUrl()` remains a validation-only seam; only `safeFetch` passes its
-validated destination to the private adapter. No approved-peer/private-network
-bypass, global fetch re-resolution or code-unit taint reconstruction remains.
+Metadata and image probes use `safeFetch()`, and so do the game manifest and
+bundle downloads ([games-platform.md](games-platform.md)). `validateExternalUrl()`
+only validates; `safeFetch` and `safePost` (web push delivery) pass their
+validated destination to the private adapter. `safePost` accepts `https:` only,
+follows no redirect and does not read the answer.
 
 ### Validation Steps
 
@@ -217,22 +219,24 @@ worse than none at all, because callers read `public` as permission.
 Every prior body is canceled before validating the next URL/address. Cross-origin
 redirects forward only public preview headers (Accept, Accept-Language,
 Accept-Encoding, User-Agent and Range), never authorization, cookies or API-key
-headers. Foreign space invites no longer fetch snapshots: they are refused.
+headers.
 
 One 5,000ms default lifetime covers resolution, all redirects, headers and body;
-caller abort remains effective throughout. The private adapter allows GET/HEAD
+caller abort remains effective throughout. `safeFetch` allows GET/HEAD
 only. Unsupported request options, bodies and host/connection override headers
 are refused, not silently ignored. Response streaming preserves backpressure;
 gzip, zlib-deflate and Brotli have independent **512,000-byte wire and decoded
-caps**. Invalid encoding/status, abort, byte overflow or body cancellation closes
+caps** by default. A caller may set other limits with `timeoutMs` and `maxBytes`,
+as the game downloads do. Invalid encoding/status, abort, byte overflow or body cancellation closes
 the source/decoder/request, rather than leaving a socket running. Decoded responses
 omit their stale Content-Encoding/Content-Length; HEAD/204/205/304 have no body.
 
 The socket is pinned; subsequent DNS changes cannot select another destination.
 All-address validation deliberately refuses mixed public/private DNS sets, and a
 connection failure on the selected pin does not fall back to an unvalidated one.
-Tests substitute only the private connector for disposable loopback recorders;
-there is no production allow-private switch. TLS option/hostname preservation and
+Tests substitute only the private connector for disposable loopback recorders.
+`allowLoopbackDev`, which the game downloads use, admits loopback addresses and is
+ignored with `NODE_ENV=production`. TLS option/hostname preservation and
 certificate-error propagation are tested; this is not an OS trust-store test.
 
 ---
@@ -334,7 +338,7 @@ For YouTube URLs, before metadata fetch, a predictable thumbnail URL is pre-popu
 - URL: `https://img.youtube.com/vi/{videoId}/hqdefault.jpg`
 - Dimensions: 480x360 (hardcoded, matches hqdefault.jpg)
 
-If the metadata fetch returns an `og:image`, it does **not** override this fallback for `image` (the `||` operator means the pre-populated non-null value wins). However, OG dimensions would only populate `width`/`height` if they were still null (using `??`), so the hardcoded 480x360 persists.
+If the metadata fetch returns an `og:image`, it replaces this fallback for `image`. OG dimensions only populate `width`/`height` when they are still null, so the hardcoded 480x360 persists either way.
 
 ### Generic Embed Skip Rule
 
@@ -396,9 +400,8 @@ If no embeds were resolved (all URLs skipped or failed), no event is broadcast.
 ### Client-Side Handling
 
 `useWebSocket.ts` handles both events by patching the message in `useChatStore`:
-1. Finds the message array for the channel/DM
-2. Maps over messages, replacing the `embeds` array for the matching `messageId`
-3. Resolves native asset URLs against the selected server; no per-message peer origin or alternate credentials are used.
+1. Finds the message among the loaded messages of the channel/DM, or among those held for a detached window
+2. Replaces its `embeds` array through `updateMessage`; an unknown `messageId` is ignored
 
 ---
 
@@ -418,7 +421,7 @@ This two-phase approach ensures the edit broadcast is immediate (with stale embe
 
 ### Callsites
 
-| Handler | File | Line |
+| Handler | File | How |
 |---------|------|------|
 | REST `PATCH /api/messages/:id` | `routes/messages.ts` | Inline delete + `setImmediate(resolveEmbeds)` |
 | WS `message_edit` | `ws/events.ts` | Inline delete + `setImmediate(resolveEmbeds)` |
@@ -469,11 +472,11 @@ Two modes based on whether a provider is present:
 
 ### ImageEmbed
 
-- When `embed.width && embed.height` are populated: wraps the `<img>` in a sized container with `style={{ aspectRatio: ${width}/${height}, maxWidth: Math.min(width, 400), maxHeight: 300 }}` (mirrors `AttachmentRenderer.tsx:81-100`). Eliminates layout shift on image load.
+- When `embed.width && embed.height` are populated: wraps the `<img>` in a sized container with `style={{ aspectRatio: ${width}/${height}, maxWidth: Math.min(width, 400), maxHeight: 300 }}` (mirrors the image attachment in `AttachmentRenderer.tsx`). Eliminates layout shift on image load.
 - When dimensions are null: no wrapper sizing, no fallback aspect-ratio. Inner `<img>` renders within `max-w-[400px]`, `max-h-[300px]`. The absent fallback is deliberate — see the *Dimension reservation contract* section below.
 - Inner `<img>`: `object-contain`, `loading="lazy"`, `referrerPolicy="no-referrer"`.
 - Image source: `embed.image ?? embed.url`.
-- Click opens image preview lightbox via `useUIStore.openImagePreview()`.
+- Click opens image preview lightbox via `useOpenImagePreview()` (`chat/messageImagePreview`).
 
 ### RichEmbed (Spotify)
 
@@ -508,7 +511,7 @@ A card up to 520px wide with the sender's colour on its left edge: author, title
 
 ### Common Styling
 
-All embed cards share:
+Embed cards share (`ImageEmbed` and direct video have no card background):
 - `max-w-[400px]` constraint (`WebhookEmbed` 520px)
 - `mt-2` top margin (spacing from message content)
 - `bg-surface-channel` background (matte surface tier)
@@ -522,16 +525,16 @@ All embed cards share:
 Embed renderers and the embed resolver share a bidirectional contract to prevent layout shift in the message list when embeds load.
 
 **Server side.** `resolveEmbeds` in `packages/server/src/utils/embedResolver.ts` MUST attempt to populate `embeds.width` and `embeds.height` for every `image`-type embed it produces. The two paths are:
-- `og:image:width` / `og:image:height` extracted from HTML metadata when the URL points at an HTML page with an OG image (`metadataFetcher.ts`, then `embedResolver.ts:182-185`).
-- `probeRemoteImageDimensions` for direct image URLs and for HTML pages whose Content-Type is `image/*` (`embedResolver.ts:196-202`). The probe sends a `Range: bytes=0-32767` request and reads dimensions from the partial buffer via `sharp(buffer).metadata()`.
+- `og:image:width` / `og:image:height` extracted from HTML metadata when the URL points at an HTML page with an OG image (`metadataFetcher.ts`, then `resolveEmbeds`).
+- `probeRemoteImageDimensions` for direct image URLs and for URLs whose Content-Type is `image/*`. The probe sends a `Range: bytes=0-32767` request and reads dimensions from the partial buffer via `sharp(buffer).metadata()`.
 
-YouTube uses hardcoded 480×360 for `hqdefault.jpg` (`embedResolver.ts:153-154`). Vimeo uses OG dimensions from the metadata fetch.
+YouTube uses hardcoded 480×360 for `hqdefault.jpg`. Vimeo uses OG dimensions from the metadata fetch.
 
-**Client side.** Every embed renderer whose output contains an image, iframe, or video MUST reserve dimensions when they are known. The reference pattern is `packages/web/src/components/chat/AttachmentRenderer.tsx:81-100` — wrap the media in a sized container with `style={{ aspectRatio: ${width}/${height}, maxWidth: ..., maxHeight: ... }}` (inline style, not Tailwind, because `maxWidth` is a runtime value).
+**Client side.** Every embed renderer whose output contains an image, iframe, or video MUST reserve dimensions when they are known. The reference pattern is the image attachment in `packages/web/src/components/chat/AttachmentRenderer.tsx` — wrap the media in a sized container with `style={{ aspectRatio: ${width}/${height}, maxWidth: ..., maxHeight: ... }}` (inline style, not Tailwind, because `maxWidth` is a runtime value).
 
-When dimensions are not populated (probe failed, no OG tags, non-image type), the renderer must NOT apply a fallback `aspect-ratio` with a default ratio (e.g. 4/3). A fallback wrapper produces visible letterbox bars on content whose true ratio differs and was the cause of the revert in commit `0c84029`. Renderers without dimensions must use either a structurally fixed layout (iframe with hardcoded height, fixed-size thumbnail) or render unsized; the message list's anchoring model re-applies its anchor on every size change and media load, which absorbs residual shift. See `docs/systems/message-list.md`, "Anchoring model".
+When dimensions are not populated (probe failed, no OG tags, non-image type), the renderer must NOT apply a fallback `aspect-ratio` with a default ratio (e.g. 4/3). A fallback wrapper produces visible letterbox bars on content whose true ratio differs. Renderers without dimensions must use either a structurally fixed layout (iframe with hardcoded height, fixed-size thumbnail) or render unsized; the message list's anchoring model re-applies its anchor on every size change and media load, which absorbs residual shift. See `docs/systems/message-list.md`, "Anchoring model".
 
-**Why bidirectional.** If only the server populates dims but the client ignores them, the database fills with unused data and embeds shift on load (the symptom from 2026-04-24 onward). If only the client reserves but the server doesn't populate, every embed falls into the unreserved branch and the contract has no effect. Both halves are required.
+**Why bidirectional.** If only the server populates dims but the client ignores them, the database fills with unused data and embeds shift on load as they arrive. If only the client reserves but the server doesn't populate, every embed falls into the unreserved branch and the contract has no effect. Both halves are required.
 
 ---
 

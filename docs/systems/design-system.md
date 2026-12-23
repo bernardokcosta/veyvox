@@ -1,9 +1,8 @@
 # Design System — "Aether Drift"
 
-Historical layout prototype: `Backspace-design-prototype.html` (open in browser). The Brand section below supersedes its pre-Veyvox artwork; do not reuse its old mark.
 Styles: `packages/web/src/styles/globals.css`
 Theme: `packages/web/tailwind.config.js`
-Fonts: DM Sans by default (Latin and Vietnamese, which the bundled subset covers); Inter for the Russian and Ukrainian UI (bundled Cyrillic U+0400-052F); platform stacks for Simplified Chinese, Arabic, Hindi, Thai, Japanese and Korean; system fallbacks (see `docs/systems/localization.md`, "The landing page")
+Fonts: DM Sans by default (Latin and Vietnamese, which the bundled subset covers); Inter for the Russian and Ukrainian UI (bundled Cyrillic U+0400-052F); platform stacks for Simplified Chinese, Arabic, Hindi, Thai, Japanese and Korean; system fallbacks (see `docs/systems/localization.md`, "Fonts")
 
 ---
 
@@ -13,7 +12,7 @@ Fonts: DM Sans by default (Latin and Vietnamese, which the bundled subset covers
 - Quiet glass (felt, not seen). No decorative gradients. Minimal shadows.
 - Two-material system: solid matte panels for content (75%), frosted glass bubbles for persistent controls (25%)
 - `prefers-reduced-transparency` → fall back to solid surfaces
-- NOT a Discord clone — Backspace has its own visual identity
+- NOT a Discord clone — Veyvox has its own visual identity
 
 ## Settings organization
 
@@ -33,7 +32,7 @@ Appearance settings include a device-local interface scale: 50–250% in 25% ste
 default/reset 100%. `interfaceScaleStore` persists the percentage under
 `backspace-interface-scale`; unsupported stored values fall back to 100%.
 `main.tsx` applies it before mounting React, including auth pages and portals.
-English, German, and Russian labels live in the `settings` namespace.
+Its labels live in the `settings` namespace.
 
 50% is an opt-in density setting, not a recommended reading size: common 10–11px
 labels render at only 5–5.5px. The former 75% floor kept those labels at
@@ -46,8 +45,8 @@ zoom, so viewport-constrained surfaces use `--app-vh`, `--app-dvh`, and `--app-v
 (one viewport unit divided by `--interface-scale`). Tailwind's `h-screen` and
 `min-h-screen` use the same units. Keep Electron's title-bar reservation in
 physical pixels using the shared `--titlebar-inset` (33px divided by the scale
-under Electron, zero in the browser). `App`, `SpaceSidebar` and `ImagePreview`
-must all use this property rather than separate fixed offsets.
+under Electron, zero in the browser). `TitleBarStrip`, `SpaceSidebar` and
+`ImagePreview` must all use this property rather than separate fixed offsets.
 
 Safe-area and keyboard offsets use `--safe-top`, `--safe-bottom`, and
 `--keyboard-inset`, which divide the corresponding environment lengths by the
@@ -56,7 +55,8 @@ functions outside these definitions in production source.
 
 `initializeInterfaceScale` updates `html[data-viewport="mobile|desktop"]` on
 resize and scale changes using the same predicate as AppLayout: mobile below
-768 layout pixels **or** below 600 unscaled viewport pixels (`window.innerWidth`).
+768 layout pixels **or** below 600 unscaled viewport pixels (`window.innerWidth`)
+**or** on a phone, whose `window.screen` has a shorter side under 600 pixels.
 The narrow-viewport guard keeps 390–430px phones in MobileShell even at 50%,
 when their effective layout width is 780–860px. Wider windows retain the scaled
 768px breakpoint; 600px is the first width eligible for desktop at 50%.
@@ -128,7 +128,6 @@ Veyvox uses the maintainer-supplied two-part V, not the historical backspace-key
 glyph. The immutable raster masters are `assets/brand/veyvox-app-icon.png`
 (boxed composition) and `assets/brand/veyvox-symbol.png` (transparent symbol).
 `scripts/gen-icons.mjs` owns every derived web/PWA, desktop and tray image.
-Historical SVG masters and design archives are not current rendering inputs.
 
 UI/tray surfaces remain flat: lavender `#7c6cf6`, white on the lavender home
 tile, and black plus alpha for macOS templates. App-launch icons retain the
@@ -210,7 +209,7 @@ A glass control inside a dialog (the Save/Discard pill over a scrolling list, th
 
 ## Input Tiers
 
-All defined in `globals.css`. No resting border — sunken `surface-input` background provides differentiation.
+All defined in `globals.css`. The sunken `surface-input` background provides differentiation; standard, search and danger add only a hairline (`border-white/[0.06]`) and `shadow-input`. Do not add a stronger resting border.
 
 | Tier | Class | When to Use | Focus |
 |------|-------|-------------|-------|
@@ -223,7 +222,7 @@ Override padding/size with utilities: `input-standard w-full py-2.5`
 
 ### iOS Auto-Zoom Suppression
 
-iOS Safari auto-zooms (and shifts the viewport right) on input focus when the computed `font-size` is below 16px. The `@media (max-width: 767px)` block in `globals.css` bumps every input tier — and bare `<input>`/`<textarea>`/`<select>` plus `[contenteditable]` — to `font-size: 16px !important`.
+iOS Safari auto-zooms (and shifts the viewport right) on input focus when the computed `font-size` is below 16px. The `html[data-viewport="mobile"]` rule in `globals.css` bumps every input tier — and bare `<input>`/`<textarea>`/`<select>` plus `[contenteditable]` — to `font-size: 16px !important`.
 
 `!important` is required because Tailwind utilities like `text-[15px]` (used on the chat composer textarea) and `text-sm` (used on form fields) are emitted in the `@layer utilities` block, which comes after `@layer components` in the cascade and would otherwise override the input-tier rules. There is no legitimate reason to use a `<16px` font-size on a mobile input, so the override is universally correct.
 
@@ -265,7 +264,7 @@ it and use ArrowLeft/ArrowRight (Shift = bigger step) within 252–492px (the
 list itself spans 180–420px beside the 72px glass strip); double-click
 restores 312px. The width persists per device via uiStore.
 Glass server strip overlays left 72px of channel sidebar.
-Channel sidebar fully opaque with gradient at left edge feeding glass.
+Channel sidebar fully opaque (`bg-surface-channel`).
 
 The Friends page's Discover People list uses `.card-grid` in `globals.css`:
 one full-width
@@ -320,15 +319,11 @@ Any new card list uses this class rather than its own template.
 
 ## Primitives
 
-### Native game tables
+### Games
 
-Juno keeps Aether Drift matte content/glass floating controls and DM Sans. Its
-original SVG cards use coral, amber, mint and sky with distinct shape marks, so
-color alone never identifies a card. Container queries respond to table width
-instead of raw viewport breakpoints; large hands scroll without shrinking text.
-The game table participates in the existing voice mosaic/focus and participant
-strip. It is not a decorative dashboard or a third-party embedded surface.
-See [juno.md](juno.md) for rules, state ownership and accessibility behavior.
+Games are plugins drawn in a sandboxed iframe, with their own styles. The host
+draws what surrounds them (the picker, the room tile and the stage in the voice
+mosaic) with the tiers above. See [games-platform.md](games-platform.md).
 
 ### Radial Progress Ring
 
@@ -338,16 +333,16 @@ Used in `AttachmentProgress` overlays inside the optimistic bubble and the stage
 background: conic-gradient(rgba(180, 220, 200, .85) <pct>%, rgba(255, 255, 255, .15) <pct>%);
 ```
 
-Inner disk uses `bg-surface-overlay` to sit visually above the underlying tile thumbnail. Failed-state ring uses `bg-accent-rose/30`.
+Inner disk uses `bg-surface-overlay` to sit visually above the underlying tile thumbnail. A paused ring is grey (`rgba(180, 180, 190, .5)`). Failed-state ring uses `bg-accent-rose/30`.
 
 ### AvatarStack
 
-Reusable group-DM identity widget at `packages/web/src/components/ui/AvatarStack.tsx`. Replaces the bespoke inline avatar logic that previously lived in `DmListItem`. Single source of truth for any rendered group-DM identity slot — sidebar rows, chat header, welcome header, settings modal hero, and mobile equivalents all consume it.
+Reusable group-DM identity widget at `packages/web/src/components/ui/AvatarStack.tsx`. Single source of truth for any rendered group-DM identity slot — sidebar rows, chat header, welcome header, settings modal hero, and mobile equivalents all consume it.
 
 ```ts
 interface AvatarStackProps {
   members: User[];                        // already filtered to "other" members
-  size: number;                           // outer box edge length in px (24, 32, 40, 56, 80)
+  size: number;                           // outer box edge length in px (e.g. 32, 40, 80)
   border: 'channel' | 'chat' | 'modal';   // surface tier the stack sits on; controls tile border color
   iconUrl?: string | null;                // when set, renders the icon as a single image and ignores the stack
 }
@@ -385,7 +380,7 @@ Two components, one deliberate split:
 
 Use `ProfileAvatar` when the avatar is the primary way to reach that person's profile and nothing else owns the click. Use `Avatar` when an enclosing row, button or list item already handles clicks, or when the avatar depicts the surface it already sits on.
 
-**Spaces through `Avatar`.** A space drawn with `Avatar` (the space settings header, the join page, the invite card in chat) passes `palette="space"`, the space id as `userId` and the space's `avatarColor`. The initials fallback then comes from `getSpaceGradient`, the function the space sidebar and every other space icon use, so a space has one colour everywhere. The default `palette="user"` uses `getAvatarGradient`, whose presets and hash order differ (`rose` and `coral` are other gradients, and a space with no stored colour hashes to a different preset).
+**Spaces through `Avatar`.** A space drawn with `Avatar` (the space settings header, the join page, the invite card in chat, the invite-friend dialog) passes `palette="space"`, the space id as `userId` and the space's `avatarColor`. The initials fallback then comes from `getSpaceGradient`, the function the space sidebar and every other space icon use, so a space has one colour everywhere. The default `palette="user"` uses `getAvatarGradient`, whose presets and hash order differ (`rose` and `coral` are other gradients, and a space with no stored colour hashes to a different preset).
 
 **Escalation chain.** Clicking a face always moves one step deeper, never sideways and never nowhere:
 
@@ -409,15 +404,16 @@ Every floating surface places itself with `computeFloatingPosition` (`hooks/useF
 
 **Tile geometry contract.** Each `AvatarTile` renders at `size × size` with a 2px border (`box-sizing: border-box` from Tailwind preflight), so its content area is `(size − 4) × (size − 4)`. The inner `Avatar` is sized to that content area (`size − 2 · TILE_BORDER_WIDTH`) and centered geometrically on the tile via `flex items-center justify-center`, **not** by inline-flow placement. Both corrections are required: sizing the Avatar to the outer dimensions overflows the padding box and gets clipped off-center (visible disc remains centered, but the avatar's contents — image crop, initials gradient + letter — anchor at the padding-edge top-left and visibly drift toward the lower-right of the visible disc); relying on `Avatar`'s `inline-flex` placement makes the Avatar drift vertically by whatever the inherited `line-height` adds, independent of border. `TILE_BORDER_WIDTH` is exported from `AvatarStack.tsx` as the single source of truth for the `border-2` width and must be updated in lockstep with any future change to that class.
 
-**Border tiers:** the surface tier the stack sits on determines the tile border color (so the tiles cleanly separate from the panel they overlap). `channel` → `border-surface-channel` (sidebar); `chat` → `border-surface-chat` (chat area / welcome header / chat header); `modal` → `border-surface-elevated` (modal hero, mobile info-screen hero — there is no `surface-modal` token in `tailwind.config.js`).
+**Border tiers:** the surface tier the stack sits on determines the tile border color (so the tiles cleanly separate from the panel they overlap). `channel` → `border-surface-channel` (sidebar); `chat` → `border-surface-chat` (chat area / welcome header / chat header / mobile screens); `modal` → `border-surface-elevated` (modal hero and rows — there is no `surface-modal` token in `tailwind.config.js`).
 
-**Usage sites** (all six call sites in the codebase):
+**Usage sites:**
 
 | Site | Size | Border | Notes |
 |---|---|---|---|
 | `DmListItem.tsx` (sidebar row) | 32 | `channel` | Pinned to the DM sidebar; `iconUrl={dm.icon}` |
+| `SidebarDms.tsx` (kept and unread group DMs in the space strip) | 40 | `channel` | `iconUrl={dm.icon}` |
 | `MessageList.tsx` `WelcomeHeader` (group-DM branch) | 80 | `chat` | Large hero on the empty-state header |
 | `MainContent.tsx` chat header (group-DM branch) | 32 | `chat` | Replaces the people-icon for group DMs |
-| `GroupDmSettings.tsx` (modal hero + member-row previews) | varies | `modal` | Modal Overview tab |
-| `MobileGroupDmInfo.tsx` (pushed-screen hero) | 80 | `modal` | Mobile info screen hero |
-| `MobileDmsScreen.tsx` (DM list rows) | 40 | `channel` | Mobile sidebar parity with desktop `DmListItem` |
+| `GroupDmSettings.tsx` (modal hero + member-row previews) | 80 / 36 | `modal` | Modal Overview tab |
+| `MobileGroupDmInfo.tsx` (pushed-screen hero) | 80 | `chat` | Mobile info screen hero |
+| `MobileDmsScreen.tsx` (DM list rows) | 40 | `chat` | Mobile sidebar parity with desktop `DmListItem` |

@@ -9,7 +9,6 @@ import { dmSystemContent } from '../utils/dmSystemMessages.js';
 import type { CallHistoryEvent } from '@veyvox/shared/src/dmSystemEvents.js';
 import { eq, and, or, inArray, desc, sql } from 'drizzle-orm';
 import { handleClientEvent } from './events.js';
-import { recordSocketAddress } from './socketAddress.js';
 import { computePermissions, PermissionBits, permissionsToString } from '../utils/permissions.js';
 import { idsHiddenFromEveryone } from '@veyvox/shared/src/permissions.js';
 import { BOT_TOKEN_IN_USE_CLOSE_CODE } from '@veyvox/shared/src/constants.js';
@@ -1808,10 +1807,8 @@ export function buildReadyPayload(userId: string): {
 }
 
 export async function registerWebSocket(app: FastifyInstance): Promise<void> {
-  app.get('/ws', { websocket: true }, (socket, request) => {
+  app.get('/ws', { websocket: true }, (socket) => {
     const ws = socket as unknown as WebSocket;
-    // Per-address limits on events key on this, as the HTTP limiter does.
-    recordSocketAddress(ws, request.ip);
     let authenticated = false;
     let userId: string | undefined;
     let username: string | undefined;

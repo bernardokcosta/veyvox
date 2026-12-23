@@ -2,9 +2,21 @@
 
 Source files:
 - `packages/desktop/src/main.ts` — Main process: window management, tray, IPC handlers, auto-update, deep links, app lifecycle
-- `packages/desktop/src/preload.ts` — Context bridge: exposes `window.backspace` API to renderer
+- `packages/desktop/src/preload.ts` — Context bridge: exposes the same API to the renderer as `window.veyvox` and `window.backspace`
 - `packages/desktop/src/l10n.ts` — Native catalogs, explicit/Automatic preference mirror and OS UI-language resolution
 - `packages/desktop/src/languageIpc.ts` — Sender-guarded language-only IPC registration
+- `packages/desktop/src/instanceUrl.ts` — Saved instance URL: validation, storage and its sender-guarded IPC
+- `packages/desktop/src/navigationPolicy.ts` — `will-navigate` allow/deny decision (see desktop-security.md)
+- `packages/desktop/src/deepLinks.ts` — Deep-link validation (`normalizeDeepLink`)
+- `packages/desktop/src/autoLaunch.ts` — Start-with-OS helpers and the Linux autostart entry
+- `packages/desktop/src/userDataMigration.ts` — Profile name and the one-time profile move
+- `packages/desktop/src/recovery.ts` — Recovery mode, tray and application menus (see Recovery Mode)
+- `packages/desktop/src/nativeContextMenu.ts` — Native right-click menu
+- `packages/desktop/src/badgeOverlay.ts` — Windows taskbar badge
+- `packages/desktop/src/processPriority.ts` — Windows process priority
+- `packages/desktop/src/screenSharePolicy.ts` — Screen enumeration gate, picker mode, preselection expiry
+- `packages/desktop/src/sdrCapture.ts`, `sdrCapturePolicy.ts`, `sdrCaptureTransport.ts`, `sdrCaptureTypes.ts` — Windows SDR capture host
+- `packages/desktop/src/systemAudio.ts`, `systemAudioCapability.ts` — Linux system-audio source and what a System Audio share carries
 - `packages/desktop/src/updateCapability.ts` — Signature probe: can this build install its own updates
 - `packages/desktop/src/updateStatus.ts` — Update status union, store, and the shared prompt predicate
 - `packages/desktop/src/updateDismissal.ts` — Per-version dismissal persisted to userData
@@ -15,14 +27,19 @@ Source files:
 - `packages/desktop/src/steamGames.ts` — Steam source: library manifests → install dirs
 - `packages/desktop/src/flatpakGames.ts` — Flatpak source: Game-category apps and their sandbox files dirs
 - `packages/desktop/src/gogGames.ts` — GOG source: ~/GOG Games metadata
+- `packages/desktop/src/launcherGames.ts` — Heroic, Bottles and Lutris sources
+- `packages/desktop/src/gameIcons.ts`, `peIcon.ts` — Local game icon lookup
+- `packages/desktop/src/mediaDetector/` — Playing media per OS (listening/watching activity)
+- `packages/desktop/src/activitySettings.ts` — `activity-settings.json`
 - `packages/desktop/src/richPresenceIpc.ts` — local rich presence IPC server (see Rich Presence IPC Server)
 - `packages/desktop/src/keybindManager.ts` — Global keybinds via uIOhook, native keycode mapping, press/release tracking
+- `packages/desktop/src/globalShortcutsPortal.ts`, `portalShortcut.ts` — Wayland GlobalShortcuts portal
 - `packages/web/src/stores/keybindStore.ts` — Client-side keybind persistence (Zustand + localStorage)
 - `packages/web/src/hooks/useKeybinds.ts` — Keybind dispatch: Electron IPC bridge + web capture-phase fallback
-- `packages/web/src/platform/electron.d.ts` — TypeScript declarations for `window.backspace`
+- `packages/web/src/platform/electron.d.ts` — TypeScript declarations for `window.veyvox` / `window.backspace`
 - `packages/web/src/platform/platform.ts` — `isElectron()` / `isElectronMac()` / `getElectronAPI()` helpers
-- `packages/desktop/electron-builder.yml` — Build config, protocol registration, afterPack hook
-- `packages/desktop/scripts/afterPack.js` — Cross-platform native module cleanup (critical for builds), then macOS signing
+- `packages/desktop/electron-builder.yml` — Build config, protocol registration, afterPack hook and publish target
+- `packages/desktop/scripts/afterPack.js` — Native module cleanup (critical for builds), SDR payload check, macOS helper names, fuses, then macOS signing
 - `packages/desktop/scripts/macSign.js` — Ad-hoc macOS code signing fallback (critical: without it the app will not launch)
 - `io.github.TheZwiss.backspace.yml` — Flatpak manifest (offline x86_64/aarch64 source build)
 - `flatpak/` — Flatpak launcher, desktop entry, AppStream metadata, and build instructions
@@ -254,10 +271,10 @@ pause, resume and cancellation behavior without a compatibility pause.
 
 The desktop app wraps the Veyvox web client in Electron with:
 - **Main process** (`main.ts`): Window lifecycle, tray icon, IPC handler registry, auto-update, deep linking, activity detection, keybind manager
-- **Preload bridge** (`preload.ts`): Exposes `window.backspace` API via `contextBridge` with full sandbox isolation (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`)
-- **Renderer**: The standard web client, detecting Electron via `typeof window.backspace !== 'undefined'`
+- **Preload bridge** (`preload.ts`): Exposes one API as `window.veyvox` and `window.backspace` via `contextBridge` with full sandbox isolation (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`)
+- **Renderer**: The standard web client, detecting Electron through `getElectronAPI()` (`window.veyvox ?? window.backspace`)
 
-The desktop package compiles to CommonJS (`module: "commonjs"`) targeting ES2022. Electron version: 43.4+ to honor `restrictOwnAudio` in the custom screen-share handler (see [voice.md](voice.md#system-audio-loopback-shareaudio)).
+The desktop package compiles to CommonJS (`module: "commonjs"`) targeting ES2022. Electron version: `^45.8.2` (43.4 or newer is needed to honor `restrictOwnAudio` in the custom screen-share handler, see [voice.md](voice.md#system-audio-loopback-shareaudio)).
 
 ---
 
@@ -369,7 +386,7 @@ Predicate scope: exact current origin (scheme/host/port), no URL credentials.
 External invitation hosts cannot create another authenticated session. Initial
 selection and Change Instance remain main-owned `loadURL`/`loadFile` navigation.
 
-Dev-mode caveat: if a developer runs Electron pointed at the Vite dev server (`http://localhost:5173`) while the API runs on `http://localhost:3005`, `window.location.origin` won't match the API origin and interception will not trigger. Production and standard-Electron-pointed-at-server dev are unaffected.
+Dev-mode caveat: if a developer runs Electron pointed at the Vite dev server (`http://localhost:5173`) while the API runs on `http://localhost:3005`, the window's current URL won't match the API origin and interception will not trigger. Production and standard-Electron-pointed-at-server dev are unaffected.
 
 ---
 
@@ -427,29 +444,28 @@ capabilities even though `FLATPAK_ID` currently affects both.
 
 | Platform | Method | Key parameters | Rationale |
 |----------|--------|----------------|-----------|
-| macOS    | `app.setLoginItemSettings({ openAtLogin, openAsHidden, args })` | `openAsHidden: startMinimized`; `args: ['--hidden']` when `startMinimized` | Both detection paths covered (legacy `wasOpenedAsHidden` for macOS < 13 and `--hidden` argv for macOS 13+) |
+| macOS    | `app.setLoginItemSettings({ openAtLogin, args })` | `args: ['--hidden']` when `startMinimized` | Electron 45 (ServiceManagement) has no `openAsHidden`; see Hidden-Launch Detection for how a login launch is recognised |
 | Windows  | `app.setLoginItemSettings({ openAtLogin, enabled, path, args, name })` | `enabled: openAtLogin`; `path: process.execPath`; `args: ['--hidden']` when `startMinimized`; `name: 'Backspace Fork'` | `enabled` is required to clear Task Manager's `StartupApproved\Run` disable when re-enabling. `path` scopes `executableWillLaunchAtLogin` to our entry. |
-| Linux    | `app.setLoginItemSettings({ openAtLogin, name, path?, args? })` | `name: 'backspace'` (deterministic `.desktop` filename); `path: $APPIMAGE` when running as AppImage; `args: ['--hidden']` when `startMinimized` | `name` ensures stable `~/.config/autostart/backspace.desktop` path. AppImage path tracks updates. |
+| Linux    | Writes or removes `<appData>/autostart/backspace-fork.desktop` (normally `~/.config/autostart/`) | `linuxAutoLaunchEntry(path, startMinimized)`: `Exec=` is `$APPIMAGE` when set, else `process.execPath`, plus ` --hidden` when `startMinimized` | Electron's Linux login-item API is a no-op. The fixed file name keeps one owned entry across updates |
 
 ### Startup Re-Apply
 
-The unconditional startup re-apply was removed (it was overwriting user changes made via Task Manager / System Settings). Today the only re-apply happens on Linux/AppImage and only when needed:
+Nothing is re-applied at startup on Windows or macOS: that would overwrite changes the user made in Task Manager or System Settings. On Linux outside a sandbox, the owned entry is refreshed only when needed:
 
 ```
-if linux AND $APPIMAGE is set:
-  read ~/.config/autostart/backspace.desktop → recordedExecPath (null if file missing)
-  if saved.openAtLogin AND recordedExecPath != null AND $APPIMAGE != recordedExecPath:
-    re-apply to refresh the autostart entry's Exec= path
-  (a missing .desktop file is treated as user-disabled — never recreated here)
+if linux AND not sandboxed AND saved.openAtLogin:
+  entry = <appData>/autostart/backspace-fork.desktop
+  if shouldRefreshLinuxAutoLaunch($APPIMAGE || execPath, entry):
+    rewrite the entry with the current path
 ```
 
-This keeps AppImage updates working (the AppImage moved to a new path → autostart entry needs the new path) without overriding any user-level OS state on Windows or macOS.
+`shouldRefreshLinuxAutoLaunch` accepts only an existing, enabled entry whose path differs from the current one, and only for the renamed Debian directory (`/opt/Backspace Fork/Backspace Fork` to `/opt/Veyvox/Backspace Fork`) or from one branded AppImage (`Veyvox`/`Backspace-Fork`) to another. A missing entry, one with `Hidden=true` or `X-GNOME-Autostart-enabled=false`, and an unrelated command are left alone.
 
 ### Hidden-Launch Detection
 
 Computed in `createWindow` (before the maximized-state restore, which needs it):
-- `process.argv.includes('--hidden')` — primary signal on all platforms (we pass `args: ['--hidden']` everywhere when `startMinimized`).
-- `app.getLoginItemSettings().wasOpenedAsHidden` — macOS-only fallback for the legacy `openAsHidden` path (macOS < 13).
+- `process.argv.includes('--hidden')` — primary signal; the Windows and Linux entries carry it when `startMinimized`.
+- macOS only: `app.getLoginItemSettings().wasOpenedAtLogin` together with the saved `startMinimized`.
 
 If either is true, the window is created but not shown (stays in tray). On Windows `maximize()` reveals a `show: false` window (verified on Electron 45), so a hidden launch with a maximized saved state re-hides synchronously right after the restore — before anything paints — and the maximized state survives for the first user-initiated show.
 
@@ -457,8 +473,10 @@ If either is true, the window is created but not shown (stays in tray). On Windo
 
 Pure logic lives in `packages/desktop/src/autoLaunch.ts` with vitest coverage in `autoLaunch.test.ts`:
 - `deriveStartMinimizedFromArgs(args)` — the one definition of the `--hidden` spelling; no longer read back from the OS (Windows never reports `args`).
-- `parseExecPathFromDesktopFile(content)` — used by the Linux/AppImage path-refresh.
-- `shouldReapplyAppImage(currentAppImagePath, recordedExecPath)` — used by the Linux/AppImage path-refresh.
+- `parseExecPathFromDesktopFile(content)` — the path in the entry's `Exec=` line.
+- `shouldReapplyAppImage(currentAppImagePath, recordedExecPath)` — whether a recorded path exists and differs.
+- `shouldRefreshLinuxAutoLaunch(currentPath, entry)` — the startup refresh rule above; built on the two before it.
+- `linuxAutoLaunchEnabled(entry)` / `linuxAutoLaunchEntry(executable, startMinimized)` — read and write the owned Linux entry.
 
 ---
 
@@ -473,16 +491,21 @@ Pure logic lives in `packages/desktop/src/autoLaunch.ts` with vitest coverage in
 | Linux | `resources/tray-icon.png` | Single 22×22 colored PNG (AppIndicator / StatusNotifier convention); no runtime resize |
 | Fallback | Programmatic 16×16 BGRA buffer | Lavender circle (#7c6cf6); should not trigger now that templates ship populated |
 
-All four assets are produced by `scripts/gen-icons.mjs` from `assets/brand/{mark-tray.svg, mark-small.svg}`, see `scripts/gen-icons.README.md` for the full output matrix and regeneration workflow. The template tray icons render from `assets/brand/mark-tray.svg`; the colour tray files render from `mark-small.svg`. Details are in `scripts/gen-icons.README.md`.
+All of them are produced by `scripts/gen-icons.mjs` from `assets/brand/veyvox-symbol.png`: a black silhouette for the macOS template, a flat lavender one for Windows and Linux. See `scripts/gen-icons.README.md` for the full output matrix and regeneration workflow.
 
 ### Context Menu
 
+Built by `buildTrayMenuTemplate` in `recovery.ts` and rebuilt on every recovery/update state or language change.
+
 | Item | Action |
 |------|--------|
-| Show Veyvox | `window.show()` + `focus()` |
-| Hide | `window.hide()` |
+| Show Veyvox | `revealWindow()` |
+| Hide | `hideWindow()` |
+| Check for Updates… | `handleRecoveryAction('check-update')`; the label follows the update state and is disabled while one is checked, downloading or found. Absent when updates are `external` |
+| Restart to Install Update / Download Veyvox X… | Only when an update is downloaded / available for manual download |
 | Change Instance | Load picker (non-destructive — saved URL preserved), show + focus |
-| Quit | Set `isQuitting = true`, `app.quit()` |
+| Source code (AGPL) | Opens the source of the running instance |
+| Quit | `requestQuit()`: sets `isQuitting = true`, stops activity and media detection, `app.quit()` |
 
 Tray click toggles window visibility (show/hide).
 
@@ -490,9 +513,9 @@ Tray click toggles window visibility (show/hide).
 
 ## Deep Linking
 
-Protocol: `backspace://`
+Protocols: `veyvox://` and `backspace://`
 
-Registered via `app.setAsDefaultProtocolClient('backspace')` and in `electron-builder.yml` under `protocols`.
+Both are registered via `app.setAsDefaultProtocolClient()` and in `electron-builder.yml` under `protocols`.
 
 ### Platform Handling
 
@@ -504,7 +527,7 @@ Registered via `app.setAsDefaultProtocolClient('backspace')` and in `electron-bu
 
 ### Flow
 
-1. `handleDeepLink(url)` receives a `backspace://` URL
+1. `handleDeepLink(url)` passes the URL to `normalizeDeepLink()`, which accepts only `join/<code>[@host]` and `channel/<space or @me>/<channel>` under either scheme and returns the `backspace://` form. Anything else is ignored
 2. If window exists: sends `deep-link` IPC to renderer, shows + focuses window
 3. If app not ready: stores in `pendingDeepLink` for delivery after `ready-to-show`
 
@@ -534,18 +557,19 @@ Source files:
 ### Update capability, and why it is measured rather than assumed
 
 ```
-type UpdateCapability = 'auto' | 'manual';
+type UpdateCapability = 'auto' | 'manual' | 'external';
 ```
 
 `getUpdateCapability()` (memoised, `updateCapability.ts`) decides in this order:
 
-1. `!app.isPackaged` → `manual`. A dev build has no feed and must never offer to install.
-2. Not darwin → `auto`. NSIS and AppImage apply unsigned updates without complaint.
-3. darwin → run `codesign -d -r- <bundle>` and classify the designated requirement:
+1. `isSandboxed()` (`FLATPAK_ID` set) → `external`. The package manager owns updates.
+2. `!app.isPackaged` → `manual`. A dev build has no feed and must never offer to install.
+3. Not darwin → `auto`. NSIS and AppImage apply unsigned updates without complaint.
+4. darwin → run `codesign -d -r- <bundle>` and classify the designated requirement:
    - a bare `cdhash H"…"` → `adhoc` → `manual`
    - anything mentioning `anchor` or `certificate` → `identified` → `auto`
    - unreadable → `unknown` → `manual`
-4. Any failure → `manual`.
+5. Any failure → `manual`.
 
 Every uncertain path resolves to `manual` deliberately. A download link always
 works, so guessing "manual" wrongly costs one extra click, while guessing "auto"
@@ -561,8 +585,11 @@ for why the ad-hoc signature makes it impossible today.
 ```
 autoDownload         = capability === 'auto'
 autoInstallOnAppQuit = capability === 'auto'
-Publish: GitHub (TheZwiss/backspace)
+Publish: GitHub (bernardokcosta/veyvox)
 ```
+
+With `external` the function records that state and returns before loading
+`electron-updater`.
 
 In `manual` mode nothing is downloaded, so no proxy server is created, Squirrel
 is never invoked, and the spurious install error never fires. `purgeUpdaterCache`
@@ -624,9 +651,10 @@ would make it unreachable, turning "Later" into "never".
 
 `shouldPromptForUpdate(snapshot)` is the single definition of "interrupt the
 user". Both the toast and the native notification call it, so they cannot
-disagree about whether the user already said later. It returns false for
-`checking`, `downloading` and `up-to-date` (progress, not news), for a dismissed
-version, and for a `failed` that never learned a version.
+disagree about whether the user already said later. It returns false for the
+`external` capability, for `idle`, `checking`, `downloading` and `up-to-date`
+(progress, not news), for a dismissed version, and for a `failed` that never
+learned a version.
 
 ### Dismissal
 
@@ -687,18 +715,20 @@ someone because a background poll hit a flaky network is noise.
 
 ### Notification
 
-Fires on `update-available` in manual mode and `update-downloaded` in auto mode,
-suppressed when the window is focused (the in-app toast covers that) and when
+Fires on `update-available` in manual mode, and on `update-downloaded` or a failed
+install (an `error` after an update was found) in auto mode. It is suppressed when
+the window is focused (the in-app toast covers that) and when
 `shouldPromptForUpdate` says no.
 
 | Capability | Title | Body | Click |
 |---|---|---|---|
 | `auto` | Veyvox update ready | Click to restart and install version X. | `quitAndInstall()` |
-| `manual` | Backspace Fork X is available | Click to open the download page. | `shell.openExternal(RELEASES_URL)` |
+| `manual` | Veyvox X is available | Click to open the download page. | `shell.openExternal(RELEASES_URL)` |
+| `auto`, failed install | Same as `manual` | | |
 | `external` | — | No in-app notification; the package manager notifies the user. | — |
 
 Win32 only: `app.setAppUserModelId('io.github.bernardokcosta.backspacefork')` is set early in
-startup so notifications attribute to "Backspace Fork" in Windows Action Center.
+startup so Windows attributes notifications to the installed app rather than to `electron.exe`.
 
 ### Recovery integration
 
@@ -793,17 +823,19 @@ win x64+arm64, Linux x64 and Linux arm64), with `--publish never` and no release
 writer token. It assembles/validates one complete candidate, then exercises six
 native installed-replacement acceptance legs against the retained prior release.
 Only a `v*` tag push can reach `Validate and publish one release`, after all build,
-validation, native-capture and installed checks pass. PR/manual runs are build-
+validation, native-capture, installed and Android APK jobs pass. PR/manual runs are build-
 and-validation only, not permission to publish.
 
 The single publisher validates the exact tag/commit, inventory, feed digests and
-versioned `.github/release-notes/` file before publishing through
+versioned `.github/release-notes/` file, and waits for successful main-branch CI
+on that exact commit, before publishing through
 `scripts/publish-desktop-release.mjs`. An existing published immutable release is
 not a writable staging area. Never repair a release by replacing its assets or
 making parallel build jobs publish independently. Desktop publishing does not
 start a Flatpak release or publish a container; those are separate contracts.
 
-A release carries 16 assets, named
+A release carries 16 desktop assets plus the Android APK
+(`Veyvox-<version>-android.apk`). The desktop ones are named
 `Veyvox-<version>-<os>-<arch>.<ext>` (`artifactName` in
 `electron-builder.yml`, `${os}` being `win`, `mac` or `linux`):
 
@@ -823,7 +855,8 @@ cannot use.
 
 GitHub sorts the asset list by name and offers no other order, which puts
 Linux first and Windows last. The versioned release notes provide a human-facing
-Downloads table; the publisher validates that it agrees with the actual inventory.
+Downloads table, written by hand: the publisher checks the notes' title and that the
+release body is unchanged, not the table.
 The web client's Desktop tab (`packages/web/src/platform/desktopDownload.ts`) and
 release asset validators must remain aligned with `artifactName`. Public asset
 names do not authorize changing installed profile/app IDs or retained legacy
@@ -849,7 +882,8 @@ interface RecoveryState {
   reason: { code: 'load-failed' | 'render-gone' | 'unresponsive' | 'renderer-stalled'; detail: string } | null;
   // 'available-manual': an update exists but this build cannot install it in
   // place, so the surface offers a download rather than a dead Restart button.
-  updateState: 'idle' | 'checking' | 'downloading' | 'available-manual' | 'downloaded' | 'error';
+  // 'external': a package manager owns updates; no update control is shown.
+  updateState: 'idle' | 'checking' | 'downloading' | 'available-manual' | 'external' | 'downloaded' | 'error';
   updateVersion: string | null;
   lastUpdateError: { message: string; code: string | null; at: number } | null;
   lastCheckResult: 'up-to-date' | 'failed' | null;  // transient, 5s decay
@@ -862,10 +896,11 @@ Two flags not in the public state: `inRecoveryMode` (private to the store, guard
 
 | Mechanism | Catches | Notes |
 |-----------|---------|-------|
-| `did-fail-load` | Network/HTTP transport failures (DNS, refused, TLS, transport-level) | Filtered by `isMainFrame`; ignores `errorCode === -3` (ERR_ABORTED). 5xx with body does NOT fire — falls through to boot timer. |
-| `render-process-gone` | Renderer process termination | Filtered by reason; `clean-exit` ignored. A renderer that `crashed`, ran out of memory or was `killed` on an http(s) page is reloaded automatically, once per 5 minutes (`shouldReloadGoneRenderer`); a second loss, `launch-failed` and `integrity-failure` enter recovery. |
+| `did-fail-load` | Network/HTTP transport failures (DNS, refused, TLS, transport-level) | Filtered by `isMainFrame`; ignores `errorCode === -3` (ERR_ABORTED). A 5xx page counts as loaded and does not fire it; see the next row. |
+| `did-navigate` status | A proxy answering 500-599 for an unreachable server | `isServerErrorNavigation`: http(s) only, enters recovery at once as `load-failed`. 4xx is left alone. |
+| `render-process-gone` | Renderer process termination | Filtered by reason; `clean-exit` ignored. A renderer lost to `crashed`, `oom`, `killed`, `abnormal-exit` or `memory-eviction` on an http(s) page is reloaded automatically, once per 5 minutes (`shouldReloadGoneRenderer`); a second loss, `launch-failed` and `integrity-failure` enter recovery. |
 | `unresponsive` | Main thread blocked >20s after Chromium reports it | 20s grace period; cancelled by `responsive` event. Recovery ends the call, so an overloaded computer gets time to catch up. |
-| Boot-completion ping | JS exceptions during boot, module-init throws, broken preload calls — failures the other events don't catch | `window.backspace.rendererReady()` from web side; main-side timer (20s, packaged builds only, http(s):// URLs only) |
+| Boot-completion ping | JS exceptions during boot, module-init throws, broken preload calls — failures the other events don't catch | `rendererReady()` from the web side; main-side timer (20s, packaged builds only, http(s):// URLs only) |
 
 The boot ping is **not a heartbeat** — it is a one-shot per-navigation signal. Web-side call sites:
 
@@ -905,15 +940,14 @@ Page reads initial state via `getRecoveryState()` IPC and subscribes to `recover
 |--------|---------|---------|
 | Reload | always | always |
 | Restart to Install Update | `updateState === 'downloaded'` | always when visible |
-| Check for Updates | always | not in `'checking'` / `'downloading'` / `'downloaded'` / `'available-manual'` |
+| Check for Updates | not in `'external'` | not in `'checking'` / `'downloading'` / `'downloaded'` / `'available-manual'` |
 | Change Instance | always | always |
 | Open Releases Page | `updateState === 'error'` or `'available-manual'` | always when visible |
+| Quit Veyvox | always | always |
 
 In `'available-manual'` the Open Releases button relabels to "Download Veyvox
 X". Restart to Install is never shown in that state, because the build cannot
 install in place.
-
-| Quit Veyvox | always | always |
 
 **Change Instance from recovery is non-destructive.** The saved URL is not cleared when navigating to the picker; see the Instance Picker section above for the full behavior (pre-filled input, Cancel button, header copy update).
 
@@ -964,7 +998,7 @@ Why this matters: a user who Task-Manager-kills a broken app never triggers the 
 
 ### Manual Smoke Checklist
 
-Executed before each release. See `docs/superpowers/specs/2026-05-03-electron-recovery-mode-design.md` §9 for the 14-scenario checklist (plus scenario 15 added during implementation).
+Executed before each release. `scripts/smoke-recovery.sh` automates scenarios 2, 4 and 13; its header lists the ones to run by hand.
 
 ---
 
@@ -980,13 +1014,12 @@ Executed before each release. See `docs/superpowers/specs/2026-05-03-electron-re
 Chat notifications carry optional `{ channelId, spaceId, userId }` context through
 `showNotification(title, body, options?)`. Clicking restores a minimized window,
 shows it, and sends `notification-click` back to the originating renderer only
-while its home origin still matches. `onNotificationClick` returns an unsubscribe
+while that window still shows the same origin. `onNotificationClick` returns an unsubscribe
 function; the web client feature-detects it for compatibility with older shells.
-`NotificationController` validates the signed-in home user and current channel
+`NotificationController` validates the signed-in user and current channel
 membership before navigating to `/channels/<spaceId or @me>/<channelId>`.
-The space comes from `channelToSpaceMap`, including remote spaces; existing
-channel-origin routing selects the API instance. Browser notifications use the
-same navigation handler and close on click. Mobile navigation also brings the
+The space comes from `channelToSpaceMap`. Browser notifications use the same
+navigation handler and close on click. Mobile navigation also brings the
 chat screen to the top when the URL already points at that chat.
 
 Do Not Disturb and the badge: see sounds.md ("Do Not Disturb").
@@ -1000,7 +1033,7 @@ it. Windows has no number there: the taskbar button gets a rose dot
 (`badgeOverlay.ts`), with the count as its spoken description. The window does not
 flash.
 
-**Win32 attribution:** `app.setAppUserModelId('io.github.bernardokcosta.backspacefork')` set early in startup so notifications attribute to "Backspace Fork" in Windows Action Center.
+**Win32 attribution:** `app.setAppUserModelId('io.github.bernardokcosta.backspacefork')` set early in startup so Windows attributes notifications to the installed app rather than to `electron.exe`.
 
 ---
 
@@ -1046,10 +1079,10 @@ The main process intercepts `getDisplayMedia()` via `session.defaultSession.setD
 ### Preselected flow (current web client)
 
 1. Setup screen opens → renderer calls `getScreenSources()` (`ipcMain.handle('get-screen-sources')`) → main enumerates via `desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 }, fetchWindowIcons: true })`, caches the result in `lastScreenSources`, returns the serialized list (id, name, thumbnail data URL, app icon data URL, isScreen flag). Enumeration is gated — see "Who may enumerate" below
-2. User clicks a tile → renderer sends `screen-share-preselect` with `sourceId` + `shareAudio` → main stores `pendingScreenSelection` (30 s TTL)
+2. User clicks a tile → renderer awaits `screen-share-preselect` (`ipcMain.handle`) with `sourceId`, `shareAudio` and `{ forceSdr }` → main stores `pendingScreenSelection` (30 s TTL; an expired one denies the request). With `forceSdr` it first resolves the source and obtains the borderless-capture permission, and the reply says why when that fails
 3. Renderer calls `getDisplayMedia()` → handler takes the pending selection (one-shot), resolves the id against the cache (re-enumerating if missing) and calls `callback({ video: source, audio: 'loopback' })` (audio only when `shareAudio`). No prompt round-trip.
 4. The stream is previewed in the setup screen and published on "Start stream".
-5. Turning System Audio on during a share that has no audio runs steps 2 and 3 again for the same `sourceId` with `shareAudio = true`; the renderer keeps only the new capture's loopback audio track and stops its video (`syncScreenShareAudio`, voice.md "Changing the toggle mid-stream"). The handler re-enumerates to resolve the id, since the caches were dropped after the first request. No main-process or preload change was needed for this.
+5. Turning System Audio on during a share that has no audio runs steps 2 and 3 again for the same `sourceId` with `shareAudio = true`; the renderer keeps only the new capture's loopback audio track and stops its video (`syncScreenShareAudio`, voice.md "Changing the toggle mid-stream"). The handler re-enumerates to resolve the id, since the caches were dropped after the first request.
 
 ### Who may enumerate
 
@@ -1123,24 +1156,28 @@ app.commandLine.appendSwitch('gtk-version', '3');
 
 ## IPC Handler Registry
 
-All handlers registered in `main.ts:registerIpcHandlers()`.
+Most handlers are registered in `main.ts:registerIpcHandlers()`, which also calls
+`registerInstanceUrlIpc` (`instanceUrl.ts`) and `registerSdrCaptureIpc`
+(`sdrCapture.ts`). The language channels (`registerLanguageIpc`) and the activity,
+media and game ones are registered in `app.whenReady()`.
 
 ### Fire-and-Forget (`ipcMain.on`)
 
 | Channel | Direction | Payload | Action |
 |---------|-----------|---------|--------|
 | `show-notification` | R->M | `{ title, body, options?: { channelId?, spaceId?, userId? } }` | Show native notification with optional chat target |
-| `notification-click` | M->R | `{ channelId?, spaceId?, userId? }` | Open the notification's chat in the originating session |
 | `set-badge-count` | R->M | `number` | Set the app badge; main window only |
 | `minimize-window` | R->M | — | Minimize window |
 | `maximize-window` | R->M | — | Toggle maximize/unmaximize |
 | `close-window` | R->M | — | Close (hides to tray) |
-| `install-update` | R->M | — | `quitAndInstall()` on auto-capable builds, otherwise opens the releases page. 4s watchdog flips the status to `failed` if the app is still running |
-| `check-for-updates` | R->M | — | `autoUpdater.checkForUpdates()` |
+| `install-update` | R->M | — | `quitAndInstall()` on auto-capable builds, opens the releases page on `manual`, does nothing on `external`. 4s watchdog flips the status to `failed` if the app is still running |
+| `check-for-updates` | R->M | — | `autoUpdater.checkForUpdates()`; nothing on `external` |
 | `dismiss-update` | R->M | `{ version }` | Persists the dismissal and re-pushes the snapshot |
 | `open-release-page` | R->M | — | `shell.openExternal(RELEASES_URL)` |
-| `screen-share-selected` | R->M | `sourceId, shareAudio?` | Safety net (actual handler is `ipcMain.once` in display media flow) |
-| `keybinds-sync` | R->M | `KeybindConfig[]` | `keybindManager.updateKeybinds()` |
+| `screen-share-selected` | R->M | `sourceId, shareAudio?` | `null` clears the pending preselection and the SDR grant. A source id is consumed by the `ipcMain.once` of the prompted display-media flow |
+| `screen-share-audio-preference` | R->M | `boolean` | Whether the next system-picker capture carries loopback audio |
+| `set-language` | R->M | `string` | Stores the language mode in `language.json` and relabels the menus |
+| `keybind-portal-retry` | R->M | — | Requests a new GlobalShortcuts session |
 | `renderer-ready` | R->M | — | Boot-completion ping; disarms boot timer |
 | `recovery-action` | R->M | `RecoveryAction` enum | Recovery page button dispatcher (allowlist-validated) |
 
@@ -1154,13 +1191,27 @@ All handlers registered in `main.ts:registerIpcHandlers()`.
 | `get-app-version` | R->M | `string` | `app.getVersion()` |
 | `get-auto-launch-settings` | R->M | `{ openAtLogin, startMinimized }` | Merge OS state with saved prefs |
 | `set-auto-launch-settings` | R->M | `{ openAtLogin, startMinimized }` | Save + apply to OS |
-| `get-current-activity` | R->M | `Activity \| null` | Current detected game activity |
-| `list-known-games` | R->M | `string[]` | Game names for the manual-game picker: the dictionary's games plus every Steam, Flatpak and GOG game installed here (deduplicated without regard to case, sorted, at most 5000) |
+| `get-current-activity` | R->M | `Activity \| null` | First activity of `get-current-activities` |
+| `get-current-activities` | R->M | `Activity[]` | Detected games, then the playing media |
+| `get-media-setup-hint` | R->M | `string \| null` | `netease-smtc` when NetEase Cloud Music needs setup before its media session can be read (Windows) |
+| `get-activity-settings` / `set-activity-settings` | R->M | `{ enablePreemption }` / `void` | `activity-settings.json` |
+| `list-running-programs` | R->M | `{ label, process }[]` | Programs a manual game can follow |
+| `get-unknown-wine-programs` | R->M | `{ label, process }[]` | Running Wine programs no detected game owns |
+| `set-manual-game-bindings` / `set-manual-game-binding` | R->M | `void` | Replaces the manual game bindings (list / single) |
+| `list-known-games` | R->M | `string[]` | Game names for the manual-game picker: the dictionary's games plus every Steam, Flatpak, GOG, Heroic, Bottles and Lutris game installed here (deduplicated without regard to case, sorted, at most 5000) |
 | `get-game-icon` | R->M | `{ data, mime } \| null` | Icon for a game name (base64). Waits for a lookup in flight and starts one for a name nothing warmed, so a hand-typed game gets its icon too |
+| `keybinds-sync` | R->M | `boolean` | `keybindManager.updateKeybinds()`; answers whether the native hook is running |
+| `keybind-portal-status` | R->M | `KeybindPortalStatus \| null` | Wayland portal state and assignments; `null` elsewhere |
 | `check-accessibility` | R->M | `boolean` | macOS accessibility permission check |
 | `get-recovery-state` | R->M | `RecoveryState` | Recovery page reads initial state on mount |
 | `get-update-status` | R->M | `UpdateSnapshot` | Renderer reads the current snapshot on mount |
 | `is-sandboxed` | R->M | `boolean` | Detect package sandbox restrictions independently of update capability |
+| `get-system-languages` | R->M | `string[]` | Preferred OS UI languages |
+| `get-screen-sources` | R->M | `ElectronScreenSource[]` | Screens and windows with thumbnails; see "Who may enumerate" |
+| `get-screen-share-picker-mode` | R->M | `'app' \| 'system'` | Whether the OS picks the source |
+| `screen-share-preselect` | R->M | `{ ok: true } \| { ok: false, reason }` | Arms the source for the next `getDisplayMedia()` |
+| `system-audio-start` / `system-audio-stop` | R->M | `{ ok, label? , reason? }` / `void` | Linux system-audio source |
+| `get-sdr-capture-capability`, `sdr-capture-start`, `-configure`, `-stop`, `-transport-error` | R->M | capability, `{ sessionId }`, `void` | Windows SDR capture session (`sdrCapture.ts`); the last is sent by preload itself |
 | `get-system-audio-capability` | R->M | `'excluded' \| 'included' \| 'unavailable' \| 'unknown'` | Whether a System Audio share on this OS build carries Veyvox's own playback: `ownAudioInSystemAudio(process.platform, process.getSystemVersion())` (`systemAudioCapability.ts`), or `excluded` when the argument is exactly `true` and the Linux system-audio source is available (`withSystemAudioSource()` in `systemAudio.ts`). Same sender guard as the screen-share handlers; anything else gets `'unknown'` |
 
 ### Main -> Renderer Events
@@ -1168,27 +1219,31 @@ All handlers registered in `main.ts:registerIpcHandlers()`.
 | Channel | Payload | Trigger |
 |---------|---------|---------|
 | `window-focus-changed` | `boolean` | Window focus/blur |
-| `deep-link` | `string` (URL) | `backspace://` protocol activation |
+| `notification-click` | `{ channelId?, spaceId?, userId? }` | A chat notification was clicked |
+| `deep-link` | `string` (URL) | `veyvox://` or `backspace://` activation, always sent in the `backspace://` form |
 | `update-available` | `{ version }` | electron-updater |
 | `update-downloaded` | `{ version }` | electron-updater |
 | `update-error` | `{ message, releaseUrl }` | electron-updater (only after confirmed update) |
 | `screen-share-sources` | `ElectronScreenSource[]` | Display media handler |
-| `activity-detected` | `Activity \| null` | Activity detector: the first activity, sent only when it changes (builds that predate the list) |
-| `activities-detected` | `Activity[]` | Activity detector: every detected game, sent on any change |
+| `activity-detected` | `Activity \| null` | The first activity of the list below, for web clients that predate it |
+| `activities-detected` | `Activity[]` | Every detected game plus the playing media, sent on any change |
+| `media-setup-hint` | `string` | The hint above, when it is first detected |
+| `sdr-capture-ended` | `{ sessionId, reason }` | An SDR capture session ended |
 | `keybind-action` | `{ actionId, pressed }` | KeybindManager match |
 | `accessibility-status` | `{ trusted }` | macOS accessibility check result |
 | `keybind-hook-error` | `{ message }` | uIOhook start failure |
+| `keybind-portal-status` | `KeybindPortalStatus` | Wayland portal state or assignments changed |
 | `open-internal-route` | `string` (path) | In-instance `/join/` interception: renderer navigates to `path` instead of opening externally |
 | `recovery-state-changed` | `RecoveryState` | Store subscriber, mode-gated to `mode === 'recovery'` |
 | `update-status-changed` | `UpdateSnapshot` | Every status or dismissal change |
 
 ---
 
-## Preload Bridge (`window.backspace`)
+## Preload Bridge (`window.veyvox`)
 
-The preload script exposes the `window.backspace` API via `contextBridge.exposeInMainWorld`. TypeScript declarations are in `packages/web/src/platform/electron.d.ts`.
+The preload script exposes one API object via `contextBridge.exposeInMainWorld`, as `window.veyvox` and as the legacy `window.backspace`. TypeScript declarations are in `packages/web/src/platform/electron.d.ts`.
 
-Detection: `typeof window.backspace !== 'undefined'` (see `platform.ts:isElectron()`).
+Web code reads it through `getElectronAPI()` and detects it with `isElectron()` (both in `platform.ts`).
 
 ### API Surface
 
@@ -1198,7 +1253,8 @@ Detection: `typeof window.backspace !== 'undefined'` (see `platform.ts:isElectro
 | `minimize()` | fire | R->M | |
 | `maximize()` | fire | R->M | Toggles maximize |
 | `close()` | fire | R->M | Hides to tray |
-| `showNotification(title, body)` | fire | R->M | |
+| `showNotification(title, body, options?)` | fire | R->M | `options` names the chat a click opens |
+| `onNotificationClick(cb)` | listen | M->R | Returns cleanup function. Optional |
 | `setBadgeCount(count)` | fire | R->M | |
 | `onUpdateAvailable(cb)` | listen | M->R | |
 | `onUpdateDownloaded(cb)` | listen | M->R | |
@@ -1206,10 +1262,19 @@ Detection: `typeof window.backspace !== 'undefined'` (see `platform.ts:isElectro
 | `installUpdate()` | fire | R->M | |
 | `checkForUpdates()` | fire | R->M | |
 | `getVersion()` | invoke | R->M | Returns `Promise<string>` |
+| `isSandboxed()` | invoke | R->M | Returns `Promise<boolean>`. Optional |
+| `setLanguage(language)` | fire | R->M | Optional |
+| `getSystemLanguages()` | invoke | R->M | Returns `Promise<readonly string[]>`. Optional |
 | `onWindowFocusChange(cb)` | listen | M->R | |
-| `onDeepLink(cb)` | listen | M->R | |
+| `onDeepLink(cb)` | listen | M->R | Returns cleanup function; older shells return nothing |
 | `onScreenShareSources(cb)` | listen | M->R | |
 | `selectScreenSource(id, audio?)` | fire | R->M | |
+| `getScreenSources()` | invoke | R->M | Optional |
+| `preselectScreenSource(id, audio?, { forceSdr }?)` | invoke | R->M | Optional. Awaited before `getDisplayMedia()` |
+| `getScreenSharePickerMode()` | invoke | R->M | Returns `Promise<'app' \| 'system'>`. Optional |
+| `setScreenShareAudioPreference(audio)` | fire | R->M | Optional |
+| `getSdrCaptureCapability()`, `startSdrCapture(c)`, `configureSdrCapture(id, c)`, `stopSdrCapture(id)` | invoke | R->M | Windows SDR capture. Optional |
+| `onSdrCaptureEnded(cb)` | listen | M->R | Returns cleanup function. Optional |
 | `getSystemAudioCapability(usesAppSource?)` | invoke | R->M | Optional (older builds lack it, and builds before the Linux source ignore the argument). `usesAppSource` is `true` from a web client that opens the Linux system-audio source itself. Returns `Promise<'excluded' \| 'included' \| 'unavailable' \| 'unknown'>`; see "System audio and Veyvox's own playback" |
 | `startSystemAudio()` | invoke | R->M | Optional. Linux: routes every other app's playback into a virtual source. Returns `Promise<{ ok: true, label } \| { ok: false, reason }>`; the renderer opens the device named `label` as a microphone |
 | `stopSystemAudio()` | invoke | R->M | Optional. Unlinks the virtual source; idempotent |
@@ -1226,7 +1291,15 @@ Detection: `typeof window.backspace !== 'undefined'` (see `platform.ts:isElectro
 | `setManualGameBinding(b)` | invoke | R->M | `{ name, process } \| null`: one binding, for web clients that predate the list. Optional likewise |
 | `onActivitiesDetected(cb)` | listen | M->R | List channel; returns cleanup function. Optional in `electron.d.ts`: older desktops lack it |
 | `getCurrentActivities()` | invoke | R->M | Returns `Promise<Activity[]>`. Optional likewise |
-| `syncKeybinds(keybinds)` | fire | R->M | |
+| `listKnownGames()` | invoke | R->M | Returns `Promise<string[]>`. Optional likewise |
+| `getGameIcon(name)` | invoke | R->M | Returns `Promise<{ data, mime } \| null>`. Optional likewise |
+| `getActivitySettings()` / `setActivitySettings(s)` | invoke | R->M | `{ enablePreemption }`. Optional likewise |
+| `getMediaSetupHint()` | invoke | R->M | Returns `Promise<string \| null>`. Optional likewise |
+| `onMediaSetupHint(cb)` | listen | M->R | Returns cleanup function. Optional likewise |
+| `syncKeybinds(keybinds)` | invoke | R->M | Returns `Promise<boolean>`: whether the native hook runs. Older shells send and return nothing |
+| `getKeybindPortalStatus()` | invoke | R->M | Returns `Promise<KeybindPortalStatus \| null>`. Optional |
+| `onKeybindPortalStatus(cb)` | listen | M->R | Returns cleanup function. Optional |
+| `retryKeybindPortal()` | fire | R->M | Optional |
 | `onKeybindAction(cb)` | listen | M->R | Returns cleanup function |
 | `onAccessibilityStatus(cb)` | listen | M->R | Returns cleanup function |
 | `onKeybindHookError(cb)` | listen | M->R | Returns cleanup function |
@@ -1296,7 +1369,7 @@ A separate `minecraft-launcher` entry (official launcher, Prism, MultiMC, GDLaun
 
 ### Remote Sync (`syncDictionary()`)
 
-**Remote URL:** `https://raw.githubusercontent.com/TheZwiss/backspace/main/packages/desktop/resources/games.json`
+**Remote URL:** `https://raw.githubusercontent.com/bernardokcosta/veyvox/master/packages/desktop/resources/games.json`
 
 ```
 Step 1: Determine best local version (cache vs seed, whichever has higher version)
@@ -1312,7 +1385,7 @@ Step 3: If remote version > local version → atomic write to cache, save ETag, 
 
 **Atomic file writes** (`atomicWrite()`): Writes to `{path}.tmp` then `fs.renameSync()` into place. Prevents corrupt cache on crash.
 
-**Hot-swap:** the remote update replaces `gameEntries` in memory without resetting `currentGameId` or `currentActivity`. Active detection state survives dictionary updates.
+**Hot-swap:** the remote update replaces `gameEntries` in memory without resetting the detected activities, so detection state survives dictionary updates.
 
 ### Process Polling
 
@@ -1341,7 +1414,9 @@ A running process matches a dictionary entry when any of these hold:
 2. **comm truncation:** the dictionary name is longer than 15 characters, the process name is exactly 15 characters, and the dictionary name starts with it — because the kernel stores `comm` in a 16-byte buffer (`minecraft-launcher` → `minecraft-launc`)
 3. **Command-line pattern:** any of `entry.cmdlinePatterns` appears (case-insensitive) in the space-joined argv
 
-Every running game is reported, up to five (`detectActivitiesWithInfo`, `MAX_DETECTED_GAMES`): dictionary matches in dictionary order — which is also the order shown, the first being the primary activity — then the games the source detectors resolve. A game found twice (several processes, or a store plus the dictionary) is listed once under the dictionary's name: a source match is skipped when its process was already claimed or its name equals (ignoring case and punctuation) one already listed. A launcher (`isLauncherGame`: "launcher" in the name or id, `playing` type) is hidden as soon as a real game runs and shown alone otherwise. Other types (watching, listening, streaming) never hide anything and are never hidden.
+The OBS and Streamlabs entries match only while OBS is streaming (`isObsStreaming`, read from its latest log).
+
+Every running game is reported, up to five (`detectActivitiesWithInfo`, `MAX_DETECTED_GAMES`): the player's manual bindings, which claim their processes, then dictionary matches in dictionary order — which is also the order shown, the first being the primary activity — then the games the source detectors resolve. A game found twice (several processes, or a store plus the dictionary) is listed once under the dictionary's name: a source match is skipped when its process was already claimed or its name equals (ignoring case and punctuation) one already listed. A launcher (`isLauncherGame`: "launcher" in the name or id, `playing` type) is hidden as soon as a real game runs and shown alone otherwise. Other types (watching, listening, streaming) never hide anything and are never hidden.
 
 ### Local Game Sources (Steam, Flatpak, GOG, Heroic, Bottles, Lutris)
 
@@ -1356,12 +1431,12 @@ The dictionary only knows curated titles. Four source detectors extend detection
 
 Properties common to all sources:
 
-- **Priority:** dictionary first (curated names and types win), then sources in order — a Steam install of a dictionary-listed game reports the dictionary entry.
+- **Priority:** manual bindings, then the dictionary (curated names and types win), then sources in order — a Steam install of a dictionary-listed game reports the dictionary entry.
 - **Caching:** each provider's index caches for 60 seconds, so the 15s poll reuses it and installs/uninstalls show up within a minute.
 - **Roots:** Steam roots are realpath-deduplicated across `~/.steam/steam`, the native data dir, the Flatpak sandbox and the snap layout; Flatpak covers user and system installs.
 - **Linux-first:** the sources light up where the metadata exists (Linux). On Windows/macOS detection is dictionary-only.
 
-Detection flows through `detectActivitiesWithInfo` (`detectActivity` returns its first game for older callers): the dictionary is consulted first, then the source detectors above (in registration order) for anything installed but not curated. The state machine semantics are unchanged:
+Detection flows through `detectActivitiesWithInfo` (`detectActivity` returns its first game for older callers): manual bindings come first, then the dictionary, then the source detectors above (in registration order) for anything installed but not curated. The state machine semantics are unchanged:
 
 4. **Game detected (new or changed):** Build the `Activity` with `timestamps.start = Date.now()` and refresh the effective activities. Every game keeps its own start time while it runs (`nextScanActivities` returns the previous object for a game still running)
 5. **Same game still running:** No-op (no IPC sent)
@@ -1378,14 +1453,19 @@ interface Activity {
   state?: string;     // from IPC pushes (menu / spectating state)
   timestamps?: { start?: number; end?: number };  // absolute ms; end enables the web countdown
   assets?: { largeImage?: string; largeText?: string; smallImage?: string; smallText?: string };
+  playback?: { positionMs: number; durationMs?: number };  // media only; independent of either device's clock
 }
 ```
 
+### Playing media (`mediaDetector/`)
+
+`startMediaDetection()` follows the media session of the OS (macOS, Windows SMTC, Linux MPRIS) and yields one `listening` or `watching` activity while something plays. `buildEffectiveActivities()` in `main.ts` appends it to the detected games and drops scanned entries of those two types, so a player that is merely open is not an activity. The IPC channels carry this combined list.
+
 ### Lifecycle
 
-- **Start:** `startActivityDetection(callback)` — called from `app.whenReady()`, followed by `startRichPresenceIpcServer({ onActivity: applyIpcActivity })`
-- **Stop:** `stopActivityDetection()` + `stopRichPresenceIpcServer()` — called from `before-quit`
-- **Query:** `getCurrentActivity()` — exposed via `get-current-activity` IPC handle; returns the effective activity (IPC push ?? scan)
+- **Start:** `startActivityDetection(callback)` — called from `app.whenReady()`, followed by `startMediaDetection()` and `startRichPresenceIpcServer({ onActivity: applyIpcActivity })`
+- **Stop:** `stopActivityDetection()` + `stopRichPresenceIpcServer()` + `stopMediaDetection()` — called from `before-quit`
+- **Query:** `get-current-activities` returns the combined list, `get-current-activity` its first entry
 - **Overlay:** `applyIpcActivity(push | null)` — applies an IPC push immediately (map switches are visible within a second, not on the next poll); a null push falls back to the scan-detected game
 
 ---
@@ -1403,7 +1483,7 @@ interface Activity {
 
 ### Sockets and coexistence
 
-- All ten protocol socket slots are bound, one `net.Server` per path, across `XDG_RUNTIME_DIR` and the TMPDIR chain; sockets are `chmod 600`
+- All ten protocol socket slots are bound, one `net.Server` per path, across `XDG_RUNTIME_DIR` and the TMPDIR chain (named pipes on Windows); sockets are `chmod 600`
 - Slots answering a probe belong to a live server (usually the first-party desktop client) and are left untouched; socket files left by crashed servers are probed (`ECONNREFUSED`) and reclaimed; non-socket files are never deleted
 - With that client already running, a connecting game may land in either server — the same behavior as running two copies of it
 
@@ -1433,7 +1513,7 @@ interface. An X11 hook cannot observe input to other native Wayland clients.
 ### Wayland portal
 
 `globalShortcutsPortal.ts` uses a dedicated session-bus connection, registers the
-desktop-file identity `io.github.TheZwiss.backspace` through the host Registry
+desktop-file identity `io.github.bernardokcosta.backspacefork` through the host Registry
 when outside Flatpak, and creates a GlobalShortcuts session. Older portals
 without the optional Registry remain supported. Flatpak supplies its own identity;
 no additional bus permissions or unrestricted input-device access are requested.
@@ -1485,7 +1565,7 @@ helper executable. Its optional obsolete `usocket` native addon is excluded (no
 file-descriptor transfer is needed), and `xml2js` is overridden to a patched
 version. The normal filesystem session socket works through Node's built-in net
 transport; legacy abstract sockets requiring the optional addon report the portal
-as unavailable. Regenerate Flatpak's offline sources after lockfile changes.
+as unavailable.
 
 ### Native Keycode to DOM Code Mapping
 
@@ -1499,7 +1579,7 @@ uIOhook reports hardware scan codes. The web UI stores keybinds as djb2 hashes o
 | Digits | 0-9 (keycodes 2-11) |
 | Function keys | F1-F24 (keycodes 59-107) |
 | Modifiers | ControlLeft/Right, AltLeft/Right, ShiftLeft/Right, MetaLeft/Right |
-| Special | Veyvox, Tab, Enter, CapsLock, Escape, Space |
+| Special | Backspace, Tab, Enter, CapsLock, Escape, Space |
 | Navigation | PageUp/Down, Home, End, Arrows, Insert, Delete |
 | Punctuation | Semicolon, Equal, Comma, Minus, Period, Slash, Backquote, Brackets, Backslash, Quote |
 | Numpad | Numpad0-9, NumpadMultiply/Add/Subtract/Decimal/Divide |
@@ -1550,6 +1630,7 @@ interface KeybindConfig {
    - Releases any active actions whose binding was removed
    - Auto-starts uIOhook if keybinds exist and hook not running
    - Auto-stops uIOhook if keybinds list becomes empty
+   - On Wayland none of this applies: it only sends the portal status again
 
 2. **`start()`** — registers uIOhook event listeners and calls `uIOhook.start()`
    - On macOS: checks `systemPreferences.isTrustedAccessibilityClient(true)` first (the `true` parameter triggers the OS permission prompt)
@@ -1631,36 +1712,36 @@ interface Keybind {
 
 Three parallel systems:
 
-**1. PTT Lifecycle** — When `pushToTalk` keybind exists and user is in voice: activates PTT mode (`pttActive: true`), force-mutes the user. Deactivates when keybind removed or user leaves voice.
+**1. PTT Lifecycle** — When `pushToTalk` keybind exists and user is in voice: activates PTT mode (`pttActive: true`), force-mutes the user. Not in the space's AFK channel. Deactivates when keybind removed or user leaves voice. On Wayland the portal's `pushToTalk` assignment decides instead of the stored keybind.
 
-**2. Electron IPC Bridge** — Active when `isElectron()` and keybinds exist:
-- Syncs keybind config to main process via `syncKeybinds()`
-- Subscribes to `onKeybindAction()` for matched events from uIOhook
-- Cleanup on unmount
+**2. Electron IPC Bridge** — Active when `isElectron()`:
+- Syncs keybind config to main process via `syncKeybinds()`, an empty list included
+- Subscribes to `onKeybindAction()` for matched events from uIOhook or the portal
+- On unmount, syncs an empty list and unsubscribes
 
-**3. Web Fallback** — Always active (both web and Electron):
+**3. Web Fallback** — Active on web and Electron while keybinds exist, except on Wayland (a portal status is present):
 - Capture-phase `keydown`/`keyup`/`mousedown`/`mouseup` listeners on `window`
 - Converts `KeyboardEvent.code` to djb2 hash via inline `browserCodeToUiohook()`
 - Same evaluation logic as KeybindManager (track pressed keys, match keybinds, detect releases)
 - **Input suppression:** Skips single character keys (no modifiers) when an input/textarea/contentEditable is focused
 - **Mouse button mapping:** Browser button index -> uIOhook: `{ 1: 3, 3: 4, 4: 5 }` (middle, back, forward)
 
-**Deduplication:** `dispatchKeybindAction()` uses a 100ms cooldown per `actionId:pressed` pair to prevent double-firing when both the native hook and web fallback trigger simultaneously (common when the Electron window is focused).
+**Deduplication:** `dispatchKeybindAction()` uses a 100ms cooldown per `actionId:pressed` pair to prevent double-firing when both the native hook and web fallback trigger simultaneously (common when the Electron window is focused). Portal events bypass it.
 
 ### Action Dispatch (`dispatchKeybindAction()`)
 
-Only dispatches when user is in a voice channel (`currentVoiceChannelId` exists).
+Only dispatches when user is in a voice channel (`currentVoiceChannelId` exists). Presses are ignored while focus is inside `[data-keybind-capture]` (the shortcut recorder); releases still run.
 
 Checks space mute/deafen enforcement state before dispatching mute/deafen actions (see `voice.md` for voice moderation details).
 
 | Action | Trigger | Behavior |
 |--------|---------|----------|
-| `toggleMute` | `pressed: true` | `handleMuteAction()` (respects space enforcement) |
-| `toggleDeafen` | `pressed: true` | `handleDeafenAction()` |
+| `toggleMute` | `pressed: true` | `toggleMuteFromControl()` (respects space enforcement) |
+| `toggleDeafen` | `pressed: true` | `toggleDeafenFromControl()` |
 | `toggleCamera` | `pressed: true` | `handleCameraAction()` |
 | `toggleScreenShare` | `pressed: true` | `handleScreenShareAction()` |
 | `disconnect` | `pressed: true` | `handleDisconnectAction()` |
-| `pushToTalk` | `pressed: true/false` | `setMuted(!pressed)` + `broadcastVoiceStatus()` |
+| `pushToTalk` | `pressed: true/false` | `setMuted(!pressed)` + `broadcastVoiceStatus()`; ignored in the AFK channel |
 
 Toggle actions only fire on `pressed: true`. Push-to-talk fires on both press (unmute) and release (mute).
 
@@ -1672,9 +1753,11 @@ Toggle actions only fire on `pressed: true`. Push-to-talk fires on both press (u
 
 ```yaml
 appId: io.github.bernardokcosta.backspacefork
-productName: Backspace Fork
-artifactName: "${productName}-${version}-${os}-${arch}.${ext}"
-output: dist-electron
+productName: Veyvox
+executableName: Backspace Fork
+artifactName: "Veyvox-${version}-${os}-${arch}.${ext}"
+directories:
+  output: dist-electron
 ```
 
 ### Build Targets
@@ -1691,13 +1774,13 @@ output: dist-electron
 |---------|-------------|
 | `pnpm build` | TypeScript compile + electron-builder (current platform) |
 | `pnpm build:all` | Cross-platform: `--mac --win --linux --arm64 --x64` |
-| `pnpm dev` | Compile TypeScript + launch Electron (with icon setup) |
+| `pnpm dev` | Compile TypeScript + launch Electron |
 
 ### Native Module Handling
 
 **Dependency:** `uiohook-napi` (native N-API addon for global input hooks)
 
-**Rebuild:** `electron-rebuild -f -w uiohook-napi` runs on `postinstall` to compile for the build machine's Electron ABI. `uiohook-napi` is the only native module this rebuild touches, and it is the only one in the desktop dependency tree. `better-sqlite3` belongs to `packages/server` and never enters the packaged app, so an Electron ABI mismatch cannot reach it.
+**Rebuild:** `electron-rebuild -f -w uiohook-napi` runs on `postinstall` to compile for the build machine's Electron ABI. `uiohook-napi` is the only native module this rebuild touches. The two others ship prebuilt: the optional `@vencord/venmic` (Linux) and the Windows SDR addon, copied through `extraResources`. `better-sqlite3` belongs to `packages/server` and never enters the packaged app, so an Electron ABI mismatch cannot reach it.
 
 `@electron/rebuild` 4 is ESM-only and requires Node >=22.12.0. The repository's stricter supported ranges now follow jsdom 31: `^22.22.2 || ^24.15.0 || >=26.0.0`; CI/`.nvmrc`/Docker remain Node 24. Historically the rebuild CLI was measured on 20.19.5, but that does not make Node 20 supported. The `postinstall` still ends in `|| node -e "console.warn(...)"`, so a rebuild failure warns rather than breaking server/web installation. Packaging retains `prebuilds/` and `npmRebuild: false`.
 
@@ -1718,17 +1801,17 @@ output: dist-electron
 
 **Problem:** `electron-rebuild` (postinstall) compiles `uiohook-napi` for the BUILD machine (e.g., macOS arm64), placing the binary in `build/Release/`. The `node-gyp-build` loader checks `build/Release/` BEFORE `prebuilds/{platform}/`. Without cleanup, cross-platform builds (e.g., building Windows packages on macOS) would ship the macOS binary, causing immediate crashes on the target platform.
 
-**Solution (two steps):**
+**Solution:** electron-builder allows one `afterPack` hook, so this file runs five jobs, in this order:
 
-1. **Remove host-compiled artifacts:** Deletes `build/`, `build.bak/`, and `bin/` directories from the unpacked `uiohook-napi` in the output.
+1. **Native module cleanup:** deletes `build/`, `build.bak/` and `bin/` from the unpacked `uiohook-napi`, and the `prebuilds/{platform}-{arch}/` directories of other platforms (~1-2MB per build).
+2. **SDR payload check (Windows only):** `verify-sdr-capture-package.mjs`, see "Windows SDR capture".
+3. **Helper names (macOS only):** aligns the helper bundles with the retained `CFBundleName`.
+4. **Electron fuses:** see [desktop-security.md](desktop-security.md).
+5. **Ad-hoc sign (macOS only):** delegates to `scripts/macSign.js`. Must run last: signing seals the bundle, so it has to follow every file mutation above.
 
-2. **Strip foreign prebuilts:** Removes `prebuilds/{platform}-{arch}/` directories for platforms other than the build target. Saves ~1-2MB per build.
+**Path resolution:** On macOS, resources live inside `{productFilename}.app/Contents/Resources/`; on Windows/Linux, under `resources/`. The hook resolves the correct path via `context.electronPlatformName`.
 
-**Path resolution:** On macOS, resources live inside `{productName}.app/Contents/Resources/`; on Windows/Linux, under `resources/`. The hook resolves the correct path via `context.electronPlatformName`.
-
-**WARNING:** Removing or disabling this hook will cause Windows and Linux builds to crash on launch. This is documented in project memory as a critical constraint.
-
-3. **Ad-hoc sign (macOS only):** Delegates to `scripts/macSign.js`. Must run last — signing seals the bundle, so it has to follow every file mutation, including the deletions above.
+**WARNING:** Removing or disabling this hook will cause Windows and Linux builds to crash on launch.
 
 ### macOS Ad-hoc Signing (CRITICAL)
 
@@ -1752,33 +1835,23 @@ The result is not merely unsigned, it is **invalid** — `codesign --verify` rep
 
 ### Icon Generation
 
-All desktop and web brand assets are generated by `scripts/gen-icons.mjs` from sources in `assets/brand/`. Run via `pnpm gen-icons` after artwork changes; commit the diff. The generator uses `sharp` (SVG → PNG via librsvg), `png-to-ico` (multi-size `.ico`), and `png2icons` (`.icns`). Output is byte-stable for a given lockfile.
-
-The split is by surface, not file type: UI surfaces (favicons, tray icons, the in-app sidebar tile) stay a flat two-colour mark; the app-icon family (every output where the OS shows this app as one launchable icon: dock, taskbar, Start menu, Alt-Tab, PWA install, iOS home screen, the maskable Android icon) is a dimensional squircle badge on a `#2a2740`-to-`#12101d` plum gradient, with drop shadow, inner shadow and a soft-light stroke overlay, and a white-to-`#7c6cf6` gradient glyph.
+Desktop, web and Android brand assets are generated by `scripts/gen-icons.mjs` from two supplied PNG masters in `assets/brand/`. Run `pnpm gen-icons` after artwork changes and commit the diff. The generator uses `sharp`, `png-to-ico` (multi-size `.ico`) and `png2icons` (`.icns`), and never writes to the masters. Output is byte-stable for a given lockfile.
 
 **Sources:**
-- `app-icon.svg`: the dimensional squircle badge (plum gradient, filters, stroke overlay) plus the gradient glyph, at a 256 viewBox. Every app-icon output above 32 px renders straight from this vector, at target size, with no raster intermediate or post-render masking.
-- `app-icon-small.svg`: the same dimensional badge geometry with a bolder, simplified mark. Drives app-icon outputs at 16 and 32 px, where the standard mark's inset strokes and shadow read as noise.
-- `mark-icon.svg`: the bare gradient glyph alone, transparent, no badge. Drives the PWA maskable icon's inner mark (composited over a full-bleed plum-gradient canvas, mark at 60% of canvas height) and the social preview.
-- `mark-small.svg`: a bolder small-size variant of the flat glyph. Drives the web favicons (16/32, transparent, glyph fills the box) and the colour tray icons (Windows `.ico`, Linux PNG).
-- `mark-mono-light.svg`: the flat white glyph, for rendering on a lavender ground. Drives `packages/web/public/icons/logo-mark.svg` (byte copy), which paints the sidebar's lavender home tile.
-- `mark-tray.svg`: template artwork tuned for 22px. Drives the macOS menu-bar template tray icon (alpha + black; OS recolours). `mark-mono-dark.svg` has no pipeline output today.
+- `veyvox-app-icon.png`: the boxed app tile, with its black outer corners made transparent. Drives the outputs where the OS shows one launchable icon: `packages/desktop/build/` (`icons/`, `icon.ico`, `icon.png`, `icon.icns`), and `icon-192.png`, `icon-512.png`, `logo.png` and `apple-touch-icon.png` on the web. The macOS files keep the artwork at 824/1024 of the canvas; the Apple touch icon is opaque.
+- `veyvox-symbol.png`: the standalone V, cropped to its alpha bounds. Drives the lavender (`#7c6cf6`) favicons and Windows/Linux tray icons, the black macOS tray template, the white `logo-mark.png`, the coloured `symbol.png`, the maskable icon (mark over a `#2a2740`-to-`#12101d` gradient) and the Android launcher drawables.
 
-`mark.svg` (the flat-lavender standalone glyph, for dark UI-surface grounds) is not read by this script.
+In development on macOS, `main.ts` sets the Dock icon from `build/icon.png` at runtime; packaged builds carry theirs in the bundle.
 
-`apple-touch-icon.png` composites the app icon full-bleed over an opaque copy of its own plum gradient (`#2a2740` to `#12101d`, matching `app-icon.svg`'s squircle) so no pixel is transparent. iOS otherwise paints transparent corners black.
-
-The `dev` script copies the committed `build/icon.icns` into Electron's bundled `Resources/electron.icns` so the macOS dev dock shows the Veyvox mark instead of the default Electron logo. This dev-only patch is independent of how `.icns` is generated.
-
-See `scripts/gen-icons.README.md` for the regeneration workflow and version-bump caveat (sharp / png-to-ico / png2icons upgrades change encoder output, requiring a follow-up regen+commit).
+See `scripts/gen-icons.README.md` for the full output matrix, the cleanup rules and the version-bump caveat (sharp / png-to-ico / png2icons upgrades change encoder output, requiring a follow-up regen+commit).
 
 ### Auto-Update Publishing
 
 ```yaml
 publish:
   - provider: github
-    owner: TheZwiss
-    repo: backspace
+    owner: bernardokcosta
+    repo: veyvox
 ```
 
 GitHub releases are the update source. The `electron-updater` library handles checking, downloading, and applying updates.
@@ -1789,19 +1862,19 @@ GitHub releases are the update source. The `electron-updater` library handles ch
 
 ### userData Folder Location
 
-The runtime userData folder is named `Backspace` on every platform:
+The runtime userData folder is named `Backspace Fork` on every platform:
 
 | Platform | Path |
 |---|---|
-| macOS | `~/Library/Application Support/Backspace/` |
-| Linux | `~/.config/Backspace/` |
-| Windows | `%APPDATA%\Backspace\` |
+| macOS | `~/Library/Application Support/Backspace Fork/` |
+| Linux | `~/.config/Backspace Fork/` |
+| Windows | `%APPDATA%\Backspace Fork\` |
 
-Electron's default `app.getName()` reads `package.json`'s `name`, which in this monorepo is `@backspace/desktop` — that would land userData under a nested `@backspace/desktop/` folder. To prevent the monorepo's internal package name from leaking into a user-facing filesystem path, `main.ts` calls `app.setName('Backspace')` at module load, before any `app.getPath('userData')` consumer runs. electron-builder's `productName: Backspace` only renames the bundle metadata (`Backspace.app`, executable, installer, app menu) — it does not affect runtime userData.
+The packaged `package.json` is named `@backspace/desktop`, which Electron would turn into a nested folder. `initializeUserData()` (`userDataMigration.ts`) calls `app.setName('Backspace Fork')` before any `app.getPath('userData')` consumer runs. The public product name (`productName: Veyvox`) does not affect it: the folder also holds the identity encrypted data depends on.
 
 ### One-Time Migration
 
-Earlier builds wrote to `<appData>/@backspace/desktop/`. On first launch after the rename, `migrateUserData()` (in `userDataMigration.ts`) atomically moves that folder to `<appData>/Backspace/` and removes the now-empty `@backspace/` parent. The migration is conservative: if the new folder already exists and is non-empty, it skips the move rather than clobbering existing state. Failures are logged, not thrown — a failed migration leaves the user with a fresh-install state, which is degraded but not broken.
+Older builds wrote to `<appData>/@backspace/desktop/`. When that folder exists and `<appData>/Backspace Fork/` is missing or empty, `migrateUserData()` moves it there and removes the empty `@backspace/` parent. A populated `Backspace Fork` folder wins and nothing is merged. Across devices the profile is copied to a staging folder, promoted once complete, and the original is kept. A failure ends the start with `app.exit(1)` instead of opening an empty profile.
 
 ### Files
 
@@ -1813,6 +1886,9 @@ Earlier builds wrote to `<appData>/@backspace/desktop/`. On first launch after t
 | `update-state.json` | `{ dismissedVersion }` | The update version the user waved away. Belongs to the app, not to an instance |
 | `games-cache.json` | `VersionedDictionary` | Cached remote game dictionary |
 | `games-cache-etag.txt` | ETag string | For conditional HTTP requests |
+| `language.json` | `{ language }` | Language mode, so native text is right before the renderer loads |
+| `global-shortcuts.json` | `{ registered: true }` | Wayland shortcuts were registered once |
+| `activity-settings.json` | `{ enablePreemption }` | Activity settings |
 
 ---
 
@@ -1820,26 +1896,32 @@ Earlier builds wrote to `<appData>/@backspace/desktop/`. On first launch after t
 
 ### Startup Sequence (`app.whenReady()`)
 
-1. Set application menu (platform-specific)
+1. Set the Edit-only application menu (Windows/Linux)
 2. Clear service worker cache + HTTP cache
 3. Register `setDisplayMediaRequestHandler` for screen share
-4. Register all IPC handlers
-5. Create main window (with state restoration)
+4. `registerIpcHandlers()`
+5. `setOnQuitRequested(requestQuit)`, so recovery's Quit button uses the same `isQuitting + app.quit()` pattern as the tray
+6. Create main window (with state restoration)
    - After the BrowserWindow is constructed, `setMainWindow(mainWindow)` and `attachRecoveryHandlers(mainWindow)` are called. The `closed` event handler calls `setMainWindow(null)`.
-6. Create tray icon
-7. Resolve the update capability, then initialize the auto-updater (10s delayed
-   first check). An `external` capability, including Flatpak, records that state
-   without loading `electron-updater`.
+7. Create tray icon and set the About panel
 8. Wire recovery store subscriber (rebuilds tray + macOS menu on every state change; pushes `recovery-state-changed` to renderer when in recovery mode)
-9. `setOnQuitRequested(requestQuit)` so recovery's Quit button uses the same `isQuitting + app.quit()` pattern as the tray
-10. Start activity detection (immediate first poll, 15s interval, background
-    remote sync). Flatpak uses the same platform-dependent behavior as global
+9. Register the language IPC; labels are refreshed on window focus and system resume
+10. Resolve the update capability, then initialize the auto-updater (10s delayed
+    first check). An `external` capability, including Flatpak, records that state
+    without loading `electron-updater`.
+11. Start activity detection (immediate first poll, 15s interval, background
+    remote sync), media detection and the rich presence server, and register
+    their IPC. Flatpak uses the same platform-dependent behavior as global
     keybinds instead of applying a contradictory package-wide disable.
-11. Linux/AppImage path-refresh: re-apply autostart entry if `$APPIMAGE` path changed (conditional; no-op on Windows/macOS)
-12. Check for deep link in launch args
+12. Linux: refresh the owned autostart entry when its path is stale (see Startup Re-Apply)
+13. Start the `prevent-app-suspension` blocker and `keepWindowsProcessPriority`
+14. Check for deep link in launch args
 
 ### Shutdown Sequence (`before-quit`)
 
-1. Set `isQuitting = true` (allows window close to proceed)
-2. Stop activity detection (clear interval, null callback)
-3. Stop keybind manager (release active actions, stop uIOhook)
+1. Release the suspension blocker and stop raising process priority
+2. Unlink the Linux system-audio source and end SDR capture
+3. Set `isQuitting = true` (allows window close to proceed)
+4. Stop activity detection, the rich presence server and media detection
+5. Stop keybind manager (release active actions, stop uIOhook or the portal session)
+6. Send the renderer empty activity events

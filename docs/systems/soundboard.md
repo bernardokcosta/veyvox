@@ -4,13 +4,12 @@ Upload refusals use the common remaining-wait contract (`retryAfter`,
 `Retry-After`, optional `rateLimitScope: resource`); quotas stay unchanged.
 The HTTP coarse guard is independent of authenticated upload/play budgets.
 
-Shared clips belong to the space's hosting instance, not to the uploader's home.
-The client uses that instance's API/token and row ids for every request. No S2S
-relay is needed: space voice users already connect directly to their host.
+Shared clips belong to the space. The client uses the selected server's API,
+token and row ids for every request.
 
 ## Storage and media
 
-Migration `0032_soundboard` creates `soundboard_settings` (one row per space;
+Migration `0041_dark_mulholland_black` creates `soundboard_settings` (one row per space;
 absent rows read the shared defaults) and `soundboard_sounds` (indexed by space).
 Settings: enabled, member uploads, duration cap in seconds, and collection
 capacity. Defaults: enabled, members may upload, 30 seconds, 100 sounds.
@@ -102,8 +101,8 @@ and monotonic request generations reject late replies after reset/refetch.
 `soundboard_play {channelId, spaceId, sound}` goes only to the voice-owning open
 socket of each current room participant who remains a member with VIEW_CHANNEL
 and is not deafened. No other tabs, rooms or disconnected sockets receive it.
-Clients additionally check the event origin, current channel and LiveKit
-connection, fetch a bounded file from that origin and decode it locally.
+Clients additionally check the current channel, its space and the LiveKit
+connection, fetch a bounded file from the serving origin and decode it locally.
 Playback goes to AudioManager's master bus, respecting the selected output
 device, compressor and output volume, never to the microphone or a new LiveKit
 track. One clip plays locally at a time; a new clip replaces the previous one.
@@ -122,12 +121,12 @@ responsive modal/sheet. Search, private preview, upload/crop, deletion confirmat
 and per-clip shortcut capture share the same catalog. Space Settings > Soundboard
 is a lazy-loaded management panel, accessible only with MANAGE_SPACE.
 Existing matte/glass/input tokens are reused; the mobile control row wraps.
-All new copy/error codes ship in en, pt-BR, de, ru and zh catalogs.
+All copy and error codes ship in every locale catalog.
 
 Shortcuts are device-local preferences keyed by account, origin, space and sound,
 never shared with other members. They match physical keys and exact modifiers,
 ignore repeated/composing events, text inputs and dialog focus, and require an
 active authorized space voice session. Duplicate shortcuts within the current
-space and conflicts with voice controls are refused. Veyvox/Delete clear a
+space and conflicts with voice controls are refused. Backspace/Delete clear a
 binding. They work **only while the app is focused**, including Electron; no
 background OS shortcut registration is added. DM calls have no space soundboard.

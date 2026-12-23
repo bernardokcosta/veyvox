@@ -195,7 +195,7 @@ function addAssetItem(packId: string, assetId: string, name: string) {
 }
 
 /**
- * Personal albums and one album per space (docs/systems/stickers.md). A member's
+ * Personal albums and one album per space (docs/systems/api.md). A member's
  * private albums, the albums of the spaces they belong to, and their own
  * sticker collection, in one answer. Store packs live elsewhere
  * (`routes/stickerStore.ts`) and never appear here.

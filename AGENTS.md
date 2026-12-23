@@ -21,11 +21,12 @@ pnpm lint                     # eslint flat config, --max-warnings 0
 pnpm lint:prune               # run after FIXING a suppressed violation (see below)
 
 pnpm -r test                                          # all suites, including disposable native/upgrade e2e
+pnpm test:tooling                                     # scripts/flatpak/desktop-packaging tests; not in pnpm -r test, CI runs both
 pnpm --filter @veyvox/server test -- <file|pattern>  # single server test
 pnpm --filter @veyvox/web test -- <file|pattern>     # single web test
 ```
 
-CI (`ci.yml`) gates PRs on: build+test (Node 24), lint, native capture checks, and an amd64 container-image build. The declared Node ranges match jsdom 31; they are not a claim of separate Node 22/26 CI legs.
+CI (`ci.yml`) gates PRs on: build+test (Node 24), lint, native capture checks, the Android APK build and emulator run (`mobile-android.yml`), and an amd64 container-image build with a smoke test and Trivy gate. `security.yml` and CodeQL are separate required checks. The declared Node ranges match jsdom 31; they are not a claim of separate Node 22/26 CI legs.
 
 ## Gotchas (read before touching code)
 
@@ -35,7 +36,7 @@ CI (`ci.yml`) gates PRs on: build+test (Node 24), lint, native capture checks, a
 - **`pnpm lint` failure about stale suppressions is the point.** Pre-existing violations are counted in `eslint-suppressions.json`. If you fixed one, the run errors — run `pnpm lint:prune` and commit the smaller file. Never hand-edit suppressions to silence a new violation.
 - **Dockerfile copies paths one by one.** A build script that reads a new top-level path passes lint/typecheck/tests and still breaks the image. Add the `COPY` line; CI's `build-image` job catches misses.
 - **Desktop native module warns and continues.** `pnpm install` rebuilding `uiohook-napi` needs a C++ toolchain (`make`, `g++`, `python3`); without it install warns and skips — server/web/Docker are unaffected. Only install the toolchain for desktop work.
-- **`data/` (backspace.db + uploads/ + backups/) is runtime state**, mounted at `/app/data` in the container. Never commit it, never delete it to "reset" someone else's instance.
+- **`data/` (backspace.db + uploads/ + backups/ + games/ + diagnostics/) is runtime state**, mounted at `/app/data` in the container. Never commit it, never delete it to "reset" someone else's instance.
 - **DB migrations run automatically at boot with a pre-migration snapshot.** Workflow: edit `packages/server/src/db/schema.ts` → `pnpm --filter @veyvox/server db:generate` → commit both. Never hand-edit `packages/server/drizzle/*.sql`.
 
 ## Layout
@@ -43,10 +44,12 @@ CI (`ci.yml`) gates PRs on: build+test (Node 24), lint, native capture checks, a
 ```
 packages/shared/  — types, permissions, constants, activities, errors (compiled first)
 packages/server/  — Fastify 5 API + WS; entry src/index.ts, env src/config.ts,
-                    schema src/db/schema.ts, migrations drizzle/, routes src/routes/, realtime src/ws/
+                    schema src/db/schema.ts, migrations drizzle/, routes src/routes/, realtime src/ws/,
+                    game plugin host src/games/
 packages/web/     — React 19 + Vite + Tailwind 3 + Zustand 5 SPA (served by server in prod)
 packages/desktop/ — Electron 45 wrapper (main, preload, keybinds); packaged by release.yml (electron-builder matrix, all OSes)
-scripts/          — one-off Node tooling (bump-version, check-i18n, gen-icons); NOT workspace packages
+packages/mobile/  — Android WebView shell (Java in android/, built by scripts/build-android.mjs)
+scripts/          — one-off Node tooling (bump-version, check-i18n, gen-icons, load/); NOT workspace packages
 ```
 
 ## Rules
@@ -61,4 +64,4 @@ scripts/          — one-off Node tooling (bump-version, check-i18n, gen-icons)
 
 ## Subsystem specs
 
-One file per subsystem under `docs/systems/` — **read the one you touch before changing it**: `database`, `api`, `websocket`, `federation`, `client-federation`, `permissions`, `voice`, `auth`, `bots`, `webhooks`, `dm-system`, `push`, `spaces`, `social`, `sounds`, `soundboard`, `admin`, `uploads`, `embeds`, `search`, `desktop`, `desktop-security`, `mobile-ui`, `message-list`, `design-system`, `localization`, `telemetry`, `directory`, `project-hub`, `deployment`, `security-scanning`, `web-security` (all `.md`).
+One file per subsystem under `docs/systems/` — **read the one you touch before changing it**: `database`, `api`, `websocket`, `federation`, `client-federation`, `permissions`, `voice`, `auth`, `bots`, `webhooks`, `dm-system`, `push`, `spaces`, `social`, `sounds`, `soundboard`, `games-platform`, `activity-presence`, `admin`, `uploads`, `embeds`, `search`, `desktop`, `desktop-security`, `mobile-ui`, `mobile-native`, `message-list`, `design-system`, `localization`, `telemetry`, `diagnostics`, `directory`, `project-hub`, `deployment`, `security-scanning`, `web-security` (all `.md`).

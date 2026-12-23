@@ -1,9 +1,7 @@
 # DM System
 
 The server stores one native conversation, addressed by `DmChannel.id`. Its
-participants, authors and owners use existing local `User.id` values. The database
-retirement and DM REST conversion are implemented; the wider WS/client conversion
-is still in progress in this worktree and must pass acceptance before release.
+participants, authors and owners use existing local `User.id` values.
 
 ## Sources and storage
 
@@ -18,7 +16,8 @@ is still in progress in this worktree and must pass acceptance before release.
 - `utils/userDeletion.ts`, `utils/storageJanitor.ts`: tombstones and deferred GC.
 - `packages/shared/src/dmSystemEvents.ts`: system content definition/parser.
 
-Tables: `dm_channels`, `dm_members`, `dm_messages`, `dm_reactions`, `read_states`,
+Tables: `dm_channels`, `dm_members`, `dm_messages`, `dm_reactions`,
+`dm_pinned_messages`, `dm_pin_notices`, `sidebar_dms`, `read_states`,
 `attachments`, `embeds`, and pending bot `interactions` references.
 
 ## Local pair identity

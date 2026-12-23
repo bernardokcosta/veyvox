@@ -3,100 +3,6 @@
 Base: `/api`. Auth via `Authorization: Bearer <jwt>`. All responses JSON.
 Source files: `packages/server/src/routes/*.ts`
 
-## Native voice game (Juno)
-
-GET/POST `/channels/:channelId/juno` return a private `JunoSnapshot`. They require
-an authenticated human member with VIEW_CHANNEL + CONNECT and a live voice-owning
-socket in that space channel. Commands are `create`, `join`, `leave`, `start`,
-`rematch`, `draw`, `pass`, `play`, `announce`, `addBot`, `removeBot` (`botId` required),
-`report` (`targetUserId`, `opportunityId` required), `options` (`specials`/`stacking`
-booleans or `mode: 'single'|'duo'`, at least one, host-only, lobby-only).
-Non-create commands name the table and expected revision (409 `juno_stale`
-on conflict). `leave` is independent of turn: for the same game ID it accepts
-a revision from the caller's current seat through the current table revision.
-This avoids racing fast turns without allowing a delayed request to release a
-new seat. It does not relax authentication, voice, or permission gates.
-No opponent hands or draw order leave
-the server. Five creates and 60 commands/minute/account, plus the existing HTTP
-limit. State GETs have a separate bounded 1000/minute/address route budget for
-live-update fanout and fallback polling; this does not relax POST, account, auth,
-voice or permission gates. Full rules, payloads and lifetime limits: [juno.md](juno.md).
-
-Optional `?memory=1` declares memory support; `intoxicated=1` additionally declares
-Entorpecido support and requires `memory=1`; `pizza=1` requires both preceding
-flags. Independent `?six=1` declares six-seat layout support, `?stacking=1`
-stacking UI support and `?duos=1` duos UI support. Root `supportsMemory`,
-`supportsIntoxicated`, `supportsPizza`, `supportsSix`, `supportsOptions`,
-`supportsStacking` and `supportsDuos` advertise host support. Only exact `1` is valid;
-unknown/duplicate query keys are refused and GET variants share one read budget.
-The lobby freezes 108 classic cards, 109 with memory, 110 with Entorpecido, or
-111 with Pizza Maluca, according to all seated humans' declarations
-(`memoryEnabled`/`intoxicatedEnabled`/`pizzaEnabled`); a stacking round freezes
-`stacking` the same way, and mixed cohorts play classic. Lobby `options`
-choose specials (default on), stacking (default off) and mode (default single);
-`supportsOptions` advertises the command on new hosts. Duos tables cap at four
-seats (`juno_table_full` past that) and freeze 2v2 teams by seating order; a
-duos round freezes only with every seated human declaring duos support.
-Unsupported enhanced-round reads/commands return 409
-`juno_update_required` without a snapshot (existing `leave` is still allowed).
-During `memoryCurse: {id,targetUserId}`, only the victim receives `hand: []`,
-`maskedHand: {id}[]` and null `topCard`, `color`, `drawnCardId`. A blind attempt
-uses ordinary `play/cardId`; no new endpoint/event. `memory_miss` confirms only
-actor/id/actual draw amount, never the attempted card. Ranking URLs are unchanged.
-
-`intoxication: {id,targetUserId}` lasts for the next player's turn. Valid ordinary
-plays have a server-rolled 50% miss: retain cards, draw up to two and pass;
-`lastMove.type: intoxicated_miss` exposes actor/id/actual amount only. Optional
-`misplayedCard` is included solely in the actor's private response, never other
-players' or spectators' views. Wild/+4 plays instead have a 50% chance to select
-one of the three other colors (`intoxicatedColor: true`), with no extra draw-two
-penalty and unchanged +4 legality/effects. No new command, endpoint or WS event.
-Clients may downgrade only the initial GET capability probe from pizza to
-intoxicated, then memory-only (at most two fallbacks), on exact 400 `invalid_body`
-within the same session, remembering support in their existing scoped snapshot;
-mutations are never replayed for compatibility.
-
-Pizza plays use the ordinary `play/cardId` command, retaining active color. Its
-server-owned exchange rolls 1–5 with equal probability for each hand, then clamps
-the removal to the original hand size minus one (minimum zero), always leaving
-at least one. Every removed card independently picks an equally likely other
-player; total receipts can exceed five and incoming cards cannot cascade.
-Public `lastMove.pizzaTransfers` exposes only `{fromUserId,toUserId,amount}`.
-Optional `pizzaResolution: {id,remainingMs}` freezes game actions for five seconds
-and preserves the next full turn/report timers; leave remains possible. Card
-instances carry optional `floured` in own-hand/public-discard projections through
-play/recycling; opponents expose only aggregate `flouredCardCount`. No transferred
-private IDs/indices/faces are returned to other viewers. Last-card pizza victory
-remains immediate without redistribution. See [juno.md](juno.md) for report,
-departure, computer and presentation behavior.
-
-Game people include current sanitized user/nickname data. Optional `scoreboard`
-adds immutable final places/counts/XP and `pending|credited|unranked` status; clients
-never submit awards. GET `/spaces/:spaceId/juno/ranking?limit=25&offset=0` returns
-`JunoRankingPage` (`spaceId`, `limit`, `offset`, `total`, `entries`, `me`). Current
-non-banned, non-deleted human membership is required; voice is not. Limit 1–50,
-offset 0–1,000,000, integers only; unknown fields are refused. Ranks are shared by
-equal total XP before pagination; own summary is returned even off-page. All Juno
-reads are no-store, contain no opponent faces or historical channel details.
-`addBot`/`removeBot` are host-only lobby actions for ephemeral computer opponents,
-not account/voice bots. Optional `supportsBots`/`supportsAnnounce` advertise these
-actions; absent on older hosts. Computer participants carry `computer: 1|2|3|4|5`
-without a user profile. `practice` freezes true for computer rounds: zero XP,
-wins or completed-round increments for everyone. A private computer hand is never
-returned even when its id is used as viewer. `announce` confirms a two-card JUNO
-call on the actor's turn without extending time; existing play.announce still works.
-Optional lastMove.id remains stable across polls for non-replaying visual effects.
-`supportsReports` advertises explicit missed-JUNO reporting. Public
-`reportOpportunities: {id,targetUserId,remainingMs}[]` expose at most one window
-per seated player, never hands/deck. Other seated humans may report out of turn
-before ten seconds elapse; the first valid report draws two (or available cards),
-without moving/extending the turn. Self/spectator/computer reporters and stale/
-duplicate/expired ids are refused. Silence expires without a penalty. Cards gained,
-departure or immediate round completion cancel the window. Reporter identity is
-the authenticated host row, not request data; normal voice/revision/budget gates
-apply. Confirmed report moves add targetUserId and actual amount. Older hosts omit
-the capability and keep their legacy automatic-penalty rule/UI copy.
-
 ## Games Platform (`routes/games.ts`)
 
 Runtime voice-channel game plugin management, multi-room session endpoints, generic ranking, and versioned asset serving. Full architecture and bridge contract: [games-platform.md](games-platform.md).
@@ -128,15 +34,15 @@ GET    /spaces/:spaceId/games/:gameId/ranking    ?limit=25&offset=0 → GameRank
 ```
 GET    /channels/:channelId/games                          → { rooms: GameRoomSummary[] }  (no-store)
 POST   /channels/:channelId/games/:gameId/rooms            body → 201 { roomId, version, snapshot }  (5 creates/min/account, 8 KiB body)
-GET    /channels/:channelId/games/:gameId/rooms/:roomId    → private snapshot (1000/min/address budget, no-store, routed to room's pinned version)
+GET    /channels/:channelId/games/:gameId/rooms/:roomId    → private snapshot (1000/min/account budget, no-store, routed to room's pinned version)
 POST   /channels/:channelId/games/:gameId/rooms/:roomId    body → command result (60 actions/min/account, 8 KiB body, routed to room's pinned version)
 ```
 
-### Versioned Assets & Media (public, immutable for versioned assets)
+### Versioned Assets & Media (public)
 ```
-GET    /games/:gameId/v/:version/assets/*   → static plugin web asset (dedicated `buildGameAssetCsp` header, `X-Frame-Options: SAMEORIGIN`, `Cache-Control: public, max-age=31536000, immutable`)
-GET    /games/:gameId/icon                  → active version's icon (`Cache-Control: public, max-age=3600`)
-GET    /games/:gameId/cover                 → active version's cover (`Cache-Control: public, max-age=3600`)
+GET    /games/:gameId/v/:version/assets/*   → static plugin web asset (dedicated `buildGameAssetCsp` header, `X-Frame-Options: SAMEORIGIN`; HTML is `Cache-Control: no-cache`, everything else `public, max-age=31536000, immutable`)
+GET    /games/:gameId/icon                  → active version's icon (`Cache-Control: no-cache`)
+GET    /games/:gameId/cover                 → active version's cover (`Cache-Control: no-cache`)
 ```
 
 ## Diagnostics
@@ -145,15 +51,10 @@ GET    /games/:gameId/cover                 → active version's cover (`Cache-C
 (16 KiB/request, 12 requests/minute/IP and 256 KiB/minute process-wide). It returns
 204; invalid input/body/budget use 400/413/429. Reports are untrusted and never
 include message content or credentials. `GET /admin/diagnostics` uses the existing
-auth/admin hooks and returns storage/drop/failure statistics only. See
+auth/admin hooks and returns `{ diagnostics }`, storage/drop/failure statistics only. See
 [diagnostics.md](diagnostics.md) for the wire fields, privacy and 5 GB retention.
 
-## Desktop access
-
-Desktop version checks have been removed from HTTP, raw tus and LiveKit token
-routes. Instance info no longer advertises a minimum desktop version, and the
-legacy minimum-version environment setting is ignored. Authentication, account
-validation, permissions and upload ownership checks remain required.
+## Deferred sends
 
 Deferred channel/DM sends have separate receipt-only methods using
 the same existing endpoints: a successful HTTP response acknowledges delivery,
@@ -165,10 +66,6 @@ lost can be repeated (see "Repeating a send").
 ---
 
 ## Rate limiting
-
-The space soundboard REST endpoints, permission gates and account/room budgets
-are documented in [soundboard.md](soundboard.md). The upload accepts only
-validated PCM WAV in base64 JSON, not the chat attachment/tus pipeline.
 
 Soundboard playback preserves its authorization gates but names missing live
 voice ownership, moderation mute and deafen using `soundboard_voice_required`,
@@ -208,7 +105,7 @@ persistence after validation. Reactions share burst 20/refill 5/second across
 add/remove/transports; authorized idempotent no-ops do not spend action capacity.
 Separate coarse gates still bound attempts. Upload creates remain 30/min/account,
 PATCH 1,000/min/account; stickers 30, game icons 10, soundboard uploads 10,
-Juno creates 5/actions 60 and pokes 5 per minute. Soundboard playback retains
+game room creates 5/actions 60 and pokes 5 per minute. Soundboard playback retains
 atomic account+room 1/2s limits. Other protected route overrides retain their
 counts/windows, now per verified account. `DISABLE_RATE_LIMITS=1|true` is an
 explicit test-only bypass, never set in production.
@@ -247,7 +144,7 @@ claim an existing account or grant privileges. When `registrationOpen` is true,
 ignore invitation tokens without consumption. When closed, require an active
 token: account insertion, use-count increment and redemption audit are atomic and
 revalidated under the transaction. Refuse with `invite_required` or `invite_invalid`
-without consuming a slot. The attach-proof endpoint is unregistered (JSON 404).
+without consuming a slot.
 
 **`GET /auth/check-invite`** — public, rate-limited 30/min/IP. Always returns 200; the body discriminates:
 
@@ -298,31 +195,26 @@ preserve historical shared files rather than erasing another holder's bytes.
 IDs must belong to the authenticated account. New folders use `new:*` keys mapped
 to server-generated IDs. Unknown/foreign folders, invalid field types and dangling
 folder references are `validation_failed` before any write. Stale timestamps keep
-the existing last-write-wins response; no foreign-folder import path remains.
+the existing last-write-wins response.
 
-Registry, remote credential and remote identity-deletion endpoints are
-unregistered, not compatibility handlers. No user response carries home identity,
-replication registry or password hashes. Mutuals uses the exact local path id,
-never a query-string identity fallback.
+No user response carries a password hash. Mutuals uses the exact local path id.
 
 ## Spaces (`routes/spaces.ts`) — auth required
 ```
-GET    /spaces                                                                 → { spaces[] }
-POST   /spaces                { name, icon?, description? }                    → { space }   [spaceCreationOpen or admin]
-GET    /spaces/:id                                                             → { space, channels[], members[], roles[] }
-PATCH  /spaces/:id            { name?, icon?, banner?, description?, visibility?, avatarColor?, ownerTitle?, afkChannelId?, afkTimeoutSeconds?, ownerDisplay? } → { space }   [MANAGE_SPACE; ownerTitle, ownerDisplay: owner]
+GET    /spaces                                                                 → Space[]
+POST   /spaces                { name, icon?, banner?, avatarColor?, visibility?, description? } → 201 Space   [spaceCreationOpen or admin]
+GET    /spaces/:id                                                             → Space & { channels[], categories[], members[], roles[], myPermissions }
+PATCH  /spaces/:id            { name?, icon?, banner?, description?, visibility?, avatarColor?, ownerTitle?, afkChannelId?, afkTimeoutSeconds?, ownerDisplay? } → Space   [MANAGE_SPACE; ownerTitle, ownerDisplay: owner]
 DELETE /spaces/:id                                                             → { success }  [owner]
 POST   /spaces/:id/invite                                                      → { inviteCode }  [CREATE_INVITE]
-POST   /spaces/:id/join       { inviteCode }                                   → { space }
-POST   /spaces/join           { inviteCode }                                   → { space }
+POST   /spaces/:id/join       { inviteCode }                                   → Space
+POST   /spaces/join           { inviteCode }                                   → Space
 GET    /spaces/invite/:code/preview                                            → InvitePreview (no auth)
-PATCH  /spaces/:id/transfer-ownership  { newOwnerId }                          → { space }  [owner]
+PATCH  /spaces/:id/transfer-ownership  { newOwnerId }                          → Space  [owner]
 ```
 `POST /spaces/:id/invite` answers every visibility, `request` included (up to 1.9.0 it refused a request space with `403 space_uses_join_requests`). The two join routes never admit anyone to a `request` space: after the code matches they answer `403 user_banned`, `409 already_member`, then, for a request space, `409 join_request_pending` when the caller's request is waiting and otherwise `403 join_request_required` with `details: { spaceId }`, the id for `POST /spaces/:id/request-join`. They read the space's visibility on each call, so a code follows the space when its visibility changes. `InvitePreview` carries `visibility` (absent from an instance up to 1.9.0). See [spaces.md](spaces.md), "Join by Invite Code".
-The legacy `directoryListed` input is ignored; it is absent from all active
-space/ready/accepted-request responses. Retained edits never clear or change
-the stored historical flag. An unknown-only PATCH keeps the existing
-`no_fields_to_update` response. See [directory.md](directory.md).
+Unknown PATCH fields are ignored; a body with nothing else answers
+`400 no_fields_to_update`.
 `ownerTitle` accepts a string or null (reset), only from the authenticated native owner (`request.userId === spaces.owner_id`). Any other caller gets `403 space_owner_only` with no body fields written. Shared `normalizeOwnerTitle` trims strings and rejects blank/invisible values, more than 32 UTF-16 code units (`MAX_OWNER_TITLE_LENGTH`), controls, line/paragraph separators and bidi controls with `400 space_owner_title_invalid` / `details.max`. Blank does not reset. Space responses/ready carry null when unset; ownership transfer clears the title. Servers through 1.10.0 omit/ignore the field.
 
 `ownerDisplay` (`OwnerDisplay` in `packages/shared/src/types.ts`, spaces.md "Owner display") follows the same owner-only rule as `ownerTitle`, in the same request or alone. It is an object with any of `hoisted`, `colorOverridesRoles`, `crown`, `mentionable` (booleans) and `color` (`#rrggbb`, stored lowercase, or `null` for the default); fields left out keep their value. An empty object, an unknown field, a non-boolean switch or another colour form answers `400 space_owner_display_invalid` and nothing is written (`normalizeOwnerDisplayPatch` in `constants.ts`). `Space.ownerDisplay` is carried on every space response, `space_updated` and the ready payload; `PATCH /spaces/:id/transfer-ownership` resets it to `DEFAULT_OWNER_DISPLAY`. Servers before the setting omit it and ignore it in a PATCH.
@@ -331,23 +223,23 @@ the stored historical flag. An unknown-only PATCH keeps the existing
 
 ### Members
 ```
-GET    /spaces/:id/members                               → { members[] }
-PATCH  /spaces/:id/members/:uid  { roleIds?, nickname? } → { member }  [roleIds: MANAGE_ROLES; nickname: self, or MANAGE_SPACE]
+GET    /spaces/:id/members                               → MemberWithUser[]
+PATCH  /spaces/:id/members/:uid  { roleIds?, nickname? } → MemberWithUser  [roleIds: MANAGE_ROLES; nickname: self, or MANAGE_SPACE]
 DELETE /spaces/:id/members/:uid                          → { success }  [KICK_MEMBERS|self]
 ```
 `PATCH /members/:uid` takes `roleIds`, `nickname` or both; a body with neither, or one that is not an object, answers `400 validation_failed`. Every field is checked before anything is written, and both are written in one transaction, so a refused field leaves the other unchanged too. `nickname` is the member's name in this space (`space_members.nickname`); the account name is not touched. Anyone may set their own. Setting another member's needs `MANAGE_SPACE` (`403 missing_permission`), never reaches the owner (`403 space_owner_only`) and needs a higher rank (`403 role_hierarchy`). The value goes through `normalizeMemberNickname` (`packages/shared/src/constants.ts`): `null` or a string that trims to nothing clears it; otherwise it is trimmed and refused with `400 member_nickname_invalid` (`details: { max }`) when longer than `MAX_MEMBER_NICKNAME_LENGTH` (32 UTF-16 code units), when it holds a control character, a line or paragraph separator or a bidirectional control, or when it has no visible character. The answer is followed by `member_updated` to the space (websocket.md); a role change is also followed by `space_access_changed`. Instances up to 1.9.x read only `roleIds` and refuse a nickname-only body (`role_ids_invalid`, `cannot_change_own_roles` or `missing_permission`).
 
 ### Bans
 ```
-GET    /spaces/:id/bans                                  → { bans[] }  [BAN_MEMBERS]
+GET    /spaces/:id/bans                                  → ban[]  [BAN_MEMBERS]
 POST   /spaces/:id/bans       { userId, reason? }        → { success }  [BAN_MEMBERS]
 DELETE /spaces/:id/bans/:uid                             → { success }  [BAN_MEMBERS]
 ```
 
 ### Roles
 ```
-POST   /spaces/:id/roles              { name, color?, permissions?, mentionable?, hoisted? }              → { role }  [MANAGE_ROLES]
-PATCH  /spaces/:id/roles/:rid         { name?, color?, position?, above?, below?, permissions?, permissionsVersion?, mentionable?, hoisted? }  → { role }  [MANAGE_ROLES]
+POST   /spaces/:id/roles              { name, color?, permissions?, mentionable?, hoisted? }              → 201 Role  [MANAGE_ROLES]
+PATCH  /spaces/:id/roles/:rid         { name?, color?, position?, above?, below?, permissions?, permissionsVersion?, mentionable?, hoisted? }  → Role  [MANAGE_ROLES]
 DELETE /spaces/:id/roles/:rid                                                     → { success }  [MANAGE_ROLES]
 POST   /spaces/:id/members/:uid/roles { roleId }                                 → { success }  [MANAGE_ROLES]
 DELETE /spaces/:id/members/:uid/roles/:rid                                        → { success }  [MANAGE_ROLES]
@@ -360,11 +252,11 @@ A role in any answer carries `permissions` only for a viewer who holds `MANAGE_R
 
 ## Channels (`routes/channels.ts`) — auth required
 ```
-GET    /spaces/:id/channels                              → { channels[] }  [VIEW_CHANNEL]
-POST   /spaces/:id/channels   { name, type?, topic?, categoryId? } → { channel }  [MANAGE_CHANNELS]
-PATCH  /channels/:id          { name?, type?, topic?, categoryId? } → { channel }  [MANAGE_CHANNELS]
+GET    /spaces/:id/channels                              → Channel[]  [member; those with VIEW_CHANNEL]
+POST   /spaces/:id/channels   { name, type, topic?, categoryId? } → 201 Channel  [MANAGE_CHANNELS; type: text|voice]
+PATCH  /channels/:id          { name?, topic?, position?, categoryId?, voiceBitrateKbps? } → Channel  [MANAGE_CHANNELS; voiceBitrateKbps: voice channels only]
 DELETE /channels/:id                                     → { success }  [MANAGE_CHANNELS]
-PATCH  /spaces/:id/channels/reorder  { order }           → reordered  [MANAGE_CHANNELS]
+PATCH  /spaces/:id/channel-layout  { channels: [{ id, position, categoryId }], categories: [{ id, position }] } → { success }  [MANAGE_CHANNELS; followed by channel_layout_updated]
 GET    /channels/:id/viewers                             → { channelId, userIds[] }  [VIEW_CHANNEL]
 ```
 
@@ -381,14 +273,14 @@ POST   /channels/:id/overrides/sync  { version }                 → { success, 
 ```
 `POST /channels/:id/overrides/sync` drops every override of the channel, so it follows its category again; `version` is `overrideSetVersion` of the channel's overrides as the editor saw them (`409 overrides_conflict` when they changed since), a channel in no category answers `400 channel_not_in_category`, and each row that differs from the category's is checked like an override `DELETE` (permissions.md, "Channels synced with their category").
 
-All three check `MANAGE_ROLES` space-wide (permissions.md, "Client gating"). `PUT` and `DELETE` (here and on categories) also follow the role hierarchy (permissions.md, "Role hierarchy"): an override on a role at or above the actor's top role, or on another member ranked at or above the actor, answers `403 role_hierarchy`; a `PUT` naming a role that is not in the space answers `400 role_not_in_space`. `PUT` and `DELETE` (here and on categories) also apply the held-bits rule against the stored override (permissions.md, "Held-bits rule"): a newly allowed unheld bit answers `403 cannot_grant_unowned_permissions`, a newly denied one `403 cannot_deny_unowned_permissions`, and clearing one, or deleting an override that sets one, `403 cannot_change_unowned_permissions`. `DELETE` removes the override row, so the target falls back to its space-wide permissions in that channel; the category routes below do the same for a category. A `PUT` or `DELETE` is followed by `channel_updated` (with the recipient's new `myPermissions`) or `channel_deleted` for each connected member of the space, and a category write also sends `category_updated`. `allow` and `deny` are canonical non-negative decimal strings, else `400 override_bits_invalid`; one left out sets no bits (permissions.md, "Stored form"). The editor stages removals and sends them on Save.
+All three check `MANAGE_ROLES` space-wide (permissions.md, "Client gating"). `PUT` and `DELETE` (here and on categories) also follow the role hierarchy (permissions.md, "Role hierarchy"): an override on a role at or above the actor's top role, or on another member ranked at or above the actor, answers `403 role_hierarchy`; a `PUT` naming a role that is not in the space answers `400 role_not_in_space`. `PUT` and `DELETE` (here and on categories) also apply the held-bits rule against the stored override (permissions.md, "Held-bits rule"): a newly allowed unheld bit answers `403 cannot_grant_unowned_permissions`, a newly denied one `403 cannot_deny_unowned_permissions`, and clearing one, or deleting an override that sets one, `403 cannot_change_unowned_permissions`. `DELETE` removes the override row, so the target falls back to its space-wide permissions in that channel; the category routes below do the same for a category. A `PUT` or `DELETE` is followed by `channel_updated` (with the recipient's new `myPermissions`) or `channel_deleted` for each connected member of the space, and a category write also sends `category_updated`. `allow` and `deny` are canonical non-negative decimal strings, else `400 override_bits_invalid`; one left out sets no bits (permissions.md, "Stored form"). A channel `PUT` that newly allows `SPEAK` on the space's AFK voice channel answers the same. The editor stages removals and sends them on Save.
 
 Concurrent edits (here and on categories; permissions.md, "Concurrent edits"): each listed row carries `version` (`overrideVersion` in `packages/shared/src/permissions.ts`, derived from its allow and deny), and a `PUT` answers the `version` of the row it wrote. A `PUT` with `version` (the version of the row the editor loaded, `"none"` when it loaded no row for that target) answers `409 overrides_conflict` and writes nothing when the stored row has another version, including when a row was created meanwhile. A `DELETE` with `?version=` answers the same when the row still exists with another version; a row already gone answers `200`. A `version` that is not a non-empty string answers `400 validation_failed`. Without `version` (clients from before the check, 1.9.x and older) the write is not compared, as before. The check runs after the hierarchy check and before the held-bits rule.
 
 ### Categories
 ```
-POST   /spaces/:id/categories        { name }              → { category }  [MANAGE_CHANNELS]
-PATCH  /categories/:id               { name?, position? }  → { category }  [MANAGE_CHANNELS]
+POST   /spaces/:id/categories        { name }              → 201 ChannelCategory  [MANAGE_CHANNELS]
+PATCH  /categories/:id               { name?, position? }  → ChannelCategory  [MANAGE_CHANNELS]
 DELETE /categories/:id                                      → { success }  [MANAGE_CHANNELS]
 GET    /categories/:id/overrides                            → { categoryId, targetType, targetId, allow, deny, version }[]  [MANAGE_ROLES]
 PUT    /categories/:id/overrides     { targetType, targetId, allow, deny, version? } → { success, version }  [MANAGE_ROLES]
@@ -399,7 +291,7 @@ DELETE /categories/:id/overrides/:tt/:tid  ?version=        → { success }  [MA
 ```
 GET    /channels/:id/messages  ?before=|after=&limit=50 (1-100) → MessageWithUser[]  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
 POST   /channels/:id/messages  { content, attachments?, replyToId?, clientId? } → 201 MessageWithUser  [SEND_MESSAGES, +ATTACH_FILES, +MENTION_EVERYONE]
-PATCH  /messages/:id           { content }                → { message }  [author, +MENTION_EVERYONE]
+PATCH  /messages/:id           { content }                → MessageWithUser  [author, +MENTION_EVERYONE]
 DELETE /messages/:id                                      → { success }  [author|MANAGE_MESSAGES]
 ```
 `replyToId` on POST must name a message in the same channel, otherwise `400 Invalid reply target` and nothing is inserted. See permissions.md, "Reply-target confinement".
@@ -422,6 +314,15 @@ POST   /webhooks/:id/:token/slack                Slack body → "ok"            
 ```
 
 ---
+
+## Bookmarks (`routes/bookmarks.ts`) — auth required
+```
+GET    /bookmarks                    ?cursor=&limit=30 (1-100) → { items: Bookmark[], nextCursor }
+GET    /bookmarks/keys               ?kind=&channelId=         → message ids the caller bookmarked there
+PUT    /bookmarks/:kind/:messageId                             → 201 Bookmark (200 when it was already bookmarked)
+DELETE /bookmarks/:kind/:messageId                             → { success } (idempotent)
+```
+`kind` is `channel` or `dm`. A bookmark is the caller's own copy of a message, newest first; `status` says whether the original is `ok`, `edited`, `deleted` or `unavailable` to them (`packages/shared/src/bookmarks.ts`). A change is pushed to the caller's sockets only (`bookmark_added`, `bookmark_removed`).
 
 ## Pins (`routes/pins.ts`) — auth required, text channels and DMs
 ```
@@ -469,7 +370,7 @@ The check runs after the caller's right to post (SEND_MESSAGES, or DM membership
 
 - `limit` defaults to 50 and is clamped to 1-100. An empty cursor (`after=`) counts as absent. A repeated cursor (`after=a&after=b`) is `400 validation_failed`.
 - Cursors compare snowflake ids; the cursor message need not exist (a deleted message is a valid cursor).
-- **Next forward cursor:** the greatest id in the page, not the last element. A relayed DM message keeps its sender's `createdAt` but gets a local id on arrival, so it can sort earlier in the page than its id says. Cutting at the greatest id never skips or repeats a row.
+- **Next forward cursor:** the greatest id in the page, not the last element. DM messages stored by a release that still relayed between servers kept their sender's `createdAt` under a later local id, so such a row can sort earlier in the page than its id says. Cutting at the greatest id never skips or repeats a row.
 - **End of history:** a forward page shorter than `limit` reached the newest message at the time of the request; an empty forward page means nothing is newer than the cursor.
 - **Signal:** a response that honoured `after` carries `X-Backspace-Paging: after` (`MESSAGE_PAGING_HEADER` / `MESSAGE_PAGING_AFTER` in `@veyvox/shared`), the empty page included. Backward, newest and error responses never carry it. A server that predates forward paging ignores `after` and answers with the newest page and no header, so a client that sent `after` and finds no header must treat the body as the newest page, not as the page after its cursor. The header is in the CORS `exposedHeaders`, so a browser on another instance can read it (web-security.md, section 6).
 
@@ -493,8 +394,7 @@ DELETE /dm/messages/:id                                             → { succes
 
 **Native identity only.** All DM targets are existing local account ids. No
 request variant resolves, provisions or renames an account through another server.
-`pair_key` is private storage, never a `DmChannel` property. Channel/user/message
-serializers omit all retired copy and home-identity metadata.
+`pair_key` is private storage, never a `DmChannel` property.
 
 **`POST /dm`** — Transactional native pair lookup, exact-membership reuse or
 insertion through `findOrCreateOneOnOne`. 201 new / 200 existing, with the same
@@ -525,15 +425,14 @@ PATCH  /social/requests/:id    { status: 'accepted'|'declined' } → { success }
 DELETE /social/requests/:id                               → { success } (cancel, sender-only)
 DELETE /social/friends/:id                                → { success }
 GET    /social/discover        ?q=&limit=&offset=         → { users[], total }
-GET    /social/search          ?q=                        → { users[] }
+GET    /social/search          ?q=                        → User[] (at most 10)
 ```
 
 ### POST /api/social/requests — native target & error codes
 
 `SendFriendRequest` requires a username. Lookup trims and lowercases the exact
 native name and excludes deleted accounts. Retained `@` handles are never split
-into a different local name or used to contact another host. Obsolete identity
-metadata cannot choose the target or claim another sender.
+into a different local name or used to contact another host.
 
 | HTTP | error code | When |
 |---|---|---|
@@ -552,34 +451,25 @@ leave the native graph unchanged. Successful acceptance snapshots native presenc
 
 ## Search (`routes/search.ts`) — auth required
 ```
-GET /channels/:id/search         ?q=&from=&has=&before=&after=&offset=&limit= → { results[], totalCount }  [VIEW_CHANNEL]
-GET /channels/:id/messages/around ?messageId=&limit=                           → { messages[] }
+GET /channels/:id/search         ?q=&from=&has=&before=&after=&offset=&limit= → { results[], totalCount }  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
+GET /channels/:id/messages/around ?messageId=&limit=                           → MessageWithUser[]  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
 GET /dm/:id/search               ?q=&from=&has=&before=&after=&offset=&limit= → { results[], totalCount }
-GET /dm/:id/messages/around      ?messageId=&limit=                           → { messages[] }
+GET /dm/:id/messages/around      ?messageId=&limit=                           → DmMessageWithUser[]
 ```
-has: `file`|`image`|`link`
+has: `file`|`image`|`link`. Search `limit` defaults to 25 (at most 50), around to 50 (at most 100).
 
-Channel search matches only messages members wrote (`userWrittenMessages()`); a poke's JSON content is not text anyone wrote. DM search still returns DM system rows.
+Channel search matches only messages members wrote (`userWrittenMessages()`); a poke's JSON content is not text anyone wrote. DM search returns DM system rows other than pin notices. A `q` never matches the token of a sticker message.
 
 ## Join requests (`routes/joinRequests.ts`) — auth required
 
-Independent of discovery: invitations and space managers use these paths.
-`BackspaceApiClient.joinRequests` groups them as `request`, `list`, `decide`
-and `mine`; the REST paths, permissions and rate limit are unchanged.
+The web client groups them as `api.joinRequests`: `request`, `list`, `decide`
+and `mine`.
 ```
-POST   /spaces/:id/request-join          { message? }        → { request }  [5/min; also where an invite to a request space leads]
+POST   /spaces/:id/request-join          { message? }        → 201 JoinRequest  [5/min; also where an invite to a request space leads]
 GET    /spaces/:id/join-requests         ?status=            → { requests[] }  [MANAGE_SPACE]
-PATCH  /spaces/:id/join-requests/:rid    { action }          → { request }  [MANAGE_SPACE]
+PATCH  /spaces/:id/join-requests/:rid    { action: 'accept'|'decline' } → JoinRequest  [MANAGE_SPACE]
 GET    /users/@me/join-requests          ?status=            → { requests[] }
 ```
-
-## Retired discovery APIs (1.15.2)
-
-`GET /directory`, `GET /directory/spaces`, `GET /spaces/explore` and
-`POST /spaces/:id/public-join` no longer exist. With the `/api` prefix these
-return JSON 404, not the SPA HTML fallback. There is no proxy, listing document
-or pinger and old `DIRECTORY_ENDPOINT` is ignored. Invitation admission and
-join-request routes remain; see [directory.md](directory.md).
 
 ## Uploads (`routes/files.ts`, `routes/uploads.ts`)
 
@@ -609,7 +499,7 @@ Served `Cache-Control: public, max-age=31536000, immutable`: a stored file's nam
 | POST | `/api/stickers/:id/collect` | JWT | `{token, name}`; collects an existing local asset under `name` |
 | PATCH | `/api/stickers/:id` | JWT | `{name}`; renames only the current user's entry, returns `{id, name, token}` |
 | DELETE | `/api/stickers/:id` | JWT | Removes only the current user's entry |
-| GET | `/api/stickers/assets/:id.webp` | Public | Immutable WebP; anyone holding the link can read it |
+| GET | `/api/stickers/assets/:id.webp` | Public | Immutable WebP; anyone holding the link can read it. `?preview` / `?thumb` ask for the smaller variant |
 
 Upload, collect and rename return `{id, name, token}`. The id is the SHA-256 of the re-encoded WebP bytes; the token is `sticker:<canonical absolute asset URL>`. Names follow `normalizeStickerName` (packages/shared/src/stickers.ts): trimmed, 1 to 100 characters, one line, at least one visible character, no control or bidirectional characters. Uploads accept PNG, JPEG, WebP and GIF up to the configured sticker size (`instance_settings.maxStickerSizeBytes`, admin Storage settings, `MAX_STICKER_SIZE` env, default 5 MiB) with a 67,108,864 decoded-pixel cap across frames, stored within 512 x 512; the JSON body limit allows for base64. Refusals: `400 sticker_name_invalid` (`details.max`, a name the rule above refuses), `400 validation_failed` (base64 that is not canonical), `400 sticker_invalid_image` (`details.max`, in MB), `400 sticker_pixel_limit_exceeded` (too many frames/resolution), `409 sticker_collection_full` (`details.max`, 200 entries), `429 rate_limited` (30 uploads per account per minute, counted in the route after auth, next to the per-address limit), `400 sticker_not_local` (a collect token that is not this instance's), `404 sticker_not_found` (unknown asset, a rename of an entry the caller does not have, or a lost file on the asset route). No WebSocket event follows a collection change; the picker reads the collection each time it opens. Collection is idempotent, and removal never deletes a shared asset; unused assets are removed by the storage cleanup. Full description: [uploads.md](uploads.md#14-personal-stickers).
 
@@ -617,21 +507,31 @@ Upload, collect and rename return `{id, name, token}`. The id is the SHA-256 of 
 
 Native sticker packs are versioned, curated sets: `draft` → `pending_review` → `approved` or `rejected`. Limits remain 100 items (`MAX_STICKERS_PER_PACK`), 100-character names and 500-character descriptions. Members create/upload under personal-sticker image/size rules; only instance admins approve/reject. Users install approved packs (`user_installed_packs`); the picker combines their collection and installed packs.
 ```
-GET    /api/sticker-store/packs              → approved/active local packs (optional auth: installs flagged)
+GET    /api/sticker-store/packs    ?q=       → approved/active local packs (optional auth: installs flagged)
 GET    /api/sticker-store/packs/:id          → pack detail with active items
 POST   /api/sticker-packs                    { name, description? } → draft pack
 PATCH  /api/sticker-packs/:id                { name, description? } → save candidate metadata (creator only)
-POST   /api/sticker-packs/:id/items          { name, image } → append (409 sticker_pack_limit_exceeded past 100)
+POST   /api/sticker-packs/:id/items          { name, image } → append (400 sticker_pack_limit_exceeded past 100)
+DELETE /api/sticker-packs/:id/items/:itemId  → { success }
+PUT    /api/sticker-packs/:id/items/order    { itemIds } → reorder
 POST   /api/sticker-packs/:id/submit         → draft → pending_review
+POST   /api/sticker-packs/:id/new-version    → next draft of an approved pack, items copied (409 when one is already open)
+GET    /api/sticker-packs/:id                → detail with the candidate version (creator or admin)
+DELETE /api/sticker-packs/:id                → { success }; soft delete (creator or admin)
 POST   /api/sticker-store/packs/:id/install  → install for the caller (idempotent)
 DELETE /api/sticker-store/packs/:id/install  → uninstall
 GET    /api/sticker-store/my-packs           → caller's installed packs, hydrated
 GET    /api/sticker-packs/created            → caller's own packs (any status)
 ```
-Admin (`requireAdmin`): reviews, approve/reject, list/status of local packs.
-Pack summaries omit origin/copy provenance. Submission/versioning/publication,
-install/uninstall and native moderation remain intact. No peer policy or remote
-sync endpoint is registered, even for admins. Store reads emit no WS events.
+Admin (`requireAdmin`):
+```
+GET    /api/admin/sticker-packs/reviews
+POST   /api/admin/sticker-packs/:id/approve
+POST   /api/admin/sticker-packs/:id/reject   { reviewNotes? }
+GET    /api/admin/sticker-packs              ?status=&q=
+POST   /api/admin/sticker-packs/:id/status   { status: approved|blocked|disabled|active }
+```
+The store emits no WS events.
 
 Publication and candidate review are independent: `sticker_packs.currentVersion`
 and its metadata continue serving the approved version while the next version
@@ -643,10 +543,37 @@ reorder must name every active candidate item exactly once. Uploads recheck
 ownership, state and capacity in their final transaction after encoding.
 Optional store authentication accepts both `Bearer` and `Bot` schemes.
 
-Sticker upload authentication runs at `onRequest`, before JSON parsing. Both
-personal and pack uploads enforce the configured base64 byte envelope on the
+### Sticker library (`routes/stickerLibrary.ts`) — auth required
+
+Private albums of one account and one shared album per space. They are
+`sticker_packs` rows with `scopeType` `user` or `space`, never in the store.
+```
+GET    /api/sticker-library                          → { privatePacks, spaces, favorites }
+POST   /api/private-sticker-packs                    { name, description? } → 201 pack
+PATCH  /api/private-sticker-packs/:id                { name } [own]
+DELETE /api/private-sticker-packs/:id                [own]
+POST   /api/private-sticker-packs/:id/items/from-favorite  { favoriteId, name? } → 201 item [own]
+POST   /api/spaces/:spaceId/sticker-pack             → 201 pack, 200 when the space has one [CREATE_STICKERS or MANAGE_STICKERS]
+POST   /api/sticker-library/packs/:id/items          { name, image } → 201 item [own album, or CREATE_STICKERS; 30/min/account; 409 sticker_pack_limit_exceeded]
+PATCH  /api/sticker-library/packs/:id/items/:itemId  { name } [own album, or MANAGE_STICKERS]
+DELETE /api/sticker-library/packs/:id/items/:itemId  [own album, or MANAGE_STICKERS]
+```
+
+Personal and store-pack uploads authenticate at `onRequest`, before JSON parsing;
+a library upload authenticates after it. All three enforce the configured base64 byte envelope on the
 received stream (also for chunked bodies), capped at 500 MiB JSON, with HTTP 413
-before validation on excess. Unauthenticated uploads receive 401 before parsing.
+before validation on excess. An unauthenticated personal or store-pack upload receives 401 before parsing.
+
+## Soundboard (`routes/soundboard.ts`) — auth required, space members
+```
+GET    /spaces/:spaceId/soundboard                 → { settings, sounds }
+POST   /spaces/:spaceId/soundboard                 { name, emoji, audio } → 201 sound
+PATCH  /spaces/:spaceId/soundboard/settings        { enabled, allowMemberUploads, maxDurationSeconds, maxSounds }
+DELETE /spaces/:spaceId/soundboard/:soundId
+POST   /spaces/:spaceId/soundboard/:soundId/play   { channelId }
+```
+Permission gates and budgets are in [soundboard.md](soundboard.md). The upload
+accepts only validated PCM WAV in base64 JSON, not the chat attachment/tus pipeline.
 
 ## Game icons (`routes/gameIcons.ts`)
 
@@ -673,9 +600,6 @@ Permissions checked: CONNECT, SPEAK, STREAM (space channels). DM calls: always f
 ```
 GET /instance/info → { name, version, registrationOpen, spaceCreationOpen, sourceCodeUrl, commit, maxStickerSizeMb }
 ```
-The Support-card field was retired in 1.15.2 with the project hub; no active
-response exposes it. Generated 0050 removes its inert database column.
-Discovery/directory status fields are retired and omitted, not reported as false.
 `sourceCodeUrl: string` and `commit: string | null` provide the **AGPL-3.0 § 13 network-use source offer** for the running version. `BACKSPACE_SOURCE_URL` defaults to `https://github.com/bernardokcosta/veyvox`; further forks MUST point to their own source. `BACKSPACE_COMMIT` is injected by `deploy.sh` at Docker build, null in local dev. `SourceCodeLink` exposes source/version in settings and pre-auth pages; desktop exposes it in tray/app menus and About.
 
 ## Settings (`routes/settings.ts`)
@@ -684,21 +608,20 @@ GET   /settings/streaming    (auth)        → InstanceStreamingLimits
 PATCH /settings/streaming    (admin)       → InstanceStreamingLimits
 GET   /settings/instance     (admin)       → InstanceAdminSettings
 PATCH /settings/instance     (admin)       { instanceName?, registrationOpen?, spaceCreationOpen?,
-                                              gifApiKey?, maxUploadSizeMb?, maxStickerSizeMb? } → InstanceAdminSettings
+                                              gifApiKey?, maxUploadSizeMb?, maxStickerSizeMb?,
+                                              diskCleanupEnabled?, diskCleanupThresholdPercent?,
+                                              diskCleanupTargetPercent?, diskCleanupMinAgeDays? } → InstanceAdminSettings
 ```
-`registrationOpen` and `spaceCreationOpen` are independent boolean controls;
-invalid types are refused. Native registration falls back to the configured env
+`registrationOpen` and `spaceCreationOpen` are independent controls; a
+`spaceCreationOpen` that is not a boolean is `400 field_not_boolean`.
+`instanceName` is 1 to 32 characters. The disk fields drive the automatic cleanup:
+threshold 50-99 %, target from 10 % to 5 points below the threshold, age
+1-3650 days. Native registration falls back to the configured env
 default while its DB override is null. Space creation defaults to enabled and
 does not restrict admins. A changed space-creation setting is broadcast as
 `instance_settings_updated` to connected clients.
 
-Legacy discovery/directory settings/status/count PATCH keys are ignored like
-unknown fields on both settings routes. Responses omit them and their stored
-inert columns are permanently removed by 0050. Instance name, native registration,
-space creation, upload/sticker limits and GIF policy remain; no write marks a directory dirty.
-
-Legacy `supportCardEnabled` input is ignored by the settings PATCH like any
-unknown field. No current column remains for that switch.
+Unknown fields are ignored on both PATCH routes.
 
 ## Notification settings (`routes/notificationSettings.ts`) — auth required
 ```
@@ -707,7 +630,7 @@ PATCH /spaces/:spaceId/notification-settings     { level?, mute?, suppressEveryo
 PATCH /channels/:channelId/notification-settings { level?, mute? } → NotificationSetting
 ```
 The signed-in native account's per-space/channel settings on the selected server.
-The client uses its primary API, not an origin/credential resolver. Rules are in
+Rules are in
 [sounds.md](sounds.md) ("Notification settings"); persistence is
 `notification_settings` ([database.md](database.md)).
 
@@ -749,6 +672,9 @@ GET    /admin/storage/stats                                → StorageStats
 GET    /admin/storage/orphans                              → { orphans[] }
 POST   /admin/storage/cleanup        { dryRun? }           → CleanupResult
 POST   /admin/storage/cleanup-media  { maxAgeDays, dryRun? } → CleanupResult
+POST   /admin/storage/cleanup-tus    { maxAgeHours? (1), dryRun? } → CleanupResult
+GET    /admin/storage/disk                                 → DiskPressureStatus
+POST   /admin/storage/disk/sweep                           → { run, status }  (409 disk_cleanup_disabled when the cleanup is off)
 GET    /admin/users  ?q=&page=&pageSize=&showDeleted=&role=&joinedAfter=&joinedBefore=&sort= → AdminUserListResponse
 PATCH  /admin/users/:id/role         { isAdmin }           → AdminUser
 POST   /admin/users/:id/reset-password                     → { temporaryPassword }
@@ -830,18 +756,10 @@ type InviteRedemption = {
 };
 ```
 
-## Retired protocol endpoints
-
-Federation and detached-account reattachment endpoints are unregistered and
-return the normal JSON 404. There is no compatibility adapter, disabled peer
-setting, approval queue or user-facing peer subscription/notification API.
-Native account, invitation, social, DM, bot and storage routes above retain their
-own authentication and authorization gates.
-
 ## Utilities (`routes/utils.ts`) — auth required
 ```
-GET /utils/metadata  ?url= → { title?, description?, image?, siteName? }
-GET /health          (public) → { status: 'ok', timestamp }
+GET /utils/metadata  ?url= → { url, title, description, image, siteName, contentType?, imageWidth?, imageHeight? }
+GET /health          (public, `index.ts`) → { status: 'ok', timestamp }
 ```
 
 ## Security reporting (`routes/cspReport.ts`), public
@@ -874,7 +792,7 @@ DELETE /messages/:id/reactions/:emoji → { success, changed } [own reaction]
 
 `Authorization: Bot <token>` is accepted by the existing bot-aware authentication
 seam, including tus ownership checks. Humans create bots through the native owner
-endpoints; public registration cannot create a bot through proof/identity input.
+endpoints; public registration cannot create a bot.
 
 ### Slash commands (`routes/botCommands.ts`, `routes/interactions.ts`)
 
@@ -883,7 +801,7 @@ Full reference in [bots.md](bots.md), section 5b.
 PUT    /bots/@me/commands          { commands } → { commands }          [bot token; replaces the whole list; 10 per 5 min]
 GET    /bots/@me/commands          → { commands }                       [bot token]
 GET    /commands                   ?channelId= | ?dmChannelId= → { commands } [caller sees the chat; commands of the bots in it the caller may use (requiredPermissions), with `bot`]
-POST   /interactions               { botId, command, subcommand?, options?, channelId | dmChannelId } → 201 { id, expiresAt } [a person (a bot caller: 403 bots_cannot_invoke_commands); member + SEND_MESSAGES; bot in chat and connected; 5 per 5 s]
+POST   /interactions               { botId, command, subcommand?, options?, channelId | dmChannelId } → 201 { id, expiresAt } [a person (a bot caller: 403 bots_cannot_invoke_commands); member + SEND_MESSAGES; bot in chat and connected; 30 per 5 s]
 POST   /interactions/:id/respond   { content?, attachments?, ephemeral? } → 201 message | ephemeral reply [the invoked bot; 15 min, 5 responses; goes through the message routes; `ephemeral: true`: text only, not stored, sent to the invoker alone]
 ```
 Errors: `bot_account_required`, `command_not_found`, `missing_permission` (403, the command's requiredPermissions), `bot_unavailable` (409), `interaction_not_found`, `interaction_expired` (410), `interaction_responses_exceeded` (429), and `validation_failed` with `details.field` for a bad definition or option value.

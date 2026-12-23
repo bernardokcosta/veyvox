@@ -48,7 +48,7 @@ livekit.yaml
 /.deploy.local
 /.deploy-local/
 
-# Raw screenshot originals — optimized WebP copies live in docs/screenshots/
+# Raw screenshot originals
 demo-pictures/
 
 # OS files
@@ -96,13 +96,8 @@ tmp/
 # Playwright MCP session artifacts (snapshots, console logs, screenshots)
 .playwright-mcp/
 
-# Local files
-Gemini Starter.rtf
-
 # Test harness scratch directories
 tests/.tmp/
-tests/reports/*
-!tests/reports/.gitkeep
 
 # Claude Code agent scratch — worktrees are embedded repos that, if committed
 # via `git add -A`, produce confusing partial-checkout behavior on clones.

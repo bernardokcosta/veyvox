@@ -1,11 +1,10 @@
 # WebSocket Protocol Reference
 
 Desktop version is not an admission condition: old and unknown-version shells
-use the same authentication and reconnect flow as browsers. The retired desktop
-minimum policy no longer emits version errors or closes sockets with code 4406.
+use the same authentication and reconnect flow as browsers.
 
 The client reports only numeric close codes and reconnect attempt counts to the
-serving instance's bounded diagnostics sink, never tokens, payloads, peer URLs or
+serving instance's bounded diagnostics sink, never tokens, payloads, URLs or
 user ids. This does not alter WS authentication or reconnect rules. See
 [diagnostics.md](diagnostics.md).
 
@@ -35,7 +34,7 @@ Replacing closes the old socket without waiting for its `onclose`, resets the ba
 ## Auth Flow
 
 1. Client connects to `/ws`
-2. Client sends `{ type: 'auth', token: '<jwt>', client?: 'web' | 'desktop' | 'mobile' }` within 10 seconds. `client` is optional; a missing or unrecognised value is read as `web`. The wire type is the `auth` variant of `ClientEvent` in `packages/shared/src/types.ts`, where the field is typed `ClientKind`
+2. Client sends `{ type: 'auth', token: '<jwt or bot token>', client?: 'web' | 'desktop' | 'mobile' }` within 10 seconds. `client` is optional and the server does not read it. The wire type is the `auth` variant of `ClientEvent` in `packages/shared/src/types.ts`, where the field is typed `ClientKind`
 3. Server validates token (rejects deleted users, tokens issued before `passwordChangedAt`). A bot account holds one open socket per credential: a second one is answered `error` with `code: 'bot_token_in_use'` and closed with code 4409 ([bots.md](bots.md), "One process per token")
 
 Session JWTs must carry valid native ID/name, issued-at and expiry claims; malformed
@@ -44,7 +43,7 @@ preserves milliseconds instead of flooring to seconds, matching REST/tus. A
 self-service password change disconnects existing sockets after commit; only a
 fresh session can authenticate again ([auth.md](auth.md)).
 4. Server responds with `ready` event containing full client state
-5. Server sets live status from `users.chosen_status`, carries it in `ready.user.status`, and broadcasts `presence_update` to friends + DM co-members + space co-members (`collectProfileBroadcastTargetIds`). Every identity is this instance's local account ID; no S2S presence projection exists.
+5. Server sets live status from `users.chosen_status`, carries it in `ready.user.status`, and broadcasts `presence_update` to friends + DM co-members + space co-members (`collectProfileBroadcastTargetIds`). Every identity is this instance's local account ID.
 6. Heartbeat: server pings every 30s (RFC 6455 ping frames), dead connections detected after ~65s
 
 ---
@@ -66,12 +65,6 @@ the error, so a ringing outgoing call is not cancelled by typing saturation.
 Soundboard commands use REST. Server events: `soundboard_updated {spaceId}` to
 space members and `soundboard_play {channelId, spaceId, sound}` only to eligible
 participants' voice-owning sockets. See [soundboard.md](soundboard.md).
-
-Juno commands also use REST. `ready.supportsJuno` is an optional per-origin
-capability (true on this server). `juno_updated {channelId}` uses the ordinary
-VIEW_CHANNEL-filtered channel audience and contains no cards; only the active
-voice session refetches its private view. Server restart ends ephemeral tables;
-reconnect ready invalidates the client's previous view. See [juno.md](juno.md).
 
 Game plugin commands also use REST ([games-platform.md](games-platform.md)).
 `ready.supportsGames` advertises plugin-platform support (`true` on this server).
@@ -99,7 +92,7 @@ or a space admin toggles a game in Space Settings, refreshing `GamesPicker` live
 | `dm_message_delete` | messageId | member, author only |
 | `dm_typing_start` | dmChannelId | 5s auto-expire |
 
-`dm_message_create` first counts against its rate limit: the REST route's numbers (`utils/dmMessageRateLimit.ts`), keyed on the address the socket connected from (`request.ip` of the upgrade, recorded in `ws/socketAddress.ts`, so it follows `TRUSTED_PROXY_HOPS` as the HTTP limiter does), in a counter of its own. `DISABLE_RATE_LIMITS` switches it off. The three DM message events run the REST routes' checks (`utils/dmMessageRules.ts`), so they refuse what the routes refuse, in the same order and with the same codes (dm-system.md, "Message Operations"), `recipient_deleted` in a 1-on-1 whose partner was deleted included. A missing `dmChannelId` or `messageId` is `validation_failed`. Each refusal is an `error` with its code, and `details` where the code has placeholders, sent to the socket that sent the event and not to the user's other sessions (they did not act, and the client shows a coded error as a toast); nothing is stored, broadcast or relayed. The web client sends these actions over REST, not over these events.
+`dm_message_create` counts against the message bucket it shares with REST (`consumeMessageCreate`, `utils/rateLimits.ts`), after its checks passed. The three DM message events run the REST routes' checks (`utils/dmMessageRules.ts`), so they refuse what the routes refuse, in the same order and with the same codes (dm-system.md, "Message Operations"), `recipient_deleted` in a 1-on-1 whose partner was deleted included. A missing `dmChannelId` or `messageId` is `validation_failed`. Each refusal is an `error` with its code, and `details` where the code has placeholders, sent to the socket that sent the event and not to the user's other sessions (they did not act, and the client shows a coded error as a toast); nothing is stored or broadcast. The web client sends these actions over REST, not over these events.
 
 ### Reactions (space + DM, auto-detected)
 | type | fields | notes |
@@ -144,7 +137,7 @@ All four also need the actor to outrank the target (permissions.md, "Role hierar
 | `dm_call_start` | dmChannelId | 60s ring timeout. Joins an existing call for a member not in it; otherwise `dm_call_in_progress` on the sending socket. A nonmember gets `not_dm_member`, a missing ID `validation_failed` |
 | `dm_call_accept` | dmChannelId | ringing→active; later accepts join. Socket-only refusals: `dm_call_not_found`, `not_dm_member`, `validation_failed`, correlated by the supplied local ID |
 | `dm_call_reject` | dmChannelId | 1-on-1: ends the call. Group: stops only the sender's ring; ends an unanswered call when all ringees decline. Ignored from the caller or a participant |
-| `dm_call_end` | dmChannelId | 1-on-1: ends the call. Group: removes only the sender; an unanswered caller cancels, and an active call ends with its last participant. Ignored from an uninvolved member |
+| `dm_call_end` | dmChannelId | A ringing 1-on-1 ends, and so does a ringing group call when its caller sends it. In an active call it removes only the sender: a 1-on-1 then waits 5 minutes for a rejoin (`dm_call_waiting`), and any call ends with its last participant. Ignored from an uninvolved member |
 
 ### System
 | type | fields |
@@ -188,15 +181,12 @@ handler alike, so both paths reach the same audience. (`reaction_added` and
 #### Channel pokes
 
 A member pokes another member in a space channel: the web client offers Poke
-when the viewer right-clicks a message author's avatar or name. The instance
-hosting the space handles it (`ws/channelPoke.ts`); a poke is never relayed
-to a peer, and DMs have none.
+when the viewer right-clicks a message author's avatar or name. The server
+handles it in `ws/channelPoke.ts`; DMs have none.
 
-**Capability.** `ready.supportsPoke` is `true` from an instance that handles
-`channel_poke`. The client keeps it per origin (`stores/channelPokeStore.ts`)
-and offers Poke only for messages from an origin that said so. A 1.10.0 or
-older instance sends no flag, so its messages get no Poke. On any instance,
-the author menu also has no Poke in DMs, without SEND_MESSAGES, on a message
+**Capability.** `ready.supportsPoke` is `true`. The client keeps it in
+`stores/channelPokeStore.ts` and offers Poke only when it is set.
+The author menu has no Poke in DMs, without SEND_MESSAGES, on a message
 still sending, or on the viewer's own message. It may still offer Mention, which only writes into the composer and
 sends nothing; with neither item, right-clicking the author opens the message
 menu (permissions.md, the author right-click row).
@@ -224,8 +214,8 @@ per-user limit on every event; a refused poke is not counted.
 (database.md, "messages"), authored by the actor, whose content is
 `{ event: 'channel_poke', targetUserId, targetDisplayName }`
 (`@veyvox/shared/src/channelSystemEvents.ts`, which holds the parser).
-`targetDisplayName` is the target's nickname in the space, else their account
-name without the instance (`dmSystemName`), at the time of the poke.
+`targetDisplayName` is the target's nickname in the space, else their display
+name or username (`dmSystemName`), at the time of the poke.
 
 **Delivery.** After the row is stored, one `channel_poke` event carries it,
 hydrated like any channel message, to everyone with VIEW_CHANNEL
@@ -243,8 +233,8 @@ of channel search, cannot be replied to, and cannot be edited
 names it records. It can be deleted like any message, by the actor or with
 MANAGE_MESSAGES.
 
-**Client.** The author menu sends `channel_poke` to the space's instance
-(`wsSend` with its origin); when that socket is closed it shows
+**Client.** The author menu sends `channel_poke` (`wsSend`); when the socket
+is closed it shows
 `chat:poke.disconnected` instead, and a refusal shows as the coded error's
 toast. A `channel_poke` event adds the row to the timeline through
 `chatStore.addRealtimeMessage`, which keeps channel system rows out of
@@ -253,12 +243,11 @@ row renders as `ChannelSystemMessage`: "{actor} poked {target}", both named
 through `spaceMemberName` from the space's roster like every other surface of
 the space, the stored name used only for a target no longer in it. Content
 the client does not know renders "System message". Then, for a viewer of the
-channel on that origin, the target's newest avatar in the message list
+channel, the target's newest avatar in the message list
 (`data-poke-user`) shakes and a pointing hand slides in
 (`components/chat/channelPoke.ts`). The cue does not play with reduced
 motion, nor, unless the viewer is the actor, in DND or in a channel that is
-muted or set to `nothing`. Loading history never plays it. An older client
-shows a stored poke as "System message" when it loads history.
+muted or set to `nothing`. Loading history never plays it.
 
 #### Pins
 
@@ -307,8 +296,8 @@ loads when a conversation opens; there is no mark in the sidebar.
 
 The sidebar badges of direct conversations show how many messages are unread,
 those of spaces how many of them mention the user; the rest of a space's unread
-messages are only its dot. The instance that hosts a channel or DM counts it, and the client
-keeps the counts per origin (`stores/unreadCountStore.ts`).
+messages are only its dot. The server counts, and the client
+keeps the counts in `stores/unreadCountStore.ts`.
 
 **What is counted.** Messages after the user's persisted read cursor
 (`read_states`), leaving out the user's own. Ids are compared as numbers
@@ -340,8 +329,8 @@ when that message can mention the user, and for `ready` only in channels with
 something unread. Direct conversations have no mention count.
 
 **Snapshot.** `ready.unreadCounts` holds an entry for every countable space
-channel and open DM in the payload, zero included. The client replaces that
-origin's counts with it on every `ready`. It reuses the permissions and read
+channel and open DM in the payload, zero included. The client replaces
+its counts with it on every `ready`. It reuses the permissions and read
 states the payload already loaded.
 
 **Follow-ups.** `ConnectionManager.sendToUser` sends a `channel_unread_count`
@@ -373,11 +362,6 @@ with its row, so neither is followed.
 agree. A muted space keeps its badge in a quieter colour (sounds.md,
 "Notification settings").
 
-**Older releases.** An instance on 1.9.1 or earlier sends no
-`unreadCounts`; the client then holds no counts for that origin and shows
-the unread dot alone. A client on 1.9.1 or earlier ignores
-`channel_unread_count` and the extra `ready` field.
-
 **Known limits.** A channel that becomes visible through a role change
 (`space_access_changed`) or a space joined mid-session has no count until
 its next follow-up or the next `ready`; its unread dot shows meanwhile.
@@ -386,7 +370,7 @@ its next follow-up or the next `ready`; its unread dot shows meanwhile.
 | type | fields | scope |
 |------|--------|-------|
 | `presence_update` | userId, status, activities? | friends + DM/space co-members, plus self for multi-tab status/activity changes. Local account IDs only; absent activities leave the current list, empty clears it. Built by `presenceUpdateFor`/`presenceUpdateEvent`. Friendship acceptance sends each side the other's current snapshot |
-| `user_updated` | user | user |
+| `user_updated` | user | friends + DM/space co-members (public profile), and the account itself (self view) |
 
 ### Space / Channel Management
 | type | fields | scope |
@@ -396,13 +380,13 @@ its next follow-up or the next `ready`; its unread dot shows meanwhile.
 | `member_updated` | spaceId, member: MemberWithUser | space |
 | `member_left` | spaceId, userId | space |
 | `member_banned` | spaceId, reason | user (banned) |
-| `channel_created` | channel, spaceId | space |
-| `channel_updated` | channel, spaceId | space |
-| `channel_deleted` | channelId, spaceId | space |
+| `channel_created` | channel, spaceId | channel (VIEW_CHANNEL); carries the recipient's `myPermissions` |
+| `channel_updated` | channel, spaceId | channel (VIEW_CHANNEL) |
+| `channel_deleted` | channelId, spaceId | members who could see the channel, or who lost sight of it through an override or a category move |
 | `category_created` | category, spaceId | space |
 | `category_updated` | category, spaceId | space |
 | `category_deleted` | categoryId, spaceId | space |
-| `channel_layout_updated` | spaceId, channels[], categories[] | space |
+| `channel_layout_updated` | spaceId, channels[], categories[] | space; each member gets the channels they can see |
 | `space_access_changed` | spaceId | space; one user for an instance admin change |
 | `space_games_updated` | spaceId | space (when instance or space game availability changes; see [games-platform.md](games-platform.md)) |
 | `game_updated` | channelId, gameId, roomId, roomListChanged? | channel (VIEW_CHANNEL; notifies room snapshot / room list changes; see [games-platform.md](games-platform.md)) |
@@ -413,27 +397,22 @@ its next follow-up or the next `ready`; its unread dot shows meanwhile.
 `notification_settings_updated` follows every successful
 `PATCH /spaces/:spaceId/notification-settings` and
 `PATCH /channels/:channelId/notification-settings` (api.md, "Notification
-settings"), including to the socket of the session that made the change. It
-names the instance's own ids; the client files it under the origin of the
-socket that delivered it, which is the instance that hosts the space
-(`notificationSettingsStore.apply`), and keeps the newer `updatedAt` when
-several sources disagree. A setting with `level` null, `muted` false and no suppress flag was
-cleared. Space settings carry `suppressEveryone` and `suppressRoles`;
-an old client ignores them. Clients load the full list with `GET /users/@me/notification-settings`
-when each instance's `ready` arrives; the `ready` payload itself does not
-carry it. Mixed versions: an old client ignores the event; a new client on an
-old server gets a 404 from the list route, logs it and uses the defaults.
+settings"), including to the socket of the session that made the change. The
+client applies it with `notificationSettingsStore.apply` and keeps the newer
+`updatedAt` when several sources disagree. A setting with `level` null, `muted` false and no suppress flag was
+cleared. Space settings carry `suppressEveryone` and `suppressRoles`.
+Clients load the full list with `GET /users/@me/notification-settings`
+when `ready` arrives; the `ready` payload itself does not
+carry it.
 
 `member_updated` follows every successful `PATCH /spaces/:id/members/:uid`
 (a nickname, a role set or both) and carries the member row the route
 answered: `nickname`, and `roles` with display fields only (permissions.md,
 "Who receives role and override data"). The client applies it only when the
-space with that id and the origin of the socket that delivered it is the
+space with that id is the
 loaded space (`applySpaceMemberUpdate` in `stores/spaceMemberUpdates.ts`), and
 takes only `nickname` and `roles` from it; the user row and presence have
-their own events. The HTTP answer goes through the same function. Mixed
-versions: an older client ignores the event; an older server does not send
-it, and its role changes still arrive through `space_access_changed`.
+their own events. The HTTP answer goes through the same function.
 
 `space_access_changed` follows any change to the space's roles or to a
 member's roles: `POST`, `PATCH`, `DELETE /spaces/:id/roles[/:rid]`,
@@ -446,7 +425,7 @@ instance, so that user alone is sent one event for each space they belong to
 (`ConnectionManager.announceUserAccessChange`), followed by the
 `space_voice_state` they can see there now. What the receiver may see or do
 there, and how the roles and members look, may be different now. The client
-refetches the space's detail from its own instance with `loadSpaceDetail(spaceId, { quiet: true })`: no loading state
+refetches the space's detail with `loadSpaceDetail(spaceId, { quiet: true })`: no loading state
 (no skeleton) and no message cache touched. One action can send several of
 these events (a member role edit, quick role moves), and their refetches can
 answer out of order; which load lands, and what lands for a space that is
@@ -461,11 +440,6 @@ are each sent a
 `space_voice_state` right after the event, built by `pushSpaceVoiceState`
 exactly as for a mid-session join (below): a voice channel a member just
 gained shows who is in it at once (`ConnectionManager.announceSpaceAccessChange`).
-These routes used to
-push a whole `ready` instead, which every client handles as a reconnect.
-Mixed versions: an old client connected to a new server ignores the event
-and misses live role changes in that space until it reconnects; a new client
-connected to an old server still gets the old `ready` push.
 
 An `error` that carries a `code` is the refusal of something the user just
 did (`role_hierarchy` from the voice moderation events, `dm_call_in_progress`,
@@ -502,12 +476,13 @@ timer that cannot distinguish an old echo from a current terminal event.
 | `dm_member_added` | dmChannelId, user | DM members |
 | `dm_member_removed` | dmChannelId, userId | DM members |
 | `dm_owner_updated` | dmChannelId, newOwnerId | DM members |
+| `dm_channel_updated` | dmChannelId, name, icon | DM members (group name or icon changed) |
 
 ### Voice
 | type | fields | scope |
 |------|--------|-------|
 | `voice_state_update` | channelId, userId, action: join/leave, channelElapsedSeconds? | space |
-| `voice_status_update` | userId, channelId, isMuted, isDeafened, isCameraOn, isScreenSharing | room |
+| `voice_status_update` | userId, channelId, isMuted, isDeafened, isCameraOn, isScreenSharing | channel (VIEW_CHANNEL), or DM members for a call |
 | `space_voice_state` | spaceId, voiceStates, voiceChannelElapsedSeconds, voiceUserStates, spaceVoiceStates | the joining user, or a member whose access changed. Scoped per-space voice-presence snapshot pushed when a user joins a space mid-session, after `space_access_changed` (see below), and to each member who can see a voice channel after an override on it or its category changed or it moved to another category (spaces.md, "Channel/Category Permission Overrides"). |
 | `voice_space_muted` | userId, channelId, spaceId, muted, botSeat? | space (`botSeat: true`: the mute is that bot seat's only; snapshots key it `spaceId:botId:channelId`) |
 | `voice_space_deafened` | userId, channelId, spaceId, deafened, botSeat? | space (`botSeat: true`: as above) |
@@ -519,7 +494,8 @@ timer that cannot distinguish an old echo from a current terminal event.
 Move frames arrive before the legacy `leave`/`join` deltas. New clients apply
 both roster changes together and ignore the now-redundant source leave.
 Viewers who can see only one channel receive only its delta.
-Disconnect reasons: `'displaced'` (new tab) or `'session_closed'`.
+Disconnect reasons: `'displaced'` (another session or room took over) or
+`'rejected'` (a refused `voice_join`); a moderator's disconnect carries none.
 
 ### DM Calls
 | type | fields | scope |
@@ -527,6 +503,7 @@ Disconnect reasons: `'displaced'` (new tab) or `'session_closed'`.
 | `dm_call_incoming` | dmChannelId, callerId, callerName | DM members except caller; no credentials |
 | `dm_call_accepted` | dmChannelId, answeredByUserId | Every accept, including late join. Answerer is derived from authentication, never client input. Only that user's other sessions stop ringing; another group member may still answer |
 | `dm_call_rejected` | dmChannelId | DM members on termination; only the decliner's sessions for a continuing group call |
+| `dm_call_waiting` | dmChannelId, endsAt: number \| null | DM members. An active 1-on-1 has one member left: it ends at `endsAt` unless someone rejoins; null when both are back |
 | `dm_call_ended` | dmChannelId | DM members; preceded by participant leave events. Correlates only by local DM ID |
 
 Voice credentials are fetched privately through `POST /api/livekit/token`, never
@@ -537,26 +514,28 @@ the private database pair key is not a room name or wire field.
 | type | fields | scope |
 |------|--------|-------|
 | `friend_request_received` | request | user (target) |
+| `friend_request_sent` | request | user (requester) |
 | `friend_request_accepted` | friend, requestId | user (requester) |
 | `friend_request_declined` | requestId, userId | user (requester) |
 | `friend_request_cancelled` | requestId, userId | user (target) |
-| `friend_removed` | userId | user |
+| `friend_removed` | userId | user (the other side) |
 
-### Discovery
+### Join Requests
 | type | fields | scope |
 |------|--------|-------|
 | `join_request_received` | request | space (managers) |
 | `join_request_accepted` | request, space | user (requester) |
 | `join_request_declined` | request | user (requester) |
 
+### Bookmarks
+| type | fields | scope |
+|------|--------|-------|
+| `bookmark_added` | bookmark | user (all of their sockets) |
+| `bookmark_removed` | kind: channel/dm, channelId, messageId | user (all of their sockets) |
+
 ---
 
 ## Ready Payload
-
-Since 1.15.2, space objects in `ready`, `space_updated` and
-`join_request_accepted` omit the retired `directoryListed` field. Existing
-listing columns remain inert; invitations/approval and permission-filtered
-space payloads are otherwise retained. No discovery subscription remains.
 
 ```typescript
 {
@@ -572,14 +551,14 @@ space payloads are otherwise retained. No discovery subscription remains.
   voiceUserStates?: Record<string, { isMuted, isDeafened, isCameraOn, isScreenSharing }>,
   spaceVoiceStates?: Record<string, { spaceMuted, spaceDeafened, permissionMuted }>,
   readStates?: ReadState[],
-  supportsPoke?: boolean,          // true from an instance that handles channel_poke (see "Channel pokes"); absent before
-  supportsSendKeys?: boolean,      // true from an instance that recognises a repeated message POST by its clientId (api.md, "Repeating a send")
-  supportsGames?: boolean,         // true from an instance running the game plugin platform (see games-platform.md)
+  supportsPoke?: boolean,          // channel_poke is handled (see "Channel pokes")
+  supportsSendKeys?: boolean,      // the server recognises a repeated message POST by its clientId (api.md, "Repeating a send")
+  supportsGames?: boolean,         // the game plugin platform is available (see games-platform.md)
   unreadCounts?: Record<channelId, number>, // unread messages per countable space channel and open DM, capped at 100 (see "Unread counts")
   unreadMentionCounts?: Record<channelId, number>, // of those in a space channel, how many mention the user
   sidebarDms?: string[],           // DM channels kept in the space sidebar, in order
-  activeCalls?: ActiveCallInfo[],  // local DM IDs, caller/participants/state/startedAt only
-  userActivities?: Record<userId, Activity[]>,  // space members, DM members and friends; keys are this instance's row ids
+  activeCalls?: ActiveCallInfo[],  // local DM IDs, caller/participants/state/startedAt/waitingUntil only
+  userActivities?: Record<userId, Activity[]>,  // space members, DM members and friends; keys are account ids
 }
 ```
 
@@ -588,13 +567,12 @@ space payloads are otherwise retained. No discovery subscription remains.
 **Native DMs:** `dmChannels` and `activeCalls` contain only the authenticated
 user's local memberships. `readStates` is filtered to visible channels and DMs;
 connecting never bootstraps a missing DM read cursor to the newest message.
-No peer registry, approval counts or alternate identity maps are sent.
 
 **Voice-state assembly:** `voiceStates` / `voiceChannelElapsedSeconds` / `voiceUserStates` / `spaceVoiceStates` for each of the user's spaces are produced by `ConnectionManager.buildSpaceVoiceState(spaceId, userId)` — the single source of truth shared with the mid-session join push (see below). `voiceChannelElapsedSeconds` is a whole-second duration computed from the in-memory `VoiceRoom.startedAt`; clients advance that duration from receipt time, so server/client clock skew cannot change the value. It disappears when the room becomes empty. Because rooms are intentionally in-memory, a server restart clears both occupancy and its duration until participants reconnect; this is not persisted to the database. Voice presence is VIEW_CHANNEL-filtered per `computePermissions`: a user is never told who occupies a voice channel they cannot see.
 
 ### Mid-session space join — `space_voice_state` push
 
-**Client: one session per socket.** The web client treats the first `ready` of a socket as a new session (it may follow a gap, so the message cache of that origin is refetched) and any later `ready` on the same socket as a state refresh that leaves the message cache alone. See docs/systems/message-list.md, "Reconnects and refresh readies".
+**Client: one session per socket.** The web client treats the first `ready` of a socket as a new session (it may follow a gap, so the message cache is refetched) and any later `ready` on the same socket as a state refresh that leaves the message cache alone. See docs/systems/message-list.md, "Reconnects and refresh readies".
 
 The `ready` payload is the **only** carrier of voice presence at connect time. When a user joins a space *mid-session* (invite or join-request approval) without reloading, they would otherwise see empty voice channels until a refresh, because `member_joined` carries no voice state and `GET /api/spaces/:id` (the channel-sidebar hydrator) has none either.
 
@@ -604,7 +582,7 @@ To close this, `ConnectionManager.addUserSpace(userId, spaceId)` — the single 
 
 ## Bots
 
-A bot authenticates like any client (`{ type: 'auth', token }`, the token is the bot's JWT) and receives the same events as any member of the same chats; the server does not filter the ordinary events (no rule by mention or by kind of chat). See [bots.md](bots.md) for what a bot author needs (self-events, mentions, reconnecting).
+A bot authenticates like any client (`{ type: 'auth', token }`, the token is a `bsb_` bot token) and receives the same events as any member of the same chats; the server does not filter the ordinary events (no rule by mention or by kind of chat). See [bots.md](bots.md) for what a bot author needs (self-events, mentions, reconnecting).
 
 **Client to server, bots only:** `bot_voice_join { channelId }` and `bot_voice_leave { channelId }` seat a bot in a space voice channel and take it out again without touching its other seats (up to 25); the room is told with the ordinary `voice_state_update`. See [bots.md](bots.md), section 5c.
 

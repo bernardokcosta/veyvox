@@ -6,19 +6,16 @@
   "author": "Jannis Braun",
   "type": "module",
   "scripts": {
-    "preview:juno": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "dev": "vite",
     "build": "node ../../scripts/check-i18n.mjs && tsc && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview",
-    "e2e:identity-deletion": "playwright test e2e/identity-deletion.spec.ts"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
-    "@livekit/components-react": "^2.9.26",
     "@sapphi-red/web-noise-suppressor": "^0.4.2",
     "@veyvox/shared": "workspace:*",
     "i18next": "27.2.16",

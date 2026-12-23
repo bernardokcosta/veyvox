@@ -11,73 +11,15 @@ connection inspector and the independent automatic bitrate control.
 `voice:streamSettings.forceSdrReselect` tells the user to reselect an ended
 SDR capture without turning off Force SDR; it is not used for setup failures.
 
-Veyvox 1.17.0 replaces the product proper name in all 25 web/native catalogs,
-including Juno's Automatic labels, without changing keys, plurals, placeholders,
-language selection or Juno's actual media edition. Finnish/Turkish name inflections
-follow the new name. The actual Backspace keyboard key in sound-shortcut help and
-legacy storage names remain unchanged. PWA descriptive names change to Veyvox;
-install identity URLs/start_url/scope and language preference persistence do not.
+The call's games surface uses `voice:games` and the `game_*` error codes in all 25
+catalogs. A game is a plugin that carries its own texts: the host passes it the
+app's language when it starts and on every change
+([games-platform.md](games-platform.md)).
 
-Native Juno UI/rules/card names live under `voice:juno`; `juno_*` error codes
-have entries in all 25 error catalogs. The invariant game name "Juno" follows
-the existing brand-name allowlist convention; its surrounding copy is translated.
-Juno result/XP/ranking/loading/unavailable text and win/round plurals use the same
-25 catalogs. Wire colors stay coral/amber/mint/sky, but their translated labels
-are red/yellow/green/blue to match the supplied original art. Button/score labels
-are real localized DOM text, not baked-in Portuguese preview text.
-Missed-JUNO reports use the same catalogs for action/target, relative remaining
-seconds and confirmed reporter/target/actual draw. Rules select reporting versus
-legacy automatic-penalty text from the hosting game's optional supportsReports
-capability; translations must not claim a rule that the remote host lacks.
-Memory-curse card names, neutral hidden-slot labels/instructions, affected-player
-and actual-draw miss feedback, plus enhanced-only rules use `voice:juno.memory`
-and `juno.faces.memory` in all 25 catalogs. Hidden slots never name color/face;
-`errors:juno_update_required` explains incompatible enhanced rounds without
-retaining the old private view. The supplied card artwork/clip is not translated
-or regenerated; its provenance is recorded in the Juno asset manifest.
+Interface scope: the product name is Veyvox in every catalog. The actual Backspace
+keyboard key in sound-shortcut help and legacy storage names keep theirs.
 
-Entorpecido uses `voice:juno.intoxicated` in all 25 catalogs: translated name,
-one-turn 50% instruction, affected-player/miss/changed-color messages and rules.
-Private wrong-card feedback uses the actor's existing game locale; other viewers
-never receive that card. Rules illustrate the new card in supported lobbies or
-frozen enabled rounds, not a mixed-client round that lacks it. Actual art/clip
-remain in the supplied real pt-BR media edition; no other dubbing is fabricated.
-
-Pizza Maluca uses `voice:juno.pizza` in all 25 catalogs for its name, rules,
-static resolution message and accessible flour-covered card label. Interface
-rules describe an equal-probability 1–5 roll before clamping to leave one card,
-and equally likely other-player recipients for each transferred card. Interface
-translations do not create media editions: supplied art and complete cue remain
-pt-BR only in `JUNO_DUBBINGS`, with existing Automatic fallback. Rules show it
-only in capable lobbies or enabled frozen rounds. Flour markers never reveal
-masked card descriptions. Removing the Games picker's bottom description does
-not delete its shared catalog key, which remains the lobby's accessible copy.
-
-Juno's duos guide and team labels use the English and Brazilian Portuguese
-catalogs, with English fallback elsewhere. The duo scoring section explains
-shared first place and equal XP without reusing the singles-only win copy.
-Juno's resolved stack cue uses `voice:juno.stackTaken` with the player name
-and actual draw count, also with English fallback.
-
-Juno now has a game-local locale boundary (`JunoLocale`), sharing the existing
-catalog loader/resources but not the app's selected language. Device preference
-`language: auto` follows current/later Veyvox language; an explicit existing
-released language scopes table/tile, rules, settings, result/ranking, formatted
-counts/percentages and coded game errors only. It does not change app storage,
-document lang/dir, generic Games/voice chrome or desktop language notification.
-`useFormatters()` honors its contextual i18n instance through `createFormatters`;
-the default exported/app formatters remain tied to app language. Existing
-`describeError(error, instance)` is reused, not a separate error translator.
-
-Game roots carry their own `lang`/`dir` from `useJunoLanguage()` (game
-preference, else app language): the table section, the tile button and the
-portalled settings dialog root. React context crosses the settings portal but
-DOM inheritance does not, so the dialog sets them explicitly. Physical game
-geometry stays LTR (`.juno-arena { direction: ltr }` with direction reapplied
-only inside prose roots): named seats, orbit art and direction arrows encode
-positions, not reading order. Header logo/actions also keep their physical LTR
-order, while Arabic guide/practice prose remains RTL. Long card-example captions
-wrap within their grid cells without shrinking the text. User-authored names and message text use
+User-authored names and message text use
 `dir="auto"` isolation (PersonName, message content, composer mirror and
 textarea, edit textarea) so Arabic usernames/URLs keep readable order without
 rewriting content or escaping HTML by string injection. The composer mirror uses
@@ -90,8 +32,8 @@ so each role keeps its own reading direction independently of the settings UI.
 Font stacks are per script, not per brand: DM Sans stays only where the bundled
 subset covers the script (Latin and Vietnamese); Russian and Ukrainian use the
 bundled Inter Cyrillic range (U+0400-052F); Simplified Chinese, Arabic, Hindi,
-Thai, Japanese and Korean use platform stacks on the app root, the scoped
-game/settings roots and the emoji-picker variable. No webfont is downloaded
+Thai, Japanese and Korean use platform stacks on the app root and the
+emoji-picker variable. No webfont is downloaded
 for those scripts.
 
 Structural coverage and rendered acceptance are separate gates; catalog checks
@@ -101,25 +43,9 @@ preload checks, including controlled IPC/network limits. Simulated language
 changes do not establish a real OS-settings change, installed updater action,
 other operating systems or live multi-device calls.
 
-The gear/modal copy is `voice:juno.settings` in all 25 catalogs; language
-options retain each language's native name. Per user refinement the modal omits
-the personal-storage, dubbing and comfortable-volume explanatory paragraphs.
-Dubbing/card text is a separate Automatic-or-pt-BR preference. Automatic matches
-an actually supplied edition for the effective game UI language, falling back to
-pt-BR (currently the result for every UI language). `JUNO_DUBBINGS` supplies the
-edition's canonical registry language code and actual memory artwork/clip. Its
-label reuses `Português (Brasil)` from the registry in every UI language, not a
-second translated name. No nonexistent language/media is
-advertised, translated or requested. The settings changes are local and never
-change a server snapshot/round's language or game commands.
-
 Soundboard playback refusals distinguish missing/reconnecting voice ownership,
 moderation/permission mute and deafen with three stable error codes and text in
 all 25 catalogs. Ordinary self microphone mute remains allowed.
-
-The retired desktop minimum-version policy's mandatory-screen copy and error
-code have been removed from all 25 catalogs. Optional desktop update prompts
-and settings remain localized.
 
 How Veyvox is translated, and the rules every string, count, date and
 error message follows so that the translations stay correct as the product
@@ -136,21 +62,8 @@ Vietnamese (`vi`), Thai (`th`), Japanese (`ja`) and Korean (`ko`). The
 `released` flag mechanism stays in place for future languages; registration
 alone was never delivered language support.
 
-The standalone client removes the `federation` namespace from bundled resources,
-lazy catalogs and all 25 languages. Peer-only signup/password/connection/error,
-call-delivery, profile-provenance and settings keys are deleted, not hidden.
-Native content assertions remain; `standaloneCatalogs.test.ts` checks namespace,
-retired-path and current-wire-error absence across every catalog. Retained native
-translations, plurals and interpolation values are unchanged. Obsolete mixed
-federation help paragraphs are removed from their UI surfaces; native field labels,
-search placeholder and signup/space-creation descriptions remain translated.
-
-The project-hub `project` namespace and Support-card-only admin copy were
-retired in 1.15.2 across all 25 languages; they are not registered or loaded.
-Space discovery/Explore/directory-only copy is also removed. Invitation request
-actions live under `spaces:join.request`, and retained space access/description
-controls under `spaces:settings.access`. Social Discover People is independent
-and retains its own localization.
+`standaloneCatalogs.test.ts` fails when a catalog holds a key of a retired feature
+or an error code that `ERROR_CODES` no longer lists.
 
 `zh` is the Simplified catalog and detection maps every `zh-*` tag onto it,
 Traditional included: a `zh-TW` browser gets a script its user can read
@@ -181,8 +94,8 @@ Source files:
 - Error mapping: `packages/web/src/i18n/errors.ts` (`describeError`)
 - Language picker: `packages/web/src/components/modals/settingsPanels/LanguageSection.tsx`
 - Catalogs: `packages/web/src/locales/<lng>/<namespace>.json`
-- The shared Games picker prompt uses `voice:juno.chooseGame`; the voice
-  sidebar's RNNoise description uses `voice:controls.audioTreatmentHint` and
+- The Games picker's prompt uses `voice:games.chooseGame`; the voice sidebar's
+  RNNoise description uses `voice:controls.audioTreatmentHint` and
   explicitly distinguishes processing from muting in all 25 catalogs.
 - Screen-share Force SDR controls/failures use `voice:streamSettings.forceSdr*`
   in all 25 catalogs; capability/unavailable and restart-share copy describe
@@ -254,10 +167,11 @@ Rules:
 | `auth` | Native login, register, join-by-invite and password fields |
 | `chat` | Message list, composer, attachments, embeds, reactions, replies, typing, jump-to-message |
 | `dm` | DM list, group DM management, DM calls, DM system messages |
-| `voice` | Voice channel controls, screen share, stream tiles, device pickers |
+| `voice` | Voice channel controls, screen share, stream tiles, device pickers, soundboard, games |
 | `spaces` | Space, category and channel CRUD, invites/requests, access/description, membership, bans and roles; per-space and per-channel notification settings (`notifications.*`; level/mute-duration labels are closed unions mapped by `switch` in `NotificationSettingsControls.tsx`) |
-| `settings` | User settings modal and its panels (account, voice, privacy, connections, keybinds, desktop) |
-| `admin` | Native instance settings (general, registration, users, storage, streaming, updates) |
+| `settings` | User settings modal and its panels (account, appearance, voice, notifications, privacy, stickers, keybinds, desktop, developer, bots) |
+| `admin` | Native instance settings (general, registration, users, storage, streaming, games, updates) |
+| `bookmarks` | Bookmarks list and actions |
 | `social` | Friends page, friend requests, user profiles, mutuals, user search |
 | `search` | Search popover and filter help |
 | `uploads` | Transfer indicator, upload errors, crop dialog |
@@ -348,10 +262,10 @@ not erase the chosen script/number locale); components use the
 |----------|-----|-------------|
 | `formatTime(ts)` | Message timestamps, "today" DM previews | `Intl.DateTimeFormat` `{ hour: 'numeric', minute: '2-digit' }` |
 | `formatShortDate(ts)` | DM previews, day separators | `{ month: 'short', day: 'numeric' }`, year added when not the current year |
-| `formatMediumDate(ts)` | Lists that always want the year: users, bans, peers, profile "member since" | `{ month: 'short', day: 'numeric', year: 'numeric' }` |
+| `formatMediumDate(ts)` | Lists that always want the year: users, webhooks, bots, profile "member since" | `{ dateStyle: 'medium' }` |
 | `formatLongDate(ts)` | Update panel | `{ day: 'numeric', month: 'long', year: 'numeric' }` |
 | `formatFullDate(ts)` | Message list day separators | weekday plus long date |
-| `formatNumericDate(ts)` | Compact tables | `{ dateStyle: 'short' }` |
+| `formatNumericDate(ts)` | Compact tables | `{ year: 'numeric', month: 'numeric', day: 'numeric' }` |
 | `formatDateTime(ts)` | Message hover, search results, redemption log | `{ dateStyle: 'medium', timeStyle: 'short' }` |
 | `formatRelativeTime(ts)` | "Last checked 5 minutes ago": elapsed time in the largest whole unit | `Intl.RelativeTimeFormat` with `numeric: 'auto'` |
 | `formatRelativeDay(ts)` | "yesterday" in DM previews: the calendar day, so 23:00 and 01:00 are a day apart | `Intl.RelativeTimeFormat`, `day` unit |
@@ -359,6 +273,7 @@ not erase the chosen script/number locale); components use the
 | `formatPercent(p)` | Sliders that show `150%` | `Intl.NumberFormat` `style: 'percent'` |
 | `formatBytes(n)` | Storage panel, transfer indicator | `Intl.NumberFormat` with `style: 'unit'` and the right byte unit |
 | `formatMilliseconds(ms)` | Voice settings double-click window (`250 ms`) | `Intl.NumberFormat` `{ style: 'unit', unit: 'millisecond', unitDisplay: 'short' }` |
+| `formatDuration(s)` | Call and channel clocks (`05:08`, `2:05:08`) | `Intl.NumberFormat`, two-digit segments |
 | `formatList(items)` | Reaction tooltip ("You, Mira, and 3 others"): an "and" list with the language's separators | `Intl.ListFormat` `{ style: 'long', type: 'conjunction' }` |
 
 `formatDmTimestamp` in `dmFormatters.ts` keeps its today/yesterday/this-year
@@ -428,7 +343,7 @@ language keeps following their browser; only the picker persists.
 `initI18n` resolves after the detected language's catalogs are loaded, and
 `main.tsx` awaits it before the first render, so there is no English flash.
 
-The selector lives in the user settings modal, Account panel, section
+The selector lives in the user settings modal, Appearance panel, section
 "Language". It offers localized Automatic (system) plus released entries, showing each by its
 `nativeName` (English, Русский, Deutsch, Português (Brasil), 简体中文, Español,
 Français, Italiano, Українська, Polski, Nederlands, Svenska, Dansk,
@@ -506,16 +421,13 @@ uses `describeCodedError(err, fallback)` from the same file: the code's text
 when the error is an `HttpError` with a code, else `fallback`. The space
 menu's Invite People toasts and the notification settings save use it.
 
-Directory-only errors and `space_not_public` were removed with their exclusive
-endpoints/consumers in 1.15.2. Retained invitation errors remain localized.
-
 The native invitation refusal is `join_request_required`, with `details.spaceId`
-for the request flow ([spaces.md](spaces.md), "Join by Invite Code"). Obsolete
-cross-version peer aliases are removed rather than retained in the native union.
+for the request flow ([spaces.md](spaces.md), "Join by Invite Code").
 
-Personal stickers ([uploads.md](uploads.md#14-personal-stickers)) added
-four codes: `sticker_invalid_image` (`details.max`, in MB), `sticker_not_local`,
-`sticker_not_found` and `sticker_collection_full` (`details.max`). The
+Personal stickers ([uploads.md](uploads.md#14-personal-stickers)) use
+`sticker_invalid_image` (`details.max`, in MB), `sticker_pixel_limit_exceeded`,
+`sticker_not_local`, `sticker_not_found`, `sticker_name_invalid` and
+`sticker_collection_full` (`details.max`). The
 sticker upload limit answers with the shared `rate_limited`.
 
 Concurrent permission edits ([permissions.md](permissions.md), "Concurrent
@@ -545,21 +457,24 @@ within a bounded cancellable wait; an exhausted/legacy refusal throws `RateLimit
 `HttpError` with `status 429`, the body's own code when the route sends
 one and `rate_limited` otherwise, plus `retryAfter`, so `describeError`
 localizes it like any other server error and the auth pages keep their
-countdown. No peer lookup or alternate-origin rate-limit code remains.
+countdown.
 
-Every route file is converted: auth, users, spaces, channels, messages, DMs
-(including the space-invite endpoint), social, explore, admin, settings,
+Every route file is converted except the admin invites of `routes/invites.ts`,
+whose refusals are still plain English: auth, users, spaces, channels, messages, DMs
+(including the space-invite endpoint), social, admin, settings,
 search, LiveKit, uploads, GIF and URL metadata. The `authenticate` and
 `requireAdmin` hooks in `utils/auth.ts` send codes
 too (`unauthorized`, `account_deleted`, `forbidden`) while keeping their
 English text. Two responses carry extra fields next to the shared shape: the
 username availability check (`available`, `reason`) and the owned-spaces
-rejection (`ownedSpaces`). The only sites left without codes are the
+rejection (`ownedSpaces`). The other sites left without codes are the
 uncoded generic WebSocket handler errors and unknown-event
 messages, which are a separate protocol. A WebSocket `error` carries
 `details` next to `code` where the code's text has placeholders, and the
 client passes them to `describeErrorCode`. The WebSocket refusals that carry a
-code are `role_hierarchy` (voice moderation), every refusal of
+code are `rate_limited` (the socket's own limits), `role_hierarchy` (voice
+moderation), `missing_permission` (sending or editing a message with a mass
+mention), `bot_account_required` (`bot_voice_join`), every refusal of
 `dm_message_create`, `dm_message_edit` and `dm_message_delete` (the REST
 routes' codes, from `utils/dmMessageRules.ts`; see
 [websocket.md](websocket.md#dm-messages)), `dm_call_in_progress`,
@@ -573,7 +488,7 @@ refusal of `channel_poke` (`validation_failed`, `channel_not_found`,
 
 The web client no longer matches on English error text. The places that
 used to (the join page, space invite card, invite modal and roles panel) check
-`err.code`; the native join helper does not parse English peer error strings.
+`err.code`.
 
 ---
 
@@ -754,8 +669,7 @@ the release PR that flips its flag is merged only after a native read.
 
 **One name per concept, per language.** A concept the product names once in
 English is named once in each catalog, and that name is not reused for
-anything else. Directory-only terminology/tests were retired in 1.15.2 along
-with that module. The retained Russian Overview tabs keep «Основное», an
+anything else. The Russian Overview tabs keep «Основное», an
 editing panel for name, icon and banner, pinned by
 `src/i18n/ruOverviewTabName.test.ts`.
 
@@ -765,31 +679,11 @@ configured yet; when one is, it points at `packages/web/src/locales` and
 
 ---
 
-## The landing page
-
-`site/` is outside i18next entirely, and deliberately. It is a static marketing
-page served by GitHub Pages with no bundler and no runtime: a translation there
-is a second HTML file, not a catalog. `site/index.html` is English,
-`site/ru/index.html` is Russian, and the two are an `hreflang` pair that each
-declare both plus an `x-default` pointing at the root. Both appear in
-`sitemap.xml` (`docs/systems/metrics.md` §3).
-
-What the two pages share is in `site/assets/`: `site.css` and `site.js`, linked
-by both, because neither says anything about language. The five strings the
-script would otherwise hardcode travel on `data-` attributes of the elements
-they belong to, and number formatting reads `document.documentElement.lang`
-rather than branching on a locale, so the Russian page groups thousands with a
-space without the script knowing which page it is on.
-
-Terminology on the Russian page follows `packages/web/src/locales/ru/` rather
-than being invented for the marketing copy: пространство, канал, демонстрация
-экрана, пиринг, личные сообщения. A reader who installs from that page and then
-opens the app should meet the same words twice. When a product noun changes in
-the app catalogs, the landing page is the second place to change it.
+## Fonts
 
 **The default design font covers Latin only.** Google Fonts publishes DM Sans
 with exactly two subsets, `latin` and `latin-ext`; there is no Cyrillic or CJK
-cut to vendor. Left alone, a Russian or Chinese page would set its Latin words
+cut to vendor. Left alone, a Russian or Chinese interface would set its Latin words
 and all its digits in DM Sans and everything else in the OS fallback, which is
 two typefaces inside one sentence. Every non-Latin language therefore gets its
 own `font-family` under `:root:lang(xx)` in `globals.css`, on `body` and `#root`
@@ -799,30 +693,23 @@ emoji-mart sets its own. `documentElement.lang` is set at init and on every
 runtime switch, so the rule follows the language without a rerender. The
 treatment differs by script:
 
-- **Russian** uses bundled Inter (`packages/web/public/fonts/InterVariable*.woff2`,
+- **Russian and Ukrainian** use bundled Inter (`packages/web/public/fonts/InterVariable*.woff2`,
   OFL, subset to Latin plus Cyrillic with a matching `unicode-range`) for the
   entire UI, Latin names and digits included. The faces are declared globally
-  and applied only under `:lang(ru)`, so other languages never fetch them.
+  and applied only under `:lang(ru)` and `:lang(uk)`, so other languages never fetch them.
 - **Chinese** takes the platform stack outright, naming each OS Latin face
   directly ahead of the CJK companion it ships with (SF and PingFang SC, Segoe
   UI and Microsoft YaHei, then the Noto CJK family). A Han webfont is several
   megabytes, and the OS pairs are designed to sit together, so vendoring buys
   nothing there.
-- **English, German and Brazilian Portuguese** stay on DM Sans, whose `latin`
-  subset covers the Portuguese diacritics.
+- **Arabic, Hindi, Thai, Japanese and Korean** take platform stacks for the same
+  reason.
+- **Every other language**, all in Latin script, stays on DM Sans.
 
-Each surface is internally consistent, although the landing page keeps a
-platform stack for Russian while the app uses Inter, so the same Russian words
-are set in different typefaces in the two places. A future language in a script
+A future language in a script
 DM Sans lacks needs its own `:lang()` pair of rules before release; the `zh`
 block is the template for a script without a vendorable face, the `ru` block for
 one with.
-
-Two things the page does not inherit from this document. It has no plural
-machinery, so a label under a stat tile is a bare nominative plural read as a
-column heading, not as a phrase agreeing with the number above it. And English
-house style forbids the em dash; Russian grammar requires тире where the copula
-is omitted, so the Russian page uses it and the English page does not.
 
 ## Adding a language
 
@@ -835,9 +722,3 @@ is omitted, so the Russian page uses it and the English page does not.
 
 Nothing else. If a fifth step turns out to be needed, the fix is to remove
 the need, not to document the step.
-
-The landing page is **not** part of this list. Shipping the app in a language
-does not oblige anyone to translate `site/`, and a `site/<lng>/` page can be
-added or dropped without touching a catalog. If a third one is ever added, that
-is the point to weigh generating the pages from a template against copying the
-markup a second time.

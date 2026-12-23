@@ -25,7 +25,7 @@ baixe apenas as compilações presentes nas releases publicadas.
 **Quer participar de uma comunidade?** Você não precisa hospedar um servidor:
 
 1. Peça à comunidade o endereço da instância, como `https://chat.example.com`.
-2. Abra o endereço no navegador ou baixe o aplicativo para computador em [Releases](https://github.com/bernardokcosta/veyvox/releases).
+2. Abra o endereço no navegador ou baixe o aplicativo para computador ou Android em [Releases](https://github.com/bernardokcosta/veyvox/releases).
 3. Entre ou cadastre-se conforme as regras da instância e use os convites para participar dos espaços.
 
 **Quer hospedar sua própria instância?** Siga [Instalação](#instalação).
@@ -36,9 +36,9 @@ baixe apenas as compilações presentes nas releases publicadas.
 - **Chat e organização:** espaços, canais, cargos e permissões específicas; Markdown, respostas, reações, anexos, busca e indicadores de mensagens não lidas.
 - **Conversas privadas:** amigos, mensagens diretas e DMs em grupo; chamadas opcionais de voz/vídeo.
 - **Voz, vídeo e compartilhamento de tela:** integração opcional com LiveKit, controles de qualidade, volume por pessoa/transmissão, push-to-talk e supressão de ruído. A disponibilidade depende do servidor, sistema, navegador e hardware.
-- **Minijogos e soundboard:** jogue minijogos como Juno nos canais de voz dos espaços e use atalhos pessoais para sons.
+- **Minijogos e soundboard:** jogue minijogos em plugins, como Juno, nos canais de voz dos espaços e use atalhos pessoais para sons.
 - **25 idiomas de interface:** seleção automática pelo sistema ou escolha manual, incluindo português brasileiro e árabe com escrita RTL.
-- **Web, computador e celular:** cliente web responsivo, aplicativo Electron para computador e PWA instalável no celular.
+- **Web, computador e celular:** cliente web responsivo, aplicativo Electron para computador, aplicativo Android e PWA instalável no celular.
 - **Ferramentas de administração:** controles de cadastro/moderação, snapshots SQLite, backup/restauração e identificação da versão do código-fonte.
 
 ## Aplicativo para computador
@@ -60,12 +60,17 @@ e o [guia de compilação local do Flatpak](flatpak/README.md).
 
 ## Celular
 
-Abra sua instância no navegador do celular e use **Adicionar à tela inicial /
-Instalar**, quando disponível. O PWA tem interface adaptada ao toque e uma fila
-de mensagens de saída para períodos sem conexão. A
-[prévia nativa Android em Rust](docs/systems/mobile-native.md) gera o
-`Veyvox-<version>-android.apk`, disponível no artefato `android-apk` após uma
-execução bem-sucedida da CI. Ela ainda não transmite áudio ou vídeo.
+**Android:** baixe o `Veyvox-<version>-android.apk` na mesma página de
+[Releases](https://github.com/bernardokcosta/veyvox/releases). O
+[aplicativo Android](docs/systems/mobile-native.md) abre sua instância no WebView
+do sistema, no Android 9 ou mais recente, com chat, chamadas de voz e vídeo e a
+câmera; o compartilhamento de tela exige Android 10. As chamadas exigem uma
+instância com HTTPS. Não há serviço de push: as notificações chegam enquanto o
+Android mantém o aplicativo em execução.
+
+**iPhone e outros celulares:** abra sua instância no navegador e use
+**Adicionar à tela inicial / Instalar**, quando disponível. O PWA tem interface
+adaptada ao toque e uma fila de mensagens de saída para períodos sem conexão.
 Veja também a [interface web responsiva](docs/systems/mobile-ui.md).
 
 ## Instalação
@@ -168,7 +173,8 @@ pnpm gen-icons
 ```
 
 O monorepo TypeScript estrito usa React 19/Vite/Tailwind/Zustand na web,
-Fastify 5/Drizzle/SQLite no servidor e Electron 45 no desktop. Os pacotes usam
+Fastify 5/Drizzle/SQLite no servidor e Electron 45 no desktop; o aplicativo
+Android é um pequeno shell Java com WebView. Os pacotes usam
 `@veyvox/*`. Leia [AGENTS.md](AGENTS.md) e a
 [especificação do subsistema](docs/systems/) antes de mudar o comportamento.
 Os comandos de desenvolvimento local não implicam implantação em produção.
@@ -177,7 +183,7 @@ Os comandos de desenvolvimento local não implicam implantação em produção.
 
 Auto-hospedagem dá ao operador controle sobre os dados da instância, mas não
 garante criptografia de ponta a ponta. Esta versão **não promete E2EE**: é preciso
-confiar no operador e nas instâncias/pares aos quais você se conecta. Diagnósticos
+confiar no operador da instância à qual você se conecta. Diagnósticos
 e registros de moderação têm os limites descritos em
 [diagnósticos](docs/systems/diagnostics.md). Consultas opcionais de atualização,
 embeds, recursos de atividade e integrações podem contatar os respectivos

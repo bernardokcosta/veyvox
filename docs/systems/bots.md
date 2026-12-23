@@ -6,11 +6,6 @@ Something that only needs to post in one channel does not need a bot: an
 [incoming webhook](webhooks.md) is a URL with no account, no membership and no
 program to keep running.
 
-Juno's built-in computer opponents are **not** these accounts: they are ephemeral
-game-only participants with no token, membership or voice connection, and their
-rounds are unranked practice. They reuse Juno's server rules, not these account
-management APIs. See [juno.md](juno.md).
-
 Source files:
 - `packages/server/src/routes/bots.ts` -- owner endpoints (create, edit, token, delete, add to a space)
 - `packages/server/src/routes/reactions.ts` -- REST reactions, the twin of the WS events
@@ -60,7 +55,7 @@ Authorization: Bot <token>
 | POST | `/api/bots/:id/spaces` | `{ spaceId, permissions? }` | `{ success }` (existing live local bot; MANAGE_SPACE; requested/held-bit grant, see 4) |
 | DELETE | `/api/bots/:id/spaces/:spaceId` | -- | `{ success }` (the bot's owner, or MANAGE_SPACE in the space; the bot gets `member_left` and no further events of that space; its role assignments, per-member channel overrides and managed role in that space are deleted too, whichever path removed it: this route, a kick or a ban) |
 
-`BotSummary` is `{ id, username, displayName, avatarColor, avatar, bio, activity, requestedPermissions, createdAt }`. `avatar` is a bare upload filename (upload through tus first) or `null`. Errors use the project format `{ error, code, statusCode, details? }`; the codes specific to bots are `bot_not_found`, `bot_limit_reached`, `bot_name_invalid`, `display_name_empty`, `bots_native_only`, `bot_profile_owner_only`, `bot_home_not_peered`, `bot_proof_invalid`, `bot_account_required`, `bots_no_friends`, `bot_token_limit_reached`, `bot_token_not_found`, `bot_token_name_invalid`, `bot_activity_invalid`, `bot_permissions_invalid`, `bot_permissions_not_requested`, `role_managed_by_bot`.
+`BotSummary` is `{ id, username, displayName, avatarColor, avatar, bio, activity, requestedPermissions, createdAt }`. `avatar` is a bare upload filename (upload through tus first) or `null`. Errors use the project format `{ error, code, statusCode, details? }`; the codes specific to bots are `bot_not_found`, `bot_limit_reached`, `bot_name_invalid`, `display_name_empty`, `bots_native_only`, `bot_profile_owner_only`, `bot_account_required`, `bots_no_friends`, `bot_token_limit_reached`, `bot_token_not_found`, `bot_token_name_invalid`, `bot_activity_invalid`, `bot_permissions_invalid`, `bot_permissions_not_requested`, `role_managed_by_bot`.
 
 `BotTokenSummary` is `{id,name,createdAt,lastUsedAt}` without secrets. A revoke (or first token issued to a legacy bot) closes its sockets; programs holding another valid token reconnect. Bot deletion removes all token hashes; owner deletion also tombstones/disconnects owned bots.
 
@@ -132,7 +127,7 @@ A bot runs as one process serving its channels: one credential holds **one** ope
 | Upload a file | tus on `/api/files/` (see [uploads.md](uploads.md)), then pass the attachment id in `attachments` |
 | Typing indicator | WS `typing_start { channelId }`, `dm_typing_start { dmChannelId }` |
 
-The reaction calls serve channel and DM messages alike (the kind is found by the message id), are idempotent (`{ success: true, changed }`), and use the same code as the WS events `reaction_add` / `reaction_remove`, including the DM relay. The WS events of [websocket.md](websocket.md) remain available for a bot that keeps a socket anyway.
+The reaction calls serve channel and DM messages alike (the kind is found by the message id), are idempotent (`{ success: true, changed }`), and use the same code as the WS events `reaction_add` / `reaction_remove`. The WS events of [websocket.md](websocket.md) remain available for a bot that keeps a socket anyway.
 
 ### Limits
 
@@ -166,8 +161,6 @@ Rules: command and option names are 1 to 32 characters of `a-z 0-9 _ -` and uniq
 | `role` | the id of a role of the chat's space | -- |
 
 A limit on the wrong type, a pair that crosses (`minValue` above `maxValue`), and a choice outside the option's limits are refused, as are `choices` on `boolean`, `user`, `channel` and `role` options. `channel` and `role` values exist only in a space: invoked from a DM, a value is refused. A violation answers `400 validation_failed` and `details.field` names the field, for example `commands[0].options[1].name`.
-
-Commands are stored on the instance the bot registers them on: register them on every instance where the bot has an account.
 
 ### Subcommands
 
@@ -247,7 +240,7 @@ The list is fetched again at the start of every new command (the text goes from 
 
 ### Scope
 
-Chats on the instance where the bot is connected. Not built: autocomplete (postponed by the owner), buttons and forms, commands of bots from other instances in direct messages.
+Not built: autocomplete (postponed by the owner), buttons and forms.
 
 ## 5c. Voice channels
 
@@ -260,7 +253,7 @@ A person has one voice seat at a time. A bot may sit in several voice channels a
 | `bot_voice_join` | channelId | seats the bot in that voice channel without leaving the others |
 | `bot_voice_leave` | channelId | takes the bot out of that one channel |
 
-`bot_voice_join` makes the same checks as `voice_join` (the channel exists and is a voice channel, otherwise `Target channel is not a voice channel`; the bot is a member of the space; CONNECT) and is idempotent. One channel is never occupied twice by the same bot: `bot_voice_join` into the channel where the bot already holds its ordinary `voice_join` seat does nothing, and `voice_join` into a channel where it holds a bot seat does nothing. A bot may hold at most 25 seats. A refusal arrives as an `error` event; a person sending these events gets `code: 'bot_account_required'`. Space voice channels only: DM calls keep their rules. Voice moderation (space mute and deafen) does not reach a seat taken with `bot_voice_join`; a bot that joined with the ordinary `voice_join` is moderated like a person, and such a restriction is not applied to its later bot seats.
+`bot_voice_join` makes the same checks as `voice_join` (the channel exists and is a voice channel, otherwise `Target channel is not a voice channel`; the bot is a member of the space; CONNECT) and is idempotent. One channel is never occupied twice by the same bot: `bot_voice_join` into the channel where the bot already holds its ordinary `voice_join` seat does nothing, and `voice_join` into a channel where it holds a bot seat does nothing. A bot may hold at most 25 seats. A refusal arrives as an `error` event; a person sending these events gets `code: 'bot_account_required'`. Space voice channels only: DM calls keep their rules. Voice moderation reaches a seat taken with `bot_voice_join` only when it names that seat's channel (see "SPEAK and mute"); a bot that joined with the ordinary `voice_join` is moderated like a person, and such a restriction is not applied to its later bot seats.
 
 The rest of the space sees the bot like anyone else: `voice_state_update { action: 'join' | 'leave' }` per channel, and the `ready` payload lists the bot under `voiceStates` of every channel it sits in.
 
@@ -282,7 +275,7 @@ The bot leaves a seat with `bot_voice_leave`. All its seats end 5 seconds after 
 
 ### Limits
 
-`voice_status` (mute, camera, screen share) is not wired for bot seats, and the voice moderation actions (move, disconnect, space mute) do not act on them; a moderator takes a bot out of its channels by removing it from the space.
+`voice_status` (mute, camera, screen share) is not wired for bot seats, and a moderator cannot move one. Removing the bot from the space ends all its seats there.
 
 ## 6. Connecting from outside
 
@@ -293,8 +286,8 @@ The bot leaves a seat with `bot_voice_leave`. All its seats end 5 seconds after 
 - A person can automate a human account without declaring it; the server cannot tell.
 - A token is a full user session: a bot can call any REST endpoint a user can. Scopes (a token limited to some endpoints or spaces) are not built.
 - When a person replies to a message and mentions a bot, the event carries the replied text in `replyTo`.
-- Slash commands run only in chats on the instance where the bot is connected; the other things not built are listed in section 5b. Voice has no per-seat status of the bot's own (mute, camera) (section 5c).
-- Not built: per-bot permissions beyond roles, resume after reconnect, private (visible to one person) answers to slash commands.
+- What slash commands do not have is listed in section 5b. Voice has no per-seat status of the bot's own (mute, camera) (section 5c).
+- Not built: per-bot permissions beyond roles, resume after reconnect.
 
 ## 8b. Token migration
 
@@ -318,4 +311,4 @@ tombstoning clears it.
 
 Migration `0035_bot_tokens.sql` adds `bot_tokens`: `id` (16 hex, PK, the public part of the token), `bot_id` (FK to `users`, cascade), `token_hash` (SHA-256 of the secret, hex), `name` (nullable), `created_at`, `last_used_at` (nullable); index `idx_bot_tokens_bot_id`. A bot's rows are deleted when the bot is tombstoned.
 
-The migration `0032_bots.sql` also adds the two tables of the slash commands. `bot_commands`: `id` (PK), `bot_id` (FK to `users`, cascade), `name`, `description`, `options` (JSON array, default `'[]'`), `updated_at`; unique index on `(bot_id, name)`. `interactions`: `id` (random 32-hex string, PK), `bot_id` and `user_id` (FKs to `users`, cascade), `channel_id` / `dm_channel_id` (exactly one is set), `command`, `options` (JSON object of the parsed values), `created_at`, `expires_at`, `responses` (default 0); index on `expires_at`. A spent interaction is dropped by the first invocation that comes a day after it expired. A bot's `bot_commands` rows are deleted when the bot is tombstoned.
+The migration `0032_bots.sql` also adds the two tables of the slash commands. `bot_commands`: `id` (PK), `bot_id` (FK to `users`, cascade), `name`, `description`, `options` (JSON array, default `'[]'`), `updated_at`; unique index on `(bot_id, name)`. `interactions`: `id` (random 32-hex string, PK), `bot_id` and `user_id` (FKs to `users`, cascade), `channel_id` / `dm_channel_id` (exactly one is set), `command`, `options` (JSON object of the parsed values), `created_at`, `expires_at`, `responses` (default 0); index on `expires_at`. A spent interaction is dropped by the first invocation that comes a day after it expired. A bot's `bot_commands` rows are deleted when the bot is tombstoned. Migration `0040_command_permissions.sql` adds the nullable `bot_commands.required_permissions` (canonical decimal mask), and `0036_bot_seat_restrictions.sql` the moderator mutes and deafens of section 5c.
