@@ -86,6 +86,7 @@ import {
   type PendingScreenSelection,
   type ScreenSharePickerMode,
 } from './screenSharePolicy';
+import { BADGE_OVERLAY_SIZE, badgeOverlayBitmap, sanitizeBadgeCount } from './badgeOverlay';
 import { getDesktopLanguage, getDesktopLanguageQuery, translateDesktop } from './l10n';
 import { registerLanguageIpc } from './languageIpc';
 import { createSdrCaptureController, registerSdrCaptureIpc, resolveNativeSdrSource, resolveSdrPreselection } from './sdrCapture';
@@ -763,9 +764,19 @@ function registerIpcHandlers(): void {
     });
   });
 
-  ipcMain.on('set-badge-count', (_event, count: number) => {
-    if (app.setBadgeCount) {
-      app.setBadgeCount(count);
+  ipcMain.on('set-badge-count', (event, value: unknown) => {
+    if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return;
+    const count = sanitizeBadgeCount(value);
+    // The macOS dock and Linux launchers that support it; nothing on Windows,
+    // where the taskbar shows an overlay instead (badgeOverlay.ts).
+    app.setBadgeCount(count);
+    if (process.platform !== 'win32') return;
+    if (count === 0) mainWindow.setOverlayIcon(null, '');
+    else {
+      mainWindow.setOverlayIcon(
+        nativeImage.createFromBitmap(badgeOverlayBitmap(), { width: BADGE_OVERLAY_SIZE, height: BADGE_OVERLAY_SIZE }),
+        translateDesktop(getDesktopLanguage(), 'badge.description', { count: String(count) }),
+      );
     }
   });
 

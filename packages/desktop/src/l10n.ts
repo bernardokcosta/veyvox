@@ -73,6 +73,7 @@ const en = {
   'update.restartToInstall': 'Restart to Install Update',
   'update.downloadVersion': 'Download Veyvox {version}…',
   'update.download': 'Download the Update…',
+  'badge.description': 'Unread notifications: {count}',
   'context.undo': 'Undo',
   'context.redo': 'Redo',
   'context.cut': 'Cut',
@@ -137,6 +138,7 @@ const ru: Catalog = {
   'update.restartToInstall': 'Перезапустить для установки',
   'update.downloadVersion': 'Скачать Veyvox {version}…',
   'update.download': 'Скачать обновление…',
+  'badge.description': 'Непрочитанные уведомления: {count}',
   'context.undo': 'Отменить',
   'context.redo': 'Повторить',
   'context.cut': 'Вырезать',
@@ -197,6 +199,7 @@ const de: Catalog = {
   'update.restartToInstall': 'Neu starten und Update installieren',
   'update.downloadVersion': 'Veyvox {version} herunterladen…',
   'update.download': 'Update herunterladen…',
+  'badge.description': 'Ungelesene Benachrichtigungen: {count}',
   'context.undo': 'Rückgängig',
   'context.redo': 'Wiederholen',
   'context.cut': 'Ausschneiden',
@@ -257,6 +260,7 @@ const zh: Catalog = {
   'update.restartToInstall': '重启以安装更新',
   'update.downloadVersion': '下载 Veyvox {version}…',
   'update.download': '下载更新…',
+  'badge.description': '未读通知：{count}',
   'context.undo': '撤销',
   'context.redo': '重做',
   'context.cut': '剪切',
@@ -317,6 +321,7 @@ const pt: Catalog = {
   'update.restartToInstall': 'Reiniciar para instalar',
   'update.downloadVersion': 'Baixar Veyvox {version}…',
   'update.download': 'Baixar atualização…',
+  'badge.description': 'Notificações não lidas: {count}',
   'context.undo': 'Desfazer',
   'context.redo': 'Refazer',
   'context.cut': 'Recortar',
@@ -387,6 +392,7 @@ const es: Catalog = {
   'update.restartToInstall': 'Reiniciar para instalar la actualización',
   'update.downloadVersion': 'Descargar Veyvox {version}…',
   'update.download': 'Descargar actualización…',
+  'badge.description': 'Notificaciones sin leer: {count}',
 };
 
 const fr: Catalog = {
@@ -447,6 +453,7 @@ const fr: Catalog = {
   'update.restartToInstall': 'Redémarrer pour installer',
   'update.downloadVersion': 'Télécharger Veyvox {version}…',
   'update.download': 'Télécharger la mise à jour…',
+  'badge.description': 'Notifications non lues : {count}',
 };
 
 const it: Catalog = {
@@ -507,6 +514,7 @@ const it: Catalog = {
   'update.restartToInstall': 'Riavvia per installare l’aggiornamento',
   'update.downloadVersion': 'Scarica Veyvox {version}…',
   'update.download': 'Scarica l’aggiornamento…',
+  'badge.description': 'Notifiche non lette: {count}',
 };
 
 const ro: Catalog = {
@@ -567,6 +575,7 @@ const ro: Catalog = {
   'update.restartToInstall': 'Repornește pentru a instala actualizarea',
   'update.downloadVersion': 'Descarcă Veyvox {version}…',
   'update.download': 'Descarcă actualizarea…',
+  'badge.description': 'Notificări necitite: {count}',
 };
 
 const tr: Catalog = {
@@ -627,6 +636,7 @@ const tr: Catalog = {
   'update.restartToInstall': 'Kurmak için yeniden başlat',
   'update.downloadVersion': 'Veyvox {version} indir…',
   'update.download': 'Güncellemeyi indir…',
+  'badge.description': 'Okunmamış bildirimler: {count}',
 };
 
 const uk: Catalog = {
@@ -687,6 +697,7 @@ const uk: Catalog = {
   'update.restartToInstall': 'Перезапустити, щоб установити оновлення',
   'update.downloadVersion': 'Завантажити Veyvox {version}…',
   'update.download': 'Завантажити оновлення…',
+  'badge.description': 'Непрочитані сповіщення: {count}',
 };
 
 const pl: Catalog = {
@@ -747,6 +758,7 @@ const pl: Catalog = {
   'update.restartToInstall': 'Uruchom ponownie, aby zainstalować aktualizację',
   'update.downloadVersion': 'Pobierz Veyvox {version}…',
   'update.download': 'Pobierz aktualizację…',
+  'badge.description': 'Nieprzeczytane powiadomienia: {count}',
 };
 
 const cs: Catalog = {
@@ -807,6 +819,7 @@ const cs: Catalog = {
   'update.restartToInstall': 'Restartovat pro instalaci aktualizace',
   'update.downloadVersion': 'Stáhnout Veyvox {version}…',
   'update.download': 'Stáhnout aktualizaci…',
+  'badge.description': 'Nepřečtená oznámení: {count}',
 };
 
 const nl: Catalog = {
@@ -867,6 +880,7 @@ const nl: Catalog = {
   'update.restartToInstall': 'Opnieuw opstarten om update te installeren',
   'update.downloadVersion': 'Veyvox {version} downloaden…',
   'update.download': 'De update downloaden…',
+  'badge.description': 'Ongelezen meldingen: {count}',
 };
 
 const sv: Catalog = {
@@ -927,6 +941,7 @@ const sv: Catalog = {
   'update.restartToInstall': 'Starta om för att installera uppdatering',
   'update.downloadVersion': 'Ladda ner Veyvox {version}…',
   'update.download': 'Ladda ner uppdateringen…',
+  'badge.description': 'Olästa aviseringar: {count}',
 };
 
 const da: Catalog = {
@@ -987,6 +1002,7 @@ const da: Catalog = {
   'update.restartToInstall': 'Genstart for at installere opdatering',
   'update.downloadVersion': 'Hent Veyvox {version}…',
   'update.download': 'Hent opdateringen…',
+  'badge.description': 'Ulæste notifikationer: {count}',
 };
 
 const nb: Catalog = {
@@ -1047,6 +1063,7 @@ const nb: Catalog = {
   'update.restartToInstall': 'Start på nytt for å installere oppdatering',
   'update.downloadVersion': 'Last ned Veyvox {version}…',
   'update.download': 'Last ned oppdateringen…',
+  'badge.description': 'Uleste varsler: {count}',
 };
 
 const fi: Catalog = {
@@ -1107,6 +1124,7 @@ const fi: Catalog = {
   'update.restartToInstall': 'Käynnistä uudelleen asentaaksesi päivityksen',
   'update.downloadVersion': 'Lataa Veyvox {version}…',
   'update.download': 'Lataa päivitys…',
+  'badge.description': 'Lukemattomia ilmoituksia: {count}',
 };
 
 const ar: Catalog = {
@@ -1167,6 +1185,7 @@ const ar: Catalog = {
   'update.restartToInstall': 'أعد التشغيل لتثبيت التحديث',
   'update.downloadVersion': 'تنزيل Veyvox {version}…',
   'update.download': 'تنزيل التحديث…',
+  'badge.description': 'إشعارات غير مقروءة: {count}',
 };
 
 const hi: Catalog = {
@@ -1227,6 +1246,7 @@ const hi: Catalog = {
   'update.restartToInstall': 'इंस्टॉल हेतु पुनः प्रारंभ करें',
   'update.downloadVersion': 'Veyvox {version} डाउनलोड करें…',
   'update.download': 'अपडेट डाउनलोड करें…',
+  'badge.description': 'अपठित सूचनाएँ: {count}',
 };
 
 const id: Catalog = {
@@ -1287,6 +1307,7 @@ const id: Catalog = {
   'update.restartToInstall': 'Mulai ulang untuk menginstal pembaruan',
   'update.downloadVersion': 'Unduh Veyvox {version}…',
   'update.download': 'Unduh pembaruan…',
+  'badge.description': 'Notifikasi belum dibaca: {count}',
 };
 
 const vi: Catalog = {
@@ -1347,6 +1368,7 @@ const vi: Catalog = {
   'update.restartToInstall': 'Khởi động lại để cài cập nhật',
   'update.downloadVersion': 'Tải Veyvox {version}…',
   'update.download': 'Tải cập nhật…',
+  'badge.description': 'Thông báo chưa đọc: {count}',
 };
 
 const th: Catalog = {
@@ -1407,6 +1429,7 @@ const th: Catalog = {
   'update.restartToInstall': 'รีสตาร์ทเพื่อติดตั้งอัปเดต',
   'update.downloadVersion': 'ดาวน์โหลด Veyvox {version}…',
   'update.download': 'ดาวน์โหลดอัปเดต…',
+  'badge.description': 'การแจ้งเตือนที่ยังไม่ได้อ่าน: {count}',
 };
 
 const ja: Catalog = {
@@ -1467,6 +1490,7 @@ const ja: Catalog = {
   'update.restartToInstall': '再起動して更新をインストール',
   'update.downloadVersion': 'Veyvox {version} をダウンロード…',
   'update.download': '更新をダウンロード…',
+  'badge.description': '未読の通知: {count}',
 };
 
 const ko: Catalog = {
@@ -1527,6 +1551,7 @@ const ko: Catalog = {
   'update.restartToInstall': '다시 시작하여 업데이트 설치',
   'update.downloadVersion': 'Veyvox {version} 다운로드…',
   'update.download': '업데이트 다운로드…',
+  'badge.description': '읽지 않은 알림: {count}',
 };
 
 export const DESKTOP_CATALOGS: Record<DesktopLanguage, Catalog> = {
