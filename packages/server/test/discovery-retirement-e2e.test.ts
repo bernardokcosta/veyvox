@@ -49,14 +49,15 @@ function seedLegacy(dbPath: string): void {
       { id: 'legacy-remote', username: 'retained@old.invalid', passwordHash: 'synthetic-local-credential', createdAt: 1 },
     ]).run();
     for (const [id, visibility] of [['legacy-space', 'public'], ['request-space', 'request']] as const) {
-      db.insert(schema.spaces).values({ id, name: id, ownerId: 'legacy-owner', inviteCode: `invite-${id}`,
-        visibility, description: 'Retained description', createdAt: 1 }).run();
+      sqlite.prepare(`INSERT INTO spaces (id, name, owner_id, invite_code, visibility, description, created_at)
+        VALUES (?, ?, 'legacy-owner', ?, ?, 'Retained description', 1)`).run(id, id, `invite-${id}`, visibility);
       sqlite.prepare('UPDATE spaces SET directory_listed=1 WHERE id=?').run(id);
       db.insert(schema.spaceMembers).values({ spaceId: id, userId: 'legacy-owner', joinedAt: 1 }).run();
       sqlite.prepare(`INSERT INTO channels (id, space_id, name, type, created_at)
         VALUES (?, ?, 'welcome', 'text', 1)`).run(`${id}-channel`, id);
-      db.insert(schema.roles).values({ id, spaceId: id, name: '@everyone',
-        permissions: (PermissionBits.VIEW_CHANNEL | PermissionBits.READ_MESSAGE_HISTORY).toString(), createdAt: 1 }).run();
+      sqlite.prepare(`INSERT INTO roles (id, space_id, name, permissions, created_at)
+        VALUES (?, ?, '@everyone', ?, 1)`).run(id, id,
+        (PermissionBits.VIEW_CHANNEL | PermissionBits.READ_MESSAGE_HISTORY).toString());
     }
     db.insert(schema.spaceMembers).values({ spaceId: 'legacy-space', userId: 'legacy-remote', joinedAt: 1 }).run();
   } finally { sqlite.close(); }
