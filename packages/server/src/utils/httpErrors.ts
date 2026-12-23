@@ -190,6 +190,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   game_room_not_found: 'Game room not found',
   game_voice_required: 'Connect to this voice channel before joining a game',
   game_update_failed: 'Failed to update game',
+  game_crashed: 'The game stopped unexpectedly',
+  game_manifest_changed: 'The game manifest changed since it was shown',
   // spaces
   space_creation_disabled: 'Creating new spaces is disabled on this instance',
   space_owner_title_invalid: 'Owner titles can be 1 to {{max}} characters on one line, with at least one visible character and no control characters.',
@@ -260,7 +262,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   layout_arrays_required: 'channels and categories arrays are required',
   message_empty: 'Message must have content or attachments',
   pin_not_found: 'That message is not pinned',
-  pin_limit_reached: 'This channel already has {{max}} pinned messages',
+  pin_limit_reached: 'There are already {{max}} pinned messages here',
   message_edit_not_author: 'You can only edit your own messages',
   message_delete_forbidden: 'You cannot delete this message',
   poke_target_no_access: 'That member cannot see this channel',

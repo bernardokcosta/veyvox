@@ -432,7 +432,7 @@ Params: `{ channelId, spaceId }`
 
 - Loads messages and sets current channel on mount via `useChatStore`
 - Resolves channel name: DM names from member list (group: comma-separated), space channels by `#name`
-- Custom header with back button + channel name + DM call button (DMs only) + members/group-info button
+- Custom header with back button + channel name + pins button (`PinsButton`, the desktop header's; the panel spans the screen width below it) + DM call button (DMs only) + members/group-info button
 - DM call button shows for 1-on-1 and group DMs, and is hidden for space channels and deleted-partner DMs (they are read-only). It is a 44px tap target that draws a 32px round chip, so it keeps the header's icon rhythm. Its states, first match wins:
 
   | State | When | Looks | Tap |

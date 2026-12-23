@@ -300,6 +300,8 @@
     "jump": "ข้ามไปข้อความ",
     "unpin": "ถอนหมุด",
     "deletedMessage": "ลบข้อความแล้ว",
-    "attachmentOnly": "ไฟล์แนบ"
+    "attachmentOnly": "ไฟล์แนบ",
+    "system": "{{actor}} ปักหมุด<message>ข้อความ</message>",
+    "titleUnseen": "ข้อความปักหมุด มีรายการใหม่"
   }
 }

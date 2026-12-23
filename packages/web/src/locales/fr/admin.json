@@ -475,5 +475,35 @@
       "updates": "Mises à jour",
       "users": "Utilisateurs"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Disponible sur cette instance",
+      "enabledAria": "{{name}} disponible sur cette instance"
+    },
+    "status": {
+      "disabled": "Désactivé"
+    },
+    "actions": {
+      "rollback": "Revenir à la v{{version}}",
+      "rolledBackToast": "{{name}} est revenu à la v{{version}}. La mise à jour automatique est désactivée."
+    },
+    "install": {
+      "title": "Installer {{name}} v{{version}} ?",
+      "asks": "Ce jeu demande à :",
+      "nothing": "Ce jeu ne demande aucun accès supplémentaire.",
+      "signed": "Signé. Les prochaines mises à jour devront provenir du même éditeur.",
+      "unsigned": "Ce jeu n’est pas signé : son éditeur ne peut pas être vérifié."
+    },
+    "permissions": {
+      "voicePresence": "Voir qui est dans un salon vocal",
+      "profilesRead": "Lire les noms et avatars des membres",
+      "rankingRead": "Lire le classement",
+      "rankingWrite": "Enregistrer les résultats et attribuer de l’XP"
+    },
+    "pending": {
+      "message": "La version {{version}} demande plus d’accès :",
+      "approve": "Approuver et mettre à jour"
+    }
   }
 }

@@ -207,7 +207,7 @@
   "layout_arrays_required": "Bố cục phải gồm cả kênh và hạng mục.",
   "message_empty": "Tin nhắn cần văn bản hoặc tệp đính kèm.",
   "pin_not_found": "Tin nhắn đó không được ghim",
-  "pin_limit_reached": "Kênh này đã có {{max}} tin nhắn ghim",
+  "pin_limit_reached": "Ở đây đã có {{max}} tin nhắn ghim",
   "message_edit_not_author": "Bạn chỉ sửa được tin nhắn của mình.",
   "message_delete_forbidden": "Bạn không thể xóa tin nhắn này.",
   "poke_target_no_access": "Thành viên đó không thấy kênh này, nên không thể chọc ở đây.",
@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "Vai trò @everyone được nhắc bằng @everyone và không thể đánh dấu là có thể nhắc.",
   "everyone_role_not_hoistable": "Vai trò @everyone gồm mọi thành viên và không thể hiển thị thành nhóm riêng.",
   "space_owner_display_invalid": "Các cài đặt hiển thị chủ sở hữu này không hợp lệ: mỗi công tắc phải bật hoặc tắt, và màu phải là giá trị #rrggbb.",
+  "game_crashed": "Trò chơi đã dừng đột ngột. Hãy bắt đầu ván mới sau giây lát.",
+  "game_manifest_changed": "Trò chơi đã thay đổi trong lúc bạn xem xét. Hãy kiểm tra lại.",
   "webhook_limit_reached": "Một kênh có tối đa {{max}} webhook."
 }

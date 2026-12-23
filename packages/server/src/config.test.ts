@@ -54,3 +54,21 @@ describe('retired federation configuration is never read', () => {
     expect(await loadConfig()).not.toHaveProperty('federation');
   });
 });
+
+describe('game plugin isolation', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    [undefined, 'process'],
+    ['', 'process'],
+    ['inline', 'inline'],
+  ])('reads %s as %s', async (value, isolation) => {
+    vi.stubEnv('GAMES_PLUGIN_ISOLATION', value);
+    expect(await loadConfig()).toMatchObject({ games: { isolation, memoryMb: 128 } });
+  });
+
+  it('refuses to start with a mistyped value instead of dropping the containment', async () => {
+    vi.stubEnv('GAMES_PLUGIN_ISOLATION', 'proccess');
+    await expect(loadConfig()).rejects.toThrow(/GAMES_PLUGIN_ISOLATION/);
+  });
+});

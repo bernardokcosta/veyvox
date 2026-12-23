@@ -207,7 +207,7 @@
   "layout_arrays_required": "Aspectul trebuie să includă atât canale, cât și categorii.",
   "message_empty": "Un mesaj are nevoie de text sau de un atașament.",
   "pin_not_found": "Acest mesaj nu este fixat",
-  "pin_limit_reached": "Acest canal are deja {{max}} mesaje fixate",
+  "pin_limit_reached": "Aici sunt deja {{max}} mesaje fixate",
   "message_edit_not_author": "Poți edita doar propriile mesaje.",
   "message_delete_forbidden": "Nu poți șterge acest mesaj.",
   "poke_target_no_access": "Acel membru nu poate vedea acest canal, așa că nu îi poți da poke aici.",
@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "Rolul @everyone se menționează cu @everyone și nu poate fi marcat ca menționabil.",
   "everyone_role_not_hoistable": "Rolul @everyone include toți membrii și nu poate fi afișat ca grup separat.",
   "space_owner_display_invalid": "Aceste setări de afișare a proprietarului nu sunt valide: fiecare comutator este pornit sau oprit, iar culoarea este o valoare #rrggbb.",
+  "game_crashed": "Jocul s-a oprit neașteptat. Pornește altul peste câteva momente.",
+  "game_manifest_changed": "Jocul s-a schimbat în timp ce îl verificai. Verifică-l din nou.",
   "webhook_limit_reached": "Un canal poate avea cel mult {{max}} webhookuri."
 }

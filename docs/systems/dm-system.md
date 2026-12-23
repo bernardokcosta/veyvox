@@ -84,6 +84,8 @@ create accounts, select another participant or cause network requests.
 | POST `/api/dm/:id/messages` | Member, validated content/attachments/reply |
 | PATCH `/api/dm/messages/:id` | Member and author; system messages immutable |
 | DELETE `/api/dm/messages/:id` | Member and author |
+| GET `/api/dm/:id/pins`, POST `/api/dm/:id/pins/ack` | Member |
+| POST `/api/dm/:id/pins`, DELETE `/api/dm/:id/pins/:messageId` | Member, not in an archived pair; see "Pins" |
 
 Group creation rejects duplicate users, self, absent/deleted accounts and excessive
 membership. Targets must be friends, except the caller's bots and existing members
@@ -148,6 +150,21 @@ from the affected account's memberships with no other live members; do not sweep
 unrelated channels. The supported historical missing-partner membership repair
 uses existing message authors, never a guessed new identity.
 
+## Pins
+
+Every member of a pair or group may pin and unpin any message there, bots
+included. The rule is the one for sending: membership, and no writes in an
+archived pair, whose pins stay readable. Limit, panel and events are the
+channel's (api.md and websocket.md, "Pins"). A pin goes with its message.
+Someone who left a group and returns finds its pins.
+
+The `message_pinned` row differs from the other system messages because it is
+passive. It is listed in `dm_pin_notices`, and through `notDmPinNotice()` it
+is not unread, not the conversation's preview, not its place in the sidebar
+order and not a search result. It does not reopen the DM for someone who
+closed it: they find the row in the history when the DM opens again. In a
+conversation with nothing but notices left the preview falls back to none.
+
 ## System messages and current-instance invitations
 
 `DmSystemEvent`/`parseDmSystemEvent` are the content contract. Writers use
@@ -163,6 +180,7 @@ Deleting follows ordinary author/member/archive checks.
 | `name_changed` | oldName, newName | Owner |
 | `icon_changed` | event only | Owner |
 | `space_invite` | spaceId, spaceInstanceOrigin, inviteCode, snapshot | Inviter |
+| `message_pinned` | messageId | Pinner; passive, see "Pins" |
 
 Invitation snapshots come directly from the local DB, not client content or an
 HTTP self-request. Sending requires friendship but does not join the recipient:

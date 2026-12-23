@@ -207,7 +207,7 @@
   "layout_arrays_required": "De lay-out moet kanalen én categorieën bevatten.",
   "message_empty": "Een bericht heeft tekst of een bijlage nodig.",
   "pin_not_found": "Dat bericht is niet vastgepind",
-  "pin_limit_reached": "Dit kanaal heeft al {{max}} vastgepinde berichten",
+  "pin_limit_reached": "Er zijn hier al {{max}} vastgepinde berichten",
   "message_edit_not_author": "Je kunt alleen je eigen berichten bewerken.",
   "message_delete_forbidden": "Je kunt dit bericht niet verwijderen.",
   "poke_target_no_access": "Dat lid kan dit kanaal niet zien, dus kan hier niet worden gepord.",
@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "De rol @everyone wordt vermeld met @everyone en kan niet als vermeldbaar worden ingesteld.",
   "everyone_role_not_hoistable": "De rol @everyone omvat alle leden en kan niet als aparte groep worden getoond.",
   "space_owner_display_invalid": "Deze weergave-instellingen voor de eigenaar zijn ongeldig: elke schakelaar is aan of uit en de kleur is een #rrggbb-waarde.",
+  "game_crashed": "Het spel is onverwacht gestopt. Start over een moment een nieuw spel.",
+  "game_manifest_changed": "Het spel is gewijzigd terwijl je het bekeek. Controleer het opnieuw.",
   "webhook_limit_reached": "Een kanaal kan hooguit {{max}} webhooks hebben."
 }

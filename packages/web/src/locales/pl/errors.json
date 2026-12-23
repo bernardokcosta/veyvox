@@ -207,7 +207,7 @@
   "layout_arrays_required": "Układ musi zawierać kanały i kategorie.",
   "message_empty": "Wiadomość potrzebuje tekstu albo załącznika.",
   "pin_not_found": "Ta wiadomość nie jest przypięta",
-  "pin_limit_reached": "Ten kanał ma już {{max}} przypiętych wiadomości",
+  "pin_limit_reached": "Jest tu już {{max}} przypiętych wiadomości",
   "message_edit_not_author": "Możesz edytować tylko własne wiadomości.",
   "message_delete_forbidden": "Nie możesz usunąć tej wiadomości.",
   "poke_target_no_access": "Ten członek nie widzi tego kanału, więc nie można go tu szturchnąć.",
@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "Rolę @everyone wspomina się przez @everyone i nie można jej oznaczyć jako możliwej do wspomnienia.",
   "everyone_role_not_hoistable": "Rola @everyone obejmuje wszystkich członków i nie można jej pokazać jako osobnej grupy.",
   "space_owner_display_invalid": "Te ustawienia wyświetlania właściciela są nieprawidłowe: każdy przełącznik jest włączony lub wyłączony, a kolor ma postać #rrggbb.",
+  "game_crashed": "Gra niespodziewanie się zatrzymała. Za chwilę uruchom nową.",
+  "game_manifest_changed": "Gra zmieniła się podczas sprawdzania. Sprawdź ją ponownie.",
   "webhook_limit_reached": "Kanał może mieć maksymalnie {{max}} webhooków."
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { useFloatingPosition } from '../../hooks/useFloatingPosition';
-import { useChatStore } from '../../stores/chatStore';
+import { hasUnseenPins, useChatStore } from '../../stores/chatStore';
 import { useAuthStore } from '../../stores/authStore';
 import { Avatar } from '../ui/Avatar';
 import { formatters } from '../../i18n/formatters';
@@ -18,7 +18,10 @@ interface PinnedMessagesPopoverProps {
   onClose: () => void;
   anchorRef: React.RefObject<HTMLElement | null>;
   channelId: string;
+  /** May unpin any pin, not only their own: MANAGE_MESSAGES in a channel, anyone in a DM. */
   canManageMessages: boolean;
+  /** Nobody may unpin: a 1-on-1 whose partner was deleted. */
+  readOnly?: boolean;
   onJumpToMessage: (messageId: string) => void;
 }
 
@@ -59,7 +62,7 @@ function PinRow({ pin, canUnpin, onJump, onUnpin }: {
       {canUnpin && (
         <button
           onClick={() => onUnpin(pin.messageId)}
-          className="flex-shrink-0 mt-1 px-2 h-7 text-[12px] text-txt-tertiary hover:text-txt-danger hover:bg-interactive-hover rounded transition-colors opacity-0 group-hover/pin:opacity-100 focus-visible:opacity-100"
+          className="flex-shrink-0 mt-1 px-2 h-7 text-[12px] text-txt-tertiary hover:text-txt-danger hover:bg-interactive-hover rounded transition-colors desktop:opacity-0 desktop:group-hover/pin:opacity-100 desktop:focus-visible:opacity-100"
           title={t('chat:menu.unpinMessage')}
         >
           {t('chat:pins.unpin')}
@@ -69,7 +72,7 @@ function PinRow({ pin, canUnpin, onJump, onUnpin }: {
   );
 }
 
-export function PinnedMessagesPopover({ open, onClose, anchorRef, channelId, canManageMessages, onJumpToMessage }: PinnedMessagesPopoverProps) {
+export function PinnedMessagesPopover({ open, onClose, anchorRef, channelId, canManageMessages, readOnly = false, onJumpToMessage }: PinnedMessagesPopoverProps) {
   const { t } = useTranslation(['chat']);
   const floatingRef = useRef<HTMLDivElement>(null);
   const pins = useChatStore((s) => s.pinnedByChannel.get(channelId)) ?? EMPTY_PINS;
@@ -83,6 +86,13 @@ export function PinnedMessagesPopover({ open, onClose, anchorRef, channelId, can
   useEffect(() => {
     if (open) void loadPins(channelId);
   }, [open, channelId, loadPins, revision]);
+
+  // Shown is seen, also for a pin that arrives while the panel is open.
+  const unseen = useChatStore((s) => hasUnseenPins(s, channelId, myId));
+  const ackPins = useChatStore((s) => s.ackPins);
+  useEffect(() => {
+    if (open && unseen) ackPins(channelId);
+  }, [open, unseen, channelId, ackPins]);
 
   useEffect(() => {
     if (!open) return;
@@ -104,7 +114,7 @@ export function PinnedMessagesPopover({ open, onClose, anchorRef, channelId, can
 
   if (!open) return null;
   return createPortal(
-    <div ref={floatingRef} style={style} role="dialog" aria-label={t('chat:pins.title')} className="glass z-50 w-[380px] max-w-full max-h-[500px] overflow-y-auto rounded-xl py-1.5">
+    <div ref={floatingRef} style={style} role="dialog" aria-label={t('chat:pins.title')} className="glass z-50 w-[380px] max-w-[calc(calc(100*var(--app-vw))-16px)] max-h-[min(500px,calc(70*var(--app-vh)))] overflow-y-auto rounded-xl py-1.5">
       <div className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-txt-tertiary">
         {t('chat:pins.title')} · {pins.length}
       </div>
@@ -115,7 +125,7 @@ export function PinnedMessagesPopover({ open, onClose, anchorRef, channelId, can
         <PinRow
           key={pin.messageId}
           pin={pin}
-          canUnpin={canManageMessages || (pin.pinnedById !== null && pin.pinnedById === myId)}
+          canUnpin={!readOnly && (canManageMessages || (pin.pinnedById !== null && pin.pinnedById === myId))}
           onJump={(id) => { onJumpToMessage(id); onClose(); }}
           onUnpin={(id) => void unpinMessage(id, channelId)}
         />

@@ -6,6 +6,8 @@ import type {
   AvailableGameInfo,
   GameRankingPage,
   GameRoomSummary,
+  GameInstallPreview,
+  GamePluginPermission,
   InstalledGameInfo,
   SpaceGameInfo,
 } from '@veyvox/shared/src/games';
@@ -28,7 +30,7 @@ import type {
   ChannelViewersResponse,
   MessageWithUser,
   PinnedMessage,
-  PinWithMessage,
+  PinsResponse,
   MemberWithUser,
   DmChannel,
   DmMessageWithUser,
@@ -291,9 +293,11 @@ export class VeyvoxApiClient {
     sendMessage: (channelId: string, data: CreateMessageRequest) => Promise<MessageWithUser>;
     /** Delivery acknowledgment only; never applies stale response data to UI. */
     sendMessageReceipt: (channelId: string, data: CreateMessageRequest) => Promise<void>;
-    pins: (id: string) => Promise<{ pins: PinWithMessage[] }>;
+    pins: (id: string) => Promise<PinsResponse>;
     pinMessage: (id: string, messageId: string) => Promise<{ pin: PinnedMessage }>;
     unpinMessage: (id: string, messageId: string) => Promise<{ success: boolean }>;
+    /** The user saw the pins made up to `seenAt`. */
+    ackPins: (id: string, seenAt: number) => Promise<{ seenAt: number }>;
     viewers: (channelId: string) => Promise<ChannelViewersResponse>;
     getOverrides: (channelId: string) => Promise<{ channelId: string; targetType: string; targetId: string; allow: string; deny: string; version?: string }[]>;
     putOverride: (channelId: string, data: OverrideWriteBody) => Promise<{ success: boolean; version?: string }>;
@@ -333,6 +337,10 @@ export class VeyvoxApiClient {
     sendMessageReceipt: (id: string, data: CreateDmMessageRequest) => Promise<void>;
     updateMessage: (id: string, data: UpdateMessageRequest) => Promise<DmMessageWithUser>;
     deleteMessage: (id: string) => Promise<{ success: boolean }>;
+    pins: (id: string) => Promise<PinsResponse>;
+    pinMessage: (id: string, messageId: string) => Promise<{ pin: PinnedMessage }>;
+    unpinMessage: (id: string, messageId: string) => Promise<{ success: boolean }>;
+    ackPins: (id: string, seenAt: number) => Promise<{ seenAt: number }>;
     addMember: (dmChannelId: string, data: AddDmMemberRequest) => Promise<DmChannel>;
     leave: (dmChannelId: string) => Promise<{ success: boolean }>;
     /**
@@ -499,9 +507,12 @@ export class VeyvoxApiClient {
 
   readonly adminGames: {
     list: () => Promise<{ games: InstalledGameInfo[] }>;
-    install: (manifestUrl: string) => Promise<{ game: InstalledGameInfo }>;
-    updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean }) => Promise<{ game: InstalledGameInfo }>;
-    update: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
+    preview: (manifestUrl: string) => Promise<{ preview: GameInstallPreview }>;
+    install: (manifestUrl: string, manifestHash: string) => Promise<{ game: InstalledGameInfo }>;
+    updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean }) => Promise<{ game: InstalledGameInfo }>;
+    /** `permissions` approves what a pending update asks for. */
+    update: (gameId: string, permissions?: GamePluginPermission[]) => Promise<{ game: InstalledGameInfo }>;
+    rollback: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
     remove: (gameId: string) => Promise<void>;
   };
 
@@ -697,12 +708,20 @@ export class VeyvoxApiClient {
     };
     this.adminGames = {
       list: () => request<{ games: InstalledGameInfo[] }>('GET', '/admin/games'),
-      install: (manifestUrl) =>
-        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl }),
+      preview: (manifestUrl) =>
+        request<{ preview: GameInstallPreview }>('POST', '/admin/games/preview', { manifestUrl }),
+      install: (manifestUrl, manifestHash) =>
+        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl, manifestHash }),
       updateSettings: (gameId, patch) =>
         request<{ game: InstalledGameInfo }>('PATCH', `/admin/games/${encodeURIComponent(gameId)}`, patch),
-      update: (gameId) =>
-        request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/update`),
+      update: (gameId, permissions) =>
+        request<{ game: InstalledGameInfo }>(
+          'POST',
+          `/admin/games/${encodeURIComponent(gameId)}/update`,
+          permissions ? { permissions } : undefined,
+        ),
+      rollback: (gameId) =>
+        request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/rollback`),
       remove: (gameId) =>
         send('DELETE', `/admin/games/${encodeURIComponent(gameId)}`, undefined, true, async (response) => {
           void response.body?.cancel().catch(() => {});
@@ -880,11 +899,13 @@ export class VeyvoxApiClient {
         request<MessageWithUser>('POST', `/channels/${channelId}/messages`, data),
       sendMessageReceipt: (channelId: string, data: CreateMessageRequest) =>
         messageReceipt(`/channels/${channelId}/messages`, data),
-      pins: (id: string) => request<{ pins: PinWithMessage[] }>('GET', `/channels/${id}/pins`),
+      pins: (id: string) => request<PinsResponse>('GET', `/channels/${id}/pins`),
       pinMessage: (id: string, messageId: string) =>
         request<{ pin: PinnedMessage }>('POST', `/channels/${id}/pins`, { messageId }),
       unpinMessage: (id: string, messageId: string) =>
         request<{ success: boolean }>('DELETE', `/channels/${id}/pins/${messageId}`),
+      ackPins: (id: string, seenAt: number) =>
+        request<{ seenAt: number }>('POST', `/channels/${id}/pins/ack`, { seenAt }),
       viewers: (channelId: string) =>
         request<ChannelViewersResponse>('GET', `/channels/${channelId}/viewers`),
       getOverrides: (channelId: string) =>
@@ -954,6 +975,13 @@ export class VeyvoxApiClient {
         request<DmMessageWithUser>('PATCH', `/dm/messages/${id}`, data),
       deleteMessage: (id: string) =>
         request<{ success: boolean }>('DELETE', `/dm/messages/${id}`),
+      pins: (id: string) => request<PinsResponse>('GET', `/dm/${id}/pins`),
+      pinMessage: (id: string, messageId: string) =>
+        request<{ pin: PinnedMessage }>('POST', `/dm/${id}/pins`, { messageId }),
+      unpinMessage: (id: string, messageId: string) =>
+        request<{ success: boolean }>('DELETE', `/dm/${id}/pins/${messageId}`),
+      ackPins: (id: string, seenAt: number) =>
+        request<{ seenAt: number }>('POST', `/dm/${id}/pins/ack`, { seenAt }),
       addMember: (dmChannelId: string, data: AddDmMemberRequest) =>
         request<DmChannel>('POST', `/dm/${dmChannelId}/members`, data),
       leave: (dmChannelId: string) =>

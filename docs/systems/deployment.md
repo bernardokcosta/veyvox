@@ -202,7 +202,7 @@ not disable rate limits or change credentials, user data or the application imag
 
 1. **`deps`** (`node:24-slim`): enables pnpm via corepack and produces the production dependency tree with `pnpm install --prod --frozen-lockfile` (`tsx` is a server runtime dependency). This is the only stage that installs `better-sqlite3`. It carries no C toolchain: the prebuilt binary ships inside the npm package and nothing is compiled.
 2. **`builder`** (`node:24-slim`): installs just the frontend's dependency subset with `pnpm install --frozen-lockfile --filter @veyvox/web...`, copies `shared`/`web` source, and runs `pnpm --filter @veyvox/web build` to produce the static frontend (`packages/web/dist`). The filter keeps the server's dependencies out of this stage, so no toolchain is needed here either.
-3. **`runtime`** (`node:24-slim`): installs `ffmpeg` (media) + `gosu` (privilege drop) only, with **no C toolchain**. Copies the production `node_modules` from `deps`, `shared` + `server` source, and the prebuilt `web/dist` from `builder`, creates `/app/data/uploads`, and runs the server **as the non-root `node` user** via `docker-entrypoint.sh` (which chowns `/app/data` as root, then `exec gosu node`) with `node --import tsx/esm src/index.ts` from `/app/packages/server`. It runs no `pnpm install` of its own.
+3. **`runtime`** (`node:24-slim`): installs `ffmpeg` (media) + `gosu` (privilege drop) only, with **no C toolchain**. Copies the production `node_modules` from `deps`, `shared` + `server` source, and the prebuilt `web/dist` from `builder`, creates `/app/data/uploads`, and runs the server **as the non-root `node` user** via `docker-entrypoint.sh` (which chowns `/app/data` as root, then `exec gosu node`) with `node --disable-sigusr1 --import tsx/esm src/index.ts` from `/app/packages/server` (the flag keeps other processes, such as a game plugin, from opening the server's debugger with a signal). It runs no `pnpm install` of its own.
 
 **No package manager ships in the runtime stage.** It installs nothing from a registry, so `pnpm` is not activated there and the `npm`/`npx` that `node:24-slim` bundles are deleted. Both used to ride along unused, and together they accounted for 17 of the image's 20 fixable HIGH/CRITICAL scan findings, in code that never executed (see [security-scanning.md](security-scanning.md)). Anything a future change needs to install at build time belongs in `deps`, copied into `runtime` the way `better-sqlite3` already is.
 
@@ -249,6 +249,16 @@ dependency).
 The published image carries an SBOM and SLSA provenance attestation, and the
 amd64 image is scanned by Trivy before publish (report-only). Note: only the
 amd64 image is scanned; the arm64 image is published unscanned.
+
+**Game plugins** run in child Node processes, started with the first room of a
+game and stopped a minute after the last one (about 75 MB each while running).
+They need no extra port, volume or capability. See
+[games-platform.md](games-platform.md#33-process-isolation).
+
+| Var | Default | Meaning |
+|-----|---------|---------|
+| `GAMES_PLUGIN_ISOLATION` | `process` | `inline` runs game code inside the server process, without containment. Any other value stops the server from starting. |
+| `GAMES_PLUGIN_MEMORY_MB` | `128` | V8 heap limit of one game process (at least 32). It is also killed above this plus 160 MiB of resident memory. |
 
 **Minimum Docker version:** the attestation-bearing multi-arch image requires a
 reasonably modern Docker to `pull` cleanly (Docker Engine 24+ recommended).
@@ -599,6 +609,7 @@ scrape_configs:
 | `veyvox_ws_events_total{type}` | counter | Messages received on them. Unknown types count as `other`. |
 | `veyvox_http_request_duration_seconds{method,route,status}` | histogram | By route template (`/api/channels/:id/messages`) and status class (`2xx`). Web files share `static`, 404s `unmatched`; WebSocket sessions are left out. |
 | `veyvox_event_loop_delay_seconds{quantile}` | gauge | Since the previous scrape, so use one scraper. An idle server reads about the 20 ms sampling interval, or 30 ms on Windows. |
+| `veyvox_game_plugin_starts_total`, `veyvox_game_plugin_crashes_total` | counter | Game plugin starts, and unexpected stops. |
 | `process_cpu_seconds_total`, `process_resident_memory_bytes`, `process_start_time_seconds` | | The server process. |
 | `veyvox_heap_used_bytes`, `veyvox_external_memory_bytes` | gauge | JavaScript heap, and native memory such as buffers. |
 | `veyvox_db_size_bytes`, `veyvox_db_wal_size_bytes` | gauge | Database and WAL files. |

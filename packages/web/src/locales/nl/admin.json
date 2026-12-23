@@ -460,5 +460,35 @@
       "updates": "Updates",
       "users": "Gebruikers"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Beschikbaar op deze instantie",
+      "enabledAria": "{{name}} beschikbaar op deze instantie"
+    },
+    "status": {
+      "disabled": "Uit"
+    },
+    "actions": {
+      "rollback": "Terug naar v{{version}}",
+      "rolledBackToast": "{{name}} is terug op v{{version}}. Automatisch bijwerken staat uit."
+    },
+    "install": {
+      "title": "{{name}} v{{version}} installeren?",
+      "asks": "Dit spel vraagt om:",
+      "nothing": "Dit spel vraagt geen extra toegang.",
+      "signed": "Ondertekend. Latere updates moeten van dezelfde uitgever komen.",
+      "unsigned": "Dit spel is niet ondertekend, dus de uitgever kan niet worden gecontroleerd."
+    },
+    "permissions": {
+      "voicePresence": "Zien wie er in een spraakkanaal zit",
+      "profilesRead": "Namen en avatars van leden lezen",
+      "rankingRead": "De ranglijst lezen",
+      "rankingWrite": "Resultaten vastleggen en XP toekennen"
+    },
+    "pending": {
+      "message": "Versie {{version}} vraagt om meer toegang:",
+      "approve": "Goedkeuren en bijwerken"
+    }
   }
 }

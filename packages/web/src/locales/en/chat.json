@@ -308,6 +308,8 @@
     "jump": "Jump to message",
     "unpin": "Unpin",
     "deletedMessage": "Message deleted",
-    "attachmentOnly": "Attachment"
+    "attachmentOnly": "Attachment",
+    "system": "{{actor}} pinned <message>a message</message>",
+    "titleUnseen": "Pinned Messages, with new pins"
   }
 }

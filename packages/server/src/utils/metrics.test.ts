@@ -13,7 +13,7 @@ import {
   type MetricsServer, type MetricsSources,
 } from './metrics.js';
 
-const sources: MetricsSources = { version: '1.2.3', dbPath: '/nonexistent/db', webSocketConnections: () => ({ sockets: 3, users: 2 }) };
+const sources: MetricsSources = { version: '1.2.3', dbPath: '/nonexistent/db', webSocketConnections: () => ({ sockets: 3, users: 2 }), gamePlugins: () => ({ starts: 4, crashes: 1 }) };
 const TOKEN = 't'.repeat(32);
 let server: MetricsServer | undefined;
 
@@ -77,6 +77,7 @@ describe('metrics', () => {
     expect(lines).toContain(`${history}"0.5"} 2`);
     expect(lines).toContain(`${history}"+Inf"} 2`);
     expect(lines).toContain('veyvox_ws_connections 3');
+    expect(lines).toContain('veyvox_game_plugin_crashes_total 1');
     expect(lines).toContain('veyvox_backup_last_success_timestamp_seconds{reason="manual"} 2');
     expect(lines).toContain('veyvox_backup_scheduled_total{result="failure"} 1');
     expect(lines).toContain('veyvox_backup_scheduled_duration_seconds 1.5');

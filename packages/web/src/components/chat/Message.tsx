@@ -317,7 +317,8 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
   const pinMessage = useChatStore((s) => s.pinMessage);
   const unpinMessage = useChatStore((s) => s.unpinMessage);
   const isPinned = useChatStore((s) => s.pinnedByChannel.get(channelKey)?.some((p) => p.messageId === message.id) ?? false);
-  const canPin = canManageMessages && !isDmMessage;
+  // In a DM, everyone who may write there.
+  const canPin = !pending && (isDmMessage ? !isDeadDmThread : canManageMessages);
   const canSendMessages = isDmMessage || hasPermissionBit(myChPerms, PermissionBits.SEND_MESSAGES);
   const canDelete = isAuthor || canManageMessages;
   const canAddReactions = (isDmMessage || hasPermissionBit(myChPerms, PermissionBits.ADD_REACTIONS)) && !isDeadDmThread;

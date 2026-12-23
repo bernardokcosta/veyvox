@@ -489,13 +489,16 @@
     "status": {
       "installed": "Instalado",
       "installing": "Instalando",
-      "error": "Erro"
+      "error": "Erro",
+      "disabled": "Desativado"
     },
     "toggles": {
       "autoUpdate": "Atualização automática",
       "autoUpdateAria": "Atualização automática para {{name}}",
       "enabledByDefault": "Ativado por padrão em novos espaços",
-      "enabledByDefaultAria": "Ativado por padrão em novos espaços para {{name}}"
+      "enabledByDefaultAria": "Ativado por padrão em novos espaços para {{name}}",
+      "enabled": "Disponível nesta instância",
+      "enabledAria": "{{name}} disponível nesta instância"
     },
     "actions": {
       "update": "Atualizar",
@@ -503,12 +506,31 @@
       "updatedToast": "{{name}} atualizado para v{{version}}",
       "upToDateToast": "{{name}} já está na versão mais recente (v{{version}})",
       "remove": "Remover",
-      "removedToast": "{{name}} removido"
+      "removedToast": "{{name}} removido",
+      "rollback": "Voltar para v{{version}}",
+      "rolledBackToast": "{{name}} voltou para v{{version}}. A atualização automática está desligada."
     },
     "removeDialog": {
       "title": "Remover {{name}}?",
       "description": "Isso desinstala {{name}} desta instância e o desativa em todos os espaços. Os rankings existentes são mantidos.",
       "confirm": "Remover jogo"
+    },
+    "install": {
+      "title": "Instalar {{name}} v{{version}}?",
+      "asks": "Este jogo pede para:",
+      "nothing": "Este jogo não pede nenhum acesso extra.",
+      "signed": "Assinado. As próximas atualizações precisam vir do mesmo publicador.",
+      "unsigned": "Este jogo não é assinado, então não dá para verificar quem o publicou."
+    },
+    "permissions": {
+      "voicePresence": "Ver quem está em um canal de voz",
+      "profilesRead": "Ler nomes e avatares dos membros",
+      "rankingRead": "Ler o ranking",
+      "rankingWrite": "Registrar resultados e dar XP"
+    },
+    "pending": {
+      "message": "A versão {{version}} pede mais acesso:",
+      "approve": "Aprovar e atualizar"
     }
   },
   "mobile": {

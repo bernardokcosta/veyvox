@@ -207,7 +207,7 @@
   "layout_arrays_required": "Layouten måste innehålla både kanaler och kategorier.",
   "message_empty": "Ett meddelande behöver text eller en bilaga.",
   "pin_not_found": "Det meddelandet är inte fäst",
-  "pin_limit_reached": "Denna kanal har redan {{max}} fästa meddelanden",
+  "pin_limit_reached": "Det finns redan {{max}} fästa meddelanden här",
   "message_edit_not_author": "Du kan bara redigera dina egna meddelanden.",
   "message_delete_forbidden": "Du kan inte ta bort detta meddelande.",
   "poke_target_no_access": "Den medlemmen kan inte se denna kanal, så den kan inte puffas här.",
@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "Rollen @everyone nämns med @everyone och kan inte göras nämnbar.",
   "everyone_role_not_hoistable": "Rollen @everyone omfattar alla medlemmar och kan inte visas som en egen grupp.",
   "space_owner_display_invalid": "De här inställningarna för ägarvisning är ogiltiga: varje reglage är på eller av och färgen är ett #rrggbb-värde.",
+  "game_crashed": "Spelet stannade oväntat. Starta ett nytt om en stund.",
+  "game_manifest_changed": "Spelet ändrades medan du granskade det. Kontrollera det igen.",
   "webhook_limit_reached": "En kanal kan ha högst {{max}} webhookar."
 }

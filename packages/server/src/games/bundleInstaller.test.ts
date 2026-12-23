@@ -399,6 +399,17 @@ describe('fetchGameManifest and downloadAndExtractBundle', () => {
     await expect(fs.access(targetDir)).rejects.toThrow();
   });
 
+  it.each([1, -1])('downloadAndExtractBundle rejects a download whose size differs from sizeBytes (%i)', async (off) => {
+    const badManifest = makeManifest(`${baseUrl}/bundle.tar.gz`, validBundle, {
+      bundle: { ...currentManifest.bundle, sizeBytes: validBundle.byteLength + off },
+    });
+    const targetDir = path.join(tmpRoot, 'games', 'test-game', '1.0.0');
+    await expect(
+      downloadAndExtractBundle(badManifest, targetDir, { allowLoopbackDev: true }),
+    ).rejects.toThrow(/size|large|exceed/i);
+    await expect(fs.access(targetDir)).rejects.toThrow();
+  });
+
   it('downloadAndExtractBundle rejects bundle missing entry.client without leaving partial files', async () => {
     const manifest = makeManifest(`${baseUrl}/missing-client.tar.gz`, missingClientBundle);
     const targetDir = path.join(tmpRoot, 'games', 'test-game', '1.0.0');

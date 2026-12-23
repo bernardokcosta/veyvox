@@ -8,6 +8,7 @@ import {
   type GameManifest,
 } from '@veyvox/shared/src/games.js';
 import { safeFetch } from '../utils/ssrf.js';
+import { readSigningKey } from './manifestSignature.js';
 
 const MANIFEST_MAX_BYTES = 512_000;
 const BUNDLE_DOWNLOAD_TIMEOUT_MS = 60_000;
@@ -16,7 +17,15 @@ const MAX_TAR_ENTRIES = 10_000;
 
 export type FetchGameManifestResult =
   | { status: 'not_modified' }
-  | { status: 'ok'; manifest: GameManifest; etag: string | null };
+  | {
+      status: 'ok';
+      manifest: GameManifest;
+      etag: string | null;
+      /** SHA-256 of the manifest as it was served. */
+      hash: string;
+      /** Key of a verified signature, null for an unsigned manifest. */
+      signingKey: string | null;
+    };
 
 export interface FetchGameManifestOptions {
   etag?: string | null;
@@ -415,6 +424,8 @@ export async function fetchGameManifest(
     status: 'ok',
     manifest: validated.manifest,
     etag: response.headers.get('etag'),
+    hash: createHash('sha256').update(rawText).digest('hex'),
+    signingKey: readSigningKey(validated.manifest),
   };
 }
 
@@ -427,7 +438,8 @@ export async function downloadAndExtractBundle(
 
   const response = await safeFetch(manifest.bundle.url, {
     method: 'GET',
-    maxBytes,
+    // Never read more than the manifest announced.
+    maxBytes: Math.min(maxBytes, manifest.bundle.sizeBytes),
     allowLoopbackDev: options?.allowLoopbackDev,
     timeoutMs: BUNDLE_DOWNLOAD_TIMEOUT_MS,
   });
@@ -438,6 +450,11 @@ export async function downloadAndExtractBundle(
   }
 
   const bundleBuffer = Buffer.from(await response.arrayBuffer());
+  if (bundleBuffer.byteLength !== manifest.bundle.sizeBytes) {
+    throw new Error(
+      `Game bundle size mismatch: expected ${manifest.bundle.sizeBytes} bytes, got ${bundleBuffer.byteLength}`,
+    );
+  }
   const actualSha256 = createHash('sha256').update(bundleBuffer).digest('hex');
   const expectedSha256 = manifest.bundle.sha256.toLowerCase();
 

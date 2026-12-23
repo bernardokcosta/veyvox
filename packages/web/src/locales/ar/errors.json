@@ -207,7 +207,7 @@
   "layout_arrays_required": "يجب أن يتضمن التخطيط القنوات والفئات.",
   "message_empty": "تحتاج الرسالة نصًا أو مرفقًا.",
   "pin_not_found": "تلك الرسالة غير مثبتة",
-  "pin_limit_reached": "تحتوي هذه القناة {{max}} رسالة مثبتة",
+  "pin_limit_reached": "توجد هنا بالفعل {{max}} رسالة مثبتة",
   "message_edit_not_author": "يمكنك تعديل رسائلك فقط.",
   "message_delete_forbidden": "لا يمكنك حذف هذه الرسالة.",
   "poke_target_no_access": "لا يرى ذلك العضو هذه القناة، فلا يمكن نخزه هنا.",
@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "يُذكر دور @everyone باستخدام @everyone ولا يمكن جعله قابلاً للذكر.",
   "everyone_role_not_hoistable": "يشمل دور @everyone كل الأعضاء ولا يمكن عرضه كمجموعة منفصلة.",
   "space_owner_display_invalid": "إعدادات عرض المالك هذه غير صالحة: كل مفتاح إما مفعّل أو معطّل، واللون بصيغة #rrggbb.",
+  "game_crashed": "توقفت اللعبة بشكل غير متوقع. ابدأ لعبة جديدة بعد لحظات.",
+  "game_manifest_changed": "تغيّرت اللعبة أثناء مراجعتك لها. تحقق منها مرة أخرى.",
   "webhook_limit_reached": "يمكن أن تحتوي القناة على {{max}} ويب هوك كحد أقصى."
 }

@@ -248,7 +248,7 @@ export function buildMessageMenuItems(params: MessageMenuParams): ContextMenuIte
     });
   }
 
-  // ── Pin / Unpin (moderators, space channels only) ─────────────────────────
+  // ── Pin / Unpin (moderators in a space channel, anyone in a DM) ─────────────────────────
   if (canPin) {
     items.push({
       key: isPinned ? 'unpin' : 'pin',

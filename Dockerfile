@@ -163,4 +163,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
 # Run the server using tsx from the server package directory
 WORKDIR /app/packages/server
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD ["node", "--import", "tsx/esm", "src/index.ts"]
+# --disable-sigusr1: no process in the container can open the debugger of the server.
+CMD ["node", "--disable-sigusr1", "--import", "tsx/esm", "src/index.ts"]

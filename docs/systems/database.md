@@ -208,7 +208,7 @@ there is no account-reattachment merge path. See [juno.md](juno.md).
 
 Migration `0057_games_platform.sql` introduces the plugin-based games platform tables and migrates historical Juno progression data (see [games-platform.md](games-platform.md)):
 
-- `installed_games`: `id` text PK, `manifest_url` text UNIQUE NOT NULL, `name`, `version`, `description`, `author`, `license`, `homepage`, `min_players`, `max_players`, `icon_path`, `cover_path`, `capabilities_json`, `bundle_sha256`, `auto_update` (default 1), `enabled_by_default` (default 1), `status` (`installed | installing | error`), `last_error`, `manifest_etag`, `installed_at`, `updated_at`, `last_checked_at`.
+- `installed_games`: `id` text PK, `manifest_url` text UNIQUE NOT NULL, `name`, `version`, `description`, `author`, `license`, `homepage`, `min_players`, `max_players`, `icon_path`, `cover_path`, `capabilities_json`, `bundle_sha256`, `auto_update` (default 1), `enabled_by_default` (default 1), `status` (`installed | installing | error`), `last_error`, `manifest_etag`, `installed_at`, `updated_at`, `last_checked_at`. Migration `0060_large_kat_farrell` adds `disabled` (default 0, turned off for the whole instance), `previous_version` (kept on disk for a rollback), `approved_permissions_json` (null = the full set, for games installed before permissions existed), `pending_update_json` (`{version, permissions}` of an update that waits for approval) and `signing_key` (pinned Ed25519 public key); every existing row keeps working with the defaults.
 - `space_enabled_games`: PK (`space_id`, `game_id`), FKs to `spaces` and `installed_games` (both CASCADE), `enabled` integer, `updated_at`; index `idx_space_enabled_games_game` on `game_id`. Absent rows inherit `installed_games.enabled_by_default`.
 - `game_round_results`: PK (`game_id`, `round_id`), `space_id` FK/cascade, nullable `channel_id` FK/set-null, `finished_at`, `scoring_version`; index `idx_game_results_game_space` on (`game_id`, `space_id`).
 - `game_round_participants`: PK (`game_id`, `round_id`, `user_id`), composite FK to `game_round_results` (cascade), `user_id` FK/cascade, nullable `place` (`>= 1`), `team`, `score`, `xp` (`>= 0`), `outcome` (`completed | abandoned | unranked`); index `idx_game_participants_user` on `user_id`.
@@ -224,11 +224,11 @@ Migration `0057_games_platform.sql` introduces the plugin-based games platform t
 | userId | text | FK → users.id. Null for a webhook's message, whose author is its `webhook_messages` row |
 | replyToId | text | FK → messages.id SET NULL |
 | content | text | For a system row, JSON (`channelSystemEvents.ts`) |
-| type | text NOT NULL, default `'user'` | `user` (a member wrote it) or `system` (the instance wrote it; a poke is the only one so far, websocket.md "Channel pokes"). Migration `0029_persistent_channel_pokes` |
+| type | text NOT NULL, default `'user'` | `user` (a member wrote it) or `system` (the instance wrote it: a poke or a pin notice, websocket.md "Channel pokes" and "Pins"). Migration `0029_persistent_channel_pokes` |
 | editedAt | integer | |
 | createdAt | integer NOT NULL | |
 
-A system row's `userId` is the member who acted (the poker). `userWrittenMessages()` in `db/userWrittenMessages.ts` is the one condition for "a message a member wrote": the unread counts, the last message id in `ready`, channel search and the reply target check all take it, so a system row is never unread, never found by a search and never replied to.
+A system row's `userId` is the member who acted (the poker, the pinner). `userWrittenMessages()` in `db/userWrittenMessages.ts` is the one condition for "a message a member wrote": the unread counts, the last message id in `ready`, channel search and the reply target check all take it, so a system row is never unread, never found by a search and never replied to.
 
 Indexes: `idx_messages_channel_history` (channelId, createdAt, id), which serves history pages without sorting the channel and replaced `idx_messages_channel_id` in `0060`; `idx_messages_user_id` (userId); `idx_messages_channel_unread` (channelId, `CAST(id AS INTEGER)`, userId, type), created by migration `0027_unread_count_indexes` and given `type` by `0029_persistent_channel_pokes`. The last one serves the unread counts (websocket.md, "Unread counts"): the messages members wrote in a channel after a read cursor, compared as numbers, without reading the table. SQLite uses an expression index only when the query spells the expression the same way, type name case included, so the count writes `CAST(... AS INTEGER)`; the index names the column unqualified because SQLite refuses a qualified one there.
 
@@ -281,6 +281,28 @@ Written in the transaction that stores the message, only when the request carrie
 | createdAt | integer NOT NULL | Pin order: the list sorts by `createdAt`, the id breaking ties |
 
 Migration `0044_channel_pins`. At most `MAX_PINS_PER_CHANNEL` (50) rows per channel, enforced on POST. Deleting the message or the channel cascades the pin away.
+
+### dm_pinned_messages
+`pinned_messages` for DMs and group DMs, with the same columns, rules and limit: `dmChannelId` → dm_channels.id CASCADE (`idx_dm_pinned_messages_channel`), `messageId` → dm_messages.id CASCADE, unique (`idx_dm_pinned_messages_message`).
+
+### dm_pin_notices
+| Column | Type | Notes |
+|--------|------|-------|
+| messageId | text PK | FK → dm_messages.id CASCADE. A "X pinned a message" row |
+
+The other DM system rows count as unread, these do not (dm-system.md, "Pins"). `notDmPinNotice()` in `db/dmPinNotices.ts` is the one condition for it. They have their own table so the unread count can leave them out and still read `idx_dm_messages_channel_unread` alone, instead of the content of every unread message. The condition spells the id as that index does, `CAST(id AS INTEGER)`.
+
+### pin_read_states
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE |
+| channelId | text | FK → channels.id CASCADE; unique with userId (`idx_pin_read_states_channel_user`) |
+| dmChannelId | text | FK → dm_channels.id CASCADE; unique with userId (`idx_pin_read_states_dm_channel_user`) |
+| seenAt | integer NOT NULL | `createdAt` of the newest pin the user's pins panel showed |
+
+A check keeps exactly one of `channelId` and `dmChannelId` set. No row: the user never opened that panel. Deleting an account deletes its rows.
+
+Migration `0065_dm_pins` creates these three tables and touches no existing one.
 
 ### attachments
 | Column | Type | Default | Notes |

@@ -446,5 +446,35 @@
       "users": "ユーザー",
       "updates": "更新"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "このインスタンスで利用可能",
+      "enabledAria": "このインスタンスで{{name}}を利用可能にする"
+    },
+    "status": {
+      "disabled": "オフ"
+    },
+    "actions": {
+      "rollback": "v{{version}} に戻す",
+      "rolledBackToast": "{{name}} を v{{version}} に戻しました。自動更新はオフです。"
+    },
+    "install": {
+      "title": "{{name}} v{{version}} をインストールしますか？",
+      "asks": "このゲームが求める権限：",
+      "nothing": "このゲームは追加の権限を求めません。",
+      "signed": "署名済みです。今後の更新は同じ発行元からのものに限られます。",
+      "unsigned": "このゲームは署名されていないため、発行元を確認できません。"
+    },
+    "permissions": {
+      "voicePresence": "ボイスチャンネルの参加者を見る",
+      "profilesRead": "メンバーの名前とアバターを読み取る",
+      "rankingRead": "ランキングを読み取る",
+      "rankingWrite": "結果を記録して XP を付与する"
+    },
+    "pending": {
+      "message": "バージョン {{version}} は追加の権限を求めています：",
+      "approve": "承認して更新"
+    }
   }
 }

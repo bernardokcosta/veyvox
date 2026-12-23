@@ -460,5 +460,35 @@
       "updates": "Opdateringer",
       "users": "Brugere"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Tilgængeligt på denne instans",
+      "enabledAria": "{{name}} tilgængeligt på denne instans"
+    },
+    "status": {
+      "disabled": "Slået fra"
+    },
+    "actions": {
+      "rollback": "Gå tilbage til v{{version}}",
+      "rolledBackToast": "{{name}} er tilbage på v{{version}}. Automatisk opdatering er slået fra."
+    },
+    "install": {
+      "title": "Installér {{name}} v{{version}}?",
+      "asks": "Dette spil beder om at:",
+      "nothing": "Dette spil beder ikke om ekstra adgang.",
+      "signed": "Signeret. Senere opdateringer skal komme fra samme udgiver.",
+      "unsigned": "Dette spil er ikke signeret, så udgiveren kan ikke bekræftes."
+    },
+    "permissions": {
+      "voicePresence": "Se, hvem der er i en talekanal",
+      "profilesRead": "Læse medlemmers navne og avatarer",
+      "rankingRead": "Læse ranglisten",
+      "rankingWrite": "Registrere resultater og give XP"
+    },
+    "pending": {
+      "message": "Version {{version}} beder om mere adgang:",
+      "approve": "Godkend og opdater"
+    }
   }
 }

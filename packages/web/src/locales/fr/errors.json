@@ -207,7 +207,7 @@
   "layout_arrays_required": "La disposition doit inclure les canaux et les catégories.",
   "message_empty": "Un message doit contenir du texte ou une pièce jointe.",
   "pin_not_found": "Ce message n’est pas épinglé",
-  "pin_limit_reached": "Ce canal contient déjà {{max}} messages épinglés",
+  "pin_limit_reached": "Il y a déjà {{max}} messages épinglés ici",
   "message_edit_not_author": "Tu ne peux modifier que tes propres messages.",
   "message_delete_forbidden": "Tu ne peux pas supprimer ce message.",
   "poke_target_no_access": "Ce membre ne peut pas voir ce canal ; tu ne peux pas lui faire un coucou ici.",
@@ -267,5 +267,7 @@
   "everyone_role_not_mentionable": "Le rôle @everyone se mentionne avec @everyone et ne peut pas être rendu mentionnable.",
   "everyone_role_not_hoistable": "Le rôle @everyone comprend tous les membres et ne peut pas être affiché comme un groupe à part.",
   "space_owner_display_invalid": "Ces réglages d’affichage du propriétaire ne sont pas valides : chaque interrupteur est activé ou désactivé, et la couleur est une valeur #rrggbb.",
+  "game_crashed": "Le jeu s’est arrêté de façon inattendue. Relancez-en un dans un instant.",
+  "game_manifest_changed": "Le jeu a changé pendant votre vérification. Vérifiez-le à nouveau.",
   "webhook_limit_reached": "Un canal peut avoir au maximum {{max}} webhooks."
 }

@@ -41,7 +41,6 @@ export function notificationBody(message: MessageWithUser, channelId: string): s
     return dmSystemText(parseDmSystemEvent(message.content ?? ''), dmSystemActorName(message.user), 'preview');
   }
   if (isStickerMessage(message.content)) return i18n.t('chat:stickers.sticker');
-  // A webhook's message may be cards alone.
   const text = message.content || webhookCardText(message.embeds);
   if (!text) return i18n.t('chat:notification.attachmentOnly');
   return splitMentions(text).map((part) => partText(part, channelId)).join('').slice(0, BODY_LENGTH);

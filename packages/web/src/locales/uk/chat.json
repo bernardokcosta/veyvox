@@ -326,6 +326,8 @@
     "jump": "Перейти до повідомлення",
     "unpin": "Відкріпити",
     "deletedMessage": "Повідомлення видалено",
-    "attachmentOnly": "Вкладення"
+    "attachmentOnly": "Вкладення",
+    "system": "{{actor}} закріплює <message>повідомлення</message>",
+    "titleUnseen": "Закріплені повідомлення, є нові"
   }
 }

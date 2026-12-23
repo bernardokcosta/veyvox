@@ -6,7 +6,10 @@ import { createTokenBucketLimit } from './tokenBucketLimit.js';
 
 export const MESSAGE_CREATE_LIMIT = { capacity: 12, refillPerSecond: 2 } as const;
 export const REACTION_LIMIT = { capacity: 20, refillPerSecond: 5 } as const;
+/** A pin stores a row every reader of the conversation receives, so it is held below messages. */
+export const PIN_LIMIT = { capacity: 10, refillPerSecond: 0.5 } as const;
 const messages = createTokenBucketLimit(MESSAGE_CREATE_LIMIT);
+const pins = createTokenBucketLimit(PIN_LIMIT);
 const reactions = createTokenBucketLimit(REACTION_LIMIT);
 const ephemeral = createTokenBucketLimit({ capacity: 60, refillPerSecond: 10 });
 const controls = createTokenBucketLimit({ capacity: 60, refillPerSecond: 10 });
@@ -14,6 +17,7 @@ const EPHEMERAL_EVENTS = new Set(['typing_start', 'dm_typing_start', 'activity_u
 
 /** The verified account row on this instance, shared by every tab and transport. */
 export const consumeMessageCreate = (userId: string, now?: number): number => messages.consume(userId, now);
+export const consumePin = (userId: string, now?: number): number => pins.consume(userId, now);
 export const consumeReaction = (userId: string, now?: number): number => reactions.consume(userId, now);
 
 export function consumeWsEvent(userId: string, type: unknown, now?: number): number {
@@ -39,4 +43,4 @@ export function sendRateLimit(reply: FastifyReply, retryAfterMs: number, scope: 
 }
 
 /** Tests only; production reservations survive socket/tab reconnects. */
-export function _resetActionLimits(): void { messages.reset(); reactions.reset(); ephemeral.reset(); controls.reset(); }
+export function _resetActionLimits(): void { messages.reset(); pins.reset(); reactions.reset(); ephemeral.reset(); controls.reset(); }

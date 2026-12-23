@@ -460,5 +460,35 @@
       "users": "Người dùng",
       "updates": "Cập nhật"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Có trên máy chủ này",
+      "enabledAria": "{{name}} có trên máy chủ này"
+    },
+    "status": {
+      "disabled": "Đã tắt"
+    },
+    "actions": {
+      "rollback": "Quay lại v{{version}}",
+      "rolledBackToast": "{{name}} đã quay lại v{{version}}. Tự động cập nhật đã tắt."
+    },
+    "install": {
+      "title": "Cài đặt {{name}} v{{version}}?",
+      "asks": "Trò chơi này yêu cầu:",
+      "nothing": "Trò chơi này không yêu cầu thêm quyền nào.",
+      "signed": "Đã ký. Các bản cập nhật sau phải đến từ cùng nhà phát hành.",
+      "unsigned": "Trò chơi này chưa được ký nên không thể xác minh nhà phát hành."
+    },
+    "permissions": {
+      "voicePresence": "Xem ai đang ở trong kênh thoại",
+      "profilesRead": "Đọc tên và ảnh đại diện của thành viên",
+      "rankingRead": "Đọc bảng xếp hạng",
+      "rankingWrite": "Ghi kết quả và trao XP"
+    },
+    "pending": {
+      "message": "Phiên bản {{version}} yêu cầu thêm quyền:",
+      "approve": "Phê duyệt và cập nhật"
+    }
   }
 }

@@ -150,6 +150,16 @@ export const installedGames = sqliteTable('installed_games', {
   installedAt: integer('installed_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
   lastCheckedAt: integer('last_checked_at'),
+  /** Turned off for the whole instance by an admin; its code does not run. */
+  disabled: integer('disabled').notNull().default(0),
+  /** The version kept on disk that a rollback returns to. */
+  previousVersion: text('previous_version'),
+  /** JSON array of approved plugin permissions; null = installed before permissions existed (all of them). */
+  approvedPermissionsJson: text('approved_permissions_json'),
+  /** JSON `{version, permissions}` of an update waiting for approval of new permissions. */
+  pendingUpdateJson: text('pending_update_json'),
+  /** Ed25519 public key (base64) of the first signed version; later versions must match it. */
+  signingKey: text('signing_key'),
 });
 
 export const spaceEnabledGames = sqliteTable('space_enabled_games', {
@@ -295,6 +305,44 @@ export const messageSendKeys = sqliteTable('message_send_keys', {
   createdAt: integer('created_at').notNull(),
 }, (table) => ({
   pk: primaryKey({ columns: [table.userId, table.clientId] }),
+}));
+
+/** The pins of DMs and group DMs; `pinned_messages` with DM foreign keys. */
+export const dmPinnedMessages = sqliteTable('dm_pinned_messages', {
+  id: text('id').primaryKey(),
+  dmChannelId: text('dm_channel_id').notNull().references(() => dmChannels.id, { onDelete: 'cascade' }),
+  messageId: text('message_id').notNull().references(() => dmMessages.id, { onDelete: 'cascade' }),
+  pinnedById: text('pinned_by_id'),
+  createdAt: integer('created_at').notNull(),
+}, (table) => ({
+  channelIdx: index('idx_dm_pinned_messages_channel').on(table.dmChannelId),
+  messageUnique: uniqueIndex('idx_dm_pinned_messages_message').on(table.messageId),
+}));
+
+/**
+ * Which `dm_messages` rows are the "X pinned a message" kind. Those rows are
+ * passive: not unread, not the conversation's preview. They are listed here so
+ * the unread count can leave them out and still read its index alone
+ * (ws/channelUnreadCounts.ts) instead of the content of every message.
+ */
+export const dmPinNotices = sqliteTable('dm_pin_notices', {
+  messageId: text('message_id').primaryKey().references(() => dmMessages.id, { onDelete: 'cascade' }),
+});
+
+/**
+ * How far a user has seen the pins of a text channel or a DM: the creation
+ * time of the newest pin their pins panel showed. Exactly one of the two ids
+ * is set. No row: they never opened that panel.
+ */
+export const pinReadStates = sqliteTable('pin_read_states', {
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  channelId: text('channel_id').references(() => channels.id, { onDelete: 'cascade' }),
+  dmChannelId: text('dm_channel_id').references(() => dmChannels.id, { onDelete: 'cascade' }),
+  seenAt: integer('seen_at').notNull(),
+}, (table) => ({
+  channelUserUnique: uniqueIndex('idx_pin_read_states_channel_user').on(table.channelId, table.userId),
+  dmChannelUserUnique: uniqueIndex('idx_pin_read_states_dm_channel_user').on(table.dmChannelId, table.userId),
+  oneTarget: check('pin_read_state_target', sql`(${table.channelId} IS NULL) <> (${table.dmChannelId} IS NULL)`),
 }));
 
 export const attachments = sqliteTable('attachments', {
