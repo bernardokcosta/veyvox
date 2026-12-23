@@ -15,6 +15,14 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
 - `packages/mobile/android/src/ServerAddress.java` canonicalizes the origin,
   rejects embedded credentials and keeps permissions scoped to the active
   server. Back follows web history, then opens the server picker.
+- The Activity handles rotation, folding, keyboards, the system theme and
+  window resizing itself, because recreating it destroys the WebView and any
+  call in it. A new font scale or display density still rebuilds the screen.
+- `RendererRecovery.java`: when Android ends the WebView renderer, the shell
+  opens the last page of the selected server again, at most twice a minute;
+  after that it shows the connection error screen. A renderer lost in the
+  background is restored when the user returns. The page address stays in
+  memory and is forgotten when the server changes.
 - The shell expects HTTPS for hosted media, honors Android permission prompts,
   cancels invalid TLS certificates and allows only same-origin GET/HEAD for
   top-level documents. The Veyvox web client submits mutations through its API.

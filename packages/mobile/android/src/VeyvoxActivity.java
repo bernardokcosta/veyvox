@@ -13,6 +13,7 @@ import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -59,6 +60,9 @@ public final class VeyvoxActivity extends Activity {
     private final Set<String> approvedMedia = new HashSet<>();
     private AndroidFilePicker filePicker;
     private AndroidScreenShare screenShare;
+    private final RendererRecovery recovery = new RendererRecovery();
+    private boolean visible;
+    private boolean restartWhenVisible;
     private float fontScale;
     private int densityDpi;
 
@@ -82,6 +86,19 @@ public final class VeyvoxActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
+        if (restartWhenVisible) showWeb(null, recovery.page(origin));
+    }
+
+    @Override
+    protected void onStop() {
+        visible = false;
+        super.onStop();
+    }
+
     private void showPicker() {
         clearWeb();
         connectionFailed = false;
@@ -92,7 +109,10 @@ public final class VeyvoxActivity extends Activity {
     private void chooseServer(String selected) {
         Runnable connect = () -> {
             hideKeyboard();
-            if (!selected.equals(origin)) approvedMedia.clear();
+            if (!selected.equals(origin)) {
+                approvedMedia.clear();
+                recovery.forget();
+            }
             origin = selected;
             getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putString(SERVER, selected).apply();
             showWeb(null);
@@ -110,6 +130,10 @@ public final class VeyvoxActivity extends Activity {
     }
 
     private void showWeb(Bundle state) {
+        showWeb(state, null);
+    }
+
+    private void showWeb(Bundle state, String page) {
         clearWeb();
         connectionFailed = false;
         try {
@@ -146,7 +170,20 @@ public final class VeyvoxActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT, Math.round(3 * getResources().getDisplayMetrics().density),
             Gravity.TOP);
         content.addView(progress, bar);
-        if (state == null || view.restoreState(state) == null) view.loadUrl(origin + "/");
+        if (page != null) view.loadUrl(page);
+        else if (state == null || view.restoreState(state) == null) view.loadUrl(origin + "/");
+    }
+
+    /**
+     * Android ended the renderer: a crash, or memory taken while the app was in
+     * the background. Restore the page it showed, but only once the user is
+     * back, and stop when it keeps happening.
+     */
+    private void recoverRenderer() {
+        clearWeb();
+        if (!recovery.allow(SystemClock.elapsedRealtime())) showError(R.string.network_error);
+        else if (visible) showWeb(null, recovery.page(origin));
+        else restartWhenVisible = true;
     }
 
     private void replaceContent(View view) {
@@ -176,6 +213,7 @@ public final class VeyvoxActivity extends Activity {
         cancelPageRequests();
         document.reset();
         loadingUrl = null;
+        restartWhenVisible = false;
         WebView previous = web;
         web = null;
         if (previous != null) {
@@ -327,8 +365,14 @@ public final class VeyvoxActivity extends Activity {
 
         @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-            if (view == web) showError(R.string.network_error);
+            if (view == web) recoverRenderer();
             return true;
+        }
+
+        @Override
+        public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
+            // The client navigates with the History API, which loads no page.
+            if (view == web) recovery.visited(selectedOrigin, url);
         }
     }
 

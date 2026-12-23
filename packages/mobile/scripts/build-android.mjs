@@ -51,6 +51,9 @@ const apksigner = path.join(buildTools, 'lib', 'apksigner.jar');
 const zipalign = binary('zipalign');
 const androidJar = path.join(sdk, 'platforms', 'android-34', 'android.jar');
 const previewPassword = 'veyvox-dev';
+// Free of Android classes, so a plain JVM can run their tests.
+const HOST_SOURCES = ['ServerAddress', 'PageReadiness', 'RendererRecovery'];
+const HOST_TESTS = ['ServerAddressTest', 'HostLogicTest'];
 
 function createPreviewKey(directory) {
   const keystore = path.join(directory, 'preview.keystore');
@@ -70,9 +73,9 @@ function buildUnsigned() {
     const sources = path.join(android, 'src');
     const host = path.join(temporary, 'host');
     capture('javac', ['--release', '8', '-d', host,
-      path.join(sources, 'ServerAddress.java'), path.join(sources, 'PageReadiness.java'),
-      path.join(root, 'test', 'ServerAddressTest.java')]);
-    console.log(capture('java', ['-cp', host, `${APP_ID}.ServerAddressTest`]).trim());
+      ...HOST_SOURCES.map(name => path.join(sources, `${name}.java`)),
+      ...HOST_TESTS.map(name => path.join(root, 'test', `${name}.java`))]);
+    for (const name of HOST_TESTS) console.log(capture('java', ['-cp', host, `${APP_ID}.${name}`]).trim());
 
     const classes = path.join(temporary, 'classes');
     const generated = path.join(temporary, 'generated');
