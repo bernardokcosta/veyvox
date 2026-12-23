@@ -11,7 +11,7 @@ import type { GameManifest } from '@veyvox/shared/src/games.js';
 import * as schema from '../db/schema.js';
 import { createJunoTestDb, seedJunoTestDb } from './gameTestDb.js';
 import { GamePluginError } from './pluginTypes.js';
-import { GamePluginManager } from './gamePluginManager.js';
+import { GamePluginManager, gamePluginStats } from './gamePluginManager.js';
 
 interface TarEntrySpec {
   name: string;
@@ -121,6 +121,8 @@ export function createGamePlugin(host) {
         host.notifyChannel(channelId, roomId, true);
         return { ok: true, closed: true, version: host.version };
       }
+      if (body && body.type === 'pid') return process.pid;
+      if (body && body.type === 'crash') setTimeout(() => { throw new Error('boom'); });
       room.moves.push({ userId, body });
       host.notifyChannel(channelId, roomId, false);
       return { ok: true, version: host.version, moves: room.moves.length };
@@ -205,7 +207,7 @@ async function exists(targetPath: string): Promise<boolean> {
   }
 }
 
-describe('GamePluginManager', () => {
+describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolation) => {
   let tmpDir: string;
   let dbFixture: ReturnType<typeof createJunoTestDb>;
   let server: http.Server;
@@ -288,9 +290,8 @@ describe('GamePluginManager', () => {
   });
 
   afterEach(async () => {
-    for (const manager of managers) {
-      await manager.dispose();
-    }
+    vi.restoreAllMocks();
+    await Promise.all(managers.map((manager) => manager.dispose()));
     await new Promise<void>((resolve) => {
       server.close(() => resolve());
     });
@@ -302,6 +303,8 @@ describe('GamePluginManager', () => {
     defaultJunoManifestUrl?: string;
     defaultJolfManifestUrl?: string;
     autoUpdateIntervalMs?: number;
+    idleStopMs?: number;
+    onGamesChanged?: () => void;
   }) {
     const manager = new GamePluginManager({
       dataDir: path.join(tmpDir, 'games'),
@@ -309,6 +312,9 @@ describe('GamePluginManager', () => {
       defaultJolfManifestUrl: overrides?.defaultJolfManifestUrl ?? '',
       autoUpdateIntervalMs: overrides?.autoUpdateIntervalMs ?? 60 * 60 * 1000,
       allowLoopbackDev: true,
+      isolation,
+      idleStopMs: overrides?.idleStopMs,
+      onGamesChanged: overrides?.onGamesChanged,
       getChannelSpaceId: (channelId) => (channelId === 'voice' ? 'space' : null),
       isUserInVoice: () => true,
       notifyChannel,
@@ -649,6 +655,84 @@ describe('GamePluginManager', () => {
 
     await manager.updateGameSettings('demo-game', { disabled: false });
     expect((await manager.createRoom('voice', 'demo-game', 'a', {}, {})).version).toBe('1.1.0');
+  });
+
+  it.runIf(isolation === 'process')('runs a process only while a room is open', async () => {
+    const first = createManager();
+    await first.boot();
+    await installAndUpdate(first);
+    await first.dispose();
+
+    const starts = gamePluginStats.starts;
+    const manager = createManager({ idleStopMs: 0 });
+    await manager.boot();
+    expect(await manager.listChannelRooms('voice')).toEqual([]);
+    expect(gamePluginStats.starts).toBe(starts);
+
+    // Two rooms asked for at once share one process
+    const [one, two] = await Promise.all([
+      manager.createRoom('voice', 'demo-game', 'a', {}, {}),
+      manager.createRoom('voice', 'demo-game', 'b', {}, {}),
+    ]);
+    expect(gamePluginStats.starts).toBe(starts + 1);
+    const pid = (await manager.commandRoom('voice', 'demo-game', one.roomId, 'a', { type: 'pid' }, {})) as number;
+    expect(pid).not.toBe(process.pid);
+
+    await manager.commandRoom('voice', 'demo-game', one.roomId, 'a', { type: 'close' }, {});
+    await manager.tick();
+    expect(() => process.kill(pid, 0)).not.toThrow();
+    await manager.commandRoom('voice', 'demo-game', two.roomId, 'b', { type: 'close' }, {});
+    await manager.tick();
+    expect(() => process.kill(pid, 0)).toThrow();
+
+    await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(gamePluginStats.starts).toBe(starts + 2);
+  });
+
+  it.runIf(isolation === 'process')('ends the rooms of a crashed game, waits before a restart and gives up after three crashes', async () => {
+    const onGamesChanged = vi.fn<() => void>();
+    const manager = createManager({ onGamesChanged });
+    await manager.boot();
+    await installAndUpdate(manager);
+    let skew = 0;
+    const realNow = Date.now;
+    vi.spyOn(Date, 'now').mockImplementation(() => realNow() + skew);
+
+    for (let crash = 1; crash <= 3; crash += 1) {
+      const { roomId } = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+      notifyChannel.mockClear();
+      const crashes = gamePluginStats.crashes;
+      await manager.commandRoom('voice', 'demo-game', roomId, 'a', { type: 'crash' }, {});
+      await vi.waitFor(() => expect(gamePluginStats.crashes).toBe(crashes + 1));
+      expect(notifyChannel).toHaveBeenLastCalledWith('voice', 'demo-game', roomId, true);
+      await expect(manager.readRoom('voice', 'demo-game', roomId, 'a', {})).rejects.toMatchObject({
+        code: 'game_room_not_found',
+      });
+      if (crash < 3) {
+        await expect(manager.createRoom('voice', 'demo-game', 'a', {}, {})).rejects.toMatchObject({
+          code: 'game_crashed',
+        });
+        skew += 5_000;
+      }
+    }
+
+    expect(onGamesChanged).toHaveBeenCalledOnce();
+    expect(manager.getInstalledGame('demo-game')).toMatchObject({
+      status: 'error',
+      lastError: expect.stringContaining('boom') as unknown,
+      previousVersion: '1.0.0',
+    });
+    expect(manager.isGameEnabledInSpace('space', 'demo-game')).toBe(false);
+
+    // Off and on again is the admin's way to try once more
+    await manager.updateGameSettings('demo-game', { disabled: true });
+    expect(await manager.updateGameSettings('demo-game', { disabled: false })).toMatchObject({
+      status: 'installed',
+      lastError: null,
+    });
+    expect((await manager.createRoom('voice', 'demo-game', 'a', {}, {})).version).toBe('1.1.0');
+    // ...and so is the rollback
+    expect((await manager.rollbackGame('demo-game')).version).toBe('1.0.0');
   });
 
   it('inherits space enablement from enabledByDefault and applies per-space overrides', async () => {

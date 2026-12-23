@@ -69,6 +69,16 @@ function envCount(key: string, defaultValue: number): number {
   return Number(trimmed);
 }
 
+/** Where the server code of game plugins runs. A mistyped value must not quietly drop the containment. */
+function readGamesPluginIsolation(): 'process' | 'inline' {
+  const value = envOptional('GAMES_PLUGIN_ISOLATION') ?? 'process';
+  if (value !== 'process' && value !== 'inline') {
+    throw new Error(`GAMES_PLUGIN_ISOLATION must be "process" or "inline", got: ${JSON.stringify(value)}`);
+  }
+  return value;
+}
+const gamesPluginIsolation = readGamesPluginIsolation();
+
 // Public base for native asset/invitation URLs behind the operator's proxy.
 // Falls back to HTTPS DOMAIN (or localhost in development) in publicOrigin.ts.
 const publicOrigin = envOptional('PUBLIC_ORIGIN');
@@ -273,6 +283,9 @@ export const config = {
         : 'https://raw.githubusercontent.com/bernardokcosta/Jolf/main/manifest.json'),
     autoUpdateIntervalMs: Number(process.env.GAMES_AUTO_UPDATE_INTERVAL_MS) || 6 * 60 * 60 * 1000,
     allowLoopbackDev: process.env.NODE_ENV !== 'production',
+    isolation: gamesPluginIsolation,
+    /** Below 32 MiB a plugin process does not even start. */
+    memoryMb: Math.max(32, envCount('GAMES_PLUGIN_MEMORY_MB', 128)),
   },
 
   updates: {

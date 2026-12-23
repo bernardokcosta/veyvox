@@ -15,13 +15,15 @@ import {
 import { getDb, schema, type DB } from '../db/index.js';
 import { downloadAndExtractBundle, fetchGameManifest } from './bundleInstaller.js';
 import { getSanitizedSpaceProfiles, readGameRanking, settleGameRound } from './gameProgression.js';
-import { startInlinePlugin, type PluginRunner, type PluginStatus } from './pluginRunner.js';
+import { startPluginProcess } from './pluginProcess.js';
+import { startInlinePlugin, type PluginRunner, type PluginStartSpec, type PluginStatus } from './pluginRunner.js';
 import { GamePluginError, type GameHostContext, type GameHostLogger } from './pluginTypes.js';
 
 const STORED_MANIFEST_FILENAME = '.veyvox-manifest.json';
 const TICK_INTERVAL_MS = 1000;
 /** How long a version without rooms keeps running before it is stopped. */
 const IDLE_STOP_MS = 60_000;
+const DEFAULT_MEMORY_MB = 128;
 /** This many crashes inside the window put the game in the `error` status. */
 const MAX_CRASHES = 3;
 const CRASH_WINDOW_MS = 10 * 60_000;
@@ -53,6 +55,11 @@ export interface GamePluginManagerOptions {
   notifyChannel: (channelId: string, gameId: string, roomId: string, roomListChanged?: boolean) => void;
   /** Called when a game stops being available without a request asking for it. */
   onGamesChanged?: () => void;
+  /** Where plugin code runs. `inline` puts it back into this process, without any containment. */
+  isolation?: 'process' | 'inline';
+  /** Heap limit of a plugin process in MiB. */
+  memoryMb?: number;
+  callTimeoutMs?: number;
   idleStopMs?: number;
   log?: GameHostLogger;
   db?: DB;
@@ -924,8 +931,8 @@ export class GamePluginManager {
         version.retired = true;
         const runner = version.runner;
         version.runner = null;
+        // One that is still starting is thrown away by ensureRunner() once it is up.
         await runner?.dispose();
-        await version.starting?.catch(() => {});
       }),
     );
   }
@@ -977,7 +984,7 @@ export class GamePluginManager {
       return Promise.reject(new Error(`Invalid server entry path "${version.entries.server}"`));
     }
     gamePluginStats.starts += 1;
-    return startInlinePlugin({
+    const spec: PluginStartSpec = {
       gameId,
       version: version.version,
       dir: version.dir,
@@ -986,6 +993,11 @@ export class GamePluginManager {
       onExit: (reason) => {
         this.handleCrash(gameId, version, reason);
       },
+    };
+    if (this.options.isolation === 'inline') return startInlinePlugin(spec);
+    return startPluginProcess(spec, {
+      memoryMb: this.options.memoryMb ?? DEFAULT_MEMORY_MB,
+      callTimeoutMs: this.options.callTimeoutMs,
     });
   }
 

@@ -192,6 +192,8 @@ export async function gamesRoutes(
       defaultJolfManifestUrl: config.games.defaultJolfManifestUrl,
       autoUpdateIntervalMs: config.games.autoUpdateIntervalMs,
       allowLoopbackDev: config.games.allowLoopbackDev,
+      isolation: config.games.isolation,
+      memoryMb: config.games.memoryMb,
       getChannelSpaceId: (channelId) =>
         getDb()
           .select({ spaceId: schema.channels.spaceId })

@@ -4,7 +4,9 @@ Source files:
 - `packages/shared/src/games.ts` — Shared types, `GAME_ID_PATTERN`, `GAME_BRIDGE_PROTOCOL_VERSION`, `GAME_MAX_BUNDLE_BYTES`, `validateGameManifest()`, `compareSemver()`
 - `packages/server/src/games/pluginTypes.ts` — `VeyvoxGameServerPlugin`, `GameHostContext`, `GamePluginFactory`, `GamePluginError`
 - `packages/server/src/games/bundleInstaller.ts` — SSRF-checked manifest fetch (`ETag`), `.tar.gz` download, SHA-256 verification, safe extraction
-- `packages/server/src/games/pluginRunner.ts` — `PluginRunner`, the only way the manager talks to a running version
+- `packages/server/src/games/pluginRunner.ts` — `PluginRunner`, the only way the manager talks to a running version; the `inline` implementation
+- `packages/server/src/games/pluginProcess.ts` — the `process` implementation: spawn, calls, limits, host API on the server side
+- `packages/server/src/games/pluginChild.ts` — entry point of a plugin process: host API on the plugin side, lock-down
 - `packages/server/src/games/gamePluginManager.ts` — Plugin lifecycle, multi-version room affinity & draining, 1 s tick loop, 6 h auto-update scheduler, fail-soft default seeding
 - `packages/server/src/games/gameProgression.ts` — Atomic `settleGameRound()`, `readGameRanking()`, `getSanitizedSpaceProfiles()`
 - `packages/server/src/routes/games.ts` — Instance admin, space admin, voice channel room, ranking, and versioned asset routes
@@ -95,10 +97,10 @@ Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host
   - `handleCommand(roomId, channelId, userId, body, query)` → command result
   - `listRooms(channelId)` → `GameRoomSummary[]` (`roomId`, `gameId`, `version`, `phase`, `playerCount`, `maxPlayers`, `hostId`, `hostName`)
   - `hasActiveRooms?()` → used for version draining
-  - `tick()` → invoked every 1 second by `GamePluginManager`'s shared tick loop
+  - `tick()` → invoked every 1 second while the version is running, never while the previous one has not returned
   - `dispose()` → cleanup on unload, drain completion, or server shutdown
 
-*Trust boundary:* `server.mjs` executes in the Veyvox Node process, which is why only instance admins can register manifest URLs and the admin UI displays a trust warning.
+*Trust boundary:* `server.mjs` executes code on the server's machine, which is why only instance admins can register manifest URLs and the admin UI displays a trust warning. Its own process (3.3) limits what a mistake can break; it is not a sandbox for hostile code.
 
 ### 3.2. Lifecycle, Fail-Soft Seeding, Auto-Update & Multi-Version Draining
 
@@ -110,6 +112,22 @@ Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host
 - **Turning a game off:** `PATCH /api/admin/games/:gameId {disabled: true}` stops its code, ends its rooms (clients get `game_updated` with `roomListChanged`) and keeps its files, settings and rankings. Turning it on again also clears an `error` status caused by crashes.
 - **Lazy start:** boot only checks that the files are there. A version starts with the first room created on it, and once at install or update, so a broken bundle is refused before it becomes active.
 - **Removal:** `DELETE /api/admin/games/:gameId` disposes all loaded versions, removes `data/games/<gameId>/`, deletes the `installed_games` row (cascading `space_enabled_games`), and broadcasts `space_games_updated` to all spaces. Historical `game_player_stats` / `game_round_*` rows are preserved.
+
+### 3.3. Process Isolation
+
+`GAMES_PLUGIN_ISOLATION=process` (default) gives every running version its own Node process. `inline` imports it into the server, as earlier versions did, and is only an escape hatch: it has none of what follows.
+
+**Lifetime.** The process starts with the first room (or for a moment at install and update, to try the bundle) and stops 60 seconds after the last room closed. State a plugin keeps outside rooms is lost then. A server without open rooms runs no plugin process. The process ends when its pipes close, so it does not outlive a killed server; shutdown asks for `dispose()` and kills after one second.
+
+**Channels.** Requests go to the child's stdin and are read asynchronously. The host API returns values, not promises, and published games rely on that, so a host call writes to fd 3 and then blocks reading fd 4. Whether those pipes block is up to the platform: reads and writes treat `EAGAIN` as "wait and try again". Messages are length-prefixed JSON of at most 4 MiB, so arguments and results must be JSON values. `notifyChannel` and `log` do not wait for an answer.
+
+**What the plugin gets.** `NODE_ENV` and `TZ` as its whole environment (Windows adds its fixed system variables), read access to its own directory, a V8 heap of `GAMES_PLUGIN_MEMORY_MB`, and the builtins that only compute (`crypto`, `events`, `util`, `zlib`, ...). Importing `fs`, `child_process`, `worker_threads`, `net`, `http` and the like fails, `fetch` and `WebSocket` are absent, and Node's permission model denies files, processes, threads and native addons underneath. Console output is discarded; use `host.log`.
+
+**Limits and recovery.** A call without an answer for 5 seconds, a resident size above the heap limit plus 160 MiB, an invalid message, or an error thrown outside a call ends the process. An error thrown inside a call only fails that call, as before. After a crash the version's rooms are gone (`game_updated` with `roomListChanged: true`), requests that were waiting get `503 game_crashed`, and a new room may start it again after 1 second, then 4. The third crash within 10 minutes sets `status = 'error'` with the reason in `last_error`. An admin can roll back, update, or turn the game off and on. `gamePluginStats` (`gamePluginManager.ts`) counts starts and crashes.
+
+**What it is not.** Node's documentation says the permission model does not protect against malicious code, and the lock-down in `pluginChild.ts` removes tools rather than proving there are none left. The child runs as the same system user as the server. Treat a plugin as code you trust.
+
+**Alternatives not taken.** `worker_threads` share the process, so an exhausted heap or `process.exit` still reaches the server. `isolated-vm` is a native addon for every platform and would break the plugins' use of Node globals. Containers per plugin would need a Docker socket.
 
 ---
 
