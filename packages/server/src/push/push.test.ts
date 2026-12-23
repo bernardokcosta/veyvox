@@ -6,7 +6,6 @@ import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import Fastify from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import webpush from 'web-push';
 import type { DmMessageWithUser, MessageWithUser, PushPayload } from '@veyvox/shared';
 import { PermissionBits } from '@veyvox/shared/src/permissions.js';
 import * as schema from '../db/schema.js';
@@ -27,6 +26,17 @@ vi.mock('../utils/auth.js', () => ({
   verifyJwt: () => ({ userId: caller.userId, username: caller.userId, exp: SESSION_END }),
 }));
 vi.mock('../utils/botTokens.js', () => ({ isBotTokenString: (token: string) => token === 'bot' }));
+/** The real one, noting each payload before it is encrypted. */
+vi.mock('web-push', async (importOriginal) => {
+  const original = await importOriginal<typeof import('web-push')>();
+  return {
+    ...original,
+    generateRequestDetails: (...args: Parameters<typeof original.generateRequestDetails>) => {
+      payloads.push(JSON.parse(String(args[1])) as PushPayload);
+      return original.generateRequestDetails(...args);
+    },
+  };
+});
 vi.mock('../ws/handler.js', () => ({ connectionManager: {} }));
 
 const { config } = await import('../config.js');
@@ -88,11 +98,6 @@ beforeEach(() => {
   payloads = [];
   status = 201;
   caller = { userId: 'ana', bot: false };
-  const generate = webpush.generateRequestDetails.bind(webpush);
-  vi.spyOn(webpush, 'generateRequestDetails').mockImplementation((subscription, payload, options) => {
-    payloads.push(JSON.parse(String(payload)) as PushPayload);
-    return generate(subscription, payload, options);
-  });
   restore = sender.setPushTransport(async (endpoint, headers, body) => {
     sent.push({ endpoint, headers, body });
     if (status instanceof Error) throw status;

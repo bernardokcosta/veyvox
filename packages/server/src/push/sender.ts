@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import webpush from 'web-push';
+import { generateRequestDetails, type RequestDetails } from 'web-push';
 import type { PushPayload } from '@veyvox/shared';
 import { config } from '../config.js';
 import { safePost } from '../utils/ssrf.js';
@@ -78,9 +78,9 @@ async function deliver({ row, payload, delivery, queuedAt }: Job): Promise<void>
   // A ring that waited longer than it lasts has nothing left to say.
   if (Date.now() - queuedAt > delivery.ttlSeconds * 1000) return;
 
-  let request: webpush.RequestDetails;
+  let request: RequestDetails;
   try {
-    request = webpush.generateRequestDetails(
+    request = generateRequestDetails(
       { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
       JSON.stringify(payload),
       {
