@@ -446,5 +446,18 @@
       "users": "ผู้ใช้",
       "updates": "อัปเดต"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "ใช้ได้ในอินสแตนซ์นี้",
+      "enabledAria": "{{name}} ใช้ได้ในอินสแตนซ์นี้"
+    },
+    "status": {
+      "disabled": "ปิดอยู่"
+    },
+    "actions": {
+      "rollback": "ย้อนกลับไป v{{version}}",
+      "rolledBackToast": "{{name}} กลับไปใช้ v{{version}} แล้ว ปิดการอัปเดตอัตโนมัติแล้ว"
+    }
   }
 }

@@ -460,5 +460,18 @@
       "updates": "Güncellemeler",
       "users": "Kullanıcılar"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Bu sunucuda kullanılabilir",
+      "enabledAria": "{{name}} bu sunucuda kullanılabilir"
+    },
+    "status": {
+      "disabled": "Kapalı"
+    },
+    "actions": {
+      "rollback": "v{{version}} sürümüne dön",
+      "rolledBackToast": "{{name}} yeniden v{{version}} sürümünde. Otomatik güncelleme kapalı."
+    }
   }
 }

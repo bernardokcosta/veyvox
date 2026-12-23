@@ -475,5 +475,18 @@
       "updates": "Actualizări",
       "users": "Utilizatori"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Disponibil pe această instanță",
+      "enabledAria": "{{name}} disponibil pe această instanță"
+    },
+    "status": {
+      "disabled": "Dezactivat"
+    },
+    "actions": {
+      "rollback": "Revino la v{{version}}",
+      "rolledBackToast": "{{name}} a revenit la v{{version}}. Actualizarea automată este dezactivată."
+    }
   }
 }

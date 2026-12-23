@@ -266,5 +266,6 @@
   "channel_not_in_category": "Ten kanał nie należy do żadnej kategorii.",
   "everyone_role_not_mentionable": "Rolę @everyone wspomina się przez @everyone i nie można jej oznaczyć jako możliwej do wspomnienia.",
   "everyone_role_not_hoistable": "Rola @everyone obejmuje wszystkich członków i nie można jej pokazać jako osobnej grupy.",
-  "space_owner_display_invalid": "Te ustawienia wyświetlania właściciela są nieprawidłowe: każdy przełącznik jest włączony lub wyłączony, a kolor ma postać #rrggbb."
+  "space_owner_display_invalid": "Te ustawienia wyświetlania właściciela są nieprawidłowe: każdy przełącznik jest włączony lub wyłączony, a kolor ma postać #rrggbb.",
+  "game_crashed": "Gra niespodziewanie się zatrzymała. Za chwilę uruchom nową."
 }

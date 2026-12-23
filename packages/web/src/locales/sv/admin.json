@@ -460,5 +460,18 @@
       "updates": "Uppdateringar",
       "users": "Användare"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Tillgängligt på den här instansen",
+      "enabledAria": "{{name}} tillgängligt på den här instansen"
+    },
+    "status": {
+      "disabled": "Av"
+    },
+    "actions": {
+      "rollback": "Gå tillbaka till v{{version}}",
+      "rolledBackToast": "{{name}} är tillbaka på v{{version}}. Automatisk uppdatering är avstängd."
+    }
   }
 }

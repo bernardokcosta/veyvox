@@ -460,5 +460,18 @@
       "updates": "Updates",
       "users": "Gebruikers"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Beschikbaar op deze instantie",
+      "enabledAria": "{{name}} beschikbaar op deze instantie"
+    },
+    "status": {
+      "disabled": "Uit"
+    },
+    "actions": {
+      "rollback": "Terug naar v{{version}}",
+      "rolledBackToast": "{{name}} is terug op v{{version}}. Automatisch bijwerken staat uit."
+    }
   }
 }

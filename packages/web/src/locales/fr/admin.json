@@ -475,5 +475,18 @@
       "updates": "Mises à jour",
       "users": "Utilisateurs"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Disponible sur cette instance",
+      "enabledAria": "{{name}} disponible sur cette instance"
+    },
+    "status": {
+      "disabled": "Désactivé"
+    },
+    "actions": {
+      "rollback": "Revenir à la v{{version}}",
+      "rolledBackToast": "{{name}} est revenu à la v{{version}}. La mise à jour automatique est désactivée."
+    }
   }
 }

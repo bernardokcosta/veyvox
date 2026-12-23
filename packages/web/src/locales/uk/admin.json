@@ -490,5 +490,18 @@
       "updates": "Оновлення",
       "users": "Користувачі"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Доступна на цьому сервері",
+      "enabledAria": "{{name}} доступна на цьому сервері"
+    },
+    "status": {
+      "disabled": "Вимкнено"
+    },
+    "actions": {
+      "rollback": "Повернутися до v{{version}}",
+      "rolledBackToast": "{{name}} знову на v{{version}}. Автооновлення вимкнено."
+    }
   }
 }

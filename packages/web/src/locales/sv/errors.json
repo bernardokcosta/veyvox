@@ -266,5 +266,6 @@
   "channel_not_in_category": "Den här kanalen ligger inte i någon kategori.",
   "everyone_role_not_mentionable": "Rollen @everyone nämns med @everyone och kan inte göras nämnbar.",
   "everyone_role_not_hoistable": "Rollen @everyone omfattar alla medlemmar och kan inte visas som en egen grupp.",
-  "space_owner_display_invalid": "De här inställningarna för ägarvisning är ogiltiga: varje reglage är på eller av och färgen är ett #rrggbb-värde."
+  "space_owner_display_invalid": "De här inställningarna för ägarvisning är ogiltiga: varje reglage är på eller av och färgen är ett #rrggbb-värde.",
+  "game_crashed": "Spelet stannade oväntat. Starta ett nytt om en stund."
 }

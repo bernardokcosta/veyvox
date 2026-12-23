@@ -65,6 +65,10 @@ export interface InstalledGameInfo {
   lastCheckedAt: string | null;
   hasIcon: boolean;
   hasCover: boolean;
+  /** Turned off for the whole instance; spaces do not see it. */
+  disabled: boolean;
+  /** Version a rollback returns to, if one is kept. */
+  previousVersion: string | null;
 }
 
 export interface SpaceGameInfo {

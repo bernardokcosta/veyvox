@@ -446,5 +446,18 @@
       "users": "사용자",
       "updates": "업데이트"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "이 인스턴스에서 사용 가능",
+      "enabledAria": "이 인스턴스에서 {{name}} 사용 가능"
+    },
+    "status": {
+      "disabled": "꺼짐"
+    },
+    "actions": {
+      "rollback": "v{{version}}(으)로 되돌리기",
+      "rolledBackToast": "{{name}}을(를) v{{version}}(으)로 되돌렸습니다. 자동 업데이트가 꺼졌습니다."
+    }
   }
 }

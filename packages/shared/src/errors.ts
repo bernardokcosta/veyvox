@@ -311,6 +311,7 @@ export const ERROR_CODES = [
   'game_room_not_found',
   'game_voice_required',
   'game_update_failed',
+  'game_crashed',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

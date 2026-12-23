@@ -490,5 +490,18 @@
       "updates": "Aktualizace",
       "users": "Uživatelé"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Dostupná na této instanci",
+      "enabledAria": "{{name}} dostupná na této instanci"
+    },
+    "status": {
+      "disabled": "Vypnuto"
+    },
+    "actions": {
+      "rollback": "Vrátit na v{{version}}",
+      "rolledBackToast": "{{name}} je zpět na v{{version}}. Automatické aktualizace jsou vypnuté."
+    }
   }
 }

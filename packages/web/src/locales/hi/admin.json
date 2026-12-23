@@ -460,5 +460,18 @@
       "updates": "अपडेट",
       "users": "उपयोगकर्ता"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "इस इंस्टेंस पर उपलब्ध",
+      "enabledAria": "{{name}} इस इंस्टेंस पर उपलब्ध"
+    },
+    "status": {
+      "disabled": "बंद"
+    },
+    "actions": {
+      "rollback": "v{{version}} पर वापस जाएँ",
+      "rolledBackToast": "{{name}} वापस v{{version}} पर है। ऑटो-अपडेट बंद है।"
+    }
   }
 }

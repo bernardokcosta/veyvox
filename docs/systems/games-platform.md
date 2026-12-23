@@ -4,6 +4,7 @@ Source files:
 - `packages/shared/src/games.ts` — Shared types, `GAME_ID_PATTERN`, `GAME_BRIDGE_PROTOCOL_VERSION`, `GAME_MAX_BUNDLE_BYTES`, `validateGameManifest()`, `compareSemver()`
 - `packages/server/src/games/pluginTypes.ts` — `VeyvoxGameServerPlugin`, `GameHostContext`, `GamePluginFactory`, `GamePluginError`
 - `packages/server/src/games/bundleInstaller.ts` — SSRF-checked manifest fetch (`ETag`), `.tar.gz` download, SHA-256 verification, safe extraction
+- `packages/server/src/games/pluginRunner.ts` — `PluginRunner`, the only way the manager talks to a running version
 - `packages/server/src/games/gamePluginManager.ts` — Plugin lifecycle, multi-version room affinity & draining, 1 s tick loop, 6 h auto-update scheduler, fail-soft default seeding
 - `packages/server/src/games/gameProgression.ts` — Atomic `settleGameRound()`, `readGameRanking()`, `getSanitizedSpaceProfiles()`
 - `packages/server/src/routes/games.ts` — Instance admin, space admin, voice channel room, ranking, and versioned asset routes
@@ -27,10 +28,10 @@ Governance is split across two administrative tiers:
 
 | Tier | Who | Surface | Capabilities |
 |------|-----|---------|--------------|
-| **Instance** | Instance admin (`users.isAdmin = 1`) | Instance Settings → **Games** (`GamesPanel`) | Add a game by `manifest.json` URL, toggle `autoUpdate` / `enabledByDefault`, trigger manual update, remove installed games. Only instance admins can trust and load third-party server code. |
+| **Instance** | Instance admin (`users.isAdmin = 1`) | Instance Settings → **Games** (`GamesPanel`) | Add a game by `manifest.json` URL, toggle `autoUpdate` / `enabledByDefault`, turn a game off for the whole instance (`disabled`), trigger manual update, roll back to the previous version, remove installed games. Only instance admins can trust and load third-party server code. |
 | **Space** | Space manager (`MANAGE_SPACE`) | Space Settings → **Games** (`SpaceGamesPanel`) | Enable or disable games already installed on the instance for that space. Cannot install arbitrary URLs. |
 
-Space enablement resolution: if a row exists in `space_enabled_games` for `(spaceId, gameId)`, its `enabled` flag wins; otherwise the space inherits `installed_games.enabled_by_default`.
+Space enablement resolution: if a row exists in `space_enabled_games` for `(spaceId, gameId)`, its `enabled` flag wins; otherwise the space inherits `installed_games.enabled_by_default`. A game with `installed_games.disabled = 1` wins over both: spaces do not see it, its rooms end, and auto-update skips it.
 
 ---
 
@@ -69,7 +70,7 @@ Validation and installation rules (`bundleInstaller.ts`):
 - **`id`**: matches `^[a-z0-9][a-z0-9-]{1,31}$`. Unique per instance; installing a second manifest URL with an already-taken `id` is rejected.
 - **`version`**: strict SemVer (`compareSemver`). Updates require a strictly greater version.
 - **SSRF boundary**: both `manifestUrl` and `bundle.url` go through Veyvox's outbound URL guard (`https:` only in production; `http://127.0.0.1` / `localhost` permitted only when `NODE_ENV !== 'production'`).
-- **Bundle integrity & extraction**: `.tar.gz` download is size-bounded (`GAME_MAX_BUNDLE_BYTES` = 100 MiB uncompressed), verified against `bundle.sha256` before extraction, and extracted to `data/games/<gameId>/<version>/` with tar-slip (`..`, absolute paths, drive letters) and symlink rejection.
+- **Bundle integrity & extraction**: `.tar.gz` download is size-bounded (`GAME_MAX_BUNDLE_BYTES` = 100 MiB uncompressed), must be exactly `bundle.sizeBytes` long, is verified against `bundle.sha256` before extraction, and extracted to `data/games/<gameId>/<version>/` with tar-slip (`..`, absolute paths, drive letters) and symlink rejection.
 - **Entry paths**: `entry.server`, `entry.client`, `entry.icon`, `entry.cover` must be safe relative paths (no leading slash, backslashes, null bytes, or `.` / `..` segments).
 
 ---
@@ -104,7 +105,10 @@ Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host
 - **Persistent storage:** `GAMES_DATA_DIR` (defaults to `<dirname(DB_PATH)>/games`, i.e., `/app/data/games` in Docker).
 - **Default game seeding (Juno & Jolf):** `instance_settings.default_games_seeded` stores a per-game bitmask (`1` = Juno, `2` = Jolf). On boot, for each default game whose bit is unset and whose manifest URL (`DEFAULT_JUNO_MANIFEST_URL`, `DEFAULT_JOLF_MANIFEST_URL`) is non-empty, `GamePluginManager` sets its bit and asynchronously installs it if neither its `id` nor its `manifestUrl` already exists in `installed_games`. Existing instances upgrading from pre-Jolf versions (`default_games_seeded = 1`) seed Jolf without re-seeding a removed Juno, and instances that already installed Jolf manually are left untouched. Seeding is **fail-soft**: offline boots still start cleanly and record `status = 'error'` + `last_error` for later retry (never overwriting an existing `installed` row). Because each game's bit stays set, explicitly removing a default game prevents automatic re-installation on subsequent boots.
 - **Auto-update scheduler:** runs periodically (`GAMES_AUTO_UPDATE_INTERVAL_MS`, default 6 hours) for installed games with `auto_update = 1`, sending `If-None-Match` (`manifest_etag`) to avoid redundant transfers.
-- **Multi-version draining:** when a newer version is installed or auto-updated, the new bundle is downloaded, SHA-256 verified, extracted, and loaded into `loadedVersions` before switching `activeVersion`. New rooms are created on `activeVersion`. Existing rooms remain pinned via `roomAffinity` to their original version (and continue fetching their pinned frontend assets at `/api/games/:gameId/v/:version/assets/*`) until the last room on the old version ends, at which point `GamePluginManager` calls `dispose()` on the old plugin instance and removes its old directory from disk. If an update fails at download, verification, or load time, the active version continues running undisturbed and `last_error` is recorded.
+- **Multi-version draining:** when a newer version is installed or auto-updated, the new bundle is downloaded, SHA-256 verified, extracted, and loaded into `loadedVersions` before switching `activeVersion`. New rooms are created on `activeVersion`. Existing rooms remain pinned via `roomAffinity` to their original version (and continue fetching their pinned frontend assets at `/api/games/:gameId/v/:version/assets/*`) until the last room on the old version ends, at which point `GamePluginManager` calls `dispose()` on the old plugin instance. The version that was just replaced stays on disk as `previous_version`; anything older is removed. Directories left by a server stopped mid-drain are removed at the next boot. If an update fails at download, verification, or load time, the active version continues running undisturbed and `last_error` is recorded.
+- **Rollback:** `POST /api/admin/games/:gameId/rollback` makes `previous_version` active again. Rooms open on the version left behind finish there. It turns `auto_update` off, or the next check would install the same version again; a manual update still can. Only one step back exists.
+- **Turning a game off:** `PATCH /api/admin/games/:gameId {disabled: true}` stops its code, ends its rooms (clients get `game_updated` with `roomListChanged`) and keeps its files, settings and rankings. Turning it on again also clears an `error` status caused by crashes.
+- **Lazy start:** boot only checks that the files are there. A version starts with the first room created on it, and once at install or update, so a broken bundle is refused before it becomes active.
 - **Removal:** `DELETE /api/admin/games/:gameId` disposes all loaded versions, removes `data/games/<gameId>/`, deletes the `installed_games` row (cascading `space_enabled_games`), and broadcasts `space_games_updated` to all spaces. Historical `game_player_stats` / `game_round_*` rows are preserved.
 
 ---

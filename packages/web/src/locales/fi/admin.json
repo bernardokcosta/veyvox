@@ -460,5 +460,18 @@
       "updates": "Päivitykset",
       "users": "Käyttäjät"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Käytettävissä tässä instanssissa",
+      "enabledAria": "{{name}} käytettävissä tässä instanssissa"
+    },
+    "status": {
+      "disabled": "Pois päältä"
+    },
+    "actions": {
+      "rollback": "Palaa versioon v{{version}}",
+      "rolledBackToast": "{{name}} on taas versiossa v{{version}}. Automaattinen päivitys on pois päältä."
+    }
   }
 }

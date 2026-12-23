@@ -105,8 +105,9 @@ Runtime voice-channel game plugin management, multi-room session endpoints, gene
 ```
 GET    /admin/games                  → { games: InstalledGameInfo[] }
 POST   /admin/games                  { manifestUrl } → 201 { game: InstalledGameInfo }
-PATCH  /admin/games/:gameId          { autoUpdate?, enabledByDefault? } → { game: InstalledGameInfo }
+PATCH  /admin/games/:gameId          { autoUpdate?, enabledByDefault?, disabled? } → { game: InstalledGameInfo }  (disabled: ends its rooms and hides it from every space)
 POST   /admin/games/:gameId/update   → { game: InstalledGameInfo }  (force manifest check & update)
+POST   /admin/games/:gameId/rollback → { game: InstalledGameInfo }  (back to `previousVersion`, turns autoUpdate off; 409 game_update_failed when none is kept)
 DELETE /admin/games/:gameId          → 204  (unload plugin, remove disk files & DB row)
 ```
 

@@ -490,5 +490,18 @@
       "updates": "Обновления",
       "users": "Пользователи"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Доступна на этом сервере",
+      "enabledAria": "{{name}} доступна на этом сервере"
+    },
+    "status": {
+      "disabled": "Выключена"
+    },
+    "actions": {
+      "rollback": "Вернуться к v{{version}}",
+      "rolledBackToast": "{{name}} снова на v{{version}}. Автообновление выключено."
+    }
   }
 }

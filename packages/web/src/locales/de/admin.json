@@ -460,5 +460,18 @@
       "updates": "Updates",
       "users": "Nutzer"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Auf dieser Instanz verfügbar",
+      "enabledAria": "{{name}} auf dieser Instanz verfügbar"
+    },
+    "status": {
+      "disabled": "Aus"
+    },
+    "actions": {
+      "rollback": "Zurück zu v{{version}}",
+      "rolledBackToast": "{{name}} läuft wieder mit v{{version}}. Automatische Updates sind aus."
+    }
   }
 }

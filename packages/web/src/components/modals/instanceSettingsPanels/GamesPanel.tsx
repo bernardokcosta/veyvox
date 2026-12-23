@@ -150,7 +150,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
 
   const handleToggleSetting = async (
     game: InstalledGameInfo,
-    patch: { autoUpdate?: boolean; enabledByDefault?: boolean },
+    patch: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean },
   ) => {
     setActionError('');
     setSavingSettingsIds((prev) => new Set(prev).add(game.id));
@@ -171,27 +171,18 @@ function GamesPanelContent({ revision }: { revision: number }) {
     }
   };
 
-  const handleUpdate = async (game: InstalledGameInfo) => {
-    const previousVersion = game.version;
+  const changeVersion = async (
+    game: InstalledGameInfo,
+    request: () => Promise<{ game: InstalledGameInfo }>,
+    onChanged: (updated: InstalledGameInfo) => void,
+  ) => {
     setActionError('');
     setUpdatingIds((prev) => new Set(prev).add(game.id));
     try {
-      const { game: updated } = await api.adminGames.update(game.id);
+      const { game: updated } = await request();
       if (!isCurrent()) return;
       upsertGame(updated);
-      if (updated.version !== previousVersion) {
-        addToast(
-          t('admin:games.actions.updatedToast', { name: updated.name, version: updated.version }),
-          'success',
-          3000,
-        );
-      } else {
-        addToast(
-          t('admin:games.actions.upToDateToast', { name: updated.name, version: updated.version }),
-          'info',
-          3000,
-        );
-      }
+      onChanged(updated);
     } catch (err) {
       if (isCurrent()) setActionError(describeError(err));
     } finally {
@@ -204,6 +195,32 @@ function GamesPanelContent({ revision }: { revision: number }) {
       }
     }
   };
+
+  const handleUpdate = (game: InstalledGameInfo) =>
+    changeVersion(
+      game,
+      () => api.adminGames.update(game.id),
+      (updated) => {
+        const values = { name: updated.name, version: updated.version };
+        if (updated.version !== game.version) {
+          addToast(t('admin:games.actions.updatedToast', values), 'success', 3000);
+        } else {
+          addToast(t('admin:games.actions.upToDateToast', values), 'info', 3000);
+        }
+      },
+    );
+
+  const handleRollback = (game: InstalledGameInfo) =>
+    changeVersion(
+      game,
+      () => api.adminGames.rollback(game.id),
+      (updated) =>
+        addToast(
+          t('admin:games.actions.rolledBackToast', { name: updated.name, version: updated.version }),
+          'success',
+          5000,
+        ),
+    );
 
   const handleConfirmRemove = async () => {
     if (!removeTarget) return;
@@ -356,9 +373,9 @@ function GamesPanelContent({ revision }: { revision: number }) {
                           {formatVersionTag(game.version)}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${statusPillClasses(game.status)}`}
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${game.disabled ? 'bg-white/[0.06] text-txt-tertiary' : statusPillClasses(game.status)}`}
                         >
-                          {t(`admin:games.status.${game.status}`)}
+                          {t(`admin:games.status.${game.disabled ? 'disabled' : game.status}`)}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-txt-tertiary mt-0.5">
@@ -414,6 +431,15 @@ function GamesPanelContent({ revision }: { revision: number }) {
 
                   <div className="pt-2.5 border-t border-white/[0.05] space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs text-txt-secondary">{t('admin:games.toggles.enabled')}</span>
+                      <Toggle
+                        enabled={!game.disabled}
+                        onChange={(enabled) => void handleToggleSetting(game, { disabled: !enabled })}
+                        disabled={isSavingSettings}
+                        ariaLabel={t('admin:games.toggles.enabledAria', { name: game.name })}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
                       <span className="text-xs text-txt-secondary">{t('admin:games.toggles.autoUpdate')}</span>
                       <Toggle
                         enabled={game.autoUpdate}
@@ -431,6 +457,16 @@ function GamesPanelContent({ revision }: { revision: number }) {
                         ariaLabel={t('admin:games.toggles.enabledByDefaultAria', { name: game.name })}
                       />
                     </div>
+                    {game.previousVersion && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRollback(game)}
+                        disabled={isUpdating || removing}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] transition-colors disabled:opacity-50"
+                      >
+                        {t('admin:games.actions.rollback', { version: game.previousVersion })}
+                      </button>
+                    )}
                   </div>
                 </div>
               );

@@ -490,5 +490,18 @@
       "updates": "Aktualizacje",
       "users": "Użytkownicy"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Dostępna na tej instancji",
+      "enabledAria": "{{name}} dostępna na tej instancji"
+    },
+    "status": {
+      "disabled": "Wyłączona"
+    },
+    "actions": {
+      "rollback": "Wróć do v{{version}}",
+      "rolledBackToast": "{{name}} wróciła do v{{version}}. Automatyczne aktualizacje są wyłączone."
+    }
   }
 }

@@ -489,13 +489,16 @@
     "status": {
       "installed": "Instalado",
       "installing": "Instalando",
-      "error": "Erro"
+      "error": "Erro",
+      "disabled": "Desativado"
     },
     "toggles": {
       "autoUpdate": "Atualização automática",
       "autoUpdateAria": "Atualização automática para {{name}}",
       "enabledByDefault": "Ativado por padrão em novos espaços",
-      "enabledByDefaultAria": "Ativado por padrão em novos espaços para {{name}}"
+      "enabledByDefaultAria": "Ativado por padrão em novos espaços para {{name}}",
+      "enabled": "Disponível nesta instância",
+      "enabledAria": "{{name}} disponível nesta instância"
     },
     "actions": {
       "update": "Atualizar",
@@ -503,7 +506,9 @@
       "updatedToast": "{{name}} atualizado para v{{version}}",
       "upToDateToast": "{{name}} já está na versão mais recente (v{{version}})",
       "remove": "Remover",
-      "removedToast": "{{name}} removido"
+      "removedToast": "{{name}} removido",
+      "rollback": "Voltar para v{{version}}",
+      "rolledBackToast": "{{name}} voltou para v{{version}}. A atualização automática está desligada."
     },
     "removeDialog": {
       "title": "Remover {{name}}?",

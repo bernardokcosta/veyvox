@@ -446,5 +446,18 @@
       "users": "ユーザー",
       "updates": "更新"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "このインスタンスで利用可能",
+      "enabledAria": "このインスタンスで{{name}}を利用可能にする"
+    },
+    "status": {
+      "disabled": "オフ"
+    },
+    "actions": {
+      "rollback": "v{{version}} に戻す",
+      "rolledBackToast": "{{name}} を v{{version}} に戻しました。自動更新はオフです。"
+    }
   }
 }

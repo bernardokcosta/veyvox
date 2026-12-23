@@ -520,5 +520,18 @@
       "updates": "التحديثات",
       "users": "المستخدمون"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "متاحة على هذا الخادم",
+      "enabledAria": "{{name}} متاحة على هذا الخادم"
+    },
+    "status": {
+      "disabled": "متوقفة"
+    },
+    "actions": {
+      "rollback": "الرجوع إلى v{{version}}",
+      "rolledBackToast": "عادت {{name}} إلى v{{version}}. التحديث التلقائي متوقف."
+    }
   }
 }

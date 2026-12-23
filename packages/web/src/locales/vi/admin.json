@@ -460,5 +460,18 @@
       "users": "Người dùng",
       "updates": "Cập nhật"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Có trên máy chủ này",
+      "enabledAria": "{{name}} có trên máy chủ này"
+    },
+    "status": {
+      "disabled": "Đã tắt"
+    },
+    "actions": {
+      "rollback": "Quay lại v{{version}}",
+      "rolledBackToast": "{{name}} đã quay lại v{{version}}. Tự động cập nhật đã tắt."
+    }
   }
 }

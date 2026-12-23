@@ -433,6 +433,28 @@ describe('gamesRoutes', () => {
     expect(updateRes.statusCode).toBe(200);
     expect(updateRes.json().game.version).toBe('1.1.0');
 
+    // Turn it off for the instance, back on, then roll back
+    const offRes = await app.inject({
+      method: 'PATCH',
+      url: '/api/admin/games/alpha',
+      headers: { authorization: 'Bearer a' },
+      payload: { disabled: true },
+    });
+    expect(offRes.json().game.disabled).toBe(true);
+    const forbiddenRollback = await app.inject({
+      method: 'POST',
+      url: '/api/admin/games/alpha/rollback',
+      headers: { authorization: 'Bearer b' },
+    });
+    expect(forbiddenRollback.statusCode).toBe(403);
+    const rollbackRes = await app.inject({
+      method: 'POST',
+      url: '/api/admin/games/alpha/rollback',
+      headers: { authorization: 'Bearer a' },
+    });
+    expect(rollbackRes.statusCode).toBe(200);
+    expect(rollbackRes.json().game).toMatchObject({ version: '1.0.0', disabled: true, previousVersion: null });
+
     // Delete game
     const delRes = await app.inject({
       method: 'DELETE',
@@ -605,7 +627,7 @@ describe('gamesRoutes', () => {
     expect(readV2.statusCode).toBe(200);
     expect(readV2.json().version).toBe('1.1.0');
 
-    // Close v1 room, tick drains 1.0.0, and 1.0.0 assets become 404
+    // Close v1 room: 1.0.0 stays only until the next update replaces it as the previous version
     const closeV1 = await app.inject({
       method: 'POST',
       url: `/api/channels/voice/games/gamma/rooms/${v1RoomId}`,
@@ -613,7 +635,9 @@ describe('gamesRoutes', () => {
       payload: { type: 'close' },
     });
     expect(closeV1.statusCode).toBe(200);
-    manager.tick();
+    await manager.tick();
+    await registerFixture('gamma', '1.2.0', 'v3');
+    await manager.updateGame('gamma');
     await manager.flushCleanups();
 
     const drainedAsset = await app.inject({

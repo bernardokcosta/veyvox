@@ -217,6 +217,7 @@ export async function gamesRoutes(
           });
         }
       },
+      onGamesChanged: broadcastAllSpacesGamesUpdated,
       log: {
         info: (message, meta) => app.log.info(meta ?? {}, message),
         warn: (message, meta) => app.log.warn(meta ?? {}, message),
@@ -231,7 +232,7 @@ export async function gamesRoutes(
   }
 
   app.addHook('onClose', async () => {
-    manager.dispose();
+    await manager.dispose();
   });
 
   const creates = createFixedWindowLimit({ max: 5, windowMs: 60_000 });
@@ -271,7 +272,7 @@ export async function gamesRoutes(
 
   app.patch<{
     Params: { gameId: string };
-    Body: { autoUpdate?: boolean; enabledByDefault?: boolean };
+    Body: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean };
   }>(
     '/api/admin/games/:gameId',
     {
@@ -283,6 +284,7 @@ export async function gamesRoutes(
           properties: {
             autoUpdate: { type: 'boolean' },
             enabledByDefault: { type: 'boolean' },
+            disabled: { type: 'boolean' },
           },
         },
       },
@@ -292,12 +294,13 @@ export async function gamesRoutes(
       if (!GAME_ID_PATTERN.test(gameId)) {
         return sendError(reply, 404, 'game_not_found');
       }
-      if (request.body.autoUpdate === undefined && request.body.enabledByDefault === undefined) {
+      const { autoUpdate, enabledByDefault, disabled } = request.body;
+      if (autoUpdate === undefined && enabledByDefault === undefined && disabled === undefined) {
         return sendError(reply, 400, 'no_fields_to_update');
       }
       try {
-        const game = manager.updateGameSettings(gameId, request.body);
-        if (request.body.enabledByDefault !== undefined) {
+        const game = await manager.updateGameSettings(gameId, request.body);
+        if (enabledByDefault !== undefined || disabled !== undefined) {
           broadcastAllSpacesGamesUpdated();
         }
         return { game };
@@ -317,6 +320,24 @@ export async function gamesRoutes(
       }
       try {
         const game = await manager.updateGame(gameId);
+        broadcastAllSpacesGamesUpdated();
+        return { game };
+      } catch (error) {
+        return handleGameError(error, reply);
+      }
+    },
+  );
+
+  app.post<{ Params: { gameId: string } }>(
+    '/api/admin/games/:gameId/rollback',
+    { preHandler: [authenticate, requireAdmin] },
+    async (request, reply) => {
+      const { gameId } = request.params;
+      if (!GAME_ID_PATTERN.test(gameId)) {
+        return sendError(reply, 404, 'game_not_found');
+      }
+      try {
+        const game = await manager.rollbackGame(gameId);
         broadcastAllSpacesGamesUpdated();
         return { game };
       } catch (error) {
@@ -463,7 +484,7 @@ export async function gamesRoutes(
       const access = voiceGate(channelId, request.userId, reply);
       if (!access) return;
       reply.header('Cache-Control', 'no-store');
-      return { rooms: manager.listChannelRooms(channelId) };
+      return { rooms: await manager.listChannelRooms(channelId) };
     },
   );
 
@@ -519,7 +540,7 @@ export async function gamesRoutes(
       }
       reply.header('Cache-Control', 'no-store');
       try {
-        return manager.readRoom(
+        return await manager.readRoom(
           channelId,
           gameId,
           roomId,
@@ -549,7 +570,7 @@ export async function gamesRoutes(
       if (actionWait > 0) return sendRateLimit(reply, actionWait);
       reply.header('Cache-Control', 'no-store');
       try {
-        return manager.commandRoom(
+        return await manager.commandRoom(
           channelId,
           gameId,
           roomId,

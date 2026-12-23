@@ -446,5 +446,18 @@
       "updates": "更新",
       "users": "用户"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "在此实例上可用",
+      "enabledAria": "{{name}} 在此实例上可用"
+    },
+    "status": {
+      "disabled": "已关闭"
+    },
+    "actions": {
+      "rollback": "回退到 v{{version}}",
+      "rolledBackToast": "{{name}} 已回退到 v{{version}}。自动更新已关闭。"
+    }
   }
 }

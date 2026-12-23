@@ -460,5 +460,18 @@
       "users": "Pengguna",
       "updates": "Pembaruan"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Tersedia di instans ini",
+      "enabledAria": "{{name}} tersedia di instans ini"
+    },
+    "status": {
+      "disabled": "Nonaktif"
+    },
+    "actions": {
+      "rollback": "Kembali ke v{{version}}",
+      "rolledBackToast": "{{name}} kembali ke v{{version}}. Pembaruan otomatis dimatikan."
+    }
   }
 }

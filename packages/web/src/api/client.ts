@@ -487,8 +487,9 @@ export class VeyvoxApiClient {
   readonly adminGames: {
     list: () => Promise<{ games: InstalledGameInfo[] }>;
     install: (manifestUrl: string) => Promise<{ game: InstalledGameInfo }>;
-    updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean }) => Promise<{ game: InstalledGameInfo }>;
+    updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean }) => Promise<{ game: InstalledGameInfo }>;
     update: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
+    rollback: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
     remove: (gameId: string) => Promise<void>;
   };
 
@@ -690,6 +691,8 @@ export class VeyvoxApiClient {
         request<{ game: InstalledGameInfo }>('PATCH', `/admin/games/${encodeURIComponent(gameId)}`, patch),
       update: (gameId) =>
         request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/update`),
+      rollback: (gameId) =>
+        request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/rollback`),
       remove: (gameId) =>
         send('DELETE', `/admin/games/${encodeURIComponent(gameId)}`, undefined, true, async (response) => {
           void response.body?.cancel().catch(() => {});

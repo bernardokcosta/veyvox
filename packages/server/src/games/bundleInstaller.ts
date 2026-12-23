@@ -427,7 +427,8 @@ export async function downloadAndExtractBundle(
 
   const response = await safeFetch(manifest.bundle.url, {
     method: 'GET',
-    maxBytes,
+    // Never read more than the manifest announced.
+    maxBytes: Math.min(maxBytes, manifest.bundle.sizeBytes),
     allowLoopbackDev: options?.allowLoopbackDev,
     timeoutMs: BUNDLE_DOWNLOAD_TIMEOUT_MS,
   });
@@ -438,6 +439,11 @@ export async function downloadAndExtractBundle(
   }
 
   const bundleBuffer = Buffer.from(await response.arrayBuffer());
+  if (bundleBuffer.byteLength !== manifest.bundle.sizeBytes) {
+    throw new Error(
+      `Game bundle size mismatch: expected ${manifest.bundle.sizeBytes} bytes, got ${bundleBuffer.byteLength}`,
+    );
+  }
   const actualSha256 = createHash('sha256').update(bundleBuffer).digest('hex');
   const expectedSha256 = manifest.bundle.sha256.toLowerCase();
 

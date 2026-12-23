@@ -32,6 +32,8 @@ function makeGame(over: Partial<InstalledGameInfo> = {}): InstalledGameInfo {
     lastCheckedAt: '2026-12-09T00:00:00.000Z',
     hasIcon: true,
     hasCover: true,
+    disabled: false,
+    previousVersion: null,
     ...over,
   };
 }
@@ -158,6 +160,28 @@ describe('GamesPanel', () => {
       expect(settingsSpy).toHaveBeenNthCalledWith(2, 'juno', { enabledByDefault: true });
     });
     expect(defaultSwitch).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('turns a game off for the instance and rolls back to the kept version', async () => {
+    const user = userEvent.setup();
+    const juno = makeGame({ version: '1.1.0', previousVersion: '1.0.0' });
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [juno] });
+    const settingsSpy = vi
+      .spyOn(api.adminGames, 'updateSettings')
+      .mockResolvedValue({ game: { ...juno, disabled: true } });
+    const rollbackSpy = vi
+      .spyOn(api.adminGames, 'rollback')
+      .mockResolvedValue({ game: makeGame({ autoUpdate: false }) });
+
+    render(<GamesPanel />);
+    await user.click(await screen.findByRole('switch', { name: 'Juno available on this instance' }));
+    expect(settingsSpy).toHaveBeenCalledWith('juno', { disabled: true });
+    expect(await screen.findByText('Off')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Roll back to v1.0.0' }));
+    expect(rollbackSpy).toHaveBeenCalledWith('juno');
+    expect(await screen.findByText('v1.0.0')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /roll back/i })).not.toBeInTheDocument();
   });
 
   it('requires confirmation before removing a game', async () => {

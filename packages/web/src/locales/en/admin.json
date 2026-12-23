@@ -474,13 +474,16 @@
     "status": {
       "installed": "Installed",
       "installing": "Installing",
-      "error": "Error"
+      "error": "Error",
+      "disabled": "Off"
     },
     "toggles": {
       "autoUpdate": "Auto-update",
       "autoUpdateAria": "Auto-update for {{name}}",
       "enabledByDefault": "Enabled by default in new spaces",
-      "enabledByDefaultAria": "Enabled by default in new spaces for {{name}}"
+      "enabledByDefaultAria": "Enabled by default in new spaces for {{name}}",
+      "enabled": "Available on this instance",
+      "enabledAria": "{{name}} available on this instance"
     },
     "actions": {
       "update": "Update",
@@ -488,7 +491,9 @@
       "updatedToast": "Updated {{name}} to v{{version}}",
       "upToDateToast": "{{name}} is already up to date (v{{version}})",
       "remove": "Remove",
-      "removedToast": "Removed {{name}}"
+      "removedToast": "Removed {{name}}",
+      "rollback": "Roll back to v{{version}}",
+      "rolledBackToast": "{{name}} is back on v{{version}}. Auto-update is off."
     },
     "removeDialog": {
       "title": "Remove {{name}}?",
