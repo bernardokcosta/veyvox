@@ -93,6 +93,7 @@
   { "language": "de", "namespace": "voice", "key": "soundboard.title", "value": "Soundboard", "reason": "German uses the conventional feature name Soundboard, matching its Space settings tab." },
   { "language": "es", "namespace": "common", "key": "states.no", "value": "No", "reason": "No is the ordinary Spanish negative response, spelled identically to English." },
   { "language": "es", "namespace": "dm", "key": "groupSettings.general", "value": "General", "reason": "General is the ordinary Spanish heading for general group settings." },
+  { "language": "es", "namespace": "chat", "key": "composer.mentionRoles", "value": "Roles", "reason": "Roles is the ordinary Spanish heading for the roles a message can mention." },
   { "language": "es", "namespace": "social", "key": "profile.roles", "value": "Roles", "reason": "Roles is the Spanish plural of rol and the standard label for a member's roles." },
   { "language": "es", "namespace": "chat", "key": "stickers.stickersCount_one", "value": "{{count}} sticker", "reason": "Sticker is the conventional Spanish software term used consistently by the sticker collection and error copy; the count phrase shares English spelling." },
   { "language": "es", "namespace": "chat", "key": "stickers.stickersCount_other", "value": "{{count}} stickers", "reason": "Stickers is the conventional Spanish software plural used by this collection, not untranslated surrounding prose." },

@@ -263,5 +263,8 @@
   "game_room_not_found": "Ten pokój gry już nie istnieje.",
   "game_voice_required": "Połącz się z tym kanałem głosowym przed dołączeniem do gry.",
   "game_update_failed": "Nie udało się zaktualizować gry. Spróbuj ponownie.",
-  "channel_not_in_category": "Ten kanał nie należy do żadnej kategorii."
+  "channel_not_in_category": "Ten kanał nie należy do żadnej kategorii.",
+  "everyone_role_not_mentionable": "Rolę @everyone wspomina się przez @everyone i nie można jej oznaczyć jako możliwej do wspomnienia.",
+  "everyone_role_not_hoistable": "Rola @everyone obejmuje wszystkich członków i nie można jej pokazać jako osobnej grupy.",
+  "space_owner_display_invalid": "Te ustawienia wyświetlania właściciela są nieprawidłowe: każdy przełącznik jest włączony lub wyłączony, a kolor ma postać #rrggbb."
 }

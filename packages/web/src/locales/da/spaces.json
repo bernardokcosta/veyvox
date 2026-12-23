@@ -354,7 +354,25 @@
     "unheldLocked": "Du kan kun skifte tilladelser, du selv har. Resten er låste.",
     "unheldPermission": "Du har ikke denne tilladelse",
     "copyUnheld": "Denne rolle har tilladelser, du ikke har, så du kan ikke kopiere den.",
-    "copyDeleteUnheld": "Denne rolle har tilladelser, du ikke har, så du kan ikke kopiere eller slette den."
+    "copyDeleteUnheld": "Denne rolle har tilladelser, du ikke har, så du kan ikke kopiere eller slette den.",
+    "hoisted": "Vis medlemmer med denne rolle separat på medlemslisten",
+    "hoistedHint": "Medlemmer vises under deres højeste rolle, der vises separat, eller sammen med alle online.",
+    "mentionable": "Tillad alle at @nævne denne rolle",
+    "mentionableHint": "Uden dette kan kun medlemmer med “{{permission}}” nævne den.",
+    "owner": {
+      "entryHint": "Har alle tilladelser. Vælg, hvordan ejeren vises.",
+      "title": "Ejervisning",
+      "ownerOnly": "Kun ejeren kan ændre, hvordan ejeren vises.",
+      "rolesNote": "Ejeren har alle tilladelser. Roller, der gives til ejeren, ændrer kun visningen.",
+      "colorLabel": "Navnefarve",
+      "colorDefault": "Standard",
+      "display": "Visning",
+      "hoisted": "Vis ejeren i en egen gruppe øverst på medlemslisten",
+      "colorOverrides": "Brug denne farve, selv når ejeren har roller",
+      "crown": "Vis en krone ved siden af ejerens navn på medlemslisten",
+      "mentionable": "Tillad alle at @nævne ejeren",
+      "saved": "Ejervisning gemt"
+    }
   },
   "memberRoles": {
     "title": "Rediger roller for {{name}}",

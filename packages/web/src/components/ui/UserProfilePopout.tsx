@@ -22,7 +22,7 @@ import { uploadUrl } from '../../utils/assetUrls';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
 import { replaceEmojiShortcodes, useEmojiShortcodeNames } from '../../utils/emojiShortcodes';
 import { computeFloatingPosition, type AnchorRect, type Placement } from '../../hooks/useFloatingPosition';
-import { useProfileMemberRoles } from '../../hooks/useProfileMember';
+import { useProfileMemberRoles, useProfileOwnedSpace } from '../../hooks/useProfileMember';
 import { useShownStatus } from '../../hooks/useShownStatus';
 import { viewerCanEditMemberRoles } from '../../utils/roleHierarchy';
 import { ProfileRoles } from './ProfileRoles';
@@ -66,6 +66,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
     isYou && s.myActivities ? s.myActivities : activitiesFor(s.userActivities, user.id),
   );
   const roles = useProfileMemberRoles(member);
+  const ownedSpace = useProfileOwnedSpace(member);
   const isMobile = useUIStore((s) => s.isMobile);
   // Edit Roles opens the member role editor, which is desktop-only. It is
   // offered by the rule the editor gates with (permissions.md, "Role
@@ -303,10 +304,10 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
           </>
         )}
 
-        {roles.length > 0 && (
+        {(roles.length > 0 || ownedSpace) && (
           <>
             <div className="border-t border-white/[0.06] my-3" />
-            <ProfileRoles roles={roles} />
+            <ProfileRoles roles={roles} ownerSpace={ownedSpace} />
           </>
         )}
 

@@ -105,7 +105,8 @@
       "video": "กำลังเตรียมวิดีโอ… {{percent}}%",
       "sendOriginal": "ส่งต้นฉบับ",
       "cancel": "ยกเลิก"
-    }
+    },
+    "mentionRoles": "บทบาท"
   },
   "menu": {
     "saveImage": "บันทึกรูป",

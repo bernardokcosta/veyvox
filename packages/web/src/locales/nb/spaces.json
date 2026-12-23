@@ -354,7 +354,25 @@
     "unheldLocked": "Du kan bare veksle tillatelser du selv har. Resten er låste.",
     "unheldPermission": "Du har ikke denne tillatelsen",
     "copyUnheld": "Denne rollen har tillatelser du ikke har, så du kan ikke kopiere den.",
-    "copyDeleteUnheld": "Denne rollen har tillatelser du ikke har, så du kan ikke kopiere eller slette den."
+    "copyDeleteUnheld": "Denne rollen har tillatelser du ikke har, så du kan ikke kopiere eller slette den.",
+    "hoisted": "Vis medlemmer med denne rollen separat i medlemslisten",
+    "hoistedHint": "Medlemmer vises under sin høyeste rolle som vises separat, eller sammen med alle som er pålogget.",
+    "mentionable": "La alle @nevne denne rollen",
+    "mentionableHint": "Uten dette kan bare medlemmer med «{{permission}}» nevne den.",
+    "owner": {
+      "entryHint": "Har alle tillatelser. Velg hvordan eieren vises.",
+      "title": "Eiervisning",
+      "ownerOnly": "Bare eieren kan endre hvordan eieren vises.",
+      "rolesNote": "Eieren har alle tillatelser. Roller som gis til eieren, endrer bare visningen.",
+      "colorLabel": "Navnefarge",
+      "colorDefault": "Standard",
+      "display": "Visning",
+      "hoisted": "Vis eieren i en egen gruppe øverst i medlemslisten",
+      "colorOverrides": "Bruk denne fargen også når eieren har roller",
+      "crown": "Vis en krone ved siden av eierens navn i medlemslisten",
+      "mentionable": "La alle @nevne eieren",
+      "saved": "Eiervisning lagret"
+    }
   },
   "memberRoles": {
     "title": "Rediger roller for {{name}}",

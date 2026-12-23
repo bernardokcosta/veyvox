@@ -263,5 +263,8 @@
   "game_room_not_found": "वह गेम रूम अब मौजूद नहीं है।",
   "game_voice_required": "गेम में शामिल होने से पहले इस वॉइस चैनल से जुड़ें।",
   "game_update_failed": "गेम अपडेट नहीं हो सका। फिर से प्रयास करें।",
-  "channel_not_in_category": "यह चैनल किसी श्रेणी में नहीं है।"
+  "channel_not_in_category": "यह चैनल किसी श्रेणी में नहीं है।",
+  "everyone_role_not_mentionable": "@everyone भूमिका का उल्लेख @everyone से होता है और इसे उल्लेख योग्य चिह्नित नहीं किया जा सकता।",
+  "everyone_role_not_hoistable": "@everyone भूमिका में हर सदस्य शामिल है और इसे अलग समूह के रूप में नहीं दिखाया जा सकता।",
+  "space_owner_display_invalid": "स्वामी प्रदर्शन की ये सेटिंग मान्य नहीं हैं: हर स्विच चालू या बंद होता है और रंग #rrggbb मान होता है।"
 }

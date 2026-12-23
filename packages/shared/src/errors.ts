@@ -193,6 +193,7 @@ export const ERROR_CODES = [
   // spaces
   'space_creation_disabled',
   'space_owner_title_invalid',
+  'space_owner_display_invalid',
   'member_nickname_invalid',
   'space_name_required',
   'space_name_length',
@@ -213,6 +214,8 @@ export const ERROR_CODES = [
   'member_not_found',
   'role_not_in_space',
   'everyone_role_not_assignable',
+  'everyone_role_not_mentionable',
+  'everyone_role_not_hoistable',
   'member_update_failed',
   'space_owner_cannot_leave',
   'cannot_target_owner',

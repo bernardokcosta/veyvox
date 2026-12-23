@@ -356,7 +356,25 @@
     "unheldLocked": "Możesz przełączać tylko uprawnienia, które sam masz. Pozostałe są zablokowane.",
     "unheldPermission": "Nie masz tego uprawnienia",
     "copyUnheld": "Ta rola ma uprawnienia, których nie masz, więc nie możesz jej skopiować.",
-    "copyDeleteUnheld": "Ta rola ma uprawnienia, których nie masz, więc nie możesz jej skopiować ani usunąć."
+    "copyDeleteUnheld": "Ta rola ma uprawnienia, których nie masz, więc nie możesz jej skopiować ani usunąć.",
+    "hoisted": "Pokaż członków z tą rolą osobno na liście członków",
+    "hoistedHint": "Członkowie są wymienieni pod najwyższą rolą pokazywaną osobno albo ze wszystkimi osobami online.",
+    "mentionable": "Pozwól każdemu @wspominać tę rolę",
+    "mentionableHint": "Bez tego mogą ją wspominać tylko członkowie z uprawnieniem „{{permission}}”.",
+    "owner": {
+      "entryHint": "Ma wszystkie uprawnienia. Wybierz sposób wyświetlania właściciela.",
+      "title": "Wyświetlanie właściciela",
+      "ownerOnly": "Tylko właściciel może zmienić sposób jego wyświetlania.",
+      "rolesNote": "Właściciel ma wszystkie uprawnienia. Nadane mu role zmieniają tylko sposób wyświetlania.",
+      "colorLabel": "Kolor nazwy",
+      "colorDefault": "Domyślny",
+      "display": "Wyświetlanie",
+      "hoisted": "Pokaż właściciela w osobnej grupie na górze listy członków",
+      "colorOverrides": "Używaj tego koloru, nawet gdy właściciel ma role",
+      "crown": "Pokaż koronę obok nazwy właściciela na liście członków",
+      "mentionable": "Pozwól każdemu @wspominać właściciela",
+      "saved": "Zapisano wyświetlanie właściciela"
+    }
   },
   "memberRoles": {
     "title": "Edytuj role dla {{name}}",

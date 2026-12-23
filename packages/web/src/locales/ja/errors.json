@@ -263,5 +263,8 @@
   "game_room_not_found": "そのゲームルームは存在しません。",
   "game_voice_required": "ゲームに参加する前にこのボイスチャンネルに接続してください。",
   "game_update_failed": "ゲームを更新できませんでした。もう一度お試しください。",
-  "channel_not_in_category": "このチャンネルはどのカテゴリにも属していません。"
+  "channel_not_in_category": "このチャンネルはどのカテゴリにも属していません。",
+  "everyone_role_not_mentionable": "@everyone ロールは @everyone でメンションするため、メンション可能に設定できません。",
+  "everyone_role_not_hoistable": "@everyone ロールには全メンバーが含まれるため、別グループとして表示できません。",
+  "space_owner_display_invalid": "オーナー表示の設定が正しくありません。各スイッチはオンかオフ、色は #rrggbb 形式で指定してください。"
 }

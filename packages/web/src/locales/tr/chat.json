@@ -108,7 +108,8 @@
       "video": "Video hazırlanıyor… %{{percent}}",
       "sendOriginal": "Orijinali gönder",
       "cancel": "İptal"
-    }
+    },
+    "mentionRoles": "Roller"
   },
   "menu": {
     "saveImage": "Görseli kaydet",

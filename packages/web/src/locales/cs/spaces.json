@@ -356,7 +356,25 @@
     "unheldLocked": "Přepínat smíš jen oprávnění, která sám máš. Ostatní jsou zamčena.",
     "unheldPermission": "Toto oprávnění nemáš",
     "copyUnheld": "Tato role má oprávnění, která nemáš, takže ji zkopírovat nelze.",
-    "copyDeleteUnheld": "Tato role má oprávnění, která nemáš, takže ji zkopírovat ani smazat nelze."
+    "copyDeleteUnheld": "Tato role má oprávnění, která nemáš, takže ji zkopírovat ani smazat nelze.",
+    "hoisted": "Zobrazit členy s touto rolí v seznamu členů samostatně",
+    "hoistedHint": "Členové jsou uvedeni pod svou nejvyšší samostatně zobrazenou rolí, nebo mezi všemi online.",
+    "mentionable": "Povolit komukoli zmínit tuto roli pomocí @",
+    "mentionableHint": "Bez toho ji mohou zmínit jen členové s oprávněním „{{permission}}“.",
+    "owner": {
+      "entryHint": "Má všechna oprávnění. Zvolte, jak se vlastník zobrazuje.",
+      "title": "Zobrazení vlastníka",
+      "ownerOnly": "Způsob zobrazení vlastníka může změnit jen vlastník.",
+      "rolesNote": "Vlastník má všechna oprávnění. Role přidělené vlastníkovi mění jen jeho zobrazení.",
+      "colorLabel": "Barva jména",
+      "colorDefault": "Výchozí",
+      "display": "Zobrazení",
+      "hoisted": "Zobrazit vlastníka ve vlastní skupině nahoře v seznamu členů",
+      "colorOverrides": "Použít tuto barvu, i když má vlastník role",
+      "crown": "Zobrazit korunu vedle jména vlastníka v seznamu členů",
+      "mentionable": "Povolit komukoli zmínit vlastníka pomocí @",
+      "saved": "Zobrazení vlastníka uloženo"
+    }
   },
   "memberRoles": {
     "title": "Upravit role pro {{name}}",

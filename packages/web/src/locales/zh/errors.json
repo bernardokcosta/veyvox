@@ -263,5 +263,8 @@
   "game_room_not_found": "该游戏房间已不存在。",
   "game_voice_required": "加入游戏前请先连接到此语音频道。",
   "game_update_failed": "无法更新游戏，请重试。",
-  "channel_not_in_category": "该频道不在任何分类中。"
+  "channel_not_in_category": "该频道不在任何分类中。",
+  "everyone_role_not_mentionable": "@everyone 身份组通过 @everyone 提及，无法设为可提及。",
+  "everyone_role_not_hoistable": "@everyone 身份组包含所有成员，无法单独分组显示。",
+  "space_owner_display_invalid": "拥有者显示设置无效：每个开关只能为开或关，颜色须为 #rrggbb 格式。"
 }

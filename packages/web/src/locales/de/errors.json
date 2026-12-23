@@ -263,5 +263,8 @@
   "game_room_not_found": "Dieser Spielraum existiert nicht mehr.",
   "game_voice_required": "Verbinde dich mit diesem Sprachkanal, bevor du einem Spiel beitrittst.",
   "game_update_failed": "Das Spiel konnte nicht aktualisiert werden. Versuche es erneut.",
-  "channel_not_in_category": "Dieser Kanal ist in keiner Kategorie."
+  "channel_not_in_category": "Dieser Kanal ist in keiner Kategorie.",
+  "everyone_role_not_mentionable": "Die Rolle @everyone wird mit @everyone erwähnt und kann nicht als erwähnbar markiert werden.",
+  "everyone_role_not_hoistable": "Die Rolle @everyone umfasst alle Mitglieder und kann nicht als eigene Gruppe angezeigt werden.",
+  "space_owner_display_invalid": "Diese Anzeigeeinstellungen für den Besitzer sind ungültig: Jeder Schalter ist an oder aus, und die Farbe ist ein #rrggbb-Wert."
 }

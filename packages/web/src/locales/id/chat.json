@@ -108,7 +108,8 @@
       "video": "Menyiapkan video… {{percent}}%",
       "sendOriginal": "Kirim asli",
       "cancel": "Batal"
-    }
+    },
+    "mentionRoles": "Peran"
   },
   "menu": {
     "saveImage": "Simpan Gambar",

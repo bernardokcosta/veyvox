@@ -37,6 +37,7 @@ import { type ChosenUserStatus } from '@veyvox/shared';
 import { presenceUpdateFor, projectActivityPlayback, snapshotActivities } from './presenceEvent.js';
 import { isGroupConversation } from '../utils/dmConversation.js';
 import { memberRolesView, rolesForViewer } from '../utils/permissionDataView.js';
+import { ownerDisplayView } from '../utils/ownerDisplay.js';
 import { canCountUnread, readyUnreadCounts, unreadCountFollowUp } from './channelUnreadCounts.js';
 import { userWrittenMessages } from '../db/userWrittenMessages.js';
 import { isBotTokenString, isRetiredLegacyBotJwt, verifyBotToken } from '../utils/botTokens.js';
@@ -1615,6 +1616,7 @@ export function buildReadyPayload(userId: string): {
         avatarColor: (spaceRow.avatarColor as Space['avatarColor']) ?? null,
         ownerId: spaceRow.ownerId,
         ownerTitle: spaceRow.ownerTitle,
+        ownerDisplay: ownerDisplayView(spaceRow),
         inviteCode: spaceRow.inviteCode,
         visibility: (spaceRow.visibility ?? 'private') as SpaceWithChannelsAndMembers['visibility'],
         description: spaceRow.description ?? null,

@@ -108,7 +108,8 @@
       "video": "Preparing video… {{percent}}%",
       "sendOriginal": "Send original",
       "cancel": "Cancel"
-    }
+    },
+    "mentionRoles": "Roles"
   },
   "menu": {
     "saveImage": "Save Image",

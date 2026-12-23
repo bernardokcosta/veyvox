@@ -108,7 +108,8 @@
       "video": "Đang chuẩn bị video… {{percent}}%",
       "sendOriginal": "Gửi bản gốc",
       "cancel": "Huỷ"
-    }
+    },
+    "mentionRoles": "Vai trò"
   },
   "menu": {
     "saveImage": "Lưu hình",

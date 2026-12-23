@@ -263,5 +263,8 @@
   "game_room_not_found": "Questa stanza di gioco non esiste più.",
   "game_voice_required": "Connettiti a questo canale vocale prima di unirti a un gioco.",
   "game_update_failed": "Impossibile aggiornare il gioco. Riprova.",
-  "channel_not_in_category": "Questo canale non è in nessuna categoria."
+  "channel_not_in_category": "Questo canale non è in nessuna categoria.",
+  "everyone_role_not_mentionable": "Il ruolo @everyone si menziona con @everyone e non può essere reso menzionabile.",
+  "everyone_role_not_hoistable": "Il ruolo @everyone comprende tutti i membri e non può essere mostrato come gruppo separato.",
+  "space_owner_display_invalid": "Queste impostazioni di visualizzazione del proprietario non sono valide: ogni interruttore è attivo o disattivo e il colore è un valore #rrggbb."
 }

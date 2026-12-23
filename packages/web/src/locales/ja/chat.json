@@ -105,7 +105,8 @@
       "video": "動画を準備中… {{percent}}%",
       "sendOriginal": "元のファイルを送信",
       "cancel": "キャンセル"
-    }
+    },
+    "mentionRoles": "ロール"
   },
   "menu": {
     "saveImage": "画像を保存",

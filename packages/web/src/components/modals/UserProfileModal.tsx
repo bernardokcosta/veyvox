@@ -21,7 +21,7 @@ import { openDirectMessage } from '../../utils/openDirectMessage';
 import { uploadUrl } from '../../utils/assetUrls';
 import { presenceLabel } from '../../i18n/presence';
 import { replaceEmojiShortcodes, useEmojiShortcodeNames } from '../../utils/emojiShortcodes';
-import { getProfileMember, useProfileMemberRoles } from '../../hooks/useProfileMember';
+import { getProfileMember, useProfileMemberRoles, useProfileOwnedSpace } from '../../hooks/useProfileMember';
 import { useShownStatus } from '../../hooks/useShownStatus';
 import { ProfileRoles } from '../ui/ProfileRoles';
 import { ProfileSpaceNickname } from '../ui/ProfileSpaceNickname';
@@ -75,6 +75,7 @@ function ProfileContent({ revision }: { revision: number }) {
   const memberSpaceId = memberContext?.spaceId;
   const memberUserId = memberContext?.userId;
   const roles = useProfileMemberRoles(memberContext);
+  const ownedSpace = useProfileOwnedSpace(memberContext);
 
   const friendship: FriendshipStatus = user
     ? getFriendshipStatus({ viewedUser: user, selfUserId: selfId, friends, requests })
@@ -308,7 +309,7 @@ function ProfileContent({ revision }: { revision: number }) {
                 </div>
               )}
 
-              <ProfileRoles roles={roles} />
+              <ProfileRoles roles={roles} ownerSpace={ownedSpace} />
 
               {/* Member Since */}
               <div>

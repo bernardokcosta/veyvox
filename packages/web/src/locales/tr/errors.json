@@ -263,5 +263,8 @@
   "game_room_not_found": "Bu oyun odası artık mevcut değil.",
   "game_voice_required": "Bir oyuna katılmadan önce bu ses kanalına bağlanın.",
   "game_update_failed": "Oyun güncellenemedi. Tekrar deneyin.",
-  "channel_not_in_category": "Bu kanal bir kategoride değil."
+  "channel_not_in_category": "Bu kanal bir kategoride değil.",
+  "everyone_role_not_mentionable": "@everyone rolünden @everyone ile bahsedilir ve bahsedilebilir olarak işaretlenemez.",
+  "everyone_role_not_hoistable": "@everyone rolü tüm üyeleri kapsar ve ayrı bir grup olarak gösterilemez.",
+  "space_owner_display_invalid": "Bu sahip görünümü ayarları geçerli değil: her anahtar açık veya kapalıdır ve renk #rrggbb değeridir."
 }

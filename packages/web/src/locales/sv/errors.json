@@ -263,5 +263,8 @@
   "game_room_not_found": "Det spelrummet finns inte längre.",
   "game_voice_required": "Anslut till den här röstkanalen innan du går med i ett spel.",
   "game_update_failed": "Spelet kunde inte uppdateras. Försök igen.",
-  "channel_not_in_category": "Den här kanalen ligger inte i någon kategori."
+  "channel_not_in_category": "Den här kanalen ligger inte i någon kategori.",
+  "everyone_role_not_mentionable": "Rollen @everyone nämns med @everyone och kan inte göras nämnbar.",
+  "everyone_role_not_hoistable": "Rollen @everyone omfattar alla medlemmar och kan inte visas som en egen grupp.",
+  "space_owner_display_invalid": "De här inställningarna för ägarvisning är ogiltiga: varje reglage är på eller av och färgen är ett #rrggbb-värde."
 }

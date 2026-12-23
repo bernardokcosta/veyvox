@@ -105,7 +105,8 @@
       "video": "동영상 준비 중… {{percent}}%",
       "sendOriginal": "원본 보내기",
       "cancel": "취소"
-    }
+    },
+    "mentionRoles": "역할"
   },
   "menu": {
     "saveImage": "이미지 저장",

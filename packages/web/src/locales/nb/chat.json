@@ -108,7 +108,8 @@
       "video": "Forbereder video… {{percent}} %",
       "sendOriginal": "Send originalen",
       "cancel": "Avbryt"
-    }
+    },
+    "mentionRoles": "Roller"
   },
   "menu": {
     "saveImage": "Lagre bilde",

@@ -108,7 +108,8 @@
       "video": "Valmistellaan videota… {{percent}} %",
       "sendOriginal": "Lähetä alkuperäinen",
       "cancel": "Peruuta"
-    }
+    },
+    "mentionRoles": "Roolit"
   },
   "menu": {
     "saveImage": "Tallenna kuva",

@@ -125,7 +125,7 @@ function dmFields(state: SpaceState, channels: DmChannel[]): Pick<SpaceState, 'd
 }
 function summary(space: SpaceWithChannelsAndMembers): SpaceWithMyRoles {
   return { id: space.id, name: space.name, icon: space.icon, banner: space.banner,
-    avatarColor: space.avatarColor, ownerId: space.ownerId, ownerTitle: space.ownerTitle,
+    avatarColor: space.avatarColor, ownerId: space.ownerId, ownerTitle: space.ownerTitle, ownerDisplay: space.ownerDisplay,
     inviteCode: space.inviteCode, visibility: space.visibility, description: space.description,
     createdAt: space.createdAt, afkChannelId: space.afkChannelId ?? null,
     afkTimeoutSeconds: space.afkTimeoutSeconds ?? DEFAULT_AFK_TIMEOUT_SECONDS,
@@ -372,7 +372,16 @@ export function isDmChannel(channelId: string): boolean { return getChannelKind(
 export function useIsDmChannel(channelId: string): boolean | undefined {
   const kind = useSpaceStore(state => channelKindIn(state, channelId)); return kind === 'unknown' ? undefined : kind === 'dm';
 }
-export function selectMyRoleIdsInChannel(state: Pick<SpaceState, 'spaces' | 'channelToSpaceMap'>, channelId: string): readonly string[] | undefined {
+/** The space a channel belongs to. Undefined for a DM and an unknown channel. */
+export function selectChannelSpace(state: Pick<SpaceState, 'spaces' | 'channelToSpaceMap'>, channelId: string): SpaceWithMyRoles | undefined {
   const spaceId = state.channelToSpaceMap.get(channelId);
-  return spaceId === undefined ? undefined : state.spaces.find(space => space.id === spaceId)?.myRoleIds;
+  return spaceId === undefined ? undefined : state.spaces.find(space => space.id === spaceId);
+}
+export function selectMyRoleIdsInChannel(state: Pick<SpaceState, 'spaces' | 'channelToSpaceMap'>, channelId: string): readonly string[] | undefined {
+  return selectChannelSpace(state, channelId)?.myRoleIds;
+}
+/** Whether the viewer owns the space a channel belongs to. False for a DM and an unknown channel. */
+export function selectOwnsChannelSpace(state: Pick<SpaceState, 'spaces' | 'channelToSpaceMap'>, channelId: string): boolean {
+  const space = selectChannelSpace(state, channelId);
+  return space !== undefined && space.ownerId === useAuthStore.getState().user?.id;
 }

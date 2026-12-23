@@ -98,11 +98,11 @@ neither delete nor resize it. Malformed paths/types use `icon_url_invalid` or
 ### Update
 
 **Endpoint:** `PATCH /api/spaces/:id`
-**Permission:** `MANAGE_SPACE`; `ownerTitle` the owner only
+**Permission:** `MANAGE_SPACE`; `ownerTitle` and `ownerDisplay` the owner only
 
-**Updatable fields:** name (1-100 chars), icon, banner, avatarColor (validated against AVATAR_COLORS), visibility (public/request/private), description (max 200 chars), ownerTitle (see "Owner title" below), afkChannelId (a same-space voice channel id, or `null` to switch the feature off) and afkTimeoutSeconds (one of 60/300/900/1800/3600; api.md, "Spaces").
+**Updatable fields:** name (1-100 chars), icon, banner, avatarColor (validated against AVATAR_COLORS), visibility (public/request/private), description (max 200 chars), ownerTitle (see "Owner title" below), ownerDisplay (see "Owner display" below), afkChannelId (a same-space voice channel id, or `null` to switch the feature off) and afkTimeoutSeconds (one of 60/300/900/1800/3600; api.md, "Spaces").
 
-Every field is checked before anything is written. A body with `ownerTitle` from anyone but the owner is refused with `403 space_owner_only` as a whole, so a member with `MANAGE_SPACE` cannot rename the space in the same request either. An `afkChannelId` naming an unknown id, a text channel or another space's channel is `400 space_afk_invalid_channel`; any other `afkTimeoutSeconds` is `400 space_afk_invalid_timeout`.
+Every field is checked before anything is written. A body with `ownerTitle` or `ownerDisplay` from anyone but the owner is refused with `403 space_owner_only` as a whole, so a member with `MANAGE_SPACE` cannot rename the space in the same request either. An `afkChannelId` naming an unknown id, a text channel or another space's channel is `400 space_afk_invalid_channel`; any other `afkTimeoutSeconds` is `400 space_afk_invalid_timeout`.
 
 Every field is checked before anything is written. A body with `ownerTitle` from anyone but the owner is refused with `403 space_owner_only` as a whole, so a member with `MANAGE_SPACE` cannot rename the space in the same request either.
 
@@ -428,7 +428,7 @@ All paths: insert `space_members`, register in `connectionManager`, broadcast `m
 **Body:** `{ newOwnerId: string }`
 **Validation:** New owner must be a member, cannot transfer to self.
 
-Updates `spaces.ownerId` and clears `spaces.ownerTitle` in the same write (the title was the former owner's), broadcasts `space_updated` WS event, then `space_access_changed` to the space with the former and the new owner as the members whose own permissions changed (each also gets a `space_voice_state`; websocket.md). Their clients refetch the detail, so the new owner gets the role bits and the former owner loses them unless a role still grants `MANAGE_ROLES` (permissions.md, "Who receives role and override data"). Voice permissions are re-checked.
+Updates `spaces.ownerId`, clears `spaces.ownerTitle` and resets the owner display to its defaults in the same write (both were the former owner's choices), broadcasts `space_updated` WS event, then `space_access_changed` to the space with the former and the new owner as the members whose own permissions changed (each also gets a `space_voice_state`; websocket.md). Their clients refetch the detail, so the new owner gets the role bits and the former owner loses them unless a role still grants `MANAGE_ROLES` (permissions.md, "Who receives role and override data"). Voice permissions are re-checked.
 
 **Client (`TransferOwnershipModal`):** Member picker with search, two-step confirm. Shows warning "You will become a regular member." Uses toast notification on success.
 
@@ -460,6 +460,22 @@ Both single-role routes apply the same checks as the replace route (not own role
 **Where a nickname shows.** `spaceMemberName` in `web/src/utils/identity.ts` names a member inside a space: the nickname from the space's roster row, else the display name. The member lists (desktop and phone), a space message's author and reply line, mentions, the mention picker (which also matches on it), the typing line and the poke row (both people; websocket.md, "Channel pokes") use it. DMs, friends and the profile's name and username show the account; the profile card adds a "Nickname in this space" line above the name.
 
 **Owner title.** Native owners can replace the member-list "Owner" heading via `spaces.ownerTitle`; member names still use `spaceMemberName`, and settings retains its Owner marker. `ownerGroupTitle` / `OwnerTitleHeading` render it on desktop/mobile, preserving custom capitalization and the uppercase default. Offline owners remain in Offline. The owner's pencil has a 44px mobile target and opens Save/Cancel/Reset controls. Shared `normalizeOwnerTitle` validates before the primary `spaceStore.updateSpace` call; UI changes follow the server response and other members receive `space_updated`. See api.md for owner-only validation and ownership-transfer reset. No alternate-origin lookup or legacy-host capability probe participates.
+
+**Owner display.** How every surface shows the owner next to their roles (`Space.ownerDisplay`, `OwnerDisplay` in `shared/src/types.ts`; five `spaces` columns, database.md). The owner can hold roles like any member (permissions.md, "The owner's roles"); none of this changes a permission.
+
+| Setting | Default | Effect |
+|---|---|---|
+| `hoisted` | on | The owner is listed in their own group at the top of the member list, under the owner title. Off: under their highest role shown apart, or with everyone online without one, like anyone else (`memberGroup`, "Role groups" below). |
+| `color` | null (rose) | The owner's name colour, `#rrggbb`. |
+| `colorOverridesRoles` | off | On: the owner's colour wins over their top role's. Off: the top role's colour applies and the owner's colour only without a role (`memberNameColor`). |
+| `crown` | off | A crown beside the owner's name in the desktop member list and the phone members screen (`OwnerCrown`, labelled with the owner group's name). |
+| `mentionable` | off | Any member may mention the owner group (`<@&owner>`); without it only MENTION_EVERYONE holders may (permissions.md, "Mass mentions"). |
+
+The owner's profile card and full profile list the owner group first among their roles: the crown and the owner group's name in the owner's colour (`ProfileRoles`, `useProfileOwnedSpace`). The owner group's name is the owner title or the translated "Owner" everywhere it appears (`useOwnerGroupName`).
+
+The editor is the "Owner" entry above the role list in Space Settings > Roles (`OwnerDisplayPanel.tsx`): the owner title, the colour (with a Default chip back to rose) and the four switches. Every member who can open the Roles panel can look at it; only the owner can change it, as the server enforces (`403 space_owner_only` otherwise). One save sends the title and the changed display fields in one `PATCH /api/spaces/:id`; other members get them through `space_updated`. The transfer route resets the display with the title. Version mix: a server before the setting sends no `ownerDisplay`; the client reads the defaults there (`ownerDisplayOf`), hides the entry (`hostKeepsOwnerDisplay`) and never offers the owner group in the mention picker.
+
+**Role groups.** Each role has a "Show members with this role separately in the member list" switch (`roles.hoisted`, `Role.hoisted`; role editor, `POST`/`PATCH /roles` `hoisted`). The member list (desktop and phone) lists each online member under their highest role that is shown apart (`memberGroupRole` in `web/src/utils/memberGroups.ts`), or under Online without one; offline members stay together under Offline. The name colour is still the top role's, shown apart or not (`memberNameColor`). Roles that existed before the setting are shown apart, as every role was (the column defaults to 1); a role created through the API starts hidden unless the request says `hoisted: true`, and a copy keeps the original's value. @everyone is never shown apart (`400 everyone_role_not_hoistable`). Version mix: a server before the setting sends no `hoisted`; the client groups by every role there (`roleIsShownApart`) and hides the switch.
 
 **Member list right-click menu** (`layout/memberMenu/`, desktop member list). A right click, the menu key or Shift+F10 on a member row opens it; a left click, Enter or Space opens the profile. Items: View profile; Send message and the appropriate native friend action (add, cancel, accept or decline, remove); Change space nickname; a Roles submenu of checkboxes; Kick and Ban, each after confirmation. Visibility follows permissions.md, "Client gating". Writes use the primary API and member's native ID. A role checkbox changes only after server acceptance and is disabled while a write is in flight. The menu closes when the space changes; request failures surface the server's reason.
 

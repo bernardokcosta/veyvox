@@ -114,7 +114,8 @@
       "video": "Підготовка відео… {{percent}} %",
       "sendOriginal": "Надіслати оригінал",
       "cancel": "Скасувати"
-    }
+    },
+    "mentionRoles": "Ролі"
   },
   "menu": {
     "saveImage": "Зберегти зображення",

@@ -354,7 +354,25 @@
     "unheldLocked": "Du kan bara växla behörigheter du själv har. Resten är låsta.",
     "unheldPermission": "Du har inte denna behörighet",
     "copyUnheld": "Denna roll har behörigheter du inte har, så du kan inte kopiera den.",
-    "copyDeleteUnheld": "Denna roll har behörigheter du inte har, så du kan inte kopiera eller ta bort den."
+    "copyDeleteUnheld": "Denna roll har behörigheter du inte har, så du kan inte kopiera eller ta bort den.",
+    "hoisted": "Visa medlemmar med den här rollen separat i medlemslistan",
+    "hoistedHint": "Medlemmar visas under sin högsta roll som visas separat, eller med alla som är online.",
+    "mentionable": "Låt vem som helst @nämna den här rollen",
+    "mentionableHint": "Utan detta kan bara medlemmar med ”{{permission}}” nämna den.",
+    "owner": {
+      "entryHint": "Har alla behörigheter. Välj hur ägaren visas.",
+      "title": "Ägarvisning",
+      "ownerOnly": "Bara ägaren kan ändra hur ägaren visas.",
+      "rolesNote": "Ägaren har alla behörigheter. Roller som ges till ägaren ändrar bara hur ägaren visas.",
+      "colorLabel": "Namnfärg",
+      "colorDefault": "Standard",
+      "display": "Visning",
+      "hoisted": "Visa ägaren i en egen grupp högst upp i medlemslistan",
+      "colorOverrides": "Använd den här färgen även när ägaren har roller",
+      "crown": "Visa en krona bredvid ägarens namn i medlemslistan",
+      "mentionable": "Låt vem som helst @nämna ägaren",
+      "saved": "Ägarvisningen har sparats"
+    }
   },
   "memberRoles": {
     "title": "Redigera roller för {{name}}",

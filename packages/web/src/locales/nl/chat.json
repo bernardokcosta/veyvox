@@ -108,7 +108,8 @@
       "video": "Video voorbereiden… {{percent}}%",
       "sendOriginal": "Origineel versturen",
       "cancel": "Annuleren"
-    }
+    },
+    "mentionRoles": "Rollen"
   },
   "menu": {
     "saveImage": "Afbeelding opslaan",

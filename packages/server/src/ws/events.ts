@@ -1,6 +1,6 @@
 import { handleChannelPoke } from './channelPoke.js';
 import type { WebSocket } from 'ws';
-import { addsMassMention, hasMassMention } from '@veyvox/shared/src/mentions.js';
+import { massMentionRefused } from '../utils/massMentionGate.js';
 import { eq, inArray, and } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { generateSnowflake } from '../utils/snowflake.js';
@@ -291,7 +291,7 @@ function handleMessageCreate(event: Record<string, unknown>, userId: string, ws:
     return;
   }
 
-  if (hasMassMention(content) && !hasPermission(userId, spaceId, PermissionBits.MENTION_EVERYONE, channelId)) {
+  if (massMentionRefused(userId, spaceId, channelId, content)) {
     sendMissingMentionEveryone(userId);
     return;
   }
@@ -372,8 +372,7 @@ function handleMessageEdit(event: Record<string, unknown>, userId: string): void
 
   // The same rule as PATCH /api/messages/:id: adding a mass mention needs
   // MENTION_EVERYONE, keeping one the message already has does not.
-  const mentionSpaceId = getChannelSpaceId(message.channelId);
-  if (addsMassMention(message.content, content) && (!mentionSpaceId || !hasPermission(userId, mentionSpaceId, PermissionBits.MENTION_EVERYONE, message.channelId))) {
+  if (massMentionRefused(userId, getChannelSpaceId(message.channelId), message.channelId, content, message.content)) {
     sendMissingMentionEveryone(userId);
     return;
   }

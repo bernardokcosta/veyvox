@@ -354,7 +354,25 @@
     "unheldLocked": "Anda hanya dapat mengalihkan izin yang Anda miliki. Sisanya terkunci.",
     "unheldPermission": "Anda tidak punya izin ini",
     "copyUnheld": "Peran ini punya izin yang tak Anda miliki, jadi Anda tak dapat menyalinnya.",
-    "copyDeleteUnheld": "Peran ini punya izin yang tak Anda miliki, jadi Anda tak dapat menyalin atau menghapusnya."
+    "copyDeleteUnheld": "Peran ini punya izin yang tak Anda miliki, jadi Anda tak dapat menyalin atau menghapusnya.",
+    "hoisted": "Tampilkan anggota dengan peran ini secara terpisah di daftar anggota",
+    "hoistedHint": "Anggota tercantum di bawah peran tertinggi yang ditampilkan terpisah, atau bersama semua yang online.",
+    "mentionable": "Izinkan siapa pun @menyebut peran ini",
+    "mentionableHint": "Tanpa ini, hanya anggota dengan “{{permission}}” yang dapat menyebutnya.",
+    "owner": {
+      "entryHint": "Memiliki semua izin. Pilih cara pemilik ditampilkan.",
+      "title": "Tampilan pemilik",
+      "ownerOnly": "Hanya pemilik yang dapat mengubah cara pemilik ditampilkan.",
+      "rolesNote": "Pemilik memiliki semua izin. Peran yang diberikan kepada pemilik hanya mengubah tampilannya.",
+      "colorLabel": "Warna nama",
+      "colorDefault": "Bawaan",
+      "display": "Tampilan",
+      "hoisted": "Tampilkan pemilik dalam grup tersendiri di bagian atas daftar anggota",
+      "colorOverrides": "Gunakan warna ini meskipun pemilik memiliki peran",
+      "crown": "Tampilkan mahkota di samping nama pemilik di daftar anggota",
+      "mentionable": "Izinkan siapa pun @menyebut pemilik",
+      "saved": "Tampilan pemilik disimpan"
+    }
   },
   "memberRoles": {
     "title": "Edit peran untuk {{name}}",

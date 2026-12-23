@@ -120,7 +120,8 @@
       "video": "جارٍ تجهيز الفيديو… {{percent}}%",
       "sendOriginal": "إرسال الأصل",
       "cancel": "إلغاء"
-    }
+    },
+    "mentionRoles": "الأدوار"
   },
   "menu": {
     "saveImage": "حفظ الصورة",

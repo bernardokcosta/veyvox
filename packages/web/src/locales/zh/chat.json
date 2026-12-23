@@ -105,7 +105,8 @@
       "video": "正在准备视频… {{percent}}%",
       "sendOriginal": "发送原文件",
       "cancel": "取消"
-    }
+    },
+    "mentionRoles": "身份组"
   },
   "menu": {
     "saveImage": "保存图片",

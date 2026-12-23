@@ -108,7 +108,8 @@
       "video": "वीडियो तैयार हो रहा है… {{percent}}%",
       "sendOriginal": "मूल भेजें",
       "cancel": "रद्द करें"
-    }
+    },
+    "mentionRoles": "भूमिकाएँ"
   },
   "menu": {
     "saveImage": "छवि सहेजें",

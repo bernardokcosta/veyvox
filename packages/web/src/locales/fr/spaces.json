@@ -355,7 +355,25 @@
     "unheldLocked": "Tu ne peux activer ou désactiver que les permissions que tu possèdes. Les autres sont verrouillées.",
     "unheldPermission": "Tu ne possèdes pas cette permission",
     "copyUnheld": "Ce rôle a des permissions que tu n’as pas ; tu ne peux pas le copier.",
-    "copyDeleteUnheld": "Ce rôle a des permissions que tu n’as pas ; tu ne peux pas le copier ou le supprimer."
+    "copyDeleteUnheld": "Ce rôle a des permissions que tu n’as pas ; tu ne peux pas le copier ou le supprimer.",
+    "hoisted": "Afficher séparément les membres ayant ce rôle dans la liste des membres",
+    "hoistedHint": "Les membres apparaissent sous leur rôle le plus élevé affiché séparément, ou avec toutes les personnes en ligne.",
+    "mentionable": "Autoriser tout le monde à @mentionner ce rôle",
+    "mentionableHint": "Sinon, seuls les membres ayant « {{permission}} » peuvent le mentionner.",
+    "owner": {
+      "entryHint": "A toutes les permissions. Choisissez comment le propriétaire est affiché.",
+      "title": "Affichage du propriétaire",
+      "ownerOnly": "Seul le propriétaire peut changer la façon dont il est affiché.",
+      "rolesNote": "Le propriétaire a toutes les permissions. Les rôles qui lui sont attribués changent seulement son affichage.",
+      "colorLabel": "Couleur du nom",
+      "colorDefault": "Par défaut",
+      "display": "Affichage",
+      "hoisted": "Afficher le propriétaire dans son propre groupe en haut de la liste des membres",
+      "colorOverrides": "Utiliser cette couleur même quand le propriétaire a des rôles",
+      "crown": "Afficher une couronne à côté du nom du propriétaire dans la liste des membres",
+      "mentionable": "Autoriser tout le monde à @mentionner le propriétaire",
+      "saved": "Affichage du propriétaire enregistré"
+    }
   },
   "memberRoles": {
     "title": "Modifier les rôles de {{name}}",

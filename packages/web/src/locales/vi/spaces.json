@@ -354,7 +354,25 @@
     "unheldLocked": "Bạn chỉ bật/tắt được quyền mình có. Còn lại bị khóa.",
     "unheldPermission": "Bạn không có quyền này",
     "copyUnheld": "Vai trò này có quyền bạn không có, nên bạn không sao chép được.",
-    "copyDeleteUnheld": "Vai trò này có quyền bạn không có, nên bạn không sao chép hay xóa được."
+    "copyDeleteUnheld": "Vai trò này có quyền bạn không có, nên bạn không sao chép hay xóa được.",
+    "hoisted": "Hiển thị riêng thành viên có vai trò này trong danh sách thành viên",
+    "hoistedHint": "Thành viên nằm dưới vai trò cao nhất được hiển thị riêng, hoặc cùng mọi người đang trực tuyến.",
+    "mentionable": "Cho phép mọi người @nhắc vai trò này",
+    "mentionableHint": "Nếu không bật, chỉ thành viên có “{{permission}}” mới nhắc được.",
+    "owner": {
+      "entryHint": "Có mọi quyền. Chọn cách hiển thị chủ sở hữu.",
+      "title": "Hiển thị chủ sở hữu",
+      "ownerOnly": "Chỉ chủ sở hữu mới đổi được cách hiển thị của mình.",
+      "rolesNote": "Chủ sở hữu có mọi quyền. Vai trò gán cho chủ sở hữu chỉ thay đổi cách hiển thị.",
+      "colorLabel": "Màu tên",
+      "colorDefault": "Mặc định",
+      "display": "Hiển thị",
+      "hoisted": "Hiển thị chủ sở hữu trong nhóm riêng ở đầu danh sách thành viên",
+      "colorOverrides": "Dùng màu này ngay cả khi chủ sở hữu có vai trò",
+      "crown": "Hiển thị vương miện cạnh tên chủ sở hữu trong danh sách thành viên",
+      "mentionable": "Cho phép mọi người @nhắc chủ sở hữu",
+      "saved": "Đã lưu hiển thị chủ sở hữu"
+    }
   },
   "memberRoles": {
     "title": "Sửa vai trò cho {{name}}",

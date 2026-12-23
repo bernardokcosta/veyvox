@@ -111,7 +111,8 @@
       "video": "Se pregătește videoclipul… {{percent}} %",
       "sendOriginal": "Trimite originalul",
       "cancel": "Anulează"
-    }
+    },
+    "mentionRoles": "Roluri"
   },
   "menu": {
     "saveImage": "Salvează imaginea",

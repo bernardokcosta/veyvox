@@ -14,7 +14,7 @@ import { menuPositionFor, useContextMenuStore } from '../../stores/contextMenuSt
 import { buildMessageMenuItems } from './messageMenuItems';
 import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
-import { selectMyRoleIdsInChannel, useSpaceStore } from '../../stores/spaceStore';
+import { selectMyRoleIdsInChannel, selectOwnsChannelSpace, useSpaceStore } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
 import { AttachmentRenderer, attUrlOf } from './AttachmentRenderer';
 import { AttachmentProgress } from './AttachmentProgress';
@@ -204,6 +204,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
   const mentionChannelId = channelKey || null;
   const selfIdHere = useAuthStore(state => state.user?.id);
   const myRoleIdsHere = useSpaceStore((s) => (mentionChannelId ? selectMyRoleIdsInChannel(s, mentionChannelId) : undefined));
+  const ownsSpaceHere = useSpaceStore((s) => (mentionChannelId ? selectOwnsChannelSpace(s, mentionChannelId) : false));
   const startEditing = () => {
     setEditContent(message.content ?? '');
     setEditingMessage(message.id);
@@ -465,7 +466,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
 
   const spaces = useSpaceStore((s) => s.spaces);
   const currentSpaceId = useSpaceStore((s) => s.currentSpaceId);
-  const ownerId = spaces.find(s => s.id === currentSpaceId)?.ownerId;
+  const currentSpace = spaces.find(s => s.id === currentSpaceId);
 
   // The author's row in the space's roster: it gives the name colour and the
   // nickname. message.userId is the id on the space's instance, the id the
@@ -476,7 +477,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
   const getMemberDisplayColor = (userId: string) => {
     if (isDmMessage) return { color: '#d8d8de' };
     const member = spaceMemberOf(userId);
-    return { color: memberNameColor(member ?? { userId, roles: [] }, ownerId) ?? '#d8d8de' };
+    return { color: memberNameColor(member ?? { userId, roles: [] }, currentSpace) ?? '#d8d8de' };
   };
 
   const roleColor = getMemberDisplayColor(message.userId);
@@ -528,6 +529,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
   const isMentioned = mentionsReader({
     myId: selfIdHere,
     myRoleIds: myRoleIdsHere,
+    ownsSpace: ownsSpaceHere,
     content: message.content,
     mentionEveryone: stamped?.mentionEveryone,
     mentionRoleIds: stamped?.mentionRoleIds,

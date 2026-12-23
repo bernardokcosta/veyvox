@@ -263,5 +263,8 @@
   "game_room_not_found": "Die spelkamer bestaat niet meer.",
   "game_voice_required": "Verbind met dit spraakkanaal voordat je aan een spel deelneemt.",
   "game_update_failed": "Het spel kon niet worden bijgewerkt. Probeer het opnieuw.",
-  "channel_not_in_category": "Dit kanaal staat niet in een categorie."
+  "channel_not_in_category": "Dit kanaal staat niet in een categorie.",
+  "everyone_role_not_mentionable": "De rol @everyone wordt vermeld met @everyone en kan niet als vermeldbaar worden ingesteld.",
+  "everyone_role_not_hoistable": "De rol @everyone omvat alle leden en kan niet als aparte groep worden getoond.",
+  "space_owner_display_invalid": "Deze weergave-instellingen voor de eigenaar zijn ongeldig: elke schakelaar is aan of uit en de kleur is een #rrggbb-waarde."
 }

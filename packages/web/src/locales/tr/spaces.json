@@ -354,7 +354,25 @@
     "unheldLocked": "Yalnızca kendinde olan izinleri değiştirebilirsin. Diğerleri kilitli.",
     "unheldPermission": "Bu izne sahip değilsin",
     "copyUnheld": "Bu rolde sende olmayan izinler var, bu yüzden kopyalayamazsın.",
-    "copyDeleteUnheld": "Bu rolde sende olmayan izinler var, bu yüzden kopyalayamaz veya silemezsin."
+    "copyDeleteUnheld": "Bu rolde sende olmayan izinler var, bu yüzden kopyalayamaz veya silemezsin.",
+    "hoisted": "Bu roldeki üyeleri üye listesinde ayrı göster",
+    "hoistedHint": "Üyeler, ayrı gösterilen en yüksek rollerinin altında veya çevrimiçi herkesle birlikte listelenir.",
+    "mentionable": "Herkesin bu rolden @bahsetmesine izin ver",
+    "mentionableHint": "Bu kapalıyken yalnızca “{{permission}}” iznine sahip üyeler bahsedebilir.",
+    "owner": {
+      "entryHint": "Tüm izinlere sahiptir. Sahibin nasıl gösterileceğini seçin.",
+      "title": "Sahip görünümü",
+      "ownerOnly": "Sahibin nasıl gösterileceğini yalnızca sahip değiştirebilir.",
+      "rolesNote": "Sahip tüm izinlere sahiptir. Sahibe verilen roller yalnızca görünümünü değiştirir.",
+      "colorLabel": "Ad rengi",
+      "colorDefault": "Varsayılan",
+      "display": "Görünüm",
+      "hoisted": "Sahibi üye listesinin en üstünde kendi grubunda göster",
+      "colorOverrides": "Sahibin rolleri olsa bile bu rengi kullan",
+      "crown": "Üye listesinde sahibin adının yanında taç göster",
+      "mentionable": "Herkesin sahipten @bahsetmesine izin ver",
+      "saved": "Sahip görünümü kaydedildi"
+    }
   },
   "memberRoles": {
     "title": "{{name}} için rolleri düzenle",

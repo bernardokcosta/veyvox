@@ -353,7 +353,25 @@
     "unheldLocked": "자신이 있는 권한만 전환 가능. 나머지는 잠김.",
     "unheldPermission": "이 권한이 없습니다",
     "copyUnheld": "이 역할은 자신이 없는 권한을 가져 복사 불가.",
-    "copyDeleteUnheld": "이 역할은 자신이 없는 권한을 가져 복사·삭제 불가."
+    "copyDeleteUnheld": "이 역할은 자신이 없는 권한을 가져 복사·삭제 불가.",
+    "hoisted": "멤버 목록에서 이 역할의 멤버를 따로 표시",
+    "hoistedHint": "멤버는 따로 표시되는 가장 높은 역할 아래 또는 온라인 전체 목록에 표시됩니다.",
+    "mentionable": "누구나 이 역할을 @멘션할 수 있도록 허용",
+    "mentionableHint": "이 설정이 없으면 ‘{{permission}}’ 권한이 있는 멤버만 멘션할 수 있습니다.",
+    "owner": {
+      "entryHint": "모든 권한이 있습니다. 소유자 표시 방식을 선택하세요.",
+      "title": "소유자 표시",
+      "ownerOnly": "소유자만 소유자 표시 방식을 변경할 수 있습니다.",
+      "rolesNote": "소유자는 모든 권한을 가집니다. 소유자에게 부여된 역할은 표시 방식만 바꿉니다.",
+      "colorLabel": "이름 색상",
+      "colorDefault": "기본값",
+      "display": "표시",
+      "hoisted": "멤버 목록 맨 위에 소유자를 별도 그룹으로 표시",
+      "colorOverrides": "소유자에게 역할이 있어도 이 색상 사용",
+      "crown": "멤버 목록에서 소유자 이름 옆에 왕관 표시",
+      "mentionable": "누구나 소유자를 @멘션할 수 있도록 허용",
+      "saved": "소유자 표시를 저장했습니다"
+    }
   },
   "memberRoles": {
     "title": "{{name}}의 역할 편집",

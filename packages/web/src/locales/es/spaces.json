@@ -355,7 +355,25 @@
     "unheldLocked": "Solo puedes activar o desactivar permisos que tengas. Los demás están bloqueados.",
     "unheldPermission": "No tienes este permiso",
     "copyUnheld": "Este rol tiene permisos que no tienes, así que no puedes copiarlo.",
-    "copyDeleteUnheld": "Este rol tiene permisos que no tienes, así que no puedes copiarlo ni eliminarlo."
+    "copyDeleteUnheld": "Este rol tiene permisos que no tienes, así que no puedes copiarlo ni eliminarlo.",
+    "hoisted": "Mostrar por separado a los miembros con este rol en la lista de miembros",
+    "hoistedHint": "Los miembros aparecen bajo su rol más alto que se muestre por separado, o con todos los conectados.",
+    "mentionable": "Permitir que cualquiera @mencione este rol",
+    "mentionableHint": "Sin esto, solo pueden mencionarlo los miembros con «{{permission}}».",
+    "owner": {
+      "entryHint": "Tiene todos los permisos. Elige cómo se muestra el propietario.",
+      "title": "Visualización del propietario",
+      "ownerOnly": "Solo el propietario puede cambiar cómo se muestra.",
+      "rolesNote": "El propietario tiene todos los permisos. Los roles que se le asignan solo cambian cómo se muestra.",
+      "colorLabel": "Color del nombre",
+      "colorDefault": "Predeterminado",
+      "display": "Visualización",
+      "hoisted": "Mostrar al propietario en su propio grupo al principio de la lista de miembros",
+      "colorOverrides": "Usar este color aunque el propietario tenga roles",
+      "crown": "Mostrar una corona junto al nombre del propietario en la lista de miembros",
+      "mentionable": "Permitir que cualquiera @mencione al propietario",
+      "saved": "Visualización del propietario guardada"
+    }
   },
   "memberRoles": {
     "title": "Editar roles de {{name}}",

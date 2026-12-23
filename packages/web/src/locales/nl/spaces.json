@@ -354,7 +354,25 @@
     "unheldLocked": "Je kunt alleen permissies wisselen die je zelf hebt. De rest is vergrendeld.",
     "unheldPermission": "Je hebt deze permissie niet",
     "copyUnheld": "Deze rol heeft permissies die je niet hebt, dus je kunt hem niet kopiëren.",
-    "copyDeleteUnheld": "Deze rol heeft permissies die je niet hebt, dus je kunt hem niet kopiëren of verwijderen."
+    "copyDeleteUnheld": "Deze rol heeft permissies die je niet hebt, dus je kunt hem niet kopiëren of verwijderen.",
+    "hoisted": "Leden met deze rol apart tonen in de ledenlijst",
+    "hoistedHint": "Leden staan onder hun hoogste rol die apart wordt getoond, of bij iedereen die online is.",
+    "mentionable": "Iedereen toestaan deze rol te @vermelden",
+    "mentionableHint": "Zonder dit kunnen alleen leden met “{{permission}}” de rol vermelden.",
+    "owner": {
+      "entryHint": "Heeft alle rechten. Kies hoe de eigenaar wordt getoond.",
+      "title": "Weergave van de eigenaar",
+      "ownerOnly": "Alleen de eigenaar kan wijzigen hoe de eigenaar wordt getoond.",
+      "rolesNote": "De eigenaar heeft alle rechten. Rollen voor de eigenaar veranderen alleen hoe die wordt getoond.",
+      "colorLabel": "Naamkleur",
+      "colorDefault": "Standaard",
+      "display": "Weergave",
+      "hoisted": "De eigenaar in een eigen groep bovenaan de ledenlijst tonen",
+      "colorOverrides": "Deze kleur ook gebruiken als de eigenaar rollen heeft",
+      "crown": "Een kroon naast de naam van de eigenaar tonen in de ledenlijst",
+      "mentionable": "Iedereen toestaan de eigenaar te @vermelden",
+      "saved": "Weergave van de eigenaar opgeslagen"
+    }
   },
   "memberRoles": {
     "title": "Rollen bewerken voor {{name}}",

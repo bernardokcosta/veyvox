@@ -263,5 +263,8 @@
   "game_room_not_found": "Tätä pelihuonetta ei ole enää olemassa.",
   "game_voice_required": "Yhdistä tähän puhekanavaan ennen peliin liittymistä.",
   "game_update_failed": "Peliä ei voitu päivittää. Yritä uudelleen.",
-  "channel_not_in_category": "Tämä kanava ei ole missään kategoriassa."
+  "channel_not_in_category": "Tämä kanava ei ole missään kategoriassa.",
+  "everyone_role_not_mentionable": "Rooli @everyone mainitaan tekstillä @everyone, eikä sitä voi merkitä mainittavaksi.",
+  "everyone_role_not_hoistable": "Rooli @everyone sisältää kaikki jäsenet, eikä sitä voi näyttää erillisenä ryhmänä.",
+  "space_owner_display_invalid": "Nämä omistajan näyttöasetukset eivät kelpaa: jokainen kytkin on päällä tai pois, ja väri on muotoa #rrggbb."
 }

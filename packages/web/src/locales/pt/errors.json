@@ -264,5 +264,8 @@
   "game_room_not_found": "Essa sala de jogo não existe mais.",
   "game_voice_required": "Conecte-se a este canal de voz antes de entrar em um jogo.",
   "game_update_failed": "Não foi possível atualizar o jogo. Tente novamente.",
-  "channel_not_in_category": "Este canal não está em nenhuma categoria."
+  "channel_not_in_category": "Este canal não está em nenhuma categoria.",
+  "everyone_role_not_mentionable": "O cargo @everyone é mencionado com @everyone e não pode ser marcado como mencionável.",
+  "everyone_role_not_hoistable": "O cargo @everyone inclui todos os membros e não pode ser exibido como um grupo separado.",
+  "space_owner_display_invalid": "Essas configurações de exibição do dono não são válidas: cada opção está ligada ou desligada, e a cor é um valor #rrggbb."
 }

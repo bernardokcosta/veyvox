@@ -354,7 +354,25 @@
     "unheldLocked": "Voit vaihtaa vain lupia, jotka sinulla itselläsi on. Muut ovat lukittuja.",
     "unheldPermission": "Sinulla ei ole tätä lupaa",
     "copyUnheld": "Tällä roolilla on lupia, joita sinulla ei ole, joten et voi kopioida sitä.",
-    "copyDeleteUnheld": "Tällä roolilla on lupia, joita sinulla ei ole, joten et voi kopioida tai poistaa sitä."
+    "copyDeleteUnheld": "Tällä roolilla on lupia, joita sinulla ei ole, joten et voi kopioida tai poistaa sitä.",
+    "hoisted": "Näytä tämän roolin jäsenet erikseen jäsenluettelossa",
+    "hoistedHint": "Jäsenet näkyvät ylimmän erikseen näytettävän roolinsa alla tai kaikkien paikallaolijoiden joukossa.",
+    "mentionable": "Salli kaikkien @mainita tämä rooli",
+    "mentionableHint": "Ilman tätä vain jäsenet, joilla on ”{{permission}}”, voivat mainita sen.",
+    "owner": {
+      "entryHint": "Kaikki oikeudet. Valitse, miten omistaja näytetään.",
+      "title": "Omistajan näyttäminen",
+      "ownerOnly": "Vain omistaja voi muuttaa, miten omistaja näytetään.",
+      "rolesNote": "Omistajalla on kaikki oikeudet. Omistajalle annetut roolit muuttavat vain sitä, miten hänet näytetään.",
+      "colorLabel": "Nimen väri",
+      "colorDefault": "Oletus",
+      "display": "Näyttäminen",
+      "hoisted": "Näytä omistaja omassa ryhmässään jäsenluettelon yläosassa",
+      "colorOverrides": "Käytä tätä väriä, vaikka omistajalla on rooleja",
+      "crown": "Näytä kruunu omistajan nimen vieressä jäsenluettelossa",
+      "mentionable": "Salli kaikkien @mainita omistaja",
+      "saved": "Omistajan näyttäminen tallennettu"
+    }
   },
   "memberRoles": {
     "title": "Muokkaa rooleja käyttäjälle {{name}}",

@@ -114,7 +114,8 @@
       "video": "Připravuji video… {{percent}} %",
       "sendOriginal": "Odeslat originál",
       "cancel": "Zrušit"
-    }
+    },
+    "mentionRoles": "Role"
   },
   "menu": {
     "saveImage": "Uložit obrázek",

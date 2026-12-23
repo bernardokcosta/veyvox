@@ -264,5 +264,8 @@
   "game_room_not_found": "That game room no longer exists.",
   "game_voice_required": "Connect to this voice channel before joining a game.",
   "game_update_failed": "The game could not be updated. Try again.",
-  "channel_not_in_category": "This channel is not in a category."
+  "channel_not_in_category": "This channel is not in a category.",
+  "everyone_role_not_mentionable": "The @everyone role is mentioned with @everyone and cannot be marked mentionable.",
+  "everyone_role_not_hoistable": "The @everyone role includes every member and cannot be shown as a separate group.",
+  "space_owner_display_invalid": "These owner display settings are not valid: each switch is on or off, and the colour is a #rrggbb value."
 }

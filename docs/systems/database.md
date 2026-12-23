@@ -144,6 +144,13 @@ name, emoji, filename, durationSeconds real, createdAt). See [soundboard.md](sou
 | avatarColor | text | | Hex color |
 | ownerId | text NOT NULL | | FK → users.id |
 | ownerTitle | text | | The owner title: the heading over the owner's group in the member list, set by the owner alone (migration `0030_space_owner_title`). Null shows the translated default ("Owner"). Stored as `normalizeOwnerTitle` returns it. Cleared when ownership is transferred. See [spaces.md](spaces.md), "Owner title". |
+| ownerHoisted | integer NOT NULL | 1 | Owner display: the owner is listed in their own group at the top of the member list; 0 lists them under their top role like anyone else. |
+| ownerColor | text | | Owner display: the owner's name colour, `#rrggbb` lowercase; null is the default rose. |
+| ownerColorOverride | integer NOT NULL | 0 | Owner display: 1 makes the owner's colour win over their top role's. |
+| ownerCrown | integer NOT NULL | 0 | Owner display: a crown beside the owner's name in the member list. |
+| ownerMentionable | integer NOT NULL | 0 | Owner display: any member may mention the owner group (`<@&owner>`). |
+
+The five owner display columns (migration `0059_broken_talkback`) are set by the owner alone and reset to their defaults on an ownership transfer, like `ownerTitle`. Served as `Space.ownerDisplay` (`utils/ownerDisplay.ts`). See [spaces.md](spaces.md), "Owner display".
 | inviteCode | text UNIQUE | | |
 | visibility | text | `'private'` | public/request/private |
 | description | text | | |
@@ -428,6 +435,8 @@ PK: (userId, friendId)
 | color | text | `'#b9bbbe'` | Hex |
 | position | integer | 0 | Hierarchy rank: @everyone 0, other roles distinct from 1 up, higher is more senior (permissions.md, "Role hierarchy") |
 | permissions | text | | Bigint decimal string |
+| hoisted | integer NOT NULL | 1 | 1: the role's holders are listed in their own group in the member list (spaces.md, "Role groups"). The default keeps the roles that existed before the column shown; `POST /api/spaces/:id/roles` writes 0 unless asked. Never 1 on @everyone through the API. Migration `0059_broken_talkback`. |
+| mentionable | integer NOT NULL | 0 | 1: any member who can send may mention the role (`<@&id>`); 0: only MENTION_EVERYONE holders. Never 1 on @everyone through the API. Migration `0059_broken_talkback`. See permissions.md, "Mass mentions". |
 | createdAt | integer NOT NULL | | |
 | managedBotId | text | | Set on a bot's managed role: the bot it belongs to (no FK). Unique with spaceId (`idx_roles_managed_bot`). Migration `0039_bot_permissions.sql`, see [bots.md](bots.md), "Permissions on invite" |
 
