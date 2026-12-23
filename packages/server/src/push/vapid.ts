@@ -1,5 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import webpush from 'web-push';
+import { generateVAPIDKeys } from 'web-push';
 import { getDb, schema } from '../db/index.js';
 import { getPublicOrigin } from '../utils/publicOrigin.js';
 
@@ -26,7 +26,7 @@ export function getOrCreateVapidKeys(): VapidKeys {
   const existing = getVapidKeys();
   if (existing) return existing;
   const t = schema.instanceSettings;
-  const { publicKey, privateKey } = webpush.generateVAPIDKeys();
+  const { publicKey, privateKey } = generateVAPIDKeys();
   getDb().update(t).set({ pushVapidPublicKey: publicKey, pushVapidPrivateKey: privateKey })
     .where(and(eq(t.id, 1), isNull(t.pushVapidPrivateKey))).run();
   const stored = getVapidKeys();
