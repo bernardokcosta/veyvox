@@ -122,6 +122,8 @@ export function createGamePlugin(host) {
         return { ok: true, closed: true, version: host.version };
       }
       if (body && body.type === 'pid') return process.pid;
+      if (body && body.type === 'profiles') return host.getProfiles('space', ['a']);
+      if (body && body.type === 'voice') return host.isUserInVoice(channelId, userId);
       if (body && body.type === 'crash') setTimeout(() => { throw new Error('boom'); });
       room.moves.push({ userId, body });
       host.notifyChannel(channelId, roomId, false);
@@ -162,6 +164,7 @@ function createBundleAndManifest(
   baseUrl: string,
   version: string,
   id = 'demo-game',
+  extra: Partial<GameManifest> = {},
 ): { bundle: Buffer; manifest: GameManifest } {
   const bundle = buildTarGz([
     { name: 'server.mjs', content: buildTestPluginSource(`v${version}`) },
@@ -193,6 +196,7 @@ function createBundleAndManifest(
       icon: 'web/icon.png',
       cover: 'web/cover.png',
     },
+    ...extra,
   };
 
   return { bundle, manifest };
@@ -733,6 +737,69 @@ describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolati
     expect((await manager.createRoom('voice', 'demo-game', 'a', {}, {})).version).toBe('1.1.0');
     // ...and so is the rollback
     expect((await manager.rollbackGame('demo-game')).version).toBe('1.0.0');
+  });
+
+  it('gives a game only what its manifest asks for, and waits for approval of more', async () => {
+    const publish = (version: string, etag: string, permissions?: GameManifest['permissions']) => {
+      const built = createBundleAndManifest(baseUrl, version, 'demo-game', permissions ? { permissions } : {});
+      currentManifest = built.manifest;
+      currentEtag = etag;
+      bundles.set(`demo-game-${version}.tar.gz`, built.bundle);
+    };
+    const manager = createManager();
+    await manager.boot();
+    publish('1.0.0', '"p1"', ['voice.presence']);
+    const installed = await manager.installFromManifest(`${baseUrl}/manifest.json`);
+    expect(installed.permissions).toEqual(['voice.presence']);
+
+    const command = async (roomId: string, type: string) =>
+      manager.commandRoom('voice', 'demo-game', roomId, 'a', { type }, {});
+    const { roomId } = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(await command(roomId, 'voice')).toBe(true);
+    await expect(command(roomId, 'profiles')).rejects.toThrow(/does not ask for the permission "profiles.read"/);
+
+    // The automatic check only records it; nothing is downloaded or run
+    publish('1.1.0', '"p2"', ['voice.presence', 'profiles.read', 'ranking.write']);
+    await manager.checkAutoUpdates();
+    const waiting = manager.getInstalledGame('demo-game');
+    expect(waiting).toMatchObject({
+      version: '1.0.0',
+      lastError: null,
+      pendingUpdate: { version: '1.1.0', permissions: ['profiles.read', 'ranking.write'] },
+    });
+    expect(await exists(path.join(tmpDir, 'games', 'demo-game', '1.1.0'))).toBe(false);
+
+    // An approval covers what was shown, not what the manifest asks for by then
+    expect((await manager.updateGame('demo-game', ['profiles.read'])).version).toBe('1.0.0');
+    const updated = await manager.updateGame('demo-game', waiting?.pendingUpdate?.permissions);
+    expect(updated).toMatchObject({
+      version: '1.1.0',
+      pendingUpdate: null,
+      permissions: ['voice.presence', 'profiles.read', 'ranking.write'],
+    });
+    const second = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(await command(second.roomId, 'profiles')).toMatchObject({ a: { username: 'a' } });
+    // The room on the old version keeps the old permissions
+    await expect(command(roomId, 'profiles')).rejects.toThrow(/profiles.read/);
+
+    // Asking for less needs no approval; dropping the declaration means asking for everything
+    publish('1.2.0', '"p3"', []);
+    expect(await manager.updateGame('demo-game')).toMatchObject({ version: '1.2.0', permissions: [] });
+    publish('1.3.0', '"p4"');
+    expect((await manager.updateGame('demo-game')).pendingUpdate?.permissions).toHaveLength(4);
+  });
+
+  it('keeps updating a game installed before permissions existed', async () => {
+    const manager = createManager();
+    await manager.boot();
+    await installAndUpdate(manager);
+    dbFixture.db.update(schema.installedGames).set({ approvedPermissionsJson: null }).run();
+    const v12 = createBundleAndManifest(baseUrl, '1.2.0');
+    currentManifest = v12.manifest;
+    currentEtag = '"etag-3"';
+    bundles.set('demo-game-1.2.0.tar.gz', v12.bundle);
+    await manager.checkAutoUpdates();
+    expect(manager.getInstalledGame('demo-game')).toMatchObject({ version: '1.2.0', pendingUpdate: null });
   });
 
   it('inherits space enablement from enabledByDefault and applies per-space overrides', async () => {

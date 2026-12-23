@@ -502,6 +502,21 @@
     "actions": {
       "rollback": "Вернуться к v{{version}}",
       "rolledBackToast": "{{name}} снова на v{{version}}. Автообновление выключено."
+    },
+    "install": {
+      "title": "Установить {{name}} v{{version}}?",
+      "asks": "Эта игра просит разрешение:",
+      "nothing": "Эта игра не просит дополнительного доступа."
+    },
+    "permissions": {
+      "voicePresence": "Видеть, кто в голосовом канале",
+      "profilesRead": "Читать имена и аватары участников",
+      "rankingRead": "Читать рейтинг",
+      "rankingWrite": "Записывать результаты и начислять XP"
+    },
+    "pending": {
+      "message": "Версия {{version}} просит больше доступа:",
+      "approve": "Одобрить и обновить"
     }
   }
 }

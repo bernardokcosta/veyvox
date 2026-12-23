@@ -502,6 +502,21 @@
     "actions": {
       "rollback": "Vrátit na v{{version}}",
       "rolledBackToast": "{{name}} je zpět na v{{version}}. Automatické aktualizace jsou vypnuté."
+    },
+    "install": {
+      "title": "Nainstalovat {{name}} v{{version}}?",
+      "asks": "Tato hra žádá o:",
+      "nothing": "Tato hra nežádá o žádný další přístup."
+    },
+    "permissions": {
+      "voicePresence": "Vidět, kdo je v hlasovém kanálu",
+      "profilesRead": "Číst jména a avatary členů",
+      "rankingRead": "Číst žebříček",
+      "rankingWrite": "Zapisovat výsledky a udělovat XP"
+    },
+    "pending": {
+      "message": "Verze {{version}} žádá o další přístup:",
+      "approve": "Schválit a aktualizovat"
     }
   }
 }

@@ -268,5 +268,6 @@
   "everyone_role_not_mentionable": "The @everyone role is mentioned with @everyone and cannot be marked mentionable.",
   "everyone_role_not_hoistable": "The @everyone role includes every member and cannot be shown as a separate group.",
   "space_owner_display_invalid": "These owner display settings are not valid: each switch is on or off, and the colour is a #rrggbb value.",
-  "game_crashed": "The game stopped unexpectedly. Start a new one in a moment."
+  "game_crashed": "The game stopped unexpectedly. Start a new one in a moment.",
+  "game_manifest_changed": "The game changed while you were reviewing it. Check it again."
 }

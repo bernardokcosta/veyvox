@@ -267,5 +267,6 @@
   "everyone_role_not_mentionable": "Peran @everyone disebut dengan @everyone dan tidak dapat ditandai sebagai dapat disebut.",
   "everyone_role_not_hoistable": "Peran @everyone mencakup semua anggota dan tidak dapat ditampilkan sebagai grup terpisah.",
   "space_owner_display_invalid": "Pengaturan tampilan pemilik ini tidak valid: setiap sakelar aktif atau nonaktif, dan warnanya berupa nilai #rrggbb.",
-  "game_crashed": "Permainan berhenti tiba-tiba. Mulai yang baru sebentar lagi."
+  "game_crashed": "Permainan berhenti tiba-tiba. Mulai yang baru sebentar lagi.",
+  "game_manifest_changed": "Permainan berubah saat Anda meninjaunya. Periksa lagi."
 }

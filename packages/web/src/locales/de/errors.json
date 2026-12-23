@@ -267,5 +267,6 @@
   "everyone_role_not_mentionable": "Die Rolle @everyone wird mit @everyone erwähnt und kann nicht als erwähnbar markiert werden.",
   "everyone_role_not_hoistable": "Die Rolle @everyone umfasst alle Mitglieder und kann nicht als eigene Gruppe angezeigt werden.",
   "space_owner_display_invalid": "Diese Anzeigeeinstellungen für den Besitzer sind ungültig: Jeder Schalter ist an oder aus, und die Farbe ist ein #rrggbb-Wert.",
-  "game_crashed": "Das Spiel wurde unerwartet beendet. Starte gleich ein neues."
+  "game_crashed": "Das Spiel wurde unerwartet beendet. Starte gleich ein neues.",
+  "game_manifest_changed": "Das Spiel hat sich während der Prüfung geändert. Prüfe es erneut."
 }

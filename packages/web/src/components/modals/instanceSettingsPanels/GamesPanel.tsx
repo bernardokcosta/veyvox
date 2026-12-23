@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { InstalledGameInfo, InstalledGameStatus } from '@veyvox/shared/src/games';
+import type {
+  GameInstallPreview,
+  GamePluginPermission,
+  InstalledGameInfo,
+  InstalledGameStatus,
+} from '@veyvox/shared/src/games';
 import { api } from '../../../api/client';
 import { describeError } from '../../../i18n/errors';
 import { useAuthStore } from '../../../stores/authStore';
@@ -47,6 +52,24 @@ function statusPillClasses(status: InstalledGameStatus): string {
   }
 }
 
+const PERMISSION_LABELS = {
+  'voice.presence': 'admin:games.permissions.voicePresence',
+  'profiles.read': 'admin:games.permissions.profilesRead',
+  'ranking.read': 'admin:games.permissions.rankingRead',
+  'ranking.write': 'admin:games.permissions.rankingWrite',
+} as const satisfies Record<GamePluginPermission, string>;
+
+function PermissionList({ permissions }: { permissions: GamePluginPermission[] }) {
+  const { t } = useTranslation(['admin']);
+  return (
+    <ul className="list-disc ps-5 space-y-0.5">
+      {permissions.map((permission) => (
+        <li key={permission}>{t(PERMISSION_LABELS[permission])}</li>
+      ))}
+    </ul>
+  );
+}
+
 function formatVersionTag(version: string): string {
   return `v${version}`;
 }
@@ -76,6 +99,8 @@ function GamesPanelContent({ revision }: { revision: number }) {
   const [manifestUrl, setManifestUrl] = useState('');
   const [installing, setInstalling] = useState(false);
   const [installError, setInstallError] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [toConfirm, setToConfirm] = useState<{ manifestUrl: string; preview: GameInstallPreview } | null>(null);
 
   const [updatingIds, setUpdatingIds] = useState<Set<string>>(() => new Set());
   const [savingSettingsIds, setSavingSettingsIds] = useState<Set<string>>(() => new Set());
@@ -125,7 +150,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
     });
   };
 
-  const handleInstall = async (e: FormEvent) => {
+  const handleReview = async (e: FormEvent) => {
     e.preventDefault();
     const trimmed = manifestUrl.trim();
     if (!isValidHttpUrl(trimmed)) {
@@ -133,10 +158,23 @@ function GamesPanelContent({ revision }: { revision: number }) {
       return;
     }
 
-    setInstalling(true);
+    setChecking(true);
     setInstallError('');
     try {
-      const { game } = await api.adminGames.install(trimmed);
+      const { preview } = await api.adminGames.preview(trimmed);
+      if (isCurrent()) setToConfirm({ manifestUrl: trimmed, preview });
+    } catch (err) {
+      if (isCurrent()) setInstallError(describeError(err));
+    } finally {
+      if (isCurrent()) setChecking(false);
+    }
+  };
+
+  const handleInstall = async () => {
+    if (!toConfirm) return;
+    setInstalling(true);
+    try {
+      const { game } = await api.adminGames.install(toConfirm.manifestUrl, toConfirm.preview.manifestHash);
       if (!isCurrent()) return;
       upsertGame(game);
       setManifestUrl('');
@@ -144,7 +182,10 @@ function GamesPanelContent({ revision }: { revision: number }) {
     } catch (err) {
       if (isCurrent()) setInstallError(describeError(err));
     } finally {
-      if (isCurrent()) setInstalling(false);
+      if (isCurrent()) {
+        setInstalling(false);
+        setToConfirm(null);
+      }
     }
   };
 
@@ -196,11 +237,13 @@ function GamesPanelContent({ revision }: { revision: number }) {
     }
   };
 
-  const handleUpdate = (game: InstalledGameInfo) =>
+  const handleUpdate = (game: InstalledGameInfo, approved?: GamePluginPermission[]) =>
     changeVersion(
       game,
-      () => api.adminGames.update(game.id),
+      () => api.adminGames.update(game.id, approved),
       (updated) => {
+        // The card now shows what the new version asks for.
+        if (updated.pendingUpdate) return;
         const values = { name: updated.name, version: updated.version };
         if (updated.version !== game.version) {
           addToast(t('admin:games.actions.updatedToast', values), 'success', 3000);
@@ -252,7 +295,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
 
       {/* Add game card */}
       <form
-        onSubmit={(e) => void handleInstall(e)}
+        onSubmit={(e) => void handleReview(e)}
         className="rounded-xl bg-white/[0.025] border border-white/[0.06] p-4 space-y-3"
       >
         <div className="text-sm font-medium text-txt-primary">{t('admin:games.add.title')}</div>
@@ -274,15 +317,15 @@ function GamesPanelContent({ revision }: { revision: number }) {
                 if (installError) setInstallError('');
               }}
               placeholder={t('admin:games.add.manifestPlaceholder')}
-              disabled={installing}
+              disabled={checking || installing}
               className="input-standard flex-1 min-w-0"
             />
             <button
               type="submit"
-              disabled={installing || manifestUrl.trim().length === 0}
+              disabled={checking || installing || manifestUrl.trim().length === 0}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-50 shrink-0"
             >
-              {installing && <LoadingSpinner size={14} />}
+              {(checking || installing) && <LoadingSpinner size={14} />}
               <span>{installing ? t('admin:games.add.installing') : t('admin:games.add.submit')}</span>
             </button>
           </div>
@@ -429,6 +472,21 @@ function GamesPanelContent({ revision }: { revision: number }) {
                     </div>
                   )}
 
+                  {game.pendingUpdate && (
+                    <div className="rounded-lg bg-accent-amber/10 border border-accent-amber/20 px-3 py-2 text-xs text-txt-secondary space-y-2">
+                      <div>{t('admin:games.pending.message', { version: game.pendingUpdate.version })}</div>
+                      <PermissionList permissions={game.pendingUpdate.permissions} />
+                      <button
+                        type="button"
+                        onClick={() => void handleUpdate(game, game.pendingUpdate?.permissions)}
+                        disabled={isUpdating || removing}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-txt-primary bg-white/[0.06] hover:bg-white/[0.1] transition-colors disabled:opacity-50"
+                      >
+                        {t('admin:games.pending.approve')}
+                      </button>
+                    </div>
+                  )}
+
                   <div className="pt-2.5 border-t border-white/[0.05] space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-xs text-txt-secondary">{t('admin:games.toggles.enabled')}</span>
@@ -474,6 +532,38 @@ function GamesPanelContent({ revision }: { revision: number }) {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        isOpen={toConfirm !== null}
+        onClose={() => {
+          if (!installing) setToConfirm(null);
+        }}
+        onConfirm={() => void handleInstall()}
+        title={
+          toConfirm
+            ? t('admin:games.install.title', { name: toConfirm.preview.name, version: toConfirm.preview.version })
+            : ''
+        }
+        description={
+          toConfirm && (
+            <div className="space-y-3">
+              <div>{t('admin:games.list.byAuthor', { author: toConfirm.preview.author })}</div>
+              {toConfirm.preview.permissions.length === 0 ? (
+                <div>{t('admin:games.install.nothing')}</div>
+              ) : (
+                <div className="space-y-1">
+                  <div>{t('admin:games.install.asks')}</div>
+                  <PermissionList permissions={toConfirm.preview.permissions} />
+                </div>
+              )}
+              <div className="text-xs text-txt-tertiary">{t('admin:games.add.trustNotice')}</div>
+            </div>
+          )
+        }
+        confirmLabel={t('admin:games.add.submit')}
+        variant="primary"
+        loading={installing}
+      />
 
       <ConfirmDialog
         isOpen={removeTarget !== null}

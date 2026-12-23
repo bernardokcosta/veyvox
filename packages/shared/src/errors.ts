@@ -312,6 +312,7 @@ export const ERROR_CODES = [
   'game_voice_required',
   'game_update_failed',
   'game_crashed',
+  'game_manifest_changed',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

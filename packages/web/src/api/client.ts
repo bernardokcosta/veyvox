@@ -6,6 +6,8 @@ import type {
   AvailableGameInfo,
   GameRankingPage,
   GameRoomSummary,
+  GameInstallPreview,
+  GamePluginPermission,
   InstalledGameInfo,
   SpaceGameInfo,
 } from '@veyvox/shared/src/games';
@@ -486,9 +488,11 @@ export class VeyvoxApiClient {
 
   readonly adminGames: {
     list: () => Promise<{ games: InstalledGameInfo[] }>;
-    install: (manifestUrl: string) => Promise<{ game: InstalledGameInfo }>;
+    preview: (manifestUrl: string) => Promise<{ preview: GameInstallPreview }>;
+    install: (manifestUrl: string, manifestHash: string) => Promise<{ game: InstalledGameInfo }>;
     updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean }) => Promise<{ game: InstalledGameInfo }>;
-    update: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
+    /** `permissions` approves what a pending update asks for. */
+    update: (gameId: string, permissions?: GamePluginPermission[]) => Promise<{ game: InstalledGameInfo }>;
     rollback: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
     remove: (gameId: string) => Promise<void>;
   };
@@ -685,12 +689,18 @@ export class VeyvoxApiClient {
     };
     this.adminGames = {
       list: () => request<{ games: InstalledGameInfo[] }>('GET', '/admin/games'),
-      install: (manifestUrl) =>
-        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl }),
+      preview: (manifestUrl) =>
+        request<{ preview: GameInstallPreview }>('POST', '/admin/games/preview', { manifestUrl }),
+      install: (manifestUrl, manifestHash) =>
+        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl, manifestHash }),
       updateSettings: (gameId, patch) =>
         request<{ game: InstalledGameInfo }>('PATCH', `/admin/games/${encodeURIComponent(gameId)}`, patch),
-      update: (gameId) =>
-        request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/update`),
+      update: (gameId, permissions) =>
+        request<{ game: InstalledGameInfo }>(
+          'POST',
+          `/admin/games/${encodeURIComponent(gameId)}/update`,
+          permissions ? { permissions } : undefined,
+        ),
       rollback: (gameId) =>
         request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/rollback`),
       remove: (gameId) =>

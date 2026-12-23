@@ -472,6 +472,21 @@
     "actions": {
       "rollback": "v{{version}} पर वापस जाएँ",
       "rolledBackToast": "{{name}} वापस v{{version}} पर है। ऑटो-अपडेट बंद है।"
+    },
+    "install": {
+      "title": "{{name}} v{{version}} इंस्टॉल करें?",
+      "asks": "यह गेम इनकी अनुमति माँगता है:",
+      "nothing": "यह गेम कोई अतिरिक्त एक्सेस नहीं माँगता।"
+    },
+    "permissions": {
+      "voicePresence": "देखना कि वॉइस चैनल में कौन है",
+      "profilesRead": "सदस्यों के नाम और अवतार पढ़ना",
+      "rankingRead": "रैंकिंग पढ़ना",
+      "rankingWrite": "नतीजे दर्ज करना और XP देना"
+    },
+    "pending": {
+      "message": "वर्शन {{version}} और एक्सेस माँगता है:",
+      "approve": "मंज़ूर करें और अपडेट करें"
     }
   }
 }

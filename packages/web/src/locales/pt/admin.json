@@ -514,6 +514,21 @@
       "title": "Remover {{name}}?",
       "description": "Isso desinstala {{name}} desta instância e o desativa em todos os espaços. Os rankings existentes são mantidos.",
       "confirm": "Remover jogo"
+    },
+    "install": {
+      "title": "Instalar {{name}} v{{version}}?",
+      "asks": "Este jogo pede para:",
+      "nothing": "Este jogo não pede nenhum acesso extra."
+    },
+    "permissions": {
+      "voicePresence": "Ver quem está em um canal de voz",
+      "profilesRead": "Ler nomes e avatares dos membros",
+      "rankingRead": "Ler o ranking",
+      "rankingWrite": "Registrar resultados e dar XP"
+    },
+    "pending": {
+      "message": "A versão {{version}} pede mais acesso:",
+      "approve": "Aprovar e atualizar"
     }
   },
   "mobile": {

@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 import Fastify, { type FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { GameManifest } from '@veyvox/shared/src/games.js';
+import type { GameInstallPreview, GameManifest } from '@veyvox/shared/src/games.js';
 import { PermissionBits } from '@veyvox/shared/src/permissions.js';
 import type { DB } from '../db/index.js';
 import * as schema from '../db/schema.js';
@@ -381,12 +381,32 @@ describe('gamesRoutes', () => {
     });
     expect(forbidden.statusCode).toBe(403);
 
-    // Admin installs game
+    // Admin sees what it asks for, then installs exactly that
+    const previewRes = await app.inject({
+      method: 'POST',
+      url: '/api/admin/games/preview',
+      headers: { authorization: 'Bearer a' },
+      payload: { manifestUrl },
+    });
+    expect(previewRes.statusCode).toBe(200);
+    const { preview } = previewRes.json<{ preview: GameInstallPreview }>();
+    expect(preview).toMatchObject({ id: 'alpha', version: '1.0.0' });
+    expect(preview.permissions).toHaveLength(4);
+    expect(manager.listInstalledGames()).toEqual([]);
+    const otherManifest = await app.inject({
+      method: 'POST',
+      url: '/api/admin/games',
+      headers: { authorization: 'Bearer a' },
+      payload: { manifestUrl, manifestHash: '0'.repeat(64) },
+    });
+    expect(otherManifest.statusCode).toBe(409);
+    expect(otherManifest.json().code).toBe('game_manifest_changed');
+
     const installRes = await app.inject({
       method: 'POST',
       url: '/api/admin/games',
       headers: { authorization: 'Bearer a' },
-      payload: { manifestUrl },
+      payload: { manifestUrl, manifestHash: preview.manifestHash },
     });
     expect(installRes.statusCode).toBe(201);
     expect(installRes.json().game).toMatchObject({

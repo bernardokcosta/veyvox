@@ -502,6 +502,21 @@
     "actions": {
       "rollback": "Wróć do v{{version}}",
       "rolledBackToast": "{{name}} wróciła do v{{version}}. Automatyczne aktualizacje są wyłączone."
+    },
+    "install": {
+      "title": "Zainstalować {{name}} v{{version}}?",
+      "asks": "Ta gra prosi o:",
+      "nothing": "Ta gra nie prosi o dodatkowy dostęp."
+    },
+    "permissions": {
+      "voicePresence": "Sprawdzanie, kto jest na kanale głosowym",
+      "profilesRead": "Odczyt nazw i awatarów członków",
+      "rankingRead": "Odczyt rankingu",
+      "rankingWrite": "Zapisywanie wyników i przyznawanie XP"
+    },
+    "pending": {
+      "message": "Wersja {{version}} prosi o większy dostęp:",
+      "approve": "Zatwierdź i zaktualizuj"
     }
   }
 }

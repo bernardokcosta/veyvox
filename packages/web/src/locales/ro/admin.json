@@ -487,6 +487,21 @@
     "actions": {
       "rollback": "Revino la v{{version}}",
       "rolledBackToast": "{{name}} a revenit la v{{version}}. Actualizarea automată este dezactivată."
+    },
+    "install": {
+      "title": "Instalezi {{name}} v{{version}}?",
+      "asks": "Acest joc cere:",
+      "nothing": "Acest joc nu cere acces suplimentar."
+    },
+    "permissions": {
+      "voicePresence": "Să vadă cine este într-un canal vocal",
+      "profilesRead": "Să citească numele și avatarele membrilor",
+      "rankingRead": "Să citească clasamentul",
+      "rankingWrite": "Să înregistreze rezultate și să acorde XP"
+    },
+    "pending": {
+      "message": "Versiunea {{version}} cere mai mult acces:",
+      "approve": "Aprobă și actualizează"
     }
   }
 }

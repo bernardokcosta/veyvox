@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { eq } from 'drizzle-orm';
-import { GAME_ID_PATTERN } from '@veyvox/shared/src/games.js';
+import { GAME_ID_PATTERN, GAME_PLUGIN_PERMISSIONS, type GamePluginPermission } from '@veyvox/shared/src/games.js';
 import { isErrorCode } from '@veyvox/shared/src/errors.js';
 import { PermissionBits } from '@veyvox/shared/src/permissions.js';
 import { config } from '../config.js';
@@ -246,8 +246,9 @@ export async function gamesRoutes(
     return { games: manager.listInstalledGames() };
   });
 
+  // Shows what a game asks for before anything of it is downloaded.
   app.post<{ Body: { manifestUrl: string } }>(
-    '/api/admin/games',
+    '/api/admin/games/preview',
     {
       preHandler: [authenticate, requireAdmin],
       schema: {
@@ -263,7 +264,32 @@ export async function gamesRoutes(
     },
     async (request, reply) => {
       try {
-        const game = await manager.installFromManifest(request.body.manifestUrl);
+        return { preview: await manager.previewInstall(request.body.manifestUrl) };
+      } catch (error) {
+        return handleGameError(error, reply);
+      }
+    },
+  );
+
+  app.post<{ Body: { manifestUrl: string; manifestHash?: string } }>(
+    '/api/admin/games',
+    {
+      preHandler: [authenticate, requireAdmin],
+      schema: {
+        body: {
+          type: 'object',
+          required: ['manifestUrl'],
+          additionalProperties: false,
+          properties: {
+            manifestUrl: { type: 'string', minLength: 1, maxLength: 2048 },
+            manifestHash: { type: 'string', pattern: '^[a-f0-9]{64}$' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const game = await manager.installFromManifest(request.body.manifestUrl, request.body.manifestHash);
         broadcastAllSpacesGamesUpdated();
         return reply.code(201).send({ game });
       } catch (error) {
@@ -312,16 +338,31 @@ export async function gamesRoutes(
     },
   );
 
-  app.post<{ Params: { gameId: string } }>(
+  app.post<{ Params: { gameId: string }; Body: { permissions?: GamePluginPermission[] } | null }>(
     '/api/admin/games/:gameId/update',
-    { preHandler: [authenticate, requireAdmin] },
+    {
+      preHandler: [authenticate, requireAdmin],
+      schema: {
+        body: {
+          type: ['object', 'null'],
+          additionalProperties: false,
+          properties: {
+            permissions: {
+              type: 'array',
+              maxItems: GAME_PLUGIN_PERMISSIONS.length,
+              items: { type: 'string', enum: [...GAME_PLUGIN_PERMISSIONS] },
+            },
+          },
+        },
+      },
+    },
     async (request, reply) => {
       const { gameId } = request.params;
       if (!GAME_ID_PATTERN.test(gameId)) {
         return sendError(reply, 404, 'game_not_found');
       }
       try {
-        const game = await manager.updateGame(gameId);
+        const game = await manager.updateGame(gameId, request.body?.permissions);
         broadcastAllSpacesGamesUpdated();
         return { game };
       } catch (error) {

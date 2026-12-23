@@ -487,6 +487,21 @@
     "actions": {
       "rollback": "Torna alla v{{version}}",
       "rolledBackToast": "{{name}} è tornato alla v{{version}}. L’aggiornamento automatico è disattivato."
+    },
+    "install": {
+      "title": "Installare {{name}} v{{version}}?",
+      "asks": "Questo gioco chiede di:",
+      "nothing": "Questo gioco non chiede altri accessi."
+    },
+    "permissions": {
+      "voicePresence": "Vedere chi è in un canale vocale",
+      "profilesRead": "Leggere nomi e avatar dei membri",
+      "rankingRead": "Leggere la classifica",
+      "rankingWrite": "Registrare i risultati e assegnare XP"
+    },
+    "pending": {
+      "message": "La versione {{version}} chiede più accessi:",
+      "approve": "Approva e aggiorna"
     }
   }
 }

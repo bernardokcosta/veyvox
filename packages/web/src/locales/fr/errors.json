@@ -267,5 +267,6 @@
   "everyone_role_not_mentionable": "Le rôle @everyone se mentionne avec @everyone et ne peut pas être rendu mentionnable.",
   "everyone_role_not_hoistable": "Le rôle @everyone comprend tous les membres et ne peut pas être affiché comme un groupe à part.",
   "space_owner_display_invalid": "Ces réglages d’affichage du propriétaire ne sont pas valides : chaque interrupteur est activé ou désactivé, et la couleur est une valeur #rrggbb.",
-  "game_crashed": "Le jeu s’est arrêté de façon inattendue. Relancez-en un dans un instant."
+  "game_crashed": "Le jeu s’est arrêté de façon inattendue. Relancez-en un dans un instant.",
+  "game_manifest_changed": "Le jeu a changé pendant votre vérification. Vérifiez-le à nouveau."
 }

@@ -267,5 +267,6 @@
   "everyone_role_not_mentionable": "Rolul @everyone se menționează cu @everyone și nu poate fi marcat ca menționabil.",
   "everyone_role_not_hoistable": "Rolul @everyone include toți membrii și nu poate fi afișat ca grup separat.",
   "space_owner_display_invalid": "Aceste setări de afișare a proprietarului nu sunt valide: fiecare comutator este pornit sau oprit, iar culoarea este o valoare #rrggbb.",
-  "game_crashed": "Jocul s-a oprit neașteptat. Pornește altul peste câteva momente."
+  "game_crashed": "Jocul s-a oprit neașteptat. Pornește altul peste câteva momente.",
+  "game_manifest_changed": "Jocul s-a schimbat în timp ce îl verificai. Verifică-l din nou."
 }

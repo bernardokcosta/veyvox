@@ -5,6 +5,8 @@ import {
   type GameRoundOutcome,
   type GameRoundSettlementInput,
   type SanitizedGameProfile,
+  type SettledGameParticipant,
+  type SettledGameRound,
 } from '@veyvox/shared/src/games.js';
 import { getDb, schema, type DB, type DBHandle } from '../db/index.js';
 import { sanitizeUser } from '../utils/sanitize.js';
@@ -16,21 +18,6 @@ export class GameProgressionError extends Error {
     super(message);
     this.name = 'GameProgressionError';
   }
-}
-
-export interface SettledGameParticipant {
-  userId: string;
-  place: number | null;
-  team: number | null;
-  score: number | null;
-  xp: number;
-  outcome: GameRoundOutcome;
-}
-
-export interface SettledGameRound {
-  roundId: string;
-  status: 'credited';
-  participants: SettledGameParticipant[];
 }
 
 function assertValidGameId(gameId: string): void {

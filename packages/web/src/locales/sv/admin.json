@@ -472,6 +472,21 @@
     "actions": {
       "rollback": "Gå tillbaka till v{{version}}",
       "rolledBackToast": "{{name}} är tillbaka på v{{version}}. Automatisk uppdatering är avstängd."
+    },
+    "install": {
+      "title": "Installera {{name}} v{{version}}?",
+      "asks": "Spelet ber om att få:",
+      "nothing": "Spelet ber inte om någon extra åtkomst."
+    },
+    "permissions": {
+      "voicePresence": "Se vilka som är i en röstkanal",
+      "profilesRead": "Läsa medlemmars namn och avatarer",
+      "rankingRead": "Läsa rankningen",
+      "rankingWrite": "Registrera resultat och dela ut XP"
+    },
+    "pending": {
+      "message": "Version {{version}} ber om mer åtkomst:",
+      "approve": "Godkänn och uppdatera"
     }
   }
 }

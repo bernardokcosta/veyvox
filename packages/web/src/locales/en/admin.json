@@ -499,6 +499,21 @@
       "title": "Remove {{name}}?",
       "description": "This uninstalls {{name}} from this instance and disables it in all spaces. Existing rankings are kept.",
       "confirm": "Remove game"
+    },
+    "install": {
+      "title": "Install {{name}} v{{version}}?",
+      "asks": "This game asks to:",
+      "nothing": "This game asks for no extra access."
+    },
+    "permissions": {
+      "voicePresence": "See who is in a voice channel",
+      "profilesRead": "Read member names and avatars",
+      "rankingRead": "Read the ranking",
+      "rankingWrite": "Record results and award XP"
+    },
+    "pending": {
+      "message": "Version {{version}} asks for more access:",
+      "approve": "Approve and update"
     }
   },
   "mobile": {

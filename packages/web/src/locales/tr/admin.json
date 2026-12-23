@@ -472,6 +472,21 @@
     "actions": {
       "rollback": "v{{version}} sürümüne dön",
       "rolledBackToast": "{{name}} yeniden v{{version}} sürümünde. Otomatik güncelleme kapalı."
+    },
+    "install": {
+      "title": "{{name}} v{{version}} yüklensin mi?",
+      "asks": "Bu oyun şunları istiyor:",
+      "nothing": "Bu oyun ek erişim istemiyor."
+    },
+    "permissions": {
+      "voicePresence": "Ses kanalında kimlerin olduğunu görme",
+      "profilesRead": "Üye adlarını ve avatarlarını okuma",
+      "rankingRead": "Sıralamayı okuma",
+      "rankingWrite": "Sonuçları kaydetme ve XP verme"
+    },
+    "pending": {
+      "message": "{{version}} sürümü daha fazla erişim istiyor:",
+      "approve": "Onayla ve güncelle"
     }
   }
 }

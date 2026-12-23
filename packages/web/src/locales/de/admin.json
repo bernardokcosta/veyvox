@@ -472,6 +472,21 @@
     "actions": {
       "rollback": "Zurück zu v{{version}}",
       "rolledBackToast": "{{name}} läuft wieder mit v{{version}}. Automatische Updates sind aus."
+    },
+    "install": {
+      "title": "{{name}} v{{version}} installieren?",
+      "asks": "Dieses Spiel möchte:",
+      "nothing": "Dieses Spiel verlangt keinen zusätzlichen Zugriff."
+    },
+    "permissions": {
+      "voicePresence": "Sehen, wer in einem Sprachkanal ist",
+      "profilesRead": "Namen und Avatare von Mitgliedern lesen",
+      "rankingRead": "Die Rangliste lesen",
+      "rankingWrite": "Ergebnisse speichern und XP vergeben"
+    },
+    "pending": {
+      "message": "Version {{version}} verlangt mehr Zugriff:",
+      "approve": "Zustimmen und aktualisieren"
     }
   }
 }

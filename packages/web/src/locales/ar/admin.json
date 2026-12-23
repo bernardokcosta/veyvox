@@ -532,6 +532,21 @@
     "actions": {
       "rollback": "الرجوع إلى v{{version}}",
       "rolledBackToast": "عادت {{name}} إلى v{{version}}. التحديث التلقائي متوقف."
+    },
+    "install": {
+      "title": "هل تريد تثبيت {{name}} v{{version}}؟",
+      "asks": "تطلب هذه اللعبة:",
+      "nothing": "لا تطلب هذه اللعبة أي وصول إضافي."
+    },
+    "permissions": {
+      "voicePresence": "معرفة من في قناة صوتية",
+      "profilesRead": "قراءة أسماء الأعضاء وصورهم الرمزية",
+      "rankingRead": "قراءة الترتيب",
+      "rankingWrite": "تسجيل النتائج ومنح XP"
+    },
+    "pending": {
+      "message": "يطلب الإصدار {{version}} وصولاً إضافياً:",
+      "approve": "الموافقة والتحديث"
     }
   }
 }

@@ -458,6 +458,21 @@
     "actions": {
       "rollback": "ย้อนกลับไป v{{version}}",
       "rolledBackToast": "{{name}} กลับไปใช้ v{{version}} แล้ว ปิดการอัปเดตอัตโนมัติแล้ว"
+    },
+    "install": {
+      "title": "ติดตั้ง {{name}} v{{version}} หรือไม่",
+      "asks": "เกมนี้ขอสิทธิ์:",
+      "nothing": "เกมนี้ไม่ขอสิทธิ์เพิ่มเติม"
+    },
+    "permissions": {
+      "voicePresence": "ดูว่าใครอยู่ในช่องเสียง",
+      "profilesRead": "อ่านชื่อและอวาตาร์ของสมาชิก",
+      "rankingRead": "อ่านอันดับ",
+      "rankingWrite": "บันทึกผลและให้ XP"
+    },
+    "pending": {
+      "message": "เวอร์ชัน {{version}} ขอสิทธิ์เพิ่ม:",
+      "approve": "อนุมัติและอัปเดต"
     }
   }
 }

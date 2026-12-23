@@ -1,8 +1,9 @@
 # Games Platform (Voice Channel Plugins)
 
 Source files:
-- `packages/shared/src/games.ts` — Shared types, `GAME_ID_PATTERN`, `GAME_BRIDGE_PROTOCOL_VERSION`, `GAME_MAX_BUNDLE_BYTES`, `validateGameManifest()`, `compareSemver()`
-- `packages/server/src/games/pluginTypes.ts` — `VeyvoxGameServerPlugin`, `GameHostContext`, `GamePluginFactory`, `GamePluginError`
+- `packages/shared/src/gamePluginApi.ts` — The contract for game authors in one file without imports: manifest, permissions, host API, plugin interface. Copy it into a game
+- `packages/shared/src/games.ts` — Other shared types, `GAME_ID_PATTERN`, `GAME_BRIDGE_PROTOCOL_VERSION`, `GAME_MAX_BUNDLE_BYTES`, `validateGameManifest()`, `compareSemver()`
+- `packages/server/src/games/pluginTypes.ts` — `GamePluginError`; re-exports the contract types
 - `packages/server/src/games/bundleInstaller.ts` — SSRF-checked manifest fetch (`ETag`), `.tar.gz` download, SHA-256 verification, safe extraction
 - `packages/server/src/games/pluginRunner.ts` — `PluginRunner`, the only way the manager talks to a running version; the `inline` implementation
 - `packages/server/src/games/pluginProcess.ts` — the `process` implementation: spawn, calls, limits, host API on the server side
@@ -44,6 +45,8 @@ Space enablement resolution: if a row exists in `space_enabled_games` for `(spac
 ```json
 {
   "schemaVersion": 1,
+  "apiVersion": 1,
+  "permissions": ["voice.presence", "profiles.read", "ranking.write"],
   "id": "juno",
   "name": "Juno",
   "version": "1.0.0",
@@ -71,9 +74,24 @@ Space enablement resolution: if a row exists in `space_enabled_games` for `(spac
 Validation and installation rules (`bundleInstaller.ts`):
 - **`id`**: matches `^[a-z0-9][a-z0-9-]{1,31}$`. Unique per instance; installing a second manifest URL with an already-taken `id` is rejected.
 - **`version`**: strict SemVer (`compareSemver`). Updates require a strictly greater version.
+- **`apiVersion`** (optional, default 1): the host API version the server entry is written for. A version this server does not offer is refused, and an installed game keeps running what it has. Version 1 only grows by optional members; a change that would break a published game gets a new number, and the old one stays accepted for at least one minor release after the new one appears.
+- **`permissions`** (optional): see 2.1. An unknown entry is refused.
 - **SSRF boundary**: both `manifestUrl` and `bundle.url` go through Veyvox's outbound URL guard (`https:` only in production; `http://127.0.0.1` / `localhost` permitted only when `NODE_ENV !== 'production'`).
 - **Bundle integrity & extraction**: `.tar.gz` download is size-bounded (`GAME_MAX_BUNDLE_BYTES` = 100 MiB uncompressed), must be exactly `bundle.sizeBytes` long, is verified against `bundle.sha256` before extraction, and extracted to `data/games/<gameId>/<version>/` with tar-slip (`..`, absolute paths, drive letters) and symlink rejection.
 - **Entry paths**: `entry.server`, `entry.client`, `entry.icon`, `entry.cover` must be safe relative paths (no leading slash, backslashes, null bytes, or `.` / `..` segments).
+
+### 2.1. Permissions
+
+| Permission | Host call |
+|---|---|
+| `voice.presence` | `isUserInVoice` |
+| `profiles.read` | `getProfiles` |
+| `ranking.read` | `progression.readRanking` |
+| `ranking.write` | `progression.settleRound` |
+
+`gameId`, `version`, `getChannelSpaceId`, `notifyChannel` and `log` need none. The server checks every call on its own side, in both isolation modes; an undeclared one throws in the plugin and is logged. A manifest without `permissions` predates them and asks for all four, which is what games installed before this existed are recorded with.
+
+Installing is two steps: `POST /api/admin/games/preview` shows what the manifest asks for, and `POST /api/admin/games` with the returned `manifestHash` installs that manifest and no other. An update that asks for more than `installed_games.approved_permissions_json` is not downloaded: it is stored in `pending_update_json`, the running version stays, and an admin approves it by sending the shown permissions with `POST /api/admin/games/:gameId/update`. If the manifest asks for yet more by then, it waits again. Asking for less needs no approval, and asking again later does. Rooms still open on an older version keep that version's permissions.
 
 ---
 

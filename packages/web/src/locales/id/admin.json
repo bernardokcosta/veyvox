@@ -472,6 +472,21 @@
     "actions": {
       "rollback": "Kembali ke v{{version}}",
       "rolledBackToast": "{{name}} kembali ke v{{version}}. Pembaruan otomatis dimatikan."
+    },
+    "install": {
+      "title": "Instal {{name}} v{{version}}?",
+      "asks": "Permainan ini meminta:",
+      "nothing": "Permainan ini tidak meminta akses tambahan."
+    },
+    "permissions": {
+      "voicePresence": "Melihat siapa yang ada di kanal suara",
+      "profilesRead": "Membaca nama dan avatar anggota",
+      "rankingRead": "Membaca peringkat",
+      "rankingWrite": "Mencatat hasil dan memberi XP"
+    },
+    "pending": {
+      "message": "Versi {{version}} meminta akses tambahan:",
+      "approve": "Setujui dan perbarui"
     }
   }
 }

@@ -16,7 +16,7 @@ const MAX_TAR_ENTRIES = 10_000;
 
 export type FetchGameManifestResult =
   | { status: 'not_modified' }
-  | { status: 'ok'; manifest: GameManifest; etag: string | null };
+  | { status: 'ok'; manifest: GameManifest; etag: string | null; hash: string };
 
 export interface FetchGameManifestOptions {
   etag?: string | null;
@@ -415,6 +415,7 @@ export async function fetchGameManifest(
     status: 'ok',
     manifest: validated.manifest,
     etag: response.headers.get('etag'),
+    hash: createHash('sha256').update(rawText).digest('hex'),
   };
 }
 

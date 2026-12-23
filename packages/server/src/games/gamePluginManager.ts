@@ -4,12 +4,17 @@ import { and, asc, eq } from 'drizzle-orm';
 import {
   compareSemver,
   GAME_ID_PATTERN,
+  GAME_PLUGIN_PERMISSIONS,
+  gameManifestPermissions,
   validateGameManifest,
   type AvailableGameInfo,
   type GameCapabilities,
+  type GameInstallPreview,
   type GameManifest,
+  type GamePluginPermission,
   type GameRoomSummary,
   type InstalledGameInfo,
+  type PendingGameUpdate,
   type SpaceGameInfo,
 } from '@veyvox/shared/src/games.js';
 import { getDb, schema, type DB } from '../db/index.js';
@@ -70,6 +75,8 @@ interface GameVersion {
   version: string;
   dir: string;
   entries: EntryPathsSpec;
+  /** What its manifest asked for; never more than was approved. */
+  permissions: GamePluginPermission[];
   runner: PluginRunner | null;
   starting: Promise<PluginRunner> | null;
   /** Room calls in progress; a busy version is never stopped as idle. */
@@ -154,6 +161,33 @@ function parseCapabilities(raw: string): GameCapabilities {
   }
 }
 
+function parseJson(raw: string | null): unknown {
+  if (raw === null) return null;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function readPermissions(value: unknown): GamePluginPermission[] {
+  return Array.isArray(value) ? GAME_PLUGIN_PERMISSIONS.filter((permission) => value.includes(permission)) : [];
+}
+
+/** Null marks a game installed before permissions existed: it had everything. */
+function approvedPermissions(row: InstalledGameRow): GamePluginPermission[] {
+  return row.approvedPermissionsJson === null
+    ? [...GAME_PLUGIN_PERMISSIONS]
+    : readPermissions(parseJson(row.approvedPermissionsJson));
+}
+
+function pendingUpdate(row: InstalledGameRow): PendingGameUpdate | null {
+  const stored = parseJson(row.pendingUpdateJson) as { version?: unknown; permissions?: unknown } | null;
+  return typeof stored?.version === 'string'
+    ? { version: stored.version, permissions: readPermissions(stored.permissions) }
+    : null;
+}
+
 function toInstalledGameInfo(row: InstalledGameRow): InstalledGameInfo {
   return {
     id: row.id,
@@ -178,6 +212,8 @@ function toInstalledGameInfo(row: InstalledGameRow): InstalledGameInfo {
     hasCover: Boolean(row.coverPath),
     disabled: row.disabled === 1,
     previousVersion: row.previousVersion,
+    permissions: approvedPermissions(row),
+    pendingUpdate: pendingUpdate(row),
   };
 }
 
@@ -221,11 +257,17 @@ function resolveContainedPath(rootDir: string, relativePath: string): string | n
   return resolvedTarget;
 }
 
-function createGameVersion(version: string, dir: string, entries: EntryPathsSpec): GameVersion {
+function createGameVersion(
+  version: string,
+  dir: string,
+  entries: EntryPathsSpec,
+  permissions: GamePluginPermission[],
+): GameVersion {
   return {
     version,
     dir,
     entries,
+    permissions,
     runner: null,
     starting: null,
     busy: 0,
@@ -252,6 +294,8 @@ function manifestColumns(manifest: GameManifest) {
     coverPath: manifest.entry.cover,
     capabilitiesJson: JSON.stringify(manifest.capabilities),
     bundleSha256: manifest.bundle.sha256,
+    approvedPermissionsJson: JSON.stringify(gameManifestPermissions(manifest)),
+    pendingUpdateJson: null,
   };
 }
 
@@ -333,7 +377,31 @@ export class GamePluginManager {
     this.startTimers();
   }
 
-  async installFromManifest(manifestUrl: string): Promise<InstalledGameInfo> {
+  /** Reads a manifest for the admin to decide on. Downloads and runs nothing. */
+  async previewInstall(manifestUrl: string): Promise<GameInstallPreview> {
+    const { manifest, hash } = await this.fetchForInstall(manifestUrl);
+    this.assertInstallable(manifestUrl, manifest.id);
+    return {
+      id: manifest.id,
+      name: manifest.name,
+      version: manifest.version,
+      description: manifest.description,
+      author: manifest.author,
+      permissions: gameManifestPermissions(manifest),
+      manifestHash: hash,
+    };
+  }
+
+  /** With `manifestHash` only the manifest an admin was shown is installed. */
+  async installFromManifest(manifestUrl: string, manifestHash?: string): Promise<InstalledGameInfo> {
+    const { manifest, etag, hash } = await this.fetchForInstall(manifestUrl);
+    if (manifestHash !== undefined && manifestHash !== hash) {
+      throw new GamePluginError('game_manifest_changed', 'Manifest changed since it was shown', 409);
+    }
+    return this.exclusive(manifest.id, () => this.installManifest(manifestUrl, manifest, etag));
+  }
+
+  private async fetchForInstall(manifestUrl: string) {
     if (!isValidHttpUrl(manifestUrl)) {
       throw new GamePluginError('game_manifest_invalid', 'Manifest URL must be http or https', 400);
     }
@@ -351,8 +419,7 @@ export class GamePluginManager {
       throw new GamePluginError('game_manifest_invalid', 'Manifest returned unexpected 304 response', 400);
     }
 
-    const { manifest, etag } = fetched;
-    return this.exclusive(manifest.id, () => this.installManifest(manifestUrl, manifest, etag));
+    return fetched;
   }
 
   private async installManifest(
@@ -360,35 +427,7 @@ export class GamePluginManager {
     manifest: GameManifest,
     etag: string | null,
   ): Promise<InstalledGameInfo> {
-    const existingById = this.db
-      .select()
-      .from(schema.installedGames)
-      .where(eq(schema.installedGames.id, manifest.id))
-      .get();
-
-    if (existingById) {
-      if (existingById.manifestUrl !== manifestUrl || existingById.status === 'installed') {
-        throw new GamePluginError(
-          'game_already_installed',
-          `Game "${manifest.id}" is already installed`,
-          409,
-        );
-      }
-    }
-
-    const existingByUrl = this.db
-      .select()
-      .from(schema.installedGames)
-      .where(eq(schema.installedGames.manifestUrl, manifestUrl))
-      .get();
-
-    if (existingByUrl && existingByUrl.id !== manifest.id) {
-      throw new GamePluginError(
-        'game_already_installed',
-        `Manifest URL is already registered for game "${existingByUrl.id}"`,
-        409,
-      );
-    }
+    const existingById = this.assertInstallable(manifestUrl, manifest.id);
 
     const versionDir = this.versionDir(manifest.id, manifest.version);
     try {
@@ -401,7 +440,12 @@ export class GamePluginManager {
 
     await this.writeStoredManifest(versionDir, manifest);
 
-    const loaded = createGameVersion(manifest.version, versionDir, manifest.entry);
+    const loaded = createGameVersion(
+      manifest.version,
+      versionDir,
+      manifest.entry,
+      gameManifestPermissions(manifest),
+    );
     try {
       await this.verifyVersion(manifest.id, loaded);
     } catch (err) {
@@ -444,11 +488,41 @@ export class GamePluginManager {
     return saved;
   }
 
-  async updateGame(gameId: string): Promise<InstalledGameInfo> {
-    return this.exclusive(gameId, () => this.updateGameNow(gameId));
+  /** Refuses an id or URL that is taken; returns the row of a failed install to repair. */
+  private assertInstallable(manifestUrl: string, gameId: string): InstalledGameRow | undefined {
+    const existingById = this.db
+      .select()
+      .from(schema.installedGames)
+      .where(eq(schema.installedGames.id, gameId))
+      .get();
+    if (existingById && (existingById.manifestUrl !== manifestUrl || existingById.status === 'installed')) {
+      throw new GamePluginError('game_already_installed', `Game "${gameId}" is already installed`, 409);
+    }
+
+    const existingByUrl = this.db
+      .select()
+      .from(schema.installedGames)
+      .where(eq(schema.installedGames.manifestUrl, manifestUrl))
+      .get();
+    if (existingByUrl && existingByUrl.id !== gameId) {
+      throw new GamePluginError(
+        'game_already_installed',
+        `Manifest URL is already registered for game "${existingByUrl.id}"`,
+        409,
+      );
+    }
+    return existingById;
   }
 
-  private async updateGameNow(gameId: string): Promise<InstalledGameInfo> {
+  /**
+   * Installs the newest version. One that asks for more permissions than the
+   * game has is only recorded as `pendingUpdate`, until an admin passes them.
+   */
+  async updateGame(gameId: string, granted: GamePluginPermission[] = []): Promise<InstalledGameInfo> {
+    return this.exclusive(gameId, () => this.updateGameNow(gameId, granted));
+  }
+
+  private async updateGameNow(gameId: string, granted: GamePluginPermission[]): Promise<InstalledGameInfo> {
     const row = this.requireRow(gameId);
 
     const now = Date.now();
@@ -467,7 +541,7 @@ export class GamePluginManager {
     if (fetched.status === 'not_modified') {
       this.db
         .update(schema.installedGames)
-        .set({ lastCheckedAt: now })
+        .set({ lastCheckedAt: now, pendingUpdateJson: null })
         .where(eq(schema.installedGames.id, gameId))
         .run();
       return this.requireInstalledGame(gameId);
@@ -484,9 +558,18 @@ export class GamePluginManager {
     if (!isRecoveringFromError && compareSemver(manifest.version, row.version) <= 0) {
       this.db
         .update(schema.installedGames)
-        .set({ lastCheckedAt: now, manifestEtag: etag })
+        .set({ lastCheckedAt: now, manifestEtag: etag, pendingUpdateJson: null })
         .where(eq(schema.installedGames.id, gameId))
         .run();
+      return this.requireInstalledGame(gameId);
+    }
+
+    const approved = approvedPermissions(row);
+    const added = gameManifestPermissions(manifest).filter((permission) => !approved.includes(permission));
+    if (added.some((permission) => !granted.includes(permission))) {
+      // The ETag is not stored: the approval has to see this manifest again.
+      const pending: PendingGameUpdate = { version: manifest.version, permissions: added };
+      this.updateRow(gameId, { pendingUpdateJson: JSON.stringify(pending), lastCheckedAt: now });
       return this.requireInstalledGame(gameId);
     }
 
@@ -557,7 +640,7 @@ export class GamePluginManager {
 
     await this.writeStoredManifest(dir, manifest);
 
-    const next = createGameVersion(manifest.version, dir, manifest.entry);
+    const next = createGameVersion(manifest.version, dir, manifest.entry, gameManifestPermissions(manifest));
     try {
       await this.verifyVersion(gameId, next);
     } catch (err) {
@@ -989,7 +1072,7 @@ export class GamePluginManager {
       version: version.version,
       dir: version.dir,
       serverPath,
-      host: this.buildHostContext(gameId, version.version),
+      host: this.buildHostContext(gameId, version),
       onExit: (reason) => {
         this.handleCrash(gameId, version, reason);
       },
@@ -1346,20 +1429,41 @@ export class GamePluginManager {
     }
   }
 
-  private buildHostContext(gameId: string, version: string): GameHostContext {
+  /** Checked here, on the server's side, whatever process the plugin runs in. */
+  private buildHostContext(gameId: string, { version, permissions }: GameVersion): GameHostContext {
+    const need = (permission: GamePluginPermission): void => {
+      if (permissions.includes(permission)) return;
+      this.log.warn(`Game plugin "${gameId}" v${version} used an undeclared permission`, {
+        gameId,
+        version,
+        permission,
+      });
+      throw new Error(`The manifest does not ask for the permission "${permission}"`);
+    };
     return {
       gameId,
       version,
       getChannelSpaceId: (channelId) => this.options.getChannelSpaceId(channelId),
-      isUserInVoice: (channelId, userId) => this.options.isUserInVoice(channelId, userId),
+      isUserInVoice: (channelId, userId) => {
+        need('voice.presence');
+        return this.options.isUserInVoice(channelId, userId);
+      },
       notifyChannel: (channelId, roomId, roomListChanged) => {
         this.options.notifyChannel(channelId, gameId, roomId, roomListChanged);
       },
-      getProfiles: (spaceId, userIds) => getSanitizedSpaceProfiles(spaceId, userIds, this.db),
+      getProfiles: (spaceId, userIds) => {
+        need('profiles.read');
+        return getSanitizedSpaceProfiles(spaceId, userIds, this.db);
+      },
       progression: {
-        settleRound: (input) => settleGameRound(gameId, input, this.db),
-        readRanking: (spaceId, viewerUserId, page) =>
-          readGameRanking(gameId, spaceId, viewerUserId, page, this.db),
+        settleRound: (input) => {
+          need('ranking.write');
+          return settleGameRound(gameId, input, this.db);
+        },
+        readRanking: (spaceId, viewerUserId, page) => {
+          need('ranking.read');
+          return readGameRanking(gameId, spaceId, viewerUserId, page, this.db);
+        },
       },
       log: this.log,
     };
@@ -1405,7 +1509,12 @@ export class GamePluginManager {
     } catch {
       return null;
     }
-    return createGameVersion(version, dir, entries);
+    return createGameVersion(
+      version,
+      dir,
+      entries,
+      manifest ? gameManifestPermissions(manifest) : [...GAME_PLUGIN_PERMISSIONS],
+    );
   }
 
   /** Versions that were still finishing rooms, or half downloaded, when the server stopped. */

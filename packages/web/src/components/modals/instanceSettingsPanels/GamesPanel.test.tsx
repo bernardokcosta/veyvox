@@ -34,6 +34,8 @@ function makeGame(over: Partial<InstalledGameInfo> = {}): InstalledGameInfo {
     hasCover: true,
     disabled: false,
     previousVersion: null,
+    permissions: ['voice.presence', 'profiles.read'],
+    pendingUpdate: null,
     ...over,
   };
 }
@@ -87,7 +89,7 @@ describe('GamesPanel', () => {
     expect(await screen.findByText('No games installed yet.')).toBeInTheDocument();
   });
 
-  it('installs a game by manifest URL and appends it to the list', async () => {
+  it('shows what a game asks for and installs exactly that after confirmation', async () => {
     const user = userEvent.setup();
     vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [] });
     const installed = makeGame({
@@ -95,6 +97,17 @@ describe('GamesPanel', () => {
       name: 'Poker',
       version: '1.2.3',
       manifestUrl: 'https://games.example.com/poker/manifest.json',
+    });
+    const previewSpy = vi.spyOn(api.adminGames, 'preview').mockResolvedValue({
+      preview: {
+        id: 'poker',
+        name: 'Poker',
+        version: '1.2.3',
+        description: 'Cards.',
+        author: 'Casino',
+        permissions: ['ranking.write'],
+        manifestHash: 'abc',
+      },
     });
     const installSpy = vi.spyOn(api.adminGames, 'install').mockResolvedValue({ game: installed });
 
@@ -105,8 +118,15 @@ describe('GamesPanel', () => {
     await user.type(input, 'https://games.example.com/poker/manifest.json');
     await user.click(screen.getByRole('button', { name: 'Install game' }));
 
+    expect(await screen.findByText('Install Poker v1.2.3?')).toBeInTheDocument();
+    expect(previewSpy).toHaveBeenCalledWith('https://games.example.com/poker/manifest.json');
+    expect(screen.getByText('Record results and award XP')).toBeInTheDocument();
+    expect(screen.queryByText('Read member names and avatars')).not.toBeInTheDocument();
+    expect(installSpy).not.toHaveBeenCalled();
+    await user.click(screen.getAllByRole('button', { name: 'Install game' }).at(-1)!);
+
     await waitFor(() => {
-      expect(installSpy).toHaveBeenCalledWith('https://games.example.com/poker/manifest.json');
+      expect(installSpy).toHaveBeenCalledWith('https://games.example.com/poker/manifest.json', 'abc');
     });
     expect(await screen.findByText('Poker')).toBeInTheDocument();
     expect(screen.getByText('v1.2.3')).toBeInTheDocument();
@@ -126,7 +146,7 @@ describe('GamesPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Update' }));
 
     await waitFor(() => {
-      expect(updateSpy).toHaveBeenCalledWith('juno');
+      expect(updateSpy).toHaveBeenCalledWith('juno', undefined);
     });
     expect(await screen.findByText('v1.1.0')).toBeInTheDocument();
   });
@@ -160,6 +180,22 @@ describe('GamesPanel', () => {
       expect(settingsSpy).toHaveBeenNthCalledWith(2, 'juno', { enabledByDefault: true });
     });
     expect(defaultSwitch).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('asks before an update that wants more permissions', async () => {
+    const user = userEvent.setup();
+    const juno = makeGame({ pendingUpdate: { version: '1.1.0', permissions: ['ranking.write'] } });
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [juno] });
+    const updateSpy = vi.spyOn(api.adminGames, 'update').mockResolvedValue({ game: makeGame({ version: '1.1.0' }) });
+
+    render(<GamesPanel />);
+    expect(await screen.findByText('Version 1.1.0 asks for more access:')).toBeInTheDocument();
+    expect(screen.getByText('Record results and award XP')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Approve and update' }));
+
+    expect(updateSpy).toHaveBeenCalledWith('juno', ['ranking.write']);
+    await waitFor(() => expect(screen.queryByText(/asks for more access/)).not.toBeInTheDocument());
+    expect(screen.getByText('v1.1.0')).toBeInTheDocument();
   });
 
   it('turns a game off for the instance and rolls back to the kept version', async () => {

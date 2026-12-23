@@ -267,5 +267,6 @@
   "everyone_role_not_mentionable": "@everyone 역할은 @everyone으로 멘션하므로 멘션 가능으로 설정할 수 없습니다.",
   "everyone_role_not_hoistable": "@everyone 역할은 모든 멤버를 포함하므로 별도 그룹으로 표시할 수 없습니다.",
   "space_owner_display_invalid": "소유자 표시 설정이 올바르지 않습니다. 각 스위치는 켜짐 또는 꺼짐이고 색상은 #rrggbb 값이어야 합니다.",
-  "game_crashed": "게임이 예기치 않게 중지되었습니다. 잠시 후 새로 시작하세요."
+  "game_crashed": "게임이 예기치 않게 중지되었습니다. 잠시 후 새로 시작하세요.",
+  "game_manifest_changed": "검토하는 동안 게임이 변경되었습니다. 다시 확인하세요."
 }

@@ -472,6 +472,21 @@
     "actions": {
       "rollback": "Gå tilbage til v{{version}}",
       "rolledBackToast": "{{name}} er tilbage på v{{version}}. Automatisk opdatering er slået fra."
+    },
+    "install": {
+      "title": "Installér {{name}} v{{version}}?",
+      "asks": "Dette spil beder om at:",
+      "nothing": "Dette spil beder ikke om ekstra adgang."
+    },
+    "permissions": {
+      "voicePresence": "Se, hvem der er i en talekanal",
+      "profilesRead": "Læse medlemmers navne og avatarer",
+      "rankingRead": "Læse ranglisten",
+      "rankingWrite": "Registrere resultater og give XP"
+    },
+    "pending": {
+      "message": "Version {{version}} beder om mere adgang:",
+      "approve": "Godkend og opdater"
     }
   }
 }
