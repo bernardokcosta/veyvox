@@ -9,8 +9,7 @@ import { hasWindowAttention, trackWindowAttention } from '../utils/windowAttenti
 import i18n from '../i18n';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useUIStore } from '../stores/uiStore';
-import { replaceEmojiShortcodesInMarkdownSource } from '../utils/emojiShortcodes';
-import { isStickerMessage } from '../utils/stickerMessages';
+import { isRingingCallLine, notificationBody } from '../utils/notificationBody';
 
 /** How long a click made before the client has loaded may still open its conversation. */
 const CLICK_WAIT_MS = 30_000;
@@ -83,17 +82,13 @@ export function NotificationController() {
       if (state.realtimeMessageEvents !== prevState.realtimeMessageEvents) {
         const newEvents = addedRealtimeMessageEvents(prevState.realtimeMessageEvents, state.realtimeMessageEvents);
         // One notification per batch: the first message that alerts the user.
-        const alert = newEvents.find((event) => messageAlertsUser(event));
+        const alert = newEvents.find((event) => messageAlertsUser(event) && !isRingingCallLine(event.message));
         if (alert) {
           const { message } = alert;
           // i18n.t, not a hook: read at notification time, in the language
           // selected now rather than when this subscription was made.
           const displayName = message.user?.displayName || message.user?.username || i18n.t('chat:notification.unknownSender');
-          const body = isStickerMessage(message.content)
-            ? i18n.t('chat:stickers.sticker')
-            : message.content
-              ? replaceEmojiShortcodesInMarkdownSource(message.content).replace(/[*_~`>#\-\[\]]/g, '').slice(0, 100)
-              : i18n.t('chat:notification.attachmentOnly');
+          const body = notificationBody(message, alert.channelId);
           // The event's channel id is the one the message was filed under; a
           // DM message has no `channelId` of its own (it has `dmChannelId`).
           showAlertNotification('message', displayName, body, {

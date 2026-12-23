@@ -190,7 +190,12 @@ One predicate decides whether a newly arrived message alerts the user:
 `messageAlertsUser(event, { everyMessage })` in `utils/alerts.ts`, over the pure
 rule `isMessageAlert` in `utils/notificationFilters.ts`. `SoundController`
 calls it before `message.ogg` and `NotificationController` calls it before the
-new-message OS notification, so the two outputs cannot drift apart.
+new-message OS notification, so the two outputs cannot drift apart. One
+difference: the line a call writes into its DM while it rings raises no
+notification, because the ring has its own. The text comes from
+`utils/notificationBody.ts`: mentions by name, system messages as the app shows
+them, no Markdown. The Android app shows both kinds through its shell
+(mobile-native.md, "Notifications").
 
 **Rule.** Never for the user's own message. Never for a message in a channel
 the user is looking at (below). Otherwise always for a DM. For a
