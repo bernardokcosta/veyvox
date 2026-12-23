@@ -27,6 +27,7 @@ import { useComposerStore } from '../../stores/composerStore';
 import { useTransferStore, type Transfer } from '../../stores/transferStore';
 import { usePendingMessageStore } from '../../stores/pendingMessageStore';
 import { createClientId } from '../../utils/clientId';
+import { useRestoredReply } from './useRestoredReply';
 import { putHandle, supportsFsHandles, supportsDnDHandles } from '../../utils/idbHandles';
 import { useVisualViewportInset } from '../../hooks/useVisualViewportInset';
 import { useAuthStore } from '../../stores/authStore';
@@ -230,10 +231,8 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
   //
   // First-mirror-per-channel guard: chatStore is not persisted, so on a fresh
   // mount `chatReplyTo` is always null. Without this guard the mirror would
-  // clobber whatever replyTo was persisted in composerStore. Reverse hydration
-  // (composer→chat on reload) is not yet implemented; deferred to a future pass
-  // (it requires the original message to be present in chatStore.messages,
-  // which may not be loaded at mount).
+  // clobber whatever replyTo was persisted in composerStore, which
+  // useRestoredReply below reads back into chatStore.
   const mirroredChannelsRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     const isFirstMirrorForChannel = !mirroredChannelsRef.current.has(channelId);
@@ -260,6 +259,8 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
       composerSetReplyTo(channelId, null);
     }
   }, [channelId, chatReplyTo, composerSetReplyTo]);
+  // After the mirror: it clears the saved reply when the live one is cancelled.
+  useRestoredReply(channelId);
 
   // Surface permanent transfer failures as toasts (one toast per id, latched)
   const toastedFailuresRef = useRef<Set<string>>(new Set());

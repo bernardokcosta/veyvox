@@ -659,6 +659,7 @@ Text goes out directly (`chatStore.sendMessage`, a `temp_*` row). A refusal (4xx
 ### Reload Survival
 
 - `transferStore`, `composerStore`, `pendingMessageStore` all use Zustand `persist` against versioned `localStorage` keys (`transferStore@v1`, `composerStore@v1`, `pendingMessageStore@v1`).
+- The composer saves the id of the message being replied to. After a reload `useRestoredReply` finds that message in the loaded history, or asks messages-around for it once, and makes it the live reply again. A deleted or unreadable target is forgotten; a network failure keeps it for the next visit.
 - File handles (Chrome/Edge picker + drag-drop only) are persisted to IndexedDB via `idbHandles.ts` keyed by `transfer.fileHandleId`. Permission is re-prompted on resume only when the explicit Resume click provides a user-gesture; the boot path queries silently and never prompts.
 - Bytes themselves never persist. On unsupported browsers the user re-picks (uploads) or restarts (downloads).
 - TTL: pending bubbles whose `tusExpiresAt` is past are dropped on rehydrate with a one-time toast.
