@@ -79,7 +79,11 @@
     "editRoles": "تعديل الأدوار",
     "viewFull": "عرض الملف الكامل",
     "addFriend": "إضافة صديق",
-    "playingNow": "يلعب الآن"
+    "playingNow": "يلعب الآن",
+    "status": {
+      "change": "تغيير الحالة",
+      "changeFailed": "تعذّر تغيير حالتك: {{reason}}"
+    }
   },
   "activity": {
     "title": "نشطون الآن",

@@ -36,6 +36,17 @@ export interface ProfileMemberContext {
   userId: string;
 }
 
+/** What the desktop profile card offers beyond the profile itself. */
+export interface ProfileCardOptions {
+  /**
+   * Let the signed-in user change their status from the card. Only the user
+   * area at the bottom of the channel sidebar asks for it; the card shows it
+   * only when it depicts the signed-in user. The mobile profile screen has no
+   * picker (the status is changed in settings there).
+   */
+  statusPicker?: boolean;
+}
+
 interface MobileStackEntry {
   screen: string;
   params?: Record<string, string>;
@@ -79,6 +90,8 @@ interface UIState {
     anchor: AnchorRect | null;
     placement: Placement;
     member: ProfileMemberContext | null;
+    /** Offer the status picker on the card (`ProfileCardOptions`). */
+    statusPicker: boolean;
   };
   toasts: Toast[];
   toggleSidebar: () => void;
@@ -92,7 +105,7 @@ interface UIState {
   openImagePreview: (url: string) => void;
   closeImagePreview: () => void;
   /** Show a native profile anchored to its trigger, with optional space roles. */
-  openUserProfile: (user: User, anchor: AnchorRect, placement?: Placement, member?: ProfileMemberContext) => void;
+  openUserProfile: (user: User, anchor: AnchorRect, placement?: Placement, member?: ProfileMemberContext, options?: ProfileCardOptions) => void;
   closeUserProfile: () => void;
   addToast: (message: string, type?: 'info' | 'warning' | 'success', duration?: number, action?: ToastAction) => void;
   removeToast: (id: string) => void;
@@ -150,6 +163,7 @@ export const useUIStore = create<UIState>()(
         anchor: null,
         placement: 'right',
         member: null,
+        statusPicker: false,
       },
       toasts: [],
 
@@ -181,7 +195,7 @@ export const useUIStore = create<UIState>()(
       openImagePreview: (url) => set({ activeModal: 'imagePreview', imagePreviewUrl: url }),
       closeImagePreview: () => set({ activeModal: null, imagePreviewUrl: null }),
 
-      openUserProfile: (user, anchor, placement = 'right', member) => {
+      openUserProfile: (user, anchor, placement = 'right', member, options) => {
         if (get().isMobile) {
           // On mobile, push a full-screen user profile instead of a positioned popout
           const params: Record<string, string> = { userId: user.id };
@@ -194,11 +208,11 @@ export const useUIStore = create<UIState>()(
           }));
           history.pushState({ mobileScreen: 'user-profile' }, '');
         } else {
-          set({ userProfilePopout: { user, anchor, placement, member: member ?? null } });
+          set({ userProfilePopout: { user, anchor, placement, member: member ?? null, statusPicker: options?.statusPicker ?? false } });
         }
       },
       closeUserProfile: () => set({
-        userProfilePopout: { user: null, anchor: null, placement: 'right', member: null }
+        userProfilePopout: { user: null, anchor: null, placement: 'right', member: null, statusPicker: false }
       }),
 
       addToast: (message, type = 'info', duration = 5000, action) => {

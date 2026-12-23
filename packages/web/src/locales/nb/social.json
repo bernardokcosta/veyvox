@@ -71,7 +71,11 @@
     "editRoles": "Rediger roller",
     "viewFull": "Se full profil",
     "addFriend": "Legg til venn",
-    "playingNow": "Spiller nå"
+    "playingNow": "Spiller nå",
+    "status": {
+      "change": "Endre status",
+      "changeFailed": "Kunne ikke endre statusen din: {{reason}}"
+    }
   },
   "activity": {
     "title": "Aktive nå",

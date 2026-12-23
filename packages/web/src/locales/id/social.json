@@ -71,7 +71,11 @@
     "editRoles": "Edit Peran",
     "viewFull": "Lihat Profil Penuh",
     "addFriend": "Tambah Teman",
-    "playingNow": "Sedang bermain"
+    "playingNow": "Sedang bermain",
+    "status": {
+      "change": "Ubah status",
+      "changeFailed": "Tidak dapat mengubah statusmu: {{reason}}"
+    }
   },
   "activity": {
     "title": "Aktif Sekarang",

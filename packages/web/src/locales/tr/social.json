@@ -71,7 +71,11 @@
     "editRoles": "Rolleri düzenle",
     "viewFull": "Tam profili görüntüle",
     "addFriend": "Arkadaş ekle",
-    "playingNow": "Şu anda oynuyor"
+    "playingNow": "Şu anda oynuyor",
+    "status": {
+      "change": "Durumu değiştir",
+      "changeFailed": "Durumun değiştirilemedi: {{reason}}"
+    }
   },
   "activity": {
     "title": "Şu anda etkin",

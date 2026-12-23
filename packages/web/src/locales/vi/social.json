@@ -71,7 +71,11 @@
     "editRoles": "Sửa vai trò",
     "viewFull": "Xem hồ sơ đầy đủ",
     "addFriend": "Thêm bạn",
-    "playingNow": "Đang chơi"
+    "playingNow": "Đang chơi",
+    "status": {
+      "change": "Đổi trạng thái",
+      "changeFailed": "Không thể đổi trạng thái: {{reason}}"
+    }
   },
   "activity": {
     "title": "Đang hoạt động",

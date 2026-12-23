@@ -75,7 +75,11 @@
     "editRoles": "Изменить роли",
     "viewFull": "Открыть полный профиль",
     "addFriend": "Добавить в друзья",
-    "playingNow": "Сейчас играет"
+    "playingNow": "Сейчас играет",
+    "status": {
+      "change": "Изменить статус",
+      "changeFailed": "Не удалось изменить статус: {{reason}}"
+    }
   },
   "activity": {
     "title": "Сейчас активны",

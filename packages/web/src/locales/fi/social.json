@@ -71,7 +71,11 @@
     "editRoles": "Muokkaa rooleja",
     "viewFull": "Näytä koko profiili",
     "addFriend": "Lisää kaveri",
-    "playingNow": "Pelaa nyt"
+    "playingNow": "Pelaa nyt",
+    "status": {
+      "change": "Vaihda tilaa",
+      "changeFailed": "Tilan vaihtaminen epäonnistui: {{reason}}"
+    }
   },
   "activity": {
     "title": "Aktiiviset nyt",

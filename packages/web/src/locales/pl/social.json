@@ -75,7 +75,11 @@
     "editRoles": "Edytuj role",
     "viewFull": "Zobacz pełny profil",
     "addFriend": "Dodaj znajomego",
-    "playingNow": "Gra teraz"
+    "playingNow": "Gra teraz",
+    "status": {
+      "change": "Zmień status",
+      "changeFailed": "Nie udało się zmienić statusu: {{reason}}"
+    }
   },
   "activity": {
     "title": "Aktywni teraz",

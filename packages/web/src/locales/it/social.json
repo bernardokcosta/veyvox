@@ -73,7 +73,11 @@
     "editRoles": "Modifica ruoli",
     "viewFull": "Visualizza profilo completo",
     "addFriend": "Aggiungi amico",
-    "playingNow": "In riproduzione"
+    "playingNow": "In riproduzione",
+    "status": {
+      "change": "Cambia stato",
+      "changeFailed": "Impossibile cambiare il tuo stato: {{reason}}"
+    }
   },
   "activity": {
     "title": "Attivi ora",

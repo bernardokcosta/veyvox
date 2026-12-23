@@ -29,6 +29,7 @@ import { ProfileRoles } from './ProfileRoles';
 import { ProfileSpaceNickname } from './ProfileSpaceNickname';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ProfileActivities } from './ProfileActivities';
+import { ProfileStatusPicker } from './ProfileStatusPicker';
 
 /** Gap between the card and the element it was opened from. */
 const ANCHOR_OFFSET = 8;
@@ -44,9 +45,11 @@ interface UserProfilePopoutProps {
   placement?: Placement;
   /** The space member the card was opened for; shows their roles in that space. */
   member?: ProfileMemberContext | null;
+  /** Offer the status picker when the card depicts the signed-in user (`ProfileCardOptions`). */
+  statusPicker?: boolean;
 }
 
-export function UserProfilePopout({ user: propUser, onClose, anchor, placement = 'right', member = null }: UserProfilePopoutProps) {
+export function UserProfilePopout({ user: propUser, onClose, anchor, placement = 'right', member = null, statusPicker = false }: UserProfilePopoutProps) {
   useEmojiShortcodeNames();
   const { t } = useTranslation(['social', 'common', 'voice']);
   const navigate = useNavigate();
@@ -276,6 +279,13 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
             )
           )}
         </div>
+
+        {statusPicker && isYou && (
+          <>
+            <div className="border-t border-white/[0.06] my-3" />
+            <ProfileStatusPicker />
+          </>
+        )}
 
         {/* Dynamic Activities (Gaming, Music with progress, Streaming, etc.) */}
         <ProfileActivities activities={activities} skipCustom={!!user.customStatus} />
