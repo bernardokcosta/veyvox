@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Room, RoomEvent, DisconnectReason, ConnectionState, Track, TrackEvent } from 'livekit-client';
+import { ConnectionError, ConnectionErrorReason, Room, RoomEvent, DisconnectReason, ConnectionState, Track, TrackEvent } from 'livekit-client';
+import type { DiagnosticEvent } from '@veyvox/shared/src/diagnostics';
 import { useLiveKit } from './useLiveKit';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   scheduleScreenShareOverdrive: vi.fn(),
   syncScreenShareAudio: vi.fn(),
   applyOverdrive: vi.fn(),
+  recordDiagnostic: vi.fn(),
 }));
 vi.mock('livekit-client', async importOriginal => {
   const sdk = await importOriginal<typeof import('livekit-client')>();
@@ -35,6 +37,7 @@ vi.mock('../audio/SpeakingDetector', () => ({
 vi.mock('./useWebSocket', () => ({ wsSend: vi.fn() }));
 vi.mock('../utils/voice', () => ({ broadcastVoiceStatus: vi.fn(), clearSpaceVoiceForDmCall: vi.fn() }));
 vi.mock('../utils/hwOverdrive', () => ({ deactivate: vi.fn() }));
+vi.mock('../utils/diagnostics', () => ({ recordDiagnostic: mocks.recordDiagnostic }));
 vi.mock('../utils/screenShare', async importOriginal => {
   const original = await importOriginal<typeof import('../utils/screenShare')>();
   return {
@@ -335,6 +338,58 @@ describe('voice capture teardown', () => {
     expect(mocks.audio.releaseInputStream).toHaveBeenCalledTimes(1);
     expect(result.current.isConnected).toBe(true);
     expect(result.current.connectedChannelId).toBe('second');
+  });
+});
+
+describe('voice failure diagnostics', () => {
+  const failures = () => mocks.recordDiagnostic.mock.calls.map(([event]) => event as DiagnosticEvent)
+    .filter((event) => event.event !== 'voice-state');
+
+  it('reports a failed connect once, by error class and reason, without the room', async () => {
+    mocks.connect.mockImplementationOnce(async function (this: Room) {
+      this.emit(RoomEvent.Disconnected, DisconnectReason.JOIN_FAILURE);
+      throw ConnectionError.serverUnreachable('could not reach wss://private.example', 503);
+    });
+    const { result } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('private-channel'); });
+    expect(failures()).toEqual([expect.objectContaining({
+      event: 'voice-connect-failed', subsystem: 'voice', level: 'error', errorName: 'ConnectionError',
+      status: 503, reason: ConnectionErrorReason.ServerUnreachable,
+    })]);
+    expect(JSON.stringify(failures())).not.toContain('private');
+  });
+
+  it('does not report an attempt the user already left', async () => {
+    let fail!: (error: Error) => void;
+    mocks.token.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+    const { result } = renderHook(() => useLiveKit());
+    let connecting!: Promise<void>;
+    await act(async () => { connecting = result.current.connect('channel'); });
+    await act(async () => { await result.current.disconnect(); });
+    await act(async () => { fail(new Error('late')); await connecting; });
+    expect(failures()).toEqual([]);
+  });
+
+  it('reports a live track update that failed', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { result } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('channel'); });
+    mocks.syncScreenShareAudio.mockRejectedValueOnce(new DOMException('private', 'NotReadableError'));
+    await act(async () => { useVoiceStore.setState({ isScreenSharing: true }); });
+    expect(failures()).toEqual([expect.objectContaining({ event: 'voice-track-failed', errorName: 'NotReadableError' })]);
+  });
+
+  it('reports an unreadable data message once per room', async () => {
+    const { result } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('channel'); });
+    const send = (text: string) => act(() => {
+      result.current.room!.emit(RoomEvent.DataReceived, new TextEncoder().encode(text), { identity: 'u2:Bob' } as never);
+    });
+    send(JSON.stringify({ type: 'deafen', deafened: true }));
+    send('private text');
+    send('more private text');
+    expect(failures()).toEqual([expect.objectContaining({ event: 'voice-data-invalid', level: 'warning', errorName: 'SyntaxError' })]);
+    expect(JSON.stringify(failures())).not.toContain('private');
   });
 });
 

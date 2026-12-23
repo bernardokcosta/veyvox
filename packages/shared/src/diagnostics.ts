@@ -3,6 +3,7 @@ import { isErrorCode } from './errors.js';
 export const DIAGNOSTIC_EVENTS = [
   'runtime-error', 'unhandled-rejection', 'console-error', 'console-warning',
   'api-failed', 'ws-error', 'ws-closed', 'ws-reconnect', 'voice-state',
+  'voice-connect-failed', 'voice-device-failed', 'voice-track-failed', 'voice-data-invalid',
   'desktop-recovery', 'desktop-update', 'desktop-keybind',
   'server-log', 'server-console', 'server-started', 'server-stopped', 'csp-violation',
 ] as const;
@@ -32,7 +33,9 @@ export interface DiagnosticEvent {
 const ERROR_NAMES = new Set(['Error', 'TypeError', 'RangeError', 'ReferenceError', 'SyntaxError', 'URIError',
   'EvalError', 'AggregateError', 'AbortError', 'TimeoutError', 'NetworkError', 'NotAllowedError',
   'NotFoundError', 'NotReadableError', 'NotSupportedError', 'SecurityError', 'InvalidStateError',
-  'OverconstrainedError', 'OperationError', 'ConnectionError', 'TrackInvalidError', 'MediaDeviceFailure']);
+  'OverconstrainedError', 'OperationError', 'ConnectionError', 'TrackInvalidError', 'MediaDeviceFailure',
+  'DeviceUnsupportedError', 'NegotiationError', 'PublishTrackError', 'PublishDataError', 'SignalRequestError',
+  'SignalReconnectError', 'UnexpectedConnectionState', 'UnsupportedServer']);
 const NETWORK_CODES = new Set(['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', 'EADDRINUSE', 'EADDRNOTAVAIL',
   'ENOENT', 'ENOSPC', 'EACCES', 'EPERM', 'EPIPE', 'ERR_NETWORK', 'ERR_CONNECTION_CLOSED', 'ERR_INTERNET_DISCONNECTED']);
 const STATES = new Set(['connecting', 'connected', 'reconnecting', 'signalReconnecting', 'disconnected',

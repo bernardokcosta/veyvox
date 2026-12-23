@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { recordDiagnostic } from '../utils/diagnostics';
+import { recordVoiceFailure, type VoiceFailure } from '../utils/voiceDiagnostics';
 import i18n from '../i18n';
 import {
   Room,
@@ -66,6 +67,9 @@ let _activeRoom: Room | null = null;
 const _republishTrackers = new WeakMap<Room, StreamRepublishTracker>();
 /** The shares each room's viewer may watch again after a full reconnect (`StreamResumeMemory`). */
 const _resumeMemories = new WeakMap<Room, StreamResumeMemory>();
+
+/** Rooms whose first unreadable data message was reported. A misbehaving peer sends them endlessly. */
+const _reportedInvalidData = new WeakSet<Room>();
 
 /** Forget a room's per-sharer stream state: the room is being left. */
 function clearRoomStreamState(room: Room): void {
@@ -515,7 +519,11 @@ export function useLiveKit() {
         useVoiceStore.getState().setUserDeafened(userId, msg.deafened === true);
         updateParticipants();
       }
-    } catch { }
+    } catch (err) {
+      if (_reportedInvalidData.has(room)) return;
+      _reportedInvalidData.add(room);
+      recordVoiceFailure('voice-data-invalid', err, 'warning');
+    }
   }, [updateParticipants]);
 
   // Handle Input Device & Mute Logic via AudioManager
@@ -548,6 +556,7 @@ export function useLiveKit() {
     }
 
     const syncMic = async () => {
+      let failure: VoiceFailure = 'voice-device-failed';
       try {
         if (!isCurrentRoom()) return;
         const audioManager = AudioManager.getInstance();
@@ -604,9 +613,11 @@ export function useLiveKit() {
         }
         if (!isCurrentRoom()) return;
         audioManager.setInputVolume(inputVolume);
+        failure = 'voice-track-failed';
         await republishMicrophone(r, lastMicGenRef, () => roomRef.current === r);
       } catch (err) {
         console.error('[LiveKit] Failed to sync mic state:', err);
+        if (isCurrentRoom()) recordVoiceFailure(failure, err);
       }
     };
 
@@ -673,10 +684,12 @@ export function useLiveKit() {
           if (roomRef.current !== subscriberRoom) return;
           await republishMicrophone(subscriberRoom, lastMicGenRef, () => roomRef.current === subscriberRoom);
           return;
-        } catch {
+        } catch (err) {
           // copy already holds 'Microphone could not be restored'
+          recordVoiceFailure('voice-device-failed', err);
         }
       } catch (err: any) {
+        recordVoiceFailure('voice-device-failed', err, 'warning');
         if (err?.name === 'NotAllowedError') {
           copy = 'micPermissionRevoked';
         } else if (err?.name === 'NotFoundError') {
@@ -753,6 +766,7 @@ export function useLiveKit() {
         }
       } catch (err) {
         console.error('[LiveKit] Camera hot-swap failed:', err);
+        recordVoiceFailure('voice-device-failed', err);
         // A newer device-switch attempt has superseded ours. Don't write stale
         // rollback state; let the newer attempt's outcome stand.
         if (myGen !== switchCameraGenRef.current) {
@@ -1272,6 +1286,7 @@ export function useLiveKit() {
       updateParticipants();
     } catch (err) {
       if (gen === _connectGeneration) {
+        recordVoiceFailure('voice-connect-failed', err);
         AudioManager.getInstance().releaseInputStream();
         releaseAudioSession();
         setConnectionError('connect_failed');
@@ -1366,7 +1381,12 @@ export function useLiveKit() {
       }
       if (isCameraOn) { await applyOverdrive(room, Track.Source.Camera, buildCameraOptions().overdrive); }
     };
-    _activeTrackUpdate = _activeTrackUpdate.then(updateActiveTracks).catch(() => {});
+    _activeTrackUpdate = _activeTrackUpdate.then(updateActiveTracks).catch((err: unknown) => {
+      // A run replaced meanwhile fails because its share or room is gone.
+      if (superseded) return;
+      console.warn('[LiveKit] Could not apply the new quality to the live tracks:', err);
+      recordVoiceFailure('voice-track-failed', err);
+    });
     return () => { superseded = true; };
   }, [room, screenShareConfig, screenShareFpsCap, streamingLimits, cameraConfig, isScreenSharing, isCameraOn]);
 
