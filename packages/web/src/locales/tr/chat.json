@@ -6,7 +6,8 @@
     "uploadExpired": "\"{{content}}\" gönderilemedi — yüklemenin süresi doldu.",
     "attachmentOnly": "(yalnızca ek)",
     "copiedImage": "Görsel kopyalandı",
-    "copyImageFailed": "Görsel kopyalanamadı"
+    "copyImageFailed": "Görsel kopyalanamadı",
+    "sendExpired": "\"{{content}}\" gönderilemedi: çok uzun süre bekledi."
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "Tepki verdin",
       "byOne": "{{name}} tepki verdi",
       "byMany": "Tepki verenler: {{names}}"
+    },
+    "send": {
+      "failed": "Gönderilmedi"
     }
   },
   "list": {

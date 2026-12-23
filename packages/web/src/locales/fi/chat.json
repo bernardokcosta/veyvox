@@ -6,7 +6,8 @@
     "uploadExpired": "Kohdetta \"{{content}}\" ei voitu lähettää — lataus vanhentui.",
     "attachmentOnly": "(vain liite)",
     "copiedImage": "Kuva kopioitu",
-    "copyImageFailed": "Kuvan kopiointi epäonnistui"
+    "copyImageFailed": "Kuvan kopiointi epäonnistui",
+    "sendExpired": "Viestiä ”{{content}}” ei voitu lähettää: se odotti liian kauan."
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "Sinä reagoit",
       "byOne": "{{name}} reagoi",
       "byMany": "Reaktiot: {{names}}"
+    },
+    "send": {
+      "failed": "Ei lähetetty"
     }
   },
   "list": {

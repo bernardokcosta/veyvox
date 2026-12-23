@@ -6,7 +6,8 @@
     "uploadExpired": "ส่ง \"{{content}}\" ไม่ได้ — อัปโหลดหมดอายุ",
     "attachmentOnly": "(ไฟล์แนบเท่านั้น)",
     "copiedImage": "คัดลอกรูปภาพแล้ว",
-    "copyImageFailed": "คัดลอกรูปภาพไม่ได้"
+    "copyImageFailed": "คัดลอกรูปภาพไม่ได้",
+    "sendExpired": "ส่ง \"{{content}}\" ไม่ได้ เพราะรอนานเกินไป"
   },
   "message": {
     "edit": {
@@ -36,6 +37,9 @@
       "bySelf": "คุณตอบสนอง",
       "byOne": "{{name}} ตอบสนอง",
       "byMany": "ปฏิกิริยา: {{names}}"
+    },
+    "send": {
+      "failed": "ไม่ได้ส่ง"
     }
   },
   "list": {

@@ -26,6 +26,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { useComposerStore } from '../../stores/composerStore';
 import { useTransferStore, type Transfer } from '../../stores/transferStore';
 import { usePendingMessageStore } from '../../stores/pendingMessageStore';
+import { createClientId } from '../../utils/clientId';
 import { putHandle, supportsFsHandles, supportsDnDHandles } from '../../utils/idbHandles';
 import { useVisualViewportInset } from '../../hooks/useVisualViewportInset';
 import { useAuthStore } from '../../stores/authStore';
@@ -768,7 +769,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
 
     // Attachment path — stage a pending bubble. The orchestrator dispatches the
     // actual API call when every transfer reaches state='completed'.
-    const clientId = crypto.randomUUID();
+    const clientId = createClientId();
     const replyToId = chatReplyTo?.id ?? null;
 
     // tusExpiresAt: min across staged transfers, default to 24h from now if absent.

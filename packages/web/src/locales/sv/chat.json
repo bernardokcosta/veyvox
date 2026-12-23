@@ -6,7 +6,8 @@
     "uploadExpired": "Kunde inte skicka \"{{content}}\" — uppladdningen gick ut.",
     "attachmentOnly": "(endast bilaga)",
     "copiedImage": "Bilden har kopierats",
-    "copyImageFailed": "Det gick inte att kopiera bilden"
+    "copyImageFailed": "Det gick inte att kopiera bilden",
+    "sendExpired": "Det gick inte att skicka ”{{content}}”: det väntade för länge."
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "Du reagerade",
       "byOne": "{{name}} reagerade",
       "byMany": "Reaktioner: {{names}}"
+    },
+    "send": {
+      "failed": "Inte skickat"
     }
   },
   "list": {

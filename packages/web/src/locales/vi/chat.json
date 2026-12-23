@@ -6,7 +6,8 @@
     "uploadExpired": "Không thể gửi \"{{content}}\" — tải lên hết hạn.",
     "attachmentOnly": "(chỉ tệp đính kèm)",
     "copiedImage": "Đã sao chép hình ảnh",
-    "copyImageFailed": "Không thể sao chép hình ảnh"
+    "copyImageFailed": "Không thể sao chép hình ảnh",
+    "sendExpired": "Không thể gửi \"{{content}}\": tin nhắn đã chờ quá lâu."
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "Bạn đã thả cảm xúc",
       "byOne": "{{name}} đã thả cảm xúc",
       "byMany": "Cảm xúc: {{names}}"
+    },
+    "send": {
+      "failed": "Chưa gửi"
     }
   },
   "list": {

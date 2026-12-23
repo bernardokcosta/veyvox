@@ -6,7 +6,8 @@
     "uploadExpired": "「{{content}}」を送信できません — アップロード期限切れ。",
     "attachmentOnly": "(添付のみ)",
     "copiedImage": "画像をコピーしました",
-    "copyImageFailed": "画像をコピーできませんでした"
+    "copyImageFailed": "画像をコピーできませんでした",
+    "sendExpired": "「{{content}}」を送信できませんでした。待機時間が長すぎました。"
   },
   "message": {
     "edit": {
@@ -36,6 +37,9 @@
       "bySelf": "あなたが反応",
       "byOne": "{{name}} が反応",
       "byMany": "反応: {{names}}"
+    },
+    "send": {
+      "failed": "未送信"
     }
   },
   "list": {

@@ -26,6 +26,7 @@ import { useUIStore } from '../stores/uiStore';
 import { useNotificationSettingsStore } from '../stores/notificationSettingsStore';
 import { useBookmarkStore } from '../stores/bookmarkStore';
 import { notePendingReady } from '../stores/pendingMessageRehydrate';
+import { usePendingMessageStore } from '../stores/pendingMessageStore';
 import { recordDiagnostic } from '../utils/diagnostics';
 import { broadcastVoiceStatus, broadcastDeafenViaLiveKit, joinVoiceChannel } from '../utils/voice';
 import { turnCameraOnInDmCall } from '../utils/voiceActions';
@@ -148,6 +149,8 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       useChannelPokeStore.getState().setSupported(event.supportsPoke === true);
       // Who can see each channel may have changed while the socket was down.
       useChannelViewersStore.getState().invalidateAll();
+      // Before the channels: naming them dispatches what waited for one.
+      usePendingMessageStore.getState().setIdempotentSends(event.supportsSendKeys === true);
       spaces.populateFromReady(event.spaces, event.folders, event.dmChannels, event.spaceLayout, event.layoutUpdatedAt);
       notePendingReady(); void useNotificationSettingsStore.getState().load();
       if (spaces.currentSpaceId) void spaces.loadSpaceDetail(spaces.currentSpaceId);

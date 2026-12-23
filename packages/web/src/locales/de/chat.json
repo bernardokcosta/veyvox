@@ -6,7 +6,8 @@
     "uploadExpired": "\"{{content}}\" konnte nicht gesendet werden: Der Upload ist abgelaufen.",
     "attachmentOnly": "(nur Anhänge)",
     "copiedImage": "Bild kopiert",
-    "copyImageFailed": "Das Bild konnte nicht kopiert werden"
+    "copyImageFailed": "Das Bild konnte nicht kopiert werden",
+    "sendExpired": "\"{{content}}\" konnte nicht gesendet werden: Die Nachricht hat zu lange gewartet."
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "Du hast reagiert",
       "byOne": "{{name}} hat reagiert",
       "byMany": "Reaktionen: {{names}}"
+    },
+    "send": {
+      "failed": "Nicht gesendet"
     }
   },
   "list": {

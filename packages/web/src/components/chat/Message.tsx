@@ -110,7 +110,7 @@ function PendingFailureRow({ pending, channelKey }: { pending: PendingBubble; ch
         <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fillRule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a.875.875 0 01.875.875v4a.875.875 0 11-1.75 0v-4A.875.875 0 0110 6zm0 8.25a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
         </svg>
-        {t('chat:message.upload.failed')}
+        {pending.transferIds.length === 0 ? t('chat:message.send.failed') : t('chat:message.upload.failed')}
       </span>
       <span className="w-px h-3.5 bg-accent-rose/25" aria-hidden="true" />
       {canRetry && (

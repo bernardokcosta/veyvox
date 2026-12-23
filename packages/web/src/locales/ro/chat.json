@@ -6,7 +6,8 @@
     "uploadExpired": "Nu s-a putut trimite „{{content}}” — încărcarea a expirat.",
     "attachmentOnly": "(doar atașament)",
     "copiedImage": "Imagine copiată",
-    "copyImageFailed": "Imaginea nu a putut fi copiată"
+    "copyImageFailed": "Imaginea nu a putut fi copiată",
+    "sendExpired": "Nu s-a putut trimite „{{content}}”: mesajul a așteptat prea mult."
   },
   "message": {
     "edit": {
@@ -38,6 +39,9 @@
       "bySelf": "Ai reacționat",
       "byOne": "{{name}} a reacționat",
       "byMany": "Reacții: {{names}}"
+    },
+    "send": {
+      "failed": "Netrimis"
     }
   },
   "list": {

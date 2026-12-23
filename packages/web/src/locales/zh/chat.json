@@ -6,7 +6,8 @@
     "uploadExpired": "无法发送“{{content}}”：上传已过期。",
     "attachmentOnly": "（仅附件）",
     "copiedImage": "已复制图片",
-    "copyImageFailed": "无法复制图片"
+    "copyImageFailed": "无法复制图片",
+    "sendExpired": "无法发送“{{content}}”：等待时间过长。"
   },
   "message": {
     "edit": {
@@ -36,6 +37,9 @@
       "bySelf": "您做出了反应",
       "byOne": "{{name}} 做出了反应",
       "byMany": "{{names}} 做出了反应"
+    },
+    "send": {
+      "failed": "未发送"
     }
   },
   "list": {

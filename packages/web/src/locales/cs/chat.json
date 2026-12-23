@@ -6,7 +6,8 @@
     "uploadExpired": "„{{content}}” se nepodařilo poslat — nahrávání vypršelo.",
     "attachmentOnly": "(jen příloha)",
     "copiedImage": "Obrázek zkopírován",
-    "copyImageFailed": "Obrázek se nepodařilo zkopírovat"
+    "copyImageFailed": "Obrázek se nepodařilo zkopírovat",
+    "sendExpired": "Zprávu „{{content}}“ se nepodařilo odeslat: čekala příliš dlouho."
   },
   "message": {
     "edit": {
@@ -39,6 +40,9 @@
       "bySelf": "Tvá reakce",
       "byOne": "Reakce od {{name}}",
       "byMany": "Reakce: {{names}}"
+    },
+    "send": {
+      "failed": "Neodesláno"
     }
   },
   "list": {
