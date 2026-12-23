@@ -355,7 +355,7 @@ Used for direct image URLs where dimensions are unknown (not provided by OG tags
    including when the server ignores Range and emits one oversized chunk, then
    cancels/releases the reader. The 3s controller covers headers and body; rejected
    responses are canceled too.
-5. **Dimension extraction** — passes buffer to `sharp(buffer).metadata()`, returns `{width, height}` if both are positive integers
+5. **Dimension extraction** — passes buffer to `sharp(buffer).metadata()`, returns the oriented `autoOrient` `{width, height}` (EXIF `Orientation` applied, as the browser renders it) if both are positive integers. A JPEG whose EXIF block runs past 32KB has no frame header in the buffer, so the probe returns `null` and the image renders unsized
 
 ### Headers
 

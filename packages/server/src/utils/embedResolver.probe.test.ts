@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('./ssrf.js', () => ({ safeFetch: vi.fn() }));
 vi.mock('../db/index.js', () => ({ getDb: vi.fn(), schema: {} }));
 vi.mock('../ws/handler.js', () => ({ connectionManager: {} }));
-const sharpMock = vi.hoisted(() => vi.fn<(input: Buffer) => { metadata: () => Promise<{ width: number; height: number }> }>(
-  () => ({ metadata: async () => ({ width: 640, height: 480 }) })));
+const sharpMock = vi.hoisted(() => vi.fn<(input: Buffer) => { metadata: () => Promise<{ autoOrient: { width: number; height: number } }> }>(
+  () => ({ metadata: async () => ({ autoOrient: { width: 640, height: 480 } }) })));
 vi.mock('sharp', () => ({ default: sharpMock }));
 import { safeFetch } from './ssrf.js';
 import { probeRemoteImageDimensions } from './embedResolver.js';
