@@ -28,6 +28,7 @@ import { broadcastVoiceStatus, clearSpaceVoiceForDmCall } from '../utils/voice';
 import { isAfkVoiceChannel } from '../utils/afkMove';
 import { isVoiceFlagIn } from '../utils/permissionMute';
 import { consumeIntentionalCameraOff, markIntentionalCameraOff } from '../utils/voiceActions';
+import { republishMicrophone, silenceWhileReconnecting } from '../utils/micPublish';
 import { AudioManager } from '../audio/AudioManager';
 import { SpeakingDetector } from '../audio/SpeakingDetector';
 import { resolveVoiceGateConfig } from '../audio/voiceGate';
@@ -287,49 +288,6 @@ function destroyRoom(room: Room | null): Promise<void> | void {
   return room.disconnect();
 }
 
-/**
- * Ensures a fresh microphone track from the AudioManager pipeline is published
- * to the supplied room. If the existing publication is already current (live
- * MediaStreamTrack matching the latest AudioManager streamGeneration), this is
- * a no-op apart from un-muting. Otherwise the stale track is unpublished and a
- * cloned destination-node track is published in its place.
- *
- * Extracted from the syncMic effect so the input-track-loss recovery path can
- * call it directly — without relying on syncMic's React dep array catching a
- * change that never re-renders the hook.
- */
-async function republishMicrophone(r: Room, lastMicGenRef: { current: number }): Promise<void> {
-  const audioManager = AudioManager.getInstance();
-  const currentGen = audioManager.getStreamGeneration();
-
-  const micPub = r.localParticipant.getTrackPublications()
-    .find(p => p.source === Track.Source.Microphone);
-
-  if (micPub?.track) {
-    // Track already published — check if it's still current
-    if (micPub.track.mediaStreamTrack?.readyState === 'live' && lastMicGenRef.current === currentGen) {
-      // Current and live — just unmute if needed
-      if (micPub.isMuted) {
-        await r.localParticipant.setMicrophoneEnabled(true);
-      }
-      return;
-    }
-    // Track is stale (device or constraint change) — replace it
-    await r.localParticipant.unpublishTrack(micPub.track as LocalAudioTrack);
-  }
-
-  // Publish fresh track from AudioManager pipeline
-  const audioTrack = audioManager.getFreshTrack();
-  if (!audioTrack) return;
-
-  console.log('[LiveKit] Publishing fresh microphone track (gen:', currentGen, ')');
-  await r.localParticipant.publishTrack(audioTrack, {
-    name: 'microphone',
-    source: Track.Source.Microphone,
-  });
-  lastMicGenRef.current = currentGen;
-}
-
 export function useLiveKit() {
   const [room, setRoom] = useState<Room | null>(null);
   const [isConnected, setIsConnected] = useState(false);
@@ -566,7 +524,7 @@ export function useLiveKit() {
   // This preserves the Web Audio pipeline for future AudioWorklet nodes (e.g. RNNoise).
   useEffect(() => {
     const r = roomRef.current;
-    if (!r || !isConnected) return;
+    if (!r) return;
 
     let cancelled = false;
     const isCurrentRoom = () => !cancelled && roomRef.current === r;
@@ -579,6 +537,15 @@ export function useLiveKit() {
     const effKey = (effSpaceId && effMyId) ? `${effSpaceId}:${effMyId}` : '';
     const effectiveMuted = afk || isMuted || spaceMutedUserIds.has(effKey) || permissionMutedUserIds.has(effKey);
     const effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(effKey);
+
+    // A mute cannot wait for the reconnect: the old transport may still carry
+    // audio. Everything else does, through the run that follows it.
+    if (!isConnected) {
+      if (effectiveMuted || effectiveDeafened) {
+        void silenceWhileReconnecting(r).catch((err: unknown) => console.error('[LiveKit] Failed to mute while reconnecting:', err));
+      }
+      return;
+    }
 
     const syncMic = async () => {
       try {
@@ -637,7 +604,7 @@ export function useLiveKit() {
         }
         if (!isCurrentRoom()) return;
         audioManager.setInputVolume(inputVolume);
-        await republishMicrophone(r, lastMicGenRef);
+        await republishMicrophone(r, lastMicGenRef, () => roomRef.current === r);
       } catch (err) {
         console.error('[LiveKit] Failed to sync mic state:', err);
       }
@@ -704,7 +671,7 @@ export function useLiveKit() {
         try {
           await am.setInputDevice(deviceId);
           if (roomRef.current !== subscriberRoom) return;
-          await republishMicrophone(subscriberRoom, lastMicGenRef);
+          await republishMicrophone(subscriberRoom, lastMicGenRef, () => roomRef.current === subscriberRoom);
           return;
         } catch {
           // copy already holds 'Microphone could not be restored'
@@ -936,9 +903,12 @@ export function useLiveKit() {
         ? null
         : useSpaceStore.getState().channels?.find((c) => c.id === channelId)?.voiceBitrateKbps ?? null;
       useVoiceStore.setState({ channelVoiceBitrateKbps: channelBitrateKbps });
+      const audioPreset = audioPresetForKbps(channelBitrateKbps);
       const newRoom = new Room({
         adaptiveStream: true, dynacast: true,
-        publishDefaults: { videoCodec: 'h264', simulcast: true, audioPreset: audioPresetForKbps(channelBitrateKbps) },
+        // Room merges these over its own defaults, so an `audioPreset` key
+        // holding undefined would erase the default instead of keeping it.
+        publishDefaults: { videoCodec: 'h264', simulcast: true, ...(audioPreset && { audioPreset }) },
       });
       roomRef.current = newRoom;
       // This room's own tracker. Its handlers use it directly, and act only

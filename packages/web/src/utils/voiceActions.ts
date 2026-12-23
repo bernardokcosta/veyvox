@@ -73,6 +73,19 @@ export function getSpaceEnforcementState(): { isSpaceMuted: boolean; isSpaceDeaf
 }
 
 /**
+ * Whether the microphone must be silent right now, for whatever reason: the
+ * user's own mute or deafen, a refused microphone, or a restriction of the
+ * space (moderator mute or deafen, a missing SPEAK permission, the AFK
+ * channel). Reads the stores, so it holds across an await.
+ */
+export function isMicEffectivelyMuted(): boolean {
+  const { isMuted, isDeafened, micPermissionDenied } = useVoiceStore.getState();
+  if (isMuted || isDeafened || micPermissionDenied) return true;
+  const { isSpaceMuted, isSpaceDeafened } = getSpaceEnforcementState();
+  return isSpaceMuted || isSpaceDeafened;
+}
+
+/**
  * Toggle mute from a control that does not track the space restrictions
  * itself (the mobile call screens, the keybinds): the same path as the
  * desktop control bar, broadcast included.

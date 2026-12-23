@@ -412,6 +412,12 @@ describe('current instance media policy and private tokens', () => {
     expect(useVoiceStore.getState()).not.toHaveProperty('livekitHostOrigin');
   });
 
+  it('keeps the SDK default microphone bitrate in a DM call, which has no channel quality', async () => {
+    const { result } = renderHook(() => useLiveKit());
+    await act(async () => { await result.current.connect('dm-1', true); });
+    expect(result.current.room!.options.publishDefaults?.audioPreset?.maxBitrate).toBeGreaterThan(0);
+  });
+
   it('re-applies the encoding when the host limits arrive after the share started', async () => {
     useSettingsStore.setState({ streamingLimits: null });
     useVoiceStore.setState({
