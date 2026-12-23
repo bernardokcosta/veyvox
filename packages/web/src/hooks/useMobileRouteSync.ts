@@ -1,9 +1,20 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import type { NavigationType } from 'react-router-dom';
 import { useUIStore } from '../stores/uiStore';
+import { isMobileEntry, openScreenOnCurrentEntry } from '../utils/mobileHistory';
 
-/** Restore the route below settings when scaling mounts the mobile shell. */
-export function useMobileRouteSync(pathname: string): void {
+/**
+ * Shows the chat of the address: when the shell mounts (a link, a reload, a
+ * scale change that restores the route below settings) and after a navigation.
+ * Going back never opens one.
+ */
+export function useMobileRouteSync(pathname: string, navigationType: `${NavigationType}`): void {
+  const mounted = useRef(false);
+  const latestType = useRef(navigationType);
+  latestType.current = navigationType;
   useEffect(() => {
+    const first = !mounted.current;
+    mounted.current = true;
     const match = pathname.match(/^\/channels\/([^/]+)\/([^/]+)$/);
     if (!match) return;
     const params = { spaceId: match[1]!, channelId: match[2]! };
@@ -23,7 +34,13 @@ export function useMobileRouteSync(pathname: string): void {
       }
       return;
     }
-    if (!matchesRoute(stack.at(-1))) pushMobileScreen('channel-chat', params);
+    if (matchesRoute(stack.at(-1))) return;
+    if (!first && latestType.current === 'POP') return;
+    // A navigation inside the app made an entry of its own, and after a reload
+    // the entry is a screen's already. An address opened directly needs one more,
+    // so that back leads to the list.
+    if (first ? isMobileEntry() : latestType.current === 'PUSH') openScreenOnCurrentEntry('channel-chat', params);
+    else pushMobileScreen('channel-chat', params);
     // Stack changes alone must not push chat over unrelated screens.
   }, [pathname]);
 }

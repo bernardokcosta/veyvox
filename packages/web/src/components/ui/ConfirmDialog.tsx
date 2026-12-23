@@ -1,6 +1,7 @@
 import React, { useEffect, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 
 interface ConfirmDialogProps {
@@ -43,6 +44,7 @@ export function ConfirmDialog({
   }, [isOpen, handleKeyDown]);
 
   const portalContainer = usePortalContainer();
+  useBackLayer(isOpen, () => { if (!loading) onClose(); });
 
   if (!isOpen) return null;
 

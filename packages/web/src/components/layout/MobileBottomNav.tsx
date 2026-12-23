@@ -39,7 +39,8 @@ export function MobileBottomNav() {
 
   const handleTab = (tab: 'spaces' | 'dms' | 'you') => {
     setMobileTab(tab);
-    if (tab === 'dms') navigate('/channels/@me');
+    // In place: the tabs are one level, and back does not walk through them.
+    if (tab === 'dms') navigate('/channels/@me', { replace: true });
     if (tab === 'spaces') {
       // Prefer `currentSpaceId` (the canonical "currently selected space" —
       // updated by URL routing, the space strip, SpaceInviteCard joins, etc.).
@@ -51,8 +52,8 @@ export function MobileBottomNav() {
       // would fall back to `spaces[0]`.
       const { currentSpaceId, lastSelectedSpaceId } = useSpaceStore.getState();
       const target = currentSpaceId ?? lastSelectedSpaceId;
-      if (target) navigate(`/channels/${target}`);
-      else navigate('/');
+      if (target) navigate(`/channels/${target}`, { replace: true });
+      else navigate('/', { replace: true });
     }
   };
 

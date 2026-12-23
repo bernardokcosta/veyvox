@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DmChannel, User } from '@veyvox/shared';
 import { useUIStore } from '../../stores/uiStore';
+import { goBackMobile } from '../../utils/mobileHistory';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useSocialStore } from '../../stores/socialStore';
 import { useTransferStore } from '../../stores/transferStore';
@@ -49,7 +50,6 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
   const dmChannels = useSpaceStore((s) => s.dmChannels);
   const friends = useSocialStore((s) => s.friends);
   const openModal = useUIStore((s) => s.openModal);
-  const popMobileScreen = useUIStore((s) => s.popMobileScreen);
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
   const addToast = useUIStore((s) => s.addToast);
 
@@ -265,7 +265,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
       await api.dm.leave(channelId);
       // Return to the previous screen (typically MobileDmsScreen via
       // MobileChatScreen). The user is no longer a member.
-      popMobileScreen();
+      goBackMobile();
     } catch (err) {
       const msg = err instanceof Error ? err.message : t('dm:leave.failed');
       addToast(msg, 'warning', 4000);

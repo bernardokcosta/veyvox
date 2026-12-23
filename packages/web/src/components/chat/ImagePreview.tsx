@@ -5,6 +5,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { menuPositionFor, useContextMenuStore } from '../../stores/contextMenuStore';
 import { saveImage, copyImageToClipboard } from '../../utils/imageActions';
 import { isElectron } from '../../platform/platform';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { buildImageMenuItems } from './imageMenuItems';
 
@@ -29,6 +30,8 @@ export function ImagePreview() {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen, closeImagePreview]);
+
+  useBackLayer(isOpen, closeImagePreview);
 
   // Portaled like every dialog: a preview opened from the chat panel of the
   // fullscreen voice call must render in the fullscreen element.

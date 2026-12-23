@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../stores/uiStore';
+import { goBackMobile } from '../../utils/mobileHistory';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useGameStore } from '../../stores/gameStore';
@@ -38,7 +39,7 @@ import { isAfkVoiceChannel } from '../../utils/afkMove';
  */
 export function MobileVoiceFullScreen() {
   const { t } = useTranslation(['voice', 'common']);
-  const popMobileScreen = useUIStore((s) => s.popMobileScreen);
+  const isTopScreen = useUIStore((s) => s.mobileStack.at(-1)?.screen === 'voice-full');
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
   const videoFilterRef = useRef<HTMLButtonElement>(null);
 
@@ -259,10 +260,13 @@ export function MobileVoiceFullScreen() {
     };
   }, []);
 
-  if (!currentVoiceChannelId && !activeDmCall) {
-    popMobileScreen();
-    return null;
-  }
+  // The call ended, here or elsewhere: leave its screen.
+  const inCall = Boolean(currentVoiceChannelId || activeDmCall);
+  useEffect(() => {
+    if (!inCall && isTopScreen) goBackMobile();
+  }, [inCall, isTopScreen]);
+
+  if (!inCall) return null;
 
   // A DM call has no voice channel (the two are exclusive).
   const isDmCall = !currentVoiceChannelId;
@@ -283,7 +287,7 @@ export function MobileVoiceFullScreen() {
 
   const handleDisconnect = () => {
     handleDisconnectAction();
-    popMobileScreen();
+    goBackMobile();
   };
 
   return (
@@ -291,7 +295,7 @@ export function MobileVoiceFullScreen() {
       {/* Header */}
       <header className="h-12 flex items-center gap-2 px-3 border-b border-border-soft shrink-0">
         <button
-          onClick={popMobileScreen}
+          onClick={goBackMobile}
           className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
           aria-label={t('voice:mobileCall.collapse')}
         >

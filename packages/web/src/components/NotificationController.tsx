@@ -9,6 +9,7 @@ import { hasWindowAttention, trackWindowAttention } from '../utils/windowAttenti
 import i18n from '../i18n';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useUIStore } from '../stores/uiStore';
+import { openScreenOnCurrentEntry } from '../utils/mobileHistory';
 import { replaceEmojiShortcodesInMarkdownSource } from '../utils/emojiShortcodes';
 import { isStickerMessage } from '../utils/stickerMessages';
 
@@ -34,13 +35,10 @@ export function NotificationController() {
     if (targetSpace !== spaceId || (!targetSpace && !spaces.dmChannels.some(dm => dm.id === channelId))) return;
     const resolvedSpace = targetSpace || '@me';
     const ui = useUIStore.getState();
-    if (ui.isMobile) {
-      const top = ui.mobileStack.at(-1);
-      if (top?.screen !== 'channel-chat' || top.params?.channelId !== channelId) {
-        ui.pushMobileScreen('channel-chat', { channelId, spaceId: resolvedSpace });
-      }
-    }
+    const top = ui.mobileStack.at(-1);
+    if (ui.isMobile && top?.screen === 'channel-chat' && top.params?.channelId === channelId) return;
     navigate(`/channels/${targetSpace ? encodeURIComponent(targetSpace) : '@me'}/${encodeURIComponent(channelId)}`);
+    if (ui.isMobile) openScreenOnCurrentEntry('channel-chat', { channelId, spaceId: resolvedSpace });
   }), [navigate]);
 
   // Window focus and visibility, shared with the message alert rule.

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useActiveDmCall } from '../../hooks/useActiveDmCall';
 import { useUIStore } from '../../stores/uiStore';
+import { goBackMobile } from '../../utils/mobileHistory';
 import { useChatStore } from '../../stores/chatStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { MessageList } from '../chat/MessageList';
@@ -29,7 +30,6 @@ export function MobileChatScreen({ params }: MobileChatScreenProps) {
   const { dmChannelId: dmCallChannel } = useActiveDmCall();
   const canStartCall = useVoiceStore((s) => canStartDmCall(s, params?.channelId));
   const dmCallRunning = useVoiceStore((s) => !!params?.channelId && isDmCallRunning(s, params.channelId));
-  const popMobileScreen = useUIStore((s) => s.popMobileScreen);
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
 
   const channelId = params?.channelId;
@@ -113,7 +113,7 @@ export function MobileChatScreen({ params }: MobileChatScreenProps) {
       <header className="h-12 flex items-center gap-2 px-3 border-b border-border-soft bg-surface-base shrink-0">
         <button
           type="button"
-          onClick={popMobileScreen}
+          onClick={goBackMobile}
           className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
           aria-label={t('common:actions.back')}
         >

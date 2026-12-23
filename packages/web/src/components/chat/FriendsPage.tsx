@@ -8,6 +8,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { describeError } from '../../i18n/errors';
 import { useUIStore } from '../../stores/uiStore';
+import { goBackMobile } from '../../utils/mobileHistory';
 import { useContextMenuStore } from '../../stores/contextMenuStore';
 import { Avatar } from '../ui/Avatar';
 import { MemberListToggleButton } from '../layout/MemberListToggleButton';
@@ -320,14 +321,12 @@ function FriendsContent({ mobile, revision }: FriendsPageProps & { revision: num
     }
   };
 
-  const popMobileScreen = useUIStore((s) => s.popMobileScreen);
-
   return (
     <div className="flex-1 flex flex-col bg-surface-chat h-full">
       {/* Header */}
       {mobile ? (
         <div className="h-12 px-3 flex items-center gap-2 border-b border-border-soft flex-shrink-0 z-10 bg-surface-base">
-          <button onClick={popMobileScreen} className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary">
+          <button onClick={goBackMobile} className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>

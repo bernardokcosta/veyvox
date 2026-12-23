@@ -241,7 +241,7 @@ export const useUIStore = create<UIState>()(
           set((state) => ({
             mobileStack: [...state.mobileStack, { screen: 'user-profile', params }],
           }));
-          history.pushState({ mobileScreen: 'user-profile' }, '');
+          history.pushState({ mobileScreen: 'user-profile', mobileDepth: get().mobileStack.length }, '');
         } else {
           set({ userProfilePopout: { user, anchor, placement, member: member ?? null, statusPicker: options?.statusPicker ?? false } });
         }
@@ -289,16 +289,15 @@ export const useUIStore = create<UIState>()(
         set((state) => ({
           mobileStack: [...state.mobileStack, { screen, params }],
         }));
-        // Sync with browser history so hardware back button works
-        history.pushState({ mobileScreen: screen }, '');
+        // One history entry per screen, so the phone's back button closes it (utils/mobileHistory.ts)
+        history.pushState({ mobileScreen: screen, mobileDepth: get().mobileStack.length }, '');
       },
 
       popMobileScreen: () => {
         const state = get();
         if (state.mobileStack.length === 0) return;
         set({ mobileStack: state.mobileStack.slice(0, -1) });
-        // Note: do NOT call history.back() here if triggered by popstate event.
-        // The MobileShell popstate handler manages this — see Task 5.
+        // Leaves the history alone: a back button calls goBackMobile (utils/mobileHistory.ts).
       },
 
     }),

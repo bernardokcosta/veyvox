@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import i18n from '../../i18n';
 import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
+import { swipeBackMobile, watchMobileBack } from '../../utils/mobileHistory';
 import { useMobileRouteSync } from '../../hooks/useMobileRouteSync';
 import { MobileScreenStack } from './MobileScreenStack';
 import { MobileBottomNav } from './MobileBottomNav';
@@ -22,8 +23,8 @@ import { MobileVoiceFullScreen } from './MobileVoiceFullScreen';
 import { MobileMembersScreen } from './MobileMembersScreen';
 import { MobileGroupDmInfo } from './MobileGroupDmInfo';
 import { FriendsPage } from '../chat/FriendsPage';
+import { MobileUserProfileScreen } from './MobileUserProfileScreen';
 import { MobileBookmarksScreen } from '../bookmarks/MobileBookmarksScreen';
-import { UserProfileModal } from '../modals/UserProfileModal';
 import {
   GeneralPanel,
   UpdatesPanel,
@@ -95,20 +96,7 @@ export const mobileScreenMap: Readonly<Record<string, (params?: Record<string, s
   'members': (params) => <MobileMembersScreen params={params} />,
   'group-dm-info': (params) => <MobileGroupDmInfo params={params} />,
   'voice-full': () => <MobileVoiceFullScreen />,
-  'user-profile': (params) => {
-    // Open the user profile modal with the userId from params
-    if (params?.userId) {
-      // Set modalData so UserProfileModal can read it. `origin` is the
-      // instance whose id `userId` is. A profile opened for a space member
-      // carries that member, so the modal can show their roles and read their
-      // user from the space rather than the home instance.
-      const member = params.spaceId && params.memberUserId
-        ? { spaceId: params.spaceId, userId: params.memberUserId }
-        : null;
-      useUIStore.getState().openModal('userProfile', { userId: params.userId, origin: params.origin ?? '', member });
-    }
-    return <UserProfileModal />;
-  },
+  'user-profile': (params) => <MobileUserProfileScreen params={params} />,
 };
 
 /** True when running as an installed standalone PWA (iOS Add to Home Screen or display-mode: standalone). */
@@ -120,34 +108,22 @@ export function isStandalonePwa(): boolean {
 
 export function MobileShell() {
   const mobileScreen = useUIStore((s) => s.mobileScreen);
-  const popMobileScreen = useUIStore((s) => s.popMobileScreen);
   const mobileStack = useUIStore((s) => s.mobileStack);
   const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
   const activeDmCall = useVoiceStore((s) => s.activeDmCall);
   const location = useLocation();
+  const navigationType = useNavigationType();
 
   // Edge swipe back gesture
   useSwipeGesture({
-    onSwipeRight: () => {
-      if (mobileStack.length > 0) {
-        popMobileScreen();
-      }
-    },
+    onSwipeRight: swipeBackMobile,
     enabled: mobileStack.length > 0,
   });
 
-  useMobileRouteSync(location.pathname);
+  useMobileRouteSync(location.pathname, navigationType);
 
-  // Sync browser back button with mobile stack
-  useEffect(() => {
-    const handlePopState = () => {
-      if (useUIStore.getState().mobileStack.length > 0) {
-        popMobileScreen();
-      }
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [popMobileScreen]);
+  // The back button closes the top layer, then the top screen
+  useEffect(watchMobileBack, []);
 
   const rootScreens: Record<string, React.ReactNode> = {
     spaces: <MobileSpacesScreen />, // i18n-check: allow-literal (object keys, not JSX text)

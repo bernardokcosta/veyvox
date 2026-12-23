@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/authStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { api } from '../../api/client';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { describeError } from '../../i18n/errors';
 
 interface DeleteAccountModalProps {
@@ -75,6 +76,8 @@ function DeleteAccountContent({ onClose, revision }: { onClose: () => void; revi
       return () => clearTimeout(timer);
     }
   }, [step, revision]);
+
+  useBackLayer(true, () => { if (step !== 'complete') onClose(); });
 
   if (!user) return null;
 

@@ -161,77 +161,41 @@ mobileStack: MobileStackEntry[];           // Push/pop stack
 | Action | Behavior |
 |--------|----------|
 | `setMobileTab(tab)` | Sets `mobileScreen` to tab, clears `mobileStack` to `[]` |
-| `pushMobileScreen(screen, params?)` | Appends entry to `mobileStack`, calls `history.pushState({ mobileScreen: screen }, '')` |
-| `popMobileScreen()` | Removes last entry from `mobileStack` (no-op if empty). Does NOT call `history.back()` |
+| `pushMobileScreen(screen, params?)` | Appends entry to `mobileStack`, calls `history.pushState({ mobileScreen, mobileDepth }, '')` |
+| `popMobileScreen()` | Removes last entry from `mobileStack` (no-op if empty). Does NOT touch the history; back buttons call `goBackMobile()` |
 
 ### Browser History Integration
 
-`pushMobileScreen` calls `history.pushState` to add a browser history entry. `MobileShell` listens for `popstate` events:
+File: `utils/mobileHistory.ts`. One back press (the phone's button, the browser's, or `web.goBack()` in the Android app) closes one thing: the top layer first, then the top screen.
 
-```ts
-// MobileShell.tsx
-useEffect(() => {
-  const handlePopState = () => {
-    if (useUIStore.getState().mobileStack.length > 0) {
-      popMobileScreen();
-    }
-  };
-  window.addEventListener('popstate', handlePopState);
-  return () => window.removeEventListener('popstate', handlePopState);
-}, [popMobileScreen]);
-```
+- **A screen owns one history entry.** `pushMobileScreen` writes `{ mobileScreen, mobileDepth }`, where `mobileDepth` is the number of screens open at that entry.
+- **A layer owns one same-URL entry**, `{ backLayer: id }`. `useBackLayer(open, onClose)` makes it, on a phone only. `Modal`, `ConfirmDialog`, `ImagePreview`, the dialogs with a shell of their own (sticker store and pack editor, image crop, account deletion, ownership transfer), `MobilePickerSheet`, `MobileFolderSheet`, the Add Space and voice join sheets (from `MobileSpacesScreen`) and the mobile context menu (and its submenu) use it. **A new dialog or sheet that does not render through one of these must call the hook.** A layer that is still open 400 ms after a back press (it refused to close) gets an entry again.
+- **What the interface closes gives its entry back.** A layer closed by a tap calls `history.back()` on the next task, and only if its entry is still the current one, so a `navigate` in the same click is not undone. A dialog that opens in the same tick takes over the entry.
+- **An abandoned entry is passed over.** When a back press lands on the entry of a closed layer, or on one with more `mobileDepth` than there are screens, the module goes back once more, so no press does nothing.
+- **Back buttons** in headers call `goBackMobile()`, which goes through the history when the current entry is the top screen's. The edge swipe calls `swipeBackMobile()`, which closes a layer first. Do not wire a button to `popMobileScreen`.
+- **Lists and tabs navigate in place.** A tap on a channel or DM, and the bottom tabs, use `navigate(url, { replace: true })`: the chat screen makes the only entry, and back does not walk through tabs.
 
-This means the hardware/browser back button pops the mobile screen stack. `popMobileScreen` intentionally does not call `history.back()` to avoid infinite loops when triggered by the `popstate` handler.
+`MobileShell` mounts the `popstate` listener (`watchMobileBack`). Without the shell (desktop, sign-in) layers add nothing to the history.
 
 ### Deep Link Reconstruction
 
-`MobileShell` watches `location.pathname` for `/channels/:spaceId/:channelId` and pushes a `channel-chat` screen when the URL changes to a channel route — both on mount (deep link / refresh) and on subsequent programmatic navigations (e.g. SpaceInviteCard Join button, joinByCode flows, any `useNavigate(...)` call).
+`useMobileRouteSync(pathname, navigationType)` watches the address for `/channels/:spaceId/:channelId` and shows its `channel-chat` screen, both on mount (deep link, reload) and after a navigation in the app (`joinByCode` flows, profile "Message", any `useNavigate(...)` call).
 
-```ts
-useEffect(() => {
-  const path = location.pathname;
-  const match = path.match(/^\/channels\/([^/]+)\/([^/]+)$/);
-  if (!match) return;
-  const spaceId = match[1] ?? '';
-  const channelId = match[2] ?? '';
-  const normalizedSpaceId = spaceId === '@me' ? '@me' : spaceId;
-
-  // Idempotency guard — read stack imperatively to avoid re-firing on stack changes
-  const currentStack = useUIStore.getState().mobileStack;
-  const top = currentStack[currentStack.length - 1];
-  if (
-    top &&
-    top.screen === 'channel-chat' &&
-    top.params?.channelId === channelId &&
-    top.params?.spaceId === normalizedSpaceId
-  ) {
-    return;
-  }
-
-  pushMobileScreen('channel-chat', { channelId, spaceId: normalizedSpaceId });
-}, [location.pathname, pushMobileScreen]);
-```
+- After a navigation (`PUSH`) the screen takes the entry the navigation made (`openScreenOnCurrentEntry`), so it costs one back press. Jumps and notification clicks do the same.
+- On mount it adds an entry, so back leads to the list. After a reload on the entry of a screen it takes that entry.
+- Going back (`POP`) never opens a chat.
 
 **Why these dependencies and the idempotency guard exist:**
 
 - The dep array intentionally excludes `mobileStack`. The current stack is read imperatively via `useUIStore.getState()` so that pushing an unrelated screen (e.g. `settings`) does not re-trigger this effect — otherwise we would re-push `channel-chat` on top of every newly pushed screen because pathname is still `/channels/...`.
-- The guard catches the common in-app case where `MobileSpacesScreen` calls both `pushMobileScreen('channel-chat', …)` AND `navigate('/channels/…')`. The push happens first (no pathname change since `pushMobileScreen` calls `history.pushState` with no URL), then `navigate` mutates pathname → this effect re-runs → top already matches → skip.
-- The guard also catches the popstate path: browser back pops both the history entry and the mobile stack; if the new pathname is a channel route already represented by the new top entry, we skip.
+- The guard catches the taps in `MobileSpacesScreen` and `MobileDmsScreen`, which navigate in place and push the screen themselves.
+- The guard also catches going back between two chats: the stack is popped first, and its new top already matches the address.
 
 In-app navigation that lands on a different channel (e.g. tapping a `SpaceInviteCard` Join button while inside another chat) stacks the new `channel-chat` on top so back returns to the originating chat.
 
 ### User Profile Mobile Override
 
-`uiStore:openUserProfile` detects `isMobile` and pushes a `user-profile` screen instead of showing a positioned popout:
-
-```ts
-if (get().isMobile) {
-  set((state) => ({
-    mobileStack: [...state.mobileStack, { screen: 'user-profile', params: { userId: user.id } }],
-  }));
-  history.pushState({ mobileScreen: 'user-profile' }, '');
-}
-```
+`uiStore:openUserProfile` detects `isMobile` and pushes a `user-profile` screen instead of showing a positioned popout. `MobileUserProfileScreen` renders `UserProfileModal` over an empty screen and opens it whenever the screen is on top, so it comes back when a chat started from it is closed. Closing the dialog leaves the screen, and leaving the screen closes the dialog.
 
 ---
 
@@ -266,6 +230,8 @@ The `useEffect` on `mobileStack` compares the new length to the previous length:
 
 **Same length (replacement):**
 - Directly set `renderStack = mobileStack` (no animation)
+
+**Reduced motion** (`prefers-reduced-motion: reduce`): push and pop set `renderStack = mobileStack` at once, with no transition.
 
 ### CSS Classes per Screen State
 
