@@ -99,7 +99,8 @@
     "ms": "{{value}} ms",
     "percent": "{{value}} %",
     "kbps": "{{value}} kb/s",
-    "mbps": "{{value}} Mb/s"
+    "mbps": "{{value}} Mb/s",
+    "db": "{{value}} dB"
   },
   "colors": {
     "mint": "Mynte",

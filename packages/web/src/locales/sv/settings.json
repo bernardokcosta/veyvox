@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Nivåmätaren aktiveras när du går med i en röstkanal."
+      },
+      "gate": {
+        "label": "Röstaktivering",
+        "description": "Skicka bara din röst när den är starkare än tröskeln. Dra markören på mätaren för att ställa in den.",
+        "thresholdLabel": "Tröskel för röstaktivering"
       }
     },
     "output": {

@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Měřič úrovně se aktivuje po vstupu do hlasového kanálu."
+      },
+      "gate": {
+        "label": "Aktivace hlasem",
+        "description": "Hlas se odesílá, jen když je hlasitější než práh. Nastavíte ho přetažením značky na ukazateli.",
+        "thresholdLabel": "Práh aktivace hlasem"
       }
     },
     "output": {

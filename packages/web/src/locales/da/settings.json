@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Niveaumåleren aktiveres, når du går med i en stemmekanal."
+      },
+      "gate": {
+        "label": "Stemmeaktivering",
+        "description": "Send kun din stemme, når den er højere end tærsklen. Træk markøren på måleren for at indstille den.",
+        "thresholdLabel": "Tærskel for stemmeaktivering"
       }
     },
     "output": {

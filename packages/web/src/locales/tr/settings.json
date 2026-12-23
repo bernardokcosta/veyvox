@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Seviye ölçer bir ses kanalına katıldığında etkinleşir."
+      },
+      "gate": {
+        "label": "Sesle etkinleştirme",
+        "description": "Sesiniz yalnızca eşikten yüksek olduğunda gönderilir. Ayarlamak için göstergedeki işareti sürükleyin.",
+        "thresholdLabel": "Sesle etkinleştirme eşiği"
       }
     },
     "output": {

@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "L’indicateur de niveau s’active quand tu rejoins un canal vocal."
+      },
+      "gate": {
+        "label": "Activation vocale",
+        "description": "N’envoie votre voix que lorsqu’elle dépasse le seuil. Faites glisser le repère de l’indicateur pour le régler.",
+        "thresholdLabel": "Seuil d’activation vocale"
       }
     },
     "output": {

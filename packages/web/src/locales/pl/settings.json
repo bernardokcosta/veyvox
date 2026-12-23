@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Wskaźnik poziomu aktywuje się po dołączeniu do kanału głosowego."
+      },
+      "gate": {
+        "label": "Aktywacja głosem",
+        "description": "Wysyłaj głos tylko wtedy, gdy jest głośniejszy niż próg. Przeciągnij znacznik na mierniku, aby go ustawić.",
+        "thresholdLabel": "Próg aktywacji głosem"
       }
     },
     "output": {

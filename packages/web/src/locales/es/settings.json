@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "El indicador de nivel se activa cuando entras en un canal de voz."
+      },
+      "gate": {
+        "label": "Activación por voz",
+        "description": "Envía tu voz solo cuando supere el umbral. Arrastra el marcador del medidor para ajustarlo.",
+        "thresholdLabel": "Umbral de activación por voz"
       }
     },
     "output": {

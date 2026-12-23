@@ -4,6 +4,7 @@ import type { ParticipantInfo } from '../hooks/useLiveKit';
 import type { ServerEvent } from '@veyvox/shared';
 import { AudioManager } from '../audio/AudioManager';
 import { useSpaceStore } from './spaceStore';
+import { clampThresholdDb, VOICE_GATE_DEFAULT_THRESHOLD_DB } from '../audio/voiceGate';
 import { useAuthStore } from './authStore';
 import { isElectron } from '../platform/platform';
 import { voiceFlagKey } from '../utils/permissionMute';
@@ -211,6 +212,12 @@ export interface VoiceState {
   setEchoCancellation: (enabled: boolean) => void;
   setAutoGainControl: (enabled: boolean) => void;
   setRnnoiseEnabled: (enabled: boolean) => void;
+  /** Voice gate: only transmit the mic while its level exceeds the threshold. */
+  voiceGateEnabled: boolean;
+  /** Voice gate threshold in dBFS (-100 to 0). Also the local speaking-ring threshold while enabled. */
+  voiceGateThresholdDb: number;
+  setVoiceGateEnabled: (enabled: boolean) => void;
+  setVoiceGateThresholdDb: (thresholdDb: number) => void;
   deafenedUserIds: Set<string>;
   setUserDeafened: (userId: string, deafened: boolean) => void;
   // WebSocket-based voice user status (visible without joining LiveKit)
@@ -678,6 +685,10 @@ export const useVoiceStore = create<VoiceState>()(
       setEchoCancellation: (enabled) => set({ echoCancellation: enabled }),
       setAutoGainControl: (enabled) => set({ autoGainControl: enabled }),
       setRnnoiseEnabled: (enabled) => set({ rnnoiseEnabled: enabled }),
+      voiceGateEnabled: false,
+      voiceGateThresholdDb: VOICE_GATE_DEFAULT_THRESHOLD_DB,
+      setVoiceGateEnabled: (enabled) => set({ voiceGateEnabled: enabled }),
+      setVoiceGateThresholdDb: (thresholdDb) => set({ voiceGateThresholdDb: clampThresholdDb(thresholdDb) }),
       deafenedUserIds: new Set(),
       setUserDeafened: (userId, deafened) => {
         set((state) => {
@@ -1052,6 +1063,8 @@ export const useVoiceStore = create<VoiceState>()(
         echoCancellation: state.echoCancellation,
         autoGainControl: state.autoGainControl,
         rnnoiseEnabled: state.rnnoiseEnabled,
+        voiceGateEnabled: state.voiceGateEnabled,
+        voiceGateThresholdDb: state.voiceGateThresholdDb,
         soundEffectVolume: state.soundEffectVolume,
         messageSoundAllChannels: state.messageSoundAllChannels,
         pipEnabled: state.pipEnabled,
@@ -1094,6 +1107,11 @@ export const useVoiceStore = create<VoiceState>()(
         merged.watchingStreams = currentState.watchingStreams;
         merged.watchingChannels = currentState.watchingChannels;
         merged.unwatchedCameras = currentState.unwatchedCameras;
+        // Absent before the voice gate existed; a hand-edited value is clamped.
+        merged.voiceGateEnabled = persistedState?.voiceGateEnabled === true;
+        merged.voiceGateThresholdDb = typeof persistedState?.voiceGateThresholdDb === 'number'
+          ? clampThresholdDb(persistedState.voiceGateThresholdDb)
+          : currentState.voiceGateThresholdDb;
         return merged;
       },
     }

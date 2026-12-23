@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Meter level aktif setelah Anda gabung kanal voice."
+      },
+      "gate": {
+        "label": "Aktivasi suara",
+        "description": "Suara hanya dikirim saat lebih keras dari ambang batas. Seret penanda pada meter untuk mengaturnya.",
+        "thresholdLabel": "Ambang aktivasi suara"
       }
     },
     "output": {

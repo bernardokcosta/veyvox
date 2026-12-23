@@ -99,7 +99,8 @@
     "ms": "{{value}} مللي ث",
     "percent": "{{value}}٪",
     "kbps": "{{value}} كب/ث",
-    "mbps": "{{value}} مب/ث"
+    "mbps": "{{value}} مب/ث",
+    "db": "{{value}} ديسيبل"
   },
   "colors": {
     "mint": "نعناعي",

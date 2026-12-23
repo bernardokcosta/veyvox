@@ -99,7 +99,8 @@
     "ms": "{{value}} мс",
     "percent": "{{value}}%",
     "kbps": "{{value}} кбіт/с",
-    "mbps": "{{value}} Мбіт/с"
+    "mbps": "{{value}} Мбіт/с",
+    "db": "{{value}} дБ"
   },
   "colors": {
     "mint": "М'ята",

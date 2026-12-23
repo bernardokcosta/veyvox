@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "De niveaumeter wordt actief zodra je een spraakkanaal joint."
+      },
+      "gate": {
+        "label": "Spraakactivering",
+        "description": "Verstuur je stem alleen als die luider is dan de drempel. Sleep de markering op de meter om die in te stellen.",
+        "thresholdLabel": "Drempel voor spraakactivering"
       }
     },
     "output": {

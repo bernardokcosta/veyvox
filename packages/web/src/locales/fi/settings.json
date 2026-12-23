@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Tasomittari aktivoituu kun liityt äänikanavalle."
+      },
+      "gate": {
+        "label": "Ääniaktivointi",
+        "description": "Ääni lähetetään vain, kun se ylittää kynnyksen. Aseta kynnys vetämällä mittarin merkkiä.",
+        "thresholdLabel": "Ääniaktivoinnin kynnys"
       }
     },
     "output": {

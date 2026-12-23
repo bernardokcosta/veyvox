@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Indicatorul de nivel se activează după ce te alături unui canal vocal."
+      },
+      "gate": {
+        "label": "Activare vocală",
+        "description": "Îți trimite vocea doar când depășește pragul. Trage marcajul de pe indicator pentru a-l seta.",
+        "thresholdLabel": "Pragul de activare vocală"
       }
     },
     "output": {

@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Nivåmåleren aktiveres når du blir med i en talekanal."
+      },
+      "gate": {
+        "label": "Stemmeaktivering",
+        "description": "Send stemmen din bare når den er høyere enn terskelen. Dra markøren på måleren for å stille den inn.",
+        "thresholdLabel": "Terskel for stemmeaktivering"
       }
     },
     "output": {
