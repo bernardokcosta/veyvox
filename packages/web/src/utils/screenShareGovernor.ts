@@ -1,5 +1,5 @@
 import { Track, type Room } from 'livekit-client';
-import { getMediaStreamTrack, getPublisherPC } from './livekitInternals';
+import { getPublishedMediaStreamTracks, getPublisherPC, isRtpSenderActive } from './livekitInternals';
 
 /**
  * Lowers the frame rate of the local screen share while this computer cannot
@@ -56,16 +56,29 @@ export function stepGovernor(state: GovernorState, cpuLimited: boolean, configur
   return { ...state, cap: index > 0 ? steps[index - 1]! : null, overloadedPolls: 0, healthySince: null, raisedAt: now };
 }
 
-/** Null when the share has no measurable sender yet. */
-async function isShareCpuLimited(room: Room): Promise<boolean | null> {
-  const track = getMediaStreamTrack(room.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.track);
-  const sender = track && getPublisherPC(room)?.getSenders().find((candidate) => candidate.track?.id === track.id);
-  if (!sender) return null;
+/**
+ * Whether any encoder now working for the share is short of CPU. A fallback
+ * codec encodes a cloned track through its own sender, and after a codec
+ * regression it is the only one left working, so all of the share's senders
+ * count. Null when none of them can be measured yet.
+ */
+export async function isShareCpuLimited(room: Room): Promise<boolean | null> {
+  const publication = room.localParticipant.getTrackPublication(Track.Source.ScreenShare);
+  const trackIds = new Set(getPublishedMediaStreamTracks(publication?.track).map((track) => track.id));
+  if (trackIds.size === 0) return null;
   let limited: boolean | null = null;
-  (await sender.getStats()).forEach((report: { type: string; active?: boolean; qualityLimitationReason?: string }) => {
-    if (report.type !== 'outbound-rtp' || report.active === false) return;
-    limited = limited === true || report.qualityLimitationReason === 'cpu';
-  });
+  for (const sender of getPublisherPC(room)?.getSenders() ?? []) {
+    if (!sender.track || !trackIds.has(sender.track.id)) continue;
+    try {
+      if (!isRtpSenderActive(sender)) continue;
+      (await sender.getStats()).forEach((report: { type: string; active?: boolean; qualityLimitationReason?: string }) => {
+        if (report.type !== 'outbound-rtp' || report.active === false) return;
+        limited = limited === true || report.qualityLimitationReason === 'cpu';
+      });
+    } catch {
+      // A sender removed mid-read says nothing about the ones still encoding.
+    }
+  }
   return limited;
 }
 

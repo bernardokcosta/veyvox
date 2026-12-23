@@ -391,7 +391,10 @@ the request; sources under 540 on the short side keep one layer.
 While a share is live its sender stats are read every 4 s. Three consecutive
 reads with `qualityLimitationReason: 'cpu'` lower the live frame rate to 30,
 then 20; 60 s without it raises one step, and that wait doubles (up to 15 min)
-when a raise fails. `voiceStore.screenShareFpsCap` carries the ceiling, applies
+when a raise fails. Every sender now encoding the share counts: the primary and
+an active fallback codec, which has its own sender on a cloned track and is the
+only one left after an HEVC share regresses to H.264. Paused senders do not.
+`voiceStore.screenShareFpsCap` carries the ceiling, applies
 to capture and senders through the normal live-update path, keeps the chosen
 bitrate, is never persisted and never rewrites `screenShareConfig`.
 
