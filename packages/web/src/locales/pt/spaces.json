@@ -366,7 +366,25 @@
     "unheldLocked": "Você só pode alternar permissões que você mesmo tem. As outras ficam bloqueadas.",
     "unheldPermission": "Você não tem esta permissão",
     "copyUnheld": "Este cargo tem permissões que você não tem, então você não pode copiá-lo.",
-    "copyDeleteUnheld": "Este cargo tem permissões que você não tem, então você não pode copiá-lo nem excluí-lo."
+    "copyDeleteUnheld": "Este cargo tem permissões que você não tem, então você não pode copiá-lo nem excluí-lo.",
+    "hoisted": "Mostrar membros com este cargo separadamente na lista de membros",
+    "hoistedHint": "Os membros aparecem sob o cargo mais alto que é mostrado separadamente, ou junto de todos que estão online.",
+    "mentionable": "Permitir que todos mencionem este cargo com @",
+    "mentionableHint": "Sem isso, só membros com “{{permission}}” podem mencioná-lo.",
+    "owner": {
+      "entryHint": "Tem todas as permissões. Escolha como o dono aparece.",
+      "title": "Exibição do dono",
+      "ownerOnly": "Só o dono pode mudar como o dono aparece.",
+      "rolesNote": "O dono tem todas as permissões. Cargos dados ao dono só mudam como ele aparece.",
+      "colorLabel": "Cor do nome",
+      "colorDefault": "Padrão",
+      "display": "Exibição",
+      "hoisted": "Mostrar o dono em um grupo próprio no topo da lista de membros",
+      "colorOverrides": "Usar esta cor mesmo quando o dono tem cargos",
+      "crown": "Mostrar uma coroa ao lado do nome do dono na lista de membros",
+      "mentionable": "Permitir que todos mencionem o dono com @",
+      "saved": "Exibição do dono salva"
+    }
   },
   "memberRoles": {
     "title": "Editar cargos de {{name}}",
@@ -400,7 +418,8 @@
       "moveMembers": "Mover membros",
       "stream": "Transmitir",
       "disconnectMembers": "Desconectar membros",
-      "mentionEveryone": "Mencionar @everyone, @here e cargos"
+      "mentionEveryone": "Mencionar @everyone, @here e cargos",
+      "manageWebhooks": "Gerenciar webhooks"
     },
     "tristate": {
       "deny": "Negar",
@@ -431,7 +450,17 @@
     "removeUnheldShort": "Somente quem tem estas permissões pode removê-la",
     "aboveYouRole": "Este cargo tem hierarquia igual ou superior ao seu cargo mais alto. Você pode ver a substituição dele, mas não alterá-la nem removê-la.",
     "aboveYouMember": "Este membro tem hierarquia igual ou superior à sua. Você pode ver a substituição dele, mas não alterá-la nem removê-la.",
-    "aboveYouShort": "Hierarquia igual ou superior ao seu cargo mais alto"
+    "aboveYouShort": "Hierarquia igual ou superior ao seu cargo mais alto",
+    "categorySync": {
+      "synced": "Sincronizado com <strong>{{name}}</strong>: este canal segue as permissões da categoria.",
+      "notSynced": "Não sincronizado com <strong>{{name}}</strong>: este canal tem permissões próprias.",
+      "syncNow": "Sincronizar agora",
+      "syncing": "Sincronizando…",
+      "saveFirst": "Salve ou descarte suas alterações primeiro.",
+      "confirmTitle": "Sincronizar com {{name}}?",
+      "confirmDescription": "As permissões próprias deste canal serão removidas e ele voltará a seguir <strong>{{name}}</strong>. Pessoas que a categoria permite podem passar a ver o canal.",
+      "confirm": "Sincronizar"
+    }
   },
   "sidebar": {
     "directMessages": "Mensagens diretas",
@@ -454,7 +483,8 @@
       "created": "Pasta criada",
       "moved": "Movido para a pasta",
       "removed": "Removido da pasta",
-      "ungrouped": "Pasta desagrupada"
+      "ungrouped": "Pasta desagrupada",
+      "voiceActive": "Há pessoas na voz nesta pasta"
     },
     "space": {
       "inviteCopied": "Link de convite copiado para a área de transferência",
@@ -470,10 +500,15 @@
       },
       "left": "Você saiu do espaço",
       "leaveFailed": "Falha ao sair do espaço",
-      "unreadMessages_one": "{{count}} mensagem não lida",
-      "unreadMessages_many": "{{count}} mensagens não lidas",
-      "unreadMessages_other": "{{count}} mensagens não lidas",
-      "unreadMessagesOver99": "Mais de 99 mensagens não lidas"
+      "voiceActive": "Há pessoas na voz",
+      "voiceHeading_one": "Na voz — {{count}}",
+      "voiceHeading_many": "Na voz — {{count}}",
+      "voiceHeading_other": "Na voz — {{count}}",
+      "voiceMore_one": "Mais {{count}} pessoa na voz",
+      "voiceMore_many": "Mais {{count}} pessoas na voz",
+      "voiceMore_other": "Mais {{count}} pessoas na voz",
+      "voiceLoading": "Carregando…",
+      "unreadMentions": "Menções não lidas: {{n}}"
     },
     "dmList": {
       "newDm": "Nova mensagem direta",
@@ -507,7 +542,12 @@
     "dmUnreadMessages_one": "{{count}} mensagem direta não lida",
     "dmUnreadMessages_many": "{{count}} mensagens diretas não lidas",
     "dmUnreadMessages_other": "{{count}} mensagens diretas não lidas",
-    "dmUnreadMessagesOver99": "Mais de 99 mensagens diretas não lidas"
+    "dmUnreadMessagesOver99": "Mais de 99 mensagens diretas não lidas",
+    "friendRequests": "Pedidos de amizade: {{n}}",
+    "keptDms": {
+      "keep": "Manter na barra lateral",
+      "remove": "Remover da barra lateral"
+    }
   },
   "channels": {
     "resizeHandle": "Redimensionar lista de canais",
@@ -652,5 +692,18 @@
     "empty": "Este espaço ainda não tem um álbum de figurinhas.",
     "create": "Criar álbum do espaço",
     "add": "Adicionar figurinha"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Permita que outros aplicativos publiquem neste canal. Cada webhook tem uma URL privada que aceita dados no formato do Discord e do Slack.",
+    "name": "Nome do webhook",
+    "create": "Criar webhook",
+    "secret": "Copie as URLs agora. Elas são mostradas só uma vez, e qualquer pessoa que tenha uma delas pode publicar aqui.",
+    "discord": "URL do Discord",
+    "slack": "URL do Slack",
+    "rotate": "Redefinir URLs",
+    "remove": "Excluir webhook",
+    "revoke": "As URLs atuais de {{name}} param de funcionar imediatamente. As mensagens já enviadas são mantidas.",
+    "inactive": "Não está publicando: quem criou as URLs não pode mais publicar aqui. Redefina as URLs para usá-lo de novo."
   }
 }

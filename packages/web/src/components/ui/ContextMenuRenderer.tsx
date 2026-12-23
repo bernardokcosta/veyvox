@@ -11,6 +11,7 @@ import {
   type ContextMenuSubmenu,
 } from '../../stores/contextMenuStore';
 import { useUIStore } from '../../stores/uiStore';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 
 // ── Desktop item button ──────────────────────────────────────────────────────
@@ -505,6 +506,8 @@ function MobileMenu({ items, close }: MobileMenuProps) {
   const { t } = useTranslation('common');
   const [submenuStack, setSubmenuStack] = useState<ContextMenuSubmenu | null>(null);
   const portalContainer = usePortalContainer();
+  useBackLayer(true, close);
+  useBackLayer(submenuStack !== null, () => setSubmenuStack(null));
 
   // Dismiss on scroll/resize
   useEffect(() => {

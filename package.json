@@ -1,6 +1,6 @@
 {
   "name": "veyvox",
-  "version": "1.17.25",
+  "version": "1.18.0",
   "private": true,
   "description": "Open, self-hosted communication platform — text, voice, and video",
   "license": "AGPL-3.0-only",
@@ -31,19 +31,19 @@
     "bump": "node scripts/bump-version.mjs"
   },
   "devDependencies": {
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "png-to-ico": "^3.0.2",
     "png2icons": "^2.0.1",
     "sharp": "^0.35.6",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.77.0"
   },
   "pnpm": {
     "overrides": {
       "dbus-next>xml2js": "^0.6.2",
       "dbus-next>usocket": "-",
       "@vencord/venmic>cmake-js": "-",
-      "@rollup/plugin-node-resolve@16.0.3>deepmerge": "-",
+      "@rollup/plugin-node-resolve@16.1.0>deepmerge": "-",
       "drizzle-kit@0.31.11>@esbuild-kit/esm-loader": "-",
       "app-builder-lib>electron-builder-squirrel-windows": "-",
       "@electron/asar": "^4.3.4",
@@ -71,7 +71,7 @@
       "http-cache-semantics@^4": "^4.3.0",
       "source-map-js@^1": "^1.2.2",
       "lodash@^4": "^4.18.0",
-      "typescript@7.0.2": "5.9.3",
+      "typescript@7.0.2": "6.0.3",
       "esbuild@^0.18": "^0.28.2",
       "css-what": "^8.1.0",
       "semver@^7": "^7.8.6",
@@ -88,10 +88,10 @@
     "patchedDependencies": {
       "dir-compare@4.2.0": "patches/dir-compare@4.2.0.patch",
       "uiohook-napi@1.5.5": "patches/uiohook-napi@1.5.5.patch",
-      "@rollup/plugin-node-resolve@16.0.3": "patches/@rollup__plugin-node-resolve@16.0.3.patch"
+      "@rollup/plugin-node-resolve@16.1.0": "patches/@rollup__plugin-node-resolve@16.1.0.patch"
     }
   },
-  "packageManager": "pnpm@10.34.3",
+  "packageManager": "pnpm@10.34.10",
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
     "pnpm": ">=10.0.0"

@@ -71,7 +71,11 @@
     "editRoles": "Redigera roller",
     "viewFull": "Visa full profil",
     "addFriend": "Lägg till vän",
-    "playingNow": "Spelar nu"
+    "playingNow": "Spelar nu",
+    "status": {
+      "change": "Ändra status",
+      "changeFailed": "Det gick inte att ändra din status: {{reason}}"
+    }
   },
   "activity": {
     "title": "Aktiva nu",
@@ -97,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Öppna låt"
+  },
+  "notification": {
+    "requestTitle": "Vänförfrågan",
+    "requestBody": "{{name}} vill bli din vän"
   }
 }

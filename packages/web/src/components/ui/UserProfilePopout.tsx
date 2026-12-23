@@ -22,13 +22,14 @@ import { uploadUrl } from '../../utils/assetUrls';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
 import { replaceEmojiShortcodes, useEmojiShortcodeNames } from '../../utils/emojiShortcodes';
 import { computeFloatingPosition, type AnchorRect, type Placement } from '../../hooks/useFloatingPosition';
-import { useProfileMemberRoles } from '../../hooks/useProfileMember';
+import { useProfileMemberRoles, useProfileOwnedSpace } from '../../hooks/useProfileMember';
 import { useShownStatus } from '../../hooks/useShownStatus';
 import { viewerCanEditMemberRoles } from '../../utils/roleHierarchy';
 import { ProfileRoles } from './ProfileRoles';
 import { ProfileSpaceNickname } from './ProfileSpaceNickname';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ProfileActivities } from './ProfileActivities';
+import { ProfileStatusPicker } from './ProfileStatusPicker';
 
 /** Gap between the card and the element it was opened from. */
 const ANCHOR_OFFSET = 8;
@@ -44,9 +45,11 @@ interface UserProfilePopoutProps {
   placement?: Placement;
   /** The space member the card was opened for; shows their roles in that space. */
   member?: ProfileMemberContext | null;
+  /** Offer the status picker when the card depicts the signed-in user (`ProfileCardOptions`). */
+  statusPicker?: boolean;
 }
 
-export function UserProfilePopout({ user: propUser, onClose, anchor, placement = 'right', member = null }: UserProfilePopoutProps) {
+export function UserProfilePopout({ user: propUser, onClose, anchor, placement = 'right', member = null, statusPicker = false }: UserProfilePopoutProps) {
   useEmojiShortcodeNames();
   const { t } = useTranslation(['social', 'common', 'voice']);
   const navigate = useNavigate();
@@ -63,6 +66,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
     isYou && s.myActivities ? s.myActivities : activitiesFor(s.userActivities, user.id),
   );
   const roles = useProfileMemberRoles(member);
+  const ownedSpace = useProfileOwnedSpace(member);
   const isMobile = useUIStore((s) => s.isMobile);
   // Edit Roles opens the member role editor, which is desktop-only. It is
   // offered by the rule the editor gates with (permissions.md, "Role
@@ -277,6 +281,13 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
           )}
         </div>
 
+        {statusPicker && isYou && (
+          <>
+            <div className="border-t border-white/[0.06] my-3" />
+            <ProfileStatusPicker />
+          </>
+        )}
+
         {/* Dynamic Activities (Gaming, Music with progress, Streaming, etc.) */}
         <ProfileActivities activities={activities} skipCustom={!!user.customStatus} />
 
@@ -293,10 +304,10 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
           </>
         )}
 
-        {roles.length > 0 && (
+        {(roles.length > 0 || ownedSpace) && (
           <>
             <div className="border-t border-white/[0.06] my-3" />
-            <ProfileRoles roles={roles} />
+            <ProfileRoles roles={roles} ownerSpace={ownedSpace} />
           </>
         )}
 

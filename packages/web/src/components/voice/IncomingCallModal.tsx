@@ -3,21 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { userDisplayName } from '../../utils/identity';
-import { sendDmCallReject } from '../../utils/dmCall';
+import { declineIncomingDmCall } from '../../utils/dmCall';
 import { acceptIncomingDmCall } from '../../utils/voiceActions';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
 import { Avatar } from '../ui/Avatar';
 import type { User } from '@veyvox/shared';
 
-/**
- * Decline only the native ring's slot, leaving the active call intact.
- */
-function declineRing(): void {
-  const { incomingCall, setIncomingCall } = useVoiceStore.getState();
-  if (!incomingCall) return;
-  sendDmCallReject(incomingCall);
-  setIncomingCall(null);
-}
+/** How long the server rings a call before it ends it as missed (`createDmRoom` in ws/handler.ts). */
+const RING_MS = 60_000;
 
 export function IncomingCallModal() {
   const { t } = useTranslation(['voice', 'common']);
@@ -25,11 +18,13 @@ export function IncomingCallModal() {
   const acceptBlocked = useVoiceStore((s) => !!s.incomingCall && s.pendingDmCancels.has(s.incomingCall.dmChannelId));
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Auto-dismiss after 30 seconds
+  // Not answering is not declining: a reject here would end the call for the
+  // caller and for this account's other devices, and record it as rejected.
+  // The server ends the ring itself; this only clears a card its event did not
+  // reach (the socket is down, or a group call others already answered).
   useEffect(() => {
     if (incomingCall) {
-      // Auto-reject after timeout
-      timerRef.current = setTimeout(declineRing, 30000);
+      timerRef.current = setTimeout(() => useVoiceStore.getState().setIncomingCall(null), RING_MS);
     }
     return () => {
       if (timerRef.current) {
@@ -58,7 +53,7 @@ export function IncomingCallModal() {
 
   const handleDecline = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    declineRing();
+    declineIncomingDmCall();
   };
 
   return (

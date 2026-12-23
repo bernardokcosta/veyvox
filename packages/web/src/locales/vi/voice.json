@@ -9,7 +9,8 @@
     "cameraUnavailable": "Camera không khả dụng",
     "cameraPermissionRevoked": "Quyền camera bị thu hồi",
     "cameraDisconnected": "Camera ngắt",
-    "joinedOtherSession": "Voice ngắt — tham gia từ phiên khác"
+    "joinedOtherSession": "Voice ngắt — tham gia từ phiên khác",
+    "outputDisconnectedDefault": "Loa ngắt — chuyển sang mặc định hệ thống"
   },
   "juno": {
     "pizza": {
@@ -363,7 +364,9 @@
       "encoderImplementation": "Triển khai bộ mã",
       "qpDelta": "Delta tổng QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Tăng tốc",
+      "encodeTime": "Thời gian mã hóa mỗi khung hình"
     },
     "source": {
       "microphone": "Micro",
@@ -372,7 +375,25 @@
       "screenAudio": "Âm màn hình",
       "unknown": "Không rõ"
     },
-    "remoteParticipant": "Xa"
+    "remoteParticipant": "Xa",
+    "acceleration": {
+      "hardware": "Phần cứng",
+      "software": "Phần mềm",
+      "unknown": "Không rõ"
+    },
+    "limitation": {
+      "cpu": "Bị giới hạn bởi CPU",
+      "bandwidth": "Bị giới hạn bởi băng thông",
+      "other": "Chất lượng bị giới hạn"
+    },
+    "recorder": {
+      "title": "Ghi số liệu",
+      "hint": "Ghi lại chất lượng chia sẻ màn hình trong tối đa một giờ, kể cả khi đóng bảng này. Không lưu tên hay địa chỉ.",
+      "start": "Bắt đầu ghi",
+      "stop": "Dừng ({{time}})",
+      "copy": "Sao chép JSON",
+      "copyFailed": "Không thể sao chép bản ghi"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -488,7 +509,12 @@
     "watch": "Xem phát",
     "watchShort": "Xem",
     "mute": "Tắt tiếng phát",
-    "isStreaming": "{{name}} đang phát"
+    "isStreaming": "{{name}} đang phát",
+    "watchersLabel_other": "{{count}} người đang xem luồng của bạn",
+    "watchersHeading_other": "Đang xem — {{count}}",
+    "watchersTitle": "Ai đang xem",
+    "watchersEmpty": "Chưa có ai xem",
+    "audioOnly": "Chỉ âm thanh: video đang tắt"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Mạng người phát không ổn định",
@@ -616,5 +642,31 @@
   },
   "callOngoing": "Cuộc gọi đang diễn ra",
   "rejoinCall": "Quay lại cuộc gọi",
-  "callWaiting": "Đang chờ người kia · kết thúc sau {{remaining}}"
+  "callWaiting": "Đang chờ người kia · kết thúc sau {{remaining}}",
+  "ownView": {
+    "title": "Chế độ xem của tôi",
+    "localOnly": "Chỉ bạn thấy thay đổi này. Người khác vẫn thấy bạn.",
+    "hideTile": "Ẩn ô của tôi",
+    "hideScreen": "Ẩn ô chia sẻ màn hình của tôi",
+    "remember": "Ghi nhớ cho lần sau",
+    "notSharing": "Bạn không chia sẻ màn hình"
+  },
+  "layout": {
+    "title": "Bố cục cuộc gọi",
+    "grid": "Lưới",
+    "stage": "Sân khấu",
+    "stageSide": "Sân khấu, dải bên phải",
+    "moveToStage": "Hiển thị lớn",
+    "moveToStrip": "Chuyển vào dải",
+    "emptyStage": "Kéo một ô vào đây để hiển thị lớn",
+    "backToStage": "Quay lại chế độ sân khấu",
+    "returnToStageHint": "Nhấp để quay lại chế độ sân khấu"
+  },
+  "joinConfirm": {
+    "title": "Tham gia {{channel}}?",
+    "description": "Bạn sẽ được kết nối với kênh thoại này.",
+    "leaveCurrentChannel": "Bạn sẽ rời kênh thoại hiện tại và kết nối với kênh này.",
+    "leaveCall": "Bạn sẽ rời cuộc gọi hiện tại và kết nối với kênh thoại này.",
+    "confirm": "Tham gia"
+  }
 }

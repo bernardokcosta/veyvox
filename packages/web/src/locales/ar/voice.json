@@ -9,7 +9,8 @@
     "cameraUnavailable": "الكاميرا غير متاحة",
     "cameraPermissionRevoked": "أُلغي إذن الكاميرا",
     "cameraDisconnected": "انفصلت الكاميرا",
-    "joinedOtherSession": "انفصل الصوت — تم الانضمام من جلسة أخرى"
+    "joinedOtherSession": "انفصل الصوت — تم الانضمام من جلسة أخرى",
+    "outputDisconnectedDefault": "انفصلت السماعة — تم التبديل إلى افتراضي النظام"
   },
   "juno": {
     "pizza": {
@@ -375,7 +376,9 @@
       "encoderImplementation": "تنفيذ المشفر",
       "qpDelta": "دلتا مجموع QP",
       "nackDelta": "دلتا NACK",
-      "pliDelta": "دلتا PLI"
+      "pliDelta": "دلتا PLI",
+      "acceleration": "التسريع",
+      "encodeTime": "وقت ترميز الإطار"
     },
     "source": {
       "microphone": "ميكروفون",
@@ -384,7 +387,25 @@
       "screenAudio": "صوت الشاشة",
       "unknown": "غير معروف"
     },
-    "remoteParticipant": "بعيد"
+    "remoteParticipant": "بعيد",
+    "acceleration": {
+      "hardware": "عتاد",
+      "software": "برمجي",
+      "unknown": "غير معروف"
+    },
+    "limitation": {
+      "cpu": "محدود بالمعالج",
+      "bandwidth": "محدود بعرض النطاق",
+      "other": "الجودة محدودة"
+    },
+    "recorder": {
+      "title": "تسجيل الإحصاءات",
+      "hint": "يسجّل جودة مشاركات الشاشة لمدة تصل إلى ساعة، حتى مع إغلاق هذه اللوحة. لا يحفظ أسماء أو عناوين.",
+      "start": "بدء التسجيل",
+      "stop": "إيقاف ({{time}})",
+      "copy": "نسخ JSON",
+      "copyFailed": "تعذّر نسخ التسجيل"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -500,7 +521,22 @@
     "watch": "مشاهدة البث",
     "watchShort": "مشاهدة",
     "mute": "كتم البث",
-    "isStreaming": "{{name}} يبث"
+    "isStreaming": "{{name}} يبث",
+    "watchersLabel_one": "شخص واحد يشاهد بثك",
+    "watchersLabel_many": "{{count}} شخصًا يشاهدون بثك",
+    "watchersLabel_other": "{{count}} شخص يشاهدون بثك",
+    "watchersLabel_few": "{{count}} أشخاص يشاهدون بثك",
+    "watchersLabel_zero": "{{count}} شخص يشاهدون بثك",
+    "watchersLabel_two": "شخصان يشاهدان بثك",
+    "watchersHeading_one": "المشاهدون — {{count}}",
+    "watchersHeading_many": "المشاهدون — {{count}}",
+    "watchersHeading_other": "المشاهدون — {{count}}",
+    "watchersHeading_few": "المشاهدون — {{count}}",
+    "watchersHeading_zero": "المشاهدون — {{count}}",
+    "watchersHeading_two": "المشاهدون — {{count}}",
+    "watchersTitle": "من يشاهد",
+    "watchersEmpty": "لا أحد يشاهد بعد",
+    "audioOnly": "الصوت فقط: الفيديو متوقف"
   },
   "streamDiagnostics": {
     "publisherNetwork": "شبكة الباث غير مستقرة",
@@ -636,5 +672,31 @@
   },
   "callOngoing": "مكالمة جارية",
   "rejoinCall": "العودة إلى المكالمة",
-  "callWaiting": "بانتظار الشخص الآخر · تنتهي خلال {{remaining}}"
+  "callWaiting": "بانتظار الشخص الآخر · تنتهي خلال {{remaining}}",
+  "ownView": {
+    "title": "عرضي",
+    "localOnly": "أنت وحدك ترى هذا التغيير. لا يزال الآخرون يرونك.",
+    "hideTile": "إخفاء مربعي",
+    "hideScreen": "إخفاء مربع مشاركة شاشتي",
+    "remember": "تذكّر هذا للمرة القادمة",
+    "notSharing": "أنت لا تشارك شاشتك"
+  },
+  "layout": {
+    "title": "تخطيط المكالمة",
+    "grid": "شبكة",
+    "stage": "منصة",
+    "stageSide": "منصة مع شريط على اليمين",
+    "moveToStage": "عرض بحجم كبير",
+    "moveToStrip": "نقل إلى الشريط",
+    "emptyStage": "اسحب مربعًا إلى هنا لعرضه بحجم كبير",
+    "backToStage": "العودة إلى عرض المنصة",
+    "returnToStageHint": "انقر للعودة إلى عرض المنصة"
+  },
+  "joinConfirm": {
+    "title": "الانضمام إلى {{channel}}؟",
+    "description": "سيتم توصيلك بهذه القناة الصوتية.",
+    "leaveCurrentChannel": "ستغادر قناتك الصوتية الحالية وتتصل بهذه القناة.",
+    "leaveCall": "ستغادر مكالمتك الحالية وتتصل بهذه القناة الصوتية.",
+    "confirm": "انضمام"
+  }
 }

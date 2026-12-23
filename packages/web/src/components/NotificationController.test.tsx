@@ -1,7 +1,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import type { DmChannel, MessageWithUser, NotificationSetting, User } from '@veyvox/shared';
+import type { Channel, DmChannel, FriendRequest, MessageWithUser, NotificationSetting, User } from '@veyvox/shared';
 import { notificationSettingKey, useNotificationSettingsStore } from '../stores/notificationSettingsStore';
 import { NotificationController } from './NotificationController';
 import { sendNotification } from '../platform/notifications';
@@ -10,6 +10,8 @@ import { useSpaceStore } from '../stores/spaceStore';
 import { useChatStore } from '../stores/chatStore';
 import { useUIStore } from '../stores/uiStore';
 import { useVoiceStore } from '../stores/voiceStore';
+import { useDeviceNotificationStore } from '../stores/deviceNotificationStore';
+import { notifyFriendRequest } from '../utils/alerts';
 import { setLanguage } from '../i18n';
 
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
@@ -42,10 +44,11 @@ beforeEach(() => {
   BrowserNotification.instances = [];
   vi.spyOn(window, 'focus').mockImplementation(() => {});
   vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+  useDeviceNotificationStore.setState({ chosen: true, permission: 'granted' });
   useAuthStore.setState({ user: { id: 'me' } as User });
   useSpaceStore.setState({
     channelToSpaceMap: new Map([['remote-chat', 'remote-space']]),
-    dmChannels: [{ id: 'dm' } as DmChannel],
+    dmChannels: [{ id: 'dm', members: [] as User[] } as DmChannel],
   });
   useChatStore.setState({ realtimeMessageEvents: [] });
   useUIStore.setState({ isMobile: false, mobileStack: [] });
@@ -73,6 +76,16 @@ describe('notification clicks', () => {
     expect(notification.close).toHaveBeenCalledOnce();
   });
 
+  it('opens a click made before the conversations arrived, once they do', () => {
+    useSpaceStore.setState({ channelToSpaceMap: new Map(), dmChannels: [] });
+    const view = mount();
+    sendNotification('Message', 'Hello', { channelId: 'dm', userId: 'me' });
+    act(() => BrowserNotification.instances[0]!.onclick?.());
+    expect(view.getByTestId('route')).toHaveTextContent('/channels/other/old');
+    act(() => useSpaceStore.setState({ dmChannels: [{ id: 'dm', members: [] as User[] } as DmChannel] }));
+    expect(view.getByTestId('route')).toHaveTextContent('/channels/@me/dm');
+  });
+
   it('routes an Electron click and removes its IPC listener on unmount', () => {
     const off = vi.fn();
     let click: ((options: { channelId: string; userId: string }) => void) | undefined;
@@ -90,7 +103,7 @@ describe('notification clicks', () => {
   });
 
   it('supports an older Electron bridge without the click API', () => {
-    window.backspace = { onWindowFocusChange: vi.fn() } as unknown as NonNullable<Window['backspace']>;
+    window.backspace = { onWindowFocusChange: vi.fn(), setBadgeCount: vi.fn() } as unknown as NonNullable<Window['backspace']>;
     expect(() => mount().unmount()).not.toThrow();
   });
 
@@ -165,6 +178,87 @@ describe('notification clicks', () => {
   });
 });
 
+describe('a click that opened the app', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('opens the conversation on a phone once it is known', () => {
+    window.history.replaceState(null, '', '/channels/remote-space/remote-chat#notification');
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(390);
+    useUIStore.setState({ isMobile: true });
+    const conversations = { channelToSpaceMap: useSpaceStore.getState().channelToSpaceMap, dmChannels: useSpaceStore.getState().dmChannels };
+    useSpaceStore.setState({ channelToSpaceMap: new Map(), dmChannels: [] });
+    mount();
+    expect(useUIStore.getState().mobileStack).toEqual([]);
+    act(() => useSpaceStore.setState(conversations));
+    expect(useUIStore.getState().mobileStack.at(-1)).toMatchObject({ screen: 'channel-chat', params: { channelId: 'remote-chat' } });
+  });
+});
+
+describe('a friend request', () => {
+  const request = { id: 'r', fromId: 'olle', toId: 'me', status: 'pending', user: { id: 'olle', username: 'olle', displayName: 'Olle' } } as unknown as FriendRequest;
+
+  it('opens the friends page', () => {
+    const view = mount();
+    notifyFriendRequest(request);
+    expect(BrowserNotification.instances.map((n) => [n.title, n.body])).toEqual([['Friend request', 'Olle wants to be your friend']]);
+    act(() => BrowserNotification.instances[0]!.onclick?.());
+    expect(view.getByTestId('route')).toHaveTextContent('/channels/@me');
+  });
+
+  it('raises none on Do Not Disturb, in a focused window or with notifications off here', () => {
+    useAuthStore.setState({ user: { id: 'me', status: 'dnd' } as User });
+    notifyFriendRequest(request);
+    useAuthStore.setState({ user: { id: 'me', status: 'online' } as User });
+    useDeviceNotificationStore.setState({ chosen: false });
+    notifyFriendRequest(request);
+    useDeviceNotificationStore.setState({ chosen: true });
+    vi.mocked(document.hasFocus).mockReturnValue(true);
+    notifyFriendRequest(request);
+    expect(BrowserNotification.instances).toEqual([]);
+  });
+});
+
+describe('what a notification says', () => {
+  it('names the channel and the space, or the group, and reads a webhook\'s card', () => {
+    useSpaceStore.setState({
+      spaces: [{ id: 'remote-space', name: 'Garden' } as never],
+      channels: [{ id: 'remote-chat', name: 'chat' } as Channel],
+      dmChannels: [{ id: 'dm', ownerId: 'other', name: 'Crew', members: [] as User[] } as unknown as DmChannel],
+    });
+    mount();
+    act(() => vi.advanceTimersByTime(1000));
+    const user = { id: 'other', username: 'olle', displayName: 'Olle' } as User;
+    act(() => useChatStore.setState({ realtimeMessageEvents: [{ channelId: 'dm', message: { id: '1', userId: 'other', user, content: 'hi' } as MessageWithUser }] }));
+    expect(BrowserNotification.instances.at(-1)).toMatchObject({ title: 'Olle (Crew)', body: 'hi' });
+    useNotificationSettingsStore.getState().apply({ spaceId: 'remote-space', channelId: null, level: 'all', muted: false, mutedUntil: null, updatedAt: 1 });
+    act(() => useChatStore.setState({ realtimeMessageEvents: [{
+      channelId: 'remote-chat', message: { id: '3', userId: null, user, content: null, embeds: [{ embedType: 'webhook', title: 'Build failed' }] } as unknown as MessageWithUser,
+    }] }));
+    expect(BrowserNotification.instances.at(-1)).toMatchObject({ title: 'Olle (#chat, Garden)', body: 'Build failed' });
+  });
+
+  function receive(content: string, type?: 'system') {
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => useChatStore.setState({ realtimeMessageEvents: [{
+      channelId: 'dm', message: { id: 'line', channelId: 'dm', userId: 'other', content, type } as MessageWithUser,
+    }] }));
+    return BrowserNotification.instances.map((n) => n.body);
+  }
+
+  it('names the people it mentions instead of their ids', () => {
+    useSpaceStore.setState({ dmChannels: [{ id: 'dm', members: [{ id: 'me', username: 'me', displayName: 'Bo_B' }] } as unknown as DmChannel] });
+    mount();
+    expect(receive('<@me> and <@gone> *look*')).toEqual(['@Bo_B and @Unknown User look']);
+  });
+
+  it('reads a system message as the app does, and leaves a ringing call to its own notification', () => {
+    const call = { event: 'call_history', startedAt: 1, connectedAt: null, endedAt: null, status: 'ringing' };
+    mount();
+    expect(receive(JSON.stringify(call), 'system')).toEqual([]);
+    expect(receive(JSON.stringify({ ...call, endedAt: 2, status: 'missed' }), 'system')).toEqual(['Missed call']);
+  });
+});
+
 describe('which messages raise a notification (#317)', () => {
   const event = (id: string, channelId: string, content: string, userId = 'other') => ({
     channelId,
@@ -175,7 +269,7 @@ describe('which messages raise a notification (#317)', () => {
     useAuthStore.setState({ user: { id: 'me', status } as User });
     useSpaceStore.setState({
       channelToSpaceMap: new Map([['general', 'home-space'], ['remote-chat', 'remote-space']]),
-      dmChannels: [{ id: 'dm' } as DmChannel, { id: 'remote-dm' } as DmChannel],
+      dmChannels: [{ id: 'dm', members: [] as User[] } as DmChannel, { id: 'remote-dm', members: [] as User[] } as DmChannel],
     });
     mount();
     act(() => vi.advanceTimersByTime(1000));
@@ -248,7 +342,7 @@ describe('notification settings (#394)', () => {
     useNotificationSettingsStore.setState({ settings: new Map(entries) });
     useSpaceStore.setState({
       channelToSpaceMap: new Map([['general', 'home-space'], ['remote-chat', 'remote-space']]),
-      dmChannels: [{ id: 'dm' } as DmChannel],
+      dmChannels: [{ id: 'dm', members: [] as User[] } as DmChannel],
     });
     mount();
     act(() => vi.advanceTimersByTime(1000));

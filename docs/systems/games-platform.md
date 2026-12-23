@@ -1,9 +1,14 @@
 # Games Platform (Voice Channel Plugins)
 
 Source files:
-- `packages/shared/src/games.ts` — Shared types, `GAME_ID_PATTERN`, `GAME_BRIDGE_PROTOCOL_VERSION`, `GAME_MAX_BUNDLE_BYTES`, `validateGameManifest()`, `compareSemver()`
-- `packages/server/src/games/pluginTypes.ts` — `VeyvoxGameServerPlugin`, `GameHostContext`, `GamePluginFactory`, `GamePluginError`
+- `packages/shared/src/gamePluginApi.ts` — The contract for game authors in one file without imports: manifest, permissions, host API, plugin interface. Copy it into a game
+- `packages/shared/src/games.ts` — Other shared types, `GAME_ID_PATTERN`, `GAME_BRIDGE_PROTOCOL_VERSION`, `GAME_MAX_BUNDLE_BYTES`, `validateGameManifest()`, `compareSemver()`
+- `packages/server/src/games/pluginTypes.ts` — `GamePluginError`; re-exports the contract types
 - `packages/server/src/games/bundleInstaller.ts` — SSRF-checked manifest fetch (`ETag`), `.tar.gz` download, SHA-256 verification, safe extraction
+- `packages/server/src/games/pluginRunner.ts` — `PluginRunner`, the only way the manager talks to a running version; the `inline` implementation
+- `packages/server/src/games/pluginProcess.ts` — the `process` implementation: spawn, calls, limits, host API on the server side
+- `packages/server/src/games/pluginChild.ts` — entry point of a plugin process: host API on the plugin side, lock-down
+- `packages/server/src/games/manifestSignature.ts` — Ed25519 check of a manifest
 - `packages/server/src/games/gamePluginManager.ts` — Plugin lifecycle, multi-version room affinity & draining, 1 s tick loop, 6 h auto-update scheduler, fail-soft default seeding
 - `packages/server/src/games/gameProgression.ts` — Atomic `settleGameRound()`, `readGameRanking()`, `getSanitizedSpaceProfiles()`
 - `packages/server/src/routes/games.ts` — Instance admin, space admin, voice channel room, ranking, and versioned asset routes
@@ -27,10 +32,10 @@ Governance is split across two administrative tiers:
 
 | Tier | Who | Surface | Capabilities |
 |------|-----|---------|--------------|
-| **Instance** | Instance admin (`users.isAdmin = 1`) | Instance Settings → **Games** (`GamesPanel`) | Add a game by `manifest.json` URL, toggle `autoUpdate` / `enabledByDefault`, trigger manual update, remove installed games. Only instance admins can trust and load third-party server code. |
+| **Instance** | Instance admin (`users.isAdmin = 1`) | Instance Settings → **Games** (`GamesPanel`) | Add a game by `manifest.json` URL, toggle `autoUpdate` / `enabledByDefault`, turn a game off for the whole instance (`disabled`), trigger manual update, roll back to the previous version, remove installed games. Only instance admins can trust and load third-party server code. |
 | **Space** | Space manager (`MANAGE_SPACE`) | Space Settings → **Games** (`SpaceGamesPanel`) | Enable or disable games already installed on the instance for that space. Cannot install arbitrary URLs. |
 
-Space enablement resolution: if a row exists in `space_enabled_games` for `(spaceId, gameId)`, its `enabled` flag wins; otherwise the space inherits `installed_games.enabled_by_default`.
+Space enablement resolution: if a row exists in `space_enabled_games` for `(spaceId, gameId)`, its `enabled` flag wins; otherwise the space inherits `installed_games.enabled_by_default`. A game with `installed_games.disabled = 1` wins over both: spaces do not see it, its rooms end, and auto-update skips it.
 
 ---
 
@@ -41,6 +46,8 @@ Space enablement resolution: if a row exists in `space_enabled_games` for `(spac
 ```json
 {
   "schemaVersion": 1,
+  "apiVersion": 1,
+  "permissions": ["voice.presence", "profiles.read", "ranking.write"],
   "id": "juno",
   "name": "Juno",
   "version": "1.0.0",
@@ -68,9 +75,42 @@ Space enablement resolution: if a row exists in `space_enabled_games` for `(spac
 Validation and installation rules (`bundleInstaller.ts`):
 - **`id`**: matches `^[a-z0-9][a-z0-9-]{1,31}$`. Unique per instance; installing a second manifest URL with an already-taken `id` is rejected.
 - **`version`**: strict SemVer (`compareSemver`). Updates require a strictly greater version.
+- **`apiVersion`** (optional, default 1): the host API version the server entry is written for. A version this server does not offer is refused, and an installed game keeps running what it has. Version 1 only grows by optional members; a change that would break a published game gets a new number, and the old one stays accepted for at least one minor release after the new one appears.
+- **`permissions`** (optional): see 2.1. An unknown entry is refused.
 - **SSRF boundary**: both `manifestUrl` and `bundle.url` go through Veyvox's outbound URL guard (`https:` only in production; `http://127.0.0.1` / `localhost` permitted only when `NODE_ENV !== 'production'`).
-- **Bundle integrity & extraction**: `.tar.gz` download is size-bounded (`GAME_MAX_BUNDLE_BYTES` = 100 MiB uncompressed), verified against `bundle.sha256` before extraction, and extracted to `data/games/<gameId>/<version>/` with tar-slip (`..`, absolute paths, drive letters) and symlink rejection.
+- **Bundle integrity & extraction**: `.tar.gz` download is size-bounded (`GAME_MAX_BUNDLE_BYTES` = 100 MiB uncompressed), must be exactly `bundle.sizeBytes` long, is verified against `bundle.sha256` before extraction, and extracted to `data/games/<gameId>/<version>/` with tar-slip (`..`, absolute paths, drive letters) and symlink rejection.
 - **Entry paths**: `entry.server`, `entry.client`, `entry.icon`, `entry.cover` must be safe relative paths (no leading slash, backslashes, null bytes, or `.` / `..` segments).
+
+### 2.1. Permissions
+
+| Permission | Host call |
+|---|---|
+| `voice.presence` | `isUserInVoice` |
+| `profiles.read` | `getProfiles` |
+| `ranking.read` | `progression.readRanking` |
+| `ranking.write` | `progression.settleRound` |
+
+`gameId`, `version`, `getChannelSpaceId`, `notifyChannel` and `log` need none. The server checks every call on its own side, in both isolation modes; an undeclared one throws in the plugin and is logged. A manifest without `permissions` predates them and asks for all four, which is what games installed before this existed are recorded with.
+
+Installing is two steps: `POST /api/admin/games/preview` shows what the manifest asks for, and `POST /api/admin/games` with the returned `manifestHash` installs that manifest and no other. An update that asks for more than `installed_games.approved_permissions_json` is not downloaded: it is stored in `pending_update_json`, the running version stays, and an admin approves it by sending the shown permissions with `POST /api/admin/games/:gameId/update`. If the manifest asks for yet more by then, it waits again. Asking for less needs no approval, and asking again later does. Rooms still open on an older version keep that version's permissions.
+
+### 2.2. Signature
+
+`bundle.sha256` comes from the same manifest as the URL, so it proves that the download is intact, not who made it. A publisher can add a signature:
+
+```json
+"signature": { "publicKey": "<base64 SPKI DER>", "value": "<base64>" }
+```
+
+It is an Ed25519 signature over the UTF-8 text `<id>\n<version>\n<bundle.sha256 in lower case>`. In Node:
+
+```js
+const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519'); // once; keep the private key off the release server
+const value = crypto.sign(null, Buffer.from(`${id}\n${version}\n${sha256}`), privateKey).toString('base64');
+const key = publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
+```
+
+A signature that does not hold is always refused. An unsigned game can be installed; the dialog says so. The key of the first signed version a server installs is pinned in `installed_games.signing_key`, and from then on an update that is unsigned or signed with another key is refused and recorded in `last_error`. This guards updates against a stolen release account, not the first installation. There is no key rotation: a publisher who lost the key has to ask admins to remove the game and install it again (rankings are kept). `permissions` and `apiVersion` are not signed; widening them needs an admin's approval anyway.
 
 ---
 
@@ -94,18 +134,37 @@ Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host
   - `handleCommand(roomId, channelId, userId, body, query)` → command result
   - `listRooms(channelId)` → `GameRoomSummary[]` (`roomId`, `gameId`, `version`, `phase`, `playerCount`, `maxPlayers`, `hostId`, `hostName`)
   - `hasActiveRooms?()` → used for version draining
-  - `tick()` → invoked every 1 second by `GamePluginManager`'s shared tick loop
+  - `tick()` → invoked every 1 second while the version is running, never while the previous one has not returned
   - `dispose()` → cleanup on unload, drain completion, or server shutdown
 
-*Trust boundary:* `server.mjs` executes in the Veyvox Node process, which is why only instance admins can register manifest URLs and the admin UI displays a trust warning.
+*Trust boundary:* `server.mjs` executes code on the server's machine, which is why only instance admins can register manifest URLs and the admin UI displays a trust warning. Its own process (3.3) limits what a mistake can break; it is not a sandbox for hostile code.
 
 ### 3.2. Lifecycle, Fail-Soft Seeding, Auto-Update & Multi-Version Draining
 
 - **Persistent storage:** `GAMES_DATA_DIR` (defaults to `<dirname(DB_PATH)>/games`, i.e., `/app/data/games` in Docker).
 - **Default game seeding (Juno & Jolf):** `instance_settings.default_games_seeded` stores a per-game bitmask (`1` = Juno, `2` = Jolf). On boot, for each default game whose bit is unset and whose manifest URL (`DEFAULT_JUNO_MANIFEST_URL`, `DEFAULT_JOLF_MANIFEST_URL`) is non-empty, `GamePluginManager` sets its bit and asynchronously installs it if neither its `id` nor its `manifestUrl` already exists in `installed_games`. Existing instances upgrading from pre-Jolf versions (`default_games_seeded = 1`) seed Jolf without re-seeding a removed Juno, and instances that already installed Jolf manually are left untouched. Seeding is **fail-soft**: offline boots still start cleanly and record `status = 'error'` + `last_error` for later retry (never overwriting an existing `installed` row). Because each game's bit stays set, explicitly removing a default game prevents automatic re-installation on subsequent boots.
 - **Auto-update scheduler:** runs periodically (`GAMES_AUTO_UPDATE_INTERVAL_MS`, default 6 hours) for installed games with `auto_update = 1`, sending `If-None-Match` (`manifest_etag`) to avoid redundant transfers.
-- **Multi-version draining:** when a newer version is installed or auto-updated, the new bundle is downloaded, SHA-256 verified, extracted, and loaded into `loadedVersions` before switching `activeVersion`. New rooms are created on `activeVersion`. Existing rooms remain pinned via `roomAffinity` to their original version (and continue fetching their pinned frontend assets at `/api/games/:gameId/v/:version/assets/*`) until the last room on the old version ends, at which point `GamePluginManager` calls `dispose()` on the old plugin instance and removes its old directory from disk. If an update fails at download, verification, or load time, the active version continues running undisturbed and `last_error` is recorded.
+- **Multi-version draining:** when a newer version is installed or auto-updated, the new bundle is downloaded, SHA-256 verified, extracted, and loaded into `loadedVersions` before switching `activeVersion`. New rooms are created on `activeVersion`. Existing rooms remain pinned via `roomAffinity` to their original version (and continue fetching their pinned frontend assets at `/api/games/:gameId/v/:version/assets/*`) until the last room on the old version ends, at which point `GamePluginManager` calls `dispose()` on the old plugin instance. The version that was just replaced stays on disk as `previous_version`; anything older is removed. Directories left by a server stopped mid-drain are removed at the next boot. If an update fails at download, verification, or load time, the active version continues running undisturbed and `last_error` is recorded.
+- **Rollback:** `POST /api/admin/games/:gameId/rollback` makes `previous_version` active again. Rooms open on the version left behind finish there. It turns `auto_update` off, or the next check would install the same version again; a manual update still can. Only one step back exists.
+- **Turning a game off:** `PATCH /api/admin/games/:gameId {disabled: true}` stops its code, ends its rooms (clients get `game_updated` with `roomListChanged`) and keeps its files, settings and rankings. Turning it on again also clears an `error` status caused by crashes.
+- **Lazy start:** boot only checks that the files are there. A version starts with the first room created on it, and once at install or update, so a broken bundle is refused before it becomes active.
 - **Removal:** `DELETE /api/admin/games/:gameId` disposes all loaded versions, removes `data/games/<gameId>/`, deletes the `installed_games` row (cascading `space_enabled_games`), and broadcasts `space_games_updated` to all spaces. Historical `game_player_stats` / `game_round_*` rows are preserved.
+
+### 3.3. Process Isolation
+
+`GAMES_PLUGIN_ISOLATION=process` (default) gives every running version its own Node process. `inline` imports it into the server, as earlier versions did, and is only an escape hatch: it has none of what follows.
+
+**Lifetime.** The process starts with the first room (or for a moment at install and update, to try the bundle) and stops 60 seconds after the last room closed. State a plugin keeps outside rooms is lost then. A server without open rooms runs no plugin process. The process ends when its pipes close, so it does not outlive a killed server; shutdown asks for `dispose()` and kills after one second.
+
+**Channels.** Requests go to the child's stdin and are read asynchronously. The host API returns values, not promises, and published games rely on that, so a host call writes to fd 3 and then blocks reading fd 4. Whether those pipes block is up to the platform: reads and writes treat `EAGAIN` as "wait and try again". Messages are length-prefixed JSON of at most 4 MiB, so arguments and results must be JSON values. `notifyChannel` and `log` do not wait for an answer.
+
+**What the plugin gets.** `NODE_ENV` and `TZ` as its whole environment (Windows adds its fixed system variables), read access to its own directory, a V8 heap of `GAMES_PLUGIN_MEMORY_MB`, and the builtins that only compute (`crypto`, `events`, `util`, `zlib`, ...). Importing `fs`, `child_process`, `worker_threads`, `net`, `http` and the like fails, `fetch` and `WebSocket` are absent, and Node's permission model denies files, processes, threads and native addons underneath. Console output is discarded; use `host.log`.
+
+**Limits and recovery.** A call without an answer for 5 seconds, a resident size above the heap limit plus 160 MiB, an invalid message, or an error thrown outside a call ends the process. An error thrown inside a call only fails that call, as before. After a crash the version's rooms are gone (`game_updated` with `roomListChanged: true`), requests that were waiting get `503 game_crashed`, and a new room may start it again after 1 second, then 4. The third crash within 10 minutes sets `status = 'error'` with the reason in `last_error`. An admin can roll back, update, or turn the game off and on. `gamePluginStats` (`gamePluginManager.ts`) counts starts and crashes.
+
+**What it is not.** Node's documentation says the permission model does not protect against malicious code, and the lock-down in `pluginChild.ts` removes tools rather than proving there are none left. The child runs as the same system user as the server. Treat a plugin as code you trust.
+
+**Alternatives not taken.** `worker_threads` share the process, so an exhausted heap or `process.exit` still reaches the server. `isolated-vm` is a native addon for every platform and would break the plugins' use of Node globals. Containers per plugin would need a Docker socket.
 
 ---
 

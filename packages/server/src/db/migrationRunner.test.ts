@@ -59,10 +59,10 @@ describe('the single ordered migration transaction', () => {
   it('recognizes the proven original 0042 hash and upgrades without rewriting its applied history', () => {
     const { db, folder } = historical0042Fixture();
     const before = ledger(db), beforeChanges = vi.fn();
-    // Two pre-existing pending migrations plus every migration added since
-    // (0051 bookmarks, 0052 disk cleanup, 0053 sticker scopes, 0054 voice
-    // bitrate, 0055 camera limits, 0056 juno team column, 0057 games platform, 0058 drop legacy juno tables).
-    expect(readMigrationState(db, folder).pending.map(m => m.folderMillis)).toHaveLength(10);
+    // Every journalled migration after the 49 this database has applied.
+    const journal = JSON.parse(readFileSync(path.join(folder, 'meta/_journal.json'), 'utf8')) as { entries: unknown[] };
+    expect(readMigrationState(db, folder).pending).toHaveLength(journal.entries.length - before.length);
+    expect(before).toHaveLength(49);
     runMigrations(db, { migrationsFolder: folder, beforeChanges });
     expect(ledger(db).slice(0, 49)).toEqual(before);
     expect(db.prepare('SELECT id,password_hash FROM users').all()).toEqual([{ id: 'native', password_hash: 'synthetic-credential-native' }]);

@@ -4,7 +4,10 @@
     "copiedGifLink": "Đã sao chép liên kết GIF",
     "copiedImageLink": "Đã sao chép liên kết hình",
     "uploadExpired": "Không thể gửi \"{{content}}\" — tải lên hết hạn.",
-    "attachmentOnly": "(chỉ tệp đính kèm)"
+    "attachmentOnly": "(chỉ tệp đính kèm)",
+    "copiedImage": "Đã sao chép hình ảnh",
+    "copyImageFailed": "Không thể sao chép hình ảnh",
+    "sendExpired": "Không thể gửi \"{{content}}\": tin nhắn đã chờ quá lâu."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Bạn đã thả cảm xúc",
       "byOne": "{{name}} đã thả cảm xúc",
       "byMany": "Cảm xúc: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Chưa gửi"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Bạn không có quyền xem lịch sử tin nhắn trong kênh này",
@@ -106,7 +113,8 @@
       "video": "Đang chuẩn bị video… {{percent}}%",
       "sendOriginal": "Gửi bản gốc",
       "cancel": "Huỷ"
-    }
+    },
+    "mentionRoles": "Vai trò"
   },
   "menu": {
     "saveImage": "Lưu hình",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Lưu hình",
     "copy": "Sao chép hình",
-    "alt": "Xem trước hình"
+    "alt": "Xem trước hình",
+    "more": "Thao tác khác"
   },
   "invite": {
     "sentBy": "{{name}} đã gửi thư mời",
@@ -299,6 +308,8 @@
     "jump": "Nhảy tới tin nhắn",
     "unpin": "Bỏ ghim",
     "deletedMessage": "Tin nhắn đã xóa",
-    "attachmentOnly": "Tệp đính kèm"
+    "attachmentOnly": "Tệp đính kèm",
+    "system": "{{actor}} đã ghim <message>một tin nhắn</message>",
+    "titleUnseen": "Tin nhắn ghim, có tin mới"
   }
 }

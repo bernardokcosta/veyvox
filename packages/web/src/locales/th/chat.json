@@ -4,7 +4,10 @@
     "copiedGifLink": "คัดลอกลิงก์ GIF แล้ว",
     "copiedImageLink": "คัดลอกลิงก์รูปแล้ว",
     "uploadExpired": "ส่ง \"{{content}}\" ไม่ได้ — อัปโหลดหมดอายุ",
-    "attachmentOnly": "(ไฟล์แนบเท่านั้น)"
+    "attachmentOnly": "(ไฟล์แนบเท่านั้น)",
+    "copiedImage": "คัดลอกรูปภาพแล้ว",
+    "copyImageFailed": "คัดลอกรูปภาพไม่ได้",
+    "sendExpired": "ส่ง \"{{content}}\" ไม่ได้ เพราะรอนานเกินไป"
   },
   "message": {
     "edit": {
@@ -34,7 +37,11 @@
       "bySelf": "คุณตอบสนอง",
       "byOne": "{{name}} ตอบสนอง",
       "byMany": "ปฏิกิริยา: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "ไม่ได้ส่ง"
+    },
+    "webhook": "เว็บฮุก"
   },
   "list": {
     "noHistoryPermission": "คุณไม่มีสิทธิ์ดูประวัติข้อความในช่องนี้",
@@ -103,7 +110,8 @@
       "video": "กำลังเตรียมวิดีโอ… {{percent}}%",
       "sendOriginal": "ส่งต้นฉบับ",
       "cancel": "ยกเลิก"
-    }
+    },
+    "mentionRoles": "บทบาท"
   },
   "menu": {
     "saveImage": "บันทึกรูป",
@@ -145,7 +153,8 @@
   "preview": {
     "save": "บันทึกรูป",
     "copy": "คัดลอกรูป",
-    "alt": "ดูตัวอย่างรูป"
+    "alt": "ดูตัวอย่างรูป",
+    "more": "การทำงานเพิ่มเติม"
   },
   "invite": {
     "sentBy": "{{name}} ส่งคำเชิญ",
@@ -291,6 +300,8 @@
     "jump": "ข้ามไปข้อความ",
     "unpin": "ถอนหมุด",
     "deletedMessage": "ลบข้อความแล้ว",
-    "attachmentOnly": "ไฟล์แนบ"
+    "attachmentOnly": "ไฟล์แนบ",
+    "system": "{{actor}} ปักหมุด<message>ข้อความ</message>",
+    "titleUnseen": "ข้อความปักหมุด มีรายการใหม่"
   }
 }

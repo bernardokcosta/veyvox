@@ -1,5 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { recordDiagnostic } from '../utils/diagnostics';
+import { recordVoiceFailure, type VoiceFailure } from '../utils/voiceDiagnostics';
+import { isMissingDeviceError, mediaErrorName } from '../utils/mediaErrors';
 import i18n from '../i18n';
 import {
   Room,
@@ -16,11 +18,11 @@ import {
   DisconnectReason,
   TrackEvent,
 } from 'livekit-client';
-import { api } from '../api/client';
+import { api, HttpError } from '../api/client';
 import { useSpaceStore } from '../stores/spaceStore';
 import { getStreamingLimits, useSettingsStore } from '../stores/settingsStore';
 import { wsSend } from './useWebSocket';
-import { useVoiceStore, type VoiceConnectionQuality } from '../stores/voiceStore';
+import { useVoiceStore, type VoiceConnectionQuality, type VoiceConnectFn, type VoiceConnectOptions } from '../stores/voiceStore';
 import { useAuthStore } from '../stores/authStore';
 import { useUIStore } from '../stores/uiStore';
 import type { User } from '@veyvox/shared';
@@ -28,8 +30,13 @@ import { broadcastVoiceStatus, clearSpaceVoiceForDmCall } from '../utils/voice';
 import { isAfkVoiceChannel } from '../utils/afkMove';
 import { isVoiceFlagIn } from '../utils/permissionMute';
 import { consumeIntentionalCameraOff, markIntentionalCameraOff } from '../utils/voiceActions';
+import { republishMicrophone, silenceWhileReconnecting } from '../utils/micPublish';
+import { parseIdentity } from '../utils/liveKitIdentity';
+import { applyReceivePolicy, subscribeIfWanted } from '../utils/receivePolicy';
+import { cancelVoiceAutoRejoin, startVoiceAutoRejoin } from '../utils/voiceAutoRejoin';
 import { AudioManager } from '../audio/AudioManager';
 import { SpeakingDetector } from '../audio/SpeakingDetector';
+import { resolveVoiceGateConfig } from '../audio/voiceGate';
 import {
   buildScreenShareOptions,
   applyOverdrive,
@@ -53,6 +60,7 @@ import { getMediaStreamTrack, preferFullScreenShareLayer } from '../utils/liveki
 import { deactivate as deactivateHwOverdrive } from '../utils/hwOverdrive';
 import { applyMicBitrate, audioPresetForKbps } from '../utils/voiceQuality';
 import { buildCameraOptions, requestCameraQuality } from '../utils/camera';
+import { NOTHING_HIDDEN, type OwnViewHidden } from '../utils/ownView';
 
 let _activeRoom: Room | null = null;
 /**
@@ -63,6 +71,9 @@ let _activeRoom: Room | null = null;
 const _republishTrackers = new WeakMap<Room, StreamRepublishTracker>();
 /** The shares each room's viewer may watch again after a full reconnect (`StreamResumeMemory`). */
 const _resumeMemories = new WeakMap<Room, StreamResumeMemory>();
+
+/** Rooms whose first unreadable data message was reported. A misbehaving peer sends them endlessly. */
+const _reportedInvalidData = new WeakSet<Room>();
 
 /** Forget a room's per-sharer stream state: the room is being left. */
 function clearRoomStreamState(room: Room): void {
@@ -130,23 +141,47 @@ export interface StreamTile {
   screenTrack: MediaStreamTrack | null;
   screenAudioTrack: MediaStreamTrack | null;
   lkScreenTrack: Track | null;        // LiveKit Track for attach/detach
+  /**
+   * The participant has no tile of their own: the stream tile stands for
+   * them and carries their voice state (speaking ring, mute/deafen badges,
+   * participant context menu). True while sharing with the camera off.
+   */
+  representsParticipant: boolean;
 }
 
 export type GridTile = UserTile | StreamTile;
 
-export function deriveGridTiles(participants: ParticipantInfo[]): GridTile[] {
+/**
+ * One tile per participant, plus one per screen share. A participant who
+ * shares with the camera off gets a single tile: their stream tile takes the
+ * place of their own (`representsParticipant`). With the camera on they get
+ * both, camera then stream. The camera test is `isCameraOn`, not a live
+ * video track, so the count does not flap while a camera subscribes, and a
+ * camera the viewer chose not to watch keeps its tile (and with it the
+ * "Watch camera" menu item).
+ *
+ * `hidden` leaves out the user's own tiles they hid. With their share hidden
+ * they get their own tile back, and with their own tile hidden the share is a
+ * plain stream tile that stands for nobody.
+ */
+export function deriveGridTiles(participants: ParticipantInfo[], hidden: OwnViewHidden = NOTHING_HIDDEN): GridTile[] {
   const tiles: GridTile[] = [];
   for (const p of participants) {
-    const hasLiveVideo = p.isCameraOn && p.videoTrack?.readyState === 'live';
-    tiles.push({
-      kind: 'user',
-      key: p.identity,
-      participant: p,
-      videoTrack: hasLiveVideo ? p.videoTrack : null,
-      audioTrack: p.audioTrack,
-      lkVideoTrack: hasLiveVideo ? p.lkVideoTrack : null,
-    });
-    if (p.isScreenSharing) {
+    const showsParticipant = !(p.isLocal && hidden.tile);
+    const showsStream = p.isScreenSharing && !(p.isLocal && hidden.screen);
+    const streamStandsForParticipant = showsParticipant && showsStream && !p.isCameraOn;
+    if (showsParticipant && !streamStandsForParticipant) {
+      const hasLiveVideo = p.isCameraOn && p.videoTrack?.readyState === 'live';
+      tiles.push({
+        kind: 'user',
+        key: p.identity,
+        participant: p,
+        videoTrack: hasLiveVideo ? p.videoTrack : null,
+        audioTrack: p.audioTrack,
+        lkVideoTrack: hasLiveVideo ? p.lkVideoTrack : null,
+      });
+    }
+    if (showsStream) {
       tiles.push({
         kind: 'stream',
         key: `${p.identity}:stream`,
@@ -154,38 +189,58 @@ export function deriveGridTiles(participants: ParticipantInfo[]): GridTile[] {
         screenTrack: p.screenTrack,
         screenAudioTrack: p.screenAudioTrack,
         lkScreenTrack: p.lkScreenTrack,
+        representsParticipant: streamStandsForParticipant,
       });
     }
   }
   return tiles;
 }
 
+/**
+ * The tile `focusedId` designates. A participant's own key also resolves to
+ * the stream tile that stands for them, so a focused participant who starts
+ * sharing with the camera off stays focused.
+ */
+export function findFocusedTile<T extends GridTile | { kind: 'game-room' | 'game-stage'; key: string }>(
+  tiles: readonly T[],
+  focusedId: string | null,
+): T | null {
+  if (!focusedId) return null;
+  return tiles.find((t) => t.key === focusedId)
+    ?? tiles.find((t) => t.kind === 'stream' && t.representsParticipant && t.participant.identity === focusedId)
+    ?? null;
+}
+
+/**
+ * Start or stop receiving a share. Record the watch in the store first:
+ * `subscribeIfWanted` reads it, and leaves the video out in Audio only.
+ */
 export function setStreamSubscription(room: Room | null, targetIdentity: string, subscribed: boolean) {
   if (!room) return;
   const rp = room.remoteParticipants.get(targetIdentity);
   if (!rp) return;
   rp.trackPublications.forEach((pub) => {
     if (pub.source === Track.Source.ScreenShare || pub.source === Track.Source.ScreenShareAudio) {
-      (pub as RemoteTrackPublication).setSubscribed(subscribed);
+      if (subscribed) subscribeIfWanted(pub as RemoteTrackPublication, targetIdentity);
+      else (pub as RemoteTrackPublication).setSubscribed(false);
     }
   });
 }
 
+/** As `setStreamSubscription`, for a camera: the store holds who is unwatched. */
 export function setCameraSubscription(room: Room | null, targetIdentity: string, subscribed: boolean) {
   if (!room) return;
   const rp = room.remoteParticipants.get(targetIdentity);
   if (!rp) return;
   rp.trackPublications.forEach((pub) => {
     if (pub.source === Track.Source.Camera) {
-      (pub as RemoteTrackPublication).setSubscribed(subscribed);
+      if (subscribed) subscribeIfWanted(pub as RemoteTrackPublication, targetIdentity);
+      else (pub as RemoteTrackPublication).setSubscribed(false);
     }
   });
 }
 
-export function parseIdentity(identity: string): { userId: string; username: string } {
-  const parts = identity.split(':');
-  return { userId: parts[0] ?? identity, username: parts[1] ?? identity };
-}
+export { parseIdentity };
 
 /**
  * A remote screen share ended. When this viewer was watching it, the share is
@@ -245,47 +300,9 @@ function destroyRoom(room: Room | null): Promise<void> | void {
   return room.disconnect();
 }
 
-/**
- * Ensures a fresh microphone track from the AudioManager pipeline is published
- * to the supplied room. If the existing publication is already current (live
- * MediaStreamTrack matching the latest AudioManager streamGeneration), this is
- * a no-op apart from un-muting. Otherwise the stale track is unpublished and a
- * cloned destination-node track is published in its place.
- *
- * Extracted from the syncMic effect so the input-track-loss recovery path can
- * call it directly — without relying on syncMic's React dep array catching a
- * change that never re-renders the hook.
- */
-async function republishMicrophone(r: Room, lastMicGenRef: { current: number }): Promise<void> {
-  const audioManager = AudioManager.getInstance();
-  const currentGen = audioManager.getStreamGeneration();
-
-  const micPub = r.localParticipant.getTrackPublications()
-    .find(p => p.source === Track.Source.Microphone);
-
-  if (micPub?.track) {
-    // Track already published — check if it's still current
-    if (micPub.track.mediaStreamTrack?.readyState === 'live' && lastMicGenRef.current === currentGen) {
-      // Current and live — just unmute if needed
-      if (micPub.isMuted) {
-        await r.localParticipant.setMicrophoneEnabled(true);
-      }
-      return;
-    }
-    // Track is stale (device or constraint change) — replace it
-    await r.localParticipant.unpublishTrack(micPub.track as LocalAudioTrack);
-  }
-
-  // Publish fresh track from AudioManager pipeline
-  const audioTrack = audioManager.getFreshTrack();
-  if (!audioTrack) return;
-
-  console.log('[LiveKit] Publishing fresh microphone track (gen:', currentGen, ')');
-  await r.localParticipant.publishTrack(audioTrack, {
-    name: 'microphone',
-    source: Track.Source.Microphone,
-  });
-  lastMicGenRef.current = currentGen;
+/** The server refused the call itself: signed out, no access, or no such channel. Trying again changes nothing. */
+function isCallRefused(error: unknown): boolean {
+  return error instanceof HttpError && (error.status === 401 || error.status === 403 || error.status === 404);
 }
 
 export function useLiveKit() {
@@ -298,6 +315,8 @@ export function useLiveKit() {
   const roomRef = useRef<Room | null>(null);
   const connectedChannelRef = useRef<string | null>(null);
   const switchCameraGenRef = useRef(0);
+  /** `connect`, for the room handlers it creates to start a rejoin with. */
+  const connectRef = useRef<VoiceConnectFn>(async () => {});
   
   const isMuted = useVoiceStore((s) => s.isMuted);
   const isDeafened = useVoiceStore((s) => s.isDeafened);
@@ -326,6 +345,9 @@ export function useLiveKit() {
   const noiseSuppression = useVoiceStore((s) => s.noiseSuppression);
   const autoGainControl = useVoiceStore((s) => s.autoGainControl);
   const rnnoiseEnabled = useVoiceStore((s) => s.rnnoiseEnabled);
+  const voiceGateEnabled = useVoiceStore((s) => s.voiceGateEnabled);
+  const voiceGateThresholdDb = useVoiceStore((s) => s.voiceGateThresholdDb);
+  const pttActive = useVoiceStore((s) => s.pttActive);
 
   const lastMicGenRef = useRef(0);
   const audioSessionRef = useRef<(() => void) | null>(null);
@@ -334,6 +356,16 @@ export function useLiveKit() {
     audioSessionRef.current = null;
     release?.();
   }, []);
+
+  // Voice gate configuration. Independent of the room: the gate sits in the
+  // long-lived mic graph, and the settings meter reads it before a call too.
+  useEffect(() => {
+    AudioManager.getInstance().setVoiceGate(resolveVoiceGateConfig({
+      enabled: voiceGateEnabled,
+      thresholdDb: voiceGateThresholdDb,
+      pushToTalk: pttActive,
+    }));
+  }, [voiceGateEnabled, voiceGateThresholdDb, pttActive]);
 
   const updateParticipants = useCallback(() => {
     const r = roomRef.current;
@@ -502,7 +534,11 @@ export function useLiveKit() {
         useVoiceStore.getState().setUserDeafened(userId, msg.deafened === true);
         updateParticipants();
       }
-    } catch { }
+    } catch (err) {
+      if (_reportedInvalidData.has(room)) return;
+      _reportedInvalidData.add(room);
+      recordVoiceFailure('voice-data-invalid', err, 'warning');
+    }
   }, [updateParticipants]);
 
   // Handle Input Device & Mute Logic via AudioManager
@@ -511,7 +547,7 @@ export function useLiveKit() {
   // This preserves the Web Audio pipeline for future AudioWorklet nodes (e.g. RNNoise).
   useEffect(() => {
     const r = roomRef.current;
-    if (!r || !isConnected) return;
+    if (!r) return;
 
     let cancelled = false;
     const isCurrentRoom = () => !cancelled && roomRef.current === r;
@@ -525,7 +561,17 @@ export function useLiveKit() {
     const effectiveMuted = afk || isMuted || spaceMutedUserIds.has(effKey) || permissionMutedUserIds.has(effKey);
     const effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(effKey);
 
+    // A mute cannot wait for the reconnect: the old transport may still carry
+    // audio. Everything else does, through the run that follows it.
+    if (!isConnected) {
+      if (effectiveMuted || effectiveDeafened) {
+        void silenceWhileReconnecting(r).catch((err: unknown) => console.error('[LiveKit] Failed to mute while reconnecting:', err));
+      }
+      return;
+    }
+
     const syncMic = async () => {
+      let failure: VoiceFailure = 'voice-device-failed';
       try {
         if (!isCurrentRoom()) return;
         const audioManager = AudioManager.getInstance();
@@ -563,14 +609,14 @@ export function useLiveKit() {
         // stale or missing.
         try {
           await audioManager.setInputDevice(inputDeviceId);
-        } catch (err: any) {
+        } catch (err) {
           if (!isCurrentRoom()) return;
           // Late denial (e.g. iOS standalone PWA where the pre-arm in
           // `joinVoiceChannel` ran inside the gesture but the prompt is
           // delivered out-of-band; the user denies after `room.connect()`
           // has already succeeded). Promote to the listener-mode flag so
           // we don't loop forever trying to re-acquire.
-          if (err?.name === 'NotAllowedError') {
+          if (mediaErrorName(err) === 'NotAllowedError') {
             useVoiceStore.getState().setMicPermissionDenied(true);
             useUIStore.getState().addToast(
               i18n.t('voice:feedback.micDeniedListener'),
@@ -578,13 +624,23 @@ export function useLiveKit() {
             );
             return;
           }
+          // The chosen microphone is gone: use the default one, through the
+          // run that the store change starts.
+          if (isMissingDeviceError(err) && inputDeviceId !== 'default') {
+            recordVoiceFailure('voice-device-failed', err, 'warning');
+            useVoiceStore.getState().setInputDevice('default');
+            useUIStore.getState().addToast(i18n.t('voice:feedback.micDisconnectedDefault'), 'warning');
+            return;
+          }
           throw err;
         }
         if (!isCurrentRoom()) return;
         audioManager.setInputVolume(inputVolume);
-        await republishMicrophone(r, lastMicGenRef);
+        failure = 'voice-track-failed';
+        await republishMicrophone(r, lastMicGenRef, () => roomRef.current === r);
       } catch (err) {
         console.error('[LiveKit] Failed to sync mic state:', err);
+        if (isCurrentRoom()) recordVoiceFailure(failure, err);
       }
     };
 
@@ -649,15 +705,17 @@ export function useLiveKit() {
         try {
           await am.setInputDevice(deviceId);
           if (roomRef.current !== subscriberRoom) return;
-          await republishMicrophone(subscriberRoom, lastMicGenRef);
+          await republishMicrophone(subscriberRoom, lastMicGenRef, () => roomRef.current === subscriberRoom);
           return;
-        } catch {
+        } catch (err) {
           // copy already holds 'Microphone could not be restored'
+          recordVoiceFailure('voice-device-failed', err);
         }
-      } catch (err: any) {
-        if (err?.name === 'NotAllowedError') {
+      } catch (err) {
+        recordVoiceFailure('voice-device-failed', err, 'warning');
+        if (mediaErrorName(err) === 'NotAllowedError') {
           copy = 'micPermissionRevoked';
-        } else if (err?.name === 'NotFoundError') {
+        } else if (isMissingDeviceError(err)) {
           if (deviceId !== 'default') {
             // The configured device disappeared. Fall back to default — the
             // store update triggers syncMic via its dep array, which calls
@@ -731,6 +789,7 @@ export function useLiveKit() {
         }
       } catch (err) {
         console.error('[LiveKit] Camera hot-swap failed:', err);
+        recordVoiceFailure('voice-device-failed', err);
         // A newer device-switch attempt has superseded ours. Don't write stale
         // rollback state; let the newer attempt's outcome stand.
         if (myGen !== switchCameraGenRef.current) {
@@ -775,7 +834,8 @@ export function useLiveKit() {
     void requestCameraQuality(r);
   }, [cameraConfig, isConnected, isCameraOn]);
 
-  const connect = useCallback(async (channelId: string, isDm?: boolean) => {
+  const connect = useCallback(async (channelId: string, isDm?: boolean, options?: VoiceConnectOptions) => {
+    if (!options?.auto) cancelVoiceAutoRejoin();
     const storedId = isDm ? `dm-${channelId}` : channelId;
     if (connectedChannelRef.current === storedId && roomRef.current?.state === ConnectionState.Connected) return;
 
@@ -881,9 +941,12 @@ export function useLiveKit() {
         ? null
         : useSpaceStore.getState().channels?.find((c) => c.id === channelId)?.voiceBitrateKbps ?? null;
       useVoiceStore.setState({ channelVoiceBitrateKbps: channelBitrateKbps });
+      const audioPreset = audioPresetForKbps(channelBitrateKbps);
       const newRoom = new Room({
         adaptiveStream: true, dynacast: true,
-        publishDefaults: { videoCodec: 'h264', simulcast: true, audioPreset: audioPresetForKbps(channelBitrateKbps) },
+        // Room merges these over its own defaults, so an `audioPreset` key
+        // holding undefined would erase the default instead of keeping it.
+        publishDefaults: { videoCodec: 'h264', simulcast: true, ...(audioPreset && { audioPreset }) },
       });
       roomRef.current = newRoom;
       // This room's own tracker. Its handlers use it directly, and act only
@@ -988,9 +1051,9 @@ export function useLiveKit() {
                 });
                 probe.getTracks().forEach(t => t.stop());
                 // Probe succeeded — reason is unknown; keep generic copy.
-              } catch (err: any) {
-                if (err?.name === 'NotAllowedError') copy = 'cameraPermissionRevoked';
-                else if (err?.name === 'NotFoundError') copy = 'cameraDisconnected';
+              } catch (err) {
+                if (mediaErrorName(err) === 'NotAllowedError') copy = 'cameraPermissionRevoked';
+                else if (isMissingDeviceError(err)) copy = 'cameraDisconnected';
                 // Any other error → keep generic copy.
               }
 
@@ -1045,21 +1108,19 @@ export function useLiveKit() {
           publication.source !== Track.Source.ScreenShare &&
           publication.source !== Track.Source.ScreenShareAudio
         ) {
-          publication.setSubscribed(true);
+          // A camera turned off and on again is a new publication: one the
+          // user stopped watching stays off.
+          subscribeIfWanted(publication, participant.identity);
         } else if (publication.source === Track.Source.ScreenShareAudio) {
           // Stream tracks follow the watch state, and the watch click only
           // subscribed what was published then. System Audio can be turned on
           // mid-stream, so audio arriving for a stream being watched joins it.
-          if (useVoiceStore.getState().watchingStreams.has(parseIdentity(participant.identity).userId)) {
-            publication.setSubscribed(true);
-          }
+          subscribeIfWanted(publication, participant.identity);
         } else if (republish.completeWithPublication(participant.identity)) {
           // The new track of an announced republish: a viewer who was watching
           // keeps watching without clicking Watch again. Its audio, published
           // after the video, is picked up by the branch above.
-          if (useVoiceStore.getState().watchingStreams.has(parseIdentity(participant.identity).userId)) {
-            publication.setSubscribed(true);
-          }
+          subscribeIfWanted(publication, participant.identity);
         } else {
           // A share this viewer watched before a full reconnect, back.
           const stream = resume.takeOnPublication(participant.identity);
@@ -1071,7 +1132,7 @@ export function useLiveKit() {
             // click is enough. No cue here; it played at the click.
             const watcherUserId = parseIdentity(participant.identity).userId;
             if (useVoiceStore.getState().watchingStreams.has(watcherUserId)) {
-              publication.setSubscribed(true);
+              subscribeIfWanted(publication, participant.identity);
               newRoom.localParticipant
                 .publishData(encodeStreamWatch(streamWatchFor({ userId: watcherUserId, identity: participant.identity }, true)), { reliable: true })
                 .catch(() => {});
@@ -1193,6 +1254,8 @@ export function useLiveKit() {
         } else if (reason !== DisconnectReason.CLIENT_INITIATED) {
           setConnectionError('network_disconnect');
           useVoiceStore.getState().setConnectionError('network_disconnect');
+          // An attempt that never connected is reported by its caller.
+          if (!initialConnectPending) startVoiceAutoRejoin(channelId, isDm === true, connectRef.current);
         }
       });
 
@@ -1222,12 +1285,12 @@ export function useLiveKit() {
             pub.source !== Track.Source.ScreenShare &&
             pub.source !== Track.Source.ScreenShareAudio
           ) {
-            (pub as RemoteTrackPublication).setSubscribed(true);
+            subscribeIfWanted(pub as RemoteTrackPublication, rp.identity);
             return;
           }
           const watcherUserId = parseIdentity(rp.identity).userId;
           if (useVoiceStore.getState().watchingStreams.has(watcherUserId)) {
-            (pub as RemoteTrackPublication).setSubscribed(true);
+            subscribeIfWanted(pub as RemoteTrackPublication, rp.identity);
             if (pub.source === Track.Source.ScreenShare) {
               newRoom.localParticipant
                 .publishData(encodeStreamWatch(streamWatchFor({ userId: watcherUserId, identity: rp.identity }, true)), { reliable: true })
@@ -1247,17 +1310,36 @@ export function useLiveKit() {
       updateParticipants();
     } catch (err) {
       if (gen === _connectGeneration) {
+        recordVoiceFailure('voice-connect-failed', err);
+        // Usually gone already: the SDK reports Disconnected before it rejects.
+        const failedRoom = roomRef.current;
+        roomRef.current = null;
+        if (failedRoom) {
+          clearRoomStreamState(failedRoom);
+          void Promise.resolve(destroyRoom(failedRoom)).catch((cause: unknown) => console.warn('Error disconnecting from failed room:', cause));
+        }
         AudioManager.getInstance().releaseInputStream();
         releaseAudioSession();
-        setConnectionError('connect_failed');
-        useVoiceStore.getState().leaveVoice();
-        useVoiceStore.getState().setConnectionError('connect_failed');
+        setConnectionState(ConnectionState.Disconnected);
+        if (options?.keepIntent && !isCallRefused(err)) {
+          setConnectionError('network_disconnect');
+          useVoiceStore.setState({
+            participants: [], isLiveKitConnected: false,
+            voiceConnectionStatus: 'disconnected', connectionError: 'network_disconnect',
+          });
+        } else {
+          setConnectionError('connect_failed');
+          useVoiceStore.getState().leaveVoice();
+          useVoiceStore.getState().setConnectionError('connect_failed');
+        }
       }
     }
     finally { if (gen === _connectGeneration) setIsConnecting(false); }
   }, [updateParticipants, handleDataReceived, releaseAudioSession]);
+  connectRef.current = connect;
 
   const disconnect = useCallback(async () => {
+    cancelVoiceAutoRejoin();
     const gen = ++_connectGeneration;
     // Release before SDK teardown, even if token fetching has not made a Room
     // yet. A late teardown must never stop a subsequent call's fresh capture.
@@ -1288,6 +1370,14 @@ export function useLiveKit() {
     useVoiceStore.getState().setSpeakingParticipants(new Set());
     useVoiceStore.setState({ participants: [], isLiveKitConnected: false });
   }, [releaseAudioSession]);
+
+  // A changed "Video from others" setting applies to the call at once.
+  useEffect(() => {
+    if (!room) return;
+    return useVoiceStore.subscribe((state, previous) => {
+      if (state.receiveVideoMode !== previous.receiveVideoMode) applyReceivePolicy(room);
+    });
+  }, [room]);
 
   const toggleMic = useCallback(async () => { 
     await AudioManager.getInstance().resumeContext();
@@ -1341,7 +1431,12 @@ export function useLiveKit() {
       }
       if (isCameraOn) { await applyOverdrive(room, Track.Source.Camera, buildCameraOptions().overdrive); }
     };
-    _activeTrackUpdate = _activeTrackUpdate.then(updateActiveTracks).catch(() => {});
+    _activeTrackUpdate = _activeTrackUpdate.then(updateActiveTracks).catch((err: unknown) => {
+      // A run replaced meanwhile fails because its share or room is gone.
+      if (superseded) return;
+      console.warn('[LiveKit] Could not apply the new quality to the live tracks:', err);
+      recordVoiceFailure('voice-track-failed', err);
+    });
     return () => { superseded = true; };
   }, [room, screenShareConfig, screenShareFpsCap, streamingLimits, cameraConfig, isScreenSharing, isCameraOn]);
 
@@ -1357,6 +1452,7 @@ export function useLiveKit() {
 
   useEffect(() => {
     return () => {
+      cancelVoiceAutoRejoin();
       _connectGeneration++;
       SpeakingDetector.getInstance().clear();
       deactivateHwOverdrive();

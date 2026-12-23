@@ -344,6 +344,17 @@ describe('opening at the first unread message (issue #375)', () => {
     expect(dividerBefore('42')).toBe(true);
   });
 
+  it('starts after a pin notice, which is never unread', async () => {
+    const content = JSON.stringify({ event: 'message_pinned', messageId: '5' });
+    const rows = page(1, 60).map((m): MessageWithUser => (m.id === '41' ? { ...m, type: 'system', content } : m));
+    useChatStore.setState({ messages: new Map([[CHANNEL, rows]]), readStates: new Map([[CHANNEL, '40']]) });
+    const layout: ScrollLayout = { scrollHeight: 2800, clientHeight: 800, scrollTop: 0, rowY: stackRows(ids(1, 60), 16) };
+    stubScrollLayout(layout);
+    render(list());
+
+    await waitFor(() => expect(layout.scrollTop).toBe(layout.rowY['42']! - UNREAD_ROW_OFFSET));
+  });
+
   it('names the divider with the date when the first unread message starts a new day', async () => {
     const nextDay = 1_700_000_000_000 + 2 * 24 * 60 * 60 * 1000;
     const rows = page(1, 60).map((m) => (Number(m.id) > 40 ? { ...m, createdAt: nextDay + Number(m.id) * 60_000 } : m));

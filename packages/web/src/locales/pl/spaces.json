@@ -356,7 +356,25 @@
     "unheldLocked": "Możesz przełączać tylko uprawnienia, które sam masz. Pozostałe są zablokowane.",
     "unheldPermission": "Nie masz tego uprawnienia",
     "copyUnheld": "Ta rola ma uprawnienia, których nie masz, więc nie możesz jej skopiować.",
-    "copyDeleteUnheld": "Ta rola ma uprawnienia, których nie masz, więc nie możesz jej skopiować ani usunąć."
+    "copyDeleteUnheld": "Ta rola ma uprawnienia, których nie masz, więc nie możesz jej skopiować ani usunąć.",
+    "hoisted": "Pokaż członków z tą rolą osobno na liście członków",
+    "hoistedHint": "Członkowie są wymienieni pod najwyższą rolą pokazywaną osobno albo ze wszystkimi osobami online.",
+    "mentionable": "Pozwól każdemu @wspominać tę rolę",
+    "mentionableHint": "Bez tego mogą ją wspominać tylko członkowie z uprawnieniem „{{permission}}”.",
+    "owner": {
+      "entryHint": "Ma wszystkie uprawnienia. Wybierz sposób wyświetlania właściciela.",
+      "title": "Wyświetlanie właściciela",
+      "ownerOnly": "Tylko właściciel może zmienić sposób jego wyświetlania.",
+      "rolesNote": "Właściciel ma wszystkie uprawnienia. Nadane mu role zmieniają tylko sposób wyświetlania.",
+      "colorLabel": "Kolor nazwy",
+      "colorDefault": "Domyślny",
+      "display": "Wyświetlanie",
+      "hoisted": "Pokaż właściciela w osobnej grupie na górze listy członków",
+      "colorOverrides": "Używaj tego koloru, nawet gdy właściciel ma role",
+      "crown": "Pokaż koronę obok nazwy właściciela na liście członków",
+      "mentionable": "Pozwól każdemu @wspominać właściciela",
+      "saved": "Zapisano wyświetlanie właściciela"
+    }
   },
   "memberRoles": {
     "title": "Edytuj role dla {{name}}",
@@ -390,7 +408,8 @@
       "moveMembers": "Przenoszenie członków",
       "stream": "Streamowanie",
       "disconnectMembers": "Rozłączanie członków",
-      "mentionEveryone": "Wspominanie @everyone, @here i ról"
+      "mentionEveryone": "Wspominanie @everyone, @here i ról",
+      "manageWebhooks": "Zarządzanie webhookami"
     },
     "tristate": {
       "deny": "Odmów",
@@ -423,7 +442,17 @@
     "removeUnheldShort": "Usunąć może tylko ktoś z tymi uprawnieniami",
     "aboveYouRole": "Ta rola jest na poziomie Twojej najwyższej lub wyżej. Możesz obejrzeć jej nadpisanie, ale nie zmienić ani usunąć.",
     "aboveYouMember": "Ten członek jest na Twoim poziomie lub wyżej. Możesz obejrzeć jego nadpisanie, ale nie zmienić ani usunąć.",
-    "aboveYouShort": "Na poziomie Twojej najwyższej roli lub wyżej"
+    "aboveYouShort": "Na poziomie Twojej najwyższej roli lub wyżej",
+    "categorySync": {
+      "synced": "Zsynchronizowano z <strong>{{name}}</strong>: ten kanał korzysta z uprawnień kategorii.",
+      "notSynced": "Niezsynchronizowano z <strong>{{name}}</strong>: ten kanał ma własne uprawnienia.",
+      "syncNow": "Synchronizuj teraz",
+      "syncing": "Synchronizowanie…",
+      "saveFirst": "Najpierw zapisz lub odrzuć zmiany.",
+      "confirmTitle": "Zsynchronizować z {{name}}?",
+      "confirmDescription": "Własne uprawnienia tego kanału zostaną usunięte i znów będzie on korzystać z uprawnień <strong>{{name}}</strong>. Kanał mogą zobaczyć osoby, którym pozwala na to kategoria.",
+      "confirm": "Synchronizuj"
+    }
   },
   "sidebar": {
     "directMessages": "Wiadomości bezpośrednie",
@@ -448,7 +477,8 @@
       "created": "Utworzono folder",
       "moved": "Przeniesiono do folderu",
       "removed": "Usunięto z folderu",
-      "ungrouped": "Rozgrupowano folder"
+      "ungrouped": "Rozgrupowano folder",
+      "voiceActive": "W tym folderze ktoś jest na kanale głosowym"
     },
     "space": {
       "inviteCopied": "Skopiowano link do schowka",
@@ -464,11 +494,17 @@
       },
       "left": "Wyszedłeś z przestrzeni",
       "leaveFailed": "Nie udało się wyjść z przestrzeni",
-      "unreadMessages_one": "{{count}} nieprzeczytana wiadomość",
-      "unreadMessages_few": "{{count}} nieprzeczytane wiadomości",
-      "unreadMessages_many": "{{count}} nieprzeczytanych wiadomości",
-      "unreadMessages_other": "{{count}} nieprzeczytanej wiadomości",
-      "unreadMessagesOver99": "Ponad 99 nieprzeczytanych wiadomości"
+      "voiceActive": "Ktoś jest na kanale głosowym",
+      "voiceHeading_one": "Na głosowym — {{count}}",
+      "voiceHeading_many": "Na głosowym — {{count}}",
+      "voiceHeading_other": "Na głosowym — {{count}}",
+      "voiceHeading_few": "Na głosowym — {{count}}",
+      "voiceMore_one": "Jeszcze {{count}} osoba na głosowym",
+      "voiceMore_many": "Jeszcze {{count}} osób na głosowym",
+      "voiceMore_other": "Jeszcze {{count}} osoby na głosowym",
+      "voiceMore_few": "Jeszcze {{count}} osoby na głosowym",
+      "voiceLoading": "Wczytywanie…",
+      "unreadMentions": "Nieprzeczytane wzmianki: {{n}}"
     },
     "dmList": {
       "newDm": "Nowa wiadomość bezpośrednia",
@@ -503,7 +539,12 @@
     "dmUnreadMessages_few": "{{count}} nieprzeczytane wiadomości bezpośrednie",
     "dmUnreadMessages_many": "{{count}} nieprzeczytanych wiadomości bezpośrednich",
     "dmUnreadMessages_other": "{{count}} nieprzeczytanej wiadomości bezpośredniej",
-    "dmUnreadMessagesOver99": "Ponad 99 nieprzeczytanych wiadomości bezpośrednich"
+    "dmUnreadMessagesOver99": "Ponad 99 nieprzeczytanych wiadomości bezpośrednich",
+    "friendRequests": "Zaproszenia do znajomych: {{n}}",
+    "keptDms": {
+      "keep": "Zachowaj na pasku bocznym",
+      "remove": "Usuń z paska bocznego"
+    }
   },
   "channels": {
     "resizeHandle": "Zmień rozmiar listy kanałów",
@@ -652,5 +693,18 @@
     "empty": "Ta przestrzeń nie ma jeszcze albumu naklejek.",
     "create": "Utwórz album przestrzeni",
     "add": "Dodaj naklejkę"
+  },
+  "webhooks": {
+    "title": "Webhooki",
+    "description": "Pozwól innym aplikacjom pisać na tym kanale. Każdy webhook ma prywatny adres URL, który przyjmuje dane w formacie Discorda i Slacka.",
+    "name": "Nazwa webhooka",
+    "create": "Utwórz webhook",
+    "secret": "Skopiuj adresy URL teraz. Pokazywane są tylko raz, a każdy, kto ma jeden z nich, może tu pisać.",
+    "discord": "Adres URL dla Discorda",
+    "slack": "Adres URL dla Slacka",
+    "rotate": "Zresetuj adresy URL",
+    "remove": "Usuń webhook",
+    "revoke": "Obecne adresy URL webhooka {{name}} natychmiast przestaną działać. Wysłane już wiadomości pozostaną.",
+    "inactive": "Nie pisze: osoba, która utworzyła jego adresy URL, nie może już tu pisać. Zresetuj adresy URL, aby znów go używać."
   }
 }

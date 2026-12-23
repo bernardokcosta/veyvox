@@ -6,6 +6,8 @@ import type {
   AvailableGameInfo,
   GameRankingPage,
   GameRoomSummary,
+  GameInstallPreview,
+  GamePluginPermission,
   InstalledGameInfo,
   SpaceGameInfo,
 } from '@veyvox/shared/src/games';
@@ -14,6 +16,9 @@ import i18n from '../i18n';
 import { isRateLimitScope, parseRetryAfterSeconds, type RateLimitScope } from '@veyvox/shared/src/retryAfter';
 import { createReadRecovery } from './readRecovery';
 import type {
+  PushConfigResponse,
+  PushSubscriptionRequest,
+  SidebarDmsState,
   NotificationSetting,
   NotificationSettingsResponse,
   UpdateNotificationSettingRequest,
@@ -25,9 +30,10 @@ import type {
   SpaceWithChannelsAndMembers,
   Channel,
   ChannelCategory,
+  ChannelViewersResponse,
   MessageWithUser,
   PinnedMessage,
-  PinWithMessage,
+  PinsResponse,
   MemberWithUser,
   DmChannel,
   DmMessageWithUser,
@@ -82,6 +88,11 @@ import type {
   SpaceInviteRequest,
   SpaceInviteResponse,
   BotSearchResult,
+  ChannelWebhook,
+  ChannelWebhooksResponse,
+  CreateWebhookRequest,
+  IssuedWebhookResponse,
+  UpdateWebhookRequest,
   BotSummary,
   CreateBotRequest,
   UpdateBotRequest,
@@ -148,6 +159,8 @@ export interface RoleUpdateBody {
   below?: string;
   permissions?: string;
   permissionsVersion?: string;
+  mentionable?: boolean;
+  hoisted?: boolean;
 }
 
 /** The `?version=` of an override delete, or nothing when there is no version to send. */
@@ -230,6 +243,7 @@ export class VeyvoxApiClient {
   };
 
   readonly users: {
+    setSidebarDms: (dmChannelIds: string[]) => Promise<SidebarDmsState>;
     me: () => Promise<User>;
     update: (data: UpdateUserRequest) => Promise<User>;
     get: (id: string) => Promise<User>;
@@ -283,12 +297,17 @@ export class VeyvoxApiClient {
     sendMessage: (channelId: string, data: CreateMessageRequest) => Promise<MessageWithUser>;
     /** Delivery acknowledgment only; never applies stale response data to UI. */
     sendMessageReceipt: (channelId: string, data: CreateMessageRequest) => Promise<void>;
-    pins: (id: string) => Promise<{ pins: PinWithMessage[] }>;
+    pins: (id: string) => Promise<PinsResponse>;
     pinMessage: (id: string, messageId: string) => Promise<{ pin: PinnedMessage }>;
     unpinMessage: (id: string, messageId: string) => Promise<{ success: boolean }>;
+    /** The user saw the pins made up to `seenAt`. */
+    ackPins: (id: string, seenAt: number) => Promise<{ seenAt: number }>;
+    viewers: (channelId: string) => Promise<ChannelViewersResponse>;
     getOverrides: (channelId: string) => Promise<{ channelId: string; targetType: string; targetId: string; allow: string; deny: string; version?: string }[]>;
     putOverride: (channelId: string, data: OverrideWriteBody) => Promise<{ success: boolean; version?: string }>;
     deleteOverride: (channelId: string, targetType: string, targetId: string, version?: string) => Promise<{ success: boolean }>;
+    /** Drop the channel's own overrides so it follows its category; `version` is `overrideSetVersion` of the overrides the edit was made from. */
+    syncOverrides: (channelId: string, version: string) => Promise<{ success: boolean; version: string }>;
     updateLayout: (spaceId: string, data: { channels: Array<{ id: string; position: number; categoryId: string | null }>; categories: Array<{ id: string; position: number }> }) => Promise<{ success: boolean }>;
   };
 
@@ -322,6 +341,10 @@ export class VeyvoxApiClient {
     sendMessageReceipt: (id: string, data: CreateDmMessageRequest) => Promise<void>;
     updateMessage: (id: string, data: UpdateMessageRequest) => Promise<DmMessageWithUser>;
     deleteMessage: (id: string) => Promise<{ success: boolean }>;
+    pins: (id: string) => Promise<PinsResponse>;
+    pinMessage: (id: string, messageId: string) => Promise<{ pin: PinnedMessage }>;
+    unpinMessage: (id: string, messageId: string) => Promise<{ success: boolean }>;
+    ackPins: (id: string, seenAt: number) => Promise<{ seenAt: number }>;
     addMember: (dmChannelId: string, data: AddDmMemberRequest) => Promise<DmChannel>;
     leave: (dmChannelId: string) => Promise<{ success: boolean }>;
     /**
@@ -362,7 +385,7 @@ export class VeyvoxApiClient {
   };
 
   readonly roles: {
-    create: (spaceId: string, data: { name: string; color?: string; permissions?: string }) => Promise<Role>;
+    create: (spaceId: string, data: { name: string; color?: string; permissions?: string; mentionable?: boolean; hoisted?: boolean }) => Promise<Role>;
     update: (spaceId: string, roleId: string, data: RoleUpdateBody) => Promise<Role>;
     delete: (spaceId: string, roleId: string) => Promise<{ success: boolean }>;
   };
@@ -404,6 +427,14 @@ export class VeyvoxApiClient {
     addToSpace: (id: string, spaceId: string, permissions?: string) => Promise<{ success: boolean }>;
     removeFromSpace: (id: string, spaceId: string) => Promise<{ success: boolean }>;
     delete: (id: string) => Promise<{ success: boolean }>;
+  };
+
+  readonly webhooks: {
+    list: (channelId: string) => Promise<ChannelWebhooksResponse>;
+    create: (channelId: string, data: CreateWebhookRequest) => Promise<IssuedWebhookResponse>;
+    update: (channelId: string, id: string, data: UpdateWebhookRequest) => Promise<ChannelWebhook>;
+    rotate: (channelId: string, id: string) => Promise<IssuedWebhookResponse>;
+    delete: (channelId: string, id: string) => Promise<{ success: boolean }>;
   };
 
   readonly invites: {
@@ -480,9 +511,12 @@ export class VeyvoxApiClient {
 
   readonly adminGames: {
     list: () => Promise<{ games: InstalledGameInfo[] }>;
-    install: (manifestUrl: string) => Promise<{ game: InstalledGameInfo }>;
-    updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean }) => Promise<{ game: InstalledGameInfo }>;
-    update: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
+    preview: (manifestUrl: string) => Promise<{ preview: GameInstallPreview }>;
+    install: (manifestUrl: string, manifestHash: string) => Promise<{ game: InstalledGameInfo }>;
+    updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean }) => Promise<{ game: InstalledGameInfo }>;
+    /** `permissions` approves what a pending update asks for. */
+    update: (gameId: string, permissions?: GamePluginPermission[]) => Promise<{ game: InstalledGameInfo }>;
+    rollback: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
     remove: (gameId: string) => Promise<void>;
   };
 
@@ -516,6 +550,11 @@ export class VeyvoxApiClient {
   };
   gameIcons: {
     upload: (data: { image: string }) => Promise<GameIconUpload>;
+  };
+  push: {
+    config: () => Promise<PushConfigResponse>;
+    subscribe: (subscription: PushSubscriptionRequest) => Promise<void>;
+    unsubscribe: (endpoint: string) => Promise<void>;
   };
   bookmarks: {
     list: (params?: { cursor?: string; limit?: number }) => Promise<BookmarkPage>;
@@ -678,12 +717,20 @@ export class VeyvoxApiClient {
     };
     this.adminGames = {
       list: () => request<{ games: InstalledGameInfo[] }>('GET', '/admin/games'),
-      install: (manifestUrl) =>
-        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl }),
+      preview: (manifestUrl) =>
+        request<{ preview: GameInstallPreview }>('POST', '/admin/games/preview', { manifestUrl }),
+      install: (manifestUrl, manifestHash) =>
+        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl, manifestHash }),
       updateSettings: (gameId, patch) =>
         request<{ game: InstalledGameInfo }>('PATCH', `/admin/games/${encodeURIComponent(gameId)}`, patch),
-      update: (gameId) =>
-        request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/update`),
+      update: (gameId, permissions) =>
+        request<{ game: InstalledGameInfo }>(
+          'POST',
+          `/admin/games/${encodeURIComponent(gameId)}/update`,
+          permissions ? { permissions } : undefined,
+        ),
+      rollback: (gameId) =>
+        request<{ game: InstalledGameInfo }>('POST', `/admin/games/${encodeURIComponent(gameId)}/rollback`),
       remove: (gameId) =>
         send('DELETE', `/admin/games/${encodeURIComponent(gameId)}`, undefined, true, async (response) => {
           void response.body?.cancel().catch(() => {});
@@ -754,6 +801,11 @@ export class VeyvoxApiClient {
       upload: (data) => request('POST', '/game-icons', data),
     };
 
+    this.push = {
+      config: () => request<PushConfigResponse>('GET', '/push/config'),
+      subscribe: (subscription) => send('PUT', '/push/subscriptions', subscription, true, async () => undefined),
+      unsubscribe: (endpoint) => send('DELETE', '/push/subscriptions', { endpoint }, true, async () => undefined),
+    };
     this.bookmarks = {
       list: (params = {}) => {
         const query = new URLSearchParams();
@@ -782,6 +834,7 @@ export class VeyvoxApiClient {
     };
 
     this.users = {
+      setSidebarDms: (dmChannelIds) => request<SidebarDmsState>('PUT', '/users/@me/sidebar-dms', { dmChannelIds }),
       me: () => request<User>('GET', '/users/@me'),
       update: (data: UpdateUserRequest) => request<User>('PATCH', '/users/@me', data),
       get: (id: string) => request<User>('GET', `/users/${id}`),
@@ -861,11 +914,15 @@ export class VeyvoxApiClient {
         request<MessageWithUser>('POST', `/channels/${channelId}/messages`, data),
       sendMessageReceipt: (channelId: string, data: CreateMessageRequest) =>
         messageReceipt(`/channels/${channelId}/messages`, data),
-      pins: (id: string) => request<{ pins: PinWithMessage[] }>('GET', `/channels/${id}/pins`),
+      pins: (id: string) => request<PinsResponse>('GET', `/channels/${id}/pins`),
       pinMessage: (id: string, messageId: string) =>
         request<{ pin: PinnedMessage }>('POST', `/channels/${id}/pins`, { messageId }),
       unpinMessage: (id: string, messageId: string) =>
         request<{ success: boolean }>('DELETE', `/channels/${id}/pins/${messageId}`),
+      ackPins: (id: string, seenAt: number) =>
+        request<{ seenAt: number }>('POST', `/channels/${id}/pins/ack`, { seenAt }),
+      viewers: (channelId: string) =>
+        request<ChannelViewersResponse>('GET', `/channels/${channelId}/viewers`),
       getOverrides: (channelId: string) =>
         request<{ channelId: string; targetType: string; targetId: string; allow: string; deny: string; version?: string }[]>(
           'GET', `/channels/${channelId}/overrides`
@@ -874,6 +931,8 @@ export class VeyvoxApiClient {
         request<{ success: boolean; version?: string }>('PUT', `/channels/${channelId}/overrides`, data),
       deleteOverride: (channelId: string, targetType: string, targetId: string, version?: string) =>
         request<{ success: boolean }>('DELETE', `/channels/${channelId}/overrides/${targetType}/${targetId}${versionQuery(version)}`),
+      syncOverrides: (channelId: string, version: string) =>
+        request<{ success: boolean; version: string }>('POST', `/channels/${channelId}/overrides/sync`, { version }),
       updateLayout: (spaceId: string, data: { channels: Array<{ id: string; position: number; categoryId: string | null }>; categories: Array<{ id: string; position: number }> }) =>
         request<{ success: boolean }>('PATCH', `/spaces/${spaceId}/channel-layout`, data),
     };
@@ -931,6 +990,13 @@ export class VeyvoxApiClient {
         request<DmMessageWithUser>('PATCH', `/dm/messages/${id}`, data),
       deleteMessage: (id: string) =>
         request<{ success: boolean }>('DELETE', `/dm/messages/${id}`),
+      pins: (id: string) => request<PinsResponse>('GET', `/dm/${id}/pins`),
+      pinMessage: (id: string, messageId: string) =>
+        request<{ pin: PinnedMessage }>('POST', `/dm/${id}/pins`, { messageId }),
+      unpinMessage: (id: string, messageId: string) =>
+        request<{ success: boolean }>('DELETE', `/dm/${id}/pins/${messageId}`),
+      ackPins: (id: string, seenAt: number) =>
+        request<{ seenAt: number }>('POST', `/dm/${id}/pins/ack`, { seenAt }),
       addMember: (dmChannelId: string, data: AddDmMemberRequest) =>
         request<DmChannel>('POST', `/dm/${dmChannelId}/members`, data),
       leave: (dmChannelId: string) =>
@@ -982,7 +1048,7 @@ export class VeyvoxApiClient {
     };
 
     this.roles = {
-      create: (spaceId: string, data: { name: string; color?: string; permissions?: string }) =>
+      create: (spaceId: string, data: { name: string; color?: string; permissions?: string; mentionable?: boolean; hoisted?: boolean }) =>
         request<Role>('POST', `/spaces/${spaceId}/roles`, data),
       update: (spaceId: string, roleId: string, data: RoleUpdateBody) =>
         request<Role>('PATCH', `/spaces/${spaceId}/roles/${roleId}`, data),
@@ -1072,6 +1138,14 @@ export class VeyvoxApiClient {
       addToSpace: (id: string, spaceId: string, permissions?: string) => request<{ success: boolean }>('POST', `/bots/${id}/spaces`, permissions === undefined ? { spaceId } : { spaceId, permissions }),
       removeFromSpace: (id: string, spaceId: string) => request<{ success: boolean }>('DELETE', `/bots/${id}/spaces/${spaceId}`),
       delete: (id: string) => request<{ success: boolean }>('DELETE', `/bots/${id}`),
+    };
+
+    this.webhooks = {
+      list: (channelId: string) => request<ChannelWebhooksResponse>('GET', `/channels/${channelId}/webhooks`),
+      create: (channelId: string, data: CreateWebhookRequest) => request<IssuedWebhookResponse>('POST', `/channels/${channelId}/webhooks`, data),
+      update: (channelId: string, id: string, data: UpdateWebhookRequest) => request<ChannelWebhook>('PATCH', `/channels/${channelId}/webhooks/${id}`, data),
+      rotate: (channelId: string, id: string) => request<IssuedWebhookResponse>('POST', `/channels/${channelId}/webhooks/${id}/rotate`),
+      delete: (channelId: string, id: string) => request<{ success: boolean }>('DELETE', `/channels/${channelId}/webhooks/${id}`),
     };
 
     this.invites = {

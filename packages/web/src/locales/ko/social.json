@@ -69,7 +69,11 @@
     "editRoles": "역할 편집",
     "viewFull": "전체 프로필 보기",
     "addFriend": "친구 추가",
-    "playingNow": "플레이 중"
+    "playingNow": "플레이 중",
+    "status": {
+      "change": "상태 변경",
+      "changeFailed": "상태를 변경할 수 없습니다: {{reason}}"
+    }
   },
   "activity": {
     "title": "지금 활성",
@@ -95,5 +99,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "트랙 열기"
+  },
+  "notification": {
+    "requestTitle": "친구 요청",
+    "requestBody": "{{name}}님이 친구가 되고 싶어 합니다"
   }
 }

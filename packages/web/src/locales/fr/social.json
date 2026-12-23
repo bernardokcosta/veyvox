@@ -73,7 +73,11 @@
     "editRoles": "Modifier les rôles",
     "viewFull": "Voir le profil complet",
     "addFriend": "Ajouter un ami",
-    "playingNow": "Joue en ce moment"
+    "playingNow": "Joue en ce moment",
+    "status": {
+      "change": "Changer de statut",
+      "changeFailed": "Impossible de changer ton statut : {{reason}}"
+    }
   },
   "activity": {
     "title": "Activité en cours",
@@ -99,5 +103,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Ouvrir le morceau"
+  },
+  "notification": {
+    "requestTitle": "Demande d’ami",
+    "requestBody": "{{name}} veut être votre ami"
   }
 }

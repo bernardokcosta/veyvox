@@ -15,7 +15,8 @@
     "files_few": "📎 {{count}} файли",
     "files_many": "📎 {{count}} файлів",
     "files_other": "📎 {{count}} файлу",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Ви: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Надіслано запрошення до {{spaceName}}",

@@ -7,6 +7,7 @@ import { AudioManager } from '../../audio/AudioManager';
 import { selectVoiceStateSound } from '../../utils/voiceSoundTransitions';
 import { getSfxVolume } from '../../utils/sfx';
 import { alertsAllowed, messageAlertsUser, playAlertSound } from '../../utils/alerts';
+import { trackWindowAttention } from '../../utils/windowAttention';
 import type { ParticipantInfo } from '../../hooks/useLiveKit';
 
 /**
@@ -96,6 +97,10 @@ export function SoundController() {
     selfSharing: initialSelf.sharing,
     selfWatchers: new Set<string>(),
   });
+
+  // Window focus and visibility: a message in a channel the user is looking at
+  // does not play `message.ogg` (`messageAlertsUser`).
+  useEffect(() => trackWindowAttention(), []);
 
   useEffect(() => {
     const incomingCallLoop = createCallLoop();

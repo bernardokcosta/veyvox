@@ -353,7 +353,25 @@
     "unheldLocked": "自分が持つ権限のみ切替可。残りはロック。",
     "unheldPermission": "この権限なし",
     "copyUnheld": "このロールは自分が持たない権限を持つためコピー不可。",
-    "copyDeleteUnheld": "このロールは自分が持たない権限を持つためコピー・削除不可。"
+    "copyDeleteUnheld": "このロールは自分が持たない権限を持つためコピー・削除不可。",
+    "hoisted": "このロールのメンバーをメンバーリストで分けて表示",
+    "hoistedHint": "メンバーは、分けて表示されるロールのうち最上位のもの、またはオンライン一覧に表示されます。",
+    "mentionable": "誰でもこのロールを @メンションできるようにする",
+    "mentionableHint": "オフの場合、「{{permission}}」を持つメンバーだけがメンションできます。",
+    "owner": {
+      "entryHint": "すべての権限があります。オーナーの表示方法を選択します。",
+      "title": "オーナーの表示",
+      "ownerOnly": "オーナーの表示方法を変更できるのはオーナーだけです。",
+      "rolesNote": "オーナーにはすべての権限があります。オーナーに付けたロールは表示だけを変えます。",
+      "colorLabel": "名前の色",
+      "colorDefault": "デフォルト",
+      "display": "表示",
+      "hoisted": "メンバーリストの一番上にオーナー専用のグループで表示",
+      "colorOverrides": "オーナーにロールがあってもこの色を使う",
+      "crown": "メンバーリストでオーナーの名前の横に王冠を表示",
+      "mentionable": "誰でもオーナーを @メンションできるようにする",
+      "saved": "オーナーの表示を保存しました"
+    }
   },
   "memberRoles": {
     "title": "{{name}} のロールを編集",
@@ -387,7 +405,8 @@
       "moveMembers": "メンバー移動",
       "stream": "配信",
       "disconnectMembers": "メンバー切断",
-      "mentionEveryone": "@everyone・@here・ロールに言及"
+      "mentionEveryone": "@everyone・@here・ロールに言及",
+      "manageWebhooks": "Webhook 管理"
     },
     "tristate": {
       "deny": "拒否",
@@ -414,7 +433,17 @@
     "removeUnheldShort": "持つ者のみ削除可能",
     "aboveYouRole": "このロールは最高ロール以上。表示は可能だが変更・削除不可。",
     "aboveYouMember": "このメンバーはあなた以上。表示は可能だが変更・削除不可。",
-    "aboveYouShort": "最高ロール以上"
+    "aboveYouShort": "最高ロール以上",
+    "categorySync": {
+      "synced": "<strong>{{name}}</strong> と同期中: このチャンネルはカテゴリの権限に従います。",
+      "notSynced": "<strong>{{name}}</strong> と同期していません: このチャンネルには独自の権限があります。",
+      "syncNow": "今すぐ同期",
+      "syncing": "同期中…",
+      "saveFirst": "先に変更を保存するか破棄してください。",
+      "confirmTitle": "{{name}} と同期しますか？",
+      "confirmDescription": "このチャンネル独自の権限は削除され、再び <strong>{{name}}</strong> に従います。カテゴリで許可されている人にチャンネルが見えるようになる場合があります。",
+      "confirm": "同期"
+    }
   },
   "sidebar": {
     "directMessages": "ダイレクトメッセージ",
@@ -433,7 +462,8 @@
       "created": "フォルダ作成済み",
       "moved": "フォルダへ移動済み",
       "removed": "フォルダから削除済み",
-      "ungrouped": "グループ解除済み"
+      "ungrouped": "グループ解除済み",
+      "voiceActive": "このフォルダー内でボイスに参加中の人がいます"
     },
     "space": {
       "inviteCopied": "招待リンクをクリップボードにコピー",
@@ -449,8 +479,11 @@
       },
       "left": "スペースを退出",
       "leaveFailed": "スペースを退出不可",
-      "unreadMessages_other": "未読 {{count}}",
-      "unreadMessagesOver99": "未読99超"
+      "voiceActive": "ボイスに参加中の人がいます",
+      "voiceHeading_other": "ボイス参加中 — {{count}}",
+      "voiceMore_other": "ほか{{count}}人がボイスに参加中",
+      "voiceLoading": "読み込み中…",
+      "unreadMentions": "未読のメンション: {{n}}"
     },
     "dmList": {
       "newDm": "新規DM",
@@ -482,7 +515,12 @@
       "permissionMuted": "ミュート (発言権限なし)"
     },
     "dmUnreadMessages_other": "未読DM {{count}}",
-    "dmUnreadMessagesOver99": "未読DM99超"
+    "dmUnreadMessagesOver99": "未読DM99超",
+    "friendRequests": "フレンド申請: {{n}}",
+    "keptDms": {
+      "keep": "サイドバーに残す",
+      "remove": "サイドバーから外す"
+    }
   },
   "channels": {
     "resizeHandle": "チャンネル一覧のサイズ変更",
@@ -619,5 +657,18 @@
     "empty": "このスペースにはまだスタンプアルバムがありません。",
     "create": "スペースのアルバムを作成",
     "add": "スタンプを追加"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "ほかのアプリがこのチャンネルに投稿できるようにします。Webhook ごとに、Discord 形式と Slack 形式のデータを受け付ける非公開の URL があります。",
+    "name": "Webhook の名前",
+    "create": "Webhook を作成",
+    "secret": "今すぐ URL をコピーしてください。表示は一度だけで、どちらかを持つ人は誰でもここに投稿できます。",
+    "discord": "Discord 用 URL",
+    "slack": "Slack 用 URL",
+    "rotate": "URL をリセット",
+    "remove": "Webhook を削除",
+    "revoke": "{{name}} の現在の URL はすぐに使えなくなります。送信済みのメッセージは残ります。",
+    "inactive": "投稿停止中：URL を作成した人がここに投稿できなくなりました。再び使うには URL をリセットしてください。"
   }
 }

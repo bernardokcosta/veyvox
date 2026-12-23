@@ -5,6 +5,7 @@ import { insertDmMember, reopenClosedDmMembers, setDmMemberClosed } from '../uti
 import { authenticate } from '../utils/auth.js';
 import { generateSnowflake } from '../utils/snowflake.js';
 import { isDmMember } from '../utils/permissions.js';
+import { checkSendKey, recordSendKey } from '../utils/messageSendKeys.js';
 import { checkDmMessageCreate, checkDmMessageDelete, checkDmMessageEdit } from '../utils/dmMessageRules.js';
 import { consumeMessageCreate, sendRateLimit } from '../utils/rateLimits.js';
 import { connectionManager } from '../ws/handler.js';
@@ -29,6 +30,7 @@ import { sanitizeUser } from '../utils/sanitize.js';
 import { loadDmChannelWire, loadOpenDmChannels } from '../utils/dmChannelWire.js';
 import { findOrCreateOneOnOne, type OneOnOneResult } from '../utils/dmConversation.js';
 import { sendError } from '../utils/httpErrors.js';
+import { pushDmMessage } from '../push/triggers.js';
 import { parseHistoryPage, selectHistoryPage, markHistoryPageHonoured } from '../utils/messagePaging.js';
 
 /** Members a group DM can hold, the owner included. */
@@ -316,6 +318,8 @@ export function broadcastDmMessage(dmChannelId: string, message: DmMessageWithUs
       message,
     });
   }
+
+  pushDmMessage(dmChannelId, message);
 }
 
 /**
@@ -1464,10 +1468,20 @@ export async function dmRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Params: { id: string }; Body: CreateDmMessageRequest }>('/api/dm/:id/messages', async (request, reply) => {
     const { id } = request.params;
 
+    // Before the other checks: a repeated send names attachments its first
+    // request linked, and creates nothing. Someone who may no longer post here
+    // is refused by those checks, as for a new message.
+    const sendKey = checkSendKey(request.userId, id, request.body?.clientId);
+    if (sendKey.state === 'sent' && isDmMember(id, request.userId)) {
+      const sent = getDmMessageWithUser(sendKey.messageId);
+      return sent ? reply.code(200).send(sent) : sendError(reply, 404, 'message_not_found');
+    }
+
     const check = checkDmMessageCreate(id, request.userId, request.body ?? {});
     if (!check.ok) {
       return sendError(reply, check.refusal.status, check.refusal.code, check.refusal.details);
     }
+    if (sendKey.state !== 'new') return sendError(reply, 400, 'validation_failed');
     const { content, attachmentIds, replyToId } = check.value;
 
     const retryAfter = consumeMessageCreate(request.userId);
@@ -1494,6 +1508,7 @@ export async function dmRoutes(app: FastifyInstance): Promise<void> {
           .where(eq(schema.attachments.id, attId))
           .run();
       }
+      recordSendKey(tx, { userId: request.userId, clientId: sendKey.clientId, channelId: id, messageId, createdAt: now });
     });
 
     const message = getDmMessageWithUser(messageId);

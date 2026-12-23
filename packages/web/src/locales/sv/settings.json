@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Nivåmätaren aktiveras när du går med i en röstkanal."
+      },
+      "gate": {
+        "label": "Röstaktivering",
+        "description": "Skicka bara din röst när den är starkare än tröskeln. Dra markören på mätaren för att ställa in den.",
+        "thresholdLabel": "Tröskel för röstaktivering"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Automatisk gainkontroll",
         "description": "Justerar mikrofonvolymen automatiskt. Kan orsaka röstduckning under streams."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Röstkanaler",
+      "enabled": {
+        "label": "Bekräfta innan du går med",
+        "description": "Ett klick på en röstkanal frågar innan den ansluter. Ett dubbelklick går med direkt."
+      },
+      "clickDelay": {
+        "label": "Tid för dubbelklick",
+        "description": "Hur länge det första klicket väntar på ett andra innan frågan visas. Öka den om dina dubbelklick öppnar bekräftelsen."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video från andra",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameror och de streams du tittar på."
+      },
+      "saver": {
+        "label": "Datasparläge",
+        "description": "Kameror i låg kvalitet. Streams du tittar på förblir skarpa."
+      },
+      "audio": {
+        "label": "Endast ljud",
+        "description": "Ingen video. Du hör samtalet och de streams du tittar på."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instans",
       "bots": "Bottar",
       "developer": "Utvecklare",
-      "stickers": "Klistermärken"
+      "stickers": "Klistermärken",
+      "android": "Android",
+      "notifications": "Aviseringar"
     },
     "logOut": "Logga ut",
     "backToMenu": "Tillbaka till inställningsmenyn"
@@ -573,5 +606,17 @@
     "deletePackTitle": "Ta bort \"{{name}}\"?",
     "deletePackDescription": "Albumet tas bort. Redan skickade klistermärken blir kvar i chatten.",
     "deletePackSuccess": "Album borttaget."
+  },
+  "notifications": {
+    "label": "Aviseringar på den här enheten",
+    "hint": "Direktmeddelanden, omnämnanden, samtal och vänförfrågningar när du inte tittar på Veyvox. Varje utrymme har egna inställningar.",
+    "unsupported": "Den här webbläsaren kan inte visa aviseringar.",
+    "needsHttps": "Aviseringar kräver en säker anslutning (https).",
+    "homeScreen": "På en iPhone eller iPad lägger du först till Veyvox på hemskärmen och öppnar det därifrån.",
+    "blocked": "Blockerade i webbläsaren. Tillåt aviseringar för den här webbplatsen i dess inställningar.",
+    "active": "De kommer även när Veyvox är stängt.",
+    "disabled": "Bara medan Veyvox är öppet: den här servern har stängt av push.",
+    "failed": "Bara medan Veyvox är öppet: det gick inte att nå webbläsarens pushtjänst.",
+    "privacy": "När Veyvox är stängt kommer de krypterade via webbläsartillverkarens tjänst. Den ser när en kommer, inte vad den säger."
   }
 }

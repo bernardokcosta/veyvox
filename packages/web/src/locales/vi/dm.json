@@ -13,7 +13,8 @@
     "audio": "Âm thanh",
     "files_one": "📎 {{count}} tệp",
     "files_other": "📎 {{count}} tệp",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Bạn: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Đã gửi thư mời tới {{spaceName}}",

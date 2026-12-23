@@ -4,9 +4,13 @@ import type { ParticipantInfo } from '../hooks/useLiveKit';
 import type { ServerEvent } from '@veyvox/shared';
 import { AudioManager } from '../audio/AudioManager';
 import { useSpaceStore } from './spaceStore';
+import { clampThresholdDb, VOICE_GATE_DEFAULT_THRESHOLD_DB } from '../audio/voiceGate';
 import { useAuthStore } from './authStore';
 import { isElectron } from '../platform/platform';
+import { NOTHING_HIDDEN, type OwnViewHidden } from '../utils/ownView';
+import { EMPTY_ARRANGEMENT, type TileArrangement, type VoiceLayout } from '../utils/tileArrangement';
 import { voiceFlagKey } from '../utils/permissionMute';
+import { normalizeReceiveVideoMode, type ReceiveVideoMode } from '../utils/receiveVideoMode';
 import { AUTO_SCREEN_SHARE_QUALITY, normalizeScreenShareCodec, type ScreenShareCodecPreference } from '../utils/screenShareCodec';
 
 export interface ScreenShareConfig {
@@ -46,6 +50,20 @@ export type VoiceConnectionStatus = 'disconnected' | 'connecting' | 'connected' 
 
 /** Every call slot names its own native DM; signaling never carries a media token. */
 export interface DmCallRef { dmChannelId: string }
+/**
+ * Bounds of the click window that tells a single click on a voice channel
+ * (ask for confirmation) from a double click (join at once). The browser does
+ * not expose the OS double-click interval, so the user sets it.
+ */
+export const VOICE_JOIN_CLICK_DELAY_MIN_MS = 100;
+export const VOICE_JOIN_CLICK_DELAY_MAX_MS = 1000;
+export const VOICE_JOIN_CLICK_DELAY_DEFAULT_MS = 250;
+
+/** Clamp a stored or typed click window into its bounds; anything not a finite number falls back to the default. */
+export function clampVoiceJoinClickDelay(ms: unknown): number {
+  if (typeof ms !== 'number' || !Number.isFinite(ms)) return VOICE_JOIN_CLICK_DELAY_DEFAULT_MS;
+  return Math.min(VOICE_JOIN_CLICK_DELAY_MAX_MS, Math.max(VOICE_JOIN_CLICK_DELAY_MIN_MS, Math.round(ms)));
+}
 
 /** A call ringing in. */
 export type IncomingDmCall = DmCallRef & {
@@ -62,6 +80,19 @@ export interface OutgoingDmCall {
 
 export type ActiveDmCall = DmCallRef;
 export type VoiceConnectionQuality = 'excellent' | 'good' | 'poor' | 'lost' | 'unknown';
+
+export interface VoiceConnectOptions {
+  /**
+   * This is a return to a call the user already was in: when it fails, the
+   * channel or DM call stays selected for another try. A first join that
+   * fails leaves voice instead. A refusal (no access, no such channel) leaves
+   * in both cases.
+   */
+  keepIntent?: boolean;
+  /** Started by utils/voiceAutoRejoin.ts. Any other connect cancels a pending automatic rejoin. */
+  auto?: boolean;
+}
+export type VoiceConnectFn = (channelId: string, isDm?: boolean, options?: VoiceConnectOptions) => Promise<void>;
 
 export interface VoiceChannelElapsed {
   /** Whole seconds reported by the server when this snapshot was received. */
@@ -93,6 +124,8 @@ export interface VoiceState {
   connectionError: string | null;
   isLiveKitConnected: boolean;
   voiceConnectionStatus: VoiceConnectionStatus;
+  /** The call was lost to the network and the client is about to rejoin it (utils/voiceAutoRejoin.ts). Not persisted. */
+  voiceRejoinPending: boolean;
   setVoiceConnectionStatus: (status: VoiceConnectionStatus) => void;
   connectionQuality: VoiceConnectionQuality;
   connectionQualities: Map<string, VoiceConnectionQuality>;
@@ -118,6 +151,10 @@ export interface VoiceState {
   /** Conversation IDs awaiting an ordered acknowledgment after a local DM end. */
   pendingDmCancels: ReadonlySet<string>;
   focusedParticipantId: string | null;
+  /** How the call surface lays out its tiles on desktop. Persisted. */
+  voiceLayout: VoiceLayout;
+  /** Where the user put the tiles in this call; forgotten when the call ends. */
+  tileArrangement: TileArrangement;
   hideNonVideoParticipants: boolean;
   screenShareConfig: ScreenShareConfig;
   cameraConfig: CameraConfig;
@@ -156,6 +193,19 @@ export interface VoiceState {
   setMessageSoundAllChannels: (allChannels: boolean) => void;
   pipEnabled: boolean;                       // true (default) = floating window shows while browsing other channels
   setPipEnabled: (enabled: boolean) => void;
+  /** How much video of others this client receives (utils/receiveVideoMode.ts). Persisted. */
+  receiveVideoMode: ReceiveVideoMode;
+  setReceiveVideoMode: (mode: ReceiveVideoMode) => void;
+  /** Which of their own tiles the user hides on this device. Never sent. */
+  ownViewHidden: OwnViewHidden;
+  setOwnViewHidden: (patch: Partial<OwnViewHidden>) => void;
+  /** Keep `ownViewHidden` for the next calls. Off (default), it is cleared on leaving voice. */
+  ownViewRemembered: boolean;
+  setOwnViewRemembered: (remembered: boolean) => void;
+  voiceJoinConfirmEnabled: boolean;          // true = a single click on a voice channel asks before joining and a double click joins at once; false (default) = every click joins
+  setVoiceJoinConfirmEnabled: (enabled: boolean) => void;
+  voiceJoinClickDelayMs: number;             // double-click window, VOICE_JOIN_CLICK_DELAY_{MIN,MAX}_MS, default 250
+  setVoiceJoinClickDelayMs: (ms: number) => void;
   streamAttenuationEnabled: boolean;        // global toggle, default true
   streamAttenuationStrength: number;        // 0-100, default 50
   setStreamVolume: (userId: string, volume: number) => void;
@@ -191,7 +241,8 @@ export interface VoiceState {
   setInputDevice: (deviceId: string) => void;
   setOutputDevice: (deviceId: string) => void;
   setCameraDeviceId: (deviceId: string | null) => void;
-  pruneStaleDevices: () => Promise<void>;
+  /** Back to the default for every saved device that is gone. Says which ones were. */
+  pruneStaleDevices: () => Promise<{ input: boolean; output: boolean; camera: boolean }>;
   pttActive: boolean;
   setMuted: (muted: boolean) => void;
   setPttActive: (active: boolean) => void;
@@ -200,6 +251,8 @@ export interface VoiceState {
   toggleScreenShare: () => void;
   toggleDeafen: () => void;
   setFocusedParticipant: (id: string | null) => void;
+  setVoiceLayout: (layout: VoiceLayout) => void;
+  setTileArrangement: (arrangement: Partial<TileArrangement>) => void;
   setHideNonVideoParticipants: (hide: boolean) => void;
   setScreenShareConfig: (config: Partial<ScreenShareConfig>) => void;
   setCameraConfig: (config: Partial<CameraConfig>) => void;
@@ -211,6 +264,12 @@ export interface VoiceState {
   setEchoCancellation: (enabled: boolean) => void;
   setAutoGainControl: (enabled: boolean) => void;
   setRnnoiseEnabled: (enabled: boolean) => void;
+  /** Voice gate: only transmit the mic while its level exceeds the threshold. */
+  voiceGateEnabled: boolean;
+  /** Voice gate threshold in dBFS (-100 to 0). Also the local speaking-ring threshold while enabled. */
+  voiceGateThresholdDb: number;
+  setVoiceGateEnabled: (enabled: boolean) => void;
+  setVoiceGateThresholdDb: (thresholdDb: number) => void;
   deafenedUserIds: Set<string>;
   setUserDeafened: (userId: string, deafened: boolean) => void;
   // WebSocket-based voice user status (visible without joining LiveKit)
@@ -245,9 +304,9 @@ export interface VoiceState {
   micPermissionDenied: boolean;
   setMicPermissionDenied: (denied: boolean) => void;
   // Gesture-aware connect/disconnect refs — registered by AppLayout from useLiveKit()
-  connectFn: ((channelId: string, isDm?: boolean) => Promise<void>) | null;
+  connectFn: VoiceConnectFn | null;
   disconnectFn: (() => Promise<void>) | null;
-  setConnectFn: (fn: ((channelId: string, isDm?: boolean) => Promise<void>) | null) => void;
+  setConnectFn: (fn: VoiceConnectFn | null) => void;
   setDisconnectFn: (fn: (() => Promise<void>) | null) => void;
   reset: () => void;
 }
@@ -260,17 +319,18 @@ export interface VoiceState {
  *   caller's socket goes away; the callee's ring prompt lives only in this
  *   store and is not replayed after a reload;
  * - an accepted DM call on its way into LiveKit (the caller between
- *   `dm_call_accepted` and the connect setting 'connecting').
+ *   `dm_call_accepted` and the connect setting 'connecting');
+ * - a lost call the client is about to rejoin by itself.
  *
- * Not a session: a space channel or DM call kept after LiveKit gave up
- * reconnecting (status 'disconnected' with a `connectionError`). The store
+ * Not a session: a space channel or DM call kept after that gave up too
+ * (status 'disconnected' with a `connectionError`). The store
  * keeps them only so the UI can offer a retry, nothing is live, and a laptop
  * that slept in a call would otherwise count as in one for days.
  */
 export function hasVoiceSession(
-  state: Pick<VoiceState, 'voiceConnectionStatus' | 'connectionError' | 'activeDmCall' | 'outgoingCall' | 'incomingCall'>,
+  state: Pick<VoiceState, 'voiceConnectionStatus' | 'voiceRejoinPending' | 'connectionError' | 'activeDmCall' | 'outgoingCall' | 'incomingCall'>,
 ): boolean {
-  if (state.voiceConnectionStatus !== 'disconnected') return true;
+  if (state.voiceConnectionStatus !== 'disconnected' || state.voiceRejoinPending) return true;
   if (state.outgoingCall !== null || state.incomingCall !== null) return true;
   return state.activeDmCall !== null && state.connectionError === null;
 }
@@ -284,6 +344,11 @@ export function hasVoiceSession(
  */
 export function isInVoiceRoom(state: Pick<VoiceState, 'isLiveKitConnected' | 'voiceConnectionStatus'>): boolean {
   return state.isLiveKitConnected || state.voiceConnectionStatus === 'reconnecting';
+}
+
+/** The `ownViewHidden` part of the state once the user left voice: kept only when they asked for it. */
+function ownViewAfterLeaving(state: Pick<VoiceState, 'ownViewHidden' | 'ownViewRemembered'>): Pick<VoiceState, 'ownViewHidden'> {
+  return { ownViewHidden: state.ownViewRemembered ? state.ownViewHidden : NOTHING_HIDDEN };
 }
 
 export const useVoiceStore = create<VoiceState>()(
@@ -307,6 +372,7 @@ export const useVoiceStore = create<VoiceState>()(
       connectionError: null,
       isLiveKitConnected: false,
       voiceConnectionStatus: 'disconnected',
+      voiceRejoinPending: false,
       connectionQuality: 'unknown',
       connectionQualities: new Map(),
       inputVolume: 100,
@@ -318,6 +384,8 @@ export const useVoiceStore = create<VoiceState>()(
       dmWaitingUntil: new Map(),
       pendingDmCancels: new Set(),
       focusedParticipantId: null,
+      voiceLayout: 'grid',
+      tileArrangement: EMPTY_ARRANGEMENT,
       hideNonVideoParticipants: false,
       screenShareConfig: { ...AUTO_SCREEN_SHARE_QUALITY, mode: 'gaming', shareAudio: !isElectron(), forceSdr: false },
       cameraConfig: { height: 720, fps: 30, customBitrateKbps: null },
@@ -347,6 +415,16 @@ export const useVoiceStore = create<VoiceState>()(
       setMessageSoundAllChannels: (allChannels) => set({ messageSoundAllChannels: allChannels }),
       pipEnabled: true,
       setPipEnabled: (enabled) => set({ pipEnabled: enabled }),
+      receiveVideoMode: 'normal',
+      setReceiveVideoMode: (mode) => set({ receiveVideoMode: mode }),
+      ownViewHidden: NOTHING_HIDDEN,
+      setOwnViewHidden: (patch) => set((state) => ({ ownViewHidden: { ...state.ownViewHidden, ...patch } })),
+      ownViewRemembered: false,
+      setOwnViewRemembered: (remembered) => set({ ownViewRemembered: remembered }),
+      voiceJoinConfirmEnabled: false,
+      setVoiceJoinConfirmEnabled: (enabled) => set({ voiceJoinConfirmEnabled: enabled }),
+      voiceJoinClickDelayMs: VOICE_JOIN_CLICK_DELAY_DEFAULT_MS,
+      setVoiceJoinClickDelayMs: (ms) => set({ voiceJoinClickDelayMs: clampVoiceJoinClickDelay(ms) }),
 
       // Stream widget state
       streamVolumes: new Map(),
@@ -493,7 +571,13 @@ export const useVoiceStore = create<VoiceState>()(
         set({ outgoingCall: null });
         return true;
       },
-      setActiveDmCall: (call) => set({ activeDmCall: call }),
+      setActiveDmCall: (call) => set((state) => ({
+        activeDmCall: call,
+        // Hanging up a DM call does not go through `leaveVoice`.
+        ...(call === null && state.activeDmCall !== null && ownViewAfterLeaving(state)),
+        // Tile keys belong to one room; another call starts unarranged.
+        ...(call?.dmChannelId !== state.activeDmCall?.dmChannelId && { tileArrangement: EMPTY_ARRANGEMENT }),
+      })),
 
       setVoiceUsers: (channelId, userIds) => {
         set((state) => {
@@ -568,10 +652,12 @@ export const useVoiceStore = create<VoiceState>()(
         return { voiceUsers, voiceChannelElapsedSeconds, permissionMutedUserIds, voiceUserStates };
       }),
 
-      setCurrentVoiceChannel: (channelId) => set({ 
+      setCurrentVoiceChannel: (channelId) => set((state) => ({
         currentVoiceChannelId: channelId,
-        activeDmCall: null // Clear active DM call when joining a server channel
-      }),
+        activeDmCall: null, // Clear active DM call when joining a server channel
+        // Tile keys belong to one room; another channel starts unarranged.
+        ...(channelId !== state.currentVoiceChannelId && { tileArrangement: EMPTY_ARRANGEMENT }),
+      })),
 
       setParticipants: (participants) => set({ participants }),
       setSpeakingParticipants: (ids) => {
@@ -605,6 +691,7 @@ export const useVoiceStore = create<VoiceState>()(
       setCameraDeviceId: (deviceId) => set({ cameraDeviceId: deviceId }),
 
       pruneStaleDevices: async () => {
+        const next: Partial<VoiceState> = {};
         try {
           const devs = await navigator.mediaDevices.enumerateDevices();
           // Firefox/Safari hide deviceIds pre-permission. If the enumerated set for a
@@ -621,7 +708,6 @@ export const useVoiceStore = create<VoiceState>()(
           );
 
           const s = get();
-          const next: Partial<VoiceState> = {};
           if (audioInIds.size > 0 && s.inputDeviceId !== 'default' && !audioInIds.has(s.inputDeviceId)) {
             next.inputDeviceId = 'default';
           }
@@ -635,6 +721,7 @@ export const useVoiceStore = create<VoiceState>()(
         } catch {
           // enumerateDevices unavailable (no MediaDevices API or permission policy denial) — skip
         }
+        return { input: 'inputDeviceId' in next, output: 'outputDeviceId' in next, camera: 'cameraDeviceId' in next };
       },
 
       setMuted: (muted: boolean) => set({ isMuted: muted }),
@@ -663,6 +750,10 @@ export const useVoiceStore = create<VoiceState>()(
       toggleScreenShare: () => set((state) => ({ isScreenSharing: !state.isScreenSharing, screenShareSdr: state.isScreenSharing ? false : state.screenShareSdr })),
 
       setFocusedParticipant: (id) => set({ focusedParticipantId: id }),
+      setVoiceLayout: (layout) => set({ voiceLayout: layout }),
+      setTileArrangement: (arrangement) => set((state) => ({
+        tileArrangement: { ...state.tileArrangement, ...arrangement },
+      })),
       setHideNonVideoParticipants: (hide) => set({ hideNonVideoParticipants: hide }),
       setLastScreenShareSourceId: (sourceId) => set({ lastScreenShareSourceId: sourceId }),
       setScreenShareConfig: (config) => set((state) => ({
@@ -678,6 +769,10 @@ export const useVoiceStore = create<VoiceState>()(
       setEchoCancellation: (enabled) => set({ echoCancellation: enabled }),
       setAutoGainControl: (enabled) => set({ autoGainControl: enabled }),
       setRnnoiseEnabled: (enabled) => set({ rnnoiseEnabled: enabled }),
+      voiceGateEnabled: false,
+      voiceGateThresholdDb: VOICE_GATE_DEFAULT_THRESHOLD_DB,
+      setVoiceGateEnabled: (enabled) => set({ voiceGateEnabled: enabled }),
+      setVoiceGateThresholdDb: (thresholdDb) => set({ voiceGateThresholdDb: clampThresholdDb(thresholdDb) }),
       deafenedUserIds: new Set(),
       setUserDeafened: (userId, deafened) => {
         set((state) => {
@@ -744,6 +839,7 @@ export const useVoiceStore = create<VoiceState>()(
       resetSession: () => {
         void get().disconnectFn?.().catch(error => console.warn('[voice] Session disconnect failed:', error));
         set({
+          ...ownViewAfterLeaving(get()),
         // Connection state
         voiceUsers: new Map(),
         voiceChannelElapsedSeconds: new Map(),
@@ -758,6 +854,7 @@ export const useVoiceStore = create<VoiceState>()(
         connectionQuality: 'unknown',
         connectionQualities: new Map(),
         focusedParticipantId: null,
+        tileArrangement: EMPTY_ARRANGEMENT,
         // Call state
         pendingDmCancels: new Set(),
         incomingCall: null,
@@ -828,6 +925,7 @@ export const useVoiceStore = create<VoiceState>()(
             connectionQuality: 'unknown',
             connectionQualities: new Map(),
             focusedParticipantId: null,
+            tileArrangement: EMPTY_ARRANGEMENT,
             activeDmCall: null,
             outgoingCall: null,
             deafenedUserIds: new Set(),
@@ -841,6 +939,7 @@ export const useVoiceStore = create<VoiceState>()(
             voiceUsers,
             voiceChannelElapsedSeconds,
             permissionMutedUserIds,
+            ...ownViewAfterLeaving(state),
             // Reset mic permission flag on leave so the next join attempts a
             // fresh getUserMedia (the user may have granted permission via
             // OS settings while disconnected).
@@ -877,6 +976,7 @@ export const useVoiceStore = create<VoiceState>()(
             }
           }
           return {
+            ...ownViewAfterLeaving(state),
             currentVoiceChannelId: null,
             isCameraOn: false,
             isScreenSharing: false,
@@ -890,6 +990,7 @@ export const useVoiceStore = create<VoiceState>()(
             connectionQuality: 'unknown',
             connectionQualities: new Map(),
             focusedParticipantId: null,
+            tileArrangement: EMPTY_ARRANGEMENT,
             activeDmCall: null,
             outgoingCall: null,
             deafenedUserIds: new Set(),
@@ -932,6 +1033,7 @@ export const useVoiceStore = create<VoiceState>()(
         dmWaitingUntil: new Map(),
         pendingDmCancels: new Set(),
         focusedParticipantId: null,
+        tileArrangement: EMPTY_ARRANGEMENT,
         participantVolumes: new Map(),
         participantMutes: new Map(),
         incomingCall: null,
@@ -948,6 +1050,8 @@ export const useVoiceStore = create<VoiceState>()(
         spaceMutedUserIds: new Set(),
         spaceDeafenedUserIds: new Set(),
         permissionMutedUserIds: new Set(),
+        ownViewHidden: NOTHING_HIDDEN,
+        ownViewRemembered: false,
         micPermissionDenied: false,
       }),
     }),
@@ -1052,9 +1156,17 @@ export const useVoiceStore = create<VoiceState>()(
         echoCancellation: state.echoCancellation,
         autoGainControl: state.autoGainControl,
         rnnoiseEnabled: state.rnnoiseEnabled,
+        voiceGateEnabled: state.voiceGateEnabled,
+        voiceGateThresholdDb: state.voiceGateThresholdDb,
         soundEffectVolume: state.soundEffectVolume,
         messageSoundAllChannels: state.messageSoundAllChannels,
         pipEnabled: state.pipEnabled,
+        receiveVideoMode: state.receiveVideoMode,
+        voiceLayout: state.voiceLayout,
+        ownViewHidden: state.ownViewRemembered ? state.ownViewHidden : NOTHING_HIDDEN,
+        ownViewRemembered: state.ownViewRemembered,
+        voiceJoinConfirmEnabled: state.voiceJoinConfirmEnabled,
+        voiceJoinClickDelayMs: state.voiceJoinClickDelayMs,
         streamAttenuationEnabled: state.streamAttenuationEnabled,
         streamAttenuationStrength: state.streamAttenuationStrength,
         // Per-user preferences (Map → plain object for JSON)
@@ -1064,6 +1176,7 @@ export const useVoiceStore = create<VoiceState>()(
       merge: (persistedState: any, currentState: VoiceState) => {
         const merged = { ...currentState, ...persistedState };
         merged.hideNonVideoParticipants = persistedState?.hideNonVideoParticipants === true;
+        merged.receiveVideoMode = normalizeReceiveVideoMode(persistedState?.receiveVideoMode);
         // Old/partial settings keep the new defaults; invalid codec values must
         // not bypass capability checks even when the stored version is current.
         merged.screenShareConfig = {
@@ -1094,6 +1207,19 @@ export const useVoiceStore = create<VoiceState>()(
         merged.watchingStreams = currentState.watchingStreams;
         merged.watchingChannels = currentState.watchingChannels;
         merged.unwatchedCameras = currentState.unwatchedCameras;
+        // Absent before the voice gate existed; a hand-edited value is clamped.
+        merged.voiceGateEnabled = persistedState?.voiceGateEnabled === true;
+        merged.voiceGateThresholdDb = typeof persistedState?.voiceGateThresholdDb === 'number'
+          ? clampThresholdDb(persistedState.voiceGateThresholdDb)
+          : currentState.voiceGateThresholdDb;
+        // Hand-edited or corrupted storage must not yield a click window the
+        // settings slider cannot represent.
+        merged.voiceJoinConfirmEnabled = typeof persistedState?.voiceJoinConfirmEnabled === 'boolean'
+          ? persistedState.voiceJoinConfirmEnabled
+          : currentState.voiceJoinConfirmEnabled;
+        merged.voiceJoinClickDelayMs = persistedState?.voiceJoinClickDelayMs === undefined
+          ? currentState.voiceJoinClickDelayMs
+          : clampVoiceJoinClickDelay(persistedState.voiceJoinClickDelayMs);
         return merged;
       },
     }

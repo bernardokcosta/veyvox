@@ -9,7 +9,8 @@
     "cameraUnavailable": "摄像头不可用",
     "cameraPermissionRevoked": "摄像头权限已被撤销",
     "cameraDisconnected": "摄像头已断开",
-    "joinedOtherSession": "语音连接已断开：您已从另一个会话加入"
+    "joinedOtherSession": "语音连接已断开：您已从另一个会话加入",
+    "outputDisconnectedDefault": "扬声器已断开，已切换到系统默认设备"
   },
   "juno": {
     "pizza": {
@@ -360,7 +361,9 @@
       "encoderImplementation": "编码器实现",
       "qpDelta": "QP 总和差值",
       "nackDelta": "NACK 差值",
-      "pliDelta": "PLI 差值"
+      "pliDelta": "PLI 差值",
+      "acceleration": "加速方式",
+      "encodeTime": "每帧编码时间"
     },
     "source": {
       "microphone": "麦克风",
@@ -369,7 +372,25 @@
       "screenAudio": "屏幕音频",
       "unknown": "未知"
     },
-    "remoteParticipant": "远端参与者"
+    "remoteParticipant": "远端参与者",
+    "acceleration": {
+      "hardware": "硬件",
+      "software": "软件",
+      "unknown": "未知"
+    },
+    "limitation": {
+      "cpu": "受 CPU 限制",
+      "bandwidth": "受带宽限制",
+      "other": "质量受限"
+    },
+    "recorder": {
+      "title": "统计记录",
+      "hint": "最多记录一小时的屏幕共享质量，关闭此面板后仍会继续。不会保存名称或地址。",
+      "start": "开始记录",
+      "stop": "停止 ({{time}})",
+      "copy": "复制 JSON",
+      "copyFailed": "无法复制记录"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -485,7 +506,12 @@
     "watch": "观看直播",
     "watchShort": "观看",
     "mute": "静音直播",
-    "isStreaming": "{{name}} 正在直播"
+    "isStreaming": "{{name}} 正在直播",
+    "watchersLabel_other": "{{count}} 人正在观看你的直播",
+    "watchersTitle": "谁在观看",
+    "watchersHeading_other": "观看中 — {{count}}",
+    "watchersEmpty": "还没有人观看",
+    "audioOnly": "仅音频：视频已关闭"
   },
   "streamDiagnostics": {
     "publisherNetwork": "推流端网络不稳定",
@@ -611,5 +637,31 @@
   },
   "callOngoing": "通话进行中",
   "rejoinCall": "重新加入通话",
-  "callWaiting": "正在等待对方 · 将于 {{remaining}} 后结束"
+  "callWaiting": "正在等待对方 · 将于 {{remaining}} 后结束",
+  "ownView": {
+    "title": "我的画面",
+    "localOnly": "仅你能看到此更改，其他人仍能看到你。",
+    "hideTile": "隐藏我的方块",
+    "hideScreen": "隐藏我的屏幕共享方块",
+    "remember": "下次记住此设置",
+    "notSharing": "你没有在共享屏幕"
+  },
+  "layout": {
+    "title": "通话布局",
+    "grid": "网格",
+    "stage": "舞台",
+    "stageSide": "舞台（右侧列表）",
+    "moveToStage": "放大显示",
+    "moveToStrip": "移到列表",
+    "emptyStage": "将画面拖到此处以放大显示",
+    "backToStage": "返回舞台视图",
+    "returnToStageHint": "点击返回舞台视图"
+  },
+  "joinConfirm": {
+    "title": "加入 {{channel}}？",
+    "description": "您将连接到此语音频道。",
+    "leaveCurrentChannel": "您将离开当前语音频道并连接到此频道。",
+    "leaveCall": "您将离开当前通话并连接到此语音频道。",
+    "confirm": "加入"
+  }
 }

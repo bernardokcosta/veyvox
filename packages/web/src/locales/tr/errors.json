@@ -207,7 +207,7 @@
   "layout_arrays_required": "Düzen hem kanalları hem kategorileri içermeli.",
   "message_empty": "Bir mesajın metne veya eke ihtiyacı var.",
   "pin_not_found": "O mesaj sabitlenmemiş",
-  "pin_limit_reached": "Bu kanalda zaten {{max}} sabitlenmiş mesaj var",
+  "pin_limit_reached": "Burada zaten {{max}} sabitlenmiş mesaj var",
   "message_edit_not_author": "Yalnızca kendi mesajlarını düzenleyebilirsin.",
   "message_delete_forbidden": "Bu mesajı silemezsin.",
   "poke_target_no_access": "O üye bu kanalı göremiyor, bu yüzden burada dürtülemez.",
@@ -262,5 +262,13 @@
   "game_already_installed": "Bu oyun zaten yüklü.",
   "game_room_not_found": "Bu oyun odası artık mevcut değil.",
   "game_voice_required": "Bir oyuna katılmadan önce bu ses kanalına bağlanın.",
-  "game_update_failed": "Oyun güncellenemedi. Tekrar deneyin."
+  "game_update_failed": "Oyun güncellenemedi. Tekrar deneyin.",
+  "channel_not_in_category": "Bu kanal bir kategoride değil.",
+  "everyone_role_not_mentionable": "@everyone rolünden @everyone ile bahsedilir ve bahsedilebilir olarak işaretlenemez.",
+  "everyone_role_not_hoistable": "@everyone rolü tüm üyeleri kapsar ve ayrı bir grup olarak gösterilemez.",
+  "space_owner_display_invalid": "Bu sahip görünümü ayarları geçerli değil: her anahtar açık veya kapalıdır ve renk #rrggbb değeridir.",
+  "game_crashed": "Oyun beklenmedik şekilde durdu. Birazdan yenisini başlat.",
+  "game_manifest_changed": "Oyun sen incelerken değişti. Yeniden kontrol et.",
+  "webhook_limit_reached": "Bir kanalda en fazla {{max}} webhook olabilir.",
+  "push_disabled": "Anlık bildirimler bu sunucuda kapalı."
 }

@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF-linkki kopioitu",
     "copiedImageLink": "Kuvalinkki kopioitu",
     "uploadExpired": "Kohdetta \"{{content}}\" ei voitu lähettää — lataus vanhentui.",
-    "attachmentOnly": "(vain liite)"
+    "attachmentOnly": "(vain liite)",
+    "copiedImage": "Kuva kopioitu",
+    "copyImageFailed": "Kuvan kopiointi epäonnistui",
+    "sendExpired": "Viestiä ”{{content}}” ei voitu lähettää: se odotti liian kauan."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Sinä reagoit",
       "byOne": "{{name}} reagoi",
       "byMany": "Reaktiot: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Ei lähetetty"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Sinulla ei ole lupaa tarkastella viestihistoriaa tällä kanavalla",
@@ -106,7 +113,8 @@
       "video": "Valmistellaan videota… {{percent}} %",
       "sendOriginal": "Lähetä alkuperäinen",
       "cancel": "Peruuta"
-    }
+    },
+    "mentionRoles": "Roolit"
   },
   "menu": {
     "saveImage": "Tallenna kuva",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Tallenna kuva",
     "copy": "Kopioi kuva",
-    "alt": "Kuvan esikatselu"
+    "alt": "Kuvan esikatselu",
+    "more": "Lisää toimintoja"
   },
   "invite": {
     "sentBy": "Kutsu käyttäjältä {{name}}",
@@ -299,6 +308,8 @@
     "jump": "Siirry viestiin",
     "unpin": "Irrota",
     "deletedMessage": "Viesti poistettu",
-    "attachmentOnly": "Liite"
+    "attachmentOnly": "Liite",
+    "system": "{{actor}} kiinnitti <message>viestin</message>",
+    "titleUnseen": "Kiinnitetyt viestit, uusia mukana"
   }
 }

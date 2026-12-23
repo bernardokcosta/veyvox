@@ -73,7 +73,11 @@
     "editRoles": "Editează rolurile",
     "viewFull": "Vezi profilul complet",
     "addFriend": "Adaugă prieten",
-    "playingNow": "Joacă acum"
+    "playingNow": "Joacă acum",
+    "status": {
+      "change": "Schimbă starea",
+      "changeFailed": "Starea nu a putut fi schimbată: {{reason}}"
+    }
   },
   "activity": {
     "title": "Activ acum",
@@ -99,5 +103,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Deschide piesa"
+  },
+  "notification": {
+    "requestTitle": "Cerere de prietenie",
+    "requestBody": "{{name}} vrea să fiți prieteni"
   }
 }

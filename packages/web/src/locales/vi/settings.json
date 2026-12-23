@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Đồng hồ mức kích hoạt khi bạn tham gia kênh voice."
+      },
+      "gate": {
+        "label": "Kích hoạt bằng giọng nói",
+        "description": "Chỉ gửi giọng nói khi lớn hơn ngưỡng. Kéo dấu mốc trên thanh đo để đặt ngưỡng.",
+        "thresholdLabel": "Ngưỡng kích hoạt bằng giọng nói"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Tự điều khiển độ lợi",
         "description": "Tự chỉnh âm lượng micro. Có thể gây hụt voice khi stream."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Kênh thoại",
+      "enabled": {
+        "label": "Xác nhận trước khi tham gia",
+        "description": "Nhấp một lần vào kênh thoại sẽ hỏi trước khi kết nối. Nhấp đúp sẽ tham gia ngay."
+      },
+      "clickDelay": {
+        "label": "Khoảng thời gian nhấp đúp",
+        "description": "Thời gian lần nhấp đầu chờ lần thứ hai trước khi hỏi. Hãy tăng lên nếu nhấp đúp của bạn mở hộp xác nhận."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video của người khác",
+      "normal": {
+        "label": "Bình thường",
+        "description": "Camera và các luồng phát bạn xem."
+      },
+      "saver": {
+        "label": "Tiết kiệm dữ liệu",
+        "description": "Camera ở chất lượng thấp. Luồng phát bạn xem vẫn rõ nét."
+      },
+      "audio": {
+        "label": "Chỉ âm thanh",
+        "description": "Không có video. Bạn vẫn nghe cuộc gọi và các luồng phát bạn xem."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Máy chủ",
       "bots": "Bot",
       "developer": "Nhà phát triển",
-      "stickers": "Nhãn dán"
+      "stickers": "Nhãn dán",
+      "android": "Android",
+      "notifications": "Thông báo"
     },
     "logOut": "Đăng xuất",
     "backToMenu": "Về menu cài đặt"
@@ -573,5 +606,17 @@
     "deletePackTitle": "Xóa \"{{name}}\"?",
     "deletePackDescription": "Album sẽ bị xóa. Nhãn dán đã gửi vẫn ở lại trong chat.",
     "deletePackSuccess": "Đã xóa album."
+  },
+  "notifications": {
+    "label": "Thông báo trên thiết bị này",
+    "hint": "Tin nhắn trực tiếp, lượt nhắc tên, cuộc gọi và lời mời kết bạn khi bạn không xem Veyvox. Mỗi không gian có cài đặt riêng.",
+    "unsupported": "Trình duyệt này không thể hiển thị thông báo.",
+    "needsHttps": "Thông báo cần kết nối an toàn (https).",
+    "homeScreen": "Trên iPhone hoặc iPad, trước tiên hãy thêm Veyvox vào Màn hình chính rồi mở từ đó.",
+    "blocked": "Bị chặn trong trình duyệt. Hãy cho phép thông báo của trang này trong cài đặt trình duyệt.",
+    "active": "Thông báo vẫn đến khi Veyvox đã đóng.",
+    "disabled": "Chỉ khi Veyvox đang mở: máy chủ này đã tắt thông báo đẩy.",
+    "failed": "Chỉ khi Veyvox đang mở: không thể kết nối với dịch vụ đẩy của trình duyệt.",
+    "privacy": "Khi Veyvox đã đóng, thông báo đi qua dịch vụ của hãng làm trình duyệt và được mã hóa. Dịch vụ đó thấy lúc thông báo đến, không thấy nội dung."
   }
 }

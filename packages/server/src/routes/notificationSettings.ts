@@ -15,6 +15,7 @@ import { getDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { computePermissions, isMember, PermissionBits } from '../utils/permissions.js';
 import { sendError } from '../utils/httpErrors.js';
+import { rowToNotificationSetting } from '../utils/notificationSettingRow.js';
 import { connectionManager } from '../ws/handler.js';
 
 /**
@@ -37,19 +38,6 @@ interface SettingState {
   level: NotificationLevel | null;
   muted: boolean;
   mutedUntil: number | null;
-}
-
-export function rowToNotificationSetting(row: SettingRow): NotificationSetting {
-  return {
-    suppressEveryone: row.suppressEveryone === 1,
-    suppressRoles: row.suppressRoles === 1,
-    spaceId: row.spaceId,
-    channelId: row.channelId ?? null,
-    level: isNotificationLevel(row.level) ? row.level : null,
-    muted: row.muted === 1,
-    mutedUntil: row.muted === 1 ? row.mutedUntil ?? null : null,
-    updatedAt: row.updatedAt,
-  };
 }
 
 type SettingChange = {

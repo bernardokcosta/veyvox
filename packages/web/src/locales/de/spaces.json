@@ -354,7 +354,25 @@
     "unheldLocked": "Du kannst nur Berechtigungen umschalten, die du selbst hast. Die anderen sind gesperrt.",
     "unheldPermission": "Du hast diese Berechtigung nicht",
     "copyUnheld": "Diese Rolle hat Berechtigungen, die du nicht hast. Du kannst sie deshalb nicht kopieren.",
-    "copyDeleteUnheld": "Diese Rolle hat Berechtigungen, die du nicht hast. Du kannst sie deshalb weder kopieren noch löschen."
+    "copyDeleteUnheld": "Diese Rolle hat Berechtigungen, die du nicht hast. Du kannst sie deshalb weder kopieren noch löschen.",
+    "hoisted": "Mitglieder mit dieser Rolle getrennt in der Mitgliederliste anzeigen",
+    "hoistedHint": "Mitglieder stehen unter ihrer höchsten getrennt angezeigten Rolle oder bei allen, die online sind.",
+    "mentionable": "Allen erlauben, diese Rolle mit @ zu erwähnen",
+    "mentionableHint": "Ohne diese Option können nur Mitglieder mit „{{permission}}“ sie erwähnen.",
+    "owner": {
+      "entryHint": "Hat alle Berechtigungen. Lege fest, wie der Besitzer angezeigt wird.",
+      "title": "Besitzeranzeige",
+      "ownerOnly": "Nur der Besitzer kann ändern, wie der Besitzer angezeigt wird.",
+      "rolesNote": "Der Besitzer hat alle Berechtigungen. Rollen, die er erhält, ändern nur seine Anzeige.",
+      "colorLabel": "Namensfarbe",
+      "colorDefault": "Standard",
+      "display": "Anzeige",
+      "hoisted": "Besitzer in einer eigenen Gruppe oben in der Mitgliederliste anzeigen",
+      "colorOverrides": "Diese Farbe auch verwenden, wenn der Besitzer Rollen hat",
+      "crown": "Krone neben dem Namen des Besitzers in der Mitgliederliste anzeigen",
+      "mentionable": "Allen erlauben, den Besitzer mit @ zu erwähnen",
+      "saved": "Besitzeranzeige gespeichert"
+    }
   },
   "memberRoles": {
     "title": "Rollen von {{name}} bearbeiten",
@@ -388,7 +406,8 @@
       "moveMembers": "Mitglieder verschieben",
       "stream": "Streamen",
       "disconnectMembers": "Mitglieder trennen",
-      "mentionEveryone": "@everyone, @here und Rollen erwähnen"
+      "mentionEveryone": "@everyone, @here und Rollen erwähnen",
+      "manageWebhooks": "Webhooks verwalten"
     },
     "tristate": {
       "deny": "Verbieten",
@@ -417,7 +436,17 @@
     "removeUnheldShort": "Nur wer diese Berechtigungen hat, kann diese Überschreibung entfernen",
     "aboveYouRole": "Diese Rolle steht auf oder über deiner höchsten Rolle. Du kannst ihre Überschreibung ansehen, aber nicht ändern oder entfernen.",
     "aboveYouMember": "Dieses Mitglied steht auf deiner Stufe oder darüber. Du kannst die Überschreibung ansehen, aber nicht ändern oder entfernen.",
-    "aboveYouShort": "Steht auf oder über deiner höchsten Rolle"
+    "aboveYouShort": "Steht auf oder über deiner höchsten Rolle",
+    "categorySync": {
+      "synced": "Mit <strong>{{name}}</strong> synchronisiert: Dieser Kanal folgt den Berechtigungen der Kategorie.",
+      "notSynced": "Nicht mit <strong>{{name}}</strong> synchronisiert: Dieser Kanal hat eigene Berechtigungen.",
+      "syncNow": "Jetzt synchronisieren",
+      "syncing": "Wird synchronisiert…",
+      "saveFirst": "Speichere oder verwirf zuerst deine Änderungen.",
+      "confirmTitle": "Mit {{name}} synchronisieren?",
+      "confirmDescription": "Die eigenen Berechtigungen dieses Kanals werden entfernt und er folgt wieder <strong>{{name}}</strong>. Personen, denen die Kategorie Zugriff gibt, können den Kanal möglicherweise sehen.",
+      "confirm": "Synchronisieren"
+    }
   },
   "sidebar": {
     "directMessages": "Direktnachrichten",
@@ -438,7 +467,8 @@
       "created": "Ordner erstellt",
       "moved": "In Ordner verschoben",
       "removed": "Aus Ordner entfernt",
-      "ungrouped": "Ordner aufgelöst"
+      "ungrouped": "Ordner aufgelöst",
+      "voiceActive": "In diesem Ordner sind Personen im Sprachkanal"
     },
     "space": {
       "inviteCopied": "Einladungslink kopiert",
@@ -454,9 +484,13 @@
       },
       "left": "Du hast den Space verlassen",
       "leaveFailed": "Space konnte nicht verlassen werden",
-      "unreadMessages_one": "{{count}} ungelesene Nachricht",
-      "unreadMessages_other": "{{count}} ungelesene Nachrichten",
-      "unreadMessagesOver99": "Mehr als 99 ungelesene Nachrichten"
+      "voiceActive": "Personen im Sprachkanal",
+      "voiceHeading_one": "Im Sprachkanal — {{count}}",
+      "voiceHeading_other": "Im Sprachkanal — {{count}}",
+      "voiceMore_one": "{{count}} weitere Person im Sprachkanal",
+      "voiceMore_other": "{{count}} weitere Personen im Sprachkanal",
+      "voiceLoading": "Wird geladen…",
+      "unreadMentions": "Ungelesene Erwähnungen: {{n}}"
     },
     "dmList": {
       "newDm": "Neue Direktnachricht",
@@ -489,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} ungelesene Direktnachricht",
     "dmUnreadMessages_other": "{{count}} ungelesene Direktnachrichten",
-    "dmUnreadMessagesOver99": "Mehr als 99 ungelesene Direktnachrichten"
+    "dmUnreadMessagesOver99": "Mehr als 99 ungelesene Direktnachrichten",
+    "friendRequests": "Freundschaftsanfragen: {{n}}",
+    "keptDms": {
+      "keep": "In der Seitenleiste behalten",
+      "remove": "Aus der Seitenleiste entfernen"
+    }
   },
   "channels": {
     "resizeHandle": "Breite der Kanalliste ändern",
@@ -630,5 +669,18 @@
     "empty": "Dieser Space hat noch kein Sticker-Album.",
     "create": "Space-Album erstellen",
     "add": "Sticker hinzufügen"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Lass andere Apps in diesem Kanal schreiben. Jeder Webhook hat eine private URL, die Daten im Format von Discord und Slack annimmt.",
+    "name": "Webhook-Name",
+    "create": "Webhook erstellen",
+    "secret": "Kopiere die URLs jetzt. Sie werden nur einmal angezeigt, und wer eine davon hat, kann hier schreiben.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "URLs zurücksetzen",
+    "remove": "Webhook löschen",
+    "revoke": "Die aktuellen URLs von {{name}} funktionieren sofort nicht mehr. Bereits gesendete Nachrichten bleiben erhalten.",
+    "inactive": "Sendet nicht: Wer die URLs erstellt hat, kann hier nicht mehr schreiben. Setze die URLs zurück, um ihn wieder zu verwenden."
   }
 }

@@ -62,6 +62,15 @@ describe('MobileVoiceMiniBar during a DM call', () => {
     expect(useVoiceStore.getState().activeDmCall).toBeNull();
   });
 
+  it('says it is reconnecting while a dropped call is rejoined, and still offers Retry', () => {
+    useVoiceStore.setState({ voiceConnectionStatus: 'disconnected', connectionError: 'network_disconnect', voiceRejoinPending: true });
+    render(<MobileVoiceMiniBar />);
+    expect(screen.getByText(i18n.t('voice:status.reconnecting'))).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('voice:status.disconnected'))).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: i18n.t('voice:status.retry') })).toBeInTheDocument();
+    useVoiceStore.setState({ connectionError: null, voiceRejoinPending: false });
+  });
+
   it('names a voice channel it cannot find with the translated label', () => {
     useVoiceStore.setState({ activeDmCall: null, currentVoiceChannelId: 'voice-1' });
     render(<MobileVoiceMiniBar />);

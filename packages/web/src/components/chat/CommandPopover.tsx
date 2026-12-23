@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { useTranslation } from 'react-i18next';
 import type { BotCommandOption } from '@veyvox/shared';
 import type { CommandRow } from '../../utils/commandArgs';
@@ -26,6 +27,9 @@ function PopoverShell({
   children: React.ReactNode;
 }) {
   const isMobile = useUIStore((s) => s.isMobile);
+  // Inside the fullscreen voice call (its chat panel) the list must render in
+  // the fullscreen element, or it opens out of sight.
+  const portalContainer = usePortalContainer();
   const rect = useAnchorRect(anchorRef, enabled && !isMobile);
 
   if (isMobile) {
@@ -54,7 +58,7 @@ function PopoverShell({
     <div className="z-[300]" style={{ position: 'fixed', left: rect.left, bottom: rect.bottom, width: rect.width }}>
       <div className="glass rounded-lg overflow-hidden max-h-[320px] overflow-y-auto scrollbar-thin">{children}</div>
     </div>,
-    document.body,
+    portalContainer,
   );
 }
 

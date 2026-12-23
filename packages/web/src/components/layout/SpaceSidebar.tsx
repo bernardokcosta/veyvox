@@ -1,5 +1,8 @@
-import { DmUnreadBadge } from './DmUnreadBadge';
+import { FriendRequestBadge } from './FriendRequestBadge';
+import { SidebarDms } from './SidebarDms';
 import { SpaceUnreadBadge } from './SpaceUnreadBadge';
+import { SpaceVoiceIndicator, FolderVoiceIndicator } from './SpaceVoiceIndicator';
+import { SpaceHoverCard } from './SpaceHoverCard';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -141,7 +144,8 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
     <div className={`relative ${dropIndicator === 'merge' ? 'scale-110 ring-2 ring-accent-mint/60 rounded-full' : ''} transition-transform duration-150`}>
       {buttonContent}
       {type === 'space' && <SpaceUnreadBadge spaceId={id} />}
-      {type === 'dm' && <DmUnreadBadge />}
+      {type === 'space' && <SpaceVoiceIndicator spaceId={id} />}
+      {type === 'dm' && <FriendRequestBadge />}
     </div>
   );
 
@@ -174,7 +178,11 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
         </div>
       )}
 
-      {tooltipText ? (
+      {type === 'space' && tooltipText ? (
+        <SpaceHoverCard spaceId={id} title={tooltipText}>
+          {innerContent}
+        </SpaceHoverCard>
+      ) : tooltipText ? (
         <Tooltip content={tooltipText} position="right" delay={300}>
           {innerContent}
         </Tooltip>
@@ -420,46 +428,49 @@ function FolderFlyout({
               <div className="h-0.5 bg-accent-mint rounded-full mx-2.5 my-0.5" />
             )}
 
-            <button
-              className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 mx-1 rounded-md transition-colors ${isActive ? 'bg-white/[0.10]' : 'hover:bg-white/[0.06]'}`}
-              style={{ width: 'calc(100% - 8px)' }}
-              draggable
-              onDragStart={(e) => onDragStart(e, space.id)}
-              onDragOver={(e) => handleFlyoutDragOver(e, space.id)}
-              onDrop={handleFlyoutDrop}
-              onDragEnd={handleFlyoutDragEnd}
-              onClick={() => {
-                onSpaceClick(space.id);
-                onClose();
-              }}
-              onContextMenu={(e) => {
-                onSpaceContextMenu(space.id, e);
-              }}
-            >
-              {/* Space icon */}
-              <div className="relative">
-                <SpaceUnreadBadge spaceId={space.id} />
-                <div className="w-8 h-8 rounded-[10px] flex-shrink-0 overflow-hidden flex items-center justify-center" style={grad ? { background: grad.gradient } : undefined}>
-                  {icon ? (
-                    <img
-                      src={icon.startsWith('http') || icon.startsWith('/') ? icon : `/api/uploads/${icon}`}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-[13px] font-bold text-white">{space.name.charAt(0).toUpperCase()}</span>
-                  )}
+            <SpaceHoverCard spaceId={space.id} title={space.name} voiceOnly anchorClassName="block">
+              <button
+                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 mx-1 rounded-md transition-colors ${isActive ? 'bg-white/[0.10]' : 'hover:bg-white/[0.06]'}`}
+                style={{ width: 'calc(100% - 8px)' }}
+                draggable
+                onDragStart={(e) => onDragStart(e, space.id)}
+                onDragOver={(e) => handleFlyoutDragOver(e, space.id)}
+                onDrop={handleFlyoutDrop}
+                onDragEnd={handleFlyoutDragEnd}
+                onClick={() => {
+                  onSpaceClick(space.id);
+                  onClose();
+                }}
+                onContextMenu={(e) => {
+                  onSpaceContextMenu(space.id, e);
+                }}
+              >
+                {/* Space icon */}
+                <div className="relative">
+                  <SpaceUnreadBadge spaceId={space.id} />
+                  <SpaceVoiceIndicator spaceId={space.id} />
+                  <div className="w-8 h-8 rounded-[10px] flex-shrink-0 overflow-hidden flex items-center justify-center" style={grad ? { background: grad.gradient } : undefined}>
+                    {icon ? (
+                      <img
+                        src={icon.startsWith('http') || icon.startsWith('/') ? icon : `/api/uploads/${icon}`}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-[13px] font-bold text-white">{space.name.charAt(0).toUpperCase()}</span>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              {/* Name */}
-              <span className="text-sm text-txt-primary truncate flex-1 text-left">{space.name}</span>
+                {/* Name */}
+                <span className="text-sm text-txt-primary truncate flex-1 text-left">{space.name}</span>
 
-              {/* Unread dot */}
-              {hasUnread && (
-                <div className="w-2 h-2 rounded-full bg-white flex-shrink-0" />
-              )}
-            </button>
+                {/* Unread dot */}
+                {hasUnread && (
+                  <div className="w-2 h-2 rounded-full bg-white flex-shrink-0" />
+                )}
+              </button>
+            </SpaceHoverCard>
 
             {/* Drop indicator: after item */}
             {flyoutDrop?.targetSpaceId === space.id && flyoutDrop.position === 'after' && (
@@ -517,9 +528,12 @@ function FolderSlot({
   };
 
   const iconContent = (
-    <button onClick={onToggleFlyout}>
-      <FolderIcon spaces={folderSpaces} color={folder.color} isActive={isActive || isFlyoutOpen} isHovered={isHovered} />
-    </button>
+    <div className="relative flex">
+      <button onClick={onToggleFlyout}>
+        <FolderIcon spaces={folderSpaces} color={folder.color} isActive={isActive || isFlyoutOpen} isHovered={isHovered} />
+      </button>
+      <FolderVoiceIndicator spaces={folderSpaces} />
+    </div>
   );
 
   return (
@@ -572,7 +586,6 @@ export function SpaceSidebar() {
   const currentSpaceId = useSpaceStore((s) => s.currentSpaceId);
   const setCurrentSpace = useSpaceStore((s) => s.setCurrentSpace);
   const channelToSpaceMap = useSpaceStore((s) => s.channelToSpaceMap);
-  const dmChannels = useSpaceStore((s) => s.dmChannels);
   const folders = useSpaceStore((s) => s.folders);
   const spaceLayout = useSpaceStore((s) => s.spaceLayout);
   const updateSpaceLayout = useSpaceStore((s) => s.updateSpaceLayout);
@@ -712,14 +725,6 @@ export function SpaceSidebar() {
     }
     return ids;
   }, [unreadChannels, channelToSpaceMap]);
-
-  // Check if any DM channels are unread
-  const hasDmUnread = useMemo(() => {
-    for (const dm of dmChannels) {
-      if (unreadChannels.has(dm.id)) return true;
-    }
-    return false;
-  }, [unreadChannels, dmChannels]);
 
   const handleSpaceClick = useCallback((spaceId: string) => {
     if (!spaceMap.has(spaceId)) return;
@@ -1027,8 +1032,9 @@ export function SpaceSidebar() {
         active={showDms}
         onClick={handleDmClick}
         type="dm"
-        hasUnread={hasDmUnread}
       />
+
+      <SidebarDms />
 
       <div className="w-8 h-[2px] bg-white/[0.06] rounded-full mb-1.5 shrink-0" />
 

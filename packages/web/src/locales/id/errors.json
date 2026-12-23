@@ -207,7 +207,7 @@
   "layout_arrays_required": "Tata letak harus mencakup kanal dan kategori.",
   "message_empty": "Pesan butuh teks atau lampiran.",
   "pin_not_found": "Pesan itu tidak disematkan",
-  "pin_limit_reached": "Kanal ini sudah punya {{max}} pesan tersemat",
+  "pin_limit_reached": "Sudah ada {{max}} pesan tersemat di sini",
   "message_edit_not_author": "Anda hanya dapat mengedit pesan sendiri.",
   "message_delete_forbidden": "Anda tidak dapat menghapus pesan ini.",
   "poke_target_no_access": "Anggota itu tak dapat melihat kanal ini, jadi tak dapat dicolek di sini.",
@@ -262,5 +262,13 @@
   "game_already_installed": "Permainan tersebut sudah terpasang.",
   "game_room_not_found": "Ruang permainan tersebut sudah tidak ada.",
   "game_voice_required": "Hubungkan ke saluran suara ini sebelum bergabung ke permainan.",
-  "game_update_failed": "Permainan tidak dapat diperbarui. Coba lagi."
+  "game_update_failed": "Permainan tidak dapat diperbarui. Coba lagi.",
+  "channel_not_in_category": "Saluran ini tidak berada dalam kategori.",
+  "everyone_role_not_mentionable": "Peran @everyone disebut dengan @everyone dan tidak dapat ditandai sebagai dapat disebut.",
+  "everyone_role_not_hoistable": "Peran @everyone mencakup semua anggota dan tidak dapat ditampilkan sebagai grup terpisah.",
+  "space_owner_display_invalid": "Pengaturan tampilan pemilik ini tidak valid: setiap sakelar aktif atau nonaktif, dan warnanya berupa nilai #rrggbb.",
+  "game_crashed": "Permainan berhenti tiba-tiba. Mulai yang baru sebentar lagi.",
+  "game_manifest_changed": "Permainan berubah saat Anda meninjaunya. Periksa lagi.",
+  "webhook_limit_reached": "Satu saluran maksimal punya {{max}} webhook.",
+  "push_disabled": "Notifikasi push dimatikan di server ini."
 }

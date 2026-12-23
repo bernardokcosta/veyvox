@@ -354,7 +354,25 @@
     "unheldLocked": "Voit vaihtaa vain lupia, jotka sinulla itselläsi on. Muut ovat lukittuja.",
     "unheldPermission": "Sinulla ei ole tätä lupaa",
     "copyUnheld": "Tällä roolilla on lupia, joita sinulla ei ole, joten et voi kopioida sitä.",
-    "copyDeleteUnheld": "Tällä roolilla on lupia, joita sinulla ei ole, joten et voi kopioida tai poistaa sitä."
+    "copyDeleteUnheld": "Tällä roolilla on lupia, joita sinulla ei ole, joten et voi kopioida tai poistaa sitä.",
+    "hoisted": "Näytä tämän roolin jäsenet erikseen jäsenluettelossa",
+    "hoistedHint": "Jäsenet näkyvät ylimmän erikseen näytettävän roolinsa alla tai kaikkien paikallaolijoiden joukossa.",
+    "mentionable": "Salli kaikkien @mainita tämä rooli",
+    "mentionableHint": "Ilman tätä vain jäsenet, joilla on ”{{permission}}”, voivat mainita sen.",
+    "owner": {
+      "entryHint": "Kaikki oikeudet. Valitse, miten omistaja näytetään.",
+      "title": "Omistajan näyttäminen",
+      "ownerOnly": "Vain omistaja voi muuttaa, miten omistaja näytetään.",
+      "rolesNote": "Omistajalla on kaikki oikeudet. Omistajalle annetut roolit muuttavat vain sitä, miten hänet näytetään.",
+      "colorLabel": "Nimen väri",
+      "colorDefault": "Oletus",
+      "display": "Näyttäminen",
+      "hoisted": "Näytä omistaja omassa ryhmässään jäsenluettelon yläosassa",
+      "colorOverrides": "Käytä tätä väriä, vaikka omistajalla on rooleja",
+      "crown": "Näytä kruunu omistajan nimen vieressä jäsenluettelossa",
+      "mentionable": "Salli kaikkien @mainita omistaja",
+      "saved": "Omistajan näyttäminen tallennettu"
+    }
   },
   "memberRoles": {
     "title": "Muokkaa rooleja käyttäjälle {{name}}",
@@ -388,7 +406,8 @@
       "moveMembers": "Siirrä jäseniä",
       "stream": "Striimaa",
       "disconnectMembers": "Katkaise jäseniä",
-      "mentionEveryone": "Mainitse @everyone, @here ja roolit"
+      "mentionEveryone": "Mainitse @everyone, @here ja roolit",
+      "manageWebhooks": "Hallitse webhookeja"
     },
     "tristate": {
       "deny": "Kiellä",
@@ -417,7 +436,17 @@
     "removeUnheldShort": "Vain se jolla nämä luvat on, voi poistaa sen",
     "aboveYouRole": "Tämä rooli on korkeimmallasi tai ylempänä. Voit tarkastella sen ohitusta muttet muuttaa tai poistaa sitä.",
     "aboveYouMember": "Tämä jäsen on tasollasi tai ylempänä. Voit tarkastella sen ohitusta muttet muuttaa tai poistaa sitä.",
-    "aboveYouShort": "Korkeimmalla roolillasi tai ylempänä"
+    "aboveYouShort": "Korkeimmalla roolillasi tai ylempänä",
+    "categorySync": {
+      "synced": "Synkronoitu kategorian <strong>{{name}}</strong> kanssa: kanava noudattaa kategorian oikeuksia.",
+      "notSynced": "Ei synkronoitu kategorian <strong>{{name}}</strong> kanssa: kanavalla on omat oikeutensa.",
+      "syncNow": "Synkronoi nyt",
+      "syncing": "Synkronoidaan…",
+      "saveFirst": "Tallenna tai hylkää ensin muutoksesi.",
+      "confirmTitle": "Synkronoidaanko kategorian {{name}} kanssa?",
+      "confirmDescription": "Kanavan omat oikeudet poistetaan ja se noudattaa taas kategoriaa <strong>{{name}}</strong>. Ne, joille kategoria antaa pääsyn, voivat nähdä kanavan.",
+      "confirm": "Synkronoi"
+    }
   },
   "sidebar": {
     "directMessages": "Suorat viestit",
@@ -438,7 +467,8 @@
       "created": "Kansio luotu",
       "moved": "Siirretty kansioon",
       "removed": "Poistettu kansiosta",
-      "ungrouped": "Ryhmä purettu"
+      "ungrouped": "Ryhmä purettu",
+      "voiceActive": "Tässä kansiossa on ihmisiä puhekanavalla"
     },
     "space": {
       "inviteCopied": "Kutsulinkki kopioitu leikepöydälle",
@@ -454,9 +484,13 @@
       },
       "left": "Poistuttu tilasta",
       "leaveFailed": "Tilasta poistuminen epäonnistui",
-      "unreadMessages_one": "{{count}} lukematon viesti",
-      "unreadMessages_other": "{{count}} lukematonta viestiä",
-      "unreadMessagesOver99": "Yli 99 lukematonta viestiä"
+      "voiceActive": "Ihmisiä on puhekanavalla",
+      "voiceHeading_one": "Puhekanavalla — {{count}}",
+      "voiceHeading_other": "Puhekanavalla — {{count}}",
+      "voiceMore_one": "Vielä {{count}} henkilö puhekanavalla",
+      "voiceMore_other": "Vielä {{count}} henkilöä puhekanavalla",
+      "voiceLoading": "Ladataan…",
+      "unreadMentions": "Lukemattomia mainintoja: {{n}}"
     },
     "dmList": {
       "newDm": "Uusi suora viesti",
@@ -489,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} lukematon suora viesti",
     "dmUnreadMessages_other": "{{count}} lukematonta suoraa viestiä",
-    "dmUnreadMessagesOver99": "Yli 99 lukematonta suoraa viestiä"
+    "dmUnreadMessagesOver99": "Yli 99 lukematonta suoraa viestiä",
+    "friendRequests": "Kaveripyyntöjä: {{n}}",
+    "keptDms": {
+      "keep": "Pidä sivupalkissa",
+      "remove": "Poista sivupalkista"
+    }
   },
   "channels": {
     "resizeHandle": "Muuta kanavaluettelon kokoa",
@@ -630,5 +669,18 @@
     "empty": "Tällä tilalla ei ole vielä tarra-albumia.",
     "create": "Luo tilan albumi",
     "add": "Lisää tarra"
+  },
+  "webhooks": {
+    "title": "Webhookit",
+    "description": "Anna muiden sovellusten kirjoittaa tälle kanavalle. Jokaisella webhookilla on yksityinen URL-osoite, joka hyväksyy Discordin ja Slackin muotoiset tiedot.",
+    "name": "Webhookin nimi",
+    "create": "Luo webhook",
+    "secret": "Kopioi URL-osoitteet nyt. Ne näytetään vain kerran, ja kuka tahansa, jolla on niistä jokin, voi kirjoittaa tänne.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "Nollaa URL-osoitteet",
+    "remove": "Poista webhook",
+    "revoke": "Webhookin {{name}} nykyiset URL-osoitteet lakkaavat toimimasta heti. Jo lähetetyt viestit säilyvät.",
+    "inactive": "Ei kirjoita: sen URL-osoitteiden luoja ei voi enää kirjoittaa tänne. Nollaa URL-osoitteet, niin voit käyttää sitä taas."
   }
 }

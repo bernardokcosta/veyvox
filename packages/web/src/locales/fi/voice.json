@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera ei käytettävissä",
     "cameraPermissionRevoked": "Kameran lupa peruttu",
     "cameraDisconnected": "Kamera irrotettu",
-    "joinedOtherSession": "Ääni katkaistu — liitytty toisesta istunnosta"
+    "joinedOtherSession": "Ääni katkaistu — liitytty toisesta istunnosta",
+    "outputDisconnectedDefault": "Kaiutin irrotettu — vaihdettu järjestelmän oletukseen"
   },
   "juno": {
     "pizza": {
@@ -363,7 +364,9 @@
       "encoderImplementation": "Kooderitoteutus",
       "qpDelta": "QP-summadelta",
       "nackDelta": "NACK-delta",
-      "pliDelta": "PLI-delta"
+      "pliDelta": "PLI-delta",
+      "acceleration": "Kiihdytys",
+      "encodeTime": "Kuvan koodausaika"
     },
     "source": {
       "microphone": "Mikrofoni",
@@ -372,7 +375,25 @@
       "screenAudio": "Näytön ääni",
       "unknown": "Tuntematon"
     },
-    "remoteParticipant": "Etäinen"
+    "remoteParticipant": "Etäinen",
+    "acceleration": {
+      "hardware": "Laitteisto",
+      "software": "Ohjelmisto",
+      "unknown": "Tuntematon"
+    },
+    "limitation": {
+      "cpu": "Suoritin rajoittaa",
+      "bandwidth": "Kaistanleveys rajoittaa",
+      "other": "Laatua rajoitettu"
+    },
+    "recorder": {
+      "title": "Tilastojen tallennus",
+      "hint": "Tallentaa näytönjakojen laatua enintään tunnin, myös kun tämä paneeli on suljettu. Nimiä tai osoitteita ei tallenneta.",
+      "start": "Aloita tallennus",
+      "stop": "Lopeta ({{time}})",
+      "copy": "Kopioi JSON",
+      "copyFailed": "Tallennetta ei voitu kopioida"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -488,7 +509,14 @@
     "watch": "Katso virtaa",
     "watchShort": "Katso",
     "mute": "Mykistä virta",
-    "isStreaming": "{{name}} striimaa"
+    "isStreaming": "{{name}} striimaa",
+    "watchersLabel_one": "{{count}} henkilö katsoo lähetystäsi",
+    "watchersLabel_other": "{{count}} henkilöä katsoo lähetystäsi",
+    "watchersHeading_one": "Katsojat — {{count}}",
+    "watchersHeading_other": "Katsojat — {{count}}",
+    "watchersTitle": "Ketkä katsovat",
+    "watchersEmpty": "Kukaan ei katso vielä",
+    "audioOnly": "Vain ääni: video on pois päältä"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Striimaajan verkko on epävakaa",
@@ -616,5 +644,31 @@
   },
   "callOngoing": "Puhelu käynnissä",
   "rejoinCall": "Takaisin puheluun",
-  "callWaiting": "Odotetaan toista · päättyy {{remaining}} kuluttua"
+  "callWaiting": "Odotetaan toista · päättyy {{remaining}} kuluttua",
+  "ownView": {
+    "title": "Oma näkymä",
+    "localOnly": "Vain sinä näet tämän muutoksen. Muut näkevät sinut yhä.",
+    "hideTile": "Piilota oma ruutuni",
+    "hideScreen": "Piilota näytönjakoni ruutu",
+    "remember": "Muista ensi kerralla",
+    "notSharing": "Et jaa näyttöäsi"
+  },
+  "layout": {
+    "title": "Puhelun asettelu",
+    "grid": "Ruudukko",
+    "stage": "Lava",
+    "stageSide": "Lava, nauha oikealla",
+    "moveToStage": "Näytä suurena",
+    "moveToStrip": "Siirrä nauhaan",
+    "emptyStage": "Vedä ruutu tähän näyttääksesi sen suurena",
+    "backToStage": "Takaisin lavanäkymään",
+    "returnToStageHint": "Palaa lavanäkymään napsauttamalla"
+  },
+  "joinConfirm": {
+    "title": "Liitytäänkö kanavaan {{channel}}?",
+    "description": "Sinut yhdistetään tähän puhekanavaan.",
+    "leaveCurrentChannel": "Poistut nykyiseltä puhekanavaltasi ja yhdistät tähän.",
+    "leaveCall": "Poistut nykyisestä puhelustasi ja yhdistät tähän puhekanavaan.",
+    "confirm": "Liity"
+  }
 }

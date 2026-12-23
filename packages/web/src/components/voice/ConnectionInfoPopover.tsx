@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { useTrackStats, AudioTrackStat, VideoTrackStat } from '../../hooks/useTrackStats';
+import { primaryScreenTrack, useTrackStats, AudioTrackStat, VideoTrackStat } from '../../hooks/useTrackStats';
 import { getActiveRoom } from '../../hooks/useLiveKit';
 import { useFloatingPosition } from '../../hooks/useFloatingPosition';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
@@ -9,6 +9,9 @@ import i18n from '../../i18n';
 import { formatters } from '../../i18n/formatters';
 import { VOICE_HEALTH, healthBand, type HealthBand } from '../../utils/voiceHealth';
 import { useVoiceStore } from '../../stores/voiceStore';
+import { useStreamDiagnosticsStore } from '../../stores/streamDiagnosticsStore';
+import { useUIStore } from '../../stores/uiStore';
+import { codecAcceleration, type CodecAcceleration } from '../../utils/codecAcceleration';
 
 interface ConnectionInfoPopoverProps {
   open: boolean;
@@ -71,6 +74,24 @@ function trackLabel(direction: 'send' | 'recv', source: string, participantName:
   return `${name} ${sourceLabel(source)} ${arrow}`;
 }
 
+function accelerationLabel(acceleration: CodecAcceleration): string {
+  switch (acceleration) {
+    case 'hardware': return i18n.t('voice:connectionInfo.acceleration.hardware');
+    case 'software': return i18n.t('voice:connectionInfo.acceleration.software');
+    default: return i18n.t('voice:connectionInfo.acceleration.unknown');
+  }
+}
+
+/** Why the browser is sending less than it was asked for; null while it is not. */
+function limitationLabel(reason: string | null): string | null {
+  if (!reason || reason === 'none') return null;
+  switch (reason) {
+    case 'cpu': return i18n.t('voice:connectionInfo.limitation.cpu');
+    case 'bandwidth': return i18n.t('voice:connectionInfo.limitation.bandwidth');
+    default: return i18n.t('voice:connectionInfo.limitation.other');
+  }
+}
+
 const Row = ({ label, value, colorClass }: { label: string; value: string; colorClass?: string }) => (
   <div className="flex items-center justify-between py-[3px]">
     <span className="text-[12px] text-txt-tertiary">{label}</span>
@@ -122,16 +143,71 @@ function VideoTrackRow({ track }: { track: VideoTrackStat }) {
             {track.direction === 'send' && (() => {
               const parts: string[] = [];
               if (track.encoderImpl) parts.push(track.encoderImpl);
-              if (track.qualityLimitation && track.qualityLimitation !== 'none') parts.push(track.qualityLimitation);
+              const limitation = limitationLabel(track.qualityLimitation);
+              if (limitation) parts.push(limitation);
               return parts.join(' · ') || null;
             })()}
-            {track.direction === 'recv' && track.simulcastLayer
-              ? track.simulcastLayer
-              : ''}
+            {track.direction === 'recv' && [
+              track.simulcastLayer,
+              track.powerEfficient === null && !track.decoderImpl
+                ? null
+                : accelerationLabel(codecAcceleration(track.decoderImpl, track.powerEfficient)),
+            ].filter(Boolean).join(' · ')}
           </span>
         </div>
       )}
     </div>
+  );
+}
+
+const RECORDER_BUTTON = 'px-2 py-1 rounded text-[12px] font-medium bg-surface-base text-txt-secondary hover:bg-interactive-hover hover:text-txt-primary transition-colors';
+
+/** Records what the panel shows while a game is played with the panel closed. */
+function StreamRecorder({ inCall }: { inCall: boolean }) {
+  const { t } = useTranslation(['voice', 'common']);
+  const { recording, seconds, result, start, stop } = useStreamDiagnosticsStore();
+  const addToast = useUIStore((s) => s.addToast);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  if (!inCall && !result) return null;
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      addToast(t('voice:connectionInfo.recorder.copyFailed'), 'warning', 4000);
+    }
+  };
+
+  return (
+    <>
+      <Divider />
+      <SectionHeader title={t('voice:connectionInfo.recorder.title')} />
+      <p className="text-[11px] text-txt-tertiary leading-tight pb-2">{t('voice:connectionInfo.recorder.hint')}</p>
+      <div className="flex flex-wrap gap-2 pb-1">
+        {recording ? (
+          <button type="button" onClick={stop} className={RECORDER_BUTTON}>
+            {t('voice:connectionInfo.recorder.stop', { time: formatters.formatDuration(seconds) })}
+          </button>
+        ) : inCall && (
+          <button type="button" onClick={start} className={RECORDER_BUTTON}>
+            {t('voice:connectionInfo.recorder.start')}
+          </button>
+        )}
+        {result && (
+          <button type="button" onClick={() => { void copy(result); }} className={RECORDER_BUTTON}>
+            {copied ? t('common:actions.copied') : t('voice:connectionInfo.recorder.copy')}
+          </button>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -151,7 +227,7 @@ export function ConnectionInfoPopover({ open, onClose, anchorRef }: ConnectionIn
   // Click-outside to close
   useEffect(() => {
     if (!open) return;
-    const handleClick = (e: MouseEvent) => {
+    const handleClick = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node;
       // The anchor owns its own toggle: closing here on its mousedown would
       // make the following click re-open the popover instead of closing it.
@@ -161,15 +237,18 @@ export function ConnectionInfoPopover({ open, onClose, anchorRef }: ConnectionIn
       }
     };
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    // iOS Safari sends no mousedown for a tap on something that is not a control.
+    document.addEventListener('touchstart', handleClick, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('touchstart', handleClick);
+    };
   }, [open, onClose, anchorRef]);
 
   if (!open) return null;
 
   const room = getActiveRoom();
-  const outboundScreen = stats?.videoTracks.find((track) =>
-    track.direction === 'send' && track.source === 'screen_share',
-  );
+  const outboundScreen = stats && primaryScreenTrack(stats.videoTracks, 'send');
 
   return createPortal(
     <div
@@ -181,7 +260,7 @@ export function ConnectionInfoPopover({ open, onClose, anchorRef }: ConnectionIn
         <span className="text-[14px] font-bold text-txt-primary">{t('voice:connectionInfo.title')}</span>
       </div>
 
-      <div className="px-3 py-2 max-h-[calc(calc(100*var(--app-vh))-32px)] overflow-y-auto scrollbar-thin">
+      <div className="px-3 py-2 max-h-[calc(calc(100*var(--app-vh))-56px)] overflow-y-auto scrollbar-thin">
         {!room ? (
           <div className="text-[12px] text-txt-tertiary py-2 text-center">{t('voice:connectionInfo.notConnected')}</div>
         ) : !stats ? (
@@ -239,6 +318,14 @@ export function ConnectionInfoPopover({ open, onClose, anchorRef }: ConnectionIn
                       <Row label={t('voice:connectionInfo.video.encoderImplementation')} value={outboundScreen.encoderImpl} />
                     )}
                     <Row
+                      label={t('voice:connectionInfo.video.acceleration')}
+                      value={accelerationLabel(codecAcceleration(outboundScreen.encoderImpl, outboundScreen.powerEfficient))}
+                    />
+                    <Row
+                      label={t('voice:connectionInfo.video.encodeTime')}
+                      value={outboundScreen.codecTimeMs !== null ? formatMilliseconds(outboundScreen.codecTimeMs) : '\u2014'}
+                    />
+                    <Row
                       label={t('voice:connectionInfo.video.qpDelta')}
                       value={outboundScreen.qpSumDelta?.toString() ?? '\u2014'}
                     />
@@ -259,6 +346,7 @@ export function ConnectionInfoPopover({ open, onClose, anchorRef }: ConnectionIn
             )}
           </>
         )}
+        <StreamRecorder inCall={!!room} />
       </div>
     </div>,
     portalContainer,

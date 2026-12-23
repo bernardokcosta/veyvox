@@ -1,13 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useActiveDmCall } from '../../hooks/useActiveDmCall';
 import { useUIStore } from '../../stores/uiStore';
+import { goBackMobile } from '../../utils/mobileHistory';
 import { useChatStore } from '../../stores/chatStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { MessageList } from '../chat/MessageList';
 import { MessageInput } from '../chat/MessageInput';
 import { TransferIndicator } from './TransferIndicator';
+import { PinsButton, usePinsPreload } from '../chat/PinsButton';
 import { userDisplayName } from '../../utils/identity';
 import { formatDmHeaderName, formatDmInputLabel, isDeletedPartnerDm } from '../../utils/dmFormatters';
 import { DmDeletedNotice } from '../chat/DmDeletedNotice';
@@ -29,12 +31,16 @@ export function MobileChatScreen({ params }: MobileChatScreenProps) {
   const { dmChannelId: dmCallChannel } = useActiveDmCall();
   const canStartCall = useVoiceStore((s) => canStartDmCall(s, params?.channelId));
   const dmCallRunning = useVoiceStore((s) => !!params?.channelId && isDmCallRunning(s, params.channelId));
-  const popMobileScreen = useUIStore((s) => s.popMobileScreen);
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
 
   const channelId = params?.channelId;
   const spaceId = params?.spaceId;
   const isDm = spaceId === '@me';
+
+  // The pinned message the pins panel asked the list to jump to.
+  const [jumpToMessageId, setJumpToMessageId] = useState<string | null>(null);
+  const clearJumpRequest = useCallback(() => setJumpToMessageId(null), []);
+  usePinsPreload(channelId);
 
   const loadMessages = useChatStore((s) => s.loadMessages);
   const setCurrentChannel = useChatStore((s) => s.setCurrentChannel);
@@ -113,7 +119,7 @@ export function MobileChatScreen({ params }: MobileChatScreenProps) {
       <header className="h-12 flex items-center gap-2 px-3 border-b border-border-soft bg-surface-base shrink-0">
         <button
           type="button"
-          onClick={popMobileScreen}
+          onClick={goBackMobile}
           className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
           aria-label={t('common:actions.back')}
         >
@@ -127,6 +133,9 @@ export function MobileChatScreen({ params }: MobileChatScreenProps) {
           </h1>
         </div>
         <TransferIndicator />
+        {channelId && (
+          <PinsButton key={channelId} channelId={channelId} readOnlyDm={dmPartnerDeleted} onJumpToMessage={setJumpToMessageId} />
+        )}
         {/* DM call button. The 44px button is the tap target; what is drawn is
             the inner 32px chip, so the header keeps one icon rhythm (-mx-1.5
             gives the extra tap area back to the gaps). Idle, join and busy are
@@ -185,7 +194,7 @@ export function MobileChatScreen({ params }: MobileChatScreenProps) {
           TypingIndicator is rendered inside MessageInput itself (anchored
           `absolute bottom-full` to the bubble), so we don't render it here. */}
       <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
-        {channelId && <MessageList channelId={channelId} />}
+        {channelId && <MessageList channelId={channelId} jumpToMessageId={jumpToMessageId} onJumpHandled={clearJumpRequest} />}
         {channelId && (dmPartnerDeleted
           ? <DmDeletedNotice />
           : <MessageInput channelId={channelId} channelName={channelName} placeholder={inputPlaceholder} />)}

@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import type { MemberWithUser } from '@veyvox/shared';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { api } from '../../api/client';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { useAuthStore } from '../../stores/authStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
@@ -123,6 +124,9 @@ function TransferOwnershipContent({ spaceId, onClose, revision }: { spaceId: str
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [onClose, selectedUserId]);
+
+  useBackLayer(space !== undefined, onClose);
+  useBackLayer(space !== undefined && selectedUserId !== null, () => setSelectedUserId(null));
 
   if (!space) return null;
 

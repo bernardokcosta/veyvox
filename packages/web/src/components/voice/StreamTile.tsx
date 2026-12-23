@@ -12,9 +12,13 @@ import { encodeStreamWatch, streamWatchFor, type StreamWatchTarget } from '../..
 import { AudioManager } from '../../audio/AudioManager';
 import { getSfxVolume } from '../../utils/sfx';
 import { ScreenShareSettingsPopover } from './ScreenShareSettingsPopover';
+import { buildParticipantMenuItems } from './voiceMenuItems';
+import { VoiceStatusBadges, useVoiceStatusBadges } from './VoiceStatusBadges';
+import { StreamWatchersBadge } from './StreamWatchersBadge';
+import { VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import type { StreamTile as StreamTileType } from '../../hooks/useLiveKit';
-import type { TrackStatsSnapshot } from '../../hooks/useTrackStats';
+import { primaryScreenTrack, type TrackStatsSnapshot } from '../../hooks/useTrackStats';
 import {
   classifyStreamHealth,
   useStreamHealthWarning,
@@ -24,7 +28,15 @@ interface StreamTileProps {
   tile: StreamTileType;
   large?: boolean;
   fullscreenChrome?: string;
+  /** Offered at the top of the tile's context menu by a layout that can move it. */
+  layoutMenuItem?: ContextMenuItem;
   stats: TrackStatsSnapshot | null;
+  /**
+   * VoiceGrid shows a fullscreen button in this tile's top-right corner (in
+   * focus mode, beside the Grid button). The status badges move left to
+   * leave that corner clear.
+   */
+  hasFullscreenAction?: boolean;
 }
 
 const STREAM_HEALTH_KEYS = {
@@ -202,19 +214,27 @@ function handleViewerWatchToggle(sharer: StreamWatchTarget, watching: boolean): 
   void room.localParticipant.publishData(payload, { reliable: true });
 }
 
-export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileProps) {
+export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreenAction = false, layoutMenuItem }: StreamTileProps) {
   const { t } = useTranslation(['voice', 'common']);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const watchingStreams = useVoiceStore((s) => s.watchingStreams);
 
-  const { participant } = tile;
+  const { participant, representsParticipant } = tile;
   const isLocal = participant.isLocal;
   const userId = participant.userId;
   const avatarUserId = userId;
   const { displayName, avatar, user } = useVoiceParticipantMeta(participant);
 
+  // A tile that stands for its sharer (no camera tile beside it) carries what
+  // their own tile would: the speaking ring and the voice badges.
+  const detectedSpeaking = useVoiceStore((s) => representsParticipant && s.speakingParticipantIds.has(participant.identity));
+  const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
+  const voiceBadges = useVoiceStatusBadges(participant);
+  const isSpeaking = detectedSpeaking && !voiceBadges.muted && !participant.isDeafened;
+
   const isWatching = watchingStreams.has(userId);
+  const audioOnly = useVoiceStore((s) => !isLocal && isWatching && s.receiveVideoMode === 'audio');
   const voiceConnectionStatus = useVoiceStore((s) => s.voiceConnectionStatus);
   const localConnectionQuality = useVoiceStore((s) => s.connectionQuality);
   const publisherConnectionQuality = useVoiceStore((s) => s.connectionQualities.get(participant.identity) ?? 'unknown');
@@ -227,14 +247,11 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
 
   const openContextMenu = useContextMenuStore((s) => s.open);
 
-  const screenStat = stats?.videoTracks.find((track) =>
-    track.source === 'screen_share'
-    && (isLocal
-      ? track.direction === 'send'
-      // Match stable LiveKit identity, never a display name that another
-      // participant can share.
-      : track.direction === 'recv' && track.participantIdentity === participant.identity),
-  );
+  // Match stable LiveKit identity, never a display name that another
+  // participant can share.
+  const screenStat = !stats ? null : isLocal
+    ? primaryScreenTrack(stats.videoTracks, 'send')
+    : primaryScreenTrack(stats.videoTracks, 'recv', participant.identity);
   const healthCandidate = classifyStreamHealth({
     reconnecting: voiceConnectionStatus === 'reconnecting',
     isLocal,
@@ -299,7 +316,9 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
       e.preventDefault();
       e.stopPropagation();
 
-      const items: ContextMenuItem[] = [];
+      const items: ContextMenuItem[] = layoutMenuItem
+        ? [layoutMenuItem, { key: 'layout-sep', type: 'separator' }]
+        : [];
 
       if (isLocal) {
         // Local stream: stop, change, quality
@@ -386,7 +405,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
           onChange: (checked) => useVoiceStore.getState().setStreamMute(userId, checked),
         });
 
-        items.push({ key: 'vol-sep', type: 'separator' });
+        items.push({ key: 'stream-vol-sep', type: 'separator' });
 
         // Stream volume slider
         items.push({
@@ -405,9 +424,20 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
         });
       }
 
+      // Standing for a remote sharer, the tile also offers what their own
+      // tile's menu would (moderation, Mute User, user volume), above the
+      // stream items. Same condition as VoiceUser: not for ourselves, and
+      // only inside a voice channel.
+      if (representsParticipant && !isLocal && currentVoiceChannelId) {
+        items.unshift(
+          ...buildParticipantMenuItems(userId, currentVoiceChannelId),
+          { key: 'participant-end-sep', type: 'separator' },
+        );
+      }
+
       openContextMenu({ x: e.clientX, y: e.clientY }, items);
     },
-    [isLocal, userId, participant.identity, openContextMenu, t],
+    [isLocal, userId, participant.identity, representsParticipant, currentVoiceChannelId, openContextMenu, t, layoutMenuItem],
   );
 
   const handleWatch = useCallback(() => {
@@ -417,16 +447,36 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
   }, [userId, participant.identity]);
 
   const hasVideo = liveScreenTrack !== null;
+  const showsVideo = hasVideo && isWatching;
+  // The placeholder hides the bottom caption (it would cover the Watch
+  // button), so there the voice badges join the top status row.
+  const statusVoiceBadges = representsParticipant && !showsVideo && voiceBadges.any;
+  const captionVoiceBadges = representsParticipant && voiceBadges.any;
+
+  // Right edge of the status badges. In focus mode VoiceGrid's corner actions
+  // (Grid, plus fullscreen when offered) sit on the same row; in the grid only
+  // the fullscreen button can occupy the corner.
+  const statusRightClass = fullscreenChrome
+    ? (hasFullscreenAction ? 'right-40' : 'right-28')
+    : large
+      ? (hasFullscreenAction ? 'right-36' : 'right-24')
+      : (hasFullscreenAction ? 'right-10' : 'right-2');
 
   return (
     <div
       data-context-menu
       className={`relative overflow-hidden flex items-center justify-center group h-full w-full ${
-        fullscreenChrome ? 'bg-black' : 'bg-surface-base rounded-xl transition-all duration-200 ring-1 ring-white/[0.06] hover:ring-white/10'
+        fullscreenChrome
+          ? 'bg-black'
+          : `bg-surface-base rounded-xl transition-all duration-200 ${
+              isSpeaking
+                ? 'ring-[3px] ring-status-online shadow-[0_0_12px_rgba(134,239,172,0.25)]'
+                : 'ring-1 ring-white/[0.06] hover:ring-white/10'
+            }`
       }`}
       onContextMenu={handleContextMenu}
     >
-      {hasVideo && isWatching ? (
+      {showsVideo ? (
         <video
           ref={videoRef}
           autoPlay
@@ -437,14 +487,22 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
       ) : (
         <div data-testid="stream-tile-placeholder" className={`w-full h-full min-h-0 flex items-center justify-center ${fullscreenChrome ? 'bg-black' : 'bg-surface-channel'} ${large ? 'px-4 py-6' : 'px-4 pt-9 pb-3'}`}>
           <div className={large ? 'flex flex-col items-center gap-3 min-w-0' : 'flex w-full max-w-[280px] min-w-0 items-center gap-3'}>
-            <div className="relative flex-shrink-0">
+            <div className="relative flex flex-shrink-0">
               <Avatar src={avatar} name={displayName} size={large ? 80 : 44} userId={avatarUserId} user={user ?? undefined} />
+              {isSpeaking && (
+                <div data-testid="stream-tile-speaking-ring" className="absolute -inset-1.5 rounded-full ring-[3px] ring-status-online animate-pulse" />
+              )}
             </div>
             <div className={`${large ? 'text-center' : 'text-left flex-1'} min-w-0`}>
               <p className={`text-txt-primary font-semibold ${large ? 'text-sm' : 'text-xs leading-tight line-clamp-2'}`}>
                 {t('voice:stream.isStreaming', { name: displayName })}
               </p>
-              {!isLocal && (
+              {audioOnly && (
+                <p className={`text-txt-tertiary ${large ? 'mt-1 text-xs' : 'mt-0.5 text-[11px] leading-tight'}`}>
+                  {t('voice:stream.audioOnly')}
+                </p>
+              )}
+              {!isLocal && !audioOnly && (
                 <button
                   onClick={(event) => {
                     if (fullscreenChrome) event.stopPropagation();
@@ -461,15 +519,21 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
         </div>
       )}
 
-      {/* LIVE badge — top left */}
-      <div className={`absolute left-2 px-1.5 py-0.5 bg-accent-rose rounded text-[11px] font-bold text-white uppercase tracking-wide ${fullscreenChrome ? `top-14 pointer-events-none transition-opacity ${fullscreenChrome}` : 'top-2'}`}>
-        {t('voice:badges.live')}
-      </div>
+      {/* Top row: LIVE badge and, on the sharer's own tile, who is watching
+          (left); stream status (right). One flex row so the viewer count
+          never runs under the status chips. */}
+      <div data-testid="stream-tile-status" className={`absolute left-2 ${statusRightClass} ${fullscreenChrome ? `top-[var(--call-chrome-top,3.5rem)] transition-opacity ${fullscreenChrome}` : 'top-2'} flex items-start gap-1.5 pointer-events-none`}>
+        <div className="flex flex-shrink-0 items-center gap-1">
+          <div className="px-1.5 py-0.5 bg-accent-rose rounded text-[11px] font-bold text-white uppercase tracking-wide">
+            {t('voice:badges.live')}
+          </div>
+          {isLocal && <StreamWatchersBadge sharerIdentity={participant.identity} interactive={!fullscreenChrome || fullscreenChrome === VOICE_CHROME_SHOWN} />}
+        </div>
 
       {/* Stream status — in focus mode this is the visual peer of the Grid
           action: same top edge, height, radius, and surface treatment. */}
-      {(healthWarning || (qualityBadge && hasVideo)) && (
-        <div className={`absolute left-20 ${fullscreenChrome ? `top-14 right-28 transition-opacity ${fullscreenChrome}` : `top-2 ${large ? 'right-24' : 'right-2'}`} flex items-start justify-end gap-1.5 pointer-events-none`}>
+      {(healthWarning || (qualityBadge && hasVideo) || statusVoiceBadges) && (
+        <div className="flex-1 min-w-0 flex items-start justify-end gap-1.5">
           {healthWarning && (
             <div className={`${large ? 'h-7 rounded-lg' : 'rounded'} min-w-0 max-w-full px-2 bg-black/75 border border-status-idle/40 flex items-center text-[10px] leading-[15px] text-white/90 truncate`}>
               {t(STREAM_HEALTH_KEYS[healthWarning])}
@@ -483,29 +547,42 @@ export function StreamTile({ tile, large, stats, fullscreenChrome }: StreamTileP
                 : <>{qualityBadge.height}p</>}
             </div>
           )}
+          {statusVoiceBadges && (
+            <div data-testid="stream-tile-voice-badges" className={`${large ? 'h-7' : ''} flex-shrink-0 flex items-center gap-1 pointer-events-auto`}>
+              <VoiceStatusBadges badges={voiceBadges} />
+            </div>
+          )}
         </div>
       )}
+      </div>
 
       {/* Bottom overlay */}
-      {hasVideo && isWatching && <div data-testid="stream-tile-caption" className={`absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/70 via-black/30 to-transparent ${fullscreenChrome ? `pointer-events-none transition-opacity ${fullscreenChrome}` : ''}`}>
-        <div className="flex items-center gap-1.5 min-w-0">
-          {/* Screen icon */}
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="text-white/70 flex-shrink-0"
-          >
-            <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z" />
-          </svg>
-          <span
-            className={`font-semibold text-white truncate ${large ? 'text-base' : 'text-[13px]'}`}
-          >
-            {displayName}
-          </span>
-          {isLocal && (
-            <span className="text-[10px] text-white/40 font-medium">{t('voice:badges.you')}</span>
+      {showsVideo && <div data-testid="stream-tile-caption" className={`absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/70 via-black/30 to-transparent ${fullscreenChrome ? `pointer-events-none transition-opacity ${fullscreenChrome}` : ''}`}>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {/* Screen icon */}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="text-white/70 flex-shrink-0"
+            >
+              <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z" />
+            </svg>
+            <span
+              className={`font-semibold text-white truncate ${large ? 'text-base' : 'text-[13px]'}`}
+            >
+              {displayName}
+            </span>
+            {isLocal && (
+              <span className="text-[10px] text-white/40 font-medium">{t('voice:badges.you')}</span>
+            )}
+          </div>
+          {captionVoiceBadges && (
+            <div data-testid="stream-tile-caption-badges" className="flex items-center gap-1 flex-shrink-0">
+              <VoiceStatusBadges badges={voiceBadges} />
+            </div>
           )}
         </div>
       </div>}

@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF-link kopieret",
     "copiedImageLink": "Billedlink kopieret",
     "uploadExpired": "Kunne ikke sende \"{{content}}\" — uploadet er udløbet.",
-    "attachmentOnly": "(kun vedhæftning)"
+    "attachmentOnly": "(kun vedhæftning)",
+    "copiedImage": "Billedet er kopieret",
+    "copyImageFailed": "Billedet kunne ikke kopieres",
+    "sendExpired": "Kunne ikke sende \"{{content}}\": den ventede for længe."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Du reagerede",
       "byOne": "{{name}} reagerede",
       "byMany": "Reaktioner: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Ikke sendt"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Du har ikke tilladelse til at se beskedhistorik i denne kanal",
@@ -106,7 +113,8 @@
       "video": "Forbereder video… {{percent}} %",
       "sendOriginal": "Send originalen",
       "cancel": "Annuller"
-    }
+    },
+    "mentionRoles": "Roller"
   },
   "menu": {
     "saveImage": "Gem billede",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Gem billede",
     "copy": "Kopiér billede",
-    "alt": "Billedforhåndsvisning"
+    "alt": "Billedforhåndsvisning",
+    "more": "Flere handlinger"
   },
   "invite": {
     "sentBy": "Invitation fra {{name}}",
@@ -299,6 +308,8 @@
     "jump": "Spring til besked",
     "unpin": "Frigør",
     "deletedMessage": "Besked slettet",
-    "attachmentOnly": "Vedhæftning"
+    "attachmentOnly": "Vedhæftning",
+    "system": "{{actor}} fastgjorde <message>en besked</message>",
+    "titleUnseen": "Fastgjorte beskeder, med nye"
   }
 }

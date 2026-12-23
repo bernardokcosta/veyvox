@@ -1,7 +1,7 @@
 import { isStickerMessage } from '../../utils/stickerMessages';
 import { StickerMessage } from './StickerMessage';
 import { useAuthorMenu } from './useAuthorMenu';
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { formatters, useFormatters } from '../../i18n/formatters';
@@ -14,7 +14,7 @@ import { menuPositionFor, useContextMenuStore } from '../../stores/contextMenuSt
 import { buildMessageMenuItems } from './messageMenuItems';
 import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
-import { selectMyRoleIdsInChannel, useSpaceStore } from '../../stores/spaceStore';
+import { selectMyRoleIdsInChannel, selectOwnsChannelSpace, useSpaceStore } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
 import { AttachmentRenderer, attUrlOf } from './AttachmentRenderer';
 import { AttachmentProgress } from './AttachmentProgress';
@@ -26,10 +26,11 @@ import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import { isDeletedPartnerDm } from '../../utils/dmFormatters';
 import { spaceMemberName } from '../../utils/identity';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
-import { mentionsReader } from '../../utils/notificationFilters';
+import { mentionsReader } from '@veyvox/shared/src/messageAlerts';
 import {
   isPendingMessage,
   usePendingMessageStore,
+  type PendingBubble,
   type PendingMessageView,
   type PendingAttachmentView,
 } from '../../stores/pendingMessageStore';
@@ -37,9 +38,14 @@ import { useTransferStore } from '../../stores/transferStore';
 import { useMessageJump } from './messageJumpContext';
 import { ReactionPill } from './ReactionPill';
 import { BotBadge } from '../ui/BotBadge';
+import { WebhookBadge } from '../ui/WebhookBadge';
+import { webhookCardText } from '@veyvox/shared/src/webhookCards';
 import { useMessageBookmark } from '../../hooks/useBookmarks';
 import { BookmarkIcon } from '../ui/BookmarkIcon';
-import { memberNameColor } from '../../utils/memberGroups';
+import { memberNameColor, rosterMember } from '../../utils/memberGroups';
+import { useToday } from '../../hooks/useToday';
+import { isEditableTarget } from '../../utils/editableTarget';
+import { describeContentImage, MessageImagePreviewContext, type MessageImage } from './messageImagePreview';
 
 interface MessageProps {
   message: MessageWithUser | PendingMessageView;
@@ -73,6 +79,86 @@ function PendingAttachmentTile({ transferId }: PendingAttachmentTileProps) {
         onAbort={() => abortUpload(transfer.id)}
         size="tile"
       />
+    </div>
+  );
+}
+
+/**
+ * The failure of a message still waiting to be sent, with Retry and Discard.
+ * It follows the message's transfers itself, so the row of an ordinary message
+ * never re-renders for an upload.
+ */
+function PendingFailureRow({ pending, channelKey }: { pending: PendingBubble; channelKey: string }) {
+  const { t } = useTranslation(['chat', 'common']);
+  const anyTransferTerminallyBad = useTransferStore((s) => pending.transferIds.some((tid) => {
+    const state = s.transfers.get(tid)?.state;
+    return state === 'failed' || state === 'aborted';
+  }));
+  // Retry is only feasible when we can re-source the bytes for every transfer in the
+  // pending row — either the in-memory File ref still exists (same-session retry)
+  // or a persisted FileSystemFileHandle can reacquire the bytes (Chrome/Edge drag-drop).
+  // After a reload (or post-redeploy refresh) without a handle, both are gone, and
+  // showing a Retry button that silently no-ops would strand the user. Hide it instead.
+  const canRetry = useTransferStore((s) => pending.transferIds.every((tid) => {
+    const transfer = s.transfers.get(tid);
+    if (!transfer || transfer.type !== 'upload') return false;
+    return s.hasInMemoryFile.has(tid) || !!transfer.fileHandleId;
+  }));
+  if (pending.state !== 'failed' && !anyTransferTerminallyBad) return null;
+
+  return (
+    <div className="mt-2 inline-flex items-center self-start gap-2 px-2.5 py-1.5 rounded-lg bg-accent-rose/10 border border-accent-rose/25 shadow-sm">
+      <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-accent-rose">
+        <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fillRule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a.875.875 0 01.875.875v4a.875.875 0 11-1.75 0v-4A.875.875 0 0110 6zm0 8.25a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+        </svg>
+        {pending.transferIds.length === 0 ? t('chat:message.send.failed') : t('chat:message.upload.failed')}
+      </span>
+      <span className="w-px h-3.5 bg-accent-rose/25" aria-hidden="true" />
+      {canRetry && (
+        <button
+          onClick={async () => {
+            const transfers = useTransferStore.getState().transfers;
+            const retryIds = pending.transferIds.filter((tid) => {
+              const s = transfers.get(tid)?.state;
+              return s === 'failed' || s === 'aborted';
+            });
+            // Flip the bubble back to 'sending' first so the orchestrator
+            // re-evaluates after the resumed transfers complete.
+            usePendingMessageStore.getState().markSending(pending.clientId);
+            for (const tid of retryIds) {
+              await useTransferStore.getState().resumeUpload(tid);
+            }
+          }}
+          className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 transition-colors"
+        >
+          {t('common:actions.retry')}
+        </button>
+      )}
+      <button
+        onClick={() => {
+          const transfers = useTransferStore.getState().transfers;
+          for (const tid of pending.transferIds) {
+            const t = transfers.get(tid);
+            if (!t) continue;
+            // Route anything with potential server-side state (active/paused/
+            // queued/failed) through abortUpload — it sends DELETE so the
+            // .tus session doesn't sit on disk for the janitor to sweep.
+            // 'aborted' already cleaned itself; 'completed' has a finalized
+            // attachment row that the unlinked-attachment janitor handles (1h grace).
+            if (t.state !== 'aborted' && t.state !== 'completed') {
+              useTransferStore.getState().abortUpload(tid);
+            }
+            useTransferStore.getState().remove(tid);
+          }
+          if (channelKey) {
+            usePendingMessageStore.getState().removeByClientId(channelKey, pending.clientId);
+          }
+        }}
+        className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-txt-secondary bg-surface-channel/50 hover:bg-accent-rose/15 hover:text-accent-rose transition-colors"
+      >
+        {t('chat:message.upload.discard')}
+      </button>
     </div>
   );
 }
@@ -134,7 +220,26 @@ function getImageEmbedSourceUrl(content: string | null, embeds: Embed[]): string
   return hasMatchingImageEmbed ? trimmed : null;
 }
 
-export function Message({ message, isFirstInGroup, previousMessageId }: MessageProps) {
+/** A name with no colour of its own. */
+const DEFAULT_NAME_COLOR = '#d8d8de';
+
+/**
+ * What the open space's roster gives a message's author: the nickname and the
+ * name colour. Read as plain values, so a roster change re-renders only the
+ * rows whose author's name or colour it changed. Null (a DM) reads nothing.
+ */
+function useRosterIdentity(userId: string | null): { nickname: string | null; color: string } {
+  const nickname = useSpaceStore((s) => (userId ? rosterMember(s.members, userId)?.nickname ?? null : null));
+  const color = useSpaceStore((s) => {
+    if (!userId) return DEFAULT_NAME_COLOR;
+    const space = s.spaces.find((row) => row.id === s.currentSpaceId);
+    return memberNameColor(rosterMember(s.members, userId) ?? { userId, roles: [] }, space) ?? DEFAULT_NAME_COLOR;
+  });
+  return { nickname, color };
+}
+
+export const Message = React.memo(function Message({ message, isFirstInGroup, previousMessageId }: MessageProps) {
+  useToday();
   const { t } = useTranslation(['chat', 'common', 'bookmarks']);
   const fmt = useFormatters();
   const [editContent, setEditContent] = useState(message.content ?? '');
@@ -151,17 +256,17 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
   const rowRef = useRef<HTMLDivElement>(null);
   const currentUser = useAuthStore((s) => s.user);
   const editMessage = useChatStore((s) => s.editMessage);
-  const editingMessageId = useChatStore((s) => s.editingMessageId);
   const setEditingMessage = useChatStore((s) => s.setEditingMessage);
   const deleteMessage = useChatStore((s) => s.deleteMessage);
-  const members = useSpaceStore((s) => s.members);
   const openUserProfile = useUIStore((s) => s.openUserProfile);
   const isMobile = useUIStore((s) => s.isMobile);
   const jumpToMessage = useMessageJump();
 
   const pending = isPendingMessage(message) ? message.__pending : null;
   const showInteractions = !pending;
-  const isEditing = !pending && editingMessageId === message.id;
+  // The rows subscribe to their own answers, never to a whole collection:
+  // see docs/systems/message-list.md, "What re-renders a row".
+  const isEditing = useChatStore((s) => !pending && s.editingMessageId === message.id);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -176,24 +281,6 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     return () => cancelAnimationFrame(frame);
   }, [isEditing, message.content]);
 
-  const transfersForRow = useTransferStore((s) => s.transfers);
-  const inMemoryFiles = useTransferStore((s) => s.hasInMemoryFile);
-  const anyTransferTerminallyBad = !!pending && pending.transferIds.some((tid) => {
-    const t = transfersForRow.get(tid);
-    return t && (t.state === 'failed' || t.state === 'aborted');
-  });
-  const showRetryDiscardRow = pending?.state === 'failed' || anyTransferTerminallyBad;
-  // Retry is only feasible when we can re-source the bytes for every transfer in the
-  // pending row — either the in-memory File ref still exists (same-session retry)
-  // or a persisted FileSystemFileHandle can reacquire the bytes (Chrome/Edge drag-drop).
-  // After a reload (or post-redeploy refresh) without a handle, both are gone, and
-  // showing a Retry button that silently no-ops would strand the user. Hide it instead.
-  const canRetry = !!pending && pending.transferIds.every((tid) => {
-    const t = transfersForRow.get(tid);
-    if (!t || t.type !== 'upload') return false;
-    return inMemoryFiles.has(tid) || !!t.fileHandleId;
-  });
-
   const channelKey: string = isPendingMessage(message)
     ? message.channelId || message.dmChannelId || ''
     : message.channelId || (message as MessageWithUser & { dmChannelId?: string }).dmChannelId || '';
@@ -202,6 +289,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
   const mentionChannelId = channelKey || null;
   const selfIdHere = useAuthStore(state => state.user?.id);
   const myRoleIdsHere = useSpaceStore((s) => (mentionChannelId ? selectMyRoleIdsInChannel(s, mentionChannelId) : undefined));
+  const ownsSpaceHere = useSpaceStore((s) => (mentionChannelId ? selectOwnsChannelSpace(s, mentionChannelId) : false));
   const startEditing = () => {
     setEditContent(message.content ?? '');
     setEditingMessage(message.id);
@@ -210,27 +298,27 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     setEditContent(message.content ?? '');
     setEditingMessage(null);
   };
-  const channelPermissions = useSpaceStore((s) => s.channelPermissions);
-  const myChPerms = channelPermissions.get(message.channelId);
+  const myChPerms = useSpaceStore((s) => s.channelPermissions.get(message.channelId));
   const isDmMessage = isPendingMessage(message)
     ? !!message.dmChannelId || !message.channelId
     : !!(message as MessageWithUser & { dmChannelId?: string }).dmChannelId || !message.channelId;
   const dmChannelId = isPendingMessage(message)
     ? message.dmChannelId
     : (message as MessageWithUser & { dmChannelId?: string }).dmChannelId;
-  const dmChannels = useSpaceStore((s) => s.dmChannels);
   // Read-only enforcement (client mirror of the server guard): a dead 1-on-1 DM
   // (partner tombstoned) accepts no reaction mutations. Existing reactions still
   // DISPLAY, but the add/toggle affordances are withdrawn since the server drops them.
-  const isDeadDmThread = !!dmChannelId && (() => {
-    const dm = dmChannels.find(d => d.id === dmChannelId);
+  const isDeadDmThread = useSpaceStore((s) => {
+    if (!dmChannelId) return false;
+    const dm = s.dmChannels.find(d => d.id === dmChannelId);
     return dm ? isDeletedPartnerDm(dm, currentUser?.id ?? null) : false;
-  })();
+  });
   const canManageMessages = hasPermissionBit(myChPerms, PermissionBits.MANAGE_MESSAGES);
   const pinMessage = useChatStore((s) => s.pinMessage);
   const unpinMessage = useChatStore((s) => s.unpinMessage);
   const isPinned = useChatStore((s) => s.pinnedByChannel.get(channelKey)?.some((p) => p.messageId === message.id) ?? false);
-  const canPin = canManageMessages && !isDmMessage;
+  // In a DM, everyone who may write there.
+  const canPin = !pending && (isDmMessage ? !isDeadDmThread : canManageMessages);
   const canSendMessages = isDmMessage || hasPermissionBit(myChPerms, PermissionBits.SEND_MESSAGES);
   const canDelete = isAuthor || canManageMessages;
   const canAddReactions = (isDmMessage || hasPermissionBit(myChPerms, PermissionBits.ADD_REACTIONS)) && !isDeadDmThread;
@@ -300,10 +388,12 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     return () => clearTimeout(confirmDeleteTimeout.current);
   }, []);
 
-  const isGifOnly = isGifOnlyMessage(message.content);
+  const webhookId = isPendingMessage(message) ? undefined : message.webhookId;
+  // A webhook's cards show beside its text, so the text is never drawn as the whole message.
+  const isGifOnly = !webhookId && isGifOnlyMessage(message.content);
   // A sticker draws its own image: no edit (its content is a token, not
   // text), and no embed (an older instance unfurls the asset URL into one).
-  const isSticker = isStickerMessage(message.content);
+  const isSticker = !webhookId && isStickerMessage(message.content);
   const canEdit = isAuthor && !isSticker;
   const imageEmbedSourceUrl = isGifOnly ? null : getImageEmbedSourceUrl(message.content, message.embeds || []);
   // sourceUrl: the original URL for context menu Copy/Open Link actions
@@ -318,7 +408,87 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     setReactionPicker(null);
   }, [addReaction, message.id]);
 
+  type MessageAttachment = NonNullable<MessageWithUser['attachments']>[number];
+
+  /**
+   * The message menu for what was right-clicked: the selection, and the image,
+   * video or audio under the pointer. From the image preview, an action that
+   * shows its result in the chat (the composer's reply bar, the edit field,
+   * the reaction picker) closes the preview first.
+   */
+  const buildMenuItems = ({ selectedText, image, video, audio, inPreview }: {
+    selectedText: string;
+    image: MessageImage | null;
+    video: MessageAttachment | null;
+    audio: MessageAttachment | null;
+    inPreview: boolean;
+  }) => {
+    const leavingPreview = (action: () => void) => (inPreview
+      ? () => { useUIStore.getState().closeImagePreview(); action(); }
+      : action);
+    return buildMessageMenuItems({
+      message,
+      selectedText,
+      previousMessageId,
+      imageUrl: image?.url ?? null,
+      stickerSource: image?.stickerSource ?? null,
+      stickerName: image?.stickerName,
+      sourceUrl,
+      videoUrl: video ? attUrlOf(video.filename) : null,
+      videoFilename: video ? video.originalName : null,
+      videoSize: video ? video.size : null,
+      audioUrl: audio ? attUrlOf(audio.filename) : null,
+      audioFilename: audio ? audio.originalName : null,
+      audioSize: audio ? audio.size : null,
+      isAuthor,
+      isDm: isDmMessage,
+      canAddReactions,
+      canSendMessages,
+      canManageMessages,
+      onReply: leavingPreview(startReply),
+      onEdit: leavingPreview(startEditing),
+      onDelete: () => deleteMessage(message.id, channelKey),
+      onTogglePin: togglePin,
+      isPinned,
+      canPin,
+      onReaction: (emoji: string) => toggleReaction(emoji),
+      onOpenEmojiPicker: leavingPreview(() => {
+        // Close the context menu, then show the reaction picker at the row
+        useContextMenuStore.getState().close();
+        setReactionPicker('row');
+      }),
+      onMarkUnread: (msgId: string) => markUnread(channelKey, msgId),
+      canBookmark,
+      isBookmarked: bookmark.bookmarked,
+      onToggleBookmark: () => { void bookmark.toggle(); },
+    });
+  };
+
+  // The preview builds its menu when it opens, possibly renders later: it
+  // reads the builder of the latest render, never the one it was opened with.
+  const buildMenuItemsRef = useRef(buildMenuItems);
+  useLayoutEffect(() => {
+    buildMenuItemsRef.current = buildMenuItems;
+  });
+
+  // This message's identity as the preview's opener. When the message leaves
+  // the screen (deleted, channel switched) a preview it opened closes.
+  const [previewOwner] = useState(() => ({}));
+  useEffect(() => () => useUIStore.getState().closeImagePreviewOf(previewOwner), [previewOwner]);
+
+  const openImagePreviewFromMessage = useCallback((image: MessageImage) => {
+    useUIStore.getState().openImagePreview(image.url, {
+      owner: previewOwner,
+      buildItems: () => buildMenuItemsRef.current({ selectedText: '', image, video: null, audio: null, inPreview: true }),
+    });
+  }, [previewOwner]);
+
   const handleContextMenu = (e: React.MouseEvent) => {
+    // The edit field keeps the platform's text menu (Cut/Copy/Paste).
+    if (isEditableTarget(e.target)) {
+      e.stopPropagation();
+      return;
+    }
     if (pending) {
       e.preventDefault();
       e.stopPropagation();
@@ -331,11 +501,8 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     // Detect if the right-click target is a content image (not an avatar or embed thumbnail)
     const imgEl = (e.target as HTMLElement).closest('img') as HTMLImageElement | null;
     const isContentImage = imgEl && !imgEl.closest('[data-avatar]') && !imgEl.closest('[data-embed-thumbnail]');
-    const imageUrl = isContentImage ? imgEl.src : null;
-    // Attachment previews may be thumbnails; collection always uses the original source.
-    const stickerSource = isContentImage ? imgEl.dataset.stickerSource : null;
-    // An attachment's alt is its file name; the collection keeps it without the extension.
-    const stickerName = isContentImage ? imgEl.alt.replace(/\.[^.]+$/, '').slice(0, 100) : undefined;
+    // An attachment draws its thumbnail; copy, save, open and collection act on the original.
+    const image = isContentImage ? describeContentImage(imgEl) : null;
 
     // Detect right-click on a video/audio element and resolve its underlying attachment.
     // `message` is the persisted form here — pending messages return early above.
@@ -356,46 +523,10 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
         return attPath === mediaPath;
       }) ?? null;
     };
-    const videoAtt = videoEl?.currentSrc ? matchAttByUrl(videoEl.currentSrc, 'video') : null;
-    const audioAtt = audioEl?.currentSrc ? matchAttByUrl(audioEl.currentSrc, 'audio') : null;
+    const video = videoEl?.currentSrc ? matchAttByUrl(videoEl.currentSrc, 'video') : null;
+    const audio = audioEl?.currentSrc ? matchAttByUrl(audioEl.currentSrc, 'audio') : null;
 
-    const items = buildMessageMenuItems({
-      message,
-      selectedText,
-      previousMessageId,
-      imageUrl,
-      stickerSource,
-      stickerName,
-      sourceUrl,
-      videoUrl: videoAtt ? attUrlOf(videoAtt.filename) : null,
-      videoFilename: videoAtt ? videoAtt.originalName : null,
-      videoSize: videoAtt ? videoAtt.size : null,
-      audioUrl: audioAtt ? attUrlOf(audioAtt.filename) : null,
-      audioFilename: audioAtt ? audioAtt.originalName : null,
-      audioSize: audioAtt ? audioAtt.size : null,
-      isAuthor,
-      isDm: isDmMessage,
-      canAddReactions,
-      canSendMessages,
-      canManageMessages,
-      onReply: startReply,
-      onEdit: startEditing,
-      onDelete: () => deleteMessage(message.id, channelKey),
-      onTogglePin: togglePin,
-      isPinned,
-      canPin,
-      onReaction: (emoji: string) => toggleReaction(emoji),
-      onOpenEmojiPicker: () => {
-        // Close the context menu, then show the reaction picker at the row
-        useContextMenuStore.getState().close();
-        setReactionPicker('row');
-      },
-      onMarkUnread: (msgId: string) => markUnread(channelKey, msgId),
-      canBookmark,
-      isBookmarked: bookmark.bookmarked,
-      onToggleBookmark: () => { void bookmark.toggle(); },
-    });
-
+    const items = buildMenuItems({ selectedText, image, video, audio, inPreview: false });
     if (items.length === 0) return;
     useContextMenuStore.getState().open(menuPositionFor(e), items);
   };
@@ -420,23 +551,13 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     ? currentUser
     : (_rawMsgUser ? _canonicalMsgUser : message.user);
 
-  const spaces = useSpaceStore((s) => s.spaces);
   const currentSpaceId = useSpaceStore((s) => s.currentSpaceId);
-  const ownerId = spaces.find(s => s.id === currentSpaceId)?.ownerId;
-
-  // The author's row in the space's roster: it gives the name colour and the
-  // nickname. message.userId is the id on the space's instance, the id the
-  // loaded member list carries. A DM has no roster.
-  const spaceMemberOf = (userId: string) => (isDmMessage ? undefined : members.find(m => m.userId === userId));
-  const displayName = spaceMemberName(spaceMemberOf(message.userId), displayIdentity);
-
-  const getMemberDisplayColor = (userId: string) => {
-    if (isDmMessage) return { color: '#d8d8de' };
-    const member = spaceMemberOf(userId);
-    return { color: memberNameColor(member ?? { userId, roles: [] }, ownerId) ?? '#d8d8de' };
-  };
-
-  const roleColor = getMemberDisplayColor(message.userId);
+  // message.userId is the id on the space's instance, the id the loaded
+  // member list carries. A DM has no roster.
+  const authorInRoster = useRosterIdentity(isDmMessage ? null : message.userId);
+  const replyAuthorInRoster = useRosterIdentity(isDmMessage ? null : message.replyTo?.userId ?? null);
+  const displayName = spaceMemberName(authorInRoster, displayIdentity);
+  const webhookName = webhookId && message.webhookName !== displayName ? message.webhookName : undefined;
 
   // A space message's author is a member of the space it was posted in; the
   // profile opened from it shows their roles there. message.userId is the id
@@ -473,8 +594,6 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     }
   };
 
-  const replyRoleColor = (msg: { userId: string }) => getMemberDisplayColor(msg.userId);
-
   // Mention highlighting, by the rule the alert uses (`messageMentions`): a
   // `<@id>` token for my native account ID,
   // or a mass mention the space's instance stamped that reaches me
@@ -485,6 +604,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
   const isMentioned = mentionsReader({
     myId: selfIdHere,
     myRoleIds: myRoleIdsHere,
+    ownsSpace: ownsSpaceHere,
     content: message.content,
     mentionEveryone: stamped?.mentionEveryone,
     mentionRoleIds: stamped?.mentionRoleIds,
@@ -517,7 +637,12 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
 
       {/* Avatar or timestamp column */}
       <div className="w-10 flex-shrink-0 flex items-start justify-start">
-        {isFirstInGroup || message.replyTo ? (
+        {webhookId && (isFirstInGroup || message.replyTo) ? (
+          // A webhook has no profile, roles or DM: no card and no author menu.
+          <div className="mt-0.5">
+            <Avatar src={displayIdentity.avatar} name={displayName} size={40} user={displayIdentity} />
+          </div>
+        ) : isFirstInGroup || message.replyTo ? (
           <div className="mt-0.5 relative" data-poke-user={message.userId} onContextMenu={handleAuthorMenu}>
             <ProfileAvatar
               src={displayIdentity.avatar}
@@ -542,17 +667,17 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
           const replyIdentity = replyTo.userId === currentUser?.id && currentUser
             ? currentUser
             : (_rawReplyUser ? _canonicalReplyUser : replyTo.user);
-          const replyDisplayName = spaceMemberName(spaceMemberOf(replyTo.userId), replyIdentity);
+          const replyDisplayName = spaceMemberName(replyAuthorInRoster, replyIdentity);
           const preview = (
             <>
               <Avatar src={replyIdentity.avatar} name={replyDisplayName} size={16} user={replyIdentity} />
               <PersonName
                 name={replyDisplayName}
                 className="text-[14px] font-bold text-txt-primary"
-                style={replyRoleColor(replyTo)}
+                style={{ color: replyAuthorInRoster.color }}
               />
               <span className="text-[14px] text-txt-message truncate max-w-[400px] group-hover/reply:text-txt-primary transition-colors">
-                {replyTo.content ? <InlineMessageText content={replyTo.content} channelId={mentionChannelId} /> : ''}
+                <InlineMessageText content={replyTo.content ?? webhookCardText(replyTo.embeds)} channelId={mentionChannelId} />
               </span>
             </>
           );
@@ -574,20 +699,27 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
 
         {(isFirstInGroup || message.replyTo) && (
           <div className="flex items-baseline gap-2 mb-0.5">
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={handleUsernameClick}
-              onContextMenu={handleAuthorMenu}
-              onKeyDown={handleUsernameKeyDown}
-              className="rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
-            >
-              <PersonName
-                name={displayName}
-                className="font-semibold cursor-pointer hover:underline text-[15px] leading-tight"
-                style={roleColor}
-              />
-            </span>
+            {webhookId ? (
+              <>
+                <PersonName name={displayName} className="font-semibold text-[15px] leading-tight" style={{ color: authorInRoster.color }} />
+                <WebhookBadge className="ml-1" sentBy={webhookName} />
+              </>
+            ) : (
+              <span
+                role="button"
+                tabIndex={0}
+                onClick={handleUsernameClick}
+                onContextMenu={handleAuthorMenu}
+                onKeyDown={handleUsernameKeyDown}
+                className="rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
+              >
+                <PersonName
+                  name={displayName}
+                  className="font-semibold cursor-pointer hover:underline text-[15px] leading-tight"
+                  style={{ color: authorInRoster.color }}
+                />
+              </span>
+            )}
             {displayIdentity.isBot && <BotBadge className="ml-1" />}
             <span className="text-[11px] text-txt-tertiary leading-tight hover:cursor-default">
               {formatMessageTimestamp(t, fmt, message.createdAt)}
@@ -645,7 +777,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
                 {message.embeds && message.embeds.length > 0 && (
                   <div className="flex flex-col gap-2 mt-1">
                     {message.embeds.map((embed) => (
-                      <EmbedRenderer key={embed.id} embed={embed} />
+                      <EmbedRenderer key={embed.id} embed={embed} channelId={mentionChannelId} />
                     ))}
                   </div>
                 )}
@@ -670,7 +802,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
                 {!isEditing && !isSticker && message.embeds && message.embeds.length > 0 && (
                   <div className="flex flex-col gap-2 mt-1">
                     {message.embeds.map((embed) => (
-                      <EmbedRenderer key={embed.id} embed={embed} />
+                      <EmbedRenderer key={embed.id} embed={embed} channelId={mentionChannelId} />
                     ))}
                   </div>
                 )}
@@ -690,62 +822,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
               </div>
             )}
 
-            {/* Failed-state retry/discard row */}
-            {showRetryDiscardRow && pending && (
-              <div className="mt-2 inline-flex items-center self-start gap-2 px-2.5 py-1.5 rounded-lg bg-accent-rose/10 border border-accent-rose/25 shadow-sm">
-                <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-accent-rose">
-                  <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fillRule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a.875.875 0 01.875.875v4a.875.875 0 11-1.75 0v-4A.875.875 0 0110 6zm0 8.25a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
-                  </svg>
-                  {t('chat:message.upload.failed')}
-                </span>
-                <span className="w-px h-3.5 bg-accent-rose/25" aria-hidden="true" />
-                {canRetry && (
-                  <button
-                    onClick={async () => {
-                      const transfers = useTransferStore.getState().transfers;
-                      const retryIds = pending.transferIds.filter((tid) => {
-                        const s = transfers.get(tid)?.state;
-                        return s === 'failed' || s === 'aborted';
-                      });
-                      // Flip the bubble back to 'sending' first so the orchestrator
-                      // re-evaluates after the resumed transfers complete.
-                      usePendingMessageStore.getState().markSending(pending.clientId);
-                      for (const tid of retryIds) {
-                        await useTransferStore.getState().resumeUpload(tid);
-                      }
-                    }}
-                    className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 transition-colors"
-                  >
-                    {t('common:actions.retry')}
-                  </button>
-                )}
-                <button
-                  onClick={() => {
-                    const transfers = useTransferStore.getState().transfers;
-                    for (const tid of pending.transferIds) {
-                      const t = transfers.get(tid);
-                      if (!t) continue;
-                      // Route anything with potential server-side state (active/paused/
-                      // queued/failed) through abortUpload — it sends DELETE so the
-                      // .tus session doesn't sit on disk for the janitor to sweep.
-                      // 'aborted' already cleaned itself; 'completed' has a finalized
-                      // attachment row that the unlinked-attachment janitor handles (1h grace).
-                      if (t.state !== 'aborted' && t.state !== 'completed') {
-                        useTransferStore.getState().abortUpload(tid);
-                      }
-                      useTransferStore.getState().remove(tid);
-                    }
-                    if (channelKey) {
-                      usePendingMessageStore.getState().removeByClientId(channelKey, pending.clientId);
-                    }
-                  }}
-                  className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-txt-secondary bg-surface-channel/50 hover:bg-accent-rose/15 hover:text-accent-rose transition-colors"
-                >
-                  {t('chat:message.upload.discard')}
-                </button>
-              </div>
-            )}
+            {pending && <PendingFailureRow pending={pending} channelKey={channelKey} />}
 
             {/* Reactions */}
             {showInteractions && reactionGroups.size > 0 && (
@@ -897,7 +974,10 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
 
   return (
     <div data-context-menu onContextMenu={handleContextMenu}>
-      {content}
+      {/* A message still being sent has no menu, so its images open the plain preview. */}
+      <MessageImagePreviewContext.Provider value={pending ? null : openImagePreviewFromMessage}>
+        {content}
+      </MessageImagePreviewContext.Provider>
     </div>
   );
-}
+});

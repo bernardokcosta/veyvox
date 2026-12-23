@@ -14,7 +14,7 @@ vi.mock('../../utils/voiceActions', () => ({ handleCameraAction: vi.fn(), handle
 const target = { userId: 'account', origin: window.location.origin, channelId: 'voice', spaceId: 'space-1' };
 beforeEach(() => {
   useVoiceStore.setState({ currentVoiceChannelId: 'voice', activeDmCall: null, isLiveKitConnected: true,
-    voiceConnectionStatus: 'connected', connectionError: null, rnnoiseEnabled: true, isMuted: true });
+    voiceConnectionStatus: 'connected', connectionError: null, voiceRejoinPending: false, rnnoiseEnabled: true, isMuted: true });
   useGameStore.getState().reset();
   useGameStore.getState().setSupported(true);
   useGameStore.getState().bind(target, true);
@@ -34,6 +34,14 @@ describe('voice sidebar game entry and audio processing control', () => {
     expect(games.parentElement).not.toContainElement(processing);
     expect(processing).toHaveAttribute('aria-pressed', 'true');
   });
+  it('says it is reconnecting while a dropped call is rejoined, and still offers Retry', () => {
+    useVoiceStore.setState({ voiceConnectionStatus: 'disconnected', isLiveKitConnected: false, connectionError: 'network_disconnect', voiceRejoinPending: true });
+    render(<VoiceControls />);
+    expect(screen.getByText('Reconnecting…')).toBeInTheDocument();
+    expect(screen.queryByText('Connection lost. Try again.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
   it('only toggles RNNoise; it never unmutes the microphone', async () => {
     render(<VoiceControls />);
     await userEvent.click(screen.getByRole('button', { name: 'Disable AI Noise Suppression' }));

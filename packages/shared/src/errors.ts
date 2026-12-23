@@ -31,6 +31,7 @@ export const ERROR_CODES = [
   'juno_not_your_turn',
   'juno_update_required',
   'soundboard_disabled',
+  'push_disabled',
   'soundboard_invalid_audio',
   'soundboard_duration_limit',
   'soundboard_full',
@@ -60,6 +61,9 @@ export const ERROR_CODES = [
   'bot_profile_owner_only',
   'bot_token_limit_reached',
   'bot_token_not_found',
+
+  // Incoming webhooks
+  'webhook_limit_reached',
   'bot_token_name_invalid',
   'bot_token_in_use',
   'bots_cannot_invoke_commands',
@@ -193,6 +197,7 @@ export const ERROR_CODES = [
   // spaces
   'space_creation_disabled',
   'space_owner_title_invalid',
+  'space_owner_display_invalid',
   'member_nickname_invalid',
   'space_name_required',
   'space_name_length',
@@ -213,6 +218,8 @@ export const ERROR_CODES = [
   'member_not_found',
   'role_not_in_space',
   'everyone_role_not_assignable',
+  'everyone_role_not_mentionable',
+  'everyone_role_not_hoistable',
   'member_update_failed',
   'space_owner_cannot_leave',
   'cannot_target_owner',
@@ -248,6 +255,7 @@ export const ERROR_CODES = [
   'camera_default_not_allowed',
   'category_not_in_space',
   'channel_not_in_space',
+  'channel_not_in_category',
   'position_invalid',
   'override_target_invalid',
   'override_target_required',
@@ -307,6 +315,8 @@ export const ERROR_CODES = [
   'game_room_not_found',
   'game_voice_required',
   'game_update_failed',
+  'game_crashed',
+  'game_manifest_changed',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

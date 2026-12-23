@@ -18,6 +18,10 @@ const PROBE_TIMEOUT_MS = 3_000;
  * Fetch just enough bytes from a remote image URL to determine its dimensions.
  * Uses Range request to avoid downloading the entire file.
  * Returns null on any failure (timeout, network, unrecognized format, SSRF block).
+ *
+ * The dimensions are the displayed ones, after the EXIF `Orientation` tag is
+ * applied: the browser renders a phone photo upright, so the box reserved for
+ * it must be portrait too (see `probeImageDimensions` in thumbnail.ts).
  */
 export async function probeRemoteImageDimensions(
   url: string,
@@ -58,10 +62,10 @@ export async function probeRemoteImageDimensions(
     reader.releaseLock(); reader = undefined;
 
     const buffer = Buffer.concat(chunks);
-    const metadata = await sharp(buffer).metadata();
+    const { width, height } = (await sharp(buffer).metadata()).autoOrient;
 
-    if (metadata.width && metadata.height && metadata.width > 0 && metadata.height > 0) {
-      return { width: metadata.width, height: metadata.height };
+    if (width > 0 && height > 0) {
+      return { width, height };
     }
     return null;
   } catch {
@@ -123,12 +127,17 @@ export function embedRowToEmbed(row: typeof schema.embeds.$inferSelect): Embed {
 
 // ─── Embed Resolution ─────────────────────────────────────────────────────
 
+/**
+ * `suppliedEmbeds` are the cards a webhook's message already has: clients
+ * replace a message's embeds with the event's, so the event repeats them.
+ */
 export async function resolveEmbeds(
   messageId: string,
   content: string | null,
   channelId: string,
   isDm: boolean,
   spaceId: string | null,
+  suppliedEmbeds: Embed[] = [],
 ): Promise<void> {
   const urls = extractUrls(content);
   if (urls.length === 0) return;
@@ -249,7 +258,7 @@ export async function resolveEmbeds(
       type: 'embeds_resolved',
       messageId,
       channelId,
-      embeds: resolvedEmbeds,
+      embeds: [...suppliedEmbeds, ...resolvedEmbeds],
     });
   }
 }

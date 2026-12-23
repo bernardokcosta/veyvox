@@ -108,7 +108,7 @@ describe('a member who receives roles without bits', () => {
     ]);
     for (const r of state.roles) expect(r.permissions).toBeUndefined();
     const me = state.members.find(m => m.userId === 'u-me');
-    expect(me && memberNameColor(me, 'u-owner')).toBe('#0000ff');
+    expect(me && memberNameColor(me, { ownerId: 'u-owner' })).toBe('#0000ff');
     expect(state.spacePermissions.get(SPACE_ID)).toBe(SPACE_BITS);
     expect(state.channelPermissions.get(STAFF.id)).toBe(STAFF.myPermissions);
   });

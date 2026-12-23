@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Meter level aktif setelah Anda gabung kanal voice."
+      },
+      "gate": {
+        "label": "Aktivasi suara",
+        "description": "Suara hanya dikirim saat lebih keras dari ambang batas. Seret penanda pada meter untuk mengaturnya.",
+        "thresholdLabel": "Ambang aktivasi suara"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Kontrol Gain Otomatis",
         "description": "Menyesuaikan volume mic otomatis. Dapat menyebabkan ducking voice saat stream."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Saluran suara",
+      "enabled": {
+        "label": "Konfirmasi sebelum bergabung",
+        "description": "Satu klik pada saluran suara akan bertanya sebelum terhubung. Klik dua kali langsung bergabung."
+      },
+      "clickDelay": {
+        "label": "Jeda klik dua kali",
+        "description": "Berapa lama klik pertama menunggu klik kedua sebelum bertanya. Naikkan jika klik dua kali Anda membuka konfirmasi."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video dari orang lain",
+      "normal": {
+        "label": "Normal",
+        "description": "Kamera dan stream yang Anda tonton."
+      },
+      "saver": {
+        "label": "Hemat data",
+        "description": "Kamera dalam kualitas rendah. Stream yang Anda tonton tetap tajam."
+      },
+      "audio": {
+        "label": "Hanya audio",
+        "description": "Tanpa video. Anda mendengar panggilan dan stream yang Anda tonton."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instans",
       "bots": "Bot",
       "developer": "Pengembang",
-      "stickers": "Stiker"
+      "stickers": "Stiker",
+      "android": "Android",
+      "notifications": "Notifikasi"
     },
     "logOut": "Keluar",
     "backToMenu": "Kembali ke menu pengaturan"
@@ -573,5 +606,17 @@
     "deletePackTitle": "Hapus \"{{name}}\"?",
     "deletePackDescription": "Album dihapus. Stiker yang sudah terkirim tetap ada di chat.",
     "deletePackSuccess": "Album dihapus."
+  },
+  "notifications": {
+    "label": "Notifikasi di perangkat ini",
+    "hint": "Pesan langsung, sebutan, panggilan, dan permintaan pertemanan saat Anda tidak melihat Veyvox. Setiap ruang punya pengaturan sendiri.",
+    "unsupported": "Peramban ini tidak dapat menampilkan notifikasi.",
+    "needsHttps": "Notifikasi memerlukan koneksi aman (https).",
+    "homeScreen": "Di iPhone atau iPad, tambahkan dulu Veyvox ke Layar Utama lalu buka dari sana.",
+    "blocked": "Diblokir di peramban Anda. Izinkan notifikasi untuk situs ini di pengaturannya.",
+    "active": "Juga sampai saat Veyvox ditutup.",
+    "disabled": "Hanya saat Veyvox terbuka: server ini mematikan push.",
+    "failed": "Hanya saat Veyvox terbuka: layanan push peramban Anda tidak dapat dihubungi.",
+    "privacy": "Saat Veyvox ditutup, notifikasi lewat layanan pembuat peramban Anda, terenkripsi. Layanan itu melihat kapan notifikasi tiba, bukan isinya."
   }
 }

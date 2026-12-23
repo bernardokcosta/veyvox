@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF-Link kopiert",
     "copiedImageLink": "Bildlink kopiert",
     "uploadExpired": "\"{{content}}\" konnte nicht gesendet werden: Der Upload ist abgelaufen.",
-    "attachmentOnly": "(nur Anhänge)"
+    "attachmentOnly": "(nur Anhänge)",
+    "copiedImage": "Bild kopiert",
+    "copyImageFailed": "Das Bild konnte nicht kopiert werden",
+    "sendExpired": "\"{{content}}\" konnte nicht gesendet werden: Die Nachricht hat zu lange gewartet."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Du hast reagiert",
       "byOne": "{{name}} hat reagiert",
       "byMany": "Reaktionen: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Nicht gesendet"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Du hast keine Berechtigung, den Nachrichtenverlauf dieses Kanals zu sehen",
@@ -106,7 +113,8 @@
       "video": "Video wird vorbereitet… {{percent}} %",
       "sendOriginal": "Original senden",
       "cancel": "Abbrechen"
-    }
+    },
+    "mentionRoles": "Rollen"
   },
   "menu": {
     "saveImage": "Bild speichern",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Bild speichern",
     "copy": "Bild kopieren",
-    "alt": "Bildvorschau"
+    "alt": "Bildvorschau",
+    "more": "Weitere Aktionen"
   },
   "invite": {
     "sentBy": "{{name}} hat eine Einladung geschickt",
@@ -299,6 +308,8 @@
     "jump": "Zur Nachricht springen",
     "unpin": "Lösen",
     "deletedMessage": "Nachricht gelöscht",
-    "attachmentOnly": "Anhang"
+    "attachmentOnly": "Anhang",
+    "system": "{{actor}} hat <message>eine Nachricht</message> angeheftet",
+    "titleUnseen": "Angeheftete Nachrichten, mit neuen"
   }
 }

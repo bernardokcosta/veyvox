@@ -3,7 +3,7 @@ import type { ErrorCode, ErrorDetails } from './errors.js';
 // ─── Constants ──────────────────────────────────────────────────────────────
 
 export const MAX_MESSAGE_LENGTH = 4000;
-/** How many messages one text channel may hold pinned at once. */
+/** How many messages one text channel or DM may hold pinned at once. */
 export const MAX_PINS_PER_CHANNEL = 50;
 
 // ─── User Types ─────────────────────────────────────────────────────────────
@@ -65,6 +65,13 @@ export interface Space {
    * client reads it through `ownerGroupTitle` and `hostKeepsOwnerTitle`.
    */
   ownerTitle: string | null;
+  /**
+   * How the member list, messages and profiles show the owner. Set by the
+   * owner alone and reset on an ownership transfer, like `ownerTitle`. Absent
+   * from instances before the setting; the client reads it through
+   * `ownerDisplayOf`, which falls back to `DEFAULT_OWNER_DISPLAY`.
+   */
+  ownerDisplay?: OwnerDisplay;
   inviteCode: string | null;
   visibility: SpaceVisibility;
   description: string | null;
@@ -78,6 +85,32 @@ export interface Space {
   afkTimeoutSeconds?: number;
   createdAt: number;
 }
+
+/**
+ * The owner group's display settings (docs/systems/spaces.md, "Owner
+ * display"). The owner can hold roles; these say how they are shown next to
+ * them. None of it changes a permission: the owner holds every bit.
+ */
+export interface OwnerDisplay {
+  /** Listed in their own group at the top of the member list; otherwise under their top role, like anyone else. */
+  hoisted: boolean;
+  /** The owner's name colour (`#rrggbb`), or null for the default rose. */
+  color: string | null;
+  /** Whether the owner's colour wins over the colour of their top role. Without a role, the owner's colour applies anyway. */
+  colorOverridesRoles: boolean;
+  /** A crown beside the owner's name in the member list. */
+  crown: boolean;
+  /** Whether any member may mention the owner group (`<@&owner>`); MENTION_EVERYONE holders always may. */
+  mentionable: boolean;
+}
+
+export const DEFAULT_OWNER_DISPLAY: Readonly<OwnerDisplay> = Object.freeze({
+  hoisted: true,
+  color: null,
+  colorOverridesRoles: false,
+  crown: false,
+  mentionable: false,
+});
 
 export interface InvitePreview {
   spaceId: string;
@@ -140,6 +173,20 @@ export interface Role {
   position: number;
   permissions?: string; // BigInt decimal string (bitwise)
   isEveryone?: boolean; // UI hint: true when role.id === space.id
+  /**
+   * Whether any member who can send in a channel may mention the role
+   * (`<@&id>`); without it only MENTION_EVERYONE holders may. Always false on
+   * @everyone, which is mentioned by keyword. Absent from instances before
+   * the setting, where every role mention needs MENTION_EVERYONE.
+   */
+  mentionable?: boolean;
+  /**
+   * Whether the role's holders are listed in their own group in the member
+   * list: a member goes under their highest role that is (`memberGroup`).
+   * Always false on @everyone. Absent from instances before the setting,
+   * where every role groups its holders.
+   */
+  hoisted?: boolean;
   createdAt: number;
   /**
    * A bot's managed role: the bot it was created for when added to the space.
@@ -159,6 +206,57 @@ export interface SpaceFolder {
   position: number;
   spaceIds: string[];
 }
+
+// ─── Direct conversations in the space sidebar ──────────────────────────────
+
+/** The most direct conversations a user can keep in the space sidebar. */
+export const SIDEBAR_DM_LIMIT = 50;
+
+/** Body of `PUT /api/users/@me/sidebar-dms` and its response: DM channel ids, in order. */
+export interface SidebarDmsState {
+  dmChannelIds: string[];
+}
+
+// ─── Web Push (docs/systems/push.md) ───────────────────────────────────────
+
+/** `GET /api/push/config`: the key a browser subscribes with, null while the server's operator turned push off. */
+export interface PushConfigResponse {
+  /** The server's VAPID public key, base64url (uncompressed P-256 point). */
+  publicKey: string | null;
+}
+
+/** Body of `PUT /api/push/subscriptions` (a browser's `PushSubscription` as JSON). */
+export interface PushSubscriptionRequest {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
+/**
+ * What the server pushes, as `push-sw.js` receives it. It carries data, not
+ * sentences: the worker words it in the language chosen in this browser. The
+ * browser keeps one notification per `tag`.
+ */
+export type PushPayload =
+  | {
+      v: 1;
+      kind: 'message';
+      tag: string;
+      /** The message, so an open client's notification and the push do not repeat each other. */
+      id: string;
+      channelId: string;
+      /** Null for a direct message. */
+      spaceId: string | null;
+      authorName: string;
+      /** The channel's name, or a group conversation's; null for a 1-on-1. */
+      channelName: string | null;
+      spaceName: string | null;
+      /** The text without Markdown, cut short; null when there is none. */
+      text: string | null;
+      sticker: boolean;
+    }
+  /** `missed_call` has the tag of the ring it replaces. */
+  | { v: 1; kind: 'incoming_call' | 'missed_call'; tag: string; channelId: string; callerName: string }
+  | { v: 1; kind: 'friend_request'; tag: string; fromName: string };
 
 // ─── Space Layout Types ────────────────────────────────────────────────────
 
@@ -201,6 +299,16 @@ export interface Channel {
   createdAt: number;
   lastMessageId?: string | null;
   myPermissions?: string; // Computed per-user BigInt decimal string
+}
+
+/**
+ * `GET /api/channels/:id/viewers`: the members listed in a space channel's
+ * member list (docs/systems/permissions.md, "Channel viewers"). A text channel lists the members who can see it; a voice
+ * channel those who can see it and join it.
+ */
+export interface ChannelViewersResponse {
+  channelId: string;
+  userIds: string[];
 }
 
 export interface ReadState {
@@ -361,6 +469,7 @@ export function resolveChannelNotificationPolicy(
 export interface Message {
   id: string;
   channelId: string;
+  /** The author's account id, or `webhookAuthorId` for a webhook, which has no account. */
   userId: string;
   replyToId: string | null;
   content: string | null;
@@ -370,9 +479,10 @@ export interface Message {
   /**
    * Space channel messages only, set by the instance hosting the space
    * (`massMentionFields` in `mentions.ts`): the content has `@everyone` or
-   * `@here`, and the role ids it mentions. That instance stores a new mass
-   * mention only from an author holding MENTION_EVERYONE, so a client alerts
-   * on mass mentions from these fields alone. Absent from instances before
+   * `@here`, and the role ids it mentions (`OWNER_MENTION_ID` for the owner
+   * group). That instance stores a new mass mention only from an author
+   * holding MENTION_EVERYONE, or a mention of a role marked mentionable, so a
+   * client alerts on mass mentions from these fields alone. Absent from instances before
    * MENTION_EVERYONE, whose mass mentions therefore never alert.
    */
   mentionEveryone?: boolean;
@@ -380,6 +490,10 @@ export interface Message {
 }
 
 export interface MessageWithUser extends Message {
+  /** Set only on a message an incoming webhook sent. */
+  webhookId?: string;
+  /** The webhook's own name when it sent the message; `user.displayName` is the name the sender chose. */
+  webhookName?: string;
   user: User;
   attachments: Attachment[];
   embeds: Embed[];
@@ -387,6 +501,7 @@ export interface MessageWithUser extends Message {
   replyTo?: MessageWithUser | null;
 }
 
+/** A pin of a text channel or a DM; `channelId` is either id. `createdAt` is when it was pinned. */
 export interface PinnedMessage {
   id: string;
   channelId: string;
@@ -397,7 +512,13 @@ export interface PinnedMessage {
 
 export interface PinWithMessage extends PinnedMessage {
   /** Null when the message row is gone but the pin lingers (deletedMessages sweep it next). */
-  message: MessageWithUser | null;
+  message: MessageWithUser | DmMessageWithUser | null;
+}
+
+/** `GET .../pins`. `seenAt`: the `createdAt` of the newest pin the caller has seen there, null when they never looked. */
+export interface PinsResponse {
+  pins: PinWithMessage[];
+  seenAt: number | null;
 }
 
 // ─── Reaction Types ────────────────────────────────────────────────────────
@@ -436,7 +557,8 @@ export interface Attachment {
 
 // ─── Embed Types ──────────────────────────────────────────────────────────
 
-export type EmbedType = 'generic' | 'video' | 'image' | 'audio' | 'rich';
+/** `webhook` is a card an incoming webhook supplied; the rest are link previews. */
+export type EmbedType = 'generic' | 'video' | 'image' | 'audio' | 'rich' | 'webhook';
 export type EmbedProvider = 'youtube' | 'vimeo' | 'spotify';
 
 export interface Embed {
@@ -454,6 +576,17 @@ export interface Embed {
   height: number | null;
   color: string | null;
   createdAt: number;
+  // Cards of incoming webhooks only.
+  author?: string;
+  footer?: string;
+  thumbnail?: string;
+  fields?: EmbedField[];
+}
+
+export interface EmbedField {
+  name: string;
+  value: string;
+  inline: boolean;
 }
 
 // ─── Active Call Types ───────────────────────────────────────────────────────
@@ -606,17 +739,23 @@ export type ServerEvent =
   | { type: 'soundboard_updated'; spaceId: string }
   | { type: 'soundboard_play'; channelId: string; spaceId: string; sound: import('./soundboard.js').SoundboardSound }
   | { type: 'channel_poke'; message: MessageWithUser }
-  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>; supportsPoke?: boolean; supportsGames?: boolean; unreadCounts?: Record<string, number>; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
+  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>; supportsPoke?: boolean; supportsGames?: boolean; supportsSendKeys?: boolean; unreadCounts?: Record<string, number>; unreadMentionCounts?: Record<string, number>; sidebarDms?: string[]; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
   | { type: 'game_updated'; channelId: string; gameId: string; roomId: string; roomListChanged?: boolean }
   | { type: 'space_games_updated'; spaceId: string }
-  | { type: 'channel_unread_count'; counts: Record<string, number> }
+  // `mentionCounts` lists only the channels whose mention count may have moved.
+  | { type: 'channel_unread_count'; counts: Record<string, number>; mentionCounts?: Record<string, number> }
   | { type: 'message_created'; message: MessageWithUser }
   | { type: 'interaction_created'; interaction: BotInteraction }
   | { type: 'interaction_ephemeral'; reply: EphemeralReply }
   | { type: 'message_updated'; message: MessageWithUser }
   | { type: 'message_deleted'; messageId: string; channelId: string }
-  | { type: 'message_pinned'; channelId: string; messageId: string; pinnedById: string | null }
+  // `channelId` of the pin events is a text channel's or a DM's. The stored
+  // "X pinned a message" row rides in the event, never in a *_message_created:
+  // it is passive (no unread, no sound, no notification).
+  | { type: 'message_pinned'; channelId: string; messageId: string; pinnedById: string | null; createdAt: number; systemMessage: MessageWithUser | DmMessageWithUser }
   | { type: 'message_unpinned'; channelId: string; messageId: string }
+  // The user saw the pins of a conversation in one of their sessions.
+  | { type: 'pins_ack'; channelId: string; seenAt: number }
   | { type: 'typing'; channelId: string; userId: string; username: string }
   | { type: 'presence_update'; userId: string; status: string; activities?: Activity[] }
   | { type: 'voice_state_update'; channelId: string; userId: string; action: 'join' | 'leave'; channelElapsedSeconds?: number }
@@ -670,6 +809,7 @@ export type ServerEvent =
   | { type: 'category_updated'; category: ChannelCategory; spaceId: string }
   | { type: 'category_deleted'; categoryId: string; spaceId: string }
   | { type: 'channel_layout_updated'; spaceId: string; channels: Channel[]; categories: ChannelCategory[] }
+  | { type: 'sidebar_dms_updated'; dmChannelIds: string[] }
   | { type: 'space_layout_updated'; layout: SpaceLayoutItem[]; folders: SpaceFolder[]; updatedAt?: number }
   // One of the user's notification settings on this instance changed (from
   // any of their sessions here). A setting with level null and not muted was
@@ -745,6 +885,8 @@ export interface UpdateChannelRequest {
 
 export interface UpdateSpaceRequest {
   ownerTitle?: string | null;
+  /** Owner only, like `ownerTitle`. Any subset of the fields; `color` null resets to the default. */
+  ownerDisplay?: Partial<OwnerDisplay>;
   name?: string;
   icon?: string;
   banner?: string;
@@ -777,10 +919,18 @@ export interface UpdateMemberRequest {
   nickname?: string | null;
 }
 
+/**
+ * A name the client gives one send, so repeating the request cannot create a
+ * second message (docs/systems/api.md, "Repeating a send"). A UUID fits.
+ */
+export const MESSAGE_CLIENT_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+
 export interface CreateMessageRequest {
   content: string;
   attachments?: string[];
   replyToId?: string;
+  /** See `MESSAGE_CLIENT_ID_PATTERN`. Optional: without it every request is a new message. */
+  clientId?: string;
 }
 
 export interface UpdateMessageRequest {
@@ -830,6 +980,8 @@ export interface CreateDmMessageRequest {
   content?: string;
   attachments?: string[];
   replyToId?: string;
+  /** See `MESSAGE_CLIENT_ID_PATTERN`. Optional: without it every request is a new message. */
+  clientId?: string;
 }
 
 // ─── Space Invite via DM ────────────────────────────────────────────────────
@@ -1290,6 +1442,40 @@ export interface CreateBotTokenRequest {
 
 /** `token` is the only time the secret is shown. */
 export interface CreateBotTokenResponse extends BotTokenSummary {
+  token: string;
+}
+
+/** An incoming webhook as its managers see it: never with its token. */
+export interface ChannelWebhook {
+  id: string;
+  channelId: string;
+  name: string;
+  /** Bare upload filename, or null. */
+  avatar: string | null;
+  createdAt: number;
+  /**
+   * False while messages sent to it are refused: whoever issued its current
+   * URL has left or lost a permission. Resetting the URL takes it over.
+   */
+  active: boolean;
+}
+
+export interface CreateWebhookRequest {
+  /** 1 to `WEBHOOK_NAME_MAX_LENGTH` visible characters on one line, after trim. */
+  name: string;
+  /** Bare filename from an upload of the caller, or null. */
+  avatar?: string | null;
+}
+
+export type UpdateWebhookRequest = Partial<CreateWebhookRequest>;
+
+export interface ChannelWebhooksResponse {
+  webhooks: ChannelWebhook[];
+}
+
+export interface IssuedWebhookResponse {
+  webhook: ChannelWebhook;
+  /** Shown once; never stored in readable form. */
   token: string;
 }
 

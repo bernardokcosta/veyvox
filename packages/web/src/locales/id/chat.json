@@ -4,7 +4,10 @@
     "copiedGifLink": "Tautan GIF disalin",
     "copiedImageLink": "Tautan gambar disalin",
     "uploadExpired": "Tidak dapat mengirim \"{{content}}\" — unggahan kedaluwarsa.",
-    "attachmentOnly": "(hanya lampiran)"
+    "attachmentOnly": "(hanya lampiran)",
+    "copiedImage": "Gambar disalin",
+    "copyImageFailed": "Gambar tidak dapat disalin",
+    "sendExpired": "Tidak dapat mengirim \"{{content}}\": pesan menunggu terlalu lama."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Anda bereaksi",
       "byOne": "{{name}} bereaksi",
       "byMany": "Reaksi: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Tidak terkirim"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Anda tak berizin melihat riwayat pesan di kanal ini",
@@ -106,7 +113,8 @@
       "video": "Menyiapkan video… {{percent}}%",
       "sendOriginal": "Kirim asli",
       "cancel": "Batal"
-    }
+    },
+    "mentionRoles": "Peran"
   },
   "menu": {
     "saveImage": "Simpan Gambar",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Simpan gambar",
     "copy": "Salin gambar",
-    "alt": "Pratinjau gambar"
+    "alt": "Pratinjau gambar",
+    "more": "Tindakan lainnya"
   },
   "invite": {
     "sentBy": "{{name}} mengirim undangan",
@@ -299,6 +308,8 @@
     "jump": "Lompat ke pesan",
     "unpin": "Lepas sematan",
     "deletedMessage": "Pesan dihapus",
-    "attachmentOnly": "Lampiran"
+    "attachmentOnly": "Lampiran",
+    "system": "{{actor}} menyematkan <message>sebuah pesan</message>",
+    "titleUnseen": "Pesan Tersemat, ada yang baru"
   }
 }

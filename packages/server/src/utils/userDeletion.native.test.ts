@@ -22,7 +22,11 @@ describe('native account and owned-bot deletion', () => {
   it('tombstones the stable local id, clears profile bytes and revokes/disconnects its owned bot without HTTP', async () => {
     const token = issueBotToken('bot', null).token;
     const other = sqlite.prepare("SELECT * FROM users WHERE id='other'").get(), fetch = vi.spyOn(globalThis, 'fetch');
+    sqlite.exec("INSERT INTO push_subscriptions (endpoint,user_id,p256dh,auth,created_at,registered_at,expires_at) VALUES ('https://push.example/owner','owner','k','a',1,1,9999999999999),('https://push.example/other','other','k','a',1,1,9999999999999)");
+    sqlite.exec("INSERT INTO dm_channels (id,created_at) VALUES ('dm',1); INSERT INTO sidebar_dms (user_id,dm_channel_id,position) VALUES ('owner','dm',0)");
     const files = tombstoneUser('owner', { purgeContent: false });
+    expect(sqlite.prepare('SELECT user_id FROM push_subscriptions').all()).toEqual([{ user_id: 'other' }]);
+    expect(sqlite.prepare('SELECT * FROM sidebar_dms').all()).toEqual([]);
     await vi.waitFor(() => expect(forceDisconnectUser).toHaveBeenCalledWith('bot'));
     expect(files.sort()).toEqual(['native-avatar.webp', 'native-banner.webp']);
     expect(sqlite.prepare("SELECT id,username,is_deleted,avatar,banner,status FROM users WHERE id='owner'").get()).toEqual({ id: 'owner', username: '!deleted:owner', is_deleted: 1, avatar: null, banner: null, status: 'offline' });

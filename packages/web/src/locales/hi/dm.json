@@ -13,7 +13,8 @@
     "audio": "ऑडियो",
     "files_one": "📎 {{count}} फ़ाइल",
     "files_other": "📎 {{count}} फ़ाइलें",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "आप: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 {{spaceName}} का निमंत्रण भेजा गया",

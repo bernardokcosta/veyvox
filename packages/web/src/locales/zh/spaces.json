@@ -353,7 +353,25 @@
     "unheldLocked": "您只能切换自己拥有的权限，其他权限已锁定。",
     "unheldPermission": "您没有此权限",
     "copyUnheld": "此身份组拥有您没有的权限，因此您无法复制它。",
-    "copyDeleteUnheld": "此身份组拥有您没有的权限，因此您无法复制或删除它。"
+    "copyDeleteUnheld": "此身份组拥有您没有的权限，因此您无法复制或删除它。",
+    "hoisted": "在成员列表中单独显示拥有此身份组的成员",
+    "hoistedHint": "成员会显示在其最高的单独显示身份组下，否则与其他在线成员一起显示。",
+    "mentionable": "允许所有人 @提及此身份组",
+    "mentionableHint": "关闭时，只有拥有“{{permission}}”权限的成员可以提及它。",
+    "owner": {
+      "entryHint": "拥有全部权限。设置拥有者的显示方式。",
+      "title": "拥有者显示",
+      "ownerOnly": "只有拥有者可以更改拥有者的显示方式。",
+      "rolesNote": "拥有者拥有全部权限。分配给拥有者的身份组只改变其显示方式。",
+      "colorLabel": "名称颜色",
+      "colorDefault": "默认",
+      "display": "显示",
+      "hoisted": "在成员列表顶部单独显示拥有者分组",
+      "colorOverrides": "即使拥有者有身份组，也使用此颜色",
+      "crown": "在成员列表中的拥有者名称旁显示皇冠",
+      "mentionable": "允许所有人 @提及拥有者",
+      "saved": "拥有者显示已保存"
+    }
   },
   "memberRoles": {
     "title": "编辑 {{name}} 的身份组",
@@ -387,7 +405,8 @@
       "moveMembers": "移动成员",
       "stream": "视频推流",
       "disconnectMembers": "断开成员连接",
-      "mentionEveryone": "提及 @everyone、@here 和身份组"
+      "mentionEveryone": "提及 @everyone、@here 和身份组",
+      "manageWebhooks": "管理 Webhook"
     },
     "tristate": {
       "deny": "拒绝",
@@ -414,7 +433,17 @@
     "removeUnheldShort": "只有拥有这些权限的人才能移除它",
     "aboveYouRole": "此身份组与您的最高身份组同级或更高。您可以查看其权限覆盖，但无法更改或移除。",
     "aboveYouMember": "此成员与您同级或更高。您可以查看其权限覆盖，但无法更改或移除。",
-    "aboveYouShort": "与您的最高身份组同级或更高"
+    "aboveYouShort": "与您的最高身份组同级或更高",
+    "categorySync": {
+      "synced": "已与 <strong>{{name}}</strong> 同步：此频道遵循该分类的权限。",
+      "notSynced": "未与 <strong>{{name}}</strong> 同步：此频道有自己的权限设置。",
+      "syncNow": "立即同步",
+      "syncing": "正在同步…",
+      "saveFirst": "请先保存或放弃您的更改。",
+      "confirmTitle": "与 {{name}} 同步？",
+      "confirmDescription": "此频道自己的权限设置将被移除，并重新遵循 <strong>{{name}}</strong>。该分类允许的人可能会看到此频道。",
+      "confirm": "同步"
+    }
   },
   "sidebar": {
     "directMessages": "私信列表",
@@ -433,7 +462,8 @@
       "created": "文件夹已创建",
       "moved": "已移动到文件夹",
       "removed": "已从文件夹中移出",
-      "ungrouped": "已解散文件夹"
+      "ungrouped": "已解散文件夹",
+      "voiceActive": "此文件夹中有人在语音频道"
     },
     "space": {
       "inviteCopied": "邀请链接已复制到剪贴板",
@@ -449,8 +479,11 @@
       },
       "left": "已退出空间",
       "leaveFailed": "退出空间失败",
-      "unreadMessages_other": "{{count}} 条未读消息",
-      "unreadMessagesOver99": "超过 99 条未读消息"
+      "voiceActive": "有人在语音频道",
+      "voiceHeading_other": "语音频道中 — {{count}}",
+      "voiceMore_other": "语音频道中还有 {{count}} 人",
+      "voiceLoading": "加载中…",
+      "unreadMentions": "未读提及：{{n}}"
     },
     "dmList": {
       "newDm": "新建私信",
@@ -482,7 +515,12 @@
       "permissionMuted": "已静音（无发言权限）"
     },
     "dmUnreadMessages_other": "{{count}} 条未读私信",
-    "dmUnreadMessagesOver99": "超过 99 条未读私信"
+    "dmUnreadMessagesOver99": "超过 99 条未读私信",
+    "friendRequests": "好友请求：{{n}}",
+    "keptDms": {
+      "keep": "保留在侧边栏",
+      "remove": "从侧边栏移除"
+    }
   },
   "channels": {
     "resizeHandle": "调整频道列表大小",
@@ -619,5 +657,18 @@
     "empty": "此空间还没有贴纸专辑。",
     "create": "创建空间专辑",
     "add": "添加贴纸"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "允许其他应用在此频道发送消息。每个 Webhook 都有一个私密地址，接受 Discord 和 Slack 格式的数据。",
+    "name": "Webhook 名称",
+    "create": "创建 Webhook",
+    "secret": "请立即复制这些地址。它们只显示一次，持有任一地址的人都可以在此发送消息。",
+    "discord": "Discord 地址",
+    "slack": "Slack 地址",
+    "rotate": "重置地址",
+    "remove": "删除 Webhook",
+    "revoke": "{{name}} 的现有地址将立即失效。已发送的消息会保留。",
+    "inactive": "未在发送：创建其地址的人已无法在此发送消息。重置地址即可重新使用。"
   }
 }

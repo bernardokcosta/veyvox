@@ -17,11 +17,15 @@ import {
 } from '@veyvox/shared';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { userWrittenMessages } from '../db/userWrittenMessages.js';
-import { addsMassMention, hasMassMention, massMentionFields } from '@veyvox/shared/src/mentions.js';
+import { massMentionFields } from '@veyvox/shared/src/mentions.js';
+import { massMentionRefused } from '../utils/massMentionGate.js';
 import { deleteAttachmentFiles } from '../utils/fileCleanup.js';
 import { sendError } from '../utils/httpErrors.js';
+import { pushSpaceMessage } from '../push/triggers.js';
+import { checkSendKey, recordSendKey } from '../utils/messageSendKeys.js';
 import { parseHistoryPage, selectHistoryPage, markHistoryPageHonoured } from '../utils/messagePaging.js';
 import { fetchEmbedsForMessages, resolveEmbeds, reResolveEmbeds, embedRowToEmbed } from '../utils/embedResolver.js';
+import { accountAuthor, loadMessageAuthors, type MessageAuthor } from '../utils/messageAuthors.js';
 
 /**
  * Fetch reactions for a set of message IDs.
@@ -75,8 +79,9 @@ export function fetchReactionsForMessages(messageIds: string[]): Map<string, Rea
  * Confining the target to the message's own channel puts the reply preview under
  * exactly the VIEW_CHANNEL gate that already guards the message carrying it.
  *
- * Returns a map from reply-target id to its hydration. Embeds and reactions are
- * left empty because reply previews do not render them.
+ * Returns a map from reply-target id to its hydration. Reactions are left empty
+ * because reply previews do not render them, and embeds too, except for a
+ * webhook's message without text, whose preview is its card.
  */
 export function fetchReplyToMessages(
   channelId: string,
@@ -98,12 +103,7 @@ export function fetchReplyToMessages(
     ))
     .all();
 
-  // Fetch users for reply messages
-  const replyUserIds = [...new Set(replyMessages.map(m => m.userId))];
-  const replyUsers = replyUserIds.length > 0
-    ? db.select().from(schema.users).where(inArray(schema.users.id, replyUserIds)).all()
-    : [];
-  const replyUserMap = new Map(replyUsers.map(u => [u.id, u]));
+  const authors = loadMessageAuthors(replyMessages);
 
   // Fetch attachments for reply messages
   const replyMsgIds = replyMessages.map(m => m.id);
@@ -119,19 +119,18 @@ export function fetchReplyToMessages(
 
   const map = new Map<string, MessageWithUser>();
   for (const rm of replyMessages) {
-    const user = replyUserMap.get(rm.userId);
-    if (!user) continue;
+    const author = authors.get(rm.id);
+    if (!author) continue;
     const atts = replyAttMap.get(rm.id) ?? [];
     map.set(rm.id, {
       id: rm.id,
       channelId: rm.channelId,
-      userId: rm.userId,
+      ...author.identity,
       replyToId: rm.replyToId,
       content: rm.content,
       type: rm.type,
       editedAt: rm.editedAt,
       createdAt: rm.createdAt,
-      user: sanitizeUser(user),
       attachments: atts.map(a => ({
         id: a.id,
         messageId: a.messageId ?? rm.id,
@@ -146,7 +145,7 @@ export function fetchReplyToMessages(
         playable: a.playable ?? null,
         createdAt: a.createdAt,
       })),
-      embeds: [],
+      embeds: rm.content === null ? author.webhook?.embeds ?? [] : [],
       reactions: [],
       replyTo: null,
     });
@@ -182,16 +181,22 @@ export function isReplyTargetInChannel(channelId: string, replyToId: string): bo
  * A system message is written by this instance and records names people
  * chose (a poke records its target's name), so its text is never a mention:
  * a member whose nickname is `@everyone` must not reach every member by
- * being poked. Only messages members wrote carry the stamps.
+ * being poked. A webhook's message carries the role mentions decided when it
+ * was delivered and never `@everyone`, whatever its text says (webhooks.md).
+ * Only messages members wrote are stamped from their text.
  */
-export function storedMassMentionFields(message: { type: 'user' | 'system'; content: string | null }): { mentionEveryone: boolean; mentionRoleIds: string[] } {
+function storedMassMentionFields(
+  message: { type: 'user' | 'system'; content: string | null },
+  webhook: MessageAuthor['webhook'],
+): { mentionEveryone: boolean; mentionRoleIds: string[] } {
   if (message.type === 'system') return { mentionEveryone: false, mentionRoleIds: [] };
+  if (webhook) return { mentionEveryone: false, mentionRoleIds: webhook.mentionRoleIds };
   return massMentionFields(message.content);
 }
 
 export function buildMessageWithUser(
   message: typeof schema.messages.$inferSelect,
-  user: typeof schema.users.$inferSelect,
+  author: MessageAuthor,
   attachmentRows: (typeof schema.attachments.$inferSelect)[],
   reactions: Reaction[] = [],
   replyTo: MessageWithUser | null = null,
@@ -200,14 +205,13 @@ export function buildMessageWithUser(
   return {
     id: message.id,
     channelId: message.channelId,
-    userId: message.userId,
+    ...author.identity,
     replyToId: message.replyToId,
     content: message.content,
     type: message.type,
     editedAt: message.editedAt,
     createdAt: message.createdAt,
-    ...storedMassMentionFields(message),
-    user: sanitizeUser(user),
+    ...storedMassMentionFields(message, author.webhook),
     attachments: attachmentRows.map(a => ({
       id: a.id,
       messageId: a.messageId ?? message.id,
@@ -222,7 +226,7 @@ export function buildMessageWithUser(
       playable: a.playable ?? null,
       createdAt: a.createdAt,
     })),
-    embeds: embedRows.map(e => embedRowToEmbed(e)),
+    embeds: [...(author.webhook?.embeds ?? []), ...embedRows.map(e => embedRowToEmbed(e))],
     reactions,
     replyTo,
   };
@@ -243,9 +247,7 @@ export function hydrateChannelMessages(
   if (messageRows.length === 0) return [];
   const db = getDb();
 
-  const userIds = [...new Set(messageRows.map(m => m.userId))];
-  const users = db.select().from(schema.users).where(inArray(schema.users.id, userIds)).all();
-  const userMap = new Map(users.map(u => [u.id, u]));
+  const authors = loadMessageAuthors(messageRows);
 
   const messageIds = messageRows.map(m => m.id);
   const allAttachments = db.select()
@@ -265,11 +267,11 @@ export function hydrateChannelMessages(
 
   return messageRows
     .map(m => {
-      const user = userMap.get(m.userId);
-      if (!user) return null;
+      const author = authors.get(m.id);
+      if (!author) return null;
       const reactions = reactionsMap.get(m.id) ?? [];
       const replyTo = m.replyToId ? (replyToMap.get(m.replyToId) ?? null) : null;
-      return buildMessageWithUser(m, user, attachmentMap.get(m.id) ?? [], reactions, replyTo, embedMap.get(m.id) ?? []);
+      return buildMessageWithUser(m, author, attachmentMap.get(m.id) ?? [], reactions, replyTo, embedMap.get(m.id) ?? []);
     })
     .filter((m): m is MessageWithUser => m !== null);
 }
@@ -327,6 +329,16 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 403, 'missing_permission', { permission: 'SEND_MESSAGES' });
     }
 
+    // Before the attachment checks and the rate limit: a repeated send names
+    // attachments its first request linked, and creates nothing.
+    const sendKey = checkSendKey(request.userId, id, request.body.clientId);
+    if (sendKey.state === 'invalid') return sendError(reply, 400, 'validation_failed');
+    if (sendKey.state === 'sent') {
+      const stored = getDb().select().from(schema.messages).where(eq(schema.messages.id, sendKey.messageId)).all();
+      const [sent] = hydrateChannelMessages(id, stored);
+      return sent ? reply.code(200).send(sent) : sendError(reply, 404, 'message_not_found');
+    }
+
     if (attachmentIds && attachmentIds.length > 0 &&
         !hasPermission(request.userId, spaceId, PermissionBits.ATTACH_FILES, id)) {
       return sendError(reply, 403, 'missing_permission', { permission: 'ATTACH_FILES' });
@@ -344,8 +356,9 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
     }
 
     // @everyone, @here and role mentions alert many people; only MENTION_EVERYONE
-    // may send them (permissions.md, "Mass mentions").
-    if (hasMassMention(content) && !hasPermission(request.userId, spaceId, PermissionBits.MENTION_EVERYONE, id)) {
+    // may send them, apart from roles the space made mentionable
+    // (permissions.md, "Mass mentions").
+    if (massMentionRefused(request.userId, spaceId, id, content)) {
       return sendError(reply, 403, 'missing_permission', { permission: 'MENTION_EVERYONE' });
     }
 
@@ -394,6 +407,7 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
             .run();
         }
       }
+      recordSendKey(tx, { userId: request.userId, clientId: sendKey.clientId, channelId: id, messageId, createdAt: now });
     });
 
     const user = db.select().from(schema.users).where(eq(schema.users.id, request.userId)).get();
@@ -419,13 +433,14 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
       replyTo = replyToMap.get(message.replyToId) ?? null;
     }
 
-    const messageWithUser = buildMessageWithUser(message, user, attachmentRows, [], replyTo);
+    const messageWithUser = buildMessageWithUser(message, accountAuthor(user), attachmentRows, [], replyTo);
 
     // Broadcast via WebSocket
     connectionManager.sendToChannel(spaceId, id, {
       type: 'message_created',
       message: messageWithUser,
     });
+    pushSpaceMessage(spaceId, id, messageWithUser);
 
     // Resolve embeds asynchronously after responding
     setImmediate(() => {
@@ -467,8 +482,7 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
 
     // An edit that adds a mass mention needs the same permission as sending
     // one. Keeping the ones the message already has does not.
-    const mentionSpaceId = getChannelSpaceId(message.channelId);
-    if (addsMassMention(message.content, content) && (!mentionSpaceId || !hasPermission(request.userId, mentionSpaceId, PermissionBits.MENTION_EVERYONE, message.channelId))) {
+    if (massMentionRefused(request.userId, getChannelSpaceId(message.channelId), message.channelId, content, message.content)) {
       return sendError(reply, 403, 'missing_permission', { permission: 'MENTION_EVERYONE' });
     }
 
@@ -483,7 +497,7 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 500, 'internal_error');
     }
 
-    const user = db.select().from(schema.users).where(eq(schema.users.id, message.userId)).get();
+    const user = db.select().from(schema.users).where(eq(schema.users.id, request.userId)).get();
     if (!user) {
       return sendError(reply, 500, 'internal_error');
     }
@@ -505,7 +519,7 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
       replyTo = replyToMap.get(updatedMessage.replyToId) ?? null;
     }
 
-    const messageWithUser = buildMessageWithUser(updatedMessage, user, attachmentRows, reactions, replyTo, []);
+    const messageWithUser = buildMessageWithUser(updatedMessage, accountAuthor(user), attachmentRows, reactions, replyTo, []);
 
     // Broadcast edit (with empty embeds — new ones arrive via embeds_resolved).
     // The audience is the channel, not the space: the payload carries the full

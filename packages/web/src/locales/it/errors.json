@@ -207,7 +207,7 @@
   "layout_arrays_required": "Il layout deve includere sia canali sia categorie.",
   "message_empty": "Un messaggio richiede del testo o un allegato.",
   "pin_not_found": "Quel messaggio non è fissato",
-  "pin_limit_reached": "Questo canale ha già {{max}} messaggi fissati",
+  "pin_limit_reached": "Qui ci sono già {{max}} messaggi fissati",
   "message_edit_not_author": "Puoi modificare solo i tuoi messaggi.",
   "message_delete_forbidden": "Non puoi eliminare questo messaggio.",
   "poke_target_no_access": "Quel membro non può vedere questo canale, quindi non può essere stuzzicato qui.",
@@ -262,5 +262,13 @@
   "game_already_installed": "Questo gioco è già installato.",
   "game_room_not_found": "Questa stanza di gioco non esiste più.",
   "game_voice_required": "Connettiti a questo canale vocale prima di unirti a un gioco.",
-  "game_update_failed": "Impossibile aggiornare il gioco. Riprova."
+  "game_update_failed": "Impossibile aggiornare il gioco. Riprova.",
+  "channel_not_in_category": "Questo canale non è in nessuna categoria.",
+  "everyone_role_not_mentionable": "Il ruolo @everyone si menziona con @everyone e non può essere reso menzionabile.",
+  "everyone_role_not_hoistable": "Il ruolo @everyone comprende tutti i membri e non può essere mostrato come gruppo separato.",
+  "space_owner_display_invalid": "Queste impostazioni di visualizzazione del proprietario non sono valide: ogni interruttore è attivo o disattivo e il colore è un valore #rrggbb.",
+  "game_crashed": "Il gioco si è interrotto in modo imprevisto. Avviane un altro tra poco.",
+  "game_manifest_changed": "Il gioco è cambiato mentre lo controllavi. Ricontrollalo.",
+  "webhook_limit_reached": "Un canale può avere al massimo {{max}} webhook.",
+  "push_disabled": "Le notifiche push sono disattivate su questo server."
 }

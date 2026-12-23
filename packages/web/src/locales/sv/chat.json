@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF-länk kopierad",
     "copiedImageLink": "Bildlänk kopierad",
     "uploadExpired": "Kunde inte skicka \"{{content}}\" — uppladdningen gick ut.",
-    "attachmentOnly": "(endast bilaga)"
+    "attachmentOnly": "(endast bilaga)",
+    "copiedImage": "Bilden har kopierats",
+    "copyImageFailed": "Det gick inte att kopiera bilden",
+    "sendExpired": "Det gick inte att skicka ”{{content}}”: det väntade för länge."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Du reagerade",
       "byOne": "{{name}} reagerade",
       "byMany": "Reaktioner: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Inte skickat"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Du har inte behörighet att visa meddelandehistorik i denna kanal",
@@ -106,7 +113,8 @@
       "video": "Förbereder video… {{percent}} %",
       "sendOriginal": "Skicka originalet",
       "cancel": "Avbryt"
-    }
+    },
+    "mentionRoles": "Roller"
   },
   "menu": {
     "saveImage": "Spara bild",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Spara bild",
     "copy": "Kopiera bild",
-    "alt": "Bildförhandsvisning"
+    "alt": "Bildförhandsvisning",
+    "more": "Fler åtgärder"
   },
   "invite": {
     "sentBy": "Inbjudan från {{name}}",
@@ -299,6 +308,8 @@
     "jump": "Hoppa till meddelande",
     "unpin": "Lossa",
     "deletedMessage": "Meddelande borttaget",
-    "attachmentOnly": "Bilaga"
+    "attachmentOnly": "Bilaga",
+    "system": "{{actor}} fäste <message>ett meddelande</message>",
+    "titleUnseen": "Fästa meddelanden, med nya"
   }
 }

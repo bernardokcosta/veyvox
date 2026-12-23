@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera kullanılamıyor",
     "cameraPermissionRevoked": "Kamera izni geri alındı",
     "cameraDisconnected": "Kameranın bağlantısı kesildi",
-    "joinedOtherSession": "Ses bağlantısı kesildi — başka bir oturumdan katıldın"
+    "joinedOtherSession": "Ses bağlantısı kesildi — başka bir oturumdan katıldın",
+    "outputDisconnectedDefault": "Hoparlörün bağlantısı kesildi — sistem varsayılanına geçildi"
   },
   "juno": {
     "pizza": {
@@ -363,7 +364,9 @@
       "encoderImplementation": "Kodlayıcı uygulaması",
       "qpDelta": "QP toplamı farkı",
       "nackDelta": "NACK farkı",
-      "pliDelta": "PLI farkı"
+      "pliDelta": "PLI farkı",
+      "acceleration": "Hızlandırma",
+      "encodeTime": "Kare başına kodlama süresi"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -372,7 +375,25 @@
       "screenAudio": "Ekran sesi",
       "unknown": "Bilinmiyor"
     },
-    "remoteParticipant": "Uzak"
+    "remoteParticipant": "Uzak",
+    "acceleration": {
+      "hardware": "Donanım",
+      "software": "Yazılım",
+      "unknown": "Bilinmiyor"
+    },
+    "limitation": {
+      "cpu": "İşlemci sınırlıyor",
+      "bandwidth": "Bant genişliği sınırlıyor",
+      "other": "Kalite sınırlı"
+    },
+    "recorder": {
+      "title": "İstatistik kaydı",
+      "hint": "Bu panel kapalıyken bile ekran paylaşımlarının kalitesini en fazla bir saat kaydeder. Ad veya adres saklanmaz.",
+      "start": "Kaydı başlat",
+      "stop": "Durdur ({{time}})",
+      "copy": "JSON’u kopyala",
+      "copyFailed": "Kayıt kopyalanamadı"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -488,7 +509,14 @@
     "watch": "Yayını izle",
     "watchShort": "İzle",
     "mute": "Yayının sesini kapat",
-    "isStreaming": "{{name}} yayın yapıyor"
+    "isStreaming": "{{name}} yayın yapıyor",
+    "watchersLabel_one": "Yayınınızı {{count}} kişi izliyor",
+    "watchersLabel_other": "Yayınınızı {{count}} kişi izliyor",
+    "watchersHeading_one": "İzleyenler — {{count}}",
+    "watchersHeading_other": "İzleyenler — {{count}}",
+    "watchersTitle": "Kimler izliyor",
+    "watchersEmpty": "Henüz kimse izlemiyor",
+    "audioOnly": "Yalnızca ses: video kapalı"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Yayıncının ağı kararsız",
@@ -616,5 +644,31 @@
   },
   "callOngoing": "Arama sürüyor",
   "rejoinCall": "Aramaya dön",
-  "callWaiting": "Diğer kişi bekleniyor · {{remaining}} içinde bitiyor"
+  "callWaiting": "Diğer kişi bekleniyor · {{remaining}} içinde bitiyor",
+  "ownView": {
+    "title": "Görünümüm",
+    "localOnly": "Bu değişikliği yalnızca sen görürsün. Diğerleri seni görmeye devam eder.",
+    "hideTile": "Kutumu gizle",
+    "hideScreen": "Ekran paylaşımı kutumu gizle",
+    "remember": "Bir dahaki sefer için hatırla",
+    "notSharing": "Ekranını paylaşmıyorsun"
+  },
+  "layout": {
+    "title": "Arama düzeni",
+    "grid": "Izgara",
+    "stage": "Sahne",
+    "stageSide": "Sahne, şerit sağda",
+    "moveToStage": "Büyük göster",
+    "moveToStrip": "Şeride taşı",
+    "emptyStage": "Büyük göstermek için bir kutuyu buraya sürükle",
+    "backToStage": "Sahne görünümüne dön",
+    "returnToStageHint": "Sahne görünümüne dönmek için tıkla"
+  },
+  "joinConfirm": {
+    "title": "{{channel}} kanalına katılınsın mı?",
+    "description": "Bu ses kanalına bağlanacaksın.",
+    "leaveCurrentChannel": "Şu anki ses kanalından ayrılıp buna bağlanacaksın.",
+    "leaveCall": "Şu anki aramandan ayrılıp bu ses kanalına bağlanacaksın.",
+    "confirm": "Katıl"
+  }
 }

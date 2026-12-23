@@ -2,6 +2,7 @@ import React, { useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../stores/uiStore';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 
 interface ModalProps {
@@ -36,6 +37,8 @@ function ModalSurface({ onClose, title, children, maxWidth = 'max-w-md', size, m
   const { t } = useTranslation('common');
   const isMobile = useUIStore((s) => s.isMobile);
   const closeLabel = size === 'settings' ? t('chrome.closeSettings') : t('actions.close');
+
+  useBackLayer(true, onClose);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') {

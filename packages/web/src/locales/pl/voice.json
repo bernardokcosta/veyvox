@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera niedostępna",
     "cameraPermissionRevoked": "Cofnięto pozwolenie na kamerę",
     "cameraDisconnected": "Odłączono kamerę",
-    "joinedOtherSession": "Rozłączono głos — dołączono z innej sesji"
+    "joinedOtherSession": "Rozłączono głos — dołączono z innej sesji",
+    "outputDisconnectedDefault": "Odłączono głośnik — przełączono na domyślny systemowy"
   },
   "juno": {
     "pizza": {
@@ -369,7 +370,9 @@
       "encoderImplementation": "Implementacja kodera",
       "qpDelta": "Delta sumy QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Akceleracja",
+      "encodeTime": "Czas kodowania klatki"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -378,7 +381,25 @@
       "screenAudio": "Dźwięk ekranu",
       "unknown": "Nieznane"
     },
-    "remoteParticipant": "Zdalny"
+    "remoteParticipant": "Zdalny",
+    "acceleration": {
+      "hardware": "Sprzętowa",
+      "software": "Programowa",
+      "unknown": "Nieznana"
+    },
+    "limitation": {
+      "cpu": "Ograniczone przez procesor",
+      "bandwidth": "Ograniczone przez przepustowość",
+      "other": "Jakość ograniczona"
+    },
+    "recorder": {
+      "title": "Rejestrowanie statystyk",
+      "hint": "Rejestruje jakość udostępniania ekranu przez maksymalnie godzinę, także po zamknięciu tego panelu. Nie zapisuje nazw ani adresów.",
+      "start": "Rozpocznij rejestrowanie",
+      "stop": "Zatrzymaj ({{time}})",
+      "copy": "Kopiuj JSON",
+      "copyFailed": "Nie udało się skopiować zapisu"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -494,7 +515,18 @@
     "watch": "Oglądaj stream",
     "watchShort": "Oglądaj",
     "mute": "Wycisz stream",
-    "isStreaming": "{{name}} streamuje"
+    "isStreaming": "{{name}} streamuje",
+    "watchersLabel_one": "{{count}} osoba ogląda Twoją transmisję",
+    "watchersLabel_many": "{{count}} osób ogląda Twoją transmisję",
+    "watchersLabel_other": "{{count}} osoby oglądają Twoją transmisję",
+    "watchersLabel_few": "{{count}} osoby oglądają Twoją transmisję",
+    "watchersHeading_one": "Oglądają — {{count}}",
+    "watchersHeading_many": "Oglądają — {{count}}",
+    "watchersHeading_other": "Oglądają — {{count}}",
+    "watchersHeading_few": "Oglądają — {{count}}",
+    "watchersTitle": "Kto ogląda",
+    "watchersEmpty": "Nikt jeszcze nie ogląda",
+    "audioOnly": "Tylko dźwięk: wideo jest wyłączone"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Sieć streamującego jest niestabilna",
@@ -626,5 +658,31 @@
   },
   "callOngoing": "Trwa połączenie",
   "rejoinCall": "Wróć do połączenia",
-  "callWaiting": "Oczekiwanie na drugą stronę · koniec za {{remaining}}"
+  "callWaiting": "Oczekiwanie na drugą stronę · koniec za {{remaining}}",
+  "ownView": {
+    "title": "Mój widok",
+    "localOnly": "Tylko ty widzisz tę zmianę. Inni nadal cię widzą.",
+    "hideTile": "Ukryj mój kafelek",
+    "hideScreen": "Ukryj kafelek mojego udostępniania ekranu",
+    "remember": "Zapamiętaj na następny raz",
+    "notSharing": "Nie udostępniasz ekranu"
+  },
+  "layout": {
+    "title": "Układ rozmowy",
+    "grid": "Siatka",
+    "stage": "Scena",
+    "stageSide": "Scena, pasek po prawej",
+    "moveToStage": "Pokaż w dużym rozmiarze",
+    "moveToStrip": "Przenieś na pasek",
+    "emptyStage": "Przeciągnij tu kafelek, aby pokazać go w dużym rozmiarze",
+    "backToStage": "Wróć do widoku sceny",
+    "returnToStageHint": "Kliknij, aby wrócić do widoku sceny"
+  },
+  "joinConfirm": {
+    "title": "Dołączyć do {{channel}}?",
+    "description": "Połączysz się z tym kanałem głosowym.",
+    "leaveCurrentChannel": "Opuścisz obecny kanał głosowy i połączysz się z tym.",
+    "leaveCall": "Opuścisz obecną rozmowę i połączysz się z tym kanałem głosowym.",
+    "confirm": "Dołącz"
+  }
 }

@@ -72,7 +72,7 @@ The open target is resolved when the channel opens, from a snapshot of `readStat
 2. Otherwise, with a read state: if the loaded page reaches the read message (`pageReachesReadPosition`: the page starts at or before it, or there is nothing older), the first unread message is the first row after it, in display order, that the viewer did not write (`firstUnreadMessageId`, comparing native account IDs). If the page does not reach it, `loadMessagesAround(lastReadId)` loads the window around the read message and the first unread message is found there; a window that stops short of the newest message pages forward as the user reads (see "Detached windows"). If the read message is gone or the load fails, the channel opens at the newest message.
 3. No read state, or nothing unread: the newest message.
 
-The first unread row is held 64 px (`UNREAD_ROW_OFFSET_PX`) below the viewport top, with a divider above it (`UnreadDivider`: a pastel rose rule and a "New" pill, `role="separator"` named `chat:list.unread.divider`; when the first unread message also starts a new day, the date sits inside the same rule instead of a second divider, and the separator is named `chat:list.unread.dividerWithDate`, which interpolates the date). The workbench `dev-message-list.html` renders these states. If everything unread fits on screen the view is at the bottom anyway, so the anchor becomes the bottom: the list keeps following and the channel is marked read. The divider is a snapshot for the visit; acking does not move it, Mark Unread on a message of the open channel moves it to the first unread message after that one.
+The first unread row (never the user's own message, nor a passive system row: a poke or a pin notice) is held 64 px (`UNREAD_ROW_OFFSET_PX`) below the viewport top, with a divider above it (`UnreadDivider`: a pastel rose rule and a "New" pill, `role="separator"` named `chat:list.unread.divider`; when the first unread message also starts a new day, the date sits inside the same rule instead of a second divider, and the separator is named `chat:list.unread.dividerWithDate`, which interpolates the date). The workbench `dev-message-list.html` renders these states. If everything unread fits on screen the view is at the bottom anyway, so the anchor becomes the bottom: the list keeps following and the channel is marked read. The divider is a snapshot for the visit; acking does not move it, Mark Unread on a message of the open channel moves it to the first unread message after that one.
 
 Read state, message IDs and history queries belong to the selected server/native session. No peer-origin lookup or alternate credential source participates.
 
@@ -104,7 +104,7 @@ Every jump goes through one function, `jumpToMessage(messageId)` in `MessageList
 
 - **Search results**: `MainContent` passes `jumpToMessageId`; an effect takes each request once (`handledJumpRequestRef`, so a parent that re-renders before clearing it, or passes a new `onJumpHandled` each render, does not start the load again), calls `onJumpHandled` and jumps.
 - **Reply previews**: `MessageList` provides `MessageJumpContext`; `Message.tsx` renders the preview as a `<button>` that calls it with `message.replyTo.id`. Outside a list (no context) the preview is inert. The preview holds no interactive content of its own: mentions in it render through `InlineMessageText` as `MentionBadge` with `interactive={false}` (same look, plain text, no profile click), so a click anywhere on the preview jumps.
-- **Pinned messages**: the header pin button opens `PinnedMessagesPopover` (text channels only; the board preloads on channel open for the count badge), whose rows jump the same way through `MainContent`'s `jumpToMessageId`. Pinning itself needs `MANAGE_MESSAGES` and is offered in the message hover bar (a pin ahead of the bookmark, highlighted in the accent colour while pinned) and in the context menu; the popover's unpin buttons take the pinner or `MANAGE_MESSAGES`. See api.md, "Pins".
+- **Pinned messages**: the header pin button (`PinsButton`, in the desktop and phone headers of text channels and DMs) opens `PinnedMessagesPopover`; the board preloads on open for the count badge and the unseen dot. Its rows jump the same way through `jumpToMessageId` of `MainContent` or `MobileChatScreen`. The "X pinned a message" row (`PinnedSystemRow`) jumps through `MessageJumpContext`. Pinning itself needs `MANAGE_MESSAGES` in a channel and membership in a DM, and is offered in the message hover bar (a pin ahead of the bookmark, highlighted in the accent colour while pinned) and in the context menu; the popover's unpin buttons take the pinner or `MANAGE_MESSAGES`, and any member in a DM; on touch layouts they are always visible. See api.md, "Pins".
 
 Order of work:
 
@@ -142,7 +142,21 @@ A jump that ends without scrolling takes the anchor from the layout (`deriveAnch
 
 ## Reconnects and refresh readies
 
-The WebSocket `ready` handler clears the native channel message cache and force-reloads the open channel only on the first `ready` of a socket, which may follow a gap in which messages were missed. A later `ready` on the same socket is a state refresh and leaves the message cache/open view alone (`useWebSocket.ts`, `readyDelivered` in `connect`). After a real reconnect the open view keeps its anchor through the rows-changed path above. Events from a replaced socket/session are discarded.
+The WebSocket `ready` handler clears the native channel message cache, with the messages held for detached windows, and force-reloads the open channel only on the first `ready` of a socket, which may follow a gap in which messages were missed. A later `ready` on the same socket is a state refresh and leaves the message cache/open view alone (`useWebSocket.ts`, `readyDelivered` in `connect`). After a real reconnect the open view keeps its anchor through the rows-changed path above. Events from a replaced socket/session are discarded.
+
+## Cache cap
+
+A channel's cache holds 200 messages; a live message past that drops the oldest row. `cappedCache` then sets `hasMore` for a fully loaded channel, so the dropped rows page back in instead of the list showing the start of the channel. An older page is applied only when the cache still starts at the message it was asked for: a cache trimmed or replaced meanwhile would get a gap, so the page is dropped and the next scroll asks again.
+
+## What re-renders a row
+
+`Message` is memoized, and a list can hold 200 of them, so a row subscribes to its own answers and never to a whole collection. A presence change, an upload's progress, another channel's permissions or somebody else's message re-renders no row (`Message.renders.test.tsx` counts them):
+
+- The author's nickname and name colour are read as plain values (`useRosterIdentity`, over the indexed roster of `rosterMember`).
+- Permissions, the edited row and a dead DM thread are selected for the row's own channel or id.
+- Upload state belongs to `PendingFailureRow` and the attachment tiles, which only a message still being sent has.
+- `useCanonicalUserView` keeps the profile object already rendered when an equal one is stored.
+- `useToday` re-renders the rows at midnight, since nothing else would turn "Today" into "Yesterday".
 
 ## Embed renderer contract
 

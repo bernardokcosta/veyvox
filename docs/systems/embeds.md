@@ -19,7 +19,7 @@ Source files:
 ## Type Definitions
 
 ```typescript
-type EmbedType = 'generic' | 'video' | 'image' | 'audio' | 'rich';
+type EmbedType = 'generic' | 'video' | 'image' | 'audio' | 'rich' | 'webhook';
 type EmbedProvider = 'youtube' | 'vimeo' | 'spotify';
 
 interface Embed {
@@ -35,12 +35,18 @@ interface Embed {
   embedUrl: string | null;   // iframe-safe embed URL
   width: number | null;      // Image/thumbnail pixel width
   height: number | null;     // Image/thumbnail pixel height
-  color: string | null;      // Reserved, always null currently
+  color: string | null;      // '#rrggbb' of a webhook's card, else null
   createdAt: number;         // Epoch ms
+  author?: string;           // These four on a webhook's card only
+  footer?: string;
+  thumbnail?: string;
+  fields?: { name: string; value: string; inline: boolean }[];
 }
 ```
 
 DB schema: see `embeds` table in [database.md](database.md). Constraint: exactly one of `messageId`/`dmMessageId` is set.
+
+**Webhook cards.** An embed of type `webhook` is supplied by an incoming webhook ([webhooks.md](webhooks.md)), not resolved from a link. It is stored in `webhook_messages.embeds`, never in `embeds`, and comes before the message's link previews. The pipeline below does not touch it: the server fetches none of its URLs. `resolveEmbeds` takes the cards of the message and repeats them in `embeds_resolved`, since clients replace the whole list.
 
 ---
 
@@ -355,7 +361,7 @@ Used for direct image URLs where dimensions are unknown (not provided by OG tags
    including when the server ignores Range and emits one oversized chunk, then
    cancels/releases the reader. The 3s controller covers headers and body; rejected
    responses are canceled too.
-5. **Dimension extraction** — passes buffer to `sharp(buffer).metadata()`, returns `{width, height}` if both are positive integers
+5. **Dimension extraction** — passes buffer to `sharp(buffer).metadata()`, returns the oriented `autoOrient` `{width, height}` (EXIF `Orientation` applied, as the browser renders it) if both are positive integers. A JPEG whose EXIF block runs past 32KB has no frame header in the buffer, so the probe returns `null` and the image renders unsized
 
 ### Headers
 
@@ -444,6 +450,7 @@ EmbedRenderer
   |-- 'image'   -> ImageEmbed
   |-- 'audio'   -> inline <audio> element
   |-- 'rich'    -> RichEmbed
+  |-- 'webhook' -> WebhookEmbed
   |-- 'generic' -> GenericEmbed (default)
 ```
 
@@ -496,10 +503,13 @@ Height determination via `getIframeHeight()`:
 - Shows linked title (if present) + native `<audio>` element with `controls`, `preload="metadata"`
 - Max width 400px, left border accent
 
+### WebhookEmbed
+A card up to 520px wide with the sender's colour on its left edge: author, title (a link when it has a URL), description, fields (three columns on desktop when inline, one on phones), image, footer, and a thumbnail at the right. Description and field values are markdown.
+
 ### Common Styling
 
 All embed cards share:
-- `max-w-[400px]` constraint
+- `max-w-[400px]` constraint (`WebhookEmbed` 520px)
 - `mt-2` top margin (spacing from message content)
 - `bg-surface-channel` background (matte surface tier)
 - `rounded-[4px]` or `rounded-lg` corners

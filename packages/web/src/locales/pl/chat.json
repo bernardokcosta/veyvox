@@ -4,7 +4,10 @@
     "copiedGifLink": "Skopiowano link GIF",
     "copiedImageLink": "Skopiowano link obrazu",
     "uploadExpired": "Nie udało się wysłać „{{content}}” — wygasło przesyłanie.",
-    "attachmentOnly": "(tylko załącznik)"
+    "attachmentOnly": "(tylko załącznik)",
+    "copiedImage": "Skopiowano obraz",
+    "copyImageFailed": "Nie udało się skopiować obrazu",
+    "sendExpired": "Nie udało się wysłać „{{content}}”: wiadomość czekała zbyt długo."
   },
   "message": {
     "edit": {
@@ -37,7 +40,11 @@
       "bySelf": "Twoja reakcja",
       "byOne": "Reakcja od {{name}}",
       "byMany": "Reakcje: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Nie wysłano"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Nie masz uprawnień do przeglądania historii wiadomości na tym kanale",
@@ -112,7 +119,8 @@
       "video": "Przygotowywanie wideo… {{percent}}%",
       "sendOriginal": "Wyślij oryginał",
       "cancel": "Anuluj"
-    }
+    },
+    "mentionRoles": "Role"
   },
   "menu": {
     "saveImage": "Zapisz obraz",
@@ -154,7 +162,8 @@
   "preview": {
     "save": "Zapisz obraz",
     "copy": "Kopiuj obraz",
-    "alt": "Podgląd obrazu"
+    "alt": "Podgląd obrazu",
+    "more": "Więcej działań"
   },
   "invite": {
     "sentBy": "{{name}} wysłał zaproszenie",
@@ -317,6 +326,8 @@
     "jump": "Przejdź do wiadomości",
     "unpin": "Odepnij",
     "deletedMessage": "Wiadomość usunięta",
-    "attachmentOnly": "Załącznik"
+    "attachmentOnly": "Załącznik",
+    "system": "{{actor}} przypina <message>wiadomość</message>",
+    "titleUnseen": "Przypięte wiadomości, są nowe"
   }
 }

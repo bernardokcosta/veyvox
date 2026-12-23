@@ -6,6 +6,7 @@ import { generateSnowflake } from '../utils/snowflake.js';
 import { connectionManager } from '../ws/handler.js';
 import { exchangeFriendPresence } from '../ws/presence.js';
 import type { Friend, FriendRequest, SendFriendRequest, UpdateFriendRequest, DiscoverUser } from '@veyvox/shared';
+import { pushFriendRequest } from '../push/triggers.js';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { sendError } from '../utils/httpErrors.js';
 
@@ -45,6 +46,7 @@ async function handleLocalFriendRequest(
   const receivedPayload: FriendRequest = { id, fromId: request.userId, toId: targetUser.id, status: 'pending', createdAt: now, user: sanitizeUser(sender) };
   const sentPayload: FriendRequest = { ...receivedPayload, user: sanitizeUser(targetUser) };
   connectionManager.sendToUser(targetUser.id, { type: 'friend_request_received', request: receivedPayload });
+  pushFriendRequest(targetUser.id, sender);
   connectionManager.sendToUser(request.userId, { type: 'friend_request_sent', request: sentPayload });
   return reply.code(201).send({ success: true, requestId: id });
 }

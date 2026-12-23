@@ -6,6 +6,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { ScreenShareSettingsPopover } from './ScreenShareSettingsPopover';
+import { OwnViewControl } from './OwnViewControl';
 import { SoundboardButton } from './SoundboardButton';
 import { GamesButton } from '../games/GamesButton';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
@@ -16,6 +17,7 @@ import { VideoOnlyToggle } from './VideoOnlyToggle';
 const btnBase = 'w-10 h-10 flex items-center justify-center rounded-full transition-colors';
 const btnDefault = `${btnBase} bg-surface-channel text-txt-secondary hover:bg-surface-elevated hover:text-txt-primary`;
 const btnActive = (color: string) => `${btnBase} bg-${color}/20 text-${color} hover:bg-${color}/30`;
+const btnActivePrimary = `${btnBase} bg-accent-primary/20 text-accent-primary hover:bg-accent-primary/30`;
 const btnGreen = `${btnBase} bg-surface-channel text-status-online hover:bg-surface-elevated`;
 
 /**
@@ -51,15 +53,19 @@ export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed
   // popover (quality controls + the red stop action).
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const shareBtnRef = useRef<HTMLButtonElement>(null);
+  const [ownViewMenuOpen, setOwnViewMenuOpen] = useState(false);
 
-  // An open share menu pins the bar: the popover hangs off it, so letting the
-  // idle timer pull it away would take the menu with it.
-  const fullscreenVisibility = revealed || shareMenuOpen
+  // An open menu pins the bar: the popover hangs off it, so letting the idle
+  // timer pull it away would take the menu with it. Docked, the menu is
+  // portalled out of the hovered voice panel, so moving the pointer onto it
+  // would otherwise fade the bar underneath.
+  const menuOpen = shareMenuOpen || ownViewMenuOpen;
+  const fullscreenVisibility = revealed || menuOpen
     ? 'opacity-100'
     : VOICE_CHROME_IDLE;
   const containerClassName = voiceFullscreen
     ? `pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 flex items-end justify-center pb-6 transition-opacity duration-300 ease-out ${fullscreenVisibility}`
-    : 'absolute bottom-6 left-1/2 -translate-x-1/2 z-20 opacity-0 translate-y-4 group-hover/voice:opacity-100 group-hover/voice:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0 transition-all duration-300 ease-out';
+    : `pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center px-2 ${menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'} group-hover/voice:opacity-100 group-hover/voice:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0 transition-all duration-300 ease-out`;
 
   const handleMute = React.useCallback(() => {
     handleMuteAction(isSpaceMuted, isSpaceDeafened);
@@ -98,7 +104,10 @@ export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && voiceFullscreen) {
+      // One Escape closes one layer: a layer above the call (the image
+      // preview, a menu) that took the key marks it handled, and the call
+      // leaves fullscreen only on the next press.
+      if (e.key === 'Escape' && voiceFullscreen && !e.defaultPrevented) {
         useUIStore.getState().setVoiceFullscreen(false);
       }
     };
@@ -112,7 +121,8 @@ export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed
       className={containerClassName}
       {...(voiceFullscreen ? { [VOICE_CHROME_ATTR]: '' } : {})}
     >
-      <div className="pointer-events-auto flex items-center gap-1.5 rounded-full px-3 py-2 glass-bubble">
+      {/* The chat panel and the member list take their width from the call: the bar wraps when it no longer fits. */}
+      <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 rounded-[28px] px-3 py-2 glass-bubble">
         {/* Mute */}
         <button
           onClick={handleMute}
@@ -217,6 +227,12 @@ export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed
         </button>
 
         <VideoOnlyToggle ref={videoFilterRef} className={`${btnBase} hover:bg-interactive-hover`} />
+
+        <OwnViewControl
+          className={btnDefault}
+          activeClassName={btnActivePrimary}
+          onMenuOpenChange={setOwnViewMenuOpen}
+        />
 
         {/* Fullscreen Toggle */}
         <button

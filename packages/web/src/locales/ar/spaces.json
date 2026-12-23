@@ -358,7 +358,25 @@
     "unheldLocked": "يمكنك تبديل الأذونات التي تملكها فقط. الباقي مقفل.",
     "unheldPermission": "لا تملك هذا الإذن",
     "copyUnheld": "يمتلك هذا الدور أذونات لا تملكها، فلا يمكنك نسخه.",
-    "copyDeleteUnheld": "يمتلك هذا الدور أذونات لا تملكها، فلا يمكنك نسخه أو حذفه."
+    "copyDeleteUnheld": "يمتلك هذا الدور أذونات لا تملكها، فلا يمكنك نسخه أو حذفه.",
+    "hoisted": "عرض أعضاء هذا الدور منفصلين في قائمة الأعضاء",
+    "hoistedHint": "يُدرج الأعضاء تحت أعلى دور لهم يُعرض منفصلاً، أو مع كل المتصلين.",
+    "mentionable": "السماح لأي شخص بذكر هذا الدور عبر @",
+    "mentionableHint": "بدون ذلك، لا يمكن ذكره إلا للأعضاء الذين لديهم «{{permission}}».",
+    "owner": {
+      "entryHint": "لديه كل الصلاحيات. اختر كيفية عرض المالك.",
+      "title": "عرض المالك",
+      "ownerOnly": "يمكن للمالك وحده تغيير طريقة عرضه.",
+      "rolesNote": "لدى المالك كل الصلاحيات. الأدوار الممنوحة له تغيّر طريقة عرضه فقط.",
+      "colorLabel": "لون الاسم",
+      "colorDefault": "افتراضي",
+      "display": "العرض",
+      "hoisted": "عرض المالك في مجموعة خاصة أعلى قائمة الأعضاء",
+      "colorOverrides": "استخدام هذا اللون حتى عندما تكون للمالك أدوار",
+      "crown": "عرض تاج بجانب اسم المالك في قائمة الأعضاء",
+      "mentionable": "السماح لأي شخص بذكر المالك عبر @",
+      "saved": "تم حفظ عرض المالك"
+    }
   },
   "memberRoles": {
     "title": "تعديل أدوار {{name}}",
@@ -392,7 +410,8 @@
       "moveMembers": "نقل الأعضاء",
       "stream": "بث",
       "disconnectMembers": "فصل الأعضاء",
-      "mentionEveryone": "ذكر @everyone و@here والأدوار"
+      "mentionEveryone": "ذكر @everyone و@here والأدوار",
+      "manageWebhooks": "إدارة الويب هوك"
     },
     "tristate": {
       "deny": "رفض",
@@ -429,7 +448,17 @@
     "removeUnheldShort": "فقط من يملك هذه الأذونات يمكنه إزالته",
     "aboveYouRole": "هذا الدور على مستوى أعلى دور لك أو فوقه. يمكنك عرض تجاوزه لكن لا تغييره أو إزالته.",
     "aboveYouMember": "هذا العضو على مستواك أو فوقك. يمكنك عرض تجاوزه لكن لا تغييره أو إزالته.",
-    "aboveYouShort": "على مستوى أعلى دور لك أو فوقه"
+    "aboveYouShort": "على مستوى أعلى دور لك أو فوقه",
+    "categorySync": {
+      "synced": "متزامنة مع <strong>{{name}}</strong>: تتبع هذه القناة أذونات الفئة.",
+      "notSynced": "غير متزامنة مع <strong>{{name}}</strong>: لهذه القناة أذونات خاصة بها.",
+      "syncNow": "مزامنة الآن",
+      "syncing": "جارٍ المزامنة…",
+      "saveFirst": "احفظ تغييراتك أو تجاهلها أولاً.",
+      "confirmTitle": "المزامنة مع {{name}}؟",
+      "confirmDescription": "ستُزال أذونات هذه القناة الخاصة وستتبع <strong>{{name}}</strong> من جديد. قد يتمكن من تسمح لهم الفئة من رؤية القناة.",
+      "confirm": "مزامنة"
+    }
   },
   "sidebar": {
     "directMessages": "الرسائل المباشرة",
@@ -458,7 +487,8 @@
       "created": "أُنشئ المجلد",
       "moved": "نُقل إلى مجلد",
       "removed": "أُزيل من مجلد",
-      "ungrouped": "فُك تجميع المجلد"
+      "ungrouped": "فُك تجميع المجلد",
+      "voiceActive": "يوجد أشخاص في الصوت في هذا المجلد"
     },
     "space": {
       "inviteCopied": "نُسخ رابط الدعوة إلى الحافظة",
@@ -474,13 +504,21 @@
       },
       "left": "غادرت المساحة",
       "leaveFailed": "تعذّرت مغادرة المساحة",
-      "unreadMessages_zero": "لا رسائل غير مقروءة ({{count}})",
-      "unreadMessages_one": "رسالة غير مقروءة {{count}}",
-      "unreadMessages_two": "رسالتان غير مقروءتين ({{count}})",
-      "unreadMessages_few": "{{count}} رسائل غير مقروءة",
-      "unreadMessages_many": "{{count}} رسالة غير مقروءة",
-      "unreadMessages_other": "{{count}} رسالة غير مقروءة",
-      "unreadMessagesOver99": "أكثر من 99 رسالة غير مقروءة"
+      "voiceActive": "يوجد أشخاص في الصوت",
+      "voiceHeading_one": "في الصوت — {{count}}",
+      "voiceHeading_many": "في الصوت — {{count}}",
+      "voiceHeading_other": "في الصوت — {{count}}",
+      "voiceHeading_few": "في الصوت — {{count}}",
+      "voiceHeading_zero": "في الصوت — {{count}}",
+      "voiceHeading_two": "في الصوت — {{count}}",
+      "voiceMore_one": "{{count}} شخص آخر في الصوت",
+      "voiceMore_many": "{{count}} شخصًا آخر في الصوت",
+      "voiceMore_other": "{{count}} شخص آخر في الصوت",
+      "voiceMore_few": "{{count}} أشخاص آخرين في الصوت",
+      "voiceMore_zero": "{{count}} أشخاص آخرين في الصوت",
+      "voiceMore_two": "{{count}} شخصان آخران في الصوت",
+      "voiceLoading": "جارٍ التحميل…",
+      "unreadMentions": "إشارات غير مقروءة: {{n}}"
     },
     "dmList": {
       "newDm": "رسالة مباشرة جديدة",
@@ -517,7 +555,12 @@
     "dmUnreadMessages_few": "{{count}} رسائل مباشرة غير مقروءة",
     "dmUnreadMessages_many": "{{count}} رسالة مباشرة غير مقروءة",
     "dmUnreadMessages_other": "{{count}} رسالة مباشرة غير مقروءة",
-    "dmUnreadMessagesOver99": "أكثر من 99 رسالة مباشرة غير مقروءة"
+    "dmUnreadMessagesOver99": "أكثر من 99 رسالة مباشرة غير مقروءة",
+    "friendRequests": "طلبات الصداقة: {{n}}",
+    "keptDms": {
+      "keep": "إبقاء في الشريط الجانبي",
+      "remove": "إزالة من الشريط الجانبي"
+    }
   },
   "channels": {
     "resizeHandle": "تغيير حجم قائمة القنوات",
@@ -674,5 +717,18 @@
     "empty": "لا يوجد ألبوم ملصقات لهذه المساحة بعد.",
     "create": "إنشاء ألبوم المساحة",
     "add": "إضافة ملصق"
+  },
+  "webhooks": {
+    "title": "الويب هوك",
+    "description": "اسمح لتطبيقات أخرى بالنشر في هذه القناة. لكل ويب هوك رابط خاص يقبل بيانات Discord وSlack.",
+    "name": "اسم الويب هوك",
+    "create": "إنشاء ويب هوك",
+    "secret": "انسخ الروابط الآن. تُعرض مرة واحدة فقط، ومن معه أحدها يمكنه النشر هنا.",
+    "discord": "رابط Discord",
+    "slack": "رابط Slack",
+    "rotate": "إعادة تعيين الروابط",
+    "remove": "حذف الويب هوك",
+    "revoke": "ستتوقف روابط {{name}} الحالية عن العمل فورًا. تبقى الرسائل المرسلة سابقًا.",
+    "inactive": "لا ينشر: من أنشأ روابطه لم يعد يستطيع النشر هنا. أعد تعيين الروابط لاستخدامه من جديد."
   }
 }

@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
     acquireAudioSession: vi.fn(() => vi.fn()),
     releaseInputStream: vi.fn(), resumeContext: vi.fn(),
     setVoiceProcessing: vi.fn(), setRnnoiseEnabled: vi.fn(),
-    setInputDevice: vi.fn(), setInputVolume: vi.fn(),
+    setInputDevice: vi.fn(), setInputVolume: vi.fn(), setVoiceGate: vi.fn(),
     onResumed: vi.fn(() => vi.fn()), onInputTrackEnded: vi.fn(() => vi.fn()),
     getStreamGeneration: () => 1, getFreshTrack: () => null,
     playSound: vi.fn(),
@@ -40,7 +40,7 @@ vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => moc
 vi.mock('../audio/SpeakingDetector', () => ({
   SpeakingDetector: { getInstance: () => ({ clear: vi.fn(), syncTracks: vi.fn() }) },
 }));
-vi.mock('./useWebSocket', () => ({ wsSend: vi.fn() }));
+vi.mock('./useWebSocket', () => ({ wsSend: vi.fn(), getWsConnected: () => true }));
 vi.mock('../utils/voice', () => ({ broadcastVoiceStatus: vi.fn(), clearSpaceVoiceForDmCall: vi.fn() }));
 vi.mock('../utils/hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('../stores/spaceStore', () => ({

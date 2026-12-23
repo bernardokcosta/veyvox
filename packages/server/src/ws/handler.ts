@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { WebSocket } from 'ws';
 import { verifyJwt } from '../utils/auth.js';
 import { consumeWsEvent, wsEventRateLimitError } from '../utils/rateLimits.js';
+import { recordWsEvent } from '../utils/metrics.js';
 import { getDb, schema } from '../db/index.js';
 import { generateSnowflake } from '../utils/snowflake.js';
 import { dmSystemContent } from '../utils/dmSystemMessages.js';
@@ -37,7 +38,10 @@ import { type ChosenUserStatus } from '@veyvox/shared';
 import { presenceUpdateFor, projectActivityPlayback, snapshotActivities } from './presenceEvent.js';
 import { isGroupConversation } from '../utils/dmConversation.js';
 import { memberRolesView, rolesForViewer } from '../utils/permissionDataView.js';
-import { canCountUnread, readyUnreadCounts, unreadCountFollowUp } from './channelUnreadCounts.js';
+import { ownerDisplayView } from '../utils/ownerDisplay.js';
+import { readSidebarDms } from '../utils/sidebarDms.js';
+import { pushMissedCall } from '../push/triggers.js';
+import { canCountUnread, readyMentionCounts, readyUnreadCounts, unreadCountFollowUp } from './channelUnreadCounts.js';
 import { userWrittenMessages } from '../db/userWrittenMessages.js';
 import { isBotTokenString, isRetiredLegacyBotJwt, verifyBotToken } from '../utils/botTokens.js';
 import { botActivityAsLive, parseStoredBotActivity } from '../utils/botActivity.js';
@@ -794,6 +798,7 @@ class ConnectionManager {
     // 'cancelled' when the caller hung up a ringing call, 'ended' when an
     // active call ran down, 'missed' when a ringing call got no answer.
     this.writeDmCallHistory(dmChannelId, outcome ?? (kind === 'dm_call_rejected' ? 'rejected' : meta.state === 'active' ? 'ended' : 'missed'));
+    if (kind === 'dm_call_ended' && meta.state === 'ringing') pushMissedCall(dmChannelId, meta.callerId, meta.declinedUserIds);
     const participants = Array.from(room.participants);
     // The caller of a ringing call holds no seat but owns the voice binding,
     // unless they have since joined some other room.
@@ -1419,7 +1424,10 @@ export function buildReadyPayload(userId: string): {
   spaceVoiceStates: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted: boolean }>;
   supportsPoke: boolean;
   supportsGames: boolean;
+  supportsSendKeys: boolean;
   unreadCounts: Record<string, number>;
+  unreadMentionCounts: Record<string, number>;
+  sidebarDms: string[];
   readStates: ReadState[];
   activeCalls: ActiveCallInfo[];
   userActivities: Record<string, Activity[]>;
@@ -1615,6 +1623,7 @@ export function buildReadyPayload(userId: string): {
         avatarColor: (spaceRow.avatarColor as Space['avatarColor']) ?? null,
         ownerId: spaceRow.ownerId,
         ownerTitle: spaceRow.ownerTitle,
+        ownerDisplay: ownerDisplayView(spaceRow),
         inviteCode: spaceRow.inviteCode,
         visibility: (spaceRow.visibility ?? 'private') as SpaceWithChannelsAndMembers['visibility'],
         description: spaceRow.description ?? null,
@@ -1792,13 +1801,10 @@ export function buildReadyPayload(userId: string): {
     for (const friend of friendRows) collectUserActivities(friend);
   }
 
-  const unreadCounts = readyUnreadCounts(
-    userId,
-    countableChannelIds,
-    dmChannels.map(dm => dm.id),
-    new Map(readStateRows.map(rs => [rs.channelId, rs.lastReadMessageId])),
-  );
-  return { supportsGames: true, supportsPoke: true, unreadCounts, user, spaces, dmChannels, folders, spaceLayout, layoutUpdatedAt, voiceStates, voiceChannelElapsedSeconds, voiceUserStates, spaceVoiceStates, readStates, activeCalls, userActivities };
+  const cursors = new Map(readStateRows.map(rs => [rs.channelId, rs.lastReadMessageId]));
+  const unreadCounts = readyUnreadCounts(userId, countableChannelIds, dmChannels.map(dm => dm.id), cursors);
+  const unreadMentionCounts = readyMentionCounts(userId, countableChannelIds, unreadCounts, cursors);
+  return { supportsGames: true, supportsPoke: true, supportsSendKeys: true, unreadCounts, unreadMentionCounts, sidebarDms: readSidebarDms(userId), user, spaces, dmChannels, folders, spaceLayout, layoutUpdatedAt, voiceStates, voiceChannelElapsedSeconds, voiceUserStates, spaceVoiceStates, readStates, activeCalls, userActivities };
 }
 
 export async function registerWebSocket(app: FastifyInstance): Promise<void> {
@@ -1933,6 +1939,8 @@ export async function registerWebSocket(app: FastifyInstance): Promise<void> {
         }
         return;
       }
+
+      recordWsEvent(parsed.type);
 
       // Fast-path heartbeat — never reaches business logic
       if (parsed.type === 'ping') {

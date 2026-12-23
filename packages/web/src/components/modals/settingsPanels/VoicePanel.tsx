@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { useVoiceStore } from '../../../stores/voiceStore';
+import {
+  useVoiceStore,
+  VOICE_JOIN_CLICK_DELAY_MIN_MS,
+  VOICE_JOIN_CLICK_DELAY_MAX_MS,
+} from '../../../stores/voiceStore';
 import { useUIStore } from '../../../stores/uiStore';
+import { RECEIVE_VIDEO_MODES } from '../../../utils/receiveVideoMode';
 import { useFormatters } from '../../../i18n/formatters';
 import { Toggle } from '../../ui/Toggle';
 import { VideoSection } from './VideoSection';
@@ -20,11 +25,20 @@ export function VoicePanel() {
   const setSoundEffectVolume = useVoiceStore((s) => s.setSoundEffectVolume);
   const messageSoundAllChannels = useVoiceStore((s) => s.messageSoundAllChannels);
   const setMessageSoundAllChannels = useVoiceStore((s) => s.setMessageSoundAllChannels);
+  const receiveVideoMode = useVoiceStore((s) => s.receiveVideoMode);
+  const setReceiveVideoMode = useVoiceStore((s) => s.setReceiveVideoMode);
   const pipEnabled = useVoiceStore((s) => s.pipEnabled);
   const setPipEnabled = useVoiceStore((s) => s.setPipEnabled);
+  const voiceJoinConfirmEnabled = useVoiceStore((s) => s.voiceJoinConfirmEnabled);
+  const setVoiceJoinConfirmEnabled = useVoiceStore((s) => s.setVoiceJoinConfirmEnabled);
+  const voiceJoinClickDelayMs = useVoiceStore((s) => s.voiceJoinClickDelayMs);
+  const setVoiceJoinClickDelayMs = useVoiceStore((s) => s.setVoiceJoinClickDelayMs);
+  const clickDelayFill = ((voiceJoinClickDelayMs - VOICE_JOIN_CLICK_DELAY_MIN_MS)
+    / (VOICE_JOIN_CLICK_DELAY_MAX_MS - VOICE_JOIN_CLICK_DELAY_MIN_MS)) * 100;
   // The floating window is mounted only by the desktop layout (AppLayout), and
   // the mobile Voice settings screen renders this same panel, so the setting is
-  // offered only where it has an effect.
+  // offered only where it has an effect. The same holds for the join
+  // confirmation: mobile always opens its own join sheet on tap.
   const isMobile = useUIStore((s) => s.isMobile);
 
   return (
@@ -89,7 +103,79 @@ export function VoicePanel() {
         </div>
       )}
 
+      {!isMobile && (
+        <div>
+          <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
+            {t('settings:voice.joinConfirm.sectionTitle')}
+          </div>
+          <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+            <div className="flex items-center justify-between py-2">
+              <div className="flex-1 mr-4">
+                <div className="text-sm text-txt-primary">{t('settings:voice.joinConfirm.enabled.label')}</div>
+                <div className="text-xs text-txt-tertiary">{t('settings:voice.joinConfirm.enabled.description')}</div>
+              </div>
+              <Toggle
+                enabled={voiceJoinConfirmEnabled}
+                onChange={setVoiceJoinConfirmEnabled}
+                ariaLabel={t('settings:voice.joinConfirm.enabled.label')}
+              />
+            </div>
+            <div className={`py-2 transition-opacity ${voiceJoinConfirmEnabled ? '' : 'opacity-50'}`}>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="voice-join-click-delay" className="text-sm text-txt-primary">
+                  {t('settings:voice.joinConfirm.clickDelay.label')}
+                </label>
+                <div className="text-xs text-txt-tertiary tabular-nums">{f.formatMilliseconds(voiceJoinClickDelayMs)}</div>
+              </div>
+              <div className="text-xs text-txt-tertiary mb-2">{t('settings:voice.joinConfirm.clickDelay.description')}</div>
+              <input
+                id="voice-join-click-delay"
+                type="range"
+                min={VOICE_JOIN_CLICK_DELAY_MIN_MS}
+                max={VOICE_JOIN_CLICK_DELAY_MAX_MS}
+                step={50}
+                value={voiceJoinClickDelayMs}
+                disabled={!voiceJoinConfirmEnabled}
+                onChange={(e) => setVoiceJoinClickDelayMs(Number(e.target.value))}
+                className="w-full h-1.5 rounded-full appearance-none cursor-pointer disabled:cursor-not-allowed bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md"
+                style={{
+                  background: `linear-gradient(to right, rgb(var(--accent-primary)) 0%, rgb(var(--accent-primary)) ${clickDelayFill}%, rgb(var(--interactive-muted)) ${clickDelayFill}%, rgb(var(--interactive-muted)) 100%)`,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <VideoSection />
+
+      <div>
+        <div id="receive-video-title" className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
+          {t('settings:voice.receiveVideo.sectionTitle')}
+        </div>
+        <div role="radiogroup" aria-labelledby="receive-video-title" className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+          {RECEIVE_VIDEO_MODES.map((mode) => (
+            <label key={mode} className="flex items-start gap-3 py-2 cursor-pointer">
+              <input
+                type="radio"
+                name="receiveVideoMode"
+                value={mode}
+                checked={receiveVideoMode === mode}
+                onChange={() => setReceiveVideoMode(mode)}
+                aria-describedby={`receive-video-${mode}`}
+                aria-label={t(`settings:voice.receiveVideo.${mode}.label`)}
+                className="mt-0.5 accent-accent-primary"
+              />
+              <span className="flex-1">
+                <span className="block text-sm text-txt-primary">{t(`settings:voice.receiveVideo.${mode}.label`)}</span>
+                <span id={`receive-video-${mode}`} className="block text-xs text-txt-tertiary">
+                  {t(`settings:voice.receiveVideo.${mode}.description`)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
 
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">

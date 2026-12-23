@@ -60,7 +60,8 @@ and after the pass.
 | 12 | ATTACH_FILES | Upload files |
 | 13 | READ_MESSAGE_HISTORY | View message history |
 | 14 | ADD_REACTIONS | Add emoji reactions |
-| 15 | MENTION_EVERYONE | Send `@everyone`, `@here` and role mentions (see "Mass mentions") |
+| 15 | MENTION_EVERYONE | Send `@everyone`, `@here` and mentions of any role; roles marked mentionable need no bit (see "Mass mentions") |
+| 16 | MANAGE_WEBHOOKS | See, create, change, reset and delete a channel's webhooks ([webhooks.md](webhooks.md)) |
 | 20 | CONNECT | Join voice channels |
 | 21 | SPEAK | Transmit audio |
 | 22 | MUTE_MEMBERS | Space-mute others |
@@ -69,13 +70,22 @@ and after the pass.
 | 25 | STREAM | Screen share |
 | 26 | DISCONNECT_MEMBERS | Disconnect from voice |
 
-**Default @everyone:** VIEW_CHANNEL, SEND_MESSAGES, CREATE_INVITE, CONNECT, SPEAK, ATTACH_FILES, READ_MESSAGE_HISTORY, ADD_REACTIONS, STREAM. MENTION_EVERYONE is not a default: it is granted per role.
+**Default @everyone:** VIEW_CHANNEL, SEND_MESSAGES, CREATE_INVITE, CONNECT, SPEAK, ATTACH_FILES, READ_MESSAGE_HISTORY, ADD_REACTIONS, STREAM. MENTION_EVERYONE and MANAGE_WEBHOOKS are not defaults: they are granted per role.
 
 ---
 
 ## Resolution Algorithm
 
 `computePermissions(userId, spaceId, channelId?)` → bigint
+
+The algorithm is one pure function, `resolvePermissions` in
+`server/src/utils/permissionResolution.ts`, over the facts it needs (owner,
+instance admin, membership, the user's role assignments with their bits, the
+@everyone bits, the category's and the channel's override rows indexed by
+`indexOverrides`). `computePermissions` (`utils/permissions.ts`) reads those
+facts for one user; `computeChannelViewers` reads them for every member of a
+space at once ("Channel viewers"). An assignment whose role row is gone adds
+no bits but its overrides still apply, as before the split.
 
 ### Step 1: Owner/Admin Check
 - Space owner OR instance admin (`isAdmin === 1`) → return ALL_PERMISSIONS
@@ -125,6 +135,71 @@ if channelOverride:  base = (base & ~deny) | allow
 
 ---
 
+## Channel viewers
+
+A space's member list shows, for the focused channel, only the members who
+can reach it (`MemberSidebar`, `MobileMembersScreen`), and the mention picker
+of a channel offers only them (`useChannelMentionCandidates`):
+
+| Channel type | Bits required (`channelViewerRequirement`) |
+|---|---|
+| text | `VIEW_CHANNEL` |
+| voice | `VIEW_CHANNEL` and `CONNECT` |
+
+The owner, instance admins and `ADMINISTRATOR` holders always qualify (they
+hold every bit). With no channel of the space focused, the list shows every
+member.
+
+**Server.** `GET /api/channels/:id/viewers` (api.md, "Channels") answers the
+ids from `computeChannelViewers(channelId)` in `utils/permissions.ts`. It reads
+the space's members (with their `isAdmin`), role assignments, @everyone bits
+and the channel's and its category's overrides once, then resolves each
+member with `resolvePermissions`, so its answer is the per-member
+`computePermissions` answer by construction, apart from the AFK channel's
+SPEAK mask, which `computePermissions` alone applies and no listing bit reads
+(`routes/channels.viewers.test.ts` holds it to that). Measured on a desktop
+CPU (Ryzen 9 3900X), local requests: about 3 µs per member, 15 ms of
+resolution for 5,000 members (calling `computePermissions` per member took
+4.5 s), a 37 KB answer; a whole request for 5,000 members about 17 ms, against
+316 ms and 3.3 MB for `GET /api/spaces/:id` of the same space. Not measured on
+a Raspberry Pi.
+
+Only a member who can see the channel is answered: the list says who else
+can, which no outsider needs, and it carries no role bits or override rows, so
+"Who receives role and override data" is unchanged.
+
+**Client.** `stores/channelViewersStore.ts` holds one list per channel id;
+`hooks/useChannelViewers.ts` fetches it when it is missing or stale and
+narrows the loaded roster to it. While a channel's first list is on its way the
+list of the channel focused before it in the same space stays on screen;
+with none, the member list shows its skeleton (after the usual delay).
+Presence changes need no fetch: the roster is narrowed again on every change.
+
+A list turns stale, and is fetched again while it is on screen, on:
+
+| Event | Lists invalidated |
+|---|---|
+| `channel_updated` (override change, rename, category move by PATCH) | that channel |
+| `category_updated` (a category override change) | the space's |
+| `channel_layout_updated` (a channel moved to another category, a category deleted) | the space's |
+| `space_access_changed` (roles, a member's roles, ownership) | the space's |
+| `member_joined` | the space's |
+| `ready` (a (re)connection) | every list |
+
+`channel_deleted` drops the channel's list; `member_left` needs no fetch (the
+roster loses the member). An answer that was on its way when its list was
+invalidated is shown but fetched again at once.
+
+**Fallback.** A refusal or a network failure gives no list: the member list
+and the mention picker then show the whole roster until the next invalidation.
+
+**Known limit.** Promoting or demoting an instance admin
+(`PATCH /admin/users/:id/role`) sends `space_access_changed` to that user only
+(websocket.md), so other members' lists show the change after their next
+invalidation of that space or reconnection.
+
+---
+
 ## Private channels and categories
 
 "Private" is not stored on its own. A channel or category is private when its
@@ -150,6 +225,54 @@ views.
 
 ---
 
+## Channels synced with their category
+
+A channel in a category takes the category's overrides live: the resolution
+applies the category's bits and then the channel's own within each tier
+(above). The channel is **synced** while its own overrides change nothing,
+which is when it has none or they only repeat the category's. A new channel
+starts with none, so it starts synced and follows every later change to the
+category. Nothing is stored for the state: it is read from the two override
+lists.
+
+The category's rows are never copied onto a channel. A copy would win over
+the category from then on, so someone who later lost access to the category
+would keep it in the channel.
+
+**The rule** is written once, in `packages/shared/src/permissions.ts`:
+
+| Function | Purpose |
+|----------|---------|
+| `canonicalOverrideSet(rows)` | The rows keyed by `targetType:targetId`, bits in canonical form; a row that sets no bit is left out |
+| `targetsDifferingFromCategory(channelRows, categoryRows)` | The targets whose channel override says something the category's does not |
+| `followsCategory(channelRows, categoryRows)` | The synced state: no target differs |
+| `overrideSetVersion(rows)` | The version of a channel's whole override list, for the sync's conflict check |
+
+**Syncing.** `POST /channels/:id/overrides/sync { version }` drops every
+override of the channel. It is an override edit and is checked as one:
+
+| Check | Refusal |
+|-------|---------|
+| `MANAGE_ROLES` space-wide (`viewerReadsPermissionData`) | `403 missing_permission` |
+| the channel is in a category | `400 channel_not_in_category` |
+| `version` is `overrideSetVersion` of the channel's overrides now | `409 overrides_conflict`; a missing or empty one `400 validation_failed` |
+| each row that differs from the category's: role hierarchy, then the held-bits rule, as the override `DELETE` checks it | `403 role_hierarchy`, `403 cannot_change_unowned_permissions` |
+
+On success the route sends `channel_updated` / `channel_deleted` per member
+as any override write does (`broadcastOverrideChange`), re-checks voice
+permissions, and answers `{ success, version }`.
+
+**Client.** The channel settings dialog lists the category's overrides next
+to the channel's (`useEntityOverrides('category', …)`) and passes
+`categorySync` to `ui/PermissionsEditor.tsx`, which shows
+`ui/CategorySyncNote.tsx` above the rows once both lists have loaded. The
+**Sync now** button is disabled while the editor holds staged changes and asks
+for confirmation, because a private channel may become visible to the people
+its category lets in. Landed or refused, both lists are read again; a refusal
+shows where a save's would.
+
+---
+
 ## Role hierarchy
 
 A role's `position` ranks it: higher is more senior. `@everyone` (id = space
@@ -161,11 +284,27 @@ Moderating another member needs a strictly higher rank than theirs:
 
 | Rule | Where |
 |---|---|
-| Nobody acts on the space owner | kick, ban, role changes, voice moderation |
+| Nobody acts on the space owner | kick, ban, another member's nickname, voice moderation |
+| The owner's roles are open to every `MANAGE_ROLES` holder | `PATCH /members/:uid` (roles), `POST`/`DELETE /members/:uid/roles`: no rank check on the owner as a target, the "Role position" row below still applies to each role |
+| Own roles: the owner only | anyone else changing their own roles gets `400 cannot_change_own_roles` |
 | The owner and instance admins (`isAdmin`) are exempt | everything below |
 | Actor's rank > target's rank | kick (`DELETE /members/:uid`, not leaving), ban, `PATCH /members/:uid` (roles, and another member's nickname), `POST`/`DELETE /members/:uid/roles`, WS `voice_space_mute`, `voice_space_deafen`, `voice_move`, `voice_disconnect` |
 | Role position < actor's rank | assigning or removing that role (each role a `PATCH /members/:uid` adds or removes), editing or deleting it, moving it or moving another role to that position, creating a role (new roles start at 1), writing or deleting a channel or category override on that role (`PUT`/`DELETE /channels/:id/overrides`, `/categories/:id/overrides`; @everyone is position 0) |
 | Actor's rank > target's rank | writing or deleting a channel or category override on another member (an override on oneself is not moderation) |
+
+**The owner's roles.** The owner holds every permission whatever their roles
+(Step 1 of the resolution), so a role on the owner only names and colours
+them: it puts them in that role's member list group when the owner display
+does not list them apart, colours their name, and makes role mentions reach
+them. That is why the owner may set their own roles, and why any
+`MANAGE_ROLES` holder may give or take the owner's roles below their own rank
+(`canEditRolesOf` in `packages/shared/src/permissions.ts`), when nobody else
+may touch the owner. The held-bits rule still applies to the actor. The
+client offers the member role editor on these terms (`viewerCanEditMemberRoles`).
+The owner's own rank stays above every role: `getHierarchyStanding` answers
+`isOwner`, which every comparison checks first.
+Acting on oneself is not moderation (leaving, moving oneself between
+channels). Unban has no target rank and needs only `BAN_MEMBERS`.
 
 `ADMINISTRATOR` does not exempt: a role with it still sits at its position.
 Acting on oneself is not moderation (leaving, moving oneself between
@@ -458,7 +597,9 @@ again.") come from `describeError` and the `errors` catalogs
 | `hasPermissionBit(perms, bit)` | Check if bit is set; true if ADMINISTRATOR |
 | `permissionsToString(perms)` | Bigint → decimal string for JSON |
 | `stringToPermissions(str)` | Decimal string → bigint (supports legacy JSON array format) |
-| `computePermissions(userId, spaceId, channelId?)` | Full resolution algorithm |
+| `computePermissions(userId, spaceId, channelId?)` | Full resolution algorithm for one user (reads the facts, resolves with `resolvePermissions`) |
+| `computeChannelViewers(channelId)` | Members a channel's member list shows ("Channel viewers"), resolved in one pass |
+| `channelViewerRequirement(type)` | Bits a member needs to be listed in a channel of that type |
 | `hasPermission(userId, spaceId, permission, channelId?)` | Boolean wrapper |
 | `getMember/isMember/isSpaceOwner` | Membership checks |
 | `isDmMember/isBanned` | DM/ban checks |
@@ -489,7 +630,7 @@ channel-scoped for editing or deleting one channel. The current split:
 
 | Scope | Actions |
 |---|---|
-| Channel | view, send, attach, react, read history, manage messages, mention everyone, poke (VIEW_CHANNEL and SEND_MESSAGES); connect, speak, stream; edit or delete the channel (`MANAGE_CHANNELS`); mute, deafen, move, disconnect a voice user (checked on the channel the target is in) |
+| Channel | view, send, attach, react, read history, manage messages, manage webhooks, mention everyone, poke (VIEW_CHANNEL and SEND_MESSAGES); connect, speak, stream; edit or delete the channel (`MANAGE_CHANNELS`); mute, deafen, move, disconnect a voice user (checked on the channel the target is in) |
 | Space | create a channel; reorder channels and categories; create, rename or delete a category; read or write any channel or category override (`MANAGE_ROLES`); invites, kick, ban, space settings |
 
 Member and role actions also follow the role hierarchy and the held-bits
@@ -501,7 +642,10 @@ rule (above). Every gated surface:
 | Member list owner heading: edit owner title | `layout/OwnerTitleHeading.tsx` | the signed-in native account ID is the owner (no role or bit grants it, `MANAGE_SPACE` included); desktop member list and phone members screen |
 | Member list right-click menu | `layout/memberMenu/useMemberContextMenu.tsx` | Change nickname: always for oneself; for another member with MANAGE_SPACE when they are not the owner and rank below the viewer. Roles submenu: `viewerCanEditMemberRoles`, listing the roles below the viewer's top role. Kick and Ban: KICK_MEMBERS / BAN_MEMBERS, not oneself or the owner, member ranked below the viewer |
 | Members list: role checkboxes | `spaceSettingsPanels/MembersPanel.tsx` | roles at or above the viewer's top role disabled (`settings.members.rolesAboveYou`); a role the member does not have yet and that carries a bit the viewer does not hold disabled (`settings.members.rolesUnheld`); each reason shown under the list with a lock, and as the row's title; the editor does not open for members ranked at or above the viewer |
-| Profile card: Edit Roles | `ui/UserProfilePopout.tsx` | desktop only; offered for a member of the loaded space when `viewerCanEditMemberRoles` holds: the viewer holds MANAGE_ROLES, the member is neither the viewer (by their id on the space's instance) nor the owner and ranks below the viewer, and some role other than @everyone ranks below the viewer; opens the member role editor |
+| Profile card: Edit Roles | `ui/UserProfilePopout.tsx` | desktop only; offered for a member of the loaded space when `viewerCanEditMemberRoles` holds: the viewer holds MANAGE_ROLES, some role other than @everyone ranks below the viewer, and the member is the owner, or the viewer themselves when they own the space, or anyone else ranked below the viewer; opens the member role editor |
+| Role list: Owner entry | `spaceSettingsPanels/OwnerDisplayPanel.tsx` via `RolesPanel.tsx` | shown when the server sends `ownerDisplay` (`hostKeepsOwnerDisplay`); the editor is read-only with the `roles.owner.ownerOnly` note unless the signed-in account is the owner (no role or bit grants it) |
+| Role editor: mentionable switch | `spaceSettingsPanels/RolesPanel.tsx` | shown when the role carries `mentionable` (the server keeps the setting), never on @everyone; read-only with the rest of the role for a role at or above the viewer's top role |
+| Composer mention picker: groups | `chat/useMentionComposer.ts`, `chat/roleMentionCandidates.ts` | roles marked mentionable, or every role with MENTION_EVERYONE in the channel (`channelPermissions`); the owner group the same way by its `mentionable`, only when the server sends `ownerDisplay` |
 | Member role editor: role checkboxes | `modals/MemberRolesModal.tsx` | the Members list rule: roles at or above the viewer's top role disabled (`settings.members.rolesAboveYou`); a role the member does not have yet and that carries a bit the viewer does not hold disabled (`settings.members.rolesUnheld`); each reason shown under the list with a lock, and as the checkbox's title |
 | Member role editor: permissions | `modals/MemberRolesModal.tsx` | the Role editor rule: a role at or above the viewer's top role is read-only with the `roles.aboveYou` note; a toggle for a bit the viewer does not hold is locked in both directions, shows its state and a lock, and the `roles.unheldLocked` note says why |
 | Role list: reorder | `spaceSettingsPanels/RoleOrderList.tsx` | lock instead of controls on roles at or above the viewer's top role |
@@ -534,7 +678,9 @@ instance, never the home id.
 A control that needs two permissions at different scopes checks each at its own.
 Channel settings is the example: the delete button reads the channel's
 `MANAGE_CHANNELS`, and the privacy row, which reads and writes the @everyone
-override, is shown only with space-wide `MANAGE_ROLES`.
+override, is shown only with space-wide `MANAGE_ROLES`. The Webhooks tab reads
+the channel's `MANAGE_WEBHOOKS`, which alone also opens the dialog; creating a
+webhook and resetting its URL also need the channel's `SEND_MESSAGES`.
 
 Covered by `ChannelSettingsModal.test.tsx` and `voiceMenuItems.test.ts`, which
 grant a bit only through the channel map and deny it only there, and assert the
@@ -649,14 +795,35 @@ the space-wide `category_created` are unaffected.
 
 ## Mass mentions
 
-Three tokens address a group rather than one user, and all three need
-MENTION_EVERYONE (bit 15):
+Four tokens address a group rather than one user. `@everyone` and `@here`
+always need MENTION_EVERYONE (bit 15); a role token needs it unless the role
+is marked mentionable:
 
-| Token | Reaches |
-|---|---|
-| `@everyone` | every member who can see the channel |
-| `@here` | the same members as `@everyone`. Veyvox has no "online only" audience when it decides an alert; each member's own settings decide |
-| `<@&roleId>` | every member holding that role in the channel's space |
+| Token | Reaches | Needs MENTION_EVERYONE |
+|---|---|---|
+| `@everyone` | every member who can see the channel | always |
+| `@here` | the same members as `@everyone`. Veyvox has no "online only" audience when it decides an alert; each member's own settings decide | always |
+| `<@&roleId>` | every member holding that role in the channel's space | unless the role is mentionable (`roles.mentionable`) |
+| `<@&owner>` | the space's owner (`OWNER_MENTION_ID`), shown as the owner group's name | unless the owner made the owner group mentionable (`spaces.owner_mentionable`, spaces.md "Owner display") |
+
+**Mentionable roles.** A role's `mentionable` switch (role editor, "Allow
+anyone to @mention this role"; `POST`/`PATCH /roles` `mentionable`) opens its
+mention to every member who can send in the channel. Without it only
+MENTION_EVERYONE holders may mention it, as before the switch. @everyone
+cannot be marked mentionable (`400 everyone_role_not_mentionable`): it is
+mentioned by keyword. The owner group has the same switch in the owner
+display. `requiresMentionEveryone` in `shared/src/mentions.ts` is the rule;
+the server feeds it `freelyMentionableIds(spaceId)` (`utils/massMentionGate.ts`:
+the space's mentionable roles, and `owner` when the owner group is), so a
+role of another space or an unknown id still needs the bit. Switching a role
+back off does not touch stored messages, and an edit may keep the mention.
+
+**The owner group token.** `owner` is reserved: role ids are numeric
+snowflakes, so no role can have it. The token takes the role path
+everywhere: the scan, the stamp (`mentionRoleIds` holds `owner`), the
+`suppressRoles` switch. A reader who owns the space counts as holding it
+(`ownsSpace` in `messageAlerts.ts`, `selectOwnsChannelSpace`). A client
+from before the token shows it as an unknown role and does not alert on it.
 
 A token inside inline code or a fenced block is text. `@everyone` and `@here`
 count only on their own: not inside a word or an address (`a@everyone`), not
@@ -675,19 +842,21 @@ answers `403 missing_permission` with `details.permission` =
 same code and details, and nothing is stored. The web client keeps the draft
 and shows the reason. An edit (`PATCH /api/messages/:id`, WS `message_edit`)
 is refused the same way only when it adds a mass mention the stored message
-did not have (`addsMassMention`): keeping the ones it already has needs no
+did not have (`requiresMentionEveryone` with the stored text): keeping the ones it already has needs no
 permission, so a member who lost the bit, or wrote `@everyone` before the
 permission existed, can still fix the rest of the text. Edits never alert.
 DMs have no roles and no settings to suppress; their tokens are not checked
 and change nothing, since every DM message alerts anyway.
 
-**The stamp.** Every channel message the server sends (`buildMessageWithUser`,
-the WebSocket `getMessageWithUser`) carries `mentionEveryone` and
-`mentionRoleIds` (`storedMassMentionFields`), read from the stored content. Since
+**The stamp.** Every channel message the server sends (`buildMessageWithUser`)
+carries `mentionEveryone` and
+`mentionRoleIds` (`storedMassMentionFields`), read from the stored content of a member's message. Since
 the server stores a new mass mention only from an author with the
 permission, the stamp says the space allowed it. A system message (a poke)
 is stamped empty whatever its content holds: it records names members chose,
-and a nickname of `@everyone` is not a mention. Clients alert on mass
+and a nickname of `@everyone` is not a mention. A webhook's message is stamped
+with the mentionable roles it named when it was delivered and never with
+`@everyone`, whatever its text says (webhooks.md, "Mentions"). Clients alert on mass
 mentions from the stamp alone, never from the text (sounds.md, "Which
 messages alert"). Messages stored before this version are stamped from their
 text too; that matters only for the highlight, since only `message_created`
@@ -717,13 +886,20 @@ member role editor, and the text channel and category override editors list
 it as "Mention @everyone, @here and Roles"
 (`spaces:permissions.names.mentionEveryone`).
 
-**Not yet offered.** The mention picker in the composer lists members only;
-roles, `@everyone` and `@here` are typed. The composer shows a known role
-token as `@RoleName` and paints `@everyone` and `@here`, as the sent message
-does.
+**The picker.** The composer's `@` picker lists the matching members, then
+the groups the author may mention there (`filterRoleMentionCandidates` in
+`chat/roleMentionCandidates.ts`): the owner group and the roles marked
+mentionable, or every role when the author holds MENTION_EVERYONE in the
+channel (`channelPermissions`), highest first, at most five. Choosing one
+writes `<@&id> `. The owner group is offered only when the server keeps
+the owner display, the sign that it knows the token. `@everyone` and `@here`
+are typed. The composer shows a known role token as `@RoleName`, the owner
+token as the owner group's name, and paints `@everyone` and `@here`, as the
+sent message does.
 
-Covered by `routes/messages.massMentions.test.ts`,
-`utils/notificationFilters.test.ts`, `utils/mentionTokens.test.ts`,
+Covered by `routes/messages.massMentions.test.ts`, `routes/spaces.ownerDisplay.test.ts`,
+`chat/roleMentionCandidates.test.ts`,
+`utils/messageAlerts.test.ts`, `utils/mentionTokens.test.ts`,
 `chat/composerMentions.test.ts`, `chat/MassMentionBadge.test.tsx` and
 `stores/spaceStore.reducedRoles.test.ts`.
 

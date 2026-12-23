@@ -4,7 +4,10 @@
     "copiedGifLink": "GIFリンクをコピー",
     "copiedImageLink": "画像リンクをコピー",
     "uploadExpired": "「{{content}}」を送信できません — アップロード期限切れ。",
-    "attachmentOnly": "(添付のみ)"
+    "attachmentOnly": "(添付のみ)",
+    "copiedImage": "画像をコピーしました",
+    "copyImageFailed": "画像をコピーできませんでした",
+    "sendExpired": "「{{content}}」を送信できませんでした。待機時間が長すぎました。"
   },
   "message": {
     "edit": {
@@ -34,7 +37,11 @@
       "bySelf": "あなたが反応",
       "byOne": "{{name}} が反応",
       "byMany": "反応: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "未送信"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "このチャンネルの履歴表示権限がありません",
@@ -103,7 +110,8 @@
       "video": "動画を準備中… {{percent}}%",
       "sendOriginal": "元のファイルを送信",
       "cancel": "キャンセル"
-    }
+    },
+    "mentionRoles": "ロール"
   },
   "menu": {
     "saveImage": "画像を保存",
@@ -145,7 +153,8 @@
   "preview": {
     "save": "画像を保存",
     "copy": "画像をコピー",
-    "alt": "画像プレビュー"
+    "alt": "画像プレビュー",
+    "more": "その他の操作"
   },
   "invite": {
     "sentBy": "{{name}} が招待を送信",
@@ -291,6 +300,8 @@
     "jump": "メッセージへ移動",
     "unpin": "ピン外し",
     "deletedMessage": "メッセージ削除済み",
-    "attachmentOnly": "添付"
+    "attachmentOnly": "添付",
+    "system": "{{actor}} が<message>メッセージ</message>をピン留めしました",
+    "titleUnseen": "ピン留めメッセージ（新着あり）"
   }
 }

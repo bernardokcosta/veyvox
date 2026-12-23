@@ -40,6 +40,15 @@ describe('privacy-safe diagnostic contract', () => {
     expect(normalizeDiagnostic({ event: 'ws-error', subsystem: 'websocket', level: 'error', errorCode: 'PRIVATE_CANARY' }))
       .not.toHaveProperty('errorCode');
   });
+  it('classifies voice failures by kind and error class, without device names or room ids', () => {
+    const error = Object.assign(new Error('Requested device not found: Private Headset'), { name: 'OverconstrainedError', constraint: 'deviceId' });
+    for (const kind of ['voice-connect-failed', 'voice-device-failed', 'voice-track-failed', 'voice-data-invalid']) {
+      const event = normalizeDiagnostic({ event: kind, subsystem: 'voice', level: 'error', reason: 1, status: 503,
+        channelId: 'private-room', deviceId: 'private-device', ...diagnosticError(error) });
+      expect(event).toMatchObject({ event: kind, errorName: 'OverconstrainedError', reason: 1, status: 503 });
+      expect(JSON.stringify(event)).not.toMatch(/private|headset/i);
+    }
+  });
   it('retains only bounded script basenames for runtime errors without a stack', () => {
     expect(diagnosticLocation('https://private.example/assets/client-a.js?secret#private', 12, 34)).toEqual({ frames: ['client-a.js:12:34'] });
     expect(diagnosticLocation('file:///C:/Users/private/app/index.js', 1, 0)).toEqual({ frames: ['index.js:1:0'] });

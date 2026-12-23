@@ -98,6 +98,22 @@ CaptureSize captureOutputSize(uint32_t width, uint32_t height, const CaptureCons
   return {std::max(1u, static_cast<uint32_t>(uint64_t(width) * constraints.height / height)), constraints.height};
 }
 
+bool FramePacer::due(Clock::time_point now, uint32_t frame_rate) {
+  if (frame_rate != frame_rate_) {
+    frame_rate_ = frame_rate;
+    interval_ = std::chrono::duration_cast<Clock::duration>(std::chrono::nanoseconds(1000000000ll / frame_rate));
+    next_.reset();
+  }
+  if (!next_) return true;
+  const auto tolerance = std::min<Clock::duration>(std::chrono::milliseconds(2), interval_ / 4);
+  return now >= *next_ - tolerance;
+}
+
+void FramePacer::commit(Clock::time_point now) {
+  // After a stall the missed slots are gone; catching up would send a burst.
+  next_ = next_ && now - *next_ <= interval_ ? *next_ + interval_ : now + interval_;
+}
+
 struct CaptureSession::State {
   NativeCaptureSource source;
   CaptureConstraints constraints;
@@ -168,7 +184,7 @@ struct CaptureSession::State {
       if (stop.stop_requested()) return;
       capture.session.StartCapture();
       const auto started = std::chrono::steady_clock::now();
-      auto last_output = started - std::chrono::seconds(1);
+      FramePacer pacer;
       bool produced = false;
       while (!stop.stop_requested()) {
         operation = "wait for frame";
@@ -211,7 +227,7 @@ struct CaptureSession::State {
           continue;
         }
         const auto now = std::chrono::steady_clock::now();
-        if (now - last_output < std::chrono::microseconds(1000000 / settings.frame_rate)) continue;
+        if (!pacer.due(now, settings.frame_rate)) continue;
         auto slot = frames->reserve();
         if (!slot) continue;
         CaptureColor color;
@@ -234,9 +250,13 @@ struct CaptureSession::State {
           continue;
         }
         operation = "convert FP16 frame";
-        const float measured = converter.measurePeakNits(texture.Get(), static_cast<uint32_t>(content.Width), static_cast<uint32_t>(content.Height));
-        if (measured > 10000.0f) throw Failure("invalid-frame");
-        const float peak = color.hdr ? std::max(color.white_nits, measured) : color.white_nits;
+        float peak = color.white_nits;
+        if (color.hdr) {
+          // A full copy, a compute pass and a GPU wait: only HDR needs its answer.
+          const float measured = converter.measurePeakNits(texture.Get(), static_cast<uint32_t>(content.Width), static_cast<uint32_t>(content.Height));
+          if (measured > 10000.0f) throw Failure("invalid-frame");
+          peak = std::max(peak, measured);
+        }
         auto converted = converter.convertTexture(texture.Get(), static_cast<uint32_t>(content.Width), static_cast<uint32_t>(content.Height),
             output.width, output.height, color.white_nits, peak);
         const auto timestamp = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
@@ -245,7 +265,7 @@ struct CaptureSession::State {
           if (stop.stop_requested() || !on_frame(frame)) frames->release(frame.id);
           else produced = true;
         } catch (...) { frames->release(frame.id); throw; }
-        last_output = now;
+        pacer.commit(now);
       }
     } catch (const Failure& error) {
       diagnostic(operation, error.what());

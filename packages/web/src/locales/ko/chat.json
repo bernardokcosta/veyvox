@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF 링크 복사됨",
     "copiedImageLink": "이미지 링크 복사됨",
     "uploadExpired": "\"{{content}}\"을(를) 보낼 수 없습니다 — 업로드 만료.",
-    "attachmentOnly": "(첨부만)"
+    "attachmentOnly": "(첨부만)",
+    "copiedImage": "이미지를 복사했습니다",
+    "copyImageFailed": "이미지를 복사할 수 없습니다",
+    "sendExpired": "\"{{content}}\"을(를) 보내지 못했습니다. 너무 오래 대기했습니다."
   },
   "message": {
     "edit": {
@@ -34,7 +37,11 @@
       "bySelf": "내가 반응함",
       "byOne": "{{name}}님이 반응함",
       "byMany": "반응: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "전송되지 않음"
+    },
+    "webhook": "웹후크"
   },
   "list": {
     "noHistoryPermission": "이 채널의 메시지 기록을 볼 권한이 없습니다",
@@ -103,7 +110,8 @@
       "video": "동영상 준비 중… {{percent}}%",
       "sendOriginal": "원본 보내기",
       "cancel": "취소"
-    }
+    },
+    "mentionRoles": "역할"
   },
   "menu": {
     "saveImage": "이미지 저장",
@@ -145,7 +153,8 @@
   "preview": {
     "save": "이미지 저장",
     "copy": "이미지 복사",
-    "alt": "이미지 미리 보기"
+    "alt": "이미지 미리 보기",
+    "more": "추가 작업"
   },
   "invite": {
     "sentBy": "{{name}}님이 초대를 보냈습니다",
@@ -291,6 +300,8 @@
     "jump": "메시지로 이동",
     "unpin": "고정 해제",
     "deletedMessage": "메시지 삭제됨",
-    "attachmentOnly": "첨부"
+    "attachmentOnly": "첨부",
+    "system": "{{actor}}님이 <message>메시지</message>를 고정했습니다",
+    "titleUnseen": "고정된 메시지, 새 고정 있음"
   }
 }

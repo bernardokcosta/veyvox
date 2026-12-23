@@ -354,7 +354,25 @@
     "unheldLocked": "Yalnızca kendinde olan izinleri değiştirebilirsin. Diğerleri kilitli.",
     "unheldPermission": "Bu izne sahip değilsin",
     "copyUnheld": "Bu rolde sende olmayan izinler var, bu yüzden kopyalayamazsın.",
-    "copyDeleteUnheld": "Bu rolde sende olmayan izinler var, bu yüzden kopyalayamaz veya silemezsin."
+    "copyDeleteUnheld": "Bu rolde sende olmayan izinler var, bu yüzden kopyalayamaz veya silemezsin.",
+    "hoisted": "Bu roldeki üyeleri üye listesinde ayrı göster",
+    "hoistedHint": "Üyeler, ayrı gösterilen en yüksek rollerinin altında veya çevrimiçi herkesle birlikte listelenir.",
+    "mentionable": "Herkesin bu rolden @bahsetmesine izin ver",
+    "mentionableHint": "Bu kapalıyken yalnızca “{{permission}}” iznine sahip üyeler bahsedebilir.",
+    "owner": {
+      "entryHint": "Tüm izinlere sahiptir. Sahibin nasıl gösterileceğini seçin.",
+      "title": "Sahip görünümü",
+      "ownerOnly": "Sahibin nasıl gösterileceğini yalnızca sahip değiştirebilir.",
+      "rolesNote": "Sahip tüm izinlere sahiptir. Sahibe verilen roller yalnızca görünümünü değiştirir.",
+      "colorLabel": "Ad rengi",
+      "colorDefault": "Varsayılan",
+      "display": "Görünüm",
+      "hoisted": "Sahibi üye listesinin en üstünde kendi grubunda göster",
+      "colorOverrides": "Sahibin rolleri olsa bile bu rengi kullan",
+      "crown": "Üye listesinde sahibin adının yanında taç göster",
+      "mentionable": "Herkesin sahipten @bahsetmesine izin ver",
+      "saved": "Sahip görünümü kaydedildi"
+    }
   },
   "memberRoles": {
     "title": "{{name}} için rolleri düzenle",
@@ -388,7 +406,8 @@
       "moveMembers": "Üyeleri taşı",
       "stream": "Yayınla",
       "disconnectMembers": "Üyelerin bağlantısını kes",
-      "mentionEveryone": "@everyone, @here ve rolleri etiketle"
+      "mentionEveryone": "@everyone, @here ve rolleri etiketle",
+      "manageWebhooks": "Webhook'ları yönet"
     },
     "tristate": {
       "deny": "Reddet",
@@ -417,7 +436,17 @@
     "removeUnheldShort": "Yalnızca bu izinlere sahip biri kaldırabilir",
     "aboveYouRole": "Bu rol en yüksek rolünle aynı veya ondan üst sırada. Geçersiz kılmasını görüntüleyebilirsin ama değiştiremez veya kaldıramazsın.",
     "aboveYouMember": "Bu üye seninle aynı veya senden üst sırada. Geçersiz kılmasını görüntüleyebilirsin ama değiştiremez veya kaldıramazsın.",
-    "aboveYouShort": "En yüksek rolünle aynı veya ondan üst sırada"
+    "aboveYouShort": "En yüksek rolünle aynı veya ondan üst sırada",
+    "categorySync": {
+      "synced": "<strong>{{name}}</strong> ile eşitlendi: bu kanal kategorinin izinlerini izliyor.",
+      "notSynced": "<strong>{{name}}</strong> ile eşitlenmedi: bu kanalın kendi izinleri var.",
+      "syncNow": "Şimdi eşitle",
+      "syncing": "Eşitleniyor…",
+      "saveFirst": "Önce değişikliklerini kaydet veya sil.",
+      "confirmTitle": "{{name}} ile eşitlensin mi?",
+      "confirmDescription": "Bu kanalın kendi izinleri kaldırılacak ve yeniden <strong>{{name}}</strong> izinlerini izleyecek. Kategorinin izin verdiği kişiler kanalı görebilir.",
+      "confirm": "Eşitle"
+    }
   },
   "sidebar": {
     "directMessages": "Doğrudan mesajlar",
@@ -438,7 +467,8 @@
       "created": "Klasör oluşturuldu",
       "moved": "Klasöre taşındı",
       "removed": "Klasörden kaldırıldı",
-      "ungrouped": "Klasör grubu çözüldü"
+      "ungrouped": "Klasör grubu çözüldü",
+      "voiceActive": "Bu klasörde seste olanlar var"
     },
     "space": {
       "inviteCopied": "Davet bağlantısı panoya kopyalandı",
@@ -454,9 +484,13 @@
       },
       "left": "Alandan ayrıldın",
       "leaveFailed": "Alandan ayrılınamadı",
-      "unreadMessages_one": "{{count}} okunmamış mesaj",
-      "unreadMessages_other": "{{count}} okunmamış mesaj",
-      "unreadMessagesOver99": "99'dan fazla okunmamış mesaj"
+      "voiceActive": "Seste olanlar var",
+      "voiceHeading_one": "Seste — {{count}}",
+      "voiceHeading_other": "Seste — {{count}}",
+      "voiceMore_one": "Seste {{count}} kişi daha",
+      "voiceMore_other": "Seste {{count}} kişi daha",
+      "voiceLoading": "Yükleniyor…",
+      "unreadMentions": "Okunmamış bahsetmeler: {{n}}"
     },
     "dmList": {
       "newDm": "Yeni doğrudan mesaj",
@@ -489,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} okunmamış doğrudan mesaj",
     "dmUnreadMessages_other": "{{count}} okunmamış doğrudan mesaj",
-    "dmUnreadMessagesOver99": "99'dan fazla okunmamış doğrudan mesaj"
+    "dmUnreadMessagesOver99": "99'dan fazla okunmamış doğrudan mesaj",
+    "friendRequests": "Arkadaşlık istekleri: {{n}}",
+    "keptDms": {
+      "keep": "Kenar çubuğunda tut",
+      "remove": "Kenar çubuğundan kaldır"
+    }
   },
   "channels": {
     "resizeHandle": "Kanal listesini yeniden boyutlandır",
@@ -630,5 +669,18 @@
     "empty": "Bu alanın henüz çıkartma albümü yok.",
     "create": "Alan albümü oluştur",
     "add": "Çıkartma ekle"
+  },
+  "webhooks": {
+    "title": "Webhook'lar",
+    "description": "Diğer uygulamaların bu kanala yazmasına izin ver. Her webhook'un Discord ve Slack biçimindeki verileri kabul eden özel bir URL'si vardır.",
+    "name": "Webhook adı",
+    "create": "Webhook oluştur",
+    "secret": "URL'leri şimdi kopyala. Yalnızca bir kez gösterilir ve birine sahip olan herkes buraya yazabilir.",
+    "discord": "Discord URL'si",
+    "slack": "Slack URL'si",
+    "rotate": "URL'leri sıfırla",
+    "remove": "Webhook'u sil",
+    "revoke": "{{name}} için geçerli URL'ler hemen çalışmayı bırakır. Gönderilmiş mesajlar kalır.",
+    "inactive": "Yazmıyor: URL'lerini oluşturan kişi artık buraya yazamıyor. Yeniden kullanmak için URL'leri sıfırla."
   }
 }

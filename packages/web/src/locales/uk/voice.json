@@ -9,7 +9,8 @@
     "cameraUnavailable": "Камера недоступна",
     "cameraPermissionRevoked": "Дозвіл на камеру відкликано",
     "cameraDisconnected": "Камеру від'єднано",
-    "joinedOtherSession": "Голос від'єднано — приєднання з іншого сеансу"
+    "joinedOtherSession": "Голос від'єднано — приєднання з іншого сеансу",
+    "outputDisconnectedDefault": "Динамік від'єднано — перемкнено на системний типовий"
   },
   "juno": {
     "pizza": {
@@ -369,7 +370,9 @@
       "encoderImplementation": "Реалізація кодера",
       "qpDelta": "Дельта суми QP",
       "nackDelta": "Дельта NACK",
-      "pliDelta": "Дельта PLI"
+      "pliDelta": "Дельта PLI",
+      "acceleration": "Прискорення",
+      "encodeTime": "Час кодування кадру"
     },
     "source": {
       "microphone": "Мікрофон",
@@ -378,7 +381,25 @@
       "screenAudio": "Звук екрана",
       "unknown": "Невідомо"
     },
-    "remoteParticipant": "Віддалений"
+    "remoteParticipant": "Віддалений",
+    "acceleration": {
+      "hardware": "Апаратне",
+      "software": "Програмне",
+      "unknown": "Невідомо"
+    },
+    "limitation": {
+      "cpu": "Обмежено процесором",
+      "bandwidth": "Обмежено пропускною здатністю",
+      "other": "Якість обмежено"
+    },
+    "recorder": {
+      "title": "Запис статистики",
+      "hint": "Записує якість демонстрацій екрана до однієї години, навіть коли цю панель закрито. Імена й адреси не зберігаються.",
+      "start": "Почати запис",
+      "stop": "Зупинити ({{time}})",
+      "copy": "Копіювати JSON",
+      "copyFailed": "Не вдалося скопіювати запис"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -494,7 +515,18 @@
     "watch": "Дивитися трансляцію",
     "watchShort": "Дивитися",
     "mute": "Заглушити трансляцію",
-    "isStreaming": "{{name}} транслює"
+    "isStreaming": "{{name}} транслює",
+    "watchersLabel_one": "Вашу трансляцію дивиться {{count}} людина",
+    "watchersLabel_many": "Вашу трансляцію дивляться {{count}} людей",
+    "watchersLabel_other": "Вашу трансляцію дивляться {{count}} людини",
+    "watchersLabel_few": "Вашу трансляцію дивляться {{count}} людини",
+    "watchersHeading_one": "Дивляться — {{count}}",
+    "watchersHeading_many": "Дивляться — {{count}}",
+    "watchersHeading_other": "Дивляться — {{count}}",
+    "watchersHeading_few": "Дивляться — {{count}}",
+    "watchersTitle": "Хто дивиться",
+    "watchersEmpty": "Поки ніхто не дивиться",
+    "audioOnly": "Лише звук: відео вимкнено"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Мережа того, хто транслює, нестабільна",
@@ -626,5 +658,31 @@
   },
   "callOngoing": "Дзвінок триває",
   "rejoinCall": "Повернутися до дзвінка",
-  "callWaiting": "Очікування співрозмовника · завершиться через {{remaining}}"
+  "callWaiting": "Очікування співрозмовника · завершиться через {{remaining}}",
+  "ownView": {
+    "title": "Мій вигляд",
+    "localOnly": "Цю зміну бачиш лише ти. Інші й далі бачать тебе.",
+    "hideTile": "Приховати мою плитку",
+    "hideScreen": "Приховати плитку моєї трансляції екрана",
+    "remember": "Запам’ятати на наступний раз",
+    "notSharing": "Ти не ділишся екраном"
+  },
+  "layout": {
+    "title": "Розташування у дзвінку",
+    "grid": "Сітка",
+    "stage": "Сцена",
+    "stageSide": "Сцена, смуга праворуч",
+    "moveToStage": "Показати великою",
+    "moveToStrip": "Перемістити до смуги",
+    "emptyStage": "Перетягни сюди плитку, щоб показати її великою",
+    "backToStage": "Назад до сцени",
+    "returnToStageHint": "Натисни, щоб повернутися до сцени"
+  },
+  "joinConfirm": {
+    "title": "Приєднатися до {{channel}}?",
+    "description": "Тебе буде підключено до цього голосового каналу.",
+    "leaveCurrentChannel": "Ти покинеш поточний голосовий канал і підключишся до цього.",
+    "leaveCall": "Ти покинеш поточний дзвінок і підключишся до цього голосового каналу.",
+    "confirm": "Приєднатися"
+  }
 }

@@ -22,6 +22,16 @@ Source: `packages/server/src/ws/handler.ts`, `packages/server/src/ws/events.ts`
 
 ---
 
+## Client liveness and reconnection
+
+One socket, owned by `useWebSocket`. After it closes, the client reconnects with a backoff of 1 s doubling to 30 s. A socket whose network is gone does not close by itself for minutes, so the client also judges it by its traffic:
+
+- **Heartbeat.** A worker ticks every 15 s and the client sends `ping`. Three ticks in a row without any inbound message replace the socket. Ticks that a stalled page receives in one burst count once.
+- **Network change** (`online`, or a different `navigator.connection.type` on Android): without an open socket, connect now. With one, send a `ping` and replace the socket if nothing arrives within 5 s.
+- **Page visible again:** the same, but an open socket is asked only when its last message is older than 20 s, and a connection attempt under 5 s old is left alone.
+
+Replacing closes the old socket without waiting for its `onclose`, resets the backoff and connects. Events of the old socket are ignored from then on. The server may still count it as open: the new socket's `voice_join` (space) or `voice_status` (DM call) takes the voice session over from it, so its later close starts no voice grace.
+
 ## Auth Flow
 
 1. Client connects to `/ws`
@@ -157,11 +167,12 @@ All four also need the actor to outrank the target (permissions.md, "Role hierar
 ### Messages
 | type | fields | scope |
 |------|--------|-------|
-| `message_created` | message: MessageWithUser | channel (VIEW_CHANNEL). The message carries `mentionEveryone` and `mentionRoleIds`, the mass mentions the space allowed (permissions.md, "Mass mentions"); clients alert on mass mentions from these alone |
+| `message_created` | message: MessageWithUser | channel (VIEW_CHANNEL). The message carries `mentionEveryone` and `mentionRoleIds`, the mass mentions the space allowed (permissions.md, "Mass mentions"); clients alert on mass mentions from these alone. A webhook's message has `webhookId`, `webhookName` and an author that is not an account (webhooks.md) |
 | `message_updated` | message: MessageWithUser | channel (VIEW_CHANNEL) |
 | `message_deleted` | messageId, channelId | channel (VIEW_CHANNEL) |
-| `message_pinned` | channelId, messageId, pinnedById (null for legacy rows) | channel (VIEW_CHANNEL); the event carries no body, clients refresh `GET /channels/:id/pins` for the preview |
-| `message_unpinned` | channelId, messageId | channel (VIEW_CHANNEL) |
+| `message_pinned` | channelId, messageId, pinnedById, createdAt, systemMessage | channel (VIEW_CHANNEL) or DM members; see "Pins" |
+| `message_unpinned` | channelId, messageId | channel (VIEW_CHANNEL) or DM members |
+| `pins_ack` | channelId, seenAt | user (multi-tab sync); see "Pins" |
 | `typing` | channelId, userId, username | channel (VIEW_CHANNEL, excludes sender) |
 | `reaction_added` | messageId, reaction (includes user) | channel (VIEW_CHANNEL) |
 | `reaction_removed` | messageId, userId, emoji | channel (VIEW_CHANNEL) |
@@ -249,6 +260,32 @@ motion, nor, unless the viewer is the actor, in DND or in a channel that is
 muted or set to `nothing`. Loading history never plays it. An older client
 shows a stored poke as "System message" when it loads history.
 
+#### Pins
+
+The pin events serve channels and DMs alike: `channelId` is the channel's id
+or the DM's. The routes are in api.md, "Pins".
+
+**The notice.** A new pin stores a system row authored by the pinner with the
+content `{ event: 'message_pinned', messageId }`, in the same transaction, and
+`message_pinned` carries it hydrated as `systemMessage` (`MessageWithUser`
+or `DmMessageWithUser`). As with a poke it is never sent as a
+`message_created` or `dm_message_created`, and no `channel_unread_count`
+follows it. It is passive in both places: no unread, sound or notification.
+Pinning a pinned message again and unpinning store nothing. The row stays
+when the message is unpinned or deleted; its jump then says the message is
+not available.
+
+**Client.** The event adds the row to the timeline and refreshes the board
+for the previews. A conversation the client does not list, such as a DM the
+user closed, ignores it. `PinnedSystemRow` renders "{actor} pinned a
+message", where "a message" jumps to it.
+
+**Unseen pins.** The pin button shows a dot while the board holds a pin newer
+than `seenAt` that somebody else made (`hasUnseenPins` in `chatStore`).
+Opening the panel acknowledges the newest pin shown, and `pins_ack` clears
+the dot in the user's other sessions. `seenAt` comes with the board, which
+loads when a conversation opens; there is no mark in the sidebar.
+
 ### DM Messages
 | type | fields | scope |
 |------|--------|-------|
@@ -264,12 +301,13 @@ shows a stored poke as "System message" when it loads history.
 |------|--------|-------|
 | `channel_ack` | channelId, messageId | user (multi-tab sync) |
 | `mark_unread` | channelId, messageId | user (multi-tab sync) |
-| `channel_unread_count` | counts: Record<channelId, number> | user; follows the event that moved the count, on the same socket (see "Unread counts") |
+| `channel_unread_count` | counts: Record<channelId, number>, mentionCounts?: Record<channelId, number> | user; follows the event that moved the count, on the same socket (see "Unread counts") |
 
 #### Unread counts
 
-The sidebar badges show how many messages are unread, not how many
-channels. The instance that hosts a channel or DM counts it, and the client
+The sidebar badges of direct conversations show how many messages are unread,
+those of spaces how many of them mention the user; the rest of a space's unread
+messages are only its dot. The instance that hosts a channel or DM counts it, and the client
 keeps the counts per origin (`stores/unreadCountStore.ts`).
 
 **What is counted.** Messages after the user's persisted read cursor
@@ -280,14 +318,26 @@ VIEW_CHANNEL and READ_MESSAGE_HISTORY there (or ADMINISTRATOR); a DM only
 while the user is an open member of a conversation that is not deleted.
 Deleted messages are gone from the table and drop out of the next count.
 DM system messages count like any other message, as they do for the
-unread dot. A space channel's system rows (pokes) do not count, as they do
-not move the unread dot (see "Channel pokes").
+unread dot, except pin notices. A space channel's system rows (pokes, pin
+notices) do not count, as they do not move the unread dot (see "Channel
+pokes" and "Pins").
 
 **The cap.** A count stops at 100, which reads "100 or more". The badges
 show anything above 99 as "99+", and a sum of capped counts reaches 100
 exactly when the real sum does. The cap also bounds the work: a count
 walks at most 100 entries of `idx_messages_channel_unread` or
 `idx_dm_messages_channel_unread` (database.md), however long the channel.
+
+**Mentions.** Next to the count of a space channel goes the number of its unread
+messages that mention the user (`countChannelMentions`): `<@id>`, a role they
+hold, `@everyone` or `@here`, less what they suppressed in the space. It is the
+rule the alerts use (`mentionReaches`, `packages/shared/src/messageAlerts.ts`),
+except that a level or a mute does not change the number. A webhook's mentions are
+those stored on delivery. The query reads at most the 500 newest unread messages
+that contain an `@`, from `idx_messages_channel_mentions`, which holds only those,
+so a long backlog without mentions costs one lookup. It runs for a new message only
+when that message can mention the user, and for `ready` only in channels with
+something unread. Direct conversations have no mention count.
 
 **Snapshot.** `ready.unreadCounts` holds an entry for every countable space
 channel and open DM in the payload, zero included. The client replaces that
@@ -306,6 +356,10 @@ the count never runs ahead of or behind the event it belongs to
 | `channel_ack`, `mark_unread` | the local persisted cursor moved |
 | `channel_updated` | the user's access may have changed |
 | `dm_channel_created` | a DM opened or reopened with messages already in it |
+| `message_updated` | mentions only: an edit of an unread message added or removed one |
+| `notification_settings_updated` | mentions only: the space's suppressed mentions changed |
+
+`counts` and `mentionCounts` each list only the channels whose number may have moved.
 
 A channel fan-out (`sendToChannel`, the visibility broadcast in
 `routes/channels.ts`) passes the permissions it computed to choose the
@@ -314,11 +368,8 @@ per recipient. `sendToSpace` events are never followed. A new channel has
 nothing to count, and a deleted channel or closed DM leaves the sidebar
 with its row, so neither is followed.
 
-**Client.** `SpaceUnreadBadge` sums the counts of the space's channels
-from the space's own origin; `DmUnreadBadge` sums the pinned copy of each
-conversation from the origin that serves it (`channelOriginMap`), so a
-conversation mirrored on several instances counts once. Both sum only
-channels in `chatStore.unreadChannels`, so the badge and the unread dot
+**Client.** `SpaceUnreadBadge` sums the mentions in the space's channels;
+`SidebarDms` shows the count of each conversation. Both use only channels in `chatStore.unreadChannels`, so the badge and the unread dot
 agree. A muted space keeps its badge in a quieter colour (sounds.md,
 "Notification settings").
 
@@ -356,6 +407,7 @@ its next follow-up or the next `ready`; its unread dot shows meanwhile.
 | `space_games_updated` | spaceId | space (when instance or space game availability changes; see [games-platform.md](games-platform.md)) |
 | `game_updated` | channelId, gameId, roomId, roomListChanged? | channel (VIEW_CHANNEL; notifies room snapshot / room list changes; see [games-platform.md](games-platform.md)) |
 | `space_layout_updated` | layout[], folders[], updatedAt? | user |
+| `sidebar_dms_updated` | dmChannelIds: string[] | user; the conversations kept in the space sidebar, in order (dm-system.md) |
 | `notification_settings_updated` | setting: NotificationSetting | user (all of their sockets on this instance) |
 
 `notification_settings_updated` follows every successful
@@ -521,8 +573,11 @@ space payloads are otherwise retained. No discovery subscription remains.
   spaceVoiceStates?: Record<string, { spaceMuted, spaceDeafened, permissionMuted }>,
   readStates?: ReadState[],
   supportsPoke?: boolean,          // true from an instance that handles channel_poke (see "Channel pokes"); absent before
+  supportsSendKeys?: boolean,      // true from an instance that recognises a repeated message POST by its clientId (api.md, "Repeating a send")
   supportsGames?: boolean,         // true from an instance running the game plugin platform (see games-platform.md)
   unreadCounts?: Record<channelId, number>, // unread messages per countable space channel and open DM, capped at 100 (see "Unread counts")
+  unreadMentionCounts?: Record<channelId, number>, // of those in a space channel, how many mention the user
+  sidebarDms?: string[],           // DM channels kept in the space sidebar, in order
   activeCalls?: ActiveCallInfo[],  // local DM IDs, caller/participants/state/startedAt only
   userActivities?: Record<userId, Activity[]>,  // space members, DM members and friends; keys are this instance's row ids
 }

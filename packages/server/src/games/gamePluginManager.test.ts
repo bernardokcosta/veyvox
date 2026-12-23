@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -10,8 +10,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameManifest } from '@veyvox/shared/src/games.js';
 import * as schema from '../db/schema.js';
 import { createJunoTestDb, seedJunoTestDb } from './gameTestDb.js';
+import { signedManifestText } from './manifestSignature.js';
 import { GamePluginError } from './pluginTypes.js';
-import { GamePluginManager } from './gamePluginManager.js';
+import { GamePluginManager, gamePluginStats } from './gamePluginManager.js';
+
+// Each test starts real Node processes, which a busy machine does slowly.
+vi.setConfig({ testTimeout: 20_000 });
 
 interface TarEntrySpec {
   name: string;
@@ -121,6 +125,10 @@ export function createGamePlugin(host) {
         host.notifyChannel(channelId, roomId, true);
         return { ok: true, closed: true, version: host.version };
       }
+      if (body && body.type === 'pid') return process.pid;
+      if (body && body.type === 'profiles') return host.getProfiles('space', ['a']);
+      if (body && body.type === 'voice') return host.isUserInVoice(channelId, userId);
+      if (body && body.type === 'crash') setTimeout(() => { throw new Error('boom'); });
       room.moves.push({ userId, body });
       host.notifyChannel(channelId, roomId, false);
       return { ok: true, version: host.version, moves: room.moves.length };
@@ -160,6 +168,7 @@ function createBundleAndManifest(
   baseUrl: string,
   version: string,
   id = 'demo-game',
+  extra: Partial<GameManifest> = {},
 ): { bundle: Buffer; manifest: GameManifest } {
   const bundle = buildTarGz([
     { name: 'server.mjs', content: buildTestPluginSource(`v${version}`) },
@@ -191,6 +200,7 @@ function createBundleAndManifest(
       icon: 'web/icon.png',
       cover: 'web/cover.png',
     },
+    ...extra,
   };
 
   return { bundle, manifest };
@@ -205,7 +215,7 @@ async function exists(targetPath: string): Promise<boolean> {
   }
 }
 
-describe('GamePluginManager', () => {
+describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolation) => {
   let tmpDir: string;
   let dbFixture: ReturnType<typeof createJunoTestDb>;
   let server: http.Server;
@@ -288,9 +298,8 @@ describe('GamePluginManager', () => {
   });
 
   afterEach(async () => {
-    for (const manager of managers) {
-      manager.dispose();
-    }
+    vi.restoreAllMocks();
+    await Promise.all(managers.map((manager) => manager.dispose()));
     await new Promise<void>((resolve) => {
       server.close(() => resolve());
     });
@@ -302,6 +311,8 @@ describe('GamePluginManager', () => {
     defaultJunoManifestUrl?: string;
     defaultJolfManifestUrl?: string;
     autoUpdateIntervalMs?: number;
+    idleStopMs?: number;
+    onGamesChanged?: () => void;
   }) {
     const manager = new GamePluginManager({
       dataDir: path.join(tmpDir, 'games'),
@@ -309,6 +320,9 @@ describe('GamePluginManager', () => {
       defaultJolfManifestUrl: overrides?.defaultJolfManifestUrl ?? '',
       autoUpdateIntervalMs: overrides?.autoUpdateIntervalMs ?? 60 * 60 * 1000,
       allowLoopbackDev: true,
+      isolation,
+      idleStopMs: overrides?.idleStopMs,
+      onGamesChanged: overrides?.onGamesChanged,
       getChannelSpaceId: (channelId) => (channelId === 'voice' ? 'space' : null),
       isUserInVoice: () => true,
       notifyChannel,
@@ -343,24 +357,24 @@ describe('GamePluginManager', () => {
     expect(created.version).toBe('1.0.0');
     expect(created.roomId).toBe('v1.0.0-room-1');
 
-    const state = manager.readRoom('voice', 'demo-game', created.roomId, 'a', {}) as {
+    const state = (await manager.readRoom('voice', 'demo-game', created.roomId, 'a', {})) as {
       label: string;
       viewerId: string;
     };
     expect(state.label).toBe('v1.0.0');
     expect(state.viewerId).toBe('a');
 
-    const cmdResult = manager.commandRoom(
+    const cmdResult = (await manager.commandRoom(
       'voice',
       'demo-game',
       created.roomId,
       'a',
       { type: 'move', card: 7 },
       {},
-    ) as { ok: boolean; version: string; moves: number };
+    )) as { ok: boolean; version: string; moves: number };
     expect(cmdResult).toEqual({ ok: true, version: '1.0.0', moves: 1 });
 
-    const rooms = manager.listChannelRooms('voice');
+    const rooms = await manager.listChannelRooms('voice');
     expect(rooms).toHaveLength(1);
     expect(rooms[0]?.roomId).toBe('v1.0.0-room-1');
     expect(rooms[0]?.version).toBe('1.0.0');
@@ -379,7 +393,7 @@ describe('GamePluginManager', () => {
     ).rejects.toMatchObject({ code: 'game_already_installed' });
   });
 
-  it('drains v1.0.0 across live update to v1.1.0 and removes v1.0.0 from disk once its room closes', async () => {
+  it('drains v1.0.0 across live updates, keeps one previous version on disk and removes the older one', async () => {
     const v1 = createBundleAndManifest(baseUrl, '1.0.0');
     currentManifest = v1.manifest;
     bundles.set('demo-game-1.0.0.tar.gz', v1.bundle);
@@ -407,7 +421,7 @@ describe('GamePluginManager', () => {
     expect(roomV11.roomId).toBe('v1.1.0-room-1');
 
     // Existing v1.0.0 room still accepts commands and resolves v1.0.0 assets
-    const v1Cmd = manager.commandRoom('voice', 'demo-game', roomV1.roomId, 'a', { type: 'move' }, {}) as {
+    const v1Cmd = (await manager.commandRoom('voice', 'demo-game', roomV1.roomId, 'a', { type: 'move' }, {})) as {
       ok: boolean;
       version: string;
     };
@@ -421,7 +435,7 @@ describe('GamePluginManager', () => {
     expect(await fs.readFile(v11Asset!, 'utf8')).toContain('Demo 1.1.0');
 
     // Both rooms appear in listChannelRooms
-    expect(manager.listChannelRooms('voice').map((r) => `${r.roomId}@${r.version}`).sort()).toEqual([
+    expect((await manager.listChannelRooms('voice')).map((r) => `${r.roomId}@${r.version}`).sort()).toEqual([
       'v1.0.0-room-1@1.0.0',
       'v1.1.0-room-1@1.1.0',
     ]);
@@ -430,16 +444,28 @@ describe('GamePluginManager', () => {
     expect(await exists(v1Dir)).toBe(true);
 
     // Close the v1.0.0 room, then tick() to drain v1.0.0
-    manager.commandRoom('voice', 'demo-game', roomV1.roomId, 'a', { type: 'close' }, {});
-    manager.tick();
+    await manager.commandRoom('voice', 'demo-game', roomV1.roomId, 'a', { type: 'close' }, {});
+    await manager.tick();
     await manager.flushCleanups();
 
-    // v1.0.0 is now disposed and removed from disk; v1.1.0 continues working
+    // Nothing runs on v1.0.0 any more, but it stays as the version to roll back to
+    expect(await exists(v1Dir)).toBe(true);
+    expect(manager.getInstalledGame('demo-game')?.previousVersion).toBe('1.0.0');
+    expect(await manager.listChannelRooms('voice')).toHaveLength(1);
+
+    const v12 = createBundleAndManifest(baseUrl, '1.2.0');
+    currentManifest = v12.manifest;
+    currentEtag = '"etag-3"';
+    bundles.set('demo-game-1.2.0.tar.gz', v12.bundle);
+    expect((await manager.updateGame('demo-game')).previousVersion).toBe('1.1.0');
+    await manager.flushCleanups();
+
+    // One previous version is kept, not two; v1.1.0 still has its room
     expect(manager.resolveAssetPath('demo-game', '1.0.0', 'index.html')).toBeNull();
     expect(await exists(v1Dir)).toBe(false);
     expect(manager.resolveAssetPath('demo-game', '1.1.0', 'index.html')).not.toBeNull();
-    expect(manager.listChannelRooms('voice')).toHaveLength(1);
-    expect(manager.listChannelRooms('voice')[0]?.version).toBe('1.1.0');
+    expect((await manager.listChannelRooms('voice'))).toHaveLength(1);
+    expect((await manager.listChannelRooms('voice'))[0]?.version).toBe('1.1.0');
   });
 
   it('boots cleanly when default Juno manifest URL is unreachable and never re-seeds after removal', async () => {
@@ -465,7 +491,7 @@ describe('GamePluginManager', () => {
     // Remove the game; a subsequent boot must NOT re-seed it
     await manager.removeGame('juno');
     expect(manager.listInstalledGames()).toHaveLength(0);
-    manager.dispose();
+    await manager.dispose();
 
     const secondManager = createManager({ defaultJunoManifestUrl: unreachableUrl });
     await secondManager.boot();
@@ -497,7 +523,7 @@ describe('GamePluginManager', () => {
 
     // Removing Jolf must not re-seed it on subsequent boots
     await fresh.removeGame('jolf');
-    fresh.dispose();
+    await fresh.dispose();
 
     const afterRemove = createManager({
       defaultJunoManifestUrl: `${baseUrl}/juno/manifest.json`,
@@ -505,7 +531,7 @@ describe('GamePluginManager', () => {
     });
     await afterRemove.boot();
     expect(afterRemove.listInstalledGames().map((g) => g.id)).toEqual(['juno']);
-    afterRemove.dispose();
+    await afterRemove.dispose();
 
     // 2. Simulate an existing pre-Jolf instance: defaultGamesSeeded = 1 (Juno was seeded & removed),
     //    and Jolf was NOT installed yet -> boot should seed ONLY Jolf and NOT re-seed Juno.
@@ -524,7 +550,7 @@ describe('GamePluginManager', () => {
     await upgraded.boot();
     expect(upgraded.listInstalledGames().map((g) => g.id)).toEqual(['jolf']);
     expect(upgraded.getInstalledGame('jolf')?.status).toBe('installed');
-    upgraded.dispose();
+    await upgraded.dispose();
 
     // 3. Simulate an existing pre-Jolf instance where the admin ALREADY installed Jolf manually
     //    from a custom URL/version -> boot must NOT conflict or overwrite the existing Jolf row.
@@ -543,7 +569,7 @@ describe('GamePluginManager', () => {
     const preUpgrade = createManager();
     await preUpgrade.boot();
     await preUpgrade.installFromManifest(`${baseUrl}/custom/jolf-manifest.json`);
-    preUpgrade.dispose();
+    await preUpgrade.dispose();
 
     const postUpgrade = createManager({
       defaultJunoManifestUrl: `${baseUrl}/juno/manifest.json`,
@@ -563,6 +589,269 @@ describe('GamePluginManager', () => {
       .where(eq(schema.instanceSettings.id, 1))
       .get();
     expect(settingsAfterManual?.defaultGamesSeeded).toBe(3);
+  });
+
+  async function installAndUpdate(manager: GamePluginManager): Promise<void> {
+    const v1 = createBundleAndManifest(baseUrl, '1.0.0');
+    currentManifest = v1.manifest;
+    bundles.set('demo-game-1.0.0.tar.gz', v1.bundle);
+    await manager.installFromManifest(`${baseUrl}/manifest.json`);
+    const v11 = createBundleAndManifest(baseUrl, '1.1.0');
+    currentManifest = v11.manifest;
+    currentEtag = '"etag-2"';
+    bundles.set('demo-game-1.1.0.tar.gz', v11.bundle);
+    await manager.updateGame('demo-game');
+  }
+
+  it('rolls back to the previous version after a restart, lets open rooms finish, and stays there', async () => {
+    const first = createManager();
+    await first.boot();
+    await installAndUpdate(first);
+    await first.dispose();
+
+    const manager = createManager();
+    await manager.boot();
+    const roomV11 = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(roomV11.version).toBe('1.1.0');
+
+    const back = await manager.rollbackGame('demo-game');
+    expect(back).toMatchObject({ version: '1.0.0', name: 'Demo Game 1.0.0', previousVersion: null, autoUpdate: false });
+    expect((await manager.createRoom('voice', 'demo-game', 'b', {}, {})).version).toBe('1.0.0');
+    expect(
+      await manager.commandRoom('voice', 'demo-game', roomV11.roomId, 'a', { type: 'move' }, {}),
+    ).toMatchObject({ ok: true, version: '1.1.0' });
+
+    // Auto-update is off, so the version left behind does not come back by itself
+    await manager.checkAutoUpdates();
+    expect(manager.getInstalledGame('demo-game')?.version).toBe('1.0.0');
+    await expect(manager.rollbackGame('demo-game')).rejects.toMatchObject({ code: 'game_update_failed' });
+
+    // The admin can still update by hand, and the room that never closed survives it
+    expect((await manager.updateGame('demo-game')).version).toBe('1.1.0');
+    expect(
+      await manager.commandRoom('voice', 'demo-game', roomV11.roomId, 'a', { type: 'move' }, {}),
+    ).toMatchObject({ ok: true, moves: 2 });
+  });
+
+  it('turns a game off for the whole instance and ends its rooms', async () => {
+    const manager = createManager();
+    await manager.boot();
+    await installAndUpdate(manager);
+    const room = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    manager.setSpaceGameEnabled('space', 'demo-game', true);
+    notifyChannel.mockClear();
+
+    expect((await manager.updateGameSettings('demo-game', { disabled: true })).disabled).toBe(true);
+    expect(notifyChannel).toHaveBeenCalledWith('voice', 'demo-game', room.roomId, true);
+    expect(manager.isGameEnabledInSpace('space', 'demo-game')).toBe(false);
+    expect(manager.listSpaceGames('space')).toEqual([]);
+    expect(await manager.listChannelRooms('voice')).toEqual([]);
+    await expect(manager.readRoom('voice', 'demo-game', room.roomId, 'a', {})).rejects.toMatchObject({
+      code: 'game_room_not_found',
+    });
+    await expect(manager.createRoom('voice', 'demo-game', 'a', {}, {})).rejects.toMatchObject({
+      code: 'game_disabled',
+    });
+
+    // No new code arrives for a game that is off
+    const v12 = createBundleAndManifest(baseUrl, '1.2.0');
+    currentManifest = v12.manifest;
+    currentEtag = '"etag-3"';
+    bundles.set('demo-game-1.2.0.tar.gz', v12.bundle);
+    await manager.checkAutoUpdates();
+    expect(manager.getInstalledGame('demo-game')?.version).toBe('1.1.0');
+
+    await manager.updateGameSettings('demo-game', { disabled: false });
+    expect((await manager.createRoom('voice', 'demo-game', 'a', {}, {})).version).toBe('1.1.0');
+  });
+
+  it.runIf(isolation === 'process')('runs a process only while a room is open', async () => {
+    const first = createManager();
+    await first.boot();
+    await installAndUpdate(first);
+    await first.dispose();
+
+    const starts = gamePluginStats.starts;
+    const manager = createManager({ idleStopMs: 0 });
+    await manager.boot();
+    expect(await manager.listChannelRooms('voice')).toEqual([]);
+    expect(gamePluginStats.starts).toBe(starts);
+
+    // Two rooms asked for at once share one process
+    const [one, two] = await Promise.all([
+      manager.createRoom('voice', 'demo-game', 'a', {}, {}),
+      manager.createRoom('voice', 'demo-game', 'b', {}, {}),
+    ]);
+    expect(gamePluginStats.starts).toBe(starts + 1);
+    const pid = (await manager.commandRoom('voice', 'demo-game', one.roomId, 'a', { type: 'pid' }, {})) as number;
+    expect(pid).not.toBe(process.pid);
+
+    await manager.commandRoom('voice', 'demo-game', one.roomId, 'a', { type: 'close' }, {});
+    await manager.tick();
+    expect(() => process.kill(pid, 0)).not.toThrow();
+    await manager.commandRoom('voice', 'demo-game', two.roomId, 'b', { type: 'close' }, {});
+    await manager.tick();
+    expect(() => process.kill(pid, 0)).toThrow();
+
+    await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(gamePluginStats.starts).toBe(starts + 2);
+  });
+
+  it.runIf(isolation === 'process')('ends the rooms of a crashed game, waits before a restart and gives up after three crashes', async () => {
+    const onGamesChanged = vi.fn<() => void>();
+    const manager = createManager({ onGamesChanged });
+    await manager.boot();
+    await installAndUpdate(manager);
+    let skew = 0;
+    const realNow = Date.now;
+    vi.spyOn(Date, 'now').mockImplementation(() => realNow() + skew);
+
+    for (let crash = 1; crash <= 3; crash += 1) {
+      const { roomId } = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+      notifyChannel.mockClear();
+      const crashes = gamePluginStats.crashes;
+      await manager.commandRoom('voice', 'demo-game', roomId, 'a', { type: 'crash' }, {});
+      await vi.waitFor(() => expect(gamePluginStats.crashes).toBe(crashes + 1));
+      expect(notifyChannel).toHaveBeenLastCalledWith('voice', 'demo-game', roomId, true);
+      await expect(manager.readRoom('voice', 'demo-game', roomId, 'a', {})).rejects.toMatchObject({
+        code: 'game_room_not_found',
+      });
+      if (crash < 3) {
+        await expect(manager.createRoom('voice', 'demo-game', 'a', {}, {})).rejects.toMatchObject({
+          code: 'game_crashed',
+        });
+        skew += 5_000;
+      }
+    }
+
+    expect(onGamesChanged).toHaveBeenCalledOnce();
+    expect(manager.getInstalledGame('demo-game')).toMatchObject({
+      status: 'error',
+      lastError: expect.stringContaining('boom') as unknown,
+      previousVersion: '1.0.0',
+    });
+    expect(manager.isGameEnabledInSpace('space', 'demo-game')).toBe(false);
+
+    // Off and on again is the admin's way to try once more
+    await manager.updateGameSettings('demo-game', { disabled: true });
+    expect(await manager.updateGameSettings('demo-game', { disabled: false })).toMatchObject({
+      status: 'installed',
+      lastError: null,
+    });
+    expect((await manager.createRoom('voice', 'demo-game', 'a', {}, {})).version).toBe('1.1.0');
+    // ...and so is the rollback
+    expect((await manager.rollbackGame('demo-game')).version).toBe('1.0.0');
+  });
+
+  it('gives a game only what its manifest asks for, and waits for approval of more', async () => {
+    const publish = (version: string, etag: string, permissions?: GameManifest['permissions']) => {
+      const built = createBundleAndManifest(baseUrl, version, 'demo-game', permissions ? { permissions } : {});
+      currentManifest = built.manifest;
+      currentEtag = etag;
+      bundles.set(`demo-game-${version}.tar.gz`, built.bundle);
+    };
+    const manager = createManager();
+    await manager.boot();
+    publish('1.0.0', '"p1"', ['voice.presence']);
+    const installed = await manager.installFromManifest(`${baseUrl}/manifest.json`);
+    expect(installed.permissions).toEqual(['voice.presence']);
+
+    const command = async (roomId: string, type: string) =>
+      manager.commandRoom('voice', 'demo-game', roomId, 'a', { type }, {});
+    const { roomId } = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(await command(roomId, 'voice')).toBe(true);
+    await expect(command(roomId, 'profiles')).rejects.toThrow(/does not ask for the permission "profiles.read"/);
+
+    // The automatic check only records it; nothing is downloaded or run
+    publish('1.1.0', '"p2"', ['voice.presence', 'profiles.read', 'ranking.write']);
+    await manager.checkAutoUpdates();
+    const waiting = manager.getInstalledGame('demo-game');
+    expect(waiting).toMatchObject({
+      version: '1.0.0',
+      lastError: null,
+      pendingUpdate: { version: '1.1.0', permissions: ['profiles.read', 'ranking.write'] },
+    });
+    expect(await exists(path.join(tmpDir, 'games', 'demo-game', '1.1.0'))).toBe(false);
+
+    // An approval covers what was shown, not what the manifest asks for by then
+    expect((await manager.updateGame('demo-game', ['profiles.read'])).version).toBe('1.0.0');
+    const updated = await manager.updateGame('demo-game', waiting?.pendingUpdate?.permissions);
+    expect(updated).toMatchObject({
+      version: '1.1.0',
+      pendingUpdate: null,
+      permissions: ['voice.presence', 'profiles.read', 'ranking.write'],
+    });
+    const second = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(await command(second.roomId, 'profiles')).toMatchObject({ a: { username: 'a' } });
+    // The room on the old version keeps the old permissions
+    await expect(command(roomId, 'profiles')).rejects.toThrow(/profiles.read/);
+
+    // Asking for less needs no approval; dropping the declaration means asking for everything
+    publish('1.2.0', '"p3"', []);
+    expect(await manager.updateGame('demo-game')).toMatchObject({ version: '1.2.0', permissions: [] });
+    publish('1.3.0', '"p4"');
+    expect((await manager.updateGame('demo-game')).pendingUpdate?.permissions).toHaveLength(4);
+  });
+
+  it('pins the key of the first signed version and refuses updates without it', async () => {
+    const publish = (version: string, signer?: { publicKey: KeyObject; privateKey: KeyObject }) => {
+      const { bundle, manifest } = createBundleAndManifest(baseUrl, version);
+      if (signer) {
+        manifest.signature = {
+          publicKey: signer.publicKey.export({ format: 'der', type: 'spki' }).toString('base64'),
+          value: sign(null, Buffer.from(signedManifestText(manifest)), signer.privateKey).toString('base64'),
+        };
+      }
+      currentManifest = manifest;
+      currentEtag = `"${version}-${Math.random()}"`;
+      bundles.set(`demo-game-${version}.tar.gz`, bundle);
+    };
+    const publisher = generateKeyPairSync('ed25519');
+    const stranger = generateKeyPairSync('ed25519');
+    const manager = createManager();
+    await manager.boot();
+
+    // A broken signature is worse than none
+    publish('1.0.0', publisher);
+    currentManifest!.signature!.value = sign(null, Buffer.from('other'), publisher.privateKey).toString('base64');
+    await expect(manager.installFromManifest(`${baseUrl}/manifest.json`)).rejects.toMatchObject({
+      code: 'game_manifest_invalid',
+    });
+
+    publish('1.0.0');
+    expect((await manager.previewInstall(`${baseUrl}/manifest.json`)).signed).toBe(false);
+    await manager.installFromManifest(`${baseUrl}/manifest.json`);
+    publish('1.1.0', publisher);
+    expect((await manager.updateGame('demo-game')).version).toBe('1.1.0');
+
+    for (const signer of [undefined, stranger]) {
+      publish('1.2.0', signer);
+      await expect(manager.updateGame('demo-game')).rejects.toMatchObject({ code: 'game_update_failed' });
+      expect(manager.getInstalledGame('demo-game')).toMatchObject({
+        version: '1.1.0',
+        status: 'installed',
+        lastError: expect.stringContaining('not signed with the key') as unknown,
+      });
+    }
+    // Going back to the unsigned version does not lift the pin
+    await manager.rollbackGame('demo-game');
+    publish('1.2.0');
+    await expect(manager.updateGame('demo-game')).rejects.toMatchObject({ code: 'game_update_failed' });
+    publish('1.2.0', publisher);
+    expect((await manager.updateGame('demo-game')).version).toBe('1.2.0');
+  });
+
+  it('keeps updating a game installed before permissions existed', async () => {
+    const manager = createManager();
+    await manager.boot();
+    await installAndUpdate(manager);
+    dbFixture.db.update(schema.installedGames).set({ approvedPermissionsJson: null }).run();
+    const v12 = createBundleAndManifest(baseUrl, '1.2.0');
+    currentManifest = v12.manifest;
+    currentEtag = '"etag-3"';
+    bundles.set('demo-game-1.2.0.tar.gz', v12.bundle);
+    await manager.checkAutoUpdates();
+    expect(manager.getInstalledGame('demo-game')).toMatchObject({ version: '1.2.0', pendingUpdate: null });
   });
 
   it('inherits space enablement from enabledByDefault and applies per-space overrides', async () => {
@@ -595,7 +884,7 @@ describe('GamePluginManager', () => {
     ).rejects.toMatchObject({ code: 'game_disabled', statusCode: 403 });
 
     // Flip enabledByDefault to false: 'other' inherits false, 'space' explicit true override wins
-    manager.updateGameSettings('demo-game', { enabledByDefault: false });
+    await manager.updateGameSettings('demo-game', { enabledByDefault: false });
     expect(manager.isGameEnabledInSpace('other', 'demo-game')).toBe(false);
 
     manager.setSpaceGameEnabled('space', 'demo-game', true);
@@ -612,7 +901,7 @@ describe('GamePluginManager', () => {
     const firstManager = createManager();
     await firstManager.boot();
     await firstManager.installFromManifest(`${baseUrl}/manifest.json`);
-    firstManager.dispose();
+    await firstManager.dispose();
 
     // Restart with a fresh manager pointing at the same DB and dataDir
     const restarted = createManager();
@@ -632,7 +921,7 @@ describe('GamePluginManager', () => {
     expect(afterFailure?.lastError).toBeTruthy();
 
     // Existing room still works
-    expect(restarted.commandRoom('voice', 'demo-game', room.roomId, 'a', { type: 'move' }, {})).toMatchObject({
+    expect(await restarted.commandRoom('voice', 'demo-game', room.roomId, 'a', { type: 'move' }, {})).toMatchObject({
       ok: true,
       version: '1.0.0',
     });

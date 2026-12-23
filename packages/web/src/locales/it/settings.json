@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "L’indicatore di livello si attiva quando entri in un canale vocale."
+      },
+      "gate": {
+        "label": "Attivazione vocale",
+        "description": "Invia la tua voce solo quando supera la soglia. Trascina l’indicatore sul misuratore per impostarla.",
+        "thresholdLabel": "Soglia di attivazione vocale"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Controllo automatico del guadagno",
         "description": "Regola automaticamente il volume del microfono. Può abbassare la voce durante le dirette."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Canali vocali",
+      "enabled": {
+        "label": "Conferma prima di entrare",
+        "description": "Un solo clic su un canale vocale chiede conferma prima di connettersi. Un doppio clic entra subito."
+      },
+      "clickDelay": {
+        "label": "Intervallo del doppio clic",
+        "description": "Quanto il primo clic attende il secondo prima di chiedere. Aumentalo se i tuoi doppi clic aprono la conferma."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video degli altri",
+      "normal": {
+        "label": "Normale",
+        "description": "Le fotocamere e gli stream che guardi."
+      },
+      "saver": {
+        "label": "Risparmio dati",
+        "description": "Fotocamere in bassa qualità. Gli stream che guardi restano nitidi."
+      },
+      "audio": {
+        "label": "Solo audio",
+        "description": "Nessun video. Senti la chiamata e gli stream che guardi."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Istanza",
       "bots": "Bot",
       "developer": "Sviluppatore",
-      "stickers": "Adesivi"
+      "stickers": "Adesivi",
+      "android": "Android",
+      "notifications": "Notifiche"
     },
     "logOut": "Esci",
     "backToMenu": "Torna al menu delle impostazioni"
@@ -574,5 +607,17 @@
     "deletePackTitle": "Eliminare \"{{name}}\"?",
     "deletePackDescription": "L’album viene rimosso. Gli adesivi già inviati restano in chat.",
     "deletePackSuccess": "Album eliminato."
+  },
+  "notifications": {
+    "label": "Notifiche su questo dispositivo",
+    "hint": "Messaggi diretti, menzioni, chiamate e richieste di amicizia quando non stai guardando Veyvox. Ogni spazio ha le proprie impostazioni.",
+    "unsupported": "Questo browser non può mostrare notifiche.",
+    "needsHttps": "Le notifiche richiedono una connessione sicura (https).",
+    "homeScreen": "Su iPhone o iPad, aggiungi prima Veyvox alla schermata Home e aprilo da lì.",
+    "blocked": "Bloccate nel browser. Consenti le notifiche di questo sito nelle sue impostazioni.",
+    "active": "Arrivano anche quando Veyvox è chiuso.",
+    "disabled": "Solo con Veyvox aperto: questo server ha disattivato le notifiche push.",
+    "failed": "Solo con Veyvox aperto: il servizio push del browser non è raggiungibile.",
+    "privacy": "Con Veyvox chiuso passano, cifrate, dal servizio del produttore del browser. Vede quando ne arriva una, non cosa dice."
   }
 }

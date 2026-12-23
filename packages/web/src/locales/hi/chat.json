@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF लिंक कॉपी हुआ",
     "copiedImageLink": "छवि लिंक कॉपी हुआ",
     "uploadExpired": "\"{{content}}\" नहीं भेजा जा सका — अपलोड समाप्त।",
-    "attachmentOnly": "(केवल अनुलग्नक)"
+    "attachmentOnly": "(केवल अनुलग्नक)",
+    "copiedImage": "छवि कॉपी की गई",
+    "copyImageFailed": "छवि कॉपी नहीं की जा सकी",
+    "sendExpired": "\"{{content}}\" नहीं भेजा जा सका: इसने बहुत देर इंतज़ार किया।"
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "आपने प्रतिक्रिया दी",
       "byOne": "{{name}} ने प्रतिक्रिया दी",
       "byMany": "प्रतिक्रियाएं: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "नहीं भेजा गया"
+    },
+    "webhook": "वेबहुक"
   },
   "list": {
     "noHistoryPermission": "इस चैनल में संदेश इतिहास देखने की अनुमति नहीं",
@@ -106,7 +113,8 @@
       "video": "वीडियो तैयार हो रहा है… {{percent}}%",
       "sendOriginal": "मूल भेजें",
       "cancel": "रद्द करें"
-    }
+    },
+    "mentionRoles": "भूमिकाएँ"
   },
   "menu": {
     "saveImage": "छवि सहेजें",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "छवि सहेजें",
     "copy": "छवि कॉपी करें",
-    "alt": "छवि पूर्वावलोकन"
+    "alt": "छवि पूर्वावलोकन",
+    "more": "और कार्रवाइयाँ"
   },
   "invite": {
     "sentBy": "{{name}} ने आमंत्रण भेजा",
@@ -299,6 +308,8 @@
     "jump": "संदेश पर जाएं",
     "unpin": "अनपिन करें",
     "deletedMessage": "संदेश हटाया गया",
-    "attachmentOnly": "अनुलग्नक"
+    "attachmentOnly": "अनुलग्नक",
+    "system": "{{actor}} ने <message>एक संदेश</message> पिन किया",
+    "titleUnseen": "पिन संदेश, नए पिन के साथ"
   }
 }

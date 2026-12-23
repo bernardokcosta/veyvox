@@ -57,9 +57,9 @@ updates:
       - dependency-name: tailwindcss
         update-types: ["version-update:semver-major"]
 
-      # TypeScript stays on 5. Version 7 removes the `baseUrl` compiler option
-      # (TS5102), which the workspace tsconfigs rely on.
-      # Unblock: a PR that migrates every tsconfig off baseUrl first.
+      # TypeScript stays on 6. The workspace no longer uses baseUrl or node10
+      # resolution, but typescript-eslint only supports versions below 6.1.
+      # Unblock: a typescript-eslint release that accepts TypeScript 7.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 

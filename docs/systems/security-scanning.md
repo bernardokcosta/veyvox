@@ -74,9 +74,9 @@ No dependency exception remains in `osv-scanner.toml`. On 2026-11-10 the
 deepmerge 4.3.1 CVE-2026-93753 / GHSA-gcqx-w48m-w2h4 waiver was removed by
 eliminating the vulnerable package, not by dismissing its alert or downgrading.
 
-The sole current parent, node-resolve 16.0.3 through Workbox/vite-plugin-pwa,
+The sole current parent, node-resolve 16.1.0 through Workbox/vite-plugin-pwa,
 used deepmerge only to clone a private data-only defaults constant. The versioned
-`patches/@rollup__plugin-node-resolve@16.0.3.patch` replaces that one call with
+`patches/@rollup__plugin-node-resolve@16.1.0.patch` replaces that one call with
 structuredClone in both CJS/ESM; the exact parent edge is removed with the existing
 pnpm override mechanism. No generic merge library/API is substituted and no new
 dependency is added. Root/installed lockfile and actual resolver tests verify
@@ -191,7 +191,7 @@ Full reports remain available regardless of console rule classification.
 
 Dependabot covers npm, GitHub Actions and the pinned Dockerfile base. Minor/patch
 npm updates and Action updates are grouped; major upgrades are reviewed separately.
-The remaining deliberate ignores are Tailwind 3, TypeScript 5, per-package
+The remaining deliberate ignores are Tailwind 3, TypeScript 6, per-package
 `@types/node`, the exact-patched `uiohook-napi` and Node-image majors. Their
 conditions live in `.github/dependabot.yml`; the Workers-based Vitest deferral no
 longer applies. React 19, Fastify 5, tus 2 and Electron 45 are already in use.

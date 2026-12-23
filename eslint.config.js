@@ -112,6 +112,19 @@ module.exports = tseslint.config(
   },
 
   {
+    // k6 load scripts (scripts/load): ES modules run by the external k6
+    // binary, which has its own globals and none of Node's.
+    files: ['scripts/load/*.k6.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: {
+        __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly', open: 'readonly', console: 'readonly',
+        setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', clearInterval: 'readonly',
+      },
+    },
+  },
+
+  {
     // ES-module Node scripts: version bump, icon generation, the i18n check
     // and the Flatpak manifest tooling.
     files: ['**/*.mjs'],

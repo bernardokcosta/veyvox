@@ -4,7 +4,10 @@
     "copiedGifLink": "نُسخ رابط GIF",
     "copiedImageLink": "نُسخ رابط الصورة",
     "uploadExpired": "تعذّر إرسال \"{{content}}\" — انتهت صلاحية الرفع.",
-    "attachmentOnly": "(مرفق فقط)"
+    "attachmentOnly": "(مرفق فقط)",
+    "copiedImage": "تم نسخ الصورة",
+    "copyImageFailed": "تعذّر نسخ الصورة",
+    "sendExpired": "تعذّر إرسال \"{{content}}\": طال انتظارها أكثر من اللازم."
   },
   "message": {
     "edit": {
@@ -39,7 +42,11 @@
       "bySelf": "تفاعلت",
       "byOne": "تفاعل {{name}}",
       "byMany": "التفاعلات: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "لم تُرسل"
+    },
+    "webhook": "ويب هوك"
   },
   "list": {
     "noHistoryPermission": "ليس لديك إذن لعرض سجل الرسائل في هذه القناة",
@@ -118,7 +125,8 @@
       "video": "جارٍ تجهيز الفيديو… {{percent}}%",
       "sendOriginal": "إرسال الأصل",
       "cancel": "إلغاء"
-    }
+    },
+    "mentionRoles": "الأدوار"
   },
   "menu": {
     "saveImage": "حفظ الصورة",
@@ -160,7 +168,8 @@
   "preview": {
     "save": "حفظ الصورة",
     "copy": "نسخ الصورة",
-    "alt": "معاينة الصورة"
+    "alt": "معاينة الصورة",
+    "more": "المزيد من الإجراءات"
   },
   "invite": {
     "sentBy": "دعوة من {{name}}",
@@ -335,6 +344,8 @@
     "jump": "الانتقال إلى الرسالة",
     "unpin": "إلغاء التثبيت",
     "deletedMessage": "حُذفت الرسالة",
-    "attachmentOnly": "مرفق"
+    "attachmentOnly": "مرفق",
+    "system": "ثبّت {{actor}} <message>رسالة</message>",
+    "titleUnseen": "الرسائل المثبتة، وفيها الجديد"
   }
 }

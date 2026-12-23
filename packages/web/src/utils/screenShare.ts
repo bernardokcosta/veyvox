@@ -4,6 +4,7 @@ import { useVoiceStore } from '../stores/voiceStore';
 import type { ScreenShareConfig, ScreenShareAudioState } from '../stores/voiceStore';
 import { getStreamingLimits } from '../stores/settingsStore';
 import { resolveAdvertisedScreenShareCodec, resolveScreenShareCodec } from './screenShareCodec';
+import { fullLayerImplementation } from './codecAcceleration';
 import { getPublisherPC, getMediaStreamTrack, getPublishedMediaStreamTracks, getBackupMediaStreamTrack,
   isRtpSenderActive, syncScreenShareVideoEncodingCeilings, type ScreenShareBackupEncoding } from './livekitInternals';
 import { broadcastVoiceStatus } from './voice';
@@ -1125,15 +1126,9 @@ function normalizeVideoCodec(value: string | undefined): PublishedScreenShareCod
   return null;
 }
 
-/**
- * With two layers Chromium names one encoder per layer, lowest first:
- * `SimulcastEncoderAdapter (OpenH264, MediaFoundation...)`. Only the full layer
- * is worth a warning; the light copy in software costs little.
- */
+/** Only the full layer is worth a warning; the light copy in software costs little. */
 export function isSoftwareH264(encoderImpl: string | null): boolean {
-  if (!encoderImpl) return false;
-  const layers = /^SimulcastEncoderAdapter \((.*)\)$/.exec(encoderImpl)?.[1];
-  return /openh264/i.test(layers ? layers.split(', ').at(-1)! : encoderImpl);
+  return encoderImpl !== null && /openh264/i.test(fullLayerImplementation(encoderImpl));
 }
 
 async function inspectPublishedEncoder(

@@ -57,6 +57,6 @@ describe('native DM call actions', () => {
     handleDisconnectAction(); expect(wsSend).toHaveBeenCalledExactlyOnceWith({ type: 'dm_call_end', dmChannelId: DM }); expect(useVoiceStore.getState().activeDmCall).toBeNull(); expect(disconnect).toHaveBeenCalledOnce();
   });
   it('retries the native room ID, without a call-key/origin fallback', () => {
-    const connect = vi.fn(async () => {}); useVoiceStore.setState({ connectFn: connect, activeDmCall: { dmChannelId: DM } }); reconnectVoice(); expect(connect).toHaveBeenCalledWith(DM, true);
+    const connect = vi.fn(async () => {}); useVoiceStore.setState({ connectFn: connect, activeDmCall: { dmChannelId: DM } }); reconnectVoice(); expect(connect).toHaveBeenCalledWith(DM, true, { keepIntent: true });
   });
 });

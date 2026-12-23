@@ -16,9 +16,12 @@ Source files:
 - Audio engine: `packages/web/src/audio/AudioManager.ts`
 - Alert gate (Do Not Disturb): `packages/web/src/utils/alerts.ts`
   (`playAlertSound`, `showAlertNotification`), pure rule `isAlertAllowed` in
-  `utils/notificationFilters.ts`; OS notifications raised by
-  `packages/web/src/components/NotificationController.tsx`
-- Pure helpers: `packages/web/src/utils/notificationFilters.ts`,
+  `packages/shared/src/messageAlerts.ts`; OS notifications raised by
+  `packages/web/src/components/NotificationController.tsx`, and by the server for a
+  closed browser ([push.md](push.md))
+- What the user is looking at (window focus, channels on screen):
+  `packages/web/src/utils/windowAttention.ts`
+- Pure helpers: `packages/shared/src/messageAlerts.ts` (also the server's rule),
   `packages/web/src/utils/streamWatchProtocol.ts`,
   `packages/web/src/utils/voiceSoundTransitions.ts` (mute/deafen cue selection)
 - SFX volume: `packages/web/src/utils/sfx.ts` (`getSfxVolume`, `SFX_BASE_VOLUME`)
@@ -186,11 +189,17 @@ claimed as installed-app or real multi-device media acceptance.
 
 One predicate decides whether a newly arrived message alerts the user:
 `messageAlertsUser(event, { everyMessage })` in `utils/alerts.ts`, over the pure
-rule `isMessageAlert` in `utils/notificationFilters.ts`. `SoundController`
+rule `isMessageAlert` in `packages/shared/src/messageAlerts.ts`. `SoundController`
 calls it before `message.ogg` and `NotificationController` calls it before the
-new-message OS notification, so the two outputs cannot drift apart.
+new-message OS notification, so the two outputs cannot drift apart. One
+difference: the line a call writes into its DM while it rings raises no
+notification, because the ring has its own. The text comes from
+`utils/notificationBody.ts`: mentions by name, system messages as the app shows
+them, no Markdown. The Android app shows both kinds through its shell
+(mobile-native.md, "Notifications").
 
-**Rule.** Never for the user's own message. Otherwise always for a DM. For a
+**Rule.** Never for the user's own message. Never for a message in a channel
+the user is looking at (below). Otherwise always for a DM. For a
 space channel it follows the channel's notification policy (below): never
 while the channel or its space is muted, never on `nothing` (mentions
 included), always on `all`, and on `mentions` (the default) only for a message
@@ -207,16 +216,45 @@ sound or DMs.
 | `nothing` | no | no | no | no | no |
 | muted (any level) | no | no | no | no | no |
 | DM (any setting) | alerts | alerts | alerts | alerts | alerts |
+| channel in view (DM or space, any setting) | no | no | no | no | no |
+
+**A channel the user is looking at never alerts.** `isChannelInView`
+(`utils/windowAttention.ts`) holds when a `MessageList` for the channel is
+mounted and the window has the user's attention; `messageAlertsUser` checks
+it before the pure rule `isMessageAlert`, which stays about the message and
+the channel's settings. They see the message arrive, so no
+`message.ogg` and no OS notification, for a DM too, on `all`, for a mention,
+and with the every-message preference on. Neither the scroll position nor
+the new-messages pill matters: an open channel read further up still counts
+as seen.
+- *On screen.* Each mounted `MessageList` declares its channel
+  (`showChannelOnScreen`, reference counted, withdrawn on unmount): the main
+  view, the text chat beside a voice channel, the mobile chat screen. It does
+  not use `currentChannelId`, which can stay set after the view is gone. On
+  mobile, a screen pushed above the chat (members, profile) leaves the chat
+  mounted underneath, so its channel still counts as on screen.
+- *Attention.* The window is visible and focused. `trackWindowAttention`
+  follows `focus`/`blur`/`visibilitychange` and, on desktop, the bridge's
+  `onWindowFocusChange`; `NotificationController` and `SoundController` each
+  run it while mounted. Without a tracker, `hasWindowAttention` asks the
+  document. `NotificationController` already raised no notification at all
+  while the window has the user's attention; it reads the same flag.
+- *Out of view.* Any other channel, or the same one once the window loses
+  focus or is hidden, alerts as the rest of this section says.
 
 **Mass mentions come from the stamp.** `@everyone`, `@here` and roles are read
 from the message's `mentionEveryone` and `mentionRoleIds`, which the instance
-hosting the space sets only for what it let an author with MENTION_EVERYONE
-send (permissions.md, "Mass mentions"), never from the text. A space on an
+hosting the space sets only for what it let through: anything from an author
+with MENTION_EVERYONE, and mentions of roles marked mentionable from anyone
+(permissions.md, "Mass mentions"), never from the text. A space on an
 instance from before the permission sends no stamp, so its `@everyone` does
 not alert. Direct `<@id>` mentions are read from the text, as before. The
 user's roles are their roles on the space's instance (`myRoleIds` on the
 space, from `ready` and from each `GET /api/spaces/:id`, kept for spaces that
-are not open, read by `selectMyRoleIdsInChannel`). The message highlight in
+are not open, read by `selectMyRoleIdsInChannel`). The owner group mention
+(`<@&owner>`, stamped as the role id `owner`) counts as a role the space's
+owner holds (`selectOwnsChannelSpace`), so it follows the role column and
+`suppressRoles`. The message highlight in
 `Message.tsx` uses the same `messageMentions` and shows any of the three,
 whatever the switches say.
 
@@ -308,9 +346,12 @@ the same settings. Do Not Disturb then applies on top, as before.
 - A muted channel shows a crossed-out bell in the channel list
   (`ChannelMutedIndicator`), for its own mute or its space's. Unread state and
   counts are unchanged by settings, as they are by Do Not Disturb. The one
-  visible difference: a muted space draws its unread count badge in
+  visible difference: a muted space draws its mention badge in
   `interactive-muted` instead of the notification colour (websocket.md,
   "Unread counts").
+- Whether this device shows notifications at all is a switch of its own, in
+  **Settings > Notifications** (push.md, "Client"). In a browser it starts off. It
+  does not affect sounds.
 
 The controls live in `components/notifications/`. Voice channels have no
 bell; their text chat follows the space setting.
@@ -319,7 +360,7 @@ bell; their text chat follows the space setting.
 
 ## Do Not Disturb
 
-Two cues are **alerts**: they draw attention to something another person did.
+Three kinds are **alerts**: they draw attention to something another person did.
 Every other cue is feedback on the user's own action or on the call they are
 in. Only alerts are subject to the user's status.
 
@@ -327,13 +368,14 @@ in. Only alerts are subject to the user's status.
 |---|---|---|
 | `message` | `message.ogg` | new-message notification (window unfocused) |
 | `incoming_call` | `call_ringing.ogg` loop | "is calling you" notification (window unfocused) |
+| `friend_request` | none | "wants to be your friend" notification (window unfocused) |
 
 **Rule.** While the user's status is `dnd`, both outputs of every alert kind
 are withheld. `online` and `idle` do not suppress anything, and neither does an
 unknown status (no user loaded yet).
 
 **What still happens on `dnd`:**
-- Unread state, unread counts and the desktop badge (`set-badge-count`) keep
+- Unread state, unread counts and the app badge keep
   updating. They are silent and are not routed through the gate.
 - The in-app incoming-call card still appears, so the call can be answered;
   only the ringing loop and the OS notification are withheld.
@@ -360,7 +402,7 @@ raised again when the user leaves `dnd`, because the in-app card already shows
 the waiting call.
 
 **One decision point.** The rule lives in `isAlertAllowed(kind, selfStatus)`
-(`utils/notificationFilters.ts`, pure). Callers never test the status
+(`packages/shared/src/messageAlerts.ts`, pure). Callers never test the status
 themselves: they raise an alert through `playAlertSound(kind)` or
 `showAlertNotification(kind, ...)` (`utils/alerts.ts`), which read the status
 at the moment of the alert, so a status change applies to the next alert
@@ -378,6 +420,14 @@ is called; the preload and main process are unchanged. Any desktop build works
 with it, and the rule reaches desktop users when their instance serves the new
 renderer, not when the app updates. The main process's own update-available
 notifications are not chat alerts and do not consult the status.
+
+## App badge
+
+The number on the app's icon (`hooks/useAppBadgeCount.ts`) is what waits for the
+user: unread direct messages, unread mentions in spaces and pending friend requests,
+the same numbers the space sidebar shows. Other unread messages in spaces do not count.
+It is drawn by the desktop app (desktop.md, "App badge") and by an installed web app
+whose browser has the Badging API. It is only updated while Veyvox runs.
 
 ---
 
@@ -534,6 +584,22 @@ stale watcher entries from the previous run.
 
 **Why not `LocalTrackSubscribed`?** Insufficient: fires only for the first
 subscriber and has no unsubscribe counterpart in LiveKit JS 2.17.
+
+**Showing the viewers.** The same watcher set is shown to the sharer on its
+own stream tile: `StreamWatchersBadge` (`components/voice/`), next to the
+LIVE badge, shows an eye and the count. Clicking it opens a `.glass` popover
+with the viewers' avatars in a grid (six per row, two rows, then it scrolls).
+On desktop a viewer's name shows in a tooltip on hover, with no delay. On a
+touch layout (`uiStore.isMobile`, where `Tooltip` renders nothing) tapping an
+avatar shows the name under the grid. `streamWatchersOf`
+(`utils/streamWatchers.ts`) maps the identities to `participants[]`, in the
+room's participant order, skipping an identity no participant is listed under
+yet. It is rendered for the local share only. The pings are room-wide, so other
+clients fill entries for other sharers too, but a client that joined mid-share
+never heard the earlier pings, and its count would be wrong. So only the sharer's
+own entry is complete. A viewer whose ping cannot be placed (an older client
+naming the sharer by an id this client does not list) is missing from the
+count as it is from the cues.
 
 ### Room-scoped watcher identity
 

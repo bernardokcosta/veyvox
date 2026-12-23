@@ -152,8 +152,10 @@ the current socket's own `ready`, user update and presence events; identity
 comparisons use the account ID. `selectMyChosenStatus` is the shared read for
 Do Not Disturb, ringing, settings and self-status display. `useShownStatus`
 substitutes that choice only for the current native user; other roster rows keep
-their published status. `authStore.updateProfile({ status })` writes through the
-primary API. There is no secondary status authority, old-host cache or resend to
+their published status. The status is changed in Settings › Account and, on desktop,
+from the user's own profile card opened from the user area at the bottom of the
+channel sidebar (`ProfileStatusPicker`). Both call
+`authStore.updateProfile({ status })`, which writes through the primary API. There is no secondary status authority, old-host cache or resend to
 peer sessions. Logout/replacement invalidates old reports.
 
 ### Boot Reset (`utils/presenceBoot.ts`)

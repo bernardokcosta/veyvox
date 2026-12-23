@@ -12,7 +12,8 @@
     "video": "動画",
     "audio": "音声",
     "files_other": "📎 {{count}} ファイル",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "あなた: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 {{spaceName}} への招待を送信",

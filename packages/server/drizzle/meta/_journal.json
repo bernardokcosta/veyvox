@@ -414,6 +414,62 @@
       "when": 1796855929668,
       "tag": "0058_drop_legacy_juno_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1797999250018,
+      "tag": "0059_broken_talkback",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "6",
+      "when": 1798001012196,
+      "tag": "0060_zippy_edwin_jarvis",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "6",
+      "when": 1798001587435,
+      "tag": "0061_webhooks",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "6",
+      "when": 1798001589085,
+      "tag": "0062_webhooks_unread_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1798002962919,
+      "tag": "0063_amusing_madame_hydra",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1798003373511,
+      "tag": "0064_dashing_mac_gargan",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "6",
+      "when": 1798003653052,
+      "tag": "0065_dm_pins",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "6",
+      "when": 1798004192576,
+      "tag": "0066_push_and_sidebar_dms",
+      "breakpoints": true
     }
   ]
 }

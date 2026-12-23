@@ -1,5 +1,6 @@
 import { sqliteTable, text, integer, primaryKey, foreignKey, real, index, uniqueIndex, check } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
+import type { Embed } from '@veyvox/shared';
 
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
@@ -57,6 +58,13 @@ export const spaces = sqliteTable('spaces', {
   avatarColor: text('avatar_color'),
   ownerId: text('owner_id').notNull().references(() => users.id),
   ownerTitle: text('owner_title'),
+  // Owner display (OwnerDisplay in shared/src/types.ts), set by the owner
+  // alone and reset to these defaults on an ownership transfer.
+  ownerHoisted: integer('owner_hoisted').notNull().default(1),
+  ownerColor: text('owner_color'),
+  ownerColorOverride: integer('owner_color_override').notNull().default(0),
+  ownerCrown: integer('owner_crown').notNull().default(0),
+  ownerMentionable: integer('owner_mentionable').notNull().default(0),
   inviteCode: text('invite_code').unique(),
   visibility: text('visibility').default('private'),
   description: text('description'),
@@ -142,6 +150,16 @@ export const installedGames = sqliteTable('installed_games', {
   installedAt: integer('installed_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
   lastCheckedAt: integer('last_checked_at'),
+  /** Turned off for the whole instance by an admin; its code does not run. */
+  disabled: integer('disabled').notNull().default(0),
+  /** The version kept on disk that a rollback returns to. */
+  previousVersion: text('previous_version'),
+  /** JSON array of approved plugin permissions; null = installed before permissions existed (all of them). */
+  approvedPermissionsJson: text('approved_permissions_json'),
+  /** JSON `{version, permissions}` of an update waiting for approval of new permissions. */
+  pendingUpdateJson: text('pending_update_json'),
+  /** Ed25519 public key (base64) of the first signed version; later versions must match it. */
+  signingKey: text('signing_key'),
 });
 
 export const spaceEnabledGames = sqliteTable('space_enabled_games', {
@@ -202,7 +220,8 @@ export const gamePlayerStats = sqliteTable('game_player_stats', {
 export const messages = sqliteTable('messages', {
   id: text('id').primaryKey(),
   channelId: text('channel_id').notNull().references(() => channels.id, { onDelete: 'cascade' }),
-  userId: text('user_id').notNull().references(() => users.id),
+  /** The member who wrote it (for a system row, who caused it). Null for a webhook's message, whose author is its `webhook_messages` row. */
+  userId: text('user_id').references(() => users.id),
   replyToId: text('reply_to_id'),
   content: text('content'),
   type: text('type', { enum: ['user', 'system'] }).notNull().default('user'),
@@ -213,7 +232,9 @@ export const messages = sqliteTable('messages', {
     columns: [table.replyToId],
     foreignColumns: [table.id],
   }).onDelete('set null'),
-  channelIdx: index('idx_messages_channel_id').on(table.channelId),
+  // History pages (utils/messagePaging.ts): newest first within a channel, so
+  // opening a channel reads one page instead of sorting every message in it.
+  historyIdx: index('idx_messages_channel_history').on(table.channelId, table.createdAt, table.id),
   userIdx: index('idx_messages_user_id').on(table.userId),
   // Unread counts (ws/channelUnreadCounts.ts): the messages of a channel after
   // a read cursor, compared as numbers, with the author to leave out the
@@ -222,7 +243,46 @@ export const messages = sqliteTable('messages', {
   // qualified column in an index expression, and the query must spell it
   // `CAST(... AS INTEGER)` in this case for the planner to match it.
   unreadIdx: index('idx_messages_channel_unread').on(table.channelId, sql`CAST(id AS INTEGER)`, table.userId, table.type),
+  // Unread mentions (ws/channelUnreadCounts.ts): only the messages that can
+  // hold a mention token, each of which has an '@'. A query must repeat the
+  // condition as written here for the planner to use the index.
+  mentionIdx: index('idx_messages_channel_mentions').on(table.channelId, sql`CAST(id AS INTEGER)`)
+    .where(sql`instr(content, '@') > 0`),
 }));
+
+/** Incoming webhooks of text channels (docs/systems/webhooks.md). */
+export const webhooks = sqliteTable('webhooks', {
+  id: text('id').primaryKey(),
+  channelId: text('channel_id').notNull().references(() => channels.id, { onDelete: 'cascade' }),
+  /** Who issued the current token. Every delivery needs their permissions in the channel. */
+  issuerId: text('issuer_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  /** Bare upload filename. */
+  avatar: text('avatar'),
+  /** SHA-256 of the token, hex. The token itself is shown once and never stored. */
+  tokenHash: text('token_hash').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (table) => ({
+  channelIdx: index('idx_webhooks_channel_id').on(table.channelId),
+}));
+
+/**
+ * What a webhook's message showed when it was sent: its author and its cards.
+ * A copy, so renaming or deleting the webhook does not rewrite history; hence
+ * no foreign key to `webhooks`.
+ */
+export const webhookMessages = sqliteTable('webhook_messages', {
+  messageId: text('message_id').primaryKey().references(() => messages.id, { onDelete: 'cascade' }),
+  webhookId: text('webhook_id').notNull(),
+  /** The webhook's own name; `name` is the one this message was sent under. */
+  webhookName: text('webhook_name').notNull(),
+  name: text('name').notNull(),
+  /** Bare upload filename (the webhook's own avatar) or the http(s) URL the sender gave. */
+  avatar: text('avatar'),
+  /** The role mentions that alert, decided on delivery (utils/massMentionGate.ts). */
+  mentionRoleIds: text('mention_role_ids', { mode: 'json' }).$type<string[]>().notNull(),
+  embeds: text('embeds', { mode: 'json' }).$type<Embed[]>().notNull(),
+});
 
 export const pinnedMessages = sqliteTable('pinned_messages', {
   id: text('id').primaryKey(),
@@ -233,6 +293,61 @@ export const pinnedMessages = sqliteTable('pinned_messages', {
 }, (table) => ({
   channelIdx: index('idx_pinned_messages_channel').on(table.channelId),
   messageUnique: uniqueIndex('idx_pinned_messages_message').on(table.messageId),
+}));
+
+/**
+ * The sends clients named (`clientId`), each with the message it created, so a
+ * repeated request answers with that message (utils/messageSendKeys.ts).
+ * `channel_id` and `message_id` name a space or a DM message and carry no
+ * foreign key: the row outlives a deleted message, which a repeat must not
+ * bring back. The storage janitor drops rows after 7 days.
+ */
+export const messageSendKeys = sqliteTable('message_send_keys', {
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  clientId: text('client_id').notNull(),
+  channelId: text('channel_id').notNull(),
+  messageId: text('message_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.userId, table.clientId] }),
+}));
+
+/** The pins of DMs and group DMs; `pinned_messages` with DM foreign keys. */
+export const dmPinnedMessages = sqliteTable('dm_pinned_messages', {
+  id: text('id').primaryKey(),
+  dmChannelId: text('dm_channel_id').notNull().references(() => dmChannels.id, { onDelete: 'cascade' }),
+  messageId: text('message_id').notNull().references(() => dmMessages.id, { onDelete: 'cascade' }),
+  pinnedById: text('pinned_by_id'),
+  createdAt: integer('created_at').notNull(),
+}, (table) => ({
+  channelIdx: index('idx_dm_pinned_messages_channel').on(table.dmChannelId),
+  messageUnique: uniqueIndex('idx_dm_pinned_messages_message').on(table.messageId),
+}));
+
+/**
+ * Which `dm_messages` rows are the "X pinned a message" kind. Those rows are
+ * passive: not unread, not the conversation's preview. They are listed here so
+ * the unread count can leave them out and still read its index alone
+ * (ws/channelUnreadCounts.ts) instead of the content of every message.
+ */
+export const dmPinNotices = sqliteTable('dm_pin_notices', {
+  messageId: text('message_id').primaryKey().references(() => dmMessages.id, { onDelete: 'cascade' }),
+});
+
+/**
+ * How far a user has seen the pins of a text channel or a DM: the creation
+ * time of the newest pin their pins panel showed. Exactly one of the two ids
+ * is set. No row: they never opened that panel.
+ */
+export const pinReadStates = sqliteTable('pin_read_states', {
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  channelId: text('channel_id').references(() => channels.id, { onDelete: 'cascade' }),
+  dmChannelId: text('dm_channel_id').references(() => dmChannels.id, { onDelete: 'cascade' }),
+  seenAt: integer('seen_at').notNull(),
+}, (table) => ({
+  channelUserUnique: uniqueIndex('idx_pin_read_states_channel_user').on(table.channelId, table.userId),
+  dmChannelUserUnique: uniqueIndex('idx_pin_read_states_dm_channel_user').on(table.dmChannelId, table.userId),
+  oneTarget: check('pin_read_state_target', sql`(${table.channelId} IS NULL) <> (${table.dmChannelId} IS NULL)`),
 }));
 
 export const attachments = sqliteTable('attachments', {
@@ -317,7 +432,8 @@ export const dmMessages = sqliteTable('dm_messages', {
     columns: [table.replyToId],
     foreignColumns: [table.id],
   }).onDelete('set null'),
-  channelIdx: index('idx_dm_messages_dm_channel_id').on(table.dmChannelId),
+  // History pages, as idx_messages_channel_history above.
+  historyIdx: index('idx_dm_messages_channel_history').on(table.dmChannelId, table.createdAt, table.id),
   userIdx: index('idx_dm_messages_user_id').on(table.userId),
   // Unread counts, as idx_messages_channel_unread above.
   unreadIdx: index('idx_dm_messages_channel_unread').on(table.dmChannelId, sql`CAST(id AS INTEGER)`, table.userId),
@@ -375,6 +491,12 @@ export const roles = sqliteTable('roles', {
   color: text('color').default('#b9bbbe'),
   position: integer('position').default(0),
   permissions: text('permissions'), // JSON string of permission keys
+  // Any member may mention the role; otherwise only MENTION_EVERYONE holders.
+  mentionable: integer('mentionable').notNull().default(0),
+  // Its holders get their own group in the member list. The column default
+  // keeps the roles that existed before the setting shown; a role created
+  // through the API starts hidden (POST /api/spaces/:id/roles writes 0).
+  hoisted: integer('hoisted').notNull().default(1),
   createdAt: integer('created_at').notNull(),
   /**
    * Set on a bot's managed role: the bot (users.id) the role was created for
@@ -480,6 +602,39 @@ export const userSpaceLayout = sqliteTable('user_space_layout', {
   updatedAt: integer('updated_at').notNull(),
 });
 
+/**
+ * The direct conversations a user keeps in the space sidebar (dm-system.md,
+ * "Conversations in the sidebar"), in the order they were added. Not to be
+ * confused with messages pinned inside a conversation.
+ */
+export const sidebarDms = sqliteTable('sidebar_dms', {
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  dmChannelId: text('dm_channel_id').notNull().references(() => dmChannels.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.userId, table.dmChannelId] }),
+  dmChannelIdx: index('idx_sidebar_dms_dm_channel_id').on(table.dmChannelId),
+}));
+
+/**
+ * A browser's Web Push subscription (push.md). One row per push endpoint: a
+ * browser that signs in as someone else moves the row to them. It ends with
+ * the session that registered it, and when the push service reports it gone.
+ */
+export const pushSubscriptions = sqliteTable('push_subscriptions', {
+  endpoint: text('endpoint').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  createdAt: integer('created_at').notNull(),
+  /** When the client last registered it; past the per-account limit the oldest goes first. */
+  registeredAt: integer('registered_at').notNull(),
+  /** When the session that registered it ends (ms). Nothing is pushed after that. */
+  expiresAt: integer('expires_at').notNull(),
+}, (table) => ({
+  userIdx: index('idx_push_subscriptions_user_id').on(table.userId),
+}));
+
 export const instanceSettings = sqliteTable('instance_settings', {
   id: integer('id').primaryKey().default(1),
   instanceName: text('instance_name').default('Backspace'),
@@ -516,6 +671,9 @@ export const instanceSettings = sqliteTable('instance_settings', {
   defaultGamesSeeded: integer('default_games_seeded').notNull().default(0),
   /** First-boot timestamp (ms); backfilled by ensureDefaults, so non-null after boot. */
   installedAt: integer('installed_at'),
+  /** VAPID key pair (base64url) that signs Web Push (push.md), made when the first browser asks for it. The private key is never sent to a client. */
+  pushVapidPublicKey: text('push_vapid_public_key'),
+  pushVapidPrivateKey: text('push_vapid_private_key'),
   updatedAt: integer('updated_at').notNull(),
 }, table => ({ singleton: check('instance_settings_singleton', sql`${table.id} = 1`) }));
 

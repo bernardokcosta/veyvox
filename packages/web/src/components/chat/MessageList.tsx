@@ -24,6 +24,7 @@ import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import { userDisplayName } from '../../utils/identity';
 import { formatDmHeaderName } from '../../utils/dmFormatters';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
+import { isPassiveSystemMessage } from '../../utils/systemMessages';
 import { describeError } from '../../i18n/errors';
 import type { EphemeralReply, MessageWithUser } from '@veyvox/shared';
 import { SystemMessage } from './SystemMessage';
@@ -41,6 +42,7 @@ import {
 } from './scrollAnchor';
 import { layoutPixels } from '../../platform/interfaceScale';
 import { useBookmarkedConversation } from '../../hooks/useBookmarks';
+import { showChannelOnScreen } from '../../utils/windowAttention';
 
 const EMPTY_MESSAGES: MessageWithUser[] = [];
 const EMPTY_PENDING_BUBBLES: PendingBubble[] = [];
@@ -174,9 +176,11 @@ function focusJumpTarget(el: HTMLElement): void {
   el.focus({ preventScroll: true });
 }
 
-function isSameGroup(prev: MessageWithUser, curr: MessageWithUser): boolean {
+export function isSameGroup(prev: MessageWithUser, curr: MessageWithUser): boolean {
   if (prev.type === 'system' || curr.type === 'system') return false;
   if (prev.userId !== curr.userId) return false;
+  // One webhook may post under several names and avatars.
+  if (curr.webhookId && (prev.user.displayName !== curr.user.displayName || prev.user.avatar !== curr.user.avatar)) return false;
   const timeDiff = curr.createdAt - prev.createdAt;
   return timeDiff < 5 * 60 * 1000; // 5 minutes
 }
@@ -600,6 +604,10 @@ export function MessageList({ channelId, jumpToMessageId, onJumpHandled }: Messa
     }
   }, [channelId, loadMessages, canReadHistory, channelKnown]);
 
+  // On screen while mounted: a message arriving here while the window has the
+  // user's attention does not alert them (sounds.md, "Which messages alert").
+  useEffect(() => showChannelOnScreen(channelId), [channelId]);
+
   // Track the last message ID so the ack re-fires when a temp message is replaced by its server-confirmed ID
   const lastMessageId = messages.length > 0 ? messages[messages.length - 1]?.id ?? '' : '';
 
@@ -660,9 +668,10 @@ export function MessageList({ channelId, jumpToMessageId, onJumpHandled }: Messa
     };
   }, [channelId, saveScrollPosition]);
 
+  // Rows that are never unread: the user's own, and passive system rows.
   // Messages and the verified current account use the same native ID domain.
-  const isOwnMessage = useCallback(
-    (message: MessageWithUser) => message.userId === useAuthStore.getState().user?.id,
+  const isNeverUnread = useCallback(
+    (message: MessageWithUser) => message.userId === useAuthStore.getState().user?.id || isPassiveSystemMessage(message),
     [],
   );
 
@@ -705,14 +714,14 @@ export function MessageList({ channelId, jumpToMessageId, onJumpHandled }: Messa
     await nextFrame();
     if (!isCurrent()) return;
     const rows = useChatStore.getState().messages.get(requestChannelId) ?? [];
-    const first = result === 'loaded' ? firstUnreadMessageId(rows, lastReadId, isOwnMessage) : null;
+    const first = result === 'loaded' ? firstUnreadMessageId(rows, lastReadId, isNeverUnread) : null;
     if (first) {
       anchorAtUnread(first);
       return;
     }
     setAnchor(BOTTOM_ANCHOR);
     applyAnchor();
-  }, [channelId, setAnchor, loadMessagesAround, isOwnMessage, anchorAtUnread, applyAnchor]);
+  }, [channelId, setAnchor, loadMessagesAround, isNeverUnread, anchorAtUnread, applyAnchor]);
 
   /** Take the open target once the channel's rows are rendered. */
   const openChannel = useCallback(() => {
@@ -734,7 +743,7 @@ export function MessageList({ channelId, jumpToMessageId, onJumpHandled }: Messa
         void openAtUnreadWindow(target.lastReadId);
         return;
       }
-      const first = firstUnreadMessageId(rows, target.lastReadId, isOwnMessage);
+      const first = firstUnreadMessageId(rows, target.lastReadId, isNeverUnread);
       if (first) {
         anchorAtUnread(first);
         return;
@@ -742,7 +751,7 @@ export function MessageList({ channelId, jumpToMessageId, onJumpHandled }: Messa
     }
     setAnchor(BOTTOM_ANCHOR);
     applyAnchor();
-  }, [channelId, setAnchor, applyAnchor, restoreAnchor, openAtUnreadWindow, isOwnMessage, anchorAtUnread]);
+  }, [channelId, setAnchor, applyAnchor, restoreAnchor, openAtUnreadWindow, isNeverUnread, anchorAtUnread]);
 
   // Mark Unread on a message of the open channel moves the divider to the
   // first unread message after it. Read positions otherwise only move forward.
@@ -754,9 +763,9 @@ export function MessageList({ channelId, jumpToMessageId, onJumpHandled }: Messa
     if (previous.channelId !== channelId || readPosition === undefined || previous.id === undefined) return;
     if (!/^\d+$/.test(readPosition) || !/^\d+$/.test(previous.id) || BigInt(readPosition) >= BigInt(previous.id)) return;
     const rows = useChatStore.getState().messages.get(channelId) ?? [];
-    const first = firstUnreadMessageId(rows, readPosition, isOwnMessage);
+    const first = firstUnreadMessageId(rows, readPosition, isNeverUnread);
     setUnreadMarker(first ? { channelId, messageId: first } : null);
-  }, [channelId, readPosition, isOwnMessage]);
+  }, [channelId, readPosition, isNeverUnread]);
 
   // The rows changed. Before the channel is open, this is the moment to open
   // it. After, the anchor holds the view: new rows below a view at the bottom

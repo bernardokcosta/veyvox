@@ -207,7 +207,7 @@
   "layout_arrays_required": "레이아웃은 채널과 카테고리를 모두 포함.",
   "message_empty": "메시지는 텍스트나 첨부가 필요합니다.",
   "pin_not_found": "그 메시지는 고정되지 않았습니다",
-  "pin_limit_reached": "이 채널은 이미 {{max}}개 고정됨",
+  "pin_limit_reached": "여기에는 이미 메시지 {{max}}개가 고정되어 있습니다",
   "message_edit_not_author": "자신의 메시지만 편집할 수 있습니다.",
   "message_delete_forbidden": "이 메시지는 삭제할 수 없습니다.",
   "poke_target_no_access": "그 멤버는 이 채널을 볼 수 없어 여기서 찌를 수 없습니다.",
@@ -262,5 +262,13 @@
   "game_already_installed": "해당 게임은 이미 설치되어 있습니다.",
   "game_room_not_found": "해당 게임 방은 더 이상 존재하지 않습니다.",
   "game_voice_required": "게임에 참여하기 전에 이 음성 채널에 연결하세요.",
-  "game_update_failed": "게임을 업데이트할 수 없습니다. 다시 시도해 주세요."
+  "game_update_failed": "게임을 업데이트할 수 없습니다. 다시 시도해 주세요.",
+  "channel_not_in_category": "이 채널은 카테고리에 속해 있지 않습니다.",
+  "everyone_role_not_mentionable": "@everyone 역할은 @everyone으로 멘션하므로 멘션 가능으로 설정할 수 없습니다.",
+  "everyone_role_not_hoistable": "@everyone 역할은 모든 멤버를 포함하므로 별도 그룹으로 표시할 수 없습니다.",
+  "space_owner_display_invalid": "소유자 표시 설정이 올바르지 않습니다. 각 스위치는 켜짐 또는 꺼짐이고 색상은 #rrggbb 값이어야 합니다.",
+  "game_crashed": "게임이 예기치 않게 중지되었습니다. 잠시 후 새로 시작하세요.",
+  "game_manifest_changed": "검토하는 동안 게임이 변경되었습니다. 다시 확인하세요.",
+  "webhook_limit_reached": "채널 하나에 웹후크는 최대 {{max}}개까지 만들 수 있습니다.",
+  "push_disabled": "이 서버에서는 푸시 알림이 꺼져 있습니다."
 }

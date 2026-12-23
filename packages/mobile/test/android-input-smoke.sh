@@ -128,6 +128,8 @@ adb shell input text android_preview
 find_node tap field true
 adb shell input text apk-test-only-password
 find_node tap text 'Log In'
+# The client offers notifications once; Android's own dialog must not show yet.
+find_node tap text 'Not now'
 
 find_node check text 'Spaces'
 find_node tap contains 'android-smoke'

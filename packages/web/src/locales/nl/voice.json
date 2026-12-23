@@ -9,7 +9,8 @@
     "cameraUnavailable": "Camera niet beschikbaar",
     "cameraPermissionRevoked": "Cameratoestemming ingetrokken",
     "cameraDisconnected": "Camera losgekoppeld",
-    "joinedOtherSession": "Voice verbroken — deelgenomen vanaf een andere sessie"
+    "joinedOtherSession": "Voice verbroken — deelgenomen vanaf een andere sessie",
+    "outputDisconnectedDefault": "Luidspreker losgekoppeld — overgeschakeld naar systeemstandaard"
   },
   "juno": {
     "pizza": {
@@ -363,7 +364,9 @@
       "encoderImplementation": "Encoderimplementatie",
       "qpDelta": "QP-somdelta",
       "nackDelta": "NACK-delta",
-      "pliDelta": "PLI-delta"
+      "pliDelta": "PLI-delta",
+      "acceleration": "Versnelling",
+      "encodeTime": "Coderingstijd per frame"
     },
     "source": {
       "microphone": "Microfoon",
@@ -372,7 +375,25 @@
       "screenAudio": "Schermaudio",
       "unknown": "Onbekend"
     },
-    "remoteParticipant": "Extern"
+    "remoteParticipant": "Extern",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Onbekend"
+    },
+    "limitation": {
+      "cpu": "Beperkt door CPU",
+      "bandwidth": "Beperkt door bandbreedte",
+      "other": "Kwaliteit beperkt"
+    },
+    "recorder": {
+      "title": "Statistieken opnemen",
+      "hint": "Neemt maximaal een uur de kwaliteit van schermdelingen op, ook als dit paneel gesloten is. Er worden geen namen of adressen bewaard.",
+      "start": "Opname starten",
+      "stop": "Stoppen ({{time}})",
+      "copy": "JSON kopiëren",
+      "copyFailed": "De opname kan niet worden gekopieerd"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -488,7 +509,14 @@
     "watch": "Stream bekijken",
     "watchShort": "Kijken",
     "mute": "Stream dempen",
-    "isStreaming": "{{name}} streamt"
+    "isStreaming": "{{name}} streamt",
+    "watchersLabel_one": "{{count}} persoon kijkt naar je stream",
+    "watchersLabel_other": "{{count}} mensen kijken naar je stream",
+    "watchersHeading_one": "Kijkers — {{count}}",
+    "watchersHeading_other": "Kijkers — {{count}}",
+    "watchersTitle": "Wie er kijkt",
+    "watchersEmpty": "Er kijkt nog niemand",
+    "audioOnly": "Alleen audio: video staat uit"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Het netwerk van de streamer is instabiel",
@@ -616,5 +644,31 @@
   },
   "callOngoing": "Gesprek bezig",
   "rejoinCall": "Terug naar het gesprek",
-  "callWaiting": "Wachten op de ander · eindigt over {{remaining}}"
+  "callWaiting": "Wachten op de ander · eindigt over {{remaining}}",
+  "ownView": {
+    "title": "Mijn weergave",
+    "localOnly": "Alleen jij ziet deze wijziging. Anderen zien je nog steeds.",
+    "hideTile": "Mijn tegel verbergen",
+    "hideScreen": "Tegel van mijn schermdeling verbergen",
+    "remember": "Onthouden voor de volgende keer",
+    "notSharing": "Je deelt je scherm niet"
+  },
+  "layout": {
+    "title": "Oproepindeling",
+    "grid": "Raster",
+    "stage": "Podium",
+    "stageSide": "Podium, strook rechts",
+    "moveToStage": "Groot weergeven",
+    "moveToStrip": "Naar de strook verplaatsen",
+    "emptyStage": "Sleep een tegel hierheen om die groot te tonen",
+    "backToStage": "Terug naar podiumweergave",
+    "returnToStageHint": "Klik om terug te gaan naar podiumweergave"
+  },
+  "joinConfirm": {
+    "title": "Deelnemen aan {{channel}}?",
+    "description": "Je wordt verbonden met dit spraakkanaal.",
+    "leaveCurrentChannel": "Je verlaat je huidige spraakkanaal en maakt verbinding met dit kanaal.",
+    "leaveCall": "Je verlaat je huidige gesprek en maakt verbinding met dit spraakkanaal.",
+    "confirm": "Deelnemen"
+  }
 }

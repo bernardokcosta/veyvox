@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "L’indicateur de niveau s’active quand tu rejoins un canal vocal."
+      },
+      "gate": {
+        "label": "Activation vocale",
+        "description": "N’envoie votre voix que lorsqu’elle dépasse le seuil. Faites glisser le repère de l’indicateur pour le régler.",
+        "thresholdLabel": "Seuil d’activation vocale"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Contrôle automatique du gain",
         "description": "Ajuste automatiquement le volume du micro. Peut atténuer la voix pendant les diffusions."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Salons vocaux",
+      "enabled": {
+        "label": "Confirmer avant de rejoindre",
+        "description": "Un simple clic sur un salon vocal demande confirmation avant la connexion. Un double-clic rejoint immédiatement."
+      },
+      "clickDelay": {
+        "label": "Délai du double-clic",
+        "description": "Durée pendant laquelle le premier clic en attend un second avant de demander. Augmentez-la si vos doubles-clics ouvrent la confirmation."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Vidéo des autres",
+      "normal": {
+        "label": "Normal",
+        "description": "Les caméras et les diffusions que vous regardez."
+      },
+      "saver": {
+        "label": "Économie de données",
+        "description": "Caméras en basse qualité. Les diffusions que vous regardez restent nettes."
+      },
+      "audio": {
+        "label": "Audio uniquement",
+        "description": "Aucune vidéo. Vous entendez l’appel et les diffusions que vous regardez."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instance",
       "bots": "Bots",
       "developer": "Développeur",
-      "stickers": "Autocollants"
+      "stickers": "Autocollants",
+      "android": "Android",
+      "notifications": "Notifications"
     },
     "logOut": "Se déconnecter",
     "backToMenu": "Retour au menu des paramètres"
@@ -574,5 +607,17 @@
     "deletePackTitle": "Supprimer « {{name}} » ?",
     "deletePackDescription": "L’album est supprimé. Les autocollants déjà envoyés restent dans le chat.",
     "deletePackSuccess": "Album supprimé."
+  },
+  "notifications": {
+    "label": "Notifications sur cet appareil",
+    "hint": "Messages privés, mentions, appels et demandes d’ami quand vous ne regardez pas Veyvox. Chaque espace a ses propres réglages.",
+    "unsupported": "Ce navigateur ne peut pas afficher de notifications.",
+    "needsHttps": "Les notifications nécessitent une connexion sécurisée (https).",
+    "homeScreen": "Sur un iPhone ou un iPad, ajoutez d’abord Veyvox à l’écran d’accueil et ouvrez-le depuis là.",
+    "blocked": "Bloquées dans votre navigateur. Autorisez les notifications de ce site dans ses réglages.",
+    "active": "Elles arrivent aussi quand Veyvox est fermé.",
+    "disabled": "Seulement quand Veyvox est ouvert : ce serveur a désactivé les notifications push.",
+    "failed": "Seulement quand Veyvox est ouvert : le service push de votre navigateur est injoignable.",
+    "privacy": "Quand Veyvox est fermé, elles passent, chiffrées, par le service de l’éditeur de votre navigateur. Il voit quand une notification arrive, pas ce qu’elle dit."
   }
 }

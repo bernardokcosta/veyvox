@@ -1,6 +1,6 @@
 {
   "name": "@veyvox/shared",
-  "version": "1.17.25",
+  "version": "1.18.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "author": "Jannis Braun",
@@ -35,8 +35,12 @@
     "./src/channelSystemEvents.js": "./src/channelSystemEvents.ts",
     "./src/mentions": "./src/mentions.ts",
     "./src/mentions.js": "./src/mentions.ts",
+    "./src/messageAlerts": "./src/messageAlerts.ts",
+    "./src/messageAlerts.js": "./src/messageAlerts.ts",
     "./src/bookmarks": "./src/bookmarks.ts",
-    "./src/bookmarks.js": "./src/bookmarks.ts"
+    "./src/bookmarks.js": "./src/bookmarks.ts",
+    "./src/webhookCards": "./src/webhookCards.ts",
+    "./src/webhookCards.js": "./src/webhookCards.ts"
   },
   "scripts": {
     "build": "tsc",
@@ -44,6 +48,6 @@
     "test": "node --test src/*.test.ts"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   }
 }

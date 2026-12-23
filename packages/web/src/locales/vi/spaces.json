@@ -354,7 +354,25 @@
     "unheldLocked": "Bạn chỉ bật/tắt được quyền mình có. Còn lại bị khóa.",
     "unheldPermission": "Bạn không có quyền này",
     "copyUnheld": "Vai trò này có quyền bạn không có, nên bạn không sao chép được.",
-    "copyDeleteUnheld": "Vai trò này có quyền bạn không có, nên bạn không sao chép hay xóa được."
+    "copyDeleteUnheld": "Vai trò này có quyền bạn không có, nên bạn không sao chép hay xóa được.",
+    "hoisted": "Hiển thị riêng thành viên có vai trò này trong danh sách thành viên",
+    "hoistedHint": "Thành viên nằm dưới vai trò cao nhất được hiển thị riêng, hoặc cùng mọi người đang trực tuyến.",
+    "mentionable": "Cho phép mọi người @nhắc vai trò này",
+    "mentionableHint": "Nếu không bật, chỉ thành viên có “{{permission}}” mới nhắc được.",
+    "owner": {
+      "entryHint": "Có mọi quyền. Chọn cách hiển thị chủ sở hữu.",
+      "title": "Hiển thị chủ sở hữu",
+      "ownerOnly": "Chỉ chủ sở hữu mới đổi được cách hiển thị của mình.",
+      "rolesNote": "Chủ sở hữu có mọi quyền. Vai trò gán cho chủ sở hữu chỉ thay đổi cách hiển thị.",
+      "colorLabel": "Màu tên",
+      "colorDefault": "Mặc định",
+      "display": "Hiển thị",
+      "hoisted": "Hiển thị chủ sở hữu trong nhóm riêng ở đầu danh sách thành viên",
+      "colorOverrides": "Dùng màu này ngay cả khi chủ sở hữu có vai trò",
+      "crown": "Hiển thị vương miện cạnh tên chủ sở hữu trong danh sách thành viên",
+      "mentionable": "Cho phép mọi người @nhắc chủ sở hữu",
+      "saved": "Đã lưu hiển thị chủ sở hữu"
+    }
   },
   "memberRoles": {
     "title": "Sửa vai trò cho {{name}}",
@@ -388,7 +406,8 @@
       "moveMembers": "Chuyển thành viên",
       "stream": "Phát trực tiếp",
       "disconnectMembers": "Ngắt thành viên",
-      "mentionEveryone": "Nhắc @everyone, @here và vai trò"
+      "mentionEveryone": "Nhắc @everyone, @here và vai trò",
+      "manageWebhooks": "Quản lý webhook"
     },
     "tristate": {
       "deny": "Từ chối",
@@ -417,7 +436,17 @@
     "removeUnheldShort": "Chỉ người có các quyền này mới xóa được",
     "aboveYouRole": "Vai trò này ở hoặc trên vai trò cao nhất của bạn. Bạn xem được ghi đè của nó nhưng không đổi hay xóa được.",
     "aboveYouMember": "Thành viên này ở hoặc trên bạn. Bạn xem được ghi đè của họ nhưng không đổi hay xóa được.",
-    "aboveYouShort": "Ở hoặc trên vai trò cao nhất của bạn"
+    "aboveYouShort": "Ở hoặc trên vai trò cao nhất của bạn",
+    "categorySync": {
+      "synced": "Đã đồng bộ với <strong>{{name}}</strong>: kênh này dùng quyền của danh mục.",
+      "notSynced": "Chưa đồng bộ với <strong>{{name}}</strong>: kênh này có quyền riêng.",
+      "syncNow": "Đồng bộ ngay",
+      "syncing": "Đang đồng bộ…",
+      "saveFirst": "Hãy lưu hoặc hủy các thay đổi trước.",
+      "confirmTitle": "Đồng bộ với {{name}}?",
+      "confirmDescription": "Quyền riêng của kênh này sẽ bị xóa và kênh sẽ dùng lại quyền của <strong>{{name}}</strong>. Những người được danh mục cho phép có thể nhìn thấy kênh.",
+      "confirm": "Đồng bộ"
+    }
   },
   "sidebar": {
     "directMessages": "Tin nhắn trực tiếp",
@@ -438,7 +467,8 @@
       "created": "Đã tạo thư mục",
       "moved": "Đã chuyển tới thư mục",
       "removed": "Đã xóa khỏi thư mục",
-      "ungrouped": "Đã rã nhóm thư mục"
+      "ungrouped": "Đã rã nhóm thư mục",
+      "voiceActive": "Có người đang ở kênh thoại trong thư mục này"
     },
     "space": {
       "inviteCopied": "Đã sao chép liên kết thư mời vào khay nhớ",
@@ -454,9 +484,11 @@
       },
       "left": "Đã rời không gian",
       "leaveFailed": "Rời không gian thất bại",
-      "unreadMessages_one": "{{count}} tin chưa đọc",
-      "unreadMessages_other": "{{count}} tin chưa đọc",
-      "unreadMessagesOver99": "Hơn 99 tin chưa đọc"
+      "voiceActive": "Có người đang ở kênh thoại",
+      "voiceHeading_other": "Đang thoại — {{count}}",
+      "voiceMore_other": "{{count}} người khác đang thoại",
+      "voiceLoading": "Đang tải…",
+      "unreadMentions": "Lượt nhắc tên chưa đọc: {{n}}"
     },
     "dmList": {
       "newDm": "Tin nhắn trực tiếp mới",
@@ -489,7 +521,12 @@
     },
     "dmUnreadMessages_one": "{{count}} DM chưa đọc",
     "dmUnreadMessages_other": "{{count}} DM chưa đọc",
-    "dmUnreadMessagesOver99": "Hơn 99 DM chưa đọc"
+    "dmUnreadMessagesOver99": "Hơn 99 DM chưa đọc",
+    "friendRequests": "Lời mời kết bạn: {{n}}",
+    "keptDms": {
+      "keep": "Giữ trên thanh bên",
+      "remove": "Xóa khỏi thanh bên"
+    }
   },
   "channels": {
     "resizeHandle": "Đổi cỡ danh sách kênh",
@@ -630,5 +667,18 @@
     "empty": "Không gian này chưa có album nhãn dán.",
     "create": "Tạo album của không gian",
     "add": "Thêm nhãn dán"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "Cho phép ứng dụng khác đăng vào kênh này. Mỗi webhook có một URL riêng tư nhận dữ liệu theo định dạng Discord và Slack.",
+    "name": "Tên webhook",
+    "create": "Tạo webhook",
+    "secret": "Hãy sao chép các URL ngay. Chúng chỉ hiện một lần, và ai có một trong hai đều đăng được ở đây.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Đặt lại URL",
+    "remove": "Xóa webhook",
+    "revoke": "Các URL hiện tại của {{name}} sẽ ngừng hoạt động ngay. Tin nhắn đã gửi vẫn được giữ lại.",
+    "inactive": "Không đăng: người tạo URL của nó không còn đăng được ở đây. Hãy đặt lại URL để dùng lại."
   }
 }

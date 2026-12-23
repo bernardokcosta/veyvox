@@ -104,9 +104,11 @@ Runtime voice-channel game plugin management, multi-room session endpoints, gene
 ### Instance Admin (`authenticate` + `requireAdmin`)
 ```
 GET    /admin/games                  → { games: InstalledGameInfo[] }
-POST   /admin/games                  { manifestUrl } → 201 { game: InstalledGameInfo }
-PATCH  /admin/games/:gameId          { autoUpdate?, enabledByDefault? } → { game: InstalledGameInfo }
-POST   /admin/games/:gameId/update   → { game: InstalledGameInfo }  (force manifest check & update)
+POST   /admin/games/preview          { manifestUrl } → { preview: GameInstallPreview }  (what the manifest asks for and whether it is signed; downloads no bundle, runs nothing)
+POST   /admin/games                  { manifestUrl, manifestHash? } → 201 { game: InstalledGameInfo }  (409 game_manifest_changed when the manifest is no longer the previewed one)
+PATCH  /admin/games/:gameId          { autoUpdate?, enabledByDefault?, disabled? } → { game: InstalledGameInfo }  (disabled: ends its rooms and hides it from every space)
+POST   /admin/games/:gameId/update   { permissions? } → { game: InstalledGameInfo }  (force manifest check & update; a version asking for new permissions comes back as `pendingUpdate` until they are passed here)
+POST   /admin/games/:gameId/rollback → { game: InstalledGameInfo }  (back to `previousVersion`, turns autoUpdate off; 409 game_update_failed when none is kept)
 DELETE /admin/games/:gameId          → 204  (unload plugin, remove disk files & DB row)
 ```
 
@@ -157,7 +159,8 @@ Deferred channel/DM sends have separate receipt-only methods using
 the same existing endpoints: a successful HTTP response acknowledges delivery,
 even if the orchestrator stopped during the request. No response body is
 applied to stores. Failed/unconfirmed requests are not treated as delivered;
-no new wire endpoint or server-side idempotency contract is introduced.
+they carry the same `clientId` on every attempt, so a request whose answer was
+lost can be repeated (see "Repeating a send").
 
 ---
 
@@ -209,6 +212,10 @@ Juno creates 5/actions 60 and pokes 5 per minute. Soundboard playback retains
 atomic account+room 1/2s limits. Other protected route overrides retain their
 counts/windows, now per verified account. `DISABLE_RATE_LIMITS=1|true` is an
 explicit test-only bypass, never set in production.
+
+A webhook's URL takes a burst of 10 messages, then one every two seconds,
+whichever address they come from; each execute route also takes 120
+requests/min/address ([webhooks.md](webhooks.md)).
 
 Over the limit: `429` with the shared error body (`{ error, code:
 'rate_limited', statusCode: 429 }`, see [localization.md](localization.md))
@@ -303,7 +310,7 @@ never a query-string identity fallback.
 GET    /spaces                                                                 → { spaces[] }
 POST   /spaces                { name, icon?, description? }                    → { space }   [spaceCreationOpen or admin]
 GET    /spaces/:id                                                             → { space, channels[], members[], roles[] }
-PATCH  /spaces/:id            { name?, icon?, banner?, description?, visibility?, avatarColor?, ownerTitle?, afkChannelId?, afkTimeoutSeconds? } → { space }   [MANAGE_SPACE; ownerTitle: owner]
+PATCH  /spaces/:id            { name?, icon?, banner?, description?, visibility?, avatarColor?, ownerTitle?, afkChannelId?, afkTimeoutSeconds?, ownerDisplay? } → { space }   [MANAGE_SPACE; ownerTitle, ownerDisplay: owner]
 DELETE /spaces/:id                                                             → { success }  [owner]
 POST   /spaces/:id/invite                                                      → { inviteCode }  [CREATE_INVITE]
 POST   /spaces/:id/join       { inviteCode }                                   → { space }
@@ -317,6 +324,8 @@ space/ready/accepted-request responses. Retained edits never clear or change
 the stored historical flag. An unknown-only PATCH keeps the existing
 `no_fields_to_update` response. See [directory.md](directory.md).
 `ownerTitle` accepts a string or null (reset), only from the authenticated native owner (`request.userId === spaces.owner_id`). Any other caller gets `403 space_owner_only` with no body fields written. Shared `normalizeOwnerTitle` trims strings and rejects blank/invisible values, more than 32 UTF-16 code units (`MAX_OWNER_TITLE_LENGTH`), controls, line/paragraph separators and bidi controls with `400 space_owner_title_invalid` / `details.max`. Blank does not reset. Space responses/ready carry null when unset; ownership transfer clears the title. Servers through 1.10.0 omit/ignore the field.
+
+`ownerDisplay` (`OwnerDisplay` in `packages/shared/src/types.ts`, spaces.md "Owner display") follows the same owner-only rule as `ownerTitle`, in the same request or alone. It is an object with any of `hoisted`, `colorOverridesRoles`, `crown`, `mentionable` (booleans) and `color` (`#rrggbb`, stored lowercase, or `null` for the default); fields left out keep their value. An empty object, an unknown field, a non-boolean switch or another colour form answers `400 space_owner_display_invalid` and nothing is written (`normalizeOwnerDisplayPatch` in `constants.ts`). `Space.ownerDisplay` is carried on every space response, `space_updated` and the ready payload; `PATCH /spaces/:id/transfer-ownership` resets it to `DEFAULT_OWNER_DISPLAY`. Servers before the setting omit it and ignore it in a PATCH.
 
 `afkChannelId` (a same-space voice channel id, or `null` to switch the feature off) and `afkTimeoutSeconds` (one of `AFK_TIMEOUT_OPTIONS`: 60/300/900/1800/3600) need `MANAGE_SPACE`. Anything else is refused before anything is written: an unknown id, a text channel or a channel of another space is `400 space_afk_invalid_channel`; any other timeout is `400 space_afk_invalid_timeout`. The timeout stores even while no channel is set; the move only happens while a set channel still exists and is still voice. `Space.afkChannelId` (`null` when off) and `Space.afkTimeoutSeconds` ride every space response and the ready payload; both are optional on the wire, absent from instances up to 1.13.x. The client requests the idle move; signaling and media publication enforce the channel's `SPEAK` denial (see [voice.md](voice.md)). An explicit `afkChannelId` save returns `503 space_update_failed` if the saved designation could not be synchronized to active LiveKit rooms. Repeating the save retries that synchronization. A save superseded by a different designation while syncing returns `409 space_update_failed`.
 
@@ -337,13 +346,13 @@ DELETE /spaces/:id/bans/:uid                             → { success }  [BAN_M
 
 ### Roles
 ```
-POST   /spaces/:id/roles              { name, color?, permissions? }              → { role }  [MANAGE_ROLES]
-PATCH  /spaces/:id/roles/:rid         { name?, color?, position?, above?, below?, permissions?, permissionsVersion? }  → { role }  [MANAGE_ROLES]
+POST   /spaces/:id/roles              { name, color?, permissions?, mentionable?, hoisted? }              → { role }  [MANAGE_ROLES]
+PATCH  /spaces/:id/roles/:rid         { name?, color?, position?, above?, below?, permissions?, permissionsVersion?, mentionable?, hoisted? }  → { role }  [MANAGE_ROLES]
 DELETE /spaces/:id/roles/:rid                                                     → { success }  [MANAGE_ROLES]
 POST   /spaces/:id/members/:uid/roles { roleId }                                 → { success }  [MANAGE_ROLES]
 DELETE /spaces/:id/members/:uid/roles/:rid                                        → { success }  [MANAGE_ROLES]
 ```
-Kick, ban, the member role routes and the role routes also enforce the role hierarchy, answering `403 role_hierarchy` (permissions.md, "Role hierarchy"). `POST` and `PATCH /roles` also apply the held-bits rule (permissions.md, "Held-bits rule"): switching on a bit the actor does not hold answers `403 cannot_grant_unowned_permissions`, switching one off `403 cannot_change_unowned_permissions`; `DELETE /roles/:rid` of a role carrying a bit the actor does not hold answers `403 cannot_change_unowned_permissions`, and giving a member such a role (`PATCH /members/:uid`, `POST /members/:uid/roles`) `403 cannot_grant_unowned_permissions`; a `permissions` value that is not a canonical non-negative decimal string answers `400 permissions_invalid` (permissions.md, "Stored form"). `PATCH /roles/:rid` with `permissions` also takes `permissionsVersion`, the `rolePermissionsVersion` of the permissions the editor loaded: when the role's stored permissions have another version by then, the whole request answers `409 role_permissions_conflict` and nothing changes; a `permissionsVersion` that is not a non-empty string answers `400 validation_failed`. Without it (clients from before the check, 1.9.x and older) the write is not compared, and without `permissions` it is ignored (permissions.md, "Concurrent edits"). Editing a role below the actor is allowed whoever holds it, members ranked above the actor included (permissions.md, "Lower roles held by senior members"). `PATCH /members/:uid` takes `roleIds`, the member's whole role set: a list of distinct role id strings, else `400 role_ids_invalid`. Every write in this section is followed by `space_access_changed` to the space's connected members (websocket.md). `PATCH /roles/:rid` answers `404 role_not_in_space` for a role of another space. `PATCH /roles/:rid { position }` moves the role to that position (1 = just above @everyone) and renumbers the others; `{ above: roleId }` or `{ below: roleId }` instead moves it directly next to that role of the space and the request's `position` is then ignored (permissions.md, "Setting the order"): naming both, the role itself, @everyone with `below`, or a non-string answers `400 validation_failed`, a role of another space `400 role_not_in_space`. A new role is created at 1. The single-role routes refuse a role of another space with `400 role_not_in_space`.
+Kick, ban, the member role routes and the role routes also enforce the role hierarchy, answering `403 role_hierarchy` (permissions.md, "Role hierarchy"). `POST` and `PATCH /roles` also apply the held-bits rule (permissions.md, "Held-bits rule"): switching on a bit the actor does not hold answers `403 cannot_grant_unowned_permissions`, switching one off `403 cannot_change_unowned_permissions`; `DELETE /roles/:rid` of a role carrying a bit the actor does not hold answers `403 cannot_change_unowned_permissions`, and giving a member such a role (`PATCH /members/:uid`, `POST /members/:uid/roles`) `403 cannot_grant_unowned_permissions`; a `permissions` value that is not a canonical non-negative decimal string answers `400 permissions_invalid` (permissions.md, "Stored form"). `PATCH /roles/:rid` with `permissions` also takes `permissionsVersion`, the `rolePermissionsVersion` of the permissions the editor loaded: when the role's stored permissions have another version by then, the whole request answers `409 role_permissions_conflict` and nothing changes; a `permissionsVersion` that is not a non-empty string answers `400 validation_failed`. Without it (clients from before the check, 1.9.x and older) the write is not compared, and without `permissions` it is ignored (permissions.md, "Concurrent edits"). Editing a role below the actor is allowed whoever holds it, members ranked above the actor included (permissions.md, "Lower roles held by senior members"). `PATCH /members/:uid` takes `roleIds`, the member's whole role set: a list of distinct role id strings, else `400 role_ids_invalid`. Every write in this section is followed by `space_access_changed` to the space's connected members (websocket.md). `PATCH /roles/:rid` answers `404 role_not_in_space` for a role of another space. `PATCH /roles/:rid { position }` moves the role to that position (1 = just above @everyone) and renumbers the others; `{ above: roleId }` or `{ below: roleId }` instead moves it directly next to that role of the space and the request's `position` is then ignored (permissions.md, "Setting the order"): naming both, the role itself, @everyone with `below`, or a non-string answers `400 validation_failed`, a role of another space `400 role_not_in_space`. A new role is created at 1. The single-role routes refuse a role of another space with `400 role_not_in_space`. `mentionable` (boolean, else `400 field_not_boolean` with `details.field`) lets any member mention the role (permissions.md, "Mass mentions"); `true` on @everyone answers `400 everyone_role_not_mentionable`. `Role.mentionable` is served to every viewer, managers or not, since the composer's picker needs it. `hoisted` (boolean, else `400 field_not_boolean`) lists the role's holders in their own member list group (spaces.md, "Role groups"); a new role starts at `false` unless the request says `true`; `true` on @everyone answers `400 everyone_role_not_hoistable`. `Role.hoisted` is on every role, member rows included, since the member list groups by it. The member role routes and `PATCH /members/:uid` take the owner as a target for roles (any `MANAGE_ROLES` holder, roles below their rank) and the owner as their own target; anyone else changing their own roles answers `400 cannot_change_own_roles` (permissions.md, "The owner's roles").
 
 A role in any answer carries `permissions` only for a viewer who holds `MANAGE_ROLES` in the space: `GET /spaces/:id` lists every role with its display fields for every member and with its bits for managers, member rows (`GET /spaces/:id/members`, `PATCH /members/:uid`, `members[]` of the detail) list roles with display fields only, and the `POST`/`PATCH /roles` answers are shaped for what the actor holds after the change (permissions.md, "Who receives role and override data").
 
@@ -356,7 +365,10 @@ POST   /spaces/:id/channels   { name, type?, topic?, categoryId? } → { channel
 PATCH  /channels/:id          { name?, type?, topic?, categoryId? } → { channel }  [MANAGE_CHANNELS]
 DELETE /channels/:id                                     → { success }  [MANAGE_CHANNELS]
 PATCH  /spaces/:id/channels/reorder  { order }           → reordered  [MANAGE_CHANNELS]
+GET    /channels/:id/viewers                             → { channelId, userIds[] }  [VIEW_CHANNEL]
 ```
+
+`GET /channels/:id/viewers` answers the ids of the members the channel's member list shows: for a text channel the members who hold `VIEW_CHANNEL` there, for a voice channel those who hold `VIEW_CHANNEL` and `CONNECT` (permissions.md, "Channel viewers"). The caller must hold `VIEW_CHANNEL` in the channel (`403 missing_permission`, also for a non-member); an unknown channel or a DM id answers `404 channel_not_found`. The type is `ChannelViewersResponse` in `@veyvox/shared`.
 
 `topic` is a string of at most `CHANNEL_TOPIC_MAX_LENGTH` (1024) characters after `normalizeChannelTopic`; on PATCH, `null` or a blank string clears it. A non-string answers `400 channel_topic_invalid`, a longer topic `400 channel_topic_length` with `{ max }` (spaces.md, "Create Channel").
 
@@ -365,7 +377,10 @@ PATCH  /spaces/:id/channels/reorder  { order }           → reordered  [MANAGE_
 GET    /channels/:id/overrides                                   → { channelId, targetType, targetId, allow, deny, version }[]  [MANAGE_ROLES]
 PUT    /channels/:id/overrides  { targetType, targetId, allow, deny, version? } → { success, version }  [MANAGE_ROLES]
 DELETE /channels/:id/overrides/:targetType/:targetId  ?version=   → { success }  [MANAGE_ROLES]
+POST   /channels/:id/overrides/sync  { version }                 → { success, version }  [MANAGE_ROLES]
 ```
+`POST /channels/:id/overrides/sync` drops every override of the channel, so it follows its category again; `version` is `overrideSetVersion` of the channel's overrides as the editor saw them (`409 overrides_conflict` when they changed since), a channel in no category answers `400 channel_not_in_category`, and each row that differs from the category's is checked like an override `DELETE` (permissions.md, "Channels synced with their category").
+
 All three check `MANAGE_ROLES` space-wide (permissions.md, "Client gating"). `PUT` and `DELETE` (here and on categories) also follow the role hierarchy (permissions.md, "Role hierarchy"): an override on a role at or above the actor's top role, or on another member ranked at or above the actor, answers `403 role_hierarchy`; a `PUT` naming a role that is not in the space answers `400 role_not_in_space`. `PUT` and `DELETE` (here and on categories) also apply the held-bits rule against the stored override (permissions.md, "Held-bits rule"): a newly allowed unheld bit answers `403 cannot_grant_unowned_permissions`, a newly denied one `403 cannot_deny_unowned_permissions`, and clearing one, or deleting an override that sets one, `403 cannot_change_unowned_permissions`. `DELETE` removes the override row, so the target falls back to its space-wide permissions in that channel; the category routes below do the same for a category. A `PUT` or `DELETE` is followed by `channel_updated` (with the recipient's new `myPermissions`) or `channel_deleted` for each connected member of the space, and a category write also sends `category_updated`. `allow` and `deny` are canonical non-negative decimal strings, else `400 override_bits_invalid`; one left out sets no bits (permissions.md, "Stored form"). The editor stages removals and sends them on Save.
 
 Concurrent edits (here and on categories; permissions.md, "Concurrent edits"): each listed row carries `version` (`overrideVersion` in `packages/shared/src/permissions.ts`, derived from its allow and deny), and a `PUT` answers the `version` of the row it wrote. A `PUT` with `version` (the version of the row the editor loaded, `"none"` when it loaded no row for that target) answers `409 overrides_conflict` and writes nothing when the stored row has another version, including when a row was created meanwhile. A `DELETE` with `?version=` answers the same when the row still exists with another version; a row already gone answers `200`. A `version` that is not a non-empty string answers `400 validation_failed`. Without `version` (clients from before the check, 1.9.x and older) the write is not compared, as before. The check runs after the hierarchy check and before the held-bits rule.
@@ -383,7 +398,7 @@ DELETE /categories/:id/overrides/:tt/:tid  ?version=        → { success }  [MA
 ## Messages (`routes/messages.ts`) — auth required
 ```
 GET    /channels/:id/messages  ?before=|after=&limit=50 (1-100) → MessageWithUser[]  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
-POST   /channels/:id/messages  { content, attachments?, replyToId? } → { message }  [SEND_MESSAGES, +ATTACH_FILES, +MENTION_EVERYONE]
+POST   /channels/:id/messages  { content, attachments?, replyToId?, clientId? } → 201 MessageWithUser  [SEND_MESSAGES, +ATTACH_FILES, +MENTION_EVERYONE]
 PATCH  /messages/:id           { content }                → { message }  [author, +MENTION_EVERYONE]
 DELETE /messages/:id                                      → { success }  [author|MANAGE_MESSAGES]
 ```
@@ -393,13 +408,53 @@ Content with `@everyone`, `@here` or a role token (`<@&roleId>`) outside code ne
 
 Every channel message also carries `type`: `user`, or `system` for a row the instance wrote (a poke; websocket.md, "Channel pokes"). History and messages-around return system rows in place; a 1.10.0 or older server sends no `type` and has no channel system rows. A system row is never created over REST. PATCH on one answers `403 system_message_immutable`, its author included, before the author check. A POST whose `replyToId` names a system row is `400 reply_target_invalid`. Channel search (below) leaves system rows out of its results and its count.
 
-## Pins (`routes/pins.ts`) — auth required, text channels only
+## Webhooks (`routes/webhooks.ts`)
+
+Full reference in [webhooks.md](webhooks.md). The first five need auth and, in that text channel, VIEW_CHANNEL and MANAGE_WEBHOOKS.
 ```
-GET    /channels/:id/pins              → { pins: PinWithMessage[] }  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
+GET    /channels/:channelId/webhooks             → { webhooks: ChannelWebhook[] }
+POST   /channels/:channelId/webhooks             { name, avatar? } → 201 { webhook, token }  [+SEND_MESSAGES; max 15 per channel; token shown once]
+PATCH  /channels/:channelId/webhooks/:id         { name?, avatar? } → ChannelWebhook
+POST   /channels/:channelId/webhooks/:id/rotate  → { webhook, token }                        [+SEND_MESSAGES; the old URL stops at once]
+DELETE /channels/:channelId/webhooks/:id         → { success }
+POST   /webhooks/:id/:token                      Discord body → 204 | message with ?wait=true [public; the token is the authority]
+POST   /webhooks/:id/:token/slack                Slack body → "ok"                            [public; JSON or form]
+```
+
+---
+
+## Pins (`routes/pins.ts`) — auth required, text channels and DMs
+```
+GET    /channels/:id/pins              → { pins: PinWithMessage[], seenAt }  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
 POST   /channels/:id/pins  { messageId } → { pin: PinnedMessage }    [MANAGE_MESSAGES]
 DELETE /channels/:id/pins/:messageId   → { success }                 [pinner|MANAGE_MESSAGES]
+POST   /channels/:id/pins/ack { seenAt } → { seenAt }                [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
+GET    /dm/:id/pins                    → as above                    [DM member]
+POST   /dm/:id/pins        { messageId } → as above                  [DM member who may write]
+DELETE /dm/:id/pins/:messageId         → as above                    [DM member who may write]
+POST   /dm/:id/pins/ack    { seenAt }  → as above                    [DM member]
 ```
-A pin is one message on the board; the board holds at most `MAX_PINS_PER_CHANNEL` (50). POST names a message of the same channel (`404 message_not_found` otherwise) and is idempotent: pinning a pinned message answers `200` with the existing pin. A full board is `409 pin_limit_reached` (`details: { max }`). DELETE takes the pinner themself (matched by `pinned_by_id`) or anyone holding `MANAGE_MESSAGES` on the channel; anything else pinned is `404 pin_not_found`. Voice channels, unknown channels and DMs all answer `404 channel_not_found`: pins are space text channels in v1. Every write broadcasts (`message_pinned` with `pinnedById`, `message_unpinned`; websocket.md, "Messages"). GET hydrates each pin lightly — author plus attachments, no embeds, no reactions, no reply chain — oldest first (`createdAt`, id breaking ties); a pin whose message row is gone hydrates to `message: null` instead of failing the list. Deleted messages and channels cascade their pins away.
+A pin is one message on the board; the board holds at most `MAX_PINS_PER_CHANNEL` (50). POST names a message of the same channel (`404 message_not_found` otherwise) and is idempotent: pinning a pinned message answers `200` with the existing pin. A full board is `409 pin_limit_reached` (`details: { max }`). DELETE takes the pinner themself (matched by `pinned_by_id`) or anyone holding `MANAGE_MESSAGES` on the channel; anything else pinned is `404 pin_not_found`. Voice channels, unknown channels and DM ids all answer `404 channel_not_found` on the channel routes. Every write broadcasts (`message_pinned`, `message_unpinned`; websocket.md, "Pins"). GET hydrates each pin lightly — author plus attachments, no embeds, no reactions, no reply chain — oldest first (`createdAt`, id breaking ties); a pin whose message row is gone hydrates to `message: null` instead of failing the list. Deleted messages and channels cascade their pins away.
+
+In a DM or group DM every member may pin and unpin, including another member's pin, wherever they may send: a non-member gets `403 not_dm_member`, and a 1-on-1 whose partner was deleted is read-only (`403 recipient_deleted`; its pins can still be read). `channelId` of a DM's pin is the DM's id. The limit and the errors are the channel's.
+
+A new pin also stores a "X pinned a message" system row (dm-system.md and websocket.md, "Pins"). A system row cannot be pinned (`400 validation_failed`). New pins take from their own bucket per account (`PIN_LIMIT`: burst 10, one every 2 seconds, channels and DMs together); past it `429 rate_limited`. Repeating an existing pin costs nothing.
+
+`seenAt` is the `createdAt` of the newest pin the caller has seen there, `null` when they never opened the panel. The client sends it with `ack` when the panel shows the pins, naming the newest pin it showed, so one made meanwhile stays unseen. It only moves forward and is held to the present; anything but a non-negative integer is `400 validation_failed`.
+
+### Repeating a send
+
+`POST /channels/:id/messages` and `POST /dm/:id/messages` take an optional `clientId`, the client's own name for that send: 8 to 64 characters of `A-Z a-z 0-9 _ -` (`MESSAGE_CLIENT_ID_PATTERN`; a UUID fits). The key is stored with the message, in one transaction (`message_send_keys`, database.md), and belongs to the user who sent it. It is kept for 7 days.
+
+| Request | Answer |
+|---------|--------|
+| no `clientId` (bots, older clients) | `201`; every request is a new message |
+| a key not used before | `201` with the new message |
+| the same key again, same channel | `200` with the stored message as it is now. Nothing is stored, broadcast, unfurled or counted against the message rate limit |
+| the same key, message deleted since | `404 message_not_found`; the message is not created again |
+| the same key in another channel, or a malformed key | `400 validation_failed` |
+
+The check runs after the caller's right to post (SEND_MESSAGES, or DM membership), so someone who lost it is refused as for a new message, and before the attachment checks, since the first request already linked the attachments. The body of a repeat is not compared with the stored message. `ready.supportsSendKeys` tells a client the server does this; without it a client must not repeat a send of unknown outcome on its own. The WebSocket event `dm_message_create` takes no key.
 
 ### Message history paging
 
@@ -431,7 +486,7 @@ DELETE /dm/:id/members/:targetUserId                                → { succes
 POST   /dm/:id/transfer        { newOwnerId }                        → { success } [owner; group only; existing live member; not self]
 POST   /dm/space-invite        { target: { userId }, spaceId, spaceInstanceOrigin, inviteCode } → SpaceInviteResponse [local friend/current-instance invite; foreign host refused; request-to-join gate unchanged]
 GET    /dm/:id/messages        ?before=|after=&limit=50 (1-100)     → DmMessageWithUser[] [member]
-POST   /dm/:id/messages        { content?, attachments?, replyToId? } → 201 DmMessageWithUser [member; content or attachments required]
+POST   /dm/:id/messages        { content?, attachments?, replyToId?, clientId? } → 201 DmMessageWithUser [member; content or attachments required]
 PATCH  /dm/messages/:id        { content }                          → DmMessageWithUser [member and author; 403 not_dm_member after leaving the group; 403 system_message_immutable for a system message]
 DELETE /dm/messages/:id                                             → { success } [member and author; 403 not_dm_member after leaving the group]
 ```
@@ -663,6 +718,30 @@ The PATCH body changes only the fields it carries, and needs at least one: `leve
 GET lists only rows of spaces the caller is a member of, and channel rows of channels they can see (`VIEW_CHANNEL` or `ADMINISTRATOR`). Rows outlive leaving a space or losing a channel: they come back if the user rejoins or regains it, and go with the user, space or channel row (cascade).
 
 Errors: `400 validation_failed` (no known field, or a value of the wrong kind), `404 space_not_found`, `404 channel_not_found`, `403 not_space_member`, `403 missing_permission` (`{ permission: 'VIEW_CHANNEL' }`) for a channel the caller cannot see.
+
+## Conversations in the sidebar (`routes/users.ts`) — auth required
+```
+PUT /users/@me/sidebar-dms  { dmChannelIds: string[] } → { dmChannelIds: string[] }
+```
+Replaces the list of direct conversations kept in the space sidebar
+([dm-system.md](dm-system.md)), at most 50. Ids that are not a conversation of the
+caller are left out of what is stored and returned. Every socket of the user gets
+`sidebar_dms_updated`. `400 validation_failed` (`dmChannelIds`) for anything that is
+not such a list.
+
+## Web Push (`routes/push.ts`) — auth required
+```
+GET    /push/config                                                → { publicKey: string | null }
+PUT    /push/subscriptions  { endpoint, keys: { p256dh, auth } }   → 204
+DELETE /push/subscriptions  { endpoint }                           → 204
+```
+See [push.md](push.md). `publicKey` is the VAPID key to subscribe with, null when the
+operator turned push off. PUT may be repeated and binds the endpoint to the caller's
+session; the oldest goes past 10 per account. It is limited to 20 a minute. DELETE
+removes only the caller's own endpoint and answers 204 either way.
+
+Errors: `400 validation_failed` (`endpoint` not https or not public, `keys`), `403
+push_disabled`, `403 forbidden` for a bot.
 
 ## Admin (`routes/admin.ts`) — admin required
 ```

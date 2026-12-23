@@ -31,7 +31,7 @@ describe('native optimistic sends', () => {
   it('previews a group DM optimistic send as mine and uses its native endpoint', () => {
     useSpaceStore.getState().upsertDmChannel({ id: DM, ownerId: 'me', name: null, icon: null, createdAt: 1, members: [me, { ...me, id: 'bob', username: 'bob' }] });
     void useChatStore.getState().sendMessage(DM, 'hi all'); const dm = useSpaceStore.getState().dmChannels[0]!;
-    expect(dm.lastMessage?.userId).toBe('me'); expect(formatDmSidebarPreview(dm, me.id)).toBe('hi all'); expect(send).toHaveBeenCalledWith(DM, expect.objectContaining({ content: 'hi all' }));
+    expect(dm.lastMessage?.userId).toBe('me'); expect(formatDmSidebarPreview(dm, me.id)).toBe('You: hi all'); expect(send).toHaveBeenCalledWith(DM, expect.objectContaining({ content: 'hi all' }));
   });
   it('does not make an optimistic author up before account bootstrap', () => {
     useAuthStore.setState({ user: null }); void useChatStore.getState().sendMessage(CHANNEL, 'early'); expect(cached()).toEqual([]);

@@ -662,9 +662,9 @@ Manages: user list with search/filter/sort/pagination, admin promotion/demotion,
 
 Manages instance-wide voice-channel game plugins (`GET`/`POST`/`PATCH`/`DELETE /api/admin/games*`). See [games-platform.md](games-platform.md).
 
-- **Install form:** Accepts a `manifest.json` URL with a clear trust notice (game server plugins execute in the Veyvox Node process, so only instance admins can install them).
+- **Install form:** Accepts a `manifest.json` URL, reads it (`POST /api/admin/games/preview`) and shows the name, version and requested permissions in a `ConfirmDialog` before anything is downloaded. An update that asks for more waits in the game's card for **Approve and update**. Carries a clear trust notice (game server plugins execute code on the server; their own process contains damage but is no sandbox against hostile code, so only instance admins can install them).
 - **Installed game list:** Displays each plugin's icon, name, installed SemVer version, author, manifest URL, and status (`installed`, `installing`, or `error` with `lastError`).
-- **Per-game controls:** Toggle **Auto-update** (`autoUpdate`), toggle **Enabled by default** (`enabledByDefault` for spaces without an explicit override), trigger an immediate **Update** check (`POST /api/admin/games/:gameId/update`), or **Remove** the plugin (with `ConfirmDialog`). Removing the default Juno plugin does not trigger re-seeding on future boots (`instance_settings.default_games_seeded = 1`).
+- **Per-game controls:** Toggle **Available on this instance** (`disabled`: ends open rooms and hides the game from every space), **Roll back** to the kept previous version (`POST /api/admin/games/:gameId/rollback`, also turns auto-update off), toggle **Auto-update** (`autoUpdate`), toggle **Enabled by default** (`enabledByDefault` for spaces without an explicit override), trigger an immediate **Update** check (`POST /api/admin/games/:gameId/update`), or **Remove** the plugin (with `ConfirmDialog`). Removing the default Juno plugin does not trigger re-seeding on future boots (`instance_settings.default_games_seeded = 1`).
 
 ---
 

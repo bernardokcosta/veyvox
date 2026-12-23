@@ -75,7 +75,11 @@
     "editRoles": "Редагувати ролі",
     "viewFull": "Переглянути повний профіль",
     "addFriend": "Додати друга",
-    "playingNow": "Зараз грає"
+    "playingNow": "Зараз грає",
+    "status": {
+      "change": "Змінити статус",
+      "changeFailed": "Не вдалося змінити статус: {{reason}}"
+    }
   },
   "activity": {
     "title": "Активні зараз",
@@ -101,5 +105,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Відкрити трек"
+  },
+  "notification": {
+    "requestTitle": "Запит у друзі",
+    "requestBody": "{{name}} хоче додати вас у друзі"
   }
 }

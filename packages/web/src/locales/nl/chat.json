@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF-link gekopieerd",
     "copiedImageLink": "Afbeeldingslink gekopieerd",
     "uploadExpired": "Kon “{{content}}” niet versturen — upload is verlopen.",
-    "attachmentOnly": "(alleen bijlage)"
+    "attachmentOnly": "(alleen bijlage)",
+    "copiedImage": "Afbeelding gekopieerd",
+    "copyImageFailed": "De afbeelding kon niet worden gekopieerd",
+    "sendExpired": "Kan \"{{content}}\" niet verzenden: het bericht heeft te lang gewacht."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Jij reageerde",
       "byOne": "{{name}} reageerde",
       "byMany": "Reacties: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Niet verzonden"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Je mag de berichtgeschiedenis in dit kanaal niet bekijken",
@@ -106,7 +113,8 @@
       "video": "Video voorbereiden… {{percent}}%",
       "sendOriginal": "Origineel versturen",
       "cancel": "Annuleren"
-    }
+    },
+    "mentionRoles": "Rollen"
   },
   "menu": {
     "saveImage": "Afbeelding opslaan",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Afbeelding opslaan",
     "copy": "Afbeelding kopiëren",
-    "alt": "Afbeeldingsvoorbeeld"
+    "alt": "Afbeeldingsvoorbeeld",
+    "more": "Meer acties"
   },
   "invite": {
     "sentBy": "Uitnodiging van {{name}}",
@@ -299,6 +308,8 @@
     "jump": "Naar bericht springen",
     "unpin": "Lospinnen",
     "deletedMessage": "Bericht verwijderd",
-    "attachmentOnly": "Bijlage"
+    "attachmentOnly": "Bijlage",
+    "system": "{{actor}} heeft <message>een bericht</message> vastgepind",
+    "titleUnseen": "Vastgepinde berichten, met nieuwe"
   }
 }

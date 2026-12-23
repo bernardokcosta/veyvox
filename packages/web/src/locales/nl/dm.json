@@ -13,7 +13,8 @@
     "audio": "Audio",
     "files_one": "📎 {{count}} bestand",
     "files_other": "📎 {{count}} bestanden",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Jij: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Uitnodiging voor {{spaceName}} verstuurd",

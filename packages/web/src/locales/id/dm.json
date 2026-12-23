@@ -13,7 +13,8 @@
     "audio": "Audio",
     "files_one": "📎 {{count}} berkas",
     "files_other": "📎 {{count}} berkas",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Kamu: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Undangan ke {{spaceName}} terkirim",

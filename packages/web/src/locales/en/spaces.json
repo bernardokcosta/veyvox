@@ -365,7 +365,25 @@
     "unheldLocked": "You can only switch permissions you have yourself. The others are locked.",
     "unheldPermission": "You do not have this permission",
     "copyUnheld": "This role has permissions you do not have, so you cannot copy it.",
-    "copyDeleteUnheld": "This role has permissions you do not have, so you cannot copy or delete it."
+    "copyDeleteUnheld": "This role has permissions you do not have, so you cannot copy or delete it.",
+    "hoisted": "Show members with this role separately in the member list",
+    "hoistedHint": "Members are listed under their highest role shown separately, or with everyone online.",
+    "mentionable": "Allow anyone to @mention this role",
+    "mentionableHint": "Without this, only members with “{{permission}}” can mention it.",
+    "owner": {
+      "entryHint": "Has every permission. Choose how the owner is shown.",
+      "title": "Owner display",
+      "ownerOnly": "Only the owner can change how the owner is shown.",
+      "rolesNote": "The owner has every permission. Roles given to the owner only change how they are shown.",
+      "colorLabel": "Name Color",
+      "colorDefault": "Default",
+      "display": "Display",
+      "hoisted": "Show the owner in their own group at the top of the member list",
+      "colorOverrides": "Use this color even when the owner has roles",
+      "crown": "Show a crown next to the owner's name in the member list",
+      "mentionable": "Allow anyone to @mention the owner",
+      "saved": "Owner display saved"
+    }
   },
   "memberRoles": {
     "title": "Edit roles for {{name}}",
@@ -399,7 +417,8 @@
       "moveMembers": "Move Members",
       "stream": "Stream",
       "disconnectMembers": "Disconnect Members",
-      "mentionEveryone": "Mention @everyone, @here and Roles"
+      "mentionEveryone": "Mention @everyone, @here and Roles",
+      "manageWebhooks": "Manage Webhooks"
     },
     "tristate": {
       "deny": "Deny",
@@ -428,7 +447,17 @@
     "removeUnheldShort": "Only someone with these permissions can remove it",
     "aboveYouRole": "This role ranks at or above your highest role. You can view its override but not change or remove it.",
     "aboveYouMember": "This member ranks at or above you. You can view their override but not change or remove it.",
-    "aboveYouShort": "Ranks at or above your highest role"
+    "aboveYouShort": "Ranks at or above your highest role",
+    "categorySync": {
+      "synced": "Synced with <strong>{{name}}</strong>: this channel follows the category's permissions.",
+      "notSynced": "Not synced with <strong>{{name}}</strong>: this channel has permissions of its own.",
+      "syncNow": "Sync now",
+      "syncing": "Syncing…",
+      "saveFirst": "Save or discard your changes first.",
+      "confirmTitle": "Sync with {{name}}?",
+      "confirmDescription": "This channel's own permissions will be removed and it will follow <strong>{{name}}</strong> again. People the category lets in may be able to see it.",
+      "confirm": "Sync"
+    }
   },
   "sidebar": {
     "directMessages": "Direct Messages",
@@ -449,7 +478,8 @@
       "created": "Folder created",
       "moved": "Moved to folder",
       "removed": "Removed from folder",
-      "ungrouped": "Folder ungrouped"
+      "ungrouped": "Folder ungrouped",
+      "voiceActive": "People are in voice in this folder"
     },
     "space": {
       "inviteCopied": "Invite link copied to clipboard",
@@ -465,9 +495,13 @@
       },
       "left": "Left space",
       "leaveFailed": "Failed to leave space",
-      "unreadMessages_one": "{{count}} unread message",
-      "unreadMessages_other": "{{count}} unread messages",
-      "unreadMessagesOver99": "More than 99 unread messages"
+      "voiceActive": "People are in voice",
+      "voiceHeading_one": "In Voice — {{count}}",
+      "voiceHeading_other": "In Voice — {{count}}",
+      "voiceMore_one": "{{count}} more person in voice",
+      "voiceMore_other": "{{count}} more people in voice",
+      "voiceLoading": "Loading…",
+      "unreadMentions": "Unread mentions: {{n}}"
     },
     "dmList": {
       "newDm": "New Direct Message",
@@ -500,7 +534,12 @@
     },
     "dmUnreadMessages_one": "{{count}} unread direct message",
     "dmUnreadMessages_other": "{{count}} unread direct messages",
-    "dmUnreadMessagesOver99": "More than 99 unread direct messages"
+    "dmUnreadMessagesOver99": "More than 99 unread direct messages",
+    "friendRequests": "Friend requests: {{n}}",
+    "keptDms": {
+      "keep": "Keep in sidebar",
+      "remove": "Remove from sidebar"
+    }
   },
   "channels": {
     "resizeHandle": "Resize channel list",
@@ -641,5 +680,18 @@
     "empty": "This space does not have a sticker album yet.",
     "create": "Create space album",
     "add": "Add sticker"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Let other apps post in this channel. Each webhook has a private URL that accepts data in the Discord and Slack formats.",
+    "name": "Webhook name",
+    "create": "Create webhook",
+    "secret": "Copy the URLs now. They are shown only once, and anyone who has one can post here.",
+    "discord": "Discord URL",
+    "slack": "Slack URL",
+    "rotate": "Reset URLs",
+    "remove": "Delete webhook",
+    "revoke": "The current URLs of {{name}} stop working at once. Messages already sent stay.",
+    "inactive": "Not posting: whoever created its URLs can no longer post here. Reset the URLs to use it again."
   }
 }

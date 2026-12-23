@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF-lenke kopiert",
     "copiedImageLink": "Bildelenke kopiert",
     "uploadExpired": "Kunne ikke sende \"{{content}}\" — opplastingen utløp.",
-    "attachmentOnly": "(bare vedlegg)"
+    "attachmentOnly": "(bare vedlegg)",
+    "copiedImage": "Bildet er kopiert",
+    "copyImageFailed": "Kunne ikke kopiere bildet",
+    "sendExpired": "Kunne ikke sende «{{content}}»: den ventet for lenge."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Du reagerte",
       "byOne": "{{name}} reagerte",
       "byMany": "Reaksjoner: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Ikke sendt"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Du har ikke tillatelse til å se meldingshistorikk i denne kanalen",
@@ -106,7 +113,8 @@
       "video": "Forbereder video… {{percent}} %",
       "sendOriginal": "Send originalen",
       "cancel": "Avbryt"
-    }
+    },
+    "mentionRoles": "Roller"
   },
   "menu": {
     "saveImage": "Lagre bilde",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Lagre bilde",
     "copy": "Kopiér bilde",
-    "alt": "Bildeforhåndsvisning"
+    "alt": "Bildeforhåndsvisning",
+    "more": "Flere handlinger"
   },
   "invite": {
     "sentBy": "Invitasjon fra {{name}}",
@@ -299,6 +308,8 @@
     "jump": "Hopp til melding",
     "unpin": "Løsne",
     "deletedMessage": "Melding slettet",
-    "attachmentOnly": "Vedlegg"
+    "attachmentOnly": "Vedlegg",
+    "system": "{{actor}} festet <message>en melding</message>",
+    "titleUnseen": "Festede meldinger, med nye"
   }
 }

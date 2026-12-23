@@ -13,6 +13,7 @@ import {
   sharedTexture,
   powerMonitor,
   powerSaveBlocker,
+  clipboard,
 } from 'electron';
 import path from 'path';
 import fs from 'fs';
@@ -39,6 +40,7 @@ import {
 } from './mediaDetector';
 import { loadActivitySettings, parseActivitySettingsUpdate, saveActivitySettings } from './activitySettings';
 import { KeybindManager } from './keybindManager';
+import { hideWindow, revealWindow } from './windowVisibility';
 import { boostWindowsProcessPriority, keepWindowsProcessPriority } from './processPriority';
 import { linuxAutoLaunchEnabled, linuxAutoLaunchEntry, shouldRefreshLinuxAutoLaunch } from './autoLaunch';
 import {
@@ -84,11 +86,13 @@ import {
   type PendingScreenSelection,
   type ScreenSharePickerMode,
 } from './screenSharePolicy';
+import { BADGE_OVERLAY_SIZE, badgeOverlayBitmap, sanitizeBadgeCount } from './badgeOverlay';
 import { getDesktopLanguage, getDesktopLanguageQuery, translateDesktop } from './l10n';
 import { registerLanguageIpc } from './languageIpc';
 import { createSdrCaptureController, registerSdrCaptureIpc, resolveNativeSdrSource, resolveSdrPreselection } from './sdrCapture';
 import { createSdrCaptureTransport } from './sdrCaptureTransport';
 import type { NativeSdrModule } from './sdrCaptureTypes';
+import { buildNativeContextMenuTemplate } from './nativeContextMenu';
 
 // Preserve the installed fork's crypto/profile identity before any profile
 // consumer. Public window/menu branding is independent of this internal name.
@@ -485,7 +489,7 @@ function createWindow(): void {
 
     if (!isQuitting) {
       event.preventDefault();
-      mainWindow?.hide();
+      if (mainWindow) hideWindow(mainWindow);
     }
   });
 
@@ -517,6 +521,23 @@ function createWindow(): void {
     // and the recovery surface is silently lost.
     recoveryStore.markRecoveryExited();
     recoveryStore.update({ mode: 'normal', reason: null });
+  });
+
+  // The menu a browser would show on a right click the page leaves alone
+  // (text fields, selected text, links, images). Electron shows none on its
+  // own. The web client's own menus cancel the DOM event, so this event never
+  // fires for them. See nativeContextMenu.ts.
+  mainWindow.webContents.on('context-menu', (_event, params) => {
+    const contents = mainWindow?.webContents;
+    if (!mainWindow || !contents) return;
+    const template = buildNativeContextMenuTemplate(params, {
+      replaceMisspelling: (suggestion) => contents.replaceMisspelling(suggestion),
+      addToDictionary: (word) => { contents.session.addWordToSpellCheckerDictionary(word); },
+      copyText: (text) => clipboard.writeText(text),
+      copyImage: () => contents.copyImageAt(params.x, params.y),
+    }, getDesktopLanguage());
+    if (template.length === 0) return;
+    Menu.buildFromTemplate(template).popup({ window: mainWindow, frame: params.frame ?? undefined });
   });
 
   // Window focus IPC for notification suppression
@@ -575,11 +596,11 @@ function createTray(): void {
   // which keeps the menu in sync with update/recovery state.
 
   tray.on('click', () => {
-    if (mainWindow?.isVisible()) {
-      mainWindow.hide();
+    if (!mainWindow) return;
+    if (mainWindow.isVisible()) {
+      hideWindow(mainWindow);
     } else {
-      mainWindow?.show();
-      mainWindow?.focus();
+      revealWindow(mainWindow);
     }
   });
 }
@@ -597,8 +618,7 @@ function showNotification(title: string, body: string, onClick?: () => void): vo
   if (!Notification.isSupported()) return;
   const notification = new Notification({ title, body, silent: false });
   notification.on('click', onClick ?? (() => {
-    mainWindow?.show();
-    mainWindow?.focus();
+    if (mainWindow) revealWindow(mainWindow);
   }));
   notification.on('failed', (_event, error) => {
     console.warn('[notifications] a notification could not be shown:', error);
@@ -744,9 +764,19 @@ function registerIpcHandlers(): void {
     });
   });
 
-  ipcMain.on('set-badge-count', (_event, count: number) => {
-    if (app.setBadgeCount) {
-      app.setBadgeCount(count);
+  ipcMain.on('set-badge-count', (event, value: unknown) => {
+    if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return;
+    const count = sanitizeBadgeCount(value);
+    // The macOS dock and Linux launchers that support it; nothing on Windows,
+    // where the taskbar shows an overlay instead (badgeOverlay.ts).
+    app.setBadgeCount(count);
+    if (process.platform !== 'win32') return;
+    if (count === 0) mainWindow.setOverlayIcon(null, '');
+    else {
+      mainWindow.setOverlayIcon(
+        nativeImage.createFromBitmap(badgeOverlayBitmap(), { width: BADGE_OVERLAY_SIZE, height: BADGE_OVERLAY_SIZE }),
+        translateDesktop(getDesktopLanguage(), 'badge.description', { count: String(count) }),
+      );
     }
   });
 
@@ -1299,8 +1329,7 @@ function handleDeepLink(url: string): void {
 
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('deep-link', normalized);
-    mainWindow.show();
-    mainWindow.focus();
+    revealWindow(mainWindow);
   } else {
     // App not ready yet — store for later
     pendingDeepLink = normalized;
@@ -1547,8 +1576,8 @@ if (!gotTheLock) {
     // Tray + macOS app-menu actions. Defined once so the subscriber and the
     // initial-fire share one implementation (no drift on future menu changes).
     const trayActions = {
-      onShow: () => { mainWindow?.show(); mainWindow?.focus(); },
-      onHide: () => mainWindow?.hide(),
+      onShow: () => { if (mainWindow) revealWindow(mainWindow); },
+      onHide: () => { if (mainWindow) hideWindow(mainWindow); },
       // Delegate to handleRecoveryAction so both the tray and the recovery
       // surface share one implementation path (avoids drift and ensures
       // recovery state is always cleared on a Change Instance action).
@@ -1753,7 +1782,7 @@ if (!gotTheLock) {
     if (mainWindow === null) {
       createWindow();
     } else {
-      mainWindow.show();
+      revealWindow(mainWindow);
     }
   });
 

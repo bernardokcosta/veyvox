@@ -4,7 +4,10 @@
     "copiedGifLink": "GIF bağlantısı kopyalandı",
     "copiedImageLink": "Görsel bağlantısı kopyalandı",
     "uploadExpired": "\"{{content}}\" gönderilemedi — yüklemenin süresi doldu.",
-    "attachmentOnly": "(yalnızca ek)"
+    "attachmentOnly": "(yalnızca ek)",
+    "copiedImage": "Görsel kopyalandı",
+    "copyImageFailed": "Görsel kopyalanamadı",
+    "sendExpired": "\"{{content}}\" gönderilemedi: çok uzun süre bekledi."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "Tepki verdin",
       "byOne": "{{name}} tepki verdi",
       "byMany": "Tepki verenler: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Gönderilmedi"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Bu kanalda mesaj geçmişini görüntüleme iznin yok",
@@ -106,7 +113,8 @@
       "video": "Video hazırlanıyor… %{{percent}}",
       "sendOriginal": "Orijinali gönder",
       "cancel": "İptal"
-    }
+    },
+    "mentionRoles": "Roller"
   },
   "menu": {
     "saveImage": "Görseli kaydet",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Görseli kaydet",
     "copy": "Görseli kopyala",
-    "alt": "Görsel önizlemesi"
+    "alt": "Görsel önizlemesi",
+    "more": "Diğer işlemler"
   },
   "invite": {
     "sentBy": "{{name}} davet gönderdi",
@@ -299,6 +308,8 @@
     "jump": "Mesaja git",
     "unpin": "Sabitlemeyi kaldır",
     "deletedMessage": "Mesaj silindi",
-    "attachmentOnly": "Ek"
+    "attachmentOnly": "Ek",
+    "system": "{{actor}} <message>bir mesajı</message> sabitledi",
+    "titleUnseen": "Sabitlenen mesajlar, yenileri var"
   }
 }

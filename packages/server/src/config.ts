@@ -2,6 +2,7 @@ import { config as dotenvConfig } from 'dotenv';
 import { readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { isIPv4 } from 'net';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -68,6 +69,16 @@ function envCount(key: string, defaultValue: number): number {
   }
   return Number(trimmed);
 }
+
+/** Where the server code of game plugins runs. A mistyped value must not quietly drop the containment. */
+function readGamesPluginIsolation(): 'process' | 'inline' {
+  const value = envOptional('GAMES_PLUGIN_ISOLATION') ?? 'process';
+  if (value !== 'process' && value !== 'inline') {
+    throw new Error(`GAMES_PLUGIN_ISOLATION must be "process" or "inline", got: ${JSON.stringify(value)}`);
+  }
+  return value;
+}
+const gamesPluginIsolation = readGamesPluginIsolation();
 
 // Public base for native asset/invitation URLs behind the operator's proxy.
 // Falls back to HTTPS DOMAIN (or localhost in development) in publicOrigin.ts.
@@ -226,6 +237,33 @@ const version = readPackageVersion();
  */
 const passwordHashCost = process.env.NODE_ENV === 'test' ? 4 : 12;
 
+/**
+ * Prometheus metrics (utils/metrics.ts): off unless METRICS_PORT is set, and
+ * then on this machine only. A listener other machines can reach must carry a
+ * real token, so anything weaker refuses to boot instead of publishing the
+ * numbers to whoever finds the port.
+ */
+const METRICS_TOKEN_MIN_LENGTH = 32;
+
+function readMetricsConfig(): { port: number; host: string; token: string | undefined } | null {
+  const port = envCount('METRICS_PORT', 0);
+  if (port === 0) return null;
+  if (port > 65535) throw new Error(`METRICS_PORT must be a port number (1-65535), got: ${port}`);
+  if (port === envInt('PORT', 3000)) {
+    throw new Error('METRICS_PORT must differ from PORT: metrics never share the listener your reverse proxy exposes.');
+  }
+  const host = envOptional('METRICS_HOST')?.trim() || '127.0.0.1';
+  const token = envOptional('METRICS_TOKEN')?.trim() || undefined;
+  const loopback = host === 'localhost' || host === '::1' || (isIPv4(host) && host.startsWith('127.'));
+  if (!loopback && (token?.length ?? 0) < METRICS_TOKEN_MIN_LENGTH) {
+    throw new Error(
+      `METRICS_HOST=${host} can be reached from other machines, so METRICS_TOKEN must be set to at least ` +
+      `${METRICS_TOKEN_MIN_LENGTH} characters. Generate one with: openssl rand -hex 32`
+    );
+  }
+  return { port, host, token };
+}
+
 const dbPath = env('DB_PATH', resolve(__dirname, '../../../data/backspace.db'));
 const dataDir = dirname(dbPath);
 
@@ -273,6 +311,9 @@ export const config = {
         : 'https://raw.githubusercontent.com/bernardokcosta/Jolf/main/manifest.json'),
     autoUpdateIntervalMs: Number(process.env.GAMES_AUTO_UPDATE_INTERVAL_MS) || 6 * 60 * 60 * 1000,
     allowLoopbackDev: process.env.NODE_ENV !== 'production',
+    isolation: gamesPluginIsolation,
+    /** Below 32 MiB a plugin process does not even start. */
+    memoryMb: Math.max(32, envCount('GAMES_PLUGIN_MEMORY_MB', 128)),
   },
 
   updates: {
@@ -293,6 +334,12 @@ export const config = {
      */
     installChannel: envOptional('BACKSPACE_INSTALL_CHANNEL'),
   },
+  /**
+   * Whether browsers may subscribe to Web Push (docs/systems/push.md). A push
+   * goes through the browser vendor's service, so an operator who wants no such
+   * traffic turns it off here; stored subscriptions are then deleted at boot.
+   */
+  webPushEnabled: envBool('WEB_PUSH_ENABLED', true),
   backup: {
     dir: envOptional('BACKUP_DIR') ?? resolve(dirname(env('DB_PATH', resolve(__dirname, '../../../data/backspace.db'))), 'backups'),
     intervalHours: envInt('BACKUP_INTERVAL_HOURS', 24),
@@ -302,6 +349,8 @@ export const config = {
     offsiteCmd: envOptional('BACKUP_OFFSITE_CMD'),
     disabled: envBool('BACKUP_DISABLED', false),
   },
+  /** Null while metrics are off. */
+  metrics: readMetricsConfig(),
 } as const;
 
 if (config.jwtSecret.length < 32) {

@@ -4,7 +4,7 @@ import { eq, or, and, inArray, isNull } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { authenticate, verifyPassword, hashPassword, signJwt } from '../utils/auth.js';
 import { connectionManager } from '../ws/handler.js';
-import type { UpdateUserRequest, VerifyPasswordRequest, VerifyPasswordResponse, ChangePasswordRequest, ChangePasswordResponse, DeleteAccountRequest, SpaceLayoutItem, SpaceFolder } from '@veyvox/shared';
+import type { UpdateUserRequest, VerifyPasswordRequest, VerifyPasswordResponse, ChangePasswordRequest, ChangePasswordResponse, DeleteAccountRequest, SidebarDmsState, SpaceLayoutItem, SpaceFolder } from '@veyvox/shared';
 import { AVATAR_COLORS, isChosenUserStatus, type ChosenUserStatus } from '@veyvox/shared';
 import { PASSWORD_MIN_LENGTH, PROFILE_BIO_MAX_LENGTH } from '@veyvox/shared/src/constants.js';
 import { sanitizeUser } from '../utils/sanitize.js';
@@ -16,6 +16,8 @@ import { tombstoneUser, collectDeletionBroadcastTargets, collectProfileBroadcast
 import { generateSnowflake } from '../utils/snowflake.js';
 import { resizeProfileImage } from '../utils/thumbnail.js';
 import { config } from '../config.js';
+import { deletePushSubscriptionsOf } from '../push/subscriptions.js';
+import { parseSidebarDms, writeSidebarDms } from '../utils/sidebarDms.js';
 import path from 'path';
 
 export async function userRoutes(app: FastifyInstance): Promise<void> {
@@ -89,6 +91,9 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
 
     // Issue fresh JWT
     const token = signJwt({ userId: user.id, username: user.username, iat: passwordChangedAt / 1000 });
+    // The other sessions end here, and their pushes with them. This session's
+    // client registers again under the new token.
+    deletePushSubscriptionsOf(user.id);
     connectionManager.forceDisconnectUser(user.id);
     const response: ChangePasswordResponse = { token };
     return reply.code(200).send(response);
@@ -603,6 +608,15 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
     });
 
     return reply.code(200).send({ items: finalItems, folders: responseFolders, updatedAt: layoutUpdatedAt });
+  });
+
+  // PUT /api/users/@me/sidebar-dms - The conversations kept in the space sidebar
+  app.put<{ Body: { dmChannelIds?: unknown } | undefined }>('/api/users/@me/sidebar-dms', { preHandler: authenticate }, async (request, reply) => {
+    const requested = parseSidebarDms(request.body?.dmChannelIds);
+    if (!requested) return sendError(reply, 400, 'validation_failed', { field: 'dmChannelIds' });
+    const state: SidebarDmsState = { dmChannelIds: writeSidebarDms(request.userId, requested) };
+    connectionManager.sendToUser(request.userId, { type: 'sidebar_dms_updated', ...state });
+    return reply.code(200).send(state);
   });
 
   app.get<{ Params: { id: string } }>('/api/users/:id', { preHandler: authenticate }, async (request, reply) => {

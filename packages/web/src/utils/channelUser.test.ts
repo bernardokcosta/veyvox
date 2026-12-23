@@ -3,6 +3,7 @@ import type { MemberWithUser, Role, User } from '@veyvox/shared';
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 import { useAuthStore } from '../stores/authStore';
 import { useSpaceStore } from '../stores/spaceStore';
+import { useChannelViewersStore } from '../stores/channelViewersStore';
 import { filterMentionCandidates, getChannelMentionCandidates, resolveChannelUser } from './channelUser';
 import { testUser as junoUser } from '../test/userFixtures';
 import { wireDm } from '../test/dmWireShape';
@@ -13,7 +14,7 @@ const dm = wireDm({ id: 'dm', createdAt: 1, members: [me, kai] });
 const member = (spaceId: string, user: User, roles: Role[] = []): MemberWithUser => ({ spaceId, userId: user.id, nickname: null, joinedAt: 1, user, roles });
 const role = (id: string, color: string, position: number): Role => ({ id, spaceId: 'space', name: id, color, position, permissions: '0', createdAt: 1 });
 beforeEach(() => { useSpaceStore.getState().reset(); useAuthStore.setState({ user: me }); });
-afterEach(() => { useAuthStore.setState({ user: null }); });
+afterEach(() => { useAuthStore.setState({ user: null }); useChannelViewersStore.getState().reset(); });
 describe('native channel user resolution', () => {
   it('finds a DM member only in that DM roster, without space context or role colors', () => {
     useSpaceStore.setState({ dmChannels: [dm], members: [member('space', zed)] });
@@ -45,6 +46,16 @@ describe('native mention candidates and filtering', () => {
   it('lists only the channel space roster, with no candidates for unknown channels', () => {
     useSpaceStore.setState({ channelToSpaceMap: new Map([['c1', 'space']]), members: [member('space', kai), member('other', zed)] });
     expect(getChannelMentionCandidates('c1').map(row => row.userId)).toEqual([kai.id]); expect(getChannelMentionCandidates('unknown')).toEqual([]);
+  });
+  it('narrows a space channel to the members who can see it once its list is held', () => {
+    useSpaceStore.setState({ channelToSpaceMap: new Map([['c1', 'space']]), members: [member('space', kai), member('space', zed)] });
+    const listed = () => getChannelMentionCandidates('c1').map(row => row.userId);
+    expect(listed()).toEqual([kai.id, zed.id]);
+    useChannelViewersStore.setState({ entries: { c1: { spaceId: 'space', status: 'ready', userIds: new Set([zed.id]), stale: false } } });
+    expect(listed()).toEqual([zed.id]);
+    // No list from the server leaves the whole roster.
+    useChannelViewersStore.setState({ entries: { c1: { spaceId: 'space', status: 'unavailable', userIds: null, stale: false } } });
+    expect(listed()).toEqual([kai.id, zed.id]);
   });
   it('matches display name, complete username and nickname case-insensitively and honors limits', () => {
     useSpaceStore.setState({ channelToSpaceMap: new Map([['c1', 'space']]), members: [{ ...member('space', kai), nickname: 'Pilot' }, member('space', zed), member('space', me)] });

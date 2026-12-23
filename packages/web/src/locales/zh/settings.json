@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "音量指示条将在您加入语音频道后激活。"
+      },
+      "gate": {
+        "label": "语音激活",
+        "description": "仅当您的声音高于阈值时才发送。拖动音量条上的标记来设置阈值。",
+        "thresholdLabel": "语音激活阈值"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "自动增益控制",
         "description": "自动调节麦克风音量。直播推流时可能会导致人声压低。"
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "语音频道",
+      "enabled": {
+        "label": "加入前确认",
+        "description": "单击语音频道会在连接前请求确认。双击则立即加入。"
+      },
+      "clickDelay": {
+        "label": "双击间隔",
+        "description": "第一次单击在请求确认前等待第二次单击的时长。如果双击时弹出了确认框，请调大此值。"
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "他人的视频",
+      "normal": {
+        "label": "正常",
+        "description": "显示摄像头和你观看的直播。"
+      },
+      "saver": {
+        "label": "节省流量",
+        "description": "摄像头以低画质显示。你观看的直播保持清晰。"
+      },
+      "audio": {
+        "label": "仅音频",
+        "description": "不显示视频。你仍能听到通话和你观看的直播。"
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "实例",
       "bots": "机器人",
       "developer": "开发者",
-      "stickers": "贴纸"
+      "stickers": "贴纸",
+      "android": "Android",
+      "notifications": "通知"
     },
     "logOut": "退出登录",
     "backToMenu": "返回设置菜单"
@@ -572,5 +605,17 @@
     "deletePackTitle": "删除\"{{name}}\"？",
     "deletePackDescription": "专辑将被移除。已发送的贴纸仍保留在聊天中。",
     "deletePackSuccess": "专辑已删除。"
+  },
+  "notifications": {
+    "label": "此设备上的通知",
+    "hint": "当你没有查看 Veyvox 时的私信、提及、通话和好友请求。每个空间都有自己的设置。",
+    "unsupported": "此浏览器无法显示通知。",
+    "needsHttps": "通知需要安全连接（https）。",
+    "homeScreen": "在 iPhone 或 iPad 上，请先将 Veyvox 添加到主屏幕，再从那里打开。",
+    "blocked": "已被浏览器阻止。请在浏览器设置中允许此网站发送通知。",
+    "active": "Veyvox 关闭时也会收到。",
+    "disabled": "仅在 Veyvox 打开时：此服务器已关闭推送。",
+    "failed": "仅在 Veyvox 打开时：无法连接浏览器的推送服务。",
+    "privacy": "Veyvox 关闭时，通知会经过浏览器厂商的服务加密送达。该服务知道通知何时到达，但看不到内容。"
   }
 }

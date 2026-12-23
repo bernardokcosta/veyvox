@@ -4,7 +4,10 @@
     "copiedGifLink": "Odkaz na GIF zkopírován",
     "copiedImageLink": "Odkaz na obrázek zkopírován",
     "uploadExpired": "„{{content}}” se nepodařilo poslat — nahrávání vypršelo.",
-    "attachmentOnly": "(jen příloha)"
+    "attachmentOnly": "(jen příloha)",
+    "copiedImage": "Obrázek zkopírován",
+    "copyImageFailed": "Obrázek se nepodařilo zkopírovat",
+    "sendExpired": "Zprávu „{{content}}“ se nepodařilo odeslat: čekala příliš dlouho."
   },
   "message": {
     "edit": {
@@ -37,7 +40,11 @@
       "bySelf": "Tvá reakce",
       "byOne": "Reakce od {{name}}",
       "byMany": "Reakce: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Neodesláno"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "K prohlížení historie zpráv v tomto kanálu nemáš oprávnění",
@@ -112,7 +119,8 @@
       "video": "Připravuji video… {{percent}} %",
       "sendOriginal": "Odeslat originál",
       "cancel": "Zrušit"
-    }
+    },
+    "mentionRoles": "Role"
   },
   "menu": {
     "saveImage": "Uložit obrázek",
@@ -154,7 +162,8 @@
   "preview": {
     "save": "Uložit obrázek",
     "copy": "Kopírovat obrázek",
-    "alt": "Náhled obrázku"
+    "alt": "Náhled obrázku",
+    "more": "Další akce"
   },
   "invite": {
     "sentBy": "Pozvánka od {{name}}",
@@ -317,6 +326,8 @@
     "jump": "Přejít na zprávu",
     "unpin": "Odepnout",
     "deletedMessage": "Zpráva smazána",
-    "attachmentOnly": "Příloha"
+    "attachmentOnly": "Příloha",
+    "system": "{{actor}} připíná <message>zprávu</message>",
+    "titleUnseen": "Připnuté zprávy, některé nové"
   }
 }

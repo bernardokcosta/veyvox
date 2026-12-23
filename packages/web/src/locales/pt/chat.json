@@ -4,7 +4,10 @@
     "copiedGifLink": "Link do GIF copiado",
     "copiedImageLink": "Link da imagem copiado",
     "uploadExpired": "Não foi possível enviar \"{{content}}\": o upload expirou.",
-    "attachmentOnly": "(somente anexos)"
+    "attachmentOnly": "(somente anexos)",
+    "copiedImage": "Imagem copiada",
+    "copyImageFailed": "Não foi possível copiar a imagem",
+    "sendExpired": "Não foi possível enviar \"{{content}}\": a mensagem esperou tempo demais."
   },
   "message": {
     "edit": {
@@ -36,7 +39,11 @@
       "bySelf": "Você reagiu",
       "byOne": "{{name}} reagiu",
       "byMany": "{{names}} reagiram"
-    }
+    },
+    "send": {
+      "failed": "Não enviada"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Você não tem permissão para ver o histórico de mensagens neste canal",
@@ -109,7 +116,8 @@
       "video": "Preparando vídeo… {{percent}}%",
       "sendOriginal": "Enviar original",
       "cancel": "Cancelar"
-    }
+    },
+    "mentionRoles": "Cargos"
   },
   "menu": {
     "saveImage": "Salvar imagem",
@@ -151,7 +159,8 @@
   "preview": {
     "save": "Salvar imagem",
     "copy": "Copiar imagem",
-    "alt": "Pré-visualização da imagem"
+    "alt": "Pré-visualização da imagem",
+    "more": "Mais ações"
   },
   "invite": {
     "sentBy": "{{name}} enviou um convite",
@@ -308,6 +317,8 @@
     "jump": "Ir para a mensagem",
     "unpin": "Desafixar",
     "deletedMessage": "Mensagem apagada",
-    "attachmentOnly": "Anexo"
+    "attachmentOnly": "Anexo",
+    "system": "{{actor}} fixou <message>uma mensagem</message>",
+    "titleUnseen": "Mensagens fixadas, com novidades"
   }
 }

@@ -1,6 +1,7 @@
 import type { MemberWithUser, Role, Space } from '@veyvox/shared';
 import {
   canActOnMember,
+  canEditRolesOf,
   canManageRoleAt,
   hasPermissionBit,
   PermissionBits,
@@ -114,10 +115,11 @@ export function viewerCanActOnUserInSpace(spaceId: string, targetUserId: string)
 /**
  * Whether the viewer may open the member role editor for `target` in `space`:
  * they hold MANAGE_ROLES there (`myPermissions`, the space's own answer;
- * unknown means no), the target is neither the viewer (by their id on the
- * space's instance) nor the owner, the viewer may act on the target, and
- * at least one role other than @everyone ranks below the viewer, so there is
- * a role to give or take. `roles` is the space's loaded role list.
+ * unknown means no), at least one role other than @everyone ranks below the
+ * viewer, so there is a role to give or take, and `canEditRolesOf` lets them
+ * at the target: the owner's roles are open to every manager, one's own
+ * roles to the owner alone, and anyone else's to a manager who may act on them. `roles` is the space's
+ * loaded role list.
  */
 export function viewerCanEditMemberRoles(
   space: Pick<Space, 'id' | 'ownerId'>,
@@ -127,11 +129,16 @@ export function viewerCanEditMemberRoles(
   target: MemberWithUser,
 ): boolean {
   if (!hasPermissionBit(myPermissions, PermissionBits.MANAGE_ROLES)) return false;
-  if (target.userId === useAuthStore.getState().user?.id || target.userId === space.ownerId) return false;
+  const myId = useAuthStore.getState().user?.id;
+  const self = target.userId === myId;
+  if (self && myId !== space.ownerId) return false;
   const hasRoleToManage = roles.some(
     (role) => role.spaceId === space.id && role.id !== space.id && viewerCanManageRoleAt(space, members, role.position),
   );
-  return hasRoleToManage && viewerCanActOn(space, members, target);
+  if (!hasRoleToManage) return false;
+  if (self || target.userId === space.ownerId) return true;
+  const me = myStandingIn(space, members);
+  return !me || canEditRolesOf(me, standingOf(space, target), false);
 }
 
 // ─── Held-bits rule ─────────────────────────────────────────────────────────

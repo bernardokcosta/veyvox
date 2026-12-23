@@ -1,8 +1,11 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import Cropper from 'react-easy-crop';
 import type { Area } from 'react-easy-crop';
 import { cropImage } from '../../utils/cropImage';
+import { useBackLayer } from '../../hooks/useBackLayer';
+import { lazyPanel, SettingsPanelSuspense } from '../modals/lazySettingsPanels';
+
+const CropCanvas = lazyPanel(() => import('./CropCanvas'), (m) => m.CropCanvas);
 
 interface ImageCropModalProps {
   isOpen: boolean;
@@ -74,6 +77,8 @@ export function ImageCropModal({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  useBackLayer(isOpen, onClose);
+
   if (!isOpen) return null;
 
   return (
@@ -100,17 +105,18 @@ export function ImageCropModal({
             still use the selected interface scale. */}
         <div className="relative h-[350px] mx-4 mt-3 rounded-lg overflow-hidden bg-surface-base"
           style={{ zoom: 'calc(1 / var(--interface-scale, 1))' }}>
-          <Cropper
-            image={imageSrc}
-            crop={crop}
-            zoom={zoom}
-            aspect={aspectRatio}
-            cropShape={cropShape}
-            showGrid={false}
-            onCropChange={setCrop}
-            onZoomChange={setZoom}
-            onCropComplete={handleCropComplete}
-          />
+          <SettingsPanelSuspense message={t('common:crash.title')}>
+            <CropCanvas
+              image={imageSrc}
+              crop={crop}
+              zoom={zoom}
+              aspect={aspectRatio}
+              cropShape={cropShape}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onCropComplete={handleCropComplete}
+            />
+          </SettingsPanelSuspense>
         </div>
 
         {/* Zoom slider */}

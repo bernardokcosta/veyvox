@@ -355,7 +355,25 @@
     "unheldLocked": "Poți comuta doar permisiunile pe care le ai tu însuți. Celelalte sunt blocate.",
     "unheldPermission": "Nu ai această permisiune",
     "copyUnheld": "Acest rol are permisiuni pe care nu le ai, așa că nu îl poți copia.",
-    "copyDeleteUnheld": "Acest rol are permisiuni pe care nu le ai, așa că nu îl poți copia sau șterge."
+    "copyDeleteUnheld": "Acest rol are permisiuni pe care nu le ai, așa că nu îl poți copia sau șterge.",
+    "hoisted": "Afișează separat membrii cu acest rol în lista de membri",
+    "hoistedHint": "Membrii apar sub cel mai înalt rol al lor afișat separat sau împreună cu toți cei online.",
+    "mentionable": "Permite oricui să @menționeze acest rol",
+    "mentionableHint": "Fără aceasta, doar membrii cu „{{permission}}” îl pot menționa.",
+    "owner": {
+      "entryHint": "Are toate permisiunile. Alege cum este afișat proprietarul.",
+      "title": "Afișarea proprietarului",
+      "ownerOnly": "Doar proprietarul poate schimba modul în care este afișat.",
+      "rolesNote": "Proprietarul are toate permisiunile. Rolurile acordate proprietarului schimbă doar modul de afișare.",
+      "colorLabel": "Culoarea numelui",
+      "colorDefault": "Implicit",
+      "display": "Afișare",
+      "hoisted": "Afișează proprietarul într-un grup propriu în partea de sus a listei de membri",
+      "colorOverrides": "Folosește această culoare chiar dacă proprietarul are roluri",
+      "crown": "Afișează o coroană lângă numele proprietarului în lista de membri",
+      "mentionable": "Permite oricui să @menționeze proprietarul",
+      "saved": "Afișarea proprietarului a fost salvată"
+    }
   },
   "memberRoles": {
     "title": "Editează rolurile pentru {{name}}",
@@ -389,7 +407,8 @@
       "moveMembers": "Mută membri",
       "stream": "Transmite",
       "disconnectMembers": "Deconectează membri",
-      "mentionEveryone": "Menționează @everyone, @here și rolurile"
+      "mentionEveryone": "Menționează @everyone, @here și rolurile",
+      "manageWebhooks": "Gestionează webhookurile"
     },
     "tristate": {
       "deny": "Interzice",
@@ -420,7 +439,17 @@
     "removeUnheldShort": "Doar cineva cu aceste permisiuni o poate elimina",
     "aboveYouRole": "Acest rol are rang egal sau mai înalt decât rolul tău cel mai înalt. Îi poți vedea suprascrierea, dar nu o poți modifica sau elimina.",
     "aboveYouMember": "Acest membru are rang egal sau mai înalt decât tine. Îi poți vedea suprascrierea, dar nu o poți modifica sau elimina.",
-    "aboveYouShort": "Rang egal sau mai înalt decât rolul tău cel mai înalt"
+    "aboveYouShort": "Rang egal sau mai înalt decât rolul tău cel mai înalt",
+    "categorySync": {
+      "synced": "Sincronizat cu <strong>{{name}}</strong>: acest canal urmează permisiunile categoriei.",
+      "notSynced": "Nesincronizat cu <strong>{{name}}</strong>: acest canal are permisiuni proprii.",
+      "syncNow": "Sincronizează acum",
+      "syncing": "Se sincronizează…",
+      "saveFirst": "Mai întâi salvează sau renunță la modificări.",
+      "confirmTitle": "Sincronizezi cu {{name}}?",
+      "confirmDescription": "Permisiunile proprii ale acestui canal vor fi eliminate și va urma din nou <strong>{{name}}</strong>. Persoanele cărora categoria le permite accesul ar putea vedea canalul.",
+      "confirm": "Sincronizează"
+    }
   },
   "sidebar": {
     "directMessages": "Mesaje directe",
@@ -443,7 +472,8 @@
       "created": "Dosar creat",
       "moved": "Mutat în dosar",
       "removed": "Eliminat din dosar",
-      "ungrouped": "Dosarul a fost desfăcut"
+      "ungrouped": "Dosarul a fost desfăcut",
+      "voiceActive": "Sunt persoane în voce în acest dosar"
     },
     "space": {
       "inviteCopied": "Link de invitație copiat în clipboard",
@@ -459,10 +489,15 @@
       },
       "left": "Ai părăsit spațiul",
       "leaveFailed": "Părăsirea spațiului a eșuat",
-      "unreadMessages_one": "{{count}} mesaj necitit",
-      "unreadMessages_few": "{{count}} mesaje necitite",
-      "unreadMessages_other": "{{count}} de mesaje necitite",
-      "unreadMessagesOver99": "Peste 99 de mesaje necitite"
+      "voiceActive": "Sunt persoane în voce",
+      "voiceHeading_one": "În voce — {{count}}",
+      "voiceHeading_other": "În voce — {{count}}",
+      "voiceHeading_few": "În voce — {{count}}",
+      "voiceMore_one": "Încă {{count}} persoană în voce",
+      "voiceMore_other": "Încă {{count}} de persoane în voce",
+      "voiceMore_few": "Încă {{count}} persoane în voce",
+      "voiceLoading": "Se încarcă…",
+      "unreadMentions": "Mențiuni necitite: {{n}}"
     },
     "dmList": {
       "newDm": "Mesaj direct nou",
@@ -496,7 +531,12 @@
     "dmUnreadMessages_one": "{{count}} mesaj direct necitit",
     "dmUnreadMessages_few": "{{count}} mesaje directe necitite",
     "dmUnreadMessages_other": "{{count}} de mesaje directe necitite",
-    "dmUnreadMessagesOver99": "Peste 99 de mesaje directe necitite"
+    "dmUnreadMessagesOver99": "Peste 99 de mesaje directe necitite",
+    "friendRequests": "Cereri de prietenie: {{n}}",
+    "keptDms": {
+      "keep": "Păstrează în bara laterală",
+      "remove": "Elimină din bara laterală"
+    }
   },
   "channels": {
     "resizeHandle": "Redimensionează lista de canale",
@@ -641,5 +681,18 @@
     "empty": "Acest spațiu nu are încă un album de stickere.",
     "create": "Creează albumul spațiului",
     "add": "Adaugă sticker"
+  },
+  "webhooks": {
+    "title": "Webhookuri",
+    "description": "Permite altor aplicații să publice în acest canal. Fiecare webhook are un URL privat care acceptă date în formatul Discord și Slack.",
+    "name": "Numele webhookului",
+    "create": "Creează un webhook",
+    "secret": "Copiază URL-urile acum. Sunt afișate o singură dată, iar cine are unul dintre ele poate publica aici.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Resetează URL-urile",
+    "remove": "Șterge webhookul",
+    "revoke": "URL-urile actuale ale {{name}} nu vor mai funcționa imediat. Mesajele deja trimise rămân.",
+    "inactive": "Nu publică: cine i-a creat URL-urile nu mai poate publica aici. Resetează URL-urile ca să îl folosești din nou."
   }
 }

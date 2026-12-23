@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "El indicador de nivel se activa cuando entras en un canal de voz."
+      },
+      "gate": {
+        "label": "Activación por voz",
+        "description": "Envía tu voz solo cuando supere el umbral. Arrastra el marcador del medidor para ajustarlo.",
+        "thresholdLabel": "Umbral de activación por voz"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Control automático de ganancia",
         "description": "Ajusta automáticamente el volumen del micrófono. Puede reducir la voz durante las transmisiones."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Canales de voz",
+      "enabled": {
+        "label": "Confirmar antes de unirse",
+        "description": "Un solo clic en un canal de voz pregunta antes de conectar. Un doble clic se une al instante."
+      },
+      "clickDelay": {
+        "label": "Tiempo de doble clic",
+        "description": "Cuánto espera el primer clic a un segundo antes de preguntar. Auméntalo si tus dobles clics abren la confirmación."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Vídeo de los demás",
+      "normal": {
+        "label": "Normal",
+        "description": "Las cámaras y las transmisiones que ves."
+      },
+      "saver": {
+        "label": "Ahorro de datos",
+        "description": "Cámaras en baja calidad. Las transmisiones que ves siguen nítidas."
+      },
+      "audio": {
+        "label": "Solo audio",
+        "description": "Sin vídeo. Oyes la llamada y las transmisiones que ves."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instancia",
       "bots": "Bots",
       "developer": "Desarrollador",
-      "stickers": "Pegatinas"
+      "stickers": "Pegatinas",
+      "android": "Android",
+      "notifications": "Notificaciones"
     },
     "logOut": "Cerrar sesión",
     "backToMenu": "Volver al menú de ajustes"
@@ -574,5 +607,17 @@
     "deletePackTitle": "¿Eliminar \"{{name}}\"?",
     "deletePackDescription": "El álbum se elimina. Las pegatinas ya enviadas siguen en el chat.",
     "deletePackSuccess": "Álbum eliminado."
+  },
+  "notifications": {
+    "label": "Notificaciones en este dispositivo",
+    "hint": "Mensajes directos, menciones, llamadas y solicitudes de amistad cuando no estás mirando Veyvox. Cada espacio tiene sus propios ajustes.",
+    "unsupported": "Este navegador no puede mostrar notificaciones.",
+    "needsHttps": "Las notificaciones necesitan una conexión segura (https).",
+    "homeScreen": "En un iPhone o iPad, añade primero Veyvox a la pantalla de inicio y ábrelo desde ahí.",
+    "blocked": "Bloqueadas en tu navegador. Permite las notificaciones de este sitio en sus ajustes.",
+    "active": "También llegan con Veyvox cerrado.",
+    "disabled": "Solo con Veyvox abierto: este servidor tiene desactivado el envío push.",
+    "failed": "Solo con Veyvox abierto: no se pudo contactar con el servicio push del navegador.",
+    "privacy": "Con Veyvox cerrado llegan cifradas por el servicio del fabricante de tu navegador. Ve cuándo llega una, no lo que dice."
   }
 }

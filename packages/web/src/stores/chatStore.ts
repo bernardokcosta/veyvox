@@ -4,9 +4,11 @@ import { wsSend } from '../hooks/useWebSocket';
 import { api, HttpError } from '../api/client';
 import { isDmChannel, getChannelKind, useSpaceStore } from './spaceStore';
 import { useAuthStore } from './authStore';
-import { usePendingMessageStore } from './pendingMessageStore';
+import { TEXT_SEND_TTL_MS, usePendingMessageStore } from './pendingMessageStore';
 import { useUIStore } from './uiStore';
 import { describeError } from '../i18n/errors';
+import { createClientId } from '../utils/clientId';
+import { isPassiveSystemMessage } from '../utils/systemMessages';
 import type { ScrollAnchor } from '../components/chat/scrollAnchor';
 
 const MAX_MESSAGES_PER_CHANNEL = 200;
@@ -146,6 +148,24 @@ function withLoadState(states: Map<string, ChannelLoadState>, channelId: string,
   else next.delete(channelId);
   return next;
 }
+/**
+ * A loaded channel's cache after a live message, capped. Rows the cap drops
+ * are older history again: `hasMore` says so, or the list would show the
+ * start of the channel and never ask for them. A channel that was never
+ * loaded keeps no `hasMore` entry, which is what makes it load on opening.
+ */
+function cappedCache(
+  hasMore: Map<string, boolean>,
+  channelId: string,
+  messages: MessageWithUser[],
+): { rows: MessageWithUser[]; hasMore: Map<string, boolean> } {
+  if (messages.length <= MAX_MESSAGES_PER_CHANNEL) return { rows: messages, hasMore };
+  const rows = messages.slice(messages.length - MAX_MESSAGES_PER_CHANNEL);
+  if (hasMore.get(channelId) !== false) return { rows, hasMore };
+  const next = new Map(hasMore);
+  next.set(channelId, true);
+  return { rows, hasMore: next };
+}
 const MAX_CACHED_CHANNELS = 20;
 const EVICT_TO_CHANNELS = 15;
 
@@ -283,15 +303,27 @@ interface ChatState {
    * true when the channel is attached (it already was, or the load worked).
    */
   returnToPresent: (channelId: string) => Promise<boolean>;
+  /**
+   * Send a message, shown at once. Rejects when the server refused it, for the
+   * composer to give the draft back. A text send with no answer may have been
+   * stored: it moves to the pending queue under the same `clientId` and this
+   * resolves, since the message is still on its way
+   * (docs/systems/uploads.md, "Text sends in the queue").
+   */
   sendMessage: (channelId: string, content: string, attachmentIds?: string[]) => Promise<void>;
   editMessage: (messageId: string, content: string, channelId: string) => Promise<void>;
   deleteMessage: (messageId: string, channelId: string) => Promise<void>;
   pinnedByChannel: Map<string, PinWithMessage[]>;
+  /** The `createdAt` up to which the user has seen the pins of each loaded board, 0 for never (`hasUnseenPins`). */
+  pinsSeenAt: Map<string, number>;
   loadPins: (channelId: string) => Promise<void>;
   pinMessage: (messageId: string, channelId: string) => Promise<void>;
   unpinMessage: (messageId: string, channelId: string) => Promise<void>;
   applyPinEvent: (pin: PinWithMessage) => void;
   applyUnpinEvent: (channelId: string, messageId: string) => void;
+  /** The board was shown to the user: its pins are seen, here and in their other sessions. */
+  ackPins: (channelId: string) => void;
+  markPinsSeen: (channelId: string, seenAt: number) => void;
   addMessage: (channelId: string, message: MessageWithUser) => void;
   addRealtimeMessage: (channelId: string, message: MessageWithUser) => void;
   updateMessage: (message: MessageWithUser) => void;
@@ -436,6 +468,22 @@ function shouldRestoreReplyTarget(error: unknown): boolean {
   return !(error instanceof HttpError && error.code === 'reply_target_invalid');
 }
 
+/** Whether a failed send may still have been stored: no answer arrived, or not the application's. */
+function sendOutcomeUnknown(error: unknown): boolean {
+  return !(error instanceof HttpError) || error.status >= 500;
+}
+
+/**
+ * Whether the conversation holds a pin its user has not seen: one somebody
+ * else made after the newest pin their pins panel showed. False until the
+ * board is loaded, which is what tells how far they have seen.
+ */
+export function hasUnseenPins(state: Pick<ChatState, 'pinnedByChannel' | 'pinsSeenAt'>, channelId: string, userId: string | undefined): boolean {
+  const seenAt = state.pinsSeenAt.get(channelId);
+  if (seenAt === undefined) return false;
+  return state.pinnedByChannel.get(channelId)?.some((p) => p.createdAt > seenAt && p.pinnedById !== userId) ?? false;
+}
+
 export const useChatStore = create<ChatState>((set, get) => ({
   messages: new Map(),
   currentChannelId: null,
@@ -453,6 +501,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   presentReturns: new Map(),
   reactionAddsInFlight: new Map(),
   pinnedByChannel: new Map(),
+  pinsSeenAt: new Map(),
 
   saveScrollPosition: (channelId, anchor) => {
     set((state) => {
@@ -541,6 +590,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     // survive a session change (logout/login), where the next account may
     // not even hold READ_MESSAGE_HISTORY for the channel.
     pinnedByChannel: new Map(),
+    pinsSeenAt: new Map(),
     });
   },
 
@@ -622,6 +672,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
           ? await api.dm.messages(channelId, oldestMessage.id, HISTORY_PAGE_LIMIT)
           : await api.channels.messages(channelId, oldestMessage.id, HISTORY_PAGE_LIMIT)) as MessageWithUser[];
         if (generation !== sessionGeneration) return false;
+        // The page continues the cache it was asked for. A cache replaced or
+        // trimmed meanwhile starts elsewhere, and the page would leave a gap.
+        if (get().messages.get(channelId)?.[0]?.id !== oldestMessage.id) return false;
 
         set((state) => {
           const newMessages = new Map(state.messages);
@@ -744,6 +797,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
     const replyToId = replyTarget?.id;
     const isDm = isDmChannel(channelId);
     const myRow = useAuthStore.getState().user;
+    const clientId = createClientId();
+    const sentAt = Date.now();
 
     // Sending from a window of older history goes back to the present, where
     // the message will appear.
@@ -784,15 +839,25 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
     try {
       if (isDm) {
-        await api.dm.sendMessage(channelId, { content, attachments: attachmentIds, replyToId });
+        await api.dm.sendMessage(channelId, { content, attachments: attachmentIds, replyToId, clientId });
       } else {
-        await api.channels.sendMessage(channelId, { content, attachments: attachmentIds, replyToId });
+        await api.channels.sendMessage(channelId, { content, attachments: attachmentIds, replyToId, clientId });
       }
       // Real message will arrive via WebSocket and replace the temp one
     } catch (error) {
       if (generation !== sessionGeneration) throw error;
       // Roll back locally, but let the composer expose failure and retain the draft.
       get().removeMessage(tempId, channelId);
+      const pending = usePendingMessageStore.getState();
+      if (myRow && !attachmentIds?.length && pending.idempotentSends && sendOutcomeUnknown(error)) {
+        pending.append({
+          clientId, channelId, content, replyToId: replyToId ?? null, transferIds: [], createdAtLocal: sentAt,
+          // Online, the queue repeats it at once: usually only the answer was lost.
+          state: navigator.onLine ? 'sending' : 'failed',
+          tusExpiresAt: sentAt + TEXT_SEND_TTL_MS, retryCount: 0,
+        });
+        return;
+      }
       if (replyTarget && shouldRestoreReplyTarget(error)) {
         // Give the reply back unless the user has started another one in
         // this channel since.
@@ -878,23 +943,25 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   loadPins: async (channelId: string) => {
+    const isDm = isDmChannel(channelId);
     const channel = useSpaceStore.getState().spaceChannelIndex.get(channelId);
-    if (!channel || channel.type !== 'text') return;
+    if (!isDm && channel?.type !== 'text') return;
     // A logout/login while the GET is in flight must not repopulate the
     // board the session change just cleared (clearAllMessages above).
     const sessionUid = useAuthStore.getState().user?.id ?? null;
     const run = {};
     pinLoads.set(channelId, run);
     try {
-      const { pins } = await api.channels.pins(channelId);
+      const { pins, seenAt } = await (isDm ? api.dm : api.channels).pins(channelId);
       const current = useSpaceStore.getState().spaceChannelIndex.get(channelId);
       if (pinLoads.get(channelId) !== run || useAuthStore.getState().user?.id !== sessionUid
-          || current?.type !== 'text' || current.spaceId !== channel.spaceId) return;
+          || isDmChannel(channelId) !== isDm || current?.type !== channel?.type || current?.spaceId !== channel?.spaceId) return;
       set((state) => {
         const next = new Map(state.pinnedByChannel);
         next.set(channelId, pins);
         return { pinnedByChannel: next };
       });
+      get().markPinsSeen(channelId, seenAt ?? 0);
     } catch {
       // Pins are decoration: a failed load leaves the previous list (or none)
       // rather than blocking the channel.
@@ -905,9 +972,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   pinMessage: async (messageId: string, channelId: string) => {
     const generation = sessionGeneration;
-    if (isDmChannel(channelId)) return;
     try {
-      const { pin } = await api.channels.pinMessage(channelId, messageId);
+      const { pin } = await (isDmChannel(channelId) ? api.dm : api.channels).pinMessage(channelId, messageId);
       if (generation !== sessionGeneration) return;
       // POST returns the bare pin (no body): insert, then refresh for the
       // hydrated preview row. The WS echo will merge as a no-op.
@@ -921,9 +987,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   unpinMessage: async (messageId: string, channelId: string) => {
     const generation = sessionGeneration;
-    if (isDmChannel(channelId)) return;
     try {
-      await api.channels.unpinMessage(channelId, messageId);
+      await (isDmChannel(channelId) ? api.dm : api.channels).unpinMessage(channelId, messageId);
       if (generation !== sessionGeneration) return;
       get().applyUnpinEvent(channelId, messageId);
     } catch (error) {
@@ -953,6 +1018,22 @@ export const useChatStore = create<ChatState>((set, get) => ({
     });
   },
 
+  ackPins: (channelId: string) => {
+    const newest = Math.max(0, ...(get().pinnedByChannel.get(channelId) ?? []).map((p) => p.createdAt));
+    if (newest <= (get().pinsSeenAt.get(channelId) ?? 0)) return;
+    get().markPinsSeen(channelId, newest);
+    // A lost ack only leaves the dot for the next session.
+    void (isDmChannel(channelId) ? api.dm : api.channels).ackPins(channelId, newest).catch(() => {});
+  },
+
+  markPinsSeen: (channelId: string, seenAt: number) => {
+    set((state) => {
+      const known = state.pinsSeenAt.get(channelId);
+      if (known !== undefined && known >= seenAt) return state;
+      return { pinsSeenAt: new Map(state.pinsSeenAt).set(channelId, seenAt) };
+    });
+  },
+
   addMessage: (channelId: string, message: MessageWithUser) => {
     const normalizedMessage = { ...message, embeds: message.embeds ?? [] };
     set((state) => {
@@ -971,13 +1052,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
         if (!m.id.startsWith('temp_')) return true;
         return m.userId !== normalizedMessage.userId || (m.content || null) !== (normalizedMessage.content || null);
       });
-      let updated = [...filtered, normalizedMessage];
-      // Cap per-channel messages to prevent memory growth
-      if (updated.length > MAX_MESSAGES_PER_CHANNEL) {
-        updated = updated.slice(updated.length - MAX_MESSAGES_PER_CHANNEL);
-      }
-      newMessages.set(channelId, updated);
-      return { messages: newMessages };
+      const { rows, hasMore } = cappedCache(state.hasMore, channelId, [...filtered, normalizedMessage]);
+      newMessages.set(channelId, rows);
+      return { messages: newMessages, hasMore };
     });
   },
 
@@ -1002,6 +1079,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       });
       const newMessages = new Map(state.messages);
       let detachedChannels = state.detachedChannels;
+      let hasMore = state.hasMore;
       if (held) {
         // The cache is a window short of the newest message: the message
         // belongs after a gap, so it is held until a page reaches the present.
@@ -1013,23 +1091,20 @@ export const useChatStore = create<ChatState>((set, get) => ({
         detachedChannels = new Map(detachedChannels);
         detachedChannels.set(channelId, nextHeld);
       } else {
-        let updated = [...filtered, normalizedMessage];
-        // Cap per-channel messages to prevent memory growth
-        if (updated.length > MAX_MESSAGES_PER_CHANNEL) {
-          updated = updated.slice(updated.length - MAX_MESSAGES_PER_CHANNEL);
-        }
-        newMessages.set(channelId, updated);
+        const capped = cappedCache(state.hasMore, channelId, [...filtered, normalizedMessage]);
+        hasMore = capped.hasMore;
+        newMessages.set(channelId, capped.rows);
       }
-      // Channel system history is passive; DM system-event behavior is unchanged.
-      if (normalizedMessage.type === 'system' && !('dmChannelId' in normalizedMessage)) {
-        return { messages: newMessages, detachedChannels };
+      // A passive row joins the timeline and alerts nobody.
+      if (isPassiveSystemMessage(normalizedMessage)) {
+        return { messages: newMessages, detachedChannels, hasMore };
       }
       // Append to realtimeMessageEvents (capped; see addedRealtimeMessageEvents)
       const newEvents = [...state.realtimeMessageEvents, { channelId, message: normalizedMessage }];
       if (newEvents.length > REALTIME_MESSAGE_EVENT_CAP) {
         newEvents.splice(0, newEvents.length - REALTIME_MESSAGE_EVENT_CAP);
       }
-      return { messages: newMessages, detachedChannels, realtimeMessageEvents: newEvents };
+      return { messages: newMessages, detachedChannels, hasMore, realtimeMessageEvents: newEvents };
     });
   },
 
@@ -1391,6 +1466,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const newDetached = new Map(state.detachedChannels);
       const newLoadStates = new Map(state.loadStates);
       const newPins = new Map(state.pinnedByChannel);
+      const newPinsSeen = new Map(state.pinsSeenAt);
       for (const channelId of channelIds) {
         newUnread.delete(channelId);
         newReadStates.delete(channelId);
@@ -1399,9 +1475,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
         newDetached.delete(channelId);
         newLoadStates.delete(channelId);
         newPins.delete(channelId);
+        newPinsSeen.delete(channelId);
       }
       return { unreadChannels: newUnread, readStates: newReadStates, messages: newMessages, hasMore: newHasMore,
-        detachedChannels: newDetached, loadStates: newLoadStates, pinnedByChannel: newPins };
+        detachedChannels: newDetached, loadStates: newLoadStates, pinnedByChannel: newPins, pinsSeenAt: newPinsSeen };
     });
   },
 

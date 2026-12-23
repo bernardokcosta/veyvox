@@ -13,7 +13,8 @@
     "audio": "Ses",
     "files_one": "📎 {{count}} dosya",
     "files_other": "📎 {{count}} dosya",
-    "withSender": "{{name}}: {{text}}"
+    "withSender": "{{name}}: {{text}}",
+    "fromYou": "Sen: {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 {{spaceName}} alanına davet gönderildi",

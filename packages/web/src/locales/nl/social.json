@@ -71,7 +71,11 @@
     "editRoles": "Rollen bewerken",
     "viewFull": "Volledig profiel bekijken",
     "addFriend": "Vriend toevoegen",
-    "playingNow": "Speelt nu"
+    "playingNow": "Speelt nu",
+    "status": {
+      "change": "Status wijzigen",
+      "changeFailed": "Je status kon niet worden gewijzigd: {{reason}}"
+    }
   },
   "activity": {
     "title": "Nu actief",
@@ -97,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Track openen"
+  },
+  "notification": {
+    "requestTitle": "Vriendschapsverzoek",
+    "requestBody": "{{name}} wil je vriend worden"
   }
 }

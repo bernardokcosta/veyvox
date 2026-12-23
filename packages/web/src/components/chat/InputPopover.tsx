@@ -8,6 +8,7 @@ import { GifPicker } from './GifPicker';
 import { useUIStore } from '../../stores/uiStore';
 import { MobilePickerSheet } from './MobilePickerSheet';
 import { PickerEscapeScope } from './pickerEscape';
+import { usePortalContainer } from '../../hooks/usePortalContainer';
 
 export type InputPopoverTab = 'emoji' | 'gif' | 'sticker';
 
@@ -80,6 +81,9 @@ function DesktopPopover({
   availableTabs,
 }: DesktopPopoverProps) {
   const floatingRef = useRef<HTMLDivElement>(null);
+  // Inside the fullscreen voice call (its chat panel) the picker must render
+  // in the fullscreen element, or it opens out of sight.
+  const portalContainer = usePortalContainer();
 
   // Position above the anchor
   const updatePosition = useCallback(() => {
@@ -160,7 +164,7 @@ function DesktopPopover({
         </div>
       </div>
     </div>,
-    document.body,
+    portalContainer,
   );
 }
 

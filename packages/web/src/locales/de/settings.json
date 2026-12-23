@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Die Pegelanzeige wird aktiv, sobald du einem Sprachkanal beitrittst."
+      },
+      "gate": {
+        "label": "Sprachaktivierung",
+        "description": "Deine Stimme wird nur gesendet, wenn sie lauter als die Schwelle ist. Zieh die Markierung auf der Anzeige, um sie festzulegen.",
+        "thresholdLabel": "Schwelle der Sprachaktivierung"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Automatische Verstärkung",
         "description": "Passt die Mikrofonlautstärke automatisch an. Kann während Streams die Stimme leiser machen."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Sprachkanäle",
+      "enabled": {
+        "label": "Vor dem Beitreten bestätigen",
+        "description": "Ein einfacher Klick auf einen Sprachkanal fragt vor dem Verbinden nach. Ein Doppelklick tritt sofort bei."
+      },
+      "clickDelay": {
+        "label": "Doppelklick-Zeitfenster",
+        "description": "Wie lange ein erster Klick auf einen zweiten wartet, bevor nachgefragt wird. Erhöhe den Wert, wenn deine Doppelklicks die Bestätigung öffnen."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video von anderen",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameras und die Streams, die du ansiehst."
+      },
+      "saver": {
+        "label": "Daten sparen",
+        "description": "Kameras in niedriger Qualität. Streams, die du ansiehst, bleiben scharf."
+      },
+      "audio": {
+        "label": "Nur Audio",
+        "description": "Kein Video. Du hörst den Anruf und die Streams, die du ansiehst."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instanz",
       "bots": "Bot-Konten",
       "developer": "Entwickler",
-      "stickers": "Sticker"
+      "stickers": "Sticker",
+      "android": "Android",
+      "notifications": "Benachrichtigungen"
     },
     "logOut": "Abmelden",
     "backToMenu": "Zurück zum Einstellungsmenü"
@@ -573,5 +606,17 @@
     "deletePackTitle": "\"{{name}}\" löschen?",
     "deletePackDescription": "Das Album wird entfernt. Bereits gesendete Sticker bleiben im Chat verfügbar.",
     "deletePackSuccess": "Album gelöscht."
+  },
+  "notifications": {
+    "label": "Benachrichtigungen auf diesem Gerät",
+    "hint": "Direktnachrichten, Erwähnungen, Anrufe und Freundschaftsanfragen, während du nicht auf Veyvox schaust. Jeder Space hat eigene Einstellungen.",
+    "unsupported": "Dieser Browser kann keine Benachrichtigungen anzeigen.",
+    "needsHttps": "Benachrichtigungen brauchen eine sichere Verbindung (https).",
+    "homeScreen": "Füge Veyvox auf dem iPhone oder iPad zuerst zum Home-Bildschirm hinzu und öffne es dort.",
+    "blocked": "In deinem Browser blockiert. Erlaube dort in den Einstellungen Benachrichtigungen für diese Seite.",
+    "active": "Sie kommen auch an, wenn Veyvox geschlossen ist.",
+    "disabled": "Nur während Veyvox geöffnet ist: Dieser Server hat Push ausgeschaltet.",
+    "failed": "Nur während Veyvox geöffnet ist: Der Push-Dienst deines Browsers war nicht erreichbar.",
+    "privacy": "Wenn Veyvox geschlossen ist, kommen sie verschlüsselt über den Dienst des Browserherstellers. Er sieht, wann eine ankommt, nicht was darin steht."
   }
 }

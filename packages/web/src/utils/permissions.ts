@@ -11,4 +11,6 @@ export {
   isHiddenFromEveryone,
   overrideVersion,
   rolePermissionsVersion,
+  followsCategory,
+  overrideSetVersion,
 } from '@veyvox/shared/src/permissions';

@@ -12,5 +12,30 @@
     "openCall": "Öppna samtal",
     "cancelCall": "Avbryt samtal",
     "unknownChannel": "kanal"
+  },
+  "android": {
+    "channels": {
+      "call": "Pågående samtal",
+      "dm": "Direktmeddelanden",
+      "mention": "Omnämnanden",
+      "channel": "Kanalmeddelanden",
+      "incomingCall": "Inkommande samtal"
+    },
+    "cameraPaused": "Kameran stängdes av medan appen var i bakgrunden.",
+    "newMessage": "Nytt meddelande",
+    "notifications": "Aviseringar",
+    "notificationsHint": "Meddelanden och samtal medan du använder en annan app. De upphör när Android stänger Veyvox.",
+    "onUse": "Du får frågan första gången du använder det.",
+    "bluetooth": "Bluetooth-headset",
+    "bluetoothHint": "För att använda ett Bluetooth-headset i samtal.",
+    "blocked": "Blockerat i Androids inställningar",
+    "allow": "Tillåt",
+    "openSettings": "Öppna Androids inställningar",
+    "test": "Skicka ett test",
+    "testBody": "Aviseringarna fungerar.",
+    "enable": "Slå på aviseringar",
+    "later": "Inte nu",
+    "deniedBlocked": "Android blockerar mikrofonen eller kameran för Veyvox.",
+    "deniedBusy": "Android kunde inte fråga om tillstånd. Försök igen."
   }
 }

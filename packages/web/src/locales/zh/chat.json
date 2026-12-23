@@ -4,7 +4,10 @@
     "copiedGifLink": "已复制 GIF 链接",
     "copiedImageLink": "已复制图片链接",
     "uploadExpired": "无法发送“{{content}}”：上传已过期。",
-    "attachmentOnly": "（仅附件）"
+    "attachmentOnly": "（仅附件）",
+    "copiedImage": "已复制图片",
+    "copyImageFailed": "无法复制图片",
+    "sendExpired": "无法发送“{{content}}”：等待时间过长。"
   },
   "message": {
     "edit": {
@@ -34,7 +37,11 @@
       "bySelf": "您做出了反应",
       "byOne": "{{name}} 做出了反应",
       "byMany": "{{names}} 做出了反应"
-    }
+    },
+    "send": {
+      "failed": "未发送"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "您没有权限查看此频道的历史消息",
@@ -103,7 +110,8 @@
       "video": "正在准备视频… {{percent}}%",
       "sendOriginal": "发送原文件",
       "cancel": "取消"
-    }
+    },
+    "mentionRoles": "身份组"
   },
   "menu": {
     "saveImage": "保存图片",
@@ -145,7 +153,8 @@
   "preview": {
     "save": "保存图片",
     "copy": "复制图片",
-    "alt": "图片预览"
+    "alt": "图片预览",
+    "more": "更多操作"
   },
   "invite": {
     "sentBy": "{{name}} 发送了邀请",
@@ -291,6 +300,8 @@
     "jump": "跳转到消息",
     "unpin": "取消置顶",
     "deletedMessage": "消息已删除",
-    "attachmentOnly": "附件"
+    "attachmentOnly": "附件",
+    "system": "{{actor}} 置顶了<message>一条消息</message>",
+    "titleUnseen": "置顶消息（有新置顶）"
   }
 }

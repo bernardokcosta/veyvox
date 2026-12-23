@@ -9,7 +9,8 @@
     "cameraUnavailable": "Camera nu este disponibilă",
     "cameraPermissionRevoked": "Permisiunea pentru cameră a fost revocată",
     "cameraDisconnected": "Camera s-a deconectat",
-    "joinedOtherSession": "Vocea s-a deconectat — te-ai alăturat din altă sesiune"
+    "joinedOtherSession": "Vocea s-a deconectat — te-ai alăturat din altă sesiune",
+    "outputDisconnectedDefault": "Difuzorul s-a deconectat — s-a trecut la implicitul sistemului"
   },
   "juno": {
     "pizza": {
@@ -366,7 +367,9 @@
       "encoderImplementation": "Implementarea encoderului",
       "qpDelta": "Delta suma QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Accelerare",
+      "encodeTime": "Timp de codare pe cadru"
     },
     "source": {
       "microphone": "Microfon",
@@ -375,7 +378,25 @@
       "screenAudio": "Audio ecran",
       "unknown": "Necunoscut"
     },
-    "remoteParticipant": "La distanță"
+    "remoteParticipant": "La distanță",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Necunoscută"
+    },
+    "limitation": {
+      "cpu": "Limitat de procesor",
+      "bandwidth": "Limitat de lățimea de bandă",
+      "other": "Calitate limitată"
+    },
+    "recorder": {
+      "title": "Înregistrarea statisticilor",
+      "hint": "Înregistrează calitatea partajărilor de ecran timp de cel mult o oră, chiar și cu acest panou închis. Nu păstrează nume sau adrese.",
+      "start": "Începe înregistrarea",
+      "stop": "Oprește ({{time}})",
+      "copy": "Copiază JSON",
+      "copyFailed": "Înregistrarea nu a putut fi copiată"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -491,7 +512,16 @@
     "watch": "Urmărește transmisia",
     "watchShort": "Urmărește",
     "mute": "Oprește sunetul transmisiei",
-    "isStreaming": "{{name}} transmite"
+    "isStreaming": "{{name}} transmite",
+    "watchersLabel_one": "{{count}} persoană îți urmărește transmisia",
+    "watchersLabel_other": "{{count}} de persoane îți urmăresc transmisia",
+    "watchersLabel_few": "{{count}} persoane îți urmăresc transmisia",
+    "watchersHeading_one": "Urmăresc — {{count}}",
+    "watchersHeading_other": "Urmăresc — {{count}}",
+    "watchersHeading_few": "Urmăresc — {{count}}",
+    "watchersTitle": "Cine urmărește",
+    "watchersEmpty": "Încă nu urmărește nimeni",
+    "audioOnly": "Doar audio: videoul este oprit"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Rețeaua celui care transmite este instabilă",
@@ -621,5 +651,31 @@
   },
   "callOngoing": "Apel în curs",
   "rejoinCall": "Înapoi la apel",
-  "callWaiting": "Se așteaptă cealaltă persoană · se termină în {{remaining}}"
+  "callWaiting": "Se așteaptă cealaltă persoană · se termină în {{remaining}}",
+  "ownView": {
+    "title": "Vizualizarea mea",
+    "localOnly": "Doar tu vezi această modificare. Ceilalți te văd în continuare.",
+    "hideTile": "Ascunde caseta mea",
+    "hideScreen": "Ascunde caseta partajării ecranului meu",
+    "remember": "Ține minte pentru data viitoare",
+    "notSharing": "Nu îți partajezi ecranul"
+  },
+  "layout": {
+    "title": "Aspectul apelului",
+    "grid": "Grilă",
+    "stage": "Scenă",
+    "stageSide": "Scenă, bandă în dreapta",
+    "moveToStage": "Afișează mare",
+    "moveToStrip": "Mută în bandă",
+    "emptyStage": "Trage o casetă aici ca să o afișezi mare",
+    "backToStage": "Înapoi la vizualizarea scenă",
+    "returnToStageHint": "Clic pentru a reveni la vizualizarea scenă"
+  },
+  "joinConfirm": {
+    "title": "Intri în {{channel}}?",
+    "description": "Vei fi conectat la acest canal vocal.",
+    "leaveCurrentChannel": "Vei părăsi canalul vocal curent și te vei conecta la acesta.",
+    "leaveCall": "Vei părăsi apelul curent și te vei conecta la acest canal vocal.",
+    "confirm": "Intră"
+  }
 }

@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Wskaźnik poziomu aktywuje się po dołączeniu do kanału głosowego."
+      },
+      "gate": {
+        "label": "Aktywacja głosem",
+        "description": "Wysyłaj głos tylko wtedy, gdy jest głośniejszy niż próg. Przeciągnij znacznik na mierniku, aby go ustawić.",
+        "thresholdLabel": "Próg aktywacji głosem"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Automatyczna kontrola wzmocnienia",
         "description": "Automatycznie reguluje głośność mikrofonu. Może powodować przyduszanie głosu podczas streamów."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Kanały głosowe",
+      "enabled": {
+        "label": "Potwierdzaj przed dołączeniem",
+        "description": "Pojedyncze kliknięcie kanału głosowego pyta przed połączeniem. Podwójne kliknięcie dołącza od razu."
+      },
+      "clickDelay": {
+        "label": "Czas podwójnego kliknięcia",
+        "description": "Jak długo pierwsze kliknięcie czeka na drugie, zanim pojawi się pytanie. Zwiększ, jeśli Twoje podwójne kliknięcia otwierają potwierdzenie."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Wideo innych osób",
+      "normal": {
+        "label": "Normalny",
+        "description": "Kamery i streamy, które oglądasz."
+      },
+      "saver": {
+        "label": "Oszczędzanie danych",
+        "description": "Kamery w niskiej jakości. Oglądane streamy pozostają ostre."
+      },
+      "audio": {
+        "label": "Tylko dźwięk",
+        "description": "Bez wideo. Słyszysz rozmowę i oglądane streamy."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instancja",
       "bots": "Boty",
       "developer": "Deweloper",
-      "stickers": "Naklejki"
+      "stickers": "Naklejki",
+      "android": "Android",
+      "notifications": "Powiadomienia"
     },
     "logOut": "Wyloguj",
     "backToMenu": "Wróć do menu ustawień"
@@ -575,5 +608,17 @@
     "deletePackTitle": "Usunąć \"{{name}}\"?",
     "deletePackDescription": "Album zostanie usunięty. Wysłane naklejki pozostaną na czacie.",
     "deletePackSuccess": "Usunięto album."
+  },
+  "notifications": {
+    "label": "Powiadomienia na tym urządzeniu",
+    "hint": "Wiadomości bezpośrednie, wzmianki, połączenia i zaproszenia do znajomych, gdy nie patrzysz na Veyvox. Każda przestrzeń ma własne ustawienia.",
+    "unsupported": "Ta przeglądarka nie może wyświetlać powiadomień.",
+    "needsHttps": "Powiadomienia wymagają bezpiecznego połączenia (https).",
+    "homeScreen": "Na iPhonie lub iPadzie najpierw dodaj Veyvox do ekranu początkowego i otwórz go stamtąd.",
+    "blocked": "Zablokowane w przeglądarce. Zezwól na powiadomienia z tej witryny w jej ustawieniach.",
+    "active": "Docierają też, gdy Veyvox jest zamknięty.",
+    "disabled": "Tylko gdy Veyvox jest otwarty: ten serwer ma wyłączone powiadomienia push.",
+    "failed": "Tylko gdy Veyvox jest otwarty: brak połączenia z usługą push przeglądarki.",
+    "privacy": "Gdy Veyvox jest zamknięty, przechodzą zaszyfrowane przez usługę producenta przeglądarki. Widzi ona, kiedy powiadomienie nadchodzi, a nie jego treść."
   }
 }

@@ -9,7 +9,8 @@
     "cameraUnavailable": "कैमरा उपलब्ध नहीं",
     "cameraPermissionRevoked": "कैमरा अनुमति रद्द",
     "cameraDisconnected": "कैमरा डिस्कनेक्ट",
-    "joinedOtherSession": "वॉयस डिस्कनेक्ट — दूसरे सत्र से जुड़े"
+    "joinedOtherSession": "वॉयस डिस्कनेक्ट — दूसरे सत्र से जुड़े",
+    "outputDisconnectedDefault": "स्पीकर डिस्कनेक्ट — सिस्टम डिफ़ॉल्ट पर बदला गया"
   },
   "juno": {
     "pizza": {
@@ -363,7 +364,9 @@
       "encoderImplementation": "एन्कोडर कार्यान्वयन",
       "qpDelta": "QP योग डेल्टा",
       "nackDelta": "NACK डेल्टा",
-      "pliDelta": "PLI डेल्टा"
+      "pliDelta": "PLI डेल्टा",
+      "acceleration": "एक्सेलेरेशन",
+      "encodeTime": "प्रति फ़्रेम एन्कोड समय"
     },
     "source": {
       "microphone": "माइक्रोफ़ोन",
@@ -372,7 +375,25 @@
       "screenAudio": "स्क्रीन ऑडियो",
       "unknown": "अज्ञात"
     },
-    "remoteParticipant": "रिमोट"
+    "remoteParticipant": "रिमोट",
+    "acceleration": {
+      "hardware": "हार्डवेयर",
+      "software": "सॉफ़्टवेयर",
+      "unknown": "अज्ञात"
+    },
+    "limitation": {
+      "cpu": "CPU के कारण सीमित",
+      "bandwidth": "बैंडविड्थ के कारण सीमित",
+      "other": "गुणवत्ता सीमित"
+    },
+    "recorder": {
+      "title": "आँकड़ों की रिकॉर्डिंग",
+      "hint": "एक घंटे तक स्क्रीन शेयर की गुणवत्ता रिकॉर्ड करता है, यह पैनल बंद होने पर भी। कोई नाम या पता नहीं रखा जाता।",
+      "start": "रिकॉर्डिंग शुरू करें",
+      "stop": "रोकें ({{time}})",
+      "copy": "JSON कॉपी करें",
+      "copyFailed": "रिकॉर्डिंग कॉपी नहीं हो सकी"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -488,7 +509,14 @@
     "watch": "प्रवाह देखें",
     "watchShort": "देखें",
     "mute": "प्रवाह म्यूट करें",
-    "isStreaming": "{{name}} स्ट्रीम कर रहा"
+    "isStreaming": "{{name}} स्ट्रीम कर रहा",
+    "watchersLabel_one": "{{count}} व्यक्ति आपकी स्ट्रीम देख रहा है",
+    "watchersLabel_other": "{{count}} लोग आपकी स्ट्रीम देख रहे हैं",
+    "watchersHeading_one": "देख रहे हैं — {{count}}",
+    "watchersHeading_other": "देख रहे हैं — {{count}}",
+    "watchersTitle": "कौन देख रहा है",
+    "watchersEmpty": "अभी कोई नहीं देख रहा है",
+    "audioOnly": "केवल ऑडियो: वीडियो बंद है"
   },
   "streamDiagnostics": {
     "publisherNetwork": "स्ट्रीमर का नेटवर्क अस्थिर",
@@ -616,5 +644,31 @@
   },
   "callOngoing": "कॉल जारी है",
   "rejoinCall": "कॉल पर वापस जाएँ",
-  "callWaiting": "दूसरे व्यक्ति की प्रतीक्षा · {{remaining}} में समाप्त"
+  "callWaiting": "दूसरे व्यक्ति की प्रतीक्षा · {{remaining}} में समाप्त",
+  "ownView": {
+    "title": "मेरा दृश्य",
+    "localOnly": "यह बदलाव केवल आपको दिखता है। दूसरे लोग आपको अब भी देख सकते हैं।",
+    "hideTile": "मेरी टाइल छिपाएँ",
+    "hideScreen": "मेरी स्क्रीन शेयर टाइल छिपाएँ",
+    "remember": "अगली बार के लिए याद रखें",
+    "notSharing": "आप अपनी स्क्रीन शेयर नहीं कर रहे हैं"
+  },
+  "layout": {
+    "title": "कॉल का लेआउट",
+    "grid": "ग्रिड",
+    "stage": "मंच",
+    "stageSide": "मंच, पट्टी दाईं ओर",
+    "moveToStage": "बड़ा दिखाएँ",
+    "moveToStrip": "पट्टी में ले जाएँ",
+    "emptyStage": "बड़ा दिखाने के लिए कोई टाइल यहाँ खींचें",
+    "backToStage": "मंच दृश्य पर वापस जाएँ",
+    "returnToStageHint": "मंच दृश्य पर लौटने के लिए क्लिक करें"
+  },
+  "joinConfirm": {
+    "title": "{{channel}} से जुड़ें?",
+    "description": "आप इस वॉइस चैनल से जुड़ जाएँगे।",
+    "leaveCurrentChannel": "आप अपना मौजूदा वॉइस चैनल छोड़कर इससे जुड़ जाएँगे।",
+    "leaveCall": "आप अपनी मौजूदा कॉल छोड़कर इस वॉइस चैनल से जुड़ जाएँगे।",
+    "confirm": "जुड़ें"
+  }
 }

@@ -354,7 +354,25 @@
     "unheldLocked": "Du kan bara växla behörigheter du själv har. Resten är låsta.",
     "unheldPermission": "Du har inte denna behörighet",
     "copyUnheld": "Denna roll har behörigheter du inte har, så du kan inte kopiera den.",
-    "copyDeleteUnheld": "Denna roll har behörigheter du inte har, så du kan inte kopiera eller ta bort den."
+    "copyDeleteUnheld": "Denna roll har behörigheter du inte har, så du kan inte kopiera eller ta bort den.",
+    "hoisted": "Visa medlemmar med den här rollen separat i medlemslistan",
+    "hoistedHint": "Medlemmar visas under sin högsta roll som visas separat, eller med alla som är online.",
+    "mentionable": "Låt vem som helst @nämna den här rollen",
+    "mentionableHint": "Utan detta kan bara medlemmar med ”{{permission}}” nämna den.",
+    "owner": {
+      "entryHint": "Har alla behörigheter. Välj hur ägaren visas.",
+      "title": "Ägarvisning",
+      "ownerOnly": "Bara ägaren kan ändra hur ägaren visas.",
+      "rolesNote": "Ägaren har alla behörigheter. Roller som ges till ägaren ändrar bara hur ägaren visas.",
+      "colorLabel": "Namnfärg",
+      "colorDefault": "Standard",
+      "display": "Visning",
+      "hoisted": "Visa ägaren i en egen grupp högst upp i medlemslistan",
+      "colorOverrides": "Använd den här färgen även när ägaren har roller",
+      "crown": "Visa en krona bredvid ägarens namn i medlemslistan",
+      "mentionable": "Låt vem som helst @nämna ägaren",
+      "saved": "Ägarvisningen har sparats"
+    }
   },
   "memberRoles": {
     "title": "Redigera roller för {{name}}",
@@ -388,7 +406,8 @@
       "moveMembers": "Flytta medlemmar",
       "stream": "Streama",
       "disconnectMembers": "Koppla från medlemmar",
-      "mentionEveryone": "Nämna @everyone, @here och roller"
+      "mentionEveryone": "Nämna @everyone, @here och roller",
+      "manageWebhooks": "Hantera webhookar"
     },
     "tristate": {
       "deny": "Neka",
@@ -417,7 +436,17 @@
     "removeUnheldShort": "Endast den med dessa behörigheter kan ta bort den",
     "aboveYouRole": "Denna roll ligger på eller över din högsta roll. Du kan visa dess överskridning men inte ändra eller ta bort den.",
     "aboveYouMember": "Denna medlem ligger på eller över dig. Du kan visa dess överskridning men inte ändra eller ta bort den.",
-    "aboveYouShort": "På eller över din högsta roll"
+    "aboveYouShort": "På eller över din högsta roll",
+    "categorySync": {
+      "synced": "Synkad med <strong>{{name}}</strong>: kanalen följer kategorins behörigheter.",
+      "notSynced": "Inte synkad med <strong>{{name}}</strong>: kanalen har egna behörigheter.",
+      "syncNow": "Synka nu",
+      "syncing": "Synkar…",
+      "saveFirst": "Spara eller släng dina ändringar först.",
+      "confirmTitle": "Synka med {{name}}?",
+      "confirmDescription": "Kanalens egna behörigheter tas bort och den följer <strong>{{name}}</strong> igen. Personer som kategorin ger åtkomst kan få se kanalen.",
+      "confirm": "Synka"
+    }
   },
   "sidebar": {
     "directMessages": "Direktmeddelanden",
@@ -438,7 +467,8 @@
       "created": "Mapp skapad",
       "moved": "Flyttad till mapp",
       "removed": "Borttagen från mapp",
-      "ungrouped": "Mapp uppdelad"
+      "ungrouped": "Mapp uppdelad",
+      "voiceActive": "Det finns personer i röst i den här mappen"
     },
     "space": {
       "inviteCopied": "Inbjudningslänk kopierad till urklipp",
@@ -454,9 +484,13 @@
       },
       "left": "Lämnade rummet",
       "leaveFailed": "Kunde inte lämna rummet",
-      "unreadMessages_one": "{{count}} oläst meddelande",
-      "unreadMessages_other": "{{count}} olästa meddelanden",
-      "unreadMessagesOver99": "Fler än 99 olästa meddelanden"
+      "voiceActive": "Det finns personer i röst",
+      "voiceHeading_one": "I röst — {{count}}",
+      "voiceHeading_other": "I röst — {{count}}",
+      "voiceMore_one": "{{count}} person till i röst",
+      "voiceMore_other": "{{count}} personer till i röst",
+      "voiceLoading": "Läser in…",
+      "unreadMentions": "Olästa omnämnanden: {{n}}"
     },
     "dmList": {
       "newDm": "Nytt direktmeddelande",
@@ -489,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} oläst direktmeddelande",
     "dmUnreadMessages_other": "{{count}} olästa direktmeddelanden",
-    "dmUnreadMessagesOver99": "Fler än 99 olästa direktmeddelanden"
+    "dmUnreadMessagesOver99": "Fler än 99 olästa direktmeddelanden",
+    "friendRequests": "Vänförfrågningar: {{n}}",
+    "keptDms": {
+      "keep": "Behåll i sidofältet",
+      "remove": "Ta bort från sidofältet"
+    }
   },
   "channels": {
     "resizeHandle": "Ändra storlek på kanallistan",
@@ -630,5 +669,18 @@
     "empty": "Detta rum har ännu inget klistermärkesalbum.",
     "create": "Skapa rummets album",
     "add": "Lägg till klistermärke"
+  },
+  "webhooks": {
+    "title": "Webhookar",
+    "description": "Låt andra appar skriva i den här kanalen. Varje webhook har en privat URL som tar emot data i Discords och Slacks format.",
+    "name": "Webhookens namn",
+    "create": "Skapa webhook",
+    "secret": "Kopiera URL:erna nu. De visas bara en gång och den som har en av dem kan skriva här.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "Återställ URL:er",
+    "remove": "Ta bort webhook",
+    "revoke": "De nuvarande URL:erna för {{name}} slutar fungera direkt. Meddelanden som redan skickats finns kvar.",
+    "inactive": "Skriver inte: den som skapade dess URL:er kan inte längre skriva här. Återställ URL:erna för att använda den igen."
   }
 }

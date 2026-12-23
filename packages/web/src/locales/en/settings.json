@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "The level meter activates once you join a voice channel."
+      },
+      "gate": {
+        "label": "Voice activation",
+        "description": "Only send your voice when it is louder than the threshold. Drag the marker on the meter to set it.",
+        "thresholdLabel": "Voice activation threshold"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Auto Gain Control",
         "description": "Auto-adjusts mic volume. Can cause voice ducking during streams."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Voice Channels",
+      "enabled": {
+        "label": "Confirm before joining",
+        "description": "A single click on a voice channel asks before connecting. A double click joins right away."
+      },
+      "clickDelay": {
+        "label": "Double-click window",
+        "description": "How long a first click waits for a second one before asking. Raise it if your double clicks open the confirmation."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video from others",
+      "normal": {
+        "label": "Normal",
+        "description": "Cameras and the streams you watch."
+      },
+      "saver": {
+        "label": "Data saver",
+        "description": "Cameras in low quality. Streams you watch stay sharp."
+      },
+      "audio": {
+        "label": "Audio only",
+        "description": "No video. You hear the call and the streams you watch."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instance",
       "bots": "Bots",
       "developer": "Developer",
-      "stickers": "Stickers"
+      "stickers": "Stickers",
+      "android": "Android",
+      "notifications": "Notifications"
     },
     "logOut": "Log Out",
     "backToMenu": "Back to settings menu"
@@ -574,5 +607,17 @@
     "deletePackTitle": "Delete \"{{name}}\"?",
     "deletePackDescription": "The album is removed. Stickers already sent stay available in chat.",
     "deletePackSuccess": "Album deleted."
+  },
+  "notifications": {
+    "label": "Notifications on this device",
+    "hint": "Direct messages, mentions, calls and friend requests while you are not looking at Veyvox. Each space has its own settings.",
+    "unsupported": "This browser cannot show notifications.",
+    "needsHttps": "Notifications need a secure connection (https).",
+    "homeScreen": "On an iPhone or iPad, add Veyvox to the Home Screen first and open it from there.",
+    "blocked": "Blocked in your browser. Allow notifications for this site in its settings.",
+    "active": "They also arrive while Veyvox is closed.",
+    "disabled": "Only while Veyvox is open: this server has push turned off.",
+    "failed": "Only while Veyvox is open: your browser's push service could not be reached.",
+    "privacy": "While Veyvox is closed they come through the service of your browser's maker, encrypted. It sees when one arrives, not what it says."
   }
 }

@@ -84,6 +84,8 @@ create accounts, select another participant or cause network requests.
 | POST `/api/dm/:id/messages` | Member, validated content/attachments/reply |
 | PATCH `/api/dm/messages/:id` | Member and author; system messages immutable |
 | DELETE `/api/dm/messages/:id` | Member and author |
+| GET `/api/dm/:id/pins`, POST `/api/dm/:id/pins/ack` | Member |
+| POST `/api/dm/:id/pins`, DELETE `/api/dm/:id/pins/:messageId` | Member, not in an archived pair; see "Pins" |
 
 Group creation rejects duplicate users, self, absent/deleted accounts and excessive
 membership. Targets must be friends, except the caller's bots and existing members
@@ -117,6 +119,8 @@ message/ring. Other tabs receive `dm_channel_closed` when a user hides a thread.
 `loadDmChannelWire` and `loadOpenDmChannels` share `toDmChannelWire`, sanitized
 members, group metadata and message previews. Ready, GET/POST and broadcasts must
 agree. Previews include `type`, avoiding raw system JSON in the sidebar.
+The list preview (`formatDmSidebarPreview`) starts with "You: " when the viewer
+wrote the last message, in pairs and groups; other authors are named only in groups.
 The grouped newest-message lookup and chunked membership/attachment fetches avoid
 quadratic history scans and SQLite variable-limit failures.
 
@@ -146,6 +150,35 @@ from the affected account's memberships with no other live members; do not sweep
 unrelated channels. The supported historical missing-partner membership repair
 uses existing message authors, never a guessed new identity.
 
+## Pins
+
+Every member of a pair or group may pin and unpin any message there, bots
+included. The rule is the one for sending: membership, and no writes in an
+archived pair, whose pins stay readable. Limit, panel and events are the
+channel's (api.md and websocket.md, "Pins"). A pin goes with its message.
+Someone who left a group and returns finds its pins.
+
+The `message_pinned` row differs from the other system messages because it is
+passive. It is listed in `dm_pin_notices`, and through `notDmPinNotice()` it
+is not unread, not the conversation's preview, not its place in the sidebar
+order and not a search result. It does not reopen the DM for someone who
+closed it: they find the row in the history when the DM opens again. In a
+conversation with nothing but notices left the preview falls back to none.
+
+## Conversations in the sidebar
+
+The space sidebar shows direct conversations under the home button
+(`components/layout/SidebarDms.tsx`): first those the user keeps there, in the order
+they were added, then every other one with unread messages, in the order of the list. A bubble has
+the avatar, the other person's status and the unread count. **Keep in sidebar** and
+**Remove from sidebar** are in the conversation's menu, in the list and on the bubble.
+Phones have no such sidebar and do not offer it.
+
+The list is the user's, not the device's: `sidebar_dms`, at most 50, sent in
+`ready.sidebarDms` and `sidebar_dms_updated` (api.md, "Conversations in the sidebar").
+A conversation the user left or that was deleted is not listed. This is unrelated to
+"Pins", which are messages inside a conversation.
+
 ## System messages and current-instance invitations
 
 `DmSystemEvent`/`parseDmSystemEvent` are the content contract. Writers use
@@ -161,6 +194,7 @@ Deleting follows ordinary author/member/archive checks.
 | `name_changed` | oldName, newName | Owner |
 | `icon_changed` | event only | Owner |
 | `space_invite` | spaceId, spaceInstanceOrigin, inviteCode, snapshot | Inviter |
+| `message_pinned` | messageId | Pinner; passive, see "Pins" |
 
 Invitation snapshots come directly from the local DB, not client content or an
 HTTP self-request. Sending requires friendship but does not join the recipient:

@@ -33,7 +33,11 @@ let channelsSettled = false;
 /** Called after the sole ready snapshot has been applied to channel stores. */
 export function notePendingReady(): void {
   channelsSettled = true;
-  if (started) dispatchReady();
+  if (!started) return;
+  dispatchReady();
+  // A new connection proves the network is back. Only when the server
+  // recognises repeats: without that, a refresh `ready` is no reason to risk one.
+  if (usePendingMessageStore.getState().idempotentSends) retryFailed();
 }
 
 /**
@@ -52,7 +56,43 @@ function dispatchReady(): void {
       continue;
     }
     sentClientIds.add(dispatchKey(b));
-    void deferredSend(b);
+    // A text send already failed once before it joined the queue, so it gets
+    // one attempt here and not the immediate second one.
+    void deferredSend(b, b.transferIds.length === 0 ? 1 : 0);
+  }
+}
+
+/**
+ * Repeat the failed sends that may be repeated without asking
+ * (`listFailedRetryable`). Each channel's are sent one after the other, so
+ * messages written offline arrive in the order they were written; one that
+ * fails again leaves the rest of its channel for the next occasion.
+ */
+function retryFailed(): void {
+  const byChannel = new Map<string, PendingBubble[]>();
+  for (const b of usePendingMessageStore.getState().listFailedRetryable(Date.now())) {
+    if (sentClientIds.has(dispatchKey(b)) || getChannelKind(b.channelId) === 'unknown') continue;
+    // Claim before any mutation: markSending can synchronously notify the
+    // ready subscriber, which must not issue a second request for this id.
+    sentClientIds.add(dispatchKey(b));
+    byChannel.set(b.channelId, [...(byChannel.get(b.channelId) ?? []), b]);
+  }
+  for (const bubbles of byChannel.values()) void retryInOrder(bubbles, generation);
+}
+
+async function retryInOrder(bubbles: PendingBubble[], revision: number): Promise<void> {
+  let blocked = false;
+  for (const b of bubbles) {
+    const queued = usePendingMessageStore.getState().listForChannel(b.channelId).find(row => row.clientId === b.clientId);
+    // Discarded, sent again by hand, or its lifecycle ended meanwhile.
+    if (blocked || !started || revision !== generation || queued?.state !== 'failed') {
+      sentClientIds.delete(dispatchKey(b));
+      continue;
+    }
+    usePendingMessageStore.getState().bumpRetry(b.clientId);
+    usePendingMessageStore.getState().markSending(b.clientId);
+    // Counts as the one attempt of this occasion: no immediate second one.
+    if (await deferredSend(b, 1) === 'unconfirmed') blocked = true;
   }
 }
 
@@ -73,7 +113,9 @@ export function startPendingMessageOrchestrator(): () => void {
   const dropped = usePendingMessageStore.getState().discardExpired(Date.now());
   for (const b of dropped) {
     useUIStore.getState().addToast(
-      i18n.t('chat:feedback.uploadExpired', { content: b.content || i18n.t('chat:feedback.attachmentOnly') }),
+      b.transferIds.length === 0
+        ? i18n.t('chat:feedback.sendExpired', { content: b.content.length > 100 ? `${b.content.slice(0, 100)}…` : b.content })
+        : i18n.t('chat:feedback.uploadExpired', { content: b.content || i18n.t('chat:feedback.attachmentOnly') }),
       'warning',
     );
   }
@@ -147,26 +189,8 @@ export function startPendingMessageOrchestrator(): () => void {
     dispatchReady();
   }));
 
-  // 4. Auto-retry on `online`: bump+resend bubbles that failed once with no
-  //    prior retries (network-induced failure most likely). Uses the
-  //    failed-retryable query — listReadyForDeferredSend gates state==='sending'
-  //    and would never return failed bubbles.
-  const onOnline = () => {
-    if (!alive()) return;
-    const list = usePendingMessageStore.getState().listFailedRetryable();
-    for (const b of list) {
-      if (sentClientIds.has(dispatchKey(b))) continue;
-      // Claim before either mutation: markSending can synchronously notify the
-      // ready subscriber, which must not issue a second request for this id.
-      sentClientIds.add(dispatchKey(b));
-      usePendingMessageStore.getState().bumpRetry(b.clientId);
-      usePendingMessageStore.getState().markSending(b.clientId);
-      // Add to dispatch set: the markSending transition could re-fire the
-      // subscribe handler indirectly via downstream transferStore changes,
-      // and we want only one in-flight send for this bubble.
-      void deferredSend(b, 1); // online auto-retry counts as the one allowed retry
-    }
-  };
+  // 4. Auto-retry on `online`: the failure was most likely the network's.
+  const onOnline = () => { if (alive()) retryFailed(); };
   window.addEventListener('online', onOnline);
   disposers.push(() => window.removeEventListener('online', onOnline));
   return releaseLifecycle();
@@ -175,11 +199,18 @@ export function startPendingMessageOrchestrator(): () => void {
 const sentClientIds = new Set<string>();
 const dispatchKey = (b: PendingBubble) => JSON.stringify([b.origin, b.uploaderUserId, b.clientId, b.createdAtLocal]);
 
-async function deferredSend(b: PendingBubble, attempt = 0, revision = generation): Promise<void> {
+/**
+ * How a queued send ended: `settled` (delivered, or its message is gone
+ * again), `refused` by the server, `unconfirmed` (no answer; it may have been
+ * stored), or `stale` when the session or lifecycle it belonged to is over.
+ */
+type SendOutcome = 'settled' | 'refused' | 'unconfirmed' | 'stale';
+
+async function deferredSend(b: PendingBubble, attempt = 0, revision = generation): Promise<SendOutcome> {
   const session = useAuthStore.getState().sessionRevision;
   const alive = () => started && revision === generation && session === useAuthStore.getState().sessionRevision && isCurrentPendingBubble(b);
   try {
-    if (!alive()) return;
+    if (!alive()) return 'stale';
     const transfers = useTransferStore.getState().transfers;
     const attachmentIds = b.transferIds
       .map((tid) => transfers.get(tid)?.attachmentId)
@@ -187,32 +218,39 @@ async function deferredSend(b: PendingBubble, attempt = 0, revision = generation
     const isDm = getChannelKind(b.channelId) === 'dm';
 
     try {
-      if (!alive()) return;
-      const message = { content: b.content, attachments: attachmentIds, replyToId: b.replyToId ?? undefined };
+      if (!alive()) return 'stale';
+      const message = { content: b.content, attachments: attachmentIds, replyToId: b.replyToId ?? undefined, clientId: b.clientId };
       if (isDm) await api.dm.sendMessageReceipt(b.channelId, message);
       else await api.channels.sendMessageReceipt(b.channelId, message);
       // An acknowledged request already handed off is delivered,
       // not a queued draft. Settle it even after teardown to avoid duplicate
       // delivery on recovery; teardown itself never discards pending contents.
       usePendingMessageStore.getState().removeByClientId(b.channelId, b.clientId, b);
+      return 'settled';
     } catch (err) {
-      if (!alive()) return;
+      if (!alive()) return 'stale';
       const status = err instanceof HttpError ? err.status : 0;
       const isRateLimited = err instanceof RateLimitError;
 
+      // An earlier attempt was stored and its message deleted since: the send
+      // is over, and repeating it must not bring the message back.
+      if (status === 404 && (err as HttpError).code === 'message_not_found') {
+        usePendingMessageStore.getState().removeByClientId(b.channelId, b.clientId, b);
+        return 'settled';
+      }
       if ((status >= 400 && status < 500) || isRateLimited) {
         // A server refusal is not an offline send: retain it for the user's
         // explicit retry, without replaying it on a later browser online event.
         usePendingMessageStore.getState().bumpRetry(b.clientId);
-        usePendingMessageStore.getState().markFailed(b.clientId);
-        return;
+        usePendingMessageStore.getState().markFailed(b.clientId, true);
+        return 'refused';
       }
       if (attempt === 0 && navigator.onLine) {
         usePendingMessageStore.getState().bumpRetry(b.clientId);
-        await deferredSend(b, 1, revision);
-        return;
+        return await deferredSend(b, 1, revision);
       }
       usePendingMessageStore.getState().markFailed(b.clientId);
+      return 'unconfirmed';
     }
   } finally {
     sentClientIds.delete(dispatchKey(b));

@@ -355,7 +355,25 @@
     "unheldLocked": "Solo puedes activar o desactivar permisos que tengas. Los demás están bloqueados.",
     "unheldPermission": "No tienes este permiso",
     "copyUnheld": "Este rol tiene permisos que no tienes, así que no puedes copiarlo.",
-    "copyDeleteUnheld": "Este rol tiene permisos que no tienes, así que no puedes copiarlo ni eliminarlo."
+    "copyDeleteUnheld": "Este rol tiene permisos que no tienes, así que no puedes copiarlo ni eliminarlo.",
+    "hoisted": "Mostrar por separado a los miembros con este rol en la lista de miembros",
+    "hoistedHint": "Los miembros aparecen bajo su rol más alto que se muestre por separado, o con todos los conectados.",
+    "mentionable": "Permitir que cualquiera @mencione este rol",
+    "mentionableHint": "Sin esto, solo pueden mencionarlo los miembros con «{{permission}}».",
+    "owner": {
+      "entryHint": "Tiene todos los permisos. Elige cómo se muestra el propietario.",
+      "title": "Visualización del propietario",
+      "ownerOnly": "Solo el propietario puede cambiar cómo se muestra.",
+      "rolesNote": "El propietario tiene todos los permisos. Los roles que se le asignan solo cambian cómo se muestra.",
+      "colorLabel": "Color del nombre",
+      "colorDefault": "Predeterminado",
+      "display": "Visualización",
+      "hoisted": "Mostrar al propietario en su propio grupo al principio de la lista de miembros",
+      "colorOverrides": "Usar este color aunque el propietario tenga roles",
+      "crown": "Mostrar una corona junto al nombre del propietario en la lista de miembros",
+      "mentionable": "Permitir que cualquiera @mencione al propietario",
+      "saved": "Visualización del propietario guardada"
+    }
   },
   "memberRoles": {
     "title": "Editar roles de {{name}}",
@@ -389,7 +407,8 @@
       "moveMembers": "Mover miembros",
       "stream": "Transmitir",
       "disconnectMembers": "Desconectar miembros",
-      "mentionEveryone": "Mencionar a @everyone, @here y roles"
+      "mentionEveryone": "Mencionar a @everyone, @here y roles",
+      "manageWebhooks": "Gestionar webhooks"
     },
     "tristate": {
       "deny": "Denegar",
@@ -420,7 +439,17 @@
     "removeUnheldShort": "Solo alguien con estos permisos puede quitarla",
     "aboveYouRole": "Este rol tiene un rango igual o superior al de tu rol más alto. Puedes ver su excepción, pero no cambiarla ni quitarla.",
     "aboveYouMember": "Este miembro tiene un rango igual o superior al tuyo. Puedes ver su excepción, pero no cambiarla ni quitarla.",
-    "aboveYouShort": "Rango igual o superior al de tu rol más alto"
+    "aboveYouShort": "Rango igual o superior al de tu rol más alto",
+    "categorySync": {
+      "synced": "Sincronizado con <strong>{{name}}</strong>: este canal sigue los permisos de la categoría.",
+      "notSynced": "No sincronizado con <strong>{{name}}</strong>: este canal tiene permisos propios.",
+      "syncNow": "Sincronizar ahora",
+      "syncing": "Sincronizando…",
+      "saveFirst": "Guarda o descarta primero tus cambios.",
+      "confirmTitle": "¿Sincronizar con {{name}}?",
+      "confirmDescription": "Se quitarán los permisos propios de este canal y volverá a seguir a <strong>{{name}}</strong>. Las personas a las que la categoría da acceso podrían ver el canal.",
+      "confirm": "Sincronizar"
+    }
   },
   "sidebar": {
     "directMessages": "Mensajes directos",
@@ -443,7 +472,8 @@
       "created": "Carpeta creada",
       "moved": "Movido a la carpeta",
       "removed": "Quitado de la carpeta",
-      "ungrouped": "Carpeta desagrupada"
+      "ungrouped": "Carpeta desagrupada",
+      "voiceActive": "Hay gente en voz en esta carpeta"
     },
     "space": {
       "inviteCopied": "Enlace de invitación copiado al portapapeles",
@@ -459,10 +489,15 @@
       },
       "left": "Has salido del espacio",
       "leaveFailed": "No se pudo salir del espacio",
-      "unreadMessages_one": "{{count}} mensaje sin leer",
-      "unreadMessages_many": "{{count}} mensajes sin leer",
-      "unreadMessages_other": "{{count}} mensajes sin leer",
-      "unreadMessagesOver99": "Más de 99 mensajes sin leer"
+      "voiceActive": "Hay gente en voz",
+      "voiceHeading_one": "En voz — {{count}}",
+      "voiceHeading_many": "En voz — {{count}}",
+      "voiceHeading_other": "En voz — {{count}}",
+      "voiceMore_one": "{{count}} persona más en voz",
+      "voiceMore_many": "{{count}} personas más en voz",
+      "voiceMore_other": "{{count}} personas más en voz",
+      "voiceLoading": "Cargando…",
+      "unreadMentions": "Menciones sin leer: {{n}}"
     },
     "dmList": {
       "newDm": "Nuevo mensaje directo",
@@ -496,7 +531,12 @@
     "dmUnreadMessages_one": "{{count}} mensaje directo sin leer",
     "dmUnreadMessages_many": "{{count}} mensajes directos sin leer",
     "dmUnreadMessages_other": "{{count}} mensajes directos sin leer",
-    "dmUnreadMessagesOver99": "Más de 99 mensajes directos sin leer"
+    "dmUnreadMessagesOver99": "Más de 99 mensajes directos sin leer",
+    "friendRequests": "Solicitudes de amistad: {{n}}",
+    "keptDms": {
+      "keep": "Mantener en la barra lateral",
+      "remove": "Quitar de la barra lateral"
+    }
   },
   "channels": {
     "resizeHandle": "Cambiar el tamaño de la lista de canales",
@@ -641,5 +681,18 @@
     "empty": "Este espacio aún no tiene álbum de pegatinas.",
     "create": "Crear álbum del espacio",
     "add": "Añadir pegatina"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Permite que otras aplicaciones publiquen en este canal. Cada webhook tiene una URL privada que acepta datos en formato de Discord y de Slack.",
+    "name": "Nombre del webhook",
+    "create": "Crear webhook",
+    "secret": "Copia las URL ahora. Solo se muestran una vez y cualquiera que tenga una podrá publicar aquí.",
+    "discord": "URL de Discord",
+    "slack": "URL de Slack",
+    "rotate": "Restablecer las URL",
+    "remove": "Eliminar webhook",
+    "revoke": "Las URL actuales de {{name}} dejarán de funcionar al instante. Los mensajes ya enviados se conservan.",
+    "inactive": "No publica: quien creó sus URL ya no puede publicar aquí. Restablece las URL para volver a usarlo."
   }
 }

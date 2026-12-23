@@ -13,6 +13,7 @@ import { userRoutes } from './routes/users.js';
 import { spaceRoutes } from './routes/spaces.js';
 import { channelRoutes } from './routes/channels.js';
 import { messageRoutes } from './routes/messages.js';
+import { webhookRoutes } from './routes/webhooks.js';
 import { pinRoutes } from './routes/pins.js';
 import { bookmarkRoutes } from './routes/bookmarks.js';
 import { stickerLibraryRoutes } from './routes/stickerLibrary.js';
@@ -28,6 +29,8 @@ import { livekitRoutes } from './routes/livekit.js';
 import { socialRoutes } from './routes/social.js';
 import { settingsRoutes } from './routes/settings.js';
 import { notificationSettingsRoutes } from './routes/notificationSettings.js';
+import { pushRoutes } from './routes/push.js';
+import { deleteAllPushSubscriptions } from './push/subscriptions.js';
 import { utilRoutes } from './routes/utils.js';
 import { instanceRoutes } from './routes/instance.js';
 import { invitesRoutes } from './routes/invites.js';
@@ -47,10 +50,12 @@ import { buildCspHeaderValue, CSP_REPORT_GROUP, CSP_REPORT_PATH } from './utils/
 import { startStorageWorker, stopStorageWorker } from './utils/storageWorker.js';
 import { startDiskPressureWorker, stopDiskPressureWorker } from './utils/diskPressure.js';
 import { startBackupWorker, stopBackupWorker } from './utils/backupWorker.js';
+import { gamePluginStats } from './games/gamePluginManager.js';
+import { recordHttpRequest, startMetricsServer, type MetricsServer } from './utils/metrics.js';
 import { resetStalePresenceOnBoot } from './utils/presenceBoot.js';
 import { recoverInterruptedDmCalls } from './utils/dmCallHistory.js';
 
-import { registerWebSocket } from './ws/handler.js';
+import { connectionManager, registerWebSocket } from './ws/handler.js';
 import path from 'path';
 import fs from 'fs';
 import { MESSAGE_PAGING_HEADER } from '@veyvox/shared';
@@ -199,6 +204,13 @@ async function main(): Promise<void> {
     return payload;
   });
 
+  // Before any route, so it times all of them, refused requests included.
+  if (config.metrics) {
+    app.addHook('onResponse', async (request, reply) => {
+      recordHttpRequest(request.method, request.routeOptions.url, reply.statusCode, reply.elapsedTime);
+    });
+  }
+
   await registerHttpRateLimits(app);
 
   await app.register(websocket);
@@ -219,6 +231,7 @@ async function main(): Promise<void> {
   // A restart cannot reconstruct the moment a call was lost: calls still
   // recorded as ringing or active become interrupted, not ended.
   recoverInterruptedDmCalls();
+  if (!config.webPushEnabled) deleteAllPushSubscriptions();
 
   // The previous process's disconnect timers are gone. Reset stale live status
   // without changing saved chosen status. Must run
@@ -231,6 +244,7 @@ async function main(): Promise<void> {
   await app.register(spaceRoutes);
   await app.register(channelRoutes);
   await app.register(messageRoutes);
+  await app.register(webhookRoutes);
   await app.register(pinRoutes);
   await app.register(bookmarkRoutes);
   await app.register(stickerLibraryRoutes);
@@ -246,6 +260,7 @@ async function main(): Promise<void> {
   await app.register(socialRoutes);
   await app.register(settingsRoutes);
   await app.register(notificationSettingsRoutes);
+  await app.register(pushRoutes);
   await app.register(utilRoutes);
   await app.register(instanceRoutes);
   await app.register(invitesRoutes);
@@ -297,12 +312,34 @@ async function main(): Promise<void> {
 
   startDiskPressureWorker();
 
+  let metricsServer: MetricsServer | null = null;
+  if (config.metrics) {
+    try {
+      metricsServer = await startMetricsServer(config.metrics, {
+        version: config.version,
+        dbPath: config.dbPath,
+        webSocketConnections: () => {
+          const users = connectionManager.getAllConnections();
+          let sockets = 0;
+          for (const connections of users.values()) sockets += connections.size;
+          return { sockets, users: users.size };
+        },
+        gamePlugins: () => gamePluginStats,
+      });
+      console.log(`[metrics] listening on ${config.metrics.host}:${metricsServer.port}`);
+    } catch (err) {
+      // Observing the server is optional; serving it is not.
+      console.error('[metrics] could not start the listener, metrics stay off:', err);
+    }
+  }
+
   const shutdown = async () => {
     writeDiagnostic(diagnosticLogs, 'server', { event: 'server-stopped', subsystem: 'server', level: 'info', version: config.version });
     console.log('Shutting down...');
     stopStorageWorker();
     stopBackupWorker();
     stopDiskPressureWorker();
+    await metricsServer?.close();
     await app.close();
     closeDatabase(); // checkpoints WAL — leaves a complete on-disk file
     process.exit(0);

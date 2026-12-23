@@ -9,7 +9,8 @@
     "cameraUnavailable": "กล้องไม่พร้อม",
     "cameraPermissionRevoked": "เพิกถอนสิทธิ์กล้อง",
     "cameraDisconnected": "กล้องตัด",
-    "joinedOtherSession": "เสียงตัด — เข้าร่วมจากเซสชันอื่น"
+    "joinedOtherSession": "เสียงตัด — เข้าร่วมจากเซสชันอื่น",
+    "outputDisconnectedDefault": "ลำโพงตัด — สลับเป็นค่าเริ่มต้นระบบ"
   },
   "juno": {
     "pizza": {
@@ -360,7 +361,9 @@
       "encoderImplementation": "ใช้ตัวเข้ารหัส",
       "qpDelta": "เดลต้าผลรวม QP",
       "nackDelta": "เดลต้า NACK",
-      "pliDelta": "เดลต้า PLI"
+      "pliDelta": "เดลต้า PLI",
+      "acceleration": "การเร่งความเร็ว",
+      "encodeTime": "เวลาเข้ารหัสต่อเฟรม"
     },
     "source": {
       "microphone": "ไมค์",
@@ -369,7 +372,25 @@
       "screenAudio": "เสียงจอ",
       "unknown": "ไม่ทราบ"
     },
-    "remoteParticipant": "ระยะไกล"
+    "remoteParticipant": "ระยะไกล",
+    "acceleration": {
+      "hardware": "ฮาร์ดแวร์",
+      "software": "ซอฟต์แวร์",
+      "unknown": "ไม่ทราบ"
+    },
+    "limitation": {
+      "cpu": "ถูกจำกัดโดย CPU",
+      "bandwidth": "ถูกจำกัดโดยแบนด์วิดท์",
+      "other": "คุณภาพถูกจำกัด"
+    },
+    "recorder": {
+      "title": "การบันทึกสถิติ",
+      "hint": "บันทึกคุณภาพการแชร์หน้าจอได้นานสูงสุดหนึ่งชั่วโมง แม้จะปิดแผงนี้ โดยไม่เก็บชื่อหรือที่อยู่",
+      "start": "เริ่มบันทึก",
+      "stop": "หยุด ({{time}})",
+      "copy": "คัดลอก JSON",
+      "copyFailed": "คัดลอกบันทึกไม่ได้"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -485,7 +506,12 @@
     "watch": "ดูสตรีม",
     "watchShort": "ดู",
     "mute": "ปิดเสียงสตรีม",
-    "isStreaming": "{{name}} กำลังสตรีม"
+    "isStreaming": "{{name}} กำลังสตรีม",
+    "watchersLabel_other": "มี {{count}} คนกำลังดูสตรีมของคุณ",
+    "watchersHeading_other": "กำลังดู — {{count}}",
+    "watchersTitle": "ใครกำลังดูอยู่",
+    "watchersEmpty": "ยังไม่มีใครดู",
+    "audioOnly": "เสียงเท่านั้น: ปิดวิดีโออยู่"
   },
   "streamDiagnostics": {
     "publisherNetwork": "เครือข่ายผู้สตรีมไม่เสถียร",
@@ -611,5 +637,31 @@
   },
   "callOngoing": "กำลังโทร",
   "rejoinCall": "กลับเข้าการโทร",
-  "callWaiting": "กำลังรออีกฝ่าย · จบใน {{remaining}}"
+  "callWaiting": "กำลังรออีกฝ่าย · จบใน {{remaining}}",
+  "ownView": {
+    "title": "มุมมองของฉัน",
+    "localOnly": "มีเพียงคุณที่เห็นการเปลี่ยนแปลงนี้ คนอื่นยังคงเห็นคุณ",
+    "hideTile": "ซ่อนช่องของฉัน",
+    "hideScreen": "ซ่อนช่องการแชร์หน้าจอของฉัน",
+    "remember": "จำไว้ใช้ครั้งถัดไป",
+    "notSharing": "คุณไม่ได้แชร์หน้าจออยู่"
+  },
+  "layout": {
+    "title": "เลย์เอาต์การโทร",
+    "grid": "ตาราง",
+    "stage": "เวที",
+    "stageSide": "เวที แถบอยู่ด้านขวา",
+    "moveToStage": "แสดงขนาดใหญ่",
+    "moveToStrip": "ย้ายไปที่แถบ",
+    "emptyStage": "ลากช่องมาที่นี่เพื่อแสดงขนาดใหญ่",
+    "backToStage": "กลับไปมุมมองเวที",
+    "returnToStageHint": "คลิกเพื่อกลับไปมุมมองเวที"
+  },
+  "joinConfirm": {
+    "title": "เข้าร่วม {{channel}} ไหม",
+    "description": "คุณจะเชื่อมต่อกับช่องเสียงนี้",
+    "leaveCurrentChannel": "คุณจะออกจากช่องเสียงปัจจุบันและเชื่อมต่อกับช่องนี้",
+    "leaveCall": "คุณจะออกจากสายปัจจุบันและเชื่อมต่อกับช่องเสียงนี้",
+    "confirm": "เข้าร่วม"
+  }
 }

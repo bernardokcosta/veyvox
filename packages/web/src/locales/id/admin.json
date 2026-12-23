@@ -460,5 +460,35 @@
       "users": "Pengguna",
       "updates": "Pembaruan"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Tersedia di instans ini",
+      "enabledAria": "{{name}} tersedia di instans ini"
+    },
+    "status": {
+      "disabled": "Nonaktif"
+    },
+    "actions": {
+      "rollback": "Kembali ke v{{version}}",
+      "rolledBackToast": "{{name}} kembali ke v{{version}}. Pembaruan otomatis dimatikan."
+    },
+    "install": {
+      "title": "Instal {{name}} v{{version}}?",
+      "asks": "Permainan ini meminta:",
+      "nothing": "Permainan ini tidak meminta akses tambahan.",
+      "signed": "Ditandatangani. Pembaruan berikutnya harus berasal dari penerbit yang sama.",
+      "unsigned": "Permainan ini tidak ditandatangani, jadi penerbitnya tidak dapat diverifikasi."
+    },
+    "permissions": {
+      "voicePresence": "Melihat siapa yang ada di kanal suara",
+      "profilesRead": "Membaca nama dan avatar anggota",
+      "rankingRead": "Membaca peringkat",
+      "rankingWrite": "Mencatat hasil dan memberi XP"
+    },
+    "pending": {
+      "message": "Versi {{version}} meminta akses tambahan:",
+      "approve": "Setujui dan perbarui"
+    }
   }
 }

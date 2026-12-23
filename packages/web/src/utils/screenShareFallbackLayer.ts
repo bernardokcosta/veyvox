@@ -32,9 +32,10 @@ const BITS_PER_PIXEL_BOOST = 1.4;
 const MAX_BITRATE_SHARE = 0.25;
 
 /**
- * Whether this client can encode the second layer. VP9 and AV1 are published
- * as one scalable stream by the SDK, and an HEVC share falls back by codec
- * instead (docs/systems/voice.md). Outside desktop Chromium the share keeps
+ * Whether this client can encode the second layer. The SDK publishes a VP9 or
+ * AV1 screen share as `L1T3`: the SFU can drop its frame rate for one viewer,
+ * but there is no smaller picture to switch to. An HEVC share falls back by
+ * codec instead (docs/systems/voice.md). Outside desktop Chromium the share keeps
  * its single layer: Android's MediaProjection path and the other engines are
  * not known to encode a screen twice reliably.
  */

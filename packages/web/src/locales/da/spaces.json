@@ -354,7 +354,25 @@
     "unheldLocked": "Du kan kun skifte tilladelser, du selv har. Resten er låste.",
     "unheldPermission": "Du har ikke denne tilladelse",
     "copyUnheld": "Denne rolle har tilladelser, du ikke har, så du kan ikke kopiere den.",
-    "copyDeleteUnheld": "Denne rolle har tilladelser, du ikke har, så du kan ikke kopiere eller slette den."
+    "copyDeleteUnheld": "Denne rolle har tilladelser, du ikke har, så du kan ikke kopiere eller slette den.",
+    "hoisted": "Vis medlemmer med denne rolle separat på medlemslisten",
+    "hoistedHint": "Medlemmer vises under deres højeste rolle, der vises separat, eller sammen med alle online.",
+    "mentionable": "Tillad alle at @nævne denne rolle",
+    "mentionableHint": "Uden dette kan kun medlemmer med “{{permission}}” nævne den.",
+    "owner": {
+      "entryHint": "Har alle tilladelser. Vælg, hvordan ejeren vises.",
+      "title": "Ejervisning",
+      "ownerOnly": "Kun ejeren kan ændre, hvordan ejeren vises.",
+      "rolesNote": "Ejeren har alle tilladelser. Roller, der gives til ejeren, ændrer kun visningen.",
+      "colorLabel": "Navnefarve",
+      "colorDefault": "Standard",
+      "display": "Visning",
+      "hoisted": "Vis ejeren i en egen gruppe øverst på medlemslisten",
+      "colorOverrides": "Brug denne farve, selv når ejeren har roller",
+      "crown": "Vis en krone ved siden af ejerens navn på medlemslisten",
+      "mentionable": "Tillad alle at @nævne ejeren",
+      "saved": "Ejervisning gemt"
+    }
   },
   "memberRoles": {
     "title": "Rediger roller for {{name}}",
@@ -388,7 +406,8 @@
       "moveMembers": "Flyt medlemmer",
       "stream": "Streame",
       "disconnectMembers": "Afbryd medlemmer",
-      "mentionEveryone": "Nævn @everyone, @here og roller"
+      "mentionEveryone": "Nævn @everyone, @here og roller",
+      "manageWebhooks": "Håndtér webhooks"
     },
     "tristate": {
       "deny": "Nægt",
@@ -417,7 +436,17 @@
     "removeUnheldShort": "Kun den med disse tilladelser kan fjerne den",
     "aboveYouRole": "Denne rolle ligger på eller over din højeste rolle. Du kan se dens tilskrivning, men ikke ændre eller fjerne den.",
     "aboveYouMember": "Dette medlem ligger på eller over dig. Du kan se dets tilskrivning, men ikke ændre eller fjerne den.",
-    "aboveYouShort": "På eller over din højeste rolle"
+    "aboveYouShort": "På eller over din højeste rolle",
+    "categorySync": {
+      "synced": "Synkroniseret med <strong>{{name}}</strong>: denne kanal følger kategoriens tilladelser.",
+      "notSynced": "Ikke synkroniseret med <strong>{{name}}</strong>: denne kanal har sine egne tilladelser.",
+      "syncNow": "Synkroniser nu",
+      "syncing": "Synkroniserer…",
+      "saveFirst": "Gem eller kassér dine ændringer først.",
+      "confirmTitle": "Synkroniser med {{name}}?",
+      "confirmDescription": "Kanalens egne tilladelser fjernes, og den følger <strong>{{name}}</strong> igen. Personer, som kategorien giver adgang, kan muligvis se kanalen.",
+      "confirm": "Synkroniser"
+    }
   },
   "sidebar": {
     "directMessages": "Direkte beskeder",
@@ -438,7 +467,8 @@
       "created": "Mappe oprettet",
       "moved": "Flyttet til mappe",
       "removed": "Fjernet fra mappe",
-      "ungrouped": "Mappe opdelt"
+      "ungrouped": "Mappe opdelt",
+      "voiceActive": "Der er nogen i tale i denne mappe"
     },
     "space": {
       "inviteCopied": "Invitationslink kopieret til udklipsholder",
@@ -454,9 +484,13 @@
       },
       "left": "Forlod rummet",
       "leaveFailed": "Kunne ikke forlade rummet",
-      "unreadMessages_one": "{{count}} ulæst besked",
-      "unreadMessages_other": "{{count}} ulæste beskeder",
-      "unreadMessagesOver99": "Mere end 99 ulæste beskeder"
+      "voiceActive": "Der er nogen i tale",
+      "voiceHeading_one": "I tale — {{count}}",
+      "voiceHeading_other": "I tale — {{count}}",
+      "voiceMore_one": "{{count}} person mere i tale",
+      "voiceMore_other": "{{count}} personer mere i tale",
+      "voiceLoading": "Indlæser…",
+      "unreadMentions": "Ulæste omtaler: {{n}}"
     },
     "dmList": {
       "newDm": "Ny direkte besked",
@@ -489,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} ulæst direkte besked",
     "dmUnreadMessages_other": "{{count}} ulæste direkte beskeder",
-    "dmUnreadMessagesOver99": "Mere end 99 ulæste direkte beskeder"
+    "dmUnreadMessagesOver99": "Mere end 99 ulæste direkte beskeder",
+    "friendRequests": "Venneanmodninger: {{n}}",
+    "keptDms": {
+      "keep": "Behold i sidebjælken",
+      "remove": "Fjern fra sidebjælken"
+    }
   },
   "channels": {
     "resizeHandle": "Ændr størrelse på kanallisten",
@@ -630,5 +669,18 @@
     "empty": "Dette rum har endnu intet stickeralbum.",
     "create": "Opret rummets album",
     "add": "Tilføj sticker"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Lad andre apps skrive i denne kanal. Hver webhook har en privat URL, der tager imod data i Discords og Slacks format.",
+    "name": "Webhookens navn",
+    "create": "Opret webhook",
+    "secret": "Kopiér URL'erne nu. De vises kun én gang, og den, der har en af dem, kan skrive her.",
+    "discord": "Discord-URL",
+    "slack": "Slack-URL",
+    "rotate": "Nulstil URL'er",
+    "remove": "Slet webhook",
+    "revoke": "De nuværende URL'er til {{name}} holder op med at virke med det samme. Beskeder, der allerede er sendt, bliver.",
+    "inactive": "Skriver ikke: den, der oprettede dens URL'er, kan ikke længere skrive her. Nulstil URL'erne for at bruge den igen."
   }
 }

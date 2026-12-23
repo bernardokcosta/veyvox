@@ -59,19 +59,21 @@ Source files:
 - `packages/server/src/routes/uploads.ts` -- File serving (cache, security, Range)
 - `packages/server/src/routes/files.ts` -- tus protocol endpoints (`/api/files/*`), PRE_CREATE / PRE_PATCH / POST_FINISH hooks, janitor helpers
 - `packages/server/src/utils/thumbnail.ts` -- Image thumbnail generation (sharp), video thumbnail extraction (ffmpeg), image dimension probing, profile image resizing, media metadata extraction (incl. video codec)
+- `packages/server/src/utils/jpegMetadata.ts` -- Lossless JPEG metadata strip on upload (EXIF/XMP/IPTC/trailers out; Orientation, ICC, JFIF, Adobe kept)
 - `packages/server/src/utils/mediaPlayable.ts` -- `classifyVideoPlayable(mimetype, codec)` web-playability classifier (drives `attachments.playable`)
 - `packages/server/src/utils/fileCleanup.ts` -- File deletion helpers (disk + thumbnail + attachment record cleanup)
 - `packages/server/src/utils/storageJanitor.ts` -- Native storage stats, orphan detection, cleanup of unlinked attachments/dangling references/old media and soft-deleted DM channels
 - `packages/web/src/stores/transferStore.ts` -- Client transfer manager (uploads via tus-js-client, downloads via fetch + FS Access)
 - `packages/web/src/stores/composerStore.ts` -- Per-channel staged transfer IDs, draft text, replyTo
-- `packages/web/src/stores/pendingMessageStore.ts` -- Optimistic attachment-bearing message bubbles awaiting transfer completion
+- `packages/web/src/stores/pendingMessageStore.ts` -- Optimistic attachment-bearing message bubbles awaiting transfer completion, and text sends of unknown outcome
 - `packages/web/src/stores/pendingMessageRehydrate.ts` -- Orchestrator that fires the deferred `POST /messages` once all transfers in a bubble complete
 - `packages/web/src/utils/imageActions.ts` -- Client-side image save-to-disk and copy-to-clipboard actions
 - `packages/web/src/utils/cropImage.ts` -- Client-side image cropping pipeline (canvas-based, WebP output)
 - `packages/web/src/components/chat/AttachmentRenderer.tsx` -- Native attachment display (images, video, audio, generic files)
 - `packages/web/src/components/chat/AttachmentProgress.tsx` -- Radial-progress overlay for in-flight transfers in optimistic bubbles
 - `packages/web/src/components/layout/TransferIndicator.tsx` -- Channel-header transfer indicator + global tray panel
-- `packages/web/src/components/chat/ImagePreview.tsx` -- Full-screen image preview modal with save/copy toolbar
+- `packages/web/src/components/chat/ImagePreview.tsx` -- Full-screen image preview modal with save/copy/more toolbar and the image's message menu
+- `packages/web/src/components/chat/messageImagePreview.ts` -- `useOpenImagePreview`, `MessageImagePreviewContext`, `describeContentImage`: how a message image opens the preview with its message menu
 - `packages/server/src/routes/stickers.ts` -- Personal sticker collection, upload (base64 JSON, not tus) and asset serving
 - `packages/server/src/routes/stickerStore.ts` -- Sticker packs: storefront, user installs, pack creation/versioning/review flow (admin moderation in `stickerStoreAdmin.ts`)
 - `packages/server/src/utils/stickerAssets.ts` -- Sticker asset paths, the reference scan and the unused-asset cleanup
@@ -200,21 +202,43 @@ image/jpeg, image/png, image/webp, image/gif, image/avif, image/tiff
 
 Processing occurs inline during upload, before the response is sent. All processing is non-fatal -- failures are logged but the upload still succeeds.
 
+### JPEG Metadata Strip
+
+**Condition:** `mimetype === 'image/jpeg'`. Runs first, on the staging file, before thumbnails and probes read it.
+
+`jpegMetadata.ts:stripJpegFileMetadata` removes what a phone photo carries that its sender rarely means to publish (GPS position, capture time, device model and serial). It is **lossless**: it rewrites the segment list and copies the compressed scan data byte for byte, so the pixels are exactly the uploaded ones (sharp would re-encode).
+
+| Kept | Dropped |
+|---|---|
+| Decoder segments (DQT, DHT, SOFn, SOS, DRI, ...) | APP1: EXIF, XMP |
+| APP0 JFIF | Other APPn: IPTC (APP13), MPF, maker data |
+| APP2 `ICC_PROFILE` chunks (colour) | COM comments |
+| APP14 `Adobe` (CMYK/YCCK colour transform) | Everything after EOI: HDR gain maps, motion-photo videos |
+| EXIF `Orientation`, rewritten as a minimal APP1 | |
+
+The pixels are not rotated, so the `Orientation` tag is kept for the browser to display the photo upright. A photo with a gain map or motion clip keeps its base picture and loses the HDR boost or the clip. A file that is not a complete, well-formed JPEG, or has nothing to remove, is left as uploaded; any error is logged and non-fatal.
+
+The attachment's `size` is the committed file's own size (`fs.statSync`), not the declared `Upload-Length`, since the strip shrinks the file.
+
+Not covered: other image formats (PNG, WebP, AVIF carry EXIF rarely and are kept as uploaded), profile images (`resizeProfileImage` re-encodes, dropping metadata, only when it resizes), files replicated from a peer (stored as the peer sent them; a peer running this code has already stripped them), and attachments that existed before the strip.
+
 ### Image Processing
 
 **Condition:** `isResizableImage(mimetype)` returns true
 
 1. **Thumbnail generation** (`thumbnail.ts:generateThumbnail`)
-   - Skip if width <= 800px (`THUMBNAIL_MAX_WIDTH`)
+   - Skip if the displayed width <= 800px (`THUMBNAIL_MAX_WIDTH`)
    - Skip if animated (GIF with `metadata.pages > 1` -- Sharp would flatten to single frame)
-   - Resize to max 800px width, `withoutEnlargement: true`
+   - Apply the EXIF `Orientation` tag (`autoOrient()`), then resize to max 800px width, `withoutEnlargement: true`
    - Output: WebP at quality 80 (`THUMBNAIL_QUALITY`)
    - Filename: `${snowflakeId}_thumb.webp` (via `thumbFilename()`)
    - Returns `null` if skipped or on error
 
 2. **Dimension probing** (`thumbnail.ts:probeImageDimensions`)
-   - Uses `sharp(filepath).metadata()` to extract `width` and `height`
+   - Uses `sharp(filepath).metadata().autoOrient` to extract the displayed `width` and `height`
    - Works for all formats including animated GIFs
+
+**EXIF orientation.** Phone cameras store a portrait photo as landscape pixels plus an EXIF `Orientation` tag. Browsers honour the tag on the original, but sharp drops all metadata from its output. So every size and pixel the pipeline produces is taken *as displayed*: the thumbnail is rotated upright, and the stored `width`/`height` are the oriented ones, which is the box the client reserves. Without this, a portrait photo showed on its side in the channel and upright in the preview.
 
 ### Video Processing
 
@@ -432,7 +456,7 @@ Deletes the attachment DB record and its thumbnail from disk. Used when profile 
 Idempotent: no-op if no record exists.
 
 Native profile and space updates reuse `isOwnLooseUpload`, the same ownership check as bot
-avatars: a new local image must be the actor's upload with neither message holder.
+and webhook avatars (`resolveAvatarUpload`): a new local image must be the actor's upload with neither message holder.
 The shared file cleanup module owns the janitor's existing reference inventory,
 URL normalization and post-commit deletion check, not a second image store.
 Mutators normalize both accepted local forms before comparison, claim the attachment
@@ -473,7 +497,7 @@ uploaded-file read access or authorize arbitrary local filesystem paths.
 
 All values are `path.basename()`-normalized.
 
-**`getProfileReferencedFilenames()`** is a subset: only user avatars/banners and space icons/banners. Used to protect profile images during cleanup.
+**`getProfileReferencedFilenames()`** is a subset: user avatars/banners, space icons/banners, group icons and webhook avatars (the current one and those old messages still show). Used to protect profile images during cleanup.
 
 ### Unlinked Attachment Detection
 
@@ -603,7 +627,7 @@ Three stores with strict separation of concerns:
 |-------|-------------|-----------|
 | `transferStore` | `packages/web/src/stores/transferStore.ts` | Every byte transfer (uploads + downloads). Source of truth for the global tray. Persists metadata via `transferStore@v1`; selected-server/account/session/attempt ownership is checked before bearer attachment or async result application. |
 | `composerStore` | `packages/web/src/stores/composerStore.ts` | Per-channel staged transfer IDs + draft text + replyTo. Replaces `MessageInput` component-local state. Persists via `composerStore@v1`. |
-| `pendingMessageStore` | `packages/web/src/stores/pendingMessageStore.ts` | Composed-but-not-yet-sent attachment-bearing bubbles, keyed by `clientId`. Persists via `pendingMessageStore@v1`. Text-only messages are out of scope -- they keep the existing `chatStore.sendMessage` `temp_*` optimistic path. |
+| `pendingMessageStore` | `packages/web/src/stores/pendingMessageStore.ts` | Composed-but-not-yet-sent bubbles, keyed by `clientId`: messages with attachments from the moment they are sent, and text whose send got no answer ("Text sends in the queue"). Persists via `pendingMessageStore@v1`. |
 
 ### Attaching Files to the Composer
 
@@ -621,9 +645,21 @@ The zone is enabled only when the user may send and attach (`SEND_MESSAGES` and 
 4. WS echo dedup: a real message whose channel/content/sorted attachmentIds match a currently owned pending bubble settles the oldest matching bubble (`pendingMessageStore.matchAndRemove`, FIFO tiebreaker). Native upload ownership proves attachment provenance; an equal ID on a different account/server cannot settle or display older pending work. Until acknowledgement, the bubble uses the current native account only when its ownership is proven.
 5. Failure: bubble flips to `state: 'failed'`. Retry re-runs failed transfers only; discard aborts everything and clears the bubble.
 
+### Text sends in the queue
+
+Text goes out directly (`chatStore.sendMessage`, a `temp_*` row). A refusal (4xx) rolls it back and the composer restores the draft. When no answer arrives (network failure, timeout, 5xx) the message may have been stored, so it joins the queue as a bubble without transfers, under the `clientId` of that first request, and the draft is not restored. This happens only when the server said `supportsSendKeys` in `ready`; with an older one the draft comes back as before.
+
+- Every attempt of a bubble, text or upload, carries its `clientId`, so the server answers a repeat with the stored message instead of writing a second one (api.md, "Repeating a send"). `404 message_not_found` settles the bubble: the message was stored and deleted.
+- Online, a text bubble is repeated once at once. Otherwise, and when that fails, it shows "Not sent" with Retry and Discard.
+- A failed bubble is repeated on its own on the browser's `online` event and on each `ready`: at most 3 times, and only while it is under 15 minutes old. A refused one is never repeated without the user. Without `supportsSendKeys` the older rule stands: one repeat of an upload's message on `online`.
+- Each channel's failed bubbles go out one after the other, in the order they were written; one that fails again leaves the rest for the next occasion.
+- A text bubble is dropped after 6 days, before the server forgets its key.
+- A send belongs to the session that made it: after a sign-out it neither joins the queue nor is repeated for another account.
+
 ### Reload Survival
 
 - `transferStore`, `composerStore`, `pendingMessageStore` all use Zustand `persist` against versioned `localStorage` keys (`transferStore@v1`, `composerStore@v1`, `pendingMessageStore@v1`).
+- The composer saves the id of the message being replied to. After a reload `useRestoredReply` finds that message in the loaded history, or asks messages-around for it once, and makes it the live reply again. A deleted or unreadable target is forgotten; a network failure keeps it for the next visit.
 - File handles (Chrome/Edge picker + drag-drop only) are persisted to IndexedDB via `idbHandles.ts` keyed by `transfer.fileHandleId`. Permission is re-prompted on resume only when the explicit Resume click provides a user-gesture; the boot path queries silently and never prompts.
 - Bytes themselves never persist. On unsupported browsers the user re-picks (uploads) or restarts (downloads).
 - TTL: pending bubbles whose `tusExpiresAt` is past are dropped on rehydrate with a one-time toast.
@@ -655,7 +691,7 @@ URL resolution for attachment/thumbnail:
 
 | MIME category | Rendering |
 |---------------|-----------|
-| `image/*` | `<img>` with click-to-preview, lazy loading, aspect ratio from width/height, max 400x300px, uses thumbnail if available |
+| `image/*` | `<img>` with click-to-preview, lazy loading, aspect ratio from width/height, max 400x300px, uses thumbnail if available; `data-original-src` names the original, which the image menu's copy/save/open act on (`describeContentImage`) |
 | `video/*` | `VideoAttachment` sub-component. Playable (`playable !== false`): `<video src>` with native controls, poster from thumbnail, preload `none` (with dimensions) or `metadata` (without), max 400px wide / 300px tall, with an `onError` handler that falls back to the download card. Unplayable (`playable === false`, e.g. HEVC .mov): renders the download card directly — poster (if any) under a "Can't play here — download" overlay, plus filename, duration, size and a one-tap download. **Browser-aware:** the `playable === false` verdict is computed Chromium-first, so the client only pre-fails when *this* browser also can't decode the format. WebKit (Safari/iOS) decodes HEVC via the OS, so a Safari user still gets inline playback (gated on `BROWSER_SUPPORTS_HEVC`, a one-time `canPlayType` probe for `hvc1`/`hev1`); the `onError` handler remains the safety net. Never a silently broken player. |
 | `audio/*` | Audio card with icon, filename, size, `<audio>` with native controls, preload `metadata`, max 420px wide |
 | Other | Download link card with file icon, filename (link-styled), size |
@@ -664,11 +700,13 @@ URL resolution for attachment/thumbnail:
 
 Full-screen overlay (`z-[200]`) with `bg-surface-overlay` backdrop.
 
-- Opens via `useUIStore.openImagePreview(url)` (triggered by clicking an image in `AttachmentRenderer`)
+- Opens via `useUIStore.openImagePreview(url, menuSource?)`, triggered by clicking an image attachment (`AttachmentRenderer`), an image embed (`ImageEmbed`) or a sticker (`StickerMessage`)
 - Shows full-resolution image (not thumbnail) -- max 90vw x 90vh, `object-contain`
-- Toolbar (top-right): Save, Copy, Close buttons
+- Toolbar (top-right): Save, Copy, More actions (⋯), Close buttons
 - Click backdrop to close, click image to prevent close propagation
 - Managed by `activeModal === 'imagePreview'` state
+
+**Menu.** A right click on the image, or the ⋯ button (a second press closes it), opens the same menu a right click on the image offers in the chat. The three openers go through `useOpenImagePreview()` (`components/chat/messageImagePreview.ts`). A sent `Message` provides `MessageImagePreviewContext`; through it the preview receives an `ImagePreviewMenuSource`: the message as `owner`, and `buildItems()`, which reads the message's latest render and runs the message menu builder for that image. The image data comes from `describeContentImage` on the clicked `<img>`, the same reading a right click in the chat does, except that the URL is the original the preview shows. The menu is built when it opens, so it reflects the reactions and permissions of that moment. With no source (a pending message, an image outside a message) it falls back to `buildImageMenuItems` alone. Reply, Edit Message and the reaction picker close the preview first, since their result shows in the chat; quick reactions, copies and Mark Unread leave it open. When the owning message unmounts (deleted, channel switched), it calls `closeImagePreviewOf(owner)`, which closes the preview only if that message opened it. The context menu's click-away layer (`z-[199]`) sits below the preview, so the preview handles that case itself: a press on the preview while the menu is open closes the menu and nothing else.
 
 ---
 
@@ -696,8 +734,10 @@ Copies image to clipboard as PNG:
 4. If PNG: use blob directly
 5. Otherwise: convert to PNG via canvas (drawImage -> toBlob('image/png'))
 6. navigator.clipboard.write([ClipboardItem({ 'image/png': pngBlob })])
-7. Fallback on error: copy URL as text + toast
+7. Fallback on error: copy URL as text
 ```
+
+Every outcome ends in a toast (`chat:feedback.*`): "Copied image" (success), "Copied GIF link" (success), "Copied image link" (info, the fallback), or "Couldn't copy the image" (warning) when the clipboard refuses even text. That last case covers a page outside a secure context (plain http on a LAN address), where `navigator.clipboard` does not exist. The function never rejects.
 
 **GIF detection patterns (`isGifUrl`):**
 - URL path ends with `.gif`

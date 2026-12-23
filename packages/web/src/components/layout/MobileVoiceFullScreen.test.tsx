@@ -60,6 +60,10 @@ vi.mock('../../utils/voiceActions', async () => ({
   toggleDeafenFromControl: vi.fn(),
 }));
 
+vi.mock('../voice/ConnectionInfoPopover', () => ({
+  ConnectionInfoPopover: ({ open }: { open: boolean }) => (open ? <div>connection stats</div> : null),
+}));
+
 function makeFakeMediaStreamTrack(
   kind: 'video' | 'audio',
   settings: MediaTrackSettings = { height: 720, frameRate: 30 },
@@ -155,6 +159,13 @@ describe('MobileVoiceFullScreen', () => {
     expect(screen.getByText(/2 connected/i)).toBeInTheDocument();
   });
 
+  it('opens the connection stats from the header', () => {
+    renderScreen();
+    expect(screen.queryByText('connection stats')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Connection Info' }));
+    expect(screen.getByText('connection stats')).toBeInTheDocument();
+  });
+
   it('renders the VoiceGrid waiting state when no participants', () => {
     const { container } = renderScreen();
     // No <video> until participants exist.
@@ -213,7 +224,7 @@ describe('MobileVoiceFullScreen', () => {
     expect(container.textContent).toMatch(/2 connected/);
   });
 
-  it('renders an extra StreamTile when a participant publishes screen-share', () => {
+  it('renders a StreamTile in place of the user tile when a participant shares with the camera off', () => {
     useVoiceStore.setState({
       participants: [
         makeParticipant({
@@ -234,9 +245,9 @@ describe('MobileVoiceFullScreen', () => {
     });
 
     const { container } = renderScreen();
-    // The grid should now contain Bob's user tile + a separate StreamTile
-    // (avatar placeholder until Watch Stream is tapped). Look for the LIVE
-    // badge in the StreamTile.
+    // Bob's camera is off, so his StreamTile stands for him (avatar
+    // placeholder until Watch Stream is tapped): Alice's tile + Bob's stream.
+    expect(container.querySelectorAll('[data-context-menu]').length).toBe(2);
     expect(container.textContent).toMatch(/LIVE/);
     expect(container.textContent).toMatch(/is streaming/i);
     expect(container.querySelector('[data-testid="stream-tile-placeholder"]')).toBeInTheDocument();

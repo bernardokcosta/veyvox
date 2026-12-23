@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera inte tillgänglig",
     "cameraPermissionRevoked": "Kameratillståndet återkallades",
     "cameraDisconnected": "Kamera frånkopplad",
-    "joinedOtherSession": "Röst frånkopplad — gick med från en annan session"
+    "joinedOtherSession": "Röst frånkopplad — gick med från en annan session",
+    "outputDisconnectedDefault": "Högtalare frånkopplad — växlade till systemstandard"
   },
   "juno": {
     "pizza": {
@@ -363,7 +364,9 @@
       "encoderImplementation": "Kodarimplementation",
       "qpDelta": "QP-summadelta",
       "nackDelta": "NACK-delta",
-      "pliDelta": "PLI-delta"
+      "pliDelta": "PLI-delta",
+      "acceleration": "Acceleration",
+      "encodeTime": "Kodningstid per bildruta"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -372,7 +375,25 @@
       "screenAudio": "Skärmljud",
       "unknown": "Okänd"
     },
-    "remoteParticipant": "Extern"
+    "remoteParticipant": "Extern",
+    "acceleration": {
+      "hardware": "Maskinvara",
+      "software": "Programvara",
+      "unknown": "Okänd"
+    },
+    "limitation": {
+      "cpu": "Begränsas av processorn",
+      "bandwidth": "Begränsas av bandbredden",
+      "other": "Kvaliteten är begränsad"
+    },
+    "recorder": {
+      "title": "Inspelning av statistik",
+      "hint": "Spelar in skärmdelningarnas kvalitet i upp till en timme, även när panelen är stängd. Inga namn eller adresser sparas.",
+      "start": "Starta inspelning",
+      "stop": "Stoppa ({{time}})",
+      "copy": "Kopiera JSON",
+      "copyFailed": "Det gick inte att kopiera inspelningen"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -488,7 +509,14 @@
     "watch": "Titta på stream",
     "watchShort": "Titta",
     "mute": "Muta stream",
-    "isStreaming": "{{name}} streamar"
+    "isStreaming": "{{name}} streamar",
+    "watchersLabel_one": "{{count}} person tittar på din ström",
+    "watchersLabel_other": "{{count}} personer tittar på din ström",
+    "watchersHeading_one": "Tittar — {{count}}",
+    "watchersHeading_other": "Tittar — {{count}}",
+    "watchersTitle": "Vilka som tittar",
+    "watchersEmpty": "Ingen tittar ännu",
+    "audioOnly": "Endast ljud: video är av"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Streamarens nätverk är instabilt",
@@ -616,5 +644,31 @@
   },
   "callOngoing": "Samtal pågår",
   "rejoinCall": "Tillbaka till samtalet",
-  "callWaiting": "Väntar på den andra · avslutas om {{remaining}}"
+  "callWaiting": "Väntar på den andra · avslutas om {{remaining}}",
+  "ownView": {
+    "title": "Min vy",
+    "localOnly": "Bara du ser den här ändringen. Andra ser dig fortfarande.",
+    "hideTile": "Dölj min ruta",
+    "hideScreen": "Dölj rutan för min skärmdelning",
+    "remember": "Kom ihåg till nästa gång",
+    "notSharing": "Du delar inte din skärm"
+  },
+  "layout": {
+    "title": "Samtalslayout",
+    "grid": "Rutnät",
+    "stage": "Scen",
+    "stageSide": "Scen, remsa till höger",
+    "moveToStage": "Visa stort",
+    "moveToStrip": "Flytta till remsan",
+    "emptyStage": "Dra hit en ruta för att visa den stort",
+    "backToStage": "Tillbaka till scenvyn",
+    "returnToStageHint": "Klicka för att återgå till scenvyn"
+  },
+  "joinConfirm": {
+    "title": "Gå med i {{channel}}?",
+    "description": "Du ansluts till den här röstkanalen.",
+    "leaveCurrentChannel": "Du lämnar din nuvarande röstkanal och ansluts till den här.",
+    "leaveCall": "Du lämnar ditt pågående samtal och ansluts till den här röstkanalen.",
+    "confirm": "Gå med"
+  }
 }

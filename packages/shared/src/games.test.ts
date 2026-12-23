@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   GAME_BRIDGE_PROTOCOL_VERSION,
   GAME_ID_PATTERN,
+  GAME_PLUGIN_PERMISSIONS,
+  gameManifestPermissions,
   compareSemver,
   validateGameManifest,
 } from './games.ts';
@@ -51,6 +53,24 @@ describe('GAME_ID_PATTERN & protocol constants', () => {
 });
 
 describe('validateGameManifest', () => {
+  it('treats a manifest without permissions as asking for all, and an empty list as none', () => {
+    const legacy = validateGameManifest(createValidManifest());
+    assert.ok(legacy.ok);
+    assert.equal('apiVersion' in legacy.manifest || 'permissions' in legacy.manifest, false);
+    assert.deepEqual(gameManifestPermissions(legacy.manifest), GAME_PLUGIN_PERMISSIONS);
+
+    const none = validateGameManifest({ ...createValidManifest(), apiVersion: 1, permissions: [] });
+    assert.ok(none.ok);
+    assert.deepEqual(gameManifestPermissions(none.manifest), []);
+  });
+
+  it('rejects API versions and permissions this server does not know', () => {
+    for (const extra of [{ apiVersion: 2 }, { apiVersion: '1' }, { permissions: ['files.read'] }, { permissions: 'ranking.read' }]) {
+      const result = validateGameManifest({ ...createValidManifest(), ...extra });
+      assert.equal(result.ok, false, JSON.stringify(extra));
+    }
+  });
+
   it('accepts a valid v1 manifest', () => {
     const result = validateGameManifest(createValidManifest());
     assert.equal(result.ok, true);

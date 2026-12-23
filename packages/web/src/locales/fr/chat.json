@@ -4,7 +4,10 @@
     "copiedGifLink": "Lien du GIF copié",
     "copiedImageLink": "Lien de l’image copié",
     "uploadExpired": "Impossible d’envoyer « {{content}} » : l’envoi a expiré.",
-    "attachmentOnly": "(pièces jointes uniquement)"
+    "attachmentOnly": "(pièces jointes uniquement)",
+    "copiedImage": "Image copiée",
+    "copyImageFailed": "Impossible de copier l’image",
+    "sendExpired": "Impossible d'envoyer « {{content}} » : le message a attendu trop longtemps."
   },
   "message": {
     "edit": {
@@ -36,7 +39,11 @@
       "bySelf": "Tu as réagi",
       "byOne": "{{name}} a réagi",
       "byMany": "Réactions : {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Non envoyé"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Tu n’as pas la permission de voir l’historique des messages de ce canal",
@@ -109,7 +116,8 @@
       "video": "Préparation de la vidéo… {{percent}} %",
       "sendOriginal": "Envoyer l’original",
       "cancel": "Annuler"
-    }
+    },
+    "mentionRoles": "Rôles"
   },
   "menu": {
     "saveImage": "Enregistrer l’image",
@@ -151,7 +159,8 @@
   "preview": {
     "save": "Enregistrer l’image",
     "copy": "Copier l’image",
-    "alt": "Aperçu de l’image"
+    "alt": "Aperçu de l’image",
+    "more": "Plus d’actions"
   },
   "invite": {
     "sentBy": "{{name}} a envoyé une invitation",
@@ -308,6 +317,8 @@
     "jump": "Aller au message",
     "unpin": "Désépingler",
     "deletedMessage": "Message supprimé",
-    "attachmentOnly": "Pièce jointe"
+    "attachmentOnly": "Pièce jointe",
+    "system": "{{actor}} a épinglé <message>un message</message>",
+    "titleUnseen": "Messages épinglés, avec des nouveautés"
   }
 }

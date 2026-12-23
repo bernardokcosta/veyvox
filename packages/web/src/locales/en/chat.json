@@ -4,7 +4,10 @@
     "copiedGifLink": "Copied GIF link",
     "copiedImageLink": "Copied image link",
     "uploadExpired": "Couldn't send \"{{content}}\" — upload expired.",
-    "attachmentOnly": "(attachment-only)"
+    "attachmentOnly": "(attachment-only)",
+    "copiedImage": "Copied image",
+    "copyImageFailed": "Couldn't copy the image",
+    "sendExpired": "Couldn't send \"{{content}}\": it waited too long."
   },
   "message": {
     "edit": {
@@ -35,7 +38,11 @@
       "bySelf": "You reacted",
       "byOne": "{{name}} reacted",
       "byMany": "{{names}} reacted"
-    }
+    },
+    "send": {
+      "failed": "Not sent"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "You do not have permission to view message history in this channel",
@@ -106,7 +113,8 @@
       "video": "Preparing video… {{percent}}%",
       "sendOriginal": "Send original",
       "cancel": "Cancel"
-    }
+    },
+    "mentionRoles": "Roles"
   },
   "menu": {
     "saveImage": "Save Image",
@@ -148,7 +156,8 @@
   "preview": {
     "save": "Save image",
     "copy": "Copy image",
-    "alt": "Image preview"
+    "alt": "Image preview",
+    "more": "More actions"
   },
   "invite": {
     "sentBy": "{{name}} sent an invite",
@@ -299,6 +308,8 @@
     "jump": "Jump to message",
     "unpin": "Unpin",
     "deletedMessage": "Message deleted",
-    "attachmentOnly": "Attachment"
+    "attachmentOnly": "Attachment",
+    "system": "{{actor}} pinned <message>a message</message>",
+    "titleUnseen": "Pinned Messages, with new pins"
   }
 }

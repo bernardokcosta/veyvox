@@ -9,6 +9,7 @@ Source files:
 - `packages/desktop/src/updateStatus.ts` — Update status union, store, and the shared prompt predicate
 - `packages/desktop/src/updateDismissal.ts` — Per-version dismissal persisted to userData
 - `packages/desktop/src/updaterCache.ts` — Reclaims the updater download cache on manual-mode builds
+- `packages/desktop/src/windowVisibility.ts` — Hide (fullscreen-safe on macOS) and reveal (restores from the Dock) the main window
 - `packages/desktop/src/notificationRetention.ts` — Holds each shown native notification until it is clicked, closed or fails (see Notifications)
 - `packages/desktop/src/activityDetector.ts` — Process polling, game dictionary loading/sync, local-source matching, the IPC activity overlay
 - `packages/desktop/src/steamGames.ts` — Steam source: library manifests → install dirs
@@ -161,6 +162,16 @@ pending frame plus one terminal error; stopping joins the worker before
 retiring queued references. Output capacity follows the last texture reference
 across stopped sessions. It does not acquire microphone/audio tracks.
 
+`FramePacer` decides which source frames become output. Its deadlines advance by
+a fixed interval, with a tolerance of a quarter interval (at most 2 ms) for
+frames that arrive early. Restarting the clock at each frame instead loses every
+frame that is slightly early: a 60 fps capture of a 60 Hz display fell to about
+38 fps in simulation, and of a 144 Hz one to 48. A slot is used only by a frame
+that was delivered, and after a stall the schedule restarts rather than sending
+a burst. The source peak (a full-frame copy, a compute pass and a GPU wait) is
+measured only for HDR sources; the SDR conversion never used it, so the
+`invalid-frame` check that comes with it also covers HDR sources only.
+
 Build with `node packages/desktop/scripts/build-sdr-capture.mjs --arch x64 --test`
 from the repository root (or matching ARM64 host). The isolated synthetic
 fixture uses its own temporary profile and a sandboxed, context-isolated
@@ -178,7 +189,8 @@ frame, with zero retained output references afterward. This does not replace
 the real getDisplayMedia selection/audio/publication acceptance tests.
 
 The `Native SDR foundation` workflow compiles and loads x64/ARM64 on matching
-Windows runners without publishing installers. Hardware capture, integration
+Windows runners without publishing installers. It does not run the C++ tests;
+`--test` does, locally. Hardware capture, integration
 and the release acceptance checks remain tracked in the approved 1.15.1
 specifications and validation ledger.
 
@@ -303,7 +315,13 @@ Bounds validation (`validateWindowBounds`): Uses `screen.getDisplayMatching()` t
 
 ### Close Behavior
 
-Close does **not** quit the app. The `close` event is intercepted; the window is hidden instead. The `isQuitting` flag gates actual destruction. True quit only happens via:
+Close does **not** quit the app. The `close` event is intercepted; the window is hidden instead, so voice and the WebSocket stay connected. The `isQuitting` flag gates actual destruction.
+
+Hiding and showing go through `windowVisibility.ts`, shared by the close handler, the tray and the macOS `activate` event:
+- `hideWindow()`: on macOS a window in native fullscreen first leaves fullscreen and hides on `leave-full-screen`. Hiding it while fullscreen would leave its Space black.
+- `revealWindow()`: restores a minimized window before `show()` + `focus()`, since `show()` alone does not bring a window back from the Dock.
+
+True quit only happens via:
 - Tray menu "Quit"
 - `app.quit()` (Cmd+Q on macOS)
 - `before-quit` lifecycle event
@@ -368,7 +386,7 @@ After navigation (both to an instance URL and back to the picker), the main proc
 
 ### Non-destructive "Change Instance" navigation
 
-The tray menu, macOS app menu, and recovery surface all include a "Change Instance" option. This navigation is **non-destructive**: the saved instance URL is preserved when navigating to the picker. The picker's `init()` function reads the current saved URL via `getInstanceUrl()` IPC and, if one exists:
+The tray menu, macOS app menu, and recovery surface all include a "Change Instance" option. In the desktop app the web client's login page also shows "Current instance: <host>"; clicking the host calls `openInstancePicker()` (`packages/web/src/platform/platform.ts`), which sends the same `change-instance` recovery action, so it works with any desktop build that has the recovery bridge. This navigation is **non-destructive**: the saved instance URL is preserved when navigating to the picker. The picker's `init()` function reads the current saved URL via `getInstanceUrl()` IPC and, if one exists:
 
 - Pre-fills the URL input with the current value.
 - Shows a Cancel button (hidden by default; only shown when a saved URL exists).
@@ -973,7 +991,14 @@ chat screen to the top when the URL already points at that chat.
 
 Do Not Disturb and the badge: see sounds.md ("Do Not Disturb").
 
-Badge count: `set-badge-count` IPC calls `app.setBadgeCount()` (macOS dock badge, Windows taskbar overlay).
+### App badge
+
+`set-badge-count` carries the number described in sounds.md ("App badge"). Only the
+main window's page may send it, and anything but a whole number from 0 up counts as 0.
+`app.setBadgeCount()` draws it on the macOS dock and on Linux launchers that support
+it. Windows has no number there: the taskbar button gets a rose dot
+(`badgeOverlay.ts`), with the count as its spoken description. The window does not
+flash.
 
 **Win32 attribution:** `app.setAppUserModelId('io.github.bernardokcosta.backspacefork')` set early in startup so notifications attribute to "Backspace Fork" in Windows Action Center.
 
@@ -983,14 +1008,34 @@ Badge count: `set-badge-count` IPC calls `app.setBadgeCount()` (macOS dock badge
 
 ### macOS
 
-Full menu bar with:
-- App menu: About, Change Instance, Hide/Unhide, Quit
+Full menu bar (`buildAppMenuTemplate` in `recovery.ts`), in the usual macOS order:
+- App menu: About, Source code, update items, Change Instance, Hide/Unhide, Quit
+- File: Close Window (Cmd+W, `role: 'close'`; goes through the `close` event, so it hides)
 - Edit: Undo, Redo, Cut, Copy, Paste, Select All
-- Window: Minimize, Zoom, Front
+- View: Enter Full Screen (Ctrl+Cmd+F, `role: 'togglefullscreen'`). Electron disables AppKit's automatic fullscreen item, so it must be explicit.
+- Window: Minimize, Zoom, Bring All to Front. The top-level item carries `role: 'window'`, which makes it `NSApp.windowsMenu`. Only that menu receives the system window-management items and their shortcuts (Fill, Center, Move & Resize, halves and quarters, move to another display, the window list). Without the role, keyboard tiling does nothing.
+
+Menu titles come from the desktop catalog (`menu.file`, `menu.edit`, `menu.view`, `menu.window`), using the macOS names for each language (e.g. German `Ablage`/`Darstellung`).
 
 ### Windows/Linux
 
 Hidden menu bar (frameless window), but an Edit menu is still registered so keyboard accelerators (Ctrl+C/V/X/Z/A) work.
+
+### Native right-click menu (`nativeContextMenu.ts`)
+
+A browser shows its own menu on a right click the page does not claim; Electron shows nothing unless the app builds it. `main.ts` listens to `webContents` `context-menu` and pops a native `Menu` built by `buildNativeContextMenuTemplate(params, actions, language)`, a pure function tested in Node. It covers every page of the window: the instance, the picker and the recovery page.
+
+| Where the click lands | Items |
+|-----------------------|-------|
+| Misspelled word in a field | Up to 5 `dictionarySuggestions` (`webContents.replaceMisspelling`), or a disabled "No Spelling Suggestions"; then "Add to Dictionary" (`session.addWordToSpellCheckerDictionary`) |
+| Text field (`isEditable`) | Undo, Redo, Cut, Copy, Paste, Select All: Electron roles with localized labels, each enabled from `editFlags` |
+| Selected page text, outside a field | Copy |
+| `http:`/`https:`/`mailto:` link | Copy Link (`clipboard.writeText`) |
+| Loaded image (`mediaType === 'image'`, `hasImageContents`) | Copy Image (`webContents.copyImageAt`) |
+
+The groups are separated by separators, in that order; an empty template opens no menu. Labels are the `context.*` keys of `l10n.ts`, read in the current desktop language at each click. Paste is the native role, so pasting a file or an image reaches the web client's own `paste` handler exactly as Ctrl+V does.
+
+**Division of labour with the web client.** The web client opens its own menus (messages, members, channels, voice tiles…) by cancelling the DOM `contextmenu` event. Chromium then never asks for a native menu and `context-menu` is not emitted, so the two never stack (verified on Electron 43 with real input events). A web wrapper that can contain a text field must let a right click on that field through without `preventDefault`, or the field loses this menu (and the browser's, on the web): `isEditableTarget(e.target)` in `packages/web/src/utils/editableTarget.ts`, used by `Message.tsx` (edit field) and `MobileFolderSheet.tsx` (rename field). In a browser nothing changes: the browser's own menu answers.
 
 ---
 
@@ -1086,7 +1131,7 @@ All handlers registered in `main.ts:registerIpcHandlers()`.
 |---------|-----------|---------|--------|
 | `show-notification` | R->M | `{ title, body, options?: { channelId?, spaceId?, userId? } }` | Show native notification with optional chat target |
 | `notification-click` | M->R | `{ channelId?, spaceId?, userId? }` | Open the notification's chat in the originating session |
-| `set-badge-count` | R->M | `number` | Set dock/taskbar badge |
+| `set-badge-count` | R->M | `number` | Set the app badge; main window only |
 | `minimize-window` | R->M | — | Minimize window |
 | `maximize-window` | R->M | — | Toggle maximize/unmaximize |
 | `close-window` | R->M | — | Close (hides to tray) |

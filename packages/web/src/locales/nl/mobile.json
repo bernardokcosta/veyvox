@@ -12,5 +12,30 @@
     "openCall": "Oproep openen",
     "cancelCall": "Oproep annuleren",
     "unknownChannel": "kanaal"
+  },
+  "android": {
+    "channels": {
+      "call": "Lopende oproepen",
+      "dm": "Privéberichten",
+      "mention": "Vermeldingen",
+      "channel": "Kanaalberichten",
+      "incomingCall": "Inkomende oproepen"
+    },
+    "cameraPaused": "De camera is uitgeschakeld terwijl de app op de achtergrond stond.",
+    "newMessage": "Nieuw bericht",
+    "notifications": "Meldingen",
+    "notificationsHint": "Berichten en oproepen terwijl je een andere app gebruikt. Ze stoppen zodra Android Veyvox sluit.",
+    "onUse": "Wordt gevraagd bij het eerste gebruik.",
+    "bluetooth": "Bluetooth-headset",
+    "bluetoothHint": "Om een Bluetooth-headset te gebruiken tijdens oproepen.",
+    "blocked": "Geblokkeerd in de Android-instellingen",
+    "allow": "Toestaan",
+    "openSettings": "Android-instellingen openen",
+    "test": "Test sturen",
+    "testBody": "Meldingen werken.",
+    "enable": "Meldingen inschakelen",
+    "later": "Niet nu",
+    "deniedBlocked": "Android blokkeert de microfoon of camera voor Veyvox.",
+    "deniedBusy": "Android kon niet om toestemming vragen. Probeer het opnieuw."
   }
 }

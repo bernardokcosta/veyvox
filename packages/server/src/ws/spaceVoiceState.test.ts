@@ -426,3 +426,31 @@ describe('connectionManager.announceUserAccessChange', () => {
     expect(frames(online)).toEqual([]);
   });
 });
+
+describe('a client that replaced a socket the server still counts as open', () => {
+  it('takes its voice session over, and the late close of the old one starts no grace', async () => {
+    seedSpace('s1');
+    seedChannel('v1', 's1', 'voice');
+    const cm = await importManager();
+    const { handleClientEvent } = await import('./events.js');
+    const old = fakeWs(), next = fakeWs();
+    const join = (ws: FakeWs) => handleClientEvent({ type: 'voice_join', channelId: 'v1' }, 'owner', 'owner', ws as never);
+    cm.addConnection('owner', old as never);
+    join(old);
+    cm.addConnection('owner', next as never);
+    next.send.mockClear();
+    join(next);
+
+    // The replacement must not be told that its own session was displaced.
+    expect(next.send.mock.calls.map(([frame]) => JSON.parse(frame as string).type)).not.toContain('voice_disconnected');
+    expect(cm.getVoiceWs('owner')).toBe(next);
+
+    vi.useFakeTimers();
+    cm.removeConnection(old as never);
+    vi.advanceTimersByTime(120_000);
+    expect(cm.getUserRoom('owner')?.roomId).toBe('v1');
+    vi.useRealTimers();
+    cm.leaveCurrentRoom('owner');
+    cm.removeConnection(next as never);
+  });
+});

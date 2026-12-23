@@ -5,6 +5,7 @@ import { FileStore } from '@tus/file-store';
 import { config } from '../config.js';
 import { getDb, getRawDb, schema } from '../db/index.js';
 import { deleteUnreferencedUploadFiles, deleteAttachmentFiles, deleteUploadFile, getProfileReferencedFilenames, getReferencedFilenames } from './fileCleanup.js';
+import { pruneSendKeys } from './messageSendKeys.js';
 import { cleanupUnusedStickerAssets } from './stickerAssets.js';
 import { cleanupGameIconAssets } from './gameIconAssets.js';
 import type { StorageStats, StorageBreakdown, OrphanedFile, CleanupResult } from '@veyvox/shared';
@@ -676,7 +677,8 @@ let lastStorageCleanupAt = 0;
  * Run the existing local periodic cleanup tasks:
  *  - Soft-deleted DM channels past grace period
  *  - Expired tus uploads and stale tus sidecars
- *  - Once-per-day: cleanupStorage (orphan files + unlinked + dangling + unused stickers)
+ *  - Once-per-day: message send keys past their retention, then cleanupStorage
+ *    (orphan files + unlinked + dangling + unused stickers)
  */
 export async function runStorageJanitor(): Promise<void> {
   try {
@@ -708,6 +710,11 @@ export async function runStorageJanitor(): Promise<void> {
     const now = Date.now();
     if (now - lastStorageCleanupAt >= STORAGE_CLEANUP_INTERVAL_MS) {
       lastStorageCleanupAt = now;
+      try {
+        pruneSendKeys(now);
+      } catch (err) {
+        console.error('[storage-janitor] Send key cleanup error:', err);
+      }
       try {
         const result = cleanupStorage(false);
         if (result.deletedFiles > 0 || result.deletedAttachmentRecords > 0 || result.errors.length > 0) {

@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "音声チャンネル参加でレベルメーター有効化。"
+      },
+      "gate": {
+        "label": "音声検出",
+        "description": "しきい値より大きい声だけを送信します。メーターのマーカーをドラッグして設定します。",
+        "thresholdLabel": "音声検出のしきい値"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "自動ゲイン制御",
         "description": "マイク音量を自動調整。配信中に音声ダッキングの可能性。"
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "ボイスチャンネル",
+      "enabled": {
+        "label": "参加前に確認する",
+        "description": "ボイスチャンネルを1回クリックすると、接続前に確認します。ダブルクリックするとすぐに参加します。"
+      },
+      "clickDelay": {
+        "label": "ダブルクリックの間隔",
+        "description": "確認を表示する前に、1回目のクリックが2回目を待つ時間です。ダブルクリックで確認が開いてしまう場合は長くしてください。"
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "他の人の映像",
+      "normal": {
+        "label": "通常",
+        "description": "カメラと視聴中の配信を表示します。"
+      },
+      "saver": {
+        "label": "データ節約",
+        "description": "カメラは低画質になります。視聴中の配信は鮮明なままです。"
+      },
+      "audio": {
+        "label": "音声のみ",
+        "description": "映像なし。通話と視聴中の配信の音声は聞こえます。"
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "インスタンス",
       "bots": "ボット",
       "developer": "開発者",
-      "stickers": "スタンプ"
+      "stickers": "スタンプ",
+      "android": "Android",
+      "notifications": "通知"
     },
     "logOut": "ログアウト",
     "backToMenu": "設定メニューに戻る"
@@ -572,5 +605,17 @@
     "deletePackTitle": "\"{{name}}\"を削除しますか？",
     "deletePackDescription": "アルバムは削除されます。送信済みのスタンプはチャットに残ります。",
     "deletePackSuccess": "アルバムを削除しました。"
+  },
+  "notifications": {
+    "label": "この端末の通知",
+    "hint": "Veyvox を見ていないときのダイレクトメッセージ、メンション、通話、フレンド申請。設定はスペースごとに変えられます。",
+    "unsupported": "このブラウザーは通知を表示できません。",
+    "needsHttps": "通知には安全な接続（https）が必要です。",
+    "homeScreen": "iPhone や iPad では、先に Veyvox をホーム画面に追加し、そこから開いてください。",
+    "blocked": "ブラウザーでブロックされています。ブラウザーの設定でこのサイトの通知を許可してください。",
+    "active": "Veyvox を閉じていても届きます。",
+    "disabled": "Veyvox を開いている間だけです。このサーバーはプッシュ通知を無効にしています。",
+    "failed": "Veyvox を開いている間だけです。ブラウザーのプッシュサービスに接続できませんでした。",
+    "privacy": "Veyvox を閉じているときは、ブラウザー提供元のサービスを通って暗号化されて届きます。届いた時刻は分かりますが、内容は分かりません。"
   }
 }

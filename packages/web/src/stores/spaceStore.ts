@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Space, Channel, ChannelCategory, MemberWithUser, SpaceWithChannelsAndMembers, Role, SpaceFolder,
   SpaceLayoutItem, DmChannel, User, UpdateSpaceRequest, CreateSpaceRequest, UpdateChannelRequest } from '@veyvox/shared';
-import { DEFAULT_AFK_TIMEOUT_SECONDS } from '@veyvox/shared/src/constants';
+import { DEFAULT_AFK_TIMEOUT_SECONDS, isWebhookAuthorId } from '@veyvox/shared/src/constants';
 import { api, HttpError } from '../api/client';
 import { JoinRequestRequiredError } from '../utils/joinErrors';
 import { sortDmChannels } from '../utils/dmSorting';
@@ -125,7 +125,7 @@ function dmFields(state: SpaceState, channels: DmChannel[]): Pick<SpaceState, 'd
 }
 function summary(space: SpaceWithChannelsAndMembers): SpaceWithMyRoles {
   return { id: space.id, name: space.name, icon: space.icon, banner: space.banner,
-    avatarColor: space.avatarColor, ownerId: space.ownerId, ownerTitle: space.ownerTitle,
+    avatarColor: space.avatarColor, ownerId: space.ownerId, ownerTitle: space.ownerTitle, ownerDisplay: space.ownerDisplay,
     inviteCode: space.inviteCode, visibility: space.visibility, description: space.description,
     createdAt: space.createdAt, afkChannelId: space.afkChannelId ?? null,
     afkTimeoutSeconds: space.afkTimeoutSeconds ?? DEFAULT_AFK_TIMEOUT_SECONDS,
@@ -172,7 +172,9 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
     set(state => dmFields(state, channels));
     for (const dm of channels) for (const member of dm.members) get().upsertUserView(member);
   },
-  upsertUserView: user => set(state => {
+  // A webhook's author is a row of its message, not a profile: each message may
+  // have its own name and avatar, so none may stand in for the others.
+  upsertUserView: user => isWebhookAuthorId(user.id) ? undefined : set(state => {
     const userViews = new Map(state.userViews); userViews.set(user.id, { user, updatedAt: Date.now() }); return { userViews };
   }),
   removeDmChannel: id => {
@@ -372,7 +374,16 @@ export function isDmChannel(channelId: string): boolean { return getChannelKind(
 export function useIsDmChannel(channelId: string): boolean | undefined {
   const kind = useSpaceStore(state => channelKindIn(state, channelId)); return kind === 'unknown' ? undefined : kind === 'dm';
 }
-export function selectMyRoleIdsInChannel(state: Pick<SpaceState, 'spaces' | 'channelToSpaceMap'>, channelId: string): readonly string[] | undefined {
+/** The space a channel belongs to. Undefined for a DM and an unknown channel. */
+export function selectChannelSpace(state: Pick<SpaceState, 'spaces' | 'channelToSpaceMap'>, channelId: string): SpaceWithMyRoles | undefined {
   const spaceId = state.channelToSpaceMap.get(channelId);
-  return spaceId === undefined ? undefined : state.spaces.find(space => space.id === spaceId)?.myRoleIds;
+  return spaceId === undefined ? undefined : state.spaces.find(space => space.id === spaceId);
+}
+export function selectMyRoleIdsInChannel(state: Pick<SpaceState, 'spaces' | 'channelToSpaceMap'>, channelId: string): readonly string[] | undefined {
+  return selectChannelSpace(state, channelId)?.myRoleIds;
+}
+/** Whether the viewer owns the space a channel belongs to. False for a DM and an unknown channel. */
+export function selectOwnsChannelSpace(state: Pick<SpaceState, 'spaces' | 'channelToSpaceMap'>, channelId: string): boolean {
+  const space = selectChannelSpace(state, channelId);
+  return space !== undefined && space.ownerId === useAuthStore.getState().user?.id;
 }

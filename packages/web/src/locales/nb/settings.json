@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Nivåmåleren aktiveres når du blir med i en talekanal."
+      },
+      "gate": {
+        "label": "Stemmeaktivering",
+        "description": "Send stemmen din bare når den er høyere enn terskelen. Dra markøren på måleren for å stille den inn.",
+        "thresholdLabel": "Terskel for stemmeaktivering"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Automatisk gainkontroll",
         "description": "Justerer mikrofonvolumet automatisk. Kan gi stemme-ducking under strømming."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Talekanaler",
+      "enabled": {
+        "label": "Bekreft før du blir med",
+        "description": "Ett klikk på en talekanal spør før tilkobling. Dobbeltklikk blir med med en gang."
+      },
+      "clickDelay": {
+        "label": "Tid for dobbeltklikk",
+        "description": "Hvor lenge det første klikket venter på det neste før det spørres. Øk den hvis dobbeltklikkene dine åpner bekreftelsen."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video fra andre",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameraer og strømmene du ser på."
+      },
+      "saver": {
+        "label": "Datasparing",
+        "description": "Kameraer i lav kvalitet. Strømmene du ser på, forblir skarpe."
+      },
+      "audio": {
+        "label": "Bare lyd",
+        "description": "Ingen video. Du hører samtalen og strømmene du ser på."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instans",
       "bots": "Boter",
       "developer": "Utvikler",
-      "stickers": "Klistremerker"
+      "stickers": "Klistremerker",
+      "android": "Android",
+      "notifications": "Varsler"
     },
     "logOut": "Logg ut",
     "backToMenu": "Tilbake til innstillingsmenyen"
@@ -573,5 +606,17 @@
     "deletePackTitle": "Slette \"{{name}}\"?",
     "deletePackDescription": "Albumet fjernes. Allerede sendte klistremerker blir værende i chatten.",
     "deletePackSuccess": "Album slettet."
+  },
+  "notifications": {
+    "label": "Varsler på denne enheten",
+    "hint": "Direktemeldinger, omtaler, anrop og venneforespørsler når du ikke ser på Veyvox. Hvert område har egne innstillinger.",
+    "unsupported": "Denne nettleseren kan ikke vise varsler.",
+    "needsHttps": "Varsler krever en sikker tilkobling (https).",
+    "homeScreen": "På iPhone eller iPad må du først legge Veyvox til på Hjem-skjermen og åpne det derfra.",
+    "blocked": "Blokkert i nettleseren. Tillat varsler for dette nettstedet i innstillingene.",
+    "active": "De kommer også når Veyvox er lukket.",
+    "disabled": "Bare mens Veyvox er åpent: denne serveren har slått av push.",
+    "failed": "Bare mens Veyvox er åpent: fikk ikke kontakt med nettleserens push-tjeneste.",
+    "privacy": "Når Veyvox er lukket, kommer de kryptert gjennom tjenesten til nettleserprodusenten. Den ser når et varsel kommer, ikke hva det sier."
   }
 }

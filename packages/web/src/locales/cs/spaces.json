@@ -356,7 +356,25 @@
     "unheldLocked": "Přepínat smíš jen oprávnění, která sám máš. Ostatní jsou zamčena.",
     "unheldPermission": "Toto oprávnění nemáš",
     "copyUnheld": "Tato role má oprávnění, která nemáš, takže ji zkopírovat nelze.",
-    "copyDeleteUnheld": "Tato role má oprávnění, která nemáš, takže ji zkopírovat ani smazat nelze."
+    "copyDeleteUnheld": "Tato role má oprávnění, která nemáš, takže ji zkopírovat ani smazat nelze.",
+    "hoisted": "Zobrazit členy s touto rolí v seznamu členů samostatně",
+    "hoistedHint": "Členové jsou uvedeni pod svou nejvyšší samostatně zobrazenou rolí, nebo mezi všemi online.",
+    "mentionable": "Povolit komukoli zmínit tuto roli pomocí @",
+    "mentionableHint": "Bez toho ji mohou zmínit jen členové s oprávněním „{{permission}}“.",
+    "owner": {
+      "entryHint": "Má všechna oprávnění. Zvolte, jak se vlastník zobrazuje.",
+      "title": "Zobrazení vlastníka",
+      "ownerOnly": "Způsob zobrazení vlastníka může změnit jen vlastník.",
+      "rolesNote": "Vlastník má všechna oprávnění. Role přidělené vlastníkovi mění jen jeho zobrazení.",
+      "colorLabel": "Barva jména",
+      "colorDefault": "Výchozí",
+      "display": "Zobrazení",
+      "hoisted": "Zobrazit vlastníka ve vlastní skupině nahoře v seznamu členů",
+      "colorOverrides": "Použít tuto barvu, i když má vlastník role",
+      "crown": "Zobrazit korunu vedle jména vlastníka v seznamu členů",
+      "mentionable": "Povolit komukoli zmínit vlastníka pomocí @",
+      "saved": "Zobrazení vlastníka uloženo"
+    }
   },
   "memberRoles": {
     "title": "Upravit role pro {{name}}",
@@ -390,7 +408,8 @@
       "moveMembers": "Přesouvání členů",
       "stream": "Streamování",
       "disconnectMembers": "Odpojování členů",
-      "mentionEveryone": "Zmiňování @everyone, @here a rolí"
+      "mentionEveryone": "Zmiňování @everyone, @here a rolí",
+      "manageWebhooks": "Správa webhooků"
     },
     "tristate": {
       "deny": "Odepřít",
@@ -423,7 +442,17 @@
     "removeUnheldShort": "Odebrat smí jen ten, kdo tato oprávnění má",
     "aboveYouRole": "Tato role je na úrovni tvé nejvyšší či výše. Její přepsání si smíš prohlédnout, ale ne změnit či odebrat.",
     "aboveYouMember": "Tento člen je na tvé úrovni či výše. Jeho přepsání si smíš prohlédnout, ale ne změnit či odebrat.",
-    "aboveYouShort": "Na úrovni tvé nejvyšší role či výše"
+    "aboveYouShort": "Na úrovni tvé nejvyšší role či výše",
+    "categorySync": {
+      "synced": "Synchronizováno s kategorií <strong>{{name}}</strong>: tento kanál se řídí jejími oprávněními.",
+      "notSynced": "Nesynchronizováno s kategorií <strong>{{name}}</strong>: tento kanál má vlastní oprávnění.",
+      "syncNow": "Synchronizovat",
+      "syncing": "Synchronizuje se…",
+      "saveFirst": "Nejprve ulož nebo zahoď své změny.",
+      "confirmTitle": "Synchronizovat s kategorií {{name}}?",
+      "confirmDescription": "Vlastní oprávnění tohoto kanálu budou odstraněna a kanál se bude znovu řídit kategorií <strong>{{name}}</strong>. Kanál mohou nově vidět lidé, kterým to kategorie povoluje.",
+      "confirm": "Synchronizovat"
+    }
   },
   "sidebar": {
     "directMessages": "Přímé zprávy",
@@ -448,7 +477,8 @@
       "created": "Složka vytvořena",
       "moved": "Přesunuto do složky",
       "removed": "Odebráno ze složky",
-      "ungrouped": "Skupina zrušena"
+      "ungrouped": "Skupina zrušena",
+      "voiceActive": "V této složce je někdo v hlasovém kanálu"
     },
     "space": {
       "inviteCopied": "Odkaz zkopírován do schránky",
@@ -464,11 +494,17 @@
       },
       "left": "Prostor opuštěn",
       "leaveFailed": "Prostor se nepodařilo opustit",
-      "unreadMessages_one": "{{count}} nepřečtená zpráva",
-      "unreadMessages_few": "{{count}} nepřečtené zprávy",
-      "unreadMessages_many": "{{count}} nepřečtených zpráv",
-      "unreadMessages_other": "{{count}} nepřečtené zprávy",
-      "unreadMessagesOver99": "Více než 99 nepřečtených zpráv"
+      "voiceActive": "Někdo je v hlasovém kanálu",
+      "voiceHeading_one": "V hlasovém — {{count}}",
+      "voiceHeading_many": "V hlasovém — {{count}}",
+      "voiceHeading_other": "V hlasovém — {{count}}",
+      "voiceHeading_few": "V hlasovém — {{count}}",
+      "voiceMore_one": "Ještě {{count}} člověk v hlasovém",
+      "voiceMore_many": "Ještě {{count}} člověka v hlasovém",
+      "voiceMore_other": "Ještě {{count}} lidí v hlasovém",
+      "voiceMore_few": "Ještě {{count}} lidé v hlasovém",
+      "voiceLoading": "Načítání…",
+      "unreadMentions": "Nepřečtené zmínky: {{n}}"
     },
     "dmList": {
       "newDm": "Nová přímá zpráva",
@@ -503,7 +539,12 @@
     "dmUnreadMessages_few": "{{count}} nepřečtené přímé zprávy",
     "dmUnreadMessages_many": "{{count}} nepřečtených přímých zpráv",
     "dmUnreadMessages_other": "{{count}} nepřečtené přímé zprávy",
-    "dmUnreadMessagesOver99": "Více než 99 nepřečtených přímých zpráv"
+    "dmUnreadMessagesOver99": "Více než 99 nepřečtených přímých zpráv",
+    "friendRequests": "Žádosti o přátelství: {{n}}",
+    "keptDms": {
+      "keep": "Ponechat v postranním panelu",
+      "remove": "Odebrat z postranního panelu"
+    }
   },
   "channels": {
     "resizeHandle": "Změnit velikost seznamu kanálů",
@@ -652,5 +693,18 @@
     "empty": "Tento prostor zatím nemá album nálepek.",
     "create": "Vytvořit album prostoru",
     "add": "Přidat nálepku"
+  },
+  "webhooks": {
+    "title": "Webhooky",
+    "description": "Umožni jiným aplikacím psát do tohoto kanálu. Každý webhook má soukromou adresu URL, která přijímá data ve formátu Discordu a Slacku.",
+    "name": "Název webhooku",
+    "create": "Vytvořit webhook",
+    "secret": "Zkopíruj adresy URL nyní. Ukazují se jen jednou a kdo některou má, může sem psát.",
+    "discord": "Adresa URL pro Discord",
+    "slack": "Adresa URL pro Slack",
+    "rotate": "Obnovit adresy URL",
+    "remove": "Smazat webhook",
+    "revoke": "Současné adresy URL webhooku {{name}} okamžitě přestanou fungovat. Už odeslané zprávy zůstanou.",
+    "inactive": "Nepíše: kdo vytvořil jeho adresy URL, sem už psát nemůže. Obnov adresy URL, aby zase fungoval."
   }
 }

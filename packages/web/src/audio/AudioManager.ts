@@ -2,6 +2,24 @@ import { RnnoiseWorkletNode, loadRnnoise } from '@sapphi-red/web-noise-suppresso
 import rnnoiseWorkletPath from '@sapphi-red/web-noise-suppressor/rnnoiseWorklet.js?url';
 import rnnoiseWasmPath from '@sapphi-red/web-noise-suppressor/rnnoise.wasm?url';
 import rnnoiseWasmSimdPath from '@sapphi-red/web-noise-suppressor/rnnoise_simd.wasm?url';
+import voiceGateWorkletPath from './voiceGate.worklet.ts?worker&url';
+import {
+  resolveVoiceGateConfig,
+  VOICE_GATE_DEFAULT_THRESHOLD_DB,
+  VOICE_GATE_PROCESSOR_NAME,
+  VOICE_LEVEL_FLOOR_DB,
+  type VoiceGateConfig,
+  type VoiceGateConfigMessage,
+  type VoiceGateReport,
+} from './voiceGate';
+
+/** Live level of the local microphone, as measured by the voice gate. */
+export interface VoiceLevel {
+  /** Loudest level over the last report interval, in dBFS. */
+  levelDb: number;
+  /** Whether voice is detected (the gate is open, or would be). */
+  active: boolean;
+}
 
 const IDLE_SUSPEND_MS = 1_500;
 const RESUME_TIMEOUT_MS = 1_000;
@@ -54,6 +72,19 @@ export class AudioManager {
   private resuming: Promise<void> | null = null;
   private interruptedInVoice = false;
   private releasePendingInput: (() => void) | null = null;
+
+  // Voice gate (voiceGate.worklet.ts): sits between inputGain and
+  // inputDestination once loaded. Until then, and if loading fails, inputGain
+  // feeds inputDestination directly and `getVoiceLevel()` returns null.
+  private voiceGateNode: AudioWorkletNode | null = null;
+  private voiceGateLoading: Promise<void> | null = null;
+  private voiceGateConfig: VoiceGateConfig = resolveVoiceGateConfig({
+    enabled: false,
+    thresholdDb: VOICE_GATE_DEFAULT_THRESHOLD_DB,
+    pushToTalk: false,
+  });
+  private voiceLevel: VoiceLevel = { levelDb: VOICE_LEVEL_FLOOR_DB, active: false };
+  private voiceLevelListeners: Set<(level: VoiceLevel) => void> = new Set();
 
   // Cached `getUserMedia` denial. After a NotAllowedError, subsequent
   // `setInputDevice` calls (e.g. `useLiveKit.syncMic` racing the user's
@@ -117,13 +148,20 @@ export class AudioManager {
     this.inputGain.gain.setValueAtTime(this.desiredInputVolume / 100, this.ctx.currentTime);
     this.syncVoiceKeepAlive();
 
+    this.loadVoiceGate();
+
     this.ctx.onstatechange = () => {
       console.log(`[AudioManager] Context state: ${this.ctx?.state}`);
       if (this.ctx?.state === 'running') {
         this.cancelVoiceResume();
         this.notifyResumed();
         this.scheduleIdleSuspend();
-      } else if (String(this.ctx?.state) === 'interrupted' && this.hasVoiceSession()) {
+        return;
+      }
+      // A stopped context stops the gate's reports; drop the last one so
+      // nothing keeps reading "speaking" from it.
+      this.publishVoiceLevel({ levelDb: VOICE_LEVEL_FLOOR_DB, active: false });
+      if (String(this.ctx?.state) === 'interrupted' && this.hasVoiceSession()) {
         this.interruptedInVoice = true;
       } else if (this.ctx?.state === 'suspended') {
         this.scheduleVoiceResume();
@@ -415,11 +453,48 @@ export class AudioManager {
     return job;
   }
 
-  private async _setInputDeviceImpl(deviceId: string, generation: number): Promise<MediaStream | null> {
+  /**
+   * Moves a live capture of the default microphone to the device the OS uses
+   * by default now. `setInputDevice('default')` cannot: it keeps a stream that
+   * is already live. Does nothing when the capture already is on that device,
+   * so a devicechange that touched something else causes no gap.
+   *
+   * The current stream runs until the new one is open, and stays if that
+   * fails. The published track is a clone of the graph's output, so it carries
+   * the new device without a republish.
+   */
+  async reacquireDefaultInput(systemDefault: Pick<MediaDeviceInfo, 'groupId' | 'label'>): Promise<void> {
+    const generation = this.inputReleaseGeneration;
+    const job = this.inputSwitchChain.then(async () => {
+      const [track] = this.currentStream?.active ? this.currentStream.getTracks() : [];
+      if (generation !== this.inputReleaseGeneration || this.currentInputDeviceId !== 'default' || !track) return null;
+      if (track.label === systemDefault.label && track.getSettings().groupId === systemDefault.groupId) return null;
+      return this._setInputDeviceImpl('default', generation, true);
+    });
+    this.inputSwitchChain = job.catch(() => null);
+    await job;
+  }
+
+  private stopCurrentStream(): void {
+    if (!this.currentStream) return;
+    // Detach our `onended` handlers BEFORE stopping. `.stop()` synchronously
+    // queues an `ended` event on each track; by clearing the listener first
+    // we guarantee the deliberate-replace path never notifies subscribers,
+    // regardless of microtask/task ordering.
+    const oldTracks = this.currentStream.getTracks();
+    oldTracks.forEach(t => { t.onended = null; });
+    oldTracks.forEach(t => t.stop());
+    // Drop the reference immediately so any stray handler that survived
+    // (e.g. attached by external code) sees `currentStream` no longer
+    // pointing to the old stream and bails out via the identity check.
+    this.currentStream = null;
+  }
+
+  private async _setInputDeviceImpl(deviceId: string, generation: number, replaceLive = false): Promise<MediaStream | null> {
     if (!this.isInitialized) this.initContext();
 
     // Skip if already set and stream is active
-    if (this.currentInputDeviceId === deviceId && this.currentStream?.active) {
+    if (!replaceLive && this.currentInputDeviceId === deviceId && this.currentStream?.active) {
       return this.currentStream;
     }
 
@@ -432,19 +507,7 @@ export class AudioManager {
     const release = this.acquirePlayback();
     this.releasePendingInput = release;
     try {
-      if (this.currentStream) {
-        // Detach our `onended` handlers BEFORE stopping. `.stop()` synchronously
-        // queues an `ended` event on each track; by clearing the listener first
-        // we guarantee the deliberate-replace path never notifies subscribers,
-        // regardless of microtask/task ordering.
-        const oldTracks = this.currentStream.getTracks();
-        oldTracks.forEach(t => { t.onended = null; });
-        oldTracks.forEach(t => t.stop());
-        // Drop the reference immediately so any stray handler that survived
-        // (e.g. attached by external code) sees `currentStream` no longer
-        // pointing to the old stream and bails out via the identity check.
-        this.currentStream = null;
-      }
+      if (!replaceLive) this.stopCurrentStream();
 
       // Chrome AEC stays on during screen share — headphone users unaffected,
       // speaker users get proper echo cancellation.
@@ -481,9 +544,10 @@ export class AudioManager {
       // the explicit `requestMicPermission` retry path, but also covers
       // OS-level grants between calls.)
       this.inputDenialError = null;
+      this.stopCurrentStream();
       this.currentStream = newStream;
       this.currentInputDeviceId = deviceId;
-      this.streamGeneration++;
+      if (!replaceLive) this.streamGeneration++;
 
       // Attach upstream-loss detection to every track in the new stream. If the
       // OS / hardware ends a track (unplug, revoke, audio-service crash), the
@@ -733,6 +797,80 @@ export class AudioManager {
   getAnalyserNode(): AnalyserNode {
     if (!this.isInitialized) this.initContext();
     return this.analyser!;
+  }
+
+  /**
+   * Loads the voice-gate worklet and splices it between `inputGain` and
+   * `inputDestination`. Called once from `initContext`; failures leave the
+   * direct wiring in place (no gate, `getVoiceLevel()` stays null).
+   *
+   * The published mic track is a clone of `inputDestination`'s track, so
+   * rewiring upstream of the destination needs no republish.
+   */
+  private loadVoiceGate(): void {
+    if (this.voiceGateLoading || !this.ctx) return;
+    const ctx = this.ctx;
+    this.voiceGateLoading = (async () => {
+      try {
+        await ctx.audioWorklet.addModule(voiceGateWorkletPath);
+        if (this.ctx !== ctx || !this.inputGain || !this.inputDestination) return;
+        const node = new AudioWorkletNode(ctx, VOICE_GATE_PROCESSOR_NAME, {
+          numberOfInputs: 1,
+          numberOfOutputs: 1,
+          processorOptions: { config: this.voiceGateConfig },
+        });
+        node.port.onmessage = (event: MessageEvent<VoiceGateReport>) => {
+          if (event.data?.type !== 'level') return;
+          this.publishVoiceLevel({ levelDb: event.data.levelDb, active: event.data.active });
+        };
+        // Disconnect then connect in the same task: the audio thread picks up
+        // both changes together, so no quantum carries the signal twice.
+        this.inputGain.disconnect(this.inputDestination);
+        this.inputGain.connect(node);
+        node.connect(this.inputDestination);
+        this.voiceGateNode = node;
+        console.log('[AudioManager] Voice gate loaded');
+      } catch (err) {
+        console.error('[AudioManager] Failed to load voice gate worklet:', err);
+      }
+    })();
+  }
+
+  private publishVoiceLevel(level: VoiceLevel): void {
+    this.voiceLevel = level;
+    const snapshot = Array.from(this.voiceLevelListeners);
+    for (const cb of snapshot) {
+      try { cb(level); } catch (err) {
+        console.error('[AudioManager] voice level listener threw:', err);
+      }
+    }
+  }
+
+  /**
+   * Updates the voice gate's threshold and gating. Kept when the worklet is
+   * not loaded yet and handed over as its initial configuration.
+   */
+  setVoiceGate(config: VoiceGateConfig): void {
+    this.voiceGateConfig = { ...config };
+    if (this.voiceGateNode) {
+      const message: VoiceGateConfigMessage = { type: 'config', config: this.voiceGateConfig };
+      this.voiceGateNode.port.postMessage(message);
+    }
+  }
+
+  /**
+   * Latest level and voice activity of the local mic (after input volume and
+   * noise suppression, before the gate), or null while the gate worklet is not
+   * running.
+   */
+  getVoiceLevel(): VoiceLevel | null {
+    return this.voiceGateNode ? this.voiceLevel : null;
+  }
+
+  /** Subscribes to level reports (about 30 per second). Returns an unsubscribe. */
+  onVoiceLevel(cb: (level: VoiceLevel) => void): () => void {
+    this.voiceLevelListeners.add(cb);
+    return () => { this.voiceLevelListeners.delete(cb); };
   }
 
   /**

@@ -3,7 +3,7 @@ import { eq, and, inArray } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { generateSnowflake } from '../utils/snowflake.js';
-import { isMember, hasPermission, getChannelSpaceId, PermissionBits, computePermissions, isAfkVoiceChannel } from '../utils/permissions.js';
+import { isMember, hasPermission, getChannelSpaceId, PermissionBits, computePermissions, computeChannelViewers, isAfkVoiceChannel } from '../utils/permissions.js';
 import {
   permissionsToString,
   stringToPermissions,
@@ -12,6 +12,8 @@ import {
   isHiddenFromEveryone,
   idsHiddenFromEveryone,
   overrideVersion,
+  overrideSetVersion,
+  targetsDifferingFromCategory,
   type HeldBitsRefusal,
   type OverrideBits,
 } from '@veyvox/shared/src/permissions.js';
@@ -27,7 +29,8 @@ import {
 } from '@veyvox/shared/src/constants.js';
 import { connectionManager } from '../ws/handler.js';
 import { checkVoicePermissions } from '../ws/events.js';
-import { deleteAttachmentFiles } from '../utils/fileCleanup.js';
+import { deleteAttachmentFiles, deleteUnreferencedUploadFiles } from '../utils/fileCleanup.js';
+import { webhookAvatarFiles } from '../utils/webhooks.js';
 import { sendError } from '../utils/httpErrors.js';
 import { checkChannelTopic } from '../utils/channelTopic.js';
 import { canActOnMemberInSpace, canManageRoleInSpace } from '../utils/roleHierarchy.js';
@@ -37,6 +40,7 @@ import type {
   UpdateChannelRequest,
   Channel,
   ChannelCategory,
+  ChannelViewersResponse,
 } from '@veyvox/shared';
 
 function rowToChannel(row: typeof schema.channels.$inferSelect): Channel {
@@ -233,6 +237,30 @@ function parseExpectedVersion(value: unknown): { expected: string | undefined } 
  */
 function isStaleOverrideWrite(stored: { allow: string; deny: string } | undefined, expected: string | undefined): boolean {
   return expected !== undefined && overrideVersion(stored) !== expected;
+}
+
+/**
+ * Why `actorId` may not drop a channel's own overrides so it follows its
+ * category again, or null when they may. Each row that says something the
+ * category's does not is checked as the override `DELETE` checks it: role
+ * hierarchy first, then the held-bits rule. A row that repeats the category's
+ * is not checked, as dropping it changes no one's permissions.
+ */
+function categorySyncRefusal(
+  actorId: string,
+  spaceId: string,
+  channelRows: readonly (typeof schema.channelOverrides.$inferSelect)[],
+  categoryRows: readonly (typeof schema.categoryOverrides.$inferSelect)[],
+): { status: 400 | 403; code: 'role_not_in_space' | 'role_hierarchy' | HeldBitsRefusal } | null {
+  const differing = new Set(targetsDifferingFromCategory(channelRows, categoryRows));
+  for (const row of channelRows) {
+    if (!differing.has(`${row.targetType}:${row.targetId}`)) continue;
+    const targetRefusal = overrideTargetRefusal(actorId, spaceId, row.targetType, row.targetId, 'delete');
+    if (targetRefusal) return targetRefusal;
+    const heldRefusal = overrideWriteRefusal(actorId, spaceId, row, null);
+    if (heldRefusal) return { status: 403, code: heldRefusal };
+  }
+  return null;
 }
 
 export async function channelRoutes(app: FastifyInstance): Promise<void> {
@@ -529,6 +557,8 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
         .from(schema.attachments).where(inArray(schema.attachments.messageId, channelMsgIds)).all();
     }
 
+    const webhookAvatars = webhookAvatarFiles([id]);
+
     // Clean up read_states (no FK, rows would be orphaned)
     db.delete(schema.readStates).where(eq(schema.readStates.channelId, id)).run();
 
@@ -538,6 +568,7 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
 
     // Delete attachment files from disk
     deleteAttachmentFiles(attachmentRows);
+    deleteUnreferencedUploadFiles(webhookAvatars);
 
     // Broadcast channel_deleted only to users who could see the channel
     const deleteEvent = { type: 'channel_deleted' as const, channelId: id, spaceId };
@@ -549,6 +580,28 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // ─── Channel Override Endpoints ───────────────────────────────────────────
+
+  // GET /api/channels/:id/viewers - The members listed in the channel's member
+  // list (permissions.md, "Channel viewers"). Only for a member who can see
+  // the channel: the list says who else can, which nobody outside needs.
+  app.get<{ Params: { id: string } }>('/api/channels/:id/viewers', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const { id } = request.params;
+    const spaceId = getChannelSpaceId(id);
+    if (!spaceId) {
+      return sendError(reply, 404, 'channel_not_found');
+    }
+    if (!hasPermission(request.userId, spaceId, PermissionBits.VIEW_CHANNEL, id)) {
+      return sendError(reply, 403, 'missing_permission', { permission: 'VIEW_CHANNEL' });
+    }
+    const userIds = computeChannelViewers(id);
+    if (!userIds) {
+      return sendError(reply, 404, 'channel_not_found');
+    }
+    const body: ChannelViewersResponse = { channelId: id, userIds };
+    return reply.code(200).send(body);
+  });
 
   // GET /api/channels/:id/overrides - List channel permission overrides
   app.get<{ Params: { id: string } }>('/api/channels/:id/overrides', {
@@ -672,6 +725,59 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       success: true,
       version: overrideVersion({ allow: permissionsToString(bits.allow), deny: permissionsToString(bits.deny) }),
     });
+  });
+
+  // POST /api/channels/:id/overrides/sync - Drop a channel's own overrides so it follows its category
+  app.post<{ Params: { id: string }; Body: { version?: unknown } | undefined }>('/api/channels/:id/overrides/sync', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const { id } = request.params;
+    const version = request.body?.version;
+    const db = getDb();
+
+    if (typeof version !== 'string' || version.length === 0) {
+      return sendError(reply, 400, 'validation_failed');
+    }
+
+    const channel = db.select().from(schema.channels).where(eq(schema.channels.id, id)).get();
+    if (!channel) {
+      return sendError(reply, 404, 'channel_not_found');
+    }
+
+    // The same rule as the override reads and writes (utils/permissionDataView.ts).
+    if (!viewerReadsPermissionData(computePermissions(request.userId, channel.spaceId))) {
+      return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_ROLES' });
+    }
+
+    if (!channel.categoryId) {
+      return sendError(reply, 400, 'channel_not_in_category');
+    }
+
+    const channelRows = db.select().from(schema.channelOverrides)
+      .where(eq(schema.channelOverrides.channelId, id))
+      .all();
+    // Concurrent edits: the sync drops the overrides the editor saw, never an
+    // edit made since (permissions.md, "Concurrent edits").
+    if (overrideSetVersion(channelRows) !== version) {
+      return sendError(reply, 409, 'overrides_conflict');
+    }
+
+    const categoryRows = db.select().from(schema.categoryOverrides)
+      .where(eq(schema.categoryOverrides.categoryId, channel.categoryId))
+      .all();
+    const refusal = categorySyncRefusal(request.userId, channel.spaceId, channelRows, categoryRows);
+    if (refusal) {
+      return sendError(reply, refusal.status, refusal.code);
+    }
+
+    // The checks above and the delete run with no await between them on the
+    // synchronous driver.
+    db.delete(schema.channelOverrides).where(eq(schema.channelOverrides.channelId, id)).run();
+
+    broadcastOverrideChange(channel.spaceId, id);
+    checkVoicePermissions(channel.spaceId);
+
+    return reply.code(200).send({ success: true, version: overrideSetVersion([]) });
   });
 
   // DELETE /api/channels/:id/overrides/:targetType/:targetId - Remove a channel override

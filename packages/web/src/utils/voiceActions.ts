@@ -73,6 +73,19 @@ export function getSpaceEnforcementState(): { isSpaceMuted: boolean; isSpaceDeaf
 }
 
 /**
+ * Whether the microphone must be silent right now, for whatever reason: the
+ * user's own mute or deafen, a refused microphone, or a restriction of the
+ * space (moderator mute or deafen, a missing SPEAK permission, the AFK
+ * channel). Reads the stores, so it holds across an await.
+ */
+export function isMicEffectivelyMuted(): boolean {
+  const { isMuted, isDeafened, micPermissionDenied } = useVoiceStore.getState();
+  if (isMuted || isDeafened || micPermissionDenied) return true;
+  const { isSpaceMuted, isSpaceDeafened } = getSpaceEnforcementState();
+  return isSpaceMuted || isSpaceDeafened;
+}
+
+/**
  * Toggle mute from a control that does not track the space restrictions
  * itself (the mobile call screens, the keybinds): the same path as the
  * desktop control bar, broadcast included.
@@ -284,13 +297,39 @@ export function cancelOutgoingDmCall(dmChannelId: string): boolean {
 /**
  * Connect again to the voice the client kept after LiveKit gave up
  * reconnecting: the DM call, or the voice channel. The Retry action of the
- * sidebar and the mobile mini bar.
+ * sidebar and the mobile mini bar. When it fails the call stays selected, so
+ * Retry stays too.
  */
 export function reconnectVoice(): void {
   const { connectFn, activeDmCall, currentVoiceChannelId } = useVoiceStore.getState();
   if (!connectFn) return;
-  if (activeDmCall) void connectFn(activeDmCall.dmChannelId, true);
-  else if (currentVoiceChannelId) void connectFn(currentVoiceChannelId, false);
+  if (activeDmCall) void connectFn(activeDmCall.dmChannelId, true, { keepIntent: true });
+  else if (currentVoiceChannelId) void connectFn(currentVoiceChannelId, false, { keepIntent: true });
+}
+
+/**
+ * Take one stream tile fullscreen, or bring it back out.
+ *
+ * Reuses the voice fullscreen the control bar toggles: the tile is focused
+ * and `voiceFullscreen` is set, and MainContent's effect enters the browser
+ * Fullscreen API on the voice container. When that tile is already the
+ * focused one in fullscreen, fullscreen is left and the focus is kept, so
+ * the viewer lands back on the same stream in the docked layout.
+ *
+ * `tileKey` is the grid tile key (`${identity}:stream`), the same value
+ * `focusedParticipantId` holds.
+ */
+export function toggleStreamFullscreen(tileKey: string): void {
+  const { voiceFullscreen, setVoiceFullscreen } = useUIStore.getState();
+  const { focusedParticipantId, setFocusedParticipant } = useVoiceStore.getState();
+
+  if (voiceFullscreen && focusedParticipantId === tileKey) {
+    setVoiceFullscreen(false);
+    return;
+  }
+
+  setFocusedParticipant(tileKey);
+  setVoiceFullscreen(true);
 }
 
 /**

@@ -355,7 +355,25 @@
     "unheldLocked": "Puoi attivare o disattivare solo i permessi che possiedi. Gli altri sono bloccati.",
     "unheldPermission": "Non possiedi questo permesso",
     "copyUnheld": "Questo ruolo ha permessi che non possiedi, quindi non puoi copiarlo.",
-    "copyDeleteUnheld": "Questo ruolo ha permessi che non possiedi, quindi non puoi copiarlo né eliminarlo."
+    "copyDeleteUnheld": "Questo ruolo ha permessi che non possiedi, quindi non puoi copiarlo né eliminarlo.",
+    "hoisted": "Mostra separatamente i membri con questo ruolo nell'elenco membri",
+    "hoistedHint": "I membri compaiono sotto il loro ruolo più alto mostrato separatamente, o con tutti gli utenti online.",
+    "mentionable": "Consenti a chiunque di @menzionare questo ruolo",
+    "mentionableHint": "Senza questa opzione possono menzionarlo solo i membri con “{{permission}}”.",
+    "owner": {
+      "entryHint": "Ha tutti i permessi. Scegli come viene mostrato il proprietario.",
+      "title": "Visualizzazione del proprietario",
+      "ownerOnly": "Solo il proprietario può cambiare come viene mostrato.",
+      "rolesNote": "Il proprietario ha tutti i permessi. I ruoli assegnati al proprietario cambiano solo come viene mostrato.",
+      "colorLabel": "Colore del nome",
+      "colorDefault": "Predefinito",
+      "display": "Visualizzazione",
+      "hoisted": "Mostra il proprietario in un gruppo a parte in cima all'elenco membri",
+      "colorOverrides": "Usa questo colore anche quando il proprietario ha dei ruoli",
+      "crown": "Mostra una corona accanto al nome del proprietario nell'elenco membri",
+      "mentionable": "Consenti a chiunque di @menzionare il proprietario",
+      "saved": "Visualizzazione del proprietario salvata"
+    }
   },
   "memberRoles": {
     "title": "Modifica ruoli per {{name}}",
@@ -389,7 +407,8 @@
       "moveMembers": "Sposta membri",
       "stream": "Trasmetti",
       "disconnectMembers": "Disconnetti membri",
-      "mentionEveryone": "Menziona @everyone, @here e i ruoli"
+      "mentionEveryone": "Menziona @everyone, @here e i ruoli",
+      "manageWebhooks": "Gestisci webhook"
     },
     "tristate": {
       "deny": "Nega",
@@ -420,7 +439,17 @@
     "removeUnheldShort": "Solo chi possiede questi permessi può rimuoverla",
     "aboveYouRole": "Questo ruolo è pari o superiore al tuo ruolo più alto. Puoi vedere la sua deroga ma non modificarla né rimuoverla.",
     "aboveYouMember": "Questo membro è pari o superiore a te. Puoi vedere la sua deroga ma non modificarla né rimuoverla.",
-    "aboveYouShort": "Pari o superiore al tuo ruolo più alto"
+    "aboveYouShort": "Pari o superiore al tuo ruolo più alto",
+    "categorySync": {
+      "synced": "Sincronizzato con <strong>{{name}}</strong>: questo canale segue i permessi della categoria.",
+      "notSynced": "Non sincronizzato con <strong>{{name}}</strong>: questo canale ha permessi propri.",
+      "syncNow": "Sincronizza ora",
+      "syncing": "Sincronizzazione…",
+      "saveFirst": "Prima salva o annulla le modifiche.",
+      "confirmTitle": "Sincronizzare con {{name}}?",
+      "confirmDescription": "I permessi propri di questo canale verranno rimossi e tornerà a seguire <strong>{{name}}</strong>. Le persone ammesse dalla categoria potrebbero vedere il canale.",
+      "confirm": "Sincronizza"
+    }
   },
   "sidebar": {
     "directMessages": "Messaggi diretti",
@@ -443,7 +472,8 @@
       "created": "Cartella creata",
       "moved": "Spostato nella cartella",
       "removed": "Rimosso dalla cartella",
-      "ungrouped": "Cartella separata"
+      "ungrouped": "Cartella separata",
+      "voiceActive": "Ci sono persone in vocale in questa cartella"
     },
     "space": {
       "inviteCopied": "Link d’invito copiato negli appunti",
@@ -459,10 +489,15 @@
       },
       "left": "Uscita dallo spazio effettuata",
       "leaveFailed": "Impossibile uscire dallo spazio",
-      "unreadMessages_one": "{{count}} messaggio non letto",
-      "unreadMessages_many": "{{count}} messaggi non letti",
-      "unreadMessages_other": "{{count}} messaggi non letti",
-      "unreadMessagesOver99": "Più di 99 messaggi non letti"
+      "voiceActive": "Ci sono persone in vocale",
+      "voiceHeading_one": "In vocale — {{count}}",
+      "voiceHeading_many": "In vocale — {{count}}",
+      "voiceHeading_other": "In vocale — {{count}}",
+      "voiceMore_one": "{{count}} altra persona in vocale",
+      "voiceMore_many": "Altre {{count}} persone in vocale",
+      "voiceMore_other": "Altre {{count}} persone in vocale",
+      "voiceLoading": "Caricamento…",
+      "unreadMentions": "Menzioni non lette: {{n}}"
     },
     "dmList": {
       "newDm": "Nuovo messaggio diretto",
@@ -496,7 +531,12 @@
     "dmUnreadMessages_one": "{{count}} messaggio diretto non letto",
     "dmUnreadMessages_many": "{{count}} messaggi diretti non letti",
     "dmUnreadMessages_other": "{{count}} messaggi diretti non letti",
-    "dmUnreadMessagesOver99": "Più di 99 messaggi diretti non letti"
+    "dmUnreadMessagesOver99": "Più di 99 messaggi diretti non letti",
+    "friendRequests": "Richieste di amicizia: {{n}}",
+    "keptDms": {
+      "keep": "Tieni nella barra laterale",
+      "remove": "Rimuovi dalla barra laterale"
+    }
   },
   "channels": {
     "resizeHandle": "Ridimensiona elenco canali",
@@ -641,5 +681,18 @@
     "empty": "Questo spazio non ha ancora un album di adesivi.",
     "create": "Crea album dello spazio",
     "add": "Aggiungi adesivo"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "Permetti ad altre app di scrivere in questo canale. Ogni webhook ha un URL privato che accetta dati nel formato di Discord e di Slack.",
+    "name": "Nome del webhook",
+    "create": "Crea webhook",
+    "secret": "Copia subito gli URL. Vengono mostrati una sola volta e chiunque ne possieda uno può scrivere qui.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Reimposta gli URL",
+    "remove": "Elimina webhook",
+    "revoke": "Gli URL attuali di {{name}} smetteranno subito di funzionare. I messaggi già inviati restano.",
+    "inactive": "Non scrive: chi ha creato i suoi URL non può più scrivere qui. Reimposta gli URL per usarlo di nuovo."
   }
 }

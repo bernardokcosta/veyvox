@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera ikke tilgængeligt",
     "cameraPermissionRevoked": "Kameratilladelse tilbagekaldt",
     "cameraDisconnected": "Kamera frakoblet",
-    "joinedOtherSession": "Stemme frakoblet — kom med fra en anden session"
+    "joinedOtherSession": "Stemme frakoblet — kom med fra en anden session",
+    "outputDisconnectedDefault": "Højttaler frakoblet — skiftet til systemstandard"
   },
   "juno": {
     "pizza": {
@@ -363,7 +364,9 @@
       "encoderImplementation": "Koderimplementation",
       "qpDelta": "QP-sumdelta",
       "nackDelta": "NACK-delta",
-      "pliDelta": "PLI-delta"
+      "pliDelta": "PLI-delta",
+      "acceleration": "Acceleration",
+      "encodeTime": "Kodningstid pr. billede"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -372,7 +375,25 @@
       "screenAudio": "Skærmlyd",
       "unknown": "Ukendt"
     },
-    "remoteParticipant": "Ekstern"
+    "remoteParticipant": "Ekstern",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Ukendt"
+    },
+    "limitation": {
+      "cpu": "Begrænset af CPU",
+      "bandwidth": "Begrænset af båndbredde",
+      "other": "Kvalitet begrænset"
+    },
+    "recorder": {
+      "title": "Optagelse af statistik",
+      "hint": "Optager kvaliteten af skærmdelinger i op til en time, også når dette panel er lukket. Ingen navne eller adresser gemmes.",
+      "start": "Start optagelse",
+      "stop": "Stop ({{time}})",
+      "copy": "Kopiér JSON",
+      "copyFailed": "Optagelsen kunne ikke kopieres"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -488,7 +509,14 @@
     "watch": "Se stream",
     "watchShort": "Se",
     "mute": "Mute stream",
-    "isStreaming": "{{name}} streamer"
+    "isStreaming": "{{name}} streamer",
+    "watchersLabel_one": "{{count}} person ser din stream",
+    "watchersLabel_other": "{{count}} personer ser din stream",
+    "watchersHeading_one": "Seere — {{count}}",
+    "watchersHeading_other": "Seere — {{count}}",
+    "watchersTitle": "Hvem der ser med",
+    "watchersEmpty": "Ingen ser med endnu",
+    "audioOnly": "Kun lyd: video er slået fra"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Streamerens netværk er ustabilt",
@@ -616,5 +644,31 @@
   },
   "callOngoing": "Opkald i gang",
   "rejoinCall": "Tilbage til opkaldet",
-  "callWaiting": "Venter på den anden · slutter om {{remaining}}"
+  "callWaiting": "Venter på den anden · slutter om {{remaining}}",
+  "ownView": {
+    "title": "Min visning",
+    "localOnly": "Kun du ser denne ændring. Andre kan stadig se dig.",
+    "hideTile": "Skjul mit felt",
+    "hideScreen": "Skjul feltet med min skærmdeling",
+    "remember": "Husk til næste gang",
+    "notSharing": "Du deler ikke din skærm"
+  },
+  "layout": {
+    "title": "Opkaldslayout",
+    "grid": "Gitter",
+    "stage": "Scene",
+    "stageSide": "Scene, stribe til højre",
+    "moveToStage": "Vis stort",
+    "moveToStrip": "Flyt til striben",
+    "emptyStage": "Træk et felt hertil for at vise det stort",
+    "backToStage": "Tilbage til scenevisning",
+    "returnToStageHint": "Klik for at vende tilbage til scenevisning"
+  },
+  "joinConfirm": {
+    "title": "Deltag i {{channel}}?",
+    "description": "Du får forbindelse til denne talekanal.",
+    "leaveCurrentChannel": "Du forlader din nuværende talekanal og får forbindelse til denne.",
+    "leaveCall": "Du forlader dit nuværende opkald og får forbindelse til denne talekanal.",
+    "confirm": "Deltag"
+  }
 }

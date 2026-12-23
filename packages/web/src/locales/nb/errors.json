@@ -207,7 +207,7 @@
   "layout_arrays_required": "Oppsettet må inneholde både kanaler og kategorier.",
   "message_empty": "En melding trenger tekst eller et vedlegg.",
   "pin_not_found": "Den meldingen er ikke festet",
-  "pin_limit_reached": "Denne kanalen har allerede {{max}} festede meldinger",
+  "pin_limit_reached": "Det er allerede {{max}} festede meldinger her",
   "message_edit_not_author": "Du kan bare redigere dine egne meldinger.",
   "message_delete_forbidden": "Du kan ikke slette denne meldingen.",
   "poke_target_no_access": "Det medlemmet kan ikke se denne kanalen, så det kan ikke dultes her.",
@@ -262,5 +262,13 @@
   "game_already_installed": "Det spillet er allerede installert.",
   "game_room_not_found": "Det spillrommet finnes ikke lenger.",
   "game_voice_required": "Koble til denne talekanalen før du blir med i et spill.",
-  "game_update_failed": "Spillet kunne ikke oppdateres. Prøv igjen."
+  "game_update_failed": "Spillet kunne ikke oppdateres. Prøv igjen.",
+  "channel_not_in_category": "Denne kanalen er ikke i noen kategori.",
+  "everyone_role_not_mentionable": "Rollen @everyone nevnes med @everyone og kan ikke gjøres nevnbar.",
+  "everyone_role_not_hoistable": "Rollen @everyone omfatter alle medlemmer og kan ikke vises som en egen gruppe.",
+  "space_owner_display_invalid": "Disse innstillingene for eiervisning er ugyldige: hver bryter er på eller av, og fargen er en #rrggbb-verdi.",
+  "game_crashed": "Spillet stoppet uventet. Start et nytt om et øyeblikk.",
+  "game_manifest_changed": "Spillet ble endret mens du så på det. Sjekk det på nytt.",
+  "webhook_limit_reached": "En kanal kan ha høyst {{max}} webhooks.",
+  "push_disabled": "Push-varsler er slått av på denne serveren."
 }

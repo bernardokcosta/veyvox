@@ -71,7 +71,11 @@
     "editRoles": "Edit Roles",
     "viewFull": "View Full Profile",
     "addFriend": "Add Friend",
-    "playingNow": "Playing now"
+    "playingNow": "Playing now",
+    "status": {
+      "change": "Change status",
+      "changeFailed": "Could not change your status: {{reason}}"
+    }
   },
   "activity": {
     "title": "Active Now",
@@ -97,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Open Track"
+  },
+  "notification": {
+    "requestTitle": "Friend request",
+    "requestBody": "{{name}} wants to be your friend"
   }
 }

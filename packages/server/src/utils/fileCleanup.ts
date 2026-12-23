@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { and, eq, isNull, isNotNull } from 'drizzle-orm';
+import { and, eq, isNull, isNotNull, notLike } from 'drizzle-orm';
 import { config } from '../config.js';
 import { getDb, schema } from '../db/index.js';
 import { thumbFilename } from './thumbnail.js';
@@ -11,6 +11,22 @@ export function isOwnLooseUpload(filename: string, userId: string): boolean {
     eq(schema.attachments.filename, filename), eq(schema.attachments.uploaderId, userId),
     isNull(schema.attachments.messageId), isNull(schema.attachments.dmMessageId),
   )).get() !== undefined;
+}
+
+/**
+ * The upload a bot or webhook avatar names, as a bare filename, or null when
+ * `userId` may not use it. Only a bare filename (or its `/api/uploads/` path)
+ * in the upload directory: anything path-shaped is refused rather than cut down
+ * to its last part. It must be the user's own upload that no message or profile
+ * holds, or the `current` avatar: any other file on disk belongs to someone
+ * else, and taking it would let a later change of avatar delete it.
+ */
+export function resolveAvatarUpload(value: string, userId: string, current: string | null): string | null {
+  const sent = value.startsWith('/api/uploads/') ? value.slice('/api/uploads/'.length) : value;
+  const bare = path.basename(sent);
+  if (bare !== sent || !isSafeUploadFilename(bare) || !fs.existsSync(path.join(config.uploadDir, bare))) return null;
+  if (bare !== current && (!isOwnLooseUpload(bare, userId) || getProfileReferencedFilenames().has(bare))) return null;
+  return bare;
 }
 
 /**
@@ -52,6 +68,10 @@ export function getProfileReferencedFilenames(): Set<string> {
     ...db.select({ file: schema.dmChannels.icon }).from(schema.dmChannels)
       .where(and(isNotNull(schema.dmChannels.icon), isNull(schema.dmChannels.deletedAt))).all()
       .filter(row => !row.file?.startsWith('http')),
+    ...db.select({ file: schema.webhooks.avatar }).from(schema.webhooks).where(isNotNull(schema.webhooks.avatar)).all(),
+    // Old messages keep the avatar their webhook had; an http(s) one is not a file here.
+    ...db.selectDistinct({ file: schema.webhookMessages.avatar }).from(schema.webhookMessages)
+      .where(notLike(schema.webhookMessages.avatar, 'http%')).all(),
   ];
   // Conservative basename retention also protects historical prefixed references.
   return new Set(rows.filter(row => row.file).map(row => path.basename(row.file!)));

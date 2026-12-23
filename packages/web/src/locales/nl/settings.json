@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "De niveaumeter wordt actief zodra je een spraakkanaal joint."
+      },
+      "gate": {
+        "label": "Spraakactivering",
+        "description": "Verstuur je stem alleen als die luider is dan de drempel. Sleep de markering op de meter om die in te stellen.",
+        "thresholdLabel": "Drempel voor spraakactivering"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Automatische gain",
         "description": "Past microfoonvolume automatisch aan. Kan voice ducking veroorzaken tijdens streams."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Spraakkanalen",
+      "enabled": {
+        "label": "Bevestigen voor deelname",
+        "description": "Eén klik op een spraakkanaal vraagt eerst om bevestiging. Dubbelklikken neemt meteen deel."
+      },
+      "clickDelay": {
+        "label": "Tijd voor dubbelklik",
+        "description": "Hoelang de eerste klik op een tweede wacht voordat er om bevestiging wordt gevraagd. Verhoog dit als je dubbelklikken de bevestiging opent."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video van anderen",
+      "normal": {
+        "label": "Normaal",
+        "description": "Camera's en de streams die je bekijkt."
+      },
+      "saver": {
+        "label": "Databesparing",
+        "description": "Camera's in lage kwaliteit. Streams die je bekijkt blijven scherp."
+      },
+      "audio": {
+        "label": "Alleen audio",
+        "description": "Geen video. Je hoort het gesprek en de streams die je bekijkt."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Instantie",
       "bots": "Bots",
       "developer": "Ontwikkelaar",
-      "stickers": "Stickers"
+      "stickers": "Stickers",
+      "android": "Android",
+      "notifications": "Meldingen"
     },
     "logOut": "Uitloggen",
     "backToMenu": "Terug naar instellingenmenu"
@@ -573,5 +606,17 @@
     "deletePackTitle": "\"{{name}}\" verwijderen?",
     "deletePackDescription": "Het album wordt verwijderd. Al verstuurde stickers blijven in de chat.",
     "deletePackSuccess": "Album verwijderd."
+  },
+  "notifications": {
+    "label": "Meldingen op dit apparaat",
+    "hint": "Privéberichten, vermeldingen, oproepen en vriendschapsverzoeken wanneer je niet naar Veyvox kijkt. Elke ruimte heeft eigen instellingen.",
+    "unsupported": "Deze browser kan geen meldingen tonen.",
+    "needsHttps": "Meldingen hebben een beveiligde verbinding (https) nodig.",
+    "homeScreen": "Zet Veyvox op een iPhone of iPad eerst op het beginscherm en open het daar.",
+    "blocked": "Geblokkeerd in je browser. Sta meldingen voor deze site toe in de instellingen.",
+    "active": "Ze komen ook binnen als Veyvox gesloten is.",
+    "disabled": "Alleen terwijl Veyvox open is: deze server heeft push uitgezet.",
+    "failed": "Alleen terwijl Veyvox open is: de pushdienst van je browser was niet bereikbaar.",
+    "privacy": "Als Veyvox gesloten is, komen ze versleuteld via de dienst van de maker van je browser. Die ziet wanneer er een komt, niet wat erin staat."
   }
 }

@@ -460,5 +460,35 @@
       "updates": "Uppdateringar",
       "users": "Användare"
     }
+  },
+  "games": {
+    "toggles": {
+      "enabled": "Tillgängligt på den här instansen",
+      "enabledAria": "{{name}} tillgängligt på den här instansen"
+    },
+    "status": {
+      "disabled": "Av"
+    },
+    "actions": {
+      "rollback": "Gå tillbaka till v{{version}}",
+      "rolledBackToast": "{{name}} är tillbaka på v{{version}}. Automatisk uppdatering är avstängd."
+    },
+    "install": {
+      "title": "Installera {{name}} v{{version}}?",
+      "asks": "Spelet ber om att få:",
+      "nothing": "Spelet ber inte om någon extra åtkomst.",
+      "signed": "Signerat. Senare uppdateringar måste komma från samma utgivare.",
+      "unsigned": "Spelet är inte signerat, så utgivaren kan inte verifieras."
+    },
+    "permissions": {
+      "voicePresence": "Se vilka som är i en röstkanal",
+      "profilesRead": "Läsa medlemmars namn och avatarer",
+      "rankingRead": "Läsa rankningen",
+      "rankingWrite": "Registrera resultat och dela ut XP"
+    },
+    "pending": {
+      "message": "Version {{version}} ber om mer åtkomst:",
+      "approve": "Godkänn och uppdatera"
+    }
   }
 }

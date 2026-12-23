@@ -144,6 +144,13 @@ name, emoji, filename, durationSeconds real, createdAt). See [soundboard.md](sou
 | avatarColor | text | | Hex color |
 | ownerId | text NOT NULL | | FK → users.id |
 | ownerTitle | text | | The owner title: the heading over the owner's group in the member list, set by the owner alone (migration `0030_space_owner_title`). Null shows the translated default ("Owner"). Stored as `normalizeOwnerTitle` returns it. Cleared when ownership is transferred. See [spaces.md](spaces.md), "Owner title". |
+| ownerHoisted | integer NOT NULL | 1 | Owner display: the owner is listed in their own group at the top of the member list; 0 lists them under their top role like anyone else. |
+| ownerColor | text | | Owner display: the owner's name colour, `#rrggbb` lowercase; null is the default rose. |
+| ownerColorOverride | integer NOT NULL | 0 | Owner display: 1 makes the owner's colour win over their top role's. |
+| ownerCrown | integer NOT NULL | 0 | Owner display: a crown beside the owner's name in the member list. |
+| ownerMentionable | integer NOT NULL | 0 | Owner display: any member may mention the owner group (`<@&owner>`). |
+
+The five owner display columns (migration `0059_broken_talkback`) are set by the owner alone and reset to their defaults on an ownership transfer, like `ownerTitle`. Served as `Space.ownerDisplay` (`utils/ownerDisplay.ts`). See [spaces.md](spaces.md), "Owner display".
 | inviteCode | text UNIQUE | | |
 | visibility | text | `'private'` | public/request/private |
 | description | text | | |
@@ -201,7 +208,7 @@ there is no account-reattachment merge path. See [juno.md](juno.md).
 
 Migration `0057_games_platform.sql` introduces the plugin-based games platform tables and migrates historical Juno progression data (see [games-platform.md](games-platform.md)):
 
-- `installed_games`: `id` text PK, `manifest_url` text UNIQUE NOT NULL, `name`, `version`, `description`, `author`, `license`, `homepage`, `min_players`, `max_players`, `icon_path`, `cover_path`, `capabilities_json`, `bundle_sha256`, `auto_update` (default 1), `enabled_by_default` (default 1), `status` (`installed | installing | error`), `last_error`, `manifest_etag`, `installed_at`, `updated_at`, `last_checked_at`.
+- `installed_games`: `id` text PK, `manifest_url` text UNIQUE NOT NULL, `name`, `version`, `description`, `author`, `license`, `homepage`, `min_players`, `max_players`, `icon_path`, `cover_path`, `capabilities_json`, `bundle_sha256`, `auto_update` (default 1), `enabled_by_default` (default 1), `status` (`installed | installing | error`), `last_error`, `manifest_etag`, `installed_at`, `updated_at`, `last_checked_at`. Migration `0060_large_kat_farrell` adds `disabled` (default 0, turned off for the whole instance), `previous_version` (kept on disk for a rollback), `approved_permissions_json` (null = the full set, for games installed before permissions existed), `pending_update_json` (`{version, permissions}` of an update that waits for approval) and `signing_key` (pinned Ed25519 public key); every existing row keeps working with the defaults.
 - `space_enabled_games`: PK (`space_id`, `game_id`), FKs to `spaces` and `installed_games` (both CASCADE), `enabled` integer, `updated_at`; index `idx_space_enabled_games_game` on `game_id`. Absent rows inherit `installed_games.enabled_by_default`.
 - `game_round_results`: PK (`game_id`, `round_id`), `space_id` FK/cascade, nullable `channel_id` FK/set-null, `finished_at`, `scoring_version`; index `idx_game_results_game_space` on (`game_id`, `space_id`).
 - `game_round_participants`: PK (`game_id`, `round_id`, `user_id`), composite FK to `game_round_results` (cascade), `user_id` FK/cascade, nullable `place` (`>= 1`), `team`, `score`, `xp` (`>= 0`), `outcome` (`completed | abandoned | unranked`); index `idx_game_participants_user` on `user_id`.
@@ -214,16 +221,57 @@ Migration `0057_games_platform.sql` introduces the plugin-based games platform t
 |--------|------|-------|
 | id | text PK | |
 | channelId | text NOT NULL | FK → channels.id CASCADE |
-| userId | text NOT NULL | FK → users.id |
+| userId | text | FK → users.id. Null for a webhook's message, whose author is its `webhook_messages` row |
 | replyToId | text | FK → messages.id SET NULL |
 | content | text | For a system row, JSON (`channelSystemEvents.ts`) |
-| type | text NOT NULL, default `'user'` | `user` (a member wrote it) or `system` (the instance wrote it; a poke is the only one so far, websocket.md "Channel pokes"). Migration `0029_persistent_channel_pokes` |
+| type | text NOT NULL, default `'user'` | `user` (a member wrote it) or `system` (the instance wrote it: a poke or a pin notice, websocket.md "Channel pokes" and "Pins"). Migration `0029_persistent_channel_pokes` |
 | editedAt | integer | |
 | createdAt | integer NOT NULL | |
 
-A system row's `userId` is the member who acted (the poker). `userWrittenMessages()` in `db/userWrittenMessages.ts` is the one condition for "a message a member wrote": the unread counts, the last message id in `ready`, channel search and the reply target check all take it, so a system row is never unread, never found by a search and never replied to.
+A system row's `userId` is the member who acted (the poker, the pinner). `userWrittenMessages()` in `db/userWrittenMessages.ts` is the one condition for "a message a member wrote": the unread counts, the last message id in `ready`, channel search and the reply target check all take it, so a system row is never unread, never found by a search and never replied to.
 
-Indexes: `idx_messages_channel_id` (channelId); `idx_messages_user_id` (userId); `idx_messages_channel_unread` (channelId, `CAST(id AS INTEGER)`, userId, type), created by migration `0027_unread_count_indexes` and given `type` by `0029_persistent_channel_pokes`. The last one serves the unread counts (websocket.md, "Unread counts"): the messages members wrote in a channel after a read cursor, compared as numbers, without reading the table. SQLite uses an expression index only when the query spells the expression the same way, type name case included, so the count writes `CAST(... AS INTEGER)`; the index names the column unqualified because SQLite refuses a qualified one there.
+Indexes: `idx_messages_channel_history` (channelId, createdAt, id), which serves history pages without sorting the channel and replaced `idx_messages_channel_id` in `0060`; `idx_messages_user_id` (userId); `idx_messages_channel_unread` (channelId, `CAST(id AS INTEGER)`, userId, type), created by migration `0027_unread_count_indexes` and given `type` by `0029_persistent_channel_pokes`. The last one serves the unread counts (websocket.md, "Unread counts"): the messages members wrote in a channel after a read cursor, compared as numbers, without reading the table. SQLite uses an expression index only when the query spells the expression the same way, type name case included, so the count writes `CAST(... AS INTEGER)`; the index names the column unqualified because SQLite refuses a qualified one there.
+
+The count compares `user_id` with `IS NOT`, so a null author counts as someone else.
+
+`idx_messages_channel_mentions` (channelId, `CAST(id AS INTEGER)`) `WHERE instr(content, '@') > 0`, from migration `0066`, serves the unread mention counts (websocket.md, "Unread counts"). It holds only the messages that can carry a mention. A query must repeat the condition as written for the planner to use it.
+
+### webhooks
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | Snowflake, part of the webhook's URL |
+| channelId | text NOT NULL | FK → channels.id CASCADE; `idx_webhooks_channel_id` |
+| issuerId | text NOT NULL | FK → users.id CASCADE. Who issued the current token; deliveries need their permissions |
+| name | text NOT NULL | |
+| avatar | text | Bare upload filename |
+| tokenHash | text NOT NULL | SHA-256 hex of the token, which is never stored |
+| createdAt | integer NOT NULL | |
+
+### webhook_messages
+What a webhook's message showed when it was sent ([webhooks.md](webhooks.md)).
+
+| Column | Type | Notes |
+|--------|------|-------|
+| messageId | text PK | FK → messages.id CASCADE |
+| webhookId | text NOT NULL | Not an FK: the message outlives the webhook |
+| webhookName | text NOT NULL | The webhook's own name then |
+| name | text NOT NULL | The name the message was sent under |
+| avatar | text | Bare upload filename, or an http(s) URL the sender gave |
+| mentionRoleIds | text (JSON) NOT NULL | The role mentions that alert |
+| embeds | text (JSON) NOT NULL | `Embed[]` of type `webhook` |
+
+Two migrations: `webhooks` makes both tables and rebuilds `messages` with a nullable `user_id`; `webhooks_unread_index` creates `idx_messages_channel_unread` again. They are separate because drizzle-kit quotes an expression index as a column name when it rebuilds the table, and generates it correctly on its own.
+
+### message_send_keys
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE; primary key with `clientId` |
+| clientId | text NOT NULL | The client's name for the send (`clientId` in the POST) |
+| channelId | text NOT NULL | The channel or DM it was sent to. Not an FK |
+| messageId | text NOT NULL | The message it created. Not an FK: the row outlives a deleted message, so a repeat cannot bring it back |
+| createdAt | integer NOT NULL | |
+
+Written in the transaction that stores the message, only when the request carries a `clientId` (`utils/messageSendKeys.ts`; api.md, "Repeating a send"). The daily pass of the storage janitor deletes rows older than 7 days.
 
 ### pinned_messages
 | Column | Type | Notes |
@@ -235,6 +283,28 @@ Indexes: `idx_messages_channel_id` (channelId); `idx_messages_user_id` (userId);
 | createdAt | integer NOT NULL | Pin order: the list sorts by `createdAt`, the id breaking ties |
 
 Migration `0044_channel_pins`. At most `MAX_PINS_PER_CHANNEL` (50) rows per channel, enforced on POST. Deleting the message or the channel cascades the pin away.
+
+### dm_pinned_messages
+`pinned_messages` for DMs and group DMs, with the same columns, rules and limit: `dmChannelId` → dm_channels.id CASCADE (`idx_dm_pinned_messages_channel`), `messageId` → dm_messages.id CASCADE, unique (`idx_dm_pinned_messages_message`).
+
+### dm_pin_notices
+| Column | Type | Notes |
+|--------|------|-------|
+| messageId | text PK | FK → dm_messages.id CASCADE. A "X pinned a message" row |
+
+The other DM system rows count as unread, these do not (dm-system.md, "Pins"). `notDmPinNotice()` in `db/dmPinNotices.ts` is the one condition for it. They have their own table so the unread count can leave them out and still read `idx_dm_messages_channel_unread` alone, instead of the content of every unread message. The condition spells the id as that index does, `CAST(id AS INTEGER)`.
+
+### pin_read_states
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE |
+| channelId | text | FK → channels.id CASCADE; unique with userId (`idx_pin_read_states_channel_user`) |
+| dmChannelId | text | FK → dm_channels.id CASCADE; unique with userId (`idx_pin_read_states_dm_channel_user`) |
+| seenAt | integer NOT NULL | `createdAt` of the newest pin the user's pins panel showed |
+
+A check keeps exactly one of `channelId` and `dmChannelId` set. No row: the user never opened that panel. Deleting an account deletes its rows.
+
+Migration `0065_dm_pins` creates these three tables and touches no existing one.
 
 ### attachments
 | Column | Type | Default | Notes |
@@ -377,7 +447,7 @@ PK: (dmChannelId, userId)
 | editedAt | integer | | |
 | createdAt | integer NOT NULL | | |
 
-Indexes: `idx_dm_messages_dm_channel_id` (dmChannelId); `idx_dm_messages_user_id` (userId); `idx_dm_messages_channel_unread` (dmChannelId, `CAST(id AS INTEGER)`, userId), as `idx_messages_channel_unread` above.
+Indexes: `idx_dm_messages_channel_history` (dmChannelId, createdAt, id), as `idx_messages_channel_history` above; `idx_dm_messages_user_id` (userId); `idx_dm_messages_channel_unread` (dmChannelId, `CAST(id AS INTEGER)`, userId), as `idx_messages_channel_unread` above.
 
 ### dm_reactions
 PK: id
@@ -428,6 +498,8 @@ PK: (userId, friendId)
 | color | text | `'#b9bbbe'` | Hex |
 | position | integer | 0 | Hierarchy rank: @everyone 0, other roles distinct from 1 up, higher is more senior (permissions.md, "Role hierarchy") |
 | permissions | text | | Bigint decimal string |
+| hoisted | integer NOT NULL | 1 | 1: the role's holders are listed in their own group in the member list (spaces.md, "Role groups"). The default keeps the roles that existed before the column shown; `POST /api/spaces/:id/roles` writes 0 unless asked. Never 1 on @everyone through the API. Migration `0059_broken_talkback`. |
+| mentionable | integer NOT NULL | 0 | 1: any member who can send may mention the role (`<@&id>`); 0: only MENTION_EVERYONE holders. Never 1 on @everyone through the API. Migration `0059_broken_talkback`. See permissions.md, "Mass mentions". |
 | createdAt | integer NOT NULL | | |
 | managedBotId | text | | Set on a bot's managed role: the bot it belongs to (no FK). Unique with spaceId (`idx_roles_managed_bot`). Migration `0039_bot_permissions.sql`, see [bots.md](bots.md), "Permissions on invite" |
 
@@ -485,6 +557,27 @@ A native user's notification setting for a space (`channelId` NULL) or one chann
 **Indexes:** `idx_notification_settings_space_row` UNIQUE `(user_id, space_id) WHERE channel_id IS NULL` and `idx_notification_settings_channel_row` UNIQUE `(user_id, channel_id) WHERE channel_id IS NOT NULL`: one space row and one row per channel, per user. Two partial indexes because a plain unique index never treats two NULL `channel_id`s as equal. No primary key: the rowid is the row's identity.
 
 A row with nothing chosen (level NULL, not muted and neither suppress flag set) is deleted rather than stored. The suppress flags are written only on the space row: the channel route refuses them, so a channel row always holds 0. Rows are kept when the user leaves the space or loses sight of the channel (the list route filters them out), so they apply again on rejoin.
+
+### push_subscriptions
+A browser's Web Push subscription ([push.md](push.md)). Indexed by `user_id`. Migration `0066`.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| endpoint | text PK | The push service's URL for this browser |
+| userId | text NOT NULL | FK → users.id CASCADE. Moves when another account registers the browser |
+| p256dh, auth | text NOT NULL | The browser's keys, base64url |
+| createdAt | integer NOT NULL | |
+| registeredAt | integer NOT NULL | Last registration; the oldest goes past the limit |
+| expiresAt | integer NOT NULL | End (ms) of the session that registered it |
+
+### sidebar_dms
+PK: (userId, dmChannelId). The conversations kept in the space sidebar (dm-system.md). Migration `0066`.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE |
+| dmChannelId | text NOT NULL | FK → dm_channels.id CASCADE, indexed |
+| position | integer NOT NULL | |
 
 ### space_folders
 | Column | Type | Default | Notes |
@@ -608,6 +701,7 @@ The user INSERT, `usedCount` increment, and redemption row INSERT all run in a s
 | maxUploadSizeBytes | integer | | null = use env |
 | maxStickerSizeBytes | integer | | Sticker upload/item byte cap. null = use env (`MAX_STICKER_SIZE`, default 5 MiB). Set by admins in Storage settings; served as `maxStickerSizeMb` on instance info. Migration `0045_flawless_mister_sinister`. |
 | defaultGamesSeeded | integer NOT NULL | 0 | Per-game bitmask of default games already seeded (`1` = Juno, `2` = Jolf); explicitly removing a default game does not re-seed it on subsequent boots, and upgrades seed newly added defaults without overwriting manual installs. Migration `0057_games_platform.sql`. |
+| pushVapidPublicKey, pushVapidPrivateKey | text | | Key pair that signs Web Push, made when the first browser asks for it ([push.md](push.md)). The private key is in no response. Migration `0066`. |
 | installedAt | integer | | First-boot timestamp (epoch ms). Backfilled by `ensureDefaults` from the oldest local non-deleted account, or `Date.now()` on a fresh DB, so it is non-null after boot and never overwritten. |
 | updatedAt | integer NOT NULL | | |
 

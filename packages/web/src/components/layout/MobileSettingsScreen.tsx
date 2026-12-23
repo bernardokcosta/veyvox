@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../stores/uiStore';
 import { useAuthStore } from '../../stores/authStore';
@@ -12,6 +12,8 @@ import {
   KeybindsPanel,
   DesktopPanel,
   DesktopDownloadPanel,
+  AndroidPanel,
+  NotificationsPanel,
   BotsPanel,
   DeveloperPanel,
   StickerLibraryPanel,
@@ -20,6 +22,7 @@ import {
 import { MobileScreenHeader } from './MobileScreenHeader';
 import { TransferIndicator } from './TransferIndicator';
 import { isElectron } from '../../platform/platform';
+import { getAndroidHost, subscribeAndroidHost } from '../../platform/androidHost';
 import { useInstanceUpdateBadge } from '../../hooks/useInstanceUpdateBadge';
 
 interface MobileSettingsScreenProps {
@@ -30,10 +33,12 @@ type PanelTitleKey =
   | 'settings:nav.tabs.account'
   | 'settings:nav.tabs.appearance'
   | 'settings:nav.tabs.voice'
+  | 'settings:nav.tabs.notifications'
   | 'settings:nav.tabs.privacy'
   | 'settings:nav.tabs.stickers'
   | 'settings:nav.tabs.keybinds'
   | 'settings:nav.tabs.desktop'
+  | 'settings:nav.tabs.android'
   | 'settings:nav.tabs.developer'
   | 'settings:nav.tabs.bots';
 
@@ -52,11 +57,13 @@ const panelConfig: Record<
   account: { titleKey: 'settings:nav.tabs.account', body: () => <AccountPanel /> },
   appearance: { titleKey: 'settings:nav.tabs.appearance', body: () => <AppearancePanel /> },
   voice: { titleKey: 'settings:nav.tabs.voice', body: () => <VoicePanel /> },
+  notifications: { titleKey: 'settings:nav.tabs.notifications', body: () => <NotificationsPanel /> },
   privacy: { titleKey: 'settings:nav.tabs.privacy', body: () => <PrivacyPanel /> },
   stickers: { titleKey: 'settings:nav.tabs.stickers', body: () => <StickerLibraryPanel /> },
   keybinds: { titleKey: 'settings:nav.tabs.keybinds', body: () => <KeybindsPanel /> },
   developer: { titleKey: 'settings:nav.tabs.developer', body: () => <DeveloperPanel /> },
   bots: { titleKey: 'settings:nav.tabs.bots', body: () => <BotsPanel /> },
+  android: { titleKey: 'settings:nav.tabs.android', body: () => <AndroidPanel /> },
   desktop: {
     titleKey: 'settings:nav.tabs.desktop',
     body: (instanceVersion) =>
@@ -78,6 +85,11 @@ const sectionIcons: Record<string, React.ReactNode> = {
   voice: (
     <svg className="w-5 h-5 text-txt-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+    </svg>
+  ),
+  notifications: (
+    <svg className="w-5 h-5 text-txt-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
     </svg>
   ),
   privacy: (
@@ -106,6 +118,11 @@ const sectionIcons: Record<string, React.ReactNode> = {
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a9 9 0 01-9 9m0 0a9 9 0 01-9-9" />
     </svg>
   ),
+  android: (
+    <svg className="w-5 h-5 text-txt-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+    </svg>
+  ),
   developer: (
     <svg className="w-5 h-5 text-txt-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
@@ -124,6 +141,7 @@ export function MobileSettingsScreen({ initialPanel }: MobileSettingsScreenProps
   const isAdmin = useAuthStore((s) => s.user?.isAdmin);
   const developerMode = useDeveloperModeStore((s) => s.enabled);
   const updateBadge = useInstanceUpdateBadge();
+  const androidHost = useSyncExternalStore(subscribeAndroidHost, getAndroidHost);
 
   // The browser's Desktop panel builds its download links from the instance
   // version, the same source the settings modal reads them from. Nothing else
@@ -169,10 +187,12 @@ export function MobileSettingsScreen({ initialPanel }: MobileSettingsScreenProps
     { id: 'account', label: t('settings:nav.tabs.account') },
     { id: 'appearance', label: t('settings:nav.tabs.appearance') },
     { id: 'voice', label: t('settings:nav.tabs.voice') },
+    ...(androidHost ? [] : [{ id: 'notifications', label: t('settings:nav.tabs.notifications') }]),
     { id: 'privacy', label: t('settings:nav.tabs.privacy') },
     { id: 'stickers', label: t('settings:nav.tabs.stickers') },
     ...(isElectron() ? [{ id: 'keybinds', label: t('settings:nav.tabs.keybinds') }] : []),
     { id: 'desktop', label: t('settings:nav.tabs.desktop') },
+    ...(androidHost ? [{ id: 'android', label: t('settings:nav.tabs.android') }] : []),
     { id: 'developer', label: t('settings:nav.tabs.developer') },
     ...(developerMode ? [{ id: 'bots', label: t('settings:nav.tabs.bots') }] : []),
     ...(isAdmin ? [{ id: 'instance', label: t('settings:nav.tabs.instance'), dot: updateBadge }] : []),

@@ -207,7 +207,7 @@
   "layout_arrays_required": "布局必须同时包含频道和分类。",
   "message_empty": "消息必须包含文字或附件。",
   "pin_not_found": "该消息未被置顶",
-  "pin_limit_reached": "此频道已有 {{max}} 条置顶消息",
+  "pin_limit_reached": "这里已有 {{max}} 条置顶消息",
   "message_edit_not_author": "您只能编辑自己的消息。",
   "message_delete_forbidden": "您无权删除此消息。",
   "poke_target_no_access": "该成员无法查看此频道，因此无法在这里戳一戳。",
@@ -262,5 +262,13 @@
   "game_already_installed": "该游戏已安装。",
   "game_room_not_found": "该游戏房间已不存在。",
   "game_voice_required": "加入游戏前请先连接到此语音频道。",
-  "game_update_failed": "无法更新游戏，请重试。"
+  "game_update_failed": "无法更新游戏，请重试。",
+  "channel_not_in_category": "该频道不在任何分类中。",
+  "everyone_role_not_mentionable": "@everyone 身份组通过 @everyone 提及，无法设为可提及。",
+  "everyone_role_not_hoistable": "@everyone 身份组包含所有成员，无法单独分组显示。",
+  "space_owner_display_invalid": "拥有者显示设置无效：每个开关只能为开或关，颜色须为 #rrggbb 格式。",
+  "game_crashed": "游戏意外停止。请稍后重新开始。",
+  "game_manifest_changed": "在您查看期间游戏已更改。请重新检查。",
+  "webhook_limit_reached": "一个频道最多可以有 {{max}} 个 Webhook。",
+  "push_disabled": "此服务器已关闭推送通知。"
 }

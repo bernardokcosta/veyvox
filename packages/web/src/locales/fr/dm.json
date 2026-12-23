@@ -14,7 +14,8 @@
     "files_one": "📎 {{count}} fichier",
     "files_many": "📎 {{count}} fichiers",
     "files_other": "📎 {{count}} fichiers",
-    "withSender": "{{name}} : {{text}}"
+    "withSender": "{{name}} : {{text}}",
+    "fromYou": "Toi : {{text}}"
   },
   "system": {
     "spaceInviteNamed": "📨 Invitation envoyée à {{spaceName}}",

@@ -9,7 +9,7 @@ Source files:
 - Server: `routes/livekit.ts`, `ws/handler.ts`, `ws/events.ts`
 - Client: `hooks/useLiveKit.ts`, `stores/voiceStore.ts`, `utils/voice.ts`, `utils/voiceActions.ts`, `utils/screenShare.ts`
 - Shared: `packages/shared/src/constants.ts` (bitrate matrix, resolutions)
-- Audio: `audio/AudioManager.ts`, `audio/SpeakingDetector.ts`
+- Audio: `audio/AudioManager.ts`, `audio/SpeakingDetector.ts`, `audio/voiceGate.ts` + `audio/voiceGate.worklet.ts`
 
 ---
 
@@ -52,6 +52,31 @@ space session.
 4. Server broadcasts `voice_state_update { action: 'join', channelElapsedSeconds }` to space. `channelElapsedSeconds` is the whole occupied duration computed by the server, so client/server clock skew cannot change the channel timer; the client advances it from receipt time on one shared, visibility-aware one-second beat. The duration survives participant joins and reconnect grace, and resets when the last participant leaves.
 5. Client calls `POST /api/livekit/token { channelId }` → gets JWT + LiveKit URL
 6. Client connects to LiveKit room with token
+
+### Join confirmation (desktop sidebar)
+
+On the desktop layout a click on a voice channel row goes through
+`hooks/useVoiceChannelClick` before `joinVoiceChannel`. Two persisted
+`voiceStore` preferences drive it, both set in **User Settings → Voice →
+Voice Channels** (desktop only; mobile has its own `MobileVoiceJoinSheet` on
+tap):
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `voiceJoinConfirmEnabled` | `false` | On: a single click opens `VoiceJoinConfirmDialog`; a double click joins at once. Off: every click joins at once, the one-click join Veyvox always had. |
+| `voiceJoinClickDelayMs` | `250` | How long a first click waits for a second one on the same channel before the dialog opens. Clamped to 100–1000 ms by `clampVoiceJoinClickDelay`, on write and on rehydrate. |
+
+The browser does not expose the OS double-click interval, hence the setting.
+The join itself always runs inside a click (the second click of a double
+click, or the dialog's Join button), never from the timer, so the microphone
+pre-arm below keeps its user gesture. Keyboard activation (`event.detail ===
+0`) opens the dialog without waiting. Clicking the channel the user is live in
+only navigates to it and never asks; a dropped session in that channel asks
+like any other join. The dialog says what the join leaves: the current DM call,
+or "your current voice channel", worded the same whether that channel is in
+the selected space or another one (only the selected space's channels are
+loaded, so a name could be shown for one case only). It closes itself when its
+channel disappears.
 
 ### Voice presence bootstrap on mid-session space join
 
@@ -116,6 +141,37 @@ action (`VoiceControls` on desktop, `MobileVoiceMiniBar` on mobile). Because the
 channel ID outlives the connection, `joinVoiceChannel` treats re-selecting the
 current channel as a reconnect whenever `voiceConnectionStatus` is
 `disconnected`, and as a no-op otherwise.
+
+**A failed return keeps the call.** `connect(id, isDm, { keepIntent: true })` is
+what Retry, re-selecting the kept channel and the automatic rejoin use. When it
+fails the channel or DM call stays selected with `network_disconnect`, so Retry
+stays too. It leaves with `connect_failed`, as a failed first join does, when
+the token route refuses the call itself (HTTP 401, 403 or 404).
+
+**Automatic rejoin** (`utils/voiceAutoRejoin.ts`). An established session that
+LiveKit gave up on (never one of the terminal reasons above, nor a first join
+that failed) is rejoined by the client:
+
+- Five attempts, 2, 5, 15, 30 and 60 seconds apart, one at a time; `online` and
+  the page becoming visible bring the next one forward. It gives up 180 seconds
+  after the drop by wall clock, so it cannot open the microphone long after a
+  sleep. Then the ordinary Retry state remains.
+- The room, the mute and the deafen are kept. The camera and a screen share stay
+  off, as on any connect.
+- It ends as soon as the call is no longer the one the store holds: leaving, a
+  moderator disconnect, another channel, a DM call, an outgoing ring, the DM call
+  ending, sign-out. Any other `connect()` or a `disconnect()` cancels it too.
+- **Another device of the same account.** Joining the LiveKit room would remove
+  that device, and `voice_join` would take its seat, so an attempt needs an open
+  signalling socket and a roster received from it. The user listed in another
+  call ends the rejoin. The user listed in this one counts as this client's own
+  seat only if the roster never changed hands since the drop; after a new `ready`
+  the rejoin waits for the row to go, which for its own seat happens when the
+  60-second grace ends.
+
+`voiceRejoinPending` is true for the duration. The status reads "Reconnecting…",
+Retry stays available (it connects now), and `hasVoiceSession` counts it as a
+session so an app update does not reload the page.
 
 ---
 
@@ -190,6 +246,7 @@ incoming modal) leaves it again on `dm_call_not_found` or `not_dm_member`.
 **Edge cases:**
 - Starting a new call or joining a voice channel ends any other call the same caller still rings (`endRingingCallsPlacedBy`; the voice join seats the user first, so the end does not unbind the new session)
 - Socket close during ringing → auto-cleanup
+- A ring nobody answers is never declined by the client. The incoming card stays for the server's 60 seconds and then clears locally, so the history says `missed` and the account's other devices keep ringing until then
 - Participants drop to 0 in active state → room destroyed, also after the last participant's grace expiry, room change or account deletion (`forceDisconnectUser`)
 - `ready` does not report a ringing group call to a member who declined it, so a reload within the ring does not ring them again
 
@@ -352,8 +409,11 @@ smaller of 1.5 Mb/s and a quarter of the full bitrate. The SFU moves only the
 constrained viewer down and back. The size comes from the captured track, not
 the request; sources under 540 on the short side keep one layer.
 
-- Not used for VP9 (published as one scalable stream), HEVC (single-codec
-  regression), Android's MediaProjection path, Firefox or Safari.
+- Not used for VP9, HEVC (single-codec regression), Android's MediaProjection
+  path, Firefox or Safari. The SDK publishes a VP9 (or AV1) screen share as
+  `L1T3`: three temporal layers of one picture size. The SFU can lower the frame
+  rate for a constrained viewer but has no smaller picture to give, so a VP9
+  share adapts less per viewer than an H.264 one.
 - `applyOverdrive` re-derives the lighter layer when quality changes live. The
   VP8 backup codec stays single-layer (SDK rule).
 - Viewers ask for twice the painted size of a share
@@ -366,7 +426,10 @@ the request; sources under 540 on the short side keep one layer.
 While a share is live its sender stats are read every 4 s. Three consecutive
 reads with `qualityLimitationReason: 'cpu'` lower the live frame rate to 30,
 then 20; 60 s without it raises one step, and that wait doubles (up to 15 min)
-when a raise fails. `voiceStore.screenShareFpsCap` carries the ceiling, applies
+when a raise fails. Every sender now encoding the share counts: the primary and
+an active fallback codec, which has its own sender on a cloned track and is the
+only one left after an HEVC share regresses to H.264. Paused senders do not.
+`voiceStore.screenShareFpsCap` carries the ceiling, applies
 to capture and senders through the normal live-update path, keeps the chosen
 bitrate, is never persisted and never rewrites `screenShareConfig`.
 
@@ -655,6 +718,74 @@ Viewers: `TrackPublished` subscribes a `ScreenShareAudio` publication when the v
 
 ---
 
+## Video From Others (receive policy)
+
+Rooms connect with `autoSubscribe: false`; `subscribeIfWanted()`
+(`utils/receivePolicy.ts`) is the one place that asks for a remote track. The
+join loop, `TrackPublished`, the watch actions and a resumed watch all use it:
+
+| Track | Received when |
+|---|---|
+| Microphone | always |
+| Camera | not in `unwatchedCameras`, and the mode is not Audio only |
+| Screen share video | in `watchingStreams`, and the mode is not Audio only |
+| Screen share audio | in `watchingStreams` |
+
+The store changes first and the subscription follows, so a camera that is turned
+off and on (a new publication) stays off for a viewer who stopped watching it.
+
+`receiveVideoMode` (Voice settings → "Video from others", persisted, per client)
+is `normal`, `saver` or `audio`. **Data saver** caps cameras with
+`setVideoQuality(LOW)`; adaptive stream still asks for less when the tile is
+smaller. Shares are not capped, since text in them would become unreadable.
+**Audio only** unsubscribes every camera and share video; a watched share stays
+watched, its sound goes on, and its tile says that the video is off. A change
+applies to the running call (`applyReceivePolicy(room)`), and returning to Normal
+restores exactly what was watched. The mode adds no timer: it acts on
+publications and on the setting only.
+
+---
+
+## Voice Grid Tiles
+
+`deriveGridTiles(participants)` (`hooks/useLiveKit.ts`) turns the participant list into the tiles `VoiceGrid` renders, on desktop and mobile alike. Every participant gets one tile, keyed by LiveKit identity (`VoiceUser`), and every live share one more, keyed `${identity}:stream` (`StreamTile`), with one exception:
+
+| Participant | Tiles |
+|---|---|
+| Not sharing | own tile (avatar or camera) |
+| Sharing, camera off | stream tile only, `representsParticipant: true` |
+| Sharing, camera on | own tile (camera) + stream tile, `representsParticipant: false` |
+
+The camera test is `participant.isCameraOn` (a camera publication is enabled), not a live video track: the count does not flap while a camera subscribes, and a camera the viewer chose not to watch keeps its tile, which is where "Watch Camera" lives. The rule is the same for our own tile and for remote participants.
+
+**A stream tile that stands for its sharer** carries what their own tile would have shown:
+
+- **Speaking ring.** The tile's `ring-[3px] ring-status-online` (not edge-to-edge in fullscreen, like `VoiceUser`), and on the "Watch Stream" placeholder the pulsing ring around the avatar.
+- **Voice badges.** `VoiceStatusBadges` / `useVoiceStatusBadges` (`components/voice/VoiceStatusBadges.tsx`), the same component `VoiceUser` renders: mic off and deafened (amber when the space enforces them, rose otherwise), camera (never on a merged tile, whose camera is off by definition) and locally muted. Over the video they sit at the right of the bottom caption, as on `VoiceUser`. The placeholder hides that caption so it never covers the Watch button, so there they join the top status row (`stream-tile-voice-badges`).
+- **Context menu.** `buildParticipantMenuItems(userId, channelId)` (`voiceMenuItems.tsx`, also what `VoiceUser` opens): moderation, Mute User and user volume, then a separator, then the stream items. Same conditions as `VoiceUser`: a remote participant, inside a voice channel. On our own merged tile the menu stays the own-stream one (Stop / Change / Quality); our own tile never had a menu.
+
+**Focus follows the person.** `findFocusedTile(tiles, focusedParticipantId)` also resolves a participant's own key to the stream tile standing for them, and `VoiceGrid` rewrites `focusedParticipantId` to that tile's key: someone focused who starts sharing with the camera off stays focused, now on their stream. A focused merged tile stays focused while not watched (its placeholder, large, with the Watch button), as their own tile would. A stream tile beside a camera tile keeps the older rule: focus is dropped once its video is not live. A focused stream tile that disappears (the share ended) drops the focus.
+
+---
+
+## Own View (hiding yourself)
+
+The eye button in `VoiceControlBar` (`OwnViewControl`) opens a menu that hides the user's own tiles from **their own** screen. A hidden tile leaves the grid; it is never replaced by a placeholder. Nothing is unpublished, muted or sent: the other participants see no difference.
+
+| Choice | Effect | Greyed out when |
+|--------|--------|-----------------|
+| Hide my tile | The tile with the user's avatar or camera goes. Their screen share keeps its tile | never |
+| Hide my screen share tile | The tile of the user's own share goes | not sharing |
+| Remember for next time | Keeps the choices for the next calls | never |
+
+**State.** `voiceStore.ownViewHidden` (`{ tile, screen }`) and `ownViewRemembered` (default `false`). Without "remember", leaving voice clears the choices: `leaveVoice`, `handleForceDisconnect`, `resetSession`, and `setActiveDmCall(null)` while a DM call is active, since hanging up a DM call does not go through `leaveVoice`. Moving between channels keeps them, including a moderator move, which passes through `setCurrentVoiceChannel(null)`. With it, they are persisted on the device; `partialize` writes the choices only while "remember" is on.
+
+**Rendering.** `deriveGridTiles(participants, hidden)` leaves the hidden tiles out (matched on `isLocal`); `VoiceGrid` passes the choices only with `applyOwnView`, which `MainContent` sets. The mobile call screen has no control for it, so it does not set the prop and always shows everything. The tile that stands for a sharer with the camera off (`representsParticipant`) follows both choices: hiding the share gives the user their own tile back, hiding the own tile leaves a plain stream tile. `PictureInPicture` picks media, not tiles, so it takes the media of the hidden tiles out of the local participant first (`maskOwnMedia`): a hidden camera does not come back in the floating window.
+
+**While the own share is hidden**, what only its tile offers is out of reach until it is shown again: "Change stream" and the stream health warning. Stopping the share and its quality settings stay in the control bar.
+
+---
+
 ## Mobile Voice Rendering
 
 Mobile (`MobileVoiceFullScreen`) renders the **same** `VoiceGrid` component as desktop. There is no mobile-specific tile component — the rendering, attach/detach, adaptive-stream subscription, focused-publisher layout, and context menus all come from the shared `VoiceGrid` / `VoiceUser` / `StreamTile` pipeline. The only mobile-specific addition is auto-focus on the first live screen-share publication (so phone users don't have to discover tap-to-focus).
@@ -672,11 +803,70 @@ See `docs/systems/mobile-ui.md` → "MobileVoiceFullScreen" for the auto-focus s
 
 ---
 
+## Call Layouts and Tile Arrangement
+
+On desktop the user picks how the tiles are laid out (`VoiceLayoutButton`, in the voice header of a channel and of a DM call) and moves them by drag and drop. All of it is local to their own screen: nothing is sent, and nobody else's view changes.
+
+| `voiceStore.voiceLayout` | Layout |
+|---|---|
+| `stage` (default) | The tiles on the stage large, the others in a strip below (`VoiceStage` + `MembersStrip`) |
+| `stage-side` | The same with the strip on the right |
+| `grid` | Every tile the same size (`TileGrid`) |
+
+Clicking a tile still focuses it (`focusedParticipantId`), which covers whichever layout is chosen; leaving the focused view returns to it. On a stage layout a button inside a tile ("Watch Stream") does not focus the tile, so several streams can be watched side by side. The focused view keeps its strip at the bottom in every layout.
+
+**State.** `voiceLayout` is persisted. `tileArrangement` (`tileOrder`, `stagedTiles`) is not: tile keys are built on LiveKit identities and only mean something inside one room, so it is cleared wherever `focusedParticipantId` is, and when the channel or DM call changes. `utils/tileArrangement.ts` holds the rules, as pure functions over the derived tiles:
+
+- With no order recorded, tiles keep the room's order. A tile the order does not name goes last, or beside its participant's other tile when that one is placed, so a share that starts stays with its sharer.
+- `stagedTiles: null` means the user has not picked: the stage holds the first three of screen shares, then cameras, then everyone else. After the first move, newcomers go to the strip. `[]` is a stage the user emptied, which shows a hint; a pick whose tiles have all left falls back to the default.
+- A participant whose picked share ends keeps the spot with their own tile.
+
+**Drag and drop** (`hooks/useTileDrag.ts`) is native HTML5 with a private data type, so the composer and the file drop zones ignore a dragged tile. Dropping a tile on another swaps their places; between the stage and the strip, or with the focused tile, they trade sizes too. Dropping on the stage or the strip itself moves the tile there. On a stage layout every tile's context menu offers the same move, the local user's included.
+
+`VoiceGrid` does all this only with `arrangeable`, which the desktop hosts pass. `MobileVoiceFullScreen` does not: it has no layout button, and native drag and drop does not work by touch.
+
+---
+
+## Call Layouts and Tile Arrangement
+
+On desktop the user picks how the tiles are laid out (`VoiceLayoutButton`, in the voice header of a channel and of a DM call) and moves them by drag and drop. All of it is local to their own screen: nothing is sent, and nobody else's view changes.
+
+| `voiceStore.voiceLayout` | Layout |
+|---|---|
+| `grid` (default) | Every tile the same size (`TileGrid`) |
+| `stage` | The tiles on the stage large, the others in a strip below (`VoiceStage` + `MembersStrip`) |
+| `stage-side` | The same with the strip on the right |
+
+Clicking a tile still focuses it (`focusedParticipantId`), which covers whichever layout is chosen; leaving the focused view returns to it. On a stage layout a button inside a tile ("Watch Stream") does not focus the tile, so several streams can be watched side by side. The focused view keeps its strip at the bottom in every layout.
+
+**State.** `voiceLayout` is persisted. `tileArrangement` (`tileOrder`, `stagedTiles`) is not: tile keys are built on LiveKit identities and only mean something inside one room, so it is cleared wherever `focusedParticipantId` is, and when the channel or DM call changes. `utils/tileArrangement.ts` holds the rules, as pure functions over the derived tiles:
+
+- With no order recorded, tiles keep the room's order. A tile the order does not name goes last, or beside its participant's other tile when that one is placed, so a share that starts stays with its sharer.
+- `stagedTiles: null` means the user has not picked: the stage holds the first three of screen shares and games, then cameras, then everyone else. After the first move, newcomers go to the strip. `[]` is a stage the user emptied, which shows a hint; a pick whose tiles have all left falls back to the default.
+- A participant whose picked share ends keeps the spot with their own tile.
+
+Game rooms are tiles like the others (`MosaicTile`) and can be moved; a focused game is not draggable, because a drag on its board plays it.
+
+**Drag and drop** (`hooks/useTileDrag.ts`) is native HTML5 with a private data type, so the composer and the file drop zones ignore a dragged tile. Dropping a tile on another swaps their places; between the stage and the strip, or with the focused tile, they trade sizes too. Dropping on the stage or the strip itself moves the tile there. On a stage layout every tile's context menu offers the same move, the local user's included.
+
+`VoiceGrid` does all this only with `arrangeable`, which the desktop hosts pass. `MobileVoiceFullScreen` does not: it has no layout button, and native drag and drop does not work by touch.
+
+---
+
 ## Voice Fullscreen
 
-The fullscreen toggle in `VoiceControlBar` flips the `voiceFullscreen` flag in `uiStore`; an effect in `MainContent.tsx` enters/exits the browser's Fullscreen API on `voiceContainerRef`. A second effect listens to `fullscreenchange` and reflects the actual document fullscreen element back into the store, so pressing Esc or system-level fullscreen-exit keeps state in sync. `voiceChatOpen && !voiceFullscreen` hides the side chat panel while fullscreen is active.
+The fullscreen toggle in `VoiceControlBar` flips the `voiceFullscreen` flag in `uiStore`; an effect in `MainContent.tsx` enters/exits the browser's Fullscreen API on `voiceContainerRef`. A second effect listens to `fullscreenchange` and reflects the actual document fullscreen element back into the store, so pressing Esc or system-level fullscreen-exit keeps state in sync.
 
-**Fullscreen chrome:** the channel header and call controls are positioned over the video instead of reserving rows. Their overlay bands use `pointer-events: none`, and only the actual buttons opt back into hit testing, so transparent chrome never steals tile or Grid-button clicks. The header actions leave the top-right Grid corner clear.
+**Per-stream fullscreen.** A watched remote screen share can also be taken fullscreen from the stream itself, without going through the control bar. `VoiceGrid`'s `streamFullscreen` prop turns it on; `MainContent` (desktop, the owner of `voiceContainerRef`) sets it, and `MobileVoiceFullScreen` does not, so mobile keeps tap-to-focus only. A tile qualifies when it is a stream tile, not local, in `watchingStreams`, and its screen track is `live`: own streams and not-yet-joined streams (the "Watch Stream" placeholder) get nothing. Both entry points call `toggleStreamFullscreen(tileKey)` (`utils/voiceActions.ts`), which sets `focusedParticipantId` to the tile and `voiceFullscreen` to true, so the browser Fullscreen API path above is unchanged. Called on the tile that is already focused in fullscreen, it leaves fullscreen and keeps the focus.
+
+- **Corner button.** In the grid it sits top-right of the qualifying tile, revealed on hover (always shown on `hover:none` / `any-pointer:coarse`, and on keyboard focus). In focus mode it sits left of the Grid button in the `focused-tile-actions` cluster, which carries the fullscreen fade and `data-voice-chrome` for both buttons, and shows the exit icon while fullscreen. `StreamTile`'s `hasFullscreenAction` moves the status badges left to clear it (`right-10` in the grid, `right-36` in focus mode instead of `right-24`).
+- **Double-click.** Detected from the click event's `detail` count, not `dblclick`: the first click on a grid tile focuses it at once as before, the layout re-renders, and the second click (`detail === 2`) lands on the focused view, which toggles fullscreen. The browser's count comes from the OS and survives the re-render. On a qualifying focused tile a single click (`detail === 1`) returns to the grid only after `FOCUSED_STREAM_CLICK_DELAY_MS` (300 ms), cancelled by a second click, so leaving fullscreen by double-click does not flash the grid; the pending return is also dropped on any focus change or unmount. Tiles that do not qualify, the member strip and the Grid button keep the immediate behaviour. A second click following a press of the fullscreen button (the button moves when the layout changes, so it usually lands on the tile) does not toggle back.
+
+**Call chat panel:** `VoiceChatPanel` shows whenever `voiceChatOpen` is true, docked or fullscreen. Two buttons toggle it, the chat button of `VoiceControlBar` and `VoiceChatToggleButton` in the call header (between the transfer indicator and the member list toggle); both drive the same flag. In fullscreen the panel keeps its docked place on the right of the fullscreen element and the video column shrinks beside it. The panel does not fade with the idle chrome: the user opened it. Esc still exits fullscreen while typing in it, because the browser owns that key in fullscreen.
+
+**Member list in fullscreen:** the right column (`RightPanel`: `MemberSidebar`, or `DmRosterPanel`/`ActivityPanel` in DMs) normally sits beside `MainContent` in `AppLayout`, outside the fullscreen element. While the browser is in real fullscreen (`useFullscreenElement()` non-null), `AppLayout` drops its `RightPanel` and the fullscreen call mounts one after the chat panel, so the member list toggle keeps working and follows the same persisted `memberListOpen`. The in-page maximize fallback has no fullscreen element: `AppLayout`'s panel stays on screen beside the call and the call mounts none. Entering or leaving fullscreen remounts the panel (`ActivityPanel` reloads friends on mount; the store dedupes in-flight loads).
+
+**Fullscreen chrome:** the channel header and call controls are positioned over the video instead of reserving rows. Docked, the header (`CallHeader`) is a row above both the call and the chat panel; in fullscreen `MainContent` renders it inside the video column instead, so the floating band spans the video only and never covers the chat panel. On macOS the desktop app keeps it as a row in fullscreen too, under the band the system uses for its menu bar (`useMacFullscreenInset`). Their overlay bands use `pointer-events: none`, and only the actual buttons opt back into hit testing, so transparent chrome never steals tile or Grid-button clicks. The header actions leave the top-right Grid corner clear.
 
 In desktop DM and space calls, focusing a share or visible camera in fullscreen
 uses a black, unpadded viewport with `object-contain` and no tile ring or radius.
@@ -700,7 +890,7 @@ Both overlays are revealed by **pointer movement** and hidden again after `POINT
 
 This deliberately is **not** `group-hover/voice`, which is what it was until the idle behaviour was added. Hover is geometric: it asks whether the pointer is inside the box. Fullscreen makes `group/voice` the whole viewport, so hover is true wherever the pointer is, both overlays sat at `opacity-100` permanently, and the header band covered the top of the stream with no way to dismiss it short of moving the pointer out of the window. Idle is a question about time and needs a timer.
 
-An overlay carrying `data-voice-chrome` (the `VOICE_CHROME_ATTR` export) holds the reveal open while the pointer rests on it, so stopping on a button to aim does not pull it away. Because the bands are `pointer-events: none`, this only ever matches through the buttons that opt back in — resting over the transparent part of a band still times out, which is correct. An open screen-share menu pins the control bar for the same reason, since its popover hangs off it.
+An overlay carrying `data-voice-chrome` (the `VOICE_CHROME_ATTR` export) holds the reveal open while the pointer rests on it, so stopping on a button to aim does not pull it away. Because the bands are `pointer-events: none`, this only ever matches through the buttons that opt back in — resting over the transparent part of a band still times out, which is correct. An open screen-share or own-view menu pins the control bar for the same reason, since its popover hangs off it.
 
 The docked (non-fullscreen) layout keeps plain `group-hover/voice` and ignores `revealed`. There hover is the right model: the voice surface is a panel with sidebars beside it, so leaving it is something the pointer can actually do. Devices without hover or with any coarse pointer (including hybrid touch laptops) keep both overlays visible in either layout, and `focus-within` keeps them reachable by keyboard.
 
@@ -710,9 +900,9 @@ The docked (non-fullscreen) layout keeps plain `group-hover/voice` and ignores `
 2. `el.webkitRequestFullscreen()` — older WebKit (some iPads, older Safari)
 3. Silent fall-through — pure iPhone Safari has neither API on a `<div>` (only `HTMLVideoElement.webkitEnterFullscreen()` works, which we cannot use for the multi-tile voice container)
 
-When neither native API is available the effect returns without throwing; the `voiceFullscreen` flag still applies `h-screen` to `voiceContainerRef`, which acts as the in-page maximize fallback (chat panel hides, header fades, control bar stays). The exit path mirrors this with `document.exitFullscreen()` → `document.webkitExitFullscreen()` → no-op. Both paths are wrapped in try/catch so a Promise rejection (e.g. user cancels via Esc mid-transition) does not surface as an unhandled error. The `fullscreenchange` listener is registered for both `fullscreenchange` and `webkitfullscreenchange`. Before this fallback, calling the missing API directly threw `TypeError: requestFullscreen is not a function` on iPhone Safari, which surfaced as a full-screen error overlay when an iPhone user crossed the 768 px desktop breakpoint in landscape mode.
+When neither native API is available the effect returns without throwing; the `voiceFullscreen` flag still applies `h-screen` to `voiceContainerRef`, which acts as the in-page maximize fallback (header fades, control bar stays, the chat panel stays if open). The exit path mirrors this with `document.exitFullscreen()` → `document.webkitExitFullscreen()` → no-op. Both paths are wrapped in try/catch so a Promise rejection (e.g. user cancels via Esc mid-transition) does not surface as an unhandled error. The `fullscreenchange` listener is registered for both `fullscreenchange` and `webkitfullscreenchange`. Before this fallback, calling the missing API directly threw `TypeError: requestFullscreen is not a function` on iPhone Safari, which surfaced as a full-screen error overlay when an iPhone user crossed the 768 px desktop breakpoint in landscape mode.
 
-**Overlay portals:** While fullscreen is active the browser's Fullscreen API renders only descendants of `voiceContainerRef`. Every overlay reachable during a call (context menus on `StreamTile`/`VoiceUser`/`VoiceChannel`, tooltips on the control bar, `ConnectionInfoPopover`, `ScreenShareSettingsPopover`, `ConfirmDialog` invoked from voice context-menu actions, and `ScreenShareSetup`) portals through `usePortalContainer()` so it lands inside the fullscreen element. Adding new overlays that can be opened from inside the call must follow the same contract — see `docs/systems/design-system.md` Surface Material Tiers.
+**Overlay portals:** While fullscreen is active the browser's Fullscreen API renders only descendants of `voiceContainerRef`. Every overlay reachable during a call (context menus on `StreamTile`/`VoiceUser`/`VoiceChannel`, tooltips on the control bar, `ConnectionInfoPopover`, `ScreenShareSettingsPopover`, `OwnViewControl`, `ConfirmDialog` invoked from voice context-menu actions, `ScreenShareSetup`, the call chat panel's desktop pickers `InputPopover` (emoji/GIF/sticker), `MentionPopover`, `CommandPopover` and `ReactionPickerPopover`, and the root-mounted dialogs the chat panel opens, `ImagePreview` and `UserProfileModal` ("View full profile" from a profile card)) portals through `usePortalContainer()` so it lands inside the fullscreen element. Adding new overlays that can be opened from inside the call must follow the same contract — see `docs/systems/design-system.md` Surface Material Tiers.
 
 ---
 
@@ -752,19 +942,103 @@ that behavior visibly. The functional change is the preset upgrade from
 `AudioPresets.music` (48 kbps) to `AudioPresets.musicHighQualityStereo`
 (128 kbps), approximately 80 kbps more for a screen share carrying audio.
 
-**Persistence:** `voiceStore` with Zustand localStorage. Keys: `echoCancellation`, `autoGainControl`, `rnnoiseEnabled`, `screenShareConfig`.
+**Persistence:** `voiceStore` with Zustand localStorage. Keys: `echoCancellation`, `autoGainControl`, `rnnoiseEnabled`, `voiceGateEnabled`, `voiceGateThresholdDb`, `screenShareConfig`.
 
-**Diagnostics polling:** `VoiceGrid` owns one `useTrackStats` poller for all
-visible/observed stream tiles. The poll interval is 2 s (raised from 1 s when
+### Voice gate (voice activation threshold)
+
+Mic graph: `inputSource → [RNNoise → ChannelMerger] → inputGain → voiceGate → inputDestination` (published as a clone of the destination track). `inputGain` also feeds `analyser` and the silent keep-alive path; those taps are before the gate.
+
+The gate is an AudioWorkletNode (`voiceGate.worklet.ts`, processor `veyvox-voice-gate`) wrapping the pure `VoiceGate` class in `voiceGate.ts`. `AudioManager.initContext()` loads it with `addModule` (Vite `?worker&url`, bundled to one self-contained script, same-origin so `script-src 'self'` covers it) and splices it in; until it loads, or if loading fails, `inputGain` feeds the destination directly. The published track never changes, so splicing needs no republish.
+
+| | Value | Notes |
+|---|---|---|
+| Level | mean square of every sample of every channel, one-pole envelope (τ 10 ms), dBFS | after input volume and RNNoise |
+| Open | envelope > threshold, effective within one render quantum (2.7 ms) | |
+| Hold | 300 ms after the last crossing | bridges word gaps |
+| Fade | 5 ms in, 50 ms out (linear per-sample gain) | no clicks |
+| Report | `{ type: 'level', levelDb, active }` every 32 ms on the node's port | max envelope over the interval |
+
+Configuration comes from `resolveVoiceGateConfig({ enabled, thresholdDb, pushToTalk })`, pushed by a `useLiveKit` effect through `AudioManager.setVoiceGate()` (kept and passed as `processorOptions` if the node is not loaded yet):
+
+- **Disabled (default):** `gating: false`, the signal passes untouched; the detector still runs at `SPEAKING_THRESHOLD_DB` (-50 dBFS) for the local speaking ring.
+- **Enabled:** `gating: true` at the user threshold (-100…0 dBFS, default -50). Below it the published track carries digital silence.
+- **Push-to-talk set up (`pttActive`):** gating off, user threshold kept for the ring. Holding the key is an explicit decision to transmit; PTT itself mutes on release.
+
+Running on the audio thread, the gate keeps its timing when the page is hidden and main-thread timers are throttled. `AudioManager.getVoiceLevel()` returns the last report (null while the worklet is not running) and `onVoiceLevel(cb)` subscribes; a context that leaves `running` resets the level to silence so no stale "active" survives.
+
+**Settings UI:** Settings → Voice → Input Device: a "Voice activation" toggle and `VoiceLevelMeter`, a dBFS meter fed by the gate's reports with the threshold as a draggable range input over it (amber below, green while the detector is open). The meter and the ring read the same measurement that opens the gate.
+
+### Speaking indicator (`SpeakingDetector`)
+
+LiveKit's server-side VAD is not used. `SpeakingDetector` polls every 50 ms and writes `speakingParticipantIds` / `speakingUserIds` (identity prefix before `:`):
+
+- **Local:** the gate's `active` flag (its own 300 ms hold). The ring lights exactly when the gate transmits. Fallback while the worklet is unavailable: the `analyser`, measured like a remote.
+- **Remote:** one unconnected `AnalyserNode` per audio track (`fftSize` 2048, ≈43 ms, covering most of each poll), read with `getFloatTimeDomainData`, RMS in dBFS against `SPEAKING_THRESHOLD_DB`, 5-poll (250 ms) hold.
+
+The detector used to read 256 bytes (5 ms of every 50 ms) with `getByteTimeDomainData` against a linear RMS of 0.008. That threshold sat at the 8-bit quantization step (1/128 ≈ -42 dBFS), so any voice quieter than about -42 dBFS never lit the ring, although it was clearly audible to others.
+
+**Diagnostics polling:** `subscribeTrackStats` (`hooks/useTrackStats.ts`) runs
+one poller while anything reads it: `VoiceGrid` for all visible/observed stream
+tiles, the open connection inspector and a running stats recording share it,
+and it stops with the last of them. The poll interval is 2 s (raised from 1 s when
 the poller became shared), so the connection inspector refreshes at that rate
 and the health debounce below spans roughly six seconds of degradation. Tiles consume the shared snapshot and apply the
 three-bad-sample / five-stable-second debounce independently, avoiding a full
-PeerConnection scan per tile. The connection inspector may start one additional
-poller only while it is open. Publisher CPU attribution is available on the
+PeerConnection scan per tile. Publisher CPU attribution is available on the
 publisher from outbound stats; viewers receive the publisher's LiveKit
 connection-quality signal but cannot infer a remote encoder's CPU limitation.
 
+`primaryScreenTrack` picks the report that stands for a share, since an H.264
+share yields two in no promised order: the largest picture among the layers
+carrying data, or the largest of all while none is. Packet loss, codec time and
+dropped frames cover the last sample only, so a recovery shows; a counter that
+is missing or restarted reads as unknown (`null`).
+
+**Connection inspector** (`ConnectionInfoPopover`): opened from the signal icon
+in `VoiceControls` and in the `MobileVoiceFullScreen` header. For the share
+being sent it shows the negotiated codec, encoder name, encode time per frame
+and acceleration. `codecAcceleration` says *hardware* or *software* from
+`powerEfficientEncoder` / `powerEfficientDecoder`, and *unknown* when the
+browser reports neither the flag nor a known software library. That flag covers
+all layers together, so the library name of the full layer wins over it.
+
+**Stats recording** (`stores/streamDiagnosticsStore.ts`,
+`utils/streamDiagnostics.ts`): started and stopped by hand in the inspector, it
+keeps running with the panel closed and reads nothing unless started. It ends
+with the call or after 1800 samples (one hour). Copy JSON gives, per share sent
+or received, a summary and one row per sample: size, FPS, bitrate, codec time,
+limitation reason, governor cap, drops, freezes, loss and jitter, plus ping. The
+result stays in memory until the next recording or a reload, is never uploaded,
+and has no names, ids or addresses. GPU, driver, display rate and game are empty
+fields to fill in by hand: a page cannot read them.
+
 **Camera preset:** 1280x720, 2Mbps, 30fps, H.264
+
+### Benchmark procedure
+
+The experimental goal is a 1080p60 share that costs the game under 5% of its
+average FPS on hardware with a video encoder. Nothing in this repository proves
+it; measure per GPU and codec.
+
+1. Pick a repeatable scene (a built-in benchmark or a fixed route), fix the game
+   settings, and close other programs. Leave V-Sync and frame limits off, or the
+   limit hides the cost. Note GPU, driver, display rate and codec.
+2. Join a call with a second device that watches the share at full size, so that
+   the full layer is really encoded and its reception can be checked.
+3. Capture the scene without a share, then with it, for the same length:
+   `PresentMon.exe --process_name game.exe --timed 60 --terminate_after_timed --output_file base1.csv`,
+   then `share1.csv`. Alternate until there are at least three pairs.
+4. During the shared runs, start a recording in the connection inspector on both
+   devices. Confirm there that the encoder is the expected one in hardware, and
+   that the receiver gets 1920x1080 near 60 FPS: a cheap share that arrives
+   reduced does not count. `fpsCap` shows whether the governor stepped in.
+5. Compare: `node scripts/screen-share-benchmark.mjs --gpu "RTX 3060" --codec h264
+   base1.csv share1.csv base2.csv share2.csv base3.csv share3.csv`. It prints
+   `100 × (without − with) / without` for each pair, the median and the worst, and
+   the same for the average FPS of the slowest 1% of the frames. It accepts the
+   `MsBetweenPresents` and `FrameTime` columns, asks for `--process` when a
+   capture holds several programs, and refuses fewer than three pairs.
+   `--gpu` and `--codec` may be repeated to label the pairs after them.
 
 ### Playback resilience
 - The shared `AudioContext` asks for 30 ms of output latency instead of the
@@ -830,11 +1104,11 @@ The Audio Input, Audio Output, and Video device dropdowns (`AudioInputSection.ts
 Input device changes flow through `AudioManager.setInputDevice(deviceId)` (serialized chain). The `useLiveKit syncMic` effect detects the bumped stream generation and unpublishes/republishes via `getFreshTrack()`. This asymmetry vs. the camera (which uses `room.switchActiveDevice('videoinput', …)`) is intentional and documented under "Architectural asymmetry" below — the published mic track is the output of a Web Audio graph (RNNoise, gain, AEC), not a raw `getUserMedia` track.
 
 ### Hot-plug seamlessness
-The global `devicechange` handler in `AppLayout.tsx` does four things on every event:
-1. **Prune** persisted IDs that no longer exist (`pruneStaleDevices`).
-2. **Re-acquire** the live mic stream when `inputDeviceId === 'default'` AND `AudioManager.hasActiveStream()`. Chromium does NOT migrate an existing `getUserMedia` track to the new OS-default — calling `setInputDevice('default')` triggers a fresh `getUserMedia` which picks up the new default; `syncMic` then republishes.
+The global `devicechange` handler (`hooks/useAudioDeviceChanges.ts`, mounted by `AppLayout`) does four things on every event:
+1. **Prune** persisted IDs that no longer exist (`pruneStaleDevices`). A speaker reset this way during a call is announced: "Speaker disconnected — switched to system default". A lost microphone is announced by the recovery below.
+2. **Follow the system default microphone** when `inputDeviceId === 'default'` and the `default` entry of the device list changed (`systemDefaultInput`: its label and `groupId`). Chromium does NOT migrate an existing `getUserMedia` track to the new default. With a live capture, `AudioManager.reacquireDefaultInput()` opens the new device, then swaps it into the graph and stops the old one; the published track is a clone of the graph's output, so nothing is republished. If the new device cannot be opened the old capture stays. In a call without a capture (no microphone was connected), `setInputDevice('default')` opens the one that appeared, unless permission was refused. Plain `setInputDevice('default')` does nothing while the default already is the live input.
 3. **Re-apply** `setSinkId('')` when `outputDeviceId === 'default'`, for the analogous reason.
-4. **Toast** on a *new* `audioinput` group appearing (debounced 1s, deduped by `groupId` for 30s). Removals do not toast — the user already knows they unplugged it. Toast is informational ("AirPods Pro detected — choose it in Voice settings to switch") — never auto-switches; auto-switch would be a privacy/UX regression for users who deliberately keep a non-default device selected.
+4. **Toast** on a *new* `audioinput` group appearing (debounced 1s, deduped by `groupId` for 30s). Toast is informational ("AirPods Pro detected — choose it in Voice settings to switch") — never auto-switches; auto-switch would be a privacy/UX regression for users who deliberately keep a non-default device selected.
 
 ### Mic-track-loss recovery
 The published mic track is a *clone* of `AudioManager`'s `MediaStreamAudioDestinationNode` output (see `getFreshTrack()`), and a destination-node track does not end on upstream loss — it just outputs silence. So the published track's `onended` is the wrong signal. Instead, `AudioManager` installs `onended` on every track of the upstream `getUserMedia` stream and exposes a subscription API:
@@ -847,11 +1121,20 @@ The published mic track is a *clone* of `AudioManager`'s `MediaStreamAudioDestin
 2. Probe `getUserMedia({audio:{deviceId}})` to classify:
    - Probe succeeds → `setInputDevice(deviceId)` to re-acquire AND call `republishMicrophone(subscriberRoom, lastMicGenRef)` directly (the syncMic dep array does not include `streamGeneration`, so we cannot rely on it to re-fire).
    - `NotAllowedError` → `"Microphone permission was revoked"` (warning toast).
-   - `NotFoundError` with non-default device → set store to `'default'` and toast `"Microphone disconnected — switched to system default"`. The store change triggers `syncMic`, which re-acquires + republishes via the shared helper.
-   - `NotFoundError` on default → `"Microphone disconnected"`.
+   - Missing (`isMissingDeviceError`) with non-default device → set store to `'default'` and toast `"Microphone disconnected — switched to system default"`. The store change triggers `syncMic`, which re-acquires + republishes via the shared helper.
+   - Missing on default → `"Microphone disconnected"`.
    - Other → `"Microphone could not be restored"`.
 
-`republishMicrophone` is a module-level helper extracted from `syncMic` so both the normal device-change path and the recovery path share the staleness-check / unpublish / `getFreshTrack` / publish flow.
+A device asked for by exact id is missing with `NotFoundError` when no microphone is left and with `OverconstrainedError` when others are. `isMissingDeviceError` (`utils/mediaErrors.ts`) covers both, here, in the mic pre-arm, in `syncMic` (a join with a saved microphone that is gone falls back to the default) and for the camera.
+
+### A muted microphone is never published
+
+`republishMicrophone` (`utils/micPublish.ts`) is the one function that publishes the microphone, for the normal device-change path and the recovery path. No microphone is audible to the room while `isMicEffectivelyMuted()` (self mute, deafen, space or permission mute, push-to-talk released, listen-only):
+
+- While muted it publishes and unmutes nothing; the next unmute replaces a stale track.
+- Mute is read again after every await, and while a publish is in flight the raw track's `enabled` follows it, since the sender can carry audio before the SDK reports the publication.
+- Publishes of one room run one after another, so a quick mute and unmute cannot leave two microphones.
+- A mute during a reconnect acts on the track itself (`silenceWhileReconnecting`): `setMicrophoneEnabled` would wait for the republish.
 
 ### Privacy gate — never auto-fire `getUserMedia`
 The `useAudioDevices` hook only calls `getUserMedia` from the explicit `requestPermission()` action. The previous `ChannelSidebar.UserAreaPanel.loadDevices` implementation fired `getUserMedia({audio:true})` on every panel open as long as no `AudioContext` existed — which flashed the mic indicator even when permission had been previously granted in another session. That probe has been removed.
@@ -867,7 +1150,7 @@ Users pick a camera in **User Settings → Voice & Video → Video**. Selection 
 
 ### Store field
 - `cameraDeviceId: string | null` — persisted via `partialize`. No persist-version bump was needed when it was added: the existing merge `{ ...currentState, ...persistedState }` hydrates absent keys from `initialState` automatically.
-- Sister action: `pruneStaleDevices()` — sweeps mic, speaker, and camera persisted IDs, resetting any that aren't present in `enumerateDevices()`. Skips a kind whose enumerated set has no non-empty deviceIds (Firefox/Safari pre-permission obscures IDs and we cannot distinguish stale from obscured). Called from `AppLayout` mount and on every `devicechange` event.
+- Sister action: `pruneStaleDevices()` — sweeps mic, speaker, and camera persisted IDs, resetting any that aren't present in `enumerateDevices()`. Skips a kind whose enumerated set has no non-empty deviceIds (Firefox/Safari pre-permission obscures IDs and we cannot distinguish stale from obscured). Called from `useAudioDeviceChanges` on mount and on every `devicechange` event. Returns which of the three it reset.
 
 ### Camera enable path (canonical)
 `utils/voiceActions.handleCameraAction()` is the **sole** camera-toggle path — voice-bar button, mobile button, and keybind all call it. It applies `CAMERA_PRESET` (720p30 H.264) and injects `cameraDeviceId` into `VideoCaptureOptions.deviceId` when non-null.
@@ -880,7 +1163,7 @@ Users pick a camera in **User Settings → Voice & Video → Video**. Selection 
 ### Track-end detection
 On `RoomEvent.LocalTrackPublished` for the camera, the underlying `MediaStreamTrack` gets an `onended` listener. When it fires:
 1. If `consumeIntentionalCameraOff()` returns true (user clicked the camera off; flag was set in `handleCameraAction`'s disable branch), bail — no probe, no toast.
-2. Else re-probe `getUserMedia({video:{deviceId}})` to distinguish causes: `NotAllowedError` → `"Camera permission was revoked"` (macOS Privacy revoke); `NotFoundError` → `"Camera disconnected"` (unplug); other → `"Camera unavailable"`.
+2. Else re-probe `getUserMedia({video:{deviceId}})` to distinguish causes: `NotAllowedError` → `"Camera permission was revoked"` (macOS Privacy revoke); missing (`isMissingDeviceError`) → `"Camera disconnected"` (unplug); other → `"Camera unavailable"`.
 3. Tear down camera state via the unified path: `markIntentionalCameraOff()` → `setCameraEnabled(false)` → `isCameraOn = false` → `broadcastVoiceStatus()` → toast.
 
 The `_intentionalCameraOff` module-level flag in `voiceActions.ts` is the gate. Producers: `handleCameraAction` disable branch, `syncCamera` rollback, the track-end handler's own teardown. Consumer: the track-end handler.

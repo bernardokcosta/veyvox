@@ -69,7 +69,11 @@
     "editRoles": "ロール編集",
     "viewFull": "全プロフィール表示",
     "addFriend": "フレンド追加",
-    "playingNow": "プレイ中"
+    "playingNow": "プレイ中",
+    "status": {
+      "change": "ステータスを変更",
+      "changeFailed": "ステータスを変更できませんでした: {{reason}}"
+    }
   },
   "activity": {
     "title": "今アクティブ",
@@ -95,5 +99,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "トラックを開く"
+  },
+  "notification": {
+    "requestTitle": "フレンド申請",
+    "requestBody": "{{name}} さんがフレンドになりたがっています"
   }
 }

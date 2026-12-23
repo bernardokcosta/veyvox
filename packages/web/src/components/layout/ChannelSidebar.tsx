@@ -10,7 +10,7 @@ import { useShownStatus } from '../../hooks/useShownStatus';
 import { VoiceChannel } from '../voice/VoiceChannel';
 import { VoiceControls } from '../voice/VoiceControls';
 import { useVoiceStore } from '../../stores/voiceStore';
-import { ProfileAvatar } from '../ui/ProfileAvatar';
+import { Avatar } from '../ui/Avatar';
 import { Mascot } from '../ui/Mascot';
 import { wsSend } from '../../hooks/useWebSocket';
 import { AudioManager } from '../../audio/AudioManager';
@@ -19,6 +19,8 @@ import { viewerCanActOn } from '../../utils/roleHierarchy';
 import { joinVoiceChannel, broadcastVoiceStatus, broadcastDeafenViaLiveKit } from '../../utils/voice';
 import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { VoiceJoinConfirmDialog } from '../voice/VoiceJoinConfirmDialog';
+import { useVoiceChannelClick } from '../../hooks/useVoiceChannelClick';
 import { DmSearchBar } from './DmSearchBar';
 import { DmListItem, type DmInviteCounterpart } from './DmListItem';
 import { LeftPanelResizeHandle } from './LeftPanelResizeHandle';
@@ -28,6 +30,7 @@ import { useAudioDevices } from '../../hooks/useAudioDevices';
 import { useInstanceUpdateBadge } from '../../hooks/useInstanceUpdateBadge';
 import { DropdownItem } from '../modals/settingsPanels/_shared/SettingsPickerPrimitives';
 import type { UserSettingsTab } from '../modals/UserSettings';
+import { sidebarDmMenuItem } from './sidebarDmMenuItem';
 import { ChannelMutedIndicator } from '../notifications/ChannelMutedIndicator';
 
 export function ChannelSidebar() {
@@ -375,7 +378,7 @@ export function ChannelSidebar() {
   const handleDmContextMenu = useCallback((e: React.MouseEvent, dm: DmChannel, counterpart: DmInviteCounterpart | null) => {
     e.preventDefault();
     e.stopPropagation();
-    const items: ContextMenuItem[] = [];
+    const items: ContextMenuItem[] = [sidebarDmMenuItem(dm.id)];
     if (counterpart) {
       const friend = counterpart.user;
       items.push({
@@ -406,7 +409,6 @@ export function ChannelSidebar() {
         },
       });
     }
-    if (items.length === 0) return;
     openContextMenu({ x: e.clientX, y: e.clientY }, items);
   }, [openContextMenu, openModal, t]);
 
@@ -415,7 +417,7 @@ export function ChannelSidebar() {
     navigate(`/channels/${currentSpaceId || '@me'}/${channelId}`);
   };
 
-  const handleVoiceJoin = (channelId: string) => {
+  const handleVoiceJoin = useCallback((channelId: string) => {
     // Don't re-join the same channel — prevents duplicate LiveKit connections.
     // A dropped session is the exception: the channel ID is kept so the user
     // can resume, so this click has to reach joinVoiceChannel to reconnect.
@@ -427,7 +429,10 @@ export function ChannelSidebar() {
     const connectFn = useVoiceStore.getState().connectFn;
     joinVoiceChannel(channelId, connectFn ?? undefined);
     navigate(`/channels/${currentSpaceId}/${channelId}`);
-  };
+  }, [currentVoiceChannelId, currentSpaceId, navigate]);
+
+  // Single click asks before joining, double click joins (user setting).
+  const voiceChannelClick = useVoiceChannelClick(handleVoiceJoin);
 
   // Floating bottom panel — shared between DM view and server view
   const floatingPanel = user ? (
@@ -618,17 +623,13 @@ export function ChannelSidebar() {
                   isUnread={unreadChannels.has(channel.id) && currentChannelId !== channel.id}
                   isDragging={activeDrag?.type === 'channel' && activeDrag.dragId === channel.id}
                   dropIndicator={dropTarget?.targetId === channel.id ? dropTarget.position : null}
-                  onChannelClick={channel.type === 'voice' ? (() => {
-                    const chPerms = channelPermissions.get(channel.id);
-                    const canConnect = hasPermissionBit(chPerms, PermissionBits.CONNECT);
-                    if (canConnect) handleVoiceJoin(channel.id);
-                  }) : (() => handleChannelClick(channel.id))}
+                  onChannelClick={() => handleChannelClick(channel.id)}
                   onSettingsClick={() => openModal('channelSettings', { channelId: channel.id })}
                   channelDragHandlers={channelHandlers(channel.id)}
                   voiceUserHandlers={voiceUserHandlers}
                   voiceChannelDropZone={voiceChannelDropZone(channel.id)}
                   channelPermissions={channelPermissions}
-                  handleVoiceJoin={handleVoiceJoin}
+                  onVoiceChannelClick={voiceChannelClick.handleClick}
                 />
               ))}
             </div>
@@ -732,17 +733,13 @@ export function ChannelSidebar() {
                       isUnread={unreadChannels.has(channel.id) && currentChannelId !== channel.id}
                       isDragging={activeDrag?.type === 'channel' && activeDrag.dragId === channel.id}
                       dropIndicator={dropTarget?.targetId === channel.id ? dropTarget.position : null}
-                      onChannelClick={channel.type === 'voice' ? (() => {
-                        const chPerms = channelPermissions.get(channel.id);
-                        const canConnect = hasPermissionBit(chPerms, PermissionBits.CONNECT);
-                        if (canConnect) handleVoiceJoin(channel.id);
-                      }) : (() => handleChannelClick(channel.id))}
+                      onChannelClick={() => handleChannelClick(channel.id)}
                       onSettingsClick={() => openModal('channelSettings', { channelId: channel.id })}
                       channelDragHandlers={channelHandlers(channel.id)}
                       voiceUserHandlers={voiceUserHandlers}
                       voiceChannelDropZone={voiceChannelDropZone(channel.id)}
                       channelPermissions={channelPermissions}
-                      handleVoiceJoin={handleVoiceJoin}
+                      onVoiceChannelClick={voiceChannelClick.handleClick}
                     />
                   ))}
                   {catChannels.length === 0 && (
@@ -785,6 +782,11 @@ export function ChannelSidebar() {
 
     </div>
     {floatingPanel}
+    <VoiceJoinConfirmDialog
+      channelId={voiceChannelClick.confirmChannelId}
+      onConfirm={voiceChannelClick.confirm}
+      onCancel={voiceChannelClick.cancel}
+    />
     <ConfirmDialog
       isOpen={deleteCategoryId !== null}
       onClose={() => setDeleteCategoryId(null)}
@@ -841,6 +843,16 @@ function UserAreaPanel({
   const setOutputDevice = useVoiceStore((s) => s.setOutputDevice);
   const updateBadge = useInstanceUpdateBadge();
   const shownStatus = useShownStatus(user, user.status);
+  const openUserProfile = useUIStore((s) => s.openUserProfile);
+  const avatarAnchorRef = useRef<HTMLDivElement>(null);
+
+  // The whole avatar + name area opens the user's own card, with the status
+  // picker. The card is anchored on the picture wherever the click lands, so
+  // it opens in the same place from the name as from the avatar.
+  const openOwnProfile = (e: React.SyntheticEvent<HTMLElement>) => {
+    const anchor = (avatarAnchorRef.current ?? e.currentTarget).getBoundingClientRect();
+    openUserProfile(user, anchor, 'right', undefined, { statusPicker: true });
+  };
 
   // Shared hook drives lists, permission state, and live devicechange refresh.
   const { permState, inputs: inputDevices, outputs: outputDevices, inputLabels, outputLabels, requestPermission } = useAudioDevices();
@@ -1128,8 +1140,21 @@ function UserAreaPanel({
       {/* User area bar */}
       <div className="h-[52px] px-2 flex items-center select-none">
         {/* Avatar + name */}
-        <div className="p-1 hover:bg-interactive-hover rounded-[4px] flex items-center gap-2 flex-1 min-w-0 cursor-pointer transition-colors group">
-          <ProfileAvatar src={user.avatar} name={user.displayName ?? user.username} size={34} status={shownStatus} user={user} />
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={openOwnProfile}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openOwnProfile(e);
+            }
+          }}
+          className="p-1 hover:bg-interactive-hover rounded-[4px] flex items-center gap-2 flex-1 min-w-0 cursor-pointer transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+        >
+          <div ref={avatarAnchorRef} className="flex flex-shrink-0">
+            <Avatar src={user.avatar} name={user.displayName ?? user.username} size={34} status={shownStatus} user={user} />
+          </div>
           <div className="flex-1 min-w-0">
             <div className="text-[13.5px] font-semibold text-txt-primary truncate leading-tight">{user.displayName ?? user.username}</div>
             <div className="text-[11px] text-txt-tertiary truncate leading-tight group-hover:text-txt-secondary">@{user.username}</div>
@@ -1227,7 +1252,7 @@ function ChannelItem({
   voiceUserHandlers,
   voiceChannelDropZone,
   channelPermissions,
-  handleVoiceJoin,
+  onVoiceChannelClick,
 }: {
   channel: Channel;
   isActive: boolean;
@@ -1257,7 +1282,7 @@ function ChannelItem({
     isValidTarget: boolean;
   };
   channelPermissions: ReadonlyMap<string, string>;
-  handleVoiceJoin: (channelId: string) => void;
+  onVoiceChannelClick: (channelId: string, event: React.MouseEvent) => void;
 }) {
   const chPerms = channelPermissions.get(channel.id);
   // Editing and deleting a channel check MANAGE_CHANNELS with its overrides,
@@ -1274,7 +1299,7 @@ function ChannelItem({
         <VoiceChannel
           channelId={channel.id}
           channelName={channel.name}
-          onClick={() => canConnect && handleVoiceJoin(channel.id)}
+          onClick={(e) => { if (canConnect) onVoiceChannelClick(channel.id, e); }}
           locked={!canConnect}
           canManage={canManage}
           onSettingsClick={onSettingsClick}
@@ -1316,7 +1341,7 @@ function ChannelItem({
         </svg>
         <span className={`truncate text-[15px] leading-5 tracking-[0.01em] flex-1 text-left ${isUnread ? 'font-semibold' : 'font-medium'}`}>{channel.name}</span>
         <ChannelMutedIndicator channelId={channel.id} className={`text-txt-tertiary ${isUnread ? 'mr-3' : ''}`} />
-        {canManage && (
+        {(canManage || hasPermissionBit(chPerms, PermissionBits.MANAGE_WEBHOOKS)) && (
           <svg
             width="16"
             height="16"

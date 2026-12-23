@@ -116,6 +116,41 @@ describe('per-channel load state', () => {
   });
 });
 
+describe('history the cap dropped', () => {
+  const page = (from: number, to: number): MessageWithUser[] => Array.from({ length: to - from + 1 }, (_, i) => msg(String(from + i)));
+
+  it('can be paged back in after a fully loaded channel outgrows the cap', async () => {
+    useChatStore.setState({ messages: new Map([[A, page(1001, 1200)]]), hasMore: new Map([[A, false]]) });
+
+    useChatStore.getState().addRealtimeMessage(A, msg('1201'));
+
+    expect(useChatStore.getState().hasMore.get(A)).toBe(true);
+    channelsMessages.mockResolvedValue([msg('1001')]);
+    await useChatStore.getState().loadMoreMessages(A);
+    expect(channelsMessages).toHaveBeenCalledWith(A, '1002', 50);
+    expect(useChatStore.getState().messages.get(A)?.[0]?.id).toBe('1001');
+  });
+
+  it('leaves a channel nobody opened unloaded', () => {
+    useChatStore.setState({ messages: new Map([[A, page(1001, 1200)]]) });
+    useChatStore.getState().addRealtimeMessage(A, msg('1201'));
+    expect(useChatStore.getState().hasMore.has(A)).toBe(false);
+  });
+
+  it('drops an older page for a cache that was replaced while it loaded', async () => {
+    let answer: (page: MessageWithUser[]) => void = () => {};
+    channelsMessages.mockReturnValue(new Promise<MessageWithUser[]>((resolve) => { answer = resolve; }));
+    useChatStore.setState({ messages: new Map([[A, page(100, 110)]]), hasMore: new Map([[A, true]]) });
+
+    const load = useChatStore.getState().loadMoreMessages(A);
+    useChatStore.setState({ messages: new Map([[A, page(500, 510)]]) });
+    answer([msg('99')]);
+
+    expect(await load).toBe(false);
+    expect(useChatStore.getState().messages.get(A)?.[0]?.id).toBe('500');
+  });
+});
+
 describe('read states only move forward', () => {
   it('does not ack a detached window', () => {
     useChatStore.setState({

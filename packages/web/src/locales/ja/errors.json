@@ -207,7 +207,7 @@
   "layout_arrays_required": "レイアウトはチャンネルとカテゴリ双方を含む必要があります。",
   "message_empty": "メッセージはテキストか添付が必要。",
   "pin_not_found": "そのメッセージはピン留めされていません",
-  "pin_limit_reached": "このチャンネルは既に {{max}} 件ピン留め",
+  "pin_limit_reached": "ここには既に {{max}} 件のピン留めがあります",
   "message_edit_not_author": "自分のメッセージのみ編集可能。",
   "message_delete_forbidden": "このメッセージは削除不可。",
   "poke_target_no_access": "そのメンバーはこのチャンネルを見られないためここでつつくことはできません。",
@@ -262,5 +262,13 @@
   "game_already_installed": "そのゲームはすでにインストールされています。",
   "game_room_not_found": "そのゲームルームは存在しません。",
   "game_voice_required": "ゲームに参加する前にこのボイスチャンネルに接続してください。",
-  "game_update_failed": "ゲームを更新できませんでした。もう一度お試しください。"
+  "game_update_failed": "ゲームを更新できませんでした。もう一度お試しください。",
+  "channel_not_in_category": "このチャンネルはどのカテゴリにも属していません。",
+  "everyone_role_not_mentionable": "@everyone ロールは @everyone でメンションするため、メンション可能に設定できません。",
+  "everyone_role_not_hoistable": "@everyone ロールには全メンバーが含まれるため、別グループとして表示できません。",
+  "space_owner_display_invalid": "オーナー表示の設定が正しくありません。各スイッチはオンかオフ、色は #rrggbb 形式で指定してください。",
+  "game_crashed": "ゲームが予期せず停止しました。少し待ってから新しく始めてください。",
+  "game_manifest_changed": "確認中にゲームの内容が変わりました。もう一度確認してください。",
+  "webhook_limit_reached": "1 つのチャンネルに作成できる Webhook は最大 {{max}} 個です。",
+  "push_disabled": "このサーバーではプッシュ通知が無効になっています。"
 }

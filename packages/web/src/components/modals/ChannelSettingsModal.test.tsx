@@ -17,6 +17,7 @@ vi.mock('../../audio/AudioManager', () => ({
 const mockGetOverrides = vi.fn();
 const mockUpdateChannel = vi.fn();
 const mockDeleteChannel = vi.fn();
+const mockListWebhooks = vi.fn();
 // Mocked where it is defined, so the modal and the store's own actions both
 // reach the stub.
 vi.mock('../../api/client', async (importOriginal) => ({
@@ -27,6 +28,7 @@ vi.mock('../../api/client', async (importOriginal) => ({
       update: (...args: unknown[]) => mockUpdateChannel(...args),
       delete: (...args: unknown[]) => mockDeleteChannel(...args),
     },
+    webhooks: { list: (...args: unknown[]) => mockListWebhooks(...args) },
   },
 }));
 
@@ -79,6 +81,7 @@ beforeEach(() => {
   mockGetOverrides.mockResolvedValue([]);
   mockUpdateChannel.mockReset();
   mockDeleteChannel.mockReset().mockResolvedValue({ success: true });
+  mockListWebhooks.mockReset().mockResolvedValue({ webhooks: [] });
 });
 
 // Each control reads the permissions at the scope its server route checks:
@@ -104,6 +107,23 @@ describe('ChannelSettingsModal permission scope', () => {
     expect(screen.getByRole('button', { name: 'Delete Channel' })).toBeTruthy();
     expect(screen.queryByText('Private Channel')).toBeNull();
     expect(mockGetOverrides).not.toHaveBeenCalled();
+  });
+
+  it('offers Webhooks, and only them, to whoever holds just MANAGE_WEBHOOKS in the channel', async () => {
+    seed(bits(PermissionBits.VIEW_CHANNEL), bits(PermissionBits.VIEW_CHANNEL, PermissionBits.MANAGE_WEBHOOKS));
+    render(<ChannelSettingsModal />);
+    expect(screen.queryByRole('button', { name: 'Permissions' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Webhooks' }));
+    await waitFor(() => expect(mockListWebhooks).toHaveBeenCalledWith('channel-1'));
+    // Creating one takes SEND_MESSAGES too.
+    expect(screen.queryByRole('button', { name: 'Create webhook' })).toBeNull();
+  });
+
+  it('has no Webhooks tab when an override takes MANAGE_WEBHOOKS away here', () => {
+    seed(bits(PermissionBits.MANAGE_WEBHOOKS, PermissionBits.MANAGE_ROLES), bits(PermissionBits.VIEW_CHANNEL));
+    render(<ChannelSettingsModal />);
+    expect(screen.getByRole('button', { name: 'Permissions' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Webhooks' })).toBeNull();
   });
 
   it('with MANAGE_ROLES fetches overrides and shows the privacy row', async () => {

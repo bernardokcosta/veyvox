@@ -46,6 +46,17 @@ export function userDevicesSignature(devices: readonly MediaDeviceInfo[]): strin
     .join('\n');
 }
 
+/**
+ * The microphone the OS uses by default now, or null when the browser does not
+ * say: only Chromium lists a `default` entry, and before the permission is
+ * granted it names nothing. The entry carries the group and label of the
+ * device it stands for.
+ */
+export function systemDefaultInput(devices: readonly MediaDeviceInfo[]): Pick<MediaDeviceInfo, 'groupId' | 'label'> | null {
+  const entry = devices.find((d) => d.kind === 'audioinput' && d.deviceId === 'default');
+  return entry && (entry.label || entry.groupId) ? { groupId: entry.groupId, label: entry.label } : null;
+}
+
 type StartResult = Awaited<ReturnType<NonNullable<NonNullable<ReturnType<typeof getElectronAPI>>['startSystemAudio']>>>;
 
 /**

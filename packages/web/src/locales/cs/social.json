@@ -75,7 +75,11 @@
     "editRoles": "Upravit role",
     "viewFull": "Zobrazit celý profil",
     "addFriend": "Přidat přítele",
-    "playingNow": "Právě hraje"
+    "playingNow": "Právě hraje",
+    "status": {
+      "change": "Změnit stav",
+      "changeFailed": "Stav se nepodařilo změnit: {{reason}}"
+    }
   },
   "activity": {
     "title": "Právě aktivní",
@@ -101,5 +105,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Otevřít skladbu"
+  },
+  "notification": {
+    "requestTitle": "Žádost o přátelství",
+    "requestBody": "{{name}} se s vámi chce přátelit"
   }
 }

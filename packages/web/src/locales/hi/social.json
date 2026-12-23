@@ -71,7 +71,11 @@
     "editRoles": "भूमिकाएं संपादित करें",
     "viewFull": "पूर्ण प्रोफ़ाइल देखें",
     "addFriend": "मित्र जोड़ें",
-    "playingNow": "अभी खेल रहा"
+    "playingNow": "अभी खेल रहा",
+    "status": {
+      "change": "स्थिति बदलें",
+      "changeFailed": "आपकी स्थिति नहीं बदली जा सकी: {{reason}}"
+    }
   },
   "activity": {
     "title": "अभी सक्रिय",
@@ -97,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "ट्रैक खोलें"
+  },
+  "notification": {
+    "requestTitle": "मित्र अनुरोध",
+    "requestBody": "{{name}} आपसे मित्रता करना चाहते हैं"
   }
 }

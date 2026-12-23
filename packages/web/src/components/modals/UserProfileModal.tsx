@@ -1,5 +1,6 @@
 import { getFriendshipStatus, type FriendshipStatus } from '../../utils/friendshipStatus';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useFormatters } from '../../i18n/formatters';
 import { describeError } from '../../i18n/errors';
@@ -20,12 +21,14 @@ import { openDirectMessage } from '../../utils/openDirectMessage';
 import { uploadUrl } from '../../utils/assetUrls';
 import { presenceLabel } from '../../i18n/presence';
 import { replaceEmojiShortcodes, useEmojiShortcodeNames } from '../../utils/emojiShortcodes';
-import { getProfileMember, useProfileMemberRoles } from '../../hooks/useProfileMember';
+import { getProfileMember, useProfileMemberRoles, useProfileOwnedSpace } from '../../hooks/useProfileMember';
+import { goBackMobile } from '../../utils/mobileHistory';
 import { useShownStatus } from '../../hooks/useShownStatus';
 import { ProfileRoles } from '../ui/ProfileRoles';
 import { ProfileSpaceNickname } from '../ui/ProfileSpaceNickname';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ProfileActivities } from '../ui/ProfileActivities';
+import { usePortalContainer } from '../../hooks/usePortalContainer';
 
 const EMPTY_ACTIVITIES: Activity[] = [];
 
@@ -39,6 +42,10 @@ export function UserProfileModal() {
 }
 
 function ProfileContent({ revision }: { revision: number }) {
+  // Portaled like every dialog (see Modal): "View full profile" opens from a
+  // profile card, also inside the fullscreen voice call, where only the
+  // fullscreen element renders.
+  const portalContainer = usePortalContainer();
   useEmojiShortcodeNames();
   const { t } = useTranslation(['social', 'common']);
   const activeModal = useUIStore((s) => s.activeModal);
@@ -69,6 +76,7 @@ function ProfileContent({ revision }: { revision: number }) {
   const memberSpaceId = memberContext?.spaceId;
   const memberUserId = memberContext?.userId;
   const roles = useProfileMemberRoles(memberContext);
+  const ownedSpace = useProfileOwnedSpace(memberContext);
 
   const friendship: FriendshipStatus = user
     ? getFriendshipStatus({ viewedUser: user, selfUserId: selfId, friends, requests })
@@ -109,15 +117,23 @@ function ProfileContent({ revision }: { revision: number }) {
     return () => { alive = false; };
   }, [isOpen, userId, passedUser, memberSpaceId, memberUserId, revision]);
 
+  // On a phone the profile is a screen of its own, and closing it leaves that
+  // screen. Actions that lead elsewhere only close the dialog.
+  const close = useCallback(() => {
+    const ui = useUIStore.getState();
+    ui.closeModal();
+    if (ui.isMobile && ui.mobileStack.at(-1)?.screen === 'user-profile') goBackMobile();
+  }, []);
+
   // Escape to close
   useEffect(() => {
     if (!isOpen) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') close();
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [isOpen, closeModal]);
+  }, [isOpen, close]);
 
   const shownStatus = useShownStatus(user, user?.status);
 
@@ -198,6 +214,12 @@ function ProfileContent({ revision }: { revision: number }) {
 
   const handleGoToSpace = (spaceId: string) => {
     closeModal();
+    const ui = useUIStore.getState();
+    if (ui.isMobile) {
+      // The space's channel list is the root of the Spaces tab.
+      useSpaceStore.getState().setCurrentSpace(spaceId);
+      ui.setMobileTab('spaces');
+    }
     navigate(`/channels/${spaceId}`);
   };
 
@@ -208,9 +230,9 @@ function ProfileContent({ revision }: { revision: number }) {
     { key: 'spaces', label: t('social:profile.tabs.mutualSpaces'), count: mutualSpaces.length },
   ];
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center animate-fade-in">
-      <div className="absolute inset-0 bg-black/50" onClick={closeModal} />
+      <div className="absolute inset-0 bg-black/50" onClick={close} />
       <div className="relative max-w-lg w-full mx-4 max-h-[calc(calc(100*var(--app-vh))-2rem)] flex flex-col glass-modal rounded-lg animate-slide-up overflow-hidden">
         {/* Banner */}
         <div
@@ -222,7 +244,7 @@ function ProfileContent({ revision }: { revision: number }) {
         >
           {/* Close button */}
           <button
-            onClick={closeModal}
+            onClick={close}
             className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
@@ -302,7 +324,7 @@ function ProfileContent({ revision }: { revision: number }) {
                 </div>
               )}
 
-              <ProfileRoles roles={roles} />
+              <ProfileRoles roles={roles} ownerSpace={ownedSpace} />
 
               {/* Member Since */}
               <div>
@@ -464,6 +486,7 @@ function ProfileContent({ revision }: { revision: number }) {
         )}
       </div>
 
-    </div>
+    </div>,
+    portalContainer,
   );
 }

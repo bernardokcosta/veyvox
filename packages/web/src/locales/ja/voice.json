@@ -9,7 +9,8 @@
     "cameraUnavailable": "カメラ利用不可",
     "cameraPermissionRevoked": "カメラ権限を取り消し",
     "cameraDisconnected": "カメラ切断",
-    "joinedOtherSession": "音声切断 — 他セッションから参加"
+    "joinedOtherSession": "音声切断 — 他セッションから参加",
+    "outputDisconnectedDefault": "スピーカー切断 — システム既定に切替"
   },
   "juno": {
     "pizza": {
@@ -360,7 +361,9 @@
       "encoderImplementation": "エンコーダ実装",
       "qpDelta": "QP合計デルタ",
       "nackDelta": "NACKデルタ",
-      "pliDelta": "PLIデルタ"
+      "pliDelta": "PLIデルタ",
+      "acceleration": "アクセラレーション",
+      "encodeTime": "1フレームのエンコード時間"
     },
     "source": {
       "microphone": "マイク",
@@ -369,7 +372,25 @@
       "screenAudio": "画面音声",
       "unknown": "不明"
     },
-    "remoteParticipant": "リモート"
+    "remoteParticipant": "リモート",
+    "acceleration": {
+      "hardware": "ハードウェア",
+      "software": "ソフトウェア",
+      "unknown": "不明"
+    },
+    "limitation": {
+      "cpu": "CPUによる制限",
+      "bandwidth": "帯域幅による制限",
+      "other": "品質制限中"
+    },
+    "recorder": {
+      "title": "統計の記録",
+      "hint": "このパネルを閉じても、画面共有の品質を最大1時間記録します。名前やアドレスは保存されません。",
+      "start": "記録を開始",
+      "stop": "停止 ({{time}})",
+      "copy": "JSONをコピー",
+      "copyFailed": "記録をコピーできませんでした"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -485,7 +506,12 @@
     "watch": "配信視聴",
     "watchShort": "視聴",
     "mute": "配信ミュート",
-    "isStreaming": "{{name}} が配信中"
+    "isStreaming": "{{name}} が配信中",
+    "watchersLabel_other": "{{count}}人があなたの配信を視聴中",
+    "watchersHeading_other": "視聴中 — {{count}}",
+    "watchersTitle": "視聴しているユーザー",
+    "watchersEmpty": "まだ誰も視聴していません",
+    "audioOnly": "音声のみ：映像はオフです"
   },
   "streamDiagnostics": {
     "publisherNetwork": "配信者のネットワーク不安定",
@@ -611,5 +637,31 @@
   },
   "callOngoing": "通話中",
   "rejoinCall": "通話に戻る",
-  "callWaiting": "相手を待っています · あと {{remaining}} で終了"
+  "callWaiting": "相手を待っています · あと {{remaining}} で終了",
+  "ownView": {
+    "title": "自分の表示",
+    "localOnly": "この変更はあなたにだけ表示されます。他の人からは引き続き見えています。",
+    "hideTile": "自分のタイルを非表示",
+    "hideScreen": "自分の画面共有タイルを非表示",
+    "remember": "次回も適用する",
+    "notSharing": "画面を共有していません"
+  },
+  "layout": {
+    "title": "通話のレイアウト",
+    "grid": "グリッド",
+    "stage": "ステージ",
+    "stageSide": "ステージ（右に一覧）",
+    "moveToStage": "大きく表示",
+    "moveToStrip": "一覧に移動",
+    "emptyStage": "タイルをここにドラッグすると大きく表示されます",
+    "backToStage": "ステージ表示に戻る",
+    "returnToStageHint": "クリックしてステージ表示に戻る"
+  },
+  "joinConfirm": {
+    "title": "{{channel}} に参加しますか？",
+    "description": "このボイスチャンネルに接続します。",
+    "leaveCurrentChannel": "現在のボイスチャンネルから退出して、このチャンネルに接続します。",
+    "leaveCall": "現在の通話から退出して、このボイスチャンネルに接続します。",
+    "confirm": "参加"
+  }
 }

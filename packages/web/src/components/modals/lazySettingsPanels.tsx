@@ -48,6 +48,8 @@ export const PrivacyPanel = lazyPanel(() => import('./settingsPanels/PrivacyPane
 export const KeybindsPanel = lazyPanel(() => import('./settingsPanels/KeybindsPanel'), (m) => m.KeybindsPanel);
 export const DesktopPanel = lazyPanel(() => import('./settingsPanels/DesktopPanel'), (m) => m.DesktopPanel);
 export const DesktopDownloadPanel = lazyPanel(() => import('./settingsPanels/DesktopDownloadPanel'), (m) => m.DesktopDownloadPanel);
+export const NotificationsPanel = lazyPanel(() => import('./settingsPanels/NotificationsPanel'), (m) => m.NotificationsPanel);
+export const AndroidPanel = lazyPanel(() => import('./settingsPanels/AndroidPanel'), (m) => m.AndroidPanel);
 export const InstancePanel = lazyPanel(() => import('./settingsPanels/InstancePanel'), (m) => m.InstancePanel);
 export const BotsPanel = lazyPanel(() => import('./settingsPanels/BotsPanel'), (m) => m.BotsPanel);
 export const DeveloperPanel = lazyPanel(() => import('./settingsPanels/DeveloperPanel'), (m) => m.DeveloperPanel);
@@ -92,11 +94,11 @@ function SettingsPanelFallback() {
  * import, so trying again in place cannot succeed; a reload fetches the
  * current build.
  */
-function SettingsPanelLoadFailed() {
+function SettingsPanelLoadFailed({ message }: { message?: string }) {
   const { t } = useTranslation('common');
   return (
     <div className="p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm flex flex-wrap items-center gap-3">
-      <span>{t('states.loadSettingsFailed')}</span>
+      <span>{message ?? t('states.loadSettingsFailed')}</span>
       <button
         type="button"
         onClick={() => window.location.reload()}
@@ -113,7 +115,7 @@ function SettingsPanelLoadFailed() {
  * and a call in progress, stays up. Any other error is rethrown to the app's
  * error boundary.
  */
-class PanelLoadBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class PanelLoadBoundary extends Component<{ children: ReactNode; message?: string }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError(error: unknown): { failed: boolean } {
@@ -126,17 +128,18 @@ class PanelLoadBoundary extends Component<{ children: ReactNode }, { failed: boo
   }
 
   render() {
-    return this.state.failed ? <SettingsPanelLoadFailed /> : this.props.children;
+    return this.state.failed ? <SettingsPanelLoadFailed message={this.props.message} /> : this.props.children;
   }
 }
 
 /**
  * The boundary every lazily loaded settings panel renders inside. Callers key
- * it by the open tab, so a failed tab does not block the others.
+ * it by the open tab, so a failed tab does not block the others. `message`
+ * replaces the failure text for something that is not a settings panel.
  */
-export function SettingsPanelSuspense({ children }: { children: ReactNode }) {
+export function SettingsPanelSuspense({ children, message }: { children: ReactNode; message?: string }) {
   return (
-    <PanelLoadBoundary>
+    <PanelLoadBoundary message={message}>
       <Suspense fallback={<SettingsPanelFallback />}>{children}</Suspense>
     </PanelLoadBoundary>
   );

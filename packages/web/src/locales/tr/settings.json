@@ -27,6 +27,11 @@
       },
       "meter": {
         "hint": "Seviye ölçer bir ses kanalına katıldığında etkinleşir."
+      },
+      "gate": {
+        "label": "Sesle etkinleştirme",
+        "description": "Sesiniz yalnızca eşikten yüksek olduğunda gönderilir. Ayarlamak için göstergedeki işareti sürükleyin.",
+        "thresholdLabel": "Sesle etkinleştirme eşiği"
       }
     },
     "output": {
@@ -125,6 +130,32 @@
         "label": "Otomatik kazanç denetimi",
         "description": "Mikrofon sesini otomatik ayarlar. Yayınlar sırasında sesin kısılmasına yol açabilir."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Ses kanalları",
+      "enabled": {
+        "label": "Katılmadan önce onayla",
+        "description": "Bir ses kanalına tek tıklama bağlanmadan önce sorar. Çift tıklama hemen katılır."
+      },
+      "clickDelay": {
+        "label": "Çift tıklama süresi",
+        "description": "Sormadan önce ilk tıklamanın ikincisini ne kadar bekleyeceği. Çift tıklamaların onayı açıyorsa süreyi artır."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Başkalarının videosu",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameralar ve izlediğiniz yayınlar."
+      },
+      "saver": {
+        "label": "Veri tasarrufu",
+        "description": "Kameralar düşük kalitede gelir. İzlediğiniz yayınlar net kalır."
+      },
+      "audio": {
+        "label": "Yalnızca ses",
+        "description": "Video yok. Aramayı ve izlediğiniz yayınları duyarsınız."
+      }
     }
   },
   "nav": {
@@ -141,7 +172,9 @@
       "instance": "Örnek",
       "bots": "Botlar",
       "developer": "Geliştirici",
-      "stickers": "Çıkartmalar"
+      "stickers": "Çıkartmalar",
+      "android": "Android",
+      "notifications": "Bildirimler"
     },
     "logOut": "Çıkış yap",
     "backToMenu": "Ayar menüsüne dön"
@@ -573,5 +606,17 @@
     "deletePackTitle": "\"{{name}}\" silinsin mi?",
     "deletePackDescription": "Albüm kaldırılır. Gönderilmiş çıkartmalar sohbette kalır.",
     "deletePackSuccess": "Albüm silindi."
+  },
+  "notifications": {
+    "label": "Bu cihazdaki bildirimler",
+    "hint": "Veyvox'a bakmadığınızda gelen direkt mesajlar, bahsetmeler, aramalar ve arkadaşlık istekleri. Her alanın kendi ayarları vardır.",
+    "unsupported": "Bu tarayıcı bildirim gösteremiyor.",
+    "needsHttps": "Bildirimler güvenli bir bağlantı (https) gerektirir.",
+    "homeScreen": "iPhone veya iPad'de önce Veyvox'u Ana Ekran'a ekleyin ve oradan açın.",
+    "blocked": "Tarayıcınızda engellendi. Tarayıcı ayarlarında bu sitenin bildirimlerine izin verin.",
+    "active": "Veyvox kapalıyken de gelir.",
+    "disabled": "Yalnızca Veyvox açıkken: bu sunucu anlık bildirimleri kapatmış.",
+    "failed": "Yalnızca Veyvox açıkken: tarayıcınızın anlık bildirim hizmetine ulaşılamadı.",
+    "privacy": "Veyvox kapalıyken bildirimler, tarayıcı üreticinizin hizmetinden şifreli olarak geçer. Hizmet bildirimin ne zaman geldiğini görür, ne dediğini görmez."
   }
 }

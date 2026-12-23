@@ -354,7 +354,25 @@
     "unheldLocked": "Anda hanya dapat mengalihkan izin yang Anda miliki. Sisanya terkunci.",
     "unheldPermission": "Anda tidak punya izin ini",
     "copyUnheld": "Peran ini punya izin yang tak Anda miliki, jadi Anda tak dapat menyalinnya.",
-    "copyDeleteUnheld": "Peran ini punya izin yang tak Anda miliki, jadi Anda tak dapat menyalin atau menghapusnya."
+    "copyDeleteUnheld": "Peran ini punya izin yang tak Anda miliki, jadi Anda tak dapat menyalin atau menghapusnya.",
+    "hoisted": "Tampilkan anggota dengan peran ini secara terpisah di daftar anggota",
+    "hoistedHint": "Anggota tercantum di bawah peran tertinggi yang ditampilkan terpisah, atau bersama semua yang online.",
+    "mentionable": "Izinkan siapa pun @menyebut peran ini",
+    "mentionableHint": "Tanpa ini, hanya anggota dengan “{{permission}}” yang dapat menyebutnya.",
+    "owner": {
+      "entryHint": "Memiliki semua izin. Pilih cara pemilik ditampilkan.",
+      "title": "Tampilan pemilik",
+      "ownerOnly": "Hanya pemilik yang dapat mengubah cara pemilik ditampilkan.",
+      "rolesNote": "Pemilik memiliki semua izin. Peran yang diberikan kepada pemilik hanya mengubah tampilannya.",
+      "colorLabel": "Warna nama",
+      "colorDefault": "Bawaan",
+      "display": "Tampilan",
+      "hoisted": "Tampilkan pemilik dalam grup tersendiri di bagian atas daftar anggota",
+      "colorOverrides": "Gunakan warna ini meskipun pemilik memiliki peran",
+      "crown": "Tampilkan mahkota di samping nama pemilik di daftar anggota",
+      "mentionable": "Izinkan siapa pun @menyebut pemilik",
+      "saved": "Tampilan pemilik disimpan"
+    }
   },
   "memberRoles": {
     "title": "Edit peran untuk {{name}}",
@@ -388,7 +406,8 @@
       "moveMembers": "Pindah Anggota",
       "stream": "Siaran",
       "disconnectMembers": "Putuskan Anggota",
-      "mentionEveryone": "Sebut @everyone, @here, dan Peran"
+      "mentionEveryone": "Sebut @everyone, @here, dan Peran",
+      "manageWebhooks": "Kelola Webhook"
     },
     "tristate": {
       "deny": "Tolak",
@@ -417,7 +436,17 @@
     "removeUnheldShort": "Hanya yang punya izin ini yang dapat menghapusnya",
     "aboveYouRole": "Peran ini pada atau di atas peran tertinggi Anda. Anda dapat melihat override-nya tetapi tidak mengubah atau menghapusnya.",
     "aboveYouMember": "Anggota ini pada atau di atas Anda. Anda dapat melihat override-nya tetapi tidak mengubah atau menghapusnya.",
-    "aboveYouShort": "Pada atau di atas peran tertinggi Anda"
+    "aboveYouShort": "Pada atau di atas peran tertinggi Anda",
+    "categorySync": {
+      "synced": "Tersinkron dengan <strong>{{name}}</strong>: saluran ini mengikuti izin kategori.",
+      "notSynced": "Tidak tersinkron dengan <strong>{{name}}</strong>: saluran ini memiliki izin sendiri.",
+      "syncNow": "Sinkronkan sekarang",
+      "syncing": "Menyinkronkan…",
+      "saveFirst": "Simpan atau buang perubahan Anda dahulu.",
+      "confirmTitle": "Sinkronkan dengan {{name}}?",
+      "confirmDescription": "Izin khusus saluran ini akan dihapus dan saluran akan kembali mengikuti <strong>{{name}}</strong>. Orang yang diizinkan kategori mungkin dapat melihat saluran ini.",
+      "confirm": "Sinkronkan"
+    }
   },
   "sidebar": {
     "directMessages": "Pesan Langsung",
@@ -438,7 +467,8 @@
       "created": "Folder dibuat",
       "moved": "Dipindah ke folder",
       "removed": "Dihapus dari folder",
-      "ungrouped": "Folder diurai"
+      "ungrouped": "Folder diurai",
+      "voiceActive": "Ada orang di suara dalam folder ini"
     },
     "space": {
       "inviteCopied": "Tautan undangan disalin ke papan klip",
@@ -454,9 +484,11 @@
       },
       "left": "Keluar ruang",
       "leaveFailed": "Gagal keluar ruang",
-      "unreadMessages_one": "{{count}} pesan belum dibaca",
-      "unreadMessages_other": "{{count}} pesan belum dibaca",
-      "unreadMessagesOver99": "Lebih dari 99 pesan belum dibaca"
+      "voiceActive": "Ada orang di suara",
+      "voiceHeading_other": "Di suara — {{count}}",
+      "voiceMore_other": "{{count}} orang lagi di suara",
+      "voiceLoading": "Memuat…",
+      "unreadMentions": "Sebutan belum dibaca: {{n}}"
     },
     "dmList": {
       "newDm": "Pesan Langsung Baru",
@@ -489,7 +521,12 @@
     },
     "dmUnreadMessages_one": "{{count}} DM belum dibaca",
     "dmUnreadMessages_other": "{{count}} DM belum dibaca",
-    "dmUnreadMessagesOver99": "Lebih dari 99 DM belum dibaca"
+    "dmUnreadMessagesOver99": "Lebih dari 99 DM belum dibaca",
+    "friendRequests": "Permintaan pertemanan: {{n}}",
+    "keptDms": {
+      "keep": "Simpan di bilah sisi",
+      "remove": "Hapus dari bilah sisi"
+    }
   },
   "channels": {
     "resizeHandle": "Ubah ukuran daftar kanal",
@@ -630,5 +667,18 @@
     "empty": "Ruang ini belum punya album stiker.",
     "create": "Buat album ruang",
     "add": "Tambah stiker"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "Izinkan aplikasi lain mengirim ke saluran ini. Setiap webhook punya URL privat yang menerima data berformat Discord dan Slack.",
+    "name": "Nama webhook",
+    "create": "Buat webhook",
+    "secret": "Salin URL kini. Ditampilkan hanya sekali, dan siapa pun yang memiliki salah satunya dapat mengirim di sini.",
+    "discord": "URL Discord",
+    "slack": "URL Slack",
+    "rotate": "Setel ulang URL",
+    "remove": "Hapus webhook",
+    "revoke": "URL {{name}} saat ini langsung berhenti berfungsi. Pesan yang sudah terkirim tetap ada.",
+    "inactive": "Tidak mengirim: pembuat URL-nya tidak lagi dapat mengirim di sini. Setel ulang URL untuk memakainya lagi."
   }
 }

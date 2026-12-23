@@ -12,5 +12,30 @@
     "openCall": "Aramayı aç",
     "cancelCall": "Aramayı iptal et",
     "unknownChannel": "kanal"
+  },
+  "android": {
+    "channels": {
+      "call": "Devam eden aramalar",
+      "dm": "Direkt mesajlar",
+      "mention": "Bahsetmeler",
+      "channel": "Kanal mesajları",
+      "incomingCall": "Gelen aramalar"
+    },
+    "cameraPaused": "Uygulama arka plandayken kamera kapatıldı.",
+    "newMessage": "Yeni mesaj",
+    "notifications": "Bildirimler",
+    "notificationsHint": "Başka bir uygulama kullanırken gelen mesajlar ve aramalar. Android, Veyvox'u kapatınca kesilir.",
+    "onUse": "İlk kullanımda sorulur.",
+    "bluetooth": "Bluetooth kulaklık",
+    "bluetoothHint": "Aramalarda Bluetooth kulaklık kullanmak için.",
+    "blocked": "Android ayarlarında engelli",
+    "allow": "İzin ver",
+    "openSettings": "Android ayarlarını aç",
+    "test": "Test gönder",
+    "testBody": "Bildirimler çalışıyor.",
+    "enable": "Bildirimleri aç",
+    "later": "Şimdi değil",
+    "deniedBlocked": "Android, Veyvox için mikrofonu veya kamerayı engelliyor.",
+    "deniedBusy": "Android izin isteyemedi. Tekrar dene."
   }
 }

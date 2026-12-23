@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import type { SpaceFolder } from '@veyvox/shared';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useContextMenuStore } from '../../stores/contextMenuStore';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { useDragToClose } from '../../hooks/useDragToClose';
 import { getSpaceGradient } from '../../utils/gradients';
+import { isEditableTarget } from '../../utils/editableTarget';
 
 const FOLDER_COLORS = [
   { name: 'Mint', value: 'rgb(var(--accent-mint))' },
@@ -42,6 +44,11 @@ export function MobileFolderSheet({ folder, onClose, onSelectSpace, onUpdateFold
   };
 
   const handleFolderContextMenu = (e: React.MouseEvent) => {
+    // The rename field keeps the platform's text menu.
+    if (isEditableTarget(e.target)) {
+      e.stopPropagation();
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     openContextMenu({ x: e.clientX, y: e.clientY }, [
@@ -93,6 +100,7 @@ export function MobileFolderSheet({ folder, onClose, onSelectSpace, onUpdateFold
   // open keyframe doesn't re-run during snap-back / close-out.
   const { sheetStyle: dragStyle, handleProps: dragHandleProps, hasInteracted } =
     useDragToClose({ onClose });
+  useBackLayer(true, onClose);
 
   return (
     <>

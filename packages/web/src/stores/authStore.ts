@@ -15,9 +15,13 @@ import { useChannelPokeStore } from './channelPokeStore';
 import { useEphemeralReplyStore } from './ephemeralReplyStore';
 import { useSoundboardStore } from './soundboardStore';
 import { useGameStore } from './gameStore';
+import { disableWebPush } from '../platform/webPush';
+import { useSidebarDmStore } from './sidebarDmStore';
 import { useUnreadCountStore } from './unreadCountStore';
 import { useTransferStore } from './transferStore';
 import { useBookmarkStore } from './bookmarkStore';
+import { useSpaceVoiceRosterStore } from './spaceVoiceRosterStore';
+import { useChannelViewersStore } from './channelViewersStore';
 
 interface AuthState {
   /** In-memory lifecycle revision; distinct sessions may reuse the same JWT bytes. */
@@ -50,10 +54,12 @@ function resetUserStores(): void {
   useChatStore.getState().clearAllMessages();
   useSpaceStore.getState().reset();
   useChannelPokeStore.getState().reset();
+  useChannelViewersStore.getState().reset();
   useEphemeralReplyStore.getState().reset();
   useSoundboardStore.getState().reset();
   useGameStore.getState().reset();
   useUnreadCountStore.getState().reset();
+  useSidebarDmStore.getState().reset();
   useSocialStore.getState().reset();
   useDiscoverStore.getState().reset();
   useVoiceStore.getState().resetSession();
@@ -62,6 +68,7 @@ function resetUserStores(): void {
   useSettingsStore.getState().resetUpdateState();
   useDeveloperModeStore.getState().reset();
   useBookmarkStore.getState().reset();
+  useSpaceVoiceRosterStore.getState().reset();
 }
 
 function readSessionToken(): string | null {
@@ -125,6 +132,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: () => {
+    // First: the server is told with the token this clears.
+    void disableWebPush();
     sessionGeneration++;
     try { localStorage.removeItem('backspace_token'); } catch { /* In-memory logout still applies. */ }
     resetUserStores();

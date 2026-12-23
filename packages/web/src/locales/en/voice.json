@@ -9,7 +9,8 @@
     "cameraUnavailable": "Camera unavailable",
     "cameraPermissionRevoked": "Camera permission was revoked",
     "cameraDisconnected": "Camera disconnected",
-    "joinedOtherSession": "Voice disconnected — joined from another session"
+    "joinedOtherSession": "Voice disconnected — joined from another session",
+    "outputDisconnectedDefault": "Speaker disconnected — switched to system default"
   },
   "juno": {
     "pizza": {
@@ -401,7 +402,9 @@
       "encoderImplementation": "Encoder implementation",
       "qpDelta": "QP sum delta",
       "nackDelta": "NACK delta",
-      "pliDelta": "PLI delta"
+      "pliDelta": "PLI delta",
+      "acceleration": "Acceleration",
+      "encodeTime": "Encode time per frame"
     },
     "source": {
       "microphone": "Microphone",
@@ -410,7 +413,25 @@
       "screenAudio": "Screen Audio",
       "unknown": "Unknown"
     },
-    "remoteParticipant": "Remote"
+    "remoteParticipant": "Remote",
+    "acceleration": {
+      "hardware": "Hardware",
+      "software": "Software",
+      "unknown": "Unknown"
+    },
+    "limitation": {
+      "cpu": "Limited by CPU",
+      "bandwidth": "Limited by bandwidth",
+      "other": "Quality limited"
+    },
+    "recorder": {
+      "title": "Stats recording",
+      "hint": "Records the quality of screen shares for up to an hour, even with this panel closed. No names or addresses are kept.",
+      "start": "Start recording",
+      "stop": "Stop ({{time}})",
+      "copy": "Copy JSON",
+      "copyFailed": "Could not copy the recording"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -526,7 +547,14 @@
     "watch": "Watch Stream",
     "watchShort": "Watch",
     "mute": "Mute Stream",
-    "isStreaming": "{{name}} is streaming"
+    "isStreaming": "{{name}} is streaming",
+    "watchersLabel_one": "{{count}} person watching your stream",
+    "watchersLabel_other": "{{count}} people watching your stream",
+    "watchersTitle": "Who's watching",
+    "watchersHeading_one": "Watching — {{count}}",
+    "watchersHeading_other": "Watching — {{count}}",
+    "watchersEmpty": "No one is watching yet",
+    "audioOnly": "Audio only: video is off"
   },
   "streamDiagnostics": {
     "publisherNetwork": "The streamer's network is unstable",
@@ -684,5 +712,31 @@
       "playing": "In progress",
       "finished": "Finished"
     }
+  },
+  "ownView": {
+    "title": "My View",
+    "localOnly": "Only you see this change. Others still see you.",
+    "hideTile": "Hide my tile",
+    "hideScreen": "Hide my screen share tile",
+    "remember": "Remember for next time",
+    "notSharing": "You are not sharing your screen"
+  },
+  "layout": {
+    "title": "Call layout",
+    "grid": "Grid",
+    "stage": "Stage",
+    "stageSide": "Stage, strip on the right",
+    "moveToStage": "Show large",
+    "moveToStrip": "Move to the strip",
+    "emptyStage": "Drag a tile here to show it large",
+    "backToStage": "Back to stage view",
+    "returnToStageHint": "Click to return to stage view"
+  },
+  "joinConfirm": {
+    "title": "Join {{channel}}?",
+    "description": "You'll be connected to this voice channel.",
+    "leaveCurrentChannel": "You'll leave your current voice channel and connect to this one.",
+    "leaveCall": "You'll leave your current call and connect to this voice channel.",
+    "confirm": "Join"
   }
 }

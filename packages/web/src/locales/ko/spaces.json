@@ -353,7 +353,25 @@
     "unheldLocked": "자신이 있는 권한만 전환 가능. 나머지는 잠김.",
     "unheldPermission": "이 권한이 없습니다",
     "copyUnheld": "이 역할은 자신이 없는 권한을 가져 복사 불가.",
-    "copyDeleteUnheld": "이 역할은 자신이 없는 권한을 가져 복사·삭제 불가."
+    "copyDeleteUnheld": "이 역할은 자신이 없는 권한을 가져 복사·삭제 불가.",
+    "hoisted": "멤버 목록에서 이 역할의 멤버를 따로 표시",
+    "hoistedHint": "멤버는 따로 표시되는 가장 높은 역할 아래 또는 온라인 전체 목록에 표시됩니다.",
+    "mentionable": "누구나 이 역할을 @멘션할 수 있도록 허용",
+    "mentionableHint": "이 설정이 없으면 ‘{{permission}}’ 권한이 있는 멤버만 멘션할 수 있습니다.",
+    "owner": {
+      "entryHint": "모든 권한이 있습니다. 소유자 표시 방식을 선택하세요.",
+      "title": "소유자 표시",
+      "ownerOnly": "소유자만 소유자 표시 방식을 변경할 수 있습니다.",
+      "rolesNote": "소유자는 모든 권한을 가집니다. 소유자에게 부여된 역할은 표시 방식만 바꿉니다.",
+      "colorLabel": "이름 색상",
+      "colorDefault": "기본값",
+      "display": "표시",
+      "hoisted": "멤버 목록 맨 위에 소유자를 별도 그룹으로 표시",
+      "colorOverrides": "소유자에게 역할이 있어도 이 색상 사용",
+      "crown": "멤버 목록에서 소유자 이름 옆에 왕관 표시",
+      "mentionable": "누구나 소유자를 @멘션할 수 있도록 허용",
+      "saved": "소유자 표시를 저장했습니다"
+    }
   },
   "memberRoles": {
     "title": "{{name}}의 역할 편집",
@@ -387,7 +405,8 @@
       "moveMembers": "멤버 이동",
       "stream": "스트림",
       "disconnectMembers": "멤버 연결 끊기",
-      "mentionEveryone": "@everyone·@here·역할 언급"
+      "mentionEveryone": "@everyone·@here·역할 언급",
+      "manageWebhooks": "웹후크 관리"
     },
     "tristate": {
       "deny": "거부",
@@ -414,7 +433,17 @@
     "removeUnheldShort": "이 권한 가진 사람만 삭제 가능",
     "aboveYouRole": "이 역할은 최고 역할 이상. 재정의는 볼 수 있으나 변경·삭제 불가.",
     "aboveYouMember": "이 멤버는 당신 이상. 재정의는 볼 수 있으나 변경·삭제 불가.",
-    "aboveYouShort": "최고 역할 이상"
+    "aboveYouShort": "최고 역할 이상",
+    "categorySync": {
+      "synced": "<strong>{{name}}</strong>와(과) 동기화됨: 이 채널은 카테고리의 권한을 따릅니다.",
+      "notSynced": "<strong>{{name}}</strong>와(과) 동기화되지 않음: 이 채널에는 자체 권한이 있습니다.",
+      "syncNow": "지금 동기화",
+      "syncing": "동기화 중…",
+      "saveFirst": "먼저 변경 사항을 저장하거나 취소하세요.",
+      "confirmTitle": "{{name}}와(과) 동기화할까요?",
+      "confirmDescription": "이 채널의 자체 권한이 제거되고 다시 <strong>{{name}}</strong>을(를) 따릅니다. 카테고리에서 허용된 사람이 채널을 볼 수 있게 될 수 있습니다.",
+      "confirm": "동기화"
+    }
   },
   "sidebar": {
     "directMessages": "다이렉트 메시지",
@@ -433,7 +462,8 @@
       "created": "폴더 만들어짐",
       "moved": "폴더로 이동됨",
       "removed": "폴더에서 삭제됨",
-      "ungrouped": "폴더 그룹 해제됨"
+      "ungrouped": "폴더 그룹 해제됨",
+      "voiceActive": "이 폴더에 음성에 참여 중인 사람이 있습니다"
     },
     "space": {
       "inviteCopied": "초대 링크가 클립보드에 복사됨",
@@ -449,8 +479,11 @@
       },
       "left": "스페이스 나감",
       "leaveFailed": "스페이스를 나갈 수 없습니다",
-      "unreadMessages_other": "안 읽은 메시지 {{count}}",
-      "unreadMessagesOver99": "안 읽은 메시지 99개 초과"
+      "voiceActive": "음성에 참여 중인 사람이 있습니다",
+      "voiceHeading_other": "음성 참여 중 — {{count}}",
+      "voiceMore_other": "외 {{count}}명이 음성 참여 중",
+      "voiceLoading": "불러오는 중…",
+      "unreadMentions": "읽지 않은 멘션: {{n}}"
     },
     "dmList": {
       "newDm": "새 다이렉트 메시지",
@@ -482,7 +515,12 @@
       "permissionMuted": "음소거됨 (발언 권한 없음)"
     },
     "dmUnreadMessages_other": "안 읽은 DM {{count}}",
-    "dmUnreadMessagesOver99": "안 읽은 DM 99개 초과"
+    "dmUnreadMessagesOver99": "안 읽은 DM 99개 초과",
+    "friendRequests": "친구 요청: {{n}}",
+    "keptDms": {
+      "keep": "사이드바에 유지",
+      "remove": "사이드바에서 제거"
+    }
   },
   "channels": {
     "resizeHandle": "채널 목록 크기 조정",
@@ -619,5 +657,18 @@
     "empty": "이 스페이스에는 아직 스티커 앨범이 없습니다.",
     "create": "스페이스 앨범 만들기",
     "add": "스티커 추가"
+  },
+  "webhooks": {
+    "title": "웹후크",
+    "description": "다른 앱이 이 채널에 글을 올릴 수 있게 합니다. 웹후크마다 Discord와 Slack 형식의 데이터를 받는 비공개 URL이 있습니다.",
+    "name": "웹후크 이름",
+    "create": "웹후크 만들기",
+    "secret": "지금 URL을 복사하세요. 한 번만 표시되며 둘 중 하나라도 가진 사람은 여기에 글을 올릴 수 있습니다.",
+    "discord": "Discord용 URL",
+    "slack": "Slack용 URL",
+    "rotate": "URL 재설정",
+    "remove": "웹후크 삭제",
+    "revoke": "{{name}}의 현재 URL은 즉시 작동을 멈춥니다. 이미 보낸 메시지는 남습니다.",
+    "inactive": "게시 중지됨: URL을 만든 사람이 더 이상 여기에 글을 올릴 수 없습니다. 다시 사용하려면 URL을 재설정하세요."
   }
 }

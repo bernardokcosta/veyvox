@@ -4,7 +4,10 @@
     "copiedGifLink": "Linkul GIF copiat",
     "copiedImageLink": "Linkul imaginii copiat",
     "uploadExpired": "Nu s-a putut trimite „{{content}}” — încărcarea a expirat.",
-    "attachmentOnly": "(doar atașament)"
+    "attachmentOnly": "(doar atașament)",
+    "copiedImage": "Imagine copiată",
+    "copyImageFailed": "Imaginea nu a putut fi copiată",
+    "sendExpired": "Nu s-a putut trimite „{{content}}”: mesajul a așteptat prea mult."
   },
   "message": {
     "edit": {
@@ -36,7 +39,11 @@
       "bySelf": "Ai reacționat",
       "byOne": "{{name}} a reacționat",
       "byMany": "Reacții: {{names}}"
-    }
+    },
+    "send": {
+      "failed": "Netrimis"
+    },
+    "webhook": "Webhook"
   },
   "list": {
     "noHistoryPermission": "Nu ai permisiunea de a vedea istoricul mesajelor în acest canal",
@@ -109,7 +116,8 @@
       "video": "Se pregătește videoclipul… {{percent}} %",
       "sendOriginal": "Trimite originalul",
       "cancel": "Anulează"
-    }
+    },
+    "mentionRoles": "Roluri"
   },
   "menu": {
     "saveImage": "Salvează imaginea",
@@ -151,7 +159,8 @@
   "preview": {
     "save": "Salvează imaginea",
     "copy": "Copiază imaginea",
-    "alt": "Previzualizare imagine"
+    "alt": "Previzualizare imagine",
+    "more": "Mai multe acțiuni"
   },
   "invite": {
     "sentBy": "{{name}} a trimis o invitație",
@@ -308,6 +317,8 @@
     "jump": "Sari la mesaj",
     "unpin": "Anulează fixarea",
     "deletedMessage": "Mesaj șters",
-    "attachmentOnly": "Atașament"
+    "attachmentOnly": "Atașament",
+    "system": "{{actor}} a fixat <message>un mesaj</message>",
+    "titleUnseen": "Mesaje fixate, cu noutăți"
   }
 }

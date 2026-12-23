@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect, type ReactNode } from 'react';
+import { Fragment, useState, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '../ui/Modal';
 import { Avatar } from '../ui/Avatar';
@@ -14,6 +14,8 @@ import {
   PrivacyPanel,
   DesktopPanel,
   DesktopDownloadPanel,
+  AndroidPanel,
+  NotificationsPanel,
   InstancePanel,
   KeybindsPanel,
   BotsPanel,
@@ -22,6 +24,7 @@ import {
   SettingsPanelSuspense,
 } from './lazySettingsPanels';
 import { isElectron } from '../../platform/platform';
+import { getAndroidHost, subscribeAndroidHost } from '../../platform/androidHost';
 import { useInstanceUpdateBadge } from '../../hooks/useInstanceUpdateBadge';
 import { SettingsSectionsProvider, useSettingsSectionsContext } from './SettingsSectionsContext';
 import { useDeveloperModeStore } from '../../stores/developerModeStore';
@@ -36,10 +39,12 @@ const USER_SETTINGS_TABS = [
   { id: 'account', group: 'user', label: 'settings:nav.tabs.account' },
   { id: 'appearance', group: 'user', label: 'settings:nav.tabs.appearance' },
   { id: 'voice', group: 'user', label: 'settings:nav.tabs.voice' },
+  { id: 'notifications', group: 'user', label: 'settings:nav.tabs.notifications' },
   { id: 'privacy', group: 'user', label: 'settings:nav.tabs.privacy' },
   { id: 'stickers', group: 'user', label: 'settings:nav.tabs.stickers' },
   { id: 'keybinds', group: 'app', label: 'settings:nav.tabs.keybinds' },
   { id: 'desktop', group: 'app', label: 'settings:nav.tabs.desktop' },
+  { id: 'android', group: 'app', label: 'settings:nav.tabs.android' },
   { id: 'developer', group: 'app', label: 'settings:nav.tabs.developer' },
   { id: 'bots', group: 'app', label: 'settings:nav.tabs.bots' },
   { id: 'instance', group: 'admin', label: 'settings:nav.tabs.instance' },
@@ -66,6 +71,10 @@ function isUserSettingsTab(value: unknown): value is UserSettingsTab {
 function tabVisible(tab: UserSettingsTab, isAdmin: boolean, developerMode: boolean): boolean {
   const group = USER_SETTINGS_TABS.find((entry) => entry.id === tab)?.group;
   if (group === 'admin' && !isAdmin) return false;
+  // Only the Android app has these; a phone's browser manages its own permissions.
+  if (tab === 'android' && !getAndroidHost()) return false;
+  // There its own settings page has them.
+  if (tab === 'notifications' && getAndroidHost()) return false;
   return !DEVELOPER_ONLY_TABS.includes(tab) || developerMode;
 }
 
@@ -121,6 +130,7 @@ export function UserSettingsModal() {
   const logout = useAuthStore((s) => s.logout);
   const updateBadge = useInstanceUpdateBadge();
   const developerMode = useDeveloperModeStore((s) => s.enabled);
+  useSyncExternalStore(subscribeAndroidHost, getAndroidHost);
 
   const [tab, setTab] = useState<UserSettingsTab>('account');
   const [mobileView, setMobileView] = useState<'tabs' | 'content'>('tabs');
@@ -210,6 +220,7 @@ export function UserSettingsModal() {
     account: () => <AccountPanel />,
     appearance: () => <AppearancePanel />,
     voice: () => <VoicePanel />,
+    notifications: () => <NotificationsPanel />,
     privacy: () => <PrivacyPanel />,
     stickers: () => <StickerLibraryPanel />,
     bots: () => <BotsPanel />,
@@ -218,6 +229,7 @@ export function UserSettingsModal() {
     desktop: () => (isElectron()
       ? <DesktopPanel />
       : <DesktopDownloadPanel version={instanceInfo?.version ?? null} />),
+    android: () => <AndroidPanel />,
     instance: () => (isAdmin ? <InstancePanel /> : null),
   };
 

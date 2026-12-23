@@ -100,6 +100,7 @@ export function Avatar({ src, name, size = 40, status, className = '', onClick, 
               ? src : `/api/uploads/${src}`}
             alt={name}
             loading="lazy"
+            referrerPolicy="no-referrer"
             className="w-full h-full rounded-full object-cover"
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = 'none';

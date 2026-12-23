@@ -9,7 +9,8 @@
     "cameraUnavailable": "Kamera nedostupná",
     "cameraPermissionRevoked": "Povolení kamery odvoláno",
     "cameraDisconnected": "Kamera odpojena",
-    "joinedOtherSession": "Hlas odpojen — připojení z jiné relace"
+    "joinedOtherSession": "Hlas odpojen — připojení z jiné relace",
+    "outputDisconnectedDefault": "Reproduktor odpojen — přepnuto na systémový výchozí"
   },
   "juno": {
     "pizza": {
@@ -369,7 +370,9 @@
       "encoderImplementation": "Implementace kodéru",
       "qpDelta": "Delta součtu QP",
       "nackDelta": "Delta NACK",
-      "pliDelta": "Delta PLI"
+      "pliDelta": "Delta PLI",
+      "acceleration": "Akcelerace",
+      "encodeTime": "Čas kódování snímku"
     },
     "source": {
       "microphone": "Mikrofon",
@@ -378,7 +381,25 @@
       "screenAudio": "Zvuk obrazovky",
       "unknown": "Neznámé"
     },
-    "remoteParticipant": "Vzdálený"
+    "remoteParticipant": "Vzdálený",
+    "acceleration": {
+      "hardware": "Hardwarová",
+      "software": "Softwarová",
+      "unknown": "Neznámá"
+    },
+    "limitation": {
+      "cpu": "Omezeno procesorem",
+      "bandwidth": "Omezeno šířkou pásma",
+      "other": "Kvalita omezena"
+    },
+    "recorder": {
+      "title": "Záznam statistik",
+      "hint": "Zaznamenává kvalitu sdílení obrazovky až hodinu, i když je tento panel zavřený. Neukládá jména ani adresy.",
+      "start": "Spustit záznam",
+      "stop": "Zastavit ({{time}})",
+      "copy": "Kopírovat JSON",
+      "copyFailed": "Záznam se nepodařilo zkopírovat"
+    }
   },
   "screenPicker": {
     "borderless": {
@@ -494,7 +515,18 @@
     "watch": "Sledovat stream",
     "watchShort": "Sledovat",
     "mute": "Ztlumit stream",
-    "isStreaming": "{{name}} streamuje"
+    "isStreaming": "{{name}} streamuje",
+    "watchersLabel_one": "Váš stream sleduje {{count}} člověk",
+    "watchersLabel_many": "Váš stream sleduje {{count}} člověka",
+    "watchersLabel_other": "Váš stream sleduje {{count}} lidí",
+    "watchersLabel_few": "Váš stream sledují {{count}} lidé",
+    "watchersHeading_one": "Sledují — {{count}}",
+    "watchersHeading_many": "Sledují — {{count}}",
+    "watchersHeading_other": "Sledují — {{count}}",
+    "watchersHeading_few": "Sledují — {{count}}",
+    "watchersTitle": "Kdo sleduje",
+    "watchersEmpty": "Zatím nikdo nesleduje",
+    "audioOnly": "Pouze zvuk: video je vypnuté"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Síť streamujícího je nestabilní",
@@ -626,5 +658,31 @@
   },
   "callOngoing": "Probíhá hovor",
   "rejoinCall": "Zpět do hovoru",
-  "callWaiting": "Čeká se na druhou stranu · končí za {{remaining}}"
+  "callWaiting": "Čeká se na druhou stranu · končí za {{remaining}}",
+  "ownView": {
+    "title": "Můj pohled",
+    "localOnly": "Tuto změnu vidíš jen ty. Ostatní tě stále vidí.",
+    "hideTile": "Skrýt moji dlaždici",
+    "hideScreen": "Skrýt dlaždici mého sdílení obrazovky",
+    "remember": "Zapamatovat pro příště",
+    "notSharing": "Nesdílíš obrazovku"
+  },
+  "layout": {
+    "title": "Rozložení hovoru",
+    "grid": "Mřížka",
+    "stage": "Pódium",
+    "stageSide": "Pódium, pruh vpravo",
+    "moveToStage": "Zobrazit ve velkém",
+    "moveToStrip": "Přesunout do pruhu",
+    "emptyStage": "Přetáhni sem dlaždici, aby se zobrazila ve velkém",
+    "backToStage": "Zpět na pódium",
+    "returnToStageHint": "Kliknutím se vrátíš na pódium"
+  },
+  "joinConfirm": {
+    "title": "Připojit se ke kanálu {{channel}}?",
+    "description": "Připojíš se k tomuto hlasovému kanálu.",
+    "leaveCurrentChannel": "Opustíš svůj současný hlasový kanál a připojíš se k tomuto.",
+    "leaveCall": "Opustíš svůj současný hovor a připojíš se k tomuto hlasovému kanálu.",
+    "confirm": "Připojit se"
+  }
 }
