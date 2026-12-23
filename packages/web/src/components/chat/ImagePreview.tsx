@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../stores/uiStore';
 import { menuPositionFor, useContextMenuStore } from '../../stores/contextMenuStore';
 import { saveImage, copyImageToClipboard } from '../../utils/imageActions';
 import { isElectron } from '../../platform/platform';
+import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { buildImageMenuItems } from './imageMenuItems';
 
 export function ImagePreview() {
@@ -27,6 +29,10 @@ export function ImagePreview() {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen, closeImagePreview]);
+
+  // Portaled like every dialog: a preview opened from the chat panel of the
+  // fullscreen voice call must render in the fullscreen element.
+  const portalContainer = usePortalContainer();
 
   if (!isOpen) return null;
 
@@ -58,7 +64,7 @@ export function ImagePreview() {
   // preview below that native-control area without changing browser layout.
   const topInsetClass = isElectron() ? 'top-[var(--titlebar-inset)]' : 'top-0';
 
-  return (
+  return createPortal(
     <div
       className={`fixed inset-x-0 bottom-0 z-[200] flex items-center justify-center bg-surface-overlay animate-fade-in cursor-pointer ${topInsetClass}`}
       onMouseDown={handleMouseDown}
@@ -136,6 +142,7 @@ export function ImagePreview() {
           openMenu(menuPositionFor(e));
         }}
       />
-    </div>
+    </div>,
+    portalContainer,
   );
 }

@@ -515,7 +515,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
       {/* Top row: LIVE badge and, on the sharer's own tile, who is watching
           (left); stream status (right). One flex row so the viewer count
           never runs under the status chips. */}
-      <div data-testid="stream-tile-status" className={`absolute left-2 ${statusRightClass} ${fullscreenChrome ? `top-14 transition-opacity ${fullscreenChrome}` : 'top-2'} flex items-start gap-1.5 pointer-events-none`}>
+      <div data-testid="stream-tile-status" className={`absolute left-2 ${statusRightClass} ${fullscreenChrome ? `top-[var(--call-chrome-top,3.5rem)] transition-opacity ${fullscreenChrome}` : 'top-2'} flex items-start gap-1.5 pointer-events-none`}>
         <div className="flex flex-shrink-0 items-center gap-1">
           <div className="px-1.5 py-0.5 bg-accent-rose rounded text-[11px] font-bold text-white uppercase tracking-wide">
             {t('voice:badges.live')}

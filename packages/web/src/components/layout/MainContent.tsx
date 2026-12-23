@@ -28,34 +28,15 @@ import { PinnedMessagesPopover } from '../chat/PinnedMessagesPopover';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import { ChannelNotificationButton } from '../notifications/ChannelNotificationButton';
 import { ChannelHeaderTopic } from './ChannelHeaderTopic';
-import { usePointerReveal, VOICE_CHROME_ATTR, VOICE_CHROME_IDLE } from '../../hooks/usePointerReveal';
+import { usePointerReveal } from '../../hooks/usePointerReveal';
+import { useFullscreenElement } from '../../hooks/usePortalContainer';
+import { MAC_FULLSCREEN_CALL_CLASS, useMacFullscreenInset } from '../../hooks/useMacFullscreenInset';
+import { CallHeader } from './CallHeader';
+import { RightPanel } from './RightPanel';
+import { ErrorIsolation } from '../ui/ErrorIsolation';
 import { BotBadge } from '../ui/BotBadge';
 import { BookmarksButton } from './BookmarksButton';
 import { useActiveJump, useJumpStore } from '../../stores/jumpStore';
-
-/**
- * Voice channel header, in both of its shapes.
- *
- * Docked it is a real row that reserves its own height. In fullscreen it
- * becomes a band floating over the video, so it must not reserve height and
- * must not swallow clicks: the band is `pointer-events-none` and only the
- * action buttons inside it opt back in. Visibility is driven by `revealed`
- * rather than `group-hover`, because the group fills the viewport in
- * fullscreen and would hold hover forever. `focus-within` keeps it reachable
- * by keyboard, and pointers that cannot hover keep it up permanently.
- */
-function voiceHeaderClassName(fullscreen: boolean, revealed: boolean): string {
-  const base = 'h-12 px-5 flex items-center justify-between bg-surface-base transition-opacity duration-300';
-  if (!fullscreen) {
-    return `${base} border-b border-border-hard flex-shrink-0`;
-  }
-  const overlay =
-    'pointer-events-none absolute inset-x-0 top-0 z-30 border-b border-white/5 bg-gradient-to-b from-black/90 via-black/70 to-transparent';
-  const visibility = revealed
-    ? 'opacity-100'
-    : VOICE_CHROME_IDLE;
-  return `${base} ${overlay} ${visibility}`;
-}
 
 export function MainContent() {
   // 1. ALL HOOKS AT THE TOP
@@ -68,8 +49,6 @@ export function MainContent() {
   const setVoiceFullscreen = useUIStore((s) => s.setVoiceFullscreen);
   const participants = useVoiceStore((s) => s.participants);
   const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
-  const isLiveKitConnected = useVoiceStore((s) => s.isLiveKitConnected);
-  const connectionError = useVoiceStore((s) => s.connectionError);
   const showDms = useUIStore((s) => s.showDms);
   // The DM call's conversation as this client opens it (never the call's key).
   const { dmChannelId: dmCallChannel } = useActiveDmCall();
@@ -86,6 +65,17 @@ export function MainContent() {
   // container the whole viewport, so hover is true wherever the pointer is
   // and the chrome would never leave. See usePointerReveal.
   const chromeRevealed = usePointerReveal(voiceContainerRef, voiceFullscreen);
+  // In browser fullscreen the call is the only thing on screen, so it hosts
+  // the right panel (member list) itself; AppLayout drops its own meanwhile.
+  // The in-page maximize fallback leaves AppLayout's panel visible beside it.
+  const callHostsRightPanel = useFullscreenElement() !== null && voiceFullscreen;
+  // The fullscreen header floats over the video column only, so it never
+  // covers the panels beside it. On macOS it is a row under the band the
+  // system keeps, and docked it is a row above the call and its panels.
+  const clearMacMenuBar = useMacFullscreenInset();
+  const floatingCallHeader = voiceFullscreen && !clearMacMenuBar;
+  const callContainerClass = `flex-1 min-h-0 flex flex-col bg-surface-base min-w-0 group/voice relative overflow-hidden ${
+    voiceFullscreen ? `h-screen ${clearMacMenuBar ? MAC_FULLSCREEN_CALL_CLASS : ''}` : ''}`;
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const pinsButtonRef = useRef<HTMLButtonElement>(null);
@@ -257,46 +247,34 @@ export function MainContent() {
     };
 
     if (isInDmCall) {
+      const callHeader = (
+        <CallHeader
+          icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
+            <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+          </svg>}
+          title={dmName}
+          countLabel={t('spaces:main.voice.inCall', { count: participants.length })}
+          floating={floatingCallHeader}
+          revealed={chromeRevealed}
+        />
+      );
       return (
         <div
           ref={voiceContainerRef}
-          className={`flex-1 min-h-0 flex flex-col bg-surface-base min-w-0 group/voice relative overflow-hidden ${voiceFullscreen ? 'h-screen' : ''}`}
+          className={callContainerClass}
         >
-          <div
-            data-testid="voice-header-overlay"
-            className={voiceHeaderClassName(voiceFullscreen, chromeRevealed)}
-            {...(voiceFullscreen ? { [VOICE_CHROME_ATTR]: '' } : {})}
-          >
-            <div className="flex items-center gap-[10px]">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
-                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
-              </svg>
-              <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary">{dmName}</span>
-              {connectionError ? (
-                <span className="text-xs text-txt-danger font-medium ml-2">{t('spaces:main.voice.connectionFailed')}</span>
-              ) : isLiveKitConnected ? (
-                <>
-                  <span className="text-xs text-status-online font-medium ml-2">{t('spaces:main.voice.connected')}</span>
-                  <span className="text-xs text-txt-tertiary ml-1">{t('spaces:main.voice.inCall', { count: participants.length })}</span>
-                </>
-              ) : (
-                <span className="text-xs text-status-idle font-medium ml-2">{t('spaces:main.voice.connecting')}</span>
-              )}
-            </div>
-            <div className={`flex items-center gap-1 flex-shrink-0 ${voiceFullscreen ? 'pointer-events-auto mr-24' : ''}`}>
-              <TransferIndicator />
-              <MemberListToggleButton />
-            </div>
-          </div>
+          {!floatingCallHeader && callHeader}
 
           <div className="flex-1 flex overflow-hidden min-h-0">
             <div className={`flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
+              {floatingCallHeader && callHeader}
               <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} streamFullscreen />
               <VoiceControlBar revealed={chromeRevealed} videoFilterRef={videoFilterRef} />
             </div>
-            {voiceChatOpen && !voiceFullscreen && (
+            {voiceChatOpen && (
               <VoiceChatPanel channelId={currentChannelId} channelName={`@${dmName}`} />
             )}
+            {callHostsRightPanel && <ErrorIsolation area="RightPanel"><RightPanel /></ErrorIsolation>}
           </div>
         </div>
       );
@@ -488,46 +466,34 @@ export function MainContent() {
       );
     }
 
+    const callHeader = (
+      <CallHeader
+        icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
+          <path d="M11 5L6 9H2V15H6L11 19V5ZM15.54 8.46C16.48 9.4 17 10.67 17 12S16.48 14.6 15.54 15.54L14.12 14.12C14.69 13.55 15 12.79 15 12S14.69 10.45 14.12 9.88L15.54 8.46Z" />
+        </svg>}
+        title={channel.name}
+        countLabel={t('spaces:main.voice.participants', { count: participants.length })}
+        floating={floatingCallHeader}
+        revealed={chromeRevealed}
+      />
+    );
     return (
-      <div 
+      <div
         ref={voiceContainerRef}
-        className={`flex-1 min-h-0 flex flex-col bg-surface-base min-w-0 group/voice relative overflow-hidden ${voiceFullscreen ? 'h-screen' : ''}`}
+        className={callContainerClass}
       >
-        <div
-          data-testid="voice-header-overlay"
-          className={voiceHeaderClassName(voiceFullscreen, chromeRevealed)}
-          {...(voiceFullscreen ? { [VOICE_CHROME_ATTR]: '' } : {})}
-        >
-          <div className="flex items-center gap-[10px]">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
-              <path d="M11 5L6 9H2V15H6L11 19V5ZM15.54 8.46C16.48 9.4 17 10.67 17 12S16.48 14.6 15.54 15.54L14.12 14.12C14.69 13.55 15 12.79 15 12S14.69 10.45 14.12 9.88L15.54 8.46Z" />
-            </svg>
-            <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary">{channel.name}</span>
-            {connectionError ? (
-              <span className="text-xs text-txt-danger font-medium ml-2">{t('spaces:main.voice.connectionFailed')}</span>
-            ) : isLiveKitConnected ? (
-              <>
-                <span className="text-xs text-status-online font-medium ml-2">{t('spaces:main.voice.connected')}</span>
-                <span className="text-xs text-txt-tertiary ml-1">{t('spaces:main.voice.participants', { count: participants.length })}</span>
-              </>
-            ) : (
-              <span className="text-xs text-status-idle font-medium ml-2">{t('spaces:main.voice.connecting')}</span>
-            )}
-          </div>
-          <div className={`flex items-center gap-1 flex-shrink-0 ${voiceFullscreen ? 'pointer-events-auto mr-24' : ''}`}>
-            <TransferIndicator />
-            <MemberListToggleButton />
-          </div>
-        </div>
+        {!floatingCallHeader && callHeader}
 
         <div className="flex-1 flex overflow-hidden min-h-0">
           <div className={`flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
+            {floatingCallHeader && callHeader}
             <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} streamFullscreen />
             <VoiceControlBar revealed={chromeRevealed} videoFilterRef={videoFilterRef} />
           </div>
-          {voiceChatOpen && !voiceFullscreen && (
+          {voiceChatOpen && (
             <VoiceChatPanel channelId={currentChannelId} channelName={channel.name} />
           )}
+          {callHostsRightPanel && <ErrorIsolation area="RightPanel"><RightPanel /></ErrorIsolation>}
         </div>
       </div>
     );

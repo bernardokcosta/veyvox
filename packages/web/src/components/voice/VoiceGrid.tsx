@@ -245,7 +245,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
           {!isFocusedGame && <div
             {...chromeAttrs}
             data-testid="focused-tile-actions"
-            className={`absolute right-4 z-10 flex items-center gap-2 ${edgeToEdge ? `top-14 pointer-events-none transition-opacity ${focusedChrome}` : 'top-4'}`}
+            className={`absolute right-4 z-10 flex items-center gap-2 ${edgeToEdge ? `top-[var(--call-chrome-top,3.5rem)] pointer-events-none transition-opacity ${focusedChrome}` : 'top-4'}`}
           >{fullscreenAction && <button
             onClick={(e) => onFullscreenButton(e, focusedTile.key)}
             className={`w-7 justify-center ${cornerButton}`}

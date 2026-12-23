@@ -1,5 +1,6 @@
 import { getFriendshipStatus, type FriendshipStatus } from '../../utils/friendshipStatus';
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useFormatters } from '../../i18n/formatters';
 import { describeError } from '../../i18n/errors';
@@ -26,6 +27,7 @@ import { ProfileRoles } from '../ui/ProfileRoles';
 import { ProfileSpaceNickname } from '../ui/ProfileSpaceNickname';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ProfileActivities } from '../ui/ProfileActivities';
+import { usePortalContainer } from '../../hooks/usePortalContainer';
 
 const EMPTY_ACTIVITIES: Activity[] = [];
 
@@ -39,6 +41,10 @@ export function UserProfileModal() {
 }
 
 function ProfileContent({ revision }: { revision: number }) {
+  // Portaled like every dialog (see Modal): "View full profile" opens from a
+  // profile card, also inside the fullscreen voice call, where only the
+  // fullscreen element renders.
+  const portalContainer = usePortalContainer();
   useEmojiShortcodeNames();
   const { t } = useTranslation(['social', 'common']);
   const activeModal = useUIStore((s) => s.activeModal);
@@ -208,7 +214,7 @@ function ProfileContent({ revision }: { revision: number }) {
     { key: 'spaces', label: t('social:profile.tabs.mutualSpaces'), count: mutualSpaces.length },
   ];
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center animate-fade-in">
       <div className="absolute inset-0 bg-black/50" onClick={closeModal} />
       <div className="relative max-w-lg w-full mx-4 max-h-[calc(calc(100*var(--app-vh))-2rem)] flex flex-col glass-modal rounded-lg animate-slide-up overflow-hidden">
@@ -464,6 +470,7 @@ function ProfileContent({ revision }: { revision: number }) {
         )}
       </div>
 
-    </div>
+    </div>,
+    portalContainer,
   );
 }
