@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { VoiceUser } from './VoiceUser';
 import { StreamTile } from './StreamTile';
 import { useVoiceStore } from '../../stores/voiceStore';
-import { deriveGridTiles } from '../../hooks/useLiveKit';
+import { deriveGridTiles, findFocusedTile } from '../../hooks/useLiveKit';
 import { useGridLayout } from '../../hooks/useGridLayout';
 import type { ParticipantInfo, GridTile, StreamTile as StreamGridTile } from '../../hooks/useLiveKit';
 import { useTrackStats } from '../../hooks/useTrackStats';
@@ -116,7 +116,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const focusedTile = focusedPluginKey
     ? tiles.find((t) => t.key === focusedPluginKey) ?? null
     : focusedParticipantId
-        ? tiles.find((t) => t.key === focusedParticipantId)
+        ? findFocusedTile(tiles, focusedParticipantId)
         : null;
   const isFocusedGame = focusedTile?.kind === 'game-room' || focusedTile?.kind === 'game-stage';
   const edgeToEdge = fullscreen && (focusedTile?.kind === 'stream'
@@ -127,13 +127,25 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const stripHidden = sameFocus ? strip.hidden : edgeToEdge;
   if (!sameFocus) setStrip({ focusKey, edgeToEdge, hidden: stripHidden });
 
-  // In fullscreen the watch action remains available while a screen track attaches.
+  // Keep the stored focus on a tile that can be shown:
+  // - a participant's own key that now resolves to the stream tile standing
+  //   for them (they started sharing with the camera off) becomes that tile's
+  //   key, so the focus follows the person;
+  // - a docked stream tile beside its sharer's own tile is dropped once its
+  //   video is not live. One standing for its sharer stays, placeholder
+  //   included, and in fullscreen the watch action remains available while a
+  //   screen track attaches;
+  // - a tile that is gone (share ended, filtered out) is dropped.
   useEffect(() => {
     if (!focusedParticipantId) return;
-    const focused = tiles.find((tile) => tile.key === focusedParticipantId);
-    const noLongerVisible = !focused && (hideNonVideo || focusedParticipantId.endsWith(':stream'));
-    const lostDockedStream = focused?.kind === 'stream' && !fullscreen && focused.screenTrack?.readyState !== 'live';
-    if (noLongerVisible || lostDockedStream) setFocusedParticipant(null);
+    const focused = findFocusedTile(tiles, focusedParticipantId);
+    if (!focused) {
+      if (hideNonVideo || focusedParticipantId.endsWith(':stream')) setFocusedParticipant(null);
+    } else if (focused.key !== focusedParticipantId) {
+      setFocusedParticipant(focused.key);
+    } else if (focused.kind === 'stream' && !focused.representsParticipant && !fullscreen && focused.screenTrack?.readyState !== 'live') {
+      setFocusedParticipant(null);
+    }
   }, [tiles, fullscreen, hideNonVideo, focusedParticipantId, setFocusedParticipant]);
 
   if (tiles.length === 0) {
