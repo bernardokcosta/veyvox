@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from '../config.js';
 import { pruneSnapshots, runOffsite } from './backup.js';
+import { recordScheduledBackup } from './metrics.js';
 
 /** A child that takes longer than this is stuck (a dead network mount), and must not block every later snapshot. */
 const SNAPSHOT_TIMEOUT_MS = 6 * 60 * 60 * 1000;
@@ -25,6 +26,7 @@ function runScheduledSnapshot(): void {
     console.error('[backup] scheduled snapshot skipped: the previous one is still running');
     return;
   }
+  const startedAt = performance.now();
   // execArgv carries `--import tsx/esm`; the working directory it resolves from is inherited.
   const child = execFile(
     process.execPath,
@@ -35,10 +37,13 @@ function runScheduledSnapshot(): void {
       if (running !== child) return;
       running = null;
       const snapshot = /^Scheduled snapshot written: (.+?)\r?$/m.exec(stdout)?.[1];
+      const seconds = (performance.now() - startedAt) / 1000;
       if (err || !snapshot) {
+        recordScheduledBackup(false, seconds);
         console.error(`[backup] scheduled snapshot failed: ${stderr.trim() || err?.message || 'no snapshot was reported'}`);
         return;
       }
+      recordScheduledBackup(true, seconds);
       pruneSnapshots();
       // From here, not from the child: an upload that hangs must not count as a running snapshot.
       runOffsite(snapshot);

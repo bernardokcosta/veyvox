@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { WebSocket } from 'ws';
 import { verifyJwt } from '../utils/auth.js';
 import { consumeWsEvent, wsEventRateLimitError } from '../utils/rateLimits.js';
+import { recordWsEvent } from '../utils/metrics.js';
 import { getDb, schema } from '../db/index.js';
 import { generateSnowflake } from '../utils/snowflake.js';
 import { dmSystemContent } from '../utils/dmSystemMessages.js';
@@ -1935,6 +1936,8 @@ export async function registerWebSocket(app: FastifyInstance): Promise<void> {
         }
         return;
       }
+
+      recordWsEvent(parsed.type);
 
       // Fast-path heartbeat — never reaches business logic
       if (parsed.type === 'ping') {

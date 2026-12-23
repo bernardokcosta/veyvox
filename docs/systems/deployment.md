@@ -119,6 +119,7 @@ Source files:
 - `packages/server/src/db/migrate.ts` -- `ensureDefaults` (admin recovery net)
 - `packages/server/src/routes/auth.ts` -- first-user-becomes-admin bootstrap
 - `packages/server/src/scripts/snapshot.ts` -- snapshot CLI entrypoint: manual, and `scheduled` for the worker's child process
+- `packages/server/src/utils/metrics.ts` -- optional Prometheus listener (`config.metrics`)
 - `packages/server/src/scripts/remediate-seed-admin.ts` -- legacy seed-admin password rotation
 
 **Out of scope:** voice/LiveKit operational tuning (see `docs/systems/voice.md`) and upload/storage janitor (see `docs/systems/uploads.md`). Federation is retired, not a deployment mode.
@@ -568,7 +569,46 @@ Never pin to a floating tag like `latest` or a bare major — it defeats reprodu
 
 ---
 
-## 6. Known Limitations (out of scope)
+## 6. Metrics
+
+Optional [Prometheus](https://prometheus.io/) metrics, **off by default** (`packages/server/src/utils/metrics.ts`). No external service is needed to run the server, and with metrics off nothing is collected.
+
+| Var | Default | Meaning |
+|-----|---------|---------|
+| `METRICS_PORT` | _(unset: off)_ | Port of the metrics listener. Must differ from `PORT`. |
+| `METRICS_HOST` | `127.0.0.1` | Address it listens on. |
+| `METRICS_TOKEN` | _(unset)_ | When set, every request needs `Authorization: Bearer <token>`. |
+
+- **It has its own listener** and serves only `GET /metrics`. It is never a route of the app port, so Caddy or your own proxy cannot expose it by accident. Do not publish the port in Compose.
+- **Unsafe settings refuse to boot.** Any `METRICS_HOST` other than `localhost`, `127.x.x.x` or `::1` needs a `METRICS_TOKEN` of at least 32 characters (`openssl rand -hex 32`). A port that is already taken is different: it is logged, metrics stay off, and the server runs.
+- **In Docker, loopback means inside the container.** To look once: `docker exec backspace node -e "fetch('http://127.0.0.1:9464/metrics').then(r => r.text()).then(console.log)"`. For a Prometheus container on the same Compose network, set `METRICS_HOST=0.0.0.0` and a token, and scrape `backspace:9464`:
+
+```yaml
+scrape_configs:
+  - job_name: veyvox
+    authorization:
+      credentials: <METRICS_TOKEN>
+    static_configs:
+      - targets: ['backspace:9464']
+```
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `veyvox_ws_connections`, `veyvox_ws_connected_users` | gauge | Authenticated sockets, and the accounts behind them. |
+| `veyvox_ws_events_total{type}` | counter | Messages received on them. Unknown types count as `other`. |
+| `veyvox_http_request_duration_seconds{method,route,status}` | histogram | By route template (`/api/channels/:id/messages`) and status class (`2xx`). Web files share `static`, 404s `unmatched`; WebSocket sessions are left out. |
+| `veyvox_event_loop_delay_seconds{quantile}` | gauge | Since the previous scrape, so use one scraper. An idle server reads about the 20 ms sampling interval, or 30 ms on Windows. |
+| `process_cpu_seconds_total`, `process_resident_memory_bytes`, `process_start_time_seconds` | | The server process. |
+| `veyvox_heap_used_bytes`, `veyvox_external_memory_bytes` | gauge | JavaScript heap, and native memory such as buffers. |
+| `veyvox_db_size_bytes`, `veyvox_db_wal_size_bytes` | gauge | Database and WAL files. |
+| `veyvox_backup_last_success_timestamp_seconds{reason}`, `veyvox_backup_last_size_bytes{reason}` | gauge | Newest snapshot on disk, manual ones included. **Worth an alert** when `scheduled` gets older than the interval. |
+| `veyvox_backup_scheduled_total{result}`, `veyvox_backup_scheduled_duration_seconds` | | Scheduled snapshots since the start. |
+
+Every label comes from a fixed list. No metric carries a user, space or channel, a name, an address or a URL; keep it that way when adding one.
+
+---
+
+## 7. Known Limitations (out of scope)
 
 These are accepted constraints of the current deploy model, documented so operators aren't surprised:
 
@@ -580,7 +620,7 @@ These are accepted constraints of the current deploy model, documented so operat
 
 ---
 
-## 7. Quick Operator Reference
+## 8. Quick Operator Reference
 
 | Task | Command |
 |------|---------|
