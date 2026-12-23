@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sanitizeTrackUrl } from './trackUrl';
 import { isAppIdleTitle, parsePlayerWindowTitle } from './titleParser';
 import { convertTrackToActivity, nextMediaTimeline } from './index';
@@ -208,6 +208,11 @@ describe('Media Detector - Linux MPRIS Parser', () => {
 });
 
 describe('Media Detector - Activity Conversion', () => {
+  // The conversion reads the clock too. A running one can tick between the
+  // test's reading and that one.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it('converts MediaTrackInfo to listening Activity with duration and timestamps', () => {
     const now = Date.now();
     const track = {
@@ -230,9 +235,9 @@ describe('Media Detector - Activity Conversion', () => {
     expect(activity?.assets?.smallText).toBe('网易云音乐');
     expect(activity?.url).toBe('https://music.163.com/#/song?id=347230');
 
-    // Timestamps check: start should be roughly now - 60s, end should be start + 300s
-    expect(activity?.timestamps?.start).toBeCloseTo(now - 60000, -2);
-    expect(activity?.timestamps?.end).toBeCloseTo(now - 60000 + 300000, -2);
+    // Timestamps check: start is now - 60s, end should be start + 300s
+    expect(activity?.timestamps?.start).toBe(now - 60000);
+    expect(activity?.timestamps?.end).toBe(now - 60000 + 300000);
     expect(activity?.playback).toEqual({ positionMs: 60000, durationMs: 300000 });
   });
 
@@ -248,8 +253,8 @@ describe('Media Detector - Activity Conversion', () => {
     };
     const activityA = convertTrackToActivity(trackA);
     expect(activityA?.name).toBe('Song A');
-    expect(activityA?.timestamps?.start).toBeCloseTo(now - 50000, -2);
-    expect(activityA?.timestamps?.end).toBeCloseTo(now - 50000 + 200000, -2);
+    expect(activityA?.timestamps?.start).toBe(now - 50000);
+    expect(activityA?.timestamps?.end).toBe(now - 50000 + 200000);
 
     const trackB = {
       title: 'Song B',
@@ -261,8 +266,8 @@ describe('Media Detector - Activity Conversion', () => {
     };
     const activityB = convertTrackToActivity(trackB);
     expect(activityB?.name).toBe('Song B');
-    expect(activityB?.timestamps?.start).toBeCloseTo(now, -2);
-    expect(activityB?.timestamps?.end).toBeCloseTo(now + 180000, -2);
+    expect(activityB?.timestamps?.start).toBe(now);
+    expect(activityB?.timestamps?.end).toBe(now + 180000);
   });
 
   it('keeps a stable start when Chrome repeats a zero timeline snapshot', () => {
