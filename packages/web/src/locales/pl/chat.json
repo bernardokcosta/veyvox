@@ -326,6 +326,8 @@
     "jump": "Przejdź do wiadomości",
     "unpin": "Odepnij",
     "deletedMessage": "Wiadomość usunięta",
-    "attachmentOnly": "Załącznik"
+    "attachmentOnly": "Załącznik",
+    "system": "{{actor}} przypina <message>wiadomość</message>",
+    "titleUnseen": "Przypięte wiadomości, są nowe"
   }
 }

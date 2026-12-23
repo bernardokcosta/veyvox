@@ -207,7 +207,7 @@
   "layout_arrays_required": "Layoutet skal indeholde både kanaler og kategorier.",
   "message_empty": "En besked har brug for tekst eller en vedhæftning.",
   "pin_not_found": "Den besked er ikke fastgjort",
-  "pin_limit_reached": "Denne kanal har allerede {{max}} fastgjorte beskeder",
+  "pin_limit_reached": "Der er allerede {{max}} fastgjorte beskeder her",
   "message_edit_not_author": "Du kan kun redigere dine egne beskeder.",
   "message_delete_forbidden": "Du kan ikke slette denne besked.",
   "poke_target_no_access": "Det medlem kan ikke se denne kanal, så det kan ikke prikkes her.",

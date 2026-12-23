@@ -262,7 +262,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   layout_arrays_required: 'channels and categories arrays are required',
   message_empty: 'Message must have content or attachments',
   pin_not_found: 'That message is not pinned',
-  pin_limit_reached: 'This channel already has {{max}} pinned messages',
+  pin_limit_reached: 'There are already {{max}} pinned messages here',
   message_edit_not_author: 'You can only edit your own messages',
   message_delete_forbidden: 'You cannot delete this message',
   poke_target_no_access: 'That member cannot see this channel',

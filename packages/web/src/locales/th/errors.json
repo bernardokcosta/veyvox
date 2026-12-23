@@ -207,7 +207,7 @@
   "layout_arrays_required": "เลย์เอาต์ต้องมีทั้งช่องและหมวด",
   "message_empty": "ข้อความต้องมีข้อความหรือไฟล์แนบ",
   "pin_not_found": "ข้อความนั้นไม่ได้ปักหมุด",
-  "pin_limit_reached": "ช่องนี้มีข้อความปักหมุด {{max}} แล้ว",
+  "pin_limit_reached": "ที่นี่มีข้อความปักหมุด {{max}} รายการแล้ว",
   "message_edit_not_author": "แก้ไขได้เฉพาะข้อความตัวเอง",
   "message_delete_forbidden": "ลบข้อความนี้ไม่ได้",
   "poke_target_no_access": "สมาชิกนั้นไม่เห็นช่องนี้ จึงสะกิดที่นี่ไม่ได้",

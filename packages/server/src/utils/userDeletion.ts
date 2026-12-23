@@ -156,6 +156,7 @@ export function tombstoneUser(uid: string, options?: TombstoneOptions): string[]
       }
     }
     tx.delete(schema.readStates).where(eq(schema.readStates.userId, uid)).run();
+    tx.delete(schema.pinReadStates).where(eq(schema.pinReadStates.userId, uid)).run();
     if (purge) {
       tx.delete(schema.reactions).where(eq(schema.reactions.userId, uid)).run();
       tx.delete(schema.dmReactions).where(eq(schema.dmReactions.userId, uid)).run();

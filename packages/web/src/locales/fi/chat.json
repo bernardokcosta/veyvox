@@ -308,6 +308,8 @@
     "jump": "Siirry viestiin",
     "unpin": "Irrota",
     "deletedMessage": "Viesti poistettu",
-    "attachmentOnly": "Liite"
+    "attachmentOnly": "Liite",
+    "system": "{{actor}} kiinnitti <message>viestin</message>",
+    "titleUnseen": "Kiinnitetyt viestit, uusia mukana"
   }
 }

@@ -308,6 +308,8 @@
     "jump": "संदेश पर जाएं",
     "unpin": "अनपिन करें",
     "deletedMessage": "संदेश हटाया गया",
-    "attachmentOnly": "अनुलग्नक"
+    "attachmentOnly": "अनुलग्नक",
+    "system": "{{actor}} ने <message>एक संदेश</message> पिन किया",
+    "titleUnseen": "पिन संदेश, नए पिन के साथ"
   }
 }

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { SystemMessage } from './SystemMessage';
+import { MessageJumpContext } from './messageJumpContext';
 import type { DmChannel, MessageWithUser, User } from '@veyvox/shared';
 
 // The card has its own native integration suite; these cases cover timeline labels.
@@ -131,5 +132,19 @@ describe('SystemMessage: content it does not know', () => {
     const { container } = renderSM(msg, dm);
     expect(screen.getByText('System message')).toBeDefined();
     expect(container.textContent).not.toContain('Heidi is now the group owner');
+  });
+});
+
+describe('SystemMessage: message_pinned', () => {
+  it('names who pinned and jumps to the message', () => {
+    const jump = vi.fn();
+    const { container } = render(
+      <MessageJumpContext.Provider value={jump}>
+        <SystemMessage message={buildMessage({ event: 'message_pinned', messageId: 'M0' })} dm={dm} />
+      </MessageJumpContext.Provider>,
+    );
+    expect(container.textContent).toBe('Heidi pinned a message');
+    fireEvent.click(screen.getByRole('button', { name: 'a message' }));
+    expect(jump).toHaveBeenCalledWith('M0');
   });
 });

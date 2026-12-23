@@ -1,9 +1,11 @@
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { DmChannel, DmLastMessagePreview, DmMessageWithUser } from '@veyvox/shared';
 import type { getDb } from '../db/index.js';
 import { schema } from '../db/index.js';
 import { sanitizeUser } from './sanitize.js';
 import { batchInArray } from './sqlBatch.js';
+import { notDmPinNotice } from '../db/dmPinNotices.js';
+import { parseDmSystemEvent } from '@veyvox/shared/src/dmSystemEvents.js';
 
 type Db = ReturnType<typeof getDb>;
 type DmChannelRow = typeof schema.dmChannels.$inferSelect;
@@ -58,7 +60,8 @@ type DmMemberRow = typeof schema.dmMembers.$inferSelect;
  * The sidebar preview of the newest message of each channel in `channelIds`,
  * keyed by channel. Chunked, so any number of channels stays under SQLite's
  * bound-variable limit. On a tie on `created_at` the first row per channel
- * wins.
+ * wins. A pin notice is passive (dm-system.md, "Pins"): the message before it
+ * stays the preview.
  */
 function newestMessagePreviews(db: Db, channelIds: string[]): Map<string, DmLastMessagePreview> {
   const previews = new Map<string, DmLastMessagePreview>();
@@ -88,6 +91,18 @@ function newestMessagePreviews(db: Db, channelIds: string[]): Map<string, DmLast
   const lastMessageMap = new Map<string, DmMessageRow>();
   for (const m of newest) {
     if (!lastMessageMap.has(m.dmChannelId)) lastMessageMap.set(m.dmChannelId, m);
+  }
+  // Looked up only for the conversations a notice ends, so the grouped pass
+  // above keeps reading its index alone.
+  for (const [channelId, m] of lastMessageMap) {
+    if (m.type !== 'system' || parseDmSystemEvent(m.content)?.event !== 'message_pinned') continue;
+    const before = db.select().from(schema.dmMessages)
+      .where(and(eq(schema.dmMessages.dmChannelId, channelId), notDmPinNotice()))
+      .orderBy(desc(schema.dmMessages.createdAt), desc(schema.dmMessages.id))
+      .limit(1)
+      .get();
+    if (before) lastMessageMap.set(channelId, before);
+    else lastMessageMap.delete(channelId);
   }
 
   const lastMessageIds = [...lastMessageMap.values()].map(m => m.id);

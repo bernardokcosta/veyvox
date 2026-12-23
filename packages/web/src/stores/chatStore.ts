@@ -8,6 +8,7 @@ import { TEXT_SEND_TTL_MS, usePendingMessageStore } from './pendingMessageStore'
 import { useUIStore } from './uiStore';
 import { describeError } from '../i18n/errors';
 import { createClientId } from '../utils/clientId';
+import { isPassiveSystemMessage } from '../utils/systemMessages';
 import type { ScrollAnchor } from '../components/chat/scrollAnchor';
 
 const MAX_MESSAGES_PER_CHANNEL = 200;
@@ -313,11 +314,16 @@ interface ChatState {
   editMessage: (messageId: string, content: string, channelId: string) => Promise<void>;
   deleteMessage: (messageId: string, channelId: string) => Promise<void>;
   pinnedByChannel: Map<string, PinWithMessage[]>;
+  /** The `createdAt` up to which the user has seen the pins of each loaded board, 0 for never (`hasUnseenPins`). */
+  pinsSeenAt: Map<string, number>;
   loadPins: (channelId: string) => Promise<void>;
   pinMessage: (messageId: string, channelId: string) => Promise<void>;
   unpinMessage: (messageId: string, channelId: string) => Promise<void>;
   applyPinEvent: (pin: PinWithMessage) => void;
   applyUnpinEvent: (channelId: string, messageId: string) => void;
+  /** The board was shown to the user: its pins are seen, here and in their other sessions. */
+  ackPins: (channelId: string) => void;
+  markPinsSeen: (channelId: string, seenAt: number) => void;
   addMessage: (channelId: string, message: MessageWithUser) => void;
   addRealtimeMessage: (channelId: string, message: MessageWithUser) => void;
   updateMessage: (message: MessageWithUser) => void;
@@ -467,6 +473,17 @@ function sendOutcomeUnknown(error: unknown): boolean {
   return !(error instanceof HttpError) || error.status >= 500;
 }
 
+/**
+ * Whether the conversation holds a pin its user has not seen: one somebody
+ * else made after the newest pin their pins panel showed. False until the
+ * board is loaded, which is what tells how far they have seen.
+ */
+export function hasUnseenPins(state: Pick<ChatState, 'pinnedByChannel' | 'pinsSeenAt'>, channelId: string, userId: string | undefined): boolean {
+  const seenAt = state.pinsSeenAt.get(channelId);
+  if (seenAt === undefined) return false;
+  return state.pinnedByChannel.get(channelId)?.some((p) => p.createdAt > seenAt && p.pinnedById !== userId) ?? false;
+}
+
 export const useChatStore = create<ChatState>((set, get) => ({
   messages: new Map(),
   currentChannelId: null,
@@ -484,6 +501,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   presentReturns: new Map(),
   reactionAddsInFlight: new Map(),
   pinnedByChannel: new Map(),
+  pinsSeenAt: new Map(),
 
   saveScrollPosition: (channelId, anchor) => {
     set((state) => {
@@ -572,6 +590,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     // survive a session change (logout/login), where the next account may
     // not even hold READ_MESSAGE_HISTORY for the channel.
     pinnedByChannel: new Map(),
+    pinsSeenAt: new Map(),
     });
   },
 
@@ -924,23 +943,25 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   loadPins: async (channelId: string) => {
+    const isDm = isDmChannel(channelId);
     const channel = useSpaceStore.getState().spaceChannelIndex.get(channelId);
-    if (!channel || channel.type !== 'text') return;
+    if (!isDm && channel?.type !== 'text') return;
     // A logout/login while the GET is in flight must not repopulate the
     // board the session change just cleared (clearAllMessages above).
     const sessionUid = useAuthStore.getState().user?.id ?? null;
     const run = {};
     pinLoads.set(channelId, run);
     try {
-      const { pins } = await api.channels.pins(channelId);
+      const { pins, seenAt } = await (isDm ? api.dm : api.channels).pins(channelId);
       const current = useSpaceStore.getState().spaceChannelIndex.get(channelId);
       if (pinLoads.get(channelId) !== run || useAuthStore.getState().user?.id !== sessionUid
-          || current?.type !== 'text' || current.spaceId !== channel.spaceId) return;
+          || isDmChannel(channelId) !== isDm || current?.type !== channel?.type || current?.spaceId !== channel?.spaceId) return;
       set((state) => {
         const next = new Map(state.pinnedByChannel);
         next.set(channelId, pins);
         return { pinnedByChannel: next };
       });
+      get().markPinsSeen(channelId, seenAt ?? 0);
     } catch {
       // Pins are decoration: a failed load leaves the previous list (or none)
       // rather than blocking the channel.
@@ -951,9 +972,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   pinMessage: async (messageId: string, channelId: string) => {
     const generation = sessionGeneration;
-    if (isDmChannel(channelId)) return;
     try {
-      const { pin } = await api.channels.pinMessage(channelId, messageId);
+      const { pin } = await (isDmChannel(channelId) ? api.dm : api.channels).pinMessage(channelId, messageId);
       if (generation !== sessionGeneration) return;
       // POST returns the bare pin (no body): insert, then refresh for the
       // hydrated preview row. The WS echo will merge as a no-op.
@@ -967,9 +987,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   unpinMessage: async (messageId: string, channelId: string) => {
     const generation = sessionGeneration;
-    if (isDmChannel(channelId)) return;
     try {
-      await api.channels.unpinMessage(channelId, messageId);
+      await (isDmChannel(channelId) ? api.dm : api.channels).unpinMessage(channelId, messageId);
       if (generation !== sessionGeneration) return;
       get().applyUnpinEvent(channelId, messageId);
     } catch (error) {
@@ -996,6 +1015,22 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const next = new Map(state.pinnedByChannel);
       next.set(channelId, current.filter((p) => p.messageId !== messageId));
       return { pinnedByChannel: next };
+    });
+  },
+
+  ackPins: (channelId: string) => {
+    const newest = Math.max(0, ...(get().pinnedByChannel.get(channelId) ?? []).map((p) => p.createdAt));
+    if (newest <= (get().pinsSeenAt.get(channelId) ?? 0)) return;
+    get().markPinsSeen(channelId, newest);
+    // A lost ack only leaves the dot for the next session.
+    void (isDmChannel(channelId) ? api.dm : api.channels).ackPins(channelId, newest).catch(() => {});
+  },
+
+  markPinsSeen: (channelId: string, seenAt: number) => {
+    set((state) => {
+      const known = state.pinsSeenAt.get(channelId);
+      if (known !== undefined && known >= seenAt) return state;
+      return { pinsSeenAt: new Map(state.pinsSeenAt).set(channelId, seenAt) };
     });
   },
 
@@ -1060,8 +1095,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
         hasMore = capped.hasMore;
         newMessages.set(channelId, capped.rows);
       }
-      // Channel system history is passive; DM system-event behavior is unchanged.
-      if (normalizedMessage.type === 'system' && !('dmChannelId' in normalizedMessage)) {
+      // A passive row joins the timeline and alerts nobody.
+      if (isPassiveSystemMessage(normalizedMessage)) {
         return { messages: newMessages, detachedChannels, hasMore };
       }
       // Append to realtimeMessageEvents (capped; see addedRealtimeMessageEvents)
@@ -1431,6 +1466,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const newDetached = new Map(state.detachedChannels);
       const newLoadStates = new Map(state.loadStates);
       const newPins = new Map(state.pinnedByChannel);
+      const newPinsSeen = new Map(state.pinsSeenAt);
       for (const channelId of channelIds) {
         newUnread.delete(channelId);
         newReadStates.delete(channelId);
@@ -1439,9 +1475,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
         newDetached.delete(channelId);
         newLoadStates.delete(channelId);
         newPins.delete(channelId);
+        newPinsSeen.delete(channelId);
       }
       return { unreadChannels: newUnread, readStates: newReadStates, messages: newMessages, hasMore: newHasMore,
-        detachedChannels: newDetached, loadStates: newLoadStates, pinnedByChannel: newPins };
+        detachedChannels: newDetached, loadStates: newLoadStates, pinnedByChannel: newPins, pinsSeenAt: newPinsSeen };
     });
   },
 

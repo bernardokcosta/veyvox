@@ -317,6 +317,8 @@
     "jump": "Aller au message",
     "unpin": "Désépingler",
     "deletedMessage": "Message supprimé",
-    "attachmentOnly": "Pièce jointe"
+    "attachmentOnly": "Pièce jointe",
+    "system": "{{actor}} a épinglé <message>un message</message>",
+    "titleUnseen": "Messages épinglés, avec des nouveautés"
   }
 }

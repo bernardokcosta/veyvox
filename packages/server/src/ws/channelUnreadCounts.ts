@@ -3,6 +3,7 @@ import { and, eq, isNull, ne, sql } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { computePermissions, PermissionBits } from '../utils/permissions.js';
 import { userWrittenMessages } from '../db/userWrittenMessages.js';
+import { notDmPinNotice } from '../db/dmPinNotices.js';
 
 /**
  * Exact unread message counts for the sidebar badges (websocket.md,
@@ -53,13 +54,17 @@ export function countChannelUnread(userId: string, channelId: string, cursor: st
   return db.select({ count: sql<number>`count(*)` }).from(unread).get()?.count ?? 0;
 }
 
-/** Messages in DM `dmChannelId` after `cursor` by anyone but `userId`, up to the cap. */
+/**
+ * Messages in DM `dmChannelId` after `cursor` by anyone but `userId`, up to
+ * the cap. A pin notice is not counted; every other system row is.
+ */
 export function countDmUnread(userId: string, dmChannelId: string, cursor: string): number {
   const db = getDb();
   const unread = db.select({ one: sql<number>`1`.as('one') }).from(schema.dmMessages).where(and(
     eq(schema.dmMessages.dmChannelId, dmChannelId),
     sql`CAST(${schema.dmMessages.id} AS INTEGER) > CAST(${cursor} AS INTEGER)`,
     ne(schema.dmMessages.userId, userId),
+    notDmPinNotice(),
   )).limit(UNREAD_COUNT_CAP).as('unread');
   return db.select({ count: sql<number>`count(*)` }).from(unread).get()?.count ?? 0;
 }

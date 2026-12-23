@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { spaceMemberName } from '../../utils/identity';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
+import { PinnedSystemRow } from './PinnedSystemRow';
 
 interface ChannelSystemMessageProps {
   message: MessageWithUser;
@@ -27,9 +28,13 @@ export function ChannelSystemMessage({ message }: ChannelSystemMessageProps) {
 
   // Message and roster IDs name the same native accounts.
   const actorMember = members.find((m) => m.userId === message.userId);
-  const targetMember = event ? members.find((m) => m.userId === event.targetUserId) : undefined;
+  const targetMember = event?.event === 'channel_poke' ? members.find((m) => m.userId === event.targetUserId) : undefined;
   const actorUser = useCanonicalUserView(message.user);
   const targetUser = useCanonicalUserView(targetMember?.user ?? NO_USER);
+
+  if (event?.event === 'message_pinned') {
+    return <PinnedSystemRow messageId={event.messageId} actorName={spaceMemberName(actorMember, actorUser)} />;
+  }
 
   let text: string;
   if (event?.event === 'channel_poke') {

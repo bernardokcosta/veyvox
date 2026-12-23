@@ -208,7 +208,7 @@
   "layout_arrays_required": "O layout deve incluir canais e categorias.",
   "message_empty": "Uma mensagem precisa de algum texto ou de um anexo.",
   "pin_not_found": "Essa mensagem não está fixada",
-  "pin_limit_reached": "Este canal já tem {{max}} mensagens fixadas",
+  "pin_limit_reached": "Já há {{max}} mensagens fixadas aqui",
   "message_edit_not_author": "Você só pode editar suas próprias mensagens.",
   "message_delete_forbidden": "Você não pode excluir esta mensagem.",
   "poke_target_no_access": "Esse membro não pode ver este canal, então não pode ser cutucado aqui.",

@@ -207,7 +207,7 @@
   "layout_arrays_required": "La distribución debe incluir tanto canales como categorías.",
   "message_empty": "El mensaje debe contener texto o un archivo adjunto.",
   "pin_not_found": "Ese mensaje no está fijado",
-  "pin_limit_reached": "Este canal ya tiene {{max}} mensajes fijados",
+  "pin_limit_reached": "Ya hay {{max}} mensajes fijados aquí",
   "message_edit_not_author": "Solo puedes editar tus propios mensajes.",
   "message_delete_forbidden": "No puedes eliminar este mensaje.",
   "poke_target_no_access": "Ese miembro no puede ver este canal, así que no puedes darle un toque aquí.",

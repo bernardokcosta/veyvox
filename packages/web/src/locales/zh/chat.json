@@ -300,6 +300,8 @@
     "jump": "跳转到消息",
     "unpin": "取消置顶",
     "deletedMessage": "消息已删除",
-    "attachmentOnly": "附件"
+    "attachmentOnly": "附件",
+    "system": "{{actor}} 置顶了<message>一条消息</message>",
+    "titleUnseen": "置顶消息（有新置顶）"
   }
 }

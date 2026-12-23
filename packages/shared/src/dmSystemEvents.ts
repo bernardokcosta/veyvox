@@ -21,6 +21,7 @@ export type DmSystemEvent =
   | { event: 'owner_changed'; newOwnerId: string; newOwnerDisplayName: string }
   | { event: 'name_changed'; oldName: string | null; newName: string | null }
   | { event: 'icon_changed' }
+  | { event: 'message_pinned'; messageId: string }
   | SpaceInviteSystemPayload;
 
 /** The system events a peer may relay as a message. */
@@ -159,6 +160,10 @@ export function parseDmSystemEvent(content: string | null | undefined): DmSystem
     }
     case 'icon_changed':
       return { event: 'icon_changed' };
+    case 'message_pinned': {
+      const messageId = text(data.messageId);
+      return messageId ? { event: 'message_pinned', messageId } : null;
+    }
     case 'space_invite':
       return parseSpaceInvite(data);
     default:

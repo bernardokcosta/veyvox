@@ -326,6 +326,8 @@
     "jump": "Přejít na zprávu",
     "unpin": "Odepnout",
     "deletedMessage": "Zpráva smazána",
-    "attachmentOnly": "Příloha"
+    "attachmentOnly": "Příloha",
+    "system": "{{actor}} připíná <message>zprávu</message>",
+    "titleUnseen": "Připnuté zprávy, některé nové"
   }
 }

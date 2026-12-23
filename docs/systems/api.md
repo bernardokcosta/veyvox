@@ -423,13 +423,24 @@ POST   /webhooks/:id/:token/slack                Slack body → "ok"            
 
 ---
 
-## Pins (`routes/pins.ts`) — auth required, text channels only
+## Pins (`routes/pins.ts`) — auth required, text channels and DMs
 ```
-GET    /channels/:id/pins              → { pins: PinWithMessage[] }  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
+GET    /channels/:id/pins              → { pins: PinWithMessage[], seenAt }  [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
 POST   /channels/:id/pins  { messageId } → { pin: PinnedMessage }    [MANAGE_MESSAGES]
 DELETE /channels/:id/pins/:messageId   → { success }                 [pinner|MANAGE_MESSAGES]
+POST   /channels/:id/pins/ack { seenAt } → { seenAt }                [VIEW_CHANNEL+READ_MESSAGE_HISTORY]
+GET    /dm/:id/pins                    → as above                    [DM member]
+POST   /dm/:id/pins        { messageId } → as above                  [DM member who may write]
+DELETE /dm/:id/pins/:messageId         → as above                    [DM member who may write]
+POST   /dm/:id/pins/ack    { seenAt }  → as above                    [DM member]
 ```
-A pin is one message on the board; the board holds at most `MAX_PINS_PER_CHANNEL` (50). POST names a message of the same channel (`404 message_not_found` otherwise) and is idempotent: pinning a pinned message answers `200` with the existing pin. A full board is `409 pin_limit_reached` (`details: { max }`). DELETE takes the pinner themself (matched by `pinned_by_id`) or anyone holding `MANAGE_MESSAGES` on the channel; anything else pinned is `404 pin_not_found`. Voice channels, unknown channels and DMs all answer `404 channel_not_found`: pins are space text channels in v1. Every write broadcasts (`message_pinned` with `pinnedById`, `message_unpinned`; websocket.md, "Messages"). GET hydrates each pin lightly — author plus attachments, no embeds, no reactions, no reply chain — oldest first (`createdAt`, id breaking ties); a pin whose message row is gone hydrates to `message: null` instead of failing the list. Deleted messages and channels cascade their pins away.
+A pin is one message on the board; the board holds at most `MAX_PINS_PER_CHANNEL` (50). POST names a message of the same channel (`404 message_not_found` otherwise) and is idempotent: pinning a pinned message answers `200` with the existing pin. A full board is `409 pin_limit_reached` (`details: { max }`). DELETE takes the pinner themself (matched by `pinned_by_id`) or anyone holding `MANAGE_MESSAGES` on the channel; anything else pinned is `404 pin_not_found`. Voice channels, unknown channels and DM ids all answer `404 channel_not_found` on the channel routes. Every write broadcasts (`message_pinned`, `message_unpinned`; websocket.md, "Pins"). GET hydrates each pin lightly — author plus attachments, no embeds, no reactions, no reply chain — oldest first (`createdAt`, id breaking ties); a pin whose message row is gone hydrates to `message: null` instead of failing the list. Deleted messages and channels cascade their pins away.
+
+In a DM or group DM every member may pin and unpin, including another member's pin, wherever they may send: a non-member gets `403 not_dm_member`, and a 1-on-1 whose partner was deleted is read-only (`403 recipient_deleted`; its pins can still be read). `channelId` of a DM's pin is the DM's id. The limit and the errors are the channel's.
+
+A new pin also stores a "X pinned a message" system row (dm-system.md and websocket.md, "Pins"). A system row cannot be pinned (`400 validation_failed`). New pins take from their own bucket per account (`PIN_LIMIT`: burst 10, one every 2 seconds, channels and DMs together); past it `429 rate_limited`. Repeating an existing pin costs nothing.
+
+`seenAt` is the `createdAt` of the newest pin the caller has seen there, `null` when they never opened the panel. The client sends it with `ack` when the panel shows the pins, naming the newest pin it showed, so one made meanwhile stays unseen. It only moves forward and is held to the present; anything but a non-negative integer is `400 validation_failed`.
 
 ### Repeating a send
 

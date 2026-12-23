@@ -317,6 +317,8 @@
     "jump": "Ir al mensaje",
     "unpin": "Desfijar",
     "deletedMessage": "Mensaje eliminado",
-    "attachmentOnly": "Archivo adjunto"
+    "attachmentOnly": "Archivo adjunto",
+    "system": "{{actor}} ha fijado <message>un mensaje</message>",
+    "titleUnseen": "Mensajes fijados, con novedades"
   }
 }

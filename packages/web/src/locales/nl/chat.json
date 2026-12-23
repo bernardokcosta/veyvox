@@ -308,6 +308,8 @@
     "jump": "Naar bericht springen",
     "unpin": "Lospinnen",
     "deletedMessage": "Bericht verwijderd",
-    "attachmentOnly": "Bijlage"
+    "attachmentOnly": "Bijlage",
+    "system": "{{actor}} heeft <message>een bericht</message> vastgepind",
+    "titleUnseen": "Vastgepinde berichten, met nieuwe"
   }
 }

@@ -207,7 +207,7 @@
   "layout_arrays_required": "布局必须同时包含频道和分类。",
   "message_empty": "消息必须包含文字或附件。",
   "pin_not_found": "该消息未被置顶",
-  "pin_limit_reached": "此频道已有 {{max}} 条置顶消息",
+  "pin_limit_reached": "这里已有 {{max}} 条置顶消息",
   "message_edit_not_author": "您只能编辑自己的消息。",
   "message_delete_forbidden": "您无权删除此消息。",
   "poke_target_no_access": "该成员无法查看此频道，因此无法在这里戳一戳。",

@@ -207,7 +207,7 @@
   "layout_arrays_required": "Aspectul trebuie să includă atât canale, cât și categorii.",
   "message_empty": "Un mesaj are nevoie de text sau de un atașament.",
   "pin_not_found": "Acest mesaj nu este fixat",
-  "pin_limit_reached": "Acest canal are deja {{max}} mesaje fixate",
+  "pin_limit_reached": "Aici sunt deja {{max}} mesaje fixate",
   "message_edit_not_author": "Poți edita doar propriile mesaje.",
   "message_delete_forbidden": "Nu poți șterge acest mesaj.",
   "poke_target_no_access": "Acel membru nu poate vedea acest canal, așa că nu îi poți da poke aici.",

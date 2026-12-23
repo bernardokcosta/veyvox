@@ -3,6 +3,7 @@ import { parseDmSystemEvent } from '@veyvox/shared/src/dmSystemEvents';
 import { useTranslation } from 'react-i18next';
 import { CallHistoryMessage } from './CallHistoryMessage';
 import { SpaceInviteCard } from './SpaceInviteCard';
+import { PinnedSystemRow } from './PinnedSystemRow';
 import { dmSystemActor, dmSystemActorName, dmSystemIcon, dmSystemText } from '../../utils/dmFormatters';
 
 interface SystemMessageProps {
@@ -39,6 +40,8 @@ export function SystemMessage({ message, dm }: SystemMessageProps) {
       </div>
     );
   }
+
+  if (event?.event === 'message_pinned') return <PinnedSystemRow messageId={event.messageId} actorName={actorName} />;
 
   const icon = dmSystemIcon(event);
   return (

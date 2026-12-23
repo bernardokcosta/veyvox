@@ -24,8 +24,7 @@ import { useCanonicalUserView } from '../../utils/userViewLookup';
 import type { User } from '@veyvox/shared';
 import { joinVoiceChannel } from '../../utils/voice';
 import { SearchPopover } from '../chat/SearchPopover';
-import { PinnedMessagesPopover } from '../chat/PinnedMessagesPopover';
-import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
+import { PinsButton, usePinsPreload } from '../chat/PinsButton';
 import { ChannelNotificationButton } from '../notifications/ChannelNotificationButton';
 import { ChannelHeaderTopic } from './ChannelHeaderTopic';
 import { usePointerReveal } from '../../hooks/usePointerReveal';
@@ -78,21 +77,7 @@ export function MainContent() {
     voiceFullscreen ? `h-screen ${clearMacMenuBar ? MAC_FULLSCREEN_CALL_CLASS : ''}` : ''}`;
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const pinsButtonRef = useRef<HTMLButtonElement>(null);
-  const [pinsOpen, setPinsOpen] = useState(false);
-  const pinCount = useChatStore((s) => s.pinnedByChannel.get(currentChannelId ?? '')?.length ?? 0);
-  const loadPins = useChatStore((s) => s.loadPins);
-  const pinChannel = useSpaceStore(s => s.spaceChannelIndex.get(currentChannelId ?? ''));
-  // Preload pins so the header badge counts without opening the popover.
-  // A restored URL can precede ready's channel metadata. Wait for a known
-  // text channel instead of sending a guessed home-origin pins request.
-  useEffect(() => {
-    if (currentChannelId && pinChannel?.type === 'text') void loadPins(currentChannelId);
-  }, [currentChannelId, pinChannel, loadPins]);
-  const canManageChannelMessages = useSpaceStore((s) => {
-    if (!currentChannelId) return false;
-    return hasPermissionBit(s.channelPermissions.get(currentChannelId), PermissionBits.MANAGE_MESSAGES);
-  });
+  usePinsPreload(currentChannelId);
   const [localJumpToMessageId, setLocalJumpToMessageId] = useState<string | null>(null);
   // A jump asked from outside this component (a search result in a popover, a
   // bookmark in the list) rides the jump store (stores/jumpStore.ts); the
@@ -381,6 +366,7 @@ export function MainContent() {
                 <path d="M14 8.00598C14 10.211 12.206 12.006 10 12.006C7.795 12.006 6 10.211 6 8.00598C6 5.80098 7.794 4.00598 10 4.00598C12.206 4.00598 14 5.80098 14 8.00598ZM2 19.006C2 15.473 5.29 13.006 10 13.006C14.711 13.006 18 15.473 18 19.006V20.006H2V19.006ZM20 20.006H22V19.006C22 16.451 20.178 14.471 17.532 13.471C19.461 14.601 20 16.561 20 19.006V20.006Z" />
               </svg>
             </button>
+            <PinsButton key={currentChannelId} channelId={currentChannelId} readOnlyDm={dmPartnerDeleted} onJumpToMessage={setLocalJumpToMessageId} />
             <button
               ref={searchButtonRef}
               onClick={() => setSearchOpen(!searchOpen)}
@@ -511,21 +497,7 @@ export function MainContent() {
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
           <ChannelNotificationButton channelId={currentChannelId} channelName={channel.name} />
-          <button
-            ref={pinsButtonRef}
-            onClick={() => setPinsOpen(!pinsOpen)}
-            className={`relative w-8 h-8 flex items-center justify-center transition-colors rounded-[6px] ${pinsOpen ? 'text-txt-primary bg-interactive-active' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'}`}
-            title={t('chat:pins.title')}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" />
-            </svg>
-            {pinCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 rounded-full bg-accent-primary text-white text-[10px] font-semibold flex items-center justify-center">
-                {pinCount > 99 ? '99+' : pinCount}
-              </span>
-            )}
-          </button>
+          <PinsButton key={currentChannelId} channelId={currentChannelId} onJumpToMessage={setLocalJumpToMessageId} />
           <button
             ref={searchButtonRef}
             onClick={() => setSearchOpen(!searchOpen)}
@@ -551,14 +523,6 @@ export function MainContent() {
         channelId={currentChannelId}
         isDm={false}
         onJumpToMessage={(id) => { setLocalJumpToMessageId(id); setSearchOpen(false); }}
-      />
-      <PinnedMessagesPopover
-        open={pinsOpen}
-        onClose={() => setPinsOpen(false)}
-        anchorRef={pinsButtonRef}
-        channelId={currentChannelId}
-        canManageMessages={canManageChannelMessages}
-        onJumpToMessage={(id) => { setLocalJumpToMessageId(id); setPinsOpen(false); }}
       />
     </div>
   );

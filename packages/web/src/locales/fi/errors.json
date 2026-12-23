@@ -207,7 +207,7 @@
   "layout_arrays_required": "Asettelun on sisällettävä sekä kanavat että luokat.",
   "message_empty": "Viesti tarvitsee tekstiä tai liitteen.",
   "pin_not_found": "Tätä viestiä ei ole kiinnitetty",
-  "pin_limit_reached": "Tällä kanavalla on jo {{max}} kiinnitettyä viestiä",
+  "pin_limit_reached": "Täällä on jo {{max}} kiinnitettyä viestiä",
   "message_edit_not_author": "Voit muokata vain omia viestejäsi.",
   "message_delete_forbidden": "Et voi poistaa tätä viestiä.",
   "poke_target_no_access": "Tämä jäsen ei näe tätä kanavaa, joten häntä ei voi tökätä täällä.",

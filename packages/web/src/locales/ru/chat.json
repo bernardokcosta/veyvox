@@ -326,6 +326,8 @@
     "jump": "Перейти к сообщению",
     "unpin": "Открепить",
     "deletedMessage": "Сообщение удалено",
-    "attachmentOnly": "Вложение"
+    "attachmentOnly": "Вложение",
+    "system": "{{actor}} закрепляет <message>сообщение</message>",
+    "titleUnseen": "Закреплённые сообщения, есть новые"
   }
 }
