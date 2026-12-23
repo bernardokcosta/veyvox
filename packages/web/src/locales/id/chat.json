@@ -6,7 +6,8 @@
     "uploadExpired": "Tidak dapat mengirim \"{{content}}\" — unggahan kedaluwarsa.",
     "attachmentOnly": "(hanya lampiran)",
     "copiedImage": "Gambar disalin",
-    "copyImageFailed": "Gambar tidak dapat disalin"
+    "copyImageFailed": "Gambar tidak dapat disalin",
+    "sendExpired": "Tidak dapat mengirim \"{{content}}\": pesan menunggu terlalu lama."
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "Anda bereaksi",
       "byOne": "{{name}} bereaksi",
       "byMany": "Reaksi: {{names}}"
+    },
+    "send": {
+      "failed": "Tidak terkirim"
     },
     "webhook": "Webhook"
   },

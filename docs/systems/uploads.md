@@ -65,7 +65,7 @@ Source files:
 - `packages/server/src/utils/storageJanitor.ts` -- Native storage stats, orphan detection, cleanup of unlinked attachments/dangling references/old media and soft-deleted DM channels
 - `packages/web/src/stores/transferStore.ts` -- Client transfer manager (uploads via tus-js-client, downloads via fetch + FS Access)
 - `packages/web/src/stores/composerStore.ts` -- Per-channel staged transfer IDs, draft text, replyTo
-- `packages/web/src/stores/pendingMessageStore.ts` -- Optimistic attachment-bearing message bubbles awaiting transfer completion
+- `packages/web/src/stores/pendingMessageStore.ts` -- Optimistic attachment-bearing message bubbles awaiting transfer completion, and text sends of unknown outcome
 - `packages/web/src/stores/pendingMessageRehydrate.ts` -- Orchestrator that fires the deferred `POST /messages` once all transfers in a bubble complete
 - `packages/web/src/utils/imageActions.ts` -- Client-side image save-to-disk and copy-to-clipboard actions
 - `packages/web/src/utils/cropImage.ts` -- Client-side image cropping pipeline (canvas-based, WebP output)
@@ -627,7 +627,7 @@ Three stores with strict separation of concerns:
 |-------|-------------|-----------|
 | `transferStore` | `packages/web/src/stores/transferStore.ts` | Every byte transfer (uploads + downloads). Source of truth for the global tray. Persists metadata via `transferStore@v1`; selected-server/account/session/attempt ownership is checked before bearer attachment or async result application. |
 | `composerStore` | `packages/web/src/stores/composerStore.ts` | Per-channel staged transfer IDs + draft text + replyTo. Replaces `MessageInput` component-local state. Persists via `composerStore@v1`. |
-| `pendingMessageStore` | `packages/web/src/stores/pendingMessageStore.ts` | Composed-but-not-yet-sent attachment-bearing bubbles, keyed by `clientId`. Persists via `pendingMessageStore@v1`. Text-only messages are out of scope -- they keep the existing `chatStore.sendMessage` `temp_*` optimistic path. |
+| `pendingMessageStore` | `packages/web/src/stores/pendingMessageStore.ts` | Composed-but-not-yet-sent bubbles, keyed by `clientId`: messages with attachments from the moment they are sent, and text whose send got no answer ("Text sends in the queue"). Persists via `pendingMessageStore@v1`. |
 
 ### Attaching Files to the Composer
 
@@ -645,9 +645,21 @@ The zone is enabled only when the user may send and attach (`SEND_MESSAGES` and 
 4. WS echo dedup: a real message whose channel/content/sorted attachmentIds match a currently owned pending bubble settles the oldest matching bubble (`pendingMessageStore.matchAndRemove`, FIFO tiebreaker). Native upload ownership proves attachment provenance; an equal ID on a different account/server cannot settle or display older pending work. Until acknowledgement, the bubble uses the current native account only when its ownership is proven.
 5. Failure: bubble flips to `state: 'failed'`. Retry re-runs failed transfers only; discard aborts everything and clears the bubble.
 
+### Text sends in the queue
+
+Text goes out directly (`chatStore.sendMessage`, a `temp_*` row). A refusal (4xx) rolls it back and the composer restores the draft. When no answer arrives (network failure, timeout, 5xx) the message may have been stored, so it joins the queue as a bubble without transfers, under the `clientId` of that first request, and the draft is not restored. This happens only when the server said `supportsSendKeys` in `ready`; with an older one the draft comes back as before.
+
+- Every attempt of a bubble, text or upload, carries its `clientId`, so the server answers a repeat with the stored message instead of writing a second one (api.md, "Repeating a send"). `404 message_not_found` settles the bubble: the message was stored and deleted.
+- Online, a text bubble is repeated once at once. Otherwise, and when that fails, it shows "Not sent" with Retry and Discard.
+- A failed bubble is repeated on its own on the browser's `online` event and on each `ready`: at most 3 times, and only while it is under 15 minutes old. A refused one is never repeated without the user. Without `supportsSendKeys` the older rule stands: one repeat of an upload's message on `online`.
+- Each channel's failed bubbles go out one after the other, in the order they were written; one that fails again leaves the rest for the next occasion.
+- A text bubble is dropped after 6 days, before the server forgets its key.
+- A send belongs to the session that made it: after a sign-out it neither joins the queue nor is repeated for another account.
+
 ### Reload Survival
 
 - `transferStore`, `composerStore`, `pendingMessageStore` all use Zustand `persist` against versioned `localStorage` keys (`transferStore@v1`, `composerStore@v1`, `pendingMessageStore@v1`).
+- The composer saves the id of the message being replied to. After a reload `useRestoredReply` finds that message in the loaded history, or asks messages-around for it once, and makes it the live reply again. A deleted or unreadable target is forgotten; a network failure keeps it for the next visit.
 - File handles (Chrome/Edge picker + drag-drop only) are persisted to IndexedDB via `idbHandles.ts` keyed by `transfer.fileHandleId`. Permission is re-prompted on resume only when the explicit Resume click provides a user-gesture; the boot path queries silently and never prompts.
 - Bytes themselves never persist. On unsupported browsers the user re-picks (uploads) or restarts (downloads).
 - TTL: pending bubbles whose `tusExpiresAt` is past are dropped on rehydrate with a one-time toast.

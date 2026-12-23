@@ -14,21 +14,39 @@ export interface PendingBubble {
   transferIds: string[];
   createdAtLocal: number;
   state: PendingBubbleState;
+  /** When the queued send is given up on: its uploads expire, or for text alone `TEXT_SEND_TTL_MS` after it was sent. */
   tusExpiresAt: number;
   retryCount: number;
+  /** The server refused it: only the user sends it again. */
+  refused?: boolean;
   /** Captured native scope. Optional only for preserved pre-upgrade data. */
   origin?: string;
   uploaderUserId?: string;
 }
 
+/**
+ * How long a text send of unknown outcome stays in the queue. Shorter than the
+ * server keeps its send keys (7 days), so a retry is always recognised.
+ */
+export const TEXT_SEND_TTL_MS = 6 * 24 * 60 * 60 * 1000;
+/** A failed send is repeated on its own this often, and only while it is this recent: later, the user decides. */
+const AUTO_RETRY_LIMIT = 3;
+const AUTO_RETRY_WINDOW_MS = 15 * 60 * 1000;
+
 interface PendingMessageStoreState {
   bubbles: Map<string, PendingBubble[]>; // channelId → bubbles
+  /**
+   * The server recognises a repeated send (`ready.supportsSendKeys`). Until
+   * one says so, nothing that could duplicate a message is repeated.
+   */
+  idempotentSends: boolean;
 }
 
 interface PendingMessageStoreActions {
   append: (b: PendingBubble) => void;
   removeByClientId: (channelId: string, clientId: string, delivered?: PendingBubble) => void;
-  markFailed: (clientId: string) => void;
+  setIdempotentSends: (supported: boolean) => void;
+  markFailed: (clientId: string, refused?: boolean) => void;
   markSending: (clientId: string) => void;
   bumpRetry: (clientId: string) => void;
   listForChannel: (channelId: string) => PendingBubble[];
@@ -39,7 +57,8 @@ interface PendingMessageStoreActions {
   ) => PendingBubble | null;
   discardExpired: (now: number) => PendingBubble[];
   listReadyForDeferredSend: () => PendingBubble[];
-  listFailedRetryable: () => PendingBubble[];
+  /** The failed sends to repeat without being asked, oldest first in each channel. */
+  listFailedRetryable: (now: number) => PendingBubble[];
 }
 
 type PendingMessageStore = PendingMessageStoreState & PendingMessageStoreActions;
@@ -127,6 +146,8 @@ export const usePendingMessageStore = create<PendingMessageStore>()(
   persist(
     (set, get) => ({
       bubbles: new Map<string, PendingBubble[]>(),
+      idempotentSends: false,
+      setIdempotentSends: (idempotentSends) => set({ idempotentSends }),
 
       append: (b) =>
         set((s) => {
@@ -148,14 +169,14 @@ export const usePendingMessageStore = create<PendingMessageStore>()(
           return { bubbles: next };
         }),
 
-      markFailed: (clientId) =>
+      markFailed: (clientId, refused = false) =>
         set((s) => ({
-          bubbles: setBubble(s.bubbles, clientId, (b) => ({ ...b, state: 'failed' })),
+          bubbles: setBubble(s.bubbles, clientId, (b) => ({ ...b, state: 'failed', refused })),
         })),
 
       markSending: (clientId) =>
         set((s) => ({
-          bubbles: setBubble(s.bubbles, clientId, (b) => ({ ...b, state: 'sending' })),
+          bubbles: setBubble(s.bubbles, clientId, (b) => ({ ...b, state: 'sending', refused: false })),
         })),
 
       bumpRetry: (clientId) =>
@@ -225,13 +246,20 @@ export const usePendingMessageStore = create<PendingMessageStore>()(
         return ready;
       },
 
-      listFailedRetryable: () => {
+      listFailedRetryable: (now) => {
+        const { idempotentSends } = get();
         const transfers = useTransferStore.getState().transfers;
         const out: PendingBubble[] = [];
         for (const list of get().bubbles.values()) {
           for (const b of list) {
             if (b.state !== 'failed' || !isCurrentPendingBubble(b)) continue;
-            if (b.retryCount > 0) continue;
+            if (b.refused) continue;
+            // Repeating a send is safe once the server recognises it. Without
+            // that, an upload's message is repeated once and text never.
+            const recent = now - b.createdAtLocal < AUTO_RETRY_WINDOW_MS;
+            const repeatable = idempotentSends && recent && b.retryCount < AUTO_RETRY_LIMIT;
+            const firstUploadRetry = b.transferIds.length > 0 && b.retryCount === 0;
+            if (!repeatable && !firstUploadRetry) continue;
             const allDone = b.transferIds.every((tid) => {
               const t = transfers.get(tid);
               return t?.state === 'completed' && !!t.attachmentId && isCurrentTransfer(t);

@@ -142,7 +142,21 @@ A jump that ends without scrolling takes the anchor from the layout (`deriveAnch
 
 ## Reconnects and refresh readies
 
-The WebSocket `ready` handler clears the native channel message cache and force-reloads the open channel only on the first `ready` of a socket, which may follow a gap in which messages were missed. A later `ready` on the same socket is a state refresh and leaves the message cache/open view alone (`useWebSocket.ts`, `readyDelivered` in `connect`). After a real reconnect the open view keeps its anchor through the rows-changed path above. Events from a replaced socket/session are discarded.
+The WebSocket `ready` handler clears the native channel message cache, with the messages held for detached windows, and force-reloads the open channel only on the first `ready` of a socket, which may follow a gap in which messages were missed. A later `ready` on the same socket is a state refresh and leaves the message cache/open view alone (`useWebSocket.ts`, `readyDelivered` in `connect`). After a real reconnect the open view keeps its anchor through the rows-changed path above. Events from a replaced socket/session are discarded.
+
+## Cache cap
+
+A channel's cache holds 200 messages; a live message past that drops the oldest row. `cappedCache` then sets `hasMore` for a fully loaded channel, so the dropped rows page back in instead of the list showing the start of the channel. An older page is applied only when the cache still starts at the message it was asked for: a cache trimmed or replaced meanwhile would get a gap, so the page is dropped and the next scroll asks again.
+
+## What re-renders a row
+
+`Message` is memoized, and a list can hold 200 of them, so a row subscribes to its own answers and never to a whole collection. A presence change, an upload's progress, another channel's permissions or somebody else's message re-renders no row (`Message.renders.test.tsx` counts them):
+
+- The author's nickname and name colour are read as plain values (`useRosterIdentity`, over the indexed roster of `rosterMember`).
+- Permissions, the edited row and a dead DM thread are selected for the row's own channel or id.
+- Upload state belongs to `PendingFailureRow` and the attachment tiles, which only a message still being sent has.
+- `useCanonicalUserView` keeps the profile object already rendered when an equal one is stored.
+- `useToday` re-renders the rows at midnight, since nothing else would turn "Today" into "Yesterday".
 
 ## Embed renderer contract
 

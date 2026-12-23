@@ -260,6 +260,17 @@ What a webhook's message showed when it was sent ([webhooks.md](webhooks.md)).
 
 Two migrations: `webhooks` makes both tables and rebuilds `messages` with a nullable `user_id`; `webhooks_unread_index` creates `idx_messages_channel_unread` again. They are separate because drizzle-kit quotes an expression index as a column name when it rebuilds the table, and generates it correctly on its own.
 
+### message_send_keys
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE; primary key with `clientId` |
+| clientId | text NOT NULL | The client's name for the send (`clientId` in the POST) |
+| channelId | text NOT NULL | The channel or DM it was sent to. Not an FK |
+| messageId | text NOT NULL | The message it created. Not an FK: the row outlives a deleted message, so a repeat cannot bring it back |
+| createdAt | integer NOT NULL | |
+
+Written in the transaction that stores the message, only when the request carries a `clientId` (`utils/messageSendKeys.ts`; api.md, "Repeating a send"). The daily pass of the storage janitor deletes rows older than 7 days.
+
 ### pinned_messages
 | Column | Type | Notes |
 |--------|------|-------|

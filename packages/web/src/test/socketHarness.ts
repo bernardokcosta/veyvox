@@ -27,6 +27,8 @@ export class TestHeartbeatWorker {
   constructor() { TestHeartbeatWorker.all.push(this); }
   postMessage(): void {}
   terminate(): void { this.stopped = true; }
+  /** One 15 s heartbeat tick. */
+  tick(): void { if (!this.stopped) this.onmessage?.(); }
 }
 export function installSocketHarness(): void {
   TestWebSocket.all = []; TestHeartbeatWorker.all = [];

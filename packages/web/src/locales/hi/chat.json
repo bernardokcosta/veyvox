@@ -6,7 +6,8 @@
     "uploadExpired": "\"{{content}}\" नहीं भेजा जा सका — अपलोड समाप्त।",
     "attachmentOnly": "(केवल अनुलग्नक)",
     "copiedImage": "छवि कॉपी की गई",
-    "copyImageFailed": "छवि कॉपी नहीं की जा सकी"
+    "copyImageFailed": "छवि कॉपी नहीं की जा सकी",
+    "sendExpired": "\"{{content}}\" नहीं भेजा जा सका: इसने बहुत देर इंतज़ार किया।"
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "आपने प्रतिक्रिया दी",
       "byOne": "{{name}} ने प्रतिक्रिया दी",
       "byMany": "प्रतिक्रियाएं: {{names}}"
+    },
+    "send": {
+      "failed": "नहीं भेजा गया"
     },
     "webhook": "वेबहुक"
   },

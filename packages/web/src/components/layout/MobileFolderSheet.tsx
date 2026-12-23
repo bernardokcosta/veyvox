@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { SpaceFolder } from '@veyvox/shared';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useContextMenuStore } from '../../stores/contextMenuStore';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { useDragToClose } from '../../hooks/useDragToClose';
 import { getSpaceGradient } from '../../utils/gradients';
 import { isEditableTarget } from '../../utils/editableTarget';
@@ -99,6 +100,7 @@ export function MobileFolderSheet({ folder, onClose, onSelectSpace, onUpdateFold
   // open keyframe doesn't re-run during snap-back / close-out.
   const { sheetStyle: dragStyle, handleProps: dragHandleProps, hasInteracted } =
     useDragToClose({ onClose });
+  useBackLayer(true, onClose);
 
   return (
     <>

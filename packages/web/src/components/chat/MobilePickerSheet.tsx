@@ -1,5 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { useDragToClose } from '../../hooks/useDragToClose';
 import { PickerEscapeScope } from './pickerEscape';
 
@@ -22,6 +23,7 @@ interface MobilePickerSheetProps {
  * and by the reaction picker the message menu opens.
  */
 export function MobilePickerSheet({ onClose, header, label, children }: MobilePickerSheetProps) {
+  useBackLayer(true, onClose);
 
   // Drag-down-to-close. Only the handle + header area receives the touch;
   // the picker grids manage their own scrolling and keep their touches.

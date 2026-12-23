@@ -4,9 +4,10 @@ import { wsSend } from '../hooks/useWebSocket';
 import { api, HttpError } from '../api/client';
 import { isDmChannel, getChannelKind, useSpaceStore } from './spaceStore';
 import { useAuthStore } from './authStore';
-import { usePendingMessageStore } from './pendingMessageStore';
+import { TEXT_SEND_TTL_MS, usePendingMessageStore } from './pendingMessageStore';
 import { useUIStore } from './uiStore';
 import { describeError } from '../i18n/errors';
+import { createClientId } from '../utils/clientId';
 import type { ScrollAnchor } from '../components/chat/scrollAnchor';
 
 const MAX_MESSAGES_PER_CHANNEL = 200;
@@ -146,6 +147,24 @@ function withLoadState(states: Map<string, ChannelLoadState>, channelId: string,
   else next.delete(channelId);
   return next;
 }
+/**
+ * A loaded channel's cache after a live message, capped. Rows the cap drops
+ * are older history again: `hasMore` says so, or the list would show the
+ * start of the channel and never ask for them. A channel that was never
+ * loaded keeps no `hasMore` entry, which is what makes it load on opening.
+ */
+function cappedCache(
+  hasMore: Map<string, boolean>,
+  channelId: string,
+  messages: MessageWithUser[],
+): { rows: MessageWithUser[]; hasMore: Map<string, boolean> } {
+  if (messages.length <= MAX_MESSAGES_PER_CHANNEL) return { rows: messages, hasMore };
+  const rows = messages.slice(messages.length - MAX_MESSAGES_PER_CHANNEL);
+  if (hasMore.get(channelId) !== false) return { rows, hasMore };
+  const next = new Map(hasMore);
+  next.set(channelId, true);
+  return { rows, hasMore: next };
+}
 const MAX_CACHED_CHANNELS = 20;
 const EVICT_TO_CHANNELS = 15;
 
@@ -283,6 +302,13 @@ interface ChatState {
    * true when the channel is attached (it already was, or the load worked).
    */
   returnToPresent: (channelId: string) => Promise<boolean>;
+  /**
+   * Send a message, shown at once. Rejects when the server refused it, for the
+   * composer to give the draft back. A text send with no answer may have been
+   * stored: it moves to the pending queue under the same `clientId` and this
+   * resolves, since the message is still on its way
+   * (docs/systems/uploads.md, "Text sends in the queue").
+   */
   sendMessage: (channelId: string, content: string, attachmentIds?: string[]) => Promise<void>;
   editMessage: (messageId: string, content: string, channelId: string) => Promise<void>;
   deleteMessage: (messageId: string, channelId: string) => Promise<void>;
@@ -434,6 +460,11 @@ function withReplyTarget(
  */
 function shouldRestoreReplyTarget(error: unknown): boolean {
   return !(error instanceof HttpError && error.code === 'reply_target_invalid');
+}
+
+/** Whether a failed send may still have been stored: no answer arrived, or not the application's. */
+function sendOutcomeUnknown(error: unknown): boolean {
+  return !(error instanceof HttpError) || error.status >= 500;
 }
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -622,6 +653,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
           ? await api.dm.messages(channelId, oldestMessage.id, HISTORY_PAGE_LIMIT)
           : await api.channels.messages(channelId, oldestMessage.id, HISTORY_PAGE_LIMIT)) as MessageWithUser[];
         if (generation !== sessionGeneration) return false;
+        // The page continues the cache it was asked for. A cache replaced or
+        // trimmed meanwhile starts elsewhere, and the page would leave a gap.
+        if (get().messages.get(channelId)?.[0]?.id !== oldestMessage.id) return false;
 
         set((state) => {
           const newMessages = new Map(state.messages);
@@ -744,6 +778,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
     const replyToId = replyTarget?.id;
     const isDm = isDmChannel(channelId);
     const myRow = useAuthStore.getState().user;
+    const clientId = createClientId();
+    const sentAt = Date.now();
 
     // Sending from a window of older history goes back to the present, where
     // the message will appear.
@@ -784,15 +820,25 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
     try {
       if (isDm) {
-        await api.dm.sendMessage(channelId, { content, attachments: attachmentIds, replyToId });
+        await api.dm.sendMessage(channelId, { content, attachments: attachmentIds, replyToId, clientId });
       } else {
-        await api.channels.sendMessage(channelId, { content, attachments: attachmentIds, replyToId });
+        await api.channels.sendMessage(channelId, { content, attachments: attachmentIds, replyToId, clientId });
       }
       // Real message will arrive via WebSocket and replace the temp one
     } catch (error) {
       if (generation !== sessionGeneration) throw error;
       // Roll back locally, but let the composer expose failure and retain the draft.
       get().removeMessage(tempId, channelId);
+      const pending = usePendingMessageStore.getState();
+      if (myRow && !attachmentIds?.length && pending.idempotentSends && sendOutcomeUnknown(error)) {
+        pending.append({
+          clientId, channelId, content, replyToId: replyToId ?? null, transferIds: [], createdAtLocal: sentAt,
+          // Online, the queue repeats it at once: usually only the answer was lost.
+          state: navigator.onLine ? 'sending' : 'failed',
+          tusExpiresAt: sentAt + TEXT_SEND_TTL_MS, retryCount: 0,
+        });
+        return;
+      }
       if (replyTarget && shouldRestoreReplyTarget(error)) {
         // Give the reply back unless the user has started another one in
         // this channel since.
@@ -971,13 +1017,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
         if (!m.id.startsWith('temp_')) return true;
         return m.userId !== normalizedMessage.userId || (m.content || null) !== (normalizedMessage.content || null);
       });
-      let updated = [...filtered, normalizedMessage];
-      // Cap per-channel messages to prevent memory growth
-      if (updated.length > MAX_MESSAGES_PER_CHANNEL) {
-        updated = updated.slice(updated.length - MAX_MESSAGES_PER_CHANNEL);
-      }
-      newMessages.set(channelId, updated);
-      return { messages: newMessages };
+      const { rows, hasMore } = cappedCache(state.hasMore, channelId, [...filtered, normalizedMessage]);
+      newMessages.set(channelId, rows);
+      return { messages: newMessages, hasMore };
     });
   },
 
@@ -1002,6 +1044,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       });
       const newMessages = new Map(state.messages);
       let detachedChannels = state.detachedChannels;
+      let hasMore = state.hasMore;
       if (held) {
         // The cache is a window short of the newest message: the message
         // belongs after a gap, so it is held until a page reaches the present.
@@ -1013,23 +1056,20 @@ export const useChatStore = create<ChatState>((set, get) => ({
         detachedChannels = new Map(detachedChannels);
         detachedChannels.set(channelId, nextHeld);
       } else {
-        let updated = [...filtered, normalizedMessage];
-        // Cap per-channel messages to prevent memory growth
-        if (updated.length > MAX_MESSAGES_PER_CHANNEL) {
-          updated = updated.slice(updated.length - MAX_MESSAGES_PER_CHANNEL);
-        }
-        newMessages.set(channelId, updated);
+        const capped = cappedCache(state.hasMore, channelId, [...filtered, normalizedMessage]);
+        hasMore = capped.hasMore;
+        newMessages.set(channelId, capped.rows);
       }
       // Channel system history is passive; DM system-event behavior is unchanged.
       if (normalizedMessage.type === 'system' && !('dmChannelId' in normalizedMessage)) {
-        return { messages: newMessages, detachedChannels };
+        return { messages: newMessages, detachedChannels, hasMore };
       }
       // Append to realtimeMessageEvents (capped; see addedRealtimeMessageEvents)
       const newEvents = [...state.realtimeMessageEvents, { channelId, message: normalizedMessage }];
       if (newEvents.length > REALTIME_MESSAGE_EVENT_CAP) {
         newEvents.splice(0, newEvents.length - REALTIME_MESSAGE_EVENT_CAP);
       }
-      return { messages: newMessages, detachedChannels, realtimeMessageEvents: newEvents };
+      return { messages: newMessages, detachedChannels, hasMore, realtimeMessageEvents: newEvents };
     });
   },
 

@@ -6,7 +6,8 @@
     "uploadExpired": "Kunne ikke sende \"{{content}}\" — opplastingen utløp.",
     "attachmentOnly": "(bare vedlegg)",
     "copiedImage": "Bildet er kopiert",
-    "copyImageFailed": "Kunne ikke kopiere bildet"
+    "copyImageFailed": "Kunne ikke kopiere bildet",
+    "sendExpired": "Kunne ikke sende «{{content}}»: den ventet for lenge."
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "Du reagerte",
       "byOne": "{{name}} reagerte",
       "byMany": "Reaksjoner: {{names}}"
+    },
+    "send": {
+      "failed": "Ikke sendt"
     },
     "webhook": "Webhook"
   },

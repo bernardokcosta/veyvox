@@ -6,7 +6,8 @@
     "uploadExpired": "Impossible d’envoyer « {{content}} » : l’envoi a expiré.",
     "attachmentOnly": "(pièces jointes uniquement)",
     "copiedImage": "Image copiée",
-    "copyImageFailed": "Impossible de copier l’image"
+    "copyImageFailed": "Impossible de copier l’image",
+    "sendExpired": "Impossible d'envoyer « {{content}} » : le message a attendu trop longtemps."
   },
   "message": {
     "edit": {
@@ -38,6 +39,9 @@
       "bySelf": "Tu as réagi",
       "byOne": "{{name}} a réagi",
       "byMany": "Réactions : {{names}}"
+    },
+    "send": {
+      "failed": "Non envoyé"
     },
     "webhook": "Webhook"
   },

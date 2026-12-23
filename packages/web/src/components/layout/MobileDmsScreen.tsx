@@ -181,7 +181,8 @@ export function MobileDmsScreen() {
   );
 
   const handleDmTap = (dmId: string) => {
-    navigate(`/channels/@me/${dmId}`);
+    // In place: the chat screen below makes the entry that back returns from.
+    navigate(`/channels/@me/${dmId}`, { replace: true });
     pushMobileScreen('channel-chat', { channelId: dmId, spaceId: '@me' });
   };
 

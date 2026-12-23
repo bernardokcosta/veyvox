@@ -123,8 +123,8 @@ A bot runs as one process serving its channels: one credential holds **one** ope
 
 | Action | Call |
 |--------|------|
-| Post in a channel | `POST /api/channels/:id/messages { content, attachments?, replyToId? }` |
-| Post in a DM | `POST /api/dm/:id/messages { content?, attachments?, replyToId? }` |
+| Post in a channel | `POST /api/channels/:id/messages { content, attachments?, replyToId?, clientId? }`; a `clientId` makes the request safe to repeat (api.md, "Repeating a send") |
+| Post in a DM | `POST /api/dm/:id/messages { content?, attachments?, replyToId?, clientId? }` |
 | Edit / delete own message | `PATCH` / `DELETE /api/messages/:id` (channel), `PATCH` / `DELETE /api/dm/messages/:id` (DM) |
 | React | `PUT /api/messages/:id/reactions/:emoji` (emoji URL-encoded, 1 to 64 characters) |
 | Remove own reaction | `DELETE /api/messages/:id/reactions/:emoji` |

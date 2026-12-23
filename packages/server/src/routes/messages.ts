@@ -21,6 +21,7 @@ import { massMentionFields } from '@veyvox/shared/src/mentions.js';
 import { massMentionRefused } from '../utils/massMentionGate.js';
 import { deleteAttachmentFiles } from '../utils/fileCleanup.js';
 import { sendError } from '../utils/httpErrors.js';
+import { checkSendKey, recordSendKey } from '../utils/messageSendKeys.js';
 import { parseHistoryPage, selectHistoryPage, markHistoryPageHonoured } from '../utils/messagePaging.js';
 import { fetchEmbedsForMessages, resolveEmbeds, reResolveEmbeds, embedRowToEmbed } from '../utils/embedResolver.js';
 import { accountAuthor, loadMessageAuthors, type MessageAuthor } from '../utils/messageAuthors.js';
@@ -327,6 +328,16 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 403, 'missing_permission', { permission: 'SEND_MESSAGES' });
     }
 
+    // Before the attachment checks and the rate limit: a repeated send names
+    // attachments its first request linked, and creates nothing.
+    const sendKey = checkSendKey(request.userId, id, request.body.clientId);
+    if (sendKey.state === 'invalid') return sendError(reply, 400, 'validation_failed');
+    if (sendKey.state === 'sent') {
+      const stored = getDb().select().from(schema.messages).where(eq(schema.messages.id, sendKey.messageId)).all();
+      const [sent] = hydrateChannelMessages(id, stored);
+      return sent ? reply.code(200).send(sent) : sendError(reply, 404, 'message_not_found');
+    }
+
     if (attachmentIds && attachmentIds.length > 0 &&
         !hasPermission(request.userId, spaceId, PermissionBits.ATTACH_FILES, id)) {
       return sendError(reply, 403, 'missing_permission', { permission: 'ATTACH_FILES' });
@@ -395,6 +406,7 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
             .run();
         }
       }
+      recordSendKey(tx, { userId: request.userId, clientId: sendKey.clientId, channelId: id, messageId, createdAt: now });
     });
 
     const user = db.select().from(schema.users).where(eq(schema.users.id, request.userId)).get();

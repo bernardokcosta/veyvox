@@ -1,5 +1,5 @@
 import { getFriendshipStatus, type FriendshipStatus } from '../../utils/friendshipStatus';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useFormatters } from '../../i18n/formatters';
@@ -22,6 +22,7 @@ import { uploadUrl } from '../../utils/assetUrls';
 import { presenceLabel } from '../../i18n/presence';
 import { replaceEmojiShortcodes, useEmojiShortcodeNames } from '../../utils/emojiShortcodes';
 import { getProfileMember, useProfileMemberRoles, useProfileOwnedSpace } from '../../hooks/useProfileMember';
+import { goBackMobile } from '../../utils/mobileHistory';
 import { useShownStatus } from '../../hooks/useShownStatus';
 import { ProfileRoles } from '../ui/ProfileRoles';
 import { ProfileSpaceNickname } from '../ui/ProfileSpaceNickname';
@@ -116,15 +117,23 @@ function ProfileContent({ revision }: { revision: number }) {
     return () => { alive = false; };
   }, [isOpen, userId, passedUser, memberSpaceId, memberUserId, revision]);
 
+  // On a phone the profile is a screen of its own, and closing it leaves that
+  // screen. Actions that lead elsewhere only close the dialog.
+  const close = useCallback(() => {
+    const ui = useUIStore.getState();
+    ui.closeModal();
+    if (ui.isMobile && ui.mobileStack.at(-1)?.screen === 'user-profile') goBackMobile();
+  }, []);
+
   // Escape to close
   useEffect(() => {
     if (!isOpen) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') close();
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [isOpen, closeModal]);
+  }, [isOpen, close]);
 
   const shownStatus = useShownStatus(user, user?.status);
 
@@ -205,6 +214,12 @@ function ProfileContent({ revision }: { revision: number }) {
 
   const handleGoToSpace = (spaceId: string) => {
     closeModal();
+    const ui = useUIStore.getState();
+    if (ui.isMobile) {
+      // The space's channel list is the root of the Spaces tab.
+      useSpaceStore.getState().setCurrentSpace(spaceId);
+      ui.setMobileTab('spaces');
+    }
     navigate(`/channels/${spaceId}`);
   };
 
@@ -217,7 +232,7 @@ function ProfileContent({ revision }: { revision: number }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center animate-fade-in">
-      <div className="absolute inset-0 bg-black/50" onClick={closeModal} />
+      <div className="absolute inset-0 bg-black/50" onClick={close} />
       <div className="relative max-w-lg w-full mx-4 max-h-[calc(calc(100*var(--app-vh))-2rem)] flex flex-col glass-modal rounded-lg animate-slide-up overflow-hidden">
         {/* Banner */}
         <div
@@ -229,7 +244,7 @@ function ProfileContent({ revision }: { revision: number }) {
         >
           {/* Close button */}
           <button
-            onClick={closeModal}
+            onClick={close}
             className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="white">

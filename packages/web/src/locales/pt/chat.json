@@ -6,7 +6,8 @@
     "uploadExpired": "Não foi possível enviar \"{{content}}\": o upload expirou.",
     "attachmentOnly": "(somente anexos)",
     "copiedImage": "Imagem copiada",
-    "copyImageFailed": "Não foi possível copiar a imagem"
+    "copyImageFailed": "Não foi possível copiar a imagem",
+    "sendExpired": "Não foi possível enviar \"{{content}}\": a mensagem esperou tempo demais."
   },
   "message": {
     "edit": {
@@ -38,6 +39,9 @@
       "bySelf": "Você reagiu",
       "byOne": "{{name}} reagiu",
       "byMany": "{{names}} reagiram"
+    },
+    "send": {
+      "failed": "Não enviada"
     },
     "webhook": "Webhook"
   },

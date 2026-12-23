@@ -105,6 +105,18 @@ describe('native pending upload bubbles', () => {
     expect(row).toBe(me);
   });
 
+  it('says a queued text was not sent, and offers Retry and Discard', async () => {
+    usePendingMessageStore.setState({ bubbles: new Map([[CHANNEL, [{ ...bubble, content: 'my text', state: 'failed' }]]]) });
+    renderList();
+    await screen.findByText('my text');
+    expect(screen.getByText('Not sent')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(usePendingMessageStore.getState().listForChannel(CHANNEL)[0]?.state).toBe('sending');
+    act(() => usePendingMessageStore.getState().markFailed(bubble.clientId));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(screen.queryByText('my text')).toBeNull();
+  });
+
   it('carry the session row on the page instance', async () => {
     const openUserProfile = vi.fn();
     useUIStore.setState({ openUserProfile });

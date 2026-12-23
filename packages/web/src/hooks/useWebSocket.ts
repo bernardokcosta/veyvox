@@ -26,6 +26,7 @@ import { useUIStore } from '../stores/uiStore';
 import { useNotificationSettingsStore } from '../stores/notificationSettingsStore';
 import { useBookmarkStore } from '../stores/bookmarkStore';
 import { notePendingReady } from '../stores/pendingMessageRehydrate';
+import { usePendingMessageStore } from '../stores/pendingMessageStore';
 import { recordDiagnostic } from '../utils/diagnostics';
 import { broadcastVoiceStatus, broadcastDeafenViaLiveKit, joinVoiceChannel } from '../utils/voice';
 import { turnCameraOnInDmCall } from '../utils/voiceActions';
@@ -49,7 +50,26 @@ interface Connection {
   receivedPongs: number;
   dmCancelPings: Map<string, number>;
   voiceReclaimPing?: number;
+  /** Liveness: see `checkConnection`. */
+  connectingSince: number;
+  lastInboundAt: number;
+  lastTickAt: number;
+  silentTicks: number;
+  probeUnanswered: boolean;
+  probeTimer: ReturnType<typeof setTimeout> | undefined;
 }
+
+// A socket whose network is gone (Wi-Fi to mobile data, a laptop that slept)
+// stays OPEN for minutes, so silence is what tells. The heartbeat gets a pong
+// every 15 s; three ticks without any traffic mean the socket is dead.
+const SILENT_TICKS_LIMIT = 3;
+// Ticks a stalled page receives all at once are one tick: the traffic that
+// arrived meanwhile is queued behind them.
+const TICK_BURST_MS = 5_000;
+// After a network change, or when the page comes back with no recent traffic,
+// one ping settles it sooner.
+const PROBE_TIMEOUT_MS = 5_000;
+const RECENT_TRAFFIC_MS = 20_000;
 let connection: Connection | null = null;
 
 /** A delayed socket callback belongs to exactly the session that opened it. */
@@ -75,7 +95,12 @@ function startHeartbeat(conn: Connection): void {
   `], { type: 'application/javascript' }));
   const worker = new Worker(conn.heartbeatUrl); conn.heartbeatWorker = worker;
   worker.onmessage = () => {
-    if (ownsSession(conn) && conn.heartbeatWorker === worker && conn.ws?.readyState === WebSocket.OPEN) sendPing(conn, conn.ws);
+    if (!ownsSession(conn) || conn.heartbeatWorker !== worker || conn.ws?.readyState !== WebSocket.OPEN) return;
+    const now = Date.now();
+    if (now - conn.lastTickAt >= TICK_BURST_MS) conn.silentTicks++;
+    conn.lastTickAt = now;
+    if (conn.silentTicks >= SILENT_TICKS_LIMIT) { replaceSocket(conn); return; }
+    sendPing(conn, conn.ws);
   };
   worker.postMessage('start');
 }
@@ -108,12 +133,91 @@ function clearPingSequence(conn: Connection): void {
   useVoiceStore.setState({ pendingDmCancels: new Set() });
 }
 
+/** Forget what belonged to the socket: its heartbeat, its ping sequence and the fences waiting on it. */
+function releaseSocketState(conn: Connection): void {
+  stopHeartbeat(conn);
+  clearPingSequence(conn);
+  conn.voiceReclaimPing = undefined;
+  clearTimeout(conn.probeTimer); conn.probeTimer = undefined;
+}
+
+/**
+ * Drop the socket and connect again now. Its `onclose` is not waited for: on a
+ * dead network the closing handshake takes as long as the timeout this avoids.
+ * The new socket's first `ready` reclaims voice and reloads what was missed.
+ */
+function replaceSocket(conn: Connection): void {
+  const old = conn.ws;
+  if (old) recordDiagnostic({ event: 'ws-reconnect', subsystem: 'websocket', level: 'warning', state: 'unresponsive' });
+  conn.ws = null;
+  releaseSocketState(conn);
+  conn.reconnectAttempts = 0;
+  old?.close();
+  connect(conn);
+}
+
+/** One ping; no traffic at all by the timeout means the socket is dead. */
+function probe(conn: Connection, ws: WebSocket): void {
+  if (conn.probeTimer !== undefined) return;
+  const since = Date.now();
+  conn.probeUnanswered = true;
+  sendPing(conn, ws);
+  conn.probeTimer = setTimeout(() => {
+    conn.probeTimer = undefined;
+    if (!ownsSession(conn) || conn.ws !== ws || !conn.probeUnanswered) return;
+    // The page was suspended meanwhile and the answer may be queued: ask again.
+    if (Date.now() - since > PROBE_TIMEOUT_MS * 2) { probe(conn, ws); return; }
+    replaceSocket(conn);
+  }, PROBE_TIMEOUT_MS);
+}
+
+/**
+ * The network changed, or the page came back to the screen: reconnect now
+ * instead of at the end of the backoff, and find out whether an open socket
+ * still answers.
+ */
+function checkConnection(conn: Connection, networkChanged: boolean): void {
+  if (!ownsSession(conn)) return;
+  const ws = conn.ws;
+  if (ws?.readyState === WebSocket.OPEN) {
+    if (networkChanged || Date.now() - conn.lastInboundAt >= RECENT_TRAFFIC_MS) probe(conn, ws);
+    return;
+  }
+  const attemptIsFresh = Date.now() - conn.connectingSince < PROBE_TIMEOUT_MS;
+  if (ws?.readyState === WebSocket.CONNECTING && !networkChanged && attemptIsFresh) return;
+  replaceSocket(conn);
+}
+
+/** Watch for both. Returns the cleanup. */
+function watchConnection(conn: Connection): () => void {
+  const onOnline = () => checkConnection(conn, true);
+  const onVisible = () => { if (document.visibilityState === 'visible') checkConnection(conn, false); };
+  // Android moves from Wi-Fi to mobile data without going offline in between.
+  // `change` also fires for speed estimates, so only a new kind of network counts.
+  const network = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection;
+  let networkType = network?.type;
+  const onNetworkChange = () => {
+    if (network?.type === networkType) return;
+    networkType = network?.type;
+    if (networkType !== 'none') checkConnection(conn, true);
+  };
+  window.addEventListener('online', onOnline);
+  document.addEventListener('visibilitychange', onVisible);
+  network?.addEventListener('change', onNetworkChange);
+  return () => {
+    window.removeEventListener('online', onOnline);
+    document.removeEventListener('visibilitychange', onVisible);
+    network?.removeEventListener('change', onNetworkChange);
+  };
+}
+
 function disconnect(conn: Connection): void {
   if (connection === conn) {
     connection = null;
     clearPingSequence(conn);
   }
   clearTimeout(conn.reconnectTimer); conn.reconnectTimer = undefined; stopHeartbeat(conn);
+  clearTimeout(conn.probeTimer); conn.probeTimer = undefined;
   const ws = conn.ws; conn.ws = null; ws?.close();
 }
 
@@ -148,13 +252,16 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       useChannelPokeStore.getState().setSupported(event.supportsPoke === true);
       // Who can see each channel may have changed while the socket was down.
       useChannelViewersStore.getState().invalidateAll();
+      // Before the channels: naming them dispatches what waited for one.
+      usePendingMessageStore.getState().setIdempotentSends(event.supportsSendKeys === true);
       spaces.populateFromReady(event.spaces, event.folders, event.dmChannels, event.spaceLayout, event.layoutUpdatedAt);
       notePendingReady(); void useNotificationSettingsStore.getState().load();
       if (spaces.currentSpaceId) void spaces.loadSpaceDetail(spaces.currentSpaceId);
 
       // A replacement socket may have missed messages; a same-socket refresh did not.
       if (!readyAlreadyDelivered) {
-        useChatStore.setState({ messages: new Map(), hasMore: new Map() });
+        // Messages held for a detached window may have been deleted or edited too.
+        useChatStore.setState({ messages: new Map(), hasMore: new Map(), detachedChannels: new Map() });
         if (chat.currentChannelId) void chat.loadMessages(chat.currentChannelId, true);
         // Bookmarks pushed while no socket was open are gone from the store.
         useBookmarkStore.getState().resync();
@@ -440,15 +547,17 @@ function connect(conn: Connection): void {
   if (conn.ws && (conn.ws.readyState === WebSocket.OPEN || conn.ws.readyState === WebSocket.CONNECTING)) return;
   clearTimeout(conn.reconnectTimer); conn.reconnectTimer = undefined;
   const url = new URL('/ws', conn.origin); url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-  const ws = new WebSocket(url.toString()); conn.ws = ws;
+  const ws = new WebSocket(url.toString()); conn.ws = ws; conn.connectingSince = Date.now();
   const current = () => ownsSession(conn) && conn.ws === ws;
   let readyDelivered = false;
   ws.onopen = () => {
     if (!current()) { ws.close(); return; }
-    conn.reconnectAttempts = 0; ws.send(JSON.stringify({ type: 'auth', token: conn.token, client: detectClientKind() })); startHeartbeat(conn);
+    conn.reconnectAttempts = 0; ws.send(JSON.stringify({ type: 'auth', token: conn.token, client: detectClientKind() }));
+    conn.lastInboundAt = conn.lastTickAt = Date.now(); conn.silentTicks = 0; startHeartbeat(conn);
   };
   ws.onmessage = message => {
     if (!current()) return;
+    conn.lastInboundAt = Date.now(); conn.silentTicks = 0; conn.probeUnanswered = false;
     let event: ServerEvent;
     try { event = JSON.parse(message.data as string) as ServerEvent; } catch { console.error('Failed to parse WebSocket message'); return; }
     if (!event || typeof event !== 'object' || typeof event.type !== 'string') return;
@@ -459,9 +568,7 @@ function connect(conn: Connection): void {
   ws.onclose = event => {
     if (!current()) return;
     recordDiagnostic({ event: 'ws-closed', subsystem: 'websocket', level: event.code === 1000 ? 'info' : 'warning', reason: event.code });
-    conn.ws = null; stopHeartbeat(conn);
-    clearPingSequence(conn);
-    conn.voiceReclaimPing = undefined;
+    conn.ws = null; releaseSocketState(conn);
     const delay = Math.min(1000 * 2 ** conn.reconnectAttempts, 30000); conn.reconnectAttempts++;
     recordDiagnostic({ event: 'ws-reconnect', subsystem: 'websocket', level: 'warning', attempt: conn.reconnectAttempts });
     conn.reconnectTimer = setTimeout(() => connect(conn), delay);
@@ -495,10 +602,12 @@ export function useWebSocket() {
     if (!token) { setIsConnected(false); return; }
     if (connection) disconnect(connection);
     const conn: Connection = { ws: null, heartbeatWorker: null, heartbeatUrl: null, reconnectAttempts: 0, reconnectTimer: undefined,
-      token, revision, origin: window.location.origin, sentPings: 0, receivedPongs: 0, dmCancelPings: new Map() };
+      token, revision, origin: window.location.origin, sentPings: 0, receivedPongs: 0, dmCancelPings: new Map(),
+      connectingSince: 0, lastInboundAt: 0, lastTickAt: 0, silentTicks: 0, probeUnanswered: false, probeTimer: undefined };
     connection = conn; connect(conn);
+    const stopWatching = watchConnection(conn);
     const timer = setInterval(() => setIsConnected(getWsConnected()), 500);
-    return () => { clearInterval(timer); disconnect(conn); };
+    return () => { clearInterval(timer); stopWatching(); disconnect(conn); };
   }, [token, revision]);
   return { send: wsSend, isConnected };
 }

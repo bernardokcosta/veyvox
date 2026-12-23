@@ -6,7 +6,8 @@
     "uploadExpired": "\"{{content}}\"을(를) 보낼 수 없습니다 — 업로드 만료.",
     "attachmentOnly": "(첨부만)",
     "copiedImage": "이미지를 복사했습니다",
-    "copyImageFailed": "이미지를 복사할 수 없습니다"
+    "copyImageFailed": "이미지를 복사할 수 없습니다",
+    "sendExpired": "\"{{content}}\"을(를) 보내지 못했습니다. 너무 오래 대기했습니다."
   },
   "message": {
     "edit": {
@@ -36,6 +37,9 @@
       "bySelf": "내가 반응함",
       "byOne": "{{name}}님이 반응함",
       "byMany": "반응: {{names}}"
+    },
+    "send": {
+      "failed": "전송되지 않음"
     },
     "webhook": "웹후크"
   },

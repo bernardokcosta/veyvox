@@ -58,7 +58,7 @@ describe('native profile screen-share controls', () => {
   it('reconnects a dropped current session while watching', () => {
     const connectFn = vi.fn().mockResolvedValue(undefined);
     useVoiceStore.setState({ voiceConnectionStatus: 'disconnected', connectFn }); watchUserScreen('voice-1', SHARER.id, vi.fn());
-    expect(connectFn).toHaveBeenCalledWith('voice-1'); expect(useVoiceStore.getState().watchingChannels.get(SHARER.id)).toBe('voice-1');
+    expect(connectFn).toHaveBeenCalledWith('voice-1', false, { keepIntent: true }); expect(useVoiceStore.getState().watchingChannels.get(SHARER.id)).toBe('voice-1');
   });
   it('does not use a mismatched member context to operate another native account', () => {
     mount('someone-else'); expect(watch()).toBeNull(); expect(stop()).toBeNull();

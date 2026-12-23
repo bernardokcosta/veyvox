@@ -30,6 +30,7 @@ import { mentionsReader } from '../../utils/notificationFilters';
 import {
   isPendingMessage,
   usePendingMessageStore,
+  type PendingBubble,
   type PendingMessageView,
   type PendingAttachmentView,
 } from '../../stores/pendingMessageStore';
@@ -41,7 +42,8 @@ import { WebhookBadge } from '../ui/WebhookBadge';
 import { webhookCardText } from '@veyvox/shared/src/webhookCards';
 import { useMessageBookmark } from '../../hooks/useBookmarks';
 import { BookmarkIcon } from '../ui/BookmarkIcon';
-import { memberNameColor } from '../../utils/memberGroups';
+import { memberNameColor, rosterMember } from '../../utils/memberGroups';
+import { useToday } from '../../hooks/useToday';
 import { isEditableTarget } from '../../utils/editableTarget';
 import { describeContentImage, MessageImagePreviewContext, type MessageImage } from './messageImagePreview';
 
@@ -77,6 +79,86 @@ function PendingAttachmentTile({ transferId }: PendingAttachmentTileProps) {
         onAbort={() => abortUpload(transfer.id)}
         size="tile"
       />
+    </div>
+  );
+}
+
+/**
+ * The failure of a message still waiting to be sent, with Retry and Discard.
+ * It follows the message's transfers itself, so the row of an ordinary message
+ * never re-renders for an upload.
+ */
+function PendingFailureRow({ pending, channelKey }: { pending: PendingBubble; channelKey: string }) {
+  const { t } = useTranslation(['chat', 'common']);
+  const anyTransferTerminallyBad = useTransferStore((s) => pending.transferIds.some((tid) => {
+    const state = s.transfers.get(tid)?.state;
+    return state === 'failed' || state === 'aborted';
+  }));
+  // Retry is only feasible when we can re-source the bytes for every transfer in the
+  // pending row — either the in-memory File ref still exists (same-session retry)
+  // or a persisted FileSystemFileHandle can reacquire the bytes (Chrome/Edge drag-drop).
+  // After a reload (or post-redeploy refresh) without a handle, both are gone, and
+  // showing a Retry button that silently no-ops would strand the user. Hide it instead.
+  const canRetry = useTransferStore((s) => pending.transferIds.every((tid) => {
+    const transfer = s.transfers.get(tid);
+    if (!transfer || transfer.type !== 'upload') return false;
+    return s.hasInMemoryFile.has(tid) || !!transfer.fileHandleId;
+  }));
+  if (pending.state !== 'failed' && !anyTransferTerminallyBad) return null;
+
+  return (
+    <div className="mt-2 inline-flex items-center self-start gap-2 px-2.5 py-1.5 rounded-lg bg-accent-rose/10 border border-accent-rose/25 shadow-sm">
+      <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-accent-rose">
+        <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fillRule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a.875.875 0 01.875.875v4a.875.875 0 11-1.75 0v-4A.875.875 0 0110 6zm0 8.25a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+        </svg>
+        {pending.transferIds.length === 0 ? t('chat:message.send.failed') : t('chat:message.upload.failed')}
+      </span>
+      <span className="w-px h-3.5 bg-accent-rose/25" aria-hidden="true" />
+      {canRetry && (
+        <button
+          onClick={async () => {
+            const transfers = useTransferStore.getState().transfers;
+            const retryIds = pending.transferIds.filter((tid) => {
+              const s = transfers.get(tid)?.state;
+              return s === 'failed' || s === 'aborted';
+            });
+            // Flip the bubble back to 'sending' first so the orchestrator
+            // re-evaluates after the resumed transfers complete.
+            usePendingMessageStore.getState().markSending(pending.clientId);
+            for (const tid of retryIds) {
+              await useTransferStore.getState().resumeUpload(tid);
+            }
+          }}
+          className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 transition-colors"
+        >
+          {t('common:actions.retry')}
+        </button>
+      )}
+      <button
+        onClick={() => {
+          const transfers = useTransferStore.getState().transfers;
+          for (const tid of pending.transferIds) {
+            const t = transfers.get(tid);
+            if (!t) continue;
+            // Route anything with potential server-side state (active/paused/
+            // queued/failed) through abortUpload — it sends DELETE so the
+            // .tus session doesn't sit on disk for the janitor to sweep.
+            // 'aborted' already cleaned itself; 'completed' has a finalized
+            // attachment row that the unlinked-attachment janitor handles (1h grace).
+            if (t.state !== 'aborted' && t.state !== 'completed') {
+              useTransferStore.getState().abortUpload(tid);
+            }
+            useTransferStore.getState().remove(tid);
+          }
+          if (channelKey) {
+            usePendingMessageStore.getState().removeByClientId(channelKey, pending.clientId);
+          }
+        }}
+        className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-txt-secondary bg-surface-channel/50 hover:bg-accent-rose/15 hover:text-accent-rose transition-colors"
+      >
+        {t('chat:message.upload.discard')}
+      </button>
     </div>
   );
 }
@@ -138,7 +220,26 @@ function getImageEmbedSourceUrl(content: string | null, embeds: Embed[]): string
   return hasMatchingImageEmbed ? trimmed : null;
 }
 
-export function Message({ message, isFirstInGroup, previousMessageId }: MessageProps) {
+/** A name with no colour of its own. */
+const DEFAULT_NAME_COLOR = '#d8d8de';
+
+/**
+ * What the open space's roster gives a message's author: the nickname and the
+ * name colour. Read as plain values, so a roster change re-renders only the
+ * rows whose author's name or colour it changed. Null (a DM) reads nothing.
+ */
+function useRosterIdentity(userId: string | null): { nickname: string | null; color: string } {
+  const nickname = useSpaceStore((s) => (userId ? rosterMember(s.members, userId)?.nickname ?? null : null));
+  const color = useSpaceStore((s) => {
+    if (!userId) return DEFAULT_NAME_COLOR;
+    const space = s.spaces.find((row) => row.id === s.currentSpaceId);
+    return memberNameColor(rosterMember(s.members, userId) ?? { userId, roles: [] }, space) ?? DEFAULT_NAME_COLOR;
+  });
+  return { nickname, color };
+}
+
+export const Message = React.memo(function Message({ message, isFirstInGroup, previousMessageId }: MessageProps) {
+  useToday();
   const { t } = useTranslation(['chat', 'common', 'bookmarks']);
   const fmt = useFormatters();
   const [editContent, setEditContent] = useState(message.content ?? '');
@@ -155,17 +256,17 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
   const rowRef = useRef<HTMLDivElement>(null);
   const currentUser = useAuthStore((s) => s.user);
   const editMessage = useChatStore((s) => s.editMessage);
-  const editingMessageId = useChatStore((s) => s.editingMessageId);
   const setEditingMessage = useChatStore((s) => s.setEditingMessage);
   const deleteMessage = useChatStore((s) => s.deleteMessage);
-  const members = useSpaceStore((s) => s.members);
   const openUserProfile = useUIStore((s) => s.openUserProfile);
   const isMobile = useUIStore((s) => s.isMobile);
   const jumpToMessage = useMessageJump();
 
   const pending = isPendingMessage(message) ? message.__pending : null;
   const showInteractions = !pending;
-  const isEditing = !pending && editingMessageId === message.id;
+  // The rows subscribe to their own answers, never to a whole collection:
+  // see docs/systems/message-list.md, "What re-renders a row".
+  const isEditing = useChatStore((s) => !pending && s.editingMessageId === message.id);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -179,24 +280,6 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     });
     return () => cancelAnimationFrame(frame);
   }, [isEditing, message.content]);
-
-  const transfersForRow = useTransferStore((s) => s.transfers);
-  const inMemoryFiles = useTransferStore((s) => s.hasInMemoryFile);
-  const anyTransferTerminallyBad = !!pending && pending.transferIds.some((tid) => {
-    const t = transfersForRow.get(tid);
-    return t && (t.state === 'failed' || t.state === 'aborted');
-  });
-  const showRetryDiscardRow = pending?.state === 'failed' || anyTransferTerminallyBad;
-  // Retry is only feasible when we can re-source the bytes for every transfer in the
-  // pending row — either the in-memory File ref still exists (same-session retry)
-  // or a persisted FileSystemFileHandle can reacquire the bytes (Chrome/Edge drag-drop).
-  // After a reload (or post-redeploy refresh) without a handle, both are gone, and
-  // showing a Retry button that silently no-ops would strand the user. Hide it instead.
-  const canRetry = !!pending && pending.transferIds.every((tid) => {
-    const t = transfersForRow.get(tid);
-    if (!t || t.type !== 'upload') return false;
-    return inMemoryFiles.has(tid) || !!t.fileHandleId;
-  });
 
   const channelKey: string = isPendingMessage(message)
     ? message.channelId || message.dmChannelId || ''
@@ -215,22 +298,21 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     setEditContent(message.content ?? '');
     setEditingMessage(null);
   };
-  const channelPermissions = useSpaceStore((s) => s.channelPermissions);
-  const myChPerms = channelPermissions.get(message.channelId);
+  const myChPerms = useSpaceStore((s) => s.channelPermissions.get(message.channelId));
   const isDmMessage = isPendingMessage(message)
     ? !!message.dmChannelId || !message.channelId
     : !!(message as MessageWithUser & { dmChannelId?: string }).dmChannelId || !message.channelId;
   const dmChannelId = isPendingMessage(message)
     ? message.dmChannelId
     : (message as MessageWithUser & { dmChannelId?: string }).dmChannelId;
-  const dmChannels = useSpaceStore((s) => s.dmChannels);
   // Read-only enforcement (client mirror of the server guard): a dead 1-on-1 DM
   // (partner tombstoned) accepts no reaction mutations. Existing reactions still
   // DISPLAY, but the add/toggle affordances are withdrawn since the server drops them.
-  const isDeadDmThread = !!dmChannelId && (() => {
-    const dm = dmChannels.find(d => d.id === dmChannelId);
+  const isDeadDmThread = useSpaceStore((s) => {
+    if (!dmChannelId) return false;
+    const dm = s.dmChannels.find(d => d.id === dmChannelId);
     return dm ? isDeletedPartnerDm(dm, currentUser?.id ?? null) : false;
-  })();
+  });
   const canManageMessages = hasPermissionBit(myChPerms, PermissionBits.MANAGE_MESSAGES);
   const pinMessage = useChatStore((s) => s.pinMessage);
   const unpinMessage = useChatStore((s) => s.unpinMessage);
@@ -468,24 +550,13 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
     ? currentUser
     : (_rawMsgUser ? _canonicalMsgUser : message.user);
 
-  const spaces = useSpaceStore((s) => s.spaces);
   const currentSpaceId = useSpaceStore((s) => s.currentSpaceId);
-  const currentSpace = spaces.find(s => s.id === currentSpaceId);
-
-  // The author's row in the space's roster: it gives the name colour and the
-  // nickname. message.userId is the id on the space's instance, the id the
-  // loaded member list carries. A DM has no roster.
-  const spaceMemberOf = (userId: string) => (isDmMessage ? undefined : members.find(m => m.userId === userId));
-  const displayName = spaceMemberName(spaceMemberOf(message.userId), displayIdentity);
+  // message.userId is the id on the space's instance, the id the loaded
+  // member list carries. A DM has no roster.
+  const authorInRoster = useRosterIdentity(isDmMessage ? null : message.userId);
+  const replyAuthorInRoster = useRosterIdentity(isDmMessage ? null : message.replyTo?.userId ?? null);
+  const displayName = spaceMemberName(authorInRoster, displayIdentity);
   const webhookName = webhookId && message.webhookName !== displayName ? message.webhookName : undefined;
-
-  const getMemberDisplayColor = (userId: string) => {
-    if (isDmMessage) return { color: '#d8d8de' };
-    const member = spaceMemberOf(userId);
-    return { color: memberNameColor(member ?? { userId, roles: [] }, currentSpace) ?? '#d8d8de' };
-  };
-
-  const roleColor = getMemberDisplayColor(message.userId);
 
   // A space message's author is a member of the space it was posted in; the
   // profile opened from it shows their roles there. message.userId is the id
@@ -521,8 +592,6 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
       handleAuthorMenu(e);
     }
   };
-
-  const replyRoleColor = (msg: { userId: string }) => getMemberDisplayColor(msg.userId);
 
   // Mention highlighting, by the rule the alert uses (`messageMentions`): a
   // `<@id>` token for my native account ID,
@@ -597,14 +666,14 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
           const replyIdentity = replyTo.userId === currentUser?.id && currentUser
             ? currentUser
             : (_rawReplyUser ? _canonicalReplyUser : replyTo.user);
-          const replyDisplayName = spaceMemberName(spaceMemberOf(replyTo.userId), replyIdentity);
+          const replyDisplayName = spaceMemberName(replyAuthorInRoster, replyIdentity);
           const preview = (
             <>
               <Avatar src={replyIdentity.avatar} name={replyDisplayName} size={16} user={replyIdentity} />
               <PersonName
                 name={replyDisplayName}
                 className="text-[14px] font-bold text-txt-primary"
-                style={replyRoleColor(replyTo)}
+                style={{ color: replyAuthorInRoster.color }}
               />
               <span className="text-[14px] text-txt-message truncate max-w-[400px] group-hover/reply:text-txt-primary transition-colors">
                 <InlineMessageText content={replyTo.content ?? webhookCardText(replyTo.embeds)} channelId={mentionChannelId} />
@@ -631,7 +700,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
           <div className="flex items-baseline gap-2 mb-0.5">
             {webhookId ? (
               <>
-                <PersonName name={displayName} className="font-semibold text-[15px] leading-tight" style={roleColor} />
+                <PersonName name={displayName} className="font-semibold text-[15px] leading-tight" style={{ color: authorInRoster.color }} />
                 <WebhookBadge className="ml-1" sentBy={webhookName} />
               </>
             ) : (
@@ -646,7 +715,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
                 <PersonName
                   name={displayName}
                   className="font-semibold cursor-pointer hover:underline text-[15px] leading-tight"
-                  style={roleColor}
+                  style={{ color: authorInRoster.color }}
                 />
               </span>
             )}
@@ -752,62 +821,7 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
               </div>
             )}
 
-            {/* Failed-state retry/discard row */}
-            {showRetryDiscardRow && pending && (
-              <div className="mt-2 inline-flex items-center self-start gap-2 px-2.5 py-1.5 rounded-lg bg-accent-rose/10 border border-accent-rose/25 shadow-sm">
-                <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-accent-rose">
-                  <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fillRule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a.875.875 0 01.875.875v4a.875.875 0 11-1.75 0v-4A.875.875 0 0110 6zm0 8.25a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
-                  </svg>
-                  {t('chat:message.upload.failed')}
-                </span>
-                <span className="w-px h-3.5 bg-accent-rose/25" aria-hidden="true" />
-                {canRetry && (
-                  <button
-                    onClick={async () => {
-                      const transfers = useTransferStore.getState().transfers;
-                      const retryIds = pending.transferIds.filter((tid) => {
-                        const s = transfers.get(tid)?.state;
-                        return s === 'failed' || s === 'aborted';
-                      });
-                      // Flip the bubble back to 'sending' first so the orchestrator
-                      // re-evaluates after the resumed transfers complete.
-                      usePendingMessageStore.getState().markSending(pending.clientId);
-                      for (const tid of retryIds) {
-                        await useTransferStore.getState().resumeUpload(tid);
-                      }
-                    }}
-                    className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 transition-colors"
-                  >
-                    {t('common:actions.retry')}
-                  </button>
-                )}
-                <button
-                  onClick={() => {
-                    const transfers = useTransferStore.getState().transfers;
-                    for (const tid of pending.transferIds) {
-                      const t = transfers.get(tid);
-                      if (!t) continue;
-                      // Route anything with potential server-side state (active/paused/
-                      // queued/failed) through abortUpload — it sends DELETE so the
-                      // .tus session doesn't sit on disk for the janitor to sweep.
-                      // 'aborted' already cleaned itself; 'completed' has a finalized
-                      // attachment row that the unlinked-attachment janitor handles (1h grace).
-                      if (t.state !== 'aborted' && t.state !== 'completed') {
-                        useTransferStore.getState().abortUpload(tid);
-                      }
-                      useTransferStore.getState().remove(tid);
-                    }
-                    if (channelKey) {
-                      usePendingMessageStore.getState().removeByClientId(channelKey, pending.clientId);
-                    }
-                  }}
-                  className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-txt-secondary bg-surface-channel/50 hover:bg-accent-rose/15 hover:text-accent-rose transition-colors"
-                >
-                  {t('chat:message.upload.discard')}
-                </button>
-              </div>
-            )}
+            {pending && <PendingFailureRow pending={pending} channelKey={channelKey} />}
 
             {/* Reactions */}
             {showInteractions && reactionGroups.size > 0 && (
@@ -965,4 +979,4 @@ export function Message({ message, isFirstInGroup, previousMessageId }: MessageP
       </MessageImagePreviewContext.Provider>
     </div>
   );
-}
+});

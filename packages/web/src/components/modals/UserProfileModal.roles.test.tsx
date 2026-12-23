@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { MemberWithUser, Role, User } from '@veyvox/shared';
 
@@ -19,6 +19,7 @@ vi.mock('../../api/client', async (importOriginal) => ({
 }));
 
 import { UserProfileModal } from './UserProfileModal';
+import { MobileUserProfileScreen } from '../layout/MobileUserProfileScreen';
 import { useSpaceStore, type SpaceWithMyRoles } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
 
@@ -68,5 +69,19 @@ describe('UserProfileModal: roles (#302)', () => {
     render(<MemoryRouter><UserProfileModal /></MemoryRouter>);
     expect(await screen.findAllByText('Mira')).not.toHaveLength(0);
     expect(screen.queryByRole('list', { name: 'Roles' })).toBeNull();
+  });
+});
+
+describe('UserProfileModal on a phone', () => {
+  it('leaves its screen when it is closed, instead of an empty one', async () => {
+    const params = { userId: MIRA.id, spaceId: SPACE_ID, memberUserId: MIRA.id };
+    useUIStore.setState({ isMobile: true, activeModal: null, modalData: {}, mobileStack: [{ screen: 'members' }, { screen: 'user-profile', params }] });
+    render(<MemoryRouter><MobileUserProfileScreen params={params} /></MemoryRouter>);
+    expect(await screen.findAllByText('Mira')).not.toHaveLength(0);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(useUIStore.getState().mobileStack).toEqual([{ screen: 'members' }]);
+    expect(useUIStore.getState().activeModal).toBeNull();
+    useUIStore.setState({ isMobile: false, mobileStack: [] });
   });
 });

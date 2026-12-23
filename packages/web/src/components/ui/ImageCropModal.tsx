@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Cropper from 'react-easy-crop';
 import type { Area } from 'react-easy-crop';
 import { cropImage } from '../../utils/cropImage';
+import { useBackLayer } from '../../hooks/useBackLayer';
 
 interface ImageCropModalProps {
   isOpen: boolean;
@@ -73,6 +74,8 @@ export function ImageCropModal({
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+
+  useBackLayer(isOpen, onClose);
 
   if (!isOpen) return null;
 

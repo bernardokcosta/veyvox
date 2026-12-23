@@ -6,7 +6,8 @@
     "uploadExpired": "تعذّر إرسال \"{{content}}\" — انتهت صلاحية الرفع.",
     "attachmentOnly": "(مرفق فقط)",
     "copiedImage": "تم نسخ الصورة",
-    "copyImageFailed": "تعذّر نسخ الصورة"
+    "copyImageFailed": "تعذّر نسخ الصورة",
+    "sendExpired": "تعذّر إرسال \"{{content}}\": طال انتظارها أكثر من اللازم."
   },
   "message": {
     "edit": {
@@ -41,6 +42,9 @@
       "bySelf": "تفاعلت",
       "byOne": "تفاعل {{name}}",
       "byMany": "التفاعلات: {{names}}"
+    },
+    "send": {
+      "failed": "لم تُرسل"
     },
     "webhook": "ويب هوك"
   },

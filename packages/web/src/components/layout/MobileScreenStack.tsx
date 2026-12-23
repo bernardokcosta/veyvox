@@ -20,7 +20,12 @@ export function MobileScreenStack({ rootScreen, screenMap }: MobileScreenStackPr
     const newLen = mobileStack.length;
     prevStackRef.current = mobileStack;
 
-    if (newLen > prevLen) {
+    if (newLen !== prevLen && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      // Reduced motion: the screens change places at once
+      setRenderStack(mobileStack);
+      setTransitioning(null);
+      animatingRef.current = false;
+    } else if (newLen > prevLen) {
       // Push — render new screen off-screen, then animate in on next frame
       setRenderStack(mobileStack);
       setTransitioning('push');

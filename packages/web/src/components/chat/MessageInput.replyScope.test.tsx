@@ -25,14 +25,15 @@ interface SendBody {
 
 // Answers like the DM route: a reply must target a message in the same DM
 // channel, otherwise 400 `reply_target_invalid`.
-const { send } = vi.hoisted(() => ({
+const { send, around } = vi.hoisted(() => ({
+  around: vi.fn<(channelId: string, messageId: string) => Promise<MessageWithUser[]>>(),
   send: vi.fn<(channelId: string, body: SendBody) => Promise<void>>(),
 }));
 vi.mock('../../api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../api/client')>()),
   api: {
-    channels: { sendMessage: send },
-    dm: { sendMessage: send },
+    channels: { sendMessage: send, messagesAround: around },
+    dm: { sendMessage: send, messagesAround: around },
   },
 }));
 
@@ -93,6 +94,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   send.mockReset();
+  around.mockReset();
   useChatStore.getState().clearAllMessages();
   useComposerStore.setState({ states: new Map() });
   useAuthStore.setState({ user: null });
@@ -140,5 +142,58 @@ describe('reply context across conversations (#390)', () => {
 
     expect(useChatStore.getState().replyTargets.has('dm-1')).toBe(false);
     expect(useChatStore.getState().replyTargets.get('dm-2')?.id).toBe('message-2');
+  });
+});
+
+describe('a reply after a reload', () => {
+  const saved = { id: bobsMessage.id, userId: bob.id, content: bobsMessage.content };
+  const banner = () => screen.queryByLabelText('Cancel reply');
+  /** What a reload leaves: the saved composer, an empty chat store, then the channel's newest page. */
+  function reload(page: MessageWithUser[]): void {
+    useComposerStore.getState().setReplyTo('dm-1', saved);
+    useChatStore.setState({ messages: new Map(), hasMore: new Map(), replyTargets: new Map() });
+    render(<MessageInput channelId="dm-1" channelName="@Bob" />);
+    expect(banner()).toBeNull();
+    act(() => useChatStore.setState({ messages: new Map([['dm-1', page]]), hasMore: new Map([['dm-1', true]]) }));
+  }
+  const flush = () => act(async () => { await Promise.resolve(); });
+
+  it('comes back from the loaded history, and stays cancelled once cancelled', async () => {
+    reload([bobsMessage]); await flush();
+    expect(banner()).toBeInTheDocument();
+    expect(around).not.toHaveBeenCalled();
+
+    fireEvent.click(banner()!); await flush();
+    expect(banner()).toBeNull();
+    expect(useComposerStore.getState().get('dm-1').replyTo).toBeNull();
+  });
+
+  it('is looked up once when it is older than the loaded page', async () => {
+    around.mockResolvedValue([bobsMessage]);
+    reload([]); await flush();
+    expect(around).toHaveBeenCalledExactlyOnceWith('dm-1', bobsMessage.id, 1);
+    expect(banner()).toBeInTheDocument();
+  });
+
+  it('is forgotten when its message is gone, and kept when the server cannot be reached', async () => {
+    around.mockRejectedValue(new TypeError('Failed to fetch'));
+    reload([]); await flush();
+    expect(useComposerStore.getState().get('dm-1').replyTo).toEqual(saved);
+    cleanup();
+
+    around.mockRejectedValue(new HttpError(404, 'gone', undefined, 'message_not_found'));
+    reload([]); await flush();
+    expect(banner()).toBeNull();
+    expect(useComposerStore.getState().get('dm-1').replyTo).toBeNull();
+  });
+
+  it('never replaces a reply started while it was looked up', async () => {
+    let answer: (messages: MessageWithUser[]) => void = () => {};
+    around.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    reload([]);
+    const newer = { ...bobsMessage, id: 'message-9' };
+    act(() => useChatStore.getState().setReplyTo('dm-1', newer));
+    answer([bobsMessage]); await flush();
+    expect(useChatStore.getState().replyTargets.get('dm-1')).toBe(newer);
   });
 });

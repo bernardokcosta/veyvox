@@ -6,7 +6,8 @@
     "uploadExpired": "Kon “{{content}}” niet versturen — upload is verlopen.",
     "attachmentOnly": "(alleen bijlage)",
     "copiedImage": "Afbeelding gekopieerd",
-    "copyImageFailed": "De afbeelding kon niet worden gekopieerd"
+    "copyImageFailed": "De afbeelding kon niet worden gekopieerd",
+    "sendExpired": "Kan \"{{content}}\" niet verzenden: het bericht heeft te lang gewacht."
   },
   "message": {
     "edit": {
@@ -37,6 +38,9 @@
       "bySelf": "Jij reageerde",
       "byOne": "{{name}} reageerde",
       "byMany": "Reacties: {{names}}"
+    },
+    "send": {
+      "failed": "Niet verzonden"
     },
     "webhook": "Webhook"
   },

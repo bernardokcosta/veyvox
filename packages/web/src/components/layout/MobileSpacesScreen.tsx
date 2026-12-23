@@ -11,6 +11,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { useHomeInstanceInfo } from '../../hooks/useHomeInstanceInfo';
 import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
 import { useNavigate } from 'react-router-dom';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { getSpaceGradient } from '../../utils/gradients';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import type { Channel } from '@veyvox/shared';
@@ -95,6 +96,8 @@ export function MobileSpacesScreen() {
   const [notificationTarget, setNotificationTarget] = useState<NotificationSettingsModalTarget | null>(null);
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
   const [voiceJoinChannelId, setVoiceJoinChannelId] = useState<string | null>(null);
+  useBackLayer(showAddSheet, () => setShowAddSheet(false));
+  useBackLayer(Boolean(voiceJoinChannelId && selectedSpaceId), () => setVoiceJoinChannelId(null));
 
   // Sync selected space with store's current space
   useEffect(() => {
@@ -188,7 +191,8 @@ export function MobileSpacesScreen() {
     }
     if (selectedSpaceId) {
       setLastChannel(selectedSpaceId, channel.id);
-      navigate(`/channels/${selectedSpaceId}/${channel.id}`);
+      // In place: the chat screen below makes the entry that back returns from.
+      navigate(`/channels/${selectedSpaceId}/${channel.id}`, { replace: true });
     }
     pushMobileScreen('channel-chat', {
       channelId: channel.id,
@@ -695,7 +699,7 @@ export function MobileSpacesScreen() {
         <button
           onClick={() => {
             setMobileTab('dms');
-            navigate('/channels/@me');
+            navigate('/channels/@me', { replace: true });
           }}
           className="w-10 h-10 rounded-2xl bg-surface-elevated flex items-center justify-center text-txt-secondary hover:text-txt-primary hover:bg-accent-primary transition-all"
         >

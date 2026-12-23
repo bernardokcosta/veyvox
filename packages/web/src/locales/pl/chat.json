@@ -6,7 +6,8 @@
     "uploadExpired": "Nie udało się wysłać „{{content}}” — wygasło przesyłanie.",
     "attachmentOnly": "(tylko załącznik)",
     "copiedImage": "Skopiowano obraz",
-    "copyImageFailed": "Nie udało się skopiować obrazu"
+    "copyImageFailed": "Nie udało się skopiować obrazu",
+    "sendExpired": "Nie udało się wysłać „{{content}}”: wiadomość czekała zbyt długo."
   },
   "message": {
     "edit": {
@@ -39,6 +40,9 @@
       "bySelf": "Twoja reakcja",
       "byOne": "Reakcja od {{name}}",
       "byMany": "Reakcje: {{names}}"
+    },
+    "send": {
+      "failed": "Nie wysłano"
     },
     "webhook": "Webhook"
   },

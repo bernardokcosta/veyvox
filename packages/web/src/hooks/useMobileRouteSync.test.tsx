@@ -12,7 +12,7 @@ const settings = { screen: 'settings-appearance' };
 describe('mobile route reconstruction', () => {
   it.each([false, true])('restores chat below settings and back returns to chat (StrictMode=%s)', strict => {
     useUIStore.setState({ mobileStack: [settings] });
-    renderHook(() => useMobileRouteSync(route), {
+    renderHook(() => useMobileRouteSync(route, 'POP'), {
       wrapper: strict ? StrictMode : undefined,
     });
     expect(useUIStore.getState().mobileStack).toEqual([chat, settings]);
@@ -21,12 +21,12 @@ describe('mobile route reconstruction', () => {
   });
   it('does not duplicate an existing route under settings', () => {
     useUIStore.setState({ mobileStack: [chat, settings] });
-    renderHook(() => useMobileRouteSync(route), { wrapper: StrictMode });
+    renderHook(() => useMobileRouteSync(route, 'POP'), { wrapper: StrictMode });
     expect(useUIStore.getState().mobileStack).toEqual([chat, settings]);
   });
   it('pushes a changed route once and does not cover unrelated screens on stack updates', () => {
     useUIStore.setState({ mobileStack: [chat] });
-    const { rerender } = renderHook(({ path }) => useMobileRouteSync(path), {
+    const { rerender } = renderHook(({ path }) => useMobileRouteSync(path, 'PUSH'), {
       initialProps: { path: route }, wrapper: StrictMode,
     });
     rerender({ path: '/channels/@me/dm' });

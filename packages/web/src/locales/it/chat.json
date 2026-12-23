@@ -6,7 +6,8 @@
     "uploadExpired": "Impossibile inviare «{{content}}»: caricamento scaduto.",
     "attachmentOnly": "(solo allegato)",
     "copiedImage": "Immagine copiata",
-    "copyImageFailed": "Impossibile copiare l’immagine"
+    "copyImageFailed": "Impossibile copiare l’immagine",
+    "sendExpired": "Impossibile inviare \"{{content}}\": ha atteso troppo a lungo."
   },
   "message": {
     "edit": {
@@ -38,6 +39,9 @@
       "bySelf": "Hai reagito",
       "byOne": "{{name}} ha reagito",
       "byMany": "{{names}} hanno reagito"
+    },
+    "send": {
+      "failed": "Non inviato"
     },
     "webhook": "Webhook"
   },

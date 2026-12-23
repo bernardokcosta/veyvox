@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { stickerUrl, stickerPreviewUrl, type StickerPackDetail, type StickerPackSummary } from '@veyvox/shared/src/stickers';
 import { api } from '../../api/client';
 import { describeError } from '../../i18n/errors';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { useAuthStore } from '../../stores/authStore';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -199,6 +200,9 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
   };
 
   const portalContainer = usePortalContainer();
+  useBackLayer(true, onClose);
+  useBackLayer(previewPack !== null, () => setPreviewPack(null));
+  useBackLayer(rejectingPack !== null, () => setRejectingPack(null));
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     // The editor owns its own Escape listener while mounted. A single event

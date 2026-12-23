@@ -22,6 +22,16 @@ Source: `packages/server/src/ws/handler.ts`, `packages/server/src/ws/events.ts`
 
 ---
 
+## Client liveness and reconnection
+
+One socket, owned by `useWebSocket`. After it closes, the client reconnects with a backoff of 1 s doubling to 30 s. A socket whose network is gone does not close by itself for minutes, so the client also judges it by its traffic:
+
+- **Heartbeat.** A worker ticks every 15 s and the client sends `ping`. Three ticks in a row without any inbound message replace the socket. Ticks that a stalled page receives in one burst count once.
+- **Network change** (`online`, or a different `navigator.connection.type` on Android): without an open socket, connect now. With one, send a `ping` and replace the socket if nothing arrives within 5 s.
+- **Page visible again:** the same, but an open socket is asked only when its last message is older than 20 s, and a connection attempt under 5 s old is left alone.
+
+Replacing closes the old socket without waiting for its `onclose`, resets the backoff and connects. Events of the old socket are ignored from then on. The server may still count it as open: the new socket's `voice_join` (space) or `voice_status` (DM call) takes the voice session over from it, so its later close starts no voice grace.
+
 ## Auth Flow
 
 1. Client connects to `/ws`
@@ -521,6 +531,7 @@ space payloads are otherwise retained. No discovery subscription remains.
   spaceVoiceStates?: Record<string, { spaceMuted, spaceDeafened, permissionMuted }>,
   readStates?: ReadState[],
   supportsPoke?: boolean,          // true from an instance that handles channel_poke (see "Channel pokes"); absent before
+  supportsSendKeys?: boolean,      // true from an instance that recognises a repeated message POST by its clientId (api.md, "Repeating a send")
   supportsGames?: boolean,         // true from an instance running the game plugin platform (see games-platform.md)
   unreadCounts?: Record<channelId, number>, // unread messages per countable space channel and open DM, capped at 100 (see "Unread counts")
   activeCalls?: ActiveCallInfo[],  // local DM IDs, caller/participants/state/startedAt only

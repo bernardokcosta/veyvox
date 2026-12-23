@@ -681,7 +681,7 @@ export type ServerEvent =
   | { type: 'soundboard_updated'; spaceId: string }
   | { type: 'soundboard_play'; channelId: string; spaceId: string; sound: import('./soundboard.js').SoundboardSound }
   | { type: 'channel_poke'; message: MessageWithUser }
-  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>; supportsPoke?: boolean; supportsGames?: boolean; unreadCounts?: Record<string, number>; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
+  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>; supportsPoke?: boolean; supportsGames?: boolean; supportsSendKeys?: boolean; unreadCounts?: Record<string, number>; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
   | { type: 'game_updated'; channelId: string; gameId: string; roomId: string; roomListChanged?: boolean }
   | { type: 'space_games_updated'; spaceId: string }
   | { type: 'channel_unread_count'; counts: Record<string, number> }
@@ -854,10 +854,18 @@ export interface UpdateMemberRequest {
   nickname?: string | null;
 }
 
+/**
+ * A name the client gives one send, so repeating the request cannot create a
+ * second message (docs/systems/api.md, "Repeating a send"). A UUID fits.
+ */
+export const MESSAGE_CLIENT_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+
 export interface CreateMessageRequest {
   content: string;
   attachments?: string[];
   replyToId?: string;
+  /** See `MESSAGE_CLIENT_ID_PATTERN`. Optional: without it every request is a new message. */
+  clientId?: string;
 }
 
 export interface UpdateMessageRequest {
@@ -907,6 +915,8 @@ export interface CreateDmMessageRequest {
   content?: string;
   attachments?: string[];
   replyToId?: string;
+  /** See `MESSAGE_CLIENT_ID_PATTERN`. Optional: without it every request is a new message. */
+  clientId?: string;
 }
 
 // ─── Space Invite via DM ────────────────────────────────────────────────────

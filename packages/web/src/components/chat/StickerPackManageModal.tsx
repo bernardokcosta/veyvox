@@ -13,6 +13,7 @@ import {
 } from '@veyvox/shared/src/stickers';
 import { api } from '../../api/client';
 import { describeError } from '../../i18n/errors';
+import { useBackLayer } from '../../hooks/useBackLayer';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { useHomeInstanceInfo } from '../../hooks/useHomeInstanceInfo';
 import './stickers.css';
@@ -204,6 +205,7 @@ export function StickerPackManageModal({ packId, onClose, onSaved }: StickerPack
   };
 
   const portalContainer = usePortalContainer();
+  useBackLayer(true, () => { if (!busy) onClose(); });
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape' && !e.isComposing) {
