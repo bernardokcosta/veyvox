@@ -89,7 +89,7 @@ export function VoiceLayoutButton() {
         ref={anchorRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className={`w-8 h-8 flex items-center justify-center transition-colors rounded-[4px] hover:bg-interactive-hover ${
+        className={`w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center transition-colors rounded-[4px] hover:bg-interactive-hover ${
           open ? 'text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary'
         }`}
         title={t('layout.title')}

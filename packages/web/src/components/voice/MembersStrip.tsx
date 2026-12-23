@@ -63,7 +63,7 @@ export function MembersStrip({
             e.stopPropagation();
             onHiddenChange(!hidden);
           }}
-          className={`${side ? 'px-1 py-3 flex-col' : 'px-4 py-1'} rounded-full flex items-center gap-2 text-white/60 hover:text-white transition-colors text-xs ${
+          className={`${side ? 'px-1 py-3 flex-col' : 'px-4 py-1 touch:min-h-10'} rounded-full flex items-center gap-2 text-white/60 hover:text-white transition-colors text-xs ${
             overlayChrome ? `glass-bubble ${overlayHitArea}` : 'bg-black/50 hover:bg-black/70'}`}
           aria-expanded={!hidden}
           aria-label={label}

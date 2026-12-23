@@ -67,13 +67,13 @@ export function MobileFolderSheet({ folder, onClose, onSelectSpace, onUpdateFold
             <p className="text-[11px] text-txt-tertiary mb-2">{t('spaces:sidebar.folder.color')}</p>
             <div className="flex gap-2">
               <button
-                className={`w-6 h-6 rounded-full border-2 ${!folder.color ? 'border-white/40' : 'border-transparent'} bg-white/10`}
+                className={`w-6 h-6 touch:w-9 touch:h-9 rounded-full border-2 ${!folder.color ? 'border-tint/40' : 'border-transparent'} bg-tint/10`}
                 onClick={() => { onUpdateFolder(folder.id, { color: null }); useContextMenuStore.getState().close(); }}
               />
               {FOLDER_COLORS.map(c => (
                 <button
                   key={c.name}
-                  className={`w-6 h-6 rounded-full border-2 ${folder.color === c.value ? 'border-white/40' : 'border-transparent'}`}
+                  className={`w-6 h-6 touch:w-9 touch:h-9 rounded-full border-2 ${folder.color === c.value ? 'border-tint/40' : 'border-transparent'}`}
                   style={{ background: c.value }}
                   onClick={() => { onUpdateFolder(folder.id, { color: c.value }); useContextMenuStore.getState().close(); }}
                 />
@@ -153,7 +153,7 @@ export function MobileFolderSheet({ folder, onClose, onSelectSpace, onUpdateFold
               <button
                 key={space.id}
                 onClick={() => { onSelectSpace(space.id); onClose(); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-interactive-hover text-left transition-colors"
+                className="w-full flex items-center gap-3 px-3 py-2.5 touch:min-h-10 rounded-lg hover:bg-interactive-hover text-left transition-colors"
               >
                 <div
                   className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0"

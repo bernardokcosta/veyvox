@@ -221,7 +221,7 @@ function GamesDialog({ onClose, onCreateAndJoin, onJoinExisting }: GamesDialogPr
                 setErrorMessage(null);
               }}
               aria-label={t('common:actions.back')}
-              className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
+              className="w-8 h-8 touch:w-10 touch:h-10 shrink-0 rounded-full flex items-center justify-center text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M15 18l-6-6 6-6" />
@@ -236,7 +236,7 @@ function GamesDialog({ onClose, onCreateAndJoin, onJoinExisting }: GamesDialogPr
           type="button"
           onClick={onClose}
           aria-label={t('common:actions.close')}
-          className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
+          className="w-9 h-9 touch:w-10 touch:h-10 shrink-0 rounded-full flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M18 6L6 18M6 6l12 12" />
@@ -288,7 +288,7 @@ function GamesDialog({ onClose, onCreateAndJoin, onJoinExisting }: GamesDialogPr
                     type="button"
                     disabled={creating}
                     onClick={() => onJoinExisting(room)}
-                    className="shrink-0 px-3.5 py-2 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-accent-primary"
+                    className="shrink-0 px-3.5 py-2 touch:min-h-10 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-accent-primary"
                   >
                     {isJoined ? t('voice:games.returnToGame') : t('voice:games.joinRoom')}
                   </button>
@@ -304,7 +304,7 @@ function GamesDialog({ onClose, onCreateAndJoin, onJoinExisting }: GamesDialogPr
               onClick={() => {
                 void startNewRoom(selectedGame.id);
               }}
-              className="w-auto px-4 py-2.5 rounded-xl bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-semibold transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-accent-primary"
+              className="w-auto px-4 py-2.5 touch:min-h-10 rounded-xl bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-semibold transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
               {creating ? t('voice:games.creatingRoom') : t('voice:games.createNewRoom')}
             </button>
@@ -372,7 +372,7 @@ function GamePickerCard({ game, activeRoomCount, disabled, onSelect }: GamePicke
       type="button"
       disabled={disabled}
       onClick={onSelect}
-      className="group relative w-full text-left rounded-xl overflow-hidden bg-surface-channel border border-white/[0.08] hover:border-accent-primary/70 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-50 flex flex-col"
+      className="group relative w-full text-left rounded-xl overflow-hidden bg-surface-channel border border-tint/[0.08] hover:border-accent-primary/70 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary disabled:opacity-50 flex flex-col"
     >
       {/* Cover banner */}
       <div className="relative h-28 w-full bg-surface-base overflow-hidden">

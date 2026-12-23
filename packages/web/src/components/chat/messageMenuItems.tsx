@@ -145,7 +145,7 @@ export function buildMessageMenuItems(params: MessageMenuParams): ContextMenuIte
                 // on the message instead of behind the menu's backdrop.
                 close();
               }}
-              className="glass-pill w-9 h-9 flex items-center justify-center text-lg hover:bg-interactive-hover rounded-lg transition-colors"
+              className="glass-pill w-9 h-9 touch:w-10 touch:h-10 flex items-center justify-center text-lg hover:bg-interactive-hover rounded-lg transition-colors"
             >
               {emoji}
             </button>
@@ -155,7 +155,7 @@ export function buildMessageMenuItems(params: MessageMenuParams): ContextMenuIte
               e.stopPropagation();
               onOpenEmojiPicker();
             }}
-            className="glass-pill w-9 h-9 flex items-center justify-center text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover rounded-lg transition-colors"
+            className="glass-pill w-9 h-9 touch:w-10 touch:h-10 flex items-center justify-center text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover rounded-lg transition-colors"
             title={i18n.t('common:actions.addReaction')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">

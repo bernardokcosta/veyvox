@@ -245,7 +245,7 @@ function ProfileContent({ revision }: { revision: number }) {
           {/* Close button */}
           <button
             onClick={close}
-            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition-colors"
+            className="absolute top-2 right-2 w-8 h-8 touch:w-10 touch:h-10 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
               <path d="M18.4 4L12 10.4L5.6 4L4 5.6L10.4 12L4 18.4L5.6 20L12 13.6L18.4 20L20 18.4L13.6 12L20 5.6L18.4 4Z" />
@@ -262,7 +262,7 @@ function ProfileContent({ revision }: { revision: number }) {
             status={shownStatus}
             userId={user.id}
             user={user}
-            ring={{ width: 4, color: 'rgba(20,20,26,0.82)' }}
+            ring={{ width: 4, color: 'var(--glass-modal-bg)' }}
             className="mt-[-52px] mb-2"
           />
 
@@ -284,13 +284,13 @@ function ProfileContent({ revision }: { revision: number }) {
         </div>
 
         {/* Tab bar */}
-        <div className="px-5 flex-shrink-0 border-b border-white/[0.06]">
+        <div className="px-5 flex-shrink-0 border-b border-tint/[0.06]">
           <div className="flex gap-1">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`px-3 py-2 text-[13px] font-medium rounded-t-lg transition-colors relative ${
+                className={`px-3 py-2 touch:min-h-10 text-[13px] font-medium rounded-t-lg transition-colors relative ${
                   activeTab === tab.key
                     ? 'text-txt-primary'
                     : 'text-txt-tertiary hover:text-txt-secondary'
@@ -360,7 +360,7 @@ function ProfileContent({ revision }: { revision: number }) {
                       <button
                         key={friend.id}
                         onClick={() => handleViewFriend(friend)}
-                        className="flex items-center gap-2.5 p-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.04] transition-colors text-left"
+                        className="flex items-center gap-2.5 p-2.5 rounded-lg bg-tint/[0.03] hover:bg-tint/[0.06] border border-tint/[0.04] transition-colors text-left"
                       >
                         <Avatar
                           src={friend.avatar}
@@ -406,7 +406,7 @@ function ProfileContent({ revision }: { revision: number }) {
                     <button
                       key={space.id}
                       onClick={() => handleGoToSpace(space.id)}
-                      className="flex items-center gap-3 w-full p-2.5 rounded-lg hover:bg-white/[0.06] transition-colors text-left"
+                      className="flex items-center gap-3 w-full p-2.5 rounded-lg hover:bg-tint/[0.06] transition-colors text-left"
                     >
                       <div className="relative shrink-0">
                         {space.icon ? (
@@ -441,24 +441,24 @@ function ProfileContent({ revision }: { revision: number }) {
         {/* Action buttons. Your own profile offers none: nobody messages or
             befriends themselves. */}
         {friendship.state !== 'self' && (
-          <div className="flex-shrink-0 px-5 py-3 border-t border-white/[0.06] flex gap-2">
+          <div className="flex-shrink-0 px-5 py-3 border-t border-tint/[0.06] flex gap-2">
             <button
               onClick={handleSendMessage}
-              className="flex-1 py-2 rounded-lg text-[13px] font-medium text-white bg-accent-primary hover:bg-accent-primary/80 transition-colors"
+              className="flex-1 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-white bg-accent-primary hover:bg-accent-primary/80 transition-colors"
             >
               {t('social:profile.sendMessage')}
             </button>
 
             {!user.isBot && friendship.state === 'none' && (
               <button onClick={handleAddFriend} disabled={friendActionLoading}
-                className="flex-1 py-2 rounded-lg text-[13px] font-medium text-txt-primary border border-white/[0.08] bg-white/[0.06] hover:bg-white/[0.10] transition-colors disabled:opacity-50">
+                className="flex-1 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-txt-primary border border-tint/[0.08] bg-tint/[0.06] hover:bg-tint/[0.10] transition-colors disabled:opacity-50">
                 {friendActionLoading ? '...' : t('social:profile.addFriend')}
               </button>
             )}
 
             {!user.isBot && friendship.state === 'outbound_pending' && (
               <button onClick={handleCancelRequest} disabled={friendActionLoading}
-                className="flex-1 py-2 rounded-lg text-[13px] font-medium text-amber-400 border border-amber-400/30 hover:bg-amber-400/10 transition-colors disabled:opacity-50">
+                className="flex-1 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-txt-warning border border-txt-warning/30 hover:bg-txt-warning/10 transition-colors disabled:opacity-50">
                 {friendActionLoading ? '...' : t('social:request.cancel')}
               </button>
             )}
@@ -466,11 +466,11 @@ function ProfileContent({ revision }: { revision: number }) {
             {!user.isBot && friendship.state === 'inbound_pending' && (
               <>
                 <button onClick={handleAcceptRequest} disabled={friendActionLoading}
-                  className="flex-1 py-2 rounded-lg text-[13px] font-medium text-white bg-accent-primary hover:bg-accent-primary/80 transition-colors disabled:opacity-50">
+                  className="flex-1 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-white bg-accent-primary hover:bg-accent-primary/80 transition-colors disabled:opacity-50">
                   {friendActionLoading ? '...' : t('common:actions.accept')}
                 </button>
                 <button onClick={handleDeclineRequest} disabled={friendActionLoading}
-                  className="py-2 px-3 rounded-lg text-[13px] font-medium text-txt-tertiary border border-white/[0.06] hover:bg-white/[0.06] transition-colors disabled:opacity-50">
+                  className="py-2 touch:min-h-10 px-3 rounded-lg text-[13px] font-medium text-txt-tertiary border border-tint/[0.06] hover:bg-tint/[0.06] transition-colors disabled:opacity-50">
                   {friendActionLoading ? '...' : t('social:request.ignore')}
                 </button>
               </>
@@ -478,7 +478,7 @@ function ProfileContent({ revision }: { revision: number }) {
 
             {!user.isBot && friendship.state === 'friends' && (
               <button onClick={handleRemoveFriend} disabled={friendActionLoading}
-                className="flex-1 py-2 rounded-lg text-[13px] font-medium text-txt-danger border border-txt-danger/30 hover:bg-txt-danger/10 transition-colors disabled:opacity-50">
+                className="flex-1 py-2 touch:min-h-10 rounded-lg text-[13px] font-medium text-txt-danger border border-txt-danger/30 hover:bg-txt-danger/10 transition-colors disabled:opacity-50">
                 {friendActionLoading ? '...' : t('social:friend.remove')}
               </button>
             )}

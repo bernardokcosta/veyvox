@@ -30,7 +30,7 @@ export function GenericEmbed({ embed }: GenericEmbedProps) {
           href={embed.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[16px] text-sky-400 font-semibold hover:underline block mb-2 truncate"
+          className="text-[16px] text-txt-link font-semibold hover:underline block mb-2 truncate"
         >
           {embed.title}
         </a>

@@ -57,7 +57,7 @@ export function TransferIndicator() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`relative w-8 h-8 flex items-center justify-center rounded-[6px] transition-colors ${
+        className={`relative w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center rounded-[6px] transition-colors ${
           idle
             ? 'text-txt-tertiary/60 hover:text-txt-tertiary hover:bg-interactive-hover'
             : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'
@@ -69,7 +69,7 @@ export function TransferIndicator() {
           <path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
         </svg>
         {active.length > 0 && (
-          <span className={`absolute -top-0.5 -right-0.5 ${badgeColor} text-black text-[10px] font-medium rounded-full px-1.5 leading-4 min-w-[16px] text-center`}>
+          <span className={`absolute -top-0.5 -right-0.5 ${badgeColor} text-on-accent text-[10px] font-medium rounded-full px-1.5 leading-4 min-w-[16px] text-center`}>
             {active.length}
           </span>
         )}

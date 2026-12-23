@@ -88,7 +88,7 @@ export function BookmarkList({ onOpened }: BookmarkListProps) {
           type="button"
           onClick={() => { void useBookmarkStore.getState().loadMore(); }}
           disabled={list.loadingMore}
-          className="mx-3 my-3 py-2 rounded text-ui-label text-accent-primary hover:bg-interactive-hover disabled:opacity-50 transition-colors"
+          className="mx-3 my-3 py-2 touch:min-h-10 rounded text-ui-label text-accent-primary hover:bg-interactive-hover disabled:opacity-50 transition-colors"
         >
           {list.loadingMore ? t('list.loading') : t('list.showMore')}
         </button>

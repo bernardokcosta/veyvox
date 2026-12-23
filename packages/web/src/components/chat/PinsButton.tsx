@@ -51,7 +51,7 @@ export function PinsButton({ channelId, readOnlyDm = false, onJumpToMessage }: P
         ref={buttonRef}
         type="button"
         onClick={() => setOpen(!open)}
-        className={`relative w-8 h-8 flex-shrink-0 flex items-center justify-center transition-colors rounded-[6px] ${open ? 'text-txt-primary bg-interactive-active' : 'text-txt-secondary desktop:text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'}`}
+        className={`relative w-8 h-8 touch:w-10 touch:h-10 flex-shrink-0 flex items-center justify-center transition-colors rounded-[6px] ${open ? 'text-txt-primary bg-interactive-active' : 'text-txt-secondary desktop:text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'}`}
         title={label}
         aria-label={label}
         aria-haspopup="dialog"

@@ -34,6 +34,12 @@ Cross-references:
 - Desktop three-column layout (AppLayout): see `docs/systems/design-system.md`
 - Interface scale, the coordinate model, `layoutPixels` / `visualPixels`: see `docs/systems/design-system.md`
 
+## Tablets
+
+A tablet is not a phone: it gets the desktop layout of `AppLayout`, without a
+mouse or keyboard. What it needs beyond that layout is in design-system.md
+("Touch", and the right drawer under "Layout"). Test it upright and on its side.
+
 ## Games in calls
 
 The signal icon in the `MobileVoiceFullScreen` header opens the same connection
@@ -160,13 +166,13 @@ mobileStack: MobileStackEntry[];           // Push/pop stack
 File: `utils/mobileHistory.ts`. One back press (the phone's button, the browser's, or `web.goBack()` in the Android app) closes one thing: the top layer first, then the top screen.
 
 - **A screen owns one history entry.** `pushMobileScreen` writes `{ mobileScreen, mobileDepth }`, where `mobileDepth` is the number of screens open at that entry.
-- **A layer owns one same-URL entry**, `{ backLayer: id }`. `useBackLayer(open, onClose)` makes it, on a phone only. `Modal`, `ConfirmDialog`, `ImagePreview`, the dialogs with a shell of their own (sticker store and pack editor, image crop, account deletion, ownership transfer), `MobilePickerSheet`, `MobileFolderSheet`, `MobileVoiceJoinSheet`, `ScreenShareSheet`, the Add Space sheet (from `MobileSpacesScreen`) and the mobile context menu (and its submenu) use it. **A new dialog or sheet that does not render through one of these must call the hook.** A layer that is still open 400 ms after a back press (it refused to close) gets an entry again.
+- **A layer owns one same-URL entry**, `{ backLayer: id }`. `useBackLayer(open, onClose)` makes it, on a phone or a tablet. The drawer, menus and popovers of the desktop layout use it for tablets. `Modal`, `ConfirmDialog`, `ImagePreview`, the dialogs with a shell of their own (sticker store and pack editor, image crop, account deletion, ownership transfer), `MobilePickerSheet`, `MobileFolderSheet`, `MobileVoiceJoinSheet`, `ScreenShareSheet`, the Add Space sheet (from `MobileSpacesScreen`) and the mobile context menu (and its submenu) use it. **A new dialog or sheet that does not render through one of these must call the hook.** A layer that is still open 400 ms after a back press (it refused to close) gets an entry again.
 - **What the interface closes gives its entry back.** A layer closed by a tap calls `history.back()` on the next task, and only if its entry is still the current one, so a `navigate` in the same click is not undone. A dialog that opens in the same tick takes over the entry.
 - **An abandoned entry is passed over.** When a back press lands on the entry of a closed layer, or on one with more `mobileDepth` than there are screens, the module goes back once more, so no press does nothing.
 - **Back buttons** in headers call `goBackMobile()`, which goes through the history when the current entry is the top screen's. The edge swipe calls `swipeBackMobile()`, which closes a layer first. Do not wire a button to `popMobileScreen`.
 - **Lists and tabs navigate in place.** A tap on a channel or DM, and the bottom tabs, use `navigate(url, { replace: true })`: the chat screen makes the only entry, and back does not walk through tabs.
 
-`MobileShell` mounts the `popstate` listener (`watchMobileBack`). Without the shell (desktop, sign-in) layers add nothing to the history.
+`MobileShell` mounts the `popstate` listener (`watchMobileBack`), and so does `AppLayout` on a tablet. Elsewhere (desktop, sign-in) layers add nothing to the history.
 
 ### Deep Link Reconstruction
 

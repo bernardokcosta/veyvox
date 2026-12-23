@@ -100,7 +100,7 @@ export function MemberNicknameDialog({ target, nickname, accountName, self, onCl
                   type="button"
                   onClick={() => void save(null)}
                   disabled={saving}
-                  className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
+                  className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
                 >
                   {t('spaces:members.nickname.reset')}
                 </button>
@@ -109,14 +109,14 @@ export function MemberNicknameDialog({ target, nickname, accountName, self, onCl
                 type="button"
                 onClick={close}
                 disabled={saving}
-                className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
+                className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
               >
                 {t('common:actions.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
               >
                 {saving ? t('common:states.pleaseWait') : t('common:actions.save')}
               </button>

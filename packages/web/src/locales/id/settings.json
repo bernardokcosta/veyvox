@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Tema",
+    "description": "Otomatis mengikuti perangkat Anda. Disimpan di browser atau aplikasi ini pada perangkat ini.",
+    "auto": "Otomatis",
+    "light": "Terang",
+    "dark": "Gelap"
+  },
   "interfaceScale": {
     "label": "Skala Antarmuka",
     "description": "Ubah ukuran teks, tombol, dan panel. Tersimpan di peramban atau app ini di perangkat ini.",

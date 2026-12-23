@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Teema",
+    "description": "Automaattinen seuraa laitettasi. Tallennetaan tähän selaimeen tai sovellukseen tällä laitteella.",
+    "auto": "Automaattinen",
+    "light": "Vaalea",
+    "dark": "Tumma"
+  },
   "interfaceScale": {
     "label": "Käyttöliittymän koko",
     "description": "Muuta tekstin, painikkeiden ja paneelien kokoa. Tallennettu tähän selaimeen tai sovellukseen tällä laitteella.",

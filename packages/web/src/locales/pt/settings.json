@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Tema",
+    "description": "O automático segue o seu dispositivo. Salvo neste navegador ou app, neste dispositivo.",
+    "auto": "Automático",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
   "interfaceScale": {
     "label": "Escala da interface",
     "description": "Redimensiona textos, botões e painéis. Salva neste navegador ou app, neste dispositivo.",

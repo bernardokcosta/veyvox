@@ -30,6 +30,14 @@ export function isMobileViewport(): boolean {
     || layoutPixels(window.innerWidth) < MOBILE_LAYOUT_BREAKPOINT;
 }
 
+/** Below this many layout pixels the right column has no room beside the chat. */
+export const COMPACT_LAYOUT_BREAKPOINT = 1024;
+
+/** The desktop shell on an upright tablet or in a narrow window. */
+export function isCompactViewport(): boolean {
+  return layoutPixels(window.innerWidth) < COMPACT_LAYOUT_BREAKPOINT;
+}
+
 export function layoutRect<T extends { top: number; right: number; bottom: number; left: number; width: number; height: number }>(rect: T) {
   return {
     top: layoutPixels(rect.top), right: layoutPixels(rect.right),

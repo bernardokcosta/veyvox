@@ -30,7 +30,7 @@ function SpaceRow({
     <button
       onClick={() => onInvite(space)}
       disabled={disabled || sent}
-      className={`w-full flex items-center gap-3 px-3 py-2 rounded-[4px] transition-colors text-left ${
+      className={`w-full flex items-center gap-3 px-3 py-2 touch:min-h-10 rounded-[4px] transition-colors text-left ${
         sent ? 'opacity-50 cursor-default' : 'hover:bg-interactive-hover disabled:opacity-50 disabled:cursor-not-allowed'
       }`}
     >

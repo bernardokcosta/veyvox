@@ -30,7 +30,7 @@ function OwnViewOption({ label, checked, disabled = false, disabledReason, onCha
       disabled={disabled}
       title={disabled ? disabledReason : undefined}
       onClick={() => onChange(!checked)}
-      className="w-full flex items-center gap-3 px-2 py-2 rounded text-left text-sm text-txt-primary transition-colors enabled:hover:bg-interactive-hover disabled:opacity-40 disabled:cursor-not-allowed"
+      className="w-full flex items-center gap-3 px-2 py-2 touch:min-h-10 rounded text-left text-sm text-txt-primary transition-colors enabled:hover:bg-interactive-hover disabled:opacity-40 disabled:cursor-not-allowed"
     >
       <span className="flex-1 min-w-0">{label}</span>
       <span

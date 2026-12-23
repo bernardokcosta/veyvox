@@ -453,14 +453,14 @@ export function PermissionsEditor({
     <div className="glass-bubble rounded-full px-4 py-2 flex items-center gap-2 pointer-events-auto animate-slide-up">
       <button
         onClick={handleDiscard}
-        className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+        className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
       >
         {t('spaces:settings.discardChanges')}
       </button>
       <button
         onClick={handleSave}
         disabled={saving}
-        className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+        className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
       >
         {saving ? t('common:states.saving') : t('common:actions.save')}
       </button>
@@ -537,7 +537,7 @@ export function PermissionsEditor({
                     <button
                       key={role.id}
                       onClick={() => handleAddRole(role.id)}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-sm text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover rounded transition-colors"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover rounded transition-colors"
                     >
                       <span
                         className="w-2.5 h-2.5 rounded-full flex-shrink-0"
@@ -548,10 +548,10 @@ export function PermissionsEditor({
                   ))
                 )}
               </div>
-              <div className="border-t border-white/[0.04] p-1.5">
+              <div className="border-t border-tint/[0.04] p-1.5">
                 <button
                   onClick={() => setShowAddRole(false)}
-                  className="w-full text-xs text-txt-tertiary hover:text-txt-secondary px-2.5 py-1 transition-colors"
+                  className="w-full text-xs text-txt-tertiary hover:text-txt-secondary px-2.5 py-1 touch:min-h-10 transition-colors"
                 >
                   {t('common:actions.cancel')}
                 </button>
@@ -622,7 +622,7 @@ export function PermissionsEditor({
                     <button
                       key={member.userId}
                       onClick={() => handleAddMember(member.userId)}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-sm text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover rounded transition-colors"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover rounded transition-colors"
                     >
                       <span className="truncate">{userDisplayName(member.user)}</span>
                       {member.user.displayName && (
@@ -632,10 +632,10 @@ export function PermissionsEditor({
                   ))
                 )}
               </div>
-              <div className="border-t border-white/[0.04] p-1.5">
+              <div className="border-t border-tint/[0.04] p-1.5">
                 <button
                   onClick={() => { setShowAddMember(false); setMemberSearch(''); }}
-                  className="w-full text-xs text-txt-tertiary hover:text-txt-secondary px-2.5 py-1 transition-colors"
+                  className="w-full text-xs text-txt-tertiary hover:text-txt-secondary px-2.5 py-1 touch:min-h-10 transition-colors"
                 >
                   {t('common:actions.cancel')}
                 </button>

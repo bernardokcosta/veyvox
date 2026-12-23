@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Tema",
+    "description": "Automatisk følger enheten din. Lagres i denne nettleseren eller appen på denne enheten.",
+    "auto": "Automatisk",
+    "light": "Lyst",
+    "dark": "Mørkt"
+  },
   "interfaceScale": {
     "label": "Grensesnittskala",
     "description": "Endre størrelse på tekst, knapper og paneler. Lagres i denne nettleseren eller appen på denne enheten.",

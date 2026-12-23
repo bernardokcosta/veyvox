@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Theme",
+    "description": "Automatic follows your device. Saved in this browser or app on this device.",
+    "auto": "Automatic",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "interfaceScale": {
     "label": "Interface scale",
     "description": "Resize text, buttons, and panels. Saved in this browser or app on this device.",

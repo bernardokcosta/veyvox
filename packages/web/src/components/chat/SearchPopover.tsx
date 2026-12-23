@@ -12,6 +12,7 @@ import { messageTextForPreview } from '../../utils/stickerMessages';
 import { useEmojiShortcodeNames } from '../../utils/emojiShortcodes';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
 import type { MessageWithUser, DmMessageWithUser, User } from '@veyvox/shared';
+import { useBackLayer } from '../../hooks/useBackLayer';
 
 type AnyMessage = MessageWithUser | DmMessageWithUser;
 
@@ -56,7 +57,7 @@ function SearchResultRow({
   return (
     <button
       onClick={() => onJumpToMessage(msg.id)}
-      className="w-full px-3 py-2.5 hover:bg-interactive-hover transition-colors text-left flex items-start gap-2.5 group/result"
+      className="w-full px-3 py-2.5 touch:min-h-10 hover:bg-interactive-hover transition-colors text-left flex items-start gap-2.5 group/result"
     >
       <div className="flex-shrink-0 mt-0.5">
         <Avatar
@@ -137,6 +138,8 @@ function SearchContent({ open, onClose, anchorRef, channelId, isDm, onJumpToMess
       return () => clearTimeout(timer);
     }
   }, [open, channelId]);
+
+  useBackLayer(open, onClose);
 
   // Click-outside handler
   useEffect(() => {
@@ -226,8 +229,8 @@ function SearchContent({ open, onClose, anchorRef, channelId, isDm, onJumpToMess
       className="w-[420px] max-h-[500px] glass rounded-lg shadow-xl flex flex-col animate-fade-in"
     >
       {/* Search input */}
-      <div className="p-3 border-b border-white/[0.07]">
-        <div className="flex items-center gap-2 bg-surface-input rounded-lg px-3 py-2 border border-white/[0.06] shadow-input">
+      <div className="p-3 border-b border-tint/[0.07]">
+        <div className="flex items-center gap-2 bg-surface-input rounded-lg px-3 py-2 border border-tint/[0.06] shadow-input">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary flex-shrink-0">
             <path d="M21.707 20.293l-5.395-5.395A7.457 7.457 0 0018 10.5 7.5 7.5 0 1010.5 18c1.575 0 3.027-.486 4.228-1.31l5.476 5.476a.997.997 0 001.414 0l.089-.089a1 1 0 000-1.414l.001-.37zM10.5 16a5.5 5.5 0 110-11 5.5 5.5 0 010 11z" />
           </svg>
@@ -350,11 +353,11 @@ function SearchContent({ open, onClose, anchorRef, channelId, isDm, onJumpToMess
               />
             ))}
             {results.length < totalCount && (
-              <div className="px-3 py-2 border-t border-white/[0.07]">
+              <div className="px-3 py-2 border-t border-tint/[0.07]">
                 <button
                   onClick={handleLoadMore}
                   disabled={isSearching}
-                  className="w-full py-1.5 text-[13px] text-accent-primary hover:text-accent-primary-hover transition-colors font-medium disabled:opacity-50"
+                  className="w-full py-1.5 touch:min-h-10 text-[13px] text-accent-primary hover:text-accent-primary-hover transition-colors font-medium disabled:opacity-50"
                 >
                   {isSearching ? t('common:states.loading') : t('search:results.loadMore', { remaining: totalCount - results.length })}
                 </button>

@@ -9,6 +9,8 @@ import { App } from './App';
 import i18n, { initI18n } from './i18n';
 import './styles/globals.css';
 import { initializeInterfaceScale } from './platform/interfaceScale';
+import { initializeTheme } from './platform/theme';
+import { initializeTouchInput } from './platform/touchInput';
 import { installAndroidFilePicker } from './platform/androidFilePicker';
 import { installAndroidScreenShare } from './platform/androidScreenShare';
 import { installAndroidHost } from './platform/androidHost';
@@ -17,11 +19,15 @@ import { recordDiagnostic } from './utils/diagnostics';
 import { diagnosticError } from '@veyvox/shared/src/diagnostics';
 
 const stopInterfaceScale = initializeInterfaceScale();
+const stopTheme = initializeTheme();
+const stopTouchInput = initializeTouchInput();
 const stopAndroidFilePicker = installAndroidFilePicker();
 const stopAndroidScreenShare = installAndroidScreenShare();
 const stopAndroidHost = installAndroidHost();
 if (import.meta.hot) import.meta.hot.dispose(() => {
   stopInterfaceScale();
+  stopTheme();
+  stopTouchInput();
   stopAndroidFilePicker();
   stopAndroidScreenShare();
   stopAndroidHost();
@@ -81,20 +87,20 @@ class ErrorBoundary extends React.Component<
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#0b0b10',
-          color: '#efefef',
+          backgroundColor: 'rgb(var(--bg-base))',
+          color: 'rgb(var(--text-primary))',
           flexDirection: 'column',
           gap: '16px',
           padding: '24px',
         }}>
           <h1 style={{ fontSize: '24px', fontWeight: 'bold' }}>{i18n.t('common:crash.title')}</h1>
-          <p style={{ color: '#a0a0aa', maxWidth: '480px', textAlign: 'center' }}>{this.state.error?.message}</p>
+          <p style={{ color: 'rgb(var(--text-secondary))', maxWidth: '480px', textAlign: 'center' }}>{this.state.error?.message}</p>
           <div style={{ display: 'flex', gap: '12px' }}>
             <button
               onClick={() => this.setState({ hasError: false, error: null })}
               style={{
                 padding: '8px 24px',
-                backgroundColor: '#7c6cf6',
+                backgroundColor: 'rgb(var(--accent-primary))',
                 color: 'white',
                 border: 'none',
                 borderRadius: '8px',
@@ -109,8 +115,8 @@ class ErrorBoundary extends React.Component<
               style={{
                 padding: '8px 24px',
                 backgroundColor: 'transparent',
-                color: '#a0a0aa',
-                border: '1px solid rgba(255,255,255,0.1)',
+                color: 'rgb(var(--text-secondary))',
+                border: '1px solid rgb(var(--tint) / 0.1)',
                 borderRadius: '8px',
                 cursor: 'pointer',
                 fontSize: '14px',
@@ -125,16 +131,16 @@ class ErrorBoundary extends React.Component<
               onToggle={(e) => this.setState({ showStack: (e.target as HTMLDetailsElement).open })}
               style={{ maxWidth: '600px', width: '100%', marginTop: '8px' }}
             >
-              <summary style={{ color: '#a0a0aa', cursor: 'pointer', fontSize: '13px' }}>
+              <summary style={{ color: 'rgb(var(--text-secondary))', cursor: 'pointer', fontSize: '13px' }}>
                 {i18n.t('common:crash.details')}
               </summary>
               <pre style={{
                 marginTop: '8px',
                 padding: '12px',
-                backgroundColor: 'rgba(255,255,255,0.05)',
+                backgroundColor: 'rgb(var(--tint) / 0.05)',
                 borderRadius: '8px',
                 fontSize: '11px',
-                color: '#a0a0aa',
+                color: 'rgb(var(--text-secondary))',
                 overflow: 'auto',
                 maxHeight: '200px',
                 whiteSpace: 'pre-wrap',

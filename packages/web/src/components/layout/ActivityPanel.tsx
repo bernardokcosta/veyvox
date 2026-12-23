@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSocialStore } from '../../stores/socialStore';
-import { useUIStore } from '../../stores/uiStore';
+import { selectRightPanelOpen, useUIStore } from '../../stores/uiStore';
 import { RightPanelResizeHandle } from './RightPanelResizeHandle';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { Avatar } from '../ui/Avatar';
@@ -31,7 +31,7 @@ function ActivityFriendRow({
 
   const rowClass = isRichActivity
     ? `flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] mb-1 cursor-pointer transition-all duration-200 ease-out glass-pill border-l-2 ${accentClass}`
-    : 'flex items-center gap-2.5 px-2 py-1.5 rounded-[4px] border-l-2 border-transparent hover:bg-interactive-hover cursor-pointer group transition-all duration-200 ease-out';
+    : 'flex items-center gap-2.5 px-2 py-1.5 touch:min-h-11 rounded-[4px] border-l-2 border-transparent hover:bg-interactive-hover cursor-pointer group transition-all duration-200 ease-out';
 
   return (
     <div
@@ -64,7 +64,7 @@ export function ActivityPanel() {
   const { t } = useTranslation(['social', 'common']);
   const friends = useSocialStore((s) => s.friends);
   const loadFriends = useSocialStore((s) => s.loadFriends);
-  const memberListOpen = useUIStore((s) => s.memberListOpen);
+  const memberListOpen = useUIStore(selectRightPanelOpen);
   const rightPanelWidth = useUIStore((s) => s.rightPanelWidth);
   const openUserProfile = useUIStore((s) => s.openUserProfile);
   const userActivities = useActivityStore((s) => s.userActivities);

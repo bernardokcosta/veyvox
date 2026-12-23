@@ -59,7 +59,7 @@ export function ProfileStatusPicker() {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         title={t('social:profile.status.change')}
-        className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-left hover:bg-white/[0.05] transition-colors"
+        className="w-full flex items-center gap-2.5 px-2 py-1.5 touch:min-h-10 rounded-md text-left hover:bg-tint/[0.05] transition-colors"
       >
         <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${STATUS_DOT[current]}`} aria-hidden="true" />
         <span className="flex-1 min-w-0 text-[13px] text-txt-primary truncate">{t(STATUS_LABEL_KEY[current])}</span>
@@ -93,7 +93,7 @@ export function ProfileStatusPicker() {
                 disabled={saving}
                 onClick={() => { void choose(status); }}
                 className={`w-full flex items-center gap-2.5 pl-6 pr-2 py-1.5 rounded-md text-left transition-colors disabled:opacity-60 disabled:cursor-wait ${
-                  active ? 'bg-white/[0.06]' : 'hover:bg-white/[0.05]'
+                  active ? 'bg-tint/[0.06]' : 'hover:bg-tint/[0.05]'
                 }`}
               >
                 <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${STATUS_DOT[status]}`} aria-hidden="true" />

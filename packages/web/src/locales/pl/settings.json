@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Motyw",
+    "description": "Automatyczny podąża za urządzeniem. Zapisywany w tej przeglądarce lub aplikacji na tym urządzeniu.",
+    "auto": "Automatyczny",
+    "light": "Jasny",
+    "dark": "Ciemny"
+  },
   "interfaceScale": {
     "label": "Skala interfejsu",
     "description": "Zmień rozmiar tekstu, przycisków i paneli. Zapisywane w tej przeglądarce albo aplikacji na tym urządzeniu.",

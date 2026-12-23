@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Motiv",
+    "description": "Automatický se řídí vaším zařízením. Uloženo v tomto prohlížeči nebo aplikaci na tomto zařízení.",
+    "auto": "Automatický",
+    "light": "Světlý",
+    "dark": "Tmavý"
+  },
   "interfaceScale": {
     "label": "Měřítko rozhraní",
     "description": "Změň velikost textu, tlačítek a panelů. Ukládá se v tomto prohlížeči či aplikaci na tomto zařízení.",

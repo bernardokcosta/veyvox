@@ -17,14 +17,58 @@ Fonts: DM Sans by default (Latin and Vietnamese, which the bundled subset covers
 ## Settings organization
 
 Settings tabs split on ownership. **Appearance** holds preferences that belong
-to this browser or app: language and interface scale today, themes and display
-density later. They are stored locally and they work on the login screen, before
+to this browser or app: theme, language and interface scale. They are stored locally and they work on the login screen, before
 there is an account. **Account** holds what lives on the server and follows the
 user to any device or instance: profile, credentials, deletion. Avatar and
 banner colours look like appearance and are not, because other people see them.
 A new presentation preference goes in Appearance, not in Account or in Desktop
 (the browser shows the Desktop tab only as a download offer, so a preference
 placed there would be unreachable outside the app).
+
+## Themes
+
+**Automatic** (the default) follows the operating system, also while the app is
+open; **Light** and **Dark** override it. The choice is saved per browser or app
+in `backspace-theme` (`stores/themeStore.ts`).
+
+- `public/theme-init.js` sets `html[data-theme="light|dark"]` before the first
+  paint. `platform/theme.ts` takes over when the app starts and also updates the
+  `theme-color` and `color-scheme` meta tags. `platform/theme.test.ts` checks that
+  the two agree; change them together.
+- The desktop title bar follows `theme-color` (desktop.md). The Android shell
+  reports the system theme and receives the one on screen (mobile-native.md).
+- Every colour token in `globals.css` has a dark value (`:root`) and a light one
+  (`:root[data-theme="light"]`). A new token needs both.
+
+| Use | For |
+|-----|-----|
+| `bg-tint/*`, `border-tint/*`, `ring-tint/*` | Washes, hairlines and rings over a surface: white in the dark theme, black in the light one. Not `white/*` |
+| `bg-well/*` | A sunken area, instead of `black/*` |
+| `text-on-accent` | Text on a pastel accent |
+| `bg-thumb` | The knob of a switch or slider |
+| `text-white`, `black/*` | Only over media, over `accent-primary`, or as a dialog backdrop |
+| `.theme-dark` | Keeps a subtree dark in both themes: calls, image preview, video controls |
+| `useReadableColor()` | Role and owner colours as text. People pick them on a dark screen; the light theme darkens them to 4.5:1 |
+
+Check every visual change in both themes.
+
+## Touch
+
+`initializeTouchInput` (`platform/touchInput.ts`) keeps `html[data-touch]` while a
+finger is the main pointer: phones and tablets, not laptops with a touchscreen.
+A tablet has the desktop layout **and** `data-touch`, so input and layout are
+separate questions. The media query alone is not enough: Android devices that take
+a stylus report a fine pointer, so Android with a touchscreen always counts.
+
+- `touch:` applies under `data-touch` and wins over `desktop:`. Controls are at
+  least 40px there (`touch:min-h-10`, `touch:w-10`), menu and list rows 44px.
+- `.touch-hit` gives a small icon button a 40px tap square without changing its
+  look. Not for stacked rows, where the squares would overlap.
+- Nothing may depend on hover. `hover:` applies only where hover exists
+  (`hoverOnlyWhenSupported`), so a control revealed on hover needs a `touch:`
+  counterpart or an entry in the long-press menu. Tooltips never open.
+- A long press opens the context menu of what is held, on tablets too.
+- The composer does not take focus by itself: that would raise the keyboard.
 
 ## Interface scale
 
@@ -98,9 +142,10 @@ breakpoint. Native browser zoom and pinch gestures retain their normal behavior.
 | Var | Role |
 |-----|------|
 | `--bg-base` | App background |
-| `--bg-channel` | Channel sidebar (#1a1a23) |
-| `--bg-chat` | Chat area (#13131a) |
+| `--bg-channel` | Channel sidebar (dark #1a1a23) |
+| `--bg-chat` | Chat area (dark #13131a) |
 | `--bg-members` | Member list |
+| `--bg-card` | Sign-in cards (`bg-surface-card`): raised in both themes |
 | `--bg-elevated` | Static structural panels only |
 | `--bg-input` | Input backgrounds (sunken) |
 | `--bg-overlay` | Overlay backgrounds |
@@ -186,7 +231,7 @@ The shared `Modal` (`components/ui/Modal.tsx`) portals itself through this hook,
 ```css
 .glass {
   backdrop-filter: blur(20px) saturate(120%);
-  background: rgba(20, 20, 26, 0.52);    /* --glass-bg */
+  background: rgba(20, 20, 26, 0.52);    /* --glass-bg, dark theme */
   border: 1px solid rgba(255, 255, 255, 0.07);  /* --glass-border */
 }
 .glass-modal {
@@ -209,7 +254,7 @@ A glass control inside a dialog (the Save/Discard pill over a scrolling list, th
 
 ## Input Tiers
 
-All defined in `globals.css`. The sunken `surface-input` background provides differentiation; standard, search and danger add only a hairline (`border-white/[0.06]`) and `shadow-input`. Do not add a stronger resting border.
+All defined in `globals.css`. The sunken `surface-input` background provides differentiation; standard, search and danger add only a hairline (`border-tint/[0.06]`) and `shadow-input`. Do not add a stronger resting border.
 
 | Tier | Class | When to Use | Focus |
 |------|-------|-------------|-------|
@@ -222,7 +267,7 @@ Override padding/size with utilities: `input-standard w-full py-2.5`
 
 ### iOS Auto-Zoom Suppression
 
-iOS Safari auto-zooms (and shifts the viewport right) on input focus when the computed `font-size` is below 16px. The `html[data-viewport="mobile"]` rule in `globals.css` bumps every input tier — and bare `<input>`/`<textarea>`/`<select>` plus `[contenteditable]` — to `font-size: 16px !important`.
+iOS Safari auto-zooms (and shifts the viewport right) on input focus when the computed `font-size` is below 16px. The `html[data-viewport="mobile"]` and `html[data-touch]` rules in `globals.css` bump every input tier — and bare `<input>`/`<textarea>`/`<select>` plus `[contenteditable]` — to `font-size: 16px !important`.
 
 `!important` is required because Tailwind utilities like `text-[15px]` (used on the chat composer textarea) and `text-sm` (used on form fields) are emitted in the `@layer utilities` block, which comes after `@layer components` in the cascade and would otherwise override the input-tier rules. There is no legitimate reason to use a `<16px` font-size on a mobile input, so the override is universally correct.
 
@@ -258,6 +303,10 @@ friends activity list — one shared, user-resizable width for all three: drag t
 column's left border (RightPanelResizeHandle) or focus it and use
 ArrowLeft/ArrowRight (Shift = bigger step) within 180–420px; double-click
 restores 240px. The width persists per device via uiStore.
+Below 1024 layout px (`isCompactViewport`: an upright tablet, a narrow window)
+the right column is a drawer over the conversation instead (`RightPanel.tsx`).
+It starts closed; a tap beside it, Escape, back, or another conversation closes
+it. Read `selectRightPanelOpen`, not `memberListOpen`, to know if it shows.
 The left column hosts the space channel list and the home DM list behind the
 same contract: drag the column's right border (LeftPanelResizeHandle) or focus
 it and use ArrowLeft/ArrowRight (Shift = bigger step) within 252–492px (the
@@ -300,7 +349,7 @@ Any new card list uses this class rather than its own template.
 `callRippleLiquid`, `callGlowSoft`, `callRefraction`, `callButtonBreath`
 
 ### Mobile
-`mobile-screen-enter`, `mobile-screen-enter-active`, `mobile-screen-exit-active`, `slide-up-sheet`
+`mobile-screen-enter`, `mobile-screen-enter-active`, `mobile-screen-exit-active`, `slide-up-sheet`, `slide-in-right` (right drawer)
 
 ### Skeleton Loading
 `.skeleton`, `.skeleton-circle`, `.skeleton-bar`, `.skeleton-block`

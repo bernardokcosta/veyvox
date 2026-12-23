@@ -75,7 +75,7 @@ export function MobileYouScreen() {
       <header className="h-12 flex items-center justify-end px-3 shrink-0">
         <button
           onClick={() => pushMobileScreen('settings')}
-          className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary relative"
+          className="w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center text-txt-secondary hover:text-txt-primary relative"
           aria-label={updateBadge ? t('admin:updates.badge.settingsAriaLabel') : t('common:labels.settings')}
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>

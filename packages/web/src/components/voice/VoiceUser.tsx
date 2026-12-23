@@ -87,7 +87,7 @@ export function VoiceUser({ tile, large, fullscreenChrome, layoutMenuItem }: Voi
       className={`relative overflow-hidden flex items-center justify-center group h-full w-full ${
         fullscreenChrome ? 'bg-black' : `bg-surface-base rounded-xl transition-all duration-200 ${isSpeaking
           ? 'ring-[3px] ring-status-online shadow-[0_0_12px_rgba(134,239,172,0.25)]'
-          : 'ring-1 ring-white/[0.06] hover:ring-white/10'}`
+          : 'ring-1 ring-tint/[0.06] hover:ring-tint/10'}`
       }`}
       onContextMenu={handleContextMenu}
     >

@@ -98,7 +98,7 @@ function OwnerTitleEditor({ space, onClose }: { space: Space; onClose: () => voi
                   type="button"
                   onClick={() => void save(null)}
                   disabled={saving}
-                  className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
+                  className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
                 >
                   {t('spaces:members.ownerTitle.reset')}
                 </button>
@@ -107,14 +107,14 @@ function OwnerTitleEditor({ space, onClose }: { space: Space; onClose: () => voi
                 type="button"
                 onClick={close}
                 disabled={saving}
-                className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
+                className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
               >
                 {t('common:actions.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
               >
                 {saving ? t('common:states.saving') : t('common:actions.save')}
               </button>
@@ -150,7 +150,7 @@ export function OwnerTitleHeading({ space, count, touch = false }: { space: Spac
           {title} — {formatNumber(count)}
         </h3>
         {canEdit && (
-          <button type="button" onClick={() => setEditing(true)} aria-label={t('members.ownerTitle.edit')} title={t('members.ownerTitle.edit')} className={`shrink-0 rounded text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover ${touch ? '-my-4 flex h-11 w-11 items-center justify-center active:bg-interactive-hover' : '-my-1 p-1'}`}>
+          <button type="button" onClick={() => setEditing(true)} aria-label={t('members.ownerTitle.edit')} title={t('members.ownerTitle.edit')} className={`shrink-0 rounded text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover ${touch ? '-my-4 flex h-11 w-11 items-center justify-center active:bg-interactive-hover' : '-my-1 p-1 touch-hit'}`}>
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="m16 3 5 5M4 15 16 3l5 5L9 20l-6 1 1-6Z" />
             </svg>

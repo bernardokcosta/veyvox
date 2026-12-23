@@ -87,6 +87,7 @@ import {
   type ScreenSharePickerMode,
 } from './screenSharePolicy';
 import { BADGE_OVERLAY_SIZE, badgeOverlayBitmap, sanitizeBadgeCount } from './badgeOverlay';
+import { titleBarOverlay } from './titleBarTheme';
 import { getDesktopLanguage, getDesktopLanguageQuery, translateDesktop } from './l10n';
 import { registerLanguageIpc } from './languageIpc';
 import { createSdrCaptureController, registerSdrCaptureIpc, resolveNativeSdrSource, resolveSdrPreselection } from './sdrCapture';
@@ -387,11 +388,7 @@ function createWindow(): void {
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
     ...(process.platform !== 'darwin' ? {
-      titleBarOverlay: {
-        color: '#0b0b10',
-        symbolColor: '#d8d8de',
-        height: 32,
-      },
+      titleBarOverlay: titleBarOverlay(null),
     } : {}),
     backgroundColor: '#313338',
     show: false,
@@ -408,6 +405,12 @@ function createWindow(): void {
 
   setMainWindow(mainWindow);
   attachRecoveryHandlers(mainWindow);
+  if (process.platform !== 'darwin') {
+    const themedWindow = mainWindow;
+    themedWindow.webContents.on('did-change-theme-color', (_event, color) => {
+      if (!themedWindow.isDestroyed()) themedWindow.setTitleBarOverlay(titleBarOverlay(color));
+    });
+  }
   keybindManager.setWindow(mainWindow);
   mainWindow.webContents.on('did-start-navigation', (details) => {
     if (details.isMainFrame && !details.isSameDocument) invalidateSdrCapture('navigation');

@@ -10,7 +10,7 @@ import {
 } from '../../../platform/androidHost';
 import { SectionShell } from './_shared/SettingsPickerPrimitives';
 
-const BUTTON = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-interactive-hover hover:bg-interactive-selected text-txt-primary transition-colors shrink-0';
+const BUTTON = 'px-3 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg bg-interactive-hover hover:bg-interactive-selected text-txt-primary transition-colors shrink-0';
 
 function PermissionRow({ label, hint, state, children }: {
   label: string; hint: string; state: AndroidPermissionState; children?: ReactNode;
@@ -69,7 +69,7 @@ export function AndroidPanel() {
           )}
         </PermissionRow>
       )}
-      <button type="button" className={`${BUTTON} w-full mt-2 py-2.5`} onClick={openAndroidSettings}>
+      <button type="button" className={`${BUTTON} w-full mt-2 py-2.5 touch:min-h-10`} onClick={openAndroidSettings}>
         {t('mobile:android.openSettings')}
       </button>
     </SectionShell>

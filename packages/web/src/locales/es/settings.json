@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Tema",
+    "description": "El modo automático sigue a tu dispositivo. Se guarda en este navegador o aplicación en este dispositivo.",
+    "auto": "Automático",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
   "interfaceScale": {
     "label": "Escala de la interfaz",
     "description": "Cambia el tamaño del texto, los botones y los paneles. Se guarda en este navegador o aplicación de este dispositivo.",

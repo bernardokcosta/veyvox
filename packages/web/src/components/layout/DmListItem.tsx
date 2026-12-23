@@ -63,16 +63,16 @@ export function DmListItem({ dm, isActive, isUnread, user, onSelect, onClose, on
   // Container: 6px radius (up from 4px), 44px height (up from 42px)
   const containerClass = `relative flex items-center gap-3 px-2 h-[44px] rounded-[6px] cursor-pointer transition-colors group ${
     isActive
-      ? 'bg-interactive-selected text-white'
+      ? 'bg-interactive-selected text-txt-primary'
       : isUnread
-        ? 'text-white hover:bg-interactive-hover'
+        ? 'text-txt-primary hover:bg-interactive-hover'
         : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-secondary'
   }`;
 
   // Name: font-semibold for unread (deliberately NOT font-bold — design decision)
   const nameClass = `text-[15px] truncate leading-tight ${
-    isActive ? 'text-white font-medium'
-      : isUnread ? 'text-white font-semibold'
+    isActive ? 'text-txt-primary font-medium'
+      : isUnread ? 'text-txt-primary font-semibold'
       : 'text-txt-tertiary group-hover:text-txt-secondary font-medium'
   }`;
 
@@ -92,8 +92,8 @@ export function DmListItem({ dm, isActive, isUnread, user, onSelect, onClose, on
 
   // Close button: always visible when selected, hover-reveal otherwise
   const closeClass = `${
-    isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-  } text-txt-tertiary hover:text-txt-primary transition-opacity flex-shrink-0 ml-1`;
+    isActive ? 'opacity-100' : 'opacity-0 touch:opacity-100 group-hover:opacity-100'
+  } text-txt-tertiary hover:text-txt-primary transition-opacity flex-shrink-0 ml-1 touch-hit`;
 
   // ── Preview text ──────────────────────────────────────────────────────
   // formatDmSidebarPreview handles user/system messages and applies the
@@ -111,14 +111,14 @@ export function DmListItem({ dm, isActive, isUnread, user, onSelect, onClose, on
       {/* Selected accent bar */}
       {isActive && (
         <div
-          className="absolute -left-[2px] top-1/2 -translate-y-1/2 w-[3px] bg-white rounded-r-full"
+          className="absolute -left-[2px] top-1/2 -translate-y-1/2 w-[3px] bg-txt-primary rounded-r-full"
           style={{ height: '55%', opacity: 0.7 }}
         />
       )}
 
       {/* Unread indicator */}
       {isUnread && (
-        <div className="absolute -left-1 w-1 h-2 bg-white rounded-r-full" />
+        <div className="absolute -left-1 w-1 h-2 bg-txt-primary rounded-r-full" />
       )}
 
       {/* Avatar */}

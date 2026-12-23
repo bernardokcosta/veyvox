@@ -4,6 +4,7 @@ import { OWNER_MENTION_ID, type MassMentionKeyword } from '@veyvox/shared/src/me
 import { selectChannelSpace, useSpaceStore } from '../../stores/spaceStore';
 import { useOwnerGroupName } from '../../utils/ownerGroupName';
 import { ownerColor } from '../../utils/memberGroups';
+import { useReadableColor } from '../../utils/readableColor';
 
 /** `@everyone` / `@here`, and a role with no colour of its own. */
 const ACCENT_COLOR = '#7c6cf6';
@@ -37,6 +38,8 @@ export const MassMentionBadge = React.memo(function MassMentionBadge({ keyword, 
   const ownerSpace = useSpaceStore((s) => (roleId === OWNER_MENTION_ID && channelId ? selectChannelSpace(s, channelId) : undefined));
   const ownerName = useOwnerGroupName(ownerSpace);
 
+  const readable = useReadableColor();
+
   let label: string;
   let color: string;
   if (keyword !== undefined) {
@@ -53,6 +56,8 @@ export const MassMentionBadge = React.memo(function MassMentionBadge({ keyword, 
     label = t('message.mention.unknownRole');
     color = UNRESOLVED_COLOR;
   }
+
+  color = readable(color);
 
   return (
     <span className="inline-flex items-center rounded-[3px] px-[2px] font-medium" style={{ color, backgroundColor: tint(color) }}>

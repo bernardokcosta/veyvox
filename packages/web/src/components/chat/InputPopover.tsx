@@ -9,6 +9,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { MobilePickerSheet } from './MobilePickerSheet';
 import { PickerEscapeScope } from './pickerEscape';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
+import { useBackLayer } from '../../hooks/useBackLayer';
 
 export type InputPopoverTab = 'emoji' | 'gif' | 'sticker';
 
@@ -51,7 +52,7 @@ function TabBar({ activeTab, availableTabs, onTabChange }: SharedTabProps) {
             title={t.label}
             aria-label={t.label}
             className={`flex items-center justify-center rounded-md font-medium transition-colors ${
-              isSticker ? 'px-2.5 py-1' : 'px-3 py-1 text-[13px]'
+              isSticker ? 'px-2.5 py-1 touch:min-h-10' : 'px-3 py-1 text-[13px]'
             } ${
               activeTab === t.key
                 ? 'bg-interactive-selected text-txt-primary'
@@ -128,6 +129,8 @@ function DesktopPopover({
     const frame = requestAnimationFrame(updatePosition);
     return () => cancelAnimationFrame(frame);
   }, [activeTab, updatePosition]);
+
+  useBackLayer(true, onClose);
 
   // Click outside to close
   useEffect(() => {

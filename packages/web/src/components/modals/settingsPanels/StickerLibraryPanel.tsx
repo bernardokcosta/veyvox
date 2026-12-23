@@ -250,7 +250,7 @@ export function StickerLibraryPanel() {
               key={pack.id}
               type="button"
               onClick={() => setActivePackId(pack.id)}
-              className={`rounded-lg px-3 py-2 text-sm ${pack.id === activePackId ? 'bg-accent-primary text-white' : 'bg-interactive-hover text-txt-secondary'}`}
+              className={`rounded-lg px-3 py-2 touch:min-h-10 text-sm ${pack.id === activePackId ? 'bg-accent-primary text-white' : 'bg-interactive-hover text-txt-secondary'}`}
             >
               {pack.name} <span className="text-xs opacity-70">{pack.itemCount}/{MAX_PRIVATE_STICKERS_PER_PACK}</span>
             </button>
@@ -413,7 +413,7 @@ export function StickerLibraryPanel() {
                   type="button"
                   aria-label={t('chat:stickers.renameNamed', { name: item.name })}
                   onClick={() => setRenamingItem({ id: item.id, name: item.name })}
-                  className="absolute left-1 top-1 rounded-full bg-surface-overlay px-1.5 text-xs text-txt-secondary opacity-100 transition-opacity focus-visible:opacity-100 desktop:opacity-0 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100"
+                  className="absolute left-1 top-1 touch-hit rounded-full bg-surface-overlay px-1.5 text-xs text-txt-secondary opacity-100 transition-opacity focus-visible:opacity-100 desktop:opacity-0 touch:opacity-100 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100"
                 >
                   ✎
                 </button>
@@ -424,7 +424,7 @@ export function StickerLibraryPanel() {
                     await api.stickerLibrary.removeItem(activePack.id, item.id);
                     await load();
                   })().catch((err) => setError(describeError(err)))}
-                  className="absolute right-1 top-1 rounded-full bg-surface-overlay px-1.5 text-xs text-accent-rose opacity-100 transition-opacity focus-visible:opacity-100 desktop:opacity-0 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100"
+                  className="absolute right-1 top-1 touch-hit rounded-full bg-surface-overlay px-1.5 text-xs text-accent-rose opacity-100 transition-opacity focus-visible:opacity-100 desktop:opacity-0 touch:opacity-100 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100"
                 >
                   ×
                 </button>
@@ -465,7 +465,7 @@ export function StickerLibraryPanel() {
           {items.favorites.map((favorite) => (
             <div key={favorite.id} className="group relative aspect-square rounded-lg bg-surface-base p-1.5">
               <img src={stickerImage(favorite.token)} alt={favorite.name} className="h-full w-full object-contain" />
-              <div className="absolute inset-x-1 bottom-1 flex gap-1 opacity-100 desktop:opacity-0 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100">
+              <div className="absolute inset-x-1 bottom-1 flex gap-1 opacity-100 desktop:opacity-0 touch:opacity-100 desktop:group-hover:opacity-100 desktop:group-focus-within:opacity-100">
                 <button data-icon-motion="pulse"
                   type="button"
                   disabled={!activePack}
@@ -485,7 +485,7 @@ export function StickerLibraryPanel() {
                     await api.stickers.remove(favorite.id);
                     await load();
                   })().catch((err) => setError(describeError(err)))}
-                  className="rounded bg-surface-overlay px-1 py-0.5 text-ui-micro text-accent-rose"
+                  className="rounded bg-surface-overlay px-1 py-0.5 touch:min-h-10 text-ui-micro text-accent-rose"
                 >
                   ×
                 </button>

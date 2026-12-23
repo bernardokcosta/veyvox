@@ -415,7 +415,7 @@ export function VideoSection() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('voice.video.title')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 text-sm text-txt-tertiary">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 text-sm text-txt-tertiary">
           {t('voice.video.checkingAccess')}
         </div>
         {qualityControls}
@@ -429,7 +429,7 @@ export function VideoSection() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('voice.video.title')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-2">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-2">
           <div className="text-sm text-txt-primary">⚠ {t('voice.video.accessDenied.title')}</div>
           <div className="text-xs text-txt-tertiary">
             {permState === 'hard-blocked'
@@ -438,7 +438,7 @@ export function VideoSection() {
           </div>
           <button
             onClick={startPreviewFromUser}
-            className="text-xs px-3 py-1.5 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors"
+            className="text-xs px-3 py-1.5 touch:min-h-10 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors"
           >
             {t('voice.video.accessDenied.retry')}
           </button>
@@ -454,7 +454,7 @@ export function VideoSection() {
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
           {t('voice.video.title')}
         </div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-3">
+        <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-3">
           <div className="aspect-video w-full rounded-lg bg-surface-base overflow-hidden relative flex flex-col items-center justify-center text-center px-6">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary mb-2">
               <path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z" />
@@ -465,7 +465,7 @@ export function VideoSection() {
           </div>
           <button
             onClick={startPreviewFromUser}
-            className="w-full text-[13px] px-3 py-2 rounded-md bg-accent-primary hover:bg-accent-primary-hover active:bg-accent-primary-active text-white font-medium transition-colors"
+            className="w-full text-[13px] px-3 py-2 touch:min-h-10 rounded-md bg-accent-primary hover:bg-accent-primary-hover active:bg-accent-primary-active text-white font-medium transition-colors"
           >
             {t('voice.video.permissionPrompt.enable')}
           </button>
@@ -498,7 +498,7 @@ export function VideoSection() {
       <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
         {t('voice.video.title')}
       </div>
-      <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5">
+      <div className="rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5">
         <div className="aspect-video w-full rounded-lg bg-surface-base overflow-hidden relative mb-3 group">
           <video
             ref={previewVideoRef}
@@ -513,7 +513,7 @@ export function VideoSection() {
               type="button"
               onClick={startPreviewFromUser}
               aria-label={t('voice.video.preview.testAria')}
-              className="absolute inset-0 flex flex-col items-center justify-center text-txt-tertiary hover:text-txt-secondary hover:bg-white/[0.02] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+              className="absolute inset-0 flex flex-col items-center justify-center text-txt-tertiary hover:text-txt-secondary hover:bg-tint/[0.02] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
               <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" className="mb-2">
                 <path d="M8 5v14l11-7z" />
@@ -529,7 +529,7 @@ export function VideoSection() {
               // per iOS HIG. Desktop: original hover-reveal compact pill.
               className="absolute top-2 right-2 rounded-md bg-black/60 hover:bg-black/75 text-white/90 transition-colors focus-visible:opacity-100
                          min-h-[44px] min-w-[44px] px-3 py-2 text-xs flex items-center justify-center
-                         desktop:min-h-0 desktop:min-w-0 desktop:text-[11px] desktop:px-2 desktop:py-1 desktop:opacity-0 desktop:group-hover:opacity-100"
+                         desktop:min-h-0 desktop:min-w-0 desktop:text-[11px] desktop:px-2 desktop:py-1 desktop:opacity-0 desktop:group-hover:opacity-100 touch:opacity-100 touch:min-h-[44px]"
             >
               {t('voice.video.preview.stop')}
             </button>
@@ -540,7 +540,7 @@ export function VideoSection() {
               <button
                 type="button"
                 onClick={startPreviewFromUser}
-                className="text-[11px] px-2 py-1 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors"
+                className="text-[11px] px-2 py-1 touch:min-h-10 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors"
               >
                 {t('voice.video.preview.retry')}
               </button>
@@ -568,7 +568,7 @@ export function VideoSection() {
           <button
             type="button"
             onClick={() => setListOpen((v) => !v)}
-            className="w-full px-3 py-2 flex items-center justify-between rounded-md bg-surface-base hover:bg-interactive-hover transition-colors"
+            className="w-full px-3 py-2 touch:min-h-10 flex items-center justify-between rounded-md bg-surface-base hover:bg-interactive-hover transition-colors"
           >
             <span className="text-[13px] text-txt-primary truncate text-left">{selectedLabel}</span>
             <svg
@@ -626,7 +626,7 @@ function CameraQualityControls({ cameraLimits, effectiveCamera, setCameraConfig 
 }) {
   const { t } = useTranslation(['settings', 'common']);
   return (
-    <div className="mt-4 pt-3 border-t border-white/[0.06]">
+    <div className="mt-4 pt-3 border-t border-tint/[0.06]">
       <div className="text-[13px] font-medium text-txt-primary mb-1.5">
         {t('voice.video.camera.quality.label')}
       </div>
@@ -650,7 +650,7 @@ function CameraQualityControls({ cameraLimits, effectiveCamera, setCameraConfig 
                   key={height}
                   type="button"
                   onClick={() => setCameraConfig({ height })}
-                  className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                  className={`px-2.5 py-1 touch:min-h-10 rounded text-xs font-medium transition-colors ${
                     effectiveCamera.height === height
                       ? 'bg-accent-primary text-white'
                       : 'bg-surface-base text-txt-secondary hover:bg-interactive-hover'
@@ -671,7 +671,7 @@ function CameraQualityControls({ cameraLimits, effectiveCamera, setCameraConfig 
                   key={fps}
                   type="button"
                   onClick={() => setCameraConfig({ fps })}
-                  className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                  className={`px-2.5 py-1 touch:min-h-10 rounded text-xs font-medium transition-colors ${
                     effectiveCamera.fps === fps
                       ? 'bg-accent-primary text-white'
                       : 'bg-surface-base text-txt-secondary hover:bg-interactive-hover'
@@ -735,7 +735,7 @@ function DropdownItem({ label, active, onClick }: DropdownItemProps) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full px-3 py-2 text-left text-[13px] hover:bg-interactive-hover transition-colors flex items-center gap-2 ${
+      className={`w-full px-3 py-2 touch:min-h-10 text-left text-[13px] hover:bg-interactive-hover transition-colors flex items-center gap-2 ${
         active ? 'text-txt-primary' : 'text-txt-secondary'
       }`}
     >

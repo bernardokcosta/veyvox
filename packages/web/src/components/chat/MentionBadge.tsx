@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../stores/uiStore';
 import { useChannelUser } from '../../utils/channelUser';
 import { spaceMemberName } from '../../utils/identity';
+import { useReadableColor } from '../../utils/readableColor';
 
 /** Resolved mention without a role colour (a DM, or a member with no role). */
 const ACCENT_COLOR = '#7c6cf6';
@@ -30,10 +31,11 @@ export const MentionBadge = React.memo(function MentionBadge({ userId, channelId
   const { t } = useTranslation('chat');
   const openUserProfile = useUIStore((s) => s.openUserProfile);
   const resolved = useChannelUser(channelId, userId);
+  const readable = useReadableColor();
 
   const displayName = resolved ? spaceMemberName(resolved.member, resolved.user) : t('message.mention.unknownUser');
   // Role colour and owner rose exist only in space channels (nameColor is null in a DM).
-  const color = resolved ? resolved.nameColor ?? ACCENT_COLOR : UNRESOLVED_COLOR;
+  const color = readable(resolved ? resolved.nameColor ?? ACCENT_COLOR : UNRESOLVED_COLOR);
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!resolved) return;

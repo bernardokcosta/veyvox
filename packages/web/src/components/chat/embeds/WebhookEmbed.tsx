@@ -32,7 +32,7 @@ export function WebhookEmbed({ embed, channelId }: WebhookEmbedProps) {
       )}
       {author && <div className="text-[12px] font-medium text-txt-tertiary">{author}</div>}
       {title && (url ? (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="block text-[16px] font-semibold text-sky-400 hover:underline">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="block text-[16px] font-semibold text-txt-link hover:underline">
           {title}
         </a>
       ) : (

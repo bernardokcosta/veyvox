@@ -59,7 +59,7 @@ export function GeneralPanel() {
       <div className="text-xs text-txt-tertiary">{t('admin:general.description')}</div>
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:general.instanceName.label')}</div>
-        <div className="rounded-lg bg-white/[0.02] p-3.5">
+        <div className="rounded-lg bg-tint/[0.02] p-3.5">
           <input type="text" value={name} onChange={e => setName(e.target.value.slice(0, INSTANCE_NAME_MAX_LENGTH))}
             placeholder={t('common:appName')} aria-label={t('admin:general.instanceName.label')} className="input-standard w-full" />
           <div className="text-[11px] text-txt-tertiary text-right mt-1">
@@ -70,13 +70,13 @@ export function GeneralPanel() {
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:general.gif.label')}</div>
         <p className="text-xs text-txt-tertiary mb-2">{t('admin:general.gif.description')}</p>
-        <div className="rounded-lg bg-white/[0.02] p-3.5 space-y-2">
+        <div className="rounded-lg bg-tint/[0.02] p-3.5 space-y-2">
           <input type="password" value={gifKeyDirty ? gifKeyDraft : ''}
             onChange={e => { setGifKeyDraft(e.target.value); setGifKeyDirty(true); }}
             placeholder={instanceSettings.gifEnabled ? t('admin:general.gif.placeholderSaved') : t('admin:general.gif.placeholderKey')}
             className="input-standard w-full" autoComplete="off" />
           <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded ${instanceSettings.gifEnabled ? 'bg-status-online/15 text-status-online' : 'bg-white/5 text-txt-tertiary'}`}>
+            <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded ${instanceSettings.gifEnabled ? 'bg-status-online/15 text-status-online' : 'bg-tint/5 text-txt-tertiary'}`}>
               {instanceSettings.gifEnabled ? t('admin:general.gif.enabled') : t('admin:general.gif.notConfigured')}
             </span>
             {instanceSettings.gifEnabled && !gifKeyDirty && (
@@ -92,8 +92,8 @@ export function GeneralPanel() {
         <div className="sticky bottom-0 z-10 pointer-events-none">
           <div className="flex justify-center pt-3 pb-1">
             <div className="glass-bubble rounded-full px-4 py-2 flex items-center gap-2 animate-slide-up pointer-events-auto">
-              <button onClick={handleReset} className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors">{t('common:actions.reset')}</button>
-              <button onClick={handleSave} disabled={saving} className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50">
+              <button onClick={handleReset} className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors">{t('common:actions.reset')}</button>
+              <button onClick={handleSave} disabled={saving} className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50">
                 {saving ? t('common:states.saving') : t('common:actions.save')}
               </button>
             </div>

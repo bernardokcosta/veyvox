@@ -5,6 +5,7 @@ import { EmojiPicker } from './EmojiPicker';
 import { PickerEscapeScope } from './pickerEscape';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { layoutPixels, layoutRect } from '../../platform/interfaceScale';
+import { useBackLayer } from '../../hooks/useBackLayer';
 
 export interface ReactionPickerPopoverProps {
   anchorEl: HTMLElement | null;
@@ -93,6 +94,8 @@ export function ReactionPickerPopover({
       window.removeEventListener('scroll', updatePosition, true);
     };
   }, [updatePosition]);
+
+  useBackLayer(true, onClose);
 
   // Close on outside click
   useEffect(() => {

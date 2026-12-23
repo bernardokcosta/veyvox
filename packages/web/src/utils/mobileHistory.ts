@@ -1,7 +1,7 @@
 import { useUIStore } from '../stores/uiStore';
 
 /**
- * What the phone's back button (and the browser's) does in the mobile shell.
+ * What the back button of a phone or tablet (and the browser's) does.
  *
  * Every pushed screen and every open layer (a dialog, a sheet, a menu) owns one
  * history entry, so one back press closes one thing: the top layer first, then
@@ -106,7 +106,7 @@ function onPopState(): void {
   if (!closing) enterLayers();
 }
 
-/** Handle back presses while the mobile shell is mounted. Returns the cleanup. */
+/** Handle back presses while a touch layout is mounted. Returns the cleanup. */
 export function watchMobileBack(): () => void {
   watching = true;
   window.addEventListener('popstate', onPopState);

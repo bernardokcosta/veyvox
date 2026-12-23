@@ -248,7 +248,7 @@ export function StreamingPanel() {
     setDraft({ ...draft, allowedFramerates: Array.from(current).sort((a, b) => a - b) });
   };
 
-  const pillBase = 'px-3 py-1.5 rounded text-[13px] font-medium transition-colors cursor-pointer select-none';
+  const pillBase = 'px-3 py-1.5 touch:min-h-10 rounded text-[13px] font-medium transition-colors cursor-pointer select-none';
   const pillOn = 'bg-accent-primary text-white';
   const pillOff = 'bg-surface-elevated text-txt-secondary hover:bg-interactive-hover';
 
@@ -263,7 +263,7 @@ export function StreamingPanel() {
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:streaming.bandwidth.label')}</div>
         <p className="text-xs text-txt-tertiary mb-2">{t('admin:streaming.bandwidth.description')}</p>
-        <div className="rounded-lg bg-white/[0.02] p-3.5 space-y-4">
+        <div className="rounded-lg bg-tint/[0.02] p-3.5 space-y-4">
           {/* Allow Custom Bitrate */}
           <div className="flex items-center justify-between">
             <div>
@@ -292,7 +292,7 @@ export function StreamingPanel() {
                   onChange={(e) => setDraft({ ...draft, minBitrateKbps: Number(e.target.value) })}
                   className="w-full h-1.5 accent-accent-primary cursor-pointer appearance-none bg-interactive-muted rounded-full
                     [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3
-                    [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md
+                    [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md
                     [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:border-0"
                 />
                 <div className="flex items-center gap-1.5">
@@ -322,7 +322,7 @@ export function StreamingPanel() {
                   onChange={(e) => setDraft({ ...draft, maxBitrateKbps: Number(e.target.value) })}
                   className="w-full h-1.5 accent-accent-primary cursor-pointer appearance-none bg-interactive-muted rounded-full
                     [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3
-                    [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md
+                    [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md
                     [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:border-0"
                 />
                 <div className="flex items-center gap-1.5">
@@ -345,7 +345,7 @@ export function StreamingPanel() {
           </div>
 
           {/* Bitrate Step — presets + custom input */}
-          <div className="pt-2 border-t border-white/[0.04]">
+          <div className="pt-2 border-t border-tint/[0.04]">
             <div className="flex items-center gap-2 mb-1.5">
               <span className="text-[11px] text-txt-tertiary">{t('admin:streaming.bandwidth.step')}</span>
               <input
@@ -367,7 +367,7 @@ export function StreamingPanel() {
                 <button
                   key={step}
                   onClick={() => setDraft({ ...draft, bitrateStepKbps: step })}
-                  className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer select-none ${
+                  className={`px-2 py-0.5 touch:min-h-10 rounded text-[11px] font-medium transition-colors cursor-pointer select-none ${
                     draft.bitrateStepKbps === step
                       ? 'bg-accent-primary text-white'
                       : 'bg-surface-elevated text-txt-secondary hover:bg-interactive-hover'
@@ -385,7 +385,7 @@ export function StreamingPanel() {
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:streaming.quality.label')}</div>
         <p className="text-xs text-txt-tertiary mb-2">{t('admin:streaming.quality.description')}</p>
-        <div className="rounded-lg bg-white/[0.02] p-3.5 space-y-4">
+        <div className="rounded-lg bg-tint/[0.02] p-3.5 space-y-4">
           {/* Allowed Resolutions */}
           <div>
             <div className="text-xs text-txt-secondary mb-1.5">
@@ -447,7 +447,7 @@ export function StreamingPanel() {
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:streaming.matrix.label')}</div>
         <p className="text-xs text-txt-tertiary mb-2">{t('admin:streaming.matrix.description')}</p>
-        <div className="rounded-lg bg-white/[0.02] p-3.5 space-y-4">
+        <div className="rounded-lg bg-tint/[0.02] p-3.5 space-y-4">
           {/* Scale slider */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
@@ -466,7 +466,7 @@ export function StreamingPanel() {
               onPointerCancel={handleScaleEnd}
               className="w-full h-1.5 accent-accent-primary cursor-pointer appearance-none bg-interactive-muted rounded-full
                 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3
-                [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md
+                [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md
                 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:border-0"
             />
             <div className="text-[10px] text-txt-tertiary mt-0.5">{t('admin:streaming.matrix.scaleHint')}</div>
@@ -518,7 +518,7 @@ export function StreamingPanel() {
                           ) : (
                             <button
                               onClick={() => setEditingCell(key)}
-                              className={`w-full px-1.5 py-0.5 rounded text-center transition-colors
+                              className={`w-full px-1.5 py-0.5 touch:min-h-10 rounded text-center transition-colors
                                 ${exceedsCap ? 'bg-accent-amber/10 text-accent-amber' : ''}
                                 ${overridden && !exceedsCap ? 'bg-accent-primary/10 text-accent-primary' : ''}
                                 ${!overridden && !exceedsCap ? 'text-txt-secondary hover:bg-interactive-hover' : ''}
@@ -570,7 +570,7 @@ export function StreamingPanel() {
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:streaming.camera.label')}</div>
         <p className="text-xs text-txt-tertiary mb-2">{t('admin:streaming.camera.description')}</p>
-        <div className="rounded-lg bg-white/[0.02] p-3.5 space-y-4">
+        <div className="rounded-lg bg-tint/[0.02] p-3.5 space-y-4">
           <div>
             <div className="text-xs text-txt-secondary mb-1.5">{t('admin:streaming.camera.mode.label')}</div>
             <div className="flex flex-wrap gap-1.5">
@@ -756,14 +756,14 @@ export function StreamingPanel() {
             <div className="glass-bubble rounded-full px-4 py-2 flex items-center gap-2 animate-slide-up pointer-events-auto">
               <button
                 onClick={handleReset}
-                className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+                className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
               >
                 {t('common:actions.reset')}
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
               >
                 {saving ? t('common:states.saving') : t('common:actions.save')}
               </button>

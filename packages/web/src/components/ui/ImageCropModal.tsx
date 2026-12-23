@@ -83,14 +83,14 @@ export function ImageCropModal({
 
   return (
     <div className="fixed inset-0 z-[210] flex items-center justify-center animate-fade-in">
-      <div className="absolute inset-0 bg-surface-overlay" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/85" onClick={onClose} />
       <div className="relative max-w-md w-full mx-4 bg-surface-elevated rounded-lg shadow-xl animate-slide-up">
         {/* Title bar */}
         <div className="flex items-center justify-between px-4 pt-4">
           <h2 className="text-xl font-bold text-txt-primary">{heading}</h2>
           <button
             onClick={onClose}
-            className="text-txt-tertiary hover:text-txt-primary transition-colors p-1"
+            className="text-txt-tertiary hover:text-txt-primary transition-colors p-1 touch-hit"
             aria-label={t('common:actions.close')}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -140,7 +140,7 @@ export function ImageCropModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 text-sm font-medium text-txt-secondary bg-interactive-hover hover:bg-interactive-selected rounded-lg transition-colors"
+            className="flex-1 py-2.5 touch:min-h-10 text-sm font-medium text-txt-secondary bg-interactive-hover hover:bg-interactive-selected rounded-lg transition-colors"
           >
             {t('common:actions.cancel')}
           </button>
@@ -148,7 +148,7 @@ export function ImageCropModal({
             type="button"
             onClick={handleApply}
             disabled={isProcessing || !croppedAreaPixels}
-            className="flex-1 py-2.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
+            className="flex-1 py-2.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
           >
             {isProcessing ? t('uploads:crop.applying') : t('common:actions.apply')}
           </button>

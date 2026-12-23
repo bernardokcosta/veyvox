@@ -371,7 +371,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
     <button
       type="button"
       onClick={handleCancel}
-      className="px-2 py-1 text-sm text-txt-tertiary hover:text-txt-secondary"
+      className="px-2 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary"
       data-mobile-edit-cancel
       aria-label={t('dm:groupInfo.cancelEdit')}
     >
@@ -419,7 +419,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
                 onClick={handleClearIcon}
                 data-mobile-group-icon-clear
                 aria-label={t('dm:groupSettings.removeIcon')}
-                className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-surface-elevated border border-border-hard flex items-center justify-center text-txt-tertiary hover:text-txt-danger hover:bg-accent-rose/10 transition-colors"
+                className="absolute -top-1 -right-1 w-6 h-6 touch-hit rounded-full bg-surface-elevated border border-border-hard flex items-center justify-center text-txt-tertiary hover:text-txt-danger hover:bg-accent-rose/10 transition-colors"
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M18.4 4L12 10.4L5.6 4L4 5.6L10.4 12L4 18.4L5.6 20L12 13.6L18.4 20L20 18.4L13.6 12L20 5.6L18.4 4Z" />
@@ -473,7 +473,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
               type="button"
               onClick={() => setEditing(true)}
               data-mobile-group-edit
-              className="mt-1 px-4 py-1.5 rounded-full bg-surface-elevated hover:bg-interactive-hover text-txt-secondary text-xs font-medium transition-colors"
+              className="mt-1 px-4 py-1.5 touch:min-h-10 rounded-full bg-surface-elevated hover:bg-interactive-hover text-txt-secondary text-xs font-medium transition-colors"
             >
               {t('common:actions.edit')}
             </button>
@@ -493,7 +493,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
             onClick={() => channelId && openModal('addDmMember', { dmChannelId: channelId })}
             disabled={!canAddMembers}
             data-mobile-group-add-member
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-accent-mint/10 hover:bg-accent-mint/20 text-accent-mint text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 touch:min-h-10 rounded-md bg-accent-mint/10 hover:bg-accent-mint/20 text-accent-mint text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -542,7 +542,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
             onClick={() => setConfirmLeave(true)}
             disabled={leaving}
             data-mobile-group-leave
-            className="w-full px-4 py-2.5 text-accent-rose hover:bg-accent-rose/10 text-sm font-medium rounded-md transition-colors disabled:opacity-50"
+            className="w-full px-4 py-2.5 touch:min-h-10 text-accent-rose hover:bg-accent-rose/10 text-sm font-medium rounded-md transition-colors disabled:opacity-50"
           >
             {leaving ? t('dm:leave.inProgress') : t('dm:leave.title')}
           </button>
@@ -561,7 +561,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
             type="button"
             onClick={handleCancel}
             disabled={saving}
-            className="px-3 py-1.5 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
+            className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
             data-mobile-group-save-cancel
           >
             {t('common:actions.cancel')}
@@ -570,7 +570,7 @@ export function MobileGroupDmInfo({ params }: MobileGroupDmInfoProps) {
             type="button"
             onClick={handleSave}
             disabled={!isDirty || saving || !isOwner}
-            className="px-4 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             data-mobile-group-save
           >
             {saving ? t('common:states.saving') : t('common:actions.save')}

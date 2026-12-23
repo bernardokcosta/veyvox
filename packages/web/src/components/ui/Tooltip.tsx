@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { isTouchFirst } from '../../platform/touchInput';
 import { createPortal } from 'react-dom';
 import { useFloatingPosition } from '../../hooks/useFloatingPosition';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
@@ -30,6 +31,8 @@ export function Tooltip({ content, children, position = 'right', delay = 200 }: 
   });
 
   const show = () => {
+    // A tap also reports a mouse entering, and nothing would close it again.
+    if (isTouchFirst()) return;
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     setIsPending(true);
     timeoutRef.current = setTimeout(() => {

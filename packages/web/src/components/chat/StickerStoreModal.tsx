@@ -254,14 +254,14 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
               <button
                 type="button"
                 onClick={() => setActiveTab('explore')}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${activeTab === 'explore' ? 'bg-surface-elevated text-txt-primary shadow-sm' : 'text-txt-tertiary hover:text-txt-primary'}`}
+                className={`px-3 py-1 touch:min-h-10 text-xs font-medium rounded-md transition-colors ${activeTab === 'explore' ? 'bg-surface-elevated text-txt-primary shadow-sm' : 'text-txt-tertiary hover:text-txt-primary'}`}
               >
                 {t('stickers.explore')}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('myPacks')}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${activeTab === 'myPacks' ? 'bg-surface-elevated text-txt-primary shadow-sm' : 'text-txt-tertiary hover:text-txt-primary'}`}
+                className={`px-3 py-1 touch:min-h-10 text-xs font-medium rounded-md transition-colors ${activeTab === 'myPacks' ? 'bg-surface-elevated text-txt-primary shadow-sm' : 'text-txt-tertiary hover:text-txt-primary'}`}
               >
                 {t('stickers.myPacks')}
               </button>
@@ -269,7 +269,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
                 <button
                   type="button"
                   onClick={() => setActiveTab('reviews')}
-                  className={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-md transition-colors ${activeTab === 'reviews' ? 'bg-surface-elevated text-txt-primary shadow-sm' : 'text-txt-tertiary hover:text-txt-primary'}`}
+                  className={`flex items-center gap-1.5 px-3 py-1 touch:min-h-10 text-xs font-medium rounded-md transition-colors ${activeTab === 'reviews' ? 'bg-surface-elevated text-txt-primary shadow-sm' : 'text-txt-tertiary hover:text-txt-primary'}`}
                 >
                   <span>{t('stickers.reviews')}</span>
                   {reviews.length > 0 && (
@@ -285,7 +285,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
+            className="p-1.5 touch-hit rounded-lg text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
             aria-label={t('common:actions.close')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -380,7 +380,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
                         <button
                           type="button"
                           onClick={e => handleToggleInstall(e, pack)}
-                          className={pack.isInstalled ? 'sticker-secondary-button text-xs py-1 px-2.5' : 'sticker-primary-button text-xs py-1 px-2.5'}
+                          className={pack.isInstalled ? 'sticker-secondary-button text-xs py-1 touch:min-h-10 px-2.5' : 'sticker-primary-button text-xs py-1 px-2.5'}
                         >
                           {pack.isInstalled ? `✓ ${t('stickers.installed')}` : `+ ${t('stickers.install')}`}
                         </button>
@@ -574,7 +574,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
                           type="button"
                           disabled={actionLoading === pack.id}
                           onClick={() => handleStartReject(pack)}
-                          className="px-3 py-1.5 text-xs font-medium rounded-lg text-txt-danger bg-accent-rose/10 hover:bg-accent-rose/20 border border-accent-rose/20 transition-colors disabled:opacity-50"
+                          className="px-3 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg text-txt-danger bg-accent-rose/10 hover:bg-accent-rose/20 border border-accent-rose/20 transition-colors disabled:opacity-50"
                         >
                           {t('stickers.reject')}
                         </button>
@@ -582,7 +582,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
                           type="button"
                           disabled={actionLoading === pack.id}
                           onClick={() => handleApprove(pack.id)}
-                          className="px-3 py-1.5 text-xs font-medium rounded-lg text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 border border-accent-mint/20 transition-colors disabled:opacity-50"
+                          className="px-3 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 border border-accent-mint/20 transition-colors disabled:opacity-50"
                         >
                           {actionLoading === pack.id ? '…' : t('stickers.approve')}
                         </button>
@@ -619,7 +619,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
               <button
                 type="button"
                 onClick={() => setPreviewPack(null)}
-                className="p-1.5 rounded-lg text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
+                className="p-1.5 touch-hit rounded-lg text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
                 aria-label={t('common:actions.close')}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -647,7 +647,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
                     type="button"
                     disabled={actionLoading === previewPack.id}
                     onClick={() => handleStartReject(previewPack)}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg text-txt-danger bg-accent-rose/10 hover:bg-accent-rose/20 border border-accent-rose/20 transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg text-txt-danger bg-accent-rose/10 hover:bg-accent-rose/20 border border-accent-rose/20 transition-colors disabled:opacity-50"
                   >
                     {t('stickers.reject')}
                   </button>
@@ -655,7 +655,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
                     type="button"
                     disabled={actionLoading === previewPack.id}
                     onClick={() => handleApprove(previewPack.id)}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 border border-accent-mint/20 transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 border border-accent-mint/20 transition-colors disabled:opacity-50"
                   >
                     {actionLoading === previewPack.id ? '…' : t('stickers.approve')}
                   </button>
@@ -693,7 +693,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
               <button
                 type="button"
                 onClick={() => setRejectingPack(null)}
-                className="p-1 rounded-lg text-txt-tertiary hover:text-txt-primary transition-colors"
+                className="p-1 touch-hit rounded-lg text-txt-tertiary hover:text-txt-primary transition-colors"
                 aria-label={t('common:actions.close')}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -730,7 +730,7 @@ export function StickerStoreModal({ onClose, onPacksChanged }: StickerStoreModal
                 type="button"
                 disabled={actionLoading === rejectingPack.id}
                 onClick={handleConfirmReject}
-                className="px-3.5 py-1.5 text-xs font-medium rounded-lg text-white bg-accent-rose hover:bg-accent-rose/90 transition-colors disabled:opacity-50"
+                className="px-3.5 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg text-white bg-accent-rose hover:bg-accent-rose/90 transition-colors disabled:opacity-50"
               >
                 {actionLoading === rejectingPack.id ? '…' : t('stickers.rejectConfirm')}
               </button>

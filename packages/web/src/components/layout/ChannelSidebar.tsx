@@ -441,7 +441,7 @@ export function ChannelSidebar() {
         {/* Voice controls (expands when connected) */}
         {(currentVoiceChannelId || activeDmCall) && <VoiceControls />}
         {/* Separator between voice and user area */}
-        {(currentVoiceChannelId || activeDmCall) && <div className="mx-3 border-t border-white/[0.06]" />}
+        {(currentVoiceChannelId || activeDmCall) && <div className="mx-3 border-t border-tint/[0.06]" />}
         {/* User area (always visible) */}
         <UserAreaPanel
           user={user}
@@ -474,7 +474,7 @@ export function ChannelSidebar() {
             <span className="text-[12px] font-bold text-txt-tertiary tracking-wider">{t('spaces:sidebar.directMessages')}</span>
             <button
               onClick={() => openModal('newDm')}
-              className="text-txt-tertiary hover:text-txt-primary transition-colors"
+              className="touch-hit text-txt-tertiary hover:text-txt-primary transition-colors"
               title={t('spaces:sidebar.dmList.newDm')}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
@@ -605,7 +605,7 @@ export function ChannelSidebar() {
               <div className="flex items-center justify-end px-1 mb-1">
                 <button
                   onClick={() => openModal('createChannel')}
-                  className="text-txt-tertiary hover:text-txt-primary transition-colors"
+                  className="touch-hit text-txt-tertiary hover:text-txt-primary transition-colors"
                   title={t('spaces:channels.create')}
                 >
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
@@ -648,7 +648,7 @@ export function ChannelSidebar() {
 
           const categoryHeader = (
                 <div
-                  className={`flex items-center justify-between px-1 mb-1 group cursor-pointer ${
+                  className={`flex items-center justify-between px-1 mb-1 touch:min-h-8 group cursor-pointer ${
                     activeDrag?.type === 'category' && activeDrag.dragId === category.id ? 'opacity-50' : ''
                   } ${dropTarget?.targetId === category.id && dropTarget.targetType === 'category' ? 'ring-1 ring-accent-mint/40 rounded' : ''}`}
                   {...categoryHandlers(category.id)}
@@ -658,7 +658,7 @@ export function ChannelSidebar() {
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className={`opacity-70 transition-transform flex-shrink-0 ${isCollapsed ? '-rotate-90' : ''}`}>
                       <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
                     </svg>
-                    <span className="text-[11px] font-medium uppercase tracking-[0.06em] truncate" style={{ color: '#484854' }}>{category.name}</span>
+                    <span className="text-[11px] font-medium uppercase tracking-[0.06em] truncate" style={{ color: 'rgb(var(--text-category))' }}>{category.name}</span>
                     {category.isPrivate && (
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0">
                         <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
@@ -674,7 +674,7 @@ export function ChannelSidebar() {
                         e.stopPropagation();
                         openModal('createChannel', { categoryId: category.id });
                       }}
-                      className="text-txt-tertiary hover:text-txt-primary transition-colors opacity-0 group-hover:opacity-100 flex-shrink-0"
+                      className="touch-hit text-txt-tertiary hover:text-txt-primary transition-colors opacity-0 touch:opacity-100 group-hover:opacity-100 flex-shrink-0"
                       title={t('spaces:channels.create')}
                     >
                       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
@@ -753,11 +753,11 @@ export function ChannelSidebar() {
 
         {/* Create channel / category buttons */}
         {canManageChannels && (
-          <div className="px-1 mt-4 pt-3 border-t border-white/[0.06]">
+          <div className="px-1 mt-4 pt-3 border-t border-tint/[0.06]">
             {sortedCategories.length > 0 && (
               <button
                 onClick={() => openModal('createChannel')}
-                className="w-full flex items-center gap-1.5 px-[10px] py-1 rounded-[6px] text-txt-tertiary/60 hover:text-txt-secondary hover:bg-interactive-hover transition-colors"
+                className="w-full flex items-center gap-1.5 px-[10px] py-1 touch:min-h-10 rounded-[6px] text-txt-tertiary/60 hover:text-txt-secondary hover:bg-interactive-hover transition-colors"
               >
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="flex-shrink-0 opacity-70">
                   <path d="M8 2a.5.5 0 01.5.5v5h5a.5.5 0 010 1h-5v5a.5.5 0 01-1 0v-5h-5a.5.5 0 010-1h5v-5A.5.5 0 018 2z" />
@@ -767,7 +767,7 @@ export function ChannelSidebar() {
             )}
             <button
               onClick={() => openModal('createCategory')}
-              className="w-full flex items-center gap-1.5 px-[10px] py-1 rounded-[6px] text-txt-tertiary/60 hover:text-txt-secondary hover:bg-interactive-hover transition-colors"
+              className="w-full flex items-center gap-1.5 px-[10px] py-1 touch:min-h-10 rounded-[6px] text-txt-tertiary/60 hover:text-txt-secondary hover:bg-interactive-hover transition-colors"
             >
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="flex-shrink-0 opacity-70">
                 <path d="M8 2a.5.5 0 01.5.5v5h5a.5.5 0 010 1h-5v5a.5.5 0 01-1 0v-5h-5a.5.5 0 010-1h5v-5A.5.5 0 018 2z" />
@@ -1018,7 +1018,7 @@ function UserAreaPanel({
                             const vol = Number(e.target.value);
                             storeSetInputVolume(vol);
                           }}
-                          className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-accent-primary bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md"
+                          className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-accent-primary bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md"
                           style={{
                             background: `linear-gradient(to right, rgb(var(--accent-primary)) 0%, rgb(var(--accent-primary)) ${inputVolume / 2}%, rgb(var(--interactive-muted)) ${inputVolume / 2}%, rgb(var(--interactive-muted)) 100%)`,
                           }}
@@ -1116,7 +1116,7 @@ function UserAreaPanel({
                             const vol = Number(e.target.value);
                             storeSetOutputVolume(vol);
                           }}
-                          className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md"
+                          className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-base [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md"
                           style={{
                             background: `linear-gradient(to right, rgb(var(--accent-primary)) 0%, rgb(var(--accent-primary)) ${outputVolume / 2}%, rgb(var(--interactive-muted)) ${outputVolume / 2}%, rgb(var(--interactive-muted)) 100%)`,
                           }}
@@ -1166,7 +1166,7 @@ function UserAreaPanel({
           {/* Mic */}
           <button
             onClick={onMicToggle}
-            className={`w-8 h-8 flex items-center justify-center hover:bg-interactive-hover rounded-l-[4px] transition-colors ${
+            className={`w-8 h-8 touch:w-9 touch:h-10 flex items-center justify-center hover:bg-interactive-hover rounded-l-[4px] transition-colors ${
               (isSpaceMuted || isSpaceDeafened || isPermissionMuted) ? 'text-accent-amber cursor-not-allowed'
                 : isMuted || isDeafened ? 'text-txt-danger' : 'text-txt-tertiary hover:text-txt-primary'
             }`}
@@ -1181,7 +1181,7 @@ function UserAreaPanel({
           {/* Input chevron */}
           <button
             onClick={() => togglePanel('input')}
-            className={`w-[18px] h-8 flex items-center justify-center hover:bg-interactive-hover rounded-r-[4px] transition-colors ${
+            className={`w-[18px] touch:w-6 h-8 touch:h-10 flex items-center justify-center hover:bg-interactive-hover rounded-r-[4px] transition-colors ${
               openPanel === 'input' ? 'text-txt-primary bg-interactive-hover' : 'text-txt-tertiary hover:text-txt-primary'
             }`}
             title={t('spaces:sidebar.userArea.inputDevices')}
@@ -1194,7 +1194,7 @@ function UserAreaPanel({
           {/* Headphones */}
           <button
             onClick={onDeafenToggle}
-            className={`w-8 h-8 flex items-center justify-center hover:bg-interactive-hover rounded-l-[4px] transition-colors ${
+            className={`w-8 h-8 touch:w-9 touch:h-10 flex items-center justify-center hover:bg-interactive-hover rounded-l-[4px] transition-colors ${
               isSpaceDeafened ? 'text-accent-amber cursor-not-allowed'
                 : isDeafened ? 'text-txt-danger' : 'text-txt-tertiary hover:text-txt-primary'
             }`}
@@ -1208,7 +1208,7 @@ function UserAreaPanel({
           {/* Output chevron */}
           <button
             onClick={() => togglePanel('output')}
-            className={`w-[18px] h-8 flex items-center justify-center hover:bg-interactive-hover rounded-r-[4px] transition-colors ${
+            className={`w-[18px] touch:w-6 h-8 touch:h-10 flex items-center justify-center hover:bg-interactive-hover rounded-r-[4px] transition-colors ${
               openPanel === 'output' ? 'text-txt-primary bg-interactive-hover' : 'text-txt-tertiary hover:text-txt-primary'
             }`}
             title={t('spaces:sidebar.userArea.outputDevices')}
@@ -1221,7 +1221,7 @@ function UserAreaPanel({
           {/* Settings */}
           <button
             onClick={() => onSettingsClick()}
-            className="w-8 h-8 flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover rounded-[4px] transition-colors relative"
+            className="w-8 h-8 touch:w-9 touch:h-10 flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover rounded-[4px] transition-colors relative"
             title={t('common:labels.settings')}
             aria-label={updateBadge ? t('admin:updates.badge.settingsAriaLabel') : t('common:labels.settings')}
           >
@@ -1288,11 +1288,34 @@ function ChannelItem({
   // Editing and deleting a channel check MANAGE_CHANNELS with its overrides,
   // so the settings gear reads this channel's permissions, not the space's.
   const canManage = hasPermissionBit(chPerms, PermissionBits.MANAGE_CHANNELS);
+  const canOpenSettings = canManage
+    || (channel.type !== 'voice' && hasPermissionBit(chPerms, PermissionBits.MANAGE_WEBHOOKS));
+  const { t } = useTranslation('spaces');
+  const openContextMenu = useContextMenuStore((s) => s.open);
+  // The gear shows on hover, so on a tablet this menu is the way to the
+  // settings. Without them the event reaches the channel list's own menu.
+  const handleContextMenu = (e: React.MouseEvent) => {
+    if (!canOpenSettings) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openContextMenu({ x: e.clientX, y: e.clientY }, [{
+      key: 'channel-settings',
+      type: 'action',
+      label: t('channels.settings'),
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z" />
+        </svg>
+      ),
+      onClick: onSettingsClick,
+    }]);
+  };
   if (channel.type === 'voice') {
     const canConnect = hasPermissionBit(chPerms, PermissionBits.CONNECT);
     return (
       <div
         className={`relative ${isDragging ? 'opacity-50' : ''}`}
+        onContextMenu={handleContextMenu}
         {...channelDragHandlers}
       >
         {dropIndicator === 'before' && <div className="absolute -top-[1px] left-2 right-2 h-[2px] bg-accent-mint rounded-full z-10" />}
@@ -1314,40 +1337,41 @@ function ChannelItem({
   return (
     <div
       className={`relative ${isDragging ? 'opacity-50' : ''}`}
+      onContextMenu={handleContextMenu}
       {...channelDragHandlers}
     >
       {dropIndicator === 'before' && <div className="absolute -top-[1px] left-2 right-2 h-[2px] bg-accent-mint rounded-full z-10" />}
       <button
         onClick={onChannelClick}
-        className={`relative w-full flex items-center gap-1.5 px-[10px] h-8 rounded-[6px] group transition-colors ${
+        className={`relative w-full flex items-center gap-1.5 px-[10px] h-8 touch:h-10 rounded-[6px] group transition-colors ${
           isActive
             ? 'bg-surface-elevated text-txt-primary'
             : isUnread
-              ? 'text-white hover:text-white hover:bg-interactive-hover'
+              ? 'text-txt-primary hover:bg-interactive-hover'
               : 'text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover'
         }`}
       >
         {isActive && (
           <div
-            className="absolute -left-[2px] top-1/2 -translate-y-1/2 w-[3px] bg-white rounded-r-full"
+            className="absolute -left-[2px] top-1/2 -translate-y-1/2 w-[3px] bg-txt-primary rounded-r-full"
             style={{ height: '55%', opacity: 0.7 }}
           />
         )}
         {isUnread && (
           <div className="absolute right-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-accent-rose" />
         )}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0 text-[#6e6e7a]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0 text-txt-tertiary">
           <path d="M5.88657 21C5.57547 21 5.3399 20.7189 5.39427 20.4126L6.00001 17H2.59511C2.28449 17 2.04905 16.7198 2.10259 16.4138L2.27759 15.4138C2.31946 15.1746 2.52722 15 2.77011 15H6.35001L7.41001 9H4.00511C3.69449 9 3.45905 8.71977 3.51259 8.41381L3.68759 7.41381C3.72946 7.17456 3.93722 7 4.18011 7H7.76001L8.39677 3.41262C8.43914 3.17391 8.64664 3 8.88907 3H9.87344C10.1845 3 10.4201 3.28107 10.3657 3.58738L9.76001 7H15.76L16.3968 3.41262C16.4391 3.17391 16.6466 3 16.8891 3H17.8734C18.1845 3 18.4201 3.28107 18.3657 3.58738L17.76 7H21.1649C21.4755 7 21.711 7.28023 21.6574 7.58619L21.4824 8.58619C21.4406 8.82544 21.2328 9 20.9899 9H17.41L16.35 15H19.7549C20.0655 15 20.301 15.2802 20.2474 15.5862L20.0724 16.5862C20.0306 16.8254 19.8228 17 19.5799 17H16L15.3632 20.5874C15.3209 20.8261 15.1134 21 14.8709 21H13.8866C13.5755 21 13.3399 20.7189 13.3943 20.4126L14 17H8.00001L7.36325 20.5874C7.32088 20.8261 7.11337 21 6.87094 21H5.88657ZM9.41001 9L8.35001 15H14.35L15.41 9H9.41001Z" />
         </svg>
         <span className={`truncate text-[15px] leading-5 tracking-[0.01em] flex-1 text-left ${isUnread ? 'font-semibold' : 'font-medium'}`}>{channel.name}</span>
         <ChannelMutedIndicator channelId={channel.id} className={`text-txt-tertiary ${isUnread ? 'mr-3' : ''}`} />
-        {(canManage || hasPermissionBit(chPerms, PermissionBits.MANAGE_WEBHOOKS)) && (
+        {canOpenSettings && (
           <svg
             width="16"
             height="16"
             viewBox="0 0 24 24"
             fill="currentColor"
-            className="flex-shrink-0 opacity-0 group-hover:opacity-100 text-txt-tertiary hover:text-txt-primary transition-opacity"
+            className="flex-shrink-0 touch:hidden opacity-0 group-hover:opacity-100 text-txt-tertiary hover:text-txt-primary transition-opacity"
             onClick={(e) => {
               e.stopPropagation();
               onSettingsClick();

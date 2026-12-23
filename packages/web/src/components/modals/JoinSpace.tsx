@@ -97,8 +97,8 @@ function JoinSpaceContent({ revision }: { revision: number }) {
             <div className="sticky bottom-0 z-10 pointer-events-none">
               <div className="flex justify-center pt-3 pb-1">
                 <div className="glass-bubble rounded-full px-3 py-2 flex items-center gap-3 pointer-events-auto">
-                  <button type="button" onClick={closeModal} className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors">{t('common:actions.cancel')}</button>
-                  <button type="submit" disabled={isLoading || !inviteCode.trim()} className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50">
+                  <button type="button" onClick={closeModal} className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors">{t('common:actions.cancel')}</button>
+                  <button type="submit" disabled={isLoading || !inviteCode.trim()} className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50">
                     {isLoading ? t('spaces:join.submitting') : t('spaces:join.submit')}
                   </button>
                 </div>
@@ -116,13 +116,13 @@ function JoinSpaceContent({ revision }: { revision: number }) {
             <div className="flex justify-center pt-3 pb-1">
               <div className="glass-bubble rounded-full px-3 py-2 flex items-center gap-3 pointer-events-auto">
                 <button type="button" onClick={() => { setPhase('input'); setRequestSpaceId(null); setRequestMessage(''); setError(''); }}
-                  className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors flex items-center gap-1">
+                  className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors flex items-center gap-1">
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
                   {t('common:actions.back')}
                 </button>
-                <div className="w-px h-5 bg-white/10" />
-                <button type="button" onClick={closeModal} className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors">{t('common:actions.cancel')}</button>
-                <button type="submit" disabled={isLoading} className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50">
+                <div className="w-px h-5 bg-tint/10" />
+                <button type="button" onClick={closeModal} className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors">{t('common:actions.cancel')}</button>
+                <button type="submit" disabled={isLoading} className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50">
                   {isLoading ? t('spaces:join.request.sending') : t('spaces:join.request.send')}
                 </button>
               </div>
@@ -133,7 +133,7 @@ function JoinSpaceContent({ revision }: { revision: number }) {
       {phase === 'request-sent' && (
         <div role="status">
           <p className="text-txt-secondary text-sm mb-4">{requestOutcome === 'sent' ? t('spaces:join.request.sent') : t('spaces:join.request.pending')}</p>
-          <div className="flex justify-end"><button type="button" onClick={closeModal} className="px-4 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors">{t('common:actions.done')}</button></div>
+          <div className="flex justify-end"><button type="button" onClick={closeModal} className="px-4 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors">{t('common:actions.done')}</button></div>
         </div>
       )}
     </Modal>

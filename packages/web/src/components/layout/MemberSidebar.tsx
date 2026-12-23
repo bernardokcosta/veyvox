@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import type { MemberWithUser, Activity, Space } from '@veyvox/shared';
 import { useFormatters } from '../../i18n/formatters';
 import { useSpaceStore } from '../../stores/spaceStore';
-import { useUIStore } from '../../stores/uiStore';
+import { selectRightPanelOpen, useUIStore } from '../../stores/uiStore';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { Avatar } from '../ui/Avatar';
 import { ActivityCard, hasRichActivity, getActivityAccentClass } from '../ui/ActivityCard';
@@ -18,6 +18,7 @@ import { useCanonicalUserView } from '../../utils/userViewLookup';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { useChannelMemberList } from '../../hooks/useChannelViewers';
 import { groupMembers, memberNameColor, memberShowsCrown, type MemberGroupKind } from '../../utils/memberGroups';
+import { useReadableColor } from '../../utils/readableColor';
 import { OwnerCrown } from '../ui/OwnerCrown';
 
 /** Keyboard focus ring for a member row (the rows are focusable controls). */
@@ -50,7 +51,7 @@ function MemberSidebarRow({
 
   const rowClass = isRichActivity
     ? `flex items-center gap-2.5 px-2.5 py-2 rounded-[10px] mb-1 cursor-pointer transition-all duration-200 ease-out glass-pill border-l-2 ${accentClass} ${ROW_FOCUS_CLASS}`
-    : `flex items-center gap-2.5 px-2 py-1.5 rounded-[4px] border-l-2 border-transparent hover:bg-interactive-hover cursor-pointer group transition-all duration-200 ease-out ${ROW_FOCUS_CLASS}`;
+    : `flex items-center gap-2.5 px-2 py-1.5 touch:min-h-11 rounded-[4px] border-l-2 border-transparent hover:bg-interactive-hover cursor-pointer group transition-all duration-200 ease-out ${ROW_FOCUS_CLASS}`;
 
   // The row is a control: Enter and Space open the profile like a click, and
   // the menu key or Shift+F10 open the member menu like a right click.
@@ -115,7 +116,7 @@ export function MemberSidebar() {
   const loadingSpaceId = useSpaceStore((s) => s.loadingSpaceId);
   // The members who can see the focused channel (hooks/useChannelViewers.ts).
   const { members, pending: viewersPending } = useChannelMemberList(currentSpaceId);
-  const memberListOpen = useUIStore((s) => s.memberListOpen);
+  const memberListOpen = useUIStore(selectRightPanelOpen);
   const rightPanelWidth = useUIStore((s) => s.rightPanelWidth);
   const openUserProfile = useUIStore((s) => s.openUserProfile);
   const userActivities = useActivityStore((s) => s.userActivities);
@@ -123,6 +124,7 @@ export function MemberSidebar() {
   const space = spaces.find(s => s.id === currentSpaceId);
   const memberMenu = useMemberContextMenu(space);
 
+  const readable = useReadableColor();
   const { groups: roleGroups, offline: offlineMembers } = useMemo(() => groupMembers(members, space), [members, space]);
 
   const isLoadingSpace = !!loadingSpaceId && loadingSpaceId === currentSpaceId;
@@ -131,7 +133,7 @@ export function MemberSidebar() {
   if (!memberListOpen) return null;
 
   const getMemberColor = (member: MemberWithUser): React.CSSProperties | undefined => {
-    const color = memberNameColor(member, space);
+    const color = readable(memberNameColor(member, space));
     return color ? { color } : undefined;
   };
 

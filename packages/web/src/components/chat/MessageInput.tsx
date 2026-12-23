@@ -2,6 +2,7 @@ import { useMentionComposer } from './useMentionComposer';
 import { useComposerMention } from './useComposerMention';
 import { MentionTextarea } from './MentionTextarea';
 import { layoutRect } from '../../platform/interfaceScale';
+import { isTouchFirst } from '../../platform/touchInput';
 import React, { useState, useRef, useCallback, useMemo, useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -203,10 +204,10 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
   const remaining = MAX_MESSAGE_LENGTH - draftText.length;
   const isOverLimit = remaining < 0;
 
-  // Auto-focus textarea on channel navigation. Not on a phone, where focus
-  // raises the keyboard over the messages the user opened the channel to read.
+  // Auto-focus textarea on channel navigation. Not on a phone or tablet, where
+  // focus raises the keyboard over the messages the user opened the channel to read.
   useEffect(() => {
-    if (!useUIStore.getState().isMobile) textareaRef.current?.focus();
+    if (!isTouchFirst() && !useUIStore.getState().isMobile) textareaRef.current?.focus();
   }, [channelId]);
 
   // Auto-focus textarea when replying (chatStore is the live source of truth)
@@ -218,7 +219,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
 
   // Return focus to the composer after inline editing is saved or cancelled.
   useEffect(() => {
-    if (!editingMessageId && !useUIStore.getState().isMobile) textareaRef.current?.focus();
+    if (!editingMessageId && !isTouchFirst() && !useUIStore.getState().isMobile) textareaRef.current?.focus();
   }, [editingMessageId]);
 
   // Close popover on channel change
@@ -1364,7 +1365,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
       )}
 
       {chatReplyTo && (
-        <div className="bg-interactive-hover rounded-t-lg px-4 py-2 flex items-center justify-between border-b border-white/[0.06]">
+        <div className="bg-interactive-hover rounded-t-lg px-4 py-2 flex items-center justify-between border-b border-tint/[0.06]">
           <div className="flex items-center gap-1 text-[14px] text-txt-message truncate">
             <span className="opacity-60">{t('chat:composer.replyingTo')}</span>
             <span className="font-bold">
@@ -1454,7 +1455,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
           {canAttachFiles && (
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-10 h-10 desktop:w-[34px] desktop:h-[34px] flex items-center justify-center rounded-[6px] text-txt-tertiary hover:text-txt-secondary transition-colors flex-shrink-0"
+              className="w-10 h-10 desktop:w-[34px] desktop:h-[34px] touch:w-10 touch:h-10 flex items-center justify-center rounded-[6px] text-txt-tertiary hover:text-txt-secondary transition-colors flex-shrink-0"
               title={t('chat:composer.attachFile')}
               aria-label={t('chat:composer.attachFile')}
             >
@@ -1530,7 +1531,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
           {gifEnabled && (
             <button
               onClick={() => togglePopover('gif')}
-              className={`w-10 h-10 desktop:w-[34px] desktop:h-[34px] flex items-center justify-center rounded-[6px] transition-colors flex-shrink-0 ${
+              className={`w-10 h-10 desktop:w-[34px] desktop:h-[34px] touch:w-10 touch:h-10 flex items-center justify-center rounded-[6px] transition-colors flex-shrink-0 ${
                 activePopover === 'gif' ? 'text-accent-primary' : 'text-txt-tertiary hover:text-txt-secondary'
               }`}
               title={t('chat:composer.gif')}
@@ -1545,7 +1546,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
           {/* Emoji button */}
           <button
             onClick={() => togglePopover('emoji')}
-            className={`w-10 h-10 desktop:w-[34px] desktop:h-[34px] flex items-center justify-center rounded-[6px] transition-colors flex-shrink-0 ${
+            className={`w-10 h-10 desktop:w-[34px] desktop:h-[34px] touch:w-10 touch:h-10 flex items-center justify-center rounded-[6px] transition-colors flex-shrink-0 ${
               activePopover === 'emoji' ? 'text-accent-primary' : 'text-txt-tertiary hover:text-txt-secondary'
             }`}
             title={t('chat:composer.emoji')}
@@ -1561,7 +1562,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
             <button
               onClick={() => void handleSubmit()}
               disabled={anyUnshippable}
-              className="w-10 h-10 desktop:w-[34px] desktop:h-[34px] flex items-center justify-center rounded-[6px] bg-accent-primary hover:bg-accent-primary-hover text-white transition-all duration-150 flex-shrink-0 disabled:opacity-50"
+              className="w-10 h-10 desktop:w-[34px] desktop:h-[34px] touch:w-10 touch:h-10 flex items-center justify-center rounded-[6px] bg-accent-primary hover:bg-accent-primary-hover text-white transition-all duration-150 flex-shrink-0 disabled:opacity-50"
               aria-label={t('chat:composer.sendMessage')}
               title={t('chat:composer.send')}
             >

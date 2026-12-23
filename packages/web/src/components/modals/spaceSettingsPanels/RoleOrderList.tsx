@@ -234,7 +234,7 @@ export function RoleOrderList({ spaceId, onOpen }: RoleOrderListProps) {
                 title={t('roles.reorder.handleHint')}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={handleKeyDown(index)}
-                className={`w-6 h-6 flex items-center justify-center rounded text-txt-tertiary hover:text-txt-secondary cursor-grab active:cursor-grabbing transition-colors ${FOCUS_RING}`}
+                className={`w-6 h-6 touch-hit flex items-center justify-center rounded text-txt-tertiary hover:text-txt-secondary cursor-grab active:cursor-grabbing transition-colors ${FOCUS_RING}`}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <circle cx="9" cy="6" r="1.6" />
@@ -253,7 +253,7 @@ export function RoleOrderList({ spaceId, onOpen }: RoleOrderListProps) {
         <button
           type="button"
           draggable={draggable || undefined}
-          className={`flex-1 min-w-0 flex items-center gap-2.5 py-2 rounded text-left ${FOCUS_RING}`}
+          className={`flex-1 min-w-0 flex items-center gap-2.5 py-2 touch:min-h-10 rounded text-left ${FOCUS_RING}`}
         >
           <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: role.color }} />
           <bdi dir="auto" className="text-sm text-txt-primary truncate">
@@ -265,7 +265,7 @@ export function RoleOrderList({ spaceId, onOpen }: RoleOrderListProps) {
         {reorderable && (
           <div
             className={`flex items-center flex-shrink-0 ${
-              isMobile ? '' : 'opacity-0 group-hover/role:opacity-100 group-focus-within/role:opacity-100 transition-opacity'
+              isMobile ? '' : 'opacity-0 touch:opacity-100 group-hover/role:opacity-100 group-focus-within/role:opacity-100 transition-opacity'
             }`}
           >
             {movable && index !== null ? (
@@ -276,7 +276,7 @@ export function RoleOrderList({ spaceId, onOpen }: RoleOrderListProps) {
                   aria-label={t('roles.reorder.up', { name: role.name })}
                   disabled={!canUp}
                   onClick={(e) => { e.stopPropagation(); void move(index, index - 1, 'up'); }}
-                  className={`${isMobile ? 'w-10 h-10' : 'w-6 h-6'} flex items-center justify-center rounded text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.06] transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-txt-tertiary disabled:cursor-default ${FOCUS_RING}`}
+                  className={`${isMobile ? 'w-10 h-10' : 'w-6 h-6 touch:w-10 touch:h-10'} flex items-center justify-center rounded text-txt-tertiary hover:text-txt-primary hover:bg-tint/[0.06] transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-txt-tertiary disabled:cursor-default ${FOCUS_RING}`}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
@@ -288,7 +288,7 @@ export function RoleOrderList({ spaceId, onOpen }: RoleOrderListProps) {
                   aria-label={t('roles.reorder.down', { name: role.name })}
                   disabled={!canDown}
                   onClick={(e) => { e.stopPropagation(); void move(index, index + 1, 'down'); }}
-                  className={`${isMobile ? 'w-10 h-10' : 'w-6 h-6'} flex items-center justify-center rounded text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.06] transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-txt-tertiary disabled:cursor-default ${FOCUS_RING}`}
+                  className={`${isMobile ? 'w-10 h-10' : 'w-6 h-6 touch:w-10 touch:h-10'} flex items-center justify-center rounded text-txt-tertiary hover:text-txt-primary hover:bg-tint/[0.06] transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-txt-tertiary disabled:cursor-default ${FOCUS_RING}`}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />

@@ -22,7 +22,7 @@ function TransferMemberRow({
   return (
     <button
       onClick={() => onSelect(member.userId)}
-      className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md hover:bg-white/[0.06] transition-colors"
+      className="w-full flex items-center gap-2.5 px-2.5 py-1.5 touch:min-h-10 rounded-md hover:bg-tint/[0.06] transition-colors"
     >
       <Avatar
         src={canonical.avatar}
@@ -152,7 +152,7 @@ function TransferOwnershipContent({ spaceId, onClose, revision }: { spaceId: str
         className="w-[380px] max-h-[480px] glass-modal rounded-xl flex flex-col animate-in fade-in zoom-in-95 duration-150"
       >
         {/* Header */}
-        <div className="px-4 pt-4 pb-3 border-b border-white/[0.06]">
+        <div className="px-4 pt-4 pb-3 border-b border-tint/[0.06]">
           <h3 className="text-base font-semibold text-txt-primary">{t('spaces:ownership.title')}</h3>
           <p className="text-xs text-txt-tertiary mt-0.5">
             <Trans
@@ -181,7 +181,7 @@ function TransferOwnershipContent({ spaceId, onClose, revision }: { spaceId: str
             <div className="flex gap-3">
               <button
                 onClick={() => setSelectedUserId(null)}
-                className="flex-1 py-2.5 text-sm font-medium text-txt-secondary bg-interactive-hover hover:bg-interactive-selected rounded-lg transition-colors disabled:opacity-50"
+                className="flex-1 py-2.5 touch:min-h-10 text-sm font-medium text-txt-secondary bg-interactive-hover hover:bg-interactive-selected rounded-lg transition-colors disabled:opacity-50"
                 disabled={transferring}
               >
                 {t('common:actions.cancel')}
@@ -189,7 +189,7 @@ function TransferOwnershipContent({ spaceId, onClose, revision }: { spaceId: str
               <button
                 onClick={handleTransfer}
                 disabled={transferring}
-                className="flex-1 py-2.5 bg-accent-amber hover:bg-accent-amber/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
+                className="flex-1 py-2.5 touch:min-h-10 bg-accent-amber hover:bg-accent-amber/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
               >
                 {transferring ? t('spaces:ownership.transferring') : t('spaces:ownership.confirm')}
               </button>

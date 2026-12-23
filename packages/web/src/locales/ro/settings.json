@@ -1,4 +1,11 @@
 {
+  "theme": {
+    "label": "Temă",
+    "description": "Automat urmează dispozitivul tău. Se salvează în acest browser sau în această aplicație, pe acest dispozitiv.",
+    "auto": "Automat",
+    "light": "Luminoasă",
+    "dark": "Întunecată"
+  },
   "interfaceScale": {
     "label": "Scala interfeței",
     "description": "Redimensionează textul, butoanele și panourile. Salvată în acest browser sau aplicație de pe acest dispozitiv.",

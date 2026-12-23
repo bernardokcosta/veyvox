@@ -310,7 +310,7 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
         {/* Space Identity */}
         <div>
           <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-2">{t('spaces:settings.overview.identity')}</div>
-          <div className="rounded-lg bg-white/[0.02] p-4 space-y-4">
+          <div className="rounded-lg bg-tint/[0.02] p-4 space-y-4">
         {/* Space Icon */}
         <div>
           <label className="block text-xs text-txt-secondary mb-1.5">
@@ -387,7 +387,7 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
                   type="button"
                   onClick={() => canManageSpace && setAvatarColorState(key)}
                   disabled={!canManageSpace}
-                  className="w-7 h-7 rounded-full border-2 transition-all hover:scale-110 disabled:cursor-default disabled:hover:scale-100"
+                  className="w-7 h-7 touch:w-9 touch:h-9 rounded-full border-2 transition-all hover:scale-110 disabled:cursor-default disabled:hover:scale-100"
                   style={{
                     background: entry.gradient,
                     borderColor: avatarColorState === key ? 'white' : 'transparent',
@@ -490,7 +490,7 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
         {isOwner && (
           <div>
             <div className="text-[11px] font-semibold text-txt-danger uppercase tracking-wider mb-2">{t('common:labels.dangerZone')}</div>
-            <div className="rounded-lg bg-white/[0.02] p-4 space-y-4">
+            <div className="rounded-lg bg-tint/[0.02] p-4 space-y-4">
               {/* Transfer Ownership */}
               <div>
                 <p className="text-xs text-txt-tertiary mb-3">{t('spaces:settings.overview.transfer.description')}</p>
@@ -511,7 +511,7 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
                       <div className="flex gap-2">
                         <button
                           onClick={() => setTransferTargetId(null)}
-                          className="px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary transition-colors"
+                          className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary transition-colors"
                           disabled={transferring}
                         >
                           {t('common:actions.back')}
@@ -519,7 +519,7 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
                         <button
                           onClick={handleTransfer}
                           disabled={transferring}
-                          className="px-3 py-1.5 bg-accent-amber hover:bg-accent-amber/80 text-white text-sm font-medium rounded transition-colors disabled:opacity-50"
+                          className="px-3 py-1.5 touch:min-h-10 bg-accent-amber hover:bg-accent-amber/80 text-white text-sm font-medium rounded transition-colors disabled:opacity-50"
                         >
                           {transferring ? t('spaces:settings.overview.transfer.transferring') : t('spaces:settings.overview.transfer.confirm')}
                         </button>
@@ -548,7 +548,7 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
                               <button
                                 key={member.userId}
                                 onClick={() => setTransferTargetId(member.userId)}
-                                className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-white/[0.06] transition-colors"
+                                className="w-full flex items-center gap-2.5 px-2 py-1.5 touch:min-h-10 rounded-md hover:bg-tint/[0.06] transition-colors"
                               >
                                 <div className="w-7 h-7 rounded-full bg-surface-input flex-shrink-0 overflow-hidden flex items-center justify-center">
                                   {avatarUrl ? (
@@ -585,7 +585,7 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
                 ) : (
                   <button
                     onClick={() => setShowTransfer(true)}
-                    className="px-4 py-2 bg-accent-amber hover:bg-accent-amber/80 text-white text-sm font-medium rounded transition-colors"
+                    className="px-4 py-2 touch:min-h-10 bg-accent-amber hover:bg-accent-amber/80 text-white text-sm font-medium rounded transition-colors"
                   >
                     {t('spaces:settings.overview.transfer.button')}
                   </button>
@@ -593,14 +593,14 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
               </div>
 
               {/* Divider */}
-              <div className="border-t border-white/[0.05]" />
+              <div className="border-t border-tint/[0.05]" />
 
               {/* Delete Space */}
               <div>
                 <p className="text-xs text-txt-tertiary mb-3">{t('spaces:settings.overview.delete.description')}</p>
                 <button
                   onClick={handleDelete}
-                  className="px-4 py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded transition-colors"
+                  className="px-4 py-2 touch:min-h-10 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded transition-colors"
                 >
                   {confirmDelete ? t('spaces:settings.overview.delete.confirmAgain') : t('spaces:settings.overview.delete.button')}
                 </button>
@@ -615,14 +615,14 @@ function OverviewContent({ spaceId, children, revision }: OverviewPanelProps & {
               <div className="glass-bubble rounded-full px-4 py-2 flex items-center gap-2 animate-slide-up pointer-events-auto">
                 <button
                   onClick={handleDiscard}
-                  className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+                  className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
                 >
                   {t('spaces:settings.discardChanges')}
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={saving || uploadingIcon || uploadingBanner || !spaceName.trim()}
-                  className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
                 >
                   {saving ? t('common:states.saving') : t('common:actions.save')}
                 </button>

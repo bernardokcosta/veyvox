@@ -28,7 +28,7 @@ function SpaceGameIcon({ iconUrl, name }: { iconUrl: string; name: string }) {
       src={iconUrl}
       alt={name}
       onError={() => setFailed(true)}
-      className="w-10 h-10 rounded-lg object-cover bg-white/[0.04] flex-shrink-0"
+      className="w-10 h-10 rounded-lg object-cover bg-tint/[0.04] flex-shrink-0"
     />
   );
 }
@@ -130,13 +130,13 @@ function SpaceGamesPanelContent({ spaceId, revision }: { spaceId: string; revisi
           <button
             type="button"
             onClick={() => void loadGames()}
-            className="px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded-lg transition-colors"
+            className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors"
           >
             {t('common:actions.tryAgain')}
           </button>
         </div>
       ) : games.length === 0 ? (
-        <div className="rounded-xl bg-white/[0.02] border border-white/[0.05] p-6 text-center space-y-1">
+        <div className="rounded-xl bg-tint/[0.02] border border-tint/[0.05] p-6 text-center space-y-1">
           <div className="text-sm font-medium text-txt-secondary">{t('spaces:settings.games.empty')}</div>
           <p className="text-xs text-txt-tertiary">{t('spaces:settings.games.emptyHint')}</p>
         </div>
@@ -148,7 +148,7 @@ function SpaceGamesPanelContent({ spaceId, revision }: { spaceId: string; revisi
             return (
               <div
                 key={game.id}
-                className="rounded-xl bg-white/[0.025] border border-white/[0.06] p-4 flex items-start gap-3.5"
+                className="rounded-xl bg-tint/[0.025] border border-tint/[0.06] p-4 flex items-start gap-3.5"
               >
                 <SpaceGameIcon iconUrl={game.iconUrl} name={game.name} />
                 <div className="flex-1 min-w-0">

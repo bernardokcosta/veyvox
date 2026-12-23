@@ -210,7 +210,7 @@ export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed
         {/* Separator */}
         <SoundboardButton />
         <GamesButton />
-        <div className="w-[1px] h-6 bg-white/10 mx-0.5" />
+        <div className="w-[1px] h-6 bg-tint/10 mx-0.5" />
 
         {/* Chat Toggle */}
         <button
@@ -255,7 +255,7 @@ export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed
         </button>
 
         {/* Separator */}
-        <div className="w-[1px] h-6 bg-white/10 mx-0.5" />
+        <div className="w-[1px] h-6 bg-tint/10 mx-0.5" />
 
         {/* Disconnect */}
         <button

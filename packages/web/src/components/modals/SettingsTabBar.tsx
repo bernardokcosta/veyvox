@@ -10,12 +10,12 @@ export function SettingsTabBar() {
   if (!ctx || ctx.sections.length === 0) return null;
 
   return (
-    <div className="flex gap-4 border-b border-white/[0.06] -mt-2 mb-4">
+    <div className="flex gap-4 border-b border-tint/[0.06] -mt-2 mb-4">
       {ctx.sections.map((s) => (
         <button
           key={s.id}
           onClick={() => ctx.scrollToSection(s.id)}
-          className={`pb-2.5 text-sm transition-colors relative ${
+          className={`pb-2.5 touch:min-h-10 text-sm transition-colors relative ${
             ctx.activeSection === s.id
               ? 'text-txt-primary font-medium'
               : 'text-txt-tertiary hover:text-txt-secondary'

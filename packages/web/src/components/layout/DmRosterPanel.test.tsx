@@ -69,6 +69,7 @@ vi.mock('../../stores/spaceStore', () => ({
 }));
 
 vi.mock('../../stores/uiStore', () => ({
+  selectRightPanelOpen: (s: UIStateShape) => s.memberListOpen,
   useUIStore: Object.assign(
     (selector: (s: UIStateShape) => unknown) => selector(uiState),
     {

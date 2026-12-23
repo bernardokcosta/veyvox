@@ -68,6 +68,7 @@ const changes = new Set<() => void>();
 const actionListeners = new Set<(action: AndroidCallAction, channelId: string | null) => void>();
 const deniedListeners = new Set<(reason: string) => void>();
 const openListeners = new Set<(target: AndroidOpen) => void>();
+const systemThemeListeners = new Set<(theme: 'light' | 'dark') => void>();
 let permissions: AndroidPermissions | null = null;
 let waitingOpen: { target: AndroidOpen; at: number } | null = null;
 /** Conversations with a notification up, including those from before this page. */
@@ -142,6 +143,11 @@ function receive(raw: unknown): void {
     case 'open':
       receiveOpen(message);
       break;
+    case 'system-theme':
+      if (typeof message.dark === 'boolean') {
+        for (const listener of systemThemeListeners) listener(message.dark ? 'dark' : 'light');
+      }
+      break;
   }
 }
 
@@ -203,6 +209,17 @@ export function onAndroidOpen(listener: (target: AndroidOpen) => void): () => vo
   waitingOpen = null;
   if (waiting && Date.now() - waiting.at < OPEN_MAX_AGE_MS) listener(waiting.target);
   return () => { openListeners.delete(listener); };
+}
+
+/** The device's theme, on connecting and whenever it changes. The WebView reports only the shell's own. */
+export function onAndroidSystemTheme(listener: (theme: 'light' | 'dark') => void): () => void {
+  systemThemeListeners.add(listener);
+  return () => { systemThemeListeners.delete(listener); };
+}
+
+/** Match the system bars, and the next start's background, to the theme on screen. */
+export function reportAndroidTheme(theme: 'light' | 'dark'): void {
+  send({ type: 'theme', dark: theme === 'dark' });
 }
 
 /** Text of the shell's own notifications, in the language chosen in the app. */

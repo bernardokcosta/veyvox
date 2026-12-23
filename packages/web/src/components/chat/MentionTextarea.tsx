@@ -32,11 +32,11 @@ interface Props extends TextareaHTMLAttributes<HTMLTextAreaElement> {
  * pseudo-element spans exactly the line's text height. The class strings
  * are written out whole so Tailwind finds them.
  */
-const NAME_BOX = 'bg-white/[0.10] text-txt-secondary rounded-l-md [box-shadow:calc(-1*var(--reach))_0_0_0_rgba(255,255,255,0.10)]';
+const NAME_BOX = 'bg-tint/[0.10] text-txt-secondary rounded-l-md [box-shadow:calc(-1*var(--reach))_0_0_0_rgb(var(--tint)/calc(0.1*var(--tint-strength)))]';
 const COLON = 'text-transparent';
-const VALUE_BOX = 'bg-white/[0.05] text-txt-primary [box-shadow:inset_1px_0_0_0_rgba(255,255,255,0.25),inset_0_1px_0_0_rgba(255,255,255,0.25),inset_0_-1px_0_0_rgba(255,255,255,0.25)]';
-const VALUE_END = 'relative after:content-[""] after:absolute after:inset-y-0 after:left-0 after:w-[var(--cap)] after:rounded-r-md after:border after:border-l-0 after:border-white/25 after:bg-white/[0.05]';
-const EMPTY_VALUE_BOX = 'relative after:content-[""] after:absolute after:inset-y-0 after:left-0 after:w-[var(--slot)] after:rounded-r-md after:border after:border-dashed after:border-white/25 after:bg-white/[0.03]';
+const VALUE_BOX = 'bg-tint/[0.05] text-txt-primary [box-shadow:inset_1px_0_0_0_rgb(var(--tint)/calc(0.25*var(--tint-strength))),inset_0_1px_0_0_rgb(var(--tint)/calc(0.25*var(--tint-strength))),inset_0_-1px_0_0_rgb(var(--tint)/calc(0.25*var(--tint-strength)))]';
+const VALUE_END = 'relative after:content-[""] after:absolute after:inset-y-0 after:left-0 after:w-[var(--cap)] after:rounded-r-md after:border after:border-l-0 after:border-tint/25 after:bg-tint/[0.05]';
+const EMPTY_VALUE_BOX = 'relative after:content-[""] after:absolute after:inset-y-0 after:left-0 after:w-[var(--slot)] after:rounded-r-md after:border after:border-dashed after:border-tint/25 after:bg-tint/[0.03]';
 const MENTION = 'rounded bg-accent-primary/15 text-accent-primary';
 
 /** Rough widths of the spaces a draft holds, in em; a plain space is about 0.28em. */

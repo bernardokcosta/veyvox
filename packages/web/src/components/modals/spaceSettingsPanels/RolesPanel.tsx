@@ -121,7 +121,7 @@ function RolesContent({ spaceId, revision }: RolesPanelProps & { revision: numbe
         <button
           onClick={handleCreateRole}
           disabled={creating || !canCreateRole}
-          className="glass-bubble rounded-full px-3 py-1.5 flex items-center gap-1.5 text-sm text-txt-primary hover:text-txt-secondary transition-colors pointer-events-auto disabled:opacity-50"
+          className="glass-bubble rounded-full px-3 py-1.5 touch:min-h-10 flex items-center gap-1.5 text-sm text-txt-primary hover:text-txt-secondary transition-colors pointer-events-auto disabled:opacity-50"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <line x1="12" y1="5" x2="12" y2="19" />
@@ -135,9 +135,9 @@ function RolesContent({ spaceId, revision }: RolesPanelProps & { revision: numbe
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('spaces:roles.listHeading')}</div>
         <p className="text-xs text-txt-tertiary">{t('spaces:roles.description')}</p>
         <p className="text-xs text-txt-tertiary mb-2">{t('spaces:roles.hierarchyHint')}</p>
-        <div className="rounded-lg bg-white/[0.02] p-2">
+        <div className="rounded-lg bg-tint/[0.02] p-2">
           {space && hostKeepsOwnerDisplay(space) && (
-            <div className="mb-2 pb-2 border-b border-white/[0.06]">
+            <div className="mb-2 pb-2 border-b border-tint/[0.06]">
               <OwnerDisplayEntry space={space} onOpen={() => setEditingOwner(true)} />
             </div>
           )}
@@ -374,7 +374,7 @@ function RoleEditView({ role, spaceId, isNew, onBack, onDeleted, onCopied }: Rol
       <div className="sticky top-0 z-10 pointer-events-none pb-3">
         <button
           onClick={onBack}
-          className="glass-bubble rounded-full px-3 py-1.5 flex items-center gap-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors pointer-events-auto"
+          className="glass-bubble rounded-full px-3 py-1.5 touch:min-h-10 flex items-center gap-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors pointer-events-auto"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -406,7 +406,7 @@ function RoleEditView({ role, spaceId, isNew, onBack, onDeleted, onCopied }: Rol
         <div>
           <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('spaces:roles.identity')}</div>
           {/* A disabled fieldset disables every control inside it. */}
-          <fieldset disabled={!canEdit} className={`rounded-lg bg-white/[0.02] p-3.5 space-y-4 min-w-0 ${canEdit ? '' : 'opacity-60'}`}>
+          <fieldset disabled={!canEdit} className={`rounded-lg bg-tint/[0.02] p-3.5 space-y-4 min-w-0 ${canEdit ? '' : 'opacity-60'}`}>
             <div>
               <label className="block text-xs text-txt-secondary mb-1.5">
                 {t('spaces:roles.nameLabel')}
@@ -453,7 +453,7 @@ function RoleEditView({ role, spaceId, isNew, onBack, onDeleted, onCopied }: Rol
           <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">
             {groupTitle(group.id)}
           </div>
-          <div className="rounded-lg bg-white/[0.02] p-3.5">
+          <div className="rounded-lg bg-tint/[0.02] p-3.5">
             <div className="space-y-1">
               {group.perms.map((perm) => {
                 const isAdminBit = perm.bit === PermissionBits.ADMINISTRATOR;
@@ -531,36 +531,36 @@ function RoleEditView({ role, spaceId, isNew, onBack, onDeleted, onCopied }: Rol
                 <>
                   <button
                     onClick={handleDiscard}
-                    className="px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
+                    className="px-3 py-1 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors"
                   >
                     {t('spaces:settings.discardChanges')}
                   </button>
                   <button
                     onClick={handleSave}
                     disabled={saving || (!isEveryone && !draftName.trim()) || !!nameError}
-                    className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50"
                   >
                     {saving ? t('common:states.saving') : t('common:actions.save')}
                   </button>
                 </>
               )}
               {hasChanges && (
-                <div className="w-px h-5 bg-white/10" />
+                <div className="w-px h-5 bg-tint/10" />
               )}
               <button
                 onClick={handleCopy}
                 disabled={copying || !canCopy}
-                className="px-3 py-1.5 text-sm font-medium rounded-full text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 touch:min-h-10 text-sm font-medium rounded-full text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50"
               >
                 {copying ? t('spaces:roles.copying') : t('spaces:roles.copy')}
               </button>
               {offersDelete && (
                 <>
-                  <div className="w-px h-5 bg-white/10" />
+                  <div className="w-px h-5 bg-tint/10" />
                   <button
                     onClick={handleDelete}
                     disabled={deleting || deleteCarriesUnheld}
-                    className={`px-3 py-1.5 text-sm font-medium rounded-full transition-colors disabled:opacity-50 ${
+                    className={`px-3 py-1.5 touch:min-h-10 text-sm font-medium rounded-full transition-colors disabled:opacity-50 ${
                       confirmDelete
                         ? 'bg-accent-rose/15 text-accent-rose'
                         : 'text-accent-rose hover:bg-accent-rose/10'

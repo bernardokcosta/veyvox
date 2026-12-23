@@ -80,6 +80,12 @@ interface Toast {
 interface UIState {
   sidebarOpen: boolean;
   memberListOpen: boolean;
+  /** True where the window has no room for the right column beside the chat
+   *  (`isCompactViewport`): the column is then a drawer over it. */
+  compactLayout: boolean;
+  /** Whether that drawer is open. Not persisted, and apart from
+   *  `memberListOpen`: rotating a tablet back must bring the column back. */
+  rightDrawerOpen: boolean;
   /** Right-column panel width in CSS layout pixels, shared by the space
    *  member list, the group-DM roster, and the friends activity list. Resized
    *  via the drag handle on the column's left border (drag, arrow keys,
@@ -110,6 +116,8 @@ interface UIState {
   toasts: Toast[];
   toggleSidebar: () => void;
   toggleMemberList: () => void;
+  setCompactLayout: (compact: boolean) => void;
+  setRightDrawerOpen: (open: boolean) => void;
   setRightPanelWidth: (width: number) => void;
   setLeftPanelWidth: (width: number) => void;
   openModal: (modal: ModalType, data?: Record<string, unknown>) => void;
@@ -166,11 +174,17 @@ export function migrateUiSettings(persisted: unknown, version: number): Partial<
   return state;
 }
 
+/** Whether the right column is showing, as a column or as a drawer. */
+export const selectRightPanelOpen = (state: Pick<UIState, 'memberListOpen' | 'compactLayout' | 'rightDrawerOpen'>): boolean =>
+  state.compactLayout ? state.rightDrawerOpen : state.memberListOpen;
+
 export const useUIStore = create<UIState>()(
   persist(
     (set, get) => ({
       sidebarOpen: true,
       memberListOpen: true,
+      compactLayout: false,
+      rightDrawerOpen: false,
       rightPanelWidth: RIGHT_PANEL_DEFAULT_WIDTH,
       leftPanelWidth: LEFT_PANEL_DEFAULT_WIDTH,
       activeModal: null,
@@ -189,7 +203,15 @@ export const useUIStore = create<UIState>()(
       toasts: [],
 
       toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-      toggleMemberList: () => set((state) => ({ memberListOpen: !state.memberListOpen })),
+      toggleMemberList: () => set((state) => (state.compactLayout
+        ? { rightDrawerOpen: !state.rightDrawerOpen }
+        : { memberListOpen: !state.memberListOpen })),
+      setCompactLayout: (compact) => {
+        if (get().compactLayout !== compact) set({ compactLayout: compact, rightDrawerOpen: false });
+      },
+      setRightDrawerOpen: (open) => {
+        if (get().rightDrawerOpen !== open) set({ rightDrawerOpen: open });
+      },
       // Clamp on write: drag deltas, keyboard steps, and even a corrupted
       // persisted value must all land inside [MIN, MAX] (utils/rightPanelResize).
       setRightPanelWidth: (width) => set({ rightPanelWidth: clampRightPanelWidth(width) }),

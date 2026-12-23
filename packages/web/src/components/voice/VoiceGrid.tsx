@@ -210,7 +210,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
                 videoFilterRef?.current?.focus();
                 setHideNonVideo(false);
               }}
-              className="mt-3 rounded-lg px-3 py-2 text-sm font-medium bg-accent-primary/20 text-txt-primary hover:bg-accent-primary/30"
+              className="mt-3 rounded-lg px-3 py-2 touch:min-h-10 text-sm font-medium bg-accent-primary/20 text-txt-primary hover:bg-accent-primary/30"
             >
               {t('voice:grid.showAllParticipants')}
             </button>
@@ -307,7 +307,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
               useGameStore.getState().setFocused(false);
               onFullscreenButton(e, tile.key);
             }}
-            className="absolute top-2 right-2 z-10 h-6 w-6 bg-black/60 hover:bg-black/80 rounded-md flex items-center justify-center text-white/80 hover:text-white transition-opacity duration-200 opacity-0 group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100"
+            className="absolute top-2 right-2 z-10 h-6 w-6 touch-hit bg-black/60 hover:bg-black/80 rounded-md flex items-center justify-center text-white/80 hover:text-white transition-opacity duration-200 opacity-0 group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100"
             title={t('voice:controls.fullscreen')}
             aria-label={t('voice:controls.fullscreen')}
           >

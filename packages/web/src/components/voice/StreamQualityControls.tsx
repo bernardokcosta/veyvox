@@ -103,7 +103,7 @@ export function systemAudioSwitch(
   }
 }
 
-const pillBase = 'px-2.5 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer select-none text-center';
+const pillBase = 'px-2.5 py-1.5 touch:min-h-10 rounded-full text-[13px] font-medium transition-colors cursor-pointer select-none text-center';
 const pillSelected = 'bg-accent-primary text-white';
 const pillUnselected = 'bg-surface-elevated text-txt-secondary hover:bg-interactive-hover';
 
@@ -288,10 +288,10 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
                   onChange={(e) => setConfig({ customBitrateKbps: Number(e.target.value) })}
                   className="flex-1 min-w-0 h-1.5 accent-accent-primary cursor-pointer appearance-none bg-interactive-muted rounded-full
                     [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5
-                    [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md
+                    [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-thumb [&::-webkit-slider-thumb]:shadow-md
                     [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:border-0
                     [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:rounded-full
-                    [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:cursor-pointer"
+                    [&::-moz-range-thumb]:bg-thumb [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:cursor-pointer"
                 />
                 <span className="text-[12px] font-medium text-txt-primary min-w-[64px] flex-shrink-0 text-right">
                   {formatKbps(effective.customBitrateKbps)}

@@ -275,7 +275,7 @@ function UsersContent({ revision }: { revision: number }) {
 
             return (
               <div key={user.id}>
-                <div className={`flex items-center gap-3 rounded-lg bg-white/[0.02] p-3.5 ${hasTempPassword ? 'rounded-b-none' : ''}`}>
+                <div className={`flex items-center gap-3 rounded-lg bg-tint/[0.02] p-3.5 ${hasTempPassword ? 'rounded-b-none' : ''}`}>
                   {/* Avatar */}
                   <div className={isDeleted ? 'opacity-50' : ''}>
                     <Avatar
@@ -321,10 +321,10 @@ function UsersContent({ revision }: { revision: number }) {
                       <button
                         onClick={() => handleToggleAdmin(user)}
                         title={adminButtonTitle(user)}
-                        className={`p-1.5 rounded transition-colors ${
+                        className={`p-1.5 touch:p-2.5 rounded transition-colors ${
                           user.isAdmin
                             ? 'text-accent-amber hover:bg-accent-amber/10'
-                            : 'text-txt-tertiary hover:text-txt-secondary hover:bg-white/[0.06]'
+                            : 'text-txt-tertiary hover:text-txt-secondary hover:bg-tint/[0.06]'
                         }`}
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -336,7 +336,7 @@ function UsersContent({ revision }: { revision: number }) {
                       <button
                         onClick={() => handleResetPassword(user)}
                         title={t('admin:users.actions.resetPassword')}
-                        className="p-1.5 rounded transition-colors text-txt-tertiary hover:text-txt-secondary hover:bg-white/[0.06]"
+                        className="p-1.5 touch:p-2.5 rounded transition-colors text-txt-tertiary hover:text-txt-secondary hover:bg-tint/[0.06]"
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
@@ -348,7 +348,7 @@ function UsersContent({ revision }: { revision: number }) {
                         onClick={() => handleDeleteUser(user)}
                         disabled={isSelf}
                         title={isSelf ? t('admin:users.actions.selfDelete') : t('admin:users.actions.delete')}
-                        className={`p-1.5 rounded transition-colors ${
+                        className={`p-1.5 touch:p-2.5 rounded transition-colors ${
                           isSelf
                             ? 'text-txt-tertiary/30 cursor-not-allowed'
                             : 'text-txt-tertiary hover:text-accent-rose hover:bg-accent-rose/10'
@@ -375,12 +375,12 @@ function UsersContent({ revision }: { revision: number }) {
                       </button>
                     </div>
                     <div className="mt-1.5 flex items-center gap-2">
-                      <code className="px-2 py-1 bg-black/30 rounded text-sm font-mono text-status-online select-all">
+                      <code className="px-2 py-1 bg-well/30 rounded text-sm font-mono text-status-online select-all">
                         {tempPassword.password}
                       </code>
                       <button
                         onClick={() => navigator.clipboard.writeText(tempPassword.password)}
-                        className="px-2 py-1 bg-white/[0.06] hover:bg-white/[0.1] text-txt-secondary text-xs rounded transition-colors"
+                        className="px-2 py-1 touch:min-h-10 bg-tint/[0.06] hover:bg-tint/[0.1] text-txt-secondary text-xs rounded transition-colors"
                       >
                         {t('common:actions.copy')}
                       </button>
@@ -402,7 +402,7 @@ function UsersContent({ revision }: { revision: number }) {
           <button
             onClick={() => setPage(p => Math.max(1, p - 1))}
             disabled={page <= 1}
-            className="px-3 py-1 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="px-3 py-1 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             {t('common:actions.previous')}
           </button>
@@ -412,7 +412,7 @@ function UsersContent({ revision }: { revision: number }) {
           <button
             onClick={() => setPage(p => Math.min(totalPages, p + 1))}
             disabled={page >= totalPages}
-            className="px-3 py-1 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="px-3 py-1 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             {t('common:actions.next')}
           </button>

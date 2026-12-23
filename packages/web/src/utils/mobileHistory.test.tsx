@@ -204,3 +204,18 @@ it('a dialog on desktop adds nothing to the history', async () => {
   await idle();
   expect(window.history.length).toBe(entries);
 });
+
+it('a dialog on a tablet, which has the desktop layout, closes on back', async () => {
+  useUIStore.setState({ isMobile: false });
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  try {
+    await start();
+    act(() => show('first', true));
+    await pressBack();
+    expect(layers()).toBe('');
+    await pressBack();
+    expect(atStart()).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

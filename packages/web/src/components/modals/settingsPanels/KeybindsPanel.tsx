@@ -75,7 +75,7 @@ function KeybindRow({ actionId, label, keybind, isRecording, recordingDisplay, o
       className={`flex items-center justify-between px-4 py-3 rounded-lg transition-all ${
         isRecording
           ? 'ring-2 ring-accent-mint bg-surface-elevated'
-          : 'bg-white/[0.03] hover:bg-surface-elevated'
+          : 'bg-tint/[0.03] hover:bg-surface-elevated'
       }`}
     >
       <div className="flex-1 min-w-0">
@@ -97,14 +97,14 @@ function KeybindRow({ actionId, label, keybind, isRecording, recordingDisplay, o
           <>
             <button
               onClick={onStartRecording}
-              className="text-xs px-2.5 py-1 rounded text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.06] transition-colors"
+              className="text-xs px-2.5 py-1 touch:min-h-10 rounded text-txt-tertiary hover:text-txt-primary hover:bg-tint/[0.06] transition-colors"
             >
               {keybind ? t('common:actions.edit') : t('keybinds.row.record')}
             </button>
             {keybind && (
               <button
                 onClick={onDelete}
-                className="text-xs px-2.5 py-1 rounded text-txt-tertiary hover:text-rose-400 hover:bg-rose-400/10 transition-colors"
+                className="text-xs px-2.5 py-1 touch:min-h-10 rounded text-txt-tertiary hover:text-txt-danger hover:bg-txt-danger/10 transition-colors"
               >
                 {t('common:actions.delete')}
               </button>
@@ -326,14 +326,14 @@ export function KeybindsPanel() {
           <p className="mt-2">{t(`keybinds.portal.${portal.state}`)}</p>
           {portal.state === 'unavailable' && (
             <button type="button" onClick={() => getElectronAPI()?.retryKeybindPortal?.()}
-              className="mt-3 rounded px-3 py-1.5 bg-white/[0.06] text-txt-primary hover:bg-white/[0.1]">
+              className="mt-3 rounded px-3 py-1.5 touch:min-h-10 bg-tint/[0.06] text-txt-primary hover:bg-tint/[0.1]">
               {t('keybinds.portal.retry')}
             </button>
           )}
         </div>
         <dl className="space-y-1.5">
           {BINDABLE_ACTIONS.map((action) => (
-            <div key={action.id} className="rounded-lg bg-white/[0.03] px-4 py-3">
+            <div key={action.id} className="rounded-lg bg-tint/[0.03] px-4 py-3">
               <dt className="text-sm text-txt-primary">{t(`keybinds.action.${action.id}`)}</dt>
               <dd className="text-xs text-txt-tertiary mt-1">
                 {portal.shortcuts[action.id]
@@ -352,16 +352,16 @@ export function KeybindsPanel() {
       <h2 className="text-lg font-semibold text-txt-primary mb-6">{t('keybinds.title')}</h2>
       {/* macOS Accessibility Warning */}
       {isElectronMac() && accessibilityTrusted === false && (
-        <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3.5">
-          <div className="text-sm text-amber-200 font-medium">{t('keybinds.accessibility.title')}</div>
-          <div className="text-xs text-amber-200/70 mt-1">
+        <div className="rounded-lg bg-accent-amber/10 border border-accent-amber/20 p-3.5">
+          <div className="text-sm text-txt-warning font-medium">{t('keybinds.accessibility.title')}</div>
+          <div className="text-xs text-txt-warning/80 mt-1">
             {t('keybinds.accessibility.description')}
           </div>
           <button
             onClick={() => {
               getElectronAPI()?.checkAccessibility().then(setAccessibilityTrusted);
             }}
-            className="mt-2 text-xs px-3 py-1.5 rounded bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 transition-colors"
+            className="mt-2 text-xs px-3 py-1.5 touch:min-h-10 rounded bg-accent-amber/20 text-txt-warning hover:bg-accent-amber/30 transition-colors"
           >
             {t('keybinds.accessibility.grant')}
           </button>
@@ -370,13 +370,13 @@ export function KeybindsPanel() {
 
       {/* Linux hook error warning */}
       {isElectron() && hookError && (
-        <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3.5">
-          <div className="text-sm text-amber-200 font-medium">{t('keybinds.hookError.title')}</div>
-          <div className="text-xs text-amber-200/70 mt-1">
+        <div className="rounded-lg bg-accent-amber/10 border border-accent-amber/20 p-3.5">
+          <div className="text-sm text-txt-warning font-medium">{t('keybinds.hookError.title')}</div>
+          <div className="text-xs text-txt-warning/80 mt-1">
             <Trans
               t={t}
               i18nKey="keybinds.hookError.description"
-              components={{ code: <code className="bg-black/20 px-1 rounded" /> }}
+              components={{ code: <code className="bg-well/20 px-1 rounded" /> }}
             />
           </div>
         </div>
@@ -416,7 +416,7 @@ export function KeybindsPanel() {
 
       {/* Conflict dialog */}
       {conflict && (
-        <div className="rounded-lg bg-surface-elevated border border-white/[0.06] p-3.5">
+        <div className="rounded-lg bg-surface-elevated border border-tint/[0.06] p-3.5">
           <div className="text-sm text-txt-primary">
             <Trans
               t={t}
@@ -431,13 +431,13 @@ export function KeybindsPanel() {
           <div className="flex gap-2 mt-2.5">
             <button
               onClick={confirmConflict}
-              className="text-xs px-3 py-1.5 rounded bg-accent-mint/20 text-accent-mint hover:bg-accent-mint/30 transition-colors"
+              className="text-xs px-3 py-1.5 touch:min-h-10 rounded bg-accent-mint/20 text-accent-mint hover:bg-accent-mint/30 transition-colors"
             >
               {t('keybinds.conflict.overwrite')}
             </button>
             <button
               onClick={cancelConflict}
-              className="text-xs px-3 py-1.5 rounded bg-white/[0.06] text-txt-secondary hover:bg-white/[0.1] transition-colors"
+              className="text-xs px-3 py-1.5 touch:min-h-10 rounded bg-tint/[0.06] text-txt-secondary hover:bg-tint/[0.1] transition-colors"
             >
               {t('common:actions.cancel')}
             </button>

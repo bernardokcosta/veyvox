@@ -71,6 +71,7 @@ public final class VeyvoxActivity extends Activity {
     private boolean restartWhenVisible;
     private float fontScale;
     private int densityDpi;
+    private boolean systemDark;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -81,9 +82,9 @@ public final class VeyvoxActivity extends Activity {
         picker = new InstancePicker(this);
         filePicker = new AndroidFilePicker(this);
         screenShare = new AndroidScreenShare(this);
-        host = new AndroidHost(this, () -> mediaDialogOpen);
+        host = new AndroidHost(this, () -> mediaDialogOpen, this::pageTheme);
         content = new FrameLayout(this);
-        content.setBackgroundColor(getColor(R.color.shell_background));
+        systemDark = ShellTheme.systemDark(this);
         setContentView(content);
         origin = ServerAddress.parse(getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString(SERVER, null));
         // Android hands a recreated Activity its old intent again.
@@ -127,6 +128,7 @@ public final class VeyvoxActivity extends Activity {
     private void showPicker() {
         clearWeb();
         connectionFailed = false;
+        ShellTheme.apply(this, content, ShellTheme.systemDark(this));
         replaceContent(picker.address(origin, this::chooseServer,
             origin == null ? null : () -> showWeb(null)));
     }
@@ -178,8 +180,11 @@ public final class VeyvoxActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setUserAgentString(settings.getUserAgentString() + " VeyvoxAndroid/1");
-        view.setBackgroundColor(getColor(R.color.shell_background));
+        // Before the page paints, and behind it: the theme it used last time.
+        view.setBackgroundColor(ShellTheme.apply(this, content, ShellTheme.pageDark(this)));
         view.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
+        // With a keyboard attached, Android would shade the whole page as focused.
+        view.setDefaultFocusHighlightEnabled(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(view, false);
 
         ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -211,6 +216,13 @@ public final class VeyvoxActivity extends Activity {
         else restartWhenVisible = true;
     }
 
+    /** The page picked its theme: match the bars around it, now and on the next start. */
+    private void pageTheme(boolean dark) {
+        ShellTheme.savePage(this, dark);
+        int background = ShellTheme.apply(this, content, dark);
+        if (web != null) web.setBackgroundColor(background);
+    }
+
     private void replaceContent(View view) {
         content.removeAllViews();
         content.addView(view, new FrameLayout.LayoutParams(
@@ -220,6 +232,7 @@ public final class VeyvoxActivity extends Activity {
     private void showError(int description) {
         clearWeb();
         connectionFailed = true;
+        ShellTheme.apply(this, content, ShellTheme.systemDark(this));
         replaceContent(picker.error(description, () -> showWeb(null), this::showPicker));
     }
 
@@ -631,7 +644,12 @@ public final class VeyvoxActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration changed) {
         super.onConfigurationChanged(changed);
-        if (changed.fontScale == fontScale && changed.densityDpi == densityDpi) return;
+        boolean themeChanged = ShellTheme.systemDark(this) != systemDark;
+        systemDark = ShellTheme.systemDark(this);
+        if (themeChanged) host.systemThemeChanged();
+        // The page repaints itself; the server picker and error screens are rebuilt.
+        boolean restyle = themeChanged && web == null;
+        if (!restyle && changed.fontScale == fontScale && changed.densityDpi == densityDpi) return;
         // Not during a call, which recreating the Activity would end.
         if (host.inCall()) return;
         fontScale = changed.fontScale;

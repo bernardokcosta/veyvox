@@ -160,7 +160,7 @@ function VideoTrackRow({ track }: { track: VideoTrackStat }) {
   );
 }
 
-const RECORDER_BUTTON = 'px-2 py-1 rounded text-[12px] font-medium bg-surface-base text-txt-secondary hover:bg-interactive-hover hover:text-txt-primary transition-colors';
+const RECORDER_BUTTON = 'px-2 py-1 touch:min-h-10 rounded text-[12px] font-medium bg-surface-base text-txt-secondary hover:bg-interactive-hover hover:text-txt-primary transition-colors';
 
 /** Records what the panel shows while a game is played with the panel closed. */
 function StreamRecorder({ inCall }: { inCall: boolean }) {

@@ -142,14 +142,14 @@ export function ChannelTopicEditor({ topic, canEdit, onSave }: ChannelTopicEdito
             type="button"
             onClick={discard}
             disabled={isSaving}
-            className="px-2.5 py-1.5 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
+            className="px-2.5 py-1.5 touch:min-h-10 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
           >
             {t('spaces:channel.settings.topic.reset')}
           </button>
           <button
             type="submit"
             disabled={isSaving || tooLong}
-            className="px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded transition-colors disabled:opacity-50"
+            className="px-3 py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded transition-colors disabled:opacity-50"
           >
             {isSaving ? t('common:states.saving') : t('common:actions.save')}
           </button>

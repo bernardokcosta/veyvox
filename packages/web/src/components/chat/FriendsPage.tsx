@@ -110,6 +110,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
 }
 
 function FriendsContent({ mobile, revision }: FriendsPageProps & { revision: number }) {
+  const compact = useUIStore((s) => s.compactLayout);
   const { t } = useTranslation(['social', 'common']);
   const [activeTab, setActiveTab] = useState<Tab>('online');
   const [pendingUnfriend, setPendingUnfriend] = useState<{ friend: Friend; name: string } | null>(null);
@@ -322,11 +323,11 @@ function FriendsContent({ mobile, revision }: FriendsPageProps & { revision: num
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-surface-chat h-full">
+    <div className="flex-1 flex flex-col bg-surface-chat h-full min-w-0">
       {/* Header */}
       {mobile ? (
         <div className="h-12 px-3 flex items-center gap-2 border-b border-border-soft flex-shrink-0 z-10 bg-surface-base">
-          <button onClick={goBackMobile} className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary">
+          <button onClick={goBackMobile} className="w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center text-txt-secondary hover:text-txt-primary">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
@@ -334,15 +335,15 @@ function FriendsContent({ mobile, revision }: FriendsPageProps & { revision: num
           <span className="font-semibold text-sm text-txt-primary">{t('common:labels.friends')}</span>
         </div>
       ) : (
-        <div className="h-12 px-4 flex items-center border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
-          <div className="flex items-center gap-2 mr-4">
+        <div className="h-12 px-4 flex items-center border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat min-w-0">
+          <div className={`${compact ? 'hidden' : 'flex'} items-center gap-2 mr-4 flex-shrink-0`}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
               <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
             </svg>
             <span className="font-bold text-txt-primary">{t('common:labels.friends')}</span>
           </div>
-          <div className="w-[1px] h-6 bg-surface-elevated mx-2" />
-          <div className="flex items-center gap-4 ml-2">
+          <div className={`${compact ? 'hidden' : 'block'} w-[1px] h-6 bg-surface-elevated mx-2 flex-shrink-0`} />
+          <div className={`flex items-center ${compact ? 'gap-1' : 'gap-4 ml-2'} min-w-0 overflow-x-auto no-scrollbar`}>
             <TabButton active={activeTab === 'online'} onClick={() => setActiveTab('online')}>{t('common:states.online')}</TabButton>
             <TabButton active={activeTab === 'all'} onClick={() => setActiveTab('all')}>{t('social:tabs.all')}</TabButton>
             <TabButton active={activeTab === 'pending'} onClick={() => setActiveTab('pending')}>
@@ -355,14 +356,14 @@ function FriendsContent({ mobile, revision }: FriendsPageProps & { revision: num
             </TabButton>
             <button
               onClick={() => setActiveTab('add')}
-              className={`px-2 py-0.5 rounded text-[14px] font-medium transition-all ${
-                activeTab === 'add' ? 'text-status-online bg-transparent' : 'bg-status-online text-[#13131a] hover:bg-status-online/90'
+              className={`px-2 py-0.5 touch:min-h-10 flex-shrink-0 whitespace-nowrap rounded text-[14px] font-medium transition-all ${
+                activeTab === 'add' ? 'text-status-online bg-transparent' : 'bg-status-online text-on-accent hover:bg-status-online/90'
               }`}
             >
               {t('social:tabs.add')}
             </button>
           </div>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto pl-2 flex flex-shrink-0 items-center gap-1">
             <MemberListToggleButton />
           </div>
         </div>
@@ -375,7 +376,7 @@ function FriendsContent({ mobile, revision }: FriendsPageProps & { revision: num
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 py-2.5 text-sm font-medium text-center border-b-2 transition-colors ${
+              className={`flex-1 py-2.5 touch:min-h-10 text-sm font-medium text-center border-b-2 transition-colors ${
                 activeTab === tab
                   ? 'border-accent-primary text-txt-primary'
                   : 'border-transparent text-txt-secondary hover:text-txt-primary'
@@ -568,7 +569,7 @@ function AddFriendTab({
             <button
               onClick={handleDirectAdd}
               disabled={directAddLoading}
-              className="px-3 py-1.5 rounded-md bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-50 flex-shrink-0"
+              className="px-3 py-1.5 touch:min-h-10 rounded-md bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-50 flex-shrink-0"
             >
               {directAddLoading ? t('social:request.sending') : t('social:add.sendRequest')}
             </button>
@@ -732,7 +733,7 @@ function UserDiscoverCard({
         )}
         <div
           className="absolute bottom-0 inset-x-0 h-12"
-          style={{ background: 'linear-gradient(to top, rgba(20,20,26,0.9), transparent)' }}
+          style={{ background: 'linear-gradient(to top, rgb(var(--bg-channel) / 0.9), transparent)' }}
         />
       </div>
 
@@ -797,7 +798,7 @@ function UserDiscoverCard({
           <button
             onClick={handleSendRequest}
             disabled={actionLoading}
-            className="w-full py-1.5 bg-accent-primary hover:bg-accent-primary-hover text-white text-[13px] font-medium rounded transition-colors disabled:opacity-50"
+            className="w-full py-1.5 touch:min-h-10 bg-accent-primary hover:bg-accent-primary-hover text-white text-[13px] font-medium rounded transition-colors disabled:opacity-50"
           >
             {actionLoading ? t('social:request.sending') : t('social:request.send')}
           </button>
@@ -806,7 +807,7 @@ function UserDiscoverCard({
           <button
             onClick={handleCancelRequest}
             disabled={actionLoading || !user.requestId}
-            className="w-full py-1.5 bg-accent-amber/15 hover:bg-accent-amber/25 text-accent-amber text-[13px] font-medium rounded transition-colors disabled:opacity-50"
+            className="w-full py-1.5 touch:min-h-10 bg-accent-amber/15 hover:bg-accent-amber/25 text-accent-amber text-[13px] font-medium rounded transition-colors disabled:opacity-50"
           >
             {actionLoading ? t('social:request.cancelling') : t('social:request.pending')}
           </button>
@@ -816,14 +817,14 @@ function UserDiscoverCard({
             <button
               onClick={handleAccept}
               disabled={actionLoading}
-              className="flex-1 py-1.5 bg-status-online/20 hover:bg-status-online/30 text-status-online text-[13px] font-medium rounded transition-colors disabled:opacity-50"
+              className="flex-1 py-1.5 touch:min-h-10 bg-status-online/20 hover:bg-status-online/30 text-status-online text-[13px] font-medium rounded transition-colors disabled:opacity-50"
             >
               {t('common:actions.accept')}
             </button>
             <button
               onClick={handleDecline}
               disabled={actionLoading}
-              className="flex-1 py-1.5 bg-accent-rose/15 hover:bg-accent-rose/25 text-accent-rose text-[13px] font-medium rounded transition-colors disabled:opacity-50"
+              className="flex-1 py-1.5 touch:min-h-10 bg-accent-rose/15 hover:bg-accent-rose/25 text-accent-rose text-[13px] font-medium rounded transition-colors disabled:opacity-50"
             >
               {t('common:actions.decline')}
             </button>
@@ -832,7 +833,7 @@ function UserDiscoverCard({
         {user.relationship === 'friends' && (
           <button
             onClick={handleMessage}
-            className="w-full py-1.5 bg-accent-mint/15 hover:bg-accent-mint/25 text-accent-mint text-[13px] font-medium rounded transition-colors"
+            className="w-full py-1.5 touch:min-h-10 bg-accent-mint/15 hover:bg-accent-mint/25 text-accent-mint text-[13px] font-medium rounded transition-colors"
           >
             {t('social:friend.message')}
           </button>
@@ -848,8 +849,8 @@ function TabButton({ children, active, onClick }: { children: React.ReactNode, a
   return (
     <button
       onClick={onClick}
-      className={`px-2 py-0.5 rounded-[4px] text-[16px] font-medium transition-colors ${
-        active ? 'bg-interactive-selected text-white' : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-secondary'
+      className={`px-2 py-0.5 touch:min-h-10 flex-shrink-0 whitespace-nowrap rounded-[4px] text-[16px] font-medium transition-colors ${
+        active ? 'bg-interactive-selected text-txt-primary' : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-secondary'
       }`}
     >
       {children}
@@ -899,7 +900,7 @@ function FriendItem({ friend, onRemove, onDm }: { friend: Friend, onRemove: () =
       <div className="flex items-center gap-2 opacity-60 group-hover:opacity-100 transition-opacity pr-2">
         <button
           onClick={(e) => { e.stopPropagation(); onDm(); }}
-          className="w-9 h-9 flex items-center justify-center bg-surface-base rounded-full text-txt-tertiary hover:text-txt-primary transition-colors"
+          className="w-9 h-9 touch:w-10 touch:h-10 flex items-center justify-center bg-surface-base rounded-full text-txt-tertiary hover:text-txt-primary transition-colors"
           title={t('social:friend.message')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -908,7 +909,7 @@ function FriendItem({ friend, onRemove, onDm }: { friend: Friend, onRemove: () =
         </button>
         <button
           onClick={(e) => { e.stopPropagation(); onRemove(); }}
-          className="w-9 h-9 flex items-center justify-center bg-surface-base rounded-full text-txt-tertiary hover:text-txt-danger transition-colors"
+          className="w-9 h-9 touch:w-10 touch:h-10 flex items-center justify-center bg-surface-base rounded-full text-txt-tertiary hover:text-txt-danger transition-colors"
           title={t('social:friend.remove')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -954,7 +955,7 @@ function RequestItem({ request, type, onAccept, onDecline, onCancel }: {
           <>
             <button
               onClick={() => onAccept?.()}
-              className="p-2 bg-surface-base rounded-full text-status-online hover:bg-status-online hover:text-white transition-all"
+              className="p-2 touch:p-2.5 bg-surface-base rounded-full text-status-online hover:bg-status-online hover:text-white transition-all"
               title={t('common:actions.accept')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -963,7 +964,7 @@ function RequestItem({ request, type, onAccept, onDecline, onCancel }: {
             </button>
             <button
               onClick={() => onDecline?.()}
-              className="p-2 bg-surface-base rounded-full text-txt-danger hover:bg-accent-rose hover:text-white transition-all"
+              className="p-2 touch:p-2.5 bg-surface-base rounded-full text-txt-danger hover:bg-accent-rose hover:text-white transition-all"
               title={t('common:actions.decline')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -974,7 +975,7 @@ function RequestItem({ request, type, onAccept, onDecline, onCancel }: {
         ) : (
           <button
             onClick={() => onCancel?.()}
-            className="p-2 bg-surface-base rounded-full text-txt-tertiary hover:text-txt-danger transition-all"
+            className="p-2 touch:p-2.5 bg-surface-base rounded-full text-txt-tertiary hover:text-txt-danger transition-all"
             title={t('social:request.cancel')}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">

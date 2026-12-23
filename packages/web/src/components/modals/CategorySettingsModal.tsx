@@ -108,7 +108,7 @@ function OverviewTab({
           <label className="block text-xs font-bold text-accent-rose uppercase mb-2">{t('common:labels.dangerZone')}</label>
           <button
             onClick={onDeleteCategory}
-            className="w-full px-3 py-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-accent-rose text-sm font-medium hover:bg-accent-rose/20 transition-colors"
+            className="w-full px-3 py-2 touch:min-h-10 bg-accent-rose/10 border border-accent-rose/30 rounded text-accent-rose text-sm font-medium hover:bg-accent-rose/20 transition-colors"
           >
             {t('spaces:category.settings.deleteButton')}
           </button>
@@ -206,7 +206,7 @@ function CategorySettingsContent({ revision }: { revision: number }) {
   const showTabs = canManageRoles;
 
   const tabClass = (target: typeof tab) =>
-    `w-full text-left px-2.5 py-1.5 rounded text-sm transition-colors ${
+    `w-full text-left px-2.5 py-1.5 touch:min-h-11 rounded text-sm transition-colors ${
       tab === target ? 'bg-interactive-selected text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover'
     }`;
 

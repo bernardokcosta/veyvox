@@ -68,7 +68,7 @@ function WatcherAvatar({ participant, touch, selected, onSelect }: WatcherAvatar
           // Sized to the avatar and laid out as flex: as an inline box the
           // avatar sits on the text baseline, the button grows taller than
           // wide and its ring turns into an oval.
-          className={`flex flex-shrink-0 w-8 h-8 p-0 rounded-full transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+          className={`flex flex-shrink-0 w-8 h-8 touch:w-10 touch:h-10 p-0 rounded-full transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
             selected ? 'ring-2 ring-accent-primary' : ''
           }`}
         >
@@ -187,7 +187,7 @@ export function StreamWatchersBadge({ sharerIdentity, interactive }: StreamWatch
         aria-controls={open ? popoverId : undefined}
         title={t('stream.watchersLabel', { count })}
         tabIndex={interactive ? undefined : -1}
-        className={`${interactive ? 'pointer-events-auto' : 'pointer-events-none'} flex-shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 hover:bg-black/80 text-[11px] font-bold tabular-nums text-white/80 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary`}
+        className={`${interactive ? 'pointer-events-auto' : 'pointer-events-none'} flex-shrink-0 flex items-center gap-1 px-1.5 py-0.5 touch:min-h-10 rounded bg-black/60 hover:bg-black/80 text-[11px] font-bold tabular-nums text-white/80 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary`}
       >
         <EyeIcon size={12} />
         {count}

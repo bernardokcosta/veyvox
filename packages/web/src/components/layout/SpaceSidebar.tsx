@@ -80,13 +80,13 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
   const backgroundStyle = useMemo((): React.CSSProperties | undefined => {
     if (type === 'action') {
       return {
-        background: isHovered ? 'rgba(134, 239, 172, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+        background: isHovered ? 'rgb(var(--accent-mint) / 0.12)' : 'rgb(var(--tint) / calc(0.04 * var(--tint-strength)))',
       };
     }
 
     if (type === 'dm') {
       const lit = active || isHovered;
-      return { background: lit ? 'rgb(var(--accent-primary))' : 'rgb(var(--interactive-muted))' };
+      return { background: lit ? 'rgb(var(--accent-primary))' : 'rgb(var(--home-idle))' };
     }
 
     // Space type — if it has a custom icon image, no gradient needed
@@ -173,7 +173,7 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
       {(type === 'space' || type === 'dm') && (
         <div className="absolute -left-0 w-2 h-10 flex items-center">
           <div
-            className={`bg-white rounded-r-full transition-all duration-200 origin-left ${getPillHeight()} w-1`}
+            className={`bg-txt-primary rounded-r-full transition-all duration-200 origin-left ${getPillHeight()} w-1`}
           />
         </div>
       )}
@@ -237,7 +237,7 @@ function FolderIcon({ spaces, color, isActive, isHovered }: { spaces: SpaceWithM
           </div>
         ))}
         {display.length < 4 && Array.from({ length: 4 - display.length }).map((_, i) => (
-          <div key={`empty-${i}`} className="w-[13px] h-[13px] rounded-[3px] bg-white/[0.04]" />
+          <div key={`empty-${i}`} className="w-[13px] h-[13px] rounded-[3px] bg-tint/[0.04]" />
         ))}
       </div>
       {remaining > 0 && (
@@ -430,7 +430,7 @@ function FolderFlyout({
 
             <SpaceHoverCard spaceId={space.id} title={space.name} voiceOnly anchorClassName="block">
               <button
-                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 mx-1 rounded-md transition-colors ${isActive ? 'bg-white/[0.10]' : 'hover:bg-white/[0.06]'}`}
+                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 touch:min-h-10 mx-1 rounded-md transition-colors ${isActive ? 'bg-tint/[0.10]' : 'hover:bg-tint/[0.06]'}`}
                 style={{ width: 'calc(100% - 8px)' }}
                 draggable
                 onDragStart={(e) => onDragStart(e, space.id)}
@@ -467,7 +467,7 @@ function FolderFlyout({
 
                 {/* Unread dot */}
                 {hasUnread && (
-                  <div className="w-2 h-2 rounded-full bg-white flex-shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-txt-primary flex-shrink-0" />
                 )}
               </button>
             </SpaceHoverCard>
@@ -564,7 +564,7 @@ function FolderSlot({
 
       {/* Pill indicator */}
       <div className="absolute -left-0 w-2 h-10 flex items-center">
-        <div className={`bg-white rounded-r-full transition-all duration-200 origin-left ${getPillHeight()} w-1`} />
+        <div className={`bg-txt-primary rounded-r-full transition-all duration-200 origin-left ${getPillHeight()} w-1`} />
       </div>
 
       {isFlyoutOpen ? (
@@ -1036,7 +1036,7 @@ export function SpaceSidebar() {
 
       <SidebarDms />
 
-      <div className="w-8 h-[2px] bg-white/[0.06] rounded-full mb-1.5 shrink-0" />
+      <div className="w-8 h-[2px] bg-tint/[0.06] rounded-full mb-1.5 shrink-0" />
 
       {/* Unified space list (ordered by user layout) */}
       {resolvedLayout.map((item) => {
@@ -1107,14 +1107,14 @@ export function SpaceSidebar() {
                       <p className="text-[11px] text-txt-tertiary mb-1.5">{t('spaces:sidebar.folder.color')}</p>
                       <div className="flex gap-1.5">
                         <button
-                          className={`w-5 h-5 rounded-full border-2 ${!folderRef.color ? 'border-white/40' : 'border-transparent'} bg-white/10`}
+                          className={`w-5 h-5 touch:w-8 touch:h-8 rounded-full border-2 ${!folderRef.color ? 'border-tint/40' : 'border-transparent'} bg-tint/10`}
                           onClick={() => { handleFolderColorChange(folderRef.id, null); useContextMenuStore.getState().close(); }}
                           title={t('common:states.default')}
                         />
                         {FOLDER_COLORS.map((c) => (
                           <button
                             key={c.name}
-                            className={`w-5 h-5 rounded-full border-2 ${folderRef.color === c.value ? 'border-white/40' : 'border-transparent'}`}
+                            className={`w-5 h-5 touch:w-8 touch:h-8 rounded-full border-2 ${folderRef.color === c.value ? 'border-tint/40' : 'border-transparent'}`}
                             style={{ background: c.value }}
                             onClick={() => { handleFolderColorChange(folderRef.id, c.value); useContextMenuStore.getState().close(); }}
                             title={t(c.labelKey)}
@@ -1155,7 +1155,7 @@ export function SpaceSidebar() {
         );
       })}
 
-      <div className="w-8 h-[2px] bg-white/[0.06] rounded-full mb-1.5 shrink-0" />
+      <div className="w-8 h-[2px] bg-tint/[0.06] rounded-full mb-1.5 shrink-0" />
 
       {canCreateSpace && (
         <SidebarItem

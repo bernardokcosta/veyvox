@@ -1,13 +1,14 @@
 import React, { createContext, useContext } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Highlight, themes } from 'prism-react-renderer';
+import { Highlight, themes, type PrismTheme } from 'prism-react-renderer';
 import type { Components } from 'react-markdown';
 import { MassMentionBadge } from './MassMentionBadge';
 import { MentionBadge } from './MentionBadge';
 import { remarkEmojiShortcodes } from '../../utils/remarkEmojiShortcodes';
 import { useEmojiShortcodeNames } from '../../utils/emojiShortcodes';
 import { splitMentions } from '../../utils/mentionTokens';
+import { useTheme, type Theme } from '../../stores/themeStore';
 
 // ─── Remark Plugin: Tag Bare Fenced Blocks ─────────────────────────────────
 // react-markdown v9 removed the `inline` prop from <code>. Fenced blocks
@@ -69,15 +70,22 @@ function urlTransform(url: string): string {
 }
 
 // ─── Custom Theme (Aether Drift) ──────────────────────────────────────────
-// Based on One Dark, tuned to match Aether Drift's elevated surface aesthetic.
+// Based on One Dark and One Light, tuned to match Aether Drift's elevated surface aesthetic.
 
-const aetherTheme = {
-  ...themes.oneDark,
-  plain: {
-    ...themes.oneDark.plain,
-    backgroundColor: 'rgb(var(--bg-elevated))',
-    color: 'rgb(var(--text-message))',
-  },
+function aetherTheme(base: PrismTheme): PrismTheme {
+  return {
+    ...base,
+    plain: {
+      ...base.plain,
+      backgroundColor: 'rgb(var(--bg-elevated))',
+      color: 'rgb(var(--text-message))',
+    },
+  };
+}
+
+const CODE_THEMES: Record<Theme, PrismTheme> = {
+  dark: aetherTheme(themes.oneDark),
+  light: aetherTheme(themes.oneLight),
 };
 
 // ─── Markdown Component Overrides ──────────────────────────────────────────
@@ -85,20 +93,21 @@ const aetherTheme = {
 const REMARK_PLUGINS = [remarkGfm, remarkDefaultCodeLang, remarkEmojiShortcodes];
 
 function CodeBlock({ language, code }: { language: string; code: string }) {
+  const theme = useTheme();
   // 'text' means a bare fenced block with no language — render without highlighting
   if (language === 'text') {
     return (
-      <pre className="mt-1 p-3 bg-surface-elevated border border-white/[0.06] rounded text-[0.875rem] leading-[1.125rem] font-mono overflow-x-auto whitespace-pre">
+      <pre className="mt-1 p-3 bg-surface-elevated border border-tint/[0.06] rounded text-[0.875rem] leading-[1.125rem] font-mono overflow-x-auto whitespace-pre">
         <code>{code}</code>
       </pre>
     );
   }
 
   return (
-    <Highlight theme={aetherTheme} code={code} language={language}>
+    <Highlight theme={CODE_THEMES[theme]} code={code} language={language}>
       {({ style, tokens, getLineProps, getTokenProps }) => (
         <pre
-          className="mt-1 rounded border border-white/[0.06] text-[0.875rem] leading-[1.125rem] font-mono overflow-x-auto"
+          className="mt-1 rounded border border-tint/[0.06] text-[0.875rem] leading-[1.125rem] font-mono overflow-x-auto"
           style={{ ...style, padding: '0.625rem 0.75rem', margin: 0 }}
         >
           {tokens.map((line, i) => {
@@ -180,7 +189,7 @@ function buildComponents(): Components {
       // Inline code
       return (
         <code
-          className="px-[6px] py-px bg-[#111115] border border-border-soft rounded text-[13.5px] font-mono text-accent-lavender"
+          className="px-[6px] py-px bg-surface-input border border-border-soft rounded text-[13.5px] font-mono text-accent-lavender"
           {...rest}
         >
           {children}
@@ -198,15 +207,15 @@ function buildComponents(): Components {
 
     // Blockquotes
     blockquote: ({ children }) => (
-      <blockquote className="pl-3 border-l-[3px] border-interactive-muted my-0.5">
+      <blockquote className="pl-3 border-l-[3px] border-interactive-muted my-0.5 whitespace-normal [&>span]:whitespace-pre-wrap">
         {children}
       </blockquote>
     ),
 
     // Lists
-    ul: ({ children }) => <ul className="list-disc pl-6 my-0.5 space-y-0.5">{children}</ul>,
-    ol: ({ children }) => <ol className="list-decimal pl-6 my-0.5 space-y-0.5">{children}</ol>,
-    li: ({ children }) => <li>{children}</li>,
+    ul: ({ children }) => <ul className="list-disc pl-6 my-0.5 space-y-0.5 whitespace-normal">{children}</ul>,
+    ol: ({ children }) => <ol className="list-decimal pl-6 my-0.5 space-y-0.5 whitespace-normal">{children}</ol>,
+    li: ({ children }) => <li className="[&>span]:whitespace-pre-wrap">{children}</li>,
 
     // Headings — Discord renders these with slightly larger/bolder text
     h1: ({ children }) => <div className="text-[1.5rem] font-bold text-txt-primary mt-2 mb-1">{children}</div>,
@@ -238,7 +247,7 @@ function buildComponents(): Components {
     ),
     thead: ({ children }) => <thead className="border-b border-border-soft">{children}</thead>,
     tbody: ({ children }) => <tbody>{children}</tbody>,
-    tr: ({ children }) => <tr className="border-b border-white/[0.06]">{children}</tr>,
+    tr: ({ children }) => <tr className="border-b border-tint/[0.06]">{children}</tr>,
     th: ({ children }) => <th className="px-3 py-1.5 text-left text-txt-primary font-semibold">{children}</th>,
     td: ({ children }) => <td className="px-3 py-1.5">{children}</td>,
   };

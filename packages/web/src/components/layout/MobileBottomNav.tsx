@@ -102,7 +102,7 @@ export function MobileBottomNav() {
         <button
           key={tab.id}
           onClick={() => handleTab(tab.id)}
-          className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-2 relative transition-colors ${
+          className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-2 touch:min-h-10 relative transition-colors ${
             mobileScreen === tab.id ? 'text-accent-primary' : 'text-txt-secondary'
           }`}
         >

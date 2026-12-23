@@ -43,6 +43,7 @@ import { webhookCardText } from '@veyvox/shared/src/webhookCards';
 import { useMessageBookmark } from '../../hooks/useBookmarks';
 import { BookmarkIcon } from '../ui/BookmarkIcon';
 import { memberNameColor, rosterMember } from '../../utils/memberGroups';
+import { useReadableColor } from '../../utils/readableColor';
 import { useToday } from '../../hooks/useToday';
 import { isEditableTarget } from '../../utils/editableTarget';
 import { describeContentImage, MessageImagePreviewContext, type MessageImage } from './messageImagePreview';
@@ -130,7 +131,7 @@ function PendingFailureRow({ pending, channelKey }: { pending: PendingBubble; ch
               await useTransferStore.getState().resumeUpload(tid);
             }
           }}
-          className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 transition-colors"
+          className="px-2 py-0.5 touch:min-h-10 rounded-md text-[11.5px] font-medium text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 transition-colors"
         >
           {t('common:actions.retry')}
         </button>
@@ -155,7 +156,7 @@ function PendingFailureRow({ pending, channelKey }: { pending: PendingBubble; ch
             usePendingMessageStore.getState().removeByClientId(channelKey, pending.clientId);
           }
         }}
-        className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-txt-secondary bg-surface-channel/50 hover:bg-accent-rose/15 hover:text-accent-rose transition-colors"
+        className="px-2 py-0.5 touch:min-h-10 rounded-md text-[11.5px] font-medium text-txt-secondary bg-surface-channel/50 hover:bg-accent-rose/15 hover:text-accent-rose transition-colors"
       >
         {t('chat:message.upload.discard')}
       </button>
@@ -221,7 +222,7 @@ function getImageEmbedSourceUrl(content: string | null, embeds: Embed[]): string
 }
 
 /** A name with no colour of its own. */
-const DEFAULT_NAME_COLOR = '#d8d8de';
+const DEFAULT_NAME_COLOR = 'rgb(var(--text-message))';
 
 /**
  * What the open space's roster gives a message's author: the nickname and the
@@ -235,7 +236,8 @@ function useRosterIdentity(userId: string | null): { nickname: string | null; co
     const space = s.spaces.find((row) => row.id === s.currentSpaceId);
     return memberNameColor(rosterMember(s.members, userId) ?? { userId, roles: [] }, space) ?? DEFAULT_NAME_COLOR;
   });
-  return { nickname, color };
+  const readable = useReadableColor();
+  return { nickname, color: readable(color) };
 }
 
 export const Message = React.memo(function Message({ message, isFirstInGroup, previousMessageId }: MessageProps) {
@@ -619,7 +621,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
       className={`group relative flex gap-4 px-5 py-[3px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-primary/60 ${isFirstInGroup || message.replyTo ? 'mt-[1.0625rem]' : ''} ${
         isMentioned
           ? 'bg-accent-amber/10 border-l-2 border-l-accent-amber hover:bg-accent-amber/15'
-          : 'hover:bg-[rgba(255,255,255,0.025)]'
+          : 'hover:bg-tint/[0.025]'
       }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
@@ -673,7 +675,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
               <Avatar src={replyIdentity.avatar} name={replyDisplayName} size={16} user={replyIdentity} />
               <PersonName
                 name={replyDisplayName}
-                className="text-[14px] font-bold text-txt-primary"
+                className="text-[14px] font-bold text-txt-primary whitespace-nowrap flex-shrink-0"
                 style={{ color: replyAuthorInRoster.color }}
               />
               <span className="text-[14px] text-txt-message truncate max-w-[400px] group-hover/reply:text-txt-primary transition-colors">
@@ -698,7 +700,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
         })()}
 
         {(isFirstInGroup || message.replyTo) && (
-          <div className="flex items-baseline gap-2 mb-0.5">
+          <div className="flex items-baseline gap-2 mb-0.5 min-w-0">
             {webhookId ? (
               <>
                 <PersonName name={displayName} className="font-semibold text-[15px] leading-tight" style={{ color: authorInRoster.color }} />
@@ -721,7 +723,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
               </span>
             )}
             {displayIdentity.isBot && <BotBadge className="ml-1" />}
-            <span className="text-[11px] text-txt-tertiary leading-tight hover:cursor-default">
+            <span className="text-[11px] text-txt-tertiary leading-tight whitespace-nowrap flex-shrink-0 hover:cursor-default">
               {formatMessageTimestamp(t, fmt, message.createdAt)}
             </span>
           </div>
@@ -857,14 +859,14 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
 
       {/* Action buttons on hover */}
       {showInteractions && (isHovered || reactionPicker === 'button' || confirmingDelete) && !isEditing && (
-        <div className="absolute -top-[18px] right-4 flex items-center glass rounded-[10px] overflow-hidden z-10 h-8">
+        <div className="absolute -top-[18px] right-4 flex items-center glass rounded-[10px] overflow-hidden z-10 h-8 touch:h-11">
           {canAddReactions && (
-            <div className="flex items-center h-full border-r border-white/[0.06]">
+            <div className="flex items-center h-full border-r border-tint/[0.06]">
               {['👍', '❤️', '😂', '😮'].map(emoji => (
                 <button
                   key={emoji}
                   onClick={() => toggleReaction(emoji)}
-                  className="w-8 h-full flex items-center justify-center hover:bg-interactive-hover transition-colors text-[15px] leading-none"
+                  className="w-8 touch:w-10 h-full flex items-center justify-center hover:bg-interactive-hover transition-colors text-[15px] leading-none"
                 >
                   {emoji}
                 </button>
@@ -872,7 +874,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
               <button
                 ref={reactionPickerBtnRef}
                 onClick={() => setReactionPicker((v) => (v ? null : 'button'))}
-                className={`w-8 h-full flex items-center justify-center transition-colors hover:bg-interactive-hover ${
+                className={`w-8 touch:w-10 h-full flex items-center justify-center transition-colors hover:bg-interactive-hover ${
                   showReactionPicker ? 'text-accent-primary' : 'text-txt-tertiary hover:text-txt-secondary'
                 }`}
                 title={t('common:actions.addReaction')}
@@ -885,7 +887,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
           )}
           <button
             onClick={startReply}
-            className="w-8 h-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-all flex items-center justify-center"
+            className="w-8 touch:w-10 h-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-all flex items-center justify-center"
             title={t('common:actions.reply')}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -895,7 +897,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
           {canPin && (
             <button
               onClick={togglePin}
-              className={`w-8 h-full transition-all flex items-center justify-center ${
+              className={`w-8 touch:w-10 h-full transition-all flex items-center justify-center ${
                 isPinned ? 'text-accent-primary' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'
               }`}
               title={isPinned ? t('chat:menu.unpinMessage') : t('chat:menu.pinMessage')}
@@ -910,7 +912,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
             <button
               onClick={() => { void bookmark.toggle(); }}
               disabled={bookmark.busy}
-              className={`w-8 h-full transition-all flex items-center justify-center disabled:opacity-50 ${
+              className={`w-8 touch:w-10 h-full transition-all flex items-center justify-center disabled:opacity-50 ${
                 bookmark.bookmarked ? 'text-accent-primary' : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'
               }`}
               title={bookmark.bookmarked ? t('bookmarks:message.remove') : t('bookmarks:message.add')}
@@ -922,7 +924,7 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
           {canEdit && (
             <button
               onClick={startEditing}
-              className="w-8 h-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-all flex items-center justify-center"
+              className="w-8 touch:w-10 h-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-all flex items-center justify-center"
               title={t('common:actions.edit')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -940,9 +942,9 @@ export const Message = React.memo(function Message({ message, isFirstInGroup, pr
                   startDeleteConfirm();
                 }
               }}
-              className={`w-8 h-full transition-all duration-150 flex items-center justify-center relative ${
+              className={`w-8 touch:w-10 h-full transition-all duration-150 flex items-center justify-center relative ${
                 confirmingDelete
-                  ? 'bg-green-500/20 text-green-400'
+                  ? 'bg-accent-mint/20 text-txt-positive'
                   : 'text-txt-tertiary hover:text-txt-danger hover:bg-interactive-hover'
               }`}
               title={confirmingDelete ? t('chat:message.actions.confirmDelete') : t('common:actions.delete')}

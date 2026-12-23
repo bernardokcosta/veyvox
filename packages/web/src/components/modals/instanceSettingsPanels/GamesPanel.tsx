@@ -36,7 +36,7 @@ function GameIcon({ gameId, version, name, hasIcon }: { gameId: string; version:
       src={`/api/games/${encodeURIComponent(gameId)}/icon?v=${encodeURIComponent(version)}`}
       alt={name}
       onError={() => setFailed(true)}
-      className="w-10 h-10 rounded-lg object-cover bg-white/[0.04] flex-shrink-0"
+      className="w-10 h-10 rounded-lg object-cover bg-tint/[0.04] flex-shrink-0"
     />
   );
 }
@@ -296,7 +296,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
       {/* Add game card */}
       <form
         onSubmit={(e) => void handleReview(e)}
-        className="rounded-xl bg-white/[0.025] border border-white/[0.06] p-4 space-y-3"
+        className="rounded-xl bg-tint/[0.025] border border-tint/[0.06] p-4 space-y-3"
       >
         <div className="text-sm font-medium text-txt-primary">{t('admin:games.add.title')}</div>
 
@@ -323,7 +323,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
             <button
               type="submit"
               disabled={checking || installing || manifestUrl.trim().length === 0}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-50 shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 touch:min-h-10 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-50 shrink-0"
             >
               {(checking || installing) && <LoadingSpinner size={14} />}
               <span>{installing ? t('admin:games.add.installing') : t('admin:games.add.submit')}</span>
@@ -387,13 +387,13 @@ function GamesPanelContent({ revision }: { revision: number }) {
             <button
               type="button"
               onClick={() => void loadGames()}
-              className="px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] rounded-lg transition-colors"
+              className="px-3 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors"
             >
               {t('common:actions.tryAgain')}
             </button>
           </div>
         ) : games.length === 0 ? (
-          <div className="rounded-xl bg-white/[0.02] border border-white/[0.05] p-6 text-center space-y-1">
+          <div className="rounded-xl bg-tint/[0.02] border border-tint/[0.05] p-6 text-center space-y-1">
             <div className="text-sm font-medium text-txt-secondary">{t('admin:games.list.empty')}</div>
             <p className="text-xs text-txt-tertiary">{t('admin:games.list.emptyHint')}</p>
           </div>
@@ -405,7 +405,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
               return (
                 <div
                   key={game.id}
-                  className="rounded-xl bg-white/[0.025] border border-white/[0.06] p-4 space-y-3"
+                  className="rounded-xl bg-tint/[0.025] border border-tint/[0.06] p-4 space-y-3"
                 >
                   <div className="flex items-start gap-3">
                     <GameIcon gameId={game.id} version={game.version} name={game.name} hasIcon={game.hasIcon} />
@@ -416,7 +416,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
                           {formatVersionTag(game.version)}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${game.disabled ? 'bg-white/[0.06] text-txt-tertiary' : statusPillClasses(game.status)}`}
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${game.disabled ? 'bg-tint/[0.06] text-txt-tertiary' : statusPillClasses(game.status)}`}
                         >
                           {t(`admin:games.status.${game.disabled ? 'disabled' : game.status}`)}
                         </span>
@@ -447,7 +447,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
                         type="button"
                         onClick={() => void handleUpdate(game)}
                         disabled={isUpdating || removing}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 touch:min-h-10 rounded-lg text-xs font-medium text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] transition-colors disabled:opacity-50"
                       >
                         {isUpdating && <LoadingSpinner size={12} />}
                         <span>{isUpdating ? t('admin:games.actions.updating') : t('admin:games.actions.update')}</span>
@@ -456,7 +456,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
                         type="button"
                         onClick={() => setRemoveTarget(game)}
                         disabled={isUpdating || removing}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-txt-danger hover:bg-accent-rose/15 transition-colors disabled:opacity-50"
+                        className="px-2.5 py-1.5 touch:min-h-10 rounded-lg text-xs font-medium text-txt-danger hover:bg-accent-rose/15 transition-colors disabled:opacity-50"
                       >
                         {t('admin:games.actions.remove')}
                       </button>
@@ -480,14 +480,14 @@ function GamesPanelContent({ revision }: { revision: number }) {
                         type="button"
                         onClick={() => void handleUpdate(game, game.pendingUpdate?.permissions)}
                         disabled={isUpdating || removing}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-txt-primary bg-white/[0.06] hover:bg-white/[0.1] transition-colors disabled:opacity-50"
+                        className="px-2.5 py-1.5 touch:min-h-10 rounded-lg text-xs font-medium text-txt-primary bg-tint/[0.06] hover:bg-tint/[0.1] transition-colors disabled:opacity-50"
                       >
                         {t('admin:games.pending.approve')}
                       </button>
                     </div>
                   )}
 
-                  <div className="pt-2.5 border-t border-white/[0.05] space-y-2.5">
+                  <div className="pt-2.5 border-t border-tint/[0.05] space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-xs text-txt-secondary">{t('admin:games.toggles.enabled')}</span>
                       <Toggle
@@ -520,7 +520,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
                         type="button"
                         onClick={() => void handleRollback(game)}
                         disabled={isUpdating || removing}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-txt-secondary hover:text-txt-primary bg-white/[0.04] hover:bg-white/[0.08] transition-colors disabled:opacity-50"
+                        className="px-2.5 py-1.5 touch:min-h-10 rounded-lg text-xs font-medium text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] transition-colors disabled:opacity-50"
                       >
                         {t('admin:games.actions.rollback', { version: game.previousVersion })}
                       </button>

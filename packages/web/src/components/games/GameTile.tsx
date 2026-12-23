@@ -71,7 +71,7 @@ export function GameTile({ room, compact = false }: GameTileProps) {
   return (
     <div
       data-testid={`game-tile-${room.roomId}`}
-      className="relative h-full w-full overflow-hidden rounded-xl bg-surface-channel ring-1 ring-white/[0.07] hover:ring-accent-primary/40 transition-all duration-200 flex flex-col justify-between"
+      className="relative h-full w-full overflow-hidden rounded-xl bg-surface-channel ring-1 ring-tint/[0.07] hover:ring-accent-primary/40 transition-all duration-200 flex flex-col justify-between"
     >
       {/* Cover artwork with subtle scrim */}
       {!coverFailed ? (
@@ -155,7 +155,7 @@ export function GameTile({ room, compact = false }: GameTileProps) {
             <button
               type="button"
               onClick={handleReturn}
-              className="flex-1 min-h-8 px-3 py-1.5 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
+              className="flex-1 min-h-8 px-3 py-1.5 touch:min-h-10 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
               {t('voice:games.returnToGame')}
             </button>
@@ -163,7 +163,7 @@ export function GameTile({ room, compact = false }: GameTileProps) {
               type="button"
               onClick={handleLeave}
               aria-label={t('voice:games.leaveRoom')}
-              className="min-h-8 px-2.5 py-1.5 rounded-lg glass hover:bg-accent-rose/20 text-txt-secondary hover:text-txt-danger text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent-rose"
+              className="min-h-8 px-2.5 py-1.5 touch:min-h-10 rounded-lg glass hover:bg-accent-rose/20 text-txt-secondary hover:text-txt-danger text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent-rose"
             >
               {t('voice:games.leaveShort')}
             </button>
@@ -172,7 +172,7 @@ export function GameTile({ room, compact = false }: GameTileProps) {
           <button
             type="button"
             onClick={handleJoin}
-            className="w-full min-h-8 px-3 py-1.5 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
+            className="w-full min-h-8 px-3 py-1.5 touch:min-h-10 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
           >
             {t('voice:games.joinRoom')}
           </button>

@@ -156,8 +156,8 @@ function InviteCardContent({ payload, senderName, revision }: Props & { revision
   };
 
   return (
-    <div className={`my-1.5 max-w-md rounded-lg border border-white/[0.06] bg-surface-channel overflow-hidden ${isRevoked ? 'opacity-50' : ''}`}>
-      <div className="px-3 py-1 text-[11px] text-txt-tertiary border-b border-white/[0.06]">
+    <div className={`my-1.5 max-w-md rounded-lg border border-tint/[0.06] bg-surface-channel overflow-hidden ${isRevoked ? 'opacity-50' : ''}`}>
+      <div className="px-3 py-1 text-[11px] text-txt-tertiary border-b border-tint/[0.06]">
         {t('chat:invite.sentBy', { name: senderName })}
       </div>
       <div className="flex items-center gap-3 p-3">
@@ -193,7 +193,7 @@ function InviteCardContent({ payload, senderName, revision }: Props & { revision
           <button
             onClick={onJoin}
             disabled={joining}
-            className="px-4 py-1.5 rounded-md text-[13px] font-medium bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 flex-shrink-0"
+            className="px-4 py-1.5 touch:min-h-10 rounded-md text-[13px] font-medium bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 flex-shrink-0"
           >
             {asksToJoin
               ? (joining ? t('chat:invite.sendingRequest') : t('chat:invite.askToJoin'))

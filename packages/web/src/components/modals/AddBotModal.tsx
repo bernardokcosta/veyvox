@@ -141,7 +141,7 @@ function AddBotContent({ isOpen, onClose, spaceId, onAdded, revision }: AddBotMo
       <Modal isOpen={isOpen} onClose={onClose} title={t('settings.members.botInvite.permissionsTitle', { name })} mobileStyle="sheet">
         <div className="space-y-3">
           <div className="text-sm text-txt-secondary">{t('settings.members.botInvite.permissionsIntro')}</div>
-          <div className="max-h-72 overflow-y-auto rounded-lg bg-white/[0.02] p-3">
+          <div className="max-h-72 overflow-y-auto rounded-lg bg-tint/[0.02] p-3">
             <BotPermissionChecklist
               offered={reviewing.requestedPermissions}
               value={grant}
@@ -164,7 +164,7 @@ function AddBotContent({ isOpen, onClose, spaceId, onAdded, revision }: AddBotMo
               type="button"
               onClick={() => { setReviewing(null); setError(''); }}
               disabled={addingId !== null}
-              className="px-3 py-1.5 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
+              className="px-3 py-1.5 touch:min-h-10 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50"
             >
               {t('settings.members.botInvite.back')}
             </button>
@@ -172,7 +172,7 @@ function AddBotContent({ isOpen, onClose, spaceId, onAdded, revision }: AddBotMo
               type="button"
               onClick={() => { void add(reviewing, grant); }}
               disabled={addingId !== null}
-              className="px-3 py-1.5 rounded-md text-sm font-medium bg-accent-primary hover:bg-accent-primary/80 text-white transition-colors disabled:opacity-50"
+              className="px-3 py-1.5 touch:min-h-10 rounded-md text-sm font-medium bg-accent-primary hover:bg-accent-primary/80 text-white transition-colors disabled:opacity-50"
             >
               {addingId === reviewing.id
                 ? t('settings.members.botInvite.adding')
@@ -195,7 +195,7 @@ function AddBotContent({ isOpen, onClose, spaceId, onAdded, revision }: AddBotMo
           placeholder={t('settings.members.botInvite.searchPlaceholder')}
           className="input-search w-full py-2 text-[14px]"
         />
-        <div className="p-2 bg-white/[0.03] border border-white/10 rounded text-xs text-txt-secondary">
+        <div className="p-2 bg-tint/[0.03] border border-tint/10 rounded text-xs text-txt-secondary">
           {t('settings.members.botInvite.warning')}
         </div>
         {error && (
@@ -209,7 +209,7 @@ function AddBotContent({ isOpen, onClose, spaceId, onAdded, revision }: AddBotMo
         )}
         <div className="space-y-1 max-h-64 overflow-y-auto">
           {results.map((bot) => (
-            <div key={bot.id} className="flex items-center justify-between gap-3 px-2 py-1.5 rounded-md hover:bg-white/[0.03]">
+            <div key={bot.id} className="flex items-center justify-between gap-3 px-2 py-1.5 rounded-md hover:bg-tint/[0.03]">
               <div className="flex items-center gap-3 min-w-0">
                 <Avatar src={bot.avatar ? api.uploads.url(bot.avatar) : null} name={bot.displayName || bot.username} />
                 <div className="min-w-0">
@@ -225,7 +225,7 @@ function AddBotContent({ isOpen, onClose, spaceId, onAdded, revision }: AddBotMo
                 type="button"
                 onClick={() => handleAdd(bot)}
                 disabled={addingId !== null}
-                className="px-3 py-1 rounded-md border border-white/10 text-xs font-medium text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50"
+                className="px-3 py-1 touch:min-h-10 rounded-md border border-tint/10 text-xs font-medium text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50"
               >
                 {addingId === bot.id
                   ? t('settings.members.botInvite.adding')

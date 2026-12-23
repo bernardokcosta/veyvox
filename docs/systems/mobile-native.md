@@ -26,6 +26,9 @@ the phone's System WebView, which can be as old as Chromium 74 (the one Android
 - `packages/mobile/android/src/VeyvoxActivity.java` owns WebView lifecycle,
   navigation, Android system bars, camera/microphone permissions, file
   picking and ordinary same-origin downloads.
+- `packages/mobile/android/src/ShellTheme.java` colours the system bars and the
+  window background after the theme on screen, and keeps it for the next start.
+  Until a page reports one, it follows the system.
 - `packages/mobile/android/src/InstancePicker.java` supplies the native,
   localized server address and connection recovery screens.
 - `packages/mobile/android/src/ServerAddress.java` canonicalizes the origin,
@@ -105,6 +108,8 @@ the phone's System WebView, which can be as old as Chromium 74 (the one Android
   | `request { permission }`, `open-settings` | page to shell | Ask for `notifications` or `bluetooth`, or open the app's Android settings |
   | `permissions { notifications, microphone, camera, bluetooth? }` | shell to page | `granted`, `prompt`, `denied` or `blocked`; sent after `ready`, after an answer and on every return to the app |
   | `media-denied { reason }` | shell to page | Why a capture request was refused: `busy`, `system_blocked`, `system_denied` or `server_declined` |
+  | `system-theme { dark }` | shell to page | The device's theme, after `ready` and when it changes. The WebView does not report it reliably (Chromium 74 not at all) |
+  | `theme { dark }` | page to shell | The theme on screen, for the system bars |
   | `error { code }` | shell to page | `call_service_denied`: Android refused the call service |
 - Real-device autofill, blob-based saves and internal Android audio capture
   still need platform integration before claiming full parity.

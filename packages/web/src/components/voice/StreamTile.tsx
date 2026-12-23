@@ -77,7 +77,7 @@ function StreamQualityItem() {
             setOpen(n);
             setCloseGuard(n);
           }}
-          className="w-full flex items-center justify-between px-2 py-1.5 text-sm text-txt-secondary hover:bg-interactive-hover rounded transition-colors"
+          className="w-full flex items-center justify-between px-2 py-1.5 touch:min-h-10 text-sm text-txt-secondary hover:bg-interactive-hover rounded transition-colors"
         >
           <span>{t('voice:stream.qualityValue', { height: screenShareConfig.height, fps: screenShareConfig.fps })}</span>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
@@ -145,7 +145,7 @@ function StreamAttenuationItem() {
       <div className="py-1.5">
         <button
           onClick={() => setAttenuationEnabled(!streamAttenuationEnabled)}
-          className="w-full text-left px-2 py-1.5 mx-1.5 text-sm rounded-sm flex items-center gap-2 text-txt-secondary hover:bg-accent-primary hover:text-white"
+          className="w-full text-left px-2 py-1.5 touch:min-h-10 mx-1.5 text-sm rounded-sm flex items-center gap-2 text-txt-secondary hover:bg-accent-primary hover:text-white"
           style={{ width: 'calc(100% - 12px)' }}
         >
           <span className="flex-1">{t('voice:stream.attenuation')}</span>
@@ -475,7 +475,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
           : `bg-surface-base rounded-xl transition-all duration-200 ${
               isSpeaking
                 ? 'ring-[3px] ring-status-online shadow-[0_0_12px_rgba(134,239,172,0.25)]'
-                : 'ring-1 ring-white/[0.06] hover:ring-white/10'
+                : 'ring-1 ring-tint/[0.06] hover:ring-tint/10'
             }`
       }`}
       onContextMenu={handleContextMenu}
@@ -525,7 +525,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
                     handleWatch();
                   }}
                   aria-label={t('voice:stream.watch')}
-                  className={`${large ? 'mt-2 px-4 py-1.5' : 'mt-2 w-full min-h-7 px-3 py-1 text-[11px]'} whitespace-nowrap bg-accent-primary hover:bg-accent-primary/80 rounded text-white font-semibold transition-colors`}
+                  className={`${large ? 'mt-2 px-4 py-1.5 touch:min-h-10' : 'mt-2 w-full min-h-7 px-3 py-1 text-[11px]'} whitespace-nowrap bg-accent-primary hover:bg-accent-primary/80 rounded text-white font-semibold transition-colors`}
                 >
                   {t(large ? 'voice:stream.watch' : 'voice:stream.watchShort')}
                 </button>

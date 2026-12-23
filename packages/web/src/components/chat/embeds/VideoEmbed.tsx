@@ -33,7 +33,7 @@ export function VideoEmbed({ embed }: VideoEmbedProps) {
     : null;
 
   return (
-    <div className="mt-2 max-w-[400px] rounded-lg overflow-hidden bg-surface-channel border border-white/[0.06]">
+    <div className="mt-2 max-w-[400px] rounded-lg overflow-hidden bg-surface-channel border border-tint/[0.06]">
       {/* 16:9 video area */}
       <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
         {isPlaying && embed.embedUrl ? (
@@ -89,7 +89,7 @@ export function VideoEmbed({ embed }: VideoEmbedProps) {
               href={embed.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[14px] text-sky-400 font-semibold hover:underline line-clamp-2"
+              className="text-[14px] text-txt-link font-semibold hover:underline line-clamp-2"
             >
               {embed.title}
             </a>

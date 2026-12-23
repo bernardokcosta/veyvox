@@ -1,16 +1,16 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useUIStore } from '../../stores/uiStore';
+import { selectRightPanelOpen, useUIStore } from '../../stores/uiStore';
 
 export function MemberListToggleButton() {
   const { t } = useTranslation('common');
   const toggleMemberList = useUIStore((s) => s.toggleMemberList);
-  const memberListOpen = useUIStore((s) => s.memberListOpen);
+  const memberListOpen = useUIStore(selectRightPanelOpen);
 
   return (
     <button
       onClick={toggleMemberList}
-      className={`w-8 h-8 flex items-center justify-center transition-colors rounded-[4px] hover:bg-interactive-hover ${
+      className={`w-8 h-8 touch:w-10 touch:h-10 flex items-center justify-center transition-colors rounded-[4px] hover:bg-interactive-hover ${
         memberListOpen ? 'text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary'
       }`}
       title={t('chrome.toggleMemberList')}
