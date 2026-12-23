@@ -103,5 +103,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Deschide piesa"
+  },
+  "notification": {
+    "requestTitle": "Cerere de prietenie",
+    "requestBody": "{{name}} vrea să fiți prieteni"
   }
 }

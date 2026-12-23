@@ -484,15 +484,13 @@
       },
       "left": "स्पेस छोड़ा गया",
       "leaveFailed": "स्पेस छोड़ना विफल",
-      "unreadMessages_one": "{{count}} अपठित संदेश",
-      "unreadMessages_other": "{{count}} अपठित संदेश",
-      "unreadMessagesOver99": "99 से अधिक अपठित संदेश",
       "voiceActive": "लोग वॉइस में हैं",
       "voiceHeading_one": "वॉइस में — {{count}}",
       "voiceHeading_other": "वॉइस में — {{count}}",
       "voiceMore_one": "वॉइस में {{count}} और व्यक्ति",
       "voiceMore_other": "वॉइस में {{count}} और लोग",
-      "voiceLoading": "लोड हो रहा है…"
+      "voiceLoading": "लोड हो रहा है…",
+      "unreadMentions": "अपठित उल्लेख: {{n}}"
     },
     "dmList": {
       "newDm": "नया प्रत्यक्ष संदेश",
@@ -525,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} अपठित प्रत्यक्ष संदेश",
     "dmUnreadMessages_other": "{{count}} अपठित प्रत्यक्ष संदेश",
-    "dmUnreadMessagesOver99": "99 से अधिक अपठित प्रत्यक्ष संदेश"
+    "dmUnreadMessagesOver99": "99 से अधिक अपठित प्रत्यक्ष संदेश",
+    "friendRequests": "मित्र अनुरोध: {{n}}",
+    "keptDms": {
+      "keep": "साइडबार में रखें",
+      "remove": "साइडबार से हटाएँ"
+    }
   },
   "channels": {
     "resizeHandle": "चैनल सूची का आकार बदलें",

@@ -19,9 +19,11 @@ export interface JwtPayload {
   userId: string;
   username: string;
   iat?: number;
+  /** Set on a verified token; `signJwt` derives it from its lifetime. */
+  exp?: number;
 }
 
-export function signJwt(payload: JwtPayload, opts?: { expiresIn?: string }): string {
+export function signJwt(payload: Omit<JwtPayload, 'exp'>, opts?: { expiresIn?: string }): string {
   const options: jwt.SignOptions = {
     expiresIn: (opts?.expiresIn ?? config.jwtExpiresIn) as unknown as jwt.SignOptions['expiresIn'],
   };
@@ -37,7 +39,7 @@ export function verifyJwt(token: string): JwtPayload {
       || !('exp' in decoded) || typeof decoded.exp !== 'number' || !Number.isFinite(decoded.exp) || decoded.exp <= decoded.iat) {
     throw new Error('Invalid session claims');
   }
-  return { userId: decoded.userId, username: decoded.username, iat: decoded.iat };
+  return { userId: decoded.userId, username: decoded.username, iat: decoded.iat, exp: decoded.exp };
 }
 
 /**

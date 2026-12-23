@@ -479,12 +479,11 @@
       },
       "left": "ออกจากสเปซแล้ว",
       "leaveFailed": "ออกจากสเปซไม่ได้",
-      "unreadMessages_other": "ยังไม่อ่าน {{count}} ข้อความ",
-      "unreadMessagesOver99": "ยังไม่อ่านกว่า 99 ข้อความ",
       "voiceActive": "มีคนอยู่ในช่องเสียง",
       "voiceHeading_other": "อยู่ในช่องเสียง — {{count}}",
       "voiceMore_other": "อีก {{count}} คนอยู่ในช่องเสียง",
-      "voiceLoading": "กำลังโหลด…"
+      "voiceLoading": "กำลังโหลด…",
+      "unreadMentions": "การกล่าวถึงที่ยังไม่ได้อ่าน: {{n}}"
     },
     "dmList": {
       "newDm": "ข้อความตรงใหม่",
@@ -516,7 +515,12 @@
       "permissionMuted": "ปิดเสียง (ไม่มีสิทธิ์พูด)"
     },
     "dmUnreadMessages_other": "DM ยังไม่อ่าน {{count}}",
-    "dmUnreadMessagesOver99": "DM ยังไม่อ่านกว่า 99"
+    "dmUnreadMessagesOver99": "DM ยังไม่อ่านกว่า 99",
+    "friendRequests": "คำขอเป็นเพื่อน: {{n}}",
+    "keptDms": {
+      "keep": "เก็บไว้ในแถบด้านข้าง",
+      "remove": "นำออกจากแถบด้านข้าง"
+    }
   },
   "channels": {
     "resizeHandle": "ปรับขนาดรายชื่อช่อง",

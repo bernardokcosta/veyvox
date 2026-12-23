@@ -101,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Buka Trek"
+  },
+  "notification": {
+    "requestTitle": "Permintaan pertemanan",
+    "requestBody": "{{name}} ingin berteman dengan Anda"
   }
 }

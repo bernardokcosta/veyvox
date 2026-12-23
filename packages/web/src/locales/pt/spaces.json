@@ -500,10 +500,6 @@
       },
       "left": "Você saiu do espaço",
       "leaveFailed": "Falha ao sair do espaço",
-      "unreadMessages_one": "{{count}} mensagem não lida",
-      "unreadMessages_many": "{{count}} mensagens não lidas",
-      "unreadMessages_other": "{{count}} mensagens não lidas",
-      "unreadMessagesOver99": "Mais de 99 mensagens não lidas",
       "voiceActive": "Há pessoas na voz",
       "voiceHeading_one": "Na voz — {{count}}",
       "voiceHeading_many": "Na voz — {{count}}",
@@ -511,7 +507,8 @@
       "voiceMore_one": "Mais {{count}} pessoa na voz",
       "voiceMore_many": "Mais {{count}} pessoas na voz",
       "voiceMore_other": "Mais {{count}} pessoas na voz",
-      "voiceLoading": "Carregando…"
+      "voiceLoading": "Carregando…",
+      "unreadMentions": "Menções não lidas: {{n}}"
     },
     "dmList": {
       "newDm": "Nova mensagem direta",
@@ -545,7 +542,12 @@
     "dmUnreadMessages_one": "{{count}} mensagem direta não lida",
     "dmUnreadMessages_many": "{{count}} mensagens diretas não lidas",
     "dmUnreadMessages_other": "{{count}} mensagens diretas não lidas",
-    "dmUnreadMessagesOver99": "Mais de 99 mensagens diretas não lidas"
+    "dmUnreadMessagesOver99": "Mais de 99 mensagens diretas não lidas",
+    "friendRequests": "Pedidos de amizade: {{n}}",
+    "keptDms": {
+      "keep": "Manter na barra lateral",
+      "remove": "Remover da barra lateral"
+    }
   },
   "channels": {
     "resizeHandle": "Redimensionar lista de canais",

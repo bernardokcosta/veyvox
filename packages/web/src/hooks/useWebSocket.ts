@@ -13,6 +13,8 @@ import { useChannelViewersStore } from '../stores/channelViewersStore';
 import { useEphemeralReplyStore } from '../stores/ephemeralReplyStore';
 import { applySpaceMemberUpdate } from '../stores/spaceMemberUpdates';
 import { useUnreadCountStore } from '../stores/unreadCountStore';
+import { useSidebarDmStore } from '../stores/sidebarDmStore';
+import { notifyFriendRequest } from '../utils/alerts';
 import { useAuthStore } from '../stores/authStore';
 import { getChannelKind, isDmChannel, useSpaceStore } from '../stores/spaceStore';
 import { useChatStore } from '../stores/chatStore';
@@ -268,7 +270,8 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
         // Bookmarks pushed while no socket was open are gone from the store.
         useBookmarkStore.getState().resync();
       }
-      useUnreadCountStore.getState().hydrate(event.unreadCounts);
+      useUnreadCountStore.getState().hydrate(event.unreadCounts, event.unreadMentionCounts);
+      useSidebarDmStore.getState().hydrate(event.sidebarDms);
       if (event.readStates) chat.setReadStates(event.readStates, useSpaceStore.getState().channelLastMessageIds);
       const known = useSpaceStore.getState();
       const orphaned = new Set([...useChatStore.getState().unreadChannels].filter(id => !known.spaceChannelIndex.has(id) && !known.dmChannels.some(dm => dm.id === id)));
@@ -333,7 +336,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
     case 'channel_poke':
       spaces.upsertUserView(event.message.user); chat.addRealtimeMessage(event.message.channelId, event.message); receiveChannelPoke(event.message); break;
     case 'interaction_ephemeral': spaces.upsertUserView(event.reply.user); useEphemeralReplyStore.getState().add(event.reply); break;
-    case 'channel_unread_count': useUnreadCountStore.getState().updateCounts(event.counts); break;
+    case 'channel_unread_count': useUnreadCountStore.getState().updateCounts(event.counts, event.mentionCounts); break;
     case 'message_created':
       spaces.upsertUserView(event.message.user); if (event.message.replyTo?.user) spaces.upsertUserView(event.message.replyTo.user);
       chat.addRealtimeMessage(event.message.channelId, event.message);
@@ -434,7 +437,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
     case 'reaction_added': chat.onReactionAdded(event.messageId, event.reaction); break;
     case 'reaction_removed': chat.onReactionRemoved(event.messageId, event.userId, event.emoji); break;
     case 'friend_request_received':
-      if (event.request.user) spaces.upsertUserView(event.request.user); social.addIncomingRequest(event.request); break;
+      if (event.request.user) spaces.upsertUserView(event.request.user); social.addIncomingRequest(event.request); notifyFriendRequest(event.request); break;
     case 'friend_request_sent':
       if (event.request.user) spaces.upsertUserView(event.request.user); social.addOutboundRequest(event.request); break;
     case 'friend_request_accepted':
@@ -515,6 +518,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
     case 'notification_settings_updated': useNotificationSettingsStore.getState().apply(event.setting); break;
     case 'bookmark_added': useBookmarkStore.getState().applyAdded(event.bookmark); break;
     case 'bookmark_removed': useBookmarkStore.getState().applyRemoved(event.kind, event.channelId, event.messageId); break;
+    case 'sidebar_dms_updated': useSidebarDmStore.getState().hydrate(event.dmChannelIds); break;
     case 'space_layout_updated':
       if ((event.updatedAt ?? 0) >= spaces._layoutUpdatedAt) useSpaceStore.setState({ spaceLayout: event.layout, folders: event.folders, _layoutUpdatedAt: event.updatedAt ?? 0 }); break;
     case 'join_request_accepted': spaces.addSpaceFromReady(event.space); break;

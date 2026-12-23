@@ -278,6 +278,8 @@ Returns `null` when `mobileStack.length > 0` — hidden whenever a pushed screen
 
 Badge caps at `99+` for numeric badges.
 
+In the Spaces screen each space icon carries its unread mentions (`SpaceUnreadBadge`), like the desktop sidebar.
+
 ### Tab Tap Behavior
 
 | Tab | Navigation |

@@ -30,6 +30,7 @@ import { useAudioDevices } from '../../hooks/useAudioDevices';
 import { useInstanceUpdateBadge } from '../../hooks/useInstanceUpdateBadge';
 import { DropdownItem } from '../modals/settingsPanels/_shared/SettingsPickerPrimitives';
 import type { UserSettingsTab } from '../modals/UserSettings';
+import { sidebarDmMenuItem } from './sidebarDmMenuItem';
 import { ChannelMutedIndicator } from '../notifications/ChannelMutedIndicator';
 
 export function ChannelSidebar() {
@@ -377,7 +378,7 @@ export function ChannelSidebar() {
   const handleDmContextMenu = useCallback((e: React.MouseEvent, dm: DmChannel, counterpart: DmInviteCounterpart | null) => {
     e.preventDefault();
     e.stopPropagation();
-    const items: ContextMenuItem[] = [];
+    const items: ContextMenuItem[] = [sidebarDmMenuItem(dm.id)];
     if (counterpart) {
       const friend = counterpart.user;
       items.push({
@@ -408,7 +409,6 @@ export function ChannelSidebar() {
         },
       });
     }
-    if (items.length === 0) return;
     openContextMenu({ x: e.clientX, y: e.clientY }, items);
   }, [openContextMenu, openModal, t]);
 

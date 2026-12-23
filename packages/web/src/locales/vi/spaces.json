@@ -484,13 +484,11 @@
       },
       "left": "Đã rời không gian",
       "leaveFailed": "Rời không gian thất bại",
-      "unreadMessages_one": "{{count}} tin chưa đọc",
-      "unreadMessages_other": "{{count}} tin chưa đọc",
-      "unreadMessagesOver99": "Hơn 99 tin chưa đọc",
       "voiceActive": "Có người đang ở kênh thoại",
       "voiceHeading_other": "Đang thoại — {{count}}",
       "voiceMore_other": "{{count}} người khác đang thoại",
-      "voiceLoading": "Đang tải…"
+      "voiceLoading": "Đang tải…",
+      "unreadMentions": "Lượt nhắc tên chưa đọc: {{n}}"
     },
     "dmList": {
       "newDm": "Tin nhắn trực tiếp mới",
@@ -523,7 +521,12 @@
     },
     "dmUnreadMessages_one": "{{count}} DM chưa đọc",
     "dmUnreadMessages_other": "{{count}} DM chưa đọc",
-    "dmUnreadMessagesOver99": "Hơn 99 DM chưa đọc"
+    "dmUnreadMessagesOver99": "Hơn 99 DM chưa đọc",
+    "friendRequests": "Lời mời kết bạn: {{n}}",
+    "keptDms": {
+      "keep": "Giữ trên thanh bên",
+      "remove": "Xóa khỏi thanh bên"
+    }
   },
   "channels": {
     "resizeHandle": "Đổi cỡ danh sách kênh",

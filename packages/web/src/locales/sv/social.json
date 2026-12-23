@@ -101,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Öppna låt"
+  },
+  "notification": {
+    "requestTitle": "Vänförfrågan",
+    "requestBody": "{{name}} vill bli din vän"
   }
 }

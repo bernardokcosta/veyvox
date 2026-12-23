@@ -207,6 +207,57 @@ export interface SpaceFolder {
   spaceIds: string[];
 }
 
+// ─── Direct conversations in the space sidebar ──────────────────────────────
+
+/** The most direct conversations a user can keep in the space sidebar. */
+export const SIDEBAR_DM_LIMIT = 50;
+
+/** Body of `PUT /api/users/@me/sidebar-dms` and its response: DM channel ids, in order. */
+export interface SidebarDmsState {
+  dmChannelIds: string[];
+}
+
+// ─── Web Push (docs/systems/push.md) ───────────────────────────────────────
+
+/** `GET /api/push/config`: the key a browser subscribes with, null while the server's operator turned push off. */
+export interface PushConfigResponse {
+  /** The server's VAPID public key, base64url (uncompressed P-256 point). */
+  publicKey: string | null;
+}
+
+/** Body of `PUT /api/push/subscriptions` (a browser's `PushSubscription` as JSON). */
+export interface PushSubscriptionRequest {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
+/**
+ * What the server pushes, as `push-sw.js` receives it. It carries data, not
+ * sentences: the worker words it in the language chosen in this browser. The
+ * browser keeps one notification per `tag`.
+ */
+export type PushPayload =
+  | {
+      v: 1;
+      kind: 'message';
+      tag: string;
+      /** The message, so an open client's notification and the push do not repeat each other. */
+      id: string;
+      channelId: string;
+      /** Null for a direct message. */
+      spaceId: string | null;
+      authorName: string;
+      /** The channel's name, or a group conversation's; null for a 1-on-1. */
+      channelName: string | null;
+      spaceName: string | null;
+      /** The text without Markdown, cut short; null when there is none. */
+      text: string | null;
+      sticker: boolean;
+    }
+  /** `missed_call` has the tag of the ring it replaces. */
+  | { v: 1; kind: 'incoming_call' | 'missed_call'; tag: string; channelId: string; callerName: string }
+  | { v: 1; kind: 'friend_request'; tag: string; fromName: string };
+
 // ─── Space Layout Types ────────────────────────────────────────────────────
 
 export type SpaceLayoutItem =
@@ -688,10 +739,11 @@ export type ServerEvent =
   | { type: 'soundboard_updated'; spaceId: string }
   | { type: 'soundboard_play'; channelId: string; spaceId: string; sound: import('./soundboard.js').SoundboardSound }
   | { type: 'channel_poke'; message: MessageWithUser }
-  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>; supportsPoke?: boolean; supportsGames?: boolean; supportsSendKeys?: boolean; unreadCounts?: Record<string, number>; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
+  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>; supportsPoke?: boolean; supportsGames?: boolean; supportsSendKeys?: boolean; unreadCounts?: Record<string, number>; unreadMentionCounts?: Record<string, number>; sidebarDms?: string[]; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
   | { type: 'game_updated'; channelId: string; gameId: string; roomId: string; roomListChanged?: boolean }
   | { type: 'space_games_updated'; spaceId: string }
-  | { type: 'channel_unread_count'; counts: Record<string, number> }
+  // `mentionCounts` lists only the channels whose mention count may have moved.
+  | { type: 'channel_unread_count'; counts: Record<string, number>; mentionCounts?: Record<string, number> }
   | { type: 'message_created'; message: MessageWithUser }
   | { type: 'interaction_created'; interaction: BotInteraction }
   | { type: 'interaction_ephemeral'; reply: EphemeralReply }
@@ -757,6 +809,7 @@ export type ServerEvent =
   | { type: 'category_updated'; category: ChannelCategory; spaceId: string }
   | { type: 'category_deleted'; categoryId: string; spaceId: string }
   | { type: 'channel_layout_updated'; spaceId: string; channels: Channel[]; categories: ChannelCategory[] }
+  | { type: 'sidebar_dms_updated'; dmChannelIds: string[] }
   | { type: 'space_layout_updated'; layout: SpaceLayoutItem[]; folders: SpaceFolder[]; updatedAt?: number }
   // One of the user's notification settings on this instance changed (from
   // any of their sessions here). A setting with level null and not muted was

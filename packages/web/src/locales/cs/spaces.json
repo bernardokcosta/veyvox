@@ -494,11 +494,6 @@
       },
       "left": "Prostor opuštěn",
       "leaveFailed": "Prostor se nepodařilo opustit",
-      "unreadMessages_one": "{{count}} nepřečtená zpráva",
-      "unreadMessages_few": "{{count}} nepřečtené zprávy",
-      "unreadMessages_many": "{{count}} nepřečtených zpráv",
-      "unreadMessages_other": "{{count}} nepřečtené zprávy",
-      "unreadMessagesOver99": "Více než 99 nepřečtených zpráv",
       "voiceActive": "Někdo je v hlasovém kanálu",
       "voiceHeading_one": "V hlasovém — {{count}}",
       "voiceHeading_many": "V hlasovém — {{count}}",
@@ -508,7 +503,8 @@
       "voiceMore_many": "Ještě {{count}} člověka v hlasovém",
       "voiceMore_other": "Ještě {{count}} lidí v hlasovém",
       "voiceMore_few": "Ještě {{count}} lidé v hlasovém",
-      "voiceLoading": "Načítání…"
+      "voiceLoading": "Načítání…",
+      "unreadMentions": "Nepřečtené zmínky: {{n}}"
     },
     "dmList": {
       "newDm": "Nová přímá zpráva",
@@ -543,7 +539,12 @@
     "dmUnreadMessages_few": "{{count}} nepřečtené přímé zprávy",
     "dmUnreadMessages_many": "{{count}} nepřečtených přímých zpráv",
     "dmUnreadMessages_other": "{{count}} nepřečtené přímé zprávy",
-    "dmUnreadMessagesOver99": "Více než 99 nepřečtených přímých zpráv"
+    "dmUnreadMessagesOver99": "Více než 99 nepřečtených přímých zpráv",
+    "friendRequests": "Žádosti o přátelství: {{n}}",
+    "keptDms": {
+      "keep": "Ponechat v postranním panelu",
+      "remove": "Odebrat z postranního panelu"
+    }
   },
   "channels": {
     "resizeHandle": "Změnit velikost seznamu kanálů",

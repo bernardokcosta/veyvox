@@ -243,6 +243,11 @@ export const messages = sqliteTable('messages', {
   // qualified column in an index expression, and the query must spell it
   // `CAST(... AS INTEGER)` in this case for the planner to match it.
   unreadIdx: index('idx_messages_channel_unread').on(table.channelId, sql`CAST(id AS INTEGER)`, table.userId, table.type),
+  // Unread mentions (ws/channelUnreadCounts.ts): only the messages that can
+  // hold a mention token, each of which has an '@'. A query must repeat the
+  // condition as written here for the planner to use the index.
+  mentionIdx: index('idx_messages_channel_mentions').on(table.channelId, sql`CAST(id AS INTEGER)`)
+    .where(sql`instr(content, '@') > 0`),
 }));
 
 /** Incoming webhooks of text channels (docs/systems/webhooks.md). */
@@ -597,6 +602,39 @@ export const userSpaceLayout = sqliteTable('user_space_layout', {
   updatedAt: integer('updated_at').notNull(),
 });
 
+/**
+ * The direct conversations a user keeps in the space sidebar (dm-system.md,
+ * "Conversations in the sidebar"), in the order they were added. Not to be
+ * confused with messages pinned inside a conversation.
+ */
+export const sidebarDms = sqliteTable('sidebar_dms', {
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  dmChannelId: text('dm_channel_id').notNull().references(() => dmChannels.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.userId, table.dmChannelId] }),
+  dmChannelIdx: index('idx_sidebar_dms_dm_channel_id').on(table.dmChannelId),
+}));
+
+/**
+ * A browser's Web Push subscription (push.md). One row per push endpoint: a
+ * browser that signs in as someone else moves the row to them. It ends with
+ * the session that registered it, and when the push service reports it gone.
+ */
+export const pushSubscriptions = sqliteTable('push_subscriptions', {
+  endpoint: text('endpoint').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  createdAt: integer('created_at').notNull(),
+  /** When the client last registered it; past the per-account limit the oldest goes first. */
+  registeredAt: integer('registered_at').notNull(),
+  /** When the session that registered it ends (ms). Nothing is pushed after that. */
+  expiresAt: integer('expires_at').notNull(),
+}, (table) => ({
+  userIdx: index('idx_push_subscriptions_user_id').on(table.userId),
+}));
+
 export const instanceSettings = sqliteTable('instance_settings', {
   id: integer('id').primaryKey().default(1),
   instanceName: text('instance_name').default('Backspace'),
@@ -633,6 +671,9 @@ export const instanceSettings = sqliteTable('instance_settings', {
   defaultGamesSeeded: integer('default_games_seeded').notNull().default(0),
   /** First-boot timestamp (ms); backfilled by ensureDefaults, so non-null after boot. */
   installedAt: integer('installed_at'),
+  /** VAPID key pair (base64url) that signs Web Push (push.md), made when the first browser asks for it. The private key is never sent to a client. */
+  pushVapidPublicKey: text('push_vapid_public_key'),
+  pushVapidPrivateKey: text('push_vapid_private_key'),
   updatedAt: integer('updated_at').notNull(),
 }, table => ({ singleton: check('instance_settings_singleton', sql`${table.id} = 1`) }));
 

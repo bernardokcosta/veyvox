@@ -162,6 +162,9 @@ export function tombstoneUser(uid: string, options?: TombstoneOptions): string[]
       tx.delete(schema.dmReactions).where(eq(schema.dmReactions.userId, uid)).run();
     }
     tx.delete(schema.spaceFolders).where(eq(schema.spaceFolders.userId, uid)).run();
+    tx.delete(schema.sidebarDms).where(eq(schema.sidebarDms.userId, uid)).run();
+    // The tombstone keeps the users row, so no cascade stops the pushes.
+    tx.delete(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.userId, uid)).run();
 
     // Personal bookmarks: a tombstone keeps the users row, so the cascade never
     // fires. Their rows go here; any files they owned are deleted after commit.

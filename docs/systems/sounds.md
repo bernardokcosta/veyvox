@@ -16,11 +16,12 @@ Source files:
 - Audio engine: `packages/web/src/audio/AudioManager.ts`
 - Alert gate (Do Not Disturb): `packages/web/src/utils/alerts.ts`
   (`playAlertSound`, `showAlertNotification`), pure rule `isAlertAllowed` in
-  `utils/notificationFilters.ts`; OS notifications raised by
-  `packages/web/src/components/NotificationController.tsx`
+  `packages/shared/src/messageAlerts.ts`; OS notifications raised by
+  `packages/web/src/components/NotificationController.tsx`, and by the server for a
+  closed browser ([push.md](push.md))
 - What the user is looking at (window focus, channels on screen):
   `packages/web/src/utils/windowAttention.ts`
-- Pure helpers: `packages/web/src/utils/notificationFilters.ts`,
+- Pure helpers: `packages/shared/src/messageAlerts.ts` (also the server's rule),
   `packages/web/src/utils/streamWatchProtocol.ts`,
   `packages/web/src/utils/voiceSoundTransitions.ts` (mute/deafen cue selection)
 - SFX volume: `packages/web/src/utils/sfx.ts` (`getSfxVolume`, `SFX_BASE_VOLUME`)
@@ -188,7 +189,7 @@ claimed as installed-app or real multi-device media acceptance.
 
 One predicate decides whether a newly arrived message alerts the user:
 `messageAlertsUser(event, { everyMessage })` in `utils/alerts.ts`, over the pure
-rule `isMessageAlert` in `utils/notificationFilters.ts`. `SoundController`
+rule `isMessageAlert` in `packages/shared/src/messageAlerts.ts`. `SoundController`
 calls it before `message.ogg` and `NotificationController` calls it before the
 new-message OS notification, so the two outputs cannot drift apart. One
 difference: the line a call writes into its DM while it rings raises no
@@ -345,9 +346,12 @@ the same settings. Do Not Disturb then applies on top, as before.
 - A muted channel shows a crossed-out bell in the channel list
   (`ChannelMutedIndicator`), for its own mute or its space's. Unread state and
   counts are unchanged by settings, as they are by Do Not Disturb. The one
-  visible difference: a muted space draws its unread count badge in
+  visible difference: a muted space draws its mention badge in
   `interactive-muted` instead of the notification colour (websocket.md,
   "Unread counts").
+- Whether this device shows notifications at all is a switch of its own, in
+  **Settings > Notifications** (push.md, "Client"). In a browser it starts off. It
+  does not affect sounds.
 
 The controls live in `components/notifications/`. Voice channels have no
 bell; their text chat follows the space setting.
@@ -356,7 +360,7 @@ bell; their text chat follows the space setting.
 
 ## Do Not Disturb
 
-Two cues are **alerts**: they draw attention to something another person did.
+Three kinds are **alerts**: they draw attention to something another person did.
 Every other cue is feedback on the user's own action or on the call they are
 in. Only alerts are subject to the user's status.
 
@@ -364,13 +368,14 @@ in. Only alerts are subject to the user's status.
 |---|---|---|
 | `message` | `message.ogg` | new-message notification (window unfocused) |
 | `incoming_call` | `call_ringing.ogg` loop | "is calling you" notification (window unfocused) |
+| `friend_request` | none | "wants to be your friend" notification (window unfocused) |
 
 **Rule.** While the user's status is `dnd`, both outputs of every alert kind
 are withheld. `online` and `idle` do not suppress anything, and neither does an
 unknown status (no user loaded yet).
 
 **What still happens on `dnd`:**
-- Unread state, unread counts and the desktop badge (`set-badge-count`) keep
+- Unread state, unread counts and the app badge keep
   updating. They are silent and are not routed through the gate.
 - The in-app incoming-call card still appears, so the call can be answered;
   only the ringing loop and the OS notification are withheld.
@@ -397,7 +402,7 @@ raised again when the user leaves `dnd`, because the in-app card already shows
 the waiting call.
 
 **One decision point.** The rule lives in `isAlertAllowed(kind, selfStatus)`
-(`utils/notificationFilters.ts`, pure). Callers never test the status
+(`packages/shared/src/messageAlerts.ts`, pure). Callers never test the status
 themselves: they raise an alert through `playAlertSound(kind)` or
 `showAlertNotification(kind, ...)` (`utils/alerts.ts`), which read the status
 at the moment of the alert, so a status change applies to the next alert
@@ -415,6 +420,14 @@ is called; the preload and main process are unchanged. Any desktop build works
 with it, and the rule reaches desktop users when their instance serves the new
 renderer, not when the app updates. The main process's own update-available
 notifications are not chat alerts and do not consult the status.
+
+## App badge
+
+The number on the app's icon (`hooks/useAppBadgeCount.ts`) is what waits for the
+user: unread direct messages, unread mentions in spaces and pending friend requests,
+the same numbers the space sidebar shows. Other unread messages in spaces do not count.
+It is drawn by the desktop app (desktop.md, "App badge") and by an installed web app
+whose browser has the Badging API. It is only updated while Veyvox runs.
 
 ---
 

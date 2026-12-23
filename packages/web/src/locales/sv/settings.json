@@ -173,7 +173,8 @@
       "bots": "Bottar",
       "developer": "Utvecklare",
       "stickers": "Klistermärken",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Aviseringar"
     },
     "logOut": "Logga ut",
     "backToMenu": "Tillbaka till inställningsmenyn"
@@ -605,5 +606,17 @@
     "deletePackTitle": "Ta bort \"{{name}}\"?",
     "deletePackDescription": "Albumet tas bort. Redan skickade klistermärken blir kvar i chatten.",
     "deletePackSuccess": "Album borttaget."
+  },
+  "notifications": {
+    "label": "Aviseringar på den här enheten",
+    "hint": "Direktmeddelanden, omnämnanden, samtal och vänförfrågningar när du inte tittar på Veyvox. Varje utrymme har egna inställningar.",
+    "unsupported": "Den här webbläsaren kan inte visa aviseringar.",
+    "needsHttps": "Aviseringar kräver en säker anslutning (https).",
+    "homeScreen": "På en iPhone eller iPad lägger du först till Veyvox på hemskärmen och öppnar det därifrån.",
+    "blocked": "Blockerade i webbläsaren. Tillåt aviseringar för den här webbplatsen i dess inställningar.",
+    "active": "De kommer även när Veyvox är stängt.",
+    "disabled": "Bara medan Veyvox är öppet: den här servern har stängt av push.",
+    "failed": "Bara medan Veyvox är öppet: det gick inte att nå webbläsarens pushtjänst.",
+    "privacy": "När Veyvox är stängt kommer de krypterade via webbläsartillverkarens tjänst. Den ser när en kommer, inte vad den säger."
   }
 }

@@ -1,4 +1,5 @@
-import { DmUnreadBadge } from './DmUnreadBadge';
+import { FriendRequestBadge } from './FriendRequestBadge';
+import { SidebarDms } from './SidebarDms';
 import { SpaceUnreadBadge } from './SpaceUnreadBadge';
 import { SpaceVoiceIndicator, FolderVoiceIndicator } from './SpaceVoiceIndicator';
 import { SpaceHoverCard } from './SpaceHoverCard';
@@ -144,7 +145,7 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
       {buttonContent}
       {type === 'space' && <SpaceUnreadBadge spaceId={id} />}
       {type === 'space' && <SpaceVoiceIndicator spaceId={id} />}
-      {type === 'dm' && <DmUnreadBadge />}
+      {type === 'dm' && <FriendRequestBadge />}
     </div>
   );
 
@@ -585,7 +586,6 @@ export function SpaceSidebar() {
   const currentSpaceId = useSpaceStore((s) => s.currentSpaceId);
   const setCurrentSpace = useSpaceStore((s) => s.setCurrentSpace);
   const channelToSpaceMap = useSpaceStore((s) => s.channelToSpaceMap);
-  const dmChannels = useSpaceStore((s) => s.dmChannels);
   const folders = useSpaceStore((s) => s.folders);
   const spaceLayout = useSpaceStore((s) => s.spaceLayout);
   const updateSpaceLayout = useSpaceStore((s) => s.updateSpaceLayout);
@@ -725,14 +725,6 @@ export function SpaceSidebar() {
     }
     return ids;
   }, [unreadChannels, channelToSpaceMap]);
-
-  // Check if any DM channels are unread
-  const hasDmUnread = useMemo(() => {
-    for (const dm of dmChannels) {
-      if (unreadChannels.has(dm.id)) return true;
-    }
-    return false;
-  }, [unreadChannels, dmChannels]);
 
   const handleSpaceClick = useCallback((spaceId: string) => {
     if (!spaceMap.has(spaceId)) return;
@@ -1040,8 +1032,9 @@ export function SpaceSidebar() {
         active={showDms}
         onClick={handleDmClick}
         type="dm"
-        hasUnread={hasDmUnread}
       />
+
+      <SidebarDms />
 
       <div className="w-8 h-[2px] bg-white/[0.06] rounded-full mb-1.5 shrink-0" />
 

@@ -21,6 +21,7 @@ import { massMentionFields } from '@veyvox/shared/src/mentions.js';
 import { massMentionRefused } from '../utils/massMentionGate.js';
 import { deleteAttachmentFiles } from '../utils/fileCleanup.js';
 import { sendError } from '../utils/httpErrors.js';
+import { pushSpaceMessage } from '../push/triggers.js';
 import { checkSendKey, recordSendKey } from '../utils/messageSendKeys.js';
 import { parseHistoryPage, selectHistoryPage, markHistoryPageHonoured } from '../utils/messagePaging.js';
 import { fetchEmbedsForMessages, resolveEmbeds, reResolveEmbeds, embedRowToEmbed } from '../utils/embedResolver.js';
@@ -439,6 +440,7 @@ export async function messageRoutes(app: FastifyInstance): Promise<void> {
       type: 'message_created',
       message: messageWithUser,
     });
+    pushSpaceMessage(spaceId, id, messageWithUser);
 
     // Resolve embeds asynchronously after responding
     setImmediate(() => {

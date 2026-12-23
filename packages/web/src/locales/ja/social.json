@@ -99,5 +99,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "トラックを開く"
+  },
+  "notification": {
+    "requestTitle": "フレンド申請",
+    "requestBody": "{{name}} さんがフレンドになりたがっています"
   }
 }

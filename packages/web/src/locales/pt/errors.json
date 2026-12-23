@@ -270,5 +270,6 @@
   "space_owner_display_invalid": "Essas configurações de exibição do dono não são válidas: cada opção está ligada ou desligada, e a cor é um valor #rrggbb.",
   "game_crashed": "O jogo parou inesperadamente. Inicie outro em instantes.",
   "game_manifest_changed": "O jogo mudou enquanto você o revisava. Verifique de novo.",
-  "webhook_limit_reached": "Um canal pode ter no máximo {{max}} webhooks."
+  "webhook_limit_reached": "Um canal pode ter no máximo {{max}} webhooks.",
+  "push_disabled": "As notificações push estão desativadas neste servidor."
 }

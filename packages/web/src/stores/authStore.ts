@@ -15,6 +15,8 @@ import { useChannelPokeStore } from './channelPokeStore';
 import { useEphemeralReplyStore } from './ephemeralReplyStore';
 import { useSoundboardStore } from './soundboardStore';
 import { useGameStore } from './gameStore';
+import { disableWebPush } from '../platform/webPush';
+import { useSidebarDmStore } from './sidebarDmStore';
 import { useUnreadCountStore } from './unreadCountStore';
 import { useTransferStore } from './transferStore';
 import { useBookmarkStore } from './bookmarkStore';
@@ -57,6 +59,7 @@ function resetUserStores(): void {
   useSoundboardStore.getState().reset();
   useGameStore.getState().reset();
   useUnreadCountStore.getState().reset();
+  useSidebarDmStore.getState().reset();
   useSocialStore.getState().reset();
   useDiscoverStore.getState().reset();
   useVoiceStore.getState().resetSession();
@@ -129,6 +132,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: () => {
+    // First: the server is told with the token this clears.
+    void disableWebPush();
     sessionGeneration++;
     try { localStorage.removeItem('backspace_token'); } catch { /* In-memory logout still applies. */ }
     resetUserStores();

@@ -24,7 +24,7 @@ function VoiceMark({ label }: { label: string }) {
   );
 }
 
-/** A space's voice mark: someone is in one of its voice channels and it shows no unread count. */
+/** A space's voice mark: someone is in one of its voice channels and it shows no count of mentions. */
 export function SpaceVoiceIndicator({ spaceId }: { spaceId: string }) {
   const { t } = useTranslation('spaces');
   const hasVoice = useSpaceHasVoice(spaceId);

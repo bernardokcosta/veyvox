@@ -173,7 +173,8 @@
       "bots": "봇",
       "developer": "개발자",
       "stickers": "스티커",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "알림"
     },
     "logOut": "로그아웃",
     "backToMenu": "설정 메뉴로 돌아가기"
@@ -604,5 +605,17 @@
     "deletePackTitle": "\"{{name}}\"을(를) 삭제할까요?",
     "deletePackDescription": "앨범이 삭제됩니다. 이미 보낸 스티커는 채팅에 남습니다.",
     "deletePackSuccess": "앨범이 삭제되었습니다."
+  },
+  "notifications": {
+    "label": "이 기기의 알림",
+    "hint": "Veyvox를 보고 있지 않을 때의 다이렉트 메시지, 멘션, 통화, 친구 요청입니다. 스페이스마다 따로 설정할 수 있습니다.",
+    "unsupported": "이 브라우저는 알림을 표시할 수 없습니다.",
+    "needsHttps": "알림에는 보안 연결(https)이 필요합니다.",
+    "homeScreen": "iPhone이나 iPad에서는 먼저 Veyvox를 홈 화면에 추가하고 거기에서 여세요.",
+    "blocked": "브라우저에서 차단되었습니다. 브라우저 설정에서 이 사이트의 알림을 허용하세요.",
+    "active": "Veyvox를 닫아도 도착합니다.",
+    "disabled": "Veyvox가 열려 있을 때만: 이 서버는 푸시를 꺼 두었습니다.",
+    "failed": "Veyvox가 열려 있을 때만: 브라우저의 푸시 서비스에 연결할 수 없습니다.",
+    "privacy": "Veyvox를 닫으면 브라우저 제조사의 서비스를 통해 암호화되어 도착합니다. 언제 도착하는지는 보이지만 내용은 보이지 않습니다."
   }
 }

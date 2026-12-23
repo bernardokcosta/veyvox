@@ -13,15 +13,14 @@ import {
   setAndroidLabels,
   subscribeAndroidHost,
 } from '../platform/androidHost';
+import { useAlertCleanup, type AlertCleaner } from '../hooks/useAlertCleanup';
 import { useActiveDmCall } from '../hooks/useActiveDmCall';
 import { useAuthStore } from '../stores/authStore';
-import { useChatStore } from '../stores/chatStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useUIStore } from '../stores/uiStore';
 import { useVoiceStore } from '../stores/voiceStore';
 import { formatDmHeaderName } from '../utils/dmFormatters';
 import { declineIncomingDmCall } from '../utils/dmCall';
-import { isChannelOnScreen } from '../utils/windowAttention';
 import {
   acceptIncomingDmCall,
   cancelOutgoingDmCall,
@@ -46,7 +45,7 @@ function ConnectedAndroidHost() {
   useAndroidLabels();
   useAndroidCall();
   useCameraOffInBackground();
-  useAlertCleanup();
+  useAlertCleanup(ALERT_CLEANER);
   useMediaDeniedHint();
   return null;
 }
@@ -156,43 +155,11 @@ function useCameraOffInBackground(): void {
   }, []);
 }
 
-/** Withdraw notifications the user no longer needs: read here or elsewhere, a ring that ended, a sign-out. */
-function useAlertCleanup(): void {
-  useEffect(() => {
-    // The open conversation never turns unread, and the message list
-    // acknowledges it even in the background: it counts once it is on screen.
-    const clearSeen = (wasUnread: ReadonlySet<string> | null) => {
-      const { currentChannelId, unreadChannels } = useChatStore.getState();
-      clearAndroidAlerts((id) => (id === currentChannelId || isChannelOnScreen(id)
-        ? document.visibilityState === 'visible' && isChannelOnScreen(id)
-        : (wasUnread === null || wasUnread.has(id)) && !unreadChannels.has(id)));
-    };
-    // A notification from before this page is compared with the first unread
-    // state the server sends; until then nothing is known to be read.
-    let hydrated = useChatStore.getState().readStates.size > 0;
-    if (hydrated) clearSeen(null);
-    const stopChat = useChatStore.subscribe((state, previous) => {
-      if (state.unreadChannels === previous.unreadChannels) return;
-      clearSeen(hydrated ? previous.unreadChannels : null);
-      hydrated = true;
-    });
-    const onVisibility = () => clearSeen(useChatStore.getState().unreadChannels);
-    document.addEventListener('visibilitychange', onVisibility);
-
-    const stopVoice = useVoiceStore.subscribe((state, previous) => {
-      if (previous.incomingCall && state.incomingCall?.dmChannelId !== previous.incomingCall.dmChannelId) clearAndroidRing();
-    });
-    const stopAuth = useAuthStore.subscribe((state, previous) => {
-      if (previous.user && state.user?.id !== previous.user.id) clearAllAndroidAlerts();
-    });
-    return () => {
-      stopChat();
-      stopVoice();
-      stopAuth();
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, []);
-}
+const ALERT_CLEANER: AlertCleaner = {
+  clearMessages: clearAndroidAlerts,
+  clearRing: clearAndroidRing,
+  clearAll: clearAllAndroidAlerts,
+};
 
 const DENIED_HINT_GAP_MS = 10_000;
 

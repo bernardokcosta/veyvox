@@ -301,12 +301,13 @@ loads when a conversation opens; there is no mark in the sidebar.
 |------|--------|-------|
 | `channel_ack` | channelId, messageId | user (multi-tab sync) |
 | `mark_unread` | channelId, messageId | user (multi-tab sync) |
-| `channel_unread_count` | counts: Record<channelId, number> | user; follows the event that moved the count, on the same socket (see "Unread counts") |
+| `channel_unread_count` | counts: Record<channelId, number>, mentionCounts?: Record<channelId, number> | user; follows the event that moved the count, on the same socket (see "Unread counts") |
 
 #### Unread counts
 
-The sidebar badges show how many messages are unread, not how many
-channels. The instance that hosts a channel or DM counts it, and the client
+The sidebar badges of direct conversations show how many messages are unread,
+those of spaces how many of them mention the user; the rest of a space's unread
+messages are only its dot. The instance that hosts a channel or DM counts it, and the client
 keeps the counts per origin (`stores/unreadCountStore.ts`).
 
 **What is counted.** Messages after the user's persisted read cursor
@@ -327,6 +328,17 @@ exactly when the real sum does. The cap also bounds the work: a count
 walks at most 100 entries of `idx_messages_channel_unread` or
 `idx_dm_messages_channel_unread` (database.md), however long the channel.
 
+**Mentions.** Next to the count of a space channel goes the number of its unread
+messages that mention the user (`countChannelMentions`): `<@id>`, a role they
+hold, `@everyone` or `@here`, less what they suppressed in the space. It is the
+rule the alerts use (`mentionReaches`, `packages/shared/src/messageAlerts.ts`),
+except that a level or a mute does not change the number. A webhook's mentions are
+those stored on delivery. The query reads at most the 500 newest unread messages
+that contain an `@`, from `idx_messages_channel_mentions`, which holds only those,
+so a long backlog without mentions costs one lookup. It runs for a new message only
+when that message can mention the user, and for `ready` only in channels with
+something unread. Direct conversations have no mention count.
+
 **Snapshot.** `ready.unreadCounts` holds an entry for every countable space
 channel and open DM in the payload, zero included. The client replaces that
 origin's counts with it on every `ready`. It reuses the permissions and read
@@ -344,6 +356,10 @@ the count never runs ahead of or behind the event it belongs to
 | `channel_ack`, `mark_unread` | the local persisted cursor moved |
 | `channel_updated` | the user's access may have changed |
 | `dm_channel_created` | a DM opened or reopened with messages already in it |
+| `message_updated` | mentions only: an edit of an unread message added or removed one |
+| `notification_settings_updated` | mentions only: the space's suppressed mentions changed |
+
+`counts` and `mentionCounts` each list only the channels whose number may have moved.
 
 A channel fan-out (`sendToChannel`, the visibility broadcast in
 `routes/channels.ts`) passes the permissions it computed to choose the
@@ -352,11 +368,8 @@ per recipient. `sendToSpace` events are never followed. A new channel has
 nothing to count, and a deleted channel or closed DM leaves the sidebar
 with its row, so neither is followed.
 
-**Client.** `SpaceUnreadBadge` sums the counts of the space's channels
-from the space's own origin; `DmUnreadBadge` sums the pinned copy of each
-conversation from the origin that serves it (`channelOriginMap`), so a
-conversation mirrored on several instances counts once. Both sum only
-channels in `chatStore.unreadChannels`, so the badge and the unread dot
+**Client.** `SpaceUnreadBadge` sums the mentions in the space's channels;
+`SidebarDms` shows the count of each conversation. Both use only channels in `chatStore.unreadChannels`, so the badge and the unread dot
 agree. A muted space keeps its badge in a quieter colour (sounds.md,
 "Notification settings").
 
@@ -394,6 +407,7 @@ its next follow-up or the next `ready`; its unread dot shows meanwhile.
 | `space_games_updated` | spaceId | space (when instance or space game availability changes; see [games-platform.md](games-platform.md)) |
 | `game_updated` | channelId, gameId, roomId, roomListChanged? | channel (VIEW_CHANNEL; notifies room snapshot / room list changes; see [games-platform.md](games-platform.md)) |
 | `space_layout_updated` | layout[], folders[], updatedAt? | user |
+| `sidebar_dms_updated` | dmChannelIds: string[] | user; the conversations kept in the space sidebar, in order (dm-system.md) |
 | `notification_settings_updated` | setting: NotificationSetting | user (all of their sockets on this instance) |
 
 `notification_settings_updated` follows every successful
@@ -562,6 +576,8 @@ space payloads are otherwise retained. No discovery subscription remains.
   supportsSendKeys?: boolean,      // true from an instance that recognises a repeated message POST by its clientId (api.md, "Repeating a send")
   supportsGames?: boolean,         // true from an instance running the game plugin platform (see games-platform.md)
   unreadCounts?: Record<channelId, number>, // unread messages per countable space channel and open DM, capped at 100 (see "Unread counts")
+  unreadMentionCounts?: Record<channelId, number>, // of those in a space channel, how many mention the user
+  sidebarDms?: string[],           // DM channels kept in the space sidebar, in order
   activeCalls?: ActiveCallInfo[],  // local DM IDs, caller/participants/state/startedAt only
   userActivities?: Record<userId, Activity[]>,  // space members, DM members and friends; keys are this instance's row ids
 }

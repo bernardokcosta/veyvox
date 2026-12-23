@@ -16,6 +16,7 @@ import { validateActivities } from './presenceEvent.js';
 import { deleteAttachmentFiles } from '../utils/fileCleanup.js';
 import { resolveEmbeds } from '../utils/embedResolver.js';
 import { config } from '../config.js';
+import { pushIncomingCall, pushSpaceMessage } from '../push/triggers.js';
 import { canActOnMemberInSpace } from '../utils/roleHierarchy.js';
 import { ERROR_MESSAGES, errorText } from '../utils/httpErrors.js';
 import type { ErrorCode, ErrorDetails } from '@veyvox/shared/src/errors';
@@ -258,6 +259,7 @@ function handleMessageCreate(event: Record<string, unknown>, userId: string, ws:
       type: 'message_created',
       message: messageWithUser,
     });
+    pushSpaceMessage(spaceId, channelId, messageWithUser);
 
     // Resolve embeds asynchronously
     setImmediate(() => {
@@ -1512,6 +1514,7 @@ async function handleDmCallStart(event: Record<string, unknown>, userId: string,
     callerId: userId,
     callerName: username,
   }, userId);
+  pushIncomingCall(dmChannelId, userId);
 
 }
 

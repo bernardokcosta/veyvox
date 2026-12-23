@@ -173,7 +173,8 @@
       "bots": "Boter",
       "developer": "Utvikler",
       "stickers": "Klistremerker",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Varsler"
     },
     "logOut": "Logg ut",
     "backToMenu": "Tilbake til innstillingsmenyen"
@@ -605,5 +606,17 @@
     "deletePackTitle": "Slette \"{{name}}\"?",
     "deletePackDescription": "Albumet fjernes. Allerede sendte klistremerker blir værende i chatten.",
     "deletePackSuccess": "Album slettet."
+  },
+  "notifications": {
+    "label": "Varsler på denne enheten",
+    "hint": "Direktemeldinger, omtaler, anrop og venneforespørsler når du ikke ser på Veyvox. Hvert område har egne innstillinger.",
+    "unsupported": "Denne nettleseren kan ikke vise varsler.",
+    "needsHttps": "Varsler krever en sikker tilkobling (https).",
+    "homeScreen": "På iPhone eller iPad må du først legge Veyvox til på Hjem-skjermen og åpne det derfra.",
+    "blocked": "Blokkert i nettleseren. Tillat varsler for dette nettstedet i innstillingene.",
+    "active": "De kommer også når Veyvox er lukket.",
+    "disabled": "Bare mens Veyvox er åpent: denne serveren har slått av push.",
+    "failed": "Bare mens Veyvox er åpent: fikk ikke kontakt med nettleserens push-tjeneste.",
+    "privacy": "Når Veyvox er lukket, kommer de kryptert gjennom tjenesten til nettleserprodusenten. Den ser når et varsel kommer, ikke hva det sier."
   }
 }

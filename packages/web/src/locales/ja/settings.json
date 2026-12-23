@@ -173,7 +173,8 @@
       "bots": "ボット",
       "developer": "開発者",
       "stickers": "スタンプ",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "通知"
     },
     "logOut": "ログアウト",
     "backToMenu": "設定メニューに戻る"
@@ -604,5 +605,17 @@
     "deletePackTitle": "\"{{name}}\"を削除しますか？",
     "deletePackDescription": "アルバムは削除されます。送信済みのスタンプはチャットに残ります。",
     "deletePackSuccess": "アルバムを削除しました。"
+  },
+  "notifications": {
+    "label": "この端末の通知",
+    "hint": "Veyvox を見ていないときのダイレクトメッセージ、メンション、通話、フレンド申請。設定はスペースごとに変えられます。",
+    "unsupported": "このブラウザーは通知を表示できません。",
+    "needsHttps": "通知には安全な接続（https）が必要です。",
+    "homeScreen": "iPhone や iPad では、先に Veyvox をホーム画面に追加し、そこから開いてください。",
+    "blocked": "ブラウザーでブロックされています。ブラウザーの設定でこのサイトの通知を許可してください。",
+    "active": "Veyvox を閉じていても届きます。",
+    "disabled": "Veyvox を開いている間だけです。このサーバーはプッシュ通知を無効にしています。",
+    "failed": "Veyvox を開いている間だけです。ブラウザーのプッシュサービスに接続できませんでした。",
+    "privacy": "Veyvox を閉じているときは、ブラウザー提供元のサービスを通って暗号化されて届きます。届いた時刻は分かりますが、内容は分かりません。"
   }
 }

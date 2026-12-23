@@ -489,10 +489,6 @@
       },
       "left": "Has salido del espacio",
       "leaveFailed": "No se pudo salir del espacio",
-      "unreadMessages_one": "{{count}} mensaje sin leer",
-      "unreadMessages_many": "{{count}} mensajes sin leer",
-      "unreadMessages_other": "{{count}} mensajes sin leer",
-      "unreadMessagesOver99": "Más de 99 mensajes sin leer",
       "voiceActive": "Hay gente en voz",
       "voiceHeading_one": "En voz — {{count}}",
       "voiceHeading_many": "En voz — {{count}}",
@@ -500,7 +496,8 @@
       "voiceMore_one": "{{count}} persona más en voz",
       "voiceMore_many": "{{count}} personas más en voz",
       "voiceMore_other": "{{count}} personas más en voz",
-      "voiceLoading": "Cargando…"
+      "voiceLoading": "Cargando…",
+      "unreadMentions": "Menciones sin leer: {{n}}"
     },
     "dmList": {
       "newDm": "Nuevo mensaje directo",
@@ -534,7 +531,12 @@
     "dmUnreadMessages_one": "{{count}} mensaje directo sin leer",
     "dmUnreadMessages_many": "{{count}} mensajes directos sin leer",
     "dmUnreadMessages_other": "{{count}} mensajes directos sin leer",
-    "dmUnreadMessagesOver99": "Más de 99 mensajes directos sin leer"
+    "dmUnreadMessagesOver99": "Más de 99 mensajes directos sin leer",
+    "friendRequests": "Solicitudes de amistad: {{n}}",
+    "keptDms": {
+      "keep": "Mantener en la barra lateral",
+      "remove": "Quitar de la barra lateral"
+    }
   },
   "channels": {
     "resizeHandle": "Cambiar el tamaño de la lista de canales",

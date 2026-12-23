@@ -479,12 +479,11 @@
       },
       "left": "已退出空间",
       "leaveFailed": "退出空间失败",
-      "unreadMessages_other": "{{count}} 条未读消息",
-      "unreadMessagesOver99": "超过 99 条未读消息",
       "voiceActive": "有人在语音频道",
       "voiceHeading_other": "语音频道中 — {{count}}",
       "voiceMore_other": "语音频道中还有 {{count}} 人",
-      "voiceLoading": "加载中…"
+      "voiceLoading": "加载中…",
+      "unreadMentions": "未读提及：{{n}}"
     },
     "dmList": {
       "newDm": "新建私信",
@@ -516,7 +515,12 @@
       "permissionMuted": "已静音（无发言权限）"
     },
     "dmUnreadMessages_other": "{{count}} 条未读私信",
-    "dmUnreadMessagesOver99": "超过 99 条未读私信"
+    "dmUnreadMessagesOver99": "超过 99 条未读私信",
+    "friendRequests": "好友请求：{{n}}",
+    "keptDms": {
+      "keep": "保留在侧边栏",
+      "remove": "从侧边栏移除"
+    }
   },
   "channels": {
     "resizeHandle": "调整频道列表大小",

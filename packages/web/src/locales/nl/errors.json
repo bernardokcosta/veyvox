@@ -269,5 +269,6 @@
   "space_owner_display_invalid": "Deze weergave-instellingen voor de eigenaar zijn ongeldig: elke schakelaar is aan of uit en de kleur is een #rrggbb-waarde.",
   "game_crashed": "Het spel is onverwacht gestopt. Start over een moment een nieuw spel.",
   "game_manifest_changed": "Het spel is gewijzigd terwijl je het bekeek. Controleer het opnieuw.",
-  "webhook_limit_reached": "Een kanaal kan hooguit {{max}} webhooks hebben."
+  "webhook_limit_reached": "Een kanaal kan hooguit {{max}} webhooks hebben.",
+  "push_disabled": "Pushmeldingen zijn op deze server uitgeschakeld."
 }

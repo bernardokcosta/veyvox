@@ -1,16 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { matchPath, useNavigate } from 'react-router-dom';
+import { isMobileViewport } from '../platform/interfaceScale';
 import { useChatStore, addedRealtimeMessageEvents } from '../stores/chatStore';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useAuthStore } from '../stores/authStore';
-import { onNotificationClick, updateBadgeCount, type NotificationOptions } from '../platform/notifications';
+import { onNotificationClick, updateBadgeCount, type AlertOptions } from '../platform/notifications';
 import { messageAlertCategory, messageAlertsUser, showAlertNotification } from '../utils/alerts';
 import { hasWindowAttention, trackWindowAttention } from '../utils/windowAttention';
 import i18n from '../i18n';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useUIStore } from '../stores/uiStore';
 import { openScreenOnCurrentEntry } from '../utils/mobileHistory';
-import { isRingingCallLine, notificationBody } from '../utils/notificationBody';
+import { useAppBadgeCount } from '../hooks/useAppBadgeCount';
+import { isRingingCallLine, notificationBody, notificationTitle } from '../utils/notificationBody';
 
 /** How long a click made before the client has loaded may still open its conversation. */
 const CLICK_WAIT_MS = 30_000;
@@ -30,11 +32,16 @@ export function NotificationController() {
   const currentUser = useAuthStore((s) => s.user);
   const isInitialMount = useRef(true);
   /** A click waiting for the client to load; navigating re-runs the effect below. */
-  const waitingClick = useRef<{ click: NotificationOptions; at: number } | null>(null);
+  const waitingClick = useRef<{ click: AlertOptions; at: number } | null>(null);
 
   useEffect(() => {
-    const open = ({ channelId, spaceId, userId }: NotificationOptions) => {
-      if (!channelId || !userId || userId !== useAuthStore.getState().user?.id) return;
+    const open = ({ channelId, spaceId, userId, own, kind }: AlertOptions) => {
+      if (kind === 'friend_request') {
+        navigate('/channels/@me');
+        if (useUIStore.getState().isMobile) openScreenOnCurrentEntry('friends', {});
+        return;
+      }
+      if (!channelId || (!own && (!userId || userId !== useAuthStore.getState().user?.id))) return;
       const spaces = useSpaceStore.getState();
       const targetSpace = spaces.channelToSpaceMap.get(channelId);
       if (targetSpace !== spaceId || (!targetSpace && !spaces.dmChannels.some(dm => dm.id === channelId))) return;
@@ -57,6 +64,18 @@ export function NotificationController() {
       waitingClick.current = null;
       if (Date.now() - at < CLICK_WAIT_MS) open(click);
     });
+    // The worker opened the app for a click (push-sw.js). The address shows the
+    // conversation; on a phone that is a screen, opened once it is known.
+    const { hash, pathname } = window.location;
+    if (hash === '#notification') {
+      navigate(pathname, { replace: true });
+      const target = matchPath('/channels/:spaceId/:channelId', pathname)?.params;
+      if (target?.channelId && isMobileViewport()) {
+        waitingClick.current = {
+          click: { own: true, channelId: target.channelId, spaceId: target.spaceId === '@me' ? undefined : target.spaceId }, at: Date.now(),
+        };
+      }
+    }
     const stopClicks = onNotificationClick((click) => {
       if (loaded()) open(click);
       else waitingClick.current = { click, at: Date.now() };
@@ -83,13 +102,10 @@ export function NotificationController() {
         const alert = newEvents.find((event) => messageAlertsUser(event) && !isRingingCallLine(event.message));
         if (alert) {
           const { message } = alert;
-          // i18n.t, not a hook: read at notification time, in the language
-          // selected now rather than when this subscription was made.
-          const displayName = message.user?.displayName || message.user?.username || i18n.t('chat:notification.unknownSender');
-          const body = notificationBody(message, alert.channelId);
           // The event's channel id is the one the message was filed under; a
           // DM message has no `channelId` of its own (it has `dmChannelId`).
-          showAlertNotification('message', displayName, body, {
+          showAlertNotification('message', notificationTitle(message, alert.channelId), notificationBody(message, alert.channelId), {
+            messageId: message.id,
             channelId: alert.channelId,
             spaceId: useSpaceStore.getState().channelToSpaceMap.get(alert.channelId),
             userId: currentUser?.id,
@@ -105,13 +121,8 @@ export function NotificationController() {
     };
   }, [currentUser?.id]);
 
-  // Badge count (Electron only)
-  useEffect(() => {
-    const unsubscribe = useChatStore.subscribe((state) => {
-      updateBadgeCount(state.unreadChannels.size);
-    });
-    return unsubscribe;
-  }, []);
+  const badgeCount = useAppBadgeCount();
+  useEffect(() => updateBadgeCount(badgeCount), [badgeCount]);
 
   // DM call notification
   useEffect(() => {

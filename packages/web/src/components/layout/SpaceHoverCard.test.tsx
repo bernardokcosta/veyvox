@@ -212,9 +212,9 @@ describe('SpaceVoiceIndicator', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('gives the corner to the unread count badge', () => {
+  it('gives the corner to the unread mention badge', () => {
     setVoice([['v1', ['u0']]]);
-    useUnreadCountStore.getState().hydrate({ t1: 3 });
+    useUnreadCountStore.getState().hydrate({ t1: 3 }, { t1: 3 });
     useChatStore.setState({ unreadChannels: new Set(['t1']) });
     const { container } = render(<SpaceVoiceIndicator spaceId="s1" />);
     expect(container).toBeEmptyDOMElement();

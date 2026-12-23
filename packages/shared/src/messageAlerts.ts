@@ -1,6 +1,15 @@
-import type { ChannelNotificationPolicy, UserStatus } from '@veyvox/shared';
-import { OWNER_MENTION_ID } from '@veyvox/shared/src/mentions';
-import { contentMentionsAny } from './mentionTokens';
+import type { ChannelNotificationPolicy, UserStatus } from './types.js';
+import { OWNER_MENTION_ID, splitMentions } from './mentions.js';
+
+// The rule that decides whether a message, a friend request or a call alerts
+// its reader. Shared, so the sound and the notification of an open client and
+// the server's Web Push always agree (docs/systems/sounds.md, "Which messages
+// alert"; docs/systems/push.md).
+
+/** Whether `content` mentions any of `userIds` with a `<@id>` token outside code. */
+export function contentMentionsAny(content: string, userIds: ReadonlySet<string>): boolean {
+  return splitMentions(content).some((part) => part.kind === 'user' && userIds.has(part.userId));
+}
 
 /** What a message mentions, as the reader needs it to decide whether it mentions them. */
 export interface MessageMentionInput {
@@ -45,6 +54,22 @@ export function messageMentions(input: MessageMentionInput): MessageMentions {
   return { direct, everyone, role };
 }
 
+/** Which mentions a space's setting holds back: its two suppress switches. */
+export type MentionSuppression = Partial<Pick<ChannelNotificationPolicy, 'suppressEveryone' | 'suppressRoles'>>;
+
+/**
+ * Whether a message mentions the reader in a way they did not suppress. The
+ * alert rule at level `mentions` and the mention count of a space's badge
+ * (websocket.md, "Unread counts"). Mutes and levels decide what alerts, not
+ * what waits, so they do not change the count.
+ */
+export function mentionReaches(input: MessageMentionInput, suppression: MentionSuppression): boolean {
+  const m = messageMentions(input);
+  return m.direct
+    || (m.everyone && suppression.suppressEveryone !== true)
+    || (m.role && suppression.suppressRoles !== true);
+}
+
 /** Whether a message mentions the reader in any way: what the highlight shows. */
 export function mentionsReader(input: MessageMentionInput): boolean {
   const m = messageMentions(input);
@@ -55,8 +80,8 @@ export function mentionsReader(input: MessageMentionInput): boolean {
  * The rule that decides whether a freshly-arrived chat message alerts the user.
  * Pure; the caller answers who wrote it, which id is the user's in that
  * channel and what the channel's notification settings are (see
- * `messageAlertsUser` in utils/alerts.ts, which both outputs of the `message`
- * alert kind go through). Documented in docs/systems/sounds.md ("Which
+ * `messageAlertsUser` in the web client's utils/alerts.ts, which both outputs of the
+ * `message` alert kind go through, and push/triggers.ts on the server). Documented in docs/systems/sounds.md ("Which
  * messages alert").
  *
  * Rule:
@@ -82,7 +107,7 @@ export interface MessageAlertInput extends MessageMentionInput {
   isDmChannel: boolean;
   allChannels: boolean;
   /** The channel's resolved settings (`resolveChannelNotificationPolicy`); not read for a DM. */
-  notification: Pick<ChannelNotificationPolicy, 'level' | 'muted'> & Partial<Pick<ChannelNotificationPolicy, 'suppressEveryone' | 'suppressRoles'>>;
+  notification: Pick<ChannelNotificationPolicy, 'level' | 'muted'> & MentionSuppression;
 }
 
 export function isMessageAlert(input: MessageAlertInput): boolean {
@@ -94,29 +119,25 @@ export function isMessageAlert(input: MessageAlertInput): boolean {
       return false;
     case 'all':
       return true;
-    case 'mentions': {
-      if (input.allChannels) return true;
-      const m = messageMentions(input);
-      return m.direct
-        || (m.everyone && input.notification.suppressEveryone !== true)
-        || (m.role && input.notification.suppressRoles !== true);
-    }
+    case 'mentions':
+      return input.allChannels || mentionReaches(input, input.notification);
   }
 }
 
 /**
- * Attention-seeking alerts the client can raise on its own. Each kind covers
- * both of its outputs: the in-app cue and the OS notification.
+ * Attention-seeking alerts. Each kind covers all of its outputs: the in-app
+ * cue, the OS notification of an open client and the server's Web Push.
  *
  * - `message`: `message.ogg` and the new-message OS notification.
  * - `incoming_call`: the `call_ringing.ogg` loop and the "is calling you" OS
  *   notification.
+ * - `friend_request`: a notification. It has no sound.
  *
  * Cues that answer the user's own action (mute, deafen, camera, join/leave,
  * watch/stop watching, the outgoing `call_calling` loop) and the unread badge
  * are not alerts and never pass through this gate.
  */
-export type AlertKind = 'message' | 'incoming_call';
+export type AlertKind = 'message' | 'incoming_call' | 'friend_request';
 
 /**
  * The Do Not Disturb rule, in one place. `selfStatus` is the user's chosen
@@ -131,6 +152,12 @@ export function isAlertAllowed(kind: AlertKind, selfStatus: UserStatus | null | 
   switch (kind) {
     case 'message':
     case 'incoming_call':
+    case 'friend_request':
       return selfStatus !== 'dnd';
   }
+}
+
+/** Message text as a notification shows it: without Markdown marks. */
+export function withoutMarkdownMarks(text: string): string {
+  return text.replace(/[*_~`>#\-[\]]/g, '');
 }

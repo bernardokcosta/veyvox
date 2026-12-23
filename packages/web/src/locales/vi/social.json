@@ -101,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Mở bài"
+  },
+  "notification": {
+    "requestTitle": "Lời mời kết bạn",
+    "requestBody": "{{name}} muốn kết bạn với bạn"
   }
 }

@@ -341,6 +341,13 @@ erase instance data as part of this upgrade. See [directory.md](directory.md).
 
 The `data/` directory is excluded from the rsync, so application data on each box is never overwritten by a deploy.
 
+### Web Push
+
+Works without setup on an https server that can reach the internet: browsers whose
+users turned notifications on are sent encrypted pushes through their maker's push
+service. `WEB_PUSH_ENABLED=false` in `.env` turns it off. What that service learns is
+in [push.md](push.md), "What leaves the server".
+
 ### Update a running instance: `update.sh`
 
 The operator-facing update path, and what the admin Updates panel points at.

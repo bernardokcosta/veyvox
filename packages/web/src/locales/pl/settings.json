@@ -173,7 +173,8 @@
       "bots": "Boty",
       "developer": "Deweloper",
       "stickers": "Naklejki",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Powiadomienia"
     },
     "logOut": "Wyloguj",
     "backToMenu": "Wróć do menu ustawień"
@@ -607,5 +608,17 @@
     "deletePackTitle": "Usunąć \"{{name}}\"?",
     "deletePackDescription": "Album zostanie usunięty. Wysłane naklejki pozostaną na czacie.",
     "deletePackSuccess": "Usunięto album."
+  },
+  "notifications": {
+    "label": "Powiadomienia na tym urządzeniu",
+    "hint": "Wiadomości bezpośrednie, wzmianki, połączenia i zaproszenia do znajomych, gdy nie patrzysz na Veyvox. Każda przestrzeń ma własne ustawienia.",
+    "unsupported": "Ta przeglądarka nie może wyświetlać powiadomień.",
+    "needsHttps": "Powiadomienia wymagają bezpiecznego połączenia (https).",
+    "homeScreen": "Na iPhonie lub iPadzie najpierw dodaj Veyvox do ekranu początkowego i otwórz go stamtąd.",
+    "blocked": "Zablokowane w przeglądarce. Zezwól na powiadomienia z tej witryny w jej ustawieniach.",
+    "active": "Docierają też, gdy Veyvox jest zamknięty.",
+    "disabled": "Tylko gdy Veyvox jest otwarty: ten serwer ma wyłączone powiadomienia push.",
+    "failed": "Tylko gdy Veyvox jest otwarty: brak połączenia z usługą push przeglądarki.",
+    "privacy": "Gdy Veyvox jest zamknięty, przechodzą zaszyfrowane przez usługę producenta przeglądarki. Widzi ona, kiedy powiadomienie nadchodzi, a nie jego treść."
   }
 }

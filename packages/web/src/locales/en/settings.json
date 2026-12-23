@@ -173,7 +173,8 @@
       "bots": "Bots",
       "developer": "Developer",
       "stickers": "Stickers",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Notifications"
     },
     "logOut": "Log Out",
     "backToMenu": "Back to settings menu"
@@ -606,5 +607,17 @@
     "deletePackTitle": "Delete \"{{name}}\"?",
     "deletePackDescription": "The album is removed. Stickers already sent stay available in chat.",
     "deletePackSuccess": "Album deleted."
+  },
+  "notifications": {
+    "label": "Notifications on this device",
+    "hint": "Direct messages, mentions, calls and friend requests while you are not looking at Veyvox. Each space has its own settings.",
+    "unsupported": "This browser cannot show notifications.",
+    "needsHttps": "Notifications need a secure connection (https).",
+    "homeScreen": "On an iPhone or iPad, add Veyvox to the Home Screen first and open it from there.",
+    "blocked": "Blocked in your browser. Allow notifications for this site in its settings.",
+    "active": "They also arrive while Veyvox is closed.",
+    "disabled": "Only while Veyvox is open: this server has push turned off.",
+    "failed": "Only while Veyvox is open: your browser's push service could not be reached.",
+    "privacy": "While Veyvox is closed they come through the service of your browser's maker, encrypted. It sees when one arrives, not what it says."
   }
 }

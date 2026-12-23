@@ -173,7 +173,8 @@
       "bots": "Botit",
       "developer": "Kehittäjä",
       "stickers": "Tarrat",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Ilmoitukset"
     },
     "logOut": "Kirjaudu ulos",
     "backToMenu": "Takaisin asetusvalikkoon"
@@ -605,5 +606,17 @@
     "deletePackTitle": "Poistetaanko \"{{name}}\"?",
     "deletePackDescription": "Albumi poistetaan. Jo lähetetyt tarrat säilyvät chatissa.",
     "deletePackSuccess": "Albumi poistettu."
+  },
+  "notifications": {
+    "label": "Ilmoitukset tällä laitteella",
+    "hint": "Yksityisviestit, maininnat, puhelut ja kaveripyynnöt, kun et katso Veyvoxia. Jokaisella tilalla on omat asetuksensa.",
+    "unsupported": "Tämä selain ei voi näyttää ilmoituksia.",
+    "needsHttps": "Ilmoitukset vaativat suojatun yhteyden (https).",
+    "homeScreen": "Lisää Veyvox iPhonessa tai iPadissa ensin Koti-valikkoon ja avaa se sieltä.",
+    "blocked": "Estetty selaimessa. Salli tämän sivuston ilmoitukset selaimen asetuksissa.",
+    "active": "Ne tulevat myös, kun Veyvox on suljettu.",
+    "disabled": "Vain kun Veyvox on auki: tämä palvelin on poistanut push-viestit käytöstä.",
+    "failed": "Vain kun Veyvox on auki: selaimen push-palveluun ei saatu yhteyttä.",
+    "privacy": "Kun Veyvox on suljettu, ne tulevat salattuina selaimen valmistajan palvelun kautta. Se näkee, milloin ilmoitus tulee, ei sen sisältöä."
   }
 }

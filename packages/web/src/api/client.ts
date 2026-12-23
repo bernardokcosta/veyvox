@@ -16,6 +16,9 @@ import i18n from '../i18n';
 import { isRateLimitScope, parseRetryAfterSeconds, type RateLimitScope } from '@veyvox/shared/src/retryAfter';
 import { createReadRecovery } from './readRecovery';
 import type {
+  PushConfigResponse,
+  PushSubscriptionRequest,
+  SidebarDmsState,
   NotificationSetting,
   NotificationSettingsResponse,
   UpdateNotificationSettingRequest,
@@ -240,6 +243,7 @@ export class VeyvoxApiClient {
   };
 
   readonly users: {
+    setSidebarDms: (dmChannelIds: string[]) => Promise<SidebarDmsState>;
     me: () => Promise<User>;
     update: (data: UpdateUserRequest) => Promise<User>;
     get: (id: string) => Promise<User>;
@@ -547,6 +551,11 @@ export class VeyvoxApiClient {
   gameIcons: {
     upload: (data: { image: string }) => Promise<GameIconUpload>;
   };
+  push: {
+    config: () => Promise<PushConfigResponse>;
+    subscribe: (subscription: PushSubscriptionRequest) => Promise<void>;
+    unsubscribe: (endpoint: string) => Promise<void>;
+  };
   bookmarks: {
     list: (params?: { cursor?: string; limit?: number }) => Promise<BookmarkPage>;
     keys: (kind: BookmarkKind, channelId: string) => Promise<string[]>;
@@ -792,6 +801,11 @@ export class VeyvoxApiClient {
       upload: (data) => request('POST', '/game-icons', data),
     };
 
+    this.push = {
+      config: () => request<PushConfigResponse>('GET', '/push/config'),
+      subscribe: (subscription) => send('PUT', '/push/subscriptions', subscription, true, async () => undefined),
+      unsubscribe: (endpoint) => send('DELETE', '/push/subscriptions', { endpoint }, true, async () => undefined),
+    };
     this.bookmarks = {
       list: (params = {}) => {
         const query = new URLSearchParams();
@@ -820,6 +834,7 @@ export class VeyvoxApiClient {
     };
 
     this.users = {
+      setSidebarDms: (dmChannelIds) => request<SidebarDmsState>('PUT', '/users/@me/sidebar-dms', { dmChannelIds }),
       me: () => request<User>('GET', '/users/@me'),
       update: (data: UpdateUserRequest) => request<User>('PATCH', '/users/@me', data),
       get: (id: string) => request<User>('GET', `/users/${id}`),

@@ -233,7 +233,7 @@ When introducing a new input or contenteditable surface, no extra work is needed
 
 | Colour | Meaning | Used by |
 |--------|---------|---------|
-| `accent-rose` / `bg-notification` | Someone is waiting on you: unread messages, mentions, pending friend requests | channel unread dots, mobile bottom-nav badges, the space and DM count badges in the space sidebar (`UnreadCountBadge`, dark text; a muted space's badge is `interactive-muted`) |
+| `accent-rose` / `bg-notification` | Someone is waiting on you: unread messages, mentions, pending friend requests | channel unread dots, mobile bottom-nav badges, the mention badge of a space, the unread badge of a conversation and the friend requests on the home button in the space sidebar (`UnreadCountBadge`, dark text; a muted space's badge is `interactive-muted`) |
 | `accent-amber` | Informational, no one is blocked: an available instance update | settings tab and sidebar badges |
 
 A settings section carries a count (`SettingsSection.badgeCount`) when the number

@@ -484,15 +484,13 @@
       },
       "left": "Ruimte verlaten",
       "leaveFailed": "Ruimte verlaten mislukt",
-      "unreadMessages_one": "{{count}} ongelezen bericht",
-      "unreadMessages_other": "{{count}} ongelezen berichten",
-      "unreadMessagesOver99": "Meer dan 99 ongelezen berichten",
       "voiceActive": "Er zitten mensen in spraak",
       "voiceHeading_one": "In spraak — {{count}}",
       "voiceHeading_other": "In spraak — {{count}}",
       "voiceMore_one": "Nog {{count}} persoon in spraak",
       "voiceMore_other": "Nog {{count}} mensen in spraak",
-      "voiceLoading": "Laden…"
+      "voiceLoading": "Laden…",
+      "unreadMentions": "Ongelezen vermeldingen: {{n}}"
     },
     "dmList": {
       "newDm": "Nieuw privébericht",
@@ -525,7 +523,12 @@
     },
     "dmUnreadMessages_one": "{{count}} ongelezen privébericht",
     "dmUnreadMessages_other": "{{count}} ongelezen privéberichten",
-    "dmUnreadMessagesOver99": "Meer dan 99 ongelezen privéberichten"
+    "dmUnreadMessagesOver99": "Meer dan 99 ongelezen privéberichten",
+    "friendRequests": "Vriendschapsverzoeken: {{n}}",
+    "keptDms": {
+      "keep": "In de zijbalk houden",
+      "remove": "Uit de zijbalk halen"
+    }
   },
   "channels": {
     "resizeHandle": "Kanallijst groter of kleiner maken",

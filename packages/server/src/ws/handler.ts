@@ -39,7 +39,9 @@ import { presenceUpdateFor, projectActivityPlayback, snapshotActivities } from '
 import { isGroupConversation } from '../utils/dmConversation.js';
 import { memberRolesView, rolesForViewer } from '../utils/permissionDataView.js';
 import { ownerDisplayView } from '../utils/ownerDisplay.js';
-import { canCountUnread, readyUnreadCounts, unreadCountFollowUp } from './channelUnreadCounts.js';
+import { readSidebarDms } from '../utils/sidebarDms.js';
+import { pushMissedCall } from '../push/triggers.js';
+import { canCountUnread, readyMentionCounts, readyUnreadCounts, unreadCountFollowUp } from './channelUnreadCounts.js';
 import { userWrittenMessages } from '../db/userWrittenMessages.js';
 import { isBotTokenString, isRetiredLegacyBotJwt, verifyBotToken } from '../utils/botTokens.js';
 import { botActivityAsLive, parseStoredBotActivity } from '../utils/botActivity.js';
@@ -796,6 +798,7 @@ class ConnectionManager {
     // 'cancelled' when the caller hung up a ringing call, 'ended' when an
     // active call ran down, 'missed' when a ringing call got no answer.
     this.writeDmCallHistory(dmChannelId, outcome ?? (kind === 'dm_call_rejected' ? 'rejected' : meta.state === 'active' ? 'ended' : 'missed'));
+    if (kind === 'dm_call_ended' && meta.state === 'ringing') pushMissedCall(dmChannelId, meta.callerId, meta.declinedUserIds);
     const participants = Array.from(room.participants);
     // The caller of a ringing call holds no seat but owns the voice binding,
     // unless they have since joined some other room.
@@ -1423,6 +1426,8 @@ export function buildReadyPayload(userId: string): {
   supportsGames: boolean;
   supportsSendKeys: boolean;
   unreadCounts: Record<string, number>;
+  unreadMentionCounts: Record<string, number>;
+  sidebarDms: string[];
   readStates: ReadState[];
   activeCalls: ActiveCallInfo[];
   userActivities: Record<string, Activity[]>;
@@ -1796,13 +1801,10 @@ export function buildReadyPayload(userId: string): {
     for (const friend of friendRows) collectUserActivities(friend);
   }
 
-  const unreadCounts = readyUnreadCounts(
-    userId,
-    countableChannelIds,
-    dmChannels.map(dm => dm.id),
-    new Map(readStateRows.map(rs => [rs.channelId, rs.lastReadMessageId])),
-  );
-  return { supportsGames: true, supportsPoke: true, supportsSendKeys: true, unreadCounts, user, spaces, dmChannels, folders, spaceLayout, layoutUpdatedAt, voiceStates, voiceChannelElapsedSeconds, voiceUserStates, spaceVoiceStates, readStates, activeCalls, userActivities };
+  const cursors = new Map(readStateRows.map(rs => [rs.channelId, rs.lastReadMessageId]));
+  const unreadCounts = readyUnreadCounts(userId, countableChannelIds, dmChannels.map(dm => dm.id), cursors);
+  const unreadMentionCounts = readyMentionCounts(userId, countableChannelIds, unreadCounts, cursors);
+  return { supportsGames: true, supportsPoke: true, supportsSendKeys: true, unreadCounts, unreadMentionCounts, sidebarDms: readSidebarDms(userId), user, spaces, dmChannels, folders, spaceLayout, layoutUpdatedAt, voiceStates, voiceChannelElapsedSeconds, voiceUserStates, spaceVoiceStates, readStates, activeCalls, userActivities };
 }
 
 export async function registerWebSocket(app: FastifyInstance): Promise<void> {

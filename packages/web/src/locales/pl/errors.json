@@ -269,5 +269,6 @@
   "space_owner_display_invalid": "Te ustawienia wyświetlania właściciela są nieprawidłowe: każdy przełącznik jest włączony lub wyłączony, a kolor ma postać #rrggbb.",
   "game_crashed": "Gra niespodziewanie się zatrzymała. Za chwilę uruchom nową.",
   "game_manifest_changed": "Gra zmieniła się podczas sprawdzania. Sprawdź ją ponownie.",
-  "webhook_limit_reached": "Kanał może mieć maksymalnie {{max}} webhooków."
+  "webhook_limit_reached": "Kanał może mieć maksymalnie {{max}} webhooków.",
+  "push_disabled": "Powiadomienia push są wyłączone na tym serwerze."
 }

@@ -165,6 +165,20 @@ order and not a search result. It does not reopen the DM for someone who
 closed it: they find the row in the history when the DM opens again. In a
 conversation with nothing but notices left the preview falls back to none.
 
+## Conversations in the sidebar
+
+The space sidebar shows direct conversations under the home button
+(`components/layout/SidebarDms.tsx`): first those the user keeps there, in the order
+they were added, then every other one with unread messages, in the order of the list. A bubble has
+the avatar, the other person's status and the unread count. **Keep in sidebar** and
+**Remove from sidebar** are in the conversation's menu, in the list and on the bubble.
+Phones have no such sidebar and do not offer it.
+
+The list is the user's, not the device's: `sidebar_dms`, at most 50, sent in
+`ready.sidebarDms` and `sidebar_dms_updated` (api.md, "Conversations in the sidebar").
+A conversation the user left or that was deleted is not listed. This is unrelated to
+"Pins", which are messages inside a conversation.
+
 ## System messages and current-instance invitations
 
 `DmSystemEvent`/`parseDmSystemEvent` are the content contract. Writers use

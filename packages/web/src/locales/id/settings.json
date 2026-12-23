@@ -173,7 +173,8 @@
       "bots": "Bot",
       "developer": "Pengembang",
       "stickers": "Stiker",
-      "android": "Android"
+      "android": "Android",
+      "notifications": "Notifikasi"
     },
     "logOut": "Keluar",
     "backToMenu": "Kembali ke menu pengaturan"
@@ -605,5 +606,17 @@
     "deletePackTitle": "Hapus \"{{name}}\"?",
     "deletePackDescription": "Album dihapus. Stiker yang sudah terkirim tetap ada di chat.",
     "deletePackSuccess": "Album dihapus."
+  },
+  "notifications": {
+    "label": "Notifikasi di perangkat ini",
+    "hint": "Pesan langsung, sebutan, panggilan, dan permintaan pertemanan saat Anda tidak melihat Veyvox. Setiap ruang punya pengaturan sendiri.",
+    "unsupported": "Peramban ini tidak dapat menampilkan notifikasi.",
+    "needsHttps": "Notifikasi memerlukan koneksi aman (https).",
+    "homeScreen": "Di iPhone atau iPad, tambahkan dulu Veyvox ke Layar Utama lalu buka dari sana.",
+    "blocked": "Diblokir di peramban Anda. Izinkan notifikasi untuk situs ini di pengaturannya.",
+    "active": "Juga sampai saat Veyvox ditutup.",
+    "disabled": "Hanya saat Veyvox terbuka: server ini mematikan push.",
+    "failed": "Hanya saat Veyvox terbuka: layanan push peramban Anda tidak dapat dihubungi.",
+    "privacy": "Saat Veyvox ditutup, notifikasi lewat layanan pembuat peramban Anda, terenkripsi. Layanan itu melihat kapan notifikasi tiba, bukan isinya."
   }
 }

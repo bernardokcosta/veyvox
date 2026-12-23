@@ -8,9 +8,10 @@ import { useNotificationSettingsStore } from '../../stores/notificationSettingsS
 import { UnreadCountBadge } from './UnreadCountBadge';
 
 /**
- * The sum of a native space's unread messages.
+ * The sum of a space's unread mentions (websocket.md, "Unread counts"). Other
+ * unread messages show only the dot beside the icon.
  * Only channels the client also holds as unread are summed, so the badge and
- * the unread dot agree; a host without counts shows no badge.
+ * the unread dot agree; a server without counts shows no badge.
  */
 export function SpaceUnreadBadge({ spaceId }: { spaceId: string }) {
   const { t } = useTranslation('spaces');
@@ -20,7 +21,7 @@ export function SpaceUnreadBadge({ spaceId }: { spaceId: string }) {
   useNotificationSettingsStore(s => s.clock);
   const muted = isMuteActive(setting, Date.now());
   if (total === 0) return null;
-  const label = total > 99 ? t('sidebar.space.unreadMessagesOver99') : t('sidebar.space.unreadMessages', { count: total });
+  const label = t('sidebar.space.unreadMentions', { n: total > 99 ? '99+' : total });
   return <UnreadCountBadge count={total} muted={muted} label={label} />;
 }
 
@@ -32,9 +33,9 @@ export function SpaceUnreadBadge({ spaceId }: { spaceId: string }) {
 export function useSpaceUnreadTotal(spaceId: string): number {
   const channelSpaces = useSpaceStore(s => s.channelToSpaceMap);
   const unread = useChatStore(s => s.unreadChannels);
-  const counts = useUnreadCountStore(s => s.counts);
+  const mentions = useUnreadCountStore(s => s.mentions);
   let total = 0;
-  for (const [channelId, count] of Object.entries(counts ?? {})) {
+  for (const [channelId, count] of Object.entries(mentions)) {
     if (channelSpaces.get(channelId) === spaceId && unread.has(channelId)) total += count;
   }
   return total;

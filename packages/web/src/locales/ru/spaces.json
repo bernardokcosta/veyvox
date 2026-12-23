@@ -494,11 +494,6 @@
       },
       "left": "Вы покинули пространство",
       "leaveFailed": "Не удалось покинуть пространство",
-      "unreadMessages_one": "{{count}} непрочитанное сообщение",
-      "unreadMessages_few": "{{count}} непрочитанных сообщения",
-      "unreadMessages_many": "{{count}} непрочитанных сообщений",
-      "unreadMessages_other": "{{count}} непрочитанного сообщения",
-      "unreadMessagesOver99": "Более 99 непрочитанных сообщений",
       "voiceActive": "Есть люди в голосовом канале",
       "voiceHeading_one": "В голосовом канале — {{count}}",
       "voiceHeading_few": "В голосовом канале — {{count}}",
@@ -508,7 +503,8 @@
       "voiceMore_few": "Ещё {{count}} человека в голосовом канале",
       "voiceMore_many": "Ещё {{count}} человек в голосовом канале",
       "voiceMore_other": "Ещё {{count}} человека в голосовом канале",
-      "voiceLoading": "Загрузка…"
+      "voiceLoading": "Загрузка…",
+      "unreadMentions": "Непрочитанные упоминания: {{n}}"
     },
     "dmList": {
       "newDm": "Новое личное сообщение",
@@ -543,7 +539,12 @@
     "dmUnreadMessages_few": "{{count}} непрочитанных личных сообщения",
     "dmUnreadMessages_many": "{{count}} непрочитанных личных сообщений",
     "dmUnreadMessages_other": "{{count}} непрочитанного личного сообщения",
-    "dmUnreadMessagesOver99": "Более 99 непрочитанных личных сообщений"
+    "dmUnreadMessagesOver99": "Более 99 непрочитанных личных сообщений",
+    "friendRequests": "Запросы в друзья: {{n}}",
+    "keptDms": {
+      "keep": "Оставить на боковой панели",
+      "remove": "Убрать с боковой панели"
+    }
   },
   "channels": {
     "resizeHandle": "Изменить размер списка каналов",

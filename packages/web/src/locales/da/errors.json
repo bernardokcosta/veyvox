@@ -269,5 +269,6 @@
   "space_owner_display_invalid": "Disse indstillinger for ejervisning er ugyldige: hver kontakt er til eller fra, og farven er en #rrggbb-værdi.",
   "game_crashed": "Spillet stoppede uventet. Start et nyt om et øjeblik.",
   "game_manifest_changed": "Spillet ændrede sig, mens du gennemgik det. Tjek det igen.",
-  "webhook_limit_reached": "En kanal kan højst have {{max}} webhooks."
+  "webhook_limit_reached": "En kanal kan højst have {{max}} webhooks.",
+  "push_disabled": "Push-notifikationer er slået fra på denne server."
 }

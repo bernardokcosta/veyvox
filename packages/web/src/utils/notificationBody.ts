@@ -1,6 +1,7 @@
 import type { MessageWithUser } from '@veyvox/shared';
 import { parseDmSystemEvent } from '@veyvox/shared/src/dmSystemEvents';
 import { OWNER_MENTION_ID } from '@veyvox/shared/src/mentions';
+import { withoutMarkdownMarks } from '@veyvox/shared/src/messageAlerts';
 import { webhookCardText } from '@veyvox/shared/src/webhookCards';
 import i18n from '../i18n';
 import { selectChannelSpace, useSpaceStore } from '../stores/spaceStore';
@@ -17,7 +18,7 @@ const BODY_LENGTH = 100;
 function partText(part: MentionPart, channelId: string): string {
   switch (part.kind) {
     case 'text':
-      return replaceEmojiShortcodesInMarkdownSource(part.text).replace(/[*_~`>#\-[\]]/g, '');
+      return withoutMarkdownMarks(replaceEmojiShortcodesInMarkdownSource(part.text));
     case 'everyone':
       return part.token;
     case 'user': {
@@ -33,6 +34,22 @@ function partText(part: MentionPart, channelId: string): string {
       return `@${name || i18n.t('chat:message.mention.unknownRole')}`;
     }
   }
+}
+
+/** Who wrote a message, and where: a space channel, or a named group conversation. */
+export function notificationTitle(message: MessageWithUser, channelId: string): string {
+  const spaces = useSpaceStore.getState();
+  const space = selectChannelSpace(spaces, channelId);
+  const member = resolveChannelUser(channelId, message.userId);
+  const author = (member && spaceMemberName(member.member, member.user))
+    || message.user?.displayName || message.user?.username || i18n.t('chat:notification.unknownSender');
+  if (space) {
+    // Only the open space lists its channels.
+    const channel = spaces.channels.find((row) => row.id === channelId)?.name;
+    return `${author} (${channel ? `#${channel}, ` : ''}${space.name})`;
+  }
+  const group = spaces.dmChannels.find((dm) => dm.id === channelId && dm.ownerId)?.name;
+  return group ? `${author} (${group})` : author;
 }
 
 /** The one line an OS notification shows of a message: what the app would show, without Markdown. */

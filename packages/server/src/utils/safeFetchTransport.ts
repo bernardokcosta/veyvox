@@ -5,7 +5,7 @@ import { Transform, pipeline } from 'node:stream';
 import { createGunzip, createInflate, createBrotliDecompress } from 'node:zlib';
 
 export interface PinnedAddress { address: string; family: 4 | 6 }
-interface PinnedRequest { method: 'GET' | 'HEAD'; headers: Headers; signal: AbortSignal; maxBytes?: number }
+interface PinnedRequest { method: 'GET' | 'HEAD' | 'POST'; headers: Headers; signal: AbortSignal; maxBytes?: number; body?: Buffer }
 const MAX_BYTES = 512_000;
 
 function byteLimit(maxBytes: number = MAX_BYTES): Transform {
@@ -88,6 +88,6 @@ export function requestPinned(url: URL, address: PinnedAddress, init: PinnedRequ
     });
     request.on('error', error => { source?.destroy(error); output?.destroy(error); reject(error); });
     request.on('upgrade', (_incoming, socket) => { socket.destroy(); reject(new Error('External protocol upgrade refused')); });
-    request.end();
+    request.end(init.body);
   });
 }

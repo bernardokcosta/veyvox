@@ -45,7 +45,9 @@ describe('native admin account management and retired routes', () => {
     expect((await app.inject({ method: 'POST', url: '/api/admin/users/native/reset-password', headers: auth('other') })).statusCode).toBe(403);
     expect(sqlite.prepare("SELECT * FROM users WHERE id='native'").get()).toEqual(before);
     expect((await app.inject({ method: 'PATCH', url: '/api/admin/users/native/role', headers: auth(), payload: { isAdmin: true } })).statusCode).toBe(200);
+    sqlite.exec("INSERT INTO push_subscriptions (endpoint,user_id,p256dh,auth,created_at,registered_at,expires_at) VALUES ('https://push.example/native','native','k','a',1,1,9999999999999),('https://push.example/other','other','k','a',1,1,9999999999999)");
     const result = await app.inject({ method: 'POST', url: '/api/admin/users/native/reset-password', headers: auth() });
+    expect(sqlite.prepare('SELECT user_id FROM push_subscriptions').all()).toEqual([{ user_id: 'other' }]);
     expect(result.statusCode).toBe(200); const temporary = result.json<{ temporaryPassword: string }>().temporaryPassword; expect(temporary).toHaveLength(16);
     const row = sqlite.prepare("SELECT password_hash,is_admin FROM users WHERE id='native'").get() as { password_hash: string; is_admin: number };
     expect(row.is_admin).toBe(1); expect(await verifyPassword(temporary, row.password_hash)).toBe(true);

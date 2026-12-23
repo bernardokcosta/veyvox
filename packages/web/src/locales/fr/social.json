@@ -103,5 +103,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "Ouvrir le morceau"
+  },
+  "notification": {
+    "requestTitle": "Demande d’ami",
+    "requestBody": "{{name}} veut être votre ami"
   }
 }

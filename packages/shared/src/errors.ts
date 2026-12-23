@@ -31,6 +31,7 @@ export const ERROR_CODES = [
   'juno_not_your_turn',
   'juno_update_required',
   'soundboard_disabled',
+  'push_disabled',
   'soundboard_invalid_audio',
   'soundboard_duration_limit',
   'soundboard_full',

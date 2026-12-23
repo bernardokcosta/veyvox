@@ -139,7 +139,8 @@ Self-service password changes also disconnect already-authenticated sockets afte
 the hash/cutoff commit. Their old REST/tus/reconnect credentials are refused even
 when issued earlier in the same second; the returned replacement token uses the
 committed cutoff and remains valid. Login issuance respects the persisted cutoff
-if the wall clock has moved backward. See [the precision decision](../decisions/0003-native-session-revocation-precision.md).
+if the wall clock has moved backward. A new password, by its owner or an admin, also
+ends every Web Push subscription of the account (push.md, "Subscriptions"). See [the precision decision](../decisions/0003-native-session-revocation-precision.md).
 
 Self-deletion requires username confirmation and local password verification,
 and refuses while the user owns spaces. Tombstoning anonymizes the row without

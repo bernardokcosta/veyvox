@@ -101,5 +101,9 @@
       "yandexmusic": "Yandex Music"
     },
     "openTrack": "ट्रैक खोलें"
+  },
+  "notification": {
+    "requestTitle": "मित्र अनुरोध",
+    "requestBody": "{{name}} आपसे मित्रता करना चाहते हैं"
   }
 }
