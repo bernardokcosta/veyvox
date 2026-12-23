@@ -51,14 +51,14 @@ describe('stream stats recording', () => {
     poll(snapshot(
       screen({ key: 'light', width: 960, height: 540, fps: 30 }),
       screen({ powerEfficient: true, encoderImpl: 'MediaFoundation', codecTimeMs: 4 }),
-      screen({ direction: 'recv', participantIdentity: '42:mallory', participantName: 'mallory', fps: 55, freezeCountDelta: 1 }),
+      screen({ direction: 'recv', participantIdentity: '420042:mallory', participantName: 'mallory', fps: 55, freezeCountDelta: 1 }),
     ));
     useVoiceStore.setState({ screenShareFpsCap: 30 });
     poll(snapshot(screen({ encoderImpl: 'OpenH264', fps: 30, codecTimeMs: 12, qualityLimitation: 'cpu' })));
     recorder().stop();
 
     const text = recorder().result!;
-    expect(text).not.toMatch(/mallory|42:|203\.0\.113/);
+    expect(text).not.toMatch(/mallory|420042|203\.0\.113/);
     const report = JSON.parse(text);
     expect(report.streams).toHaveLength(2);
     expect(report.streams[0]).toMatchObject({
