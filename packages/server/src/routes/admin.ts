@@ -9,6 +9,7 @@ import { connectionManager } from '../ws/handler.js';
 import { checkVoicePermissions } from '../ws/events.js';
 import { tombstoneUser, collectDeletionBroadcastTargets } from '../utils/userDeletion.js';
 import { deleteUnreferencedUploadFiles } from '../utils/fileCleanup.js';
+import { deletePushSubscriptionsOf } from '../push/subscriptions.js';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { sendError, ERROR_MESSAGES } from '../utils/httpErrors.js';
 import type { AdminUser, AdminUserListResponse, AdminResetPasswordResponse } from '@veyvox/shared';
@@ -301,6 +302,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         .set({ passwordHash: hash, passwordChangedAt: Date.now() })
         .where(eq(schema.users.id, targetId))
         .run();
+
+      deletePushSubscriptionsOf(targetId);
 
       // Force re-auth by disconnecting all sessions
       connectionManager.forceDisconnectUser(targetId);

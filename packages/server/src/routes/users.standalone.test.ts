@@ -29,6 +29,13 @@ afterEach(async () => { await app.close(); sqlite.close(); vi.restoreAllMocks();
 function row(): unknown { return sqlite.prepare("SELECT * FROM users WHERE id='native'").get(); }
 
 describe('native account self-service and retired endpoint absence', () => {
+  it('ends the pushes of the account with its sessions on a password change', async () => {
+    sqlite.exec("INSERT INTO push_subscriptions (endpoint,user_id,p256dh,auth,created_at,registered_at,expires_at) VALUES ('https://push.example/native','native','k','a',1,1,9999999999999),('https://push.example/other','other','k','a',1,1,9999999999999)");
+    const response = await app.inject({ method: 'POST', url: '/api/users/@me/change-password', headers: headers(),
+      payload: { currentPassword: password, newPassword: 'another-synthetic-password' } });
+    expect(response.statusCode).toBe(200);
+    expect(sqlite.prepare('SELECT user_id FROM push_subscriptions').all()).toEqual([{ user_id: 'other' }]);
+  });
   it('keeps password changes available to a preserved native account with a nullable deletion flag', async () => {
     sqlite.exec("UPDATE users SET is_deleted=NULL WHERE id='native'");
     expect(sqlite.prepare("SELECT is_deleted FROM users WHERE id='native'").get()).toEqual({ is_deleted: null });

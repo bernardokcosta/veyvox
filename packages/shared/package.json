@@ -35,6 +35,8 @@
     "./src/channelSystemEvents.js": "./src/channelSystemEvents.ts",
     "./src/mentions": "./src/mentions.ts",
     "./src/mentions.js": "./src/mentions.ts",
+    "./src/messageAlerts": "./src/messageAlerts.ts",
+    "./src/messageAlerts.js": "./src/messageAlerts.ts",
     "./src/bookmarks": "./src/bookmarks.ts",
     "./src/bookmarks.js": "./src/bookmarks.ts",
     "./src/webhookCards": "./src/webhookCards.ts",

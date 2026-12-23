@@ -92,6 +92,28 @@ function requestOptions(init: SafeFetchOptions): {
   };
 }
 
+/**
+ * POST `body` to a URL a client supplied and return the status. The address is
+ * checked and pinned as `safeFetch` does. No redirect is followed: it would
+ * send the body to a destination nobody registered. The answer is not read.
+ */
+export async function safePost(value: string, init: { headers: Record<string, string>; body: Buffer; timeoutMs: number }): Promise<number> {
+  const controller = new AbortController(), signal = controller.signal;
+  const timeout = setTimeout(() => controller.abort(new Error('External request timed out')), init.timeoutMs);
+  try {
+    const target = await destination(value, signal);
+    if (target.url.protocol !== 'https:') throw new Error('Invalid URL scheme');
+    const response = await during(
+      requestPinned(target.url, target.address, { method: 'POST', headers: new Headers(init.headers), body: init.body, signal }),
+      signal,
+    );
+    await response.body?.cancel();
+    return response.status;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /** One bounded lifetime across DNS, redirects, headers and the final streaming body. */
 export async function safeFetch(value: string, init: SafeFetchOptions = {}): Promise<Response> {
   const { method, headers: initialHeaders, maxBytes, allowLoopback, timeoutMs } = requestOptions(init);

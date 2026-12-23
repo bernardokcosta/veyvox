@@ -13,6 +13,7 @@ import {
 import { MAX_WEBHOOKS_PER_CHANNEL } from '@veyvox/shared/src/constants.js';
 import { config } from '../config.js';
 import { getDb, schema } from '../db/index.js';
+import { pushSpaceMessage } from '../push/triggers.js';
 import { authenticate } from '../utils/auth.js';
 import { resolveEmbeds } from '../utils/embedResolver.js';
 import { deleteAttachmentByFilename, deleteUnreferencedUploadFiles, resolveAvatarUpload } from '../utils/fileCleanup.js';
@@ -137,6 +138,7 @@ function deliver(webhook: WebhookRow, spaceId: string, post: WebhookPost): Messa
   const message = hydrateChannelMessages(webhook.channelId, [row])[0];
   if (!message) return null;
   connectionManager.sendToChannel(spaceId, webhook.channelId, { type: 'message_created', message });
+  pushSpaceMessage(spaceId, webhook.channelId, message);
   setImmediate(() => {
     resolveEmbeds(messageId, post.content, webhook.channelId, false, spaceId, embeds).catch(() => {});
   });

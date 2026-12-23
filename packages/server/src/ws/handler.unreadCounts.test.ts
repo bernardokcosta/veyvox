@@ -107,7 +107,7 @@ describe('unread count fan-out', () => {
     expect(frames('bob')).toEqual([]);
     expect(frames('alice')).toEqual([
       expect.objectContaining({ type: 'message_created' }),
-      { type: 'channel_unread_count', counts: { [STAFF]: 0 } },
+      { type: 'channel_unread_count', counts: { [STAFF]: 0 }, mentionCounts: { [STAFF]: 0 } },
     ]);
   });
 

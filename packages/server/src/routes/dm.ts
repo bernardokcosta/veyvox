@@ -30,6 +30,7 @@ import { sanitizeUser } from '../utils/sanitize.js';
 import { loadDmChannelWire, loadOpenDmChannels } from '../utils/dmChannelWire.js';
 import { findOrCreateOneOnOne, type OneOnOneResult } from '../utils/dmConversation.js';
 import { sendError } from '../utils/httpErrors.js';
+import { pushDmMessage } from '../push/triggers.js';
 import { parseHistoryPage, selectHistoryPage, markHistoryPageHonoured } from '../utils/messagePaging.js';
 
 /** Members a group DM can hold, the owner included. */
@@ -317,6 +318,8 @@ export function broadcastDmMessage(dmChannelId: string, message: DmMessageWithUs
       message,
     });
   }
+
+  pushDmMessage(dmChannelId, message);
 }
 
 /**

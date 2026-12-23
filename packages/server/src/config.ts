@@ -334,6 +334,12 @@ export const config = {
      */
     installChannel: envOptional('BACKSPACE_INSTALL_CHANNEL'),
   },
+  /**
+   * Whether browsers may subscribe to Web Push (docs/systems/push.md). A push
+   * goes through the browser vendor's service, so an operator who wants no such
+   * traffic turns it off here; stored subscriptions are then deleted at boot.
+   */
+  webPushEnabled: envBool('WEB_PUSH_ENABLED', true),
   backup: {
     dir: envOptional('BACKUP_DIR') ?? resolve(dirname(env('DB_PATH', resolve(__dirname, '../../../data/backspace.db'))), 'backups'),
     intervalHours: envInt('BACKUP_INTERVAL_HOURS', 24),

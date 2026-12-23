@@ -24,7 +24,7 @@ vi.mock('../utils/permissions.js', async () => {
   };
 });
 
-const { UNREAD_COUNT_CAP, canCountUnread, countChannelUnread, countDmUnread, readyUnreadCounts, unreadCountFollowUp } =
+const { UNREAD_COUNT_CAP, canCountUnread, countChannelMentions, countChannelUnread, countDmUnread, readyMentionCounts, readyUnreadCounts, unreadCountFollowUp } =
   await import('./channelUnreadCounts.js');
 
 const READ = PermissionBits.VIEW_CHANNEL | PermissionBits.READ_MESSAGE_HISTORY;
@@ -40,9 +40,9 @@ function applyMigrations(): void {
   }
 }
 
-function addMessage(id: string | bigint, channelId: string, userId: string): void {
+function addMessage(id: string | bigint, channelId: string, userId: string | null, content = 'x'): void {
   sqlite.prepare('INSERT INTO messages (id, channel_id, user_id, content, created_at) VALUES (?, ?, ?, ?, 1)')
-    .run(String(id), channelId, userId, 'x');
+    .run(String(id), channelId, userId, content);
 }
 
 function addDmMessage(id: string | bigint, dmChannelId: string, userId: string): void {
@@ -114,13 +114,16 @@ describe('counting', () => {
     });
     countChannelUnread('me', 'chat', '0');
     countDmUnread('me', 'dm', '0');
+    countChannelMentions('me', 'space', 'chat', '0');
     vi.mocked(sqlite.prepare).mockRestore();
     const plans = sources.map(source => {
       const params = Array.from({ length: (source.match(/\?/g) ?? []).length }, () => '1');
       return (sqlite.prepare(`EXPLAIN QUERY PLAN ${source}`).all(...params) as Array<{ detail: string }>)
         .map(row => row.detail).join('\n');
     });
-    expect(plans).toHaveLength(2);
+    expect(plans).toHaveLength(3);
+    expect(plans[2]).toContain('INDEX idx_messages_channel_mentions (channel_id=? AND <expr>>?)');
+    expect(plans[2]).not.toContain('TEMP B-TREE');
     expect(plans[0]).toContain('COVERING INDEX idx_messages_channel_unread (channel_id=? AND <expr>>?)');
     expect(plans[1]).toContain('COVERING INDEX idx_dm_messages_channel_unread (dm_channel_id=? AND <expr>>?)');
   });
@@ -152,7 +155,7 @@ describe('follow-up events', () => {
 
   it('computes permissions when the caller has none, and counts zero without history', () => {
     addMessage(newId(1), 'hidden', 'other');
-    expect(unreadCountFollowUp('me', { type: 'channel_ack', channelId: 'hidden', messageId: '0' })).toEqual({ type: 'channel_unread_count', counts: { hidden: 0 } });
+    expect(unreadCountFollowUp('me', { type: 'channel_ack', channelId: 'hidden', messageId: '0' })).toEqual({ type: 'channel_unread_count', counts: { hidden: 0 }, mentionCounts: { hidden: 0 } });
     expect(computePermissions).toHaveBeenCalledWith('me', 'space', 'hidden');
   });
 
@@ -161,13 +164,13 @@ describe('follow-up events', () => {
     addMessage(newId(2), 'chat', 'other');
     sqlite.exec(`DELETE FROM messages WHERE id = '${newId(1)}'`);
     expect(unreadCountFollowUp('me', { type: 'message_deleted', channelId: 'chat', messageId: String(newId(1)) }, READ))
-      .toEqual({ type: 'channel_unread_count', counts: { chat: 1 } });
+      .toEqual({ type: 'channel_unread_count', counts: { chat: 1 }, mentionCounts: { chat: 0 } });
     setCursor('me', 'chat', String(newId(2)));
     expect(unreadCountFollowUp('me', { type: 'channel_ack', channelId: 'chat', messageId: String(newId(2)) }))
-      .toEqual({ type: 'channel_unread_count', counts: { chat: 0 } });
+      .toEqual({ type: 'channel_unread_count', counts: { chat: 0 }, mentionCounts: { chat: 0 } });
     sqlite.exec("DELETE FROM read_states WHERE channel_id = 'chat'");
     expect(unreadCountFollowUp('me', { type: 'mark_unread', channelId: 'chat', messageId: '0' }))
-      .toEqual({ type: 'channel_unread_count', counts: { chat: 1 } });
+      .toEqual({ type: 'channel_unread_count', counts: { chat: 1 }, mentionCounts: { chat: 0 } });
   });
 
   it('counts a DM only for an open member of a live conversation', () => {
@@ -193,5 +196,70 @@ describe('follow-up events', () => {
     expect(unreadCountFollowUp('me', { type: 'channel_deleted', channelId: 'chat', spaceId: 'space' })).toBeNull();
     expect(unreadCountFollowUp('me', { type: 'dm_channel_closed', dmChannelId: 'dm' })).toBeNull();
     expect(unreadCountFollowUp('me', { type: 'channel_ack', channelId: 'unknown', messageId: '1' })).toBeNull();
+  });
+});
+
+describe('unread mentions', () => {
+  const mentions = (cursor = '0') => countChannelMentions('me', 'space', 'chat', cursor);
+  const suppress = (everyone: number, roles: number) => sqlite.prepare(
+    "INSERT INTO notification_settings (user_id, space_id, channel_id, suppress_everyone, suppress_roles, updated_at) VALUES ('me', 'space', NULL, ?, ?, 1)",
+  ).run(everyone, roles);
+
+  beforeEach(() => sqlite.exec(`
+    UPDATE spaces SET owner_id = 'other';
+    INSERT INTO space_members (space_id, user_id, joined_at) VALUES ('space', 'me', 1);
+    INSERT INTO roles (id, space_id, name, created_at) VALUES ('mine', 'space', 'Mine', 1), ('theirs', 'space', 'Theirs', 1);
+    INSERT INTO member_roles (space_id, user_id, role_id) VALUES ('space', 'me', 'mine');
+  `));
+
+  it('counts what mentions the user, and only that', () => {
+    addMessage(newId(1), 'chat', 'other', 'hey <@me>');
+    addMessage(newId(2), 'chat', 'other', '<@&mine> now');
+    addMessage(newId(3), 'chat', 'other', '@here');
+    addMessage(newId(4), 'chat', 'other', '<@other> <@&theirs> <@&owner> me@example.org `<@me>`');
+    addMessage(newId(5), 'chat', 'me', 'note to self <@me>');
+    expect(mentions()).toBe(3);
+    expect(mentions(String(newId(2)))).toBe(1);
+    sqlite.exec("UPDATE spaces SET owner_id = 'me'");
+    expect(mentions()).toBe(4);
+  });
+
+  it('leaves out what the space setting suppresses, never a direct mention', () => {
+    addMessage(newId(1), 'chat', 'other', '@everyone');
+    addMessage(newId(2), 'chat', 'other', '<@&mine>');
+    addMessage(newId(3), 'chat', 'other', '@everyone and <@me>');
+    suppress(1, 1);
+    expect(mentions()).toBe(1);
+  });
+
+  it('takes the role mentions of a webhook from what was allowed on delivery', () => {
+    sqlite.exec("INSERT INTO webhooks (id, channel_id, issuer_id, name, token_hash, created_at) VALUES ('hook', 'chat', 'other', 'CI', 'synthetic', 1)");
+    const stamp = sqlite.prepare("INSERT INTO webhook_messages (message_id, webhook_id, webhook_name, name, mention_role_ids, embeds) VALUES (?, 'hook', 'CI', 'CI', ?, '[]')");
+    addMessage(newId(1), 'chat', null, '<@&mine> failed');
+    stamp.run(String(newId(1)), '[]');
+    addMessage(newId(2), 'chat', null, '@everyone <@&mine> failed');
+    stamp.run(String(newId(2)), JSON.stringify(['mine']));
+    expect(mentions()).toBe(1);
+  });
+
+  it('snapshots every channel, and reads only those with unread messages', () => {
+    addMessage(newId(1), 'chat', 'other', '<@me>');
+    expect(readyMentionCounts('me', ['chat', 'quiet'], { chat: 1, quiet: 0 }, new Map())).toEqual({ chat: 1, quiet: 0 });
+    expect(readyMentionCounts('me', ['chat'], { chat: 0 }, new Map())).toEqual({ chat: 0 });
+  });
+
+  it('follows a new message only for whom it may mention, and an unread edit', () => {
+    addMessage(newId(1), 'chat', 'other', 'hi <@me>');
+    const message = (content: string) => ({ id: String(newId(1)), channelId: 'chat', userId: 'other', content }) as MessageWithUser;
+    expect(unreadCountFollowUp('me', { type: 'message_created', message: message('hi <@me>') }, READ))
+      .toEqual({ type: 'channel_unread_count', counts: { chat: 1 }, mentionCounts: { chat: 1 } });
+    expect(unreadCountFollowUp('me', { type: 'message_created', message: message('hi <@other>') }, READ))
+      .toEqual({ type: 'channel_unread_count', counts: { chat: 1 } });
+    sqlite.exec("UPDATE messages SET content = 'hi'");
+    expect(unreadCountFollowUp('me', { type: 'message_updated', message: message('hi') }, READ))
+      .toEqual({ type: 'channel_unread_count', counts: {}, mentionCounts: { chat: 0 } });
+    expect(unreadCountFollowUp('me', { type: 'message_updated', message: message('hi') }, 0n)).toBeNull();
+    setCursor('me', 'chat', String(newId(1)));
+    expect(unreadCountFollowUp('me', { type: 'message_updated', message: message('hi') }, READ)).toBeNull();
   });
 });

@@ -25,6 +25,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   juno_not_your_turn: 'Wait for your turn',
   juno_update_required: 'Reload or update your client to play this enhanced Juno round',
   soundboard_disabled: 'The soundboard is disabled in this space',
+  push_disabled: 'Push notifications are turned off on this server',
   soundboard_invalid_audio: 'Invalid audio or file size exceeds the upload limit',
   soundboard_duration_limit: 'Audio must be at most {{max}} seconds long',
   soundboard_full: 'The soundboard can hold at most {{max}} sounds',

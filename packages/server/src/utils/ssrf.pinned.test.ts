@@ -4,7 +4,7 @@ const lookup = vi.hoisted(() => vi.fn<(hostname: string, options?: { all?: boole
 vi.mock('dns', () => ({ default: { promises: { lookup } } }));
 const pinned = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<Response>>());
 vi.mock('./safeFetchTransport.js', () => ({ requestPinned: pinned }));
-import { safeFetch, validateExternalUrl } from './ssrf.js';
+import { safeFetch, safePost, validateExternalUrl } from './ssrf.js';
 const publicV4 = { address: '93.184.216.34', family: 4 };
 const publicV6 = { address: '2606:4700::1111', family: 6 };
 const ok = () => new Response('native public preview');
@@ -51,6 +51,21 @@ describe('connection-time SSRF boundary', () => {
   it('keeps the public validator void and refuses unsafe literals without DNS', async () => {
     await expect(validateExternalUrl('https://public.example')).resolves.toBeUndefined();
     await expect(validateExternalUrl('http://[::1]')).rejects.toThrow();
+  });
+});
+describe('safePost', () => {
+  const post = (url: string) => safePost(url, { headers: { TTL: '60' }, body: Buffer.from('sealed'), timeoutMs: 1_000 });
+  it.each(['http://public.example/p', 'https://127.0.0.1/p', 'https://[::1]/p', 'https://alice:synthetic@public.example/p'])('refuses %s without a request', async url => {
+    await expect(post(url)).rejects.toThrow(); expect(pinned).not.toHaveBeenCalled();
+  });
+  it('refuses a name that resolves to a private address', async () => {
+    lookup.mockResolvedValue([publicV4, { address: '10.0.0.1', family: 4 }]);
+    await expect(post('https://mixed.example/p')).rejects.toThrow(); expect(pinned).not.toHaveBeenCalled();
+  });
+  it('sends the body once to the checked address and follows no redirect', async () => {
+    pinned.mockResolvedValue(new Response(null, { status: 307, headers: { location: 'https://other.example/p' } }));
+    expect(await post('https://public.example/p')).toBe(307);
+    expect(pinned).toHaveBeenCalledExactlyOnceWith(expect.any(URL), publicV4, expect.objectContaining({ method: 'POST', body: Buffer.from('sealed') }));
   });
 });
 describe('manual redirect authority and resource release', () => {
