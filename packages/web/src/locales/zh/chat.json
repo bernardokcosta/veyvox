@@ -4,7 +4,9 @@
     "copiedGifLink": "已复制 GIF 链接",
     "copiedImageLink": "已复制图片链接",
     "uploadExpired": "无法发送“{{content}}”：上传已过期。",
-    "attachmentOnly": "（仅附件）"
+    "attachmentOnly": "（仅附件）",
+    "copiedImage": "已复制图片",
+    "copyImageFailed": "无法复制图片"
   },
   "message": {
     "edit": {
@@ -145,7 +147,8 @@
   "preview": {
     "save": "保存图片",
     "copy": "复制图片",
-    "alt": "图片预览"
+    "alt": "图片预览",
+    "more": "更多操作"
   },
   "invite": {
     "sentBy": "{{name}} 发送了邀请",

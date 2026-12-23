@@ -1,6 +1,7 @@
 /**
  * The few strings the main process shows on its own: tray and application
- * menu items, update actions, and the recovery and instance-picker pages.
+ * menu items, the native right-click menu, update actions, and the recovery
+ * and instance-picker pages.
  *
  * The renderer owns the language choice and reports it over the
  * `set-language` IPC channel; main remembers it in userData so the tray is
@@ -72,6 +73,16 @@ const en = {
   'update.restartToInstall': 'Restart to Install Update',
   'update.downloadVersion': 'Download Veyvox {version}…',
   'update.download': 'Download the Update…',
+  'context.undo': 'Undo',
+  'context.redo': 'Redo',
+  'context.cut': 'Cut',
+  'context.copy': 'Copy',
+  'context.paste': 'Paste',
+  'context.selectAll': 'Select All',
+  'context.addToDictionary': 'Add to Dictionary',
+  'context.noSuggestions': 'No Spelling Suggestions',
+  'context.copyLink': 'Copy Link',
+  'context.copyImage': 'Copy Image',
 } as const;
 
 export type DesktopStringKey = keyof typeof en;
@@ -126,6 +137,16 @@ const ru: Catalog = {
   'update.restartToInstall': 'Перезапустить для установки',
   'update.downloadVersion': 'Скачать Veyvox {version}…',
   'update.download': 'Скачать обновление…',
+  'context.undo': 'Отменить',
+  'context.redo': 'Повторить',
+  'context.cut': 'Вырезать',
+  'context.copy': 'Копировать',
+  'context.paste': 'Вставить',
+  'context.selectAll': 'Выделить всё',
+  'context.addToDictionary': 'Добавить в словарь',
+  'context.noSuggestions': 'Нет вариантов написания',
+  'context.copyLink': 'Копировать ссылку',
+  'context.copyImage': 'Копировать изображение',
 };
 
 const de: Catalog = {
@@ -176,6 +197,16 @@ const de: Catalog = {
   'update.restartToInstall': 'Neu starten und Update installieren',
   'update.downloadVersion': 'Veyvox {version} herunterladen…',
   'update.download': 'Update herunterladen…',
+  'context.undo': 'Rückgängig',
+  'context.redo': 'Wiederholen',
+  'context.cut': 'Ausschneiden',
+  'context.copy': 'Kopieren',
+  'context.paste': 'Einfügen',
+  'context.selectAll': 'Alles auswählen',
+  'context.addToDictionary': 'Zum Wörterbuch hinzufügen',
+  'context.noSuggestions': 'Keine Rechtschreibvorschläge',
+  'context.copyLink': 'Link kopieren',
+  'context.copyImage': 'Bild kopieren',
 };
 
 const zh: Catalog = {
@@ -226,6 +257,16 @@ const zh: Catalog = {
   'update.restartToInstall': '重启以安装更新',
   'update.downloadVersion': '下载 Veyvox {version}…',
   'update.download': '下载更新…',
+  'context.undo': '撤销',
+  'context.redo': '重做',
+  'context.cut': '剪切',
+  'context.copy': '复制',
+  'context.paste': '粘贴',
+  'context.selectAll': '全选',
+  'context.addToDictionary': '添加到词典',
+  'context.noSuggestions': '无拼写建议',
+  'context.copyLink': '复制链接',
+  'context.copyImage': '复制图片',
 };
 
 const pt: Catalog = {
@@ -276,9 +317,29 @@ const pt: Catalog = {
   'update.restartToInstall': 'Reiniciar para instalar',
   'update.downloadVersion': 'Baixar Veyvox {version}…',
   'update.download': 'Baixar atualização…',
+  'context.undo': 'Desfazer',
+  'context.redo': 'Refazer',
+  'context.cut': 'Recortar',
+  'context.copy': 'Copiar',
+  'context.paste': 'Colar',
+  'context.selectAll': 'Selecionar tudo',
+  'context.addToDictionary': 'Adicionar ao dicionário',
+  'context.noSuggestions': 'Nenhuma sugestão de ortografia',
+  'context.copyLink': 'Copiar link',
+  'context.copyImage': 'Copiar imagem',
 };
 
 const es: Catalog = {
+  'context.undo': 'Deshacer',
+  'context.redo': 'Rehacer',
+  'context.cut': 'Cortar',
+  'context.copy': 'Copiar',
+  'context.paste': 'Pegar',
+  'context.selectAll': 'Seleccionar todo',
+  'context.addToDictionary': 'Añadir al diccionario',
+  'context.noSuggestions': 'Sin sugerencias ortográficas',
+  'context.copyLink': 'Copiar enlace',
+  'context.copyImage': 'Copiar imagen',
   'shortcut.toggleMute': 'Activar/desactivar micrófono',
   'shortcut.toggleDeafen': 'Activar/desactivar audio',
   'shortcut.pushToTalk': 'Pulsar para hablar',
@@ -329,6 +390,16 @@ const es: Catalog = {
 };
 
 const fr: Catalog = {
+  'context.undo': 'Annuler',
+  'context.redo': 'Rétablir',
+  'context.cut': 'Couper',
+  'context.copy': 'Copier',
+  'context.paste': 'Coller',
+  'context.selectAll': 'Tout sélectionner',
+  'context.addToDictionary': 'Ajouter au dictionnaire',
+  'context.noSuggestions': 'Aucune suggestion orthographique',
+  'context.copyLink': 'Copier le lien',
+  'context.copyImage': 'Copier l’image',
   'shortcut.toggleMute': 'Activer/désactiver le micro',
   'shortcut.toggleDeafen': 'Activer/désactiver l’audio',
   'shortcut.pushToTalk': 'Appuyer pour parler',
@@ -379,6 +450,16 @@ const fr: Catalog = {
 };
 
 const it: Catalog = {
+  'context.undo': 'Annulla',
+  'context.redo': 'Ripeti',
+  'context.cut': 'Taglia',
+  'context.copy': 'Copia',
+  'context.paste': 'Incolla',
+  'context.selectAll': 'Seleziona tutto',
+  'context.addToDictionary': 'Aggiungi al dizionario',
+  'context.noSuggestions': 'Nessun suggerimento ortografico',
+  'context.copyLink': 'Copia link',
+  'context.copyImage': 'Copia immagine',
   'shortcut.toggleMute': 'Attiva/disattiva microfono',
   'shortcut.toggleDeafen': 'Attiva/disattiva audio',
   'shortcut.pushToTalk': 'Premi per parlare',
@@ -429,6 +510,16 @@ const it: Catalog = {
 };
 
 const ro: Catalog = {
+  'context.undo': 'Anulează',
+  'context.redo': 'Refă',
+  'context.cut': 'Decupează',
+  'context.copy': 'Copiază',
+  'context.paste': 'Lipește',
+  'context.selectAll': 'Selectează tot',
+  'context.addToDictionary': 'Adaugă în dicționar',
+  'context.noSuggestions': 'Nicio sugestie ortografică',
+  'context.copyLink': 'Copiază linkul',
+  'context.copyImage': 'Copiază imaginea',
   'shortcut.toggleMute': 'Comută microfonul',
   'shortcut.toggleDeafen': 'Comută oprirea sunetului',
   'shortcut.pushToTalk': 'Apasă pentru a vorbi',
@@ -479,6 +570,16 @@ const ro: Catalog = {
 };
 
 const tr: Catalog = {
+  'context.undo': 'Geri al',
+  'context.redo': 'Yinele',
+  'context.cut': 'Kes',
+  'context.copy': 'Kopyala',
+  'context.paste': 'Yapıştır',
+  'context.selectAll': 'Tümünü seç',
+  'context.addToDictionary': 'Sözlüğe ekle',
+  'context.noSuggestions': 'Yazım önerisi yok',
+  'context.copyLink': 'Bağlantıyı kopyala',
+  'context.copyImage': 'Görseli kopyala',
   'shortcut.toggleMute': 'Mikrofonu aç/kapat',
   'shortcut.toggleDeafen': 'Sağırlaştırmayı aç/kapat',
   'shortcut.pushToTalk': 'Bas-konuş',
@@ -529,6 +630,16 @@ const tr: Catalog = {
 };
 
 const uk: Catalog = {
+  'context.undo': 'Скасувати',
+  'context.redo': 'Повторити',
+  'context.cut': 'Вирізати',
+  'context.copy': 'Копіювати',
+  'context.paste': 'Вставити',
+  'context.selectAll': 'Вибрати все',
+  'context.addToDictionary': 'Додати до словника',
+  'context.noSuggestions': 'Немає варіантів написання',
+  'context.copyLink': 'Копіювати посилання',
+  'context.copyImage': 'Копіювати зображення',
   'shortcut.toggleMute': 'Перемкнути мікрофон',
   'shortcut.toggleDeafen': 'Перемкнути вимкнення звуку',
   'shortcut.pushToTalk': 'Натисни-й-говори',
@@ -579,6 +690,16 @@ const uk: Catalog = {
 };
 
 const pl: Catalog = {
+  'context.undo': 'Cofnij',
+  'context.redo': 'Ponów',
+  'context.cut': 'Wytnij',
+  'context.copy': 'Kopiuj',
+  'context.paste': 'Wklej',
+  'context.selectAll': 'Zaznacz wszystko',
+  'context.addToDictionary': 'Dodaj do słownika',
+  'context.noSuggestions': 'Brak sugestii pisowni',
+  'context.copyLink': 'Kopiuj link',
+  'context.copyImage': 'Kopiuj obraz',
   'shortcut.toggleMute': 'Przełącz mikrofon',
   'shortcut.toggleDeafen': 'Przełącz ogłuszenie',
   'shortcut.pushToTalk': 'Mów gdy wciśnięte',
@@ -629,6 +750,16 @@ const pl: Catalog = {
 };
 
 const cs: Catalog = {
+  'context.undo': 'Zpět',
+  'context.redo': 'Znovu',
+  'context.cut': 'Vyjmout',
+  'context.copy': 'Kopírovat',
+  'context.paste': 'Vložit',
+  'context.selectAll': 'Vybrat vše',
+  'context.addToDictionary': 'Přidat do slovníku',
+  'context.noSuggestions': 'Žádné návrhy pravopisu',
+  'context.copyLink': 'Kopírovat odkaz',
+  'context.copyImage': 'Kopírovat obrázek',
   'shortcut.toggleMute': 'Přepnout mikrofon',
   'shortcut.toggleDeafen': 'Přepnout ohluchnutí',
   'shortcut.pushToTalk': 'Stiskni a mluv',
@@ -679,6 +810,16 @@ const cs: Catalog = {
 };
 
 const nl: Catalog = {
+  'context.undo': 'Ongedaan maken',
+  'context.redo': 'Opnieuw',
+  'context.cut': 'Knippen',
+  'context.copy': 'Kopiëren',
+  'context.paste': 'Plakken',
+  'context.selectAll': 'Alles selecteren',
+  'context.addToDictionary': 'Toevoegen aan woordenboek',
+  'context.noSuggestions': 'Geen spellingsuggesties',
+  'context.copyLink': 'Link kopiëren',
+  'context.copyImage': 'Afbeelding kopiëren',
   'shortcut.toggleMute': 'Microfoon wisselen',
   'shortcut.toggleDeafen': 'Doven wisselen',
   'shortcut.pushToTalk': 'Indrukken om te spreken',
@@ -729,6 +870,16 @@ const nl: Catalog = {
 };
 
 const sv: Catalog = {
+  'context.undo': 'Ångra',
+  'context.redo': 'Gör om',
+  'context.cut': 'Klipp ut',
+  'context.copy': 'Kopiera',
+  'context.paste': 'Klistra in',
+  'context.selectAll': 'Markera allt',
+  'context.addToDictionary': 'Lägg till i ordlistan',
+  'context.noSuggestions': 'Inga stavningsförslag',
+  'context.copyLink': 'Kopiera länk',
+  'context.copyImage': 'Kopiera bild',
   'shortcut.toggleMute': 'Växla mikrofon',
   'shortcut.toggleDeafen': 'Växla dövning',
   'shortcut.pushToTalk': 'Tryck för att prata',
@@ -779,6 +930,16 @@ const sv: Catalog = {
 };
 
 const da: Catalog = {
+  'context.undo': 'Fortryd',
+  'context.redo': 'Annuller fortryd',
+  'context.cut': 'Klip',
+  'context.copy': 'Kopiér',
+  'context.paste': 'Sæt ind',
+  'context.selectAll': 'Markér alt',
+  'context.addToDictionary': 'Føj til ordbog',
+  'context.noSuggestions': 'Ingen staveforslag',
+  'context.copyLink': 'Kopiér link',
+  'context.copyImage': 'Kopiér billede',
   'shortcut.toggleMute': 'Slå mikrofon til/fra',
   'shortcut.toggleDeafen': 'Slå døv til/fra',
   'shortcut.pushToTalk': 'Tryk for at tale',
@@ -829,6 +990,16 @@ const da: Catalog = {
 };
 
 const nb: Catalog = {
+  'context.undo': 'Angre',
+  'context.redo': 'Gjør om',
+  'context.cut': 'Klipp ut',
+  'context.copy': 'Kopier',
+  'context.paste': 'Lim inn',
+  'context.selectAll': 'Merk alt',
+  'context.addToDictionary': 'Legg til i ordboken',
+  'context.noSuggestions': 'Ingen staveforslag',
+  'context.copyLink': 'Kopier lenke',
+  'context.copyImage': 'Kopier bilde',
   'shortcut.toggleMute': 'Slå mikrofon av/på',
   'shortcut.toggleDeafen': 'Slå døving av/på',
   'shortcut.pushToTalk': 'Trykk for å snakke',
@@ -879,6 +1050,16 @@ const nb: Catalog = {
 };
 
 const fi: Catalog = {
+  'context.undo': 'Kumoa',
+  'context.redo': 'Tee uudelleen',
+  'context.cut': 'Leikkaa',
+  'context.copy': 'Kopioi',
+  'context.paste': 'Liitä',
+  'context.selectAll': 'Valitse kaikki',
+  'context.addToDictionary': 'Lisää sanakirjaan',
+  'context.noSuggestions': 'Ei oikeinkirjoitusehdotuksia',
+  'context.copyLink': 'Kopioi linkki',
+  'context.copyImage': 'Kopioi kuva',
   'shortcut.toggleMute': 'Vaihda mykistys',
   'shortcut.toggleDeafen': 'Vaihda kuuroutus',
   'shortcut.pushToTalk': 'Puhu painaessa',
@@ -929,6 +1110,16 @@ const fi: Catalog = {
 };
 
 const ar: Catalog = {
+  'context.undo': 'تراجع',
+  'context.redo': 'إعادة',
+  'context.cut': 'قص',
+  'context.copy': 'نسخ',
+  'context.paste': 'لصق',
+  'context.selectAll': 'تحديد الكل',
+  'context.addToDictionary': 'إضافة إلى القاموس',
+  'context.noSuggestions': 'لا توجد اقتراحات إملائية',
+  'context.copyLink': 'نسخ الرابط',
+  'context.copyImage': 'نسخ الصورة',
   'shortcut.toggleMute': 'تبديل الميكروفون',
   'shortcut.toggleDeafen': 'تبديل الصم',
   'shortcut.pushToTalk': 'اضغط للتحدث',
@@ -979,6 +1170,16 @@ const ar: Catalog = {
 };
 
 const hi: Catalog = {
+  'context.undo': 'पूर्ववत करें',
+  'context.redo': 'फिर से करें',
+  'context.cut': 'काटें',
+  'context.copy': 'कॉपी करें',
+  'context.paste': 'चिपकाएँ',
+  'context.selectAll': 'सभी चुनें',
+  'context.addToDictionary': 'शब्दकोश में जोड़ें',
+  'context.noSuggestions': 'वर्तनी का कोई सुझाव नहीं',
+  'context.copyLink': 'लिंक कॉपी करें',
+  'context.copyImage': 'छवि कॉपी करें',
   'shortcut.toggleMute': 'माइक्रोफ़ोन टॉगल करें',
   'shortcut.toggleDeafen': 'बहरापन टॉगल करें',
   'shortcut.pushToTalk': 'बोलने हेतु दबाएं',
@@ -1029,6 +1230,16 @@ const hi: Catalog = {
 };
 
 const id: Catalog = {
+  'context.undo': 'Urungkan',
+  'context.redo': 'Ulangi',
+  'context.cut': 'Potong',
+  'context.copy': 'Salin',
+  'context.paste': 'Tempel',
+  'context.selectAll': 'Pilih semua',
+  'context.addToDictionary': 'Tambahkan ke kamus',
+  'context.noSuggestions': 'Tidak ada saran ejaan',
+  'context.copyLink': 'Salin tautan',
+  'context.copyImage': 'Salin gambar',
   'shortcut.toggleMute': 'Bisukan/Bunyikan Mikrofon',
   'shortcut.toggleDeafen': 'Tulikan/Dengarkan',
   'shortcut.pushToTalk': 'Tekan untuk Bicara',
@@ -1079,6 +1290,16 @@ const id: Catalog = {
 };
 
 const vi: Catalog = {
+  'context.undo': 'Hoàn tác',
+  'context.redo': 'Làm lại',
+  'context.cut': 'Cắt',
+  'context.copy': 'Sao chép',
+  'context.paste': 'Dán',
+  'context.selectAll': 'Chọn tất cả',
+  'context.addToDictionary': 'Thêm vào từ điển',
+  'context.noSuggestions': 'Không có gợi ý chính tả',
+  'context.copyLink': 'Sao chép liên kết',
+  'context.copyImage': 'Sao chép hình ảnh',
   'shortcut.toggleMute': 'Bật/tắt tắt tiếng',
   'shortcut.toggleDeafen': 'Bật/tắt điếc',
   'shortcut.pushToTalk': 'Nhấn để nói',
@@ -1129,6 +1350,16 @@ const vi: Catalog = {
 };
 
 const th: Catalog = {
+  'context.undo': 'เลิกทำ',
+  'context.redo': 'ทำซ้ำ',
+  'context.cut': 'ตัด',
+  'context.copy': 'คัดลอก',
+  'context.paste': 'วาง',
+  'context.selectAll': 'เลือกทั้งหมด',
+  'context.addToDictionary': 'เพิ่มลงในพจนานุกรม',
+  'context.noSuggestions': 'ไม่มีคำแนะนำการสะกด',
+  'context.copyLink': 'คัดลอกลิงก์',
+  'context.copyImage': 'คัดลอกรูปภาพ',
   'shortcut.toggleMute': 'สลับปิดเสียง',
   'shortcut.toggleDeafen': 'สลับหูหนวก',
   'shortcut.pushToTalk': 'กดเพื่อพูด',
@@ -1179,6 +1410,16 @@ const th: Catalog = {
 };
 
 const ja: Catalog = {
+  'context.undo': '元に戻す',
+  'context.redo': 'やり直す',
+  'context.cut': '切り取り',
+  'context.copy': 'コピー',
+  'context.paste': '貼り付け',
+  'context.selectAll': 'すべて選択',
+  'context.addToDictionary': '辞書に追加',
+  'context.noSuggestions': 'スペルの候補はありません',
+  'context.copyLink': 'リンクをコピー',
+  'context.copyImage': '画像をコピー',
   'shortcut.toggleMute': 'マイク切替',
   'shortcut.toggleDeafen': 'デフェン切替',
   'shortcut.pushToTalk': '押して発言',
@@ -1229,6 +1470,16 @@ const ja: Catalog = {
 };
 
 const ko: Catalog = {
+  'context.undo': '실행 취소',
+  'context.redo': '다시 실행',
+  'context.cut': '잘라내기',
+  'context.copy': '복사',
+  'context.paste': '붙여넣기',
+  'context.selectAll': '모두 선택',
+  'context.addToDictionary': '사전에 추가',
+  'context.noSuggestions': '맞춤법 제안 없음',
+  'context.copyLink': '링크 복사',
+  'context.copyImage': '이미지 복사',
   'shortcut.toggleMute': '마이크 전환',
   'shortcut.toggleDeafen': '청각 차단 전환',
   'shortcut.pushToTalk': '눌러서 말하기',

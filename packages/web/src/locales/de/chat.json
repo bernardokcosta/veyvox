@@ -4,7 +4,9 @@
     "copiedGifLink": "GIF-Link kopiert",
     "copiedImageLink": "Bildlink kopiert",
     "uploadExpired": "\"{{content}}\" konnte nicht gesendet werden: Der Upload ist abgelaufen.",
-    "attachmentOnly": "(nur Anhänge)"
+    "attachmentOnly": "(nur Anhänge)",
+    "copiedImage": "Bild kopiert",
+    "copyImageFailed": "Das Bild konnte nicht kopiert werden"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Bild speichern",
     "copy": "Bild kopieren",
-    "alt": "Bildvorschau"
+    "alt": "Bildvorschau",
+    "more": "Weitere Aktionen"
   },
   "invite": {
     "sentBy": "{{name}} hat eine Einladung geschickt",

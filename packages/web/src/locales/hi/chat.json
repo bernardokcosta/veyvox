@@ -4,7 +4,9 @@
     "copiedGifLink": "GIF लिंक कॉपी हुआ",
     "copiedImageLink": "छवि लिंक कॉपी हुआ",
     "uploadExpired": "\"{{content}}\" नहीं भेजा जा सका — अपलोड समाप्त।",
-    "attachmentOnly": "(केवल अनुलग्नक)"
+    "attachmentOnly": "(केवल अनुलग्नक)",
+    "copiedImage": "छवि कॉपी की गई",
+    "copyImageFailed": "छवि कॉपी नहीं की जा सकी"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "छवि सहेजें",
     "copy": "छवि कॉपी करें",
-    "alt": "छवि पूर्वावलोकन"
+    "alt": "छवि पूर्वावलोकन",
+    "more": "और कार्रवाइयाँ"
   },
   "invite": {
     "sentBy": "{{name}} ने आमंत्रण भेजा",

@@ -4,7 +4,9 @@
     "copiedGifLink": "GIF-linkki kopioitu",
     "copiedImageLink": "Kuvalinkki kopioitu",
     "uploadExpired": "Kohdetta \"{{content}}\" ei voitu lähettää — lataus vanhentui.",
-    "attachmentOnly": "(vain liite)"
+    "attachmentOnly": "(vain liite)",
+    "copiedImage": "Kuva kopioitu",
+    "copyImageFailed": "Kuvan kopiointi epäonnistui"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Tallenna kuva",
     "copy": "Kopioi kuva",
-    "alt": "Kuvan esikatselu"
+    "alt": "Kuvan esikatselu",
+    "more": "Lisää toimintoja"
   },
   "invite": {
     "sentBy": "Kutsu käyttäjältä {{name}}",

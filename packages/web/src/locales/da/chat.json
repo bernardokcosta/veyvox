@@ -4,7 +4,9 @@
     "copiedGifLink": "GIF-link kopieret",
     "copiedImageLink": "Billedlink kopieret",
     "uploadExpired": "Kunne ikke sende \"{{content}}\" — uploadet er udløbet.",
-    "attachmentOnly": "(kun vedhæftning)"
+    "attachmentOnly": "(kun vedhæftning)",
+    "copiedImage": "Billedet er kopieret",
+    "copyImageFailed": "Billedet kunne ikke kopieres"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Gem billede",
     "copy": "Kopiér billede",
-    "alt": "Billedforhåndsvisning"
+    "alt": "Billedforhåndsvisning",
+    "more": "Flere handlinger"
   },
   "invite": {
     "sentBy": "Invitation fra {{name}}",

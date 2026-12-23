@@ -4,7 +4,9 @@
     "copiedGifLink": "Enlace del GIF copiado",
     "copiedImageLink": "Enlace de la imagen copiado",
     "uploadExpired": "No se pudo enviar «{{content}}» porque la subida ha caducado.",
-    "attachmentOnly": "(solo archivos adjuntos)"
+    "attachmentOnly": "(solo archivos adjuntos)",
+    "copiedImage": "Imagen copiada",
+    "copyImageFailed": "No se pudo copiar la imagen"
   },
   "message": {
     "edit": {
@@ -151,7 +153,8 @@
   "preview": {
     "save": "Guardar imagen",
     "copy": "Copiar imagen",
-    "alt": "Vista previa de la imagen"
+    "alt": "Vista previa de la imagen",
+    "more": "Más acciones"
   },
   "invite": {
     "sentBy": "{{name}} ha enviado una invitación",

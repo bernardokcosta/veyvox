@@ -4,7 +4,9 @@
     "copiedGifLink": "Tautan GIF disalin",
     "copiedImageLink": "Tautan gambar disalin",
     "uploadExpired": "Tidak dapat mengirim \"{{content}}\" — unggahan kedaluwarsa.",
-    "attachmentOnly": "(hanya lampiran)"
+    "attachmentOnly": "(hanya lampiran)",
+    "copiedImage": "Gambar disalin",
+    "copyImageFailed": "Gambar tidak dapat disalin"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Simpan gambar",
     "copy": "Salin gambar",
-    "alt": "Pratinjau gambar"
+    "alt": "Pratinjau gambar",
+    "more": "Tindakan lainnya"
   },
   "invite": {
     "sentBy": "{{name}} mengirim undangan",

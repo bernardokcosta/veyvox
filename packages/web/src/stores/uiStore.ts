@@ -4,6 +4,7 @@ import type { User } from '@veyvox/shared';
 import type { AnchorRect, Placement } from '../hooks/useFloatingPosition';
 import { RIGHT_PANEL_DEFAULT_WIDTH, clampRightPanelWidth } from '../utils/rightPanelResize';
 import { LEFT_PANEL_DEFAULT_WIDTH, clampLeftPanelWidth } from '../utils/leftPanelResize';
+import type { ContextMenuItem } from './contextMenuStore';
 
 type ModalType =
   | 'createSpace'
@@ -25,6 +26,18 @@ type ModalType =
   | 'games'
   | 'bookmarks'
   | null;
+
+/**
+ * The menu of the image preview when the image belongs to something more
+ * than itself (a message): the opener builds it, so the preview offers the
+ * same actions as a right click on the image where it was opened.
+ */
+export interface ImagePreviewMenuSource {
+  /** Whoever opened the preview; only it can take the preview back. */
+  owner: object;
+  /** The whole menu, built when it opens so it reflects the current state. */
+  buildItems: () => ContextMenuItem[];
+}
 
 /**
  * The space member a profile was opened for: the space, and that member's user
@@ -82,6 +95,7 @@ interface UIState {
   isMobile: boolean;
   showDms: boolean;
   imagePreviewUrl: string | null;
+  imagePreviewMenuSource: ImagePreviewMenuSource | null;
   userProfilePopout: {
     user: User | null;
     /** Rect of the element the card was opened from. The card places itself off
@@ -102,10 +116,16 @@ interface UIState {
   closeModal: () => void;
   setIsMobile: (isMobile: boolean) => void;
   setShowDms: (show: boolean) => void;
-  openImagePreview: (url: string) => void;
+  /** Shows `url` full screen. Without `menuSource` its menu has the image actions only. */
+  openImagePreview: (url: string, menuSource?: ImagePreviewMenuSource) => void;
   closeImagePreview: () => void;
   /** Show a native profile anchored to its trigger, with optional space roles. */
   openUserProfile: (user: User, anchor: AnchorRect, placement?: Placement, member?: ProfileMemberContext, options?: ProfileCardOptions) => void;
+  /**
+   * Closes the preview if `owner` opened it: the opener is going away (its
+   * message was deleted or left the screen), so its menu would act on nothing.
+   */
+  closeImagePreviewOf: (owner: object) => void;
   closeUserProfile: () => void;
   addToast: (message: string, type?: 'info' | 'warning' | 'success', duration?: number, action?: ToastAction) => void;
   removeToast: (id: string) => void;
@@ -158,6 +178,7 @@ export const useUIStore = create<UIState>()(
       isMobile: false,
       showDms: false,
       imagePreviewUrl: null,
+      imagePreviewMenuSource: null,
       userProfilePopout: {
         user: null,
         anchor: null,
@@ -192,8 +213,22 @@ export const useUIStore = create<UIState>()(
 
       setShowDms: (show) => set({ showDms: show }),
 
-      openImagePreview: (url) => set({ activeModal: 'imagePreview', imagePreviewUrl: url }),
-      closeImagePreview: () => set({ activeModal: null, imagePreviewUrl: null }),
+      openImagePreview: (url, menuSource) => set({
+        activeModal: 'imagePreview',
+        imagePreviewUrl: url,
+        imagePreviewMenuSource: menuSource ?? null,
+      }),
+      closeImagePreview: () => set({ activeModal: null, imagePreviewUrl: null, imagePreviewMenuSource: null }),
+      closeImagePreviewOf: (owner) => {
+        const { imagePreviewMenuSource, activeModal } = get();
+        if (imagePreviewMenuSource?.owner !== owner) return;
+        set({
+          // Another dialog may have replaced the preview since; that one stays.
+          activeModal: activeModal === 'imagePreview' ? null : activeModal,
+          imagePreviewUrl: null,
+          imagePreviewMenuSource: null,
+        });
+      },
 
       openUserProfile: (user, anchor, placement = 'right', member, options) => {
         if (get().isMobile) {

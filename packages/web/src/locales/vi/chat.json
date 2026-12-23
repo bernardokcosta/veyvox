@@ -4,7 +4,9 @@
     "copiedGifLink": "Đã sao chép liên kết GIF",
     "copiedImageLink": "Đã sao chép liên kết hình",
     "uploadExpired": "Không thể gửi \"{{content}}\" — tải lên hết hạn.",
-    "attachmentOnly": "(chỉ tệp đính kèm)"
+    "attachmentOnly": "(chỉ tệp đính kèm)",
+    "copiedImage": "Đã sao chép hình ảnh",
+    "copyImageFailed": "Không thể sao chép hình ảnh"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Lưu hình",
     "copy": "Sao chép hình",
-    "alt": "Xem trước hình"
+    "alt": "Xem trước hình",
+    "more": "Thao tác khác"
   },
   "invite": {
     "sentBy": "{{name}} đã gửi thư mời",

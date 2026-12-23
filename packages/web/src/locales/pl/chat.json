@@ -4,7 +4,9 @@
     "copiedGifLink": "Skopiowano link GIF",
     "copiedImageLink": "Skopiowano link obrazu",
     "uploadExpired": "Nie udało się wysłać „{{content}}” — wygasło przesyłanie.",
-    "attachmentOnly": "(tylko załącznik)"
+    "attachmentOnly": "(tylko załącznik)",
+    "copiedImage": "Skopiowano obraz",
+    "copyImageFailed": "Nie udało się skopiować obrazu"
   },
   "message": {
     "edit": {
@@ -154,7 +156,8 @@
   "preview": {
     "save": "Zapisz obraz",
     "copy": "Kopiuj obraz",
-    "alt": "Podgląd obrazu"
+    "alt": "Podgląd obrazu",
+    "more": "Więcej działań"
   },
   "invite": {
     "sentBy": "{{name}} wysłał zaproszenie",

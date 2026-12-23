@@ -4,7 +4,9 @@
     "copiedGifLink": "GIF bağlantısı kopyalandı",
     "copiedImageLink": "Görsel bağlantısı kopyalandı",
     "uploadExpired": "\"{{content}}\" gönderilemedi — yüklemenin süresi doldu.",
-    "attachmentOnly": "(yalnızca ek)"
+    "attachmentOnly": "(yalnızca ek)",
+    "copiedImage": "Görsel kopyalandı",
+    "copyImageFailed": "Görsel kopyalanamadı"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Görseli kaydet",
     "copy": "Görseli kopyala",
-    "alt": "Görsel önizlemesi"
+    "alt": "Görsel önizlemesi",
+    "more": "Diğer işlemler"
   },
   "invite": {
     "sentBy": "{{name}} davet gönderdi",

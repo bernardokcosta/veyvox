@@ -4,7 +4,9 @@
     "copiedGifLink": "คัดลอกลิงก์ GIF แล้ว",
     "copiedImageLink": "คัดลอกลิงก์รูปแล้ว",
     "uploadExpired": "ส่ง \"{{content}}\" ไม่ได้ — อัปโหลดหมดอายุ",
-    "attachmentOnly": "(ไฟล์แนบเท่านั้น)"
+    "attachmentOnly": "(ไฟล์แนบเท่านั้น)",
+    "copiedImage": "คัดลอกรูปภาพแล้ว",
+    "copyImageFailed": "คัดลอกรูปภาพไม่ได้"
   },
   "message": {
     "edit": {
@@ -145,7 +147,8 @@
   "preview": {
     "save": "บันทึกรูป",
     "copy": "คัดลอกรูป",
-    "alt": "ดูตัวอย่างรูป"
+    "alt": "ดูตัวอย่างรูป",
+    "more": "การทำงานเพิ่มเติม"
   },
   "invite": {
     "sentBy": "{{name}} ส่งคำเชิญ",

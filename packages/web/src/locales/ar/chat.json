@@ -4,7 +4,9 @@
     "copiedGifLink": "نُسخ رابط GIF",
     "copiedImageLink": "نُسخ رابط الصورة",
     "uploadExpired": "تعذّر إرسال \"{{content}}\" — انتهت صلاحية الرفع.",
-    "attachmentOnly": "(مرفق فقط)"
+    "attachmentOnly": "(مرفق فقط)",
+    "copiedImage": "تم نسخ الصورة",
+    "copyImageFailed": "تعذّر نسخ الصورة"
   },
   "message": {
     "edit": {
@@ -160,7 +162,8 @@
   "preview": {
     "save": "حفظ الصورة",
     "copy": "نسخ الصورة",
-    "alt": "معاينة الصورة"
+    "alt": "معاينة الصورة",
+    "more": "المزيد من الإجراءات"
   },
   "invite": {
     "sentBy": "دعوة من {{name}}",

@@ -4,7 +4,9 @@
     "copiedGifLink": "Odkaz na GIF zkopírován",
     "copiedImageLink": "Odkaz na obrázek zkopírován",
     "uploadExpired": "„{{content}}” se nepodařilo poslat — nahrávání vypršelo.",
-    "attachmentOnly": "(jen příloha)"
+    "attachmentOnly": "(jen příloha)",
+    "copiedImage": "Obrázek zkopírován",
+    "copyImageFailed": "Obrázek se nepodařilo zkopírovat"
   },
   "message": {
     "edit": {
@@ -154,7 +156,8 @@
   "preview": {
     "save": "Uložit obrázek",
     "copy": "Kopírovat obrázek",
-    "alt": "Náhled obrázku"
+    "alt": "Náhled obrázku",
+    "more": "Další akce"
   },
   "invite": {
     "sentBy": "Pozvánka od {{name}}",

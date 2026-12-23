@@ -4,7 +4,9 @@
     "copiedGifLink": "GIF-link gekopieerd",
     "copiedImageLink": "Afbeeldingslink gekopieerd",
     "uploadExpired": "Kon “{{content}}” niet versturen — upload is verlopen.",
-    "attachmentOnly": "(alleen bijlage)"
+    "attachmentOnly": "(alleen bijlage)",
+    "copiedImage": "Afbeelding gekopieerd",
+    "copyImageFailed": "De afbeelding kon niet worden gekopieerd"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Afbeelding opslaan",
     "copy": "Afbeelding kopiëren",
-    "alt": "Afbeeldingsvoorbeeld"
+    "alt": "Afbeeldingsvoorbeeld",
+    "more": "Meer acties"
   },
   "invite": {
     "sentBy": "Uitnodiging van {{name}}",

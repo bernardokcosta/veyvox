@@ -4,7 +4,9 @@
     "copiedGifLink": "GIF-länk kopierad",
     "copiedImageLink": "Bildlänk kopierad",
     "uploadExpired": "Kunde inte skicka \"{{content}}\" — uppladdningen gick ut.",
-    "attachmentOnly": "(endast bilaga)"
+    "attachmentOnly": "(endast bilaga)",
+    "copiedImage": "Bilden har kopierats",
+    "copyImageFailed": "Det gick inte att kopiera bilden"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Spara bild",
     "copy": "Kopiera bild",
-    "alt": "Bildförhandsvisning"
+    "alt": "Bildförhandsvisning",
+    "more": "Fler åtgärder"
   },
   "invite": {
     "sentBy": "Inbjudan från {{name}}",

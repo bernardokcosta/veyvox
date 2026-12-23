@@ -13,6 +13,7 @@ import {
   sharedTexture,
   powerMonitor,
   powerSaveBlocker,
+  clipboard,
 } from 'electron';
 import path from 'path';
 import fs from 'fs';
@@ -90,6 +91,7 @@ import { registerLanguageIpc } from './languageIpc';
 import { createSdrCaptureController, registerSdrCaptureIpc, resolveNativeSdrSource, resolveSdrPreselection } from './sdrCapture';
 import { createSdrCaptureTransport } from './sdrCaptureTransport';
 import type { NativeSdrModule } from './sdrCaptureTypes';
+import { buildNativeContextMenuTemplate } from './nativeContextMenu';
 
 // Preserve the installed fork's crypto/profile identity before any profile
 // consumer. Public window/menu branding is independent of this internal name.
@@ -518,6 +520,23 @@ function createWindow(): void {
     // and the recovery surface is silently lost.
     recoveryStore.markRecoveryExited();
     recoveryStore.update({ mode: 'normal', reason: null });
+  });
+
+  // The menu a browser would show on a right click the page leaves alone
+  // (text fields, selected text, links, images). Electron shows none on its
+  // own. The web client's own menus cancel the DOM event, so this event never
+  // fires for them. See nativeContextMenu.ts.
+  mainWindow.webContents.on('context-menu', (_event, params) => {
+    const contents = mainWindow?.webContents;
+    if (!mainWindow || !contents) return;
+    const template = buildNativeContextMenuTemplate(params, {
+      replaceMisspelling: (suggestion) => contents.replaceMisspelling(suggestion),
+      addToDictionary: (word) => { contents.session.addWordToSpellCheckerDictionary(word); },
+      copyText: (text) => clipboard.writeText(text),
+      copyImage: () => contents.copyImageAt(params.x, params.y),
+    }, getDesktopLanguage());
+    if (template.length === 0) return;
+    Menu.buildFromTemplate(template).popup({ window: mainWindow, frame: params.frame ?? undefined });
   });
 
   // Window focus IPC for notification suppression

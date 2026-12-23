@@ -4,7 +4,9 @@
     "copiedGifLink": "Link do GIF copiado",
     "copiedImageLink": "Link da imagem copiado",
     "uploadExpired": "Não foi possível enviar \"{{content}}\": o upload expirou.",
-    "attachmentOnly": "(somente anexos)"
+    "attachmentOnly": "(somente anexos)",
+    "copiedImage": "Imagem copiada",
+    "copyImageFailed": "Não foi possível copiar a imagem"
   },
   "message": {
     "edit": {
@@ -151,7 +153,8 @@
   "preview": {
     "save": "Salvar imagem",
     "copy": "Copiar imagem",
-    "alt": "Pré-visualização da imagem"
+    "alt": "Pré-visualização da imagem",
+    "more": "Mais ações"
   },
   "invite": {
     "sentBy": "{{name}} enviou um convite",

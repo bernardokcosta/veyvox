@@ -4,7 +4,9 @@
     "copiedGifLink": "Copied GIF link",
     "copiedImageLink": "Copied image link",
     "uploadExpired": "Couldn't send \"{{content}}\" — upload expired.",
-    "attachmentOnly": "(attachment-only)"
+    "attachmentOnly": "(attachment-only)",
+    "copiedImage": "Copied image",
+    "copyImageFailed": "Couldn't copy the image"
   },
   "message": {
     "edit": {
@@ -148,7 +150,8 @@
   "preview": {
     "save": "Save image",
     "copy": "Copy image",
-    "alt": "Image preview"
+    "alt": "Image preview",
+    "more": "More actions"
   },
   "invite": {
     "sentBy": "{{name}} sent an invite",
