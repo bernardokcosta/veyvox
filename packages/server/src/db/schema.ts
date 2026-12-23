@@ -149,6 +149,16 @@ export const installedGames = sqliteTable('installed_games', {
   installedAt: integer('installed_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
   lastCheckedAt: integer('last_checked_at'),
+  /** Turned off for the whole instance by an admin; its code does not run. */
+  disabled: integer('disabled').notNull().default(0),
+  /** The version kept on disk that a rollback returns to. */
+  previousVersion: text('previous_version'),
+  /** JSON array of approved plugin permissions; null = installed before permissions existed (all of them). */
+  approvedPermissionsJson: text('approved_permissions_json'),
+  /** JSON `{version, permissions}` of an update waiting for approval of new permissions. */
+  pendingUpdateJson: text('pending_update_json'),
+  /** Ed25519 public key (base64) of the first signed version; later versions must match it. */
+  signingKey: text('signing_key'),
 });
 
 export const spaceEnabledGames = sqliteTable('space_enabled_games', {
