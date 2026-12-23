@@ -10,6 +10,7 @@ import './styles/globals.css';
 import { initializeInterfaceScale } from './platform/interfaceScale';
 import { installAndroidFilePicker } from './platform/androidFilePicker';
 import { installAndroidScreenShare } from './platform/androidScreenShare';
+import { installAndroidHost } from './platform/androidHost';
 import { waitForEmojiShortcodeNames } from './utils/emojiShortcodes';
 import { recordDiagnostic } from './utils/diagnostics';
 import { diagnosticError } from '@veyvox/shared/src/diagnostics';
@@ -17,10 +18,12 @@ import { diagnosticError } from '@veyvox/shared/src/diagnostics';
 const stopInterfaceScale = initializeInterfaceScale();
 const stopAndroidFilePicker = installAndroidFilePicker();
 const stopAndroidScreenShare = installAndroidScreenShare();
+const stopAndroidHost = installAndroidHost();
 if (import.meta.hot) import.meta.hot.dispose(() => {
   stopInterfaceScale();
   stopAndroidFilePicker();
   stopAndroidScreenShare();
+  stopAndroidHost();
 });
 
 /** Automatic recoveries allowed in the window; past them the error screen stays up. */

@@ -12,5 +12,30 @@
     "openCall": "Buka panggilan",
     "cancelCall": "Batalkan panggilan",
     "unknownChannel": "kanal"
+  },
+  "android": {
+    "channels": {
+      "call": "Panggilan berlangsung",
+      "dm": "Pesan langsung",
+      "mention": "Sebutan",
+      "channel": "Pesan channel",
+      "incomingCall": "Panggilan masuk"
+    },
+    "cameraPaused": "Kamera dimatikan saat aplikasi berada di latar belakang.",
+    "newMessage": "Pesan baru",
+    "notifications": "Notifikasi",
+    "notificationsHint": "Pesan dan panggilan saat kamu memakai aplikasi lain. Berhenti setelah Android menutup Veyvox.",
+    "onUse": "Diminta saat pertama kali dipakai.",
+    "bluetooth": "Headset Bluetooth",
+    "bluetoothHint": "Untuk memakai headset Bluetooth saat panggilan.",
+    "blocked": "Diblokir di setelan Android",
+    "allow": "Izinkan",
+    "openSettings": "Buka setelan Android",
+    "test": "Kirim uji coba",
+    "testBody": "Notifikasi berfungsi.",
+    "enable": "Aktifkan notifikasi",
+    "later": "Nanti saja",
+    "deniedBlocked": "Android memblokir mikrofon atau kamera untuk Veyvox.",
+    "deniedBusy": "Android tidak dapat meminta izin. Coba lagi."
   }
 }

@@ -12,5 +12,30 @@
     "openCall": "Avaa puhelu",
     "cancelCall": "Peruuta puhelu",
     "unknownChannel": "kanava"
+  },
+  "android": {
+    "channels": {
+      "call": "Käynnissä olevat puhelut",
+      "dm": "Yksityisviestit",
+      "mention": "Maininnat",
+      "channel": "Kanavaviestit",
+      "incomingCall": "Saapuvat puhelut"
+    },
+    "cameraPaused": "Kamera sammutettiin, kun sovellus oli taustalla.",
+    "newMessage": "Uusi viesti",
+    "notifications": "Ilmoitukset",
+    "notificationsHint": "Viestit ja puhelut, kun käytät toista sovellusta. Ne loppuvat, kun Android sulkee Veyvoxin.",
+    "onUse": "Lupa kysytään ensimmäisellä käyttökerralla.",
+    "bluetooth": "Bluetooth-kuulokkeet",
+    "bluetoothHint": "Bluetooth-kuulokkeiden käyttöön puheluissa.",
+    "blocked": "Estetty Androidin asetuksissa",
+    "allow": "Salli",
+    "openSettings": "Avaa Androidin asetukset",
+    "test": "Lähetä testi",
+    "testBody": "Ilmoitukset toimivat.",
+    "enable": "Ota ilmoitukset käyttöön",
+    "later": "Ei nyt",
+    "deniedBlocked": "Android estää Veyvoxia käyttämästä mikrofonia tai kameraa.",
+    "deniedBusy": "Android ei voinut kysyä lupaa. Yritä uudelleen."
   }
 }

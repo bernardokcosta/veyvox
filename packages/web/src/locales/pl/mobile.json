@@ -12,5 +12,30 @@
     "openCall": "Otwórz połączenie",
     "cancelCall": "Anuluj połączenie",
     "unknownChannel": "kanał"
+  },
+  "android": {
+    "channels": {
+      "call": "Trwające połączenia",
+      "dm": "Wiadomości prywatne",
+      "mention": "Wzmianki",
+      "channel": "Wiadomości z kanałów",
+      "incomingCall": "Połączenia przychodzące"
+    },
+    "cameraPaused": "Kamera została wyłączona, gdy aplikacja działała w tle.",
+    "newMessage": "Nowa wiadomość",
+    "notifications": "Powiadomienia",
+    "notificationsHint": "Wiadomości i połączenia, gdy używasz innej aplikacji. Przestają przychodzić, gdy Android zamknie Veyvox.",
+    "onUse": "Zapytamy przy pierwszym użyciu.",
+    "bluetooth": "Słuchawki Bluetooth",
+    "bluetoothHint": "Do używania słuchawek Bluetooth podczas połączeń.",
+    "blocked": "Zablokowane w ustawieniach Androida",
+    "allow": "Zezwól",
+    "openSettings": "Otwórz ustawienia Androida",
+    "test": "Wyślij test",
+    "testBody": "Powiadomienia działają.",
+    "enable": "Włącz powiadomienia",
+    "later": "Nie teraz",
+    "deniedBlocked": "Android blokuje mikrofon lub kamerę dla Veyvox.",
+    "deniedBusy": "Android nie mógł poprosić o zgodę. Spróbuj ponownie."
   }
 }

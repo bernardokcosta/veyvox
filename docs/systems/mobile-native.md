@@ -15,6 +15,14 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
 - `packages/mobile/android/src/ServerAddress.java` canonicalizes the origin,
   rejects embedded credentials and keeps permissions scoped to the active
   server. Back follows web history, then opens the server picker.
+- The Activity handles rotation, folding, keyboards, the system theme and
+  window resizing itself, because recreating it destroys the WebView and any
+  call in it. A new font scale or display density still rebuilds the screen.
+- `RendererRecovery.java`: when Android ends the WebView renderer, the shell
+  opens the last page of the selected server again, at most twice a minute;
+  after that it shows the connection error screen. A renderer lost in the
+  background is restored when the user returns. The page address stays in
+  memory and is forgotten when the server changes.
 - The shell expects HTTPS for hosted media, honors Android permission prompts,
   cancels invalid TLS certificates and allows only same-origin GET/HEAD for
   top-level documents. The Veyvox web client submits mutations through its API.
@@ -54,9 +62,93 @@ the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
   `STREAM`/AFK/stop lifecycle. When the bridge is unavailable (older APK or
   insecure HTTP), the web client disables Android screen sharing with a clear
   reason instead of falling back to `getDisplayMedia`.
-- Real-device autofill, blob-based saves, internal Android audio capture, and
-  native Android notifications still need platform integration before claiming
-  full parity.
+- `AndroidHost.java` gives the same top-level page a `host.v1` port
+  (`platform/androidHost.ts`) for everything else Android has to do for the
+  client. It follows the rules of the other ports: selected origin only, every
+  message checked again, 4 KB at most, closed on navigation. The shell opens
+  with `ready { version: 1, apiLevel, alerts }`, where `alerts` lists the
+  conversations that already have a notification. Both sides ignore a message they do
+  not know and the client sends nothing before `ready`, so any client works in
+  any APK; a new capability adds a message, never changes one.
+
+  | Message | Direction | Meaning |
+  |---|---|---|
+  | `labels { labels }` | page to shell | Notification text in the language chosen in Veyvox; `strings.xml` (en, pt) covers the time before it |
+  | `call { active, title, text, muted, canToggleMute }` | page to shell | The call the client is in, or `active: false` |
+  | `call-action { action, channelId? }` | shell to page | `mute`, `unmute` or `leave` from the call notification; `accept` or `decline` from the ring of `channelId` |
+  | `notify { kind, title, body, channelId, spaceId, userId }` | page to shell | Show a notification: `dm`, `mention`, `channel` or `incoming_call` |
+  | `clear { channelId }`, `clear-call`, `clear-all` | page to shell | Withdraw a conversation's notification, the ring, or everything |
+  | `open { channelId, userId, spaceId? }` | shell to page | A tapped notification |
+  | `request { permission }`, `open-settings` | page to shell | Ask for `notifications` or `bluetooth`, or open the app's Android settings |
+  | `permissions { notifications, microphone, camera, bluetooth? }` | shell to page | `granted`, `prompt`, `denied` or `blocked`; sent after `ready`, after an answer and on every return to the app |
+  | `media-denied { reason }` | shell to page | Why a capture request was refused: `busy`, `system_blocked`, `system_denied` or `server_declined` |
+  | `error { code }` | shell to page | `call_service_denied`: Android refused the call service |
+- Real-device autofill, blob-based saves and internal Android audio capture
+  still need platform integration before claiming full parity.
+
+## Calls while the app is not on screen
+
+`VoiceCallService` is a foreground service that exists only while the page
+reports a call (`AndroidHostController`): from placing or joining it, through
+reconnects, until it ends or LiveKit gives up. It holds no media. The WebView
+stays the only owner of the call; the service keeps the process from being
+suspended and shows the ongoing notification (return, mute or unmute,
+disconnect). The buttons go to the page, which runs the same actions as the
+call controls and reports the result, so a moderator's mute removes the mute
+button.
+
+- Types (`CallServicePolicy`): Android 9 has none, Android 10
+  `mediaPlayback`, Android 11 and later `microphone|mediaPlayback` once the
+  microphone permission is granted. A call joined to listen only runs as
+  `mediaPlayback`.
+- It starts, or gains the microphone type, only while the Activity is on
+  screen; Android refuses both from the background. A refusal is reported to
+  the page and never ends the call.
+- Without the notification permission the service still runs; Android 13 and
+  later then list it only among the active apps.
+- The camera is turned off when the app leaves the screen, because Android
+  stops it there, and the client offers to turn it on again on return.
+- Back at the start of the web history sends the app to the background during a
+  call instead of opening the server picker. Swiping the app away ends the call.
+
+Whether Android keeps two-way audio with the screen locked for a long call, and
+what a manufacturer's battery saver does to it, depends on the device.
+
+## Notifications
+
+The page decides what alerts the user, exactly as it does for the browser and
+the desktop app (sounds.md), and the shell only shows it. There is no push
+service: notifications arrive while Android keeps Veyvox running in the
+background, and stop once it suspends or ends the process. A call keeps it
+running.
+
+- Each kind has its own Android category (`veyvox_dm`, `veyvox_mention`,
+  `veyvox_channel`, `veyvox_incoming_call`). They have no sound of their own,
+  because the page already plays Veyvox's.
+- A conversation has one notification, replaced by its newest message. It is
+  withdrawn when the conversation is read here or on another device, when it is
+  opened, and when the account signs out. A ring goes when it is answered,
+  ends, or after 60 seconds.
+- On a locked screen that hides private content, only "New message" or
+  "Incoming call" shows.
+- A tap carries the server and the account. The shell ignores it if another
+  server is selected, the page if another account is signed in. One that starts
+  the app waits until the client has loaded.
+- Accept only works from a notification of the running process: the Activity is
+  exported, so any app could otherwise answer a call. Decline goes through a
+  receiver no other app can reach.
+
+## Permissions
+
+Nothing is asked for at launch. The microphone and the camera are requested on
+first use. Notifications are offered once per device after signing in
+(`AndroidNotificationPrompt`), never during a call, and Android's dialog opens
+only on a yes. Bluetooth, needed for a headset from Android 12 on, is requested
+in Settings, Android.
+
+That page (`AndroidPanel`) shows each state, sends a test notification and opens
+the Android settings, the only way back once Android stops showing its dialog.
+A microphone or camera request that fails for that reason says so.
 
 ## Build and test
 

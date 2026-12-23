@@ -4,7 +4,8 @@ import type { RealtimeMessageEvent } from '../stores/chatStore';
 import { isDmChannel, selectMyRoleIdsInChannel, selectOwnsChannelSpace, useSpaceStore } from '../stores/spaceStore';
 import { AudioManager } from '../audio/AudioManager';
 import { sendNotification, type NotificationOptions } from '../platform/notifications';
-import { isAlertAllowed, isMessageAlert, type AlertKind } from './notificationFilters';
+import type { AndroidAlertKind } from '../platform/androidHost';
+import { isAlertAllowed, isMessageAlert, mentionsReader, type AlertKind, type MessageMentionInput } from './notificationFilters';
 import { getSfxVolume } from './sfx';
 import { getChannelNotificationPolicy } from '../hooks/useNotificationSettings';
 import { isChannelInView } from './windowAttention';
@@ -74,20 +75,32 @@ export function messageAlertsUser(
   if (!event.channelId) return false;
   // The user sees it arrive: a client fact, not part of the message rule.
   if (isChannelInView(event.channelId)) return false;
-  const myId = useAuthStore.getState().user?.id;
   const isDm = isDmChannel(event.channelId);
+  const mentions = mentionInput(event);
   return isMessageAlert({
-    authoredBySelf: event.message.userId === myId,
-    myId,
+    ...mentions,
+    authoredBySelf: event.message.userId === mentions.myId,
     isDmChannel: isDm,
+    allChannels: options.everyMessage === true,
+    notification: isDm ? DM_POLICY : getChannelNotificationPolicy(event.channelId),
+  });
+}
+
+function mentionInput(event: RealtimeMessageEvent): MessageMentionInput {
+  return {
+    myId: useAuthStore.getState().user?.id,
     myRoleIds: selectMyRoleIdsInChannel(useSpaceStore.getState(), event.channelId),
     ownsSpace: selectOwnsChannelSpace(useSpaceStore.getState(), event.channelId),
     content: event.message.content,
     mentionEveryone: event.message.mentionEveryone,
     mentionRoleIds: event.message.mentionRoleIds,
-    allChannels: options.everyMessage === true,
-    notification: isDm ? DM_POLICY : getChannelNotificationPolicy(event.channelId),
-  });
+  };
+}
+
+/** What a message that alerts the user is, for the Android notification categories. */
+export function messageAlertCategory(event: RealtimeMessageEvent): AndroidAlertKind {
+  if (isDmChannel(event.channelId)) return 'dm';
+  return mentionsReader(mentionInput(event)) ? 'mention' : 'channel';
 }
 
 /**

@@ -172,7 +172,8 @@
       "instance": "Instancja",
       "bots": "Boty",
       "developer": "Deweloper",
-      "stickers": "Naklejki"
+      "stickers": "Naklejki",
+      "android": "Android"
     },
     "logOut": "Wyloguj",
     "backToMenu": "Wróć do menu ustawień"

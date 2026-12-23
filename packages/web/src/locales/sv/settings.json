@@ -172,7 +172,8 @@
       "instance": "Instans",
       "bots": "Bottar",
       "developer": "Utvecklare",
-      "stickers": "Klistermärken"
+      "stickers": "Klistermärken",
+      "android": "Android"
     },
     "logOut": "Logga ut",
     "backToMenu": "Tillbaka till inställningsmenyn"

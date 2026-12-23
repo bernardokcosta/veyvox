@@ -172,7 +172,8 @@
       "instance": "Instancia",
       "bots": "Bots",
       "developer": "Desarrollador",
-      "stickers": "Pegatinas"
+      "stickers": "Pegatinas",
+      "android": "Android"
     },
     "logOut": "Cerrar sesión",
     "backToMenu": "Volver al menú de ajustes"

@@ -12,5 +12,30 @@
     "openCall": "فتح المكالمة",
     "cancelCall": "إلغاء المكالمة",
     "unknownChannel": "قناة"
+  },
+  "android": {
+    "channels": {
+      "call": "المكالمات الجارية",
+      "dm": "الرسائل المباشرة",
+      "mention": "الإشارات",
+      "channel": "رسائل القنوات",
+      "incomingCall": "المكالمات الواردة"
+    },
+    "cameraPaused": "تم إيقاف الكاميرا لأن التطبيق كان في الخلفية.",
+    "newMessage": "رسالة جديدة",
+    "notifications": "الإشعارات",
+    "notificationsHint": "الرسائل والمكالمات أثناء استخدامك تطبيقًا آخر. تتوقف عندما يغلق Android تطبيق Veyvox.",
+    "onUse": "يُطلب عند أول استخدام.",
+    "bluetooth": "سماعة Bluetooth",
+    "bluetoothHint": "لاستخدام سماعة Bluetooth في المكالمات.",
+    "blocked": "محظور في إعدادات Android",
+    "allow": "سماح",
+    "openSettings": "فتح إعدادات Android",
+    "test": "إرسال اختبار",
+    "testBody": "الإشعارات تعمل.",
+    "enable": "تفعيل الإشعارات",
+    "later": "ليس الآن",
+    "deniedBlocked": "يحظر Android الميكروفون أو الكاميرا على Veyvox.",
+    "deniedBusy": "لم يتمكن Android من طلب الإذن. حاول مرة أخرى."
   }
 }

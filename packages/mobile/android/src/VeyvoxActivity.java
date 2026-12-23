@@ -7,11 +7,13 @@ import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -58,22 +60,63 @@ public final class VeyvoxActivity extends Activity {
     private final Set<String> approvedMedia = new HashSet<>();
     private AndroidFilePicker filePicker;
     private AndroidScreenShare screenShare;
+    private AndroidHost host;
+    private final RendererRecovery recovery = new RendererRecovery();
+    private boolean visible;
+    private boolean restartWhenVisible;
+    private float fontScale;
+    private int densityDpi;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Configuration configuration = getResources().getConfiguration();
+        fontScale = configuration.fontScale;
+        densityDpi = configuration.densityDpi;
         picker = new InstancePicker(this);
         filePicker = new AndroidFilePicker(this);
         screenShare = new AndroidScreenShare(this);
+        host = new AndroidHost(this, () -> mediaDialogOpen);
         content = new FrameLayout(this);
         content.setBackgroundColor(getColor(R.color.shell_background));
         setContentView(content);
         origin = ServerAddress.parse(getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString(SERVER, null));
+        // Android hands a recreated Activity its old intent again.
+        if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            host.opened(getIntent(), origin);
+        }
         if (origin == null) {
             showPicker();
         } else {
             showWeb(state == null ? null : state.getBundle("web"));
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // From the server picker or an error screen, the page has to load first.
+        if (host.opened(intent, origin) && web == null && !restartWhenVisible) showWeb(null);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
+        if (restartWhenVisible) showWeb(null, recovery.page(origin));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        host.resumed();
+    }
+
+    @Override
+    protected void onStop() {
+        visible = false;
+        host.stopped();
+        super.onStop();
     }
 
     private void showPicker() {
@@ -86,7 +129,11 @@ public final class VeyvoxActivity extends Activity {
     private void chooseServer(String selected) {
         Runnable connect = () -> {
             hideKeyboard();
-            if (!selected.equals(origin)) approvedMedia.clear();
+            if (!selected.equals(origin)) {
+                approvedMedia.clear();
+                recovery.forget();
+                host.forgetServer();
+            }
             origin = selected;
             getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putString(SERVER, selected).apply();
             showWeb(null);
@@ -104,6 +151,10 @@ public final class VeyvoxActivity extends Activity {
     }
 
     private void showWeb(Bundle state) {
+        showWeb(state, null);
+    }
+
+    private void showWeb(Bundle state, String page) {
         clearWeb();
         connectionFailed = false;
         try {
@@ -140,7 +191,20 @@ public final class VeyvoxActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT, Math.round(3 * getResources().getDisplayMetrics().density),
             Gravity.TOP);
         content.addView(progress, bar);
-        if (state == null || view.restoreState(state) == null) view.loadUrl(origin + "/");
+        if (page != null) view.loadUrl(page);
+        else if (state == null || view.restoreState(state) == null) view.loadUrl(origin + "/");
+    }
+
+    /**
+     * Android ended the renderer: a crash, or memory taken while the app was in
+     * the background. Restore the page it showed, but only once the user is
+     * back, and stop when it keeps happening.
+     */
+    private void recoverRenderer() {
+        clearWeb();
+        if (!recovery.allow(SystemClock.elapsedRealtime())) showError(R.string.network_error);
+        else if (visible) showWeb(null, recovery.page(origin));
+        else restartWhenVisible = true;
     }
 
     private void replaceContent(View view) {
@@ -170,6 +234,7 @@ public final class VeyvoxActivity extends Activity {
         cancelPageRequests();
         document.reset();
         loadingUrl = null;
+        restartWhenVisible = false;
         WebView previous = web;
         web = null;
         if (previous != null) {
@@ -190,6 +255,7 @@ public final class VeyvoxActivity extends Activity {
         }
         filePicker.reset();
         screenShare.reset();
+        host.reset();
     }
 
     private void openExternal(String url) {
@@ -284,20 +350,21 @@ public final class VeyvoxActivity extends Activity {
         public void onPageCommitVisible(WebView view, String url) {
             if (view != web || !ServerAddress.matches(selectedOrigin, url)) return;
             document.visible = true;
-            connectFilePicker(view);
+            connectPorts(view);
         }
 
         @Override
         public void onPageFinished(WebView view, String url) {
             if (view != web || !ServerAddress.matches(selectedOrigin, url)) return;
             document.finished = true;
-            connectFilePicker(view);
+            connectPorts(view);
         }
 
-        private void connectFilePicker(WebView view) {
+        private void connectPorts(WebView view) {
             if (document.ready() && isActivePage(view)) {
                 filePicker.connect(view, selectedOrigin);
                 screenShare.connect(view, selectedOrigin);
+                host.connect(view, selectedOrigin);
             }
         }
 
@@ -321,8 +388,14 @@ public final class VeyvoxActivity extends Activity {
 
         @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-            if (view == web) showError(R.string.network_error);
+            if (view == web) recoverRenderer();
             return true;
+        }
+
+        @Override
+        public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
+            // The client navigates with the History API, which loads no page.
+            if (view == web) recovery.visited(selectedOrigin, url);
         }
     }
 
@@ -344,10 +417,15 @@ public final class VeyvoxActivity extends Activity {
 
         @Override
         public void onPermissionRequest(PermissionRequest request) {
-            if (!isActivePage(owner) || mediaDialogOpen || pendingMedia != null
-                || !ServerAddress.isSecureMediaOrigin(origin)
+            // A page of another origin, such as a framed game, learns nothing.
+            if (!ServerAddress.isSecureMediaOrigin(origin)
                 || !ServerAddress.matches(origin, request.getOrigin().toString())) {
                 request.deny();
+                return;
+            }
+            if (!isActivePage(owner) || mediaDialogOpen || pendingMedia != null || host.requestingPermission()) {
+                request.deny();
+                host.mediaDenied("busy");
                 return;
             }
             List<String> resources = Arrays.asList(request.getResources());
@@ -409,6 +487,7 @@ public final class VeyvoxActivity extends Activity {
         if (pendingMedia == request) {
             pendingMedia = null;
             request.deny();
+            host.mediaDenied("server_declined");
         }
     }
 
@@ -435,8 +514,15 @@ public final class VeyvoxActivity extends Activity {
                 allowed.add(resource);
             }
         }
-        if (allowed.isEmpty()) request.deny();
-        else {
+        if (allowed.isEmpty()) {
+            request.deny();
+            boolean blocked = false;
+            for (String resource : request.getResources()) {
+                String permission = androidPermission(resource);
+                blocked |= permission != null && host.blocked(permission);
+            }
+            host.mediaDenied(blocked ? "system_blocked" : "system_denied");
+        } else {
             approvedMedia.addAll(allowed);
             request.grant(allowed.toArray(new String[0]));
         }
@@ -445,8 +531,10 @@ public final class VeyvoxActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if (code != MEDIA_PERMISSION && code != AndroidPermissions.REQUEST) return;
+        if (code == MEDIA_PERMISSION) mediaDialogOpen = false;
+        host.permissionsChanged();
         if (code != MEDIA_PERMISSION) return;
-        mediaDialogOpen = false;
         PermissionRequest request = pendingMedia;
         pendingMedia = null;
         if (request == null) return;
@@ -467,8 +555,27 @@ public final class VeyvoxActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
+        // The server picker would end the call; leave it running instead.
+        else if (host.inCall()) moveTaskToBack(true);
         else if (web != null || connectionFailed) showPicker();
         else super.onBackPressed();
+    }
+
+    /**
+     * The manifest keeps the Activity through these changes: recreating it
+     * destroys the WebView and whatever call runs in it. WebView reads the font
+     * scale once, and the native screens read both values when they are built,
+     * so those two still rebuild the screen.
+     */
+    @Override
+    public void onConfigurationChanged(Configuration changed) {
+        super.onConfigurationChanged(changed);
+        if (changed.fontScale == fontScale && changed.densityDpi == densityDpi) return;
+        // Not during a call, which recreating the Activity would end.
+        if (host.inCall()) return;
+        fontScale = changed.fontScale;
+        densityDpi = changed.densityDpi;
+        recreate();
     }
 
     @Override
@@ -486,6 +593,7 @@ public final class VeyvoxActivity extends Activity {
         clearWeb();
         filePicker.destroy();
         screenShare.destroy();
+        host.destroy();
         super.onDestroy();
     }
 }

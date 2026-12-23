@@ -12,5 +12,30 @@
     "openCall": "Open call",
     "cancelCall": "Cancel call",
     "unknownChannel": "channel"
+  },
+  "android": {
+    "channels": {
+      "call": "Ongoing calls",
+      "dm": "Direct messages",
+      "mention": "Mentions",
+      "channel": "Channel messages",
+      "incomingCall": "Incoming calls"
+    },
+    "cameraPaused": "Your camera was turned off while the app was in the background.",
+    "newMessage": "New message",
+    "notifications": "Notifications",
+    "notificationsHint": "Messages and calls while you use another app. They stop when Android closes Veyvox.",
+    "onUse": "Asked for when you first use it.",
+    "bluetooth": "Bluetooth headset",
+    "bluetoothHint": "To use a Bluetooth headset in calls.",
+    "blocked": "Blocked in the Android settings",
+    "allow": "Allow",
+    "openSettings": "Open Android settings",
+    "test": "Send a test",
+    "testBody": "Notifications are working.",
+    "enable": "Turn on notifications",
+    "later": "Not now",
+    "deniedBlocked": "Android is blocking the microphone or camera for Veyvox.",
+    "deniedBusy": "Android could not ask for permission. Try again."
   }
 }

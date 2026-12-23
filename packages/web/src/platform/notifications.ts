@@ -1,9 +1,12 @@
 import { isElectron, getElectronAPI } from './platform';
+import { getAndroidHost, onAndroidOpen, showAndroidAlert, type AndroidAlertKind } from './androidHost';
 
 export interface NotificationOptions {
   channelId?: string;
   spaceId?: string;
   userId?: string;
+  /** What raised it: the Android app files each kind under its own category. */
+  kind?: AndroidAlertKind;
 }
 
 const clicks = new EventTarget();
@@ -13,7 +16,9 @@ export function onNotificationClick(callback: (options: NotificationOptions) => 
   const handler = (event: Event) => callback((event as CustomEvent<NotificationOptions>).detail);
   clicks.addEventListener('click', handler);
   const unsubscribe = getElectronAPI()?.onNotificationClick?.(callback);
+  const stopAndroid = onAndroidOpen(callback);
   return () => {
+    stopAndroid();
     clicks.removeEventListener('click', handler);
     unsubscribe?.();
   };
@@ -22,6 +27,10 @@ export function onNotificationClick(callback: (options: NotificationOptions) => 
 export function sendNotification(title: string, body: string, options?: NotificationOptions): void {
   if (isElectron()) {
     getElectronAPI()!.showNotification(title, body, options);
+  } else if (getAndroidHost()) {
+    // Android WebView has no Notification API of its own.
+    const { kind = 'channel', ...target } = options ?? {};
+    showAndroidAlert({ kind, title, body, ...target });
   } else if ('Notification' in window && Notification.permission === 'granted') {
     const notification = new Notification(title, { body, icon: '/icons/icon-192.png' });
     notification.onclick = () => {

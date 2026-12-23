@@ -12,5 +12,30 @@
     "openCall": "Otevřít hovor",
     "cancelCall": "Zrušit hovor",
     "unknownChannel": "kanál"
+  },
+  "android": {
+    "channels": {
+      "call": "Probíhající hovory",
+      "dm": "Přímé zprávy",
+      "mention": "Zmínky",
+      "channel": "Zprávy v kanálech",
+      "incomingCall": "Příchozí hovory"
+    },
+    "cameraPaused": "Kamera se vypnula, protože aplikace běžela na pozadí.",
+    "newMessage": "Nová zpráva",
+    "notifications": "Oznámení",
+    "notificationsHint": "Zprávy a hovory, když používáš jinou aplikaci. Přestanou chodit, jakmile Android Veyvox ukončí.",
+    "onUse": "Zeptáme se při prvním použití.",
+    "bluetooth": "Bluetooth sluchátka",
+    "bluetoothHint": "Pro používání Bluetooth sluchátek při hovorech.",
+    "blocked": "Blokováno v nastavení Androidu",
+    "allow": "Povolit",
+    "openSettings": "Otevřít nastavení Androidu",
+    "test": "Poslat test",
+    "testBody": "Oznámení fungují.",
+    "enable": "Zapnout oznámení",
+    "later": "Teď ne",
+    "deniedBlocked": "Android blokuje aplikaci Veyvox mikrofon nebo kameru.",
+    "deniedBusy": "Android se nemohl zeptat na oprávnění. Zkus to znovu."
   }
 }
