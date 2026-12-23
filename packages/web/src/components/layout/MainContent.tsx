@@ -291,7 +291,7 @@ export function MainContent() {
 
           <div className="flex-1 flex overflow-hidden min-h-0">
             <div className={`flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
-              <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} />
+              <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} streamFullscreen />
               <VoiceControlBar revealed={chromeRevealed} videoFilterRef={videoFilterRef} />
             </div>
             {voiceChatOpen && !voiceFullscreen && (
@@ -522,7 +522,7 @@ export function MainContent() {
 
         <div className="flex-1 flex overflow-hidden min-h-0">
           <div className={`flex-1 min-h-0 min-w-0 flex relative ${voiceFullscreen ? '' : 'pb-20'}`}>
-            <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} />
+            <VoiceGrid participants={participants} fullscreen={voiceFullscreen} chromeRevealed={chromeRevealed} videoFilterRef={videoFilterRef} streamFullscreen />
             <VoiceControlBar revealed={chromeRevealed} videoFilterRef={videoFilterRef} />
           </div>
           {voiceChatOpen && !voiceFullscreen && (

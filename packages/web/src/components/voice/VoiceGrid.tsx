@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VoiceUser } from './VoiceUser';
 import { StreamTile } from './StreamTile';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { deriveGridTiles } from '../../hooks/useLiveKit';
 import { useGridLayout } from '../../hooks/useGridLayout';
-import type { ParticipantInfo, GridTile } from '../../hooks/useLiveKit';
+import type { ParticipantInfo, GridTile, StreamTile as StreamGridTile } from '../../hooks/useLiveKit';
 import { useTrackStats } from '../../hooks/useTrackStats';
 import { useGameStore } from '../../stores/gameStore';
 import { GameTile } from '../games/GameTile';
 import { GameStage } from '../games/GameStage';
 import type { GameRoomSummary } from '@veyvox/shared/src/games';
+import { useStreamFullscreenClicks } from '../../hooks/useStreamFullscreenClicks';
+import { toggleStreamFullscreen } from '../../utils/voiceActions';
 import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE } from '../../hooks/usePointerReveal';
 
 interface VoiceGridProps {
@@ -18,9 +20,42 @@ interface VoiceGridProps {
   fullscreen?: boolean;
   chromeRevealed?: boolean;
   videoFilterRef?: RefObject<HTMLButtonElement | null>;
+  /**
+   * Offer per-stream fullscreen: a corner button on every watched remote
+   * stream, and double-click on it. Off by default; only the desktop layout,
+   * which owns the voice container the Fullscreen API acts on, turns it on.
+   */
+  streamFullscreen?: boolean;
 }
 
-export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = false, videoFilterRef }: VoiceGridProps) {
+type MosaicTile =
+  | GridTile
+  | { kind: 'game-room'; key: string; room: GameRoomSummary }
+  | { kind: 'game-stage'; key: string };
+
+/**
+ * A tile can go fullscreen on its own when it is a remote screen share the
+ * viewer is watching and its video is live. Own streams and streams not yet
+ * joined show a placeholder, which there is nothing to enlarge in.
+ */
+function canFullscreenStream(tile: MosaicTile, watchingStreams: ReadonlySet<string>): tile is StreamGridTile {
+  return tile.kind === 'stream'
+    && !tile.participant.isLocal
+    && watchingStreams.has(tile.participant.userId)
+    && tile.screenTrack?.readyState === 'live';
+}
+
+function FullscreenIcon({ exit, size }: { exit: boolean; size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      {exit
+        ? <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
+        : <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />}
+    </svg>
+  );
+}
+
+export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = false, videoFilterRef, streamFullscreen = false }: VoiceGridProps) {
   const { t } = useTranslation(['voice', 'common']);
   const focusedParticipantId = useVoiceStore((s) => s.focusedParticipantId);
   const setFocusedParticipant = useVoiceStore((s) => s.setFocusedParticipant);
@@ -29,6 +64,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const setHideNonVideo = useVoiceStore((s) => s.setHideNonVideoParticipants);
   const unwatchedCameras = useVoiceStore((s) => s.unwatchedCameras);
   const channelId = useVoiceStore(s => s.currentVoiceChannelId);
+  const { isFullscreenDoubleClick, onFullscreenButton, onFocusedStreamClick } = useStreamFullscreenClicks();
 
   const pluginTargetChannelId = useGameStore(s => s.target?.channelId);
   const pluginRooms = useGameStore(s => s.channelRooms);
@@ -40,11 +76,6 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
     [isPluginChannel, pluginRooms],
   );
   const pluginStageActive = isPluginChannel && !!pluginJoinedRoom && pluginFocused;
-
-  type MosaicTile =
-    | GridTile
-    | { kind: 'game-room'; key: string; room: GameRoomSummary }
-    | { kind: 'game-stage'; key: string };
 
   const tiles = useMemo<MosaicTile[]>(() => {
     const callTiles = deriveGridTiles(participants);
@@ -142,15 +173,22 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
   const chromeAttrs = edgeToEdge ? { [VOICE_CHROME_ATTR]: '' } : {};
   const chromeHitArea = chromeRevealed ? 'pointer-events-auto' :
     'pointer-events-none focus:pointer-events-auto [@media(hover:none)]:pointer-events-auto [@media(any-pointer:coarse)]:pointer-events-auto';
-  const renderTile = (tile: MosaicTile, large?: boolean, chrome?: string) =>
+  const offersFullscreen = (tile: MosaicTile) => streamFullscreen && canFullscreenStream(tile, watchingStreams);
+  const renderTile = (tile: MosaicTile, opts?: { large?: boolean; chrome?: string; fullscreenAction?: boolean }) =>
     tile.kind === 'game-stage' ? (
       <GameStage />
     ) : tile.kind === 'game-room' ? (
-      large ? <GameStage /> : <GameTile room={tile.room} />
+      opts?.large ? <GameStage /> : <GameTile room={tile.room} />
     ) : tile.kind === 'user' ? (
-      <VoiceUser tile={tile} large={large} fullscreenChrome={chrome} />
+      <VoiceUser tile={tile} large={opts?.large} fullscreenChrome={opts?.chrome} />
     ) : (
-      <StreamTile tile={tile} large={large} stats={streamStats} fullscreenChrome={chrome} />
+      <StreamTile
+        tile={tile}
+        large={opts?.large}
+        stats={streamStats}
+        fullscreenChrome={opts?.chrome}
+        hasFullscreenAction={opts?.fullscreenAction}
+      />
     );
   const focusTile = (tile: MosaicTile) => {
     if (tile.kind === 'game-room' || tile.kind === 'game-stage') {
@@ -160,30 +198,55 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
     useGameStore.getState().setFocused(false);
     setFocusedParticipant(tile.key);
   };
+  const handleGridTileClick = (e: MouseEvent, tile: MosaicTile) => {
+    if (offersFullscreen(tile) && isFullscreenDoubleClick(e)) {
+      useGameStore.getState().setFocused(false);
+      toggleStreamFullscreen(tile.key);
+      return;
+    }
+    focusTile(tile);
+  };
 
   // Focus mode: one large tile + bottom strip
   if (focusedTile) {
     const otherTiles = tiles.filter((t) => t.key !== focusedTile.key);
+    const fullscreenAction = offersFullscreen(focusedTile);
+    const fullscreenLabel = t(fullscreen ? 'voice:controls.exitFullscreen' : 'voice:controls.fullscreen');
+    const cornerButton = `h-7 rounded-lg flex items-center text-white/70 hover:text-white transition-colors ${edgeToEdge
+      ? `glass-bubble ${chromeHitArea}`
+      : 'bg-black/60 hover:bg-black/80'}`;
     const reserveCallBar = edgeToEdge && !stripHidden && otherTiles.length > 0;
     return (
       <div className={`flex-1 min-h-0 flex flex-col overflow-hidden relative${isFocusedGame ? ' juno-focus-layout' : ''}${edgeToEdge ? ' bg-black' : ''}${reserveCallBar ? ' pb-24' : ''}`}>
         {/* Main focused view */}
         <div
+          data-testid="focused-tile-container"
           className={`flex-1 min-h-0 relative ${edgeToEdge ? '' : 'p-2'} ${isFocusedGame ? 'flex flex-col' : 'cursor-pointer'}`}
-          onClick={isFocusedGame ? undefined : () => setFocusedParticipant(null)}
+          onClick={isFocusedGame ? undefined : (e) => {
+            if (fullscreenAction) onFocusedStreamClick(e, focusedTile.key);
+            else setFocusedParticipant(null);
+          }}
           title={isFocusedGame || edgeToEdge ? undefined : t('voice:grid.returnToGridHint')}
         >
-          {renderTile(focusedTile, true, focusedChrome)}
-          {/* Grid button — top-right */}
+          {renderTile(focusedTile, { large: true, chrome: focusedChrome, fullscreenAction })}
+          {/* Corner actions — top-right: fullscreen (when offered), then Grid */}
           {!isFocusedGame && <div
             {...chromeAttrs}
-            className={`absolute right-4 z-10 ${edgeToEdge ? `top-14 pointer-events-none transition-opacity ${focusedChrome}` : 'top-4'}`}
-          ><button
+            data-testid="focused-tile-actions"
+            className={`absolute right-4 z-10 flex items-center gap-2 ${edgeToEdge ? `top-14 pointer-events-none transition-opacity ${focusedChrome}` : 'top-4'}`}
+          >{fullscreenAction && <button
+            onClick={(e) => onFullscreenButton(e, focusedTile.key)}
+            className={`w-7 justify-center ${cornerButton}`}
+            title={fullscreenLabel}
+            aria-label={fullscreenLabel}
+          >
+            <FullscreenIcon exit={fullscreen} size={16} />
+          </button>}<button
             onClick={(e) => {
               e.stopPropagation();
               setFocusedParticipant(null);
             }}
-            className={`h-7 px-3 rounded-lg flex items-center gap-2 text-white/70 hover:text-white transition-colors ${edgeToEdge ? `glass-bubble ${chromeHitArea}` : 'bg-black/60 hover:bg-black/80'}`}
+            className={`px-3 gap-2 ${cornerButton}`}
             title={t('voice:grid.backToGrid')}
           >
             <svg
@@ -262,15 +325,32 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
           alignContent: 'center',
         }}
       >
-        {tiles.map((t) => (
-          <div
-            key={t.key}
-            onClick={() => focusTile(t)}
-            className="cursor-pointer hover:opacity-90 transition-opacity"
-          >
-            {renderTile(t)}
-          </div>
-        ))}
+        {tiles.map((tile) => {
+          const fullscreenAction = offersFullscreen(tile);
+          return (
+            <div
+              key={tile.key}
+              onClick={(e) => handleGridTileClick(e, tile)}
+              className="relative group/tile cursor-pointer hover:opacity-90 transition-opacity"
+            >
+              {renderTile(tile, { fullscreenAction })}
+              {/* Shown on hover, always on touch-capable pointers, and on keyboard focus. */}
+              {fullscreenAction && (
+                <button
+                  onClick={(e) => {
+                    useGameStore.getState().setFocused(false);
+                    onFullscreenButton(e, tile.key);
+                  }}
+                  className="absolute top-2 right-2 z-10 h-6 w-6 bg-black/60 hover:bg-black/80 rounded-md flex items-center justify-center text-white/80 hover:text-white transition-opacity duration-200 opacity-0 group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100"
+                  title={t('voice:controls.fullscreen')}
+                  aria-label={t('voice:controls.fullscreen')}
+                >
+                  <FullscreenIcon exit={false} size={14} />
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
