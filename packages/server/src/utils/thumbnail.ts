@@ -5,6 +5,12 @@ import { execFile as execFileCb } from 'child_process';
 import { promisify } from 'util';
 
 const execFile = promisify(execFileCb);
+
+// libvips keeps files it read open in its cache. On Windows an open file cannot
+// be renamed, so a WebP upload (every cropped avatar) failed at its commit
+// rename. Each upload is processed once, so the cache gains nothing here.
+sharp.cache(false);
+
 const FFMPEG_TIMEOUT = 10_000; // 10 seconds
 
 let ffmpegAvailable: boolean | null = null;
