@@ -641,5 +641,12 @@
     "emptyStage": "Dra en rute hit for å vise den stort",
     "backToStage": "Tilbake til scenevisning",
     "returnToStageHint": "Klikk for å gå tilbake til scenevisning"
+  },
+  "joinConfirm": {
+    "title": "Bli med i {{channel}}?",
+    "description": "Du blir koblet til denne talekanalen.",
+    "leaveCurrentChannel": "Du forlater talekanalen du er i, og kobles til denne.",
+    "leaveCall": "Du forlater samtalen du er i, og kobles til denne talekanalen.",
+    "confirm": "Bli med"
   }
 }

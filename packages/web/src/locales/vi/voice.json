@@ -639,5 +639,12 @@
     "emptyStage": "Kéo một ô vào đây để hiển thị lớn",
     "backToStage": "Quay lại chế độ sân khấu",
     "returnToStageHint": "Nhấp để quay lại chế độ sân khấu"
+  },
+  "joinConfirm": {
+    "title": "Tham gia {{channel}}?",
+    "description": "Bạn sẽ được kết nối với kênh thoại này.",
+    "leaveCurrentChannel": "Bạn sẽ rời kênh thoại hiện tại và kết nối với kênh này.",
+    "leaveCall": "Bạn sẽ rời cuộc gọi hiện tại và kết nối với kênh thoại này.",
+    "confirm": "Tham gia"
   }
 }

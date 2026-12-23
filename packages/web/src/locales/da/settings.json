@@ -130,6 +130,17 @@
         "label": "Automatisk gainkontrol",
         "description": "Justerer mikrofonstyrken automatisk. Kan give stemme-ducking under streams."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Talekanaler",
+      "enabled": {
+        "label": "Bekræft før deltagelse",
+        "description": "Et enkelt klik på en talekanal spørger, før der oprettes forbindelse. Et dobbeltklik deltager med det samme."
+      },
+      "clickDelay": {
+        "label": "Tid til dobbeltklik",
+        "description": "Hvor længe det første klik venter på det næste, før der spørges. Hæv den, hvis dine dobbeltklik åbner bekræftelsen."
+      }
     }
   },
   "nav": {

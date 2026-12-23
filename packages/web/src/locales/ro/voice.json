@@ -648,5 +648,12 @@
     "emptyStage": "Trage o casetă aici ca să o afișezi mare",
     "backToStage": "Înapoi la vizualizarea scenă",
     "returnToStageHint": "Clic pentru a reveni la vizualizarea scenă"
+  },
+  "joinConfirm": {
+    "title": "Intri în {{channel}}?",
+    "description": "Vei fi conectat la acest canal vocal.",
+    "leaveCurrentChannel": "Vei părăsi canalul vocal curent și te vei conecta la acesta.",
+    "leaveCall": "Vei părăsi apelul curent și te vei conecta la acest canal vocal.",
+    "confirm": "Intră"
   }
 }

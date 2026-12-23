@@ -130,6 +130,17 @@
         "label": "Tự điều khiển độ lợi",
         "description": "Tự chỉnh âm lượng micro. Có thể gây hụt voice khi stream."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Kênh thoại",
+      "enabled": {
+        "label": "Xác nhận trước khi tham gia",
+        "description": "Nhấp một lần vào kênh thoại sẽ hỏi trước khi kết nối. Nhấp đúp sẽ tham gia ngay."
+      },
+      "clickDelay": {
+        "label": "Khoảng thời gian nhấp đúp",
+        "description": "Thời gian lần nhấp đầu chờ lần thứ hai trước khi hỏi. Hãy tăng lên nếu nhấp đúp của bạn mở hộp xác nhận."
+      }
     }
   },
   "nav": {

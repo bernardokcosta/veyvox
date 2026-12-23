@@ -358,6 +358,7 @@ not erase the chosen script/number locale); components use the
 | `formatNumber(n)` | Counts shown as bare numbers | `Intl.NumberFormat` |
 | `formatPercent(p)` | Sliders that show `150%` | `Intl.NumberFormat` `style: 'percent'` |
 | `formatBytes(n)` | Storage panel, transfer indicator | `Intl.NumberFormat` with `style: 'unit'` and the right byte unit |
+| `formatMilliseconds(ms)` | Voice settings double-click window (`250 ms`) | `Intl.NumberFormat` `{ style: 'unit', unit: 'millisecond', unitDisplay: 'short' }` |
 | `formatList(items)` | Reaction tooltip ("You, Mira, and 3 others"): an "and" list with the language's separators | `Intl.ListFormat` `{ style: 'long', type: 'conjunction' }` |
 
 `formatDmTimestamp` in `dmFormatters.ts` keeps its today/yesterday/this-year

@@ -130,6 +130,17 @@
         "label": "Otomatik kazanç denetimi",
         "description": "Mikrofon sesini otomatik ayarlar. Yayınlar sırasında sesin kısılmasına yol açabilir."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Ses kanalları",
+      "enabled": {
+        "label": "Katılmadan önce onayla",
+        "description": "Bir ses kanalına tek tıklama bağlanmadan önce sorar. Çift tıklama hemen katılır."
+      },
+      "clickDelay": {
+        "label": "Çift tıklama süresi",
+        "description": "Sormadan önce ilk tıklamanın ikincisini ne kadar bekleyeceği. Çift tıklamaların onayı açıyorsa süreyi artır."
+      }
     }
   },
   "nav": {

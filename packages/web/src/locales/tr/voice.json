@@ -641,5 +641,12 @@
     "emptyStage": "Büyük göstermek için bir kutuyu buraya sürükle",
     "backToStage": "Sahne görünümüne dön",
     "returnToStageHint": "Sahne görünümüne dönmek için tıkla"
+  },
+  "joinConfirm": {
+    "title": "{{channel}} kanalına katılınsın mı?",
+    "description": "Bu ses kanalına bağlanacaksın.",
+    "leaveCurrentChannel": "Şu anki ses kanalından ayrılıp buna bağlanacaksın.",
+    "leaveCall": "Şu anki aramandan ayrılıp bu ses kanalına bağlanacaksın.",
+    "confirm": "Katıl"
   }
 }

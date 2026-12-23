@@ -130,6 +130,17 @@
         "label": "Automaattinen vahvistuksen hallinta",
         "description": "Säätää mikrofonin voimakkuutta automaattisesti. Voi aiheuttaa äänen vaimentumista striimien aikana."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Puhekanavat",
+      "enabled": {
+        "label": "Vahvista ennen liittymistä",
+        "description": "Yksi napsautus puhekanavalla kysyy ennen yhdistämistä. Kaksoisnapsautus liittyy heti."
+      },
+      "clickDelay": {
+        "label": "Kaksoisnapsautuksen aika",
+        "description": "Kuinka kauan ensimmäinen napsautus odottaa toista ennen kysymistä. Suurenna arvoa, jos kaksoisnapsautuksesi avaavat vahvistuksen."
+      }
     }
   },
   "nav": {

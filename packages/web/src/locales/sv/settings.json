@@ -130,6 +130,17 @@
         "label": "Automatisk gainkontroll",
         "description": "Justerar mikrofonvolymen automatiskt. Kan orsaka röstduckning under streams."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Röstkanaler",
+      "enabled": {
+        "label": "Bekräfta innan du går med",
+        "description": "Ett klick på en röstkanal frågar innan den ansluter. Ett dubbelklick går med direkt."
+      },
+      "clickDelay": {
+        "label": "Tid för dubbelklick",
+        "description": "Hur länge det första klicket väntar på ett andra innan frågan visas. Öka den om dina dubbelklick öppnar bekräftelsen."
+      }
     }
   },
   "nav": {

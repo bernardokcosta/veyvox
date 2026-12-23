@@ -641,5 +641,12 @@
     "emptyStage": "Sleep een tegel hierheen om die groot te tonen",
     "backToStage": "Terug naar podiumweergave",
     "returnToStageHint": "Klik om terug te gaan naar podiumweergave"
+  },
+  "joinConfirm": {
+    "title": "Deelnemen aan {{channel}}?",
+    "description": "Je wordt verbonden met dit spraakkanaal.",
+    "leaveCurrentChannel": "Je verlaat je huidige spraakkanaal en maakt verbinding met dit kanaal.",
+    "leaveCall": "Je verlaat je huidige gesprek en maakt verbinding met dit spraakkanaal.",
+    "confirm": "Deelnemen"
   }
 }

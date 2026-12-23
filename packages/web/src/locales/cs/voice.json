@@ -655,5 +655,12 @@
     "emptyStage": "Přetáhni sem dlaždici, aby se zobrazila ve velkém",
     "backToStage": "Zpět na pódium",
     "returnToStageHint": "Kliknutím se vrátíš na pódium"
+  },
+  "joinConfirm": {
+    "title": "Připojit se ke kanálu {{channel}}?",
+    "description": "Připojíš se k tomuto hlasovému kanálu.",
+    "leaveCurrentChannel": "Opustíš svůj současný hlasový kanál a připojíš se k tomuto.",
+    "leaveCall": "Opustíš svůj současný hovor a připojíš se k tomuto hlasovému kanálu.",
+    "confirm": "Připojit se"
   }
 }

@@ -130,6 +130,17 @@
         "label": "Contrôle automatique du gain",
         "description": "Ajuste automatiquement le volume du micro. Peut atténuer la voix pendant les diffusions."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Salons vocaux",
+      "enabled": {
+        "label": "Confirmer avant de rejoindre",
+        "description": "Un simple clic sur un salon vocal demande confirmation avant la connexion. Un double-clic rejoint immédiatement."
+      },
+      "clickDelay": {
+        "label": "Délai du double-clic",
+        "description": "Durée pendant laquelle le premier clic en attend un second avant de demander. Augmentez-la si vos doubles-clics ouvrent la confirmation."
+      }
     }
   },
   "nav": {

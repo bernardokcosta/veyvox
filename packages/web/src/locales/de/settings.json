@@ -130,6 +130,17 @@
         "label": "Automatische Verstärkung",
         "description": "Passt die Mikrofonlautstärke automatisch an. Kann während Streams die Stimme leiser machen."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Sprachkanäle",
+      "enabled": {
+        "label": "Vor dem Beitreten bestätigen",
+        "description": "Ein einfacher Klick auf einen Sprachkanal fragt vor dem Verbinden nach. Ein Doppelklick tritt sofort bei."
+      },
+      "clickDelay": {
+        "label": "Doppelklick-Zeitfenster",
+        "description": "Wie lange ein erster Klick auf einen zweiten wartet, bevor nachgefragt wird. Erhöhe den Wert, wenn deine Doppelklicks die Bestätigung öffnen."
+      }
     }
   },
   "nav": {

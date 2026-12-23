@@ -641,5 +641,12 @@
     "emptyStage": "Træk et felt hertil for at vise det stort",
     "backToStage": "Tilbage til scenevisning",
     "returnToStageHint": "Klik for at vende tilbage til scenevisning"
+  },
+  "joinConfirm": {
+    "title": "Deltag i {{channel}}?",
+    "description": "Du får forbindelse til denne talekanal.",
+    "leaveCurrentChannel": "Du forlader din nuværende talekanal og får forbindelse til denne.",
+    "leaveCall": "Du forlader dit nuværende opkald og får forbindelse til denne talekanal.",
+    "confirm": "Deltag"
   }
 }

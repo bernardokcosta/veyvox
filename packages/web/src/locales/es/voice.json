@@ -648,5 +648,12 @@
     "emptyStage": "Arrastra un recuadro aquí para mostrarlo en grande",
     "backToStage": "Volver a la vista de escenario",
     "returnToStageHint": "Haz clic para volver a la vista de escenario"
+  },
+  "joinConfirm": {
+    "title": "¿Unirse a {{channel}}?",
+    "description": "Te conectarás a este canal de voz.",
+    "leaveCurrentChannel": "Saldrás de tu canal de voz actual y te conectarás a este.",
+    "leaveCall": "Saldrás de tu llamada actual y te conectarás a este canal de voz.",
+    "confirm": "Unirse"
   }
 }

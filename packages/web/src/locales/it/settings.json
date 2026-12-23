@@ -130,6 +130,17 @@
         "label": "Controllo automatico del guadagno",
         "description": "Regola automaticamente il volume del microfono. Può abbassare la voce durante le dirette."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Canali vocali",
+      "enabled": {
+        "label": "Conferma prima di entrare",
+        "description": "Un solo clic su un canale vocale chiede conferma prima di connettersi. Un doppio clic entra subito."
+      },
+      "clickDelay": {
+        "label": "Intervallo del doppio clic",
+        "description": "Quanto il primo clic attende il secondo prima di chiedere. Aumentalo se i tuoi doppi clic aprono la conferma."
+      }
     }
   },
   "nav": {

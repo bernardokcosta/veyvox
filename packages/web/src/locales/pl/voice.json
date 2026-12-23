@@ -655,5 +655,12 @@
     "emptyStage": "Przeciągnij tu kafelek, aby pokazać go w dużym rozmiarze",
     "backToStage": "Wróć do widoku sceny",
     "returnToStageHint": "Kliknij, aby wrócić do widoku sceny"
+  },
+  "joinConfirm": {
+    "title": "Dołączyć do {{channel}}?",
+    "description": "Połączysz się z tym kanałem głosowym.",
+    "leaveCurrentChannel": "Opuścisz obecny kanał głosowy i połączysz się z tym.",
+    "leaveCall": "Opuścisz obecną rozmowę i połączysz się z tym kanałem głosowym.",
+    "confirm": "Dołącz"
   }
 }

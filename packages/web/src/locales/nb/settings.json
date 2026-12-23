@@ -130,6 +130,17 @@
         "label": "Automatisk gainkontroll",
         "description": "Justerer mikrofonvolumet automatisk. Kan gi stemme-ducking under strømming."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Talekanaler",
+      "enabled": {
+        "label": "Bekreft før du blir med",
+        "description": "Ett klikk på en talekanal spør før tilkobling. Dobbeltklikk blir med med en gang."
+      },
+      "clickDelay": {
+        "label": "Tid for dobbeltklikk",
+        "description": "Hvor lenge det første klikket venter på det neste før det spørres. Øk den hvis dobbeltklikkene dine åpner bekreftelsen."
+      }
     }
   },
   "nav": {

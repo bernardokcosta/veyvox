@@ -130,6 +130,17 @@
         "label": "Automatische gain",
         "description": "Past microfoonvolume automatisch aan. Kan voice ducking veroorzaken tijdens streams."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Spraakkanalen",
+      "enabled": {
+        "label": "Bevestigen voor deelname",
+        "description": "Eén klik op een spraakkanaal vraagt eerst om bevestiging. Dubbelklikken neemt meteen deel."
+      },
+      "clickDelay": {
+        "label": "Tijd voor dubbelklik",
+        "description": "Hoelang de eerste klik op een tweede wacht voordat er om bevestiging wordt gevraagd. Verhoog dit als je dubbelklikken de bevestiging opent."
+      }
     }
   },
   "nav": {

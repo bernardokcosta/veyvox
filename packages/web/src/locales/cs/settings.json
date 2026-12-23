@@ -130,6 +130,17 @@
         "label": "Automatické řízení zisku",
         "description": "Automaticky reguluje hlasitost mikrofonu. Může způsobit ducking hlasu během streamů."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Hlasové kanály",
+      "enabled": {
+        "label": "Potvrdit před připojením",
+        "description": "Jedno kliknutí na hlasový kanál se před připojením zeptá. Dvojklik připojí hned."
+      },
+      "clickDelay": {
+        "label": "Doba dvojkliku",
+        "description": "Jak dlouho první kliknutí čeká na druhé, než se zobrazí dotaz. Zvyš ji, pokud tvé dvojkliky otevírají potvrzení."
+      }
     }
   },
   "nav": {

@@ -130,6 +130,17 @@
         "label": "Controle automático de ganho",
         "description": "Ajusta automaticamente o volume do microfone. Pode causar redução do volume da voz durante transmissões."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Canais de voz",
+      "enabled": {
+        "label": "Confirmar antes de entrar",
+        "description": "Um clique simples em um canal de voz pede confirmação antes de conectar. Um clique duplo entra na hora."
+      },
+      "clickDelay": {
+        "label": "Intervalo do clique duplo",
+        "description": "Quanto tempo um primeiro clique espera por um segundo antes de pedir confirmação. Aumente se seus cliques duplos abrirem a confirmação."
+      }
     }
   },
   "nav": {

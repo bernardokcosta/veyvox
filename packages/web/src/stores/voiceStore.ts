@@ -49,6 +49,20 @@ export type VoiceConnectionStatus = 'disconnected' | 'connecting' | 'connected' 
 
 /** Every call slot names its own native DM; signaling never carries a media token. */
 export interface DmCallRef { dmChannelId: string }
+/**
+ * Bounds of the click window that tells a single click on a voice channel
+ * (ask for confirmation) from a double click (join at once). The browser does
+ * not expose the OS double-click interval, so the user sets it.
+ */
+export const VOICE_JOIN_CLICK_DELAY_MIN_MS = 100;
+export const VOICE_JOIN_CLICK_DELAY_MAX_MS = 1000;
+export const VOICE_JOIN_CLICK_DELAY_DEFAULT_MS = 250;
+
+/** Clamp a stored or typed click window into its bounds; anything not a finite number falls back to the default. */
+export function clampVoiceJoinClickDelay(ms: unknown): number {
+  if (typeof ms !== 'number' || !Number.isFinite(ms)) return VOICE_JOIN_CLICK_DELAY_DEFAULT_MS;
+  return Math.min(VOICE_JOIN_CLICK_DELAY_MAX_MS, Math.max(VOICE_JOIN_CLICK_DELAY_MIN_MS, Math.round(ms)));
+}
 
 /** A call ringing in. */
 export type IncomingDmCall = DmCallRef & {
@@ -169,6 +183,10 @@ export interface VoiceState {
   /** Keep `ownViewHidden` for the next calls. Off (default), it is cleared on leaving voice. */
   ownViewRemembered: boolean;
   setOwnViewRemembered: (remembered: boolean) => void;
+  voiceJoinConfirmEnabled: boolean;          // true = a single click on a voice channel asks before joining and a double click joins at once; false (default) = every click joins
+  setVoiceJoinConfirmEnabled: (enabled: boolean) => void;
+  voiceJoinClickDelayMs: number;             // double-click window, VOICE_JOIN_CLICK_DELAY_{MIN,MAX}_MS, default 250
+  setVoiceJoinClickDelayMs: (ms: number) => void;
   streamAttenuationEnabled: boolean;        // global toggle, default true
   streamAttenuationStrength: number;        // 0-100, default 50
   setStreamVolume: (userId: string, volume: number) => void;
@@ -379,6 +397,10 @@ export const useVoiceStore = create<VoiceState>()(
       setOwnViewHidden: (patch) => set((state) => ({ ownViewHidden: { ...state.ownViewHidden, ...patch } })),
       ownViewRemembered: false,
       setOwnViewRemembered: (remembered) => set({ ownViewRemembered: remembered }),
+      voiceJoinConfirmEnabled: false,
+      setVoiceJoinConfirmEnabled: (enabled) => set({ voiceJoinConfirmEnabled: enabled }),
+      voiceJoinClickDelayMs: VOICE_JOIN_CLICK_DELAY_DEFAULT_MS,
+      setVoiceJoinClickDelayMs: (ms) => set({ voiceJoinClickDelayMs: clampVoiceJoinClickDelay(ms) }),
 
       // Stream widget state
       streamVolumes: new Map(),
@@ -1117,6 +1139,8 @@ export const useVoiceStore = create<VoiceState>()(
         voiceLayout: state.voiceLayout,
         ownViewHidden: state.ownViewRemembered ? state.ownViewHidden : NOTHING_HIDDEN,
         ownViewRemembered: state.ownViewRemembered,
+        voiceJoinConfirmEnabled: state.voiceJoinConfirmEnabled,
+        voiceJoinClickDelayMs: state.voiceJoinClickDelayMs,
         streamAttenuationEnabled: state.streamAttenuationEnabled,
         streamAttenuationStrength: state.streamAttenuationStrength,
         // Per-user preferences (Map → plain object for JSON)
@@ -1161,6 +1185,14 @@ export const useVoiceStore = create<VoiceState>()(
         merged.voiceGateThresholdDb = typeof persistedState?.voiceGateThresholdDb === 'number'
           ? clampThresholdDb(persistedState.voiceGateThresholdDb)
           : currentState.voiceGateThresholdDb;
+        // Hand-edited or corrupted storage must not yield a click window the
+        // settings slider cannot represent.
+        merged.voiceJoinConfirmEnabled = typeof persistedState?.voiceJoinConfirmEnabled === 'boolean'
+          ? persistedState.voiceJoinConfirmEnabled
+          : currentState.voiceJoinConfirmEnabled;
+        merged.voiceJoinClickDelayMs = persistedState?.voiceJoinClickDelayMs === undefined
+          ? currentState.voiceJoinClickDelayMs
+          : clampVoiceJoinClickDelay(persistedState.voiceJoinClickDelayMs);
         return merged;
       },
     }

@@ -641,5 +641,12 @@
     "emptyStage": "Vedä ruutu tähän näyttääksesi sen suurena",
     "backToStage": "Takaisin lavanäkymään",
     "returnToStageHint": "Palaa lavanäkymään napsauttamalla"
+  },
+  "joinConfirm": {
+    "title": "Liitytäänkö kanavaan {{channel}}?",
+    "description": "Sinut yhdistetään tähän puhekanavaan.",
+    "leaveCurrentChannel": "Poistut nykyiseltä puhekanavaltasi ja yhdistät tähän.",
+    "leaveCall": "Poistut nykyisestä puhelustasi ja yhdistät tähän puhekanavaan.",
+    "confirm": "Liity"
   }
 }

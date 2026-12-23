@@ -648,5 +648,12 @@
     "emptyStage": "Faites glisser une vignette ici pour l’afficher en grand",
     "backToStage": "Retour à la vue scène",
     "returnToStageHint": "Cliquez pour revenir à la vue scène"
+  },
+  "joinConfirm": {
+    "title": "Rejoindre {{channel}} ?",
+    "description": "Vous serez connecté à ce salon vocal.",
+    "leaveCurrentChannel": "Vous quitterez votre salon vocal actuel et rejoindrez celui-ci.",
+    "leaveCall": "Vous quitterez votre appel en cours et rejoindrez ce salon vocal.",
+    "confirm": "Rejoindre"
   }
 }

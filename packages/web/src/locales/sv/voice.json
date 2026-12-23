@@ -641,5 +641,12 @@
     "emptyStage": "Dra hit en ruta för att visa den stort",
     "backToStage": "Tillbaka till scenvyn",
     "returnToStageHint": "Klicka för att återgå till scenvyn"
+  },
+  "joinConfirm": {
+    "title": "Gå med i {{channel}}?",
+    "description": "Du ansluts till den här röstkanalen.",
+    "leaveCurrentChannel": "Du lämnar din nuvarande röstkanal och ansluts till den här.",
+    "leaveCall": "Du lämnar ditt pågående samtal och ansluts till den här röstkanalen.",
+    "confirm": "Gå med"
   }
 }

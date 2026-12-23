@@ -634,5 +634,12 @@
     "emptyStage": "タイルをここにドラッグすると大きく表示されます",
     "backToStage": "ステージ表示に戻る",
     "returnToStageHint": "クリックしてステージ表示に戻る"
+  },
+  "joinConfirm": {
+    "title": "{{channel}} に参加しますか？",
+    "description": "このボイスチャンネルに接続します。",
+    "leaveCurrentChannel": "現在のボイスチャンネルから退出して、このチャンネルに接続します。",
+    "leaveCall": "現在の通話から退出して、このボイスチャンネルに接続します。",
+    "confirm": "参加"
   }
 }

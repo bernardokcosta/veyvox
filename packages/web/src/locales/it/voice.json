@@ -648,5 +648,12 @@
     "emptyStage": "Trascina qui un riquadro per mostrarlo in grande",
     "backToStage": "Torna alla vista palco",
     "returnToStageHint": "Clicca per tornare alla vista palco"
+  },
+  "joinConfirm": {
+    "title": "Entrare in {{channel}}?",
+    "description": "Verrai connesso a questo canale vocale.",
+    "leaveCurrentChannel": "Uscirai dal canale vocale attuale e ti connetterai a questo.",
+    "leaveCall": "Uscirai dalla chiamata in corso e ti connetterai a questo canale vocale.",
+    "confirm": "Entra"
   }
 }

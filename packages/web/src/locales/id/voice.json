@@ -639,5 +639,12 @@
     "emptyStage": "Seret kotak ke sini untuk menampilkannya besar",
     "backToStage": "Kembali ke tampilan panggung",
     "returnToStageHint": "Klik untuk kembali ke tampilan panggung"
+  },
+  "joinConfirm": {
+    "title": "Bergabung ke {{channel}}?",
+    "description": "Anda akan terhubung ke saluran suara ini.",
+    "leaveCurrentChannel": "Anda akan keluar dari saluran suara saat ini dan terhubung ke saluran ini.",
+    "leaveCall": "Anda akan keluar dari panggilan saat ini dan terhubung ke saluran suara ini.",
+    "confirm": "Gabung"
   }
 }

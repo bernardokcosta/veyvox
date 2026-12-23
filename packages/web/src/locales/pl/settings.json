@@ -130,6 +130,17 @@
         "label": "Automatyczna kontrola wzmocnienia",
         "description": "Automatycznie reguluje głośność mikrofonu. Może powodować przyduszanie głosu podczas streamów."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Kanały głosowe",
+      "enabled": {
+        "label": "Potwierdzaj przed dołączeniem",
+        "description": "Pojedyncze kliknięcie kanału głosowego pyta przed połączeniem. Podwójne kliknięcie dołącza od razu."
+      },
+      "clickDelay": {
+        "label": "Czas podwójnego kliknięcia",
+        "description": "Jak długo pierwsze kliknięcie czeka na drugie, zanim pojawi się pytanie. Zwiększ, jeśli Twoje podwójne kliknięcia otwierają potwierdzenie."
+      }
     }
   },
   "nav": {

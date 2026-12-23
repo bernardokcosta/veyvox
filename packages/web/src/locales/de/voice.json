@@ -641,5 +641,12 @@
     "emptyStage": "Ziehe eine Kachel hierher, um sie groß anzuzeigen",
     "backToStage": "Zurück zur Bühnenansicht",
     "returnToStageHint": "Klicken, um zur Bühnenansicht zurückzukehren"
+  },
+  "joinConfirm": {
+    "title": "{{channel}} beitreten?",
+    "description": "Du wirst mit diesem Sprachkanal verbunden.",
+    "leaveCurrentChannel": "Du verlässt deinen aktuellen Sprachkanal und wirst mit diesem verbunden.",
+    "leaveCall": "Du verlässt deinen aktuellen Anruf und wirst mit diesem Sprachkanal verbunden.",
+    "confirm": "Beitreten"
   }
 }

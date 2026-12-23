@@ -130,6 +130,17 @@
         "label": "Control automat al câștigului",
         "description": "Ajustează automat volumul microfonului. Poate reduce vocea în timpul transmisiilor."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Canale vocale",
+      "enabled": {
+        "label": "Confirmă înainte de a intra",
+        "description": "Un singur clic pe un canal vocal întreabă înainte de conectare. Dublu clic intră imediat."
+      },
+      "clickDelay": {
+        "label": "Intervalul de dublu clic",
+        "description": "Cât așteaptă primul clic un al doilea înainte de a întreba. Mărește-l dacă dublele tale clicuri deschid confirmarea."
+      }
     }
   },
   "nav": {

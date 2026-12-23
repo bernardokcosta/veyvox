@@ -130,6 +130,17 @@
         "label": "Kontrol Gain Otomatis",
         "description": "Menyesuaikan volume mic otomatis. Dapat menyebabkan ducking voice saat stream."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Saluran suara",
+      "enabled": {
+        "label": "Konfirmasi sebelum bergabung",
+        "description": "Satu klik pada saluran suara akan bertanya sebelum terhubung. Klik dua kali langsung bergabung."
+      },
+      "clickDelay": {
+        "label": "Jeda klik dua kali",
+        "description": "Berapa lama klik pertama menunggu klik kedua sebelum bertanya. Naikkan jika klik dua kali Anda membuka konfirmasi."
+      }
     }
   },
   "nav": {

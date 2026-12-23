@@ -130,6 +130,17 @@
         "label": "Control automático de ganancia",
         "description": "Ajusta automáticamente el volumen del micrófono. Puede reducir la voz durante las transmisiones."
       }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Canales de voz",
+      "enabled": {
+        "label": "Confirmar antes de unirse",
+        "description": "Un solo clic en un canal de voz pregunta antes de conectar. Un doble clic se une al instante."
+      },
+      "clickDelay": {
+        "label": "Tiempo de doble clic",
+        "description": "Cuánto espera el primer clic a un segundo antes de preguntar. Auméntalo si tus dobles clics abren la confirmación."
+      }
     }
   },
   "nav": {
