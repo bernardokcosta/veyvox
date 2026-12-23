@@ -2,6 +2,7 @@
 
 #include "frame_pool.h"
 
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -15,6 +16,23 @@ struct CaptureConstraints {
 
 struct CaptureSize { uint32_t width; uint32_t height; };
 CaptureSize captureOutputSize(uint32_t width, uint32_t height, const CaptureConstraints& constraints);
+
+/**
+ * Chooses which source frames to keep for the requested rate. Deadlines advance
+ * by a fixed interval instead of restarting at each frame, so a source at or
+ * just above that rate is not halved by frames that arrive slightly early.
+ */
+class FramePacer {
+ public:
+  using Clock = std::chrono::steady_clock;
+  bool due(Clock::time_point now, uint32_t frame_rate);
+  /** Call only for a frame that was delivered: a skipped one keeps its slot. */
+  void commit(Clock::time_point now);
+ private:
+  std::optional<Clock::time_point> next_;
+  Clock::duration interval_{};
+  uint32_t frame_rate_ = 0;
+};
 
 /** Privileged mapping only: never deserialize these values from page IPC. */
 struct NativeCaptureSource {

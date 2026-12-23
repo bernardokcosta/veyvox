@@ -162,6 +162,16 @@ pending frame plus one terminal error; stopping joins the worker before
 retiring queued references. Output capacity follows the last texture reference
 across stopped sessions. It does not acquire microphone/audio tracks.
 
+`FramePacer` decides which source frames become output. Its deadlines advance by
+a fixed interval, with a tolerance of a quarter interval (at most 2 ms) for
+frames that arrive early. Restarting the clock at each frame instead loses every
+frame that is slightly early: a 60 fps capture of a 60 Hz display fell to about
+38 fps in simulation, and of a 144 Hz one to 48. A slot is used only by a frame
+that was delivered, and after a stall the schedule restarts rather than sending
+a burst. The source peak (a full-frame copy, a compute pass and a GPU wait) is
+measured only for HDR sources; the SDR conversion never used it, so the
+`invalid-frame` check that comes with it also covers HDR sources only.
+
 Build with `node packages/desktop/scripts/build-sdr-capture.mjs --arch x64 --test`
 from the repository root (or matching ARM64 host). The isolated synthetic
 fixture uses its own temporary profile and a sandboxed, context-isolated
@@ -179,7 +189,8 @@ frame, with zero retained output references afterward. This does not replace
 the real getDisplayMedia selection/audio/publication acceptance tests.
 
 The `Native SDR foundation` workflow compiles and loads x64/ARM64 on matching
-Windows runners without publishing installers. Hardware capture, integration
+Windows runners without publishing installers. It does not run the C++ tests;
+`--test` does, locally. Hardware capture, integration
 and the release acceptance checks remain tracked in the approved 1.15.1
 specifications and validation ledger.
 
