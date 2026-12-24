@@ -311,6 +311,7 @@
     "spaceDeafened": "Ton im Space ausgeschaltet",
     "locallyMuted": "Lokal stummgeschaltet",
     "live": "LIVE",
+    "inGame": "Spielt {{game}}",
     "you": "(du)"
   },
   "moderation": {
@@ -674,5 +675,9 @@
     "leaveCurrentChannel": "Du verlässt deinen aktuellen Sprachkanal und wirst mit diesem verbunden.",
     "leaveCall": "Du verlässt deinen aktuellen Anruf und wirst mit diesem Sprachkanal verbunden.",
     "confirm": "Beitreten"
+  },
+  "games": {
+    "joinRoom": "Spielraum beitreten",
+    "returnToGame": "Zurück zum Spiel"
   }
 }

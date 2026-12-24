@@ -11,6 +11,9 @@ import { useSpaceStore } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
 import { api } from '../../api/client';
 
+const wsSend = vi.hoisted(() => vi.fn());
+vi.mock('../../hooks/useWebSocket', () => ({ wsSend }));
+
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: {
     getInstance: () => ({
@@ -140,6 +143,22 @@ afterEach(() => {
 });
 
 describe('GameSession, GameTile, and GameStage', () => {
+  it('tells everyone who sees the channel when this client enters, changes and leaves a room', () => {
+    render(<GameSession />);
+    const sent = () => wsSend.mock.calls.map(([event]) => event as { type: string; game?: unknown });
+    expect(sent()).toEqual([]);
+
+    act(() => useGameStore.getState().joinRoom({ gameId: 'juno', roomId: 'juno-1', version: '1.0.0' }));
+    expect(sent().at(-1)).toMatchObject({ type: 'voice_status', game: { gameId: 'juno', roomId: 'juno-1' } });
+    act(() => useGameStore.getState().setFocused(false));
+    expect(sent()).toHaveLength(1);
+    act(() => useGameStore.getState().joinRoom({ gameId: 'chess', roomId: 'chess-1', version: '1.1.0' }));
+    expect(sent().at(-1)).toMatchObject({ game: { gameId: 'chess', roomId: 'chess-1' } });
+    act(() => useGameStore.getState().leaveRoom());
+    expect(sent()).toHaveLength(3);
+    expect(sent().at(-1)).not.toHaveProperty('game');
+  });
+
   it('mounts zero iframes before the user explicitly joins and renders multiple simultaneous game tiles in VoiceGrid', async () => {
     render(
       <>

@@ -17,6 +17,7 @@ import {
   type PendingGameUpdate,
   type SpaceGameInfo,
 } from '@veyvox/shared/src/games.js';
+import type { VoiceGame } from '@veyvox/shared';
 import { getDb, schema, type DB } from '../db/index.js';
 import { downloadAndExtractBundle, fetchGameManifest } from './bundleInstaller.js';
 import { getSanitizedSpaceProfiles, readGameRanking, settleGameRound } from './gameProgression.js';
@@ -62,6 +63,8 @@ export interface GamePluginManagerOptions {
   notifyChannel: (channelId: string, gameId: string, roomId: string, roomListChanged?: boolean) => void;
   /** Called when a game stops being available without a request asking for it. */
   onGamesChanged?: () => void;
+  /** A room is gone, whether the game closed it or its version stopped. */
+  onRoomClosed?: (channelId: string, gameId: string, roomId: string) => void;
   /** Where plugin code runs. `inline` puts it back into this process, without any containment. */
   isolation?: 'process' | 'inline';
   /** Heap limit of a plugin process in MiB. */
@@ -955,6 +958,13 @@ export class GamePluginManager {
     return this.whileBusy(version, () => runner.handleCommand(roomId, channelId, userId, body, query));
   }
 
+  /** The open room with its game's display name, or null when it is not (or no longer) there. */
+  findRoom(channelId: string, gameId: string, roomId: string): VoiceGame | null {
+    if (!this.roomAffinities.has(roomAffinityKey(channelId, gameId, roomId))) return null;
+    const game = this.getInstalledGame(gameId);
+    return game ? { gameId, roomId, name: game.name } : null;
+  }
+
   async listChannelRooms(channelId: string): Promise<GameRoomSummary[]> {
     const pending: Promise<GameRoomSummary[]>[] = [];
     for (const runtime of this.games.values()) {
@@ -1036,6 +1046,13 @@ export class GamePluginManager {
     );
   }
 
+  /** Every way a single room ends goes through here, so nobody stays shown in it. */
+  private forgetRoom(key: string, entry: RoomAffinityEntry): void {
+    if (this.roomAffinities.delete(key)) {
+      this.options.onRoomClosed?.(entry.channelId, entry.gameId, entry.roomId);
+    }
+  }
+
   private resolveRoomRunner(
     channelId: string,
     gameId: string,
@@ -1048,7 +1065,7 @@ export class GamePluginManager {
     }
     const version = this.games.get(gameId)?.versions.get(affinity.version);
     if (!version?.runner) {
-      this.roomAffinities.delete(key);
+      this.forgetRoom(key, affinity);
       throw new GamePluginError('game_room_not_found', `Room "${roomId}" version is no longer loaded`, 404);
     }
     return { version, runner: version.runner };
@@ -1168,7 +1185,7 @@ export class GamePluginManager {
   private dropRooms(gameId: string, version: string): void {
     for (const [key, entry] of this.roomAffinities.entries()) {
       if (entry.gameId !== gameId || entry.version !== version) continue;
-      this.roomAffinities.delete(key);
+      this.forgetRoom(key, entry);
       this.options.notifyChannel(entry.channelId, gameId, entry.roomId, true);
     }
   }
@@ -1225,7 +1242,7 @@ export class GamePluginManager {
       }
       for (const [key, entry] of asked) {
         const open = status.rooms[entry.channelId];
-        if (open && !open.includes(entry.roomId)) this.roomAffinities.delete(key);
+        if (open && !open.includes(entry.roomId)) this.forgetRoom(key, entry);
       }
       const tracked = this.roomsOfVersion(runtime.gameId, version.version).length > 0;
       const isActiveVersion = version.version === runtime.activeVersion;

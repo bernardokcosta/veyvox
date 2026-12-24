@@ -676,6 +676,7 @@ export function MobileSpacesScreen() {
                     isDeafened={isDeafened}
                     isCameraOn={hasCamera}
                     isScreenSharing={isScreenSharing}
+                    gameName={wsStatus?.game?.name}
                     isServerMuted={isSpaceMuted}
                     isServerDeafened={isSpaceDeafened}
                     isPermissionMuted={isPermissionMuted}

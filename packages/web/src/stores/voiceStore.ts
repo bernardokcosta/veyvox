@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { ParticipantInfo } from '../hooks/useLiveKit';
-import type { ServerEvent } from '@veyvox/shared';
+import type { ServerEvent, VoiceUserStatus } from '@veyvox/shared';
 import { AudioManager } from '../audio/AudioManager';
 import { useSpaceStore } from './spaceStore';
 import { clampThresholdDb, VOICE_GATE_DEFAULT_THRESHOLD_DB } from '../audio/voiceGate';
@@ -275,8 +275,8 @@ export interface VoiceState {
   deafenedUserIds: Set<string>;
   setUserDeafened: (userId: string, deafened: boolean) => void;
   // WebSocket-based voice user status (visible without joining LiveKit)
-  voiceUserStates: Map<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>;
-  setVoiceUserStatus: (userId: string, isMuted: boolean, isDeafened: boolean, isCameraOn: boolean, isScreenSharing: boolean) => void;
+  voiceUserStates: Map<string, VoiceUserStatus>;
+  setVoiceUserStatus: (userId: string, status: VoiceUserStatus) => void;
   clearVoiceUserStatus: (userId: string) => void;
   // Space mute/deafen state (moderator action)
   spaceMutedUserIds: Set<string>; // Stores "spaceId:userId"
@@ -650,6 +650,7 @@ export const useVoiceStore = create<VoiceState>()(
         if (previousStatus) {
           voiceUserStates.set(userId, {
             ...previousStatus, isMuted: permissionMuted || previousStatus.isMuted, isCameraOn: false, isScreenSharing: false,
+            game: undefined, // Its room belongs to the channel they were moved out of.
           });
         }
         return { voiceUsers, voiceChannelElapsedSeconds, permissionMutedUserIds, voiceUserStates };
@@ -786,10 +787,10 @@ export const useVoiceStore = create<VoiceState>()(
       },
 
       voiceUserStates: new Map(),
-      setVoiceUserStatus: (userId, isMuted, isDeafened, isCameraOn, isScreenSharing) => {
+      setVoiceUserStatus: (userId, { isMuted, isDeafened, isCameraOn, isScreenSharing, game }) => {
         set((state) => {
           const newMap = new Map(state.voiceUserStates);
-          newMap.set(userId, { isMuted, isDeafened, isCameraOn, isScreenSharing });
+          newMap.set(userId, { isMuted, isDeafened, isCameraOn, isScreenSharing, ...(game ? { game } : {}) });
           return { voiceUserStates: newMap };
         });
       },

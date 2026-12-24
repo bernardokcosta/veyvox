@@ -29,6 +29,7 @@ import { ProfileRoles } from './ProfileRoles';
 import { ProfileSpaceNickname } from './ProfileSpaceNickname';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ProfileActivities } from './ProfileActivities';
+import { ProfileVoiceGame } from './ProfileVoiceGame';
 import { ProfileStatusPicker } from './ProfileStatusPicker';
 import { useBackLayer } from '../../hooks/useBackLayer';
 
@@ -281,6 +282,7 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
               </button>
             )
           )}
+          <ProfileVoiceGame userId={user.id} onAction={onClose} />
         </div>
 
         {statusPicker && isYou && (

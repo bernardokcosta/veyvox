@@ -117,7 +117,7 @@ or a space admin toggles a game in Space Settings, refreshing `GamesPicker` live
 |------|--------|-------|
 | `voice_join` | channelId | one room per user enforced |
 | `voice_leave` | (none) | leaves the user's current voice channel or DM call |
-| `voice_status` | isMuted, isDeafened, isCameraOn, isScreenSharing | server enforces space/permission mute |
+| `voice_status` | isMuted, isDeafened, isCameraOn, isScreenSharing, game? | server enforces space/permission mute. `game: { gameId, roomId }` is the game room the client has open; leaving it out means none. The server drops it unless that room is open in the sender's voice channel (games-platform.md §5) |
 
 ### Voice Moderation
 | type | fields | permission |
@@ -482,7 +482,7 @@ timer that cannot distinguish an old echo from a current terminal event.
 | type | fields | scope |
 |------|--------|-------|
 | `voice_state_update` | channelId, userId, action: join/leave, channelElapsedSeconds? | space |
-| `voice_status_update` | userId, channelId, isMuted, isDeafened, isCameraOn, isScreenSharing | channel (VIEW_CHANNEL), or DM members for a call |
+| `voice_status_update` | userId, channelId, isMuted, isDeafened, isCameraOn, isScreenSharing, game? | channel (VIEW_CHANNEL), or DM members for a call. `game: { gameId, roomId, name }` is the game room the user is in, absent when none; also sent when that room closes |
 | `space_voice_state` | spaceId, voiceStates, voiceChannelElapsedSeconds, voiceUserStates, spaceVoiceStates | the joining user, or a member whose access changed. Scoped per-space voice-presence snapshot pushed when a user joins a space mid-session, after `space_access_changed` (see below), and to each member who can see a voice channel after an override on it or its category changed or it moved to another category (spaces.md, "Channel/Category Permission Overrides"). |
 | `voice_space_muted` | userId, channelId, spaceId, muted, botSeat? | space (`botSeat: true`: the mute is that bot seat's only; snapshots key it `spaceId:botId:channelId`) |
 | `voice_space_deafened` | userId, channelId, spaceId, deafened, botSeat? | space (`botSeat: true`: as above) |
@@ -548,7 +548,7 @@ the private database pair key is not a room name or wire field.
   layoutUpdatedAt?: number,
   voiceStates?: Record<channelId, userId[]>,
   voiceChannelElapsedSeconds?: Record<channelId, number>,
-  voiceUserStates?: Record<string, { isMuted, isDeafened, isCameraOn, isScreenSharing }>,
+  voiceUserStates?: Record<string, { isMuted, isDeafened, isCameraOn, isScreenSharing, game?: { gameId, roomId, name } }>,
   spaceVoiceStates?: Record<string, { spaceMuted, spaceDeafened, permissionMuted }>,
   readStates?: ReadState[],
   supportsPoke?: boolean,          // channel_poke is handled (see "Channel pokes")

@@ -92,6 +92,7 @@ vi.mock('../ws/handler.js', () => ({
       testState.voiceChannelByUser.has(userId) ? { readyState: testState.voiceWsReadyState } : undefined,
     sendToChannel: (...args: unknown[]) => testState.sendToChannel(...args),
     sendToSpace: (...args: unknown[]) => testState.sendToSpace(...args),
+    setGameRoomLookup: () => {},
   },
 }));
 

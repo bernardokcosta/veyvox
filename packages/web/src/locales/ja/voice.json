@@ -308,6 +308,7 @@
     "spaceDeafened": "スペースでデフェン",
     "locallyMuted": "ローカルミュート",
     "live": "LIVE",
+    "inGame": "{{game}} をプレイ中",
     "you": "(あなた)"
   },
   "moderation": {
@@ -667,5 +668,9 @@
     "leaveCurrentChannel": "現在のボイスチャンネルから退出して、このチャンネルに接続します。",
     "leaveCall": "現在の通話から退出して、このボイスチャンネルに接続します。",
     "confirm": "参加"
+  },
+  "games": {
+    "joinRoom": "ゲームルームに参加",
+    "returnToGame": "ゲームに戻る"
   }
 }

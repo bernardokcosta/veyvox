@@ -311,6 +311,7 @@
     "spaceDeafened": "Døvet i rommet",
     "locallyMuted": "Lokalt dempet",
     "live": "LIVE",
+    "inGame": "Spiller {{game}}",
     "you": "(deg)"
   },
   "moderation": {
@@ -674,5 +675,9 @@
     "leaveCurrentChannel": "Du forlater talekanalen du er i, og kobles til denne.",
     "leaveCall": "Du forlater samtalen du er i, og kobles til denne talekanalen.",
     "confirm": "Bli med"
+  },
+  "games": {
+    "joinRoom": "Bli med i spillrommet",
+    "returnToGame": "Tilbake til spillet"
   }
 }

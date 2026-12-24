@@ -97,6 +97,38 @@ describe('VoiceChannel connection diagnostics', () => {
   });
 });
 
+describe('VoiceChannel game indicator', () => {
+  const flags = { isMuted: false, isDeafened: false, isCameraOn: false, isScreenSharing: false };
+  const game = { gameId: 'juno', roomId: 'room-1', name: 'Juno' };
+
+  it('appears and disappears live, for others and for the signed-in user', () => {
+    renderChannel();
+    expect(screen.queryByTitle('Playing Juno')).toBeNull();
+
+    act(() => useVoiceStore.getState().setVoiceUserStatus('2', { ...flags, game }));
+    expect(screen.getByRole('button', { name: 'Bob, Playing Juno' })).toContainElement(screen.getByTitle('Playing Juno'));
+    act(() => useVoiceStore.getState().setVoiceUserStatus('1', { ...flags, game }));
+    expect(screen.getAllByTitle('Playing Juno')).toHaveLength(2);
+
+    act(() => {
+      useVoiceStore.getState().setVoiceUserStatus('1', flags);
+      useVoiceStore.getState().setVoiceUserStatus('2', flags);
+    });
+    expect(screen.queryByTitle('Playing Juno')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Bob' })).toBeInTheDocument();
+  });
+
+  it('stays behind when a moderator moves the player', () => {
+    act(() => useVoiceStore.getState().setVoiceUserStatus('2', { ...flags, game }));
+    act(() => useVoiceStore.getState().moveVoiceUser({
+      type: 'voice_roster_move', spaceId: 'space-1', userId: '2',
+      oldChannelId: 'voice-1', newChannelId: 'voice-2', channelElapsedSeconds: 0, permissionMuted: false,
+    }));
+    render(<VoiceChannel channelId="voice-2" channelName="Destination" onClick={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Bob' })).toBeInTheDocument();
+  });
+});
+
 describe('VoiceChannel occupancy timer', () => {
   it('moves a member on the roster before the previous LiveKit room drops their participant', () => {
     const { container } = render(<>

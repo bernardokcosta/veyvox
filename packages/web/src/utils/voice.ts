@@ -1,6 +1,7 @@
 import { useVoiceStore, type VoiceConnectFn } from '../stores/voiceStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useAuthStore } from '../stores/authStore';
+import { useGameStore } from '../stores/gameStore';
 import { wsSend } from '../hooks/useWebSocket';
 import { AudioManager } from '../audio/AudioManager';
 import { useUIStore } from '../stores/uiStore';
@@ -15,7 +16,8 @@ import { getAndroidPermissions } from '../platform/androidHost';
 
 /**
  * Compute effective mute/deafen by merging user intent with server enforcement,
- * then broadcast the effective voice_status over the WebSocket.
+ * then broadcast the effective voice_status over the WebSocket. It also names
+ * the game room this client is in, which is how others see who is playing.
  */
 export function broadcastVoiceStatus(): void {
   const vs = useVoiceStore.getState();
@@ -37,7 +39,15 @@ export function broadcastVoiceStatus(): void {
     || isAfkVoiceChannel(useSpaceStore.getState().spaces, currentVoiceChannelId);
   const effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(spaceKey);
 
-  wsSend({ type: 'voice_status', isMuted: effectiveMuted, isDeafened: effectiveDeafened, isCameraOn, isScreenSharing });
+  const { joinedRoom, target } = useGameStore.getState();
+  const game = joinedRoom && target?.channelId === currentVoiceChannelId
+    ? { gameId: joinedRoom.gameId, roomId: joinedRoom.roomId }
+    : undefined;
+
+  wsSend({
+    type: 'voice_status', isMuted: effectiveMuted, isDeafened: effectiveDeafened, isCameraOn, isScreenSharing,
+    ...(game ? { game } : {}),
+  });
 }
 
 /**

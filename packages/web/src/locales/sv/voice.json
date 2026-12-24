@@ -311,6 +311,7 @@
     "spaceDeafened": "Dövad i rummet",
     "locallyMuted": "Lokalt mutad",
     "live": "LIVE",
+    "inGame": "Spelar {{game}}",
     "you": "(du)"
   },
   "moderation": {
@@ -674,5 +675,9 @@
     "leaveCurrentChannel": "Du lämnar din nuvarande röstkanal och ansluts till den här.",
     "leaveCall": "Du lämnar ditt pågående samtal och ansluts till den här röstkanalen.",
     "confirm": "Gå med"
+  },
+  "games": {
+    "joinRoom": "Gå med i spelrummet",
+    "returnToGame": "Tillbaka till spelet"
   }
 }

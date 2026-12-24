@@ -352,6 +352,7 @@
     "spaceDeafened": "Áudio desativado no espaço",
     "locallyMuted": "Silenciado localmente",
     "live": "AO VIVO",
+    "inGame": "Jogando {{game}}",
     "you": "(você)"
   },
   "moderation": {

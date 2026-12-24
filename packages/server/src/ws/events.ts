@@ -9,7 +9,7 @@ import type { VoiceRoom, DmRoomMeta, SpaceRoomMeta } from './handler.js';
 import { isMember, getChannelSpaceId, isDmMember, isDeadOneOnOne, hasPermission, computePermissions, PermissionBits } from '../utils/permissions.js';
 import { broadcastDmMessage, getDmMessageWithUser, reopenForClosedMembers } from '../routes/dm.js';
 import { hydrateChannelMessages, isReplyTargetInChannel } from '../routes/messages.js';
-import { MAX_MESSAGE_LENGTH, isChosenUserStatus, type MessageWithUser } from '@veyvox/shared';
+import { MAX_MESSAGE_LENGTH, isChosenUserStatus, type MessageWithUser, type VoiceGameRef } from '@veyvox/shared';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { applyChosenStatus, publishActivities } from './presence.js';
 import { validateActivities } from './presenceEvent.js';
@@ -686,10 +686,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
         type: 'voice_status_update',
         userId,
         channelId,
-        isMuted: status.isMuted,
-        isDeafened: status.isDeafened,
-        isCameraOn: status.isCameraOn,
-        isScreenSharing: status.isScreenSharing,
+        ...status,
       });
     }
 
@@ -796,10 +793,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
       type: 'voice_status_update',
       userId,
       channelId,
-      isMuted: status.isMuted,
-      isDeafened: status.isDeafened,
-      isCameraOn: status.isCameraOn,
-      isScreenSharing: status.isScreenSharing,
+      ...status,
     });
   }
 
@@ -863,6 +857,13 @@ function handleVoiceLeave(userId: string): void {
   connectionManager.clearVoiceUserStatus(userId);
 }
 
+/** The `game` of a `voice_status`, or null for none or anything malformed. */
+function readVoiceGameRef(value: unknown): VoiceGameRef | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { gameId, roomId } = value as Record<string, unknown>;
+  return typeof gameId === 'string' && typeof roomId === 'string' ? { gameId, roomId } : null;
+}
+
 function handleVoiceStatus(event: Record<string, unknown>, userId: string, ws: WebSocket): void {
   const isMuted = event.isMuted === true;
   const isDeafened = event.isDeafened === true;
@@ -893,6 +894,8 @@ function handleVoiceStatus(event: Record<string, unknown>, userId: string, ws: W
   const effectiveDeafened = isSpaceDeafened ? true : isDeafened;
 
   connectionManager.setVoiceUserStatus(userId, effectiveMuted, effectiveDeafened, isCameraOn, isScreenSharing);
+  connectionManager.setVoiceGame(userId, readVoiceGameRef(event.game));
+  const game = connectionManager.getVoiceUserStatus(userId)?.game;
 
   const update = {
     type: 'voice_status_update' as const,
@@ -902,6 +905,7 @@ function handleVoiceStatus(event: Record<string, unknown>, userId: string, ws: W
     isDeafened: effectiveDeafened,
     isCameraOn,
     isScreenSharing,
+    ...(game ? { game } : {}),
   };
   if (userRoom.room.roomType === 'space') {
     connectionManager.sendToChannel((userRoom.room.metadata as SpaceRoomMeta).spaceId, userRoom.roomId, update);

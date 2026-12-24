@@ -291,7 +291,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       } else useActivityStore.getState().republish();
 
       useVoiceStore.setState({ voiceUserStates: new Map() });
-      for (const [id, status] of Object.entries(event.voiceUserStates ?? {})) voice.setVoiceUserStatus(id, status.isMuted, status.isDeafened, status.isCameraOn, status.isScreenSharing);
+      for (const [id, status] of Object.entries(event.voiceUserStates ?? {})) voice.setVoiceUserStatus(id, status);
       const spaceMutedUserIds = new Set<string>(), spaceDeafenedUserIds = new Set<string>(), permissionMutedUserIds = new Set<string>();
       for (const [id, status] of Object.entries(event.spaceVoiceStates ?? {})) {
         if (status.spaceMuted) spaceMutedUserIds.add(id);
@@ -391,7 +391,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       }
       break;
     case 'voice_roster_move': voice.moveVoiceUser(event); break;
-    case 'voice_status_update': voice.setVoiceUserStatus(event.userId, event.isMuted, event.isDeafened, event.isCameraOn, event.isScreenSharing); break;
+    case 'voice_status_update': voice.setVoiceUserStatus(event.userId, event); break;
     case 'space_voice_state': applySpaceVoiceState(event); break;
     case 'voice_space_muted':
       voice.setSpaceMutedUser(event.spaceId, event.userId, event.muted, event.botSeat ? event.channelId : undefined);

@@ -308,6 +308,7 @@
     "spaceDeafened": "已被空间禁听",
     "locallyMuted": "本地静音",
     "live": "LIVE",
+    "inGame": "正在玩 {{game}}",
     "you": "(您)"
   },
   "moderation": {
@@ -667,5 +668,9 @@
     "leaveCurrentChannel": "您将离开当前语音频道并连接到此频道。",
     "leaveCall": "您将离开当前通话并连接到此语音频道。",
     "confirm": "加入"
+  },
+  "games": {
+    "joinRoom": "加入游戏房间",
+    "returnToGame": "返回游戏"
   }
 }

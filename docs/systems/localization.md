@@ -11,8 +11,11 @@ connection inspector and the independent automatic bitrate control.
 `voice:streamSettings.forceSdrReselect` tells the user to reselect an ended
 SDR capture without turning off Force SDR; it is not used for setup failures.
 
-The call's games surface uses `voice:games` and the `game_*` error codes in all 25
-catalogs. A game is a plugin that carries its own texts: the host passes it the
+The call's games surface uses `voice:games` and the `game_*` error codes. English
+and Portuguese carry all of `voice:games`; the other 23 catalogs carry
+`voice:games.joinRoom` and `voice:games.returnToGame` and fall back to English for
+the rest. `voice:badges.inGame`, the label of the controller badge beside a voice
+participant, is in all 25. A game is a plugin that carries its own texts: the host passes it the
 app's language when it starts and on every change
 ([games-platform.md](games-platform.md)).
 

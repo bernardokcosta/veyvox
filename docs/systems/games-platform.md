@@ -17,6 +17,7 @@ Source files:
 - `packages/web/src/components/games/GameIframeHost.tsx` — Sandboxed `<iframe>` host and bridge lifecycle
 - `packages/web/src/components/games/GamesPicker.tsx` — Available games picker with existing-room join or new-room creation
 - `packages/web/src/components/games/GameSession.tsx`, `GameTile.tsx`, `GameStage.tsx` — Multi-room voice mosaic tiles and focused stage
+- `packages/web/src/components/ui/ProfileVoiceGame.tsx`, `packages/web/src/utils/joinVoiceGame.ts` — the game room a profile's user is in, and the way into it
 - `packages/web/src/components/modals/instanceSettingsPanels/GamesPanel.tsx` — Instance Settings → Games admin panel
 - `packages/web/src/components/modals/spaceSettingsPanels/SpaceGamesPanel.tsx` — Space Settings → Games enable/disable panel
 
@@ -202,6 +203,16 @@ Multiple rooms — of the same game or different games — can coexist in a sing
 
 - **`GamesPicker`**: lists enabled games for the current space (`GET /api/spaces/:spaceId/games/available`) with cover/icon art, description, and player range. Selecting a game that already has active rooms in the voice channel offers **Join existing room** (showing active rooms with player counts and phase) or **Create new room**; otherwise it creates and enters a room directly.
 - **Explicit "Join game room" opt-in (`GameTile` / `GameStage` / `GameSession`)**: active rooms appear in the voice mosaic as cards with a **"Join game room"** action (mirroring the screen-share watch flow). Voice participants do **not** mount the game `<iframe>` or hear any game audio until they explicitly join a room. Once joined, minimizing returns to the mosaic while keeping the iframe mounted so turn alerts and SFX continue until the user leaves the room or disconnects from voice.
+
+### 5.1. Who Is in a Game
+
+People outside the call see who is in a game room, the way they see who is sharing a screen.
+
+- **Source.** Only the client knows which room it has open, so it reports it as `game: { gameId, roomId }` on `voice_status` (`broadcastVoiceStatus()`), and `GameSession` sends that again whenever the joined room changes. Spectators and minimized rooms count: "in the game" means the room is open, not that the user holds a seat.
+- **What the server passes on.** `ConnectionManager.setVoiceGame` keeps the report only when `GamePluginManager.findRoom` finds that room open in the sender's voice channel, and adds the installed game's `name`. Viewers get it as `game` in `voice_status_update` and in `voiceUserStates` (`ready`, `space_voice_state`), with the same `VIEW_CHANNEL` filter as the other voice flags. It is held in memory, and counts only while the user sits in the channel it was reported for.
+- **When it ends.** Leaving the room, the call or the channel removes it. When a room closes (it ended, its version crashed, the game was turned off or removed) the manager calls `onRoomClosed`, and the server clears it for everyone who was there, without waiting for their clients.
+- **Where it shows.** A controller badge in the voice user row (channel sidebar, mobile channel list, mobile join sheet), beside the mute, deafen and LIVE marks, labelled `voice:badges.inGame` with the game's name.
+- **Joining from a profile.** `ProfileVoiceGame` (profile card and full profile) offers **Join game room**, or **Return to game** when this client is already in that room; never on the user's own profile, and disabled without `CONNECT` on the channel. It joins the voice channel if needed. `gameStore.requestRoom` then waits for the voice connection and the channel's room list, because a room is readable only from a seat in the call. A room that ended meanwhile gives the `game_room_not_found` text; going to another channel drops the request. A full or running room opens as it does from its tile, and the game decides what a newcomer may do.
 
 ---
 

@@ -311,6 +311,7 @@
     "spaceDeafened": "Dituli di ruang",
     "locallyMuted": "Dibisukan Lokal",
     "live": "LIVE",
+    "inGame": "Bermain {{game}}",
     "you": "(Anda)"
   },
   "moderation": {
@@ -672,5 +673,9 @@
     "leaveCurrentChannel": "Anda akan keluar dari saluran suara saat ini dan terhubung ke saluran ini.",
     "leaveCall": "Anda akan keluar dari panggilan saat ini dan terhubung ke saluran suara ini.",
     "confirm": "Gabung"
+  },
+  "games": {
+    "joinRoom": "Gabung ke ruang permainan",
+    "returnToGame": "Kembali ke permainan"
   }
 }
