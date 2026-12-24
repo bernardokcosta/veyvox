@@ -11,6 +11,8 @@
       "description": "Aktivera GIF-sökning via Klipy. Hämta en gratis API-nyckel från Klipys utvecklarportal.",
       "placeholderSaved": "Nyckel sparad — ange ny nyckel för att ersätta",
       "placeholderKey": "Klipy API-nyckel",
+      "giphyDescription": "Aktivera GIF-sökning via GIPHY. Skapa en API-nyckel i GIPHYs utvecklarpanel. Sökningar går direkt från varje medlems enhet till GIPHY, så inloggade medlemmar kan se nyckeln.",
+      "giphyPlaceholderKey": "GIPHY API-nyckel",
       "enabled": "Aktiverad",
       "notConfigured": "Inte inställd",
       "clearKey": "Rensa nyckel"

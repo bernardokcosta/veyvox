@@ -11,6 +11,8 @@
       "description": "Bật tìm GIF qua Klipy. Lấy khóa API miễn phí từ cổng nhà phát triển Klipy.",
       "placeholderSaved": "Đã lưu khóa — nhập khóa mới để thay",
       "placeholderKey": "Khóa API Klipy",
+      "giphyDescription": "Bật tìm GIF qua GIPHY. Tạo khóa API trong bảng điều khiển nhà phát triển GIPHY. Lượt tìm được gửi thẳng từ thiết bị của mỗi thành viên đến GIPHY, nên thành viên đã đăng nhập có thể thấy khóa này.",
+      "giphyPlaceholderKey": "Khóa API GIPHY",
       "enabled": "Đã bật",
       "notConfigured": "Chưa cấu hình",
       "clearKey": "Xóa khóa"

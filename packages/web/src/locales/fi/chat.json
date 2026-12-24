@@ -151,6 +151,9 @@
     "searchPlaceholder": "Hae GIFejä",
     "noResults": "GIFejä ei löytynyt",
     "noTrending": "Ei trendaavia GIFejä",
+    "loadFailed": "GIFien lataaminen epäonnistui. Yritä myöhemmin uudelleen.",
+    "provider": "GIF-lähde",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Toimii Klipyllä"
   },
   "preview": {

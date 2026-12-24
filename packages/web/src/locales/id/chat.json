@@ -151,6 +151,9 @@
     "searchPlaceholder": "Cari GIF",
     "noResults": "Tidak ada GIF ditemukan",
     "noTrending": "Tidak ada GIF tren",
+    "loadFailed": "GIF gagal dimuat. Coba lagi nanti.",
+    "provider": "Sumber GIF",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Didukung Klipy"
   },
   "preview": {

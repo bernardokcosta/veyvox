@@ -11,6 +11,8 @@
       "description": "Увімкніть пошук GIF від Klipy. Отримайте безкоштовний ключ API на порталі розробників Klipy.",
       "placeholderSaved": "Ключ збережено — введіть новий ключ, щоб замінити",
       "placeholderKey": "Ключ API Klipy",
+      "giphyDescription": "Увімкніть пошук GIF від GIPHY. Ключ API можна створити в панелі розробника GIPHY. Запити йдуть до GIPHY прямо з пристрою кожного учасника, тому учасники, які ввійшли, можуть побачити цей ключ.",
+      "giphyPlaceholderKey": "Ключ API GIPHY",
       "enabled": "Увімкнено",
       "notConfigured": "Не налаштовано",
       "clearKey": "Очистити ключ"

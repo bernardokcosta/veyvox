@@ -124,16 +124,23 @@ function applyDiskCleanup(
 }
 type SettingsUpdate = Record<string, number | string | boolean | null>;
 
+const KEY_MASK = '****';
+
+function maskKey(key: string | null): string | undefined {
+  return key ? `${KEY_MASK}${key.slice(-4)}` : undefined;
+}
+
 function rowToAdminSettings(row: SettingsRow): InstanceAdminSettings {
-  const gifKey = row.gifApiKey as string | null;
   const maxUploadBytes = row.maxUploadSizeBytes ?? config.maxUploadSize;
   const maxStickerBytes = row.maxStickerSizeBytes ?? config.maxStickerSize;
   return {
     instanceName: row.instanceName ?? 'Veyvox',
     registrationOpen: row.registrationOpen !== null ? row.registrationOpen === 1 : config.registrationOpen,
     spaceCreationOpen: row.spaceCreationOpen !== 0,
-    gifApiKey: gifKey ? `****${gifKey.slice(-4)}` : undefined,
-    gifEnabled: !!gifKey,
+    gifApiKey: maskKey(row.gifApiKey),
+    gifEnabled: !!row.gifApiKey,
+    giphyApiKey: maskKey(row.giphyApiKey),
+    giphyEnabled: !!row.giphyApiKey,
     maxUploadSizeMb: Math.round(maxUploadBytes / (1024 * 1024)),
     maxStickerSizeMb: Math.round(maxStickerBytes / (1024 * 1024)),
     diskCleanupEnabled: row.diskCleanupEnabled === 1,
@@ -396,15 +403,13 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
       updateData.spaceCreationOpen = body.spaceCreationOpen ? 1 : 0;
     }
 
-    if (body.gifApiKey !== undefined) {
-      // Skip masked placeholder values — the GET endpoint returns '****xxxx' for security,
-      // so if the client sends that back unchanged, don't corrupt the real key
-      if (typeof body.gifApiKey === 'string' && body.gifApiKey.startsWith('****')) {
-        // Masked value — ignore, keep existing key
-      } else {
-        // Allow empty string to clear the key
-        updateData.gifApiKey = body.gifApiKey ? body.gifApiKey.trim() : null;
-      }
+    for (const field of ['gifApiKey', 'giphyApiKey'] as const) {
+      const key = body[field];
+      // GET returns '****xxxx' for security, so a client sending that back
+      // unchanged must not corrupt the real key.
+      if (key === undefined || (typeof key === 'string' && key.startsWith(KEY_MASK))) continue;
+      // An empty string clears the key.
+      updateData[field] = key ? key.trim() : null;
     }
 
     if (body.maxUploadSizeMb !== undefined) {

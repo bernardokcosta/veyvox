@@ -317,6 +317,7 @@
     "spaceDeafened": "Ogłuszony w przestrzeni",
     "locallyMuted": "Wyciszony lokalnie",
     "live": "NA ŻYWO",
+    "inGame": "Gra w {{game}}",
     "you": "(ty)"
   },
   "moderation": {
@@ -688,5 +689,9 @@
     "leaveCurrentChannel": "Opuścisz obecny kanał głosowy i połączysz się z tym.",
     "leaveCall": "Opuścisz obecną rozmowę i połączysz się z tym kanałem głosowym.",
     "confirm": "Dołącz"
+  },
+  "games": {
+    "joinRoom": "Dołącz do pokoju gry",
+    "returnToGame": "Wróć do gry"
   }
 }

@@ -11,6 +11,8 @@
       "description": "KlipyによるGIF検索を有効化。Klipy開発者ポータルから無料APIキー取得。",
       "placeholderSaved": "キー保存済 — 置換は新キーを入力",
       "placeholderKey": "Klipy APIキー",
+      "giphyDescription": "GIPHYによるGIF検索を有効化。GIPHY開発者ダッシュボードでAPIキーを作成。検索は各メンバーの端末からGIPHYへ直接送信されるため、ログイン中のメンバーはこのキーを確認できます。",
+      "giphyPlaceholderKey": "GIPHY APIキー",
       "enabled": "有効",
       "notConfigured": "未設定",
       "clearKey": "キー消去"

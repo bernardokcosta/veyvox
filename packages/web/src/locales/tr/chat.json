@@ -151,6 +151,9 @@
     "searchPlaceholder": "GIF ara",
     "noResults": "GIF bulunamadı",
     "noTrending": "Öne çıkan GIF yok",
+    "loadFailed": "GIF'ler yüklenemedi. Daha sonra tekrar dene.",
+    "provider": "GIF kaynağı",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Klipy ile sunulur"
   },
   "preview": {

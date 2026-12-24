@@ -11,6 +11,8 @@
       "description": "Zapni hledání GIFů od Klipy. Klíč API zdarma získáš na vývojářském portálu Klipy.",
       "placeholderSaved": "Klíč uložen — zadáním nového jej nahradíš",
       "placeholderKey": "Klíč API Klipy",
+      "giphyDescription": "Zapni hledání GIFů od GIPHY. Klíč API vytvoříš ve vývojářském panelu GIPHY. Hledání jde přímo ze zařízení každého člena do GIPHY, takže přihlášení členové tento klíč uvidí.",
+      "giphyPlaceholderKey": "Klíč API GIPHY",
       "enabled": "Zapnuto",
       "notConfigured": "Nenastaveno",
       "clearKey": "Vymazat klíč"

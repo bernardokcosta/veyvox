@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import type { GifResult } from '@veyvox/shared';
+import { getLanguage } from '../../i18n';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { GIF_PROVIDER_NAMES, fetchGiphyPage, readGifProvider, writeGifProvider } from '../../utils/gifProviders';
+import type { GifPage, GifProvider, GifResult } from '@veyvox/shared';
+
+const PAGE_SIZE = 30;
 
 interface GifPickerProps {
   onGifSelect: (url: string) => void;
@@ -14,14 +19,30 @@ interface GifPickerProps {
 
 export function GifPicker({ onGifSelect, mobile = false }: GifPickerProps) {
   const { t } = useTranslation(['chat']);
+  const providers = useSettingsStore((s) => s.gifProviders);
+  const giphyApiKey = useSettingsStore((s) => s.giphyApiKey);
+  const [preferred, setPreferred] = useState<GifProvider | null>(readGifProvider);
+  // The remembered choice may no longer be configured on this server.
+  const provider = preferred && providers.includes(preferred) ? preferred : providers[0] ?? 'klipy';
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [results, setResults] = useState<GifResult[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [nextPos, setNextPos] = useState('');
   const [loadingMore, setLoadingMore] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Bumped on every new listing, so a late page never lands in another provider's grid. */
+  const listingRef = useRef(0);
+
+  const fetchPage = useCallback((pos?: string): Promise<GifPage> => {
+    const q = debouncedQuery.trim();
+    if (provider === 'giphy' && giphyApiKey) {
+      return fetchGiphyPage({ apiKey: giphyApiKey, query: q, limit: PAGE_SIZE, pos, language: getLanguage() });
+    }
+    return q ? api.gif.search(q, PAGE_SIZE, pos) : api.gif.trending(PAGE_SIZE, pos);
+  }, [debouncedQuery, provider, giphyApiKey]);
 
   // Debounce search query
   useEffect(() => {
@@ -34,30 +55,34 @@ export function GifPicker({ onGifSelect, mobile = false }: GifPickerProps) {
     };
   }, [query]);
 
-  // Fetch results when debounced query changes
+  // Fetch results when the debounced query or the provider changes
   useEffect(() => {
-    let cancelled = false;
+    listingRef.current += 1;
+    const listing = listingRef.current;
     setLoading(true);
+    setLoadingMore(false);
+    setFailed(false);
     setResults([]);
     setNextPos('');
 
     const fetchGifs = async () => {
       try {
-        const data = debouncedQuery.trim()
-          ? await api.gif.search(debouncedQuery.trim(), 30)
-          : await api.gif.trending(30);
-        if (!cancelled) {
+        const data = await fetchPage();
+        if (listing === listingRef.current) {
           setResults(data.results);
           setNextPos(data.next);
           setLoading(false);
         }
       } catch {
-        if (!cancelled) setLoading(false);
+        if (listing === listingRef.current) {
+          setFailed(true);
+          setLoading(false);
+        }
       }
     };
     fetchGifs();
-    return () => { cancelled = true; };
-  }, [debouncedQuery]);
+    return () => { listingRef.current += 1; };
+  }, [fetchPage]);
 
   // Infinite scroll
   const handleScroll = useCallback(() => {
@@ -65,20 +90,29 @@ export function GifPicker({ onGifSelect, mobile = false }: GifPickerProps) {
     if (!el || loadingMore || !nextPos) return;
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
       setLoadingMore(true);
+      const listing = listingRef.current;
       const fetchMore = async () => {
         try {
-          const data = debouncedQuery.trim()
-            ? await api.gif.search(debouncedQuery.trim(), 30, nextPos)
-            : await api.gif.trending(30, nextPos);
+          const data = await fetchPage(nextPos);
+          if (listing !== listingRef.current) return;
           setResults((prev) => [...prev, ...data.results]);
           setNextPos(data.next);
+        } catch {
+          // Keep what is shown and stop paging, so scrolling does not retry a rate-limited provider.
+          if (listing === listingRef.current) setNextPos('');
         } finally {
-          setLoadingMore(false);
+          if (listing === listingRef.current) setLoadingMore(false);
         }
       };
       fetchMore();
     }
-  }, [loadingMore, nextPos, debouncedQuery]);
+  }, [loadingMore, nextPos, fetchPage]);
+
+  const chooseProvider = (next: GifProvider) => {
+    setPreferred(next);
+    writeGifProvider(next);
+    scrollRef.current?.scrollTo?.({ top: 0 });
+  };
 
   // Prevent keyboard events from bubbling
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -105,6 +139,25 @@ export function GifPicker({ onGifSelect, mobile = false }: GifPickerProps) {
           // keyboard up the moment the sheet opens, hiding most of the grid.
           autoFocus={!mobile}
         />
+        {providers.length > 1 && (
+          <div role="group" aria-label={t('chat:gif.provider')} className="flex items-center gap-0.5 pt-1.5">
+            {providers.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={provider === name}
+                onClick={() => chooseProvider(name)}
+                className={`px-2.5 py-1 touch:min-h-10 rounded-md text-xs font-medium transition-colors ${
+                  provider === name
+                    ? 'bg-interactive-selected text-txt-primary'
+                    : 'text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover'
+                }`}
+              >
+                {GIF_PROVIDER_NAMES[name]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Results grid */}
@@ -123,15 +176,20 @@ export function GifPicker({ onGifSelect, mobile = false }: GifPickerProps) {
               />
             ))}
           </div>
+        ) : failed ? (
+          <div className="flex items-center justify-center h-full text-txt-tertiary text-sm text-center px-4">
+            {t('chat:gif.loadFailed')}
+          </div>
         ) : results.length === 0 ? (
           <div className="flex items-center justify-center h-full text-txt-tertiary text-sm">
             {debouncedQuery.trim() ? t('chat:gif.noResults') : t('chat:gif.noTrending')}
           </div>
         ) : (
           <div className="columns-2 gap-1.5 p-1">
-            {results.map((gif) => (
+            {results.map((gif, index) => (
               <button
-                key={gif.id}
+                // A trending list can shift between pages and repeat an id.
+                key={`${gif.id}-${index}`}
                 onClick={() => onGifSelect(gif.url)}
                 className="w-full mb-1.5 rounded-lg overflow-hidden hover:ring-2 hover:ring-accent-primary transition-all break-inside-avoid"
               >
@@ -157,7 +215,7 @@ export function GifPicker({ onGifSelect, mobile = false }: GifPickerProps) {
 
       {/* Attribution */}
       <div className="px-3 py-1 text-[10px] text-txt-tertiary text-right shrink-0">
-        {t('chat:gif.attribution')}
+        {provider === 'giphy' ? t('chat:gif.attributionGiphy') : t('chat:gif.attribution')}
       </div>
     </div>
   );

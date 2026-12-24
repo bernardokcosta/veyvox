@@ -311,6 +311,7 @@
     "spaceDeafened": "Alan sağır",
     "locallyMuted": "Yerel olarak sessiz",
     "live": "CANLI",
+    "inGame": "{{game}} oynuyor",
     "you": "(sen)"
   },
   "moderation": {
@@ -674,5 +675,9 @@
     "leaveCurrentChannel": "Şu anki ses kanalından ayrılıp buna bağlanacaksın.",
     "leaveCall": "Şu anki aramandan ayrılıp bu ses kanalına bağlanacaksın.",
     "confirm": "Katıl"
+  },
+  "games": {
+    "joinRoom": "Oyun odasına katıl",
+    "returnToGame": "Oyuna dön"
   }
 }

@@ -245,6 +245,7 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
               : (participant?.isMuted ?? wsStatus?.isMuted ?? false);
             const hasCamera = participant?.isCameraOn ?? wsStatus?.isCameraOn ?? false;
             const isScreenSharing = participant?.isScreenSharing ?? wsStatus?.isScreenSharing ?? false;
+            const gameName = wsStatus?.game?.name;
             const spaceId = channelToSpaceMap.get(channelId);
             const isSpaceMuted = isVoiceFlagIn(spaceMutedUserIds, spaceId, userId, channelId);
             const isSpaceDeafened = isVoiceFlagIn(spaceDeafenedUserIds, spaceId, userId, channelId);
@@ -274,7 +275,10 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
                 key={userId}
                 role={hasMember ? 'button' : undefined}
                 tabIndex={hasMember ? 0 : undefined}
-                aria-label={hasMember ? displayName : undefined}
+                aria-label={!hasMember ? undefined : gameName
+                  // The row's own label replaces what its badges say.
+                  ? `${displayName}, ${t('voice:badges.inGame', { game: gameName })}`
+                  : displayName}
                 data-voice-user-row={userId}
                 className={`px-[10px] py-1 rounded-[6px] hover:bg-interactive-hover transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-primary/60 ${
                   isDraggable ? 'cursor-grab active:cursor-grabbing' : hasMember ? 'cursor-pointer' : ''
@@ -300,6 +304,7 @@ export function VoiceChannel({ channelId, channelName, onClick, locked, canManag
                     receiveVideoMode: isActive ? receiveVideoMode : 'normal', unwatchedCameras,
                   }, userId)}
                   isScreenSharing={isScreenSharing}
+                  gameName={gameName}
                   isServerMuted={isSpaceMuted}
                   isServerDeafened={isSpaceDeafened}
                   isPermissionMuted={isPermissionMuted}

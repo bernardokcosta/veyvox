@@ -601,6 +601,8 @@ A `shareAudio` change after staging is honoured at Start where it can be: turned
 
 Exactly one broadcast per stop. `unpublishTrack` emits `LocalTrackUnpublished` *synchronously*, so an explicit stop reaches `handleScreenShareUnpublished()` in the middle of `stopScreenShare()`; a `_stopping` flag makes the handler defer to the caller, the same way `_republishing` makes it ignore a codec swap. Unpublishing is per publication rather than per loop, so a throw on the video track cannot leave the screen-share audio published after `isScreenSharing` has already gone false. A republish whose fresh publish fails broadcasts too — the swap suppressed the handler and a publish that never landed emits no rollback event, so nothing else would. All three are pinned by `utils/screenShare.stopPaths.test.ts`.
 
+`voice_status` also carries the game room the client has open (`game`), which `broadcastVoiceStatus()` reads from `gameStore`. A sender that built the message by hand would leave it out and so report "in no game" (games-platform.md §5.1).
+
 `handleScreenShareUnpublished(room)` returns whether the share is over, and `useLiveKit` drops the local stream from the watched set on `LocalTrackUnpublished` only when it is. A republish (a codec swap, a full reconnect) keeps it, or your own tile would flicker until `LocalTrackPublished` puts it back.
 
 **A share, not a publication.** `participants[].isScreenSharing` says whether a participant's share is live, and a republish of the same share does not end it. Every consumer (the stream tiles, the `stream_started` / `stream_ended` cues, the sharer's watcher set in `SoundController`) reads that one field, and `updateParticipants` fills it from the authority each side has:

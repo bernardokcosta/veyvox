@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AvailableGameInfo, GameRoomSummary } from '@veyvox/shared/src/games';
 import { api } from '../api/client';
 import { useGameStore, type GameTarget } from './gameStore';
+import { useUIStore } from './uiStore';
 
 const ORIGIN = window.location.origin;
 
@@ -179,5 +180,81 @@ describe('useGameStore', () => {
     expect(availSpy).not.toHaveBeenCalled();
     store.onWsSpaceGamesUpdated('sp-1');
     expect(availSpy).toHaveBeenCalledWith('sp-1');
+  });
+
+  describe('requestRoom', () => {
+    const request = { channelId: 'ch-1', gameId: 'juno', roomId: 'room-1' };
+
+    it('waits for the voice connection and then enters with the version of the room list', async () => {
+      const list = vi.spyOn(api.games, 'channelRooms').mockResolvedValue({ rooms: [sampleRoom] });
+      const store = useGameStore.getState();
+      store.setSupported(true);
+      store.requestRoom(request);
+      store.bind(makeTarget(), false);
+      expect(list).not.toHaveBeenCalled();
+
+      store.bind(makeTarget(), true);
+      await vi.waitFor(() => expect(useGameStore.getState().joinedRoom).toEqual({
+        gameId: 'juno', roomId: 'room-1', version: '1.0.0',
+      }));
+      expect(useGameStore.getState()).toMatchObject({ focused: true, requestedRoom: null });
+    });
+
+    it('enters at once when already connected, also from another room', async () => {
+      vi.spyOn(api.games, 'channelRooms').mockResolvedValue({ rooms: [sampleRoom] });
+      const store = useGameStore.getState();
+      store.setSupported(true);
+      store.bind(makeTarget(), true);
+      store.joinRoom({ gameId: 'jolf', roomId: 'other', version: '2.0.0' });
+      store.requestRoom(request);
+      await vi.waitFor(() => expect(useGameStore.getState().joinedRoom?.roomId).toBe('room-1'));
+    });
+
+    it('says so instead of opening a room that ended meanwhile', async () => {
+      vi.spyOn(api.games, 'channelRooms').mockResolvedValue({ rooms: [] });
+      const addToast = vi.fn();
+      useUIStore.setState({ addToast });
+      const store = useGameStore.getState();
+      store.setSupported(true);
+      store.bind(makeTarget(), true);
+      store.requestRoom(request);
+      await vi.waitFor(() => expect(addToast).toHaveBeenCalledWith('That game room no longer exists.', 'info'));
+      expect(useGameStore.getState()).toMatchObject({ joinedRoom: null, requestedRoom: null });
+    });
+
+    it('asks again while the server has not seated this client yet, then gives up', async () => {
+      vi.useFakeTimers();
+      try {
+        const list = vi.spyOn(api.games, 'channelRooms').mockRejectedValueOnce(new Error('403'))
+          .mockResolvedValueOnce({ rooms: [sampleRoom] });
+        const store = useGameStore.getState();
+        store.setSupported(true);
+        store.bind(makeTarget(), true);
+        store.requestRoom(request);
+        await vi.advanceTimersByTimeAsync(600);
+        expect(useGameStore.getState().joinedRoom?.roomId).toBe('room-1');
+
+        store.leaveRoom();
+        list.mockRejectedValue(new Error('403'));
+        store.requestRoom({ ...request, roomId: 'room-2' });
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(useGameStore.getState()).toMatchObject({ joinedRoom: null, requestedRoom: null });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('is dropped when voice ends up in another channel or nowhere', () => {
+      const store = useGameStore.getState();
+      store.setSupported(true);
+      store.requestRoom(request);
+      store.bind(makeTarget({ channelId: 'ch-2' }), false);
+      expect(useGameStore.getState().requestedRoom).toBeNull();
+
+      store.bind(makeTarget(), false);
+      store.requestRoom(request);
+      store.bind(null, false);
+      expect(useGameStore.getState().requestedRoom).toBeNull();
+    });
   });
 });

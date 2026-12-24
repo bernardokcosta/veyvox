@@ -163,6 +163,9 @@
     "searchPlaceholder": "ابحث في GIF",
     "noResults": "لا GIF",
     "noTrending": "لا GIF رائجة",
+    "loadFailed": "تعذر تحميل GIF. حاول لاحقًا.",
+    "provider": "مصدر GIF",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "بدعم Klipy"
   },
   "preview": {

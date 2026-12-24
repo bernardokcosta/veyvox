@@ -11,6 +11,8 @@
       "description": "Activează căutarea GIF prin Klipy. Obține o cheie API gratuită din portalul pentru dezvoltatori Klipy.",
       "placeholderSaved": "Cheie salvată — introdu o cheie nouă pentru a o înlocui",
       "placeholderKey": "Cheie API Klipy",
+      "giphyDescription": "Activează căutarea GIF prin GIPHY. Creează o cheie API în panoul pentru dezvoltatori GIPHY. Căutările merg direct de pe dispozitivul fiecărui membru la GIPHY, deci membrii conectați pot vedea această cheie.",
+      "giphyPlaceholderKey": "Cheie API GIPHY",
       "enabled": "Activat",
       "notConfigured": "Neconfigurat",
       "clearKey": "Golește cheia"

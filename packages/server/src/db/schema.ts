@@ -648,7 +648,10 @@ export const instanceSettings = sqliteTable('instance_settings', {
   maxFramerate: integer('max_framerate').notNull().default(60),
   registrationOpen: integer('registration_open'),  // null = use env var default, 0/1 = explicit
   spaceCreationOpen: integer('space_creation_open').notNull().default(1),
+  /** Klipy API key. Stays on the server. */
   gifApiKey: text('gif_api_key'),
+  /** GIPHY API key. Sent to signed-in members, whose clients call GIPHY directly. */
+  giphyApiKey: text('giphy_api_key'),
   bitrateMatrixOverrides: text('bitrate_matrix_overrides'),
   allowCustomBitrate: integer('allow_custom_bitrate').notNull().default(1),
   /** The instance's camera policy: fixed admin defaults or member choice within bounds. */

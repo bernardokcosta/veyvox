@@ -154,6 +154,9 @@
     "searchPlaceholder": "Caută GIF-uri",
     "noResults": "Niciun GIF găsit",
     "noTrending": "Niciun GIF popular",
+    "loadFailed": "GIF-urile nu au putut fi încărcate. Încearcă mai târziu.",
+    "provider": "Sursa GIF-urilor",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Oferit de Klipy"
   },
   "preview": {

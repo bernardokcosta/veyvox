@@ -173,7 +173,7 @@ Renderers known to satisfy the contract today:
 - `embeds/WebhookEmbed.tsx` — fixed 64×64 thumbnail; its large image does not reserve (see below).
 
 Renderers that do not reserve (they shift on load; see "Known limitations"):
-- Bare GIF URLs in `Message.tsx` — Tenor/Klipy URLs are not embed records, no dims.
+- Bare GIF URLs in `Message.tsx` — Tenor/Klipy/GIPHY URLs are not embed records, no dims.
 - The large image of a webhook card (`embeds/WebhookEmbed.tsx`) — the card carries no dims.
 - Markdown inline images in `MarkdownRenderer.tsx` — `![](url)` syntax carries no dims.
 

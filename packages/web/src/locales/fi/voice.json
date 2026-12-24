@@ -311,6 +311,7 @@
     "spaceDeafened": "Kuuroutettu tilassa",
     "locallyMuted": "Mykistetty paikallisesti",
     "live": "LIVE",
+    "inGame": "Pelaa {{game}}",
     "you": "(sinä)"
   },
   "moderation": {
@@ -674,5 +675,9 @@
     "leaveCurrentChannel": "Poistut nykyiseltä puhekanavaltasi ja yhdistät tähän.",
     "leaveCall": "Poistut nykyisestä puhelustasi ja yhdistät tähän puhekanavaan.",
     "confirm": "Liity"
+  },
+  "games": {
+    "joinRoom": "Liity pelihuoneeseen",
+    "returnToGame": "Palaa peliin"
   }
 }

@@ -311,6 +311,7 @@
     "spaceDeafened": "Doof in ruimte",
     "locallyMuted": "Lokaal gedempt",
     "live": "LIVE",
+    "inGame": "Speelt {{game}}",
     "you": "(jij)"
   },
   "moderation": {
@@ -674,5 +675,9 @@
     "leaveCurrentChannel": "Je verlaat je huidige spraakkanaal en maakt verbinding met dit kanaal.",
     "leaveCall": "Je verlaat je huidige gesprek en maakt verbinding met dit spraakkanaal.",
     "confirm": "Deelnemen"
+  },
+  "games": {
+    "joinRoom": "Deelnemen aan spelkamer",
+    "returnToGame": "Terug naar het spel"
   }
 }

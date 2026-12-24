@@ -308,6 +308,7 @@
     "spaceDeafened": "스페이스에서 청각 차단됨",
     "locallyMuted": "로컬에서 음소거됨",
     "live": "LIVE",
+    "inGame": "{{game}} 플레이 중",
     "you": "(나)"
   },
   "moderation": {
@@ -667,5 +668,9 @@
     "leaveCurrentChannel": "현재 음성 채널에서 나가고 이 채널에 연결됩니다.",
     "leaveCall": "현재 통화에서 나가고 이 음성 채널에 연결됩니다.",
     "confirm": "참여"
+  },
+  "games": {
+    "joinRoom": "게임 방 참가",
+    "returnToGame": "게임으로 돌아가기"
   }
 }

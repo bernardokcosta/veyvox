@@ -11,6 +11,8 @@
       "description": "Ota käyttöön Klipyn GIF-haku. Hanki ilmainen API-avain Klipyn kehittäjäportaalista.",
       "placeholderSaved": "Avain tallennettu — syötä uusi avain korvataksesi",
       "placeholderKey": "Klipyn API-avain",
+      "giphyDescription": "Ota käyttöön GIPHYn GIF-haku. Luo API-avain GIPHYn kehittäjien hallintapaneelissa. Haut lähtevät suoraan kunkin jäsenen laitteelta GIPHYyn, joten kirjautuneet jäsenet voivat nähdä tämän avaimen.",
+      "giphyPlaceholderKey": "GIPHYn API-avain",
       "enabled": "Käytössä",
       "notConfigured": "Ei määritetty",
       "clearKey": "Tyhjennä avain"

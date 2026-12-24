@@ -1,10 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { useGameStore } from '../../stores/gameStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
+import { broadcastVoiceStatus } from '../../utils/voice';
 import { GameIframeHost } from './GameIframeHost';
 import { useGameStageAnchor } from './gameStageAnchor';
 
@@ -20,6 +21,8 @@ const SAFETY_REFRESH_MS = 30_000;
  * - Once joined, keeps a single persistent `<GameIframeHost>` mounted across minimize
  *   and refocus transitions so the iframe never reloads while SFX alerts remain active
  *   and music pauses automatically when unfocused.
+ * - Announces entering, changing and leaving a room with the voice status, so everyone
+ *   who can see the channel knows who is playing.
  */
 export function GameSession() {
   const userId = useAuthStore((s) => s.user?.id);
@@ -86,6 +89,16 @@ export function GameSession() {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [target, connected]);
+
+  const roomKey = target && joinedRoom
+    ? `${target.channelId}:${joinedRoom.gameId}:${joinedRoom.roomId}`
+    : null;
+  const announcedRoom = useRef<string | null>(null);
+  useEffect(() => {
+    if (announcedRoom.current === roomKey) return;
+    announcedRoom.current = roomKey;
+    broadcastVoiceStatus();
+  }, [roomKey]);
 
   if (!target || !connected || !joinedRoom) return null;
 

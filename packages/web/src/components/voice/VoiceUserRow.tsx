@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../ui/Avatar';
 import { BotBadge } from '../ui/BotBadge';
+import { GamepadIcon } from '../ui/GamepadIcon';
 
 export interface VoiceUserRowProps {
   userId: string;
@@ -14,6 +15,8 @@ export interface VoiceUserRowProps {
   isCameraOn?: boolean;
   isUnwatchedCamera?: boolean;
   isScreenSharing?: boolean;
+  /** Name of the call's game whose room this participant is in. */
+  gameName?: string;
   isServerMuted?: boolean;
   isServerDeafened?: boolean;
   isPermissionMuted?: boolean;
@@ -35,6 +38,7 @@ export function VoiceUserRow({
   isCameraOn,
   isUnwatchedCamera,
   isScreenSharing,
+  gameName,
   isServerMuted,
   isServerDeafened,
   isPermissionMuted,
@@ -135,6 +139,17 @@ export function VoiceUserRow({
               <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
             )}
           </svg>
+        )}
+        {/* In a game room: same shape as LIVE, so the two sit side by side */}
+        {gameName && (
+          <span
+            role="img"
+            className="bg-accent-primary text-white px-1 h-[14px] rounded flex items-center"
+            title={t('voice:badges.inGame', { game: gameName })}
+            aria-label={t('voice:badges.inGame', { game: gameName })}
+          >
+            <GamepadIcon size={12} />
+          </span>
         )}
         {/* Screen sharing LIVE badge */}
         {isScreenSharing && (

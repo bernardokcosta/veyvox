@@ -314,6 +314,7 @@
     "spaceDeafened": "Sunet oprit pentru spațiu",
     "locallyMuted": "Oprit local",
     "live": "LIVE",
+    "inGame": "Joacă {{game}}",
     "you": "(tu)"
   },
   "moderation": {
@@ -681,5 +682,9 @@
     "leaveCurrentChannel": "Vei părăsi canalul vocal curent și te vei conecta la acesta.",
     "leaveCall": "Vei părăsi apelul curent și te vei conecta la acest canal vocal.",
     "confirm": "Intră"
+  },
+  "games": {
+    "joinRoom": "Intră în camera de joc",
+    "returnToGame": "Înapoi la joc"
   }
 }

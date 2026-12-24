@@ -11,6 +11,8 @@
       "description": "Klipy를 통한 GIF 검색 활성화. Klipy 개발자 포털에서 무료 API 키 받기.",
       "placeholderSaved": "키 저장됨 — 바꾸려면 새 키 입력",
       "placeholderKey": "Klipy API 키",
+      "giphyDescription": "GIPHY를 통한 GIF 검색 활성화. GIPHY 개발자 대시보드에서 API 키 만들기. 검색은 각 멤버의 기기에서 GIPHY로 바로 전송되므로 로그인한 멤버는 이 키를 볼 수 있습니다.",
+      "giphyPlaceholderKey": "GIPHY API 키",
       "enabled": "활성화됨",
       "notConfigured": "미구성",
       "clearKey": "키 지우기"

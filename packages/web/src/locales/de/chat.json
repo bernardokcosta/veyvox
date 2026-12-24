@@ -151,6 +151,9 @@
     "searchPlaceholder": "GIFs suchen",
     "noResults": "Keine GIFs gefunden",
     "noTrending": "Keine beliebten GIFs",
+    "loadFailed": "GIFs konnten nicht geladen werden. Versuche es später erneut.",
+    "provider": "GIF-Quelle",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Bereitgestellt von Klipy"
   },
   "preview": {

@@ -219,6 +219,9 @@ export async function gamesRoutes(
           });
         }
       },
+      onRoomClosed: (channelId, gameId, roomId) => {
+        connectionManager.closeVoiceGameRoom(channelId, { gameId, roomId });
+      },
       onGamesChanged: broadcastAllSpacesGamesUpdated,
       log: {
         info: (message, meta) => app.log.info(meta ?? {}, message),
@@ -226,6 +229,10 @@ export async function gamesRoutes(
         error: (message, meta) => app.log.error(meta ?? {}, message),
       },
     });
+
+  connectionManager.setGameRoomLookup((channelId, room) =>
+    manager.findRoom(channelId, room.gameId, room.roomId),
+  );
 
   if (!options?.manager) {
     void manager.boot().catch((err: unknown) => {

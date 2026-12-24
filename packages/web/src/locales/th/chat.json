@@ -148,6 +148,9 @@
     "searchPlaceholder": "ค้นหา GIF",
     "noResults": "ไม่พบ GIF",
     "noTrending": "ไม่มี GIF มาแรง",
+    "loadFailed": "โหลด GIF ไม่ได้ ลองใหม่ภายหลัง",
+    "provider": "แหล่ง GIF",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "โดย Klipy"
   },
   "preview": {

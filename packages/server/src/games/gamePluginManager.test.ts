@@ -313,6 +313,7 @@ describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolati
     autoUpdateIntervalMs?: number;
     idleStopMs?: number;
     onGamesChanged?: () => void;
+    onRoomClosed?: (channelId: string, gameId: string, roomId: string) => void;
   }) {
     const manager = new GamePluginManager({
       dataDir: path.join(tmpDir, 'games'),
@@ -323,6 +324,7 @@ describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolati
       isolation,
       idleStopMs: overrides?.idleStopMs,
       onGamesChanged: overrides?.onGamesChanged,
+      onRoomClosed: overrides?.onRoomClosed,
       getChannelSpaceId: (channelId) => (channelId === 'voice' ? 'space' : null),
       isUserInVoice: () => true,
       notifyChannel,
@@ -631,6 +633,31 @@ describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolati
     expect(
       await manager.commandRoom('voice', 'demo-game', roomV11.roomId, 'a', { type: 'move' }, {}),
     ).toMatchObject({ ok: true, moves: 2 });
+  });
+
+  it('finds a room by its channel while it is open, and reports each room that closes once', async () => {
+    const v1 = createBundleAndManifest(baseUrl, '1.0.0');
+    bundles.set('demo-game-1.0.0.tar.gz', v1.bundle);
+    currentManifest = v1.manifest;
+    const onRoomClosed = vi.fn();
+    const manager = createManager({ onRoomClosed });
+    await manager.installFromManifest(`${baseUrl}/manifest.json`);
+
+    const first = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    const second = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(manager.findRoom('voice', 'demo-game', first.roomId)).toEqual({
+      gameId: 'demo-game', roomId: first.roomId, name: 'Demo Game 1.0.0',
+    });
+    expect(manager.findRoom('elsewhere', 'demo-game', first.roomId)).toBeNull();
+
+    await manager.commandRoom('voice', 'demo-game', first.roomId, 'a', { type: 'close' }, {});
+    await manager.tick();
+    await manager.tick();
+    expect(onRoomClosed.mock.calls).toEqual([['voice', 'demo-game', first.roomId]]);
+    expect(manager.findRoom('voice', 'demo-game', first.roomId)).toBeNull();
+
+    await manager.updateGameSettings('demo-game', { disabled: true });
+    expect(onRoomClosed.mock.calls.slice(1)).toEqual([['voice', 'demo-game', second.roomId]]);
   });
 
   it('turns a game off for the whole instance and ends its rooms', async () => {

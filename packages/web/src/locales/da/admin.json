@@ -11,6 +11,8 @@
       "description": "Aktivér GIF-søgning via Klipy. Få en gratis API-nøgle fra Klipys udviklerportal.",
       "placeholderSaved": "Nøgle gemt — angiv ny nøgle for at erstatte",
       "placeholderKey": "Klipy API-nøgle",
+      "giphyDescription": "Aktivér GIF-søgning via GIPHY. Opret en API-nøgle i GIPHYs udviklerpanel. Søgninger går direkte fra hvert medlems enhed til GIPHY, så medlemmer, der er logget ind, kan se nøglen.",
+      "giphyPlaceholderKey": "GIPHY API-nøgle",
       "enabled": "Aktiveret",
       "notConfigured": "Ikke sat op",
       "clearKey": "Ryd nøgle"

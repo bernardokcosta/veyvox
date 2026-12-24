@@ -349,6 +349,7 @@
     "spaceDeafened": "Space Deafened",
     "locallyMuted": "Locally Muted",
     "live": "LIVE",
+    "inGame": "Playing {{game}}",
     "you": "(you)"
   },
   "moderation": {

@@ -314,6 +314,7 @@
     "spaceDeafened": "Audio desactivado en el espacio",
     "locallyMuted": "Silenciado localmente",
     "live": "EN DIRECTO",
+    "inGame": "Jugando a {{game}}",
     "you": "(tú)"
   },
   "moderation": {
@@ -681,5 +682,9 @@
     "leaveCurrentChannel": "Saldrás de tu canal de voz actual y te conectarás a este.",
     "leaveCall": "Saldrás de tu llamada actual y te conectarás a este canal de voz.",
     "confirm": "Unirse"
+  },
+  "games": {
+    "joinRoom": "Entrar en la sala de juego",
+    "returnToGame": "Volver al juego"
   }
 }

@@ -11,6 +11,8 @@
       "description": "Włącz wyszukiwanie GIF-ów obsługiwane przez Klipy. Darmowy klucz API zdobędziesz w portalu dewelopera Klipy.",
       "placeholderSaved": "Klucz zapisany — wpisz nowy, aby zastąpić",
       "placeholderKey": "Klucz API Klipy",
+      "giphyDescription": "Włącz wyszukiwanie GIF-ów obsługiwane przez GIPHY. Klucz API utworzysz w panelu dewelopera GIPHY. Wyszukiwania trafiają do GIPHY bezpośrednio z urządzenia każdego członka, więc zalogowani członkowie mogą zobaczyć ten klucz.",
+      "giphyPlaceholderKey": "Klucz API GIPHY",
       "enabled": "Włączone",
       "notConfigured": "Nieskonfigurowane",
       "clearKey": "Wyczyść klucz"

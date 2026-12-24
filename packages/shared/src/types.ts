@@ -696,6 +696,28 @@ export interface Activity {
 // ─── WebSocket Event Types ──────────────────────────────────────────────────
 
 // Client → Server Events
+/** A game room of the voice channel its reporter sits in (games-platform.md). */
+export interface VoiceGameRef {
+  gameId: string;
+  roomId: string;
+}
+
+/** The game room a voice participant is in, as the server confirmed it. */
+export interface VoiceGame extends VoiceGameRef {
+  /** The installed game's display name. */
+  name: string;
+}
+
+/** What everyone who can see a voice channel knows about a participant. */
+export interface VoiceUserStatus {
+  isMuted: boolean;
+  isDeafened: boolean;
+  isCameraOn: boolean;
+  isScreenSharing: boolean;
+  /** Absent when the participant is in no game room. */
+  game?: VoiceGame;
+}
+
 export type ClientEvent =
   | { type: 'auth'; token: string; client?: ClientKind }
   | { type: 'message_create'; channelId: string; content: string; replyToId?: string }
@@ -718,7 +740,7 @@ export type ClientEvent =
   | { type: 'dm_call_accept'; dmChannelId: string }
   | { type: 'dm_call_reject'; dmChannelId: string }
   | { type: 'dm_call_end'; dmChannelId: string }
-  | { type: 'voice_status'; isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }
+  | { type: 'voice_status'; isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean; /** The game room the user is in; absent for none. */ game?: VoiceGameRef }
   | { type: 'voice_space_mute'; userId: string; muted: boolean; /** For a bot seat: the channel whose seat is meant. */ channelId?: string }
   | { type: 'voice_space_deafen'; userId: string; deafened: boolean; /** For a bot seat: the channel whose seat is meant. */ channelId?: string }
   | { type: 'voice_move'; userId: string; targetChannelId: string }
@@ -739,7 +761,7 @@ export type ServerEvent =
   | { type: 'soundboard_updated'; spaceId: string }
   | { type: 'soundboard_play'; channelId: string; spaceId: string; sound: import('./soundboard.js').SoundboardSound }
   | { type: 'channel_poke'; message: MessageWithUser }
-  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>; supportsPoke?: boolean; supportsGames?: boolean; supportsSendKeys?: boolean; unreadCounts?: Record<string, number>; unreadMentionCounts?: Record<string, number>; sidebarDms?: string[]; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
+  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, VoiceUserStatus>; supportsPoke?: boolean; supportsGames?: boolean; supportsSendKeys?: boolean; unreadCounts?: Record<string, number>; unreadMentionCounts?: Record<string, number>; sidebarDms?: string[]; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
   | { type: 'game_updated'; channelId: string; gameId: string; roomId: string; roomListChanged?: boolean }
   | { type: 'space_games_updated'; spaceId: string }
   // `mentionCounts` lists only the channels whose mention count may have moved.
@@ -779,8 +801,8 @@ export type ServerEvent =
   /** A 1-on-1 with one member left: the room ends at `endsAt` unless someone rejoins (null = both back). */
   | { type: 'dm_call_waiting'; dmChannelId: string; endsAt: number | null }
   | { type: 'dm_call_ended'; dmChannelId: string }
-  | { type: 'voice_status_update'; userId: string; channelId: string; isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }
-  | { type: 'space_voice_state'; spaceId: string; voiceStates: Record<string, string[]>; voiceChannelElapsedSeconds: Record<string, number>; voiceUserStates: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>; spaceVoiceStates: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted: boolean }> }
+  | ({ type: 'voice_status_update'; userId: string; channelId: string } & VoiceUserStatus)
+  | { type: 'space_voice_state'; spaceId: string; voiceStates: Record<string, string[]>; voiceChannelElapsedSeconds: Record<string, number>; voiceUserStates: Record<string, VoiceUserStatus>; spaceVoiceStates: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted: boolean }> }
   | { type: 'dm_channel_created'; dmChannel: DmChannel }
   | { type: 'dm_channel_closed'; dmChannelId: string }
   | { type: 'dm_channel_updated'; dmChannelId: string; name: string | null; icon: string | null }
@@ -1097,6 +1119,25 @@ export interface UpdateFriendRequest {
 
 // ─── GIF Types ──────────────────────────────────────────────────────────────
 
+export type GifProvider = 'klipy' | 'giphy';
+
+/**
+ * Which GIF searches a server offers. Klipy goes through the server, so its key
+ * stays there. GIPHY only accepts calls made from the client, so members get its key.
+ */
+export interface GifAvailability {
+  /** True when at least one provider is configured. */
+  enabled: boolean;
+  klipy: boolean;
+  giphyApiKey: string | null;
+}
+
+export interface GifPage {
+  results: GifResult[];
+  /** Cursor for the next page, empty when there is none. */
+  next: string;
+}
+
 export interface GifResult {
   id: string;
   title: string;
@@ -1112,8 +1153,14 @@ export interface InstanceAdminSettings {
   instanceName: string;
   registrationOpen: boolean;
   spaceCreationOpen: boolean;
+  /** Klipy key, masked on read. */
   gifApiKey?: string;
+  /** Whether a Klipy key is saved. */
   gifEnabled?: boolean;
+  /** GIPHY key, masked on read. */
+  giphyApiKey?: string;
+  /** Whether a GIPHY key is saved. */
+  giphyEnabled?: boolean;
   maxUploadSizeMb: number;
   maxStickerSizeMb: number;
   diskCleanupEnabled: boolean;

@@ -375,6 +375,7 @@ export function MobileVoiceJoinSheet({
                       isDeafened={isDeafened}
                       isCameraOn={isCameraOn}
                       isScreenSharing={isScreenSharing}
+                      gameName={wsStatus?.game?.name}
                       isServerMuted={isSpaceMuted}
                       isServerDeafened={isSpaceDeafened}
                       isPermissionMuted={isPermMuted}

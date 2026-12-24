@@ -11,6 +11,8 @@
       "description": "Schakel GIF zoeken via Klipy in. Haal een gratis API-sleutel op via het Klipy-ontwikkelaarsportaal.",
       "placeholderSaved": "Sleutel opgeslagen — voer een nieuwe in om te vervangen",
       "placeholderKey": "Klipy API-sleutel",
+      "giphyDescription": "Schakel GIF zoeken via GIPHY in. Maak een API-sleutel aan in het GIPHY-ontwikkelaarsdashboard. Zoekopdrachten gaan rechtstreeks van het apparaat van elk lid naar GIPHY, dus ingelogde leden kunnen deze sleutel zien.",
+      "giphyPlaceholderKey": "GIPHY API-sleutel",
       "enabled": "Ingeschakeld",
       "notConfigured": "Niet ingesteld",
       "clearKey": "Sleutel wissen"

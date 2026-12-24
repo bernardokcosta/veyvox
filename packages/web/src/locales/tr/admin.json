@@ -11,6 +11,8 @@
       "description": "Klipy destekli GIF aramayı etkinleştir. Klipy geliştirici portalından ücretsiz bir API anahtarı al.",
       "placeholderSaved": "Anahtar kaydedildi — değiştirmek için yeni anahtar gir",
       "placeholderKey": "Klipy API anahtarı",
+      "giphyDescription": "GIPHY destekli GIF aramayı etkinleştir. GIPHY geliştirici panelinden bir API anahtarı oluştur. Aramalar her üyenin cihazından doğrudan GIPHY'ye gider, bu yüzden oturum açmış üyeler bu anahtarı görebilir.",
+      "giphyPlaceholderKey": "GIPHY API anahtarı",
       "enabled": "Etkin",
       "notConfigured": "Yapılandırılmadı",
       "clearKey": "Anahtarı temizle"

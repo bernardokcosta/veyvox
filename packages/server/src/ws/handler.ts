@@ -33,7 +33,7 @@ import { batchInArray } from '../utils/sqlBatch.js';
 import { loadOpenDmChannels } from '../utils/dmChannelWire.js';
 import { collectProfileBroadcastTargetIds } from '../utils/userDeletion.js';
 import { statusOnConnect, type StatusSourceRow } from '../utils/presenceStatus.js';
-import { type ChosenUserStatus } from '@veyvox/shared';
+import { type ChosenUserStatus, type VoiceGame, type VoiceGameRef, type VoiceUserStatus } from '@veyvox/shared';
 import { presenceUpdateFor, projectActivityPlayback, snapshotActivities } from './presenceEvent.js';
 import { isGroupConversation } from '../utils/dmConversation.js';
 import { memberRolesView, rolesForViewer } from '../utils/permissionDataView.js';
@@ -104,6 +104,9 @@ export function getVoiceRoomElapsedSeconds(room: VoiceRoom, now = Date.now()): n
   return Math.max(0, Math.floor((now - room.startedAt) / 1_000));
 }
 
+/** The open game room a report names, or null when it is not in that channel. */
+type GameRoomLookup = (channelId: string, room: VoiceGameRef) => VoiceGame | null;
+
 // ─── ConnectionManager ─────────────────────────────────────────────────────
 
 class ConnectionManager {
@@ -134,7 +137,14 @@ class ConnectionManager {
   // O(1) reverse index: userId → roomId
   private userToRoom: Map<string, string> = new Map();
   // userId → { isMuted, isDeafened, isCameraOn, isScreenSharing } — voice user status
-  private voiceUserStates: Map<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }> = new Map();
+  private voiceUserStates: Map<string, Omit<VoiceUserStatus, 'game'>> = new Map();
+  /**
+   * userId → the game room they reported, with the voice channel it belongs to.
+   * Read through `getVoiceUserStatus`, which drops it once they sit elsewhere.
+   */
+  private voiceGames: Map<string, { channelId: string; game: VoiceGame }> = new Map();
+  /** Confirms a reported game room; set by the games routes, which own the manager. */
+  private findGameRoom: GameRoomLookup | null = null;
   // userId → Timeout
   private pendingOfflineTimeouts: Map<string, NodeJS.Timeout> = new Map();
   // Voice has a longer grace than presence so a VPN/network handover can be
@@ -553,13 +563,13 @@ class ConnectionManager {
   buildSpaceVoiceState(spaceId: string, userId: string): {
     voiceStates: Record<string, string[]>;
     voiceChannelElapsedSeconds: Record<string, number>;
-    voiceUserStates: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>;
+    voiceUserStates: Record<string, VoiceUserStatus>;
     spaceVoiceStates: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted: boolean }>;
   } {
     const db = getDb();
     const voiceStates: Record<string, string[]> = {};
     const voiceChannelElapsedSeconds: Record<string, number> = {};
-    const voiceUserStates: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }> = {};
+    const voiceUserStates: Record<string, VoiceUserStatus> = {};
     const spaceVoiceStates: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted: boolean }> = {};
 
     // Who is currently in each of this space's voice channels the user can VIEW.
@@ -1028,12 +1038,47 @@ class ConnectionManager {
     this.voiceUserStates.set(userId, { isMuted, isDeafened, isCameraOn, isScreenSharing });
   }
 
-  getVoiceUserStatus(userId: string): { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean } | undefined {
-    return this.voiceUserStates.get(userId);
+  getVoiceUserStatus(userId: string): VoiceUserStatus | undefined {
+    const status = this.voiceUserStates.get(userId);
+    const current = this.voiceGames.get(userId);
+    if (!status || !current || this.userToRoom.get(userId) !== current.channelId) return status;
+    return { ...status, game: current.game };
   }
 
   clearVoiceUserStatus(userId: string): void {
     this.voiceUserStates.delete(userId);
+    this.voiceGames.delete(userId);
+  }
+
+  setGameRoomLookup(lookup: GameRoomLookup): void {
+    this.findGameRoom = lookup;
+  }
+
+  /**
+   * Records the game room a voice participant says they are in. A room that is
+   * not open in the channel they sit in counts as none, so nobody can be shown
+   * in a game that is not there.
+   */
+  setVoiceGame(userId: string, reported: VoiceGameRef | null): void {
+    const channelId = this.userToRoom.get(userId);
+    const game = reported && channelId ? this.findGameRoom?.(channelId, reported) : null;
+    if (game && channelId) this.voiceGames.set(userId, { channelId, game });
+    else this.voiceGames.delete(userId);
+  }
+
+  /** A game room ended: nobody is in it any more, whatever their client last said. */
+  closeVoiceGameRoom(channelId: string, room: VoiceGameRef): void {
+    for (const [userId, current] of this.voiceGames) {
+      if (current.channelId !== channelId || current.game.gameId !== room.gameId
+        || current.game.roomId !== room.roomId) continue;
+      this.voiceGames.delete(userId);
+      const seat = this.getUserRoom(userId);
+      const status = this.getVoiceUserStatus(userId);
+      if (!status || seat?.roomId !== channelId || seat.room.roomType !== 'space') continue;
+      this.sendToChannel((seat.room.metadata as SpaceRoomMeta).spaceId, channelId, {
+        type: 'voice_status_update', userId, channelId, ...status,
+      });
+    }
   }
 
   // ─── Voice WebSocket Binding ───────────────────────────────────────────────
@@ -1106,7 +1151,7 @@ class ConnectionManager {
     return this.botSeatPermissionMuted.has(`${roomId}:${botId}`);
   }
 
-  getAllVoiceUserStates(): Map<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }> {
+  getAllVoiceUserStates(): Map<string, Omit<VoiceUserStatus, 'game'>> {
     return this.voiceUserStates;
   }
 
@@ -1419,7 +1464,7 @@ export function buildReadyPayload(userId: string): {
   layoutUpdatedAt: number | null;
   voiceStates: Record<string, string[]>;
   voiceChannelElapsedSeconds: Record<string, number>;
-  voiceUserStates: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }>;
+  voiceUserStates: Record<string, VoiceUserStatus>;
   spaceVoiceStates: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted: boolean }>;
   supportsPoke: boolean;
   supportsGames: boolean;
@@ -1725,7 +1770,7 @@ export function buildReadyPayload(userId: string): {
   }
 
   // Build voice user states — includes both space and DM participants now
-  const voiceUserStates: Record<string, { isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean }> = {};
+  const voiceUserStates: Record<string, VoiceUserStatus> = {};
   for (const chId of Object.keys(voiceStates)) {
     const usersInChannel = voiceStates[chId];
     if (usersInChannel) {

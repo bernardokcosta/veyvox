@@ -11,6 +11,8 @@
       "description": "Klipy द्वारा GIF खोज सक्षम करें। Klipy डेवलपर पोर्टल से मुफ्त API कुंजी लें।",
       "placeholderSaved": "कुंजी सहेजी गई — बदलने हेतु नई कुंजी डालें",
       "placeholderKey": "Klipy API कुंजी",
+      "giphyDescription": "GIPHY द्वारा GIF खोज सक्षम करें। GIPHY डेवलपर डैशबोर्ड में API कुंजी बनाएं। खोज हर सदस्य के डिवाइस से सीधे GIPHY को जाती है, इसलिए साइन इन किए सदस्य यह कुंजी देख सकते हैं।",
+      "giphyPlaceholderKey": "GIPHY API कुंजी",
       "enabled": "सक्षम",
       "notConfigured": "कॉन्फ़िगर नहीं",
       "clearKey": "कुंजी साफ़ करें"

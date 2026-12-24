@@ -148,6 +148,9 @@
     "searchPlaceholder": "GIFを検索",
     "noResults": "GIFなし",
     "noTrending": "流行GIFなし",
+    "loadFailed": "GIFを読み込めませんでした。後でもう一度お試しください。",
+    "provider": "GIFの提供元",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Klipy提供"
   },
   "preview": {

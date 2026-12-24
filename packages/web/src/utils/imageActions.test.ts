@@ -139,6 +139,17 @@ describe('copyImageToClipboard', () => {
     expect(mockAddToast).toHaveBeenCalledWith('Copied GIF link', 'success', 3000);
   });
 
+  it('copies an animated GIPHY WebP as a link too', async () => {
+    const mockWriteText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { write: vi.fn(), writeText: mockWriteText } });
+    vi.mocked(useUIStore.getState).mockReturnValue({ addToast: vi.fn() } as unknown as ReturnType<typeof useUIStore.getState>);
+    const url = 'https://media1.giphy.com/media/v1.abc/a/giphy.webp?cid=1&rid=giphy.webp&ct=g';
+
+    await copyImageToClipboard(url);
+
+    expect(mockWriteText).toHaveBeenCalledWith(url);
+  });
+
   it('translates clipboard feedback without changing the copied URL', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });

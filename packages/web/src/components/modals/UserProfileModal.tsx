@@ -28,6 +28,7 @@ import { ProfileRoles } from '../ui/ProfileRoles';
 import { ProfileSpaceNickname } from '../ui/ProfileSpaceNickname';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ProfileActivities } from '../ui/ProfileActivities';
+import { ProfileVoiceGame } from '../ui/ProfileVoiceGame';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 
 const EMPTY_ACTIVITIES: Activity[] = [];
@@ -280,6 +281,7 @@ function ProfileContent({ revision }: { revision: number }) {
                 {replaceEmojiShortcodes(user.customStatus)}
               </div>
             )}
+            <ProfileVoiceGame userId={user.id} onAction={closeModal} />
           </div>
         </div>
 

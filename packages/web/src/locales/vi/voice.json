@@ -311,6 +311,7 @@
     "spaceDeafened": "Điếc trong không gian",
     "locallyMuted": "Tắt tiếng cục bộ",
     "live": "TRỰC TIẾP",
+    "inGame": "Đang chơi {{game}}",
     "you": "(bạn)"
   },
   "moderation": {
@@ -672,5 +673,9 @@
     "leaveCurrentChannel": "Bạn sẽ rời kênh thoại hiện tại và kết nối với kênh này.",
     "leaveCall": "Bạn sẽ rời cuộc gọi hiện tại và kết nối với kênh thoại này.",
     "confirm": "Tham gia"
+  },
+  "games": {
+    "joinRoom": "Vào phòng trò chơi",
+    "returnToGame": "Quay lại trò chơi"
   }
 }
