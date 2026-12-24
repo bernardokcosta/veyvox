@@ -25,7 +25,6 @@ import { MemberRolesModal } from '../modals/MemberRolesModal';
 import { BookmarksModal } from '../modals/BookmarksModal';
 import { IncomingCallModal } from '../voice/IncomingCallModal';
 import { GamesPicker } from '../games/GamesPicker';
-import { GameSession } from '../games/GameSession';
 import { PictureInPicture } from '../voice/PictureInPicture';
 import { SoundController } from '../voice/SoundController';
 import { GlobalAudioRenderer } from '../voice/GlobalAudioRenderer';
@@ -62,6 +61,7 @@ import { watchMobileBack } from '../../utils/mobileHistory';
 // others, so they are loaded well before someone opens one.
 const ChannelSettingsModal = lazy(() => import('../modals/ChannelSettingsModal').then((m) => ({ default: m.ChannelSettingsModal })));
 const CategorySettingsModal = lazy(() => import('../modals/CategorySettingsModal').then((m) => ({ default: m.CategorySettingsModal })));
+const GameSession = lazy(() => import('../games/GameSession').then((m) => ({ default: m.GameSession })));
 
 /**
  * Modals, toasts and always-mounted controllers, in stacking order. Each has
