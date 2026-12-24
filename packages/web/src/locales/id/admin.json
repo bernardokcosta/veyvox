@@ -486,7 +486,8 @@
       "voicePresence": "Melihat siapa yang ada di kanal suara",
       "profilesRead": "Membaca nama dan avatar anggota",
       "rankingRead": "Membaca peringkat",
-      "rankingWrite": "Mencatat hasil dan memberi XP"
+      "rankingWrite": "Mencatat hasil dan memberi XP",
+      "realtimeData": "Bertukar data langsung dengan pemain lain dalam panggilan"
     },
     "pending": {
       "message": "Versi {{version}} meminta akses tambahan:",

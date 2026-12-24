@@ -14,7 +14,10 @@ Source files:
 - `packages/server/src/routes/games.ts` — Instance admin, space admin, voice channel room, ranking, and versioned asset routes
 - `packages/server/src/utils/csp.ts` — `buildGameAssetCsp(origin)` and `frame-src 'self'`
 - `packages/web/src/components/games/VeyvoxGameBridge.ts` — `postMessage` v1 controller, authenticated API proxy, scoped storage, `AudioManager` SFX/music proxy
-- `packages/web/src/components/games/GameIframeHost.tsx` — Sandboxed `<iframe>` host and bridge lifecycle
+- `packages/web/src/components/games/GameIframeHost.tsx` — Sandboxed `<iframe>` host and bridge lifecycle, focus, visibility and the game's keyboard
+- `packages/web/src/components/games/GameRealtimeChannel.ts`, `packages/web/src/utils/gameDataBus.ts` — the data channel between the browsers in a game room, over the call's LiveKit room
+- `packages/web/src/components/games/gamePresentation.ts`, `GameImmersiveControls.tsx` — whole screen, orientation and a screen that stays on, and the controls Veyvox keeps over the game
+- `packages/web/src/utils/gameKeys.ts` — voice shortcuts passed on by a focused game
 - `packages/web/src/components/games/GamesPicker.tsx` — Available games picker with existing-room join or new-room creation
 - `packages/web/src/components/games/GameSession.tsx`, `GameTile.tsx`, `GameStage.tsx` — Multi-room voice mosaic tiles and focused stage
 - `packages/web/src/components/ui/ProfileVoiceGame.tsx`, `packages/web/src/utils/joinVoiceGame.ts` — the game room a profile's user is in, and the way into it
@@ -90,8 +93,11 @@ Validation and installation rules (`bundleInstaller.ts`):
 | `profiles.read` | `getProfiles` |
 | `ranking.read` | `progression.readRanking` |
 | `ranking.write` | `progression.settleRound` |
+| `realtime.data` | none; the web client's `game:realtime_*` messages (4.3) |
 
-`gameId`, `version`, `getChannelSpaceId`, `notifyChannel` and `log` need none. The server checks every call on its own side, in both isolation modes; an undeclared one throws in the plugin and is logged. A manifest without `permissions` predates them and asks for all four, which is what games installed before this existed are recorded with.
+`gameId`, `version`, `getChannelSpaceId`, `notifyChannel` and `log` need none. The server checks every call on its own side, in both isolation modes; an undeclared one throws in the plugin and is logged. A manifest without `permissions` predates them and asks for the first four, `LEGACY_GAME_PLUGIN_PERMISSIONS`, which is also what games installed before this existed are recorded with. That list is frozen: a permission added later has to be declared.
+
+A room says what its own version may use: `features` on the created room and on every listed one (`{ "realtime": 1 }` or `{}`), from that version's approved permissions. A client hosting the game goes by it. A Veyvox older than 1.18.4 refuses a manifest that names `realtime.data`, as any unknown permission, and keeps the version it has.
 
 Installing is two steps: `POST /api/admin/games/preview` shows what the manifest asks for, and `POST /api/admin/games` with the returned `manifestHash` installs that manifest and no other. An update that asks for more than `installed_games.approved_permissions_json` is not downloaded: it is stored in `pending_update_json`, the running version stays, and an admin approves it by sending the shown permissions with `POST /api/admin/games/:gameId/update`. If the manifest asks for yet more by then, it waits again. Asking for less needs no approval, and asking again later does. Rooms still open on an older version keep that version's permissions.
 
@@ -173,11 +179,12 @@ Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host
 
 ### 4.1. Opaque-Origin Sandbox & Explicit-Origin Asset CSP
 
-Game frontends render inside `<iframe src="/api/games/<gameId>/v/<version>/assets/index.html?r=<roomId>" sandbox="allow-scripts" />` — deliberately **without** `allow-same-origin`. The asset route serves the bundle's `web/` directory, so the page is always `web/index.html`; `entry.client` is only checked to exist at install. The iframe runs in an opaque `null` origin and cannot read the host's `localStorage`, cookies, DOM, or JWT.
+Game frontends render inside `<iframe src="/api/games/<gameId>/v/<version>/assets/index.html?r=<roomId>" sandbox="allow-scripts allow-pointer-lock" allow="fullscreen; gamepad; autoplay" />` — deliberately **without** `allow-same-origin`, which must never be added: the game is served from Veyvox's own origin and would reach the account. The asset route serves the bundle's `web/` directory, so the page is always `web/index.html`; `entry.client` is only checked to exist at install. The iframe runs in an opaque `null` origin and cannot read the host's `localStorage`, cookies, DOM, or JWT.
 
 Because `'self'` does not match the server origin inside an opaque-origin iframe, `GET /api/games/:gameId/v/:version/assets/*` emits a dedicated enforcing CSP via `buildGameAssetCsp(origin)` (see [web-security.md](web-security.md#4-route-level-override)):
 - `script-src`, `style-src`, `img-src`, `media-src`, `font-src`, `base-uri` allow the server's explicit request origin (`http(s)://host[:port]`)
 - `connect-src 'none'` forces all network API calls through the `postMessage` bridge
+- `worker-src blob:` lets a game run a worker of its own code, such as a clock that goes on while the window is hidden. The worker inherits this policy, so it has no network either
 - `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` restrict framing to the Veyvox app
 - Versioned assets are served with `Cache-Control: public, max-age=31536000, immutable`; HTML files with `no-cache`
 
@@ -187,13 +194,64 @@ Because `'self'` does not match the server origin inside an opaque-origin iframe
 
 | Direction | Message `type` | Purpose |
 |-----------|----------------|---------|
-| Game → Host | `game:ready` | Signals iframe mount; host replies with `host:init` (`gameId`, `version`, `roomId`, `channelId`, `spaceId`, sanitized `user`, `locale`, `reducedMotion`, `audio`, `focused`, `capabilities`). |
+| Game → Host | `game:ready` | Signals iframe mount; host replies with `host:init` (`gameId`, `version`, `roomId`, `channelId`, `spaceId`, sanitized `user`, `locale`, `reducedMotion`, `audio`, `focused`, `visible`, `capabilities`, `features`). `features` says what this Veyvox and this room offer: `realtime` (only with the permission), `visibility`, `keyEvents`, `presentation`, `registeredSfx`, each `1`. Absent on Veyvox before 1.18.4. |
 | Game → Host | `game:api_request` | Proxies `{ requestId, endpoint: 'state' \| 'command' \| 'ranking', method, query, body }` through Veyvox's authenticated `api.games.*` client and replies with `host:api_response`. The game never sees the JWT. |
 | Game → Host | `game:storage_get` / `game:storage_set` | Scoped preference persistence under `veyvox-game-pref:<gameId>:<key>` (max key 128 chars, max value 32 KiB UTF-8). For `gameId === 'juno'`, transparently migrates legacy `backspace-juno-preferences` on first read. |
 | Game → Host | `game:audio_play_sfx`, `game:audio_music_play`, `game:audio_music_pause`, `game:audio_music_volume` | Proxies audio through `AudioManager`'s master output bus so `outputDeviceId`, limiter, deafen, global SFX volume, and focus-based music pausing work identically to native UI. `assetPath` is strictly validated as a relative path ending in `.ogg`, `.mp3`, `.wav`, or `.webm` under `/api/games/<gameId>/v/<version>/assets/`. |
+| Game → Host | `game:audio_register_sfx` | `{ id, wavBytes }` registers a sound the game made itself; `game:audio_play_sfx` with `sfxId` instead of `assetPath` plays it. WAV only, at most 1 MiB and 10 s each, 64 sounds and 120 s in all. Answered with `host:audio_sfx_registered` `{ id, ok, code?: 'invalid' \| 'too_large' \| 'too_many' }`. |
+| Game → Host | `game:set_keys`, `game:key_event`, `game:set_presentation` | Keyboard and screen, see 4.4 and 4.5. |
+| Game → Host | `game:realtime_open`, `game:realtime_send`, `game:realtime_close` | Data channel, see 4.3. |
 | Game → Host | `game:leave_room`, `game:minimize` | Leaves the game room (unmounting the iframe and stopping audio) or returns to the voice mosaic while keeping the room session mounted. |
 | Host → Game | `host:ws_invalidated` | Relays WS `game_updated` events for the active room. |
 | Host → Game | `host:audio_changed`, `host:focus_changed`, `host:locale_changed` | Pushes live deafen/SFX-volume, focus/visibility, and locale changes; host also pauses/resumes proxied music automatically on focus loss or deafen. |
+| Host → Game | `host:visibility_changed` | `{ visible, reason }`, whether the game is on screen: `shown`, `minimized` (back to the mosaic), `navigated` (another view of Veyvox) or `page_hidden` (another tab, a minimized window, the phone locked). Unlike focus it does not change for a dialog, a click elsewhere or being deafened, so a game can stop drawing on it. |
+
+### 4.3. Data Channel Between Players (`realtime.data`)
+
+For games that send many small messages a second. The messages go through the LiveKit room of the call everyone is already in, not through the Veyvox server, and never reach anyone outside the game room.
+
+| Direction | Message | Meaning |
+|---|---|---|
+| Game → Host | `game:realtime_open { requestId }` | Answered with `host:realtime_opened { requestId, ok, selfId, maxFastBytes, maxReliableBytes, code? }`; `code` is `not_permitted` or `closed`. After a successful answer come the state and the peers, also when asked again. |
+| Game → Host | `game:realtime_send { to, channel, data }` | `to` is a list of user ids, `channel` `fast` or `reliable`, `data` a string or an `ArrayBuffer`, which arrives as what it was sent as. |
+| Game → Host | `game:realtime_close` | Stops sending and receiving. |
+| Host → Game | `host:realtime_peers { peers }` | The whole list, on every change: `{ userId, displayName, avatarUrl, connected }`. |
+| Host → Game | `host:realtime_message { from, channel, data }` | `from` is the sender's LiveKit identity, which the server issued. Nothing in the message can change it. |
+| Host → Game | `host:realtime_state { state, congested }` | `open`, `reconnecting` or `closed`. `congested` is true while the browser holds back `fast` messages; the game should send less. |
+| Host → Game | `host:realtime_error { code }` | `too_large`, `rate_limited`, `not_peer`, `not_permitted` or `closed`; each code at most once a second. |
+
+- **Peers.** Someone is a peer when they are in the LiveKit room and their voice status, which the server checks (5.1), names the same game and room. That is checked on sending and again on receiving. A person whose connection drops stays listed for 15 seconds with `connected: false`; someone who closes the game goes after about 1.5. While this client itself reconnects, the list stands still.
+- **Addressing.** Each packet names its recipients (`destinationIdentities`) and the topic `game:<gameId>:<roomId>`. `useLiveKit` hands packets on a `game:` topic to `gameDataBus` before its own `handleDataReceived` sees them, so a game cannot send a `stream_watch`, and no one else in the call gets the packet.
+- **`fast`** is unordered and may be lost: at most 1200 bytes. When the connection does not keep up, messages are dropped, never queued. **`reliable`** is ordered and arrives: at most 14 KiB. Up to 256 KiB may wait; more is refused with `rate_limited`. While reconnecting it is refused with `closed`, and the game decides what to send afterwards.
+- **Limits.** 200 messages and 256 kB a second per client, both channels together, counted once however many recipients a message has. A receiver drops what one sender sends beyond that.
+- **Voice first.** Voice travels as media, not in these channels, and the small `fast` buffer keeps game data from piling up in front of it.
+- **A receiver trusts the sender's browser as far as the game does.** The host of the match is a player's browser; Veyvox proves who sent a message, not that it is fair.
+
+A game stays open through a reconnect of the call: `GameSession` keeps the iframe while voice is reconnecting or rejoining the same channel by itself, for up to 60 seconds, and unmounts it at once when the user leaves, changes channel or the call is over. Going in and out of the call's fullscreen keeps it too, where the browser can move a frame without reloading it (`moveBefore`, Chromium 133 and later); elsewhere the game reloads as it always did.
+
+### 4.4. Keyboard
+
+The game's iframe gets the keyboard when it comes on screen and when the user returns to it, unless they are typing or a dialog is open. Then the browser gives the page no key events, and push-to-talk would stop working. Where a desktop app hook handles shortcuts nothing is lost. In a browser with a shortcut set:
+
+- A game sends `game:set_keys { codes }` with the `KeyboardEvent.code`s it uses, and `game:key_event { code, down }` for **every** key it gets, up and down. Until it has sent `set_keys`, Veyvox does not move the keyboard to it by itself; a click on the game still does.
+- Veyvox takes a key event only while that iframe has the keyboard, and only for `pushToTalk`, `toggleMute` and `toggleDeafen`. The camera, screen sharing and hanging up cannot be reached from a game.
+- Everything held is let go when the iframe or the window loses the keyboard, the game's page starts over, or the game closes.
+- If the push-to-talk shortcut is made of keys in `codes`, the user gets one notice.
+
+### 4.5. Screen
+
+`game:set_presentation { immersive, orientation, keepAwake }` says how the game wants the screen; `orientation` is `any`, `landscape` or `portrait`. It holds while the game is on screen and is answered with `host:presentation_changed`, with the same fields, for what is in effect now and whenever that changes.
+
+- `immersive` and `orientation` apply on phones. The game covers the whole page, in fullscreen where the browser has it; the orientation follows only then. The Android app does all of it natively ([mobile-native.md](mobile-native.md)). iPhone browsers have neither, so only Veyvox's own bars go away.
+- Over an immersive game Veyvox always draws three buttons at the top: microphone, call controls, leave the room. The call controls button, or leaving fullscreen, brings the normal call screen back until the user returns to full screen or reopens the game.
+- `keepAwake` keeps the screen on, on any device that can.
+
+### 4.6. Notes for Authors
+
+- Run the match's clock in a `blob:` worker. Timers of a hidden page are slowed down; a worker's messages are not.
+- Send only to peers with `connected: true`, and send the full state again when one returns.
+- Check `features` before using anything from 4.3 to 4.5; the same bundle then runs on an older Veyvox.
+- Ask for browser fullscreen only from a click, and not when the game is already in an immersive presentation.
 
 ---
 
@@ -202,7 +260,7 @@ Because `'self'` does not match the server origin inside an opaque-origin iframe
 Multiple rooms — of the same game or different games — can coexist in a single voice channel:
 
 - **`GamesPicker`**: lists enabled games for the current space (`GET /api/spaces/:spaceId/games/available`) with cover/icon art, description, and player range. Selecting a game that already has active rooms in the voice channel offers **Join existing room** (showing active rooms with player counts and phase) or **Create new room**; otherwise it creates and enters a room directly.
-- **Explicit "Join game room" opt-in (`GameTile` / `GameStage` / `GameSession`)**: active rooms appear in the voice mosaic as cards with a **"Join game room"** action (mirroring the screen-share watch flow). Voice participants do **not** mount the game `<iframe>` or hear any game audio until they explicitly join a room. Once joined, minimizing returns to the mosaic while keeping the iframe mounted so turn alerts and SFX continue until the user leaves the room or disconnects from voice.
+- **Explicit "Join game room" opt-in (`GameTile` / `GameStage` / `GameSession`)**: active rooms appear in the voice mosaic as cards with a **"Join game room"** action (mirroring the screen-share watch flow). Voice participants do **not** mount the game `<iframe>` or hear any game audio until they explicitly join a room. Once joined, minimizing returns to the mosaic while keeping the iframe mounted so turn alerts and SFX continue until the user leaves the room or disconnects from voice. A reconnect is not a disconnect (4.3).
 
 ### 5.1. Who Is in a Game
 

@@ -5,7 +5,8 @@ import type { GameIconUpload } from '@veyvox/shared/src/gameIcons';
 import type {
   AvailableGameInfo,
   GameRankingPage,
-  GameRoomSummary,
+  ChannelGameRoom,
+  GameRoomFeatures,
   GameInstallPreview,
   GamePluginPermission,
   InstalledGameInfo,
@@ -503,8 +504,8 @@ export class VeyvoxApiClient {
 
   readonly games: {
     available: (spaceId: string) => Promise<{ games: AvailableGameInfo[] }>;
-    channelRooms: (channelId: string) => Promise<{ rooms: GameRoomSummary[] }>;
-    createRoom: (channelId: string, gameId: string, body?: unknown, query?: Record<string, string>) => Promise<{ roomId: string; version: string; result: unknown }>;
+    channelRooms: (channelId: string) => Promise<{ rooms: ChannelGameRoom[] }>;
+    createRoom: (channelId: string, gameId: string, body?: unknown, query?: Record<string, string>) => Promise<{ roomId: string; version: string; features?: GameRoomFeatures; result: unknown }>;
     readRoom: (channelId: string, gameId: string, roomId: string, query?: Record<string, string>) => Promise<unknown>;
     commandRoom: (channelId: string, gameId: string, roomId: string, body?: unknown, query?: Record<string, string>) => Promise<unknown>;
     ranking: (spaceId: string, gameId: string, query?: Record<string, string>) => Promise<GameRankingPage>;
@@ -692,9 +693,9 @@ export class VeyvoxApiClient {
       available: (spaceId) =>
         request<{ games: AvailableGameInfo[] }>('GET', `/spaces/${encodeURIComponent(spaceId)}/games/available`),
       channelRooms: (channelId) =>
-        request<{ rooms: GameRoomSummary[] }>('GET', `/channels/${encodeURIComponent(channelId)}/games`),
+        request<{ rooms: ChannelGameRoom[] }>('GET', `/channels/${encodeURIComponent(channelId)}/games`),
       createRoom: (channelId, gameId, body, query) =>
-        request<{ roomId: string; version: string; result: unknown }>(
+        request<{ roomId: string; version: string; features?: GameRoomFeatures; result: unknown }>(
           'POST',
           `/channels/${encodeURIComponent(channelId)}/games/${encodeURIComponent(gameId)}/rooms${buildQuery(query)}`,
           body ?? {},

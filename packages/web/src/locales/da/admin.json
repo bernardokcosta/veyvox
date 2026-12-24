@@ -486,7 +486,8 @@
       "voicePresence": "Se, hvem der er i en talekanal",
       "profilesRead": "Læse medlemmers navne og avatarer",
       "rankingRead": "Læse ranglisten",
-      "rankingWrite": "Registrere resultater og give XP"
+      "rankingWrite": "Registrere resultater og give XP",
+      "realtimeData": "Udveksle data direkte med de andre spillere i opkaldet"
     },
     "pending": {
       "message": "Version {{version}} beder om mere adgang:",

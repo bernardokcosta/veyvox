@@ -501,7 +501,8 @@
       "voicePresence": "Voir qui est dans un salon vocal",
       "profilesRead": "Lire les noms et avatars des membres",
       "rankingRead": "Lire le classement",
-      "rankingWrite": "Enregistrer les résultats et attribuer de l’XP"
+      "rankingWrite": "Enregistrer les résultats et attribuer de l’XP",
+      "realtimeData": "Échanger des données directement avec les autres joueurs de l’appel"
     },
     "pending": {
       "message": "La version {{version}} demande plus d’accès :",

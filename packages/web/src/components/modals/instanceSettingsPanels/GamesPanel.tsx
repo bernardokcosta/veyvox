@@ -57,6 +57,7 @@ const PERMISSION_LABELS = {
   'profiles.read': 'admin:games.permissions.profilesRead',
   'ranking.read': 'admin:games.permissions.rankingRead',
   'ranking.write': 'admin:games.permissions.rankingWrite',
+  'realtime.data': 'admin:games.permissions.realtimeData',
 } as const satisfies Record<GamePluginPermission, string>;
 
 function PermissionList({ permissions }: { permissions: GamePluginPermission[] }) {

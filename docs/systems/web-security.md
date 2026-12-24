@@ -160,14 +160,17 @@ completely. The app policy will not be merged in.
 `GET /api/games/:gameId/v/:version/assets/*` also sets its own enforcing
 `Content-Security-Policy` via `buildGameAssetCsp(origin)` (`utils/csp.ts`),
 together with `X-Frame-Options: SAMEORIGIN`. Game frontends render inside
-`<iframe sandbox="allow-scripts">` (without `allow-same-origin`), giving them an
+`<iframe sandbox="allow-scripts allow-pointer-lock" allow="fullscreen; gamepad;
+autoplay">` (without `allow-same-origin`, which must never be added), giving them an
 opaque `null` origin so they cannot access host cookies, `localStorage`, DOM, or
 JWTs. Because `'self'` does not match the server origin inside an opaque-origin
 document, `buildGameAssetCsp(origin)` emits the server's explicit `http(s)`
 origin on `script-src` (with `'wasm-unsafe-eval'`), `style-src` (with
 `'unsafe-inline'`), `img-src`, `media-src`, `font-src`, and `base-uri`, while
 locking `default-src 'none'`, `connect-src 'none'` (forcing all API traffic
-through `VeyvoxGameBridge` `postMessage`), `object-src 'none'`,
+through `VeyvoxGameBridge` `postMessage`), `worker-src blob:` (a worker made of
+the game's own code, which inherits this policy and so has no network either),
+`object-src 'none'`,
 `form-action 'none'`, and `frame-ancestors 'self'`. See
 [games-platform.md](games-platform.md).
 

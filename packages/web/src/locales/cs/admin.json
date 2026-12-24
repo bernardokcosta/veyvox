@@ -516,7 +516,8 @@
       "voicePresence": "Vidět, kdo je v hlasovém kanálu",
       "profilesRead": "Číst jména a avatary členů",
       "rankingRead": "Číst žebříček",
-      "rankingWrite": "Zapisovat výsledky a udělovat XP"
+      "rankingWrite": "Zapisovat výsledky a udělovat XP",
+      "realtimeData": "Vyměňovat data přímo s ostatními hráči v hovoru"
     },
     "pending": {
       "message": "Verze {{version}} žádá o další přístup:",

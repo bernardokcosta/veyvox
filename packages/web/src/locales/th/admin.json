@@ -472,7 +472,8 @@
       "voicePresence": "ดูว่าใครอยู่ในช่องเสียง",
       "profilesRead": "อ่านชื่อและอวาตาร์ของสมาชิก",
       "rankingRead": "อ่านอันดับ",
-      "rankingWrite": "บันทึกผลและให้ XP"
+      "rankingWrite": "บันทึกผลและให้ XP",
+      "realtimeData": "แลกเปลี่ยนข้อมูลโดยตรงกับผู้เล่นคนอื่นในสาย"
     },
     "pending": {
       "message": "เวอร์ชัน {{version}} ขอสิทธิ์เพิ่ม:",

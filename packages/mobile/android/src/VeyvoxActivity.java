@@ -119,6 +119,12 @@ public final class VeyvoxActivity extends Activity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) host.windowFocused();
+    }
+
+    @Override
     protected void onStop() {
         visible = false;
         host.stopped();

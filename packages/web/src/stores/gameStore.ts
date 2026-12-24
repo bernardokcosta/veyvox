@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { AvailableGameInfo, GameRoomSummary } from '@veyvox/shared/src/games';
+import type { AvailableGameInfo, ChannelGameRoom, GameRoomFeatures } from '@veyvox/shared/src/games';
 import { api } from '../api/client';
 import { useUIStore } from './uiStore';
 import i18n from '../i18n';
@@ -16,6 +16,8 @@ export interface JoinedGameRoom {
   gameId: string;
   version: string;
   roomId: string;
+  /** What the room's version may use; it does not change while the room is open. */
+  features?: GameRoomFeatures;
 }
 
 /** A room to enter as soon as this client is in its voice channel. */
@@ -36,7 +38,7 @@ interface GameState {
   target: GameTarget | null;
   connected: boolean;
   availableGames: AvailableGameInfo[];
-  channelRooms: GameRoomSummary[];
+  channelRooms: ChannelGameRoom[];
   joinedRoom: JoinedGameRoom | null;
   requestedRoom: GameRoomRequest | null;
   focused: boolean;
@@ -227,7 +229,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const created = await api.games.createRoom(channelId, gameId, body);
     if (epoch !== currentEpoch) return null;
     set({
-      joinedRoom: { gameId, version: created.version, roomId: created.roomId },
+      joinedRoom: { gameId, version: created.version, roomId: created.roomId, features: created.features },
       focused: true,
     });
     await get().loadChannelRooms(channelId);
@@ -236,7 +238,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   joinRoom: (room) => {
     set({
-      joinedRoom: { gameId: room.gameId, version: room.version, roomId: room.roomId },
+      joinedRoom: { gameId: room.gameId, version: room.version, roomId: room.roomId, features: room.features },
       focused: true,
     });
   },

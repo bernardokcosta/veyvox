@@ -302,6 +302,16 @@ teardown. The local user's own join/leave must not play another participant's cu
 protocol used for viewer detection (mirroring the existing `deafen`
 data-channel ping receiver in `handleDataReceived`).
 
+**Game data.** Packets on a `game:<gameId>:<roomId>` topic belong to the game open
+in the call. The `DataReceived` listener hands them to `gameDataBus` before
+`handleDataReceived` parses anything, so a game can neither send nor see voice's own
+messages, which carry no topic. `GameRealtimeChannel` sends and receives them and only
+follows the connection; it never changes it
+([games-platform.md](games-platform.md#43-data-channel-between-players-realtimedata)).
+A participant who leaves loses their voice status here only while this client is
+connected: its own full reconnect removes everyone for a moment, and what they are
+playing has not changed.
+
 ---
 
 ## Voice Moderation

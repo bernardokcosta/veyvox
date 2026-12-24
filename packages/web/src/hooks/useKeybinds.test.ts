@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useKeybindStore } from '../stores/keybindStore';
+import { gameKeysNeedRelay, relayGameKey, releaseGameKeys } from '../utils/gameKeys';
 import { useKeybinds } from './useKeybinds';
 
 const mock = vi.hoisted(() => ({
@@ -150,5 +151,53 @@ describe('global shortcut renderer bridge', () => {
       window.dispatchEvent(new Event('blur'));
     });
     expect(mock.voice.setMuted.mock.calls).toEqual([[false], [true]]);
+  });
+});
+
+describe('keys relayed by a game', () => {
+  const camera = { actionId: 'toggleCamera', keys: [hash('KeyC')], displayLabel: 'C' };
+  beforeEach(() => {
+    delete window.backspace;
+    useKeybindStore.setState({ keybinds: [binding, camera] });
+  });
+
+  it('press and release push-to-talk, and never leave it open', () => {
+    renderHook(() => useKeybinds());
+    mock.voice.setMuted.mockClear();
+    expect(gameKeysNeedRelay()).toBe(true);
+    act(() => relayGameKey('KeyV', true));
+    act(() => relayGameKey('KeyV', true));
+    expect(mock.voice.setMuted.mock.calls).toEqual([[false]]);
+    act(() => relayGameKey('KeyV', false));
+    expect(mock.voice.setMuted).toHaveBeenLastCalledWith(true);
+
+    act(() => relayGameKey('KeyV', true));
+    act(() => releaseGameKeys());
+    expect(mock.voice.setMuted).toHaveBeenLastCalledWith(true);
+    act(() => relayGameKey('KeyV', true));
+    act(() => { window.dispatchEvent(new Event('blur')); });
+    expect(mock.voice.setMuted).toHaveBeenLastCalledWith(true);
+  });
+
+  it('cannot turn the camera on, nor hold the whole keyboard down', async () => {
+    const { handleCameraAction } = await import('../utils/voiceActions');
+    renderHook(() => useKeybinds());
+    act(() => relayGameKey('KeyC', true));
+    expect(handleCameraAction).not.toHaveBeenCalled();
+    act(() => relayGameKey('KeyC', false));
+    mock.voice.setMuted.mockClear();
+    for (const key of 'QWERTY') act(() => relayGameKey(`Key${key}`, true));
+    act(() => relayGameKey('KeyV', true));
+    expect(mock.voice.setMuted).not.toHaveBeenCalled();
+  });
+
+  it('are left to the native hook where one runs', async () => {
+    window.backspace = { syncKeybinds: sync, onKeybindAction: () => vi.fn() } as unknown as BackspaceElectronAPI;
+    renderHook(() => useKeybinds());
+    await act(async () => {});
+    expect(gameKeysNeedRelay()).toBe(false);
+    mock.voice.setMuted.mockClear();
+    act(() => relayGameKey('KeyV', true));
+    expect(mock.voice.setMuted).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,8 @@ import { isElectron, getElectronAPI } from '../platform/platform';
 import { toggleMuteFromControl, toggleDeafenFromControl, handleCameraAction, handleScreenShareAction, handleDisconnectAction } from '../utils/voiceActions';
 import { broadcastVoiceStatus } from '../utils/voice';
 import { isAfkVoiceChannel } from '../utils/afkMove';
+import { installGameKeySink } from '../utils/gameKeys';
+import { keyCodeHash } from '../utils/keyCode';
 import { useKeybindPortalStatus } from './useKeybindPortalStatus';
 
 // ---------------------------------------------------------------------------
@@ -73,23 +75,23 @@ function isInputElement(target: EventTarget | null): boolean {
 
 type WebCleanup = (() => void) | null;
 
+/**
+ * What a key relayed by a game may do. Nothing that shows the user or their
+ * screen to others, or ends the call.
+ */
+const GAME_KEY_ACTIONS: ReadonlySet<string> = new Set(['pushToTalk', 'toggleMute', 'toggleDeafen']);
+/** More keys than a shortcut has; a game cannot hold the whole keyboard down to hit one. */
+const MAX_GAME_KEYS = 6;
+
 function setupWebFallback(keybindsRef: React.MutableRefObject<Keybind[]>, deduplicate: boolean,
   hookRunningRef: React.MutableRefObject<boolean>): WebCleanup {
   const pressedKeys = new Set<number>();
   const activeActions = new Set<string>();
   const dispatch = (id: string, pressed: boolean) => dispatchKeybindAction(id, pressed, deduplicate);
 
-  function browserCodeToUiohook(code: string): number {
-    // djb2 hash — must match codeToNumeric() in KeybindsPanel.tsx
-    let hash = 5381;
-    for (let i = 0; i < code.length; i++) {
-      hash = ((hash << 5) + hash + code.charCodeAt(i)) | 0;
-    }
-    return hash >>> 0;
-  }
-
-  function checkKeybinds(isDown: boolean): void {
+  function checkKeybinds(isDown: boolean, allowed?: ReadonlySet<string>): void {
     for (const kb of keybindsRef.current) {
+      if (allowed && !allowed.has(kb.actionId)) continue;
       const keysMatch = kb.keys.length === 0 || kb.keys.every((k) => pressedKeys.has(k));
       // Mouse buttons handled separately in mousedown handler
       if (!kb.mouseButton && keysMatch && kb.keys.length > 0) {
@@ -115,13 +117,13 @@ function setupWebFallback(keybindsRef: React.MutableRefObject<Keybind[]>, dedupl
     // Input suppression: single character key + no modifiers + input focused → skip
     if (isInputElement(e.target) && isCharacterKey(e)) return;
 
-    const code = browserCodeToUiohook(e.code);
+    const code = keyCodeHash(e.code);
     pressedKeys.add(code);
     checkKeybinds(true);
   }
 
   function onKeyUp(e: KeyboardEvent): void {
-    const code = browserCodeToUiohook(e.code);
+    const code = keyCodeHash(e.code);
     pressedKeys.delete(code);
     checkKeybinds(false);
   }
@@ -175,7 +177,23 @@ function setupWebFallback(keybindsRef: React.MutableRefObject<Keybind[]>, dedupl
   };
   window.addEventListener('blur', onBlur);
 
+  const hasKeys = () => !hookRunningRef.current && keybindsRef.current.some((kb) => kb.keys.length > 0);
+  const removeGameKeySink = installGameKeySink({
+    needsRelay: hasKeys,
+    key: (code, down) => {
+      const key = keyCodeHash(code);
+      if (!down) {
+        if (pressedKeys.delete(key)) checkKeybinds(false);
+      } else if (hasKeys() && !pressedKeys.has(key) && pressedKeys.size < MAX_GAME_KEYS) {
+        pressedKeys.add(key);
+        checkKeybinds(true, GAME_KEY_ACTIONS);
+      }
+    },
+    releaseAll,
+  });
+
   return () => {
+    removeGameKeySink();
     releaseAll();
     window.removeEventListener('blur', onBlur);
     window.removeEventListener('keydown', onKeyDown, true);

@@ -131,7 +131,11 @@ export function MainContent() {
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setVoiceFullscreen(!!getFullscreenElement());
+      const element = getFullscreenElement();
+      // A game or an embed filling the screen by itself is not the call doing it,
+      // and neither is the whole page doing it for a game on a phone.
+      if (element instanceof HTMLIFrameElement || element === document.documentElement) return;
+      setVoiceFullscreen(!!element);
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     document.addEventListener('webkitfullscreenchange', handleFullscreenChange);

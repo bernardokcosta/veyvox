@@ -51,7 +51,7 @@ it('takes the port only from the shell, and only once it says it is ready', () =
   reportAndroidCall(CALL);
   expect(port.postMessage).not.toHaveBeenCalled();
   deliver(port, { type: 'ready', version: 1, apiLevel: 34 });
-  expect(getAndroidHost()).toEqual({ apiLevel: 34 });
+  expect(getAndroidHost()).toEqual({ apiLevel: 34, presentation: false });
   reportAndroidCall(CALL);
   expect(port.postMessage).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ type: 'call', active: true, ...CALL }));
 });
@@ -112,7 +112,7 @@ it('raises OS notifications through the shell and withdraws only what it raised'
   sendNotification('Ana', 'before the port', { channelId: 'dm' });
   const port = fakePort();
   offer(port);
-  deliver(port, { type: 'ready', version: 1, apiLevel: 34, alerts: ['earlier'] });
+  deliver(port, { type: 'ready', version: 1, apiLevel: 34, alerts: ['earlier'], presentation: true });
   sendNotification('Ana', 'Hello', { channelId: 'dm', userId: 'me', kind: 'dm' });
   showAndroidAlert({ kind: 'incoming_call', title: 'Ana', body: 'is calling', channelId: 'ring' });
   clearAndroidAlerts(() => true);

@@ -1,15 +1,53 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { useGameStore } from '../../stores/gameStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useVoiceStore } from '../../stores/voiceStore';
-import { usePortalContainer } from '../../hooks/usePortalContainer';
+import { useFullscreenElement, usePortalContainer } from '../../hooks/usePortalContainer';
 import { broadcastVoiceStatus } from '../../utils/voice';
+import { isVoiceRecovering } from '../../utils/voiceRecovery';
 import { GameIframeHost } from './GameIframeHost';
+import { GameImmersiveControls } from './GameImmersiveControls';
+import { useGamePresentation, useGamePresentationStore } from './gamePresentation';
 import { useGameStageAnchor } from './gameStageAnchor';
 
 const SAFETY_REFRESH_MS = 30_000;
+/** How long a game stays open while the call comes back by itself. */
+const RECOVERY_HOLD_MS = 60_000;
+
+/** Chromium 133+: moves an element without reloading the frames inside it. */
+type MovableParent = Element & { moveBefore?: (node: Node, child: Node | null) => void };
+
+function moveInto(parent: MovableParent, host: HTMLElement): void {
+  if (host.isConnected && parent.moveBefore) {
+    try {
+      parent.moveBefore(host, null);
+      return;
+    } catch {
+      // Not a move the browser can do in place; the frame reloads instead.
+    }
+  }
+  parent.appendChild(host);
+}
+
+/**
+ * An element of its own for the iframe, kept where fullscreen shows it.
+ * Portaling into the fullscreen element directly would build a new iframe on
+ * every switch, and the match would start over.
+ */
+function useGameHostElement(): HTMLElement {
+  const container = usePortalContainer();
+  const fullscreen = useFullscreenElement();
+  const [host] = useState(() => document.createElement('div'));
+  useLayoutEffect(() => {
+    // With the game itself in fullscreen, moving it would end that.
+    if (host.parentNode === container || host.contains(fullscreen)) return;
+    moveInto(container, host);
+  }, [container, fullscreen, host]);
+  useLayoutEffect(() => () => host.remove(), [host]);
+  return host;
+}
 
 /**
  * Single app-level lifecycle owner for the generic game plugin platform.
@@ -21,6 +59,8 @@ const SAFETY_REFRESH_MS = 30_000;
  * - Once joined, keeps a single persistent `<GameIframeHost>` mounted across minimize
  *   and refocus transitions so the iframe never reloads while SFX alerts remain active
  *   and music pauses automatically when unfocused.
+ * - Keeps the iframe through a voice reconnect and an automatic rejoin of the same
+ *   channel, for up to a minute, so the match goes on where it was.
  * - Announces entering, changing and leaving a room with the voice status, so everyone
  *   who can see the channel knows who is playing.
  */
@@ -30,6 +70,7 @@ export function GameSession() {
   const connected = useVoiceStore(
     (s) => s.isLiveKitConnected && s.voiceConnectionStatus === 'connected',
   );
+  const recovering = useVoiceStore(isVoiceRecovering);
   const channel = useSpaceStore((s) =>
     channelId ? s.spaceChannelIndex.get(channelId) : undefined,
   );
@@ -39,7 +80,16 @@ export function GameSession() {
   const availableGames = useGameStore((s) => s.availableGames);
   const stageMounted = useGameStageAnchor((s) => s.mounted);
   const stageRect = useGameStageAnchor((s) => s.rect);
-  const portalContainer = usePortalContainer();
+  const immersive = useGamePresentationStore((s) => s.applied.immersive);
+  const hostElement = useGameHostElement();
+  const [holdExpired, setHoldExpired] = useState(false);
+
+  useEffect(() => {
+    setHoldExpired(false);
+    if (connected) return;
+    const timer = window.setTimeout(() => setHoldExpired(true), RECOVERY_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [connected]);
 
   const target = useMemo(
     () =>
@@ -100,13 +150,18 @@ export function GameSession() {
     broadcastVoiceStatus();
   }, [roomKey]);
 
-  if (!target || !connected || !joinedRoom) return null;
+  const mounted = target !== null && joinedRoom !== null && (connected || (recovering && !holdExpired));
+  const isStageVisible = mounted && focused && stageMounted;
+  useGamePresentation(isStageVisible);
+
+  if (!mounted) return null;
 
   const gameMeta = availableGames.find((g) => g.id === joinedRoom.gameId);
-  const isStageVisible = focused && stageMounted;
 
   const containerStyle: React.CSSProperties =
-    isStageVisible && stageRect
+    isStageVisible && immersive
+      ? { position: 'fixed', inset: 0, zIndex: 15 }
+      : isStageVisible && stageRect
       ? {
           position: 'fixed',
           top: `${stageRect.top}px`,
@@ -142,10 +197,12 @@ export function GameSession() {
         channelId={target.channelId}
         spaceId={target.spaceId}
         capabilities={gameMeta?.capabilities}
+        realtimeAllowed={joinedRoom.features?.realtime === 1}
         title={gameMeta?.name ?? joinedRoom.gameId}
         className="w-full h-full border-0 block"
       />
+      {immersive && isStageVisible && <GameImmersiveControls />}
     </div>,
-    portalContainer,
+    hostElement,
   );
 }

@@ -528,7 +528,8 @@
       "voicePresence": "Ver quem está em um canal de voz",
       "profilesRead": "Ler nomes e avatares dos membros",
       "rankingRead": "Ler o ranking",
-      "rankingWrite": "Registrar resultados e dar XP"
+      "rankingWrite": "Registrar resultados e dar XP",
+      "realtimeData": "Trocar dados diretamente com os outros jogadores da chamada"
     },
     "pending": {
       "message": "A versão {{version}} pede mais acesso:",

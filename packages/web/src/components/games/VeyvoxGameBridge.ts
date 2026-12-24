@@ -1,6 +1,10 @@
 import {
   GAME_BRIDGE_PROTOCOL_VERSION,
   type GameCapabilities,
+  type GameHostFeatures,
+  type GameOrientation,
+  type GamePresentation,
+  type GameVisibilityReason,
   type VeyvoxGameBridgeClientMessage,
   type VeyvoxGameBridgeHostMessage,
 } from '@veyvox/shared/src/games';
@@ -10,6 +14,14 @@ import { AudioManager } from '../../audio/AudioManager';
 const ALLOWED_AUDIO_EXTENSIONS = ['.ogg', '.mp3', '.wav', '.webm'] as const;
 const MAX_STORAGE_KEY_LENGTH = 128;
 const MAX_STORAGE_VALUE_BYTES = 32 * 1024;
+const MAX_KEY_CODE_LENGTH = 32;
+const MAX_GAME_KEYS = 128;
+const MAX_REGISTERED_SFX = 64;
+const MAX_REGISTERED_SFX_BYTES = 1024 * 1024;
+/** Decoded audio takes far more memory than its file, so its length is limited too. */
+const MAX_REGISTERED_SFX_SECONDS = 10;
+const MAX_REGISTERED_SFX_TOTAL_SECONDS = 120;
+const GAME_ORIENTATIONS: readonly unknown[] = ['any', 'landscape', 'portrait'] satisfies GameOrientation[];
 const LEGACY_JUNO_PREFERENCES_KEY = 'backspace-juno-preferences';
 
 export interface GameBridgeUserInfo {
@@ -41,8 +53,19 @@ export interface GameBridgeApiAdapter {
   ranking(spaceId: string, gameId: string, query?: Record<string, string>): Promise<unknown>;
 }
 
+export type SfxRegistration = { ok: true } | { ok: false; code: 'invalid' | 'too_large' | 'too_many' };
+
+/** The part of `GameRealtimeChannel` the bridge drives. */
+export interface GameBridgeRealtime {
+  open(requestId: string): void;
+  send(message: Extract<VeyvoxGameBridgeClientMessage, { type: 'game:realtime_send' }>): void;
+  close(): void;
+}
+
 export interface GameBridgeAudioAdapter {
   playSfx(url: string, volume: number): void | Promise<void>;
+  registerSfx(id: string, wav: ArrayBuffer): Promise<SfxRegistration>;
+  playRegisteredSfx(id: string, volume: number): void | Promise<void>;
   playMusic(url: string, volume: number, loop: boolean): void | Promise<void>;
   pauseMusic(): void;
   setMusicVolume(volume: number): void;
@@ -61,12 +84,23 @@ export interface VeyvoxGameBridgeOptions {
   reducedMotion: boolean;
   audio: GameBridgeAudioState;
   focused: boolean;
-  capabilities: GameCapabilities;
+  visible: boolean;
+  getCapabilities: () => GameCapabilities;
+  /** The room's version was approved for `realtime.data`. */
+  realtimeAllowed: boolean;
+  createRealtime: (
+    post: (message: VeyvoxGameBridgeHostMessage, transfer?: Transferable[]) => void,
+  ) => GameBridgeRealtime;
   apiAdapter?: GameBridgeApiAdapter;
   audioAdapter?: GameBridgeAudioAdapter;
   storage?: Storage;
   onLeaveRoom?: () => void;
   onMinimize?: () => void;
+  /** The game's page started, or started again. */
+  onReady?: () => void;
+  onKeys?: (codes: string[]) => void;
+  onKeyEvent?: (code: string, down: boolean) => void;
+  onPresentation?: (presentation: GamePresentation) => void;
 }
 
 /**
@@ -133,6 +167,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
  */
 export function createDefaultGameAudioAdapter(): GameBridgeAudioAdapter {
   const sfxCache = new Map<string, AudioBuffer>();
+  const registeredSfx = new Map<string, AudioBuffer>();
   const activeSfx = new Set<() => void>();
 
   let musicEl: HTMLAudioElement | null = null;
@@ -164,73 +199,96 @@ export function createDefaultGameAudioAdapter(): GameBridgeAudioAdapter {
     releaseMusicLease();
   };
 
+  /** Plays what `load` gives through the master output, or nothing when it gives nothing. */
+  const playBuffer = async (load: (ctx: AudioContext) => Promise<AudioBuffer | null>, volume: number): Promise<void> => {
+    if (disposed || volume <= 0) return;
+    const manager = AudioManager.getInstance();
+    const release = manager.acquirePlayback();
+    let started = false;
+    let stopSelf: (() => void) | null = null;
+    try {
+      await manager.resumeContext();
+      if (disposed) return;
+      const ctx = manager.ensureContext();
+      const buffer = await load(ctx);
+      if (!buffer || disposed || ctx.state !== 'running') return;
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      const fade = Math.min(0.01, buffer.duration / 2);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(volume, now + fade);
+      if (buffer.duration > fade * 2) {
+        gain.gain.setValueAtTime(volume, now + buffer.duration - fade);
+        gain.gain.linearRampToValueAtTime(0, now + buffer.duration);
+      }
+      source.connect(gain);
+      gain.connect(manager.getMasterOutput());
+
+      const cleanup = () => {
+        if (stopSelf) activeSfx.delete(stopSelf);
+        source.onended = null;
+        try {
+          source.stop();
+        } catch {
+          // Source may have already ended.
+        }
+        source.disconnect();
+        gain.disconnect();
+        release();
+      };
+      stopSelf = cleanup;
+      activeSfx.add(cleanup);
+      source.onended = () => {
+        if (stopSelf) activeSfx.delete(stopSelf);
+        source.disconnect();
+        gain.disconnect();
+        release();
+      };
+      source.start(now);
+      started = true;
+    } catch {
+      // Audio/autoplay failures must not break gameplay.
+    } finally {
+      if (!started) {
+        if (stopSelf) activeSfx.delete(stopSelf);
+        release();
+      }
+    }
+  };
+
   return {
-    async playSfx(url: string, volume: number): Promise<void> {
-      if (disposed || volume <= 0) return;
-      const manager = AudioManager.getInstance();
-      const release = manager.acquirePlayback();
-      let started = false;
-      let stopSelf: (() => void) | null = null;
+    playSfx: (url, volume) => playBuffer(async (ctx) => {
+      const cached = sfxCache.get(url);
+      if (cached) return cached;
+      const response = await fetch(url);
+      if (!response.ok || disposed) return null;
+      const arrayBuffer = await response.arrayBuffer();
+      if (disposed) return null;
+      const buffer = await ctx.decodeAudioData(arrayBuffer);
+      sfxCache.set(url, buffer);
+      return buffer;
+    }, volume),
+
+    async registerSfx(id, wav): Promise<SfxRegistration> {
       try {
-        await manager.resumeContext();
-        if (disposed) return;
-        const ctx = manager.ensureContext();
-        let buffer = sfxCache.get(url);
-        if (!buffer) {
-          const response = await fetch(url);
-          if (!response.ok || disposed) return;
-          const arrayBuffer = await response.arrayBuffer();
-          if (disposed) return;
-          buffer = await ctx.decodeAudioData(arrayBuffer);
-          sfxCache.set(url, buffer);
-        }
-        if (disposed || ctx.state !== 'running') return;
-
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-        const gain = ctx.createGain();
-        const now = ctx.currentTime;
-        const fade = Math.min(0.01, buffer.duration / 2);
-        gain.gain.setValueAtTime(0, now);
-        gain.gain.linearRampToValueAtTime(volume, now + fade);
-        if (buffer.duration > fade * 2) {
-          gain.gain.setValueAtTime(volume, now + buffer.duration - fade);
-          gain.gain.linearRampToValueAtTime(0, now + buffer.duration);
-        }
-        source.connect(gain);
-        gain.connect(manager.getMasterOutput());
-
-        const cleanup = () => {
-          if (stopSelf) activeSfx.delete(stopSelf);
-          source.onended = null;
-          try {
-            source.stop();
-          } catch {
-            // Source may have already ended.
-          }
-          source.disconnect();
-          gain.disconnect();
-          release();
-        };
-        stopSelf = cleanup;
-        activeSfx.add(cleanup);
-        source.onended = () => {
-          if (stopSelf) activeSfx.delete(stopSelf);
-          source.disconnect();
-          gain.disconnect();
-          release();
-        };
-        source.start(now);
-        started = true;
+        const buffer = await AudioManager.getInstance().ensureContext().decodeAudioData(wav);
+        if (disposed) return { ok: false, code: 'invalid' };
+        if (buffer.duration > MAX_REGISTERED_SFX_SECONDS) return { ok: false, code: 'too_large' };
+        let seconds = buffer.duration;
+        for (const [otherId, other] of registeredSfx) if (otherId !== id) seconds += other.duration;
+        if (seconds > MAX_REGISTERED_SFX_TOTAL_SECONDS
+          || (!registeredSfx.has(id) && registeredSfx.size >= MAX_REGISTERED_SFX)) return { ok: false, code: 'too_many' };
+        registeredSfx.set(id, buffer);
+        return { ok: true };
       } catch {
-        // Audio/autoplay failures must not break gameplay.
-      } finally {
-        if (!started) {
-          if (stopSelf) activeSfx.delete(stopSelf);
-          release();
-        }
+        return { ok: false, code: 'invalid' };
       }
     },
+
+    playRegisteredSfx: (id, volume) => playBuffer(async () => registeredSfx.get(id) ?? null, volume),
 
     async playMusic(url: string, volume: number, loop: boolean): Promise<void> {
       if (disposed) return;
@@ -302,9 +360,22 @@ export function createDefaultGameAudioAdapter(): GameBridgeAudioAdapter {
         stop();
       }
       activeSfx.clear();
+      registeredSfx.clear();
       teardownMusic();
     },
   };
+}
+
+/** `RIFF....WAVE`, the only format a game may register. */
+function isWavFile(value: unknown): value is ArrayBuffer {
+  if (Object.prototype.toString.call(value) !== '[object ArrayBuffer]') return false;
+  const bytes = new Uint8Array(value as ArrayBuffer);
+  const tag = (at: number) => String.fromCharCode(...bytes.subarray(at, at + 4));
+  return bytes.byteLength > 44 && tag(0) === 'RIFF' && tag(8) === 'WAVE';
+}
+
+function isShortText(value: unknown, maxLength: number): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= maxLength;
 }
 
 interface MusicState {
@@ -324,8 +395,10 @@ export class VeyvoxGameBridge {
   private readonly apiAdapter: GameBridgeApiAdapter;
   private readonly audioAdapter: GameBridgeAudioAdapter;
   private readonly storage: Storage | null;
+  private readonly realtime: GameBridgeRealtime;
   private audio: GameBridgeAudioState;
   private focused: boolean;
+  private visible: boolean;
   private locale: string;
   private musicState: MusicState | null = null;
   private disposed = false;
@@ -343,17 +416,39 @@ export class VeyvoxGameBridge {
     this.storage = options.storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
     this.audio = { ...options.audio };
     this.focused = options.focused;
+    this.visible = options.visible;
     this.locale = options.locale;
+    this.realtime = options.createRealtime((message, transfer) => this.post(message, transfer));
 
     window.addEventListener('message', this.handleMessage);
   }
 
-  private post(message: VeyvoxGameBridgeHostMessage): void {
+  private post(message: VeyvoxGameBridgeHostMessage, transfer?: Transferable[]): void {
     if (this.disposed) return;
     const targetWindow = this.options.iframe.contentWindow;
     if (!targetWindow) return;
     // Opaque-origin sandbox="allow-scripts" iframes have origin "null", so '*' is required.
-    targetWindow.postMessage(message, '*');
+    if (transfer) targetWindow.postMessage(message, '*', transfer);
+    else targetWindow.postMessage(message, '*');
+  }
+
+  private features(): GameHostFeatures {
+    return {
+      ...(this.options.realtimeAllowed ? { realtime: 1 } : {}),
+      visibility: 1,
+      keyEvents: 1,
+      presentation: 1,
+      registeredSfx: 1,
+    };
+  }
+
+  private async registerSfx(id: unknown, wav: unknown): Promise<void> {
+    if (!isShortText(id, MAX_STORAGE_KEY_LENGTH)) return;
+    let result: SfxRegistration;
+    if (!isWavFile(wav)) result = { ok: false, code: 'invalid' };
+    else if (wav.byteLength > MAX_REGISTERED_SFX_BYTES) result = { ok: false, code: 'too_large' };
+    else result = await this.audioAdapter.registerSfx(id, wav);
+    this.post({ type: 'host:audio_sfx_registered', id, ...result });
   }
 
   private buildAssetUrl(assetPath: string): string {
@@ -440,6 +535,9 @@ export class VeyvoxGameBridge {
     const msg = event.data as VeyvoxGameBridgeClientMessage;
     switch (msg.type) {
       case 'game:ready':
+        // A page that starts over knows nothing of a channel its predecessor opened.
+        this.realtime.close();
+        this.options.onReady?.();
         this.post({
           type: 'host:init',
           protocolVersion: GAME_BRIDGE_PROTOCOL_VERSION,
@@ -453,8 +551,46 @@ export class VeyvoxGameBridge {
           reducedMotion: this.options.reducedMotion,
           audio: { ...this.audio },
           focused: this.focused,
-          capabilities: { ...this.options.capabilities },
+          visible: this.visible,
+          capabilities: { ...this.options.getCapabilities() },
+          features: this.features(),
         });
+        break;
+
+      case 'game:realtime_open':
+        if (isShortText(msg.requestId, MAX_STORAGE_KEY_LENGTH)) this.realtime.open(msg.requestId);
+        break;
+
+      case 'game:realtime_send':
+        this.realtime.send(msg);
+        break;
+
+      case 'game:realtime_close':
+        this.realtime.close();
+        break;
+
+      case 'game:key_event':
+        if (isShortText(msg.code, MAX_KEY_CODE_LENGTH) && typeof msg.down === 'boolean') {
+          this.options.onKeyEvent?.(msg.code, msg.down);
+        }
+        break;
+
+      case 'game:set_keys':
+        if (Array.isArray(msg.codes)) {
+          this.options.onKeys?.(msg.codes.slice(0, MAX_GAME_KEYS).filter((code) => isShortText(code, MAX_KEY_CODE_LENGTH)));
+        }
+        break;
+
+      case 'game:set_presentation':
+        this.options.onPresentation?.({
+          immersive: msg.immersive === true,
+          orientation: GAME_ORIENTATIONS.includes(msg.orientation) ? msg.orientation as GameOrientation : 'any',
+          keepAwake: msg.keepAwake === true,
+        });
+        break;
+
+      case 'game:audio_register_sfx':
+        void this.registerSfx(msg.id, msg.wavBytes);
         break;
 
       case 'game:api_request':
@@ -488,12 +624,14 @@ export class VeyvoxGameBridge {
       }
 
       case 'game:audio_play_sfx': {
-        if (!isValidGameAudioAssetPath(msg.assetPath)) return;
+        const registered = isShortText(msg.sfxId, MAX_STORAGE_KEY_LENGTH) ? msg.sfxId : null;
+        if (registered === null && !isValidGameAudioAssetPath(msg.assetPath)) return;
         if (this.audio.deafened || this.audio.sfxVolume <= 0) return;
         const requested = clampUnit(msg.volume, 1);
         const effective = Math.max(0, Math.min(2, requested * this.audio.sfxVolume));
         if (effective <= 0) return;
-        void this.audioAdapter.playSfx(this.buildAssetUrl(msg.assetPath), effective);
+        if (registered !== null) void this.audioAdapter.playRegisteredSfx(registered, effective);
+        else if (msg.assetPath !== undefined) void this.audioAdapter.playSfx(this.buildAssetUrl(msg.assetPath), effective);
         break;
       }
 
@@ -654,6 +792,16 @@ export class VeyvoxGameBridge {
     }
   }
 
+  updateVisibility(visible: boolean, reason: GameVisibilityReason): void {
+    this.visible = visible;
+    this.post({ type: 'host:visibility_changed', visible, reason });
+  }
+
+  /** What is in effect of the presentation the game asked for. */
+  updatePresentation(presentation: GamePresentation): void {
+    this.post({ type: 'host:presentation_changed', ...presentation });
+  }
+
   updateLocale(locale: string): void {
     this.locale = locale;
     this.post({
@@ -665,6 +813,7 @@ export class VeyvoxGameBridge {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.realtime.close();
     window.removeEventListener('message', this.handleMessage);
     this.audioAdapter.pauseMusic();
     this.audioAdapter.dispose();

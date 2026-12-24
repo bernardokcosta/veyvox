@@ -1,14 +1,23 @@
 import { useEffect, useRef } from 'react';
-import type { GameCapabilities } from '@veyvox/shared/src/games';
+import type { GameCapabilities, GameVisibilityReason } from '@veyvox/shared/src/games';
+import { getActiveRoom } from '../../hooks/useLiveKit';
 import i18n from '../../i18n';
 import { useAuthStore } from '../../stores/authStore';
 import { useGameStore } from '../../stores/gameStore';
+import { useKeybindStore } from '../../stores/keybindStore';
 import { useScreenShareSetupStore } from '../../stores/screenShareSetupStore';
 import { useSoundboardStore } from '../../stores/soundboardStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
+import { gameKeysNeedRelay, relayGameKey, releaseGameKeys } from '../../utils/gameKeys';
+import { keyCodeHash } from '../../utils/keyCode';
 import { getSfxVolume } from '../../utils/sfx';
+import { GameRealtimeChannel } from './GameRealtimeChannel';
 import { VeyvoxGameBridge } from './VeyvoxGameBridge';
+import { useGamePresentationStore } from './gamePresentation';
+
+/** How soon a held key is let go after the game loses the keyboard without the window noticing. */
+const KEY_OWNER_CHECK_MS = 200;
 
 export interface GameIframeHostProps {
   gameId: string;
@@ -17,6 +26,8 @@ export interface GameIframeHostProps {
   channelId: string;
   spaceId: string;
   capabilities?: GameCapabilities;
+  /** The room's version was approved for `realtime.data`. */
+  realtimeAllowed?: boolean;
   title?: string;
   className?: string;
   onLeaveRoom?: () => void;
@@ -28,6 +39,34 @@ function isUserDeafened(spaceId: string, userId: string): boolean {
   return voice.isDeafened || voice.spaceDeafenedUserIds.has(`${spaceId}:${userId}`);
 }
 
+/** Whether the game is on screen, and what took it off when it is not. */
+function computeVisibility(): GameVisibilityReason {
+  const game = useGameStore.getState();
+  const ui = useUIStore.getState();
+  if (document.visibilityState !== 'visible') return 'page_hidden';
+  if (!game.focused) return 'minimized';
+  if (game.presentedViews.size === 0) return 'navigated';
+  if (ui.isMobile && ui.mobileStack.at(-1)?.screen !== 'voice-full') return 'navigated';
+  return 'shown';
+}
+
+/** Something of Veyvox's own is in front of the game, or waiting for an answer. */
+function isCovered(): boolean {
+  const ui = useUIStore.getState();
+  return !!ui.activeModal
+    || useSoundboardStore.getState().open
+    || useScreenShareSetupStore.getState().isOpen
+    || !!useVoiceStore.getState().incomingCall
+    || ui.voiceChatOpen;
+}
+
+function isTyping(): boolean {
+  const element = document.activeElement;
+  return element instanceof HTMLInputElement
+    || element instanceof HTMLTextAreaElement
+    || (element instanceof HTMLElement && element.isContentEditable);
+}
+
 function computeEffectiveFocus(
   channelId: string,
   spaceId: string,
@@ -35,7 +74,6 @@ function computeEffectiveFocus(
   windowFocused: boolean,
 ): boolean {
   const game = useGameStore.getState();
-  const ui = useUIStore.getState();
   const voice = useVoiceStore.getState();
   const target = game.target;
   return (
@@ -45,26 +83,21 @@ function computeEffectiveFocus(
     target.spaceId === spaceId &&
     target.origin === window.location.origin &&
     game.connected &&
-    game.focused &&
-    game.presentedViews.size > 0 &&
+    computeVisibility() === 'shown' &&
     voice.isLiveKitConnected &&
     voice.voiceConnectionStatus === 'connected' &&
     voice.currentVoiceChannelId === channelId &&
     !isUserDeafened(spaceId, userId) &&
-    !ui.activeModal &&
-    !useSoundboardStore.getState().open &&
-    !useScreenShareSetupStore.getState().isOpen &&
-    !voice.incomingCall &&
-    (!ui.isMobile || ui.mobileStack.at(-1)?.screen === 'voice-full') &&
-    !ui.voiceChatOpen &&
-    document.visibilityState === 'visible' &&
+    !isCovered() &&
     windowFocused
   );
 }
 
 /**
- * Hosts a sandboxed game plugin iframe (`sandbox="allow-scripts"`) and wires
- * `VeyvoxGameBridge` to live Veyvox stores, focus/visibility rules, i18n, and AudioManager.
+ * Hosts a sandboxed game plugin iframe and wires `VeyvoxGameBridge` to live
+ * Veyvox stores, focus/visibility rules, the keyboard, the call's data channel,
+ * i18n, and AudioManager. The sandbox never gets `allow-same-origin`: the game
+ * is served from Veyvox's own origin and would reach the account.
  */
 export function GameIframeHost({
   gameId,
@@ -73,6 +106,7 @@ export function GameIframeHost({
   channelId,
   spaceId,
   capabilities,
+  realtimeAllowed = false,
   title,
   className,
   onLeaveRoom,
@@ -84,8 +118,10 @@ export function GameIframeHost({
   onLeaveRoomRef.current = onLeaveRoom;
   onMinimizeRef.current = onMinimize;
 
-  const capRanking = capabilities?.ranking;
-  const capBots = capabilities?.bots;
+  // The list of games can arrive after the game opened. Read when the game says
+  // it is ready: a new bridge would end the data channel of the running match.
+  const capabilitiesRef = useRef(capabilities);
+  capabilitiesRef.current = capabilities;
 
   useEffect(() => {
     const iframe = iframeRef.current;
@@ -102,6 +138,54 @@ export function GameIframeHost({
     let lastDeafened = isUserDeafened(spaceId, userId);
     let lastSfxVolume = getSfxVolume();
     let lastInvalidatedSeq = useGameStore.getState().invalidatedSeq;
+    let lastVisibility = computeVisibility();
+    let lastPlayable = false;
+    /** The game said which keys it uses, so it knows how to pass shortcuts on. */
+    let relaysKeys = false;
+    let warnedAboutKeys = false;
+    const heldKeys = new Set<string>();
+    let keyOwnerTimer: number | null = null;
+
+    const ownsKeyboard = () => document.activeElement === iframe && document.hasFocus();
+    const releaseKeys = () => {
+      if (keyOwnerTimer !== null) window.clearInterval(keyOwnerTimer);
+      keyOwnerTimer = null;
+      if (heldKeys.size === 0) return;
+      heldKeys.clear();
+      releaseGameKeys();
+    };
+    const releaseLostKeys = () => {
+      if (!ownsKeyboard()) releaseKeys();
+    };
+    const onKeyEvent = (code: string, down: boolean) => {
+      if (!down) {
+        heldKeys.delete(code);
+        relayGameKey(code, false);
+        if (heldKeys.size === 0) releaseKeys();
+        return;
+      }
+      if (!ownsKeyboard() || !gameKeysNeedRelay()) return;
+      heldKeys.add(code);
+      // Focus can leave the iframe for another part of the page without any event here.
+      keyOwnerTimer ??= window.setInterval(releaseLostKeys, KEY_OWNER_CHECK_MS);
+      relayGameKey(code, true);
+    };
+
+    const focusGame = () => {
+      if (!lastPlayable || !document.hasFocus() || isTyping()) return;
+      // A game that does not pass shortcuts on would take push-to-talk away.
+      if (gameKeysNeedRelay() && !relaysKeys) return;
+      iframe.focus({ preventScroll: true });
+    };
+    const onKeys = (codes: string[]) => {
+      relaysKeys = true;
+      focusGame();
+      const talk = useKeybindStore.getState().keybinds.find((keybind) => keybind.actionId === 'pushToTalk');
+      const used = new Set(codes.map(keyCodeHash));
+      if (warnedAboutKeys || !talk || talk.keys.length === 0 || !talk.keys.every((key) => used.has(key))) return;
+      warnedAboutKeys = true;
+      useUIStore.getState().addToast(i18n.t('voice:games.pushToTalkConflict', { key: talk.displayLabel }), 'info');
+    };
 
     const bridge = new VeyvoxGameBridge({
       iframe,
@@ -123,10 +207,31 @@ export function GameIframeHost({
         sfxVolume: lastSfxVolume,
       },
       focused: lastFocused,
-      capabilities: {
-        ...(capRanking !== undefined ? { ranking: capRanking } : {}),
-        ...(capBots !== undefined ? { bots: capBots } : {}),
+      visible: lastVisibility === 'shown',
+      realtimeAllowed,
+      createRealtime: (post) => new GameRealtimeChannel({
+        gameId,
+        roomId,
+        channelId,
+        selfId: userId,
+        permitted: realtimeAllowed,
+        getRoom: getActiveRoom,
+        post,
+      }),
+      onReady: () => {
+        relaysKeys = false;
+        releaseKeys();
+        useGamePresentationStore.getState().request(null);
+        focusGame();
       },
+      onKeys,
+      onKeyEvent,
+      onPresentation: (presentation) => {
+        useGamePresentationStore.getState().request(presentation);
+        // Answered also when nothing changes; what takes longer follows on its own.
+        window.setTimeout(() => bridge.updatePresentation(useGamePresentationStore.getState().applied), 0);
+      },
+      getCapabilities: () => capabilitiesRef.current ?? {},
       onLeaveRoom: () => {
         if (onLeaveRoomRef.current) onLeaveRoomRef.current();
         else {
@@ -146,6 +251,22 @@ export function GameIframeHost({
         lastFocused = nextFocused;
         bridge.updateFocus(nextFocused);
       }
+
+      const nextVisibility = computeVisibility();
+      if (nextVisibility !== lastVisibility) {
+        // From one hidden state to another the game has nothing to do.
+        const changed = (nextVisibility === 'shown') !== (lastVisibility === 'shown');
+        lastVisibility = nextVisibility;
+        if (changed) bridge.updateVisibility(nextVisibility === 'shown', nextVisibility);
+      }
+      const nextPlayable = nextVisibility === 'shown' && !isCovered() && windowFocused;
+      if (nextPlayable !== lastPlayable) {
+        lastPlayable = nextPlayable;
+        if (nextPlayable) focusGame();
+        // Off screen it must not go on receiving what the user types.
+        else if (nextVisibility !== 'shown' && document.activeElement === iframe) iframe.blur();
+      }
+      releaseLostKeys();
 
       const nextDeafened = isUserDeafened(spaceId, userId);
       const nextSfxVolume = getSfxVolume();
@@ -203,6 +324,9 @@ export function GameIframeHost({
     };
 
     const unsubscribers = [
+      useGamePresentationStore.subscribe((now, before) => {
+        if (now.applied !== before.applied) bridge.updatePresentation(now.applied);
+      }),
       useGameStore.subscribe(sync),
       useVoiceStore.subscribe(sync),
       useUIStore.subscribe(sync),
@@ -215,9 +339,12 @@ export function GameIframeHost({
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('visibilitychange', sync);
     i18n.on('languageChanged', onLanguageChanged);
+    sync();
 
     return () => {
       clearBlurCheck();
+      releaseKeys();
+      useGamePresentationStore.getState().request(null);
       unsubscribers.forEach((unsub) => unsub());
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
@@ -226,14 +353,15 @@ export function GameIframeHost({
       i18n.off('languageChanged', onLanguageChanged);
       bridge.dispose();
     };
-  }, [gameId, version, roomId, channelId, spaceId, capRanking, capBots]);
+  }, [gameId, version, roomId, channelId, spaceId, realtimeAllowed]);
 
   const src = `/api/games/${encodeURIComponent(gameId)}/v/${encodeURIComponent(version)}/assets/index.html?r=${encodeURIComponent(roomId)}`;
 
   return (
     <iframe
       ref={iframeRef}
-      sandbox="allow-scripts"
+      sandbox="allow-scripts allow-pointer-lock"
+      allow="fullscreen; gamepad; autoplay"
       src={src}
       title={title ?? gameId}
       className={className ?? 'w-full h-full border-0'}

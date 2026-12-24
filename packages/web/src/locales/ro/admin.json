@@ -501,7 +501,8 @@
       "voicePresence": "Să vadă cine este într-un canal vocal",
       "profilesRead": "Să citească numele și avatarele membrilor",
       "rankingRead": "Să citească clasamentul",
-      "rankingWrite": "Să înregistreze rezultate și să acorde XP"
+      "rankingWrite": "Să înregistreze rezultate și să acorde XP",
+      "realtimeData": "Schimba date direct cu ceilalți jucători din apel"
     },
     "pending": {
       "message": "Versiunea {{version}} cere mai mult acces:",

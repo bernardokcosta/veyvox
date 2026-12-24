@@ -472,7 +472,8 @@
       "voicePresence": "음성 채널에 누가 있는지 보기",
       "profilesRead": "멤버 이름과 아바타 읽기",
       "rankingRead": "순위 읽기",
-      "rankingWrite": "결과 기록 및 XP 지급"
+      "rankingWrite": "결과 기록 및 XP 지급",
+      "realtimeData": "통화 중인 다른 플레이어와 직접 데이터 주고받기"
     },
     "pending": {
       "message": "버전 {{version}}이(가) 추가 권한을 요청합니다:",

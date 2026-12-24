@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {
   GAME_BRIDGE_PROTOCOL_VERSION,
   GAME_ID_PATTERN,
-  GAME_PLUGIN_PERMISSIONS,
   gameManifestPermissions,
+  gameRoomFeatures,
   compareSemver,
   validateGameManifest,
 } from './games.ts';
@@ -53,11 +53,18 @@ describe('GAME_ID_PATTERN & protocol constants', () => {
 });
 
 describe('validateGameManifest', () => {
-  it('treats a manifest without permissions as asking for all, and an empty list as none', () => {
+  it('treats a manifest without permissions as asking for the first four, and an empty list as none', () => {
     const legacy = validateGameManifest(createValidManifest());
     assert.ok(legacy.ok);
     assert.equal('apiVersion' in legacy.manifest || 'permissions' in legacy.manifest, false);
-    assert.deepEqual(gameManifestPermissions(legacy.manifest), GAME_PLUGIN_PERMISSIONS);
+    assert.deepEqual(gameManifestPermissions(legacy.manifest), [
+      'voice.presence', 'profiles.read', 'ranking.read', 'ranking.write',
+    ]);
+    assert.deepEqual(gameRoomFeatures(gameManifestPermissions(legacy.manifest)), {});
+
+    const realtime = validateGameManifest({ ...createValidManifest(), permissions: ['realtime.data'] });
+    assert.ok(realtime.ok);
+    assert.deepEqual(gameRoomFeatures(gameManifestPermissions(realtime.manifest)), { realtime: 1 });
 
     const none = validateGameManifest({ ...createValidManifest(), apiVersion: 1, permissions: [] });
     assert.ok(none.ok);

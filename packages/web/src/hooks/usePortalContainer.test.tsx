@@ -35,4 +35,12 @@ describe('usePortalContainer', () => {
     act(() => setFullscreenElement(stage));
     expect(result.current).toBe(stage);
   });
+
+  it('stays on the body when an iframe or the whole page is in fullscreen', () => {
+    const { result } = renderHook(() => usePortalContainer());
+    act(() => setFullscreenElement(document.createElement('iframe')));
+    expect(result.current).toBe(document.body);
+    act(() => setFullscreenElement(document.documentElement));
+    expect(result.current).toBe(document.body);
+  });
 });

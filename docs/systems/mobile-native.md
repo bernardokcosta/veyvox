@@ -110,6 +110,7 @@ the phone's System WebView, which can be as old as Chromium 74 (the one Android
   | `media-denied { reason }` | shell to page | Why a capture request was refused: `busy`, `system_blocked`, `system_denied` or `server_declined` |
   | `system-theme { dark }` | shell to page | The device's theme, after `ready` and when it changes. The WebView does not report it reliably (Chromium 74 not at all) |
   | `theme { dark }` | page to shell | The theme on screen, for the system bars |
+  | `presentation { immersive, orientation, keepAwake }` | page to shell | The screen for a game: system bars hidden (a swipe shows them for a moment), `landscape` or `portrait` either way up or `any`, and a screen that stays on. Undone when the page goes away. The page sends it only when `ready` said `presentation: true` (from 1.18.4) |
   | `error { code }` | shell to page | `call_service_denied`: Android refused the call service |
 - Real-device autofill, blob-based saves and internal Android audio capture
   still need platform integration before claiming full parity.

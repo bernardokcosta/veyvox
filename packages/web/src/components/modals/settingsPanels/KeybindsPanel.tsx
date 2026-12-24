@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import { useKeybindStore, BINDABLE_ACTIONS, Keybind } from '../../../stores/keybindStore';
 import { isElectron, isElectronMac, getElectronAPI } from '../../../platform/platform';
 import { useKeybindPortalStatus } from '../../../hooks/useKeybindPortalStatus';
+import { keyCodeHash } from '../../../utils/keyCode';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -43,14 +44,6 @@ function keyDisplayName(t: SettingsT, code: string, key: string): string {
   return key.length === 1 ? key.toUpperCase() : key;
 }
 
-function codeToNumeric(code: string): number {
-  // djb2 hash — produces unique numeric IDs for all KeyboardEvent.code values
-  let hash = 5381;
-  for (let i = 0; i < code.length; i++) {
-    hash = ((hash << 5) + hash + code.charCodeAt(i)) | 0;
-  }
-  return hash >>> 0; // ensure unsigned
-}
 
 // ---------------------------------------------------------------------------
 // Keybind Row
@@ -247,7 +240,7 @@ export function KeybindsPanel() {
       }
 
       const display = keyDisplayName(t, e.code, e.key);
-      const numeric = codeToNumeric(e.code);
+      const numeric = keyCodeHash(e.code);
       pressedCodesRef.current.set(e.code, { numeric, display });
 
       const parts = Array.from(pressedCodesRef.current.values()).map((c) => c.display);

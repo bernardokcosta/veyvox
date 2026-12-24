@@ -33,7 +33,7 @@ GET    /spaces/:spaceId/games/:gameId/ranking    ?limit=25&offset=0 → GameRank
 ### Voice Channel Rooms (`authenticate` + human member + `VIEW_CHANNEL` + `CONNECT` + live voice socket in channel)
 ```
 GET    /channels/:channelId/games                          → { rooms: GameRoomSummary[] }  (no-store)
-POST   /channels/:channelId/games/:gameId/rooms            body → 201 { roomId, version, snapshot }  (5 creates/min/account, 8 KiB body)
+POST   /channels/:channelId/games/:gameId/rooms            body → 201 { roomId, version, snapshot, features }  (features: what the room's version may use, `{ realtime?: 1 }`; also on each listed room; 5 creates/min/account, 8 KiB body)
 GET    /channels/:channelId/games/:gameId/rooms/:roomId    → private snapshot (1000/min/account budget, no-store, routed to room's pinned version)
 POST   /channels/:channelId/games/:gameId/rooms/:roomId    body → command result (60 actions/min/account, 8 KiB body, routed to room's pinned version)
 ```

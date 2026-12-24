@@ -575,6 +575,8 @@ File: `MobileVoiceFullScreen.tsx`
 - Mute / deafen / camera badges, speaking-ring, "(you)" suffix, context-menu (right-click on desktop, long-press on iOS — Safari fires `contextmenu` on long-press), local-mute/volume sliders, watch/unwatch — all carry over.
 - The call header's video-only toggle uses the same persisted local preference as desktop. It affects only the grid and focused strip; the connected count and call controls are unchanged.
 
+**A game with the whole screen.** A game may ask for it ([games-platform.md](games-platform.md#45-screen)). `GameSession` then draws the game over this screen, with `GameImmersiveControls` on top (microphone, call controls, leave the room). The call controls button brings this screen back, and its header then has a button that returns the game to full screen. Leaving the screen, also with Back, ends it.
+
 **Auto-focus on screen-share (mobile-only).** When `MobileVoiceFullScreen` mounts (or while it's already mounted) and another participant's screen share appears, the screen sets `focusedParticipantId` to the first live `${identity}:stream` tile, unless a joined game is focused, so the user lands directly on the watchable stream. Two refs gate the behaviour:
 
 - `userTouchedFocusRef` — flips `true` the first time `focusedParticipantId` changes to anything other than the auto-focused key, or to `null` after auto-focus had been set. Once flipped it stays flipped for the screen lifetime; auto-focus bails out. This means a user who explicitly dismisses focus via the Grid button never has it forced back on, even if a new screen-share starts.

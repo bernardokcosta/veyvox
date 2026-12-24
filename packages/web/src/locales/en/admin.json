@@ -513,7 +513,8 @@
       "voicePresence": "See who is in a voice channel",
       "profilesRead": "Read member names and avatars",
       "rankingRead": "Read the ranking",
-      "rankingWrite": "Record results and award XP"
+      "rankingWrite": "Record results and award XP",
+      "realtimeData": "Exchange data directly with the other players in the call"
     },
     "pending": {
       "message": "Version {{version}} asks for more access:",

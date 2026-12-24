@@ -5,14 +5,17 @@ import {
   compareSemver,
   GAME_ID_PATTERN,
   GAME_PLUGIN_PERMISSIONS,
+  LEGACY_GAME_PLUGIN_PERMISSIONS,
   gameManifestPermissions,
+  gameRoomFeatures,
   validateGameManifest,
   type AvailableGameInfo,
+  type ChannelGameRoom,
   type GameCapabilities,
   type GameInstallPreview,
   type GameManifest,
   type GamePluginPermission,
-  type GameRoomSummary,
+  type GameRoomFeatures,
   type InstalledGameInfo,
   type PendingGameUpdate,
   type SpaceGameInfo,
@@ -179,10 +182,10 @@ function readPermissions(value: unknown): GamePluginPermission[] {
   return Array.isArray(value) ? GAME_PLUGIN_PERMISSIONS.filter((permission) => value.includes(permission)) : [];
 }
 
-/** Null marks a game installed before permissions existed: it had everything. */
+/** Null marks a game installed before permissions existed: it had everything there was then. */
 function approvedPermissions(row: InstalledGameRow): GamePluginPermission[] {
   return row.approvedPermissionsJson === null
-    ? [...GAME_PLUGIN_PERMISSIONS]
+    ? [...LEGACY_GAME_PLUGIN_PERMISSIONS]
     : readPermissions(parseJson(row.approvedPermissionsJson));
 }
 
@@ -898,7 +901,7 @@ export class GamePluginManager {
     userId: string,
     body: unknown,
     query: Record<string, string>,
-  ): Promise<{ roomId: string; version: string; result: unknown }> {
+  ): Promise<{ roomId: string; version: string; features: GameRoomFeatures; result: unknown }> {
     const runtime = this.games.get(gameId);
     if (!runtime) {
       throw new GamePluginError('game_not_found', `Game "${gameId}" is not loaded`, 404);
@@ -931,7 +934,7 @@ export class GamePluginManager {
         roomId,
         version: active.version,
       });
-      return { roomId, version: active.version, result };
+      return { roomId, version: active.version, features: gameRoomFeatures(active.permissions), result };
     });
   }
 
@@ -965,14 +968,16 @@ export class GamePluginManager {
     return game ? { gameId, roomId, name: game.name } : null;
   }
 
-  async listChannelRooms(channelId: string): Promise<GameRoomSummary[]> {
-    const pending: Promise<GameRoomSummary[]>[] = [];
+  async listChannelRooms(channelId: string): Promise<ChannelGameRoom[]> {
+    const pending: Promise<ChannelGameRoom[]>[] = [];
     for (const runtime of this.games.values()) {
       for (const version of runtime.versions.values()) {
         // A version that is not running has no rooms.
         if (!version.runner) continue;
+        // A room keeps the permissions of the version it was created on.
+        const features = gameRoomFeatures(version.permissions);
         pending.push(
-          version.runner.listRooms(channelId).catch((err: unknown) => {
+          version.runner.listRooms(channelId).then((rooms) => rooms.map((room) => ({ ...room, features })), (err: unknown) => {
             this.log.error(`Plugin listRooms failed for "${runtime.gameId}" v${version.version}`, {
               gameId: runtime.gameId,
               version: version.version,
@@ -1546,7 +1551,7 @@ export class GamePluginManager {
       version,
       dir,
       entries,
-      manifest ? gameManifestPermissions(manifest) : [...GAME_PLUGIN_PERMISSIONS],
+      manifest ? gameManifestPermissions(manifest) : [...LEGACY_GAME_PLUGIN_PERMISSIONS],
     );
   }
 

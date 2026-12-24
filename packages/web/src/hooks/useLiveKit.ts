@@ -13,6 +13,7 @@ import {
   RemoteAudioTrack,
   ConnectionState,
   ConnectionQuality,
+  DataPacket_Kind,
   LocalAudioTrack,
   LocalTrackPublication,
   DisconnectReason,
@@ -32,6 +33,7 @@ import { isVoiceFlagIn } from '../utils/permissionMute';
 import { consumeIntentionalCameraOff, markIntentionalCameraOff } from '../utils/voiceActions';
 import { republishMicrophone, silenceWhileReconnecting } from '../utils/micPublish';
 import { parseIdentity } from '../utils/liveKitIdentity';
+import { dispatchGameData, isGameTopic } from '../utils/gameDataBus';
 import { applyReceivePolicy, subscribeIfWanted } from '../utils/receivePolicy';
 import { cancelVoiceAutoRejoin, startVoiceAutoRejoin } from '../utils/voiceAutoRejoin';
 import { AudioManager } from '../audio/AudioManager';
@@ -1005,9 +1007,13 @@ export function useLiveKit() {
           endRemoteStream(participant.identity);
         }
         updateParticipants();
-        // Clean up stale WS-based voice status for the departed participant
-        const { userId } = parseIdentity(participant.identity);
-        useVoiceStore.getState().clearVoiceUserStatus(userId);
+        // Clean up stale WS-based voice status for the departed participant.
+        // Not in our own full reconnect: they did not leave, so the server has
+        // no reason to send their status again.
+        if (newRoom.state === ConnectionState.Connected) {
+          const { userId } = parseIdentity(participant.identity);
+          useVoiceStore.getState().clearVoiceUserStatus(userId);
+        }
       });
       newRoom.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
         // LiveKit auto-attaches a hidden <audio> element for subscribed audio tracks.
@@ -1158,8 +1164,18 @@ export function useLiveKit() {
         }
         updateParticipants();
       });
-      newRoom.on(RoomEvent.DataReceived, (payload: Uint8Array, participant?: RemoteParticipant) => {
-        if (isCurrent()) handleDataReceived(newRoom, payload, participant, republish, resume);
+      newRoom.on(RoomEvent.DataReceived, (payload: Uint8Array, participant?: RemoteParticipant, kind?: DataPacket_Kind, topic?: string) => {
+        if (!isCurrent()) return;
+        if (isGameTopic(topic)) {
+          // A game's bytes are never read as a voice signal, with or without a game open.
+          if (participant) {
+            dispatchGameData({
+              topic, payload, identity: participant.identity, reliable: kind === DataPacket_Kind.RELIABLE,
+            });
+          }
+          return;
+        }
+        handleDataReceived(newRoom, payload, participant, republish, resume);
       });
       newRoom.on(RoomEvent.ConnectionQualityChanged, (quality: ConnectionQuality, participant: Participant) => {
         const normalizedQuality = toVoiceConnectionQuality(quality);
