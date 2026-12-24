@@ -11,6 +11,8 @@
       "description": "فعّل بحث GIF عبر Klipy. احصل على مفتاح API مجاني من بوابة مطوري Klipy.",
       "placeholderSaved": "حُفظ المفتاح — أدخل مفتاحًا جديدًا للاستبدال",
       "placeholderKey": "مفتاح API لـ Klipy",
+      "giphyDescription": "فعّل بحث GIF عبر GIPHY. أنشئ مفتاح API من لوحة مطوري GIPHY. تنتقل عمليات البحث مباشرة من جهاز كل عضو إلى GIPHY، لذا يمكن للأعضاء المسجلين رؤية هذا المفتاح.",
+      "giphyPlaceholderKey": "مفتاح API لـ GIPHY",
       "enabled": "مفعّل",
       "notConfigured": "غير معد",
       "clearKey": "مسح المفتاح"

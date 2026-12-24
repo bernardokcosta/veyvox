@@ -4,9 +4,43 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { useUIStore } from '../../../stores/uiStore';
 import { describeError } from '../../../i18n/errors';
 import { invalidateHomeInstanceInfo } from '../../../hooks/useHomeInstanceInfo';
-import type { InstanceAdminSettings } from '@veyvox/shared';
+import { GIF_PROVIDER_NAMES } from '../../../utils/gifProviders';
+import type { GifProvider, InstanceAdminSettings } from '@veyvox/shared';
 
 const INSTANCE_NAME_MAX_LENGTH = 32;
+
+interface GifKeyFieldProps {
+  provider: GifProvider;
+  description: string;
+  placeholder: string;
+  saved: boolean;
+  /** The key being typed, or null while the saved one is untouched. */
+  draft: string | null;
+  onDraftChange: (draft: string) => void;
+}
+
+function GifKeyField({ provider, description, placeholder, saved, draft, onDraftChange }: GifKeyFieldProps) {
+  const { t } = useTranslation(['admin']);
+  return (
+    <div className="rounded-lg bg-tint/[0.02] p-3.5 space-y-2">
+      <div className="text-sm font-medium text-txt-primary">{GIF_PROVIDER_NAMES[provider]}</div>
+      <p className="text-xs text-txt-tertiary">{description}</p>
+      <input type="password" value={draft ?? ''} onChange={e => onDraftChange(e.target.value)}
+        placeholder={saved ? t('admin:general.gif.placeholderSaved') : placeholder} aria-label={placeholder}
+        className="input-standard w-full" autoComplete="off" />
+      <div className="flex items-center gap-2">
+        <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded ${saved ? 'bg-status-online/15 text-status-online' : 'bg-tint/5 text-txt-tertiary'}`}>
+          {saved ? t('admin:general.gif.enabled') : t('admin:general.gif.notConfigured')}
+        </span>
+        {saved && draft === null && (
+          <button type="button" onClick={() => onDraftChange('')} className="text-[11px] text-txt-tertiary hover:text-txt-danger transition-colors">
+            {t('admin:general.gif.clearKey')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function GeneralPanel() {
   const { t } = useTranslation(['admin', 'common']);
@@ -16,8 +50,10 @@ export function GeneralPanel() {
   const [name, setName] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const [gifKeyDirty, setGifKeyDirty] = useState(false);
-  const [gifKeyDraft, setGifKeyDraft] = useState('');
+  const [klipyKey, setKlipyKey] = useState<string | null>(null);
+  const [giphyKey, setGiphyKey] = useState<string | null>(null);
+  const keysDirty = klipyKey !== null || giphyKey !== null;
+  const discardKeys = () => { setKlipyKey(null); setGiphyKey(null); };
   const seededName = useRef<string | null>(null);
 
   useEffect(() => {
@@ -25,32 +61,33 @@ export function GeneralPanel() {
     const next = instanceSettings.instanceName;
     if (name === next) { seededName.current = next; return; }
     // An external refresh must not overwrite the name or key being edited.
-    if (gifKeyDirty || (name !== null && name !== seededName.current)) return;
+    if (keysDirty || (name !== null && name !== seededName.current)) return;
     seededName.current = next;
-    setName(next); setGifKeyDraft(''); setGifKeyDirty(false);
+    setName(next);
     // Read the draft only when settings change, not on every keystroke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instanceSettings]);
 
   if (name === null || !instanceSettings) return <div className="text-sm text-txt-tertiary">{t('common:states.loadingSettings')}</div>;
-  const hasChanges = gifKeyDirty || name !== instanceSettings.instanceName;
+  const hasChanges = keysDirty || name !== instanceSettings.instanceName;
   const handleSave = async () => {
     setSaving(true); setSaveError('');
     try {
       const payload: Partial<InstanceAdminSettings> = { instanceName: name };
-      if (gifKeyDirty) payload.gifApiKey = gifKeyDraft;
+      if (klipyKey !== null) payload.gifApiKey = klipyKey;
+      if (giphyKey !== null) payload.giphyApiKey = giphyKey;
       await updateInstanceSettings(payload);
       invalidateHomeInstanceInfo();
       const saved = useSettingsStore.getState().instanceSettings;
       if (saved) { seededName.current = saved.instanceName; setName(saved.instanceName); }
-      setGifKeyDirty(false); setGifKeyDraft('');
+      discardKeys();
       addToast(t('common:states.settingsSaved'), 'success', 2000);
     } catch (err) { setSaveError(describeError(err)); }
     finally { setSaving(false); }
   };
   const handleReset = () => {
     seededName.current = instanceSettings.instanceName;
-    setName(instanceSettings.instanceName); setGifKeyDirty(false); setGifKeyDraft(''); setSaveError('');
+    setName(instanceSettings.instanceName); discardKeys(); setSaveError('');
   };
 
   return (
@@ -69,22 +106,11 @@ export function GeneralPanel() {
       </div>
       <div>
         <div className="text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5">{t('admin:general.gif.label')}</div>
-        <p className="text-xs text-txt-tertiary mb-2">{t('admin:general.gif.description')}</p>
-        <div className="rounded-lg bg-tint/[0.02] p-3.5 space-y-2">
-          <input type="password" value={gifKeyDirty ? gifKeyDraft : ''}
-            onChange={e => { setGifKeyDraft(e.target.value); setGifKeyDirty(true); }}
-            placeholder={instanceSettings.gifEnabled ? t('admin:general.gif.placeholderSaved') : t('admin:general.gif.placeholderKey')}
-            className="input-standard w-full" autoComplete="off" />
-          <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded ${instanceSettings.gifEnabled ? 'bg-status-online/15 text-status-online' : 'bg-tint/5 text-txt-tertiary'}`}>
-              {instanceSettings.gifEnabled ? t('admin:general.gif.enabled') : t('admin:general.gif.notConfigured')}
-            </span>
-            {instanceSettings.gifEnabled && !gifKeyDirty && (
-              <button onClick={() => { setGifKeyDraft(''); setGifKeyDirty(true); }} className="text-[11px] text-txt-tertiary hover:text-txt-danger transition-colors">
-                {t('admin:general.gif.clearKey')}
-              </button>
-            )}
-          </div>
+        <div className="space-y-2">
+          <GifKeyField provider="klipy" description={t('admin:general.gif.description')} placeholder={t('admin:general.gif.placeholderKey')}
+            saved={!!instanceSettings.gifEnabled} draft={klipyKey} onDraftChange={setKlipyKey} />
+          <GifKeyField provider="giphy" description={t('admin:general.gif.giphyDescription')} placeholder={t('admin:general.gif.giphyPlaceholderKey')}
+            saved={!!instanceSettings.giphyEnabled} draft={giphyKey} onDraftChange={setGiphyKey} />
         </div>
       </div>
       {saveError && <div className="p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm">{saveError}</div>}

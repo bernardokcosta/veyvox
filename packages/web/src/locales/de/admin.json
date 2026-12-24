@@ -11,6 +11,8 @@
       "description": "Aktiviere die GIF-Suche über Klipy. Einen kostenlosen API-Schlüssel gibt es im Klipy-Entwicklerportal.",
       "placeholderSaved": "Schlüssel gespeichert – neuen Schlüssel eingeben, um ihn zu ersetzen",
       "placeholderKey": "Klipy-API-Schlüssel",
+      "giphyDescription": "Aktiviere die GIF-Suche über GIPHY. Einen API-Schlüssel erstellst du im GIPHY-Entwickler-Dashboard. Suchanfragen gehen direkt vom Gerät jedes Mitglieds an GIPHY, daher können angemeldete Mitglieder diesen Schlüssel sehen.",
+      "giphyPlaceholderKey": "GIPHY-API-Schlüssel",
       "enabled": "Aktiviert",
       "notConfigured": "Nicht eingerichtet",
       "clearKey": "Schlüssel entfernen"

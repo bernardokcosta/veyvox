@@ -1,0 +1,1 @@
+ALTER TABLE `instance_settings` ADD `giphy_api_key` text;

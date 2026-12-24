@@ -151,6 +151,9 @@
     "searchPlaceholder": "GIF's zoeken",
     "noResults": "Geen GIF's gevonden",
     "noTrending": "Geen trending GIF's",
+    "loadFailed": "GIF's laden is mislukt. Probeer het later opnieuw.",
+    "provider": "GIF-bron",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Mogelijk gemaakt door Klipy"
   },
   "preview": {

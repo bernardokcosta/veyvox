@@ -148,6 +148,9 @@
     "searchPlaceholder": "搜索 GIF",
     "noResults": "未找到 GIF",
     "noTrending": "暂无热门 GIF",
+    "loadFailed": "无法加载 GIF，请稍后再试。",
+    "provider": "GIF 来源",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "由 Klipy 提供支持"
   },
   "preview": {

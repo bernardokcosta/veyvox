@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { sendError } from '../utils/httpErrors.js';
-import type { GifResult } from '@veyvox/shared';
+import type { GifAvailability, GifResult } from '@veyvox/shared';
 
 interface KlipyGifFile {
   url: string;
@@ -65,20 +65,23 @@ function mapKlipyResults(gifs: KlipyGif[]): GifResult[] {
     .filter((r): r is GifResult => r !== null);
 }
 
-function getGifApiKey(): string | null {
+function getGifKeys(): { klipy: string | null; giphy: string | null } {
   const db = getDb();
   const row = db.select().from(schema.instanceSettings).where(eq(schema.instanceSettings.id, 1)).get();
-  return row?.gifApiKey ?? null;
+  return { klipy: row?.gifApiKey || null, giphy: row?.giphyApiKey || null };
 }
 
 export async function gifRoutes(app: FastifyInstance): Promise<void> {
-  // GET /api/gif/enabled — any authenticated user, returns whether GIF search is available
+  // GET /api/gif/enabled — any authenticated user, returns which GIF searches are available.
+  // GIPHY forbids proxying its API and requires calls from the client, so its key
+  // is handed to members here. The Klipy key never leaves the server.
   app.get('/api/gif/enabled', { preHandler: authenticate }, async (_request, reply) => {
-    const key = getGifApiKey();
-    return reply.code(200).send({ enabled: !!key });
+    const { klipy, giphy } = getGifKeys();
+    const availability: GifAvailability = { enabled: !!(klipy || giphy), klipy: !!klipy, giphyApiKey: giphy };
+    return reply.header('Cache-Control', 'no-store').code(200).send(availability);
   });
 
-  // GET /api/gif/trending
+  // GET /api/gif/trending (Klipy)
   app.get<{ Querystring: { limit?: string; pos?: string } }>('/api/gif/trending', {
     preHandler: authenticate,
     config: {
@@ -89,7 +92,7 @@ export async function gifRoutes(app: FastifyInstance): Promise<void> {
       },
     },
   }, async (request, reply) => {
-    const key = getGifApiKey();
+    const key = getGifKeys().klipy;
     if (!key) {
       return reply.code(200).send({ results: [], next: '' });
     }
@@ -126,7 +129,7 @@ export async function gifRoutes(app: FastifyInstance): Promise<void> {
     }
   });
 
-  // GET /api/gif/search
+  // GET /api/gif/search (Klipy)
   app.get<{ Querystring: { q?: string; limit?: string; pos?: string } }>('/api/gif/search', {
     preHandler: authenticate,
     config: {
@@ -136,7 +139,7 @@ export async function gifRoutes(app: FastifyInstance): Promise<void> {
       },
     },
   }, async (request, reply) => {
-    const key = getGifApiKey();
+    const key = getGifKeys().klipy;
     if (!key) {
       return reply.code(200).send({ results: [], next: '' });
     }

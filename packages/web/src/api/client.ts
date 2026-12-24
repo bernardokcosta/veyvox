@@ -77,7 +77,8 @@ import type {
   SpaceLayoutItem,
   SpaceFolder,
   InvitePreview,
-  GifResult,
+  GifAvailability,
+  GifPage,
   InviteLinkSummary,
   InviteRedemption,
   CreateInviteRequest,
@@ -403,9 +404,9 @@ export class VeyvoxApiClient {
   };
 
   readonly gif: {
-    trending: (limit?: number, pos?: string) => Promise<{ results: GifResult[]; next: string }>;
-    search: (q: string, limit?: number, pos?: string) => Promise<{ results: GifResult[]; next: string }>;
-    enabled: () => Promise<{ enabled: boolean }>;
+    trending: (limit?: number, pos?: string) => Promise<GifPage>;
+    search: (q: string, limit?: number, pos?: string) => Promise<GifPage>;
+    enabled: () => Promise<GifAvailability>;
   };
 
   readonly commands: {
@@ -1103,16 +1104,16 @@ export class VeyvoxApiClient {
         const params = new URLSearchParams();
         params.set('limit', String(limit));
         if (pos) params.set('pos', pos);
-        return request<{ results: GifResult[]; next: string }>('GET', `/gif/trending?${params}`);
+        return request<GifPage>('GET', `/gif/trending?${params}`);
       },
       search: (q: string, limit = 30, pos?: string) => {
         const params = new URLSearchParams();
         params.set('q', q);
         params.set('limit', String(limit));
         if (pos) params.set('pos', pos);
-        return request<{ results: GifResult[]; next: string }>('GET', `/gif/search?${params}`);
+        return request<GifPage>('GET', `/gif/search?${params}`);
       },
-      enabled: () => request<{ enabled: boolean }>('GET', '/gif/enabled'),
+      enabled: () => request<GifAvailability>('GET', '/gif/enabled'),
     };
 
     this.commands = {

@@ -151,6 +151,9 @@
     "searchPlaceholder": "GIF खोजें",
     "noResults": "कोई GIF नहीं",
     "noTrending": "कोई ट्रेंडिंग GIF नहीं",
+    "loadFailed": "GIF लोड नहीं हो सके। बाद में फिर कोशिश करें।",
+    "provider": "GIF स्रोत",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Klipy द्वारा संचालित"
   },
   "preview": {

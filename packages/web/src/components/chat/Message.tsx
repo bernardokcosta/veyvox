@@ -196,7 +196,7 @@ function formatHoverTime(timestamp: number): string {
   return formatters.formatTime(timestamp);
 }
 
-const GIF_URL_REGEX = /^https:\/\/(?:media\.tenor\.com|static\.klipy\.com)\/.+$/;
+const GIF_URL_REGEX = /^https:\/\/(?:(?:media\.tenor\.com|static\.klipy\.com)\/.+|(?:media\d*|i)\.giphy\.com\/\S+\.(?:gif|webp)(?:\?\S*)?)$/;
 
 function isGifOnlyMessage(content: string | null): boolean {
   if (!content) return false;

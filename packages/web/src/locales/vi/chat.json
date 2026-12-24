@@ -151,6 +151,9 @@
     "searchPlaceholder": "Tìm GIF",
     "noResults": "Không tìm thấy GIF",
     "noTrending": "Không có GIF thịnh hành",
+    "loadFailed": "Không tải được GIF. Hãy thử lại sau.",
+    "provider": "Nguồn GIF",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Cung cấp bởi Klipy"
   },
   "preview": {

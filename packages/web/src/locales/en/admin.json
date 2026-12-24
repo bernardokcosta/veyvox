@@ -11,6 +11,8 @@
       "description": "Enable GIF search powered by Klipy. Get a free API key from the Klipy developer portal.",
       "placeholderSaved": "Key saved — enter new key to replace",
       "placeholderKey": "Klipy API key",
+      "giphyDescription": "Enable GIF search powered by GIPHY. Create an API key in the GIPHY developer dashboard. Searches go straight from each member's device to GIPHY, so signed-in members can see this key.",
+      "giphyPlaceholderKey": "GIPHY API key",
       "enabled": "Enabled",
       "notConfigured": "Not configured",
       "clearKey": "Clear key"

@@ -157,6 +157,9 @@
     "searchPlaceholder": "Пошук GIF",
     "noResults": "GIF не знайдено",
     "noTrending": "Немає популярних GIF",
+    "loadFailed": "Не вдалося завантажити GIF. Спробуйте пізніше.",
+    "provider": "Джерело GIF",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Працює на Klipy"
   },
   "preview": {

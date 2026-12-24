@@ -721,6 +721,7 @@ The user INSERT, `usedCount` increment, and redemption row INSERT all run in a s
 | registrationOpen | integer | | Local-anonymous-signup gate. null = use env (`config.registrationOpen`); 0/1 = explicit admin override. |
 | spaceCreationOpen | integer NOT NULL | 1 | Whether non-admin users can create new spaces on this instance (`POST /api/spaces`). Instance admins (`users.is_admin = 1`) are exempt. Migration `0046_windy_sphinx`. |
 | gifApiKey | text | | Klipy API key |
+| giphyApiKey | text | | GIPHY API key, sent to signed-in members. Migration `0067_milky_donald_blake` |
 | bitrateMatrixOverrides | text | | JSON sparse overrides |
 | allowCustomBitrate | integer NOT NULL | 1 | |
 | maxUploadSizeBytes | integer | | null = use env |

@@ -11,6 +11,8 @@
       "description": "Activa la búsqueda de GIF con Klipy. Consigue una clave de API gratuita en su portal para desarrolladores.",
       "placeholderSaved": "Clave guardada. Introduce otra para sustituirla",
       "placeholderKey": "Clave de API de Klipy",
+      "giphyDescription": "Activa la búsqueda de GIF con GIPHY. Crea una clave de API en su panel para desarrolladores. Las búsquedas van directamente del dispositivo de cada miembro a GIPHY, así que los miembros con sesión iniciada pueden ver esta clave.",
+      "giphyPlaceholderKey": "Clave de API de GIPHY",
       "enabled": "Activada",
       "notConfigured": "Sin configurar",
       "clearKey": "Borrar clave"

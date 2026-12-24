@@ -157,6 +157,9 @@
     "searchPlaceholder": "Szukaj GIF-ów",
     "noResults": "Nie znaleziono GIF-ów",
     "noTrending": "Brak popularnych GIF-ów",
+    "loadFailed": "Nie udało się wczytać GIF-ów. Spróbuj później.",
+    "provider": "Źródło GIF-ów",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Obsługiwane przez Klipy"
   },
   "preview": {

@@ -52,6 +52,12 @@ describe('GeneralPanel after hub retirement', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(update).toHaveBeenCalledWith({ instanceName: 'Workbench', gifApiKey: 'fixture-key' });
   });
+  it('sends the GIPHY key alone when only it was edited', async () => {
+    const update = seed(); renderPanel();
+    await userEvent.type(screen.getByLabelText('GIPHY API key'), 'giphy-fixture');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(update).toHaveBeenCalledWith({ instanceName: 'Workbench', giphyApiKey: 'giphy-fixture' });
+  });
   it('has no Support card switch or section', () => {
     seed(); renderPanel();
     expect(screen.queryByRole('switch', { name: 'Show the Support card' })).toBeNull();

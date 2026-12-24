@@ -11,6 +11,8 @@
       "description": "Aktifkan pencarian GIF yang didukung Klipy. Dapatkan kunci API gratis dari portal pengembang Klipy.",
       "placeholderSaved": "Kunci tersimpan — masukkan kunci baru untuk mengganti",
       "placeholderKey": "Kunci API Klipy",
+      "giphyDescription": "Aktifkan pencarian GIF yang didukung GIPHY. Buat kunci API di dasbor pengembang GIPHY. Pencarian dikirim langsung dari perangkat setiap anggota ke GIPHY, jadi anggota yang sudah masuk bisa melihat kunci ini.",
+      "giphyPlaceholderKey": "Kunci API GIPHY",
       "enabled": "Diaktifkan",
       "notConfigured": "Tidak dikonfigurasi",
       "clearKey": "Hapus kunci"

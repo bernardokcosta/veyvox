@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { CameraStreamingLimits, InstanceStreamingLimits, InstanceAdminSettings, InstanceUpdateStatus } from '@veyvox/shared';
+import type { CameraStreamingLimits, GifProvider, InstanceStreamingLimits, InstanceAdminSettings, InstanceUpdateStatus } from '@veyvox/shared';
 import { api } from '../api/client';
 import { describeError } from '../i18n/errors';
 import { EMPTY_ACK, readUpdateAck, writeUpdateAck, pendingUpdateVersion, type UpdateAck } from '../utils/updateAck';
@@ -11,6 +11,10 @@ interface SettingsState {
   instanceSettings: InstanceAdminSettings | null;
   isAdmin: boolean;
   gifEnabled: boolean;
+  /** The GIF searches this server offers, in the order the picker shows them. */
+  gifProviders: GifProvider[];
+  /** GIPHY is called from the client, so the picker needs its key. */
+  giphyApiKey: string | null;
   fetchStreamingLimits: () => Promise<void>;
   updateStreamingLimits: (limits: Partial<InstanceStreamingLimits>) => Promise<void>;
   fetchInstanceSettings: () => Promise<void>;
@@ -81,11 +85,13 @@ let updateStatusTimer: ReturnType<typeof setTimeout> | null = null;
 let updateStatusInFlight: Promise<void> | null = null;
 let sessionGeneration = 0;
 
-export const useSettingsStore = create<SettingsState>((set) => ({
+export const useSettingsStore = create<SettingsState>((set, get) => ({
   streamingLimits: null,
   instanceSettings: null,
   isAdmin: false,
   gifEnabled: false,
+  gifProviders: [],
+  giphyApiKey: null,
 
   fetchStreamingLimits: async () => {
     try {
@@ -116,14 +122,18 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     const updated = await api.settings.updateInstance(data);
     set({ instanceSettings: updated });
     invalidateHomeInstanceInfo();
+    if (data.gifApiKey !== undefined || data.giphyApiKey !== undefined) void get().fetchGifEnabled();
   },
 
   fetchGifEnabled: async () => {
     try {
-      const { enabled } = await api.gif.enabled();
-      set({ gifEnabled: enabled });
+      const { klipy, giphyApiKey } = await api.gif.enabled();
+      const gifProviders: GifProvider[] = [];
+      if (klipy) gifProviders.push('klipy');
+      if (giphyApiKey) gifProviders.push('giphy');
+      set({ gifEnabled: gifProviders.length > 0, gifProviders, giphyApiKey });
     } catch {
-      set({ gifEnabled: false });
+      set({ gifEnabled: false, gifProviders: [], giphyApiKey: null });
     }
   },
 

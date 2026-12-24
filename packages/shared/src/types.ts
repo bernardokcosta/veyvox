@@ -1097,6 +1097,25 @@ export interface UpdateFriendRequest {
 
 // ─── GIF Types ──────────────────────────────────────────────────────────────
 
+export type GifProvider = 'klipy' | 'giphy';
+
+/**
+ * Which GIF searches a server offers. Klipy goes through the server, so its key
+ * stays there. GIPHY only accepts calls made from the client, so members get its key.
+ */
+export interface GifAvailability {
+  /** True when at least one provider is configured. */
+  enabled: boolean;
+  klipy: boolean;
+  giphyApiKey: string | null;
+}
+
+export interface GifPage {
+  results: GifResult[];
+  /** Cursor for the next page, empty when there is none. */
+  next: string;
+}
+
 export interface GifResult {
   id: string;
   title: string;
@@ -1112,8 +1131,14 @@ export interface InstanceAdminSettings {
   instanceName: string;
   registrationOpen: boolean;
   spaceCreationOpen: boolean;
+  /** Klipy key, masked on read. */
   gifApiKey?: string;
+  /** Whether a Klipy key is saved. */
   gifEnabled?: boolean;
+  /** GIPHY key, masked on read. */
+  giphyApiKey?: string;
+  /** Whether a GIPHY key is saved. */
+  giphyEnabled?: boolean;
   maxUploadSizeMb: number;
   maxStickerSizeMb: number;
   diskCleanupEnabled: boolean;

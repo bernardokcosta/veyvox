@@ -75,6 +75,25 @@ describe('spaceCreationOpen settings and broadcast', () => {
   });
 });
 
+describe('GIF provider keys', () => {
+  const patch = (payload: Record<string, unknown>) => app.inject({ method: 'PATCH', url: '/api/settings/instance', payload });
+  it.each([
+    ['gifApiKey', 'gifEnabled', 'giphyApiKey'],
+    ['giphyApiKey', 'giphyEnabled', 'gifApiKey'],
+  ] as const)('saves, masks, keeps and clears %s without touching the other key', async (field, flag, other) => {
+    setSettings({ [other]: 'other-key-9999' });
+    const saved = await patch({ [field]: '  secret-key-1234 ' });
+    expect(saved.json()).toMatchObject({ [field]: '****1234', [flag]: true });
+    expect(saved.body).not.toContain('secret-key');
+    expect(readSettings()?.[field]).toBe('secret-key-1234');
+    await patch({ [field]: '****1234' });
+    expect(readSettings()?.[field]).toBe('secret-key-1234');
+    const cleared = await patch({ [field]: '' });
+    expect(cleared.json()).toMatchObject({ [flag]: false });
+    expect(readSettings()).toMatchObject({ [field]: null, [other]: 'other-key-9999' });
+  });
+});
+
 describe('retained settings error contracts', () => {
   it.each([
     ['streaming', { maxBitrateKbps: 10 }, 'streaming_max_bitrate_out_of_range', { min: 500, max: 1000000 }],

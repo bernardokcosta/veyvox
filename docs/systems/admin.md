@@ -74,8 +74,10 @@ Settings are split into two API surfaces:
 | instanceName | string | instanceName | 1-32 chars, trimmed | A new database starts with `'Veyvox'` |
 | registrationOpen | boolean | registrationOpen | coerced to boolean | Local-account registration. DB null = use env `REGISTRATION_OPEN` (default true) |
 | spaceCreationOpen | boolean | spaceCreationOpen | boolean | Whether non-admin users can create new spaces on this instance. NOT NULL DEFAULT 1. Instance admins (`isAdmin = 1`) are exempt |
-| gifApiKey | string? | gifApiKey | string or empty to clear | Returned masked as `****{last4}` for security |
-| gifEnabled | boolean? | (derived) | -- | Read-only; true when gifApiKey is non-null |
+| gifApiKey | string? | gifApiKey | string or empty to clear | Klipy key. Returned masked as `****{last4}` for security |
+| gifEnabled | boolean? | (derived) | -- | Read-only; true when gifApiKey is set |
+| giphyApiKey | string? | giphyApiKey | string or empty to clear | GIPHY key. Masked here, but members receive it through `GET /gif/enabled` (see [api.md](api.md)) |
+| giphyEnabled | boolean? | (derived) | -- | Read-only; true when giphyApiKey is set |
 | maxUploadSizeMb | number | maxUploadSizeBytes | positive integer (>=1 MB), upper bound is JS safe-integer ceiling (~8 EB) — effectively unlimited | Operator-set; no application cap. Stored as bytes; converted on read/write. DB null = use env `MAX_UPLOAD_SIZE` (default 100MB) |
 | maxStickerSizeMb | number | maxStickerSizeBytes | positive integer (>=1 MB), same upper bound | DB null = use env `MAX_STICKER_SIZE` (default 5MB) |
 | diskCleanupEnabled | boolean | diskCleanupEnabled | boolean | Default off |
@@ -163,14 +165,17 @@ Valid keys: `{resolution}_{framerate}` (e.g., `"1080_60"`). Validated against al
 
 ### GIF API Key Masking
 
-The `gifApiKey` is never returned in full. The GET response masks it:
+`GET /api/settings/instance` never returns `gifApiKey` (Klipy) or `giphyApiKey` in full:
 
 ```
 settings.ts:GET /api/settings/instance
-  gifApiKey: gifKey ? `****${gifKey.slice(-4)}` : undefined
+  gifApiKey: maskKey(row.gifApiKey)       // `****{last4}`, or undefined when unset
+  giphyApiKey: maskKey(row.giphyApiKey)
 ```
 
 On PATCH, if the client sends back a value starting with `****`, it is ignored (prevents overwriting the real key with the mask). Empty string clears the key.
+
+The Klipy key stays on the server. The GIPHY key does not: GIPHY only allows calls from the client, so every signed-in member receives it. The settings panel says so.
 
 ---
 
@@ -488,7 +493,9 @@ Zustand store managing two data objects and the instance update status (`updateS
 | streamingLimits | InstanceStreamingLimits \| null | `fetchStreamingLimits()` | `updateStreamingLimits()` |
 | instanceSettings | InstanceAdminSettings \| null | `fetchInstanceSettings()` | `updateInstanceSettings()` |
 | isAdmin | boolean | Set externally via `setIsAdmin()` | -- |
-| gifEnabled | boolean | `fetchGifEnabled()` | -- |
+| gifEnabled | boolean | `fetchGifEnabled()`, also after a GIF key is saved | -- |
+| gifProviders | GifProvider[] | `fetchGifEnabled()` | -- |
+| giphyApiKey | string \| null | `fetchGifEnabled()` | -- |
 
 **A failed fetch leaves `streamingLimits` null.** `fetchStreamingLimits()` logs
 and keeps an unknown policy unknown; `StreamingPanel` must not save invented

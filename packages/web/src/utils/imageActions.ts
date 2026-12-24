@@ -105,8 +105,8 @@ export async function copyImageToClipboard(url: string): Promise<void> {
 function isGifUrl(url: string): boolean {
   const path = url.split('?')[0]?.toLowerCase() ?? '';
   if (path.endsWith('.gif')) return true;
-  // Tenor and Klipy serve GIFs even without .gif extension
-  if (/media\.tenor\.com|static\.klipy\.com/.test(url)) return true;
+  // Tenor, Klipy and GIPHY serve GIFs even without .gif extension
+  if (/media\.tenor\.com|static\.klipy\.com|(?:media\d*|i)\.giphy\.com/.test(url)) return true;
   return false;
 }
 

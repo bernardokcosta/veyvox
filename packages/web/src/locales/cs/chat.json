@@ -157,6 +157,9 @@
     "searchPlaceholder": "Hledat GIFy",
     "noResults": "Žádné GIFy",
     "noTrending": "Žádné trendy GIFy",
+    "loadFailed": "GIFy se nepodařilo načíst. Zkus to později.",
+    "provider": "Zdroj GIFů",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Běží na Klipy"
   },
   "preview": {

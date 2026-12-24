@@ -11,6 +11,8 @@
       "description": "เปิดค้นหา GIF โดย Klipy รับคีย์ API ฟรีจากพอร์ทัลนักพัฒนา Klipy",
       "placeholderSaved": "บันทึกคีย์แล้ว — ป้อนคีย์ใหม่เพื่อแทน",
       "placeholderKey": "คีย์ API Klipy",
+      "giphyDescription": "เปิดค้นหา GIF โดย GIPHY สร้างคีย์ API ในแดชบอร์ดนักพัฒนา GIPHY การค้นหาส่งตรงจากอุปกรณ์ของสมาชิกแต่ละคนไปยัง GIPHY สมาชิกที่เข้าสู่ระบบจึงเห็นคีย์นี้ได้",
+      "giphyPlaceholderKey": "คีย์ API GIPHY",
       "enabled": "เปิด",
       "notConfigured": "ไม่ได้กำหนด",
       "clearKey": "ล้างคีย์"

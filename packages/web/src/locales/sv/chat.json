@@ -151,6 +151,9 @@
     "searchPlaceholder": "Sök GIF",
     "noResults": "Inga GIF hittades",
     "noTrending": "Inga trendande GIF",
+    "loadFailed": "Det gick inte att ladda GIF:ar. Försök igen senare.",
+    "provider": "GIF-källa",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Drivs av Klipy"
   },
   "preview": {

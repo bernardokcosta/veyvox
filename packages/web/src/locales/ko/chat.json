@@ -148,6 +148,9 @@
     "searchPlaceholder": "GIF 검색",
     "noResults": "GIF 없음",
     "noTrending": "인기 GIF 없음",
+    "loadFailed": "GIF를 불러오지 못했습니다. 나중에 다시 시도하세요.",
+    "provider": "GIF 출처",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Klipy 제공"
   },
   "preview": {

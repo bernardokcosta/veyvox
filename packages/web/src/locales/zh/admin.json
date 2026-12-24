@@ -11,6 +11,8 @@
       "description": "启用由 Klipy 提供支持的 GIF 搜索。可从 Klipy 开发者后台免费获取 API 密钥。",
       "placeholderSaved": "密钥已保存 — 输入新密钥以替换",
       "placeholderKey": "Klipy API 密钥",
+      "giphyDescription": "启用由 GIPHY 提供支持的 GIF 搜索。可在 GIPHY 开发者后台创建 API 密钥。搜索请求由每位成员的设备直接发送到 GIPHY，因此已登录的成员可以看到此密钥。",
+      "giphyPlaceholderKey": "GIPHY API 密钥",
       "enabled": "已启用",
       "notConfigured": "未配置",
       "clearKey": "清除密钥"

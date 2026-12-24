@@ -742,7 +742,7 @@ Downloads an image through the transfer manager ([section 13](#13-download-pipel
 Copies image to clipboard as PNG:
 
 ```
-1. GIF detection (by URL extension or Tenor/Klipy domain pattern):
+1. GIF detection (by URL extension or Tenor/Klipy/GIPHY domain pattern):
    - If GIF: copy URL as text instead (preserves animation)
 2. fetch(url) -> blob
 3. If response type is image/gif: copy URL as text
@@ -756,7 +756,7 @@ Every outcome ends in a toast (`chat:feedback.*`): "Copied image" (success), "Co
 
 **GIF detection patterns (`isGifUrl`):**
 - URL path ends with `.gif`
-- URL matches `media.tenor.com` or `static.klipy.com`
+- URL matches `media.tenor.com`, `static.klipy.com`, `media*.giphy.com` or `i.giphy.com`
 
 ---
 

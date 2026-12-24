@@ -584,11 +584,13 @@ accepts only validated PCM WAV in base64 JSON, not the chat attachment/tus pipel
 
 ## GIF (`routes/gif.ts`) — auth required
 ```
-GET /gif/enabled                         → { enabled }
+GET /gif/enabled                         → GifAvailability { enabled, klipy, giphyApiKey }
 GET /gif/trending   ?limit=&pos=         → { results[], next }
 GET /gif/search     ?q=&limit=&pos=      → { results[], next }
 ```
-Backend: Klipy API (requires `gifApiKey` in instance_settings)
+`/gif/trending` and `/gif/search` are the Klipy search only (requires `gifApiKey` in instance_settings; the key never leaves the server).
+
+GIPHY has no search route here on purpose. GIPHY forbids proxying or caching its API and requires each call to come from the client, so `/gif/enabled` hands `giphyApiKey` to signed-in members and `packages/web/src/utils/gifProviders.ts` calls `api.giphy.com` directly (rating `pg-13`). Its media URLs are used exactly as returned, and its results are never mixed with Klipy's in one grid. The picker shows a provider switch when both are configured and remembers the choice per device (`veyvox-gif-provider`).
 
 ## Voice (`routes/livekit.ts`) — auth required
 ```
@@ -608,7 +610,7 @@ GET   /settings/streaming    (auth)        → InstanceStreamingLimits
 PATCH /settings/streaming    (admin)       → InstanceStreamingLimits
 GET   /settings/instance     (admin)       → InstanceAdminSettings
 PATCH /settings/instance     (admin)       { instanceName?, registrationOpen?, spaceCreationOpen?,
-                                              gifApiKey?, maxUploadSizeMb?, maxStickerSizeMb?,
+                                              gifApiKey?, giphyApiKey?, maxUploadSizeMb?, maxStickerSizeMb?,
                                               diskCleanupEnabled?, diskCleanupThresholdPercent?,
                                               diskCleanupTargetPercent?, diskCleanupMinAgeDays? } → InstanceAdminSettings
 ```

@@ -151,6 +151,9 @@
     "searchPlaceholder": "Search GIFs",
     "noResults": "No GIFs found",
     "noTrending": "No trending GIFs",
+    "loadFailed": "Couldn't load GIFs. Try again later.",
+    "provider": "GIF source",
+    "attributionGiphy": "Powered by GIPHY",
     "attribution": "Powered by Klipy"
   },
   "preview": {
