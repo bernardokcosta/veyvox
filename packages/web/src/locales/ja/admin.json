@@ -472,7 +472,8 @@
       "voicePresence": "ボイスチャンネルの参加者を見る",
       "profilesRead": "メンバーの名前とアバターを読み取る",
       "rankingRead": "ランキングを読み取る",
-      "rankingWrite": "結果を記録して XP を付与する"
+      "rankingWrite": "結果を記録して XP を付与する",
+      "realtimeData": "通話中のほかのプレイヤーと直接データをやり取りする"
     },
     "pending": {
       "message": "バージョン {{version}} は追加の権限を求めています：",

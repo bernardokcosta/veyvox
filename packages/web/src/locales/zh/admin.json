@@ -472,7 +472,8 @@
       "voicePresence": "查看谁在语音频道中",
       "profilesRead": "读取成员名称和头像",
       "rankingRead": "读取排行榜",
-      "rankingWrite": "记录结果并发放 XP"
+      "rankingWrite": "记录结果并发放 XP",
+      "realtimeData": "与通话中的其他玩家直接交换数据"
     },
     "pending": {
       "message": "版本 {{version}} 请求更多权限：",

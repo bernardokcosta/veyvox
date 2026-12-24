@@ -11,6 +11,15 @@ const HANDSHAKE = 'veyvox.android.host.v1';
 
 export interface AndroidHostInfo {
   apiLevel: number;
+  /** The shell can give a game the whole screen. Older APKs cannot. */
+  presentation: boolean;
+}
+
+/** The screen as a game wants it: without system bars, turned one way, staying on. */
+export interface AndroidPresentation {
+  immersive: boolean;
+  orientation: 'any' | 'landscape' | 'portrait';
+  keepAwake: boolean;
 }
 
 /** `prompt` and `denied`: Android still shows its dialog. `blocked`: only its settings help. */
@@ -124,7 +133,7 @@ function receive(raw: unknown): void {
       if (message.version !== 1 || typeof message.apiLevel !== 'number') return;
       alerted.clear();
       if (Array.isArray(message.alerts)) for (const id of message.alerts) if (typeof id === 'string') alerted.add(id);
-      setState({ apiLevel: message.apiLevel }, null);
+      setState({ apiLevel: message.apiLevel, presentation: message.presentation === true }, null);
       break;
     case 'permissions': {
       const next = parsePermissions(message);
@@ -220,6 +229,11 @@ export function onAndroidSystemTheme(listener: (theme: 'light' | 'dark') => void
 /** Match the system bars, and the next start's background, to the theme on screen. */
 export function reportAndroidTheme(theme: 'light' | 'dark'): void {
   send({ type: 'theme', dark: theme === 'dark' });
+}
+
+/** The shell undoes it by itself when the page goes away. */
+export function setAndroidPresentation(presentation: AndroidPresentation): void {
+  if (info?.presentation) send({ type: 'presentation', ...presentation });
 }
 
 /** Text of the shell's own notifications, in the language chosen in the app. */

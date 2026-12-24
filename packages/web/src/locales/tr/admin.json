@@ -486,7 +486,8 @@
       "voicePresence": "Ses kanalında kimlerin olduğunu görme",
       "profilesRead": "Üye adlarını ve avatarlarını okuma",
       "rankingRead": "Sıralamayı okuma",
-      "rankingWrite": "Sonuçları kaydetme ve XP verme"
+      "rankingWrite": "Sonuçları kaydetme ve XP verme",
+      "realtimeData": "Aramadaki diğer oyuncularla doğrudan veri alışverişi yapmak"
     },
     "pending": {
       "message": "{{version}} sürümü daha fazla erişim istiyor:",

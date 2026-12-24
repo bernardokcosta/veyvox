@@ -136,6 +136,10 @@ function normalizeHttpOrigin(raw: string): string | null {
  * the server's explicit origin lets the iframe load its own JS/CSS/images/media
  * while `connect-src 'none'` forces all API traffic through the `postMessage`
  * bridge and `frame-ancestors 'self'` restricts embedding to the Veyvox app.
+ *
+ * `worker-src blob:` lets a game simulate in a worker it builds itself, which a
+ * hidden page does not slow down. A blob worker inherits this policy, so it has
+ * no network either.
  */
 export function buildGameAssetCsp(origin: string): string {
   const safeOrigin = normalizeHttpOrigin(origin);
@@ -147,6 +151,7 @@ export function buildGameAssetCsp(origin: string): string {
     'media-src': safeOrigin ? [safeOrigin, 'data:', 'blob:'] : ['data:', 'blob:'],
     'font-src': safeOrigin ? [safeOrigin, 'data:'] : ['data:'],
     'connect-src': ["'none'"],
+    'worker-src': ['blob:'],
     'object-src': ["'none'"],
     'base-uri': safeOrigin ? [safeOrigin] : ["'none'"],
     'form-action': ["'none'"],

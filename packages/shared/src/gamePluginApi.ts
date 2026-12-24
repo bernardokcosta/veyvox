@@ -17,7 +17,9 @@ export type GamePluginPermission =
   /** `host.progression.readRanking()` */
   | 'ranking.read'
   /** `host.progression.settleRound()` */
-  | 'ranking.write';
+  | 'ranking.write'
+  /** `game:realtime_open` in the web client: messages between the players' browsers. */
+  | 'realtime.data';
 
 // ─── Manifest ────────────────────────────────────────────────────────────────
 
@@ -52,8 +54,9 @@ export interface GameManifest {
   /** Host API version the server entry is written for. Default 1. */
   apiVersion?: number;
   /**
-   * What the server entry uses. A call that needs an undeclared permission
-   * throws. Without this field the plugin gets, and asks for, all of them.
+   * What the game uses. A call that needs an undeclared permission throws.
+   * Without this field the plugin gets, and asks for, the four that existed
+   * before it: everything but `realtime.data`.
    */
   permissions?: GamePluginPermission[];
   id: string;

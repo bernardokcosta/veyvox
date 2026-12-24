@@ -3,6 +3,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AvailableGameInfo, GameRoomSummary } from '@veyvox/shared/src/games';
 import { GameSession } from './GameSession';
+import { useGamePresentationStore } from './gamePresentation';
+import { useGameStageAnchor } from './gameStageAnchor';
 import { VoiceGrid } from '../voice/VoiceGrid';
 import { useGameStore } from '../../stores/gameStore';
 import { useAuthStore } from '../../stores/authStore';
@@ -12,6 +14,10 @@ import { useUIStore } from '../../stores/uiStore';
 import { api } from '../../api/client';
 
 const wsSend = vi.hoisted(() => vi.fn());
+vi.mock('../../hooks/useLiveKit', async (original) => ({
+  ...await original<typeof import('../../hooks/useLiveKit')>(),
+  getActiveRoom: () => null,
+}));
 vi.mock('../../hooks/useWebSocket', () => ({ wsSend }));
 
 vi.mock('../../audio/AudioManager', () => ({
@@ -159,6 +165,87 @@ describe('GameSession, GameTile, and GameStage', () => {
     expect(sent().at(-1)).not.toHaveProperty('game');
   });
 
+  it('keeps the same iframe through a voice reconnect and an automatic rejoin, for a minute at most', () => {
+    vi.useFakeTimers();
+    try {
+      render(<GameSession />);
+      act(() => useGameStore.getState().joinRoom({ gameId: 'juno', roomId: 'juno-1', version: '1.0.0' }));
+      const iframe = document.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'reconnecting' }));
+      act(() => { vi.advanceTimersByTime(30_000); });
+      act(() => useVoiceStore.setState({ voiceConnectionStatus: 'disconnected', voiceRejoinPending: true }));
+      expect(document.querySelector('iframe')).toBe(iframe);
+      act(() => useVoiceStore.setState({ isLiveKitConnected: true, voiceConnectionStatus: 'connected', voiceRejoinPending: false }));
+      expect(document.querySelector('iframe')).toBe(iframe);
+      expect(useGameStore.getState().joinedRoom?.roomId).toBe('juno-1');
+
+      act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'reconnecting' }));
+      act(() => { vi.advanceTimersByTime(59_000); });
+      expect(document.querySelector('iframe')).toBe(iframe);
+      act(() => { vi.advanceTimersByTime(1_100); });
+      expect(document.querySelector('iframe')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('closes the game at once when the call ends for good or the channel changes', () => {
+    render(<GameSession />);
+    const enter = () => act(() => useGameStore.getState().joinRoom({ gameId: 'juno', roomId: 'juno-1', version: '1.0.0' }));
+    enter();
+    act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'disconnected' }));
+    expect(document.querySelector('iframe')).toBeNull();
+    act(() => useVoiceStore.setState({ isLiveKitConnected: true, voiceConnectionStatus: 'connected' }));
+    expect(document.querySelector('iframe')).not.toBeNull();
+    act(() => useVoiceStore.setState({ currentVoiceChannelId: null, voiceConnectionStatus: 'reconnecting' }));
+    expect(document.querySelector('iframe')).toBeNull();
+  });
+
+  it('moves the same iframe into the call in fullscreen and back, and leaves a game in fullscreen alone', () => {
+    const stage = document.body.appendChild(document.createElement('div'));
+    const setFullscreen = (element: Element | null) => act(() => {
+      Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => element });
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    render(<GameSession />);
+    act(() => useGameStore.getState().joinRoom({ gameId: 'juno', roomId: 'juno-1', version: '1.0.0' }));
+    const iframe = document.querySelector('iframe')!;
+
+    setFullscreen(stage);
+    expect(stage.querySelector('iframe')).toBe(iframe);
+    setFullscreen(iframe);
+    expect(stage.querySelector('iframe')).toBe(iframe);
+    setFullscreen(null);
+    expect(document.querySelector('iframe')).toBe(iframe);
+    expect(stage.querySelector('iframe')).toBeNull();
+    Reflect.deleteProperty(document, 'fullscreenElement');
+    stage.remove();
+  });
+
+  it('gives a game the whole phone screen when it asks, with the microphone and the way out over it', async () => {
+    useUIStore.setState({ isMobile: true });
+    render(<GameSession />);
+    act(() => useGameStore.getState().joinRoom({ gameId: 'juno', roomId: 'juno-1', version: '1.0.0' }));
+    act(() => useGameStageAnchor.setState({ mounted: true, rect: { top: 60, left: 8, width: 374, height: 500 } }));
+    const iframe = document.querySelector('iframe');
+    const container = screen.getByTestId('game-iframe-container');
+    expect(container.style.top).toBe('60px');
+
+    act(() => useGamePresentationStore.getState().request({ immersive: true, orientation: 'any', keepAwake: false }));
+    expect(container.style).toMatchObject({ top: '0px', right: '0px', bottom: '0px', left: '0px', width: '', height: '' });
+    expect(screen.getByRole('button', { name: 'Mute' })).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('button', { name: /call controls/i }));
+    expect(container.style.top).toBe('60px');
+    act(() => useGamePresentationStore.getState().suspend(false));
+    expect(document.querySelector('iframe')).toBe(iframe);
+    await userEvent.click(screen.getByRole('button', { name: /leave/i }));
+    expect(document.querySelector('iframe')).toBeNull();
+    act(() => useGameStageAnchor.setState({ mounted: false, rect: null }));
+  });
+
   it('mounts zero iframes before the user explicitly joins and renders multiple simultaneous game tiles in VoiceGrid', async () => {
     render(
       <>
@@ -202,7 +289,9 @@ describe('GameSession, GameTile, and GameStage', () => {
 
     const iframe = document.querySelector('iframe');
     expect(iframe).not.toBeNull();
-    expect(iframe?.getAttribute('sandbox')).toBe('allow-scripts');
+    // Never `allow-same-origin`: the game is served from Veyvox's own origin.
+    expect(iframe?.getAttribute('sandbox')).toBe('allow-scripts allow-pointer-lock');
+    expect(iframe?.getAttribute('allow')).toBe('fullscreen; gamepad; autoplay');
     expect(iframe?.getAttribute('src')).toBe('/api/games/juno/v/1.0.0/assets/index.html?r=juno-1');
 
     // Minimize via bridge/store -> returns to mosaic without unmounting/reloading the iframe

@@ -1,10 +1,10 @@
-import type { GameRoomSummary } from '@veyvox/shared/src/games';
+import type { ChannelGameRoom } from '@veyvox/shared/src/games';
 import type { GridTile } from '../hooks/useLiveKit';
 
 /** Everything the call surface shows as a tile: people, screen shares and the channel's game rooms. */
 export type MosaicTile =
   | GridTile
-  | { kind: 'game-room'; key: string; room: GameRoomSummary }
+  | { kind: 'game-room'; key: string; room: ChannelGameRoom }
   | { kind: 'game-stage'; key: string };
 
 /**

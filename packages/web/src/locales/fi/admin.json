@@ -486,7 +486,8 @@
       "voicePresence": "Nähdä, ketkä ovat puhekanavalla",
       "profilesRead": "Lukea jäsenten nimet ja avatarit",
       "rankingRead": "Lukea ranking-lista",
-      "rankingWrite": "Tallentaa tuloksia ja antaa XP:tä"
+      "rankingWrite": "Tallentaa tuloksia ja antaa XP:tä",
+      "realtimeData": "Vaihtaa tietoja suoraan muiden puhelun pelaajien kanssa"
     },
     "pending": {
       "message": "Versio {{version}} pyytää lisää oikeuksia:",

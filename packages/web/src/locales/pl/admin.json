@@ -516,7 +516,8 @@
       "voicePresence": "Sprawdzanie, kto jest na kanale głosowym",
       "profilesRead": "Odczyt nazw i awatarów członków",
       "rankingRead": "Odczyt rankingu",
-      "rankingWrite": "Zapisywanie wyników i przyznawanie XP"
+      "rankingWrite": "Zapisywanie wyników i przyznawanie XP",
+      "realtimeData": "Wymieniać dane bezpośrednio z innymi graczami w rozmowie"
     },
     "pending": {
       "message": "Wersja {{version}} prosi o większy dostęp:",

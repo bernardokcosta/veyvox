@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import type { AvailableGameInfo, GameRoomSummary } from '@veyvox/shared/src/games';
+import type { AvailableGameInfo, ChannelGameRoom } from '@veyvox/shared/src/games';
 import { Modal } from '../ui/Modal';
 import { useUIStore } from '../../stores/uiStore';
 import { useGameStore, type GameTarget } from '../../stores/gameStore';
@@ -100,13 +100,14 @@ export function GamesPicker() {
     return true;
   };
 
-  const handleJoinExisting = (room: GameRoomSummary) => {
+  const handleJoinExisting = (room: ChannelGameRoom) => {
     const spaceId = isContextStillValid(target);
     if (!spaceId) return;
     useGameStore.getState().joinRoom({
       gameId: room.gameId,
       version: room.version,
       roomId: room.roomId,
+      features: room.features,
     });
     navigateToVoiceStage(spaceId, target.channelId);
   };
@@ -125,7 +126,7 @@ export function GamesPicker() {
 interface GamesDialogProps {
   onClose: () => void;
   onCreateAndJoin: (gameId: string) => Promise<boolean>;
-  onJoinExisting: (room: GameRoomSummary) => void;
+  onJoinExisting: (room: ChannelGameRoom) => void;
 }
 
 function GamesDialog({ onClose, onCreateAndJoin, onJoinExisting }: GamesDialogProps) {

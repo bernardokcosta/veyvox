@@ -9,6 +9,7 @@ import {
   isValidGameAudioAssetPath,
   type GameBridgeApiAdapter,
   type GameBridgeAudioAdapter,
+  type GameBridgeRealtime,
 } from './VeyvoxGameBridge';
 
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
@@ -53,6 +54,7 @@ describe('isValidGameAudioAssetPath', () => {
 describe('VeyvoxGameBridge', () => {
   let apiAdapter: GameBridgeApiAdapter;
   let audioAdapter: GameBridgeAudioAdapter;
+  let realtime: GameBridgeRealtime;
   let bridge: VeyvoxGameBridge | null = null;
 
   beforeEach(() => {
@@ -64,11 +66,14 @@ describe('VeyvoxGameBridge', () => {
     };
     audioAdapter = {
       playSfx: vi.fn(),
+      registerSfx: vi.fn().mockResolvedValue({ ok: true }),
+      playRegisteredSfx: vi.fn(),
       playMusic: vi.fn(),
       pauseMusic: vi.fn(),
       setMusicVolume: vi.fn(),
       dispose: vi.fn(),
     };
+    realtime = { open: vi.fn(), send: vi.fn(), close: vi.fn() };
   });
 
   afterEach(() => {
@@ -96,7 +101,10 @@ describe('VeyvoxGameBridge', () => {
       reducedMotion: false,
       audio: { deafened: false, sfxVolume: 0.8 },
       focused: true,
-      capabilities: { ranking: true, bots: true },
+      visible: true,
+      realtimeAllowed: false,
+      createRealtime: () => realtime,
+      getCapabilities: () => ({ ranking: true, bots: true }),
       apiAdapter,
       audioAdapter,
       ...overrides,
@@ -132,7 +140,9 @@ describe('VeyvoxGameBridge', () => {
       reducedMotion: false,
       audio: { deafened: false, sfxVolume: 0.8 },
       focused: true,
+      visible: true,
       capabilities: { ranking: true, bots: true },
+      features: { visibility: 1, keyEvents: 1, presentation: 1, registeredSfx: 1 },
     });
     expect(JSON.stringify(posted[0])).not.toContain('backspace_token');
   });
@@ -303,6 +313,64 @@ describe('VeyvoxGameBridge', () => {
     expect(audioAdapter.pauseMusic).toHaveBeenCalledTimes(2);
     dispatchFrom(contentWindow, { type: 'game:audio_play_sfx', assetPath: 'sounds/card.ogg', volume: 1 });
     expect(audioAdapter.playSfx).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces the data channel only to a game allowed to use it, and closes it when the page starts over', () => {
+    const { contentWindow, posted, bridge: b } = mountBridge({ realtimeAllowed: true });
+    dispatchFrom(contentWindow, { type: 'game:ready' });
+    expect(posted[0]).toMatchObject({ features: { realtime: 1 } });
+    expect(realtime.close).toHaveBeenCalledTimes(1);
+
+    dispatchFrom(contentWindow, { type: 'game:realtime_open', requestId: 'r1' });
+    dispatchFrom(contentWindow, { type: 'game:realtime_open', requestId: 7 });
+    expect(vi.mocked(realtime.open).mock.calls).toEqual([['r1']]);
+    const message = { type: 'game:realtime_send', to: ['u2'], channel: 'fast', data: 'x' };
+    dispatchFrom(contentWindow, message);
+    expect(realtime.send).toHaveBeenCalledWith(message);
+    dispatchFrom(contentWindow, { type: 'game:realtime_close' });
+    expect(realtime.close).toHaveBeenCalledTimes(2);
+    b.dispose();
+    expect(realtime.close).toHaveBeenCalledTimes(3);
+  });
+
+  it('registers WAV sounds within the size limit and plays them like any other effect', async () => {
+    const { contentWindow, posted, bridge: b } = mountBridge();
+    const wav = (size: number) => {
+      const bytes = new Uint8Array(size);
+      bytes.set(new TextEncoder().encode('RIFF'), 0);
+      bytes.set(new TextEncoder().encode('WAVE'), 8);
+      return bytes.buffer;
+    };
+    dispatchFrom(contentWindow, { type: 'game:audio_register_sfx', id: 'hit', wavBytes: wav(100) });
+    dispatchFrom(contentWindow, { type: 'game:audio_register_sfx', id: 'big', wavBytes: wav(1024 * 1024 + 1) });
+    dispatchFrom(contentWindow, { type: 'game:audio_register_sfx', id: 'mp3', wavBytes: new ArrayBuffer(100) });
+    await vi.waitFor(() => expect(posted).toHaveLength(3));
+    expect(posted).toContainEqual({ type: 'host:audio_sfx_registered', id: 'hit', ok: true });
+    expect(posted).toContainEqual({ type: 'host:audio_sfx_registered', id: 'big', ok: false, code: 'too_large' });
+    expect(posted).toContainEqual({ type: 'host:audio_sfx_registered', id: 'mp3', ok: false, code: 'invalid' });
+    expect(audioAdapter.registerSfx).toHaveBeenCalledTimes(1);
+
+    dispatchFrom(contentWindow, { type: 'game:audio_play_sfx', sfxId: 'hit', volume: 0.5 });
+    expect(audioAdapter.playRegisteredSfx).toHaveBeenCalledWith('hit', expect.closeTo(0.4, 5));
+    b.updateAudio({ deafened: true, sfxVolume: 0.8 });
+    dispatchFrom(contentWindow, { type: 'game:audio_play_sfx', sfxId: 'hit' });
+    expect(audioAdapter.playRegisteredSfx).toHaveBeenCalledTimes(1);
+    expect(audioAdapter.playSfx).not.toHaveBeenCalled();
+  });
+
+  it('checks keys and the presentation before passing them on', () => {
+    const onKeys = vi.fn();
+    const onKeyEvent = vi.fn();
+    const onPresentation = vi.fn();
+    const { contentWindow } = mountBridge({ onKeys, onKeyEvent, onPresentation });
+    dispatchFrom(contentWindow, { type: 'game:set_keys', codes: ['KeyW', 5, '', 'x'.repeat(40), 'Space'] });
+    dispatchFrom(contentWindow, { type: 'game:set_keys', codes: 'KeyW' });
+    expect(onKeys.mock.calls).toEqual([[['KeyW', 'Space']]]);
+    dispatchFrom(contentWindow, { type: 'game:key_event', code: 'KeyV', down: true });
+    dispatchFrom(contentWindow, { type: 'game:key_event', code: 'KeyV', down: 'yes' });
+    expect(onKeyEvent.mock.calls).toEqual([['KeyV', true]]);
+    dispatchFrom(contentWindow, { type: 'game:set_presentation', immersive: 1, orientation: 'sideways', keepAwake: true });
+    expect(onPresentation).toHaveBeenCalledWith({ immersive: false, orientation: 'any', keepAwake: true });
   });
 
   it('invokes leave and minimize callbacks and forwards WS invalidation', () => {

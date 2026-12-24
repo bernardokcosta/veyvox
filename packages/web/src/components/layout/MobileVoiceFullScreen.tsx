@@ -18,6 +18,7 @@ import { VoiceGrid } from '../voice/VoiceGrid';
 import { ConnectionInfoPopover } from '../voice/ConnectionInfoPopover';
 import { SoundboardButton } from '../voice/SoundboardButton';
 import { GamesButton } from '../games/GamesButton';
+import { useGamePresentationStore } from '../games/gamePresentation';
 import { deriveGridTiles } from '../../hooks/useLiveKit';
 import { CameraSwitchIcon } from '../voice/CameraSwitchIcon';
 import { VideoOnlyToggle } from '../voice/VideoOnlyToggle';
@@ -69,6 +70,8 @@ export function MobileVoiceFullScreen() {
   const { title: dmCallTitle } = useActiveDmCall();
 
   const micPermissionDenied = useVoiceStore((s) => s.micPermissionDenied);
+
+  const canReturnToFullscreenGame = useGamePresentationStore((s) => s.suspended && s.requested?.immersive === true);
 
   const { canSwitch, switchCamera } = useCameraSwitch(isCameraOn);
 
@@ -216,6 +219,18 @@ export function MobileVoiceFullScreen() {
         <span className="text-xs text-txt-tertiary">
           {t('voice:mobileCall.connectedCount', { count: participants.length })}
         </span>
+        {canReturnToFullscreenGame && (
+          <button
+            type="button"
+            onClick={() => useGamePresentationStore.getState().suspend(false)}
+            className="w-8 h-8 touch:w-10 touch:h-10 shrink-0 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+            aria-label={t('voice:games.fullscreen')}
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            </svg>
+          </button>
+        )}
         <button
           ref={connectionInfoRef}
           type="button"

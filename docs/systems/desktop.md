@@ -1603,8 +1603,7 @@ function djb2(code: string): number {
 
 This hash is used identically in:
 - `keybindManager.ts:djb2()` — main process, matching against native events
-- `useKeybinds.ts:browserCodeToUiohook()` — renderer, web fallback path
-- `KeybindsPanel.tsx:codeToNumeric()` — renderer, recording keybinds in settings UI
+- `utils/keyCode.ts:keyCodeHash()` — renderer: the web fallback in `useKeybinds.ts`, recording in `KeybindsPanel.tsx`, and keys passed on by a game
 
 The pre-computed `UIOHOOK_TO_HASH` map converts uIOhook keycodes directly to djb2 hashes at module load time.
 

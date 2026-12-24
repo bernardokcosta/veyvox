@@ -117,6 +117,8 @@ describe('buildGameAssetCsp', () => {
     expect(csp).toContain("style-src https://chat.example.com 'unsafe-inline'");
     expect(csp).toContain('img-src https://chat.example.com data: blob:');
     expect(csp).toContain('media-src https://chat.example.com data: blob:');
+    // A game simulates in a worker of its own while its page is hidden.
+    expect(csp).toMatch(/(^|; )worker-src blob:(;|$)/);
     expect(csp).toContain('font-src https://chat.example.com data:');
     expect(csp).toContain("connect-src 'none'");
     expect(csp).toContain("object-src 'none'");

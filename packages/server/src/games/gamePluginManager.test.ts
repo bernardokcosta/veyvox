@@ -813,11 +813,22 @@ describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolati
     // The room on the old version keeps the old permissions
     await expect(command(roomId, 'profiles')).rejects.toThrow(/profiles.read/);
 
-    // Asking for less needs no approval; dropping the declaration means asking for everything
+    // What the client may offer follows the version of each room
+    expect((await manager.listChannelRooms('voice')).map((room) => room.features)).toEqual([{}, {}]);
+
+    // Asking for less needs no approval; dropping the declaration means asking for the first four
     publish('1.2.0', '"p3"', []);
     expect(await manager.updateGame('demo-game')).toMatchObject({ version: '1.2.0', permissions: [] });
     publish('1.3.0', '"p4"');
     expect((await manager.updateGame('demo-game')).pendingUpdate?.permissions).toHaveLength(4);
+
+    publish('1.4.0', '"p5"', ['realtime.data']);
+    expect((await manager.updateGame('demo-game')).pendingUpdate?.permissions).toEqual(['realtime.data']);
+    await manager.updateGame('demo-game', ['realtime.data']);
+    const realtime = await manager.createRoom('voice', 'demo-game', 'a', {}, {});
+    expect(realtime.features).toEqual({ realtime: 1 });
+    expect((await manager.listChannelRooms('voice')).filter((room) => room.features?.realtime).map((room) => room.roomId))
+      .toEqual([realtime.roomId]);
   });
 
   it('pins the key of the first signed version and refuses updates without it', async () => {
@@ -879,6 +890,18 @@ describe.each(['process', 'inline'] as const)('GamePluginManager (%s)', (isolati
     bundles.set('demo-game-1.2.0.tar.gz', v12.bundle);
     await manager.checkAutoUpdates();
     expect(manager.getInstalledGame('demo-game')).toMatchObject({ version: '1.2.0', pendingUpdate: null });
+
+    // It had all there was then, not what came later
+    dbFixture.db.update(schema.installedGames).set({ approvedPermissionsJson: null }).run();
+    expect(manager.getInstalledGame('demo-game')?.permissions).not.toContain('realtime.data');
+    const v13 = createBundleAndManifest(baseUrl, '1.3.0', 'demo-game', { permissions: ['realtime.data'] });
+    currentManifest = v13.manifest;
+    currentEtag = '"etag-4"';
+    bundles.set('demo-game-1.3.0.tar.gz', v13.bundle);
+    await manager.checkAutoUpdates();
+    expect(manager.getInstalledGame('demo-game')).toMatchObject({
+      version: '1.2.0', pendingUpdate: { version: '1.3.0', permissions: ['realtime.data'] },
+    });
   });
 
   it('inherits space enablement from enabledByDefault and applies per-space overrides', async () => {

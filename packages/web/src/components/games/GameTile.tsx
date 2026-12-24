@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { GameRoomSummary } from '@veyvox/shared/src/games';
+import type { ChannelGameRoom } from '@veyvox/shared/src/games';
 import { useGameStore } from '../../stores/gameStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 
 export interface GameTileProps {
-  room: GameRoomSummary;
+  room: ChannelGameRoom;
   compact?: boolean;
 }
 
@@ -47,6 +47,7 @@ export function GameTile({ room, compact = false }: GameTileProps) {
       gameId: room.gameId,
       version: room.version,
       roomId: room.roomId,
+      features: room.features,
     });
   };
 

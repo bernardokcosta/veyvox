@@ -486,7 +486,8 @@
       "voicePresence": "Zien wie er in een spraakkanaal zit",
       "profilesRead": "Namen en avatars van leden lezen",
       "rankingRead": "De ranglijst lezen",
-      "rankingWrite": "Resultaten vastleggen en XP toekennen"
+      "rankingWrite": "Resultaten vastleggen en XP toekennen",
+      "realtimeData": "Rechtstreeks gegevens uitwisselen met de andere spelers in het gesprek"
     },
     "pending": {
       "message": "Versie {{version}} vraagt om meer toegang:",

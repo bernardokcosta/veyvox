@@ -17,7 +17,11 @@ function subscribe(onChange: () => void): () => void {
 }
 
 function getSnapshot(): Element {
-  return document.fullscreenElement ?? document.body;
+  const fullscreen = document.fullscreenElement;
+  // Nothing can render inside an iframe element, and the whole page in
+  // fullscreen (a phone in a game) still shows the body.
+  if (!fullscreen || fullscreen instanceof HTMLIFrameElement || fullscreen.contains(document.body)) return document.body;
+  return fullscreen;
 }
 
 function getServerSnapshot(): Element {

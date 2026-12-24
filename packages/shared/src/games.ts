@@ -1,4 +1,10 @@
-import type { GameCapabilities, GameManifest, GameManifestSignature, GamePluginPermission } from './gamePluginApi.js';
+import type {
+  GameCapabilities,
+  GameManifest,
+  GameManifestSignature,
+  GamePluginPermission,
+  GameRoomSummary,
+} from './gamePluginApi.js';
 import type { User } from './types.js';
 
 export type * from './gamePluginApi.js';
@@ -10,11 +16,28 @@ export const GAME_PLUGIN_PERMISSIONS: readonly GamePluginPermission[] = [
   'profiles.read',
   'ranking.read',
   'ranking.write',
+  'realtime.data',
+];
+/**
+ * What a game that declares no permissions stands for. Frozen: a permission
+ * added later must be asked for, or old games would get it unapproved.
+ */
+export const LEGACY_GAME_PLUGIN_PERMISSIONS: readonly GamePluginPermission[] = [
+  'voice.presence',
+  'profiles.read',
+  'ranking.read',
+  'ranking.write',
 ];
 
 export const GAME_ID_PATTERN = /^[a-z0-9][a-z0-9-]{1,31}$/;
 export const GAME_BRIDGE_PROTOCOL_VERSION = 1 as const;
 export const GAME_MAX_BUNDLE_BYTES = 104_857_600;
+
+/** Limits of the real-time channel, for each client in each direction. */
+export const GAME_REALTIME_MAX_FAST_BYTES = 1200;
+export const GAME_REALTIME_MAX_RELIABLE_BYTES = 14 * 1024;
+export const GAME_REALTIME_MAX_MESSAGES_PER_SECOND = 200;
+export const GAME_REALTIME_MAX_BYTES_PER_SECOND = 256 * 1024;
 
 const SHA256_HEX_PATTERN = /^[a-f0-9]{64}$/i;
 const SEMVER_PATTERN =
@@ -102,6 +125,54 @@ export interface AvailableGameInfo {
   coverUrl: string;
 }
 
+/** What the permissions of a room's version unlock in the web client. */
+export interface GameRoomFeatures {
+  realtime?: 1;
+}
+
+/** A room as the server lists it: the plugin's own summary plus what the host knows. */
+export interface ChannelGameRoom extends GameRoomSummary {
+  features?: GameRoomFeatures;
+}
+
+/** Host abilities a game may look for. A missing one means an older Veyvox. */
+export interface GameHostFeatures extends GameRoomFeatures {
+  visibility: 1;
+  keyEvents: 1;
+  presentation: 1;
+  registeredSfx: 1;
+}
+
+export type GameRealtimeChannelKind = 'fast' | 'reliable';
+
+export interface GameRealtimePeer {
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  /** False while a peer who dropped still has time to come back. */
+  connected: boolean;
+}
+
+export type GameRealtimeErrorCode = 'too_large' | 'rate_limited' | 'not_peer' | 'not_permitted' | 'closed';
+
+export type GameVisibilityReason =
+  /** On screen. */
+  | 'shown'
+  /** The player went back to the call; the game keeps running. */
+  | 'minimized'
+  /** Another page of the app is on screen. */
+  | 'navigated'
+  /** The browser tab or the window is hidden. */
+  | 'page_hidden';
+
+export type GameOrientation = 'any' | 'landscape' | 'portrait';
+
+export interface GamePresentation {
+  immersive: boolean;
+  orientation: GameOrientation;
+  keepAwake: boolean;
+}
+
 export interface GameRankingEntry {
   user: User;
   nickname: string | null;
@@ -143,7 +214,9 @@ export type VeyvoxGameBridgeHostMessage =
         sfxVolume: number;
       };
       focused: boolean;
+      visible: boolean;
       capabilities: GameCapabilities;
+      features: GameHostFeatures;
     }
   | {
       type: 'host:ws_invalidated';
@@ -159,6 +232,49 @@ export type VeyvoxGameBridgeHostMessage =
   | {
       type: 'host:focus_changed';
       focused: boolean;
+    }
+  | {
+      type: 'host:visibility_changed';
+      visible: boolean;
+      reason: GameVisibilityReason;
+    }
+  | ({
+      /** What is in effect, which can be less than what was asked for. */
+      type: 'host:presentation_changed';
+    } & GamePresentation)
+  | {
+      type: 'host:realtime_opened';
+      requestId: string;
+      ok: boolean;
+      selfId: string;
+      maxFastBytes: number;
+      maxReliableBytes: number;
+      code?: GameRealtimeErrorCode;
+    }
+  | {
+      type: 'host:realtime_peers';
+      peers: GameRealtimePeer[];
+    }
+  | {
+      type: 'host:realtime_message';
+      from: string;
+      channel: GameRealtimeChannelKind;
+      data: string | ArrayBuffer;
+    }
+  | {
+      type: 'host:realtime_state';
+      state: 'open' | 'reconnecting' | 'closed';
+      congested: boolean;
+    }
+  | {
+      type: 'host:realtime_error';
+      code: GameRealtimeErrorCode;
+    }
+  | {
+      type: 'host:audio_sfx_registered';
+      id: string;
+      ok: boolean;
+      code?: 'invalid' | 'too_large' | 'too_many';
     }
   | {
       type: 'host:locale_changed';
@@ -206,8 +322,16 @@ export type VeyvoxGameBridgeClientMessage =
     }
   | {
       type: 'game:audio_play_sfx';
-      assetPath: string;
+      assetPath?: string;
+      /** Instead of `assetPath`: a sound registered by the game. */
+      sfxId?: string;
       volume?: number;
+    }
+  | {
+      type: 'game:audio_register_sfx';
+      id: string;
+      /** A whole WAV file. */
+      wavBytes: ArrayBuffer;
     }
   | {
       type: 'game:audio_music_play';
@@ -227,7 +351,34 @@ export type VeyvoxGameBridgeClientMessage =
     }
   | {
       type: 'game:minimize';
-    };
+    }
+  | {
+      type: 'game:realtime_open';
+      requestId: string;
+    }
+  | {
+      type: 'game:realtime_send';
+      to: string[];
+      channel: GameRealtimeChannelKind;
+      data: string | ArrayBuffer;
+    }
+  | {
+      type: 'game:realtime_close';
+    }
+  | {
+      /** `KeyboardEvent.code` of a key the game saw, for the voice shortcuts. */
+      type: 'game:key_event';
+      code: string;
+      down: boolean;
+    }
+  | {
+      /** The keys the game uses. Sending it says that the game relays its keys. */
+      type: 'game:set_keys';
+      codes: string[];
+    }
+  | ({
+      type: 'game:set_presentation';
+    } & Partial<GamePresentation>);
 
 interface ParsedSemver {
   major: number;
@@ -336,9 +487,13 @@ function isNonEmptyString(value: unknown, maxLength: number): value is string {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength;
 }
 
-/** The permissions a manifest asks for. One that declares nothing predates them and gets the full set. */
+/** The permissions a manifest asks for. One that declares nothing predates them and gets the first four. */
 export function gameManifestPermissions(manifest: GameManifest): GamePluginPermission[] {
-  return manifest.permissions ?? [...GAME_PLUGIN_PERMISSIONS];
+  return manifest.permissions ?? [...LEGACY_GAME_PLUGIN_PERMISSIONS];
+}
+
+export function gameRoomFeatures(permissions: readonly GamePluginPermission[]): GameRoomFeatures {
+  return permissions.includes('realtime.data') ? { realtime: 1 } : {};
 }
 
 export function validateGameManifest(

@@ -501,7 +501,8 @@
       "voicePresence": "Ver quién está en un canal de voz",
       "profilesRead": "Leer nombres y avatares de los miembros",
       "rankingRead": "Leer la clasificación",
-      "rankingWrite": "Registrar resultados y otorgar XP"
+      "rankingWrite": "Registrar resultados y otorgar XP",
+      "realtimeData": "Intercambiar datos directamente con los demás jugadores de la llamada"
     },
     "pending": {
       "message": "La versión {{version}} pide más acceso:",

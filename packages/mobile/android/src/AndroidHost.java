@@ -32,6 +32,7 @@ final class AndroidHost {
     private final AndroidPermissions permissions;
     private final BooleanSupplier dialogOpen;
     private final PageTheme pageTheme;
+    private final GamePresentation presentation;
     private WebMessagePort page;
     private boolean visible;
     private VoiceCallService.Call call;
@@ -45,6 +46,7 @@ final class AndroidHost {
         this.activity = activity;
         this.dialogOpen = dialogOpen;
         this.pageTheme = pageTheme;
+        presentation = new GamePresentation(activity);
         permissions = new AndroidPermissions(activity);
         current = this;
     }
@@ -63,6 +65,7 @@ final class AndroidHost {
         // Only the selected origin's top-level document receives this port.
         view.postWebMessage(new WebMessage(PORT_MESSAGE, new WebMessagePort[] { channel[1] }), Uri.parse(origin));
         send("ready", message -> message.put("version", 1).put("apiLevel", Build.VERSION.SDK_INT)
+            .put("presentation", true)
             .put("alerts", new JSONArray(AlertNotifications.conversations(activity))));
         send("permissions", permissions::describe);
         systemThemeChanged();
@@ -96,6 +99,10 @@ final class AndroidHost {
             case "theme":
                 if (request.opt("dark") instanceof Boolean) pageTheme.changed(request.optBoolean("dark"));
                 break;
+            case "presentation":
+                presentation.set(request.optBoolean("immersive"), request.optString("orientation"),
+                    request.optBoolean("keepAwake"));
+                break;
             case "notify":
                 AlertNotifications.post(activity, origin, request);
                 break;
@@ -125,6 +132,11 @@ final class AndroidHost {
     /** Whether the page reported a call, so leaving the screen must not end it. */
     boolean inCall() {
         return call != null;
+    }
+
+    /** Android shows the bars again for a dialog or the keyboard. */
+    void windowFocused() {
+        presentation.restore();
     }
 
     void resumed() {
@@ -228,6 +240,7 @@ final class AndroidHost {
     void reset() {
         call = null;
         showCall();
+        presentation.set(false, "any", false);
         AlertNotifications.clearCalls(activity);
         WebMessagePort previous = page;
         page = null;

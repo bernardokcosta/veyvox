@@ -486,7 +486,8 @@
       "voicePresence": "Xem ai đang ở trong kênh thoại",
       "profilesRead": "Đọc tên và ảnh đại diện của thành viên",
       "rankingRead": "Đọc bảng xếp hạng",
-      "rankingWrite": "Ghi kết quả và trao XP"
+      "rankingWrite": "Ghi kết quả và trao XP",
+      "realtimeData": "Trao đổi dữ liệu trực tiếp với những người chơi khác trong cuộc gọi"
     },
     "pending": {
       "message": "Phiên bản {{version}} yêu cầu thêm quyền:",

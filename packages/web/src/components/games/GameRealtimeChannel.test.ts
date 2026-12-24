@@ -1,0 +1,392 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConnectionState, DataPacket_Kind, RoomEvent, type Room } from 'livekit-client';
+import type { VeyvoxGameBridgeHostMessage } from '@veyvox/shared/src/games';
+import { useVoiceStore } from '../../stores/voiceStore';
+import { dispatchGameData, gameTopic } from '../../utils/gameDataBus';
+import { GameRealtimeChannel } from './GameRealtimeChannel';
+
+vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
+
+type Handler = (...args: unknown[]) => void;
+type HostMessage<T extends VeyvoxGameBridgeHostMessage['type']> = Extract<VeyvoxGameBridgeHostMessage, { type: T }>;
+
+/** The parts of a LiveKit room the channel touches. */
+class FakeRoom {
+  state = ConnectionState.Connected;
+  remoteParticipants = new Map<string, { identity: string }>();
+  localParticipant = { publishData: vi.fn<(data: Uint8Array, options: unknown) => Promise<void>>(() => Promise.resolve()) };
+  private handlers = new Map<string, Set<Handler>>();
+  on(event: string, handler: Handler) {
+    if (!this.handlers.has(event)) this.handlers.set(event, new Set());
+    this.handlers.get(event)!.add(handler);
+    return this;
+  }
+  off(event: string, handler: Handler) {
+    this.handlers.get(event)?.delete(handler);
+    return this;
+  }
+  emit(event: string, ...args: unknown[]) {
+    for (const handler of this.handlers.get(event) ?? []) handler(...args);
+  }
+  listenerCount() {
+    return [...this.handlers.values()].reduce((sum, set) => sum + set.size, 0);
+  }
+}
+
+const TOPIC = gameTopic('juns', 'room-1');
+const HERE = { gameId: 'juns', roomId: 'room-1' };
+let room: FakeRoom;
+let current: FakeRoom | null;
+let posted: VeyvoxGameBridgeHostMessage[];
+let channel: GameRealtimeChannel;
+
+function make(permitted = true) {
+  return new GameRealtimeChannel({
+    gameId: 'juns', roomId: 'room-1', channelId: 'voice', selfId: 'me', permitted,
+    getRoom: () => current as unknown as Room | null,
+    post: (message) => { posted.push(message); },
+  });
+}
+
+const of = <T extends VeyvoxGameBridgeHostMessage['type']>(type: T) =>
+  posted.filter((message): message is HostMessage<T> => message.type === type);
+const peers = () => of('host:realtime_peers').at(-1)?.peers.map((peer) => peer.userId) ?? [];
+const errors = () => of('host:realtime_error').map((message) => message.code);
+const received = () => of('host:realtime_message');
+
+async function settle() {
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+function connect(userId: string, target = room) {
+  target.remoteParticipants.set(userId, { identity: `${userId}:${userId}-name` });
+  target.emit(RoomEvent.ParticipantConnected);
+}
+
+function status(userId: string, game: { gameId: string; roomId: string } | undefined) {
+  useVoiceStore.setState(({ voiceUserStates }) => {
+    const next = new Map(voiceUserStates);
+    next.set(userId, { isMuted: false, isDeafened: false, isCameraOn: false, isScreenSharing: false, ...(game ? { game } : {}) } as never);
+    return { voiceUserStates: next };
+  });
+}
+
+function drop(userId: string) {
+  room.remoteParticipants.delete(userId);
+  room.emit(RoomEvent.ParticipantDisconnected);
+  useVoiceStore.setState(({ voiceUserStates }) => {
+    const next = new Map(voiceUserStates);
+    next.delete(userId);
+    return { voiceUserStates: next };
+  });
+}
+
+function packet(from: string, data: string | Uint8Array, { topic = TOPIC, reliable = false } = {}) {
+  const body = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  const payload = new Uint8Array(body.byteLength + 1);
+  payload[0] = typeof data === 'string' ? 1 : 0;
+  payload.set(body, 1);
+  dispatchGameData({ topic, identity: `${from}:${from}-name`, payload, reliable });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+  room = new FakeRoom();
+  current = room;
+  posted = [];
+  useVoiceStore.setState({
+    ...useVoiceStore.getInitialState(),
+    currentVoiceChannelId: 'voice', isLiveKitConnected: true, voiceConnectionStatus: 'connected',
+    voiceUserStates: new Map(), participants: [],
+  });
+  channel = make();
+});
+
+afterEach(() => {
+  channel.close();
+  vi.useRealTimers();
+});
+
+describe('opening', () => {
+  it('refuses a game without the permission, for good', () => {
+    channel = make(false);
+    connect('ana');
+    status('ana', HERE);
+    channel.open('r1');
+    expect(of('host:realtime_opened')).toEqual([expect.objectContaining({ requestId: 'r1', ok: false, code: 'not_permitted' })]);
+    channel.send({ type: 'game:realtime_send', to: ['ana'], channel: 'fast', data: 'x' });
+    expect(errors()).toEqual(['not_permitted']);
+    expect(room.localParticipant.publishData).not.toHaveBeenCalled();
+    packet('ana', 'x');
+    expect(received()).toEqual([]);
+  });
+
+  it('answers with who this is and the limits, then the state and the peers', () => {
+    connect('ana');
+    status('ana', HERE);
+    channel.open('r1');
+    expect(posted.map((message) => message.type)).toEqual([
+      'host:realtime_opened', 'host:realtime_state', 'host:realtime_peers',
+    ]);
+    expect(posted[0]).toEqual({
+      type: 'host:realtime_opened', requestId: 'r1', ok: true, selfId: 'me', maxFastBytes: 1200, maxReliableBytes: 14 * 1024,
+    });
+    expect(posted[1]).toEqual({ type: 'host:realtime_state', state: 'open', congested: false });
+    expect(posted[2]).toEqual({
+      type: 'host:realtime_peers',
+      peers: [{ userId: 'ana', displayName: 'ana-name', avatarUrl: null, connected: true }],
+    });
+  });
+
+  it('is closed outside the call', () => {
+    current = null;
+    useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'disconnected' });
+    channel.open('r1');
+    expect(of('host:realtime_opened')[0]).toMatchObject({ ok: false, code: 'closed' });
+  });
+
+  it('stops listening when closed', () => {
+    channel.open('r1');
+    expect(room.listenerCount()).toBeGreaterThan(0);
+    channel.close();
+    expect(room.listenerCount()).toBe(0);
+    expect(of('host:realtime_state').at(-1)).toMatchObject({ state: 'closed' });
+    channel.send({ type: 'game:realtime_send', to: ['ana'], channel: 'fast', data: 'x' });
+    expect(errors()).toEqual(['closed']);
+  });
+});
+
+describe('peers', () => {
+  it('are the people of the LiveKit room with this same game room open, latecomers included', async () => {
+    connect('ana');
+    connect('bystander');
+    connect('other');
+    status('ana', HERE);
+    status('bystander', undefined);
+    status('other', { gameId: 'juns', roomId: 'room-2' });
+    status('ghost', HERE);
+    channel.open('r1');
+    expect(peers()).toEqual(['ana']);
+
+    connect('late');
+    await settle();
+    expect(peers()).toEqual(['ana']);
+    status('late', HERE);
+    await settle();
+    expect(peers()).toEqual(['ana', 'late']);
+  });
+
+  it('keeps a dropped peer listed for 15 seconds, and leaves one who closed the game out soon', async () => {
+    for (const id of ['ana', 'bia']) { connect(id); status(id, HERE); }
+    channel.open('r1');
+
+    drop('ana');
+    await settle();
+    expect(of('host:realtime_peers').at(-1)!.peers).toEqual([
+      expect.objectContaining({ userId: 'ana', connected: false }),
+      expect.objectContaining({ userId: 'bia', connected: true }),
+    ]);
+    channel.send({ type: 'game:realtime_send', to: ['ana'], channel: 'reliable', data: 'x' });
+    expect(room.localParticipant.publishData).not.toHaveBeenCalled();
+    expect(errors()).toEqual([]);
+
+    vi.advanceTimersByTime(14_000);
+    await settle();
+    expect(peers()).toEqual(['ana', 'bia']);
+    connect('ana');
+    status('ana', HERE);
+    await settle();
+    expect(of('host:realtime_peers').at(-1)!.peers[0]).toMatchObject({ userId: 'ana', connected: true });
+
+    drop('ana');
+    await settle();
+    vi.advanceTimersByTime(15_100);
+    await settle();
+    expect(peers()).toEqual(['bia']);
+
+    status('bia', undefined);
+    await settle();
+    vi.advanceTimersByTime(1_600);
+    await settle();
+    expect(peers()).toEqual([]);
+  });
+});
+
+describe('sending', () => {
+  beforeEach(() => {
+    for (const id of ['ana', 'bia']) { connect(id); status(id, HERE); }
+    connect('bystander');
+    channel.open('r1');
+  });
+  const send = (data: string | ArrayBuffer, kind: 'fast' | 'reliable' = 'fast', to = ['ana']) =>
+    channel.send({ type: 'game:realtime_send', to, channel: kind, data });
+
+  it('addresses each packet to the chosen peers, on the topic of the game room', () => {
+    send('hi', 'fast', ['ana', 'bia', 'ana']);
+    send(new Uint8Array([7, 8]).buffer, 'reliable');
+    const [first, second] = room.localParticipant.publishData.mock.calls;
+    expect([...first![0]]).toEqual([1, 104, 105]);
+    expect(first![1]).toEqual({ reliable: false, topic: TOPIC, destinationIdentities: ['ana:ana-name', 'bia:bia-name'] });
+    expect([...second![0]]).toEqual([0, 7, 8]);
+    expect(second![1]).toMatchObject({ reliable: true, destinationIdentities: ['ana:ana-name'] });
+  });
+
+  it('never sends to someone who is not a peer, nor to everyone through an empty list', () => {
+    send('hi', 'fast', ['bystander']);
+    send('hi', 'fast', []);
+    expect(room.localParticipant.publishData).not.toHaveBeenCalled();
+    send('hi', 'fast', ['ana', 'bystander']);
+    expect(room.localParticipant.publishData.mock.calls[0]![1]).toMatchObject({ destinationIdentities: ['ana:ana-name'] });
+    expect(errors()).toEqual(['not_peer']);
+  });
+
+  it('limits the size per channel', () => {
+    send(new ArrayBuffer(1200));
+    send(new ArrayBuffer(14 * 1024), 'reliable');
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(2);
+    send(new ArrayBuffer(1201));
+    send(new ArrayBuffer(14 * 1024 + 1), 'reliable');
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(2);
+    expect(errors()).toEqual(['too_large']);
+  });
+
+  it('allows 200 messages a second and reports the rest once a second', async () => {
+    const burst = async (count: number) => {
+      for (let i = 0; i < count; i++) { send('x'); await settle(); }
+    };
+    await burst(400);
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(200);
+    expect(errors()).toEqual(['rate_limited']);
+    vi.advanceTimersByTime(1_001);
+    await burst(300);
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(400);
+    expect(errors()).toEqual(['rate_limited', 'rate_limited']);
+  });
+
+  it('allows 256 kB a second', async () => {
+    for (let i = 0; i < 30; i++) { send(new ArrayBuffer(14 * 1024), 'reliable'); await settle(); }
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(18);
+  });
+
+  it('drops fast messages the connection has not taken instead of queueing them', () => {
+    room.localParticipant.publishData.mockReturnValue(new Promise(() => {}));
+    for (let i = 0; i < 50; i++) send('x');
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(16);
+    expect(errors()).toEqual([]);
+  });
+
+  it('reports congestion of the fast channel only', () => {
+    room.emit(RoomEvent.DCBufferStatusChanged, false, DataPacket_Kind.RELIABLE);
+    expect(of('host:realtime_state')).toHaveLength(1);
+    room.emit(RoomEvent.DCBufferStatusChanged, false, DataPacket_Kind.LOSSY);
+    expect(of('host:realtime_state').at(-1)).toEqual({ type: 'host:realtime_state', state: 'open', congested: true });
+    room.emit(RoomEvent.DCBufferStatusChanged, true, DataPacket_Kind.LOSSY);
+    expect(of('host:realtime_state').at(-1)).toMatchObject({ congested: false });
+  });
+});
+
+describe('receiving', () => {
+  beforeEach(() => {
+    connect('ana');
+    status('ana', HERE);
+    connect('bystander');
+    channel.open('r1');
+  });
+
+  it('delivers text as text and bytes as bytes, from the LiveKit identity', () => {
+    packet('ana', 'olá');
+    packet('ana', new Uint8Array([1, 2, 3]), { reliable: true });
+    const [text, bytes] = received();
+    expect(text).toEqual({ type: 'host:realtime_message', from: 'ana', channel: 'fast', data: 'olá' });
+    expect(bytes).toMatchObject({ from: 'ana', channel: 'reliable' });
+    expect([...new Uint8Array(bytes!.data as ArrayBuffer)]).toEqual([1, 2, 3]);
+  });
+
+  it('drops what is not from a peer, for another room, too large or malformed', () => {
+    packet('bystander', 'x');
+    packet('ana', 'x', { topic: gameTopic('juns', 'room-2') });
+    packet('ana', 'x', { topic: gameTopic('juno', 'room-1') });
+    packet('ana', new Uint8Array(1201));
+    packet('ana', new Uint8Array(14 * 1024 + 1), { reliable: true });
+    dispatchGameData({ topic: TOPIC, identity: 'ana:ana-name', payload: new Uint8Array(), reliable: false });
+    dispatchGameData({ topic: TOPIC, identity: 'ana:ana-name', payload: new Uint8Array([9, 1]), reliable: false });
+    expect(received()).toEqual([]);
+  });
+
+  it('drops what a peer sends beyond twice the limit at once', () => {
+    for (let i = 0; i < 1000; i++) packet('ana', 'x');
+    expect(received()).toHaveLength(400);
+  });
+
+  it('holds a newcomer\'s reliable messages until their status arrives, and forgets old ones', async () => {
+    connect('late');
+    packet('late', 'hello', { reliable: true });
+    packet('late', 'stale', { reliable: false });
+    await settle();
+    expect(received()).toEqual([]);
+    status('late', HERE);
+    await settle();
+    expect(received().map((message) => message.data)).toEqual(['hello']);
+
+    packet('bystander', 'early', { reliable: true });
+    vi.advanceTimersByTime(3_100);
+    status('bystander', HERE);
+    await settle();
+    expect(received()).toHaveLength(1);
+  });
+});
+
+describe('a voice reconnect', () => {
+  beforeEach(() => {
+    connect('ana');
+    status('ana', HERE);
+    channel.open('r1');
+  });
+
+  it('says so, refuses only reliable messages, and goes on with the same peers', async () => {
+    room.state = ConnectionState.Reconnecting;
+    useVoiceStore.setState({ voiceConnectionStatus: 'reconnecting', isLiveKitConnected: false });
+    room.remoteParticipants.clear();
+    await settle();
+    expect(of('host:realtime_state').at(-1)).toMatchObject({ state: 'reconnecting' });
+    channel.send({ type: 'game:realtime_send', to: ['ana'], channel: 'fast', data: 'x' });
+    expect(errors()).toEqual([]);
+    channel.send({ type: 'game:realtime_send', to: ['ana'], channel: 'reliable', data: 'x' });
+    expect(errors()).toEqual(['closed']);
+    vi.advanceTimersByTime(30_000);
+    await settle();
+    expect(peers()).toEqual(['ana']);
+
+    room.state = ConnectionState.Connected;
+    connect('ana');
+    useVoiceStore.setState({ voiceConnectionStatus: 'connected', isLiveKitConnected: true });
+    await settle();
+    expect(of('host:realtime_state').at(-1)).toMatchObject({ state: 'open' });
+    channel.send({ type: 'game:realtime_send', to: ['ana'], channel: 'fast', data: 'x' });
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the new room of an automatic rejoin', async () => {
+    current = null;
+    useVoiceStore.setState({ voiceConnectionStatus: 'disconnected', isLiveKitConnected: false, voiceRejoinPending: true });
+    await settle();
+    expect(of('host:realtime_state').at(-1)).toMatchObject({ state: 'reconnecting' });
+
+    const next = new FakeRoom();
+    connect('ana', next);
+    current = next;
+    useVoiceStore.setState({ voiceConnectionStatus: 'connected', isLiveKitConnected: true, voiceRejoinPending: false });
+    await settle();
+    expect(room.listenerCount()).toBe(0);
+    channel.send({ type: 'game:realtime_send', to: ['ana'], channel: 'fast', data: 'x' });
+    expect(next.localParticipant.publishData).toHaveBeenCalledTimes(1);
+    expect(room.localParticipant.publishData).not.toHaveBeenCalled();
+  });
+
+  it('closes when the user leaves the channel', async () => {
+    useVoiceStore.setState({ currentVoiceChannelId: null, isLiveKitConnected: false, voiceConnectionStatus: 'disconnected' });
+    await settle();
+    expect(of('host:realtime_state').at(-1)).toMatchObject({ state: 'closed' });
+  });
+});
