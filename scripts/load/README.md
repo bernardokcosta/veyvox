@@ -86,6 +86,8 @@ node scripts/load/game-call.mjs --livekit <livekit-server> --browser <msedge or 
   causes, renders per minute, and processor use per process.
 - `--script <module>` runs a module's default export in the measured call instead
   of waiting, to click, press keys or limit the network.
+- Without a window Edge sometimes declares the page hidden by itself, and the game
+  then draws nothing. Repeat a run whose `game.frameGaps` has far fewer frames.
 - All people run on this one computer, so compare two builds on it; the numbers say
   nothing about another. Repeat each run and interleave the builds.
 

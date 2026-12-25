@@ -257,7 +257,7 @@ The game's iframe gets the keyboard when it comes on screen and when the user re
 
 ### 4.6. Notes for Authors
 
-- **Minimized, the game's frame has no size.** The page stays loaded, but its window is 0×0 and the browser stops calling `requestAnimationFrame`. Simulate and send from the worker clock below, not from the drawing loop, skip a canvas of size zero, and take `resize` as the sign to draw again.
+- **Minimized, the game's frame has no size.** The page stays loaded and its window is 0×0. Do not count on `requestAnimationFrame` there: Chromium goes on calling it at the full rate (measured in 1.18.6), another browser may stop. Stop drawing on `host:visibility_changed` with `visible: false`, skip a canvas of size zero, and simulate and send from the worker clock below, not from the drawing loop.
 - Run the match's clock in a `blob:` worker. Timers of a hidden page are slowed down; a worker's messages are not.
 - Send only to peers with `connected: true`, and send the full state again when one returns.
 - Check `features` before using anything from 4.3 to 4.5; the same bundle then runs on an older Veyvox.
