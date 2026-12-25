@@ -200,6 +200,7 @@ export class GameRealtimeChannel {
     this.followRoom(null);
     clearTimeout(this.peerTimer);
     clearTimeout(this.statsTimer);
+    this.statsTimer = undefined;
     this.stats = NO_SAMPLE;
     this.peers.clear();
     this.early.clear();

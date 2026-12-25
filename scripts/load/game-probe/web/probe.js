@@ -9,7 +9,7 @@ const SNAPSHOT_MS = 50, COMMAND_MS = 1000 / 60, PING_MS = 1000 / 30, LOST_AFTER_
 /** Main-thread work per drawn frame, like a game on a slow computer. */
 window.probeFrameWork = 8;
 
-const post = (message, transfer) => parent.postMessage(message, '*', transfer ?? []);
+const post = (message, transfer) => parent.postMessage(message, location.ancestorOrigins[0], transfer ?? []);
 const now = () => performance.timeOrigin + performance.now();
 const log = document.getElementById('log');
 

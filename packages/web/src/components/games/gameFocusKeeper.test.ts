@@ -7,6 +7,9 @@ let field: HTMLInputElement;
 let playable: boolean;
 let focusGame: ReturnType<typeof vi.fn<(afresh: boolean) => void>>;
 let keeper: GameFocusKeeper;
+const nativeFocus = HTMLElement.prototype.focus;
+/** The browser's own way to move the focus, as for Tab: no script calls `focus()`. */
+const browserFocus = (element: HTMLElement) => { nativeFocus.call(element); };
 
 function add<T extends keyof HTMLElementTagNameMap>(tag: T): HTMLElementTagNameMap[T] {
   return document.body.appendChild(document.createElement(tag));
@@ -18,7 +21,7 @@ function pointer(type: string) {
 
 function click(element: HTMLElement) {
   pointer('pointerdown');
-  element.focus();
+  browserFocus(element);
   pointer('pointerup');
   element.click();
 }
@@ -56,6 +59,15 @@ describe('focus nobody asked for', () => {
     expect(document.activeElement).toBe(field);
   });
 
+  it('leaves with Tab or a screen reader, whose keys only the game sees, and stays away', () => {
+    click(button);
+    vi.advanceTimersByTime(5_000);
+    expect(document.activeElement).toBe(iframe);
+    browserFocus(button);
+    vi.advanceTimersByTime(10_000);
+    expect(document.activeElement).toBe(button);
+  });
+
   it('is left alone while the game is covered', () => {
     playable = false;
     field.focus();
@@ -80,6 +92,22 @@ describe('giving the keyboard back', () => {
     menu.remove();
     vi.advanceTimersByTime(200);
     expect(document.activeElement).toBe(iframe);
+  });
+
+  it('waits for a dialog over the game that says nothing about itself', () => {
+    let front: Element = add('div');
+    Object.assign(document, { elementFromPoint: () => front });
+    click(button);
+    vi.advanceTimersByTime(2_000);
+    field.focus();
+    expect(document.activeElement).toBe(field);
+    field.blur();
+    vi.advanceTimersByTime(2_000);
+    expect(focusGame).not.toHaveBeenCalled();
+    front = iframe;
+    vi.advanceTimersByTime(200);
+    expect(document.activeElement).toBe(iframe);
+    Reflect.deleteProperty(document, 'elementFromPoint');
   });
 
   it('does not happen under a held pointer', () => {
@@ -124,8 +152,21 @@ describe('giving the keyboard back', () => {
     expect(focusGame.mock.calls).toEqual([[true]]);
   });
 
+  it('leaves a game alone that goes in and out of fullscreen itself', () => {
+    const setFullscreen = (element: Element | null) => {
+      Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => element });
+      document.dispatchEvent(new Event('fullscreenchange'));
+      vi.advanceTimersByTime(1_000);
+    };
+    setFullscreen(iframe);
+    setFullscreen(null);
+    expect(focusGame).not.toHaveBeenCalled();
+    Reflect.deleteProperty(document, 'fullscreenElement');
+  });
+
   it('ends with the game', () => {
     keeper.stop();
+    expect(HTMLElement.prototype.focus).toBe(nativeFocus);
     click(button);
     vi.advanceTimersByTime(5_000);
     expect(document.activeElement).toBe(button);

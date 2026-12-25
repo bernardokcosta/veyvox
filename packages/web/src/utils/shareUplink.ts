@@ -9,6 +9,8 @@ const FILLED_READS = 3;
 /** What is left to the share, so that a game's packets and voice do not queue behind it. */
 const SHARE_OF_UPLOAD = 0.6;
 const MIN_KBPS = 300;
+/** A limit that still fills the upload goes on down: a second layer or codec comes on top of it. */
+const LOWER = 0.8;
 /** The browser's estimate only grows with what is sent, so finding more room takes trying. */
 const RAISE = 1.5;
 const RAISE_AFTER_READS = 2;
@@ -38,10 +40,11 @@ export function stepShareLimit(state: ShareLimit, { uploadKbps, videoKbps }: Pic
   const sinceRaise = state.sinceRaise === null || state.sinceRaise >= FAILED_RAISE_READS ? null : state.sinceRaise + 1;
   if (videoKbps >= uploadKbps * FILLED) {
     const filledReads = state.filledReads + 1;
-    if (state.kbps === null && filledReads < FILLED_READS) return { ...state, filledReads };
-    const kbps = Math.max(MIN_KBPS, Math.round(uploadKbps * SHARE_OF_UPLOAD));
+    // A raise that was too much ends at once; a new limit first gets time to work.
+    if (sinceRaise === null && filledReads < FILLED_READS) return { ...state, filledReads, sinceRaise };
+    const ceiling = state.kbps === null ? Infinity : state.kbps * LOWER;
     return {
-      kbps: state.kbps === null ? kbps : Math.min(kbps, state.kbps),
+      kbps: Math.max(MIN_KBPS, Math.round(Math.min(uploadKbps * SHARE_OF_UPLOAD, ceiling))),
       filledReads: 0,
       calmReads: 0,
       raiseAfter: sinceRaise === null ? state.raiseAfter : Math.min(Math.max(state.raiseAfter * 2, FAILED_RAISE_AFTER_READS), MAX_RAISE_AFTER_READS),

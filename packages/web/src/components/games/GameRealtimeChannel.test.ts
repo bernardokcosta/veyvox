@@ -336,6 +336,19 @@ describe('the state of the connection', () => {
   });
 });
 
+it('stops reading the connection when it closes during a read', async () => {
+  let answer: (value: unknown) => void = () => {};
+  stats.sample.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+  channel.open('r1');
+  await vi.advanceTimersByTimeAsync(1);
+  channel.close();
+  const count = posted.length;
+  answer({ ...NO_SAMPLE, rttMs: 9 });
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(posted).toHaveLength(count);
+  expect(stats.sample).toHaveBeenCalledTimes(1);
+});
+
 it('takes no packet through a store or the console, either way', async () => {
   connect('ana');
   status('ana', HERE);

@@ -145,7 +145,7 @@ module.exports = tseslint.config(
       globals: {
         window: 'readonly', document: 'readonly', performance: 'readonly', parent: 'readonly',
         Worker: 'readonly', Blob: 'readonly', URL: 'readonly', requestAnimationFrame: 'readonly',
-        innerWidth: 'readonly', innerHeight: 'readonly',
+        innerWidth: 'readonly', innerHeight: 'readonly', location: 'readonly',
       },
     },
   },

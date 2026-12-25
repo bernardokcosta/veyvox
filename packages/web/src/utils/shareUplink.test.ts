@@ -39,6 +39,13 @@ describe('stepShareLimit', () => {
     expect(read(state, 1000, 100, 100).kbps).toBe(600);
   });
 
+  it('goes on down while the share still fills the upload, but gives each limit time to work', () => {
+    const limited = read(NO_LIMIT, 1000, 950, 3);
+    expect(read(limited, 1000, 900, 2).kbps).toBe(600);
+    expect(read(limited, 1000, 900, 3).kbps).toBe(480);
+    expect(read(limited, 1000, 900, 30).kbps).toBe(300);
+  });
+
   it('waits longer after each raise that filled the upload again', () => {
     let state = read(NO_LIMIT, 1000, 950, 3);
     const waits: number[] = [];

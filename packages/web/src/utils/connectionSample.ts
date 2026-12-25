@@ -1,5 +1,5 @@
 import type { Room } from 'livekit-client';
-import { discoverPeerConnections } from './livekitInternals';
+import { discoverPeerConnections, getPublisherPC } from './livekitInternals';
 
 export interface ConnectionSample {
   /** Round trip to the call's server. Null until the browser has measured it. */
@@ -42,6 +42,7 @@ export function createConnectionSampler(): (room: Room) => Promise<ConnectionSam
     let videoBytes = 0;
     let received = 0;
     let lost = 0;
+    const publisher = getPublisherPC(room);
     for (const connection of discoverPeerConnections(room)) {
       let reports: RTCStatsReport;
       try {
@@ -54,7 +55,8 @@ export function createConnectionSampler(): (room: Room) => Promise<ConnectionSam
         if (report.type === 'transport' && report.selectedCandidatePairId) {
           const pair = reports.get(report.selectedCandidatePairId) as StatsReport | undefined;
           if (pair?.currentRoundTripTime !== undefined) rttMs = Math.round(pair.currentRoundTripTime * 1000);
-          if (pair?.availableOutgoingBitrate !== undefined) uploadKbps = Math.round(pair.availableOutgoingBitrate / 1000);
+          // A connection that only receives has an estimate too, for nothing.
+          if (connection === publisher && pair?.availableOutgoingBitrate !== undefined) uploadKbps = Math.round(pair.availableOutgoingBitrate / 1000);
         } else if (report.type === 'outbound-rtp' && report.kind === 'video') {
           videoBytes += report.bytesSent ?? 0;
         } else if (report.type === 'remote-inbound-rtp' && report.fractionLost !== undefined) {

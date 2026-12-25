@@ -2,17 +2,17 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Room } from 'livekit-client';
 import { createConnectionSampler, NO_SAMPLE } from './connectionSample';
 
-const { connections } = vi.hoisted(() => ({ connections: vi.fn() }));
-vi.mock('./livekitInternals', () => ({ discoverPeerConnections: connections }));
+const { connections, publisher } = vi.hoisted(() => ({ connections: vi.fn(), publisher: vi.fn() }));
+vi.mock('./livekitInternals', () => ({ discoverPeerConnections: connections, getPublisherPC: publisher }));
 
 let reports: Record<string, object>;
 const room = {} as Room;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['performance', 'setTimeout'] });
-  connections.mockReturnValue([{
-    getStats: async () => new Map(Object.entries(reports).map(([id, report]) => [id, { id, ...report }])),
-  }]);
+  const connection = { getStats: async () => new Map(Object.entries(reports).map(([id, report]) => [id, { id, ...report }])) };
+  connections.mockReturnValue([connection]);
+  publisher.mockReturnValue(connection);
 });
 afterEach(() => { vi.useRealTimers(); });
 
@@ -31,6 +31,12 @@ function call({ received = 100, lost = 0, sent = 0, rtt = 0.0421, fractionLost =
 it('reads the round trip and the upload of the connection in use', async () => {
   call();
   expect(await createConnectionSampler()(room)).toEqual({ rttMs: 42, lossPercent: 0, uploadKbps: 2000, videoKbps: null });
+});
+
+it('takes the upload only from the connection that sends', async () => {
+  call();
+  publisher.mockReturnValue(null);
+  expect(await createConnectionSampler()(room)).toMatchObject({ rttMs: 42, uploadKbps: null });
 });
 
 it('reports loss and video since the last sample, and the worse direction', async () => {

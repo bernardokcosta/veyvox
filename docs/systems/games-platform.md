@@ -225,7 +225,7 @@ For games that send many small messages a second. The messages go through the Li
 - **`fast`** is unordered and may be lost: at most 1200 bytes. When the connection does not keep up, messages are dropped, never queued. **`reliable`** is ordered and arrives: at most 14 KiB. Up to 256 KiB may wait; more is refused with `rate_limited`. While reconnecting it is refused with `closed`, and the game decides what to send afterwards.
 - **Limits.** 200 messages and 256 kB a second per client, both channels together, counted once however many recipients a message has. A receiver drops what one sender sends beyond that.
 - **Voice first.** Voice travels as media, not in these channels, and the small `fast` buffer keeps game data from piling up in front of it.
-- **The own screen share yields.** A share takes all the upload there is, and every packet of the game then waits behind it. While a channel is open and the video sent fills the browser's estimate of the upload for three seconds, the share is held to 60 % of it (`utils/shareUplink.ts`). The limit is raised again step by step where there is room, with a growing wait after a step that was too much, and ends with the channel. A share that fits is not touched, and the saved quality never changes.
+- **The own screen share yields.** A share takes all the upload there is, and every packet of the game then waits behind it. While a channel is open and the video sent fills the browser's estimate of the upload for three seconds, the share is held to 60 % of it, and to less if that still fills it (`utils/shareUplink.ts`). The limit is raised again step by step where there is room, with a growing wait after a step that was too much, and ends with the channel. A share that fits is not touched, and the saved quality never changes.
 - **A packet's path in the client** has no store, no React state and no log in it: `gameDataBus` to `GameRealtimeChannel` to `postMessage`, and back. A test holds that.
 - **A receiver trusts the sender's browser as far as the game does.** The host of the match is a player's browser; Veyvox proves who sent a message, not that it is fair.
 
@@ -242,8 +242,8 @@ The game's iframe gets the keyboard when it comes on screen and when the user re
 
 `gameFocusKeeper.ts` keeps the keyboard there while the game is on screen and uncovered:
 
-- A field or button that Veyvox focuses by itself, more than a second after the user's last click or key, does not get the focus.
-- After a click on one of Veyvox's buttons, a closed panel, and going in or out of fullscreen, the game gets it back. Not while the user types, has a menu open, holds the pointer, selected text, or walks the page with Tab.
+- A field or button that a script of Veyvox focuses by itself, more than a second after the user's last click or key, does not get the focus. Tab and a screen reader leave the game as in any page.
+- After a click on one of Veyvox's buttons, a closed panel, and going in or out of the call's fullscreen, the game gets it back. Not while the user types, has a menu or a dialog open, holds the pointer, selected text, or walks the page with Tab.
 
 **A locked pointer** (`requestPointerLock`) survives all of that, also a Veyvox panel over the game, a notice and a call that rings. The browser itself ends it when the page goes in or out of fullscreen or another window comes to the front, and only a click in the game can lock it again: listen to `pointerlockchange` and say so on screen. Push-to-talk works with a locked pointer and keys held.
 
