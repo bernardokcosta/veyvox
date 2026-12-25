@@ -34,6 +34,7 @@ import { consumeIntentionalCameraOff, markIntentionalCameraOff } from '../utils/
 import { republishMicrophone, silenceWhileReconnecting } from '../utils/micPublish';
 import { parseIdentity } from '../utils/liveKitIdentity';
 import { dispatchGameData, isGameTopic } from '../utils/gameDataBus';
+import { gamePerfEnabled, sharedNow } from '../utils/gamePerf';
 import { applyReceivePolicy, subscribeIfWanted } from '../utils/receivePolicy';
 import { cancelVoiceAutoRejoin, startVoiceAutoRejoin } from '../utils/voiceAutoRejoin';
 import { AudioManager } from '../audio/AudioManager';
@@ -1171,6 +1172,7 @@ export function useLiveKit() {
           if (participant) {
             dispatchGameData({
               topic, payload, identity: participant.identity, reliable: kind === DataPacket_Kind.RELIABLE,
+              ...(gamePerfEnabled && { receivedAt: sharedNow() }),
             });
           }
           return;

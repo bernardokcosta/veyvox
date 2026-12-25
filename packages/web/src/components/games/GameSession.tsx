@@ -11,6 +11,7 @@ import { GameIframeHost } from './GameIframeHost';
 import { GameImmersiveControls } from './GameImmersiveControls';
 import { useGamePresentation, useGamePresentationStore } from './gamePresentation';
 import { useGameStageAnchor } from './gameStageAnchor';
+import { countWork } from '../../utils/gamePerf';
 
 const SAFETY_REFRESH_MS = 30_000;
 /** How long a game stays open while the call comes back by itself. */
@@ -65,6 +66,7 @@ function useGameHostElement(): HTMLElement {
  *   who can see the channel knows who is playing.
  */
 export function GameSession() {
+  countWork('render GameSession');
   const userId = useAuthStore((s) => s.user?.id);
   const channelId = useVoiceStore((s) => s.currentVoiceChannelId);
   const connected = useVoiceStore(
@@ -153,6 +155,12 @@ export function GameSession() {
   const mounted = target !== null && joinedRoom !== null && (connected || (recovering && !holdExpired));
   const isStageVisible = mounted && focused && stageMounted;
   useGamePresentation(isStageVisible);
+  useEffect(() => {
+    if (!isStageVisible) return;
+    // globals.css: nothing over the game blurs what it draws.
+    document.documentElement.dataset.gameOnScreen = '';
+    return () => { delete document.documentElement.dataset.gameOnScreen; };
+  }, [isStageVisible]);
 
   if (!mounted) return null;
 

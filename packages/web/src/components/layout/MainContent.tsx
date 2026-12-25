@@ -36,8 +36,10 @@ import { ErrorIsolation } from '../ui/ErrorIsolation';
 import { BotBadge } from '../ui/BotBadge';
 import { BookmarksButton } from './BookmarksButton';
 import { useActiveJump, useJumpStore } from '../../stores/jumpStore';
+import { countWork } from '../../utils/gamePerf';
 
 export function MainContent() {
+  countWork('render MainContent');
   // 1. ALL HOOKS AT THE TOP
   const { t } = useTranslation(['spaces', 'common', 'chat']);
   const channels = useSpaceStore((s) => s.channels);

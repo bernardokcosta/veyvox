@@ -5,6 +5,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useAudioTrackPlayer } from '../../hooks/useAudioTrackPlayer';
 import type { ParticipantInfo } from '../../hooks/useLiveKit';
 import { isLocallyMutedIn, localVolumeIn } from '../../utils/voiceLocalKeys';
+import { countWork } from '../../utils/gamePerf';
 
 /**
  * Manages a Web Audio pipeline for a single audio track.
@@ -68,6 +69,7 @@ function AudioTrackElement({
  * as Chrome keep-alives for WebRTC tracks but produce no sound.
  */
 export function GlobalAudioRenderer() {
+  countWork('render GlobalAudioRenderer');
   const participants = useVoiceStore((s) => s.participants);
   const isDeafenedIntent = useVoiceStore((s) => s.isDeafened);
   const spaceDeafenedUserIds = useVoiceStore((s) => s.spaceDeafenedUserIds);
@@ -80,16 +82,16 @@ export function GlobalAudioRenderer() {
   const watchingStreams = useVoiceStore((s) => s.watchingStreams);
   const streamAttenuationEnabled = useVoiceStore((s) => s.streamAttenuationEnabled);
   const streamAttenuationStrength = useVoiceStore((s) => s.streamAttenuationStrength);
-  const speakingParticipantIds = useVoiceStore((s) => s.speakingParticipantIds);
+  // Somebody else speaks, which lowers a watched stream. A single answer, so that
+  // each person starting or stopping does not go through every audio track.
+  const someoneIsSpeaking = useVoiceStore((s) => s.streamAttenuationEnabled
+    && s.participants.some((p) => !p.isLocal && s.speakingParticipantIds.has(p.identity)));
 
   // Compute effective deafened: user intent || server enforcement
   const spaceId = useSpaceStore((s) => currentVoiceChannelId ? s.channelToSpaceMap.get(currentVoiceChannelId) : null);
   const myId = useAuthStore(s => s.user?.id);
   const spaceKey = (spaceId && myId) ? `${spaceId}:${myId}` : '';
   const isDeafened = isDeafenedIntent || spaceDeafenedUserIds.has(spaceKey);
-
-  // Determine if someone is currently speaking (for stream attenuation)
-  const someoneIsSpeaking = participants.some((p) => !p.isLocal && speakingParticipantIds.has(p.identity));
 
   // Only render audio for remote participants
   const remoteParticipants = participants.filter((p) => !p.isLocal);

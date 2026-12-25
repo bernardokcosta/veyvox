@@ -12,6 +12,7 @@ import { toggleStreamFullscreen } from '../../utils/voiceActions';
 import { useContextMenuStore } from '../../stores/contextMenuStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useGameStore } from '../../stores/gameStore';
+import { useGamePresentationStore } from '../games/gamePresentation';
 import { deriveGridTiles, findFocusedTile, setCameraSubscription, setStreamSubscription, type ParticipantInfo } from '../../hooks/useLiveKit';
 import { NOTHING_HIDDEN } from '../../utils/ownView';
 import { VideoOnlyToggle } from './VideoOnlyToggle';
@@ -217,6 +218,22 @@ describe('VoiceGrid video-only display', () => {
     expect(screen.queryByText('hidden')).not.toBeInTheDocument();
     expect(setCameraSubscription).not.toHaveBeenCalled();
     expect(setStreamSubscription).not.toHaveBeenCalled();
+  });
+
+  it('draws nobody behind a game that fills the screen, and everyone again afterwards', () => {
+    const immersive = (on: boolean) => act(() => useGamePresentationStore.setState({ applied: { immersive: on, orientation: 'any', keepAwake: false } }));
+    useGameStore.setState({
+      target: { userId: 'ada', channelId: 'voice-1', spaceId: 'space-1', origin: window.location.origin },
+      joinedRoom: { gameId: 'juns', version: '1.0.0', roomId: 'room-1' },
+      focused: true,
+    });
+    render(<VoiceGrid participants={[participant('ada', true), participant('bob', false)]} />);
+    expect(screen.getByText('bob')).toBeInTheDocument();
+    immersive(true);
+    expect(screen.getByText('Game stage')).toBeInTheDocument();
+    expect(screen.queryByText('bob')).toBeNull();
+    immersive(false);
+    expect(screen.getByText('bob')).toBeInTheDocument();
   });
 
   it('clears a filtered focus, and showing everyone does not restore it', async () => {

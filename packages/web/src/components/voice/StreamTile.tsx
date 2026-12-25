@@ -19,19 +19,21 @@ import { StreamWatchersBadge } from './StreamWatchersBadge';
 import { VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import type { StreamTile as StreamTileType } from '../../hooks/useLiveKit';
-import { primaryScreenTrack, type TrackStatsSnapshot } from '../../hooks/useTrackStats';
+import { primaryScreenTrack, useTrackStats } from '../../hooks/useTrackStats';
 import {
   classifyStreamHealth,
   useStreamHealthWarning,
 } from '../../hooks/useStreamHealthWarning';
+import { countWork } from '../../utils/gamePerf';
 
 interface StreamTileProps {
   tile: StreamTileType;
   large?: boolean;
+  /** No motion: a game is running beside the tile, and moving pixels would take frames from it. */
+  still?: boolean;
   fullscreenChrome?: string;
   /** Offered at the top of the tile's context menu by a layout that can move it. */
   layoutMenuItem?: ContextMenuItem;
-  stats: TrackStatsSnapshot | null;
   /**
    * VoiceGrid shows a fullscreen button in this tile's top-right corner (in
    * focus mode, beside the Grid button). The status badges move left to
@@ -215,7 +217,8 @@ function handleViewerWatchToggle(sharer: StreamWatchTarget, watching: boolean): 
   void room.localParticipant.publishData(payload, { reliable: true });
 }
 
-export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreenAction = false, layoutMenuItem }: StreamTileProps) {
+export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFullscreenAction = false, layoutMenuItem }: StreamTileProps) {
+  countWork('render StreamTile');
   const { t } = useTranslation(['voice', 'common']);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -248,6 +251,9 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
 
   const openContextMenu = useContextMenuStore((s) => s.open);
 
+  // The tile reads for itself, so a new sample does not draw the whole call.
+  // All readers share one poller, which stops with the last of them.
+  const stats = useTrackStats(isLocal || isWatching);
   // Match stable LiveKit identity, never a display name that another
   // participant can share.
   const screenStat = !stats ? null : isLocal
@@ -472,7 +478,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
       className={`relative overflow-hidden flex items-center justify-center group h-full w-full ${
         fullscreenChrome
           ? 'bg-black'
-          : `bg-surface-base rounded-xl transition-all duration-200 ${
+          : `bg-surface-base rounded-xl ${
               isSpeaking
                 ? 'ring-[3px] ring-status-online shadow-[0_0_12px_rgba(134,239,172,0.25)]'
                 : 'ring-1 ring-tint/[0.06] hover:ring-tint/10'
@@ -494,7 +500,7 @@ export function StreamTile({ tile, large, stats, fullscreenChrome, hasFullscreen
             <div className="relative flex flex-shrink-0">
               <Avatar src={avatar} name={displayName} size={large ? 80 : 44} userId={avatarUserId} user={user ?? undefined} />
               {isSpeaking && (
-                <div data-testid="stream-tile-speaking-ring" className="absolute -inset-1.5 rounded-full ring-[3px] ring-status-online animate-pulse" />
+                <div data-testid="stream-tile-speaking-ring" className={`absolute -inset-1.5 rounded-full ring-[3px] ring-status-online ${still ? '' : 'animate-pulse'}`} />
               )}
             </div>
             <div className={`${large ? 'text-center' : 'text-left flex-1'} min-w-0`}>

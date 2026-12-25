@@ -141,6 +141,10 @@ export interface GameHostFeatures extends GameRoomFeatures {
   keyEvents: 1;
   presentation: 1;
   registeredSfx: 1;
+  /** `host:focus_changed` and `host:init` say why the game is not focused. */
+  focusReason: 1;
+  /** `host:realtime_state` carries `rttMs` and `lossPercent`. Only with `realtime`. */
+  realtimeStats?: 1;
 }
 
 export type GameRealtimeChannelKind = 'fast' | 'reliable';
@@ -164,6 +168,19 @@ export type GameVisibilityReason =
   | 'navigated'
   /** The browser tab or the window is hidden. */
   | 'page_hidden';
+
+/** What stands between the game and the player's input. The first that applies, in this order. */
+export type GameFocusReason =
+  /** Not on screen; `host:visibility_changed` says more. */
+  | 'hidden'
+  /** Another window is in front. */
+  | 'window'
+  /** A dialog or panel of Veyvox is over it. */
+  | 'covered'
+  /** The call is coming back by itself. */
+  | 'reconnecting'
+  /** The player hears nothing, and still sees and controls the game. */
+  | 'deafened';
 
 export type GameOrientation = 'any' | 'landscape' | 'portrait';
 
@@ -214,6 +231,8 @@ export type VeyvoxGameBridgeHostMessage =
         sfxVolume: number;
       };
       focused: boolean;
+      /** Why not, when it is not. */
+      focusReason?: GameFocusReason;
       visible: boolean;
       capabilities: GameCapabilities;
       features: GameHostFeatures;
@@ -232,6 +251,8 @@ export type VeyvoxGameBridgeHostMessage =
   | {
       type: 'host:focus_changed';
       focused: boolean;
+      /** Why not, when it is not. Sent again when only this changes. */
+      reason?: GameFocusReason;
     }
   | {
       type: 'host:visibility_changed';
@@ -265,6 +286,10 @@ export type VeyvoxGameBridgeHostMessage =
       type: 'host:realtime_state';
       state: 'open' | 'reconnecting' | 'closed';
       congested: boolean;
+      /** Round trip to the call's server, in milliseconds. Absent until it is known. */
+      rttMs?: number;
+      /** Voice and video packets that recently got lost on the way here, in percent. An estimate for `fast`. */
+      lossPercent?: number;
     }
   | {
       type: 'host:realtime_error';

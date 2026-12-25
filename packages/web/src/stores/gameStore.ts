@@ -114,6 +114,11 @@ async function resolveRequest(request: GameRoomRequest): Promise<void> {
   useGameStore.setState((state) => (state.requestedRoom === request ? { requestedRoom: null } : state));
 }
 
+/** The open game is what the user is looking at, not minimized nor behind another page. */
+export function isGameOnScreen(state: Pick<GameState, 'joinedRoom' | 'focused' | 'presentedViews'>): boolean {
+  return state.joinedRoom !== null && state.focused && state.presentedViews.size > 0;
+}
+
 export const useGameStore = create<GameState>((set, get) => ({
   supported: false,
   target: null,

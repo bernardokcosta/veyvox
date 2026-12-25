@@ -45,7 +45,6 @@ export function MobileVoiceJoinSheet({
   const spaceMutedUserIds = useVoiceStore((s) => s.spaceMutedUserIds);
   const spaceDeafenedUserIds = useVoiceStore((s) => s.spaceDeafenedUserIds);
   const permissionMutedUserIds = useVoiceStore((s) => s.permissionMutedUserIds);
-  const speakingUserIds = useVoiceStore((s) => s.speakingUserIds);
   const cameraDeviceId = useVoiceStore((s) => s.cameraDeviceId);
   const cameraFacing = useVoiceStore((s) => s.cameraFacing);
 
@@ -379,7 +378,7 @@ export function MobileVoiceJoinSheet({
                       isServerMuted={isSpaceMuted}
                       isServerDeafened={isSpaceDeafened}
                       isPermissionMuted={isPermMuted}
-                      isSpeaking={speakingUserIds.has(userId)}
+                      showsSpeaking
                     />
                   </div>
                 );

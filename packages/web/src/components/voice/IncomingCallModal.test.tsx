@@ -16,6 +16,7 @@ vi.mock('../../audio/AudioManager', () => ({
 import { IncomingCallModal } from './IncomingCallModal';
 import { wsSend } from '../../hooks/useWebSocket';
 import { useVoiceStore } from '../../stores/voiceStore';
+import { useGameStore } from '../../stores/gameStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { initI18n } from '../../i18n';
 import i18n from '../../i18n';
@@ -55,6 +56,24 @@ describe('IncomingCallModal decline', () => {
     fireEvent.click(screen.getByTitle(i18n.t('common:actions.decline')));
 
     expect(useVoiceStore.getState().activeDmCall).toEqual(held);
+  });
+});
+
+describe('IncomingCallModal while a game is played', () => {
+  it('rings in a corner and leaves the game free', () => {
+    const { rerender } = render(<IncomingCallModal />);
+    expect(screen.getByTestId('incoming-call')).toHaveClass('inset-0');
+    useGameStore.setState({
+      joinedRoom: { gameId: 'juns', version: '1.0.0', roomId: 'r1' }, focused: true, presentedViews: new Set([Symbol('view')]),
+    } as never);
+    rerender(<IncomingCallModal />);
+    const card = screen.getByTestId('incoming-call');
+    expect(card).not.toHaveClass('inset-0');
+    expect(card.innerHTML).not.toMatch(/animate-|backdrop-blur/);
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.click(screen.getByTitle(i18n.t('common:actions.decline')));
+    expect(wsSend).toHaveBeenCalledWith({ type: 'dm_call_reject', dmChannelId: 'dm-1' });
+    useGameStore.getState().reset();
   });
 });
 

@@ -8,16 +8,20 @@ import { VoiceStatusBadges, useVoiceStatusBadges } from './VoiceStatusBadges';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import type { UserTile } from '../../hooks/useLiveKit';
 import { BotBadge } from '../ui/BotBadge';
+import { countWork } from '../../utils/gamePerf';
 
 interface VoiceUserProps {
   tile: UserTile;
   large?: boolean;
+  /** No motion: a game is running beside the tile, and moving pixels would take frames from it. */
+  still?: boolean;
   fullscreenChrome?: string;
   /** Offered at the top of the tile's context menu by a layout that can move it. */
   layoutMenuItem?: ContextMenuItem;
 }
 
-export function VoiceUser({ tile, large, fullscreenChrome, layoutMenuItem }: VoiceUserProps) {
+export function VoiceUser({ tile, large, still = false, fullscreenChrome, layoutMenuItem }: VoiceUserProps) {
+  countWork('render VoiceUser');
   const { t } = useTranslation(['voice', 'common']);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -85,7 +89,7 @@ export function VoiceUser({ tile, large, fullscreenChrome, layoutMenuItem }: Voi
     <div
       data-context-menu
       className={`relative overflow-hidden flex items-center justify-center group h-full w-full ${
-        fullscreenChrome ? 'bg-black' : `bg-surface-base rounded-xl transition-all duration-200 ${isSpeaking
+        fullscreenChrome ? 'bg-black' : `bg-surface-base rounded-xl ${isSpeaking
           ? 'ring-[3px] ring-status-online shadow-[0_0_12px_rgba(134,239,172,0.25)]'
           : 'ring-1 ring-tint/[0.06] hover:ring-tint/10'}`
       }`}
@@ -115,7 +119,7 @@ export function VoiceUser({ tile, large, fullscreenChrome, layoutMenuItem }: Voi
               user={user ?? undefined}
             />
             {isSpeaking && (
-              <div className="absolute -inset-1.5 rounded-full ring-[3px] ring-status-online animate-pulse" />
+              <div className={`absolute -inset-1.5 rounded-full ring-[3px] ring-status-online ${still ? '' : 'animate-pulse'}`} />
             )}
           </div>
         </div>

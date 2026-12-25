@@ -1,3 +1,4 @@
+import { Profiler } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -189,6 +190,27 @@ describe('GameSession, GameTile, and GameStage', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('is not rendered again by someone speaking, joining or muting', () => {
+    const renders = vi.fn();
+    render(<Profiler id="session" onRender={renders}><GameSession /></Profiler>);
+    act(() => useGameStore.getState().joinRoom({ gameId: 'juno', roomId: 'juno-1', version: '1.0.0' }));
+    renders.mockClear();
+    act(() => useVoiceStore.setState({ speakingUserIds: new Set(['u2']), speakingParticipantIds: new Set(['u2:grace']) }));
+    act(() => useVoiceStore.setState({ participants: [] }));
+    act(() => useVoiceStore.setState({ voiceUserStates: new Map([['u2', { isMuted: true, isDeafened: false } as never]]) }));
+    expect(renders).not.toHaveBeenCalled();
+  });
+
+  it('marks the page while the game is on screen, for what is drawn over it', () => {
+    render(<><GameSession /><VoiceGrid participants={[]} /></>);
+    const marked = () => 'gameOnScreen' in document.documentElement.dataset;
+    expect(marked()).toBe(false);
+    act(() => useGameStore.getState().joinRoom({ gameId: 'juno', roomId: 'juno-1', version: '1.0.0' }));
+    expect(marked()).toBe(true);
+    act(() => useGameStore.getState().setFocused(false));
+    expect(marked()).toBe(false);
   });
 
   it('closes the game at once when the call ends for good or the channel changes', () => {

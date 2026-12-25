@@ -596,6 +596,21 @@
   }
 }
 
+/* What floats over a running game is solid: a blur would be worked out again for
+   every frame the game draws. The space strip stands beside it and stays glass. */
+[data-game-on-screen] .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(var(--bg-channel));
+}
+[data-game-on-screen] .glass-bubble,
+[data-game-on-screen] .glass-pill,
+[data-game-on-screen] .glass-modal::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(var(--bg-elevated));
+}
+
 @layer utilities {
   /* Space strip glass — in utilities layer so desktop:glass-strip wins over bg-surface-* */
   .glass-strip {

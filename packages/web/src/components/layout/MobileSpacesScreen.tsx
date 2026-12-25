@@ -31,8 +31,10 @@ import { NotificationSettingsModal, type NotificationSettingsModalTarget } from 
 import { describeCodedError } from '../../i18n/errors';
 import { isPermissionMutedIn, isVoiceFlagIn } from '../../utils/permissionMute';
 import { isLocallyMutedIn, setLocalMute } from '../../utils/voiceLocalKeys';
+import { countWork } from '../../utils/gamePerf';
 
 export function MobileSpacesScreen() {
+  countWork('render MobileSpacesScreen');
   const { t } = useTranslation(['spaces', 'common']);
   const spaces = useSpaceStore((s) => s.spaces);
   const channels = useSpaceStore((s) => s.channels);
@@ -61,7 +63,6 @@ export function MobileSpacesScreen() {
   const spaceDeafenedUserIds = useVoiceStore((s) => s.spaceDeafenedUserIds);
   const permissionMutedUserIds = useVoiceStore((s) => s.permissionMutedUserIds);
   const participantMutes = useVoiceStore((s) => s.participantMutes);
-  const speakingUserIds = useVoiceStore((s) => s.speakingUserIds);
 
   const members = useSpaceStore((s) => s.members);
 
@@ -681,7 +682,7 @@ export function MobileSpacesScreen() {
                     isServerDeafened={isSpaceDeafened}
                     isPermissionMuted={isPermissionMuted}
                     isLocallyMuted={userId !== user?.id && isLocallyMutedIn(participantMutes, userId, channel.id)}
-                    isSpeaking={speakingUserIds.has(userId)}
+                    showsSpeaking
                     size="compact"
                   />
                 </div>

@@ -3,9 +3,15 @@ import { ConnectionState, DataPacket_Kind, RoomEvent, type Room } from 'livekit-
 import type { VeyvoxGameBridgeHostMessage } from '@veyvox/shared/src/games';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { dispatchGameData, gameTopic } from '../../utils/gameDataBus';
+import { NO_SAMPLE } from '../../utils/connectionSample';
 import { GameRealtimeChannel } from './GameRealtimeChannel';
 
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
+const stats = vi.hoisted(() => ({ sample: vi.fn(), update: vi.fn(), stop: vi.fn() }));
+vi.mock('../../utils/connectionSample', async (original) => ({
+  ...await original<typeof import('../../utils/connectionSample')>(), createConnectionSampler: () => stats.sample,
+}));
+vi.mock('../../utils/shareUplink', () => ({ createShareUplinkGuard: () => ({ update: stats.update, stop: stats.stop }) }));
 
 type Handler = (...args: unknown[]) => void;
 type HostMessage<T extends VeyvoxGameBridgeHostMessage['type']> = Extract<VeyvoxGameBridgeHostMessage, { type: T }>;
@@ -92,6 +98,8 @@ function packet(from: string, data: string | Uint8Array, { topic = TOPIC, reliab
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+  for (const mock of Object.values(stats)) mock.mockReset();
+  stats.sample.mockResolvedValue(NO_SAMPLE);
   room = new FakeRoom();
   current = room;
   posted = [];
@@ -279,11 +287,74 @@ describe('sending', () => {
   it('reports congestion of the fast channel only', () => {
     room.emit(RoomEvent.DCBufferStatusChanged, false, DataPacket_Kind.RELIABLE);
     expect(of('host:realtime_state')).toHaveLength(1);
+    vi.advanceTimersByTime(100);
     room.emit(RoomEvent.DCBufferStatusChanged, false, DataPacket_Kind.LOSSY);
+    vi.advanceTimersByTime(50);
     expect(of('host:realtime_state').at(-1)).toEqual({ type: 'host:realtime_state', state: 'open', congested: true });
     room.emit(RoomEvent.DCBufferStatusChanged, true, DataPacket_Kind.LOSSY);
     expect(of('host:realtime_state').at(-1)).toMatchObject({ congested: false });
   });
+
+  it('keeps quiet about a queue that empties within 50 ms', () => {
+    for (let i = 0; i < 5; i += 1) {
+      room.emit(RoomEvent.DCBufferStatusChanged, false, DataPacket_Kind.LOSSY);
+      vi.advanceTimersByTime(40);
+      room.emit(RoomEvent.DCBufferStatusChanged, true, DataPacket_Kind.LOSSY);
+    }
+    vi.advanceTimersByTime(200);
+    expect(of('host:realtime_state')).toHaveLength(1);
+  });
+});
+
+describe('the state of the connection', () => {
+  const read = async (ms = 1_000) => { await vi.advanceTimersByTimeAsync(ms); };
+
+  it('reaches the game at most once a second, and only when it changed', async () => {
+    let rttMs = 10;
+    stats.sample.mockImplementation(async () => ({ ...NO_SAMPLE, rttMs: rttMs += 1, lossPercent: 0 }));
+    channel.open('r1');
+    await read(5_000);
+    const states = of('host:realtime_state');
+    expect(states.length).toBeLessThanOrEqual(7);
+    expect(states.at(-1)).toEqual({ type: 'host:realtime_state', state: 'open', congested: false, rttMs, lossPercent: 0 });
+
+    stats.sample.mockResolvedValue({ ...NO_SAMPLE, rttMs, lossPercent: 0 });
+    await read(5_000);
+    expect(of('host:realtime_state')).toHaveLength(states.length);
+  });
+
+  it('is read once however often the game opens the channel, and no more once it closes', async () => {
+    channel.open('r1');
+    channel.open('r2');
+    await read(3_500);
+    expect(stats.sample).toHaveBeenCalledTimes(4);
+    expect(stats.update).toHaveBeenCalledWith(room, NO_SAMPLE);
+    channel.close();
+    expect(stats.stop).toHaveBeenCalledWith(room);
+    await read(5_000);
+    expect(stats.sample).toHaveBeenCalledTimes(4);
+  });
+});
+
+it('takes no packet through a store or the console, either way', async () => {
+  connect('ana');
+  status('ana', HERE);
+  channel.open('r1');
+  vi.advanceTimersByTime(1);
+  const changed = vi.fn();
+  const stop = useVoiceStore.subscribe(changed);
+  const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((name) => vi.spyOn(console, name));
+  for (let i = 0; i < 30; i += 1) {
+    packet('ana', new Uint8Array(100));
+    channel.send({ type: 'game:realtime_send', to: ['ana'], channel: 'fast', data: new ArrayBuffer(100) });
+    await settle();
+    await settle();
+  }
+  expect(received()).toHaveLength(30);
+  expect(room.localParticipant.publishData).toHaveBeenCalledTimes(30);
+  expect(changed).not.toHaveBeenCalled();
+  for (const log of logs) { expect(log).not.toHaveBeenCalled(); log.mockRestore(); }
+  stop();
 });
 
 describe('receiving', () => {
