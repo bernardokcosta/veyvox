@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { layoutRect } from '../../platform/interfaceScale';
 import { useGameStore } from '../../stores/gameStore';
-import { useGameStageAnchor } from './gameStageAnchor';
+import { useGameStageAnchor, type GameStageRect } from './gameStageAnchor';
 
 /**
  * Focused full-bleed game stage rendered inside `VoiceGrid` (desktop and mobile `voice-full`).
@@ -29,26 +29,36 @@ export function GameStage() {
     const el = slotRef.current;
     if (!el) return;
 
+    let published: GameStageRect | null = null;
     const update = () => {
       const r = layoutRect(el.getBoundingClientRect());
-      useGameStageAnchor.getState().setStageSlot(true, {
-        top: r.top,
-        left: r.left,
-        width: r.width,
-        height: r.height,
+      const same = published && published.top === r.top && published.left === r.left
+        && published.width === r.width && published.height === r.height;
+      if (same) return;
+      published = { top: r.top, left: r.left, width: r.width, height: r.height };
+      useGameStageAnchor.getState().setStageSlot(true, published);
+    };
+    // Any list that scrolls reports here, many times a frame. Measuring lays the
+    // page out, so once before it is drawn is enough.
+    let frame: number | null = null;
+    const updateBeforePaint = () => {
+      frame ??= requestAnimationFrame(() => {
+        frame = null;
+        update();
       });
     };
 
     update();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
     ro?.observe(el);
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', updateBeforePaint);
+    window.addEventListener('scroll', updateBeforePaint, true);
 
     return () => {
       ro?.disconnect();
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update, true);
+      if (frame !== null) cancelAnimationFrame(frame);
+      window.removeEventListener('resize', updateBeforePaint);
+      window.removeEventListener('scroll', updateBeforePaint, true);
       useGameStageAnchor.getState().setStageSlot(false, null);
     };
   }, []);

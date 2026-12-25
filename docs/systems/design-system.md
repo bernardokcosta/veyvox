@@ -225,6 +225,8 @@ not application surfaces. See `scripts/gen-icons.README.md` for the full matrix.
 
 **Rule:** If it floats above the content plane, it's glass. Never use `bg-surface-elevated` for floating/overlay elements.
 
+**Over a game:** while a game is on screen (`html[data-game-on-screen]`, set by `GameSession`) every glass surface that floats is solid; the space strip stands beside it and stays glass. Blurring would make the graphics card read back each frame the game draws. For the same reason nothing beside a game animates `box-shadow`, `filter` or opacity without end; use a still state.
+
 **Modal backdrops:** `bg-black/50` — light enough for glass blur to show through.
 
 **Drop scrim:** `.drop-scrim` — the veil `ChatDropOverlay` lays over a chat region while files are dragged onto it: `blur(12px) saturate(110%)` over `--glass-bg`, no border or shadow. It is a scrim, not a surface tier; what sits on it follows the tiers (a dashed `border-accent-primary/50` frame, a `.glass-bubble` label). Under `prefers-reduced-transparency` it becomes `rgb(var(--bg-elevated) / 0.92)` with no filter. It is `pointer-events-none` so the drag keeps targeting the elements below.

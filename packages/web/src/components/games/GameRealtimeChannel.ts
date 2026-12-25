@@ -12,6 +12,9 @@ import {
 } from '@veyvox/shared/src/games';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { gameTopic, onGameData, type GameDataPacket } from '../../utils/gameDataBus';
+import { countWork, recordSample, sharedNow } from '../../utils/gamePerf';
+import { createConnectionSampler, NO_SAMPLE } from '../../utils/connectionSample';
+import { createShareUplinkGuard } from '../../utils/shareUplink';
 import { parseIdentity } from '../../utils/liveKitIdentity';
 import { userDisplayName } from '../../utils/identity';
 import { isVoiceRecovering } from '../../utils/voiceRecovery';
@@ -28,6 +31,9 @@ const MAX_WAITING_RELIABLE_BYTES = 256 * 1024;
 /** Fast sends the SDK has not taken yet, such as while it first opens the channel. */
 const MAX_WAITING_FAST = 16;
 const ERROR_INTERVAL_MS = 1_000;
+/** The queue for `fast` fills for a few milliseconds in every good call; that is not congestion. */
+const CONGESTED_AFTER_MS = 50;
+const STATS_INTERVAL_MS = 1_000;
 const MAX_RECIPIENTS = 64;
 /** First byte of every packet, so text arrives as text. */
 const FORMAT_BINARY = 0;
@@ -126,6 +132,10 @@ export class GameRealtimeChannel {
   private opened = false;
   private state: ChannelState = 'closed';
   private congested = false;
+  private congestedTimer: ReturnType<typeof setTimeout> | undefined;
+  private statsTimer: ReturnType<typeof setTimeout> | undefined;
+  private stats = NO_SAMPLE;
+  private readonly shareUplink = createShareUplinkGuard();
   private room: Room | null = null;
   private readonly peers = new Map<string, Peer>();
   private announcedPeers = '';
@@ -177,6 +187,7 @@ export class GameRealtimeChannel {
     this.announcedPeers = '';
     this.postState();
     this.refresh();
+    this.watchStats();
   }
 
   /** Ends the channel. The game can open it again. */
@@ -185,8 +196,12 @@ export class GameRealtimeChannel {
     this.opened = false;
     for (const stop of this.unsubscribe) stop();
     this.unsubscribe = [];
+    this.shareUplink.stop(this.room);
     this.followRoom(null);
     clearTimeout(this.peerTimer);
+    clearTimeout(this.statsTimer);
+    this.statsTimer = undefined;
+    this.stats = NO_SAMPLE;
     this.peers.clear();
     this.early.clear();
     this.receiveLimits.clear();
@@ -226,6 +241,8 @@ export class GameRealtimeChannel {
       return;
     }
     if (!this.sendLimit.take(size)) return this.fail('rate_limited');
+    const { sentAt } = message as { sentAt?: unknown };
+    if (typeof sentAt === 'number') recordSample('gameToPublish', sharedNow() - sentAt);
 
     if (reliable) this.waitingReliableBytes += size;
     else this.waitingFast += 1;
@@ -260,12 +277,13 @@ export class GameRealtimeChannel {
 
   private deliver(from: string, packet: GameDataPacket): void {
     const body = packet.payload.slice(1);
+    const measured = packet.receivedAt === undefined ? undefined : { receivedAt: packet.receivedAt };
     const channel = packet.reliable ? 'reliable' as const : 'fast' as const;
     if (packet.payload[0] === FORMAT_TEXT) {
-      this.options.post({ type: 'host:realtime_message', from, channel, data: new TextDecoder().decode(body) });
+      this.options.post({ type: 'host:realtime_message', from, channel, data: new TextDecoder().decode(body), ...measured });
     } else if (packet.payload[0] === FORMAT_BINARY) {
       const data = body.buffer as ArrayBuffer;
-      this.options.post({ type: 'host:realtime_message', from, channel, data }, [data]);
+      this.options.post({ type: 'host:realtime_message', from, channel, data, ...measured }, [data]);
     }
   }
 
@@ -304,7 +322,7 @@ export class GameRealtimeChannel {
     if (state !== this.state) {
       this.state = state;
       if (state === 'open') {
-        this.congested = false;
+        this.setCongested(false, false);
         // Nobody could be seen coming back meanwhile: their time starts now.
         for (const peer of this.peers.values()) peer.dropAt = null;
       }
@@ -321,6 +339,7 @@ export class GameRealtimeChannel {
       .off(RoomEvent.ParticipantDisconnected, this.queueRefresh)
       .off(RoomEvent.DCBufferStatusChanged, this.bufferChanged);
     this.room = room;
+    this.setCongested(false, false);
     room
       ?.on(RoomEvent.ParticipantConnected, this.queueRefresh)
       .on(RoomEvent.ParticipantDisconnected, this.queueRefresh)
@@ -328,10 +347,40 @@ export class GameRealtimeChannel {
   }
 
   private readonly bufferChanged = (isLow: boolean, kind: unknown): void => {
-    if (kind !== DataPacket_Kind.LOSSY || this.congested === !isLow) return;
-    this.congested = !isLow;
-    this.postState();
+    if (kind !== DataPacket_Kind.LOSSY) return;
+    if (isLow) {
+      this.setCongested(false, true);
+      return;
+    }
+    countWork('fullQueue');
+    this.congestedTimer ??= setTimeout(() => this.setCongested(true, true), CONGESTED_AFTER_MS);
   };
+
+  private setCongested(congested: boolean, tell: boolean): void {
+    clearTimeout(this.congestedTimer);
+    this.congestedTimer = undefined;
+    if (this.congested === congested) return;
+    this.congested = congested;
+    if (congested) countWork('congestion');
+    if (tell) this.postState();
+  }
+
+  private watchStats(): void {
+    clearTimeout(this.statsTimer);
+    const sample = createConnectionSampler();
+    const read = async () => {
+      const room = this.state === 'open' ? this.room : null;
+      const next = room ? await sample(room) : this.stats;
+      // Closed, or opened again with a watch of its own, while the browser answered.
+      if (this.statsTimer !== timer) return;
+      const changed = next.rttMs !== this.stats.rttMs || next.lossPercent !== this.stats.lossPercent;
+      this.stats = next;
+      if (changed) this.postState();
+      if (room) this.shareUplink.update(room, next);
+      timer = this.statsTimer = setTimeout(() => { void read(); }, STATS_INTERVAL_MS);
+    };
+    let timer = this.statsTimer = setTimeout(() => { void read(); }, 0);
+  }
 
   private isInGameRoom(userId: string): boolean {
     const game = useVoiceStore.getState().voiceUserStates.get(userId)?.game;
@@ -404,6 +453,8 @@ export class GameRealtimeChannel {
       type: 'host:realtime_state',
       state: this.state,
       congested: this.state === 'open' && this.congested,
+      ...(this.stats.rttMs === null ? {} : { rttMs: this.stats.rttMs }),
+      ...(this.stats.lossPercent === null ? {} : { lossPercent: this.stats.lossPercent }),
     });
   }
 

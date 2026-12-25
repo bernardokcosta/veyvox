@@ -139,6 +139,41 @@ it('keeps what the running game set up when the list of games arrives late', () 
   expect(sent('host:init').map((message) => message.capabilities)).toEqual([{}, { bots: true }]);
 });
 
+describe('GameIframeHost focus reasons', () => {
+  it('says why the game is without the player, and nothing when they are back', () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    const { sent } = mountGame();
+    const last = () => sent('host:focus_changed').at(-1);
+    const back = { type: 'host:focus_changed', focused: true };
+
+    act(() => useVoiceStore.setState({ isDeafened: true }));
+    expect(last()).toEqual({ type: 'host:focus_changed', focused: false, reason: 'deafened' });
+    act(() => useVoiceStore.setState({ voiceConnectionStatus: 'connecting' as never }));
+    expect(last()).toMatchObject({ focused: false, reason: 'reconnecting' });
+    act(() => useUIStore.setState({ activeModal: 'settings' as never }));
+    expect(last()).toMatchObject({ focused: false, reason: 'covered' });
+    act(() => useGameStore.setState({ focused: false }));
+    expect(last()).toMatchObject({ focused: false, reason: 'hidden' });
+    act(() => {
+      useGameStore.setState({ focused: true });
+      useUIStore.setState({ activeModal: null });
+      useVoiceStore.setState({ voiceConnectionStatus: 'connected', isDeafened: false });
+    });
+    expect(last()).toEqual(back);
+  });
+
+  it('is not interrupted by a call that rings, a notice or a new message', () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    const { iframe, sent } = mountGame();
+    act(() => {
+      useVoiceStore.setState({ incomingCall: { dmChannelId: 'dm', callerId: 'u2', callerName: 'Grace' } });
+      useUIStore.getState().addToast('Update available', 'info');
+    });
+    expect(sent('host:focus_changed')).toEqual([]);
+    expect(document.activeElement).toBe(iframe);
+  });
+});
+
 describe('GameIframeHost keyboard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -261,7 +296,7 @@ describe('GameIframeHost focus handling', () => {
     });
 
     expect(postMessage).toHaveBeenCalledWith(
-      { type: 'host:focus_changed', focused: false },
+      { type: 'host:focus_changed', focused: false, reason: 'window' },
       '*',
     );
 

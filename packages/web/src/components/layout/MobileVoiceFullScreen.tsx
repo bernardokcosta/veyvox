@@ -24,6 +24,7 @@ import { CameraSwitchIcon } from '../voice/CameraSwitchIcon';
 import { VideoOnlyToggle } from '../voice/VideoOnlyToggle';
 import { requestMicPermission } from '../../utils/voice';
 import { isAfkVoiceChannel } from '../../utils/afkMove';
+import { countWork } from '../../utils/gamePerf';
 
 /** Seven of these share one row, also on a 320 px wide phone. */
 const CONTROL = 'min-w-0 flex-1 max-w-[44px] h-11 rounded-full flex items-center justify-center transition-colors';
@@ -43,6 +44,7 @@ const CONTROL = 'min-w-0 flex-1 max-w-[44px] h-11 rounded-full flex items-center
  * "render-everything-then-let-the-user-pick" pattern.
  */
 export function MobileVoiceFullScreen() {
+  countWork('render MobileVoiceFullScreen');
   const { t } = useTranslation(['voice', 'common']);
   const isTopScreen = useUIStore((s) => s.mobileStack.at(-1)?.screen === 'voice-full');
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);

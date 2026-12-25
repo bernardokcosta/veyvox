@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import { useVoiceStore } from '../../stores/voiceStore';
 import { Avatar } from '../ui/Avatar';
 import { BotBadge } from '../ui/BotBadge';
 import { GamepadIcon } from '../ui/GamepadIcon';
+import { countWork } from '../../utils/gamePerf';
 
 export interface VoiceUserRowProps {
   userId: string;
@@ -21,7 +23,8 @@ export interface VoiceUserRowProps {
   isServerDeafened?: boolean;
   isPermissionMuted?: boolean;
   isLocallyMuted?: boolean;
-  isSpeaking?: boolean;
+  /** The row belongs to the call this client is in, so it can show when the person speaks. */
+  showsSpeaking?: boolean;
   connectionWarning?: string | null;
   size?: 'compact' | 'default';
   className?: string;
@@ -43,11 +46,12 @@ export function VoiceUserRow({
   isServerDeafened,
   isPermissionMuted,
   isLocallyMuted,
-  isSpeaking,
+  showsSpeaking = false,
   connectionWarning,
   size = 'default',
   className = '',
 }: VoiceUserRowProps) {
+  countWork('render VoiceUserRow');
   const { t } = useTranslation(['voice', 'common']);
   const avatarSize = size === 'compact' ? 20 : 24;
 
@@ -58,6 +62,8 @@ export function VoiceUserRow({
   // Deafen icon priority: server deafened (amber) > self-deafened (danger)
   const showServerDeafIcon = isServerDeafened;
   const showSelfDeafIcon = !isServerDeafened && isDeafened;
+  // Read here, so that somebody speaking draws their row and not the whole channel list.
+  const isSpeaking = useVoiceStore((s) => showsSpeaking && s.speakingUserIds.has(userId));
   const showSpeaking = isSpeaking && !showServerMicIcon && !isMuted && !isDeafened;
 
   return (

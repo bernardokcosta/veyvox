@@ -5,6 +5,7 @@ import { useUIStore } from '../stores/uiStore';
 import i18n from '../i18n';
 import {
   applyOverdrive,
+  limitScreenShareBitrate,
   buildScreenShareOptions,
   isSoftwareH264,
   CAMERA_OVERDRIVE,
@@ -570,6 +571,37 @@ describe('screen-share media options', () => {
       expect.objectContaining({ maxBitrate: 1_000_000, maxFramerate: 30, scaleResolutionDownBy: 2 }),
       expect.objectContaining({ maxBitrate: 4_000_000, maxFramerate: 30, scaleResolutionDownBy: 1 }),
     ] }));
+  });
+
+  it('holds a live share under the limit a game asks for, also through a quality change, until it is lifted', async () => {
+    const room = fakeRoom();
+    const video = { id: 'video', getSettings: () => ({ width: 1920, height: 1080 }) };
+    const publication = { source: Track.Source.ScreenShare, track: { mediaStreamTrack: video } };
+    room.localParticipant.getTrackPublications.mockReturnValue([publication]);
+    const getTrackPublication = vi.fn<() => unknown>(() => publication);
+    Object.assign(room.localParticipant, { getTrackPublication });
+    const sender = {
+      track: video,
+      getParameters: () => ({ encodings: [{ active: true, maxBitrate: 1, maxFramerate: 1 }] }),
+      setParameters: vi.fn(),
+    };
+    internals.getPublisherPC.mockReturnValue({ getSenders: () => [sender] });
+    internals.getMediaStreamTrack.mockImplementation((track) => track.mediaStreamTrack);
+    const bitrate = () => sender.setParameters.mock.lastCall![0].encodings[0].maxBitrate;
+    const chosen = { maxBitrate: 4_000_000, maxFramerate: 30, degradationPreference: 'balanced' as const };
+
+    await applyOverdrive(room, Track.Source.ScreenShare, chosen);
+    expect(await limitScreenShareBitrate(room, 600_000)).toBe(true);
+    expect(bitrate()).toBe(600_000);
+    await applyOverdrive(room, Track.Source.ScreenShare, { ...chosen, maxBitrate: 8_000_000 });
+    expect(bitrate()).toBe(600_000);
+    await limitScreenShareBitrate(room, null);
+    expect(bitrate()).toBe(8_000_000);
+
+    getTrackPublication.mockReturnValue(undefined);
+    expect(await limitScreenShareBitrate(room, 600_000)).toBe(false);
+    await applyOverdrive(room, Track.Source.ScreenShare, chosen);
+    expect(bitrate()).toBe(4_000_000);
   });
 
   it('holds only a live share to the overload ceiling, at the chosen bitrate', () => {

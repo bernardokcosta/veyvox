@@ -6,10 +6,10 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { deriveGridTiles, findFocusedTile } from '../../hooks/useLiveKit';
 import { useTileDrag, type TileZone } from '../../hooks/useTileDrag';
 import type { ParticipantInfo, StreamTile as StreamGridTile } from '../../hooks/useLiveKit';
-import { useTrackStats } from '../../hooks/useTrackStats';
 import { useGameStore } from '../../stores/gameStore';
 import { GameTile } from '../games/GameTile';
 import { GameStage } from '../games/GameStage';
+import { useGamePresentationStore } from '../games/gamePresentation';
 import type { ContextMenuItem } from '../../stores/contextMenuStore';
 import { TileGrid } from './TileGrid';
 import { VoiceStage } from './VoiceStage';
@@ -20,6 +20,7 @@ import { toggleStreamFullscreen } from '../../utils/voiceActions';
 import { NOTHING_HIDDEN } from '../../utils/ownView';
 import { receivesCamera } from '../../utils/receiveVideoMode';
 import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE, VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
+import { countWork } from '../../utils/gamePerf';
 
 interface VoiceGridProps {
   participants: ParticipantInfo[];
@@ -69,6 +70,7 @@ function FullscreenIcon({ exit, size }: { exit: boolean; size: number }) {
 }
 
 export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = false, videoFilterRef, streamFullscreen = false, applyOwnView = false, arrangeable = false }: VoiceGridProps) {
+  countWork('render VoiceGrid');
   const { t } = useTranslation(['voice', 'common']);
   const focusedParticipantId = useVoiceStore((s) => s.focusedParticipantId);
   const setFocusedParticipant = useVoiceStore((s) => s.setFocusedParticipant);
@@ -94,6 +96,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
     () => (isPluginChannel ? pluginRooms : []),
     [isPluginChannel, pluginRooms],
   );
+  const gameFillsScreen = useGamePresentationStore((s) => s.applied.immersive);
   const pluginStageActive = isPluginChannel && !!pluginJoinedRoom && pluginFocused;
 
   const tiles = useMemo<MosaicTile[]>(() => {
@@ -116,13 +119,6 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
     const mosaic = [...visible, ...roomTiles, ...stageTiles];
     return arrangeable ? orderTiles(mosaic, tileOrder) : mosaic;
   }, [participants, ownViewHidden, activePluginRooms, pluginJoinedRoom, pluginStageActive, hideNonVideo, received, arrangeable, tileOrder]);
-  const shouldCollectStreamStats = tiles.some((tile) =>
-    tile.kind === 'stream'
-    && (tile.participant.isLocal || watchingStreams.has(tile.participant.userId)),
-  );
-  // One WebRTC poller feeds every stream tile. Running useTrackStats inside
-  // each tile multiplied full PeerConnection scans by the number of streams.
-  const streamStats = useTrackStats(shouldCollectStreamStats);
 
   const focusedPluginKey = pluginStageActive && pluginJoinedRoom
     ? `game:${pluginJoinedRoom.gameId}:${pluginJoinedRoom.roomId}`
@@ -244,12 +240,12 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
     ) : tile.kind === 'game-room' ? (
       opts?.large ? <GameStage /> : <GameTile room={tile.room} />
     ) : tile.kind === 'user' ? (
-      <VoiceUser tile={tile} large={opts?.large} fullscreenChrome={opts?.chrome} layoutMenuItem={stageMenuItem(tile)} />
+      <VoiceUser tile={tile} large={opts?.large} still={isFocusedGame} fullscreenChrome={opts?.chrome} layoutMenuItem={stageMenuItem(tile)} />
     ) : (
       <StreamTile
         tile={tile}
         large={opts?.large}
-        stats={streamStats}
+        still={isFocusedGame}
         fullscreenChrome={opts?.chrome}
         hasFullscreenAction={opts?.fullscreenAction}
         layoutMenuItem={stageMenuItem(tile)}
@@ -400,7 +396,9 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
           </button></div>}
         </div>
 
-        {renderStrip(otherTiles, false)}
+        {/* Behind a game that fills the screen the other tiles are not drawn. Without their
+            <video> LiveKit's adaptive stream also pauses the cameras and shares, until they return. */}
+        {!(isFocusedGame && gameFillsScreen) && renderStrip(otherTiles, false)}
       </div>
     );
   }

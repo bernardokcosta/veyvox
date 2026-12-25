@@ -138,6 +138,18 @@ module.exports = tseslint.config(
   },
 
   {
+    // The game that scripts/load/game-call.mjs opens: a page without a build step.
+    files: ['scripts/load/game-probe/web/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        window: 'readonly', document: 'readonly', performance: 'readonly', parent: 'readonly',
+        Worker: 'readonly', Blob: 'readonly', URL: 'readonly', requestAnimationFrame: 'readonly',
+        innerWidth: 'readonly', innerHeight: 'readonly', location: 'readonly',
+      },
+    },
+  },
+  {
     // The theme script index.html loads first (theme-init.js), and the ones the
     // generated service worker imports (vite.config.ts,
     // `workbox.importScripts`). Classic scripts, no bundler.

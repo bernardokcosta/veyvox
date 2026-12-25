@@ -435,6 +435,11 @@ only one left after an HEVC share regresses to H.264. Paused senders do not.
 to capture and senders through the normal live-update path, keeps the chosen
 bitrate, is never persisted and never rewrites `screenShareConfig`.
 
+While a game with a data channel is open, `utils/shareUplink.ts` may also lower
+the share's bitrate, so that the game does not queue behind it
+([games-platform.md](games-platform.md) 4.3). `applyOverdrive` applies that limit
+to every encoder of the share; it is never saved.
+
 ### Native Mode
 - Captures at display's full resolution
 - Snaps to nearest known tier for bitrate lookup
@@ -957,11 +962,12 @@ Running on the audio thread, the gate keeps its timing when the page is hidden a
 LiveKit's server-side VAD is not used. `SpeakingDetector` polls every 50 ms and writes `speakingParticipantIds` / `speakingUserIds` (identity prefix before `:`):
 
 - **Local:** the gate's `active` flag (its own 300 ms hold). The ring lights exactly when the gate transmits. Fallback while the worklet is unavailable: the `analyser`, measured like a remote.
+- **Rendering:** a tile or row subscribes to its own person only (`speakingUserIds.has(id)`), never to the whole set: someone speaks almost all the time.
 - **Remote:** one unconnected `AnalyserNode` per audio track (`fftSize` 2048, ≈43 ms, covering most of each poll), read with `getFloatTimeDomainData`, RMS in dBFS against `SPEAKING_THRESHOLD_DB`, 5-poll (250 ms) hold.
 
 **Diagnostics polling:** `subscribeTrackStats` (`hooks/useTrackStats.ts`) runs
-one poller while anything reads it: `VoiceGrid` for all visible/observed stream
-tiles, the open connection inspector and a running stats recording share it,
+one poller while anything reads it: each stream tile that is on screen and
+live, the open connection inspector and a running stats recording share it,
 and it stops with the last of them. The poll interval is 2 s (raised from 1 s when
 the poller became shared), so the connection inspector refreshes at that rate
 and the health debounce below spans roughly six seconds of degradation. Tiles consume the shared snapshot and apply the
@@ -969,6 +975,8 @@ three-bad-sample / five-stable-second debounce independently, avoiding a full
 PeerConnection scan per tile. Publisher CPU attribution is available on the
 publisher from outbound stats; viewers receive the publisher's LiveKit
 connection-quality signal but cannot infer a remote encoder's CPU limitation.
+The inspector's protocol row names a relay when one carries the call, with how it
+is reached: `tls (relay)` is TURN over TLS, the slowest way for a game.
 
 `primaryScreenTrack` picks the report that stands for a share, since an H.264
 share yields two in no promised order: the largest picture among the layers

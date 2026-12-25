@@ -142,7 +142,7 @@ describe('VeyvoxGameBridge', () => {
       focused: true,
       visible: true,
       capabilities: { ranking: true, bots: true },
-      features: { visibility: 1, keyEvents: 1, presentation: 1, registeredSfx: 1 },
+      features: { visibility: 1, keyEvents: 1, presentation: 1, registeredSfx: 1, focusReason: 1 },
     });
     expect(JSON.stringify(posted[0])).not.toContain('backspace_token');
   });
@@ -301,11 +301,11 @@ describe('VeyvoxGameBridge', () => {
     );
 
     // Losing focus pauses music
-    b.updateFocus(false);
+    b.updateFocus('window');
     expect(audioAdapter.pauseMusic).toHaveBeenCalledTimes(1);
 
     // Regaining focus resumes music
-    b.updateFocus(true);
+    b.updateFocus(null);
     expect(audioAdapter.playMusic).toHaveBeenCalledTimes(2);
 
     // Deafening pauses music and blocks SFX
@@ -318,7 +318,7 @@ describe('VeyvoxGameBridge', () => {
   it('announces the data channel only to a game allowed to use it, and closes it when the page starts over', () => {
     const { contentWindow, posted, bridge: b } = mountBridge({ realtimeAllowed: true });
     dispatchFrom(contentWindow, { type: 'game:ready' });
-    expect(posted[0]).toMatchObject({ features: { realtime: 1 } });
+    expect(posted[0]).toMatchObject({ features: { realtime: 1, realtimeStats: 1 } });
     expect(realtime.close).toHaveBeenCalledTimes(1);
 
     dispatchFrom(contentWindow, { type: 'game:realtime_open', requestId: 'r1' });

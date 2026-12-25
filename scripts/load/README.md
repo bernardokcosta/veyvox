@@ -8,6 +8,7 @@ valid for another machine.
 |---|---|
 | `seed.mjs` | Creates a new disposable instance directory: accounts, one space, channels, message history. |
 | `ws.k6.js` | k6 scenarios against a server started on that directory. |
+| `game-call.mjs` | A whole call with a game open, in real browsers: what Veyvox costs the game. |
 | `sqlite-bench.mjs` | Writes, history reads, WAL size and snapshot time of SQLite alone. Needs no server. |
 
 Both `.mjs` tools only write to a directory that does not exist yet. Never point
@@ -65,6 +66,34 @@ from another machine with `-e ORIGIN=http://<server>:3999 -e ALLOW_REMOTE=1`.
 
 Voice, video and screen sharing go through LiveKit and are measured separately,
 with LiveKit's own `lk load-test`.
+
+## A game in a call
+
+`game-call.mjs` measures what Veyvox costs a running game: it starts a server, a
+LiveKit and up to six people in real browsers, who speak, show a camera and share
+a screen, and opens a small probe game (`game-probe/`) for all of them. Build
+first (`pnpm build`), and leave the computer alone while it runs.
+
+```bash
+node scripts/load/game-call.mjs --livekit <livekit-server> --browser <msedge or chrome> --frame-work 0 --label before --out <dir>
+```
+
+- `--browser` may be the Electron binary (then `--peer-browser` names the browser
+  of the others). `--mobile` measures the phone layout, `--slow 4` a slower
+  processor, `--frame-work 8` a game that works 8 ms per frame.
+- The JSON holds the round trip of the game's packets, Veyvox's part of their way
+  (`hostToGame`, `gameToPublish`), the game's frame times, long tasks with their
+  causes, renders per minute, and processor use per process.
+- `--script <module>` runs a module's default export in the measured call instead
+  of waiting, to click, press keys or limit the network.
+- Without a window Edge sometimes declares the page hidden by itself, and the game
+  then draws nothing. Repeat a run whose `game.frameGaps` has far fewer frames.
+- All people run on this one computer, so compare two builds on it; the numbers say
+  nothing about another. Repeat each run and interleave the builds.
+
+The counters come from `utils/gamePerf.ts` in the web client, off unless
+`localStorage['veyvox-game-perf']` is `'1'`. In any call, set it, reload, play and
+read `veyvoxGamePerf.report()` in the console. Nothing is sent anywhere.
 
 ## Report template
 

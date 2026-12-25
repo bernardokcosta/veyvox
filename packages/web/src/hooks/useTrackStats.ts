@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Track } from 'livekit-client';
 import { getActiveRoom } from './useLiveKit';
 import { discoverPeerConnections, getPublishedMediaStreamTracks, isRtpSenderActive } from '../utils/livekitInternals';
+import { countWork } from '../utils/gamePerf';
 
 // ── Types ──
 
@@ -65,7 +66,9 @@ export interface NetworkStats {
   packetLoss: number | null;
   jitter: number | null;
   serverAddress: string | null;
+  /** How the media travels: `udp`, `tcp`, or through a relay (TURN) also `tls`. */
   protocol: string | null;
+  /** `relay` when a TURN server carries the call; otherwise what the server's own candidate is. */
   candidateType: string | null;
 }
 
@@ -184,6 +187,7 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
       return;
     }
 
+    countWork('statsPoll');
     const now = performance.now();
 
     // ── Step A: Network stats + codec map from pc.getStats() ──
@@ -263,6 +267,12 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
               network.protocol = remoteCandidate.protocol ?? null;
               network.candidateType = remoteCandidate.candidateType ?? null;
             }
+          }
+          // Only this side's candidate tells that a relay is in between, and how it is reached.
+          const localCandidate = reports.get(activePair.localCandidateId);
+          if (localCandidate?.candidateType === 'relay') {
+            network.protocol = localCandidate.relayProtocol ?? localCandidate.protocol ?? null;
+            network.candidateType = 'relay';
           }
         }
       }

@@ -14,6 +14,8 @@ export interface GameDataPacket {
   identity: string;
   payload: Uint8Array;
   reliable: boolean;
+  /** `sharedNow()` on arrival, only while `gamePerf` measures. */
+  receivedAt?: number;
 }
 
 type GameDataListener = (packet: GameDataPacket) => void;

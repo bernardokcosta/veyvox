@@ -82,6 +82,24 @@ describe('screen share layers', () => {
 });
 
 describe('call stats', () => {
+  it('says that a relay carries the call and how it is reached', async () => {
+    vi.useFakeTimers();
+    const getStats = mockRoom(() => []);
+    const connect = (local: object) => getStats.mockResolvedValue(new Map<string, object>([
+      ['t', { type: 'transport', selectedCandidatePairId: 'p' }],
+      ['p', { id: 'p', type: 'candidate-pair', state: 'succeeded', nominated: true, localCandidateId: 'l', remoteCandidateId: 'r' }],
+      ['l', local], ['r', { type: 'remote-candidate', protocol: 'udp', candidateType: 'host', address: '10.0.0.1', port: 1 }],
+    ]) as never);
+    connect({ type: 'local-candidate', protocol: 'udp', candidateType: 'host' });
+    const { result, unmount } = renderHook(() => useTrackStats(true));
+    await act(async () => {});
+    expect(result.current!.network).toMatchObject({ protocol: 'udp', candidateType: 'host' });
+    connect({ type: 'local-candidate', protocol: 'udp', relayProtocol: 'tls', candidateType: 'relay' });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+    expect(result.current!.network).toMatchObject({ protocol: 'tls', candidateType: 'relay' });
+    unmount();
+  });
+
   it('forgets packet loss once the network recovers', async () => {
     vi.useFakeTimers();
     let packetsReceived = 100;

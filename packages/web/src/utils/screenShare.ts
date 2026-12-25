@@ -310,16 +310,44 @@ function resolveFallbackLayer(mediaTrack: MediaStreamTrack, opts: ScreenShareBui
 // Overdrive — forces bitrate/resolution/framerate on RTCRtpSender
 // ---------------------------------------------------------------------------
 
+/** Set while a game shares the upload (utils/shareUplink.ts). Never the saved choice. */
+let screenShareBitrateLimit: number | null = null;
+let lastScreenShareOverdrive: OverdriveOptions | null = null;
+
+function withinBitrateLimit(options: OverdriveOptions): OverdriveOptions {
+  const limit = screenShareBitrateLimit;
+  if (limit === null) return options;
+  const { backup } = options;
+  return {
+    ...options,
+    maxBitrate: Math.min(options.maxBitrate, limit),
+    ...(backup ? { backup: { ...backup, encoding: { ...backup.encoding, maxBitrate: Math.min(backup.encoding.maxBitrate, limit) } } } : {}),
+  };
+}
+
+/** Holds the live screen share under `bps`; null lifts it. False if it did not reach the encoder. */
+export async function limitScreenShareBitrate(room: Room | null, bps: number | null): Promise<boolean> {
+  const live = room?.localParticipant.getTrackPublication(Track.Source.ScreenShare);
+  // Without a share there is nothing to hold back, but lifting it counts for the next one.
+  if (!live && bps !== null) return false;
+  if (bps === null && screenShareBitrateLimit === null) return true;
+  screenShareBitrateLimit = bps;
+  if (!room || !live || !lastScreenShareOverdrive) return true;
+  return applyOverdrive(room, Track.Source.ScreenShare, lastScreenShareOverdrive);
+}
+
 export async function applyOverdrive(
   room: Room,
   source: Track.Source,
-  options: OverdriveOptions,
+  requested: OverdriveOptions,
 ): Promise<boolean> {
+  const isScreenShare = source === Track.Source.ScreenShare;
+  if (isScreenShare) lastScreenShareOverdrive = requested;
+  const options = isScreenShare ? withinBitrateLimit(requested) : requested;
   try {
     const pub = room.localParticipant.getTrackPublications().find(p => p.source === source);
     if (!pub?.track) return false;
 
-    const isScreenShare = source === Track.Source.ScreenShare;
     const backup = isScreenShare ? options.backup : undefined;
     if (isScreenShare) {
       syncScreenShareVideoEncodingCeilings(pub.track, {

@@ -1,6 +1,7 @@
 import {
   GAME_BRIDGE_PROTOCOL_VERSION,
   type GameCapabilities,
+  type GameFocusReason,
   type GameHostFeatures,
   type GameOrientation,
   type GamePresentation,
@@ -84,6 +85,8 @@ export interface VeyvoxGameBridgeOptions {
   reducedMotion: boolean;
   audio: GameBridgeAudioState;
   focused: boolean;
+  /** Why not, when it is not. */
+  focusReason?: GameFocusReason;
   visible: boolean;
   getCapabilities: () => GameCapabilities;
   /** The room's version was approved for `realtime.data`. */
@@ -398,6 +401,7 @@ export class VeyvoxGameBridge {
   private readonly realtime: GameBridgeRealtime;
   private audio: GameBridgeAudioState;
   private focused: boolean;
+  private focusReason: GameFocusReason | undefined;
   private visible: boolean;
   private locale: string;
   private musicState: MusicState | null = null;
@@ -416,6 +420,7 @@ export class VeyvoxGameBridge {
     this.storage = options.storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
     this.audio = { ...options.audio };
     this.focused = options.focused;
+    this.focusReason = options.focusReason;
     this.visible = options.visible;
     this.locale = options.locale;
     this.realtime = options.createRealtime((message, transfer) => this.post(message, transfer));
@@ -434,11 +439,12 @@ export class VeyvoxGameBridge {
 
   private features(): GameHostFeatures {
     return {
-      ...(this.options.realtimeAllowed ? { realtime: 1 } : {}),
+      ...(this.options.realtimeAllowed ? { realtime: 1, realtimeStats: 1 } : {}),
       visibility: 1,
       keyEvents: 1,
       presentation: 1,
       registeredSfx: 1,
+      focusReason: 1,
     };
   }
 
@@ -551,6 +557,7 @@ export class VeyvoxGameBridge {
           reducedMotion: this.options.reducedMotion,
           audio: { ...this.audio },
           focused: this.focused,
+          ...(this.focusReason ? { focusReason: this.focusReason } : {}),
           visible: this.visible,
           capabilities: { ...this.options.getCapabilities() },
           features: this.features(),
@@ -774,12 +781,16 @@ export class VeyvoxGameBridge {
     }
   }
 
-  updateFocus(focused: boolean): void {
+  /** `reason` says what is in the way, and nothing when the game is focused. */
+  updateFocus(reason: GameFocusReason | null): void {
     const prev = this.focused;
+    const focused = reason === null;
     this.focused = focused;
+    this.focusReason = reason ?? undefined;
     this.post({
       type: 'host:focus_changed',
       focused,
+      ...(reason ? { reason } : {}),
     });
     if (!focused) {
       this.audioAdapter.pauseMusic();

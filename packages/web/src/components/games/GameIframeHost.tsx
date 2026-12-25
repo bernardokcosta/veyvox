@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { GameCapabilities, GameVisibilityReason } from '@veyvox/shared/src/games';
+import type { GameCapabilities, GameFocusReason, GameVisibilityReason } from '@veyvox/shared/src/games';
 import { getActiveRoom } from '../../hooks/useLiveKit';
 import i18n from '../../i18n';
 import { useAuthStore } from '../../stores/authStore';
@@ -11,9 +11,11 @@ import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { gameKeysNeedRelay, relayGameKey, releaseGameKeys } from '../../utils/gameKeys';
 import { keyCodeHash } from '../../utils/keyCode';
+import { timeWork } from '../../utils/gamePerf';
 import { getSfxVolume } from '../../utils/sfx';
 import { GameRealtimeChannel } from './GameRealtimeChannel';
 import { VeyvoxGameBridge } from './VeyvoxGameBridge';
+import { isTyping, keepGameFocus } from './gameFocusKeeper';
 import { useGamePresentationStore } from './gamePresentation';
 
 /** How soon a held key is let go after the game loses the keyboard without the window noticing. */
@@ -50,47 +52,40 @@ function computeVisibility(): GameVisibilityReason {
   return 'shown';
 }
 
-/** Something of Veyvox's own is in front of the game, or waiting for an answer. */
+/**
+ * Something of Veyvox's own is in front of the game. A call that rings is not:
+ * its card leaves the game free (`IncomingCallModal`), so a match goes on.
+ */
 function isCovered(): boolean {
   const ui = useUIStore.getState();
   return !!ui.activeModal
     || useSoundboardStore.getState().open
     || useScreenShareSetupStore.getState().isOpen
-    || !!useVoiceStore.getState().incomingCall
     || ui.voiceChatOpen;
 }
 
-function isTyping(): boolean {
-  const element = document.activeElement;
-  return element instanceof HTMLInputElement
-    || element instanceof HTMLTextAreaElement
-    || (element instanceof HTMLElement && element.isContentEditable);
-}
-
-function computeEffectiveFocus(
+/** What stands between the game and the player's input, or null when nothing does. */
+function computeFocusObstacle(
   channelId: string,
   spaceId: string,
   userId: string,
   windowFocused: boolean,
-): boolean {
-  const game = useGameStore.getState();
+): GameFocusReason | null {
+  const { target, connected } = useGameStore.getState();
   const voice = useVoiceStore.getState();
-  const target = game.target;
-  return (
-    !!target &&
-    target.userId === userId &&
-    target.channelId === channelId &&
-    target.spaceId === spaceId &&
-    target.origin === window.location.origin &&
-    game.connected &&
-    computeVisibility() === 'shown' &&
-    voice.isLiveKitConnected &&
-    voice.voiceConnectionStatus === 'connected' &&
-    voice.currentVoiceChannelId === channelId &&
-    !isUserDeafened(spaceId, userId) &&
-    !isCovered() &&
-    windowFocused
-  );
+  const isTarget = !!target
+    && target.userId === userId
+    && target.channelId === channelId
+    && target.spaceId === spaceId
+    && target.origin === window.location.origin;
+  if (!isTarget || computeVisibility() !== 'shown') return 'hidden';
+  if (!windowFocused) return 'window';
+  if (isCovered()) return 'covered';
+  if (!connected
+    || !voice.isLiveKitConnected
+    || voice.voiceConnectionStatus !== 'connected'
+    || voice.currentVoiceChannelId !== channelId) return 'reconnecting';
+  return isUserDeafened(spaceId, userId) ? 'deafened' : null;
 }
 
 /**
@@ -134,7 +129,7 @@ export function GameIframeHost({
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let lastFocused = computeEffectiveFocus(channelId, spaceId, userId, windowFocused);
+    let lastObstacle = computeFocusObstacle(channelId, spaceId, userId, windowFocused);
     let lastDeafened = isUserDeafened(spaceId, userId);
     let lastSfxVolume = getSfxVolume();
     let lastInvalidatedSeq = useGameStore.getState().invalidatedSeq;
@@ -171,12 +166,19 @@ export function GameIframeHost({
       relayGameKey(code, true);
     };
 
-    const focusGame = () => {
+    /** `afresh`: a page that replaced another has no keyboard, though the iframe still counts as focused. */
+    const focusGame = (afresh = false) => {
       if (!lastPlayable || !document.hasFocus() || isTyping()) return;
       // A game that does not pass shortcuts on would take push-to-talk away.
       if (gameKeysNeedRelay() && !relaysKeys) return;
+      if (afresh && document.activeElement === iframe) iframe.blur();
       iframe.focus({ preventScroll: true });
     };
+    const focusKeeper = keepGameFocus({
+      iframe,
+      isPlayable: () => lastPlayable && document.hasFocus(),
+      focusGame,
+    });
     const onKeys = (codes: string[]) => {
       relaysKeys = true;
       focusGame();
@@ -206,7 +208,8 @@ export function GameIframeHost({
         deafened: lastDeafened,
         sfxVolume: lastSfxVolume,
       },
-      focused: lastFocused,
+      focused: lastObstacle === null,
+      focusReason: lastObstacle ?? undefined,
       visible: lastVisibility === 'shown',
       realtimeAllowed,
       createRealtime: (post) => new GameRealtimeChannel({
@@ -222,7 +225,7 @@ export function GameIframeHost({
         relaysKeys = false;
         releaseKeys();
         useGamePresentationStore.getState().request(null);
-        focusGame();
+        focusGame(true);
       },
       onKeys,
       onKeyEvent,
@@ -245,11 +248,11 @@ export function GameIframeHost({
       },
     });
 
-    const sync = () => {
-      const nextFocused = computeEffectiveFocus(channelId, spaceId, userId, windowFocused);
-      if (nextFocused !== lastFocused) {
-        lastFocused = nextFocused;
-        bridge.updateFocus(nextFocused);
+    const sync = () => timeWork('gameSync', () => {
+      const nextObstacle = computeFocusObstacle(channelId, spaceId, userId, windowFocused);
+      if (nextObstacle !== lastObstacle) {
+        lastObstacle = nextObstacle;
+        bridge.updateFocus(nextObstacle);
       }
 
       const nextVisibility = computeVisibility();
@@ -262,7 +265,11 @@ export function GameIframeHost({
       const nextPlayable = nextVisibility === 'shown' && !isCovered() && windowFocused;
       if (nextPlayable !== lastPlayable) {
         lastPlayable = nextPlayable;
-        if (nextPlayable) focusGame();
+        if (nextPlayable) {
+          focusGame();
+          // What closes gives the focus to the button that opened it, after this.
+          focusKeeper.returnFocus();
+        }
         // Off screen it must not go on receiving what the user types.
         else if (nextVisibility !== 'shown' && document.activeElement === iframe) iframe.blur();
       }
@@ -284,7 +291,7 @@ export function GameIframeHost({
           bridge.notifyWsInvalidated(inv.channelId, inv.gameId, inv.roomId);
         }
       }
-    };
+    });
 
     let blurCheckTimer: number | null = null;
     const clearBlurCheck = () => {
@@ -343,6 +350,7 @@ export function GameIframeHost({
 
     return () => {
       clearBlurCheck();
+      focusKeeper.stop();
       releaseKeys();
       useGamePresentationStore.getState().request(null);
       unsubscribers.forEach((unsub) => unsub());
