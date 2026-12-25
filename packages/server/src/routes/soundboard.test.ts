@@ -131,6 +131,28 @@ describe('soundboard routes and validated media', () => {
     expect((await app.inject({ method: 'DELETE', url: `${root}/${sound.id}`, headers: headers() })).statusCode).toBe(200);
     expect((await play(sound.id)).json().code).toBe('soundboard_not_found');
   });
+  it('lets only the uploader or a manager rename a clip, and never touches its audio', async () => {
+    const sound = (await upload()).json(); voice.sendToSpace.mockClear();
+    const edit = (user: string, payload: Record<string, unknown> = { name: ' Tada ', emoji: '🎉' }, url = `${root}/${sound.id}`) =>
+      app.inject({ method: 'PATCH', url, headers: headers(user), payload });
+    expect((await edit('bob')).json()).toMatchObject({ code: 'missing_permission', details: { permission: 'MANAGE_SPACE' } });
+    expect((await edit('outsider')).statusCode).toBe(403);
+    expect((await edit('alice', { name: '  ', emoji: '🎉' })).statusCode).toBe(400);
+    expect((await edit('alice', { name: 'x'.repeat(49), emoji: '🎉' })).statusCode).toBe(400);
+    expect((await edit('alice', undefined, `${root}/missing`)).json().code).toBe('soundboard_not_found');
+    expect(voice.sendToSpace).not.toHaveBeenCalled();
+    expect((await edit('alice')).json()).toEqual({ ...sound, name: 'Tada', emoji: '🎉' });
+    expect(voice.sendToSpace).toHaveBeenCalledWith('space', { type: 'soundboard_updated', spaceId: 'space' });
+    expect((await edit('owner', { name: 'Renamed', emoji: '🎺' })).statusCode).toBe(200);
+    expect(db.select().from(schema.soundboardSounds).get()).toEqual({ ...sound, name: 'Renamed', emoji: '🎺' });
+  });
+  it('limits how often one account can edit', async () => {
+    const sound = (await upload()).json();
+    const edit = () => app.inject({ method: 'PATCH', url: `${root}/${sound.id}`, headers: headers(), payload: { name: 'Tada', emoji: '🎉' } });
+    for (let i = 0; i < 30; i++) expect((await edit()).statusCode).toBe(200);
+    const refused = await edit();
+    expect(refused.statusCode).toBe(429); expect(refused.headers['retry-after']).toBeDefined();
+  });
   it('uses the federated member row, not their home id', async () => {
     const response = await upload('remote-row'); expect(response.statusCode).toBe(201);
     expect(response.json().uploaderId).toBe('remote-row');

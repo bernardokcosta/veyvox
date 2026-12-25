@@ -54,12 +54,13 @@ export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const shareBtnRef = useRef<HTMLButtonElement>(null);
   const [ownViewMenuOpen, setOwnViewMenuOpen] = useState(false);
+  const [soundboardOpen, setSoundboardOpen] = useState(false);
 
   // An open menu pins the bar: the popover hangs off it, so letting the idle
   // timer pull it away would take the menu with it. Docked, the menu is
   // portalled out of the hovered voice panel, so moving the pointer onto it
   // would otherwise fade the bar underneath.
-  const menuOpen = shareMenuOpen || ownViewMenuOpen;
+  const menuOpen = shareMenuOpen || ownViewMenuOpen || soundboardOpen;
   const fullscreenVisibility = revealed || menuOpen
     ? 'opacity-100'
     : VOICE_CHROME_IDLE;
@@ -208,7 +209,7 @@ export function VoiceControlBar({ revealed = false, videoFilterRef }: { revealed
         )}
 
         {/* Separator */}
-        <SoundboardButton />
+        <SoundboardButton onOpenChange={setSoundboardOpen} />
         <GamesButton />
         <div className="w-[1px] h-6 bg-tint/10 mx-0.5" />
 

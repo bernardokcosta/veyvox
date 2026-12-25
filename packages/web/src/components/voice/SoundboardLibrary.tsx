@@ -1,114 +1,180 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSoundboard } from '../../hooks/useSoundboard';
+import { useFileDropZone } from '../../hooks/useFileDropZone';
 import { useAuthStore } from '../../stores/authStore';
 import { useSpaceStore } from '../../stores/spaceStore';
-import { soundboardKey, useSoundboardPreferences, useSoundboardStore } from '../../stores/soundboardStore';
+import { useUIStore } from '../../stores/uiStore';
+import { soundboardKey, useSoundboardPreferences, useSoundboardStore, type SoundShortcut } from '../../stores/soundboardStore';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
-import { sameShortcut, shortcutFromEvent, conflictsWithVoiceShortcut } from '../../utils/soundboardShortcuts';
+import { sameShortcut, conflictsWithVoiceShortcut } from '../../utils/soundboardShortcuts';
 import { api } from '../../api/client';
 import { describeError } from '../../i18n/errors';
 import { useFormatters } from '../../i18n/formatters';
-import { SoundboardUpload } from './SoundboardUpload';
 import { receiveSoundboardPlay, stopSoundboardPlayback } from '../../audio/soundboardPlayback';
+import { SoundboardCard, type SoundLabel } from './SoundboardCard';
+import { SoundboardUpload } from './SoundboardUpload';
+import { SoundboardVolume } from './SoundboardVolume';
+import { PlusIcon, SearchIcon, UploadIcon } from './soundboardIcons';
 
+/**
+ * Every sound of a space with all its actions. In a call (`channelId`) it fills
+ * the full soundboard dialog and scrolls by itself; in Space Settings it is part
+ * of the page and only manages. Adding a sound takes the list's place.
+ */
 export function SoundboardLibrary({ spaceId, channelId }: { spaceId: string; channelId?: string }) {
   const { t } = useTranslation(['voice', 'common']);
   const { formatNumber } = useFormatters();
-  const { document, loading, error: loadError, reload, canPlay, playbackBusy } = useSoundboard(spaceId, channelId);
-  const [query, setQuery] = useState(''); const [adding, setAdding] = useState(false);
-  const [pending, setPending] = useState<string | null>(null); const [error, setError] = useState('');
-  const [deleting, setDeleting] = useState<string | null>(null);
-  const [recording, setRecording] = useState<string | null>(null);
+  const { document: catalog, loading, error: loadError, reload, canPlay, playbackBusy } = useSoundboard(spaceId, channelId);
+  const [query, setQuery] = useState('');
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  // `id` starts the editor over when another file is dropped on it.
+  const [adding, setAdding] = useState<{ id: number; file?: File } | null>(null);
+  const [region, setRegion] = useState<HTMLElement | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const shortcuts = useSoundboardPreferences(s => s.shortcuts);
-  const volume = useSoundboardPreferences(s => s.volume);
-  const setShortcut = useSoundboardPreferences(s => s.setShortcut);
+  const favorites = useSoundboardPreferences(s => s.favorites);
+  const playingId = useSoundboardStore(s => s.playingId);
+  const isMobile = useUIStore(s => s.isMobile);
   const spacePerms = useSpaceStore(s => s.spacePermissions.get(spaceId));
   const myId = useAuthStore(s => s.user?.id);
   const sessionRevision = useAuthStore(s => s.sessionRevision);
   const current = () => sessionRevision === useAuthStore.getState().sessionRevision;
   const manager = hasPermissionBit(spacePerms, PermissionBits.MANAGE_SPACE);
-  const prefix = `${soundboardKey(spaceId)}:`;
-  if (!document) return <div className="py-6 space-y-3 text-txt-tertiary" role="status">
-    {loadError ? <><p className="text-accent-rose">{describeError(loadError)}</p><button onClick={() => void reload()} className="text-accent-primary">{t('common:actions.retry')}</button></> : t('common:states.loading')}
+  const canUpload = !!catalog?.settings.enabled
+    && (manager || (catalog.settings.allowMemberUploads && hasPermissionBit(spacePerms, PermissionBits.ATTACH_FILES)));
+  const full = !!catalog && catalog.sounds.length >= catalog.settings.maxSounds;
+  const startAdding = (file?: File) => { setError(''); setAdding(previous => ({ id: (previous?.id ?? 0) + 1, file })); };
+  const dropping = useFileDropZone(region, {
+    enabled: canUpload && !full,
+    onDrop: transfer => { const file = transfer.files[0]; if (file) startAdding(file); },
+  });
+
+  if (!catalog) return <div className="py-6 space-y-3 text-txt-tertiary" role="status">
+    {loadError ? <><p className="text-txt-danger">{describeError(loadError)}</p><button type="button" onClick={() => void reload()} className="touch:min-h-10 text-accent-primary">{t('common:actions.retry')}</button></> : t('common:states.loading')}
   </div>;
-  const { settings, sounds } = document;
-  const canUpload = settings.enabled && (manager || (settings.allowMemberUploads && hasPermissionBit(spacePerms, PermissionBits.ATTACH_FILES)));
-  const filtered = sounds.filter(sound => sound.name.toLowerCase().includes(query.toLowerCase()));
+
+  const { settings, sounds } = catalog;
+  const prefix = `${soundboardKey(spaceId)}:`;
+  const term = query.trim().toLowerCase();
+  const shown = sounds.filter(sound => sound.name.toLowerCase().includes(term) && (!onlyFavorites || favorites[prefix + sound.id]));
+
   const play = async (id: string) => {
-    if (!channelId || pending) return;
-    setPending(id); setError('');
+    if (!channelId) return;
+    setError('');
     try { await useSoundboardStore.getState().play(spaceId, id, channelId); }
     catch (cause) { if (current()) setError(describeError(cause)); }
-    finally { if (current()) setPending(null); }
   };
-  const remove = async (id: string) => {
-    if (pending) return;
-    setPending(id); setError('');
+  /** Sends one change and reads the catalog again. False when it was refused. */
+  const change = async (send: () => Promise<unknown>): Promise<boolean> => {
+    if (busy) return false;
+    setBusy(true); setError('');
     try {
-      await api.soundboard.remove(spaceId, id);
-      if (!current()) return;
-      setShortcut(prefix + id, null); setDeleting(null); await reload();
+      await send();
+      if (current()) await reload();
+      return true;
     }
-    catch (cause) { if (current()) setError(describeError(cause)); }
-    finally { if (current()) setPending(null); }
+    catch (cause) { if (current()) setError(describeError(cause)); return false; }
+    finally { if (current()) setBusy(false); }
   };
-  return <div className="space-y-4">
-    <p className="text-sm text-txt-tertiary">{channelId ? t('voice:soundboard.description') : t('voice:soundboard.manageDescription')}</p>
-    {!settings.enabled && <p className="rounded-lg bg-accent-amber/10 p-3 text-sm text-accent-amber">{t('voice:soundboard.disabled')}</p>}
-    {channelId && !canPlay && <p className="text-sm text-accent-amber">{t('voice:soundboard.cannotPlay')}</p>}
-    <div className="flex items-center gap-3">
-      <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('voice:soundboard.search')} aria-label={t('voice:soundboard.search')} className="input-search flex-1 min-w-0" />
-      {canUpload && <button disabled={sounds.length >= settings.maxSounds || adding} onClick={() => setAdding(true)} className="bg-accent-primary/15 text-accent-primary px-3 py-2 touch:min-h-10 rounded-lg text-sm disabled:opacity-40">{t('voice:soundboard.add')}</button>}
+  const edit = (id: string, label: SoundLabel) => change(() => api.soundboard.update(spaceId, id, label));
+  const remove = (id: string) => change(async () => {
+    await api.soundboard.remove(spaceId, id);
+    if (current()) useSoundboardPreferences.getState().forget(prefix + id);
+  });
+  const bind = (id: string, shortcut: SoundShortcut | null): boolean => {
+    const taken = shortcut !== null && (conflictsWithVoiceShortcut(shortcut) || sounds.some(other => {
+      const binding = shortcuts[prefix + other.id];
+      return other.id !== id && binding !== undefined && sameShortcut(binding, shortcut);
+    }));
+    if (taken) { setError(t('voice:soundboard.shortcutConflict')); return false; }
+    setError('');
+    useSoundboardPreferences.getState().setShortcut(prefix + id, shortcut);
+    return true;
+  };
+
+  const dropOverlay = dropping && (
+    <div className="drop-scrim absolute inset-0 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-accent-primary/50 pointer-events-none">
+      <span className="glass-bubble flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-txt-primary"><UploadIcon />{t('voice:soundboard.dropToAdd')}</span>
     </div>
-    <div className="flex justify-between gap-3 text-xs text-txt-tertiary"><span>{formatNumber(sounds.length)} / {formatNumber(settings.maxSounds)}</span><span>{t('voice:soundboard.limit', { max: formatNumber(settings.maxDurationSeconds) })}</span></div>
-    {adding && <SoundboardUpload spaceId={spaceId} maxDuration={settings.maxDurationSeconds} onCancel={() => setAdding(false)} onDone={() => { setAdding(false); void reload(); }} />}
-    {error && <p role="alert" className="text-sm text-accent-rose">{error}</p>}
-    <div className="grid grid-cols-2 desktop:grid-cols-3 gap-3" aria-busy={loading}>
-      {filtered.map(sound => {
-        const overLimit = sound.durationSeconds > settings.maxDurationSeconds;
-        const binding = shortcuts[prefix + sound.id];
-        return <div key={sound.id} className="rounded-xl bg-surface-channel p-3 min-w-0 space-y-2">
-          <button disabled={!channelId || !canPlay || !settings.enabled || overLimit || !!pending || playbackBusy} onClick={() => void play(sound.id)}
-            aria-label={t('voice:soundboard.playNamed', { name: sound.name })} className={`w-full text-left rounded-lg hover:bg-accent-primary/10 focus-visible:ring-2 focus-visible:ring-accent-primary transition-colors ${channelId ? 'disabled:opacity-40' : ''}`}>
-            <span className="block text-3xl mb-2 truncate" aria-hidden="true">{sound.emoji}</span><span className="block text-sm font-medium text-txt-primary truncate" title={sound.name}>{sound.name}</span>
-            <span className="text-xs text-txt-tertiary">{t('voice:soundboard.selection', { duration: formatNumber(Math.round(sound.durationSeconds * 100) / 100) })}</span>
+  );
+
+  if (adding) return <div ref={setRegion} className="relative flex-1 min-h-0 flex flex-col">
+    <SoundboardUpload key={adding.id} spaceId={spaceId} maxDuration={settings.maxDurationSeconds} initialFile={adding.file}
+      onCancel={() => setAdding(null)} onDone={() => { setAdding(null); void reload(); }} />
+    {dropOverlay}
+  </div>;
+
+  const addButton = canUpload && (
+    <button type="button" disabled={full} onClick={() => startAdding()}
+      className="shrink-0 flex items-center gap-1.5 px-3 h-9 touch:h-10 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-elevated">
+      <PlusIcon />{t('voice:soundboard.add')}
+    </button>
+  );
+
+  return <div ref={setRegion} className="relative flex-1 min-h-0 flex flex-col gap-3">
+    {!channelId && <p className="text-sm text-txt-tertiary">{t('voice:soundboard.manageDescription')}</p>}
+    {!settings.enabled && <p className="rounded-lg bg-accent-amber/10 px-3 py-2 text-sm text-txt-warning">{t('voice:soundboard.disabled')}</p>}
+    {channelId && settings.enabled && !canPlay && <p className="rounded-lg bg-accent-amber/10 px-3 py-2 text-sm text-txt-warning">{t('voice:soundboard.cannotPlay')}</p>}
+
+    <div className="flex items-center gap-2">
+      <div className="relative flex-1 min-w-0">
+        <span className="absolute left-2.5 inset-y-0 flex items-center text-txt-tertiary pointer-events-none"><SearchIcon size={16} /></span>
+        <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('voice:soundboard.search')} aria-label={t('voice:soundboard.search')}
+          className="input-search w-full h-9 touch:h-10 !pl-8" />
+      </div>
+      {addButton}
+    </div>
+
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div className="flex items-center gap-1">
+        {[false, true].map(favoritesTab => (
+          <button key={String(favoritesTab)} type="button" aria-pressed={onlyFavorites === favoritesTab} onClick={() => setOnlyFavorites(favoritesTab)}
+            className={`rounded-md px-3 py-1 touch:min-h-10 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+              onlyFavorites === favoritesTab ? 'bg-interactive-selected text-txt-primary' : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-secondary'
+            }`}>
+            {favoritesTab ? t('voice:soundboard.favorites') : t('voice:soundboard.allSounds')}
           </button>
-          {overLimit && <p className="text-xs text-accent-amber">{t('voice:soundboard.overLimit')}</p>}
-          {channelId && <div className="flex gap-1 text-xs">
-            <input readOnly data-keybind-capture value={recording === sound.id ? t('voice:soundboard.pressKey') : binding?.label ?? ''}
-              placeholder={t('voice:soundboard.shortcut')} aria-label={t('voice:soundboard.shortcutNamed', { name: sound.name })}
-              onFocus={() => setRecording(sound.id)} onBlur={() => setRecording(null)}
-              onKeyDown={event => {
-                event.stopPropagation();
-                if (event.key === 'Tab') { setRecording(null); return; }
-                event.preventDefault();
-                if (event.key === 'Escape') { setRecording(null); event.currentTarget.blur(); return; }
-                if (event.key === 'Backspace' || event.key === 'Delete') { setShortcut(prefix + sound.id, null); return; }
-                const shortcut = shortcutFromEvent(event.nativeEvent);
-                if (!shortcut) return;
-                if (conflictsWithVoiceShortcut(shortcut) || sounds.some(other => {
-                  const binding = shortcuts[prefix + other.id];
-                  return other.id !== sound.id && binding !== undefined && sameShortcut(binding, shortcut);
-                })) {
-                  setError(t('voice:soundboard.shortcutConflict')); return;
-                }
-                setError(''); setShortcut(prefix + sound.id, shortcut); setRecording(null); event.currentTarget.blur();
-              }} className="input-standard min-w-0 w-full text-xs py-1.5" />
-            {binding && <button onClick={() => setShortcut(prefix + sound.id, null)} aria-label={t('voice:soundboard.clearShortcut')} className="px-2 text-txt-tertiary">×</button>}
-          </div>}
-          <div className="flex justify-between gap-2 text-xs">
-            {channelId && <button onClick={() => void receiveSoundboardPlay(channelId, spaceId, sound)} className="text-accent-primary py-1 touch:min-h-10">{t('voice:soundboard.preview')}</button>}
-            {(manager || sound.uploaderId === myId) && <button disabled={!!pending} onClick={() => setDeleting(sound.id)} className="text-accent-rose py-1 touch:min-h-10">{t('common:actions.delete')}</button>}
-          </div>
-          {deleting === sound.id && <div className="text-xs space-y-2"><p className="text-txt-secondary">{t('voice:soundboard.deleteConfirm')}</p><div className="flex flex-wrap gap-2"><button disabled={!!pending} onClick={() => void remove(sound.id)} className="text-accent-rose">{t('common:actions.delete')}</button><button onClick={() => setDeleting(null)} className="text-txt-tertiary">{t('common:actions.cancel')}</button></div></div>}
-        </div>;
-      })}
+        ))}
+      </div>
+      <p className="text-xs text-txt-tertiary tabular-nums">
+        <span className={full ? 'text-txt-warning' : ''}>{formatNumber(sounds.length)} / {formatNumber(settings.maxSounds)}</span>
+        {` · ${t('voice:soundboard.limit', { max: formatNumber(settings.maxDurationSeconds) })}`}
+      </p>
     </div>
-    {!filtered.length && <p className="text-center py-8 text-sm text-txt-tertiary">{query ? t('voice:soundboard.noResults') : t('voice:soundboard.empty')}</p>}
-    {channelId && <div className="border-t border-tint/[0.06] pt-4 space-y-3">
-      <div className="flex items-center gap-3"><label htmlFor="soundboard-volume" className="text-sm text-txt-secondary">{t('voice:soundboard.volume')}</label><input id="soundboard-volume" type="range" min={0} max={100} value={volume} onChange={e => useSoundboardPreferences.getState().setVolume(Number(e.target.value))} className="flex-1 min-w-0 accent-accent-primary" /><button onClick={stopSoundboardPlayback} className="text-sm text-txt-tertiary">{t('voice:soundboard.stop')}</button></div>
-      <p className="text-xs text-txt-tertiary">{t('voice:soundboard.shortcutHint')}</p>
+    {error && <p role="alert" className="text-sm text-txt-danger">{error}</p>}
+
+    <div className="flex-1 min-h-0 -mx-1 px-1 py-0.5 overflow-y-auto scrollbar-thin" aria-busy={loading}>
+      {shown.length > 0 ? (
+        <div className="card-grid !gap-2">
+          {shown.map(sound => {
+            const overLimit = sound.durationSeconds > settings.maxDurationSeconds;
+            const playing = playingId === sound.id;
+            return <SoundboardCard key={sound.id} sound={sound} overLimit={overLimit}
+              call={channelId ? {
+                playable: canPlay && settings.enabled && !overLimit, waiting: playbackBusy, playing,
+                onPlay: () => void play(sound.id),
+                onPreview: () => { if (playing) stopSoundboardPlayback(); else void receiveSoundboardPlay(channelId, spaceId, sound); },
+              } : undefined}
+              favorite={!!favorites[prefix + sound.id]} onToggleFavorite={() => useSoundboardPreferences.getState().toggleFavorite(prefix + sound.id)}
+              shortcut={channelId && !isMobile ? { binding: shortcuts[prefix + sound.id], onChange: shortcut => bind(sound.id, shortcut) } : undefined}
+              manage={manager || sound.uploaderId === myId
+                ? { busy, onEdit: label => edit(sound.id, label), onDelete: () => void remove(sound.id) } : undefined} />;
+          })}
+        </div>
+      ) : (
+        <div className="py-12 flex flex-col items-center gap-2 text-center text-txt-tertiary">
+          {!sounds.length && canUpload && <UploadIcon size={28} />}
+          <p className="text-sm">{!sounds.length ? t('voice:soundboard.empty') : term ? t('voice:soundboard.noResults') : t('voice:soundboard.noFavorites')}</p>
+        </div>
+      )}
+    </div>
+
+    {channelId && <div className="border-t border-tint/[0.06] pt-3 space-y-2">
+      <SoundboardVolume />
+      {!isMobile && <p className="text-xs text-txt-tertiary">{t('voice:soundboard.shortcutHint')}</p>}
     </div>}
+    {dropOverlay}
   </div>;
 }

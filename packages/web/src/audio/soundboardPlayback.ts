@@ -4,7 +4,7 @@ import { AudioManager } from './AudioManager';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useAuthStore } from '../stores/authStore';
-import { useSoundboardPreferences } from '../stores/soundboardStore';
+import { useSoundboardPreferences, useSoundboardStore } from '../stores/soundboardStore';
 import { useUIStore } from '../stores/uiStore';
 import i18n from '../i18n';
 
@@ -20,6 +20,7 @@ export function stopSoundboardPlayback(): void {
   source?.disconnect(); gain?.disconnect();
   source = null; gain = null;
   releasePlayback?.(); releasePlayback = null;
+  if (useSoundboardStore.getState().playingId !== null) useSoundboardStore.setState({ playingId: null });
 }
 
 function canListen(channelId: string, spaceId: string): boolean {
@@ -33,6 +34,7 @@ function canListen(channelId: string, spaceId: string): boolean {
 export async function receiveSoundboardPlay(channelId: string, spaceId: string, sound: SoundboardSound): Promise<void> {
   if (!canListen(channelId, spaceId) || !/^\d+\.wav$/.test(sound.filename)) return;
   stopSoundboardPlayback();
+  useSoundboardStore.setState({ playingId: sound.id });
   const run = generation;
   const revision = useAuthStore.getState().sessionRevision;
   const current = () => run === generation && revision === useAuthStore.getState().sessionRevision;

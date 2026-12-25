@@ -3,7 +3,7 @@ import { and, count, desc, eq } from 'drizzle-orm';
 import { mkdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { PermissionBits } from '@veyvox/shared/src/permissions.js';
-import { DEFAULT_SOUNDBOARD_SETTINGS, MAX_SOUNDBOARD_BYTES, MAX_SOUNDBOARD_SECONDS, MAX_SOUNDBOARD_SOUNDS, soundboardWavDuration, type SoundboardSettings } from '@veyvox/shared/src/soundboard.js';
+import { DEFAULT_SOUNDBOARD_SETTINGS, MAX_SOUNDBOARD_BYTES, MAX_SOUNDBOARD_NAME, MAX_SOUNDBOARD_SECONDS, MAX_SOUNDBOARD_SOUNDS, soundboardWavDuration, type SoundboardSettings } from '@veyvox/shared/src/soundboard.js';
 import { getDb, schema } from '../db/index.js';
 import { config } from '../config.js';
 import { authenticate } from '../utils/auth.js';
@@ -15,8 +15,14 @@ import { sendRateLimit } from '../utils/rateLimits.js';
 import { connectionManager } from '../ws/handler.js';
 
 const uploads = createFixedWindowLimit({ max: 10, windowMs: 60_000 });
+// Each edit makes every member's client read the catalog again.
+const edits = createFixedWindowLimit({ max: 30, windowMs: 60_000 });
 const plays = createFixedWindowLimit({ max: 1, windowMs: 2000 });
-export function _resetSoundboardLimits(): void { uploads.reset(); plays.reset(); }
+export function _resetSoundboardLimits(): void { uploads.reset(); edits.reset(); plays.reset(); }
+/** What a member writes about a clip, on upload and on edit. */
+const labelSchema = {
+  name: { type: 'string', minLength: 1, maxLength: MAX_SOUNDBOARD_NAME }, emoji: { type: 'string', minLength: 1, maxLength: 16 },
+} as const;
 type Params = { spaceId: string; soundId: string };
 
 function settingsFor(spaceId: string): SoundboardSettings {
@@ -65,7 +71,7 @@ export async function soundboardRoutes(app: FastifyInstance): Promise<void> {
     preHandler: authenticate,
     bodyLimit: Math.ceil(MAX_SOUNDBOARD_BYTES / 3) * 4 + 4096,
     schema: { body: { type: 'object', additionalProperties: false, required: ['name', 'emoji', 'audio'], properties: {
-      name: { type: 'string', minLength: 1, maxLength: 48 }, emoji: { type: 'string', minLength: 1, maxLength: 16 },
+      ...labelSchema,
       audio: { type: 'string', minLength: 4, maxLength: Math.ceil(MAX_SOUNDBOARD_BYTES / 3) * 4 },
     } } },
   }, async (request, reply) => {
@@ -110,6 +116,26 @@ export async function soundboardRoutes(app: FastifyInstance): Promise<void> {
     }
     connectionManager.sendToSpace(spaceId, { type: 'soundboard_updated', spaceId });
     return reply.code(201).send(sound);
+  });
+
+  app.patch<{ Params: Params; Body: { name: string; emoji: string } }>(`${root}/:soundId`, {
+    preHandler: authenticate,
+    schema: { body: { type: 'object', additionalProperties: false, required: ['name', 'emoji'], properties: labelSchema } },
+  }, async (request, reply) => {
+    const { spaceId, soundId } = request.params;
+    if (!memberGate(request.userId, spaceId, reply)) return;
+    const where = and(eq(schema.soundboardSounds.id, soundId), eq(schema.soundboardSounds.spaceId, spaceId));
+    const sound = getDb().select().from(schema.soundboardSounds).where(where).get();
+    if (!sound) return sendError(reply, 404, 'soundboard_not_found');
+    if (sound.uploaderId !== request.userId && !hasPermission(request.userId, spaceId, PermissionBits.MANAGE_SPACE)) return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_SPACE' });
+    const name = request.body.name.trim();
+    const emoji = request.body.emoji.trim();
+    if (!name || !emoji) return sendError(reply, 400, 'validation_failed');
+    const retryAfter = edits.consumeAll([request.userId]);
+    if (retryAfter > 0) return sendRateLimit(reply, retryAfter);
+    getDb().update(schema.soundboardSounds).set({ name, emoji }).where(where).run();
+    connectionManager.sendToSpace(spaceId, { type: 'soundboard_updated', spaceId });
+    return { ...sound, name, emoji };
   });
 
   app.delete<{ Params: Params }>(`${root}/:soundId`, { preHandler: authenticate }, async (request, reply) => {

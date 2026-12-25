@@ -104,8 +104,8 @@ tabs and credentials: burst 12, refill 2/second, charged immediately before
 persistence after validation. Reactions share burst 20/refill 5/second across
 add/remove/transports; authorized idempotent no-ops do not spend action capacity.
 Separate coarse gates still bound attempts. Upload creates remain 30/min/account,
-PATCH 1,000/min/account; stickers 30, game icons 10, soundboard uploads 10,
-game room creates 5/actions 60 and pokes 5 per minute. Soundboard playback retains
+PATCH 1,000/min/account; stickers 30, game icons 10, soundboard uploads 10 and
+edits 30, game room creates 5/actions 60 and pokes 5 per minute. Soundboard playback retains
 atomic account+room 1/2s limits. Other protected route overrides retain their
 counts/windows, now per verified account. `DISABLE_RATE_LIMITS=1|true` is an
 explicit test-only bypass, never set in production.
@@ -569,6 +569,7 @@ before validation on excess. An unauthenticated personal or store-pack upload re
 GET    /spaces/:spaceId/soundboard                 → { settings, sounds }
 POST   /spaces/:spaceId/soundboard                 { name, emoji, audio } → 201 sound
 PATCH  /spaces/:spaceId/soundboard/settings        { enabled, allowMemberUploads, maxDurationSeconds, maxSounds }
+PATCH  /spaces/:spaceId/soundboard/:soundId        { name, emoji } → sound
 DELETE /spaces/:spaceId/soundboard/:soundId
 POST   /spaces/:spaceId/soundboard/:soundId/play   { channelId }
 ```

@@ -592,7 +592,7 @@ The unmount cleanup clears `focusedParticipantId` so re-entering the call screen
 | Deafen | `toggleDeafenFromControl` | Same as mute |
 | Camera | `handleCameraAction` (canonical, from `utils/voiceActions`) | Active: `bg-accent-mint/20 text-accent-mint`, Inactive: same |
 | Screen share | `handleScreenShareAction` (canonical, from `utils/voiceActions`) | Same as camera |
-| Soundboard | `SoundboardButton`, space voice channels only (soundboard.md) | — |
+| Soundboard | `SoundboardButton`, space voice channels only; opens the compact panel as a sheet (soundboard.md) | — |
 | Games | `GamesButton`, see "Games in calls" | Mint dot while rooms are active |
 | Disconnect | `handleDisconnectAction` + `goBackMobile` | Always `bg-accent-rose text-white` |
 
