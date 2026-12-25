@@ -194,7 +194,7 @@ Because `'self'` does not match the server origin inside an opaque-origin iframe
 
 | Direction | Message `type` | Purpose |
 |-----------|----------------|---------|
-| Game → Host | `game:ready` | Signals iframe mount; host replies with `host:init` (`gameId`, `version`, `roomId`, `channelId`, `spaceId`, sanitized `user`, `locale`, `reducedMotion`, `audio`, `focused`, `visible`, `capabilities`, `features`). `features` says what this Veyvox and this room offer: `realtime` (only with the permission), `visibility`, `keyEvents`, `presentation`, `registeredSfx`, each `1`. Absent on Veyvox before 1.18.4. |
+| Game → Host | `game:ready` | Signals iframe mount; host replies with `host:init` (`gameId`, `version`, `roomId`, `channelId`, `spaceId`, sanitized `user`, `locale`, `reducedMotion`, `audio`, `focused`, `focusReason`, `visible`, `capabilities`, `features`). `features` says what this Veyvox and this room offer: `realtime` (only with the permission), `visibility`, `keyEvents`, `presentation`, `registeredSfx`, and from 1.18.6 `focusReason` and `realtimeStats` (with `realtime`), each `1`. Absent on Veyvox before 1.18.4. |
 | Game → Host | `game:api_request` | Proxies `{ requestId, endpoint: 'state' \| 'command' \| 'ranking', method, query, body }` through Veyvox's authenticated `api.games.*` client and replies with `host:api_response`. The game never sees the JWT. |
 | Game → Host | `game:storage_get` / `game:storage_set` | Scoped preference persistence under `veyvox-game-pref:<gameId>:<key>` (max key 128 chars, max value 32 KiB UTF-8). For `gameId === 'juno'`, transparently migrates legacy `backspace-juno-preferences` on first read. |
 | Game → Host | `game:audio_play_sfx`, `game:audio_music_play`, `game:audio_music_pause`, `game:audio_music_volume` | Proxies audio through `AudioManager`'s master output bus so `outputDeviceId`, limiter, deafen, global SFX volume, and focus-based music pausing work identically to native UI. `assetPath` is strictly validated as a relative path ending in `.ogg`, `.mp3`, `.wav`, or `.webm` under `/api/games/<gameId>/v/<version>/assets/`. |
@@ -203,7 +203,7 @@ Because `'self'` does not match the server origin inside an opaque-origin iframe
 | Game → Host | `game:realtime_open`, `game:realtime_send`, `game:realtime_close` | Data channel, see 4.3. |
 | Game → Host | `game:leave_room`, `game:minimize` | Leaves the game room (unmounting the iframe and stopping audio) or returns to the voice mosaic while keeping the room session mounted. |
 | Host → Game | `host:ws_invalidated` | Relays WS `game_updated` events for the active room. |
-| Host → Game | `host:audio_changed`, `host:focus_changed`, `host:locale_changed` | Pushes live deafen/SFX-volume, focus/visibility, and locale changes; host also pauses/resumes proxied music automatically on focus loss or deafen. |
+| Host → Game | `host:audio_changed`, `host:focus_changed`, `host:locale_changed` | Pushes live deafen/SFX-volume, focus/visibility, and locale changes; host also pauses/resumes proxied music automatically on focus loss or deafen. `host:focus_changed` with `focused: false` carries a `reason` (`features.focusReason`), and is sent again when only the reason changes: `hidden` (not on screen), `window` (another window is in front), `covered` (a dialog or panel of Veyvox), `reconnecting` (the call) or `deafened`. With several at once the first in that order is given. A match can go on through `deafened`; a call that rings changes nothing, its card leaves the game free. |
 | Host → Game | `host:visibility_changed` | `{ visible, reason }`, whether the game is on screen: `shown`, `minimized` (back to the mosaic), `navigated` (another view of Veyvox) or `page_hidden` (another tab, a minimized window, the phone locked). Unlike focus it does not change for a dialog, a click elsewhere or being deafened, so a game can stop drawing on it. |
 
 ### 4.3. Data Channel Between Players (`realtime.data`)
@@ -217,7 +217,7 @@ For games that send many small messages a second. The messages go through the Li
 | Game → Host | `game:realtime_close` | Stops sending and receiving. |
 | Host → Game | `host:realtime_peers { peers }` | The whole list, on every change: `{ userId, displayName, avatarUrl, connected }`. |
 | Host → Game | `host:realtime_message { from, channel, data }` | `from` is the sender's LiveKit identity, which the server issued. Nothing in the message can change it. |
-| Host → Game | `host:realtime_state { state, congested }` | `open`, `reconnecting` or `closed`. `congested` is true while the browser holds back `fast` messages; the game should send less. |
+| Host → Game | `host:realtime_state { state, congested, rttMs?, lossPercent? }` | `open`, `reconnecting` or `closed`. `congested` is true once the browser has held back `fast` messages for 50 ms; the game should send less. The queue fills for a few milliseconds in every good call, and those are not reported. `rttMs` is this client's round trip to the call's server, `lossPercent` the share of voice and video packets lost lately, in the worse direction (`features.realtimeStats`): read once a second, sent when they changed, absent while unknown. Between two players the way is about half of each one's `rttMs` together. |
 | Host → Game | `host:realtime_error { code }` | `too_large`, `rate_limited`, `not_peer`, `not_permitted` or `closed`; each code at most once a second. |
 
 - **Peers.** Someone is a peer when they are in the LiveKit room and their voice status, which the server checks (5.1), names the same game and room. That is checked on sending and again on receiving. A person whose connection drops stays listed for 15 seconds with `connected: false`; someone who closes the game goes after about 1.5. While this client itself reconnects, the list stands still.
@@ -225,6 +225,8 @@ For games that send many small messages a second. The messages go through the Li
 - **`fast`** is unordered and may be lost: at most 1200 bytes. When the connection does not keep up, messages are dropped, never queued. **`reliable`** is ordered and arrives: at most 14 KiB. Up to 256 KiB may wait; more is refused with `rate_limited`. While reconnecting it is refused with `closed`, and the game decides what to send afterwards.
 - **Limits.** 200 messages and 256 kB a second per client, both channels together, counted once however many recipients a message has. A receiver drops what one sender sends beyond that.
 - **Voice first.** Voice travels as media, not in these channels, and the small `fast` buffer keeps game data from piling up in front of it.
+- **The own screen share yields.** A share takes all the upload there is, and every packet of the game then waits behind it. While a channel is open and the video sent fills the browser's estimate of the upload for three seconds, the share is held to 60 % of it (`utils/shareUplink.ts`). The limit is raised again step by step where there is room, with a growing wait after a step that was too much, and ends with the channel. A share that fits is not touched, and the saved quality never changes.
+- **A packet's path in the client** has no store, no React state and no log in it: `gameDataBus` to `GameRealtimeChannel` to `postMessage`, and back. A test holds that.
 - **A receiver trusts the sender's browser as far as the game does.** The host of the match is a player's browser; Veyvox proves who sent a message, not that it is fair.
 
 A game stays open through a reconnect of the call: `GameSession` keeps the iframe while voice is reconnecting or rejoining the same channel by itself, for up to 60 seconds, and unmounts it at once when the user leaves, changes channel or the call is over. Going in and out of the call's fullscreen keeps it too, where the browser can move a frame without reloading it (`moveBefore`, Chromium 133 and later); elsewhere the game reloads as it always did.
@@ -238,6 +240,13 @@ The game's iframe gets the keyboard when it comes on screen and when the user re
 - Everything held is let go when the iframe or the window loses the keyboard, the game's page starts over, or the game closes.
 - If the push-to-talk shortcut is made of keys in `codes`, the user gets one notice.
 
+`gameFocusKeeper.ts` keeps the keyboard there while the game is on screen and uncovered:
+
+- A field or button that Veyvox focuses by itself, more than a second after the user's last click or key, does not get the focus.
+- After a click on one of Veyvox's buttons, a closed panel, and going in or out of fullscreen, the game gets it back. Not while the user types, has a menu open, holds the pointer, selected text, or walks the page with Tab.
+
+**A locked pointer** (`requestPointerLock`) survives all of that, also a Veyvox panel over the game, a notice and a call that rings. The browser itself ends it when the page goes in or out of fullscreen or another window comes to the front, and only a click in the game can lock it again: listen to `pointerlockchange` and say so on screen. Push-to-talk works with a locked pointer and keys held.
+
 ### 4.5. Screen
 
 `game:set_presentation { immersive, orientation, keepAwake }` says how the game wants the screen; `orientation` is `any`, `landscape` or `portrait`. It holds while the game is on screen and is answered with `host:presentation_changed`, with the same fields, for what is in effect now and whenever that changes.
@@ -248,9 +257,11 @@ The game's iframe gets the keyboard when it comes on screen and when the user re
 
 ### 4.6. Notes for Authors
 
+- **Minimized, the game's frame has no size.** The page stays loaded, but its window is 0×0 and the browser stops calling `requestAnimationFrame`. Simulate and send from the worker clock below, not from the drawing loop, skip a canvas of size zero, and take `resize` as the sign to draw again.
 - Run the match's clock in a `blob:` worker. Timers of a hidden page are slowed down; a worker's messages are not.
 - Send only to peers with `connected: true`, and send the full state again when one returns.
 - Check `features` before using anything from 4.3 to 4.5; the same bundle then runs on an older Veyvox.
+- Measure your own frames. The game has a process of its own in Chromium browsers and in the desktop app, so Veyvox's work does not hold up its thread, but both share the graphics card. While a game is on screen Veyvox blurs and animates nothing beside or over it. `scripts/load/game-call.mjs` measures a whole call with a game in it.
 - Ask for browser fullscreen only from a click, and not when the game is already in an immersive presentation.
 
 ---
