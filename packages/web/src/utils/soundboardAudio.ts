@@ -9,8 +9,11 @@ export function soundboardSelectionSamples(sourceDuration: number, start: number
   return Number.isSafeInteger(samples) && samples >= SOUNDBOARD_SAMPLE_RATE / 10 ? samples : null;
 }
 
-/** Encode only the selection. Mono downmix, resample, and a short fade avoid clicks at cut boundaries. */
-export async function encodeSoundboardClip(buffer: AudioBuffer, start: number, end: number): Promise<Uint8Array> {
+/**
+ * Encode only the selection. Mono downmix, resample, and a short fade avoid clicks at cut boundaries.
+ * `volume` scales the clip (1 leaves it as recorded); what goes past full scale is clipped.
+ */
+export async function encodeSoundboardClip(buffer: AudioBuffer, start: number, end: number, volume = 1): Promise<Uint8Array> {
   const length = soundboardSelectionSamples(buffer.duration, start, end);
   if (length === null) throw new Error(i18n.t('errors:soundboard_invalid_audio'));
   if (length * 2 + 44 > MAX_SOUNDBOARD_BYTES) throw new Error(i18n.t('errors:soundboard_invalid_audio'));
@@ -20,10 +23,10 @@ export async function encodeSoundboardClip(buffer: AudioBuffer, start: number, e
   source.connect(offline.destination);
   source.start(0, start, length / SOUNDBOARD_SAMPLE_RATE);
   const rendered = await offline.startRendering();
-  return encodePcmWav(rendered.getChannelData(0));
+  return encodePcmWav(rendered.getChannelData(0), volume);
 }
 
-export function encodePcmWav(samples: Float32Array): Uint8Array {
+export function encodePcmWav(samples: Float32Array, volume = 1): Uint8Array {
   const bytes = new Uint8Array(44 + samples.length * 2);
   const view = new DataView(bytes.buffer);
   const tag = (offset: number, value: string) => [...value].forEach((c, i) => { bytes[offset + i] = c.charCodeAt(0); });
@@ -35,7 +38,7 @@ export function encodePcmWav(samples: Float32Array): Uint8Array {
   const fade = Math.min(240, Math.floor(samples.length / 2));
   for (let i = 0; i < samples.length; i++) {
     const envelope = fade > 0 ? Math.min(1, i / fade, (samples.length - 1 - i) / fade) : 1;
-    const sample = Math.max(-1, Math.min(1, (samples[i] ?? 0) * envelope));
+    const sample = Math.max(-1, Math.min(1, (samples[i] ?? 0) * volume * envelope));
     view.setInt16(44 + i * 2, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
   }
   return bytes;

@@ -2,6 +2,7 @@
 export const SOUNDBOARD_SAMPLE_RATE = 48_000;
 export const MAX_SOUNDBOARD_BYTES = 20 * 1024 * 1024;
 export const MAX_SOUNDBOARD_SOUNDS = 100;
+export const MAX_SOUNDBOARD_NAME = 48;
 /** Product ceiling: no space may allow clips longer than 30 seconds. */
 export const MAX_SOUNDBOARD_SECONDS = 30;
 

@@ -6,16 +6,17 @@ import { AppLayout } from './components/layout/AppLayout';
 import { TitleBarStrip } from './components/layout/TitleBarStrip';
 import { JoinPage } from './components/JoinPage';
 import { SwAutoUpdate } from './components/ui/SwUpdatePrompt';
-import { SoundboardController } from './components/voice/SoundboardController';
 import { ErrorIsolation } from './components/ui/ErrorIsolation';
 import { useAuthStore } from './stores/authStore';
 import { isElectron, getElectronAPI } from './platform/platform';
 import { startPendingMessageOrchestrator } from './stores/pendingMessageRehydrate';
 
-// Not needed to draw the first screen, so it stays out of the main chunk (see
-// `src/build/precache.ts`). It is mounted at once all the same: the chunk is
-// here before anyone starts a share, even if a deploy replaces it meanwhile.
+// Not needed to draw the first screen, so they stay out of the main chunk (see
+// `src/build/precache.ts`). They are mounted at once all the same: the chunks are
+// here before anyone starts a share or opens the soundboard, even if a deploy
+// replaces them meanwhile.
 const ScreenShareSetup = lazy(() => import('./components/voice/ScreenShareSetup').then((m) => ({ default: m.ScreenShareSetup })));
+const SoundboardController = lazy(() => import('./components/voice/SoundboardController').then((m) => ({ default: m.SoundboardController })));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const token = useAuthStore((s) => s.token);
@@ -65,7 +66,7 @@ export function App() {
       <div className={showTitleBar ? 'flex-1 min-h-0' : 'contents'}>
         <SwAutoUpdate />
         <ErrorIsolation area="ScreenShareSetup"><Suspense fallback={null}><ScreenShareSetup /></Suspense></ErrorIsolation>
-        <ErrorIsolation area="SoundboardController"><SoundboardController /></ErrorIsolation>
+        <ErrorIsolation area="SoundboardController"><Suspense fallback={null}><SoundboardController /></Suspense></ErrorIsolation>
         <Routes>
           <Route
             path="/login"

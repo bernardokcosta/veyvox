@@ -4,12 +4,14 @@ import { soundboardWavDuration } from '@veyvox/shared/src/soundboard';
 import { SoundboardUpload } from './SoundboardUpload';
 import { useAuthStore } from '../../stores/authStore';
 
-const mocks = vi.hoisted(() => ({ decode: vi.fn(), upload: vi.fn(), start: vi.fn(), acquirePlayback: vi.fn(() => vi.fn()) }));
+const mocks = vi.hoisted(() => ({ decode: vi.fn(), upload: vi.fn(), start: vi.fn(), gain: { value: 0 }, acquirePlayback: vi.fn(() => vi.fn()) }));
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({
   acquirePlayback: mocks.acquirePlayback,
-  ensureContext: () => ({ decodeAudioData: mocks.decode, createBufferSource: () => ({ connect: vi.fn(), disconnect: vi.fn(), stop: vi.fn(), start: mocks.start }) }),
+  ensureContext: () => ({ decodeAudioData: mocks.decode, createBufferSource: () => ({ connect: vi.fn(), disconnect: vi.fn(), stop: vi.fn(), start: mocks.start }),
+    createGain: () => ({ gain: mocks.gain, connect: vi.fn(), disconnect: vi.fn() }) }),
   resumeContext: async () => {}, getMasterOutput: () => ({}),
 }) } }));
+vi.mock('../../audio/soundboardPlayback', () => ({ stopSoundboardPlayback: vi.fn() }));
 vi.mock('../../api/client', async original => ({ ...await original<typeof import('../../api/client')>(), api: { soundboard: { upload: mocks.upload } } }));
 
 beforeEach(() => {
@@ -98,14 +100,58 @@ describe('soundboard drag selection and limits UX', () => {
     expect(screen.getByRole('button', { name: 'Add sound' })).toBeDisabled();
   });
 
-  it('keeps reset visible for an over-long drag, so the invalid selection is escapable', async () => {
+  it('keeps reset visible for an over-long typed selection, so it is escapable', async () => {
+    await pickFile(5);
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'End (seconds)' }), { target: { value: '15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Use full audio' }));
+    expect(screen.getByRole('spinbutton', { name: 'End (seconds)' })).toHaveValue(5);
+    expect(screen.queryByText(/Exceeds the current duration limit/)).not.toBeInTheDocument();
+  });
+
+  it('never drags past the limit, and moves the selection from its middle', async () => {
     await pickFile(5);
     const wave = waveAt();
-    fireEvent.pointerDown(wave, { clientX: 0, pointerId: 1 });
+    const start = screen.getByRole('spinbutton', { name: 'Start (seconds)' });
+    const end = screen.getByRole('spinbutton', { name: 'End (seconds)' });
+    // Outside the 0-5s window: a new selection, capped at 5s.
+    fireEvent.pointerDown(wave, { clientX: 100, pointerId: 1 });
     fireEvent.pointerMove(wave, { clientX: 200, pointerId: 1 });
     fireEvent.pointerUp(wave, { pointerId: 1 });
-    expect(screen.getByText(/Exceeds the current duration limit/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Use full audio' })).toBeInTheDocument();
+    expect([start, end].map(field => (field as HTMLInputElement).value)).toEqual(['10', '15']);
+    // Inside it: the window moves and keeps its length, up to the end of the audio.
+    fireEvent.pointerDown(wave, { clientX: 120, pointerId: 1 });
+    fireEvent.pointerMove(wave, { clientX: 200, pointerId: 1 });
+    fireEvent.pointerUp(wave, { pointerId: 1 });
+    expect([start, end].map(field => (field as HTMLInputElement).value)).toEqual(['15', '20']);
+    expect(screen.getByRole('button', { name: 'Add sound' })).toBeEnabled();
+  });
+
+  it('trims an edge with its handle and with the keyboard', async () => {
+    await pickFile();
+    const wave = waveAt();
+    const handle = screen.getByRole('slider', { name: 'Start (seconds)' });
+    fireEvent.pointerDown(handle, { clientX: 0, pointerId: 1 });
+    fireEvent.pointerMove(wave, { clientX: 50, pointerId: 1 });
+    fireEvent.pointerUp(wave, { pointerId: 1 });
+    expect(screen.getByRole('spinbutton', { name: 'Start (seconds)' })).toHaveValue(5);
+    expect(screen.getByRole('spinbutton', { name: 'End (seconds)' })).toHaveValue(20);
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(screen.getByRole('spinbutton', { name: 'Start (seconds)' })).toHaveValue(5.1);
+  });
+
+  it('previews at the clip volume', async () => {
+    await pickFile();
+    fireEvent.change(screen.getByRole('slider', { name: 'Clip volume' }), { target: { value: '150' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    await waitFor(() => expect(mocks.start).toHaveBeenCalledOnce());
+    expect(mocks.gain.value).toBe(1.5);
+  });
+
+  it('opens with a dropped file and turns its filename into a name', async () => {
+    const file = new File(['source'], 'ai-meu_saco - v2.mp3', { type: 'audio/mpeg' });
+    Object.defineProperty(file, 'arrayBuffer', { value: async () => new ArrayBuffer(0) });
+    render(<SoundboardUpload spaceId="space" maxDuration={30} initialFile={file} onDone={vi.fn()} onCancel={vi.fn()} />);
+    expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveValue('ai meu saco - v2');
   });
 
   it('labels the selection bounds against the total', async () => {

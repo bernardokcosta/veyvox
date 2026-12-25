@@ -9,7 +9,10 @@ import { api, RateLimitError } from '../api/client';
 
 interface Entry { document?: SoundboardDocument; loading: boolean; error?: unknown }
 interface SoundboardState {
+  /** The full panel. The compact one belongs to the button that opened it. */
   open: boolean;
+  /** The clip this client is loading or playing, whoever started it. */
+  playingId: string | null;
   entries: Record<string, Entry>;
   playback: Record<string, { pending: boolean; availableAt: number }>;
   setOpen: (open: boolean) => void;
@@ -36,7 +39,7 @@ export function canPlaySoundboard(spaceId: string, channelId: string | undefined
 }
 
 export const useSoundboardStore = create<SoundboardState>((set, get) => ({
-  open: false, entries: {}, playback: {},
+  open: false, playingId: null, entries: {}, playback: {},
   setOpen: (open) => set({ open }),
   load: async spaceId => {
     const key = soundboardKey(spaceId);
@@ -92,23 +95,41 @@ export const useSoundboardStore = create<SoundboardState>((set, get) => ({
       }
     }
   },
-  reset: () => { runs.clear(); set({ open: false, entries: {}, playback: {} }); },
+  reset: () => { runs.clear(); set({ open: false, playingId: null, entries: {}, playback: {} }); },
 }));
 
 export interface SoundShortcut { code: string; ctrl: boolean; alt: boolean; shift: boolean; meta: boolean; label: string }
 interface Preferences {
   shortcuts: Record<string, SoundShortcut>;
+  /** Same keys as `shortcuts`; a sound that is not a favorite has no entry. */
+  favorites: Record<string, true>;
   volume: number;
   setShortcut: (key: string, shortcut: SoundShortcut | null) => void;
+  toggleFavorite: (key: string) => void;
+  /** Drops everything this device remembers about a sound that was deleted. */
+  forget: (key: string) => void;
   setVolume: (volume: number) => void;
 }
 export const useSoundboardPreferences = create<Preferences>()(persist((set) => ({
-  shortcuts: {}, volume: 70,
+  shortcuts: {}, favorites: {}, volume: 70,
   setShortcut: (key, shortcut) => set(s => {
     const shortcuts = { ...s.shortcuts };
     if (shortcut) shortcuts[key] = shortcut;
     else delete shortcuts[key];
     return { shortcuts };
   }),
+  toggleFavorite: (key) => set(s => {
+    const favorites = { ...s.favorites };
+    if (favorites[key]) delete favorites[key];
+    else favorites[key] = true;
+    return { favorites };
+  }),
+  forget: (key) => set(s => {
+    const shortcuts = { ...s.shortcuts };
+    const favorites = { ...s.favorites };
+    delete shortcuts[key];
+    delete favorites[key];
+    return { shortcuts, favorites };
+  }),
   setVolume: (volume) => set({ volume: Math.max(0, Math.min(100, volume)) }),
-}), { name: 'backspace-soundboard-preferences', partialize: s => ({ shortcuts: s.shortcuts, volume: s.volume }) }));
+}), { name: 'backspace-soundboard-preferences', partialize: s => ({ shortcuts: s.shortcuts, favorites: s.favorites, volume: s.volume }) }));

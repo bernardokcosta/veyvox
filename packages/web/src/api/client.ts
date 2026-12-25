@@ -530,6 +530,7 @@ export class VeyvoxApiClient {
     list: (spaceId: string) => Promise<SoundboardDocument>;
     settings: (spaceId: string, data: SoundboardSettings) => Promise<SoundboardSettings>;
     upload: (spaceId: string, data: { name: string; emoji: string; audio: string }) => Promise<SoundboardSound>;
+    update: (spaceId: string, soundId: string, data: { name: string; emoji: string }) => Promise<SoundboardSound>;
     remove: (spaceId: string, soundId: string) => Promise<{ success: boolean }>;
     play: (spaceId: string, soundId: string, channelId: string) => Promise<{ success: boolean }>;
   };
@@ -752,6 +753,7 @@ export class VeyvoxApiClient {
       list: (spaceId) => request<SoundboardDocument>('GET', `/spaces/${encodeURIComponent(spaceId)}/soundboard`),
       settings: (spaceId, data) => request<SoundboardSettings>('PATCH', `/spaces/${encodeURIComponent(spaceId)}/soundboard/settings`, data),
       upload: (spaceId, data) => request<SoundboardSound>('POST', `/spaces/${encodeURIComponent(spaceId)}/soundboard`, data),
+      update: (spaceId, soundId, data) => request<SoundboardSound>('PATCH', `/spaces/${encodeURIComponent(spaceId)}/soundboard/${encodeURIComponent(soundId)}`, data),
       remove: (spaceId, soundId) => request<{ success: boolean }>('DELETE', `/spaces/${encodeURIComponent(spaceId)}/soundboard/${encodeURIComponent(soundId)}`),
       play: (spaceId, soundId, channelId) => request<{ success: boolean }>('POST', `/spaces/${encodeURIComponent(spaceId)}/soundboard/${encodeURIComponent(soundId)}/play`, { channelId }),
     };

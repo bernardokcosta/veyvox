@@ -20,11 +20,12 @@ older rows above the ceiling keep their values but are clamped to 30 on read,
 and clips above the current cap keep their rows while playback refuses them.
 Space deletion cascades both tables; hard account deletion cascades its clips.
 
-The browser decodes a picked audio file locally, shows a waveform, and allows
-numeric/range start and end selection with a private preview. Confirmation
-downmixes the selection to mono, resamples to 48 kHz, and encodes signed 16-bit
-PCM WAV with a 5 ms boundary fade. Only the selection is uploaded, as base64
-JSON. Browser-decoded source audio is bounded to 50 million channel-samples;
+The browser decodes a picked or dropped audio file locally, shows a waveform to
+trim it on, and plays a private preview (see "Adding a sound"). Confirmation
+downmixes the selection to mono, resamples to 48 kHz, applies the clip volume
+(10–200%, clipped at full scale) and encodes signed 16-bit PCM WAV with a 5 ms
+boundary fade. The volume is part of the uploaded audio, not a stored setting.
+Only the selection is uploaded, as base64 JSON. Browser-decoded source audio is bounded to 50 million channel-samples;
 source and encoded files have a 20 MiB ceiling. The instance's upload ceiling
 can further restrict the encoded file. No new dependencies or ffmpeg required.
 
@@ -52,12 +53,16 @@ including instance administrators. Paths under `/api/spaces/:spaceId/soundboard`
 | GET | empty | `{settings, sounds}` |
 | PATCH | `/settings` | Full `SoundboardSettings`; requires MANAGE_SPACE |
 | POST | empty | `{name, emoji, audio}`; name 1–48 chars, icon 1–16; returns clip (201) |
+| PATCH | `/:soundId` | `{name, emoji}`, both required, same limits as upload; own clip or MANAGE_SPACE; returns clip |
 | DELETE | `/:soundId` | Own clip or MANAGE_SPACE; `{success:true}` |
 | POST | `/:soundId/play` | `{channelId}`; `{success:true}` |
 
 Non-managers upload only with ATTACH_FILES at space scope and member uploads
 enabled. Disabled panels refuse uploads and playback, but retain their catalog
-and allow management/deletion. Per-account uploads: 10 per minute. Capacity is
+and allow management, editing and deletion. Per-account uploads: 10 per minute;
+edits: 30 per minute, because each one makes every client read the catalog again.
+An edit changes only the name and icon, never the audio, the uploader or the id, so
+shortcuts and favorites stay on the clip. Capacity is
 checked at insertion. Settings accept 0.1–30 seconds; lowering a cap
 retains existing clips but disables playback above it. Settings changes do not
 truncate or stop an already-running clip.
@@ -94,7 +99,7 @@ Errors: `soundboard_disabled`, `soundboard_invalid_audio`,
 
 ## Realtime and output
 
-`soundboard_updated {spaceId}` goes to space members after upload/delete/settings
+`soundboard_updated {spaceId}` goes to space members after upload/edit/delete/settings
 writes. Clients refetch only catalogs already loaded; origin/account/space keys
 and monotonic request generations reject late replies after reset/refetch.
 
@@ -114,14 +119,48 @@ Shared clips and private upload previews hold the audio context during startup
 and playback, releasing it on completion, replacement, stop or failure. A stale
 decode or resume cannot restart a canceled clip or release a newer one's hold.
 
-## UI and shortcuts
+## UI
 
-Desktop voice sidebar/control bar and mobile call controls open the shared
-responsive modal/sheet. Search, private preview, upload/crop, deletion confirmation
-and per-clip shortcut capture share the same catalog. Space Settings > Soundboard
-is a lazy-loaded management panel, accessible only with MANAGE_SPACE.
+There are two surfaces over the same catalog:
+
+- **Compact panel** (`SoundboardQuickPanel`): what `SoundboardButton` opens in the
+  voice sidebar, the call's control bar and the mobile call controls. A glass
+  popover beside the button, a bottom sheet on phones. It only plays: favorites
+  first, then every sound, the local volume and Stop, and a search from 11 sounds
+  up. Its open state belongs to each button, because two of them can be on screen;
+  `onOpenChange` lets the control bar stay up while the panel hangs off it.
+- **Full panel** (`SoundboardController`, `soundboardStore.open`): opened from the
+  compact one. `SoundboardLibrary` lists every sound with play, private preview,
+  favorite, shortcut, name/icon editing in the card and deletion, and opens the
+  editor in the list's place. It keeps one height, and the list scrolls inside it.
+
+Space Settings > Soundboard is a lazy-loaded management panel, accessible only
+with MANAGE_SPACE, that shows the same library without playback or shortcuts.
+`soundboardStore.playingId` is the clip this client is loading or playing, from
+anyone, including a private preview; both panels mark it.
 Existing matte/glass/input tokens are reused; the mobile control row wraps.
-All copy and error codes ship in every locale catalog.
+All copy and error codes ship in every locale catalog. Workbench:
+`dev-soundboard.html`, over a stubbed API.
+
+### Adding a sound
+
+`SoundboardUpload` takes a file from the picker or dropped anywhere on the library.
+The name starts as the filename with its separators turned into spaces; the icon
+comes from the app's emoji picker. On `SoundboardWaveform`:
+
+- an edge trims (also with the arrow keys: 0.1 s, or 1 s with Shift), the middle
+  moves the selection, and anywhere else starts a new one;
+- a drag never leaves the audio nor exceeds the space's duration cap. The number
+  fields can, and then the error and "Use full audio" show and adding is blocked;
+- zoom doubles up to about 2 seconds across the view. The ruler does not take
+  drags, so a finger scrolls a zoomed waveform by it.
+
+The drag rules are pure functions in `utils/soundboardSelection.ts`.
+
+## Favorites and shortcuts
+
+Favorites are device-local and use the same keys as shortcuts. Deleting a sound
+here forgets both; a deletion by someone else leaves an entry that matches nothing.
 
 Shortcuts are device-local preferences keyed by account, origin, space and sound,
 never shared with other members. They match physical keys and exact modifiers,

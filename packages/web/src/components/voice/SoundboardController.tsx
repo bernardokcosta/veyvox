@@ -67,13 +67,14 @@ export function SoundboardController() {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [userId, sessionRevision]);
-  return <Modal isOpen={open && !!spaceId && !!channelId && connected} onClose={() => useSoundboardStore.getState().setOpen(false)} maxWidth="max-w-2xl" mobileStyle="sheet">
+  return <Modal isOpen={open && !!spaceId && !!channelId && connected} onClose={() => useSoundboardStore.getState().setOpen(false)} maxWidth="max-w-5xl" mobileStyle="sheet">
     {spaceId && channelId && <SoundboardDialog key={`${sessionRevision}:${spaceId}:${channelId}`} title={t('soundboard.title')} spaceId={spaceId} channelId={channelId} />}
   </Modal>;
 }
 
 function SoundboardDialog({ title, spaceId, channelId }: { title: string; spaceId: string; channelId: string }) {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['voice', 'common']);
+  const isMobile = useUIStore(s => s.isMobile);
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -95,10 +96,18 @@ function SoundboardDialog({ title, spaceId, channelId }: { title: string; spaceI
     document.addEventListener('keydown', trap, true);
     return () => { document.removeEventListener('keydown', trap, true); if (previous?.isConnected) previous.focus(); };
   }, []);
-  return <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="outline-none">
-    <div className="flex justify-between items-center mb-4 gap-3">
-      <h2 id={titleId} className="text-xl font-semibold text-txt-primary">{title}</h2>
-      <button type="button" onClick={() => useSoundboardStore.getState().setOpen(false)} aria-label={t('actions.close')} className="w-10 h-10 rounded-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover">×</button>
+  // One height for every view, so searching or adding does not resize the dialog. The list scrolls inside it.
+  return <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
+    className={`flex flex-col outline-none ${isMobile ? 'h-[calc(85*var(--app-vh)-2rem-var(--safe-bottom))]' : 'h-[calc(100*var(--app-vh)-4rem)] max-h-[760px]'}`}>
+    <div className="flex justify-between items-start mb-3 gap-3">
+      <div className="min-w-0">
+        <h2 id={titleId} className="text-xl font-semibold text-txt-primary">{title}</h2>
+        <p className="mt-0.5 text-sm text-txt-tertiary">{t('voice:soundboard.description')}</p>
+      </div>
+      <button type="button" onClick={() => useSoundboardStore.getState().setOpen(false)} aria-label={t('common:actions.close')}
+        className="w-9 h-9 touch:w-10 touch:h-10 shrink-0 rounded-full flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
+      </button>
     </div>
     <SoundboardLibrary spaceId={spaceId} channelId={channelId} />
   </div>;

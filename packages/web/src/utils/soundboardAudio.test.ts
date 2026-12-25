@@ -18,6 +18,12 @@ describe('soundboard audio encoding', () => {
     expect(view.getInt16(44 + 500 * 2, true)).toBe(32767);
     expect(view.getInt16(bytes.length - 2, true)).toBe(0);
   });
+  it('scales the clip by its volume and clips at full scale', () => {
+    const sample = (volume?: number) => new DataView(encodePcmWav(new Float32Array(4800).fill(0.6), volume).buffer).getInt16(44 + 2400 * 2, true);
+    expect(sample()).toBe(Math.round(0.6 * 32767));
+    expect(sample(0.5)).toBe(Math.round(0.3 * 32767));
+    expect(sample(2)).toBe(32767);
+  });
   it('does not accept truncated, mismatched or non-PCM WAV data', () => {
     const bytes = encodePcmWav(new Float32Array(4800));
     expect(soundboardWavDuration(bytes.slice(0, -2))).toBeNull();
