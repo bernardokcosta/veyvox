@@ -439,7 +439,7 @@ export class VeyvoxGameBridge {
 
   private features(): GameHostFeatures {
     return {
-      ...(this.options.realtimeAllowed ? { realtime: 1, realtimeStats: 1 } : {}),
+      ...(this.options.realtimeAllowed ? { realtime: 1, realtimeStats: 1, realtimeDirect: 1 } : {}),
       visibility: 1,
       keyEvents: 1,
       presentation: 1,

@@ -84,7 +84,7 @@ function report() {
   const { startedAt, rtt, hostToGame, arrivalGaps, frameGaps, sent, lost, received, congestedMs, congestions, focus, states, keysLost, pointerLockLost } = run;
   return {
     seconds: (now() - startedAt) / 1000, rtt: summary(rtt), hostToGame: summary(hostToGame), arrivalGaps: summary(arrivalGaps),
-    frameGaps: summary(frameGaps), pingsSent: sent, pingsLost: lost, received, peers: peers.length,
+    frameGaps: summary(frameGaps), pingsSent: sent, pingsLost: lost, received, peers: peers.length, directPeers: peers.filter((peer) => peer.direct).length,
     congestions, congestedMs: Math.round(congestedMs), focus, states: states.slice(-5), keysLost, pointerLockLost,
   };
 }

@@ -172,7 +172,8 @@ through `VeyvoxGameBridge` `postMessage`), `worker-src blob:` (a worker made of
 the game's own code, which inherits this policy and so has no network either),
 `object-src 'none'`,
 `form-action 'none'`, and `frame-ancestors 'self'`. See
-[games-platform.md](games-platform.md).
+[games-platform.md](games-platform.md). The direct connections between players
+(4.3 there) are opened by the Veyvox page, never by the game.
 
 ## 5. Header ownership
 

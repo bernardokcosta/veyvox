@@ -318,7 +318,7 @@ describe('VeyvoxGameBridge', () => {
   it('announces the data channel only to a game allowed to use it, and closes it when the page starts over', () => {
     const { contentWindow, posted, bridge: b } = mountBridge({ realtimeAllowed: true });
     dispatchFrom(contentWindow, { type: 'game:ready' });
-    expect(posted[0]).toMatchObject({ features: { realtime: 1, realtimeStats: 1 } });
+    expect(posted[0]).toMatchObject({ features: { realtime: 1, realtimeStats: 1, realtimeDirect: 1 } });
     expect(realtime.close).toHaveBeenCalledTimes(1);
 
     dispatchFrom(contentWindow, { type: 'game:realtime_open', requestId: 'r1' });

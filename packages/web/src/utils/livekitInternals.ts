@@ -52,6 +52,19 @@ export function getPublisherPC(room: Room): RTCPeerConnection | null {
 }
 
 /**
+ * The servers the call itself uses to find a way between two networks. The TURN
+ * password LiveKit hands out expires after minutes, but the same address answers
+ * plain STUN without one, and that is all most networks need.
+ */
+export function getIceServers(room: Room): RTCIceServer[] {
+  const servers = getPublisherPC(room)?.getConfiguration?.().iceServers ?? [];
+  const stun = servers.flatMap(({ urls }) => urls)
+    .flatMap((url) => /^turn:([^?]+)(?:\?transport=udp)?$/.exec(url)?.slice(1, 2) ?? [])
+    .map((address) => `stun:${address}`);
+  return stun.length > 0 ? [...servers, { urls: [...new Set(stun)] }] : [...servers];
+}
+
+/**
  * Safely extract the underlying MediaStreamTrack from a LiveKit track object.
  * Handles both public `.mediaStreamTrack` and private `._mediaStreamTrack`.
  */
