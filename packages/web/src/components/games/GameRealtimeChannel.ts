@@ -12,12 +12,14 @@ import {
 } from '@veyvox/shared/src/games';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { gameTopic, onGameData, type GameDataPacket } from '../../utils/gameDataBus';
-import { countWork, recordSample, sharedNow } from '../../utils/gamePerf';
+import { countWork, gamePerfEnabled, recordSample, sharedNow } from '../../utils/gamePerf';
 import { createConnectionSampler, NO_SAMPLE } from '../../utils/connectionSample';
 import { createShareUplinkGuard } from '../../utils/shareUplink';
 import { parseIdentity } from '../../utils/liveKitIdentity';
+import { getIceServers } from '../../utils/livekitInternals';
 import { userDisplayName } from '../../utils/identity';
 import { isVoiceRecovering } from '../../utils/voiceRecovery';
+import { GameDirectLinks, readDirectSignal, type DirectSignal } from './GameDirectLinks';
 
 /** How long a peer whose connection dropped stays listed. */
 const DROPPED_PEER_MS = 15_000;
@@ -35,6 +37,7 @@ const ERROR_INTERVAL_MS = 1_000;
 const CONGESTED_AFTER_MS = 50;
 const STATS_INTERVAL_MS = 1_000;
 const MAX_RECIPIENTS = 64;
+const MAX_SIGNAL_BYTES = 14 * 1024;
 /** First byte of every packet, so text arrives as text. */
 const FORMAT_BINARY = 0;
 const FORMAT_TEXT = 1;
@@ -126,9 +129,15 @@ function encode(data: unknown): Uint8Array<ArrayBuffer> | null {
  * a reconnect and over a new `Room` after an automatic rejoin. A peer is
  * someone in the LiveKit room whose voice status, which the server checks,
  * names this same game room; that holds for sending and for receiving.
+ *
+ * `fast` goes directly from browser to browser where that works
+ * (`GameDirectLinks`), and through the call where it does not.
  */
 export class GameRealtimeChannel {
   private readonly topic: string;
+  /** How two clients find their direct way. A client that does not know it never answers. */
+  private readonly linkTopic: string;
+  private direct: GameDirectLinks | null = null;
   private opened = false;
   private state: ChannelState = 'closed';
   private congested = false;
@@ -151,6 +160,7 @@ export class GameRealtimeChannel {
 
   constructor(private readonly options: GameRealtimeChannelOptions) {
     this.topic = gameTopic(options.gameId, options.roomId);
+    this.linkTopic = `${this.topic}:link`;
   }
 
   open(requestId: string): void {
@@ -170,6 +180,7 @@ export class GameRealtimeChannel {
     answer();
     if (!this.opened) {
       this.opened = true;
+      this.direct = this.createDirect();
       this.unsubscribe = [
         onGameData(this.receive),
         useVoiceStore.subscribe((now, before) => {
@@ -196,6 +207,8 @@ export class GameRealtimeChannel {
     this.opened = false;
     for (const stop of this.unsubscribe) stop();
     this.unsubscribe = [];
+    this.direct?.close();
+    this.direct = null;
     this.shareUplink.stop(this.room);
     this.followRoom(null);
     clearTimeout(this.peerTimer);
@@ -227,22 +240,26 @@ export class GameRealtimeChannel {
     }
 
     const identities: string[] = [];
+    const direct: string[] = [];
     let stranger = false;
     for (const userId of new Set(message.to.slice(0, MAX_RECIPIENTS))) {
       const peer = this.peers.get(userId);
       if (!peer) stranger = true;
-      else if (peer.dropAt === null) identities.push(peer.identity);
+      else if (peer.dropAt !== null) continue;
+      else if (!reliable && this.direct?.isOpen(userId)) direct.push(userId);
+      else identities.push(peer.identity);
     }
     if (stranger) this.fail('not_peer');
-    // An empty list would mean everyone in the call.
-    if (identities.length === 0) return;
-    if (reliable ? this.waitingReliableBytes + size > MAX_WAITING_RELIABLE_BYTES : this.waitingFast >= MAX_WAITING_FAST) {
-      if (reliable) this.fail('rate_limited');
-      return;
-    }
+    if (identities.length + direct.length === 0) return;
+    if (reliable && this.waitingReliableBytes + size > MAX_WAITING_RELIABLE_BYTES) return this.fail('rate_limited');
+    if (direct.length === 0 && !reliable && this.waitingFast >= MAX_WAITING_FAST) return;
     if (!this.sendLimit.take(size)) return this.fail('rate_limited');
     const { sentAt } = message as { sentAt?: unknown };
     if (typeof sentAt === 'number') recordSample('gameToPublish', sharedNow() - sentAt);
+
+    for (const userId of direct) this.direct?.send(userId, packet);
+    // An empty list would mean everyone in the call.
+    if (identities.length === 0 || (!reliable && this.waitingFast >= MAX_WAITING_FAST)) return;
 
     if (reliable) this.waitingReliableBytes += size;
     else this.waitingFast += 1;
@@ -258,7 +275,46 @@ export class GameRealtimeChannel {
       });
   }
 
+  private createDirect(): GameDirectLinks | null {
+    if (typeof RTCPeerConnection === 'undefined') return null;
+    return new GameDirectLinks({
+      selfId: this.options.selfId,
+      iceServers: () => (this.room ? getIceServers(this.room) : []),
+      signal: (userId, signal) => this.sendSignal(userId, signal),
+      onPacket: (userId, payload) => {
+        const peer = this.peers.get(userId);
+        if (!peer) return;
+        this.receive({
+          topic: this.topic, identity: peer.identity, payload, reliable: false,
+          ...(gamePerfEnabled && { receivedAt: sharedNow() }),
+        });
+      },
+      onChange: () => this.announcePeers(),
+    });
+  }
+
+  private sendSignal(userId: string, signal: DirectSignal): void {
+    const peer = this.peers.get(userId);
+    if (!peer || this.state !== 'open') return;
+    this.room?.localParticipant
+      .publishData(new TextEncoder().encode(JSON.stringify(signal)), {
+        reliable: true, topic: this.linkTopic, destinationIdentities: [peer.identity],
+      })
+      // The connection went away under it; the links try again.
+      .catch(() => {});
+  }
+
+  private receiveSignal(packet: GameDataPacket): void {
+    const { userId } = parseIdentity(packet.identity);
+    if (!packet.reliable || packet.payload.byteLength > MAX_SIGNAL_BYTES || this.peers.get(userId)?.identity !== packet.identity) return;
+    let data: unknown;
+    try { data = JSON.parse(new TextDecoder().decode(packet.payload)); } catch { return; }
+    const signal = readDirectSignal(data);
+    if (signal) this.direct?.receive(userId, signal);
+  }
+
   private readonly receive = (packet: GameDataPacket): void => {
+    if (packet.topic === this.linkTopic) return this.receiveSignal(packet);
     if (packet.topic !== this.topic) return;
     const size = packet.payload.byteLength - 1;
     if (size < 0 || size > maxBytes(packet.reliable ? 'reliable' : 'fast')) return;
@@ -421,6 +477,7 @@ export class GameRealtimeChannel {
     clearTimeout(this.peerTimer);
     if (next !== Infinity) this.peerTimer = setTimeout(this.queueRefresh, next - now + 1);
 
+    this.direct?.sync(reachable);
     this.announcePeers();
     this.deliverEarly(now);
   }
@@ -431,6 +488,7 @@ export class GameRealtimeChannel {
       displayName: peer.displayName,
       avatarUrl: peer.avatarUrl,
       connected: peer.dropAt === null,
+      ...(this.direct?.isOpen(userId) && { direct: true }),
     }));
     const list = JSON.stringify(peers);
     if (list === this.announcedPeers) return;

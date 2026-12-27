@@ -57,7 +57,8 @@ Alternatives:
   every later snapshot, and it puts game traffic on the event loop that serves
   chat.
 - *WebRTC between the iframes.* Needs `connect-src`, exposes players' addresses
-  to each other and needs its own TURN.
+  to each other and needs its own TURN. (Taken up again by the host page, not the
+  iframes, in [2026-12-27-direct-game-links-design.md](2026-12-27-direct-game-links-design.md).)
 - *LiveKit data tracks.* A new API in the client SDK and one more thing the
   self-hosted server has to support.
 

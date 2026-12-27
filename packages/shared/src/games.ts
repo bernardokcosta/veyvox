@@ -145,6 +145,8 @@ export interface GameHostFeatures extends GameRoomFeatures {
   focusReason: 1;
   /** `host:realtime_state` carries `rttMs` and `lossPercent`. Only with `realtime`. */
   realtimeStats?: 1;
+  /** `host:realtime_peers` says who is reached directly. Only with `realtime`. */
+  realtimeDirect?: 1;
 }
 
 export type GameRealtimeChannelKind = 'fast' | 'reliable';
@@ -155,6 +157,8 @@ export interface GameRealtimePeer {
   avatarUrl: string | null;
   /** False while a peer who dropped still has time to come back. */
   connected: boolean;
+  /** `fast` goes from browser to browser, not through the call's server. Absent when it does not. */
+  direct?: boolean;
 }
 
 export type GameRealtimeErrorCode = 'too_large' | 'rate_limited' | 'not_peer' | 'not_permitted' | 'closed';

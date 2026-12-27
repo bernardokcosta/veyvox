@@ -4,6 +4,7 @@ import type { VeyvoxGameBridgeHostMessage } from '@veyvox/shared/src/games';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { dispatchGameData, gameTopic } from '../../utils/gameDataBus';
 import { NO_SAMPLE } from '../../utils/connectionSample';
+import type { GameDirectLinksOptions } from './GameDirectLinks';
 import { GameRealtimeChannel } from './GameRealtimeChannel';
 
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
@@ -12,6 +13,23 @@ vi.mock('../../utils/connectionSample', async (original) => ({
   ...await original<typeof import('../../utils/connectionSample')>(), createConnectionSampler: () => stats.sample,
 }));
 vi.mock('../../utils/shareUplink', () => ({ createShareUplinkGuard: () => ({ update: stats.update, stop: stats.stop }) }));
+
+/** The direct links, as the channel sees them. */
+const links = vi.hoisted(() => ({
+  made: [] as { options: GameDirectLinksOptions; close: ReturnType<typeof vi.fn> }[],
+  open: new Set<string>(), wanted: [] as string[], send: vi.fn(), receive: vi.fn(),
+}));
+vi.mock('./GameDirectLinks', async (original) => ({
+  ...await original<typeof import('./GameDirectLinks')>(),
+  GameDirectLinks: class {
+    close = vi.fn();
+    send = links.send;
+    receive = links.receive;
+    constructor(readonly options: GameDirectLinksOptions) { links.made.push(this); }
+    isOpen(userId: string) { return links.open.has(userId); }
+    sync(userIds: Set<string>) { links.wanted = [...userIds]; }
+  },
+}));
 
 type Handler = (...args: unknown[]) => void;
 type HostMessage<T extends VeyvoxGameBridgeHostMessage['type']> = Extract<VeyvoxGameBridgeHostMessage, { type: T }>;
@@ -100,6 +118,11 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
   for (const mock of Object.values(stats)) mock.mockReset();
   stats.sample.mockResolvedValue(NO_SAMPLE);
+  vi.stubGlobal('RTCPeerConnection', class {});
+  links.made = [];
+  links.open.clear();
+  links.send.mockReset();
+  links.receive.mockReset();
   room = new FakeRoom();
   current = room;
   posted = [];
@@ -113,6 +136,7 @@ beforeEach(() => {
 
 afterEach(() => {
   channel.close();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -303,6 +327,83 @@ describe('sending', () => {
     }
     vi.advanceTimersByTime(200);
     expect(of('host:realtime_state')).toHaveLength(1);
+  });
+});
+
+describe('direct links', () => {
+  const LINK_TOPIC = `${TOPIC}:link`;
+  beforeEach(() => {
+    for (const id of ['ana', 'bia']) { connect(id); status(id, HERE); }
+    connect('bystander');
+    channel.open('r1');
+  });
+  const send = (kind: 'fast' | 'reliable', to = ['ana', 'bia']) =>
+    channel.send({ type: 'game:realtime_send', to, channel: kind, data: new Uint8Array([7]).buffer });
+  const goDirect = (...ids: string[]) => { links.open = new Set(ids); links.made[0]!.options.onChange(); };
+
+  it('are asked for with the people of the game room only, and the game hears who is reached directly', () => {
+    expect(links.wanted).toEqual(['ana', 'bia']);
+    goDirect('ana');
+    expect(of('host:realtime_peers').at(-1)!.peers).toEqual([
+      { userId: 'ana', displayName: 'ana-name', avatarUrl: null, connected: true, direct: true },
+      { userId: 'bia', displayName: 'bia-name', avatarUrl: null, connected: true },
+    ]);
+  });
+
+  it('take the fast packets, and the call those of everyone else and every reliable one', () => {
+    goDirect('ana');
+    send('fast');
+    expect(links.send.mock.calls.map(([to, packet]) => [to, [...packet]])).toEqual([['ana', [0, 7]]]);
+    expect(room.localParticipant.publishData.mock.calls.map(([, options]) => options)).toEqual([
+      { reliable: false, topic: TOPIC, destinationIdentities: ['bia:bia-name'] },
+    ]);
+    send('reliable', ['ana']);
+    expect(room.localParticipant.publishData.mock.calls.at(-1)![1]).toMatchObject({ reliable: true, destinationIdentities: ['ana:ana-name'] });
+    goDirect('ana', 'bia');
+    send('fast');
+    expect(links.send).toHaveBeenCalledTimes(3);
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(2);
+  });
+
+  it('hold to the same limits, and go on while the call is stuck', () => {
+    room.localParticipant.publishData.mockReturnValue(new Promise(() => {}));
+    goDirect('ana');
+    for (let i = 0; i < 250; i++) send('fast');
+    expect(links.send).toHaveBeenCalledTimes(200);
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(16);
+    expect(errors()).toEqual(['rate_limited']);
+  });
+
+  it('hand over packets that pass the same checks as those of the call', () => {
+    const { onPacket } = links.made[0]!.options;
+    onPacket('ana', Uint8Array.of(0, 5));
+    onPacket('ana', new Uint8Array(1_300));
+    onPacket('bystander', Uint8Array.of(0, 5));
+    expect(received()).toEqual([expect.objectContaining({ from: 'ana', channel: 'fast' })]);
+  });
+
+  it('are arranged over the call, on a topic of their own, between peers', () => {
+    const signal = { type: 'ready', session: 's', heard: null } as const;
+    links.made[0]!.options.signal('ana', signal);
+    links.made[0]!.options.signal('bystander', signal);
+    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(1);
+    const [payload, options] = room.localParticipant.publishData.mock.calls[0]!;
+    expect(options).toEqual({ reliable: true, topic: LINK_TOPIC, destinationIdentities: ['ana:ana-name'] });
+
+    const arrive = (from: string, bytes: Uint8Array, reliable = true) =>
+      dispatchGameData({ topic: LINK_TOPIC, identity: `${from}:${from}-name`, payload: bytes, reliable });
+    arrive('ana', payload);
+    arrive('bystander', payload);
+    arrive('ana', payload, false);
+    arrive('ana', new TextEncoder().encode('{'));
+    arrive('ana', new TextEncoder().encode('{"type":"ready"}'));
+    expect(links.receive.mock.calls).toEqual([['ana', signal]]);
+    expect(received()).toEqual([]);
+  });
+
+  it('close with the channel', () => {
+    channel.close();
+    expect(links.made[0]!.close).toHaveBeenCalled();
   });
 });
 
