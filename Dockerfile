@@ -31,7 +31,7 @@ RUN pnpm --filter @veyvox/web build
 # ── Rust workspace without our code ─────────────────────────
 # Changes only when a dependency does, so a change in our code compiles neither them
 # nor the C++ of mediasoup again.
-FROM rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67 AS manifests
+FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS manifests
 
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
@@ -47,7 +47,7 @@ RUN find crates -type f ! -name Cargo.toml -delete && \
     echo 'fn main() {}' > crates/protocol/src/bin/protocol-types.rs
 
 # ── Server ──────────────────────────────────────────────────
-FROM rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67 AS server
+FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS server
 
 # For the C++ of mediasoup, which builds with Python tools it downloads itself.
 RUN apt-get update && \
