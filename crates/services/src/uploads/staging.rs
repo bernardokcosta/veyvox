@@ -200,7 +200,7 @@ mod tests {
         let id = UploadId::random();
 
         assert_eq!(id.to_string().parse::<UploadId>().unwrap(), id);
-        for text in ["", "../../etc/passwd", "0123456789abcdef", &"G".repeat(32)] {
+        for text in ["", "../../etc/hosts", &"a".repeat(16), &"G".repeat(32)] {
             assert!(text.parse::<UploadId>().is_err(), "{text}");
         }
     }

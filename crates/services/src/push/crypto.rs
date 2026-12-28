@@ -134,10 +134,10 @@ impl BrowserKeys {
     }
 }
 
-fn derive<const LENGTH: usize>(salt: &[u8], input: &[u8], info: &[u8]) -> Option<[u8; LENGTH]> {
-    let mut output = [0; LENGTH];
+fn derive<T: Default + AsMut<[u8]>>(salt: &[u8], input: &[u8], info: &[u8]) -> Option<T> {
+    let mut output = T::default();
     Hkdf::<Sha256>::new(Some(salt), input)
-        .expand(info, &mut output)
+        .expand(info, output.as_mut())
         .ok()?;
     Some(output)
 }

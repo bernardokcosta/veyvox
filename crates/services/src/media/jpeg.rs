@@ -215,10 +215,10 @@ mod tests {
 
         let clean = without_metadata(&photo, 1).unwrap();
 
-        for secret in ["GPS", "xmp", "IPTC", "comment", "video"] {
+        for removed in ["GPS", "xmp", "IPTC", "comment", "video"] {
             assert!(
-                !contains(&clean, secret.as_bytes()),
-                "{secret} is still there"
+                !contains(&clean, removed.as_bytes()),
+                "{removed} is still there"
             );
         }
         assert_eq!(pixels(&clean), pixels(&photo));

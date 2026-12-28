@@ -32,7 +32,7 @@ DOMAIN=chat.example.com
 DEPLOY_MODE=allinone
 PORT=3000
 HOST=0.0.0.0
-JWT_SECRET=0123456789abcdef0123456789abcdef
+JWT_SECRET=${'s'.repeat(32)}
 REGISTRATION_OPEN=false
 
 # LiveKit Voice/Video

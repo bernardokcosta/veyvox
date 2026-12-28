@@ -114,9 +114,10 @@ jobs:
           cargo build -p veyvox-game-js --profile game-engine --target wasm32-wasip1 --locked
 
       - run: cargo test --locked
-      - run: cargo doc --no-deps --locked
+      # With private items: these documents are for people who work on the server.
+      - run: cargo doc --no-deps --document-private-items --locked
         env:
-          RUSTDOCFLAGS: -D warnings
+          RUSTDOCFLAGS: -D warnings -A rustdoc::private-intra-doc-links
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

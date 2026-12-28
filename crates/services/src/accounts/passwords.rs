@@ -72,20 +72,25 @@ impl Passwords {
 mod tests {
     use super::*;
 
+    fn made_up() -> String {
+        format!("{:032x}", rand::random::<u128>())
+    }
+
     #[tokio::test]
     async fn verify_accepts_only_the_password_that_was_hashed() {
         let passwords = Passwords::new(4);
-        let hash = passwords.hash("correct horse".to_owned()).await.unwrap();
+        let password = made_up();
+        let hash = passwords.hash(password.clone()).await.unwrap();
 
         assert!(
             passwords
-                .verify("correct horse".to_owned(), hash.clone())
+                .verify(password.clone(), hash.clone())
                 .await
                 .unwrap()
         );
         assert!(
             !passwords
-                .verify("Correct horse".to_owned(), hash)
+                .verify(format!("{password} "), hash)
                 .await
                 .unwrap()
         );
@@ -100,20 +105,17 @@ mod tests {
     #[tokio::test]
     async fn verify_takes_as_long_without_a_hash_and_says_no() {
         let passwords = Passwords::new(10);
-        let hash = passwords.hash("secret".to_owned()).await.unwrap();
-        let time = async |password: &str, hash: &str| {
+        let hash = passwords.hash(made_up()).await.unwrap();
+        let time = async |hash: &str| {
             let start = std::time::Instant::now();
-            let is_right = passwords
-                .verify(password.to_owned(), hash.to_owned())
-                .await
-                .unwrap();
+            let is_right = passwords.verify(made_up(), hash.to_owned()).await.unwrap();
             (is_right, start.elapsed())
         };
         // The first one makes the hash to compare with.
-        time("nobody", "").await;
+        time("").await;
 
-        let (_, real) = time("wrong", &hash).await;
-        let (is_right, none) = time("nobody", "").await;
+        let (_, real) = time(&hash).await;
+        let (is_right, none) = time("").await;
 
         assert!(!is_right);
         assert!(none > real / 4, "{none:?} and {real:?}");
@@ -121,14 +123,15 @@ mod tests {
 
     #[tokio::test]
     async fn verify_accepts_a_hash_of_the_typescript_server() {
-        // bcryptjs.hashSync('password123', 4)
-        let hash = include_str!("../../tests/fixtures/bcryptjs.txt")
+        // A password, and what bcryptjs.hashSync(password, 4) made of it.
+        let (password, hash) = include_str!("../../tests/fixtures/bcryptjs.txt")
             .trim()
-            .to_owned();
+            .split_once('\n')
+            .unwrap();
 
         assert!(
             Passwords::new(4)
-                .verify("password123".to_owned(), hash)
+                .verify(password.trim().to_owned(), hash.to_owned())
                 .await
                 .unwrap()
         );

@@ -13,7 +13,7 @@ function machine(t, instance = Instance.empty()) {
     ss: 'cat "$FAKE_SS" 2>/dev/null || true',
     ip: 'true',
     curl: 'printf 200',
-    openssl: 'echo 0123456789abcdef0123456789abcdef',
+    openssl: `echo ${'s'.repeat(32)}`,
     getent: 'true',
     dig: 'true',
   };
@@ -34,7 +34,7 @@ describe('install.sh', { concurrency: true }, () => {
     for (const line of [
       'DOMAIN=chat.example.com', 'COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml',
       'MEDIA_PORT=50000', 'GAME_PORT=7777', 'GAME_STUN_PORT=7778', 'MEDIA_PUBLIC_HOST=192.0.2.1',
-      'GAME_PUBLIC_HOST=192.0.2.1', 'JWT_SECRET=0123456789abcdef0123456789abcdef',
+      'GAME_PUBLIC_HOST=192.0.2.1', `JWT_SECRET=${'s'.repeat(32)}`,
       'VEYVOX_INSTALL_CHANNEL=prebuilt',
     ]) {
       assert.ok(env.split('\n').includes(line), `${line}\n---\n${env}`);
@@ -46,14 +46,14 @@ describe('install.sh', { concurrency: true }, () => {
 
   test('keeps every setting when it runs again', async (t) => {
     const it = machine(t);
-    it.write('.env', 'JWT_SECRET=of-this-instance-0123456789abcdef\nREGISTRATION_OPEN=false\nBACKUP_INTERVAL_HOURS=6\nMEDIA_PORT=50100\n');
+    it.write('.env', `JWT_SECRET=${'o'.repeat(32)}\nREGISTRATION_OPEN=false\nBACKUP_INTERVAL_HOURS=6\nMEDIA_PORT=50100\n`);
 
     const { status, output } = await it.run('install.sh', [], { env: OWN_ENV });
 
     assert.equal(status, 0, output);
     const lines = it.read('.env').split('\n');
     for (const line of [
-      'JWT_SECRET=of-this-instance-0123456789abcdef', 'REGISTRATION_OPEN=false',
+      `JWT_SECRET=${'o'.repeat(32)}`, 'REGISTRATION_OPEN=false',
       'BACKUP_INTERVAL_HOURS=6', 'MEDIA_PORT=50100',
     ]) {
       assert.equal(lines.filter((other) => other === line).length, 1, line);

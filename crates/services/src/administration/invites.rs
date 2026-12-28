@@ -20,7 +20,7 @@ const NAME_MAX: usize = 64;
 const DELETED_NAME: &str = "Deleted User";
 const TOKEN_BYTES: usize = 16;
 
-/// Everything [`Summary::read`] reads.
+/// Everything `read_summary` reads.
 const SUMMARIES: &str = "SELECT {invite}, users.username, users.is_deleted, \
     (SELECT max(redeemed_at) FROM invite_redemptions WHERE invite_id = invite_links.id) \
     FROM invite_links LEFT JOIN users ON users.id = invite_links.created_by";

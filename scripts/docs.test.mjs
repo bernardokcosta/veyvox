@@ -5,7 +5,7 @@ import path from 'node:path';
 import { brokenLinks, eventsInCode, eventsInDocument, routesInCode, routesInDocument, routesInSource } from './documented.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8').replaceAll('\r\n', '\n');
 const sorted = (values) => [...values].sort();
 
 test('reads the routes of a router, also those it makes for several kinds', () => {

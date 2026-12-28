@@ -56,6 +56,10 @@ original commit and context, without publishing matched values:
 | Disposable-container example | 1 | Synthetic JWT environment value in a named local hardening-test command |
 | Mocked test configuration | 12 | Explicitly test-prefixed JWT literals inside `vi.mock` configurations |
 
+The commit that brought the server in Rust (2026-12-28) has 8 more: made-up values of
+tests, seven of them `0123456789abcdef` and one a token of an account that never was.
+The tests now use values that no scanner takes for a secret.
+
 `.gitleaksignore` records **one full commit/path/rule/line fingerprint per match**,
 each with a safe rationale. There are no whole-file, rule-wide, global-fingerprint
 or history exclusions. A match added in a different commit is not ignored, even
@@ -72,7 +76,15 @@ rotation/revocation decisions, not another broad exception.
 
 ### What is left open, and why
 
-No dependency exception remains in `osv-scanner.toml`. On 2026-11-10 the
+`osv-scanner.toml` has two exceptions, until 2027-06-28: `paste`
+(RUSTSEC-2024-0436) and `basic-toml` (RUSTSEC-2026-0374). Neither has a known
+vulnerability; their authors stopped working on them. Both come with mediasoup and run
+only while `veyvox-media` is compiled. A newer mediasoup without them ends the exceptions.
+
+glob 11 (GHSA-3g3m-2fjr-6pw4) builds the service worker: the `workbox-build>glob`
+override takes 13.0.7, where it is fixed, as workbox-build still asks for 11.
+
+On 2026-11-10 the
 deepmerge 4.3.1 CVE-2026-93753 / GHSA-gcqx-w48m-w2h4 waiver was removed by
 eliminating the vulnerable package, not by dismissing its alert or downgrading.
 

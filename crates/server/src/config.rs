@@ -320,7 +320,7 @@ mod tests {
 
     fn read(variables: &[(&str, &str)]) -> Result<Config, ConfigError> {
         Config::from_env(|name| {
-            let secret = ("JWT_SECRET", "0123456789abcdef0123456789abcdef");
+            let secret = ("JWT_SECRET", &*"s".repeat(32));
             variables
                 .iter()
                 .chain([&secret])
