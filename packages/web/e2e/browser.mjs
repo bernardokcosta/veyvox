@@ -44,7 +44,7 @@ const FIND = `((name, isSelector) => {
   return all.findLast((element) => labels(element).includes(name)) ?? all.findLast((element) => element.innerText?.trim() === name);
 })`;
 
-function browserProgram() {
+export function browserProgram() {
   const program = process.env.CHROME ?? PLACES.find((place) => fs.existsSync(place));
   if (!program) throw new Error('No browser to test with. Name Chrome or Edge in CHROME.');
   return program;

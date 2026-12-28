@@ -43,8 +43,9 @@ RUN find crates -type f ! -name Cargo.toml -delete && \
       touch "$crate/src/lib.rs" && \
       echo 'fn main() {}' > "$crate/src/main.rs" || exit 1; \
     done && \
-    mkdir crates/protocol/src/bin && \
-    echo 'fn main() {}' > crates/protocol/src/bin/protocol-types.rs
+    mkdir crates/protocol/src/bin crates/server/examples && \
+    echo 'fn main() {}' > crates/protocol/src/bin/protocol-types.rs && \
+    echo 'fn main() {}' > crates/server/examples/benchmark.rs
 
 # ── Server ──────────────────────────────────────────────────
 FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS server

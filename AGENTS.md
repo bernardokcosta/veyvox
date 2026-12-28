@@ -25,7 +25,8 @@ pnpm typecheck                # shared, web, desktop, mobile + i18n check
 pnpm lint                     # eslint flat config, --max-warnings 0
 pnpm lint:prune               # run after FIXING a suppressed violation (see below)
 pnpm test                     # the suites of all packages
-pnpm test:tooling             # scripts, installer, workflows, documents
+pnpm test:tooling             # scripts, installer, workflows, documents, benchmarks
+node benchmarks/bench.mjs     # what it can carry: benchmarks/README.md
 pnpm --filter @veyvox/web test -- <file|pattern>     # single web test
 pnpm --filter @veyvox/web test:e2e                   # client in a real browser against target/debug/veyvox
 ```
@@ -59,6 +60,7 @@ packages/web/     — React 19 + Vite + Tailwind 3 + Zustand 5 SPA (served by th
 packages/desktop/ — Electron 45 wrapper (main, preload, keybinds); packaged by release.yml
 packages/mobile/  — Android WebView shell (Java in android/, built by scripts/build-android.mjs)
 examples/bots/    — bots that show the API
+benchmarks/       — chat, database, calls, failures of calls, games; in no release
 scripts/          — Node tooling and the parts of install.sh/update.sh; NOT workspace packages
 ```
 

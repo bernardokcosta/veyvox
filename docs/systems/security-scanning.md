@@ -9,7 +9,7 @@ list does **not** prove that a published image is vulnerability-free.
 
 | File | Purpose | Trigger | Enforcement |
 |------|---------|---------|-------------|
-| `.github/workflows/ci.yml` | Lint and types, clients and tooling, Rust with the end-to-end tests, voice and video, container image with Trivy, Windows native capture, Android | Every PR; master pushes | `Build & test` fails when any of them does |
+| `.github/workflows/ci.yml` | Lint and types, clients and tooling, Rust with the end-to-end tests and a short run of the [benchmarks](../../benchmarks/README.md), voice and video, container image with Trivy, Windows native capture, Android | Every PR; master pushes | `Build & test` fails when any of them does |
 | `.github/workflows/security.yml` | Full-history Gitleaks, OSV dependencies, Trivy config and licenses | Every PR; master pushes; weekly | Four separate enforcing checks |
 | `.github/workflows/codeql.yml` | Static analysis of TypeScript, Rust and the workflows, without a build | PR; master pushes; weekly | Analysis status plus separate alert-based merge protection |
 | `.github/workflows/docker-publish.yml` | Published image scan, SBOM and provenance | Tag push; manual | Blocks publication on fixable HIGH/CRITICAL findings, for each architecture |

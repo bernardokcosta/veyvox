@@ -47,5 +47,10 @@ tokio-tungstenite.workspace = true
 tower.workspace = true
 wat.workspace = true
 
+# What `benchmarks/` needs that is not JavaScript. Its tests run with all others.
+[[example]]
+name = "benchmark"
+test = true
+
 [lints]
 workspace = true

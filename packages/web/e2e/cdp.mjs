@@ -151,7 +151,8 @@ export async function launch({ executable, profile, args = [], prefix = [], env 
   };
   return {
     connection,
-    newPage: async () => attach((await connection.send('Target.createTarget', { url: 'about:blank' })).targetId),
+    /** `options` go to `Target.createTarget`, such as a browser context. */
+    newPage: async (options = {}) => attach((await connection.send('Target.createTarget', { url: 'about:blank', ...options })).targetId),
     firstPage: async () => attach((await until('a window', async () =>
       (await connection.send('Target.getTargets')).targetInfos.find((target) => target.type === 'page'))).targetId),
     async close() {
