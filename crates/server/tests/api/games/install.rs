@@ -642,12 +642,17 @@ async fn a_new_instance_has_its_first_games_once() {
     server.app.start_games().await.unwrap();
 
     let games = alice.get("/api/admin/games").await.ok()["games"].clone();
-    let seen = |game: &Value| (game["id"].clone(), game["status"].clone());
-    assert_eq!(seen(&games[0]), (json!("juno"), json!("installed")));
-    assert_eq!(seen(&games[1]), (json!("jolf"), json!("error")));
-    assert_eq!(games[1]["name"], "JOLF");
-    assert_eq!(games[1]["version"], "0.0.0");
-    assert_ne!(games[1]["lastError"], Value::Null);
+    // Both can be from the same millisecond, so either can be the first of the list.
+    let find = |id: &str| {
+        let mut list = games.as_array().unwrap().iter();
+        list.find(|game| game["id"] == id).unwrap()
+    };
+    let missing = find("jolf");
+    assert_eq!(find("juno")["status"], "installed");
+    assert_eq!(missing["status"], "error");
+    assert_eq!(missing["name"], "JOLF");
+    assert_eq!(missing["version"], "0.0.0");
+    assert_ne!(missing["lastError"], Value::Null);
 
     // Published now, so an admin can try again.
     publisher.publish(&json!({ "id": "jolf", "name": "JOLF" }));

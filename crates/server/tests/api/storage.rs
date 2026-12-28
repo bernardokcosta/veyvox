@@ -2,6 +2,7 @@
 
 use std::{
     fs::{self, File},
+    io::ErrorKind,
     path::PathBuf,
     sync::Mutex,
     time::Duration,
@@ -94,7 +95,12 @@ impl Scene {
                 if path.is_dir() {
                     directories.push(path);
                 } else {
-                    let file = File::options().write(true).open(path).unwrap();
+                    let file = match File::options().write(true).open(&path) {
+                        Ok(file) => file,
+                        // A new avatar is made smaller meanwhile, in a file that goes away.
+                        Err(error) if error.kind() == ErrorKind::NotFound => continue,
+                        Err(error) => panic!("{}: {error}", path.display()),
+                    };
                     let modified = file.metadata().unwrap().modified().unwrap();
                     file.set_modified(modified - Duration::from_secs(seconds))
                         .unwrap();

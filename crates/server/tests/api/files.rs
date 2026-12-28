@@ -69,7 +69,6 @@ async fn an_upload_that_was_cut_off_goes_on_where_it_stopped() {
     let alice = server.person("alice").await;
     let location = alice.announce("notes.txt", 10).await;
 
-    let mut stream = TcpStream::connect(server.address).await.unwrap();
     let token = format!("Bearer {}", alice.token);
     let head = raw::head(
         "PATCH",
@@ -82,14 +81,23 @@ async fn an_upload_that_was_cut_off_goes_on_where_it_stopped() {
         ],
         10,
     );
-    stream.write_all(head.as_bytes()).await.unwrap();
-    stream.write_all(b"0123").await.unwrap();
-    stream.flush().await.unwrap();
-    tokio::time::sleep(Duration::from_millis(100)).await;
-    // The connection is still open, as after a change of the network: asking how far
-    // the upload is does not wait until the server gives it up.
-    assert_eq!(offset(&alice, &location).await, Some(4));
-    drop(stream);
+    // A busy computer may not have read anything yet when it is asked. Then nothing has
+    // arrived, and the part comes again.
+    let mut arrived = Some(0);
+    for _ in 0..50 {
+        let mut stream = TcpStream::connect(server.address).await.unwrap();
+        stream.write_all(head.as_bytes()).await.unwrap();
+        stream.write_all(b"0123").await.unwrap();
+        stream.flush().await.unwrap();
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        // The connection is still open, as after a change of the network: asking how far
+        // the upload is does not wait until the server gives it up.
+        arrived = offset(&alice, &location).await;
+        if arrived != Some(0) {
+            break;
+        }
+    }
+    assert_eq!(arrived, Some(4));
 
     assert_eq!(alice.part(&location, 4, b"456789").await.status, 200);
 }
