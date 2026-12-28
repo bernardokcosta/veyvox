@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Track, TrackEvent } from 'livekit-client';
 import { useVoiceStore, type CameraConfig } from '../../../stores/voiceStore';
 import type { CameraStreamingLimits } from '@veyvox/shared';
 import { DEFAULT_STREAMING_LIMITS, useSettingsStore } from '../../../stores/settingsStore';
@@ -8,7 +7,7 @@ import { effectiveCameraConfig, resolveCameraLimits } from '../../../utils/camer
 import { isCameraMirrored, openCameraPreview, usesCameraFacing } from '../../../utils/cameraSource';
 import { selectCameraFacing } from '../../../utils/voiceActions';
 import { RESOLUTION_LABELS, type Resolution } from '@veyvox/shared/src/constants';
-import { getActiveRoom } from '../../../hooks/useLiveKit';
+import { getCallMedia } from '../../../voice/currentCall';
 import { isElectron, getElectronAPI } from '../../../platform/platform';
 import { watchMediaPermission } from '../../../platform/mediaPermission';
 
@@ -17,7 +16,7 @@ import { watchMediaPermission } from '../../../platform/mediaPermission';
  *
  * - `unknown`     : initial mount, before the permission state is known.
  * - `granted`     : permission granted; dropdown is populated; tile is dormant
- *                   until user clicks (or attaches to an in-call LK track).
+ *                   until user clicks (or attaches to an in-call track).
  * - `prompt`      : permission not yet decided; dropdown hidden; CTA card shown.
  * - `denied`      : permission denied; banner shown with "Try again".
  * - `hard-blocked`: a "Try again" attempt failed with NotAllowedError → escalate
@@ -223,10 +222,12 @@ export function VideoSection() {
     };
   }, [permState]);
 
-  // In-call attach: when an LK camera publication exists with a live track,
+  const callTrack = useVoiceStore((s) => s.participants.find((p) => p.isLocal)?.videoTrack ?? null);
+
+  // In-call attach: when the call sends a live camera track,
   // attach it to the preview <video>. No getUserMedia, no extra LED activity —
-  // the LED is already on for the call publication. Reactive on `isCameraOn`
-  // and `cameraDeviceId` so hot-swap mid-call updates the preview source.
+  // the LED is already on for the call. Reactive on `isCameraOn` and on the
+  // track the call lists, which another camera replaces.
   //
   // When `isCameraOn` flips false mid-session, the tile returns to DORMANT
   // (no auto-restart of getUserMedia) per the privacy model.
@@ -240,16 +241,11 @@ export function VideoSection() {
       return;
     }
 
-    const room = getActiveRoom();
-    if (!room) return;
-    const camPub = Array.from(room.localParticipant.trackPublications.values()).find(
-      (pub) => pub.source === Track.Source.Camera,
-    );
-    const track = camPub?.track;
-    if (track?.mediaStreamTrack.readyState !== 'live') return;
+    const track = getCallMedia()?.sending('camera');
+    if (track?.readyState !== 'live') return;
 
     // If a pre-call preview is running, stop it cleanly — the in-call track
-    // takes over the tile. The LK track's LED is already on for the call.
+    // takes over the tile. The track's LED is already on for the call.
     if (previewActive) {
       startGenRef.current += 1;
       stopPreCall();
@@ -258,29 +254,20 @@ export function VideoSection() {
 
     const videoEl = previewVideoRef.current;
     if (!videoEl) return;
-    // Wrap the LK MediaStreamTrack in a fresh MediaStream for srcObject.
-    // This mirrors LiveKit's `track.attach()` internally; the wrapper does
-    // not duplicate or take ownership of the track.
-    const show = () => {
-      videoEl.srcObject = new MediaStream([track.mediaStreamTrack]);
-      videoEl.play().catch(() => {});
-      setActiveDeviceId(track.mediaStreamTrack.getSettings().deviceId ?? null);
-    };
-    show();
-    // Switching cameras swaps the capture behind the same track.
-    track.on(TrackEvent.Restarted, show);
+    // Wrap the MediaStreamTrack in a fresh MediaStream for srcObject.
+    // The wrapper does not take ownership of the track.
+    videoEl.srcObject = new MediaStream([track]);
+    videoEl.play().catch(() => {});
+    setActiveDeviceId(track.getSettings().deviceId ?? null);
     setPreviewError(null);
 
-    return () => {
-      track.off(TrackEvent.Restarted, show);
-      detachInCall();
-    };
+    return detachInCall;
     // We intentionally exclude `previewActive` from deps — its only role here
     // is to short-circuit the "stop pre-call before attach" branch, which is
     // already idempotent. Including it would re-run the attach on every
     // user-driven start/stop click, causing visible flicker on the tile.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [permState, isCameraOn, cameraDeviceId]);
+  }, [permState, isCameraOn, callTrack]);
 
   // When the user changes the dropdown WHILE the pre-call preview is running,
   // re-open getUserMedia for the new device. (Same effect was previously

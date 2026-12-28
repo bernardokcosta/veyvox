@@ -12,12 +12,11 @@ vi.mock('../../audio/AudioManager', () => ({
   },
 }));
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { useAuthStore } from '../../stores/authStore';
 import { useUIStore } from '../../stores/uiStore';
 import { MobileYouScreen } from './MobileYouScreen';
 
-const DOT = 'Backspace was updated';
 
 const self: User = {
   id: 'user-self',
@@ -54,24 +53,10 @@ afterEach(() => {
 });
 
 describe('MobileYouScreen after hub retirement', () => {
-  it('has no Backspace launcher or hub dot', () => {
-    render(<MobileYouScreen />);
-    expect(screen.queryByRole('button', { name: /^Backspace/ })).toBeNull();
-    expect(screen.queryByRole('img', { name: DOT })).toBeNull();
-  });
 
   it('keeps Friends navigation', () => {
     render(<MobileYouScreen />);
     fireEvent.click(row('Friends'));
     expect(pushMobileScreen).toHaveBeenCalledWith('friends');
-  });
-
-  it('puts the dot on no other row', () => {
-    render(<MobileYouScreen />);
-
-    expect(screen.queryByRole('button', { name: /^Connections/ })).toBeNull();
-    for (const label of ['Edit Profile', 'Friends', 'Voice']) {
-      expect(within(row(label)).queryByRole('img', { name: DOT })).toBeNull();
-    }
   });
 });

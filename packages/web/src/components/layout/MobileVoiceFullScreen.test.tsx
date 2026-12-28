@@ -3,7 +3,7 @@
  * as desktop, so cameras (local + remote) and screen-share tiles appear in
  * the participant grid.
  *
- * jsdom can't host a real LiveKit Room, so we test at the rendering layer:
+ * jsdom can't host a real call, so we test at the rendering layer:
  * - Seed `voiceStore.participants` with synthetic ParticipantInfo entries.
  * - Mount MobileVoiceFullScreen.
  * - Assert the DOM contains the right number of <video> elements (one per
@@ -30,22 +30,10 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useAuthStore } from '../../stores/authStore';
 
-// LiveKit client imports drag in heavy stuff; track.attach on a dead track
-// throws in jsdom, so stub the parts that touch DOM.
 vi.mock('../../hooks/useWebSocket', () => ({
   wsSend: vi.fn(),
   useWebSocket: vi.fn(),
 }));
-
-vi.mock('../../hooks/useLiveKit', async (importOriginal) => {
-  const actual: any = await importOriginal();
-  return {
-    ...actual,
-    getActiveRoom: () => null,
-    setStreamSubscription: vi.fn(),
-    setCameraSubscription: vi.fn(),
-  };
-});
 
 // AudioManager is a singleton with browser-only deps.
 vi.mock('../../audio/AudioManager', () => ({
@@ -69,8 +57,7 @@ function makeFakeMediaStreamTrack(
   settings: MediaTrackSettings = { height: 720, frameRate: 30 },
 ): MediaStreamTrack {
   // Minimal stand-in. VoiceGrid's deriveGridTiles only inspects
-  // p.videoTrack?.readyState; VoiceUser/StreamTile attach via
-  // lkVideoTrack/lkScreenTrack which we mock as null below.
+  // p.videoTrack?.readyState.
   const t = {
     kind,
     readyState: 'live',
@@ -96,8 +83,6 @@ function makeParticipant(overrides: Partial<any>): any {
     videoTrack: null,
     screenTrack: null,
     screenAudioTrack: null,
-    lkVideoTrack: null,
-    lkScreenTrack: null,
     cachedUser: null,
     ...overrides,
   };

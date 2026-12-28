@@ -35,7 +35,7 @@ export interface PermissionsEditorProps {
   /**
    * Write one row. `version` is the version of the row the edit of it started
    * from; the owner's route refuses it with `overrides_conflict` when the row
-   * has changed since (permissions.md, "Concurrent edits").
+   * has changed since (permissions.md, "Two editors at once").
    */
   putOverride: (data: OverrideWrite) => Promise<unknown>;
   /** Delete one row, as loaded at `version`. */
@@ -46,8 +46,7 @@ export interface PermissionsEditorProps {
   unhideNote: string;
   /**
    * Set for a channel in a category whose overrides could be read: whether
-   * the channel is synced with it, and the sync (permissions.md, "Channels
-   * synced with their category").
+   * the channel is synced with it, and the sync (permissions.md, "Following the category").
    */
   categorySync?: CategorySync;
 }
@@ -337,7 +336,7 @@ export function PermissionsEditor({
       if (failures.length > 0) {
         // A row someone else changed meanwhile is reported before any other
         // refusal: the list is read again below, and the viewer reviews it
-        // and saves again (permissions.md, "Concurrent edits").
+        // and saves again (permissions.md, "Two editors at once").
         const conflict = failures.find((f) => f.reason instanceof HttpError && f.reason.code === 'overrides_conflict');
         const shown = conflict ?? failures[0]!;
         setSaveError(

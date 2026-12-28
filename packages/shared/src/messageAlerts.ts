@@ -60,7 +60,7 @@ export type MentionSuppression = Partial<Pick<ChannelNotificationPolicy, 'suppre
 /**
  * Whether a message mentions the reader in a way they did not suppress. The
  * alert rule at level `mentions` and the mention count of a space's badge
- * (websocket.md, "Unread counts"). Mutes and levels decide what alerts, not
+ * (websocket.md, "Unread messages"). Mutes and levels decide what alerts, not
  * what waits, so they do not change the count.
  */
 export function mentionReaches(input: MessageMentionInput, suppression: MentionSuppression): boolean {
@@ -141,8 +141,8 @@ export type AlertKind = 'message' | 'incoming_call' | 'friend_request';
 
 /**
  * The Do Not Disturb rule, in one place. `selfStatus` is the user's chosen
- * status as `selectMyChosenStatus` reads it (activity-presence.md, "The
- * client's copy of the user's own status"), never another user's presence.
+ * status as `selectMyChosenStatus` reads it (activity-presence.md, "What clients must keep"),
+ * never another user's presence.
  *
  * Do Not Disturb suppresses every alert kind. An unknown status (no user
  * loaded yet) does not suppress: the gate only withholds what the user asked

@@ -3,6 +3,7 @@ import type { ipcMain, IpcMainInvokeEvent } from 'electron';
 import path from 'path';
 import fs from 'fs';
 import { pathToFileURL } from 'url';
+import { OLD_URL_VARIABLE } from './legacyNames';
 
 function validatedInstanceUrl(value: unknown): string | null {
   if (typeof value !== 'string' || /[\x00-\x1f\x7f]/.test(value)) return null;
@@ -11,6 +12,11 @@ function validatedInstanceUrl(value: unknown): string | null {
     if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.username || url.password) return null;
     return url.href.replace(/\/$/, '');
   } catch { return null; }
+}
+
+/** The server an administrator fixed for this machine, instead of the saved one. */
+export function managedInstanceUrl(): string | null {
+  return process.env.VEYVOX_URL || process.env[OLD_URL_VARIABLE] || null;
 }
 
 export function getInstanceUrlPath(): string {

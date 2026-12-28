@@ -8,10 +8,10 @@ import { selectVoiceStateSound } from '../../utils/voiceSoundTransitions';
 import { getSfxVolume } from '../../utils/sfx';
 import { alertsAllowed, messageAlertsUser, playAlertSound } from '../../utils/alerts';
 import { trackWindowAttention } from '../../utils/windowAttention';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import type { ParticipantInfo } from '../../voice/participants';
 
 /**
- * Replicates the `useLiveKit` effective-mute formula on demand. Returns whether
+ * The effective mute and deafen of this client. Returns whether
  * the local user is currently muted/deafened by ANY mechanism (self toggle,
  * moderator space-mute, or permission-mute).
  */
@@ -32,14 +32,9 @@ function computeEffectiveSelfState(state: ReturnType<typeof useVoiceStore.getSta
   return { muted, deafened };
 }
 
-/**
- * Our own share as the participant list shows it. Found by `isLocal`, not by an
- * account id: the LiveKit identity is the transport key every viewer's
- * `stream_watch` ping is filed under (`streamWatchKey`).
- */
-function localShareOf(participants: readonly ParticipantInfo[]): { identity: string | null; sharing: boolean } {
-  const self = participants.find((p) => p.isLocal);
-  return { identity: self?.identity ?? null, sharing: self?.isScreenSharing ?? false };
+/** Our own share as the participant list shows it. */
+function sharesScreen(participants: readonly ParticipantInfo[]): boolean {
+  return participants.some((p) => p.isLocal && p.isScreenSharing);
 }
 
 /** One tone per pending call; cancel startup as well as an already-playing source. */
@@ -79,23 +74,19 @@ export function SoundController() {
   const isInitialMount = useRef(true);
   const initialState = useVoiceStore.getState();
   const initialEff = computeEffectiveSelfState(initialState);
-  const initialSelf = localShareOf(initialState.participants);
 
   // All previous-sample state lives in one ref so the subscriber callback updates atomically.
   const prev = useRef({
     effectiveMuted: initialEff.muted,
     effectiveDeafened: initialEff.deafened,
     isCameraOn: initialState.isCameraOn,
-    /** In the LiveKit room, a reconnect in progress included (`isInVoiceRoom`). */
+    /** In the call, a reconnect in progress included (`isInVoiceRoom`). */
     inRoom: isInVoiceRoom(initialState),
     participantIds: new Set(initialState.participants.map((p) => p.userId)),
     screenShareUserIds: new Set(
       initialState.participants.filter((p) => p.isScreenSharing).map((p) => p.userId),
     ),
-    /** Our own participant's LiveKit identity while listed: the key of our watcher set. */
-    selfIdentity: initialSelf.identity,
-    selfSharing: initialSelf.sharing,
-    selfWatchers: new Set<string>(),
+    selfWatchers: new Set<string>() as ReadonlySet<string>,
   });
 
   // Window focus and visibility: a message in a channel the user is looking at
@@ -132,7 +123,7 @@ export function SoundController() {
       // diffs below keep their baseline and compare against it once the room
       // is connected again.
       const inRoom = isInVoiceRoom(state);
-      const reconnecting = inRoom && !state.isLiveKitConnected;
+      const reconnecting = inRoom && !state.isCallConnected;
 
       // -------- Effective mute / deafen --------
       // Only play on transitions where BOTH prev and current samples were taken
@@ -176,23 +167,12 @@ export function SoundController() {
         state.participants.filter((p) => p.isScreenSharing).map((p) => p.userId),
       );
 
-      // Our own share. While we are not listed (the participant list is empty
-      // after a disconnect) the identity we were listed under still names the
-      // watcher set that has to be cleared.
-      const self = localShareOf(state.participants);
-      const selfIdentity = self.identity ?? prev.current.selfIdentity;
-      const selfIsSharing = self.sharing;
-      const selfStreamJustStarted = selfIsSharing && !prev.current.selfSharing;
-      const selfStreamJustEnded = !selfIsSharing && prev.current.selfSharing;
-      prev.current.selfIdentity = selfIdentity;
-      prev.current.selfSharing = selfIsSharing;
-
       // Suppress join/leave + stream sounds on the connect tick. On
       // justConnected, prev.participantIds is the empty/initial set, so the
       // naive diff would fire user_join (and possibly stream_started) once per
       // pre-existing remote participant. Snapshot baseline only; sounds come
       // from real future transitions.
-      if (state.isLiveKitConnected && !justDisconnected && !justConnected) {
+      if (state.isCallConnected && !justDisconnected && !justConnected) {
         // user_join (others)
         state.participants.forEach((p) => {
           if (!prev.current.participantIds.has(p.userId) && !isSelf(p.userId)) {
@@ -224,29 +204,17 @@ export function SoundController() {
         prev.current.screenShareUserIds = currentScreenShareUserIds;
       }
 
-      // -------- Viewer tracking — streamer-side only (§3.2) --------
-      // The full diff is gated on `selfIsSharing`. When self isn't sharing,
-      // both prev and current are forced to ∅ — no sounds fire even if a late
-      // ping mutates the store. On both stream-start and stream-end transitions
-      // for self, eagerly call clearStreamWatchers; the gate makes the
-      // re-entered subscriber tick silent. This eliminates the race where a
-      // late "Stop Watching" ping arriving between a deferred clear's schedule
-      // and execution would fire phantom stream_user_joined / left.
-      if (selfIdentity && (selfStreamJustStarted || selfStreamJustEnded)) {
-        useVoiceStore.getState().clearStreamWatchers(selfIdentity);
-      }
-
+      // -------- Who watches our own share: a sound for each --------
       if (reconnecting) {
-        // Keep the watcher baseline until the room is back.
-      } else if (selfIdentity && state.isLiveKitConnected && !justDisconnected && selfIsSharing) {
-        const live = new Set(state.streamWatchers.get(selfIdentity) ?? []);
+        // Keep the watcher baseline until the call is back.
+      } else if (state.isCallConnected && !justDisconnected && sharesScreen(state.participants)) {
+        const live = state.streamWatchers;
         const past = prev.current.selfWatchers;
-
-        live.forEach((identity) => {
-          if (!past.has(identity)) audioManager.playSound('stream_user_joined', sfxOpts);
+        live.forEach((userId) => {
+          if (!past.has(userId)) audioManager.playSound('stream_user_joined', sfxOpts);
         });
-        past.forEach((identity) => {
-          if (!live.has(identity)) audioManager.playSound('stream_user_left', sfxOpts);
+        past.forEach((userId) => {
+          if (!live.has(userId)) audioManager.playSound('stream_user_left', sfxOpts);
         });
         prev.current.selfWatchers = live;
       } else {

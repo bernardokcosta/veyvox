@@ -2,7 +2,7 @@ import { stringToPermissions } from './permissions';
 import type { OverrideBits } from '@veyvox/shared/src/permissions';
 
 // Channel and category overrides as the client reads and edits them
-// (docs/systems/permissions.md, "Resolution Algorithm", step 3). An override
+// (docs/systems/permissions.md, "What somebody may do", step 3). An override
 // is one row per target; a control that switches one permission changes that
 // bit of the row and nothing else.
 
@@ -18,7 +18,7 @@ export interface StoredOverride {
  * One target's override as an editor writes it: the whole row, with the
  * version of the row the edit started from (`overrideVersion` of the row as
  * loaded, `NO_OVERRIDE_VERSION` when there was none), so the server can refuse
- * a write made from an outdated copy (permissions.md, "Concurrent edits").
+ * a write made from an outdated copy (permissions.md, "Two editors at once").
  */
 export interface OverrideWrite extends StoredOverride {
   version: string;

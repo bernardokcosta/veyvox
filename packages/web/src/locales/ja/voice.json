@@ -471,12 +471,8 @@
       "auto": "自動画質",
       "recommended": "推奨コーデック：{{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromiumがエンコーダを選択; ハード加速は機器・ドライバ依存。視聴者がH265を受信不可なら全員H264に切替。",
-    "h265Unavailable": "この機器のWebRTC公開にH265不可。",
-    "h265LocalFallback": "H265設定は保持されるが本機器はWebRTCに提供せず。このストリームはH264使用。",
     "bitrate": "ビットレート",
     "custom": "カスタム",
     "auto": "自動",
@@ -500,7 +496,6 @@
       "includedLinux": "Linuxは全音を共有、音声チャット含む: 視聴者は自声を聞く。PulseAudioまたはpipewire-pulse付きPipeWireが必要。",
       "unavailableMac": "システム音声はmacOS 13以降が必要。"
     },
-    "systemAudioStartFailed": "システム音声付きストリームを開始不可。非対応ならシステム音声共有を無効化。",
     "systemAudioAddFailed": "システム音声をストリームに追加不可。",
     "systemAudioAdding": "システム音声を追加中…",
     "systemAudioLiveUnavailable": "システム音声はストリーム開始時のみ追加可能。含めるには再起動。",

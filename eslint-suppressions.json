@@ -25,51 +25,6 @@
       "count": 1
     }
   },
-  "packages/server/src/index.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "packages/server/src/routes/dm.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 4
-    }
-  },
-  "packages/server/src/routes/messages.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "packages/server/src/routes/settings.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "packages/server/src/routes/spaces.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "packages/server/src/utils/embedResolver.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "packages/server/src/utils/storageJanitor.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
-  "packages/server/src/ws/events.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "packages/server/src/ws/handler.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "packages/web/src/api/client.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
@@ -131,7 +86,7 @@
   },
   "packages/web/src/components/layout/MobileVoiceFullScreen.test.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 5
     }
   },
   "packages/web/src/components/layout/SpaceSidebar.tsx": {
@@ -194,11 +149,6 @@
       "count": 3
     }
   },
-  "packages/web/src/components/voice/VoiceControlBar.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "packages/web/src/hooks/__tests__/useGridLayout.test.ts": {
     "prefer-const": {
       "count": 1
@@ -209,16 +159,6 @@
       "count": 1
     }
   },
-  "packages/web/src/hooks/useFloatingPosition.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "packages/web/src/hooks/useLiveKit.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
   "packages/web/src/hooks/useMascotAnimation.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -226,7 +166,7 @@
   },
   "packages/web/src/hooks/useTrackStats.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
+      "count": 7
     }
   },
   "packages/web/src/hooks/useVisualViewportInset.ts": {
@@ -257,16 +197,6 @@
   },
   "packages/web/src/test/setup.ts": {
     "@typescript-eslint/no-this-alias": {
-      "count": 1
-    }
-  },
-  "packages/web/src/utils/livekitInternals.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    }
-  },
-  "packages/web/src/utils/screenShare.test.ts": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 1
     }
   },

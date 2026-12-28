@@ -31,10 +31,8 @@ import { NotificationSettingsModal, type NotificationSettingsModalTarget } from 
 import { describeCodedError } from '../../i18n/errors';
 import { isPermissionMutedIn, isVoiceFlagIn } from '../../utils/permissionMute';
 import { isLocallyMutedIn, setLocalMute } from '../../utils/voiceLocalKeys';
-import { countWork } from '../../utils/gamePerf';
 
 export function MobileSpacesScreen() {
-  countWork('render MobileSpacesScreen');
   const { t } = useTranslation(['spaces', 'common']);
   const spaces = useSpaceStore((s) => s.spaces);
   const channels = useSpaceStore((s) => s.channels);

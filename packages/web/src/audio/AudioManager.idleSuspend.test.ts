@@ -8,7 +8,6 @@ vi.mock('@sapphi-red/web-noise-suppressor', () => ({
   loadRnnoise: vi.fn(),
 }));
 vi.mock('../hooks/useWebSocket', () => ({ wsSend: () => true }));
-vi.mock('../hooks/useLiveKit', () => ({ getActiveRoom: () => null }));
 
 function mockContext() {
   const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
@@ -50,7 +49,7 @@ describe('Web Audio activity', () => {
     vi.stubGlobal('AudioContext', construct);
     useVoiceStore.setState({
       activeDmCall: null, outgoingCall: null, incomingCall: null, currentVoiceChannelId: null,
-      isLiveKitConnected: false, voiceConnectionStatus: 'disconnected', inputDeviceId: 'default',
+      isCallConnected: false, voiceConnectionStatus: 'disconnected', inputDeviceId: 'default',
     });
   });
   afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -158,7 +157,7 @@ describe('Web Audio activity', () => {
     const stream = { active: true, getTracks: () => [track] };
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn(async () => stream) } });
     await manager.setInputDevice('default');
-    useVoiceStore.setState({ currentVoiceChannelId: 'space-voice', isLiveKitConnected: true, voiceConnectionStatus: 'connected' });
+    useVoiceStore.setState({ currentVoiceChannelId: 'space-voice', isCallConnected: true, voiceConnectionStatus: 'connected' });
     expect(startDmCall('old-dm')).toBe(true);
     expect(cancelOutgoingDmCall('old-dm')).toBe(true);
     expect(track.stop).not.toHaveBeenCalled();

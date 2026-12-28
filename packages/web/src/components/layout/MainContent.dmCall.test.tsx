@@ -22,7 +22,7 @@ vi.mock('../chat/MessageInput', () => ({ MessageInput: () => null }));
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { Channel, DmChannel, User } from '@veyvox/shared';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import type { ParticipantInfo } from '../../voice/participants';
 import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
 import { useSpaceStore } from '../../stores/spaceStore';
@@ -59,7 +59,7 @@ it.each(['dm', 'space'])('uses focused fullscreen chrome on the desktop %s call 
     identity: 'partner', userId: 'partner', username: 'alice',
     isMuted: false, isDeafened: false, isCameraOn: true, isScreenSharing: false, isLocal: false,
     audioTrack: null, videoTrack: null, screenTrack: null, screenAudioTrack: null,
-    lkVideoTrack: null, lkScreenTrack: null, cachedUser: partner,
+    cachedUser: partner,
   };
   useUIStore.setState({ voiceFullscreen: true });
   useVoiceStore.setState({

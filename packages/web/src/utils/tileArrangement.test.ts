@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { GridTile, ParticipantInfo } from '../hooks/useLiveKit';
+import type { ParticipantInfo } from '../voice/participants';
+import type { GridTile } from '../utils/gridTiles';
 import { moveTile, orderTiles, resolveStagedKeys, swapTiles } from './tileArrangement';
 
 function user(identity: string, withCamera = false): GridTile {
@@ -9,7 +10,6 @@ function user(identity: string, withCamera = false): GridTile {
     participant: { identity } as ParticipantInfo,
     videoTrack: withCamera ? ({} as MediaStreamTrack) : null,
     audioTrack: null,
-    lkVideoTrack: null,
   };
 }
 
@@ -20,7 +20,6 @@ function stream(identity: string): GridTile {
     participant: { identity } as ParticipantInfo,
     screenTrack: null,
     screenAudioTrack: null,
-    lkScreenTrack: null,
   };
 }
 

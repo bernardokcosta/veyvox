@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useVoiceStore } from './voiceStore';
 
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
-const KEY = 'backspace-voice-settings';
+const KEY = 'veyvox-voice-settings';
 afterEach(() => {
   localStorage.removeItem(KEY);
   useVoiceStore.setState(useVoiceStore.getInitialState(), true);

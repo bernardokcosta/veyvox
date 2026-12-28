@@ -1,15 +1,12 @@
-import { Room, Track, BackupCodecPolicy, AudioPresets, ConnectionState, LocalVideoTrack } from 'livekit-client';
-import type { VideoCodec, VideoPreset } from 'livekit-client';
+import type { CallMedia, Outgoing, OutgoingCodec } from '../voice/callMedia';
+import { screenAudioOutgoing, type PictureQuality } from '../voice/encodings';
 import { useVoiceStore } from '../stores/voiceStore';
 import type { ScreenShareConfig, ScreenShareAudioState } from '../stores/voiceStore';
+import { useAuthStore } from '../stores/authStore';
 import { getStreamingLimits } from '../stores/settingsStore';
-import { resolveAdvertisedScreenShareCodec, resolveScreenShareCodec } from './screenShareCodec';
+import { resolveScreenShareCodec } from './screenShareCodec';
 import { fullLayerImplementation } from './codecAcceleration';
-import { getPublisherPC, getMediaStreamTrack, getPublishedMediaStreamTracks, getBackupMediaStreamTrack,
-  isRtpSenderActive, syncScreenShareVideoEncodingCeilings, type ScreenShareBackupEncoding } from './livekitInternals';
 import { broadcastVoiceStatus } from './voice';
-import { encodeShareSignal, type ShareSignal } from './streamWatchProtocol';
-import { activate as activateHwOverdrive, deactivate as deactivateHwOverdrive } from './hwOverdrive';
 import { useUIStore } from '../stores/uiStore';
 import { openScreenShareSetup } from '../stores/screenShareSetupStore';
 import i18n from '../i18n';
@@ -24,7 +21,7 @@ import {
 } from '../platform/androidScreenShare';
 import { acquireAppExcludedSystemAudio } from './systemAudioSource';
 import { acquireSdrScreenCapture, configureSdrScreenCapture, disposeSdrScreenCapture, getSdrCaptureCapability, isSdrScreenCapture, SdrCaptureError } from './sdrScreenCapture';
-import { computeScreenShareFallbackLayer, supportsScreenShareFallbackLayer, toSimulcastPreset } from './screenShareFallbackLayer';
+import { computeScreenShareFallbackLayer, supportsScreenShareFallbackLayer } from './screenShareFallbackLayer';
 import type { InstanceStreamingLimits } from '@veyvox/shared';
 import {
   STANDARD_RESOLUTIONS, STANDARD_FRAMERATES, WIDTH_MAP,
@@ -32,66 +29,23 @@ import {
   type StandardResolution,
 } from '@veyvox/shared/src/constants';
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-export interface OverdriveOptions {
-  maxBitrate: number;
-  maxFramerate: number;
-  degradationPreference: RTCDegradationPreference;
-  backup?: ScreenShareBackupEncoding;
-}
-
 export interface ScreenShareBuildResult {
-  canPublish: boolean;
   capture: { width: number; height: number; frameRate: number };
-  publish: {
-    videoCodec: VideoCodec;
-    videoEncoding: { maxBitrate: number; maxFramerate: number; priority: RTCPriorityType };
-    /** Settled at publish time, from the captured size (`resolveFallbackLayer`). */
-    simulcast: boolean;
-    screenShareSimulcastLayers?: VideoPreset[];
-    backupCodec?: ScreenShareBackupEncoding;
-    backupCodecPolicy?: BackupCodecPolicy;
-    audioPreset: typeof AudioPresets.musicHighQualityStereo;
-    dtx: false;
-    red: false;
-    forceStereo: true;
-  };
-  overdrive: OverdriveOptions;
+  codec: OutgoingCodec;
+  quality: PictureQuality;
+  degradationPreference: RTCDegradationPreference;
   contentHint: 'motion' | 'detail';
 }
 
 // ---------------------------------------------------------------------------
-// Camera preset (fixed 720p30 H264, decoupled from screen share)
-// ---------------------------------------------------------------------------
-
-// WebRTC's normal priority. LiveKit publishes microphones at high priority;
-// video must yield to speech when both share a congested transport.
-const VIDEO_PRIORITY = 'low' as const;
-
-export const CAMERA_PRESET = {
-  resolution: { width: 1280, height: 720 },
-  encoding: { maxBitrate: 2_000_000, maxFramerate: 30, priority: VIDEO_PRIORITY },
-  codec: 'h264' as const,
-} as const;
-
-export const CAMERA_OVERDRIVE: OverdriveOptions = {
-  maxBitrate: 2_000_000,
-  maxFramerate: 30,
-  degradationPreference: 'maintain-framerate',
-};
-
-// ---------------------------------------------------------------------------
-// Screen share builder — three independent axes → computed result
+// Screen share builder: three independent axes, one computed result
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
 // Resolve a matrix cell: admin override first, then default (all in kbps)
 // ---------------------------------------------------------------------------
 
-function resolveMatrixKbps(height: number, fps: number, codec: VideoCodec, overrides: Record<string, number> | null | undefined): number {
+function resolveMatrixKbps(height: number, fps: number, codec: OutgoingCodec, overrides: Record<string, number> | null | undefined): number {
   const key = `${height}_${fps}`;
   if (overrides?.[key] != null) return overrides[key]!;
   const matrix = codec === 'h264' ? H264_BITRATE_MATRIX_KBPS : BITRATE_MATRIX_KBPS;
@@ -110,7 +64,7 @@ function computeNativeBitrate(
   capturedWidth: number,
   capturedHeight: number,
   fps: number,
-  codec: VideoCodec,
+  codec: OutgoingCodec,
   overrides: Record<string, number> | null | undefined,
 ): number {
   const capturedPixels = capturedWidth * capturedHeight;
@@ -137,7 +91,7 @@ function computeNativeBitrate(
 function screenShareBitrateBps(
   config: ScreenShareConfig,
   limits: InstanceStreamingLimits,
-  codec: VideoCodec,
+  codec: OutgoingCodec,
   source?: { width: number; height: number },
 ): number {
   const { height, fps, customBitrateKbps } = config;
@@ -213,192 +167,56 @@ export function effectiveScreenShareConfig(
   return { ...config, height, fps, customBitrateKbps };
 }
 
-export function buildScreenShareOptions(savedConfig: ScreenShareConfig, room?: Room): ScreenShareBuildResult {
+/** @param live the capture being sent; without it, what a share would start with. */
+export function buildScreenShareOptions(savedConfig: ScreenShareConfig, live?: MediaStreamTrack): ScreenShareBuildResult {
   const limits = getStreamingLimits();
   const config = effectiveScreenShareConfig(savedConfig, limits);
   const { height, fps, mode } = config;
   const isNative = height === 'native';
-
-  // Capture dimensions: sentinel 0 for native (caller skips resolution constraint)
-  const captureWidth = isNative ? 0 : WIDTH_MAP[height as StandardResolution] ?? 1920;
-  const captureHeight = isNative ? 0 : (height as number);
-
-  const requested = resolveScreenShareCodec(config.codec);
-  const compatible = room ? resolveAdvertisedScreenShareCodec(room.localParticipant, requested) : requested;
-  const videoCodec = compatible ?? requested;
+  const codec = resolveScreenShareCodec(config.codec);
   // Only a live share is held back; the setup preview shows the user's choice.
   // The bitrate stays that of the chosen rate, so fewer frames look better.
-  const fpsCap = room ? useVoiceStore.getState().screenShareFpsCap : null;
+  const fpsCap = live ? useVoiceStore.getState().screenShareFpsCap : null;
   const liveFps = fpsCap === null ? fps : Math.min(fps, fpsCap);
-  const bps = screenShareBitrateBps(config, limits, videoCodec);
-  // HEVC is opt-in with one active codec: the SFU regresses to H264 for an
-  // incompatible viewer, rather than running a second encoder in parallel.
-  // A saved HEVC choice on an unsupported device also stays H264-only.
-  const singleCodec = videoCodec === 'h265' || (config.codec === 'h265' && videoCodec === 'h264');
-
-  // Backup encoding: cap at 30fps and proportional bitrate to keep CPU overhead low
-  const backupFps = singleCodec ? liveFps : Math.min(liveFps, 30);
-  const backupBps = singleCodec ? screenShareBitrateBps(config, limits, 'h264') : Math.round(bps * (Math.min(fps, 30) / fps));
-  const backup: ScreenShareBackupEncoding | undefined = videoCodec === 'vp8' ? undefined : {
-    codec: singleCodec ? 'h264' : 'vp8', encoding: { maxBitrate: backupBps, maxFramerate: backupFps, priority: VIDEO_PRIORITY },
-  };
+  const captured = live?.getSettings();
+  const source = isNative && captured?.width && captured.height
+    ? { width: captured.width, height: captured.height } : undefined;
 
   return {
-    canPublish: compatible !== null,
-    capture: { width: captureWidth, height: captureHeight, frameRate: liveFps },
-    publish: {
-      videoCodec,
-      videoEncoding: { maxBitrate: bps, maxFramerate: liveFps, priority: VIDEO_PRIORITY },
-      simulcast: false,
-      ...(backup ? { backupCodec: backup, backupCodecPolicy: singleCodec ? BackupCodecPolicy.REGRESSION : BackupCodecPolicy.SIMULCAST } : {}),
-      audioPreset: AudioPresets.musicHighQualityStereo,
-      dtx: false,
-      red: false,
-      forceStereo: true,
+    // Sentinel 0 for native (caller skips the resolution constraint)
+    capture: {
+      width: isNative ? 0 : WIDTH_MAP[height as StandardResolution] ?? 1920,
+      height: isNative ? 0 : height,
+      frameRate: liveFps,
     },
-    overdrive: {
-      maxBitrate: bps,
-      maxFramerate: liveFps,
-      degradationPreference: mode === 'text' ? 'maintain-resolution' : 'balanced',
-      ...(backup ? { backup } : {}),
-    },
+    codec,
+    quality: { maxBitrate: screenShareBitrateBps(config, limits, codec, source), maxFramerate: liveFps },
+    degradationPreference: mode === 'text' ? 'maintain-resolution' : 'balanced',
     contentHint: mode === 'text' ? 'detail' : 'motion',
   };
 }
 
-// ---------------------------------------------------------------------------
-// Shared helper: resolve native-mode overdrive from actual track dimensions
-// Used by both scheduleScreenShareOverdrive (screenShare.ts) and updateActiveTracks (useLiveKit.ts)
-// ---------------------------------------------------------------------------
-
-export function resolveNativeOverdrive(
-  mediaTrack: MediaStreamTrack | null | undefined,
-  savedConfig: ScreenShareConfig,
-  opts: ScreenShareBuildResult,
-): void {
-  const limits = getStreamingLimits();
-  const config = effectiveScreenShareConfig(savedConfig, limits);
-  if (config.height !== 'native' || config.customBitrateKbps != null || !mediaTrack) return;
-  const settings = mediaTrack.getSettings();
-  if (!settings.width || !settings.height) return;
-
-  const source = { width: settings.width, height: settings.height };
-  const bps = screenShareBitrateBps(config, limits, opts.publish.videoCodec, source);
-  opts.overdrive.maxBitrate = bps;
-  opts.publish.videoEncoding.maxBitrate = bps;
-  const backup = opts.publish.backupCodec;
-  if (backup) {
-    backup.encoding.maxBitrate = backup.codec === 'h264'
-      ? screenShareBitrateBps(config, limits, 'h264', source)
-      : Math.round(bps * (Math.min(config.fps, 30) / config.fps));
-  }
-}
-
-/**
- * Adds the lighter second layer to a publication about to be made. Needs the
- * real captured size: a shared window can be any size, whatever was asked for.
- */
-function resolveFallbackLayer(mediaTrack: MediaStreamTrack, opts: ScreenShareBuildResult): void {
-  if (!supportsScreenShareFallbackLayer(opts.publish.videoCodec)) return;
-  const layer = computeScreenShareFallbackLayer(mediaTrack.getSettings(), opts.publish.videoEncoding);
-  if (!layer) return;
-  opts.publish.simulcast = true;
-  opts.publish.screenShareSimulcastLayers = [toSimulcastPreset(layer, VIDEO_PRIORITY)];
-}
-
-// ---------------------------------------------------------------------------
-// Overdrive — forces bitrate/resolution/framerate on RTCRtpSender
-// ---------------------------------------------------------------------------
-
 /** Set while a game shares the upload (utils/shareUplink.ts). Never the saved choice. */
 let screenShareBitrateLimit: number | null = null;
-let lastScreenShareOverdrive: OverdriveOptions | null = null;
+/** For a capture that does not tell its size. */
+const ASSUMED_LONG_SIDE = 1920;
+/** Text on a new share is readable at once, instead of after the estimate has grown from nothing. */
+const START_KBPS = 1000;
 
-function withinBitrateLimit(options: OverdriveOptions): OverdriveOptions {
-  const limit = screenShareBitrateLimit;
-  if (limit === null) return options;
-  const { backup } = options;
+function screenOutgoing(track: MediaStreamTrack, { codec, quality, degradationPreference }: ScreenShareBuildResult): Outgoing {
+  const { width, height } = track.getSettings();
+  const longSide = Math.max(width ?? 0, height ?? 0) || ASSUMED_LONG_SIDE;
+  const full = { ...quality, maxBitrate: Math.min(quality.maxBitrate, screenShareBitrateLimit ?? Infinity) };
+  // Needs the real captured size: a shared window can be any size, whatever was asked for.
+  const light = supportsScreenShareFallbackLayer(codec) ? computeScreenShareFallbackLayer({ width, height }, full) : null;
   return {
-    ...options,
-    maxBitrate: Math.min(options.maxBitrate, limit),
-    ...(backup ? { backup: { ...backup, encoding: { ...backup.encoding, maxBitrate: Math.min(backup.encoding.maxBitrate, limit) } } } : {}),
+    track,
+    codec,
+    degradationPreference,
+    codecOptions: { videoGoogleStartBitrate: START_KBPS },
+    encodings: [...(light ? [light] : []), { ...full, scaleResolutionDownBy: 1 }],
+    sizes: [...(light ? [Math.round(longSide / light.scaleResolutionDownBy)] : []), longSide],
   };
-}
-
-/** Holds the live screen share under `bps`; null lifts it. False if it did not reach the encoder. */
-export async function limitScreenShareBitrate(room: Room | null, bps: number | null): Promise<boolean> {
-  const live = room?.localParticipant.getTrackPublication(Track.Source.ScreenShare);
-  // Without a share there is nothing to hold back, but lifting it counts for the next one.
-  if (!live && bps !== null) return false;
-  if (bps === null && screenShareBitrateLimit === null) return true;
-  screenShareBitrateLimit = bps;
-  if (!room || !live || !lastScreenShareOverdrive) return true;
-  return applyOverdrive(room, Track.Source.ScreenShare, lastScreenShareOverdrive);
-}
-
-export async function applyOverdrive(
-  room: Room,
-  source: Track.Source,
-  requested: OverdriveOptions,
-): Promise<boolean> {
-  const isScreenShare = source === Track.Source.ScreenShare;
-  if (isScreenShare) lastScreenShareOverdrive = requested;
-  const options = isScreenShare ? withinBitrateLimit(requested) : requested;
-  try {
-    const pub = room.localParticipant.getTrackPublications().find(p => p.source === source);
-    if (!pub?.track) return false;
-
-    const backup = isScreenShare ? options.backup : undefined;
-    if (isScreenShare) {
-      syncScreenShareVideoEncodingCeilings(pub.track, {
-        maxBitrate: options.maxBitrate, maxFramerate: options.maxFramerate, priority: VIDEO_PRIORITY,
-      }, options.degradationPreference, backup);
-      if (pub.track instanceof LocalVideoTrack) {
-        await pub.track.setDegradationPreference(options.degradationPreference);
-      }
-    }
-    const pc = getPublisherPC(room);
-    if (!pc) return false;
-    const backupTrack = backup ? getBackupMediaStreamTrack(pub.track, backup.codec) : null;
-    const tracks = [getMediaStreamTrack(pub.track), backupTrack];
-    const trackIds = new Set(tracks.map((track) => track?.id));
-    const senders = pc.getSenders().filter((sender) => sender.track && trackIds.has(sender.track.id));
-    if (!senders.length) return false;
-    let applied = true;
-    for (const sender of senders) {
-      const params = sender.getParameters();
-      // Chromium's empty placeholder is replaced after negotiation; retry it.
-      if (!params.encodings?.length
-          || (params.encodings.length === 1 && Object.keys(params.encodings[0]!).length === 0)) {
-        applied = false;
-        continue;
-      }
-      // Quality ceilings belong to the top layer; sender-wide priority belongs
-      // only to encoding zero. Preserve disabled layers and yield video to voice.
-      const idx = params.encodings.length - 1;
-      const ceiling = backup && backupTrack && sender.track?.id === backupTrack.id ? backup.encoding : options;
-      params.encodings[idx]!.maxBitrate = ceiling.maxBitrate;
-      params.encodings[idx]!.maxFramerate = ceiling.maxFramerate;
-      params.encodings[0]!.priority = VIDEO_PRIORITY;
-      params.encodings[0]!.networkPriority = VIDEO_PRIORITY;
-      // A two-layer share: the lighter copy follows a live quality change, or
-      // going from 4K to 720p would leave it at a quarter of 720p.
-      if (isScreenShare && params.encodings.length === 2) {
-        const layer = computeScreenShareFallbackLayer(sender.track?.getSettings() ?? {}, ceiling);
-        if (layer) {
-          params.encodings[0]!.scaleResolutionDownBy = layer.scaleResolutionDownBy;
-          params.encodings[0]!.maxBitrate = layer.maxBitrate;
-          params.encodings[0]!.maxFramerate = layer.maxFramerate;
-        }
-      }
-      params.degradationPreference = options.degradationPreference;
-      await sender.setParameters(params);
-    }
-    return applied;
-  } catch (err) {
-    console.warn('[ScreenShare] Failed to apply overdrive:', err);
-    return false;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -483,7 +301,7 @@ export async function stageScreenCapture(options: StageScreenCaptureOptions = {}
     const forceSdr = options.forceSdr ?? (config.forceSdr === true
       && (getElectronAPI()?.platform === 'win32' || capability?.supported === true));
     if (forceSdr && !capability?.supported) throw new SdrCaptureError('unsupported');
-    // Where the desktop app can build the system audio without Backspace's own
+    // Where the desktop app can build the system audio without Veyvox's own
     // playback, that track stands in for the loopback one.
     const ownFree = config.shareAudio ? await acquireAppExcludedSystemAudio() : null;
     try {
@@ -527,7 +345,7 @@ export async function stageScreenCapture(options: StageScreenCaptureOptions = {}
 
 /**
  * Re-apply the current config to a staged (unpublished) capture. Cheap: the
- * track is local only, so there is no SFU renegotiation. Lets the setup screen
+ * track is local only, so nothing is negotiated. Lets the setup screen
  * reflect quality changes in the preview before anything is sent.
  */
 export async function applyStagedCaptureConfig(stream: MediaStream): Promise<void> {
@@ -553,72 +371,31 @@ export function stopStagedCapture(stream: MediaStream | null | undefined): void 
   stream?.getTracks().forEach((t) => { if (t.readyState !== 'ended') t.stop(); });
 }
 
+/** Gives a running capture the size, rate and content hint of the current choice. */
+async function configureLiveCapture(track: MediaStreamTrack, { capture, contentHint }: ScreenShareBuildResult): Promise<void> {
+  try {
+    // The phone captures at its own shape; constraints would crop it.
+    if (!isAndroidWebView() && !await configureSdrScreenCapture(track, capture)) {
+      await track.applyConstraints({
+        // Native mode: the frame rate only, never 0 as a size
+        ...(capture.width > 0 && capture.height > 0
+          && { width: { ideal: capture.width }, height: { ideal: capture.height } }),
+        frameRate: { ideal: capture.frameRate, min: 15 },
+      });
+    }
+  } catch (err) {
+    // What is captured and how it is encoded are independent: a browser that
+    // refuses one constraint still gets the new bitrate.
+    console.warn('[ScreenShare] Failed to apply capture constraints:', err);
+  }
+  track.contentHint = contentHint;
+}
+
 // ---------------------------------------------------------------------------
-// Publish — send a staged capture to the room as the local screen share
+// Live share: from Start to whatever ends it
 // ---------------------------------------------------------------------------
 
-/** Codec confirmed by outbound WebRTC stats; null until stats expose it. */
-type PublishedScreenShareCodec = VideoCodec;
-let _publishedScreenShareCodec: PublishedScreenShareCodec | null = null;
-/** Negotiation intent is separate from both live quality and the observed codec. */
-interface ScreenSharePublicationCodecs {
-  videoCodec: VideoCodec;
-  backupCodec: 'vp8' | 'h264' | undefined;
-  backupCodecPolicy: BackupCodecPolicy | undefined;
-}
-let _publishedScreenShareCodecs: ScreenSharePublicationCodecs | null = null;
-/** A republish may reuse the capture id; retire its older asynchronous stats. */
-let _encoderInspectionGeneration = 0;
-
-export function getPublishedScreenShareCodec(): PublishedScreenShareCodec | null {
-  return _publishedScreenShareCodec;
-}
-
-export function getRequestedPublishedScreenShareCodec(): VideoCodec | null {
-  return _publishedScreenShareCodecs?.videoCodec ?? null;
-}
-
-export function needsScreenShareRepublish(options: ScreenShareBuildResult['publish']): boolean {
-  if (!_publishedScreenShareCodecs) return false;
-  return _publishedScreenShareCodecs.videoCodec !== options.videoCodec
-    || _publishedScreenShareCodecs.backupCodec !== options.backupCodec?.codec
-    || _publishedScreenShareCodecs.backupCodecPolicy !== options.backupCodecPolicy;
-}
-
-/** True while republishScreenShare() swaps publications; unpublish handlers must not treat it as a stop. */
-let _republishing = false;
-
-/**
- * The room whose full reconnect withdrew the live share's publication. A
- * full reconnect republishes every local track while the room is
- * Reconnecting (the SDK's order is in docs/systems/voice.md, "A share, not a
- * publication"), so an unpublish then is not a stop; whether the share came
- * back is settled at Connected or Disconnected by
- * `settleScreenShareAfterReconnect`.
- */
-let _reconnectingRoom: Room | null = null;
-/** A publication can disappear before its underlying native capture is stopped. */
-let _activeSdrCapture: { room: Room; stream: MediaStream } | null = null;
-
-export function disposeActiveScreenShareCapture(room: Room): void {
-  if (isAndroidWebView()) stopAndroidScreenCapture();
-  if (_activeSdrCapture?.room !== room) return;
-  const capture = _activeSdrCapture;
-  _activeSdrCapture = null;
-  disposeSdrScreenCapture(capture.stream);
-}
-
-function isReconnecting(room: Room): boolean {
-  return room.state === ConnectionState.Reconnecting;
-}
-
-/**
- * True while stopScreenShare() is unpublishing. livekit-client emits
- * `LocalTrackUnpublished` synchronously inside `unpublishTrack`, so the
- * explicit stop path reaches handleScreenShareUnpublished mid-teardown; the
- * flag keeps that from broadcasting a second `voice_status` for the one stop.
- */
-let _stopping = false;
+type ScreenSharePickerMode = 'app' | 'system';
 
 export interface PublishScreenShareOptions {
   /**
@@ -631,209 +408,189 @@ export interface PublishScreenShareOptions {
   pickerMode?: ScreenSharePickerMode | null;
 }
 
+interface LiveShare {
+  media: CallMedia;
+  stream: MediaStream;
+  video: MediaStreamTrack;
+  codec: OutgoingCodec;
+  layers: number;
+  source: { id: string; pickerMode: ScreenSharePickerMode | null } | null;
+  /** Audio withdrawn by the toggle, kept only where it cannot be captured again. */
+  heldAudio: MediaStreamTrack | null;
+}
+
+/** The share this client sends. It outlives a new start of the media connection (`CallMedia`). */
+let live: LiveShare | null = null;
+
+/**
+ * Sends a staged capture to the call. The capture belongs to the share from here,
+ * whether or not it succeeds. False if the share did not start.
+ */
 export async function publishScreenShare(
-  room: Room,
+  media: CallMedia,
   stream: MediaStream,
   options: PublishScreenShareOptions = {},
 ): Promise<boolean> {
-  const encoderGeneration = ++_encoderInspectionGeneration;
-  const config = useVoiceStore.getState().screenShareConfig;
-  const opts = buildScreenShareOptions(config, room);
-  const needsH264SdpPatch = opts.publish.videoCodec === 'h264';
-  const videoTrack = stream.getVideoTracks()[0];
-  if (!opts.canPublish || !videoTrack || videoTrack.readyState !== 'live') { stopStagedCapture(stream); return false; }
-  const sendsSdr = isSdrScreenCapture(stream);
-  const nativeCapture = sendsSdr ? { room, stream } : null;
-  // Register before negotiation: room teardown must also retire a capture
-  // whose first publication has not resolved yet.
-  if (nativeCapture) _activeSdrCapture = nativeCapture;
-  function ensureCaptureLive(): void {
-    if (videoTrack!.readyState !== 'live' || room.state === ConnectionState.Disconnected
-        || (nativeCapture && _activeSdrCapture !== nativeCapture)) {
-      throw new DOMException('Capture ended during publication', 'AbortError');
-    }
+  const video = stream.getVideoTracks()[0];
+  if (!video || video.readyState !== 'live' || media.state === 'closed') {
+    stopStagedCapture(stream);
+    return false;
   }
-  const capturedAudio = stream.getAudioTracks().find((t) => t.readyState === 'live') ?? null;
-  // The toggle as it stands now, not as it stood at capture: audio captured
-  // before the user turned System Audio off is not sent.
-  const audioToPublish = config.shareAudio ? capturedAudio : null;
-  const source: LiveSource | null = options.sourceId
-    ? { id: options.sourceId, pickerMode: options.pickerMode ?? null }
-    : null;
-
-  // SDP profile override must be in place before the publish negotiation
-  if (needsH264SdpPatch) activateHwOverdrive();
-
-  let videoPublished = false;
-  let audioPublished = false;
-  try {
-    resolveNativeOverdrive(videoTrack, config, opts);
-    resolveFallbackLayer(videoTrack, opts);
-    videoTrack.contentHint = opts.contentHint;
-    const publication = await room.localParticipant.publishTrack(videoTrack, {
-      source: Track.Source.ScreenShare,
-      videoCodec: opts.publish.videoCodec,
-      videoEncoding: opts.publish.videoEncoding,
-      // LiveKit uses screenShareEncoding (not videoEncoding) for screen share tracks.
-      // Without this, the default ScreenSharePresets.h1080fps15 caps at 15fps.
-      screenShareEncoding: opts.publish.videoEncoding,
-      degradationPreference: opts.overdrive.degradationPreference,
-      simulcast: opts.publish.simulcast,
-      ...(opts.publish.screenShareSimulcastLayers
-        ? { screenShareSimulcastLayers: opts.publish.screenShareSimulcastLayers } : {}),
-      ...(opts.publish.backupCodec ? {
-        backupCodec: opts.publish.backupCodec,
-        backupCodecPolicy: opts.publish.backupCodecPolicy,
-      } : { backupCodec: false }),
-    });
-    videoPublished = true;
-    ensureCaptureLive();
-    if (publication?.track) {
-      syncScreenShareVideoEncodingCeilings(publication.track, opts.publish.videoEncoding,
-        opts.overdrive.degradationPreference, opts.overdrive.backup);
+  const opts = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig, video);
+  video.contentHint = opts.contentHint;
+  const outgoing = screenOutgoing(video, opts);
+  const share: LiveShare = {
+    media, stream, video,
+    codec: opts.codec,
+    layers: outgoing.encodings.length,
+    source: options.sourceId ? { id: options.sourceId, pickerMode: options.pickerMode ?? null } : null,
+    heldAudio: null,
+  };
+  if (live) {
+    endScreenShare(live.media);
+  }
+  live = share;
+  // The stop bar of the browser or the system, or a shared window that was closed.
+  video.addEventListener('ended', () => {
+    if (live === share) {
+      endScreenShare(media);
     }
-    if (audioToPublish) { await publishScreenShareAudioTrack(room, audioToPublish); audioPublished = true; }
-    ensureCaptureLive();
+  });
 
-    _publishedScreenShareCodecs = {
-      videoCodec: opts.publish.videoCodec,
-      backupCodec: opts.publish.backupCodec?.codec,
-      backupCodecPolicy: opts.publish.backupCodecPolicy,
-    };
-    _publishedScreenShareCodec = null;
-    _liveSource = source;
-    // A published share is settled: nothing is left to wait for.
-    _reconnectingRoom = null;
-    if (capturedAudio && !audioToPublish) setAsideScreenShareAudio(capturedAudio);
-    useVoiceStore.setState({
-      isScreenSharing: true,
-      screenShareSdr: sendsSdr,
-      screenShareAudio: audioToPublish ? 'published' : idleScreenShareAudioState(),
-    });
-    scheduleScreenShareOverdrive(room);
-    scheduleEncoderDetection(room, opts.publish.videoCodec, videoTrack.id, encoderGeneration);
-    return true;
+  try {
+    await media.publish('screen', outgoing);
   } catch (err) {
     console.error('[ScreenShare] Failed to publish screen share:', err);
-    // A failure after the video went out would otherwise leave a dead
-    // publication after its underlying staged track is stopped.
-    if (videoPublished) {
-      try {
-        await room.localParticipant.unpublishTrack(videoTrack, false);
-      } catch (unpublishErr) {
-        console.error('[ScreenShare] Failed to roll back the video publication:', unpublishErr);
-      }
-    }
-    if (audioPublished && audioToPublish) {
-      try { await room.localParticipant.unpublishTrack(audioToPublish, false); }
-      catch (error) { console.error('[ScreenShare] Failed to roll back audio publication:', error); }
-    }
-    if (nativeCapture && _activeSdrCapture === nativeCapture) _activeSdrCapture = null;
-    if (audioToPublish && err instanceof Error && !isCaptureCancellation(err)) {
-      useUIStore.getState().addToast(
-        i18n.t('voice:streamSettings.systemAudioStartFailed'),
-        'warning',
-        8000,
-      );
+    if (live === share) {
+      live = null;
     }
     stopStagedCapture(stream);
     return false;
-  } finally {
-    // The global SDP hook is negotiation-scoped. Leaving it installed would
-    // affect camera/microphone renegotiations later in the call.
-    if (needsH264SdpPatch) deactivateHwOverdrive();
+  }
+  if (live !== share) {
+    // Stopped, or the call was left, while it was starting.
+    stopStagedCapture(stream);
+    return false;
+  }
+
+  const userId = useAuthStore.getState().user?.id;
+  if (userId) {
+    useVoiceStore.getState().watchStream(userId);
+  }
+  useVoiceStore.setState({ isScreenSharing: true, screenShareSdr: isSdrScreenCapture(stream) });
+  await startScreenShareAudio(share);
+  if (opts.codec === 'h264') {
+    warnOfSoftwareEncoder(share);
+  }
+  return live === share;
+}
+
+/** Brings the live share in line with the current choices, without ending it. */
+export async function updateScreenShare(media: CallMedia): Promise<void> {
+  const share = live;
+  if (share?.media !== media) {
+    return;
+  }
+  await syncScreenShareAudio(media);
+  const config = useVoiceStore.getState().screenShareConfig;
+  await configureLiveCapture(share.video, buildScreenShareOptions(config, share.video));
+  if (live === share) {
+    await sendWithCurrentQuality(share);
   }
 }
 
-/**
- * Re-publish the live screen share with the current publish options. The
- * codec is baked into SDP negotiation, so a codec change needs a fresh
- * publication — but the MediaStreamTrack is reusable, so no re-capture and
- * no second picker prompt.
- */
-export async function republishScreenShare(room: Room): Promise<void> {
-  const videoPub = room.localParticipant.getTrackPublication(Track.Source.ScreenShare);
-  const audioPub = room.localParticipant.getTrackPublication(Track.Source.ScreenShareAudio);
-  const videoTrack = videoPub?.track?.mediaStreamTrack;
-  if (!videoPub?.track || !videoTrack) return;
-  const audioTrack = audioPub?.track?.mediaStreamTrack ?? null;
-  const stream = new MediaStream([videoTrack, ...(audioTrack ? [audioTrack] : [])]);
-
-  // Tell viewers first, so they read the unpublish below as this swap and pick
-  // up the next publication, rather than as the share ending. Sent before the
-  // unpublish because that is the order viewers must see; if it cannot be sent
-  // the swap still goes ahead and viewers see the share end, as before.
+async function sendWithCurrentQuality(share: LiveShare): Promise<void> {
+  const opts = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig, share.video);
+  const outgoing = screenOutgoing(share.video, opts);
+  if (share.codec === opts.codec && share.layers === outgoing.encodings.length) {
+    await share.media.setQuality('screen', outgoing);
+    return;
+  }
+  // Only these two are settled when a picture starts. The capture goes on.
+  share.codec = opts.codec;
+  share.layers = outgoing.encodings.length;
   try {
-    await room.localParticipant.publishData(encodeShareSignal('stream_republish'), { reliable: true });
+    await share.media.publish('screen', outgoing);
   } catch (err) {
-    console.warn('[ScreenShare] Could not announce the republish to viewers:', err);
+    console.error('[ScreenShare] Failed to publish the share again:', err);
+    if (live === share) {
+      endScreenShare(share.media);
+    }
   }
+}
 
-  _republishing = true;
-  try {
-    await room.localParticipant.unpublishTrack(videoPub.track, false);
-    if (audioPub?.track) await room.localParticipant.unpublishTrack(audioPub.track, false);
-  } finally {
-    _republishing = false;
+/** Holds the live screen share under `bps`; null lifts it. False without a share to hold. */
+export async function limitScreenShareBitrate(bps: number | null): Promise<boolean> {
+  // Without a share there is nothing to hold back, but lifting it counts for the next one.
+  if (!live && bps !== null) {
+    return false;
   }
-  _publishedScreenShareCodec = null;
-  _publishedScreenShareCodecs = null;
+  if (bps === screenShareBitrateLimit) {
+    return true;
+  }
+  screenShareBitrateLimit = bps;
+  if (live) {
+    await sendWithCurrentQuality(live);
+  }
+  return true;
+}
 
-  const ok = await publishScreenShare(room, stream, {
-    sourceId: _liveSource?.id ?? null,
-    pickerMode: _liveSource?.pickerMode ?? null,
-  });
-  if (!ok) {
-    deactivateHwOverdrive();
-    endScreenShareAudio(room);
-    disposeActiveScreenShareCapture(room);
-    useVoiceStore.setState({ isScreenSharing: false, screenShareSdr: false });
-    announceShare(room, 'stream_stop');
-    // The swap suppressed handleScreenShareUnpublished, and a video publish
-    // that never landed emits no rollback unpublish either, so nothing else
-    // will carry the stop to the clients outside the LiveKit room. Without
-    // this their channel lists keep the sharing indicator up indefinitely
-    // while the sharer's own UI says they stopped.
+export function stopScreenShare(media: CallMedia): void {
+  if (live?.media === media) {
+    endScreenShare(media);
+  }
+}
+
+/** Stop, then reopen the setup screen. */
+export function changeScreenShare(media: CallMedia): void {
+  stopScreenShare(media);
+  openScreenShareSetup();
+}
+
+/**
+ * The one end of a share, whoever ended it: the person, the stop bar of the system, a
+ * source that went away, a server that does not allow it any more, or the call itself.
+ * @param announce tells people outside the call too (channel lists, join sheets).
+ */
+export function endScreenShare(media: CallMedia, { announce = true } = {}): void {
+  const share = live;
+  if (share?.media !== media) {
+    return;
+  }
+  live = null;
+  share.heldAudio?.stop();
+  for (const source of ['screen', 'screen_audio'] as const) {
+    media.unpublish(source).catch((err: unknown) => {
+      console.error(`[ScreenShare] Failed to unpublish ${source}:`, err);
+    });
+  }
+  stopStagedCapture(share.stream);
+  if (isAndroidWebView()) {
+    stopAndroidScreenCapture();
+  }
+  const userId = useAuthStore.getState().user?.id;
+  if (userId) {
+    useVoiceStore.getState().unwatchStream(userId);
+  }
+  useVoiceStore.setState({ isScreenSharing: false, screenShareSdr: false, screenShareAudio: null });
+  if (announce) {
     broadcastVoiceStatus();
   }
 }
 
 // ---------------------------------------------------------------------------
-// Live system audio — the System Audio toggle while a share is running
+// Live system audio: the System Audio toggle while a share is running
 //
-// The toggle used to be read only when the capture was taken, so changing it
-// mid-stream did nothing. `syncScreenShareAudio` makes the publication follow
-// it, driven by the screenShareConfig effect in useLiveKit, without touching
-// the video publication:
-//
-//   off: the ScreenShareAudio publication is withdrawn. On the desktop app,
-//        which can capture loopback audio again without a prompt, the track is
-//        stopped, so nothing stays captured. Where it cannot (browsers, portal
-//        and prompted pickers) the track is set aside: still captured, sent
+//   off: the audio is withdrawn. On the desktop app, which can capture
+//        loopback audio again without a prompt, the track is stopped, so
+//        nothing stays captured. Where it cannot (browsers, portal and
+//        prompted pickers) the track is set aside: still captured, sent
 //        nowhere, so turning it back on does not need a new capture.
-//   on:  a set-aside track is published again. With none, the desktop app
-//        takes a second capture of the same source for its loopback audio
-//        alone (preselected, so no picker) and drops that capture's video.
+//   on:  a set-aside track is sent again. With none, the desktop app takes a
+//        second capture of the same source for its loopback audio alone
+//        (preselected, so no picker) and drops that capture's video.
 //        Elsewhere the state is `unavailable` and the switch says so.
-//
-// The audio's lifetime is the share's: every end of a share, including the
-// video ending by itself, unpublishes and stops every screen-share audio track
-// (`endScreenShareAudio`).
 // ---------------------------------------------------------------------------
-
-type ScreenSharePickerMode = 'app' | 'system';
-
-interface LiveSource {
-  id: string;
-  pickerMode: ScreenSharePickerMode | null;
-}
-
-/** Desktop source of the live share, when the app listed it. */
-let _liveSource: LiveSource | null = null;
-/** Audio captured for the live share, withdrawn by the toggle, kept only where it cannot be captured again. */
-let _heldAudio: MediaStreamTrack | null = null;
-/** Bumped when a share ends, so a capture that lands afterwards is dropped. */
-let _audioGeneration = 0;
 
 /** A loopback capture that has not answered by then is given up on. */
 export const SCREEN_SHARE_AUDIO_CAPTURE_TIMEOUT_MS = 10_000;
@@ -860,65 +617,81 @@ export function canAddScreenShareAudioLater(
     && typeof getElectronAPI()?.preselectScreenSource === 'function';
 }
 
-/** The live share's source, when audio can be added to it. */
-function acquirableSourceId(): string | null {
-  if (!_liveSource) return null;
-  return canAddScreenShareAudioLater(_liveSource.id, _liveSource.pickerMode) ? _liveSource.id : null;
+/** The share's source, when audio can be added to it. */
+function acquirableSourceId({ source }: LiveShare): string | null {
+  return source && canAddScreenShareAudioLater(source.id, source.pickerMode) ? source.id : null;
 }
 
-/** The state of a share whose audio is not on the publication. */
-function idleScreenShareAudioState(): ScreenShareAudioState {
-  if (liveOrNull(_heldAudio)) return 'held';
-  return acquirableSourceId() !== null ? 'acquirable' : 'unavailable';
+/** The state of a share whose audio is not sent. */
+function idleScreenShareAudioState(share: LiveShare): ScreenShareAudioState {
+  if (liveOrNull(share.heldAudio)) {
+    return 'held';
+  }
+  return acquirableSourceId(share) !== null ? 'acquirable' : 'unavailable';
 }
 
 /**
  * Audio the toggle withdrew: stopped where it can be captured again silently,
  * kept (captured, sent nowhere) only where it cannot.
  */
-function setAsideScreenShareAudio(track: MediaStreamTrack): void {
-  if (acquirableSourceId() !== null) {
+function setAsideScreenShareAudio(share: LiveShare, track: MediaStreamTrack): void {
+  if (live !== share || acquirableSourceId(share) !== null) {
     track.stop();
     return;
   }
-  if (_heldAudio && _heldAudio !== track) _heldAudio.stop();
-  _heldAudio = track;
+  if (share.heldAudio && share.heldAudio !== track) {
+    share.heldAudio.stop();
+  }
+  share.heldAudio = track;
 }
 
-function setScreenShareAudioState(state: ScreenShareAudioState): void {
-  useVoiceStore.setState({ screenShareAudio: state });
+function setScreenShareAudioState(share: LiveShare, state: ScreenShareAudioState): void {
+  if (live === share) {
+    useVoiceStore.setState({ screenShareAudio: state });
+  }
 }
 
-/**
- * End of a share: unpublish and stop the screen-share audio, whatever
- * captured it, stop what was set aside, and forget the source. The state is
- * cleared first so the unpublish this causes reads as part of the stop.
- */
-function endScreenShareAudio(room: Room): void {
-  _audioGeneration++;
-  _heldAudio?.stop();
-  _heldAudio = null;
-  _liveSource = null;
-  useVoiceStore.setState({ screenShareAudio: null });
-  const pub = room.localParticipant.getTrackPublication(Track.Source.ScreenShareAudio);
-  if (!pub?.track) return;
-  // Stopped here as well as by the unpublish, so the audio ends even if the
-  // unpublish fails.
-  pub.track.mediaStreamTrack?.stop();
-  room.localParticipant.unpublishTrack(pub.track, true).catch((err: unknown) => {
-    console.error('[ScreenShare] Failed to unpublish the screen-share audio:', err);
+/** Sends the audio that was captured with the picture, if the toggle still wants it. */
+async function startScreenShareAudio(share: LiveShare): Promise<void> {
+  const captured = share.stream.getAudioTracks().find((track) => track.readyState === 'live');
+  if (!captured) {
+    setScreenShareAudioState(share, idleScreenShareAudioState(share));
+    return;
+  }
+  if (useVoiceStore.getState().screenShareConfig.shareAudio) {
+    await sendScreenShareAudio(share, captured);
+    return;
+  }
+  setAsideScreenShareAudio(share, captured);
+  setScreenShareAudioState(share, idleScreenShareAudioState(share));
+}
+
+async function sendScreenShareAudio(share: LiveShare, track: MediaStreamTrack): Promise<void> {
+  try {
+    await share.media.publish('screen_audio', screenAudioOutgoing(track));
+  } catch (err) {
+    setAsideScreenShareAudio(share, track);
+    failScreenShareAudio(share, err);
+    return;
+  }
+  if (live !== share) {
+    track.stop();
+    return;
+  }
+  track.addEventListener('ended', () => {
+    if (live === share && share.media.sending('screen_audio') === track) {
+      void share.media.unpublish('screen_audio');
+      screenShareAudioEnded(share.media);
+    }
   });
+  setScreenShareAudioState(share, 'published');
 }
 
-async function publishScreenShareAudioTrack(room: Room, track: MediaStreamTrack): Promise<void> {
-  const opts = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig);
-  await room.localParticipant.publishTrack(track, {
-    source: Track.Source.ScreenShareAudio,
-    audioPreset: opts.publish.audioPreset,
-    dtx: opts.publish.dtx,
-    red: opts.publish.red,
-    forceStereo: opts.publish.forceStereo,
-  });
+/** The audio stopped without the toggle: the switch must not read on while nothing is sent. */
+export function screenShareAudioEnded(media: CallMedia): void {
+  if (live?.media === media) {
+    setScreenShareAudioState(live, idleScreenShareAudioState(live));
+  }
 }
 
 /**
@@ -974,62 +747,54 @@ async function acquireScreenShareAudio(sourceId: string): Promise<MediaStreamTra
 }
 
 /** Adding audio failed: the toggle goes back to what is actually sent, and says why. */
-function failScreenShareAudio(err: unknown): void {
+function failScreenShareAudio(share: LiveShare, err: unknown): void {
+  if (live !== share) {
+    return;
+  }
   console.warn('[ScreenShare] Could not add system audio to the live share:', err);
   useVoiceStore.getState().setScreenShareConfig({ shareAudio: false });
-  setScreenShareAudioState(idleScreenShareAudioState());
+  setScreenShareAudioState(share, idleScreenShareAudioState(share));
   useUIStore.getState().addToast(i18n.t('voice:streamSettings.systemAudioAddFailed'), 'warning', 8000);
 }
 
 /**
- * Make the live share's audio publication match the System Audio toggle.
- * Idempotent; callers serialize it with the other live-config updates.
+ * Make the live share's audio match the System Audio toggle. Idempotent;
+ * callers serialize it with the other live-config updates.
  */
-export async function syncScreenShareAudio(room: Room): Promise<void> {
-  if (!useVoiceStore.getState().isScreenSharing) return;
-  const wanted = useVoiceStore.getState().screenShareConfig.shareAudio;
-  const pub = room.localParticipant.getTrackPublication(Track.Source.ScreenShareAudio);
+export async function syncScreenShareAudio(media: CallMedia): Promise<void> {
+  const share = live;
+  if (share?.media !== media) {
+    return;
+  }
+  const wantsAudio = () => useVoiceStore.getState().screenShareConfig.shareAudio;
+  const sent = media.sending('screen_audio');
 
-  if (pub?.track) {
-    if (wanted) {
-      setScreenShareAudioState('published');
-      return;
+  if (sent) {
+    if (!wantsAudio()) {
+      await media.unpublish('screen_audio', { keepTrack: true });
+      setAsideScreenShareAudio(share, sent);
+      setScreenShareAudioState(share, idleScreenShareAudioState(share));
     }
-    const mediaTrack = pub.track.mediaStreamTrack;
-    const canCaptureAgain = acquirableSourceId() !== null;
-    await room.localParticipant.unpublishTrack(pub.track, canCaptureAgain);
-    const kept = canCaptureAgain ? null : liveOrNull(mediaTrack);
-    if (kept) setAsideScreenShareAudio(kept);
-    setScreenShareAudioState(idleScreenShareAudioState());
+    return;
+  }
+  if (!wantsAudio()) {
+    setScreenShareAudioState(share, idleScreenShareAudioState(share));
     return;
   }
 
-  if (!wanted) {
-    setScreenShareAudioState(idleScreenShareAudioState());
-    return;
-  }
-
-  const held = liveOrNull(_heldAudio);
+  const held = liveOrNull(share.heldAudio);
   if (held) {
-    _heldAudio = null;
-    try {
-      await publishScreenShareAudioTrack(room, held);
-      setScreenShareAudioState('published');
-    } catch (err) {
-      setAsideScreenShareAudio(held);
-      failScreenShareAudio(err);
-    }
+    share.heldAudio = null;
+    await sendScreenShareAudio(share, held);
     return;
   }
 
-  const sourceId = acquirableSourceId();
+  const sourceId = acquirableSourceId(share);
   if (sourceId === null) {
-    setScreenShareAudioState('unavailable');
+    setScreenShareAudioState(share, 'unavailable');
     return;
   }
-
-  const generation = _audioGeneration;
-  setScreenShareAudioState('acquiring');
+  setScreenShareAudioState(share, 'acquiring');
   let track: MediaStreamTrack;
   try {
     // Bounded: this runs on the queue every live-settings change waits on.
@@ -1039,376 +804,55 @@ export async function syncScreenShareAudio(room: Room): Promise<void> {
       (late) => late.stop(),
     );
   } catch (err) {
-    if (generation === _audioGeneration) failScreenShareAudio(err);
+    failScreenShareAudio(share, err);
     return;
   }
-  // The share ended while the capture was taken: nothing may keep it.
-  if (generation !== _audioGeneration || !useVoiceStore.getState().isScreenSharing) {
-    track.stop();
+  // The share ended, or audio was turned off again, while the capture was taken.
+  if (live !== share || !wantsAudio()) {
+    setAsideScreenShareAudio(share, track);
+    setScreenShareAudioState(share, idleScreenShareAudioState(share));
     return;
   }
-  // Turned off again meanwhile: not sent, and on the desktop app not kept.
-  if (!useVoiceStore.getState().screenShareConfig.shareAudio) {
-    setAsideScreenShareAudio(track);
-    setScreenShareAudioState(idleScreenShareAudioState());
-    return;
-  }
-  try {
-    await publishScreenShareAudioTrack(room, track);
-    setScreenShareAudioState('published');
-  } catch (err) {
-    track.stop();
-    failScreenShareAudio(err);
-  }
-}
-
-/**
- * `LocalTrackUnpublished` for ScreenShareAudio. The paths in this module set
- * the state themselves; this catches the ones that do not go through them,
- * such as livekit-client unpublishing an audio track whose source ended, so
- * the switch never reads on while nothing is sent.
- */
-export function handleScreenShareAudioUnpublished(room: Room): void {
-  if (_republishing || _stopping) return;
-  const { isScreenSharing, screenShareAudio } = useVoiceStore.getState();
-  if (!isScreenSharing || screenShareAudio !== 'published') return;
-  if (isReconnecting(room)) {
-    // Part of a full reconnect's republish: settled once the room is back.
-    _reconnectingRoom = room;
-    return;
-  }
-  setScreenShareAudioState(idleScreenShareAudioState());
+  await sendScreenShareAudio(share, track);
 }
 
 // ---------------------------------------------------------------------------
-// Shared screen-share sender scheduling
+// Encoder check: Chromium names the encoder some seconds after the start
 // ---------------------------------------------------------------------------
 
-const OVERDRIVE_ATTEMPT_OFFSETS_MS = [0, 250, 750, 2000, 5000] as const;
-
-/**
- * Apply the current screen-share capture settings once and sender parameters
- * as soon as a negotiated encoding is available. The final pass deliberately
- * remains at five seconds to reassert the ceiling after Chromium's bandwidth
- * estimate converges. Reconnect and track-restart paths use the same scheduler
- * because they can replace the sender and briefly expose placeholder encodings.
- */
-export function scheduleScreenShareOverdrive(room: Room): void {
-  const startedAt = Date.now();
-  let attemptIndex = 0;
-  let captureConfigured = false;
-
-  const apply = async (): Promise<void> => {
-    if (!useVoiceStore.getState().isScreenSharing) return;
-    const freshOpts = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig, room);
-    if (!freshOpts.canPublish) return;
-
-    const screenPub = room.localParticipant.getTrackPublications()
-      .find(p => p.source === Track.Source.ScreenShare);
-    if (screenPub?.track?.mediaStreamTrack) {
-      const mediaTrack = screenPub.track.mediaStreamTrack;
-      if (!captureConfigured) {
-        captureConfigured = true;
-        try {
-          // The phone captures at its own shape; constraints would crop it.
-          if (isAndroidWebView() || await configureSdrScreenCapture(mediaTrack, freshOpts.capture)) {
-            mediaTrack.contentHint = freshOpts.contentHint;
-          } else if (freshOpts.capture.width > 0 && freshOpts.capture.height > 0) {
-            // Standard mode: apply resolution + frameRate together
-            await mediaTrack.applyConstraints({
-              width: { ideal: freshOpts.capture.width },
-              height: { ideal: freshOpts.capture.height },
-              frameRate: { ideal: freshOpts.capture.frameRate, min: 15 },
-            });
-          } else {
-            // Native mode: apply frameRate only — never pass 0 to width/height
-            await mediaTrack.applyConstraints({
-              frameRate: { ideal: freshOpts.capture.frameRate, min: 15 },
-            });
-          }
-          mediaTrack.contentHint = freshOpts.contentHint;
-        } catch (err) {
-          // Capture constraints and sender parameters are independent. A browser
-          // rejecting one constraint must not cancel the bounded sender retry.
-          console.warn('[ScreenShare] Failed to apply capture constraints:', err);
-        }
-      }
-
-      // Native dimensions can settle after negotiation/restart, so recompute
-      // their ceiling on each bounded sender attempt without reapplying capture
-      // constraints or restarting the source track.
-      resolveNativeOverdrive(mediaTrack, useVoiceStore.getState().screenShareConfig, freshOpts);
-    }
-    const applied = await applyOverdrive(room, Track.Source.ScreenShare, freshOpts.overdrive);
-    if (!useVoiceStore.getState().isScreenSharing) return;
-
-    const lastIndex = OVERDRIVE_ATTEMPT_OFFSETS_MS.length - 1;
-    if (attemptIndex >= lastIndex) return;
-
-    // Once a real sender encoding accepts the values, skip intermediate
-    // retries but keep the 5-second pass that reasserts the ceiling after
-    // Chromium's screen-share bandwidth estimate has converged.
-    attemptIndex = applied ? lastIndex : attemptIndex + 1;
-    const targetOffset = OVERDRIVE_ATTEMPT_OFFSETS_MS[attemptIndex]!;
-    const delay = Math.max(0, targetOffset - (Date.now() - startedAt));
-    setTimeout(() => { void apply(); }, delay);
-  };
-  void apply();
-}
-
-// ---------------------------------------------------------------------------
-// Negotiated codec and encoder detection — checks stats after stream starts
-// ---------------------------------------------------------------------------
-
-interface EncoderStatsEntry extends RTCStats {
-  kind?: string;
-  mediaType?: string;
-  codecId?: string;
-  mimeType?: string;
-  bytesSent?: number;
-  active?: boolean;
-  encoderImplementation?: string;
-}
-
-function normalizeVideoCodec(value: string | undefined): PublishedScreenShareCodec | null {
-  const normalized = value?.toLowerCase();
-  if (normalized?.includes('vp9')) return 'vp9';
-  if (normalized?.includes('h264')) return 'h264';
-  if (normalized?.includes('h265')) return 'h265';
-  if (normalized?.includes('vp8')) return 'vp8';
-  if (normalized?.includes('av1')) return 'av1';
-  return null;
-}
+const ENCODER_CHECKS_MS = [1_000, 4_000, 8_000] as const;
 
 /** Only the full layer is worth a warning; the light copy in software costs little. */
 export function isSoftwareH264(encoderImpl: string | null): boolean {
   return encoderImpl !== null && /openh264/i.test(fullLayerImplementation(encoderImpl));
 }
 
-async function inspectPublishedEncoder(
-  room: Room,
-  requestedCodec: VideoCodec,
-  expectedTrackId: string,
-  generation: number,
-): Promise<boolean> {
-  if (generation !== _encoderInspectionGeneration || !useVoiceStore.getState().isScreenSharing) return true;
-
-  const pc = getPublisherPC(room);
-  if (!pc) return false;
-  const screenPub = room.localParticipant.getTrackPublications()
-    .find(p => p.source === Track.Source.ScreenShare);
-  if (!screenPub?.track) return false;
-  const mediaTrack = getMediaStreamTrack(screenPub.track);
-  if (!mediaTrack || mediaTrack.id !== expectedTrackId) return true;
-  const trackIds = new Set(getPublishedMediaStreamTracks(screenPub.track).map((track) => track.id));
-  const senders = pc.getSenders().filter((sender) => sender.track && trackIds.has(sender.track.id));
-  const outbound: Array<{ codec: PublishedScreenShareCodec; bytesSent: number; encoderImpl: string | null }> = [];
-  for (const sender of senders) {
-    if (!isRtpSenderActive(sender)) continue;
-    const stats = await sender.getStats();
-    const codecById = new Map<string, string>();
-    stats.forEach((report) => {
-      const entry = report as EncoderStatsEntry;
-      if (entry.type === 'codec' && entry.mimeType) codecById.set(entry.id, entry.mimeType);
-    });
-    stats.forEach((report) => {
-      const entry = report as EncoderStatsEntry;
-      if (entry.type !== 'outbound-rtp' || (entry.kind !== 'video' && entry.mediaType !== 'video')) return;
-      if (entry.active === false) return;
-      const codec = normalizeVideoCodec(entry.mimeType ?? (entry.codecId ? codecById.get(entry.codecId) : undefined));
-      if (!codec) return;
-      outbound.push({
-        codec,
-        bytesSent: entry.bytesSent ?? 0,
-        encoderImpl: entry.encoderImplementation ?? null,
-      });
-    });
-  }
-  if (generation !== _encoderInspectionGeneration || !useVoiceStore.getState().isScreenSharing) return true;
-  if (outbound.length === 0) return false;
-
-  const sending = outbound.filter((entry) => entry.bytesSent > 0);
-  // Prefer a confirmed active primary, otherwise the active fallback. Paused
-  // primary senders can retain old cumulative byte counters after regression.
-  const selected = sending.find((entry) => entry.codec === requestedCodec)
-    ?? (sending.length > 0
-      ? sending.reduce((best, entry) => entry.bytesSent > best.bytesSent ? entry : best)
-      : outbound.find((entry) => entry.codec === requestedCodec) ?? outbound[0]!);
-  _publishedScreenShareCodec = selected.codec;
-
-  if (selected.codec === 'h264' && isSoftwareH264(selected.encoderImpl)) {
-    useUIStore.getState().addToast(
-      i18n.t('voice:streamSettings.softwareH264Fallback'),
-      'warning',
-      8000,
-    );
-    return true;
-  }
-
-  // Chromium may expose the codec before its implementation. Retry briefly
-  // for HEVC and H264 (including an HEVC regression), without inventing hardware.
-  return (selected.codec !== 'h264' && selected.codec !== 'h265')
-    || selected.encoderImpl !== null;
-}
-
-const ENCODER_DETECTION_OFFSETS_MS = [0, 1000, 4000, 8000] as const;
-
-function scheduleEncoderDetection(
-  room: Room,
-  requestedCodec: VideoCodec,
-  expectedTrackId: string,
-  generation: number,
-): void {
-  const startedAt = Date.now();
-  let attemptIndex = 0;
-  const inspect = async (): Promise<void> => {
-    if (generation !== _encoderInspectionGeneration) return;
-    try {
-      if (await inspectPublishedEncoder(room, requestedCodec, expectedTrackId, generation)) return;
-    } catch {
-      // Non-critical — the connection inspector still exposes available stats.
+async function readEncoder(media: CallMedia): Promise<string | null> {
+  const sent = media.statSources().find(({ direction, source }) => direction === 'send' && source === 'screen');
+  let implementation: string | null = null;
+  (await sent?.getStats())?.forEach((report: { type: string; encoderImplementation?: string }) => {
+    if (report.type === 'outbound-rtp') {
+      implementation = report.encoderImplementation ?? implementation;
     }
-    if (generation !== _encoderInspectionGeneration) return;
-    attemptIndex += 1;
-    if (attemptIndex >= ENCODER_DETECTION_OFFSETS_MS.length) return;
-    const targetOffset = ENCODER_DETECTION_OFFSETS_MS[attemptIndex]!;
-    const delay = Math.max(0, targetOffset - (Date.now() - startedAt));
-    setTimeout(() => { void inspect(); }, delay);
-  };
-  void inspect();
+  });
+  return implementation;
 }
 
-// ---------------------------------------------------------------------------
-// Stop screen sharing
-// ---------------------------------------------------------------------------
-
-export async function stopScreenShare(room: Room): Promise<void> {
-  ++_encoderInspectionGeneration;
-  // Sent first and not awaited: a stop must not wait on the data channel.
-  // Viewers handle the message on either side of the removal.
-  announceShare(room, 'stream_stop');
-  _stopping = true;
-  try {
-    disposeActiveScreenShareCapture(room);
-    for (const source of [Track.Source.ScreenShare, Track.Source.ScreenShareAudio]) {
-      // Per publication, not per loop: a throw on the video track used to abort
-      // the loop, leaving the screen-share audio published with nothing left in
-      // the UI able to stop it — isScreenSharing is already false by then, so
-      // every stop path is closed and remote peers keep hearing the desktop.
-      try {
-        const pub = room.localParticipant.getTrackPublication(source);
-        if (pub?.track) await room.localParticipant.unpublishTrack(pub.track, true);
-      } catch (err) {
-        console.error(`[ScreenShare] Failed to unpublish ${source}:`, err);
+function warnOfSoftwareEncoder(share: LiveShare): void {
+  let hasWarned = false;
+  for (const delay of ENCODER_CHECKS_MS) {
+    setTimeout(async () => {
+      if (hasWarned || live !== share) {
+        return;
       }
-    }
-  } finally {
-    _stopping = false;
+      try {
+        if (isSoftwareH264(await readEncoder(share.media)) && !hasWarned) {
+          hasWarned = true;
+          useUIStore.getState().addToast(i18n.t('voice:streamSettings.softwareH264Fallback'), 'warning', 8000);
+        }
+      } catch {
+        // Not critical: the connection details still show what the browser says.
+      }
+    }, delay);
   }
-  deactivateHwOverdrive();
-  endScreenShareAudio(room);
-  _publishedScreenShareCodec = null;
-  _publishedScreenShareCodecs = null;
-  useVoiceStore.setState({ isScreenSharing: false, screenShareSdr: false });
-  // `voice_status` is what carries isScreenSharing to people who are not in the
-  // LiveKit room (channel lists, join sheets). Every stop path funnels through
-  // here or through handleScreenShareUnpublished, so both must broadcast.
-  broadcastVoiceStatus();
-}
-
-// ---------------------------------------------------------------------------
-// Change screen share source — stop, then reopen the setup screen
-// ---------------------------------------------------------------------------
-
-export async function changeScreenShare(room: Room): Promise<void> {
-  await stopScreenShare(room);
-  openScreenShareSetup();
-}
-
-// ---------------------------------------------------------------------------
-// OS-level "Stop sharing" handler
-// ---------------------------------------------------------------------------
-
-/**
- * The video publication went away without stopScreenShare: the OS or browser
- * stop bar, or the source itself ending (the shared window closed, a display
- * unplugged), after which livekit-client unpublishes the ended track. Takes the
- * room so the screen-share audio ends with it: audio added mid-stream comes
- * from a second capture that does not end with the video.
- *
- * Returns whether the share is over. False for a republish of the same share,
- * our codec swap or a full reconnect's; the caller keeps its per-share state.
- */
-export function handleScreenShareUnpublished(room: Room): boolean {
-  // A codec swap: the same share, published again by republishScreenShare.
-  if (_republishing) return false;
-  // The explicit stop path unpublishes synchronously, so this handler runs from
-  // inside stopScreenShare(), which clears the same state and broadcasts once
-  // its publications are gone. Returning here keeps a single stop to a single
-  // `voice_status` fan-out instead of two.
-  if (_stopping) return true;
-  // A full reconnect republishing every track (see _reconnectingRoom).
-  if (isReconnecting(room) && useVoiceStore.getState().isScreenSharing) {
-    _reconnectingRoom = room;
-    return false;
-  }
-  endLocalShare(room);
-  return true;
-}
-
-/**
- * The room came back from a full reconnect (Connected) or gave up
- * (Disconnected). A share whose publication was withdrawn by the reconnect
- * goes on only if the reconnect published it again; otherwise it ends here,
- * with the broadcast every other end of a share makes. Audio that did not
- * come back turns the switch off. A no-op for any other room or when no
- * reconnect touched the share.
- */
-export function settleScreenShareAfterReconnect(room: Room): void {
-  if (_reconnectingRoom !== room) return;
-  _reconnectingRoom = null;
-  if (!useVoiceStore.getState().isScreenSharing) return;
-  if (!room.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.track) {
-    endLocalShare(room);
-    return;
-  }
-  const audioBack = !!room.localParticipant.getTrackPublication(Track.Source.ScreenShareAudio)?.track;
-  if (useVoiceStore.getState().screenShareAudio === 'published' && !audioBack) {
-    setScreenShareAudioState(idleScreenShareAudioState());
-  }
-  // The reconnect replaced this participant for everyone else, so viewers
-  // saw the share end. Those who were watching it watch again.
-  if (room.state === ConnectionState.Connected) announceShare(room, 'stream_resume');
-}
-
-/**
- * Tell the room's viewers about this share (`ShareSignal`). Fire and forget:
- * a viewer that misses it forgets the share when its window runs out, and a
- * room that is gone has nobody to tell.
- */
-function announceShare(room: Room, signal: ShareSignal): void {
-  if (room.state === ConnectionState.Disconnected) return;
-  const warn = (err: unknown) => console.warn('[ScreenShare] Could not send %s to viewers:', signal, err);
-  try {
-    room.localParticipant.publishData(encodeShareSignal(signal), { reliable: true }).catch(warn);
-  } catch (err) {
-    warn(err);
-  }
-}
-
-/** The share is over without stopScreenShare: the OS stop bar, a source that ended, a reconnect that lost it. */
-function endLocalShare(room: Room): void {
-  ++_encoderInspectionGeneration;
-  disposeActiveScreenShareCapture(room);
-  _reconnectingRoom = null;
-  announceShare(room, 'stream_stop');
-  deactivateHwOverdrive();
-  endScreenShareAudio(room);
-  _publishedScreenShareCodec = null;
-  _publishedScreenShareCodecs = null;
-  useVoiceStore.setState({ isScreenSharing: false, screenShareSdr: false });
-  // `voice_status` is what carries isScreenSharing to people who are not in the
-  // LiveKit room (channel lists, join sheets). Every stop path funnels through
-  // here or through handleScreenShareUnpublished, so both must broadcast.
-  broadcastVoiceStatus();
 }

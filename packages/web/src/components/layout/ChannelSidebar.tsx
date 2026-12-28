@@ -16,7 +16,7 @@ import { wsSend } from '../../hooks/useWebSocket';
 import { AudioManager } from '../../audio/AudioManager';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import { viewerCanActOn } from '../../utils/roleHierarchy';
-import { joinVoiceChannel, broadcastVoiceStatus, broadcastDeafenViaLiveKit } from '../../utils/voice';
+import { joinVoiceChannel, broadcastVoiceStatus } from '../../utils/voice';
 import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { VoiceJoinConfirmDialog } from '../voice/VoiceJoinConfirmDialog';
@@ -81,20 +81,14 @@ export function ChannelSidebar() {
 
   const handleMicToggle = async () => {
     if (isSpaceMuted || isSpaceDeafened || isPermissionMuted) return;
-    const wasDeafened = useVoiceStore.getState().isDeafened;
     toggleMic();
     broadcastVoiceStatus();
-    // If unmuting while deafened cleared deafen, broadcast via LiveKit data channel
-    if (wasDeafened && !useVoiceStore.getState().isDeafened) {
-      broadcastDeafenViaLiveKit();
-    }
   };
 
   const handleDeafenToggle = async () => {
     if (isSpaceDeafened) return;
     toggleDeafen();
     broadcastVoiceStatus();
-    broadcastDeafenViaLiveKit();
   };
 
   const spacePermissions = useSpaceStore((s) => s.spacePermissions);
@@ -118,7 +112,7 @@ export function ChannelSidebar() {
   const openContextMenu = useContextMenuStore((s) => s.open);
 
   // Collapse state — persisted in localStorage
-  const collapseKey = `backspace:collapsed-categories:${currentSpaceId}`;
+  const collapseKey = `veyvox:collapsed-categories:${currentSpaceId}`;
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(() => {
     try {
       const stored = localStorage.getItem(collapseKey);
@@ -188,7 +182,7 @@ export function ChannelSidebar() {
   }, [uncategorizedChannels, sortedCategories, channelsByCategory, collapsedCategories]);
 
   // MOVE_MEMBERS on the channel the user is leaving, and a user ranked below
-  // the viewer (permissions.md, "Role hierarchy"); the server checks both.
+  // the viewer (permissions.md, "Rank"); the server checks both.
   const canMoveMember = useCallback(
     (userId: string, channelId: string) => {
       if (!hasPermissionBit(channelPermissions.get(channelId), PermissionBits.MOVE_MEMBERS)) return false;
@@ -418,7 +412,7 @@ export function ChannelSidebar() {
   };
 
   const handleVoiceJoin = useCallback((channelId: string) => {
-    // Don't re-join the same channel — prevents duplicate LiveKit connections.
+    // Don't re-join the same channel — it is on its way or live.
     // A dropped session is the exception: the channel ID is kept so the user
     // can resume, so this click has to reach joinVoiceChannel to reconnect.
     if (currentVoiceChannelId === channelId

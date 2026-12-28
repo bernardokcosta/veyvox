@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TrackStatsSnapshot, VideoTrackStat } from '../hooks/useTrackStats';
 import { MAX_RECORDED_SAMPLES } from '../utils/streamDiagnostics';
 import { useStreamDiagnosticsStore } from './streamDiagnosticsStore';
+import { setCallMedia } from '../voice/currentCall';
+import { FakeCall } from '../voice/testing';
 import { useVoiceStore } from './voiceStore';
 
 const mocks = vi.hoisted(() => ({
-  room: {} as object | null,
   listeners: new Set<(snapshot: unknown) => void>(),
 }));
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
-vi.mock('../hooks/useLiveKit', () => ({ getActiveRoom: () => mocks.room }));
 vi.mock('../hooks/useTrackStats', async (importOriginal) => ({
   ...await importOriginal<typeof import('../hooks/useTrackStats')>(),
   subscribeTrackStats: (listener: (snapshot: unknown) => void) => {
@@ -40,7 +40,7 @@ const recorder = () => useStreamDiagnosticsStore.getState();
 
 beforeEach(() => {
   recorder().stop();
-  mocks.room = {};
+  setCallMedia(new FakeCall().media);
   useStreamDiagnosticsStore.setState({ recording: false, seconds: 0, result: null });
   useVoiceStore.setState({ screenShareFpsCap: null });
 });
@@ -51,7 +51,7 @@ describe('stream stats recording', () => {
     poll(snapshot(
       screen({ key: 'light', width: 960, height: 540, fps: 30 }),
       screen({ powerEfficient: true, encoderImpl: 'MediaFoundation', codecTimeMs: 4 }),
-      screen({ direction: 'recv', participantIdentity: '420042:mallory', participantName: 'mallory', fps: 55, freezeCountDelta: 1 }),
+      screen({ direction: 'recv', participantIdentity: '420042', participantName: 'mallory', fps: 55, freezeCountDelta: 1 }),
     ));
     useVoiceStore.setState({ screenShareFpsCap: 30 });
     poll(snapshot(screen({ encoderImpl: 'OpenH264', fps: 30, codecTimeMs: 12, qualityLimitation: 'cpu' })));
@@ -78,7 +78,7 @@ describe('stream stats recording', () => {
     poll(snapshot(screen({})));
     poll(null);
     expect(recorder().recording).toBe(true);
-    mocks.room = null;
+    setCallMedia(null);
     poll(null);
     expect(recorder().recording).toBe(false);
     expect(mocks.listeners.size).toBe(0);

@@ -154,7 +154,7 @@ describe('SpaceSidebar space menu: Notification settings', () => {
 
   it('hides Create a Space for non-admins when spaceCreationOpen is false, keeping Join a Space, and keeps it for admins', async () => {
     vi.spyOn(api.instance, 'info').mockResolvedValue({
-      name: 'Backspace',
+      name: 'Garden',
       version: '1.0.0',
       registrationOpen: true,
       spaceCreationOpen: false,

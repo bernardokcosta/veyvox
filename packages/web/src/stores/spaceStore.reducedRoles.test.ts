@@ -16,8 +16,8 @@ import { viewerHeldPermissions } from '../utils/roleHierarchy';
 import { memberNameColor } from '../utils/memberGroups';
 
 // A server sends a role's permission bits only to members who hold
-// MANAGE_ROLES (docs/systems/permissions.md, "Who receives role and override
-// data"). Everyone else gets roles with display fields only. The client never
+// MANAGE_ROLES (docs/systems/permissions.md, "Who is told what").
+// Everyone else gets roles with display fields only. The client never
 // computes its own permissions from roles: it reads the `myPermissions` the
 // server computed for the space and for each channel. These tests feed the
 // store payloads without role bits and check that everything the member sees

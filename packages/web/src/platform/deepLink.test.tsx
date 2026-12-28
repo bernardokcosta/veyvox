@@ -19,7 +19,7 @@ describe('dual-scheme in-app routing', () => {
   it.each(['veyvox', 'backspace'] as const)('subscribes with %s bridge and cleans up both listeners', name => {
     let listener: ((url: string) => void) | undefined;
     const offDeep = vi.fn(), offInternal = vi.fn();
-    window[name] = { platform: 'win32', onDeepLink: callback => { listener = callback; return offDeep; }, onOpenInternalRoute: () => offInternal } as BackspaceElectronAPI;
+    window[name] = { platform: 'win32', onDeepLink: callback => { listener = callback; return offDeep; }, onOpenInternalRoute: () => offInternal } as VeyvoxElectronAPI;
     const hook = renderHook(() => useDeepLinkHandler());
     listener?.('veyvox://join/abc');
     expect(navigate).toHaveBeenCalledWith('/join/abc');

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { EventEmitter } from 'node:events';
 import { DBusError, Message, MessageBus, MessageType, sessionBus, Variant } from 'dbus-next';
+import { APP_ID } from './identity';
 import { PortalKeybindStatus } from './portalShortcut';
 import { getDesktopLanguage, translateDesktop, type DesktopStringKey } from './l10n';
 
@@ -54,7 +55,7 @@ export class GlobalShortcutsPortal {
       if (!process.env.FLATPAK_ID && !existsSync('/.flatpak-info')) {
         try {
           await this.call('org.freedesktop.host.portal.Registry', 'Register', 'sa{sv}',
-            ['io.github.bernardokcosta.backspacefork', {}]);
+            [APP_ID, {}]);
         } catch (error) {
           if (!(error instanceof DBusError) || ![
             'org.freedesktop.DBus.Error.UnknownMethod', 'org.freedesktop.DBus.Error.UnknownInterface',
@@ -75,7 +76,7 @@ export class GlobalShortcutsPortal {
       this.owner = owner?.body[0] as string;
       const result = await this.request('CreateSession', 'a{sv}', (token) => [{
         handle_token: new Variant('s', token),
-        session_handle_token: new Variant('s', `backspace_${randomUUID().replaceAll('-', '')}`),
+        session_handle_token: new Variant('s', `veyvox_${randomUUID().replaceAll('-', '')}`),
       }]);
       const session = result.session_handle?.value;
       if (typeof session !== 'string' || !session.startsWith(`${PATH}/session/`)) {
@@ -145,7 +146,7 @@ export class GlobalShortcutsPortal {
   }
 
   private async request(member: string, signature: string, body: (token: string) => unknown[]): Promise<Properties> {
-    const token = `backspace_${randomUUID().replaceAll('-', '')}`;
+    const token = `veyvox_${randomUUID().replaceAll('-', '')}`;
     const name = (this.bus as MessageBus & { name: string }).name;
     const path = `${PATH}/request/${name.slice(1).replaceAll('.', '_')}/${token}`;
     // Subscribe before the method call: a portal may respond before the method reply.

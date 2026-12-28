@@ -27,7 +27,7 @@ function lastSent(): Activity[] {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-  (window as unknown as { backspace: unknown }).backspace = { getGameIcon };
+  (window as unknown as { veyvox: unknown }).veyvox = { getGameIcon };
   getGameIcon.mockReset();
   getGameIcon.mockResolvedValue(null);
   useActivityStore.getState().reset();
@@ -36,7 +36,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  delete (window as unknown as { backspace: unknown }).backspace;
+  delete (window as unknown as { veyvox: unknown }).veyvox;
 });
 
 describe('manual games', () => {
@@ -220,7 +220,7 @@ describe('manual games tied to a program', () => {
   const setBindings = vi.fn(() => Promise.resolve());
   beforeEach(() => {
     setBindings.mockClear();
-    (window as unknown as { backspace: unknown }).backspace = { getGameIcon, setManualGameBindings: setBindings };
+    (window as unknown as { veyvox: unknown }).veyvox = { getGameIcon, setManualGameBindings: setBindings };
   });
 
   it('hands every tied game to the desktop and remembers them', () => {
@@ -271,15 +271,15 @@ describe('manual games tied to a program', () => {
 
   it('a desktop from before the list follows the first tied program', () => {
     const single = vi.fn(() => Promise.resolve());
-    (window as unknown as { backspace: unknown }).backspace = { getGameIcon, setManualGameBinding: single };
+    (window as unknown as { veyvox: unknown }).veyvox = { getGameIcon, setManualGameBinding: single };
     useActivityStore.getState().addManualGame('Hades', 'Hades.exe');
     expect(single).toHaveBeenLastCalledWith({ name: 'Hades', process: 'Hades.exe' });
   });
 });
 
 describe('icon renewal', () => {
-  const CACHE_KEY = 'backspace_game_icons';
-  const SEEN_KEY = 'backspace_game_icons_seen';
+  const CACHE_KEY = 'veyvox_game_icons';
+  const SEEN_KEY = 'veyvox_game_icons_seen';
   const DAY = 24 * 60 * 60 * 1000;
   const GAME: Activity = { type: 'playing', name: 'Hades' };
 
@@ -316,7 +316,7 @@ describe('renaming a manual game', () => {
   const setBindings = vi.fn(() => Promise.resolve());
   beforeEach(() => {
     setBindings.mockClear();
-    (window as unknown as { backspace: unknown }).backspace = { getGameIcon, setManualGameBindings: setBindings };
+    (window as unknown as { veyvox: unknown }).veyvox = { getGameIcon, setManualGameBindings: setBindings };
   });
 
   it('keeps the program, moves hidden and order, and hands the new name to the desktop', () => {

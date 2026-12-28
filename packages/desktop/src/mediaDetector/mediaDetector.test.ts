@@ -47,7 +47,7 @@ describe('Media Detector - Canonical Track URLs', () => {
   });
 
   it('rejects general non-music URLs', () => {
-    expect(sanitizeTrackUrl('https://github.com/TheZwiss/backspace')).toBeUndefined();
+    expect(sanitizeTrackUrl('https://github.com/bernardokcosta/veyvox')).toBeUndefined();
     expect(sanitizeTrackUrl('https://google.com')).toBeUndefined();
   });
 
@@ -473,8 +473,7 @@ describe('Media Detector - Win32 SMTC Parser', () => {
   });
 
   it('ignores media sessions from the app itself', () => {
-    expect(isOwnAppSession('io.github.bernardokcosta.backspacefork')).toBe(true);
-    expect(isOwnAppSession('Backspace Fork')).toBe(true);
+    expect(isOwnAppSession('io.github.bernardokcosta.veyvox')).toBe(true);
     expect(isOwnAppSession('Veyvox')).toBe(true);
     expect(isOwnAppSession('cloudmusic.exe')).toBe(false);
     expect(isOwnAppSession('chrome.exe')).toBe(false);
@@ -487,9 +486,9 @@ describe('Media Detector - Win32 SMTC Parser', () => {
       ok: true,
       sessions: [
         {
-          appId: 'io.github.bernardokcosta.backspacefork',
+          appId: 'io.github.bernardokcosta.veyvox',
           status: 4,
-          title: 'Backspace Fork',
+          title: 'Veyvox',
           artist: '',
           mediaType: 'music',
         },
@@ -507,9 +506,9 @@ describe('Media Detector - Win32 SMTC Parser', () => {
     const onlyOwn = parseSmtcOutput(JSON.stringify({
       ok: true,
       sessions: [{
-        appId: 'io.github.bernardokcosta.backspacefork',
+        appId: 'io.github.bernardokcosta.veyvox',
         status: 4,
-        title: 'Backspace Fork',
+        title: 'Veyvox',
         artist: '',
         mediaType: 'music',
       }],

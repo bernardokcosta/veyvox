@@ -19,12 +19,11 @@ import { ConnectionInfoPopover } from '../voice/ConnectionInfoPopover';
 import { SoundboardButton } from '../voice/SoundboardButton';
 import { GamesButton } from '../games/GamesButton';
 import { useGamePresentationStore } from '../games/gamePresentation';
-import { deriveGridTiles } from '../../hooks/useLiveKit';
+import { deriveGridTiles } from '../../utils/gridTiles';
 import { CameraSwitchIcon } from '../voice/CameraSwitchIcon';
 import { VideoOnlyToggle } from '../voice/VideoOnlyToggle';
 import { requestMicPermission } from '../../utils/voice';
 import { isAfkVoiceChannel } from '../../utils/afkMove';
-import { countWork } from '../../utils/gamePerf';
 
 /** Seven of these share one row, also on a 320 px wide phone. */
 const CONTROL = 'min-w-0 flex-1 max-w-[44px] h-11 rounded-full flex items-center justify-center transition-colors';
@@ -44,7 +43,6 @@ const CONTROL = 'min-w-0 flex-1 max-w-[44px] h-11 rounded-full flex items-center
  * "render-everything-then-let-the-user-pick" pattern.
  */
 export function MobileVoiceFullScreen() {
-  countWork('render MobileVoiceFullScreen');
   const { t } = useTranslation(['voice', 'common']);
   const isTopScreen = useUIStore((s) => s.mobileStack.at(-1)?.screen === 'voice-full');
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
@@ -276,8 +274,8 @@ export function MobileVoiceFullScreen() {
           the user denied or dismissed). The retry button is the second
           user-gesture entry-point — it calls `getUserMedia` synchronously
           inside the click handler so iOS surfaces the prompt cleanly. On
-          success the flag clears and `useLiveKit syncMic` re-fires to
-          publish the freshly acquired mic track. */}
+          success the flag clears and `useCall` sends the freshly acquired
+          microphone. */}
       {micPermissionDenied && (
         <div className="mx-2 mt-2 px-3 py-2.5 rounded-lg bg-accent-amber/10 border border-accent-amber/30 flex items-center gap-3 shrink-0">
           <svg

@@ -35,7 +35,7 @@ baixe apenas as compilações presentes nas releases publicadas.
 
 - **Chat e organização:** espaços, canais, cargos e permissões específicas; Markdown, respostas, reações, anexos, busca e indicadores de mensagens não lidas.
 - **Conversas privadas:** amigos, mensagens diretas e DMs em grupo; chamadas opcionais de voz/vídeo.
-- **Voz, vídeo e compartilhamento de tela:** integração opcional com LiveKit, controles de qualidade, volume por pessoa/transmissão, push-to-talk e supressão de ruído. A disponibilidade depende do servidor, sistema, navegador e hardware.
+- **Voz, vídeo e compartilhamento de tela:** integrados, com [mediasoup](https://mediasoup.org/); controles de qualidade, volume por pessoa/transmissão, push-to-talk e supressão de ruído. A disponibilidade depende do servidor, sistema, navegador e hardware.
 - **Minijogos e soundboard:** jogue minijogos em plugins, como Juno, nos canais de voz dos espaços e use atalhos pessoais para sons.
 - **25 idiomas de interface:** seleção automática pelo sistema ou escolha manual, incluindo português brasileiro e árabe com escrita RTL.
 - **Web, computador e celular:** cliente web responsivo, aplicativo Electron para computador, aplicativo Android e PWA instalável no celular.
@@ -55,8 +55,7 @@ O aplicativo pede o endereço da sua instância. Não é necessária uma conta c
 do Veyvox nem um servidor público padrão. Manifestos de atualização e arquivos
 `.blockmap` não são instaladores. As releases antigas mantêm seus nomes originais.
 
-Consulte o [funcionamento do desktop](docs/systems/desktop.md), os [limites de assinatura e segurança](docs/systems/desktop-security.md)
-e o [guia de compilação local do Flatpak](flatpak/README.md).
+Consulte o [funcionamento do desktop](docs/systems/desktop.md) e os [limites de assinatura e segurança](docs/systems/desktop-security.md).
 
 ## Celular
 
@@ -77,10 +76,9 @@ Veja também a [interface web responsiva](docs/systems/mobile-ui.md).
 
 ### Nova instância auto-hospedada
 
-O caminho recomendado para a primeira instalação é um host Linux com
-Docker/Compose, domínio e acesso HTTPS/rede adequados. Recomenda-se Docker Engine
-24 ou superior. O instalador oferece os modos completo, proxy reverso existente
-e túnel:
+Você precisa de uma máquina Linux (amd64 ou arm64) com Docker e de um domínio que leve
+até ela. Recomenda-se Docker Engine 24 ou superior. O instalador oferece os modos
+completo, proxy reverso existente e túnel:
 
 ```bash
 git clone https://github.com/bernardokcosta/veyvox.git
@@ -92,52 +90,50 @@ O instalador orienta a configuração, cria os segredos e inicia os serviços.
 Proteja o primeiro cadastro: **a primeira conta cadastrada torna-se administradora
 da instância**. Não existe usuário ou senha padrão.
 
-- O modo completo usa Caddy para HTTPS e precisa das portas TCP `80` e `443` acessíveis.
-- Voz/vídeo exigem configuração opcional do LiveKit e as portas de mídia `3478/UDP`, `7881/TCP` e `50000–60000/UDP`.
-- Proxies reversos precisam encaminhar WebSocket e, para voz, a sinalização do LiveKit.
-- O modo túnel não transporta a mídia WebRTC/UDP; a voz fica desativada nesse modo.
+Abra estas portas no firewall do seu provedor e encaminhe-as no roteador:
 
-Leia [implantação e configuração](docs/systems/deployment.md), [configuração de voz](docs/systems/voice.md)
-e [`.env.example`](.env.example) antes de expor uma nova instância. A porta padrão
-do aplicativo em produção é `3000`; o proxy/instalador define o acesso público.
-Chat, DMs, uploads e os demais recursos sem chamadas não exigem LiveKit.
+| Porta | Para |
+| --- | --- |
+| `80/TCP`, `443/TCP` | o cliente web, com HTTPS pelo Caddy (modo completo) |
+| `50000/UDP`, `50000/TCP` | voz, vídeo e compartilhamento de tela |
+| `7777/UDP` | jogos em tempo real |
+| `7778/UDP` | opcional: só para jogos que conectam os jogadores diretamente |
+
+Os clientes se conectam diretamente às três últimas linhas. **Essas portas não passam por
+túnel, proxy reverso nem Cloudflare**: se o seu domínio leva a um deles, defina
+`MEDIA_PUBLIC_HOST` e `GAME_PUBLIC_HOST` no `.env` com um endereço que chegue à máquina.
+Sem isso, tudo funciona, menos voz, vídeo e jogos em tempo real. Um proxy reverso seu
+precisa encaminhar o tráfego WebSocket.
+
+Tudo roda em um único contêiner, com a imagem `ghcr.io/bernardokcosta/veyvox`. Dentro
+dele o servidor escuta na porta `3000`, só para o proxy. O restante está em
+[implantação e configuração](docs/systems/deployment.md) e em [`.env.example`](.env.example).
 
 ### Atualização de uma instalação existente
 
-**Continue no diretório da instalação atual.** Não clone em outra pasta, não use
-a instalação inicial como forma de reiniciar tudo, não renomeie o projeto Compose,
-não recrie segredos e não apague o perfil/banco apenas para trocar a marca.
-
-1. Faça backup do banco, uploads e configuração privada; guarde a imagem/versão anterior para reversão.
-2. Preserve `.env`, `data/`, caminhos de montagem e a identidade do projeto Compose.
-3. No mesmo diretório, consulte e execute a ferramenta de atualização existente:
+No diretório da instância:
 
 ```bash
 ./update.sh --check
 ./update.sh
 ```
 
-Para atualizar a imagem manualmente, siga o [guia de backup e reversão](docs/systems/deployment.md).
-O serviço existente continua intencionalmente com o nome `backspace`:
+O script copia o banco, busca a versão mais nova, reinicia o servidor e volta à versão
+anterior se a nova não ficar saudável. De vez em quando, copie `data/` e `.env` para outra
+máquina: as cópias do banco não incluem os uploads.
 
-```bash
-docker compose pull backspace
-docker compose up -d backspace
-```
+**A partir da 1.18:** o mesmo comando leva a instância para o novo servidor. Contas,
+mensagens, arquivos e sessões continuam, o banco antigo é mantido sem alterações e o seu
+proxy pode continuar usando o nome `backspace`. Depois, abra as portas acima. Os detalhes, o
+que fazer se o processo parar e como voltar estão em
+[From 1.x](docs/systems/deployment.md#4-from-1x) (em inglês). Instâncias anteriores à 1.18.3
+precisam passar antes pela 1.18.7.
 
-**Não** use `--remove-orphans` nem inicie outra stack apontando para os mesmos
-dados. A imagem pública de compatibilidade continua sendo
-`ghcr.io/bernardokcosta/backspace`, com as opções `BACKSPACE_IMAGE` e
-`BACKSPACE_IMAGE_TAG` preservadas.
+**Não** clone em outra pasta, não use `--remove-orphans` e não inicie outra stack com os
+mesmos dados.
 
-As atualizações do desktop reutilizam o perfil e a identidade de instalação do
-fork comunitário. Caminhos internos `Backspace Fork`, chaves antigas de
-armazenamento, IDs do aplicativo e links `backspace://` são nomes intencionais de
-compatibilidade; links novos `veyvox://` também são aceitos. Binários antigos não
-ganham o registro do novo protocolo apenas por carregar um cliente web novo.
-No macOS, substitua o bundle existente no caminho preservado, em vez de instalar
-outro aplicativo ao lado. O perfil do Backspace oficial, que é independente
-deste fork, nunca é importado automaticamente.
+O aplicativo de desktop se atualiza sozinho, exceto no macOS, e traz por conta própria as
+configurações e a sessão das versões antigas.
 
 Consulte [compatibilidade do desktop](docs/systems/desktop.md) e [backup/restauração](docs/systems/deployment.md)
 para conhecer o comportamento completo e os limites por plataforma.
@@ -145,7 +141,8 @@ para conhecer o comportamento completo e os limites por plataforma.
 ## Desenvolvimento
 
 Use **Node.js 22.22.2+ (22.x), 24.15.0+ (24.x) ou 26+** e **pnpm 10**.
-O arquivo `.nvmrc`, Docker e o CI atual selecionam Node 24. O módulo de atalhos globais do desktop precisa das
+O arquivo `.nvmrc`, Docker e o CI selecionam Node 24. O servidor precisa do [Rust](https://rustup.rs);
+`rust-toolchain.toml` escolhe a versão. O módulo de atalhos globais do desktop precisa das
 ferramentas C++ nativas da plataforma; se a recompilação não puder ser feita,
 a instalação avisa e continua para o trabalho no servidor/web.
 
@@ -159,21 +156,22 @@ pnpm dev
 
 No PowerShell, use `Copy-Item .env.example .env` em vez de `cp`. O desenvolvimento
 executa a API/WebSocket na porta `3005` e o Vite na `5173`. Também é possível usar
-`pnpm dev:server` e `pnpm dev:web` separadamente.
+`pnpm dev:server` e `pnpm dev:web` separadamente. Voz e vídeo precisam uma vez de um compilador
+C++ e do Python: `cargo build -p veyvox-media` (Linux e macOS; no Windows, use o WSL).
 
 ```bash
-pnpm build                 # shared → server → web, nessa ordem
+pnpm build                 # o cliente web
 pnpm typecheck
 pnpm lint
 pnpm -r test
 pnpm --filter @veyvox/desktop build:ts
-pnpm --filter @veyvox/server typecheck:e2e
+cargo test --locked
 node scripts/check-i18n.mjs --strict --include-desktop
 pnpm gen-icons
 ```
 
 O monorepo TypeScript estrito usa React 19/Vite/Tailwind/Zustand na web,
-Fastify 5/Drizzle/SQLite no servidor e Electron 45 no desktop; o aplicativo
+Electron 45 no desktop e um servidor em Rust com SQLite e mediasoup; o aplicativo
 Android é um pequeno shell Java com WebView. Os pacotes usam
 `@veyvox/*`. Leia [AGENTS.md](AGENTS.md) e a
 [especificação do subsistema](docs/systems/) antes de mudar o comportamento.
@@ -213,9 +211,9 @@ O código é distribuído sob a **[GNU AGPL-3.0-only](LICENSE)**. Preserve os av
 originais de direitos autorais e licença; os componentes de terceiros mantêm
 suas próprias licenças, registradas em [NOTICE](NOTICE). Se você operar um serviço
 de rede modificado, ofereça seu código-fonte correspondente completo;
-`BACKSPACE_SOURCE_URL` deve identificar o código que está realmente em execução.
+`VEYVOX_SOURCE_URL` deve identificar o código que está realmente em execução.
 As condições comerciais separadas do upstream não concedem uma licença comercial
 para este fork independente nem direitos sobre as marcas do projeto original.
 
-Agradecemos também aos contribuidores de Fastify, React, Drizzle, LiveKit,
+Agradecemos também aos contribuidores de Fastify, React, Drizzle, mediasoup,
 Electron, Tailwind, às fontes incluídas e a todo o ecossistema de código aberto.

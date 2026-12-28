@@ -3,8 +3,7 @@ import type { Role } from '@veyvox/shared';
 import type { HierarchyStanding } from '@veyvox/shared/src/permissions';
 import { rolesInRankOrder, canReorderRoles, canMoveRole, moveRoleInRankOrder, roleMoveRequest } from './roleOrder';
 
-// The move rule for Space Settings > Roles (permissions.md, "Role hierarchy",
-// "Setting the order"): a role moves only when it and the slot it moves to are
+// The move rule for Space Settings > Roles (permissions.md, "Rank"): a role moves only when it and the slot it moves to are
 // both below the viewer's top role; the owner and instance admins move any
 // role; @everyone never moves.
 

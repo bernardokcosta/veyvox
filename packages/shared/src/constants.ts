@@ -7,7 +7,6 @@ export type Resolution = StandardResolution | 'native';
 export const ALL_RESOLUTIONS: readonly Resolution[] = [...STANDARD_RESOLUTIONS, 'native'];
 
 export const STANDARD_FRAMERATES = [30, 45, 60, 75, 90, 120] as const;
-export type Framerate = (typeof STANDARD_FRAMERATES)[number];
 
 export const WIDTH_MAP: Record<StandardResolution, number> = {
   540: 960,
@@ -48,10 +47,6 @@ export const H264_BITRATE_MATRIX_KBPS: Record<number, Record<number, number>> = 
   1440: { 30: 12500, 45: 15000, 60: 18000, 75: 20000, 90: 22500, 120: 27500 },
   2160: { 30: 25000, 45: 30000, 60: 35000, 75: 40000, 90: 47500, 120: 56000 },
 };
-
-// ─── Channel Constants ───────────────────────────────────────────────────────
-
-export const CHANNEL_NAME_MIN_LENGTH = 1;
 export const CHANNEL_NAME_MAX_LENGTH = 100;
 
 /**
@@ -94,21 +89,12 @@ export function normalizeChannelTopic(topic: string): string | null {
   const normalized = topic.replace(/\r\n?/g, '\n').trim();
   return normalized.length > 0 ? normalized : null;
 }
-
-export const CATEGORY_NAME_MIN_LENGTH = 1;
 export const CATEGORY_NAME_MAX_LENGTH = 100;
 
 /** The form a category name is stored in: trimmed, case and spacing kept. */
 export function normalizeCategoryName(name: string): string {
   return name.trim();
 }
-
-// ─── Group DM Constants ──────────────────────────────────────────────────────
-
-export const GROUP_DM_NAME_MAX_LENGTH = 50;
-export const GROUP_DM_NAME_MIN_LENGTH = 1;
-export const GROUP_DM_ICON_MAX_BYTES = 8 * 1024 * 1024; // 8 MB
-export const GROUP_DM_ICON_MIME_PREFIX = 'image/';
 
 export const MAX_BOTS_PER_USER = 10;
 
@@ -132,11 +118,6 @@ export function isWebhookAuthorId(userId: string): boolean {
 export const MAX_BOT_TOKENS_PER_BOT = 5;
 /** Longest owner label of a bot token. */
 export const BOT_TOKEN_NAME_MAX_LENGTH = 32;
-/**
- * WebSocket close code for a bot socket refused because another socket with the
- * same credential is open: a bot runs as one process for all of its channels.
- */
-export const BOT_TOKEN_IN_USE_CLOSE_CODE = 4409;
 export const BOT_NAME_MIN_LENGTH = 3;
 export const BOT_NAME_MAX_LENGTH = 32;
 /**
@@ -151,8 +132,6 @@ export const DEFAULT_AFK_TIMEOUT_SECONDS = 300;
  * `ActivityType`: `streaming` needs a live URL, which a stored status has not.
  */
 export const BOT_ACTIVITY_TYPES = ['custom', 'playing', 'listening', 'watching'] as const;
-/** Longest value of a string option of a slash command, and the largest `maxLength` a bot may set. */
-export const COMMAND_STRING_OPTION_MAX = 2000;
 
 // ─── Account Constants ───────────────────────────────────────────────────────
 
@@ -232,40 +211,4 @@ export function normalizeOwnerTitle(value: unknown): string | null | undefined {
   const trimmed = value.trim();
   if (trimmed.length === 0 || trimmed.length > MAX_OWNER_TITLE_LENGTH) return undefined;
   return isVisibleSingleLine(trimmed) ? trimmed : undefined;
-}
-
-const OWNER_COLOR = /^#[0-9a-fA-F]{6}$/;
-const OWNER_DISPLAY_FLAGS = ['hoisted', 'colorOverridesRoles', 'crown', 'mentionable'] as const;
-
-/**
- * The owner display change a `PATCH /api/spaces/:id` body's `ownerDisplay`
- * asks for (`OwnerDisplay` in types.ts), or `undefined` when it is not one:
- * an object with at least one known field, each flag a boolean and `color` a
- * `#rrggbb` string (stored lowercase) or null for the default. Unknown fields
- * are refused rather than ignored, so a typo never reads as a saved setting.
- */
-export function normalizeOwnerDisplayPatch(value: unknown): Partial<{
-  hoisted: boolean;
-  color: string | null;
-  colorOverridesRoles: boolean;
-  crown: boolean;
-  mentionable: boolean;
-}> | undefined {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
-  const entries = Object.entries(value as Record<string, unknown>);
-  if (entries.length === 0) return undefined;
-  const patch: ReturnType<typeof normalizeOwnerDisplayPatch> & object = {};
-  for (const [key, field] of entries) {
-    if (key === 'color') {
-      if (field === null) patch.color = null;
-      else if (typeof field === 'string' && OWNER_COLOR.test(field)) patch.color = field.toLowerCase();
-      else return undefined;
-    } else if ((OWNER_DISPLAY_FLAGS as readonly string[]).includes(key)) {
-      if (typeof field !== 'boolean') return undefined;
-      patch[key as (typeof OWNER_DISPLAY_FLAGS)[number]] = field;
-    } else {
-      return undefined;
-    }
-  }
-  return patch;
 }

@@ -1,36 +1,17 @@
-import { Track, type LocalVideoTrack, type Room, type VideoCaptureOptions } from 'livekit-client';
 import type { InstanceStreamingLimits } from '@veyvox/shared';
 import { WIDTH_MAP, type StandardResolution } from '@veyvox/shared/src/constants';
 import { getStreamingLimits, resolveCameraLimits } from '../stores/settingsStore';
 import { useVoiceStore, type CameraConfig } from '../stores/voiceStore';
+import type { CallMedia, Outgoing } from '../voice/callMedia';
+import { cameraEncodings, type PictureQuality } from '../voice/encodings';
 import { resolveCameraSource, usesCameraFacing, withCameraRetry } from './cameraSource';
-import { applyOverdrive, type OverdriveOptions } from './screenShare';
-import { consumeIntentionalCameraOff, markIntentionalCameraOff } from './voiceActions';
 
 export interface CameraBuildResult {
   capture: { width: number; height: number; frameRate: number };
-  publish: {
-    videoCodec: 'h264' | 'vp8';
-    videoEncoding: { maxBitrate: number; maxFramerate: number };
-    simulcast: true;
-  };
-  overdrive: OverdriveOptions;
+  quality: PictureQuality;
 }
 
 export { resolveCameraLimits };
-
-/**
- * H.264 everywhere but on Android, whose WebView and Chrome have no software
- * encoder for it: the camera would depend on the phone's own encoder accepting
- * every simulcast size, and an Android 10 WebView has none to offer at all.
- * VP8 is encoded in software and every client decodes it.
- */
-export function resolveCameraCodec(): 'h264' | 'vp8' {
-  if (typeof navigator !== 'undefined' && navigator.userAgent.includes('Android')) return 'vp8';
-  if (typeof RTCRtpSender === 'undefined') return 'h264';
-  const codecs = RTCRtpSender.getCapabilities?.('video')?.codecs;
-  return !codecs || codecs.some(({ mimeType }) => mimeType.toLowerCase() === 'video/h264') ? 'h264' : 'vp8';
-}
 
 function nearest(values: readonly number[], target: number): number {
   return values.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
@@ -75,113 +56,154 @@ export function buildCameraOptions(
 ): CameraBuildResult {
   const camera = resolveCameraLimits(limits);
   const config = effectiveCameraConfig(saved, limits);
-  const width = WIDTH_MAP[config.height as StandardResolution] ?? 1280;
-  const bitrateBps = (config.customBitrateKbps ?? camera.defaultBitrateKbps) * 1000;
-
   return {
-    capture: { width, height: config.height, frameRate: config.fps },
-    publish: {
-      videoCodec: resolveCameraCodec(),
-      videoEncoding: { maxBitrate: bitrateBps, maxFramerate: config.fps },
-      simulcast: true,
+    capture: {
+      width: WIDTH_MAP[config.height as StandardResolution] ?? 1280,
+      height: config.height,
+      frameRate: config.fps,
     },
-    overdrive: {
-      maxBitrate: bitrateBps,
+    quality: {
+      maxBitrate: (config.customBitrateKbps ?? camera.defaultBitrateKbps) * 1000,
       maxFramerate: config.fps,
-      degradationPreference: 'maintain-framerate',
     },
   };
 }
 
 /** The capture a phone falls back to when the wanted one does not open. */
 const MODEST_CAPTURE = { width: 640, height: 480, frameRate: 30 };
+/** A face is there at once, instead of after the estimate has grown from nothing. */
+const START_KBPS = 1000;
 
-async function cameraCapture(options: CameraBuildResult, modest: boolean): Promise<VideoCaptureOptions> {
-  const source = await resolveCameraSource();
-  const resolution = modest ? MODEST_CAPTURE : options.capture;
+function captureSize({ width, height, frameRate }: CameraBuildResult['capture']): MediaTrackConstraints {
+  return { width: { ideal: width }, height: { ideal: height }, frameRate: { ideal: frameRate } };
+}
+
+/** What each live camera was asked for. Asking again for the same only makes it blink, or worse. */
+const askedFor = new WeakMap<MediaStreamTrack, string>();
+
+async function openCamera(modest: boolean): Promise<MediaStreamTrack> {
+  const { deviceId, facingMode } = await resolveCameraSource();
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      ...captureSize(modest ? MODEST_CAPTURE : buildCameraOptions().capture),
+      ...(facingMode && { facingMode }),
+      ...(deviceId && !modest && { deviceId: typeof deviceId === 'string' ? { exact: deviceId } : deviceId }),
+    },
+  });
+  const track = stream.getVideoTracks()[0];
+  if (!track) {
+    throw new DOMException('The capture has no picture', 'NotFoundError');
+  }
+  track.contentHint = 'motion';
+  if (!modest) {
+    askedFor.set(track, JSON.stringify(buildCameraOptions().capture));
+  }
+  return track;
+}
+
+/** Movement matters more than detail in a face: fewer pixels rather than fewer frames. */
+const DEGRADATION: RTCDegradationPreference = 'maintain-framerate';
+
+function cameraOutgoing(track: MediaStreamTrack): Outgoing {
   return {
-    resolution,
-    frameRate: resolution.frameRate,
-    ...(modest ? { facingMode: source.facingMode } : source),
+    track,
+    ...cameraEncodings(track.getSettings(), buildCameraOptions().quality),
+    codec: 'vp8',
+    codecOptions: { videoGoogleStartBitrate: START_KBPS },
+    degradationPreference: DEGRADATION,
   };
 }
 
-/** Open the chosen camera and publish it. Rejects with the camera's own error. */
-export async function publishCamera(room: Room, options: CameraBuildResult = buildCameraOptions()): Promise<void> {
-  // A phone starts from a new publication. LiveKit would otherwise unmute the
-  // previous one, which opens the lens and keeps the codec it had back then.
-  const previous = room.localParticipant.getTrackPublication(Track.Source.Camera)?.track;
-  if (usesCameraFacing() && previous) await room.localParticipant.unpublishTrack(previous);
-  // Left over from the last camera-off, it would hide the end of this capture.
-  consumeIntentionalCameraOff();
-  await withCameraRetry(async (modest) => {
-    await room.localParticipant.setCameraEnabled(true, await cameraCapture(options, modest), options.publish);
-  });
+/** How many sizes the live camera is sent in: the one thing that is settled when it starts. */
+let sentSizes = 0;
+
+async function send(media: CallMedia, track: MediaStreamTrack): Promise<void> {
+  const outgoing = cameraOutgoing(track);
+  sentSizes = outgoing.sizes.length;
+  await media.publish('camera', outgoing);
+}
+
+/** Open the chosen camera and send it. Rejects with the camera's own error. */
+export async function publishCamera(media: CallMedia): Promise<MediaStreamTrack> {
+  const track = await withCameraRetry(openCamera);
+  try {
+    await send(media, track);
+  } catch (error) {
+    track.stop();
+    throw error;
+  }
+  return track;
 }
 
 /**
- * Move a live camera to the chosen side in place, so the others keep the same
- * track. LiveKit closes the open lens first: phones rarely open two at once.
+ * Move a live camera to the chosen device or side, so the others keep the same
+ * picture. Phones and some webcams do not open a second lens while one is open:
+ * then the open one is closed first. Rejects when the chosen one does not open;
+ * the track that is sent may have ended by then.
  */
-export async function restartCamera(room: Room): Promise<void> {
-  const track = room.localParticipant.getTrackPublication(Track.Source.Camera)?.track as LocalVideoTrack | undefined;
-  if (!track) return;
-  const options = buildCameraOptions();
-  await withCameraRetry(async (modest) => track.restartTrack(await cameraCapture(options, modest)));
+export async function switchCamera(media: CallMedia): Promise<MediaStreamTrack> {
+  const before = media.sending('camera');
+  let track: MediaStreamTrack;
+  if (usesCameraFacing()) {
+    before?.stop();
+    track = await withCameraRetry(openCamera);
+  } else {
+    try {
+      track = await openCamera(false);
+    } catch (error) {
+      console.warn('[Camera] Could not open the other camera beside this one; closing this one first', error);
+      before?.stop();
+      track = await openCamera(false);
+    }
+  }
+  if (media.sending('camera') !== before) {
+    // Turned off meanwhile.
+    track.stop();
+    return track;
+  }
+  if (cameraOutgoing(track).sizes.length === sentSizes) {
+    await media.replaceTrack('camera', track);
+    await media.setQuality('camera', cameraOutgoing(track));
+  } else {
+    await send(media, track);
+  }
+  return track;
 }
 
-async function republishCamera(room: Room, options: CameraBuildResult): Promise<void> {
-  markIntentionalCameraOff();
-  await room.localParticipant.setCameraEnabled(false);
-  // The user may have turned the camera off while the new constraints were
-  // being negotiated: re-enabling here would light it back up behind their
-  // back. The quality effect only runs while isCameraOn, so a stale call is
-  // simply dropped.
-  if (!useVoiceStore.getState().isCameraOn) return;
-  await publishCamera(room, options);
-}
-
-let cameraQualityGeneration = 0;
 let cameraQualityQueue: Promise<void> = Promise.resolve();
 
-async function applyCameraQuality(room: Room): Promise<void> {
-  const generation = ++cameraQualityGeneration;
-  const options = buildCameraOptions(getStreamingLimits());
-
-  const publication = room.localParticipant
-    .getTrackPublications()
-    .find((p) => p.source === Track.Source.Camera);
-  const mediaTrack = publication?.track?.mediaStreamTrack;
-  if (!publication?.track || !mediaTrack) return;
-
-  try {
-    await mediaTrack.applyConstraints({
-      width: { ideal: options.capture.width },
-      height: { ideal: options.capture.height },
-      frameRate: { ideal: options.capture.frameRate },
-    });
-  } catch (err) {
-    console.warn('[Camera] applyConstraints failed; republishing the camera', err);
-    if (generation === cameraQualityGeneration) await republishCamera(room, options);
+async function applyCameraQuality(media: CallMedia): Promise<void> {
+  const track = media.sending('camera');
+  if (!track) {
     return;
   }
-
-  if (generation !== cameraQualityGeneration) return;
-  await applyOverdrive(room, Track.Source.Camera, options.overdrive);
-
-  window.setTimeout(() => {
-    if (generation !== cameraQualityGeneration) return;
-    void applyOverdrive(room, Track.Source.Camera, options.overdrive);
-  }, 5000);
+  const { capture } = buildCameraOptions();
+  if (askedFor.get(track) !== JSON.stringify(capture)) {
+    askedFor.set(track, JSON.stringify(capture));
+    try {
+      await track.applyConstraints(captureSize(capture));
+    } catch (err) {
+      // It stays at the size it has, with the new bitrate.
+      console.warn('[Camera] The camera did not take the new size:', err);
+    }
+  }
+  if (media.sending('camera') !== track) {
+    return;
+  }
+  const outgoing = cameraOutgoing(track);
+  if (outgoing.sizes.length === sentSizes) {
+    await media.setQuality('camera', outgoing);
+  } else {
+    await send(media, track);
+  }
 }
 
 /**
- * Apply the effective camera quality to a live publication. Calls are queued
- * so rapid control changes cannot interleave their constraints and sender
- * parameters; the newest call owns the 5 s re-assert.
+ * Apply the effective camera quality to a live camera. Calls are queued so that
+ * quick changes of a control cannot mix their constraints and encoder settings.
  */
-export function requestCameraQuality(room: Room): Promise<void> {
-  const run = cameraQualityQueue.then(() => applyCameraQuality(room));
+export function requestCameraQuality(media: CallMedia): Promise<void> {
+  const run = cameraQualityQueue.then(() => applyCameraQuality(media));
   cameraQualityQueue = run.catch(() => {});
   return run;
 }

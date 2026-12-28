@@ -44,7 +44,7 @@ function seedVoice(over: Record<string, unknown> = {}): void {
   useVoiceStore.setState({
     currentVoiceChannelId: 'general',
     voiceConnectionStatus: 'connected',
-    isLiveKitConnected: true,
+    isCallConnected: true,
     activeDmCall: null,
     isMuted: false,
     isDeafened: false,

@@ -190,7 +190,6 @@
       "referenced": "Viitattuja",
       "orphanedFiles": "Orpotiedostot",
       "unlinkedUploads": "Linkittämättömät lataukset",
-      "danglingRecords": "Roikkuvat tietueet",
       "staleUploads": "Vanhat lataukset"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh tulee mukana versiosta 1.0.5. Git-kopiossa <code>git pull</code> lisää sen. Muuten tee vaiheet manuaalisesti otettuasi tilannekuvan <code>./backup.sh</code>:llä.",
       "prebuiltInstall": "Valmiin imagen asennus:",
       "sourceInstall": "Asennus lähdekoodista:",
-      "manualWarning": "Mainitse palvelu <code>backspace</code> erikseen äläkä anna <code>--remove-orphans</code>:ia. Compose ehdottaa sitä, jos tässä projektissa käy muita säiliöitä, ja poistaa ne."
+      "manualWarning": "Mainitse palvelu <code>veyvox</code> erikseen äläkä anna <code>--remove-orphans</code>:ia. Compose ehdottaa sitä, jos tässä projektissa käy muita säiliöitä, ja poistaa ne."
     },
     "upToDate": "Sinulla on uusin versio.",
     "disabled": {
       "title": "Päivitystarkistus pois käytöstä",
-      "description": "Tämä instanssi ei ota yhteyttä GitHubiin. Salli tarkistus asettamalla <code>BACKSPACE_UPDATE_CHECK=true</code> <code>.env</code>:iisi, tai tarkista julkaisusivu itse."
+      "description": "Tämä instanssi ei ota yhteyttä GitHubiin. Salli tarkistus asettamalla <code>VEYVOX_UPDATE_CHECK=true</code> <code>.env</code>:iisi, tai tarkista julkaisusivu itse."
     },
     "rateLimited": {
       "title": "GitHub rajoitti tahtia",
@@ -487,11 +486,17 @@
       "profilesRead": "Lukea jäsenten nimet ja avatarit",
       "rankingRead": "Lukea ranking-lista",
       "rankingWrite": "Tallentaa tuloksia ja antaa XP:tä",
-      "realtimeData": "Vaihtaa tietoja suoraan muiden puhelun pelaajien kanssa"
+      "realtimeData": "Vaihtaa tietoja muiden pelaajien kanssa reaaliajassa"
     },
     "pending": {
       "message": "Versio {{version}} pyytää lisää oikeuksia:",
       "approve": "Hyväksy ja päivitä"
+    },
+    "direct": {
+      "label": "Yhdistä pelaajat suoraan",
+      "hint": "Silloin pelaajat näkevät toistensa IP-osoitteen. Kun tämä on pois päältä, kaikki kulkee tämän palvelimen kautta.",
+      "undecided": "Peli pyytää tätä. Se pysyy pois päältä, kunnes otat sen käyttöön.",
+      "aria": "Yhdistä pelin {{name}} pelaajat suoraan"
     }
   }
 }

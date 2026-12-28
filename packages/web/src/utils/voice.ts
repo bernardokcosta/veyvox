@@ -51,32 +51,6 @@ export function broadcastVoiceStatus(): void {
 }
 
 /**
- * Broadcast the effective deafen state to in-room participants via the
- * LiveKit data channel. Dynamic-imports getActiveRoom to avoid circular deps.
- */
-export function broadcastDeafenViaLiveKit(): void {
-  const vs = useVoiceStore.getState();
-  const { isDeafened, currentVoiceChannelId, spaceDeafenedUserIds } = vs;
-  if (!currentVoiceChannelId) return;
-
-  const myId = useAuthStore.getState().user?.id;
-  const spaceId = useSpaceStore.getState().channelToSpaceMap.get(currentVoiceChannelId);
-  const spaceKey = (spaceId && myId) ? `${spaceId}:${myId}` : '';
-  const effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(spaceKey);
-
-  import('../hooks/useLiveKit').then(({ getActiveRoom }) => {
-    const room = getActiveRoom();
-    if (room) {
-      const encoder = new TextEncoder();
-      room.localParticipant.publishData(
-        encoder.encode(JSON.stringify({ type: 'deafen', deafened: effectiveDeafened })),
-        { reliable: true }
-      ).catch(() => {});
-    }
-  });
-}
-
-/**
  * Clear the client-side presence of a *space* voice channel when the local user
  * transitions into a DM call.
  *
@@ -89,7 +63,7 @@ export function broadcastDeafenViaLiveKit(): void {
  * Why this is necessary even though the server already drops us from the space
  * room (`dm_call_start` / `dm_call_accept` → `leaveCurrentRoom` →
  * `broadcastRoomLeave`): `VoiceChannel` renders the occupant list for the
- * channel equal to `currentVoiceChannelId` from the *live LiveKit participants*
+ * channel equal to `currentVoiceChannelId` from the *live participants*
  * (its "our channel is the source of truth" branch). If `currentVoiceChannelId`
  * still points at the old space channel, the DM call's participants get mapped
  * onto it and the local user appears to still be sitting in the space channel.
@@ -121,13 +95,12 @@ export function clearSpaceVoiceForDmCall(): void {
  *
  * iOS Safari surfaces the microphone prompt only when `getUserMedia` runs
  * inside an active user gesture, and the installed web app is strictest. The
- * connect reaches `useLiveKit`'s `syncMic` many awaits later (token fetch,
- * signalling), past the gesture window, so without this the prompt can fail
+ * call opens its microphone (`useCall`) many awaits later, past the gesture window, so without this the prompt can fail
  * to appear and the user is in voice without a microphone.
  *
  * Resets the denial flag and AudioManager's cached denial so a new attempt
  * actually prompts. Fire-and-forget: `setInputDevice` is serialized through
- * `inputSwitchChain`, so `syncMic` later reuses the stream acquired here
+ * `inputSwitchChain`, so the call later reuses the stream acquired here
  * instead of prompting again. A refusal or a missing microphone sets
  * `micPermissionDenied`, and the user is in voice as a listener.
  *
@@ -140,7 +113,7 @@ export function preArmMicrophone(): void {
   const audioManager = AudioManager.getInstance();
   audioManager.clearInputDenial();
   // iOS requires `AudioContext.resume()` from a user activation too.
-  // `useLiveKit.connect` also calls this and awaits the same context.
+  // `connectCall` also calls this and gets the same context.
   audioManager.resumeContext().catch((err: unknown) => {
     console.warn('[voice] AudioContext resume failed:', err);
   });
@@ -183,10 +156,8 @@ export function preArmMicrophone(): void {
  * **iOS user-gesture discipline.** `getUserMedia({audio:…})` is fired
  * synchronously here (before any await crosses the gesture boundary) so
  * iOS Safari surfaces the microphone permission prompt immediately on
- * the user's tap. The previous flow only acquired the mic in the
- * `useLiveKit` `syncMic` effect, which fires AFTER `room.connect()`
- * (token fetch + WS handshake) completes — many awaits past the
- * activation window. iOS PWA standalone is especially strict and would
+ * the user's tap. Opening it only once the call is there is many awaits
+ * past the activation window. iOS PWA standalone is especially strict and would
  * silently never surface the prompt; the user appeared stuck on
  * "Waiting for others to join…" until they locked/unlocked the device,
  * which iOS treats as a fresh activation context that finally allowed
@@ -194,25 +165,24 @@ export function preArmMicrophone(): void {
  *
  * **Denial path.** If the user denies the prompt (NotAllowedError),
  * `voiceStore.micPermissionDenied` is set to true and we proceed with
- * the LiveKit connect anyway. The user appears in the voice channel
- * normally, can hear other participants, but no microphone track is
- * ever published — `useLiveKit.syncMic` skips the publish branch when
- * the flag is set. UI surfaces a "Grant microphone access" affordance
+ * joining anyway. The user appears in the voice channel
+ * normally, can hear other participants, but no microphone is ever sent
+ * while the flag is set (`useCall`). UI surfaces a "Grant microphone access" affordance
  * (`MobileVoiceFullScreen`, `VoiceControlBar`) that retries
  * `getUserMedia` from a fresh user gesture; on success the flag clears
- * and `useLiveKit.republishMicrophone` is called directly. The flag
+ * and the call sends the microphone. The flag
  * resets to `false` automatically on `leaveVoice()` /
  * `handleForceDisconnect()` so a rejoin attempts a fresh prompt.
  *
  * @param channelId   The channel to join.
- * @param connectFn   The LiveKit connect function, obtained from
- *                    `useVoiceStore.getState().connectFn`. When provided the
- *                    LiveKit connection is initiated directly within the
- *                    caller's gesture context (required on iOS).
+ * @param connectFn   Starts the call, from `useVoiceStore.getState().connectFn`,
+ *                    directly within the caller's gesture context (required on iOS).
+ * @param isSeated    The server moved this client there: it has its seat already.
  */
 export function joinVoiceChannel(
   channelId: string,
   connectFn?: VoiceConnectFn,
+  { isSeated = false } = {},
 ): void {
   const {
     currentVoiceChannelId, voiceConnectionStatus,
@@ -251,7 +221,7 @@ export function joinVoiceChannel(
 
   // Direct connection within gesture context
   if (connectFn) {
-    (resuming ? connectFn(channelId, false, { keepIntent: true }) : connectFn(channelId)).catch((err) => {
+    connectFn(channelId, false, { keepIntent: resuming, isSeated }).catch((err) => {
       console.error('[voice] Connection failed:', err);
       if (useVoiceStore.getState().currentVoiceChannelId !== channelId) return;
       setCurrentVoiceChannel(null);
@@ -264,8 +234,7 @@ export function joinVoiceChannel(
  * Re-attempt microphone permission acquisition after a previous denial.
  * Must be called from a user-gesture handler (button click, etc.) for iOS
  * Safari to actually surface the permission prompt. On success, clears the
- * `micPermissionDenied` flag and the next `useLiveKit` syncMic tick (or an
- * external `republishMicrophone` call) publishes the freshly acquired
+ * `micPermissionDenied` flag, and the call sends the freshly acquired
  * stream.
  *
  * Returns `true` when the mic was acquired, `false` on any error

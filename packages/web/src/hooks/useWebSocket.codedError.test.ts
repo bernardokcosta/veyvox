@@ -18,6 +18,7 @@ vi.mock('../audio/AudioManager', () => ({
 vi.mock('../hooks/useMascotAnimation', () => ({ useMascotAnimation: vi.fn() }));
 
 const { useWebSocket } = await import('./useWebSocket');
+const { api } = await import('../api/client');
 const { useAuthStore } = await import('../stores/authStore');
 const { useUIStore } = await import('../stores/uiStore');
 const { initI18n } = await import('../i18n');
@@ -84,5 +85,12 @@ describe('a coded WebSocket refusal', () => {
 
     expect(useUIStore.getState().toasts).toHaveLength(0);
     expect(recordDiagnostic).toHaveBeenCalledWith({ event: 'ws-error', subsystem: 'websocket', level: 'error', errorCode: undefined });
+  });
+
+  it('asks whether the token still counts when the server does not let it in', () => {
+    const me = vi.spyOn(api.users, 'me').mockRejectedValue(new Error('refused'));
+    const ws = homeSocket();
+    ws.deliver({ type: 'error', message: 'Unauthorized', code: 'unauthorized' });
+    expect(me).toHaveBeenCalledOnce();
   });
 });

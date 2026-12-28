@@ -237,13 +237,13 @@ export function UpdatesPanel() {
                       <div className="text-xs text-txt-secondary mb-1.5">{t('admin:updates.available.prebuiltInstall')}</div>
                       {/* One command per line rather than chained with &&, so
                           the block fits the panel without scrolling sideways. */}
-                      <CommandBlock command={'git pull\ndocker compose pull backspace\ndocker compose up -d backspace'} />
+                      <CommandBlock command={'git pull\ndocker compose pull veyvox\ndocker compose up -d veyvox'} />
                     </div>
                   )}
                   {status.channel !== 'prebuilt' && (
                     <div>
                       <div className="text-xs text-txt-secondary mb-1.5">{t('admin:updates.available.sourceInstall')}</div>
-                      <CommandBlock command={'git pull\ndocker compose up -d --build backspace'} />
+                      <CommandBlock command={'git pull\ndocker compose up -d --build veyvox'} />
                     </div>
                   )}
                   <p className="text-xs text-txt-tertiary leading-relaxed">

@@ -3,7 +3,6 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { Avatar } from '../ui/Avatar';
 import { BotBadge } from '../ui/BotBadge';
 import { GamepadIcon } from '../ui/GamepadIcon';
-import { countWork } from '../../utils/gamePerf';
 
 export interface VoiceUserRowProps {
   userId: string;
@@ -51,7 +50,6 @@ export function VoiceUserRow({
   size = 'default',
   className = '',
 }: VoiceUserRowProps) {
-  countWork('render VoiceUserRow');
   const { t } = useTranslation(['voice', 'common']);
   const avatarSize = size === 'compact' ? 20 : 24;
 

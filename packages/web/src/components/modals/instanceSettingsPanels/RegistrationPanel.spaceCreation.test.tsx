@@ -16,7 +16,7 @@ import { useUIStore } from '../../../stores/uiStore';
 import { RegistrationPanel } from './RegistrationPanel';
 
 const BASE_SETTINGS = {
-  instanceName: 'Backspace',
+  instanceName: 'Veyvox',
   registrationOpen: true,
   spaceCreationOpen: true,
   gifEnabled: false,

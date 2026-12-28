@@ -62,18 +62,18 @@ function rawStream() {
   return { video, audio, stream };
 }
 
-function send(frame = new FakeFrame(), sessionId = SESSION, origin = window.location.origin) {
+function send(frame = new FakeFrame(), sessionId = SESSION, origin = window.location.origin, type = 'backspace-sdr-frame') {
   window.dispatchEvent(new MessageEvent('message', {
-    source: window, origin, data: { type: 'backspace-sdr-frame', sessionId, frame },
+    source: window, origin, data: { type, sessionId, frame },
   }));
   return frame;
 }
 
-async function start(stream: MediaStream) {
+async function start(stream: MediaStream, type?: string) {
   const pending = acquire(stream, constraints);
   await vi.waitFor(() => expect(api.startSdrCapture).toHaveBeenCalled());
   await Promise.resolve();
-  const frame = send();
+  const frame = send(undefined, undefined, undefined, type);
   const corrected = await pending;
   streams.push(corrected);
   return { corrected, frame };
@@ -114,6 +114,12 @@ describe('native SDR video track adapter', () => {
     expect(frame.close).toHaveBeenCalledOnce();
     expect(writes).toHaveBeenCalledExactlyOnceWith(frame);
     expect(corrected.getVideoTracks()[0]!.getSettings()).toMatchObject({ width: 1920, height: 1080, frameRate: 60 });
+  });
+
+  it('takes frames by the name of today too', async () => {
+    const raw = rawStream();
+    const { corrected } = await start(raw.stream, 'veyvox-sdr-frame');
+    expect(corrected.getVideoTracks()[0]).toBe(generators[0]);
   });
 
   it('closes stale/foreign frames without writing or adopting them', async () => {

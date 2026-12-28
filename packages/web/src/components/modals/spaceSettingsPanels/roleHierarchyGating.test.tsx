@@ -17,7 +17,7 @@ import { useAuthStore } from '../../../stores/authStore';
 import { PermissionBits, permissionsToString } from '../../../utils/permissions';
 
 // #299: settings do not offer what the server refuses under the role
-// hierarchy (permissions.md, "Role hierarchy" and "Client gating").
+// hierarchy (permissions.md, "Rank" and "What clients must keep").
 
 const SPACE_ID = 'space-1';
 const SPACE: TaggedSpace = {

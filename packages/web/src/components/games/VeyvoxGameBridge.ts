@@ -5,6 +5,7 @@ import {
   type GameHostFeatures,
   type GameOrientation,
   type GamePresentation,
+  type GameRoomFeatures,
   type GameVisibilityReason,
   type VeyvoxGameBridgeClientMessage,
   type VeyvoxGameBridgeHostMessage,
@@ -23,7 +24,7 @@ const MAX_REGISTERED_SFX_BYTES = 1024 * 1024;
 const MAX_REGISTERED_SFX_SECONDS = 10;
 const MAX_REGISTERED_SFX_TOTAL_SECONDS = 120;
 const GAME_ORIENTATIONS: readonly unknown[] = ['any', 'landscape', 'portrait'] satisfies GameOrientation[];
-const LEGACY_JUNO_PREFERENCES_KEY = 'backspace-juno-preferences';
+const LEGACY_JUNO_PREFERENCES_KEY = 'veyvox-juno-preferences';
 
 export interface GameBridgeUserInfo {
   id: string;
@@ -56,9 +57,9 @@ export interface GameBridgeApiAdapter {
 
 export type SfxRegistration = { ok: true } | { ok: false; code: 'invalid' | 'too_large' | 'too_many' };
 
-/** The part of `GameRealtimeChannel` the bridge drives. */
+/** The part of `GameChannel` the bridge drives. */
 export interface GameBridgeRealtime {
-  open(requestId: string): void;
+  open(requestId: string, wantsPort: boolean): void;
   send(message: Extract<VeyvoxGameBridgeClientMessage, { type: 'game:realtime_send' }>): void;
   close(): void;
 }
@@ -89,8 +90,8 @@ export interface VeyvoxGameBridgeOptions {
   focusReason?: GameFocusReason;
   visible: boolean;
   getCapabilities: () => GameCapabilities;
-  /** The room's version was approved for `realtime.data`. */
-  realtimeAllowed: boolean;
+  /** What the game in this room may use. */
+  roomFeatures: GameRoomFeatures;
   createRealtime: (
     post: (message: VeyvoxGameBridgeHostMessage, transfer?: Transferable[]) => void,
   ) => GameBridgeRealtime;
@@ -439,7 +440,7 @@ export class VeyvoxGameBridge {
 
   private features(): GameHostFeatures {
     return {
-      ...(this.options.realtimeAllowed ? { realtime: 1, realtimeStats: 1, realtimeDirect: 1 } : {}),
+      ...(this.options.roomFeatures.realtime ? { ...this.options.roomFeatures, realtimeStats: 1, realtimePort: 1 } : {}),
       visibility: 1,
       keyEvents: 1,
       presentation: 1,
@@ -565,7 +566,7 @@ export class VeyvoxGameBridge {
         break;
 
       case 'game:realtime_open':
-        if (isShortText(msg.requestId, MAX_STORAGE_KEY_LENGTH)) this.realtime.open(msg.requestId);
+        if (isShortText(msg.requestId, MAX_STORAGE_KEY_LENGTH)) this.realtime.open(msg.requestId, msg.port === true);
         break;
 
       case 'game:realtime_send':

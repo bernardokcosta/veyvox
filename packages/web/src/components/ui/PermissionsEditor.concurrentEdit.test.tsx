@@ -19,7 +19,7 @@ import type { PermissionDef } from './OverrideEntry';
 
 // #365: each staged row names the version of the saved row it was made from,
 // and a save refused because someone else changed a row meanwhile says so and
-// has the owner list the overrides again (permissions.md, "Concurrent edits").
+// has the owner list the overrides again (permissions.md, "Two editors at once").
 
 const SPACE_ID = 'space-1';
 const { SEND_MESSAGES, ADD_REACTIONS } = PermissionBits;

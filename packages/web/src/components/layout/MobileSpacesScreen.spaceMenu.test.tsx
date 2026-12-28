@@ -100,7 +100,7 @@ describe('MobileSpacesScreen space menu: Invite People', () => {
   });
   it('hides Create Space in the add sheet for non-admins when spaceCreationOpen is false, but keeps it for admins', async () => {
     vi.spyOn(api.instance, 'info').mockResolvedValue({
-      name: 'Backspace',
+      name: 'Garden',
       version: '1.0.0',
       registrationOpen: true,
       spaceCreationOpen: false,

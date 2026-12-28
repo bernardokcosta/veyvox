@@ -14,6 +14,7 @@ import {
   powerMonitor,
   powerSaveBlocker,
   clipboard,
+  dialog,
 } from 'electron';
 import path from 'path';
 import fs from 'fs';
@@ -42,9 +43,19 @@ import { loadActivitySettings, parseActivitySettingsUpdate, saveActivitySettings
 import { KeybindManager } from './keybindManager';
 import { hideWindow, revealWindow } from './windowVisibility';
 import { boostWindowsProcessPriority, keepWindowsProcessPriority } from './processPriority';
-import { linuxAutoLaunchEnabled, linuxAutoLaunchEntry, shouldRefreshLinuxAutoLaunch } from './autoLaunch';
+import {
+  linuxAutoLaunchEnabled,
+  linuxAutoLaunchEntry,
+  linuxAutoLaunchPath,
+  renameLinuxAutoLaunchEntry,
+  renameWindowsLoginItem,
+  shouldRefreshLinuxAutoLaunch,
+} from './autoLaunch';
+import { APP_ID, APP_NAME } from './identity';
+import { OLD_EXECUTABLE, OLD_LINK_SCHEME, oldMacBundles } from './legacyNames';
 import {
   loadInstanceUrl,
+  managedInstanceUrl,
   registerInstanceUrlIpc,
   getPickerPath,
 } from './instanceUrl';
@@ -52,7 +63,8 @@ import { getUpdateCapability, isSandboxed } from './updateCapability';
 import { ownAudioInSystemAudio } from './systemAudioCapability';
 import { createSystemAudioController, withSystemAudioSource, type PatchBayModule } from './systemAudio';
 import { loadDismissedVersion, setDismissedVersion } from './updateDismissal';
-import { purgeUpdaterCache } from './updaterCache';
+import { followStableReleases } from './updateChannel';
+import { purgeOldUpdaterCache, purgeUpdaterCache } from './updaterCache';
 import {
   UpdateStatusStore,
   RELEASES_URL,
@@ -95,17 +107,25 @@ import { createSdrCaptureTransport } from './sdrCaptureTransport';
 import type { NativeSdrModule } from './sdrCaptureTypes';
 import { buildNativeContextMenuTemplate } from './nativeContextMenu';
 
-// Preserve the installed fork's crypto/profile identity before any profile
-// consumer. Public window/menu branding is independent of this internal name.
-{
-  const result = initializeUserData(app);
-  if (result.kind === 'migrated') {
-    console.log(`[userData] migrated ${result.from} → ${result.to}`);
-  } else if (result.kind === 'failed') {
-    console.error('[userData] Cannot safely open the existing profile; startup aborted.');
-    app.exit(1);
-    throw new Error('Profile initialization failed');
-  }
+/** The installer of the update can still be running from the old cache at first. */
+const OLD_UPDATER_CACHE_PURGE_DELAY_MS = 60_000;
+
+// Settle the profile folder before anything below reads a path inside it.
+const profile = initializeUserData(app);
+if (profile.kind === 'migrated') {
+  console.log(`[userData] migrated ${profile.from} → ${profile.to}`);
+} else if (profile.kind === 'busy') {
+  // Asking for the lock of the old profile brings the old app's window forward.
+  app.setPath('userData', profile.from);
+  app.requestSingleInstanceLock();
+  // Before `ready`, Linux prints this instead of showing it.
+  dialog.showErrorBox(APP_NAME, translateDesktop(getDesktopLanguage(), 'profile.closeOldApp', { name: OLD_EXECUTABLE }));
+  app.exit(1);
+  throw new Error('The old app is still using the profile');
+} else if (profile.kind === 'failed') {
+  console.error('[userData] Cannot safely open the existing profile; startup aborted.');
+  app.exit(1);
+  throw new Error('Profile initialization failed');
 }
 
 let mainWindow: BrowserWindow | null = null;
@@ -126,7 +146,7 @@ const FORK_SOURCE_URL = 'https://github.com/bernardokcosta/veyvox';
  * Falls back to this fork's repo when no instance is loaded or the probe fails.
  */
 async function resolveSourceUrl(): Promise<string> {
-  let base: string | null = process.env.BACKSPACE_URL ?? loadInstanceUrl();
+  let base: string | null = managedInstanceUrl() ?? loadInstanceUrl();
   if (!base && mainWindow && !mainWindow.isDestroyed()) {
     const current = mainWindow.webContents.getURL();
     if (current.startsWith('http://') || current.startsWith('https://')) base = current;
@@ -285,11 +305,11 @@ function applyLoginItemSettings(openAtLogin: boolean, startMinimized: boolean): 
       enabled: openAtLogin,
       path: process.execPath,
       args: startMinimized ? ['--hidden'] : [],
-      name: 'Backspace Fork',
+      name: APP_NAME,
     });
   } else {
-    // Electron's Linux login-item API is a no-op. Reuse the fork's existing
-    // entry identity explicitly; sandboxed packages use their portal instead.
+    // Electron's Linux login-item API is a no-op, so write the entry here;
+    // sandboxed packages use their portal instead.
     const entryPath = getLinuxAutoLaunchPath();
     if (openAtLogin) {
       fs.mkdirSync(path.dirname(entryPath), { recursive: true });
@@ -301,11 +321,59 @@ function applyLoginItemSettings(openAtLogin: boolean, startMinimized: boolean): 
 }
 
 function getLinuxAutoLaunchPath(): string {
-  return path.join(app.getPath('appData'), 'autostart', 'backspace-fork.desktop');
+  return linuxAutoLaunchPath(app.getPath('appData'));
 }
 
 function readLinuxAutoLaunchEntry(): string | null {
   try { return fs.readFileSync(getLinuxAutoLaunchPath(), 'utf8'); } catch { return null; }
+}
+
+/** Finishes what an update from the old name leaves to the app itself. */
+function finishRename(): void {
+  if (!app.isPackaged) {
+    return;
+  }
+
+  try {
+    if (process.platform === 'win32') {
+      renameWindowsLoginItem(app, process.execPath, loadAutoLaunchSettings().startMinimized);
+    } else if (process.platform === 'linux' && !isSandboxed()) {
+      renameLinuxAutoLaunchEntry(app.getPath('appData'));
+    }
+  } catch (error) {
+    console.error('[autoLaunch] Renaming the login entry failed:', error);
+  }
+
+  if (profile.kind !== 'migrated') {
+    return;
+  }
+
+  setTimeout(() => { purgeOldUpdaterCache(); }, OLD_UPDATER_CACHE_PURGE_DELAY_MS);
+
+  if (process.platform === 'darwin') {
+    // The old login item belongs to the old bundle, which this app cannot change.
+    const { openAtLogin, startMinimized } = loadAutoLaunchSettings();
+    if (openAtLogin) {
+      applyLoginItemSettings(openAtLogin, startMinimized);
+    }
+
+    const oldBundle = oldMacBundles(app.getPath('home')).find((bundle) => fs.existsSync(bundle));
+    if (oldBundle && mainWindow) {
+      const window = mainWindow;
+      const tellAboutOldApp = (): void => {
+        void dialog.showMessageBox(window, {
+          type: 'info',
+          message: translateDesktop(getDesktopLanguage(), 'profile.removeOldApp', { path: oldBundle }),
+        });
+      };
+      // Without a visible window to belong to, the message would stop the whole app.
+      if (window.isVisible()) {
+        tellAboutOldApp();
+      } else {
+        window.once('show', tellAboutOldApp);
+      }
+    }
+  }
 }
 
 // ─── Tray Icon ──────────────────────────────────────────────────────────────
@@ -441,10 +509,10 @@ function createWindow(): void {
   }
 
   // URL resolution priority:
-  // 1. BACKSPACE_URL env var (managed deployments)
+  // 1. VEYVOX_URL env var (managed deployments)
   // 2. Saved instance URL from picker
   // 3. No URL → show instance picker
-  const envUrl = process.env.BACKSPACE_URL;
+  const envUrl = managedInstanceUrl();
   if (envUrl) {
     mainWindow.loadURL(envUrl);
   } else {
@@ -649,7 +717,7 @@ let screenSelectionGeneration = 0;
 /** Loopback preference for system-picker captures (no preselection carries it there). */
 let lastSystemPickerShareAudio: boolean | null = null;
 
-// Linux: a system-audio capture built from PipeWire without Backspace's own
+// Linux: a system-audio capture built from PipeWire without Veyvox's own
 // streams (systemAudio.ts). The module is optional and Linux-only, so it is
 // loaded on first use; where it is unavailable the Chromium loopback stays.
 const systemAudio = createSystemAudioController({
@@ -928,7 +996,7 @@ function registerIpcHandlers(): void {
   });
   registerSdrCaptureIpc(ipcMain, sdrCapture, (event) => !!mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents
     && !!event.senderFrame && isSdrTargetAllowed(event.senderFrame));
-  // Whether System Audio on this OS build carries Backspace's own playback
+  // Whether System Audio on this OS build carries Veyvox's own playback
   // (the call) to viewers; the stream settings say so before it is turned on.
   ipcMain.handle('get-system-audio-capability', (event, clientUsesSource: unknown) => {
     if (event.sender !== mainWindow?.webContents) return 'unknown';
@@ -1192,6 +1260,7 @@ function initAutoUpdater(): void {
     // the wasted disk, and the spurious install error all at once.
     autoUpdater.autoDownload = capability === 'auto';
     autoUpdater.autoInstallOnAppQuit = capability === 'auto';
+    followStableReleases(autoUpdater);
 
     if (capability === 'manual') {
       // Reclaim whatever earlier versions of this app already stranded.
@@ -1358,10 +1427,10 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('enable-features', 'PulseaudioLoopbackForScreenShare');
 }
 
-// Windows: AppUserModelId so toast notifications attribute correctly to Backspace
+// Windows: AppUserModelId so toast notifications attribute correctly to Veyvox
 // (without this, recovery / update notifications appear under "electron.exe").
 if (process.platform === 'win32') {
-  app.setAppUserModelId('io.github.bernardokcosta.backspacefork');
+  app.setAppUserModelId(APP_ID);
 }
 
 /**
@@ -1381,7 +1450,7 @@ export function requestQuit(): void {
 
 // Set as default protocol handler
 app.setAsDefaultProtocolClient('veyvox');
-app.setAsDefaultProtocolClient('backspace');
+app.setAsDefaultProtocolClient(OLD_LINK_SCHEME);
 
 // macOS: open-url event
 app.on('open-url', (event, url) => {
@@ -1531,12 +1600,12 @@ if (!gotTheLock) {
 
         // Provide the selected source — Electron creates the MediaStream.
         // System audio loopback support varies:
-        //   - Windows: WASAPI loopback. Backspace's own
+        //   - Windows: WASAPI loopback. Veyvox's own
         //     playback is left out only on Windows 11, where Chromium honours
         //     the renderer's restrictOwnAudio (see systemAudioCapability.ts);
         //     on Windows 10 the whole mix, this call included, is captured.
         //   - macOS 13+: ScreenCaptureKit, or CoreAudio Tap from 14.2, which
-        //     also leaves Backspace out; requires NSAudioCaptureUsageDescription
+        //     also leaves Veyvox out; requires NSAudioCaptureUsageDescription
         //     in Info.plist (electron-builder injects it via mac.extendInfo).
         //   - Linux: PulseAudio loopback, gated behind the
         //     `PulseaudioLoopbackForScreenShare` feature flag we enable above.
@@ -1726,6 +1795,8 @@ if (!gotTheLock) {
       if (!icon) return null;
       return { data: icon.bytes.toString('base64'), mime: icon.mime };
     });
+
+    finishRename();
 
     // Linux owned-entry path refresh ONLY. On Windows and macOS the OS is the source
     // of truth for openAtLogin (Task 4) and we must not override user changes made

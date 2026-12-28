@@ -6,11 +6,11 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { isDeepStrictEqual } from 'node:util';
-import { expectedDesktopAssets, validateDesktopRelease } from './desktop-release-assets.mjs';
+import { expectedDesktopAssets, isPrerelease, validateDesktopRelease } from './desktop-release-assets.mjs';
 
 const REPOSITORY = 'bernardokcosta/veyvox';
 function identity(options) {
-  if (options.repository !== REPOSITORY || !/^v\d+\.\d+\.\d+$/.test(options.tag) || !/^[a-f0-9]{40}$/.test(options.commit)) throw new Error('Invalid release repository/tag/commit');
+  if (options.repository !== REPOSITORY || !/^v\d/.test(options.tag) || !/^[a-f0-9]{40}$/.test(options.commit)) throw new Error('Invalid release repository/tag/commit');
   expectedDesktopAssets(options.tag.slice(1));
 }
 async function releaseState(options, api) {
@@ -21,7 +21,7 @@ async function releaseState(options, api) {
   return matches[0] ?? null;
 }
 async function validateIdentity(options, release) {
-  if (!release || release.tag_name !== options.tag || release.target_commitish !== options.commit || release.prerelease
+  if (!release || release.tag_name !== options.tag || release.target_commitish !== options.commit || release.prerelease !== isPrerelease(options.tag)
     || (options.releaseId !== undefined && release.id !== options.releaseId)
     || typeof release.draft !== 'boolean' || !Number.isSafeInteger(release.id) || release.id <= 0) throw new Error('Release id/tag/target/state mismatch');
   const notes = await fs.readFile(options.notesPath, 'utf8');
@@ -34,7 +34,7 @@ export async function prepareDesktopRelease(options, api) {
   const notes = await fs.readFile(options.notesPath, 'utf8');
   if (!notes.startsWith(`# Veyvox ${options.tag.slice(1)}\n\n`) || notes.length < 100) throw new Error('Missing versioned release notes and summary');
   const created = await api.createRelease(options.repository, { tag_name: options.tag, target_commitish: options.commit,
-    name: `Veyvox ${options.tag.slice(1)}`, body: notes, draft: true, prerelease: false });
+    name: `Veyvox ${options.tag.slice(1)}`, body: notes, draft: true, prerelease: isPrerelease(options.tag) });
   await validateIdentity(options, created);
   return created.id;
 }
@@ -90,7 +90,7 @@ export async function publishDesktopRelease(options, api) {
   if (final?.id !== options.releaseId) throw new Error('Release identity changed during upload');
   await validateIdentity(options, final);
   if (options.publish && final.draft) {
-    const published = await api.publishRelease(options.repository, options.releaseId);
+    const published = await api.publishRelease(options.repository, options.releaseId, isPrerelease(options.tag));
     await validateIdentity(options, published);
     if (published.draft) throw new Error('Release did not become public');
   }
@@ -129,7 +129,9 @@ export function createGitHubReleaseApi({ token, fetch: transport = globalThis.fe
     listReleases: (repository) => list(`${repo(repository)}/releases`),
     getRelease: (repository, id) => json(`${repo(repository)}/releases/${id}`),
     createRelease: (repository, body) => json(`${repo(repository)}/releases`, 'POST', body),
-    publishRelease: (repository, id) => json(`${repo(repository)}/releases/${id}`, 'PATCH', { draft: false, make_latest: 'true' }),
+    // Installed apps ask GitHub for the latest release, so a pre-release must never become it.
+    publishRelease: (repository, id, prerelease) => json(`${repo(repository)}/releases/${id}`, 'PATCH',
+      { draft: false, prerelease, make_latest: prerelease ? 'false' : 'true' }),
     listAssets: (repository, id) => list(`${repo(repository)}/releases/${id}/assets`),
     async uploadAsset(repository, id, asset, filename) {
       const result = await response(`https://uploads.github.com${repo(repository)}/releases/${id}/assets?name=${encodeURIComponent(asset.name)}`, {

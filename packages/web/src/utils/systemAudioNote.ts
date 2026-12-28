@@ -4,7 +4,7 @@ import { canOpenAppSystemAudioSource } from './systemAudioSource';
 
 /**
  * The note under the System Audio switch: what a system-audio share on this
- * machine carries to viewers. Whether it carries Backspace's own playback
+ * machine carries to viewers. Whether it carries Veyvox's own playback
  * (the voice chat, so viewers hear themselves) depends on the OS build, and
  * only the desktop app's main process can tell (`getSystemAudioCapability`,
  * packages/desktop/src/systemAudioCapability.ts).
@@ -16,7 +16,7 @@ import { canOpenAppSystemAudioSource } from './systemAudioSource';
  *   browser keep the notes they had before, shown once the switch is on.
  * - On Linux the answer is `excluded` only for a client that opens the
  *   desktop app's PipeWire source (`canOpenAppSystemAudioSource`); the
- *   loopback a client without it uses carries Backspace's playback.
+ *   loopback a client without it uses carries Veyvox's playback.
  */
 export type SystemAudioNoteKey =
   | 'excluded'

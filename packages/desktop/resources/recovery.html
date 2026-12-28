@@ -1224,8 +1224,8 @@
 
     async function getVersion() {
       try {
-        if (typeof (window.veyvox ?? window.backspace)?.getVersion === 'function') {
-          return await (window.veyvox ?? window.backspace).getVersion();
+        if (typeof window.veyvox?.getVersion === 'function') {
+          return await window.veyvox.getVersion();
         }
       } catch {}
       return null;
@@ -1285,15 +1285,15 @@
       else {
         $('diagnostic').textContent = t('loading');
         if (stateLoadError !== null) $('hint').textContent = t('stateLoadFailed', { message: stateLoadError });
-        else if (!(window.veyvox ?? window.backspace)) $('hint').textContent = t('bridgeUnavailable');
+        else if (!window.veyvox) $('hint').textContent = t('bridgeUnavailable');
       }
     }
 
     async function refreshLanguage() {
-      if (languagePreference !== 'auto' || typeof (window.veyvox ?? window.backspace)?.getSystemLanguages !== 'function') return;
+      if (languagePreference !== 'auto' || typeof window.veyvox?.getSystemLanguages !== 'function') return;
       const request = ++languageRequest;
       try {
-        const tags = await (window.veyvox ?? window.backspace).getSystemLanguages();
+        const tags = await window.veyvox.getSystemLanguages();
         if (request !== languageRequest || !Array.isArray(tags) || !tags.every(tag => typeof tag === 'string')) return;
         let next = 'en';
         for (const tag of tags) {
@@ -1308,8 +1308,8 @@
     window.addEventListener('pagehide', () => { languageRequest += 1; });
 
     function dispatch(action) {
-      if (typeof (window.veyvox ?? window.backspace)?.recoveryAction === 'function') {
-        (window.veyvox ?? window.backspace).recoveryAction(action);
+      if (typeof window.veyvox?.recoveryAction === 'function') {
+        window.veyvox.recoveryAction(action);
       }
     }
 
@@ -1330,7 +1330,7 @@
     });
 
     async function init() {
-      if (!(window.veyvox ?? window.backspace)) {
+      if (!window.veyvox) {
         $('hint').textContent = t('bridgeUnavailable');
         return;
       }
@@ -1338,7 +1338,7 @@
         // Resolve both in parallel so the first render has the version string
         // (otherwise the diagnostic block briefly shows "Version: loading…").
         const [initial, version] = await Promise.all([
-          (window.veyvox ?? window.backspace).getRecoveryState(),
+          window.veyvox.getRecoveryState(),
           getVersion(),
         ]);
         cachedVersion = version;
@@ -1348,7 +1348,7 @@
         $('hint').textContent = t('stateLoadFailed', { message: stateLoadError });
         return;
       }
-      (window.veyvox ?? window.backspace).onRecoveryStateChanged((state) => {
+      window.veyvox.onRecoveryStateChanged((state) => {
         render(state);
       });
     }

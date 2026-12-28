@@ -11,8 +11,8 @@ import {
 
 /**
  * #358: on Linux Chromium's loopback is the monitor of the whole mix, so the
- * voices Backspace plays reach the viewers. The controller routes every other
- * app's playback into a virtual source instead, and keeps Backspace's own
+ * voices Veyvox plays reach the viewers. The controller routes every other
+ * app's playback into a virtual source instead, and keeps Veyvox's own
  * processes out of it.
  */
 
@@ -40,7 +40,7 @@ function controller(overrides: Partial<SystemAudioDeps> = {}) {
     platform: 'linux',
     loadModule: () => fake.module,
     getPids: () => [4100, 4101, 4102],
-    executablePath: '/opt/Backspace/backspace',
+    executablePath: '/opt/Veyvox/veyvox',
     ...overrides,
   };
   return { ...fake, ctl: createSystemAudioController(deps) };
@@ -48,10 +48,10 @@ function controller(overrides: Partial<SystemAudioDeps> = {}) {
 
 describe('buildExcludeNodes', () => {
   it('lists every pid of the app and its binary name', () => {
-    expect(buildExcludeNodes([10, 11], '/opt/Backspace/backspace')).toEqual([
+    expect(buildExcludeNodes([10, 11], '/opt/Veyvox/veyvox')).toEqual([
       { 'application.process.id': '10' },
       { 'application.process.id': '11' },
-      { 'application.process.binary': 'backspace' },
+      { 'application.process.binary': 'veyvox' },
     ]);
   });
 
@@ -63,8 +63,8 @@ describe('buildExcludeNodes', () => {
   });
 
   it('reads the binary name from a Windows-style path and omits it when there is none', () => {
-    expect(buildExcludeNodes([], 'C:\\Program Files\\Backspace\\Backspace.exe')).toEqual([
-      { 'application.process.binary': 'Backspace.exe' },
+    expect(buildExcludeNodes([], 'C:\\Program Files\\Veyvox\\Veyvox.exe')).toEqual([
+      { 'application.process.binary': 'Veyvox.exe' },
     ]);
     expect(buildExcludeNodes([7], '')).toEqual([{ 'application.process.id': '7' }]);
   });
@@ -81,7 +81,7 @@ describe('createSystemAudioController', () => {
         { 'application.process.id': '4100' },
         { 'application.process.id': '4101' },
         { 'application.process.id': '4102' },
-        { 'application.process.binary': 'backspace' },
+        { 'application.process.binary': 'veyvox' },
       ],
       only_speakers: true,
       ignore_devices: true,

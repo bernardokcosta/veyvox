@@ -23,7 +23,6 @@ export function MobileVoiceMiniBar() {
   const activeDmCall = useVoiceStore((s) => s.activeDmCall);
   const voiceConnectionStatus = useVoiceStore((s) => s.voiceConnectionStatus);
   const connectionError = useVoiceStore((s) => s.connectionError);
-  const rejoinPending = useVoiceStore((s) => s.voiceRejoinPending);
 
   const channels = useSpaceStore((s) => s.channels);
   const { title: dmCallTitle } = useActiveDmCall();
@@ -36,8 +35,7 @@ export function MobileVoiceMiniBar() {
   if (topScreen === 'voice-full') return null;
 
   // A DM call has no voice channel (the two are exclusive): it is named by
-  // its conversation, and counted from the LiveKit room, since a call hosted
-  // on another instance has no voice states here.
+  // its conversation, and counted from the participants.
   const channel = currentVoiceChannelId ? channels.find(c => c.id === currentVoiceChannelId) : undefined;
   const channelName = currentVoiceChannelId
     ? channel?.name ?? t('voice:status.voiceCall')
@@ -49,7 +47,7 @@ export function MobileVoiceMiniBar() {
   // The desktop sidebar carries this state in VoiceControls, which is not
   // mounted on mobile. Without it a dropped session looks identical to a live
   // one here, down to the stale participant count.
-  const isReconnecting = rejoinPending || voiceConnectionStatus === 'reconnecting';
+  const isReconnecting = voiceConnectionStatus === 'reconnecting';
   const isDropped = voiceConnectionStatus === 'disconnected' && !!connectionError;
   const accentClass = isReconnecting
     ? 'text-accent-amber'

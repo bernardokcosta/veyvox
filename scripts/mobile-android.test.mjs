@@ -41,10 +41,7 @@ test('release publishes the APK on the same draft before flipping it public', ()
   assert.ok(!expectedDesktopAssets('1.17.17').some((name) => name.endsWith('.apk')));
 });
 
-test('Docker build stays in sync with the new workspace package', () => {
-  const dockerfile = read('Dockerfile');
-  assert.ok(dockerfile.includes('COPY packages/shared/package.json packages/shared/'));
-  assert.ok(dockerfile.includes('COPY packages/mobile/package.json packages/mobile/'));
+test('the build context of the image has no output of the Android build', () => {
   const excludes = read('.dockerignore').split(/\r?\n/);
   assert.ok(excludes.includes('packages/mobile/target'));
   assert.ok(excludes.includes('packages/mobile/dist'));
@@ -58,6 +55,5 @@ test('mobile spec exists and the build keeps the canonical APK name', () => {
   for (const step of ['aapt2', 'AndroidManifest.xml', 'com.android.tools.r8.D8', 'badging', 'apksigner', 'ANDROID_RELEASE_KEYSTORE_BASE64', 'Veyvox-${pkg.version}-android.apk']) {
     assert.ok(builder.includes(step), step);
   }
-  assert.match(builder, /versionCode = String\(0x01000000 \| major << 16 \| minor << 8 \| patch\)/);
   assert.doesNotMatch(builder, /candidates\.sort/);
 });

@@ -14,7 +14,7 @@ let acquireAppExcludedSystemAudio: typeof import('./systemAudioSource').acquireA
 
 /**
  * #358: on the Linux desktop app the system audio of a share is the virtual
- * source the main process builds without Backspace's own playback. The track
+ * source the main process builds without Veyvox's own playback. The track
  * must come from that source and take it down again when it stops.
  */
 

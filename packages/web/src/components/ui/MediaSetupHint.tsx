@@ -2,8 +2,8 @@ import { getElectronAPI } from '../../platform/platform';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const DISMISSED_KEY = 'backspace_netease_smtc_hint_dismissed';
-const SHOWN_KEY = 'backspace_netease_smtc_hint_shown';
+const DISMISSED_KEY = 'veyvox_netease_smtc_hint_dismissed';
+const SHOWN_KEY = 'veyvox_netease_smtc_hint_shown';
 
 function safelyRead(storage: Storage, key: string): string | null {
   try {

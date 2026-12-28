@@ -67,7 +67,7 @@ test('another app cannot answer a call by starting the exported Activity', () =>
 
 test('Android smoke verifies the actual server-rendered user journeys', () => {
   const smoke = read('test/android-input-smoke.sh');
-  assert.match(smoke, /exec node --import tsx src\/index\.ts/);
+  assert.match(smoke, /exec target\/debug\/veyvox\)/);
   assert.match(smoke, /Welcome back!/);
   assert.match(smoke, /fixture" verify/);
 });

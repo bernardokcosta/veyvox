@@ -9,11 +9,9 @@ import { useFloatingPosition } from '../../hooks/useFloatingPosition';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import { streamWatchersOf } from '../../utils/streamWatchers';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import type { ParticipantInfo } from '../../voice/participants';
 
 interface StreamWatchersBadgeProps {
-  /** The local participant's LiveKit identity: the sharer whose viewers are listed. */
-  sharerIdentity: string;
   /**
    * False while the tile's chrome is faded out: the badge must not stay
    * clickable while invisible (its own pointer-events would override the
@@ -100,17 +98,15 @@ function SelectedWatcherName({ participant }: { participant: ParticipantInfo }) 
 
 /**
  * The viewer count on the local user's own stream tile, and the list of who is
- * watching behind it. Only the sharer sees it: its client is the only one that
- * heard every `stream_watch` ping since the share started (see
- * `utils/streamWatchers.ts`).
+ * watching behind it. Only the sharer sees it: the server tells nobody else.
  */
-export function StreamWatchersBadge({ sharerIdentity, interactive }: StreamWatchersBadgeProps) {
+export function StreamWatchersBadge({ interactive }: StreamWatchersBadgeProps) {
   const { t } = useTranslation('voice');
   const streamWatchers = useVoiceStore((s) => s.streamWatchers);
   const participants = useVoiceStore((s) => s.participants);
   const watchers = useMemo(
-    () => streamWatchersOf(sharerIdentity, streamWatchers, participants),
-    [sharerIdentity, streamWatchers, participants],
+    () => streamWatchersOf(streamWatchers, participants),
+    [streamWatchers, participants],
   );
   const count = watchers.length;
   const touch = useUIStore((s) => s.isMobile);

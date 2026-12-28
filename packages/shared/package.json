@@ -1,6 +1,6 @@
 {
   "name": "@veyvox/shared",
-  "version": "1.18.7",
+  "version": "1.19.0-beta-1",
   "private": true,
   "license": "AGPL-3.0-only",
   "author": "Jannis Braun",
@@ -11,6 +11,7 @@
     "./src/games": "./src/games.ts",
     "./src/games.js": "./src/games.ts",
     ".": "./src/types.ts",
+    "./src/protocol": "./src/protocol/types.ts",
     "./src/permissions": "./src/permissions.ts",
     "./src/permissions.js": "./src/permissions.ts",
     "./src/activities": "./src/activities.ts",
@@ -44,8 +45,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test src/*.test.ts"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

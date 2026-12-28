@@ -17,10 +17,9 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); });
 
-describe('space access retained after directory removal', () => {
-  it.each(['Private', 'Request to Join', 'Public'])('keeps %s editable without directory flags or controls', async (label) => {
+describe('space access', () => {
+  it.each(['Private', 'Request to Join', 'Public'])('saves %s with the description', async (label) => {
     render(<AccessPanel spaceId="s1" />);
-    expect(screen.queryByRole('switch', { name: 'List in the global Backspace directory' })).toBeNull();
     const choice = screen.getByRole('radio', { name: new RegExp(label) });
     fireEvent.click(choice);
     await userEvent.type(screen.getByRole('textbox'), ' changed');

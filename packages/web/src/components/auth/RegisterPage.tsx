@@ -361,7 +361,7 @@ export function RegisterPage() {
         avatarColor: ac,
         ...(tokenForRegister ? { inviteToken: tokenForRegister } : {}),
       });
-      localStorage.setItem('backspace_token', response.token);
+      localStorage.setItem('veyvox_token', response.token);
 
       // Step 2: Upload avatar while still on the register page
       let finalUser = response.user;

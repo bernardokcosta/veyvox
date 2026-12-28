@@ -3,11 +3,11 @@ import { createDiagnosticReporter, recordDiagnostic, startDiagnosticCapture } fr
 
 let dispose: (() => void) | undefined;
 beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { dispose?.(); dispose = undefined; delete window.veyvox; delete window.backspace; vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { dispose?.(); dispose = undefined; delete window.veyvox; vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 const event = { event: 'runtime-error', subsystem: 'app', level: 'error' } as const;
 
 describe('memory-only diagnostic reporting', () => {
-  it.each([['browser', 'web'], ['veyvox', 'desktop'], ['backspace', 'desktop']] as const)(
+  it.each([['browser', 'web'], ['veyvox', 'desktop']] as const)(
     'classifies %s diagnostics without confusing null with a desktop bridge', async (bridge, expected) => {
       const send = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }));
       vi.stubGlobal('fetch', send);

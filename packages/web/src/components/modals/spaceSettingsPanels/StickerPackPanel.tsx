@@ -6,7 +6,7 @@ import {
   normalizeStickerName,
   stickerPreviewUrl,
   stickerUrl,
-  type StickerPackDetail,
+  type LibraryPack,
 } from '@veyvox/shared/src/stickers';
 import { api } from '../../../api/client';
 import { useSettingsStore } from '../../../stores/settingsStore';
@@ -40,7 +40,7 @@ export function StickerPackPanel({ spaceId }: { spaceId: string }) {
   const { t } = useTranslation(['spaces', 'chat', 'common', 'settings']);
   const maxStickerMb = useSettingsStore((state) => state.instanceSettings?.maxStickerSizeMb ?? 5);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [pack, setPack] = useState<StickerPackDetail | null>(null);
+  const [pack, setPack] = useState<LibraryPack | null>(null);
   const [canCreate, setCanCreate] = useState(false);
   const [pending, setPending] = useState<PendingImage | null>(null);
   const [renamingItem, setRenamingItem] = useState<{ id: string; name: string } | null>(null);

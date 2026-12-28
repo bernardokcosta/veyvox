@@ -6,20 +6,20 @@ import {
   parseUpdaterCacheDirName,
   isSafeUpdaterCacheDirName,
   resolveUpdaterCacheDir,
+  purgeOldUpdaterCache,
   purgeUpdaterCache,
 } from './updaterCache';
 
 describe('parseUpdaterCacheDirName', () => {
   it('reads the real app-update.yml electron-builder emits', () => {
-    // Verbatim from /Applications/Backspace.app/Contents/Resources/app-update.yml
     const yml = [
-      'owner: TheZwiss',
-      'repo: backspace',
+      'owner: bernardokcosta',
+      'repo: veyvox',
       'provider: github',
-      "updaterCacheDirName: '@backspacedesktop-updater'",
+      'updaterCacheDirName: veyvox-updater',
       '',
     ].join('\n');
-    expect(parseUpdaterCacheDirName(yml)).toBe('@backspacedesktop-updater');
+    expect(parseUpdaterCacheDirName(yml)).toBe('veyvox-updater');
   });
 
   it('handles double quotes and bare scalars', () => {
@@ -46,14 +46,15 @@ describe('parseUpdaterCacheDirName', () => {
 });
 
 describe('isSafeUpdaterCacheDirName', () => {
-  it('accepts the real name', () => {
-    expect(isSafeUpdaterCacheDirName('@backspacedesktop-updater')).toBe(true);
+  it('accepts the real name, and one derived from a scoped package', () => {
+    expect(isSafeUpdaterCacheDirName('veyvox-updater')).toBe(true);
+    expect(isSafeUpdaterCacheDirName('@scopedesktop-updater')).toBe(true);
   });
 
   it('requires the -updater suffix, so no unrelated directory qualifies', () => {
-    expect(isSafeUpdaterCacheDirName('Backspace')).toBe(false);
+    expect(isSafeUpdaterCacheDirName('Veyvox')).toBe(false);
     expect(isSafeUpdaterCacheDirName('com.apple.Safari')).toBe(false);
-    expect(isSafeUpdaterCacheDirName('@backspacedesktop-updater-old')).toBe(false);
+    expect(isSafeUpdaterCacheDirName('veyvox-updater-old')).toBe(false);
   });
 
   it('rejects anything containing a path separator or traversal', () => {
@@ -135,6 +136,19 @@ describe('purgeUpdaterCache', () => {
 
     expect(purgeUpdaterCache(resources, cacheHome)).toBe(3072);
     expect(fs.existsSync(cacheDir)).toBe(false);
+  });
+
+  it('removes the cache from before the app was renamed, and only that one', () => {
+    const cacheHome = path.join(root, 'cache');
+    const old = path.join(cacheHome, '@backspacedesktop-updater');
+    const current = path.join(cacheHome, 'veyvox-updater');
+    fs.mkdirSync(path.join(old, 'pending'), { recursive: true });
+    fs.mkdirSync(current);
+    fs.writeFileSync(path.join(old, 'installer.exe'), Buffer.alloc(2048));
+
+    expect(purgeOldUpdaterCache(cacheHome)).toBe(2048);
+    expect(fs.readdirSync(cacheHome)).toEqual(['veyvox-updater']);
+    expect(purgeOldUpdaterCache(cacheHome)).toBe(0);
   });
 
   it('leaves a sibling directory in the same cache root untouched', () => {

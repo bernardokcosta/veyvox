@@ -2,6 +2,13 @@
 import { contextBridge, ipcRenderer, sharedTexture } from 'electron';
 import type { SdrCaptureCapability, SdrCaptureConstraints, SdrCaptureEnded } from './sdrCaptureTypes';
 
+// Names web clients from before Veyvox 1.17 look for. The server decides which
+// web client runs here, so both have to stay. A sandboxed preload cannot import
+// them from legacyNames.ts.
+const OLD_BRIDGE_NAME = 'backspace';
+/** The only frame message any web client understands so far. */
+const SDR_FRAME_MESSAGE = 'backspace-sdr-frame';
+
 let activeSdrSession: string | null = null;
 let pendingSdrStart: object | null = null;
 let earlySdrFrame: { sessionId: string; frame: VideoFrame } | null = null;
@@ -15,7 +22,7 @@ function clearEarlySdrFrame(): void {
 function postSdrFrame(sessionId: string, frame: VideoFrame): void {
   if (sessionId !== activeSdrSession || !/^https?:$/.test(window.location.protocol)) { frame.close(); return; }
   try {
-    window.postMessage({ type: 'backspace-sdr-frame', sessionId, frame }, window.location.origin, [frame]);
+    window.postMessage({ type: SDR_FRAME_MESSAGE, sessionId, frame }, window.location.origin, [frame]);
   } catch {
     frame.close();
     void ipcRenderer.invoke('sdr-capture-transport-error', sessionId).catch(() => {});
@@ -309,7 +316,6 @@ const desktopApi = {
   },
 };
 
-// One implementation, two context-isolated names: older hosted clients keep
-// working, while current clients prefer the Veyvox name. No IPC contract changes.
+// One implementation under two names: current web clients prefer the first.
 contextBridge.exposeInMainWorld('veyvox', desktopApi);
-contextBridge.exposeInMainWorld('backspace', desktopApi);
+contextBridge.exposeInMainWorld(OLD_BRIDGE_NAME, desktopApi);

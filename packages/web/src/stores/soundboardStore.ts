@@ -26,7 +26,7 @@ export const soundboardKey = (spaceId: string) => JSON.stringify([useAuthStore.g
 
 export function canPlaySoundboard(spaceId: string, channelId: string | undefined,
   voice = useVoiceStore.getState()): boolean {
-  if (!channelId || !voice.isLiveKitConnected || voice.voiceConnectionStatus !== 'connected'
+  if (!channelId || !voice.isCallConnected || voice.voiceConnectionStatus !== 'connected'
       || voice.currentVoiceChannelId !== channelId || voice.isDeafened) return false;
   const space = useSpaceStore.getState();
   const channel = space.spaceChannelIndex.get(channelId);
@@ -132,4 +132,4 @@ export const useSoundboardPreferences = create<Preferences>()(persist((set) => (
     return { shortcuts, favorites };
   }),
   setVolume: (volume) => set({ volume: Math.max(0, Math.min(100, volume)) }),
-}), { name: 'backspace-soundboard-preferences', partialize: s => ({ shortcuts: s.shortcuts, favorites: s.favorites, volume: s.volume }) }));
+}), { name: 'veyvox-soundboard-preferences', partialize: s => ({ shortcuts: s.shortcuts, favorites: s.favorites, volume: s.volume }) }));

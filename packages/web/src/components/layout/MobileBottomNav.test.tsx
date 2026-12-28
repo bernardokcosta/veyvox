@@ -56,12 +56,6 @@ afterEach(async () => {
 });
 
 describe('MobileBottomNav: You tab dot', () => {
-  it('stays dark when nothing retained is pending, regardless of old hub storage', () => {
-    localStorage.setItem('backspace_hub_seen_version_user-self', JSON.stringify({ version: '0.0.1' }));
-    renderNav();
-    expect(youDot()).toBeNull();
-    localStorage.removeItem('backspace_hub_seen_version_user-self');
-  });
 
   it('still lights on an instance update', () => {
     sources.instanceUpdate = true;

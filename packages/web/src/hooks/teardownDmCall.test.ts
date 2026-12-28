@@ -1,13 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // Stub heavy import leaves so useWebSocket can be imported in jsdom without
-// pulling in the LiveKit SDK / AudioWorklet graph. teardownDmCall only touches
+// pulling in the AudioWorklet graph. teardownDmCall only touches
 // voiceStore, which we exercise for real.
 vi.mock('../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({}) },
-}));
-vi.mock('./useLiveKit', () => ({
-  getActiveRoom: () => null,
 }));
 
 import { teardownDmCall } from './useWebSocket';
@@ -22,7 +19,7 @@ describe('teardownDmCall', () => {
       outgoingCall: null,
       disconnectFn: null,
       voiceConnectionStatus: 'disconnected',
-      isLiveKitConnected: false,
+      isCallConnected: false,
     });
   });
 

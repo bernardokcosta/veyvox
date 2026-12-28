@@ -10,7 +10,6 @@ export type BookmarkKind = typeof BOOKMARK_KINDS[number];
 
 /** Page size of `GET /api/bookmarks` when the request names none, and the most it allows. */
 export const BOOKMARKS_PAGE_DEFAULT = 30;
-export const BOOKMARKS_PAGE_MAX = 100;
 
 /**
  * What became of the original, worked out each time the list is read:

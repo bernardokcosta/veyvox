@@ -25,7 +25,7 @@ export interface VoiceChannelClick {
  *
  * `join` runs inside the click that decides it (the double click's second
  * click, or the confirm button), never from the timer: `joinVoiceChannel`
- * pre-arms the microphone and connects LiveKit within the user gesture.
+ * pre-arms the microphone and starts the call within the user gesture.
  *
  * Clicking the channel the user is already live in only navigates to it (that
  * is `join`'s job too), so it never asks. With the setting off (the

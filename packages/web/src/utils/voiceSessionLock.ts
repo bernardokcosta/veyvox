@@ -9,7 +9,7 @@
  * nothing is held, and the task runs as soon as it is asked for.
  */
 
-const VOICE_SESSION_LOCK = 'backspace-voice-session';
+const VOICE_SESSION_LOCK = 'veyvox-voice-session';
 
 function lockManager(): LockManager | null {
   if (typeof navigator === 'undefined') return null;

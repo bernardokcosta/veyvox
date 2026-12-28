@@ -1,38 +1,21 @@
-import type { Room } from 'livekit-client';
+import type { CallMedia } from '../voice/callMedia';
+import { getCallMedia } from '../voice/currentCall';
 import i18n from '../i18n';
 import { useVoiceStore, type ActiveDmCall } from '../stores/voiceStore';
 import { useUIStore } from '../stores/uiStore';
-import { getActiveRoom } from '../hooks/useLiveKit';
 import { wsSend } from '../hooks/useWebSocket';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useAuthStore } from '../stores/authStore';
-import { broadcastVoiceStatus, broadcastDeafenViaLiveKit, preArmMicrophone } from './voice';
+import { broadcastVoiceStatus, preArmMicrophone } from './voice';
 import { sendDmCallEnd } from './dmCall';
 import { stopScreenShare } from './screenShare';
-import { publishCamera, restartCamera } from './camera';
-import { describeCameraProblem, type CameraFacing } from './cameraSource';
+import { publishCamera, switchCamera } from './camera';
+import { describeCameraProblem, openCameraPreview, type CameraFacing } from './cameraSource';
+import { isMissingDeviceError, mediaErrorName } from './mediaErrors';
+import { recordVoiceFailure } from './voiceDiagnostics';
 import { getAndroidPermissions } from '../platform/androidHost';
 import { openScreenShareSetup } from '../stores/screenShareSetupStore';
 import { isAfkVoiceChannel } from './afkMove';
-
-/**
- * One-shot flag used to distinguish user-initiated camera-off from unexpected
- * track-end events (hardware unplug, OS permission revoke). Set right before
- * `setCameraEnabled(false)` in any deliberate disable path; consumed-and-cleared
- * by the camera-track `ended` handler in useLiveKit. Module-level by design:
- * never persisted, never on the store, single producer + single consumer.
- */
-let _intentionalCameraOff = false;
-
-export function markIntentionalCameraOff(): void {
-  _intentionalCameraOff = true;
-}
-
-export function consumeIntentionalCameraOff(): boolean {
-  const v = _intentionalCameraOff;
-  _intentionalCameraOff = false;
-  return v;
-}
 
 /**
  * Toggle mute. Respects space-mute/deafen guards.
@@ -40,12 +23,8 @@ export function consumeIntentionalCameraOff(): boolean {
  */
 export function handleMuteAction(isSpaceMuted: boolean, isSpaceDeafened: boolean): void {
   if (isSpaceMuted || isSpaceDeafened || getSpaceEnforcementState().isSpaceMuted) return;
-  const wasDeafened = useVoiceStore.getState().isDeafened;
   useVoiceStore.getState().toggleMic();
   broadcastVoiceStatus();
-  if (wasDeafened && !useVoiceStore.getState().isDeafened) {
-    broadcastDeafenViaLiveKit();
-  }
 }
 
 /**
@@ -55,7 +34,6 @@ export function handleDeafenAction(isSpaceDeafened: boolean): void {
   if (isSpaceDeafened) return;
   useVoiceStore.getState().toggleDeafen();
   broadcastVoiceStatus();
-  broadcastDeafenViaLiveKit();
 }
 
 /**
@@ -76,19 +54,6 @@ export function getSpaceEnforcementState(): { isSpaceMuted: boolean; isSpaceDeaf
 }
 
 /**
- * Whether the microphone must be silent right now, for whatever reason: the
- * user's own mute or deafen, a refused microphone, or a restriction of the
- * space (moderator mute or deafen, a missing SPEAK permission, the AFK
- * channel). Reads the stores, so it holds across an await.
- */
-export function isMicEffectivelyMuted(): boolean {
-  const { isMuted, isDeafened, micPermissionDenied } = useVoiceStore.getState();
-  if (isMuted || isDeafened || micPermissionDenied) return true;
-  const { isSpaceMuted, isSpaceDeafened } = getSpaceEnforcementState();
-  return isSpaceMuted || isSpaceDeafened;
-}
-
-/**
  * Toggle mute from a control that does not track the space restrictions
  * itself (the mobile call screens, the keybinds): the same path as the
  * desktop control bar, broadcast included.
@@ -104,17 +69,17 @@ export function toggleDeafenFromControl(): void {
 }
 
 /**
- * Toggle camera. Requires LiveKit room. Sole canonical camera-toggle path —
+ * Toggle camera. Requires a call. Sole canonical camera-toggle path —
  * the voice-bar button, mobile button, and keybind all funnel through here.
  */
 export async function handleCameraAction(): Promise<void> {
   // A camera may take seconds to open; an impatient second tap is not "off".
   if (cameraStarting) return;
   return queueCamera(async () => {
-    const room = getActiveRoom();
-    if (!room) return;
-    if (useVoiceStore.getState().isCameraOn) await turnCameraOff(room);
-    else await turnCameraOn(room);
+    const media = getCallMedia();
+    if (!media) return;
+    if (useVoiceStore.getState().isCameraOn) turnCameraOff(media);
+    else await turnCameraOn(media);
   });
 }
 
@@ -128,10 +93,13 @@ function queueCamera(run: () => Promise<void>): Promise<void> {
   return result;
 }
 
-async function turnCameraOn(room: Room): Promise<void> {
+async function turnCameraOn(media: CallMedia): Promise<void> {
   cameraStarting = true;
   try {
-    await publishCamera(room);
+    const track = await publishCamera(media);
+    // The call was left, or the server took the camera back, while it opened.
+    if (getCallMedia() !== media || media.sending('camera') !== track) return;
+    watchForLoss(media, track);
     useVoiceStore.setState({ isCameraOn: true });
     broadcastVoiceStatus();
   } catch (err) {
@@ -142,20 +110,55 @@ async function turnCameraOn(room: Room): Promise<void> {
   }
 }
 
-async function turnCameraOff(room: Room): Promise<void> {
-  // Mark this disable as intentional so the track-`ended` handler skips
-  // its unplug/permission-revoke probe + toast.
-  markIntentionalCameraOff();
-  try {
-    await room.localParticipant.setCameraEnabled(false);
-    useVoiceStore.setState({ isCameraOn: false });
-    broadcastVoiceStatus();
-  } catch (err) {
-    // Disable rejected — consume the flag so it doesn't poison the
-    // next genuine unplug.
-    consumeIntentionalCameraOff();
-    console.error('[voiceActions] Failed to turn the camera off:', err);
-  }
+function turnCameraOff(media: CallMedia): void {
+  void media.unpublish('camera');
+  useVoiceStore.setState({ isCameraOn: false });
+  broadcastVoiceStatus();
+}
+
+/**
+ * A capture ends by itself, unlike with `stop()`, when the camera is unplugged or its
+ * permission is taken away. Opening it once more tells which.
+ */
+function watchForLoss(media: CallMedia, track: MediaStreamTrack): void {
+  const isStillSent = () => getCallMedia() === media && media.sending('camera') === track;
+  track.addEventListener('ended', async () => {
+    if (!isStillSent()) return;
+    let copy: 'cameraUnavailable' | 'cameraPermissionRevoked' | 'cameraDisconnected' = 'cameraUnavailable';
+    try {
+      (await openCameraPreview()).getTracks().forEach((probe) => probe.stop());
+    } catch (err) {
+      if (mediaErrorName(err) === 'NotAllowedError') copy = 'cameraPermissionRevoked';
+      else if (isMissingDeviceError(err)) copy = 'cameraDisconnected';
+    }
+    // The question may have been on the screen for a while.
+    if (!isStillSent()) return;
+    turnCameraOff(media);
+    useUIStore.getState().addToast(i18n.t(`voice:feedback.${copy}`), 'warning');
+  });
+}
+
+/**
+ * Moves the live camera to the device chosen in the settings. When that one does not
+ * open, the setting goes back to the one that is live.
+ */
+export function switchLiveCamera(): Promise<void> {
+  return queueCamera(async () => {
+    const media = getCallMedia();
+    const before = media?.sending('camera')?.getSettings().deviceId ?? null;
+    const target = useVoiceStore.getState().cameraDeviceId;
+    if (!media || !useVoiceStore.getState().isCameraOn || before === target) return;
+    try {
+      watchForLoss(media, await switchCamera(media));
+    } catch (err) {
+      console.error('[voiceActions] Failed to switch cameras:', err);
+      recordVoiceFailure('voice-device-failed', err);
+      if (getCallMedia() !== media) return;
+      if (media.sending('camera')?.readyState !== 'live') turnCameraOff(media);
+      else if (useVoiceStore.getState().cameraDeviceId === target) useVoiceStore.getState().setCameraDeviceId(before);
+      useUIStore.getState().addToast(i18n.t('voice:feedback.cameraSwitchFailed'), 'warning');
+    }
+  });
 }
 
 function reportCameraProblem(err: unknown): void {
@@ -177,18 +180,18 @@ export function selectCameraFacing(facing: CameraFacing): Promise<void> {
     const previous = useVoiceStore.getState().cameraFacing;
     if (previous === facing) return;
     useVoiceStore.setState({ cameraFacing: facing });
-    const room = getActiveRoom();
-    if (!room || !useVoiceStore.getState().isCameraOn) return;
+    const media = getCallMedia();
+    if (!media || !useVoiceStore.getState().isCameraOn) return;
     try {
-      await restartCamera(room);
+      watchForLoss(media, await switchCamera(media));
     } catch (err) {
       console.error('[voiceActions] Failed to switch cameras:', err);
       useVoiceStore.setState({ cameraFacing: previous });
       useUIStore.getState().addToast(i18n.t('voice:feedback.cameraSwitchFailed'), 'warning');
       try {
-        await restartCamera(room);
+        watchForLoss(media, await switchCamera(media));
       } catch {
-        await turnCameraOff(room);
+        turnCameraOff(media);
       }
     }
   });
@@ -201,18 +204,14 @@ export function selectCameraFacing(facing: CameraFacing): Promise<void> {
  * Note: stopScreenShare manages voiceStore.isScreenSharing and broadcasts the
  * new voice status itself, so neither is repeated here.
  */
-export async function handleScreenShareAction(): Promise<void> {
-  const room = getActiveRoom();
-  if (!room) return;
+export function handleScreenShareAction(): void {
+  const media = getCallMedia();
+  if (!media) return;
   if (!useVoiceStore.getState().isScreenSharing) {
     openScreenShareSetup();
     return;
   }
-  try {
-    await stopScreenShare(room);
-  } catch (err) {
-    console.error('[voiceActions] Failed to stop screen share:', err);
-  }
+  stopScreenShare(media);
 }
 
 /**
@@ -265,7 +264,7 @@ export function isDmCallRunning(state: Pick<ReturnType<typeof useVoiceStore.getS
 }
 
 /**
- * Connect LiveKit to the call the client just entered, within the click (iOS
+ * Start the media of the call the client just entered, within the click (iOS
  * needs the gesture for audio), and turn the camera on once connected when
  * the call was asked for with it.
  */
@@ -285,7 +284,7 @@ function connectToDmCall(call: ActiveDmCall, withCamera: boolean): void {
 
 /**
  * Join the call already running in `dmChannelId`, the same way accepting its
- * ring does: the call becomes active here at once and LiveKit connects within
+ * ring does: the call becomes active here at once and its sound starts within
  * the click. Returns false, sending nothing, when `canStartDmCall` refuses.
  */
 export function joinDmCall(dmChannelId: string, options: DmCallOptions = {}): boolean {
@@ -303,7 +302,7 @@ export function joinDmCall(dmChannelId: string, options: DmCallOptions = {}): bo
  * Answer the call ringing in. The call becomes active at once, without
  * waiting for `dm_call_accepted` (that event races with the connect's async
  * AudioContext resume). The microphone is armed and
- * LiveKit connects within the tap. Returns false when nothing rings.
+ * the sound starts within the tap. Returns false when nothing rings.
  */
 export function acceptIncomingDmCall(): boolean {
   const voice = useVoiceStore.getState();
@@ -326,7 +325,7 @@ export function acceptIncomingDmCall(): boolean {
 export async function turnCameraOnInDmCall(roomKey: string): Promise<void> {
   const { activeDmCall, isCameraOn } = useVoiceStore.getState();
   if (!activeDmCall || activeDmCall.dmChannelId !== roomKey || isCameraOn) return;
-  if (!getActiveRoom()) return;
+  if (!getCallMedia()) return;
   await handleCameraAction();
 }
 
@@ -344,7 +343,7 @@ export function cancelOutgoingDmCall(dmChannelId: string): boolean {
 }
 
 /**
- * Connect again to the voice the client kept after LiveKit gave up
+ * Connect again to the voice the client kept after it gave up
  * reconnecting: the DM call, or the voice channel. The Retry action of the
  * sidebar and the mobile mini bar. When it fails the call stays selected, so
  * Retry stays too.
@@ -396,7 +395,6 @@ export function handleDisconnectAction(): void {
     voice.leaveVoice();
   }
 
-  // Tear down the LiveKit connection
   if (disconnectFn) disconnectFn();
 
   // Exit fullscreen if active

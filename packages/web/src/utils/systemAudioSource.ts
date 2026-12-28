@@ -1,7 +1,7 @@
 import { getElectronAPI } from '../platform/platform';
 
 /**
- * System audio without Backspace's own playback, on the desktop app where
+ * System audio without Veyvox's own playback, on the desktop app where
  * Chromium's loopback cannot leave it out (#358, Linux). The main process
  * routes every other app's playback into a virtual PipeWire source
  * (packages/desktop/src/systemAudio.ts); here that source is opened like a
@@ -24,7 +24,7 @@ export function isAppSystemAudioSource(device: Pick<MediaDeviceInfo, 'kind' | 'l
  * Whether this desktop app has the bridge the source needs. The web client
  * tells the main process so when it asks what a system-audio share carries
  * (`getSystemAudioCapability`): only a client that opens the source leaves
- * Backspace's own playback out on Linux.
+ * Veyvox's own playback out on Linux.
  */
 export function canOpenAppSystemAudioSource(): boolean {
   const api = getElectronAPI();

@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getActiveRoom } from './useLiveKit';
-vi.mock('./useLiveKit', () => ({ getActiveRoom: vi.fn(() => null) }));
+import { sessionReplaced } from '../voice/callSession';
+vi.mock('../voice/callSession', () => ({ sessionReplaced: vi.fn(), receiveMedia: vi.fn(), seatLost: vi.fn() }));
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 import { useWebSocket } from './useWebSocket';
 import { useAuthStore } from '../stores/authStore';
@@ -27,7 +27,7 @@ beforeEach(() => {
   visibility = 'visible';
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
   useVoiceStore.setState(useVoiceStore.getInitialState());
-  vi.mocked(getActiveRoom).mockReturnValue(null);
+  vi.mocked(sessionReplaced).mockClear();
   useAuthStore.setState({ token: 'native-token', user: me });
   for (const name of ['loadFriends', 'loadRequests'] as const) vi.spyOn(useSocialStore.getState(), name).mockResolvedValue(undefined);
   for (const name of ['fetchStreamingLimits', 'fetchGifEnabled'] as const) vi.spyOn(useSettingsStore.getState(), name).mockResolvedValue(undefined);
@@ -70,10 +70,9 @@ describe('the heartbeat', () => {
 });
 
 describe('a network change', () => {
-  it('replaces a socket that does not answer in five seconds and reclaims the voice session once', () => {
+  it('replaces a socket that does not answer in five seconds and tells the call about it once', () => {
     const dead = connected();
-    useVoiceStore.setState({ currentVoiceChannelId: 'voice', voiceConnectionStatus: 'connected' });
-    vi.mocked(getActiveRoom).mockReturnValue({ state: 'connected' } as never);
+    vi.mocked(sessionReplaced).mockClear();
     comeOnline(); comeOnline();
     expect(pings(dead)).toBe(1);
     wait(5_000);
@@ -81,8 +80,7 @@ describe('a network change', () => {
     expect(others).toEqual([]);
     expect(next).not.toBe(dead);
     act(() => { next!.open(); next!.deliver(ready()); });
-    const joins = TestWebSocket.all.flatMap((ws) => ws.sent.filter((event) => event.type === 'voice_join'));
-    expect(joins).toEqual([{ type: 'voice_join', channelId: 'voice' }]);
+    expect(sessionReplaced).toHaveBeenCalledOnce();
   });
 
   it('keeps a socket that answers', () => {

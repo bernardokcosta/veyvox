@@ -8,27 +8,24 @@ port=38129
 address="http://127.0.0.1:$port"
 fixture=packages/mobile/test/android-input-fixture.mjs
 screen_width=432
-# Serve the probe under /api, outside Workbox's navigation fallback. These
-# files are present only in the disposable build used by the emulator.
-mkdir -p packages/web/dist/api
-for probe in android-media-probe.html android-media-probe.js; do
-  test ! -e "packages/web/dist/api/$probe"
-  cp "packages/mobile/test/$probe" "packages/web/dist/api/$probe"
-done
+# A page for the camera and the microphone. The service worker answers any other address
+# than those that begin with /ws, /api and /uploads with the client itself.
+cp packages/mobile/test/ws-media-probe.{html,js} packages/web/dist/
 
-(cd packages/server && NODE_ENV=test HOST=127.0.0.1 PORT="$port" PUBLIC_ORIGIN="$address" \
+(HOST=127.0.0.1 PORT="$port" PUBLIC_ORIGIN="$address" \
   JWT_SECRET="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')" \
   DB_PATH="$temporary/android.sqlite" UPLOAD_DIR="$temporary/uploads" \
+  VEYVOX_WEB_DIR=packages/web/dist VEYVOX_UPDATE_CHECK=false \
   REGISTRATION_OPEN=true BACKUP_DISABLED=true TRUSTED_PROXY_HOPS=0 \
-  exec node --import tsx src/index.ts) >"$temporary/server.log" 2>&1 &
+  exec target/debug/veyvox) >"$temporary/server.log" 2>&1 &
 server=$!
 node packages/mobile/test/android-origin-fixture.mjs "$temporary/unexpected-origin" >"$temporary/origin.log" 2>&1 &
 origin_fixture=$!
-trap 'kill "$server" "$origin_fixture" 2>/dev/null || true; for reversed in "$port" 38131 38132; do adb reverse --remove "tcp:$reversed" 2>/dev/null || true; done; rm -f packages/web/dist/api/android-media-probe.html packages/web/dist/api/android-media-probe.js; rm -rf -- "$temporary"' EXIT
+trap 'kill "$server" "$origin_fixture" 2>/dev/null || true; for reversed in "$port" 38131 38132; do adb reverse --remove "tcp:$reversed" 2>/dev/null || true; done; rm -f packages/web/dist/ws-media-probe.*; rm -rf -- "$temporary"' EXIT
 trap 'echo "Android WebView smoke failed at line $LINENO: $BASH_COMMAND" >&2; tail -35 "$temporary/server.log"; adb logcat -d | grep -E "AndroidRuntime|Veyvox|chromium|AudioRecord|AudioFlinger|AudioPolicy|FATAL EXCEPTION" | tail -150 || true; adb exec-out screencap -p > "$evidence/veyvox-android-failure.png" || true; adb exec-out cat /sdcard/veyvox-window.xml > "$evidence/veyvox-android-failure.xml" || true' ERR
 
 curl --retry 25 --retry-delay 1 --retry-connrefused --fail --silent --show-error "$address/api/health" >/dev/null
-curl --fail --silent --show-error "$address/api/android-media-probe.html" | grep -F 'Test camera and microphone' >/dev/null
+curl --fail --silent --show-error "$address/ws-media-probe.html" | grep -F 'Test camera and microphone' >/dev/null
 node "$fixture" seed "$address" "$temporary/seed.json"
 adb reverse "tcp:$port" "tcp:$port"
 adb reverse tcp:38131 tcp:38131

@@ -7,7 +7,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useScreenShareSetupStore } from '../../stores/screenShareSetupStore';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
-import { getActiveRoom } from '../../hooks/useLiveKit';
+import { getCallMedia } from '../../voice/currentCall';
 import { broadcastVoiceStatus } from '../../utils/voice';
 import {
   stageScreenCapture,
@@ -476,12 +476,12 @@ function ScreenShareSetupCard() {
 
   const handleStart = useCallback(async () => {
     const stream = stagedRef.current;
-    const room = getActiveRoom();
-    if (!stream || !room) { setError('startFailed'); return; }
+    const media = getCallMedia();
+    if (!stream || !media) { setError('startFailed'); return; }
     setStarting(true);
     setError(null);
     const generation = stageGenerationRef.current;
-    const ok = await publishScreenShare(room, stream, { sourceId: selectedId, pickerMode });
+    const ok = await publishScreenShare(media, stream, { sourceId: selectedId, pickerMode });
     // Close/reopen or another pick during negotiation owns a different setup.
     // The old capture is already aborted; do not clear the new preview/error.
     if (generation !== stageGenerationRef.current || stagedRef.current !== stream) return;
@@ -500,7 +500,7 @@ function ScreenShareSetupCard() {
     // tile we enumerated has an id worth keeping — a browser or portal capture
     // has none, and stores null so a stale one cannot outlive it.
     useVoiceStore.getState().setLastScreenShareSourceId(selectedId);
-    // Ownership moved to LiveKit: do not stop the tracks on close
+    // Ownership moved to the call: do not stop the tracks on close
     captureAbortRef.current = null;
     ownsCaptureRef.current = false;
     stagedRef.current = null;

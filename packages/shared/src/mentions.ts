@@ -10,12 +10,12 @@
 //   <@&owner>   the space's owner (`OWNER_MENTION_ID`), named by the owner
 //               group's title. No role has this id: role ids are snowflakes.
 //   @everyone   every member who can see the channel
-//   @here       the same audience as @everyone. Backspace has no "online
+//   @here       the same audience as @everyone. Veyvox has no "online
 //               only" audience at alert time; each recipient's own settings
 //               decide.
 //
 // Tokens inside inline code or fenced code blocks are not mentions.
-// docs/systems/permissions.md, "Mass mentions", holds the rules.
+// docs/systems/permissions.md, "Mentioning many people", holds the rules.
 
 /**
  * Code spans (fenced, then inline), a role token, a user token, or
@@ -110,11 +110,6 @@ export function requiresMentionEveryone(
     if (!old.roleIds.has(roleId) && !freelyMentionable.has(roleId)) return true;
   }
   return false;
-}
-
-/** Whether `content` has a role token, the one mass mention the space's own settings can open to every member. */
-export function hasRoleMention(content: string | null | undefined): boolean {
-  return parseMentions(content).roleIds.size > 0;
 }
 
 /**

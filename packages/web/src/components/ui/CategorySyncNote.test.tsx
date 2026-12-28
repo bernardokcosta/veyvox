@@ -3,8 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CategorySyncNote } from './CategorySyncNote';
 
-// The note above a channel's overrides (permissions.md, "Channels synced with
-// their category").
+// The note above a channel's overrides (permissions.md, "Following the category").
 describe('CategorySyncNote', () => {
   it('offers no sync while synced', () => {
     render(<CategorySyncNote categoryName="Staff" synced blocked={false} onSync={vi.fn()} />);

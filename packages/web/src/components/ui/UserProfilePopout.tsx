@@ -72,8 +72,8 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
   const isMobile = useUIStore((s) => s.isMobile);
   useBackLayer(true, onClose);
   // Edit Roles opens the member role editor, which is desktop-only. It is
-  // offered by the rule the editor gates with (permissions.md, "Role
-  // hierarchy"), read from the loaded space the card was opened in.
+  // offered by the rule the editor gates with (permissions.md, "Rank"),
+  // read from the loaded space the card was opened in.
   const canEditRoles = useSpaceStore((s) => {
     if (!member || s.currentSpaceId !== member.spaceId) return false;
     const space = s.spaces.find((sp) => sp.id === member.spaceId);
@@ -84,8 +84,8 @@ export function UserProfilePopout({ user: propUser, onClose, anchor, placement =
 
   const [mutualCounts, setMutualCounts] = useState<{ friends: number; spaces: number } | null>(null);
 
-  // Native account IDs identify the sharer. LiveKit is authoritative in our
-  // connected room; visible WS presence decides elsewhere.
+  // Native account IDs identify the sharer. The participants are authoritative
+  // in our own call; visible WS presence decides elsewhere.
   const voiceUsers = useVoiceStore((s) => s.voiceUsers);
   const screenParticipants = useVoiceStore((s) => s.participants);
   const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);

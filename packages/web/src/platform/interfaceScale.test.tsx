@@ -27,7 +27,7 @@ afterEach(() => {
   document.documentElement.style.removeProperty('zoom');
   document.documentElement.style.removeProperty('--interface-scale');
   document.documentElement.style.removeProperty('--titlebar-inset');
-  delete window.backspace;
+  delete window.veyvox;
   delete document.documentElement.dataset.viewport;
   vi.restoreAllMocks();
   useUIStore.setState({ isMobile: false, activeModal: null, mobileStack: [] });
@@ -76,7 +76,7 @@ describe('interface scale', () => {
     expect(position.left).toBe(108);
   });
   it.each(INTERFACE_SCALES)('shares the unscaled native titlebar inset at %i%%', scale => {
-    window.backspace = {} as BackspaceElectronAPI;
+    window.veyvox = {} as VeyvoxElectronAPI;
     useInterfaceScaleStore.getState().setScale(scale);
     startInterfaceScale();
     expect(document.documentElement.style.getPropertyValue('--titlebar-inset')).toBe('calc(33px / var(--interface-scale))');
@@ -88,10 +88,10 @@ describe('interface scale', () => {
   });
   it.each(INTERFACE_SCALES)('persists and restores %i%%', async scale => {
     useInterfaceScaleStore.getState().setScale(scale);
-    const persisted = localStorage.getItem('backspace-interface-scale');
+    const persisted = localStorage.getItem('veyvox-interface-scale');
     expect(JSON.parse(persisted!).state.scale).toBe(scale);
     useInterfaceScaleStore.getState().setScale(100);
-    localStorage.setItem('backspace-interface-scale', persisted!);
+    localStorage.setItem('veyvox-interface-scale', persisted!);
     await useInterfaceScaleStore.persist.rehydrate();
     expect(useInterfaceScaleStore.getState().scale).toBe(scale);
   });

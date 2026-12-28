@@ -2,7 +2,7 @@
 // Shows the REST reaction call; nothing is posted.
 import { createBot } from './client.mjs';
 
-const bot = createBot({ baseUrl: process.env.BACKSPACE_URL, token: process.env.BOT_TOKEN });
+const bot = createBot({ baseUrl: process.env.VEYVOX_URL, token: process.env.BOT_TOKEN });
 
 bot.run(async (event) => {
   if (event.type !== 'message_created') return;

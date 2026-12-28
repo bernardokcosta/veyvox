@@ -1,13 +1,13 @@
-// A minimal Backspace bot client: REST helper plus a WebSocket loop that
+// A minimal Veyvox bot client: REST helper plus a WebSocket loop that
 // reconnects. Node >= 22, no dependencies.
 //
-//   BACKSPACE_URL=https://chat.example.com BOT_TOKEN=... node examples/bots/echo.mjs
+//   VEYVOX_URL=https://chat.example.com BOT_TOKEN=... node examples/bots/echo.mjs
 
 /** Close code of a socket refused because the token is open elsewhere (shared BOT_TOKEN_IN_USE_CLOSE_CODE). */
 const BOT_TOKEN_IN_USE = 4409;
 
 export function createBot({ baseUrl, token }) {
-  if (!baseUrl || !token) throw new Error('set BACKSPACE_URL and BOT_TOKEN');
+  if (!baseUrl || !token) throw new Error('set VEYVOX_URL and BOT_TOKEN');
   const http = baseUrl.replace(/\/+$/, '');
   const wsUrl = `${http.replace(/^http/, 'ws')}/ws`;
   let socket = null;

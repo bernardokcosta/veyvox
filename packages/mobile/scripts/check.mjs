@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isReleaseVersion } from '../../../scripts/versions.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -12,7 +13,7 @@ const appId = 'io.github.bernardokcosta.veyvox';
 
 const requirements = [
   [pkg.name === '@veyvox/mobile' && pkg.version === workspace.version, 'mobile package version must match the workspace'],
-  [/^\d+\.\d+\.\d+$/.test(pkg.version), 'a stable APK version is required'],
+  [isReleaseVersion(pkg.version), 'the version is none that is released'],
   [manifest.includes(`package="${appId}"`), 'Android application ID changed'],
   [manifest.includes('android:name=".VeyvoxActivity"'), 'Android launcher is missing'],
   [manifest.includes('android:windowSoftInputMode="adjustResize"'), 'Android must resize the WebView for the keyboard'],

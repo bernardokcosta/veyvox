@@ -54,6 +54,20 @@ if (!navigator.mediaDevices) {
   });
 }
 
+// Neither a MediaStream; what a <video> draws is not looked at in tests.
+if (typeof MediaStream === 'undefined') {
+  Object.defineProperty(globalThis, 'MediaStream', {
+    value: class MediaStream {
+      constructor(private readonly tracks: MediaStreamTrack[] = []) {}
+      getTracks(): MediaStreamTrack[] {
+        return this.tracks;
+      }
+    },
+    configurable: true,
+    writable: true,
+  });
+}
+
 // Polyfill ClipboardItem for jsdom (not included in jsdom)
 if (typeof ClipboardItem === 'undefined') {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

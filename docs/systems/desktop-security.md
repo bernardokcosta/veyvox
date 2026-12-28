@@ -3,8 +3,8 @@
 Source files:
 - `packages/desktop/src/main.ts` — `BrowserWindow` webPreferences, `will-navigate` deny handler, `setWindowOpenHandler`
 - `packages/desktop/src/navigationPolicy.ts` — pure `will-navigate` allow/deny decision logic (unit-tested)
-- `packages/desktop/scripts/afterPack.js` — native-module cleanup/target validation, macOS helper-name alignment, then Electron fuse-flipping and (on macOS) final ad-hoc signing, in that order (electron-builder's single `afterPack` hook)
-- `packages/desktop/scripts/macSign.js` — macOS helper-layout alignment/verification and ad-hoc `codesign` fallback; signing stays last and stands aside when a real signing identity is configured
+- `packages/desktop/scripts/afterPack.js` — native-module cleanup/target validation, then Electron fuse-flipping and (on macOS) final ad-hoc signing, in that order (electron-builder's single `afterPack` hook)
+- `packages/desktop/scripts/macSign.js` — macOS helper-layout verification and ad-hoc `codesign` fallback; signing stays last and stands aside when a real signing identity is configured
 - `packages/desktop/electron-builder.yml` — build config; `asarUnpack`, `afterPack` wiring
 - `.github/workflows/release.yml` — release build matrix; sets `CSC_IDENTITY_AUTO_DISCOVERY: "false"` for every platform, which stops electron-builder from searching the runner's keychain for a signing identity. That disables identity *discovery*, which is not the same as not signing at all: macOS bundles are still ad-hoc signed by `macSign.js`, while Windows and Linux artifacts ship unsigned. The workflow also re-checks the final macOS `.app` with `codesign --verify --deep --strict` after the build.
 
@@ -12,18 +12,18 @@ Source files:
 
 ## webPreferences posture
 
-Profile initialization fails closed before normal startup when the existing
-fork profile cannot be inspected or safely migrated. Only `ENOENT` is absence;
-permission errors or non-directory profile paths cannot trigger a fresh profile.
-Cross-device copies are staged and atomically promoted without deleting their
-source. The public name does not authorize importing the official upstream app's
-profile or changing the legacy runtime encryption identity.
+Profile initialization fails closed before normal startup when an existing
+profile cannot be inspected or safely moved (`userDataMigration.ts`). Only
+`ENOENT` is absence; permission errors or non-directory profile paths cannot
+trigger a fresh profile. Cross-device copies are staged and atomically promoted
+without deleting their source. Only the folders this app used itself are moved,
+never the profile of another app.
 
 `main.ts`'s `createWindow()` constructs the single `BrowserWindow` with:
 
 | Setting | Value | Effect |
 |---|---|---|
-| `contextIsolation` | `true` | Renderer JS runs in an isolated context from the preload script's privileged APIs; the renderer cannot reach into `window.backspace`'s implementation or Node internals directly. |
+| `contextIsolation` | `true` | Renderer JS runs in an isolated context from the preload script's privileged APIs; the renderer cannot reach into `window.veyvox`'s implementation or Node internals directly. |
 | `nodeIntegration` | `false` | The renderer has no direct access to Node.js globals (`require`, `process`, `fs`, ...). |
 | `sandbox` | `true` | The renderer process runs inside Electron's OS-level sandbox (Chromium's sandbox), matching Chrome's own security model for untrusted web content. |
 
@@ -34,12 +34,11 @@ trust does not weaken isolation or grant another server credentials.
 
 ## Read-only system language bridge
 
-Veyvox's bridge alias changes only the exposed name. `window.veyvox` and the
-legacy `window.backspace` share the same privileged implementation and existing
-named IPC channels; neither exposes Node or generic IPC. Renderer consumers use
-the canonical-first platform resolver and retain old-shell capability checks.
-Dual-scheme deep links are bounded to validated join/channel routes before main
-dispatch; a protocol rename cannot grant arbitrary external/file navigation.
+`window.veyvox` and its old name `window.backspace` are the same object with the
+same named IPC channels; neither exposes Node or generic IPC. Links in both
+schemes (`veyvox://` and the old `backspace://`) are bounded to validated
+join/channel routes before main dispatches them, so neither can navigate to an
+arbitrary address or file.
 
 `languageIpc.ts` exposes only the named `get-system-languages` getter and validates
 the existing `set-language` mode. Main checks both sender webContents and senderFrame
@@ -78,44 +77,31 @@ Path resolution in `afterPack.js` matches electron-builder 26's own `addElectron
 
 | Fuse | State | Why |
 |---|---|---|
-| `RunAsNode` | Disabled | Prevents `ELECTRON_RUN_AS_NODE=1 "./Backspace Fork"` (or an equivalent env var) from turning the packaged binary into an arbitrary Node.js code execution vector. This codebase never sets that env var or calls `process.fork()` on itself, so disabling it has no functional impact. |
+| `RunAsNode` | Disabled | Prevents `ELECTRON_RUN_AS_NODE=1 ./veyvox` (or an equivalent env var) from turning the packaged binary into an arbitrary Node.js code execution vector. This codebase never sets that env var or calls `process.fork()` on itself, so disabling it has no functional impact. |
 | `EnableNodeCliInspectArguments` | Disabled | Prevents `--inspect`/`--inspect-brk` from attaching a debugger to a running instance, which would otherwise let a local attacker read/write the main process's memory and call any Electron/Node API it has access to. |
 | `OnlyLoadAppFromAsar` | Enabled | Electron will only load application code from `app.asar`, refusing to load from a sibling unpacked directory an attacker could plant. Compatible with the existing `asarUnpack: **/*.node` config: that setting unpacks native `.node` addons only, which are loaded via Node's own `dlopen`, not Electron's asar-aware app-code loader — `OnlyLoadAppFromAsar` does not affect them. |
 
 Inspect a packaged build's fuse states with:
 ```bash
-pnpm --filter @veyvox/desktop exec electron-fuses read --app "/path/to/Backspace Fork.app"
+pnpm --filter @veyvox/desktop exec electron-fuses read --app /path/to/Veyvox.app
 ```
 
 `@electron/fuses` is on the `^2.1.3` line. It was held at `^1.8.0` while `release.yml`'s desktop `build` job ran on Node 20: `2.0.0` made the package ESM-only and declared `engines: >=22.12.0`, and `afterPack.js` is CommonJS, so a plain `require()` of it resolves only on Node `>=20.19`/`>=22.12`. Two things moved to lift that:
 
 - `afterPack.js` loads the package with `await import('@electron/fuses')` rather than `require()`. `flipElectronFuses()` was already `async`, and a dynamic import is the one form that works from CommonJS on every Node version, so the hook no longer depends on the `require(esm)` backport being present.
-- The desktop `build` job runs on Node 24, matching `.nvmrc`, CI and the `org.freedesktop.Sdk.Extension.node24` SDK the Flatpak build already packages this same app with. That satisfies the package's own `engines` floor instead of working around it.
+- The desktop `build` job runs on Node 24, matching `.nvmrc` and CI. That satisfies the package's own `engines` floor instead of working around it.
 
 This is the *build* Node only. The shipped app runs on the Node that Electron bundles, which none of this touches.
 
 The `flipFuses`/`FuseVersion`/`FuseV1Options` API is unchanged across the major, and so is the `read` CLI's `<Fuse> is <State>` output that `release.yml`'s verification step parses. `2.1.3` also carries a fix specific to how this hook calls it — `pathToFuseFile` now only treats a real `.app` bundle path as a bundle (electron/fuses#123), which is the darwin path `flipElectronFuses()` builds.
 
-## Retained macOS helper identity
+## macOS helper names
 
-Electron 45 resolves helper bundles/executables using `CFBundleName`, not
-`CFBundleDisplayName` or the main executable name. electron-builder 26 derives
-helper filenames from `sanitizedProductName`, even when `executableName` is
-retained. Mixing public Veyvox with internal `Backspace Fork` therefore produces
-a signed but unlaunchable bundle (`Unable to find helper app`, native SIGTRAP).
-Before flipping fuses or signing, the existing hook aligns only helper bundle
-paths, executable filenames and their `CFBundleExecutable` fields with the actual
-retained `CFBundleName`. It preserves helper bundle identifiers, display names,
-binary bytes and the main bundle/profile identity. All collisions/inconsistencies
-are checked before the first rename; failure aborts packaging rather than merging
-or overwriting a destination. Signing still seals the final layout, without new
-entitlements, certificates, trust bypasses or fuse changes. Both the package
-verifier and the actual installed gate check the required helper layout before
-launch. A valid signature alone is not sufficient evidence of a usable bundle.
-
-The name/layout tests include the actual pinned builder's `createMacApp` with
-unexecuted fixture files, demonstrating the mismatch and repair on any host.
-Only native macOS installed acceptance proves the real process launches.
+Electron 45 finds its helper apps by the main bundle's `CFBundleName`, while
+electron-builder 26 names them after the product. Both are `Veyvox`. If they ever
+differ, the bundle is validly signed and still does not launch (`Unable to find
+helper app`), so `verifyMacHelperLayout()` in `macSign.js` checks the finished
+package and the installed app in the release workflow.
 
 ## Asar integrity — what's NOT enabled, and why
 
@@ -133,7 +119,7 @@ Why:
 `main.ts` attaches a `will-navigate` listener to the main window's `webContents` (see `createWindow()`, right after the existing `setWindowOpenHandler`). Its decision logic lives in `navigationPolicy.ts`'s `isNavigationAllowed()`, which is unit-tested independently of Electron.
 
 **Mechanism:** Electron's `will-navigate` event fires only for page/user-initiated top-level navigation — a clicked link, a `window.location` assignment from renderer JS, a meta-refresh. It does **not** fire for main-process-initiated `webContents.loadURL()` / `loadFile()` / `back()` / `forward()` calls. This app's three legitimate top-level navigation paths are all main-process calls:
-- The initial instance load (`BACKSPACE_URL` env var or a saved instance URL) — `loadURL()`.
+- The initial instance load (`VEYVOX_URL` env var or a saved instance URL) — `loadURL()`.
 - The `file://` instance picker (no saved/env instance) — `loadFile()`.
 - Selected-server replacement from the bundled picker (`set-instance-url`) and returning to it (`clear-instance-url`) — guarded main-frame IPC followed by `loadURL()`/`loadFile()`.
 
@@ -205,11 +191,11 @@ Once Developer ID / Authenticode signing (above) is wired up, `electron-updater`
 Squirrel.Mac validates a staged update against the **running app's designated requirement**. For an ad-hoc signed bundle, `codesign` derives that requirement from the binary's own code directory hash. Read off a shipped 1.0.3 build:
 
 ```
-$ codesign -d -r- /Applications/Backspace.app
-Executable=/Applications/Backspace.app/Contents/MacOS/Backspace
+$ codesign -d -r- /Applications/Veyvox.app
+Executable=/Applications/Veyvox.app/Contents/MacOS/Veyvox
 # designated => cdhash H"4a9e49fe20f82802702a4e9d752748e990909659"
 
-$ codesign -dv /Applications/Backspace.app
+$ codesign -dv /Applications/Veyvox.app
 CodeDirectory v=20400 size=302 flags=0x2(adhoc) ...
 Signature=adhoc
 TeamIdentifier=not set
@@ -222,7 +208,6 @@ designated => identifier "com.example.app" and anchor apple generic and
   certificate leaf[subject.OU] = "TEAMID"
 ```
 
-`~/Library/Caches/io.github.bernardokcosta.backspacefork.ShipIt` exists but is empty on affected machines: Squirrel created its state directory, failed validation, and wrote nothing.
 
 **The app now measures this at runtime** rather than hardcoding "macOS cannot update". `packages/desktop/src/updateCapability.ts` runs the `codesign -d -r-` probe, classifies the requirement, and reports `manual` for a bare cdhash and `auto` for anything certificate-anchored. Consequences: `autoDownload` is off in manual mode (the ad-hoc build was otherwise pulling the full release archive on every check and storing it twice, 228 MB measured, for a file it could never apply), no Restart button is offered, and the copy says plainly that the build cannot update itself. **When a Developer ID lands in CI, that probe flips to `auto` on its own with no code change.** See [desktop.md](desktop.md) for the full update flow.
 

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
+import type { GameRoomFeatures } from '@veyvox/shared/src/games';
+import { api, HttpError } from '../../api/client';
 import { GameIframeHost } from './GameIframeHost';
 import { useGamePresentationStore } from './gamePresentation';
 import { useAuthStore } from '../../stores/authStore';
@@ -15,7 +17,6 @@ const keys = vi.hoisted(() => ({ needed: false, relay: vi.fn(), release: vi.fn()
 vi.mock('../../utils/gameKeys', () => ({
   gameKeysNeedRelay: () => keys.needed, relayGameKey: keys.relay, releaseGameKeys: keys.release,
 }));
-vi.mock('../../hooks/useLiveKit', () => ({ getActiveRoom: () => null }));
 
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: {
@@ -65,7 +66,7 @@ beforeEach(() => {
   });
   useVoiceStore.setState({
     currentVoiceChannelId: 'ch-1',
-    isLiveKitConnected: true,
+    isCallConnected: true,
     voiceConnectionStatus: 'connected',
     isDeafened: false,
     spaceDeafenedUserIds: new Set(),
@@ -86,9 +87,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function mountGame() {
+function mountGame(roomFeatures?: GameRoomFeatures) {
   const { container, unmount, rerender } = render(
-    <GameIframeHost gameId="juns" version="1.0.0" roomId="room-1" channelId="ch-1" spaceId="sp-1" />,
+    <GameIframeHost gameId="juns" version="1.0.0" roomId="room-1" channelId="ch-1" spaceId="sp-1" roomFeatures={roomFeatures} />,
   );
   const iframe = container.querySelector('iframe') as HTMLIFrameElement;
   const contentWindow = { postMessage: vi.fn() };
@@ -310,5 +311,39 @@ describe('GameIframeHost focus handling', () => {
       { type: 'host:focus_changed', focused: true },
       '*',
     );
+  });
+});
+
+describe('GameIframeHost connection of the match', () => {
+  const participant = (name: string) => ({ userId: name, username: name, cachedUser: { username: name, displayName: name.toUpperCase(), avatar: null } });
+
+  it('lets the game in with who is in the call, and says when that changes', async () => {
+    const told: { type: string; people?: unknown; admission?: unknown }[] = [];
+    let says: ((event: { data: unknown }) => void) | null = null;
+    vi.stubGlobal('Worker', class {
+      set onmessage(listener: (event: { data: unknown }) => void) { says = listener; }
+      postMessage(message: { type: string }) { told.push(message); }
+    });
+    const enter = vi.spyOn(api.games, 'enterRoom')
+      .mockResolvedValueOnce({ url: 'u', certificate: 'c', relay: '/api/play', ticket: 't' })
+      .mockRejectedValueOnce(new HttpError(403, 'no', undefined, 'forbidden'))
+      .mockRejectedValueOnce(new HttpError(503, 'not yet'));
+    useVoiceStore.setState({ participants: [participant('bob')] as never });
+    const { from, sent } = mountGame({ realtime: 1 });
+    const admissions = () => told.filter(({ type }) => type === 'admission').map(({ admission }) => admission);
+
+    from({ type: 'game:ready' });
+    from({ type: 'game:realtime_open', requestId: 'r1', port: true });
+    expect(sent('host:init')[0].features).toMatchObject({ realtime: 1, realtimePort: 1 });
+    expect(told[0]).toMatchObject({ type: 'start', people: { bob: { displayName: 'BOB', avatarUrl: null } } });
+    for (let i = 0; i < 3; i++) {
+      await act(async () => { says?.({ data: { type: 'admit' } }); await vi.advanceTimersByTimeAsync(1); });
+    }
+    expect(enter).toHaveBeenCalledWith('ch-1', 'juns', 'room-1');
+    expect(admissions()).toEqual([expect.objectContaining({ ticket: 't' }), 'not_permitted', 'later']);
+
+    act(() => useVoiceStore.setState({ participants: [participant('bob'), participant('carol')] as never }));
+    expect(Object.keys(told.at(-1)!.people as object)).toEqual(['bob', 'carol']);
+    vi.unstubAllGlobals();
   });
 });

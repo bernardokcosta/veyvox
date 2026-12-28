@@ -13,7 +13,7 @@ vi.mock('../../utils/voiceActions', () => ({ handleCameraAction: vi.fn(), handle
   handleScreenShareAction: vi.fn(), reconnectVoice: vi.fn() }));
 const target = { userId: 'account', origin: window.location.origin, channelId: 'voice', spaceId: 'space-1' };
 beforeEach(() => {
-  useVoiceStore.setState({ currentVoiceChannelId: 'voice', activeDmCall: null, isLiveKitConnected: true,
+  useVoiceStore.setState({ currentVoiceChannelId: 'voice', activeDmCall: null, isCallConnected: true,
     voiceConnectionStatus: 'connected', connectionError: null, voiceRejoinPending: false, rnnoiseEnabled: true, isMuted: true });
   useGameStore.getState().reset();
   useGameStore.getState().setSupported(true);
@@ -34,12 +34,11 @@ describe('voice sidebar game entry and audio processing control', () => {
     expect(games.parentElement).not.toContainElement(processing);
     expect(processing).toHaveAttribute('aria-pressed', 'true');
   });
-  it('says it is reconnecting while a dropped call is rejoined, and still offers Retry', () => {
-    useVoiceStore.setState({ voiceConnectionStatus: 'disconnected', isLiveKitConnected: false, connectionError: 'network_disconnect', voiceRejoinPending: true });
+  it('says it is reconnecting while the connection of the call is repaired', () => {
+    useVoiceStore.setState({ voiceConnectionStatus: 'reconnecting', isCallConnected: false, connectionError: null });
     render(<VoiceControls />);
     expect(screen.getByText('Reconnecting…')).toBeInTheDocument();
     expect(screen.queryByText('Connection lost. Try again.')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 
   it('only toggles RNNoise; it never unmutes the microphone', async () => {

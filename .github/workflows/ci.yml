@@ -1,237 +1,183 @@
 name: CI
 
-# Runs the workspace's lint, typecheck, production build, and full test suite on
-# every pull request and on pushes to the supported default branches. The stable
-# "Build & test" aggregate includes lint, image, Windows native and Android APK validation.
-# master protection also requires the separate enforcing security/CodeQL checks.
+# Every pull request, and every push to master. `Build & test` is the one check that
+# protects master (with those of security.yml and codeql.yml): it is green when no job
+# failed. What takes long and cannot have changed is left out of a pull request; master
+# runs everything.
 
 on:
   pull_request:
   push:
-    branches: [main, master]
+    branches: [master]
 
 permissions:
   contents: read
 
-# A newer commit on the same branch/PR supersedes in-flight runs — cancel the
-# stale one so a rapid push sequence doesn't queue redundant CI.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Smaller and faster builds, here and in the cache.
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
-  mobile-android:
-    name: Android APK (WebView)
-    uses: ./.github/workflows/mobile-android.yml
-
-  native-sdr:
-    name: Windows native capture
-    uses: ./.github/workflows/native-sdr-capture.yml
-
-  build-and-test:
-    name: Build & test (Node ${{ matrix.node-version }})
+  changes:
+    name: What changed
     runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        # Node 24 only: the pinned LTS line, what `.nvmrc` selects and what
-        # the Docker image runs. The declared jsdom31-compatible Node ranges
-        # are broader; this matrix measures only the LTS line we ship.
-        node-version: [24]
-
+    timeout-minutes: 5
+    outputs:
+      media: ${{ steps.changes.outputs.media }}
+      image: ${{ steps.changes.outputs.image }}
+      windows: ${{ steps.changes.outputs.windows }}
+      android: ${{ steps.changes.outputs.android }}
     steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          egress-policy: audit
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # source-pairing and historical-fingerprint contract tests
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.34.10
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: pnpm
-
-      # The desktop postinstall tries to rebuild the native uiohook-napi module.
-      # It fails gracefully (|| warn) without X11 dev headers, and nothing in CI
-      # needs the native binary — the desktop tests and TS compile are pure JS —
-      # so we intentionally skip installing those headers to keep CI fast.
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Compiles shared → server → web (each runs tsc; web also runs the Vite
-      # production build). This is the typecheck + build gate for those three.
-      - name: Build shared, server & web
-        run: pnpm build
-
-      # Workbox leaves any file over the precache limit out of the service
-      # worker with only a build warning, so the main chunk outgrowing it would
-      # silently break offline start. Fails once a precached file passes 90%
-      # of the limit. See docs/systems/deployment.md.
-      - name: Check precache sizes
-        run: node scripts/check-precache-size.mjs
-
-      # Desktop is not part of `pnpm build`; release.yml owns installers.
-      # Type-check its source here so desktop TS errors
-      # surface on PRs rather than only at release-tag time.
-      - name: Typecheck desktop
-        run: pnpm --filter @veyvox/desktop build:ts
-
-      # `pnpm build` runs the server's `tsc`, whose tsconfig includes only
-      # `src/**/*` — so nothing in packages/server/test is ever type-checked by
-      # the steps above. This covers native/upgrade e2e suites and the shared
-      # helpers they boot disposable servers with. See packages/server/tsconfig.e2e.json
-      # for why the older test/ files are not in its include yet.
-      - name: Typecheck server e2e suites
-        run: pnpm --filter @veyvox/server typecheck:e2e
-
-      - name: Check standalone source and built artifacts
-        run: node scripts/check-standalone.mjs --artifacts
-
-      # Runs every package's `test` script (server, web, desktop) via vitest.
-      # Native/upgrade/absence e2e suites spawn disposable real server processes
-      # on ephemeral ports; their result feeds the same required aggregate.
-      # They need no Docker, Caddy or running LiveKit service.
-      - name: Test
-        run: |
-          pnpm test:tooling
-          pnpm -r test
-
-      - name: Check Flatpak Node SDK references
-        run: node flatpak/node-sdk-version.mjs
-
-      - name: Check Flatpak release source pairing
-        if: github.event_name == 'pull_request'
+          fetch-depth: 0
+      - id: changes
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node flatpak/sources-pairing.mjs "$BASE_SHA" "$HEAD_SHA"
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci-changes.mjs "$BASE" >> "$GITHUB_OUTPUT"
 
-  # ESLint reads sources only, so run it in parallel with compilation/tests.
-  # Both results feed the same required aggregate gate.
   lint:
-    name: Lint
+    name: Lint and types
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.34.10
-
-      # Use the same supported Node24 line as the build and shipped image.
-      # The root engines also satisfy ESLint10's declared Node requirements.
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint
-
-  # The container image has its own build graph: the Dockerfile copies files
-  # into the builder stage one path at a time, so a build script that starts
-  # reading a new path passes every job above and still fails the image. That
-  # is how 1.1.0 shipped without an image: the web build gained the
-  # localization check under scripts/, and nothing built the Dockerfile until
-  # the tag did. Building the amd64 image here (never pushed) closes that gap
-  # on every PR. The buildx cache makes an unchanged image a few seconds.
-  build-image:
-    name: Build container image
-    runs-on: ubuntu-latest
-    steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Verify retained Compose identity without starting services
-        # Always an explicit synthetic env file: never load an operator's .env.
+      - name: Check the workflows
         run: |
-          mkdir "$RUNNER_TEMP/veyvox-compose"
-          cp docker-compose.yml "$RUNNER_TEMP/veyvox-compose/docker-compose.yml"
-          printf 'JWT_SECRET=synthetic-compose-acceptance-secret-not-for-production\nDOMAIN=instance.example\n' > "$RUNNER_TEMP/veyvox-compose/.env"
-          docker compose --project-directory "$RUNNER_TEMP/veyvox-compose" --env-file "$RUNNER_TEMP/veyvox-compose/.env" -f "$RUNNER_TEMP/veyvox-compose/docker-compose.yml" --project-name veyvox-compat config --format json > "$RUNNER_TEMP/veyvox-compose.json"
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import assert from 'node:assert/strict';
-          const config = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/veyvox-compose.json', 'utf8'));
-          assert.equal(config.name, 'veyvox-compat');
-          const service = config.services.backspace;
-          assert.ok(service);
-          assert.equal(service.container_name, 'backspace');
-          assert.equal(service.image, 'ghcr.io/bernardokcosta/backspace:latest');
-          assert.equal(service.environment.DB_PATH, '/app/data/backspace.db');
-          assert.ok(service.volumes.some(mount => mount.target === '/app/data' && mount.type === 'bind' && mount.source.endsWith('/data')));
-          assert.ok(!config.services.veyvox);
-          console.log('Compose service, image, database and data mount identities verified (no services started).');
-          NODE
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -oneline
 
-      - name: Build amd64 image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+  clients:
+    name: Clients and tooling
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # scripts/gitleaks-policy.test.mjs looks up commits.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # Warns that uiohook-napi was not built, which no test needs.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      # Workbox leaves a file over its limit out with a warning only, and the app would no
+      # longer start offline.
+      - name: Check what the service worker stores
+        run: node scripts/check-precache-size.mjs
+
+      - run: pnpm test:tooling
+      - run: pnpm test
+
+  rust:
+    name: Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # rust-toolchain.toml names the version and its components.
+      - name: Install Rust
+        run: rustup toolchain install && rustup target add wasm32-wasip1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: server
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets --all-features --locked -- -D warnings
+
+      # The engine of games in JavaScript, which the tests of the server run.
+      - name: Build the engine of games
+        run: |
+          cargo clippy -p veyvox-game-js --profile game-engine --target wasm32-wasip1 --locked -- -D warnings
+          cargo build -p veyvox-game-js --profile game-engine --target wasm32-wasip1 --locked
+
+      - run: cargo test --locked
+      # With private items: these documents are for people who work on the server.
+      - run: cargo doc --no-deps --document-private-items --locked
+        env:
+          RUSTDOCFLAGS: -D warnings -A rustdoc::private-intra-doc-links
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm protocol:check
+
+      # The client in a real browser, against the server that was just built.
+      - name: Test client and server together
+        run: |
+          cargo build --locked -p veyvox
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm --filter @veyvox/web test:e2e
+
+  # Apart from the others because mediasoup is C++ that takes minutes to build.
+  media:
+    name: Voice and video
+    needs: changes
+    if: needs.changes.outputs.media == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: media
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - run: cargo clippy -p veyvox-media --all-targets --locked -- -D warnings
+      - run: cargo test -p veyvox-media --locked
+
+  image:
+    name: Container image
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The check of the image takes the old version from its tag.
+          fetch-depth: 0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64
           push: false
           load: true
           tags: veyvox:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=amd64
+          cache-to: type=gha,mode=max,scope=amd64
 
-      - name: Smoke test the built Veyvox image
-        shell: bash
-        run: |
-          secret=$(openssl rand -hex 32)
-          container=$(docker run --detach --network none \
-            --env "JWT_SECRET=$secret" --env TRUSTED_PROXY_HOPS=0 \
-            --env BACKUP_DISABLED=true veyvox:ci)
-          trap 'docker rm --force "$container" >/dev/null' EXIT
-          for _ in {1..30}; do
-            if docker exec "$container" node --input-type=module -e '
-              const origin = "http://127.0.0.1:3000";
-              const options = { signal: AbortSignal.timeout(2000) };
-              const health = await fetch(`${origin}/api/health`, options);
-              const web = await fetch(`${origin}/`, options);
-              if (!health.ok || (await health.json()).status !== "ok" ||
-                  !web.ok || !(await web.text()).includes("<title>Veyvox</title>")) process.exitCode = 1;
-            ' 2>/dev/null; then
-              exit 0
-            fi
-            if [[ $(docker inspect --format '{{.State.Running}}' "$container") != true ]]; then
-              break
-            fi
-            sleep 1
-          done
-          docker logs "$container"
-          exit 1
+      # A new instance, and one of 1.18.7 that update.sh brings over, with the Compose files
+      # and the restrictions that people have.
+      - name: Run it as an instance
+        run: scripts/check-image.sh veyvox:ci
 
-      - name: Measure fixable high and critical findings in the candidate image
+      - name: Look for known vulnerabilities with a fix
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
@@ -240,38 +186,29 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
 
-  # Aggregate gate reporting a single, matrix-independent "Build & test" status.
-  # master protection requires this context, while the matrix job above reports
-  # per-version contexts (currently "Build & test (Node 24)"). This job
-  # keeps the stable required context alive and fails unless every matrix leg
-  # succeeded (if: always() so a matrix failure still reports a definitive result
-  # instead of leaving the required check pending forever).
-  build-and-test-required:
+  windows:
+    name: Windows native capture
+    needs: changes
+    if: needs.changes.outputs.windows == 'true'
+    uses: ./.github/workflows/native-sdr-capture.yml
+
+  android:
+    name: Android app
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    uses: ./.github/workflows/mobile-android.yml
+
+  required:
     name: Build & test
     if: always()
-    needs: [build-and-test, build-image, lint, native-sdr, mobile-android]
+    needs: [changes, lint, clients, rust, media, image, windows, android]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Verify matrix result
+      # A job that had nothing to do was skipped, and that is fine.
+      - name: No job failed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          if [ "${{ needs.build-and-test.result }}" != "success" ]; then
-            echo "Matrix build-and-test did not succeed: ${{ needs.build-and-test.result }}"
-            exit 1
-          fi
-          if [ "${{ needs.build-image.result }}" != "success" ]; then
-            echo "Container image build did not succeed: ${{ needs.build-image.result }}"
-            exit 1
-          fi
-          if [ "${{ needs.lint.result }}" != "success" ]; then
-            echo "Lint did not succeed: ${{ needs.lint.result }}"
-            exit 1
-          fi
-          if [ "${{ needs.native-sdr.result }}" != "success" ]; then
-            echo "Windows native build/load/package checks did not succeed: ${{ needs.native-sdr.result }}"
-            exit 1
-          fi
-          if [ "${{ needs.mobile-android.result }}" != "success" ]; then
-            echo "Android APK build did not succeed: ${{ needs.mobile-android.result }}"
-            exit 1
-          fi
-          echo "All matrix legs passed, lint is clean, the image builds, and Windows native and Android packages verify."
+          echo "$RESULTS"
+          [[ "$RESULTS" != *failure* && "$RESULTS" != *cancelled* ]]

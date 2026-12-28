@@ -43,10 +43,12 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { useWebSocket } from '../../hooks/useWebSocket';
 import { useAfkVoiceMove } from '../../hooks/useAfkVoiceMove';
-import { useLiveKit } from '../../hooks/useLiveKit';
+import { useCall } from '../../hooks/useCall';
+import { connectCall, disconnectCall } from '../../voice/callSession';
 import { useAudioDeviceChanges } from '../../hooks/useAudioDeviceChanges';
 import { useKeybinds } from '../../hooks/useKeybinds';
 import { useJumpNavigation } from '../../hooks/useJumpNavigation';
+import { useLeaveGonePlace } from '../../hooks/useLeaveGonePlace';
 import { useDeepLinkHandler } from '../../platform/deepLink';
 import { initActivityBridge, teardownActivityBridge } from '../../platform/activityBridge';
 import { useSpaceStore } from '../../stores/spaceStore';
@@ -56,6 +58,7 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { AudioManager } from '../../audio/AudioManager';
 import { isTouchFirst } from '../../platform/touchInput';
 import { watchMobileBack } from '../../utils/mobileHistory';
+import { prepareCalls } from '../../voice/prepareCalls';
 
 // Out of the main chunk (see `src/build/precache.ts`), but mounted with the
 // others, so they are loaded well before someone opens one.
@@ -119,26 +122,6 @@ export function AppLayout() {
     };
   }, []);
 
-  // MutationObserver: neutralize rogue LiveKit <audio> elements that bypass our Web Audio pipeline.
-  // LiveKit can re-attach hidden <audio> elements after .detach(), causing full-volume playback
-  // that ignores our volume/mute controls. Any <audio> without data-backspace is immediately killed.
-  useEffect(() => {
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        mutation.addedNodes.forEach((node) => {
-          if (node instanceof HTMLAudioElement && !node.dataset.backspace) {
-            node.muted = true;
-            node.volume = 0;
-            node.pause();
-            node.srcObject = null;
-          }
-        });
-      }
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, []);
-
   // Sync persisted output device preference to AudioManager.
   // AudioManager defers setSinkId until the AudioContext is actually created,
   // so this is safe to call before any user interaction.
@@ -150,6 +133,10 @@ export function AppLayout() {
   useAudioDeviceChanges();
 
   const { user, isLoading, loadError, retry } = useAuth();
+  const isSignedIn = !!user;
+  useEffect(() => {
+    if (isSignedIn) void prepareCalls();
+  }, [isSignedIn]);
   const showBootSkeleton = useDelayedLoading(isLoading);
   const setCurrentSpace = useSpaceStore((s) => s.setCurrentSpace);
   const loadSpaceDetail = useSpaceStore((s) => s.loadSpaceDetail);
@@ -165,21 +152,17 @@ export function AppLayout() {
   
   const channels = useSpaceStore((s) => s.channels);
 
-  const {
-    connect: connectVoice,
-    disconnect: disconnectVoice,
-  } = useLiveKit();
+  useCall();
 
-  // Register connect/disconnect refs in voiceStore so click handlers can access them
-  // without calling useLiveKit() (which would create duplicate Room instances).
+  // Click handlers reach the call through the store, which keeps the modules apart.
   useEffect(() => {
-    useVoiceStore.getState().setConnectFn(connectVoice);
-    useVoiceStore.getState().setDisconnectFn(disconnectVoice);
+    useVoiceStore.getState().setConnectFn(connectCall);
+    useVoiceStore.getState().setDisconnectFn(disconnectCall);
     return () => {
       useVoiceStore.getState().setConnectFn(null);
       useVoiceStore.getState().setDisconnectFn(null);
     };
-  }, [connectVoice, disconnectVoice]);
+  }, []);
 
   // Initialize WebSocket
   useWebSocket();
@@ -194,7 +177,9 @@ export function AppLayout() {
   // Opens the conversation of a pending jump (a bookmark, a chat-linked result).
   useJumpNavigation();
 
-  // Deep link handler for Electron (backspace:// protocol)
+  useLeaveGonePlace(spaceId, channelId);
+
+  // Links that open the desktop app
   useDeepLinkHandler();
 
   // Electron activity detection bridge (game/app process scanning → activityStore)

@@ -477,12 +477,8 @@
       "auto": "Calitate automată",
       "recommended": "Codec recomandat: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium alege encoderul; accelerarea hardware depinde de dispozitiv și driver. Dacă un spectator nu poate primi H265, transmisia trece la H264 pentru toți.",
-    "h265Unavailable": "H265 nu este disponibil pentru publicarea WebRTC pe acest dispozitiv.",
-    "h265LocalFallback": "Preferința ta pentru H265 este păstrată, dar acest dispozitiv nu o oferă pentru WebRTC. Această transmisie folosește H264.",
     "bitrate": "Bitrate",
     "custom": "Personalizat",
     "auto": "Automat",
@@ -506,7 +502,6 @@
       "includedLinux": "Linux partajează tot sunetul, inclusiv chatul vocal: spectatorii își vor auzi propriile voci. Necesită PulseAudio sau PipeWire cu pipewire-pulse.",
       "unavailableMac": "Audio de sistem necesită macOS 13 sau versiune ulterioară."
     },
-    "systemAudioStartFailed": "Transmisia nu a putut fi pornită cu audio de sistem. Dezactivează Partajează audio de sistem dacă această platformă nu îl acceptă.",
     "systemAudioAddFailed": "Audio de sistem nu a putut fi adăugat la transmisie.",
     "systemAudioAdding": "Se adaugă audio de sistem…",
     "systemAudioLiveUnavailable": "Audio de sistem poate fi adăugat doar la pornirea unei transmisii. Repornește transmisia pentru a-l include.",

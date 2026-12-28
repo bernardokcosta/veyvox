@@ -8,7 +8,7 @@ import { useNotificationSettingsStore } from '../../stores/notificationSettingsS
 import { UnreadCountBadge } from './UnreadCountBadge';
 
 /**
- * The sum of a space's unread mentions (websocket.md, "Unread counts"). Other
+ * The sum of a space's unread mentions (websocket.md, "Unread messages"). Other
  * unread messages show only the dot beside the icon.
  * Only channels the client also holds as unread are summed, so the badge and
  * the unread dot agree; a server without counts shows no badge.

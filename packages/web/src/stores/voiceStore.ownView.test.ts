@@ -7,7 +7,7 @@ vi.mock('../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({}) },
 }));
 
-const STORAGE_KEY = 'backspace-voice-settings';
+const STORAGE_KEY = 'veyvox-voice-settings';
 const HIDDEN = { tile: true, screen: true };
 const DM_CALL = { dmChannelId: 'dm-1' };
 

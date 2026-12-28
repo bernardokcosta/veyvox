@@ -13,7 +13,9 @@ import { useContextMenuStore } from '../../stores/contextMenuStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useGameStore } from '../../stores/gameStore';
 import { useGamePresentationStore } from '../games/gamePresentation';
-import { deriveGridTiles, findFocusedTile, setCameraSubscription, setStreamSubscription, type ParticipantInfo } from '../../hooks/useLiveKit';
+import { type ParticipantInfo } from '../../voice/participants';
+import { testParticipant } from '../../voice/testing';
+import { deriveGridTiles, findFocusedTile } from '../../utils/gridTiles';
 import { NOTHING_HIDDEN } from '../../utils/ownView';
 import { VideoOnlyToggle } from './VideoOnlyToggle';
 
@@ -24,34 +26,8 @@ vi.mock('../../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({ playSound: vi.fn() }) },
 }));
 
-vi.mock('../../hooks/useLiveKit', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../hooks/useLiveKit')>();
-  return {
-    ...actual,
-    getActiveRoom: () => null,
-    setCameraSubscription: vi.fn(),
-    setStreamSubscription: vi.fn(),
-  };
-});
-
 function participant(identity: string, isLocal: boolean): ParticipantInfo {
-  return {
-    identity,
-    userId: identity,
-    username: identity,
-    isMuted: false,
-    isDeafened: false,
-    isCameraOn: false,
-    isScreenSharing: false,
-    isLocal,
-    audioTrack: null,
-    videoTrack: null,
-    screenTrack: null,
-    screenAudioTrack: null,
-    lkVideoTrack: null,
-    lkScreenTrack: null,
-    cachedUser: null,
-  };
+  return testParticipant(identity, { isLocal });
 }
 
 beforeEach(() => {
@@ -195,7 +171,7 @@ describe('VoiceGrid participant strip', () => {
 });
 
 describe('VoiceGrid video-only display', () => {
-  it('keeps pending shares, enabled cameras and active game stage, without changing subscriptions', () => {
+  it('keeps pending shares, enabled cameras and active game stage, and what is watched', () => {
     useVoiceStore.setState({ hideNonVideoParticipants: true, focusedParticipantId: null, unwatchedCameras: new Set(['hidden']) });
     const target = { userId: 'ada', channelId: 'voice-1', spaceId: 'space-1', origin: window.location.origin };
     useGameStore.setState({
@@ -216,8 +192,7 @@ describe('VoiceGrid video-only display', () => {
     expect(screen.getByRole('button', { name: /watch stream/i })).toBeInTheDocument();
     expect(screen.queryByText('ada')).not.toBeInTheDocument();
     expect(screen.queryByText('hidden')).not.toBeInTheDocument();
-    expect(setCameraSubscription).not.toHaveBeenCalled();
-    expect(setStreamSubscription).not.toHaveBeenCalled();
+    expect(useVoiceStore.getState().unwatchedCameras).toEqual(new Set(['hidden']));
   });
 
   it('draws nobody behind a game that fills the screen, and everyone again afterwards', () => {
@@ -269,7 +244,6 @@ function streamer(identity: string, isLocal: boolean): ParticipantInfo & { scree
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     },
-    lkScreenTrack: { attach: vi.fn(), detach: vi.fn() },
   };
 }
 
@@ -477,7 +451,7 @@ function liveTrack() {
 }
 
 function withCamera<T extends ReturnType<typeof participant>>(p: T): T {
-  return { ...p, isCameraOn: true, videoTrack: liveTrack(), lkVideoTrack: { attach: vi.fn(), detach: vi.fn() } };
+  return { ...p, isCameraOn: true, videoTrack: liveTrack() };
 }
 
 describe('deriveGridTiles', () => {
@@ -691,7 +665,7 @@ describe('VoiceGrid merged sharer tile', () => {
 
   it('keeps a merged stream focused while it is not watched, showing its placeholder', () => {
     useVoiceStore.setState({ focusedParticipantId: 'bob:stream' });
-    const bob = { ...streamer('bob', false), screenTrack: null, lkScreenTrack: null };
+    const bob = { ...streamer('bob', false), screenTrack: null };
     render(<VoiceGrid participants={[participant('ada', true), bob]} />);
 
     expect(useVoiceStore.getState().focusedParticipantId).toBe('bob:stream');
@@ -700,7 +674,7 @@ describe('VoiceGrid merged sharer tile', () => {
 
   it('still drops the focus on a stream beside a camera tile when its video is not live', () => {
     useVoiceStore.setState({ focusedParticipantId: 'bob:stream' });
-    const bob = { ...withCamera(streamer('bob', false)), screenTrack: null, lkScreenTrack: null };
+    const bob = { ...withCamera(streamer('bob', false)), screenTrack: null };
     render(<VoiceGrid participants={[participant('ada', true), bob]} />);
 
     expect(useVoiceStore.getState().focusedParticipantId).toBeNull();

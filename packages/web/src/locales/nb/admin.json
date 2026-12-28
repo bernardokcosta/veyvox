@@ -190,7 +190,6 @@
       "referenced": "Med referanser",
       "orphanedFiles": "Foreldreløse filer",
       "unlinkedUploads": "Ukoblede opplastinger",
-      "danglingRecords": "Hengende poster",
       "staleUploads": "Gamle opplastinger"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh følger med fra 1.0.5. I en git-kopi legger <code>git pull</code> den til. Gjør ellers trinnene manuelt etter øyeblikksbilde med <code>./backup.sh</code>.",
       "prebuiltInstall": "Ferdig installasjon:",
       "sourceInstall": "Installasjon fra kildekode:",
-      "manualWarning": "Nevn tjenesten <code>backspace</code> eksplisitt og ikke ta med <code>--remove-orphans</code>. Compose foreslår det hvis andre containere kjører i dette prosjektet, og fjerner dem da."
+      "manualWarning": "Nevn tjenesten <code>veyvox</code> eksplisitt og ikke ta med <code>--remove-orphans</code>. Compose foreslår det hvis andre containere kjører i dette prosjektet, og fjerner dem da."
     },
     "upToDate": "Du har den nyeste versjonen.",
     "disabled": {
       "title": "Oppdateringskontroll slått av",
-      "description": "Denne instansen kontakter ikke GitHub. Sett <code>BACKSPACE_UPDATE_CHECK=true</code> i <code>.env</code> for å tillate kontroll, eller gå gjennom releasesiden selv."
+      "description": "Denne instansen kontakter ikke GitHub. Sett <code>VEYVOX_UPDATE_CHECK=true</code> i <code>.env</code> for å tillate kontroll, eller gå gjennom releasesiden selv."
     },
     "rateLimited": {
       "title": "GitHub hastighetsbegrenset",
@@ -487,11 +486,17 @@
       "profilesRead": "Lese medlemmers navn og avatarer",
       "rankingRead": "Lese rangeringen",
       "rankingWrite": "Registrere resultater og gi XP",
-      "realtimeData": "Utveksle data direkte med de andre spillerne i samtalen"
+      "realtimeData": "Utveksle data med de andre spillerne i sanntid"
     },
     "pending": {
       "message": "Versjon {{version}} ber om mer tilgang:",
       "approve": "Godkjenn og oppdater"
+    },
+    "direct": {
+      "label": "Koble spillerne direkte sammen",
+      "hint": "Da ser spillerne hverandres IP-adresse. Når dette er av, går alt gjennom denne serveren.",
+      "undecided": "Spillet ber om det. Det forblir av til du slår det på.",
+      "aria": "Koble spillerne i {{name}} direkte sammen"
     }
   }
 }

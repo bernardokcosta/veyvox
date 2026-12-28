@@ -38,8 +38,14 @@ function Shell() {
 }
 
 // jsdom traverses the history in a task of its own.
-const idle = (ms = 30) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
-const pressBack = async () => { window.history.back(); await idle(); };
+const idle = (ms = 60) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
+const pressBack = async () => {
+  // It may take longer than `idle` while the machine is busy.
+  const moved = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+  window.history.back();
+  await act(async () => { await Promise.race([moved, new Promise((resolve) => setTimeout(resolve, 1_000))]); });
+  await idle();
+};
 const screens = () => useUIStore.getState().mobileStack.map((entry) => entry.params?.channelId ?? entry.screen);
 const layers = () => document.querySelector('output')!.textContent;
 const push = (screen: string) => useUIStore.getState().pushMobileScreen(screen);

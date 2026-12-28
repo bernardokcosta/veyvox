@@ -6,7 +6,7 @@ const allReleased = new Set(['en', 'ru', 'de']);
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  Object.defineProperty(window, 'backspace', { configurable: true, value: undefined });
+  Object.defineProperty(window, 'veyvox', { configurable: true, value: undefined });
   localStorage.clear();
   document.documentElement.lang = '';
   document.documentElement.dir = '';
@@ -16,7 +16,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 function bridge(getSystemLanguages: () => Promise<readonly string[]>) {
   const setLanguage = vi.fn();
-  Object.defineProperty(window, 'backspace', { configurable: true, value: { getSystemLanguages, setLanguage } });
+  Object.defineProperty(window, 'veyvox', { configurable: true, value: { getSystemLanguages, setLanguage } });
   return setLanguage;
 }
 
@@ -103,7 +103,7 @@ describe('Automatic preference lifecycle', () => {
     expect(getLanguage()).toBe('pt');
     expect(getLanguagePreference()).toBe('pt');
     const legacy = vi.fn();
-    Object.defineProperty(window, 'backspace', { configurable: true, value: { setLanguage: legacy } });
+    Object.defineProperty(window, 'veyvox', { configurable: true, value: { setLanguage: legacy } });
     await setLanguagePreference('auto');
     expect(legacy).toHaveBeenLastCalledWith('de');
   });

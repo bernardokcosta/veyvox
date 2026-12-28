@@ -4,14 +4,12 @@ import { stageScreenCapture } from './screenShare';
 
 const source = vi.hoisted(() => ({ acquireAppExcludedSystemAudio: vi.fn() }));
 vi.mock('./systemAudioSource', () => source);
-vi.mock('./hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({ setInputVolume: vi.fn() }) },
 }));
-vi.mock('./livekitInternals', async original => ({ ...await original<typeof import('./livekitInternals')>(), getPublisherPC: vi.fn(), getMediaStreamTrack: vi.fn() }));
 
 /**
- * #358: where the desktop app can build the system audio without Backspace's
+ * #358: where the desktop app can build the system audio without Veyvox's
  * own playback, that track replaces the loopback one in the staged capture.
  */
 

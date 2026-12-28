@@ -175,7 +175,7 @@ class FakeLockManager {
   }
 }
 
-const LOCK_NAME = 'backspace-voice-session';
+const LOCK_NAME = 'veyvox-voice-session';
 
 /** Holds the shared voice-session lock the way another tab in a call would. */
 function otherTabJoinsCall(locks: FakeLockManager): { leave: () => void } {
@@ -355,7 +355,7 @@ describe('SwAutoUpdate: applying a waiting build', () => {
 
   it('holds the update while an outgoing DM call is ringing', async () => {
     render(<SwAutoUpdate />);
-    // The caller is not in LiveKit until dm_call_accepted.
+    // The caller is not in the call until dm_call_accepted.
     await setVoice({ outgoingCall: { dmChannelId: 'dm-1' } });
 
     await raiseNeedRefresh();
@@ -376,7 +376,7 @@ describe('SwAutoUpdate: applying a waiting build', () => {
     expect(pwa.updateServiceWorker).toHaveBeenCalledTimes(1);
   });
 
-  it('holds the update for an accepted DM call that has not reached LiveKit yet', async () => {
+  it('holds the update for an accepted DM call that is not connected yet', async () => {
     render(<SwAutoUpdate />);
     // The caller between dm_call_accepted and connect() setting 'connecting'.
     await setVoice({ activeDmCall: { dmChannelId: 'dm-1' }, voiceConnectionStatus: 'disconnected', connectionError: null });
@@ -388,7 +388,7 @@ describe('SwAutoUpdate: applying a waiting build', () => {
     expect(pwa.updateServiceWorker).toHaveBeenCalledTimes(1);
   });
 
-  it('does not hold the update for a space channel LiveKit gave up on', async () => {
+  it('does not hold the update for a space channel whose call broke off', async () => {
     render(<SwAutoUpdate />);
     // The channel is kept only so VoiceControls can offer a retry.
     await setVoice({
@@ -401,7 +401,7 @@ describe('SwAutoUpdate: applying a waiting build', () => {
     expect(pwa.updateServiceWorker).toHaveBeenCalledTimes(1);
   });
 
-  it('does not hold the update for a DM call LiveKit gave up on', async () => {
+  it('does not hold the update for a DM call that broke off', async () => {
     render(<SwAutoUpdate />);
     await setVoice({
       voiceConnectionStatus: 'disconnected',

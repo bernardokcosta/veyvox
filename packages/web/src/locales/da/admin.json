@@ -190,7 +190,6 @@
       "referenced": "Med referencer",
       "orphanedFiles": "Forældreløse filer",
       "unlinkedUploads": "Ikke-koblede uploads",
-      "danglingRecords": "Hængende poster",
       "staleUploads": "Gamle uploads"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh følger med fra 1.0.5. I en git-kopi tilføjer <code>git pull</code> den. Udfør ellers trinene manuelt efter øjebliksbillede med <code>./backup.sh</code>.",
       "prebuiltInstall": "Færdig installation:",
       "sourceInstall": "Installation fra kildekode:",
-      "manualWarning": "Nævn tjenesten <code>backspace</code> eksplicit og giv ikke <code>--remove-orphans</code> med. Compose foreslår det, hvis andre containere kører i dette projekt, og fjerner dem så."
+      "manualWarning": "Nævn tjenesten <code>veyvox</code> eksplicit og giv ikke <code>--remove-orphans</code> med. Compose foreslår det, hvis andre containere kører i dette projekt, og fjerner dem så."
     },
     "upToDate": "Du har den nyeste version.",
     "disabled": {
       "title": "Opdateringskontrol slået fra",
-      "description": "Denne instans kontakter ikke GitHub. Sæt <code>BACKSPACE_UPDATE_CHECK=true</code> i din <code>.env</code> for at tillade kontrol, eller gennemgå selv releasesiden."
+      "description": "Denne instans kontakter ikke GitHub. Sæt <code>VEYVOX_UPDATE_CHECK=true</code> i din <code>.env</code> for at tillade kontrol, eller gennemgå selv releasesiden."
     },
     "rateLimited": {
       "title": "GitHub hastighedsbegrænset",
@@ -487,11 +486,17 @@
       "profilesRead": "Læse medlemmers navne og avatarer",
       "rankingRead": "Læse ranglisten",
       "rankingWrite": "Registrere resultater og give XP",
-      "realtimeData": "Udveksle data direkte med de andre spillere i opkaldet"
+      "realtimeData": "Udveksle data med de andre spillere i realtid"
     },
     "pending": {
       "message": "Version {{version}} beder om mere adgang:",
       "approve": "Godkend og opdater"
+    },
+    "direct": {
+      "label": "Forbind spillerne direkte",
+      "hint": "Så kan spillerne se hinandens IP-adresse. Når det er slået fra, går alt gennem denne server.",
+      "undecided": "Spillet beder om det. Det forbliver slået fra, indtil du slår det til.",
+      "aria": "Forbind spillerne i {{name}} direkte"
     }
   }
 }

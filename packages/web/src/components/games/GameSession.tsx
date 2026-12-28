@@ -11,7 +11,6 @@ import { GameIframeHost } from './GameIframeHost';
 import { GameImmersiveControls } from './GameImmersiveControls';
 import { useGamePresentation, useGamePresentationStore } from './gamePresentation';
 import { useGameStageAnchor } from './gameStageAnchor';
-import { countWork } from '../../utils/gamePerf';
 
 const SAFETY_REFRESH_MS = 30_000;
 /** How long a game stays open while the call comes back by itself. */
@@ -66,11 +65,10 @@ function useGameHostElement(): HTMLElement {
  *   who can see the channel knows who is playing.
  */
 export function GameSession() {
-  countWork('render GameSession');
   const userId = useAuthStore((s) => s.user?.id);
   const channelId = useVoiceStore((s) => s.currentVoiceChannelId);
   const connected = useVoiceStore(
-    (s) => s.isLiveKitConnected && s.voiceConnectionStatus === 'connected',
+    (s) => s.isCallConnected && s.voiceConnectionStatus === 'connected',
   );
   const recovering = useVoiceStore(isVoiceRecovering);
   const channel = useSpaceStore((s) =>
@@ -205,7 +203,7 @@ export function GameSession() {
         channelId={target.channelId}
         spaceId={target.spaceId}
         capabilities={gameMeta?.capabilities}
-        realtimeAllowed={joinedRoom.features?.realtime === 1}
+        roomFeatures={joinedRoom.features}
         title={gameMeta?.name ?? joinedRoom.gameId}
         className="w-full h-full border-0 block"
       />

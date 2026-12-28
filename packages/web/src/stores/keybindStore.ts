@@ -63,7 +63,7 @@ export const useKeybindStore = create<KeybindState>()(
       },
     }),
     {
-      name: 'backspace-keybinds',
+      name: 'veyvox-keybinds',
       version: 1,
     }
   )

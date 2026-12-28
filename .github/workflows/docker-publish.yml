@@ -1,22 +1,20 @@
 name: Publish Container Image
 
-# Builds and publishes the Veyvox application image to the GitHub Container
-# Registry (GHCR) as a multi-architecture (linux/amd64 + linux/arm64) image, so
-# self-hosters — including weak/ARM boxes like a Raspberry Pi — can `docker pull`
-# a prebuilt image instead of building the ~1.6 GB image locally (the Vite build
-# OOMs small ARM hosts). install.sh and docker-compose.yml default to pulling
-# this image, with a from-source build as the fallback.
+# Publishes the image of Veyvox to the GitHub Container Registry for amd64 and arm64.
+# install.sh, update.sh and docker-compose.yml pull it.
 #
-# This is intentionally SEPARATE from the desktop-installer workflow
-# (release.yml) — they share the `v*` tag trigger but build entirely different
-# artifacts and must not be entangled.
+# Each architecture is built on a machine of its own kind: compiling the server and
+# mediasoup in an emulator takes hours. Nothing gets a name before both were scanned.
+#
+# Until 1.18 the image was ghcr.io/bernardokcosta/backspace. That name stays at 1.18 and
+# gets nothing new: what an old docker-compose.yml expects of it is not in this image. See
+# docs/systems/deployment.md, "From 1.x".
 
 on:
   push:
     tags:
       - 'v*'
-  # Allow a manual rebuild/publish (e.g. to (re)publish `latest` or a moving tag
-  # without cutting a new release).
+  # To publish again, or a tag for trying something out.
   workflow_dispatch:
     inputs:
       tag:
@@ -27,12 +25,22 @@ on:
 permissions:
   contents: read
 
+env:
+  IMAGE: ghcr.io/bernardokcosta/veyvox
+
 jobs:
-  build-and-push:
-    runs-on: ubuntu-latest
-    # Scoped to this job. `packages: write` pushes the built image to
-    # ghcr.io/<repo>; `security-events: write` uploads the Trivy image scan
-    # SARIF to code scanning. Neither is needed by anything at workflow level.
+  build:
+    name: Build ${{ matrix.arch }}
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    # Scoped to this job. `packages: write` pushes the image, `security-events: write`
+    # uploads the report of the scan.
     permissions:
       contents: read
       packages: write
@@ -46,16 +54,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The runtime image bakes the git commit for the AGPL-3.0 § 13 source
-      # offer (config.commit → GET /api/instance/info). The .git dir is not in
-      # the build context (.dockerignore), so resolve the short SHA here and feed
-      # it to the build as a --build-arg, matching install.sh / deploy.sh.
+      # AGPL-3.0 § 13: the image says which source it was built from. .git is not in the
+      # build context.
       - name: Resolve build metadata
-        id: meta_commit
+        id: source
         run: echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -67,19 +70,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Derive image tags and labels
+      - name: Derive image labels
         id: docker_meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          # Repository renames do not redirect registry packages. Retain the
-          # established public upgrade channel used by existing installations.
-          images: ghcr.io/bernardokcosta/backspace
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
-            type=sha
-            type=raw,value=${{ github.event.inputs.tag }},enable=${{ github.event.inputs.tag != '' }}
+          images: ${{ env.IMAGE }}
           labels: |
             org.opencontainers.image.title=Veyvox
             org.opencontainers.image.description=Self-hosted Discord alternative — text, voice, and video.
@@ -87,30 +82,25 @@ jobs:
             org.opencontainers.image.licenses=AGPL-3.0-only
             org.opencontainers.image.revision=${{ github.sha }}
 
-      # Build a single-arch amd64 image and LOAD it into the runner's docker
-      # daemon so Trivy can scan the exact artifact before anything is published.
-      # A multi-arch manifest cannot be --load'ed, so scanning must happen on a
-      # single-arch build first; the multi-arch push below reuses these layers
-      # from the buildx cache, so this is cheap.
-      - name: Build amd64 image for scanning
+      # Into the Docker of this machine first, so that what is scanned is what is pushed.
+      - name: Build the image for scanning
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64
           load: true
           push: false
-          tags: backspace:scan
+          tags: veyvox:scan
           build-args: |
-            BACKSPACE_COMMIT=${{ steps.meta_commit.outputs.commit }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+            VEYVOX_COMMIT=${{ steps.source.outputs.commit }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
 
-      # Do not publish an amd64 image with fixable high or critical findings.
+      # Do not publish an image with fixable high or critical findings.
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
-          image-ref: backspace:scan
+          image-ref: veyvox:scan
           ignore-unfixed: true
           format: sarif
           output: trivy-image.sarif
@@ -124,23 +114,98 @@ jobs:
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-image.sarif
-          category: trivy-image
+          category: trivy-image-${{ matrix.arch }}
 
-      # Publish the multi-arch image. Reuses the amd64 layers built above via the
-      # gha cache. Attaches an SBOM and SLSA provenance attestation to the image.
-      - name: Build and push (linux/amd64, linux/arm64)
+      # Without a tag: only its digest leads to it until `publish` names it.
+      - name: Push by digest
+        id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.docker_meta.outputs.tags }}
           labels: ${{ steps.docker_meta.outputs.labels }}
           build-args: |
-            BACKSPACE_COMMIT=${{ steps.meta_commit.outputs.commit }}
+            VEYVOX_COMMIT=${{ steps.source.outputs.commit }}
           sbom: true
           provenance: true
-          # Cache multi-arch layers across runs via the GitHub Actions cache to
-          # keep the ~1.6 GB build from re-running cold every release.
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.arch }}
+
+      - name: Note the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+
+      - name: Hand the digest over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish amd64 and arm64 under one name
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - name: Fetch the digests
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # ./update.sh pulls `latest`, so a version with a hyphen (2.0.0-rc.1) never gets it.
+      - name: Derive image tags
+        id: docker_meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+            type=sha
+            type=raw,value=${{ github.event.inputs.tag }},enable=${{ github.event.inputs.tag != '' }}
+
+      - name: Publish
+        shell: bash
+        env:
+          TAGS: ${{ steps.docker_meta.outputs.tags }}
+        run: |
+          arguments=()
+          while IFS= read -r tag; do
+            arguments+=(--tag "$tag")
+          done <<< "$TAGS"
+
+          digests=("$RUNNER_TEMP"/digests/*)
+          if (( ${#digests[@]} != 2 )); then
+            echo "Expected one digest for each architecture, found ${#digests[@]}" >&2
+            exit 1
+          fi
+          for digest in "${digests[@]}"; do
+            arguments+=("$IMAGE@sha256:$(basename "$digest")")
+          done
+
+          docker buildx imagetools create "${arguments[@]}"

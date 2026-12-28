@@ -15,7 +15,7 @@ const HANDLER_DEBOUNCE_MS = 250;
  * On every devicechange event:
  *   (1) Prune persisted IDs that no longer exist (delegated to voiceStore). A
  *       speaker lost during a call is announced; a lost microphone already is,
- *       by the input-loss handler in useLiveKit.
+ *       by the input-loss handler in useCall.
  *   (2) Follow the OS default microphone when the user's chosen input is
  *       'default'. Chromium does NOT migrate an existing getUserMedia track to
  *       the new OS default — it stays bound to the device that was default at

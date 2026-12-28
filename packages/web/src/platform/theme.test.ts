@@ -8,7 +8,7 @@ import { initializeTheme, SYSTEM_THEME_KEY, THEME_COLORS } from './theme';
 
 const root = document.documentElement;
 const webRoot = join(import.meta.dirname, '../..');
-const themeInit = readFileSync(join(webRoot, 'public/theme-init.js'), 'utf8');
+const themeInit = readFileSync(join(webRoot, 'public/page-init.js'), 'utf8');
 
 let prefersLight = false;
 let changed: (() => void) | undefined;
@@ -140,7 +140,7 @@ it.each([
 ])('picks the same theme before the first paint: %s, shell %s', (preference, shell) => {
   for (const light of [true, false]) {
     prefersLight = light;
-    localStorage.setItem('backspace-theme', JSON.stringify({ state: { preference }, version: 0 }));
+    localStorage.setItem('veyvox-theme', JSON.stringify({ state: { preference }, version: 0 }));
     if (shell) localStorage.setItem(SYSTEM_THEME_KEY, shell);
     root.removeAttribute('data-theme');
     new Function(themeInit)();
@@ -153,7 +153,7 @@ it.each([
 });
 
 it('survives unreadable storage before the first paint', () => {
-  localStorage.setItem('backspace-theme', '{');
+  localStorage.setItem('veyvox-theme', '{');
   new Function(themeInit)();
   expect(root.dataset.theme).toBe('dark');
 });

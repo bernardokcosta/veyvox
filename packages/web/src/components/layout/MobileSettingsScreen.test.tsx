@@ -107,7 +107,7 @@ import { useDeveloperModeStore } from '../../stores/developerModeStore';
 
 /** The preload bridge whose presence is what `isElectron()` reads. */
 function installDesktopHost() {
-  Object.defineProperty(window, 'backspace', {
+  Object.defineProperty(window, 'veyvox', {
     configurable: true,
     writable: true,
     value: {
@@ -136,7 +136,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'backspace');
+  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'veyvox');
 });
 
 describe('MobileSettingsScreen Desktop entry', () => {
@@ -153,7 +153,7 @@ describe('MobileSettingsScreen Desktop entry', () => {
     // The version reaches the panel, so the links name release assets.
     expect(await screen.findByRole('link', { name: 'Download for Windows' })).toHaveAttribute(
       'href',
-      'https://github.com/bernardokcosta/veyvox/releases/download/v1.2.1/Backspace-Fork-1.2.1-win-x64.exe',
+      'https://github.com/bernardokcosta/veyvox/releases/download/v1.2.1/Veyvox-1.2.1-win-x64.exe',
     );
     // The Electron-only panel stays out of the browser.
     expect(screen.queryByRole('button', { name: 'Change Instance' })).not.toBeInTheDocument();

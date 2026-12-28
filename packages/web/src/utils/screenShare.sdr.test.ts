@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useUIStore } from '../stores/uiStore';
 import { stageScreenCapture, stopStagedCapture, applyStagedCaptureConfig, publishScreenShare, stopScreenShare,
-  disposeActiveScreenShareCapture, handleScreenShareUnpublished, settleScreenShareAfterReconnect } from './screenShare';
+  endScreenShare } from './screenShare';
+import { FakeCall } from '../voice/testing';
 
 const sdr = vi.hoisted(() => ({
   acquireSdrScreenCapture: vi.fn(), configureSdrScreenCapture: vi.fn(), disposeSdrScreenCapture: vi.fn(),
@@ -10,15 +11,13 @@ const sdr = vi.hoisted(() => ({
 }));
 vi.mock('./sdrScreenCapture', async (original) => ({ ...await original<typeof import('./sdrScreenCapture')>(), ...sdr }));
 vi.mock('./systemAudioSource', () => ({ acquireAppExcludedSystemAudio: vi.fn(async () => null) }));
-vi.mock('./hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('./voice', () => ({ broadcastVoiceStatus: vi.fn() }));
-vi.mock('./livekitInternals', async original => ({ ...await original<typeof import('./livekitInternals')>(), getPublisherPC: vi.fn(() => null), getMediaStreamTrack: vi.fn() }));
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 
 function stream(kind: 'raw' | 'sdr') {
   const video = { kind: 'video', id: kind, readyState: 'live', contentHint: '',
-    stop: vi.fn(() => { video.readyState = 'ended'; }), applyConstraints: vi.fn(), addEventListener: vi.fn(), getSettings: () => ({ width: 1920, height: 1080 }) };
-  const audio = { kind: 'audio', readyState: 'live', stop: vi.fn(() => { audio.readyState = 'ended'; }) };
+    stop: vi.fn(() => { video.readyState = 'ended'; }), applyConstraints: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), getSettings: () => ({ width: 1920, height: 1080 }) };
+  const audio = { kind: 'audio', readyState: 'live', contentHint: '', addEventListener: vi.fn(), removeEventListener: vi.fn(), getSettings: () => ({}), stop: vi.fn(() => { audio.readyState = 'ended'; }) };
   const value = { getVideoTracks: () => [video], getAudioTracks: () => [audio], getTracks: () => [video, audio] } as unknown as MediaStream;
   return { value, video, audio };
 }
@@ -35,7 +34,7 @@ beforeEach(() => {
   sdr.isSdrScreenCapture.mockReset().mockImplementation((value) => value === corrected.value);
   getDisplayMedia = vi.fn(async () => raw.value);
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getDisplayMedia } });
-  useVoiceStore.setState({ isScreenSharing: false, screenShareSdr: false, livekitHostOrigin: '', screenShareConfig: {
+  useVoiceStore.setState({ isScreenSharing: false, screenShareSdr: false, screenShareConfig: {
     height: 1080, fps: 60, mode: 'gaming', customBitrateKbps: null, shareAudio: true, codec: 'vp9', forceSdr: true,
   } });
   vi.useFakeTimers();
@@ -44,15 +43,15 @@ afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('Force SDR screen-share lifecycle wiring', () => {
   it('blocks a saved Windows SDR choice on an old host before raw video or audio acquisition', async () => {
-    const previous = window.backspace;
-    window.backspace = { platform: 'win32' } as BackspaceElectronAPI;
+    const previous = window.veyvox;
+    window.veyvox = { platform: 'win32' } as VeyvoxElectronAPI;
     sdr.getSdrCaptureCapability.mockResolvedValueOnce({ supported: false, reason: 'bridge' });
     try {
       await expect(stageScreenCapture()).rejects.toMatchObject({ reason: 'unsupported' });
       expect(getDisplayMedia).not.toHaveBeenCalled();
       expect(sdr.acquireSdrScreenCapture).not.toHaveBeenCalled();
       expect(useVoiceStore.getState().screenShareConfig.forceSdr).toBe(true);
-    } finally { if (previous) window.backspace = previous; else delete window.backspace; }
+    } finally { if (previous) window.veyvox = previous; else delete window.veyvox; }
   });
   it('stages only corrected video and forwards capture constraints/cancellation without another microphone capture', async () => {
     const abort = new AbortController();
@@ -106,73 +105,40 @@ describe('Force SDR screen-share lifecycle wiring', () => {
     expect(corrected.video.stop).toHaveBeenCalledOnce(); expect(corrected.audio.stop).toHaveBeenCalledOnce();
   });
 
-  it('publishes the same corrected preview track, records actual mode and disposes before live unpublish', async () => {
-    const { Track, ConnectionState } = await import('livekit-client');
-    const videoPublication = { track: { mediaStreamTrack: corrected.video } };
-    const participant = {
-      publishTrack: vi.fn(async () => videoPublication), publishData: vi.fn(async () => {}),
-      getTrackPublications: () => [],
-      getTrackPublication: (source: string) => source === Track.Source.ScreenShare ? videoPublication : undefined,
-      unpublishTrack: vi.fn(async () => {}),
-    };
-    const room = { localParticipant: participant, state: ConnectionState.Connected } as unknown as import('livekit-client').Room;
-    expect(await publishScreenShare(room, corrected.value)).toBe(true);
-    expect(participant.publishTrack.mock.calls[0]?.[0]).toBe(corrected.video);
+  it('sends the corrected picture of the preview, records the mode and gives the capture back at the end', async () => {
+    const { media } = new FakeCall();
+    expect(await publishScreenShare(media, corrected.value)).toBe(true);
+    expect(media.sending('screen')).toBe(corrected.video);
     expect(useVoiceStore.getState().screenShareSdr).toBe(true);
-    await stopScreenShare(room);
+
+    stopScreenShare(media);
     expect(sdr.disposeSdrScreenCapture).toHaveBeenCalledWith(corrected.value);
     expect(useVoiceStore.getState().screenShareSdr).toBe(false);
   });
 
-  it('retires a pending native publication on room teardown and never marks its late publish live', async () => {
-    let resolvePublish: () => void = () => {};
-    const participant = { publishTrack: vi.fn(() => new Promise<void>((resolve) => { resolvePublish = resolve; })),
-      unpublishTrack: vi.fn(async () => {}), getTrackPublication: vi.fn(), publishData: vi.fn() };
-    const room = { localParticipant: participant, state: 'connected' } as unknown as import('livekit-client').Room;
-    const pending = publishScreenShare(room, corrected.value);
-    disposeActiveScreenShareCapture(room);
+  it('gives the capture back when the call ends while the share starts, and never shows it as live', async () => {
+    const call = new FakeCall();
+    call.ready();
+    await vi.waitFor(() => expect(call.media.state).toBe('connected'));
+    const pending = publishScreenShare(call.media, corrected.value);
+    endScreenShare(call.media, { announce: false });
+
     expect(sdr.disposeSdrScreenCapture).toHaveBeenCalledWith(corrected.value);
-    resolvePublish();
     expect(await pending).toBe(false);
     expect(useVoiceStore.getState().isScreenSharing).toBe(false);
-    expect(participant.unpublishTrack).toHaveBeenCalledWith(corrected.video, false);
-    expect(participant.publishTrack).toHaveBeenCalledTimes(1); // No late audio publication.
+    expect([call.media.sending('screen'), call.media.sending('screen_audio')]).toEqual([null, null]);
   });
 
-  it('rolls back publication when setup cancels during negotiation', async () => {
-    let resolvePublish: () => void = () => {};
-    const participant = { publishTrack: vi.fn(() => new Promise<void>((resolve) => { resolvePublish = resolve; })),
-      unpublishTrack: vi.fn(async () => {}), getTrackPublication: vi.fn(), publishData: vi.fn() };
-    const room = { localParticipant: participant, state: 'connected' } as unknown as import('livekit-client').Room;
-    const pending = publishScreenShare(room, corrected.value);
-    corrected.video.stop();
-    resolvePublish();
-    expect(await pending).toBe(false);
-    expect(useVoiceStore.getState().isScreenSharing).toBe(false);
-    expect(participant.unpublishTrack).toHaveBeenCalledWith(corrected.video, false);
-  });
+  it('keeps the capture while the call connects again', async () => {
+    const call = new FakeCall();
+    call.ready();
+    await vi.waitFor(() => expect(call.media.state).toBe('connected'));
+    await publishScreenShare(call.media, corrected.value);
+    call.ready();
+    await vi.waitFor(() => expect(call.transports).toHaveLength(2));
 
-  it('keeps native capture through a transient reconnect but disposes a terminal reconnect without video', async () => {
-    const { Track } = await import('livekit-client');
-    let hasVideo = true;
-    const videoPublication = { track: { mediaStreamTrack: corrected.video } };
-    const participant = { publishTrack: vi.fn(async () => videoPublication), getTrackPublications: () => [],
-      getTrackPublication: (source: string) => hasVideo && source === Track.Source.ScreenShare ? videoPublication : undefined,
-      publishData: vi.fn(async () => {}), unpublishTrack: vi.fn(async () => {}) };
-    const room = { localParticipant: participant, state: 'connected' } as unknown as import('livekit-client').Room;
-    await publishScreenShare(room, corrected.value);
-    room.state = 'reconnecting' as import('livekit-client').ConnectionState;
-    handleScreenShareUnpublished(room);
     expect(sdr.disposeSdrScreenCapture).not.toHaveBeenCalled();
-    room.state = 'connected' as import('livekit-client').ConnectionState;
-    settleScreenShareAfterReconnect(room);
-    expect(sdr.disposeSdrScreenCapture).not.toHaveBeenCalled();
-    room.state = 'reconnecting' as import('livekit-client').ConnectionState;
-    handleScreenShareUnpublished(room);
-    room.state = 'connected' as import('livekit-client').ConnectionState;
-    hasVideo = false;
-    settleScreenShareAfterReconnect(room);
-    expect(sdr.disposeSdrScreenCapture).toHaveBeenCalledWith(corrected.value);
-    expect(useVoiceStore.getState().screenShareSdr).toBe(false);
+    expect(call.media.sending('screen')).toBe(corrected.video);
+    stopScreenShare(call.media);
   });
 });

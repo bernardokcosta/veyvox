@@ -5,8 +5,7 @@ import { createHash } from 'node:crypto';
 import { expectedDesktopAssets } from '../desktop-release-assets.mjs';
 
 /** Synthetic bytes only; never a real installer or release credential. */
-export async function releaseFixture(t) {
-  const version = '1.15.1';
+export async function releaseFixture(t, version = '1.15.1') {
   const temp = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Temp', 'opencode') : os.tmpdir();
   const directory = await fs.mkdtemp(path.join(temp, 'desktop-release-'));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));

@@ -146,7 +146,7 @@ function refreshActivitiesPlayback(activities: Activity[], now: number): Activit
  * and caches the instance URL by game name. The next activity for the same
  * game carries the URL without another upload.
  */
-const GAME_ICON_CACHE_KEY = 'backspace_game_icons';
+const GAME_ICON_CACHE_KEY = 'veyvox_game_icons';
 const GAME_ICON_TYPES = new Set(['playing']);
 const GAME_ICON_ENRICH_TIMEOUT_MS = 4000;
 /** A name that failed to resolve is not retried for this long (the desktop warms its cache in the background). */
@@ -158,7 +158,7 @@ const iconMissAges = new Map<string, number>();
  * that is still played uploads its icon again once this long has passed; the
  * upload is idempotent and renews the claim.
  */
-const GAME_ICON_SEEN_KEY = 'backspace_game_icons_seen';
+const GAME_ICON_SEEN_KEY = 'veyvox_game_icons_seen';
 const GAME_ICON_RENEW_MS = 30 * 24 * 60 * 60 * 1000;
 const iconRenewing = new Set<string>();
 

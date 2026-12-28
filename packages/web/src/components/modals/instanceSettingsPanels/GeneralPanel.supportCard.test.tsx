@@ -58,13 +58,6 @@ describe('GeneralPanel after hub retirement', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(update).toHaveBeenCalledWith({ instanceName: 'Workbench', giphyApiKey: 'giphy-fixture' });
   });
-  it('has no Support card switch or section', () => {
-    seed(); renderPanel();
-    expect(screen.queryByRole('switch', { name: 'Show the Support card' })).toBeNull();
-    expect(screen.queryByText('Backspace page')).toBeNull();
-    expect(screen.queryByRole('radiogroup', { name: 'Space discovery' })).toBeNull();
-    expect(screen.queryByRole('switch', { name: 'Show global spaces in Explore' })).toBeNull();
-  });
 
   it('keeps retained draft changes local until save and never sends the retired field', async () => {
     const update = seed(); renderPanel();

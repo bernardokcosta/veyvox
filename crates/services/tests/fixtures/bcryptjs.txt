@@ -1,0 +1,2 @@
+password123
+$2b$04$6QoVEaYn0OEY9f8Pfs2v3.4.YDmYVQHw.t9iPEhEE3dwvQbbjp3Fe

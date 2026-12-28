@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { isNavigationAllowed } from './navigationPolicy';
 
-const PICKER_URL = 'file:///Applications/Backspace.app/Contents/Resources/resources/instance-picker.html';
+const PICKER_URL = 'file:///Applications/Veyvox.app/Contents/Resources/resources/instance-picker.html';
 
 describe('isNavigationAllowed', () => {
   it('allows same-origin navigation (a normal in-app link/redirect)', () => {

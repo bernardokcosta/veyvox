@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProfileAvatar } from '../ui/ProfileAvatar';
 import { useVoiceStore } from '../../stores/voiceStore';
@@ -6,9 +6,9 @@ import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextM
 import { buildParticipantMenuItems } from './voiceMenuItems';
 import { VoiceStatusBadges, useVoiceStatusBadges } from './VoiceStatusBadges';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
-import type { UserTile } from '../../hooks/useLiveKit';
+import { useCallVideo } from '../../hooks/useCallVideo';
+import type { UserTile } from '../../utils/gridTiles';
 import { BotBadge } from '../ui/BotBadge';
-import { countWork } from '../../utils/gamePerf';
 
 interface VoiceUserProps {
   tile: UserTile;
@@ -21,9 +21,7 @@ interface VoiceUserProps {
 }
 
 export function VoiceUser({ tile, large, still = false, fullscreenChrome, layoutMenuItem }: VoiceUserProps) {
-  countWork('render VoiceUser');
   const { t } = useTranslation(['voice', 'common']);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   const { participant } = tile;
   const currentVoiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
@@ -52,19 +50,7 @@ export function VoiceUser({ tile, large, still = false, fullscreenChrome, layout
     return () => tile.videoTrack?.removeEventListener('ended', onEnded);
   }, [tile.videoTrack]);
 
-  // Attach Video — use LiveKit's track.attach() to register the element
-  // with the adaptive stream observer (enables SFU layer switching by viewport size)
-  useEffect(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-    const lkTrack = tile.lkVideoTrack;
-    if (lkTrack) {
-      lkTrack.attach(videoEl);
-      return () => { lkTrack.detach(videoEl); };
-    } else {
-      videoEl.srcObject = null;
-    }
-  }, [tile.lkVideoTrack]);
+  const videoRef = useCallVideo(activeVideoTrack, { userId: participant.userId, source: 'camera', isLocal });
 
   // Context Menu
   const handleContextMenu = useCallback(
@@ -103,7 +89,7 @@ export function VoiceUser({ tile, large, still = false, fullscreenChrome, layout
           // Camera tiles are video-only and always muted: all voice audio
           // flows through GlobalAudioRenderer's Web Audio pipeline. An
           // unmuted element registers an OS media session attributed to this
-          // app ("Backspace Fork"), which media detection would otherwise
+          // app, which media detection would otherwise
           // report as music the user is listening to.
           muted
           className={`w-full h-full ${large ? 'object-contain bg-black' : 'object-cover'}`}

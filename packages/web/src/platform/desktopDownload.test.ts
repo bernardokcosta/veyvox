@@ -24,10 +24,10 @@ const CHROME_ANDROID =
 const SAFARI_IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1';
 
-it('uses Veyvox artifacts from 1.17.0 onward but preserves historical download names', () => {
+it('links a beta to the files of its own release', () => {
   const platform: DetectedPlatform = { os: 'windows', arch: 'x64', archGuessed: false };
-  expect(buildDesktopDownloads('1.17.0', platform).primary?.filename).toBe('Veyvox-1.17.0-win-x64.exe');
-  expect(buildDesktopDownloads('1.16.8', platform).primary?.filename).toBe('Backspace-Fork-1.16.8-win-x64.exe');
+  expect(buildDesktopDownloads('1.19.0-beta-1', platform).primary?.url)
+    .toBe(`${RELEASES_URL}/download/v1.19.0-beta-1/Veyvox-1.19.0-beta-1-win-x64.exe`);
 });
 
 function hints(values: Record<string, unknown>): (h: string[]) => Promise<Record<string, unknown>> {
@@ -192,14 +192,14 @@ describe('buildDesktopDownloads', () => {
     expect(links.primary).toBeNull();
     expect(names(links.others).slice().sort()).toEqual(
       [
-        'Backspace-Fork-1.2.1-win-x64.exe',
-        'Backspace-Fork-1.2.1-win-arm64.exe',
-        'Backspace-Fork-1.2.1-mac-arm64.dmg',
-        'Backspace-Fork-1.2.1-mac-x64.dmg',
-        'Backspace-Fork-1.2.1-linux-x86_64.AppImage',
-        'Backspace-Fork-1.2.1-linux-arm64.AppImage',
-        'Backspace-Fork-1.2.1-linux-amd64.deb',
-        'Backspace-Fork-1.2.1-linux-arm64.deb',
+        'Veyvox-1.2.1-win-x64.exe',
+        'Veyvox-1.2.1-win-arm64.exe',
+        'Veyvox-1.2.1-mac-arm64.dmg',
+        'Veyvox-1.2.1-mac-x64.dmg',
+        'Veyvox-1.2.1-linux-x86_64.AppImage',
+        'Veyvox-1.2.1-linux-arm64.AppImage',
+        'Veyvox-1.2.1-linux-amd64.deb',
+        'Veyvox-1.2.1-linux-arm64.deb',
       ].sort(),
     );
     for (const download of links.others) {
@@ -211,14 +211,14 @@ describe('buildDesktopDownloads', () => {
   it('runs windows, linux, mac on an unsupported platform', () => {
     const links = buildDesktopDownloads(VERSION, platform('other', null));
     expect(names(links.others)).toEqual([
-      'Backspace-Fork-1.2.1-win-x64.exe',
-      'Backspace-Fork-1.2.1-win-arm64.exe',
-      'Backspace-Fork-1.2.1-linux-x86_64.AppImage',
-      'Backspace-Fork-1.2.1-linux-amd64.deb',
-      'Backspace-Fork-1.2.1-linux-arm64.AppImage',
-      'Backspace-Fork-1.2.1-linux-arm64.deb',
-      'Backspace-Fork-1.2.1-mac-arm64.dmg',
-      'Backspace-Fork-1.2.1-mac-x64.dmg',
+      'Veyvox-1.2.1-win-x64.exe',
+      'Veyvox-1.2.1-win-arm64.exe',
+      'Veyvox-1.2.1-linux-x86_64.AppImage',
+      'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-arm64.AppImage',
+      'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-mac-arm64.dmg',
+      'Veyvox-1.2.1-mac-x64.dmg',
     ]);
   });
 
@@ -228,61 +228,61 @@ describe('buildDesktopDownloads', () => {
       os: 'windows',
       arch: 'x64',
       kind: 'exe',
-      filename: 'Backspace-Fork-1.2.1-win-x64.exe',
-      url: `${BASE}Backspace-Fork-1.2.1-win-x64.exe`,
+      filename: 'Veyvox-1.2.1-win-x64.exe',
+      url: `${BASE}Veyvox-1.2.1-win-x64.exe`,
     });
     expect(names(links.others)).toEqual([
-      'Backspace-Fork-1.2.1-win-arm64.exe',
-      'Backspace-Fork-1.2.1-linux-x86_64.AppImage',
-      'Backspace-Fork-1.2.1-linux-amd64.deb',
-      'Backspace-Fork-1.2.1-linux-arm64.AppImage',
-      'Backspace-Fork-1.2.1-linux-arm64.deb',
-      'Backspace-Fork-1.2.1-mac-x64.dmg',
-      'Backspace-Fork-1.2.1-mac-arm64.dmg',
+      'Veyvox-1.2.1-win-arm64.exe',
+      'Veyvox-1.2.1-linux-x86_64.AppImage',
+      'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-arm64.AppImage',
+      'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-mac-x64.dmg',
+      'Veyvox-1.2.1-mac-arm64.dmg',
     ]);
   });
 
   it('offers the arm64 installer on arm64 windows', () => {
     const links = buildDesktopDownloads(VERSION, platform('windows', 'arm64'));
-    expect(links.primary?.filename).toBe('Backspace-Fork-1.2.1-win-arm64.exe');
+    expect(links.primary?.filename).toBe('Veyvox-1.2.1-win-arm64.exe');
     expect(names(links.others)).toEqual([
-      'Backspace-Fork-1.2.1-win-x64.exe',
-      'Backspace-Fork-1.2.1-linux-arm64.AppImage',
-      'Backspace-Fork-1.2.1-linux-arm64.deb',
-      'Backspace-Fork-1.2.1-linux-x86_64.AppImage',
-      'Backspace-Fork-1.2.1-linux-amd64.deb',
-      'Backspace-Fork-1.2.1-mac-arm64.dmg',
-      'Backspace-Fork-1.2.1-mac-x64.dmg',
+      'Veyvox-1.2.1-win-x64.exe',
+      'Veyvox-1.2.1-linux-arm64.AppImage',
+      'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-x86_64.AppImage',
+      'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-mac-arm64.dmg',
+      'Veyvox-1.2.1-mac-x64.dmg',
     ]);
   });
 
   it('offers the arm dmg on an Apple Silicon mac', () => {
     const links = buildDesktopDownloads(VERSION, platform('mac', 'arm64'));
-    expect(links.primary?.filename).toBe('Backspace-Fork-1.2.1-mac-arm64.dmg');
+    expect(links.primary?.filename).toBe('Veyvox-1.2.1-mac-arm64.dmg');
     expect(links.primary?.kind).toBe('dmg');
     // The visitor's own platform is exhausted first, then windows, linux, mac.
     expect(names(links.others)).toEqual([
-      'Backspace-Fork-1.2.1-mac-x64.dmg',
-      'Backspace-Fork-1.2.1-win-arm64.exe',
-      'Backspace-Fork-1.2.1-win-x64.exe',
-      'Backspace-Fork-1.2.1-linux-arm64.AppImage',
-      'Backspace-Fork-1.2.1-linux-arm64.deb',
-      'Backspace-Fork-1.2.1-linux-x86_64.AppImage',
-      'Backspace-Fork-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-mac-x64.dmg',
+      'Veyvox-1.2.1-win-arm64.exe',
+      'Veyvox-1.2.1-win-x64.exe',
+      'Veyvox-1.2.1-linux-arm64.AppImage',
+      'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-x86_64.AppImage',
+      'Veyvox-1.2.1-linux-amd64.deb',
     ]);
   });
 
   it('offers the intel dmg on an intel mac', () => {
     const links = buildDesktopDownloads(VERSION, platform('mac', 'x64'));
-    expect(links.primary?.filename).toBe('Backspace-Fork-1.2.1-mac-x64.dmg');
+    expect(links.primary?.filename).toBe('Veyvox-1.2.1-mac-x64.dmg');
     expect(names(links.others)).toEqual([
-      'Backspace-Fork-1.2.1-mac-arm64.dmg',
-      'Backspace-Fork-1.2.1-win-x64.exe',
-      'Backspace-Fork-1.2.1-win-arm64.exe',
-      'Backspace-Fork-1.2.1-linux-x86_64.AppImage',
-      'Backspace-Fork-1.2.1-linux-amd64.deb',
-      'Backspace-Fork-1.2.1-linux-arm64.AppImage',
-      'Backspace-Fork-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-mac-arm64.dmg',
+      'Veyvox-1.2.1-win-x64.exe',
+      'Veyvox-1.2.1-win-arm64.exe',
+      'Veyvox-1.2.1-linux-x86_64.AppImage',
+      'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-arm64.AppImage',
+      'Veyvox-1.2.1-linux-arm64.deb',
     ]);
   });
 
@@ -292,31 +292,31 @@ describe('buildDesktopDownloads', () => {
       os: 'linux',
       arch: 'x64',
       kind: 'appimage',
-      filename: 'Backspace-Fork-1.2.1-linux-x86_64.AppImage',
-      url: `${BASE}Backspace-Fork-1.2.1-linux-x86_64.AppImage`,
+      filename: 'Veyvox-1.2.1-linux-x86_64.AppImage',
+      url: `${BASE}Veyvox-1.2.1-linux-x86_64.AppImage`,
     });
     expect(names(links.others)).toEqual([
-      'Backspace-Fork-1.2.1-linux-amd64.deb',
-      'Backspace-Fork-1.2.1-linux-arm64.AppImage',
-      'Backspace-Fork-1.2.1-linux-arm64.deb',
-      'Backspace-Fork-1.2.1-win-x64.exe',
-      'Backspace-Fork-1.2.1-win-arm64.exe',
-      'Backspace-Fork-1.2.1-mac-x64.dmg',
-      'Backspace-Fork-1.2.1-mac-arm64.dmg',
+      'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-arm64.AppImage',
+      'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-win-x64.exe',
+      'Veyvox-1.2.1-win-arm64.exe',
+      'Veyvox-1.2.1-mac-x64.dmg',
+      'Veyvox-1.2.1-mac-arm64.dmg',
     ]);
   });
 
   it('offers the arm AppImage on arm linux', () => {
     const links = buildDesktopDownloads(VERSION, platform('linux', 'arm64'));
-    expect(links.primary?.filename).toBe('Backspace-Fork-1.2.1-linux-arm64.AppImage');
+    expect(links.primary?.filename).toBe('Veyvox-1.2.1-linux-arm64.AppImage');
     expect(names(links.others)).toEqual([
-      'Backspace-Fork-1.2.1-linux-arm64.deb',
-      'Backspace-Fork-1.2.1-linux-x86_64.AppImage',
-      'Backspace-Fork-1.2.1-linux-amd64.deb',
-      'Backspace-Fork-1.2.1-win-arm64.exe',
-      'Backspace-Fork-1.2.1-win-x64.exe',
-      'Backspace-Fork-1.2.1-mac-arm64.dmg',
-      'Backspace-Fork-1.2.1-mac-x64.dmg',
+      'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-x86_64.AppImage',
+      'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-win-arm64.exe',
+      'Veyvox-1.2.1-win-x64.exe',
+      'Veyvox-1.2.1-mac-arm64.dmg',
+      'Veyvox-1.2.1-mac-x64.dmg',
     ]);
   });
 

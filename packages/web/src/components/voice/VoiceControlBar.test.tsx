@@ -43,10 +43,10 @@ it('toggles and persists the local video-only preference', async () => {
   fireEvent.click(button);
   expect(button).toHaveAttribute('aria-pressed', 'true');
   // Clear the in-memory value without writing over the saved preference.
-  const saved = localStorage.getItem('backspace-voice-settings');
+  const saved = localStorage.getItem('veyvox-voice-settings');
   expect(saved).not.toBeNull();
   act(() => useVoiceStore.setState({ hideNonVideoParticipants: false }));
-  localStorage.setItem('backspace-voice-settings', saved ?? '');
+  localStorage.setItem('veyvox-voice-settings', saved ?? '');
   await act(async () => { await useVoiceStore.persist.rehydrate(); });
   expect(button).toHaveAttribute('aria-pressed', 'true');
 });

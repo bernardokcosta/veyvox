@@ -7,7 +7,7 @@ import {
 } from './systemAudioNote';
 
 describe('systemAudioNote', () => {
-  it('warns before System Audio is on where the OS captures Backspace too', () => {
+  it('warns before System Audio is on where the OS captures Veyvox too', () => {
     for (const checked of [false, true]) {
       expect(systemAudioNote('win32', 'included', checked)).toEqual({ key: 'includedWindows', tone: 'warning' });
       expect(systemAudioNote('darwin', 'included', checked)).toEqual({ key: 'includedMac', tone: 'warning' });
@@ -16,7 +16,7 @@ describe('systemAudioNote', () => {
     }
   });
 
-  it('says Backspace is left out once System Audio is on where the OS can', () => {
+  it('says Veyvox is left out once System Audio is on where the OS can', () => {
     expect(systemAudioNote('win32', 'excluded', true)).toEqual({ key: 'excluded', tone: 'info' });
     expect(systemAudioNote('darwin', 'excluded', true)).toEqual({ key: 'excludedMac', tone: 'info' });
     expect(systemAudioNote('win32', 'excluded', false)).toBeNull();
@@ -37,21 +37,21 @@ describe('systemAudioNote', () => {
 
 describe('useOwnAudioInSystemAudio', () => {
   // On Linux the main process answers `excluded` only to a client that opens its
-  // PipeWire source; the loopback an older client uses carries Backspace's playback.
+  // PipeWire source; the loopback an older client uses carries Veyvox's playback.
   beforeEach(() => { resetSystemAudioCapabilityForTests(); });
   afterEach(() => {
-    delete (window as { backspace?: BackspaceElectronAPI }).backspace;
+    delete (window as { veyvox?: VeyvoxElectronAPI }).veyvox;
     resetSystemAudioCapabilityForTests();
   });
 
   it('tells the desktop app that this client opens the system-audio source', async () => {
     const ask = vi.fn<(usesAppSource?: boolean) => Promise<OwnAudioInSystemAudio>>(() => Promise.resolve('excluded'));
-    window.backspace = {
+    window.veyvox = {
       platform: 'linux',
       getSystemAudioCapability: ask,
       startSystemAudio: vi.fn(),
       stopSystemAudio: vi.fn(),
-    } as unknown as BackspaceElectronAPI;
+    } as unknown as VeyvoxElectronAPI;
     const { result } = renderHook(() => useOwnAudioInSystemAudio());
     await waitFor(() => expect(result.current).toBe('excluded'));
     expect(ask).toHaveBeenCalledWith(true);
@@ -59,7 +59,7 @@ describe('useOwnAudioInSystemAudio', () => {
 
   it('does not claim the source on a desktop app without the bridge to open it', async () => {
     const ask = vi.fn<(usesAppSource?: boolean) => Promise<OwnAudioInSystemAudio>>(() => Promise.resolve('included'));
-    window.backspace = { platform: 'linux', getSystemAudioCapability: ask } as unknown as BackspaceElectronAPI;
+    window.veyvox = { platform: 'linux', getSystemAudioCapability: ask } as unknown as VeyvoxElectronAPI;
     const { result } = renderHook(() => useOwnAudioInSystemAudio());
     await waitFor(() => expect(result.current).toBe('included'));
     expect(ask).toHaveBeenCalledWith(false);

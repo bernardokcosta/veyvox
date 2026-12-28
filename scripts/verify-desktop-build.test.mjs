@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { expectedDesktopAssets } from './desktop-release-assets.mjs';
-import { verifyUpdaterPublisher } from './verify-desktop-build.mjs';
+import { verifyPackagedIdentity, verifyUpdaterPublisher } from './verify-desktop-build.mjs';
 
 test('requires the exact Veyvox inventory and public canonical publisher', () => {
   const names = expectedDesktopAssets('1.17.0');
@@ -10,17 +10,19 @@ test('requires the exact Veyvox inventory and public canonical publisher', () =>
   assert.ok(names.includes('Veyvox-1.17.0-linux-amd64.deb'));
   assert.ok(names.includes('latest.yml'));
   assert.doesNotThrow(() => verifyUpdaterPublisher('provider: github\nowner: bernardokcosta\nrepo: veyvox\n'));
-  assert.throws(() => verifyUpdaterPublisher('provider: github\nowner: bernardokcosta\nrepo: backspace\n'));
+  assert.throws(() => verifyUpdaterPublisher('provider: github\nowner: bernardokcosta\nrepo: another\n'));
   assert.throws(() => verifyUpdaterPublisher('provider: github\nowner: bernardokcosta\nrepo: veyvox\nprivate: true\n'));
 });
 
-test('packaged updater and app metadata preserve the measured installed identity', async () => {
-  const { verifyPackagedIdentity } = await import('./verify-desktop-build.mjs');
-  const config = 'provider: github\nowner: bernardokcosta\nrepo: veyvox\nupdaterCacheDirName: "@backspacedesktop-updater"\n';
-  assert.doesNotThrow(() => verifyPackagedIdentity(config, { name: '@backspace/desktop', version: '1.17.0' }, '1.17.0'));
-  assert.throws(() => verifyPackagedIdentity(config.replace('@backspacedesktop-updater', 'veyvox-updater'), { name: '@backspace/desktop', version: '1.17.0' }, '1.17.0'));
-  assert.throws(() => verifyPackagedIdentity(config, { name: '@veyvox/desktop', version: '1.17.0' }, '1.17.0'));
-  assert.throws(() => verifyPackagedIdentity(config, { name: '@backspace/desktop', version: '1.16.8' }, '1.17.0'));
+test('accepts only the app name, version, update cache and channel the package is built with', () => {
+  const config = 'provider: github\nowner: bernardokcosta\nrepo: veyvox\nupdaterCacheDirName: veyvox-updater\n';
+  for (const version of ['1.19.0', '1.19.0-beta-1']) {
+    assert.doesNotThrow(() => verifyPackagedIdentity(config, { name: 'veyvox', version }, version));
+  }
+  assert.throws(() => verifyPackagedIdentity(config.replace('veyvox-updater', 'other-updater'), { name: 'veyvox', version: '1.19.0' }, '1.19.0'));
+  assert.throws(() => verifyPackagedIdentity(`${config}channel: beta-1\n`, { name: 'veyvox', version: '1.19.0-beta-1' }, '1.19.0-beta-1'));
+  assert.throws(() => verifyPackagedIdentity(config, { name: '@veyvox/desktop', version: '1.19.0' }, '1.19.0'));
+  assert.throws(() => verifyPackagedIdentity(config, { name: 'veyvox', version: '1.19.0-beta-1' }, '1.19.0'));
 });
 
 test('the eight web installer choices match the exact release inventory', async () => {

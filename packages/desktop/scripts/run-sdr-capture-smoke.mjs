@@ -17,17 +17,17 @@ const electron = require('electron');
 const native = path.resolve(directory, `../native/sdr-capture/build/win32-${arch}/sdr_capture.node`);
 if (mode !== 'baseline' && !fs.existsSync(native)) throw new Error('Build the matching native SDR module first');
 if (!fs.existsSync(path.resolve(directory, '../dist/sdrCaptureTransport.js'))) throw new Error('Run the desktop TypeScript build before the SDR smoke test');
-const tempRoot = process.env.BACKSPACE_SDR_SMOKE_ROOT ?? path.join(process.env.LOCALAPPDATA ?? 'C:/Users/Public/AppData/Local', 'Temp/opencode');
+const tempRoot = process.env.VEYVOX_SDR_SMOKE_ROOT ?? path.join(process.env.LOCALAPPDATA ?? 'C:/Users/Public/AppData/Local', 'Temp/opencode');
 fs.mkdirSync(tempRoot, { recursive: true });
 const evidence = fs.mkdtempSync(path.join(tempRoot, 'sdr-capture-smoke-'));
 const report = path.join(evidence, 'result.json');
 const log = fs.openSync(path.join(evidence, 'electron.log'), 'wx');
-const env = { ...process.env, BACKSPACE_SDR_SMOKE_DIR: evidence, BACKSPACE_SDR_NATIVE: native, BACKSPACE_SDR_SMOKE_MODE: mode };
+const env = { ...process.env, VEYVOX_SDR_SMOKE_DIR: evidence, VEYVOX_SDR_NATIVE: native, VEYVOX_SDR_SMOKE_MODE: mode };
 if (mode === 'capture') {
   const preload = path.join(evidence, 'production-preload.cjs');
   fs.writeFileSync(preload, fs.readFileSync(path.resolve(directory, '../dist/preload.js'), 'utf8')
     + '\n' + fs.readFileSync(path.resolve(directory, '../test/sdr-capture/bridge-preload.cjs'), 'utf8'), { flag: 'wx' });
-  env.BACKSPACE_SDR_PRELOAD = preload;
+  env.VEYVOX_SDR_PRELOAD = preload;
   // Execute the actual web adapter, not another hand-written generator. This
   // only erases types; its imported platform helper is served unchanged too.
   const ts = require('typescript');

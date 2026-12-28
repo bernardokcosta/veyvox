@@ -7,7 +7,7 @@
 #include <memory>
 #include <optional>
 
-namespace backspace {
+namespace veyvox {
 struct CaptureConstraints {
   uint32_t width = 0;
   uint32_t height = 0;

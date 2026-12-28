@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ipcMain, IpcMainInvokeEvent } from 'electron';
 import { pathToFileURL } from 'node:url';
-import { getPickerPath, loadInstanceUrl, registerInstanceUrlIpc } from './instanceUrl';
+import { getPickerPath, loadInstanceUrl, managedInstanceUrl, registerInstanceUrlIpc } from './instanceUrl';
+import { OLD_URL_VARIABLE } from './legacyNames';
 
 const files = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn(), unlink: vi.fn() }));
 vi.mock('electron', () => ({ app: { getPath: () => '/isolated-profile' } }));
@@ -68,6 +69,22 @@ describe('native instance selection IPC', () => {
     const f = fixture(); files.write.mockImplementation(() => { throw new Error('profile denied'); });
     expect(() => f.handlers.get('set-instance-url')!(f.event, 'https://new.invalid')).toThrow('profile denied');
     expect(f.navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('the instance URL an administrator sets', () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it.each([
+    { current: 'https://new.example.com', old: undefined, expected: 'https://new.example.com' },
+    { current: undefined, old: 'https://old.example.com', expected: 'https://old.example.com' },
+    { current: 'https://new.example.com', old: 'https://old.example.com', expected: 'https://new.example.com' },
+    { current: '', old: '', expected: null },
+    { current: undefined, old: undefined, expected: null },
+  ])('is $expected for VEYVOX_URL=$current and its old name set to $old', ({ current, old, expected }) => {
+    vi.stubEnv('VEYVOX_URL', current);
+    vi.stubEnv(OLD_URL_VARIABLE, old);
+    expect(managedInstanceUrl()).toBe(expected);
   });
 });
 

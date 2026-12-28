@@ -515,12 +515,8 @@
       "auto": "Qualidade automática",
       "recommended": "Codec recomendado: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "O Chromium escolhe o codificador; a aceleração por hardware depende do dispositivo e do driver. Se alguém não puder receber H265, a transmissão muda para H264 para todos.",
-    "h265Unavailable": "H265 não está disponível para transmissão por WebRTC neste dispositivo.",
-    "h265LocalFallback": "Sua preferência por H265 foi mantida, mas este dispositivo não o oferece para WebRTC. Esta transmissão usa H264.",
     "bitrate": "Taxa de bits",
     "custom": "Personalizada",
     "auto": "Automática",
@@ -544,7 +540,6 @@
       "includedLinux": "O Linux compartilha todo o som, inclusive o chat de voz: os espectadores vão ouvir a própria voz. Requer PulseAudio, ou PipeWire com pipewire-pulse.",
       "unavailableMac": "O áudio do sistema requer o macOS 13 ou posterior."
     },
-    "systemAudioStartFailed": "Não foi possível iniciar a transmissão com o áudio do sistema. Desative Compartilhar áudio do sistema se esta plataforma não for compatível.",
     "systemAudioAddFailed": "Não foi possível adicionar o áudio do sistema à transmissão.",
     "systemAudioAdding": "Adicionando áudio do sistema…",
     "systemAudioLiveUnavailable": "O áudio do sistema só pode ser adicionado quando a transmissão começa. Reinicie a transmissão para incluí-lo.",

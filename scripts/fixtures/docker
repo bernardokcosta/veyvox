@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# The `docker` of the script tests, see docker.mjs.
+# Git Bash would rewrite paths that are of the container.
+MSYS_NO_PATHCONV=1 node "$FAKE_DOCKER" "$@"
+result=$?
+
+# The power goes out right after this command.
+if [[ $result == 99 ]]; then
+  kill -9 "$PPID"
+fi
+exit "$result"

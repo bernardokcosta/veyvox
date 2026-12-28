@@ -341,7 +341,7 @@ export async function acquireAndroidScreenCapture(
       videoTrack.stop();
       // Stopping a canvas captureStream track programmatically does not
       // dispatch `ended` in Chromium; dispatch it when stopped from Android
-      // so LiveKit / screenShare.ts tears down the publication cleanly.
+      // so screenShare.ts ends the share.
       if (!notifyNative) {
         videoTrack.dispatchEvent(new Event('ended'));
       }

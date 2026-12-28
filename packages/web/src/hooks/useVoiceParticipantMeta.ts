@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useSpaceStore } from '../stores/spaceStore';
 import { userDisplayName } from '../utils/identity';
 import { canonicalUserViewIn } from '../utils/userViewLookup';
-import type { ParticipantInfo } from './useLiveKit';
+import type { ParticipantInfo } from '../voice/participants';
 import type { User } from '@veyvox/shared';
 
 /** Native participant metadata stays reactive even after the visible space changes. */

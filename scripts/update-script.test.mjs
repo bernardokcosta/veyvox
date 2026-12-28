@@ -1,84 +1,107 @@
+// ./update.sh and ./backup.sh of an instance of this version. The way from 1.x has tests
+// of its own, in from-1.x.test.mjs.
+
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import test from 'node:test';
+import { describe, test } from 'node:test';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+import { IMAGE, Instance } from './fixtures/instance.mjs';
 
-// A stand-in for docker with one container and one image tag, kept in files.
-const DOCKER = `#!/usr/bin/env bash
-cd "$FAKE_STATE"
-echo "$*" >> calls
-case "$*" in
-  "compose config --services") echo backspace ;;
-  "compose config --images backspace") echo veyvox:test ;;
-  "ps --format {{.Names}}") echo backspace ;;
-  "exec backspace node"*) cat "version-$(sed s/sha256:// running)" ;;
-  "inspect --format {{.Image}} backspace") cat running ;;
-  "inspect --format {{.Config.Image}} backspace") echo veyvox:test ;;
-  "inspect --format {{if .State.Health}}"*) echo healthy ;;
-  "image inspect --format {{.Id}} veyvox:test") if [[ ! -f unreadable ]]; then cat tag; fi ;;
-  "compose build"*|"compose pull backspace") cp fetched tag ;;
-  "compose up -d backspace") if [[ ! -f stuck ]]; then cp tag running; fi ;;
-  "tag "*) printf 'sha256:%s' "$2" > tag ;;
-esac
-`;
-
-function update({ fetched = 'sha256:new', versions, channel = 'source', flags = [] }) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'veyvox-update-'));
-  const state = path.join(dir, 'state');
-  fs.mkdirSync(state);
-  fs.copyFileSync(path.join(ROOT, 'update.sh'), path.join(dir, 'update.sh'));
-  fs.writeFileSync(path.join(dir, '.env'), `BACKSPACE_INSTALL_CHANNEL=${channel}\n`);
-  fs.writeFileSync(path.join(dir, 'docker-compose.yml'), '');
-  fs.writeFileSync(path.join(state, 'docker'), DOCKER, { mode: 0o755 });
-  for (const [name, value] of Object.entries({ running: 'sha256:old', tag: 'sha256:old', fetched })) fs.writeFileSync(path.join(state, name), value);
-  for (const [image, version] of Object.entries(versions)) fs.writeFileSync(path.join(state, `version-${image}`), version);
-  for (const flag of flags) fs.writeFileSync(path.join(state, flag), '');
-  try {
-    const result = spawnSync('bash', ['update.sh', '--yes', '--no-backup'], {
-      cwd: dir, encoding: 'utf8', timeout: 30_000,
-      env: { ...process.env, FAKE_STATE: state.replaceAll('\\', '/'), PATH: `${state}${path.delimiter}${process.env.PATH}` },
-    });
-    return {
-      status: result.status, output: result.stdout + result.stderr,
-      running: fs.readFileSync(path.join(state, 'running'), 'utf8'), calls: fs.readFileSync(path.join(state, 'calls'), 'utf8'),
-    };
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
-  }
+/** An instance for which the registry has another image. */
+function outdated(t, { version = '2.1.0', broken = false, env } = {}) {
+  const it = Instance.current({ env });
+  t.after(() => it.remove());
+  it.change({
+    images: { ...it.state.images, 'sha256:newer': { program: 'current', version, broken } },
+    registry: { [IMAGE]: 'sha256:newer' },
+  });
+  return it;
 }
 
-test('a source build of newer commits with the same version is kept', () => {
-  const run = update({ versions: { old: '1.0.0', new: '1.0.0' } });
-  assert.equal(run.status, 0, run.output);
-  assert.equal(run.running, 'sha256:new');
-  assert.match(run.output, /newer build of version 1\.0\.0/);
+describe('update.sh', { concurrency: true }, () => {
+  test('copies the database, then runs the newest image', async (t) => {
+    const it = outdated(t);
+
+    const { status, output } = await it.run('update.sh', ['--yes']);
+
+    assert.equal(status, 0, output);
+    assert.match(output, /Updated from 2\.0\.0 to 2\.1\.0/);
+    assert.equal(it.state.containers.veyvox.image, 'sha256:newer');
+    assert.deepEqual(it.state.changes, ['backup', 'compose pull veyvox', 'compose up veyvox']);
+    assert.deepEqual(it.backups(), ['veyvox-1-manual.db']);
+  });
+
+  test('keeps a newer build of the same version', async (t) => {
+    const it = outdated(t, { version: '2.0.0', env: 'VEYVOX_INSTALL_CHANNEL=source\n' });
+
+    const { status, output } = await it.run('update.sh', ['--yes', '--no-backup']);
+
+    assert.equal(status, 0, output);
+    assert.match(output, /newer build of version 2\.0\.0/);
+    assert.deepEqual(it.state.changes, ['compose build veyvox', 'compose up veyvox']);
+  });
+
+  test('restarts nothing for the image that runs already', async (t) => {
+    const it = Instance.current();
+    t.after(() => it.remove());
+
+    const { status, output } = await it.run('update.sh', ['--yes']);
+
+    assert.equal(status, 0, output);
+    assert.ok(!it.state.changes.includes('compose up veyvox'), output);
+  });
+
+  for (const failing of ['backup', 'compose pull']) {
+    test(`changes nothing when the ${failing} fails`, async (t) => {
+      const it = outdated(t);
+      it.change({ failing: [failing] });
+
+      const { status, output } = await it.run('update.sh', ['--yes']);
+
+      assert.equal(status, 1, output);
+      assert.equal(it.state.containers.veyvox.image, 'sha256:new', output);
+      assert.ok(!it.state.changes.includes('compose up veyvox'), output);
+    });
+  }
+
+  test('puts the previous image back when the new one is not well', async (t) => {
+    const it = outdated(t, { broken: true });
+
+    const { status, output } = await it.run('update.sh', ['--yes']);
+
+    assert.equal(status, 1, output);
+    assert.equal(it.state.containers.veyvox.image, 'sha256:new', output);
+    assert.equal(it.state.containers.veyvox.health, 'healthy', output);
+    assert.match(output, /Version 2\.0\.0 runs again/);
+  });
+
+  test('changes nothing without somebody to ask', async (t) => {
+    const it = outdated(t);
+
+    const { status, output } = await it.run('update.sh');
+
+    assert.equal(status, 1, output);
+    assert.match(output, /update\.sh --yes/);
+    assert.deepEqual(it.state.changes, []);
+  });
+
+  test('says what is wrong when the server has another name in a Compose file', async (t) => {
+    const it = outdated(t);
+    it.write('docker-compose.yml', it.read('docker-compose.yml').replace('  veyvox:', '  backspace:'));
+
+    const { status, output } = await it.run('update.sh', ['--yes']);
+
+    assert.equal(status, 1, output);
+    assert.match(output, /It was[\s\S]*'backspace' before/);
+    assert.deepEqual(it.state.changes, []);
+  });
 });
 
-test('a new version is reported as before', () => {
-  const run = update({ versions: { old: '1.0.0', new: '1.1.0' }, channel: 'prebuilt' });
-  assert.equal(run.status, 0, run.output);
-  assert.match(run.output, /Updated from 1\.0\.0 to 1\.1\.0/);
-});
+test('backup.sh says so when the server does not run', async (t) => {
+  const it = Instance.empty();
+  t.after(() => it.remove());
 
-test('an unchanged image restarts nothing', () => {
-  const run = update({ fetched: 'sha256:old', versions: { old: '1.0.0' } });
-  assert.equal(run.status, 0, run.output);
-  assert.doesNotMatch(run.calls, /compose up/);
-});
+  const { status, output } = await it.run('backup.sh');
 
-test('a container still on the old image is a failed update', () => {
-  const run = update({ versions: { old: '1.0.0', new: '1.1.0' }, flags: ['stuck'] });
-  assert.equal(run.status, 1, run.output);
-  assert.match(run.output, /does not run the new image/);
-  assert.match(run.calls, /^tag old veyvox:test$/m);
-});
-
-test('the version decides when the fetched image cannot be read', () => {
-  const run = update({ versions: { old: '1.0.0', new: '1.0.0' }, flags: ['unreadable'] });
-  assert.equal(run.status, 1, run.output);
-  assert.equal(run.running, 'sha256:old');
+  assert.equal(status, 1);
+  assert.match(output, /not running/);
 });

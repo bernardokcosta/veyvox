@@ -1,21 +1,17 @@
-appId: io.github.bernardokcosta.backspacefork
+appId: io.github.bernardokcosta.veyvox
 productName: Veyvox
-# Installed/cryptographic identities intentionally survive the public rebrand.
-# See docs/systems/desktop.md; these are not presentation copy.
-executableName: Backspace Fork
+# The packaged package.json name. It becomes the updater cache (veyvox-updater).
 extraMetadata:
-  name: '@backspace/desktop'
+  name: veyvox
 # Every release asset names its platform, so the GitHub asset list (which is
 # sorted by name and nothing else) groups by platform and reads on its own:
-# Backspace-Fork-1.4.0-win-x64.exe, -mac-arm64.dmg, -linux-x86_64.AppImage. The
+# Veyvox-1.4.0-win-x64.exe, -mac-arm64.dmg, -linux-x86_64.AppImage. The
 # architecture keeps electron-builder's per-format spelling: builder-util maps
 # x64 to `x86_64` for AppImage and `amd64` for deb, which are what those
-# formats' users expect, and leaves it `x64` elsewhere. The display name keeps
-# its space ("Backspace Fork"); only asset file names use hyphens, because raw
-# spaces break Markdown link destinations and are needless risk in updater
-# feed URLs. Three other places spell these names out by hand and have to move
-# with this pattern: the Downloads table that .github/workflows/release.yml
-# writes into the release notes, the build list in
+# formats' users expect, and leaves it `x64` elsewhere. Four other places spell
+# these names out by hand and have to move with this pattern:
+# scripts/desktop-release-assets.mjs, the patterns in
+# .github/workflows/release.yml, the build list in
 # packages/web/src/platform/desktopDownload.ts, and the download table in
 # README.md.
 artifactName: "Veyvox-${version}-${os}-${arch}.${ext}"
@@ -43,10 +39,15 @@ npmRebuild: false
 # is a release-pipeline change that has to be checked on all six shipped artifacts.
 # See scripts/afterPack.js and docs/systems/desktop-security.md.
 afterPack: ./scripts/afterPack.js
+# The manifests are always called latest*.yml. Left on, a version such as
+# 1.19.0-beta-1 would be built with beta-1*.yml and an updater that only looks
+# for those (src/updateChannel.ts).
+detectUpdateChannel: false
 publish:
   - provider: github
     owner: bernardokcosta
     repo: veyvox
+# `backspace` is the scheme of links shared before the app was called Veyvox.
 protocols:
   - name: Veyvox
     schemes:
@@ -56,8 +57,6 @@ mac:
   category: public.app-category.social-networking
   minimumSystemVersion: "12.0"
   extendInfo:
-    CFBundleName: Backspace Fork
-    CFBundleDisplayName: Veyvox
     NSAudioCaptureUsageDescription: "Veyvox needs access to system audio to share sound during screen sharing."
   # dmg only. The zip target exists for Squirrel.Mac auto-update, and these
   # builds are ad-hoc signed, which the updater classifies as `manual`
@@ -75,27 +74,31 @@ win:
   target:
     - nsis
 linux:
-  # electron-builder derives the Linux executable name from package.json `name`
-  # when this key is unset (LinuxPackager: `appInfo.sanitizedName.toLowerCase()`),
-  # and this package is named `@backspace/desktop`. Sanitising drops the slash and
-  # leaves `@backspacedesktop`. Version 26 added a whitelist check on that derived
-  # value in the AppImage target (`validateCriticalPathString`, which permits only
-  # letters, digits, dots, underscores, hyphens and spaces), so the leading `@` now
-  # aborts both Linux targets. Version 25 derived exactly the same name but never
-  # validated it, which is why 1.0.2 shipped a Linux executable genuinely called
-  # `@backspacedesktop`. Setting this key is therefore a rename, not a restoration.
-  # Keep the fuse-verification paths in .github/workflows/release.yml in step with
-  # it; nothing else couples them.
-  executableName: Backspace Fork
+  # /opt/Veyvox/veyvox and /usr/bin/veyvox. The fuse-verification paths in
+  # .github/workflows/release.yml have to match it.
+  executableName: veyvox
+  # Names the .desktop file after `desktopName` in package.json, which is what
+  # desktops match the running window and its portal requests against.
+  syncDesktopName: true
   icon: build/icons/
   target:
     - AppImage
     - deb
   category: Network
 deb:
-  # Measured from the SHA-256-verified published 1.16.8 package, not inferred.
-  packageName: backspace-fork
+  packageName: veyvox
+  # The package was called backspace-fork up to 1.18. With all three, installing
+  # this one removes that one, instead of leaving two packages owning /opt/Veyvox.
+  fpm:
+    - --conflicts=backspace-fork
+    - --replaces=backspace-fork
+    - --provides=backspace-fork
 nsis:
+  # Windows knows the installed app by this value. It is the UUID electron-builder
+  # derived from the appId used up to 1.18, io.github.bernardokcosta.backspacefork.
+  # Without it an update would be a second app next to the old one. Never change it.
+  guid: c4818aeb-6375-597e-82db-de155b352418
+  # build/installer.nsh carries an installation from up to 1.18 over to the new names.
   oneClick: false
   allowToChangeInstallationDirectory: true
   # One installer per architecture. With this unset, electron-builder builds a

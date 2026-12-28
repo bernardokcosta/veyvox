@@ -188,7 +188,7 @@ describe('future-safe validation and explicit completion', () => {
   });
 
   it('keeps target-only keys and missing English error codes fatal', () => {
-    const root = fixture({ [locale('de', 'common')]: { extra: 'Zusatz' }, 'packages/shared/src/errors.ts': "export const ERROR_CODES = ['new_error'] as const;" });
+    const root = fixture({ [locale('de', 'common')]: { extra: 'Zusatz' }, 'packages/shared/src/protocol/types.ts': "export const ERROR_CODES = ['new_error'] as const;" });
     expect(runAllChecks(root)).toEqual(expect.arrayContaining([expect.objectContaining({ rule: 'parity' }), expect.objectContaining({ rule: 'error-code-missing' })]));
   });
 
@@ -330,7 +330,7 @@ describe('error-code-missing', () => {
 
   it('reports a shared code with no English entry, and a missing generic key', () => {
     const root = makeRoot({
-      'packages/shared/src/errors.ts': errorsTs,
+      'packages/shared/src/protocol/types.ts': errorsTs,
       [locale('en', 'errors')]: { not_found: 'x' },
     });
     const findings = checkErrorCodes(root) as Finding[];
@@ -341,7 +341,7 @@ describe('error-code-missing', () => {
 
   it('passes when every code and generic have entries', () => {
     const root = makeRoot({
-      'packages/shared/src/errors.ts': errorsTs,
+      'packages/shared/src/protocol/types.ts': errorsTs,
       [locale('en', 'errors')]: { generic: 'g', not_found: 'x', recipient_deleted: 'y' },
     });
     expect(checkErrorCodes(root)).toEqual([]);
@@ -360,11 +360,24 @@ describe('error-code-missing', () => {
       '',
     ].join('\n');
     const root = makeRoot({
-      'packages/shared/src/errors.ts': commented,
+      'packages/shared/src/protocol/types.ts': commented,
       [locale('en', 'errors')]: { generic: 'g', not_found: 'x', recipient_deleted: 'y' },
     });
     expect(readErrorCodes(root)).toEqual(['not_found', 'recipient_deleted']);
     expect(checkErrorCodes(root)).toEqual([]);
+  });
+});
+
+describe('an error code that ends like a plural form', () => {
+  const catalogs = { [locale('en', 'errors')]: { uses_too_few: 'x' } };
+
+  it('is not taken for one', () => {
+    const root = makeRoot({ ...catalogs, 'packages/shared/src/protocol/types.ts': "export const ERROR_CODES = ['uses_too_few'] as const;" });
+    expect(checkPluralForms(root)).toEqual([]);
+  });
+
+  it('is one when it is no code', () => {
+    expect(checkPluralForms(makeRoot(catalogs))).toHaveLength(1);
   });
 });
 
@@ -547,7 +560,7 @@ describe('markup', () => {
 describe('runAllChecks', () => {
   it('returns findings from every rule against one root', () => {
     const root = makeRoot({
-      'packages/shared/src/errors.ts': "export const ERROR_CODES = ['x'] as const;",
+      'packages/shared/src/protocol/types.ts': "export const ERROR_CODES = ['x'] as const;",
       [locale('en', 'errors')]: { generic: 'g', x: 'X' },
       [locale('de', 'errors')]: { generic: 'h', x: 'Y' },
       [locale('en', 'common')]: { a: 'A' },

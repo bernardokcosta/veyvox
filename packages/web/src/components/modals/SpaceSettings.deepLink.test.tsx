@@ -21,8 +21,6 @@ import { useUIStore } from '../../stores/uiStore';
 import { api } from '../../api/client';
 import { PermissionBits, permissionsToString } from '../../utils/permissions';
 
-const SWITCH = 'List in the global Backspace directory';
-
 const limits: InstanceStreamingLimits = {
   maxBitrateKbps: 20000,
   minBitrateKbps: 500,
@@ -74,7 +72,6 @@ describe('SpaceSettingsModal opening tab', () => {
     act(() => { useUIStore.getState().openModal('spaceSettings', { tab: 'members' }); });
     await act(async () => {});
     expect(screen.getByRole('button', { name: 'Members' })).toHaveClass('bg-interactive-selected');
-    expect(screen.queryByRole('switch', { name: SWITCH })).toBeNull();
   });
 
   it('falls back to the overview when the named tab is not this user\'s to see', async () => {
@@ -82,7 +79,7 @@ describe('SpaceSettingsModal opening tab', () => {
     render(<MemoryRouter><SpaceSettingsModal /></MemoryRouter>);
     act(() => { useUIStore.getState().openModal('spaceSettings', { tab: 'discovery' }); });
     await act(async () => {});
-    expect(screen.queryByRole('switch', { name: SWITCH })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Overview' })).toHaveClass('bg-interactive-selected');
   });
 
   it('opens on the overview when no tab is named', async () => {
@@ -90,6 +87,6 @@ describe('SpaceSettingsModal opening tab', () => {
     render(<MemoryRouter><SpaceSettingsModal /></MemoryRouter>);
     act(() => { useUIStore.getState().openModal('spaceSettings'); });
     await act(async () => {});
-    expect(screen.queryByRole('switch', { name: SWITCH })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Overview' })).toHaveClass('bg-interactive-selected');
   });
 });

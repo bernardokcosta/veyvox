@@ -13,8 +13,7 @@ import type { InstanceUpdateStatus } from '@veyvox/shared';
  *  - `seenVersion` is written when the admin opens the Updates panel, and is
  *    what clears the dot.
  *
- * Stored per user id, following the precedent at `stores/instanceStore.ts`
- * (`backspace_instances_<userId>`), so two admins sharing a browser do not
+ * Stored per user id, so two admins sharing a browser do not
  * silence each other's dot. localStorage is already origin-partitioned and the
  * Electron renderer loads each instance by URL, so two instances never share a
  * record.
@@ -23,7 +22,7 @@ import type { InstanceUpdateStatus } from '@veyvox/shared';
  * right failure there is to show the dot again rather than to break the render.
  */
 
-const STORAGE_KEY_PREFIX = 'backspace_update_ack';
+const STORAGE_KEY_PREFIX = 'veyvox_update_ack';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 

@@ -18,7 +18,7 @@
 
 using Microsoft::WRL::ComPtr;
 
-namespace backspace {
+namespace veyvox {
 namespace {
 class TextureLock {
  public:
@@ -159,7 +159,7 @@ void main(uint3 position : SV_DispatchThreadID, uint index : SV_GroupIndex) {
 )hlsl";
     ComPtr<ID3DBlob> compiled;
     ComPtr<ID3DBlob> errors;
-    check(D3DCompile(shader, sizeof(shader) - 1, "backspace-sdr-peak", nullptr, nullptr, "main", "cs_5_0",
+    check(D3DCompile(shader, sizeof(shader) - 1, "veyvox-sdr-peak", nullptr, nullptr, "main", "cs_5_0",
         D3DCOMPILE_ENABLE_STRICTNESS | D3DCOMPILE_IEEE_STRICTNESS | D3DCOMPILE_OPTIMIZATION_LEVEL3,
         0, &compiled, &errors), "Compile HDR peak reduction");
     ComPtr<ID3D11ComputeShader> peak_shader;

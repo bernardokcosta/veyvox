@@ -24,9 +24,6 @@ export type DmSystemEvent =
   | { event: 'message_pinned'; messageId: string }
   | SpaceInviteSystemPayload;
 
-/** The system events a peer may relay as a message. */
-export const RELAYABLE_DM_SYSTEM_EVENTS: ReadonlySet<DmSystemEvent['event']> = new Set(['space_invite']);
-
 type Fields = Record<string, unknown>;
 
 function isFields(value: unknown): value is Fields {

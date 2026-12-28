@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { isAndroidScreenShareReady, isAndroidWebView, subscribeAndroidScreenShare } from '../../platform/androidScreenShare';
 import { useBackLayer } from '../../hooks/useBackLayer';
 import { useDragToClose } from '../../hooks/useDragToClose';
-import { getActiveRoom } from '../../hooks/useLiveKit';
+import { getCallMedia } from '../../voice/currentCall';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import { useScreenShareSetupStore } from '../../stores/screenShareSetupStore';
 import { useVoiceStore } from '../../stores/voiceStore';
@@ -62,16 +62,16 @@ function OpenScreenShareSheet() {
     setStarting(true);
     try {
       const stream = await stageScreenCapture({ signal: abort.signal });
-      const room = getActiveRoom();
+      const media = getCallMedia();
       if (abort.signal.aborted) return;
       // Published or stopped by publishScreenShare from here on.
-      if (room && await publishScreenShare(room, stream)) {
+      if (media && await publishScreenShare(media, stream)) {
         broadcastVoiceStatus();
         attempt.current = null;
         if (!abort.signal.aborted) close();
         return;
       }
-      if (!room) stream.getTracks().forEach((track) => track.stop());
+      if (!media) stream.getTracks().forEach((track) => track.stop());
       if (!abort.signal.aborted) setProblem('startFailed');
     } catch (error) {
       if (abort.signal.aborted) return;

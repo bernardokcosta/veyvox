@@ -190,7 +190,6 @@
       "referenced": "संदर्भित",
       "orphanedFiles": "अनाथ फ़ाइलें",
       "unlinkedUploads": "अलिंक्ड अपलोड",
-      "danglingRecords": "लटकते रिकॉर्ड",
       "staleUploads": "पुराने अपलोड"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh 1.0.5 से आता है। git प्रति में <code>git pull</code> इसे जोड़ता है। अन्यथा <code>./backup.sh</code> से स्नैपशॉट लेकर चरण मैन्युअल करें।",
       "prebuiltInstall": "प्रीबिल्ट इंस्टॉल:",
       "sourceInstall": "स्रोत से इंस्टॉल:",
-      "manualWarning": "स्पष्ट <code>backspace</code> सेवा बताएं और <code>--remove-orphans</code> न दें। यदि इस प्रोजेक्ट में अन्य कंटेनर चल रहे हैं तो Compose यह सुझाएगा, और उन्हें हटा देगा।"
+      "manualWarning": "स्पष्ट <code>veyvox</code> सेवा बताएं और <code>--remove-orphans</code> न दें। यदि इस प्रोजेक्ट में अन्य कंटेनर चल रहे हैं तो Compose यह सुझाएगा, और उन्हें हटा देगा।"
     },
     "upToDate": "आप नवीनतम पर हैं।",
     "disabled": {
       "title": "अपडेट जांच अक्षम",
-      "description": "यह इंस्टेंस GitHub से संपर्क नहीं करेगा। अनुमति हेतु अपने <code>.env</code> में <code>BACKSPACE_UPDATE_CHECK=true</code> सेट करें, या स्वयं रिलीज़ पृष्ठ देखें।"
+      "description": "यह इंस्टेंस GitHub से संपर्क नहीं करेगा। अनुमति हेतु अपने <code>.env</code> में <code>VEYVOX_UPDATE_CHECK=true</code> सेट करें, या स्वयं रिलीज़ पृष्ठ देखें।"
     },
     "rateLimited": {
       "title": "GitHub दर सीमित",
@@ -487,11 +486,17 @@
       "profilesRead": "सदस्यों के नाम और अवतार पढ़ना",
       "rankingRead": "रैंकिंग पढ़ना",
       "rankingWrite": "नतीजे दर्ज करना और XP देना",
-      "realtimeData": "कॉल में मौजूद दूसरे खिलाड़ियों के साथ सीधे डेटा का आदान-प्रदान करना"
+      "realtimeData": "दूसरे खिलाड़ियों के साथ रीयल टाइम में डेटा का आदान-प्रदान करना"
     },
     "pending": {
       "message": "वर्शन {{version}} और एक्सेस माँगता है:",
       "approve": "मंज़ूर करें और अपडेट करें"
+    },
+    "direct": {
+      "label": "खिलाड़ियों को सीधे जोड़ें",
+      "hint": "तब खिलाड़ी एक-दूसरे का IP पता देख सकते हैं। बंद होने पर सब कुछ इस सर्वर से होकर जाता है।",
+      "undecided": "यह गेम इसकी माँग करता है। जब तक आप चालू नहीं करते, यह बंद रहता है।",
+      "aria": "{{name}} के खिलाड़ियों को सीधे जोड़ें"
     }
   }
 }

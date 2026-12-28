@@ -13,7 +13,6 @@ import { useSharedSecondBeat } from '../../hooks/useSharedSecondBeat';
 import { isPermissionMutedIn, isVoiceFlagIn } from '../../utils/permissionMute';
 import { isLocallyMutedIn, setLocalMute } from '../../utils/voiceLocalKeys';
 import { receivesCamera } from '../../utils/receiveVideoMode';
-import { countWork } from '../../utils/gamePerf';
 
 const EMPTY_VOICE_USERS: string[] = [];
 
@@ -69,7 +68,6 @@ interface VoiceChannelProps {
 
 /** Wrapper component for the volume slider so it can use hooks (useState). */
 export function VoiceChannel({ channelId, channelName, onClick, locked, canManage, onSettingsClick, voiceUserHandlers, dropZone }: VoiceChannelProps) {
-  countWork('render VoiceChannel');
   const { t } = useTranslation(['voice', 'common']);
   const voiceUsers = useVoiceStore((s) => s.voiceUsers.get(channelId)) ?? EMPTY_VOICE_USERS;
   const currentVoiceChannel = useVoiceStore((s) => s.currentVoiceChannelId);

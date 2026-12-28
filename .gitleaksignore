@@ -34,3 +34,19 @@ fa7a5f831dba56916ae5e55c4c24bdb0f1110e08:packages/server/src/routes/federation.p
 42355ee8891cfe25ba34f4e2b727611fe3a4f5d8:packages/server/src/routes/federation.outboundApprove.test.ts:generic-api-key:31
 # Test-prefixed jwtSecret literal in vi.mock config, not an operator credential.
 fa7a5f831dba56916ae5e55c4c24bdb0f1110e08:packages/server/src/routes/federation.approveOutbound.test.ts:generic-api-key:31
+# JWT_SECRET 0123456789abcdef twice, in a unit test of the settings.
+a865d2bca2ff037e261ac26286d0dd3aa0a6832e:crates/server/src/config.rs:generic-api-key:323
+# 0123456789abcdef beside "passwd", in a test of what is no upload id.
+a865d2bca2ff037e261ac26286d0dd3aa0a6832e:crates/services/src/uploads/staging.rs:generic-api-key:203
+# Token of an invented account, signed with the secret of the unit tests.
+a865d2bca2ff037e261ac26286d0dd3aa0a6832e:crates/services/tests/fixtures/jsonwebtoken.txt:jwt:1
+# JWT_SECRET 0123456789abcdef twice, in the .env of a test.
+a865d2bca2ff037e261ac26286d0dd3aa0a6832e:scripts/fixtures/instance.mjs:generic-api-key:35
+# The same, from the openssl of the test.
+a865d2bca2ff037e261ac26286d0dd3aa0a6832e:scripts/install-script.test.mjs:generic-api-key:37
+# 0123456789abcdef after words, in the .env of a test.
+a865d2bca2ff037e261ac26286d0dd3aa0a6832e:scripts/install-script.test.mjs:generic-api-key:49
+# The same line, expected.
+a865d2bca2ff037e261ac26286d0dd3aa0a6832e:scripts/install-script.test.mjs:generic-api-key:56
+# JWT_SECRET 0123456789abcdef twice, expected in the .env of a test.
+a865d2bca2ff037e261ac26286d0dd3aa0a6832e:scripts/from-1.x.test.mjs:generic-api-key:88
