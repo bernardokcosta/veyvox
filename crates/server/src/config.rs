@@ -9,6 +9,7 @@ use std::{
     time::Duration,
 };
 
+use veyvox_link::process::Program;
 use veyvox_services::Settings;
 
 use crate::{
@@ -17,7 +18,6 @@ use crate::{
     media,
     metrics::MetricsSettings,
     play,
-    processes::Program,
 };
 
 /// Names from before the project was called Veyvox. They still work.
@@ -175,6 +175,7 @@ impl Config {
             .unwrap_or_else(|| Path::new("."))
             .to_owned();
 
+        let setting = |name: &str| environment.text(name);
         let port = environment.parse("PORT", 3000, "a port, from 0 to 65535")?;
 
         Ok(Self {
@@ -192,12 +193,10 @@ impl Config {
                 hops,
                 environment.text("TRUSTED_PROXY_ADDRESSES").as_deref(),
             )?,
-            media: Program::find(media::NAME, "MEDIA_PROGRAM", &media::VARIABLES, |name| {
-                environment.text(name)
-            }),
-            play: Program::find(play::NAME, "GAME_PROGRAM", &play::VARIABLES, |name| {
-                environment.text(name)
-            }),
+            media: Program::find(media::NAME, "MEDIA_PROGRAM", setting)
+                .map(|program| program.with_settings(&media::VARIABLES, setting)),
+            play: Program::find(play::NAME, "GAME_PROGRAM", setting)
+                .map(|program| program.with_settings(&play::VARIABLES, setting)),
             update_games_every: operations::update_games_every(&environment)?,
             disable_rate_limits: environment.flag("DISABLE_RATE_LIMITS", false),
             database,

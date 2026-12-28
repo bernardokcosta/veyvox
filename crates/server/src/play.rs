@@ -21,60 +21,63 @@ use tokio::{
         TcpStream,
         tcp::{OwnedReadHalf, OwnedWriteHalf},
     },
+    sync::mpsc,
 };
+use veyvox_link::process::{self, News, keep_running};
 use veyvox_protocol::{
     ErrorCode,
     play::{FromPlay, ToPlay},
 };
 use veyvox_services::{App, play::Program};
 
-use crate::{
-    Server,
-    http::answer::Failed,
-    processes::{self, News, keep_running},
-};
+use crate::{Server, http::answer::Failed};
 
 /// What the program is called, next to this one.
 pub(crate) const NAME: &str = "veyvox-play";
 /// The settings that are for it.
 pub(crate) const VARIABLES: [&str; 3] = ["GAME_PORT", "GAME_STUN_PORT", "GAME_LISTEN"];
 
+/// What it said and is not handed on yet.
+const NEWS: usize = 256;
 /// The largest message of a game and what goes in front of it, see `veyvox-play`.
 const MAX_FRAME: usize = 16 * 1024 + 3;
 
 /// Starts it, and again whenever it ends. Without it games in turns still work.
-pub fn start(app: &App, program: Option<processes::Program>) {
+pub fn start(app: &App, program: Option<process::Program>) {
     let Some(program) = program else {
         tracing::warn!("{NAME} is not here, so there are no real-time games");
         return;
     };
 
     let app = app.clone();
+    let (news, mut heard) = mpsc::channel::<News<ToPlay, FromPlay>>(NEWS);
+    tokio::spawn(keep_running(program, news, |news| news));
     tokio::spawn(async move {
         let mut link = None;
-        keep_running::<ToPlay, FromPlay>(program, |news| match news {
-            News::Started(orders) => link = Some(orders),
-            // Only now its ports are open.
-            News::Said(FromPlay::Started {
-                port,
-                relay_port,
-                stun_port,
-                certificate,
-            }) => {
-                if let Some(orders) = link.take() {
-                    app.play_started(Program {
-                        orders,
-                        port,
-                        relay_port,
-                        stun_port,
-                        certificate,
-                    });
+        while let Some(news) = heard.recv().await {
+            match news {
+                News::Started(orders) => link = Some(orders),
+                // Only now its ports are open.
+                News::Said(FromPlay::Started {
+                    port,
+                    relay_port,
+                    stun_port,
+                    certificate,
+                }) => {
+                    if let Some(orders) = link.take() {
+                        app.play_started(Program {
+                            orders,
+                            port,
+                            relay_port,
+                            stun_port,
+                            certificate,
+                        });
+                    }
                 }
+                News::Said(message) => app.heard_from_play(message),
+                News::Ended => app.play_stopped(),
             }
-            News::Said(message) => app.heard_from_play(message),
-            News::Ended => app.play_stopped(),
-        })
-        .await;
+        }
     });
 }
 

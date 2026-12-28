@@ -88,3 +88,4 @@ must now follow. Include what is deliberately not tested or not supported.
 | 0002 | [DM conversation identity](0002-dm-conversation-identity.md) | Accepted |
 | 0003 | [Native session revocation precision](0003-native-session-revocation-precision.md) | Accepted |
 | 0004 | [The server in Rust](0004-rust-server.md) | Accepted |
+| 0005 | [A process for each media worker](0005-media-worker-processes.md) | Accepted |

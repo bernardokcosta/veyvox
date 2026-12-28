@@ -111,7 +111,7 @@ async fn serve(recorder: Recorder) -> anyhow::Result<()> {
         &Event::started(&server.app.settings.release.version),
     );
     jobs::start(&server);
-    veyvox::media::start(&app, media);
+    veyvox::media::start(&server, media);
     veyvox::play::start(&app, play);
     axum::serve(
         // Without it a small message waits for the answer to the one before.

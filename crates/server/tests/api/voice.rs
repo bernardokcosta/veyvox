@@ -6,7 +6,7 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use veyvox_domain::{ids::UserId, permissions::Permissions};
-use veyvox_protocol::media::{Allowed, FromMedia, MediaEvent, MediaRequest, ToMedia};
+use veyvox_protocol::media::{Allowed, MediaEvent, MediaRequest, ToMedia};
 use veyvox_services::{App, Failure};
 use veyvox_store::{Options, Store, StoreError};
 
@@ -545,14 +545,12 @@ async fn what_a_client_asks_of_its_media_is_handed_on_and_answered() {
     }))
     .await;
     let asked = next(&mut told).await;
-    scene.server.app.heard_from_media(FromMedia::Tell {
-        peer,
-        event: MediaEvent::Answer {
-            id: 7,
-            data: Some(json!({ "iceLite": true })),
-            error: None,
-        },
-    });
+    let answer = MediaEvent::Answer {
+        id: 7,
+        data: Some(json!({ "iceLite": true })),
+        error: None,
+    };
+    scene.server.app.heard_from_media(peer, answer);
     let answer = bob.wait_for("voice_media").await;
 
     assert!(

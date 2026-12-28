@@ -290,12 +290,48 @@ pub enum ToMedia {
     },
 }
 
+impl ToMedia {
+    /// Whose place it is about.
+    #[must_use]
+    pub const fn peer(&self) -> Peer {
+        match self {
+            Self::Enter { peer, .. }
+            | Self::Allow { peer, .. }
+            | Self::Leave { peer }
+            | Self::Ask { peer, .. }
+            | Self::Sound { peer, .. } => *peer,
+        }
+    }
+}
+
+/// How the workers of `veyvox-media` do, counted since it started.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Workers {
+    /// How many there should be.
+    pub total: u16,
+    /// How many carry calls now.
+    pub available: u16,
+    /// How often one was started, also those that did not get far.
+    pub starts: u64,
+    /// How often one that carried calls ended by itself.
+    pub failures: u64,
+    /// How many calls that interrupted.
+    pub interrupted_calls: u64,
+}
+
 /// What `veyvox-media` tells the server.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum FromMedia {
     /// It runs and takes calls.
     Started,
+    /// How its workers do. Comes whenever that changes.
+    Workers(Workers),
+    /// A call goes on that was interrupted because its worker ended.
+    Recovered {
+        /// How long nobody carried it.
+        milliseconds: u64,
+    },
     /// Something for one client.
     Tell {
         /// Whose place.

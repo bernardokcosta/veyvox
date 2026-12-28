@@ -283,6 +283,33 @@ describe('CallMedia', () => {
       expect(call.asked('watch').at(-1)).toMatchObject({ track: 'cam-new', size: 640 });
     });
 
+    it('goes on with another worker at once, muted and with the same devices', async () => {
+      const microphone = fakeTrack(), camera = fakeTrack('video');
+      await connect([{ track: 'mic-a', userId: 'alice', source: 'microphone' }]);
+      await call.media.publish('microphone', speech(microphone));
+      await call.media.publish('camera', picture(camera));
+      call.media.setMuted(true);
+      await connect([{ track: 'mic-new', userId: 'alice', source: 'microphone' }]);
+      expect(call.transports).toHaveLength(2);
+      expect(call.transports[0]!.send.closed).toBe(true);
+      expect(new Set(call.send.producers.map(({ track }) => track))).toEqual(new Set([microphone, camera]));
+      expect(microphone.enabled).toBe(false);
+      expect(call.media.remoteTracks.map(({ track }) => track)).toEqual(['mic-new']);
+      expect(call.startOvers).toBe(0);
+    });
+
+    it('does not open a camera again that was turned off while no worker ran', async () => {
+      const camera = fakeTrack('video');
+      await connect();
+      await call.media.publish('microphone', speech());
+      await call.media.publish('camera', picture(camera));
+      call.media.handle({ event: 'unavailable' });
+      call.media.unpublish('camera');
+      await connect();
+      expect(call.send.producers.map(({ source }) => source)).toEqual(['microphone']);
+      expect(camera.readyState).toBe('ended');
+    });
+
     it('looks for a new way on both connections when the network changed', async () => {
       await connect([{ track: 'mic-a', userId: 'alice', source: 'microphone' }]);
       await call.media.publish('microphone', speech());

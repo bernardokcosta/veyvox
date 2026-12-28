@@ -28,7 +28,7 @@ media and game packets, know no accounts, and are started by it. Without them ev
 | `store` | the database: one writer, several readers, migrations, conversion | `domain` |
 | `services` | what Veyvox does, a module per feature, with its queries. No HTTP and no WebSocket | `store`, `protocol`, `domain` |
 | `server` | the program `veyvox`: routes, sockets, configuration, jobs, helper programs | all above, `link` |
-| `link` | how the programs talk to each other | |
+| `link` | how the programs talk to each other, and how one keeps another running | |
 | `media` | the program `veyvox-media`, on mediasoup | `protocol`, `domain`, `link` |
 | `play` | the program `veyvox-play` | `protocol`, `domain`, `link` |
 
@@ -109,8 +109,10 @@ many at once. Queues and caches have a size.
 four bytes of length, then JSON, at most 4 MiB (`crates/link`). The messages are in
 `protocol/src/media.rs` and `protocol/src/play.rs`.
 
-- One that ends is started again after half a second, then twice as long each time, up to 30 seconds. Calls
-  and matches in it are over, chat goes on.
+- One that ends is started again after half a second, then twice as long each time, up to 30 seconds. Matches
+  in it are over; calls connect again; chat goes on.
+- `veyvox-media` does the same with its own workers, one process for each port, so that a fault in the C++
+  core interrupts only the calls of one of them ([voice.md](voice.md#workers)).
 - They get no environment but `PATH`, `SystemRoot`, `TZ`, `RUST_LOG` and their own settings. The secret of
   the sign-ins and the path of the database are not among them: these programs face the internet with a
   port of their own.

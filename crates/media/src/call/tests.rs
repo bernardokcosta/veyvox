@@ -6,7 +6,7 @@ use tokio::time::timeout;
 use veyvox_domain::ids::ConversationId;
 
 use super::*;
-use crate::{config::Config, workers::MediaWorker};
+use crate::{config::Config, engine::Engine};
 
 const ALICE: Peer = 1;
 const BOB: Peer = 2;
@@ -19,7 +19,7 @@ struct Lab {
     kept: Vec<(Peer, MediaEvent)>,
     capabilities: Value,
     next_id: u32,
-    _worker: MediaWorker,
+    _engine: Engine,
 }
 
 impl Lab {
@@ -30,13 +30,11 @@ impl Lab {
             workers: 1,
             public_hosts: vec!["192.0.2.1".to_owned(), "192.0.2.2".to_owned()],
         };
-        let worker = MediaWorker::start(&WorkerManager::new(), &config, 0)
-            .await
-            .unwrap();
+        let engine = Engine::start(&WorkerManager::new(), &config).await.unwrap();
         let (sender, events) = mpsc::channel(256);
         let call = Call::new(
-            worker.open_router().await.unwrap(),
-            worker.server.clone(),
+            engine.open_router().await.unwrap(),
+            engine.server.clone(),
             Addresses::new(&config.public_hosts),
             sender,
         );
@@ -49,7 +47,7 @@ impl Lab {
             kept: Vec::new(),
             capabilities: Value::Null,
             next_id: 0,
-            _worker: worker,
+            _engine: engine,
         }
     }
 
@@ -113,6 +111,7 @@ impl Lab {
     }
 
     async fn publish(&mut self, peer: Peer, source: Source) -> Result<String, String> {
+        self.listen(peer).await;
         let request = MediaRequest::Publish {
             source,
             rtp_parameters: if source.is_audio() {
@@ -265,6 +264,20 @@ async fn whoever_listens_hears_everybody_without_asking() {
 
     assert_eq!(tracks.len(), 1);
     assert_eq!(tracks[0].user_id, UserId::new(ALICE));
+}
+
+/// What a client asked of a worker that ended can come before it is ready for another one.
+#[tokio::test]
+async fn whoever_listens_again_gets_every_microphone_again() {
+    let mut lab = Lab::new().await;
+    lab.enter(ALICE, Allowed::ALL).await;
+    let microphone = lab.publish(ALICE, Source::Microphone).await.unwrap();
+    lab.enter(BOB, Allowed::ALL).await;
+
+    for _ in 0..2 {
+        lab.listen(BOB).await;
+        lab.receiving(BOB, &microphone).await;
+    }
 }
 
 #[tokio::test]
@@ -424,6 +437,7 @@ async fn a_microphone_that_was_silenced_stays_and_cannot_turn_itself_on() {
 async fn somebody_may_send_a_camera_before_their_microphone() {
     let mut lab = Lab::new().await;
     lab.enter(ALICE, Allowed::ALL).await;
+    lab.listen(ALICE).await;
     let mut camera = picture(ALICE);
     camera["rtcp"] = json!({ "cname": "", "reducedSize": true });
 
@@ -504,6 +518,7 @@ async fn a_request_that_makes_no_sense_is_answered_and_breaks_nothing() {
 async fn a_client_can_ask_for_a_way_around_a_connection_that_broke() {
     let mut lab = Lab::new().await;
     lab.enter(ALICE, Allowed::ALL).await;
+    lab.listen(ALICE).await;
 
     let direction = Direction::Receive;
     let answer = lab.ask(ALICE, MediaRequest::Restart { direction }).await;
@@ -546,4 +561,24 @@ fn the_smallest_picture_that_fills_what_is_drawn_is_sent() {
     assert_eq!(layer_for(&sizes, 321), 1);
     assert_eq!(layer_for(&sizes, 4000), 2);
     assert_eq!(layer_for(&[], 4000), 0);
+}
+
+/// After its worker ended, a call goes on with another one. What a client asked before
+/// it knew must not touch the new connections.
+#[tokio::test]
+async fn nothing_is_done_for_somebody_before_they_say_what_they_play() {
+    let mut lab = Lab::new().await;
+    lab.enter(ALICE, Allowed::ALL).await;
+    let publish = || MediaRequest::Publish {
+        source: Source::Microphone,
+        rtp_parameters: sound(ALICE),
+        sizes: Vec::new(),
+    };
+
+    let before = lab.ask(ALICE, publish()).await;
+    lab.listen(ALICE).await;
+    let after = lab.ask(ALICE, publish()).await;
+
+    assert!(before.is_err());
+    assert!(after.is_ok());
 }
