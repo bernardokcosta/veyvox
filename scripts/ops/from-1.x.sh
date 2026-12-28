@@ -147,7 +147,10 @@ check_old_database() {
   fi
   error "The new version cannot use the database. Nothing was stopped."
   error "If it is of a version before 1.18.3, update to 1.18.7 first:"
-  error "  git fetch --tags && git checkout v1.18.7 && cp $ENV_COPY .env && ./update.sh"
+  error "  git fetch --tags && git checkout v1.18.7 && cp $ENV_COPY .env"
+  error "  sed -i '/^BACKSPACE_INSTALL_CHANNEL=/d' .env"
+  error "  echo BACKSPACE_INSTALL_CHANNEL=source >> .env    # nobody serves that image any more"
+  error "  ./update.sh"
   error "  git checkout master && ./update.sh"
   return 1
 }
