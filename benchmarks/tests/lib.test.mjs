@@ -8,6 +8,7 @@ import { flatten, median, overRounds, percentile, summary } from '../lib/numbers
 import { LISTS, NUMBERS, combinations, readNumbers } from '../lib/options.mjs';
 import { readProc, used } from '../lib/processes.mjs';
 import { buildReport, compareReports, problems, toMarkdown, writeReport } from '../lib/report.mjs';
+import { mediaProgram, serverProgram } from '../lib/programs.mjs';
 import { readMetrics } from '../lib/server.mjs';
 
 const AMOUNT = { people: 2, channels: 1, messages: 0, seed: 1 };
@@ -56,6 +57,25 @@ test('runs on a copy, so that the data stays as it was made', async (t) => {
   assert.equal(fs.readFileSync(path.join(directory, 'veyvox.db'), 'utf8'), 'data');
   removeData(directory);
   assert.equal(fs.existsSync(directory), false);
+});
+
+test('finds programs that were named from where somebody is, wherever they are started', (t) => {
+  const directory = temporary(t);
+  const name = process.platform === 'win32' ? 'veyvox.exe' : 'veyvox';
+  fs.writeFileSync(path.join(directory, name), '');
+  const before = process.cwd();
+  t.after(() => {
+    process.chdir(before);
+    delete process.env.BENCH_PROGRAMS;
+    delete process.env.MEDIA_PROGRAM;
+  });
+  process.chdir(path.dirname(directory));
+  process.env.BENCH_PROGRAMS = path.basename(directory);
+  process.env.MEDIA_PROGRAM = 'media';
+  assert.ok(path.isAbsolute(serverProgram()));
+  assert.ok(path.isAbsolute(mediaProgram()));
+  process.env.BENCH_PROGRAMS = 'nowhere';
+  assert.throws(() => serverProgram(), /is not there. Build it/);
 });
 
 test('finds the middle and the slow end of numbers', () => {

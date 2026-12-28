@@ -8,9 +8,15 @@ const run = promisify(execFile);
 export const ROOT = path.resolve(import.meta.dirname, '../..');
 const LARGEST_ANSWER = 256 * 1024 * 1024;
 
+/** A path somebody set. It is said from where they are, and programs start in other directories. */
+function setPath(name) {
+  const value = process.env[name];
+  return value && path.resolve(value);
+}
+
 /** `BENCH_PROGRAMS` names another directory, such as the one of another version. */
 function find(name) {
-  const directory = process.env.BENCH_PROGRAMS ?? path.join(process.env.CARGO_TARGET_DIR ?? path.join(ROOT, 'target'), 'release');
+  const directory = setPath('BENCH_PROGRAMS') ?? path.join(process.env.CARGO_TARGET_DIR ?? path.join(ROOT, 'target'), 'release');
   const file = path.join(directory, process.platform === 'win32' ? `${name}.exe` : name);
   if (!fs.existsSync(file)) {
     throw new Error(`${file} is not there. Build it with \`cargo build --release --locked -p veyvox --bin veyvox --example benchmark\`, `
@@ -20,8 +26,8 @@ function find(name) {
 }
 
 export const serverProgram = () => find('veyvox');
-export const helperProgram = () => process.env.BENCH_HELPER ?? find('examples/benchmark');
-export const mediaProgram = () => process.env.MEDIA_PROGRAM ?? find('veyvox-media');
+export const helperProgram = () => setPath('BENCH_HELPER') ?? find('examples/benchmark');
+export const mediaProgram = () => setPath('MEDIA_PROGRAM') ?? find('veyvox-media');
 
 /** What `crates/server/examples/benchmark` answers. */
 export async function askHelper(args, secret) {
