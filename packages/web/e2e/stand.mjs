@@ -18,6 +18,12 @@ function serverProgram() {
   return built;
 }
 
+/** Where the server finds the engine of games in JavaScript, if it was built and is not beside it. */
+function gameEngine(program) {
+  const built = path.join(path.dirname(program), '../wasm32-wasip1/game-engine/veyvox-game-js.wasm');
+  return fs.existsSync(built) ? { GAME_ENGINE: built } : {};
+}
+
 function freePort() {
   return new Promise((resolve, reject) => {
     const probe = net.createServer().on('error', reject);
@@ -79,6 +85,7 @@ export async function openStand() {
   const line = await openLine(port);
   const origin = `http://${LOCALHOST}:${port}`;
   const environment = {
+    ...gameEngine(program),
     ...process.env,
     JWT_SECRET: randomBytes(32).toString('hex'),
     HOST: LOCALHOST,
