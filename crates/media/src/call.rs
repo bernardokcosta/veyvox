@@ -264,6 +264,13 @@ impl Call {
     }
 
     async fn answer(&mut self, peer: Peer, request: MediaRequest) -> Answer {
+        // Whoever connects says first what they play. Anything before that was asked of
+        // the worker the call was with, and would break the new connections.
+        let is_listening = matches!(request, MediaRequest::Listen { .. });
+        if !is_listening && self.place(peer)?.plays.is_none() {
+            return Err("it did not say what it plays".to_owned());
+        }
+
         match request {
             MediaRequest::Listen { rtp_capabilities } => {
                 let plays = serde_json::from_value(rtp_capabilities).map_err(text)?;

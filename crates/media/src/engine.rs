@@ -1,6 +1,4 @@
-//! The threads that carry the calls. Each has a port of its own.
-
-use std::sync::Arc;
+//! The thread of mediasoup that carries the packets, and its port.
 
 use anyhow::{Context as _, Result};
 use mediasoup::prelude::*;
@@ -12,33 +10,22 @@ use crate::config::Config;
 const SOCKET_BUFFER: u32 = 4 * 1024 * 1024;
 
 /// A thread and its port.
-pub struct MediaWorker {
+pub struct Engine {
     worker: Worker,
     pub server: WebRtcServer,
 }
 
-impl MediaWorker {
-    pub async fn start_all(manager: &WorkerManager, config: &Config) -> Result<Vec<Arc<Self>>> {
-        let mut workers = Vec::new();
-        for index in 0..config.workers {
-            let port = config.port + index;
-            let worker = Self::start(manager, config, port)
-                .await
-                .with_context(|| format!("cannot use port {port}"))?;
-            workers.push(Arc::new(worker));
-        }
-        Ok(workers)
-    }
-
-    pub async fn start(manager: &WorkerManager, config: &Config, port: u16) -> Result<Self> {
+impl Engine {
+    /// Starts it on the first port of `config`.
+    pub async fn start(manager: &WorkerManager, config: &Config) -> Result<Self> {
         let mut settings = WorkerSettings::default();
         settings.log_level = WorkerLogLevel::Warn;
         let worker = manager.create_worker(settings).await?;
         worker
             .on_dead(|_| {
-                // Its calls are gone. The server starts this program again and everybody
-                // connects to it anew.
-                tracing::error!("a media worker died");
+                // Mostly it takes the process with it anyway. The supervisor starts
+                // another one.
+                tracing::error!("the media thread died");
                 std::process::exit(1);
             })
             .detach();
@@ -48,7 +35,7 @@ impl MediaWorker {
             ip: config.address,
             announced_address: None,
             expose_internal_ip: None,
-            port: Some(port),
+            port: Some(config.port),
             port_range: None,
             flags: None,
             send_buffer_size: Some(SOCKET_BUFFER),
@@ -59,7 +46,8 @@ impl MediaWorker {
             .insert(listen(TransportProtocol::Tcp));
         let server = worker
             .create_webrtc_server(WebRtcServerOptions::new(infos))
-            .await?;
+            .await
+            .with_context(|| format!("cannot use port {}", config.port))?;
         Ok(Self { worker, server })
     }
 

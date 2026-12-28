@@ -20,7 +20,7 @@ pub struct Config {
     pub address: IpAddr,
     /// The port of the first worker, UDP and TCP.
     pub port: u16,
-    /// How many threads carry calls. A call lives on one of them.
+    /// How many processes carry calls. A call lives in one of them.
     pub workers: u16,
     /// The addresses and names clients reach it at.
     pub public_hosts: Vec<String>,
@@ -62,6 +62,25 @@ impl Config {
                 .collect(),
         })
     }
+
+    /// What the worker at a position gets of it: a port of its own.
+    pub fn for_worker(&self, index: u16) -> Self {
+        Self {
+            port: self.port + index,
+            workers: 1,
+            ..self.clone()
+        }
+    }
+
+    /// The variables that [`Self::from_env`] reads it from.
+    pub fn variables(&self) -> [(&'static str, String); 4] {
+        [
+            ("MEDIA_PORT", self.port.to_string()),
+            ("MEDIA_WORKERS", self.workers.to_string()),
+            ("MEDIA_LISTEN", self.address.to_string()),
+            ("MEDIA_PUBLIC_HOST", self.public_hosts.join(",")),
+        ]
+    }
 }
 
 #[cfg(test)]
@@ -81,6 +100,29 @@ mod tests {
         let config = read(&[("MEDIA_PUBLIC_HOST", "voice.example.com, 192.0.2.1,")]).unwrap();
 
         assert_eq!(config.public_hosts, ["voice.example.com", "192.0.2.1"]);
+    }
+
+    #[test]
+    fn a_worker_reads_the_same_settings_with_a_port_of_its_own() {
+        let config = read(&[
+            ("MEDIA_PORT", "50000"),
+            ("MEDIA_WORKERS", "3"),
+            ("MEDIA_LISTEN", "::"),
+            ("MEDIA_PUBLIC_HOST", "voice.example.com,192.0.2.1"),
+        ])
+        .unwrap();
+
+        let variables = config.for_worker(2).variables();
+        let of_worker = read(&variables.each_ref().map(|(name, value)| (*name, &**value))).unwrap();
+
+        assert_eq!(
+            of_worker,
+            Config {
+                port: 50002,
+                workers: 1,
+                ..config
+            }
+        );
     }
 
     #[test]

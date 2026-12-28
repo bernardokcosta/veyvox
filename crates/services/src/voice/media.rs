@@ -7,7 +7,7 @@ use tokio::sync::mpsc;
 use veyvox_domain::ids::ConversationId;
 use veyvox_protocol::{
     ErrorCode, ServerEvent,
-    media::{FromMedia, MediaEvent, MediaRequest, Peer, ToMedia},
+    media::{MediaEvent, MediaRequest, Peer, ToMedia},
 };
 
 use super::rooms::Seat;
@@ -41,11 +41,8 @@ impl App {
         }
     }
 
-    /// Hands on what the media server says.
-    pub fn heard_from_media(&self, message: FromMedia) {
-        let FromMedia::Tell { peer, event } = message else {
-            return;
-        };
+    /// Hands on what the media server says to whoever has this place.
+    pub fn heard_from_media(&self, peer: Peer, event: MediaEvent) {
         let rooms = self.voice.rooms.lock();
         // Whoever left meanwhile does not need it.
         let found = rooms.iter().find_map(|(id, room)| {

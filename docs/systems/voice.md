@@ -77,13 +77,64 @@ pictures stay small.
 | The WebSocket comes back with a new `ready` | asks for its seat again (`voice_join`, or `dm_call_accept` in a DM call), then `voice_status`. The server answers with a `ready` for the media |
 | A media connection breaks, or the network changes | ICE restart: the connection, its tracks and decoders stay. Up to four attempts, 1 s after a mere gap, at once after a failure |
 | It cannot be repaired | asks the server for a fresh start, at once and then after 2, 5, 10 and 30 s |
-| The media program is away (`unavailable`) | shows "Reconnecting"; the server sends `ready` when it runs again. The seat stays |
+| The worker of the call ended | a new `ready` without anything before it, if another worker takes the call: connects again and goes on sending and watching what it did, muted if it was |
+| No worker runs, or the media program is away (`unavailable`) | shows "Reconnecting"; a `ready` follows when one runs again. The seat stays |
 | Another device of the account takes the call | `voice_disconnected { displaced }`: this one leaves it, with a notice, and does not come back by itself |
 | No socket for 3 minutes (a computer that slept) | ends the call but keeps the channel selected, with Retry. A microphone must not open hours later |
 
 After a new `ready` the roster says who sits where. If this account sits in another
 call, or still sits in this one although its own seat must be gone by now (60 s), another
 device has it, and it keeps it.
+
+---
+
+## Workers
+
+`veyvox-media` runs as several processes ([why](../decisions/0005-media-worker-processes.md)). The one the
+server starts is the **supervisor**. It starts itself again as `veyvox-media worker`, once for each port,
+and talks to these workers the way the server talks to it. A worker carries calls with mediasoup; a call is
+with one worker.
+
+| File of `crates/media/src/` | Does |
+|---|---|
+| `supervisor.rs` | reads the orders of the server, keeps the workers running |
+| `calls.rs` | which worker carries which call, and what happens when one ends. State alone, no I/O |
+| `worker.rs`, `engine.rs` | the process of a worker; mediasoup and its port |
+| `call.rs` | one call |
+
+**A worker has a position**, which gives it its port: `MEDIA_PORT` plus the position. What is at a position
+is gone, starting, or available. It is available once its port is open, and only then gets calls. A new call
+goes to the available worker with the fewest people.
+
+**When a worker ends**, because it failed, or because it does not take what it is told:
+
+1. Its calls move at once to other workers, everybody in them. The supervisor knows who is in a call and what
+   they may do, so the server is not asked. Everybody affected gets a new `ready` and connects again.
+2. Without an available worker they get `unavailable`, and `ready` once there is one. Whoever leaves
+   meanwhile is not brought back.
+3. The position gets a new worker after half a second. If that one ends within a minute, the waits are 1, 2, 4,
+   8, 16 and then 30 seconds, each up to 10 % shorter or longer.
+4. Calls stay where they are when it is back. Moving them would interrupt them again.
+
+Other calls are not touched: their connections and the ports they use belong to another process.
+
+- **One end is handled once.** News of a position come one after another over one channel that waits instead of
+  dropping any: started, what it said, ended. What an old worker said about a call that moved is not handed on.
+- **A call that lost two workers within a minute waits for the one it was with last**, for up to a minute. What
+  somebody in it sends may be what ends them, and must not end one after the other.
+- **Requests from before are refused.** A place takes nothing but `listen` until it got one, so a `connect`
+  that was on its way when the worker ended does not break the new connection.
+- **The supervisor carries no packets.** If it ends anyway, its workers end with it and the server starts it
+  again, as before.
+
+How the workers do is in the [metrics](deployment.md#8-metrics). `crates/media/tests/recovery.rs` kills real
+workers from outside; the program has no switch for it. To try it with a call of your own, send one worker the
+signal `ABRT`, which is how mediasoup ends itself:
+
+```bash
+MEDIA_WORKERS=2 pnpm dev:server
+kill -ABRT "$(pgrep -f 'veyvox-media worker' | head -1)"
+```
 
 ---
 

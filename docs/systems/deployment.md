@@ -48,7 +48,8 @@ the one it knows. Compose takes both from the same setting.
 
 **More than one processor for calls.** `MEDIA_WORKERS` is 1 in Compose. Each worker uses one
 core and a port of its own, counted up from `MEDIA_PORT`. For four, set `MEDIA_WORKERS=4` and
-`MEDIA_PORT_LAST=50003`, and open all of them.
+`MEDIA_PORT_LAST=50003`, and open all of them. With more than one, a call whose worker fails goes
+on with another at once; with one it waits about a second for the new one.
 
 **Large calls (optional).** Linux gives a UDP socket a small buffer. If voice breaks up while
 the machine is busy, allow a larger one and restart the server:
@@ -430,6 +431,9 @@ scrape_configs:
 | `veyvox_db_reads_total`, `veyvox_db_transactions_total`, `veyvox_db_writes_total` | counter | Work of the database. |
 | `veyvox_db_readers_busy`, `veyvox_db_reads_waiting`, `veyvox_db_writes_waiting` | gauge | How busy it is. |
 | `veyvox_db_size_bytes`, `veyvox_db_wal_size_bytes` | gauge | Its files. |
+| `veyvox_media_workers`, `veyvox_media_workers_available` | gauge | Workers for calls there should be, and that carry calls. **Worth an alert** when they differ for minutes: a port may be taken. |
+| `veyvox_media_worker_starts_total`, `veyvox_media_worker_failures_total`, `veyvox_media_calls_interrupted_total` | counter | Workers started, workers that ended by themselves, and the calls that interrupted. |
+| `veyvox_media_recovery_seconds` | histogram | How long an interrupted call had no worker. Clients then need a moment to connect. |
 | `veyvox_backup_last_success_timestamp_seconds{reason}`, `veyvox_backup_last_size_bytes{reason}` | gauge | The newest copy. **Worth an alert** when `scheduled` gets older than the interval. |
 | `veyvox_backup_scheduled_total{result}`, `veyvox_backup_scheduled_duration_seconds` | | Scheduled copies since the start. |
 

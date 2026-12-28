@@ -106,6 +106,9 @@ If the port is taken, the server runs without metrics.
 | `veyvox_db_size_bytes`, `veyvox_db_wal_size_bytes` | |
 | `veyvox_db_writes_total`, `veyvox_db_transactions_total`, `veyvox_db_reads_total` | |
 | `veyvox_db_writes_waiting`, `veyvox_db_reads_waiting`, `veyvox_db_readers_busy` | |
+| `veyvox_media_workers`, `veyvox_media_workers_available` | |
+| `veyvox_media_worker_starts_total`, `veyvox_media_worker_failures_total`, `veyvox_media_calls_interrupted_total` | |
+| `veyvox_media_recovery_seconds` (histogram) | |
 | `veyvox_backup_last_success_timestamp_seconds`, `veyvox_backup_last_size_bytes` | `reason` |
 | `veyvox_backup_scheduled_total` | `result` |
 | `veyvox_backup_scheduled_duration_seconds` | |

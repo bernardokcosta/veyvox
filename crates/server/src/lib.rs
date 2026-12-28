@@ -11,7 +11,6 @@ pub mod jobs;
 pub mod media;
 pub mod metrics;
 pub mod play;
-mod processes;
 mod ws;
 
 use std::sync::Arc;

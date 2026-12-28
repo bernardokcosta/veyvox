@@ -19,10 +19,11 @@ use std::{
 use axum::http::{Method, StatusCode};
 use parking_lot::Mutex;
 use serde::Deserialize;
+use veyvox_protocol::media::Workers;
 use veyvox_store::backups::{Backup, Reason};
 
 pub use self::listener::serve;
-use self::text::{Kind, Text};
+use self::text::{Family, Kind, Label, Text};
 use crate::Server;
 
 /// Where to serve them, and to whom.
@@ -38,6 +39,8 @@ pub struct MetricsSettings {
 
 /// Seconds a request took at most, for each of the groups it is counted in.
 const BUCKETS: [f64; 8] = [0.005, 0.025, 0.1, 0.25, 0.5, 1.0, 2.5, 10.0];
+/// The same for calls whose worker ended, until another one carried them.
+const RECOVERY_BUCKETS: [f64; 8] = [0.1, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0];
 
 /// What the server counts about itself. Counts nothing if metrics are off.
 #[derive(Clone, Default)]
@@ -48,6 +51,7 @@ struct Counted {
     events: Mutex<BTreeMap<String, u64>>,
     requests: Mutex<BTreeMap<Series, Durations>>,
     backups: Mutex<ScheduledBackups>,
+    media: Mutex<Media>,
 }
 
 /// Requests that are counted together.
@@ -58,11 +62,46 @@ struct Series {
     status: &'static str,
 }
 
+/// How often something took how long. `limits` are the same every time.
 #[derive(Debug, Default)]
 struct Durations {
     buckets: [u64; BUCKETS.len()],
     seconds: f64,
     count: u64,
+}
+
+impl Durations {
+    fn add(&mut self, limits: &[f64; BUCKETS.len()], duration: Duration) {
+        let seconds = duration.as_secs_f64();
+        if let Some(bucket) = limits.iter().position(|limit| seconds <= *limit) {
+            self.buckets[bucket] += 1;
+        }
+        self.seconds += seconds;
+        self.count += 1;
+    }
+
+    fn write(&self, family: &mut Family<'_>, limits: &[f64; BUCKETS.len()], labels: &[Label<'_>]) {
+        let mut write_bucket = |limit: &str, count| {
+            let labels: Vec<_> = labels.iter().copied().chain([("le", limit)]).collect();
+            family.sample("_bucket", &labels, count);
+        };
+
+        let mut count = 0;
+        for (limit, more) in limits.iter().zip(self.buckets) {
+            count += more;
+            write_bucket(&limit.to_string(), count);
+        }
+        write_bucket("+Inf", self.count);
+        family.sample("_sum", labels, self.seconds);
+        family.sample("_count", labels, self.count);
+    }
+}
+
+/// What `veyvox-media` said about itself.
+#[derive(Debug, Default)]
+struct Media {
+    workers: Workers,
+    recoveries: Durations,
 }
 
 #[derive(Debug, Default)]
@@ -80,6 +119,7 @@ impl Metrics {
                 events: Mutex::default(),
                 requests: Mutex::default(),
                 backups: Mutex::default(),
+                media: Mutex::default(),
             })
         }))
     }
@@ -115,14 +155,30 @@ impl Metrics {
             route: route.to_owned(),
             status: class(status),
         };
-        let seconds = duration.as_secs_f64();
         let mut requests = counted.requests.lock();
-        let durations = requests.entry(series).or_default();
-        if let Some(bucket) = BUCKETS.iter().position(|limit| seconds <= *limit) {
-            durations.buckets[bucket] += 1;
+        requests.entry(series).or_default().add(&BUCKETS, duration);
+    }
+
+    /// Keeps how the workers for calls do.
+    pub(crate) fn set_media_workers(&self, workers: Workers) {
+        if let Some(counted) = &self.0 {
+            counted.media.lock().workers = workers;
         }
-        durations.seconds += seconds;
-        durations.count += 1;
+    }
+
+    /// Without the program for calls none of its workers carries any.
+    pub(crate) fn media_stopped(&self) {
+        if let Some(counted) = &self.0 {
+            counted.media.lock().workers.available = 0;
+        }
+    }
+
+    /// Counts a call that goes on after its worker ended.
+    pub(crate) fn count_media_recovery(&self, duration: Duration) {
+        if let Some(counted) = &self.0 {
+            let mut media = counted.media.lock();
+            media.recoveries.add(&RECOVERY_BUCKETS, duration);
+        }
     }
 
     /// Counts a backup that was made because it was time, or was not.
@@ -154,6 +210,7 @@ impl Metrics {
         write_process(&mut text, counted.since);
         write_database(&mut text, server);
         write_games(&mut text, server);
+        write_media(&mut text, &counted.media.lock());
         write_backups(
             &mut text,
             &server.config.backups.copies().list().unwrap_or_default(),
@@ -206,19 +263,7 @@ fn write_requests(text: &mut Text, requests: &BTreeMap<Series, Durations>) {
             ("route", &series.route),
             ("status", series.status),
         ];
-        let mut write_bucket = |limit: &str, count| {
-            let [method, route, status] = labels;
-            family.sample("_bucket", &[method, route, status, ("le", limit)], count);
-        };
-
-        let mut count = 0;
-        for (limit, more) in BUCKETS.iter().zip(durations.buckets) {
-            count += more;
-            write_bucket(&limit.to_string(), count);
-        }
-        write_bucket("+Inf", durations.count);
-        family.sample("_sum", &labels, durations.seconds);
-        family.sample("_count", &labels, durations.count);
+        durations.write(&mut family, &BUCKETS, &labels);
     }
 }
 
@@ -329,6 +374,47 @@ fn write_games(text: &mut Text, server: &Server) {
         "Rooms of games that are open now.",
         games.rooms,
     );
+}
+
+fn write_media(text: &mut Text, media: &Media) {
+    let workers = &media.workers;
+    text.number(
+        "veyvox_media_workers",
+        Kind::Gauge,
+        "Workers for calls there should be.",
+        workers.total,
+    );
+    text.number(
+        "veyvox_media_workers_available",
+        Kind::Gauge,
+        "Workers that carry calls now.",
+        workers.available,
+    );
+    text.number(
+        "veyvox_media_worker_starts_total",
+        Kind::Counter,
+        "Workers started, also those that did not get far.",
+        workers.starts,
+    );
+    text.number(
+        "veyvox_media_worker_failures_total",
+        Kind::Counter,
+        "Workers that carried calls and ended by themselves.",
+        workers.failures,
+    );
+    text.number(
+        "veyvox_media_calls_interrupted_total",
+        Kind::Counter,
+        "Calls interrupted because their worker ended.",
+        workers.interrupted_calls,
+    );
+
+    let mut family = text.family(
+        "veyvox_media_recovery_seconds",
+        Kind::Histogram,
+        "How long an interrupted call was without a worker.",
+    );
+    media.recoveries.write(&mut family, &RECOVERY_BUCKETS, &[]);
 }
 
 /// `copies` are the ones on the disk, the newest first, also of other programs and of
@@ -477,5 +563,36 @@ mod tests {
         metrics.count_backup(true, Duration::ZERO);
 
         assert!(metrics.0.is_none());
+    }
+
+    #[test]
+    fn without_the_program_for_calls_none_of_its_workers_is_available() {
+        let metrics = Metrics::new(true);
+        metrics.set_media_workers(Workers {
+            total: 2,
+            available: 2,
+            starts: 3,
+            failures: 1,
+            interrupted_calls: 4,
+        });
+        metrics.count_media_recovery(Duration::from_millis(1200));
+        metrics.media_stopped();
+
+        let mut text = Text::default();
+        write_media(&mut text, &metrics.0.unwrap().media.lock());
+
+        let text = text.finish();
+        for line in [
+            "veyvox_media_workers 2\n",
+            "veyvox_media_workers_available 0\n",
+            "veyvox_media_worker_starts_total 3\n",
+            "veyvox_media_worker_failures_total 1\n",
+            "veyvox_media_calls_interrupted_total 4\n",
+            "veyvox_media_recovery_seconds_bucket{le=\"1\"} 0\n",
+            "veyvox_media_recovery_seconds_bucket{le=\"2.5\"} 1\n",
+            "veyvox_media_recovery_seconds_count 1\n",
+        ] {
+            assert!(text.contains(line), "no {line} in {text}");
+        }
     }
 }

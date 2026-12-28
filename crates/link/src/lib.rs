@@ -4,6 +4,8 @@
 //!
 //! A message is its length in four bytes, lowest first, and then JSON.
 
+pub mod process;
+
 use std::io;
 
 use serde::{Serialize, de::DeserializeOwned};

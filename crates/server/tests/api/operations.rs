@@ -68,6 +68,7 @@ async fn the_numbers_say_what_happened() {
         "veyvox_db_writes_waiting 0\n",
         "veyvox_game_plugin_starts_total 0\n",
         "veyvox_game_plugin_crashes_total 0\n",
+        "veyvox_media_workers_available 0\n",
         "veyvox_backup_last_size_bytes{reason=\"manual\"} ",
     ] {
         assert!(answer.text.contains(line), "no {line} in {}", answer.text);

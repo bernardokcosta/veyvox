@@ -13,6 +13,9 @@ pub enum Kind {
     Histogram,
 }
 
+/// The name of a label and what it says.
+pub type Label<'a> = (&'a str, &'a str);
+
 /// Numbers written so far.
 #[derive(Default)]
 pub struct Text(String);
@@ -54,7 +57,7 @@ pub struct Family<'a> {
 
 impl Family<'_> {
     /// Adds one. `part` is what a histogram adds to the name.
-    pub fn sample(&mut self, part: &str, labels: &[(&str, &str)], value: impl Display) {
+    pub fn sample(&mut self, part: &str, labels: &[Label<'_>], value: impl Display) {
         let labels: Vec<_> = labels
             .iter()
             .map(|(name, value)| format!("{name}=\"{}\"", escape(value)))
