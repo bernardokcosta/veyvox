@@ -50,7 +50,8 @@ from the server to `crates/link` and now serves both.
 
 - A fault interrupts the calls of one worker. With another worker they go on at once, with a single one after about
   a second.
-- One process more for each worker. MEASURED
+- One process more for each worker. At rest all of them together need 21 MiB with one worker, 28 with two and 43 with
+  four. The single process of 1.19.0-beta-1 needed 26, 27 and 29 (Linux, release builds, shared memory counted once).
 - What is said about a call passes one more process. Sound and pictures do not: they go directly to the port of the
   worker.
 - A worker that hangs without ending is noticed after 15 seconds at most if it is mediasoup that hangs, and otherwise
