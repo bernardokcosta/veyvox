@@ -1,6 +1,6 @@
 {
   "name": "veyvox",
-  "version": "1.19.0-beta-1",
+  "version": "1.19.0-beta-2",
   "private": true,
   "description": "Open, self-hosted communication platform — text, voice, and video",
   "license": "AGPL-3.0-only",
@@ -25,7 +25,7 @@
     "lint:suppress": "eslint . --suppress-all",
     "lint:prune": "eslint . --prune-suppressions",
     "test": "pnpm -r test",
-    "test:tooling": "node --test \"scripts/*.test.mjs\" \"packages/desktop/scripts/*.test.mjs\"",
+    "test:tooling": "node --test \"scripts/*.test.mjs\" \"packages/desktop/scripts/*.test.mjs\" \"benchmarks/tests/*.test.mjs\"",
     "dev:desktop": "pnpm --filter @veyvox/desktop dev",
     "build:desktop": "pnpm --filter @veyvox/desktop build",
     "gen-icons": "node scripts/gen-icons.mjs",

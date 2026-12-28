@@ -12,6 +12,8 @@ has what the file does not say.
 - **Never delete `data/`** to start again: it holds the database, the uploads and the backups.
 - SQLite is the truth. What the server keeps in memory ([server.md](server.md#facts)) is read from it at
   the start.
+- What it can carry is measured with `node benchmarks/bench.mjs database`, see
+  [benchmarks](../../benchmarks/README.md#database).
 
 ## Conventions
 

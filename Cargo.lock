@@ -4656,7 +4656,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "veyvox"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -4696,7 +4696,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-domain"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "bitflags",
  "rstest",
@@ -4709,7 +4709,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-game-js"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "boa_engine",
  "getrandom 0.4.4",
@@ -4719,7 +4719,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-link"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "rand 0.10.5",
  "serde",
@@ -4730,7 +4730,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-media"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -4747,7 +4747,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-play"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -4770,7 +4770,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-plugins"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "futures-util",
  "getrandom 0.4.4",
@@ -4789,7 +4789,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-protocol"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "serde",
  "serde_json",
@@ -4800,7 +4800,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-services"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "aes-gcm",
  "base64 0.23.1",
@@ -4838,7 +4838,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-store"
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 dependencies = [
  "rstest",
  "rusqlite",

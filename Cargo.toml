@@ -10,7 +10,7 @@ default-members = ["crates/domain", "crates/link", "crates/play", "crates/plugin
 
 [workspace.package]
 # scripts/bump-version.mjs writes it together with the one in package.json.
-version = "1.19.0-beta-1"
+version = "1.19.0-beta-2"
 edition = "2024"
 rust-version = "1.100"
 license = "AGPL-3.0-only"

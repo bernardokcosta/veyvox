@@ -139,6 +139,10 @@ MEDIA_WORKERS=2 pnpm dev:server
 kill -ABRT "$(pgrep -f 'veyvox-media worker' | head -1)"
 ```
 
+How long calls are quiet then, and what a call costs and sounds like on a bad network, is measured with real
+browsers: `node benchmarks/bench.mjs recovery` and `calls`, see [benchmarks](../../benchmarks/README.md#calls).
+The same file says how to measure what a share costs a game.
+
 ---
 
 ## Voice Channel Join Flow

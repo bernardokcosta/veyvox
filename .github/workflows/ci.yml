@@ -134,6 +134,23 @@ jobs:
           pnpm build
           pnpm --filter @veyvox/web test:e2e
 
+      # Seconds, not a measurement: it shows that the benchmarks still work.
+      - name: Try the benchmarks
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/k6.tar.gz" https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz
+          echo "5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87  $RUNNER_TEMP/k6.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/k6.tar.gz" -C "$RUNNER_TEMP" --strip-components=1
+          cargo build --locked -p veyvox --example benchmark
+          bench() { node benchmarks/bench.mjs "$@" --data "$RUNNER_TEMP/benchmark"; }
+          bench prepare --people 20 --channels 3 --messages 1000
+          bench database --warmup 0 --seconds 1 --rounds 1 --out "$RUNNER_TEMP/database"
+          bench chat --strict --scenario idle,steady,reconnect,lost-answer --clients 20 --every 1 --history 2 --waves 2 --warmup 2 --seconds 5 --rounds 1 --out "$RUNNER_TEMP/chat"
+          bench clean
+          cat "$RUNNER_TEMP/database/summary.md" "$RUNNER_TEMP/chat/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          BENCH_PROGRAMS: target/debug
+          K6: ${{ runner.temp }}/k6
+
   # Apart from the others because mediasoup is C++ that takes minutes to build.
   media:
     name: Voice and video
