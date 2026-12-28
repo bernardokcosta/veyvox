@@ -6,8 +6,8 @@ name: Publish Container Image
 # Each architecture is built on a machine of its own kind: compiling the server and
 # mediasoup in an emulator takes hours. Nothing gets a name before both were scanned.
 #
-# Until 1.18 the image was ghcr.io/bernardokcosta/backspace. That name stays at 1.18 and
-# gets nothing new: what an old docker-compose.yml expects of it is not in this image. See
+# Until 1.18 the image was ghcr.io/bernardokcosta/backspace. That name is gone and
+# stays unused: what an old docker-compose.yml expects of it is not in this image. See
 # docs/systems/deployment.md, "From 1.x".
 
 on:
