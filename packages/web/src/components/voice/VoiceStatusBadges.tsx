@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import type { ParticipantInfo } from '../../voice/participants';
 import { isPermissionMutedIn, isVoiceFlagIn } from '../../utils/permissionMute';
 import { isLocallyMutedIn } from '../../utils/voiceLocalKeys';
 import { receivesCamera } from '../../utils/receiveVideoMode';

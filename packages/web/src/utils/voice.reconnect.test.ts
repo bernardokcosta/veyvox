@@ -58,7 +58,7 @@ describe('rejoining a dropped session', () => {
 
     joinVoiceChannel('channel-1', connectFn);
 
-    expect(connectFn).toHaveBeenCalledWith('channel-1', false, { keepIntent: true });
+    expect(connectFn).toHaveBeenCalledWith('channel-1', false, { keepIntent: true, isSeated: false });
     expect(useVoiceStore.getState().currentVoiceChannelId).toBe('channel-1');
   });
 
@@ -93,7 +93,7 @@ describe('joining a native voice channel replaces a DM call', () => {
 
     joinVoiceChannel('channel-1', connect);
 
-    expect(connect).toHaveBeenCalledWith('channel-1');
+    expect(connect).toHaveBeenCalledWith('channel-1', false, { keepIntent: false, isSeated: false });
     expect(useVoiceStore.getState().activeDmCall).toBeNull();
   });
 

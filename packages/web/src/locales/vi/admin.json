@@ -190,7 +190,6 @@
       "referenced": "Có tham chiếu",
       "orphanedFiles": "Tệp mồ côi",
       "unlinkedUploads": "Tải lên không liên kết",
-      "danglingRecords": "Bản ghi lơ lửng",
       "staleUploads": "Tải lên cũ"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh đi kèm từ 1.0.5. Trong bản sao git, <code>git pull</code> thêm nó. Nếu không, làm thủ công sau snapshot bằng <code>./backup.sh</code>.",
       "prebuiltInstall": "Cài image dựng sẵn:",
       "sourceInstall": "Cài từ mã nguồn:",
-      "manualWarning": "Nêu rõ dịch vụ <code>backspace</code> và đừng truyền <code>--remove-orphans</code>. Compose đề xuất điều đó nếu container khác chạy trong dự án này, và sẽ xóa chúng."
+      "manualWarning": "Nêu rõ dịch vụ <code>veyvox</code> và đừng truyền <code>--remove-orphans</code>. Compose đề xuất điều đó nếu container khác chạy trong dự án này, và sẽ xóa chúng."
     },
     "upToDate": "Bạn đang mới nhất.",
     "disabled": {
       "title": "Tắt kiểm tra cập nhật",
-      "description": "Máy chủ này không liên hệ GitHub. Đặt <code>BACKSPACE_UPDATE_CHECK=true</code> trong <code>.env</code> của bạn để cho kiểm tra, hoặc tự xem trang phát hành."
+      "description": "Máy chủ này không liên hệ GitHub. Đặt <code>VEYVOX_UPDATE_CHECK=true</code> trong <code>.env</code> của bạn để cho kiểm tra, hoặc tự xem trang phát hành."
     },
     "rateLimited": {
       "title": "GitHub giới hạn tốc độ",
@@ -487,11 +486,17 @@
       "profilesRead": "Đọc tên và ảnh đại diện của thành viên",
       "rankingRead": "Đọc bảng xếp hạng",
       "rankingWrite": "Ghi kết quả và trao XP",
-      "realtimeData": "Trao đổi dữ liệu trực tiếp với những người chơi khác trong cuộc gọi"
+      "realtimeData": "Trao đổi dữ liệu với những người chơi khác theo thời gian thực"
     },
     "pending": {
       "message": "Phiên bản {{version}} yêu cầu thêm quyền:",
       "approve": "Phê duyệt và cập nhật"
+    },
+    "direct": {
+      "label": "Kết nối trực tiếp người chơi",
+      "hint": "Khi đó người chơi thấy địa chỉ IP của nhau. Khi tắt, mọi thứ đi qua máy chủ này.",
+      "undecided": "Trò chơi này yêu cầu điều đó. Tùy chọn vẫn tắt cho đến khi bạn bật.",
+      "aria": "Kết nối trực tiếp người chơi của {{name}}"
     }
   }
 }

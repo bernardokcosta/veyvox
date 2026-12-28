@@ -480,12 +480,8 @@
       "auto": "Jakość automatyczna",
       "recommended": "Zalecany kodek: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium wybiera koder; przyspieszenie sprzętowe zależy od urządzenia i sterownika. Jeśli widz nie odbiera H265, strumień przełącza się na H264 dla wszystkich.",
-    "h265Unavailable": "H265 nie jest dostępne dla publikowania WebRTC na tym urządzeniu.",
-    "h265LocalFallback": "Twoje H265 jest zachowane, ale to urządzenie nie oferuje go dla WebRTC. Ten strumień używa H264.",
     "bitrate": "Bitrate",
     "custom": "Własny",
     "auto": "Auto",
@@ -509,7 +505,6 @@
       "includedLinux": "Linux dzieli cały dźwięk, wliczając czat głosowy: widzowie usłyszą własne głosy. Wymaga PulseAudio albo PipeWire z pipewire-pulse.",
       "unavailableMac": "Dźwięk systemowy wymaga macOS 13 lub nowszego."
     },
-    "systemAudioStartFailed": "Nie udało się rozpocząć strumienia z dźwiękiem systemowym. Wyłącz „Udostępniaj dźwięk systemowy”, jeśli platforma go nie obsługuje.",
     "systemAudioAddFailed": "Nie udało się dodać dźwięku systemowego do strumienia.",
     "systemAudioAdding": "Dodawanie dźwięku systemowego…",
     "systemAudioLiveUnavailable": "Dźwięk systemowy można dodać tylko przy starcie strumienia. Zrestartuj strumień, aby go dołączyć.",

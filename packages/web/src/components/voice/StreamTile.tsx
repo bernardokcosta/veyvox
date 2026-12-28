@@ -4,12 +4,12 @@ import { useFormatters } from '../../i18n/formatters';
 import { Avatar } from '../ui/Avatar';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
-import { getActiveRoom, setStreamSubscription } from '../../hooks/useLiveKit';
+import { useCallVideo } from '../../hooks/useCallVideo';
+import { getCallMedia } from '../../voice/currentCall';
 import { isAndroidWebView } from '../../platform/androidScreenShare';
 import { stopScreenShare, changeScreenShare, effectiveScreenShareConfig } from '../../utils/screenShare';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { DEFAULT_STREAMING_LIMITS } from '../../stores/settingsStore';
-import { encodeStreamWatch, streamWatchFor, type StreamWatchTarget } from '../../utils/streamWatchProtocol';
 import { AudioManager } from '../../audio/AudioManager';
 import { getSfxVolume } from '../../utils/sfx';
 import { ScreenShareSettingsPopover } from './ScreenShareSettingsPopover';
@@ -18,13 +18,12 @@ import { VoiceStatusBadges, useVoiceStatusBadges } from './VoiceStatusBadges';
 import { StreamWatchersBadge } from './StreamWatchersBadge';
 import { VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
-import type { StreamTile as StreamTileType } from '../../hooks/useLiveKit';
+import type { StreamTile as StreamTileType } from '../../utils/gridTiles';
 import { primaryScreenTrack, useTrackStats } from '../../hooks/useTrackStats';
 import {
   classifyStreamHealth,
   useStreamHealthWarning,
 } from '../../hooks/useStreamHealthWarning';
-import { countWork } from '../../utils/gamePerf';
 
 interface StreamTileProps {
   tile: StreamTileType;
@@ -205,22 +204,15 @@ function StreamAttenuationItem() {
  * the streamer), so the viewer gets identical feedback on every platform —
  * Safari and the Electron desktop app alike.
  */
-function handleViewerWatchToggle(sharer: StreamWatchTarget, watching: boolean): void {
+function playWatchSound(watching: boolean): void {
   AudioManager.getInstance().playSound(
     watching ? 'stream_user_joined' : 'stream_user_left',
     { volume: getSfxVolume() },
   );
-  const room = getActiveRoom();
-  if (!room) return;
-  const payload = encodeStreamWatch(streamWatchFor(sharer, watching));
-  // Reliable delivery; data channels are room-scoped and small (under 1KB).
-  void room.localParticipant.publishData(payload, { reliable: true });
 }
 
 export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFullscreenAction = false, layoutMenuItem }: StreamTileProps) {
-  countWork('render StreamTile');
   const { t } = useTranslation(['voice', 'common']);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   const watchingStreams = useVoiceStore((s) => s.watchingStreams);
 
@@ -244,7 +236,7 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
   const publisherConnectionQuality = useVoiceStore((s) => s.connectionQualities.get(participant.identity) ?? 'unknown');
 
   const liveScreenTrack = tile.screenTrack?.readyState === 'live' ? tile.screenTrack : null;
-  const liveLkScreenTrack = liveScreenTrack ? tile.lkScreenTrack : null;
+  const videoRef = useCallVideo(liveScreenTrack, { userId, source: 'screen', isLocal });
 
   // Quality badge state: the raw dimensions, rendered through the catalog so a language switch relabels them.
   const [qualityBadge, setQualityBadge] = useState<{ height: number; fps: number | null } | null>(null);
@@ -254,7 +246,7 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
   // The tile reads for itself, so a new sample does not draw the whole call.
   // All readers share one poller, which stops with the last of them.
   const stats = useTrackStats(isLocal || isWatching);
-  // Match stable LiveKit identity, never a display name that another
+  // Match the stable identity, never a display name that another
   // participant can share.
   const screenStat = !stats ? null : isLocal
     ? primaryScreenTrack(stats.videoTracks, 'send')
@@ -270,20 +262,6 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
     freezeCountDelta: screenStat?.freezeCountDelta ?? null,
   });
   const healthWarning = useStreamHealthWarning(healthCandidate, stats);
-
-  // --- VIDEO --- use LiveKit's track.attach() to register the element
-  // with the adaptive stream observer (enables SFU layer switching by viewport size)
-  useEffect(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-    if (liveLkScreenTrack) {
-      liveLkScreenTrack.attach(videoEl);
-      return () => { liveLkScreenTrack.detach(videoEl); };
-    } else {
-      videoEl.srcObject = null;
-    }
-    // `isWatching` mounts and unmounts the <video>, so watching again needs a new attach.
-  }, [liveLkScreenTrack, isWatching]);
 
   // Quality badge (poll every 3s)
   useEffect(() => {
@@ -339,11 +317,9 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
             React.createElement('path', { d: 'M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z' }),
             React.createElement('line', { x1: 4, y1: 4, x2: 20, y2: 20, stroke: 'currentColor', strokeWidth: 2 }),
           ),
-          onClick: async () => {
-            const room = getActiveRoom();
-            if (room) {
-              await stopScreenShare(room);
-            }
+          onClick: () => {
+            const media = getCallMedia();
+            if (media) stopScreenShare(media);
           },
         });
         items.push({
@@ -354,10 +330,8 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
             React.createElement('path', { d: 'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z' }),
           ),
           onClick: async () => {
-            const room = getActiveRoom();
-            if (room) {
-              await changeScreenShare(room);
-            }
+            const media = getCallMedia();
+            if (media) await changeScreenShare(media);
           },
         });
         items.push({ key: 'quality-sep', type: 'separator' });
@@ -369,7 +343,6 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
       } else {
         // Remote stream: watch/unwatch, mute, volume, attenuation
         const currentIsWatching = useVoiceStore.getState().watchingStreams.has(userId);
-        const identity = participant.identity;
 
         if (currentIsWatching) {
           items.push({
@@ -381,8 +354,7 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
             ),
             onClick: () => {
               useVoiceStore.getState().unwatchStream(userId);
-              setStreamSubscription(getActiveRoom(), identity, false);
-              handleViewerWatchToggle({ userId, identity }, false);
+              playWatchSound(false);
             },
           });
         } else {
@@ -395,8 +367,7 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
             ),
             onClick: () => {
               useVoiceStore.getState().watchStream(userId);
-              setStreamSubscription(getActiveRoom(), identity, true);
-              handleViewerWatchToggle({ userId, identity }, true);
+              playWatchSound(true);
             },
           });
         }
@@ -445,14 +416,13 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
 
       openContextMenu({ x: e.clientX, y: e.clientY }, items);
     },
-    [isLocal, userId, participant.identity, representsParticipant, currentVoiceChannelId, openContextMenu, t, layoutMenuItem],
+    [isLocal, userId, representsParticipant, currentVoiceChannelId, openContextMenu, t, layoutMenuItem],
   );
 
   const handleWatch = useCallback(() => {
     useVoiceStore.getState().watchStream(userId);
-    setStreamSubscription(getActiveRoom(), participant.identity, true);
-    handleViewerWatchToggle({ userId, identity: participant.identity }, true);
-  }, [userId, participant.identity]);
+    playWatchSound(true);
+  }, [userId]);
 
   const hasVideo = liveScreenTrack !== null;
   // The phone's own screen would show this tile, inside itself without end.
@@ -511,8 +481,8 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
                 <button
                   onClick={(event) => {
                     event.stopPropagation();
-                    const room = getActiveRoom();
-                    if (room) void stopScreenShare(room);
+                    const media = getCallMedia();
+                    if (media) stopScreenShare(media);
                   }}
                   className="mt-2 min-h-[40px] px-4 rounded-full bg-accent-rose text-white text-xs font-semibold"
                 >
@@ -549,7 +519,7 @@ export function StreamTile({ tile, large, still = false, fullscreenChrome, hasFu
           <div className="px-1.5 py-0.5 bg-accent-rose rounded text-[11px] font-bold text-white uppercase tracking-wide">
             {t('voice:badges.live')}
           </div>
-          {isLocal && <StreamWatchersBadge sharerIdentity={participant.identity} interactive={!fullscreenChrome || fullscreenChrome === VOICE_CHROME_SHOWN} />}
+          {isLocal && <StreamWatchersBadge interactive={!fullscreenChrome || fullscreenChrome === VOICE_CHROME_SHOWN} />}
         </div>
 
       {/* Stream status — in focus mode this is the visual peer of the Grid

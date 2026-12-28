@@ -6,7 +6,6 @@ import type { ContextMenuItem } from '../../stores/contextMenuStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { wsSend } from '../../hooks/useWebSocket';
-import { getActiveRoom, setCameraSubscription } from '../../hooks/useLiveKit';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import { viewerCanActOnUserInSpace } from '../../utils/roleHierarchy';
 import { isBotParticipant, isLocallyMutedIn, localVolumeIn, setLocalMute, setLocalVolume } from '../../utils/voiceLocalKeys';
@@ -37,7 +36,7 @@ export function buildVoiceModMenuItems(targetUserId: string, channelId: string):
 
   if (!canMuteMembers && !canDeafenMembers && !canMoveMembers && !canDisconnectMembers) return [];
   // Every action below moderates the target, which the server refuses for a
-  // member ranked at or above the viewer (permissions.md, "Role hierarchy").
+  // member ranked at or above the viewer (permissions.md, "Rank").
   if (derivedSpaceId && !viewerCanActOnUserInSpace(derivedSpaceId, targetUserId)) return [];
 
   const spaceId = derivedSpaceId;
@@ -159,14 +158,10 @@ export function buildParticipantMenuItems(targetUserId: string, channelId: strin
             ]),
       ),
       onClick: () => {
-        const room = getActiveRoom();
-        const identity = targetParticipant?.identity;
         if (isCameraUnwatched) {
           useVoiceStore.getState().rewatchCamera(targetUserId);
-          if (identity) setCameraSubscription(room, identity, true);
         } else {
           useVoiceStore.getState().unwatchCamera(targetUserId);
-          if (identity) setCameraSubscription(room, identity, false);
         }
       },
     });

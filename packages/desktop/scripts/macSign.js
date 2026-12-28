@@ -11,7 +11,7 @@
 //
 //   The result is not merely unsigned, it is *invalid*:
 //     "code has no resources but signature indicates they must be present"
-//   macOS reports an invalid signature as "Backspace.app is damaged and can't
+//   macOS reports an invalid signature as "Veyvox.app is damaged and can't
 //   be opened. You should move it to the Trash." — a dead end, with no "Open
 //   Anyway" affordance anywhere in the UI.
 //
@@ -79,49 +79,13 @@ function verifyMacHelperLayout(appPath, execute = execFileSync) {
   for (const helper of MAC_HELPERS) {
     const files = helperPaths(appPath, prefix, helper);
     if (!fs.existsSync(files.bundle)) {
-      if (helper.required) throw new Error('Missing macOS helper for retained CFBundleName');
+      if (helper.required) throw new Error('Missing macOS helper for CFBundleName');
       continue;
     }
     checkHelper(files, execute);
     count++;
   }
   return count;
-}
-
-/** electron-builder 26 names helpers from sanitizedProductName even when
- * executableName is pinned. Electron 45 instead resolves them from CFBundleName.
- * Keep that installed/crypto name; align only helper paths/executable metadata,
- * before fuses/signing, preserving display names, identifiers and binary bytes.
- */
-function alignMacHelperNames(appPath, productName, execute = execFileSync) {
-  const sourcePrefix = checkHelperPrefix(productName);
-  const targetPrefix = checkHelperPrefix(readPlistValue(path.join(appPath, 'Contents', 'Info.plist'), 'CFBundleName', execute));
-  const planned = [];
-  for (const helper of MAC_HELPERS) {
-    const source = helperPaths(appPath, sourcePrefix, helper);
-    const target = helperPaths(appPath, targetPrefix, helper);
-    if (sourcePrefix === targetPrefix || !fs.existsSync(source.bundle)) {
-      if (!fs.existsSync(target.bundle)) {
-        if (helper.required) throw new Error('Missing macOS helper during packaging');
-        continue;
-      }
-      checkHelper(target, execute);
-      continue;
-    }
-    if (fs.existsSync(target.bundle)) throw new Error('Conflicting macOS helper destination');
-    checkHelper(source, execute);
-    if (fs.existsSync(path.join(path.dirname(source.executable), target.name))) throw new Error('Conflicting macOS helper executable');
-    planned.push({ source, target });
-  }
-  // Complete all validation before the first mutation; never merge/overwrite a
-  // destination. A later filesystem/plutil failure aborts packaging, not signing.
-  for (const { source, target } of planned) {
-    fs.renameSync(source.executable, path.join(path.dirname(source.executable), target.name));
-    execute('plutil', ['-replace', 'CFBundleExecutable', '-string', target.name, source.plist], { encoding: 'utf8' });
-    fs.renameSync(source.bundle, target.bundle);
-  }
-  verifyMacHelperLayout(appPath, execute);
-  return planned.length;
 }
 
 /**
@@ -222,4 +186,4 @@ function signMacAppIfUnsigned(appPath) {
   adhocSignMacApp(appPath);
 }
 
-module.exports = { signMacAppIfUnsigned, alignMacHelperNames, verifyMacHelperLayout };
+module.exports = { signMacAppIfUnsigned, verifyMacHelperLayout };

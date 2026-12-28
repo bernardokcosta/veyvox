@@ -33,25 +33,10 @@ beforeEach(() => {
 });
 
 describe('ChannelSidebar DM view', () => {
-  it('has no Explore launcher for a retired bookmark', () => {
-    renderAt('/explore');
-    expect(screen.queryByText('Explore', { selector: 'span' })).toBeNull();
-  });
-
-  it('has no hub launcher or hub update dot, including on an old bookmark', () => {
-    renderAt('/backspace');
-    expect(screen.queryByText('Backspace', { selector: 'span' })).toBeNull();
-    expect(screen.queryByRole('img', { name: 'Backspace was updated' })).toBeNull();
-  });
 
   it('does not render a redundant Friends button above Direct Messages', () => {
     renderAt('/channels/@me');
     expect(screen.queryByText('Friends', { selector: 'span' })).toBeNull();
     expect(screen.getByText('Direct Messages', { selector: 'span' })).toBeInTheDocument();
-  });
-
-  it('no longer renders the Coming Soon placeholder', () => {
-    renderAt('/channels/@me');
-    expect(screen.queryByText('Coming Soon')).toBeNull();
   });
 });

@@ -7,7 +7,7 @@
 //      cross-platform builds use the correct prebuilt binaries from the
 //      `prebuilds/` directory.
 //   2. Validate the matching Windows SDR native resource, before fuse checks.
-//   3. Align macOS helper paths/executables with the retained CFBundleName.
+//   3. On Linux, link the program's old name to it, for the update from 1.18.
 //   4. Electron security fuses — flips RunAsNode/EnableNodeCliInspectArguments/
 //      OnlyLoadAppFromAsar on the packaged Electron binary. This runs via
 //      `@electron/fuses` directly, not electron-builder's `electronFuses:`
@@ -19,7 +19,7 @@
 // Order matters, and it is load-bearing in both directions:
 //   - Signing seals the bundle's contents, so it must run after every file
 //     mutation — both the cleanup's deletions (job 1) and the fuse flip's
-//     rewrite of the Electron binary (job 3). Flipping fuses after signing
+//     rewrite of the Electron binary (job 4). Flipping fuses after signing
 //     would invalidate the signature and leave a "damaged" bundle.
 //   - Because signing now happens *after* the flip, `@electron/fuses`'
 //     `resetAdHocDarwinSignature` option is deliberately NOT used: macSign.js
@@ -40,7 +40,25 @@
 const fs = require('fs');
 const path = require('path');
 
-const { signMacAppIfUnsigned, alignMacHelperNames } = require('./macSign');
+const { signMacAppIfUnsigned } = require('./macSign');
+
+/** What the program was called up to 1.18 (src/legacyNames.ts). */
+const OLD_LINUX_EXECUTABLE = 'Backspace Fork';
+
+/**
+ * Lets the old path start the new program. The updater of 1.18 installs the
+ * Debian package and then starts the path it was itself started from, and an
+ * autostart entry keeps that path until the updated app has run once.
+ *
+ * @param {string} appOutDir Folder of the packaged app.
+ * @param {string} executableName Name of the program in it.
+ * @returns {void}
+ */
+function linkOldLinuxExecutable(appOutDir, executableName) {
+  const link = path.join(appOutDir, OLD_LINUX_EXECUTABLE);
+  fs.rmSync(link, { force: true });
+  fs.symlinkSync(executableName, link);
+}
 
 /**
  * Strips host-compiled artifacts and foreign-platform prebuilts from the
@@ -128,7 +146,7 @@ async function flipElectronFuses(context, platform) {
   const ext = { darwin: '.app', mas: '.app', win32: '.exe', linux: '' }[platform] ?? '';
   // Mirrors electron-builder's own (newer) PlatformPackager#addElectronFuses
   // path resolution: the Linux packager exposes `executableName`; mac/win
-  // use `appInfo.productFilename` ("Backspace").
+  // use `appInfo.productFilename` ("Veyvox").
   const executableName =
     typeof context.packager.executableName === 'string'
       ? context.packager.executableName
@@ -147,6 +165,7 @@ async function flipElectronFuses(context, platform) {
   );
 }
 
+exports.linkOldLinuxExecutable = linkOldLinuxExecutable;
 exports.default = async function afterPack(context) {
   const platform = context.electronPlatformName; // 'darwin', 'linux', 'win32'
   const isMac = platform === 'darwin';
@@ -164,9 +183,8 @@ exports.default = async function afterPack(context) {
     verifySdrCapturePackage(appDir, builderSdrArchitecture(context.arch));
   }
 
-  if (isMac) {
-    const aligned = alignMacHelperNames(path.join(context.appOutDir, appName), context.packager.appInfo.sanitizedProductName);
-    console.log(`[afterPack] Aligned ${aligned} macOS helpers with retained CFBundleName`);
+  if (platform === 'linux') {
+    linkOldLinuxExecutable(context.appOutDir, context.packager.executableName);
   }
 
   await flipElectronFuses(context, platform);

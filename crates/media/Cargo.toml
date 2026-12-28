@@ -1,0 +1,24 @@
+[package]
+name = "veyvox-media"
+description = "Voice, cameras and screens of Veyvox"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+mediasoup.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["io-std"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+veyvox-domain = { workspace = true, features = ["serde"] }
+veyvox-link.workspace = true
+veyvox-protocol.workspace = true
+
+[lints]
+workspace = true

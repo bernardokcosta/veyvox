@@ -8,6 +8,7 @@ import { TEXT_SEND_TTL_MS, usePendingMessageStore } from './pendingMessageStore'
 import { useUIStore } from './uiStore';
 import { describeError } from '../i18n/errors';
 import { createClientId } from '../utils/clientId';
+import { isNewerId } from '../utils/messageIds';
 import { isPassiveSystemMessage } from '../utils/systemMessages';
 import type { ScrollAnchor } from '../components/chat/scrollAnchor';
 
@@ -21,8 +22,8 @@ const typingTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const HISTORY_PAGE_LIMIT = 50;
 
 // Window size for `loadMessagesAround`. The server returns up to half of it
-// on each side of the target (docs/systems/search.md, "Messages-Around
-// Endpoint"), so fewer than `half` newer messages means the window reaches
+// on each side of the target (docs/systems/search.md, "Loading around a message"),
+// so fewer than `half` newer messages means the window reaches
 // the newest message in the channel.
 const MESSAGES_AROUND_LIMIT = 50;
 
@@ -55,7 +56,7 @@ export type ChannelLoadState =
  * `skipped`: nothing to do (the channel is not detached, or its window was
  * replaced while the page loaded). `failed`: the request failed.
  */
-export type LoadNewerResult = 'paged' | 'attached' | 'present' | 'skipped' | 'failed';
+export type LoadNewerResult = 'paged' | 'attached' | 'skipped' | 'failed';
 
 /** True for ids the server issued; optimistic sends carry `temp_…` ids. */
 function isServerId(id: string): boolean {
@@ -130,16 +131,6 @@ function mapHeldMessage(
     next.set(channelId, updated);
   }
   return next;
-}
-
-/** Read positions are snowflakes of the channel's origin; compare them as numbers. */
-function isNewerId(candidate: string, than: string | undefined): boolean {
-  if (than === undefined) return true;
-  try {
-    return BigInt(candidate) > BigInt(than);
-  } catch {
-    return false;
-  }
 }
 
 function withLoadState(states: Map<string, ChannelLoadState>, channelId: string, state: ChannelLoadState | null): Map<string, ChannelLoadState> {
@@ -308,7 +299,7 @@ interface ChatState {
    * composer to give the draft back. A text send with no answer may have been
    * stored: it moves to the pending queue under the same `clientId` and this
    * resolves, since the message is still on its way
-   * (docs/systems/uploads.md, "Text sends in the queue").
+   * (docs/systems/api.md, "Sending again").
    */
   sendMessage: (channelId: string, content: string, attachmentIds?: string[]) => Promise<void>;
   editMessage: (messageId: string, content: string, channelId: string) => Promise<void>;
@@ -699,14 +690,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
     return dedupe(inFlightLoadNewers, channelId, async (): Promise<LoadNewerResult> => {
       const generation = sessionGeneration;
       let messages: MessageWithUser[];
-      let forward: boolean;
       try {
-        const page = isDmChannel(channelId)
+        messages = (isDmChannel(channelId)
           ? await api.dm.messagesAfter(channelId, cursor, HISTORY_PAGE_LIMIT)
-          : await api.channels.messagesAfter(channelId, cursor, HISTORY_PAGE_LIMIT);
+          : await api.channels.messagesAfter(channelId, cursor, HISTORY_PAGE_LIMIT)) as MessageWithUser[];
         if (generation !== sessionGeneration) return 'skipped';
-        messages = page.messages as MessageWithUser[];
-        forward = page.forward;
       } catch (err) {
         console.error('Failed to load newer messages:', err);
         return 'failed';
@@ -717,14 +705,6 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const state = get();
       if (!state.detachedChannels.has(channelId) || greatestServerId(state.messages.get(channelId) ?? []) !== cursor) {
         return 'skipped';
-      }
-
-      // An origin that predates forward paging ignored the cursor and sent
-      // its newest page. Splicing it after the window would hide a gap, so it
-      // replaces the window as a return to the present.
-      if (!forward) {
-        set((current) => newestPageState(current, channelId, messages, true));
-        return 'present';
       }
 
       const reachedPresent = messages.length < HISTORY_PAGE_LIMIT;

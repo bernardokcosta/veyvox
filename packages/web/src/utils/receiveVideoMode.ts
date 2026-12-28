@@ -1,5 +1,5 @@
 /**
- * How much video of others this client receives. `receivePolicy.ts` applies it.
+ * How much video of others this client receives. `voice/watchList.ts` applies it.
  *
  * - `normal`: every camera, except those the user stopped watching.
  * - `saver`: the same cameras, at their lowest simulcast layer. A watched

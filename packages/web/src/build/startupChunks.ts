@@ -45,7 +45,7 @@ export function startupPreloadTags(bundle: Bundle, modules: readonly string[], b
 export function preloadStartupChunks(): Plugin {
   let base = '/';
   return {
-    name: 'backspace:preload-startup-chunks',
+    name: 'veyvox:preload-startup-chunks',
     apply: 'build',
     configResolved(config) {
       base = config.base;

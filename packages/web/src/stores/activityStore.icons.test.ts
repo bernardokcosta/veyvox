@@ -26,7 +26,7 @@ const getGameIcon = vi.fn<(name: string) => Promise<{ data: string; mime: string
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-  (window as unknown as { backspace: unknown }).backspace = { getGameIcon };
+  (window as unknown as { veyvox: unknown }).veyvox = { getGameIcon };
   getGameIcon.mockReset();
   mockUpload.mockReset();
   useActivityStore.getState().reset();
@@ -35,12 +35,12 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  delete (window as unknown as { backspace: unknown }).backspace;
+  delete (window as unknown as { veyvox: unknown }).veyvox;
 });
 
 describe('activityStore game icon enrichment', () => {
   it('sends a game activity unchanged when no desktop bridge exists', async () => {
-    delete (window as unknown as { backspace: unknown }).backspace;
+    delete (window as unknown as { veyvox: unknown }).veyvox;
     useActivityStore.getState().pushActivities([GAME_ACTIVITY]);
     await vi.advanceTimersByTimeAsync(5000);
     expect(mockWsSendAll).toHaveBeenCalledWith({
@@ -78,8 +78,8 @@ describe('activityStore game icon enrichment', () => {
   });
 
   it('attaches a cached url without contacting the desktop or the instance', async () => {
-    localStorage.setItem('backspace_game_icons', JSON.stringify({ Minecraft: 'https://chat.test/api/game-icons/assets/cached.webp' }));
-    localStorage.setItem('backspace_game_icons_seen', JSON.stringify({ Minecraft: Date.now() }));
+    localStorage.setItem('veyvox_game_icons', JSON.stringify({ Minecraft: 'https://chat.test/api/game-icons/assets/cached.webp' }));
+    localStorage.setItem('veyvox_game_icons_seen', JSON.stringify({ Minecraft: Date.now() }));
     useActivityStore.getState().pushActivities([GAME_ACTIVITY]);
     await vi.advanceTimersByTimeAsync(5000);
     expect(getGameIcon).not.toHaveBeenCalled();
@@ -170,7 +170,7 @@ describe('activityStore game icon enrichment', () => {
     useActivityStore.getState().pushActivities([GAME_ACTIVITY]); await vi.advanceTimersByTimeAsync(5000);
     useActivityStore.getState().reset(); finish({ data: 'cHJldmlvdXM=', mime: 'image/png' }); await vi.advanceTimersByTimeAsync(10);
     expect(mockUpload).not.toHaveBeenCalled(); expect(mockWsSendAll).not.toHaveBeenCalled();
-    expect(localStorage.getItem('backspace_game_icons')).toBeNull();
+    expect(localStorage.getItem('veyvox_game_icons')).toBeNull();
   });
   it('does not cache a late upload result into the next session or publish it', async () => {
     let finish!: (value: { id: string; url: string }) => void;
@@ -178,6 +178,6 @@ describe('activityStore game icon enrichment', () => {
     mockUpload.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     useActivityStore.getState().pushActivities([GAME_ACTIVITY]); await vi.advanceTimersByTimeAsync(5000);
     useActivityStore.getState().reset(); finish({ id: 'old', url: 'https://previous.invalid/api/game-icons/assets/old.webp' }); await vi.advanceTimersByTimeAsync(10);
-    expect(localStorage.getItem('backspace_game_icons')).toBeNull(); expect(mockWsSendAll).not.toHaveBeenCalled();
+    expect(localStorage.getItem('veyvox_game_icons')).toBeNull(); expect(mockWsSendAll).not.toHaveBeenCalled();
   });
 });

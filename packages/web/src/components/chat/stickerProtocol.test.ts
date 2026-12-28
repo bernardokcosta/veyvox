@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stickerUrl, stickerPreviewUrl, resolveStickerPreviewUrl } from '@veyvox/shared/src/stickers';
+import { stickerUrl, stickerPreviewUrl } from '@veyvox/shared/src/stickers';
 
 describe('sticker protocol', () => {
   const asset = `https://chat.test/api/stickers/assets/${'a'.repeat(64)}.webp`;
@@ -21,6 +21,5 @@ describe('sticker protocol', () => {
     expect(stickerPreviewUrl(null)).toBeNull();
     expect(stickerPreviewUrl('invalid')).toBeNull();
 
-    expect(resolveStickerPreviewUrl(`sticker:${asset}`, 'https://local.test')).toBe(`https://local.test/api/stickers/assets/${'a'.repeat(64)}.webp?preview=1`);
   });
 });

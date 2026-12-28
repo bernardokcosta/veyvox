@@ -24,7 +24,7 @@ import { ALL_PERMISSIONS, PermissionBits, permissionsToString } from '../../util
 // A left click on a member opens the profile card for everyone. A moderator
 // who may change that member's roles gets an "Edit Roles" action on the card,
 // which opens the member role editor. It is offered by the same rule the
-// editor itself follows (permissions.md, "Role hierarchy").
+// editor itself follows (permissions.md, "Rank").
 
 const SPACE_ID = 'space-1';
 

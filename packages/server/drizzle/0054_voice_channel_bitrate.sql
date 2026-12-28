@@ -1,1 +1,0 @@
-ALTER TABLE `channels` ADD `voice_bitrate_kbps` integer DEFAULT 128 NOT NULL;

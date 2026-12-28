@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { VoiceUser } from './VoiceUser';
 import { StreamTile } from './StreamTile';
 import { useVoiceStore } from '../../stores/voiceStore';
-import { deriveGridTiles, findFocusedTile } from '../../hooks/useLiveKit';
+import { deriveGridTiles, findFocusedTile } from '../../utils/gridTiles';
 import { useTileDrag, type TileZone } from '../../hooks/useTileDrag';
-import type { ParticipantInfo, StreamTile as StreamGridTile } from '../../hooks/useLiveKit';
+import type { ParticipantInfo } from '../../voice/participants';
+import type { StreamTile as StreamGridTile } from '../../utils/gridTiles';
 import { useGameStore } from '../../stores/gameStore';
 import { GameTile } from '../games/GameTile';
 import { GameStage } from '../games/GameStage';
@@ -20,7 +21,6 @@ import { toggleStreamFullscreen } from '../../utils/voiceActions';
 import { NOTHING_HIDDEN } from '../../utils/ownView';
 import { receivesCamera } from '../../utils/receiveVideoMode';
 import { VOICE_CHROME_ATTR, VOICE_CHROME_IDLE, VOICE_CHROME_SHOWN } from '../../hooks/usePointerReveal';
-import { countWork } from '../../utils/gamePerf';
 
 interface VoiceGridProps {
   participants: ParticipantInfo[];
@@ -70,7 +70,6 @@ function FullscreenIcon({ exit, size }: { exit: boolean; size: number }) {
 }
 
 export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = false, videoFilterRef, streamFullscreen = false, applyOwnView = false, arrangeable = false }: VoiceGridProps) {
-  countWork('render VoiceGrid');
   const { t } = useTranslation(['voice', 'common']);
   const focusedParticipantId = useVoiceStore((s) => s.focusedParticipantId);
   const setFocusedParticipant = useVoiceStore((s) => s.setFocusedParticipant);
@@ -397,7 +396,7 @@ export function VoiceGrid({ participants, fullscreen = false, chromeRevealed = f
         </div>
 
         {/* Behind a game that fills the screen the other tiles are not drawn. Without their
-            <video> LiveKit's adaptive stream also pauses the cameras and shares, until they return. */}
+            <video> the cameras and shares arrive in their smallest size, until they return. */}
         {!(isFocusedGame && gameFillsScreen) && renderStrip(otherTiles, false)}
       </div>
     );

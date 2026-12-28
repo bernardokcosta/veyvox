@@ -12,7 +12,7 @@ import i18n from '../../i18n';
 import { formatters } from '../../i18n/formatters';
 import { SYSTEM_AUDIO_NOTE_I18N_KEYS, systemAudioNote, useOwnAudioInSystemAudio } from '../../utils/systemAudioNote';
 import { getSdrCaptureCapability } from '../../utils/sdrScreenCapture';
-import { AUTO_SCREEN_SHARE_QUALITY, supportsScreenShareH265 } from '../../utils/screenShareCodec';
+import { AUTO_SCREEN_SHARE_QUALITY } from '../../utils/screenShareCodec';
 
 /**
  * The stream quality controls (resolution, frame rate, content mode, codec,
@@ -36,7 +36,6 @@ const MODES: { value: ScreenShareConfig['mode']; labelKey: 'voice:streamSettings
 const CODEC_OPTIONS = [
   { value: 'vp9' as const, labelKey: 'voice:streamSettings.codecOption.vp9' as const },
   { value: 'h264' as const, labelKey: 'voice:streamSettings.codecOption.h264' as const },
-  { value: 'h265' as const, labelKey: 'voice:streamSettings.codecOption.h265' as const },
 ];
 
 /** Whole Mbps when the value is round, otherwise one decimal; the number goes through the locale. */
@@ -70,8 +69,8 @@ export function StreamSummary({ className = '' }: { className?: string }) {
   return (
     <span className={`text-[12px] text-txt-tertiary ${className}`}>
       {t('voice:streamSettings.summary', {
-        bitrate: formatBitrate(result.publish.videoEncoding.maxBitrate),
-        degradation: formatDegradation(result.overdrive.degradationPreference),
+        bitrate: formatBitrate(result.quality.maxBitrate),
+        degradation: formatDegradation(result.degradationPreference),
       })}
     </span>
   );
@@ -111,9 +110,6 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
   const { t } = useTranslation(['voice', 'common']);
   const config = useVoiceStore((s) => s.screenShareConfig);
   const setConfig = useVoiceStore((s) => s.setScreenShareConfig);
-  const h265Supported = supportsScreenShareH265();
-  const h265DescriptionId = React.useId();
-  const showH265Help = config.codec === 'h265' || !h265Supported;
   const limits = useSettingsStore(state => state.streamingLimits);
   const electronPlatform = isElectron() ? getElectronAPI()?.platform : null;
   const isScreenSharing = useVoiceStore((s) => s.isScreenSharing);
@@ -145,9 +141,9 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
   }));
 
   const result = buildScreenShareOptions(config);
-  const effectiveCodec = result.publish.videoCodec;
+  const effectiveCodec = result.codec;
   // What Auto resolves to right now, in kbps; also the slider's starting point when switching to Custom
-  const autoKbps = Math.round(result.publish.videoEncoding.maxBitrate / 1000);
+  const autoKbps = Math.round(result.quality.maxBitrate / 1000);
 
   return (
     <div className="flex flex-col gap-3">
@@ -221,16 +217,12 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
           </button>
           {CODEC_OPTIONS.map((c) => {
             const isSelected = config.codec !== 'auto' && effectiveCodec === c.value;
-            const unavailable = c.value === 'h265' && !h265Supported;
             return (
               <button
                 key={c.value}
-                disabled={unavailable}
-                title={unavailable ? t('voice:streamSettings.h265Unavailable') : undefined}
-                aria-describedby={c.value === 'h265' && showH265Help ? h265DescriptionId : undefined}
                 onClick={() => setConfig({ codec: c.value })}
                 aria-pressed={isSelected}
-                className={`${pillBase} ${isSelected ? pillSelected : pillUnselected} disabled:opacity-40 disabled:cursor-not-allowed`}
+                className={`${pillBase} ${isSelected ? pillSelected : pillUnselected}`}
               >
                 {t(c.labelKey)}
               </button>
@@ -240,13 +232,6 @@ export function StreamQualityControls({ capturePending = false }: { capturePendi
         {config.codec === 'auto' && (
           <div className="text-[10px] text-txt-tertiary mt-1.5">
             {t('voice:streamSettings.codecOption.recommended', { codec: t(CODEC_OPTIONS.find(c => c.value === effectiveCodec)!.labelKey) })}
-          </div>
-        )}
-        {showH265Help && (
-          <div id={h265DescriptionId} className="text-[10px] text-txt-tertiary mt-1.5">
-            {config.codec === 'h265'
-              ? h265Supported ? t('voice:streamSettings.h265Note') : t('voice:streamSettings.h265LocalFallback')
-              : t('voice:streamSettings.h265Unavailable')}
           </div>
         )}
       </div>}

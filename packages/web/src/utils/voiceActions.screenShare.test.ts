@@ -7,30 +7,27 @@ vi.mock('../audio/AudioManager', () => ({
 vi.mock('../hooks/useWebSocket', () => ({
   wsSend: vi.fn(),
 }));
-const room = { localParticipant: {} };
-vi.mock('../hooks/useLiveKit', () => ({
-  getActiveRoom: vi.fn(() => room),
-}));
 vi.mock('./voice', () => ({
   broadcastVoiceStatus: vi.fn(),
-  broadcastDeafenViaLiveKit: vi.fn(),
 }));
 vi.mock('./screenShare', () => ({
-  CAMERA_PRESET: { resolution: { width: 1280, height: 720 }, encoding: { maxBitrate: 1, maxFramerate: 30 }, codec: 'h264' },
   stopScreenShare: vi.fn(async () => {}),
 }));
 
 import { handleScreenShareAction } from './voiceActions';
 import { stopScreenShare } from './screenShare';
 import { broadcastVoiceStatus } from './voice';
-import { getActiveRoom } from '../hooks/useLiveKit';
+import type { CallMedia } from '../voice/callMedia';
+import { setCallMedia } from '../voice/currentCall';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useScreenShareSetupStore } from '../stores/screenShareSetupStore';
+
+const media = {} as CallMedia;
 
 describe('handleScreenShareAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getActiveRoom).mockReturnValue(room as never);
+    setCallMedia(media);
     useVoiceStore.setState({ isScreenSharing: false });
     useScreenShareSetupStore.setState({ isOpen: false });
   });
@@ -45,15 +42,15 @@ describe('handleScreenShareAction', () => {
   it('delegates the stop when live, leaving the broadcast to stopScreenShare', async () => {
     useVoiceStore.setState({ isScreenSharing: true });
     await handleScreenShareAction();
-    expect(stopScreenShare).toHaveBeenCalledWith(room);
+    expect(stopScreenShare).toHaveBeenCalledWith(media);
     expect(useScreenShareSetupStore.getState().isOpen).toBe(false);
     // stopScreenShare owns the voice_status broadcast so that every stop path
-    // gets it, not just this one; see screenShare.stopPaths.test.ts.
+    // gets it, not just this one; see screenShare.test.ts.
     expect(broadcastVoiceStatus).not.toHaveBeenCalled();
   });
 
-  it('does nothing without a room', async () => {
-    vi.mocked(getActiveRoom).mockReturnValue(null);
+  it('does nothing without a call', async () => {
+    setCallMedia(null);
     await handleScreenShareAction();
     expect(useScreenShareSetupStore.getState().isOpen).toBe(false);
     expect(stopScreenShare).not.toHaveBeenCalled();

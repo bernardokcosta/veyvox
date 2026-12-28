@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace backspace {
+namespace veyvox {
 namespace {
 struct Capacity {
   std::atomic<size_t> live{0};

@@ -10,8 +10,7 @@ const native: User = {
 };
 afterEach(() => { useAuthStore.getState().logout(); localStorage.clear(); vi.restoreAllMocks(); });
 describe('chosen status belongs only to the loaded native account', () => {
-  it('is unknown before bootstrap, ignores any old cached report, then uses the current server response', async () => {
-    localStorage.setItem('backspace_true_home_status:old.invalid:native', JSON.stringify({ status: 'dnd', reportedAt: Date.now() }));
+  it('is unknown before bootstrap, then uses the current server response', async () => {
     useAuthStore.setState({ token: 'native-token', user: null });
     expect(selectMyChosenStatus(useAuthStore.getState())).toBeNull();
     vi.spyOn(api.users, 'me').mockResolvedValue(native); await useAuthStore.getState().loadUser();
@@ -23,10 +22,9 @@ describe('chosen status belongs only to the loaded native account', () => {
     expect(selectMyChosenStatus(useAuthStore.getState())).toBe('online');
     useAuthStore.getState().logout(); expect(selectMyChosenStatus(useAuthStore.getState())).toBeNull();
   });
-  it('does not reinterpret offline as a chosen status or seed timers/storage', () => {
+  it('does not reinterpret offline as a chosen status or seed timers', () => {
     const timeout = vi.spyOn(globalThis, 'setTimeout');
     useAuthStore.setState({ user: { ...native, status: 'offline' } });
     expect(selectMyChosenStatus(useAuthStore.getState())).toBeNull(); expect(timeout).not.toHaveBeenCalled();
-    expect(localStorage.getItem('backspace_true_home_status:old.invalid:native')).toBeNull();
   });
 });

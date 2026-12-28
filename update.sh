@@ -2,480 +2,299 @@
 # ============================================================
 # Veyvox — update a running instance
 # ============================================================
-# Takes a database snapshot, refreshes the checkout where that is possible,
-# fetches the new image, restarts only the backspace service, waits for it to
-# report healthy, and then verifies it runs the image it fetched. If any of that
-# fails, it puts the previous image back.
+# Copies the database, gets the newest files and the newest image, restarts the server,
+# waits until it is healthy and makes sure that it runs the new image. If any of that
+# fails, the version from before comes back.
 #
 # Usage:
-#   ./update.sh              Update, with one confirmation prompt.
-#   ./update.sh --check      Report whether an update exists. Changes nothing.
-#   ./update.sh --yes        Update without prompting (for ssh and cron).
-#   ./update.sh --no-backup  Skip the pre-update snapshot. Not recommended.
+#   ./update.sh              Update, after asking once.
+#   ./update.sh --check      Say whether there is an update. Changes nothing.
+#   ./update.sh --yes        Update without asking (ssh, cron).
+#   ./update.sh --no-backup  Do not copy the database first. Not recommended.
 #
-# Only the `backspace` service is ever named, and --remove-orphans is never
-# passed. Production hosts run other containers in the same compose project and
-# behind the same Caddy; an update to Veyvox has no business recreating or
-# reaping any of them.
+# An instance of Veyvox 1.x is moved to this version, see scripts/ops/from-1.x.sh.
+#
+# Only the server is ever restarted, and --remove-orphans is never used: other programs
+# in the same Compose project are none of this script's business.
 # ============================================================
 
 set -euo pipefail
 cd "$(dirname "$0")"
+# shellcheck source=scripts/ops/common.sh
+source scripts/ops/common.sh
+# shellcheck source=scripts/ops/from-1.x.sh
+source scripts/ops/from-1.x.sh
 
-# ── Output helpers (matching install.sh) ────────────────────
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-CYAN='\033[0;36m'
-BOLD='\033[1m'
-NC='\033[0m'
-
-info()    { echo -e "${BLUE}[INFO]${NC} $*"; }
-success() { echo -e "${GREEN}  OK ${NC} $*"; }
-warn()    { echo -e "${YELLOW}[WARN]${NC} $*"; }
-error()   { echo -e "${RED}[ERR]${NC} $*" >&2; }
-step()    { echo ""; echo -e "${BOLD}${CYAN}─── $* ───${NC}"; echo ""; }
-
-SERVICE="backspace"
-CONTAINER="backspace"
 HEALTH_TIMEOUT=180
-RELEASES_API="https://api.github.com/repos/bernardokcosta/veyvox/releases/latest"
+RELEASES="https://api.github.com/repos/bernardokcosta/veyvox/releases/latest"
 
 MODE="update"
 ASSUME_YES=false
 DO_BACKUP=true
+# Set when this script starts itself again, after it got the newest files.
+AFTER_PULL=false
+# Tells ./backup.sh who calls it, see take_over_from_old_update.
+export VEYVOX_UPDATE=1
 
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --check)     MODE="check" ;;
-    --yes|-y)    ASSUME_YES=true ;;
-    --no-backup) DO_BACKUP=false ;;
+for argument in "$@"; do
+  case "$argument" in
+    --check)      MODE="check" ;;
+    --yes|-y)     ASSUME_YES=true ;;
+    --no-backup)  DO_BACKUP=false ;;
+    --after-pull) AFTER_PULL=true ;;
     --help|-h)
       sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
-      error "Unknown option: $1"
+      error "Unknown option: $argument"
       error "Run ./update.sh --help for usage."
       exit 1
       ;;
   esac
-  shift
 done
 
-# ── Reading .env ────────────────────────────────────────────
-# Same shape as install.sh's env_val: read a single value without sourcing the
-# file, so a stray shell metacharacter in a value cannot execute anything.
+# ── What is there ───────────────────────────────────────────
 
-env_val() {
-  if [[ -f .env ]]; then
-    grep "^${1}=" .env 2>/dev/null | head -1 | cut -d= -f2- || true
-  fi
-}
-
-# ── Phase 1: Preflight ──────────────────────────────────────
-
-step "Checking this install"
-
-if ! command -v docker >/dev/null 2>&1; then
-  error "docker is not installed, or is not on PATH."
-  exit 1
-fi
-
-DOCKER="docker"
-COMPOSE="docker compose"
-if ! docker info >/dev/null 2>&1; then
-  if sudo docker info >/dev/null 2>&1; then
-    DOCKER="sudo docker"
-    COMPOSE="sudo docker compose"
-    info "Using sudo for Docker commands."
-  else
-    error "Cannot connect to the Docker daemon."
-    error "Is Docker running? Try: sudo systemctl start docker"
-    exit 1
-  fi
-fi
-
-if ! $COMPOSE version >/dev/null 2>&1; then
-  error "'docker compose' is unavailable. This script needs Compose v2."
-  error "On older hosts, upgrade Docker or install the compose plugin."
-  exit 1
-fi
-
-if [[ ! -f .env ]]; then
-  error "No .env in $(pwd)."
-  error "Run this from your Veyvox install directory, or ./install.sh first."
-  exit 1
-fi
-
-if [[ ! -f docker-compose.yml ]]; then
-  error "No docker-compose.yml in $(pwd)."
-  exit 1
-fi
-
-# Membership is tested in bash rather than by piping into `grep -q`.
-# `grep -q` exits on its first match, which SIGPIPEs the upstream command, and
-# under `set -o pipefail` that turns a passing check into a failing one. It
-# reported "no backspace service" against a compose file whose first listed
-# service is backspace.
-contains_line() {
-  local haystack="$1" needle="$2"
-  [[ $'\n'"$haystack"$'\n' == *$'\n'"$needle"$'\n'* ]]
-}
-
-# COMPOSE_FILE lives in .env, and docker compose reads it from there, so proxy
-# and tunnel installs resolve both files with no -f flags here.
-compose_services="$($COMPOSE config --services 2>/dev/null || true)"
-if ! contains_line "$compose_services" "$SERVICE"; then
-  error "The compose project here defines no '$SERVICE' service."
-  error "Check COMPOSE_FILE in .env, and that you are in the right directory."
-  exit 1
-fi
-
-running_containers="$($DOCKER ps --format '{{.Names}}' 2>/dev/null || true)"
-if ! contains_line "$running_containers" "$CONTAINER"; then
-  error "The $CONTAINER container is not running."
-  error "Start it first with: $COMPOSE up -d $SERVICE"
-  exit 1
-fi
-
-success "Compose project and running container found"
-
-# ── Reading the running instance ────────────────────────────
-
-# Asks the app itself rather than inferring from a tag.
-running_version() {
-  $DOCKER exec "$CONTAINER" node -e '
-    const port = process.env.PORT || 3000;
-    fetch("http://localhost:" + port + "/api/instance/info")
-      .then((r) => r.json())
-      .then((j) => { process.stdout.write(String(j.version || "")); })
-      .catch(() => { process.exit(1); });
-  ' 2>/dev/null || true
-}
-
-CURRENT_VERSION="$(running_version)"
-if [[ -z "$CURRENT_VERSION" ]]; then
-  warn "Could not read the running version from the container."
-  warn "The update will proceed, but the post-update version check is skipped."
-fi
-
-# The image this container was created from. This exact ID is the rollback
-# target, and comparing it after the pull is how a no-op update is detected.
-ROLLBACK_IMAGE_ID="$($DOCKER inspect --format '{{.Image}}' "$CONTAINER" 2>/dev/null || true)"
-IMAGE_REF="$($DOCKER inspect --format '{{.Config.Image}}' "$CONTAINER" 2>/dev/null || true)"
-
-if [[ -z "$ROLLBACK_IMAGE_ID" || -z "$IMAGE_REF" ]]; then
-  error "Could not determine the image the $CONTAINER container is running."
-  error "Refusing to update without a rollback target."
-  exit 1
-fi
-
-# The reference compose will actually deploy, which is not necessarily the one
-# the running container was created from. An operator who repins
-# BACKSPACE_IMAGE_TAG in .env changes the former without touching the latter, so
-# rolling back against the running container's reference would restore the old
-# image under a name compose no longer looks at, and the failed version would
-# come straight back up.
-target_ref_raw="$($COMPOSE config --images "$SERVICE" 2>/dev/null || true)"
-TARGET_REF="${target_ref_raw%%$'\n'*}"
-if [[ -z "$TARGET_REF" ]]; then
-  TARGET_REF="$IMAGE_REF"
-  info "Could not resolve the target image from compose; using $TARGET_REF."
-fi
-
-# prebuilt | source | unknown. install.sh records this after its pull/build
-# decision resolves. Absent on installs that predate that, which map to unknown
-# and are handled by looking at the image reference instead.
-INSTALL_CHANNEL="$(env_val BACKSPACE_INSTALL_CHANNEL)"
-if [[ -z "$INSTALL_CHANNEL" ]]; then
-  if [[ "$IMAGE_REF" == *"/"*"/"* || "$IMAGE_REF" == ghcr.io/* || "$IMAGE_REF" == *.*/* ]]; then
-    INSTALL_CHANNEL="prebuilt"
-  else
-    INSTALL_CHANNEL="unknown"
-  fi
-  info "No BACKSPACE_INSTALL_CHANNEL in .env; inferred '$INSTALL_CHANNEL' from $IMAGE_REF."
-fi
-
-echo ""
-echo -e "  Running version   ${BOLD}${CURRENT_VERSION:-unknown}${NC}"
-echo -e "  Image             ${IMAGE_REF}"
-if [[ "$TARGET_REF" != "$IMAGE_REF" ]]; then
-  echo -e "  Target image      ${TARGET_REF}  ${YELLOW}(repinned in .env)${NC}"
-fi
-echo -e "  Install channel   ${INSTALL_CHANNEL}"
-
-# ── --check: report and exit, touching nothing ──────────────
-
-if [[ "$MODE" == "check" ]]; then
-  step "Checking for a newer release"
-
-  fetch_url() {
-    if command -v curl >/dev/null 2>&1; then
-      curl -fsSL --max-time 10 -H 'Accept: application/vnd.github+json' \
-        -H 'User-Agent: Backspace' "$1" 2>/dev/null || true
-    elif command -v wget >/dev/null 2>&1; then
-      wget -qO- --timeout=10 --header='Accept: application/vnd.github+json' \
-        --header='User-Agent: Backspace' "$1" 2>/dev/null || true
+require_installation() {
+  local file
+  for file in .env docker-compose.yml; do
+    if [[ ! -f "$file" ]]; then
+      error "There is no $file in $PWD."
+      error "Run this in the directory of your instance, or ./install.sh first."
+      return 1
     fi
-  }
+  done
 
-  if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
-    warn "Neither curl nor wget is available, so the latest release cannot be looked up."
-    warn "Run ./update.sh to pull whatever the registry currently serves."
-    exit 0
+  if ! is_from_1x && [[ "$(container_state "$CONTAINER")" != running ]]; then
+    error "The $CONTAINER container is not running."
+    error "Start it first: docker compose up -d"
+    return 1
+  fi
+}
+
+# COMPOSE_FILE is in .env, where Compose reads it, so this is right in every mode.
+require_service() {
+  local services problem
+  services="$("${COMPOSE[@]}" config --services 2>/dev/null || true)"
+  if contains_line "$services" "$SERVICE"; then
+    return 0
   fi
 
-  body="$(fetch_url "$RELEASES_API")"
-  # Extracted in stages rather than one pipeline, for the same pipefail reason
-  # as contains_line above: `head -1` exits early and SIGPIPEs `grep`.
-  tag_matches="$(printf '%s' "$body" | grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' || true)"
-  latest="${tag_matches%%$'\n'*}"   # first match only
-  latest="${latest%\"}"             # drop the closing quote
-  latest="${latest##*\"}"           # then everything before the opening one
+  error "Compose finds no '$SERVICE' service here."
+  problem="$("${COMPOSE[@]}" config --quiet 2>&1 || true)"
+  if [[ -n "$problem" ]]; then
+    printf '%s\n' "$problem" | sed 's/^/       /' >&2
+  fi
+  error "If you have Compose files of your own, call the server '$SERVICE' there too. It was"
+  error "'backspace' before. Also check COMPOSE_FILE in .env. Nothing was changed."
+  return 1
+}
+
+# Asks the program itself, not the name of its image.
+running_version() {
+  if is_old_server_running; then
+    "${DOCKER[@]}" exec "$OLD_CONTAINER" node -p \
+      'require("/app/package.json").version' 2>/dev/null || true
+  else
+    "${DOCKER[@]}" exec "$CONTAINER" veyvox version 2>/dev/null || true
+  fi
+}
+
+# prebuilt or source. install.sh writes it down once it knows.
+install_channel() {
+  local channel
+  channel="$(env_val VEYVOX_INSTALL_CHANNEL)"
+  printf '%s' "${channel:-$(env_val BACKSPACE_INSTALL_CHANNEL)}"
+}
+
+fetch_url() {
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL --max-time 10 -H 'User-Agent: Veyvox' "$1" 2>/dev/null || true
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO- --timeout=10 --header='User-Agent: Veyvox' "$1" 2>/dev/null || true
+  fi
+}
+
+check_for_release() {
+  local matches latest
+  step "Looking for a newer release"
+  matches="$(fetch_url "$RELEASES" | grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' || true)"
+  latest="${matches%%$'\n'*}"
+  latest="${latest%\"}"
+  latest="${latest##*\"}"
   latest="${latest#v}"
 
   if [[ -z "$latest" ]]; then
-    warn "Could not reach GitHub to look up the latest release."
-    warn "This says nothing about whether an update exists."
-    exit 0
-  fi
-
-  if [[ -z "$CURRENT_VERSION" ]]; then
-    info "Latest release is $latest. The running version could not be read, so no comparison was made."
+    warn "GitHub did not answer, so nobody knows whether there is an update."
+  elif [[ -z "$CURRENT_VERSION" ]]; then
+    info "The newest release is $latest. Which one runs here could not be found out."
   elif [[ "$latest" == "$CURRENT_VERSION" ]]; then
-    success "You are on the latest release ($CURRENT_VERSION)."
+    success "This is the newest release."
   else
-    echo ""
-    echo -e "  ${BOLD}Backspace Fork $latest is available.${NC} You are on $CURRENT_VERSION."
-    echo -e "  Release notes: https://github.com/bernardokcosta/veyvox/releases/tag/v${latest}"
-    echo ""
-    echo -e "  Update with: ${BOLD}./update.sh${NC}"
+    echo -e "  ${BOLD}Veyvox $latest is available.${NC} This is $CURRENT_VERSION."
+    echo "  What is new: https://github.com/bernardokcosta/veyvox/releases/tag/v${latest}"
+    echo -e "  To update:   ${BOLD}./update.sh${NC}"
   fi
   echo ""
   info "Nothing was changed."
-  exit 0
-fi
-
-# ── Confirmation ────────────────────────────────────────────
-
-if [[ "$ASSUME_YES" != true ]]; then
-  if [[ ! -t 0 ]]; then
-    error "Not running interactively and --yes was not given."
-    error "Re-run as: ./update.sh --yes"
-    exit 1
-  fi
-  echo ""
-  echo "This will snapshot the database, fetch the newest image, and restart"
-  echo "the $SERVICE service. Other containers are left alone. Clients reconnect"
-  echo "on their own."
-  read -rp "Continue? [y/N] " yn
-  [[ "${yn,,}" == "y" ]] || { echo "Aborted. Nothing was changed."; exit 0; }
-fi
-
-# ── Phase 2: Refresh the checkout, tolerantly ───────────────
-
-step "Refreshing the checkout"
-
-if [[ ! -d .git ]]; then
-  info "Not a git checkout, so there is nothing to pull."
-  info "That is normal for an rsync-deployed host. The image update below still applies."
-elif ! git rev-parse --git-dir >/dev/null 2>&1; then
-  warn "A .git directory exists but git cannot read it. Skipping the pull."
-elif ! git diff --quiet HEAD 2>/dev/null; then
-  warn "This checkout has uncommitted changes, so it will not be pulled."
-  warn "Your local edits are untouched. The image update below still applies."
-elif ! git remote get-url origin >/dev/null 2>&1; then
-  warn "No 'origin' remote configured. Skipping the pull."
-elif git pull --ff-only 2>&1 | sed 's/^/       /'; then
-  success "Checkout is up to date"
-else
-  warn "Could not fast-forward this checkout, most likely because it has diverged."
-  warn "Nothing was rewritten. Resolve it by hand later if you want the newest"
-  warn "compose files and scripts. The image update below still applies."
-fi
-
-# ── Phase 3: Back up ────────────────────────────────────────
-# The one step whose failure is fatal. Everything after it is only safe to
-# attempt because it happened.
-
-step "Backing up the database"
-
-if [[ "$DO_BACKUP" != true ]]; then
-  warn "--no-backup given, so no snapshot was taken."
-elif [[ ! -x ./backup.sh ]]; then
-  error "./backup.sh is missing or not executable, so no snapshot can be taken."
-  error "Re-run with --no-backup if you have a backup by other means."
-  exit 1
-elif ./backup.sh; then
-  success "Snapshot written to data/backups/"
-else
-  error "The backup failed, so the update was not attempted."
-  error "Nothing was changed."
-  exit 1
-fi
-
-# ── Phase 4: Fetch the new image ────────────────────────────
-
-step "Fetching the new image"
-
-case "$INSTALL_CHANNEL" in
-  source)
-    info "From-source install: rebuilding $SERVICE."
-    build_commit=""
-    if git rev-parse --short HEAD >/dev/null 2>&1; then
-      build_commit="$(git rev-parse --short HEAD)"
-    fi
-    # AGPL-3.0 § 13: bake the commit so /api/instance/info advertises the exact
-    # build, the same way deploy.sh and install.sh do.
-    if ! $COMPOSE build --build-arg BACKSPACE_COMMIT="$build_commit" "$SERVICE"; then
-      error "The build failed. Nothing was restarted, so your instance is untouched."
-      exit 1
-    fi
-    ;;
-  *)
-    info "Prebuilt-image install: pulling $TARGET_REF."
-    if ! $COMPOSE pull "$SERVICE"; then
-      error "The pull failed. Nothing was restarted, so your instance is untouched."
-      exit 1
-    fi
-    ;;
-esac
-
-NEW_IMAGE_ID="$($DOCKER image inspect --format '{{.Id}}' "$TARGET_REF" 2>/dev/null || true)"
-
-# ── Phase 5: Skip a no-op ───────────────────────────────────
-# Restarting a chat server for nothing drops everyone in a voice call.
-
-if [[ -n "$NEW_IMAGE_ID" && "$NEW_IMAGE_ID" == "$ROLLBACK_IMAGE_ID" ]]; then
-  echo ""
-  success "Already running the newest image. Nothing to restart."
-  info "Version ${CURRENT_VERSION:-unknown} is current for $TARGET_REF."
-  exit 0
-fi
-
-# ── Phase 6 and 7: Restart, then wait for healthy ───────────
-
-wait_for_healthy() {
-  local deadline=$(( SECONDS + HEALTH_TIMEOUT ))
-  local status=""
-  while (( SECONDS < deadline )); do
-    status="$($DOCKER inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$CONTAINER" 2>/dev/null || echo "gone")"
-    case "$status" in
-      healthy) return 0 ;;
-      none)
-        # No healthcheck defined on this service. Fall back to "running".
-        if [[ "$($DOCKER inspect --format '{{.State.Running}}' "$CONTAINER" 2>/dev/null || echo false)" == "true" ]]; then
-          return 0
-        fi
-        ;;
-    esac
-    sleep 3
-  done
-  return 1
 }
 
-roll_back() {
-  echo ""
-  warn "Rolling back to the image you were running before."
-  # Re-point the reference compose deploys at the previous image ID, then let
-  # compose recreate from it.
-  if ! $DOCKER tag "${ROLLBACK_IMAGE_ID#sha256:}" "$TARGET_REF"; then
-    error "Could not re-tag the previous image. Roll back by hand:"
-    error "  $DOCKER tag ${ROLLBACK_IMAGE_ID#sha256:} $TARGET_REF"
-    error "  $COMPOSE up -d $SERVICE"
-    return 1
-  fi
-  if ! $COMPOSE up -d "$SERVICE"; then
-    error "Could not restart the previous image. Check: $COMPOSE logs $SERVICE"
-    return 1
-  fi
-  if wait_for_healthy; then
-    success "Rolled back to version ${CURRENT_VERSION:-the previous build}"
-    echo ""
-    warn "The local tag $TARGET_REF now points at the image you were running,"
-    warn "not at what the registry serves under that name. Once the problem is"
-    warn "fixed, restore it with: $COMPOSE pull $SERVICE"
+confirm() {
+  local answer
+  if [[ "$ASSUME_YES" == true ]]; then
     return 0
   fi
-  error "The previous image did not come back healthy either."
-  error "Check: $COMPOSE logs $SERVICE"
-  error "Restore the database with: ./restore.sh"
-  return 1
+  if [[ ! -t 0 ]]; then
+    error "Nobody is here to ask. Run ./update.sh --yes"
+    return 1
+  fi
+
+  echo ""
+  if is_from_1x; then
+    echo "This moves the instance from Veyvox 1.x to a new server. People are disconnected"
+    echo "while the database is converted, usually for less than a minute. Accounts, messages,"
+    echo "files and sign-ins stay. The old database is kept as it is."
+  else
+    echo "This copies the database, gets the newest version and restarts the server. People"
+    echo "are disconnected for a few seconds."
+  fi
+  read -rp "Go on? [y/N] " answer || answer=""
+  if [[ "${answer,,}" != y ]]; then
+    echo "Nothing was changed."
+    exit 0
+  fi
 }
 
-step "Restarting $SERVICE"
+# ── Steps ───────────────────────────────────────────────────
 
-# The service is named explicitly and --remove-orphans is never passed, so
-# co-hosted containers in this project are not recreated or reaped.
-if ! $COMPOSE up -d "$SERVICE"; then
-  error "The restart failed."
-  roll_back || true
-  exit 1
-fi
+# Gets the newest scripts and Compose files, and goes on with the newest update.sh. Git
+# itself refuses to overwrite local changes, and then the image is updated anyway.
+refresh_files() {
+  local before options=(--yes --after-pull)
+  step "Getting the newest files"
+  before="$(git rev-parse HEAD 2>/dev/null || true)"
 
-info "Waiting up to ${HEALTH_TIMEOUT}s for $CONTAINER to report healthy..."
-if ! wait_for_healthy; then
-  error "$CONTAINER did not become healthy within ${HEALTH_TIMEOUT}s."
-  # Container state first. A container that exited produces no logs worth
-  # tailing, and "exited with code 1" is the answer in that case.
-  error "Container state: $($DOCKER inspect --format '{{.State.Status}} (exit code {{.State.ExitCode}})' "$CONTAINER" 2>/dev/null || echo unknown)"
-  # The health probe output says why the check failed, which the service logs
-  # often do not. During the rollback rehearsal the logs were empty and this was
-  # the only line that explained anything.
-  probe="$($DOCKER inspect --format '{{range .State.Health.Log}}{{.Output}}{{end}}' "$CONTAINER" 2>/dev/null || true)"
-  if [[ -n "${probe// /}" ]]; then
-    error "Last health probe output:"
-    printf '%s\n' "$probe" | sed 's/^/       /'
+  if [[ ! -e .git || -z "$before" ]]; then
+    info "This is no git checkout, so only the image is updated."
+    return 0
   fi
-  error "Recent logs:"
-  $COMPOSE logs --tail 40 "$SERVICE" 2>&1 | sed 's/^/       /' || true
-  roll_back || true
-  exit 1
+  if ! git pull --ff-only; then
+    warn "They could not be fetched, see above. Your files were not touched, and only the"
+    warn "image is updated. If changes of your own are in the way: git stash, git pull"
+    warn "--ff-only, git stash pop, and run this again."
+    return 0
+  fi
+  if [[ "$(git rev-parse HEAD)" == "$before" ]]; then
+    success "They are up to date"
+    return 0
+  fi
+
+  if [[ "$DO_BACKUP" == false ]]; then
+    options+=(--no-backup)
+  fi
+  exec ./update.sh "${options[@]}"
+}
+
+put_previous_image_back() {
+  local reference="$1" image="$2"
+  echo ""
+  warn "Going back to the image from before."
+  if ! "${DOCKER[@]}" tag "${image#sha256:}" "$reference" ||
+     ! "${COMPOSE[@]}" up -d --no-deps "$SERVICE"; then
+    error "That failed. By hand:"
+    error "  docker tag ${image#sha256:} $reference && docker compose up -d $SERVICE"
+    return 0
+  fi
+
+  if wait_until_healthy "$CONTAINER" "$HEALTH_TIMEOUT"; then
+    success "Version ${CURRENT_VERSION:-from before} runs again"
+    warn "$reference means the previous image on this machine now. The next ./update.sh"
+    warn "gets the newest one again."
+  else
+    error "It does not become healthy either. If the new version had changed the database"
+    error "already, the copy from before that is in data/backups/: ./restore.sh"
+  fi
+}
+
+update_server() {
+  local reference previous fetched running version
+  previous="$(container_field "$CONTAINER" '{{.Image}}')"
+  reference="$(image_reference)"
+  if [[ -z "$previous" || -z "$reference" ]]; then
+    error "It is not clear which image runs here, so there would be no way back."
+    return 1
+  fi
+
+  if [[ "$DO_BACKUP" == true ]]; then
+    step "Copying the database"
+    if ! ./backup.sh; then
+      error "That failed, so nothing was changed."
+      return 1
+    fi
+  fi
+
+  step "Getting the new image"
+  if ! fetch_image "$(install_channel)"; then
+    error "That failed. Nothing was restarted, and the instance is as it was."
+    return 1
+  fi
+  fetched="$("${DOCKER[@]}" image inspect --format '{{.Id}}' "$reference" 2>/dev/null || true)"
+  if [[ -z "$fetched" ]]; then
+    error "The new image cannot be found under $reference. Nothing was restarted."
+    return 1
+  fi
+  if [[ "$fetched" == "$previous" ]]; then
+    success "This is the newest image already. Nothing to restart."
+    return 0
+  fi
+
+  step "Restarting the server"
+  if ! "${COMPOSE[@]}" up -d --no-deps "$SERVICE" ||
+     ! wait_until_healthy "$CONTAINER" "$HEALTH_TIMEOUT"; then
+    error "The new version does not become healthy."
+    explain_failure "$CONTAINER"
+    put_previous_image_back "$reference" "$previous"
+    return 1
+  fi
+
+  # Healthy, but still the old program, would be a failed update.
+  running="$(container_field "$CONTAINER" '{{.Image}}')"
+  if [[ "$running" != "$fetched" ]]; then
+    error "The server is healthy, but it does not run the new image."
+    put_previous_image_back "$reference" "$previous"
+    return 1
+  fi
+
+  version="$(running_version)"
+  if [[ "$version" == "$CURRENT_VERSION" ]]; then
+    success "Updated to a newer build of version $version"
+  else
+    success "Updated from ${CURRENT_VERSION:-an unknown version} to $version"
+  fi
+  "${DOCKER[@]}" image prune -f >/dev/null 2>&1 || true
+}
+
+# ── The update ──────────────────────────────────────────────
+
+connect_to_docker
+require_installation
+CURRENT_VERSION="$(running_version)"
+info "Veyvox ${CURRENT_VERSION:-(unknown version)} is here"
+
+if [[ "$MODE" == check ]]; then
+  check_for_release
+  exit 0
 fi
 
-success "Container is healthy"
+if [[ "$AFTER_PULL" == false ]]; then
+  confirm
+  refresh_files
+fi
+require_service
 
-# ── Phase 8: Verify the new image is the one running ────────
-# A container that is healthy but still serving the old code is a failed update,
-# and this is the only check that catches it. The image tells, not the version:
-# a from-source build of newer commits, or a rebuilt image of the same release,
-# is a real update that reports the same version.
-
-step "Verifying the running version"
-
-NEW_VERSION="$(running_version)"
-RUNNING_IMAGE_ID="$($DOCKER inspect --format '{{.Image}}' "$CONTAINER" 2>/dev/null || true)"
-
-if [[ -n "$NEW_IMAGE_ID" && -n "$RUNNING_IMAGE_ID" && "$RUNNING_IMAGE_ID" != "$NEW_IMAGE_ID" ]]; then
-  error "The container came up healthy but does not run the new image."
-  roll_back || true
-  exit 1
-elif [[ -z "$CURRENT_VERSION" ]]; then
-  warn "The pre-update version was unreadable, so there is nothing to compare against."
-  success "Backspace is running version ${NEW_VERSION:-unknown}"
-elif [[ -z "$NEW_VERSION" ]]; then
-  error "The container is healthy but did not report a version."
-  roll_back || true
-  exit 1
-elif [[ "$NEW_VERSION" == "$CURRENT_VERSION" && -n "$NEW_IMAGE_ID" && "$RUNNING_IMAGE_ID" == "$NEW_IMAGE_ID" ]]; then
-  success "Updated to a newer build of version $NEW_VERSION"
-  $DOCKER image prune -f >/dev/null 2>&1 || true
-elif [[ "$NEW_VERSION" == "$CURRENT_VERSION" ]]; then
-  # The images could not be compared, so the version is all there is to go by.
-  error "The container came up healthy but still reports version $CURRENT_VERSION."
-  error "The new image did not take effect."
-  roll_back || true
-  exit 1
+if is_from_1x; then
+  move_from_1x "$(install_channel)" "$DO_BACKUP"
 else
-  success "Updated from $CURRENT_VERSION to $NEW_VERSION"
-  $DOCKER image prune -f >/dev/null 2>&1 || true
+  update_server
 fi
-
-echo ""
-echo -e "${BOLD}Done.${NC}"
-echo "  Snapshot:  data/backups/  (restore with ./restore.sh)"
-echo "  Logs:      $COMPOSE logs -f $SERVICE"
-echo ""

@@ -6,13 +6,13 @@ import {
   RIGHT_PANEL_MIN_WIDTH,
 } from '../utils/rightPanelResize';
 
-// `backspace-ui-settings` persisted through v0 with the width stored under
+// `veyvox-ui-settings` persisted through v0 with the width stored under
 // `memberListWidth` (space member list only). v1 renamed it to
 // `rightPanelWidth` when the group-DM roster and the friends activity list
 // joined the same resizable right column. The migration must carry the user's
 // saved width across, clamped, and never wedge the layout on corrupt data.
 
-describe('migrateUiSettings (persist schema for backspace-ui-settings)', () => {
+describe('migrateUiSettings (persist schema for veyvox-ui-settings)', () => {
   it('maps a v0 memberListWidth to rightPanelWidth and keeps every other field', () => {
     const out = migrateUiSettings(
       { memberListOpen: false, memberListWidth: 320, lastChannelPerSpace: { s1: 'c1' } },

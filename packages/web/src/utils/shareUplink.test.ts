@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Room } from 'livekit-client';
 import { NO_SAMPLE } from './connectionSample';
-import { createShareUplinkGuard, NO_LIMIT, stepShareLimit, type ShareLimit } from './shareUplink';
+import type { CallMedia } from '../voice/callMedia';
+import { setCallMedia } from '../voice/currentCall';
+import { createShareUplinkGuard, holdShareBack, NO_LIMIT, stepShareLimit, type ShareLimit } from './shareUplink';
 
-const { limit } = vi.hoisted(() => ({ limit: vi.fn<(room: unknown, bps: number | null) => Promise<boolean>>() }));
+const { limit } = vi.hoisted(() => ({ limit: vi.fn<(bps: number | null) => Promise<boolean>>() }));
 vi.mock('./screenShare', () => ({ limitScreenShareBitrate: limit }));
 
 function read(state: ShareLimit, uploadKbps: number | null, videoKbps: number | null, times = 1): ShareLimit {
@@ -61,27 +62,46 @@ describe('stepShareLimit', () => {
 });
 
 describe('createShareUplinkGuard', () => {
-  const room = {} as Room;
   const full = { ...NO_SAMPLE, uploadKbps: 1000, videoKbps: 950 };
   const settle = () => new Promise((resolve) => { setTimeout(resolve); });
   beforeEach(() => { limit.mockReset().mockResolvedValue(true); });
 
   it('limits the share, and frees it when the game is over', async () => {
     const guard = createShareUplinkGuard();
-    for (let i = 0; i < 3; i += 1) guard.update(room, full);
+    for (let i = 0; i < 3; i += 1) guard.update(full);
     await settle();
-    expect(limit.mock.calls).toEqual([[room, 600_000]]);
-    guard.stop(room);
-    expect(limit).toHaveBeenLastCalledWith(room, null);
+    expect(limit.mock.calls).toEqual([[600_000]]);
+    guard.stop();
+    expect(limit).toHaveBeenLastCalledWith(null);
   });
 
   it('asks again when the encoder did not take the limit', async () => {
     limit.mockResolvedValueOnce(false);
     const guard = createShareUplinkGuard();
-    for (let i = 0; i < 3; i += 1) guard.update(room, full);
+    for (let i = 0; i < 3; i += 1) guard.update(full);
     await settle();
-    guard.update(room, full);
+    guard.update(full);
     await settle();
-    expect(limit.mock.calls).toEqual([[room, 600_000], [room, 600_000]]);
+    expect(limit.mock.calls).toEqual([[600_000], [600_000]]);
+  });
+});
+
+describe('holdShareBack', () => {
+  it('reads the call every second until it ends', async () => {
+    vi.useFakeTimers();
+    limit.mockReset().mockResolvedValue(true);
+    const connectionStats = vi.fn(async () => []);
+    setCallMedia({ connectionStats } as unknown as CallMedia);
+
+    const free = holdShareBack();
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(connectionStats).toHaveBeenCalledTimes(3);
+
+    free();
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(connectionStats).toHaveBeenCalledTimes(3);
+    expect(limit).toHaveBeenLastCalledWith(null);
+    setCallMedia(null);
+    vi.useRealTimers();
   });
 });

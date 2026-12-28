@@ -2,10 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
-const room = {};
-vi.mock('../../hooks/useLiveKit', () => ({ getActiveRoom: vi.fn(() => room) }));
 vi.mock('../../hooks/useBackLayer', () => ({ useBackLayer: vi.fn() }));
-vi.mock('../../utils/voice', () => ({ broadcastVoiceStatus: vi.fn() }));
 vi.mock('./StreamQualityControls', () => ({ StreamQualityControls: () => <div data-testid="quality" /> }));
 vi.mock('../../utils/screenShare', () => ({
   stageScreenCapture: vi.fn(), publishScreenShare: vi.fn(), isScreenCaptureSupported: vi.fn(() => true),
@@ -15,10 +12,13 @@ vi.mock('../../utils/screenShare', () => ({
 import { ScreenShareSheet } from './ScreenShareSheet';
 import { useBackLayer } from '../../hooks/useBackLayer';
 import { isScreenCaptureSupported, publishScreenShare, stageScreenCapture } from '../../utils/screenShare';
-import { broadcastVoiceStatus } from '../../utils/voice';
 import { useScreenShareSetupStore } from '../../stores/screenShareSetupStore';
 import { useVoiceStore } from '../../stores/voiceStore';
+import type { CallMedia } from '../../voice/callMedia';
+import { setCallMedia } from '../../voice/currentCall';
 import i18n, { initI18n } from '../../i18n';
+
+const media = {} as CallMedia;
 
 const stop = vi.fn();
 const stream = { getTracks: () => [{ stop }] } as unknown as MediaStream;
@@ -28,6 +28,7 @@ const start = async () => { await act(async () => { fireEvent.click(screen.getBy
 beforeEach(async () => {
   await initI18n();
   vi.clearAllMocks();
+  setCallMedia(media);
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.mocked(isScreenCaptureSupported).mockReturnValue(true);
   vi.mocked(stageScreenCapture).mockResolvedValue(stream as never);
@@ -40,8 +41,7 @@ afterEach(cleanup);
 
 it('goes live with one tap, right after the system question', async () => {
   await start();
-  expect(publishScreenShare).toHaveBeenCalledWith(room, stream);
-  expect(broadcastVoiceStatus).toHaveBeenCalledTimes(1);
+  expect(publishScreenShare).toHaveBeenCalledWith(media, stream);
   expect(isOpen()).toBe(false);
 });
 

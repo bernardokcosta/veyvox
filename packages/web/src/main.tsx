@@ -1,4 +1,3 @@
-import './platform/retireFederationStorage';
 import './platform/legacyEngine';
 import { getElectronAPI } from './platform/platform';
 import './diagnosticsBootstrap';

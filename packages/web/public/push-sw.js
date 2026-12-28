@@ -1,5 +1,5 @@
 /*
- * Veyvox notification worker (docs/systems/push.md, "The worker").
+ * Veyvox notification worker (docs/systems/push.md, "Service worker").
  *
  * Shows what the server pushes, and routes a click on a notification to the
  * app. It is registered under a scope no page lives in, so it controls nothing

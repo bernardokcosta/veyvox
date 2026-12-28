@@ -25,7 +25,7 @@ function installHost(sandboxed: boolean) {
     openAtLogin: false,
     startMinimized: true,
   });
-  Object.defineProperty(window, 'backspace', {
+  Object.defineProperty(window, 'veyvox', {
     configurable: true,
     writable: true,
     value: {
@@ -43,7 +43,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'backspace');
+  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'veyvox');
 });
 
 describe('DesktopPanel auto-launch capability', () => {

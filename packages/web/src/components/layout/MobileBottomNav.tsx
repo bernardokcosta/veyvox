@@ -20,7 +20,6 @@ export function MobileBottomNav() {
   const dmChannels = useSpaceStore((s) => s.dmChannels);
   const requests = useSocialStore((s) => s.requests);
   const updateBadge = useInstanceUpdateBadge();
-  // The Backspace row lives on the You screen, so its dot surfaces here.
 
   // Hide when any screen is pushed (chat, settings, friends, etc.)
   if (mobileStack.length > 0) return null;

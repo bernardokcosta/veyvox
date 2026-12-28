@@ -27,8 +27,6 @@ function participant(userId: string, username: string, isLocal: boolean) {
     videoTrack: null,
     screenTrack: null,
     screenAudioTrack: null,
-    lkVideoTrack: null,
-    lkScreenTrack: null,
     cachedUser: null,
   } as any;
 }
@@ -44,7 +42,7 @@ beforeEach(() => {
   } as any);
   useVoiceStore.setState({
     currentVoiceChannelId: 'voice-1',
-    isLiveKitConnected: true,
+    isCallConnected: true,
     voiceConnectionStatus: 'connected',
     participants: [participant('1', 'ada', true), participant('2', 'bob', false)],
     voiceUsers: new Map([['voice-1', ['1', '2']]]),
@@ -130,7 +128,7 @@ describe('VoiceChannel game indicator', () => {
 });
 
 describe('VoiceChannel occupancy timer', () => {
-  it('moves a member on the roster before the previous LiveKit room drops their participant', () => {
+  it('moves a member on the roster before the previous call drops their participant', () => {
     const { container } = render(<>
       <VoiceChannel channelId="voice-1" channelName="Source" onClick={() => {}} />
       <VoiceChannel channelId="voice-2" channelName="Destination" onClick={() => {}} />
@@ -305,7 +303,7 @@ describe('VoiceChannel local mute of a bot seat', () => {
     });
     useVoiceStore.setState({
       currentVoiceChannelId: null,
-      isLiveKitConnected: false,
+      isCallConnected: false,
       participants: [],
       voiceUsers: new Map([['voice-1', ['2']], ['voice-2', ['2']]]),
     });
@@ -330,7 +328,7 @@ describe('VoiceChannel bot rows', () => {
     useSpaceStore.setState({ members, channelToSpaceMap: new Map([['voice-1', 'space-1']]) });
     useVoiceStore.setState({
       currentVoiceChannelId: null,
-      isLiveKitConnected: false,
+      isCallConnected: false,
       participants: [],
       voiceUsers: new Map([['voice-1', ['1', '2']]]),
     });

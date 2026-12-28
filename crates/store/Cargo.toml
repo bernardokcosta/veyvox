@@ -1,0 +1,22 @@
+[package]
+name = "veyvox-store"
+description = "The database of Veyvox: schema, one writer, many readers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rusqlite.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+veyvox-domain = { workspace = true, features = ["sqlite"] }
+
+[dev-dependencies]
+rstest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

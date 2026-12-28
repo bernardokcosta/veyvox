@@ -32,7 +32,7 @@ type RoleLock = 'managed' | 'rank' | 'bits';
 /**
  * A staged change to one role's permissions: the bits, and the stored value
  * they were made from. The save names that value's version (permissions.md,
- * "Concurrent edits"), so a change someone else saved meanwhile is refused
+ * "Two editors at once"), so a change someone else saved meanwhile is refused
  * rather than overwritten.
  */
 interface PermissionDraft {

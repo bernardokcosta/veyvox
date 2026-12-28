@@ -1,5 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Track, type Room } from 'livekit-client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CameraStreamingLimits, InstanceStreamingLimits } from '@veyvox/shared';
 
 vi.mock('../audio/AudioManager', () => ({
@@ -10,20 +9,14 @@ vi.mock('../audio/AudioManager', () => ({
     }),
   },
 }));
-vi.mock('./screenShare', () => ({
-  applyOverdrive: vi.fn(async () => true),
-}));
 
+import { useSettingsStore } from '../stores/settingsStore';
+import { useVoiceStore } from '../stores/voiceStore';
+import { FakeCall, fakeStream, fakeTrack } from '../voice/testing';
 import {
-  buildCameraOptions,
-  effectiveCameraConfig,
-  publishCamera,
-  requestCameraQuality,
-  resolveCameraCodec,
-  resolveCameraLimits,
+  buildCameraOptions, effectiveCameraConfig, publishCamera, requestCameraQuality, resolveCameraLimits, switchCamera,
   type CameraBuildResult,
 } from './camera';
-import { applyOverdrive } from './screenShare';
 
 function limitsWith(camera: Partial<CameraStreamingLimits>): InstanceStreamingLimits {
   return {
@@ -102,9 +95,7 @@ describe('buildCameraOptions', () => {
       { height: 1080, fps: 60, customBitrateKbps: null },
     );
     expect(options.capture).toEqual({ width: 1920, height: 1080, frameRate: 60 });
-    expect(options.publish.videoEncoding).toEqual({ maxBitrate: 2_500_000, maxFramerate: 60 });
-    expect(options.overdrive.maxBitrate).toBe(2_500_000);
-    expect(options.publish.videoCodec).toBe('h264');
+    expect(options.quality).toEqual({ maxBitrate: 2_500_000, maxFramerate: 60 });
   });
 
   it('uses a custom bitrate when the host allows it', () => {
@@ -112,74 +103,103 @@ describe('buildCameraOptions', () => {
       limitsWith({}),
       { height: 720, fps: 30, customBitrateKbps: 1200 },
     );
-    expect(options.publish.videoEncoding.maxBitrate).toBe(1_200_000);
+    expect(options.quality.maxBitrate).toBe(1_200_000);
   });
 });
 
-describe('requestCameraQuality', () => {
-  it('applies capture constraints and sender parameters to the live camera', async () => {
-    vi.useFakeTimers();
-    const applyConstraints = vi.fn().mockResolvedValue(undefined);
-    const room = {
-      localParticipant: {
-        getTrackPublications: () => [{
-          source: Track.Source.Camera,
-          track: { mediaStreamTrack: { applyConstraints } },
-        }],
-      },
-    } as unknown as Room;
+describe('the camera in a call', () => {
+  const HD = { width: 1280, height: 720 };
+  const getUserMedia = vi.fn<(constraints: MediaStreamConstraints) => Promise<MediaStream>>();
+  let call: FakeCall;
 
-    await requestCameraQuality(room);
+  function use(userAgent: string, extra = {}): void {
+    vi.stubGlobal('navigator', { userAgent, mediaDevices: { getUserMedia, enumerateDevices: async () => [] }, ...extra });
+  }
 
-    expect(applyConstraints).toHaveBeenCalledWith({
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-      frameRate: { ideal: 30 },
-    });
-    expect(applyOverdrive).toHaveBeenCalledWith(
-      room,
-      Track.Source.Camera,
-      expect.objectContaining({ maxBitrate: 2_000_000, maxFramerate: 30 }),
-    );
-    vi.clearAllTimers();
-    vi.useRealTimers();
-  });
-});
-
-describe('the codec and the publication of a phone camera', () => {
-  afterEach(() => vi.unstubAllGlobals());
-  const sender = (...mimeTypes: string[]) => vi.stubGlobal('RTCRtpSender', {
-    getCapabilities: () => ({ codecs: mimeTypes.map((mimeType) => ({ mimeType })) }),
-  });
-
-  it.each([
-    ['Mozilla/5.0 (Windows NT 10.0)', ['video/VP8', 'video/H264'], 'h264'],
-    ['Mozilla/5.0 (Windows NT 10.0)', ['video/VP8'], 'vp8'],
-    ['Mozilla/5.0 (Linux; Android 17)', ['video/VP8', 'video/H264'], 'vp8'],
-  ])('%s with %j sends %s', (userAgent, codecs, expected) => {
-    vi.stubGlobal('navigator', { userAgent });
-    sender(...codecs);
-    expect(resolveCameraCodec()).toBe(expected);
-  });
-
-  it('drops the old publication first, and settles for less when the camera does not open', async () => {
-    vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (Linux; Android 17)', platform: 'Linux', maxTouchPoints: 5,
-      mediaDevices: { enumerateDevices: async () => [] },
-    });
+  beforeEach(async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const order: string[] = [];
-    const setCameraEnabled = vi.fn<(...args: unknown[]) => Promise<void>>(async () => { order.push('open'); });
-    setCameraEnabled.mockRejectedValueOnce(Object.assign(new Error('busy'), { name: 'NotReadableError' }));
-    await publishCamera({
-      localParticipant: {
-        getTrackPublication: () => ({ track: {} }),
-        unpublishTrack: async () => { order.push('unpublish'); },
-        setCameraEnabled,
-      },
-    } as unknown as Room);
-    expect(order).toEqual(['unpublish', 'open']);
-    expect(setCameraEnabled.mock.calls[0]).toMatchObject([true, { facingMode: 'user' }, { videoCodec: 'vp8' }]);
-    expect(setCameraEnabled.mock.calls[1]).toMatchObject([true, { resolution: { width: 640, height: 480 } }, {}]);
+    getUserMedia.mockReset().mockImplementation(async () => fakeStream(fakeTrack('video', HD)));
+    use('Mozilla/5.0 (Windows NT 10.0)');
+    useSettingsStore.setState({ streamingLimits: limitsWith({}) });
+    useVoiceStore.setState({ cameraConfig: { height: 720, fps: 30, customBitrateKbps: null }, cameraDeviceId: null });
+    call = new FakeCall();
+    call.ready();
+    await vi.waitFor(() => expect(call.media.state).toBe('connected'));
+  });
+
+  afterEach(() => {
+    call.media.close();
+    vi.unstubAllGlobals();
+  });
+
+  it('goes out in three sizes, the full one at the chosen quality', async () => {
+    await publishCamera(call.media);
+
+    expect(getUserMedia.mock.calls[0]![0]).toMatchObject({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
+    expect(call.asked('publish')).toMatchObject([{ source: 'camera', sizes: [320, 640, 1280] }]);
+    expect(call.send.producers[0]!.rtpSender.parameters.encodings.at(-1)).toMatchObject({ maxBitrate: 2_000_000, maxFramerate: 30 });
+  });
+
+  it('settles for less on a phone whose camera does not open as asked', async () => {
+    use('Mozilla/5.0 (Linux; Android 17)', { platform: 'Linux', maxTouchPoints: 5 });
+    getUserMedia.mockRejectedValueOnce(Object.assign(new Error('busy'), { name: 'NotReadableError' }));
+    await publishCamera(call.media);
+
+    expect(getUserMedia.mock.calls.map(([{ video }]) => video)).toMatchObject([
+      { facingMode: 'user', width: { ideal: 1280 } }, { width: { ideal: 640 } },
+    ]);
+  });
+
+  it('closes the camera again when the server refuses the picture', async () => {
+    const track = fakeTrack('video', HD);
+    getUserMedia.mockResolvedValue(fakeStream(track));
+    call.reply = () => ({ error: 'not allowed' });
+
+    await expect(publishCamera(call.media)).rejects.toThrow();
+    expect(track.readyState).toBe('ended');
+  });
+
+  it('takes a new quality without going out again, and asks the camera only for what is new', async () => {
+    const track = await publishCamera(call.media);
+    const applyConstraints = vi.spyOn(track, 'applyConstraints');
+    await requestCameraQuality(call.media);
+    expect(applyConstraints).not.toHaveBeenCalled();
+
+    useVoiceStore.setState({ cameraConfig: { height: 540, fps: 30, customBitrateKbps: 800 } });
+    await requestCameraQuality(call.media);
+    expect(applyConstraints).toHaveBeenCalledExactlyOnceWith({
+      width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30 },
+    });
+    expect(call.send.producers[0]!.rtpSender.parameters.encodings.at(-1)).toMatchObject({ maxBitrate: 800_000 });
+    expect(call.asked('publish')).toHaveLength(1);
+  });
+
+  it('moves to another device without the others losing the picture', async () => {
+    const before = await publishCamera(call.media);
+    const after = await switchCamera(call.media);
+
+    expect(call.asked('publish')).toHaveLength(1);
+    expect(call.send.producers[0]!.track).toBe(after);
+    expect([before.readyState, after.readyState]).toEqual(['ended', 'live']);
+  });
+
+  it('closes the open device first when two do not go together', async () => {
+    const before = await publishCamera(call.media);
+    getUserMedia.mockImplementationOnce(async () => {
+      expect(before.readyState).toBe('live');
+      throw new DOMException('busy', 'NotReadableError');
+    });
+    expect((await switchCamera(call.media)).readyState).toBe('live');
+    expect(before.readyState).toBe('ended');
+  });
+
+  it('stays off when it was turned off while the other device opened', async () => {
+    await publishCamera(call.media);
+    getUserMedia.mockImplementationOnce(async () => {
+      await call.media.unpublish('camera');
+      return fakeStream(fakeTrack('video', HD));
+    });
+    expect((await switchCamera(call.media)).readyState).toBe('ended');
+    expect(call.media.sending('camera')).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import type { Role } from '@veyvox/shared';
 import { canManageRoleAt, type HierarchyStanding } from '@veyvox/shared/src/permissions';
 
 // The order of a space's roles is its role hierarchy (docs/systems/permissions.md,
-// "Role hierarchy", "Setting the order"). These are the pure rules the Roles
+// "Rank"). These are the pure rules the Roles
 // list in Space Settings reorders by; the server applies the same comparison
 // (`canManageRoleAt`) to `PATCH /api/spaces/:id/roles/:roleId` moves and
 // renumbers the roles the same way (`moveRoleToPosition`).

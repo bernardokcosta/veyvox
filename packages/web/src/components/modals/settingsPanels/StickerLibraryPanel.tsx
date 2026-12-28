@@ -7,7 +7,7 @@ import {
   stickerPreviewUrl,
   stickerUrl,
   type FavoriteSticker,
-  type StickerPackDetail,
+  type LibraryPack,
 } from '@veyvox/shared/src/stickers';
 import { api } from '../../../api/client';
 import { useAuthStore } from '../../../stores/authStore';
@@ -47,14 +47,14 @@ export function StickerLibraryPanel() {
   const maxStickerMb = useSettingsStore((state) => state.instanceSettings?.maxStickerSizeMb ?? 5);
   const fileRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<{
-    privatePacks: StickerPackDetail[];
+    privatePacks: LibraryPack[];
     spaces: Array<{ spaceId: string; name: string }>;
     favorites: FavoriteSticker[];
   } | null>(null);
   const [activePackId, setActivePackId] = useState('');
   const [newPackName, setNewPackName] = useState('');
   const [pending, setPending] = useState<PendingImage | null>(null);
-  const [packToDelete, setPackToDelete] = useState<StickerPackDetail | null>(null);
+  const [packToDelete, setPackToDelete] = useState<LibraryPack | null>(null);
   const [renamingPack, setRenamingPack] = useState(false);
   const [packNameDraft, setPackNameDraft] = useState('');
   const [renamingItem, setRenamingItem] = useState<{ id: string; name: string } | null>(null);

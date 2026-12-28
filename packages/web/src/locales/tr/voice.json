@@ -474,12 +474,8 @@
       "auto": "Otomatik kalite",
       "recommended": "Önerilen codec: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Kodlayıcıyı Chromium seçer; donanım hızlandırma cihaza ve sürücüye bağlıdır. Bir izleyici H265 alamazsa yayın herkes için H264'e geçer.",
-    "h265Unavailable": "H265 bu cihazda WebRTC yayını için kullanılamıyor.",
-    "h265LocalFallback": "H265 tercihin korunuyor ama bu cihaz WebRTC için sunmuyor. Bu yayın H264 kullanıyor.",
     "bitrate": "Bit hızı",
     "custom": "Özel",
     "auto": "Otomatik",
@@ -503,7 +499,6 @@
       "includedLinux": "Linux sesli sohbet dahil tüm sesi paylaşır: izleyiciler kendi seslerini duyar. PulseAudio veya pipewire-pulse ile PipeWire gerektirir.",
       "unavailableMac": "Sistem sesi macOS 13 veya sonrasını gerektirir."
     },
-    "systemAudioStartFailed": "Yayın sistem sesiyle başlatılamadı. Bu platform desteklemiyorsa Sistem sesini paylaş seçeneğini kapat.",
     "systemAudioAddFailed": "Sistem sesi yayına eklenemedi.",
     "systemAudioAdding": "Sistem sesi ekleniyor…",
     "systemAudioLiveUnavailable": "Sistem sesi yalnızca bir yayın başlarken eklenebilir. Dahil etmek için yayını yeniden başlat.",

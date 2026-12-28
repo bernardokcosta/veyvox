@@ -1,6 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
+import { OLD_UPDATER_CACHE } from './legacyNames';
 
 /**
  * Reclaims the electron-updater download cache on builds that can never install
@@ -21,9 +22,9 @@ import os from 'os';
  * inside the packaged app.
  *
  * The name is read rather than reconstructed on purpose. electron-builder
- * derives it from the package name (`@backspace/desktop` becomes
- * `@backspacedesktop-updater`), and a reimplementation of that rule would be a
- * guess about which directory to delete. Reading the file electron-updater
+ * derives it from the package name (`veyvox` becomes `veyvox-updater`), and a
+ * reimplementation of that rule would be a guess about which directory to
+ * delete. Reading the file electron-updater
  * itself reads means we either know the answer or do nothing.
  *
  * A hand-rolled reader rather than a YAML dependency: this is one flat scalar
@@ -109,16 +110,33 @@ export function resolveUpdaterCacheDir(
 }
 
 /**
- * Deletes the updater cache if it exists. Returns the number of bytes freed,
- * which is what makes the log line worth reading.
- *
- * Every failure is swallowed. Reclaiming disk is a courtesy, and no part of the
- * app should fail to start because a cache directory was busy.
+ * Deletes this build's updater cache if it exists. Returns the number of bytes
+ * freed, which is what makes the log line worth reading.
  */
 export function purgeUpdaterCache(resourcesPath: string, cacheDirOverride?: string): number {
   const dir = resolveUpdaterCacheDir(resourcesPath, cacheDirOverride);
   if (dir === null) return 0;
 
+  const freed = removeCache(dir);
+  if (freed > 0) {
+    console.log(
+      `[update] reclaimed ${(freed / 1_048_576).toFixed(0)} MB from the updater ` +
+      'cache, which this build cannot install from',
+    );
+  }
+  return freed;
+}
+
+/** Deletes the downloads of versions from before the cache had its present name. */
+export function purgeOldUpdaterCache(cacheDirOverride?: string): number {
+  return removeCache(path.join(cacheDirOverride ?? getAppCacheDir(), OLD_UPDATER_CACHE));
+}
+
+/**
+ * Every failure is swallowed. Reclaiming disk is a courtesy, and no part of the
+ * app should fail to start because a cache directory was busy.
+ */
+function removeCache(dir: string): number {
   let freed = 0;
   try {
     const stat = fs.statSync(dir);
@@ -127,13 +145,6 @@ export function purgeUpdaterCache(resourcesPath: string, cacheDirOverride?: stri
     fs.rmSync(dir, { recursive: true, force: true });
   } catch {
     return 0;
-  }
-
-  if (freed > 0) {
-    console.log(
-      `[update] reclaimed ${(freed / 1_048_576).toFixed(0)} MB from the updater ` +
-      'cache, which this build cannot install from',
-    );
   }
   return freed;
 }

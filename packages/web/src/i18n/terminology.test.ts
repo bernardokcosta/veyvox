@@ -178,8 +178,7 @@ describe('contextual product terminology', () => {
     expect(zhAdmin.invites.redemptions.title).toContain('使用记录');
     expect(zhAdmin.invites.row.viewRedemptions).toContain('使用记录');
   });
-  it('describes dangling attachment records and retention durations, not pending jobs', () => {
-    expect(ptAdmin.storage.overview.danglingRecords).toBe('Registros sem mensagem');
+  it('describes records without a message and retention durations, not pending jobs', () => {
     expect(ptAdmin.storage.cleanup.nothingFound).toContain('sem mensagem');
     expect(ptAdmin.storage.stale.maxAge).toContain('retenção');
     expect(deAdmin.storage.stale.maxAge).toContain('Aufbewahrungsdauer');

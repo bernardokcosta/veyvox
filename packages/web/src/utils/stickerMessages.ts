@@ -3,8 +3,8 @@ import i18n from '../i18n';
 
 /**
  * Whether a message's content is a sticker: the whole content is one
- * `sticker:<asset URL>` token (see docs/systems/uploads.md, "Personal
- * stickers"). The timeline row draws the image; every other surface that
+ * `sticker:<asset URL>` token (see docs/systems/uploads.md, "Stickers").
+ * The timeline row draws the image; every other surface that
  * shows a message as text reads `messageTextForPreview`, so none of them
  * shows the token itself.
  */

@@ -72,15 +72,15 @@ function resetUserStores(): void {
 }
 
 function readSessionToken(): string | null {
-  try { return localStorage.getItem('backspace_token'); } catch { return null; }
+  try { return localStorage.getItem('veyvox_token'); } catch { return null; }
 }
 
-/** Persist the JWT, not a cleartext password (web-security.md §6). */
+/** Persist the JWT, not a cleartext password (docs/systems/auth.md). */
 function persistSessionToken(jwtToken: string): string {
   const codes: number[] = [];
   for (let i = 0; i < jwtToken.length; i++) codes.push(jwtToken.charCodeAt(i) & 0xffff);
   const sessionJwt = String.fromCharCode(...codes);
-  localStorage.setItem('backspace_token', sessionJwt);
+  localStorage.setItem('veyvox_token', sessionJwt);
   return sessionJwt;
 }
 
@@ -135,7 +135,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // First: the server is told with the token this clears.
     void disableWebPush();
     sessionGeneration++;
-    try { localStorage.removeItem('backspace_token'); } catch { /* In-memory logout still applies. */ }
+    try { localStorage.removeItem('veyvox_token'); } catch { /* In-memory logout still applies. */ }
     resetUserStores();
     set({ token: null, user: null, sessionRevision: sessionGeneration, isLoading: false, error: null, userLoadError: null });
   },

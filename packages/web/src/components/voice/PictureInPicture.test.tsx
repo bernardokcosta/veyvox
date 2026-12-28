@@ -7,7 +7,7 @@ import { useChatStore } from '../../stores/chatStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import type { DmChannel } from '@veyvox/shared';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import { fakeTrack, testParticipant } from '../../voice/testing';
 import { NOTHING_HIDDEN } from '../../utils/ownView';
 
 // AudioManager loads an AudioWorklet module that jsdom cannot evaluate.
@@ -24,23 +24,7 @@ function renderPip() {
 }
 
 function remoteCameraParticipant() {
-  return {
-    identity: '2:bob',
-    userId: '2',
-    username: 'bob',
-    isMuted: false,
-    isDeafened: false,
-    isCameraOn: true,
-    isScreenSharing: false,
-    isLocal: false,
-    audioTrack: null,
-    videoTrack: {} as unknown as MediaStreamTrack,
-    screenTrack: null,
-    screenAudioTrack: null,
-    lkVideoTrack: null,
-    lkScreenTrack: null,
-    cachedUser: null,
-  };
+  return testParticipant('bob', { isCameraOn: true, videoTrack: fakeTrack('video') });
 }
 
 beforeEach(() => {
@@ -50,7 +34,7 @@ beforeEach(() => {
   useVoiceStore.setState({
     currentVoiceChannelId: 'voice-1',
     activeDmCall: null,
-    participants: [remoteCameraParticipant() as never],
+    participants: [remoteCameraParticipant()],
     focusedParticipantId: null,
     watchingStreams: new Set(),
     speakingParticipantIds: new Set(),
@@ -114,35 +98,14 @@ describe('PictureInPicture and the floating window setting', () => {
 
     // Audio-only remote participant: still no video to show.
     useVoiceStore.setState({
-      participants: [{
-        identity: '2:bob',
-        userId: '2',
-        username: 'bob',
-        isMuted: false,
-        isDeafened: false,
-        isCameraOn: false,
-        isScreenSharing: false,
-        isLocal: false,
-        audioTrack: {} as unknown as MediaStreamTrack,
-        videoTrack: null,
-        screenTrack: null,
-        screenAudioTrack: null,
-        lkVideoTrack: null,
-        lkScreenTrack: null,
-        cachedUser: null,
-      } as never],
+      participants: [testParticipant('bob', { audioTrack: fakeTrack() })],
     });
     expect(renderPip().container).toBeEmptyDOMElement();
   });
 });
 
 describe('PictureInPicture and the own view setting', () => {
-  const me = {
-    identity: 'ada', userId: 'ada', username: 'ada',
-    isMuted: false, isDeafened: false, isCameraOn: true, isScreenSharing: false,
-    isLocal: true, audioTrack: null, videoTrack: { readyState: 'live' }, screenTrack: null,
-    screenAudioTrack: null, lkVideoTrack: null, lkScreenTrack: null, cachedUser: null,
-  } as unknown as ParticipantInfo;
+  const me = testParticipant('ada', { isLocal: true, isCameraOn: true, videoTrack: fakeTrack('video') });
 
   it('falls back to the own camera only while it is not hidden', () => {
     useVoiceStore.setState({ participants: [me] });
@@ -155,7 +118,7 @@ describe('PictureInPicture and the own view setting', () => {
   });
 
   it('never shows a phone its own screen, which holds this window', () => {
-    const sharing = { ...me, isCameraOn: false, videoTrack: null, screenTrack: { readyState: 'live' } } as unknown as ParticipantInfo;
+    const sharing = { ...me, isCameraOn: false, videoTrack: null, screenTrack: fakeTrack('video') };
     useVoiceStore.setState({ participants: [sharing], watchingStreams: new Set(['ada']) });
     expect(renderPip().container.querySelector('video')).not.toBeNull();
     cleanup();

@@ -480,12 +480,8 @@
       "auto": "Automatická kvalita",
       "recommended": "Doporučený kodek: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium vybírá kodér; hardwarová akcelerace záleží na zařízení a ovladači. Nevidí-li divák H265, tok se pro všechny přepne na H264.",
-    "h265Unavailable": "H265 není pro publikování WebRTC na tomto zařízení.",
-    "h265LocalFallback": "Tvá volba H265 je držena, ale toto zařízení je pro WebRTC nenabízí. Tento tok používá H264.",
     "bitrate": "Bitrate",
     "custom": "Vlastní",
     "auto": "Auto",
@@ -509,7 +505,6 @@
       "includedLinux": "Linux sdílí všechen zvuk, včetně hlasového chatu: diváci uslyší vlastní hlasy. Potřebuje PulseAudio, či PipeWire s pipewire-pulse.",
       "unavailableMac": "Systémový zvuk potřebuje macOS 13 či novější."
     },
-    "systemAudioStartFailed": "Tok se systémovým zvukem se nepodařilo spustit. Vypni „Sdílet systémový zvuk”, pokud jej platforma neumí.",
     "systemAudioAddFailed": "Systémový zvuk se do toku nepodařilo přidat.",
     "systemAudioAdding": "Přidávání systémového zvuku…",
     "systemAudioLiveUnavailable": "Systémový zvuk lze přidat jen při startu toku. Pro zapojení tok restartuj.",

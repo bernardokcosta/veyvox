@@ -4,7 +4,7 @@ interface GeneratedVideoTrack extends MediaStreamTrack {
   writable: WritableStream<VideoFrame>;
 }
 type GeneratorConstructor = new (options: { kind: 'video' }) => GeneratedVideoTrack;
-type SdrBridge = Required<Pick<BackspaceElectronAPI, 'getSdrCaptureCapability' | 'startSdrCapture'
+type SdrBridge = Required<Pick<VeyvoxElectronAPI, 'getSdrCaptureCapability' | 'startSdrCapture'
   | 'configureSdrCapture' | 'stopSdrCapture' | 'onSdrCaptureEnded'>>;
 
 interface CaptureOwner {
@@ -205,7 +205,8 @@ export function acquireSdrScreenCapture(
   function onMessage(event: MessageEvent<unknown>): void {
     if (typeof event.data !== 'object' || event.data === null) return;
     const packet = event.data as Record<string, unknown>;
-    if (packet.type !== 'backspace-sdr-frame' || !(packet.frame instanceof VideoFrame)) return;
+    // Desktop apps send the old name, because servers of 1.18 know no other.
+    if ((packet.type !== 'veyvox-sdr-frame' && packet.type !== 'backspace-sdr-frame') || !(packet.frame instanceof VideoFrame)) return;
     const frame = packet.frame;
     if (event.source !== window || event.origin !== window.location.origin || owner.disposed
         || typeof packet.sessionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(packet.sessionId)) { frame.close(); return; }

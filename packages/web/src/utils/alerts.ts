@@ -89,7 +89,8 @@ export function messageAlertsUser(
   });
 }
 
-function mentionInput(event: RealtimeMessageEvent): MessageMentionInput {
+/** What a message mentions, for the rules that ask whether it is the user. */
+export function mentionInput(event: RealtimeMessageEvent): MessageMentionInput {
   return {
     myId: useAuthStore.getState().user?.id,
     myRoleIds: selectMyRoleIdsInChannel(useSpaceStore.getState(), event.channelId),

@@ -1,19 +1,16 @@
 name: CodeQL
 
-# Static application security testing for all TS/JS. Uses build-mode: none — no
-# compile needed, which sidesteps the monorepo/native-module build entirely.
-# Default (code-scanning) query suite; security-extended is deferred (triage tax).
-# CodeQL uploads alerts to the Security tab but does NOT fail the PR by itself —
-# blocking is a repo setting (code-scanning merge protection), documented in the
-# maintainer checklist in docs/systems/security-scanning.md.
+# Static analysis of the server, the clients and these workflows. No language needs a
+# build. An alert does not fail the pull request by itself: the merge protection of code
+# scanning does, see docs/systems/security-scanning.md.
 
 on:
-  push:
-    branches: [main, master]
   pull_request:
-    branches: [main, master]
+    branches: [master]
+  push:
+    branches: [master]
   schedule:
-    - cron: '27 3 * * 1' # weekly Monday 03:27 UTC
+    - cron: '27 3 * * 1' # Mondays
 
 permissions:
   contents: read
@@ -24,26 +21,24 @@ concurrency:
 
 jobs:
   analyze:
-    name: Analyze (javascript-typescript)
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
-      security-events: write # upload SARIF to code scanning
+      security-events: write # upload to code scanning
       actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, rust, actions]
     steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          egress-policy: audit
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          languages: javascript-typescript
+          languages: ${{ matrix.language }}
           build-mode: none
           config-file: ./.github/codeql/codeql-config.yml
-      - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          category: "/language:javascript-typescript"
+          category: /language:${{ matrix.language }}

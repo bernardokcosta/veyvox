@@ -28,7 +28,7 @@ beforeEach(() => {
     channelPermissions: new Map([['voice', permissionsToString(PermissionBits.SPEAK | PermissionBits.CONNECT | PermissionBits.VIEW_CHANNEL)]]),
     spaceChannelIndex: new Map([['voice', { spaceId: 'space', type: 'voice' }]]),
     channelToSpaceMap: new Map([['voice', 'space']]) });
-  useVoiceStore.setState({ ...useVoiceStore.getInitialState(), currentVoiceChannelId: 'voice', isLiveKitConnected: true, voiceConnectionStatus: 'connected' });
+  useVoiceStore.setState({ ...useVoiceStore.getInitialState(), currentVoiceChannelId: 'voice', isCallConnected: true, voiceConnectionStatus: 'connected' });
   useSoundboardPreferences.setState({ shortcuts: {}, favorites: {} }); useKeybindStore.setState({ keybinds: [] });
   api.list.mockResolvedValue({ settings: DEFAULT_SOUNDBOARD_SETTINGS, sounds: [clip] });
   api.play.mockResolvedValue({ success: true }); api.remove.mockResolvedValue({ success: true });
@@ -62,7 +62,7 @@ describe('soundboard library UX and gating', () => {
     renderLibrary();
     const button = await screen.findByRole('button', { name: 'Play Victory' });
     expect(button).toBeDisabled();
-    act(() => { useVoiceStore.setState({ permissionMutedUserIds: new Set(), isLiveKitConnected: false }); });
+    act(() => { useVoiceStore.setState({ permissionMutedUserIds: new Set(), isCallConnected: false }); });
     expect(button).toBeDisabled();
     expect(api.play).not.toHaveBeenCalled();
   });
@@ -213,9 +213,9 @@ describe('compact soundboard', () => {
     expect(outer).not.toHaveBeenCalled();
     window.removeEventListener('keydown', outer);
     await openQuick();
-    act(() => { useVoiceStore.setState({ isLiveKitConnected: false }); });
+    act(() => { useVoiceStore.setState({ isCallConnected: false }); });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    act(() => { useVoiceStore.setState({ isLiveKitConnected: true }); });
+    act(() => { useVoiceStore.setState({ isCallConnected: true }); });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

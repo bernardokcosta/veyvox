@@ -5,12 +5,12 @@ Single source of truth for the in-app audio cue layer. Files live in
 to exactly one event; the two `stream_user_*` cues are dual-audience (see
 their rows). The cues are self-authored (no third-party/Discord audio).
 A game brings its own sounds in its bundle and plays them through the game
-bridge (games-platform.md, "`postMessage` v1 Protocol").
+bridge ([games-platform.md](games-platform.md#sound)).
 
 Source files:
 - Controller: `packages/web/src/components/voice/SoundController.tsx`
 - Viewer-action cues: `packages/web/src/components/voice/StreamTile.tsx`
-  (`handleViewerWatchToggle`) and `packages/web/src/utils/watchStream.ts` (the
+  (`playWatchSound`) and `packages/web/src/utils/watchStream.ts` (the
   profile popout's watch/stop)
 - Audio engine: `packages/web/src/audio/AudioManager.ts`
 - Alert gate (Do Not Disturb): `packages/web/src/utils/alerts.ts`
@@ -21,7 +21,6 @@ Source files:
 - What the user is looking at (window focus, channels on screen):
   `packages/web/src/utils/windowAttention.ts`
 - Pure helpers: `packages/shared/src/messageAlerts.ts` (also the server's rule),
-  `packages/web/src/utils/streamWatchProtocol.ts`,
   `packages/web/src/utils/voiceSoundTransitions.ts` (mute/deafen cue selection)
 - SFX volume: `packages/web/src/utils/sfx.ts` (`getSfxVolume`, `SFX_BASE_VOLUME`)
 - Settings: `packages/web/src/stores/voiceStore.ts`
@@ -31,7 +30,7 @@ Source files:
   `packages/web/src/stores/notificationSettingsStore.ts`,
   `packages/web/src/hooks/useNotificationSettings.ts`,
   `packages/web/src/components/notifications/`, server
-  `packages/server/src/routes/notificationSettings.ts`, shared rule
+  `crates/server/src/http/notification_settings.rs`, shared rule
   `resolveChannelNotificationPolicy` in `packages/shared/src/types.ts`
 
 ---
@@ -63,8 +62,8 @@ is already requested.
 | `call_calling.ogg` | outgoing DM call (loop) | caller | `voiceStore.outgoingCall !== null`. |
 | `stream_started.ogg` | any participant started a screen share | everyone in call (incl. the streamer) | a userId appears in the `participants[].isScreenSharing` set. |
 | `stream_ended.ogg` | any participant stopped a screen share | everyone in call | a userId leaves the `participants[].isScreenSharing` set. |
-| `stream_user_joined.ogg` | (a) a viewer started watching **my** stream; (b) **I** started watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers[own LiveKit identity]` gains a watcher identity. (b) viewer-side: local feedback played by `handleViewerWatchToggle(_, true)` or `watchUserScreen` on the explicit "Watch Stream" action. |
-| `stream_user_left.ogg` | (a) a viewer stopped watching **my** stream; (b) **I** stopped watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers[own LiveKit identity]` loses a watcher identity (suppressed for the whole set when self-stream-end fires — see Mechanism Notes). (b) viewer-side: local feedback played by `handleViewerWatchToggle(_, false)` or `stopWatchingUserScreen` on the explicit "Stop Watching" action. |
+| `stream_user_joined.ogg` | (a) a viewer started watching **my** stream; (b) **I** started watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers` gains an account id. (b) viewer-side: local feedback played by `playWatchSound(true)` or `watchUserScreen` on the explicit "Watch Stream" action. |
+| `stream_user_left.ogg` | (a) a viewer stopped watching **my** stream; (b) **I** stopped watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers` loses an account id (suppressed for the whole set when self-stream-end fires — see Mechanism Notes). (b) viewer-side: local feedback played by `playWatchSound(false)` or `stopWatchingUserScreen` on the explicit "Stop Watching" action. |
 | `message.ogg` | new chat message arrived | self | The message is a `message` alert (see "Which messages alert" below). User can flip `messageSoundAllChannels` to fire on every channel. Alert: withheld on Do Not Disturb (see below). |
 
 ---
@@ -130,7 +129,7 @@ as seen.
 from the message's `mentionEveryone` and `mentionRoleIds`, which the server
 sets only for what it let through: anything from an author
 with MENTION_EVERYONE, and mentions of roles marked mentionable from anyone
-(permissions.md, "Mass mentions"), never from the text. Direct `<@id>` mentions are read from the text. The
+(permissions.md, "Mentioning many people"), never from the text. Direct `<@id>` mentions are read from the text. The
 user's roles are their roles in the space (`myRoleIds` on the
 space, from `ready` and from each `GET /api/spaces/:id`, kept for spaces that
 are not open, read by `selectMyRoleIdsInChannel`). The owner group mention
@@ -153,7 +152,7 @@ the channel policy whatever the preference says. It widens a channel on
 because that choice is about the one channel and the preference is a general
 one.
 
-**Pokes never alert.** A poke (websocket.md, "Channel pokes") reaches the
+**Pokes never alert.** A poke (websocket.md, "Pokes") reaches the
 client as a `channel_poke` event, not a `message_created`, and
 `chatStore.addRealtimeMessage` keeps channel system rows out of
 `realtimeMessageEvents`, so the predicate never sees one: no `message.ogg`,
@@ -190,7 +189,7 @@ them and cannot set them, so a channel's level never undoes them.
 
 **Where they live.** On the selected server in `notification_settings`
 (database.md), keyed by the native account ID. The primary API reads/writes
-them (api.md, "Notification settings"). Every change is pushed as
+them (spaces.md, "Notification settings"). Every change is pushed as
 `notification_settings_updated` to the user's sockets, so their other sessions
 follow at once. Later connections load the list on `ready`.
 
@@ -229,9 +228,9 @@ the same settings. Do Not Disturb then applies on top, as before.
   counts are unchanged by settings, as they are by Do Not Disturb. The one
   visible difference: a muted space draws its mention badge in
   `interactive-muted` instead of the notification colour (websocket.md,
-  "Unread counts").
+  "Unread messages").
 - Whether this device shows notifications at all is a switch of its own, in
-  **Settings > Notifications** (push.md, "Client"). In a browser it starts off. It
+  **Settings > Notifications** (push.md, "Client rules"). In a browser it starts off. It
   does not affect sounds.
 
 The controls live in `components/notifications/`. Voice channels have no
@@ -294,7 +293,7 @@ compiler then requires `isAlertAllowed` and the kind-to-cue table to cover it.
 `selectMyChosenStatus`; see activity-presence.md ("The client's copy of the
 user's own status").
 
-**Desktop.** The gate runs in the renderer, before `window.backspace.showNotification`
+**Desktop.** The gate runs in the renderer, before `window.veyvox.showNotification`
 is called; the preload and main process are unchanged. Any desktop build works
 with it, and the rule reaches desktop users when their instance serves the new
 renderer, not when the app updates. The main process's own update-available
@@ -315,7 +314,7 @@ whose browser has the Badging API. It is only updated while Veyvox runs.
 ### Effective-mute / deafen gating
 
 `SoundController` computes `effectiveMuted` and `effectiveDeafened` on each
-voice-store transition. The formulas mirror `useLiveKit.ts` (which also mutes
+voice-store transition. The formulas mirror `useCall.ts` (which also mutes
 in an AFK channel; the cues do not count that):
 
 ```
@@ -350,15 +349,13 @@ otherwise a mute change returns `mute`/`unmute`. Pure helper, unit-tested.
 
 `stream_user_joined` / `stream_user_left` also play on the **viewer's own**
 machine as feedback for an explicit watch/stop action, via
-`handleViewerWatchToggle` in `StreamTile.tsx` or `watchUserScreen` /
-`stopWatchingUserScreen` in `utils/watchStream.ts` — the same places that
-broadcast the `stream_watch` ping. The cue is played directly (not derived
+`playWatchSound` in `StreamTile.tsx` or `watchUserScreen` /
+`stopWatchingUserScreen` in `utils/watchStream.ts`. The cue is played directly (not derived
 from a `watchingStreams` diff) for two reasons: (1) automatic teardown paths
 (streamer stops sharing, participant disconnect) mutate `watchingStreams`
 without being the viewer's action and must stay silent on the viewer side —
-they already get `stream_ended`; (2) a direct local play is independent of the
-data-channel round-trip to the streamer, so the viewer gets identical feedback
-on every platform (Safari and the Electron desktop app alike). This is
+they already get `stream_ended`; (2) a direct local play does not wait for the server, which tells the sharer
+who watches. This is
 orthogonal to the streamer-side diff below, which fires on a *different*
 machine for that streamer's watcher set — the two never double on one client.
 
@@ -371,104 +368,22 @@ click/pop; the envelope removes it. Most noticeable on the looping call cues
 (`call_calling` / `call_ringing`), which previously popped on every start.
 Mirrors the envelope already used by `playTestTone`.
 
-### Viewer tracking — data-channel protocol
+### Viewer tracking
 
-LiveKit JS (2.26) does **not** expose per-subscriber events on the publisher
-side: `LocalTrackSubscribed` only fires for the *first* subscriber and has no
-unsubscribe twin; there is no public `numSubscribers` API. Veyvox uses a
-small data-channel ping instead, mirroring the existing `deafen` pattern in
-`useLiveKit.ts`.
+The server says who watches what this client sends (`watched`, [websocket.md](websocket.md),
+"Media of a call"), so viewers announce nothing. `ShareWatchers` (`voice/shareWatchers.ts`)
+turns it into `voiceStore.streamWatchers`, the account ids of everybody who watches or
+hears the own share, and `SoundController` plays `stream_user_joined` and
+`stream_user_left` from its changes.
 
-**Wire format** (`streamWatchProtocol.ts`), the watch ping and the sharer's share signals:
-```ts
-interface StreamWatchPayload {
-  type: 'stream_watch';
-  target: string;           // sharer's user id as the viewer's client lists it
-  targetIdentity?: string;  // sharer's LiveKit identity (optional, see below)
-  watching: boolean;
-}
+- Somebody appears at once and goes only after 2 s. A share that is sent anew (another
+  codec), or a viewer who reconnects within that time, makes no sound.
+- When the own share ends, the set is cleared in the same update that ends it, and the
+  comparison is gated on the own share being live: the sharer hears `stream_ended`, and not
+  every viewer leaving as well.
 
-interface ShareSignalPayload {
-  // sender is the sharer; no other fields
-  type: 'stream_republish' | 'stream_resume' | 'stream_stop';
-}
-```
-
-`stream_resume` (the sharer's full reconnect published its share again) and
-`stream_stop` (the share ended for good) let a viewer that was watching watch
-again after a full reconnect; they are described in `docs/systems/voice.md`
-(Screen Sharing, "Viewers across a full reconnect"). A viewer that resumes
-sends `stream_watch { watching: true }` without a cue of its own; on the
-sharer's side its own full reconnect keeps viewers that come back in the
-watcher set, so they play no `stream_user_left` / `stream_user_joined` pair.
-
-`stream_republish` is sent by a sharer right before a codec change unpublishes
-its screen share to publish the same capture again (`republishScreenShare`).
-It does not touch the watcher sets. It tells viewers that the removal that
-follows is not the share ending. They keep watching, the sharer stays in the
-`participants[].isScreenSharing` set across the gap on every client including
-its own, and so **neither `stream_ended` nor `stream_started` plays for
-anyone**, and the sharer's watcher set survives. If no new publication arrives
-within 15 s, the share ends and `stream_ended` plays then. What
-`isScreenSharing` means on each side, the receiving state machine and the
-mixed-version rules are in `docs/systems/voice.md` (Screen Sharing → "A share,
-not a publication" and "Viewers across a republish").
-
-**Senders.** Explicit user actions, each with its own cue:
-- `StreamTile.tsx`: "Watch Stream" / "Stop Watching" context-menu items and the
-  click-to-watch handler.
-- `utils/watchStream.ts`: watch / stop in the profile popout.
-
-`useLiveKit.ts` sends `watching: true` without a cue when it subscribes a share
-the viewer already asked for: one that was not published yet at the click, and
-one that is back after a full reconnect.
-
-The viewer-side automatic-teardown paths in `useLiveKit.ts`
-(`LocalTrackUnpublished` for self, `TrackUnpublished` for the streamer's
-removed track) call `voiceStore.unwatchStream` directly and **do not**
-broadcast. This is deliberate: if they did, a streamer who just stopped
-sharing would receive a flurry of `watching: false` pings from every former
-viewer and play `stream_user_left` on top of their own `stream_ended` cue.
-
-**Keys.** `voiceStore.streamWatchers` maps the sharer's LiveKit identity to
-the set of watcher LiveKit identities. The identity is the string LiveKit itself
-knows a participant by on every client in the room. Viewers send `streamWatchFor(sharer, watching)`
-(`streamWatchProtocol.ts`), which carries both `target` (for sharers that
-predate `targetIdentity` and read only that) and `targetIdentity`.
-
-**Receiver.** `useLiveKit.handleDataReceived` parses the payload, resolves the
-key with `streamWatchKey(payload, participants)` and calls
-`voiceStore.recordStreamWatch(sharerIdentity, watcherIdentity, watching)`.
-`streamWatchKey` takes `targetIdentity` when present; for an older viewer's
-ping it takes the identity of the participant this client lists under
-`target`, and drops the ping (null) when nobody is listed under it.
-`SoundController` finds its own entry through the local participant
-(`isLocal`), not an account id, watches `streamWatchers[that identity]` for
-diff transitions and fires the streamer-only sounds.
-
-**Crash / drop cleanup.** `RoomEvent.ParticipantDisconnected` evicts the
-disconnecting participant identity from every watcher set
-(`voiceStore.evictWatcher`). The `stream_user_left` cue plays on the streamer
-side at that point. A disconnect seen while the room is not `Connected` may be
-the room's own full reconnect dropping everyone, so nothing is evicted then.
-Every return to `Connected` runs `voiceStore.retainWatchers`, which drops the
-viewers not in the room: those that did not come back after a full reconnect,
-and a viewer that really left during a signal resume (whose signal is live
-again before the room is `Connected`).
-
-**Self-stream-end suppression.** When the streamer themselves stops sharing
-(a real stop; a codec republish is not one, see above),
-SoundController detects this in the same set-diff that fires `stream_ended`
-and synchronously calls `clearStreamWatchers(ownIdentity)` (the identity it
-was last listed under, since the list is empty after a disconnect). The watcher diff is
-gated on `selfIsSharing` (which is now false), so neither the outer
-subscriber tick nor the re-entered subscriber tick triggered by the clear
-fires any per-watcher sound. The same gate also makes a stop-then-restart
-cycle fire `clearStreamWatchers` on `selfStreamJustStarted`, dropping any
-stale watcher entries from the previous run.
-
-**Why not `LocalTrackSubscribed`?** Insufficient: fires only for the first
-subscriber and has no unsubscribe counterpart in LiveKit JS.
+The viewer's own cue comes from the click ("Watch Stream" / "Stop Watching" in
+`StreamTile`, `utils/watchStream.ts` for the profile popout), never from the connection.
 
 **Showing the viewers.** The same watcher set is shown to the sharer on its
 own stream tile: `StreamWatchersBadge` (`components/voice/`), next to the
@@ -477,20 +392,8 @@ with the viewers' avatars in a grid (six per row, two rows, then it scrolls).
 On desktop a viewer's name shows in a tooltip on hover, with no delay. On a
 touch layout (`uiStore.isMobile`, where `Tooltip` renders nothing) tapping an
 avatar shows the name under the grid. `streamWatchersOf`
-(`utils/streamWatchers.ts`) maps the identities to `participants[]`, in the
-room's participant order, skipping an identity no participant is listed under
-yet. It is rendered for the local share only. The pings are room-wide, so other
-clients fill entries for other sharers too, but a client that joined mid-share
-never heard the earlier pings, and its count would be wrong. So only the sharer's
-own entry is complete. A viewer whose ping cannot be placed (an older client
-naming the sharer by an id this client does not list) is missing from the
-count as it is from the cues.
-
-### Room-scoped watcher identity
-
-LiveKit data channels stay inside the connected room. Watcher sets use the
-room's participant identity, and the sharer identifies itself through the local
-participant (see Keys and Receiver above). Native account IDs determine people.
+(`utils/streamWatchers.ts`) finds them in `participants[]`, in the
+call's order. It is shown for the local share only.
 
 ---
 

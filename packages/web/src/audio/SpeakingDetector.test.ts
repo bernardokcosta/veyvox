@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ParticipantInfo } from '../hooks/useLiveKit';
+import type { ParticipantInfo } from '../voice/participants';
 const audio = vi.hoisted(() => ({
   sample: 140,
   /** What the voice gate reports; null while its worklet is unavailable. */

@@ -8,7 +8,7 @@ import { selectDeviceNotificationsOn, useDeviceNotificationStore } from '../stor
 /**
  * Headless: keeps this browser subscribed to Web Push while its notifications
  * are on, under the current session, and ends that when they are turned off
- * (docs/systems/push.md, "Client"). It never asks for the permission. Signing
+ * (docs/systems/push.md, "Client rules"). It never asks for the permission. Signing
  * out unsubscribes in `authStore.logout`.
  */
 export function WebPushController() {

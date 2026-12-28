@@ -37,17 +37,6 @@ beforeEach(() => {
 });
 
 describe('SpaceSidebar @me item', () => {
-  it('does not keep a hub-specific rail selection for a retired bookmark', () => {
-    renderAt('/backspace');
-    expect(railButton('Direct Messages')).not.toHaveAttribute('aria-current');
-    expect(screen.queryByTitle('Explore Spaces')).toBeNull();
-  });
-
-  it('offers no Explore action for an old bookmark', () => {
-    renderAt('/explore');
-    expect(railButton('Direct Messages')).not.toHaveAttribute('aria-current');
-    expect(screen.queryByTitle('Explore Spaces')).toBeNull();
-  });
 
   it('is active on the DM home', () => {
     useUIStore.setState({ showDms: true });

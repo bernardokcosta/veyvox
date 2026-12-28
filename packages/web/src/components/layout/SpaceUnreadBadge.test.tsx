@@ -55,8 +55,8 @@ describe('space unread mention badge', () => {
     expect(render(<SpaceUnreadBadge spaceId="space" />).container).toBeEmptyDOMElement();
   });
 
-  it('shows nothing when the instance sent no counts', () => {
-    useUnreadCountStore.getState().hydrate(undefined);
+  it('shows nothing when nothing is unread', () => {
+    useUnreadCountStore.getState().hydrate({}, {});
     expect(render(<SpaceUnreadBadge spaceId="space" />).container).toBeEmptyDOMElement();
   });
 });

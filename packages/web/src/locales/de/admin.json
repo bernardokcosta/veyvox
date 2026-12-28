@@ -190,7 +190,6 @@
       "referenced": "In Verwendung",
       "orphanedFiles": "Verwaiste Dateien",
       "unlinkedUploads": "Nicht verknüpfte Uploads",
-      "danglingRecords": "Verwaiste Einträge",
       "staleUploads": "Veraltete Uploads"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh ist ab 1.0.5 dabei. In einem Git-Checkout holt <code>git pull</code> es herein. Andernfalls führe die Schritte von Hand aus, nachdem du mit <code>./backup.sh</code> einen Snapshot erstellt hast.",
       "prebuiltInstall": "Installation mit vorgefertigtem Image:",
       "sourceInstall": "Installation aus dem Quellcode:",
-      "manualWarning": "Nenne den Dienst <code>backspace</code> ausdrücklich und übergib nicht <code>--remove-orphans</code>. Compose schlägt das vor, wenn in diesem Projekt weitere Container laufen, und würde sie löschen."
+      "manualWarning": "Nenne den Dienst <code>veyvox</code> ausdrücklich und übergib nicht <code>--remove-orphans</code>. Compose schlägt das vor, wenn in diesem Projekt weitere Container laufen, und würde sie löschen."
     },
     "upToDate": "Du bist auf der neuesten Version.",
     "disabled": {
       "title": "Update-Prüfungen sind ausgeschaltet",
-      "description": "Diese Instanz kontaktiert GitHub nicht. Setze <code>BACKSPACE_UPDATE_CHECK=true</code> in deiner <code>.env</code>, um die Abfrage zu erlauben, oder sieh selbst auf der Release-Seite nach."
+      "description": "Diese Instanz kontaktiert GitHub nicht. Setze <code>VEYVOX_UPDATE_CHECK=true</code> in deiner <code>.env</code>, um die Abfrage zu erlauben, oder sieh selbst auf der Release-Seite nach."
     },
     "rateLimited": {
       "title": "GitHub hat die Abfrage gedrosselt",
@@ -487,11 +486,17 @@
       "profilesRead": "Namen und Avatare von Mitgliedern lesen",
       "rankingRead": "Die Rangliste lesen",
       "rankingWrite": "Ergebnisse speichern und XP vergeben",
-      "realtimeData": "Daten direkt mit den anderen Spielern im Anruf austauschen"
+      "realtimeData": "Daten in Echtzeit mit den anderen Spielern austauschen"
     },
     "pending": {
       "message": "Version {{version}} verlangt mehr Zugriff:",
       "approve": "Zustimmen und aktualisieren"
+    },
+    "direct": {
+      "label": "Spieler direkt verbinden",
+      "hint": "Spieler sehen dann die IP-Adressen der anderen. Ist dies aus, läuft alles über diesen Server.",
+      "undecided": "Dieses Spiel bittet darum. Es bleibt aus, bis du es einschaltest.",
+      "aria": "Spieler von {{name}} direkt verbinden"
     }
   }
 }

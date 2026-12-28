@@ -10,7 +10,7 @@ import { useActivityStore } from '../../../stores/activityStore';
 const setBindings = vi.fn(() => Promise.resolve());
 
 function installDesktop(extra: Record<string, unknown> = {}) {
-  (window as unknown as { backspace: unknown }).backspace = {
+  (window as unknown as { veyvox: unknown }).veyvox = {
     listRunningPrograms: () => Promise.resolve([
       { label: 'Weird Game', process: 'Weird Game.exe' },
       { label: 'mygame', process: 'mygame' },
@@ -28,7 +28,7 @@ beforeEach(() => {
   setBindings.mockClear();
 });
 afterEach(() => {
-  delete (window as unknown as { backspace?: unknown }).backspace;
+  delete (window as unknown as { veyvox?: unknown }).veyvox;
 });
 
 describe('manual games on the desktop', () => {

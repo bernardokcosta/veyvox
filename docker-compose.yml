@@ -1,32 +1,37 @@
 # ============================================================
-# Veyvox — All-in-one production deployment
+# Veyvox
 # ============================================================
-# Run ./install.sh for first-time setup, or configure manually:
-#   1. Copy .env.example to .env and fill in values
-#   2. Generate livekit.yaml (if enabling voice)
-#   3. docker compose up -d --build
+# ./install.sh sets this up. By hand: copy .env.example to .env, fill it in, then
+#   docker compose up -d
+# An instance of Veyvox 1.x comes here with ./update.sh, not with `up`.
 # ============================================================
 
 services:
-  # ── Veyvox application server ──────────────────────────────
-  backspace:
-    # Prebuilt multi-arch image on GHCR (published by .github/workflows/
-    # docker-publish.yml). `docker compose pull` / install.sh's default path
-    # fetches this so weak/ARM hosts skip the heavy local build. Both `image:`
-    # and `build:` are declared: if the image isn't present locally and can't be
-    # pulled, `docker compose up --build` (install.sh's fallback, and deploy.sh)
-    # builds from source instead and tags the result under this same ref.
-    # Override the tag with BACKSPACE_IMAGE_TAG in .env (defaults to `latest`).
-    image: ${BACKSPACE_IMAGE:-ghcr.io/bernardokcosta/backspace}:${BACKSPACE_IMAGE_TAG:-latest}
+  veyvox:
+    # `docker compose pull` fetches this image; `docker compose build` makes it from
+    # this directory under the same name.
+    image: ${VEYVOX_IMAGE:-ghcr.io/bernardokcosta/veyvox}:${VEYVOX_IMAGE_TAG:-latest}
     build:
       context: .
       args:
-        # AGPL-3.0 § 13: bake the running build's git commit into the image so
-        # /api/instance/info advertises the exact version. deploy.sh exports
-        # BACKSPACE_COMMIT before `docker compose build`; empty when unset.
-        BACKSPACE_COMMIT: ${BACKSPACE_COMMIT:-}
-    container_name: backspace
+        # AGPL-3.0 § 13: the instance says which source it was built from.
+        VEYVOX_COMMIT: ${VEYVOX_COMMIT:-}
+    container_name: veyvox
     restart: unless-stopped
+    # Nothing but ./data can be written to.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    # The entrypoint gives ./data to uid 1000 and becomes it; after that none are left.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
     logging:
       driver: json-file
       options:
@@ -34,28 +39,38 @@ services:
         max-file: "3"
     volumes:
       - ./data:/app/data
+    ports:
+      # Voice and video, then real-time games. Clients connect to these directly, not
+      # through Caddy or a proxy. Inside and outside have to be the same port, because
+      # the server tells clients the one it knows.
+      - "${MEDIA_PORT:-50000}-${MEDIA_PORT_LAST:-${MEDIA_PORT:-50000}}:${MEDIA_PORT:-50000}-${MEDIA_PORT_LAST:-${MEDIA_PORT:-50000}}/udp"
+      - "${MEDIA_PORT:-50000}-${MEDIA_PORT_LAST:-${MEDIA_PORT:-50000}}:${MEDIA_PORT:-50000}-${MEDIA_PORT_LAST:-${MEDIA_PORT:-50000}}/tcp"
+      - "${GAME_PORT:-7777}:${GAME_PORT:-7777}/udp"
+      # Tells players their own address, for games that may connect them directly.
+      - "${GAME_STUN_PORT:-7778}:${GAME_STUN_PORT:-7778}/udp"
     env_file:
       - .env
     environment:
-      - NODE_ENV=production
-      - DB_PATH=/app/data/backspace.db
+      - DB_PATH=/app/data/veyvox.db
       - UPLOAD_DIR=/app/data/uploads
-      # Fail fast with a clear message if the secret is missing/empty, instead of
-      # letting the container boot-crash on every `restart: unless-stopped` cycle
-      # (a silent loop that only shows up in `docker compose logs backspace`).
-      # install.sh generates this before bringing the stack up; this guard only
-      # bites the manual `cp .env.example .env && docker compose up` path.
+      # Every worker needs a port of its own, see MEDIA_PORT_LAST in .env.example.
+      - MEDIA_WORKERS=${MEDIA_WORKERS:-1}
+      # Says so at once if it is missing, instead of starting over and over.
       - "JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env - generate one with: openssl rand -hex 32}"
     networks:
-      - internal
+      internal:
+        aliases:
+          # What Veyvox was called until 1.18. Proxies out there still say backspace:3000.
+          - backspace
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:' + (process.env.PORT || 3000) + '/api/health').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))"]
-      interval: 30s
+      test: ["CMD", "veyvox", "health"]
+      interval: 15s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      # The first start after an update from 1.x converts the database.
+      start_period: 10m
 
-  # ── Caddy reverse proxy (auto-HTTPS) ─────────────────────
+  # Web server with automatic HTTPS. Not used in proxy and tunnel mode.
   caddy:
     image: caddy:2.11.9-alpine
     container_name: caddy
@@ -70,6 +85,7 @@ services:
       - "443:443"
     environment:
       - DOMAIN=${DOMAIN:?Set DOMAIN in .env}
+    # For sites of your own in the Caddyfile that run on this machine.
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -79,26 +95,8 @@ services:
     networks:
       - internal
     depends_on:
-      backspace:
+      veyvox:
         condition: service_healthy
-
-  # ── LiveKit voice/video server ────────────────────────────
-  # Activated by COMPOSE_PROFILES=voice in .env
-  livekit:
-    image: livekit/livekit-server:v1.9.11
-    container_name: livekit
-    restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "50000000"
-        max-file: "3"
-    network_mode: host
-    volumes:
-      - ./livekit.yaml:/etc/livekit.yaml:ro
-    command: --config /etc/livekit.yaml
-    profiles:
-      - voice
 
 networks:
   internal:

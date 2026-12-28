@@ -64,7 +64,7 @@ describe('buildVoiceModMenuItems permission scope', () => {
 });
 
 // #299: the server refuses voice moderation of a member ranked at or above the
-// actor (permissions.md, "Role hierarchy"), so the menu does not offer it.
+// actor (permissions.md, "Rank"), so the menu does not offer it.
 describe('buildVoiceModMenuItems role hierarchy', () => {
   function role(id: string, position: number) {
     return { id, spaceId: 'space-1', name: id, color: '#c4b5fd', position, createdAt: 1 };

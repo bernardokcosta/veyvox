@@ -2,9 +2,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Channel, DmChannel, User } from '@veyvox/shared';
 
-const livekit = vi.hoisted(() => ({ setCameraEnabled: vi.fn(() => Promise.resolve()) }));
 vi.mock('../hooks/useWebSocket', () => ({ wsSend: vi.fn(() => true) }));
-vi.mock('../hooks/useLiveKit', () => ({ getActiveRoom: () => ({ localParticipant: livekit }) }));
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({
   hasVoiceSession: () => true, clearInputDenial: () => {}, resumeContext: () => Promise.resolve(), setInputDevice: () => Promise.resolve(null),
 }) } }));
@@ -19,6 +17,8 @@ import { useChatStore } from '../stores/chatStore';
 import { useSpaceStore } from '../stores/spaceStore';
 import { useUIStore } from '../stores/uiStore';
 import { useVoiceStore } from '../stores/voiceStore';
+import { setCallMedia } from '../voice/currentCall';
+import { FakeCall, picture } from '../voice/testing';
 import i18n, { initI18n } from '../i18n';
 
 let port: MessagePort & { postMessage: ReturnType<typeof vi.fn> };
@@ -79,7 +79,7 @@ describe('AndroidHostController calls', () => {
     }]);
   });
 
-  it('keeps the call through a reconnect and ends it when LiveKit gives up or the user leaves', () => {
+  it('keeps the call through a reconnect and ends it when it gives up or the user leaves', () => {
     render(<AndroidHostController />);
     connectShell();
     expect(sent('call')).toEqual([{ type: 'call', active: false }]);
@@ -134,12 +134,15 @@ describe('AndroidHostController calls', () => {
   });
 
   it('turns the camera off in the background and only offers it on return', async () => {
-    useVoiceStore.setState({ currentVoiceChannelId: 'voice', voiceConnectionStatus: 'connected', isLiveKitConnected: true, isCameraOn: true });
+    const { media } = new FakeCall();
+    setCallMedia(media);
+    await media.publish('camera', picture());
+    useVoiceStore.setState({ currentVoiceChannelId: 'voice', voiceConnectionStatus: 'connected', isCallConnected: true, isCameraOn: true });
     render(<AndroidHostController />);
     connectShell();
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
-    expect(livekit.setCameraEnabled).toHaveBeenCalledExactlyOnceWith(false);
+    expect(media.sending('camera')).toBeNull();
     expect(useVoiceStore.getState().isCameraOn).toBe(false);
     visibility.mockReturnValue('visible');
     await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });

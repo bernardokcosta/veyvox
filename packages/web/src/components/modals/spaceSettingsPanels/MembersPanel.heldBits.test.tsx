@@ -17,7 +17,7 @@ import { ALL_PERMISSIONS, PermissionBits, permissionsToString } from '../../../u
 
 // The member role editor in Space Settings > Members: a role can be given
 // only when it ranks below the viewer and the viewer holds every bit it
-// carries (permissions.md, "Role hierarchy" and "Held-bits rule"); each
+// carries (permissions.md, "Rank" and "Held permissions"); each
 // locked checkbox says why.
 
 const SPACE_ID = 'space-1';

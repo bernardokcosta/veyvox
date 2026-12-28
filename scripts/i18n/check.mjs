@@ -15,7 +15,7 @@ export const SOURCE_LANGUAGE = 'en';
 export const LOCALES_DIR = 'packages/web/src/locales';
 export const WEB_SRC_DIR = 'packages/web/src';
 export const FORMATTERS_FILE = 'packages/web/src/i18n/formatters.ts';
-export const ERRORS_TS = 'packages/shared/src/errors.ts';
+export const ERRORS_TS = 'packages/shared/src/protocol/types.ts';
 export const ALLOWLIST_FILE = 'scripts/i18n-allowlist.json';
 export const PENDING_FILE = 'scripts/i18n-pending.txt';
 
@@ -299,6 +299,8 @@ export function checkPlaceholders(root) {
 export function checkPluralForms(root) {
   const loaded = loadCatalogs(root);
   const findings = [];
+  // A code can end like a plural form (`invite_uses_too_few`) and is one whole name.
+  const codes = new Set(readErrorCodes(root));
 
   // One finding per language the runtime cannot pluralize, not one per key.
   const unknownLanguages = new Set();
@@ -310,7 +312,8 @@ export function checkPluralForms(root) {
     for (const lng of loaded.languages) {
       const flat = loaded.catalogs[lng]?.[ns];
       if (!flat) continue;
-      const fam = families(flat);
+      const plain = ns === 'errors' ? Object.fromEntries(Object.entries(flat).filter(([key]) => !codes.has(key))) : flat;
+      const fam = families(plain);
       perLanguage.set(lng, fam);
       for (const [base, forms] of fam) if (isPluralFamily(forms)) pluralBases.add(base);
     }
@@ -617,19 +620,8 @@ function loadPending(root) {
     .filter((line) => line.length > 0 && !line.startsWith('#'));
 }
 
-/**
- * Dev-only entries. Nothing under `src/dev/` is reachable from the app: each
- * file is the entry of its own workbench page, loaded by hand during design
- * work and never bundled into the product. Their copy addresses whoever is
- * building the component, so the literal-string rule does not apply to them.
- * Every other rule still does.
- */
-function isDevHarness(rel) {
-  return rel.startsWith(`${WEB_SRC_DIR}/dev/`);
-}
-
 function isComponentFile(rel) {
-  return isSourceFile(rel) && !isDevHarness(rel);
+  return isSourceFile(rel);
 }
 
 export function checkLiteralStrings(root, options = {}) {

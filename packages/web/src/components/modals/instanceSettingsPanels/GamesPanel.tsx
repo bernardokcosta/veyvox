@@ -5,8 +5,9 @@ import type {
   GamePluginPermission,
   InstalledGameInfo,
   InstalledGameStatus,
+  OptionalGameDecisions,
 } from '@veyvox/shared/src/games';
-import { api } from '../../../api/client';
+import { api, type GameSettingsChange } from '../../../api/client';
 import { describeError } from '../../../i18n/errors';
 import { useAuthStore } from '../../../stores/authStore';
 import { useUIStore } from '../../../stores/uiStore';
@@ -71,6 +72,34 @@ function PermissionList({ permissions }: { permissions: GamePluginPermission[] }
   );
 }
 
+/** Whether players may be connected to each other, and what that means for them. */
+function DirectSwitch({ name, isAllowed, isUndecided = false, disabled, onChange }: {
+  name: string;
+  isAllowed: boolean;
+  isUndecided?: boolean;
+  disabled: boolean;
+  onChange: (isAllowed: boolean) => void;
+}) {
+  const { t } = useTranslation(['admin']);
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <div className="text-xs text-txt-secondary">{t('admin:games.direct.label')}</div>
+        <div className="text-[11px] text-txt-tertiary mt-0.5">{t('admin:games.direct.hint')}</div>
+        {isUndecided && (
+          <div className="text-[11px] text-accent-amber mt-0.5">{t('admin:games.direct.undecided')}</div>
+        )}
+      </div>
+      <Toggle
+        enabled={isAllowed}
+        onChange={onChange}
+        disabled={disabled}
+        ariaLabel={t('admin:games.direct.aria', { name })}
+      />
+    </div>
+  );
+}
+
 function formatVersionTag(version: string): string {
   return `v${version}`;
 }
@@ -102,6 +131,8 @@ function GamesPanelContent({ revision }: { revision: number }) {
   const [installError, setInstallError] = useState('');
   const [checking, setChecking] = useState(false);
   const [toConfirm, setToConfirm] = useState<{ manifestUrl: string; preview: GameInstallPreview } | null>(null);
+
+  const [isDirectAllowed, setIsDirectAllowed] = useState(false);
 
   const [updatingIds, setUpdatingIds] = useState<Set<string>>(() => new Set());
   const [savingSettingsIds, setSavingSettingsIds] = useState<Set<string>>(() => new Set());
@@ -163,7 +194,10 @@ function GamesPanelContent({ revision }: { revision: number }) {
     setInstallError('');
     try {
       const { preview } = await api.adminGames.preview(trimmed);
-      if (isCurrent()) setToConfirm({ manifestUrl: trimmed, preview });
+      if (isCurrent()) {
+        setIsDirectAllowed(false);
+        setToConfirm({ manifestUrl: trimmed, preview });
+      }
     } catch (err) {
       if (isCurrent()) setInstallError(describeError(err));
     } finally {
@@ -173,9 +207,12 @@ function GamesPanelContent({ revision }: { revision: number }) {
 
   const handleInstall = async () => {
     if (!toConfirm) return;
+    const decisions: OptionalGameDecisions = toConfirm.preview.optionalPermissions.includes('realtime.direct')
+      ? { 'realtime.direct': isDirectAllowed }
+      : {};
     setInstalling(true);
     try {
-      const { game } = await api.adminGames.install(toConfirm.manifestUrl, toConfirm.preview.manifestHash);
+      const { game } = await api.adminGames.install(toConfirm.manifestUrl, toConfirm.preview.manifestHash, decisions);
       if (!isCurrent()) return;
       upsertGame(game);
       setManifestUrl('');
@@ -192,7 +229,7 @@ function GamesPanelContent({ revision }: { revision: number }) {
 
   const handleToggleSetting = async (
     game: InstalledGameInfo,
-    patch: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean },
+    patch: GameSettingsChange,
   ) => {
     setActionError('');
     setSavingSettingsIds((prev) => new Set(prev).add(game.id));
@@ -516,6 +553,16 @@ function GamesPanelContent({ revision }: { revision: number }) {
                         ariaLabel={t('admin:games.toggles.enabledByDefaultAria', { name: game.name })}
                       />
                     </div>
+                    {game.optionalPermissions.map(({ permission, allowed, undecided }) => (
+                      <DirectSwitch
+                        key={permission}
+                        name={game.name}
+                        isAllowed={allowed}
+                        isUndecided={undecided}
+                        disabled={isSavingSettings}
+                        onChange={(isAllowed) => void handleToggleSetting(game, { optionalPermissions: { [permission]: isAllowed } })}
+                      />
+                    ))}
                     {game.previousVersion && (
                       <button
                         type="button"
@@ -556,6 +603,14 @@ function GamesPanelContent({ revision }: { revision: number }) {
                   <div>{t('admin:games.install.asks')}</div>
                   <PermissionList permissions={toConfirm.preview.permissions} />
                 </div>
+              )}
+              {toConfirm.preview.optionalPermissions.includes('realtime.direct') && (
+                <DirectSwitch
+                  name={toConfirm.preview.name}
+                  isAllowed={isDirectAllowed}
+                  disabled={installing}
+                  onChange={setIsDirectAllowed}
+                />
               )}
               <div>
                 {t(toConfirm.preview.signed ? 'admin:games.install.signed' : 'admin:games.install.unsigned')}

@@ -1,20 +1,16 @@
-import { VideoPreset } from 'livekit-client';
-import type { VideoCodec } from 'livekit-client';
+import type { OutgoingCodec } from '../voice/callMedia';
 import { isAndroidWebView } from '../platform/androidScreenShare';
 
 /**
  * The second, lighter copy of a screen share.
  *
- * With a single layer the SFU has nothing smaller to give a viewer whose
- * connection cannot carry the full stream: it keeps sending all of it, the
- * link fills up, the picture freezes and the voices on the same link break up
- * with it. With this layer it switches that one viewer down and back up, and
- * nobody else notices. It shares the full layer's codec and RTP sender.
+ * With a single layer the server has nothing smaller to give a viewer whose
+ * connection cannot carry the full stream: the picture freezes. With this
+ * layer it switches that one viewer down and back up, and nobody else
+ * notices. It shares the full layer's codec and RTP sender.
  */
 export interface ScreenShareFallbackLayer {
   scaleResolutionDownBy: number;
-  width: number;
-  height: number;
   maxBitrate: number;
   maxFramerate: number;
 }
@@ -32,14 +28,12 @@ const BITS_PER_PIXEL_BOOST = 1.4;
 const MAX_BITRATE_SHARE = 0.25;
 
 /**
- * Whether this client can encode the second layer. The SDK publishes a VP9 or
- * AV1 screen share as `L1T3`: the SFU can drop its frame rate for one viewer,
- * but there is no smaller picture to switch to. An HEVC share falls back by
- * codec instead (docs/systems/voice.md). Outside desktop Chromium the share keeps
- * its single layer: Android's MediaProjection path and the other engines are
- * not known to encode a screen twice reliably.
+ * Whether this client can encode the second layer. A VP9 share has a single
+ * size whose frame rate the server can lower for one viewer. Outside desktop
+ * Chromium the share keeps its single layer: Android's MediaProjection path
+ * and the other engines are not known to encode a screen twice reliably.
  */
-export function supportsScreenShareFallbackLayer(codec: VideoCodec, userAgent = navigator.userAgent): boolean {
+export function supportsScreenShareFallbackLayer(codec: OutgoingCodec, userAgent = navigator.userAgent): boolean {
   if (codec !== 'h264' && codec !== 'vp8') return false;
   if (isAndroidWebView()) return false;
   return /\bChrome\/\d/.test(userAgent) && !/Android|Mobile/.test(userAgent);
@@ -58,14 +52,7 @@ export function computeScreenShareFallbackLayer(
   const proportional = full.maxBitrate / (scale * scale) * (maxFramerate / full.maxFramerate) * BITS_PER_PIXEL_BOOST;
   return {
     scaleResolutionDownBy: scale,
-    width: Math.round(width / scale),
-    height: Math.round(height / scale),
     maxBitrate: Math.round(Math.max(MIN_BITRATE, Math.min(proportional, MAX_BITRATE, full.maxBitrate * MAX_BITRATE_SHARE))),
     maxFramerate,
   };
-}
-
-/** The layer in the form `publishTrack` takes. */
-export function toSimulcastPreset(layer: ScreenShareFallbackLayer, priority: RTCPriorityType): VideoPreset {
-  return new VideoPreset(layer.width, layer.height, layer.maxBitrate, layer.maxFramerate, priority);
 }

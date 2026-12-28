@@ -10,12 +10,12 @@ import { validateDesktopRelease } from './desktop-release-assets.mjs';
 import { createGitHubReleaseApi, prepareDesktopRelease, publishDesktopRelease } from './publish-desktop-release.mjs';
 
 const COMMIT = 'a'.repeat(40);
-async function fixture(t) {
-  const directory = await releaseFixture(t); const notesPath = path.join(path.dirname(directory), path.basename(directory) + '-notes.md');
-  await fs.writeFile(notesPath, '# Veyvox 1.15.1\n\nSynthetic release notes with a complete summary and explicit acceptance limitations for these local HTTP fixture tests.\n');
+async function fixture(t, version = '1.15.1') {
+  const directory = await releaseFixture(t, version); const notesPath = path.join(path.dirname(directory), path.basename(directory) + '-notes.md');
+  await fs.writeFile(notesPath, `# Veyvox ${version}\n\nSynthetic release notes with a complete summary and explicit acceptance limitations for these local HTTP fixture tests.\n`);
   t.after(() => fs.unlink(notesPath));
   const androidDirectory = `${directory}-android`;
-  const apkName = 'Veyvox-1.15.1-android.apk';
+  const apkName = `Veyvox-${version}-android.apk`;
   const apkPath = path.join(androidDirectory, apkName);
   const apkBytes = 'synthetic APK bytes';
   const apkDigest = createHash('sha256').update(apkBytes).digest('hex');
@@ -28,7 +28,7 @@ async function fixture(t) {
     const url = new URL(req.url, 'http://fixture'); const route = url.pathname.replace('/repos/bernardokcosta/veyvox', '');
     const chunks = []; for await (const chunk of req) chunks.push(chunk); const bytes = Buffer.concat(chunks);
     let result;
-    if (route === '/commits/v1.15.1') result = { sha: state.commit };
+    if (route === `/commits/v${version}`) result = { sha: state.commit };
     else if (route === '/releases' && req.method === 'GET') result = state.releases;
     else if (route === '/releases' && req.method === 'POST') { result = { ...JSON.parse(bytes), id: 42 }; state.releases.push(result); }
     else if (route === '/releases/42' && req.method === 'GET') result = state.releases.find((item) => item.id === 42);
@@ -50,8 +50,8 @@ async function fixture(t) {
     assert.equal(original.hostname, isUpload ? 'uploads.github.com' : 'api.github.com');
     return fetch(`http://127.0.0.1:${server.address().port}${original.pathname}${original.search}`, options);
   } });
-  const options = { repository: 'bernardokcosta/veyvox', tag: 'v1.15.1', commit: COMMIT, notesPath, directory, androidDirectory,
-    inventory: await validateDesktopRelease(directory, '1.15.1'), releaseId: 42, publish: true };
+  const options = { repository: 'bernardokcosta/veyvox', tag: `v${version}`, commit: COMMIT, notesPath, directory, androidDirectory,
+    inventory: await validateDesktopRelease(directory, version), releaseId: 42, publish: true };
   return { options, state, api, apkPath, apkName, apkBytes };
 }
 
@@ -62,6 +62,39 @@ test('one id-aware writer verifies exact bytes and reruns without replacing publ
   assert.equal(state.assets.length, 17); assert.equal(state.uploads, 17); assert.equal(state.publishes, 1);
   await publishDesktopRelease(options, api);
   assert.equal(state.uploads, 17); assert.equal(state.publishes, 1);
+});
+
+test('a stable tag becomes the latest release', async (t) => {
+  const { options, state, api } = await fixture(t);
+  await prepareDesktopRelease(options, api);
+  assert.equal(state.releases[0].prerelease, false);
+  await publishDesktopRelease(options, api);
+  assert.equal(state.releases[0].draft, false);
+  assert.equal(state.releases[0].prerelease, false);
+  assert.equal(state.releases[0].make_latest, 'true');
+});
+
+test('a pre-release tag is created and published as a pre-release, never as the latest', async (t) => {
+  const { options, state, api } = await fixture(t, '1.19.0-beta-1');
+  await prepareDesktopRelease(options, api);
+  assert.equal(state.releases[0].draft, true);
+  assert.equal(state.releases[0].prerelease, true);
+  await publishDesktopRelease(options, api);
+  assert.equal(state.releases[0].draft, false);
+  assert.equal(state.releases[0].prerelease, true);
+  assert.equal(state.releases[0].make_latest, 'false');
+  assert.equal(state.assets.length, 17);
+});
+
+test('a release whose pre-release flag does not match its tag is refused', async (t) => {
+  for (const version of ['1.15.1', '1.19.0-beta-1']) {
+    const { options, state, api } = await fixture(t, version);
+    await prepareDesktopRelease(options, api);
+    state.releases[0].prerelease = !state.releases[0].prerelease;
+    await assert.rejects(publishDesktopRelease(options, api), /mismatch/i);
+    assert.equal(state.uploads, 0);
+    assert.equal(state.publishes, 0);
+  }
 });
 
 test('upload failure leaves a draft and a retry resumes the same release id', async (t) => {
@@ -76,7 +109,7 @@ test('upload failure leaves a draft and a retry resumes the same release id', as
 
 test('rejects ambiguous releases, wrong identity/commit/id and moved tags without writes', async (t) => {
   const { options, state, api } = await fixture(t); await prepareDesktopRelease(options, api);
-  for (const overrides of [{ repository: 'other/project' }, { tag: 'v1.15.0' }, { commit: 'b'.repeat(40) }, { releaseId: 99 }]) {
+  for (const overrides of [{ repository: 'other/project' }, { tag: 'v1.15.0' }, { tag: 'v1.15.1-beta' }, { commit: 'b'.repeat(40) }, { releaseId: 99 }]) {
     await assert.rejects(publishDesktopRelease({ ...options, ...overrides }, api));
   }
   state.releases.push({ ...state.releases[0], id: 43 });

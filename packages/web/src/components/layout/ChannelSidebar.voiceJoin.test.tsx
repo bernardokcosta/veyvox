@@ -11,7 +11,7 @@ vi.mock('../../audio/AudioManager', () => ({
   },
 }));
 
-// The join itself (LiveKit, WebSocket) has its own tests; here only whether
+// The join itself (media, WebSocket) has its own tests; here only whether
 // and when the sidebar calls it matters.
 const voiceMocks = vi.hoisted(() => ({ joinVoiceChannel: vi.fn() }));
 vi.mock('../../utils/voice', async (importOriginal) => ({

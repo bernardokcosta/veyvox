@@ -289,12 +289,12 @@ describe('SoundController own-action cues', () => {
   });
 });
 
-describe('SoundController across a LiveKit reconnect', () => {
-  const participant = (userId: string, isLocal = false) => ({ userId, identity: `${userId}:${userId}`, isLocal, isScreenSharing: false });
+describe('SoundController across a reconnect', () => {
+  const participant = (userId: string, isLocal = false) => ({ userId, identity: userId, isLocal, isScreenSharing: false });
 
   function inRoom(): void {
     useVoiceStore.setState({
-      isLiveKitConnected: true,
+      isCallConnected: true,
       voiceConnectionStatus: 'connected',
       participants: [participant('me', true), participant('bob')] as never,
     });
@@ -302,7 +302,7 @@ describe('SoundController across a LiveKit reconnect', () => {
 
   beforeEach(() => {
     useVoiceStore.setState({
-      isLiveKitConnected: false,
+      isCallConnected: false,
       voiceConnectionStatus: 'disconnected',
       participants: [],
       currentVoiceChannelId: 'voice-1',
@@ -315,8 +315,8 @@ describe('SoundController across a LiveKit reconnect', () => {
     act(() => inRoom());
     playSound.mockClear();
 
-    // LiveKit reconnects fully: the room drops every remote participant until it is back.
-    act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'reconnecting', participants: [participant('me', true)] as never }));
+    // The others are unknown until the new session has said who is there.
+    act(() => useVoiceStore.setState({ isCallConnected: false, voiceConnectionStatus: 'reconnecting', participants: [participant('me', true)] as never }));
     act(() => inRoom());
 
     expect(soundsPlayed()).toEqual([]);
@@ -327,8 +327,8 @@ describe('SoundController across a LiveKit reconnect', () => {
     act(() => inRoom());
     playSound.mockClear();
 
-    act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'reconnecting', participants: [participant('me', true)] as never }));
-    act(() => useVoiceStore.setState({ isLiveKitConnected: true, voiceConnectionStatus: 'connected', participants: [participant('me', true)] as never }));
+    act(() => useVoiceStore.setState({ isCallConnected: false, voiceConnectionStatus: 'reconnecting', participants: [participant('me', true)] as never }));
+    act(() => useVoiceStore.setState({ isCallConnected: true, voiceConnectionStatus: 'connected', participants: [participant('me', true)] as never }));
 
     expect(soundsPlayed()).toEqual(['user_leave']);
   });
@@ -338,7 +338,7 @@ describe('SoundController across a LiveKit reconnect', () => {
     act(() => inRoom());
     playSound.mockClear();
 
-    act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'reconnecting' }));
+    act(() => useVoiceStore.setState({ isCallConnected: false, voiceConnectionStatus: 'reconnecting' }));
     act(() => useVoiceStore.setState({ participants: [], voiceConnectionStatus: 'disconnected' }));
 
     expect(soundsPlayed()).toEqual(['disconnect']);

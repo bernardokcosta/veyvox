@@ -206,7 +206,6 @@
       "referenced": "ذات مراجع",
       "orphanedFiles": "ملفات يتيمة",
       "unlinkedUploads": "رفوعات غير مرتبطة",
-      "danglingRecords": "سجلات معلقة",
       "staleUploads": "رفوعات قديمة"
     },
     "breakdown": {
@@ -431,12 +430,12 @@
       "manualIntro": "يأتي update.sh منذ 1.0.5. في نسخة git يضيفه <code>git pull</code>. وإلا نفّذ الخطوات يدويًا بعد لقطة بـ <code>./backup.sh</code>.",
       "prebuiltInstall": "تثبيت الصورة الجاهزة:",
       "sourceInstall": "التثبيت من الشيفرة:",
-      "manualWarning": "حدد الخدمة <code>backspace</code> صراحة ولا تمرر <code>--remove-orphans</code>. يقترح Compose ذلك إذا عملت حاويات أخرى في هذا المشروع، فيزيلها."
+      "manualWarning": "حدد الخدمة <code>veyvox</code> صراحة ولا تمرر <code>--remove-orphans</code>. يقترح Compose ذلك إذا عملت حاويات أخرى في هذا المشروع، فيزيلها."
     },
     "upToDate": "لديك أحدث نسخة.",
     "disabled": {
       "title": "التحقق من التحديثات معطل",
-      "description": "لن تتصل هذه النسخة بـ GitHub. عيّن <code>BACKSPACE_UPDATE_CHECK=true</code> في <code>.env</code> للسماح بالتحقق، أو راجع صفحة الإصدارات بنفسك."
+      "description": "لن تتصل هذه النسخة بـ GitHub. عيّن <code>VEYVOX_UPDATE_CHECK=true</code> في <code>.env</code> للسماح بالتحقق، أو راجع صفحة الإصدارات بنفسك."
     },
     "rateLimited": {
       "title": "قيّد GitHub المعدل",
@@ -547,11 +546,17 @@
       "profilesRead": "قراءة أسماء الأعضاء وصورهم الرمزية",
       "rankingRead": "قراءة الترتيب",
       "rankingWrite": "تسجيل النتائج ومنح XP",
-      "realtimeData": "تبادل البيانات مباشرة مع اللاعبين الآخرين في المكالمة"
+      "realtimeData": "تبادل البيانات مع اللاعبين الآخرين في الوقت الفعلي"
     },
     "pending": {
       "message": "يطلب الإصدار {{version}} وصولاً إضافياً:",
       "approve": "الموافقة والتحديث"
+    },
+    "direct": {
+      "label": "توصيل اللاعبين مباشرة",
+      "hint": "عندها يرى اللاعبون عناوين IP لبعضهم. وعند إيقافه يمر كل شيء عبر هذا الخادم.",
+      "undecided": "تطلب هذه اللعبة ذلك. يبقى متوقفًا حتى تشغّله.",
+      "aria": "توصيل لاعبي {{name}} مباشرة"
     }
   }
 }

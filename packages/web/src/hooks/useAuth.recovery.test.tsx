@@ -19,7 +19,7 @@ function ProtectedPage() {
 }
 
 beforeEach(() => {
-  localStorage.setItem('backspace_token', 'bootstrap-token');
+  localStorage.setItem('veyvox_token', 'bootstrap-token');
   useAuthStore.setState({ token: 'bootstrap-token', user: null, isLoading: false, error: null, userLoadError: null });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });

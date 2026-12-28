@@ -4,8 +4,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MediaSetupHint } from './MediaSetupHint';
 
-const DISMISSED_KEY = 'backspace_netease_smtc_hint_dismissed';
-const SHOWN_KEY = 'backspace_netease_smtc_hint_shown';
+const DISMISSED_KEY = 'veyvox_netease_smtc_hint_dismissed';
+const SHOWN_KEY = 'veyvox_netease_smtc_hint_shown';
 const TITLE = 'Turn on SMTC in NetEase Cloud Music';
 
 type Hint = 'netease-smtc';
@@ -26,7 +26,7 @@ function installHost(initial: Hint | null, omit: string[] = []): void {
     },
   };
   for (const key of omit) delete api[key];
-  Object.defineProperty(window, 'backspace', {
+  Object.defineProperty(window, 'veyvox', {
     value: api,
     configurable: true,
     writable: true,
@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'backspace');
+  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'veyvox');
 });
 
 describe('MediaSetupHint', () => {

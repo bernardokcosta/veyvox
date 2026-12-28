@@ -5,7 +5,7 @@ import {
   stickerPreviewUrl,
   stickerUrl,
   type PersonalSticker,
-  type StickerPackDetail,
+  type LibraryPack,
   type StickerPackSummary,
 } from '@veyvox/shared/src/stickers';
 import { api } from '../../api/client';
@@ -29,7 +29,7 @@ interface StickerPickerProps {
   manageable?: boolean;
 }
 
-function PackStickerGrid({ pack, onSelect }: { pack: StickerPackDetail; onSelect: (token: string) => void }) {
+function PackStickerGrid({ pack, onSelect }: { pack: LibraryPack; onSelect: (token: string) => void }) {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-3 pb-3">
       <div className="grid grid-cols-4 gap-1.5">
@@ -74,7 +74,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
   const [installedPacks, setInstalledPacks] = useState<StickerPackSummary[]>([]);
   const [activeTab, setActiveTab] = useState<string>('personal');
   const [showStore, setShowStore] = useState(false);
-  const [currentPackDetail, setCurrentPackDetail] = useState<StickerPackDetail | null>(null);
+  const [currentPackDetail, setCurrentPackDetail] = useState<LibraryPack | null>(null);
   // Private albums, space albums and the collection the library panel manages.
   const [library, setLibrary] = useState<Awaited<ReturnType<typeof api.stickerLibrary.get>> | null>(null);
 
@@ -510,7 +510,7 @@ export function StickerPicker({ onSelect, mobile = false, manageable = true }: S
 
               {/* Installed packs tabs */}
               {installedPacks.map(pack => {
-                const firstItemToken = (pack as Partial<StickerPackDetail>).items?.[0]?.token;
+                const firstItemToken = (pack as Partial<LibraryPack>).items?.[0]?.token;
                 const cover =
                   stickerPreviewUrl(pack.coverUrl) ||
                   pack.coverUrl ||

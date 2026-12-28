@@ -474,12 +474,8 @@
       "auto": "Automaattinen laatu",
       "recommended": "Suositeltu koodekki: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium valitsee kooderin; laitteistokiihdytys riippuu laitteesta ja ajurista. Jos katsoja ei voi vastaanottaa H265:tä, virta vaihtuu H264:ään kaikille.",
-    "h265Unavailable": "H265 ei ole käytettävissä WebRTC-julkaisuun tällä laitteella.",
-    "h265LocalFallback": "H265-valintasi säilyy, mutta tämä laite ei tarjoa sitä WebRTC:lle. Tämä virta käyttää H264:ää.",
     "bitrate": "Bittinopeus",
     "custom": "Mukautettu",
     "auto": "Auto",
@@ -503,7 +499,6 @@
       "includedLinux": "Linux jakaa kaiken äänen, mukaan lukien äänichatin: katsojat kuulevat omat äänensä. Vaatii PulseAudion tai PipeWiren pipewire-pulsella.",
       "unavailableMac": "Järjestelmäääni vaatii macOS 13:n tai uudemman."
     },
-    "systemAudioStartFailed": "Virtaa järjestelmääänellä ei voitu aloittaa. Poista Jaa järjestelmäääni käytöstä jos alusta ei tue sitä.",
     "systemAudioAddFailed": "Järjestelmäääntä ei voitu lisätä virtaan.",
     "systemAudioAdding": "Lisätään järjestelmäääntä…",
     "systemAudioLiveUnavailable": "Järjestelmäääni voidaan lisätä vain virran käynnistyessä. Käynnistä virta uudelleen sisällyttääksesi sen.",

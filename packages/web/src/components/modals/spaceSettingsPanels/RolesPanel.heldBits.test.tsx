@@ -18,7 +18,7 @@ import { api } from '../../../api/client';
 import { ALL_PERMISSIONS, PermissionBits, permissionsToString, stringToPermissions } from '../../../utils/permissions';
 
 // The role editor locks the permission toggles the viewer cannot switch
-// (permissions.md, "Held-bits rule").
+// (permissions.md, "Held permissions").
 
 const SPACE_ID = 'space-1';
 

@@ -15,10 +15,6 @@ import { useUIStore } from '../../stores/uiStore';
 import { api } from '../../api/client';
 
 const wsSend = vi.hoisted(() => vi.fn());
-vi.mock('../../hooks/useLiveKit', async (original) => ({
-  ...await original<typeof import('../../hooks/useLiveKit')>(),
-  getActiveRoom: () => null,
-}));
 vi.mock('../../hooks/useWebSocket', () => ({ wsSend }));
 
 vi.mock('../../audio/AudioManager', () => ({
@@ -122,7 +118,7 @@ beforeEach(() => {
   useVoiceStore.setState({
     currentVoiceChannelId: 'voice-1',
     activeDmCall: null,
-    isLiveKitConnected: true,
+    isCallConnected: true,
     voiceConnectionStatus: 'connected',
     focusedParticipantId: null,
     participants: [],
@@ -166,7 +162,7 @@ describe('GameSession, GameTile, and GameStage', () => {
     expect(sent().at(-1)).not.toHaveProperty('game');
   });
 
-  it('keeps the same iframe through a voice reconnect and an automatic rejoin, for a minute at most', () => {
+  it('keeps the same iframe through a voice reconnect, for a minute at most', () => {
     vi.useFakeTimers();
     try {
       render(<GameSession />);
@@ -174,15 +170,14 @@ describe('GameSession, GameTile, and GameStage', () => {
       const iframe = document.querySelector('iframe');
       expect(iframe).not.toBeNull();
 
-      act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'reconnecting' }));
+      act(() => useVoiceStore.setState({ isCallConnected: false, voiceConnectionStatus: 'reconnecting' }));
       act(() => { vi.advanceTimersByTime(30_000); });
-      act(() => useVoiceStore.setState({ voiceConnectionStatus: 'disconnected', voiceRejoinPending: true }));
       expect(document.querySelector('iframe')).toBe(iframe);
-      act(() => useVoiceStore.setState({ isLiveKitConnected: true, voiceConnectionStatus: 'connected', voiceRejoinPending: false }));
+      act(() => useVoiceStore.setState({ isCallConnected: true, voiceConnectionStatus: 'connected' }));
       expect(document.querySelector('iframe')).toBe(iframe);
       expect(useGameStore.getState().joinedRoom?.roomId).toBe('juno-1');
 
-      act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'reconnecting' }));
+      act(() => useVoiceStore.setState({ isCallConnected: false, voiceConnectionStatus: 'reconnecting' }));
       act(() => { vi.advanceTimersByTime(59_000); });
       expect(document.querySelector('iframe')).toBe(iframe);
       act(() => { vi.advanceTimersByTime(1_100); });
@@ -217,9 +212,9 @@ describe('GameSession, GameTile, and GameStage', () => {
     render(<GameSession />);
     const enter = () => act(() => useGameStore.getState().joinRoom({ gameId: 'juno', roomId: 'juno-1', version: '1.0.0' }));
     enter();
-    act(() => useVoiceStore.setState({ isLiveKitConnected: false, voiceConnectionStatus: 'disconnected' }));
+    act(() => useVoiceStore.setState({ isCallConnected: false, voiceConnectionStatus: 'disconnected' }));
     expect(document.querySelector('iframe')).toBeNull();
-    act(() => useVoiceStore.setState({ isLiveKitConnected: true, voiceConnectionStatus: 'connected' }));
+    act(() => useVoiceStore.setState({ isCallConnected: true, voiceConnectionStatus: 'connected' }));
     expect(document.querySelector('iframe')).not.toBeNull();
     act(() => useVoiceStore.setState({ currentVoiceChannelId: null, voiceConnectionStatus: 'reconnecting' }));
     expect(document.querySelector('iframe')).toBeNull();

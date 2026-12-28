@@ -1,5 +1,4 @@
-import { Track, type Room } from 'livekit-client';
-import { getPublishedMediaStreamTracks, getPublisherPC, isRtpSenderActive } from './livekitInternals';
+import type { CallMedia } from '../voice/callMedia';
 
 /**
  * Lowers the frame rate of the local screen share while this computer cannot
@@ -56,34 +55,24 @@ export function stepGovernor(state: GovernorState, cpuLimited: boolean, configur
   return { ...state, cap: index > 0 ? steps[index - 1]! : null, overloadedPolls: 0, healthySince: null, raisedAt: now };
 }
 
-/**
- * Whether any encoder now working for the share is short of CPU. A fallback
- * codec encodes a cloned track through its own sender, and after a codec
- * regression it is the only one left working, so all of the share's senders
- * count. Null when none of them can be measured yet.
- */
-export async function isShareCpuLimited(room: Room): Promise<boolean | null> {
-  const publication = room.localParticipant.getTrackPublication(Track.Source.ScreenShare);
-  const trackIds = new Set(getPublishedMediaStreamTracks(publication?.track).map((track) => track.id));
-  if (trackIds.size === 0) return null;
+/** Whether an encoder of the share is short of CPU. Null when none works or can be read. */
+export async function isShareCpuLimited(media: CallMedia): Promise<boolean | null> {
+  const share = media.statSources().find(({ direction, source }) => direction === 'send' && source === 'screen');
   let limited: boolean | null = null;
-  for (const sender of getPublisherPC(room)?.getSenders() ?? []) {
-    if (!sender.track || !trackIds.has(sender.track.id)) continue;
-    try {
-      if (!isRtpSenderActive(sender)) continue;
-      (await sender.getStats()).forEach((report: { type: string; active?: boolean; qualityLimitationReason?: string }) => {
-        if (report.type !== 'outbound-rtp' || report.active === false) return;
-        limited = limited === true || report.qualityLimitationReason === 'cpu';
-      });
-    } catch {
-      // A sender removed mid-read says nothing about the ones still encoding.
-    }
+  try {
+    (await share?.getStats())?.forEach((report: { type: string; active?: boolean; qualityLimitationReason?: string }) => {
+      if (report.type !== 'outbound-rtp' || report.active === false) return;
+      limited = limited === true || report.qualityLimitationReason === 'cpu';
+    });
+  } catch {
+    // The share ended while it was read.
+    return null;
   }
   return limited;
 }
 
 export function startScreenShareGovernor(
-  room: Room,
+  media: CallMedia,
   configuredFps: () => number,
   onCapChange: (cap: number | null) => void,
 ): () => void {
@@ -92,7 +81,7 @@ export function startScreenShareGovernor(
   let timer: ReturnType<typeof setTimeout> | undefined;
   const poll = async (): Promise<void> => {
     try {
-      const limited = await isShareCpuLimited(room);
+      const limited = await isShareCpuLimited(media);
       if (stopped) return;
       if (limited !== null) {
         const next = stepGovernor(state, limited, configuredFps(), Date.now());

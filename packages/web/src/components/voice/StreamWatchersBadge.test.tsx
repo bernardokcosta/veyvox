@@ -4,59 +4,43 @@ import { StreamWatchersBadge } from './StreamWatchersBadge';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import { testParticipant } from '../../voice/testing';
 
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({}) },
 }));
 
-function participant(identity: string, username: string, isLocal = false): ParticipantInfo {
-  return {
-    identity,
-    userId: `${username}-id`,
-    username,
-    isMuted: false,
-    isDeafened: false,
-    isCameraOn: false,
-    isScreenSharing: isLocal,
-    isLocal,
-    audioTrack: null,
-    videoTrack: null,
-    screenTrack: null,
-    screenAudioTrack: null,
-    lkVideoTrack: null,
-    lkScreenTrack: null,
-    cachedUser: null,
-  };
-}
+const ME = testParticipant('me', { isLocal: true, isScreenSharing: true });
+const ALICE = testParticipant('alice');
+const BOB = testParticipant('bob');
 
-const ME = participant('me-identity', 'me', true);
-const ALICE = participant('alice-identity', 'alice');
-const BOB = participant('bob-identity', 'bob');
+function watch(...people: { userId: string }[]): void {
+  useVoiceStore.setState({ streamWatchers: new Set(people.map(({ userId }) => userId)) });
+}
 
 beforeEach(() => {
   useSpaceStore.setState({ members: [], spaces: [], dmChannels: [], channelOriginMap: new Map() });
-  useVoiceStore.setState({ participants: [ME, ALICE, BOB], streamWatchers: new Map() });
+  useVoiceStore.setState({ participants: [ME, ALICE, BOB], streamWatchers: new Set() });
 });
 
 afterEach(() => {
   cleanup();
   useUIStore.setState({ isMobile: false });
-  useVoiceStore.setState({ participants: [], streamWatchers: new Map() });
+  useVoiceStore.setState({ participants: [], streamWatchers: new Set() });
 });
 
 describe('StreamWatchersBadge', () => {
   it('shows zero and an empty list before anyone watches', () => {
-    render(<StreamWatchersBadge sharerIdentity={ME.identity} interactive />);
+    render(<StreamWatchersBadge interactive />);
     const badge = screen.getByRole('button', { name: '0 people watching your stream' });
     expect(badge).toHaveTextContent('0');
     fireEvent.click(badge);
     expect(screen.getByRole('dialog', { name: "Who's watching" })).toHaveTextContent('No one is watching yet');
   });
 
-  it('counts and names the viewers, following pings live', () => {
-    useVoiceStore.getState().recordStreamWatch(ME.identity, ALICE.identity, true);
-    render(<StreamWatchersBadge sharerIdentity={ME.identity} interactive />);
+  it('counts and names the viewers, following them live', () => {
+    watch(ALICE);
+    render(<StreamWatchersBadge interactive />);
     const badge = screen.getByTestId('stream-watchers-badge');
     expect(badge).toHaveAccessibleName('1 person watching your stream');
 
@@ -65,18 +49,18 @@ describe('StreamWatchersBadge', () => {
     expect(dialog).toHaveTextContent('alice');
     expect(dialog).not.toHaveTextContent('bob');
 
-    act(() => useVoiceStore.getState().recordStreamWatch(ME.identity, BOB.identity, true));
+    act(() => watch(ALICE, BOB));
     expect(badge).toHaveTextContent('2');
     expect(screen.getByRole('dialog')).toHaveTextContent('bob');
 
-    act(() => useVoiceStore.getState().evictWatcher(ALICE.identity));
+    act(() => watch(BOB));
     expect(badge).toHaveTextContent('1');
     expect(screen.getByRole('dialog')).not.toHaveTextContent('alice');
   });
 
   it('shows a viewer as an avatar whose name appears at once on hover', () => {
-    useVoiceStore.getState().recordStreamWatch(ME.identity, ALICE.identity, true);
-    render(<StreamWatchersBadge sharerIdentity={ME.identity} interactive />);
+    watch(ALICE);
+    render(<StreamWatchersBadge interactive />);
     fireEvent.click(screen.getByTestId('stream-watchers-badge'));
 
     const avatar = screen.getByRole('dialog').querySelector('li > div');
@@ -96,9 +80,8 @@ describe('StreamWatchersBadge', () => {
 
   it('names a tapped viewer under the grid on a touch screen', () => {
     useUIStore.setState({ isMobile: true });
-    useVoiceStore.getState().recordStreamWatch(ME.identity, ALICE.identity, true);
-    useVoiceStore.getState().recordStreamWatch(ME.identity, BOB.identity, true);
-    render(<StreamWatchersBadge sharerIdentity={ME.identity} interactive />);
+    watch(ALICE, BOB);
+    render(<StreamWatchersBadge interactive />);
     fireEvent.click(screen.getByTestId('stream-watchers-badge'));
     expect(screen.queryByTestId('stream-watcher-name')).not.toBeInTheDocument();
 
@@ -117,14 +100,13 @@ describe('StreamWatchersBadge', () => {
 
   it('drops the shown name when that viewer stops watching, and forgets it on close', () => {
     useUIStore.setState({ isMobile: true });
-    useVoiceStore.getState().recordStreamWatch(ME.identity, ALICE.identity, true);
-    useVoiceStore.getState().recordStreamWatch(ME.identity, BOB.identity, true);
-    render(<StreamWatchersBadge sharerIdentity={ME.identity} interactive />);
+    watch(ALICE, BOB);
+    render(<StreamWatchersBadge interactive />);
     const badge = screen.getByTestId('stream-watchers-badge');
     fireEvent.click(badge);
 
     fireEvent.click(screen.getByRole('button', { name: 'alice' }));
-    act(() => useVoiceStore.getState().recordStreamWatch(ME.identity, ALICE.identity, false));
+    act(() => watch(BOB));
     expect(screen.queryByTestId('stream-watcher-name')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'bob' }));
@@ -133,19 +115,13 @@ describe('StreamWatchersBadge', () => {
     expect(screen.queryByTestId('stream-watcher-name')).not.toBeInTheDocument();
   });
 
-  it('ignores the watchers of other sharers', () => {
-    useVoiceStore.getState().recordStreamWatch(BOB.identity, ALICE.identity, true);
-    render(<StreamWatchersBadge sharerIdentity={ME.identity} interactive />);
-    expect(screen.getByTestId('stream-watchers-badge')).toHaveTextContent('0');
-  });
-
   it('keeps its clicks from reaching the tile', () => {
     const onTileClick = vi.fn();
     const onTileContextMenu = vi.fn();
-    useVoiceStore.getState().recordStreamWatch(ME.identity, ALICE.identity, true);
+    watch(ALICE);
     render(
       <div onClick={onTileClick} onContextMenu={onTileContextMenu}>
-        <StreamWatchersBadge sharerIdentity={ME.identity} interactive />
+        <StreamWatchersBadge interactive />
       </div>,
     );
     const badge = screen.getByTestId('stream-watchers-badge');
@@ -159,7 +135,7 @@ describe('StreamWatchersBadge', () => {
   });
 
   it('closes on Escape and on a click outside', () => {
-    render(<StreamWatchersBadge sharerIdentity={ME.identity} interactive />);
+    render(<StreamWatchersBadge interactive />);
     const badge = screen.getByTestId('stream-watchers-badge');
 
     fireEvent.click(badge);
@@ -173,7 +149,7 @@ describe('StreamWatchersBadge', () => {
   });
 
   it('is out of the tab order and click-through while the tile chrome is hidden', () => {
-    render(<StreamWatchersBadge sharerIdentity={ME.identity} interactive={false} />);
+    render(<StreamWatchersBadge interactive={false} />);
     const badge = screen.getByTestId('stream-watchers-badge');
     expect(badge).toHaveAttribute('tabindex', '-1');
     expect(badge.className).toContain('pointer-events-none');

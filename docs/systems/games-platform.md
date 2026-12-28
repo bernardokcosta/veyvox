@@ -1,305 +1,728 @@
-# Games Platform (Voice Channel Plugins)
+# Games
 
-Source files:
-- `packages/shared/src/gamePluginApi.ts` — The contract for game authors in one file without imports: manifest, permissions, host API, plugin interface. Copy it into a game
-- `packages/shared/src/games.ts` — Other shared types, `GAME_ID_PATTERN`, `GAME_BRIDGE_PROTOCOL_VERSION`, `GAME_MAX_BUNDLE_BYTES`, `validateGameManifest()`, `compareSemver()`
-- `packages/server/src/games/pluginTypes.ts` — `GamePluginError`; re-exports the contract types
-- `packages/server/src/games/bundleInstaller.ts` — SSRF-checked manifest fetch (`ETag`), `.tar.gz` download, SHA-256 verification, safe extraction
-- `packages/server/src/games/pluginRunner.ts` — `PluginRunner`, the only way the manager talks to a running version; the `inline` implementation
-- `packages/server/src/games/pluginProcess.ts` — the `process` implementation: spawn, calls, limits, host API on the server side
-- `packages/server/src/games/pluginChild.ts` — entry point of a plugin process: host API on the plugin side, lock-down
-- `packages/server/src/games/manifestSignature.ts` — Ed25519 check of a manifest
-- `packages/server/src/games/gamePluginManager.ts` — Plugin lifecycle, multi-version room affinity & draining, 1 s tick loop, 6 h auto-update scheduler, fail-soft default seeding
-- `packages/server/src/games/gameProgression.ts` — Atomic `settleGameRound()`, `readGameRanking()`, `getSanitizedSpaceProfiles()`
-- `packages/server/src/routes/games.ts` — Instance admin, space admin, voice channel room, ranking, and versioned asset routes
-- `packages/server/src/utils/csp.ts` — `buildGameAssetCsp(origin)` and `frame-src 'self'`
-- `packages/web/src/components/games/VeyvoxGameBridge.ts` — `postMessage` v1 controller, authenticated API proxy, scoped storage, `AudioManager` SFX/music proxy
-- `packages/web/src/components/games/GameIframeHost.tsx` — Sandboxed `<iframe>` host and bridge lifecycle, focus, visibility and the game's keyboard
-- `packages/web/src/components/games/GameRealtimeChannel.ts`, `packages/web/src/utils/gameDataBus.ts` — the data channel between the browsers in a game room, over the call's LiveKit room
-- `packages/web/src/components/games/gamePresentation.ts`, `GameImmersiveControls.tsx` — whole screen, orientation and a screen that stays on, and the controls Veyvox keeps over the game
-- `packages/web/src/utils/gameKeys.ts` — voice shortcuts passed on by a focused game
-- `packages/web/src/components/games/GamesPicker.tsx` — Available games picker with existing-room join or new-room creation
-- `packages/web/src/components/games/GameSession.tsx`, `GameTile.tsx`, `GameStage.tsx` — Multi-room voice mosaic tiles and focused stage
-- `packages/web/src/components/ui/ProfileVoiceGame.tsx`, `packages/web/src/utils/joinVoiceGame.ts` — the game room a profile's user is in, and the way into it
-- `packages/web/src/components/modals/instanceSettingsPanels/GamesPanel.tsx` — Instance Settings → Games admin panel
-- `packages/web/src/components/modals/spaceSettingsPanels/SpaceGamesPanel.tsx` — Space Settings → Games enable/disable panel
+A game is a package that an admin installs. People play it in a voice channel, together with whoever sits
+in the call. This document is for somebody who writes a game, and for somebody who works on the part of
+Veyvox that runs games.
 
-Cross-references: [database.md](database.md), [api.md](api.md), [websocket.md](websocket.md), [admin.md](admin.md), [spaces.md](spaces.md), [web-security.md](web-security.md).
+- To write a game: start with "What a game is". The types are in `packages/shared/src/gamePluginApi.ts` and
+  `packages/shared/src/games.ts`.
+- To work on Veyvox: the table at the end says where the code is.
 
----
+## The parts
 
-## 1. Overview & Two-Tier Governance
+```mermaid
+flowchart LR
+  page["the page of the game (iframe)"] -- "postMessage: the bridge" --> web["Veyvox in the browser"]
+  web -- "HTTP: state, commands" --> server["veyvox"]
+  server -- "calls" --> plugin["the server part (wasm sandbox)"]
+  web -- "QUIC, or WebSocket" --> play["veyvox-play"]
+  play -- "128 steps a second" --> rules["the simulation (wasm), optional"]
+  server -- "opens and closes rooms" --> play
+```
 
-Veyvox hosts voice-channel games as **runtime dual-bundle plugins** installed from public `manifest.json` URLs (e.g., GitHub releases). Each plugin ships a precompiled Node ESM backend (`server.mjs`) and a static web frontend (`web/`), requiring no build toolchain in production containers and no server restart to install, update, or remove.
+| Part of a game | Runs | Needed |
+|---|---|---|
+| Server part | in a sandbox of the server | yes. It has the rooms and the rules |
+| Page | in an iframe of each player | yes |
+| Simulation | in `veyvox-play`, 128 steps a second | no. Only for games in real time |
 
-Governance is split across two administrative tiers:
+A game of cards needs only the first two. A game in which people run around needs real-time messages
+(`realtime.data`), and is best with a simulation, because then no player's computer is the host.
 
-| Tier | Who | Surface | Capabilities |
-|------|-----|---------|--------------|
-| **Instance** | Instance admin (`users.isAdmin = 1`) | Instance Settings → **Games** (`GamesPanel`) | Add a game by `manifest.json` URL, toggle `autoUpdate` / `enabledByDefault`, turn a game off for the whole instance (`disabled`), trigger manual update, roll back to the previous version, remove installed games. Only instance admins can trust and load third-party server code. |
-| **Space** | Space manager (`MANAGE_SPACE`) | Space Settings → **Games** (`SpaceGamesPanel`) | Enable or disable games already installed on the instance for that space. Cannot install arbitrary URLs. |
+## What a game is
 
-Space enablement resolution: if a row exists in `space_enabled_games` for `(spaceId, gameId)`, its `enabled` flag wins; otherwise the space inherits `installed_games.enabled_by_default`. A game with `installed_games.disabled = 1` wins over both: spaces do not see it, its rooms end, and auto-update skips it.
-
----
-
-## 2. `manifest.json` Contract & Bundle Verification
-
-`validateGameManifest()` (`packages/shared/src/games.ts`) enforces **schema v1**:
+A **manifest** (JSON at a web address) and a **bundle** (a `.tar.gz` that the manifest names).
 
 ```json
 {
   "schemaVersion": 1,
-  "apiVersion": 1,
-  "permissions": ["voice.presence", "profiles.read", "ranking.write"],
-  "id": "juno",
-  "name": "Juno",
+  "apiVersion": 2,
+  "id": "tag",
+  "name": "Tag",
   "version": "1.0.0",
-  "description": "Card game for voice channels (2-6 players).",
-  "author": "bernardokcosta",
-  "license": "AGPL-3.0-only",
-  "homepage": "https://github.com/bernardokcosta/Juno",
+  "description": "Run away from the others.",
+  "author": "Alice",
+  "license": "MIT",
   "minPlayers": 2,
-  "maxPlayers": 6,
-  "capabilities": { "ranking": true, "bots": true },
-  "bundle": {
-    "url": "https://github.com/bernardokcosta/Juno/releases/download/v1.0.0/juno-plugin-1.0.0.tar.gz",
-    "sha256": "<64-char-hex>",
-    "sizeBytes": 12345678
-  },
+  "maxPlayers": 8,
+  "permissions": ["voice.presence", "profiles.read", "realtime.data"],
+  "optionalPermissions": ["realtime.direct"],
+  "capabilities": { "ranking": false, "bots": false },
   "entry": {
-    "server": "server.mjs",
+    "server": "server/main.mjs",
     "client": "web/index.html",
-    "icon": "web/icon.webp",
-    "cover": "web/cover.webp"
+    "icon": "web/icon.png",
+    "cover": "web/cover.png",
+    "simulation": "server/rules.wasm"
+  },
+  "bundle": {
+    "url": "https://games.example.com/tag-1.0.0.tar.gz",
+    "sha256": "<64 hex digits>",
+    "sizeBytes": 1048576
   }
 }
 ```
 
-Validation and installation rules (`bundleInstaller.ts`):
-- **`id`**: matches `^[a-z0-9][a-z0-9-]{1,31}$`. Unique per instance; installing a second manifest URL with an already-taken `id` is rejected.
-- **`version`**: strict SemVer (`compareSemver`). Updates require a strictly greater version.
-- **`apiVersion`** (optional, default 1): the host API version the server entry is written for. A version this server does not offer is refused, and an installed game keeps running what it has. Version 1 only grows by optional members; a change that would break a published game gets a new number, and the old one stays accepted for at least one minor release after the new one appears.
-- **`permissions`** (optional): see 2.1. An unknown entry is refused.
-- **SSRF boundary**: both `manifestUrl` and `bundle.url` go through Veyvox's outbound URL guard (`https:` only in production; `http://127.0.0.1` / `localhost` permitted only when `NODE_ENV !== 'production'`).
-- **Bundle integrity & extraction**: `.tar.gz` download is size-bounded (`GAME_MAX_BUNDLE_BYTES` = 100 MiB uncompressed), must be exactly `bundle.sizeBytes` long, is verified against `bundle.sha256` before extraction, and extracted to `data/games/<gameId>/<version>/` with tar-slip (`..`, absolute paths, drive letters) and symlink rejection.
-- **Entry paths**: `entry.server`, `entry.client`, `entry.icon`, `entry.cover` must be safe relative paths (no leading slash, backslashes, null bytes, or `.` / `..` segments).
+### Manifest
 
-### 2.1. Permissions
-
-| Permission | Host call |
+| Field | Rule |
 |---|---|
-| `voice.presence` | `isUserInVoice` |
-| `profiles.read` | `getProfiles` |
-| `ranking.read` | `progression.readRanking` |
-| `ranking.write` | `progression.settleRound` |
-| `realtime.data` | none; the web client's `game:realtime_*` messages (4.3) |
+| `schemaVersion` | `1` |
+| `apiVersion` | `1` or `2`, `1` if it is missing. `2` is needed for an `entry.server` in WebAssembly and for `entry.simulation` |
+| `id` | 2 to 32 of `a-z`, `0-9` and `-`, not `-` first. It never changes: rooms, rankings and files are kept under it |
+| `name`, `description`, `author`, `license` | up to 64, 500, 100 and 64 characters |
+| `version` | SemVer. An update has to be a newer one |
+| `homepage` | optional, `http` or `https` |
+| `minPlayers`, `maxPlayers` | whole numbers from 1 |
+| `permissions` | see below. One that the server does not know is refused |
+| `optionalPermissions` | what the game can do without. One that the server does not know is ignored |
+| `capabilities` | `ranking`, `bots`: what Veyvox shows and offers for the game |
+| `bundle` | address, SHA-256 and exact size, at most 100 MiB |
+| `entry` | paths in the bundle, without `..`, `\` and `:` |
+| `signature` | optional, see "Signature" |
 
-`gameId`, `version`, `getChannelSpaceId`, `notifyChannel` and `log` need none. The server checks every call on its own side, in both isolation modes; an undeclared one throws in the plugin and is logged. A manifest without `permissions` predates them and asks for the first four, `LEGACY_GAME_PLUGIN_PERMISSIONS`, which is also what games installed before this existed are recorded with. That list is frozen: a permission added later has to be declared.
+A manifest has at most 512,000 bytes.
 
-A room says what its own version may use: `features` on the created room and on every listed one (`{ "realtime": 1 }` or `{}`), from that version's approved permissions. A client hosting the game goes by it. A Veyvox older than 1.18.4 refuses a manifest that names `realtime.data`, as any unknown permission, and keeps the version it has.
+### Permissions
 
-Installing is two steps: `POST /api/admin/games/preview` shows what the manifest asks for, and `POST /api/admin/games` with the returned `manifestHash` installs that manifest and no other. An update that asks for more than `installed_games.approved_permissions_json` is not downloaded: it is stored in `pending_update_json`, the running version stays, and an admin approves it by sending the shown permissions with `POST /api/admin/games/:gameId/update`. If the manifest asks for yet more by then, it waits again. Asking for less needs no approval, and asking again later does. Rooms still open on an older version keep that version's permissions.
+A game declares what it uses, and an admin sees the list before installing. A call that needs a permission
+the manifest does not name throws.
 
-### 2.2. Signature
+| Permission | Allows |
+|---|---|
+| `voice.presence` | `host.isUserInVoice` |
+| `profiles.read` | `host.getProfiles` |
+| `ranking.read` | `host.progression.readRanking` |
+| `ranking.write` | `host.progression.settleRound` |
+| `realtime.data` | messages between the players in real time, and the simulation |
+| `realtime.direct` | fast messages from browser to browser. **Only in `optionalPermissions`**, and only with `realtime.data` |
 
-`bundle.sha256` comes from the same manifest as the URL, so it proves that the download is intact, not who made it. A publisher can add a signature:
+A manifest without `permissions` has the first four.
 
-```json
-"signature": { "publicKey": "<base64 SPKI DER>", "value": "<base64>" }
-```
+`realtime.direct` belongs to the admin of the instance. It is off until they allow it, on the install screen
+or later in the list of games, because players who are connected directly see each other's IP address. See
+"Direct connections".
 
-It is an Ed25519 signature over the UTF-8 text `<id>\n<version>\n<bundle.sha256 in lower case>`. In Node:
+### Bundle
+
+A `.tar.gz` of at most 100 MiB, packed and unpacked, with at most 10,000 files. Links, special files and
+names that lead out of the package are refused.
+
+- **Only the folder `web/` can be read by browsers.** The page starts at `web/index.html`. The server part and
+  the simulation belong outside of it.
+- The files of a version are cached for good, except HTML. A changed file needs a new version.
+- The icon and the cover are read from the paths in `entry`.
+
+### Signature
+
+Ed25519 over `<id>\n<version>\n<sha256 of the bundle, lower case>`:
 
 ```js
-const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519'); // once; keep the private key off the release server
-const value = crypto.sign(null, Buffer.from(`${id}\n${version}\n${sha256}`), privateKey).toString('base64');
-const key = publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
+import crypto from 'node:crypto';
+
+const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519'); // once; keep the private key
+const signature = {
+  publicKey: publicKey.export({ format: 'der', type: 'spki' }).toString('base64'),
+  value: crypto.sign(null, Buffer.from(`${id}\n${version}\n${sha256}`), privateKey).toString('base64'),
+};
 ```
 
-A signature that does not hold is always refused. An unsigned game can be installed; the dialog says so. The key of the first signed version a server installs is pinned in `installed_games.signing_key`, and from then on an update that is unsigned or signed with another key is refused and recorded in `last_error`. This guards updates against a stolen release account, not the first installation. There is no key rotation: a publisher who lost the key has to ask admins to remove the game and install it again (rankings are kept). `permissions` and `apiVersion` are not signed; widening them needs an admin's approval anyway.
+- A game without a signature can be installed. The admin sees that it has none.
+- A wrong signature is always refused.
+- The key of the first signed version is remembered. From then on the server takes only versions with that key,
+  so whoever takes over the web address of a game cannot change what servers run. There is no way to
+  change the key, except to remove the game and install it again.
 
----
+## Installing and updating
 
-## 3. Server Runtime (`GamePluginManager` & `VeyvoxGameServerPlugin`)
+Admins do this in the settings of the instance, under Games. The routes are in [api.md](api.md#games).
 
-### 3.1. Plugin Contract
+1. **Look.** `POST /admin/games/preview` reads the manifest and answers what the game is and asks for, and
+   the hash of the manifest. Nothing is stored.
+2. **Install.** `POST /admin/games` with the hash and the answer about `realtime.direct`. If the manifest is
+   another one by now, it refuses with `game_manifest_changed`: the admin gets what they saw.
+3. The bundle is loaded, compared with its size and SHA-256, and unpacked next to its place. The server part
+   is started once, to see that it works. Only then the game is there. A failure leaves nothing behind and says
+   why in `details.reason`.
 
-Each plugin's `entry.server` ESM module exports a factory `createGamePlugin(host: GameHostContext): VeyvoxGameServerPlugin`:
+Manifests and bundles come from public addresses only, so an address cannot be used to reach something inside
+the operator's network. Authors who try a game on their own computer set `GAMES_FROM_THIS_MACHINE=true`.
 
-- **`GameHostContext`** (scoped to `(gameId, version)` — never exposes raw DB handles, JWT secrets, or other games' data):
-  - `getChannelSpaceId(channelId): string | null`
-  - `isUserInVoice(channelId, userId): boolean`
-  - `notifyChannel(channelId, roomId, roomListChanged?)` — emits WS `game_updated` via `sendToChannel` (`VIEW_CHANNEL`-filtered)
-  - `getProfiles(spaceId, userIds): Record<string, SanitizedGameProfile>` — current sanitized user/nickname profiles
-  - `progression.settleRound(input)` — atomic, idempotent round settlement scoped to `host.gameId`
-  - `progression.readRanking(spaceId, viewerUserId, { limit, offset })` — paginated space ranking + `me`
-  - `log` — game-scoped logger (`info`, `warn`, `error`)
-- **`VeyvoxGameServerPlugin`**:
-  - `createRoom(channelId, userId, body, query)` → `{ roomId, result }`
-  - `getState(roomId, channelId, userId, query)` → private player/spectator snapshot
-  - `handleCommand(roomId, channelId, userId, body, query)` → command result
-  - `listRooms(channelId)` → `GameRoomSummary[]` (`roomId`, `gameId`, `version`, `phase`, `playerCount`, `maxPlayers`, `hostId`, `hostName`)
-  - `hasActiveRooms?()` → used for version draining
-  - `tick()` → invoked every 1 second while the version is running, never while the previous one has not returned
-  - `dispose()` → cleanup on unload, drain completion, or server shutdown
+**Updates.** The server looks every 6 hours at the manifests of the games that update themselves; an admin can
+also ask for it.
 
-*Trust boundary:* `server.mjs` executes code on the server's machine, which is why only instance admins can register manifest URLs and the admin UI displays a trust warning. Its own process (3.3) limits what a mistake can break; it is not a sandbox for hostile code.
+| | |
+|---|---|
+| Rooms that are open | go on with their version. New rooms get the new one |
+| The new version asks for more `permissions` | it waits until an admin agrees, and the old one goes on |
+| The new version starts to ask for `realtime.direct` | it does not wait. It is off until an admin allows it |
+| The update fails | the old version stays, and the list says why |
+| `POST /admin/games/:gameId/rollback` | back to the version before, once. The game does not update itself any more then |
 
-### 3.2. Lifecycle, Fail-Soft Seeding, Auto-Update & Multi-Version Draining
+A version is deleted when it is neither the active one nor the one before and its last room is over.
 
-- **Persistent storage:** `GAMES_DATA_DIR` (defaults to `<dirname(DB_PATH)>/games`, i.e., `/app/data/games` in Docker).
-- **Default game seeding (Juno & Jolf):** `instance_settings.default_games_seeded` stores a per-game bitmask (`1` = Juno, `2` = Jolf). On boot, for each default game whose bit is unset and whose manifest URL (`DEFAULT_JUNO_MANIFEST_URL`, `DEFAULT_JOLF_MANIFEST_URL`) is non-empty, `GamePluginManager` sets its bit and asynchronously installs it if neither its `id` nor its `manifestUrl` already exists in `installed_games`. Existing instances upgrading from pre-Jolf versions (`default_games_seeded = 1`) seed Jolf without re-seeding a removed Juno, and instances that already installed Jolf manually are left untouched. Seeding is **fail-soft**: offline boots still start cleanly and record `status = 'error'` + `last_error` for later retry (never overwriting an existing `installed` row). Because each game's bit stays set, explicitly removing a default game prevents automatic re-installation on subsequent boots.
-- **Auto-update scheduler:** runs periodically (`GAMES_AUTO_UPDATE_INTERVAL_MS`, default 6 hours) for installed games with `auto_update = 1`, sending `If-None-Match` (`manifest_etag`) to avoid redundant transfers.
-- **Multi-version draining:** when a newer version is installed or auto-updated, the new bundle is downloaded, SHA-256 verified, extracted, and started once as a check before `activeVersion` switches to it. New rooms are created on `activeVersion`. Existing rooms remain pinned via `roomAffinities` to their original version (and continue fetching their pinned frontend assets at `/api/games/:gameId/v/:version/assets/*`) until the last room on the old version ends, at which point `GamePluginManager` calls `dispose()` on the old plugin instance. The version that was just replaced stays on disk as `previous_version`; anything older is removed. Directories left by a server stopped mid-drain are removed at the next boot. If an update fails at download, verification, or load time, the active version continues running undisturbed and `last_error` is recorded.
-- **Rollback:** `POST /api/admin/games/:gameId/rollback` makes `previous_version` active again. Rooms open on the version left behind finish there. It turns `auto_update` off, or the next check would install the same version again; a manual update still can. Only one step back exists.
-- **Turning a game off:** `PATCH /api/admin/games/:gameId {disabled: true}` stops its code, ends its rooms (clients get `game_updated` with `roomListChanged`) and keeps its files, settings and rankings. Turning it on again also clears an `error` status caused by crashes.
-- **Lazy start:** boot only checks that the files are there. A version starts with the first room created on it, and once at install or update, so a broken bundle is refused before it becomes active.
-- **Removal:** `DELETE /api/admin/games/:gameId` disposes all loaded versions, removes `data/games/<gameId>/`, deletes the `installed_games` row (cascading `space_enabled_games`), and broadcasts `space_games_updated` to all spaces. Historical `game_player_stats` / `game_round_*` rows are preserved.
+**Where people can play.** An admin turns a game on or off for the instance, and says whether spaces have it by
+default. In each space, somebody with `MANAGE_SPACE` can decide otherwise.
 
-### 3.3. Process Isolation
+**Removing** a game ends its rooms and deletes its files. Results and rankings stay, and are there again if it is
+installed again.
 
-`GAMES_PLUGIN_ISOLATION=process` (default) gives every running version its own Node process. `inline` imports it into the server, as earlier versions did, and is only an escape hatch: it has none of what follows.
+**The first games.** A new instance installs Juno and Jolf. `DEFAULT_JUNO_MANIFEST_URL` and
+`DEFAULT_JOLF_MANIFEST_URL` name other addresses; an empty value installs none. A game that an admin removed does
+not come back.
 
-**Lifetime.** The process starts with the first room (or for a moment at install and update, to try the bundle) and stops 60 seconds after the last room closed. State a plugin keeps outside rooms is lost then. A server without open rooms runs no plugin process. The process ends when its pipes close, so it does not outlive a killed server; shutdown asks for `dispose()` and kills after one second.
+## The server part
 
-**Channels.** Requests go to the child's stdin and are read asynchronously. The host API returns values, not promises, and published games rely on that, so a host call writes to fd 3 and then blocks reading fd 4. Whether those pipes block is up to the platform: reads and writes treat `EAGAIN` as "wait and try again". Messages are length-prefixed JSON of at most 4 MiB, so arguments and results must be JSON values. `notifyChannel` and `log` do not wait for an answer.
+One program per game and version. It has the rooms, checks the moves and says what each player sees. It is
+started with its first room and stopped 60 seconds after its last one is over, so **nothing outside of a room is
+kept**.
 
-**What the plugin gets.** `NODE_ENV` and `TZ` as its whole environment (Windows adds its fixed system variables), read access to its own directory, a V8 heap of `GAMES_PLUGIN_MEMORY_MB`, and the builtins that only compute (`crypto`, `events`, `util`, `zlib`, ...). Importing `fs`, `child_process`, `worker_threads`, `net`, `http` and the like fails, `fetch` and `WebSocket` are absent, and Node's permission model denies files, processes, threads and native addons underneath. Console output is discarded; use `host.log`.
+### In JavaScript
 
-**Limits and recovery.** A call without an answer for 5 seconds, a resident size above the heap limit plus 160 MiB, an invalid message, or an error thrown outside a call ends the process. An error thrown inside a call only fails that call, as before. After a crash the version's rooms are gone (`game_updated` with `roomListChanged: true`), requests that were waiting get `503 game_crashed`, and a new room may start it again after 1 second, then 4. The third crash within 10 minutes sets `status = 'error'` with the reason in `last_error`. An admin can roll back, update, or turn the game off and on. `gamePluginStats` (`gamePluginManager.ts`) counts starts and crashes.
+`entry.server` is one ES module (`.mjs` or `.js`) that exports `createGamePlugin(host)`:
 
-**What it is not.** Node's documentation says the permission model does not protect against malicious code, and the lock-down in `pluginChild.ts` removes tools rather than proving there are none left. The child runs as the same system user as the server. Treat a plugin as code you trust.
+```js
+export function createGamePlugin(host) {
+  const rooms = new Map();
+  const summary = (room) => ({
+    roomId: room.id, gameId: host.gameId, version: host.version, phase: 'lobby',
+    playerCount: room.players.size, maxPlayers: 8, hostId: room.hostId, hostName: null,
+  });
 
-**Alternatives not taken.** `worker_threads` share the process, so an exhausted heap or `process.exit` still reaches the server. `isolated-vm` is a native addon for every platform and would break the plugins' use of Node globals. Containers per plugin would need a Docker socket.
+  return {
+    createRoom(channelId, userId) {
+      const room = { id: crypto.randomUUID(), channelId, hostId: userId, players: new Set([userId]) };
+      rooms.set(room.id, room);
+      return { roomId: room.id, result: { joined: true } };
+    },
+    getState(roomId) {
+      return { players: [...rooms.get(roomId).players] };
+    },
+    handleCommand(roomId, channelId, userId, body) {
+      const room = rooms.get(roomId);
+      if (body.type === 'leave') {
+        room.players.delete(userId);
+        if (room.players.size === 0) rooms.delete(roomId);
+      } else if (body.type === 'join') {
+        room.players.add(userId);
+      } else {
+        throw new Error('validation_failed');
+      }
+      host.notifyChannel(channelId, roomId, true);
+      return { ok: true };
+    },
+    listRooms(channelId) {
+      return [...rooms.values()].filter((room) => room.channelId === channelId).map(summary);
+    },
+    tick() {},
+    dispose() {},
+  };
+}
+```
 
----
+It runs in Boa, a JavaScript engine that is compiled to WebAssembly itself (`crates/game-js`). There are the
+objects of the language, `console` (into the log of the server), `crypto.getRandomValues` and
+`crypto.randomUUID`. There is no Node, no `fetch`, no timer and no other module: bundle everything into one
+file. Calls to `host` answer at once. A method may return a promise, if that promise needs nothing from outside to
+settle.
 
-## 4. Frontend Isolation & `VeyvoxGameBridge`
+### In WebAssembly
 
-### 4.1. Opaque-Origin Sandbox & Explicit-Origin Asset CSP
+`entry.server` may be a `.wasm` file (`apiVersion: 2`): a WASI command program that reads its standard input and
+writes to its standard output. Any language that compiles to `wasm32-wasip1` will do. It is faster than
+JavaScript, which matters for bots that think.
 
-Game frontends render inside `<iframe src="/api/games/<gameId>/v/<version>/assets/index.html?r=<roomId>" sandbox="allow-scripts allow-pointer-lock" allow="fullscreen; gamepad; autoplay" />` — deliberately **without** `allow-same-origin`, which must never be added: the game is served from Veyvox's own origin and would reach the account. The asset route serves the bundle's `web/` directory, so the page is always `web/index.html`; `entry.client` is only checked to exist at install. The iframe runs in an opaque `null` origin and cannot read the host's `localStorage`, cookies, DOM, or JWT.
+Each message is four bytes of length (little endian), then JSON of at most 4 MiB:
 
-Because `'self'` does not match the server origin inside an opaque-origin iframe, `GET /api/games/:gameId/v/:version/assets/*` emits a dedicated enforcing CSP via `buildGameAssetCsp(origin)` (see [web-security.md](web-security.md#4-route-level-override)):
-- `script-src`, `style-src`, `img-src`, `media-src`, `font-src`, `base-uri` allow the server's explicit request origin (`http(s)://host[:port]`)
-- `connect-src 'none'` forces all network API calls through the `postMessage` bridge
-- `worker-src blob:` lets a game run a worker of its own code, such as a clock that goes on while the window is hidden. The worker inherits this policy, so it has no network either
-- `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` restrict framing to the Veyvox app
-- Versioned assets are served with `Cache-Control: public, max-age=31536000, immutable`; HTML files with `no-cache`
+| Message | |
+|---|---|
+| `{"type": "call", "method", "args"}` | somebody wants something of the other side |
+| `{"type": "return", "value"}` | the answer |
+| `{"type": "throw", "name", "message"}` | the answer if it went wrong |
 
-### 4.2. `postMessage` v1 Protocol (`VeyvoxGameBridge`)
+- The first call is `start` with `[{gameId, version}]`. The others are the methods below.
+- The server calls one method at a time. While the game works on it, the game may call the methods of the host the
+  same way, and gets an answer before anything else.
+- Writing without being asked ends the program. So does reading on instead of answering.
+- The program ends when its input ends.
+- What it writes to standard error goes to the log of the server.
+- It has a clock and random numbers. Files, network, arguments and environment are not there.
 
-`VeyvoxGameBridge` validates `event.source === iframe.contentWindow` on every incoming message and posts responses to the iframe (`protocolVersion: 1`):
+### What the game has to do
 
-| Direction | Message `type` | Purpose |
-|-----------|----------------|---------|
-| Game → Host | `game:ready` | Signals iframe mount; host replies with `host:init` (`gameId`, `version`, `roomId`, `channelId`, `spaceId`, sanitized `user`, `locale`, `reducedMotion`, `audio`, `focused`, `focusReason`, `visible`, `capabilities`, `features`). `features` says what this Veyvox and this room offer: `realtime` (only with the permission), `visibility`, `keyEvents`, `presentation`, `registeredSfx`, from 1.18.6 `focusReason` and `realtimeStats` (with `realtime`), and from 1.18.7 `realtimeDirect` (with `realtime`), each `1`. Absent on Veyvox before 1.18.4. |
-| Game → Host | `game:api_request` | Proxies `{ requestId, endpoint: 'state' \| 'command' \| 'ranking', method, query, body }` through Veyvox's authenticated `api.games.*` client and replies with `host:api_response`. The game never sees the JWT. |
-| Game → Host | `game:storage_get` / `game:storage_set` | Scoped preference persistence under `veyvox-game-pref:<gameId>:<key>` (max key 128 chars, max value 32 KiB UTF-8). For `gameId === 'juno'`, transparently migrates legacy `backspace-juno-preferences` on first read. |
-| Game → Host | `game:audio_play_sfx`, `game:audio_music_play`, `game:audio_music_pause`, `game:audio_music_volume` | Proxies audio through `AudioManager`'s master output bus so `outputDeviceId`, limiter, deafen, global SFX volume, and focus-based music pausing work identically to native UI. `assetPath` is strictly validated as a relative path ending in `.ogg`, `.mp3`, `.wav`, or `.webm` under `/api/games/<gameId>/v/<version>/assets/`. |
-| Game → Host | `game:audio_register_sfx` | `{ id, wavBytes }` registers a sound the game made itself; `game:audio_play_sfx` with `sfxId` instead of `assetPath` plays it. WAV only, at most 1 MiB and 10 s each, 64 sounds and 120 s in all. Answered with `host:audio_sfx_registered` `{ id, ok, code?: 'invalid' \| 'too_large' \| 'too_many' }`. |
-| Game → Host | `game:set_keys`, `game:key_event`, `game:set_presentation` | Keyboard and screen, see 4.4 and 4.5. |
-| Game → Host | `game:realtime_open`, `game:realtime_send`, `game:realtime_close` | Data channel, see 4.3. |
-| Game → Host | `game:leave_room`, `game:minimize` | Leaves the game room (unmounting the iframe and stopping audio) or returns to the voice mosaic while keeping the room session mounted. |
-| Host → Game | `host:ws_invalidated` | Relays WS `game_updated` events for the active room. |
-| Host → Game | `host:audio_changed`, `host:focus_changed`, `host:locale_changed` | Pushes live deafen/SFX-volume, focus/visibility, and locale changes; host also pauses/resumes proxied music automatically on focus loss or deafen. `host:focus_changed` with `focused: false` carries a `reason` (`features.focusReason`), and is sent again when only the reason changes: `hidden` (not on screen), `window` (another window is in front), `covered` (a dialog or panel of Veyvox), `reconnecting` (the call) or `deafened`. With several at once the first in that order is given. A match can go on through `deafened`; a call that rings changes nothing, its card leaves the game free. |
-| Host → Game | `host:visibility_changed` | `{ visible, reason }`, whether the game is on screen: `shown`, `minimized` (back to the mosaic), `navigated` (another view of Veyvox) or `page_hidden` (another tab, a minimized window, the phone locked). Unlike focus it does not change for a dialog, a click elsewhere or being deafened, so a game can stop drawing on it. |
+| Method | |
+|---|---|
+| `createRoom(channelId, userId, body, query)` | opens a room: `{roomId, result, simulation?}`. `result` goes to who asked, `simulation` to the simulation |
+| `getState(roomId, channelId, userId, query)` | what this person may see. **Never send one player the secrets of another** |
+| `handleCommand(roomId, channelId, userId, body, query)` | a move, or anything else somebody does |
+| `listRooms(channelId)` | the open rooms: `{roomId, gameId, version, phase, playerCount, maxPlayers, hostId, hostName}`; `phase` is `lobby`, `playing` or `finished` |
+| `tick()` | called every second: clocks, bots, rooms that nobody uses |
+| `dispose()` | the last call |
+| `hasActiveRooms()` | optional |
+| `handleSimulation(roomId, channelId, message)` | optional: what the simulation said |
 
-### 4.3. Data Channel Between Players (`realtime.data`)
+`body` and `query` come from the page of the game and can be anything. The server only makes sure who `userId`
+is, that they sit in the call and that the room is one of that channel.
 
-For games that send many small messages a second. `fast` messages go directly from browser to browser where the two networks allow it, everything else through the LiveKit room of the call everyone is already in. None goes through the Veyvox server or reaches anyone outside the game room.
+An error whose message is one of the codes of the server (`packages/shared/src/errors.ts`) reaches the page as
+that code. Every other error is `internal_error` for the page, and stands in the log.
 
-| Direction | Message | Meaning |
+### What the game can ask
+
+| Method of `host` | Permission |
+|---|---|
+| `gameId`, `version` | |
+| `getChannelSpaceId(channelId)` | |
+| `notifyChannel(channelId, roomId, roomListChanged?)`: whoever sees the channel gets `game_updated`, and the pages read the state again | |
+| `log.info`, `log.warn`, `log.error` `(message, details?)` | |
+| `isUserInVoice(channelId, userId)` | `voice.presence` |
+| `getProfiles(spaceId, userIds)`: `{userId, username, displayName, nickname, avatarUrl, avatarColor}` by id | `profiles.read` |
+| `progression.readRanking(spaceId, userId, {limit, offset})` | `ranking.read` |
+| `progression.settleRound(round)` | `ranking.write` |
+| `tellSimulation(roomId, message)` | `realtime.data`, and a simulation in the manifest |
+
+### Limits
+
+| | |
+|---|---|
+| Memory | 128 MiB (`GAMES_PLUGIN_MEMORY_MB`, at least 32) |
+| Start | 20 s |
+| A call | 5 s; `tick` 30 s; `dispose` 1 s |
+| Calls that wait | 32 |
+| Body of a request to a game | 8 KiB |
+| Log | 20 lines for each call, 1,000 bytes each |
+
+A program that takes too long, needs too much memory or breaks is ended. Its rooms are gone, and requests that
+wait for it get `game_crashed`. Nothing else on the server notices. It may start again after one second, then after
+four, and so on. After three crashes in 10 minutes the game stays off until an admin turns it off and on, updates it
+or goes back a version.
+
+## Rooms
+
+A room belongs to one voice channel. A channel can have several, also of different games.
+
+**Who plays.** A person who sits in the call of that channel. Everybody else is refused: with `game_voice_required`,
+or `channel_not_found` if they may not enter the channel, and a bot with `forbidden`. Looking on is up to the game:
+whoever sits in the call can ask for the state of a room.
+
+**From beginning to end:**
+
+1. `POST /channels/:id/games/:gameId/rooms` calls `createRoom` and answers `{roomId, version, features, result}`.
+2. The page asks for the state (`GET …/rooms/:roomId`) and sends moves (`POST …/rooms/:roomId`).
+3. The game calls `notifyChannel` when something changed. Everybody who sees the channel gets `game_updated`,
+   and the pages ask again. The event says only that something changed, since each player may see something else.
+4. The room is over when the game does not name it in `listRooms` any more. The server looks every second.
+
+A person can open 5 rooms at once and then 5 a minute, and send 60 commands at once and then one a second. What is
+faster than that belongs into real-time messages.
+
+**Who is in a game** is seen from outside of the call, like who shares a screen. The client says in `voice_status`
+which room it has open. The server passes it on only if that room is open in that call, and adds the name of the
+game. It ends when the person leaves the room or the call, or the room is over.
+
+**On the screen.** `GamesPicker` lists the games of the space. An open room is a tile in the call with a button to
+join, and nobody loads or hears a game before they press it. A minimized game stays loaded and goes on. If the
+connection of the call breaks, the page of the game stays for up to 60 seconds, so that a match survives it.
+
+## Real time
+
+A game with `realtime.data` has a connection of its own between its players. It goes through `veyvox-play`, a
+program that the server starts, over QUIC (WebTransport) on UDP. It has nothing to do with sound and pictures of the
+call.
+
+Two kinds of messages:
+
+| | `fast` | `reliable` |
 |---|---|---|
-| Game → Host | `game:realtime_open { requestId }` | Answered with `host:realtime_opened { requestId, ok, selfId, maxFastBytes, maxReliableBytes, code? }`; `code` is `not_permitted` or `closed`. After a successful answer come the state and the peers, also when asked again. |
-| Game → Host | `game:realtime_send { to, channel, data }` | `to` is a list of user ids, `channel` `fast` or `reliable`, `data` a string or an `ArrayBuffer`, which arrives as what it was sent as. |
-| Game → Host | `game:realtime_close` | Stops sending and receiving. |
-| Host → Game | `host:realtime_peers { peers }` | The whole list, on every change: `{ userId, displayName, avatarUrl, connected, direct? }`. `direct` is true while `fast` messages to this person do not go through the call's server (`features.realtimeDirect`). They can then be more frequent: through the server, more or larger ones than it takes wait in line. |
-| Host → Game | `host:realtime_message { from, channel, data }` | `from` is the sender's LiveKit identity, which the server issued. Nothing in the message can change it. |
-| Host → Game | `host:realtime_state { state, congested, rttMs?, lossPercent? }` | `open`, `reconnecting` or `closed`. `congested` is true once the browser has held back `fast` messages for 50 ms; the game should send less. The queue fills for a few milliseconds in every good call, and those are not reported. `rttMs` is this client's round trip to the call's server, `lossPercent` the share of voice and video packets lost lately, in the worse direction (`features.realtimeStats`): read once a second, sent when they changed, absent while unknown. Between two players the way is about half of each one's `rttMs` together. |
-| Host → Game | `host:realtime_error { code }` | `too_large`, `rate_limited`, `not_peer`, `not_permitted` or `closed`; each code at most once a second. |
+| For | positions, inputs: what is old after 20 ms | shots that hit, goals, chat: what must arrive |
+| Arrives | mostly. A lost one is not sent again, and order is not kept | always, in order, while the connection stays |
+| At most | 1,200 bytes. Plan with 1,100 (`maxFastBytes`) | 16 KiB |
 
-- **Peers.** Someone is a peer when they are in the LiveKit room and their voice status, which the server checks (5.1), names the same game and room. That is checked on sending and again on receiving. A person whose connection drops stays listed for 15 seconds with `connected: false`; someone who closes the game goes after about 1.5. While this client itself reconnects, the list stands still.
-- **Addressing.** Each packet names its recipients (`destinationIdentities`) and the topic `game:<gameId>:<roomId>`. `useLiveKit` hands packets on a `game:` topic to `gameDataBus` before its own `handleDataReceived` sees them, so a game cannot send a `stream_watch`, and no one else in the call gets the packet.
-- **Direct links** (`GameDirectLinks`). Each pair of peers opens one WebRTC connection with an unordered data channel without retransmission, for `fast` only.
-  - *Why.* LiveKit's own lossy channel stops for about a second when a packet is lost on the way to it, because its SCTP stack waits at least that long before it goes on. Nothing in a client can change that, and a direct connection has no such server.
-  - *Arranging.* The two clients exchange `ready`, descriptions and candidates as `reliable` packets on the topic `game:<gameId>:<roomId>:link`, which an older client ignores. The one with the smaller user id calls, only after the other has said `ready`. The servers for STUN and TURN are the ones LiveKit gave the call.
-  - *Falling back.* A link counts while both sides hear each other: they ping every 250 ms, and after 1.5 s of silence the packets go through the call again, until something is heard. A link that never opened is tried again after 5 s, then with doubled waits up to a minute. Someone without a link is reached through the call from the first packet on.
-  - *Same checks.* Size, rate, peers and packet format are those of the call. A packet that finds more than one other waiting is dropped.
-  - *Addresses.* A direct connection shows the two players' IP addresses to each other, as in most games between two computers. Only people with the same game room open, of a game with `realtime.data`, get to see them; others in the call do not, and the game itself never does.
-- **`fast`** is unordered and may be lost: at most 1200 bytes. When the connection does not keep up, messages are dropped, never queued. **`reliable`** is ordered and arrives: at most 14 KiB. Up to 256 KiB may wait; more is refused with `rate_limited`. While reconnecting it is refused with `closed`, and the game decides what to send afterwards.
-- **Limits.** 200 messages and 256 kB a second per client, both channels together, counted once however many recipients a message has, so the same data for several people belongs in one message. A receiver drops what one sender sends beyond that.
-- **Voice first.** Voice travels as media, not in these channels, and the small `fast` buffer keeps game data from piling up in front of it.
-- **The own screen share yields.** A share takes all the upload there is, and every packet of the game then waits behind it. While a channel is open and the video sent fills the browser's estimate of the upload for three seconds, the share is held to 60 % of it, and to less if that still fills it (`utils/shareUplink.ts`). The limit is raised again step by step where there is room, with a growing wait after a step that was too much, and ends with the channel. A share that fits is not touched, and the saved quality never changes.
-- **A packet's path in the client** has no store, no React state and no log in it: `gameDataBus` to `GameRealtimeChannel` to `postMessage`, and back. A test holds that.
-- **A receiver trusts the sender's browser as far as the game does.** The host of the match is a player's browser; Veyvox proves who sent a message, not that it is fair.
+A fast message that is too large for the network between two people goes the reliable way.
 
-A game stays open through a reconnect of the call: `GameSession` keeps the iframe while voice is reconnecting or rejoining the same channel by itself, for up to 60 seconds, and unmounts it at once when the user leaves, changes channel or the call is over. Going in and out of the call's fullscreen keeps it too, where the browser can move a frame without reloading it (`moveBefore`, Chromium 133 and later); elsewhere the game reloads as it always did.
+### The page opens it
 
-### 4.4. Keyboard
+The page does not connect by itself, its policy forbids that. It asks Veyvox through the bridge:
 
-The game's iframe gets the keyboard when it comes on screen and when the user returns to it, unless they are typing or a dialog is open. Then the browser gives the page no key events, and push-to-talk would stop working. Where a desktop app hook handles shortcuts nothing is lost. In a browser with a shortcut set:
+```js
+let port;
 
-- A game sends `game:set_keys { codes }` with the `KeyboardEvent.code`s it uses, and `game:key_event { code, down }` for **every** key it gets, up and down. Until it has sent `set_keys`, Veyvox does not move the keyboard to it by itself; a click on the game still does.
-- Veyvox takes a key event only while that iframe has the keyboard, and only for `pushToTalk`, `toggleMute` and `toggleDeafen`. The camera, screen sharing and hanging up cannot be reached from a game.
-- Everything held is let go when the iframe or the window loses the keyboard, the game's page starts over, or the game closes.
-- If the push-to-talk shortcut is made of keys in `codes`, the user gets one notice.
+window.addEventListener('message', (event) => {
+  if (event.source !== window.parent) return;
+  if (event.data.type === 'host:realtime_opened' && event.data.ok) {
+    port = event.ports[0];
+    port.onmessage = ({ data: message }) => receive(message);
+  }
+});
 
-`gameFocusKeeper.ts` keeps the keyboard there while the game is on screen and uncovered:
+window.parent.postMessage({ type: 'game:realtime_open', requestId: '1', port: true }, '*');
 
-- A field or button that a script of Veyvox focuses by itself, more than a second after the user's last click or key, does not get the focus. Tab and a screen reader leave the game as in any page.
-- After a click on one of Veyvox's buttons, a closed panel, and going in or out of the call's fullscreen, the game gets it back. Not while the user types, has a menu or a dialog open, holds the pointer, selected text, or walks the page with Tab.
+function sendInput(bytes) {
+  port.postMessage({ type: 'game:realtime_send', to: 'game', channel: 'fast', data: bytes }, [bytes]);
+}
+```
 
-**A locked pointer** (`requestPointerLock`) survives all of that, also a Veyvox panel over the game, a notice and a call that rings. The browser itself ends it when the page goes in or out of fullscreen or another window comes to the front, and only a click in the game can lock it again: listen to `pointerlockchange` and say so on screen. Push-to-talk works with a locked pointer and keys held.
+With `port: true` (if `features.realtimePort` is there) the answer brings a `MessagePort`. All `realtime_*`
+messages then go straight to the worker of Veyvox that has the connection. **Use it**: without it each message
+waits for the page of Veyvox, which also draws the call. Without a port the same messages go through `postMessage`.
 
-### 4.5. Screen
+| Message | |
+|---|---|
+| `game:realtime_open {requestId, port?}` | asks for the connection. Asking again without `port` repeats the state and the players |
+| `host:realtime_opened {requestId, ok, selfId, maxFastBytes, maxReliableBytes, code?}` | `ok` means that the connection is being made, not that it is there. `code` is `not_permitted` (the manifest has no `realtime.data`) or `closed` (not in the call) |
+| `game:realtime_send {to, channel, data}` | `to` is a list of user ids, `"all"` or `"game"`. `data` is a string or an `ArrayBuffer` |
+| `game:realtime_close` | ends it |
+| `host:realtime_message {from, channel, data}` | `from` is a user id, or `"game"`. From the simulation `data` is always an `ArrayBuffer` |
+| `host:realtime_peers {peers, seat, ticksPerSecond?}` | the **others**: `{userId, displayName, avatarUrl, connected, seat, direct?}`. `seat` is one's own. `ticksPerSecond` is there with a simulation |
+| `host:realtime_state {state, congested, rttMs?, lossPercent?}` | see below |
+| `host:realtime_error {code}` | something was not sent. At most one of each code in a second |
 
-`game:set_presentation { immersive, orientation, keepAwake }` says how the game wants the screen; `orientation` is `any`, `landscape` or `portrait`. It holds while the game is on screen and is answered with `host:presentation_changed`, with the same fields, for what is in effect now and whenever that changes.
+**States.** The first is `reconnecting`, as there is no connection yet. Say hello when `open` comes, each time.
+`reconnecting` later on: Veyvox comes back by itself on the same port, the seat is kept, and nothing arrives
+meanwhile. Do not ask for another connection then, that would start again from nothing. `closed`: it is over; now
+asking again makes sense. `congested` says that this network cannot carry what is sent: send less.
+`rttMs` and `lossPercent` are those of the way to the server, measured with a small fast message four times a second.
+The loss is that of the last 10 seconds, on the way there or back.
 
-- `immersive` and `orientation` apply on phones. The game covers the whole page, in fullscreen where the browser has it; the orientation follows only then. The Android app does all of it natively ([mobile-native.md](mobile-native.md)). iPhone browsers have neither, so only Veyvox's own bars go away.
-- Over an immersive game Veyvox always draws three buttons at the top: microphone, call controls, leave the room. The call controls button, or leaving fullscreen, brings the normal call screen back until the user returns to full screen or reopens the game.
-- `keepAwake` keeps the screen on, on any device that can.
+**Errors.**
 
-### 4.6. Notes for Authors
+| Code | |
+|---|---|
+| `too_large` | larger than the table above allows |
+| `rate_limited` | over the limit below |
+| `not_peer` | `to` names somebody who is not there |
+| `not_permitted` | the game may not do this |
+| `closed` | not connected. Fast messages are dropped without an error while it reconnects |
 
-- **Minimized, the game's frame has no size.** The page stays loaded and its window is 0×0. Do not count on `requestAnimationFrame` there: Chromium goes on calling it at the full rate (measured in 1.18.6), another browser may stop. Stop drawing on `host:visibility_changed` with `visible: false`, skip a canvas of size zero, and simulate and send from the worker clock below, not from the drawing loop.
-- Run the match's clock in a `blob:` worker. Timers of a hidden page are slowed down; a worker's messages are not.
-- Send only to peers with `connected: true`, and send the full state again when one returns.
-- Check `features` before using anything from 4.3 to 4.5; the same bundle then runs on an older Veyvox.
-- Measure your own frames. The game has a process of its own in Chromium browsers and in the desktop app, so Veyvox's work does not hold up its thread, but both share the graphics card. While a game is on screen Veyvox blurs and animates nothing beside or over it. `scripts/load/game-call.mjs` measures a whole call with a game in it.
-- Ask for browser fullscreen only from a click, and not when the game is already in an immersive presentation.
+**Limit.** 400 messages and 512 KiB a second, counted when sending. A message to three named people counts three
+times, one to `"all"` or `"game"` once. The server counts as well: it drops fast messages that are too many and lets
+reliable ones wait. Somebody who cannot take their reliable messages fast enough is disconnected and comes back.
 
----
+### The simulation
 
-## 5. Multi-Room Voice Mosaic UX
+`entry.simulation` is a WebAssembly module with the rules, which `veyvox-play` calculates 128 times a second in a
+thread of its own. Players send what they do, the module says where everything is. The result does not depend on
+the computer of a player, and cheating is harder.
 
-Multiple rooms — of the same game or different games — can coexist in a single voice channel:
+**It exports**
 
-- **`GamesPicker`**: lists enabled games for the current space (`GET /api/spaces/:spaceId/games/available`) with cover/icon art, description, and player range. Selecting a game that already has active rooms in the voice channel offers **Join existing room** (showing active rooms with player counts and phase) or **Create new room**; otherwise it creates and enters a room directly.
-- **Explicit "Join game room" opt-in (`GameTile` / `GameStage` / `GameSession`)**: active rooms appear in the voice mosaic as cards with a **"Join game room"** action (mirroring the screen-share watch flow). Voice participants do **not** mount the game `<iframe>` or hear any game audio until they explicitly join a room. Once joined, minimizing returns to the mosaic while keeping the iframe mounted so turn alerts and SFX continue until the user leaves the room or disconnects from voice. A reconnect is not a disconnect (4.3).
+| | |
+|---|---|
+| `memory` | |
+| `allocate(length) -> address` | room for what the next call gets |
+| `start(address, length)` | once, first: the JSON that `createRoom` returned as `simulation` |
+| `enter(seat, address, length)` | a player is there. The bytes are the user id, as text |
+| `leave(seat)` | they are not there any more. They come back with `enter` and the same seat |
+| `message(seat, reliable, address, length)` | what a player sent to `"game"` |
+| `tick()` | one step, 1/128 of a second |
+| `hear(address, length)` | optional: JSON from `host.tellSimulation` |
 
-### 5.1. Who Is in a Game
+**It imports from `veyvox`**
 
-People outside the call see who is in a game room, the way they see who is sharing a screen.
+| | |
+|---|---|
+| `send(seat, reliable, address, length)` | to one seat, or to everybody with 255 |
+| `say(address, length)` | JSON for `handleSimulation`, at most 64 KiB |
+| `log(address, length)` | a line for the log, at most 1,024 bytes |
 
-- **Source.** Only the client knows which room it has open, so it reports it as `game: { gameId, roomId }` on `voice_status` (`broadcastVoiceStatus()`), and `GameSession` sends that again whenever the joined room changes. Spectators and minimized rooms count: "in the game" means the room is open, not that the user holds a seat.
-- **What the server passes on.** `ConnectionManager.setVoiceGame` keeps the report only when `GamePluginManager.findRoom` finds that room open in the sender's voice channel, and adds the installed game's `name`. Viewers get it as `game` in `voice_status_update` and in `voiceUserStates` (`ready`, `space_voice_state`), with the same `VIEW_CHANNEL` filter as the other voice flags. It is held in memory, and counts only while the user sits in the channel it was reported for.
-- **When it ends.** Leaving the room, the call or the channel removes it. When a room closes (it ended, its version crashed, the game was turned off or removed) the manager calls `onRoomClosed`, and the server clears it for everyone who was there, without waiting for their clients.
-- **Where it shows.** A controller badge in the voice user row (channel sidebar, mobile channel list, mobile join sheet), beside the mute, deafen and LIVE marks, labelled `voice:badges.inGame` with the game's name.
-- **Joining from a profile.** `ProfileVoiceGame` (profile card and full profile) offers **Join game room**, or **Return to game** when this client is already in that room; never on the user's own profile, and disabled without `CONNECT` on the channel. It joins the voice channel if needed. `gameStore.requestRoom` then waits for the voice connection and the channel's room list, because a room is readable only from a seat in the call. A room that ended meanwhile gives the `game_room_not_found` text; going to another channel drops the request. A full or running room opens as it does from its tile, and the game decides what a newcomer may do.
+All numbers are `i32`. In Rust, with `crate-type = ["cdylib"]` and the target `wasm32-unknown-unknown`, that is:
 
----
+```rust
+#[link(wasm_import_module = "veyvox")]
+unsafe extern "C" {
+    fn send(seat: u32, reliable: u32, address: *const u8, length: usize);
+}
 
-## 6. Generic Progression & Ranking
+#[unsafe(no_mangle)]
+pub extern "C" fn tick() {
+    let world = step(); // one step of the rules, as bytes
+    unsafe { send(255, 0, world.as_ptr(), world.len()) };
+}
+```
 
-Tables added by migration `0057_games_platform.sql` (see [database.md](database.md#games-platform-0057)):
-- `game_round_results`: PK `(game_id, round_id)`
-- `game_round_participants`: PK `(game_id, round_id, user_id)`, optional `place` (`>= 1`), `team`, `score`, `xp` (`>= 0`), `outcome` (`completed | abandoned | unranked`)
-- `game_player_stats`: PK `(game_id, space_id, user_id)`, `total_xp`, `wins`, `completed_rounds`
+- **No clock, no chance, no files, no network.** Time is the number of `tick`s, and a seed for chance comes in the
+  setup. So the module calculates the same everywhere, and the page can run it too, to show a player's own steps
+  before the server confirms them. The page cannot load a file by itself, so the module has to be inside its script.
+- Seats are 0 to 63. A player keeps the seat when the connection drops, and it is free again when they leave the room.
+- Time stands still while no player is connected. Steps that are more than 100 ms late are left out.
+- It starts with the first player, or with the first `tellSimulation`. What the server part says before is kept.
+- A step that happens 128 times a second does not have to be sent as often. Sending every second or fourth step, and
+  drawing between two of them, saves the upload of the server.
 
-**Trust model:** each game's `server.mjs` computes standings and XP awards; `host.progression.settleRound()` validates generic invariants (idempotent `roundId`, non-negative integer `xp`, `place >= 1`, real non-bot/non-deleted space members, valid `outcome`) and commits results, participants, and stat increments in a single atomic transaction.
+| Limit | |
+|---|---|
+| Memory | 64 MiB |
+| `start` | 5 s |
+| every other call | about 1 s. That is only a stop for a game that never comes back: a step has 7.8 ms, and all games share the processor |
+| Messages that wait | 4,096. After that fast ones are dropped, and whoever sends a reliable one is disconnected |
 
-**Migration & account deletion:**
-- `0057_games_platform.sql` copies all historical `juno_round_results`, `juno_round_participants` (`card_count` → `score`), and `juno_player_stats` rows into `game_*` with `game_id = 'juno'`; `0058_drop_legacy_juno_tables.sql` then drops the `juno_*` tables.
-- `tombstoneUser()` deletes a tombstoned account's rows from `game_round_participants` and `game_player_stats` across all `game_id`s.
+A module that breaks a limit, sends to a seat above 63 or says too much at once (256 messages that wait) is
+ended. The connections of its room close, and `handleSimulation` gets `{"failed": "<reason>"}`. The next player
+who comes in starts it again with the same setup. The server part decides what that means for the match.
+
+**Both parts together.** The server part has the room, the people and the ranking. The simulation has the match.
+The simulation says who won with `say`, and the server part settles the round. `tellSimulation` works from the
+moment `createRoom` has answered, and throws before.
+
+### Direct connections
+
+With `realtime.direct`, and if an admin allowed it, `fast` messages between two players go from browser to browser
+(WebRTC). That saves the way over the server.
+
+| The admin | What happens |
+|---|---|
+| allows it | each pair of players tries to connect. `direct` in `host:realtime_peers` says who is. Where it does not work, or stops for 1.5 seconds, messages go through the server, and it is tried again later |
+| refuses it, or did not decide | **everything goes through Veyvox.** No player learns the IP address of another one, and no address is asked for |
+
+A game does not notice the difference, except that a message takes longer. It must never need a direct connection.
+Reliable messages, and everything from and to a simulation, always go through the server. A change by an admin counts
+for rooms that are opened afterwards. There is no TURN server for this, because `veyvox-play` already is a way that
+always works.
+
+### How a connection comes about
+
+1. The page asks. Veyvox asks the server: `POST /channels/:id/games/:gameId/rooms/:roomId/realtime`.
+2. The server looks whether the person sits in that call and has that room open, and answers
+   `{url, certificate, relay, ticket, stun?}`. The ticket is good for one connection and 30 seconds. `stun` is there
+   only if direct connections are allowed.
+3. A worker connects to `url` with WebTransport. The certificate is made by `veyvox-play` itself. The browser
+   accepts it because it gets its SHA-256 in the answer, so no domain and no certificate of the operator is needed.
+   Browsers accept such certificates for two weeks at most; there is a new one every 4 days.
+4. If nothing is connected after 2.5 seconds, or the browser has no WebTransport, it uses the WebSocket `/api/play` of
+   the server. All messages arrive there too, but a lost packet holds up everything behind it.
+5. If the connection breaks, it tries again at once, then after 250 ms, 1 s and every 2 s, and changes between
+   the two ways.
+
+A connection without a sign of life for 10 seconds is over. Leaving the room or the call, opening another room and
+the end of the room close it. A person has one game connection at a time.
+
+While a game is connected, `utils/shareUplink.ts` lowers the bitrate of the own screen share if the share fills the
+upload. Otherwise the messages of the game wait behind it ([voice.md](voice.md#a-share-beside-a-game)).
+
+### Ports and settings
+
+| Variable | Default | |
+|---|---|---|
+| `GAME_PORT` | `7777` UDP | games. It has to be open; without it players use the WebSocket |
+| `GAME_STUN_PORT` | `7778` UDP | tells players their own address. Only for direct connections |
+| `GAME_LISTEN` | all addresses | the address the program listens on |
+| `GAME_PUBLIC_HOST` | host of the public address | where players connect, if that is another host, or `host:port` |
+| `GAME_PROGRAM` | beside the server program | path of `veyvox-play` |
+| `GAME_ENGINE` | beside the server program | path of the JavaScript engine for server parts |
+| `GAMES_DATA_DIR` | `games` in the data folder | packages |
+| `GAMES_PLUGIN_MEMORY_MB` | `128` | memory of a server part |
+| `GAMES_AUTO_UPDATE_INTERVAL_MS` | 6 hours | how often the server looks for updates |
+| `DEFAULT_JUNO_MANIFEST_URL`, `DEFAULT_JOLF_MANIFEST_URL` | the published ones | empty for none |
+| `GAMES_FROM_THIS_MACHINE` | `false` | manifests from this computer too, for authors |
+
+`7777` cannot go through a proxy for HTTP or a tunnel: see [deployment.md](deployment.md).
+
+## The bridge
+
+The page of a game talks to Veyvox with `postMessage`. Each message is an object with a `type`: `game:…` from the
+game, `host:…` from Veyvox. The types are `VeyvoxGameBridgeClientMessage` and `VeyvoxGameBridgeHostMessage` in
+`packages/shared/src/games.ts`.
+
+The page sends `game:ready` when it listens, and gets `host:init`:
+
+| Field of `host:init` | |
+|---|---|
+| `protocolVersion` | `1` |
+| `gameId`, `version`, `roomId`, `channelId`, `spaceId` | |
+| `user` | `{id, username, displayName, avatarUrl}` of who plays here |
+| `locale`, `reducedMotion` | language of Veyvox, and whether to move less |
+| `audio` | `{deafened, sfxVolume}` |
+| `focused`, `focusReason?`, `visible` | see "Focus" |
+| `capabilities` | from the manifest |
+| `features` | what this Veyvox can do. **Look here before you use something**, and the same bundle runs on older servers too |
+
+| `features` | |
+|---|---|
+| `realtime` | the game may open a connection |
+| `realtimePort` | it can come as a `MessagePort` |
+| `realtimeStats` | `rttMs` and `lossPercent` in the state |
+| `realtimeSimulation` | the room has a simulation: `to: "game"` works |
+| `realtimeDirect` | direct connections are allowed |
+| `visibility`, `focusReason`, `keyEvents`, `presentation`, `registeredSfx` | the messages below |
+
+### State and moves
+
+| Message | |
+|---|---|
+| `game:api_request {requestId, endpoint, method, query?, body?}` | `state` (GET), `command` (POST) or `ranking` (GET) |
+| `host:api_response {requestId, ok, status, data?, error?, code?}` | |
+| `host:ws_invalidated {channelId, gameId, roomId?}` | something changed: ask for the state again |
+| `game:leave_room`, `game:minimize` | |
+
+Veyvox makes the request with the account of the person. The page names neither the room nor the person, so it
+cannot act in another room or for somebody else.
+
+### Storage
+
+`game:storage_get {requestId, key}` and `game:storage_set {requestId, key, value}`, answered with
+`host:storage_response`. `null` deletes. Keys have up to 128 characters, values up to 32 KiB. It is kept **in this
+browser only**, for settings of the game. The page has no `localStorage` of its own, because it has no origin.
+Whatever must be the same for everybody belongs into the server part, as long as the room is open.
+
+### Sound
+
+A game plays through Veyvox, so the volume, the chosen speaker and "deafened" also count for it.
+
+| Message | |
+|---|---|
+| `game:audio_play_sfx {assetPath, volume?}` or `{sfxId, volume?}` | a file of the bundle (`.ogg`, `.mp3`, `.wav`, `.webm`, path below `web/`), or a registered sound |
+| `game:audio_register_sfx {id, wavBytes}` | a WAV the game made: up to 1 MiB and 10 s each, 64 sounds and 120 s together. Answer: `host:audio_sfx_registered {id, ok, code?}` with `invalid`, `too_large` or `too_many` |
+| `game:audio_music_play {assetPath, volume?, loop?}`, `game:audio_music_pause`, `game:audio_music_volume` | pauses by itself without focus and while deafened |
+| `host:audio_changed` | the volume or "deafened" changed |
+
+### Focus
+
+| Message | |
+|---|---|
+| `host:visibility_changed {visible, reason}` | `shown`, `minimized`, `navigated` or `page_hidden`. Stop drawing when it is `false` |
+| `host:focus_changed {focused, reason?}` | whether the person looks at the game. `reason` if not: `hidden`, `window` (another window is in front), `covered` (a dialog), `reconnecting` (the call) or `deafened` |
+| `host:locale_changed {locale}` | |
+
+- **A minimized page is 0×0 and goes on running.** Skip a canvas without a size. `requestAnimationFrame` may stop or
+  not, which differs between browsers.
+- Run the clock of the page in a worker from a `blob:`. Browsers slow down the timers of a hidden page, but not
+  the messages of a worker.
+
+### Keyboard
+
+The game gets the keyboard when it comes on the screen and when the person returns to it, unless they type or a
+dialog is open. Veyvox then hears no keys in a browser, and push-to-talk would not work. So the game passes them on:
+
+- `game:set_keys {codes}`: the `KeyboardEvent.code`s the game uses, up to 128. Before that Veyvox does not move the
+  keyboard to the game by itself.
+- `game:key_event {code, down}`: **every** key the game gets, up and down.
+
+Veyvox uses them only for push-to-talk, mute and deafen. Camera, screen share and hanging up cannot be reached from a
+game. All keys count as released when the game or the window loses the keyboard. If push-to-talk is on a key of
+the game, the person is told once.
+
+`gameFocusKeeper.ts` brings the keyboard back to the game after a click on a button of Veyvox, a closed panel and a
+change of fullscreen. It does not while the person types, has a menu or dialog open, holds the pointer, has
+selected text, or walks through the page with Tab.
+
+### The mouse
+
+The frame has `allow-pointer-lock`. A game that is steered with the mouse calls `requestPointerLock()` **in a
+click**. The browser refuses it at other times.
+
+| | |
+|---|---|
+| Escape | the browser gives the mouse back. This cannot be prevented. Treat it as "open the menu" |
+| Another window in front, in or out of fullscreen | the lock ends too |
+| A panel or notice of Veyvox, a call that rings | the lock stays |
+
+Listen to `pointerlockchange`. When the lock is gone, show "click to go on", as only a click brings it back. When
+another window comes to the front, `host:focus_changed` with `window` arrives as well: let go of all keys then, or the
+player goes on walking. Push-to-talk works while the mouse is locked.
+
+### The whole screen
+
+`game:set_presentation {immersive, orientation, keepAwake}` says how the game wants the screen; `orientation` is
+`any`, `landscape` or `portrait`. `host:presentation_changed` with the same fields says what is so now.
+
+- `immersive` and `orientation` count on phones only. Veyvox always draws three buttons over the game: microphone,
+  call controls, leave. The Android app does all of it ([mobile-native.md](mobile-native.md)). The browser of an
+  iPhone can do neither, so only the bars of Veyvox go away there.
+- `keepAwake` keeps the screen on wherever that is possible.
+- On a computer a game may call `requestFullscreen()` in a click, but not while its presentation is immersive.
+
+## Ranking
+
+A server part with `ranking.write` tells the result of a round once:
+
+```js
+host.progression.settleRound({
+  roundId: 'a-unique-id', spaceId, channelId,
+  participants: [
+    { userId: '1', place: 1, score: 21, xp: 100, outcome: 'completed' },
+    { userId: '2', place: 2, score: 17, xp: 60, outcome: 'completed' },
+    { userId: '3', place: null, score: 3, xp: 0, outcome: 'abandoned' },
+  ],
+});
+```
+
+| Field | |
+|---|---|
+| `roundId` | the same id again answers what was stored the first time and counts nothing. So a game can repeat a call |
+| `finishedAt` | optional: milliseconds or an ISO text |
+| `scoringVersion` | optional, `1`: for a game that counts differently one day |
+| `place` | from 1, several people can share one. `1` counts as a win |
+| `xp` | from 0. The game decides how much |
+| `outcome` | `completed`, or `abandoned` and `unranked`, which have no place and no XP |
+| `team` | optional |
+
+Everybody named has to be a person in the space, once. Everything is stored together or not at all. The server
+does not check whether a result is fair: it trusts the server part, and that never trusts the page.
+
+The ranking of a game in a space sorts by XP. Whoever has the same XP has the same place. It lists members who
+finished at least one round. `GET /spaces/:id/games/:gameId/ranking` and `readRanking` give up to 50 entries at a
+time, and `me`. Rankings stay when a game is removed, and go with the space or the account.
+
+## Security
+
+A game is code of somebody else. An admin decides to install it, and these limits hold for all games.
+
+**The page**
+
+- `<iframe sandbox="allow-scripts allow-pointer-lock">`, without `allow-same-origin`. The page has no origin: no
+  cookies, no storage, no way to the page of Veyvox or its session, although its files come from the same server.
+  **Never add `allow-same-origin`**, a game could then act with the account of the player.
+- Its Content Security Policy allows scripts from the files of the game only, styles, pictures, sound and fonts from
+  the server only, and
+  `connect-src 'none'`: **no `fetch` and no WebSocket, not even to its own files.** What a script needs has to be in the
+  bundle as a script, a picture or a sound. WebAssembly may run, `eval` may not.
+- `connect-src` does not cover WebRTC, and browsers ignore the policy that would. The server therefore sends every
+  script of a game with one line before it that takes `RTCPeerConnection` away (`NO_CONNECTIONS` in
+  `http/game_pages.rs`). A frame that the game makes has another origin, so it cannot get it from there either.
+  Direct connections are made by the client of Veyvox, and only with `realtime.direct`. A game cannot use the
+  `integrity` attribute for its scripts.
+- The policy names the server by its address, as `'self'` means nothing in a page without an origin
+  (`content_policy` in `http/game_pages.rs`).
+- Veyvox takes bridge messages only from the frame of the game.
+
+**The server part and the simulation** run in WebAssembly, without files, network or environment, with the limits
+above. A mistake in the JavaScript engine is inside that sandbox as well.
+
+**What a game never gets from Veyvox:** the session of a player, e-mail addresses, messages, IP addresses, and anything
+of other games. It gets ids, names and pictures of people in the space. With `realtime.direct` the browsers of the
+players learn each other's address; Veyvox does not pass it to the page of the game.
+
+## Measuring
+
+| What | How |
+|---|---|
+| The server part | `cargo run --release -p veyvox-plugins --example measure -- <engine.wasm> <server.mjs> [bots]` plays a game with bots and prints the time to compile and start, the memory, and the median, the 99th percentile and the worst time of each method. It is for games that know the commands `addBot` and `start`, like Juno and Jolf |
+| The engine for it | `cargo build -p veyvox-game-js --profile game-engine --target wasm32-wasip1`, then `target/wasm32-wasip1/game-engine/veyvox-game-js.wasm` |
+| The connection | `rttMs`, `lossPercent` and `congested` in `host:realtime_state` |
+| A running server | the metrics `veyvox_game_plugin_starts_total`, `veyvox_game_plugin_crashes_total`, `veyvox_game_plugins_running` and `veyvox_game_rooms` |
+
+Measure your own frames in the game itself. In browsers made from Chromium, and in the desktop app, its page has a
+process of its own, but the graphics card is shared with the call.
+
+## Where it is
+
+| Path | What |
+|---|---|
+| `crates/services/src/games/manifest.rs` | what a manifest may say, signatures |
+| `crates/services/src/games/{install,archive,library}.rs` | installing, updating, going back; unpacking; what is installed and where it can be played |
+| `crates/services/src/games/{runtime,rooms,host}.rs` | programs that run, crashes, versions; rooms; what a game can ask |
+| `crates/services/src/games/progression.rs` | results and rankings |
+| `crates/services/src/play.rs`, `crates/server/src/play.rs` | who may connect, rooms in `veyvox-play`; the relay |
+| `crates/plugins/` | the sandbox: messages, limits, WASI |
+| `crates/game-js/` | the JavaScript engine; `prelude.js` is what games find in it |
+| `crates/play/` | `veyvox-play`: `door.rs` lets in, `room.rs` passes on, `simulation.rs` and `simulation/module.rs` calculate, `pace.rs` limits, `wire.rs` has the bytes, `relay.rs` is the way over the WebSocket, `stun.rs` tells addresses |
+| `crates/protocol/src/play.rs` | messages between the server and `veyvox-play` |
+| `crates/server/src/http/{games,game_pages}.rs` | routes; files and their policy |
+| `crates/server/src/config/operations.rs` | settings of server parts; those of `veyvox-play` are in `crates/play/src/config.rs` |
+| `packages/shared/src/{games,gamePluginApi}.ts` | types for the client and for authors |
+| `packages/web/src/games/channel/` | the connection in the browser: `GameChannel.ts` in the page, `channel.worker.ts` and `session.ts` in the worker, `transport.ts` for the two ways, `DirectWay.ts` and `GameDirectLinks.ts` for direct connections |
+| `packages/web/src/components/games/` | `GameSession` keeps the frame, `GameIframeHost` is the frame, `VeyvoxGameBridge` the bridge, `gamePresentation` the screen, `GamesPicker`, `GameTile` and `GameStage` what people see |
+| `packages/web/src/stores/gameStore.ts` | which room is open |
+
+Tests are in `crates/server/tests/api/games/`, `crates/server/tests/api/play.rs`, `crates/play/tests/play/`,
+`crates/plugins/tests/` and `crates/game-js/tests/`, and beside the files of the web client.

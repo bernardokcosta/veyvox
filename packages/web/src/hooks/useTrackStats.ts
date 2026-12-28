@@ -1,19 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Track } from 'livekit-client';
-import { getActiveRoom } from './useLiveKit';
-import { discoverPeerConnections, getPublishedMediaStreamTracks, isRtpSenderActive } from '../utils/livekitInternals';
-import { countWork } from '../utils/gamePerf';
+import type { Source } from '@veyvox/shared/src/protocol';
+import { getCallMedia } from '../voice/currentCall';
+import { useVoiceStore } from '../stores/voiceStore';
 
 // ── Types ──
 
-type TrackSource = 'microphone' | 'camera' | 'screen_share' | 'screen_share_audio' | 'unknown';
+type TrackSource = 'microphone' | 'camera' | 'screen_share' | 'screen_share_audio';
 type TrackDirection = 'send' | 'recv';
 
 export interface AudioTrackStat {
   key: string;
   direction: TrackDirection;
   source: TrackSource;
-  /** LiveKit identity of the publisher; the only safe key to match a track to a participant. */
+  /** Who sends it; null for our own. */
   participantIdentity: string | null;
   participantName: string | null;
   bitrate: number;
@@ -26,7 +25,7 @@ export interface VideoTrackStat {
   key: string;
   direction: TrackDirection;
   source: TrackSource;
-  /** LiveKit identity of the publisher; the only safe key to match a track to a participant. */
+  /** Who sends it; null for our own. */
   participantIdentity: string | null;
   participantName: string | null;
   bitrate: number;
@@ -80,13 +79,6 @@ export interface TrackStatsSnapshot {
 
 // ── Internal types ──
 
-interface TrackIdentity {
-  source: TrackSource;
-  direction: TrackDirection;
-  participantIdentity: string | null;
-  participantName: string | null;
-}
-
 interface PrevSample {
   bytes: number;
   frames: number;
@@ -133,20 +125,9 @@ export function primaryScreenTrack(
     .reduce<VideoTrackStat | null>((best, track) => (!best || area(track) > area(best) ? track : best), null);
 }
 
-function mapSource(lkSource: Track.Source): TrackSource {
-  switch (lkSource) {
-    case Track.Source.Microphone: return 'microphone';
-    case Track.Source.Camera: return 'camera';
-    case Track.Source.ScreenShare: return 'screen_share';
-    case Track.Source.ScreenShareAudio: return 'screen_share_audio';
-    default: return 'unknown';
-  }
-}
-
-function parseUsername(identity: string): string {
-  const parts = identity.split(':');
-  return parts[1] ?? identity;
-}
+const TRACK_SOURCES: Record<Source, TrackSource> = {
+  microphone: 'microphone', camera: 'camera', screen: 'screen_share', screen_audio: 'screen_share_audio',
+};
 
 /** Determine media kind from a WebRTC stats report (handles both spec and legacy fields). */
 function reportKind(report: any): 'audio' | 'video' | null {
@@ -167,7 +148,7 @@ function inferSimulcastLayer(width: number | null, height: number | null): strin
 
 // ── Poller ──
 
-/** Reads the active room every 2 s until the returned function is called. */
+/** Reads the current call every 2 s until the returned function is called. */
 function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => void): () => void {
   const prev = new Map<string, PrevSample>();
   let stopped = false;
@@ -175,22 +156,16 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
   const publish = (next: TrackStatsSnapshot | null) => { if (!stopped) onSnapshot(next); };
 
   const poll = async () => {
-    const room = getActiveRoom();
-    if (!room) {
+    const media = getCallMedia();
+    const connections = await media?.connectionStats() ?? [];
+    if (!media || connections.length === 0) {
       publish(null);
       return;
     }
 
-    const pcs = discoverPeerConnections(room as any);
-    if (pcs.length === 0) {
-      publish(null);
-      return;
-    }
-
-    countWork('statsPoll');
     const now = performance.now();
 
-    // ── Step A: Network stats + codec map from pc.getStats() ──
+    // ── Step A: Network stats and codecs of each connection ──
     const network: NetworkStats = {
       ping: null,
       packetLoss: null,
@@ -200,17 +175,10 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
       candidateType: null,
     };
 
-    // Global codec map across all PCs
+    // Codecs of both connections
     const globalCodecMap = new Map<string, string>();
 
-    for (const pc of pcs) {
-      let reports: RTCStatsReport;
-      try {
-        reports = await pc.getStats();
-      } catch {
-        continue;
-      }
-
+    for (const { stats: reports } of connections) {
       // Pass 1: Collect codecs, find transport's selected candidate pair
       let selectedPairId: string | null = null;
       reports.forEach((report: any) => {
@@ -278,69 +246,25 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
       }
     }
 
-    // ── Step B: Build TrackIdentityMap ──
-    const identityMap = new Map<string, TrackIdentity>();
-
-    // Local tracks
-    for (const pub of room.localParticipant.trackPublications.values()) {
-      for (const mst of getPublishedMediaStreamTracks(pub.track)) {
-        identityMap.set(mst.id, {
-          source: mapSource(pub.source),
-          direction: 'send',
-          participantIdentity: null,
-          participantName: null,
-        });
-      }
-    }
-
-    // Remote tracks
-    for (const [, rp] of room.remoteParticipants) {
-      const name = parseUsername(rp.identity);
-      for (const pub of rp.trackPublications.values()) {
-        const mst = pub.track?.mediaStreamTrack;
-        if (mst) {
-          identityMap.set(mst.id, {
-            source: mapSource(pub.source),
-            direction: 'recv',
-            participantIdentity: rp.identity,
-            participantName: name,
-          });
-        }
-      }
-    }
-
-    // ── Step C & D: Per-sender and per-receiver stats ──
+    // ── Step B: Each track that is sent or received ──
+    const names = new Map(useVoiceStore.getState().participants.map(({ identity, username }) => [identity, username]));
     const audioTracks: AudioTrackStat[] = [];
     const videoTracks: VideoTrackStat[] = [];
     let receivedDelta = 0;
     let lostDelta = 0;
     const seenKeys = new Set<string>();
 
-    for (const pc of pcs) {
-      // Process senders (outbound)
-      for (const sender of pc.getSenders()) {
-        if (!sender.track) continue;
-
-        const identity = identityMap.get(sender.track.id);
-        if (!identity) continue;
-
-        let senderStats: RTCStatsReport;
-        try {
-          if (sender.track.kind === 'video' && !isRtpSenderActive(sender)) continue;
-          senderStats = await sender.getStats();
-        } catch {
-          continue;
-        }
-
-        // Build per-sender codec map
-        const senderCodecMap = new Map<string, string>();
-        senderStats.forEach((report: any) => {
-          if (report.type === 'codec') {
-            senderCodecMap.set(report.id, report.mimeType?.split('/')[1] ?? report.mimeType ?? '');
-          }
-        });
-
-        senderStats.forEach((report: any) => {
+    for (const { direction, source: mediaSource, userId, media: track, getStats } of media.statSources()) {
+      const source = TRACK_SOURCES[mediaSource];
+      let stats: RTCStatsReport;
+      try {
+        stats = await getStats();
+      } catch {
+        // It ended while the others were read.
+        continue;
+      }
+      if (direction === 'send') {
+        stats.forEach((report: any) => {
           if (report.type !== 'outbound-rtp' || report.active === false) return;
 
           const kind = reportKind(report);
@@ -360,11 +284,7 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
             bitrate = (Math.max(0, report.bytesSent - prevEntry.bytes) * 8) / deltaMs; // kbps
           }
 
-          // Codec: try sender-scoped first, then global fallback
-          let codec: string | null = null;
-          if (report.codecId) {
-            codec = senderCodecMap.get(report.codecId) ?? globalCodecMap.get(report.codecId) ?? null;
-          }
+          const codec = globalCodecMap.get(report.codecId) ?? null;
 
           if (kind === 'audio') {
             prev.set(ssrcKey, {
@@ -385,7 +305,7 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
               audioTracks.push({
                 key: ssrcKey,
                 direction: 'send',
-                source: identity.source,
+                source,
                 participantIdentity: null,
                 participantName: null,
                 bitrate,
@@ -409,9 +329,8 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
             let height: number | null = report.frameHeight > 0 ? report.frameHeight : null;
 
             // Safari fallback: resolution from MediaStreamTrack.getSettings()
-            const senderTrack = sender.track;
-            if (width === null && senderTrack && senderTrack.readyState === 'live') {
-              const settings = senderTrack.getSettings();
+            if (width === null && track?.readyState === 'live') {
+              const settings = track.getSettings();
               if (settings.width && settings.height) {
                 width = settings.width;
                 height = settings.height;
@@ -436,7 +355,7 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
               videoTracks.push({
                 key: ssrcKey,
                 direction: 'send',
-                source: identity.source,
+                source,
                 participantIdentity: null,
                 participantName: null,
                 bitrate,
@@ -463,29 +382,9 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
         });
       }
 
-      // Process receivers (inbound)
-      for (const receiver of pc.getReceivers()) {
-        if (!receiver.track) continue;
-
-        const identity = identityMap.get(receiver.track.id);
-        if (!identity) continue;
-
-        let receiverStats: RTCStatsReport;
-        try {
-          receiverStats = await receiver.getStats();
-        } catch {
-          continue;
-        }
-
-        // Build per-receiver codec map
-        const recvCodecMap = new Map<string, string>();
-        receiverStats.forEach((report: any) => {
-          if (report.type === 'codec') {
-            recvCodecMap.set(report.id, report.mimeType?.split('/')[1] ?? report.mimeType ?? '');
-          }
-        });
-
-        receiverStats.forEach((report: any) => {
+      if (direction === 'receive') {
+        const participantName = names.get(userId ?? '') ?? userId;
+        stats.forEach((report: any) => {
           if (report.type !== 'inbound-rtp') return;
 
           const kind = reportKind(report);
@@ -525,11 +424,7 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
           // Jitter
           const jitter = report.jitter != null ? Math.round(report.jitter * 1000) : null;
 
-          // Codec
-          let codec: string | null = null;
-          if (report.codecId) {
-            codec = recvCodecMap.get(report.codecId) ?? globalCodecMap.get(report.codecId) ?? null;
-          }
+          const codec = globalCodecMap.get(report.codecId) ?? null;
 
           if (kind === 'audio') {
             prev.set(ssrcKey, {
@@ -555,9 +450,9 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
               audioTracks.push({
                 key: ssrcKey,
                 direction: 'recv',
-                source: identity.source,
-                participantIdentity: identity.participantIdentity,
-                participantName: identity.participantName,
+                source,
+                participantIdentity: userId,
+                participantName,
                 bitrate,
                 codec,
                 packetLoss: perTrackLoss,
@@ -597,9 +492,9 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
               videoTracks.push({
                 key: ssrcKey,
                 direction: 'recv',
-                source: identity.source,
-                participantIdentity: identity.participantIdentity,
-                participantName: identity.participantName,
+                source,
+                participantIdentity: userId,
+                participantName,
                 bitrate,
                 codec,
                 encoderImpl: null,
@@ -625,13 +520,13 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
       }
     }
 
-    // ── Step E: Aggregate packet loss ──
+    // ── Step C: Aggregate packet loss ──
     const totalDelta = receivedDelta + lostDelta;
     if (totalDelta > 0) {
       network.packetLoss = (lostDelta / totalDelta) * 100;
     }
 
-    // ── Step F: Filter a dynacast-paused simulcast backup codec track ──
+    // ── Step D: Leave out a layer that is paused while another one is sent ──
     const filteredVideoTracks = videoTracks.filter((track) => {
       if (track.direction !== 'send' || track.bitrate > 0) return true;
       const hasActiveSibling = videoTracks.some(
@@ -644,7 +539,7 @@ function pollTrackStats(onSnapshot: (snapshot: TrackStatsSnapshot | null) => voi
       return !hasActiveSibling;
     });
 
-    // ── Step G: Cleanup stale prevSample entries ──
+    // ── Step E: Cleanup stale prevSample entries ──
     for (const key of prev.keys()) {
       if (!seenKeys.has(key)) {
         prev.delete(key);

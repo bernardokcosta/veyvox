@@ -10,9 +10,6 @@ export const MAX_STICKER_NAME_LENGTH = 100;
 export const MAX_PERSONAL_STICKERS = 200;
 /** Most images one upload form sends; the per-account upload rate allows a full batch in one minute. */
 export const MAX_STICKER_BATCH = 20;
-/** Uploads one account may send per minute. */
-export const STICKER_UPLOADS_PER_MINUTE = 30;
-export const STICKER_ID_PATTERN = /^[a-f0-9]{64}$/;
 
 /**
  * The form a collection name is stored in, or `undefined` when the value is
@@ -131,29 +128,21 @@ export interface StickerPackDetail extends StickerPackSummary {
   itemLimit?: number;
 }
 
+/** A pack of a person or a space. Nobody reviews one, and it has no cover. */
+export type LibraryPack = Omit<
+  StickerPackDetail,
+  'reviewNotes' | 'reviewedBy' | 'reviewedAt' | 'coverAssetId' | 'coverUrl' | 'createdAt' | 'updatedAt'
+>;
+
+/** What a creator is told about a store pack they just started. */
+export type NewStickerPack = Pick<StickerPackSummary, 'id' | 'name' | 'status' | 'currentVersion'>;
+
 /** One entry of the caller's own sticker collection, with when it was saved. */
 export interface FavoriteSticker {
   id: string;
   name: string;
   token: string;
   createdAt: number;
-}
-
-
-/**
- * Resolves a sticker asset URL to a local origin endpoint if the asset is known or local,
- * otherwise falls back to the canonical token URL.
- */
-export function resolveStickerAssetUrl(token: string, localOrigin?: string): string | null {
-  const assetId = stickerIdOf(token);
-  if (assetId && localOrigin) {
-    let origin = localOrigin;
-    while (origin.endsWith('/')) {
-      origin = origin.slice(0, -1);
-    }
-    return `${origin}/api/stickers/assets/${assetId}.webp`;
-  }
-  return stickerUrl(token);
 }
 
 /**
@@ -165,14 +154,3 @@ export function stickerPreviewUrl(value: string | null | undefined): string | nu
   if (!url) return null;
   return `${url}${url.includes('?') ? '&' : '?'}preview=1`;
 }
-
-/**
- * Resolves a sticker asset preview URL to a local origin endpoint if localOrigin is provided,
- * otherwise returns the preview URL from the canonical token URL.
- */
-export function resolveStickerPreviewUrl(token: string, localOrigin?: string): string | null {
-  const url = resolveStickerAssetUrl(token, localOrigin);
-  if (!url) return null;
-  return `${url}${url.includes('?') ? '&' : '?'}preview=1`;
-}
-

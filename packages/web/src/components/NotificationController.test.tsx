@@ -56,7 +56,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  delete window.backspace;
+  delete window.veyvox;
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -89,21 +89,21 @@ describe('notification clicks', () => {
   it('routes an Electron click and removes its IPC listener on unmount', () => {
     const off = vi.fn();
     let click: ((options: { channelId: string; userId: string }) => void) | undefined;
-    window.backspace = {
+    window.veyvox = {
       onNotificationClick: vi.fn(callback => { click = callback; return off; }),
       onWindowFocusChange: vi.fn(), showNotification: vi.fn(), setBadgeCount: vi.fn(),
-    } as unknown as NonNullable<Window['backspace']>;
+    } as unknown as NonNullable<Window['veyvox']>;
     const view = mount();
     sendNotification('Message', 'Hello', { channelId: 'dm', userId: 'me' });
-    expect(window.backspace.showNotification).toHaveBeenCalledWith('Message', 'Hello', { channelId: 'dm', userId: 'me' });
+    expect(window.veyvox.showNotification).toHaveBeenCalledWith('Message', 'Hello', { channelId: 'dm', userId: 'me' });
     act(() => click?.({ channelId: 'dm', userId: 'me' }));
     expect(view.getByTestId('route')).toHaveTextContent('/channels/@me/dm');
     view.unmount();
-    expect(off.mock.calls.length).toBe(vi.mocked(window.backspace.onNotificationClick!).mock.calls.length);
+    expect(off.mock.calls.length).toBe(vi.mocked(window.veyvox.onNotificationClick!).mock.calls.length);
   });
 
   it('supports an older Electron bridge without the click API', () => {
-    window.backspace = { onWindowFocusChange: vi.fn(), setBadgeCount: vi.fn() } as unknown as NonNullable<Window['backspace']>;
+    window.veyvox = { onWindowFocusChange: vi.fn(), setBadgeCount: vi.fn() } as unknown as NonNullable<Window['veyvox']>;
     expect(() => mount().unmount()).not.toThrow();
   });
 
@@ -467,15 +467,15 @@ describe('Do Not Disturb', () => {
   it('keeps the unread badge counting on dnd', () => {
     useAuthStore.setState({ user: { id: 'me', status: 'dnd' } as User });
     const setBadgeCount = vi.fn();
-    window.backspace = {
+    window.veyvox = {
       onNotificationClick: vi.fn(() => () => {}), onWindowFocusChange: vi.fn(),
       showNotification: vi.fn(), setBadgeCount,
-    } as unknown as NonNullable<Window['backspace']>;
+    } as unknown as NonNullable<Window['veyvox']>;
     mountSettled();
     act(() => useChatStore.setState({
       realtimeMessageEvents: [incoming('m1')], unreadChannels: new Set(['dm']),
     }));
-    expect(window.backspace.showNotification).not.toHaveBeenCalled();
+    expect(window.veyvox.showNotification).not.toHaveBeenCalled();
     expect(setBadgeCount).toHaveBeenLastCalledWith(1);
   });
 });

@@ -5,7 +5,7 @@ import { api } from '../api/client';
  * Who a space channel's member list shows: the members who can see the
  * channel (and, for a voice channel, join it), as the server computes them
  * (`GET /api/channels/:id/viewers`, docs/systems/permissions.md,
- * "Channel viewers"). The client cannot compute it: it is never sent the
+ * "Who is told what"). The client cannot compute it: it is never sent the
  * role bits and override rows of a space it does not manage.
  *
  * One entry per channel id. An entry turns stale when an event says who can

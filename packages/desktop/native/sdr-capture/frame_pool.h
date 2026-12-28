@@ -6,7 +6,7 @@
 #include <optional>
 #include <string>
 
-namespace backspace {
+namespace veyvox {
 struct CapturedSdrFrame {
   std::string id;
   std::shared_ptr<SdrTexture> texture;

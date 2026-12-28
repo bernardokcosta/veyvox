@@ -3,21 +3,12 @@ import { render } from '@testing-library/react';
 import { VoiceUser } from './VoiceUser';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
-import type { ParticipantInfo, UserTile } from '../../hooks/useLiveKit';
+import { testParticipant } from '../../voice/testing';
+import type { UserTile } from '../../utils/gridTiles';
 
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({}) },
 }));
-
-vi.mock('../../hooks/useLiveKit', async (importOriginal) => {
-  const actual = await importOriginal();
-  return {
-    ...actual,
-    getActiveRoom: () => null,
-    setCameraSubscription: vi.fn(),
-    setStreamSubscription: vi.fn(),
-  };
-});
 
 function remoteCameraTile(): UserTile {
   const videoTrack = {
@@ -25,30 +16,13 @@ function remoteCameraTile(): UserTile {
     removeEventListener: () => {},
     readyState: 'live',
   } as unknown as MediaStreamTrack;
-  const participant: ParticipantInfo = {
-    identity: '2:bob',
-    userId: '2',
-    username: 'bob',
-    isMuted: false,
-    isDeafened: false,
-    isCameraOn: true,
-    isScreenSharing: false,
-    isLocal: false,
-    audioTrack: null,
-    videoTrack,
-    screenTrack: null,
-    screenAudioTrack: null,
-    lkVideoTrack: null,
-    lkScreenTrack: null,
-    cachedUser: null,
-  };
+  const participant = testParticipant('bob', { isCameraOn: true, videoTrack });
   return {
     kind: 'user',
     key: participant.identity,
     participant,
     videoTrack,
     audioTrack: null,
-    lkVideoTrack: null,
   };
 }
 

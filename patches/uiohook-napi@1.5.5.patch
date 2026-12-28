@@ -6,8 +6,8 @@ index e6cd6cec9c3c5a26cda5eccc5fe9eb087752eef9..954f0c5fe8ba1325124cf6117d4b66a7
      }
  
      // Setup the event mask to listen for.
-+    // [Backspace patch] Stripped left/right mouse, mouse-move, drag, and scroll
-+    // events. Backspace only needs keyboard + mouse buttons 3+ (PTT side buttons).
++    // [Veyvox patch] Stripped left/right mouse, mouse-move, drag, and scroll
++    // events. Veyvox only needs keyboard + mouse buttons 3+ (PTT side buttons).
      CGEventMask event_mask = CGEventMaskBit(kCGEventKeyDown) |
              CGEventMaskBit(kCGEventKeyUp) |
              CGEventMaskBit(kCGEventFlagsChanged) |
@@ -32,7 +32,7 @@ index e6cd6cec9c3c5a26cda5eccc5fe9eb087752eef9..954f0c5fe8ba1325124cf6117d4b66a7
              CGEventMaskBit(NX_SYSDEFINED);
  
      // Create the event tap.
-+    // [Backspace patch] Listen-only tap cannot freeze the system — macOS delivers
++    // [Veyvox patch] Listen-only tap cannot freeze the system — macOS delivers
 +    // events asynchronously without waiting for the callback to return.
      (*hook)->port = CGEventTapCreate(
              kCGSessionEventTap,       // kCGHIDEventTap

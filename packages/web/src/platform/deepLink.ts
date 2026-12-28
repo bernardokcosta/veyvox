@@ -23,7 +23,7 @@ export function getDeepLinkRoute(input: string): string | null {
   return `/join/${value}`;
 }
 
-/** New shells normalize their event to backspace: for older hosted clients. */
+/** The desktop app hands over `backspace://`, which clients of 1.16 and before know. */
 export function useDeepLinkHandler(): void {
   const navigate = useNavigate();
   useEffect(() => {

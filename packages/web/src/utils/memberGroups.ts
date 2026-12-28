@@ -5,7 +5,7 @@ import { DEFAULT_OWNER_DISPLAY, type MemberWithUser, type OwnerDisplay, type Rol
 // screen and the author name on a space message.
 //
 // A member's top role is their role with the highest position (their rank,
-// docs/systems/permissions.md, "Role hierarchy"). Their name takes its colour;
+// docs/systems/permissions.md, "Rank"). Their name takes its colour;
 // anyone without a role has no colour of their own and the surface's text
 // colour applies. The owner can hold roles too; how they are shown next to
 // them is the space's owner display (`OwnerDisplay`, docs/systems/spaces.md,

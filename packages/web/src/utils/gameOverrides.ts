@@ -32,7 +32,7 @@ export interface GameOverrides {
   renames: Record<string, string>;
 }
 
-export const GAME_OVERRIDES_KEY = 'backspace_game_overrides';
+export const GAME_OVERRIDES_KEY = 'veyvox_game_overrides';
 
 /** More renames than any library holds; the oldest is dropped past this. */
 export const MAX_GAME_RENAMES = 200;

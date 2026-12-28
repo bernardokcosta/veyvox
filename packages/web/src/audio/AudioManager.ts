@@ -87,7 +87,7 @@ export class AudioManager {
   private voiceLevelListeners: Set<(level: VoiceLevel) => void> = new Set();
 
   // Cached `getUserMedia` denial. After a NotAllowedError, subsequent
-  // `setInputDevice` calls (e.g. `useLiveKit.syncMic` racing the user's
+  // `setInputDevice` calls (e.g. `useCall` racing the user's
   // tap on a denial prompt) re-throw the cached error WITHOUT issuing a
   // second `getUserMedia` — iOS Safari otherwise queues a second permission
   // prompt that has lost its user-gesture activation, which on iOS PWA
@@ -289,8 +289,7 @@ export class AudioManager {
   /**
    * Routes all Web Audio output to the specified device via AudioContext.setSinkId().
    * This is the ONLY correct way to switch output devices when using a custom Web Audio
-   * pipeline — LiveKit's switchActiveDevice('audiooutput') targets <audio> elements
-   * which we deliberately kill via MutationObserver.
+   * pipeline: `setSinkId` of an <audio> element moves nothing here, since ours are muted.
    */
   async setOutputDevice(deviceId: string): Promise<void> {
     this.desiredOutputDeviceId = deviceId;
@@ -749,7 +748,7 @@ export class AudioManager {
       console.log(`[AudioManager] RNNoise ${enabled ? 'enabled' : 'bypassed'} — inputSource → ${enabled ? 'rnnoiseNode' : 'inputGain'}`);
     }
 
-    // Force track re-publish so LiveKit picks up the new pipeline
+    // A new generation: the call sends a track of the new pipeline
     this.streamGeneration++;
     if (this.currentStream) {
       // Detach listeners before stopping (see `_setInputDeviceImpl`).
@@ -803,8 +802,8 @@ export class AudioManager {
 
   /**
    * CRITICAL: Always returns a CLONE of the destination track.
-   * This prevents LiveKit's cleanup from killing the main singleton track
-   * when switching rooms.
+   * A call stops the tracks it was given when it ends, which must not end
+   * the one microphone of this client.
    */
   getFreshTrack(): MediaStreamTrack | null {
     if (!this.isInitialized) this.initContext();

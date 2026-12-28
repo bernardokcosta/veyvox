@@ -14,7 +14,7 @@ function info(over: Partial<InstanceInfoResponse> = {}): InstanceInfoResponse {
     version: '1.5.1',
     registrationOpen: true,
     instanceId: 'instance-1',
-    sourceCodeUrl: 'https://github.com/TheZwiss/backspace',
+    sourceCodeUrl: 'https://github.com/bernardokcosta/veyvox',
     commit: null,
     maxStickerSizeMb: 10,
     ...over,

@@ -56,7 +56,7 @@ test('afterPack fails before fuses when the Windows payload is absent or mismatc
   const f = fixture(t);
   const { default: hook } = await import('./afterPack.js');
   const context = { electronPlatformName: 'win32', appOutDir: path.dirname(f.resources), arch: 3,
-    packager: { appInfo: { productFilename: 'Backspace Fork' } } };
+    packager: { appInfo: { productFilename: 'Veyvox' } } };
   await assert.rejects(hook.default(context), /sdr_capture.node/);
   fs.writeFileSync(f.binary, pe('x64'));
   await assert.rejects(hook.default(context), /architecture/);

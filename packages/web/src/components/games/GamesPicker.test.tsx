@@ -108,7 +108,7 @@ beforeEach(() => {
   useVoiceStore.setState({
     currentVoiceChannelId: 'voice',
     activeDmCall: null,
-    isLiveKitConnected: true,
+    isCallConnected: true,
     voiceConnectionStatus: 'connected',
     focusedParticipantId: 'camera',
     isMuted: false,

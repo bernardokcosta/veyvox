@@ -3,7 +3,7 @@
  * uploaded. A message's attachments are the biggest thing a member sends and
  * the biggest thing an instance stores, so the default is to shrink them here
  * and keep the originals for when the sender picks "document" (see
- * `MessageInput`, `uploads.md` §9, "Compression and documents").
+ * `MessageInput`).
  *
  * Everything here answers "send this file instead" or "send it as it is" by
  * returning null: a file this module cannot improve, does not understand, or

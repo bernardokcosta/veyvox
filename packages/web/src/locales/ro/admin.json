@@ -194,7 +194,6 @@
       "referenced": "Referențiate",
       "orphanedFiles": "Fișiere orfane",
       "unlinkedUploads": "Încărcări neasociate",
-      "danglingRecords": "Înregistrări fără referință",
       "staleUploads": "Încărcări expirate"
     },
     "breakdown": {
@@ -389,12 +388,12 @@
       "manualIntro": "update.sh este livrat începând cu 1.0.5. Pe un checkout git, <code>git pull</code> îl aduce. Altfel, rulează pașii manual, după ce faci un instantaneu cu <code>./backup.sh</code>.",
       "prebuiltInstall": "Instalare din imagine preconstruită:",
       "sourceInstall": "Instalare din sursă:",
-      "manualWarning": "Numește explicit serviciul <code>backspace</code> și nu transmite <code>--remove-orphans</code>. Compose îl va sugera dacă rulezi alte containere în acest proiect, iar aceasta le-ar șterge."
+      "manualWarning": "Numește explicit serviciul <code>veyvox</code> și nu transmite <code>--remove-orphans</code>. Compose îl va sugera dacă rulezi alte containere în acest proiect, iar aceasta le-ar șterge."
     },
     "upToDate": "Folosești cea mai recentă versiune.",
     "disabled": {
       "title": "Verificările de actualizare sunt oprite",
-      "description": "Această instanță nu va contacta GitHub. Setează <code>BACKSPACE_UPDATE_CHECK=true</code> în <code>.env</code> pentru a permite verificarea sau consultă singur pagina de lansări."
+      "description": "Această instanță nu va contacta GitHub. Setează <code>VEYVOX_UPDATE_CHECK=true</code> în <code>.env</code> pentru a permite verificarea sau consultă singur pagina de lansări."
     },
     "rateLimited": {
       "title": "GitHub a limitat verificarea",
@@ -502,11 +501,17 @@
       "profilesRead": "Să citească numele și avatarele membrilor",
       "rankingRead": "Să citească clasamentul",
       "rankingWrite": "Să înregistreze rezultate și să acorde XP",
-      "realtimeData": "Schimba date direct cu ceilalți jucători din apel"
+      "realtimeData": "Schimba date cu ceilalți jucători în timp real"
     },
     "pending": {
       "message": "Versiunea {{version}} cere mai mult acces:",
       "approve": "Aprobă și actualizează"
+    },
+    "direct": {
+      "label": "Conectează jucătorii direct",
+      "hint": "Astfel, jucătorii își văd reciproc adresa IP. Când este dezactivat, totul trece prin acest server.",
+      "undecided": "Jocul cere acest lucru. Rămâne dezactivat până îl activezi.",
+      "aria": "Conectează direct jucătorii din {{name}}"
     }
   }
 }

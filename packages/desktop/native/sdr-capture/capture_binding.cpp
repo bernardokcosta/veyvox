@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace backspace {
+namespace veyvox {
 namespace {
 void check(napi_status status) {
   if (status != napi_ok) throw std::runtime_error("Native capture Node-API operation failed");
@@ -238,7 +238,7 @@ struct NativeCaptureBinding::State {
       if (type != napi_function) throw std::invalid_argument("Permission callback must be a function");
       napi_value result; check(napi_get_undefined(env, &result));
       auto delivery = std::make_unique<PermissionDelivery>(); delivery->alive = owner.alive;
-      check(napi_create_threadsafe_function(env, args[1], nullptr, text(env, "Backspace borderless consent"),
+      check(napi_create_threadsafe_function(env, args[1], nullptr, text(env, "Veyvox borderless consent"),
           1, 1, delivery.get(), permission_finalize, delivery.get(), permission_deliver, &delivery->function));
       auto* pending = delivery.release();
       try {
@@ -285,7 +285,7 @@ struct NativeCaptureBinding::State {
       auto context = std::make_unique<Delivery>();
       context->owner = &owner; context->frames = owner.frames;
       check(napi_create_reference(env, args[3], 1, &context->on_error));
-      const auto status = napi_create_threadsafe_function(env, args[2], nullptr, text(env, "Backspace SDR capture"),
+      const auto status = napi_create_threadsafe_function(env, args[2], nullptr, text(env, "Veyvox SDR capture"),
           2, 1, context.get(), finalize, context.get(), deliver, &context->function);
       if (status != napi_ok) { napi_delete_reference(env, context->on_error); check(status); }
       auto* delivery = context.release();

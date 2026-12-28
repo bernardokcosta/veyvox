@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const audio = vi.hoisted(() => ({ clearInputDenial: vi.fn(), resumeContext: vi.fn(async () => {}), setInputDevice: vi.fn(async () => null), releaseInputStream: vi.fn(), hasVoiceSession: () => false }));
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => audio } }));
 vi.mock('../hooks/useWebSocket', () => ({ wsSend: vi.fn(() => true) }));
-vi.mock('../hooks/useLiveKit', () => ({ getActiveRoom: vi.fn(() => null) }));
 import { acceptIncomingDmCall, canStartDmCall, startDmCall, cancelOutgoingDmCall, handleDisconnectAction, isDmCallRunning, joinDmCall, reconnectVoice } from './voiceActions';
 import { wsSend } from '../hooks/useWebSocket';
 import { useVoiceStore } from '../stores/voiceStore';
@@ -43,7 +42,7 @@ describe('native DM call actions', () => {
     expect(useVoiceStore.getState().activeDmCall).toEqual({ dmChannelId: DM }); expect(wsSend).toHaveBeenCalledWith({ type: 'dm_call_accept', dmChannelId: DM }); expect(connect).toHaveBeenCalledWith(DM, true);
   });
   it('accepts a native ring and strips any obsolete fields on untyped input', () => {
-    const connect = vi.fn(async () => {}); const ring = { dmChannelId: DM, callerId: 'bob', callerName: 'Bob', livekit: { token: 'untrusted', url: 'wss://unused.invalid' }, federatedCallId: 'obsolete' };
+    const connect = vi.fn(async () => {}); const ring = { dmChannelId: DM, callerId: 'bob', callerName: 'Bob', media: { token: 'untrusted', url: 'wss://unused.invalid' }, federatedCallId: 'obsolete' };
     useVoiceStore.setState({ connectFn: connect, incomingCall: ring }); expect(acceptIncomingDmCall()).toBe(true);
     expect(useVoiceStore.getState().activeDmCall).toEqual({ dmChannelId: DM }); expect(wsSend).toHaveBeenCalledWith({ type: 'dm_call_accept', dmChannelId: DM }); expect(connect).toHaveBeenCalledWith(DM, true);
   });

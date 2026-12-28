@@ -29,7 +29,7 @@ function makeStorage(seed: Record<string, string> = {}, throwing = false) {
 function status(over: Partial<InstanceUpdateStatus> = {}): InstanceUpdateStatus {
   return {
     current: { version: '1.2.1', commit: 'abc1234' },
-    latest: { version: '1.3.0', url: 'https://github.com/TheZwiss/backspace/releases/tag/v1.3.0', publishedAt: '2026-09-08T00:00:00Z' },
+    latest: { version: '1.3.0', url: 'https://github.com/bernardokcosta/veyvox/releases/tag/v1.3.0', publishedAt: '2026-09-08T00:00:00Z' },
     state: 'update-available',
     checkedAt: 1_757_000_000_000,
     checkEnabled: true,
@@ -41,7 +41,7 @@ function status(over: Partial<InstanceUpdateStatus> = {}): InstanceUpdateStatus 
 
 describe('ackStorageKey', () => {
   it('scopes the key to the user id', () => {
-    expect(ackStorageKey('u1')).toBe('backspace_update_ack_u1');
+    expect(ackStorageKey('u1')).toBe('veyvox_update_ack_u1');
   });
 });
 
@@ -56,18 +56,18 @@ describe('readUpdateAck', () => {
 
   it('reads a stored record', () => {
     const storage = makeStorage({
-      'backspace_update_ack_u1': JSON.stringify({ seenVersion: '1.3.0', toastShownFor: '1.3.0' }),
+      'veyvox_update_ack_u1': JSON.stringify({ seenVersion: '1.3.0', toastShownFor: '1.3.0' }),
     });
     expect(readUpdateAck(storage, 'u1')).toEqual({ seenVersion: '1.3.0', toastShownFor: '1.3.0' });
   });
 
   it('returns the empty ack for corrupt JSON rather than throwing', () => {
-    const storage = makeStorage({ 'backspace_update_ack_u1': '{not json' });
+    const storage = makeStorage({ 'veyvox_update_ack_u1': '{not json' });
     expect(readUpdateAck(storage, 'u1')).toEqual(EMPTY_ACK);
   });
 
   it('returns the empty ack for a wrong-shaped record', () => {
-    const storage = makeStorage({ 'backspace_update_ack_u1': JSON.stringify({ seenVersion: 7 }) });
+    const storage = makeStorage({ 'veyvox_update_ack_u1': JSON.stringify({ seenVersion: 7 }) });
     expect(readUpdateAck(storage, 'u1')).toEqual(EMPTY_ACK);
   });
 
@@ -80,7 +80,7 @@ describe('writeUpdateAck', () => {
   it('persists under the scoped key', () => {
     const storage = makeStorage();
     writeUpdateAck(storage, 'u1', { seenVersion: '1.3.0', toastShownFor: null });
-    expect(JSON.parse(storage.dump()['backspace_update_ack_u1'] ?? '{}')).toEqual({
+    expect(JSON.parse(storage.dump()['veyvox_update_ack_u1'] ?? '{}')).toEqual({
       seenVersion: '1.3.0',
       toastShownFor: null,
     });

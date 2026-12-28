@@ -15,7 +15,7 @@ interface InterfaceScaleState {
 export const useInterfaceScaleStore = create<InterfaceScaleState>()(persist(
   set => ({ scale: 100, setScale: scale => set({ scale: normalizeInterfaceScale(scale) }) }),
   {
-    name: 'backspace-interface-scale',
+    name: 'veyvox-interface-scale',
     partialize: state => ({ scale: state.scale }),
     merge: (stored, current) => ({
       ...current,

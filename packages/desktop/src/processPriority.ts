@@ -9,7 +9,7 @@ const BOOSTED_PROCESS_TYPES = new Set(['Browser', 'Tab', 'GPU', 'Utility']);
 
 /**
  * Raises Electron's Windows process priority to ABOVE_NORMAL so Windows does
- * not demote Veyvox into EcoQoS (Efficiency Mode) or starve its WebRTC/LiveKit
+ * not demote Veyvox into EcoQoS (Efficiency Mode) or starve its WebRTC
  * timers and screen-share encoder threads when occluded behind a heavy game or
  * foreground application.
  *

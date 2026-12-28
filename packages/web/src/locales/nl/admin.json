@@ -190,7 +190,6 @@
       "referenced": "Met verwijzingen",
       "orphanedFiles": "Verweesde bestanden",
       "unlinkedUploads": "Niet-gekoppelde uploads",
-      "danglingRecords": "Bungelende records",
       "staleUploads": "Oude uploads"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh zit erbij sinds 1.0.5. In een git-kopie voegt <code>git pull</code> hem toe. Doe de stappen anders handmatig, na eerst een snapshot met <code>./backup.sh</code>.",
       "prebuiltInstall": "Prebuilt-installatie:",
       "sourceInstall": "Installatie uit broncode:",
-      "manualWarning": "Noem expliciet de service <code>backspace</code> en geef geen <code>--remove-orphans</code> mee. Compose stelt dit voor als er andere containers in dit project draaien, en verwijdert ze dan."
+      "manualWarning": "Noem expliciet de service <code>veyvox</code> en geef geen <code>--remove-orphans</code> mee. Compose stelt dit voor als er andere containers in dit project draaien, en verwijdert ze dan."
     },
     "upToDate": "Je hebt de nieuwste versie.",
     "disabled": {
       "title": "Updatecontrole staat uit",
-      "description": "Deze instantie neemt geen contact op met GitHub. Zet <code>BACKSPACE_UPDATE_CHECK=true</code> in je <code>.env</code> om controle toe te staan, of bekijk zelf de releasespagina."
+      "description": "Deze instantie neemt geen contact op met GitHub. Zet <code>VEYVOX_UPDATE_CHECK=true</code> in je <code>.env</code> om controle toe te staan, of bekijk zelf de releasespagina."
     },
     "rateLimited": {
       "title": "GitHub ratelimiet",
@@ -487,11 +486,17 @@
       "profilesRead": "Namen en avatars van leden lezen",
       "rankingRead": "De ranglijst lezen",
       "rankingWrite": "Resultaten vastleggen en XP toekennen",
-      "realtimeData": "Rechtstreeks gegevens uitwisselen met de andere spelers in het gesprek"
+      "realtimeData": "In realtime gegevens uitwisselen met de andere spelers"
     },
     "pending": {
       "message": "Versie {{version}} vraagt om meer toegang:",
       "approve": "Goedkeuren en bijwerken"
+    },
+    "direct": {
+      "label": "Spelers rechtstreeks verbinden",
+      "hint": "Spelers zien dan elkaars IP-adres. Als dit uit staat, loopt alles via deze server.",
+      "undecided": "Dit spel vraagt erom. Het blijft uit totdat je het inschakelt.",
+      "aria": "Spelers van {{name}} rechtstreeks verbinden"
     }
   }
 }

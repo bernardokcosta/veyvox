@@ -190,7 +190,6 @@
       "referenced": "Dengan referensi",
       "orphanedFiles": "Berkas yatim",
       "unlinkedUploads": "Unggahan tak tertaut",
-      "danglingRecords": "Rekaman menggantung",
       "staleUploads": "Unggahan basi"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh menyertai sejak 1.0.5. Di salinan git, <code>git pull</code> menambahkannya. Jika tidak, lakukan langkah manual setelah snapshot dengan <code>./backup.sh</code>.",
       "prebuiltInstall": "Instal prabangun:",
       "sourceInstall": "Instal dari sumber:",
-      "manualWarning": "Sebutkan eksplisit layanan <code>backspace</code> dan jangan teruskan <code>--remove-orphans</code>. Compose menyarankannya jika kontainer lain berjalan di proyek ini, dan menghapusnya."
+      "manualWarning": "Sebutkan eksplisit layanan <code>veyvox</code> dan jangan teruskan <code>--remove-orphans</code>. Compose menyarankannya jika kontainer lain berjalan di proyek ini, dan menghapusnya."
     },
     "upToDate": "Anda termutakhir.",
     "disabled": {
       "title": "Pemeriksaan pembaruan mati",
-      "description": "Instans ini tak menghubungi GitHub. Setel <code>BACKSPACE_UPDATE_CHECK=true</code> di <code>.env</code> Anda untuk mengizinkan pemeriksaan, atau lihat halaman rilis sendiri."
+      "description": "Instans ini tak menghubungi GitHub. Setel <code>VEYVOX_UPDATE_CHECK=true</code> di <code>.env</code> Anda untuk mengizinkan pemeriksaan, atau lihat halaman rilis sendiri."
     },
     "rateLimited": {
       "title": "GitHub dibatasi laju",
@@ -487,11 +486,17 @@
       "profilesRead": "Membaca nama dan avatar anggota",
       "rankingRead": "Membaca peringkat",
       "rankingWrite": "Mencatat hasil dan memberi XP",
-      "realtimeData": "Bertukar data langsung dengan pemain lain dalam panggilan"
+      "realtimeData": "Bertukar data dengan pemain lain secara real time"
     },
     "pending": {
       "message": "Versi {{version}} meminta akses tambahan:",
       "approve": "Setujui dan perbarui"
+    },
+    "direct": {
+      "label": "Hubungkan pemain secara langsung",
+      "hint": "Pemain akan melihat alamat IP satu sama lain. Jika nonaktif, semuanya melewati server ini.",
+      "undecided": "Game ini memintanya. Tetap nonaktif sampai Anda mengaktifkannya.",
+      "aria": "Hubungkan pemain {{name}} secara langsung"
     }
   }
 }

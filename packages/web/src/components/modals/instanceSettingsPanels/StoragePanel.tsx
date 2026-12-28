@@ -219,7 +219,7 @@ export function StoragePanel() {
 
   if (!stats) return null;
 
-  const hasOrphans = stats.orphanedFiles > 0 || stats.unlinkedAttachments > 0 || stats.danglingAttachments > 0;
+  const hasOrphans = stats.orphanedFiles > 0 || stats.unlinkedAttachments > 0;
 
   return (
     <div className="space-y-5">
@@ -255,13 +255,6 @@ export function StoragePanel() {
               {f.formatNumber(stats.unlinkedAttachments)}
             </div>
             <div className="text-xs text-txt-tertiary">{f.formatBytes(stats.unlinkedSize)}</div>
-          </div>
-          <div className="rounded-lg bg-tint/[0.02] p-3.5">
-            <div className="text-xs text-txt-tertiary mb-0.5">{t('admin:storage.overview.danglingRecords')}</div>
-            <div className={`text-lg font-semibold ${stats.danglingAttachments > 0 ? 'text-accent-amber' : 'text-txt-primary'}`}>
-              {f.formatNumber(stats.danglingAttachments)}
-            </div>
-            <div className="text-xs text-txt-tertiary">{f.formatBytes(stats.danglingSize)}</div>
           </div>
           <div className="rounded-lg bg-tint/[0.02] p-3.5">
             <div className="text-xs text-txt-tertiary mb-0.5">{t('admin:storage.overview.staleUploads')}</div>

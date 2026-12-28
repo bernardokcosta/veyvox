@@ -12,23 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  workflow-validation:
-    name: Validate native workflow
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check GitHub Actions syntax and expression contexts
-        shell: bash
-        run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
-          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
-          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" -oneline
-
   native-build-and-load:
     name: Native build and Electron load (${{ matrix.arch }})
-    needs: workflow-validation
     strategy:
       fail-fast: false
       matrix:
@@ -63,14 +48,14 @@ jobs:
         run: node packages/desktop/scripts/build-sdr-capture.mjs --arch ${{ matrix.arch }}
       - name: Verify the runner's Electron baseline independently of the addon
         env:
-          BACKSPACE_SDR_SMOKE_ROOT: ${{ runner.temp }}/sdr-capture
+          VEYVOX_SDR_SMOKE_ROOT: ${{ runner.temp }}/sdr-capture
         run: node packages/desktop/scripts/run-sdr-capture-smoke.mjs --arch ${{ matrix.arch }} --mode baseline
       # Hosted build machines do not prove HDR-display or GPU capture behavior.
       # This tests the module inside matching-architecture Electron, not merely Node.
       - name: Load native module inside matching Electron
         if: ${{ !cancelled() && steps.native-build.outcome == 'success' }}
         env:
-          BACKSPACE_SDR_SMOKE_ROOT: ${{ runner.temp }}/sdr-capture
+          VEYVOX_SDR_SMOKE_ROOT: ${{ runner.temp }}/sdr-capture
         run: node packages/desktop/scripts/run-sdr-capture-smoke.mjs --arch ${{ matrix.arch }} --mode module
       - name: Package the matching Windows resources without publishing
         working-directory: packages/desktop

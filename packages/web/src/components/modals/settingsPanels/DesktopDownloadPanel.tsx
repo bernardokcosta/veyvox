@@ -329,7 +329,7 @@ function QuietTile({
  * `major.minor.patch`, including the empty string this panel passes for null,
  * makes every link point at the releases listing, which is the honest answer
  * when there is no tag to download from. The server reports its version
- * verbatim from `packages/server/package.json`, so a development checkout
+ * verbatim from `Cargo.toml`, so a development checkout
  * reports a plain triple like any other instance; the unloaded version is the
  * case that actually reaches that fallback.
  *

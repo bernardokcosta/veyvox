@@ -29,9 +29,9 @@ placed there would be unreachable outside the app).
 
 **Automatic** (the default) follows the operating system, also while the app is
 open; **Light** and **Dark** override it. The choice is saved per browser or app
-in `backspace-theme` (`stores/themeStore.ts`).
+in `veyvox-theme` (`stores/themeStore.ts`).
 
-- `public/theme-init.js` sets `html[data-theme="light|dark"]` before the first
+- `public/page-init.js` sets `html[data-theme="light|dark"]` before the first
   paint. `platform/theme.ts` takes over when the app starts and also updates the
   `theme-color` and `color-scheme` meta tags. `platform/theme.test.ts` checks that
   the two agree; change them together.
@@ -80,7 +80,7 @@ a stylus report a fine pointer, so Android with a touchscreen always counts.
 
 Appearance settings include a device-local interface scale: 50–250% in 25% steps,
 default/reset 100%. `interfaceScaleStore` persists the percentage under
-`backspace-interface-scale`; unsupported stored values fall back to 100%.
+`veyvox-interface-scale`; unsupported stored values fall back to 100%.
 `main.tsx` applies it before mounting React, including auth pages and portals.
 Its labels live in the `settings` namespace.
 
@@ -252,7 +252,7 @@ The shared `Modal` (`components/ui/Modal.tsx`) portals itself through this hook,
 
 ### Nested glass
 
-A glass control inside a dialog (the Save/Discard pill over a scrolling list, the Cancel/Join pill of Join Space, a sticky blurred header) must blur the dialog's own rows under it. An element with `backdrop-filter` is the backdrop root for everything inside it, and a nested `backdrop-filter` then blurs nothing: rows show through sharp. So `.glass-modal` never puts `backdrop-filter` on the dialog element. Its blur and tint sit on a `::before` layer behind the content (`z-index: -1` inside `isolation: isolate`, `position: relative` unless a `fixed`/`absolute` utility places the dialog), and any tier nested in it blurs as it would on the page. Keep it that way for any new surface that hosts glass: filter on a layer, not on the container. The reduced-transparency fallback makes the layer solid (`--bg-elevated`). Workbench: `dev-glass-modals.html`.
+A glass control inside a dialog (the Save/Discard pill over a scrolling list, the Cancel/Join pill of Join Space, a sticky blurred header) must blur the dialog's own rows under it. An element with `backdrop-filter` is the backdrop root for everything inside it, and a nested `backdrop-filter` then blurs nothing: rows show through sharp. So `.glass-modal` never puts `backdrop-filter` on the dialog element. Its blur and tint sit on a `::before` layer behind the content (`z-index: -1` inside `isolation: isolate`, `position: relative` unless a `fixed`/`absolute` utility places the dialog), and any tier nested in it blurs as it would on the page. Keep it that way for any new surface that hosts glass: filter on a layer, not on the container. The reduced-transparency fallback makes the layer solid (`--bg-elevated`).
 
 **Without `backdrop-filter`** (an Android 10 WebView) glass would be see-through over text. The `@supports not` block at the end of `globals.css` gives those surfaces a solid background; a new `.glass*` class needs an entry there.
 

@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
-import type { GameCapabilities, GameFocusReason, GameVisibilityReason } from '@veyvox/shared/src/games';
-import { getActiveRoom } from '../../hooks/useLiveKit';
+import type { GameCapabilities, GameFocusReason, GameRoomFeatures, GameVisibilityReason } from '@veyvox/shared/src/games';
+import { api, HttpError } from '../../api/client';
+import { GameChannel } from '../../games/channel/GameChannel';
+import type { NoAdmission, People } from '../../games/channel/session';
+import { holdShareBack } from '../../utils/shareUplink';
+import type { Admission } from '../../games/channel/transport';
 import i18n from '../../i18n';
 import { useAuthStore } from '../../stores/authStore';
 import { useGameStore } from '../../stores/gameStore';
@@ -11,9 +15,8 @@ import { useUIStore } from '../../stores/uiStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { gameKeysNeedRelay, relayGameKey, releaseGameKeys } from '../../utils/gameKeys';
 import { keyCodeHash } from '../../utils/keyCode';
-import { timeWork } from '../../utils/gamePerf';
+import { userDisplayName } from '../../utils/identity';
 import { getSfxVolume } from '../../utils/sfx';
-import { GameRealtimeChannel } from './GameRealtimeChannel';
 import { VeyvoxGameBridge } from './VeyvoxGameBridge';
 import { isTyping, keepGameFocus } from './gameFocusKeeper';
 import { useGamePresentationStore } from './gamePresentation';
@@ -28,12 +31,38 @@ export interface GameIframeHostProps {
   channelId: string;
   spaceId: string;
   capabilities?: GameCapabilities;
-  /** The room's version was approved for `realtime.data`. */
-  realtimeAllowed?: boolean;
+  /** What the version of the game in this room may use. */
+  roomFeatures?: GameRoomFeatures;
   title?: string;
   className?: string;
   onLeaveRoom?: () => void;
   onMinimize?: () => void;
+}
+
+function isInCall(channelId: string): boolean {
+  const voice = useVoiceStore.getState();
+  return voice.isCallConnected && voice.currentVoiceChannelId === channelId;
+}
+
+/** The names and pictures of who is in the call. */
+function peopleInCall(): People {
+  const people: People = {};
+  for (const { userId, username, cachedUser } of useVoiceStore.getState().participants) {
+    people[userId] = {
+      displayName: cachedUser ? userDisplayName(cachedUser) : username,
+      avatarUrl: cachedUser?.avatar ?? null,
+    };
+  }
+  return people;
+}
+
+async function admit(channelId: string, gameId: string, roomId: string): Promise<Admission | NoAdmission> {
+  try {
+    return await api.games.enterRoom(channelId, gameId, roomId);
+  } catch (error) {
+    // Anything else passes: the call is not ready yet, or the server starts again.
+    return error instanceof HttpError && error.code === 'forbidden' ? 'not_permitted' : 'later';
+  }
 }
 
 function isUserDeafened(spaceId: string, userId: string): boolean {
@@ -82,7 +111,7 @@ function computeFocusObstacle(
   if (!windowFocused) return 'window';
   if (isCovered()) return 'covered';
   if (!connected
-    || !voice.isLiveKitConnected
+    || !voice.isCallConnected
     || voice.voiceConnectionStatus !== 'connected'
     || voice.currentVoiceChannelId !== channelId) return 'reconnecting';
   return isUserDeafened(spaceId, userId) ? 'deafened' : null;
@@ -90,7 +119,7 @@ function computeFocusObstacle(
 
 /**
  * Hosts a sandboxed game plugin iframe and wires `VeyvoxGameBridge` to live
- * Veyvox stores, focus/visibility rules, the keyboard, the call's data channel,
+ * Veyvox stores, focus/visibility rules, the keyboard, the connection of the match,
  * i18n, and AudioManager. The sandbox never gets `allow-same-origin`: the game
  * is served from Veyvox's own origin and would reach the account.
  */
@@ -101,7 +130,7 @@ export function GameIframeHost({
   channelId,
   spaceId,
   capabilities,
-  realtimeAllowed = false,
+  roomFeatures,
   title,
   className,
   onLeaveRoom,
@@ -117,6 +146,10 @@ export function GameIframeHost({
   // it is ready: a new bridge would end the data channel of the running match.
   const capabilitiesRef = useRef(capabilities);
   capabilitiesRef.current = capabilities;
+
+  const isRealtime = roomFeatures?.realtime === 1;
+  const isDirect = roomFeatures?.realtimeDirect === 1;
+  const isSimulated = roomFeatures?.realtimeSimulation === 1;
 
   useEffect(() => {
     const iframe = iframeRef.current;
@@ -189,6 +222,7 @@ export function GameIframeHost({
       useUIStore.getState().addToast(i18n.t('voice:games.pushToTalkConflict', { key: talk.displayLabel }), 'info');
     };
 
+    let channel: GameChannel | null = null;
     const bridge = new VeyvoxGameBridge({
       iframe,
       gameId,
@@ -211,16 +245,24 @@ export function GameIframeHost({
       focused: lastObstacle === null,
       focusReason: lastObstacle ?? undefined,
       visible: lastVisibility === 'shown',
-      realtimeAllowed,
-      createRealtime: (post) => new GameRealtimeChannel({
-        gameId,
-        roomId,
-        channelId,
-        selfId: userId,
-        permitted: realtimeAllowed,
-        getRoom: getActiveRoom,
-        post,
-      }),
+      roomFeatures: {
+        ...(isRealtime && { realtime: 1 }),
+        ...(isDirect && { realtimeDirect: 1 }),
+        ...(isSimulated && { realtimeSimulation: 1 }),
+      },
+      createRealtime: (post) => {
+        channel = new GameChannel({
+          selfId: userId,
+          isPermitted: isRealtime,
+          isDirectPermitted: isDirect,
+          post,
+          isInCall: () => isInCall(channelId),
+          admit: () => admit(channelId, gameId, roomId),
+          people: peopleInCall,
+          holdShareBack,
+        });
+        return channel;
+      },
       onReady: () => {
         relaysKeys = false;
         releaseKeys();
@@ -248,7 +290,7 @@ export function GameIframeHost({
       },
     });
 
-    const sync = () => timeWork('gameSync', () => {
+    const sync = () => {
       const nextObstacle = computeFocusObstacle(channelId, spaceId, userId, windowFocused);
       if (nextObstacle !== lastObstacle) {
         lastObstacle = nextObstacle;
@@ -291,7 +333,7 @@ export function GameIframeHost({
           bridge.notifyWsInvalidated(inv.channelId, inv.gameId, inv.roomId);
         }
       }
-    });
+    };
 
     let blurCheckTimer: number | null = null;
     const clearBlurCheck = () => {
@@ -335,7 +377,10 @@ export function GameIframeHost({
         if (now.applied !== before.applied) bridge.updatePresentation(now.applied);
       }),
       useGameStore.subscribe(sync),
-      useVoiceStore.subscribe(sync),
+      useVoiceStore.subscribe((now, before) => {
+        if (now.participants !== before.participants) channel?.updatePeople();
+        sync();
+      }),
       useUIStore.subscribe(sync),
       useSoundboardStore.subscribe(sync),
       useScreenShareSetupStore.subscribe(sync),
@@ -361,7 +406,7 @@ export function GameIframeHost({
       i18n.off('languageChanged', onLanguageChanged);
       bridge.dispose();
     };
-  }, [gameId, version, roomId, channelId, spaceId, realtimeAllowed]);
+  }, [gameId, version, roomId, channelId, spaceId, isRealtime, isDirect, isSimulated]);
 
   const src = `/api/games/${encodeURIComponent(gameId)}/v/${encodeURIComponent(version)}/assets/index.html?r=${encodeURIComponent(roomId)}`;
 

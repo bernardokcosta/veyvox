@@ -159,7 +159,7 @@ interface UIState {
 }
 
 /**
- * Persist-schema migration for `backspace-ui-settings` (zustand persist).
+ * Persist-schema migration for `veyvox-ui-settings` (zustand persist).
  * v0 → v1: the space member list width (`memberListWidth`) became the shared
  * right-column width (`rightPanelWidth`) when the group-DM roster and the
  * friends activity list joined the same resizable column. The stored value
@@ -324,7 +324,7 @@ export const useUIStore = create<UIState>()(
 
     }),
     {
-      name: 'backspace-ui-settings',
+      name: 'veyvox-ui-settings',
       version: 1,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({

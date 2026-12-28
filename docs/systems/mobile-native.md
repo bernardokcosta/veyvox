@@ -53,7 +53,7 @@ the phone's System WebView, which can be as old as Chromium 74 (the one Android
 - The APK declares `MODIFY_AUDIO_SETTINGS` so Chromium can select a
   communication audio device. Microphone access still requires Android's
   `RECORD_AUDIO` runtime grant and consent for the selected origin.
-- Session identity, REST, WebSocket and LiveKit remain in the web client.
+- Session identity, REST, WebSocket and the media of calls remain in the web client.
   The shell stores the chosen server address; it does not own or inject
   the web login token. Native media permission is limited to the active
   document's origin and requested Android resources.
@@ -77,8 +77,8 @@ the phone's System WebView, which can be as old as Chromium 74 (the one Android
   in-process through a single-use same-origin `shouldInterceptRequest` path
   (`/__veyvox_android_screen/<uuid>`). The web adapter
   `platform/androidScreenShare.ts` paints frames onto a canvas and publishes
-  `canvas.captureStream()` into the existing LiveKit session as
-  `Track.Source.ScreenShare`, keeping one visible participant and the standard
+  `canvas.captureStream()` in the running call as its `screen`,
+  keeping one visible participant and the standard
   `STREAM`/AFK/stop lifecycle. When the bridge is unavailable (older APK or
   insecure HTTP), the web client disables Android screen sharing with a clear
   reason instead of falling back to `getDisplayMedia`.
@@ -119,7 +119,7 @@ the phone's System WebView, which can be as old as Chromium 74 (the one Android
 
 `VoiceCallService` is a foreground service that exists only while the page
 reports a call (`AndroidHostController`): from placing or joining it, through
-reconnects, until it ends or LiveKit gives up. It holds no media. The WebView
+reconnects, until it ends or the client gives up. It holds no media. The WebView
 stays the only owner of the call; the service keeps the process from being
 suspended and shows the ongoing notification (return, mute or unmute,
 disconnect). The buttons go to the page, which runs the same actions as the
@@ -203,7 +203,7 @@ A microphone or camera request that fails for that reason says so.
 Use JDK 17, Android SDK platform 34 and build tools 34.0.0. The Java shell
 and resources are packaged with AAPT2 and D8, without ABI-specific
 libraries. The APK keeps application ID `io.github.bernardokcosta.veyvox`,
-API 28 minimum, and the same `versionCode` sequence as the earlier preview.
+API 28 minimum, and a `versionCode` from the version (`scripts/versions.mjs`), in which a beta comes before its release.
 The version is read from `packages/mobile/package.json`.
 
 ```bash

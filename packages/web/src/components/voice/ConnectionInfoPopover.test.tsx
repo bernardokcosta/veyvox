@@ -2,11 +2,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TrackStatsSnapshot, VideoTrackStat } from '../../hooks/useTrackStats';
 import { useStreamDiagnosticsStore } from '../../stores/streamDiagnosticsStore';
+import { setCallMedia } from '../../voice/currentCall';
+import { FakeCall } from '../../voice/testing';
 import { ConnectionInfoPopover } from './ConnectionInfoPopover';
 
 const mocks = vi.hoisted(() => ({ snapshot: null as unknown, unsubscribe: vi.fn() }));
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
-vi.mock('../../hooks/useLiveKit', () => ({ getActiveRoom: () => ({}) }));
 vi.mock('../../hooks/useFloatingPosition', () => ({ useFloatingPosition: () => ({ style: {} }) }));
 vi.mock('../../hooks/useTrackStats', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../hooks/useTrackStats')>(),
@@ -35,6 +36,7 @@ function show(...videoTracks: VideoTrackStat[]) {
 }
 
 beforeEach(() => {
+  setCallMedia(new FakeCall().media);
   useStreamDiagnosticsStore.getState().stop();
   useStreamDiagnosticsStore.setState({ result: null });
 });

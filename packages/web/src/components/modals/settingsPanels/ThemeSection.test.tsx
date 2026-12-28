@@ -20,5 +20,5 @@ it('saves the choice', () => {
   if (!light) throw new Error('no light option');
   fireEvent.click(light);
   expect(useThemeStore.getState().preference).toBe('light');
-  expect(JSON.parse(localStorage.getItem('backspace-theme') ?? '{}')).toMatchObject({ state: { preference: 'light' } });
+  expect(JSON.parse(localStorage.getItem('veyvox-theme') ?? '{}')).toMatchObject({ state: { preference: 'light' } });
 });

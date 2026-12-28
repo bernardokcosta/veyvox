@@ -16,7 +16,7 @@ interface SourceCodeLinkProps {
  *
  * Renders an accessible external link to the Corresponding Source of the version
  * the instance is actually running. The URL is operator-configurable server-side
- * (BACKSPACE_SOURCE_URL) and surfaced via GET /api/instance/info, so a modified
+ * (VEYVOX_SOURCE_URL) and surfaced via GET /api/instance/info, so a modified
  * self-hosted fork points humans at its own source.
  *
  * Rendered on every network-facing surface (settings sidebars, pre-auth pages)

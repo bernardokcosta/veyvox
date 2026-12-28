@@ -1,0 +1,47 @@
+[package]
+name = "veyvox-services"
+description = "What Veyvox does, without how it is asked for"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes-gcm.workspace = true
+base64.workspace = true
+bcrypt.workspace = true
+bytes.workspace = true
+hkdf.workspace = true
+futures-util.workspace = true
+hmac.workspace = true
+flate2.workspace = true
+fs4.workspace = true
+html5gum.workspace = true
+image.workspace = true
+p256.workspace = true
+image-webp.workspace = true
+parking_lot.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+ring.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+veyvox-domain = { workspace = true, features = ["serde", "sqlite"] }
+veyvox-plugins.workspace = true
+veyvox-protocol.workspace = true
+veyvox-store.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

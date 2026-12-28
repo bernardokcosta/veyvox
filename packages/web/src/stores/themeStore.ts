@@ -26,7 +26,7 @@ export const useThemeStore = create<ThemeState>()(persist(
     setSystem: (system) => set({ system }),
   }),
   {
-    name: 'backspace-theme',
+    name: 'veyvox-theme',
     partialize: (state) => ({ preference: state.preference }),
     merge: (stored, current) => ({
       ...current,

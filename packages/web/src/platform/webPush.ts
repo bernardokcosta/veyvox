@@ -3,7 +3,7 @@ import { getAndroidHost } from './androidHost';
 import { isElectron } from './platform';
 
 /**
- * This browser's notifications (docs/systems/push.md, "Client"): the worker
+ * This browser's notifications (docs/systems/push.md, "Client rules"): the worker
  * that shows them (`public/push-sw.js`) and its Web Push subscription. The
  * desktop and Android apps have their own and use none of this.
  */

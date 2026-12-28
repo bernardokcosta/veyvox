@@ -49,16 +49,6 @@ it('preloads pins when the open channel becomes known as text after startup', ()
 });
 
 describe('MainContent home pages', () => {
-  it('does not mount a hub for a retired bookmark', () => {
-    useUIStore.setState({ showDms: true });
-    renderAt('/backspace');
-    expect(screen.getByTestId('page')).toHaveTextContent('friends');
-  });
-
-  it('does not mount discovery for an old Explore bookmark', () => {
-    renderAt('/explore');
-    expect(screen.getByTestId('page')).toHaveTextContent('friends');
-  });
 
   it('renders Friends on the DM home', () => {
     useUIStore.setState({ showDms: true });

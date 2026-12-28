@@ -183,8 +183,8 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
   const channelId = modalData?.channelId as string | undefined;
   const channel = channels.find(c => c.id === channelId);
 
-  // Each flag reads the scope its server route checks (permissions.md, "Client
-  // gating"): editing or deleting this channel resolves MANAGE_CHANNELS with the
+  // Each flag reads the scope its server route checks (permissions.md, "What clients must keep"):
+  // editing or deleting this channel resolves MANAGE_CHANNELS with the
   // channel's overrides, the webhook routes check MANAGE_WEBHOOKS the same way,
   // the override routes check MANAGE_ROLES space-wide.
   const myPermissionsHere = channelId ? channelPermissions.get(channelId) : undefined;
@@ -206,7 +206,7 @@ function ChannelSettingsContent({ revision }: { revision: number }) {
   const shownError = error || entityOverrides.error;
 
   // A channel in a category is synced with it while its own overrides change
-  // nothing (permissions.md, "Channels synced with their category"). The note
+  // nothing (permissions.md, "Following the category"). The note
   // shows only once both lists have loaded.
   const category = channel?.categoryId ? categories.find((c) => c.id === channel.categoryId) : undefined;
   const categoryOverrides = useEntityOverrides('category', isOpen ? category?.id : undefined, canManageRoles);

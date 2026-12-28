@@ -4,8 +4,8 @@ import { onAndroidSystemTheme, reportAndroidTheme, subscribeAndroidHost } from '
 /** `--bg-base` of each theme: the browser's toolbar and the desktop title bar take it. */
 export const THEME_COLORS: Record<Theme, string> = { dark: '#0b0b10', light: '#d4d4e2' };
 
-/** The last system theme the Android shell reported, for `public/theme-init.js`. */
-export const SYSTEM_THEME_KEY = 'backspace-system-theme';
+/** The last system theme the Android shell reported, for `public/page-init.js`. */
+export const SYSTEM_THEME_KEY = 'veyvox-system-theme';
 
 function storedSystemTheme(): Theme | null {
   try {

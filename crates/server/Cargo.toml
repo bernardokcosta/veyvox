@@ -1,0 +1,51 @@
+[package]
+name = "veyvox"
+description = "The Veyvox server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+dotenvy.workspace = true
+futures-util.workspace = true
+httpdate.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["process"] }
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+url.workspace = true
+veyvox-domain = { workspace = true, features = ["serde"] }
+veyvox-link.workspace = true
+veyvox-protocol.workspace = true
+veyvox-services.workspace = true
+veyvox-store.workspace = true
+
+[dev-dependencies]
+aes-gcm.workspace = true
+base64.workspace = true
+hkdf.workspace = true
+p256.workspace = true
+flate2.workspace = true
+image.workspace = true
+ring.workspace = true
+rstest.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tokio-tungstenite.workspace = true
+tower.workspace = true
+wat.workspace = true
+
+[lints]
+workspace = true

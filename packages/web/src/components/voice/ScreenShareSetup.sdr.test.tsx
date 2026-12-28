@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ScreenShareSetup } from './ScreenShareSetup';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useScreenShareSetupStore } from '../../stores/screenShareSetupStore';
+import type { CallMedia } from '../../voice/callMedia';
+import { setCallMedia } from '../../voice/currentCall';
 
 const capture = vi.hoisted(() => ({ stage: vi.fn(), apply: vi.fn(), stop: vi.fn(), publish: vi.fn(), capability: vi.fn() }));
 vi.mock('../../utils/screenShare', () => ({
@@ -13,12 +15,12 @@ vi.mock('../../utils/screenShare', () => ({
 vi.mock('../../utils/sdrScreenCapture', async (original) => ({
   ...await original<typeof import('../../utils/sdrScreenCapture')>(), getSdrCaptureCapability: capture.capability,
 }));
-vi.mock('./StreamQualityControls', () => ({ StreamQualityControls: () => null, StreamSummary: () => null, StreamHostSubtitle: () => null }));
+vi.mock('./StreamQualityControls', () => ({ StreamQualityControls: () => null, StreamSummary: () => null }));
 vi.mock('../../hooks/usePortalContainer', () => ({ usePortalContainer: () => document.body }));
-vi.mock('../../hooks/useLiveKit', () => ({ getActiveRoom: () => ({ fixture: true }) }));
 vi.mock('../../utils/voice', () => ({ broadcastVoiceStatus: vi.fn() }));
 vi.mock('../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 
+const media = {} as CallMedia;
 const source = { id: 'screen:1:0', name: 'Controlled source', isScreen: true,
   thumbnailDataUrl: 'data:image/png;base64,iVBORw0KGgo=', appIconDataUrl: null };
 const preselect = vi.fn(); const select = vi.fn();
@@ -30,18 +32,19 @@ function fakeStream() {
 let first: MediaStream; let second: MediaStream;
 
 beforeEach(() => {
+  setCallMedia(media);
   first = fakeStream(); second = fakeStream();
   capture.stage.mockReset().mockResolvedValueOnce(first).mockResolvedValue(second);
   capture.apply.mockReset().mockResolvedValue(undefined); capture.stop.mockReset();
   capture.publish.mockReset().mockResolvedValue(true); capture.capability.mockReset().mockResolvedValue({ supported: true });
   preselect.mockReset().mockResolvedValue({ ok: true }); select.mockReset();
-  window.backspace = { platform: 'win32', getScreenSharePickerMode: async () => 'app', getScreenSources: async () => [source],
-    preselectScreenSource: preselect, selectScreenSource: select, onScreenShareSources: vi.fn() } as unknown as BackspaceElectronAPI;
+  window.veyvox = { platform: 'win32', getScreenSharePickerMode: async () => 'app', getScreenSources: async () => [source],
+    preselectScreenSource: preselect, selectScreenSource: select, onScreenShareSources: vi.fn() } as unknown as VeyvoxElectronAPI;
   useVoiceStore.setState({ isScreenSharing: false, screenShareConfig: { ...useVoiceStore.getInitialState().screenShareConfig, forceSdr: false } });
   useScreenShareSetupStore.setState({ isOpen: true });
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
-afterEach(() => { cleanup(); delete window.backspace; vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); delete window.veyvox; vi.restoreAllMocks(); });
 
 describe('SDR setup capture transitions', () => {
   it.each(['capability', 'preselection'])('blocks the legacy %s contract without silently clearing Force SDR', async (missing) => {
@@ -116,7 +119,7 @@ describe('SDR setup capture transitions', () => {
     const signal = capture.stage.mock.calls[0]?.[0]?.signal;
     fireEvent.click(screen.getByRole('button', { name: /Start stream/i }));
     await waitFor(() => expect(useScreenShareSetupStore.getState().isOpen).toBe(false));
-    expect(capture.publish).toHaveBeenCalledWith(expect.objectContaining({ fixture: true }), first, { sourceId: source.id, pickerMode: 'app' });
+    expect(capture.publish).toHaveBeenCalledWith(media, first, { sourceId: source.id, pickerMode: 'app' });
     rendered.unmount();
     expect(signal.aborted).toBe(false);
     expect(capture.stop).not.toHaveBeenCalledWith(first);

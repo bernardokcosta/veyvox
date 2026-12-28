@@ -84,6 +84,8 @@ const en = {
   'context.noSuggestions': 'No Spelling Suggestions',
   'context.copyLink': 'Copy Link',
   'context.copyImage': 'Copy Image',
+  'profile.closeOldApp': '{name} is still running. Quit it completely, also from the tray, and open Veyvox again. Your account and settings move over then.',
+  'profile.removeOldApp': 'Veyvox has taken over your account and settings. You can move the old app to the Trash: {path}',
 } as const;
 
 export type DesktopStringKey = keyof typeof en;
@@ -149,6 +151,8 @@ const ru: Catalog = {
   'context.noSuggestions': 'Нет вариантов написания',
   'context.copyLink': 'Копировать ссылку',
   'context.copyImage': 'Копировать изображение',
+  'profile.closeOldApp': 'Приложение {name} ещё работает. Полностью закройте его, в том числе в трее, и снова откройте Veyvox. Тогда ваш аккаунт и настройки будут перенесены.',
+  'profile.removeOldApp': 'Veyvox уже использует ваш аккаунт и настройки. Старое приложение можно переместить в Корзину: {path}',
 };
 
 const de: Catalog = {
@@ -210,6 +214,8 @@ const de: Catalog = {
   'context.noSuggestions': 'Keine Rechtschreibvorschläge',
   'context.copyLink': 'Link kopieren',
   'context.copyImage': 'Bild kopieren',
+  'profile.closeOldApp': '{name} läuft noch. Beende die App vollständig, auch im Infobereich, und öffne Veyvox erneut. Dann werden dein Konto und deine Einstellungen übernommen.',
+  'profile.removeOldApp': 'Veyvox hat dein Konto und deine Einstellungen übernommen. Du kannst die alte App in den Papierkorb legen: {path}',
 };
 
 const zh: Catalog = {
@@ -271,6 +277,8 @@ const zh: Catalog = {
   'context.noSuggestions': '无拼写建议',
   'context.copyLink': '复制链接',
   'context.copyImage': '复制图片',
+  'profile.closeOldApp': '{name} 仍在运行。请将其完全退出（包括托盘），然后重新打开 Veyvox。届时你的账号和设置会转移过来。',
+  'profile.removeOldApp': 'Veyvox 已接管你的账号和设置。你可以将旧应用移到废纸篓：{path}',
 };
 
 const pt: Catalog = {
@@ -332,6 +340,8 @@ const pt: Catalog = {
   'context.noSuggestions': 'Nenhuma sugestão de ortografia',
   'context.copyLink': 'Copiar link',
   'context.copyImage': 'Copiar imagem',
+  'profile.closeOldApp': 'O {name} ainda está aberto. Feche-o por completo, também na bandeja, e abra o Veyvox de novo. Sua conta e suas configurações passam para ele nesse momento.',
+  'profile.removeOldApp': 'O Veyvox assumiu sua conta e suas configurações. Você pode mover o app antigo para o Lixo: {path}',
 };
 
 const es: Catalog = {
@@ -393,6 +403,8 @@ const es: Catalog = {
   'update.downloadVersion': 'Descargar Veyvox {version}…',
   'update.download': 'Descargar actualización…',
   'badge.description': 'Notificaciones sin leer: {count}',
+  'profile.closeOldApp': '{name} sigue abierto. Ciérralo por completo, también en la bandeja, y vuelve a abrir Veyvox. Entonces se trasladarán tu cuenta y tus ajustes.',
+  'profile.removeOldApp': 'Veyvox ya usa tu cuenta y tus ajustes. Puedes mover la app antigua a la Papelera: {path}',
 };
 
 const fr: Catalog = {
@@ -454,6 +466,8 @@ const fr: Catalog = {
   'update.downloadVersion': 'Télécharger Veyvox {version}…',
   'update.download': 'Télécharger la mise à jour…',
   'badge.description': 'Notifications non lues : {count}',
+  'profile.closeOldApp': '{name} est encore ouvert. Quittez-le complètement, y compris dans la zone de notification, puis rouvrez Veyvox. Votre compte et vos réglages seront alors transférés.',
+  'profile.removeOldApp': 'Veyvox a repris votre compte et vos réglages. Vous pouvez placer l’ancienne application dans la corbeille : {path}',
 };
 
 const it: Catalog = {
@@ -515,6 +529,8 @@ const it: Catalog = {
   'update.downloadVersion': 'Scarica Veyvox {version}…',
   'update.download': 'Scarica l’aggiornamento…',
   'badge.description': 'Notifiche non lette: {count}',
+  'profile.closeOldApp': '{name} è ancora aperto. Chiudilo del tutto, anche dall’area di notifica, e riapri Veyvox. In quel momento verranno trasferiti il tuo account e le tue impostazioni.',
+  'profile.removeOldApp': 'Veyvox ha acquisito il tuo account e le tue impostazioni. Puoi spostare la vecchia app nel Cestino: {path}',
 };
 
 const ro: Catalog = {
@@ -576,6 +592,8 @@ const ro: Catalog = {
   'update.downloadVersion': 'Descarcă Veyvox {version}…',
   'update.download': 'Descarcă actualizarea…',
   'badge.description': 'Notificări necitite: {count}',
+  'profile.closeOldApp': '{name} încă rulează. Închide-l complet, inclusiv din zona de notificare, și deschide din nou Veyvox. Atunci se vor muta contul și setările tale.',
+  'profile.removeOldApp': 'Veyvox a preluat contul și setările tale. Poți muta aplicația veche în Coșul de gunoi: {path}',
 };
 
 const tr: Catalog = {
@@ -637,6 +655,8 @@ const tr: Catalog = {
   'update.downloadVersion': 'Veyvox {version} indir…',
   'update.download': 'Güncellemeyi indir…',
   'badge.description': 'Okunmamış bildirimler: {count}',
+  'profile.closeOldApp': '{name} hâlâ çalışıyor. Bildirim alanı dahil tamamen kapatıp Veyvox’u yeniden aç. Hesabın ve ayarların o zaman taşınır.',
+  'profile.removeOldApp': 'Veyvox hesabını ve ayarlarını devraldı. Eski uygulamayı Çöp Sepeti’ne taşıyabilirsin: {path}',
 };
 
 const uk: Catalog = {
@@ -698,6 +718,8 @@ const uk: Catalog = {
   'update.downloadVersion': 'Завантажити Veyvox {version}…',
   'update.download': 'Завантажити оновлення…',
   'badge.description': 'Непрочитані сповіщення: {count}',
+  'profile.closeOldApp': 'Застосунок {name} ще працює. Повністю закрийте його, зокрема в треї, і знову відкрийте Veyvox. Тоді ваш обліковий запис і налаштування буде перенесено.',
+  'profile.removeOldApp': 'Veyvox уже використовує ваш обліковий запис і налаштування. Старий застосунок можна перемістити в Смітник: {path}',
 };
 
 const pl: Catalog = {
@@ -759,6 +781,8 @@ const pl: Catalog = {
   'update.downloadVersion': 'Pobierz Veyvox {version}…',
   'update.download': 'Pobierz aktualizację…',
   'badge.description': 'Nieprzeczytane powiadomienia: {count}',
+  'profile.closeOldApp': 'Aplikacja {name} nadal działa. Zamknij ją całkowicie, także w zasobniku, i ponownie otwórz Veyvox. Wtedy Twoje konto i ustawienia zostaną przeniesione.',
+  'profile.removeOldApp': 'Veyvox przejął Twoje konto i ustawienia. Starą aplikację możesz przenieść do Kosza: {path}',
 };
 
 const cs: Catalog = {
@@ -820,6 +844,8 @@ const cs: Catalog = {
   'update.downloadVersion': 'Stáhnout Veyvox {version}…',
   'update.download': 'Stáhnout aktualizaci…',
   'badge.description': 'Nepřečtená oznámení: {count}',
+  'profile.closeOldApp': 'Aplikace {name} stále běží. Úplně ji ukončete, i v oznamovací oblasti, a znovu otevřete Veyvox. Tehdy se přenese váš účet a nastavení.',
+  'profile.removeOldApp': 'Veyvox převzal váš účet a nastavení. Starou aplikaci můžete přesunout do koše: {path}',
 };
 
 const nl: Catalog = {
@@ -881,6 +907,8 @@ const nl: Catalog = {
   'update.downloadVersion': 'Veyvox {version} downloaden…',
   'update.download': 'De update downloaden…',
   'badge.description': 'Ongelezen meldingen: {count}',
+  'profile.closeOldApp': '{name} is nog actief. Sluit de app helemaal af, ook in het systeemvak, en open Veyvox opnieuw. Dan worden je account en instellingen overgezet.',
+  'profile.removeOldApp': 'Veyvox heeft je account en instellingen overgenomen. Je kunt de oude app naar de prullenmand verplaatsen: {path}',
 };
 
 const sv: Catalog = {
@@ -942,6 +970,8 @@ const sv: Catalog = {
   'update.downloadVersion': 'Ladda ner Veyvox {version}…',
   'update.download': 'Ladda ner uppdateringen…',
   'badge.description': 'Olästa aviseringar: {count}',
+  'profile.closeOldApp': '{name} körs fortfarande. Avsluta appen helt, även i meddelandefältet, och öppna Veyvox igen. Då flyttas ditt konto och dina inställningar över.',
+  'profile.removeOldApp': 'Veyvox har tagit över ditt konto och dina inställningar. Du kan flytta den gamla appen till papperskorgen: {path}',
 };
 
 const da: Catalog = {
@@ -1003,6 +1033,8 @@ const da: Catalog = {
   'update.downloadVersion': 'Hent Veyvox {version}…',
   'update.download': 'Hent opdateringen…',
   'badge.description': 'Ulæste notifikationer: {count}',
+  'profile.closeOldApp': '{name} kører stadig. Luk appen helt, også i meddelelsesområdet, og åbn Veyvox igen. Så flyttes din konto og dine indstillinger over.',
+  'profile.removeOldApp': 'Veyvox har overtaget din konto og dine indstillinger. Du kan flytte den gamle app til papirkurven: {path}',
 };
 
 const nb: Catalog = {
@@ -1064,6 +1096,8 @@ const nb: Catalog = {
   'update.downloadVersion': 'Last ned Veyvox {version}…',
   'update.download': 'Last ned oppdateringen…',
   'badge.description': 'Uleste varsler: {count}',
+  'profile.closeOldApp': '{name} kjører fortsatt. Avslutt appen helt, også i systemstatusfeltet, og åpne Veyvox igjen. Da flyttes kontoen og innstillingene dine over.',
+  'profile.removeOldApp': 'Veyvox har overtatt kontoen og innstillingene dine. Du kan flytte den gamle appen til papirkurven: {path}',
 };
 
 const fi: Catalog = {
@@ -1125,6 +1159,8 @@ const fi: Catalog = {
   'update.downloadVersion': 'Lataa Veyvox {version}…',
   'update.download': 'Lataa päivitys…',
   'badge.description': 'Lukemattomia ilmoituksia: {count}',
+  'profile.closeOldApp': '{name} on yhä käynnissä. Sulje se kokonaan, myös ilmaisinalueelta, ja avaa Veyvox uudelleen. Tilisi ja asetuksesi siirretään silloin.',
+  'profile.removeOldApp': 'Veyvox on ottanut tilisi ja asetuksesi käyttöön. Voit siirtää vanhan sovelluksen roskakoriin: {path}',
 };
 
 const ar: Catalog = {
@@ -1186,6 +1222,8 @@ const ar: Catalog = {
   'update.downloadVersion': 'تنزيل Veyvox {version}…',
   'update.download': 'تنزيل التحديث…',
   'badge.description': 'إشعارات غير مقروءة: {count}',
+  'profile.closeOldApp': 'لا يزال {name} قيد التشغيل. أغلقه تمامًا، بما في ذلك من شريط النظام، ثم افتح Veyvox مرة أخرى. عندها يُنقل حسابك وإعداداتك.',
+  'profile.removeOldApp': 'تولّى Veyvox حسابك وإعداداتك. يمكنك نقل التطبيق القديم إلى سلة المهملات: {path}',
 };
 
 const hi: Catalog = {
@@ -1247,6 +1285,8 @@ const hi: Catalog = {
   'update.downloadVersion': 'Veyvox {version} डाउनलोड करें…',
   'update.download': 'अपडेट डाउनलोड करें…',
   'badge.description': 'अपठित सूचनाएँ: {count}',
+  'profile.closeOldApp': '{name} अभी भी चल रहा है। इसे ट्रे सहित पूरी तरह बंद करें और Veyvox फिर से खोलें। तब आपका खाता और सेटिंग्स इसमें आ जाएँगी।',
+  'profile.removeOldApp': 'Veyvox ने आपका खाता और सेटिंग्स संभाल ली हैं। आप पुराने ऐप को ट्रैश में डाल सकते हैं: {path}',
 };
 
 const id: Catalog = {
@@ -1308,6 +1348,8 @@ const id: Catalog = {
   'update.downloadVersion': 'Unduh Veyvox {version}…',
   'update.download': 'Unduh pembaruan…',
   'badge.description': 'Notifikasi belum dibaca: {count}',
+  'profile.closeOldApp': '{name} masih berjalan. Tutup sepenuhnya, termasuk di baki sistem, lalu buka Veyvox lagi. Akun dan pengaturanmu akan dipindahkan saat itu.',
+  'profile.removeOldApp': 'Veyvox telah mengambil alih akun dan pengaturanmu. Kamu bisa memindahkan aplikasi lama ke Tong Sampah: {path}',
 };
 
 const vi: Catalog = {
@@ -1369,6 +1411,8 @@ const vi: Catalog = {
   'update.downloadVersion': 'Tải Veyvox {version}…',
   'update.download': 'Tải cập nhật…',
   'badge.description': 'Thông báo chưa đọc: {count}',
+  'profile.closeOldApp': '{name} vẫn đang chạy. Hãy thoát hoàn toàn, kể cả ở khay hệ thống, rồi mở lại Veyvox. Khi đó tài khoản và cài đặt của bạn sẽ được chuyển sang.',
+  'profile.removeOldApp': 'Veyvox đã tiếp nhận tài khoản và cài đặt của bạn. Bạn có thể chuyển ứng dụng cũ vào Thùng rác: {path}',
 };
 
 const th: Catalog = {
@@ -1430,6 +1474,8 @@ const th: Catalog = {
   'update.downloadVersion': 'ดาวน์โหลด Veyvox {version}…',
   'update.download': 'ดาวน์โหลดอัปเดต…',
   'badge.description': 'การแจ้งเตือนที่ยังไม่ได้อ่าน: {count}',
+  'profile.closeOldApp': '{name} ยังทำงานอยู่ ปิดให้สนิทรวมถึงในถาดระบบ แล้วเปิด Veyvox อีกครั้ง จากนั้นบัญชีและการตั้งค่าของคุณจะถูกย้ายมา',
+  'profile.removeOldApp': 'Veyvox รับช่วงบัญชีและการตั้งค่าของคุณแล้ว คุณย้ายแอปเก่าไปที่ถังขยะได้: {path}',
 };
 
 const ja: Catalog = {
@@ -1491,6 +1537,8 @@ const ja: Catalog = {
   'update.downloadVersion': 'Veyvox {version} をダウンロード…',
   'update.download': '更新をダウンロード…',
   'badge.description': '未読の通知: {count}',
+  'profile.closeOldApp': '{name}がまだ実行中です。トレイからも完全に終了してから、Veyvoxをもう一度開いてください。そのときにアカウントと設定が引き継がれます。',
+  'profile.removeOldApp': 'Veyvoxがアカウントと設定を引き継ぎました。古いアプリはゴミ箱に移動できます：{path}',
 };
 
 const ko: Catalog = {
@@ -1552,6 +1600,8 @@ const ko: Catalog = {
   'update.downloadVersion': 'Veyvox {version} 다운로드…',
   'update.download': '업데이트 다운로드…',
   'badge.description': '읽지 않은 알림: {count}',
+  'profile.closeOldApp': '{name}이(가) 아직 실행 중입니다. 트레이에서도 완전히 종료한 다음 Veyvox를 다시 여세요. 그때 계정과 설정이 옮겨집니다.',
+  'profile.removeOldApp': 'Veyvox가 계정과 설정을 이어받았습니다. 이전 앱은 휴지통으로 옮겨도 됩니다: {path}',
 };
 
 export const DESKTOP_CATALOGS: Record<DesktopLanguage, Catalog> = {

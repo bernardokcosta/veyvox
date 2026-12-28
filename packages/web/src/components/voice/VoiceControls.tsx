@@ -21,9 +21,8 @@ export function VoiceControls() {
   const rnnoiseEnabled = useVoiceStore((s) => s.rnnoiseEnabled);
   const setRnnoiseEnabled = useVoiceStore((s) => s.setRnnoiseEnabled);
   const connectionError = useVoiceStore((s) => s.connectionError);
-  const isLiveKitConnected = useVoiceStore((s) => s.isLiveKitConnected);
+  const isCallConnected = useVoiceStore((s) => s.isCallConnected);
   const voiceConnectionStatus = useVoiceStore((s) => s.voiceConnectionStatus);
-  const rejoinPending = useVoiceStore((s) => s.voiceRejoinPending);
   const connectionQuality = useVoiceStore((s) => s.connectionQuality);
   const channels = useSpaceStore((s) => s.channels);
   // Screen-share button: idle → source picker; live → settings + stop menu.
@@ -70,35 +69,33 @@ export function VoiceControls() {
   const handleDisconnect = handleDisconnectAction;
   const handleRetry = reconnectVoice;
 
-  const connectionDetail = rejoinPending
-    ? null
-    : connectionError === 'network_disconnect'
+  const connectionDetail = connectionError === 'network_disconnect'
     ? t('voice:status.connectionLost')
     : connectionError === 'connect_failed'
       ? t('voice:status.connectionFailed')
       : connectionError;
 
-  const statusLabel = rejoinPending || voiceConnectionStatus === 'reconnecting'
+  const statusLabel = voiceConnectionStatus === 'reconnecting'
     ? t('voice:status.reconnecting')
     : connectionError === 'network_disconnect'
       ? t('voice:status.disconnected')
       : connectionError
         ? t('voice:status.connectionFailed')
-        : isLiveKitConnected
+        : isCallConnected
           ? t('voice:status.connected')
           : t('voice:status.connecting');
   const detailLabel = connectionDetail ?? channelName;
 
-  const failed = !!connectionError && !rejoinPending;
+  const failed = !!connectionError;
   const statusColor = failed
     ? 'text-txt-danger'
-    : isLiveKitConnected
+    : isCallConnected
       ? 'text-status-online'
       : 'text-status-idle';
 
   const statusBgColor = failed
     ? 'bg-accent-rose/20'
-    : isLiveKitConnected
+    : isCallConnected
       ? 'bg-status-online/20'
       : 'bg-status-idle/20';
 

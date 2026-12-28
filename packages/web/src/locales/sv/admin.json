@@ -190,7 +190,6 @@
       "referenced": "Med referenser",
       "orphanedFiles": "Föräldralösa filer",
       "unlinkedUploads": "Olänkade uppladdningar",
-      "danglingRecords": "Hängande poster",
       "staleUploads": "Gamla uppladdningar"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh följer med från 1.0.5. I en git-kopia lägger <code>git pull</code> till den. Annars gör stegen manuellt efter ögonblicksbild med <code>./backup.sh</code>.",
       "prebuiltInstall": "Förbyggd installation:",
       "sourceInstall": "Installation från källkod:",
-      "manualWarning": "Namnge tjänsten <code>backspace</code> uttryckligen och skicka inte med <code>--remove-orphans</code>. Compose föreslår det om andra containrar körs i detta projekt, och tar då bort dem."
+      "manualWarning": "Namnge tjänsten <code>veyvox</code> uttryckligen och skicka inte med <code>--remove-orphans</code>. Compose föreslår det om andra containrar körs i detta projekt, och tar då bort dem."
     },
     "upToDate": "Du har den senaste versionen.",
     "disabled": {
       "title": "Uppdateringskontroll avstängd",
-      "description": "Denna instans kontaktar inte GitHub. Sätt <code>BACKSPACE_UPDATE_CHECK=true</code> i din <code>.env</code> för att tillåta kontroll, eller granska releassidan själv."
+      "description": "Denna instans kontaktar inte GitHub. Sätt <code>VEYVOX_UPDATE_CHECK=true</code> i din <code>.env</code> för att tillåta kontroll, eller granska releassidan själv."
     },
     "rateLimited": {
       "title": "GitHub hastighetsbegränsade",
@@ -487,11 +486,17 @@
       "profilesRead": "Läsa medlemmars namn och avatarer",
       "rankingRead": "Läsa rankningen",
       "rankingWrite": "Registrera resultat och dela ut XP",
-      "realtimeData": "Utbyta data direkt med de andra spelarna i samtalet"
+      "realtimeData": "Utbyta data med de andra spelarna i realtid"
     },
     "pending": {
       "message": "Version {{version}} ber om mer åtkomst:",
       "approve": "Godkänn och uppdatera"
+    },
+    "direct": {
+      "label": "Anslut spelarna direkt",
+      "hint": "Då ser spelarna varandras IP-adress. När det är av går allt genom den här servern.",
+      "undecided": "Spelet ber om det. Det förblir av tills du slår på det.",
+      "aria": "Anslut spelarna i {{name}} direkt"
     }
   }
 }

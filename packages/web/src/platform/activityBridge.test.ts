@@ -10,7 +10,7 @@ import { fetchCurrentActivities, initActivityBridge, teardownActivityBridge, toA
 const game = (name: string) => ({ type: 'playing', name });
 
 function setBridge(bridge: Record<string, unknown> | undefined) {
-  (window as unknown as { backspace?: unknown }).backspace = bridge;
+  (window as unknown as { veyvox?: unknown }).veyvox = bridge;
 }
 
 describe('toActivityList', () => {
