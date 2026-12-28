@@ -141,13 +141,13 @@ function DesktopPopover({
       const target = e.target as Node | null;
       if (!target) return;
       if (floating.contains(target)) return;
-      if (anchor && anchor.contains(target)) return;
+      if (activeTab !== 'sticker' && anchor?.contains(target)) return;
       if ((target as Element).closest?.('[role="dialog"], [aria-modal="true"], [data-modal]')) return;
       onClose();
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, [onClose, anchorRef]);
+  }, [onClose, anchorRef, activeTab]);
 
   return createPortal(
     <div

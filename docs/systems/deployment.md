@@ -171,11 +171,11 @@ provenance attestation; Docker Engine 24 or newer is recommended because of them
 - **A new package is private.** After the first push, make `veyvox` public once in the package
   settings on GitHub, and only then announce the version. Until it is public `./update.sh` cannot
   pull it, says so and leaves the instance as it is.
-- **The old name `ghcr.io/bernardokcosta/backspace` stays at 1.18** and gets nothing new. Its
-  versions are not deleted: they are the way back. Never publish this image there. An
-  installation that pulls it with its old `docker-compose.yml` would start a server without the
-  ports for voice, with a health check that needs Node, and go back after it converted the
-  database.
+- **The images of 1.x are gone**, with their name `ghcr.io/bernardokcosta/backspace`. Docker
+  Compose builds 1.18 from the source of its tag, which needs no compiler. Never publish this
+  image under that name. An installation that pulls it with its old `docker-compose.yml` would
+  start a server without the ports for voice, with a health check that needs Node, and go back
+  after it converted the database.
 
 ### Web bundle and the precache limit
 
@@ -310,7 +310,7 @@ set `MEDIA_PUBLIC_HOST` and `GAME_PUBLIC_HOST`.
 | `Already running the newest image`, and it stays on 1.18 | The checkout has changes of yours, or is no git checkout, so the new files did not arrive. Run `git stash`, `git pull --ff-only`, `git stash pop`, `./update.sh`. Without git, put the files of the new version over the old ones and run `./update.sh` |
 | `git stash pop` reports a conflict in the `Caddyfile` | Keep yours: `git checkout --theirs Caddyfile && git restore --staged Caddyfile && git stash drop`. It works as it is, through the old name |
 | `no such service: backspace` | You used `--no-backup`, or the hand-over was interrupted. Nothing was changed. Run `./update.sh` again |
-| The database is too old | The instance is older than 1.18.3. Run `git fetch --tags && git checkout v1.18.7`, `cp .env.1.x .env` if that file exists, `./update.sh`, then `git checkout master && ./update.sh` |
+| The database is too old | The instance is older than 1.18.3. Run `git fetch --tags && git checkout v1.18.7`, `cp .env.1.x .env` if that file exists, set `BACKSPACE_INSTALL_CHANNEL=source` in `.env` so that 1.18.7 is built and not pulled, `./update.sh`, then `git checkout master && ./update.sh` |
 | `BACKSPACE_IMAGE_TAG` keeps it on a version | Delete that line from `.env` and run `./update.sh` again |
 | Compose finds no `veyvox` service | A Compose file of your own still calls it `backspace`. Rename it there |
 | `a server still has ... open` in the log of `veyvox`, which starts again and again | `docker compose up -d` was run by hand while the old server ran. Nothing is lost: run `./update.sh` |
@@ -328,7 +328,8 @@ mv data/veyvox.db data/veyvox.db.aside      # and data/veyvox.db-wal, if there i
 docker compose up -d
 ```
 
-The files in `data/` belong to uid 1000, so `mv` may need `sudo`. `livekit.yaml` is still there.
+If the image of 1.18 is no longer on the machine, the last command builds it, which takes some
+minutes. The files in `data/` belong to uid 1000, so `mv` may need `sudo`. `livekit.yaml` is still there.
 Moving `veyvox.db` away matters: a server that finds one goes on with it instead of
 converting again. To update again later: `git checkout master && ./update.sh`.
 
