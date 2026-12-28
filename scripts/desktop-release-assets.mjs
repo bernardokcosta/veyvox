@@ -12,9 +12,16 @@ const desktop = createRequire(new URL('../packages/desktop/package.json', import
 const builder = createRequire(desktop.resolve('electron-builder/package.json'));
 const buildLib = createRequire(builder.resolve('app-builder-lib/package.json'));
 const yaml = buildLib('js-yaml');
+// `1.19.0`, or a pre-release such as `1.19.0-beta-1`.
+const RELEASE_VERSION = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})(-(alpha|beta|rc)-[1-9]\d{0,3})?$/;
 const GROUPS = new Set(['release-windows', 'release-mac', 'release-linux-x64', 'release-linux-arm64']);
 
 export function readBuildYaml(text) { return yaml.load(text, { schema: yaml.JSON_SCHEMA }); }
+
+export function isReleaseVersion(version) { return typeof version === 'string' && RELEASE_VERSION.test(version); }
+
+/** Published for people who ask for it: never the latest release and never an automatic update. */
+export function isPrerelease(version) { return version.includes('-'); }
 
 function manifestGroups(version) {
   const base = `Veyvox-${version}-`;
@@ -51,7 +58,8 @@ function validateManifest(value, version, group, byName) {
 export async function validateDesktopBuildGroup(directory, version, group) {
   const expected = expectedDesktopGroupAssets(version, group);
   for (const name of await fs.readdir(directory)) {
-    if ((name.startsWith('Veyvox-') || name.startsWith('Backspace-Fork-') || name.startsWith('latest')) && !expected.includes(name)) throw new Error(`Unexpected build output: ${name}`);
+    const isManifest = /^(?!builder-).+\.yml$/.test(name);
+    if ((name.startsWith('Veyvox-') || isManifest) && !expected.includes(name)) throw new Error(`Unexpected build output: ${name}`);
   }
   const assets = [];
   for (const name of expected) {
@@ -67,7 +75,8 @@ export async function validateDesktopBuildGroup(directory, version, group) {
 }
 
 export function expectedDesktopAssets(version) {
-  if (typeof version !== 'string' || !/^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.test(version)) throw new Error('Release version must be stable bounded SemVer');
+  if (!isReleaseVersion(version)) { throw new Error('Release version must look like 1.2.3 or 1.2.3-beta-4'); }
+
   const base = `Veyvox-${version}-`;
   const mapped = ['win-x64.exe', 'win-arm64.exe', 'mac-x64.dmg', 'mac-arm64.dmg'];
   return [...mapped.flatMap((name) => [base + name, base + name + '.blockmap']),
@@ -136,7 +145,7 @@ export async function assembleDesktopRelease(directory, destination, version) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const { values } = parseArgs({ options: { directory: { type: 'string' }, version: { type: 'string' }, output: { type: 'string' }, assemble: { type: 'string' } }, strict: true, allowPositionals: false });
-  if (!values.directory || !values.output) throw new Error('Usage: --directory <dir> --version <stable> --output <new inventory> [--assemble <new directory>]');
+  if (!values.directory || !values.output) throw new Error('Usage: --directory <dir> --version <version> --output <new inventory> [--assemble <new directory>]');
   const inventory = values.assemble ? await assembleDesktopRelease(values.directory, values.assemble, values.version) : await validateDesktopRelease(values.directory, values.version);
   await fs.writeFile(values.output, JSON.stringify(inventory, null, 2) + '\n', { flag: 'wx' });
   console.log(`Verified ${inventory.assets.length} desktop assets for ${values.version}`);

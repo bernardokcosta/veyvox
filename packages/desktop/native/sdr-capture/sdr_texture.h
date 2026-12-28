@@ -9,7 +9,7 @@
 
 struct ID2D1Bitmap1;
 
-namespace backspace {
+namespace veyvox {
 struct SdrTexture {
   Microsoft::WRL::ComPtr<ID3D11Texture2D> texture;
   HANDLE handle = nullptr;

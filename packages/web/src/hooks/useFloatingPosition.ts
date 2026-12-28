@@ -40,13 +40,6 @@ interface UseFloatingPositionResult {
 
 const VIEWPORT_PADDING = 8;
 
-const oppositePlacement: Record<Placement, Placement> = {
-  top: 'bottom',
-  bottom: 'top',
-  left: 'right',
-  right: 'left',
-};
-
 /**
  * Places a floating surface next to an anchor: preferred side first, flipping to
  * the opposite side when it would overflow, then clamping into the viewport.

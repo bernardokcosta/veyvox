@@ -18,7 +18,7 @@ beforeEach(() => { list.mockReset(); play.mockReset(); store().reset(); useAuthS
 afterEach(() => vi.restoreAllMocks());
 function preparePlayback(): string {
   useAuthStore.setState({ user: { id: 'me' } as User });
-  useVoiceStore.setState({ ...useVoiceStore.getInitialState(), currentVoiceChannelId: 'voice', isLiveKitConnected: true, voiceConnectionStatus: 'connected' });
+  useVoiceStore.setState({ ...useVoiceStore.getInitialState(), currentVoiceChannelId: 'voice', isCallConnected: true, voiceConnectionStatus: 'connected' });
   useSpaceStore.setState({ spaceChannelIndex: new Map([['voice', { spaceId: 'space', type: 'voice' }]]), channelToSpaceMap: new Map([['voice', 'space']]),
     channelPermissions: new Map([['voice', permissionsToString(DEFAULT_EVERYONE_PERMISSIONS)]]) });
   const key = soundboardKey('space'); useSoundboardStore.setState({ entries: { [key]: { loading: false, document: { ...document(100), sounds: [clip] } } } }); return key;
@@ -45,8 +45,8 @@ describe('native soundboard playback submission', () => {
   });
   it('refuses disconnected, permission-muted and wrong-space/channel sessions but allows self mute', async () => {
     preparePlayback(); play.mockResolvedValue({ success: true }); useVoiceStore.setState({ permissionMutedUserIds: new Set(['space:me']) }); await store().play('space', clip.id, 'voice');
-    useVoiceStore.setState({ permissionMutedUserIds: new Set(), isLiveKitConnected: false }); await store().play('space', clip.id, 'voice');
-    useVoiceStore.setState({ isLiveKitConnected: true }); await store().play('other', clip.id, 'voice'); await store().play('space', clip.id, 'other'); expect(play).not.toHaveBeenCalled();
+    useVoiceStore.setState({ permissionMutedUserIds: new Set(), isCallConnected: false }); await store().play('space', clip.id, 'voice');
+    useVoiceStore.setState({ isCallConnected: true }); await store().play('other', clip.id, 'voice'); await store().play('space', clip.id, 'other'); expect(play).not.toHaveBeenCalled();
     useVoiceStore.setState({ isMuted: true }); await store().play('space', clip.id, 'voice'); expect(play).toHaveBeenCalledExactlyOnceWith('space', clip.id, 'voice');
   });
 });

@@ -109,7 +109,7 @@ export function buildInstanceJoinUrl(domain: string, qualifiedCode: string): str
 
 /**
  * The public link that joins a space by its invite code: `/join/{code}` on
- * the current server (docs/systems/spaces.md, "Invite links").
+ * the current server (docs/systems/spaces.md, "Invites and joining").
  * Every surface that hands out an invite link builds it here, so the route
  * cannot drift between them.
  */

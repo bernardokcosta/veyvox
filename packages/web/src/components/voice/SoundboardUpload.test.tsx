@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { soundboardWavDuration } from '@veyvox/shared/src/soundboard';
+import { SOUNDBOARD_SAMPLE_RATE } from '@veyvox/shared/src/soundboard';
 import { SoundboardUpload } from './SoundboardUpload';
 import { useAuthStore } from '../../stores/authStore';
 
@@ -50,7 +50,7 @@ describe('soundboard crop boundary UX', () => {
     const [space, payload] = mocks.upload.mock.calls[0]!;
     expect(space).toBe('space');
     const bytes = Uint8Array.from(atob(payload.audio), c => c.charCodeAt(0));
-    expect(soundboardWavDuration(bytes)).toBe(duration);
+    expect((bytes.length - 44) / (SOUNDBOARD_SAMPLE_RATE * 2)).toBe(duration);
   });
 });
 

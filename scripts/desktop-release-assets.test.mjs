@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { expectedDesktopAssets, validateDesktopRelease, assembleDesktopRelease, expectedDesktopGroupAssets, validateDesktopBuildGroup, readBuildYaml } from './desktop-release-assets.mjs';
+import { expectedDesktopAssets, validateDesktopRelease, assembleDesktopRelease, expectedDesktopGroupAssets, validateDesktopBuildGroup, isPrerelease, readBuildYaml } from './desktop-release-assets.mjs';
 import { verifyUpdaterPublisher } from './verify-desktop-build.mjs';
 import { releaseFixture } from './fixtures/desktop-release.mjs';
 
@@ -15,17 +15,43 @@ test('exact inventory covers sixteen unique files and every updater reference', 
   const inventory = await validateDesktopRelease(directory, VERSION);
   assert.equal(inventory.assets.length, 16);
   assert.ok(inventory.assets.every((asset) => asset.size > 0 && /^[a-f0-9]{64}$/.test(asset.sha256) && /^[A-Za-z0-9+/]{86}==$/.test(asset.sha512)));
-  for (const version of ['v1.15.1', '1.15.1-beta', '../1.15.1', '']) assert.throws(() => expectedDesktopAssets(version));
+  for (const version of ['v1.15.1', '1.15.1-beta', '1.15.1-beta-0', '1.15.1-beta-1-', '1.15.1-beta/1', '../1.15.1', '']) assert.throws(() => expectedDesktopAssets(version));
 });
 
-test('build group fails if either architecture is missing and updater publisher remains fork-owned', async (t) => {
+test('a pre-release has the same inventory and keeps the manifest names of a stable release', async (t) => {
+  const version = '1.19.0-beta-1';
+  const directory = await releaseFixture(t, version);
+  const { assets } = await validateDesktopRelease(directory, version);
+  assert.equal(assets.length, 16);
+  assert.deepEqual(assets.map(({ name }) => name).filter((name) => name.endsWith('.yml')),
+    ['latest-linux-arm64.yml', 'latest-linux.yml', 'latest-mac.yml', 'latest.yml']);
+  assert.equal(isPrerelease(version), true);
+  assert.equal(isPrerelease('1.19.0'), false);
+  await assert.rejects(validateDesktopRelease(directory, '1.19.0'), /unexpected|missing/i);
+});
+
+test('a manifest of an update channel is refused among the build output', async (t) => {
+  const version = '1.19.0-beta-1';
+  const directory = await releaseFixture(t, version);
+  const grouped = path.join(directory, 'candidate');
+  await fs.mkdir(grouped);
+  for (const name of expectedDesktopGroupAssets(version, 'release-windows')) {
+    await fs.copyFile(path.join(directory, name), path.join(grouped, name));
+  }
+  await fs.writeFile(path.join(grouped, 'builder-debug.yml'), 'x64: {}');
+  assert.equal((await validateDesktopBuildGroup(grouped, version, 'release-windows')).assets.length, 5);
+  await fs.writeFile(path.join(grouped, 'beta-1.yml'), 'version: 1.19.0-beta-1');
+  await assert.rejects(validateDesktopBuildGroup(grouped, version, 'release-windows'), /Unexpected build output: beta-1.yml/);
+});
+
+test('build group fails if either architecture is missing and the updater reads only the public repository', async (t) => {
   const directory = await releaseFixture(t); const grouped = path.join(directory, 'candidate'); await fs.mkdir(grouped);
   for (const name of expectedDesktopGroupAssets(VERSION, 'release-windows')) await fs.copyFile(path.join(directory, name), path.join(grouped, name));
   assert.equal((await validateDesktopBuildGroup(grouped, VERSION, 'release-windows')).assets.length, 5);
   await fs.unlink(path.join(grouped, `Veyvox-${VERSION}-win-arm64.exe`));
   await assert.rejects(validateDesktopBuildGroup(grouped, VERSION, 'release-windows'));
   verifyUpdaterPublisher('provider: github\nowner: bernardokcosta\nrepo: veyvox\n');
-  for (const text of ['provider: generic\nurl: https://foreign.test', 'provider: github\nowner: TheZwiss\nrepo: backspace', 'provider: github\nowner: bernardokcosta\nrepo: backspace\ntoken: secret']) assert.throws(() => verifyUpdaterPublisher(text));
+  for (const text of ['provider: generic\nurl: https://foreign.test', 'provider: github\nowner: someone\nrepo: veyvox', 'provider: github\nowner: bernardokcosta\nrepo: veyvox\ntoken: secret']) assert.throws(() => verifyUpdaterPublisher(text));
 });
 
 test('workflow keeps matrix read-only, fuses/signature before artifact upload and one gated publisher', async () => {
@@ -43,7 +69,7 @@ test('workflow keeps matrix read-only, fuses/signature before artifact upload an
   assert.deepEqual(workflow.jobs.installed.needs, ['build', 'validate']);
   assert.equal(workflow.jobs.installed.permissions.contents, 'read');
   assert.equal(workflow.jobs.installed.strategy.matrix.include.length, 6);
-  assert.ok(workflow.jobs.installed.steps.some(step => step.run?.includes('verify-installed-rebrand.mjs')));
+  assert.ok(workflow.jobs.installed.steps.some(step => step.run?.includes('verify-installed-update.mjs')));
   const installedScript = workflow.jobs.installed.steps.find(step => step.run?.includes('xvfb-run')).run;
   assert.match(installedScript, /<<'LINUX_ACCEPTANCE'/);
   assert.doesNotMatch(installedScript, /bash -euo pipefail -c '/);

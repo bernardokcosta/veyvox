@@ -12,8 +12,7 @@ import { myStandingIn } from '../../../utils/roleHierarchy';
 import { rolesInRankOrder, canReorderRoles, canMoveRole, moveRoleInRankOrder, roleMoveRequest } from '../../../utils/roleOrder';
 
 // The role list of Space Settings > Roles, in rank order, with the controls
-// that set the order (docs/systems/permissions.md, "Role hierarchy", "Setting
-// the order"). On desktop the row of each role the viewer may move is what a
+// that set the order (docs/systems/permissions.md, "Rank"). On desktop the row of each role the viewer may move is what a
 // drag picks up; its handle shows that and moves the role with the arrow keys.
 // Every such role has up and down buttons, shown on hover or focus on desktop
 // and always on a phone, so a move never needs a drag. A drag, a key and a

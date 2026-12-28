@@ -198,7 +198,6 @@
       "referenced": "S odkazy",
       "orphanedFiles": "Osiřelé soubory",
       "unlinkedUploads": "Nepřipojená nahrání",
-      "danglingRecords": "Visící záznamy",
       "staleUploads": "Zastaralá nahrání"
     },
     "breakdown": {
@@ -403,12 +402,12 @@
       "manualIntro": "update.sh se dodává od 1.0.5. V git kopii jej přidá <code>git pull</code>. Jinak proveď kroky ručně po snímku pomocí <code>./backup.sh</code>.",
       "prebuiltInstall": "Instalace předpřipraveného obrazu:",
       "sourceInstall": "Instalace ze zdrojáků:",
-      "manualWarning": "Výslovně uveď službu <code>backspace</code> a nepředávej <code>--remove-orphans</code>. Compose to navrhne, když v tomto projektu běží jiné kontejnery, a smazal by je."
+      "manualWarning": "Výslovně uveď službu <code>veyvox</code> a nepředávej <code>--remove-orphans</code>. Compose to navrhne, když v tomto projektu běží jiné kontejnery, a smazal by je."
     },
     "upToDate": "Máš nejnovější verzi.",
     "disabled": {
       "title": "Kontrola aktualizací vypnuta",
-      "description": "Tato instance se GitHubu ptát nebude. Povol kontrolu pomocí <code>BACKSPACE_UPDATE_CHECK=true</code> ve svém <code>.env</code>, nebo si stránku vydání prohlédni sám."
+      "description": "Tato instance se GitHubu ptát nebude. Povol kontrolu pomocí <code>VEYVOX_UPDATE_CHECK=true</code> ve svém <code>.env</code>, nebo si stránku vydání prohlédni sám."
     },
     "rateLimited": {
       "title": "GitHub omezil frekvenci",
@@ -517,11 +516,17 @@
       "profilesRead": "Číst jména a avatary členů",
       "rankingRead": "Číst žebříček",
       "rankingWrite": "Zapisovat výsledky a udělovat XP",
-      "realtimeData": "Vyměňovat data přímo s ostatními hráči v hovoru"
+      "realtimeData": "Vyměňovat data s ostatními hráči v reálném čase"
     },
     "pending": {
       "message": "Verze {{version}} žádá o další přístup:",
       "approve": "Schválit a aktualizovat"
+    },
+    "direct": {
+      "label": "Propojit hráče přímo",
+      "hint": "Hráči pak vidí IP adresy ostatních. Když je to vypnuté, vše prochází přes tento server.",
+      "undecided": "Hra o to žádá. Zůstane to vypnuté, dokud to nezapnete.",
+      "aria": "Propojit přímo hráče {{name}}"
     }
   }
 }

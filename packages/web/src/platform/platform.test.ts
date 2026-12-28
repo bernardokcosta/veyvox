@@ -4,8 +4,8 @@ import { getElectronAPI, isElectron, isElectronMac } from './platform';
 afterEach(() => { vi.unstubAllGlobals(); delete window.veyvox; delete window.backspace; });
 describe('desktop bridge compatibility', () => {
   it('prefers Veyvox and retains old-shell fallback without requiring optional methods', () => {
-    const legacy = { platform: 'win32', rendererReady: vi.fn() } as BackspaceElectronAPI;
-    const canonical = { platform: 'darwin', rendererReady: vi.fn() } as BackspaceElectronAPI;
+    const legacy = { platform: 'win32', rendererReady: vi.fn() } as VeyvoxElectronAPI;
+    const canonical = { platform: 'darwin', rendererReady: vi.fn() } as VeyvoxElectronAPI;
     window.backspace = legacy;
     expect(getElectronAPI()).toBe(legacy);
     expect(isElectron()).toBe(true);

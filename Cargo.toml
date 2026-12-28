@@ -1,0 +1,111 @@
+# The Veyvox server in Rust. See docs/systems/server.md.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# Without `veyvox-media`: its C++ core takes minutes to build and needs a C++ compiler
+# and Python. `cargo build -p veyvox-media` builds it. And without `veyvox-game-js`,
+# which runs in the sandbox for games:
+# `cargo build -p veyvox-game-js --profile game-engine --target wasm32-wasip1` builds it.
+default-members = ["crates/domain", "crates/link", "crates/play", "crates/plugins", "crates/protocol", "crates/server", "crates/services", "crates/store"]
+
+[workspace.package]
+# scripts/bump-version.mjs writes it together with the one in package.json.
+version = "1.19.0-beta-1"
+edition = "2024"
+rust-version = "1.100"
+license = "AGPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+aes-gcm = "0.11"
+anyhow = "1"
+axum = { version = "0.8", features = ["ws"] }
+base64 = "0.23"
+bcrypt = "0.19"
+bitflags = "2"
+boa_engine = { version = "0.22", default-features = false }
+bytes = "1"
+dotenvy = "0.15"
+flate2 = "1"
+fs4 = "1.1.1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+hkdf = "0.13"
+getrandom = "0.4"
+hmac = "0.13"
+html5gum = "0.8"
+httpdate = "1"
+image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "tiff", "webp"] }
+image-webp = "0.2.5"
+mediasoup = "1.0"
+p256 = { version = "0.14", default-features = false, features = ["ecdh", "ecdsa", "std"] }
+parking_lot = "0.13"
+rand = "0.10"
+reqwest = { version = "0.13", default-features = false, features = ["brotli", "deflate", "gzip", "rustls-no-provider", "stream"] }
+ring = "0.17"
+rstest = { version = "0.29", default-features = false }
+rusqlite = { version = "0.44", features = ["backup", "bundled", "functions"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+subtle = "2"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-tungstenite = "0.30"
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["compression-br", "compression-gzip", "cors", "fs", "set-header"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ts-rs = { version = "12.0.1", default-features = false, features = ["serde-compat"] }
+url = "2"
+veyvox-domain = { path = "crates/domain" }
+veyvox-link = { path = "crates/link" }
+veyvox-plugins = { path = "crates/plugins" }
+veyvox-protocol = { path = "crates/protocol" }
+veyvox-services = { path = "crates/services" }
+veyvox-store = { path = "crates/store" }
+wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring", "self-signed"] }
+wasmtime = { version = "52", default-features = false, features = ["anyhow", "cranelift", "incremental-cache", "parallel-compilation", "runtime", "std"] }
+wat = "1"
+
+# Bcrypt and SQLite are unbearably slow without optimization, also in tests.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+debug = "line-tables-only"
+
+# The engine for games written in JavaScript, see `veyvox-game-js`.
+[profile.game-engine]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Full LTO with one unit was measured too: the server gets 7 % smaller than with strip
+# alone and takes more than twice as long to build. A panic still says its file and line.
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "symbols"
+
+[workspace.lints.rust]
+future_incompatible = { level = "warn", priority = -1 }
+missing_docs = "warn"
+nonstandard_style = { level = "deny", priority = -1 }
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+expect_used = "deny"
+needless_collect = "deny"
+panic = "deny"
+redundant_clone = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"

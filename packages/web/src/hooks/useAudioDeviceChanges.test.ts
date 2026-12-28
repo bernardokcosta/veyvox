@@ -44,7 +44,7 @@ beforeEach(() => {
   devices = [defaultIs(LAPTOP_MIC), LAPTOP_MIC, HEADSET_MIC, LAPTOP_SPEAKER, HEADSET_SPEAKER];
   media = Object.assign(new EventTarget(), { enumerateDevices: async () => devices });
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: media });
-  useVoiceStore.setState({ ...useVoiceStore.getInitialState(), isLiveKitConnected: true, voiceConnectionStatus: 'connected' });
+  useVoiceStore.setState({ ...useVoiceStore.getInitialState(), isCallConnected: true, voiceConnectionStatus: 'connected' });
   useUIStore.setState({ addToast });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -68,7 +68,7 @@ describe('following the system default microphone', () => {
 
   it.each([
     ['opens a microphone that comes back during a call', {}, 1],
-    ['does not capture outside a call', { isLiveKitConnected: false, voiceConnectionStatus: 'disconnected' as const }, 0],
+    ['does not capture outside a call', { isCallConnected: false, voiceConnectionStatus: 'disconnected' as const }, 0],
     ['does not ask again after a refusal', { micPermissionDenied: true }, 0],
   ])('%s', async (_name, state, captures) => {
     useVoiceStore.setState(state);
@@ -90,7 +90,7 @@ describe('losing the chosen speaker', () => {
   });
 
   it('is silent outside a call', async () => {
-    useVoiceStore.setState({ outputDeviceId: 'out-headset', isLiveKitConnected: false, voiceConnectionStatus: 'disconnected' });
+    useVoiceStore.setState({ outputDeviceId: 'out-headset', isCallConnected: false, voiceConnectionStatus: 'disconnected' });
     await mounted();
     await changeDevices(devices.filter((device) => device !== HEADSET_SPEAKER));
     expect(useVoiceStore.getState().outputDeviceId).toBe('default');

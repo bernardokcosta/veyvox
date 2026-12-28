@@ -4,7 +4,7 @@
 
 #include <memory>
 
-namespace backspace {
+namespace veyvox {
 struct CaptureColor {
   bool hdr = false;
   float white_nits = 80.0f;

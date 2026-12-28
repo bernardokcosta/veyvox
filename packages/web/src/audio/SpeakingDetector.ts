@@ -3,13 +3,12 @@ import { useSpaceStore } from '../stores/spaceStore';
 import { useAuthStore } from '../stores/authStore';
 import { AudioManager } from './AudioManager';
 import { bufferLevelDb, SPEAKING_THRESHOLD_DB } from './voiceGate';
-import type { ParticipantInfo } from '../hooks/useLiveKit';
+import type { ParticipantInfo } from '../voice/participants';
 
 /**
  * Client-side speaking detection using Web Audio AnalyserNodes.
  *
- * Replaces LiveKit's server-side VAD (which has a conservative, non-configurable
- * threshold that misses conversational speech) with local level analysis.
+ * Measured locally: a level from the server would come late, and hide quiet speech.
  *
  * - Local participant: the voice gate's detector (voiceGate.worklet.ts), which
  *   measures every sample on the audio thread and uses the user's threshold
@@ -59,7 +58,7 @@ export class SpeakingDetector {
 
   /**
    * Sync tracked participants with the current room state.
-   * Called from updateParticipants() in useLiveKit after setParticipants().
+   * Called by the call session after `setParticipants()`.
    *
    * - Creates AnalyserNodes for new remote participants
    * - Removes nodes for participants that left

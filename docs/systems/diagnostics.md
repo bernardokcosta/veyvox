@@ -1,111 +1,125 @@
-# Central operational diagnostics
+# Diagnostics and metrics
 
-Added in 1.15.9. This is instance-owned fault diagnosis, not the retired upstream
-usage telemetry. No reports go to the project maintainer or a third-party host.
+For the operator: a log of what went wrong on the server and in the clients, which can be shown to
+somebody who helps, and numbers for Prometheus. Both stay on the instance. No usage data leaves the
+server: there is no telemetry, and clients report only to the server that serves them.
 
-## Sources and privacy
+## Privacy
 
-Optional media availability warnings use a fixed fresh error at the probe call
-site: recognized `ENOENT` for missing tools, `ETIMEDOUT` for killed/timed-out
-probes, generic Error for other exits. No original child output/path/message is
-logged. Failures retry on demand after 30s, not on every upload. The process-wide
-diagnostic input-byte budget also reports its actual remaining wait on 429.
+A record holds only words from fixed lists and numbers within limits. It never holds a message,
+name, address, account or item id, URL, search term or local path.
 
-- `packages/shared/src/diagnostics.ts`: closed event/subsystem vocabulary,
-  numeric bounds, known error codes/names, API route vocabulary and basename-only
-  stack frames. Both sender and receiver normalize; unknown properties drop.
-- `packages/web/src/utils/diagnostics.ts`: runtime errors, rejected promises,
-  console warnings/errors, API failures, WS closure/reconnect, LiveKit state and
-  existing desktop recovery/updater/keybind signals. `diagnosticsBootstrap.ts`
-  installs listeners before ordinary application imports. Reporting never gates
-  app startup or compatibility and introduces no privileged desktop IPC.
-- `packages/server/src/utils/diagnosticLogs.ts`: the existing Fastify/Pino stream
-  and server console output become safe structured records. Arbitrary objects,
-  free-text messages and exception messages are not retained. Request ids allow
-  request/completion correlation without recording user ids or addresses.
-  Fatal exceptions/default fatal rejections are written synchronously as safe
-  records and terminate with exit code 1; Node's raw exception printer is not
-  left active. Stack extraction removes the verified complete message prefix
-  (including multiline messages) before examining actual V8 code-frame lines.
-  Unknown formats omit frames rather than searching free text for locations.
+- Of a client report, anything else is left out.
+- Parts of a route that are not fixed words become `:id`; query and fragment are cut.
+- Stack frames are file name, line and column only.
+- Of what the server logs or where it panics, only the level and `file:line` of the code are kept,
+  never the text.
 
-No diagnostic files, localStorage, IndexedDB or persistent retry queue are created
-on client devices. Browser developer-console output is unchanged. The queue holds
-at most 100 normalized events in memory, coalesces duplicates and expires after
-five minutes. Batches contain at most 10 events, have a five-second timeout and
-at most three attempts. Failed reporting is silent and does not report itself.
-Offline exit/crash can lose events. A server's 404/410 disables reporting for that
-page, preserving independent app/server versions.
+The normal server log (stdout) is a different thing. A CSP report is written there as the browser
+sent it (up to 4096 characters, with the user agent).
 
-POSTs go only to the current serving origin's `/api/diagnostics`, without cookies,
-bearer tokens or redirect following. Do not record usernames, message text,
-media, authorization, URLs/queries/fragments, domains, device names or local
-paths. Routes replace non-vocabulary segments with `:id`. Error frames contain
-only source/bundle basenames and line/column numbers, not messages or arguments.
-Client reports are untrusted operational hints, never authentication or audit
-proof. The server records its own receipt time separately from client time.
+## Client reports
 
-A minified React error keeps its number as `errorCode: 'REACT_<n>'` (for example
-`REACT_185`, an update loop). The message and its arguments are still dropped.
+`POST /api/diagnostics`, public, so that failures before sign-in can be reported.
+`{events: [1 to 10 events]}`, at most 16 KiB. Success is `204`.
 
-Voice failures have four events (`utils/voiceDiagnostics.ts`), each with the
-error's class and recognized code only: `voice-connect-failed` (the media token
-or the room), `voice-device-failed` (opening or losing a microphone or camera),
-`voice-track-failed` (publishing or adjusting a track of ours) and
-`voice-data-invalid` (a room data message this client cannot read, once per
-room). For `voice-connect-failed`, `status` is the HTTP status of the token
-route and `reason` is LiveKit's `ConnectionErrorReason`; for `voice-state`,
-`reason` stays the `DisconnectReason`. No device label, channel, user or
-message text is sent.
+An event needs:
 
-HTTP failure reports retain the recognized wire `ErrorCode` (including 429),
-never the response text/body/details. `ws-error` explicitly records a received
-WS refusal under `websocket`, with its recognized code when supplied by the
-server; uncoded legacy refusals remain identifiable as uncoded. Existing console
-output is unchanged. A runtime `ErrorEvent` without an Error/stack can retain
-only a validated script basename and bounded line/column, never its full URL,
-query, message or local directory. Historical reports missing these fields
-cannot be retrospectively diagnosed from the new instrumentation.
+- `event`: `runtime-error`, `unhandled-rejection`, `console-error`, `console-warning`, `api-failed`,
+  `ws-error`, `ws-closed`, `ws-reconnect`, `voice-state`, `voice-connect-failed`,
+  `voice-device-failed`, `voice-track-failed`, `voice-data-invalid`, `desktop-recovery`,
+  `desktop-update`, `desktop-keybind`
+- `subsystem`: `app`, `api`, `websocket`, `voice`, `desktop`, `server`, `security`
+- `level`: `info`, `warning`, `error`
 
-## API and abuse controls
+and may have `version`, `desktopVersion`, `client` (`web`, `desktop`), `at`, `count`, `status`,
+`reason`, `attempt`, `durationMs`, `method`, `route`, `state`, `directive`, `errorName`, `errorCode`
+(a wire `ErrorCode`, a known network code or `REACT_<n>`) and up to 8 `frames`. A field that does
+not fit is dropped silently.
 
-`POST /api/diagnostics` is public, like CSP reporting, so failures before sign-in
-can be diagnosed. It accepts `{ events: DiagnosticEvent[] }` (1–10), at most
-16,384 request bytes. Its existing Fastify rate limiter allows 12 requests/minute
-per client IP. A second, process-wide accepted-input budget is 256 KiB/minute
-across all IPs. Client reports cannot claim server-only event types. Success is
-204; malformed input 400, excessive body 413, exceeded budget 429. Nothing from
-the request body is placed in ordinary request logs.
+One bad event (unknown `event`, `subsystem` or `level`), an empty list or a body that is too large
+refuses the whole request with `400 validation_failed`. Limits, both `429 rate_limited`: 12 requests
+a minute per address, and 256 KiB of events a minute for all clients together.
 
-`GET /api/admin/diagnostics` requires existing `authenticate` and `requireAdmin`
-hooks. It returns `{ diagnostics: { bytes, maxBytes, files, dropped,
-writeFailures, available } }`, not log content. Operators inspect private JSONL
-files over their existing trusted server access. There is no public log reader.
+`POST /api/csp-report` takes what browsers send about the
+[content policy](web-security.md), with any content type. It reads the first 16 KiB, keeps the
+broken directive and answers `204` whatever arrived (200 a minute per address).
 
-## Server storage and 5 GB budget
+### What clients must keep to
 
-The single server process writes to `diagnostics/` beside `DB_PATH`, normally
-`/app/data/diagnostics`. The directory is 0700 and newly created files 0600 where
-the OS supports those modes. Only regular, store-owned `diagnostics-*.jsonl`
-segments rotate. Symlinks/hard-linked segments are refused. Do not share this
-directory across independent server processes or edit active files.
+- The word lists exist twice: `packages/shared/src/diagnostics.ts` and
+  `crates/server/src/diagnostics/record.rs`. Change both. An event name the server does not know
+  makes it refuse the whole batch; other unknown words are lost. A new fixed path part needs to be
+  in both, or it shows as `:id`.
+- The web client (`utils/diagnostics.ts`) sends to its own origin only, without cookies or token,
+  and stores nothing on the device. It keeps at most 100 events in memory for 5 minutes, merges
+  repeats, tries three times, never reports its own failures, and stops for the page after a 404 or
+  410.
 
-Central JSONL files have a hard **4,500,000,000-byte** aggregate budget. Oldest
-segments are deleted before append and at startup when necessary; segments are
-at most 25,000,000 bytes and a record at most 16 KiB. A disk/write failure disables
-further file writes for that process and increases failure/drop counters instead
-of failing chat; restart after repairing storage. No database migration or row
-cleanup is involved. Backups, uploads and user data are never retention targets.
+## Server records
 
-Compose caps each of Veyvox, Caddy and LiveKit stdout/stderr at 50,000,000 bytes
-× 3 files. Together those are at most 450 MB plus small rotation overhead;
-4.5 GB + 450 MB leaves margin under **5,000,000,000 bytes** of application logs.
-This budget covers the managed application logs, not unrelated host services,
-operator-made copies, backups or historical containers retained externally.
+The server records its start and stop, its warnings, errors and panics (and its own info messages),
+requests that fail with 5xx or take a second or longer (method, route template, status, duration),
+CSP violations, and the accepted client reports. Each line is JSON with `receivedAt` (server time)
+and `source` (`client` or `server`). Client reports are hints, not proof of anything.
 
-The Docker limits apply after containers are recreated with the updated Compose
-configuration. Plan a maintenance window: `docker compose up -d --force-recreate`
-restarts the active application/voice services and can interrupt calls. Other
-deployment systems must apply equivalent stdout/stderr limits before claiming
-the combined 5 GB budget. Diagnose storage availability through the admin status
-endpoint and monitor disk space as usual.
+`GET /api/admin/diagnostics` (admins) answers
+`{diagnostics: {bytes, maxBytes, files, dropped, writeFailures, available}}`. No route reads the
+records; the operator reads the files.
+
+## On disk
+
+- `diagnostics/` beside the database, files `diagnostics-<number>.jsonl`.
+- At most 4,500,000,000 bytes in total; files of 25,000,000 bytes; a record at most 16 KiB. The
+  oldest file goes first.
+- The directory is 0700 and new files 0600 (Unix). Links are refused. Nothing else may write there,
+  also not a second server.
+- Writing never slows a request: one thread writes from a queue of 1024, and more is dropped and
+  counted. After a write failure nothing more is written until a restart.
+
+The budget leaves room for container logs: [docker-compose.yml](../../docker-compose.yml) keeps
+3 files of 50,000,000 bytes per service, which together with the records stays below 5 GB. Other
+setups have to limit stdout themselves.
+
+## Metrics
+
+Off without `METRICS_PORT`. Served as `GET /metrics` on a port of their own, so that no proxy in
+front of the server shows them by accident.
+
+| Variable | Meaning |
+|---|---|
+| `METRICS_PORT` | the port; 0 is off; it must differ from `PORT` |
+| `METRICS_HOST` | default `127.0.0.1` |
+| `METRICS_TOKEN` | if set, asked for as `Authorization: Bearer <token>` |
+
+A host that is not loopback needs a token of at least 32 characters, or the server does not start.
+If the port is taken, the server runs without metrics.
+
+| Family | Labels |
+|---|---|
+| `veyvox_build_info` | `version` |
+| `veyvox_ws_connections`, `veyvox_ws_connected_users`, `veyvox_ws_sessions` | |
+| `veyvox_ws_events_total` | `type` |
+| `veyvox_http_request_duration_seconds` (histogram) | `method`, `route`, `status` (`2xx` ...) |
+| `process_cpu_seconds_total`, `process_resident_memory_bytes` (Linux only) | |
+| `process_start_time_seconds` | |
+| `veyvox_db_size_bytes`, `veyvox_db_wal_size_bytes` | |
+| `veyvox_db_writes_total`, `veyvox_db_transactions_total`, `veyvox_db_reads_total` | |
+| `veyvox_db_writes_waiting`, `veyvox_db_reads_waiting`, `veyvox_db_readers_busy` | |
+| `veyvox_backup_last_success_timestamp_seconds`, `veyvox_backup_last_size_bytes` | `reason` |
+| `veyvox_backup_scheduled_total` | `result` |
+| `veyvox_backup_scheduled_duration_seconds` | |
+
+Labels are only fixed words: `route` is the template (`/api/spaces/:id`), `unmatched` or `static`,
+never a path somebody sent. `/ws` is not in the histogram. The two "last" backup families come from
+the files on disk, so they also see copies made by `veyvox backup` or before the start.
+
+## Where it is
+
+| Path | What |
+|---|---|
+| `crates/server/src/diagnostics/` | what a record may say, files, log capture |
+| `crates/server/src/http/reports.rs` | the report routes |
+| `crates/server/src/http/observe.rs` | slow and failed requests, request numbers |
+| `crates/server/src/metrics/` | the metrics port |
+| `packages/shared/src/diagnostics.ts`, `packages/web/src/utils/diagnostics.ts` | the client side |

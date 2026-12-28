@@ -1,173 +1,141 @@
-# Authentication & Session System
+# Accounts and sign-in
 
-`routes/auth.ts` and `utils/auth.ts` authenticate local accounts only. Credentials
-are never forwarded to another server, and a failed password never rewrites a
-stored hash.
+Signing up, signing in, what proves who somebody is, passwords, one's own profile, and deleting an
+account. Registration invites and what admins do to accounts are in [admin.md](admin.md), bots in
+[bots.md](bots.md).
 
-## Sources
+## Rules
 
-- `packages/server/src/routes/auth.ts`: register/login, username/invite checks.
-- `utils/auth.ts`: password hashes, JWT verification, authentication and admin gate.
-- `utils/botTokens.ts`: native bot tokens, hashes, revocation and legacy JWT cutover.
-- `utils/inviteService.ts`, `routes/invites.ts`: invitation admission and audit.
-- `routes/users.ts`, `routes/admin.ts`: protected account/password operations.
-- `utils/userDeletion.ts`, `utils/sanitize.ts`: tombstones and public profiles.
-- `ws/handler.ts`: socket authentication, connection-owned presence and ready.
-- `packages/web/src/stores/authStore.ts`: current session and user-scoped reset.
+- An account belongs to this server and is identified by its id. Names are for people: nothing is
+  concluded from one, not even from an `@` in it. Older accounts can have such names and keep them.
+- Credentials are checked here and never sent anywhere.
+- A new password ends everything that the old one started: sessions, connections, calls and push
+  subscriptions.
+- Nothing sent with a sign-up gives rights. Only the first account of an instance becomes an admin by
+  itself.
+- What proves an identity is stored so that it cannot be used if the database is stolen: passwords as
+  bcrypt hashes, bot tokens as SHA-256 hashes.
 
-## Passwords and access tokens
+## Routes
 
-`bcryptjs` uses cost 12 in production; tests use cost 4 through the existing
-non-configurable test policy. Stored hashes retain their encoded cost.
-`PASSWORD_MIN_LENGTH` is the single shared minimum (8), consumed by signup,
-password change and client validation. Temporary admin passwords exceed it.
+| Route | Body | Answer |
+|---|---|---|
+| `POST /auth/register` | `{username, password, displayName?, avatarColor?, inviteToken?}` | 201 `{token, user}` |
+| `POST /auth/login` | `{username, password}` | `{token, user}` |
+| `GET /auth/check-username?username=` | | `{available, reason?, code?, details?}` |
+| `GET /auth/check-invite?token=` | | `{valid: true, name}` or `{valid: false, reason}` |
+| `GET /users/@me` | | own account |
+| `PATCH /users/@me` | see [Profile](#profile) | own account |
+| `POST /users/@me/verify-password` | `{password}` | `{valid}` |
+| `POST /users/@me/change-password` | `{currentPassword, newPassword}` | `{token}`, the new session |
+| `DELETE /users/@me` | `{username, password}` | `{success}` |
+| `GET /users/:id` | | an account as others see it |
 
-User JWTs carry `{userId,username,iat,exp}`. Signing uses the configured secret and
-expiry (default 30 days); verification enforces HS256. `JWT_SECRET` must contain
-at least 32 characters or configuration fails. `verifyAccessToken`:
+## Signing up
 
-1. Resolves a native bot token or verifies a JWT signature/expiry, requiring a
-   nonempty string account ID/name, positive finite issued-at and later expiry.
-2. Loads the account and rejects missing/deleted rows.
-3. Enforces existing password-change revocation (`iat` seconds compared with
-   `passwordChangedAt/1000` without rounding). New sessions use NumericDate seconds
-   with millisecond precision, permitted by RFC 7519; existing integer-issued
-   sessions remain accepted when not older than an actual cutoff.
-4. Enforces the native legacy-bot JWT cutover.
-5. Returns the verified local user id/name and bot flag; no home identity exists.
+- `username`: trimmed and lowercased, then 3-32 characters of `a-z`, `0-9` and `_`
+  (`username_length_invalid`, `username_characters_invalid`, `username_taken`).
+- `password`: at least 8 characters (`password_too_short`). An unknown `avatarColor` becomes a random
+  one.
+- Whether anybody may sign up is a setting of the instance; until an admin sets it,
+  `REGISTRATION_OPEN` counts. While it is open, an invite token is ignored and not used up.
+- While it is closed, an invite is needed (`invite_required`, `invite_invalid`). It is checked before
+  the slow hashing, and again in the write that creates the account and counts the use. A sign-up that
+  fails never uses up an invite.
+- `check-invite` tells `expired` and `exhausted` apart, but calls a withdrawn, malformed or unknown
+  token `invalid`, so nobody can find out which tokens existed. `check-username` answers
+  `registration_closed` while registration is closed.
+- Signing up or in does not make anybody appear online. Only a connection does.
 
-`authenticate` extracts `Bearer <token>` or the existing `Bot <token>` alias,
-verifies it and attaches local identity to the request. `requireAdmin` separately
-checks the stored account's admin flag. Removing the obsolete local-versus-remote
-predicate must never remove these authentication/authorization checks.
+## Signing in
 
-Raw upload/tus hooks share `verifyAccessToken` and its typed `AuthError`; they do
-not bypass account deletion, password revocation or bot token validation.
+- A wrong name and a wrong password are the same refusal, `invalid_credentials`.
+- Sign-ins are limited per address, and per address and name together
+  ([api.md](api.md#limits)). A sign-in that works gives its attempt back, so people behind one
+  address do not lock each other out.
+- Hashing is slow on purpose (bcrypt, cost 12), so only half of the processors do it at once. A flood
+  of attempts does not slow down everything else.
+- If the password changes while it is being checked, no session is given.
 
-Native bot tokens use `bsb_<16-hex-id>.<43-character-base64url-secret>` with 256-bit
-random secrets. Store only SHA-256, compare in constant time, reveal the secret
-once, never return hashes in list responses. Per-token revoke does not affect
-another token/bot; all-token revoke and account deletion remove their authority.
-`last_used_at` updates at most once/minute. A native bot's historical long-lived
-JWT works only until its first hashed token is issued; human JWTs are unaffected.
+## Sessions
 
-## Admission and temporary failures
+A session is a JSON Web Token signed with HMAC-SHA256 and `JWT_SECRET` (at least 32 characters, or
+the server does not start). It holds `userId`, `username`, `iat` and `exp`, and ends after
+`JWT_EXPIRES_IN` (30 days). No other algorithm is accepted.
 
-HTTP admission preserves the operational-resilience budgets:
+- A session is refused if the account is gone (`account_deleted`) or if it was issued before the last
+  change of the password (`unauthorized`). Nothing about sessions is stored, so one session alone
+  cannot be ended.
+- `iat` has fractions of a second. With whole seconds, a session from the same second as the change
+  would be ambiguous ([decision 0003](../decisions/0003-native-session-revocation-precision.md)). The
+  time of a change always moves forward, whatever the clock says.
+- Changing `JWT_SECRET` signs everybody out who has a session. Bot tokens go on.
+- Metrics, webhooks and file names have their own ways of access; a session is no use there.
 
-- Login: 120 requests/2 minutes per normalized trusted client address.
-- Credential attempts: independent address + normalized username token bucket,
-  burst 10/refill 1 per 12 seconds; reserve before bcrypt, refund once only after
-  verified successful login. Long retained handles remain usable; limiter keys
-  retain the existing length bound.
-- Register: 10/2 minutes/address. Username/invite checks: 30/minute/address.
-- Password verification: 10/2 minutes/account. Protected password/deletion quotas
-  remain keyed by authenticated account after authentication.
+**Bot tokens** are `bsb_<id>.<secret>`: 16 hexadecimal characters and 256 random bits. The secret is
+shown once. Several can exist, and each can be withdrawn alone. A bot from Veyvox 1.x that still uses
+a session token can go on until its first bot token is made ([bots.md](bots.md)).
 
-These are independent of early flood and ordinary verified-account gates in
-[api.md](api.md). NAT neighbors do not share an account's action bucket.
+## Passwords
 
-The client preserves session/data on temporary 429/network/5xx; only an
-authoritative 401 expires credentials. A saved-token bootstrap refusal settles
-as `userLoadError`, with explicit retry rather than an infinite pending load or
-automatic relogin. Retry/success/new session/logout clear that error. Logout/reset
-cancels recovery and stale request generations.
+- `current_password_incorrect` if the current one is wrong. Checking a password (also
+  `verify-password` and deleting the account) allows 10 at once, then one per 12 s for each account.
+- The answer to a change is a new session for whoever made it. All others get the close reason
+  `signed out` and have to sign in again.
+- There is no recovery by mail. An admin can set a temporary password ([admin.md](admin.md)).
 
-## Registration
+## Profile
 
-`POST /api/auth/register` accepts `{username,password,displayName?,avatarColor?,
-inviteToken?}`. Username is trimmed/lowercased, 3–32 characters, `[a-z0-9_]+`.
-An `@domain` name is invalid for new signup regardless of extra submitted fields.
-Existing retained legacy handles may still log in with their local password.
+`PATCH /users/@me` changes what it names; `null` or blank text clears it.
 
-There is one admission gate: explicit `instance_settings.registration_open`, or
-`config.registrationOpen` when unset. Closed signup requires an active local
-invite; open signup ignores any invite token without validating/consuming it.
-Submitted identity/bot/admin fields grant no authority and cannot select another
-admission path. Native bot creation remains the authenticated owner's bot flow.
+| Field | Rule | Refusal |
+|---|---|---|
+| `displayName` | up to 32 characters | `display_name_too_long` |
+| `bio` | up to 190 | `bio_too_long` |
+| `customStatus` | up to 128 | `custom_status_too_long` |
+| `accentColor` | `#rrggbb` | `accent_color_invalid` |
+| `avatarColor` | one of the known colours | `avatar_color_invalid` |
+| `avatar`, `banner` | an unused picture of one's own ([uploads.md](uploads.md)) | `avatar_url_invalid`, `banner_url_invalid` |
+| `status` | `online`, `idle`, `dnd` ([activity-presence.md](activity-presence.md)) | |
+| `discoverable` | can be found by others ([social.md](social.md)) | |
+| `showActivity` | others see what one plays | |
+| `developerMode` | the client shows bot settings | |
 
-After validation and inexpensive invite preflight, hash the password, check name
-uniqueness and create a fresh Snowflake account. The first account in an empty
-database becomes admin; later accounts do not, regardless of submitted flags.
-Signup never binds credentials to an existing id/name. Color comes from the
-existing palette or random fallback. Return `201 {token,user}` with a sanitized
-self profile, never a hash, private identity or credential registry.
+- Nothing to change is `no_fields_to_update`. The profile of a bot is changed by its owner
+  (`bot_profile_owner_only`).
+- `user_updated` goes to everybody who knows the account. The last two settings are only in one's own
+  copy.
 
-Neither successful signup nor login sets presence online: only a real authenticated
-socket owns live presence. A client that never connects must not remain stuck online.
+## Deleting an account
 
-### Invitations
+- It takes the exact name and the password (`username_confirmation_mismatch`,
+  `account_deletion_password_incorrect`). Somebody who owns spaces has to give them away or delete
+  them first: `account_deletion_blocked_owned_spaces` with `details.ownedSpaces`.
+- What goes: messages, files, reactions, memberships, friends, settings, private stickers, tokens, and
+  the bots the account owns.
+- What stays: the row of the account with nothing in it, so that what others wrote still has somebody
+  it was for. Clients show `Deleted User`. Its id is never used again and its name becomes free.
+- A conversation of two stays readable for the other person. A group goes on, with a new owner if it
+  was theirs. Bans and moderation they decided stay, without their name.
 
-Invitation tokens are 22-character base64url, generated from 16 random bytes.
-Status is derived from revoke/expiry/use count, not a stored state. Admin invite
-CRUD, rotation/reinstatement and audit remain unchanged.
+## What clients must keep
 
-Closed signup uses `redeemInvite`'s existing transaction to re-fetch/revalidate the
-token, insert the account, increment use count and write `invite_redemptions`.
-Concurrent exhaustion/revoke/expiry or username collision rolls everything back:
-failed signup never consumes a slot. Audit retains invitation id, local user id,
-registration-time username and timestamp. Public `/auth/check-invite` collapses
-malformed/unknown/revoked inputs to the same invalid response, without metadata;
-only valid names and legitimate expired/exhausted UX states are exposed.
+- One server, one account and one connection at a time. Changing the server ends the session, the call
+  and the connection, and clears everything held for the account before the first request to the new
+  one. A token, a password or a cached answer never goes to another server, also when both have
+  accounts with the same id.
+- Only `401` from the server ends a session. After a limit, a network fault or a server error the
+  session stays and the client offers to try again.
+- Refresh the held token from the answer of `change-password`.
+- An answer that belongs to an ended session is dropped. A late `401` must not sign out whoever signed
+  in after it.
 
-`GET /auth/check-username` uses the same native name validation and registration
-gate, returning `{available,reason?,code?,details?}`. Login is independent of the
-signup gate, so closing registration never locks existing users out.
+## Where it is
 
-## Login and protected account operations
-
-`POST /api/auth/login` normalizes the full submitted username, finds the existing
-local row, rejects deleted accounts and verifies only that row's bcrypt hash.
-Wrong/missing credentials are refused without HTTP/DNS or password self-healing.
-After bcrypt, re-read that native account and require a live row with the exact
-verified hash and password cutoff. A reset/deletion committed during verification
-refuses issuance; otherwise refund the reservation and return a fresh JWT/current
-sanitized user with no intervening await.
-
-Password changes require the verified local session and current password, the
-shared new-password minimum, then a new hash and `passwordChangedAt`; return a
-fresh token only if an atomic hash/cutoff/live-row comparison still matches the
-verified credential. The cutoff advances monotonically, including same-millisecond
-changes or a backward wall clock. A concurrent reset/deletion refuses the write
-and token instead of overwriting it. Admin reset separately requires actual admin authority and a live
-target, generates a random 16-character temporary password, revokes older sessions
-and disconnects the target. No submitted origin or profile field changes authority.
-Preserved legacy `is_deleted=NULL` remains active like `0`; the atomic password
-UPDATE accepts either without rewriting the flag or weakening hash/cutoff checks.
-Self-service password changes also disconnect already-authenticated sockets after
-the hash/cutoff commit. Their old REST/tus/reconnect credentials are refused even
-when issued earlier in the same second; the returned replacement token uses the
-committed cutoff and remains valid. Login issuance respects the persisted cutoff
-if the wall clock has moved backward. A new password, by its owner or an admin, also
-ends every Web Push subscription of the account (push.md, "Subscriptions"). See [the precision decision](../decisions/0003-native-session-revocation-precision.md).
-
-Self-deletion requires username confirmation and local password verification,
-and refuses while the user owns spaces. Tombstoning anonymizes the row without
-reusing its id. Relationship/content cleanup is transactional; attachment/profile
-files and socket disconnects follow commit. One-on-one history remains reachable
-to a surviving member as a read-only Deleted User archive; group membership and
-ownership follow [dm-system.md](dm-system.md). Do not remove surviving native history
-merely because its other author was deleted.
-
-## Current session lifecycle
-
-The client model is one selected server/account/session and one socket.
-Changing server ends the old session/call/socket and resets user-scoped state
-before any request reaches a new base. Never send an old instance's bearer token,
-password or stored bot credential to the replacement server. Current-server cache
-scope/generations remain necessary when explicit switching encounters equal ids.
-
-`resetUserStores` remains the shared account boundary for chat, spaces/access,
-social, voice, activity and session-scoped settings. Initial selection/desktop
-Change Instance stay supported; simultaneous peer sessions, remote credential
-issuance, attach/provision and registry synchronization are removed, not emulated
-with no-op adapters.
-
-Native account settings keep profile/status/image/password controls; they no
-longer offer detached-account reattachment. Drafts, image waits and mutation
-feedback are session-owned. Password rotation retains native current-password
-verification, replaces the JWT and resets sensitive fields. Account deletion
-still requires the exact full username and password. Owned spaces must be
-explicitly transferred/deleted before confirmation, and Continue stays disabled
-while their roster snapshot loads. Deletion never propagates to other servers;
-its completion/logout timer cannot expire a replacement login.
+| Path | What |
+|---|---|
+| `crates/services/src/accounts/tokens.rs` | sessions, bot tokens, `authenticate` |
+| `crates/services/src/accounts/` | signing up and in, invites, passwords, profile, deletion |
+| `crates/server/src/http/{auth,users}.rs` | routes |
+| `crates/server/src/http/caller.rs` | reads `Authorization` for all other routes |
+| `packages/web/src/stores/authStore.ts` | the session in the web client |

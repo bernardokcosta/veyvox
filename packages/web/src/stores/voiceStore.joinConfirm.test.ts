@@ -12,7 +12,7 @@ vi.mock('../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({}) },
 }));
 
-const STORAGE_KEY = 'backspace-voice-settings';
+const STORAGE_KEY = 'veyvox-voice-settings';
 
 afterEach(() => {
   localStorage.removeItem(STORAGE_KEY);

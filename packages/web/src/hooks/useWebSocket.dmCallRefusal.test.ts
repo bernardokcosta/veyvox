@@ -75,7 +75,7 @@ beforeEach(async () => {
     incomingCall: null,
     activeDmCall: null,
     currentVoiceChannelId: null,
-    isLiveKitConnected: false,
+    isCallConnected: false,
     voiceConnectionStatus: 'disconnected',
     voiceUsers: new Map(),
     disconnectFn: null,
@@ -170,8 +170,9 @@ describe('the end of a DM call', () => {
     TestHeartbeatWorker.all.at(-1)!.onmessage?.();
     expect(startDmCall(GROUP)).toBe(true);
     expect(cancelOutgoingDmCall(GROUP)).toBe(true);
-    expect(ws.sent.map(event => event.type)).toEqual(['auth', 'ping', 'dm_call_start', 'dm_call_end', 'ping']);
-    ws.deliver({ type: 'pong' }); // Earlier heartbeat
+    expect(ws.sent.map(event => event.type)).toEqual(['auth', 'ping', 'dm_call_start', 'dm_call_end']);
+    ws.deliver({ type: 'pong' }); // Of the heartbeat; the end gets a ping of its own.
+    expect(ws.sent.at(-1)).toEqual({ type: 'ping' });
     expect(startDmCall(GROUP)).toBe(false);
     expect(joinDmCall(GROUP)).toBe(false);
     ws.deliver({ type: 'dm_call_ended', dmChannelId: GROUP }); // First call only
@@ -293,7 +294,7 @@ describe('an accept in a DM call', () => {
 
   it('does not pull a member in a voice channel into the call', () => {
     const ws = homeSocket();
-    useVoiceStore.setState({ isLiveKitConnected: true, currentVoiceChannelId: 'voice-1' });
+    useVoiceStore.setState({ isCallConnected: true, currentVoiceChannelId: 'voice-1' });
 
     ws.deliver({ type: 'dm_call_accepted', dmChannelId: GROUP, answeredByUserId: 'bob' });
 
@@ -305,7 +306,7 @@ describe('what a ring leaves behind', () => {
   it('does not let a ring someone else answered tear down a later call', () => {
     const ws = homeSocket();
     const disconnectFn = vi.fn().mockResolvedValue(undefined);
-    useVoiceStore.setState({ disconnectFn, isLiveKitConnected: false });
+    useVoiceStore.setState({ disconnectFn, isCallConnected: false });
 
     // The native ring was answered by this account on another device.
     ws.deliver({ type: 'dm_call_incoming', dmChannelId: GROUP, callerId: 'c', callerName: 'C' });
@@ -327,7 +328,7 @@ describe('what a ring leaves behind', () => {
 
     ws.deliver({
       type: 'dm_call_incoming', dmChannelId: GROUP, callerId: 'c', callerName: 'C',
-      livekitUrl: 'wss://host/lk', livekitToken: 'tok-new',
+      mediaUrl: 'wss://host.invalid', mediaToken: 'synthetic',
     });
 
     expect(useVoiceStore.getState().activeDmCall).toEqual(held);
@@ -342,7 +343,7 @@ describe('a ring answered on another device', () => {
   it('does not put a client sitting in a voice channel into the call', () => {
     const ws = homeSocket();
     const connectFn = vi.fn().mockResolvedValue(undefined);
-    useVoiceStore.setState({ isLiveKitConnected: true, currentVoiceChannelId: 'voice-1', connectFn });
+    useVoiceStore.setState({ isCallConnected: true, currentVoiceChannelId: 'voice-1', connectFn });
     ws.deliver({ type: 'dm_call_incoming', dmChannelId: GROUP, callerId: 'c', callerName: 'C' });
 
     ws.deliver({ type: 'dm_call_accepted', dmChannelId: GROUP, answeredByUserId: 'me' });
@@ -417,7 +418,7 @@ describe('who answered a group call', () => {
 describe('an accept naming a different native DM', () => {
   it('keeps the id a joined client holds the call by', () => {
     const ws = homeSocket();
-    useVoiceStore.setState({ activeDmCall: active(GROUP), isLiveKitConnected: true });
+    useVoiceStore.setState({ activeDmCall: active(GROUP), isCallConnected: true });
 
     ws.deliver({ type: 'dm_call_accepted', dmChannelId: OTHER, answeredByUserId: 'me' });
 

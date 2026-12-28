@@ -190,7 +190,6 @@
       "referenced": "Referenced",
       "orphanedFiles": "Orphaned Files",
       "unlinkedUploads": "Unlinked Uploads",
-      "danglingRecords": "Dangling Records",
       "staleUploads": "Stale Uploads"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh ships from 1.0.5 onward. On a git checkout, <code>git pull</code> brings it in. Otherwise run the steps by hand, after taking a snapshot with <code>./backup.sh</code>.",
       "prebuiltInstall": "Prebuilt-image install:",
       "sourceInstall": "From-source install:",
-      "manualWarning": "Name the <code>backspace</code> service explicitly and do not pass <code>--remove-orphans</code>. Compose will suggest it if you run other containers in this project, and it would delete them."
+      "manualWarning": "Name the <code>veyvox</code> service explicitly and do not pass <code>--remove-orphans</code>. Compose will suggest it if you run other containers in this project, and it would delete them."
     },
     "upToDate": "You are on the latest release.",
     "disabled": {
       "title": "Update checks are turned off",
-      "description": "This instance will not contact GitHub. Set <code>BACKSPACE_UPDATE_CHECK=true</code> in your <code>.env</code> to allow the lookup, or check the releases page yourself."
+      "description": "This instance will not contact GitHub. Set <code>VEYVOX_UPDATE_CHECK=true</code> in your <code>.env</code> to allow the lookup, or check the releases page yourself."
     },
     "rateLimited": {
       "title": "GitHub rate-limited the lookup",
@@ -514,11 +513,17 @@
       "profilesRead": "Read member names and avatars",
       "rankingRead": "Read the ranking",
       "rankingWrite": "Record results and award XP",
-      "realtimeData": "Exchange data directly with the other players in the call"
+      "realtimeData": "Exchange data with the other players in real time"
     },
     "pending": {
       "message": "Version {{version}} asks for more access:",
       "approve": "Approve and update"
+    },
+    "direct": {
+      "label": "Connect players directly",
+      "hint": "Players then see each other’s IP address. When this is off, everything goes through this server.",
+      "undecided": "This game asks for it. It stays off until you turn it on.",
+      "aria": "Connect players of {{name}} directly"
     }
   },
   "mobile": {

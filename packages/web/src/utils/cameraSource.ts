@@ -1,4 +1,3 @@
-import type { VideoCaptureOptions } from 'livekit-client';
 import { useVoiceStore } from '../stores/voiceStore';
 import { mediaErrorName } from './mediaErrors';
 
@@ -41,7 +40,7 @@ async function findMainLens(facing: CameraFacing): Promise<string | null> {
 }
 
 /** The camera the user chose, as capture constraints. */
-export async function resolveCameraSource(): Promise<Pick<VideoCaptureOptions, 'deviceId' | 'facingMode'>> {
+export async function resolveCameraSource(): Promise<{ deviceId?: ConstrainDOMString; facingMode?: CameraFacing }> {
   const { cameraDeviceId, cameraFacing } = useVoiceStore.getState();
   if (!usesCameraFacing()) return cameraDeviceId ? { deviceId: cameraDeviceId } : {};
   const lens = await findMainLens(cameraFacing);

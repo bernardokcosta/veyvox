@@ -495,9 +495,9 @@ describe('a detached window pages forward', () => {
   }
 
   /** The newer pages the channel's origin serves, by cursor. */
-  function servePagesAfter(pages: Record<string, MessageWithUser[]>, forward = true): void {
+  function servePagesAfter(pages: Record<string, MessageWithUser[]>): void {
     newerMessages.mockImplementation((_channelId: string, after: string) =>
-      Promise.resolve({ messages: pages[after] ?? [], forward }));
+      Promise.resolve(pages[after] ?? []));
   }
 
   /** The channel opens at its first unread message, 61, in the window around 60 (36-85). */
@@ -579,27 +579,6 @@ describe('a detached window pages forward', () => {
     expect(useChatStore.getState().detachedChannels.has(CHANNEL)).toBe(false);
   });
 
-  it('takes the newest page as a return to the present when the origin ignores the cursor', async () => {
-    unreadBeyondOnePage();
-    // A server that predates forward paging answers with its newest page and
-    // no paging header.
-    servePagesAfter({ '85': page(101, 150) }, false);
-    const layout = growingLayout({ ...stackRows(ids(36, 85), FIRST_ROW_Y), ...stackRows(ids(101, 150), FIRST_ROW_Y) });
-    stubScrollLayout(layout);
-    const { container } = render(list());
-    await waitFor(() => expect(layout.scrollTop).toBe(layout.rowY['61']! - UNREAD_ROW_OFFSET));
-
-    scrollToEnd(layout, container);
-
-    await waitFor(() => expect(document.getElementById('msg-36')).not.toBeInTheDocument());
-    // Not spliced after the window: the window is replaced, and attached.
-    expect(useChatStore.getState().messages.get(CHANNEL)?.map((m) => m.id)).toEqual(ids(101, 150));
-    expect(useChatStore.getState().detachedChannels.has(CHANNEL)).toBe(false);
-    expect(layout.scrollTop).toBe(layout.scrollHeight - layout.clientHeight);
-    await waitFor(() => expect(acks()).toEqual([{ type: 'channel_ack', channelId: CHANNEL, messageId: '150' }]));
-    expect(newerMessages).toHaveBeenCalledTimes(1);
-  });
-
   it('holds live messages back while detached and shows them once the window reaches the newest message', async () => {
     unreadBeyondOnePage();
     servePagesAfter({ '85': page(86, 100) });
@@ -634,7 +613,7 @@ describe('a detached window pages forward', () => {
       spaceChannelIndex: new Map([[CHANNEL, { spaceId: 'space', type: 'text' }], [OTHER, { spaceId: 'space', type: 'text' }]]),
       channelPermissions: new Map([[CHANNEL, permissionsToString(ALL_PERMISSIONS)], [OTHER, permissionsToString(ALL_PERMISSIONS)]]),
     });
-    let resolvePage: (page: { messages: MessageWithUser[]; forward: boolean }) => void = () => {};
+    let resolvePage: (page: MessageWithUser[]) => void = () => {};
     newerMessages.mockReturnValue(new Promise((resolve) => { resolvePage = resolve; }));
     const layout = growingLayout({ ...stackRows(ids(36, 135), FIRST_ROW_Y), ...stackRows(ids(300, 310), FIRST_ROW_Y) });
     stubScrollLayout(layout);
@@ -651,7 +630,7 @@ describe('a detached window pages forward', () => {
     await waitFor(() => expect(document.getElementById('msg-310')).toBeInTheDocument());
     const onOther = layout.scrollTop;
 
-    await act(async () => { resolvePage({ messages: page(86, 135), forward: true }); });
+    await act(async () => { resolvePage(page(86, 135)); });
     await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
 
     // The open channel keeps its rows and its position. The page still

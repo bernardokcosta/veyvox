@@ -15,11 +15,11 @@ describe('native voice/call session state', () => {
   it('session reset disconnects live media and clears all call state but preserves microphone/device preferences', () => {
     const disconnect = vi.fn(async () => {});
     useVoiceStore.setState({ disconnectFn: disconnect, currentVoiceChannelId: 'channel', incomingCall: { dmChannelId: 'dm', callerId: 'bob', callerName: 'Bob' },
-      voiceConnectionStatus: 'connected', isLiveKitConnected: true, inputVolume: 120, outputVolume: 85, inputDeviceId: 'synthetic-device', rnnoiseEnabled: false });
+      voiceConnectionStatus: 'connected', isCallConnected: true, inputVolume: 120, outputVolume: 85, inputDeviceId: 'synthetic-device', rnnoiseEnabled: false });
     useVoiceStore.getState().resetSession(); expect(disconnect).toHaveBeenCalledTimes(1);
     expect(useVoiceStore.getState()).toMatchObject({ currentVoiceChannelId: null, incomingCall: null, activeDmCall: null, outgoingCall: null,
-      isLiveKitConnected: false, voiceConnectionStatus: 'disconnected', inputVolume: 120, outputVolume: 85, inputDeviceId: 'synthetic-device', rnnoiseEnabled: false });
-    expect(useVoiceStore.getState()).not.toHaveProperty('livekitHostOrigin'); expect(useVoiceStore.getState()).not.toHaveProperty('clearVoiceUsersForOrigin');
+      isCallConnected: false, voiceConnectionStatus: 'disconnected', inputVolume: 120, outputVolume: 85, inputDeviceId: 'synthetic-device', rnnoiseEnabled: false });
+    expect(useVoiceStore.getState()).not.toHaveProperty('clearVoiceUsersForOrigin');
   });
   it('leaving native space voice removes only self from the sidebar and retains other participants', () => {
     useAuthStore.setState({ user: { id: 'me' } as never });

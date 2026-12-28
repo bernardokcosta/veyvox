@@ -10,7 +10,7 @@
 #include <string>
 #include <thread>
 
-namespace backspace {
+namespace veyvox {
 enum class BorderlessAccessStatus {
   Allowed, DeniedUser, DeniedSystem, NotDeclared, Unsupported, Cancelled, Timeout, Failed
 };

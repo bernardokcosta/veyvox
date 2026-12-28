@@ -18,11 +18,6 @@
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
     }
 
-    # LiveKit signaling — strip /livekit prefix, forward to host-mode LiveKit
-    handle_path /livekit/* {
-        reverse_proxy host.docker.internal:7880
-    }
-
-    # Backspace API, WebSocket, and frontend — Docker DNS resolves "backspace"
-    reverse_proxy backspace:3000
+    # Everything but voice, video and real-time games, which have ports of their own.
+    reverse_proxy veyvox:3000
 }

@@ -103,13 +103,10 @@ Source files:
 - Screen-share Force SDR controls/failures use `voice:streamSettings.forceSdr*`
   in all 25 catalogs; capability/unavailable and restart-share copy describe
   effective behavior without changing the saved device preference.
-- Screen-share HEVC capability/fallback help uses `voice:streamSettings.h265*`
-  in all 25 catalogs. `codecOption.h265` is the invariant codec name
-  "H265 (HEVC)", allowlisted like VP9/H264; the explanatory text is translated.
-- Shared error codes: `packages/shared/src/errors.ts` (`ERROR_CODES`,
-  `ErrorCode`, `ApiErrorBody`, `isErrorCode`)
-- Server error helper: `packages/server/src/utils/httpErrors.ts` (`sendError`,
-  `ERROR_MESSAGES`)
+- Error codes with their status and English text: `crates/protocol/src/error_codes.rs`.
+  `pnpm protocol` writes them to `packages/shared/src/protocol/types.ts` (`ERROR_CODES`)
+- What the client reads from an error: `packages/shared/src/errors.ts` (`ErrorCode`,
+  `ApiErrorBody`, `isErrorCode`)
 - Desktop main-process catalog: `packages/desktop/src/l10n.ts`; the recovery
   and instance-picker pages under `packages/desktop/resources/` carry their
   own inline catalogs
@@ -316,7 +313,7 @@ makes keys typed without maintaining a parallel type by hand.
 
 Detection order on startup:
 
-1. Stored released explicit choice under `localStorage['backspace-language']`.
+1. Stored released explicit choice under `localStorage['veyvox-language']`.
 2. Automatic (also the missing/invalid default): on updated Electron use the ordered
    OS UI languages from the optional `getSystemLanguages()` bridge; in browsers or
    disconnected/older bridges use `navigator.languages`/`language`.
@@ -397,14 +394,14 @@ interface ApiErrorBody {
 
 `ErrorCode` is a snake_case string union in `packages/shared`. The shape
 includes the current native codes such as `recipient_deleted` and the
-friend-request refusals in `social.ts`. A code never changes meaning; an exclusive
+refusals of friend requests. A code never changes meaning; an exclusive
 retired feature's codes are removed rather than reused for native behavior.
 
-Routes send errors through `sendError(reply, status, code, details?)` in
-`packages/server/src/utils/httpErrors.ts`, which looks up the English text
-for the code and fills the body. `ERROR_MESSAGES` is typed
-`Record<ErrorCode, string>`, so adding a code without English text does not
-compile. Native client/server versions can differ during an installed upgrade,
+The server refuses with an `ErrorCode` (`crates/protocol/src/error_codes.rs`). Each code
+stands there on one line with its HTTP status and its English text, so there is no code
+without them. `ErrorBody` in `crates/protocol/src/error.rs` puts `details` into the text
+and is the body of every refusal ([api.md](api.md#refusals)). Client and server versions can
+differ during an installed upgrade,
 so an unrecognized or absent code still falls back to the server's error text.
 
 The client's `HttpError` carries `code` and `details`, parsed by
@@ -425,16 +422,16 @@ when the error is an `HttpError` with a code, else `fallback`. The space
 menu's Invite People toasts and the notification settings save use it.
 
 The native invitation refusal is `join_request_required`, with `details.spaceId`
-for the request flow ([spaces.md](spaces.md), "Join by Invite Code").
+for the request flow ([spaces.md](spaces.md), "Invites and joining").
 
-Personal stickers ([uploads.md](uploads.md#14-personal-stickers)) use
+Personal stickers ([uploads.md](uploads.md#stickers)) use
 `sticker_invalid_image` (`details.max`, in MB), `sticker_pixel_limit_exceeded`,
 `sticker_not_local`, `sticker_not_found`, `sticker_name_invalid` and
 `sticker_collection_full` (`details.max`). The
 sticker upload limit answers with the shared `rate_limited`.
 
-Concurrent permission edits ([permissions.md](permissions.md), "Concurrent
-edits") added two `409` codes: `overrides_conflict` (a channel or category
+Concurrent permission edits ([permissions.md](permissions.md), "Two editors at once")
+added two `409` codes: `overrides_conflict` (a channel or category
 override changed since the editor loaded it) and `role_permissions_conflict`
 (a role's permissions did). Their catalog text tells the user to review and
 save again; the editors reload before showing it.
@@ -450,48 +447,22 @@ a hundred-odd findings naming fragments of the file rather than the comment
 that caused them. Prose in that array is ordinary English; the stripping is
 what keeps it safe.
 
-The post-auth HTTP limiter (`utils/httpRateLimit.ts`, see api.md for policies,
-and every per-route override of it) answers in the same shape through its
-`errorResponseBuilder`, built with `errorBody` from `httpErrors.ts` so the
-code is typed there too: `{ error, code: 'rate_limited', statusCode: 429,
-retryAfter, rateLimitScope? }`, with `retryAfter` in seconds next to `Retry-After`.
-Manual/action quotas use that contract too. Scoped safe reads can recover once
-within a bounded cancellable wait; an exhausted/legacy refusal throws `RateLimitError`, an
-`HttpError` with `status 429`, the body's own code when the route sends
-one and `rate_limited` otherwise, plus `retryAfter`, so `describeError`
-localizes it like any other server error and the auth pages keep their
-countdown.
+Limits answer in the same shape, with `code: 'rate_limited'`, `retryAfter` in seconds
+(also in the header `Retry-After`) and `rateLimitScope` ([api.md](api.md#limits)). A safe
+read can wait and try once more; any other refusal throws `RateLimitError`, an `HttpError`
+with `status 429`, the code of the body and `retryAfter`. So `describeError` localizes it
+like any other server error, and the auth pages keep their countdown.
 
-Every route file is converted except the admin invites of `routes/invites.ts`,
-whose refusals are still plain English: auth, users, spaces, channels, messages, DMs
-(including the space-invite endpoint), social, admin, settings,
-search, LiveKit, uploads, GIF and URL metadata. The `authenticate` and
-`requireAdmin` hooks in `utils/auth.ts` send codes
-too (`unauthorized`, `account_deleted`, `forbidden`) while keeping their
-English text. Two responses carry extra fields next to the shared shape: the
-username availability check (`available`, `reason`) and the owned-spaces
-rejection (`ownedSpaces`). The other sites left without codes are the
-uncoded generic WebSocket handler errors and unknown-event
-messages, which are a separate protocol. A WebSocket `error` carries
-`details` next to `code` where the code's text has placeholders, and the
-client passes them to `describeErrorCode`. The WebSocket refusals that carry a
-code are `rate_limited` (the socket's own limits), `role_hierarchy` (voice
-moderation), `missing_permission` (sending or editing a message with a mass
-mention), `bot_account_required` (`bot_voice_join`), every refusal of
-`dm_message_create`, `dm_message_edit` and `dm_message_delete` (the REST
-routes' codes, from `utils/dmMessageRules.ts`; see
-[websocket.md](websocket.md#dm-messages)), `dm_call_in_progress`,
-`not_dm_member` and `validation_failed` (`dm_call_start`), and
-`dm_call_not_found`, `not_dm_member` and `validation_failed`
-(`dm_call_accept`; see [voice.md](voice.md#dm-call-state-machine)), every
-refusal of `channel_poke` (`validation_failed`, `channel_not_found`,
-`missing_permission`, `member_not_found`, `poke_target_no_access`,
-`rate_limited`; see [websocket.md](websocket.md#channel-pokes)), and
-`system_message_immutable` for a `message_edit` of a channel system message.
+Every refusal of the server has a code, also what is refused before a route is reached
+(`unauthorized`, `account_deleted`, `forbidden`). Lists come in `details`, such as
+the `ownedSpaces` of somebody who cannot delete their account yet.
 
-The web client no longer matches on English error text. The places that
-used to (the join page, space invite card, invite modal and roles panel) check
-`err.code`.
+A refusal over the WebSocket is an `error` event with the same `code`, `details` and
+`retryAfter` ([websocket.md](websocket.md#the-session)). The client passes them to
+`describeErrorCode`.
+
+The web client never compares English error text. Where it does something else for one refusal,
+as on the join page, it checks `err.code`.
 
 ---
 
@@ -620,10 +591,7 @@ It fails on:
    is there. `node scripts/check-i18n.mjs --write-pending` regenerates it
    from the current tree. A line that is a false positive carries
    `// i18n-check: allow-literal` (or `{/* i18n-check: allow-literal */}` in
-   JSX) on the line itself or the line above. Files under
-   `packages/web/src/dev/` are exempt from this rule alone: each is the entry
-   of a design workbench page that the app never imports, and their copy
-   addresses whoever is building the component rather than a user.
+   JSX) on the line itself or the line above.
 9. Translation markup that differs from English in any supplied form, or a paired HTML void tag
    (such as `<link>...</link>`) used as a `Trans` component wrapper. Void tags
    are parsed as empty HTML elements, so wrapper components use distinctive
@@ -664,7 +632,7 @@ passing the normal build does not prove translation completeness or naturalness.
 
 The Russian translation comes from the community. st7105 translated the
 whole app in PR #45, and that PR also established the detection order, the
-`backspace-language` storage key and the idea of a parity check, all of
+`veyvox-language` storage key and the idea of a parity check, all of
 which are kept here. The Russian values are carried over matched by English
 text, with `Co-authored-by` credit on every commit that carries them, and
 st7105 is asked to review the result. German is written by the maintainers;

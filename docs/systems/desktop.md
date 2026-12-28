@@ -9,6 +9,8 @@ Source files:
 - `packages/desktop/src/navigationPolicy.ts` — `will-navigate` allow/deny decision (see desktop-security.md)
 - `packages/desktop/src/deepLinks.ts` — Deep-link validation (`normalizeDeepLink`)
 - `packages/desktop/src/autoLaunch.ts` — Start-with-OS helpers and the Linux autostart entry
+- `packages/desktop/src/identity.ts` — The app's name and id
+- `packages/desktop/src/legacyNames.ts` — Names from up to 1.18 that are still accepted or moved (see Names)
 - `packages/desktop/src/userDataMigration.ts` — Profile name and the one-time profile move
 - `packages/desktop/src/recovery.ts` — Recovery mode, tray and application menus (see Recovery Mode)
 - `packages/desktop/src/nativeContextMenu.ts` — Native right-click menu
@@ -20,6 +22,7 @@ Source files:
 - `packages/desktop/src/updateCapability.ts` — Signature probe: can this build install its own updates
 - `packages/desktop/src/updateStatus.ts` — Update status union, store, and the shared prompt predicate
 - `packages/desktop/src/updateDismissal.ts` — Per-version dismissal persisted to userData
+- `packages/desktop/src/updateChannel.ts` — Every build follows the stable releases
 - `packages/desktop/src/updaterCache.ts` — Reclaims the updater download cache on manual-mode builds
 - `packages/desktop/src/windowVisibility.ts` — Hide (fullscreen-safe on macOS) and reveal (restores from the Dock) the main window
 - `packages/desktop/src/notificationRetention.ts` — Holds each shown native notification until it is clicked, closed or fails (see Notifications)
@@ -39,89 +42,110 @@ Source files:
 - `packages/web/src/platform/electron.d.ts` — TypeScript declarations for `window.veyvox` / `window.backspace`
 - `packages/web/src/platform/platform.ts` — `isElectron()` / `isElectronMac()` / `getElectronAPI()` helpers
 - `packages/desktop/electron-builder.yml` — Build config, protocol registration, afterPack hook and publish target
-- `packages/desktop/scripts/afterPack.js` — Native module cleanup (critical for builds), SDR payload check, macOS helper names, fuses, then macOS signing
+- `packages/desktop/scripts/afterPack.js` — Native module cleanup (critical for builds), SDR payload check, old program name on Linux, fuses, then macOS signing
+- `packages/desktop/build/installer.nsh` — What the Windows installer does on top of electron-builder's, for the update from 1.18
 - `packages/desktop/scripts/macSign.js` — Ad-hoc macOS code signing fallback (critical: without it the app will not launch)
-- `io.github.TheZwiss.backspace.yml` — Flatpak manifest (offline x86_64/aarch64 source build)
-- `flatpak/` — Flatpak launcher, desktop entry, AppStream metadata, and build instructions
 - `packages/desktop/resources/games.json` — Bundled game dictionary seed (versioned)
 
-## Veyvox 1.17.0 compatibility identities
+## Names
 
-The visible product and new installer basenames are Veyvox. Workspace names are
-`@veyvox/*`; packaged desktop `name` remains `@backspace/desktop` so its updater
-cache remains `@backspacedesktop-updater`. The appId/AUMID and desktop identity
-remain `io.github.bernardokcosta.backspacefork`. The executable/bundle remains
-`Backspace Fork[.exe/.app]`; macOS `CFBundleName` also remains `Backspace Fork`,
-while `CFBundleDisplayName` is Veyvox. Debian keeps Package `backspace-fork`,
-measured from the published 1.16.8 installer. These are explicit compatibility
-exceptions, not current display branding. Do not rename them without proving
-encrypted-profile and installed-replacement behavior on the affected platform.
+Everything the app and its packages are called comes from "Veyvox":
 
-Current clients resolve `window.veyvox ?? window.backspace` through
-`getElectronAPI()`. Preload exposes the same bounded implementation under both
-names; IPC channels, sender/frame/focus checks and the `backspace-sdr-frame`
-transport remain unchanged. Both `veyvox://` and `backspace://` accept only the
-supported join/channel routes. Main validates and emits the legacy scheme so
-older hosted clients still understand it; old binaries do not acquire the new
-OS registration from a web-client update. Deep-link listeners now return an
-unsubscribe operation, with void-returning old shells still supported.
+| What | Value | Set in |
+|---|---|---|
+| App, product and process | `Veyvox` (`Veyvox.exe`, `Veyvox.app`, `/opt/Veyvox/veyvox`) | `electron-builder.yml`, `identity.ts` |
+| App id, Windows AUMID, macOS bundle id | `io.github.bernardokcosta.veyvox` | `appId`, `APP_ID` |
+| Linux desktop file and portal id | `io.github.bernardokcosta.veyvox.desktop` | `desktopName` in `package.json` |
+| Debian package | `veyvox` | `deb.packageName` |
+| Profile folder | `<appData>/Veyvox` | `initializeUserData()` |
+| Update cache | `veyvox-updater` | `extraMetadata.name` |
+| Login entry | `Veyvox` (Windows), `veyvox.desktop` (Linux) | `autoLaunch.ts` |
+| Links | `veyvox://` | `protocols`, `deepLinks.ts` |
+| Bridge | `window.veyvox` | `preload.ts` |
 
-Linux keeps only its owned `backspace-fork.desktop` autostart entry. Its enabled
-legacy Debian `/opt/Backspace Fork/Backspace Fork` path can refresh to
-`/opt/Veyvox/Backspace Fork`; branded AppImage path changes use the same owner.
-Missing/unreadable entries, Hidden/desktop-disabled flags and unrelated commands
-are never recreated, re-enabled or overwritten. Windows/macOS OS-authoritative
-startup preferences retain their existing flow.
+A run from the source tree is called `Veyvox Dev`. It has a profile of its own
+and never moves the profile of the installed app.
 
-Electron 45's `Browser::SetLoginItemSettings` is a no-op on Linux (despite the
-old helper's assumption). The existing settings/refresh flow therefore writes
-and reads only `backspace-fork.desktop` itself, using freedesktop Exec escaping;
-Windows/macOS still use Electron. Flatpak remains portal-owned.
+### Names from up to 1.18
 
-`node packages/desktop/scripts/run-rebrand-smoke.mjs` exercises the compiled
-production preload, historical-path migration, persistent Chromium cookie and
-IndexedDB, synthetic session/instances, Automatic language and foreign-frame IPC
-refusal in a temporary profile. It creates no OS registrations/login items,
-initializes no updater and blocks external requests. This fixture is not an
-installed-NSIS/Debian/macOS replacement or hardware-acceptance claim.
+The app was called "Backspace Fork" up to 1.18. `src/legacyNames.ts` lists what
+installed apps, saved links and older web clients still use. A sandboxed preload,
+the installer script, `afterPack.js` and `electron-builder.yml` cannot import that
+file and repeat what they need; `legacyNames.test.ts` compares them.
 
-The separate `scripts/verify-installed-rebrand.mjs` installer gate runs only on
-explicitly opted-in **GitHub-hosted disposable** runners. It verifies pinned
-Veyvox 1.17.0 installer digests, native architecture, NSIS GUID/path/shortcuts/AUMID,
-Debian Package/desktop path or macOS bundle identity/path; launches the actual
-installed main/preload; and compares measured cookie protection/persistence, synthetic session,
-IndexedDB, instances and preferences after upgrade and repeat launch. Linux also
-exercises the real AppImages with extract-and-run (no sandbox/fuse bypass).
-OS-disabled startup is checked without auto-reenabling it. macOS disabling uses
-the real ServiceManagement bridge. Hidden launch uses `--hidden`, not a real
-reboot/login. Linux's baseline enabled autostart file is seeded at the OS boundary
-to exercise path refresh independently of the baseline's settings UI. No claim of real-user
-login, hardware/media acceptance or successful platform execution follows from
-the existence of this gate: read its per-run reports before publication.
+Still accepted, for as long as clients or links with them exist:
 
-The current fixed baseline is `bernardokcosta/veyvox` `v1.17.0`, using eight
-SHA-256 pins checked against the published installer bytes on 2026-11-10. The
-historical 1.16.8 release became unavailable; the user approved this baseline
-change after all six runner legs failed at its download, before executing the
-candidate. No latest lookup, fallback, skipped security assertion or publication
-is introduced. These jobs now measure Veyvox upgrades from 1.17.0; they do not
-prove the unavailable pre-rebrand 1.16.8 migration path.
+- `backspace://` links. Links are also handed to the web client in this scheme,
+  because clients from before 1.17 know no other.
+- `window.backspace`, the same object as `window.veyvox`.
+- `backspace-sdr-frame`, the message type of a captured SDR frame. Web clients
+  up to 1.18 accept only this one, so it is also the one the preload sends. Newer
+  ones accept `veyvox-sdr-frame` too.
+- `BACKSPACE_URL`, when `VEYVOX_URL` is not set.
 
-Cookie protection is measured, not inferred from Electron or branding. The
-published 1.16.8 Linux binary and candidate initially measured cookie encryption
-Disabled, matching Electron's default. The rebrand must not silently enable it
-(a one-way transition) or disable it. The installed gate reads baseline/candidate
-fuses with the pinned reader and requires exact equality, then checks persistent
-cookie bytes and application recovery according to that mode. Plaintext
-preservation is explicitly reported as plaintext, not as an encryption guarantee.
-If a baseline is encrypted, the encryption/keyring checks remain mandatory.
+One value stays because Windows recognises the installed app by it: `nsis.guid`
+is the id electron-builder derived from the old app id. With another one, the
+update would be a second app.
 
-macOS helper executable/bundle paths also retain the internal `Backspace Fork`
-prefix, while their descriptive display names remain Veyvox. Electron resolves
-these paths from the main `CFBundleName`; the packaging hook aligns them before
-fuse flipping and final signing. Build and installed verifiers read the actual
-helper plists/binaries so an internally mismatched, correctly signed bundle
-cannot pass. See [desktop-security.md](desktop-security.md) for the boundary.
+### The update from 1.18
+
+**Profile.** Before anything reads a profile path, `initializeUserData()` renames
+`<appData>/Backspace Fork` (or the older `<appData>/@backspace/desktop`) to
+`<appData>/Veyvox`. A populated `Veyvox` folder wins and nothing is merged. Across
+volumes the profile is copied to a staging folder, shown under its name once it is
+complete, and the original stays. While the old app is still closing, the new one
+waits up to 15 seconds; after that it brings the old window forward, asks to close
+it and exits. A profile that cannot be read or moved also ends the start, instead
+of opening an empty one.
+
+**Windows.** `build/installer.nsh` adds to electron-builder's installer:
+
+- The program moves from the folder `Backspace Fork` to `Veyvox` beside it. A
+  folder with another name was chosen by somebody and stays. So does the folder of
+  a silent update for all users, and one next to a `Veyvox` folder with something
+  else in it.
+- Start menu, desktop and taskbar shortcuts are rewritten in place, with the new
+  target and app id.
+- The login entry and the commands of both link schemes point to the new program.
+  The app renames the login entry at its first start; switched off in Task Manager,
+  it stays off.
+
+Windows keeps notification settings per app id, so they start at their defaults.
+
+**Debian.** The package `veyvox` conflicts with, replaces and provides
+`backspace-fork`, so installing it removes the old one. The package has a link
+from the old program name to the new one, because the updater of 1.18 starts the
+path it was started from. A favourite pinned under the old desktop file has to be
+pinned again.
+
+**AppImage.** The updater replaces the file. The app gives its autostart file the
+new name and path, and one that was switched off stays off.
+
+**macOS.** Updates are manual there. `Veyvox.app` is a second bundle beside
+`Backspace Fork.app`; it takes over the profile and the login setting and says
+once that the old app can be deleted.
+
+### Checks
+
+`node packages/desktop/scripts/run-profile-update-smoke.mjs` runs the compiled
+preload and the profile move in Electron with a temporary profile: a persistent
+cookie, IndexedDB, local storage and the language survive, a profile in use is
+refused on Windows, and another frame gets no IPC. It registers nothing with the
+system and has no network.
+
+`scripts/verify-installed-update.mjs` installs a published release and updates it
+to the candidate. It refuses to run anywhere but on GitHub-hosted disposable
+runners with an explicit opt-in. It checks the installer digests, the installed
+names before and after, shortcuts, links, the login entry, the profile, and that
+nothing of the old installation is left; on Linux also the AppImage. The baseline
+is `v1.17.0`, whose installed names are those of every version up to 1.18.
+Its limits: a synthetic session, no real login or restart, and on Linux an
+autostart file written by the script.
+
+Cookies are not encrypted by the app (`EnableCookieEncryption` is off, Electron's
+default) and nothing uses `safeStorage`, so no keychain or keyring entry depends on
+the app's name. The script reads that fuse from both versions and requires it to be
+the same, because switching it on cannot be undone.
 
 ---
 
@@ -230,27 +254,6 @@ No real historical-host acceptance is implied by the probe.
 
 ### Desktop startup
 
-Installed-upgrade acceptance keeps the verified **1.17.0** baseline and all eight
-pinned installer hashes. Only baseline seed phases write synthetic old peer keys
-and opaque native work bytes. Candidate phases import the compiled production
-storage-retirement module, require every old key absent, and compare native
-token/cookie/preferences/work bytes without reseeding. Nine tooling tests exercise
-these phase/report contracts; real installation, encryption and startup behavior
-still require all six disposable hosted OS/architecture legs. They never run on a
-developer's personal profile. Native-store ownership has separate web regressions;
-opaque acceptance bytes are not proof of queued-message sending.
-
-The public Veyvox rebrand does not rename the installed fork's runtime crypto or
-profile identity. `initializeUserData` sets the internal name `Backspace Fork`
-before resolving profile paths. It reuses that profile and migrates only the
-historical `@backspace/desktop` path, never the official upstream `Backspace`
-profile. An existing populated destination wins without merging accounts.
-Missing and inaccessible/invalid paths are distinct: a migration/readability
-failure exits before the window, session or updater is initialized rather than
-silently opening an empty replacement profile. Cross-device migration uses an
-exclusive sibling staging directory, promotes only a complete copy, and retains
-the original safety copy. Uncommitted staging directories are never userData.
-
 Operational failure reports use the serving instance's central diagnostic sink,
 with a short-lived memory queue and no local log files. Existing recovery/update/
 keybind callbacks supply safe status codes; there is no new privileged bridge or
@@ -349,7 +352,7 @@ True quit only happens via:
 
 ### URL Loading Priority
 
-1. `BACKSPACE_URL` environment variable (managed deployments)
+1. `VEYVOX_URL` environment variable (managed deployments), or `BACKSPACE_URL` when it is not set
 2. Saved instance URL from `{userData}/instance-url.json`
 3. No URL: loads `resources/instance-picker.html` (local HTML file)
 
@@ -449,8 +452,8 @@ capabilities even though `FLATPAK_ID` currently affects both.
 | Platform | Method | Key parameters | Rationale |
 |----------|--------|----------------|-----------|
 | macOS    | `app.setLoginItemSettings({ openAtLogin, args })` | `args: ['--hidden']` when `startMinimized` | Electron 45 (ServiceManagement) has no `openAsHidden`; see Hidden-Launch Detection for how a login launch is recognised |
-| Windows  | `app.setLoginItemSettings({ openAtLogin, enabled, path, args, name })` | `enabled: openAtLogin`; `path: process.execPath`; `args: ['--hidden']` when `startMinimized`; `name: 'Backspace Fork'` | `enabled` is required to clear Task Manager's `StartupApproved\Run` disable when re-enabling. `path` scopes `executableWillLaunchAtLogin` to our entry. |
-| Linux    | Writes or removes `<appData>/autostart/backspace-fork.desktop` (normally `~/.config/autostart/`) | `linuxAutoLaunchEntry(path, startMinimized)`: `Exec=` is `$APPIMAGE` when set, else `process.execPath`, plus ` --hidden` when `startMinimized` | Electron's Linux login-item API is a no-op. The fixed file name keeps one owned entry across updates |
+| Windows  | `app.setLoginItemSettings({ openAtLogin, enabled, path, args, name })` | `enabled: openAtLogin`; `path: process.execPath`; `args: ['--hidden']` when `startMinimized`; `name: 'Veyvox'` | `enabled` is required to clear Task Manager's `StartupApproved\Run` disable when re-enabling. `path` scopes `executableWillLaunchAtLogin` to our entry. |
+| Linux    | Writes or removes `<appData>/autostart/veyvox.desktop` (normally `~/.config/autostart/`) | `linuxAutoLaunchEntry(path, startMinimized)`: `Exec=` is `$APPIMAGE` when set, else `process.execPath`, plus ` --hidden` when `startMinimized` | Electron's Linux login-item API is a no-op. The fixed file name keeps one owned entry across updates |
 
 ### Startup Re-Apply
 
@@ -458,12 +461,12 @@ Nothing is re-applied at startup on Windows or macOS: that would overwrite chang
 
 ```
 if linux AND not sandboxed AND saved.openAtLogin:
-  entry = <appData>/autostart/backspace-fork.desktop
+  entry = <appData>/autostart/veyvox.desktop
   if shouldRefreshLinuxAutoLaunch($APPIMAGE || execPath, entry):
     rewrite the entry with the current path
 ```
 
-`shouldRefreshLinuxAutoLaunch` accepts only an existing, enabled entry whose path differs from the current one, and only for the renamed Debian directory (`/opt/Backspace Fork/Backspace Fork` to `/opt/Veyvox/Backspace Fork`) or from one branded AppImage (`Veyvox`/`Backspace-Fork`) to another. A missing entry, one with `Hidden=true` or `X-GNOME-Autostart-enabled=false`, and an unrelated command are left alone.
+`shouldRefreshLinuxAutoLaunch` accepts only an existing, enabled entry whose path differs from the current one, and only from an earlier path of the Debian package to `/opt/Veyvox/veyvox` or from one AppImage of this app to another. A missing entry, one with `Hidden=true` or `X-GNOME-Autostart-enabled=false`, and an unrelated command are left alone.
 
 ### Hidden-Launch Detection
 
@@ -731,7 +734,7 @@ the window is focused (the in-app toast covers that) and when
 | `auto`, failed install | Same as `manual` | | |
 | `external` | — | No in-app notification; the package manager notifies the user. | — |
 
-Win32 only: `app.setAppUserModelId('io.github.bernardokcosta.backspacefork')` is set early in
+Win32 only: `app.setAppUserModelId(APP_ID)` is set early in
 startup so Windows attributes notifications to the installed app rather than to `electron.exe`.
 
 ### Recovery integration
@@ -805,22 +808,8 @@ mobile viewport. See `docs/systems/mobile-ui.md`.
 Flatpak is represented by the standard update-capability abstraction: when the
 runtime exposes `FLATPAK_ID`, `getUpdateCapability()` returns `external`.
 Updater initialization, checks, prompts, install actions, recovery controls,
-and update settings all consume that capability. Flatpak owns application
-updates because `/app` is immutable; the manifest also removes `app-update.yml`.
-The manifest checks out a pinned source commit, installs dependencies from a
-generated offline pnpm store, compiles TypeScript, and has electron-builder
-produce an unpacked Linux application inside the SDK. It then installs that
-output on the Electron BaseApp and uses `zypak-wrapper` for Chromium sandbox
-integration.
-
-The committed Flatpak manifest/offline sources retain their historical upstream
-release pin; they are not a published Veyvox 1.17.0 Flathub package. Local builds
-generate `flatpak/node-sources.ci.json` from this checkout's lockfile, then use
-`flatpak/prepare-ci-manifest.mjs` to replace both the source pin and offline-source
-reference in an ignored manifest. See [the local build guide](../../flatpak/README.md).
-Main CI validates the SDK references, release pairing and tooling tests; it does
-not claim to compile a two-architecture Flatpak package. The upstream-only
-automatic metadata writer was removed; optional local metadata tools remain.
+and update settings all consume that capability. This repository does not build
+a Flatpak.
 
 `.github/workflows/release.yml` uses four **build-only** runners (mac arm64+x64,
 win x64+arm64, Linux x64 and Linux arm64), with `--publish never` and no release
@@ -1002,7 +991,7 @@ Why this matters: a user who Task-Manager-kills a broken app never triggers the 
 
 ### Manual Smoke Checklist
 
-Executed before each release. `scripts/smoke-recovery.sh` automates scenarios 2, 4 and 13; its header lists the ones to run by hand.
+Executed by hand before each release.
 
 ---
 
@@ -1037,7 +1026,7 @@ it. Windows has no number there: the taskbar button gets a rose dot
 (`badgeOverlay.ts`), with the count as its spoken description. The window does not
 flash.
 
-**Win32 attribution:** `app.setAppUserModelId('io.github.bernardokcosta.backspacefork')` set early in startup so Windows attributes notifications to the installed app rather than to `electron.exe`.
+**Win32 attribution:** `app.setAppUserModelId(APP_ID)` set early in startup so Windows attributes notifications to the installed app rather than to `electron.exe`.
 
 ---
 
@@ -1517,7 +1506,7 @@ interface. An X11 hook cannot observe input to other native Wayland clients.
 ### Wayland portal
 
 `globalShortcutsPortal.ts` uses a dedicated session-bus connection, registers the
-desktop-file identity `io.github.bernardokcosta.backspacefork` through the host Registry
+desktop-file identity `io.github.bernardokcosta.veyvox` through the host Registry
 when outside Flatpak, and creates a GlobalShortcuts session. Older portals
 without the optional Registry remain supported. Flatpak supplies its own identity;
 no additional bus permissions or unrestricted input-device access are requested.
@@ -1685,7 +1674,7 @@ On non-macOS platforms, `checkAccessibility()` always returns `true`.
 
 ### Keybind Store (`keybindStore.ts`)
 
-Persisted via Zustand `persist` middleware to `localStorage` key `backspace-keybinds` (version 1).
+Persisted via Zustand `persist` middleware to `localStorage` key `veyvox-keybinds` (version 1).
 
 ```typescript
 interface Keybind {
@@ -1755,9 +1744,8 @@ Toggle actions only fire on `pressed: true`. Push-to-talk fires on both press (u
 ### electron-builder Configuration (`electron-builder.yml`)
 
 ```yaml
-appId: io.github.bernardokcosta.backspacefork
+appId: io.github.bernardokcosta.veyvox
 productName: Veyvox
-executableName: Backspace Fork
 artifactName: "Veyvox-${version}-${os}-${arch}.${ext}"
 directories:
   output: dist-electron
@@ -1783,7 +1771,7 @@ directories:
 
 **Dependency:** `uiohook-napi` (native N-API addon for global input hooks)
 
-**Rebuild:** `electron-rebuild -f -w uiohook-napi` runs on `postinstall` to compile for the build machine's Electron ABI. `uiohook-napi` is the only native module this rebuild touches. The two others ship prebuilt: the optional `@vencord/venmic` (Linux) and the Windows SDR addon, copied through `extraResources`. `better-sqlite3` belongs to `packages/server` and never enters the packaged app, so an Electron ABI mismatch cannot reach it.
+**Rebuild:** `electron-rebuild -f -w uiohook-napi` runs on `postinstall` to compile for the build machine's Electron ABI. `uiohook-napi` is the only native module this rebuild touches. The two others ship prebuilt: the optional `@vencord/venmic` (Linux) and the Windows SDR addon, copied through `extraResources`. 
 
 `@electron/rebuild` 4 is ESM-only and requires Node >=22.12.0. The repository's stricter supported ranges now follow jsdom 31: `^22.22.2 || ^24.15.0 || >=26.0.0`; CI/`.nvmrc`/Docker remain Node 24. Historically the rebuild CLI was measured on 20.19.5, but that does not make Node 20 supported. The `postinstall` still ends in `|| node -e "console.warn(...)"`, so a rebuild failure warns rather than breaking server/web installation. Packaging retains `prebuilds/` and `npmRebuild: false`.
 
@@ -1808,7 +1796,7 @@ directories:
 
 1. **Native module cleanup:** deletes `build/`, `build.bak/` and `bin/` from the unpacked `uiohook-napi`, and the `prebuilds/{platform}-{arch}/` directories of other platforms (~1-2MB per build).
 2. **SDR payload check (Windows only):** `verify-sdr-capture-package.mjs`, see "Windows SDR capture".
-3. **Helper names (macOS only):** aligns the helper bundles with the retained `CFBundleName`.
+3. **Old program name (Linux only):** a link to the program, see [The update from 1.18](#the-update-from-118).
 4. **Electron fuses:** see [desktop-security.md](desktop-security.md).
 5. **Ad-hoc sign (macOS only):** delegates to `scripts/macSign.js`. Must run last: signing seals the bundle, so it has to follow every file mutation above.
 
@@ -1822,8 +1810,7 @@ directories:
 
 **Problem:** electron-builder only signs when it can resolve a signing identity. With no Developer ID available, `MacPackager.sign()` bails out before signing at all (`findIdentity()` → `null` → `reportError()` → `return false`), leaving the bundle with only the linker-generated ad-hoc signatures baked into the prebuilt Electron binaries. Packaging then invalidates those: it renames the executable, rewrites `Info.plist`, injects `app.asar`, and deletes files from `Contents/Resources`.
 
-The result is not merely unsigned, it is **invalid** — `codesign --verify` reports `code has no resources but signature indicates they must be present`, and there is no `Contents/_CodeSignature` at all. macOS reports an invalid signature as *"Backspace.app is damaged and can't be opened. You should move it to the Trash."* That is a dead end: unlike the unnotarized-app warning, it offers no "Open Anyway" path. Every macOS user of v1.0.0 hit this (issue #38).
-
+The result is not merely unsigned, it is **invalid** — `codesign --verify` reports `code has no resources but signature indicates they must be present`, and there is no `Contents/_CodeSignature` at all. macOS reports an invalid signature as *"Veyvox.app is damaged and can't be opened. You should move it to the Trash."* That is a dead end: unlike the unnotarized-app warning, it offers no "Open Anyway" path. 
 **Solution:** Re-seal the bundle with an ad-hoc signature in `afterPack`:
 
 1. Sign every Mach-O under `Contents/Resources` (`.node`, `.dylib`). `codesign --deep` only reaches the standard nested-code locations, so native modules unpacked to `app.asar.unpacked` are otherwise sealed as plain resources and never signed.
@@ -1859,25 +1846,32 @@ publish:
 
 GitHub releases are the update source. The `electron-updater` library handles checking, downloading, and applying updates.
 
+### Pre-releases
+
+A version is `X.Y.Z` or `X.Y.Z-(alpha|beta|rc)-N`, such as `1.19.0-beta-1`
+(`isReleaseVersion()` in `scripts/desktop-release-assets.mjs`). One with a
+pre-release part is published as a GitHub pre-release and never as the latest
+release, so nobody is offered it: `followStableReleases()` makes every build ask
+for the latest release only. Somebody who installed a pre-release by hand is
+offered the next stable version, but not the next pre-release.
+
+`detectUpdateChannel: false` keeps the manifests called `latest*.yml`. The Debian
+package has the version `1.19.0~beta~1`, which dpkg sorts before `1.19.0`; the file
+name keeps the hyphens.
+
 ---
 
 ## Persisted Files (userData)
 
 ### userData Folder Location
 
-The runtime userData folder is named `Backspace Fork` on every platform:
-
 | Platform | Path |
 |---|---|
-| macOS | `~/Library/Application Support/Backspace Fork/` |
-| Linux | `~/.config/Backspace Fork/` |
-| Windows | `%APPDATA%\Backspace Fork\` |
+| macOS | `~/Library/Application Support/Veyvox/` |
+| Linux | `~/.config/Veyvox/` |
+| Windows | `%APPDATA%\Veyvox\` |
 
-The packaged `package.json` is named `@backspace/desktop`, which Electron would turn into a nested folder. `initializeUserData()` (`userDataMigration.ts`) calls `app.setName('Backspace Fork')` before any `app.getPath('userData')` consumer runs. The public product name (`productName: Veyvox`) does not affect it: the folder also holds the identity encrypted data depends on.
-
-### One-Time Migration
-
-Older builds wrote to `<appData>/@backspace/desktop/`. When that folder exists and `<appData>/Backspace Fork/` is missing or empty, `migrateUserData()` moves it there and removes the empty `@backspace/` parent. A populated `Backspace Fork` folder wins and nothing is merged. Across devices the profile is copied to a staging folder, promoted once complete, and the original is kept. A failure ends the start with `app.exit(1)` instead of opening an empty profile.
+`initializeUserData()` (`userDataMigration.ts`) sets the app's name, and with it this folder, before any `app.getPath('userData')` consumer runs. It also moves the profile of an earlier version here, see [The update from 1.18](#the-update-from-118).
 
 ### Files
 

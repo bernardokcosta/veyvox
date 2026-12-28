@@ -30,7 +30,7 @@ type RecoveryAction =
   | 'quit';
 
 /**
- * Whether a System Audio share on this OS build carries Backspace's own
+ * Whether a System Audio share on this OS build carries Veyvox's own
  * playback to viewers. See packages/desktop/src/systemAudioCapability.ts.
  */
 type OwnAudioInSystemAudio = 'excluded' | 'included' | 'unavailable' | 'unknown';
@@ -246,7 +246,6 @@ interface Window {
 }
 
 /** Source compatibility for fixtures and clients targeting older shells. */
-type BackspaceElectronAPI = VeyvoxElectronAPI;
 
 interface KeybindPortalStatus {
   state: 'idle' | 'pending' | 'ready' | 'unavailable';

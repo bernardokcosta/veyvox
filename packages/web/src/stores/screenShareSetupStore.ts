@@ -23,7 +23,3 @@ export const useScreenShareSetupStore = create<ScreenShareSetupState>((set) => (
 export function openScreenShareSetup(): void {
   useScreenShareSetupStore.getState().open();
 }
-
-export function closeScreenShareSetup(): void {
-  useScreenShareSetupStore.getState().close();
-}

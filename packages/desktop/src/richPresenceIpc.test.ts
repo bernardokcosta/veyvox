@@ -293,7 +293,7 @@ describe.skipIf(process.platform === 'win32')('RichPresenceIpcServer', () => {
     await client.connected();
     client.handshakeFramed();
     const ready = await client.nextReply();
-    expect(ready.payload).toMatchObject({ cmd: 'DISPATCH', evt: 'READY', data: { v: 1, cfg: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' }, config: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' }, user: { id: '123456789012345678', username: 'backspace', discriminator: '0', avatar: null, bot: false, flags: 0 } } });
+    expect(ready.payload).toMatchObject({ cmd: 'DISPATCH', evt: 'READY', data: { v: 1, cfg: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' }, config: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' }, user: { id: '123456789012345678', username: 'veyvox', discriminator: '0', avatar: null, bot: false, flags: 0 } } });
     client.destroy();
     live.close();
   });
@@ -312,7 +312,7 @@ describe.skipIf(process.platform === 'win32')('RichPresenceIpcServer', () => {
         v: 1,
         cfg: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' },
         config: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' },
-        user: { id: '123456789012345678', username: 'backspace', discriminator: '0', avatar: null, bot: false, flags: 0 },
+        user: { id: '123456789012345678', username: 'veyvox', discriminator: '0', avatar: null, bot: false, flags: 0 },
       },
     });
     client.destroy();

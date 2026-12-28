@@ -15,7 +15,7 @@
 
 using Microsoft::WRL::ComPtr;
 
-namespace backspace {
+namespace veyvox {
 namespace {
 class PhysicalCoordinates {
  public:

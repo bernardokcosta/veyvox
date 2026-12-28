@@ -5,11 +5,11 @@
 #include <string>
 
 namespace {
-using Clock = backspace::FramePacer::Clock;
+using Clock = veyvox::FramePacer::Clock;
 
 /** Frames kept from ten seconds of a source at `source_hz`, each up to `jitter_us` early or late. */
 int keptFrames(double source_hz, uint32_t frame_rate, int jitter_us) {
-  backspace::FramePacer pacer;
+  veyvox::FramePacer pacer;
   uint32_t random = 1;
   int kept = 0;
   for (int i = 0; i < static_cast<int>(source_hz * 10); ++i) {
@@ -36,7 +36,7 @@ void framePacerTests() {
   require(keptFrames(60, 144, 200) == 600, "A slower source lost frames");
 
   using std::chrono::milliseconds;
-  backspace::FramePacer pacer;
+  veyvox::FramePacer pacer;
   Clock::time_point now{std::chrono::seconds(1)};
   require(pacer.due(now, 50), "The first frame was held back");
   // The output pool was full: nothing was delivered, so the next frame may go.
@@ -55,28 +55,28 @@ void framePacerTests() {
 void captureSessionPolicyTests() {
   framePacerTests();
   auto require = [](bool valid, const char* message) { if (!valid) throw std::runtime_error(message); };
-  auto size = backspace::captureOutputSize(3840, 2160, {1920, 1080, 60});
+  auto size = veyvox::captureOutputSize(3840, 2160, {1920, 1080, 60});
   require(size.width == 1920 && size.height == 1080, "Requested capture dimensions differ");
-  size = backspace::captureOutputSize(156, 78, {90, 45, 60});
+  size = veyvox::captureOutputSize(156, 78, {90, 45, 60});
   require(size.width == 90 && size.height == 45, "Floating-point scaling lost a pixel at an exact aspect ratio");
-  size = backspace::captureOutputSize(1920, 1080, {640, 480, 60});
+  size = veyvox::captureOutputSize(1920, 1080, {640, 480, 60});
   require(size.width == 640 && size.height == 360, "Capture did not preserve source aspect ratio");
-  size = backspace::captureOutputSize(3439, 1440, {0, 0, 60});
+  size = veyvox::captureOutputSize(3439, 1440, {0, 0, 60});
   require(size.width == 3439 && size.height == 1440, "Source-native capture geometry changed");
-  for (const auto constraints : {backspace::CaptureConstraints{0, 720, 60}, {1920, 1080, 0}, {1920, 1080, 241}, {10000, 10000, 60}}) {
+  for (const auto constraints : {veyvox::CaptureConstraints{0, 720, 60}, {1920, 1080, 0}, {1920, 1080, 241}, {10000, 10000, 60}}) {
     bool rejected = false;
-    try { backspace::captureOutputSize(1920, 1080, constraints); }
+    try { veyvox::captureOutputSize(1920, 1080, constraints); }
     catch (const std::invalid_argument&) { rejected = true; }
     require(rejected, "Invalid native capture constraints accepted");
   }
   bool rejected = false;
-  try { backspace::captureOutputSize(0, 1080, {0, 0, 60}); }
+  try { veyvox::captureOutputSize(0, 1080, {0, 0, 60}); }
   catch (const std::invalid_argument&) { rejected = true; }
   require(rejected, "Empty capture frame accepted");
   rejected = false;
   try {
-    backspace::CaptureSession session({}, {0, 0, 60}, std::make_shared<backspace::CaptureFramePool>(),
-        [](const backspace::CapturedSdrFrame&) { return true; }, [](const std::string&) {});
+    veyvox::CaptureSession session({}, {0, 0, 60}, std::make_shared<veyvox::CaptureFramePool>(),
+        [](const veyvox::CapturedSdrFrame&) { return true; }, [](const std::string&) {});
   } catch (const std::invalid_argument&) { rejected = true; }
   require(rejected, "Missing native capture source accepted");
   std::cout << "Native capture session policy tests passed\n";

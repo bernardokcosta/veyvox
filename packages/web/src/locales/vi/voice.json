@@ -474,12 +474,8 @@
       "auto": "Chất lượng tự động",
       "recommended": "Bộ mã hóa đề xuất: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium chọn bộ mã; tăng tốc phần cứng tùy thiết bị và driver. Nếu người xem không nhận được H265, luồng chuyển sang H264 cho mọi người.",
-    "h265Unavailable": "H265 không khả dụng cho phát WebRTC trên thiết bị này.",
-    "h265LocalFallback": "Lựa chọn H265 của bạn giữ, nhưng thiết bị này không cung cấp nó cho WebRTC. Luồng này dùng H264.",
     "bitrate": "Bitrate",
     "custom": "Tùy chỉnh",
     "auto": "Tự động",
@@ -503,7 +499,6 @@
       "includedLinux": "Linux chia sẻ mọi âm, gồm chat voice: người xem nghe giọng chính họ. Cần PulseAudio, hay PipeWire với pipewire-pulse.",
       "unavailableMac": "Âm hệ thống cần macOS 13 trở lên."
     },
-    "systemAudioStartFailed": "Không thể bắt đầu luồng với âm hệ thống. Hãy tắt Chia sẻ âm hệ thống nếu nền tảng này không hỗ trợ.",
     "systemAudioAddFailed": "Không thể thêm âm hệ thống vào luồng.",
     "systemAudioAdding": "Đang thêm âm hệ thống…",
     "systemAudioLiveUnavailable": "Âm hệ thống chỉ thêm được khi luồng bắt đầu. Hãy khởi động lại luồng để gồm nó.",

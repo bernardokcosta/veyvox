@@ -54,7 +54,7 @@ describe('ProfileVoiceGame', () => {
     expect(screen.getByText('Playing Juno')).toBeInTheDocument();
     fireEvent.click(join()!);
     expect(onAction).toHaveBeenCalledOnce();
-    expect(connectFn).toHaveBeenCalledWith('voice-1');
+    expect(connectFn).toHaveBeenCalledWith('voice-1', false, { keepIntent: false, isSeated: false });
     expect(useVoiceStore.getState().currentVoiceChannelId).toBe('voice-1');
     expect(useGameStore.getState().requestedRoom).toEqual({ channelId: 'voice-1', gameId: 'juno', roomId: 'room-1' });
     expect(screen.getByTestId('path')).toHaveTextContent('/channels/space-1/voice-1');

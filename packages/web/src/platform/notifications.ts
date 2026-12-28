@@ -33,7 +33,7 @@ export function onNotificationClick(callback: (options: AlertOptions) => void): 
   };
 }
 
-/** The `kind` and `tag` a push for the same thing has (docs/systems/push.md, "Twice the same"). */
+/** The `kind` and `tag` a push for the same thing has (docs/systems/push.md, "Client rules"). */
 function workerIdentity({ kind, messageId, channelId, userId }: AlertOptions): { kind: string; tag: string } {
   if (kind === 'incoming_call') return { kind, tag: `call:${channelId}` };
   if (kind === 'friend_request') return { kind, tag: `friend:${userId}` };

@@ -277,7 +277,7 @@ function startBridge(set: SetState): () => void {
  * host is the ordering bug: a failure arriving after a ready state now wins,
  * instead of hiding behind it.
  */
-function startLegacyBridge(set: SetState, api: BackspaceElectronAPI): () => void {
+function startLegacyBridge(set: SetState, api: VeyvoxElectronAPI): () => void {
   let disposed = false;
   set({ legacyBridge: true });
 

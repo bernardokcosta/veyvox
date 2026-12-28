@@ -474,12 +474,8 @@
       "auto": "Automatisk kvalitet",
       "recommended": "Anbefalet codec: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium vælger koderen; hardwareacceleration afhænger af enhed og driver. Kan en seer ikke modtage H265, skifter strømmen til H264 for alle.",
-    "h265Unavailable": "H265 er ikke tilgængeligt for WebRTC-publicering på denne enhed.",
-    "h265LocalFallback": "Dit H265-val gemmes, men denne enhed tilbyder det ikke for WebRTC. Denne strøm bruger H264.",
     "bitrate": "Bitrate",
     "custom": "Brugerdefineret",
     "auto": "Auto",
@@ -503,7 +499,6 @@
       "includedLinux": "Linux deler al lyd, inklusive stemmechatten: seere hører deres egne stemmer. Kræver PulseAudio eller PipeWire med pipewire-pulse.",
       "unavailableMac": "Systemlyd kræver macOS 13 eller nyere."
     },
-    "systemAudioStartFailed": "Kunne ikke starte strømmen med systemlyd. Slå Del systemlyd fra, hvis denne platform ikke understøtter det.",
     "systemAudioAddFailed": "Kunne ikke tilføje systemlyd til strømmen.",
     "systemAudioAdding": "Tilføjer systemlyd…",
     "systemAudioLiveUnavailable": "Systemlyd kan kun tilføjes, når en strøm starter. Genstart strømmen for at tage den med.",

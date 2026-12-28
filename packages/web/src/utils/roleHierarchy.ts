@@ -17,7 +17,7 @@ import { useAuthStore } from '../stores/authStore';
 import { canReorderRoles, rolesInRankOrder } from './roleOrder';
 
 // Client gating for the role hierarchy and the held-bits rule
-// (docs/systems/permissions.md, "Role hierarchy" and "Held-bits rule"). The
+// (docs/systems/permissions.md, "Rank" and "Held permissions"). The
 // comparisons are the shared ones the server enforces; this module only finds
 // the facts to compare in the loaded space. These names are a stable surface
 // for every role and permission editor; keep them when adding one.

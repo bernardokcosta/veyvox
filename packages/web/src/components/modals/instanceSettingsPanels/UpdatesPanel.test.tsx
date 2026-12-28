@@ -108,7 +108,7 @@ describe('UpdatesPanel, an update exists', () => {
   it('offers manual steps for operators who do not have update.sh yet', async () => {
     render(<UpdatesPanel />);
     await userEvent.click(await screen.findByRole('button', { name: /I do not have update\.sh/ }));
-    expect(screen.getByText(/docker compose pull backspace/)).toBeInTheDocument();
+    expect(screen.getByText(/docker compose pull veyvox/)).toBeInTheDocument();
   });
 
   it('warns against --remove-orphans in the manual steps', async () => {
@@ -123,16 +123,16 @@ describe('UpdatesPanel, an update exists', () => {
     updateStatus.mockResolvedValue({ ...AVAILABLE, channel: 'source' });
     render(<UpdatesPanel />);
     await userEvent.click(await screen.findByRole('button', { name: /I do not have update\.sh/ }));
-    expect(screen.getByText(/up -d --build backspace/)).toBeInTheDocument();
-    expect(screen.queryByText(/compose pull backspace/)).not.toBeInTheDocument();
+    expect(screen.getByText(/up -d --build veyvox/)).toBeInTheDocument();
+    expect(screen.queryByText(/compose pull veyvox/)).not.toBeInTheDocument();
   });
 
   it('shows both command sets when the channel was never recorded', async () => {
     updateStatus.mockResolvedValue({ ...AVAILABLE, channel: 'unknown' });
     render(<UpdatesPanel />);
     await userEvent.click(await screen.findByRole('button', { name: /I do not have update\.sh/ }));
-    expect(screen.getByText(/compose pull backspace/)).toBeInTheDocument();
-    expect(screen.getByText(/up -d --build backspace/)).toBeInTheDocument();
+    expect(screen.getByText(/compose pull veyvox/)).toBeInTheDocument();
+    expect(screen.getByText(/up -d --build veyvox/)).toBeInTheDocument();
   });
 });
 
@@ -160,7 +160,7 @@ describe('UpdatesPanel, the lookup could not be made', () => {
     );
     render(<UpdatesPanel />);
     expect(await screen.findByText('Update checks are turned off')).toBeInTheDocument();
-    expect(screen.getByText('BACKSPACE_UPDATE_CHECK=true')).toBeInTheDocument();
+    expect(screen.getByText('VEYVOX_UPDATE_CHECK=true')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Check again' })).toBeDisabled();
     expect(screen.getByText('No lookups are made')).toBeInTheDocument();
   });

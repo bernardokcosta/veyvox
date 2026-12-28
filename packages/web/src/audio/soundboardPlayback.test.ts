@@ -19,7 +19,7 @@ vi.mock('./AudioManager', () => ({ AudioManager: { getInstance: () => ({
 const sound = { id: '1', spaceId: 'space', uploaderId: 'me', name: 'Clip', emoji: '🔊', filename: '1.wav', durationSeconds: 1, createdAt: 1 };
 beforeEach(() => {
   stopSoundboardPlayback(); vi.clearAllMocks();
-  useVoiceStore.setState({ currentVoiceChannelId: 'voice', isLiveKitConnected: true, isDeafened: false, spaceDeafenedUserIds: new Set(), outputVolume: 50 });
+  useVoiceStore.setState({ currentVoiceChannelId: 'voice', isCallConnected: true, isDeafened: false, spaceDeafenedUserIds: new Set(), outputVolume: 50 });
   useSpaceStore.setState({ channelToSpaceMap: new Map([['voice', 'space']]) });
   useAuthStore.setState({ user: { id: 'me' } as never });
   useSoundboardPreferences.setState({ volume: 70 });
@@ -43,7 +43,7 @@ describe('voice-scoped soundboard playback', () => {
     await receiveSoundboardPlay('other', 'space', sound);
     useVoiceStore.setState({ isDeafened: true });
     await receiveSoundboardPlay('voice', 'space', sound);
-    useVoiceStore.setState({ isDeafened: false, isLiveKitConnected: false });
+    useVoiceStore.setState({ isDeafened: false, isCallConnected: false });
     await receiveSoundboardPlay('voice', 'space', sound);
     expect(fetch).not.toHaveBeenCalled();
   });

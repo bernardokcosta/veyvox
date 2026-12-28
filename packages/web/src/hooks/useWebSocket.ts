@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { ServerEvent, ClientEvent, MessageWithUser } from '@veyvox/shared';
-import { ConnectionState as LiveKitConnectionState } from 'livekit-client';
+import type { ClientEvent, ServerEvent } from '@veyvox/shared/src/protocol';
+import { api } from '../api/client';
 import { getElectronAPI } from '../platform/platform';
-import { detectClientKind } from '../platform/clientKind';
 import { fetchCurrentActivities } from '../platform/activityBridge';
 import { receiveChannelPoke } from '../components/chat/channelPoke';
 import { receiveSoundboardPlay } from '../audio/soundboardPlayback';
@@ -30,198 +29,42 @@ import { useBookmarkStore } from '../stores/bookmarkStore';
 import { useJoinRequestStore } from '../stores/joinRequestStore';
 import { notePendingReady } from '../stores/pendingMessageRehydrate';
 import { usePendingMessageStore } from '../stores/pendingMessageStore';
+import { Connection } from '../realtime/connection';
 import { recordDiagnostic } from '../utils/diagnostics';
-import { broadcastVoiceStatus, broadcastDeafenViaLiveKit, joinVoiceChannel } from '../utils/voice';
+import { broadcastVoiceStatus, joinVoiceChannel } from '../utils/voice';
 import { turnCameraOnInDmCall } from '../utils/voiceActions';
 import { applySpaceVoiceState } from '../utils/voiceStateSync';
 import { applyIncomingDmMessage } from '../utils/dmMessageRouting';
+import { countNewMessage, forgetRecounts, recountAfterDelete, recountAfterEdit, recountMissed, recountSpace, recountUnread } from '../utils/unreadCounts';
 import { describeErrorCode } from '../i18n/errors';
-import i18n from '../i18n';
 import { invalidateHomeInstanceInfo } from './useHomeInstanceInfo';
-import { getActiveRoom } from './useLiveKit';
+import { receiveMedia, seatLost, sessionReplaced } from '../voice/callSession';
 
-interface Connection {
-  ws: WebSocket | null;
-  heartbeatWorker: Worker | null;
-  heartbeatUrl: string | null;
-  reconnectAttempts: number;
-  reconnectTimer: ReturnType<typeof setTimeout> | undefined;
-  token: string;
-  revision: number;
-  origin: string;
-  sentPings: number;
-  receivedPongs: number;
-  dmCancelPings: Map<string, number>;
-  voiceReclaimPing?: number;
-  /** Liveness: see `checkConnection`. */
-  connectingSince: number;
-  lastInboundAt: number;
-  lastTickAt: number;
-  silentTicks: number;
-  probeUnanswered: boolean;
-  probeTimer: ReturnType<typeof setTimeout> | undefined;
-}
-
-// A socket whose network is gone (Wi-Fi to mobile data, a laptop that slept)
-// stays OPEN for minutes, so silence is what tells. The heartbeat gets a pong
-// every 15 s; three ticks without any traffic mean the socket is dead.
-const SILENT_TICKS_LIMIT = 3;
-// Ticks a stalled page receives all at once are one tick: the traffic that
-// arrived meanwhile is queued behind them.
-const TICK_BURST_MS = 5_000;
-// After a network change, or when the page comes back with no recent traffic,
-// one ping settles it sooner.
-const PROBE_TIMEOUT_MS = 5_000;
-const RECENT_TRAFFIC_MS = 20_000;
+/** The single connection of the signed-in account. */
 let connection: Connection | null = null;
 
-/** A delayed socket callback belongs to exactly the session that opened it. */
-function ownsSession(conn: Connection): boolean {
-  const auth = useAuthStore.getState();
-  return connection === conn && auth.token === conn.token && auth.sessionRevision === conn.revision && window.location.origin === conn.origin;
-}
-function stopHeartbeat(conn: Connection): void {
-  conn.heartbeatWorker?.postMessage('stop'); conn.heartbeatWorker?.terminate(); conn.heartbeatWorker = null;
-  if (conn.heartbeatUrl !== null) URL.revokeObjectURL(conn.heartbeatUrl);
-  conn.heartbeatUrl = null;
-}
-function startHeartbeat(conn: Connection): void {
-  stopHeartbeat(conn);
-  conn.heartbeatUrl = URL.createObjectURL(new Blob([`
-    let timer = null;
-    self.onmessage = function(event) {
-      if (event.data === 'start') {
-        if (timer) clearInterval(timer);
-        timer = setInterval(function() { self.postMessage('tick'); }, 15000);
-      } else if (event.data === 'stop' && timer) { clearInterval(timer); timer = null; }
-    };
-  `], { type: 'application/javascript' }));
-  const worker = new Worker(conn.heartbeatUrl); conn.heartbeatWorker = worker;
-  worker.onmessage = () => {
-    if (!ownsSession(conn) || conn.heartbeatWorker !== worker || conn.ws?.readyState !== WebSocket.OPEN) return;
-    const now = Date.now();
-    if (now - conn.lastTickAt >= TICK_BURST_MS) conn.silentTicks++;
-    conn.lastTickAt = now;
-    if (conn.silentTicks >= SILENT_TICKS_LIMIT) { replaceSocket(conn); return; }
-    sendPing(conn, conn.ws);
-  };
-  worker.postMessage('start');
-}
-function sendPing(conn: Connection, ws: WebSocket): number {
-  ws.send(JSON.stringify({ type: 'ping' }));
-  return ++conn.sentPings;
+/** Direct calls that were ended here and whose end the server has not confirmed. */
+const dmCancels = new Map<string, symbol>();
+
+function publishDmCancels(): void {
+  useVoiceStore.setState({ pendingDmCancels: new Set(dmCancels.keys()) });
 }
 
-function receivePong(conn: Connection): void {
-  if (conn.receivedPongs >= conn.sentPings) return;
-  const acknowledged = ++conn.receivedPongs;
-  let changed = false;
-  for (const [channelId, ping] of conn.dmCancelPings) {
-    if (ping <= acknowledged) {
-      conn.dmCancelPings.delete(channelId);
-      changed = true;
+/**
+ * The server handles an end or a refusal and sends what follows from it before
+ * the next event. A retry in this conversation waits for that.
+ */
+function fenceDmCancel(on: Connection, dmChannelId: string): void {
+  const cancel = Symbol(dmChannelId);
+  dmCancels.set(dmChannelId, cancel);
+  publishDmCancels();
+  on.fence(() => {
+    // A later cancel of the same call waits for its own answer.
+    if (dmCancels.get(dmChannelId) === cancel) {
+      dmCancels.delete(dmChannelId);
+      publishDmCancels();
     }
-  }
-  if (changed) useVoiceStore.setState({ pendingDmCancels: new Set(conn.dmCancelPings.keys()) });
-  if (conn.voiceReclaimPing !== undefined && conn.voiceReclaimPing <= acknowledged) {
-    conn.voiceReclaimPing = undefined;
-  }
-}
-
-function clearPingSequence(conn: Connection): void {
-  conn.sentPings = 0;
-  conn.receivedPongs = 0;
-  if (conn.dmCancelPings.size === 0) return;
-  conn.dmCancelPings.clear();
-  useVoiceStore.setState({ pendingDmCancels: new Set() });
-}
-
-/** Forget what belonged to the socket: its heartbeat, its ping sequence and the fences waiting on it. */
-function releaseSocketState(conn: Connection): void {
-  stopHeartbeat(conn);
-  clearPingSequence(conn);
-  conn.voiceReclaimPing = undefined;
-  clearTimeout(conn.probeTimer); conn.probeTimer = undefined;
-}
-
-/**
- * Drop the socket and connect again now. Its `onclose` is not waited for: on a
- * dead network the closing handshake takes as long as the timeout this avoids.
- * The new socket's first `ready` reclaims voice and reloads what was missed.
- */
-function replaceSocket(conn: Connection): void {
-  const old = conn.ws;
-  if (old) recordDiagnostic({ event: 'ws-reconnect', subsystem: 'websocket', level: 'warning', state: 'unresponsive' });
-  conn.ws = null;
-  releaseSocketState(conn);
-  conn.reconnectAttempts = 0;
-  old?.close();
-  connect(conn);
-}
-
-/** One ping; no traffic at all by the timeout means the socket is dead. */
-function probe(conn: Connection, ws: WebSocket): void {
-  if (conn.probeTimer !== undefined) return;
-  const since = Date.now();
-  conn.probeUnanswered = true;
-  sendPing(conn, ws);
-  conn.probeTimer = setTimeout(() => {
-    conn.probeTimer = undefined;
-    if (!ownsSession(conn) || conn.ws !== ws || !conn.probeUnanswered) return;
-    // The page was suspended meanwhile and the answer may be queued: ask again.
-    if (Date.now() - since > PROBE_TIMEOUT_MS * 2) { probe(conn, ws); return; }
-    replaceSocket(conn);
-  }, PROBE_TIMEOUT_MS);
-}
-
-/**
- * The network changed, or the page came back to the screen: reconnect now
- * instead of at the end of the backoff, and find out whether an open socket
- * still answers.
- */
-function checkConnection(conn: Connection, networkChanged: boolean): void {
-  if (!ownsSession(conn)) return;
-  const ws = conn.ws;
-  if (ws?.readyState === WebSocket.OPEN) {
-    if (networkChanged || Date.now() - conn.lastInboundAt >= RECENT_TRAFFIC_MS) probe(conn, ws);
-    return;
-  }
-  const attemptIsFresh = Date.now() - conn.connectingSince < PROBE_TIMEOUT_MS;
-  if (ws?.readyState === WebSocket.CONNECTING && !networkChanged && attemptIsFresh) return;
-  replaceSocket(conn);
-}
-
-/** Watch for both. Returns the cleanup. */
-function watchConnection(conn: Connection): () => void {
-  const onOnline = () => checkConnection(conn, true);
-  const onVisible = () => { if (document.visibilityState === 'visible') checkConnection(conn, false); };
-  // Android moves from Wi-Fi to mobile data without going offline in between.
-  // `change` also fires for speed estimates, so only a new kind of network counts.
-  const network = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection;
-  let networkType = network?.type;
-  const onNetworkChange = () => {
-    if (network?.type === networkType) return;
-    networkType = network?.type;
-    if (networkType !== 'none') checkConnection(conn, true);
-  };
-  window.addEventListener('online', onOnline);
-  document.addEventListener('visibilitychange', onVisible);
-  network?.addEventListener('change', onNetworkChange);
-  return () => {
-    window.removeEventListener('online', onOnline);
-    document.removeEventListener('visibilitychange', onVisible);
-    network?.removeEventListener('change', onNetworkChange);
-  };
-}
-
-function disconnect(conn: Connection): void {
-  if (connection === conn) {
-    connection = null;
-    clearPingSequence(conn);
-  }
-  clearTimeout(conn.reconnectTimer); conn.reconnectTimer = undefined; stopHeartbeat(conn);
-  clearTimeout(conn.probeTimer); conn.probeTimer = undefined;
-  const ws = conn.ws; conn.ws = null; ws?.close();
+  });
 }
 
 /** Retire only this call's slots. A late DM event must not disconnect another room. */
@@ -242,7 +85,7 @@ export function acceptStopsRing(event: { dmChannelId: string; answeredByUserId: 
   return useVoiceStore.getState().incomingCall?.dmChannelId === event.dmChannelId && event.answeredByUserId === useAuthStore.getState().user?.id;
 }
 
-function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current: () => boolean): void {
+function handleEvent(event: ServerEvent, current: () => boolean): void {
   const spaces = useSpaceStore.getState(), chat = useChatStore.getState(), voice = useVoiceStore.getState();
   const auth = useAuthStore.getState(), social = useSocialStore.getState();
   switch (event.type) {
@@ -261,17 +104,15 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       notePendingReady(); void useNotificationSettingsStore.getState().load();
       if (spaces.currentSpaceId) void spaces.loadSpaceDetail(spaces.currentSpaceId);
 
-      // A replacement socket may have missed messages; a same-socket refresh did not.
-      if (!readyAlreadyDelivered) {
-        // Messages held for a detached window may have been deleted or edited too.
-        useChatStore.setState({ messages: new Map(), hasMore: new Map(), detachedChannels: new Map() });
-        if (chat.currentChannelId) void chat.loadMessages(chat.currentChannelId, true);
-        // A text channel's board reloads with its new metadata (`usePinsPreload`).
-        if (chat.currentChannelId && isDmChannel(chat.currentChannelId)) void chat.loadPins(chat.currentChannelId);
-        // Bookmarks pushed while no socket was open are gone from the store.
-        useBookmarkStore.getState().resync();
-      }
-      useUnreadCountStore.getState().hydrate(event.unreadCounts, event.unreadMentionCounts);
+      // A new session has not seen what happened before it: messages, also those held
+      // for a detached window, may be missing, edited or deleted.
+      useChatStore.setState({ messages: new Map(), hasMore: new Map(), detachedChannels: new Map() });
+      if (chat.currentChannelId) void chat.loadMessages(chat.currentChannelId, true);
+      // A text channel's board reloads with its new metadata (`usePinsPreload`).
+      if (chat.currentChannelId && isDmChannel(chat.currentChannelId)) void chat.loadPins(chat.currentChannelId);
+      useBookmarkStore.getState().resync();
+      forgetRecounts();
+      useUnreadCountStore.getState().hydrate(event.unreadCounts, event.unreadMentionCounts, useSpaceStore.getState().channelLastMessageIds);
       useSidebarDmStore.getState().hydrate(event.sidebarDms);
       if (event.readStates) chat.setReadStates(event.readStates, useSpaceStore.getState().channelLastMessageIds);
       const known = useSpaceStore.getState();
@@ -300,22 +141,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       }
       useVoiceStore.setState({ spaceMutedUserIds, spaceDeafenedUserIds, permissionMutedUserIds });
 
-      // LiveKit may survive a signaling reconnect. Reclaim the new socket only
-      // for a live space session, never a completed disconnect kept for Retry.
-      let reclaimedVoice = false;
-      if (voice.currentVoiceChannelId && !readyAlreadyDelivered) {
-        const room = getActiveRoom();
-        if (voice.voiceConnectionStatus === 'connecting' || voice.voiceConnectionStatus === 'reconnecting'
-            || (room && [LiveKitConnectionState.Connected, LiveKitConnectionState.Connecting, LiveKitConnectionState.Reconnecting, LiveKitConnectionState.SignalReconnecting].includes(room.state))) {
-          reclaimedVoice = wsSend({ type: 'voice_join', channelId: voice.currentVoiceChannelId });
-          broadcastVoiceStatus();
-        }
-      }
-      if (reclaimedVoice && connection && connection.ws?.readyState === WebSocket.OPEN) {
-        connection.voiceReclaimPing = sendPing(connection, connection.ws);
-      }
       useGameStore.getState().setSupported(event.supportsGames === true);
-      if (voice.activeDmCall) broadcastVoiceStatus();
       const calls = event.activeCalls ?? [];
       // A 1-on-1 left with one member still runs: its countdown survives a reload.
       const waiting = new Map<string, number>();
@@ -331,27 +157,30 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
         voice.setActiveDmCall(null); if (!voice.currentVoiceChannelId) void voice.disconnectFn?.();
       }
       if (voice.outgoingCall && !calls.some(call => call.dmChannelId === voice.outgoingCall?.dmChannelId)) voice.abandonOutgoingCall(voice.outgoingCall);
+      // After the calls: one that ended meanwhile is not asked for again.
+      sessionReplaced();
       void social.loadFriends(); void social.loadRequests();
       break;
     }
+    case 'resumed': catchUp(); break;
     case 'channel_poke':
       spaces.upsertUserView(event.message.user); chat.addRealtimeMessage(event.message.channelId, event.message); receiveChannelPoke(event.message); break;
     case 'interaction_ephemeral': spaces.upsertUserView(event.reply.user); useEphemeralReplyStore.getState().add(event.reply); break;
     case 'channel_unread_count': useUnreadCountStore.getState().updateCounts(event.counts, event.mentionCounts); break;
     case 'message_created':
       spaces.upsertUserView(event.message.user); if (event.message.replyTo?.user) spaces.upsertUserView(event.message.replyTo.user);
-      chat.addRealtimeMessage(event.message.channelId, event.message);
+      chat.addRealtimeMessage(event.message.channelId, event.message); countNewMessage(event.message.channelId, event.message);
       if (event.message.type !== 'system' && event.message.userId !== auth.user?.id && event.message.channelId !== chat.currentChannelId && !spaces.voiceChannelIds.has(event.message.channelId)) chat.markChannelUnread(event.message.channelId);
       break;
     case 'message_updated':
       spaces.upsertUserView(event.message.user); if (event.message.replyTo?.user) spaces.upsertUserView(event.message.replyTo.user);
-      chat.updateMessage(event.message); break;
-    case 'message_deleted': chat.removeMessage(event.messageId, event.channelId); break;
+      chat.updateMessage(event.message); recountAfterEdit(event.message.channelId, event.message); break;
+    case 'message_deleted': chat.removeMessage(event.messageId, event.channelId); recountAfterDelete(event.channelId, event.messageId); break;
     case 'message_pinned':
       // A DM this user closed: a pin does not reopen it.
       if (getChannelKind(event.channelId) === 'unknown') break;
       spaces.upsertUserView(event.systemMessage.user);
-      chat.addRealtimeMessage(event.channelId, event.systemMessage as unknown as MessageWithUser);
+      chat.addRealtimeMessage(event.channelId, event.systemMessage);
       chat.applyPinEvent({ id: `${event.channelId}:${event.messageId}`, channelId: event.channelId, messageId: event.messageId, pinnedById: event.pinnedById, createdAt: event.createdAt, message: null });
       void chat.loadPins(event.channelId); break;
     case 'pins_ack': chat.markPinsSeen(event.channelId, event.seenAt); break;
@@ -401,34 +230,37 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       if (event.userId === auth.user?.id) broadcastVoiceStatus(); break;
     case 'voice_space_deafened':
       voice.setSpaceDeafenedUser(event.spaceId, event.userId, event.deafened, event.botSeat ? event.channelId : undefined);
-      if (event.userId === auth.user?.id) { broadcastVoiceStatus(); broadcastDeafenViaLiveKit(); } break;
+      if (event.userId === auth.user?.id) broadcastVoiceStatus(); break;
     case 'voice_moved':
       if (event.userId === auth.user?.id && voice.currentVoiceChannelId === event.oldChannelId) {
-        joinVoiceChannel(event.newChannelId, voice.connectFn ?? undefined);
+        joinVoiceChannel(event.newChannelId, voice.connectFn ?? undefined, { isSeated: true });
       }
       break;
     case 'voice_disconnected':
-      if (event.userId === auth.user?.id && event.channelId === voice.currentVoiceChannelId) {
-        voice.handleForceDisconnect(); void getActiveRoom()?.disconnect();
-        if (event.reason === 'displaced') useUIStore.getState().addToast(i18n.t('voice:feedback.joinedOtherSession'), 'info');
-      }
+      if (event.userId === auth.user?.id) seatLost(event.channelId, event.reason === 'displaced');
       break;
+    case 'voice_media': receiveMedia(event); break;
     case 'member_joined':
       // The member list of a channel lists them only if they can see it.
       useChannelViewersStore.getState().invalidateSpace(event.spaceId);
       spaces.upsertUserView(event.member.user); spaces.addMember(event.spaceId, event.member);
       // Another manager may have accepted their request.
       useJoinRequestStore.getState().changed(event.spaceId); break;
-    case 'member_left': spaces.removeMember(event.spaceId, event.userId); break;
+    case 'member_left':
+      // They left with another client, were removed, or the space is gone.
+      if (event.userId === auth.user?.id) spaces.removeSpace(event.spaceId);
+      else spaces.removeMember(event.spaceId, event.userId);
+      break;
     case 'member_updated': if (event.spaceId === event.member.spaceId) applySpaceMemberUpdate(event.member); break;
     case 'member_banned': spaces.removeSpace(event.spaceId); break;
     case 'dm_message_created':
       spaces.upsertUserView(event.message.user); if (event.message.replyTo?.user) spaces.upsertUserView(event.message.replyTo.user);
+      countNewMessage(event.message.dmChannelId, event.message);
       void applyIncomingDmMessage(event.message, current); break;
     case 'dm_message_updated':
       spaces.upsertUserView(event.message.user); if (event.message.replyTo?.user) spaces.upsertUserView(event.message.replyTo.user);
-      chat.updateMessage(event.message as unknown as MessageWithUser); break;
-    case 'dm_message_deleted': chat.removeMessage(event.messageId, event.dmChannelId); break;
+      chat.updateMessage(event.message); break;
+    case 'dm_message_deleted': chat.removeMessage(event.messageId, event.dmChannelId); recountAfterDelete(event.dmChannelId, event.messageId); break;
     case 'embeds_resolved':
     case 'dm_embeds_resolved': {
       const channelId = event.type === 'embeds_resolved' ? event.channelId : event.dmChannelId;
@@ -482,7 +314,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       teardownDmCall(event.dmChannelId);
       break;
     }
-    case 'dm_channel_created': spaces.upsertDmChannel(event.dmChannel); break;
+    case 'dm_channel_created': spaces.upsertDmChannel(event.dmChannel); recountUnread([event.dmChannel.id]); break;
     case 'dm_channel_closed': spaces.removeDmChannel(event.dmChannelId); break;
     case 'dm_member_added': spaces.upsertUserView(event.user); spaces.addDmMember(event.dmChannelId, event.user); break;
     case 'dm_member_removed': spaces.removeDmMember(event.dmChannelId, event.userId); break;
@@ -493,7 +325,7 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       spaces.upsertChannel(event.channel, event.spaceId);
       useChannelViewersStore.getState().invalidateChannel(event.channel.id);
       // An admin changed the quality of the call this client is in: the live
-      // microphone follows it (useLiveKit).
+      // microphone follows it (useCall).
       if (event.channel.id === useVoiceStore.getState().currentVoiceChannelId) {
         useVoiceStore.setState({ channelVoiceBitrateKbps: event.channel.voiceBitrateKbps ?? null });
       }
@@ -518,7 +350,10 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       spaces.applyChannelLayout(event.spaceId, event.channels, event.categories);
       // A channel that moves to another category takes that category's overrides.
       useChannelViewersStore.getState().invalidateSpace(event.spaceId); break;
-    case 'notification_settings_updated': useNotificationSettingsStore.getState().apply(event.setting); break;
+    case 'notification_settings_updated':
+      useNotificationSettingsStore.getState().apply(event.setting);
+      if (event.setting.channelId === null) recountSpace(event.setting.spaceId);
+      break;
     case 'bookmark_added': useBookmarkStore.getState().applyAdded(event.bookmark); break;
     case 'bookmark_removed': useBookmarkStore.getState().applyRemoved(event.kind, event.channelId, event.messageId); break;
     case 'sidebar_dms_updated': useSidebarDmStore.getState().hydrate(event.dmChannelIds); break;
@@ -542,9 +377,25 @@ function handleEvent(event: ServerEvent, readyAlreadyDelivered: boolean, current
       }
       if (event.code) useUIStore.getState().addToast(describeErrorCode(event.code, event.message, event.details), 'warning'); break;
     case 'join_request_received': useJoinRequestStore.getState().changed(event.request.spaceId); break;
-    case 'join_request_declined':
-    case 'pong': break;
+    case 'join_request_declined': break;
   }
+}
+
+/**
+ * The session went on over a break: the events that were missed follow. What
+ * this client could not send or load meanwhile is made up for.
+ */
+function catchUp(): void {
+  const { currentChannelId, messages, loadMessages } = useChatStore.getState();
+  if (currentChannelId && !messages.has(currentChannelId)) void loadMessages(currentChannelId);
+  const { currentSpaceId, loadedSpaceIds, loadSpaceDetail } = useSpaceStore.getState();
+  if (currentSpaceId && !loadedSpaceIds.has(currentSpaceId)) void loadSpaceDetail(currentSpaceId);
+
+  recountMissed();
+  notePendingReady();
+  useActivityStore.getState().republish();
+  const voice = useVoiceStore.getState();
+  if (voice.currentVoiceChannelId || voice.activeDmCall) broadcastVoiceStatus();
 }
 
 /** Re-evaluate access without flushing messages or flashing a loading skeleton. */
@@ -553,75 +404,51 @@ async function refreshSpaceAccess(spaceId: string, current: () => boolean): Prom
   const known = [...spaces.channelToSpaceMap].filter(([, id]) => id === spaceId).map(([id]) => id);
   const visible = await spaces.loadSpaceDetail(spaceId, { quiet: true }); if (!visible || !current()) return;
   const listed = new Set(visible.map(channel => channel.id));
-  for (const id of known) if (!listed.has(id)) handleEvent({ type: 'channel_deleted', channelId: id, spaceId }, true, current);
+  recountUnread([...listed].filter(id => !known.includes(id)));
+  for (const id of known) if (!listed.has(id)) handleEvent({ type: 'channel_deleted', channelId: id, spaceId }, current);
 }
 
-function connect(conn: Connection): void {
-  if (!ownsSession(conn)) return;
-  if (conn.ws && (conn.ws.readyState === WebSocket.OPEN || conn.ws.readyState === WebSocket.CONNECTING)) return;
-  clearTimeout(conn.reconnectTimer); conn.reconnectTimer = undefined;
-  const url = new URL('/ws', conn.origin); url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-  const ws = new WebSocket(url.toString()); conn.ws = ws; conn.connectingSince = Date.now();
-  const current = () => ownsSession(conn) && conn.ws === ws;
-  let readyDelivered = false;
-  ws.onopen = () => {
-    if (!current()) { ws.close(); return; }
-    conn.reconnectAttempts = 0; ws.send(JSON.stringify({ type: 'auth', token: conn.token, client: detectClientKind() }));
-    conn.lastInboundAt = conn.lastTickAt = Date.now(); conn.silentTicks = 0; startHeartbeat(conn);
-  };
-  ws.onmessage = message => {
-    if (!current()) return;
-    conn.lastInboundAt = Date.now(); conn.silentTicks = 0; conn.probeUnanswered = false;
-    let event: ServerEvent;
-    try { event = JSON.parse(message.data as string) as ServerEvent; } catch { console.error('Failed to parse WebSocket message'); return; }
-    if (!event || typeof event !== 'object' || typeof event.type !== 'string') return;
-    if (event.type === 'pong') { receivePong(conn); return; }
-    const alreadyDelivered = readyDelivered; if (event.type === 'ready') readyDelivered = true;
-    try { handleEvent(event, alreadyDelivered, current); } catch (error) { console.error('Error handling WS event "%s":', event.type, error); }
-  };
-  ws.onclose = event => {
-    if (!current()) return;
-    recordDiagnostic({ event: 'ws-closed', subsystem: 'websocket', level: event.code === 1000 ? 'info' : 'warning', reason: event.code });
-    conn.ws = null; releaseSocketState(conn);
-    const delay = Math.min(1000 * 2 ** conn.reconnectAttempts, 30000); conn.reconnectAttempts++;
-    recordDiagnostic({ event: 'ws-reconnect', subsystem: 'websocket', level: 'warning', attempt: conn.reconnectAttempts });
-    conn.reconnectTimer = setTimeout(() => connect(conn), delay);
-  };
-  ws.onerror = () => { if (current()) ws.close(); };
-}
 /** Read signaling state without acquiring ownership of the connection. */
 export function getWsConnected(): boolean {
-  return connection !== null && ownsSession(connection) && connection.ws?.readyState === WebSocket.OPEN;
+  return connection?.isOpen ?? false;
 }
+
 /** False means not handed to an open socket: callers must not count it as sent. */
-export function wsSend(event: ClientEvent): boolean {
-  const conn = connection;
-  const ws = conn?.ws;
-  if (!conn || !ownsSession(conn) || ws?.readyState !== WebSocket.OPEN) return false;
-  if (event.type === 'ping') { sendPing(conn, ws); return true; }
-  ws.send(JSON.stringify(event));
-  // The server handles end/decline and broadcasts any terminal event before
-  // processing the next frame. Fence retries in this DM until that frame's pong.
-  if (event.type === 'dm_call_end' || event.type === 'dm_call_reject') {
-    conn.dmCancelPings.set(event.dmChannelId, sendPing(conn, ws));
-    useVoiceStore.setState({ pendingDmCancels: new Set(conn.dmCancelPings.keys()) });
-  }
+export function wsSend(event: Exclude<ClientEvent, { type: 'auth' | 'resume' | 'ping' }>): boolean {
+  if (!connection?.send(event)) return false;
+  if (event.type === 'dm_call_end' || event.type === 'dm_call_reject') fenceDmCancel(connection, event.dmChannelId);
   return true;
 }
+
 /** The top-level app owns the single current-server socket and its timers. */
 export function useWebSocket() {
   const token = useAuthStore(state => state.token), revision = useAuthStore(state => state.sessionRevision);
   const [isConnected, setIsConnected] = useState(false);
   useEffect(() => {
     if (!token) { setIsConnected(false); return; }
-    if (connection) disconnect(connection);
-    const conn: Connection = { ws: null, heartbeatWorker: null, heartbeatUrl: null, reconnectAttempts: 0, reconnectTimer: undefined,
-      token, revision, origin: window.location.origin, sentPings: 0, receivedPongs: 0, dmCancelPings: new Map(),
-      connectingSince: 0, lastInboundAt: 0, lastTickAt: 0, silentTicks: 0, probeUnanswered: false, probeTimer: undefined };
-    connection = conn; connect(conn);
-    const stopWatching = watchConnection(conn);
+    const { origin } = window.location;
+    const conn: Connection = new Connection({
+      origin,
+      token,
+      // A delayed callback belongs to exactly the sign-in that opened the connection.
+      isOwned: () => {
+        const auth = useAuthStore.getState();
+        return connection === conn && auth.token === token && auth.sessionRevision === revision && window.location.origin === origin;
+      },
+      onEvent: handleEvent,
+      // Whether the token is worth nothing any more, or the server only had trouble,
+      // is what a request finds out: its 401 signs out.
+      onRefused: () => { void api.users.me().catch(() => {}); },
+    });
+    connection?.stop();
+    connection = conn;
+    conn.start();
     const timer = setInterval(() => setIsConnected(getWsConnected()), 500);
-    return () => { clearInterval(timer); stopWatching(); disconnect(conn); };
+    return () => {
+      clearInterval(timer);
+      conn.stop();
+      if (connection === conn) connection = null;
+    };
   }, [token, revision]);
   return { send: wsSend, isConnected };
 }

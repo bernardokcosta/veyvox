@@ -57,7 +57,7 @@ function RolesContent({ spaceId, revision }: RolesPanelProps & { revision: numbe
   const space = useSpaceStore((s) => s.spaces.find((sp) => sp.id === spaceId));
   const members = useSpaceStore((s) => s.members);
   // A new role starts at the bottom (position 1), so creating one needs a top
-  // role above that (permissions.md, "Role hierarchy").
+  // role above that (permissions.md, "Rank").
   const canCreateRole = !space || viewerCanManageRoleAt(space, members, 1);
 
   const [editingRoleId, setEditingRoleId] = useState<string | null>(null);
@@ -172,7 +172,7 @@ function RoleEditView({ role, spaceId, isNew, onBack, onDeleted, onCopied }: Rol
   const members = useSpaceStore((s) => s.members);
   const isEveryone = role.id === spaceId;
   // Roles at or above the viewer's top role can be looked at, not changed
-  // (permissions.md, "Role hierarchy"); the server refuses the change anyway.
+  // (permissions.md, "Rank"); the server refuses the change anyway.
   const canEdit = !space || viewerCanManageRoleAt(space, members, role.position);
   // Held-bits rule (permissions.md): only bits the viewer holds can be
   // switched, and a copy can only carry bits they hold.
@@ -217,8 +217,8 @@ function RoleEditView({ role, spaceId, isNew, onBack, onDeleted, onCopied }: Rol
   const offersHoisted = !isEveryone && role.hoisted !== undefined;
   const [draftHoisted, setDraftHoisted] = useState(role.hoisted === true);
   // The permissions this edit started from, and the draft made from them.
-  // The save names the version of the base (permissions.md, "Concurrent
-  // edits"), so a change someone else saved meanwhile is refused rather than
+  // The save names the version of the base (permissions.md, "Two editors at once"),
+  // so a change someone else saved meanwhile is refused rather than
   // overwritten. While there is no local edit, the base follows the role, so
   // such a change shows here instead of reading as an edit of the viewer's.
   const storedPermissions = role.permissions ?? '0';

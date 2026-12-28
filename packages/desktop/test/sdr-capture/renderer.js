@@ -1,4 +1,7 @@
 /* global window, document, VideoFrame, MediaStream, MediaStreamTrackGenerator */
+// SDR_FRAME_MESSAGE in src/preload.ts.
+const SDR_FRAME_MESSAGE = 'backspace-sdr-frame';
+
 async function runProductionAdapterSmoke() {
   const adapter = await import('/utils/sdrScreenCapture.js');
   const capability = await adapter.getSdrCaptureCapability();
@@ -6,7 +9,7 @@ async function runProductionAdapterSmoke() {
   const canvas = document.getElementById('sample');
   const raw = canvas.captureStream(1); // Synthetic raw source; no microphone or other window.
   const sessionPacket = (event) => {
-    if (event.source === window && event.origin === window.location.origin && event.data?.type === 'backspace-sdr-frame') {
+    if (event.source === window && event.origin === window.location.origin && event.data?.type === SDR_FRAME_MESSAGE) {
       void window.sdrSmoke.sessionStarted(event.data.sessionId);
     }
   };
@@ -78,7 +81,7 @@ async function runProductionAdapterSmoke() {
     const readiness = Promise.resolve(ready);
     const onFrame = async (event) => {
       const ready = await readiness;
-      if (event.source !== window || event.origin !== window.location.origin || event.data?.type !== 'backspace-sdr-frame' || event.data.sessionId !== ready.sessionId) return;
+      if (event.source !== window || event.origin !== window.location.origin || event.data?.type !== SDR_FRAME_MESSAGE || event.data.sessionId !== ready.sessionId) return;
       const frame = event.data.frame;
       if (busy || finished) { frame?.close(); return; }
       busy = true;

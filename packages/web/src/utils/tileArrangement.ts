@@ -1,5 +1,5 @@
 import type { ChannelGameRoom } from '@veyvox/shared/src/games';
-import type { GridTile } from '../hooks/useLiveKit';
+import type { GridTile } from '../utils/gridTiles';
 
 /** Everything the call surface shows as a tile: people, screen shares and the channel's game rooms. */
 export type MosaicTile =
@@ -20,7 +20,7 @@ export const VOICE_LAYOUTS: readonly VoiceLayout[] = ['grid', 'stage', 'stage-si
 
 /**
  * Where the user put the tiles of the current call. Keys are `MosaicTile.key`,
- * mostly built on LiveKit identities, so they only mean something inside one room.
+ * mostly built on account ids, so they only mean something inside one call.
  */
 export interface TileArrangement {
   /** Empty until the user moves a tile: tiles then keep the room's own order. */

@@ -13,7 +13,7 @@ name: Security
 on:
   pull_request:
   push:
-    branches: [main, master]
+    branches: [master]
   schedule:
     - cron: '32 5 * * 1' # weekly Monday 05:32 UTC
 
@@ -29,10 +29,6 @@ jobs:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
       - name: Checkout (full history)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,10 +52,6 @@ jobs:
       contents: read
       security-events: write # upload SARIF to code scanning
     steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run OSV-Scanner
@@ -71,6 +63,7 @@ jobs:
           scan-args: |-
             --config=osv-scanner.toml
             --lockfile=./pnpm-lock.yaml
+            --lockfile=./Cargo.lock
             --format=sarif
             --output-file=osv-results.sarif
       - name: Upload OSV SARIF
@@ -87,10 +80,6 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Trivy config scan (Dockerfile + docker-compose)
@@ -103,8 +92,8 @@ jobs:
           trivyignores: .trivyignore
           format: sarif
           output: trivy-config.sarif
-          # In sarif mode Trivy exits 0 whatever it finds, so removing
-          # continue-on-error is not by itself enforcement. exit-code is.
+          # In sarif mode Trivy exits 0 whatever it finds, and exit-code
+          # makes a finding fail the job.
           # Scoped to HIGH/CRITICAL to match the tiered policy.
           severity: 'HIGH,CRITICAL'
           exit-code: '1'
@@ -122,10 +111,6 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Trivy license scan

@@ -30,7 +30,7 @@ export function relaxScriptSrcForDev(html: string): string {
  */
 export function devCspPreamble(): Plugin {
   return {
-    name: 'backspace:dev-csp-preamble',
+    name: 'veyvox:dev-csp-preamble',
     apply: 'serve',
     transformIndexHtml: {
       order: 'pre',

@@ -1,66 +1,45 @@
 #!/usr/bin/env bash
 # ============================================================
-# Veyvox — Production Installer
+# Veyvox — installer
 # ============================================================
-# Sets up Veyvox on a Linux server in one of three deployment modes,
-# auto-detecting which one fits your environment:
+# Sets up Veyvox on a Linux server in one of three ways, and finds out which one fits:
 #
-#   allinone  The bundled Caddy owns ports 80/443 and does automatic HTTPS
-#             for your domain. The simplest setup — pick this if 80/443 are free.
-#   proxy     You already run a reverse proxy (nginx, Traefik, Caddy, Nginx Proxy
-#             Manager, SWAG…). Veyvox is published on 127.0.0.1:APP_PORT and
-#             the installer prints ready-to-paste proxy config. No bundled Caddy.
-#   tunnel    You expose the box through a tunnel (Cloudflare Tunnel, Tailscale…).
-#             Same as proxy, plus tunnel-specific guidance. (Voice does not work
-#             over a tunnel — WebRTC/UDP can't traverse it.)
+#   allinone  The Caddy that comes with it has ports 80 and 443 and takes care of HTTPS.
+#             The simplest way, if those ports are free.
+#   proxy     You have a reverse proxy already (nginx, Traefik, Caddy, Nginx Proxy
+#             Manager, SWAG…). Veyvox listens on 127.0.0.1:APP_PORT, and this prints
+#             what to paste into the proxy.
+#   tunnel    A tunnel leads here (Cloudflare Tunnel, Tailscale…). Like proxy. Voice,
+#             video and real-time games do not go through a tunnel: they need an address
+#             that reaches this machine directly.
 #
 # Usage:
-#   ./install.sh                    Interactive setup (auto-detects the mode)
+#   ./install.sh                    Asks for what it needs to know.
 #
-#   Non-interactive — set any/all of these to skip the matching prompt:
+#   Or give the answers, any or all of them:
 #     DOMAIN=chat.example.com \
 #     DEPLOY_MODE=allinone|proxy|tunnel \
-#     APP_PORT=8080 \                 # proxy/tunnel only; auto-picked if unset
-#     ENABLE_VOICE=true \
-#     INSTANCE_NAME="My Chat" \
+#     APP_PORT=8080 \                 # proxy and tunnel only
+#     PUBLIC_HOST=192.0.2.1 \         # reaches this machine directly, if DOMAIN does not
 #     ./install.sh
 #
-#   BACKSPACE_BUILD=true ./install.sh  Force a local from-source build instead of
-#                                      pulling the prebuilt image (fork operators).
+#   VEYVOX_BUILD=true ./install.sh  Builds the image from this directory instead of
+#                                   pulling it, for changes of your own.
+#
+# An instance of Veyvox 1.x is brought here by ./update.sh.
 # ============================================================
 
 set -euo pipefail
-
-# ── Output helpers ──────────────────────────────────────────
-
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-CYAN='\033[0;36m'
-BOLD='\033[1m'
-NC='\033[0m'
-
-info()    { echo -e "${BLUE}[INFO]${NC} $*"; }
-success() { echo -e "${GREEN}  OK ${NC} $*"; }
-warn()    { echo -e "${YELLOW}[WARN]${NC} $*"; }
-error()   { echo -e "${RED}[ERR]${NC} $*" >&2; }
-
-step() {
-  echo ""
-  echo -e "${BOLD}${CYAN}─── $* ───${NC}"
-  echo ""
-}
-
-# Track whether we need sudo for docker commands
-DOCKER="docker"
-COMPOSE="docker compose"
+cd "$(dirname "$0")"
+# shellcheck source=scripts/ops/common.sh
+source scripts/ops/common.sh
+# shellcheck source=scripts/ops/from-1.x.sh
+source scripts/ops/from-1.x.sh
 
 # ── Phase 1: Prerequisites ─────────────────────────────────
 
 step "Checking prerequisites"
 
-# Must be Linux — host networking (LiveKit) is Linux-only
 if [[ "$(uname -s)" != "Linux" ]]; then
   error "Veyvox production deployment requires Linux."
   error "Detected: $(uname -s)"
@@ -93,31 +72,16 @@ if ! command -v docker &>/dev/null; then
   run_user="$(id -un)"
   sudo usermod -aG docker "$run_user"
   warn "Added $run_user to docker group. You may need to log out and back in."
-  # Use sudo for the rest of this session
-  DOCKER="sudo docker"
-  COMPOSE="sudo docker compose"
-else
-  # Check if current user can talk to Docker daemon
-  if ! docker info &>/dev/null 2>&1; then
-    if sudo docker info &>/dev/null 2>&1; then
-      DOCKER="sudo docker"
-      COMPOSE="sudo docker compose"
-    else
-      error "Cannot connect to Docker daemon."
-      error "Is Docker running? Try: sudo systemctl start docker"
-      exit 1
-    fi
-  fi
-  success "Docker $(docker --version 2>/dev/null | grep -oP '\d+\.\d+\.\d+' || echo 'installed')"
 fi
+connect_to_docker
+success "Docker and Docker Compose"
 
-# Check Docker Compose
-if ! $COMPOSE version &>/dev/null 2>&1; then
-  error "Docker Compose plugin is not installed."
-  error "Install: https://docs.docker.com/compose/install/linux/"
+# Starting a second server next to the old one would leave two databases.
+if is_from_1x; then
+  error "This is an instance of Veyvox 1.x. ./update.sh brings it to this version and keeps"
+  error "everything. Nothing was changed."
   exit 1
 fi
-success "Docker Compose $($COMPOSE version --short 2>/dev/null || echo 'installed')"
 
 # ── Port helpers ────────────────────────────────────────────
 # A host port can be held in two ways this installer must detect:
@@ -132,20 +96,20 @@ success "Docker Compose $($COMPOSE version --short 2>/dev/null || echo 'installe
 # Ports column; the ":" before the port and "->" after pin it to the HOST port,
 # so :80 doesn't match :8080 and never matches the container-side port.)
 docker_publishes_port() {
-  $DOCKER ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -qE ":${1}->"
+  "${DOCKER[@]}" ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -qE ":${1}->"
 }
 
 # Same, but ignore Veyvox's own container (used when re-running on a host that
 # already runs this instance — its published port must not count as a conflict).
 docker_publishes_port_other() {
-  $DOCKER ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
-    | grep -vE '^backspace ' | grep -qE ":${1}->"
+  "${DOCKER[@]}" ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
+    | grep -vE "^${CONTAINER} " | grep -qE ":${1}->"
 }
 
 # Is the port in use by anything (host socket OR any container)?
 port_in_use() {
   local port=$1
-  if ss -tln 2>/dev/null | grep -qE ":${port}[[:space:]]"; then
+  if ss -tuln 2>/dev/null | grep -qE ":${port}[[:space:]]"; then
     return 0
   fi
   docker_publishes_port "$port"
@@ -154,7 +118,7 @@ port_in_use() {
 # In use by something OTHER than our own Veyvox container?
 port_in_use_by_other() {
   local port=$1
-  if ss -tln 2>/dev/null | grep -qE ":${port}[[:space:]]"; then
+  if ss -tuln 2>/dev/null | grep -qE ":${port}[[:space:]]"; then
     return 0
   fi
   docker_publishes_port_other "$port"
@@ -163,7 +127,7 @@ port_in_use_by_other() {
 # Best-effort human description of what holds a port (for helpful warnings).
 port_holder() {
   local port=$1 holder=""
-  holder=$($DOCKER ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
+  holder=$("${DOCKER[@]}" ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
     | grep -E ":${port}->" | awk '{print $1}' | head -1 || true)
   if [[ -n "$holder" ]]; then
     echo "docker container '$holder'"
@@ -185,7 +149,7 @@ fi
 available_kb=$(df -k . 2>/dev/null | tail -1 | awk '{print $4}' || true)
 if [[ -n "$available_kb" ]] && (( available_kb < 3000000 )); then
   warn "Low disk space: $((available_kb / 1024))MB available (recommend 3GB+)"
-  warn "The prebuilt image (~1.6GB pulled) needs less than a from-source build."
+  warn "Building from source needs far more than pulling the image."
 else
   success "Disk space OK"
 fi
@@ -199,12 +163,11 @@ if [[ -f .env ]]; then
   info "Existing .env detected — secrets and settings will be preserved."
 fi
 
-# Helper: read existing .env value (|| true prevents set -e from killing
-# the script when grep finds no match and returns exit code 1)
-env_val() {
-  if [[ -f .env ]]; then
-    grep "^${1}=" .env 2>/dev/null | head -1 | cut -d= -f2- || true
-  fi
+# A setting: from the environment, else from .env as it was, else a default.
+setting() {
+  local name="$1" default="${2:-}" old
+  old="$(env_val "$name")"
+  printf '%s' "${!name:-${old:-$default}}"
 }
 
 # ── Deployment mode ─────────────────────────────────────────
@@ -214,7 +177,7 @@ env_val() {
 
 existing_mode=$(env_val DEPLOY_MODE)
 CADDY_RUNNING=false
-if $DOCKER ps --format '{{.Names}}' 2>/dev/null | grep -q '^caddy$'; then
+if "${DOCKER[@]}" ps --format '{{.Names}}' 2>/dev/null | grep -q '^caddy$'; then
   CADDY_RUNNING=true
 fi
 
@@ -321,7 +284,7 @@ fi
 
 # ── Domain ──────────────────────────────────────────────────
 # Required in every mode: it's the public hostname clients use and it drives the
-# native public URLs + LiveKit URL. In proxy/tunnel mode TLS is terminated at
+# public URLs. In proxy/tunnel mode TLS is terminated at
 # your edge, but the app still advertises https://DOMAIN.
 
 existing_domain=$(env_val DOMAIN)
@@ -431,38 +394,30 @@ if [[ "$DEPLOY_MODE" == "proxy" || "$DEPLOY_MODE" == "tunnel" ]]; then
   success "App will be published on 127.0.0.1:${APP_PORT_FINAL}"
 fi
 
-# ── Voice/Video ─────────────────────────────────────────────
-# Voice needs open UDP media ports and (in proxy mode) a /livekit route. Over a
-# tunnel, WebRTC/UDP cannot traverse the edge at all — so voice is force-disabled
-# in tunnel mode rather than silently configured and then failing at call time.
+# ── Voice, video and real-time games ────────────────────────
+# Clients connect to these ports directly, whatever stands in front of the web server.
+# Without an address that leads here everything else works.
 
-existing_profiles=$(env_val COMPOSE_PROFILES)
-if [[ "$DEPLOY_MODE" == "tunnel" ]]; then
-  if [[ "${ENABLE_VOICE:-}" == "true" ]]; then
-    warn "Voice cannot work over a tunnel (WebRTC/UDP can't traverse it) — disabling it."
+MEDIA_PORT="$(setting MEDIA_PORT 50000)"
+GAME_PORT="$(setting GAME_PORT 7777)"
+GAME_STUN_PORT="$(setting GAME_STUN_PORT 7778)"
+for port in "$MEDIA_PORT" "$GAME_PORT" "$GAME_STUN_PORT"; do
+  # Of this instance itself, if this is not the first time.
+  if [[ -z "$(container_state "$CONTAINER")" ]] && port_in_use "$port"; then
+    error "Port $port is in use by $(port_holder "$port")."
+    error "Free it, or choose others: MEDIA_PORT is for voice and video, GAME_PORT and"
+    error "GAME_STUN_PORT for games. For example: GAME_PORT=7780 ./install.sh"
+    exit 1
   fi
-  ENABLE_VOICE=false
-  info "Voice/video is disabled in tunnel mode (a known, unavoidable limitation)."
-elif [[ -n "${ENABLE_VOICE:-}" ]]; then
-  :
-elif [[ "$existing_profiles" == *"voice"* ]]; then
-  read -rp "Voice/video is currently enabled. Keep it? [Y/n] " yn || yn=""
-  ENABLE_VOICE=$([[ "${yn,,}" == "n" ]] && echo false || echo true)
-else
-  if [[ "$DEPLOY_MODE" == "proxy" ]]; then
-    info "Voice needs open UDP media ports AND a /livekit route in your proxy (snippet printed at the end)."
-  fi
-  read -rp "Enable voice/video? (requires open UDP ports) [Y/n] " yn || yn=""
-  ENABLE_VOICE=$([[ "${yn,,}" == "n" ]] && echo false || echo true)
-fi
-ENABLE_VOICE="${ENABLE_VOICE:-true}"
+done
 
-# ── Instance Name ───────────────────────────────────────────
-
-existing_name=$(env_val INSTANCE_NAME)
-if [[ -z "${INSTANCE_NAME:-}" ]]; then
-  read -rp "Instance name [${existing_name:-Backspace}]: " INSTANCE_NAME || INSTANCE_NAME=""
-  INSTANCE_NAME="${INSTANCE_NAME:-${existing_name:-Backspace}}"
+PUBLIC_HOST="${PUBLIC_HOST:-$(env_val MEDIA_PUBLIC_HOST)}"
+if [[ -z "$PUBLIC_HOST" && "$DEPLOY_MODE" != allinone ]]; then
+  echo ""
+  echo "  Voice, video and real-time games do not go through your $DEPLOY_MODE. They need an"
+  echo "  address that leads to this machine directly, such as 192.0.2.1 or a DNS name that no"
+  echo "  proxy answers for. Everybody in a call can see it."
+  read -rp "  Address [${DOMAIN_HOST}]: " PUBLIC_HOST || PUBLIC_HOST=""
 fi
 
 # ── Max upload size ─────────────────────────────────────────
@@ -470,15 +425,10 @@ fi
 # lets uploads fail at the edge instead of in-app. In tunnel mode we default the
 # cap below that (90MB) with headroom for multipart overhead. An explicit
 # MAX_UPLOAD_SIZE (env or existing .env) always wins.
-existing_max=$(env_val MAX_UPLOAD_SIZE)
-if [[ -n "${MAX_UPLOAD_SIZE:-}" ]]; then
-  :
-elif [[ -n "$existing_max" ]]; then
-  MAX_UPLOAD_SIZE="$existing_max"
-elif [[ "$DEPLOY_MODE" == "tunnel" ]]; then
-  MAX_UPLOAD_SIZE=94371840   # 90 MB — under Cloudflare's 100MB body cap
+if [[ "$DEPLOY_MODE" == "tunnel" ]]; then
+  MAX_UPLOAD_SIZE="$(setting MAX_UPLOAD_SIZE 94371840)"   # 90 MB — under Cloudflare's 100MB body cap
 else
-  MAX_UPLOAD_SIZE=104857600  # 100 MB
+  MAX_UPLOAD_SIZE="$(setting MAX_UPLOAD_SIZE 104857600)"  # 100 MB
 fi
 
 # ── Trusted proxy hops ──────────────────────────────────────
@@ -490,8 +440,7 @@ fi
 # of an appending reverse proxy. An explicit env value or an existing .env
 # value always wins; neither is second-guessed here, because only the operator
 # knows their topology.
-existing_hops=$(env_val TRUSTED_PROXY_HOPS)
-TRUSTED_PROXY_HOPS="${TRUSTED_PROXY_HOPS:-${existing_hops}}"
+TRUSTED_PROXY_HOPS="$(setting TRUSTED_PROXY_HOPS)"
 
 # ── Phase 3: Generate Secrets ───────────────────────────────
 
@@ -506,28 +455,37 @@ else
   info "Preserved existing JWT_SECRET"
 fi
 
-LIVEKIT_API_KEY=$(env_val LIVEKIT_API_KEY)
-LIVEKIT_API_SECRET=$(env_val LIVEKIT_API_SECRET)
-if [[ "$ENABLE_VOICE" == true ]]; then
-  if [[ -z "$LIVEKIT_API_KEY" ]]; then
-    LIVEKIT_API_KEY="API$(openssl rand -hex 8)"
-    info "Generated new LIVEKIT_API_KEY"
-  else
-    info "Preserved existing LIVEKIT_API_KEY"
-  fi
-  if [[ -z "$LIVEKIT_API_SECRET" ]]; then
-    LIVEKIT_API_SECRET=$(openssl rand -hex 24)
-    info "Generated new LIVEKIT_API_SECRET"
-  else
-    info "Preserved existing LIVEKIT_API_SECRET"
-  fi
-fi
-
 # ── Phase 4: Write Configuration Files ─────────────────────
 
 step "Writing configuration files"
 
 # ── .env ────────────────────────────────────────────────────
+
+# Every other setting somebody wrote into .env. This script does not know them all.
+other_settings() {
+  local written="$1" line name
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ ! "$line" =~ ^[A-Z_]+= ]]; then
+      continue
+    fi
+    name="${line%%=*}"
+    # These two belong to the mode, which may have changed.
+    if [[ "$name" != COMPOSE_FILE && "$name" != APP_PORT ]] && ! grep -q "^$name=" "$written"; then
+      printf '%s\n' "$line"
+    fi
+  done < .env
+}
+
+if [[ -f .env ]]; then
+  # From before the project was called Veyvox, on a machine whose containers are gone.
+  if grep -qE '^(BACKSPACE|LIVEKIT)_' .env; then
+    migrate_env
+  fi
+  cp -p .env .env.new
+else
+  # It holds the secret that signs everybody in.
+  (umask 077 && : > .env.new)
+fi
 
 {
   cat << EOF
@@ -584,143 +542,60 @@ EOF
   cat << EOF
 
 # Server
-PORT=3000
-HOST=0.0.0.0
+PORT=$(setting PORT 3000)
+HOST=$(env_val HOST | grep . || echo 0.0.0.0)
 
 # Authentication
 JWT_SECRET=${JWT_SECRET}
 
 # Registration
-REGISTRATION_OPEN=true
+REGISTRATION_OPEN=$(setting REGISTRATION_OPEN true)
 
 # Max upload size in bytes
 MAX_UPLOAD_SIZE=${MAX_UPLOAD_SIZE}
 EOF
 
-  if [[ "$ENABLE_VOICE" == true ]]; then
-    cat << EOF
+  cat << EOF
 
-# LiveKit Voice/Video
-LIVEKIT_URL=wss://${DOMAIN}/livekit
-LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
-LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
-
-# Activate the LiveKit service in Docker Compose
-COMPOSE_PROFILES=voice
+# Voice, video and screen share (UDP and TCP), and real-time games (UDP, both)
+MEDIA_PORT=${MEDIA_PORT}
+GAME_PORT=${GAME_PORT}
+GAME_STUN_PORT=${GAME_STUN_PORT}
 EOF
-  else
+
+  if [[ -n "$PUBLIC_HOST" ]]; then
     cat << EOF
 
-# LiveKit Voice/Video (disabled)
-# To enable: fill in credentials and add COMPOSE_PROFILES=voice
-# LIVEKIT_URL=wss://${DOMAIN}/livekit
-# LIVEKIT_API_KEY=
-# LIVEKIT_API_SECRET=
+# Where clients reach those two ports directly
+MEDIA_PUBLIC_HOST=${PUBLIC_HOST}
+GAME_PUBLIC_HOST=$(setting GAME_PUBLIC_HOST "$PUBLIC_HOST")
 EOF
   fi
-} > .env
+} > .env.new
+
+if [[ -f .env ]]; then
+  others="$(other_settings .env.new)"
+  if [[ -n "$others" ]]; then
+    printf '\n# Your other settings\n%s\n' "$others" >> .env.new
+  fi
+fi
+mv .env.new .env
 
 success ".env"
-
-# ── livekit.yaml ────────────────────────────────────────────
-
-# Always generate livekit.yaml so docker-compose config doesn't complain
-# about a missing bind mount if someone inspects the full compose file.
-if [[ "$ENABLE_VOICE" == true ]]; then
-  cat > livekit.yaml << EOF
-# LiveKit Server Configuration
-# Generated by install.sh on $(date -u +"%Y-%m-%dT%H:%M:%SZ")
-
-port: 7880
-
-rtc:
-  tcp_port: 7881
-  port_range_start: 50000
-  port_range_end: 60000
-  use_external_ip: true
-  ips:
-    excludes:
-      - 172.16.0.0/12
-
-turn:
-  enabled: true
-  domain: ${DOMAIN}
-  udp_port: 3478
-
-keys:
-  ${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}
-
-room:
-  auto_create: true
-  empty_timeout: 300
-  departure_timeout: 20
-
-logging:
-  level: info
-EOF
-  success "livekit.yaml"
-else
-  cat > livekit.yaml << EOF
-# LiveKit is disabled. Run install.sh and enable voice to configure.
-port: 7880
-keys: {}
-logging:
-  level: info
-EOF
-  info "livekit.yaml (placeholder — voice disabled)"
-fi
 
 # ── Data directory ──────────────────────────────────────────
 
 mkdir -p ./data/uploads
 success "data/"
 
-# ── Phase 5: Migrate legacy Docker volume (if present) ─────
-
-if $DOCKER volume inspect backspace-data &>/dev/null 2>&1; then
-  if [[ ! -f ./data/backspace.db ]]; then
-    step "Migrating data from legacy Docker volume"
-    info "Copying backspace-data volume contents to ./data ..."
-    $DOCKER run --rm \
-      -v backspace-data:/source:ro \
-      -v "$(pwd)/data:/target" \
-      alpine sh -c "cp -a /source/. /target/"
-    success "Data migrated from backspace-data volume to ./data"
-    info "The old volume is still intact. Remove it with: docker volume rm backspace-data"
-  fi
-fi
-
-# Also clean up legacy external network if it exists (no longer needed)
-if $DOCKER network inspect backspace-net &>/dev/null 2>&1; then
-  info "Legacy backspace-net network detected. It is no longer needed."
-  info "Remove after verifying: docker network rm backspace-net"
-fi
-
 # ── Phase 6: Build & Deploy ────────────────────────────────
 
-step "Deploying Backspace"
-
-# AGPL-3.0 § 13 source offer: bake the running build's git commit into the image
-# so GET /api/instance/info advertises the exact source version. Passed straight
-# to the build as --build-arg (survives the sudo/non-sudo $COMPOSE split, unlike
-# an exported env var). Empty when this isn't a git checkout (e.g. tarball
-# install) or git is unavailable → the server treats the commit as null. A pulled
-# prebuilt image already carries the commit baked at CI build time.
-BUILD_COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo '')"
-
-build_from_source() {
-  if [[ -n "$BUILD_COMMIT" ]]; then
-    info "Building Veyvox image from commit ${BUILD_COMMIT} (first build takes a few minutes)..."
-  else
-    info "Building Veyvox image (first build takes a few minutes)..."
-  fi
-  $COMPOSE build --build-arg BACKSPACE_COMMIT="$BUILD_COMMIT"
-}
+step "Starting Veyvox"
 
 # Default path: pull the prebuilt multi-arch image (fast, and it spares weak/ARM
-# hosts the ~1.6GB local build that OOMs small boxes). Fall back to a from-source
+# hosts a local build that needs about 4 GB of memory). Fall back to a from-source
 # build if the image can't be pulled (not published yet, private, or offline), or
-# if the operator forces a build (BACKSPACE_BUILD=true — e.g. running a fork).
+# if the operator forces a build (VEYVOX_BUILD=true — e.g. running a fork).
 # Records which path this install actually took, so ./update.sh knows whether to
 # pull an image or rebuild, and the admin Updates panel can say which it is.
 # Written *after* the decision resolves rather than alongside the rest of .env,
@@ -729,13 +604,13 @@ build_from_source() {
 record_install_channel() {
   local channel="$1"
   local tmp
-  if [[ -f .env ]] && grep -q '^BACKSPACE_INSTALL_CHANNEL=' .env; then
+  if [[ -f .env ]] && grep -q '^VEYVOX_INSTALL_CHANNEL=' .env; then
     # Rewritten through a temp file rather than with sed -i: GNU and BSD sed
     # disagree about -i, and this script is also read on macOS.
     tmp="$(mktemp)"
     while IFS= read -r line || [[ -n "$line" ]]; do
-      if [[ "$line" == BACKSPACE_INSTALL_CHANNEL=* ]]; then
-        printf '%s\n' "BACKSPACE_INSTALL_CHANNEL=${channel}"
+      if [[ "$line" == VEYVOX_INSTALL_CHANNEL=* ]]; then
+        printf '%s\n' "VEYVOX_INSTALL_CHANNEL=${channel}"
       else
         printf '%s\n' "$line"
       fi
@@ -746,73 +621,53 @@ record_install_channel() {
 
 # How this instance gets its image: prebuilt | source
 # Written by install.sh after the pull-or-build decision. ./update.sh reads it.
-BACKSPACE_INSTALL_CHANNEL=${channel}
+VEYVOX_INSTALL_CHANNEL=${channel}
 EOF
   fi
 }
 
-if [[ "${BACKSPACE_BUILD:-false}" == "true" ]]; then
-  info "BACKSPACE_BUILD=true — building from source (skipping the prebuilt image)."
-  build_from_source
+if [[ "${VEYVOX_BUILD:-${BACKSPACE_BUILD:-false}}" == "true" ]]; then
+  fetch_image source
   record_install_channel source
+elif fetch_image prebuilt; then
+  success "The image is here"
+  record_install_channel prebuilt
+elif "${DOCKER[@]}" image inspect "$(image_reference)" >/dev/null 2>&1; then
+  warn "It could not be pulled. Using the one that is on this machine already."
+  record_install_channel prebuilt
 else
-  image_ref="${BACKSPACE_IMAGE:-ghcr.io/bernardokcosta/backspace}:${BACKSPACE_IMAGE_TAG:-latest}"
-  info "Fetching prebuilt image ${image_ref} ..."
-  if $COMPOSE pull backspace; then
-    success "Pulled prebuilt image"
-    record_install_channel prebuilt
-  elif $DOCKER image inspect "$image_ref" >/dev/null 2>&1; then
-    # Pull failed (offline / registry hiccup / private) but a usable copy is
-    # already on this host (a prior run, an air-gapped `docker load`, or a
-    # previous from-source build tagged under this ref) — use it instead of
-    # forcing a needless multi-hundred-MB rebuild.
-    warn "Could not pull ${image_ref} — using the copy already present on this host."
-    record_install_channel prebuilt
-  else
-    warn "Prebuilt image unavailable (not published yet, private, or offline)."
-    warn "Falling back to a from-source build — slower, and heavy on low-RAM/ARM hosts."
-    build_from_source
-    record_install_channel source
-  fi
+  warn "It could not be pulled, so it is built here. That takes long, and too much memory for"
+  warn "a small machine."
+  fetch_image source
+  record_install_channel source
+fi
+
+# The first versions kept the data in a Docker volume.
+if "${DOCKER[@]}" volume inspect backspace-data >/dev/null 2>&1 &&
+   [[ ! -e data/backspace.db && ! -e data/veyvox.db ]]; then
+  info "Copying the Docker volume backspace-data to ./data ..."
+  "${DOCKER[@]}" run --rm --network none --entrypoint sh \
+    -v backspace-data:/source:ro -v "$PWD/data:/target" "$(image_reference)" \
+    -c 'cp -a /source/. /target/'
+  success "Copied. The volume is still there: docker volume rm backspace-data"
 fi
 
 info "Starting services..."
-$COMPOSE up -d
+if ! "${COMPOSE[@]}" up -d; then
+  explain_failure "$CONTAINER"
+  exit 1
+fi
 
-# Wait for health check
 info "Waiting for Veyvox to become healthy..."
 healthy=false
-for i in $(seq 1 60); do
-  status=$($DOCKER inspect backspace --format '{{.State.Health.Status}}' 2>/dev/null || echo "waiting")
-  if [[ "$status" == "healthy" ]]; then
-    healthy=true
-    break
-  fi
-  sleep 2
-done
-
-if [[ "$healthy" == true ]]; then
-  success "Backspace is healthy"
+if wait_until_healthy "$CONTAINER" 120; then
+  healthy=true
+  success "Veyvox is healthy"
 else
-  warn "Health check hasn't passed yet. Check logs: docker compose logs backspace"
+  warn "It is not healthy yet. See: docker compose logs $SERVICE"
 fi
 
-# ── Phase 7: Set instance name ──────────────────────────────
-
-if [[ "$healthy" == true && -n "$INSTANCE_NAME" && "$INSTANCE_NAME" != "Backspace" ]]; then
-  # Pass the name through the container environment (never string-interpolated
-  # into the JS source) so names with quotes/spaces/'$' are stored verbatim and
-  # can't break or inject into the node -e program.
-  $DOCKER exec -e BS_INSTANCE_NAME="$INSTANCE_NAME" -w /app/packages/server backspace node -e '
-    const Database = require("better-sqlite3");
-    const db = new Database("/app/data/backspace.db");
-    const changes = db.prepare("UPDATE instance_settings SET instance_name = ? WHERE id = 1").run(process.env.BS_INSTANCE_NAME).changes;
-    db.close();
-    if (changes === 0) { console.error("No rows updated"); process.exit(1); }
-  ' 2>/dev/null && success "Instance name set to: ${INSTANCE_NAME}" || warn "Could not set instance name (set it manually in admin settings)"
-fi
-
-# ── Phase 7.5: Post-deploy reachability check ──────────────
+# ── Phase 7: Post-deploy reachability check ──────────────
 # What's verifiable differs by mode:
 #   allinone      → prove https://DOMAIN works end-to-end (Caddy has a valid,
 #                   publicly-trusted certificate AND the app answers over it).
@@ -839,7 +694,7 @@ if [[ "$DEPLOY_MODE" == "allinone" ]]; then
       sleep 2
     done
     if [[ "$https_status" == "live" ]]; then
-      success "HTTPS is live — a valid TLS certificate is installed and Backspace is serving over it."
+      success "HTTPS is live — a valid TLS certificate is installed and Veyvox is serving over it."
     else
       warn "HTTPS is not live yet — Caddy hasn't obtained a publicly-trusted certificate."
     fi
@@ -856,9 +711,9 @@ else
       sleep 1
     done
     if [[ "$app_reachable" == "yes" ]]; then
-      success "Backspace is answering on http://127.0.0.1:${APP_PORT_FINAL} — point your $( [[ "$DEPLOY_MODE" == tunnel ]] && echo tunnel || echo 'reverse proxy') at it."
+      success "Veyvox is answering on http://127.0.0.1:${APP_PORT_FINAL} — point your $( [[ "$DEPLOY_MODE" == tunnel ]] && echo tunnel || echo 'reverse proxy') at it."
     else
-      warn "Could not reach http://127.0.0.1:${APP_PORT_FINAL}/api/health yet — check: docker compose logs backspace"
+      warn "Could not reach http://127.0.0.1:${APP_PORT_FINAL}/api/health yet — check: docker compose logs $SERVICE"
     fi
   fi
 fi
@@ -866,7 +721,7 @@ fi
 # ── Reverse-proxy / tunnel snippet generators ──────────────
 # Paste-ready configs with WebSocket upgrade, X-Forwarded-*, and a body-size cap
 # already correct. Printed for proxy/tunnel modes so the operator's edge routes
-# to 127.0.0.1:APP_PORT (and, if voice is on, /livekit → the host LiveKit).
+# to 127.0.0.1:APP_PORT.
 
 hr()   { echo -e "${CYAN}────────────────────────────────────────────────────────────${NC}"; }
 snip() { echo -e "${BOLD}$*${NC}"; }
@@ -896,21 +751,6 @@ server {
 
     client_max_body_size ${max_mb}m;   # match MAX_UPLOAD_SIZE (${MAX_UPLOAD_SIZE} bytes)
 EOF
-  if [[ "$ENABLE_VOICE" == true ]]; then
-    cat << EOF
-
-    # Voice signaling → host-networked LiveKit (strips the /livekit prefix):
-    location /livekit/ {
-        proxy_pass http://127.0.0.1:7880/;
-        proxy_http_version 1.1;
-        proxy_set_header Host              \$http_host;
-        proxy_set_header Upgrade           \$http_upgrade;
-        proxy_set_header Connection        \$connection_upgrade;
-        proxy_set_header X-Forwarded-For   \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-    }
-EOF
-  fi
   cat << EOF
 
     location / {
@@ -923,7 +763,7 @@ EOF
         proxy_set_header X-Forwarded-For   \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
         proxy_set_header X-Forwarded-Host  \$http_host;
-        # WebSocket upgrade (chat, live events, voice signaling):
+        # WebSocket upgrade (chat, live events):
         proxy_set_header Upgrade    \$http_upgrade;
         proxy_set_header Connection \$connection_upgrade;
         proxy_read_timeout 3600s;
@@ -939,22 +779,7 @@ print_caddy_snippet() {
   hr
   cat << EOF
 ${DOMAIN} {
-EOF
-  if [[ "$ENABLE_VOICE" == true ]]; then
-    cat << EOF
-    handle_path /livekit/* {
-        reverse_proxy 127.0.0.1:7880
-    }
-    handle {
-        reverse_proxy 127.0.0.1:${APP_PORT_FINAL}
-    }
-EOF
-  else
-    cat << EOF
     reverse_proxy 127.0.0.1:${APP_PORT_FINAL}
-EOF
-  fi
-  cat << EOF
     request_body {
         max_size ${max_mb}MB
     }
@@ -969,44 +794,18 @@ print_traefik_snippet() {
   cat << EOF
 http:
   routers:
-    backspace:
+    veyvox:
       rule: "Host(\`${DOMAIN_HOST}\`)"
       entryPoints: [websecure]
-      service: backspace
+      service: veyvox
       tls:
         certResolver: letsencrypt
-EOF
-  if [[ "$ENABLE_VOICE" == true ]]; then
-    cat << EOF
-    backspace-livekit:
-      rule: "Host(\`${DOMAIN_HOST}\`) && PathPrefix(\`/livekit\`)"
-      entryPoints: [websecure]
-      service: backspace-livekit
-      priority: 100
-      middlewares: [strip-livekit]
-      tls:
-        certResolver: letsencrypt
-  middlewares:
-    strip-livekit:
-      stripPrefix:
-        prefixes: ["/livekit"]
-EOF
-  fi
-  cat << EOF
   services:
-    backspace:
+    veyvox:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1:${APP_PORT_FINAL}"
 EOF
-  if [[ "$ENABLE_VOICE" == true ]]; then
-    cat << EOF
-    backspace-livekit:
-      loadBalancer:
-        servers:
-          - url: "http://127.0.0.1:7880"
-EOF
-  fi
   hr
 }
 
@@ -1029,12 +828,10 @@ EOF
 
 # ── Phase 8: Summary ───────────────────────────────────────
 
-step "Backspace is running"
+step "Veyvox is running"
 
 echo -e "  ${BOLD}URL:${NC}       https://${DOMAIN}"
-echo -e "  ${BOLD}Instance:${NC}  ${INSTANCE_NAME}"
 echo -e "  ${BOLD}Mode:${NC}      ${DEPLOY_MODE}"
-echo -e "  ${BOLD}Voice:${NC}     $(if [[ "$ENABLE_VOICE" == true ]]; then echo 'Enabled'; else echo 'Disabled'; fi)"
 
 if [[ "$DEPLOY_MODE" == "allinone" ]]; then
   case "$https_status" in
@@ -1055,25 +852,7 @@ if [[ "$DEPLOY_MODE" == "allinone" ]]; then
   fi
 
   echo ""
-  # Best-effort primary LAN IP (the address a router would port-forward to).
-  LAN_IP=$(ip route get 1.1.1.1 2>/dev/null | grep -oP 'src \K[0-9.]+' | head -1 || true)
-  echo -e "  ${BOLD}Ports to open${NC} — on this host's firewall (ufw / firewalld / cloud"
-  echo -e "  security group)${BOLD} and,${NC} if the host is behind a router, also"
-  echo -e "  port-forward them to this host${LAN_IP:+ (${LAN_IP})}:"
-  echo ""
-  echo "    80/TCP            HTTP  — cert challenge + HTTP→HTTPS redirect      (required)"
-  echo "    443/TCP           HTTPS — web app, API, WebSocket, LiveKit signal   (required)"
-  if [[ "$ENABLE_VOICE" == true ]]; then
-    echo "    3478/UDP          TURN  — WebRTC NAT traversal                       (voice)"
-    echo "    7881/TCP          WebRTC TCP fallback                              (voice)"
-    echo "    50000-60000/UDP   WebRTC media — voice / video / screen-share      (voice)"
-  fi
-  echo ""
   echo -e "  ${YELLOW}80 and 443 must be reachable from the internet before HTTPS can come up.${NC}"
-  if [[ "$ENABLE_VOICE" == true ]]; then
-    echo -e "  ${YELLOW}Voice/video won't connect until the voice ports above are reachable too.${NC}"
-  fi
-  echo -e "  LiveKit's own signaling port (7880) stays internal — do ${BOLD}not${NC} forward it."
 
 elif [[ "$DEPLOY_MODE" == "proxy" ]]; then
   echo ""
@@ -1091,15 +870,6 @@ elif [[ "$DEPLOY_MODE" == "proxy" ]]; then
   echo -e "  ${BOLD}Nginx Proxy Manager / other GUI proxies:${NC} see the field-by-field guide"
   echo -e "  in the README → 'Deployment modes' (forward to 127.0.0.1:${APP_PORT_FINAL}, enable"
   echo -e "  'Websockets Support', and set client_max_body_size ${max_mb}m in the Advanced tab)."
-  if [[ "$ENABLE_VOICE" == true ]]; then
-    echo ""
-    echo -e "  ${YELLOW}Voice is enabled — in addition to the /livekit route above, open these UDP/TCP${NC}"
-    echo -e "  ${YELLOW}media ports on the firewall and forward them to this host:${NC}"
-    echo "    3478/UDP          TURN  — WebRTC NAT traversal"
-    echo "    7881/TCP          WebRTC TCP fallback"
-    echo "    50000-60000/UDP   WebRTC media — voice / video / screen-share"
-    echo -e "  ${YELLOW}Media flows host→client directly, NOT through your reverse proxy.${NC}"
-  fi
 
 elif [[ "$DEPLOY_MODE" == "tunnel" ]]; then
   echo ""
@@ -1110,11 +880,30 @@ elif [[ "$DEPLOY_MODE" == "tunnel" ]]; then
   echo ""
   echo -e "  ${YELLOW}Upload cap:${NC} MAX_UPLOAD_SIZE is set to ${max_mb}MB to stay under Cloudflare's 100MB"
   echo -e "  request-body limit. Raising it above ~100MB will make large uploads fail at the edge."
-  echo ""
-  echo -e "  ${YELLOW}Voice/video is not available over a tunnel${NC} — WebRTC/UDP media can't traverse it."
-  echo -e "  If you need voice, run Veyvox behind a reverse proxy (proxy mode) with the"
-  echo -e "  media ports opened, or use All-in-One with ports 80/443."
 fi
+
+# Best-effort primary LAN IP (the address a router would port-forward to).
+LAN_IP=$(ip route get 1.1.1.1 2>/dev/null | grep -oP 'src \K[0-9.]+' | head -1 || true)
+echo ""
+echo -e "  ${BOLD}Ports to open${NC} in the firewall of your provider, and to forward on your router"
+echo "  to this machine${LAN_IP:+ (${LAN_IP})}:"
+echo ""
+if [[ "$DEPLOY_MODE" == "allinone" ]]; then
+  echo "    80/TCP       certificates, and the way to HTTPS"
+  echo "    443/TCP      everything in the browser"
+fi
+echo "    ${MEDIA_PORT}/UDP    voice, video and screen share"
+echo "    ${MEDIA_PORT}/TCP    the same, for networks without UDP"
+echo "    ${GAME_PORT}/UDP     real-time games"
+echo "    ${GAME_STUN_PORT}/UDP     optional: only for games that connect players directly"
+echo ""
+echo "  Docker opens them on this machine by itself, past ufw and firewalld."
+echo -e "  Clients reach all but 80 and 443 at ${BOLD}${PUBLIC_HOST:-$DOMAIN_HOST}${NC}. That has to lead to this"
+echo "  machine directly: they do not go through a tunnel, a reverse proxy or Cloudflare. If"
+echo "  it does not, set MEDIA_PUBLIC_HOST and GAME_PUBLIC_HOST in .env and run"
+echo "  'docker compose up -d'. Without them everything else works."
+echo ""
+echo "  The name of the instance is in its administration, under the settings of the instance."
 
 echo ""
 echo -e "  ${BOLD}Commands${NC} (run from this directory):"

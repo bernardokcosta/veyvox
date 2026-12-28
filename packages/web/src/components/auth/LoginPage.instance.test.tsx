@@ -43,7 +43,7 @@ describe('LoginPage current instance line', () => {
   });
 
   afterEach(() => {
-    delete window.backspace;
+    delete window.veyvox;
   });
 
   it('is absent in a browser', () => {
@@ -54,7 +54,7 @@ describe('LoginPage current instance line', () => {
   it('shows the host in the desktop app and opens the picker without clearing the saved URL', async () => {
     const recoveryAction = vi.fn();
     const clearInstanceUrl = vi.fn();
-    window.backspace = { recoveryAction, clearInstanceUrl } as unknown as BackspaceElectronAPI;
+    window.veyvox = { recoveryAction, clearInstanceUrl } as unknown as VeyvoxElectronAPI;
     const user = userEvent.setup();
 
     renderLogin();

@@ -17,6 +17,9 @@
  * install, because a worker that installs but never activates must not make
  * an older active worker look current.
  *
+ * The number in the name goes up when pages of before cannot work with this server any
+ * more. 2: calls go through mediasoup, so a page from 1.18 could not join one.
+ *
  * The marker name must not contain "-precache-": workbox's
  * cleanupOutdatedCaches deletes caches whose names do.
  *
@@ -28,7 +31,7 @@
  * skips waiting on its own, and removes the poisoned caches when it activates.
  */
 (function registerProtocolRollover(scope) {
-  const MARKER_CACHE = 'backspace-sw-protocol-prompt-v1';
+  const MARKER_CACHE = 'veyvox-sw-protocol-v2';
   const BUILT_ASSET = /\.(?:js|mjs|css)$/;
 
   // Names of caches holding a built asset whose stored response is HTML.

@@ -17,8 +17,7 @@ import { useUIStore } from '../../../stores/uiStore';
 import { api, HttpError } from '../../../api/client';
 import { PermissionBits, permissionsToString } from '../../../utils/permissions';
 
-// Reordering roles in Space Settings > Roles (permissions.md, "Role
-// hierarchy", "Setting the order"): what the list offers to whom, the
+// Reordering roles in Space Settings > Roles (permissions.md, "Rank"): what the list offers to whom, the
 // optimistic move and its rollback, and the instance the move goes to.
 
 const SPACE_ID = 'space-1';

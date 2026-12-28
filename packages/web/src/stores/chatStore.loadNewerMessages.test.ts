@@ -97,7 +97,7 @@ beforeEach(() => {
 describe('chatStore.loadNewerMessages', () => {
   it('asks the current API for the page after the greatest id and appends it', async () => {
     detachedWindow();
-    channelsMessagesAfter.mockResolvedValue({ messages: range(150, 199), forward: true });
+    channelsMessagesAfter.mockResolvedValue(range(150, 199));
 
     expect(await useChatStore.getState().loadNewerMessages(CHANNEL)).toBe('paged');
 
@@ -110,7 +110,7 @@ describe('chatStore.loadNewerMessages', () => {
     // A relayed message keeps its sender's createdAt but carries a later
     // local id, so it is not the last row.
     detachedWindow([msg('100'), msg('160', { createdAt: 101 }), msg('120')]);
-    channelsMessagesAfter.mockResolvedValue({ messages: [], forward: true });
+    channelsMessagesAfter.mockResolvedValue([]);
 
     await useChatStore.getState().loadNewerMessages(CHANNEL);
 
@@ -119,7 +119,7 @@ describe('chatStore.loadNewerMessages', () => {
 
   it('attaches the window when a page is shorter than the limit', async () => {
     detachedWindow();
-    channelsMessagesAfter.mockResolvedValue({ messages: range(150, 160), forward: true });
+    channelsMessagesAfter.mockResolvedValue(range(150, 160));
 
     expect(await useChatStore.getState().loadNewerMessages(CHANNEL)).toBe('attached');
 
@@ -129,7 +129,7 @@ describe('chatStore.loadNewerMessages', () => {
 
   it('attaches the window on an empty page: nothing is newer', async () => {
     detachedWindow();
-    channelsMessagesAfter.mockResolvedValue({ messages: [], forward: true });
+    channelsMessagesAfter.mockResolvedValue([]);
 
     expect(await useChatStore.getState().loadNewerMessages(CHANNEL)).toBe('attached');
     expect(isDetached()).toBe(false);
@@ -141,7 +141,7 @@ describe('chatStore.loadNewerMessages', () => {
     useChatStore.getState().addRealtimeMessage(CHANNEL, msg('155'));
     useChatStore.getState().addRealtimeMessage(CHANNEL, msg('170'));
     expect(cachedIds().at(-1)).toBe('149');
-    channelsMessagesAfter.mockResolvedValue({ messages: range(150, 160), forward: true });
+    channelsMessagesAfter.mockResolvedValue(range(150, 160));
 
     await useChatStore.getState().loadNewerMessages(CHANNEL);
 
@@ -151,29 +151,16 @@ describe('chatStore.loadNewerMessages', () => {
 
   it('drops a page whose window was replaced while it loaded', async () => {
     detachedWindow();
-    let resolve: (page: { messages: MessageWithUser[]; forward: boolean }) => void = () => {};
+    let resolve: (page: MessageWithUser[]) => void = () => {};
     channelsMessagesAfter.mockReturnValue(new Promise((r) => { resolve = r; }));
     const loading = useChatStore.getState().loadNewerMessages(CHANNEL);
 
     // Another jump replaced the window meanwhile.
     useChatStore.setState({ messages: new Map([[CHANNEL, range(10, 59)]]) });
-    resolve({ messages: range(150, 199), forward: true });
+    resolve(range(150, 199));
 
     expect(await loading).toBe('skipped');
     expect(cachedIds()).toEqual(range(10, 59).map((m) => m.id));
-  });
-
-  it('replaces the window with the newest page when the origin ignores the cursor', async () => {
-    detachedWindow();
-    useChatStore.getState().addRealtimeMessage(CHANNEL, msg('400'));
-    channelsMessagesAfter.mockResolvedValue({ messages: range(350, 399), forward: false });
-
-    expect(await useChatStore.getState().loadNewerMessages(CHANNEL)).toBe('present');
-
-    expect(cachedIds()).toEqual([...range(350, 399).map((m) => m.id), '400']);
-    expect(isDetached()).toBe(false);
-    expect(useChatStore.getState().hasMore.get(CHANNEL)).toBe(true);
-    expect(useChatStore.getState().presentReturns.get(CHANNEL)).toBe(1);
   });
 
   it('does nothing for an attached channel', async () => {

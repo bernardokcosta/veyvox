@@ -24,7 +24,7 @@ interface SoundboardButtonProps {
 export function SoundboardButton({ className = DEFAULT_CLASSNAME, onOpenChange }: SoundboardButtonProps) {
   const { t } = useTranslation('voice');
   const channelId = useVoiceStore(s => s.currentVoiceChannelId);
-  const connected = useVoiceStore(s => s.isLiveKitConnected);
+  const connected = useVoiceStore(s => s.isCallConnected);
   const spaceId = useSpaceStore(s => channelId ? s.channelToSpaceMap.get(channelId) : undefined);
   const fullOpen = useSoundboardStore(s => s.open);
   const [quickOpen, setQuickOpen] = useState(false);

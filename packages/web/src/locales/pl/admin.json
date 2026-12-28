@@ -198,7 +198,6 @@
       "referenced": "Powiązane",
       "orphanedFiles": "Osierocone pliki",
       "unlinkedUploads": "Odłączone przesłania",
-      "danglingRecords": "Wiszące rekordy",
       "staleUploads": "Nieaktualne przesłania"
     },
     "breakdown": {
@@ -403,12 +402,12 @@
       "manualIntro": "update.sh jest od 1.0.5. Na klonie gita <code>git pull</code> go dociągnie. W przeciwnym razie wykonaj kroki ręcznie, po migawce komendą <code>./backup.sh</code>.",
       "prebuiltInstall": "Instalacja z obrazu prebuilt:",
       "sourceInstall": "Instalacja ze źródeł:",
-      "manualWarning": "Nazwij usługę <code>backspace</code> jawnie i nie przekazuj <code>--remove-orphans</code>. Compose zasugeruje to, gdy uruchamiasz inne kontenery w tym projekcie, a usunęłoby je."
+      "manualWarning": "Nazwij usługę <code>veyvox</code> jawnie i nie przekazuj <code>--remove-orphans</code>. Compose zasugeruje to, gdy uruchamiasz inne kontenery w tym projekcie, a usunęłoby je."
     },
     "upToDate": "Masz najnowsze wydanie.",
     "disabled": {
       "title": "Sprawdzanie aktualizacji jest wyłączone",
-      "description": "Ta instancja nie będzie kontaktować się z GitHub. Ustaw <code>BACKSPACE_UPDATE_CHECK=true</code> w <code>.env</code>, aby zezwolić na sprawdzanie, albo sprawdzaj stronę wydań sam."
+      "description": "Ta instancja nie będzie kontaktować się z GitHub. Ustaw <code>VEYVOX_UPDATE_CHECK=true</code> w <code>.env</code>, aby zezwolić na sprawdzanie, albo sprawdzaj stronę wydań sam."
     },
     "rateLimited": {
       "title": "GitHub ograniczył liczbę zapytań",
@@ -517,11 +516,17 @@
       "profilesRead": "Odczyt nazw i awatarów członków",
       "rankingRead": "Odczyt rankingu",
       "rankingWrite": "Zapisywanie wyników i przyznawanie XP",
-      "realtimeData": "Wymieniać dane bezpośrednio z innymi graczami w rozmowie"
+      "realtimeData": "Wymieniać dane z innymi graczami w czasie rzeczywistym"
     },
     "pending": {
       "message": "Wersja {{version}} prosi o większy dostęp:",
       "approve": "Zatwierdź i zaktualizuj"
+    },
+    "direct": {
+      "label": "Łącz graczy bezpośrednio",
+      "hint": "Gracze widzą wtedy nawzajem swoje adresy IP. Gdy to jest wyłączone, wszystko przechodzi przez ten serwer.",
+      "undecided": "Gra o to prosi. Pozostaje wyłączone, dopóki tego nie włączysz.",
+      "aria": "Łącz bezpośrednio graczy {{name}}"
     }
   }
 }

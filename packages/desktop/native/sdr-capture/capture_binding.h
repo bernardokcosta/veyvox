@@ -5,7 +5,7 @@
 
 #include <memory>
 
-namespace backspace {
+namespace veyvox {
 /** Node-API worker delivery; all source values are supplied by trusted main. */
 class NativeCaptureBinding {
  public:

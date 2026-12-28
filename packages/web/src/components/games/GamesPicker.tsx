@@ -24,7 +24,7 @@ export function GamesPicker() {
   const userId = useAuthStore((s) => s.user?.id);
   const voiceChannelId = useVoiceStore((s) => s.currentVoiceChannelId);
   const voiceConnected = useVoiceStore(
-    (s) => s.isLiveKitConnected && s.voiceConnectionStatus === 'connected',
+    (s) => s.isCallConnected && s.voiceConnectionStatus === 'connected',
   );
   const channel = useSpaceStore((s) =>
     target ? s.spaceChannelIndex.get(target.channelId) : undefined,
@@ -62,7 +62,7 @@ export function GamesPicker() {
       ui.modalData !== modalData ||
       game.target !== expected ||
       !game.connected ||
-      !voice.isLiveKitConnected ||
+      !voice.isCallConnected ||
       voice.voiceConnectionStatus !== 'connected' ||
       voice.currentVoiceChannelId !== expected.channelId ||
       useAuthStore.getState().user?.id !== expected.userId ||

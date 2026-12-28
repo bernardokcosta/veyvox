@@ -1,148 +1,123 @@
 # Incoming webhooks
 
-A webhook is a private URL that posts messages in one text channel. Whoever has
-the URL can post there and do nothing else: read nothing, edit nothing, reach no
-other channel. The URL takes the JSON of Discord's webhooks and, under `/slack`,
-that of Slack's, so a tool that already supports either works unchanged.
+A webhook is a secret URL that lets another program post into one text channel. It has no account
+and reads nothing. Use a [bot](bots.md) to read, answer, react or join voice.
 
-Use a webhook when something only needs to announce (CI, monitoring, a form).
-Use a [bot](bots.md) when it has to read, answer, react or join voice: a bot is
-an account and a member of the space, a webhook is neither.
+## Rules
 
-Source files:
-- `packages/server/src/routes/webhooks.ts` -- management and execute routes
-- `packages/server/src/utils/webhooks.ts` -- token, issuer check, avatar files
-- `packages/server/src/utils/webhookPayload.ts` -- the two payloads (pure)
-- `packages/server/src/utils/messageAuthors.ts` -- the author a message shows
-- `packages/shared/src/webhookCards.ts` -- the preview text of a card
-- `packages/web/src/components/modals/ChannelWebhooks.tsx` -- Channel settings > Webhooks
-- `packages/web/src/components/chat/embeds/WebhookEmbed.tsx`, `ui/WebhookBadge.tsx`
+- The URL is the whole credential. Anyone who has it can post. It is shown only when the webhook is
+  created or rotated; the server stores a hash.
+- A webhook posts on behalf of its **issuer**, whoever created or last rotated it. Delivery works
+  only while the issuer exists and has VIEW_CHANNEL, MANAGE_WEBHOOKS and SEND_MESSAGES there.
+  Otherwise posts are refused (`forbidden`) and the list shows `active: false`. Rotating takes the
+  webhook over.
+- Nobody can edit a webhook's message. MANAGE_MESSAGES deletes it; pins, reactions and search work.
+  Messages keep the name and avatar they were sent with after a rename or removal of the webhook.
+- A webhook cannot alert everyone.
 
----
+## Managing
 
-## Model
+All routes need VIEW_CHANNEL and MANAGE_WEBHOOKS (`missing_permission`, `details.permission`);
+create and rotate also SEND_MESSAGES. Only text channels (`channel_not_found`).
 
-- **No account.** A webhook has no `users` row, not even a shared placeholder, so
-  it cannot appear in a member list, user search, DM, count or the admin panel.
-  `messages.user_id` is null for its messages and a `webhook_messages` row holds
-  what they showed when sent: name, avatar, the webhook's own name, the role
-  mentions that alert, the cards. Renaming or deleting a webhook leaves history
-  as it was.
-- **On the wire** the message is a normal `MessageWithUser` whose `userId` is
-  `webhook:<id>` (`webhookAuthorId`) and whose `user` is built from that row,
-  plus `webhookId` and `webhookName`. No user route accepts the id. The client
-  keeps these authors out of the `userViews` cache, because each message may have
-  its own name and avatar.
-- **Token.** `bsw_` and 32 random bytes in base64url. The server stores its
-  SHA-256, compares in constant time and shows it once, on creation and on reset
-  (`Cache-Control: no-store`). It cannot be read back; resetting replaces it and
-  the old URL stops at once. It does not depend on `JWT_SECRET`.
-- **Issuer.** `webhooks.issuer_id` is who created or last reset the URL. Every
-  delivery needs that person to still hold VIEW_CHANNEL, MANAGE_WEBHOOKS and
-  SEND_MESSAGES in the channel; otherwise it answers `403 forbidden` and the
-  webhook lists as `active: false`. A manager who resets the URL takes it over.
-  A member who leaves therefore does not keep a way in.
-- **Limit.** `MAX_WEBHOOKS_PER_CHANNEL` (15), `409 webhook_limit_reached`.
-- **Avatar.** The configured one is an upload of the manager who sets it, claimed
-  as a bot's avatar is (`resolveAvatarUpload`). The file stays while the webhook
-  or any message still shows it.
-- Deleting the channel or the space deletes its webhooks, their messages and the
-  avatar files nothing else uses.
+| Route | Body and answer |
+|-------|-----------------|
+| `GET /api/channels/:id/webhooks` | `{webhooks: [{id, channelId, name, avatar, createdAt, active}]}`, oldest first |
+| `POST /api/channels/:id/webhooks` | `{name, avatar?}` -> 201 `{webhook, token}` |
+| `PATCH /api/channels/:id/webhooks/:webhookId` | `{name?, avatar?}` -> webhook; `avatar: null` clears |
+| `POST /api/channels/:id/webhooks/:webhookId/rotate` | `{webhook, token}`; the old token stops working |
+| `DELETE /api/channels/:id/webhooks/:webhookId` | `{success}` |
 
-## Management
-
-JWT required; text channels only (`404 channel_not_found`). Permissions are read
-at channel scope and the refusal names the missing one, VIEW_CHANNEL first.
-
-| Route | Needs besides VIEW_CHANNEL and MANAGE_WEBHOOKS |
-|---|---|
-| `GET /api/channels/:channelId/webhooks` → `{ webhooks }` | |
-| `POST /api/channels/:channelId/webhooks` `{ name, avatar? }` → 201 `{ webhook, token }` | SEND_MESSAGES |
-| `PATCH /api/channels/:channelId/webhooks/:id` `{ name?, avatar? }` → webhook | |
-| `POST /api/channels/:channelId/webhooks/:id/rotate` → `{ webhook, token }` | SEND_MESSAGES |
-| `DELETE /api/channels/:channelId/webhooks/:id` → `{ success }` | |
-
-A webhook of another channel is `404 not_found`. A name is one visible line of up
-to 80 characters. Changes are 30 per minute per account, for each route.
+- Name: one visible line, up to 80 (`invalid_body`). Avatar: file name of your own upload
+  (`avatar_url_invalid`).
+- 15 per channel (`webhook_limit_reached`, `details.max`). Another channel's webhook is
+  `not_found`.
+- Create, change, rotate and delete share a limit per account: 60 at once, then 1 per second.
 
 ## Posting
 
+| URL | Body | Success |
+|-----|------|---------|
+| `POST /api/webhooks/:id/:token` | Discord | 204; with `?wait=true`, 200 and a Discord-style message |
+| `POST /api/webhooks/:id/:token/slack` | Slack | 200 `ok` |
+
+`Content-Type` must be `application/json`; the Slack URL also takes
+`application/x-www-form-urlencoded` with a `payload` field. No sign-in is read.
+
+| Refusal | When |
+|---------|------|
+| `not_found` 404 | unknown id or wrong token |
+| `forbidden` 403 | the issuer may no longer post |
+| `invalid_body` 415 / 413 / 400 | wrong content type / over 128 KiB / not the shape below |
+| `message_empty` | nothing to show |
+| `content_too_long` | text over 4000 |
+| `rate_limited` 429, `Retry-After` | per webhook 10 at once then 1 per 2 s; per address 120 per minute on both URLs together |
+
+### Native and Discord body
+
+Unknown fields are ignored; null and empty count as absent.
+
+| Field | Rule |
+|-------|------|
+| `content` | text, up to 4000 |
+| `username` | name for this message, up to 80; blank means the webhook's |
+| `avatar_url` | http or https without credentials, up to 2048 |
+| `embeds` | up to 10 cards |
+| `allowed_mentions` | `{parse: [users, roles, everyone], users: [..100], roles: [..100]}` |
+
+A card: `title` (256), `description` (4096), `url`, `color` (integer 0 to 0xFFFFFF),
+`author.name` (256), `footer.text` (2048), `image.url`, `thumbnail.url`, `fields` (25 of
+`{name (256), value (1024), inline?}`, name and value required). The text of all cards together is
+at most 6000. A card with nothing to show (only a url or colour) is `invalid_body`.
+
+No files, components, or editing and deleting through the URL. The server never fetches a card's
+image addresses; the reader's browser loads them, without a referrer. Links in `content` get
+ordinary link previews ([embeds.md](embeds.md)).
+
+```sh
+curl -H 'Content-Type: application/json' \
+  -d '{"content":"Build passed","embeds":[{"title":"main","color":5763719}]}' \
+  https://chat.example.com/api/webhooks/ID/TOKEN
 ```
-POST /api/webhooks/:id/:token          Discord body → 204, or the message with ?wait=true
-POST /api/webhooks/:id/:token/slack    Slack body   → 200 "ok"
-```
 
-The token is the whole authority: the routes read no session, so a page that
-makes a browser post here gains nothing from who is signed in.
+### Slack body
 
-| Answer | When |
-|---|---|
-| `404 not_found` | unknown id or wrong token, not told apart |
-| `403 forbidden` | the issuer could no longer post there |
-| `400 invalid_body`, `content_too_long`, `message_empty` | the payload |
-| `413`, `415` | over 128 KiB; not JSON (or, for `/slack`, a form) |
-| `429 rate_limited` | see below |
+- `text`, or `blocks` which win over it (the text of blocks, fields and elements, one per line).
+- `username`, `icon_url`.
+- `attachments` become cards: `title`, `title_link`, `pretext` and `text` (description), `fields`
+  `{title, value, short}`, `color` (`good`, `warning`, `danger` or 6 hex digits), `author_name`,
+  `footer`, `image_url`, `thumb_url`. `fallback` is used only if nothing else shows.
+- Slack markup is converted: `*bold*`, `~strike~`, `<url|label>` links, `&lt;` `&gt;` `&amp;`.
+  `<!here>`, `<!channel>`, `<!everyone>` become plain text. Code is left alone.
 
-**Rate limits.** Per webhook, from any address: a burst of 10 messages, then one
-every two seconds, counted only once the token is right. Per address, on each of
-the two routes: 120 requests per minute, right or wrong. The general limits of
-[api.md](api.md) apply before both.
+## Mentions
 
-### Payloads
+- `<@userId>` alerts that member.
+- A role alerts only if anyone may mention it in the space.
+- `@everyone` and `@here` are text and never alert.
+- `allowed_mentions` narrows this; a mention it excludes is broken apart so it does nothing.
 
-`parseWebhookPayload` copies known fields one by one and ignores the rest. Empty
-and null fields count as absent, since integrations send both.
+## What readers and clients get
 
-- `content` up to the length of any message, `username`, `avatar_url`, `embeds`
-  (up to 10, 6000 characters together), `allowed_mentions`.
-- Embeds: `title`, `description`, `url`, `color`, `author.name`, `footer.text`,
-  `image.url`, `thumbnail.url`, `fields` (up to 25), with Discord's lengths. They
-  are stored as embeds of type `webhook` ([embeds.md](embeds.md)).
-- Not supported: files (`multipart/form-data`), `components`, threads, `tts`,
-  editing or deleting a message through the URL.
-- **URLs** must be http or https without credentials. The server never requests
-  them: the reader's browser loads the images, without a referrer, as it does any
-  image link in a message.
+The message has `userId: "webhook:<webhookId>"`, a `user` built from the stored name and avatar,
+`webhookId` and `webhookName`. Cards are embeds of type `webhook`. It notifies like any message
+([push.md](push.md)). The search filter `from:` matches accounts only.
 
-`parseSlackPayload` turns a Slack body into that shape and through the same
-checks: `text` or, when present, `blocks` (their text), `attachments` as cards,
-`username`, `icon_url`; `*bold*`, `~strike~`, `<url|label>` outside code. Older
-tools may send a form with a `payload` field; only this route accepts forms.
+Client rules that are easy to break:
 
-### Mentions
+- A webhook author is not a user: it must not enter user caches, profiles or member lists.
+- Messages group only while name and avatar are equal.
+- A message with cards and no text still needs a preview, built from the cards
+  (`packages/shared/src/webhookCards.ts`; the server does the same for bookmarks).
 
-A webhook has no permissions, and its issuer's MENTION_EVERYONE is not lent to
-whoever holds the URL:
+The server's own logs record route patterns, never the sent path, so the token is not logged. A
+reverse proxy that writes access logs would record it.
 
-- `@everyone`, `@here`, and Slack's `<!here>` and `<!channel>` stay as text and
-  never alert. `mentionEveryone` is always false.
-- A role alerts only when the space marked it mentionable
-  (`freelyMentionableIds`), and `allowed_mentions` does not exclude it. The ids
-  are stored on delivery, not read from the text later.
-- `<@userId>` alerts that member. With `allowed_mentions` that excludes them, the
-  token is broken with a zero-width space.
+## Where it is
 
-## In the client
-
-- The author shows a WEBHOOK badge instead of BOT; hovering it tells the
-  webhook's own name when the message was sent under another. There is no profile
-  card and no author menu.
-- Messages group only while name and avatar are the same.
-- Nobody can edit the message. MANAGE_MESSAGES deletes it. Replies, reactions,
-  pins, bookmarks, search and unread counts work as for any message; `from:`
-  finds only accounts.
-- A message with cards and no text previews as `webhookCardText` in replies,
-  pins, bookmarks and notifications.
-- Channel settings opens for whoever holds MANAGE_WEBHOOKS in the channel, from
-  the gear on desktop and the channel's menu on phones.
-
-## Keeping the URL secret
-
-The token is in the path. The server's own logs and diagnostics store the route
-with ids and tokens replaced ([diagnostics.md](diagnostics.md)). A reverse proxy
-with access logs records full paths unless told not to: leave out or redact
-`/api/webhooks/` there. The bundled Caddy configuration writes no access log.
-
-Covered by `routes/webhooks.test.ts`, `utils/webhookPayload.test.ts`,
-`db/migration.webhooks.test.ts`, `modals/ChannelWebhooks.test.tsx` and
-`chat/Message.webhook.test.tsx`.
+| Path | What |
+|------|------|
+| `crates/services/src/webhooks/mod.rs` | management, tokens, issuer check |
+| `crates/services/src/webhooks/{deliver,payload}.rs` | delivery, limits, the message and its cards |
+| `crates/services/src/webhooks/{discord,slack}.rs` | the two body formats |
+| `crates/server/src/http/webhooks.rs` | routes |

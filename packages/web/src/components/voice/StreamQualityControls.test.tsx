@@ -82,55 +82,17 @@ describe('StreamQualityControls for the current instance', () => {
   });
 });
 
-describe('H.265 quality control', () => {
-  function webRtcCodecs(h265: boolean) {
-    vi.stubGlobal('RTCRtpSender', {
-      getCapabilities: () => ({ codecs: [{ mimeType: h265 ? 'video/H265' : 'video/H264' }] }),
-    });
-  }
+describe('the choice of a codec', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('offers H.265 when the WebRTC sender supports it and saves an explicit selection', () => {
-    webRtcCodecs(true);
+  it('offers no H.265, which most viewers cannot play', () => {
     render(<StreamQualityControls />);
-    const hevc = screen.getByRole('button', { name: 'H265 (HEVC)' });
-    expect(hevc).toBeEnabled();
-    fireEvent.click(hevc);
-    expect(useVoiceStore.getState().screenShareConfig.codec).toBe('h265');
-    expect(hevc).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/Chromium chooses the encoder/)).toBeInTheDocument();
-    expect(screen.getByText(/switches to H264 for everyone/)).toBeInTheDocument();
-  });
-
-  it('disables H.265 and explains a device without WebRTC HEVC support', () => {
-    webRtcCodecs(false);
-    render(<StreamQualityControls />);
-    const hevc = screen.getByRole('button', { name: 'H265 (HEVC)' });
-    expect(hevc).toBeDisabled();
-    expect(hevc).toHaveAttribute('title', 'H265 is not available for WebRTC publishing on this device.');
-    fireEvent.click(hevc);
-    expect(useVoiceStore.getState().screenShareConfig.codec).toBe('vp9');
-    expect(screen.getByText('H265 is not available for WebRTC publishing on this device.')).toBeInTheDocument();
-  });
-
-  it('highlights effective H.264 without overwriting a saved unavailable H.265 preference', () => {
-    webRtcCodecs(false);
-    useVoiceStore.setState({ screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, codec: 'h265' } });
-    render(<StreamQualityControls />);
-    expect(screen.getByRole('button', { name: 'H264' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'H265 (HEVC)' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByText(/Your H265 preference is kept/)).toBeInTheDocument();
-    expect(useVoiceStore.getState().screenShareConfig.codec).toBe('h265');
-  });
-
-  it('keeps H.265 unavailable if the capability API throws', () => {
-    vi.stubGlobal('RTCRtpSender', { getCapabilities: () => { throw new Error('unavailable'); } });
-    render(<StreamQualityControls />);
-    expect(screen.getByRole('button', { name: 'H265 (HEVC)' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'H264' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /H265/ })).not.toBeInTheDocument();
   });
 
   it('selects automatic 1080p60 without clearing Force SDR or system audio, then fits the current host', () => {
-    webRtcCodecs(false);
+    vi.stubGlobal('RTCRtpSender', { getCapabilities: () => ({ codecs: [{ mimeType: 'video/H264' }] }) });
     useVoiceStore.getState().setScreenShareConfig({ height: 540, fps: 30, customBitrateKbps: 2100, codec: 'vp9', shareAudio: true, forceSdr: true });
     render(<StreamQualityControls />);
     const auto = screen.getByRole('button', { name: 'Automatic quality' });
@@ -147,15 +109,15 @@ describe('H.265 quality control', () => {
 
 describe('Force SDR quality control', () => {
   function desktop() {
-    const api: Partial<BackspaceElectronAPI> = {
+    const api: Partial<VeyvoxElectronAPI> = {
       platform: 'win32', getSdrCaptureCapability: vi.fn(async () => ({ supported: true, borderless: true })),
       startSdrCapture: vi.fn(), stopSdrCapture: vi.fn(), configureSdrCapture: vi.fn(), onSdrCaptureEnded: vi.fn(),
     };
-    window.backspace = api as BackspaceElectronAPI;
+    window.veyvox = api as VeyvoxElectronAPI;
     vi.stubGlobal('VideoFrame', class {});
     vi.stubGlobal('MediaStreamTrackGenerator', class {});
   }
-  afterEach(() => { delete window.backspace; vi.unstubAllGlobals(); });
+  afterEach(() => { delete window.veyvox; vi.unstubAllGlobals(); });
 
   it('offers a saved, initially-off preference on a capable Windows host', async () => {
     desktop();
@@ -169,7 +131,7 @@ describe('Force SDR quality control', () => {
 
   it('does not enable Force SDR on an older desktop without the borderless guarantee', async () => {
     desktop();
-    vi.mocked(window.backspace!.getSdrCaptureCapability!).mockResolvedValue({ supported: true } as DesktopSdrCaptureCapability);
+    vi.mocked(window.veyvox!.getSdrCaptureCapability!).mockResolvedValue({ supported: true } as DesktopSdrCaptureCapability);
     render(<StreamQualityControls />);
     const toggle = await screen.findByRole('switch', { name: 'Force SDR' });
     expect(toggle).toBeDisabled();
@@ -177,7 +139,7 @@ describe('Force SDR quality control', () => {
   });
 
   it('shows effective off/unavailable in browsers while preserving a saved Windows preference', async () => {
-    delete window.backspace;
+    delete window.veyvox;
     useVoiceStore.setState({ screenShareConfig: { ...useVoiceStore.getState().screenShareConfig, forceSdr: true } });
     render(<StreamQualityControls />);
     const toggle = await screen.findByRole('switch', { name: 'Force SDR' });
@@ -252,14 +214,14 @@ describe('the System Audio note in the desktop app', () => {
   // Whether System Audio carries the voice chat to viewers depends on the OS
   // build, which only the desktop app's main process can tell.
   function asDesktop(platform: string, capability?: OwnAudioInSystemAudio) {
-    const api: Partial<BackspaceElectronAPI> = { platform };
+    const api: Partial<VeyvoxElectronAPI> = { platform };
     if (capability) api.getSystemAudioCapability = () => Promise.resolve(capability);
-    window.backspace = api as BackspaceElectronAPI;
+    window.veyvox = api as VeyvoxElectronAPI;
   }
 
   beforeEach(() => { resetSystemAudioCapabilityForTests(); });
   afterEach(() => {
-    delete (window as { backspace?: BackspaceElectronAPI }).backspace;
+    delete (window as { veyvox?: VeyvoxElectronAPI }).veyvox;
     resetSystemAudioCapabilityForTests();
   });
 

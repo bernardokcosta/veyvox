@@ -1,167 +1,109 @@
 # ============================================================
-# Veyvox — Multi-stage Docker build
+# Veyvox: one image with the server, its helper programs and the web client
 # ============================================================
+#   web        builds the web client
+#   manifests  what the dependencies of the server are compiled from
+#   server     compiles them, then our own code
+#   runtime    what ships: no compiler, no Node, nothing that installs anything
+#
+# Every base is pinned by the digest of its multi-arch index, so the same line works
+# on amd64 and arm64. To renew one, see docs/systems/deployment.md, "Image".
 
-# Stage 1: Production dependencies
-#
-# better-sqlite3 13.x is an N-API addon and ships its prebuilt binaries inside
-# the npm package (prebuilds/linux-x64.node and linux-arm64.node among them), so
-# the install downloads nothing extra and compiles nothing: this stage needs no
-# Python and no C++ compiler. pnpm would still run `node-gyp rebuild` on sight
-# of the package's binding.gyp, which is why the root package.json lists
-# better-sqlite3 under pnpm.ignoredBuiltDependencies. The runtime stage copies
-# the resulting node_modules and runs no install of its own.
-#
-# The base is node:24-slim, Node v24.24.0. All three stages pin it by the digest
-# of the multi-arch index, so the same pin resolves on amd64 and on arm64.
-FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS deps
+# ── Web client ──────────────────────────────────────────────
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS web
 
 RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
+WORKDIR /src
 
-WORKDIR /app
-
-# Copy workspace config
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* ./
-COPY tsconfig.base.json ./
-
-# Copy package.json files for all workspace packages
-COPY packages/shared/package.json packages/shared/
-COPY packages/server/package.json packages/server/
-COPY packages/web/package.json packages/web/
-COPY packages/mobile/package.json packages/mobile/
-
-# Copy patches (referenced by pnpm-lock.yaml)
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
 COPY patches/ patches/
-
-# The production dependency tree that ships in the runtime image
-RUN pnpm install --prod --frozen-lockfile
-
-# ============================================================
-# Stage 2: Build the frontend
-#
-# Installs only @veyvox/web and what it depends on (@veyvox/shared). That
-# keeps the server dependencies, better-sqlite3 among them, out of this stage, so
-# the native module is installed once, in `deps`.
-#
-# Base: node:24-slim, Node v24.24.0.
-FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS builder
-
-RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
-
-WORKDIR /app
-
-# Copy workspace config
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* ./
-COPY tsconfig.base.json ./
-
-# Copy package.json files for all workspace packages
 COPY packages/shared/package.json packages/shared/
-COPY packages/server/package.json packages/server/
 COPY packages/web/package.json packages/web/
-COPY packages/mobile/package.json packages/mobile/
-
-# Copy patches (referenced by pnpm-lock.yaml)
-COPY patches/ patches/
-
 RUN pnpm install --frozen-lockfile --filter @veyvox/web...
 
-# Copy source code (excluding desktop — not needed in Docker)
 COPY packages/shared/ packages/shared/
 COPY packages/web/ packages/web/
-
-# The web build starts with the localization consistency check, which lives
-# in scripts/ and reads its allowlist and pending list from there. Only the
-# check is copied: scripts/metrics is a workspace package the image does not
-# build, and its lockfile entries are already filtered out by the install above.
+# The build starts with the check of the translations.
 COPY scripts/check-i18n.mjs scripts/i18n-allowlist.json scripts/i18n-pending.txt scripts/
 COPY scripts/i18n/ scripts/i18n/
-
-# Build the web frontend
 RUN pnpm --filter @veyvox/web build
 
-# ============================================================
-# Stage 3: Production runtime
-#
-# Base: node:24-slim, Node v24.24.0.
-FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS runtime
+# ── Rust workspace without our code ─────────────────────────
+# Changes only when a dependency does, so a change in our code compiles neither them
+# nor the C++ of mediasoup again.
+FROM rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67 AS manifests
 
-# No package manager ships in the runtime image. This stage installs nothing
-# from a registry: node_modules arrives from `deps` as a finished tree and the
-# CMD starts node directly, so neither pnpm nor npm is ever invoked here. Both
-# used to be present anyway. pnpm because this stage also ran `corepack prepare`
-# (now removed), npm because node:24-slim bundles it. Between them they were
-# most of the image's fixable HIGH/CRITICAL scan findings, all of it in code
-# that never runs. Deleting them deletes the findings.
-#
-# If a future change needs to install something at image build time, do it in
-# `deps` and copy the result in, the way better-sqlite3 already works.
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY crates/ crates/
+RUN find crates -type f ! -name Cargo.toml -delete && \
+    find crates -type d -empty -delete && \
+    for crate in crates/*; do \
+      mkdir "$crate/src" && \
+      touch "$crate/src/lib.rs" && \
+      echo 'fn main() {}' > "$crate/src/main.rs" || exit 1; \
+    done
 
-# Runtime deps only: ffmpeg (media processing) + gosu (drop to non-root in the
-# entrypoint). No C toolchain. The native modules come from `deps` as prebuilt
-# binaries and are copied in below. Apply Debian security upgrades for installed
-# runtime base packages (PAM, Zstandard, zlib, glibc, util-linux, dbus).
+# ── Server ──────────────────────────────────────────────────
+FROM rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67 AS server
+
+# For the C++ of mediasoup, which builds with Python tools it downloads itself.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends g++ make python3 python3-pip python3-venv && \
+    rm -rf /var/lib/apt/lists/* && \
+    rustup target add wasm32-wasip1
+WORKDIR /src
+
+COPY --from=manifests /src/ ./
+RUN cargo build --release --locked -p veyvox -p veyvox-media -p veyvox-play && \
+    cargo build --profile game-engine --locked -p veyvox-game-js --target wasm32-wasip1 && \
+    rm -r crates
+
+COPY crates/ crates/
+# Cargo goes by the time of a file, and these may be older than the empty ones were.
+RUN find crates -name '*.rs' -exec touch {} + && \
+    cargo build --release --locked -p veyvox -p veyvox-media -p veyvox-play && \
+    cargo build --profile game-engine --locked -p veyvox-game-js --target wasm32-wasip1 && \
+    install -D -t /out target/release/veyvox target/release/veyvox-media target/release/veyvox-play && \
+    install -m 644 -t /out target/wasm32-wasip1/game-engine/veyvox-game-js.wasm
+
+# ── What ships ──────────────────────────────────────────────
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS runtime
+
+# ffmpeg makes the pictures of videos and measures sounds. The data directory of every instance belongs to uid 1000.
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
-    apt-get install -y --no-install-recommends ffmpeg gosu && \
-    rm -rf /var/lib/apt/lists/*
+    apt-get install -y --no-install-recommends ca-certificates ffmpeg && \
+    rm -rf /var/lib/apt/lists/* && \
+    useradd --uid 1000 --no-create-home --home-dir /app/data --shell /usr/sbin/nologin veyvox
 
 WORKDIR /app
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod 755 /usr/local/bin/docker-entrypoint.sh && mkdir -p data/uploads
+COPY LICENSE NOTICE ./
+COPY --from=web /src/packages/web/dist/ web/
+# The server looks for its helper programs, and for the engine that runs the JavaScript of
+# games, beside itself.
+COPY --from=server /out/ ./
 
-# Copy workspace config
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* ./
-COPY tsconfig.base.json ./
+ENV PATH="/app:${PATH}" \
+    HOME=/app/data \
+    HOST=0.0.0.0 \
+    PORT=3000 \
+    DB_PATH=/app/data/veyvox.db \
+    UPLOAD_DIR=/app/data/uploads \
+    VEYVOX_WEB_DIR=/app/web \
+    SQLITE_TMPDIR=/app/data
 
-# Copy package.json files
-COPY packages/shared/package.json packages/shared/
-COPY packages/server/package.json packages/server/
-COPY packages/web/package.json packages/web/
-COPY packages/mobile/package.json packages/mobile/
+# AGPL-3.0 § 13: the instance says which source it was built from.
+ARG VEYVOX_COMMIT=""
+ENV VEYVOX_COMMIT=$VEYVOX_COMMIT
 
-# Copy shared source (needed at runtime since server imports types directly)
-COPY packages/shared/ packages/shared/
+EXPOSE 3000 50000/tcp 50000/udp 7777/udp 7778/udp
 
-# Copy server source
-COPY packages/server/ packages/server/
+# The first start after an update from 1.x converts the database, which takes a while.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10m --retries=5 \
+  CMD ["veyvox", "health"]
 
-# Production dependencies, built in the `deps` stage. All of pnpm's symlinks are
-# relative to /app, so the tree works unchanged after the copy.
-COPY --from=deps /app/node_modules node_modules
-COPY --from=deps /app/packages/server/node_modules packages/server/node_modules
-
-# Copy built frontend from builder stage
-COPY --from=builder /app/packages/web/dist packages/web/dist
-
-# Create data directories
-RUN mkdir -p /app/data/uploads
-
-# Non-root hardening: copy the privilege-dropping entrypoint. It chowns the
-# data volume as root, then execs the CMD as the unprivileged `node` user.
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-
-# Set environment defaults
-ENV NODE_ENV=production
-ENV PORT=3000
-ENV HOST=0.0.0.0
-ENV DB_PATH=/app/data/backspace.db
-ENV UPLOAD_DIR=/app/data/uploads
-
-# AGPL-3.0 § 13 source offer: bake the running build's git commit into the image
-# so GET /api/instance/info can advertise the exact version. Passed via
-# --build-arg BACKSPACE_COMMIT=$(git rev-parse --short HEAD) (see deploy.sh /
-# docker-compose.yml). Empty when git is unavailable → server treats as null.
-ARG BACKSPACE_COMMIT=""
-ENV BACKSPACE_COMMIT=$BACKSPACE_COMMIT
-
-EXPOSE 3000
-
-# Health check — reads PORT from environment so it works with any configured port
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
-  CMD node -e "fetch('http://localhost:' + (process.env.PORT || 3000) + '/api/health').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))"
-
-# Run the server using tsx from the server package directory
-WORKDIR /app/packages/server
 ENTRYPOINT ["docker-entrypoint.sh"]
-# --disable-sigusr1: no process in the container can open the debugger of the server.
-CMD ["node", "--disable-sigusr1", "--import", "tsx/esm", "src/index.ts"]
+CMD ["veyvox"]

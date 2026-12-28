@@ -20,8 +20,7 @@ import { PermissionBits, permissionsToString, stringToPermissions, rolePermissio
 // #365. The role editor sends the version of the permissions it loaded, says
 // so when someone else saved them meanwhile, and follows the role while the
 // viewer has no edit of their own. A lower role held by a member ranked above
-// the viewer is edited like any other lower role (permissions.md, "Lower
-// roles held by senior members").
+// the viewer is edited like any other lower role (permissions.md, "Rank").
 
 const SPACE_ID = 'space-1';
 

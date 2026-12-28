@@ -1,10 +1,6 @@
-import type { ErrorCode, ErrorDetails } from './errors.js';
-
 // ─── Constants ──────────────────────────────────────────────────────────────
 
 export const MAX_MESSAGE_LENGTH = 4000;
-/** How many messages one text channel or DM may hold pinned at once. */
-export const MAX_PINS_PER_CHANNEL = 50;
 
 // ─── User Types ─────────────────────────────────────────────────────────────
 
@@ -42,10 +38,6 @@ export const CHOSEN_USER_STATUSES: readonly ChosenUserStatus[] = ['online', 'idl
 
 export function isChosenUserStatus(value: unknown): value is ChosenUserStatus {
   return typeof value === 'string' && (CHOSEN_USER_STATUSES as readonly string[]).includes(value);
-}
-
-export interface UserWithPassword extends User {
-  passwordHash: string;
 }
 
 // ─── Space (Community) Types ─────────────────────────────────────────────────
@@ -277,14 +269,6 @@ export interface ChannelCategory {
   createdAt: number;
 }
 
-export interface CategoryOverride {
-  categoryId: string;
-  targetType: 'role' | 'member';
-  targetId: string;
-  allow: string;
-  deny: string;
-}
-
 export interface Channel {
   id: string;
   spaceId: string;
@@ -303,7 +287,7 @@ export interface Channel {
 
 /**
  * `GET /api/channels/:id/viewers`: the members listed in a space channel's
- * member list (docs/systems/permissions.md, "Channel viewers"). A text channel lists the members who can see it; a voice
+ * member list (docs/systems/permissions.md, "Who is told what"). A text channel lists the members who can see it; a voice
  * channel those who can see it and join it.
  */
 export interface ChannelViewersResponse {
@@ -334,27 +318,12 @@ export type NotificationLevel = (typeof NOTIFICATION_LEVELS)[number];
 /** The level of a space with no stored choice, and of every channel that inherits it. */
 export const DEFAULT_NOTIFICATION_LEVEL: NotificationLevel = 'mentions';
 
-export function isNotificationLevel(value: unknown): value is NotificationLevel {
-  return typeof value === 'string' && (NOTIFICATION_LEVELS as readonly string[]).includes(value);
-}
-
 /**
  * How long a mute lasts. The server turns a duration into `mutedUntil` with
  * its own clock, so every session of the user sees the same end time.
  */
 export const NOTIFICATION_MUTE_DURATIONS = ['1h', '8h', '24h', 'indefinite'] as const;
 export type NotificationMuteDuration = (typeof NOTIFICATION_MUTE_DURATIONS)[number];
-
-/** Length of each timed mute in ms; `indefinite` has none. */
-export const NOTIFICATION_MUTE_DURATION_MS: Record<Exclude<NotificationMuteDuration, 'indefinite'>, number> = {
-  '1h': 60 * 60 * 1000,
-  '8h': 8 * 60 * 60 * 1000,
-  '24h': 24 * 60 * 60 * 1000,
-};
-
-export function isNotificationMuteDuration(value: unknown): value is NotificationMuteDuration {
-  return typeof value === 'string' && (NOTIFICATION_MUTE_DURATIONS as readonly string[]).includes(value);
-}
 
 /**
  * One stored notification setting of the signed-in user, for a whole space
@@ -536,7 +505,8 @@ export interface Reaction {
 
 export interface Attachment {
   id: string;
-  messageId: string;
+  /** Null until a message has it, and for one of a direct message. */
+  messageId: string | null;
   filename: string;
   originalName: string;
   mimetype: string;
@@ -587,18 +557,6 @@ export interface EmbedField {
   name: string;
   value: string;
   inline: boolean;
-}
-
-// ─── Active Call Types ───────────────────────────────────────────────────────
-
-export interface ActiveCallInfo {
-  dmChannelId: string;
-  callerId: string;
-  participants: string[];
-  startedAt: number;
-  state: 'ringing' | 'active';
-  /** A 1-on-1 with one member left: when the call ends unless someone rejoins. */
-  waitingUntil?: number;
 }
 
 // ─── DM Types ───────────────────────────────────────────────────────────────
@@ -653,7 +611,7 @@ export interface DmMessageWithUser extends DmMessage {
   attachments: Attachment[];
   embeds: Embed[];
   reactions: Reaction[];
-  replyTo?: DmMessageWithUser | null;
+  replyTo?: (Omit<DmMessageWithUser, 'dmChannelId'> & { dmChannelId?: string }) | null;
 }
 
 // ─── Activity Types ────────────────────────────────────────────────────────
@@ -717,147 +675,6 @@ export interface VoiceUserStatus {
   /** Absent when the participant is in no game room. */
   game?: VoiceGame;
 }
-
-export type ClientEvent =
-  | { type: 'auth'; token: string; client?: ClientKind }
-  | { type: 'message_create'; channelId: string; content: string; replyToId?: string }
-  | { type: 'message_edit'; messageId: string; content: string }
-  | { type: 'message_delete'; messageId: string }
-  | { type: 'channel_poke'; channelId: string; targetUserId: string }
-  | { type: 'typing_start'; channelId: string }
-  | { type: 'presence_update'; status: ChosenUserStatus }
-  | { type: 'voice_join'; channelId: string }
-  | { type: 'voice_leave' }
-  | { type: 'dm_message_create'; dmChannelId: string; content?: string; attachments?: string[]; replyToId?: string }
-  | { type: 'dm_typing_start'; dmChannelId: string }
-  | { type: 'dm_message_edit'; messageId: string; content: string }
-  | { type: 'dm_message_delete'; messageId: string }
-  | { type: 'reaction_add'; messageId: string; emoji: string }
-  | { type: 'reaction_remove'; messageId: string; emoji: string }
-  | { type: 'channel_ack'; channelId: string; messageId: string }
-  | { type: 'mark_unread'; channelId: string; messageId: string }
-  | { type: 'dm_call_start'; dmChannelId: string }
-  | { type: 'dm_call_accept'; dmChannelId: string }
-  | { type: 'dm_call_reject'; dmChannelId: string }
-  | { type: 'dm_call_end'; dmChannelId: string }
-  | { type: 'voice_status'; isMuted: boolean; isDeafened: boolean; isCameraOn: boolean; isScreenSharing: boolean; /** The game room the user is in; absent for none. */ game?: VoiceGameRef }
-  | { type: 'voice_space_mute'; userId: string; muted: boolean; /** For a bot seat: the channel whose seat is meant. */ channelId?: string }
-  | { type: 'voice_space_deafen'; userId: string; deafened: boolean; /** For a bot seat: the channel whose seat is meant. */ channelId?: string }
-  | { type: 'voice_move'; userId: string; targetChannelId: string }
-  | { type: 'voice_disconnect'; userId: string; /** For a bot seat: the channel to take the bot out of. */ channelId?: string }
-  | { type: 'activity_update'; activities: Activity[] }
-  | { type: 'ping' };
-
-// Server → Client Events
-export type ServerEvent =
-  // A bookmark of the caller's own list was added from another of their
-  // sessions. Sent to the user's own sockets only, never relayed. `bookmark` is
-  // the same object `PUT /api/bookmarks/:kind/:messageId` returns.
-  | { type: 'bookmark_added'; bookmark: import('./bookmarks.js').Bookmark }
-  // A bookmark of this instance was removed from the user's list. Idempotent
-  // like the DELETE route: `channelId` lets the client clear the state of an
-  // open conversation without reading the message again.
-  | { type: 'bookmark_removed'; kind: import('./bookmarks.js').BookmarkKind; channelId: string; messageId: string }
-  | { type: 'soundboard_updated'; spaceId: string }
-  | { type: 'soundboard_play'; channelId: string; spaceId: string; sound: import('./soundboard.js').SoundboardSound }
-  | { type: 'channel_poke'; message: MessageWithUser }
-  | { type: 'ready'; user: User; spaces: SpaceWithChannelsAndMembers[]; dmChannels: DmChannel[]; folders?: SpaceFolder[]; spaceLayout?: SpaceLayoutItem[] | null; layoutUpdatedAt?: number; voiceStates?: Record<string, string[]>; voiceChannelElapsedSeconds?: Record<string, number>; voiceUserStates?: Record<string, VoiceUserStatus>; supportsPoke?: boolean; supportsGames?: boolean; supportsSendKeys?: boolean; unreadCounts?: Record<string, number>; unreadMentionCounts?: Record<string, number>; sidebarDms?: string[]; readStates?: ReadState[]; activeCalls?: ActiveCallInfo[]; spaceVoiceStates?: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted?: boolean }>; userActivities?: Record<string, Activity[]> }
-  | { type: 'game_updated'; channelId: string; gameId: string; roomId: string; roomListChanged?: boolean }
-  | { type: 'space_games_updated'; spaceId: string }
-  // `mentionCounts` lists only the channels whose mention count may have moved.
-  | { type: 'channel_unread_count'; counts: Record<string, number>; mentionCounts?: Record<string, number> }
-  | { type: 'message_created'; message: MessageWithUser }
-  | { type: 'interaction_created'; interaction: BotInteraction }
-  | { type: 'interaction_ephemeral'; reply: EphemeralReply }
-  | { type: 'message_updated'; message: MessageWithUser }
-  | { type: 'message_deleted'; messageId: string; channelId: string }
-  // `channelId` of the pin events is a text channel's or a DM's. The stored
-  // "X pinned a message" row rides in the event, never in a *_message_created:
-  // it is passive (no unread, no sound, no notification).
-  | { type: 'message_pinned'; channelId: string; messageId: string; pinnedById: string | null; createdAt: number; systemMessage: MessageWithUser | DmMessageWithUser }
-  | { type: 'message_unpinned'; channelId: string; messageId: string }
-  // The user saw the pins of a conversation in one of their sessions.
-  | { type: 'pins_ack'; channelId: string; seenAt: number }
-  | { type: 'typing'; channelId: string; userId: string; username: string }
-  | { type: 'presence_update'; userId: string; status: string; activities?: Activity[] }
-  | { type: 'voice_state_update'; channelId: string; userId: string; action: 'join' | 'leave'; channelElapsedSeconds?: number }
-  | { type: 'member_joined'; spaceId: string; member: MemberWithUser }
-  | { type: 'member_updated'; spaceId: string; member: MemberWithUser }
-  | { type: 'member_left'; spaceId: string; userId: string }
-  | { type: 'dm_message_created'; message: DmMessageWithUser }
-  | { type: 'dm_message_updated'; message: DmMessageWithUser }
-  | { type: 'dm_message_deleted'; messageId: string; dmChannelId: string }
-  | { type: 'dm_typing'; dmChannelId: string; userId: string; username: string }
-  | { type: 'dm_typing_stop'; dmChannelId: string; userId: string }
-  | { type: 'reaction_added'; messageId: string; reaction: Reaction }
-  | { type: 'reaction_removed'; messageId: string; userId: string; emoji: string }
-  | { type: 'channel_ack'; channelId: string; messageId: string }
-  | { type: 'friend_request_received'; request: FriendRequest }
-  | { type: 'friend_request_accepted'; friend: Friend; requestId: string }
-  | { type: 'dm_call_incoming'; dmChannelId: string; callerId: string; callerName: string }
-  // Only the authenticated answerer's other sessions stop ringing.
-  | { type: 'dm_call_accepted'; dmChannelId: string; answeredByUserId: string }
-  | { type: 'dm_call_rejected'; dmChannelId: string }
-  /** A 1-on-1 with one member left: the room ends at `endsAt` unless someone rejoins (null = both back). */
-  | { type: 'dm_call_waiting'; dmChannelId: string; endsAt: number | null }
-  | { type: 'dm_call_ended'; dmChannelId: string }
-  | ({ type: 'voice_status_update'; userId: string; channelId: string } & VoiceUserStatus)
-  | { type: 'space_voice_state'; spaceId: string; voiceStates: Record<string, string[]>; voiceChannelElapsedSeconds: Record<string, number>; voiceUserStates: Record<string, VoiceUserStatus>; spaceVoiceStates: Record<string, { spaceMuted: boolean; spaceDeafened: boolean; permissionMuted: boolean }> }
-  | { type: 'dm_channel_created'; dmChannel: DmChannel }
-  | { type: 'dm_channel_closed'; dmChannelId: string }
-  | { type: 'dm_channel_updated'; dmChannelId: string; name: string | null; icon: string | null }
-  | { type: 'dm_member_added'; dmChannelId: string; user: User }
-  | { type: 'dm_member_removed'; dmChannelId: string; userId: string }
-  | { type: 'friend_removed'; userId: string }
-  | { type: 'friend_request_cancelled'; requestId: string; userId: string }
-  | { type: 'friend_request_declined'; requestId: string; userId: string }
-  | { type: 'friend_request_sent'; request: FriendRequest }
-  | { type: 'channel_created'; channel: Channel; spaceId: string }
-  | { type: 'channel_updated'; channel: Channel; spaceId: string }
-  | { type: 'channel_deleted'; channelId: string; spaceId: string }
-  | { type: 'space_updated'; space: Space }
-  | { type: 'join_request_received'; request: JoinRequest }
-  | { type: 'join_request_accepted'; request: JoinRequest; space: SpaceWithChannelsAndMembers }
-  | { type: 'join_request_declined'; request: JoinRequest }
-  | { type: 'voice_space_muted'; userId: string; channelId: string; spaceId: string; muted: boolean; /** The restriction is this bot seat's (`channelId`) only. */ botSeat?: boolean }
-  | { type: 'voice_space_deafened'; userId: string; channelId: string; spaceId: string; deafened: boolean; /** The restriction is this bot seat's (`channelId`) only. */ botSeat?: boolean }
-  | { type: 'voice_permission_muted'; userId: string; spaceId: string; /** Set for a bot seat: the mute is that channel's only. */ channelId?: string; muted: boolean }
-  | { type: 'voice_moved'; userId: string; oldChannelId: string; newChannelId: string }
-  | { type: 'voice_roster_move'; spaceId: string; userId: string; oldChannelId: string; newChannelId: string; channelElapsedSeconds: number; permissionMuted: boolean }
-  | { type: 'voice_disconnected'; userId: string; channelId: string; reason?: 'displaced' | 'session_closed' | 'rejected' }
-  | { type: 'user_updated'; user: User }
-  | { type: 'member_banned'; spaceId: string; reason: string | null }
-  | { type: 'category_created'; category: ChannelCategory; spaceId: string }
-  | { type: 'category_updated'; category: ChannelCategory; spaceId: string }
-  | { type: 'category_deleted'; categoryId: string; spaceId: string }
-  | { type: 'channel_layout_updated'; spaceId: string; channels: Channel[]; categories: ChannelCategory[] }
-  | { type: 'sidebar_dms_updated'; dmChannelIds: string[] }
-  | { type: 'space_layout_updated'; layout: SpaceLayoutItem[]; folders: SpaceFolder[]; updatedAt?: number }
-  // One of the user's notification settings on this instance changed (from
-  // any of their sessions here). A setting with level null and not muted was
-  // cleared. See docs/systems/websocket.md.
-  | { type: 'notification_settings_updated'; setting: NotificationSetting }
-  | { type: 'mark_unread'; channelId: string; messageId: string }
-  | { type: 'embeds_resolved'; messageId: string; channelId: string; embeds: Embed[] }
-  | { type: 'dm_embeds_resolved'; messageId: string; dmChannelId: string; embeds: Embed[] }
-  | {
-      type: 'dm_owner_updated';
-      dmChannelId: string;
-      newOwnerId: string;
-    }
-  | { type: 'pong' }
-  // `code` is set where the refusal has a stable ErrorCode (e.g. a voice
-  // moderation action refused by the role hierarchy); older senders omit it.
-  // `details` fills the code's placeholders (`content_too_long` carries
-  // `max`), as in an HTTP error body. `dmChannelId` names the call of a refused `dm_call_start` or
-  // `dm_call_accept`; a client calling or in that call drops it (voice.md,
-  // "DM Call State Machine").
-  | { type: 'error'; message: string; code?: ErrorCode; details?: ErrorDetails; dmChannelId?: string; retryAfter?: number }
-  // The space's roles or a member's roles changed: what the receiver may see
-  // or do there, and how its roles and members look, may be different now.
-  // The client refetches that space's detail (docs/systems/websocket.md).
-  | { type: 'space_access_changed'; spaceId: string }
-  | { type: 'instance_settings_updated'; spaceCreationOpen: boolean };
 
 // ─── API Request/Response Types ─────────────────────────────────────────────
 
@@ -943,7 +760,7 @@ export interface UpdateMemberRequest {
 
 /**
  * A name the client gives one send, so repeating the request cannot create a
- * second message (docs/systems/api.md, "Repeating a send"). A UUID fits.
+ * second message (docs/systems/api.md, "Sending again"). A UUID fits.
  */
 export const MESSAGE_CLIENT_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 
@@ -961,15 +778,6 @@ export interface UpdateMessageRequest {
 
 export interface JoinSpaceRequest {
   inviteCode: string;
-}
-
-export interface LiveKitTokenRequest {
-  channelId: string;
-}
-
-export interface LiveKitTokenResponse {
-  token: string;
-  url: string;
 }
 
 export interface CreateDmRequest {
@@ -1041,26 +849,6 @@ export interface SpaceInviteSystemPayload {
   };
 }
 
-export interface PaginatedQuery {
-  before?: string;
-  after?: string;
-  limit?: number;
-}
-
-/**
- * Set by the message history endpoints on a response that honoured `after`.
- * A server that predates forward paging ignores `after` and answers with the
- * newest page, without this header. Contract: docs/systems/api.md, "Message
- * history paging".
- */
-export const MESSAGE_PAGING_HEADER = 'X-Backspace-Paging';
-export const MESSAGE_PAGING_AFTER = 'after';
-
-export interface ApiError {
-  error: string;
-  statusCode: number;
-}
-
 // ─── Social Types ────────────────────────────────────────────────────────────
 
 export interface Friend {
@@ -1111,10 +899,6 @@ export interface FriendRequest {
 /** Exact username of an existing account on the current instance. */
 export interface SendFriendRequest {
   username: string;
-}
-
-export interface UpdateFriendRequest {
-  status: 'accepted' | 'declined';
 }
 
 // ─── GIF Types ──────────────────────────────────────────────────────────────
@@ -1205,7 +989,7 @@ export interface InstanceInfoResponse {
   spaceCreationOpen: boolean;
   // AGPL-3.0 § 13 network-use source offer: URL to the Corresponding Source of
   // the version this instance is running (operator-configurable via
-  // BACKSPACE_SOURCE_URL so forks point at their own source).
+  // VEYVOX_SOURCE_URL so forks point at their own source).
   sourceCodeUrl: string;
   // Short git SHA/tag of the running build; null in dev builds with no commit injected.
   commit: string | null;
@@ -1237,7 +1021,7 @@ export interface InstanceUpdateStatus {
   state: 'up-to-date' | 'update-available' | 'unknown';
   /** Epoch ms of the lookup this answer came from; null when none was made. */
   checkedAt: number | null;
-  /** False when BACKSPACE_UPDATE_CHECK=false. */
+  /** False when VEYVOX_UPDATE_CHECK=false. */
   checkEnabled: boolean;
   /** Why `state` is unknown, when it is. Null otherwise. */
   reason: 'disabled' | 'unreachable' | 'rate-limited' | 'unparseable' | null;
@@ -1247,10 +1031,6 @@ export interface InstanceUpdateStatus {
    * manual commands rather than guessing.
    */
   channel: 'prebuilt' | 'source' | 'unknown';
-}
-
-export interface VerifyPasswordRequest {
-  password: string;
 }
 
 export interface VerifyPasswordResponse {
@@ -1433,8 +1213,6 @@ export interface CheckInviteInvalidResponse {
 
 export type CheckInviteResponse = CheckInviteValidResponse | CheckInviteInvalidResponse;
 
-export type ClientKind = 'web' | 'desktop' | 'mobile';
-
 /** A bot status kind the owner can store (`BOT_ACTIVITY_TYPES`). */
 export type BotActivityType = 'custom' | 'playing' | 'listening' | 'watching';
 
@@ -1545,17 +1323,6 @@ export interface UpdateBotRequest {
   requestedPermissions?: string;
 }
 
-/** POST /api/bots/:id/spaces. */
-export interface AddBotToSpaceRequest {
-  spaceId: string;
-  /**
-   * The permissions the manager grants, a decimal bitmask within the bot's
-   * requested permissions and the manager's own. Omitted: every requested bit
-   * the manager holds. '0' or nothing to grant: no role is created.
-   */
-  permissions?: string;
-}
-
 export interface UpdateBotResponse {
   bot: BotSummary;
 }
@@ -1638,32 +1405,6 @@ export interface BotCommandOption {
   requiredPermissions?: string;
 }
 
-/**
- * Permissions a bot asks of the people who use a command or a step of it: a
- * canonical decimal mask (`"2048"`) or a list of permission names
- * (`["MANAGE_MESSAGES"]`). The server stores and hands back the mask.
- */
-export type BotCommandPermissionsDefinition = string | string[];
-
-/** An option as a bot registers it: `required` may be left out (false); subcommands never have it. */
-export type BotCommandOptionDefinition = Omit<BotCommandOption, 'required' | 'options' | 'requiredPermissions'> & {
-  required?: boolean;
-  options?: BotCommandOptionDefinition[];
-  requiredPermissions?: BotCommandPermissionsDefinition;
-};
-
-/** What a bot sends when registering a command. */
-export interface BotCommandDefinition {
-  name: string;
-  description: string;
-  options?: BotCommandOptionDefinition[];
-  /**
-   * Permissions a person needs in the channel to see and use the command;
-   * such a command is hidden from and refused in direct messages.
-   */
-  requiredPermissions?: BotCommandPermissionsDefinition;
-}
-
 export interface BotCommand {
   id: string;
   botId: string;
@@ -1673,14 +1414,6 @@ export interface BotCommand {
   /** The permissions needed to see and use the command (canonical decimal mask); absent for none. */
   requiredPermissions?: string;
   updatedAt: number;
-}
-
-export interface SetBotCommandsRequest {
-  commands: BotCommandDefinition[];
-}
-
-export interface BotCommandsResponse {
-  commands: BotCommand[];
 }
 
 export type BotInteractionOptionValue = string | number | boolean;
@@ -1740,16 +1473,6 @@ export interface CreateInteractionRequest {
 export interface CreateInteractionResponse {
   id: string;
   expiresAt: number;
-}
-
-export interface RespondToInteractionRequest {
-  content?: string;
-  attachments?: string[];
-  /**
-   * Shown only to the person who invoked the command, and not stored: text
-   * only (no attachments), gone when they reload or dismiss it.
-   */
-  ephemeral?: boolean;
 }
 
 /**

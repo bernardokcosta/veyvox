@@ -70,9 +70,9 @@ describe('trackWindowAttention', () => {
 
   it('follows the desktop bridge focus channel', () => {
     let send: ((focused: boolean) => void) | undefined;
-    window.backspace = {
+    window.veyvox = {
       onWindowFocusChange: vi.fn((callback: (focused: boolean) => void) => { send = callback; }),
-    } as unknown as NonNullable<Window['backspace']>;
+    } as unknown as NonNullable<Window['veyvox']>;
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
     const stop = trackWindowAttention();
     send?.(false);
@@ -80,7 +80,7 @@ describe('trackWindowAttention', () => {
     send?.(true);
     expect(hasWindowAttention()).toBe(true);
     stop();
-    delete window.backspace;
+    delete window.veyvox;
   });
 });
 

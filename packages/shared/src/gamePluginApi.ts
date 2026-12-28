@@ -3,9 +3,9 @@
  * API given to `createGamePlugin(host)` and the object it returns.
  *
  * This file holds types only and imports nothing, so a game can copy it as it is. The rules behind
- * the types are in docs/systems/games-platform.md. Plugin API version 1 only
- * grows by optional members; anything that would break a published game gets a
- * new version number, and the server says which ones it accepts.
+ * the types are in docs/systems/games-platform.md. A version of the plugin API only
+ * grows by optional members. Version 2 is for modules in WebAssembly: an `entry.server`
+ * that ends in `.wasm`, and `entry.simulation`.
  */
 
 /** What a plugin may ask for in its manifest. */
@@ -18,8 +18,13 @@ export type GamePluginPermission =
   | 'ranking.read'
   /** `host.progression.settleRound()` */
   | 'ranking.write'
-  /** `game:realtime_open` in the web client: messages between the players' browsers. */
+  /** `game:realtime_open` in the web client: messages in real time, and the simulation. */
   | 'realtime.data';
+
+/** What a game asks for and works without. An admin allows or refuses it. */
+export type OptionalGamePermission =
+  /** Players connect to each other directly and see each other's address. */
+  | 'realtime.direct';
 
 // ─── Manifest ────────────────────────────────────────────────────────────────
 
@@ -39,6 +44,8 @@ export interface GameEntryPaths {
   client: string;
   icon: string;
   cover: string;
+  /** The rules of the match in WebAssembly, which the server calculates 128 times a second. */
+  simulation?: string;
 }
 
 /** Ed25519 signature over `<id>\n<version>\n<bundle.sha256>`. */
@@ -52,13 +59,15 @@ export interface GameManifestSignature {
 export interface GameManifest {
   schemaVersion: 1;
   /** Host API version the server entry is written for. Default 1. */
-  apiVersion?: number;
+  apiVersion?: 1 | 2;
   /**
    * What the game uses. A call that needs an undeclared permission throws.
    * Without this field the plugin gets, and asks for, the four that existed
    * before it: everything but `realtime.data`.
    */
   permissions?: GamePluginPermission[];
+  /** What the game works without. */
+  optionalPermissions?: OptionalGamePermission[];
   id: string;
   name: string;
   version: string;
@@ -177,6 +186,8 @@ export interface GameHostContext {
   getChannelSpaceId(channelId: string): string | null;
   isUserInVoice(channelId: string, userId: string): boolean;
   notifyChannel(channelId: string, roomId: string, roomListChanged?: boolean): void;
+  /** Says something to the simulation of a room. */
+  tellSimulation?(roomId: string, message: unknown): void;
   getProfiles(spaceId: string, userIds: string[]): Record<string, SanitizedGameProfile>;
   progression: GameHostProgression;
   log: GameHostLogger;
@@ -191,7 +202,7 @@ export interface VeyvoxGameServerPlugin {
     userId: string,
     body: unknown,
     query: Record<string, string>,
-  ): { roomId: string; result: unknown };
+  ): { roomId: string; result: unknown; /** For the simulation, when it starts. */ simulation?: unknown };
   getState(
     roomId: string,
     channelId: string,
@@ -205,6 +216,8 @@ export interface VeyvoxGameServerPlugin {
     body: unknown,
     query: Record<string, string>,
   ): unknown;
+  /** What the simulation of a room said. */
+  handleSimulation?(roomId: string, channelId: string, message: unknown): void;
   listRooms(channelId: string): GameRoomSummary[];
   hasActiveRooms?(): boolean;
   tick(): void;

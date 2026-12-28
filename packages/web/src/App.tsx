@@ -96,22 +96,6 @@ export function App() {
             path="/join/:inviteCode"
             element={<JoinPage />}
           />
-          <Route
-            path="/explore"
-            element={
-              <ProtectedRoute>
-                <Navigate to="/channels/@me" replace />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/backspace"
-            element={
-              <ProtectedRoute>
-                <Navigate to="/channels/@me" replace />
-              </ProtectedRoute>
-            }
-          />
           <Route path="/" element={<Navigate to="/channels/@me" replace />} />
           <Route path="*" element={<Navigate to="/channels/@me" replace />} />
         </Routes>

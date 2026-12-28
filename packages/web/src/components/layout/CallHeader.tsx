@@ -38,9 +38,9 @@ interface CallHeaderProps {
 /** Header of a joined voice channel or DM call: name, connection state and the panel toggles. */
 export function CallHeader({ icon, title, countLabel, floating, revealed }: CallHeaderProps) {
   const { t } = useTranslation(['spaces', 'voice']);
-  const isLiveKitConnected = useVoiceStore((s) => s.isLiveKitConnected);
+  const isCallConnected = useVoiceStore((s) => s.isCallConnected);
   const connectionError = useVoiceStore((s) => s.connectionError);
-  const rejoinPending = useVoiceStore((s) => s.voiceRejoinPending);
+  const isReconnecting = useVoiceStore((s) => s.voiceConnectionStatus === 'reconnecting');
   return (
     <div
       data-testid="voice-header-overlay"
@@ -50,11 +50,11 @@ export function CallHeader({ icon, title, countLabel, floating, revealed }: Call
       <div className="flex items-center gap-[10px] min-w-0">
         {icon}
         <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate">{title}</span>
-        {rejoinPending ? (
+        {isReconnecting ? (
           <span className="text-xs text-status-idle font-medium ml-2 whitespace-nowrap">{t('voice:status.reconnecting')}</span>
         ) : connectionError ? (
           <span className="text-xs text-txt-danger font-medium ml-2 whitespace-nowrap">{t('main.voice.connectionFailed')}</span>
-        ) : isLiveKitConnected ? (
+        ) : isCallConnected ? (
           <>
             <span className="text-xs text-status-online font-medium ml-2 whitespace-nowrap">{t('main.voice.connected')}</span>
             <span className="text-xs text-txt-tertiary ml-1 whitespace-nowrap">{countLabel}</span>

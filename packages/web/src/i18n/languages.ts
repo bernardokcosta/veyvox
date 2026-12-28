@@ -1,5 +1,5 @@
 /**
- * The languages Backspace ships, and how a browser or stored preference is
+ * The languages Veyvox ships, and how a browser or stored preference is
  * mapped onto them. Adding a language is one entry here plus its catalogs
  * under `src/locales/<code>/`; see docs/systems/localization.md.
  */
@@ -46,7 +46,7 @@ export type LanguagePreference = 'auto' | SupportedLanguage;
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'en';
 
 /** Kept from the community translation in PR #45 so its testers keep their choice. */
-export const LANGUAGE_STORAGE_KEY = 'backspace-language';
+export const LANGUAGE_STORAGE_KEY = 'veyvox-language';
 
 export const supportedLanguageCodes: readonly SupportedLanguage[] = supportedLanguages.map((l) => l.code);
 

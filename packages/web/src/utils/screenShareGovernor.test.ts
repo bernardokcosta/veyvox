@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Track, type Room } from 'livekit-client';
+import type { CallMedia } from '../voice/callMedia';
 import { INITIAL_GOVERNOR_STATE, isShareCpuLimited, stepGovernor, type GovernorState } from './screenShareGovernor';
 
 const POLL = 4_000;
@@ -40,39 +40,25 @@ describe('screen share frame rate governor', () => {
   });
 });
 
-describe('which encoders the governor listens to', () => {
-  const sender = (id: string, active: boolean, reason: string | Error) => ({
-    track: { id },
-    getParameters: () => ({ encodings: [{ active }] }),
-    getStats: async () => {
-      if (reason instanceof Error) throw reason;
-      return new Map([['out', { type: 'outbound-rtp', active, qualityLimitationReason: reason }]]);
-    },
-  });
-  /** A share published as `hevc` with a cloned `h264` fallback, plus an unrelated camera. */
-  const room = (...senders: ReturnType<typeof sender>[]) => ({
-    localParticipant: {
-      getTrackPublication: (source: Track.Source) => (source === Track.Source.ScreenShare
-        ? { track: { mediaStreamTrack: { id: 'hevc' }, simulcastCodecs: new Map([['h264', { mediaStreamTrack: { id: 'h264' } }]]) } }
-        : undefined),
-    },
-    engine: { pcManager: { publisher: { pc: { getSenders: () => [sender('camera', true, 'cpu'), ...senders] } } } },
-  }) as unknown as Room;
+describe('what the governor listens to', () => {
+  const report = (type: string, active: boolean, qualityLimitationReason: string) => ({ type, active, qualityLimitationReason });
+  const media = (source: string, direction: string, ...reports: object[]) => ({
+    statSources: () => [{ source, direction, getStats: async () => new Map(reports.map((entry, index) => [index, entry])) }],
+  }) as unknown as CallMedia;
 
-  it('hears the fallback encoder after a codec regression', async () => {
-    expect(await isShareCpuLimited(room(sender('hevc', false, 'none'), sender('h264', true, 'cpu')))).toBe(true);
-    expect(await isShareCpuLimited(room(sender('hevc', false, 'cpu'), sender('h264', true, 'none')))).toBe(false);
+  it('hears any size of the share that is being encoded', async () => {
+    expect(await isShareCpuLimited(media('screen', 'send', report('outbound-rtp', true, 'none'), report('outbound-rtp', true, 'cpu')))).toBe(true);
+    expect(await isShareCpuLimited(media('screen', 'send', report('outbound-rtp', true, 'bandwidth')))).toBe(false);
   });
 
-  it('counts either encoder while both work, and survives one that cannot be read', async () => {
-    expect(await isShareCpuLimited(room(sender('hevc', true, 'none'), sender('h264', true, 'cpu')))).toBe(true);
-    expect(await isShareCpuLimited(room(sender('hevc', true, 'cpu'), sender('h264', true, 'bandwidth')))).toBe(true);
-    expect(await isShareCpuLimited(room(sender('hevc', true, new Error('gone')), sender('h264', true, 'cpu')))).toBe(true);
+  it('says nothing while nobody watches, without a share, or about a share of somebody else', async () => {
+    expect(await isShareCpuLimited(media('screen', 'send', report('outbound-rtp', false, 'cpu')))).toBeNull();
+    expect(await isShareCpuLimited(media('camera', 'send', report('outbound-rtp', true, 'cpu')))).toBeNull();
+    expect(await isShareCpuLimited(media('screen', 'receive', report('outbound-rtp', true, 'cpu')))).toBeNull();
   });
 
-  it('says nothing without a readable sender', async () => {
-    expect(await isShareCpuLimited(room())).toBeNull();
-    expect(await isShareCpuLimited(room(sender('hevc', false, 'cpu')))).toBeNull();
-    expect(await isShareCpuLimited(room(sender('hevc', true, new Error('gone'))))).toBeNull();
+  it('survives a share that ends while it is read', async () => {
+    const gone = { statSources: () => [{ source: 'screen', direction: 'send', getStats: () => Promise.reject(new Error('gone')) }] };
+    expect(await isShareCpuLimited(gone as unknown as CallMedia)).toBeNull();
   });
 });

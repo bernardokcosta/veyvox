@@ -194,7 +194,6 @@
       "referenced": "Referenciados",
       "orphanedFiles": "Arquivos órfãos",
       "unlinkedUploads": "Uploads não vinculados",
-      "danglingRecords": "Registros sem mensagem",
       "staleUploads": "Uploads obsoletos"
     },
     "breakdown": {
@@ -389,12 +388,12 @@
       "manualIntro": "O update.sh acompanha o projeto a partir da versão 1.0.5. Em um checkout do Git, <code>git pull</code> o traz. Caso contrário, execute as etapas manualmente, depois de criar um snapshot com <code>./backup.sh</code>.",
       "prebuiltInstall": "Instalação por imagem pré-compilada:",
       "sourceInstall": "Instalação a partir do código-fonte:",
-      "manualWarning": "Nomeie explicitamente o serviço <code>backspace</code> e não passe <code>--remove-orphans</code>. O Compose sugerirá essa opção se você executar outros contêineres neste projeto, e ela os excluiria."
+      "manualWarning": "Nomeie explicitamente o serviço <code>veyvox</code> e não passe <code>--remove-orphans</code>. O Compose sugerirá essa opção se você executar outros contêineres neste projeto, e ela os excluiria."
     },
     "upToDate": "Você está na versão mais recente.",
     "disabled": {
       "title": "As verificações de atualização estão desativadas",
-      "description": "Esta instância não entrará em contato com o GitHub. Defina <code>BACKSPACE_UPDATE_CHECK=true</code> no seu <code>.env</code> para permitir a consulta ou verifique a página de versões manualmente."
+      "description": "Esta instância não entrará em contato com o GitHub. Defina <code>VEYVOX_UPDATE_CHECK=true</code> no seu <code>.env</code> para permitir a consulta ou verifique a página de versões manualmente."
     },
     "rateLimited": {
       "title": "Limite de consultas do GitHub atingido",
@@ -529,11 +528,17 @@
       "profilesRead": "Ler nomes e avatares dos membros",
       "rankingRead": "Ler o ranking",
       "rankingWrite": "Registrar resultados e dar XP",
-      "realtimeData": "Trocar dados diretamente com os outros jogadores da chamada"
+      "realtimeData": "Trocar dados com os outros jogadores em tempo real"
     },
     "pending": {
       "message": "A versão {{version}} pede mais acesso:",
       "approve": "Aprovar e atualizar"
+    },
+    "direct": {
+      "label": "Ligar os jogadores diretamente",
+      "hint": "Assim, os jogadores veem o endereço IP uns dos outros. Com isto desligado, tudo passa por este servidor.",
+      "undecided": "Este jogo pede isso. Fica desligado até você ligar.",
+      "aria": "Ligar diretamente os jogadores de {{name}}"
     }
   },
   "mobile": {

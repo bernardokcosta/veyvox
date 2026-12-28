@@ -186,7 +186,6 @@
       "referenced": "มีการอ้างอิง",
       "orphanedFiles": "ไฟล์กำพร้า",
       "unlinkedUploads": "อัปโหลดไม่โยง",
-      "danglingRecords": "เรคอร์ดค้าง",
       "staleUploads": "อัปโหลดเก่า"
     },
     "breakdown": {
@@ -362,12 +361,12 @@
       "manualIntro": "update.sh มาตั้งแต่ 1.0.5 ในสำเนา git <code>git pull</code> เพิ่มให้ มิฉะนั้นทำเองหลังสแน็ปด้วย <code>./backup.sh</code>",
       "prebuiltInstall": "ติดตั้งอิมเมจสำเร็จ:",
       "sourceInstall": "ติดตั้งจากซอร์ส:",
-      "manualWarning": "ระบุเซอร์วิส <code>backspace</code> ชัดเจนและอย่าส่ง <code>--remove-orphans</code> Compose เสนอหากมีคอนเทนเนอร์อื่นในโปรเจกต์นี้ และจะลบมัน"
+      "manualWarning": "ระบุเซอร์วิส <code>veyvox</code> ชัดเจนและอย่าส่ง <code>--remove-orphans</code> Compose เสนอหากมีคอนเทนเนอร์อื่นในโปรเจกต์นี้ และจะลบมัน"
     },
     "upToDate": "คุณใหม่สุดแล้ว",
     "disabled": {
       "title": "ปิดตรวจอัปเดต",
-      "description": "อินสแตนซ์นี้ไม่ติดต่อ GitHub ตั้ง <code>BACKSPACE_UPDATE_CHECK=true</code> ใน <code>.env</code> เพื่ออนุญาตตรวจ หรือดูหน้ารุ่นเอง"
+      "description": "อินสแตนซ์นี้ไม่ติดต่อ GitHub ตั้ง <code>VEYVOX_UPDATE_CHECK=true</code> ใน <code>.env</code> เพื่ออนุญาตตรวจ หรือดูหน้ารุ่นเอง"
     },
     "rateLimited": {
       "title": "GitHub จำกัดอัตรา",
@@ -473,11 +472,17 @@
       "profilesRead": "อ่านชื่อและอวาตาร์ของสมาชิก",
       "rankingRead": "อ่านอันดับ",
       "rankingWrite": "บันทึกผลและให้ XP",
-      "realtimeData": "แลกเปลี่ยนข้อมูลโดยตรงกับผู้เล่นคนอื่นในสาย"
+      "realtimeData": "แลกเปลี่ยนข้อมูลกับผู้เล่นคนอื่นแบบเรียลไทม์"
     },
     "pending": {
       "message": "เวอร์ชัน {{version}} ขอสิทธิ์เพิ่ม:",
       "approve": "อนุมัติและอัปเดต"
+    },
+    "direct": {
+      "label": "เชื่อมต่อผู้เล่นโดยตรง",
+      "hint": "ผู้เล่นจะเห็นที่อยู่ IP ของกันและกัน เมื่อปิดอยู่ ทุกอย่างจะผ่านเซิร์ฟเวอร์นี้",
+      "undecided": "เกมนี้ขอสิ่งนี้ จะปิดอยู่จนกว่าคุณจะเปิด",
+      "aria": "เชื่อมต่อผู้เล่นของ {{name}} โดยตรง"
     }
   }
 }

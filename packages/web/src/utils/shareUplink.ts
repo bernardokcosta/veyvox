@@ -1,6 +1,8 @@
-import type { Room } from 'livekit-client';
-import type { ConnectionSample } from './connectionSample';
+import { getCallMedia } from '../voice/currentCall';
+import { createConnectionSampler, type ConnectionSample } from './connectionSample';
 import { limitScreenShareBitrate } from './screenShare';
+
+const READ_EVERY_MS = 1_000;
 
 /** The video sends about all the browser believes the upload can carry. */
 const FILLED = 0.85;
@@ -58,19 +60,14 @@ export function stepShareLimit(state: ShareLimit, { uploadKbps, videoKbps }: Pic
   return { ...state, kbps: Math.round(state.kbps * RAISE), filledReads: 0, calmReads: 0, sinceRaise: 0 };
 }
 
-/**
- * Keeps this person's screen share from filling their upload while a game talks
- * over the same connection. Left alone the share takes all there is, and every
- * packet of the game then waits in the router behind it.
- */
 export function createShareUplinkGuard(): {
-  update: (room: Room, sample: ConnectionSample) => void;
-  stop: (room: Room | null) => void;
+  update: (sample: ConnectionSample) => void;
+  stop: () => void;
 } {
   let state = NO_LIMIT;
   let busy = false;
   return {
-    update(room, sample) {
+    update(sample) {
       if (busy) return;
       const next = stepShareLimit(state, sample);
       if (next.kbps === state.kbps) {
@@ -78,16 +75,44 @@ export function createShareUplinkGuard(): {
         return;
       }
       busy = true;
-      void limitScreenShareBitrate(room, next.kbps === null ? null : next.kbps * 1000).then((applied) => {
+      void limitScreenShareBitrate(next.kbps === null ? null : next.kbps * 1000).then((applied) => {
         // Stopped meanwhile, or not taken by the encoder: the next read decides anew.
         if (busy && applied) state = next;
         busy = false;
       });
     },
-    stop(room) {
+    stop() {
       state = NO_LIMIT;
       busy = false;
-      void limitScreenShareBitrate(room, null);
+      void limitScreenShareBitrate(null);
     },
+  };
+}
+
+/**
+ * Keeps this person's screen share from filling their upload while a game talks to
+ * the server. Left alone the share takes all there is, and every packet of the game
+ * then waits in the router behind it. Returns what ends it.
+ */
+export function holdShareBack(): () => void {
+  const guard = createShareUplinkGuard();
+  const sample = createConnectionSampler();
+  let isOver = false;
+  const timer = setInterval(() => {
+    const media = getCallMedia();
+    if (!media) {
+      return;
+    }
+    void sample(media).then((measured) => {
+      if (!isOver) {
+        guard.update(measured);
+      }
+    });
+  }, READ_EVERY_MS);
+
+  return () => {
+    isOver = true;
+    clearInterval(timer);
+    guard.stop();
   };
 }

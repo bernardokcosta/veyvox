@@ -8,18 +8,18 @@ const assert = require('node:assert/strict');
 const { createSdrCaptureTransport } = require('../../dist/sdrCaptureTransport.js');
 const { createSdrCaptureController, registerSdrCaptureIpc, resolveNativeSdrSource, resolveSdrPreselection } = require('../../dist/sdrCapture.js');
 
-const evidence = process.env.BACKSPACE_SDR_SMOKE_DIR;
-if (!evidence || !process.env.BACKSPACE_SDR_NATIVE) throw new Error('Use the isolated SDR smoke runner');
+const evidence = process.env.VEYVOX_SDR_SMOKE_DIR;
+if (!evidence || !process.env.VEYVOX_SDR_NATIVE) throw new Error('Use the isolated SDR smoke runner');
 const stage = (message) => fs.appendFileSync(path.join(evidence, 'stages.log'), `${message}\n`);
 stage('fixture initialized');
-app.setName('Backspace SDR Capture Test');
+app.setName('Veyvox SDR Capture Test');
 stage('test app name set');
 const profile = path.join(evidence, 'profile');
 fs.mkdirSync(profile, { recursive: true });
 app.setPath('userData', profile);
 stage('isolated profile configured');
-const mode = process.env.BACKSPACE_SDR_SMOKE_MODE;
-const native = mode === 'baseline' ? null : require(process.env.BACKSPACE_SDR_NATIVE);
+const mode = process.env.VEYVOX_SDR_SMOKE_MODE;
+const native = mode === 'baseline' ? null : require(process.env.VEYVOX_SDR_NATIVE);
 stage(native ? 'native module loaded' : 'Electron baseline without native module');
 const sessionId = '8dfd1bcd-7b0d-4a1c-9031-40d830256b67';
 let window;
@@ -360,7 +360,7 @@ app.whenReady().then(async () => {
     show: mode === 'capture',
     webPreferences: {
       sandbox: true, contextIsolation: true, nodeIntegration: false,
-      backgroundThrottling: false, preload: mode === 'capture' ? process.env.BACKSPACE_SDR_PRELOAD : path.join(__dirname, 'preload.cjs'),
+      backgroundThrottling: false, preload: mode === 'capture' ? process.env.VEYVOX_SDR_PRELOAD : path.join(__dirname, 'preload.cjs'),
     },
   });
   stage('sandboxed window created');

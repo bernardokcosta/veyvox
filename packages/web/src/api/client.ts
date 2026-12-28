@@ -1,5 +1,5 @@
 import type { ChatCommandsResponse, CreateInteractionRequest, CreateInteractionResponse } from '@veyvox/shared';
-import type { PersonalSticker, StickerPackSummary, StickerPackDetail, StickerPackItem, FavoriteSticker } from '@veyvox/shared/src/stickers';
+import type { PersonalSticker, StickerPackSummary, StickerPackDetail, LibraryPack, NewStickerPack, StickerPackItem, FavoriteSticker } from '@veyvox/shared/src/stickers';
 import type { SoundboardDocument, SoundboardSettings, SoundboardSound } from '@veyvox/shared/src/soundboard';
 import type { GameIconUpload } from '@veyvox/shared/src/gameIcons';
 import type {
@@ -10,8 +10,10 @@ import type {
   GameInstallPreview,
   GamePluginPermission,
   InstalledGameInfo,
+  OptionalGameDecisions,
   SpaceGameInfo,
 } from '@veyvox/shared/src/games';
+import type { Admission } from '../games/channel/transport';
 import { isErrorCode, type ErrorCode, type ErrorDetails } from '@veyvox/shared/src/errors';
 import i18n from '../i18n';
 import { isRateLimitScope, parseRetryAfterSeconds, type RateLimitScope } from '@veyvox/shared/src/retryAfter';
@@ -47,7 +49,6 @@ import type {
   UpdateUserRequest,
   JoinSpaceRequest,
   UpdateMemberRequest,
-  LiveKitTokenResponse,
   CreateDmRequest,
   AddDmMemberRequest,
   CreateGroupDmRequest,
@@ -107,7 +108,6 @@ import type {
   BotSpacesResponse,
 } from '@veyvox/shared';
 import type { Bookmark, BookmarkKind, BookmarkPage } from '@veyvox/shared/src/bookmarks';
-import { MESSAGE_PAGING_AFTER, MESSAGE_PAGING_HEADER } from '@veyvox/shared';
 import { recordDiagnostic } from '../utils/diagnostics';
 import { diagnosticError } from '@veyvox/shared/src/diagnostics';
 
@@ -124,19 +124,9 @@ export interface CheckUsernameResponse {
 }
 
 /**
- * A history request with an `after` cursor. `forward` is false when the
- * server ignored the cursor (it predates forward paging): `messages` is then
- * the newest page, not the page after the cursor.
- */
-export interface HistoryPageAfter<T> {
-  messages: T[];
-  forward: boolean;
-}
-
-/**
  * A channel or category override write. `version` is the version of the row
- * the edit started from (`overrideVersion`, permissions.md "Concurrent
- * edits"); the server answers 409 `overrides_conflict` when the row has
+ * the edit started from (`overrideVersion`, permissions.md "Two editors at once");
+ * the server answers 409 `overrides_conflict` when the row has
  * changed since. A server from before the check ignores it.
  */
 export interface OverrideWriteBody {
@@ -179,6 +169,14 @@ function readErrorBody(body: unknown): { errorText?: string; code?: ErrorCode; d
     ? (record.details as ErrorDetails)
     : undefined;
   return { errorText, code, details };
+}
+
+/** What an admin can change about an installed game. */
+export interface GameSettingsChange {
+  autoUpdate?: boolean;
+  enabledByDefault?: boolean;
+  disabled?: boolean;
+  optionalPermissions?: OptionalGameDecisions;
 }
 
 export class HttpError extends Error {
@@ -295,7 +293,7 @@ export class VeyvoxApiClient {
     delete: (id: string) => Promise<{ success: boolean }>;
     messages: (id: string, before?: string, limit?: number) => Promise<MessageWithUser[]>;
     messagesAround: (id: string, messageId: string, limit?: number) => Promise<MessageWithUser[]>;
-    messagesAfter: (id: string, after: string, limit?: number) => Promise<HistoryPageAfter<MessageWithUser>>;
+    messagesAfter: (id: string, after: string, limit?: number) => Promise<MessageWithUser[]>;
     sendMessage: (channelId: string, data: CreateMessageRequest) => Promise<MessageWithUser>;
     /** Delivery acknowledgment only; never applies stale response data to UI. */
     sendMessageReceipt: (channelId: string, data: CreateMessageRequest) => Promise<void>;
@@ -338,7 +336,7 @@ export class VeyvoxApiClient {
     close: (id: string) => Promise<{ success: boolean }>;
     messages: (id: string, before?: string, limit?: number) => Promise<DmMessageWithUser[]>;
     messagesAround: (id: string, messageId: string, limit?: number) => Promise<DmMessageWithUser[]>;
-    messagesAfter: (id: string, after: string, limit?: number) => Promise<HistoryPageAfter<DmMessageWithUser>>;
+    messagesAfter: (id: string, after: string, limit?: number) => Promise<DmMessageWithUser[]>;
     sendMessage: (id: string, data: CreateDmMessageRequest) => Promise<DmMessageWithUser>;
     sendMessageReceipt: (id: string, data: CreateDmMessageRequest) => Promise<void>;
     updateMessage: (id: string, data: UpdateMessageRequest) => Promise<DmMessageWithUser>;
@@ -352,10 +350,10 @@ export class VeyvoxApiClient {
     /**
      * Owner-only: rename a local group DM and/or update its icon.
      */
-    updateMetadata: (channelId: string, body: { name?: string | null; icon?: string | null }) => Promise<DmChannel>;
+    updateMetadata: (channelId: string, body: { name?: string | null; icon?: string | null }) => Promise<Pick<DmChannel, 'id' | 'name' | 'icon' | 'metadataUpdatedAt'>>;
     /** Owner-only: remove an existing local member. */
     kickMember: (channelId: string, userId: string) => Promise<{ success: boolean }>;
-    transferOwnership: (channelId: string, body: TransferOwnershipRequest) => Promise<DmChannel>;
+    transferOwnership: (channelId: string, body: TransferOwnershipRequest) => Promise<{ success: boolean }>;
     spaceInvite: (body: SpaceInviteRequest) => Promise<SpaceInviteResponse>;
   };
 
@@ -368,11 +366,6 @@ export class VeyvoxApiClient {
     cancelRequest: (id: string) => Promise<{ success: boolean }>;
     search: (q: string) => Promise<User[]>;
     discover: (q?: string, limit?: number, offset?: number) => Promise<{ users: DiscoverUser[]; total: number }>;
-  };
-
-  readonly livekit: {
-    token: (channelId: string) => Promise<LiveKitTokenResponse>;
-    dmToken: (dmChannelId: string) => Promise<LiveKitTokenResponse>;
   };
 
   readonly settings: {
@@ -480,7 +473,7 @@ export class VeyvoxApiClient {
   };
   stickerLibrary: {
     get: () => Promise<{
-      privatePacks: StickerPackDetail[];
+      privatePacks: LibraryPack[];
       spaces: Array<{
         spaceId: string;
         name: string;
@@ -488,14 +481,14 @@ export class VeyvoxApiClient {
         avatarColor?: string | null;
         canCreate: boolean;
         canManage: boolean;
-        pack: StickerPackDetail | null;
+        pack: LibraryPack | null;
       }>;
       favorites: FavoriteSticker[];
     }>;
-    createPrivatePack: (data: { name: string; description?: string }) => Promise<StickerPackDetail>;
-    renamePrivatePack: (packId: string, name: string) => Promise<StickerPackDetail>;
+    createPrivatePack: (data: { name: string; description?: string }) => Promise<LibraryPack>;
+    renamePrivatePack: (packId: string, name: string) => Promise<LibraryPack>;
     deletePrivatePack: (packId: string) => Promise<{ success: boolean }>;
-    createSpacePack: (spaceId: string) => Promise<StickerPackDetail>;
+    createSpacePack: (spaceId: string) => Promise<LibraryPack>;
     addItem: (packId: string, data: { name: string; image: string }) => Promise<StickerPackItem>;
     renameItem: (packId: string, itemId: string, name: string) => Promise<StickerPackItem>;
     removeItem: (packId: string, itemId: string) => Promise<{ success: boolean }>;
@@ -508,14 +501,16 @@ export class VeyvoxApiClient {
     createRoom: (channelId: string, gameId: string, body?: unknown, query?: Record<string, string>) => Promise<{ roomId: string; version: string; features?: GameRoomFeatures; result: unknown }>;
     readRoom: (channelId: string, gameId: string, roomId: string, query?: Record<string, string>) => Promise<unknown>;
     commandRoom: (channelId: string, gameId: string, roomId: string, body?: unknown, query?: Record<string, string>) => Promise<unknown>;
+    /** Lets us into the running match: where it is, and a ticket for it. */
+    enterRoom: (channelId: string, gameId: string, roomId: string) => Promise<Admission>;
     ranking: (spaceId: string, gameId: string, query?: Record<string, string>) => Promise<GameRankingPage>;
   };
 
   readonly adminGames: {
     list: () => Promise<{ games: InstalledGameInfo[] }>;
     preview: (manifestUrl: string) => Promise<{ preview: GameInstallPreview }>;
-    install: (manifestUrl: string, manifestHash: string) => Promise<{ game: InstalledGameInfo }>;
-    updateSettings: (gameId: string, patch: { autoUpdate?: boolean; enabledByDefault?: boolean; disabled?: boolean }) => Promise<{ game: InstalledGameInfo }>;
+    install: (manifestUrl: string, manifestHash: string, optionalPermissions?: OptionalGameDecisions) => Promise<{ game: InstalledGameInfo }>;
+    updateSettings: (gameId: string, patch: GameSettingsChange) => Promise<{ game: InstalledGameInfo }>;
     /** `permissions` approves what a pending update asks for. */
     update: (gameId: string, permissions?: GamePluginPermission[]) => Promise<{ game: InstalledGameInfo }>;
     rollback: (gameId: string) => Promise<{ game: InstalledGameInfo }>;
@@ -540,7 +535,7 @@ export class VeyvoxApiClient {
     install: (id: string) => Promise<{ success: boolean }>;
     uninstall: (id: string) => Promise<{ success: boolean }>;
     myPacks: () => Promise<StickerPackDetail[]>;
-    createPack: (data: { name: string; description?: string; coverAssetId?: string }) => Promise<StickerPackSummary>;
+    createPack: (data: { name: string; description?: string; coverAssetId?: string }) => Promise<NewStickerPack>;
     listCreated: () => Promise<StickerPackSummary[]>;
     getCreated: (id: string) => Promise<StickerPackDetail>;
     updatePack: (id: string, data: { name: string; description: string }) => Promise<{ success: boolean }>;
@@ -666,22 +661,7 @@ export class VeyvoxApiClient {
       });
     }
 
-    /**
-     * The page after `after` in a channel's or DM's history. `forward` says
-     * whether the server honoured the cursor; a server that predates forward
-     * paging answers with the newest page instead (docs/systems/api.md,
-     * "Message history paging").
-     */
-    async function historyAfter<T>(path: string, after: string, limit: number): Promise<HistoryPageAfter<T>> {
-      const params = new URLSearchParams();
-      params.set('after', after);
-      params.set('limit', String(limit));
-      const target = `${path}?${params}`;
-      return safeRead(`history:${target}`, signal => send('GET', target, undefined, true, async response => ({
-        messages: await response.json() as T[],
-        forward: response.headers.get(MESSAGE_PAGING_HEADER) === MESSAGE_PAGING_AFTER,
-      }), signal));
-    }
+    const afterQuery = (after: string, limit: number) => String(new URLSearchParams({ after, limit: String(limit) }));
     const buildQuery = (query?: Record<string, string>): string => {
       if (!query) return '';
       const params = new URLSearchParams();
@@ -712,6 +692,11 @@ export class VeyvoxApiClient {
           `/channels/${encodeURIComponent(channelId)}/games/${encodeURIComponent(gameId)}/rooms/${encodeURIComponent(roomId)}${buildQuery(query)}`,
           body ?? {},
         ),
+      enterRoom: (channelId, gameId, roomId) =>
+        request<Admission>(
+          'POST',
+          `/channels/${encodeURIComponent(channelId)}/games/${encodeURIComponent(gameId)}/rooms/${encodeURIComponent(roomId)}/realtime`,
+        ),
       ranking: (spaceId, gameId, query) =>
         request<GameRankingPage>(
           'GET',
@@ -722,8 +707,8 @@ export class VeyvoxApiClient {
       list: () => request<{ games: InstalledGameInfo[] }>('GET', '/admin/games'),
       preview: (manifestUrl) =>
         request<{ preview: GameInstallPreview }>('POST', '/admin/games/preview', { manifestUrl }),
-      install: (manifestUrl, manifestHash) =>
-        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl, manifestHash }),
+      install: (manifestUrl, manifestHash, optionalPermissions) =>
+        request<{ game: InstalledGameInfo }>('POST', '/admin/games', { manifestUrl, manifestHash, optionalPermissions }),
       updateSettings: (gameId, patch) =>
         request<{ game: InstalledGameInfo }>('PATCH', `/admin/games/${encodeURIComponent(gameId)}`, patch),
       update: (gameId, permissions) =>
@@ -788,7 +773,7 @@ export class VeyvoxApiClient {
       install: (id) => request<{ success: boolean }>('POST', `/sticker-store/packs/${encodeURIComponent(id)}/install`),
       uninstall: (id) => request<{ success: boolean }>('DELETE', `/sticker-store/packs/${encodeURIComponent(id)}/install`),
       myPacks: () => request<StickerPackDetail[]>('GET', '/sticker-store/my-packs'),
-      createPack: (data) => request<StickerPackSummary>('POST', '/sticker-packs', data),
+      createPack: (data) => request<NewStickerPack>('POST', '/sticker-packs', data),
       listCreated: () => request<StickerPackSummary[]>('GET', '/sticker-packs/created'),
       getCreated: (id) => request<StickerPackDetail>('GET', `/sticker-packs/${encodeURIComponent(id)}`),
       updatePack: (id, data) => request<{ success: boolean }>('PATCH', `/sticker-packs/${encodeURIComponent(id)}`, data),
@@ -907,7 +892,7 @@ export class VeyvoxApiClient {
         return request<MessageWithUser[]>('GET', `/channels/${id}/messages?${params}`);
       },
       messagesAfter: (id: string, after: string, limit = 50) =>
-        historyAfter<MessageWithUser>(`/channels/${id}/messages`, after, limit),
+        request<MessageWithUser[]>('GET', `/channels/${id}/messages?${afterQuery(after, limit)}`),
       messagesAround: (id: string, messageId: string, limit = 50) => {
         const params = new URLSearchParams();
         params.set('messageId', messageId);
@@ -979,7 +964,7 @@ export class VeyvoxApiClient {
         return request<DmMessageWithUser[]>('GET', `/dm/${id}/messages?${params}`);
       },
       messagesAfter: (id: string, after: string, limit = 50) =>
-        historyAfter<DmMessageWithUser>(`/dm/${id}/messages`, after, limit),
+        request<DmMessageWithUser[]>('GET', `/dm/${id}/messages?${afterQuery(after, limit)}`),
       messagesAround: (id: string, messageId: string, limit = 50) => {
         const params = new URLSearchParams();
         params.set('messageId', messageId);
@@ -1006,9 +991,9 @@ export class VeyvoxApiClient {
       leave: (dmChannelId: string) =>
         request<{ success: boolean }>('DELETE', `/dm/${dmChannelId}/members`),
       updateMetadata: (channelId, body) =>
-        request<DmChannel>('PATCH', `/dm/${encodeURIComponent(channelId)}`, body),
+        request('PATCH', `/dm/${encodeURIComponent(channelId)}`, body),
       kickMember: (channelId, userId) => request<{ success: boolean }>('DELETE', `/dm/${encodeURIComponent(channelId)}/members/${encodeURIComponent(userId)}`),
-      transferOwnership: (channelId, body) => request<DmChannel>('POST', `/dm/${encodeURIComponent(channelId)}/transfer`, body),
+      transferOwnership: (channelId, body) => request<{ success: boolean }>('POST', `/dm/${encodeURIComponent(channelId)}/transfer`, body),
       spaceInvite: (body) =>
         request<SpaceInviteResponse>('POST', '/dm/space-invite', body),
     };
@@ -1029,13 +1014,6 @@ export class VeyvoxApiClient {
         params.set('offset', String(offset));
         return request<{ users: DiscoverUser[]; total: number }>('GET', `/social/discover?${params}`);
       },
-    };
-
-    this.livekit = {
-      token: (channelId: string) =>
-        request<LiveKitTokenResponse>('POST', '/livekit/token', { channelId }),
-      dmToken: (dmChannelId: string) =>
-        request<LiveKitTokenResponse>('POST', '/livekit/token', { dmChannelId }),
     };
 
     this.settings = {
@@ -1197,7 +1175,7 @@ export class VeyvoxApiClient {
         request<AdminResetPasswordResponse>('POST', `/admin/users/${userId}/reset-password`),
       deleteUser: userId => request<{ success: boolean }>('DELETE', `/admin/users/${encodeURIComponent(userId)}`),
       // `refresh` bypasses the server's six-hour cache for an explicit
-      // "Check again" click. It cannot bypass BACKSPACE_UPDATE_CHECK.
+      // "Check again" click. It cannot bypass VEYVOX_UPDATE_CHECK.
       updateStatus: (refresh = false) =>
         request<InstanceUpdateStatus>(
           'GET',
@@ -1222,7 +1200,7 @@ export class VeyvoxApiClient {
 
 function handleUnauthorized(): void {
   api.cancelPendingReads();
-  localStorage.removeItem('backspace_token');
+  localStorage.removeItem('veyvox_token');
   if (
     !window.location.pathname.startsWith('/login') &&
     !window.location.pathname.startsWith('/register')
@@ -1233,7 +1211,7 @@ function handleUnauthorized(): void {
 
 export const api = new VeyvoxApiClient(
   '/api',
-  () => localStorage.getItem('backspace_token'),
+  () => localStorage.getItem('veyvox_token'),
   handleUnauthorized,
 );
 

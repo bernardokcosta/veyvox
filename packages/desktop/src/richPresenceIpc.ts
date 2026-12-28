@@ -9,7 +9,7 @@ import path from 'path';
  * Unix domain sockets named discord-ipc-0 … discord-ipc-9. By speaking that
  * protocol ourselves we can receive their activity pushes (osu!lazer's
  * "Playing [map] / streaming from menu", elapsed time, cover art) and surface
- * them as Backspace activities.
+ * them as Veyvox activities.
  *
  * Protocol (verified against public protocol documentation and the open-source
  * client library osu!lazer uses):
@@ -383,7 +383,7 @@ function handleHandshakePayload(conn: Connection, payload: unknown): boolean {
       v: 1,
       cfg: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' },
       config: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' },
-      user: { id: '123456789012345678', username: 'backspace', discriminator: '0', avatar: null, bot: false, flags: 0 },
+      user: { id: '123456789012345678', username: 'veyvox', discriminator: '0', avatar: null, bot: false, flags: 0 },
     },
   });
   return true;

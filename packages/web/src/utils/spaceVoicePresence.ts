@@ -4,7 +4,7 @@
  *
  * The source is `voiceStore.voiceUsers` (channel id → user ids), which the
  * server fills for every space the user can see, open or not (websocket.md,
- * "Voice-state assembly"). DM call rooms are not in the channel index and never
+ * "Ready"). DM call rooms are not in the channel index and never
  * count.
  */
 

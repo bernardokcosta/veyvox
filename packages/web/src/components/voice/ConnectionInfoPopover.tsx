@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { primaryScreenTrack, useTrackStats, AudioTrackStat, VideoTrackStat } from '../../hooks/useTrackStats';
-import { getActiveRoom } from '../../hooks/useLiveKit';
+import { getCallMedia } from '../../voice/currentCall';
 import { useFloatingPosition } from '../../hooks/useFloatingPosition';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
 import i18n from '../../i18n';
@@ -247,7 +247,7 @@ export function ConnectionInfoPopover({ open, onClose, anchorRef }: ConnectionIn
 
   if (!open) return null;
 
-  const room = getActiveRoom();
+  const isInCall = getCallMedia() !== null;
   const outboundScreen = stats && primaryScreenTrack(stats.videoTracks, 'send');
 
   return createPortal(
@@ -261,7 +261,7 @@ export function ConnectionInfoPopover({ open, onClose, anchorRef }: ConnectionIn
       </div>
 
       <div className="px-3 py-2 max-h-[calc(calc(100*var(--app-vh))-56px)] overflow-y-auto scrollbar-thin">
-        {!room ? (
+        {!isInCall ? (
           <div className="text-[12px] text-txt-tertiary py-2 text-center">{t('voice:connectionInfo.notConnected')}</div>
         ) : !stats ? (
           <div className="text-[12px] text-txt-tertiary py-2 text-center">{t('voice:connectionInfo.gathering')}</div>
@@ -346,7 +346,7 @@ export function ConnectionInfoPopover({ open, onClose, anchorRef }: ConnectionIn
             )}
           </>
         )}
-        <StreamRecorder inCall={!!room} />
+        <StreamRecorder inCall={isInCall} />
       </div>
     </div>,
     portalContainer,

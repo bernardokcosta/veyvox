@@ -471,12 +471,8 @@
       "auto": "自动画质",
       "recommended": "推荐编解码器：{{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "编码器由 Chromium 选择；硬件加速取决于设备和驱动。如果有观众无法接收 H265，直播将为所有人切换为 H264。",
-    "h265Unavailable": "此设备无法通过 WebRTC 发布 H265。",
-    "h265LocalFallback": "已保留您的 H265 偏好，但此设备的 WebRTC 不支持 H265。本次直播使用 H264。",
     "bitrate": "码率",
     "custom": "自定义",
     "auto": "自动",
@@ -500,7 +496,6 @@
       "includedLinux": "Linux 会共享全部声音，包括语音聊天：观看者会听到自己的声音。需要 PulseAudio，或带 pipewire-pulse 的 PipeWire。",
       "unavailableMac": "系统音频需要 macOS 13 或更高版本。"
     },
-    "systemAudioStartFailed": "无法携带系统音频启动推流。如果此平台不支持，请关闭共享系统音频。",
     "systemAudioAddFailed": "无法将系统音频添加到直播中。",
     "systemAudioAdding": "正在添加系统音频…",
     "systemAudioLiveUnavailable": "系统音频只能在开始直播时添加。请重新开始直播以包含系统音频。",

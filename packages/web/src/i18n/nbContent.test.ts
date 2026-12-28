@@ -29,7 +29,6 @@ describe('Norwegian Bokmål contextual content', () => {
     expect(spaces.notifications.suppressRoles).toBe('Undertrykk rolleomtaler');
     expect(spaces.notifications.mute.indefinite).toBe('Til jeg slår på varsler igjen');
     expect(spaces.notifications.mutedIndefinitely).toBe('Dempet til du slår på varsler igjen');
-    expect(voice.streamSettings.systemAudioStartFailed).toContain('Slå av Systemlyd');
   });
 
   it('describes per-listener mute without claiming a server mute', () => {

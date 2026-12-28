@@ -1,18 +1,23 @@
 #!/bin/sh
-# Runs as root: make the (bind-mounted, host-owned) data dir writable by the
-# non-root `node` user, then drop privileges via gosu and exec the CMD. This
-# lets the container run as uid 1000 while still owning ./data on hosts where
-# the bind mount was created by a different uid.
-#
-# - Idempotent AND cheap: only chown entries not already node-owned, so after
-#   the first boot this is near-instant. A plain `chown -R` over a large
-#   uploads/ tree on slow Pi/SD storage would delay startup on EVERY restart.
-# - Non-fatal: on a bind mount that rejects chown (some CIFS/NFS backings),
-#   warn and continue rather than crash-looping under `restart: unless-stopped`
-#   (the old root container booted fine on such mounts).
+# Starts as root only to give the data directory to the user the server runs as, then
+# becomes that user for good.
 set -e
-mkdir -p /app/data/uploads
-chown node:node /app/data /app/data/uploads 2>/dev/null || true
-find /app/data ! -user node -exec chown node:node {} + 2>/dev/null || \
-  echo "docker-entrypoint: warning: could not chown /app/data; continuing (ensure it is writable by uid 1000)"
-exec gosu node "$@"
+
+# Voice needs an address that clients reach directly. DOMAIN without its port is one
+# wherever nothing stands between it and this machine.
+if [ -z "${MEDIA_PUBLIC_HOST:-}" ] && [ -n "${DOMAIN:-}" ]; then
+  MEDIA_PUBLIC_HOST="${DOMAIN%%:*}"
+  export MEDIA_PUBLIC_HOST
+fi
+
+if [ "$(id -u)" != 0 ]; then
+  exec "$@"
+fi
+
+# Only what is not theirs yet: going over a large uploads/ at every start takes long on
+# a slow disk. Some network drives refuse, and the server may still be able to write.
+mkdir -p /app/data/uploads || true
+find /app/data ! -uid 1000 -exec chown 1000:1000 {} + 2>/dev/null || \
+  echo "docker-entrypoint: could not give /app/data to uid 1000; make sure that it can write there" >&2
+
+exec setpriv --reuid=1000 --regid=1000 --clear-groups "$@"

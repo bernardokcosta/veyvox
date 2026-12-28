@@ -474,12 +474,8 @@
       "auto": "Automatische kwaliteit",
       "recommended": "Aanbevolen codec: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium kiest de encoder; hardwareversnelling hangt van apparaat en driver af. Als een kijker geen H265 kan ontvangen, schakelt de stream voor iedereen naar H264.",
-    "h265Unavailable": "H265 is niet beschikbaar voor WebRTC-publicatie op dit apparaat.",
-    "h265LocalFallback": "Je H265-voorkeur blijft bewaard, maar dit apparaat biedt hem niet voor WebRTC. Deze stream gebruikt H264.",
     "bitrate": "Bitrate",
     "custom": "Aangepast",
     "auto": "Auto",
@@ -503,7 +499,6 @@
       "includedLinux": "Linux deelt al het geluid, inclusief de voicechat: kijkers horen hun eigen stemmen. Vereist PulseAudio of PipeWire met pipewire-pulse.",
       "unavailableMac": "Systeemgeluid vereist macOS 13 of later."
     },
-    "systemAudioStartFailed": "Kon de stream niet met systeemgeluid starten. Schakel Systeemgeluid delen uit als dit platform het niet ondersteunt.",
     "systemAudioAddFailed": "Kon systeemgeluid niet aan de stream toevoegen.",
     "systemAudioAdding": "Systeemgeluid toevoegen…",
     "systemAudioLiveUnavailable": "Systeemgeluid kan alleen bij streamstart worden toegevoegd. Herstart de stream om het mee te nemen.",

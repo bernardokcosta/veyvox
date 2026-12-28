@@ -1,7 +1,2 @@
-# OSV-Scanner ratchet, consumed by .github/workflows/security.yml.
-# No dependency exceptions remain. The deepmerge CVE-2026-93753 waiver was
-# removed after eliminating its parent dependency edge and replacing only the
-# resolver's private constant clone with native structuredClone.
-# See docs/systems/security-scanning.md for evidence and patch exit conditions.
-# Any future exception needs a concrete rationale and expiry; scanners must not
-# be weakened merely to obtain a green dependency-update PR.
+# Exceptions for OSV-Scanner, used by .github/workflows/security.yml. There are none.
+# A future one needs its reason and a date it ends. See docs/systems/security-scanning.md.

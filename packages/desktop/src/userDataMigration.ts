@@ -1,16 +1,50 @@
 import fs from 'fs';
+import { execFileSync } from 'child_process';
 import path from 'path';
+import { APP_NAME, DEVELOPMENT_NAME } from './identity';
+import { OLD_PROFILE_FOLDERS } from './legacyNames';
+
+/** The updated app can start while the old one is still closing. */
+const OLD_APP_EXIT_TIMEOUT_MS = 15_000;
+const OLD_APP_POLL_MS = 250;
 
 export type MigrationResult =
-  | { kind: 'no-op'; reason: 'old-missing' | 'new-populated' | 'identical' }
+  | { kind: 'no-op'; reason: 'old-missing' | 'new-populated' | 'development' }
   | { kind: 'migrated'; from: string; to: string }
+  | { kind: 'busy'; from: string }
   | { kind: 'failed'; error: Error };
 
 export interface MigrationOptions {
   oldDir: string;
   newDir: string;
-  oldParent: string;
+  /** Removed too when moving the profile leaves it empty. */
+  emptyParent?: string;
 }
+
+/** What the migration asks of the system, replaced in tests. */
+export interface MigrationHost {
+  platform: NodeJS.Platform;
+  processName(pid: number): string | null;
+  sleep(milliseconds: number): void;
+}
+
+const systemHost: MigrationHost = {
+  platform: process.platform,
+  processName(pid) {
+    try {
+      return process.platform === 'linux'
+        ? fs.readFileSync(`/proc/${pid}/comm`, 'utf8')
+        : execFileSync('/bin/ps', ['-p', String(pid), '-o', 'comm='], { encoding: 'utf8' });
+    } catch {
+      return null;
+    }
+  },
+  // The profile folder has to be settled before Electron starts, so there is
+  // nothing else this process could do meanwhile.
+  sleep(milliseconds) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
+  },
+};
 
 function dirExists(dir: string): boolean {
   try {
@@ -41,53 +75,87 @@ function copyDirRecursive(src: string, dest: string): void {
   }
 }
 
-export function migrateUserData(opts: MigrationOptions): MigrationResult {
-  const { oldDir, newDir, oldParent } = opts;
+/**
+ * Whether the old app is using this profile. On Windows its open files make the
+ * rename fail instead, so nothing has to be asked there.
+ */
+function isInUse(profile: string, host: MigrationHost): boolean {
+  if (host.platform === 'win32') {
+    return false;
+  }
+
+  let lock: string;
+  try {
+    // Chromium's lock is a link named after its owner: `<host name>-<process id>`.
+    lock = fs.readlinkSync(path.join(profile, 'SingletonLock'));
+  } catch {
+    return false;
+  }
+
+  // After a crash the link stays, and its process id can belong to anything.
+  const pid = Number(lock.slice(lock.lastIndexOf('-') + 1));
+  return Number.isSafeInteger(pid) && pid > 0 && /backspace/i.test(host.processName(pid) ?? '');
+}
+
+function isSharingViolation(error: unknown, host: MigrationHost): boolean {
+  const code = (error as NodeJS.ErrnoException).code;
+  return host.platform === 'win32' && (code === 'EPERM' || code === 'EBUSY');
+}
+
+/** Copies to the other volume, and shows the copy under its name once it is complete. */
+function copyProfile(oldDir: string, newDir: string): void {
+  const staging = fs.mkdtempSync(`${newDir}.migrating-`);
+  try {
+    copyDirRecursive(oldDir, staging);
+    if (dirExists(newDir)) throw new Error('Profile destination appeared during migration');
+    fs.renameSync(staging, newDir);
+  } catch (error) {
+    try { fs.rmSync(staging, { recursive: true, force: true }); } catch { /* A leftover staging directory is never selected as userData. */ }
+    throw error;
+  }
+  // The original stays as a safety copy. The populated destination wins on
+  // every later start; the two are never merged.
+}
+
+export function migrateUserData(opts: MigrationOptions, host: MigrationHost = systemHost): MigrationResult {
+  const { oldDir, newDir, emptyParent } = opts;
 
   try {
-    if (path.resolve(oldDir) === path.resolve(newDir)) {
-      return { kind: 'no-op', reason: 'identical' };
-    }
     const destinationExists = dirExists(newDir);
-    if (destinationExists) {
-      if (!isEmpty(newDir)) {
-        return { kind: 'no-op', reason: 'new-populated' };
-      }
+    if (destinationExists && !isEmpty(newDir)) {
+      return { kind: 'no-op', reason: 'new-populated' };
     }
-    if (!dirExists(oldDir)) {
+    // Reading the source also refuses a profile that exists but is unreadable.
+    if (!dirExists(oldDir) || isEmpty(oldDir)) {
       return { kind: 'no-op', reason: 'old-missing' };
     }
-    // A stat-able but unreadable directory is not a safe profile to move.
-    fs.readdirSync(oldDir);
+    if (isInUse(oldDir, host)) {
+      return { kind: 'busy', from: oldDir };
+    }
+
     if (destinationExists) {
       fs.rmdirSync(newDir);
     }
-
     fs.mkdirSync(path.dirname(newDir), { recursive: true });
 
     try {
       fs.renameSync(oldDir, newDir);
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EXDEV') throw err;
-      // Never expose a partial copy as a usable profile. Staging is exclusively
-      // owned by this invocation and promotion stays on the destination volume.
-      const staging = fs.mkdtempSync(`${newDir}.migrating-`);
-      try {
-        copyDirRecursive(oldDir, staging);
-        if (dirExists(newDir)) throw new Error('Profile destination appeared during migration');
-        fs.renameSync(staging, newDir);
-      } catch (copyError) {
-        try { fs.rmSync(staging, { recursive: true, force: true }); } catch { /* A leftover staging directory is never selected as userData. */ }
-        throw copyError;
+    } catch (error) {
+      if (isSharingViolation(error, host)) {
+        return { kind: 'busy', from: oldDir };
       }
-      // Keep the cross-device original as a safety copy. The committed,
-      // populated destination wins on every subsequent startup; never merge.
+      if ((error as NodeJS.ErrnoException).code !== 'EXDEV') {
+        throw error;
+      }
+      copyProfile(oldDir, newDir);
     }
 
-    try {
-      fs.rmdirSync(oldParent);
-    } catch {
-      // Parent has other children, or doesn't exist — both fine.
+    if (emptyParent) {
+      try {
+        fs.rmdirSync(emptyParent);
+      } catch {
+        // Something else is in it.
+      }
     }
 
     return { kind: 'migrated', from: oldDir, to: newDir };
@@ -96,20 +164,45 @@ export function migrateUserData(opts: MigrationOptions): MigrationResult {
   }
 }
 
-/** Keep runtime crypto/profile identity separate from the public product name. */
+/** Moves the newest profile the app had under an earlier name. */
+function moveNewestProfile(appDataDir: string, host: MigrationHost): MigrationResult {
+  const newDir = path.join(appDataDir, APP_NAME);
+  for (const folders of OLD_PROFILE_FOLDERS) {
+    const result = migrateUserData({
+      oldDir: path.join(appDataDir, ...folders),
+      newDir,
+      emptyParent: folders.length > 1 ? path.join(appDataDir, ...folders.slice(0, -1)) : undefined,
+    }, host);
+    if (result.kind !== 'no-op' || result.reason !== 'old-missing') {
+      return result;
+    }
+  }
+  return { kind: 'no-op', reason: 'old-missing' };
+}
+
+/** Names the app and brings its profile over, before anything reads a profile path. */
 export function initializeUserData(app: {
+  isPackaged: boolean;
   setName(name: string): void;
   getPath(name: 'appData'): string;
-}): MigrationResult {
+}, host: MigrationHost = systemHost): MigrationResult {
   try {
-    app.setName('Backspace Fork');
+    if (!app.isPackaged) {
+      // Started from the source tree next to an installed app: taking its
+      // profile, or filling the folder it will move to, would sign it out.
+      app.setName(DEVELOPMENT_NAME);
+      return { kind: 'no-op', reason: 'development' };
+    }
+
+    app.setName(APP_NAME);
     const appDataDir = app.getPath('appData');
-    const oldParent = path.join(appDataDir, '@backspace');
-    return migrateUserData({
-      oldDir: path.join(oldParent, 'desktop'),
-      newDir: path.join(appDataDir, 'Backspace Fork'),
-      oldParent,
-    });
+
+    let result = moveNewestProfile(appDataDir, host);
+    for (let waited = 0; result.kind === 'busy' && waited < OLD_APP_EXIT_TIMEOUT_MS; waited += OLD_APP_POLL_MS) {
+      host.sleep(OLD_APP_POLL_MS);
+      result = moveNewestProfile(appDataDir, host);
+    }
+    return result;
   } catch (error) {
     return { kind: 'failed', error: error instanceof Error ? error : new Error(String(error)) };
   }

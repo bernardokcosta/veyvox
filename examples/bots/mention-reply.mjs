@@ -3,7 +3,7 @@
 // bot may behave differently on the same events.
 import { createBot, mentions } from './client.mjs';
 
-const bot = createBot({ baseUrl: process.env.BACKSPACE_URL, token: process.env.BOT_TOKEN });
+const bot = createBot({ baseUrl: process.env.VEYVOX_URL, token: process.env.BOT_TOKEN });
 const oneOnOne = new Set();   // DM channel ids known to be 1-on-1 (no owner)
 
 bot.run(async (event) => {

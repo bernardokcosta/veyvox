@@ -10,7 +10,7 @@ const MONITOR_WATCHDOG_MS = 12_000;
 const POSITION_DRIFT_TOLERANCE_MS = 1_500;
 const PROGRESS_REFRESH_INTERVAL_MS = 10_000;
 const NET_EASE_SETUP_HINT_DELAY_MS = 10_000;
-const DEBUG_MEDIA = process.env.BACKSPACE_DEBUG_MEDIA === '1';
+const DEBUG_MEDIA = process.env.VEYVOX_DEBUG_MEDIA === '1';
 
 let monitorProcess: ChildProcess | null = null;
 let monitorLines: Interface | null = null;
@@ -36,17 +36,16 @@ export function isBrowserPlayer(player?: string): boolean {
 /**
  * Whether an SMTC session belongs to this app itself and must never become a
  * "listening" activity. The app registers the AppUserModelId
- * `io.github.bernardokcosta.backspacefork` (main.ts) and its document title is
+ * `io.github.bernardokcosta.veyvox` (main.ts) and its document title is
  * "Veyvox" (web/index.html), so any audible element in our own
- * renderer — a rogue LiveKit element before the AppLayout observer kills it,
- * an unmuted tile, a cue — surfaces as a playing session titled
+ * renderer — an unmuted tile, a cue — surfaces as a playing session titled
  * "Veyvox" and would otherwise be reported as music the user is
  * listening to (e.g. for the whole duration of a screen share).
  */
 export function isOwnAppSession(appId?: string): boolean {
   if (!appId) return false;
   const name = appId.toLowerCase();
-  return name.includes('backspace') || name.includes('veyvox');
+  return name.includes('veyvox');
 }
 
 export function resolvePlayerFromAppId(appId: string): string {

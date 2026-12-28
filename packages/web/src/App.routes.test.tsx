@@ -50,12 +50,12 @@ afterEach(() => {
 });
 
 describe('App routes', () => {
-  it.each(['/backspace', '/explore'])('redirects an old %s bookmark to Friends', (path) => {
+  it.each(['/explore', '/no-such-page'])('redirects an old %s bookmark to Friends', (path) => {
     renderAt(path);
     expect(screen.getByTestId('layout')).toHaveTextContent(/^\/channels\/@me$/);
   });
 
-  it.each(['/backspace', '/explore'])('sends a signed-out visitor of %s to login', (path) => {
+  it.each(['/explore', '/no-such-page'])('sends a signed-out visitor of %s to login', (path) => {
     useAuthStore.setState({ token: null });
     renderAt(path);
     expect(screen.getByTestId('login')).toBeInTheDocument();

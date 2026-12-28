@@ -32,7 +32,7 @@ function setup(registered = true) {
 }
 beforeEach(() => {
   mocks.clients.length = 0;
-  mocks.userData = mkdtempSync(join(tmpdir(), 'backspace-keybinds-'));
+  mocks.userData = mkdtempSync(join(tmpdir(), 'veyvox-keybinds-'));
 });
 afterEach(() => { rmSync(mocks.userData, { recursive: true, force: true }); });
 

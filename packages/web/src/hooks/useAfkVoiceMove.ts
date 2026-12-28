@@ -10,7 +10,7 @@ const CHECK_MS = 10_000;
 /**
  * Client-enforced AFK moves. The server owns the configuration (space settings:
  * which voice channel, after how long) but cannot see voice activity — audio
- * stays inside LiveKit — so each connected client watches itself: while live
+ * does not pass through it — so each connected client watches itself: while live
  * in a space voice channel, silence longer than the timeout moves it to the
  * configured AFK channel through the ordinary join flow. Anything the user
  * does (speaking, (un)muting, (un)deafening, joining) counts as activity.
@@ -37,7 +37,7 @@ export function useAfkVoiceMove(): void {
 
     const timer = setInterval(() => {
       const v = useVoiceStore.getState();
-      if (v.voiceConnectionStatus !== 'connected' || !v.isLiveKitConnected) return;
+      if (v.voiceConnectionStatus !== 'connected' || !v.isCallConnected) return;
       const channelId = v.currentVoiceChannelId;
       if (!channelId || v.activeDmCall) return;
       // SpeakingDetector only publishes when the speaker set changes, so a

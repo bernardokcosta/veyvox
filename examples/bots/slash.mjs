@@ -1,10 +1,10 @@
 // Slash command bot: registers /play, /stop, /poke, /music and /purge and answers them.
 // The server carries the call; what a command does is decided here.
 //
-//   BACKSPACE_URL=https://chat.example.com BOT_TOKEN=... node examples/bots/slash.mjs
+//   VEYVOX_URL=https://chat.example.com BOT_TOKEN=... node examples/bots/slash.mjs
 import { createBot } from './client.mjs';
 
-const bot = createBot({ baseUrl: process.env.BACKSPACE_URL, token: process.env.BOT_TOKEN });
+const bot = createBot({ baseUrl: process.env.VEYVOX_URL, token: process.env.BOT_TOKEN });
 
 const commands = [
   {

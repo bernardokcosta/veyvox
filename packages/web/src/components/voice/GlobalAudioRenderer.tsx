@@ -3,9 +3,8 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useAudioTrackPlayer } from '../../hooks/useAudioTrackPlayer';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import type { ParticipantInfo } from '../../voice/participants';
 import { isLocallyMutedIn, localVolumeIn } from '../../utils/voiceLocalKeys';
-import { countWork } from '../../utils/gamePerf';
 
 /**
  * Manages a Web Audio pipeline for a single audio track.
@@ -53,7 +52,7 @@ function AudioTrackElement({
   // The <audio> element is always muted — it serves only as a Chrome
   // keep-alive so Chrome continues processing the WebRTC track.
   // Real audio output goes through the Web Audio pipeline.
-  return <audio ref={audioRef} autoPlay playsInline data-backspace="keepalive" />;
+  return <audio ref={audioRef} autoPlay playsInline />;
 }
 
 /**
@@ -69,7 +68,6 @@ function AudioTrackElement({
  * as Chrome keep-alives for WebRTC tracks but produce no sound.
  */
 export function GlobalAudioRenderer() {
-  countWork('render GlobalAudioRenderer');
   const participants = useVoiceStore((s) => s.participants);
   const isDeafenedIntent = useVoiceStore((s) => s.isDeafened);
   const spaceDeafenedUserIds = useVoiceStore((s) => s.spaceDeafenedUserIds);

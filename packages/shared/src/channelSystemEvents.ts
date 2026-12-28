@@ -1,7 +1,7 @@
 /**
  * The content of a space channel system message (`messages.type = 'system'`),
  * stored as JSON by the instance hosting the space: a poke
- * (docs/systems/websocket.md, "Channel pokes") or a pin ("Pins" there).
+ * (docs/systems/websocket.md, "Pokes") or a pin ("Pins" there).
  *
  * - The instance hosting the space writes the row; no client sends content
  *   for it, and it is never relayed to a peer.
@@ -29,11 +29,6 @@ function isFields(value: unknown): value is Fields {
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
-}
-
-/** The stored content of a channel system message. */
-export function channelSystemContent(event: ChannelSystemEvent): string {
-  return JSON.stringify(event);
 }
 
 /**

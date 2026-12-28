@@ -40,7 +40,7 @@ function installHost(initial: unknown, omit: string[] = []): void {
     onUpdateError: vi.fn(),
   };
   for (const key of omit) delete api[key];
-  Object.defineProperty(window, 'backspace', { value: api, configurable: true, writable: true });
+  Object.defineProperty(window, 'veyvox', { value: api, configurable: true, writable: true });
 }
 
 beforeEach(() => {
@@ -50,7 +50,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'backspace');
+  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'veyvox');
 });
 
 describe('UpdateToast, ad-hoc signed macOS build', () => {
@@ -215,7 +215,7 @@ describe('UpdateToast, older desktop app', () => {
     // has no snapshot API at all.
     installHost(null, ['getUpdateStatus', 'onUpdateStatusChanged', 'dismissUpdate', 'openReleasePage']);
     let legacyDownloaded: ((info: { version: string }) => void) | null = null;
-    (window.backspace as unknown as Record<string, unknown>).onUpdateDownloaded =
+    (window.veyvox as unknown as Record<string, unknown>).onUpdateDownloaded =
       (cb: (info: { version: string }) => void) => { legacyDownloaded = cb; };
 
     render(<UpdateToast />);

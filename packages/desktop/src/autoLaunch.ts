@@ -1,3 +1,13 @@
+import fs from 'fs';
+import path from 'path';
+import { APP_NAME } from './identity';
+import { OLD_AUTOSTART_FILE, OLD_DEBIAN_EXECUTABLES, OLD_EXECUTABLE, OLD_LOGIN_ITEM } from './legacyNames';
+
+/** Where the Debian package keeps the program. */
+export const DEBIAN_EXECUTABLE = '/opt/Veyvox/veyvox';
+
+const AUTOSTART_FILE = 'veyvox.desktop';
+
 /**
  * Whether a login-item arg list asks for a hidden launch (`--hidden`).
  *
@@ -58,12 +68,13 @@ export function shouldReapplyAppImage(
   return currentAppImagePath !== recordedExecPath;
 }
 
-/** Refresh only this fork's enabled legacy entry, never an unrelated command. */
+/** Refresh only an enabled entry of this app, never an unrelated command. */
 export function shouldRefreshLinuxAutoLaunch(currentPath: string, entry: string | null): boolean {
   if (!linuxAutoLaunchEnabled(entry)) return false;
   const recordedPath = parseExecPathFromDesktopFile(entry!);
   if (!shouldReapplyAppImage(currentPath, recordedPath)) return false;
-  if (currentPath === '/opt/Veyvox/Backspace Fork' && recordedPath === '/opt/Backspace Fork/Backspace Fork') return true;
+  if (currentPath === DEBIAN_EXECUTABLE && OLD_DEBIAN_EXECUTABLES.includes(recordedPath ?? '')) return true;
+  // Asset names were Backspace-Fork-* up to 1.16.
   const brandedAppImage = /(?:^|\/)(?:Veyvox|Backspace[ -]Fork)(?:[- .][^/]*)?\.AppImage$/;
   return brandedAppImage.test(currentPath) && brandedAppImage.test(recordedPath ?? '');
 }
@@ -73,9 +84,78 @@ export function linuxAutoLaunchEnabled(entry: string | null): boolean {
     && parseExecPathFromDesktopFile(entry) !== null;
 }
 
-/** Electron 45's Linux login-item implementation is a no-op. Own only the
- * existing backspace-fork.desktop file; explicit toggles and guarded refresh
- * share this writer, not a second startup mechanism.
+/** The one autostart file this app owns, inside the user's configuration folder. */
+export function linuxAutoLaunchPath(configDir: string): string {
+  return path.join(configDir, 'autostart', AUTOSTART_FILE);
+}
+
+/**
+ * Gives the entry of an earlier version its new file name. The content moves
+ * unchanged, so an entry the desktop switched off stays switched off.
+ */
+export function renameLinuxAutoLaunchEntry(configDir: string): void {
+  const current = linuxAutoLaunchPath(configDir);
+  const old = path.join(path.dirname(current), OLD_AUTOSTART_FILE);
+  if (!fs.existsSync(old)) {
+    return;
+  }
+
+  if (fs.existsSync(current)) {
+    // Two entries would start the app twice, and the switch only knows one.
+    fs.rmSync(old);
+  } else {
+    fs.renameSync(old, current);
+  }
+}
+
+/** The parts of Electron's `app` a Windows login item needs. */
+export interface LoginItemApp {
+  getLoginItemSettings(options: { path: string }): {
+    launchItems: { name: string; path: string; args: string[]; scope: string; enabled: boolean }[];
+  };
+  setLoginItemSettings(settings: {
+    openAtLogin: boolean; enabled?: boolean; path?: string; args?: string[]; name: string;
+  }): void;
+}
+
+/**
+ * Renames the entry an earlier version left in the Windows list of programs
+ * started at login. Switched off in Task Manager, it stays switched off.
+ *
+ * The installer already points the entry at the new program. The folders are
+ * only searched for an entry it did not reach, such as one of another user.
+ */
+export function renameWindowsLoginItem(app: LoginItemApp, executable: string, startMinimized: boolean): void {
+  const folder = path.win32.dirname(executable);
+  const oldExecutable = `${OLD_EXECUTABLE}.exe`;
+  const candidates = [
+    executable,
+    path.win32.join(folder, oldExecutable),
+    path.win32.join(path.win32.dirname(folder), OLD_EXECUTABLE, oldExecutable),
+  ];
+
+  for (const candidate of candidates) {
+    const old = app.getLoginItemSettings({ path: candidate }).launchItems
+      .find((item) => item.name === OLD_LOGIN_ITEM && item.scope === 'user');
+    if (!old) {
+      continue;
+    }
+
+    // Written before the old one is removed: interrupted, this runs again.
+    app.setLoginItemSettings({
+      openAtLogin: true,
+      enabled: old.enabled,
+      path: executable,
+      args: startMinimized ? ['--hidden'] : [],
+      name: APP_NAME,
+    });
+    app.setLoginItemSettings({ openAtLogin: false, name: OLD_LOGIN_ITEM });
+    return;
+  }
+}
+
+/** Electron 45's Linux login-item implementation is a no-op, so explicit
+ * toggles and the guarded refresh write the autostart file themselves.
  */
 export function linuxAutoLaunchEntry(executable: string, startMinimized: boolean): string {
   if (!executable.startsWith('/') || /[\u0000-\u001f\u007f]/.test(executable)) throw new Error('Invalid autostart executable');

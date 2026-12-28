@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { subscribeTrackStats } from '../hooks/useTrackStats';
-import { getActiveRoom } from '../hooks/useLiveKit';
+import { getCallMedia } from '../voice/currentCall';
 import {
   addStreamSample, createStreamRecording, MAX_RECORDED_SAMPLES, serializeStreamRecording, type StreamRecording,
 } from '../utils/streamDiagnostics';
@@ -30,15 +30,15 @@ export const useStreamDiagnosticsStore = create<StreamDiagnosticsState>((set, ge
   result: null,
 
   start: () => {
-    if (get().recording || !getActiveRoom()) return;
+    if (get().recording || !getCallMedia()) return;
     const active = createStreamRecording(Date.now());
     recording = active;
     set({ recording: true, seconds: 0, result: null });
     unsubscribe = subscribeTrackStats((snapshot) => {
       if (recording !== active) return;
       if (!snapshot) {
-        // A reconnect has no stats for a moment; without a room the call is over.
-        if (!getActiveRoom()) get().stop();
+        // A reconnect has no stats for a moment; without its media the call is over.
+        if (!getCallMedia()) get().stop();
         return;
       }
       addStreamSample(active, snapshot, Date.now(), useVoiceStore.getState().screenShareFpsCap);

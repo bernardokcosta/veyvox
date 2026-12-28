@@ -3,7 +3,7 @@ import { getAndroidHost } from '../platform/androidHost';
 import { isElectron } from '../platform/platform';
 
 /**
- * Whether this device shows notifications (push.md, "Client"). Kept on the
+ * Whether this device shows notifications (push.md, "Client rules"). Kept on the
  * device: the same account may want them on a phone and not on a shared
  * computer. A browser starts with them off, and is asked for its permission
  * only by the switch. The desktop app starts with them on; Android decides in

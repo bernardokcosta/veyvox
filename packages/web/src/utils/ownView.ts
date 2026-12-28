@@ -1,4 +1,4 @@
-import type { ParticipantInfo } from '../hooks/useLiveKit';
+import type { ParticipantInfo } from '../voice/participants';
 
 /**
  * Which of their own tiles the user hides on their own screen. Purely local:

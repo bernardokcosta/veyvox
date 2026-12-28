@@ -348,9 +348,9 @@ describe('formatDmHeaderName', () => {
   it('group with members lacking displayName → keeps their exact native username', () => {
     const dm = makeGroupDmFull({
       name: null,
-      otherMembers: [makeMember('A', { username: 'alice@nova.ddns.net' })],
+      otherMembers: [makeMember('A', { username: 'alice@nova.example.com' })],
     });
-    expect(formatDmHeaderName(dm, SELF)).toBe('alice@nova.ddns.net');
+    expect(formatDmHeaderName(dm, SELF)).toBe('alice@nova.example.com');
   });
 
   it('group with only self → returns "Group" placeholder', () => {
@@ -364,8 +364,8 @@ describe('formatDmHeaderName', () => {
   });
 
   it('1-on-1 without displayName → exact retained username', () => {
-    const dm = make1on1Dm(makeMember('A', { username: 'alice@nova.ddns.net' }));
-    expect(formatDmHeaderName(dm, SELF)).toBe('alice@nova.ddns.net');
+    const dm = make1on1Dm(makeMember('A', { username: 'alice@nova.example.com' }));
+    expect(formatDmHeaderName(dm, SELF)).toBe('alice@nova.example.com');
   });
 
   it('1-on-1 with no resolvable partner → "Direct Message"', () => {

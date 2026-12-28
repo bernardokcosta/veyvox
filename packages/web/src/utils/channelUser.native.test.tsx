@@ -8,7 +8,7 @@ import { useAuthStore } from '../stores/authStore';
 import { resolveChannelUser, getChannelMentionCandidates, filterMentionCandidates, useChannelUser, useChannelUserResolver } from './channelUser';
 import { getCanonicalUserView } from './userViewLookup';
 import { useVoiceParticipantMeta } from '../hooks/useVoiceParticipantMeta';
-import type { ParticipantInfo } from '../hooks/useLiveKit';
+import type { ParticipantInfo } from '../voice/participants';
 const user = (id: string): User => ({ id, username: `${id}@retained.invalid`, displayName: null, avatar: null, banner: null, accentColor: null,
   avatarColor: null, bio: null, status: 'online', customStatus: null, isAdmin: false, createdAt: 1 });
 const member = (spaceId: string, id: string): MemberWithUser => ({ spaceId, userId: id, user: user(id), nickname: null, roles: [], joinedAt: 1 });

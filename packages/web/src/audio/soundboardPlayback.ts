@@ -26,7 +26,7 @@ export function stopSoundboardPlayback(): void {
 function canListen(channelId: string, spaceId: string): boolean {
   const voice = useVoiceStore.getState();
   const uid = useAuthStore.getState().user?.id;
-  return !!uid && voice.isLiveKitConnected && voice.currentVoiceChannelId === channelId && useSpaceStore.getState().channelToSpaceMap.get(channelId) === spaceId
+  return !!uid && voice.isCallConnected && voice.currentVoiceChannelId === channelId && useSpaceStore.getState().channelToSpaceMap.get(channelId) === spaceId
     && !voice.isDeafened && !voice.spaceDeafenedUserIds.has(`${spaceId}:${uid}`);
 }
 

@@ -8,7 +8,7 @@
 #include <utility>
 #include <array>
 
-namespace backspace {
+namespace veyvox {
 namespace {
 struct Apartment {
   Apartment() { winrt::init_apartment(winrt::apartment_type::multi_threaded); }

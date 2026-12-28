@@ -25,7 +25,7 @@ using namespace winrt::Windows::Graphics::DirectX;
 using namespace winrt::Windows::Graphics::DirectX::Direct3D11;
 using Microsoft::WRL::ComPtr;
 
-namespace backspace {
+namespace veyvox {
 namespace {
 struct Apartment {
   Apartment() { winrt::init_apartment(winrt::apartment_type::multi_threaded); }
@@ -38,7 +38,7 @@ void diagnostic(const char* stage, const std::string& detail) noexcept {
   try {
     // Isolated fixtures retain native diagnostics, never source pixels. The
     // production renderer still receives only the bounded public reason code.
-    if (GetEnvironmentVariableW(L"BACKSPACE_SDR_SMOKE_DIR", nullptr, 0) > 0) std::cerr << "[native-sdr] " << stage << ": " << detail << '\n';
+    if (GetEnvironmentVariableW(L"VEYVOX_SDR_SMOKE_DIR", nullptr, 0) > 0) std::cerr << "[native-sdr] " << stage << ": " << detail << '\n';
   } catch (...) {}
 }
 

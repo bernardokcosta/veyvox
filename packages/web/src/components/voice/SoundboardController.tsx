@@ -16,7 +16,7 @@ export function SoundboardController() {
   const userId = useAuthStore(s => s.user?.id);
   const sessionRevision = useAuthStore(s => s.sessionRevision);
   const channelId = useVoiceStore(s => s.currentVoiceChannelId);
-  const connected = useVoiceStore(s => s.isLiveKitConnected);
+  const connected = useVoiceStore(s => s.isCallConnected);
   const deafened = useVoiceStore(s => s.isDeafened);
   const spaceDeafened = useVoiceStore(s => s.spaceDeafenedUserIds);
   const outputVolume = useVoiceStore(s => s.outputVolume);
@@ -46,7 +46,7 @@ export function SoundboardController() {
       const voice = useVoiceStore.getState();
       const channel = voice.currentVoiceChannelId;
       const space = channel ? useSpaceStore.getState().channelToSpaceMap.get(channel) : undefined;
-      if (!userId || !channel || !space || !voice.isLiveKitConnected || voice.isDeafened) return;
+      if (!userId || !channel || !space || !voice.isCallConnected || voice.isDeafened) return;
       if (sessionRevision !== useAuthStore.getState().sessionRevision || !canPlaySoundboard(space, channel, voice)) return;
       const shortcut = shortcutFromEvent(event);
       if (!shortcut || conflictsWithVoiceShortcut(shortcut)) return;

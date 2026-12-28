@@ -17,7 +17,7 @@ import type { PermissionDef } from './OverrideEntry';
 
 // The channel and category override editor locks the permissions the viewer
 // cannot switch and the removal of an override that sets one
-// (permissions.md, "Held-bits rule").
+// (permissions.md, "Held permissions").
 
 const SPACE_ID = 'space-1';
 

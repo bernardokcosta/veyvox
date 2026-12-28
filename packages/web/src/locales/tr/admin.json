@@ -190,7 +190,6 @@
       "referenced": "Referanslı",
       "orphanedFiles": "Sahipsiz dosyalar",
       "unlinkedUploads": "Bağlanmamış yüklemeler",
-      "danglingRecords": "Başvurusuz kayıtlar",
       "staleUploads": "Süresi geçmiş yüklemeler"
     },
     "breakdown": {
@@ -375,12 +374,12 @@
       "manualIntro": "update.sh 1.0.5'ten itibaren gelir. Git checkout'ta <code>git pull</code> dosyayı getirir. Aksi halde <code>./backup.sh</code> ile anlık görüntü aldıktan sonra adımları elle çalıştır.",
       "prebuiltInstall": "Önceden derlenmiş imaj kurulumu:",
       "sourceInstall": "Kaynaktan kurulum:",
-      "manualWarning": "<code>backspace</code> servisini açıkça belirt ve <code>--remove-orphans</code> verme. Bu projede başka konteynerler çalıştırıyorsan Compose bunu önerecektir ve onları siler."
+      "manualWarning": "<code>veyvox</code> servisini açıkça belirt ve <code>--remove-orphans</code> verme. Bu projede başka konteynerler çalıştırıyorsan Compose bunu önerecektir ve onları siler."
     },
     "upToDate": "En son sürümdesin.",
     "disabled": {
       "title": "Güncelleme kontrolleri kapalı",
-      "description": "Bu örnek GitHub'a bağlanmayacak. Aramaya izin vermek için <code>.env</code> dosyasında <code>BACKSPACE_UPDATE_CHECK=true</code> ayarla veya sürümler sayfasına kendin bak."
+      "description": "Bu örnek GitHub'a bağlanmayacak. Aramaya izin vermek için <code>.env</code> dosyasında <code>VEYVOX_UPDATE_CHECK=true</code> ayarla veya sürümler sayfasına kendin bak."
     },
     "rateLimited": {
       "title": "GitHub aramayı sınırladı",
@@ -487,11 +486,17 @@
       "profilesRead": "Üye adlarını ve avatarlarını okuma",
       "rankingRead": "Sıralamayı okuma",
       "rankingWrite": "Sonuçları kaydetme ve XP verme",
-      "realtimeData": "Aramadaki diğer oyuncularla doğrudan veri alışverişi yapmak"
+      "realtimeData": "Diğer oyuncularla gerçek zamanlı veri alışverişi yapmak"
     },
     "pending": {
       "message": "{{version}} sürümü daha fazla erişim istiyor:",
       "approve": "Onayla ve güncelle"
+    },
+    "direct": {
+      "label": "Oyuncuları doğrudan bağla",
+      "hint": "Bu durumda oyuncular birbirinin IP adresini görür. Kapalıyken her şey bu sunucudan geçer.",
+      "undecided": "Bu oyun bunu istiyor. Siz açana kadar kapalı kalır.",
+      "aria": "{{name}} oyuncularını doğrudan bağla"
     }
   }
 }

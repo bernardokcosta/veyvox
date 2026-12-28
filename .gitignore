@@ -12,8 +12,6 @@ output/
 *.tgz
 *.zip
 packages/web/dist/
-packages/web/dist-mobile/
-packages/server/dist/
 packages/shared/dist/
 packages/desktop/dist/
 packages/desktop/dist-electron/
@@ -39,12 +37,11 @@ data/
 id_rsa*
 id_ed25519*
 
-# Generated deployment config (contains secrets)
+# Of LiveKit, which Veyvox used until 1.18 (contains secrets)
 livekit.yaml
 
 # Local deploy targets & private ops notes — REAL hosts/IPs/users for the
-# maintainer's own infra. NEVER commit: this is a public repo. deploy.sh reads
-# .deploy.local at runtime if present; the committed defaults stay placeholders.
+# maintainer's own infra. NEVER commit: this is a public repo.
 /.deploy.local
 /.deploy-local/
 
@@ -84,28 +81,31 @@ packages/web/src/**/*.js
 # Misc
 .cache/
 tmp/
-/io.github.TheZwiss.backspace.ci.yml
-/flatpak/node-sources.ci.json
 
 # Worktrees
 .worktrees/
 
-# Superpowers brainstorm artifacts
+# Working notes, plans and evidence of tests
 .superpowers/
 
 # Playwright MCP session artifacts (snapshots, console logs, screenshots)
 .playwright-mcp/
-
-# Test harness scratch directories
-tests/.tmp/
 
 # Claude Code agent scratch — worktrees are embedded repos that, if committed
 # via `git add -A`, produce confusing partial-checkout behavior on clones.
 .claude/worktrees/
 .claude/scheduled_tasks.lock
 
-# Security-pass working plans — contain vulnerability detail, must never be
-# committed to a public repo. See PR #51 / #52 for why this guard exists.
-docs/superpowers/plans/2026-07-12-federation-security-remediation.md
-docs/superpowers/plans/2026-09-02-security-pass-master.md
-docs/superpowers/plans/2026-09-02-plan-e-remediation.md
+# Working plans, specs and reports: they hold machine paths, instance details
+# and vulnerability detail, and must never be committed to a public repository.
+docs/superpowers/
+
+# Rust build output
+/target/
+
+# Answers of the server that the end-to-end tests compile
+packages/web/e2e/.answers.ts
+
+# Skills of agents: only the one AGENTS.md refers to belongs to the project
+.agents/skills/*
+!.agents/skills/rust-best-practices/

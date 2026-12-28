@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { normalizeScreenShareCodec, resolveAdvertisedScreenShareCodec, resolveScreenShareCodec, supportsScreenShareH265 } from './screenShareCodec';
+import { normalizeScreenShareCodec, resolveScreenShareCodec } from './screenShareCodec';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -9,57 +9,44 @@ function capabilities(mimeTypes: string[]) {
   });
 }
 
-describe('screen-share codec capabilities', () => {
-  it('offers H.265 only when the WebRTC sender advertises it', () => {
+describe('the codec a share goes out with', () => {
+  it('is the chosen one where the browser can encode it, and VP8 where it cannot', () => {
     capabilities(['video/VP8', 'video/H264']);
-    expect(supportsScreenShareH265()).toBe(false);
-    capabilities(['video/H265']);
-    expect(supportsScreenShareH265()).toBe(true);
-    capabilities(['video/h265']);
-    expect(supportsScreenShareH265()).toBe(true);
-  });
-
-  it('treats missing, null and failing capability APIs as unavailable', () => {
-    vi.stubGlobal('RTCRtpSender', undefined);
-    expect(supportsScreenShareH265()).toBe(false);
-    vi.stubGlobal('RTCRtpSender', {});
-    expect(supportsScreenShareH265()).toBe(false);
-    vi.stubGlobal('RTCRtpSender', { getCapabilities: () => null });
-    expect(supportsScreenShareH265()).toBe(false);
-    vi.stubGlobal('RTCRtpSender', { getCapabilities: () => { throw new Error('unavailable'); } });
-    expect(supportsScreenShareH265()).toBe(false);
-  });
-
-  it('resolves an unsupported HEVC choice to H.264 without changing other codecs', () => {
-    capabilities(['video/H264']);
-    expect(resolveScreenShareCodec('h265')).toBe('h264');
     expect(resolveScreenShareCodec('h264')).toBe('h264');
+    expect(resolveScreenShareCodec('vp9')).toBe('vp8');
+  });
+
+  it('is H.264 when left to us, which video chips encode', () => {
+    capabilities(['video/VP8', 'video/VP9', 'video/H264']);
+    expect(resolveScreenShareCodec('auto')).toBe('h264');
+  });
+
+  it('is VP8 in Firefox when left to us, but the choice counts', () => {
+    capabilities(['video/VP8', 'video/VP9', 'video/H264']);
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0' });
+    expect(resolveScreenShareCodec('auto')).toBe('vp8');
     expect(resolveScreenShareCodec('vp9')).toBe('vp9');
-    capabilities(['video/H265']);
-    expect(resolveScreenShareCodec('h265')).toBe('h265');
   });
 
-  it('always sends VP8 from the Android app', () => {
-    capabilities(['video/H264', 'video/H265']);
+  it('is always VP8 from the Android app', () => {
+    capabilities(['video/H264', 'video/VP9']);
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 17) VeyvoxAndroid/1' });
-    for (const codec of ['auto', 'h264', 'h265', 'vp9'] as const) expect(resolveScreenShareCodec(codec)).toBe('vp8');
+    for (const codec of ['auto', 'h264', 'vp9'] as const) expect(resolveScreenShareCodec(codec)).toBe('vp8');
   });
 
-  it('does not fall into a host-forced HEVC choice when VP9 is unavailable or Auto is set', () => {
-    const host = (...codecs: string[]) => ({ enabledPublishVideoCodecs: codecs.map(codec => ({ mime: `video/${codec}` })) });
-    capabilities(['video/VP8', 'video/H264']);
-    expect(resolveAdvertisedScreenShareCodec(host('H265', 'VP8', 'H264'), 'vp9')).toBe('vp8');
-    expect(resolveAdvertisedScreenShareCodec(host('H264', 'VP9'), 'vp9')).toBe('h264');
-    capabilities(['video/H265', 'video/VP8', 'video/H264']);
-    expect(resolveAdvertisedScreenShareCodec(host('H265', 'VP8'), resolveScreenShareCodec('auto'))).toBe('vp8');
-    expect(resolveAdvertisedScreenShareCodec(host('H265'), resolveScreenShareCodec('auto'))).toBeNull();
-    expect(resolveAdvertisedScreenShareCodec(host('H265'), resolveScreenShareCodec('h265'))).toBe('h265');
+  it.each([undefined, {}, { getCapabilities: () => null }])('trusts the choice where the browser does not tell (%j)', (sender) => {
+    vi.stubGlobal('RTCRtpSender', sender);
+    expect(resolveScreenShareCodec('vp9')).toBe('vp9');
   });
 });
 
 describe('stored screen-share codecs', () => {
-  it.each(['vp9', 'h264', 'h265'] as const)('preserves %s', (codec) => {
+  it.each(['vp9', 'h264', 'auto'] as const)('preserves %s', (codec) => {
     expect(normalizeScreenShareCodec(codec)).toBe(codec);
+  });
+
+  it('leaves the choice to us where H.265 was chosen, which is gone', () => {
+    expect(normalizeScreenShareCodec('h265')).toBe('auto');
   });
 
   it.each([undefined, null, '', 'hevc', 'vp8', 'av1', 265, {}])('defaults invalid value %j to VP9', (value) => {

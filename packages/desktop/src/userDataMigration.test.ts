@@ -10,12 +10,10 @@ let oldDir: string;
 let newDir: string;
 
 beforeEach(() => {
-  const temp = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Temp', 'opencode') : os.tmpdir();
-  fs.mkdirSync(temp, { recursive: true });
-  tmpRoot = fs.mkdtempSync(path.join(temp, 'veyvox-migration-'));
+  tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'veyvox-migration-'));
   oldParent = path.join(tmpRoot, '@backspace');
   oldDir = path.join(oldParent, 'desktop');
-  newDir = path.join(tmpRoot, 'Backspace Fork');
+  newDir = path.join(tmpRoot, 'Veyvox');
 });
 
 afterEach(() => {
@@ -25,7 +23,7 @@ afterEach(() => {
 
 function seedOld(): void {
   fs.mkdirSync(oldDir, { recursive: true });
-  fs.writeFileSync(path.join(oldDir, 'instance-url.json'), '{"url":"https://nova.ddns.net"}');
+  fs.writeFileSync(path.join(oldDir, 'instance-url.json'), '{"url":"https://nova.example.com"}');
   fs.mkdirSync(path.join(oldDir, 'IndexedDB'));
   fs.writeFileSync(path.join(oldDir, 'IndexedDB', 'leveldb.log'), 'data');
   for (const name of ['Cookies', 'Local State', 'language.json', 'auto-launch.json', 'window-state.json']) {
@@ -43,42 +41,48 @@ function simulateCrossDevice(): void {
 
 describe('migrateUserData', () => {
   it('returns no-op when oldDir does not exist', () => {
-    const result = migrateUserData({ oldDir, newDir, oldParent });
+    const result = migrateUserData({ oldDir, newDir, emptyParent: oldParent });
     expect(result).toEqual({ kind: 'no-op', reason: 'old-missing' });
     expect(fs.existsSync(newDir)).toBe(false);
   });
 
-  it('returns no-op:identical when oldDir === newDir', () => {
-    fs.mkdirSync(oldDir, { recursive: true });
-    const result = migrateUserData({ oldDir, newDir: oldDir, oldParent });
-    expect(result).toEqual({ kind: 'no-op', reason: 'identical' });
-  });
-
   it('migrates and cleans empty parent when newDir is absent', () => {
     seedOld();
-    const result = migrateUserData({ oldDir, newDir, oldParent });
+    const result = migrateUserData({ oldDir, newDir, emptyParent: oldParent });
     expect(result).toEqual({ kind: 'migrated', from: oldDir, to: newDir });
     expect(fs.existsSync(oldDir)).toBe(false);
     expect(fs.existsSync(oldParent)).toBe(false);
     expect(fs.readFileSync(path.join(newDir, 'instance-url.json'), 'utf-8'))
-      .toBe('{"url":"https://nova.ddns.net"}');
+      .toBe('{"url":"https://nova.example.com"}');
     expect(fs.existsSync(path.join(newDir, 'IndexedDB', 'leveldb.log'))).toBe(true);
+  });
+
+  it('returns no-op when oldDir is empty', () => {
+    fs.mkdirSync(oldDir, { recursive: true });
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent })).toEqual({ kind: 'no-op', reason: 'old-missing' });
+    expect(fs.existsSync(oldDir)).toBe(true);
+  });
+
+  it('never removes the parent of a profile unless it is named', () => {
+    seedOld();
+    expect(migrateUserData({ oldDir, newDir }).kind).toBe('migrated');
+    expect(fs.existsSync(oldParent)).toBe(true);
   });
 
   it('migrates when newDir exists but is empty', () => {
     seedOld();
     fs.mkdirSync(newDir);
-    const result = migrateUserData({ oldDir, newDir, oldParent });
+    const result = migrateUserData({ oldDir, newDir, emptyParent: oldParent });
     expect(result.kind).toBe('migrated');
     expect(fs.readFileSync(path.join(newDir, 'instance-url.json'), 'utf-8'))
-      .toBe('{"url":"https://nova.ddns.net"}');
+      .toBe('{"url":"https://nova.example.com"}');
   });
 
   it('returns no-op:new-populated and leaves both folders intact', () => {
     seedOld();
     fs.mkdirSync(newDir);
     fs.writeFileSync(path.join(newDir, 'preexisting.json'), '{}');
-    const result = migrateUserData({ oldDir, newDir, oldParent });
+    const result = migrateUserData({ oldDir, newDir, emptyParent: oldParent });
     expect(result).toEqual({ kind: 'no-op', reason: 'new-populated' });
     expect(fs.existsSync(path.join(oldDir, 'instance-url.json'))).toBe(true);
     expect(fs.existsSync(path.join(newDir, 'preexisting.json'))).toBe(true);
@@ -88,7 +92,7 @@ describe('migrateUserData', () => {
     seedOld();
     fs.mkdirSync(path.join(oldParent, 'other-pkg'));
     fs.writeFileSync(path.join(oldParent, 'other-pkg', 'state.json'), '{}');
-    const result = migrateUserData({ oldDir, newDir, oldParent });
+    const result = migrateUserData({ oldDir, newDir, emptyParent: oldParent });
     expect(result.kind).toBe('migrated');
     expect(fs.existsSync(oldParent)).toBe(true);
     expect(fs.existsSync(path.join(oldParent, 'other-pkg', 'state.json'))).toBe(true);
@@ -99,8 +103,8 @@ describe('migrateUserData', () => {
     const official = path.join(tmpRoot, 'Backspace');
     fs.mkdirSync(official);
     fs.writeFileSync(path.join(official, 'Cookies'), 'unrelated-official-session');
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('migrated');
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('no-op');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('migrated');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('no-op');
     for (const name of ['Cookies', 'Local State', 'language.json', 'auto-launch.json', 'window-state.json']) {
       expect(fs.readFileSync(path.join(newDir, name), 'utf8')).toBe(`synthetic-${name}`);
     }
@@ -114,7 +118,7 @@ describe('migrateUserData', () => {
       if (String(args[0]) === oldDir) throw Object.assign(new Error('Denied'), { code: 'EACCES' });
       return stat(...args);
     });
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('failed');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('failed');
     expect(fs.readFileSync(path.join(oldDir, 'Cookies'), 'utf8')).toBe('synthetic-Cookies');
     expect(fs.existsSync(newDir)).toBe(false);
   });
@@ -122,10 +126,10 @@ describe('migrateUserData', () => {
   it('refuses a non-directory source or destination without deleting it', () => {
     fs.mkdirSync(oldParent);
     fs.writeFileSync(oldDir, 'not-a-profile');
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('failed');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('failed');
     fs.unlinkSync(oldDir);
     fs.writeFileSync(newDir, 'not-a-directory');
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('failed');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('failed');
     expect(fs.readFileSync(newDir, 'utf8')).toBe('not-a-directory');
   });
 
@@ -136,7 +140,7 @@ describe('migrateUserData', () => {
       if (String(args[0]) === newDir) throw Object.assign(new Error('Denied'), { code: 'EACCES' });
       return stat(...args);
     });
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('failed');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('failed');
   });
 
   it('refuses an unreadable source directory even when stat and rename permissions are available', () => {
@@ -146,7 +150,7 @@ describe('migrateUserData', () => {
       if (String(args[0]) === oldDir) throw Object.assign(new Error('Denied'), { code: 'EACCES' });
       return readdir(...args);
     });
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('failed');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('failed');
     expect(fs.existsSync(oldDir)).toBe(true);
     expect(fs.existsSync(newDir)).toBe(false);
   });
@@ -154,12 +158,12 @@ describe('migrateUserData', () => {
   it('copies cross-device into an atomic destination and retains the original safety copy', () => {
     seedOld();
     simulateCrossDevice();
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('migrated');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('migrated');
     for (const name of ['Cookies', 'Local State', 'language.json', 'auto-launch.json', 'window-state.json']) {
       expect(fs.readFileSync(path.join(newDir, name), 'utf8')).toBe(`synthetic-${name}`);
       expect(fs.readFileSync(path.join(oldDir, name), 'utf8')).toBe(`synthetic-${name}`);
     }
-    expect(migrateUserData({ oldDir, newDir, oldParent })).toEqual({ kind: 'no-op', reason: 'new-populated' });
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent })).toEqual({ kind: 'no-op', reason: 'new-populated' });
     expect(fs.readdirSync(tmpRoot).some((name) => name.includes('.migrating-'))).toBe(false);
   });
 
@@ -172,9 +176,9 @@ describe('migrateUserData', () => {
       if (++copied === 2) throw Object.assign(new Error('No space'), { code: 'ENOSPC' });
       return copy(...args);
     });
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('failed');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('failed');
     expect(copied).toBe(2);
-    expect(fs.readFileSync(path.join(oldDir, 'instance-url.json'), 'utf8')).toBe('{"url":"https://nova.ddns.net"}');
+    expect(fs.readFileSync(path.join(oldDir, 'instance-url.json'), 'utf8')).toBe('{"url":"https://nova.example.com"}');
     expect(fs.readFileSync(path.join(oldDir, 'Cookies'), 'utf8')).toBe('synthetic-Cookies');
     expect(fs.existsSync(newDir)).toBe(false);
     expect(fs.readdirSync(tmpRoot).some((name) => name.includes('.migrating-'))).toBe(false);
@@ -191,7 +195,7 @@ describe('migrateUserData', () => {
       }
       return copy(...args);
     });
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('failed');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('failed');
     expect(fs.readFileSync(path.join(newDir, 'Cookies'), 'utf8')).toBe('concurrent-profile');
     expect(fs.readFileSync(path.join(oldDir, 'Cookies'), 'utf8')).toBe('synthetic-Cookies');
   });
@@ -201,7 +205,7 @@ describe('migrateUserData', () => {
     vi.spyOn(fs, 'renameSync').mockImplementation((from) => {
       throw Object.assign(new Error('Refused'), { code: String(from) === oldDir ? 'EXDEV' : 'EACCES' });
     });
-    expect(migrateUserData({ oldDir, newDir, oldParent }).kind).toBe('failed');
+    expect(migrateUserData({ oldDir, newDir, emptyParent: oldParent }).kind).toBe('failed');
     expect(fs.readFileSync(path.join(oldDir, 'Cookies'), 'utf8')).toBe('synthetic-Cookies');
     expect(fs.existsSync(newDir)).toBe(false);
     expect(fs.readdirSync(tmpRoot).some((name) => name.includes('.migrating-'))).toBe(false);

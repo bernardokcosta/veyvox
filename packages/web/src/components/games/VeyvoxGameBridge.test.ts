@@ -102,7 +102,7 @@ describe('VeyvoxGameBridge', () => {
       audio: { deafened: false, sfxVolume: 0.8 },
       focused: true,
       visible: true,
-      realtimeAllowed: false,
+      roomFeatures: {},
       createRealtime: () => realtime,
       getCapabilities: () => ({ ranking: true, bots: true }),
       apiAdapter,
@@ -144,11 +144,11 @@ describe('VeyvoxGameBridge', () => {
       capabilities: { ranking: true, bots: true },
       features: { visibility: 1, keyEvents: 1, presentation: 1, registeredSfx: 1, focusReason: 1 },
     });
-    expect(JSON.stringify(posted[0])).not.toContain('backspace_token');
+    expect(JSON.stringify(posted[0])).not.toContain('veyvox_token');
   });
 
   it('proxies authenticated API requests without exposing JWT and forwards errors', async () => {
-    localStorage.setItem('backspace_token', 'super-secret-jwt');
+    localStorage.setItem('veyvox_token', 'super-secret-jwt');
     const { contentWindow, posted } = mountBridge();
 
     dispatchFrom(contentWindow, {
@@ -201,9 +201,9 @@ describe('VeyvoxGameBridge', () => {
     });
   });
 
-  it('migrates legacy backspace-juno-preferences into scoped storage on first read for juno', () => {
+  it('migrates legacy veyvox-juno-preferences into scoped storage on first read for juno', () => {
     localStorage.setItem(
-      'backspace-juno-preferences',
+      'veyvox-juno-preferences',
       JSON.stringify({
         state: {
           language: 'pt',
@@ -316,14 +316,15 @@ describe('VeyvoxGameBridge', () => {
   });
 
   it('announces the data channel only to a game allowed to use it, and closes it when the page starts over', () => {
-    const { contentWindow, posted, bridge: b } = mountBridge({ realtimeAllowed: true });
+    const { contentWindow, posted, bridge: b } = mountBridge({ roomFeatures: { realtime: 1, realtimeSimulation: 1 } });
     dispatchFrom(contentWindow, { type: 'game:ready' });
-    expect(posted[0]).toMatchObject({ features: { realtime: 1, realtimeStats: 1, realtimeDirect: 1 } });
+    expect(posted[0]).toMatchObject({ features: { realtime: 1, realtimeStats: 1, realtimePort: 1, realtimeSimulation: 1 } });
     expect(realtime.close).toHaveBeenCalledTimes(1);
 
     dispatchFrom(contentWindow, { type: 'game:realtime_open', requestId: 'r1' });
     dispatchFrom(contentWindow, { type: 'game:realtime_open', requestId: 7 });
-    expect(vi.mocked(realtime.open).mock.calls).toEqual([['r1']]);
+    dispatchFrom(contentWindow, { type: 'game:realtime_open', requestId: 'r2', port: true });
+    expect(vi.mocked(realtime.open).mock.calls).toEqual([['r1', false], ['r2', true]]);
     const message = { type: 'game:realtime_send', to: ['u2'], channel: 'fast', data: 'x' };
     dispatchFrom(contentWindow, message);
     expect(realtime.send).toHaveBeenCalledWith(message);

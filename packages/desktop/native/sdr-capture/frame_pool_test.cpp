@@ -7,7 +7,7 @@
 
 void framePoolTests() {
   auto require = [](bool valid, const char* message) { if (!valid) throw std::runtime_error(message); };
-  backspace::CaptureFramePool pool;
+  veyvox::CaptureFramePool pool;
   {
     auto first = pool.reserve();
     auto second = pool.reserve();
@@ -17,10 +17,10 @@ void framePoolTests() {
   }
   require(pool.retained() == 0, "Abandoned reservations were not released");
   {
-    std::vector<std::shared_ptr<backspace::SdrTexture>> callbacks;
+    std::vector<std::shared_ptr<veyvox::SdrTexture>> callbacks;
     for (size_t i = 0; i < 3; ++i) {
       auto slot = pool.reserve();
-      const auto frame = slot->publish(std::make_shared<backspace::SdrTexture>(), 0);
+      const auto frame = slot->publish(std::make_shared<veyvox::SdrTexture>(), 0);
       callbacks.push_back(frame.texture);
       pool.release(frame.id);
     }
@@ -31,7 +31,7 @@ void framePoolTests() {
   std::vector<std::string> retired;
   for (size_t i = 0; i < 3; ++i) {
     auto slot = pool.reserve();
-    const auto frame = slot->publish(std::make_shared<backspace::SdrTexture>(), int64_t(i));
+    const auto frame = slot->publish(std::make_shared<veyvox::SdrTexture>(), int64_t(i));
     retired.push_back(frame.id);
   }
   for (size_t i = 0; i < 100; ++i) require(!pool.reserve(), "Restart reused an old held slot");
@@ -42,7 +42,7 @@ void framePoolTests() {
   {
     auto replacement = pool.reserve();
     require(replacement.has_value(), "Released slot was unavailable");
-    const auto frame = replacement->publish(std::make_shared<backspace::SdrTexture>(), 100);
+    const auto frame = replacement->publish(std::make_shared<veyvox::SdrTexture>(), 100);
     require(frame.id != retired[0], "Frame identity was recycled");
     pool.release(frame.id);
   }
@@ -53,7 +53,7 @@ void framePoolTests() {
       for (size_t attempt = 0; attempt < 100; ++attempt) {
         auto slot = pool.reserve();
         if (!slot) continue;
-        const auto frame = slot->publish(std::make_shared<backspace::SdrTexture>(), 1);
+        const auto frame = slot->publish(std::make_shared<veyvox::SdrTexture>(), 1);
         pool.release(frame.id);
       }
     });

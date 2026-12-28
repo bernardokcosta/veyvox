@@ -136,14 +136,14 @@ function useCameraOffInBackground(): void {
   useEffect(() => {
     let turnedOff = false;
     const onVisibility = () => {
-      const { isCameraOn, isLiveKitConnected } = useVoiceStore.getState();
+      const { isCameraOn, isCallConnected } = useVoiceStore.getState();
       if (document.visibilityState === 'hidden') {
         if (!isCameraOn) return;
         turnedOff = true;
         void handleCameraAction();
       } else if (turnedOff) {
         turnedOff = false;
-        if (!isLiveKitConnected) return;
+        if (!isCallConnected) return;
         useUIStore.getState().addToast(i18n.t('mobile:android.cameraPaused'), 'info', 8000, {
           label: i18n.t('voice:controls.cameraOn'),
           onClick: () => { if (!useVoiceStore.getState().isCameraOn) void handleCameraAction(); },

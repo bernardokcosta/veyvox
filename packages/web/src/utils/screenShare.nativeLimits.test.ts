@@ -6,10 +6,7 @@ import type { InstanceStreamingLimits } from '@veyvox/shared';
 vi.mock('./voice', () => ({ broadcastVoiceStatus: vi.fn() }));
 vi.mock('../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 vi.mock('../hooks/useWebSocket', () => ({ wsSend: vi.fn() }));
-vi.mock('./livekitInternals', async original => ({ ...await original<typeof import('./livekitInternals')>(), getPublisherPC: vi.fn(), getMediaStreamTrack: vi.fn() }));
-vi.mock('./hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('../stores/screenShareSetupStore', () => ({ openScreenShareSetup: vi.fn() }));
-
 
 import { buildScreenShareOptions, effectiveScreenShareConfig } from './screenShare';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -52,8 +49,7 @@ describe('a native screen share follows the current server streaming policy', ()
 
     // The saved high-quality setting must respect the current 3 Mbps policy.
     const opts = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig);
-    expect(opts.publish.videoEncoding.maxBitrate).toBe(3_000_000);
-    expect(opts.overdrive.maxBitrate).toBe(3_000_000);
+    expect(opts.quality.maxBitrate).toBe(3_000_000);
   });
 
   it('ignores a custom bitrate when the host does not allow one', () => {
@@ -63,7 +59,7 @@ describe('a native screen share follows the current server streaming policy', ()
     });
     const opts = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig);
     // Matrix default for 540p30, not the custom 2.5 Mbps home would allow.
-    expect(opts.publish.videoEncoding.maxBitrate).toBe(1_500_000);
+    expect(opts.quality.maxBitrate).toBe(1_500_000);
   });
 
 });
@@ -103,12 +99,12 @@ describe('effectiveScreenShareConfig derives what a stream uses; the saved choic
 
     const atHost = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig);
     expect(atHost.capture).toMatchObject({ height: 720, frameRate: 30 });
-    expect(atHost.publish.videoEncoding.maxBitrate).toBe(3_000_000);
+    expect(atHost.quality.maxBitrate).toBe(3_000_000);
 
     useSettingsStore.setState({ streamingLimits: HOME_LIMITS });
     const atHome = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig);
     expect(atHome.capture).toMatchObject({ height: 1080, frameRate: 60 });
-    expect(atHome.publish.videoEncoding.maxBitrate).toBe(2_500_000);
+    expect(atHome.quality.maxBitrate).toBe(2_500_000);
 
     expect(useVoiceStore.getState().screenShareConfig).toEqual(saved);
   });

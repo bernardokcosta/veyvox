@@ -115,7 +115,7 @@ import { useDeveloperModeStore } from '../../stores/developerModeStore';
 
 /** The preload bridge whose presence is what `isElectron()` reads. */
 function installDesktopHost() {
-  Object.defineProperty(window, 'backspace', {
+  Object.defineProperty(window, 'veyvox', {
     configurable: true,
     writable: true,
     value: {
@@ -152,7 +152,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'backspace');
+  Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'veyvox');
 });
 
 describe('UserSettingsModal Desktop tab', () => {

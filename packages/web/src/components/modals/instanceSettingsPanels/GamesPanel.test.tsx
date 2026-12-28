@@ -35,6 +35,7 @@ function makeGame(over: Partial<InstalledGameInfo> = {}): InstalledGameInfo {
     disabled: false,
     previousVersion: null,
     permissions: ['voice.presence', 'profiles.read'],
+    optionalPermissions: [],
     pendingUpdate: null,
     ...over,
   };
@@ -106,6 +107,7 @@ describe('GamesPanel', () => {
         description: 'Cards.',
         author: 'Casino',
         permissions: ['ranking.write'],
+        optionalPermissions: [],
         signed: false,
         manifestHash: 'abc',
       },
@@ -128,11 +130,41 @@ describe('GamesPanel', () => {
     await user.click(screen.getAllByRole('button', { name: 'Install game' }).at(-1)!);
 
     await waitFor(() => {
-      expect(installSpy).toHaveBeenCalledWith('https://games.example.com/poker/manifest.json', 'abc');
+      expect(installSpy).toHaveBeenCalledWith('https://games.example.com/poker/manifest.json', 'abc', {});
     });
     expect(await screen.findByText('Poker')).toBeInTheDocument();
     expect(screen.getByText('v1.2.3')).toBeInTheDocument();
     expect(input).toHaveValue('');
+  });
+
+  it('connects players directly only if an admin says so, at the installation or later', async () => {
+    const user = userEvent.setup();
+    const direct = (allowed: boolean, undecided: boolean) =>
+      [{ permission: 'realtime.direct' as const, allowed, undecided }];
+    vi.spyOn(api.adminGames, 'list').mockResolvedValue({ games: [makeGame({ optionalPermissions: direct(false, true) })] });
+    vi.spyOn(api.adminGames, 'preview').mockResolvedValue({
+      preview: {
+        id: 'shooter', name: 'Shooter', version: '1.0.0', description: '', author: 'Arcade',
+        permissions: ['realtime.data'], optionalPermissions: ['realtime.direct'], signed: false, manifestHash: 'abc',
+      },
+    });
+    const install = vi.spyOn(api.adminGames, 'install').mockResolvedValue({ game: makeGame({ id: 'shooter', name: 'Shooter' }) });
+    const update = vi.spyOn(api.adminGames, 'updateSettings')
+      .mockResolvedValue({ game: makeGame({ optionalPermissions: direct(true, false) }) });
+    render(<GamesPanel />);
+
+    expect(await screen.findByText(/stays off until you turn it on/)).toBeInTheDocument();
+    await user.click(screen.getByRole('switch', { name: 'Connect players of Juno directly' }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith('juno', { optionalPermissions: { 'realtime.direct': true } }));
+    expect(screen.queryByText(/stays off until you turn it on/)).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Manifest URL'), 'https://example.com/shooter/manifest.json');
+    await user.click(screen.getByRole('button', { name: 'Install game' }));
+    const choice = await screen.findByRole('switch', { name: 'Connect players of Shooter directly' });
+    expect(choice).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getAllByText(/each other’s IP address/)).toHaveLength(2);
+    await user.click(screen.getAllByRole('button', { name: 'Install game' }).at(-1)!);
+    await waitFor(() => expect(install).toHaveBeenCalledWith(expect.any(String), 'abc', { 'realtime.direct': false }));
   });
 
   it('triggers manual update and refreshes the game version', async () => {

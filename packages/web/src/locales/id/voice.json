@@ -474,12 +474,8 @@
       "auto": "Kualitas otomatis",
       "recommended": "Kodek yang disarankan: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium memilih encoder; akselerasi perangkat keras tergantung perangkat dan driver. Jika penonton tak dapat menerima H265, stream beralih ke H264 untuk semua.",
-    "h265Unavailable": "H265 tak tersedia untuk publikasi WebRTC di perangkat ini.",
-    "h265LocalFallback": "Preferensi H265 Anda disimpan, tetapi perangkat ini tak menawarkannya untuk WebRTC. Stream ini memakai H264.",
     "bitrate": "Bitrate",
     "custom": "Kustom",
     "auto": "Otomatis",
@@ -503,7 +499,6 @@
       "includedLinux": "Linux membagikan semua suara, termasuk obrolan voice: penonton mendengar suara mereka sendiri. Butuh PulseAudio, atau PipeWire dengan pipewire-pulse.",
       "unavailableMac": "Audio sistem butuh macOS 13 atau lebih baru."
     },
-    "systemAudioStartFailed": "Tidak dapat memulai stream dengan audio sistem. Matikan Bagikan audio sistem jika platform ini tak mendukungnya.",
     "systemAudioAddFailed": "Tidak dapat menambah audio sistem ke stream.",
     "systemAudioAdding": "Menambah audio sistem…",
     "systemAudioLiveUnavailable": "Audio sistem hanya dapat ditambah saat stream mulai. Mulai ulang stream untuk menyertakannya.",

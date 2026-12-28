@@ -7,13 +7,13 @@ const stops: Array<() => void> = [];
 const ready = { capability: 'auto', dismissedVersion: null, status: { phase: 'ready', version: '1.15.1' } };
 beforeEach(async () => {
   vi.resetModules(); unsub.mockClear();
-  window.backspace = { getVersion: async () => '1.15.0',
+  window.veyvox = { getVersion: async () => '1.15.0',
     getUpdateStatus: () => new Promise((resolve) => { reply = resolve; }),
     onUpdateStatusChanged: (listener: typeof event) => { event = listener; return unsub; },
-  } as unknown as BackspaceElectronAPI;
+  } as unknown as VeyvoxElectronAPI;
   store = (await import('./updateStore')).useUpdateStore;
 });
-afterEach(() => { for (const stop of stops.splice(0)) stop(); delete window.backspace; });
+afterEach(() => { for (const stop of stops.splice(0)) stop(); delete window.veyvox; });
 describe('mandatory updater bridge lifecycle', () => {
   it('does not reuse ready state from a retired bridge while its replacement is loading', () => {
     const stop = store.getState().initialize(); stops.push(stop); event(ready); stop();

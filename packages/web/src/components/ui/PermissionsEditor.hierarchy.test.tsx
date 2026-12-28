@@ -17,7 +17,7 @@ import { ALL_PERMISSIONS, PermissionBits, permissionsToString } from '../../util
 import type { PermissionDef } from './OverrideEntry';
 
 // Channel and category overrides follow the role hierarchy
-// (permissions.md, "Role hierarchy"): an override on a role or member at or
+// (permissions.md, "Rank"): an override on a role or member at or
 // above the viewer is shown read-only, and such targets are not offered in
 // the add pickers.
 

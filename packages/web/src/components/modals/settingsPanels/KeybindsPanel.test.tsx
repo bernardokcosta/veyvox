@@ -8,10 +8,10 @@ vi.mock('../../../hooks/useKeybindPortalStatus', () => ({ useKeybindPortalStatus
 const retry = vi.fn();
 beforeEach(() => {
   retry.mockClear();
-  window.backspace = { retryKeybindPortal: retry } as unknown as BackspaceElectronAPI;
+  window.veyvox = { retryKeybindPortal: retry } as unknown as VeyvoxElectronAPI;
   useKeybindStore.setState({ keybinds: [{ actionId: 'pushToTalk', keys: [123], displayLabel: 'STALE LOCAL KEY' }] });
 });
-afterEach(() => { cleanup(); delete window.backspace; mock.status = null; });
+afterEach(() => { cleanup(); delete window.veyvox; mock.status = null; });
 
 describe('system-managed Wayland shortcuts panel', () => {
   it('requests first registration on opening idle settings, not on ordinary rerenders', () => {

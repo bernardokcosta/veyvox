@@ -1,6 +1,6 @@
 import { openDB, type IDBPDatabase } from 'idb';
 
-const DB_NAME = 'backspace-transfers';
+const DB_NAME = 'veyvox-transfers';
 const STORE = 'fs-handles';
 const VERSION = 1;
 
@@ -29,18 +29,6 @@ export async function putHandle(key: string, handle: FileSystemHandle): Promise<
 export async function getHandle(key: string): Promise<FileSystemHandle | undefined> {
   const db = await getDB();
   return db.get(STORE, key);
-}
-
-/** Delete a stored handle. No-op if missing. */
-export async function deleteHandle(key: string): Promise<void> {
-  const db = await getDB();
-  await db.delete(STORE, key);
-}
-
-/** Wipe every handle from the store. Used in tests and on logout. */
-export async function clearAllHandles(): Promise<void> {
-  const db = await getDB();
-  await db.clear(STORE);
 }
 
 /** True iff the browser exposes the FS Access file picker (Chrome/Edge). */

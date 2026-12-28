@@ -471,12 +471,8 @@
       "auto": "자동 품질",
       "recommended": "권장 코덱: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264",
-      "h265": "H265 (HEVC)"
+      "h264": "H264"
     },
-    "h265Note": "Chromium이 인코더를 선택하며 하드웨어 가속은 기기와 드라이버에 따라 다릅니다. 시청자가 H265를 받을 수 없으면 모두 H264로 전환됩니다.",
-    "h265Unavailable": "이 기기의 WebRTC 게시에는 H265를 사용할 수 없습니다.",
-    "h265LocalFallback": "H265 설정은 유지되지만 이 기기는 WebRTC에 제공하지 않습니다. 이 스트림은 H264를 사용합니다.",
     "bitrate": "비트레이트",
     "custom": "사용자 지정",
     "auto": "자동",
@@ -500,7 +496,6 @@
       "includedLinux": "Linux는 모든 소리를 공유하며 음성 채팅 포함: 시청자는 자신의 목소리를 듣습니다. PulseAudio 또는 pipewire-pulse 포함 PipeWire 필요.",
       "unavailableMac": "시스템 오디오는 macOS 13 이상 필요."
     },
-    "systemAudioStartFailed": "시스템 오디오로 스트림을 시작할 수 없습니다. 플랫폼이 지원하지 않으면 시스템 오디오 공유를 끄세요.",
     "systemAudioAddFailed": "스트림에 시스템 오디오를 추가할 수 없습니다.",
     "systemAudioAdding": "시스템 오디오 추가 중…",
     "systemAudioLiveUnavailable": "시스템 오디오는 스트림 시작 때만 추가할 수 있습니다. 포함하려면 스트림을 다시 시작하세요.",

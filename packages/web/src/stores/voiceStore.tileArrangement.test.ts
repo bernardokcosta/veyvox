@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  localStorage.removeItem('backspace-voice-settings');
+  localStorage.removeItem('veyvox-voice-settings');
   useVoiceStore.setState(useVoiceStore.getInitialState(), true);
 });
 
@@ -26,7 +26,7 @@ describe('voiceStore tile arrangement', () => {
   });
 
   it('remembers the layout but not the arrangement across sessions', () => {
-    const { state } = JSON.parse(localStorage.getItem('backspace-voice-settings') ?? '{}');
+    const { state } = JSON.parse(localStorage.getItem('veyvox-voice-settings') ?? '{}');
     expect(state.voiceLayout).toBe('stage-side');
     expect(state).not.toHaveProperty('tileArrangement');
   });

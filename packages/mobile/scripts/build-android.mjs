@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { androidVersionCode } from '../../../scripts/versions.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -13,13 +14,7 @@ const staging = path.join(root, 'target', 'android', 'veyvox-unsigned.apk');
 const apkName = `Veyvox-${pkg.version}-android.apk`;
 const APP_ID = 'io.github.bernardokcosta.veyvox';
 const ACTIVITY = `${APP_ID}.VeyvoxActivity`;
-const version = pkg.version.split('.').map(Number);
-if (!/^\d+\.\d+\.\d+$/.test(pkg.version) || version.some((value) => value > 255)) {
-  throw new Error('APK version requires three numeric components in 0–255');
-}
-// Keep the same versionCode sequence as the previous Android packager.
-const [major, minor, patch] = version;
-const versionCode = String(0x01000000 | major << 16 | minor << 8 | patch);
+const versionCode = String(androidVersionCode(pkg.version));
 const buildEnv = { ...process.env };
 for (const name of ['ANDROID_RELEASE_KEYSTORE_BASE64', 'ANDROID_RELEASE_KEYSTORE_PASSWORD',
   'VEYVOX_APK_KEY_PASSWORD']) {

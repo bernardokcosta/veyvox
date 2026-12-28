@@ -12,9 +12,9 @@
 
 namespace {
 struct State {
-  std::unique_ptr<backspace::SdrTextureConverter> converter;
-  std::shared_ptr<backspace::CaptureFramePool> frames = std::make_shared<backspace::CaptureFramePool>();
-  std::unique_ptr<backspace::NativeCaptureBinding> capture;
+  std::unique_ptr<veyvox::SdrTextureConverter> converter;
+  std::shared_ptr<veyvox::CaptureFramePool> frames = std::make_shared<veyvox::CaptureFramePool>();
+  std::unique_ptr<veyvox::NativeCaptureBinding> capture;
 };
 
 void check(napi_status status) {
@@ -89,7 +89,7 @@ napi_value create_frame(napi_env env, napi_callback_info info) {
     current = &state(env);
     auto slot = current->frames->reserve();
     if (!slot) throw std::runtime_error("Native SDR frame capacity exceeded");
-    if (!current->converter) current->converter = std::make_unique<backspace::SdrTextureConverter>();
+    if (!current->converter) current->converter = std::make_unique<veyvox::SdrTextureConverter>();
     const auto* begin = static_cast<const float*>(data);
     auto frame = current->converter->create(std::vector<float>(begin, begin + length),
         static_cast<uint32_t>(width), static_cast<uint32_t>(height), white, maximum);
@@ -163,7 +163,7 @@ napi_value initialize(napi_env env, napi_value exports) {
     auto current = std::make_unique<State>();
     check(napi_set_instance_data(env, current.get(), [](napi_env, void* data, void*) { delete static_cast<State*>(data); }, nullptr));
     auto* owned = current.release();
-    owned->capture = std::make_unique<backspace::NativeCaptureBinding>(env, exports, owned->frames);
+    owned->capture = std::make_unique<veyvox::NativeCaptureBinding>(env, exports, owned->frames);
     const napi_property_descriptor properties[] = {
       {"createTestFrame", nullptr, create_frame, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"releaseFrame", nullptr, release_frame, nullptr, nullptr, nullptr, napi_default, nullptr},

@@ -186,7 +186,6 @@
       "referenced": "참조 있음",
       "orphanedFiles": "고아 파일",
       "unlinkedUploads": "연결 안 된 업로드",
-      "danglingRecords": "댕글링 레코드",
       "staleUploads": "오래된 업로드"
     },
     "breakdown": {
@@ -362,12 +361,12 @@
       "manualIntro": "update.sh는 1.0.5부터 포함. git 복사본에서는 <code>git pull</code>이 추가. 그렇지 않으면 <code>./backup.sh</code>로 스냅샷 후 수동 단계.",
       "prebuiltInstall": "프리빌드 설치:",
       "sourceInstall": "소스에서 설치:",
-      "manualWarning": "<code>backspace</code> 서비스를 명시하고 <code>--remove-orphans</code>를 전달하지 마십시오. 이 프로젝트에 다른 컨테이너가 실행 중이면 Compose가 제안하고 삭제합니다."
+      "manualWarning": "<code>veyvox</code> 서비스를 명시하고 <code>--remove-orphans</code>를 전달하지 마십시오. 이 프로젝트에 다른 컨테이너가 실행 중이면 Compose가 제안하고 삭제합니다."
     },
     "upToDate": "최신입니다.",
     "disabled": {
       "title": "업데이트 확인 꺼짐",
-      "description": "이 인스턴스는 GitHub에 문의하지 않습니다. 허용하려면 <code>.env</code>에 <code>BACKSPACE_UPDATE_CHECK=true</code>를 설정하거나 릴리스 페이지를 직접 보세요."
+      "description": "이 인스턴스는 GitHub에 문의하지 않습니다. 허용하려면 <code>.env</code>에 <code>VEYVOX_UPDATE_CHECK=true</code>를 설정하거나 릴리스 페이지를 직접 보세요."
     },
     "rateLimited": {
       "title": "GitHub 속도 제한",
@@ -473,11 +472,17 @@
       "profilesRead": "멤버 이름과 아바타 읽기",
       "rankingRead": "순위 읽기",
       "rankingWrite": "결과 기록 및 XP 지급",
-      "realtimeData": "통화 중인 다른 플레이어와 직접 데이터 주고받기"
+      "realtimeData": "다른 플레이어와 실시간으로 데이터 주고받기"
     },
     "pending": {
       "message": "버전 {{version}}이(가) 추가 권한을 요청합니다:",
       "approve": "승인하고 업데이트"
+    },
+    "direct": {
+      "label": "플레이어를 직접 연결",
+      "hint": "그러면 플레이어가 서로의 IP 주소를 볼 수 있습니다. 꺼져 있으면 모든 데이터가 이 서버를 거칩니다.",
+      "undecided": "이 게임이 요청합니다. 켤 때까지 꺼진 상태로 유지됩니다.",
+      "aria": "{{name}} 플레이어를 직접 연결"
     }
   }
 }

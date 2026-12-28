@@ -1,6 +1,6 @@
 {
   "name": "@veyvox/desktop",
-  "version": "1.18.7",
+  "version": "1.19.0-beta-1",
   "private": true,
   "license": "AGPL-3.0-only",
   "description": "Veyvox — independently maintained self-hosted communication",
@@ -10,7 +10,7 @@
   },
   "homepage": "https://github.com/bernardokcosta/veyvox",
   "main": "dist/main.js",
-  "desktopName": "io.github.bernardokcosta.backspacefork.desktop",
+  "desktopName": "io.github.bernardokcosta.veyvox.desktop",
   "scripts": {
     "build:ts": "tsc",
     "dev": "tsc && electron .",

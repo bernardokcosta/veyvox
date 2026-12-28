@@ -1,5 +1,4 @@
-import type { Room } from 'livekit-client';
-import { discoverPeerConnections, getPublisherPC } from './livekitInternals';
+import type { CallMedia } from '../voice/callMedia';
 
 export interface ConnectionSample {
   /** Round trip to the call's server. Null until the browser has measured it. */
@@ -31,10 +30,10 @@ interface StatsReport {
  * Reads the few numbers a game can use, without the per-track work of
  * `useTrackStats`. Each reader keeps the counters its own loss is worked out from.
  */
-export function createConnectionSampler(): (room: Room) => Promise<ConnectionSample> {
+export function createConnectionSampler(): (media: Pick<CallMedia, 'connectionStats'>) => Promise<ConnectionSample> {
   let before = new Map<string, { received: number; lost: number }>();
   let sentBefore: { at: number; bytes: number } | null = null;
-  return async (room) => {
+  return async (media) => {
     const counters: typeof before = new Map();
     let rttMs: number | null = null;
     let sentLoss: number | null = null;
@@ -42,21 +41,13 @@ export function createConnectionSampler(): (room: Room) => Promise<ConnectionSam
     let videoBytes = 0;
     let received = 0;
     let lost = 0;
-    const publisher = getPublisherPC(room);
-    for (const connection of discoverPeerConnections(room)) {
-      let reports: RTCStatsReport;
-      try {
-        reports = await connection.getStats();
-      } catch {
-        // Closed under it by a reconnect; the next sample reads the new one.
-        continue;
-      }
+    for (const { direction, stats: reports } of await media.connectionStats()) {
       reports.forEach((report: StatsReport) => {
         if (report.type === 'transport' && report.selectedCandidatePairId) {
           const pair = reports.get(report.selectedCandidatePairId) as StatsReport | undefined;
           if (pair?.currentRoundTripTime !== undefined) rttMs = Math.round(pair.currentRoundTripTime * 1000);
           // A connection that only receives has an estimate too, for nothing.
-          if (connection === publisher && pair?.availableOutgoingBitrate !== undefined) uploadKbps = Math.round(pair.availableOutgoingBitrate / 1000);
+          if (direction === 'send' && pair?.availableOutgoingBitrate !== undefined) uploadKbps = Math.round(pair.availableOutgoingBitrate / 1000);
         } else if (report.type === 'outbound-rtp' && report.kind === 'video') {
           videoBytes += report.bytesSent ?? 0;
         } else if (report.type === 'remote-inbound-rtp' && report.fractionLost !== undefined) {

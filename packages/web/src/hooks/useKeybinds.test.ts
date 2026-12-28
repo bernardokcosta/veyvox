@@ -36,14 +36,14 @@ beforeEach(() => {
   vi.clearAllMocks();
   sync.mockResolvedValue(true);
   useKeybindStore.setState({ keybinds: [binding] });
-  window.backspace = {
+  window.veyvox = {
     syncKeybinds: sync,
     onKeybindAction: (listener) => { actionListener = listener; return vi.fn(); },
     getKeybindPortalStatus: async () => null,
     onKeybindPortalStatus: (listener) => { statusListener = listener; return vi.fn(); },
-  } as unknown as BackspaceElectronAPI;
+  } as unknown as VeyvoxElectronAPI;
 });
-afterEach(() => { cleanup(); delete window.backspace; });
+afterEach(() => { cleanup(); delete window.veyvox; });
 
 describe('global shortcut renderer bridge', () => {
   it('suppresses native presses while capturing a sound shortcut, but preserves releases', () => {
@@ -143,7 +143,7 @@ describe('global shortcut renderer bridge', () => {
     mock.voice.pttActive = false;
   });
   it('preserves local bindings in a browser and releases held PTT on blur', () => {
-    delete window.backspace;
+    delete window.veyvox;
     renderHook(() => useKeybinds());
     mock.voice.setMuted.mockClear();
     act(() => {
@@ -157,7 +157,7 @@ describe('global shortcut renderer bridge', () => {
 describe('keys relayed by a game', () => {
   const camera = { actionId: 'toggleCamera', keys: [hash('KeyC')], displayLabel: 'C' };
   beforeEach(() => {
-    delete window.backspace;
+    delete window.veyvox;
     useKeybindStore.setState({ keybinds: [binding, camera] });
   });
 
@@ -192,7 +192,7 @@ describe('keys relayed by a game', () => {
   });
 
   it('are left to the native hook where one runs', async () => {
-    window.backspace = { syncKeybinds: sync, onKeybindAction: () => vi.fn() } as unknown as BackspaceElectronAPI;
+    window.veyvox = { syncKeybinds: sync, onKeybindAction: () => vi.fn() } as unknown as VeyvoxElectronAPI;
     renderHook(() => useKeybinds());
     await act(async () => {});
     expect(gameKeysNeedRelay()).toBe(false);

@@ -186,7 +186,6 @@
       "referenced": "有引用的文件",
       "orphanedFiles": "孤立文件",
       "unlinkedUploads": "未关联的上传",
-      "danglingRecords": "游离记录",
       "staleUploads": "过期上传"
     },
     "breakdown": {
@@ -362,12 +361,12 @@
       "manualIntro": "update.sh 包含在 1.0.5 及更高版本中。若是 git 检出仓库，运行 <code>git pull</code> 即可获取该脚本。否则在使用 <code>./backup.sh</code> 创建快照后，按步骤手动操作。",
       "prebuiltInstall": "预构建镜像安装：",
       "sourceInstall": "源码编译安装：",
-      "manualWarning": "请明确指定 <code>backspace</code> 服务名称，并且不要加上 <code>--remove-orphans</code> 参数。若该项目中还运行了其他容器，Compose 会提示该参数，但那样做会误删这些容器。"
+      "manualWarning": "请明确指定 <code>veyvox</code> 服务名称，并且不要加上 <code>--remove-orphans</code> 参数。若该项目中还运行了其他容器，Compose 会提示该参数，但那样做会误删这些容器。"
     },
     "upToDate": "您当前运行的是最新版本。",
     "disabled": {
       "title": "更新检查功能已关闭",
-      "description": "此实例不会主动联网请求 GitHub。在您的 <code>.env</code> 中配置 <code>BACKSPACE_UPDATE_CHECK=true</code> 可开启自动检测，或者您可以自行查看 GitHub Releases 页面。"
+      "description": "此实例不会主动联网请求 GitHub。在您的 <code>.env</code> 中配置 <code>VEYVOX_UPDATE_CHECK=true</code> 可开启自动检测，或者您可以自行查看 GitHub Releases 页面。"
     },
     "rateLimited": {
       "title": "GitHub 限制了查询频率",
@@ -473,11 +472,17 @@
       "profilesRead": "读取成员名称和头像",
       "rankingRead": "读取排行榜",
       "rankingWrite": "记录结果并发放 XP",
-      "realtimeData": "与通话中的其他玩家直接交换数据"
+      "realtimeData": "与其他玩家实时交换数据"
     },
     "pending": {
       "message": "版本 {{version}} 请求更多权限：",
       "approve": "批准并更新"
+    },
+    "direct": {
+      "label": "让玩家直接连接",
+      "hint": "玩家将能看到彼此的 IP 地址。关闭时，所有数据都经过此服务器。",
+      "undecided": "此游戏请求该权限。在你开启之前保持关闭。",
+      "aria": "让 {{name}} 的玩家直接连接"
     }
   }
 }

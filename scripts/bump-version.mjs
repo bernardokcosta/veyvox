@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 /**
- * Set the version in every package.json this repo releases in lockstep.
- *
- * The repo has always moved all of these together, and doing it by hand is what
- * let routes/instance.ts drift to a stale constant across two releases. This
- * script is the supported way to bump. Two things back it up: the server reads
- * its own version from its package.json rather than holding a copy, and
- * test/version-consistency.test.ts fails if the manifests disagree.
+ * Set the version in every package.json this repo releases in lockstep, and in the Rust
+ * workspace, whose server says it in /api/instance/info and in `veyvox version`.
  *
  * Usage: node scripts/bump-version.mjs 1.0.3
  */
@@ -14,19 +9,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isReleaseVersion } from './versions.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Directories that hold workspace packages, relative to the repo root. */
-const PACKAGE_PARENTS = ['packages', 'scripts'];
+const PACKAGE_PARENTS = ['packages'];
 
 /**
- * Find every package.json that carries the release version.
- *
- * Discovered rather than hand-listed on purpose. A hardcoded list is one more
- * copy to drift, and drift is the whole reason this script exists: add a
- * workspace package and it is covered here and by the consistency test without
- * anyone remembering to update either.
+ * Find every package.json that carries the release version. They are found
+ * rather than listed, so that a new package cannot be forgotten.
  */
 export function findVersionedManifests(root = REPO_ROOT) {
   const found = ['package.json'];
@@ -47,8 +39,15 @@ export function findVersionedManifests(root = REPO_ROOT) {
   return found.sort();
 }
 
-/** Accepts a plain semver release. Prereleases and build metadata are not used here. */
-const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+/** Cargo.toml of the workspace with another version, which every crate of it has. */
+export function withCargoVersion(manifest, version) {
+  return manifest.replace(/(^\[workspace\.package\]\n(?:(?!\[).*\n)*?version = )"[^"]*"/m, `$1"${version}"`);
+}
+
+/** Cargo.lock with that version for our own crates, as Cargo would write it. */
+export function withLockedVersion(lock, version) {
+  return lock.replace(/^(name = "veyvox(?:-[\w-]+)?"\nversion = )"[^"]*"/gm, `$1"${version}"`);
+}
 
 async function main() {
   const next = process.argv[2];
@@ -58,8 +57,8 @@ async function main() {
     process.exit(1);
   }
 
-  if (!VERSION_PATTERN.test(next)) {
-    console.error(`Not a release version: ${next}. Expected three dot-separated numbers, for example 1.0.3.`);
+  if (!isReleaseVersion(next)) {
+    console.error(`Not a release version: ${next}. Expected 1.0.3, or 1.1.0-beta-1.`);
     process.exit(1);
   }
 
@@ -81,6 +80,20 @@ async function main() {
 
     if (updated === raw) {
       console.error(`No version field found in ${relative}. Nothing further was written.`);
+      process.exit(1);
+    }
+
+    pending.push([file, updated, relative]);
+  }
+
+  for (const [relative, change] of [['Cargo.toml', withCargoVersion], ['Cargo.lock', withLockedVersion]]) {
+    const file = path.join(REPO_ROOT, relative);
+    const raw = await readFile(file, 'utf8');
+    const newline = raw.includes('\r\n') ? '\r\n' : '\n';
+    const updated = change(raw.replaceAll('\r\n', '\n'), next).replaceAll('\n', newline);
+
+    if (updated === raw) {
+      console.error(`No version of ours found in ${relative}. Nothing further was written.`);
       process.exit(1);
     }
 

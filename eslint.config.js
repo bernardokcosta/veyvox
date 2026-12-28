@@ -73,13 +73,12 @@ module.exports = tseslint.config(
       // Ignored local operational evidence, not source or CI test fixtures.
       '.superpowers/**',
       // Vendored third-party agent skills (superpowers, etc.): not project
-      // source, maintained upstream of this repo. Same category as the
-      // vendored uPlot bundle ignored below.
+      // source, maintained upstream of this repo.
       '.agents/**',
       '.worktrees/**',
-      '.metrics-data/**',
-      '.metrics-init/**',
-      'tests/.tmp/**',
+      'target/**',
+      // Runs in the engine of games, which takes the value of the script.
+      'crates/**',
     ],
   },
 
@@ -112,21 +111,7 @@ module.exports = tseslint.config(
   },
 
   {
-    // k6 load scripts (scripts/load): ES modules run by the external k6
-    // binary, which has its own globals and none of Node's.
-    files: ['scripts/load/*.k6.js'],
-    languageOptions: {
-      sourceType: 'module',
-      globals: {
-        __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly', open: 'readonly', console: 'readonly',
-        setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', clearInterval: 'readonly',
-      },
-    },
-  },
-
-  {
-    // ES-module Node scripts: version bump, icon generation, the i18n check
-    // and the Flatpak manifest tooling.
+    // ES-module Node scripts.
     files: ['**/*.mjs'],
     languageOptions: {
       sourceType: 'module',
@@ -138,19 +123,7 @@ module.exports = tseslint.config(
   },
 
   {
-    // The game that scripts/load/game-call.mjs opens: a page without a build step.
-    files: ['scripts/load/game-probe/web/*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: {
-        window: 'readonly', document: 'readonly', performance: 'readonly', parent: 'readonly',
-        Worker: 'readonly', Blob: 'readonly', URL: 'readonly', requestAnimationFrame: 'readonly',
-        innerWidth: 'readonly', innerHeight: 'readonly', location: 'readonly',
-      },
-    },
-  },
-  {
-    // The theme script index.html loads first (theme-init.js), and the ones the
+    // The theme script index.html loads first (page-init.js), and the ones the
     // generated service worker imports (vite.config.ts,
     // `workbox.importScripts`). Classic scripts, no bundler.
     files: ['packages/web/public/**/*.js'],

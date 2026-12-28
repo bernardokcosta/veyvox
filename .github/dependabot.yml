@@ -1,13 +1,13 @@
-# Dependabot keeps dependencies and CI actions patched. Three ecosystems:
+# Dependabot keeps dependencies and CI actions patched. Four ecosystems:
 #   - npm      → the pnpm workspace (Dependabot reads pnpm-lock.yaml v9)
+#   - cargo    → the Rust workspace
 #   - github-actions → action version bumps (feeds the SHA-pin comments)
 #   - docker   → the Dockerfile base image (FROM node:24-slim, digest-pinned)
 #
 # NOTE (intentional): there is NO docker entry for docker-compose.yml. It sits
 # at the same "/" directory (a second docker entry would collide on
 # ecosystem+directory), and Dependabot's docker ecosystem parses Dockerfiles,
-# not `image:` refs in compose. The pinned caddy / livekit-server compose images
-# are updated MANUALLY — see the maintainer checklist in
+# not `image:` refs in compose. The pinned caddy image is updated by hand, see
 # docs/systems/security-scanning.md.
 version: 2
 updates:
@@ -42,18 +42,13 @@ updates:
       # Each entry records what unblocks it. Do the upgrade as its own PR,
       # then delete the entry. Do not silently widen an entry to dodge a red
       # build.
-      #
-      # Migrated in 1.12.0 (now on the majors, entries removed): React 19
-      # (typed RefObject/useRef migration), Fastify 5 + @fastify/* (trustProxy
-      # function, tus 2.x hook shapes), @tus/file-store + @tus/server 2.x as a
-      # pair (Web Request hooks), Electron 45 (login-item API rework).
       # ---------------------------------------------------------------------
 
       # Tailwind stays on 3. Version 4 moves the PostCSS plugin into
       # `@tailwindcss/postcss` and replaces the JS config model that the
       # Aether Drift design system is built on (docs/systems/design-system.md).
       # Unblock: a dedicated PR that ports the theme, the surface/input tiers
-      # and globals.css, verified against Backspace-design-prototype.html.
+      # and globals.css.
       - dependency-name: tailwindcss
         update-types: ["version-update:semver-major"]
 
@@ -64,8 +59,7 @@ updates:
         update-types: ["version-update:semver-major"]
 
       # Keep @types/node changes deliberate and per-package. The manifests
-      # currently select their own versions (the server uses 26), while the
-      # declared runtime floor remains >=22.12 and CI/Docker run Node 24.
+      # select their own versions, while CI and Docker run Node 24.
       # Types alone do not establish runtime API availability.
       #
       # This one is ignored OUTRIGHT, not just for majors, which is the
@@ -75,6 +69,16 @@ updates:
       # distinction. Review actual runtime APIs when changing these versions.
       # Unblock: whenever a runtime moves, in that same PR, per package.
       - dependency-name: "@types/node"
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      cargo-minor-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
@@ -92,11 +96,9 @@ updates:
     ignore:
       # The base image moves on purpose, not on release. docs/systems/deployment.md
       # sets the policy: retain the pinned LTS line (24), evaluate 26 after its
-      # 2026-10-28 LTS transition in a PR that adds a CI leg,
-      # resolves the multi-arch index digest and confirms better-sqlite3 has a
-      # prebuild for the new ABI on both architectures. Odd-numbered lines
-      # (25, 27, ...) are Current only and never qualify; node:25-slim also
-      # drops corepack, so the deps stage cannot even activate pnpm (#234).
+      # 2026-10-28 LTS transition in a PR that also moves .nvmrc and resolves
+      # the multi-arch index digest. Odd-numbered lines (25, 27, ...) are
+      # Current only and never qualify.
       # Digest refreshes within the pinned line still flow: this ignores majors
       # only.
       # Unblock: the Node 26 PR described above, then delete this entry.

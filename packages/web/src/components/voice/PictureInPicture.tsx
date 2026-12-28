@@ -7,8 +7,9 @@ import { useChatStore } from '../../stores/chatStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { Avatar } from '../ui/Avatar';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import type { ParticipantInfo } from '../../voice/participants';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
+import { useCallVideo } from '../../hooks/useCallVideo';
 import { useActiveDmCall } from '../../hooks/useActiveDmCall';
 import { maskOwnMedia } from '../../utils/ownView';
 import { isAndroidWebView } from '../../platform/androidScreenShare';
@@ -18,7 +19,7 @@ const EMPTY_PARTICIPANT: ParticipantInfo = {
   identity: '', userId: '', username: '',
   isMuted: false, isDeafened: false, isCameraOn: false, isScreenSharing: false,
   isLocal: false, audioTrack: null, videoTrack: null, screenTrack: null,
-  screenAudioTrack: null, lkVideoTrack: null, lkScreenTrack: null,
+  screenAudioTrack: null,
   cachedUser: null,
 };
 
@@ -122,7 +123,6 @@ function selectPipStream(
 export function PictureInPicture() {
   const { t } = useTranslation('voice');
   const navigate = useNavigate();
-  const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Store state
@@ -257,26 +257,15 @@ export function PictureInPicture() {
     return 'Call';
   }, [currentVoiceChannelId, channels]);
 
-  // Derive the LiveKit Track from the selected stream's participant
-  const lkTrack = selectedStream
-    ? (selectedStream.type === 'screen'
-        ? selectedStream.participant.lkScreenTrack
-        : selectedStream.participant.lkVideoTrack)
-    : null;
-
-  // Video track attachment — use LiveKit's track.attach() to register the element
-  // with the adaptive stream observer (enables SFU layer switching by viewport size)
-  // shouldShow in deps ensures re-run when PiP becomes visible (videoRef was null before)
-  useEffect(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-    if (lkTrack) {
-      lkTrack.attach(videoEl);
-      return () => { lkTrack.detach(videoEl); };
-    } else {
-      videoEl.srcObject = null;
-    }
-  }, [lkTrack, shouldShow]);
+  const shownParticipant = selectedStream?.participant;
+  const videoRef = useCallVideo(
+    (selectedStream?.type === 'screen' ? shownParticipant?.screenTrack : shownParticipant?.videoTrack) ?? null,
+    {
+      userId: shownParticipant?.userId ?? '',
+      source: selectedStream?.type === 'screen' ? 'screen' : 'camera',
+      isLocal: shownParticipant?.isLocal ?? true,
+    },
+  );
 
   // Initialize position to bottom-right
   useEffect(() => {

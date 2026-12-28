@@ -25,7 +25,7 @@ describe('app startup without desktop compatibility checks', () => {
   it.each(['old', 'missing', 'failed'] as const)('opens login with a %s version bridge and unavailable policy', (version) => {
     const getVersion = vi.fn(() => version === 'failed' ? Promise.reject(new Error('IPC unavailable')) : Promise.resolve('1.0.0'));
     const rendererReady = vi.fn();
-    vi.stubGlobal('backspace', { rendererReady, ...(version === 'missing' ? {} : { getVersion }) });
+    vi.stubGlobal('veyvox', { rendererReady, ...(version === 'missing' ? {} : { getVersion }) });
     render(<MemoryRouter initialEntries={['/login']}><App /></MemoryRouter>);
     expect(screen.getByTestId('login')).toBeInTheDocument();
     expect(getVersion).not.toHaveBeenCalled();

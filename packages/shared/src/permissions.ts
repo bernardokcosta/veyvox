@@ -34,8 +34,6 @@ export const PermissionBits = {
   DISCONNECT_MEMBERS:   1n << 26n,
 } as const;
 
-export type PermissionBit = (typeof PermissionBits)[keyof typeof PermissionBits];
-
 export const ALL_PERMISSIONS = Object.values(PermissionBits).reduce((a, b) => a | b, 0n);
 
 export const DEFAULT_EVERYONE_PERMISSIONS =
@@ -63,22 +61,6 @@ export function hasPermissionBit(perms: bigint | string | undefined | null, bit:
 /** Convert a bigint to a decimal string safe for JSON serialization. */
 export function permissionsToString(perms: bigint): string {
   return perms.toString();
-}
-
-/** A canonical permissions string: a non-negative decimal integer without sign, spaces or leading zeros. */
-const CANONICAL_PERMISSIONS = /^(0|[1-9][0-9]*)$/;
-
-/**
- * A permissions value from a request body, or null when it is not one. The
- * wire form is the string `permissionsToString` writes, and every released
- * client sends exactly that, so only a canonical non-negative decimal string
- * is accepted: no numbers (a JSON number loses bits above 2^53), no sign, no
- * hex, no spaces. What is stored is then always canonical
- * (docs/systems/permissions.md, "Stored form").
- */
-export function parsePermissionString(value: unknown): bigint | null {
-  if (typeof value !== 'string' || !CANONICAL_PERMISSIONS.test(value)) return null;
-  return BigInt(value);
 }
 
 /**
@@ -166,7 +148,7 @@ export function canActOnMember(actor: HierarchyStanding, target: HierarchyStandi
  * else could raise themselves. The owner's roles: any MANAGE_ROLES holder,
  * for the same reason (they only name and colour the owner). Anyone else's:
  * the hierarchy rule of `canActOnMember`. See docs/systems/permissions.md,
- * "Role hierarchy".
+ * "Rank".
  */
 export function canEditRolesOf(actor: HierarchyStanding, target: HierarchyStanding, self: boolean): boolean {
   if (self) return actor.isOwner;
@@ -187,7 +169,7 @@ export function canManageRoleAt(actor: HierarchyStanding, rolePosition: number):
 // change, so an unheld bit someone more senior set stays where it is while
 // the actor edits the others, but the actor cannot switch it in either
 // direction. It runs after the role hierarchy, which decides which roles the
-// actor may edit at all. See docs/systems/permissions.md, "Held-bits rule".
+// actor may edit at all. See docs/systems/permissions.md, "Held permissions".
 
 /** The ErrorCode a held-bits refusal answers with. */
 export type HeldBitsRefusal =
@@ -250,8 +232,7 @@ export function overrideChangeRefusal(
 // its @everyone override (the role whose id is the space id) denies View
 // Channels. The server reports it as `isPrivate` on channels and categories
 // and the client derives the Private switch from the overrides it edits, so
-// both read the rule from here. See docs/systems/permissions.md, "Private
-// channels and categories".
+// both read the rule from here. See docs/systems/permissions.md, "Private".
 
 /** An override row as the private rule reads it: its target and its deny bits. */
 export interface OverrideDenyRow {
@@ -270,33 +251,6 @@ export function isHiddenFromEveryone(overrides: readonly OverrideDenyRow[], spac
   return everyone !== undefined && (stringToPermissions(everyone.deny) & PermissionBits.VIEW_CHANNEL) !== 0n;
 }
 
-/**
- * The ids of the channels or categories that override rows of several of
- * them hide from everyone (`isHiddenFromEveryone` per entity). `entityIdOf`
- * names the channel or category a row belongs to, and `spaceIdOf` the space
- * of that entity (undefined when it is not known, which is not private), so
- * the rows of entities in different spaces can be read in one pass.
- */
-export function idsHiddenFromEveryone<T extends OverrideDenyRow>(
-  rows: readonly T[],
-  entityIdOf: (row: T) => string,
-  spaceIdOf: (entityId: string) => string | undefined,
-): Set<string> {
-  const byEntity = new Map<string, T[]>();
-  for (const row of rows) {
-    const id = entityIdOf(row);
-    const group = byEntity.get(id);
-    if (group) group.push(row);
-    else byEntity.set(id, [row]);
-  }
-  const hidden = new Set<string>();
-  for (const [id, group] of byEntity) {
-    const spaceId = spaceIdOf(id);
-    if (spaceId !== undefined && isHiddenFromEveryone(group, spaceId)) hidden.add(id);
-  }
-  return hidden;
-}
-
 // ─── Edit Versions ──────────────────────────────────────────────────────────
 // An editor that saves a whole permissions value (a role's permissions, an
 // override's allow and deny) sends the version of the value it loaded, and
@@ -306,7 +260,7 @@ export function idsHiddenFromEveryone<T extends OverrideDenyRow>(
 // stored column and both sides compute the same one: equal bits always give
 // the same version, and a value that changed and changed back is the value the
 // editor loaded, which loses nothing. See docs/systems/permissions.md,
-// "Concurrent edits".
+// "Two editors at once".
 
 /** The version of an override that does not exist: the target has no row. */
 export const NO_OVERRIDE_VERSION = 'none';
@@ -349,7 +303,7 @@ export function overrideVersion(row: { allow: string; deny: string } | null | un
 // own on top. It is "synced" while its own overrides change nothing: it has
 // none, or they repeat the category's. The client shows that state and
 // `POST /channels/:id/overrides/sync` restores it. See
-// docs/systems/permissions.md, "Channels synced with their category".
+// docs/systems/permissions.md, "Following the category".
 
 /** An override row as the sync reads it: its target and its bits. */
 export interface OverrideSetRow {

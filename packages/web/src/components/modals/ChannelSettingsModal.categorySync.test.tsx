@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { Channel, ChannelCategory } from '@veyvox/shared';
 
 // A channel in a category shows, on its Permissions tab, whether its overrides
-// change nothing its category sets, and offers to drop them when they do (permissions.md, "Channels synced with their category").
+// change nothing its category sets, and offers to drop them when they do (permissions.md, "Following the category").
 
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: {

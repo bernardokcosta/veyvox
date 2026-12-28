@@ -30,7 +30,7 @@ Source files:
 
 Cross-references:
 - Surface/glass tiers, animations, input classes: see `docs/systems/design-system.md`
-- Voice call state machine, LiveKit integration: see `docs/systems/voice.md`
+- Voice call state machine and media: see `docs/systems/voice.md`
 - Desktop three-column layout (AppLayout): see `docs/systems/design-system.md`
 - Interface scale, the coordinate model, `layoutPixels` / `visualPixels`: see `docs/systems/design-system.md`
 
@@ -93,9 +93,6 @@ It also keeps `window.innerWidth < 600` mobile regardless of scale: at 50%, a
 390px phone has 780 layout pixels but must not switch into the desktop shell.
 The shorter side of `window.screen` decides for phones, so turning one on its
 side keeps the mobile shell instead of loading a desktop layout 360 px high.
-(`platform/clientKind.ts`
-deliberately keeps raw `innerWidth`, since it reports the physical device at
-WebSocket auth rather than the scaled layout.)
 
 CSS media queries do not see root zoom, so `md:` and friends would disagree with
 `isMobile` at any scale other than 100%. Instead, `initializeInterfaceScale()`
@@ -476,7 +473,7 @@ Params: `{ spaceId? }` (falls back to `currentSpaceId`)
 
 - Lists the members who can see the focused channel (`useChannelMemberList`), with their count in the title
 - Groups online members by their highest-positioned role shown separately
-- Owner gets the `__owner__` group when the space shows its owner separately (`ownerDisplay.hoisted`), headed by `OwnerTitleHeading` as on desktop: the owner title when one is set, with the owner's edit control (spaces.md, "Owner title")
+- Owner gets the `__owner__` group when the space shows its owner separately (`ownerDisplay.hoisted`), headed by `OwnerTitleHeading` as on desktop: the owner title when one is set, with the owner's edit control (spaces.md, "Owner display")
 - Offline members in separate section
 - Each member row: avatar with status, role-colored native name, activity card
 - Tap opens `user-profile` screen
@@ -534,11 +531,11 @@ interface MobileScreenHeaderProps {
 `MobileSpacesScreen.handleVoiceJoin` is the single entry point on mobile:
 
 1. Apply pre-mute if requested (`voiceStore.setMuted(true)`).
-2. Call `joinVoiceChannel(channelId, connectFn)` (which sends `voice_join` WS, gets a LiveKit token, and connects the room).
+2. Call `joinVoiceChannel(channelId, connectFn)` (which sends `voice_join` and connects the media).
 3. Close the join sheet (`setVoiceJoinChannelId(null)`).
 4. `pushMobileScreen('voice-full')` — must match the key in `mobileScreenMap`: an unknown key renders nothing over a hidden root screen.
 
-The user lands directly in `MobileVoiceFullScreen` — there is no intermediate "connecting" screen. While LiveKit handshakes, the participant grid renders with whatever `voiceStore.voiceUsers` already contains (typically just the local user) and updates as remote participants arrive.
+The user lands directly in `MobileVoiceFullScreen` — there is no intermediate "connecting" screen. While the media connects, the participant grid renders with whatever `voiceStore.voiceUsers` already contains (typically just the local user) and updates as remote participants arrive.
 
 ### MobileVoiceMiniBar
 
@@ -567,15 +564,15 @@ File: `MobileVoiceFullScreen.tsx`
 
 **Participant grid:** **Renders `<VoiceGrid>` from `packages/web/src/components/voice/VoiceGrid.tsx` — the same component desktop uses.** This is the source of the camera + screen-share rendering pipeline; mobile has no separate tile components. Reusing `VoiceGrid` gives mobile feature parity with desktop for free:
 
-- Camera tracks (`p.videoTrack` from `ParticipantInfo`) attach to a `<video>` element via LiveKit's `Track.attach(el)` so the SFU adaptive-stream observer can downshift simulcast layers based on the tile's painted pixel size — automatically scaling quality down on phone-shaped tiles.
+- Camera tracks (`p.videoTrack` from `ParticipantInfo`) are drawn by a `<video>` element with `useCallVideo`, which reports the tile's painted size, so the server sends the smallest picture that fills it.
 - Local camera: the local participant's `videoTrack` is attached identically, with `muted` on the `<video>` element so the user's own camera doesn't echo through their speakers. (`VoiceUser` sets `muted={isLocal}`.)
-- Remote screen-share tracks render in a `StreamTile`: one extra tile per streaming participant whose camera is on, or the participant's only tile (in place of their own) when the camera is off (see `docs/systems/voice.md` → "Voice Grid Tiles") — the user must tap "Watch Stream" or focus the tile to subscribe; until then it's an avatar placeholder. `setStreamSubscription` and the `stream_watch` data-channel protocol fire identically on mobile.
+- Remote screen-share tracks render in a `StreamTile`: one extra tile per streaming participant whose camera is on, or the participant's only tile (in place of their own) when the camera is off (see `docs/systems/voice.md` → "Voice Grid Tiles") — the user must tap "Watch Stream" or focus the tile to subscribe; until then it's an avatar placeholder. Watching works identically on mobile.
 - Always the plain grid: the desktop call layouts and tile drag and drop (see `voice.md` → "Call Layouts and Tile Arrangement") need `arrangeable`, which this screen does not pass.
 - Tap-to-focus: tapping any tile sets `voiceStore.focusedParticipantId` and the grid switches into the focused-publisher layout (one large tile + bottom strip of others). This works through touch events without modification.
 - Mute / deafen / camera badges, speaking-ring, "(you)" suffix, context-menu (right-click on desktop, long-press on iOS — Safari fires `contextmenu` on long-press), local-mute/volume sliders, watch/unwatch — all carry over.
 - The call header's video-only toggle uses the same persisted local preference as desktop. It affects only the grid and focused strip; the connected count and call controls are unchanged.
 
-**A game with the whole screen.** A game may ask for it ([games-platform.md](games-platform.md#45-screen)). `GameSession` then draws the game over this screen, with `GameImmersiveControls` on top (microphone, call controls, leave the room). The call controls button brings this screen back, and its header then has a button that returns the game to full screen. Leaving the screen, also with Back, ends it.
+**A game with the whole screen.** A game may ask for it ([games-platform.md](games-platform.md#the-whole-screen)). `GameSession` then draws the game over this screen, with `GameImmersiveControls` on top (microphone, call controls, leave the room). The call controls button brings this screen back, and its header then has a button that returns the game to full screen. Leaving the screen, also with Back, ends it.
 
 **Auto-focus on screen-share (mobile-only).** When `MobileVoiceFullScreen` mounts (or while it's already mounted) and another participant's screen share appears, the screen sets `focusedParticipantId` to the first live `${identity}:stream` tile, unless a joined game is focused, so the user lands directly on the watchable stream. Two refs gate the behaviour:
 
@@ -912,6 +909,6 @@ partialize: (state) => ({
 })
 ```
 
-Only these persist (key `backspace-ui-settings`); the panel widths are desktop's. Mobile navigation state (`mobileScreen`, `mobileStack`) is ephemeral and resets on page reload.
+Only these persist (key `veyvox-ui-settings`); the panel widths are desktop's. Mobile navigation state (`mobileScreen`, `mobileStack`) is ephemeral and resets on page reload.
 
 `lastChannelPerSpace` is used by `MobileSpacesScreen` to remember the most-recent text channel for each space (via `setLastChannel`), and by `AppLayout`'s desktop auto-select effect to land on that channel when the user opens a space without a channelId. It is NOT what the mobile Spaces bottom-nav tap reads — that reads `useSpaceStore`'s `currentSpaceId ?? lastSelectedSpaceId` (see "Tab Tap Behavior" above). `lastSelectedSpaceId` itself lives in `useSpaceStore` and is intentionally NOT persisted — only the in-session sticky-memory semantic matters.

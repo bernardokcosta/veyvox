@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { ParticipantInfo } from '../hooks/useLiveKit';
-import type { ServerEvent, VoiceUserStatus } from '@veyvox/shared';
+import type { ParticipantInfo } from '../voice/participants';
+import type { VoiceUserStatus } from '@veyvox/shared';
+import type { ServerEvent } from '@veyvox/shared/src/protocol';
 import { AudioManager } from '../audio/AudioManager';
 import { useSpaceStore } from './spaceStore';
 import { clampThresholdDb, VOICE_GATE_DEFAULT_THRESHOLD_DB } from '../audio/voiceGate';
@@ -89,8 +90,8 @@ export interface VoiceConnectOptions {
    * in both cases.
    */
   keepIntent?: boolean;
-  /** Started by utils/voiceAutoRejoin.ts. Any other connect cancels a pending automatic rejoin. */
-  auto?: boolean;
+  /** The server has given this client its seat already, so it must not ask for one. */
+  isSeated?: boolean;
 }
 export type VoiceConnectFn = (channelId: string, isDm?: boolean, options?: VoiceConnectOptions) => Promise<void>;
 
@@ -122,10 +123,8 @@ export interface VoiceState {
   speakingParticipantIds: Set<string>;
   speakingUserIds: Set<string>;
   connectionError: string | null;
-  isLiveKitConnected: boolean;
+  isCallConnected: boolean;
   voiceConnectionStatus: VoiceConnectionStatus;
-  /** The call was lost to the network and the client is about to rejoin it (utils/voiceAutoRejoin.ts). Not persisted. */
-  voiceRejoinPending: boolean;
   setVoiceConnectionStatus: (status: VoiceConnectionStatus) => void;
   connectionQuality: VoiceConnectionQuality;
   connectionQualities: Map<string, VoiceConnectionQuality>;
@@ -141,7 +140,7 @@ export interface VoiceState {
    * The microphone bitrate ceiling, in kbps, that the admin set on the space
    * voice channel this client is in; null in a DM call or on a server that
    * predates the setting. Written when joining and by `channel_updated`, and
-   * read by `useLiveKit`, which applies it to the live microphone. Not persisted.
+   * read by `useCall`, which applies it to the live microphone. Not persisted.
    */
   channelVoiceBitrateKbps: number | null;
   /**
@@ -180,15 +179,8 @@ export interface VoiceState {
   watchingStreams: Set<string>;             // userIds we're watching
   watchingChannels: Map<string, string>;    // userId → voice channel id the watch belongs to
   unwatchedCameras: Set<string>;           // userIds whose cameras we've opted out of
-  // Sharer's LiveKit identity → watcher LiveKit identities (in-memory only).
-  // Identities, not user ids: a user id differs per instance, the identity is
-  // the one string every client in the room knows a participant by.
-  streamWatchers: Map<string, Set<string>>;
-  recordStreamWatch: (sharerIdentity: string, watcherIdentity: string, watching: boolean) => void;
-  clearStreamWatchers: (sharerIdentity: string) => void;
-  evictWatcher: (watcherIdentity: string) => void;
-  /** Drop every watcher not among `present` (the room's participants after a full reconnect). */
-  retainWatchers: (present: ReadonlySet<string>) => void;
+  /** Who watches the share of this client, as the server tells its sender. Empty while not sharing. */
+  streamWatchers: ReadonlySet<string>;
   soundEffectVolume: number;                 // 0-200 (100 = default)
   setSoundEffectVolume: (volume: number) => void;
   messageSoundAllChannels: boolean;          // false (default) = DM + mention only; true = every channel
@@ -237,7 +229,6 @@ export interface VoiceState {
   setParticipants: (participants: ParticipantInfo[]) => void;
   setSpeakingParticipants: (ids: Set<string>) => void;
   setConnectionError: (error: string | null) => void;
-  setIsLiveKitConnected: (connected: boolean) => void;
   setInputVolume: (volume: number) => void;
   setOutputVolume: (volume: number) => void;
   setInputDevice: (deviceId: string) => void;
@@ -272,9 +263,7 @@ export interface VoiceState {
   voiceGateThresholdDb: number;
   setVoiceGateEnabled: (enabled: boolean) => void;
   setVoiceGateThresholdDb: (thresholdDb: number) => void;
-  deafenedUserIds: Set<string>;
-  setUserDeafened: (userId: string, deafened: boolean) => void;
-  // WebSocket-based voice user status (visible without joining LiveKit)
+  // WebSocket-based voice user status (visible without joining)
   voiceUserStates: Map<string, VoiceUserStatus>;
   setVoiceUserStatus: (userId: string, status: VoiceUserStatus) => void;
   clearVoiceUserStatus: (userId: string) => void;
@@ -297,15 +286,15 @@ export interface VoiceState {
   handleForceDisconnect: () => void;
   // Mic permission state — set when getUserMedia rejects with NotAllowedError
   // (most commonly in iOS PWA standalone, where the gesture-window discipline
-  // is strict). Consumers (`useLiveKit` syncMic) skip publishing the mic
+  // is strict). Consumers (`useCall` syncMic) skip publishing the mic
   // track when this is true; the user appears in voice as a connected
   // participant who can hear others but is effectively muted at the source
   // (no track ever published, server cannot un-mute remotely). UI surfaces
   // a "Grant microphone access" affordance to retry from a fresh user
-  // gesture; on success the flag clears and `useLiveKit` republishes.
+  // gesture; on success the flag clears and `useCall` republishes.
   micPermissionDenied: boolean;
   setMicPermissionDenied: (denied: boolean) => void;
-  // Gesture-aware connect/disconnect refs — registered by AppLayout from useLiveKit()
+  // Gesture-aware connect/disconnect refs — registered by AppLayout from useCall
   connectFn: VoiceConnectFn | null;
   disconnectFn: (() => Promise<void>) | null;
   setConnectFn: (fn: VoiceConnectFn | null) => void;
@@ -315,37 +304,36 @@ export interface VoiceState {
 
 /**
  * True while this client is in a voice session that a page reload would end:
- * - a LiveKit room that is live, being joined or reconnecting;
- * - a DM call ringing in either direction. The caller is not in LiveKit until
+ * - a call that is live, being joined or reconnecting;
+ * - a DM call ringing in either direction. The caller has no media until
  *   `dm_call_accepted`, and the server tears the ringing room down when the
  *   caller's socket goes away; the callee's ring prompt lives only in this
  *   store and is not replayed after a reload;
- * - an accepted DM call on its way into LiveKit (the caller between
- *   `dm_call_accepted` and the connect setting 'connecting');
- * - a lost call the client is about to rejoin by itself.
+ * - an accepted DM call on its way (the caller between
+ *   `dm_call_accepted` and the connect setting 'connecting').
  *
- * Not a session: a space channel or DM call kept after that gave up too
+ * Not a session: a space channel or DM call kept after reconnecting gave up
  * (status 'disconnected' with a `connectionError`). The store
  * keeps them only so the UI can offer a retry, nothing is live, and a laptop
  * that slept in a call would otherwise count as in one for days.
  */
 export function hasVoiceSession(
-  state: Pick<VoiceState, 'voiceConnectionStatus' | 'voiceRejoinPending' | 'connectionError' | 'activeDmCall' | 'outgoingCall' | 'incomingCall'>,
+  state: Pick<VoiceState, 'voiceConnectionStatus' | 'connectionError' | 'activeDmCall' | 'outgoingCall' | 'incomingCall'>,
 ): boolean {
-  if (state.voiceConnectionStatus !== 'disconnected' || state.voiceRejoinPending) return true;
+  if (state.voiceConnectionStatus !== 'disconnected') return true;
   if (state.outgoingCall !== null || state.incomingCall !== null) return true;
   return state.activeDmCall !== null && state.connectionError === null;
 }
 
 /**
- * Whether the client is in its LiveKit room, counting a reconnect in
- * progress: a short network reconnect is not a leave. `isLiveKitConnected` is
- * false while LiveKit reconnects; `voiceConnectionStatus` says 'reconnecting'
+ * Whether the client is in its call, counting a reconnect in
+ * progress: a short network reconnect is not a leave. `isCallConnected` is
+ * false while the media reconnects; `voiceConnectionStatus` says 'reconnecting'
  * then, and turns 'disconnected' only when the reconnect gives up or the user
  * leaves.
  */
-export function isInVoiceRoom(state: Pick<VoiceState, 'isLiveKitConnected' | 'voiceConnectionStatus'>): boolean {
-  return state.isLiveKitConnected || state.voiceConnectionStatus === 'reconnecting';
+export function isInVoiceRoom(state: Pick<VoiceState, 'isCallConnected' | 'voiceConnectionStatus'>): boolean {
+  return state.isCallConnected || state.voiceConnectionStatus === 'reconnecting';
 }
 
 /** The `ownViewHidden` part of the state once the user left voice: kept only when they asked for it. */
@@ -372,9 +360,8 @@ export const useVoiceStore = create<VoiceState>()(
       speakingParticipantIds: new Set(),
       speakingUserIds: new Set(),
       connectionError: null,
-      isLiveKitConnected: false,
+      isCallConnected: false,
       voiceConnectionStatus: 'disconnected',
-      voiceRejoinPending: false,
       connectionQuality: 'unknown',
       connectionQualities: new Map(),
       inputVolume: 100,
@@ -435,55 +422,7 @@ export const useVoiceStore = create<VoiceState>()(
       watchingStreams: new Set(),
       watchingChannels: new Map(),
       unwatchedCameras: new Set(),
-      streamWatchers: new Map(),
-      recordStreamWatch: (sharerIdentity, watcherIdentity, watching) => {
-        set((state) => {
-          const newMap = new Map(state.streamWatchers);
-          const existing = newMap.get(sharerIdentity);
-          const next = new Set(existing ?? []);
-          if (watching) next.add(watcherIdentity);
-          else next.delete(watcherIdentity);
-          if (next.size === 0) newMap.delete(sharerIdentity);
-          else newMap.set(sharerIdentity, next);
-          return { streamWatchers: newMap };
-        });
-      },
-      clearStreamWatchers: (sharerIdentity) => {
-        set((state) => {
-          if (!state.streamWatchers.has(sharerIdentity)) return state;
-          const newMap = new Map(state.streamWatchers);
-          newMap.delete(sharerIdentity);
-          return { streamWatchers: newMap };
-        });
-      },
-      evictWatcher: (watcherIdentity) => {
-        set((state) => {
-          let mutated = false;
-          const newMap = new Map(state.streamWatchers);
-          for (const [streamerId, watchers] of newMap) {
-            if (watchers.has(watcherIdentity)) {
-              const next = new Set(watchers);
-              next.delete(watcherIdentity);
-              if (next.size === 0) newMap.delete(streamerId);
-              else newMap.set(streamerId, next);
-              mutated = true;
-            }
-          }
-          return mutated ? { streamWatchers: newMap } : state;
-        });
-      },
-      retainWatchers: (present) => {
-        set((state) => {
-          let mutated = false;
-          const newMap = new Map<string, Set<string>>();
-          for (const [streamerId, watchers] of state.streamWatchers) {
-            const next = new Set([...watchers].filter((w) => present.has(w)));
-            if (next.size !== watchers.size) mutated = true;
-            if (next.size > 0) newMap.set(streamerId, next);
-          }
-          return mutated ? { streamWatchers: newMap } : state;
-        });
-      },
+      streamWatchers: new Set(),
       streamAttenuationEnabled: false,
       streamAttenuationStrength: 50,
 
@@ -566,7 +505,7 @@ export const useVoiceStore = create<VoiceState>()(
         if (state.outgoingCall !== expected) return false;
         // A ringing call may have pre-armed capture, but not at the expense of
         // an active or connecting call. The hold is taken before resume(),
-        // when LiveKit may not have reported 'connecting' in this store yet.
+        // when the call may not have reported 'connecting' in this store yet.
         if (!state.activeDmCall && !isInVoiceRoom(state) && state.voiceConnectionStatus !== 'connecting') {
           const manager = AudioManager.getInstance();
           if (!manager.hasVoiceSession()) manager.releaseInputStream();
@@ -664,16 +603,8 @@ export const useVoiceStore = create<VoiceState>()(
       })),
 
       setParticipants: (participants) => set({ participants }),
-      setSpeakingParticipants: (ids) => {
-        const userIds = new Set<string>();
-        for (const id of ids) {
-          const sep = id.indexOf(':');
-          if (sep !== -1) userIds.add(id.substring(0, sep));
-        }
-        set({ speakingParticipantIds: ids, speakingUserIds: userIds });
-      },
+      setSpeakingParticipants: (ids) => set({ speakingParticipantIds: ids, speakingUserIds: ids }),
       setConnectionError: (error) => set({ connectionError: error }),
-      setIsLiveKitConnected: (connected) => set({ isLiveKitConnected: connected }),
       setVoiceConnectionStatus: (voiceConnectionStatus) => set({ voiceConnectionStatus }),
       setConnectionQuality: (quality, identity) => set((state) => {
         if (!identity) return { connectionQuality: quality };
@@ -777,14 +708,6 @@ export const useVoiceStore = create<VoiceState>()(
       voiceGateThresholdDb: VOICE_GATE_DEFAULT_THRESHOLD_DB,
       setVoiceGateEnabled: (enabled) => set({ voiceGateEnabled: enabled }),
       setVoiceGateThresholdDb: (thresholdDb) => set({ voiceGateThresholdDb: clampThresholdDb(thresholdDb) }),
-      deafenedUserIds: new Set(),
-      setUserDeafened: (userId, deafened) => {
-        set((state) => {
-          const newSet = new Set(state.deafenedUserIds);
-          if (deafened) newSet.add(userId); else newSet.delete(userId);
-          return { deafenedUserIds: newSet };
-        });
-      },
 
       voiceUserStates: new Map(),
       setVoiceUserStatus: (userId, { isMuted, isDeafened, isCameraOn, isScreenSharing, game }) => {
@@ -853,7 +776,7 @@ export const useVoiceStore = create<VoiceState>()(
         speakingParticipantIds: new Set(),
         speakingUserIds: new Set(),
         connectionError: null,
-        isLiveKitConnected: false,
+        isCallConnected: false,
         voiceConnectionStatus: 'disconnected',
         connectionQuality: 'unknown',
         connectionQualities: new Map(),
@@ -868,13 +791,12 @@ export const useVoiceStore = create<VoiceState>()(
         isCameraOn: false,
         isScreenSharing: false,
         screenShareSdr: false,
-        deafenedUserIds: new Set(),
         streamVolumes: new Map(),
         streamMutes: new Map(),
         watchingStreams: new Set(),
         watchingChannels: new Map(),
         unwatchedCameras: new Set(),
-        streamWatchers: new Map(),
+        streamWatchers: new Set(),
         // Space-enforced restrictions
         spaceMutedUserIds: new Set(),
         spaceDeafenedUserIds: new Set(),
@@ -924,7 +846,7 @@ export const useVoiceStore = create<VoiceState>()(
             speakingParticipantIds: new Set(),
             speakingUserIds: new Set(),
             connectionError: null,
-            isLiveKitConnected: false,
+            isCallConnected: false,
             voiceConnectionStatus: 'disconnected',
             connectionQuality: 'unknown',
             connectionQualities: new Map(),
@@ -932,14 +854,13 @@ export const useVoiceStore = create<VoiceState>()(
             tileArrangement: EMPTY_ARRANGEMENT,
             activeDmCall: null,
             outgoingCall: null,
-            deafenedUserIds: new Set(),
             participantMutes: new Map(),
             streamVolumes: new Map(),
             streamMutes: new Map(),
             watchingStreams: new Set(),
             watchingChannels: new Map(),
             unwatchedCameras: new Set(),
-            streamWatchers: new Map(),
+            streamWatchers: new Set(),
             voiceUsers,
             voiceChannelElapsedSeconds,
             permissionMutedUserIds,
@@ -989,7 +910,7 @@ export const useVoiceStore = create<VoiceState>()(
             speakingParticipantIds: new Set(),
             speakingUserIds: new Set(),
             connectionError: null,
-            isLiveKitConnected: false,
+            isCallConnected: false,
             voiceConnectionStatus: 'disconnected',
             connectionQuality: 'unknown',
             connectionQualities: new Map(),
@@ -997,14 +918,13 @@ export const useVoiceStore = create<VoiceState>()(
             tileArrangement: EMPTY_ARRANGEMENT,
             activeDmCall: null,
             outgoingCall: null,
-            deafenedUserIds: new Set(),
             participantMutes: new Map(),
             streamVolumes: new Map(),
             streamMutes: new Map(),
             watchingStreams: new Set(),
             watchingChannels: new Map(),
             unwatchedCameras: new Set(),
-            streamWatchers: new Map(),
+            streamWatchers: new Set(),
             permissionMutedUserIds,
             micPermissionDenied: false,
           };
@@ -1024,7 +944,7 @@ export const useVoiceStore = create<VoiceState>()(
         speakingParticipantIds: new Set(),
         speakingUserIds: new Set(),
         connectionError: null,
-        isLiveKitConnected: false,
+        isCallConnected: false,
         voiceConnectionStatus: 'disconnected',
         connectionQuality: 'unknown',
         connectionQualities: new Map(),
@@ -1044,14 +964,13 @@ export const useVoiceStore = create<VoiceState>()(
         incomingCall: null,
         outgoingCall: null,
         activeDmCall: null,
-        deafenedUserIds: new Set(),
         voiceUserStates: new Map(),
         streamVolumes: new Map(),
         streamMutes: new Map(),
         watchingStreams: new Set(),
         watchingChannels: new Map(),
         unwatchedCameras: new Set(),
-        streamWatchers: new Map(),
+        streamWatchers: new Set(),
         spaceMutedUserIds: new Set(),
         spaceDeafenedUserIds: new Set(),
         permissionMutedUserIds: new Set(),
@@ -1061,7 +980,7 @@ export const useVoiceStore = create<VoiceState>()(
       }),
     }),
     {
-      name: 'backspace-voice-settings',
+      name: 'veyvox-voice-settings',
       version: 18,
       migrate: (persistedState: any, version: number) => {
         if (version === 0) {
@@ -1199,7 +1118,6 @@ export const useVoiceStore = create<VoiceState>()(
         merged.participants = currentState.participants;
         merged.speakingParticipantIds = currentState.speakingParticipantIds;
         merged.speakingUserIds = currentState.speakingUserIds;
-        merged.deafenedUserIds = currentState.deafenedUserIds;
         merged.voiceUserStates = currentState.voiceUserStates;
         merged.connectionQualities = currentState.connectionQualities;
         merged.participantVolumes = persistedState?.participantVolumes

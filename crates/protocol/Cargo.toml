@@ -1,0 +1,26 @@
+[package]
+name = "veyvox-protocol"
+description = "What Veyvox says over HTTP and WebSocket"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Writes the types for the clients (`pnpm protocol`). Never part of the server.
+typescript = ["dep:ts-rs", "veyvox-domain/typescript"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+ts-rs = { workspace = true, optional = true }
+veyvox-domain = { workspace = true, features = ["serde"] }
+
+[[bin]]
+name = "protocol-types"
+required-features = ["typescript"]
+
+[lints]
+workspace = true
