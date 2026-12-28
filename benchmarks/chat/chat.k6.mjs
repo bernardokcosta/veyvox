@@ -78,7 +78,10 @@ class Person {
     socket.onopen = () => socket.send(JSON.stringify(this.session
       ? { type: 'resume', token: this.token, session: this.session, seen: this.seen }
       : { type: 'auth', token: this.token, resumable: true }));
+    // One that was replaced may still say something. A client does not listen to it any more.
+    const isOver = () => this.isDone || socket !== this.socket;
     socket.onmessage = ({ data }) => {
+      if (isOver()) return;
       const event = JSON.parse(data);
       if (event.type === 'ready' || event.type === 'resumed') {
         if (event.type === 'ready') {
@@ -94,7 +97,7 @@ class Person {
       if (event.type === 'message_created') this.receive(event.message);
     };
     socket.onclose = () => {
-      if (this.isDone || this.isCut) return;
+      if (isOver()) return;
       disconnected.add(1);
       failed.add(1);
     };
@@ -162,11 +165,9 @@ class Person {
 
   /** Loses the connection with everybody else, and does what a client does then. */
   breakOff() {
-    this.isCut = true;
     this.socket.close();
     const cut = Date.now();
     this.connect(async (milliseconds) => {
-      this.isCut = false;
       back.add(milliseconds);
       await this.readHistory();
       await this.write();
