@@ -29,6 +29,11 @@ updates:
       # Docker stages until the patch is regenerated. Bump it by hand.
       - dependency-name: uiohook-napi
 
+      # Vitest 5.1.2 cannot read a Blob of jsdom 31.3.0, which breaks the tests that stage a
+      # picture. Delete this when a newer Vitest can.
+      - dependency-name: jsdom
+        versions: ["31.3.0"]
+
       # ---------------------------------------------------------------------
       # Framework majors we have deliberately deferred.
       #
