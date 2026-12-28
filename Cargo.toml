@@ -32,7 +32,7 @@ futures-util = { version = "0.3", default-features = false, features = ["sink", 
 hkdf = "0.13"
 getrandom = "0.4"
 hmac = "0.13"
-html5gum = "0.8"
+html5gum = "0.9"
 httpdate = "1"
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "tiff", "webp"] }
 image-webp = "0.2.5"
