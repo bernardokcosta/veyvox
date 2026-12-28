@@ -81,8 +81,9 @@ rotation/revocation decisions, not another broad exception.
 vulnerability; their authors stopped working on them. Both come with mediasoup and run
 only while `veyvox-media` is compiled. A newer mediasoup without them ends the exceptions.
 
-glob 11 (GHSA-3g3m-2fjr-6pw4) builds the service worker: the `workbox-build>glob`
-override takes 13.0.7, where it is fixed, as workbox-build still asks for 11.
+glob 11 (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c) builds the service worker: the
+`workbox-build>glob` override takes 14, where both are fixed, as workbox-build still
+asks for 11.
 
 On 2026-11-10 the
 deepmerge 4.3.1 CVE-2026-93753 / GHSA-gcqx-w48m-w2h4 waiver was removed by

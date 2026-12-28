@@ -3,10 +3,10 @@
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2024-0436"
-ignoreUntil = 2027-06-28
+effectiveUntil = 2027-06-28
 reason = "paste: no longer maintained, no vulnerability. Comes with mediasoup, runs only while compiling."
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0374"
-ignoreUntil = 2027-06-28
+effectiveUntil = 2027-06-28
 reason = "basic-toml: no longer maintained, no vulnerability. Comes with mediasoup, runs only while compiling."

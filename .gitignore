@@ -22,6 +22,8 @@ packages/mobile/target/
 data/
 *.db
 *.db-journal
+*.db-shm
+*.db-wal
 
 # Environment — ignore every .env variant except the tracked example
 .env
@@ -105,7 +107,8 @@ docs/superpowers/
 
 # Answers of the server that the end-to-end tests compile
 packages/web/e2e/.answers.ts
+# and what those of up to 1.18 left behind
+tests/.tmp/
 
-# Skills of agents: only the one AGENTS.md refers to belongs to the project
-.agents/skills/*
-!.agents/skills/rust-best-practices/
+# Skills of agents: skills-lock.json names the one of the project, everybody installs their own
+.agents/

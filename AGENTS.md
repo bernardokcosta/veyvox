@@ -83,7 +83,7 @@ scripts/          — Node tooling and the parts of install.sh/update.sh; NOT wo
 
 ## Rust
 
-Read `.agents/skills/rust-best-practices` before writing Rust. Beyond it, here:
+Read the skill `rust-best-practices` before writing Rust (`skills-lock.json` says where it is from; `.agents/` is not in git). Beyond it, here:
 
 - **The server's architecture comes first.** Web, desktop, Android, games and tooling adapt to it; do not bend the server to keep one of them unchanged. What has to survive is people's data, sign-ins, bots and webhooks.
 - **Dependencies point inwards**: transport → services → `domain`. `domain` reads no database, socket or clock.
