@@ -11,6 +11,7 @@ set -euo pipefail
 IMAGE="$1"
 ORIGIN="http://127.0.0.1:18080"
 OLD_VERSION="v1.18.7"
+OLD_IMAGE="veyvox-1.x"
 ACCOUNT='{"username":"alice","password":"only-for-this-check"}'
 
 repository="$(cd "$(dirname "$0")/.." && pwd)"
@@ -83,7 +84,9 @@ docker compose down
 echo "== From $OLD_VERSION"
 mkdir "$work/old"
 git -C "$repository" archive "$OLD_VERSION" | tar x -C "$work/old"
-prepare "$work/old" BACKSPACE ghcr.io/bernardokcosta/backspace "${OLD_VERSION#v}"
+# From its source: no registry has the images of 1.x any more.
+docker buildx build --quiet --load --tag "$OLD_IMAGE:${OLD_VERSION#v}" "$work/old"
+prepare "$work/old" BACKSPACE "$OLD_IMAGE" "${OLD_VERSION#v}"
 printf 'services: {}\n' > "$work/old/local.yml"
 cd "$work/old"
 docker compose up --detach --no-deps --wait --wait-timeout 120 backspace
