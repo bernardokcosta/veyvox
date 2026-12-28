@@ -1,15 +1,17 @@
 //! A process that carries calls on one port. It does what the supervisor tells it, and
 //! ends when it cannot any more: a new one is the only thing that helps then.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, future::Future, process, time::Duration};
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use mediasoup::prelude::WorkerManager;
 use tokio::{
     io::{BufReader, stdin},
     sync::mpsc,
+    time::{sleep, timeout},
 };
 use veyvox_domain::ids::ConversationId;
+use veyvox_link::process::ORDERS;
 use veyvox_protocol::media::{FromMedia, Peer, ToMedia};
 
 use crate::{
@@ -18,8 +20,10 @@ use crate::{
 
 /// What the command line says for a worker.
 pub const ARGUMENT: &str = "worker";
-/// Orders that wait for a call. One that does not get to them is stuck.
-const ORDERS: usize = 1024;
+/// How often the media thread is asked whether it is still there.
+const CHECK_EVERY: Duration = Duration::from_secs(5);
+/// It answers within milliseconds. One that needs this long is stuck.
+const STUCK: Duration = Duration::from_secs(10);
 
 /// Carries calls until the supervisor is gone.
 pub async fn run(config: Config) -> Result<()> {
@@ -27,6 +31,15 @@ pub async fn run(config: Config) -> Result<()> {
     let (events, written) = mpsc::channel(EVENTS);
     let writer = tokio::spawn(write_events(written));
     events.send(FromMedia::Started).await?;
+
+    // A task of its own, because everything else waits for that thread too.
+    let media = engine.worker.clone();
+    tokio::spawn(async move {
+        until_stuck(|| async { media.dump().await.is_ok() }).await;
+        tracing::error!("the media thread is stuck");
+        // Not `exit`, which cleans up and may wait for that thread.
+        process::abort();
+    });
 
     let mut calls = Calls {
         engine,
@@ -43,6 +56,17 @@ pub async fn run(config: Config) -> Result<()> {
     drop(calls);
     writer.abort();
     Ok(())
+}
+
+/// Ends once something does not answer any more, or not well. A stuck thread says nothing by
+/// itself, and whoever is in its calls would wait forever.
+async fn until_stuck<Answer: Future<Output = bool>>(is_fine: impl Fn() -> Answer) {
+    loop {
+        sleep(CHECK_EVERY).await;
+        if !timeout(STUCK, is_fine()).await.unwrap_or(false) {
+            return;
+        }
+    }
 }
 
 /// The calls this process carries.
@@ -73,7 +97,8 @@ impl Calls {
         if let Some(call) = self.open.get(&room)
             && call.orders.try_send(order).is_err()
         {
-            tracing::error!("a call does not get to what it is told");
+            // Somebody would stay unmuted, or in a call they left.
+            bail!("a call does not get to what it is told");
         }
         if is_leaving {
             self.close_for(peer, room);
@@ -108,5 +133,39 @@ impl Calls {
                 self.open.remove(&room);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{cell::Cell, future::pending};
+
+    use tokio::time::Instant;
+
+    use super::*;
+
+    #[tokio::test(start_paused = true)]
+    async fn something_that_stops_answering_is_noticed_and_nothing_else() {
+        let begin = Instant::now();
+        let asked = Cell::new(0);
+
+        until_stuck(|| async {
+            asked.set(asked.get() + 1);
+            if asked.get() == 100 {
+                pending::<()>().await;
+            }
+            // Slow is not stuck.
+            sleep(STUCK / 2).await;
+            true
+        })
+        .await;
+
+        assert_eq!(asked.get(), 100);
+        assert_eq!(begin.elapsed(), CHECK_EVERY * 100 + STUCK / 2 * 99 + STUCK);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_answer_that_is_an_error_is_enough() {
+        until_stuck(|| async { false }).await;
     }
 }

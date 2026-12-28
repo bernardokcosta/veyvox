@@ -7,11 +7,15 @@ use tokio::{
     io::{AsyncWriteExt as _, BufReader, BufWriter},
     process::{Child, ChildStdin, ChildStdout, Command},
     sync::mpsc,
-    time::{Instant, sleep},
+    time::{Instant, sleep, timeout},
 };
 
-/// Orders that wait to be written to a program.
-const ORDERS: usize = 1024;
+/// Orders that wait to be written to a program. Everybody in the calls of a program can be
+/// told to it at once, so this is far more people than one carries. It takes no memory
+/// before it is needed.
+pub const ORDERS: usize = 16 * 1024;
+/// A program that takes nothing for this long is stuck.
+const STUCK: Duration = Duration::from_secs(5);
 /// How long to wait before a program that ended is started again. Doubles each time.
 const FIRST_WAIT: Duration = Duration::from_millis(500);
 const LONGEST_WAIT: Duration = Duration::from_secs(30);
@@ -90,7 +94,7 @@ impl Program {
 #[derive(Debug)]
 pub enum News<Order, Event> {
     /// It runs. Orders go here until it ends. Whoever drops this gives the program up:
-    /// it is stopped and started again.
+    /// it is stopped and started again. The same happens if it takes no orders any more.
     Started(mpsc::Sender<Order>),
     /// It said something.
     Said(Event),
@@ -212,18 +216,19 @@ async fn tell_events<Order, Event: DeserializeOwned, Labelled>(
     }
 }
 
-/// Writes orders until nobody can give any more.
+/// Writes orders until nobody can give any more, or the program does not take them. What it
+/// does not read fills the pipe, and writing would wait forever.
 async fn write_orders<Order: Serialize + Send + Sync>(
     input: ChildStdin,
     mut orders: mpsc::Receiver<Order>,
 ) -> std::io::Result<()> {
     let mut sink = BufWriter::new(input);
     while let Some(order) = orders.recv().await {
-        crate::write(&mut sink, &order).await?;
+        timeout(STUCK, crate::write(&mut sink, &order)).await??;
         while let Ok(order) = orders.try_recv() {
-            crate::write(&mut sink, &order).await?;
+            timeout(STUCK, crate::write(&mut sink, &order)).await??;
         }
-        sink.flush().await?;
+        timeout(STUCK, sink.flush()).await??;
     }
     Ok(())
 }
@@ -312,6 +317,23 @@ mod tests {
         drop(orders);
 
         assert!(matches!(heard.recv().await, Some((_, News::Ended))));
+        assert!(matches!(heard.recv().await, Some((_, News::Started(_)))));
+    }
+
+    #[tokio::test]
+    async fn a_program_that_takes_no_orders_is_stopped_and_started_again() {
+        let (_keeper, mut heard) = keep(shell("exec sleep 1000"));
+
+        let Some((_, News::Started(orders))) = heard.recv().await else {
+            panic!("it did not start")
+        };
+        // More than fits into a pipe.
+        for _ in 0..100 {
+            orders.send("x".repeat(10_000)).await.unwrap();
+        }
+
+        let ended = timeout(STUCK * 2, heard.recv()).await;
+        assert!(matches!(ended, Ok(Some((_, News::Ended)))), "{ended:?}");
         assert!(matches!(heard.recv().await, Some((_, News::Started(_)))));
     }
 

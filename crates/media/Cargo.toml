@@ -20,5 +20,8 @@ veyvox-domain = { workspace = true, features = ["serde"] }
 veyvox-link.workspace = true
 veyvox-protocol.workspace = true
 
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
 [lints]
 workspace = true

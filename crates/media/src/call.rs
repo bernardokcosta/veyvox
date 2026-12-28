@@ -274,7 +274,13 @@ impl Call {
         match request {
             MediaRequest::Listen { rtp_capabilities } => {
                 let plays = serde_json::from_value(rtp_capabilities).map_err(text)?;
-                self.place(peer)?.plays = Some(plays);
+                let place = self.place(peer)?;
+                place.plays = Some(plays);
+                // What was asked of an earlier worker can come first, and the client was not
+                // ready for what it got then.
+                place
+                    .getting
+                    .retain(|_, getting| getting.source != Source::Microphone);
 
                 let microphones: Vec<_> = self
                     .tracks_of_others(peer)

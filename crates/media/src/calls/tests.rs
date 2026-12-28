@@ -359,6 +359,63 @@ async fn a_call_is_not_suspicious_forever() {
 }
 
 #[tokio::test]
+async fn a_call_waits_no_longer_than_a_minute_for_the_worker_it_was_with() {
+    let mut lab = Lab::new(2);
+    lab.enter(ALICE, HERE);
+    assert_eq!(lab.calls.wakes_at(), None);
+    lab.end(0);
+    lab.start(0);
+    lab.end(1);
+    lab.told(0);
+
+    // Nothing is heard of any worker meanwhile.
+    let wakes_at = lab.calls.wakes_at().unwrap();
+    lab.calls.wake(wakes_at - Duration::from_millis(1));
+    let too_early = lab.told(0);
+    lab.calls.wake(wakes_at);
+
+    assert_eq!(wakes_at, lab.now + SUSPICIOUS);
+    assert_eq!(too_early, []);
+    assert_eq!(lab.told(0), [enter(ALICE, HERE, Allowed::ALL)]);
+    assert_eq!(lab.calls.wakes_at(), None);
+}
+
+#[tokio::test]
+async fn a_minute_that_is_over_is_not_over_again_and_again() {
+    let mut lab = Lab::new(1);
+    lab.enter(ALICE, HERE);
+    lab.end(0);
+    lab.start(0);
+    lab.end(0);
+
+    let wakes_at = lab.calls.wakes_at().unwrap();
+    lab.calls.wake(wakes_at);
+
+    assert_eq!(lab.calls.wakes_at(), None);
+}
+
+#[tokio::test]
+async fn whoever_joins_a_call_that_waits_does_not_go_on_without_the_others() {
+    let mut lab = Lab::new(2);
+    lab.enter(ALICE, HERE);
+    lab.end(0);
+    lab.start(0);
+    lab.end(1);
+    lab.told(0);
+
+    lab.now += SUSPICIOUS;
+    lab.enter(BOB, HERE);
+
+    assert_eq!(
+        lab.told(0),
+        [
+            enter(ALICE, HERE, Allowed::ALL),
+            enter(BOB, HERE, Allowed::ALL)
+        ]
+    );
+}
+
+#[tokio::test]
 async fn an_interruption_counts_from_the_end_of_the_worker_until_somebody_can_connect() {
     let mut lab = Lab::new(1);
     lab.enter(ALICE, HERE);

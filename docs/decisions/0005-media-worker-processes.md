@@ -53,6 +53,10 @@ from the server to `crates/link` and now serves both.
 - One process more for each worker. MEASURED
 - What is said about a call passes one more process. Sound and pictures do not: they go directly to the port of the
   worker.
-- A worker that hangs without ending is only noticed once it no longer takes what it is told.
+- A worker that hangs without ending is noticed after 15 seconds at most if it is mediasoup that hangs, and otherwise
+  once it no longer takes what it is told.
+- If the supervisor is killed in Docker, its workers end but stay in the list of processes until the container
+  restarts, because the server is the first process there and only waits for programs it started itself. They hold
+  no memory and no port. `init: true` in Compose would need the right to send signals to every process.
 - Who is in which call is known in three places: the server decides it, the supervisor keeps it to move calls, a worker
   keeps it to carry them. Each only learns it from the one before.

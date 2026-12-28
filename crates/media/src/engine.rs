@@ -11,7 +11,7 @@ const SOCKET_BUFFER: u32 = 4 * 1024 * 1024;
 
 /// A thread and its port.
 pub struct Engine {
-    worker: Worker,
+    pub worker: Worker,
     pub server: WebRtcServer,
 }
 

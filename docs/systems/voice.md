@@ -106,7 +106,7 @@ with one worker.
 is gone, starting, or available. It is available once its port is open, and only then gets calls. A new call
 goes to the available worker with the fewest people.
 
-**When a worker ends**, because it failed, or because it does not take what it is told:
+**When a worker ends**, because it failed or because it is stuck:
 
 1. Its calls move at once to other workers, everybody in them. The supervisor knows who is in a call and what
    they may do, so the server is not asked. Everybody affected gets a new `ready` and connects again.
@@ -120,6 +120,9 @@ Other calls are not touched: their connections and the ports they use belong to 
 
 - **One end is handled once.** News of a position come one after another over one channel that waits instead of
   dropping any: started, what it said, ended. What an old worker said about a call that moved is not handed on.
+- **A stuck worker is ended.** It asks its media thread every 5 seconds whether it is there, and ends itself
+  without an answer in 10. The supervisor ends one that takes no orders for 5 seconds, and so does the server
+  with the supervisor. A call that failed inside a worker ends that worker with the next order for it.
 - **A call that lost two workers within a minute waits for the one it was with last**, for up to a minute. What
   somebody in it sends may be what ends them, and must not end one after the other.
 - **Requests from before are refused.** A place takes nothing but `listen` until it got one, so a `connect`

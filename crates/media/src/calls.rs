@@ -136,6 +136,27 @@ impl Calls {
         self.resume(now);
     }
 
+    /// When to call [`Self::wake`], unless something else happens before.
+    pub fn wakes_at(&self) -> Option<Instant> {
+        self.rooms
+            .values()
+            .filter(|room| room.worker.is_none())
+            .filter_map(|room| room.lost.as_ref())
+            .filter(|lost| lost.is_suspicious)
+            .map(|lost| lost.at + SUSPICIOUS)
+            .min()
+    }
+
+    /// Goes on with calls that waited long enough for the worker they were with last.
+    pub fn wake(&mut self, now: Instant) {
+        for room in self.rooms.values_mut() {
+            if let Some(lost) = &mut room.lost {
+                lost.is_suspicious &= now - lost.at < SUSPICIOUS;
+            }
+        }
+        self.resume(now);
+    }
+
     fn enter(&mut self, id: ConversationId, person: Person, now: Instant) {
         let peer = person.peer;
         let order = person.enter(id);
@@ -143,13 +164,10 @@ impl Calls {
         let room = self.rooms.entry(id).or_default();
         room.people.push(person);
 
-        let worker = room.worker.or_else(|| self.choose(id, now));
-        if let Some(worker) = worker {
-            if let Some(room) = self.rooms.get_mut(&id) {
-                room.worker = Some(worker);
-            }
+        if let Some(worker) = room.worker {
             self.tell(worker, order, now);
-        } else {
+        } else if !self.go_on(id, now) {
+            // Whoever was there before knows that already.
             self.events.push(unavailable(peer));
         }
     }

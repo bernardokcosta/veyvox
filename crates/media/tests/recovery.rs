@@ -3,7 +3,6 @@
 #![cfg(target_os = "linux")]
 #![expect(
     clippy::expect_used,
-    clippy::panic,
     clippy::unwrap_used,
     reason = "a test ends with them"
 )]
@@ -356,7 +355,13 @@ async fn nothing_is_started_again_once_the_server_is_gone() {
     let status = timeout(PATIENCE, media.process.wait()).await.unwrap();
 
     assert!(status.unwrap().success());
-    assert!(!is_running(healthy));
+    // It is killed, which takes the system a moment.
+    let is_gone = async {
+        while is_running(healthy) {
+            sleep(Duration::from_millis(20)).await;
+        }
+    };
+    assert!(timeout(PATIENCE, is_gone).await.is_ok());
     sleep(MOMENT * 2).await;
     assert!(take(media.port).is_some() && take(media.port + 1).is_some());
 }

@@ -8,14 +8,14 @@ use tokio::{
     io::{BufReader, stdin},
     sync::mpsc,
     task::JoinSet,
-    time::Instant,
+    time::{Instant, sleep_until},
 };
 use veyvox_link::process::{News, Program, keep_running};
 use veyvox_protocol::media::{FromMedia, ToMedia};
 
 use crate::{EVENTS, calls::Calls, config::Config, worker, write_events};
 
-/// Orders of the server that are not looked at yet.
+/// Orders of the server that are not looked at yet. More wait in the pipe.
 const ORDERS: usize = 1024;
 /// What workers said and is not handed on yet.
 const NEWS: usize = 1024;
@@ -47,12 +47,16 @@ pub async fn run(config: Config) -> Result<()> {
     let mut reader = tokio::spawn(read_orders(sender));
     let mut calls = Calls::new(config.workers);
     loop {
+        let wakes_at = calls.wakes_at();
         tokio::select! {
             order = orders.recv() => match order {
                 Some(order) => calls.obey(order, Instant::now()),
                 None => break,
             },
             Some((index, news)) = heard.recv() => calls.hear(index, news, Instant::now()),
+            () = sleep_until(wakes_at.unwrap_or_else(Instant::now)), if wakes_at.is_some() => {
+                calls.wake(Instant::now());
+            }
         }
         for event in calls.take_events() {
             events.send(event).await?;

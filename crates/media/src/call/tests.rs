@@ -266,6 +266,20 @@ async fn whoever_listens_hears_everybody_without_asking() {
     assert_eq!(tracks[0].user_id, UserId::new(ALICE));
 }
 
+/// What a client asked of a worker that ended can come before it is ready for another one.
+#[tokio::test]
+async fn whoever_listens_again_gets_every_microphone_again() {
+    let mut lab = Lab::new().await;
+    lab.enter(ALICE, Allowed::ALL).await;
+    let microphone = lab.publish(ALICE, Source::Microphone).await.unwrap();
+    lab.enter(BOB, Allowed::ALL).await;
+
+    for _ in 0..2 {
+        lab.listen(BOB).await;
+        lab.receiving(BOB, &microphone).await;
+    }
+}
+
 #[tokio::test]
 async fn a_camera_is_only_sent_to_whoever_watches_it() {
     let mut lab = Lab::new().await;
