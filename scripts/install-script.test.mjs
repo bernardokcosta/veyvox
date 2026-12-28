@@ -101,4 +101,14 @@ describe('install.sh', { concurrency: true }, () => {
     assert.match(output, /Port 50000 is in use/);
     assert.equal(it.has('.env'), false);
   });
+
+  test('sees a taken port on a machine with thousands of others', async (t) => {
+    const it = machine(t);
+    it.program('ss', '#!/usr/bin/env bash\necho "udp UNCONN 0 0 0.0.0.0:50000 0.0.0.0:*"\nfor port in {10000..30000}; do echo "tcp LISTEN 0 0 127.0.0.1:$port 0.0.0.0:*"; done\n');
+
+    const { status, output } = await it.run('install.sh', [], { env: OWN_ENV });
+
+    assert.equal(status, 1, output);
+    assert.match(output, /Port 50000 is in use/);
+  });
 });

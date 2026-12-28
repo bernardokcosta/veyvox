@@ -58,6 +58,8 @@ post() {
     --data "$ACCOUNT" "$ORIGIN/api/auth/$1"
 }
 
+# grep reads to the end below, without --quiet: ending early ends the command before it
+# too, and pipefail takes that for a failure.
 echo "== A new instance"
 mkdir "$work/new"
 git -C "$repository" archive HEAD | tar x -C "$work/new"
@@ -66,12 +68,13 @@ use_local_image "$work/new"
 cd "$work/new"
 docker compose up --detach --no-deps --wait --wait-timeout 120 veyvox
 
-curl --fail --silent --max-time 10 "$ORIGIN/" | grep --quiet '<title>Veyvox</title>'
+curl --fail --silent --max-time 10 "$ORIGIN/" | grep '<title>Veyvox</title>' > /dev/null
 post register > /dev/null
 ./backup.sh
 test "$(docker exec veyvox stat -c %u /proc/1)" = 1000
 for program in veyvox-media veyvox-play; do
-  docker exec veyvox sh -c "cat /proc/[0-9]*/comm" | grep --quiet "^$program\$"
+  # A process may end while they are read, like the health check.
+  docker exec veyvox sh -c "cat /proc/[0-9]*/comm || true" | grep "^$program\$" > /dev/null
 done
 docker exec veyvox ffmpeg -version > /dev/null
 docker exec veyvox test -s /app/veyvox-game-js.wasm
@@ -94,6 +97,6 @@ use_local_image "$work/old"
 
 post login > /dev/null
 test -z "$(docker container ls --all --quiet --filter name='^backspace$')"
-docker inspect --format '{{json .NetworkSettings.Networks}}' veyvox | grep --quiet '"backspace"'
+docker inspect --format '{{json .NetworkSettings.Networks}}' veyvox | grep '"backspace"' > /dev/null
 docker compose down
 echo "== All of it works"

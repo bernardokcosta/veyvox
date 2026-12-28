@@ -92,24 +92,27 @@ fi
 #      also consult `docker ps` — otherwise a box whose Caddy already owns 80/443
 #      via iptables would be misreported as "ports free".
 
+# grep reads to the end here, without -q: ending early ends the command before it too, and
+# `set -o pipefail` takes that for "not found".
+
 # Does any running container publish this host port? (matches "…:<port>->" in the
 # Ports column; the ":" before the port and "->" after pin it to the HOST port,
 # so :80 doesn't match :8080 and never matches the container-side port.)
 docker_publishes_port() {
-  "${DOCKER[@]}" ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -qE ":${1}->"
+  "${DOCKER[@]}" ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -E ":${1}->" > /dev/null
 }
 
 # Same, but ignore Veyvox's own container (used when re-running on a host that
 # already runs this instance — its published port must not count as a conflict).
 docker_publishes_port_other() {
   "${DOCKER[@]}" ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
-    | grep -vE "^${CONTAINER} " | grep -qE ":${1}->"
+    | grep -vE "^${CONTAINER} " | grep -E ":${1}->" > /dev/null
 }
 
 # Is the port in use by anything (host socket OR any container)?
 port_in_use() {
   local port=$1
-  if ss -tuln 2>/dev/null | grep -qE ":${port}[[:space:]]"; then
+  if ss -tuln 2>/dev/null | grep -E ":${port}[[:space:]]" > /dev/null; then
     return 0
   fi
   docker_publishes_port "$port"
@@ -118,7 +121,7 @@ port_in_use() {
 # In use by something OTHER than our own Veyvox container?
 port_in_use_by_other() {
   local port=$1
-  if ss -tuln 2>/dev/null | grep -qE ":${port}[[:space:]]"; then
+  if ss -tuln 2>/dev/null | grep -E ":${port}[[:space:]]" > /dev/null; then
     return 0
   fi
   docker_publishes_port_other "$port"
@@ -177,7 +180,7 @@ setting() {
 
 existing_mode=$(env_val DEPLOY_MODE)
 CADDY_RUNNING=false
-if "${DOCKER[@]}" ps --format '{{.Names}}' 2>/dev/null | grep -q '^caddy$'; then
+if "${DOCKER[@]}" ps --format '{{.Names}}' 2>/dev/null | grep '^caddy$' > /dev/null; then
   CADDY_RUNNING=true
 fi
 
