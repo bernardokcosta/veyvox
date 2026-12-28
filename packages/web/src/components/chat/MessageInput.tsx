@@ -1107,7 +1107,7 @@ function MessageInputContent({ channelId, channelName, placeholder, revision }: 
     (url: string) => {
       // GIF picks bypass the staged-transfer pipeline — they're remote URLs,
       // not local files, and ship as plain content.
-      setActivePopover(null);
+      setActivePopover((prev) => (prev === 'sticker' ? prev : null));
       void sendMessage(channelId, url).catch((error: unknown) => {
         addToast(describeError(error), 'warning');
       });

@@ -403,7 +403,7 @@ describe('MessageInput slash commands', () => {
   });
 });
 
-it('sends a personal sticker without discarding the current text draft', async () => {
+it('keeps the sticker picker open for repeated sends until an outside click and preserves the draft', async () => {
   const token = `sticker:https://chat.test/api/stickers/assets/${'a'.repeat(64)}.webp`;
   vi.spyOn(api.stickers, 'list').mockResolvedValue([{ id: 'a'.repeat(64), name: 'Happy', token }]);
   const send = vi.spyOn(useChatStore.getState(), 'sendMessage').mockResolvedValue(undefined);
@@ -414,6 +414,13 @@ it('sends a personal sticker without discarding the current text draft', async (
   const stickerButton = await screen.findByRole('button', { name: 'Happy' });
   await act(async () => { fireEvent.click(stickerButton); });
   expect(send).toHaveBeenCalledWith('dm-1', token);
+  expect(stickerButton).toBeInTheDocument();
+  await act(async () => { fireEvent.click(stickerButton); });
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(stickerButton).toBeInTheDocument();
+
+  fireEvent.mouseDown(screen.getByRole('textbox'));
+  expect(stickerButton).not.toBeInTheDocument();
   expect(screen.getByRole('textbox')).toHaveValue('unfinished draft');
 });
 
