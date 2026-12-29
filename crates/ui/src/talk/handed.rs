@@ -70,15 +70,17 @@ fn targets(world: &World, written: &str, has_files: bool, texts: Texts) -> Vec<T
     };
 
     let talks = world.conversations(None).into_iter();
-    let talks = talks.filter(|it| is_open(it.id)).map(|conversation| Target {
-        id: conversation.id,
-        name: conversation_name(world, conversation, texts),
-        look: Look::Talk {
-            faces: Face::of(world, others(world, conversation)),
-            icon: conversation.icon.clone(),
-            is_group: conversation.owner_id.is_some(),
-        },
-    });
+    let talks = talks
+        .filter(|it| is_open(it.id))
+        .map(|conversation| Target {
+            id: conversation.id,
+            name: conversation_name(world, conversation, texts),
+            look: Look::Talk {
+                faces: Face::of(world, others(world, conversation)),
+                icon: conversation.icon.clone(),
+                is_group: conversation.owner_id.is_some(),
+            },
+        });
     let channels = world.spaces().flat_map(|joined| {
         let sections = joined.sections().into_iter();
         let channels = sections.flat_map(|section| section.channels);
@@ -115,7 +117,10 @@ pub(crate) fn SendTo() -> Element {
     let mut place = use_place();
     let mut written = use_signal(String::new);
     let found = use_view(move |world| {
-        let has_files = handed.read().as_ref().is_some_and(|it| !it.files.is_empty());
+        let has_files = handed
+            .read()
+            .as_ref()
+            .is_some_and(|it| !it.files.is_empty());
         targets(world, &written.read(), has_files, texts)
     })
     .unwrap_or_default();
@@ -212,5 +217,70 @@ fn Row(target: Target, onpick: Callback<ConversationId>) -> Element {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rstest::rstest;
+    use serde_json::{Value, json};
+    use veyvox_client::world::fixtures::{GENERAL, TALK, VOICE, channel, hear, with, world};
+    use veyvox_domain::permissions::Permissions;
+    use veyvox_locale::{Catalog, Language};
+
+    use super::*;
+
+    const RULES: ConversationId = ConversationId::new(22);
+    const LINKS: ConversationId = ConversationId::new(23);
+
+    fn may(id: ConversationId, bits: Permissions) -> Value {
+        let position = i64::try_from(id.get()).unwrap();
+        let channel = channel(id, "text", position, None);
+        let bits = bits.bits().to_string();
+        json!({
+            "type": "channel_created", "spaceId": "10",
+            "channel": with(channel, json!({ "myPermissions": bits })),
+        })
+    }
+
+    /// In one channel somebody only reads, in one they only write, and in one they do all.
+    fn known() -> World {
+        let read = Permissions::VIEW_CHANNEL;
+        let write = read | Permissions::SEND_MESSAGES;
+        let mut world = world();
+        hear(&mut world, may(RULES, read));
+        hear(&mut world, may(LINKS, write));
+        hear(&mut world, may(GENERAL, write | Permissions::ATTACH_FILES));
+        world
+    }
+
+    fn found(written: &str, has_files: bool) -> Vec<ConversationId> {
+        let dom = VirtualDom::new(|| rsx! {});
+        let targets = dom.in_scope(ScopeId::ROOT, || {
+            let texts = Texts(Signal::new(Catalog::load(Language::En)));
+            targets(&known(), written, has_files, texts)
+        });
+        targets.into_iter().map(|it| it.id).collect()
+    }
+
+    #[rstest]
+    #[case(false, &[TALK, GENERAL, LINKS])]
+    #[case(true, &[TALK, GENERAL])]
+    fn only_places_that_take_it_are_offered(
+        #[case] has_files: bool,
+        #[case] expected: &[ConversationId],
+    ) {
+        assert_eq!(found("", has_files), expected);
+    }
+
+    #[test]
+    fn a_channel_is_found_by_the_name_of_its_space() {
+        assert_eq!(found(" tEAm", false), [GENERAL, LINKS]);
+        assert!(!found("", false).contains(&VOICE));
+    }
+
+    #[test]
+    fn nothing_fits_what_nobody_is_called() {
+        assert!(found("nowhere", false).is_empty());
     }
 }

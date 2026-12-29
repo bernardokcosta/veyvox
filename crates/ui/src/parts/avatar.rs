@@ -41,13 +41,15 @@ pub(crate) fn Avatar(
     rsx! {
         div {
             class: "relative inline-flex flex-shrink-0",
+            // Whose it is stands beside it.
+            "aria-hidden": "true",
             style: "width:{outer}px;height:{outer}px",
             div { class: "w-full h-full rounded-full", style: "{around}{cutout}",
                 if let Some(picture) = picture {
                     img {
                         class: "w-full h-full rounded-full object-cover",
                         src: picture_address(&picture),
-                        alt: "{name}",
+                        alt: "",
                     }
                 } else {
                     div {

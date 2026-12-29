@@ -39,7 +39,10 @@ pub(super) fn number_of(profile: Profile, codec: &Codec) -> Option<i32> {
         // What encoders of phones call baseline has none of what is not in the smaller one.
         Profile::ConstrainedBaseline => &[CONSTRAINED_BASELINE, BASELINE],
     };
-    numbers.iter().copied().find(|it| codec.profiles.contains(it))
+    numbers
+        .iter()
+        .copied()
+        .find(|it| codec.profiles.contains(it))
 }
 
 /// The codecs of this phone.

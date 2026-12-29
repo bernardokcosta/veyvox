@@ -60,9 +60,9 @@ pub use crate::{
     recovery::{Facts, Recovery, Remedy, Rescuer, Trouble},
     settings::{Scale, Settings, Theme},
     system::{
-        About, Allowed, Arch, Autostart, Call, GlobalKeys, Goal, Handed, KeyPress, Machine, Notice, Notices, OngoingCall,
-        Os, Permit, Permits, Portal, Press, Push, PushWords, RELEASES, ScreenKeyboard, Tastes, UpdateState, UpdateWay, Which,
-        WindowState,
+        About, Allowed, Arch, Autostart, Call, GlobalKeys, Goal, Handed, KeyPress, Machine, Notice,
+        Notices, OngoingCall, Os, Permit, Permits, Portal, Press, Push, PushWords, RELEASES,
+        ScreenKeyboard, Tastes, UpdateState, UpdateWay, Which, WindowState,
     },
 };
 

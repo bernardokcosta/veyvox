@@ -139,7 +139,11 @@ mod tests {
 
         assert_ne!(first, next);
         assert_eq!(exchange.keyboard_has(first, "hi!".to_owned(), (3, 3)), None);
-        assert!(exchange.keyboard_has(next, "x".to_owned(), (1, 1)).is_some());
+        assert!(
+            exchange
+                .keyboard_has(next, "x".to_owned(), (1, 1))
+                .is_some()
+        );
     }
 
     #[test]

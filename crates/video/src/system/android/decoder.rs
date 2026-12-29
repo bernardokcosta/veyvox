@@ -20,9 +20,7 @@ use ndk::{
 use parking_lot::Mutex;
 use veyvox_java::Codec;
 
-use super::{
-    codecs::{ANY, APART, DEEP, IN_TURN, Room, mime},
-};
+use super::codecs::{ANY, APART, DEEP, IN_TURN, Room, mime};
 use crate::{
     CodecError, Decoder, DecoderOutput, Size,
     upright::{Plane, Turn, picture},
@@ -274,11 +272,7 @@ fn work(
 }
 
 /// Copies a picture out of the memory of a decoder.
-pub(super) fn read(
-    bytes: &[u8],
-    format: &MediaFormat,
-    turn: Turn,
-) -> Option<crate::MemoryPicture> {
+pub(super) fn read(bytes: &[u8], format: &MediaFormat, turn: Turn) -> Option<crate::MemoryPicture> {
     let number = |key| format.i32(key).and_then(|it| u32::try_from(it).ok());
     let whole = Size::new(number("width")?, number("height")?);
     let room = Room::of(format, whole);

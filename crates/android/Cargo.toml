@@ -28,6 +28,7 @@ unimplemented = "deny"
 unwrap_used = "deny"
 
 [dependencies]
+accesskit = "0.25"
 aes-gcm.workspace = true
 base64.workspace = true
 hkdf.workspace = true
@@ -43,6 +44,8 @@ veyvox-protocol.workspace = true
 veyvox-ui.workspace = true
 
 [target.'cfg(target_os = "android")'.dependencies]
+accesskit_android = "0.10"
+accesskit_xplat = { version = "0.2", default-features = false }
 anyhow.workspace = true
 anyrender.workspace = true
 blitz-dom.workspace = true

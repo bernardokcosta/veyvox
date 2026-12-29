@@ -116,11 +116,7 @@ pub fn order(order: &Question<'_>) {
     }
 }
 
-
-fn said(
-    question: &Question<'_>,
-    canvas: Option<&NativeWindow>,
-) -> Result<Option<String>, Trouble> {
+fn said(question: &Question<'_>, canvas: Option<&NativeWindow>) -> Result<Option<String>, Trouble> {
     let shell = SHELL.get().ok_or(Trouble::TooEarly)?;
     let question = serde_json::to_string(question)?;
     let answer = JavaVM::singleton()?.attach_current_thread(|env| {

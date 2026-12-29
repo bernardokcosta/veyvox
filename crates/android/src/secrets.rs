@@ -54,9 +54,8 @@ impl Secrets {
                 match errand {
                     Errand::Read { server, answer } => {
                         remember(Some(&server));
-                        let secret = bridge::ask::<Option<String>>(&Question::Secret {
-                            name: &server,
-                        });
+                        let secret =
+                            bridge::ask::<Option<String>>(&Question::Secret { name: &server });
                         // Nobody may wait for it any more.
                         let _ = answer.send(secret.flatten().map(Token::new));
                     }

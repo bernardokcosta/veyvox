@@ -112,7 +112,8 @@ pub(crate) fn use_camera_pause() {
         if !is_visible && is_on {
             is_paused.set(true);
             phone.act(Session::toggle_camera);
-        } else if is_visible && is_paused.replace(false) && phone.session().peek().room().is_some() {
+        } else if is_visible && is_paused.replace(false) && phone.session().peek().room().is_some()
+        {
             toasts.offer(
                 texts.get("mobile:android.cameraPaused"),
                 texts.get("voice:controls.cameraOn"),

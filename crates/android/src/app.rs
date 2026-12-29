@@ -5,9 +5,7 @@ use std::{path::Path, rc::Rc, sync::Arc};
 use anyhow::Context as _;
 use blitz_shell::{BlitzShellEvent, BlitzShellProxy, WindowConfig};
 use dioxus::prelude::*;
-use dioxus_native::{
-    CompositeAlphaMode, DioxusNativeApplication, WindowAttributes, use_window,
-};
+use dioxus_native::{CompositeAlphaMode, DioxusNativeApplication, WindowAttributes, use_window};
 use veyvox_native::{
     attachments::Attachments,
     calls::Calls,
@@ -32,12 +30,18 @@ use crate::{
     pages::Reader,
     phone::{Phone, System, open_link},
     secrets::Secrets,
+    spoken::Wish,
     window::{Edit, Extras, Loop, WINDOW},
 };
 
 /// Runs until the app ends. `folder` is where it keeps things, and `spare` where Android may
 /// remove them when there is no room.
-pub(crate) fn run(window: &Loop, system: System, folder: &Path, spare: &Path) -> anyhow::Result<()> {
+pub(crate) fn run(
+    window: &Loop,
+    system: System,
+    folder: &Path,
+    spare: &Path,
+) -> anyhow::Result<()> {
     // Two threads carry everything that waits. The page has this one for itself.
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -139,6 +143,14 @@ impl Extras for Shell {
             // At once: the key that sends the text may come next.
             self.page.proxy_wake_up(event_loop);
         }
+    }
+
+    fn spoken(&mut self, event_loop: &dyn ActiveEventLoop, wish: Wish) {
+        self.proxy.send_event(BlitzShellEvent::Accessibility {
+            window_id: WINDOW,
+            data: wish,
+        });
+        self.page.proxy_wake_up(event_loop);
     }
 
     fn covered(&mut self, room: Option<f64>) {

@@ -12,7 +12,11 @@ impl AccessibilityState {
         Self
     }
 
-    pub fn update_tree(&mut self, _doc: &BaseDocument) {}
+    pub fn update_tree(&mut self, doc: &BaseDocument) {
+        if let Some(reader) = crate::SCREEN_READER.get() {
+            reader.changed(&mut || doc.build_accessibility_tree());
+        }
+    }
 
     pub fn process_window_event(&mut self, _window: &dyn Window, _event: &WindowEvent) {}
 }

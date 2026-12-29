@@ -90,6 +90,35 @@ pub fn set_screen_keyboard(keyboard: Box<dyn ScreenKeyboard>) {
     let _ = KEYBOARD.set(keyboard);
 }
 
+/// Veyvox: whoever reads the page aloud on a system where the window is not one of `winit`.
+#[cfg(feature = "accessibility")]
+pub trait ScreenReader: Send + Sync {
+    /// The page may have changed. It is only described if somebody listens.
+    fn changed(&self, describe: &mut dyn FnMut() -> accesskit::TreeUpdate);
+    /// What is being read, if a frame has to be drawn around it.
+    fn frame(&self) -> Option<ReaderFrame>;
+}
+
+/// Veyvox: the frame around what is being read aloud.
+#[cfg(feature = "accessibility")]
+#[derive(Clone, Copy, Debug)]
+pub struct ReaderFrame {
+    pub node: accesskit::NodeId,
+    pub color: peniko::Color,
+    /// In pixels of the screen.
+    pub width: f64,
+}
+
+#[cfg(feature = "accessibility")]
+pub(crate) static SCREEN_READER: std::sync::OnceLock<Box<dyn ScreenReader>> =
+    std::sync::OnceLock::new();
+
+/// Veyvox: says who that is. Only the first one counts.
+#[cfg(feature = "accessibility")]
+pub fn set_screen_reader(reader: Box<dyn ScreenReader>) {
+    let _ = SCREEN_READER.set(reader);
+}
+
 #[cfg(target_os = "android")]
 static ANDROID_APP: std::sync::OnceLock<android_activity::AndroidApp> = std::sync::OnceLock::new();
 

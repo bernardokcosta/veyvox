@@ -43,7 +43,9 @@ pub(crate) fn act(press: &Press) -> bool {
     runtime.block_on(async {
         let api = Api::new(http.clone(), origin);
         let session = Session::start(http, &api, Token::new(token));
-        timeout(PATIENCE, carry(session, press)).await.unwrap_or(false)
+        timeout(PATIENCE, carry(session, press))
+            .await
+            .unwrap_or(false)
     })
 }
 

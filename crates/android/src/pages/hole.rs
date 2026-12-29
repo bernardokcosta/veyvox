@@ -36,8 +36,23 @@ impl Widget for Nothing {
         let all = Rect::new(0.0, 0.0, f64::from(width), f64::from(height));
         let takes_away = BlendMode::new(Mix::Normal, Compose::DestOut);
         let mut scene = Scene::new();
-        scene.push_layer(Fill::NonZero, takes_away, 1.0, Affine::IDENTITY, &all, None, None);
-        scene.fill(Fill::NonZero, Affine::IDENTITY, Color::BLACK, None, &all, AntiAliasing::default());
+        scene.push_layer(
+            Fill::NonZero,
+            takes_away,
+            1.0,
+            Affine::IDENTITY,
+            &all,
+            None,
+            None,
+        );
+        scene.fill(
+            Fill::NonZero,
+            Affine::IDENTITY,
+            Color::BLACK,
+            None,
+            &all,
+            AntiAliasing::default(),
+        );
         scene.pop_layer();
         scene
     }

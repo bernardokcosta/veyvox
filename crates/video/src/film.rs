@@ -111,7 +111,10 @@ pub(crate) fn samples(bytes: &[u8], encoding: Option<i32>) -> Option<Vec<f32>> {
                 .collect()
         }
         Some(encoding) => {
-            tracing::warn!(encoding, "a decoder writes sound in a way that nobody knows");
+            tracing::warn!(
+                encoding,
+                "a decoder writes sound in a way that nobody knows"
+            );
             return None;
         }
     };

@@ -39,8 +39,6 @@ use std::sync::Arc;
 pub use camera::{Camera, CameraDevice, cameras};
 pub use capture::{Plan, Problem};
 pub use codec::*;
-#[cfg(target_os = "android")]
-pub use system::FilmFile;
 pub use film::{FileSource, FilmFacts, FilmPart, FilmPicture, Unplayable};
 pub use matrix::{Written, to_usual_colours};
 pub use picture::*;
@@ -50,6 +48,8 @@ pub use show::{
 };
 #[cfg(target_os = "macos")]
 pub use system::BufferPicture;
+#[cfg(target_os = "android")]
+pub use system::FilmFile;
 
 /// Lets this program see screens and windows as large as they are, whatever scale they are
 /// shown in. To be called before anything else, by a program that has no window itself.

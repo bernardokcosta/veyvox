@@ -113,8 +113,8 @@ fn timeout() -> i64 {
 /// The samples that a callback is for.
 #[expect(unsafe_code, reason = "a callback gets an address")]
 fn frames_of<'a>(stream: &'a AudioStream, samples: *mut c_void, frames: i32) -> &'a mut [f32] {
-    let count = usize::try_from(frames).unwrap_or(0)
-        * usize::try_from(stream.channel_count()).unwrap_or(0);
+    let count =
+        usize::try_from(frames).unwrap_or(0) * usize::try_from(stream.channel_count()).unwrap_or(0);
     let Some(start) = NonNull::new(samples.cast::<f32>()) else {
         return &mut [];
     };
@@ -139,10 +139,12 @@ pub(super) fn distance(stream: &AudioStream, frame: i64) -> Duration {
         let apart = (at - i128::from(now)).unsigned_abs();
         Duration::from_nanos(u64::try_from(apart).unwrap_or(u64::MAX))
     });
-    known.filter(|apart| *apart < Duration::from_secs(1)).unwrap_or_else(|| {
-        let held = usize::try_from(stream.buffer_size_in_frames()).unwrap_or(0);
-        length(held, rate)
-    })
+    known
+        .filter(|apart| *apart < Duration::from_secs(1))
+        .unwrap_or_else(|| {
+            let held = usize::try_from(stream.buffer_size_in_frames()).unwrap_or(0);
+            length(held, rate)
+        })
 }
 
 /// What an error means for whoever wanted the device.

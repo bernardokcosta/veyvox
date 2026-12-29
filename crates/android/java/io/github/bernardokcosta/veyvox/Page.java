@@ -2,11 +2,17 @@ package io.github.bernardokcosta.veyvox;
 
 import android.content.Context;
 import android.graphics.PixelFormat;
+import android.os.Build;
+import android.os.Bundle;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityManager.AccessibilityStateChangeListener;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityNodeProvider;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
@@ -28,10 +34,32 @@ final class Page extends SurfaceView implements SurfaceHolder.Callback {
     private final Pages pages;
     private Typing typing;
     private boolean isShown;
+    private final AccessibilityManager listeners;
+    private final AccessibilityStateChangeListener whenListening = isAnybody -> {
+        if (isAnybody) frame();
+        else Shell.spokenOver();
+    };
+    private final AccessibilityNodeProvider spoken = new AccessibilityNodeProvider() {
+        @Override
+        public AccessibilityNodeInfo createAccessibilityNodeInfo(int number) {
+            return Shell.spoken(Page.this, number);
+        }
+
+        @Override
+        public AccessibilityNodeInfo findFocus(int kind) {
+            return Shell.spokenFocus(Page.this, kind);
+        }
+
+        @Override
+        public boolean performAction(int number, int action, Bundle more) {
+            return Shell.spokenAct(Page.this, number, action, more);
+        }
+    };
 
     Page(Context context, Pages pages) {
         super(context);
         this.pages = pages;
+        listeners = context.getSystemService(AccessibilityManager.class);
         touches = new Touches(this, pages, new Touches.Ours() {
             @Override
             public void begin(MotionEvent start) {
@@ -87,6 +115,39 @@ final class Page extends SurfaceView implements SurfaceHolder.Callback {
     private boolean isMouse(MotionEvent event) {
         return event.getToolType(event.getActionIndex()) == MotionEvent.TOOL_TYPE_MOUSE
             && !pages.isAnyShown();
+    }
+
+    /** Android draws the frame around what is read below this surface, so the page does it. */
+    private void frame() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        Shell.spokenFrame(
+                listeners.getAccessibilityFocusColor(),
+                listeners.getAccessibilityFocusStrokeWidth());
+    }
+
+    @Override
+    public AccessibilityNodeProvider getAccessibilityNodeProvider() {
+        return spoken;
+    }
+
+    @Override
+    protected boolean dispatchHoverEvent(MotionEvent event) {
+        // Only then a finger looks for something. Else it is a mouse.
+        if (!listeners.isTouchExplorationEnabled()) return super.dispatchHoverEvent(event);
+        return Shell.spokenHover(this, event.getActionMasked(), event.getX(), event.getY());
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        listeners.addAccessibilityStateChangeListener(whenListening);
+        frame();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        listeners.removeAccessibilityStateChangeListener(whenListening);
+        super.onDetachedFromWindow();
     }
 
     /** Rust says for whom the fingers are, see {@link Touches#give}. */

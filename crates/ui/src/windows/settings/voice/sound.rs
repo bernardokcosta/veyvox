@@ -1,7 +1,10 @@
 //! The microphone and the speakers.
 
 use dioxus::prelude::*;
-use veyvox_call::{engine::{Clip, Leave, SpeakersBy}, settings::GATE_RANGE};
+use veyvox_call::{
+    engine::{Clip, Leave, SpeakersBy},
+    settings::GATE_RANGE,
+};
 
 use super::{DeviceList, Line, Volume, told_apart};
 use crate::{

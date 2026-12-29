@@ -37,7 +37,10 @@ pub(crate) fn ChooseServer(instead_of: Option<Api>) -> Element {
                 return;
             }
             problem.set(None);
-            let is_exposed = address.peek().parse().is_ok_and(|it: Origin| it.is_exposed());
+            let is_exposed = address
+                .peek()
+                .parse()
+                .is_ok_and(|it: Origin| it.is_exposed());
             if is_exposed && !*is_warned.peek() {
                 warned.set(Some(address()));
                 return;

@@ -97,7 +97,8 @@ fn read_tag<'a>(rules: Option<&Rules>, reader: &mut Reader<'a>, ink: &mut Ink) -
         return None;
     }
     ink.until(named, Kind::Mark);
-    let is_component = rules.is_some() && (name.starts_with(char::is_uppercase) || name.contains('.'));
+    let is_component =
+        rules.is_some() && (name.starts_with(char::is_uppercase) || name.contains('.'));
     let kind = if is_component {
         Kind::Constant
     } else {
@@ -175,13 +176,14 @@ pub(super) fn read_element(
     let is_end = inside.rest().starts_with('/');
     let can_be = state.last.is_empty()
         || has("return default", state.last)
-        || state.last.ends_with(['(', ',', '=', '?', ':', '&', '|', '>', '{', '}', ';']);
+        || state
+            .last
+            .ends_with(['(', ',', '=', '?', ':', '&', '|', '>', '{', '}', ';']);
     let is_tag = if is_end {
         state.tags.get() > 0
     } else {
         // `a <b` compares.
-        !upcoming(&inside).is_some_and(char::is_whitespace)
-            && (state.tags.get() > 0 || can_be)
+        !upcoming(&inside).is_some_and(char::is_whitespace) && (state.tags.get() > 0 || can_be)
     };
     if !is_tag {
         return false;

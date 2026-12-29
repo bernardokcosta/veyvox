@@ -27,7 +27,9 @@ pub(crate) use avatar::{Avatar, Family, status_class, status_text};
 pub(crate) use badge::{BotBadge, CountBadge, shortened};
 pub(crate) use banner::Banner;
 pub(crate) use bubble::{Bubble, BubbleLayer, Bubbles, Side};
-pub(crate) use controls::{BARE_THUMB, Check, OWN_LINE, Say, Select, Slider, Spinner, ThreeWay, Toggle};
+pub(crate) use controls::{
+    BARE_THUMB, Check, OWN_LINE, Say, Select, Slider, Spinner, ThreeWay, Toggle,
+};
 pub(crate) use crop::Crop;
 pub(crate) use form::{Group, Radio, SaveBar, SwitchRow};
 pub(crate) use gradient::{PEOPLE, person_gradient, space_gradient};

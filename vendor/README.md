@@ -39,6 +39,10 @@ the patch.
 - **Clipping**: a child with a `z-index` is cut off by the boxes that scroll, for the eye
   and for the pointer.
 - **Code on Android** has letters of one width.
+- **What a screen reader finds** (`accessibility.rs`): only what says something, each with its
+  place, state and actions, lines of text as one, and nothing behind a dialog. It hears of
+  scrolling too. Blitz gives every node a name and no more.
+- An element that scrolls keeps its place: `get_client_bounding_rect` took away how far.
 - **A tap** also tells `mousedown` and `mouseup`, as in browsers.
 - **Animations**: `is_lively` tells whether every frame counts. What takes 1.5 seconds or
   more and never stops does not.
@@ -60,6 +64,8 @@ the patch.
   works with the window.
 - A window that starts hidden stays hidden on Wayland.
 - The page goes on while Android has taken away what it is drawn on.
+- What somebody asks for who uses a screen reader is done, and Android can have one
+  (`set_screen_reader`), with a frame around what it reads.
 - No shortcuts of its own for zooming and debugging.
 - The place of the caret is told to input methods that did not ask for it.
 
@@ -78,6 +84,7 @@ the patch.
 - **Films** (`media_file`): the FFmpeg that is in libwebrtc opens files for the player. Its
   symbols have other names on Linux, so that no FFmpeg of the system gets in the way.
 - Pictures that lie on the graphics card, and one audio device that the app fills itself.
+- On Android nothing of it is written in Java: `veyvox-video` and `veyvox-audio` do that part.
 - Neither `jetson` nor `nvidia`: `veyvox-video` does that for every graphics card.
 
 ## Taking a newer version

@@ -21,7 +21,9 @@ const PAUSE: Duration = Duration::from_secs(2);
 
 /// What carries calls.
 pub(crate) fn calls() -> Run<EngineOrder, EngineNews> {
-    run("calls", |orders, news| veyvox_call_host::carry(ProcessId::own(), orders, news))
+    run("calls", |orders, news| {
+        veyvox_call_host::carry(ProcessId::own(), orders, news)
+    })
 }
 
 /// What plays films and songs.

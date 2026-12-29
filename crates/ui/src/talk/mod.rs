@@ -44,7 +44,9 @@ use self::{
 pub(crate) use self::{
     drafts::use_kept_drafts,
     handed::{InHand, SendTo, use_handed},
-    people::{Mentioned, author, color, mentioned_person, mentioned_role, OWNER, owner_color, space_of},
+    people::{
+        Mentioned, OWNER, author, color, mentioned_person, mentioned_role, owner_color, space_of,
+    },
     pins::Pins,
     poke::{Poke, Pokes},
     positions::use_positions_provider,

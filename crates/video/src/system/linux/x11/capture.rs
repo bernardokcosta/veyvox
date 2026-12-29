@@ -29,8 +29,8 @@ use super::{
 use crate::{
     Picture, Plan, Problem, Size,
     live::{self, Live},
-    screen::See,
     pixels::Order,
+    screen::See,
     worker::Work,
 };
 

@@ -22,7 +22,7 @@ use veyvox_ui::Call;
 use crate::{
     app, closed, log, notices,
     phone::System,
-    push,
+    push, spoken,
     window::{Edit, Event, Finger, Gesture, Key, Loop, Shared},
 };
 
@@ -35,7 +35,7 @@ const STACK: usize = 8 << 20;
 static WINDOW: OnceLock<Arc<Shared>> = OnceLock::new();
 
 /// Each of them is found by its name in the library.
-const _: [NativeMethod; 14] = [
+const _: [NativeMethod; 21] = [
     native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
     static extern fn begin(folder: JString, spare: JString, density: jfloat) },
     native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
@@ -64,6 +64,24 @@ const _: [NativeMethod; 14] = [
     static extern fn receive(token: JString, sealed: [jbyte]) },
     native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
     static extern fn press(words: JString) -> jboolean },
+    native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
+    static extern fn spoken(view: android.view.View, number: jint)
+        -> android.view.accessibility.AccessibilityNodeInfo },
+    native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
+    static extern fn spoken_focus(view: android.view.View, kind: jint)
+        -> android.view.accessibility.AccessibilityNodeInfo },
+    native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
+    static extern fn spoken_act(view: android.view.View, number: jint, action: jint, more: android.os.Bundle)
+        -> jboolean },
+    native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
+    static extern fn spoken_hover(view: android.view.View, action: jint, x: jfloat, y: jfloat)
+        -> jboolean },
+    native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
+    static extern fn spoken_changed(view: android.view.View) },
+    native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
+    static extern fn spoken_over() },
+    native_method! { java_type = "io.github.bernardokcosta.veyvox.Shell",
+    static extern fn spoken_frame(color: jint, width: jint) },
 ];
 
 fn put(event: Event) {
@@ -86,6 +104,7 @@ fn begin(
 ) -> Result<()> {
     log::begin();
     bridge::begin(env)?;
+    spoken::begin();
     let folder = PathBuf::from(folder.try_to_string(env)?);
     let spare = PathBuf::from(spare.try_to_string(env)?);
     let (window, shared) = Loop::new();
@@ -119,9 +138,8 @@ fn shown(
 ) -> Result<()> {
     #[expect(unsafe_code, reason = "Rust knows it by its address only")]
     // SAFETY: both come from the call of Java that is going on.
-    let canvas = unsafe {
-        NativeWindow::from_surface(env.get_raw().cast(), canvas.as_raw().cast())
-    };
+    let canvas =
+        unsafe { NativeWindow::from_surface(env.get_raw().cast(), canvas.as_raw().cast()) };
     match canvas {
         Some(canvas) => put(Event::Shown(canvas, (length(width), length(height)))),
         None => tracing::error!("there is nothing to draw on"),
@@ -200,7 +218,10 @@ fn key(
         is_down,
         code,
         // An accent that waits for its letter has the first bit set, and is none.
-        text: u32::try_from(letter).ok().and_then(char::from_u32).filter(|it| *it != '\0'),
+        text: u32::try_from(letter)
+            .ok()
+            .and_then(char::from_u32)
+            .filter(|it| *it != '\0'),
         modifiers,
         is_repeated,
     }));
@@ -279,6 +300,65 @@ fn press(env: &mut Env<'_>, _: JClass<'_>, words: JString<'_>) -> Result<jboolea
         _ => return Ok(false),
     };
     Ok(closed::act(&press))
+}
+
+fn ask_page(wish: accesskit_xplat::WindowEvent) {
+    put(Event::Spoken(Arc::new(wish)));
+}
+
+/// See [`spoken::node`]. The methods below are for whoever reads the page aloud.
+fn spoken<'local>(
+    env: &mut Env<'local>,
+    _: JClass<'local>,
+    view: JObject<'local>,
+    number: jint,
+) -> Result<JObject<'local>> {
+    spoken::node(env, &view, number, &ask_page)
+}
+
+fn spoken_focus<'local>(
+    env: &mut Env<'local>,
+    _: JClass<'local>,
+    view: JObject<'local>,
+    kind: jint,
+) -> Result<JObject<'local>> {
+    spoken::focus(env, &view, kind, &ask_page)
+}
+
+fn spoken_act(
+    env: &mut Env<'_>,
+    _: JClass<'_>,
+    view: JObject<'_>,
+    number: jint,
+    action: jint,
+    more: JObject<'_>,
+) -> Result<jboolean> {
+    spoken::act(env, &view, number, action, &more, &ask_page)
+}
+
+fn spoken_hover(
+    env: &mut Env<'_>,
+    _: JClass<'_>,
+    view: JObject<'_>,
+    action: jint,
+    x: jfloat,
+    y: jfloat,
+) -> Result<jboolean> {
+    spoken::hover(env, &view, action, (x, y), &ask_page)
+}
+
+fn spoken_changed(env: &mut Env<'_>, _: JClass<'_>, view: JObject<'_>) -> Result<()> {
+    spoken::tell(env, &view)
+}
+
+fn spoken_over(_: &mut Env<'_>, _: JClass<'_>) -> Result<()> {
+    spoken::end();
+    Ok(())
+}
+
+fn spoken_frame(_: &mut Env<'_>, _: JClass<'_>, color: jint, width: jint) -> Result<()> {
+    spoken::draw_as(color, width);
+    Ok(())
 }
 
 /// Where an app of the kind begins that `winit` knows by itself. It is among the crates that

@@ -1,13 +1,11 @@
 //! What happens to the window, on its way from the threads of Java to the one that draws.
 
-use std::{
-    collections::VecDeque,
-    sync::mpsc::SyncSender,
-    time::Instant,
-};
+use std::{collections::VecDeque, sync::mpsc::SyncSender, time::Instant};
 
 use ndk::native_window::NativeWindow;
 use parking_lot::{Condvar, Mutex};
+
+use crate::spoken::Wish;
 
 /// More than this do not wait: only fingers are that fast, and the oldest movement is the one
 /// that nobody misses.
@@ -72,7 +70,12 @@ pub(crate) enum Event {
     Hidden(SyncSender<()>),
     Finger(Finger),
     /// The wheel of a mouse, in lines to the right and down.
-    Wheel { x: f32, y: f32, across: f32, down: f32 },
+    Wheel {
+        x: f32,
+        y: f32,
+        across: f32,
+        down: f32,
+    },
     Key(Key),
     Edit(Edit),
     /// How many pixels at the bottom the keyboard covers.
@@ -80,6 +83,8 @@ pub(crate) enum Event {
     /// Pixels of the screen for one of the page.
     Density(f64),
     Focus(bool),
+    /// Whoever reads the page aloud wants something of it.
+    Spoken(Wish),
 }
 
 /// Everything that waits.
@@ -88,7 +93,6 @@ struct Waiting {
     events: VecDeque<Event>,
     is_woken: bool,
     has_to_draw: bool,
-    has_to_end: bool,
 }
 
 /// What there is to do next.
@@ -97,7 +101,6 @@ pub(crate) struct Work {
     pub(crate) events: VecDeque<Event>,
     /// Somebody woke the loop.
     pub(crate) is_woken: bool,
-    pub(crate) has_to_end: bool,
 }
 
 /// The queue. One thread takes from it, and any gives to it.
@@ -126,7 +129,13 @@ impl Queue {
             (_, event) => {
                 if waiting.events.len() >= WAITING {
                     let is_movement = |event: &Event| {
-                        matches!(event, Event::Finger(Finger { gesture: Gesture::Move, .. }))
+                        matches!(
+                            event,
+                            Event::Finger(Finger {
+                                gesture: Gesture::Move,
+                                ..
+                            })
+                        )
                     };
                     let oldest = waiting.events.iter().position(is_movement);
                     if let Some(oldest) = oldest {
@@ -149,20 +158,11 @@ impl Queue {
         self.has_more.notify_one();
     }
 
-    pub(crate) fn end(&self) {
-        self.waiting.lock().has_to_end = true;
-        self.has_more.notify_one();
-    }
-
     /// Waits for something to do, but not longer than until then. A picture that is wanted is
     /// something to do only if it `can_draw`.
     pub(crate) fn next(&self, until: Option<Instant>, can_draw: bool) -> Work {
         let mut waiting = self.waiting.lock();
-        while waiting.events.is_empty()
-            && !waiting.is_woken
-            && !waiting.has_to_end
-            && !(waiting.has_to_draw && can_draw)
-        {
+        while waiting.events.is_empty() && !waiting.is_woken && !(waiting.has_to_draw && can_draw) {
             match until {
                 Some(until) => {
                     if self.has_more.wait_until(&mut waiting, until).timed_out() {
@@ -175,7 +175,6 @@ impl Queue {
         Work {
             events: std::mem::take(&mut waiting.events),
             is_woken: std::mem::take(&mut waiting.is_woken),
-            has_to_end: waiting.has_to_end,
         }
     }
 

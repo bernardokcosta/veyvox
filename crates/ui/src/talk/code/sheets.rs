@@ -99,7 +99,14 @@ fn read_declaration(reader: &mut Reader<'_>, ink: &mut Ink) {
     let end = name.at;
     name.take(char::is_whitespace);
     if name.rest().starts_with(':') {
-        ink.until(end, if is_variable { Kind::Function } else { Kind::Property });
+        ink.until(
+            end,
+            if is_variable {
+                Kind::Function
+            } else {
+                Kind::Property
+            },
+        );
         name.skip();
         ink.until(name.at, Kind::Mark);
         *reader = name;

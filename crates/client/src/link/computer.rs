@@ -49,7 +49,9 @@ fn trusting() -> reqwest::ClientBuilder {
         "/system/etc/security/cacerts",
     ];
 
-    let files = PLACES.iter().find_map(|place| std::fs::read_dir(place).ok());
+    let files = PLACES
+        .iter()
+        .find_map(|place| std::fs::read_dir(place).ok());
     let certificates = files.into_iter().flatten().filter_map(|file| {
         let text = std::fs::read(file.ok()?.path()).ok()?;
         reqwest::Certificate::from_pem(&text).ok()

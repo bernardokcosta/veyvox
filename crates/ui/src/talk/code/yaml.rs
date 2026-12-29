@@ -57,7 +57,9 @@ fn read_line(line: &mut Reader<'_>, ink: &mut Ink) -> bool {
     read_key(line, ink);
     let mut has_block = false;
     while let Some(sign) = line.next() {
-        let is_free = line.before().is_none_or(|it| it.is_whitespace() || "[{,".contains(it));
+        let is_free = line
+            .before()
+            .is_none_or(|it| it.is_whitespace() || "[{,".contains(it));
         match sign {
             '#' if is_free => {
                 line.at = line.text.len();

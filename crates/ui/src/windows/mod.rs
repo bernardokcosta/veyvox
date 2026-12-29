@@ -25,8 +25,9 @@ pub(crate) use self::{
         use_saving,
     },
     settings::{
-        SettingsPage, SettingsTab, use_standing,
+        SettingsPage, SettingsTab,
         instance::{Part as InstancePart, Section as InstanceSection},
+        use_standing,
     },
     space_forms::{Invalid, Loading, Preview, wrong_invite},
     space_settings::SpaceTab,

@@ -251,7 +251,9 @@ impl Options {
         Ok(android::Order {
             libraries,
             jars: self.take("jar").map(PathBuf::from).into_iter().collect(),
-            sdk: sdk.context("--sdk is missing, and ANDROID_HOME is not set")?.into(),
+            sdk: sdk
+                .context("--sdk is missing, and ANDROID_HOME is not set")?
+                .into(),
             cache: self.cache(),
             out: self.folder("out")?,
         })

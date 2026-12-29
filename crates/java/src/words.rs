@@ -193,6 +193,8 @@ pub enum Question<'a> {
         /// The folder.
         folder: &'a Path,
     },
+    /// Whoever reads the page aloud shall ask what changed.
+    PageChanged,
     /// Copies what another app hands over into a folder, once for each [`Told::Handed`]: a
     /// [`HandedThere`], or nothing.
     Handed {
@@ -506,7 +508,11 @@ pub struct SoundDevice {
 
 /// What Java tells by itself.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(tag = "tell", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "tell",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 #[non_exhaustive]
 pub enum Told {
     /// Another microphone or speakers came or went.
@@ -632,10 +638,17 @@ mod tests {
         let looks = r#"{"tell":"looks","isLight":true,"lessMotion":false,"languages":["pt-BR"],
             "screen":[412.0,915.5],"isSeen":true}"#;
 
-        assert_eq!(serde_json::from_str::<Told>(r#"{"tell":"back"}"#).unwrap(), Told::Back);
+        assert_eq!(
+            serde_json::from_str::<Told>(r#"{"tell":"back"}"#).unwrap(),
+            Told::Back
+        );
         assert!(matches!(
             serde_json::from_str(looks).unwrap(),
-            Told::Looks(Looks { is_light: true, is_seen: true, .. })
+            Told::Looks(Looks {
+                is_light: true,
+                is_seen: true,
+                ..
+            })
         ));
     }
 }

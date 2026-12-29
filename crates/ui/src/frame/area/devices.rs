@@ -1,7 +1,10 @@
 //! What is chosen of the microphone and the speakers without opening the settings.
 
 use dioxus::prelude::*;
-use veyvox_call::{engine::{Device, Leave}, settings::MOST_VOLUME};
+use veyvox_call::{
+    engine::{Device, Leave},
+    settings::MOST_VOLUME,
+};
 
 use crate::{
     calls::{Phone, percent, use_call, use_phone},

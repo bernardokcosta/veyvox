@@ -1,13 +1,7 @@
 //! Films and songs, read and decoded by the phone. It does the reading in a process of its
 //! own, and asks for the bytes.
 
-use std::{
-    ffi::c_void,
-    ptr::NonNull,
-    slice,
-    sync::Arc,
-    time::Duration,
-};
+use std::{ffi::c_void, ptr::NonNull, slice, sync::Arc, time::Duration};
 
 use ndk::media::{
     media_codec::{
@@ -16,9 +10,9 @@ use ndk::media::{
     media_format::MediaFormat,
 };
 use ndk_sys::{
-    AMediaDataSource, AMediaDataSource_delete, AMediaDataSource_new,
-    AMediaDataSource_setGetSize, AMediaDataSource_setReadAt, AMediaDataSource_setUserdata,
-    AMediaExtractor, AMediaExtractor_advance, AMediaExtractor_delete, AMediaExtractor_getSampleTime,
+    AMediaDataSource, AMediaDataSource_delete, AMediaDataSource_new, AMediaDataSource_setGetSize,
+    AMediaDataSource_setReadAt, AMediaDataSource_setUserdata, AMediaExtractor,
+    AMediaExtractor_advance, AMediaExtractor_delete, AMediaExtractor_getSampleTime,
     AMediaExtractor_getSampleTrackIndex, AMediaExtractor_getTrackCount,
     AMediaExtractor_getTrackFormat, AMediaExtractor_new, AMediaExtractor_readSampleData,
     AMediaExtractor_seekTo, AMediaExtractor_selectTrack, AMediaExtractor_setDataSourceCustom,
@@ -251,9 +245,9 @@ impl Stream {
         let given = match read {
             Some((length, at_us)) => {
                 // Sound can begin before zero, and comes back with the same time.
-                let given = self
-                    .codec
-                    .queue_input_buffer(room, 0, length, at_us.cast_unsigned(), 0);
+                let given =
+                    self.codec
+                        .queue_input_buffer(room, 0, length, at_us.cast_unsigned(), 0);
                 if let Some(reader) = reader {
                     reader.go_on();
                 }

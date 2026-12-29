@@ -100,7 +100,10 @@ pub(crate) async fn place(spare: PathBuf, name: String) -> Option<Place> {
         }
         let folder = spare.join(DOWNLOADS);
         std::fs::create_dir_all(&folder)?;
-        let own = tempfile::Builder::new().prefix("").tempdir_in(folder)?.keep();
+        let own = tempfile::Builder::new()
+            .prefix("")
+            .tempdir_in(folder)?
+            .keep();
         Ok(Place::from(own.join(safe(&name))))
     });
     made.await

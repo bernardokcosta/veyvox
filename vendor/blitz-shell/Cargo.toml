@@ -107,6 +107,10 @@ version = "0.3.30"
 [dependencies.keyboard-types]
 version = "0.8"
 
+[dependencies.peniko]
+version = "0.6"
+default-features = false
+
 [dependencies.tracing]
 version = "0.1.40"
 optional = true

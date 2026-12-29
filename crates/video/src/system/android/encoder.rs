@@ -85,7 +85,10 @@ impl Encoder for PhoneEncoder {
 
         let inbox = Arc::new(Inbox::default());
         let (tell, told) = mpsc::sync_channel(1);
-        let (codec, of_thread) = (self.codec.clone(), (Arc::clone(&inbox), Arc::clone(&output)));
+        let (codec, of_thread) = (
+            self.codec.clone(),
+            (Arc::clone(&inbox), Arc::clone(&output)),
+        );
         let thread = thread::Builder::new()
             .name("encoder".into())
             .spawn(move || {
@@ -273,7 +276,9 @@ impl Session {
 
     fn give(&mut self, waiting: Waiting) -> Result<(), CodecError> {
         let Some(index) = self.told.lock().room.pop_front() else {
-            return Err(CodecError::Failed("it has no room that it said it has".into()));
+            return Err(CodecError::Failed(
+                "it has no room that it said it has".into(),
+            ));
         };
         if waiting.is_key {
             let mut change = MediaFormat::new();
@@ -365,8 +370,7 @@ fn number(value: u32) -> i32 {
 }
 
 fn format(about: &Codec, setup: &EncoderSetup) -> Result<MediaFormat, CodecError> {
-    let profile = number_of(setup.profile, about)
-        .ok_or(CodecError::Unsupported("this profile"))?;
+    let profile = number_of(setup.profile, about).ok_or(CodecError::Unsupported("this profile"))?;
     let colours = [IN_TURN, APART, ANY]
         .into_iter()
         .find(|colours| about.colours.contains(colours))
@@ -409,7 +413,8 @@ fn write(
         planes
     } else {
         copy = MemoryPicture::copy_of(picture).map_err(unreadable)?;
-        copy.planes().ok_or(CodecError::Unsupported("this picture"))?
+        copy.planes()
+            .ok_or(CodecError::Unsupported("this picture"))?
     };
 
     let places = room.places();
@@ -420,7 +425,9 @@ fn write(
     if to.len() < length {
         return Err(CodecError::Failed("it has too little room".into()));
     }
-    let lines = to.chunks_mut(room.stride).zip(planes.y.chunks(planes.y_stride));
+    let lines = to
+        .chunks_mut(room.stride)
+        .zip(planes.y.chunks(planes.y_stride));
     for (to, from) in lines.take(size.height as usize) {
         to[..width].write_copy_of_slice(&from[..width]);
     }

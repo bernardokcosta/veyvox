@@ -20,6 +20,7 @@ use veyvox_client::{
 use veyvox_domain::ids::{ConversationId, ItemId, MessageId, SpaceId, UserId};
 use veyvox_protocol::User;
 
+use self::question::Asking;
 pub(crate) use self::{
     activity::{ActivityLine, ProfileActivities, accent, is_rich, primary},
     card::Card,
@@ -31,7 +32,6 @@ pub(crate) use self::{
     profile::{Banner, Bio, Facts, Mutual, Nickname, Roles, use_facts, use_mutuals},
     question::Question,
 };
-use self::question::Asking;
 use crate::{
     desk::{Desk, use_desk},
     layers::{At, Handle, Side},

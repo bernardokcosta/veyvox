@@ -304,9 +304,39 @@ impl Stage {
             }
             "shot" => self.shot(rest)?,
             "cost" => self.cost(rest.parse()?),
+            "heard" => self.heard(),
             _ => bail!("no such step"),
         }
         Ok(())
+    }
+
+    /// Prints what a screen reader finds.
+    fn heard(&self) {
+        let start = Instant::now();
+        let tree = self.document.inner().build_accessibility_tree();
+        println!("{} parts in {:?}", tree.nodes.len(), start.elapsed());
+        let nodes: std::collections::HashMap<_, _> = tree.nodes.into_iter().collect();
+        let mut waiting = vec![(tree.tree.map(|tree| tree.root), 0)];
+        while let Some((Some(id), depth)) = waiting.pop() {
+            let Some(node) = nodes.get(&id) else {
+                continue;
+            };
+            let bounds = node.bounds().unwrap_or_default();
+            println!(
+                "{:depth$}{:?} {:?} {:?} ({:.0} {:.0} {:.0} {:.0}){}",
+                "",
+                node.role(),
+                node.label().unwrap_or_default(),
+                node.value().unwrap_or_default(),
+                bounds.x0,
+                bounds.y0,
+                bounds.width(),
+                bounds.height(),
+                if tree.focus == id { " focus" } else { "" },
+            );
+            let children = node.children().iter().rev();
+            waiting.extend(children.map(|child| (Some(*child), depth + 2)));
+        }
     }
 
     /// Where the mouse is on the page. The steps say it in pixels of the pictures.

@@ -121,11 +121,7 @@ pub(crate) fn use_standing() -> Option<Standing> {
 }
 
 /// The pages for this person, under their names.
-fn groups(
-    standing: Standing,
-    texts: Texts,
-    instance: Tab<SettingsTab>,
-) -> Vec<Tabs<SettingsTab>> {
+fn groups(standing: Standing, texts: Texts, instance: Tab<SettingsTab>) -> Vec<Tabs<SettingsTab>> {
     let group = |title: &str, tabs: &[SettingsTab]| Tabs {
         title: texts.get(title),
         tabs: tabs

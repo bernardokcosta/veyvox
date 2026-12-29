@@ -6,6 +6,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.Surface;
+import android.os.Bundle;
+import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Toast;
 
 import java.io.File;
@@ -252,6 +255,12 @@ final class Shell {
                     question.getJSONArray("types"), question.getBoolean("many")).toString();
             case "copiedFiles":
                 return files.copied(new File(question.getString("folder"))).toString();
+            case "pageChanged":
+                MAIN.post(() -> {
+                    VeyvoxActivity shown = activity.get();
+                    if (shown != null) spokenChanged(shown.page());
+                });
+                return null;
             case "handed":
                 Intent handed = VeyvoxActivity.takeHanded();
                 return handed == null ? null
@@ -330,4 +339,13 @@ final class Shell {
     static native void receive(String token, byte[] sealed);
     /** Somebody pressed a button while there is no page. Whether it was done. Takes seconds. */
     static native boolean press(String words);
+
+    // For whoever reads the page aloud, all on the main thread. See `spoken.rs`.
+    static native AccessibilityNodeInfo spoken(View view, int number);
+    static native AccessibilityNodeInfo spokenFocus(View view, int kind);
+    static native boolean spokenAct(View view, int number, int action, Bundle more);
+    static native boolean spokenHover(View view, int action, float x, float y);
+    static native void spokenChanged(View view);
+    static native void spokenOver();
+    static native void spokenFrame(int color, int width);
 }

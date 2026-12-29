@@ -58,11 +58,7 @@ impl Drafts {
     /// Puts something below what is in a field already.
     pub(super) fn add(mut self, id: ConversationId, text: &str) {
         let mut drafts = self.0.write();
-        let before = &mut drafts.entry(id).or_default().text;
-        if !before.is_empty() && !before.ends_with('\n') {
-            before.push('\n');
-        }
-        before.push_str(text);
+        add_below(&mut drafts.entry(id).or_default().text, text);
     }
 
     /// Mentions somebody at the end of a field.
@@ -159,6 +155,13 @@ pub(crate) fn use_kept_drafts() -> Drafts {
     drafts
 }
 
+fn add_below(text: &mut String, more: &str) {
+    if !text.is_empty() && !text.ends_with('\n') {
+        text.push('\n');
+    }
+    text.push_str(more);
+}
+
 /// As if somebody had picked them from the list.
 fn add_mention(text: &mut String, user: UserId) {
     if !text.is_empty() && !text.ends_with(char::is_whitespace) {
@@ -181,6 +184,19 @@ mod tests {
     fn a_mention_stands_apart_from_the_words_before_it(#[case] before: &str, #[case] after: &str) {
         let mut text = before.to_owned();
         add_mention(&mut text, UserId::new(7));
+        assert_eq!(text, after);
+    }
+
+    #[rstest]
+    #[case("", "new")]
+    #[case("before", "before\nnew")]
+    #[case("before\n", "before\nnew")]
+    fn what_another_app_hands_over_does_not_replace_a_draft(
+        #[case] before: &str,
+        #[case] after: &str,
+    ) {
+        let mut text = before.to_owned();
+        add_below(&mut text, "new");
         assert_eq!(text, after);
     }
 

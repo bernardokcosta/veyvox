@@ -2,8 +2,12 @@
 
 use std::sync::Arc;
 
+use dpi::{PhysicalInsets, PhysicalPosition, PhysicalSize, Position, Size};
 use ndk::native_window::NativeWindow;
 use parking_lot::Mutex;
+use raw_window_handle::{
+    DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle,
+};
 use veyvox_java::{Question, bridge};
 use winit_core::{
     cursor::Cursor,
@@ -15,11 +19,6 @@ use winit_core::{
         UserAttentionType, Window, WindowButtons, WindowId, WindowLevel, WindowType,
     },
 };
-use raw_window_handle::{
-    DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle,
-    WindowHandle,
-};
-use dpi::{PhysicalInsets, PhysicalPosition, PhysicalSize, Position, Size};
 
 use super::queue::Queue;
 

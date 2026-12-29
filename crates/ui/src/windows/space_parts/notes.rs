@@ -62,10 +62,7 @@ pub(crate) fn FieldLabel(text: String) -> Element {
 
 /// The name of a part of a page.
 #[component]
-pub(crate) fn SmallTitle(
-    text: String,
-    #[props(default = "mb-1.5")] gap: &'static str,
-) -> Element {
+pub(crate) fn SmallTitle(text: String, #[props(default = "mb-1.5")] gap: &'static str) -> Element {
     rsx! {
         div { class: "text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider {gap}",
             {text}

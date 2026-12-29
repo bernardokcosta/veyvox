@@ -43,9 +43,10 @@ pub(super) fn SettingsScreen() -> Element {
         &SettingsTab::OF_APP,
         &[SettingsTab::Instance],
     ];
-    let tabs = tabs.concat().into_iter().filter(move |tab| {
-        tab.is_there(standing) && (*tab != SettingsTab::Keybinds || has_keys)
-    });
+    let tabs = tabs
+        .concat()
+        .into_iter()
+        .filter(move |tab| tab.is_there(standing) && (*tab != SettingsTab::Keybinds || has_keys));
     rsx! {
         Header { title: texts.get("common:labels.settings"), TransfersButton {} }
         div { class: "flex-1 min-h-0 overflow-y-auto",

@@ -80,7 +80,11 @@ pub(crate) fn SpacePicture(
     let gradient = space_gradient(&id, color.as_deref()).css();
     // With a hint its colours reach below the edge, and what lies on them is a bit softer.
     let is_whole = hint.is_some() && picture.is_none();
-    let ground = if is_whole { format!("background:{gradient};") } else { String::new() };
+    let ground = if is_whole {
+        format!("background:{gradient};")
+    } else {
+        String::new()
+    };
     let letter = (size * 3).div_ceil(10);
     rsx! {
         button {

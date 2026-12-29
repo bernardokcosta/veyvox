@@ -27,8 +27,7 @@ use veyvox_pages::{
 
 use crate::{
     link::News,
-    own,
-    pages,
+    own, pages,
     text::{read, seen},
 };
 

@@ -28,6 +28,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "accesskit_android"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ad26b08e8e407a76aa8c80f23fcbfba890b83d22596e274989937589149082ec"
+dependencies = [
+ "accesskit",
+ "accesskit_consumer",
+ "jni 0.22.5",
+ "log",
+]
+
+[[package]]
 name = "accesskit_consumer"
 version = "0.39.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1031,6 +1043,7 @@ dependencies = [
  "data-url",
  "futures-util",
  "keyboard-types",
+ "peniko",
  "url",
  "wasm-bindgen",
  "web-sys",
@@ -9840,6 +9853,9 @@ dependencies = [
 name = "veyvox-android"
 version = "1.19.0-beta-2"
 dependencies = [
+ "accesskit",
+ "accesskit_android",
+ "accesskit_xplat",
  "aes-gcm",
  "anyhow",
  "anyrender",

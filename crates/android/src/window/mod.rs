@@ -10,11 +10,7 @@ mod keys;
 mod queue;
 mod view;
 
-use std::{
-    cell::Cell,
-    sync::Arc,
-    time::Instant,
-};
+use std::{cell::Cell, sync::Arc, time::Instant};
 
 use dpi::{PhysicalPosition, PhysicalSize};
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle};
@@ -34,6 +30,8 @@ use winit_core::{
     monitor::MonitorHandle,
     window::{Theme, Window, WindowAttributes},
 };
+
+use crate::spoken::Wish;
 
 use self::view::View;
 pub(crate) use self::{
@@ -77,6 +75,8 @@ impl HasDisplayHandle for Display {
 pub(crate) trait Extras {
     /// The keyboard of the screen changed the text of the field that somebody writes in.
     fn edit(&mut self, event_loop: &dyn ActiveEventLoop, edit: Edit);
+    /// Whoever reads the page aloud wants something of it.
+    fn spoken(&mut self, event_loop: &dyn ActiveEventLoop, wish: Wish);
     /// The keyboard leaves another part of the page, see [`Shared::room`].
     fn covered(&mut self, room: Option<f64>);
     /// A first finger went down there. Whether it is for a page of others, which hears of it
@@ -138,9 +138,6 @@ impl Loop {
                 app.window_event(self, WINDOW, WindowEvent::RedrawRequested);
             }
             app.about_to_wait(self);
-            if work.has_to_end {
-                break;
-            }
         }
         app.destroy_surfaces(self);
         self.shared.hide();
@@ -193,6 +190,7 @@ impl Loop {
                 );
             }
             Event::Edit(edit) => app.edit(self, edit),
+            Event::Spoken(wish) => app.spoken(self, wish),
             Event::Covered(covered) => {
                 self.shared.set_covered(covered);
                 app.covered(self.shared.room());
@@ -327,7 +325,10 @@ impl ActiveEventLoop for Loop {
         Ok(Box::new(View(Arc::clone(&self.shared))))
     }
 
-    fn create_custom_cursor(&self, _: CustomCursorSource) -> Result<CustomCursor, CustomCursorError> {
+    fn create_custom_cursor(
+        &self,
+        _: CustomCursorSource,
+    ) -> Result<CustomCursor, CustomCursorError> {
         Err(CustomCursorError::NotSupported)
     }
 

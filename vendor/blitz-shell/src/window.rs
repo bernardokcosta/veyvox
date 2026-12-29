@@ -15,7 +15,11 @@ use blitz_traits::events::{
     BlitzWheelSource, DomEvent, DomEventData, EventDispatchSource, MouseEventButton,
     MouseEventButtons, PointerCoords, PointerDetails, UiEvent,
 };
+#[cfg(feature = "accessibility")]
+use blitz_traits::events::{BlitzKeyEvent, KeyState};
 use blitz_traits::shell::Viewport;
+#[cfg(feature = "accessibility")]
+use keyboard_types::{Code, Key, NamedKey};
 use winit::dpi::{LogicalPosition, PhysicalInsets, PhysicalPosition, PhysicalSize};
 
 use atomic_refcell::AtomicRefCell;
@@ -54,6 +58,61 @@ fn content_size(size: PhysicalSize<u32>, insets: PhysicalInsets<u32>) -> (u32, u
             .saturating_sub(insets.top)
             .saturating_sub(insets.bottom),
     )
+}
+
+/// Veyvox: shows what is being read aloud, over everything.
+#[cfg(feature = "accessibility")]
+fn draw_reader_frame(
+    scene: &mut impl anyrender::PaintScene,
+    doc: &blitz_dom::BaseDocument,
+    scale: f64,
+    insets: PhysicalInsets<u32>,
+) {
+    use peniko::kurbo::{Affine, Rect, Stroke, Vec2};
+
+    let Some(frame) = crate::SCREEN_READER.get().and_then(|it| it.frame()) else {
+        return;
+    };
+    let node = doc.accessible_node(frame.node);
+    let Some(seen) = node.and_then(|node| doc.seen_part(node)) else {
+        return;
+    };
+    let (width, height) = doc.viewport().window_size;
+    let page = Rect::new(0.0, 0.0, f64::from(width), f64::from(height));
+    let around = Rect::new(seen.x, seen.y, seen.x + seen.width, seen.y + seen.height)
+        .scale_from_origin(scale)
+        .intersect(page)
+        .inset(-frame.width / 2.0);
+    let place = Vec2::new(f64::from(insets.left), f64::from(insets.top));
+    scene.stroke(
+        &Stroke::new(frame.width),
+        Affine::translate(place),
+        frame.color,
+        None,
+        &around,
+        anyrender::AntiAliasing::Enabled,
+    );
+}
+
+/// Veyvox: a press by somebody who does not see where.
+#[cfg(feature = "accessibility")]
+fn reader_event(
+    coords: PointerCoords,
+    button: MouseEventButton,
+    buttons: MouseEventButtons,
+) -> BlitzPointerEvent {
+    BlitzPointerEvent {
+        // No real finger has it.
+        id: BlitzPointerId::finger(BlitzPointerId::MAX_INDEX),
+        is_primary: true,
+        coords,
+        button,
+        buttons,
+        mods: Default::default(),
+        details: PointerDetails::default(),
+        element: Default::default(),
+        active_pointers: Default::default(),
+    }
 }
 
 pub struct WindowConfig<Rend: WindowRenderer> {
@@ -489,7 +548,9 @@ impl<Rend: WindowRenderer> View<Rend> {
                     height,
                     insets.left,
                     insets.top,
-                )
+                );
+                #[cfg(feature = "accessibility")]
+                draw_reader_frame(scene, &inner, scale, insets);
             });
         }
 
@@ -668,6 +729,126 @@ impl<Rend: WindowRenderer> View<Rend> {
     pub fn build_accessibility_tree(&mut self) {
         let inner = self.doc.inner();
         self.accessibility.update_tree(&inner);
+    }
+
+    /// Veyvox: does what somebody wants who hears the page instead of seeing it.
+    #[cfg(feature = "accessibility")]
+    pub(crate) fn act_for_reader(&mut self, request: &accesskit::ActionRequest) {
+        use accesskit::Action;
+
+        let node = self.doc.inner().accessible_node(request.target_node);
+        // The frame may be somewhere else now.
+        self.request_redraw();
+        let Some(node) = node else {
+            return;
+        };
+        match request.action {
+            Action::Click => self.press_for_reader(node),
+            Action::ShowContextMenu => self.open_menu_for_reader(node),
+            Action::Focus => {
+                let mut inner = self.doc.inner_mut();
+                inner.reveal(node);
+                inner.set_focus_to(node);
+            }
+            Action::Blur => self.doc.inner_mut().clear_focus(),
+            Action::ScrollIntoView => self.doc.inner_mut().reveal(node),
+            Action::Increment => self.key_for_reader(node, Key::Named(NamedKey::ArrowRight), Code::ArrowRight),
+            Action::Decrement => self.key_for_reader(node, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft),
+            Action::ScrollUp => self.turn_for_reader(node, 0.0, 1.0),
+            Action::ScrollDown => self.turn_for_reader(node, 0.0, -1.0),
+            Action::ScrollLeft => self.turn_for_reader(node, 1.0, 0.0),
+            Action::ScrollRight => self.turn_for_reader(node, -1.0, 0.0),
+            _ => {}
+        }
+    }
+
+    /// Goes on by most of what is seen of a list, so that somebody hears where they are.
+    #[cfg(feature = "accessibility")]
+    fn turn_for_reader(&mut self, node: blitz_dom::NodeId, across: f64, down: f64) {
+        const PART: f64 = 0.8;
+
+        let mut inner = self.doc.inner_mut();
+        let Some(rect) = inner.get_client_bounding_rect(node) else {
+            return;
+        };
+        inner.scroll_node_by(node, across * PART * rect.width, down * PART * rect.height);
+    }
+
+    #[cfg(feature = "accessibility")]
+    fn key_for_reader(&mut self, node: blitz_dom::NodeId, key: Key, code: Code) {
+        self.doc.inner_mut().set_focus_to(node);
+        let event = |state| BlitzKeyEvent {
+            key: key.clone(),
+            code,
+            modifiers: Default::default(),
+            location: Default::default(),
+            is_auto_repeating: false,
+            is_composing: false,
+            state,
+            text: None,
+        };
+        self.doc
+            .handle_ui_event(UiEvent::KeyDown(event(KeyState::Pressed)));
+        self.doc
+            .handle_ui_event(UiEvent::KeyUp(event(KeyState::Released)));
+    }
+
+    #[cfg(feature = "accessibility")]
+    fn open_menu_for_reader(&mut self, node: blitz_dom::NodeId) {
+        if let Some(coords) = self.middle_for_reader(node) {
+            let button = MouseEventButton::Secondary;
+            let event = reader_event(coords, button, MouseEventButtons::None);
+            self.doc.inner_mut().queue_event(DomEvent::new(
+                node,
+                DomEventData::ContextMenu(event),
+                EventDispatchSource::UserAgent,
+            ));
+        }
+    }
+
+    /// The middle of what is seen of an element, once it is seen.
+    #[cfg(feature = "accessibility")]
+    fn middle_for_reader(&mut self, node: blitz_dom::NodeId) -> Option<PointerCoords> {
+        let mut inner = self.doc.inner_mut();
+        inner.reveal(node);
+        let rect = inner.seen_part(node)?;
+        let client_x = (rect.x + rect.width / 2.0) as f32;
+        let client_y = (rect.y + rect.height / 2.0) as f32;
+        Some(PointerCoords {
+            page_x: client_x + inner.viewport_scroll().x as f32,
+            page_y: client_y + inner.viewport_scroll().y as f32,
+            screen_x: client_x,
+            screen_y: client_y,
+            client_x,
+            client_y,
+        })
+    }
+
+    /// Presses the middle of an element as a finger does. If something else is there the
+    /// element only hears that it was clicked.
+    #[cfg(feature = "accessibility")]
+    fn press_for_reader(&mut self, node: blitz_dom::NodeId) {
+        let Some(coords) = self.middle_for_reader(node) else {
+            return;
+        };
+        let is_there = {
+            let inner = self.doc.inner();
+            let target = touch::target(&inner, &coords);
+            target.is_some_and(|target| inner.node_chain(target).contains(&node))
+        };
+        let event = |buttons| reader_event(coords, MouseEventButton::Main, buttons);
+        if is_there {
+            let down = event(MouseEventButton::Main.into());
+            self.doc.handle_ui_event(UiEvent::PointerDown(down));
+            let up = event(MouseEventButtons::None);
+            self.doc.handle_ui_event(UiEvent::PointerUp(up));
+        } else {
+            self.doc.inner_mut().queue_event(DomEvent::new(
+                node,
+                DomEventData::Click(event(MouseEventButtons::None)),
+                EventDispatchSource::UserAgent,
+            ));
+        }
     }
 
     #[cfg(target_arch = "wasm32")]

@@ -25,11 +25,13 @@ use veyvox_native::{
 };
 use veyvox_ui::{
     Allowed, Area, Autostart, Call, Detector, Field, GlobalKeys, Host, KeyPress, Keybind, Machine,
-    Notice, Notices, OngoingCall, Permit, Permits, Prepared, Push, ScreenKeyboard, Settings, Shown, Tastes, UpdateState, UpdateWay, Wait,
-    Wanted, Which, WindowState,
+    Notice, Notices, OngoingCall, Permit, Permits, Prepared, Push, ScreenKeyboard, Settings, Shown,
+    Tastes, UpdateState, UpdateWay, Wait, Wanted, Which, WindowState,
 };
 
-use crate::{files, keyboard::Keyboard, labels::labels, notices, push::Subscriber, secrets::Secrets};
+use crate::{
+    files, keyboard::Keyboard, labels::labels, notices, push::Subscriber, secrets::Secrets,
+};
 
 /// This phone, for the user interface.
 pub(crate) struct Phone {

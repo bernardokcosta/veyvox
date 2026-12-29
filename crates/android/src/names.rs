@@ -11,7 +11,13 @@ const NAMELESS: &str = "file";
 pub(crate) fn safe(name: &str) -> String {
     let name: String = name
         .chars()
-        .map(|sign| if sign.is_control() || FORBIDDEN.contains(&sign) { '_' } else { sign })
+        .map(|sign| {
+            if sign.is_control() || FORBIDDEN.contains(&sign) {
+                '_'
+            } else {
+                sign
+            }
+        })
         .collect();
     // One that begins with a dot is hidden, or a way out of the folder.
     let name = name.trim().trim_start_matches('.');

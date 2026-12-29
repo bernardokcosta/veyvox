@@ -184,6 +184,7 @@ impl BaseDocument {
         };
         if clamped != current {
             *self.nodes[node_id].scroll_offset_mut() = clamped;
+            self.has_changes = true;
             self.nodes.bump_geometry_generation();
         }
     }
@@ -451,6 +452,9 @@ impl BaseDocument {
                 if offset == initial {
                     return false;
                 }
+
+                // Veyvox: a screen reader has to hear of it.
+                self.has_changes = true;
 
                 let scroll_width = node.scroll_width();
                 let scroll_height = node.scroll_height();

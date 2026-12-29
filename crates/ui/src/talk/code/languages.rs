@@ -138,7 +138,10 @@ fn own_of_rust(reader: &mut Reader<'_>, ink: &mut Ink, state: &State<'_>) -> boo
         return false;
     }
     let mut it = reader.clone();
-    if ["b\"", "b'", "r\"", "r#", "br\"", "br#", "c\""].iter().any(|it| rest.starts_with(it)) {
+    if ["b\"", "b'", "r\"", "r#", "br\"", "br#", "c\""]
+        .iter()
+        .any(|it| rest.starts_with(it))
+    {
         let prefix = it.take(|sign| matches!(sign, 'b' | 'r' | 'c'));
         let hashes = it.take(|sign| sign == '#');
         let quote = if it.eat("\"") {
@@ -182,11 +185,7 @@ fn ends_closure(reader: &Reader<'_>) -> bool {
 }
 
 const SCRIPT: Rules = Rules {
-    quotes: &[
-        DOUBLE,
-        SINGLE,
-        Quote::long("`").with_hole("${", '{', '}'),
-    ],
+    quotes: &[DOUBLE, SINGLE, Quote::long("`").with_hole("${", '{', '}')],
     keywords: "await break case catch class const continue debugger default delete do else enum \
                export extends finally for function if implements import in instanceof interface \
                let new null package private protected public return static super switch this \
@@ -301,7 +300,11 @@ fn calls_with_types(reader: &Reader<'_>) -> bool {
     };
     let types = reader.text.get(inside.at..end).unwrap_or_default();
     let is_type = |it: char| is_word(it) || " ,.<>[]|&'\"".contains(it);
-    types.chars().all(is_type) && reader.text.get(end + 1..).is_some_and(|it| it.starts_with('('))
+    types.chars().all(is_type)
+        && reader
+            .text
+            .get(end + 1..)
+            .is_some_and(|it| it.starts_with('('))
 }
 
 fn begins_key(state: &State<'_>) -> bool {
@@ -322,7 +325,10 @@ fn read_key(reader: &mut Reader<'_>, ink: &mut Ink, state: &State<'_>) -> bool {
     let Some(end) = line.after(quote) else {
         return false;
     };
-    let is_followed = reader.text.get(end..).is_some_and(|it| it.trim_start().starts_with(':'));
+    let is_followed = reader
+        .text
+        .get(end..)
+        .is_some_and(|it| it.trim_start().starts_with(':'));
     let is_key = begins_key(state) && is_followed;
     if is_key {
         reader.at = end;
@@ -335,7 +341,9 @@ fn read_key(reader: &mut Reader<'_>, ink: &mut Ink, state: &State<'_>) -> bool {
 fn read_pattern(reader: &mut Reader<'_>, ink: &mut Ink, state: &State<'_>) -> bool {
     let can_be = state.last.is_empty()
         || has("return typeof case in of", state.last)
-        || state.last.ends_with(['(', ',', '=', ':', '[', '!', '&', '|', '?', '{', '}', ';', '>']);
+        || state.last.ends_with([
+            '(', ',', '=', ':', '[', '!', '&', '|', '?', '{', '}', ';', '>',
+        ]);
     let mut it = reader.clone();
     if !can_be || !it.eat("/") {
         return false;
@@ -373,12 +381,7 @@ fn read_decorator(reader: &mut Reader<'_>, ink: &mut Ink, kind: Kind) -> bool {
 const PYTHON: Rules = Rules {
     line_comments: &["#"],
     block_comment: None,
-    quotes: &[
-        Quote::long("\"\"\""),
-        Quote::long("'''"),
-        DOUBLE,
-        SINGLE,
-    ],
+    quotes: &[Quote::long("\"\"\""), Quote::long("'''"), DOUBLE, SINGLE],
     keywords: "and as assert async await break case class continue def del elif else except exec \
                finally for from global if import in is lambda match nonlocal not or pass print \
                raise return try while with yield",

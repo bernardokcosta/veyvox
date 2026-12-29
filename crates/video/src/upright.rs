@@ -86,7 +86,11 @@ pub(crate) fn picture(planes: [Plane<'_>; 3], size: Size, turn: Turn) -> MemoryP
     };
 
     let to = upright.planes_mut();
-    let to = [(to.y, to.y_stride), (to.u, to.uv_stride), (to.v, to.uv_stride)];
+    let to = [
+        (to.y, to.y_stride),
+        (to.u, to.uv_stride),
+        (to.v, to.uv_stride),
+    ];
     let sizes = [size, size.colours(), size.colours()];
     for ((plane, (to, to_stride)), size) in planes.into_iter().zip(to).zip(sizes) {
         let (width, height) = (size.width as usize, size.height as usize);
@@ -129,9 +133,21 @@ mod tests {
     ) {
         let colours = [10, 20, 11, 21];
         let planes = [
-            Plane { bytes: &[1, 2, 3, 4, 0, 5, 6, 7, 8], stride: 5, step: 1 },
-            Plane { bytes: &colours, stride: 4, step: 2 },
-            Plane { bytes: &colours[1..], stride: 4, step: 2 },
+            Plane {
+                bytes: &[1, 2, 3, 4, 0, 5, 6, 7, 8],
+                stride: 5,
+                step: 1,
+            },
+            Plane {
+                bytes: &colours,
+                stride: 4,
+                step: 2,
+            },
+            Plane {
+                bytes: &colours[1..],
+                stride: 4,
+                step: 2,
+            },
         ];
         let picture = picture(planes, Size::new(4, 2), Turn::of(degrees));
 

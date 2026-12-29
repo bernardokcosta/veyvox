@@ -48,7 +48,12 @@ async fn leave(name: &str, found: &[Found], kind: &str) -> Leave {
         Ok(PermissionState::Granted) => Leave::Given,
         Ok(PermissionState::Denied) => Leave::Refused,
         // Some browsers forget to say it, but only name what may be used.
-        _ if found.iter().any(|it| it.kind == kind && !it.name.is_empty()) => Leave::Given,
+        _ if found
+            .iter()
+            .any(|it| it.kind == kind && !it.name.is_empty()) =>
+        {
+            Leave::Given
+        }
         // One that cannot tell asks when it is opened.
         _ => Leave::Unasked,
     }
@@ -82,7 +87,10 @@ pub(super) fn ask_for_microphone(news: Rc<News>) {
         match capture::open_device(&json!({ "audio": true })).await {
             Ok(stream) => {
                 let tracks = stream.get_tracks();
-                for track in tracks.iter().filter_map(|it| it.dyn_into::<MediaStreamTrack>().ok()) {
+                for track in tracks
+                    .iter()
+                    .filter_map(|it| it.dyn_into::<MediaStreamTrack>().ok())
+                {
                     track.stop();
                 }
             }
@@ -96,7 +104,9 @@ fn speakers_by() -> SpeakersBy {
     let can = |of: &str| {
         let class = Reflect::get(&web_sys::js_sys::global(), &of.into());
         let methods = class.and_then(|it| Reflect::get(&it, &"prototype".into()));
-        methods.is_ok_and(|it| it.is_object() && Reflect::has(&it, &"setSinkId".into()).unwrap_or_default())
+        methods.is_ok_and(|it| {
+            it.is_object() && Reflect::has(&it, &"setSinkId".into()).unwrap_or_default()
+        })
     };
     if can("AudioContext") {
         SpeakersBy::Person

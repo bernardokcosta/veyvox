@@ -18,7 +18,10 @@ pub(super) fn read(reader: &mut Reader<'_>, ink: &mut Ink) {
 fn read_fence(reader: &mut Reader<'_>, ink: &mut Ink) -> bool {
     let fence = reader.rest().starts_with("```");
     let start = reader.end_of_line();
-    let Some(end) = fence.then(|| reader.text.get(start..)?.find("\n```")).flatten() else {
+    let Some(end) = fence
+        .then(|| reader.text.get(start..)?.find("\n```"))
+        .flatten()
+    else {
         return false;
     };
     let end = start + end;
@@ -99,9 +102,13 @@ fn read_between(
 }
 
 fn read_link(line: &mut Reader<'_>, ink: &mut Ink) -> bool {
-    let end = line
-        .after("](")
-        .and_then(|at| Reader { text: line.text, at }.after(")"));
+    let end = line.after("](").and_then(|at| {
+        Reader {
+            text: line.text,
+            at,
+        }
+        .after(")")
+    });
     let Some(end) = end else {
         return false;
     };

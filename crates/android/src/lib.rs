@@ -32,8 +32,12 @@ mod pages;
 mod phone;
 #[cfg(any(target_os = "android", test))]
 mod push;
+#[cfg(any(target_os = "android", test))]
+mod reading;
 #[cfg(target_os = "android")]
 mod secrets;
+#[cfg(target_os = "android")]
+mod spoken;
 #[cfg(any(target_os = "android", test))]
 mod text;
 #[cfg(target_os = "android")]

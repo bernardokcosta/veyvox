@@ -72,7 +72,11 @@ pub(crate) fn package(order: &Order, version: &str) -> Result<PathBuf> {
     for sound in SOUNDS {
         let from = staging::repository().join("packages/web/public/sounds");
         let name = format!("{sound}.ogg");
-        staging::put(&from.join(&name), &work.join("res/raw").join(&name), Access::Read)?;
+        staging::put(
+            &from.join(&name),
+            &work.join("res/raw").join(&name),
+            Access::Read,
+        )?;
     }
 
     let mut compile_resources = tools.native("aapt2", work);
@@ -139,7 +143,10 @@ impl Tools {
             platform: sdk.join("platforms").join(PLATFORM).join("android.jar"),
         };
         ensure!(tools.folder.is_dir(), "the SDK has no build-tools;{TOOLS}");
-        ensure!(tools.platform.is_file(), "the SDK has no platforms;{PLATFORM}");
+        ensure!(
+            tools.platform.is_file(),
+            "the SDK has no platforms;{PLATFORM}"
+        );
         Ok(tools)
     }
 
@@ -176,7 +183,9 @@ fn compile(order: &Order, tools: &Tools, work: &Path) -> Result<()> {
     let mut sources = Vec::new();
     find(&work.join("java"), "java", &mut sources)?;
     let classes = work.join("classes");
-    let jars = [tools.platform.clone()].into_iter().chain(order.jars.clone());
+    let jars = [tools.platform.clone()]
+        .into_iter()
+        .chain(order.jars.clone());
     let mut javac = jdk("javac");
     javac.args(["--release", "8", "-Xlint:deprecation", "-Xlint:-options"]);
     javac.args(["-Werror", "-encoding", "UTF-8", "-classpath"]);
@@ -191,7 +200,8 @@ fn compile(order: &Order, tools: &Tools, work: &Path) -> Result<()> {
     fs::write(work.join("classes.txt"), all.join("\n"))?;
     let mut d8 = tools.java("d8.jar");
     d8.current_dir(work).arg("com.android.tools.r8.D8");
-    d8.args(["--release", "--min-api", OLDEST, "--lib"]).arg(&tools.platform);
+    d8.args(["--release", "--min-api", OLDEST, "--lib"])
+        .arg(&tools.platform);
     run(d8.args(["--output", ".", "@classes.txt"]))
 }
 
@@ -218,7 +228,9 @@ fn sign(order: &Order, tools: &Tools, from: &Path, to: &Path) -> Result<()> {
         let encoded = env::var(KEYSTORE).with_context(|| format!("{KEYSTORE} is not set"))?;
         let password = env::var(PASSWORD).with_context(|| format!("{PASSWORD} is not set"))?;
         let bytes = STANDARD.decode(encoded.split_whitespace().collect::<String>());
-        let bytes = bytes.ok().with_context(|| format!("{KEYSTORE} is no base64"))?;
+        let bytes = bytes
+            .ok()
+            .with_context(|| format!("{KEYSTORE} is no base64"))?;
         let file = folder.path().join("release.keystore");
         fs::write(&file, bytes)?;
         (file, password)
@@ -240,7 +252,14 @@ fn preview_key(cache: &Path) -> Result<PathBuf> {
         fs::create_dir_all(cache)?;
         run(jdk("keytool")
             .args(["-genkeypair", "-alias", "veyvox-dev", "-keyalg", "RSA"])
-            .args(["-keysize", "2048", "-validity", "3650", "-dname", "CN=Veyvox CI"])
+            .args([
+                "-keysize",
+                "2048",
+                "-validity",
+                "3650",
+                "-dname",
+                "CN=Veyvox CI",
+            ])
             .args(["-storepass", PREVIEW_PASSWORD, "-keypass", PREVIEW_PASSWORD])
             .arg("-keystore")
             .arg(&file))?;
@@ -278,7 +297,9 @@ fn version_code(version: &str) -> Result<u32> {
         None => (version, None),
     };
     let parts = release.split('.').map(str::parse::<u8>);
-    let parts: Vec<_> = parts.collect::<std::result::Result<_, _>>().unwrap_or_default();
+    let parts: Vec<_> = parts
+        .collect::<std::result::Result<_, _>>()
+        .unwrap_or_default();
     let [major, minor, patch] = parts[..] else {
         bail!("not a version for Android: {version}. Its three numbers go up to 255.");
     };
@@ -300,7 +321,13 @@ mod tests {
 
     #[test]
     fn a_beta_is_newer_than_what_was_before_and_older_than_what_it_leads_to() {
-        let codes = ["1.18.4", "1.19.0-beta-1", "1.19.0-beta-2", "1.19.0", "1.19.1"];
+        let codes = [
+            "1.18.4",
+            "1.19.0-beta-1",
+            "1.19.0-beta-2",
+            "1.19.0",
+            "1.19.1",
+        ];
         let codes = codes.map(|version| version_code(version).unwrap());
 
         assert!(codes.is_sorted());

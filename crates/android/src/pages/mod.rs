@@ -65,7 +65,11 @@ impl Reader {
         let listening = bridge::listen(move |told| match told {
             Told::PageSaid { page, text } => {
                 if let Some((speaker, json, bytes)) = message::read(text) {
-                    tell_game(&listeners, PageId(*page), OfGame::Said(speaker, json, bytes));
+                    tell_game(
+                        &listeners,
+                        PageId(*page),
+                        OfGame::Said(speaker, json, bytes),
+                    );
                 }
             }
             Told::PageLink { page, address } => {
@@ -173,7 +177,10 @@ fn tell_game(games: &Games, id: PageId, told: OfGame) {
 }
 
 /// Where something is, in pixels of the screen.
-#[expect(clippy::cast_possible_truncation, reason = "no screen has so many pixels")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "no screen has so many pixels"
+)]
 fn place(element: &MountedData) -> Option<[i32; 4]> {
     let handle = element.downcast::<NodeHandle>()?;
     let document = handle.doc();
@@ -182,7 +189,12 @@ fn place(element: &MountedData) -> Option<[i32; 4]> {
     let (left, top) = ((place.x * scale).round(), (place.y * scale).round());
     let right = ((place.x + place.width) * scale).round();
     let bottom = ((place.y + place.height) * scale).round();
-    Some([left as i32, top as i32, (right - left) as i32, (bottom - top) as i32])
+    Some([
+        left as i32,
+        top as i32,
+        (right - left) as i32,
+        (bottom - top) as i32,
+    ])
 }
 
 /// Whether this is what is seen there, and nothing in front of it.

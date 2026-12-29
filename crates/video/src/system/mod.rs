@@ -12,9 +12,7 @@ mod windows;
 #[cfg(target_os = "android")]
 pub use android::FilmFile;
 #[cfg(target_os = "android")]
-pub(crate) use android::{
-    cameras, capture_camera, capture_screen, codecs, picks_source, sources,
-};
+pub(crate) use android::{cameras, capture_camera, capture_screen, codecs, picks_source, sources};
 #[cfg(target_os = "linux")]
 pub(crate) use linux::{cameras, capture_camera, capture_screen, codecs, picks_source, sources};
 #[cfg(target_os = "macos")]

@@ -183,7 +183,8 @@ impl Rules {
                 || self.quotes.iter().any(|it| it.read(self, reader, ink));
             if !is_done {
                 let is_number = sign.is_ascii_digit()
-                    || sign == '.' && reader.rest()[1..].starts_with(|it: char| it.is_ascii_digit());
+                    || sign == '.'
+                        && reader.rest()[1..].starts_with(|it: char| it.is_ascii_digit());
                 let kind = if is_number {
                     take_number(reader);
                     Kind::Constant
@@ -249,7 +250,8 @@ impl Rules {
 
     fn is_soft_keyword(&self, word: &str, reader: &Reader<'_>) -> bool {
         let is_followed = |next: char| {
-            is_word(next) || matches!(next, '"' | '\'' | '{' | '[' | '#' | '*')
+            is_word(next)
+                || matches!(next, '"' | '\'' | '{' | '[' | '#' | '*')
                 || (next == '(' && word == "async")
         };
         has(self.soft_keywords, word) && upcoming(reader).is_none_or(is_followed)
