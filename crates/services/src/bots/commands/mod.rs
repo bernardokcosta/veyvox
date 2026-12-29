@@ -6,16 +6,17 @@ mod check;
 mod definition;
 mod interactions;
 
-use serde::Serialize;
 use serde_json::Value;
 use veyvox_domain::ids::{ItemId, UserId};
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{
+    ErrorCode,
+    commands::{Command, CommandBot, Offered},
+};
 use veyvox_store::rusqlite::{self, Connection, Row, params};
 
 pub use self::{
     chat::InChat,
-    definition::{Choice, ChoiceValue, Command, CommandOption, OptionKind},
-    interactions::{Answered, EphemeralReply, Invocation, Invoked, Response},
+    interactions::{Answered, Invocation, Response},
 };
 use crate::{App, Failure, Result, clock};
 
@@ -23,28 +24,6 @@ use crate::{App, Failure, Result, clock};
 const TEXT_MAX: usize = 2000;
 
 const COLUMNS: &str = "id, bot_id, name, description, options, required_permissions, updated_at";
-
-/// A command somebody can use in a chat, and whose it is.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct Offered {
-    /// The command, without the steps that are not for them.
-    #[serde(flatten)]
-    pub command: Command,
-    /// The bot.
-    pub bot: CommandBot,
-}
-
-/// A bot next to one of its commands.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct CommandBot {
-    pub id: UserId,
-    pub username: String,
-    pub display_name: Option<String>,
-    pub avatar: Option<String>,
-    pub avatar_color: Option<String>,
-}
 
 fn read(row: &Row<'_>) -> rusqlite::Result<Command> {
     let options: String = row.get(4)?;

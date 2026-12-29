@@ -83,6 +83,69 @@ To regenerate the full, current dependency license inventory, run:
   pnpm licenses list --prod
 
 ================================================================================
+Rust crates
+================================================================================
+
+nnnoiseless, a port of RNNoise (noise suppression, crates/audio)
+  License:  BSD-3-Clause
+  Notice:   Copyright (c) 2020, Joe Neeman
+            Copyright (c) 2017, Mozilla
+            Copyright (c) 2007-2017, Jean-Marc Valin
+            Copyright (c) 2005-2017, Xiph.Org Foundation
+            Copyright (c) 2003-2004, Mark Borgerding
+  The full license text is the file COPYING of
+  https://crates.io/crates/nnnoiseless.
+
+snap, a port of Snappy (reads what the Electron app kept, crates/platform)
+  License:  BSD-3-Clause
+  Notice:   Copyright 2011, The Snappy-Rust Authors
+  The full license text is the file COPYING of https://crates.io/crates/snap.
+
+================================================================================
+Packages of the desktop app
+================================================================================
+
+WebRTC, in the program for calls (veyvox-call), as built by LiveKit
+  License:  BSD-3-Clause, and the licenses of what WebRTC contains
+  The full texts are in the file LICENSE.webrtc.md of every package.
+
+Chromium Embedded Framework (CEF) and Chromium, which the app loads when somebody opens a
+game or a player for the first time. Every release has it as it was built by the project CEF
+(Veyvox-<version>-<system>-<arch>.engine.tar.xz); for Linux without its symbols.
+  License:  BSD-3-Clause, and the licenses of what Chromium contains
+  Notice:   Copyright (c) 2008-2020 Marshall A. Greenblatt. Portions Copyright (c) 2006-2009
+            Google Inc.
+  The full texts are the files LICENSE.txt and CREDITS.html in that file, and in the folder
+  into which the app unpacks it.
+  Source:   https://github.com/chromiumembedded/cef and https://chromium.googlesource.com,
+            version 158.0.7+g8900448+chromium-158.0.8127.108. FFmpeg, in libcef, is under
+            LGPL-2.1.
+
+The parts of CEF that are in the small program for it (libcef_dll_wrapper)
+  License:  BSD-3-Clause
+  Notice:   as above
+
+Microsoft Visual C++ Runtime (msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll),
+only in the packages for Windows
+  Copyright (c) Microsoft Corporation. Distributed unmodified under the terms for
+  the redistributable files of Visual Studio.
+
+NSIS, which makes the installer for Windows and is the program in it
+  License:  zlib/libpng, with parts under bzip2 and Common Public License 1.0
+  Notice:   Copyright (C) 1999-2025 Contributors
+  https://nsis.sourceforge.io/License
+
+Some texts of the installer for Windows (crates/package/windows/languages.nsh) come
+from electron-builder
+  License:  MIT
+  Notice:   Copyright (c) 2015 Loopline Systems
+
+AppImage type-2 runtime, the start of every AppImage
+  License:  MIT, with squashfuse (BSD-2-Clause), libfuse (LGPL-2.1), zstd
+            (BSD-3-Clause), zlib and musl (MIT) in it
+  Source:   https://github.com/AppImage/type2-runtime/tree/20251108
+
+================================================================================
 Emoji
 ================================================================================
 

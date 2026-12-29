@@ -11,7 +11,8 @@ use std::{
 use base64::{Engine as _, prelude::BASE64_STANDARD};
 use image::ImageFormat;
 use serde_json::{Value, json};
-use veyvox_services::storage::{DiskStage, DiskUsage};
+use veyvox_protocol::admin::DiskStage;
+use veyvox_services::storage::DiskUsage;
 use veyvox_store::StoreError;
 
 use crate::{

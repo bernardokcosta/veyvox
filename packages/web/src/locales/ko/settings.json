@@ -468,7 +468,7 @@
     "covers": {
       "windows": "x64 또는 arm64",
       "mac": "Apple Silicon 및 Intel Mac에서 실행",
-      "linux": "AppImage 또는 deb 패키지, x64 또는 arm64"
+      "linux": "AppImage 또는 deb/rpm 패키지, x64 또는 arm64"
     },
     "download": {
       "windows": "Windows용 다운로드",
@@ -487,7 +487,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "브라우저가 이 PC의 프로세서를 알려주지 않아 x64가 미리 선택되었습니다.",

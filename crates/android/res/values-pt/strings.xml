@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unreadable_file">Nem todos os arquivos puderam ser lidos.</string>
+    <string name="no_external_app">Nenhum aplicativo consegue abrir este link.</string>
+    <string name="channel_dm">Mensagens diretas</string>
+    <string name="channel_mention">Menções</string>
+    <string name="channel_channel">Mensagens de canais</string>
+    <string name="channel_incoming_call">Chamadas recebidas</string>
+    <string name="channel_incoming_call_closed">Chamadas recebidas com o Veyvox fechado</string>
+    <string name="channel_call">Chamadas em andamento</string>
+    <string name="channel_screen">Compartilhamento de tela</string>
+    <string name="new_message">Nova mensagem</string>
+    <string name="call_accept">Aceitar</string>
+    <string name="call_decline">Recusar</string>
+    <string name="call_mute">Silenciar</string>
+    <string name="call_unmute">Reativar microfone</string>
+    <string name="call_leave">Desconectar</string>
+    <string name="screen_title">Compartilhando sua tela</string>
+    <string name="screen_text">O Veyvox está compartilhando sua tela em uma chamada.</string>
+    <string name="screen_stop">Parar</string>
+    <string name="reply">Responder</string>
+    <string name="reply_failed">Sua resposta não foi enviada. Abra o Veyvox e tente de novo.</string>
+    <string name="mark_read">Marcar como lida</string>
+    <string name="speaker">Alto-falante</string>
+    <string name="earpiece">Fone do aparelho</string>
+    <string name="microphone">Microfone</string>
+    <string name="headphones">Fones de ouvido</string>
+    <string name="front_camera">Câmera frontal</string>
+    <string name="back_camera">Câmera traseira</string>
+    <string name="other_camera">Câmera</string>
+</resources>

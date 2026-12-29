@@ -469,7 +469,7 @@
     "covers": {
       "windows": "x64 या arm64",
       "mac": "Apple Silicon और Intel Mac पर चलता है",
-      "linux": "AppImage या deb पैकेज, x64 या arm64"
+      "linux": "AppImage या deb/rpm पैकेज, x64 या arm64"
     },
     "download": {
       "windows": "Windows हेतु डाउनलोड",
@@ -488,7 +488,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "आपके ब्राउज़र ने नहीं बताया कि इस PC में कौन सा प्रोसेसर है, इसलिए x64 पूर्वचयनित।",

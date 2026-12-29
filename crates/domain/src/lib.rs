@@ -6,6 +6,8 @@
 #[cfg(feature = "typescript")]
 mod typescript;
 
+pub mod accounts;
 pub mod ids;
 pub mod mentions;
 pub mod permissions;
+pub mod stickers;

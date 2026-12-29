@@ -9,8 +9,8 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 use veyvox_domain::ids::{ConversationId, MessageId};
-use veyvox_protocol::ErrorCode;
-use veyvox_services::pins::{PinBoard, Pinned, Pins};
+use veyvox_protocol::{ErrorCode, Pins};
+use veyvox_services::pins::{PinBoard, Pinned};
 
 use super::{Body, Caller, Done, Failed, Id, answer::Ids};
 use crate::Server;

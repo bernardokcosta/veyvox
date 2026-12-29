@@ -12,8 +12,10 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 use veyvox_domain::ids::{SpaceId, UserId};
-use veyvox_protocol::ErrorCode;
-use veyvox_services::bots::{AddBot, BotTokens, ChangeBot, NewBot, NewBotToken};
+use veyvox_protocol::{
+    ErrorCode,
+    bots::{AddBot, BotTokens, ChangeBot, FoundBots, NewBot, NewBotToken},
+};
 
 use super::{
     Body, Caller, Done, Failed, Id,
@@ -77,9 +79,9 @@ async fn search(
     State(server): State<Server>,
     caller: Caller,
     Query(search): Query<Search>,
-) -> Result<Json<Value>, Failed> {
+) -> Result<Json<FoundBots>, Failed> {
     let bots = server.app.search_bots(caller.id(), &search.q).await?;
-    Ok(Json(json!({ "bots": bots })))
+    Ok(Json(FoundBots { bots }))
 }
 
 #[derive(Default, Deserialize)]

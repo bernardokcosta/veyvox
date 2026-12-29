@@ -5,11 +5,11 @@
 //! messages: an index covers the whole instance, so a common word finds many messages
 //! that are elsewhere. It would also double or triple the size of the database.
 
-use serde::Serialize;
 use veyvox_domain::{
     ids::{ConversationId, MessageId, UserId},
     permissions::Permissions,
 };
+pub use veyvox_protocol::{Contained, FoundMessages};
 use veyvox_protocol::{ErrorCode, Message};
 use veyvox_store::rusqlite::{Connection, OptionalExtension, params};
 
@@ -52,46 +52,15 @@ pub struct Search {
     pub limit: Option<usize>,
 }
 
-/// What a message can have in it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[expect(missing_docs, reason = "the names say it")]
-pub enum Contained {
-    File,
-    Image,
-    Link,
-}
-
-impl Contained {
-    /// What clients call it. Nothing else is looked for.
-    #[must_use]
-    pub fn parse(name: &str) -> Option<Self> {
-        match name {
-            "file" => Some(Self::File),
-            "image" => Some(Self::Image),
-            "link" => Some(Self::Link),
-            _ => None,
+/// What is true of a message that has it.
+const fn condition(kind: Contained) -> &'static str {
+    match kind {
+        Contained::File => "EXISTS (SELECT 1 FROM attachments WHERE message_id = messages.id)",
+        Contained::Image => {
+            "EXISTS (SELECT 1 FROM attachments WHERE message_id = messages.id AND mimetype LIKE 'image/%')"
         }
+        Contained::Link => "(content LIKE '%http://%' OR content LIKE '%https://%')",
     }
-
-    const fn condition(self) -> &'static str {
-        match self {
-            Self::File => "EXISTS (SELECT 1 FROM attachments WHERE message_id = messages.id)",
-            Self::Image => {
-                "EXISTS (SELECT 1 FROM attachments WHERE message_id = messages.id AND mimetype LIKE 'image/%')"
-            }
-            Self::Link => "(content LIKE '%http://%' OR content LIKE '%https://%')",
-        }
-    }
-}
-
-/// `GET /channels/{id}/search` and its direct-message twin.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Found {
-    /// The messages, newest first.
-    pub results: Vec<Message>,
-    /// How many there are together.
-    pub total_count: usize,
 }
 
 impl App {
@@ -106,7 +75,7 @@ impl App {
         user_id: UserId,
         id: ConversationId,
         search: Search,
-    ) -> Result<Found> {
+    ) -> Result<FoundMessages> {
         self.channel_with(user_id, id, READ)?;
         self.search_in(id, false, search).await
     }
@@ -121,12 +90,17 @@ impl App {
         user_id: UserId,
         id: ConversationId,
         search: Search,
-    ) -> Result<Found> {
+    ) -> Result<FoundMessages> {
         self.dm_for(user_id, id)?;
         self.search_in(id, true, search).await
     }
 
-    async fn search_in(&self, id: ConversationId, is_dm: bool, search: Search) -> Result<Found> {
+    async fn search_in(
+        &self,
+        id: ConversationId,
+        is_dm: bool,
+        search: Search,
+    ) -> Result<FoundMessages> {
         let app = self.clone();
         self.store
             .read(move |connection| {
@@ -137,7 +111,7 @@ impl App {
                 let rows = page
                     .filter_map(|id| MessageRow::load(connection, *id).transpose())
                     .collect::<Result<Vec<_>>>()?;
-                Ok::<_, Failure>(Found {
+                Ok::<_, Failure>(FoundMessages {
                     results: MessageViews::new(connection, &app.presence, is_dm).all(rows)?,
                     total_count: found.len(),
                 })
@@ -214,7 +188,7 @@ fn find(
     let before = load_time(connection, search.before.as_deref())?;
     let after = load_time(connection, search.after.as_deref())?;
 
-    let has = search.has.map_or("true", Contained::condition);
+    let has = search.has.map_or("true", condition);
     let is_text = pattern.is_some() || search.has == Some(Contained::Link);
     let found = connection
         .prepare_cached(&format!(

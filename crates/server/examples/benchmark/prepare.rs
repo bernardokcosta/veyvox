@@ -5,13 +5,12 @@ use std::{fs, path::Path};
 use anyhow::{Context as _, Result, ensure};
 use serde_json::{Value, json};
 use veyvox_domain::ids::{ConversationId, MessageId, SpaceId, UserId};
-use veyvox_protocol::{RegisterRequest, Space};
-use veyvox_services::{
-    App,
+use veyvox_protocol::{
+    RegisterRequest, Space,
     channels::CreateChannel,
-    clock,
-    spaces::{create::CreateSpace, invites::JoinSpace},
+    spaces::{CreateSpace, JoinSpace},
 };
+use veyvox_services::{App, clock};
 use veyvox_store::StoreError;
 
 /// Messages stored in one change.

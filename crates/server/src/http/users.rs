@@ -5,17 +5,14 @@ use axum::{
     extract::State,
     routing::{get, post, put},
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Value, json};
-use veyvox_domain::ids::{ConversationId, UserId};
-use veyvox_protocol::User;
-use veyvox_services::{
-    accounts::{
-        deletion::DeleteAccount, mutuals::Mutuals, security::ChangePassword,
-        settings::ChangeAccount,
-    },
-    spaces::layout::{ChangeLayout, Layout},
+use veyvox_domain::ids::UserId;
+use veyvox_protocol::{
+    ChangeAccount, ChangePassword, DeleteAccount, SidebarDms, User,
+    spaces::{ChangeLayout, Layout},
 };
+use veyvox_services::accounts::mutuals::Mutuals;
 
 use super::{Body, Caller, Done, Failed, Id};
 use crate::Server;
@@ -85,12 +82,6 @@ async fn arrange_spaces(
     Body(request): Body<ChangeLayout>,
 ) -> Result<Json<Layout>, Failed> {
     Ok(Json(server.app.arrange_spaces(caller.id(), request).await?))
-}
-
-#[derive(Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct SidebarDms {
-    dm_channel_ids: Vec<ConversationId>,
 }
 
 async fn arrange_dms(

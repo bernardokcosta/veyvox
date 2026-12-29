@@ -36,8 +36,8 @@ test('release publishes the APK on the same draft before flipping it public', ()
   assert.match(steps[publishIndex], /publish-desktop-release\.mjs .*--release-id .*--android-directory android-apk .*--publish/);
   assert.doesNotMatch(blob, /--clobber/);
   assert.doesNotMatch(blob, /gh api .*\/releases\//);
-  // Desktop inventory is untouched: still exactly the 16 installer/manifest assets.
-  assert.equal(expectedDesktopAssets('1.17.17').length, 16);
+  // Desktop inventory is untouched: still exactly the 22 installer/manifest assets.
+  assert.equal(expectedDesktopAssets('1.17.17').length, 22);
   assert.ok(!expectedDesktopAssets('1.17.17').some((name) => name.endsWith('.apk')));
 });
 

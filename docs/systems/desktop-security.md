@@ -6,7 +6,13 @@ Source files:
 - `packages/desktop/scripts/afterPack.js` — native-module cleanup/target validation, then Electron fuse-flipping and (on macOS) final ad-hoc signing, in that order (electron-builder's single `afterPack` hook)
 - `packages/desktop/scripts/macSign.js` — macOS helper-layout verification and ad-hoc `codesign` fallback; signing stays last and stands aside when a real signing identity is configured
 - `packages/desktop/electron-builder.yml` — build config; `asarUnpack`, `afterPack` wiring
-- `.github/workflows/release.yml` — release build matrix; sets `CSC_IDENTITY_AUTO_DISCOVERY: "false"` for every platform, which stops electron-builder from searching the runner's keychain for a signing identity. That disables identity *discovery*, which is not the same as not signing at all: macOS bundles are still ad-hoc signed by `macSign.js`, while Windows and Linux artifacts ship unsigned. The workflow also re-checks the final macOS `.app` with `codesign --verify --deep --strict` after the build.
+- `.github/workflows/release.yml` — no longer builds this app but the one in Rust ([clients.md](clients.md#packages)). What this document says about the workflow is how releases up to `1.19.0-beta-2` were built. It was a build matrix that set `CSC_IDENTITY_AUTO_DISCOVERY: "false"` for every platform, which stops electron-builder from searching the runner's keychain for a signing identity. That disables identity *discovery*, which is not the same as not signing at all: macOS bundles are still ad-hoc signed by `macSign.js`, while Windows and Linux artifacts ship unsigned. The workflow also re-checks the final macOS `.app` with `codesign --verify --deep --strict` after the build.
+
+The app in Rust has no window that is a web page. The only pages in it are those of others: games, and players of
+YouTube and Spotify. They run in `veyvox-embed`, a process of its own with the sandbox of Chromium, without a profile,
+cookies on the disk, permissions, downloads, dialogs or tools for developers. What they may load and where they may go
+is in `crates/pages/src/fence.rs`, and `crates/embed/src/guard.rs` asks it. See
+[clients.md](clients.md#the-engine-for-pages) and [games-platform.md](games-platform.md#security).
 
 ---
 

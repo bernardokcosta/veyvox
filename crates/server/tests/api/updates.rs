@@ -9,7 +9,7 @@ use axum::{Router, http::StatusCode, routing::get};
 use rstest::rstest;
 use serde_json::{Value, json};
 use tokio::net::TcpListener;
-use veyvox_services::instance::updates::Channel;
+use veyvox_protocol::admin::Channel;
 
 use crate::common::{Person, TestServer};
 

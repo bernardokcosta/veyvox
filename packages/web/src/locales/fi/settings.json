@@ -469,7 +469,7 @@
     "covers": {
       "windows": "x64 tai arm64",
       "mac": "Toimii Apple Silicon- ja Intel-Maceissa",
-      "linux": "AppImage- tai deb-paketti, x64 tai arm64"
+      "linux": "AppImage- tai deb/rpm-paketti, x64 tai arm64"
     },
     "download": {
       "windows": "Lataa Windowsille",
@@ -488,7 +488,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Selaimesi ei kertonut mikä prosessori tässä PC:ssä on, joten x64 on esivalittu.",

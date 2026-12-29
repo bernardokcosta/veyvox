@@ -23,7 +23,7 @@ flowchart LR
 | Part of a game | Runs | Needed |
 |---|---|---|
 | Server part | in a sandbox of the server | yes. It has the rooms and the rules |
-| Page | in an iframe of each player | yes |
+| Page | in an iframe of each player; the app for computers has an [engine](#in-the-app-for-computers) for it | yes |
 | Simulation | in `veyvox-play`, 128 steps a second | no. Only for games in real time |
 
 A game of cards needs only the first two. A game in which people run around needs real-time messages
@@ -631,6 +631,28 @@ player goes on walking. Push-to-talk works while the mouse is locked.
 - `keepAwake` keeps the screen on wherever that is possible.
 - On a computer a game may call `requestFullscreen()` in a click, but not while its presentation is immersive.
 
+### In the app for computers
+
+`crates/embed` is the program `veyvox-embed`: Chromium, through CEF and without a window. What it paints is a
+picture in the window of the app, and the mouse and the keyboard go from the app to it. The page that it opens is
+one of the app, with the game in the same `<iframe sandbox>` as in a browser. So a game notices nothing of it: the
+bridge, the policy and every message are the same. Players of YouTube, Vimeo and Spotify in the chat use it too.
+
+- **No H.264 and no AAC.** The Chromium that CEF is published with has neither. Use WebM, Ogg, Opus, MP3 or WAV. Vimeo
+  has its films in nothing else, so they open in the browser.
+- **Nothing is kept** by the engine, which has no profile. What a game stores is with the app, one file for each game.
+- **The mouse.** Chromium does not lock the pointer without a window. `page/grab.js` gives the game its own
+  `requestPointerLock()`, with the same events and `movementX`/`movementY`, and the window of the app holds the
+  mouse meanwhile.
+- **Push-to-talk** hears the keys before the game does. `game:key_event` changes nothing there.
+- A hidden or minimized game is not painted, and its clock goes on.
+- The connection is that of `crates/game-link`: QUIC, or the WebSocket. Direct connections are made by the page
+  around the game (`page/links.js`), like the browser makes them.
+- If the engine fails after a minute or more, the game is opened again by itself, and otherwise when somebody asks for
+  it.
+
+How the engine comes to a computer is in [clients.md](clients.md#the-engine-for-pages).
+
 ## Ranking
 
 A server part with `ranking.write` tells the result of a round once:
@@ -684,6 +706,10 @@ A game is code of somebody else. An admin decides to install it, and these limit
 - The policy names the server by its address, as `'self'` means nothing in a page without an origin
   (`content_policy` in `http/game_pages.rs`).
 - Veyvox takes bridge messages only from the frame of the game.
+- In the app for computers all of this holds as well, and the engine refuses more by itself (`pages::fence`,
+  `embed::guard`): a game loads nothing but its own files and what the server has for it, goes nowhere, and gets no
+  permission, download, dialog, menu or tool for developers. A link that somebody clicks opens in their browser. The
+  processes of pages run in the sandbox of Chromium, and never without it.
 
 **The server part and the simulation** run in WebAssembly, without files, network or environment, with the limits
 above. A mistake in the JavaScript engine is inside that sandbox as well.
@@ -717,6 +743,12 @@ process of its own, but the graphics card is shared with the call.
 | `crates/game-js/` | the JavaScript engine; `prelude.js` is what games find in it |
 | `crates/play/` | `veyvox-play`: `door.rs` lets in, `room.rs` passes on, `simulation.rs` and `simulation/module.rs` calculate, `pace.rs` limits, `wire.rs` has the bytes, `relay.rs` is the way over the WebSocket, `stun.rs` tells addresses |
 | `crates/protocol/src/play.rs` | messages between the server and `veyvox-play` |
+| `crates/protocol/src/games.rs` | what clients hear of games and their rooms |
+| `crates/ui/src/{games,pages}/` | choosing and playing in the native client: `arcade.rs` has the game that is open, `pages/view.rs` shows a page and hears the mouse and keys for it |
+| `crates/pages/` | rules without a system: the bridge, the connection, what a page may reach, and what the app and the engine say to each other |
+| `crates/game-link/` | the connection of a game on a computer: QUIC and WebSocket |
+| `crates/embed/` | the engine for pages on a computer; the scripts beside a game are in `crates/pages/src/page/` |
+| `crates/desktop/src/pages/` | finds, starts and ends the engine, and holds the mouse |
 | `crates/server/src/http/{games,game_pages}.rs` | routes; files and their policy |
 | `crates/server/src/config/operations.rs` | settings of server parts; those of `veyvox-play` are in `crates/play/src/config.rs` |
 | `packages/shared/src/{games,gamePluginApi}.ts` | types for the client and for authors |
@@ -725,4 +757,4 @@ process of its own, but the graphics card is shared with the call.
 | `packages/web/src/stores/gameStore.ts` | which room is open |
 
 Tests are in `crates/server/tests/api/games/`, `crates/server/tests/api/play.rs`, `crates/play/tests/play/`,
-`crates/plugins/tests/` and `crates/game-js/tests/`, and beside the files of the web client.
+`crates/plugins/tests/`, `crates/game-js/tests/`, `crates/embed/tests/` and `scripts/embed-links.test.mjs`, and beside the files of the web client.

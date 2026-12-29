@@ -22,7 +22,7 @@ pub enum Visibility {
 }
 
 /// How the owner appears among the members.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct OwnerDisplay {
@@ -39,7 +39,7 @@ pub struct OwnerDisplay {
 }
 
 /// A space without what is in it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -62,7 +62,7 @@ pub struct Space {
 }
 
 /// A space as one of its members sees it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct FullSpace {
@@ -82,7 +82,7 @@ pub struct FullSpace {
 }
 
 /// Somebody in a space.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -96,7 +96,7 @@ pub struct Member {
 }
 
 /// A role of a space.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct Role {
@@ -111,7 +111,7 @@ pub struct Role {
     /// Higher ones outrank lower ones.
     pub position: i64,
     /// What it allows. Only for people who manage roles.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub permissions: Option<Permissions>,
     /// Whether everybody has it.
@@ -123,13 +123,13 @@ pub struct Role {
     /// When it was created.
     pub created_at: i64,
     /// The bot it belongs to.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub managed_bot_id: Option<UserId>,
 }
 
 /// Channels that belong together.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -153,7 +153,7 @@ pub enum ChannelKind {
 }
 
 /// A channel of a space.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct Channel {
@@ -175,23 +175,27 @@ pub struct Channel {
     /// Whether somebody without a role cannot see it.
     pub is_private: bool,
     /// Audio quality of a voice channel.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub voice_bitrate_kbps: Option<i64>,
     /// When it was created.
     pub created_at: i64,
     /// The newest message a person wrote in it. Left out where it is not looked up.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::told"
+    )]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub last_message_id: Option<Option<MessageId>>,
     /// What the reader can do in it.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub my_permissions: Option<Permissions>,
 }
 
 /// Spaces that somebody put together in their sidebar.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -209,7 +213,7 @@ pub struct SpaceFolder {
 pub type SpaceLayout = Vec<Value>;
 
 /// Somebody asking to join a space.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -222,13 +226,13 @@ pub struct JoinRequest {
     pub decided_by: Option<UserId>,
     pub created_at: i64,
     pub decided_at: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub user: Option<User>,
 }
 
 /// What somebody wants to be told about a space or one of its channels.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct NotificationSetting {
@@ -243,11 +247,11 @@ pub struct NotificationSetting {
     /// Until when.
     pub muted_until: Option<i64>,
     /// Whether `@everyone` does not count as a mention. Only for a space.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub suppress_everyone: Option<bool>,
     /// Whether mentions of a role do not count. Only for a space.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub suppress_roles: Option<bool>,
     /// When it last changed.

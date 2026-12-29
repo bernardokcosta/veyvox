@@ -2,19 +2,17 @@
 //! Using one is in [`crate::accounts`].
 
 use base64::{Engine as _, prelude::BASE64_URL_SAFE_NO_PAD};
-use serde::{Deserialize, Serialize};
 use veyvox_domain::ids::{ItemId, UserId};
-use veyvox_protocol::{ErrorCode, Patch};
+use veyvox_protocol::{
+    ErrorCode,
+    admin::{ChangeInvite, InviteStatus, InviteSummary, NewInvite, Redemption, Reinstated},
+};
 use veyvox_store::{
     StoreError,
     rusqlite::{self, Connection, OptionalExtension as _, Row, params},
 };
 
-use crate::{
-    App, Failure, Refusal, Result,
-    accounts::invites::{Invite, InviteStatus},
-    clock,
-};
+use crate::{App, Failure, Refusal, Result, accounts::invites::Invite, clock};
 
 const NAME_MAX: usize = 64;
 const DELETED_NAME: &str = "Deleted User";
@@ -24,73 +22,6 @@ const TOKEN_BYTES: usize = 16;
 const SUMMARIES: &str = "SELECT {invite}, users.username, users.is_deleted, \
     (SELECT max(redeemed_at) FROM invite_redemptions WHERE invite_id = invite_links.id) \
     FROM invite_links LEFT JOIN users ON users.id = invite_links.created_by";
-
-/// An invite as admins see it.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct InviteSummary {
-    pub id: ItemId,
-    pub token: String,
-    pub name: String,
-    pub status: InviteStatus,
-    /// `None` for as many as there are.
-    pub max_uses: Option<i64>,
-    pub used_count: i64,
-    /// `None` for never.
-    pub expires_at: Option<i64>,
-    pub revoked_at: Option<i64>,
-    pub created_by: UserId,
-    pub created_by_username: Option<String>,
-    pub created_at: i64,
-    pub last_redeemed_at: Option<i64>,
-    /// What to send somebody.
-    pub url: String,
-}
-
-/// `POST /admin/invites`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct NewInvite {
-    pub name: String,
-    pub max_uses: Option<i64>,
-    pub expires_at: Option<i64>,
-}
-
-/// `PATCH /admin/invites/{id}`, and what goes with taking one back into use.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeInvite {
-    pub name: Option<String>,
-    pub max_uses: Patch<i64>,
-    pub expires_at: Patch<i64>,
-}
-
-/// An invite that can be used again.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Reinstated {
-    /// The invite.
-    pub invite: InviteSummary,
-    /// Whether it has another link now, because the old one was revoked.
-    pub token_rotated: bool,
-}
-
-/// Somebody who signed up with an invite.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Redemption {
-    pub id: ItemId,
-    pub user_id: Option<UserId>,
-    /// The name they signed up with.
-    pub registrant_username: String,
-    pub current_username: Option<String>,
-    pub is_deleted: bool,
-    pub redeemed_at: i64,
-}
 
 impl App {
     /// Makes an invite.

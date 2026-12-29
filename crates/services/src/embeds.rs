@@ -20,7 +20,7 @@ use self::{
     links::{Kind, Player},
     page::Page,
 };
-use crate::{App, Conversation, Failure, Result, clock, hub::Audience, images, outbound::Wish};
+use crate::{App, Conversation, Failure, Result, clock, hub::Audience, outbound::Wish};
 
 /// How long a page may take, from the question to its last byte.
 const PAGE_TIME: Duration = Duration::from_secs(5);
@@ -222,7 +222,7 @@ impl App {
         };
 
         let start = timeout(PICTURE_TIME, start).await.ok()??;
-        let look = images::look(Cursor::new(start)).ok()?;
+        let look = veyvox_images::look(Cursor::new(start)).ok()?;
         Some((look.width.into(), look.height.into()))
     }
 

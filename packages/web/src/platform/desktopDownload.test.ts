@@ -187,7 +187,7 @@ function names(downloads: { filename: string }[]): string[] {
 }
 
 describe('buildDesktopDownloads', () => {
-  it('names the eight builds electron-builder emits', () => {
+  it('names the ten packages of a release', () => {
     const links = buildDesktopDownloads(VERSION, platform('other', null));
     expect(links.primary).toBeNull();
     expect(names(links.others).slice().sort()).toEqual(
@@ -199,7 +199,9 @@ describe('buildDesktopDownloads', () => {
         'Veyvox-1.2.1-linux-x86_64.AppImage',
         'Veyvox-1.2.1-linux-arm64.AppImage',
         'Veyvox-1.2.1-linux-amd64.deb',
+        'Veyvox-1.2.1-linux-x86_64.rpm',
         'Veyvox-1.2.1-linux-arm64.deb',
+        'Veyvox-1.2.1-linux-aarch64.rpm',
       ].sort(),
     );
     for (const download of links.others) {
@@ -215,8 +217,10 @@ describe('buildDesktopDownloads', () => {
       'Veyvox-1.2.1-win-arm64.exe',
       'Veyvox-1.2.1-linux-x86_64.AppImage',
       'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-x86_64.rpm',
       'Veyvox-1.2.1-linux-arm64.AppImage',
       'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-aarch64.rpm',
       'Veyvox-1.2.1-mac-arm64.dmg',
       'Veyvox-1.2.1-mac-x64.dmg',
     ]);
@@ -235,8 +239,10 @@ describe('buildDesktopDownloads', () => {
       'Veyvox-1.2.1-win-arm64.exe',
       'Veyvox-1.2.1-linux-x86_64.AppImage',
       'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-x86_64.rpm',
       'Veyvox-1.2.1-linux-arm64.AppImage',
       'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-aarch64.rpm',
       'Veyvox-1.2.1-mac-x64.dmg',
       'Veyvox-1.2.1-mac-arm64.dmg',
     ]);
@@ -249,8 +255,10 @@ describe('buildDesktopDownloads', () => {
       'Veyvox-1.2.1-win-x64.exe',
       'Veyvox-1.2.1-linux-arm64.AppImage',
       'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-aarch64.rpm',
       'Veyvox-1.2.1-linux-x86_64.AppImage',
       'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-x86_64.rpm',
       'Veyvox-1.2.1-mac-arm64.dmg',
       'Veyvox-1.2.1-mac-x64.dmg',
     ]);
@@ -267,8 +275,10 @@ describe('buildDesktopDownloads', () => {
       'Veyvox-1.2.1-win-x64.exe',
       'Veyvox-1.2.1-linux-arm64.AppImage',
       'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-aarch64.rpm',
       'Veyvox-1.2.1-linux-x86_64.AppImage',
       'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-x86_64.rpm',
     ]);
   });
 
@@ -281,8 +291,10 @@ describe('buildDesktopDownloads', () => {
       'Veyvox-1.2.1-win-arm64.exe',
       'Veyvox-1.2.1-linux-x86_64.AppImage',
       'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-x86_64.rpm',
       'Veyvox-1.2.1-linux-arm64.AppImage',
       'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-aarch64.rpm',
     ]);
   });
 
@@ -297,8 +309,10 @@ describe('buildDesktopDownloads', () => {
     });
     expect(names(links.others)).toEqual([
       'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-x86_64.rpm',
       'Veyvox-1.2.1-linux-arm64.AppImage',
       'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-aarch64.rpm',
       'Veyvox-1.2.1-win-x64.exe',
       'Veyvox-1.2.1-win-arm64.exe',
       'Veyvox-1.2.1-mac-x64.dmg',
@@ -311,8 +325,10 @@ describe('buildDesktopDownloads', () => {
     expect(links.primary?.filename).toBe('Veyvox-1.2.1-linux-arm64.AppImage');
     expect(names(links.others)).toEqual([
       'Veyvox-1.2.1-linux-arm64.deb',
+      'Veyvox-1.2.1-linux-aarch64.rpm',
       'Veyvox-1.2.1-linux-x86_64.AppImage',
       'Veyvox-1.2.1-linux-amd64.deb',
+      'Veyvox-1.2.1-linux-x86_64.rpm',
       'Veyvox-1.2.1-win-arm64.exe',
       'Veyvox-1.2.1-win-x64.exe',
       'Veyvox-1.2.1-mac-arm64.dmg',
@@ -323,7 +339,7 @@ describe('buildDesktopDownloads', () => {
   it('points every link at the releases page for a version that is not major.minor.patch', () => {
     const links = buildDesktopDownloads('0.0.0-dev', platform('linux', 'x64'));
     expect(links.primary?.url).toBe(RELEASES_URL);
-    expect(links.others).toHaveLength(7);
+    expect(links.others).toHaveLength(9);
     for (const download of links.others) {
       expect(download.url).toBe(RELEASES_URL);
     }
@@ -332,7 +348,7 @@ describe('buildDesktopDownloads', () => {
 
   it('points every link at the releases page for an empty version', () => {
     const links = buildDesktopDownloads('', platform('other', null));
-    expect(links.others).toHaveLength(8);
+    expect(links.others).toHaveLength(10);
     for (const download of links.others) {
       expect(download.url).toBe(RELEASES_URL);
     }

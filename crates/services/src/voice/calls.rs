@@ -5,16 +5,15 @@ use std::{collections::HashSet, sync::Weak, time::Duration};
 
 use tokio::{sync::mpsc, time::sleep};
 use veyvox_domain::ids::{ConversationId, MessageId, UserId};
-use veyvox_protocol::{ErrorCode, MessageKind, ServerEvent, media::ToMedia};
+use veyvox_protocol::{
+    CallStatus, ErrorCode, MessageKind, ServerEvent, SystemEvent, VoiceAction, media::ToMedia,
+};
 use veyvox_store::Write;
 
-use super::{
-    LEFT,
-    rooms::{Call, Kind, Room, Rooms},
-};
+use super::rooms::{Call, Kind, Room, Rooms};
 use crate::{
     App, Failure, Parts, Result, clock,
-    dms::system::{CallStatus, SystemEvent},
+    dms::system,
     facts::Dm,
     hub::{Audience, Session},
     messages::view::{MessageRow, MessageViews},
@@ -353,7 +352,7 @@ impl App {
                 &ServerEvent::VoiceStateUpdate {
                     channel_id: id,
                     user_id: seat.user_id,
-                    action: LEFT,
+                    action: VoiceAction::Leave,
                     channel_elapsed_seconds: None,
                 },
             );
@@ -401,7 +400,7 @@ impl App {
         self.store
             .write(move |write| {
                 let Record { dm_id, id, caller, status, started_at, content } = record;
-                let content = content.content()?;
+                let content = system::content(&content)?;
 
                 if status == CallStatus::Ringing {
                     let Some(dm) = Dm::load(write, dm_id)? else {

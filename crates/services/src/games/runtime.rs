@@ -17,12 +17,12 @@ use serde::Deserialize;
 use serde_json::json;
 use tokio::{fs, sync::Mutex as AsyncMutex, task};
 use veyvox_plugins::{CallError, Instance, Limits, Program, Sandbox};
-use veyvox_protocol::{ErrorCode, ServerEvent};
+use veyvox_protocol::{ErrorCode, ServerEvent, games::Permission};
 
 use super::{
     Games, archive,
     host::GameHost,
-    manifest::{Permission, ServerPart, parts_of},
+    manifest::{ServerPart, parts_of},
     rooms::RoomId,
 };
 use crate::{App, Failure, Result, clock, hub::Audience};

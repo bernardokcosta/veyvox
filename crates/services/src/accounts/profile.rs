@@ -98,10 +98,7 @@ impl ProfileRow {
     /// The name it shows: its display name, or the one it signs in with.
     #[must_use]
     pub fn shown_name(&self) -> &str {
-        self.user
-            .display_name
-            .as_deref()
-            .unwrap_or(&self.user.username)
+        self.user.shown_name()
     }
 
     /// As others see it.

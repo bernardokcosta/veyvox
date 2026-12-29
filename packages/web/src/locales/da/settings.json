@@ -469,7 +469,7 @@
     "covers": {
       "windows": "x64 eller arm64",
       "mac": "Kører på Apple Silicon og Intel Mac",
-      "linux": "AppImage- eller deb-pakke, x64 eller arm64"
+      "linux": "AppImage- eller deb/rpm-pakke, x64 eller arm64"
     },
     "download": {
       "windows": "Download til Windows",
@@ -488,7 +488,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Din browser sagde ikke, hvilken processor denne pc har, så x64 er forvalgt.",

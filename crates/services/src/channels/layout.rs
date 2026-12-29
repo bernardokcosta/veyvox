@@ -2,12 +2,14 @@
 
 use std::collections::HashSet;
 
-use serde::Deserialize;
 use veyvox_domain::{
     ids::{CategoryId, ConversationId, SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{Category, ErrorCode, ServerEvent};
+use veyvox_protocol::{
+    Category, ErrorCode, ServerEvent,
+    channels::{CategoryPlace, ChannelPlace, NewLayout},
+};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, types::FromSql},
@@ -19,32 +21,6 @@ use crate::{
     hub::Audience,
     spaces::view::{load_categories, load_channels},
 };
-
-/// `PATCH /spaces/{id}/channel-layout`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct NewLayout {
-    pub channels: Option<Vec<ChannelPlace>>,
-    pub categories: Option<Vec<CategoryPlace>>,
-}
-
-/// Where a channel goes.
-#[derive(Debug, Clone, Copy, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChannelPlace {
-    pub id: ConversationId,
-    pub position: i64,
-    pub category_id: Option<CategoryId>,
-}
-
-/// Where a category goes.
-#[derive(Debug, Clone, Copy, Deserialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct CategoryPlace {
-    pub id: CategoryId,
-    pub position: i64,
-}
 
 impl App {
     /// Puts channels and categories in another order, all at once or not at all.

@@ -469,7 +469,7 @@
     "covers": {
       "windows": "x64 atau arm64",
       "mac": "Berjalan di Apple Silicon dan Intel Mac",
-      "linux": "Paket AppImage atau deb, x64 atau arm64"
+      "linux": "Paket AppImage atau deb/rpm, x64 atau arm64"
     },
     "download": {
       "windows": "Unduh untuk Windows",
@@ -488,7 +488,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Peramban Anda tidak menyebut prosesor PC ini, jadi x64 dipilih awal.",

@@ -6,14 +6,14 @@ use axum::{
     http::StatusCode,
     routing::{get, patch, post},
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use veyvox_domain::ids::{ItemId, SpaceId};
-use veyvox_protocol::{FullSpace, JoinRequest, Space};
-use veyvox_services::spaces::{
-    create::CreateSpace,
-    invites::{InvitePreview, JoinSpace},
-    join_requests::{AskToJoin, Decide, JoinRequests},
-    settings::{ChangeSpace, TransferSpace},
+use veyvox_protocol::{
+    FullSpace, JoinRequest, Space,
+    spaces::{
+        AskToJoin, ChangeSpace, CreateSpace, Decide, Invite, InvitePreview, JoinRequests,
+        JoinSpace, TransferSpace,
+    },
 };
 
 use super::{Body, Caller, Done, Failed, Id, Visitor, answer::Ids};
@@ -86,12 +86,6 @@ async fn transfer(
     Ok(Json(
         server.app.transfer_space(caller.id(), id, request).await?,
     ))
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Invite {
-    invite_code: String,
 }
 
 async fn invite(

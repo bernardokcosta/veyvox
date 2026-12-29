@@ -1,0 +1,49 @@
+[package]
+name = "veyvox-call-host"
+description = "Carries the calls of this computer or phone"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "veyvox_call_host"
+
+[[bin]]
+name = "veyvox-call"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+hound.workspace = true
+image.workspace = true
+lewton.workspace = true
+parking_lot.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+tokio = { workspace = true, features = ["io-std"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+veyvox-audio.workspace = true
+veyvox-call.workspace = true
+veyvox-client.workspace = true
+veyvox-domain.workspace = true
+veyvox-link.workspace = true
+veyvox-protocol.workspace = true
+veyvox-rtc.workspace = true
+veyvox-video.workspace = true
+veyvox-voice.workspace = true
+
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+futures-util.workspace = true
+rstest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -2,41 +2,20 @@
 
 use std::collections::{HashMap, hash_map::Entry};
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::{
     ids::{SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ErrorCode, ServerEvent, User};
+use veyvox_protocol::{
+    ErrorCode, ServerEvent, User,
+    spaces::{Ban, BanMember},
+};
 use veyvox_store::rusqlite::{Connection, params};
 
 use super::names::shortened;
 use crate::{App, Failure, Result, accounts::ProfileRow, clock, hub::Audience, presence::Presence};
 
 const REASON_MAX: usize = 500;
-
-/// `POST /spaces/:id/bans`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct BanMember {
-    pub user_id: Option<String>,
-    pub reason: Option<String>,
-}
-
-/// Somebody who may not come in.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Ban {
-    pub space_id: SpaceId,
-    pub user_id: UserId,
-    pub reason: Option<String>,
-    pub banned_by: Option<UserId>,
-    pub created_at: i64,
-    pub user: Option<User>,
-    pub moderator: Option<User>,
-}
 
 impl App {
     /// Who is banned from a space, longest first.

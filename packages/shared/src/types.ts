@@ -985,6 +985,8 @@ export interface CameraStreamingLimits {
 export interface InstanceInfoResponse {
   name: string;
   version: string;
+  // Grows when a client has to do something differently; missing on older servers.
+  protocol?: number;
   registrationOpen: boolean;
   spaceCreationOpen: boolean;
   // AGPL-3.0 § 13 network-use source offer: URL to the Corresponding Source of

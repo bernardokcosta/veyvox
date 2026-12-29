@@ -469,7 +469,7 @@
     "covers": {
       "windows": "x64 eller arm64",
       "mac": "Körs på Apple Silicon och Intel Mac",
-      "linux": "AppImage- eller deb-paket, x64 eller arm64"
+      "linux": "AppImage- eller deb/rpm-paket, x64 eller arm64"
     },
     "download": {
       "windows": "Ladda ner för Windows",
@@ -488,7 +488,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Din webbläsare sa inte vilken processor denna dator har, så x64 är förvalt.",

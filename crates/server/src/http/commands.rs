@@ -8,7 +8,8 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use veyvox_services::bots::commands::{Answered, InChat, Invocation, Invoked, Response};
+use veyvox_protocol::commands::Invoked;
+use veyvox_services::bots::commands::{Answered, InChat, Invocation, Response};
 
 use super::{Body, Caller, Failed};
 use crate::Server;

@@ -471,7 +471,7 @@
     "covers": {
       "windows": "x64 či arm64",
       "mac": "Běží na Apple Silicon i Intel Mac",
-      "linux": "AppImage či balíček deb, x64 či arm64"
+      "linux": "AppImage či balíček deb/rpm, x64 či arm64"
     },
     "download": {
       "windows": "Stáhnout pro Windows",
@@ -490,7 +490,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Prohlížeč neřekl, jaký procesor má tento počítač, takže je předvybráno x64.",

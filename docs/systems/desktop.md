@@ -133,8 +133,8 @@ cookie, IndexedDB, local storage and the language survive, a profile in use is
 refused on Windows, and another frame gets no IPC. It registers nothing with the
 system and has no network.
 
-`scripts/verify-installed-update.mjs` installs a published release and updates it
-to the candidate. It refuses to run anywhere but on GitHub-hosted disposable
+`scripts/verify-installed-update.mjs` was the proof for this app, and is now the one for the
+app that takes its place. It installed a published release and updated it to the candidate. It refuses to run anywhere but on GitHub-hosted disposable
 runners with an explicit opt-in. It checks the installer digests, the installed
 names before and after, shortcuts, links, the login entry, the profile, and that
 nothing of the old installation is left; on Linux also the AppImage. The baseline
@@ -811,13 +811,11 @@ Updater initialization, checks, prompts, install actions, recovery controls,
 and update settings all consume that capability. This repository does not build
 a Flatpak.
 
-`.github/workflows/release.yml` uses four **build-only** runners (mac arm64+x64,
-win x64+arm64, Linux x64 and Linux arm64), with `--publish never` and no release
-writer token. It assembles/validates one complete candidate, then exercises six
-native installed-replacement acceptance legs against the retained prior release.
-Only a `v*` tag push can reach `Validate and publish one release`, after all build,
-validation, native-capture, installed and Android APK jobs pass. PR/manual runs are build-
-and-validation only, not permission to publish.
+**No release has this app anymore.** `.github/workflows/release.yml` publishes the app in Rust
+under the same names, and installed Electron apps move over to it by their own updater: see
+[clients.md](clients.md#packages) for the packages and
+[deployment.md](deployment.md#desktop) for the workflow. What follows is how the releases up
+to `1.19.0-beta-2` were made, and what their updater reads.
 
 The single publisher validates the exact tag/commit, inventory, feed digests and
 versioned `.github/release-notes/` file, and waits for successful main-branch CI

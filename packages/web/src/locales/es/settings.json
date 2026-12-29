@@ -470,7 +470,7 @@
     "covers": {
       "windows": "x64 o arm64",
       "mac": "Funciona en Mac con Apple Silicon e Intel",
-      "linux": "AppImage o paquete deb, x64 o arm64"
+      "linux": "AppImage o paquete deb/rpm, x64 o arm64"
     },
     "download": {
       "windows": "Descargar para Windows",
@@ -489,7 +489,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Tu navegador no ha indicado qué procesador tiene este PC, así que se ha preseleccionado x64.",

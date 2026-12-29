@@ -1,14 +1,16 @@
 //! What a channel or a category changes about the permissions of a role or a member.
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::{
-    ids::{CategoryId, ConversationId, RoleId, UserId},
+    ids::{CategoryId, ConversationId, UserId},
     permissions::{
         HeldBitsRefusal, OverrideRow, OverrideRule, OverrideTarget, Permissions, ScopeOverrides,
         check_override_change, override_set_version, override_version,
     },
 };
-use veyvox_protocol::{ChannelKind, ErrorCode};
+use veyvox_protocol::{
+    ChannelKind, ErrorCode,
+    channels::{Override, SetOverride},
+};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, OptionalExtension, params},
@@ -35,49 +37,6 @@ impl From<CategoryId> for OverrideScope {
     fn from(id: CategoryId) -> Self {
         Self::Category(id)
     }
-}
-
-/// An override as somebody who manages roles sees it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Override {
-    /// The channel it is of.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub channel_id: Option<ConversationId>,
-    /// Or the category.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub category_id: Option<CategoryId>,
-    /// Whom it is for.
-    #[serde(flatten)]
-    pub target: Target,
-    /// What it grants.
-    pub allow: Permissions,
-    /// What it takes away.
-    pub deny: Permissions,
-    /// To be sent with a change, so that nobody overwrites what they did not see.
-    pub version: String,
-}
-
-/// Whom an override is for, as JSON has it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(tag = "targetType", content = "targetId", rename_all = "lowercase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub enum Target {
-    Role(RoleId),
-    Member(UserId),
-}
-
-/// `PUT /channels/{id}/overrides`, and the same of a category.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct SetOverride {
-    pub target_type: String,
-    pub target_id: String,
-    pub allow: Option<String>,
-    pub deny: Option<String>,
-    /// What the editor loaded. Without it, whatever is there is replaced.
-    pub version: Option<String>,
 }
 
 /// Whether an override is about to be there or to be gone.
@@ -340,15 +299,6 @@ impl App {
                 }
                 Ok(())
             }
-        }
-    }
-}
-
-impl From<OverrideTarget> for Target {
-    fn from(target: OverrideTarget) -> Self {
-        match target {
-            OverrideTarget::Role(id) => Self::Role(id),
-            OverrideTarget::Member(id) => Self::Member(id),
         }
     }
 }

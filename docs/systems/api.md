@@ -329,7 +329,7 @@ sticker store. Everything below `/admin` is for admins (`forbidden`).
 | Path | Methods | What |
 |---|---|---|
 | `/health` | GET | **public.** `{status: "ok", timestamp}` once the server answers |
-| `/instance/info` | GET | **public.** Name, version, source code, what is open |
+| `/instance/info` | GET | **public.** Name, version, protocol, source code, what is open |
 | `/settings/instance` | GET PATCH | admins |
 | `/settings/streaming` | GET PATCH | limits for pictures; changing is for admins |
 | `/diagnostics` | POST | **public.** What went wrong in a client |

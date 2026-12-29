@@ -470,7 +470,7 @@
     "covers": {
       "windows": "x64 or arm64",
       "mac": "Runs on Apple Silicon and Intel Macs",
-      "linux": "AppImage or deb package, x64 or arm64"
+      "linux": "AppImage or deb/rpm package, x64 or arm64"
     },
     "download": {
       "windows": "Download for Windows",
@@ -489,7 +489,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Your browser did not say which processor this PC has, so x64 is preselected.",

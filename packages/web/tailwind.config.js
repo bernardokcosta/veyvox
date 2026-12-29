@@ -3,7 +3,10 @@ import plugin from 'tailwindcss/plugin.js';
 /**
  * Android 10's first System WebView (Chromium 74) has neither flex `gap` nor
  * `aspect-ratio`. `platform/legacyEngine.ts` sets `data-flex-gap="off"` there;
- * nothing below matches on a current engine.
+ * the rules for it match nothing on a current engine.
+ *
+ * Tailwind writes nothing for `gap-[10px]` when two plugins answer to it, so its
+ * own `gap` is off and this one writes both.
  */
 const legacyEngine = plugin(({ matchUtilities, theme }) => {
   const off = 'html[data-flex-gap="off"]';
@@ -20,9 +23,9 @@ const legacyEngine = plugin(({ matchUtilities, theme }) => {
     [`${off} &.flex-wrap > *${flowing}`]: { marginBottom: value },
   });
   matchUtilities({
-    gap: (value) => ({ ...row(value), ...column(value) }),
-    'gap-x': row,
-    'gap-y': column,
+    gap: (value) => ({ gap: value, ...row(value), ...column(value) }),
+    'gap-x': (value) => ({ columnGap: value, ...row(value) }),
+    'gap-y': (value) => ({ rowGap: value, ...column(value) }),
   }, { values: theme('gap') });
   matchUtilities({
     aspect: (value) => {
@@ -42,6 +45,7 @@ export default {
   // A tap leaves `hover:` styles stuck on the element until the next tap, so
   // they apply only where a pointer can hover.
   future: { hoverOnlyWhenSupported: true },
+  corePlugins: { gap: false },
   content: [
     './index.html',
     './src/**/*.{js,ts,jsx,tsx}',

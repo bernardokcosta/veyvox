@@ -13,12 +13,9 @@ mod review;
 mod store;
 mod token;
 
-pub use self::{
-    collection::{Favorite, Sticker},
-    library::{AlbumView, Library, NewAlbum, SpaceAlbum},
-    packs::{PackId, PackItem, PackItemId, PackStatus, Scope},
-    pictures::StickerUpload,
-    review::PackFilter,
-    store::{NewPack, PackChange, PackDraft, PackSearch, StorePack},
-};
 pub(crate) use token::asset_in;
+pub use veyvox_domain::stickers::{PackId, PackItemId, PackStatus, Scope};
+pub use veyvox_protocol::stickers::{
+    AlbumView, Favorite, Library, NewAlbum, NewPack, PackChange, PackDraft, PackFilter, PackItem,
+    PackSearch, SpaceAlbum, Sticker, StickerUpload, StorePack,
+};

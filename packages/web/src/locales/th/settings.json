@@ -468,7 +468,7 @@
     "covers": {
       "windows": "x64 หรือ arm64",
       "mac": "รันบน Apple Silicon และ Intel Mac",
-      "linux": "แพ็กเกจ AppImage หรือ deb, x64 หรือ arm64"
+      "linux": "แพ็กเกจ AppImage หรือ deb/rpm, x64 หรือ arm64"
     },
     "download": {
       "windows": "ดาวน์โหลดสำหรับ Windows",
@@ -487,7 +487,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "เบราว์เซอร์ไม่บอกว่า PC นี้ใช้โปรเซสเซอร์อะไร จึงเลือก x64 ล่วงหน้า",

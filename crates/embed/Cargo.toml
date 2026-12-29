@@ -1,0 +1,81 @@
+[package]
+name = "veyvox-embed"
+description = "The program that shows games and players of other sites"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# On Windows the program is `bootstrap.exe` of CEF, which loads this: only so do the
+# processes for pages run in a sandbox.
+name = "veyvox_embed_engine"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "veyvox-embed"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+cef.workspace = true
+parking_lot.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["io-std"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+veyvox-audio.workspace = true
+veyvox-client.workspace = true
+veyvox-game-link.workspace = true
+veyvox-link.workspace = true
+veyvox-pages.workspace = true
+veyvox-video.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+rustix = { workspace = true, features = ["stdio"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libloading.workspace = true
+objc2.workspace = true
+objc2-app-kit = { workspace = true, features = [
+    "NSApplication",
+    "NSEvent",
+    "NSResponder",
+    "NSRunningApplication",
+] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_System_Threading"] }
+
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+rstest.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["process"] }
+
+[lints.rust]
+future_incompatible = { level = "warn", priority = -1 }
+missing_docs = "warn"
+nonstandard_style = { level = "deny", priority = -1 }
+# CEF is a C interface, and says with pointers what it painted.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+expect_used = "deny"
+needless_collect = "deny"
+panic = "deny"
+redundant_clone = "deny"
+todo = "deny"
+# The macros of `cef` do it, in every handler.
+transmute_ptr_to_ptr = "allow"
+unimplemented = "deny"
+unwrap_used = "deny"

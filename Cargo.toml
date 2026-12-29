@@ -2,11 +2,17 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+# Changed copies of other people's crates, see vendor/README.md.
+exclude = ["vendor"]
 # Without `veyvox-media`: its C++ core takes minutes to build and needs a C++ compiler
 # and Python. `cargo build -p veyvox-media` builds it. And without `veyvox-game-js`,
 # which runs in the sandbox for games:
 # `cargo build -p veyvox-game-js --profile game-engine --target wasm32-wasip1` builds it.
-default-members = ["crates/domain", "crates/link", "crates/play", "crates/plugins", "crates/protocol", "crates/server", "crates/services", "crates/store"]
+# Nor `veyvox-desktop`, which only a computer with a screen needs, and `veyvox-rtc` with
+# `veyvox-call-host`, which need a C++ compiler and download WebRTC. `veyvox-embed` downloads
+# Chromium, see docs/systems/clients.md. `veyvox-package` is
+# only for who makes a release.
+default-members = ["crates/activity", "crates/audio", "crates/call", "crates/client", "crates/domain", "crates/game-link", "crates/images", "crates/link", "crates/locale", "crates/old-app", "crates/pages", "crates/platform", "crates/play", "crates/plugins", "crates/protocol", "crates/server", "crates/services", "crates/store", "crates/ui", "crates/update", "crates/video", "crates/voice"]
 
 [workspace.package]
 # scripts/bump-version.mjs writes it together with the one in package.json.
@@ -18,13 +24,32 @@ publish = false
 
 [workspace.dependencies]
 aes-gcm = "0.11"
+android-activity = { version = "0.6", default-features = false, features = ["native-activity"] }
 anyhow = "1"
+anyrender = "=0.15.1"
+anyrender_skia = "=0.13.1"
+arboard = { version = "3.7", features = ["wayland-data-control"] }
 axum = { version = "0.8", features = ["ws"] }
 base64 = "0.23"
 bcrypt = "0.19"
 bitflags = "2"
+blitz-dom = "=0.3.0-beta.6"
+blitz-html = "=0.3.0-beta.6"
+blitz-paint = "=0.3.0-beta.6"
+blitz-shell = { version = "=0.3.0-beta.6", default-features = false, features = ["data-uri"] }
+blitz-traits = "=0.3.0-beta.6"
+block2 = "0.6"
 boa_engine = { version = "0.22", default-features = false }
+brotli = "9"
 bytes = "1"
+cef = { version = "=158.1.1", default-features = false, features = ["sandbox"] }
+comrak = { version = "1.5", default-features = false }
+cxx = "1"
+dioxus = { version = "=0.8.0-alpha.4", default-features = false, features = ["hooks", "html", "macro", "signals"] }
+dioxus-native = { version = "=0.8.0-alpha.4", default-features = false, features = ["accessibility", "html", "prelude", "skia", "svg", "system-fonts", "woff"] }
+dioxus-web = { version = "=0.8.0-alpha.4", default-features = false, features = ["mounted"] }
+directories = "6"
+dispatch2 = { version = "0.3", default-features = false }
 dotenvy = "0.15"
 flate2 = "1"
 fs4 = "1.1.1"
@@ -32,23 +57,62 @@ futures-util = { version = "0.3", default-features = false, features = ["sink", 
 hkdf = "0.13"
 getrandom = "0.4"
 hmac = "0.13"
+hound = "3.5"
 html5gum = "0.9"
 httpdate = "1"
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "tiff", "webp"] }
 image-webp = "0.2.5"
+jiff = "0.2"
+jni = "0.22.5"
+keyboard-types = { version = "0.8", default-features = false }
+keyring = { version = "3.6", features = ["apple-native", "async-secret-service", "crypto-rust", "tokio", "windows-native"] }
+lewton = "0.10"
+libc = "0.2"
+libloading = "0.8"
+libwebrtc = "=0.5.2"
+lzma-rust2 = { version = "0.27", default-features = false, features = ["std", "optimization", "xz"] }
 mediasoup = "1.0"
+nnnoiseless = { version = "0.5.2", default-features = false }
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false }
+objc2-av-foundation = { version = "0.3", default-features = false }
+objc2-core-audio = { version = "0.3", default-features = false }
+objc2-core-audio-types = { version = "0.3", default-features = false }
+objc2-core-foundation = { version = "0.3", default-features = false }
+objc2-core-graphics = { version = "0.3", default-features = false }
+objc2-core-media = { version = "0.3", default-features = false }
+objc2-core-video = { version = "0.3", default-features = false }
+objc2-foundation = { version = "0.3", default-features = false }
+objc2-screen-capture-kit = { version = "0.3", default-features = false }
+objc2-service-management = { version = "0.3", default-features = false, features = ["SMAppService", "objc2", "objc2-foundation"] }
+objc2-user-notifications = { version = "0.3", default-features = false, features = ["UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationSettings", "UNNotificationSound", "UNNotificationTrigger", "UNUserNotificationCenter", "block2"] }
 p256 = { version = "0.14", default-features = false, features = ["ecdh", "ecdsa", "std"] }
 parking_lot = "0.13"
+peniko = "0.6"
+ndk = { version = "0.9", default-features = false, features = ["rwh_06"] }
+ndk-sys = "0.6"
+percent-encoding = "2.3"
+pulseaudio = "0.3.2"
+# The one of `wtransport`.
+quinn = { version = "0.11", default-features = false }
 rand = "0.10"
+raw-window-handle = "0.6"
 reqwest = { version = "0.13", default-features = false, features = ["brotli", "deflate", "gzip", "rustls-no-provider", "stream"] }
 ring = "0.17"
+rfd = "0.18"
 rstest = { version = "0.29", default-features = false }
 rusqlite = { version = "0.44", features = ["backup", "bundled", "functions"] }
+rustix = "1.1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
+snap = "1.1"
 subtle = "2"
+symphonia = { version = "0.6.1", features = ["aac", "alac", "aiff", "caf", "isomp4", "mpa"] }
+symphonia-opus = "0.1.3"
+sys-locale = "0.3"
+tar = { version = "0.4", default-features = false }
 tempfile = "3"
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
@@ -57,17 +121,63 @@ tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["compression-br", "compression-gzip", "cors", "fs", "set-header"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tray-icon = { version = "0.27", default-features = false }
 ts-rs = { version = "12.0.1", default-features = false, features = ["serde-compat"] }
 url = "2"
+veyvox-activity = { path = "crates/activity" }
+veyvox-audio = { path = "crates/audio" }
+veyvox-client = { path = "crates/client" }
 veyvox-domain = { path = "crates/domain" }
+veyvox-game-link = { path = "crates/game-link" }
+veyvox-images = { path = "crates/images" }
+veyvox-call = { path = "crates/call" }
+veyvox-call-host = { path = "crates/call-host" }
+veyvox-java = { path = "crates/java" }
 veyvox-link = { path = "crates/link" }
+veyvox-locale = { path = "crates/locale" }
+veyvox-native = { path = "crates/native" }
+veyvox-pages = { path = "crates/pages" }
+veyvox-old-app = { path = "crates/old-app" }
+veyvox-platform = { path = "crates/platform" }
 veyvox-plugins = { path = "crates/plugins" }
 veyvox-protocol = { path = "crates/protocol" }
 veyvox-services = { path = "crates/services" }
 veyvox-store = { path = "crates/store" }
+veyvox-ui = { path = "crates/ui" }
+veyvox-rtc = { path = "crates/rtc" }
+veyvox-update = { path = "crates/update" }
+veyvox-video = { path = "crates/video" }
+veyvox-voice = { path = "crates/voice" }
+webbrowser = "1"
+webrtc-sys = "=0.4.2"
+windows = "0.62"
+windows-core = "0.62"
+windows-registry = "0.6"
+winit-core = "=0.31.0-beta.4"
+winresource = "0.1"
 wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring", "self-signed"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-cli-support = "0.2"
+wasm-bindgen-futures = "0.4"
 wasmtime = { version = "52", default-features = false, features = ["anyhow", "cranelift", "incremental-cache", "parallel-compilation", "runtime", "std"] }
+wasmtimer = "0.4"
 wat = "1"
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client"] }
+web-sys = "0.3"
+x11rb = "0.14"
+yuv = { version = "0.8", default-features = false, features = ["avx", "sse", "rdm"] }
+zbus = { version = "4.4", default-features = false, features = ["tokio"] }
+zune-jpeg = "0.5"
+
+# With fixes that are not in a release yet, see vendor/README.md.
+[patch.crates-io]
+anyrender_skia = { path = "vendor/anyrender_skia" }
+blitz-dom = { path = "vendor/blitz-dom" }
+blitz-paint = { path = "vendor/blitz-paint" }
+blitz-shell = { path = "vendor/blitz-shell" }
+libwebrtc = { path = "vendor/libwebrtc" }
+webrtc-sys = { path = "vendor/webrtc-sys" }
 
 # Bcrypt and SQLite are unbearably slow without optimization, also in tests.
 [profile.dev.package."*"]
@@ -77,7 +187,8 @@ debug = false
 [profile.dev]
 debug = "line-tables-only"
 
-# The engine for games written in JavaScript, see `veyvox-game-js`.
+# The engine for games written in JavaScript, see `veyvox-game-js`, and what works on sound in
+# a browser, see `veyvox-worklet`.
 [profile.game-engine]
 inherits = "release"
 opt-level = 3
@@ -85,6 +196,20 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+# The page for browsers, see `veyvox-page`. What is small is there sooner.
+[profile.page]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "none"
+
+[profile.page-fast]
+inherits = "dev"
+debug = false
+strip = "debuginfo"
 
 # Full LTO with one unit was measured too: the server gets 7 % smaller than with strip
 # alone and takes more than twice as long to build. A panic still says its file and line.

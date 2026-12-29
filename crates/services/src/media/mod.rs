@@ -13,9 +13,9 @@ use image::ImageFormat;
 use tokio::sync::Semaphore;
 
 use self::programs::Programs;
-use crate::{Failure, Result, images};
+use crate::{Failure, Result};
 
-/// Pictures unpacked at the same time. Each can take [`images`]'s most memory.
+/// Pictures unpacked at the same time. Each can take `veyvox-images`'s most memory.
 const PICTURES_AT_ONCE: usize = 2;
 /// Videos looked at at the same time.
 const VIDEOS_AT_ONCE: usize = 2;
@@ -210,7 +210,9 @@ impl Media {
         };
 
         let to = small.to_owned();
-        let written = self.work(move || images::write_poster(&frame, &to)).await?;
+        let written = self
+            .work(move || veyvox_images::write_poster(&frame, &to))
+            .await?;
         match written {
             Ok(size) => {
                 preview.size = Some(size);
@@ -225,8 +227,8 @@ impl Media {
 /// How large a picture is and, written to `to`, a smaller one. `None` if it is not
 /// one we can read.
 fn show(from: &Path, to: &Path) -> Option<Preview> {
-    let look = images::look(io::BufReader::new(fs::File::open(from).ok()?)).ok()?;
-    let small = images::write_thumbnail(from, to);
+    let look = veyvox_images::look(io::BufReader::new(fs::File::open(from).ok()?)).ok()?;
+    let small = veyvox_images::write_thumbnail(from, to);
 
     Some(Preview {
         size: Some((look.width, look.height)),
@@ -250,7 +252,7 @@ fn try_to_clean(path: &Path) -> io::Result<()> {
     if fs::metadata(path)?.len() > MAX_PHOTO {
         return Ok(());
     }
-    let Ok(look) = images::look(io::BufReader::new(fs::File::open(path)?)) else {
+    let Ok(look) = veyvox_images::look(io::BufReader::new(fs::File::open(path)?)) else {
         return Ok(());
     };
     if look.format != ImageFormat::Jpeg {

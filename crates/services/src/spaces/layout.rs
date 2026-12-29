@@ -2,10 +2,12 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use serde::{Deserialize, Serialize};
 use serde_json::json;
-use veyvox_domain::ids::{ItemId, SpaceId, UserId};
-use veyvox_protocol::{ErrorCode, ServerEvent, SpaceFolder, SpaceLayout};
+use veyvox_domain::ids::{ItemId, UserId};
+use veyvox_protocol::{
+    ErrorCode, ServerEvent, SpaceLayout,
+    spaces::{ChangeLayout, Layout, LayoutItem, NEW_FOLDER},
+};
 use veyvox_store::{Write, rusqlite::params};
 
 use crate::{
@@ -14,54 +16,10 @@ use crate::{
     ready::{load_folders, load_layout},
 };
 
-/// What a client calls a folder that has no id yet starts with this.
-const NEW_FOLDER: &str = "new:";
 /// The longest name of a folder, in UTF-16 units.
 const NAME_MAX: usize = 100;
 /// The longest color, in UTF-16 units.
 const COLOR_MAX: usize = 32;
-
-/// `PUT /users/@me/space-layout`.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeLayout {
-    pub items: Vec<LayoutItem>,
-    pub folders: BTreeMap<String, FolderContent>,
-    pub updated_at: Option<i64>,
-}
-
-/// A place in the sidebar.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(tag = "t", content = "id")]
-pub enum LayoutItem {
-    /// A space.
-    #[serde(rename = "s")]
-    Space(SpaceId),
-    /// A folder, by its id or by what the client calls a new one.
-    #[serde(rename = "f")]
-    Folder(String),
-}
-
-/// A folder and the spaces in it.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct FolderContent {
-    pub name: Option<String>,
-    pub color: Option<String>,
-    pub space_ids: Vec<SpaceId>,
-}
-
-/// The arrangement as it is now.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Layout {
-    pub items: SpaceLayout,
-    pub folders: Vec<SpaceFolder>,
-    pub updated_at: i64,
-}
 
 impl App {
     /// Arranges somebody's spaces. An arrangement older than the one there is loses,

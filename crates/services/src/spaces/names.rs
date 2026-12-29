@@ -1,8 +1,9 @@
 //! Texts people give to a space, its roles and its members.
 
+use veyvox_domain::accounts::AVATAR_COLORS;
 use veyvox_protocol::{ErrorCode, Patch};
 
-use crate::{Failure, Refusal, Result, accounts::AVATAR_COLORS};
+use crate::{Failure, Refusal, Result};
 
 const SPACE_NAME_MAX: usize = 100;
 const DESCRIPTION_MAX: usize = 200;

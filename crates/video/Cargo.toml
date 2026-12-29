@@ -1,0 +1,173 @@
+[package]
+name = "veyvox-video"
+description = "Cameras, screens and video codecs of a computer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+parking_lot.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+yuv.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Foundation",
+    "Graphics_Capture",
+    "Graphics_DirectX_Direct3D11",
+    "Security_Authorization_AppCapabilityAccess",
+    "Win32_Devices_Display",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_OpenGL",
+    "Win32_Media_MediaFoundation",
+    "Win32_Security",
+    "Win32_Storage_Xps",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+    "Win32_System_WinRT_Direct3D11",
+    "Win32_System_WinRT_Graphics_Capture",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# What `windows::core::implement` writes names it.
+windows-core.workspace = true
+
+[target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
+rustix = { workspace = true, features = ["fs", "mm", "shm"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libloading.workspace = true
+rustix = { workspace = true, features = ["event", "fs", "mm"] }
+x11rb = { workspace = true, features = ["composite", "damage", "randr", "shm", "xfixes"] }
+zbus.workspace = true
+zune-jpeg.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+ndk = { workspace = true, features = ["api-level-28", "media", "nativewindow"] }
+ndk-sys = { workspace = true, features = ["media"] }
+veyvox-java.workspace = true
+yuv = { workspace = true, features = ["geometry"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2.workspace = true
+dispatch2.workspace = true
+libc.workspace = true
+objc2.workspace = true
+objc2-app-kit = { workspace = true, features = [
+    "NSGraphicsContext",
+    "NSImage",
+    "NSImageRep",
+    "NSRunningApplication",
+    "libc",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+] }
+objc2-av-foundation = { workspace = true, features = [
+    "AVCaptureDevice",
+    "AVCaptureInput",
+    "AVCaptureOutput",
+    "AVCaptureOutputBase",
+    "AVCaptureSession",
+    "AVCaptureVideoDataOutput",
+    "AVError",
+    "AVMediaFormat",
+    "block2",
+    "dispatch2",
+    "objc2-core-media",
+] }
+objc2-core-foundation = { workspace = true, features = ["CFArray", "CFCGTypes", "CFDictionary", "CFString"] }
+objc2-core-graphics = { workspace = true, features = [
+    "CGBitmapContext",
+    "CGColorSpace",
+    "CGContext",
+    "CGDirectDisplay",
+    "CGDisplayConfiguration",
+    "CGError",
+    "CGGeometry",
+    "CGImage",
+    "CGWindow",
+    "libc",
+    "objc2",
+] }
+objc2-core-media = { workspace = true, features = [
+    "CMFormatDescription",
+    "CMSampleBuffer",
+    "CMTime",
+    "objc2",
+    "objc2-core-video",
+] }
+objc2-core-video = { workspace = true, features = [
+    "CVBase",
+    "CVBuffer",
+    "CVImageBuffer",
+    "CVPixelBuffer",
+    "CVReturn",
+    "objc2",
+] }
+objc2-foundation = { workspace = true, features = [
+    "NSArray",
+    "NSDictionary",
+    "NSError",
+    "NSGeometry",
+    "NSString",
+    "NSValue",
+    "objc2-core-foundation",
+] }
+objc2-screen-capture-kit = { workspace = true, features = [
+    "SCError",
+    "SCScreenshotManager",
+    "SCShareableContent",
+    "SCStream",
+    "block2",
+    "dispatch2",
+    "libc",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+    "objc2-core-media",
+] }
+
+[dev-dependencies]
+rstest.workspace = true
+tempfile.workspace = true
+tracing-subscriber.workspace = true
+yuv = { workspace = true, features = ["geometry"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+tokio.workspace = true
+zbus = { workspace = true, features = ["p2p"] }
+
+[lints.rust]
+future_incompatible = { level = "warn", priority = -1 }
+missing_docs = "warn"
+nonstandard_style = { level = "deny", priority = -1 }
+# Cameras, screens and graphics cards are reached only through the C interfaces of a system,
+# each with its reason.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+expect_used = "deny"
+needless_collect = "deny"
+panic = "deny"
+redundant_clone = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"

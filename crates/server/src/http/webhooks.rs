@@ -12,12 +12,13 @@ use axum::{
     routing::{get, patch, post},
 };
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 use veyvox_domain::ids::{ConversationId, ItemId};
-use veyvox_protocol::ErrorCode;
-use veyvox_services::webhooks::{
-    ChangeWebhook, Format, IssuedWebhook, NewWebhook, Posted, Webhook,
+use veyvox_protocol::{
+    ErrorCode,
+    webhooks::{ChangeWebhook, IssuedWebhook, NewWebhook, Webhook, Webhooks},
 };
+use veyvox_services::webhooks::{Format, Posted};
 
 use super::{Body, Caller, Done, Failed, Id, Visitor, answer::Ids};
 use crate::Server;
@@ -45,9 +46,9 @@ async fn list(
     State(server): State<Server>,
     caller: Caller,
     Id(channel): Id<ConversationId>,
-) -> Result<Json<Value>, Failed> {
+) -> Result<Json<Webhooks>, Failed> {
     let webhooks = server.app.webhooks(caller.id(), channel).await?;
-    Ok(Json(json!({ "webhooks": webhooks })))
+    Ok(Json(Webhooks { webhooks }))
 }
 
 /// An answer with a token in it, which nothing on the way may keep.

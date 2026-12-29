@@ -25,7 +25,6 @@ pub mod games;
 pub mod gifs;
 pub mod hub;
 mod id_generator;
-mod images;
 pub mod instance;
 pub mod limits;
 pub mod media;

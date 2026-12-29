@@ -34,6 +34,7 @@
   "devDependencies": {
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "31.2.0",
     "png-to-ico": "^3.0.2",
     "png2icons": "^2.0.1",
     "sharp": "^0.35.6",

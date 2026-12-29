@@ -7,6 +7,9 @@ use veyvox_domain::{
 
 use crate::{EmbedId, User};
 
+/// How long the text of a message can be, in UTF-16 units: how browsers count.
+pub const MAX_MESSAGE_LENGTH: usize = 4000;
+
 /// Who wrote a message: a person, or the server telling what happened.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
@@ -20,20 +23,20 @@ pub enum MessageKind {
 
 /// Where a message is. A direct message names its conversation twice, because its
 /// readers were written at different times.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct Place {
     /// The conversation.
     pub channel_id: ConversationId,
     /// The conversation again, if it is a direct one.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub dm_channel_id: Option<ConversationId>,
 }
 
 /// Who a message is from.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Author {
     /// An account.
@@ -44,7 +47,7 @@ pub enum Author {
 }
 
 /// The id of an [`Author`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum AuthorId {
     /// Of an account.
@@ -54,7 +57,7 @@ pub enum AuthorId {
 }
 
 /// A message with everything needed to show it.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct Message {
@@ -78,19 +81,19 @@ pub struct Message {
     /// When it was sent.
     pub created_at: i64,
     /// Whether it mentions everyone, and was allowed to.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub mention_everyone: Option<bool>,
     /// The roles it mentions, and was allowed to.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub mention_role_ids: Option<Vec<RoleMention>>,
     /// The webhook that sent it.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub webhook_id: Option<String>,
     /// The name of that webhook.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub webhook_name: Option<String>,
     /// Its author.
@@ -103,13 +106,17 @@ pub struct Message {
     /// Who reacted with what.
     pub reactions: Vec<Reaction>,
     /// The message it answers.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::told"
+    )]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub reply_to: Option<Option<Box<Self>>>,
 }
 
 /// One person's reaction with one emoji.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -119,13 +126,13 @@ pub struct Reaction {
     pub user_id: UserId,
     pub emoji: String,
     pub created_at: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub user: Option<User>,
 }
 
 /// A file of a message.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -173,7 +180,7 @@ pub struct Embed {
 }
 
 /// `POST /channels/:id/messages` and its direct-message twin.
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateMessage {
     /// The text.
@@ -191,7 +198,7 @@ pub struct CreateMessage {
 }
 
 /// A conversation between people, outside a space.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -207,7 +214,7 @@ pub struct DmChannel {
 }
 
 /// The newest message of a direct conversation, for the list of them.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -219,13 +226,13 @@ pub struct DmPreview {
     pub created_at: i64,
     #[serde(rename = "type")]
     pub kind: MessageKind,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "typescript", ts(optional = nullable))]
     pub attachments: Vec<PreviewAttachment>,
 }
 
 /// A file in a [`DmPreview`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 pub struct PreviewAttachment {
     /// Its media type.

@@ -470,7 +470,7 @@
     "covers": {
       "windows": "x64 sau arm64",
       "mac": "Rulează pe Mac cu Apple Silicon și Intel",
-      "linux": "Pachet AppImage sau deb, x64 sau arm64"
+      "linux": "Pachet AppImage sau deb/rpm, x64 sau arm64"
     },
     "download": {
       "windows": "Descarcă pentru Windows",
@@ -489,7 +489,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Browserul tău nu a spus ce procesor are acest PC, așa că x64 este preselectat.",

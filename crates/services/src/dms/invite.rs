@@ -1,63 +1,16 @@
 //! Inviting a friend to a space with a message.
 
-use serde::{Deserialize, Serialize};
 use url::Url;
-use veyvox_domain::ids::{ConversationId, MessageId, SpaceId, UserId};
-use veyvox_protocol::{ErrorCode, Message};
+use veyvox_domain::{
+    accounts::AVATAR_COLORS,
+    ids::{SpaceId, UserId},
+};
+use veyvox_protocol::{ErrorCode, SpaceSnapshot, SystemEvent};
+pub use veyvox_protocol::{InviteTarget, InviteToSpace, SentInvite};
 use veyvox_store::rusqlite::{Connection, OptionalExtension};
 
-use super::{live_account, system::SystemEvent};
-use crate::{App, Failure, Result, accounts::AVATAR_COLORS, social::are_friends};
-
-/// `POST /dm/space-invite`.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct InviteToSpace {
-    /// Whom.
-    #[serde(default)]
-    pub target: Option<InviteTarget>,
-    /// Where to.
-    #[serde(default)]
-    pub space_id: Option<SpaceId>,
-    /// The code to join with.
-    #[serde(default)]
-    pub invite_code: Option<String>,
-    /// The instance the space is on, which has to be this one.
-    #[serde(default)]
-    pub space_instance_origin: Option<String>,
-}
-
-/// Whom an invite is for.
-#[derive(Debug, Clone, Copy, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct InviteTarget {
-    /// Which account.
-    #[serde(default)]
-    pub user_id: Option<UserId>,
-}
-
-/// An invite that was sent.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct SentInvite {
-    pub dm_channel_id: ConversationId,
-    pub message_id: MessageId,
-    pub message: Message,
-}
-
-/// The space as it was when somebody was invited: whoever reads it later may not be
-/// able to see the space itself.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct SpaceSnapshot {
-    space_name: String,
-    icon: Option<String>,
-    avatar_color: Option<String>,
-    member_count: u32,
-    description: Option<String>,
-    instance_name: String,
-}
+use super::{live_account, system};
+use crate::{App, Failure, Result, social::are_friends};
 
 impl App {
     /// Sends a friend an invite to a space, for which one needs the code and nothing
@@ -102,8 +55,8 @@ impl App {
                     space_instance_origin: origin,
                     invite_code,
                     snapshot,
-                }
-                .content()?;
+                };
+                let content = system::content(&content)?;
                 let message = app.write_system_message(write, dm.id, user_id, content)?;
                 app.deliver(write, &dm, user_id, &message)?;
 

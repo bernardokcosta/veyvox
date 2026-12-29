@@ -1,71 +1,21 @@
 //! Packs people have without the store: private ones, and one for each space.
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::{
     ids::{SpaceId, UserId},
     permissions::Permissions,
+    stickers::PACK_DESCRIPTION_MAX,
 };
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{
+    ErrorCode,
+    stickers::{AlbumView, Library, NewAlbum, SpaceAlbum},
+};
 use veyvox_store::rusqlite::{Connection, OptionalExtension};
 
 use super::{
-    Favorite, PackId, PackItem, PackItemId, PackStatus, Scope, StickerUpload, names,
+    PackId, PackItem, PackItemId, Scope, StickerUpload, names,
     packs::{NewRow, Pack, Version},
 };
 use crate::{App, AssetId, Result};
-
-/// The longest description, in UTF-16 units.
-const MAX_DESCRIPTION: usize = 500;
-
-/// All stickers somebody can choose from, without those of the store.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Library {
-    private_packs: Vec<AlbumView>,
-    spaces: Vec<SpaceAlbum>,
-    favorites: Vec<Favorite>,
-}
-
-/// The pack of a space, if somebody made it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SpaceAlbum {
-    space_id: SpaceId,
-    name: String,
-    icon: Option<String>,
-    avatar_color: Option<String>,
-    can_create: bool,
-    can_manage: bool,
-    pack: Option<AlbumView>,
-}
-
-/// A pack of the library for somebody who can see it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AlbumView {
-    id: PackId,
-    name: String,
-    description: Option<String>,
-    scope_type: Scope,
-    space_id: Option<SpaceId>,
-    creator_id: Option<UserId>,
-    creator_name: Option<String>,
-    current_version: i64,
-    status: PackStatus,
-    can_manage: bool,
-    can_add: bool,
-    item_count: usize,
-    item_limit: i64,
-    items: Vec<PackItem>,
-}
-
-/// `POST /private-sticker-packs`.
-#[derive(Debug, Clone, Deserialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct NewAlbum {
-    pub name: String,
-    pub description: Option<String>,
-}
 
 /// What somebody may do with a pack of the library.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -426,10 +376,10 @@ impl App {
 
                 write.execute(
                     "UPDATE sticker_pack_items SET name = ?2 WHERE id = ?1",
-                    (item.id(), &name),
+                    (&item.id, &name),
                 )?;
                 pack.touch(write)?;
-                Ok(item.renamed(name))
+                Ok(PackItem { name, ..item })
             })
             .await
     }
@@ -450,7 +400,7 @@ impl App {
             .write(move |write| {
                 let pack = app.pack_to_manage(write, &id, user_id)?;
                 let item = app.item(write, &pack, &item_id)?;
-                write.execute("DELETE FROM sticker_pack_items WHERE id = ?1", [item.id()])?;
+                write.execute("DELETE FROM sticker_pack_items WHERE id = ?1", [&item.id])?;
                 Ok(())
             })
             .await
@@ -478,7 +428,7 @@ impl App {
 /// Refuses one that is too long with `validation_failed`.
 pub(super) fn check_description(text: Option<&str>) -> Result<Option<String>> {
     let text = text.map(str::trim).filter(|text| !text.is_empty());
-    if text.is_some_and(|text| text.encode_utf16().count() > MAX_DESCRIPTION) {
+    if text.is_some_and(|text| text.encode_utf16().count() > PACK_DESCRIPTION_MAX) {
         return Err(ErrorCode::ValidationFailed.into());
     }
     Ok(text.map(str::to_owned))

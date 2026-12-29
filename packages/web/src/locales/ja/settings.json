@@ -468,7 +468,7 @@
     "covers": {
       "windows": "x64またはarm64",
       "mac": "Apple SiliconおよびIntel Macで動作",
-      "linux": "AppImageまたはdebパッケージ、x64またはarm64"
+      "linux": "AppImageまたはdeb/rpmパッケージ、x64またはarm64"
     },
     "download": {
       "windows": "Windows用ダウンロード",
@@ -487,7 +487,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "ブラウザはこのPCのプロセッサを示さなかったためx64を事前選択。",

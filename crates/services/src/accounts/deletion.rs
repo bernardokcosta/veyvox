@@ -1,10 +1,9 @@
 //! The end of an account. What it said goes with it, and its row stays with
 //! nothing in it, so that what others wrote to it still has somebody it was for.
 
-use serde::Deserialize;
 use serde_json::json;
-use veyvox_domain::ids::{ConversationId, SpaceId, UserId};
-use veyvox_protocol::{ErrorCode, ServerEvent};
+use veyvox_domain::ids::{ConversationId, UserId};
+use veyvox_protocol::{DeleteAccount, ErrorCode, OwnedSpace, ServerEvent};
 use veyvox_store::{
     Write,
     rusqlite::{self, Connection, params},
@@ -12,15 +11,6 @@ use veyvox_store::{
 
 use super::{ProfileRow, tokens::new_secret};
 use crate::{App, Failure, Refusal, Result, hub::Audience};
-
-/// `DELETE /users/@me`.
-#[derive(Clone, Default, Deserialize)]
-#[serde(default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct DeleteAccount {
-    pub username: String,
-    pub password: String,
-}
 
 /// Rows that are only about the account. Everything with a foreign key to it that
 /// cascades is not here because the row of the account stays.
@@ -109,9 +99,8 @@ impl App {
             .write(move |write| {
                 let owned = owned_spaces(write, user_id)?;
                 if !owned.is_empty() {
-                    let owned: Vec<_> = owned.iter().map(|(id, name)| json!({ "id": id, "name": name })).collect();
                     let refusal = Refusal::new(ErrorCode::AccountDeletionBlockedOwnedSpaces);
-                    return Err(refusal.with("ownedSpaces", owned).into());
+                    return Err(refusal.with("ownedSpaces", json!(owned)).into());
                 }
 
                 if is_last_admin(write, user_id)? {
@@ -223,10 +212,15 @@ impl App {
     }
 }
 
-fn owned_spaces(write: &Write<'_>, user_id: UserId) -> Result<Vec<(SpaceId, String)>> {
+fn owned_spaces(write: &Write<'_>, user_id: UserId) -> Result<Vec<OwnedSpace>> {
     let owned = write
         .prepare_cached("SELECT id, name FROM spaces WHERE owner_id = ?1 ORDER BY id")?
-        .query_map([user_id], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .query_map([user_id], |row| {
+            Ok(OwnedSpace {
+                id: row.get(0)?,
+                name: row.get(1)?,
+            })
+        })?
         .collect::<Result<_, _>>()?;
     Ok(owned)
 }

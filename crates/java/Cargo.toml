@@ -1,0 +1,40 @@
+[package]
+name = "veyvox-java"
+description = "What the app asks of Java on Android, and what Java tells"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+ndk = { workspace = true, features = ["api-level-28", "nativewindow"] }
+parking_lot.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints.rust]
+future_incompatible = { level = "warn", priority = -1 }
+missing_docs = "warn"
+nonstandard_style = { level = "deny", priority = -1 }
+# The way to Java is one between two languages, each with its reason.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+expect_used = "deny"
+needless_collect = "deny"
+panic = "deny"
+redundant_clone = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"

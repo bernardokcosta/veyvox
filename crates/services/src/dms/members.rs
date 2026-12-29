@@ -1,13 +1,10 @@
 //! Who is in a group: adding, leaving, removing, and handing it over.
 
 use veyvox_domain::ids::{ConversationId, UserId};
-use veyvox_protocol::{DmChannel, ErrorCode, ServerEvent};
+use veyvox_protocol::{DmChannel, ErrorCode, Removal, ServerEvent, SystemEvent};
 use veyvox_store::Write;
 
-use super::{
-    MAX_MEMBERS, check_may_add, group_of, live_account, own_group,
-    system::{Removal, SystemEvent},
-};
+use super::{MAX_MEMBERS, check_may_add, group_of, live_account, own_group};
 use crate::{App, Failure, Refusal, Result, accounts::ProfileRow, clock, facts::Dm, hub::Audience};
 
 impl App {

@@ -5,11 +5,11 @@
 
 use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use tokio::time::timeout;
 use url::Url;
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{ErrorCode, Gif, GifAvailability, GifPage};
 
 use crate::{App, Failure, Result, outbound::Wish};
 
@@ -18,15 +18,6 @@ const PATIENCE: Duration = Duration::from_secs(10);
 const MAX_ANSWER: usize = 2 * 1024 * 1024;
 const DEFAULT_COUNT: u32 = 24;
 const MAX_COUNT: u32 = 50;
-
-/// Which searches there are.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct GifAvailability {
-    enabled: bool,
-    klipy: bool,
-    giphy_api_key: Option<String>,
-}
 
 /// What somebody looks for. Without words it is what others look for.
 #[derive(Debug, Clone, Default)]
@@ -37,25 +28,6 @@ pub struct GifQuestion {
     pub count: Option<u32>,
     /// Where the last answer ended.
     pub page: Option<u32>,
-}
-
-/// Some of what was found.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub struct GifPage {
-    results: Vec<Gif>,
-    /// How to ask for more, empty at the end.
-    next: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Gif {
-    id: String,
-    title: String,
-    preview_url: String,
-    url: String,
-    width: i64,
-    height: i64,
 }
 
 #[derive(Default)]

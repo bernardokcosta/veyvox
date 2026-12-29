@@ -8,13 +8,13 @@ use std::collections::HashMap;
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use parking_lot::Mutex;
-use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use url::Url;
 use veyvox_domain::ids::UserId;
 use veyvox_protocol::{
     ErrorCode,
+    games::Admission,
     play::{Arena, FromPlay, Simulation, ToPlay},
 };
 
@@ -25,24 +25,6 @@ const RELAY: &str = "/api/play";
 
 /// What the rules of a room may have said before the game listened to any of it.
 const MAX_UNHEARD: usize = 256;
-
-/// What a client needs to play.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Admission {
-    /// Where to connect with WebTransport. The ticket is in it.
-    pub url: String,
-    /// The SHA-256 of the certificate it has there, in base64.
-    pub certificate: String,
-    /// The other way in, a WebSocket of this server. The ticket is the first message.
-    pub relay: &'static str,
-    /// Good for one connection, whichever way.
-    pub ticket: String,
-    /// Who tells the client its address, for finding a direct way to other players. Only
-    /// if the game may do that.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub stun: Option<String>,
-}
 
 /// The rooms that are played, and the way to `veyvox-play`.
 #[derive(Default)]
@@ -236,7 +218,7 @@ impl App {
         Ok(Admission {
             url: format!("https://{host}:{port}/{ticket}"),
             certificate,
-            relay: RELAY,
+            relay: RELAY.to_owned(),
             ticket,
             stun,
         })

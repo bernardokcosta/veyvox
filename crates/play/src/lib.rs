@@ -5,7 +5,6 @@
 //! it what games say. It knows no accounts and has no database.
 
 mod config;
-mod congestion;
 mod connection;
 mod door;
 mod pace;

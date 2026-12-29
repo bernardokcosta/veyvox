@@ -5,9 +5,9 @@ use std::{
     collections::{HashMap, HashSet},
 };
 
-use serde::Serialize;
 use veyvox_domain::ids::{ItemId, UserId};
-use veyvox_protocol::{Status, User};
+use veyvox_protocol::User;
+pub use veyvox_protocol::{People, Relationship, Stranger};
 use veyvox_store::rusqlite::{Connection, params};
 
 use crate::{
@@ -41,50 +41,6 @@ impl PeoplePage {
             offset: number(offset).unwrap_or_default(),
         }
     }
-}
-
-/// `GET /social/discover`.
-#[derive(Debug, Clone, Serialize)]
-pub struct People {
-    /// The page.
-    pub users: Vec<Stranger>,
-    /// How many there are on all pages.
-    pub total: u32,
-}
-
-/// Somebody who can be found, and what connects them with whoever looks.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Stranger {
-    pub id: UserId,
-    pub username: String,
-    pub display_name: Option<String>,
-    pub avatar: Option<String>,
-    pub banner: Option<String>,
-    pub avatar_color: Option<String>,
-    pub bio: Option<String>,
-    pub status: Status,
-    pub custom_status: Option<String>,
-    pub created_at: i64,
-    pub is_bot: bool,
-    pub mutual_friend_count: usize,
-    pub mutual_space_count: usize,
-    pub relationship: Relationship,
-    /// The request between the two that waits for an answer.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub request_id: Option<ItemId>,
-}
-
-/// What two people are to each other.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-#[expect(missing_docs, reason = "the names say it")]
-pub enum Relationship {
-    None,
-    Friends,
-    OutboundPending,
-    InboundPending,
 }
 
 impl App {

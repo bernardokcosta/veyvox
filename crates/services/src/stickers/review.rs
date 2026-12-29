@@ -1,8 +1,7 @@
 //! What admins do with the packs of others.
 
-use serde::Deserialize;
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{ErrorCode, stickers::PackFilter};
 use veyvox_store::rusqlite::{Connection, params};
 
 use super::{
@@ -10,15 +9,6 @@ use super::{
     packs::{Pack, Stage, Version},
 };
 use crate::{App, Result, clock};
-
-/// Which packs an admin wants to see.
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct PackFilter {
-    /// Only those with this status.
-    pub status: Option<String>,
-    /// Only those with this in their name.
-    pub q: Option<String>,
-}
 
 impl App {
     fn check_admin(&self, user_id: UserId) -> Result<()> {

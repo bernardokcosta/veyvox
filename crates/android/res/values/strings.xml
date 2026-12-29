@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Veyvox</string>
+    <string name="unreadable_file">Not every file could be read.</string>
+    <string name="no_external_app">No application can open this link.</string>
+    <string name="channel_dm">Direct messages</string>
+    <string name="channel_mention">Mentions</string>
+    <string name="channel_channel">Channel messages</string>
+    <string name="channel_incoming_call">Incoming calls</string>
+    <string name="channel_incoming_call_closed">Incoming calls while Veyvox is closed</string>
+    <string name="channel_call">Ongoing calls</string>
+    <string name="channel_screen">Screen sharing</string>
+    <string name="new_message">New message</string>
+    <string name="call_accept">Accept</string>
+    <string name="call_decline">Decline</string>
+    <string name="call_mute">Mute</string>
+    <string name="call_unmute">Unmute</string>
+    <string name="call_leave">Disconnect</string>
+    <string name="screen_title">Sharing your screen</string>
+    <string name="screen_text">Veyvox is sharing your screen in a call.</string>
+    <string name="screen_stop">Stop</string>
+    <string name="reply">Reply</string>
+    <string name="reply_failed">Your reply was not sent. Open Veyvox and try again.</string>
+    <string name="mark_read">Mark as read</string>
+    <string name="speaker">Speaker</string>
+    <string name="earpiece">Earpiece</string>
+    <string name="microphone">Microphone</string>
+    <string name="headphones">Headphones</string>
+    <string name="front_camera">Front camera</string>
+    <string name="back_camera">Back camera</string>
+    <string name="other_camera">Camera</string>
+</resources>

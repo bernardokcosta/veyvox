@@ -4,9 +4,8 @@
 mod save;
 pub(crate) mod view;
 
-use serde::{Deserialize, Serialize};
-use veyvox_domain::ids::{ConversationId, ItemId, MessageId, SpaceId, UserId};
-use veyvox_protocol::{AuthorId, ErrorCode, ServerEvent};
+use veyvox_domain::ids::{ConversationId, ItemId, MessageId, UserId};
+use veyvox_protocol::{BookmarkKind, BookmarkPage, ErrorCode, ServerEvent};
 use veyvox_store::rusqlite::{OptionalExtension, params};
 
 pub use save::Saved;
@@ -15,108 +14,6 @@ use crate::{App, Failure, Result, hub::Audience};
 
 const DEFAULT_LIMIT: u32 = 30;
 const MAX_LIMIT: u32 = 100;
-
-/// Where a bookmarked message was written.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub enum BookmarkKind {
-    Channel,
-    Dm,
-}
-
-impl BookmarkKind {
-    const fn stored(self) -> &'static str {
-        match self {
-            Self::Channel => "channel",
-            Self::Dm => "dm",
-        }
-    }
-}
-
-impl std::str::FromStr for BookmarkKind {
-    type Err = Failure;
-
-    fn from_str(kind: &str) -> Result<Self> {
-        match kind {
-            "channel" => Ok(Self::Channel),
-            "dm" => Ok(Self::Dm),
-            _ => Err(ErrorCode::ValidationFailed.into()),
-        }
-    }
-}
-
-/// A bookmark and what became of the message.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Bookmark {
-    pub id: ItemId,
-    pub kind: BookmarkKind,
-    pub message_id: MessageId,
-    pub channel_id: ConversationId,
-    pub space_id: Option<SpaceId>,
-    pub content: Option<String>,
-    pub author_id: AuthorId,
-    pub author_name: String,
-    pub space_name: Option<String>,
-    pub channel_name: Option<String>,
-    pub message_created_at: i64,
-    pub created_at: i64,
-    pub attachments: Vec<BookmarkedFile>,
-    pub status: BookmarkStatus,
-}
-
-/// What became of a bookmarked message.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum BookmarkStatus {
-    /// It is as it was.
-    Ok,
-    /// It has another text.
-    Edited,
-    /// It is gone.
-    Deleted,
-    /// The reader cannot read it any more, and is told no more than that.
-    Unavailable,
-}
-
-/// A file of a bookmarked message.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct BookmarkedFile {
-    pub id: ItemId,
-    pub original_name: String,
-    pub mimetype: String,
-    pub size: i64,
-    pub width: Option<i64>,
-    pub height: Option<i64>,
-    pub duration: Option<f64>,
-    pub playable: Option<bool>,
-    pub state: FileState,
-    pub filename: Option<String>,
-    pub thumbnail_filename: Option<String>,
-}
-
-/// Whether a file can still be shown.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "lowercase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub enum FileState {
-    Available,
-    Gone,
-}
-
-/// A page of somebody's bookmarks, newest first.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct BookmarkPage {
-    /// The bookmarks.
-    pub items: Vec<Bookmark>,
-    /// What to send for the next page, if there is one.
-    pub next_cursor: Option<String>,
-}
 
 /// Which page of somebody's bookmarks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -203,7 +100,7 @@ impl App {
                         "SELECT message_id FROM message_bookmarks \
                          WHERE user_id = ?1 AND kind = ?2 AND channel_id = ?3 ORDER BY message_id",
                     )?
-                    .query_map((user_id, kind.stored(), id), |row| row.get(0))?
+                    .query_map((user_id, kind.as_str(), id), |row| row.get(0))?
                     .collect::<Result<_, _>>()?;
                 Ok(ids)
             })
@@ -228,7 +125,7 @@ impl App {
                     .query_row(
                         "SELECT id, channel_id FROM message_bookmarks \
                          WHERE user_id = ?1 AND kind = ?2 AND message_id = ?3",
-                        (user_id, kind.stored(), message_id),
+                        (user_id, kind.as_str(), message_id),
                         |row| Ok((row.get(0)?, row.get(1)?)),
                     )
                     .optional()?;
@@ -246,7 +143,7 @@ impl App {
                 app.discard_files(write, copies)?;
 
                 let event = ServerEvent::BookmarkRemoved {
-                    kind: kind.stored(),
+                    kind,
                     channel_id,
                     message_id,
                 };

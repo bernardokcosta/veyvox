@@ -2,15 +2,15 @@
 
 use std::collections::BTreeSet;
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::ids::{ConversationId, UserId};
-use veyvox_protocol::{DmChannel, ErrorCode, Patch, ServerEvent};
+pub use veyvox_protocol::{ChangeGroup, CreateGroup, GroupLook, Invited};
+use veyvox_protocol::{DmChannel, ErrorCode, ServerEvent, SystemEvent};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, OptionalExtension, params},
 };
 
-use super::{MAX_MEMBERS, check_may_add, live_account, own_group, system::SystemEvent};
+use super::{MAX_MEMBERS, check_may_add, live_account, own_group};
 use crate::{
     App, Failure, Refusal, Result, clock,
     facts::Dm,
@@ -22,46 +22,6 @@ use crate::{
 const MIN_OTHERS: usize = 2;
 const NAME_MAX: usize = 50;
 const ICON_MAX_MB: i64 = 8;
-
-/// `POST /dm/group`.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CreateGroup {
-    /// Whom to start it with.
-    #[serde(default)]
-    pub users: Vec<Invited>,
-    /// The conversation of two it grew out of. Whoever is in there can be added
-    /// without being a friend.
-    #[serde(default)]
-    pub from_dm_channel_id: Option<ConversationId>,
-}
-
-/// One of the people to start a group with.
-#[derive(Debug, Clone, Copy, Deserialize)]
-pub struct Invited {
-    /// Which account.
-    pub id: UserId,
-}
-
-/// `PATCH /dm/:id`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeGroup {
-    pub name: Patch<String>,
-    pub icon: Patch<String>,
-}
-
-/// What a group looks like.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct GroupLook {
-    pub id: ConversationId,
-    pub name: Option<String>,
-    pub icon: Option<String>,
-    pub metadata_updated_at: i64,
-}
 
 impl App {
     /// Starts a group with friends and own bots.

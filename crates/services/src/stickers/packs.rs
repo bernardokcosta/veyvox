@@ -3,178 +3,29 @@
 //! A pack has versions, and each version its own items. What people see is the current
 //! one. A pack of the store can have another that is being worked on or reviewed.
 
-use serde::{Deserialize, Serialize};
-use veyvox_domain::ids::{SpaceId, UserId};
-use veyvox_protocol::ErrorCode;
+use veyvox_domain::{
+    ids::{SpaceId, UserId},
+    stickers::{PackId, PackItemId, PackStatus, Scope, VersionId},
+};
+use veyvox_protocol::{
+    ErrorCode,
+    stickers::{PackItem, Review},
+};
 use veyvox_store::{
     Write,
-    rusqlite::{
-        self, Connection, OptionalExtension, Params, Row, ToSql,
-        types::{Assign, FromSql, FromSqlError, FromSqlResult, ValueRef},
-    },
+    rusqlite::{self, Connection, OptionalExtension, Params, Row},
 };
 
 use super::token::{token, url};
-use crate::{App, AssetId, Failure, Refusal, Result, accounts::tokens::to_hex, clock};
-
-macro_rules! text_ids {
-    ($($(#[$documentation:meta])* $name:ident,)+) => {$(
-        $(#[$documentation])*
-        #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-        #[serde(transparent)]
-        pub struct $name(String);
-
-        impl $name {
-            pub(super) fn random() -> Self {
-                Self(to_hex(&rand::random::<[u8; 16]>()))
-            }
-        }
-
-        impl std::str::FromStr for $name {
-            type Err = std::convert::Infallible;
-
-            fn from_str(text: &str) -> Result<Self, Self::Err> {
-                Ok(Self(text.to_owned()))
-            }
-        }
-
-        impl ToSql for $name {
-            fn to_sql(&self, target: Assign<'_>) -> rusqlite::Result<()> {
-                self.0.to_sql(target)
-            }
-        }
-
-        impl FromSql for $name {
-            fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
-                String::column_result(value).map(Self)
-            }
-        }
-    )+};
-}
-
-text_ids! {
-    /// A pack.
-    PackId,
-    /// One version of a pack.
-    VersionId,
-    /// A sticker in a pack.
-    PackItemId,
-}
-
-/// The value in the database has no meaning here.
-#[derive(Debug, thiserror::Error)]
-#[error("{0} means nothing")]
-struct Meaningless(String);
-
-macro_rules! stored_as_text {
-    ($name:ident { $($variant:ident => $text:literal,)+ }) => {
-        impl ToSql for $name {
-            fn to_sql(&self, target: Assign<'_>) -> rusqlite::Result<()> {
-                let text = match self {
-                    $(Self::$variant => $text,)+
-                };
-                text.to_sql(target)
-            }
-        }
-
-        impl FromSql for $name {
-            fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
-                match value.as_str()? {
-                    $($text => Ok(Self::$variant),)+
-                    other => Err(FromSqlError::other(Meaningless(other.to_owned()))),
-                }
-            }
-        }
-    };
-}
-
-/// Who a pack is for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Scope {
-    /// Whoever made it.
-    User,
-    /// The members of a space.
-    Space,
-    /// Everybody.
-    Store,
-}
-
-stored_as_text!(Scope {
-    User => "user",
-    Space => "space",
-    Store => "store",
-});
-
-impl Scope {
-    /// How many stickers such a pack can hold.
-    pub(super) const fn max_items(self) -> i64 {
-        match self {
-            Self::User => 30,
-            Self::Space => 50,
-            Self::Store => 100,
-        }
-    }
-}
-
-/// What can be done with a pack, or a version of one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum PackStatus {
-    /// Being made.
-    Draft,
-    /// Waiting for an admin.
-    PendingReview,
-    /// Everybody can have it.
-    Approved,
-    /// An admin said no. It can be changed and sent again.
-    Rejected,
-    /// Gone.
-    Deleted,
-    /// Everybody it is for can have it.
-    Active,
-    /// Taken out of the store.
-    Disabled,
-    /// Taken out of the store because of what it shows.
-    Blocked,
-}
-
-stored_as_text!(PackStatus {
-    Draft => "draft",
-    PendingReview => "pending_review",
-    Approved => "approved",
-    Rejected => "rejected",
-    Deleted => "deleted",
-    Active => "active",
-    Disabled => "disabled",
-    Blocked => "blocked",
-});
-
-impl PackStatus {
-    /// Whether people can find it.
-    pub(super) const fn is_public(self) -> bool {
-        matches!(self, Self::Approved | Self::Active)
-    }
-}
+use crate::{App, AssetId, Failure, Refusal, Result, clock};
 
 /// What an admin said about it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct Review {
-    #[serde(rename = "reviewNotes")]
-    pub(super) notes: Option<String>,
-    pub(super) reviewed_by: Option<UserId>,
-    pub(super) reviewed_at: Option<i64>,
-}
-
-impl Review {
-    fn read(row: &Row<'_>) -> rusqlite::Result<Self> {
-        Ok(Self {
-            notes: row.get("review_notes")?,
-            reviewed_by: row.get("reviewed_by")?,
-            reviewed_at: row.get("reviewed_at")?,
-        })
-    }
+fn read_review(row: &Row<'_>) -> rusqlite::Result<Review> {
+    Ok(Review {
+        notes: row.get("review_notes")?,
+        reviewed_by: row.get("reviewed_by")?,
+        reviewed_at: row.get("reviewed_at")?,
+    })
 }
 
 /// A pack as it is stored.
@@ -208,7 +59,7 @@ impl Pack {
             cover: row.get("cover_asset_id")?,
             current_version: row.get("current_version")?,
             status: row.get("status")?,
-            review: Review::read(row)?,
+            review: read_review(row)?,
             created_at: row.get("created_at")?,
             updated_at: row.get("updated_at")?,
         })
@@ -293,7 +144,7 @@ impl Version {
             description: row.get("description")?,
             cover: row.get("cover_asset_id")?,
             status: row.get("status")?,
-            review: Review::read(row)?,
+            review: read_review(row)?,
         })
     }
 
@@ -346,25 +197,10 @@ pub(super) struct NewRow<'a> {
     pub(super) creator_id: UserId,
 }
 
-/// A sticker of a pack.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PackItem {
-    id: PackItemId,
-    pack_id: PackId,
-    version_id: VersionId,
-    asset_id: AssetId,
-    name: String,
-    token: String,
-    sort_order: i64,
-    status: PackStatus,
-    created_at: i64,
-}
-
 impl App {
     /// Creates a pack with its first version, empty.
     pub(super) fn insert_pack(&self, write: &Write<'_>, new: &NewRow<'_>) -> Result<Pack> {
-        let id = PackId::random();
+        let id = PackId::new(rand::random());
         let now = clock::now();
         let creator = self
             .facts
@@ -396,7 +232,7 @@ impl App {
             "INSERT INTO sticker_pack_versions (id, pack_id, version, name, description, cover_asset_id, status, created_at) \
              VALUES (?1, ?2, 1, ?3, ?4, ?5, ?6, ?7)",
             (
-                VersionId::random(),
+                VersionId::new(rand::random()),
                 &id,
                 new.name,
                 new.description,
@@ -429,7 +265,7 @@ impl App {
             |row| row.get(0),
         )?;
         let item = PackItem {
-            id: PackItemId::random(),
+            id: PackItemId::new(rand::random()),
             pack_id: pack.id.clone(),
             version_id: version.id.clone(),
             token: token(&self.settings.public_origin, &asset_id),
@@ -524,20 +360,6 @@ impl App {
     /// Where the picture on the cover is.
     pub(super) fn cover_url(&self, cover: Option<&AssetId>) -> Option<String> {
         cover.map(|cover| url(&self.settings.public_origin, cover))
-    }
-}
-
-impl PackItem {
-    pub(super) const fn version_id(&self) -> &VersionId {
-        &self.version_id
-    }
-
-    pub(super) const fn id(&self) -> &PackItemId {
-        &self.id
-    }
-
-    pub(super) fn renamed(self, name: String) -> Self {
-        Self { name, ..self }
     }
 }
 

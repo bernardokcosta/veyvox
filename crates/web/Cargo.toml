@@ -1,0 +1,171 @@
+[package]
+name = "veyvox-web"
+description = "The clients as a page for browsers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+veyvox-call.workspace = true
+veyvox-domain.workspace = true
+veyvox-protocol.workspace = true
+veyvox-ui.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["macros", "rt", "sync"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+dioxus.workspace = true
+dioxus-web.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["macros", "sync"] }
+tracing.workspace = true
+veyvox-client.workspace = true
+veyvox-game-link.workspace = true
+veyvox-locale.workspace = true
+veyvox-pages.workspace = true
+veyvox-voice.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+web-sys = { workspace = true, features = [
+    "AnalyserNode",
+    "AudioBuffer",
+    "AudioBufferSourceNode",
+    "AudioContext",
+    "AudioContextOptions",
+    "AudioDestinationNode",
+    "AudioNode",
+    "AudioParam",
+    "AudioScheduledSourceNode",
+    "AudioWorklet",
+    "AudioWorkletNode",
+    "AudioWorkletNodeOptions",
+    "BaseAudioContext",
+    "Blob",
+    "BlobPropertyBag",
+    "Cache",
+    "CacheStorage",
+    "CanvasRenderingContext2d",
+    "ChannelCountMode",
+    "Clipboard",
+    "ClipboardEvent",
+    "ClipboardItem",
+    "CssStyleDeclaration",
+    "DataTransfer",
+    "DataTransferItem",
+    "DataTransferItemList",
+    "DedicatedWorkerGlobalScope",
+    "Document",
+    "DomRect",
+    "DomStringMap",
+    "DragEvent",
+    "DynamicsCompressorNode",
+    "Element",
+    "Event",
+    "EventTarget",
+    "File",
+    "FileList",
+    "FilePropertyBag",
+    "FileSystemEntry",
+    "FileSystemFileHandle",
+    "FileSystemHandle",
+    "GainNode",
+    "Headers",
+    "History",
+    "HtmlAnchorElement",
+    "HtmlAudioElement",
+    "HtmlCanvasElement",
+    "HtmlCollection",
+    "HtmlDocument",
+    "HtmlElement",
+    "HtmlHeadElement",
+    "HtmlIFrameElement",
+    "HtmlInputElement",
+    "HtmlMediaElement",
+    "HtmlScriptElement",
+    "HtmlTextAreaElement",
+    "HtmlVideoElement",
+    "ImageBitmap",
+    "KeyboardEvent",
+    "Location",
+    "MediaDeviceInfo",
+    "MediaDeviceKind",
+    "MediaDevices",
+    "MediaQueryList",
+    "MediaStream",
+    "MediaStreamAudioDestinationNode",
+    "MediaStreamAudioSourceNode",
+    "MediaStreamTrack",
+    "MediaTrackConstraints",
+    "MediaTrackSettings",
+    "MessageChannel",
+    "MessageEvent",
+    "MessagePort",
+    "MouseEvent",
+    "MouseEventInit",
+    "MutationObserver",
+    "MutationObserverInit",
+    "Navigator",
+    "Node",
+    "NodeList",
+    "Notification",
+    "NotificationOptions",
+    "NotificationPermission",
+    "OfflineAudioContext",
+    "OscillatorNode",
+    "Performance",
+    "Permissions",
+    "PermissionState",
+    "PermissionStatus",
+    "PopStateEvent",
+    "PushManager",
+    "PushSubscription",
+    "PushSubscriptionOptions",
+    "PushSubscriptionOptionsInit",
+    "RegistrationOptions",
+    "Response",
+    "RtcBundlePolicy",
+    "RtcConfiguration",
+    "RtcOfferOptions",
+    "RtcPeerConnection",
+    "RtcPeerConnectionState",
+    "RtcRtpParameters",
+    "RtcRtpReceiver",
+    "RtcRtpSender",
+    "RtcRtpTransceiver",
+    "RtcRtpTransceiverDirection",
+    "RtcRtpTransceiverInit",
+    "RtcSdpType",
+    "RtcSessionDescriptionInit",
+    "Screen",
+    "ScrollBehavior",
+    "ScrollToOptions",
+    "Selection",
+    "ServiceWorker",
+    "ServiceWorkerContainer",
+    "ServiceWorkerRegistration",
+    "ServiceWorkerState",
+    "Storage",
+    "TimeRanges",
+    "Touch",
+    "TouchEvent",
+    "TouchList",
+    "Url",
+    "VisualViewport",
+    "Window",
+    "Worker",
+    "WorkerOptions",
+    "WorkerType",
+    "Worklet",
+    "console",
+] }
+
+[lints]
+workspace = true

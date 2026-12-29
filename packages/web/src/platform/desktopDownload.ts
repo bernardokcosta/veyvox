@@ -23,7 +23,7 @@ export interface DetectedPlatform {
 export interface DesktopDownload {
   os: Exclude<DesktopOs, 'other'>;
   arch: DesktopArch;
-  kind: 'exe' | 'dmg' | 'appimage' | 'deb';
+  kind: 'exe' | 'dmg' | 'appimage' | 'deb' | 'rpm';
   filename: string;
   url: string;
 }
@@ -64,16 +64,15 @@ interface BuildSpec {
   kind: DesktopDownload['kind'];
   /**
    * The part of the filename between the version and the extension: the platform token
-   * and the architecture as electron-builder spells it for that format (`x86_64` for an
-   * AppImage, `amd64` for a deb, `x64` everywhere else). Kept in step with
-   * `artifactName` in packages/desktop/electron-builder.yml and the Downloads table
-   * that .github/workflows/release.yml writes into the release notes.
+   * and the architecture as that format spells it (`x86_64` for an AppImage and an rpm,
+   * `amd64` for a deb, `x64` everywhere else). crates/package/src/release.rs makes the
+   * names, and scripts/desktop-release-assets.test.mjs compares these with them.
    */
   fileSuffix: string;
   ext: string;
 }
 
-/** Exactly what electron-builder emits for a release, in the canonical windows, linux, mac order. */
+/** Every package of a release, in the canonical windows, linux, mac order. */
 const BUILDS: readonly BuildSpec[] = [
   { os: 'windows', arch: 'x64', kind: 'exe', fileSuffix: '-win-x64', ext: 'exe' },
   { os: 'windows', arch: 'arm64', kind: 'exe', fileSuffix: '-win-arm64', ext: 'exe' },
@@ -81,6 +80,8 @@ const BUILDS: readonly BuildSpec[] = [
   { os: 'linux', arch: 'arm64', kind: 'appimage', fileSuffix: '-linux-arm64', ext: 'AppImage' },
   { os: 'linux', arch: 'x64', kind: 'deb', fileSuffix: '-linux-amd64', ext: 'deb' },
   { os: 'linux', arch: 'arm64', kind: 'deb', fileSuffix: '-linux-arm64', ext: 'deb' },
+  { os: 'linux', arch: 'x64', kind: 'rpm', fileSuffix: '-linux-x86_64', ext: 'rpm' },
+  { os: 'linux', arch: 'arm64', kind: 'rpm', fileSuffix: '-linux-aarch64', ext: 'rpm' },
   { os: 'mac', arch: 'arm64', kind: 'dmg', fileSuffix: '-mac-arm64', ext: 'dmg' },
   { os: 'mac', arch: 'x64', kind: 'dmg', fileSuffix: '-mac-x64', ext: 'dmg' },
 ];
@@ -182,7 +183,7 @@ function otherArch(arch: DesktopArch): DesktopArch {
 }
 
 function buildsFor(os: BuildSpec['os'], arch: DesktopArch): BuildSpec[] {
-  // BUILDS lists the AppImage before the deb, so filtering keeps that order within an arch.
+  // BUILDS lists the AppImage before the packages, so filtering keeps that order within an arch.
   return BUILDS.filter((build) => build.os === os && build.arch === arch);
 }
 
@@ -211,7 +212,7 @@ function orderedBuilds(detected: DetectedPlatform): BuildSpec[] {
 function primaryBuild(detected: DetectedPlatform): BuildSpec | null {
   if (detected.os === 'other') return null;
   const arch = detected.arch ?? DEFAULT_ARCH[detected.os];
-  // BUILDS lists the AppImage before the deb, so the first Linux match is the AppImage.
+  // BUILDS lists the AppImage before the packages, so the first Linux match is the AppImage.
   return BUILDS.find((build) => build.os === detected.os && build.arch === arch) ?? null;
 }
 

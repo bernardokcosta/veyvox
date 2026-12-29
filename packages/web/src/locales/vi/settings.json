@@ -469,7 +469,7 @@
     "covers": {
       "windows": "x64 hoặc arm64",
       "mac": "Chạy trên Apple Silicon và Intel Mac",
-      "linux": "Gói AppImage hoặc deb, x64 hoặc arm64"
+      "linux": "Gói AppImage hoặc deb/rpm, x64 hoặc arm64"
     },
     "download": {
       "windows": "Tải cho Windows",
@@ -488,7 +488,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Trình duyệt không nói PC này dùng chip gì, nên x64 được chọn sẵn.",

@@ -4,10 +4,11 @@ use veyvox_domain::{
     ids::{ConversationId, ItemId, MessageId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{AuthorId, Embed};
+use veyvox_protocol::{
+    AuthorId, Bookmark, BookmarkKind, BookmarkStatus, BookmarkedFile, Embed, FileState,
+};
 use veyvox_store::rusqlite::{self, Connection, Params, Row};
 
-use super::{Bookmark, BookmarkKind, BookmarkStatus, BookmarkedFile, FileState};
 use crate::{App, Conversation, Result};
 
 /// The message as it is now.
@@ -93,7 +94,7 @@ fn read(row: &Row<'_>) -> rusqlite::Result<Bookmark> {
 
     Ok(Bookmark {
         id: row.get(0)?,
-        kind: if row.get_ref(1)?.as_str()? == BookmarkKind::Dm.stored() {
+        kind: if row.get_ref(1)?.as_str()? == BookmarkKind::Dm.as_str() {
             BookmarkKind::Dm
         } else {
             BookmarkKind::Channel
@@ -223,7 +224,7 @@ pub(super) const fn this_one(
     kind: BookmarkKind,
     message_id: MessageId,
 ) -> (UserId, &'static str, MessageId, u32) {
-    (user_id, kind.stored(), message_id, 1)
+    (user_id, kind.as_str(), message_id, 1)
 }
 
 #[cfg(test)]

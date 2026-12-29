@@ -39,7 +39,7 @@ impl OverrideRule {
 }
 
 /// Whom an override applies to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum OverrideTarget {
     /// Everyone with the role, which is everybody in the space for [`SpaceId::everyone_role`].
     Role(RoleId),

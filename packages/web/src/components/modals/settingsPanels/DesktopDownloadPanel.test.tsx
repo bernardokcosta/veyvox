@@ -140,6 +140,12 @@ describe('DesktopDownloadPanel', () => {
       'href',
       asset('Veyvox-1.2.3-linux-arm64.deb'),
     );
+
+    await user.click(within(hero).getByRole('radio', { name: 'rpm' }));
+    expect(within(hero).getByRole('link', { name: 'Download for Linux' })).toHaveAttribute(
+      'href',
+      asset('Veyvox-1.2.3-linux-aarch64.rpm'),
+    );
   });
 
   it('moves the checked segment with the arrow keys', async () => {

@@ -13,10 +13,14 @@ typescript = ["dep:ts-rs", "veyvox-domain/typescript"]
 
 [dependencies]
 serde.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
 thiserror.workspace = true
 ts-rs = { workspace = true, optional = true }
+url.workspace = true
 veyvox-domain = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+rstest.workspace = true
 
 [[bin]]
 name = "protocol-types"

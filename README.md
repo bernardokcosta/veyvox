@@ -48,12 +48,12 @@ Use [Releases](https://github.com/bernardokcosta/veyvox/releases) to select a **
 | Platform | Installer patterns (`<version>` is the published release version) | Notes |
 | --- | --- | --- |
 | Windows | `Veyvox-<version>-win-x64.exe` / `-win-arm64.exe` | Choose your architecture; x64 is the fallback when unsure. Installers are not Authenticode-signed. |
-| Linux | `Veyvox-<version>-linux-x86_64.AppImage` / `-linux-arm64.AppImage`; `-linux-amd64.deb` / `-linux-arm64.deb` | AppImage or Debian package; artifacts are unsigned. |
-| macOS | `Veyvox-<version>-mac-arm64.dmg` / `-mac-x64.dmg` | Apple Silicon or Intel. Ad-hoc signed, not notarized; updates require a manual download. |
+| Linux | `Veyvox-<version>-linux-x86_64.AppImage` / `-linux-arm64.AppImage`; `-linux-amd64.deb` / `-linux-arm64.deb`; `-linux-x86_64.rpm` / `-linux-aarch64.rpm` | AppImage, Debian or RPM package; for glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36). The packages are not signed. |
+| macOS | `Veyvox-<version>-mac-arm64.dmg` / `-mac-x64.dmg` | Apple Silicon or Intel, macOS 12.3 or later. Ad-hoc signed, not notarized; updates require a manual download. |
 
 The app asks for your instance address. No central Veyvox account or public
-default server is required. Updater manifests and `.blockmap` files are not
-installers. Historical releases retain their original filenames.
+default server is required. The files `latest*.yml` and `veyvox-update.json` are for
+updates and are not installers. Historical releases retain their original filenames.
 
 See [desktop behavior](docs/systems/desktop.md) and [signing and security limits](docs/systems/desktop-security.md).
 

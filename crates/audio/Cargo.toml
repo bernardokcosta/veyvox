@@ -1,0 +1,83 @@
+[package]
+name = "veyvox-audio"
+description = "Microphones, speakers and sound of a computer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+parking_lot.workspace = true
+symphonia.workspace = true
+symphonia-opus.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+veyvox-voice.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_Multimedia",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Performance",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+] }
+# What `windows::core::implement` writes names it.
+windows-core.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+pulseaudio.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+ndk = { workspace = true, features = ["api-level-28", "audio"] }
+rustix = { workspace = true, features = ["time"] }
+veyvox-java.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2.workspace = true
+libc.workspace = true
+objc2.workspace = true
+objc2-av-foundation = { workspace = true, features = ["AVCaptureDevice", "AVMediaFormat"] }
+objc2-core-audio = { workspace = true, features = [
+    "AudioHardware",
+    "HostTime",
+    "block2",
+    "dispatch2",
+    "objc2",
+    "objc2-core-audio-types",
+    "objc2-foundation",
+] }
+objc2-core-audio-types = { workspace = true, features = ["CoreAudioBaseTypes"] }
+objc2-core-foundation = { workspace = true, features = ["CFArray", "CFDictionary", "CFNumber", "CFString"] }
+objc2-foundation = { workspace = true, features = ["NSArray", "NSString", "NSUUID", "NSValue"] }
+
+[dev-dependencies]
+rstest.workspace = true
+tracing-subscriber.workspace = true
+veyvox-voice = { workspace = true, features = ["testing"] }
+
+[lints.rust]
+future_incompatible = { level = "warn", priority = -1 }
+missing_docs = "warn"
+nonstandard_style = { level = "deny", priority = -1 }
+# Windows and macOS give sound only to who calls their C interfaces, each with its reason.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+expect_used = "deny"
+needless_collect = "deny"
+panic = "deny"
+redundant_clone = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"

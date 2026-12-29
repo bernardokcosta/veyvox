@@ -17,6 +17,7 @@ cargo fmt --all --check
 cargo clippy --all-targets --all-features --locked -- -D warnings
 cargo test --locked                          # one test: cargo test -p veyvox --test api <name>
 cargo build -p veyvox-media                  # voice and video; needs C++ and Python, not on Windows (use WSL)
+bash scripts/package-app.sh <folder>         # the packages of the desktop app for this computer: clients.md
 cargo build -p veyvox-game-js --profile game-engine --target wasm32-wasip1   # runs games written in JavaScript
 pnpm protocol                                # writes the TypeScript types of the wire format; commit them
 
@@ -55,9 +56,12 @@ crates/media/     — the program `veyvox-media`: calls, on mediasoup
 crates/play/      — the program `veyvox-play`: real-time games, on QUIC
 crates/link/      — how the server talks to those two
 crates/plugins/, crates/game-js/ — the sandbox for games, and the engine for those in JavaScript
+crates/embed/     — the program `veyvox-embed`: games and players of other sites in the desktop app, on Chromium (CEF)
+crates/pages/, crates/game-link/ — the rules for those pages and the bridge of games; their connection on a computer
+crates/package/   — the program `veyvox-package`: installers and packages of the desktop app, and the lists for updates
 packages/shared/  — types, permissions, constants of the clients
 packages/web/     — React 19 + Vite + Tailwind 3 + Zustand 5 SPA (served by the server in prod)
-packages/desktop/ — Electron 45 wrapper (main, preload, keybinds); packaged by release.yml
+packages/desktop/ — Electron 45 wrapper (main, preload, keybinds); no longer released, replaced by crates/desktop
 packages/mobile/  — Android WebView shell (Java in android/, built by scripts/build-android.mjs)
 examples/bots/    — bots that show the API
 benchmarks/       — chat, database, calls, failures of calls, games; in no release
@@ -110,4 +114,4 @@ Never commit, in code, tests, docs, plans, screenshots or commit messages: names
 
 ## Subsystem specs
 
-One file per subsystem under `docs/systems/` — **read the one you touch before changing it**: `server`, `database`, `api`, `websocket`, `permissions`, `voice`, `auth`, `bots`, `webhooks`, `dm-system`, `push`, `spaces`, `social`, `sounds`, `soundboard`, `games-platform`, `activity-presence`, `admin`, `uploads`, `embeds`, `search`, `desktop`, `desktop-security`, `mobile-ui`, `mobile-native`, `message-list`, `design-system`, `localization`, `diagnostics`, `deployment`, `security-scanning`, `web-security` (all `.md`).
+One file per subsystem under `docs/systems/` — **read the one you touch before changing it**: `server`, `database`, `api`, `websocket`, `permissions`, `voice`, `auth`, `bots`, `webhooks`, `dm-system`, `push`, `spaces`, `social`, `sounds`, `soundboard`, `games-platform`, `activity-presence`, `clients`, `admin`, `uploads`, `embeds`, `search`, `desktop`, `desktop-security`, `mobile-ui`, `mobile-native`, `message-list`, `design-system`, `localization`, `diagnostics`, `deployment`, `security-scanning`, `web-security` (all `.md`).

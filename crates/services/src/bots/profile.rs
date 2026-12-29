@@ -1,9 +1,15 @@
 //! What a bot is called, what it says about itself, and which permissions it asks for.
 
-use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use veyvox_domain::{ids::UserId, permissions::Permissions};
-use veyvox_protocol::{Activity, ActivityKind, ErrorCode, Patch, ServerEvent};
+use veyvox_domain::{
+    accounts::{ACTIVITY_NAME_MAX, AVATAR_COLORS, BIO_MAX, BOTS_MAX},
+    ids::UserId,
+    permissions::Permissions,
+};
+use veyvox_protocol::{
+    Activity, ActivityKind, ErrorCode, Patch, ServerEvent,
+    bots::{Bot, BotActivity, ChangeBot, FoundBot, NewBot},
+};
 use veyvox_store::{
     Write,
     rusqlite::{self, Connection, OptionalExtension, Row, params},
@@ -13,7 +19,7 @@ use super::need_own_bot;
 use crate::{
     App, Failure, Refusal, Result,
     accounts::{
-        AVATAR_COLORS, ProfileRow,
+        ProfileRow,
         settings::{limited, trim},
         tokens::new_bot_token,
     },
@@ -25,10 +31,6 @@ use crate::{
 
 const NAME_MIN: usize = 3;
 const NAME_MAX: usize = 32;
-const BIO_MAX: usize = 190;
-const ACTIVITY_NAME_MAX: usize = 128;
-/// Bots one person can have.
-const MAX_BOTS: i64 = 10;
 /// No password has this hash, so nobody signs in as a bot with one.
 const NO_PASSWORD: &str = "!bot";
 const SEARCH_MIN: usize = 2;
@@ -38,72 +40,6 @@ const FOUND_MAX: usize = 25;
 const COLUMNS: &str = "users.id, users.username, users.display_name, users.avatar_color, users.avatar, users.bio, \
     users.bot_activity, users.bot_requested_permissions, users.created_at";
 const WIDTH: usize = 9;
-
-/// A bot as whoever adds it to a space sees it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Bot {
-    /// Its account.
-    pub id: UserId,
-    /// The name it was made with, which stays.
-    pub username: String,
-    /// The name it shows.
-    pub display_name: Option<String>,
-    /// Colour shown instead of a picture.
-    pub avatar_color: Option<String>,
-    /// Its picture.
-    pub avatar: Option<String>,
-    /// What it says about itself.
-    pub bio: Option<String>,
-    /// What it does while it is connected.
-    pub activity: Option<BotActivity>,
-    /// What it asks for when it is added to a space.
-    pub requested_permissions: Permissions,
-    /// When it was made.
-    pub created_at: i64,
-}
-
-/// What a bot does while it is connected, as its owner chose.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct BotActivity {
-    /// What kind of thing.
-    #[serde(rename = "type")]
-    pub kind: ActivityKind,
-    /// What it is called.
-    pub name: String,
-}
-
-/// A bot that was found by its name.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct FoundBot {
-    /// The bot.
-    #[serde(flatten)]
-    pub bot: Bot,
-    /// Whose it is, unless they do not want to be found.
-    pub owner_username: Option<String>,
-}
-
-/// A bot that was just made.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct NewBot {
-    /// The bot.
-    pub bot: Bot,
-    /// Its first token, which is never shown again.
-    pub token: String,
-}
-
-/// `PATCH /bots/:id`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeBot {
-    pub display_name: Patch<String>,
-    pub avatar: Patch<String>,
-    pub bio: Patch<String>,
-    pub activity: Patch<Value>,
-    pub requested_permissions: Patch<String>,
-}
 
 /// A change after it was checked. Its picture is checked when it is stored.
 struct Checked {
@@ -115,106 +51,98 @@ struct Checked {
     requested_permissions: Patch<Permissions>,
 }
 
-impl Bot {
-    fn read(row: &Row<'_>) -> rusqlite::Result<Self> {
-        let activity: Option<String> = row.get(6)?;
-        let requested: Option<Permissions> = row.get(7)?;
+fn read(row: &Row<'_>) -> rusqlite::Result<Bot> {
+    let activity: Option<String> = row.get(6)?;
+    let requested: Option<Permissions> = row.get(7)?;
 
-        Ok(Self {
-            id: row.get(0)?,
-            username: row.get(1)?,
-            display_name: row.get(2)?,
-            avatar_color: row.get(3)?,
-            avatar: row.get(4)?,
-            bio: row.get(5)?,
-            activity: activity
-                .and_then(|activity| serde_json::from_str(&activity).ok())
-                .and_then(|activity| BotActivity::parse(&activity)),
-            requested_permissions: requested.unwrap_or_default() & Permissions::all(),
-            created_at: row.get(8)?,
-        })
-    }
+    Ok(Bot {
+        id: row.get(0)?,
+        username: row.get(1)?,
+        display_name: row.get(2)?,
+        avatar_color: row.get(3)?,
+        avatar: row.get(4)?,
+        bio: row.get(5)?,
+        activity: activity
+            .and_then(|activity| serde_json::from_str(&activity).ok())
+            .and_then(|activity| parse_activity(&activity)),
+        requested_permissions: requested.unwrap_or_default() & Permissions::all(),
+        created_at: row.get(8)?,
+    })
+}
 
-    pub(super) fn load(connection: &Connection, id: UserId) -> Result<Option<Self>> {
-        let bot = connection
-            .prepare_cached(&format!(
-                "SELECT {COLUMNS} FROM users WHERE id = ?1 AND is_bot = 1 AND is_deleted = 0"
-            ))?
-            .query_row([id], Self::read)
-            .optional()?;
-        Ok(bot)
+pub(super) fn load_bot(connection: &Connection, id: UserId) -> Result<Option<Bot>> {
+    let bot = connection
+        .prepare_cached(&format!(
+            "SELECT {COLUMNS} FROM users WHERE id = ?1 AND is_bot = 1 AND is_deleted = 0"
+        ))?
+        .query_row([id], read)
+        .optional()?;
+    Ok(bot)
+}
+
+/// Reads what an owner sent or what is stored.
+fn parse_activity(sent: &Value) -> Option<BotActivity> {
+    let kind = serde_json::from_value(sent.get("type")?.clone()).ok()?;
+    let name = sent.get("name")?.as_str()?.trim();
+    let is_right = kind != ActivityKind::Streaming
+        && (1..=ACTIVITY_NAME_MAX).contains(&name.encode_utf16().count());
+
+    is_right.then(|| BotActivity {
+        kind,
+        name: name.to_owned(),
+    })
+}
+
+fn shown_activity(chosen: BotActivity) -> Activity {
+    Activity {
+        kind: chosen.kind,
+        name: chosen.name,
+        details: None,
+        state: None,
+        timestamps: None,
+        playback: None,
+        assets: None,
+        url: None,
     }
 }
 
-impl BotActivity {
-    /// Reads what an owner sent or what is stored.
-    fn parse(sent: &Value) -> Option<Self> {
-        let kind = serde_json::from_value(sent.get("type")?.clone()).ok()?;
-        let name = sent.get("name")?.as_str()?.trim();
-        let is_right = kind != ActivityKind::Streaming
-            && (1..=ACTIVITY_NAME_MAX).contains(&name.encode_utf16().count());
-
-        is_right.then(|| Self {
-            kind,
-            name: name.to_owned(),
-        })
-    }
-
-    fn into_activity(self) -> Activity {
-        Activity {
-            kind: self.kind,
-            name: self.name,
-            details: None,
-            state: None,
-            timestamps: None,
-            playback: None,
-            assets: None,
-            url: None,
-        }
-    }
-}
-
-impl ChangeBot {
-    fn check(self) -> Result<Checked> {
-        let display_name = match trim(self.display_name) {
-            Patch::Keep => None,
-            Patch::Clear => return Err(ErrorCode::DisplayNameEmpty.into()),
-            name @ Patch::Set(_) => {
-                limited(name, NAME_MAX, ErrorCode::DisplayNameTooLong)?.apply(None)
+fn check(change: ChangeBot) -> Result<Checked> {
+    let display_name = match trim(change.display_name) {
+        Patch::Keep => None,
+        Patch::Clear => return Err(ErrorCode::DisplayNameEmpty.into()),
+        name @ Patch::Set(_) => limited(name, NAME_MAX, ErrorCode::DisplayNameTooLong)?.apply(None),
+    };
+    let activity = match change.activity {
+        Patch::Keep => Patch::Keep,
+        Patch::Clear => Patch::Clear,
+        Patch::Set(sent) => Patch::Set(parse_activity(&sent).ok_or_else(|| {
+            Refusal::new(ErrorCode::BotActivityInvalid).with("max", ACTIVITY_NAME_MAX)
+        })?),
+    };
+    let requested_permissions = match change.requested_permissions {
+        Patch::Keep => Patch::Keep,
+        Patch::Clear => return Err(ErrorCode::BotPermissionsInvalid.into()),
+        Patch::Set(sent) => {
+            let asked = parse_defined(&sent).ok_or(ErrorCode::BotPermissionsInvalid)?;
+            if asked.is_empty() {
+                Patch::Clear
+            } else {
+                Patch::Set(asked)
             }
-        };
-        let activity = match self.activity {
-            Patch::Keep => Patch::Keep,
-            Patch::Clear => Patch::Clear,
-            Patch::Set(sent) => Patch::Set(BotActivity::parse(&sent).ok_or_else(|| {
-                Refusal::new(ErrorCode::BotActivityInvalid).with("max", ACTIVITY_NAME_MAX)
-            })?),
-        };
-        let requested_permissions = match self.requested_permissions {
-            Patch::Keep => Patch::Keep,
-            Patch::Clear => return Err(ErrorCode::BotPermissionsInvalid.into()),
-            Patch::Set(sent) => {
-                let asked = parse_defined(&sent).ok_or(ErrorCode::BotPermissionsInvalid)?;
-                if asked.is_empty() {
-                    Patch::Clear
-                } else {
-                    Patch::Set(asked)
-                }
-            }
-        };
-
-        let checked = Checked {
-            display_name,
-            avatar: self.avatar,
-            bio: limited(self.bio, BIO_MAX, ErrorCode::BioTooLong)?,
-            activity,
-            requested_permissions,
-        };
-        if checked.is_empty() {
-            Err(ErrorCode::NoFieldsToUpdate.into())
-        } else {
-            Ok(checked)
         }
+    };
+
+    let checked = Checked {
+        display_name,
+        avatar: change.avatar,
+        bio: limited(change.bio, BIO_MAX, ErrorCode::BioTooLong)?,
+        activity,
+        requested_permissions,
+    };
+    if checked.is_empty() {
+        Err(ErrorCode::NoFieldsToUpdate.into())
+    } else {
+        Ok(checked)
     }
 }
 
@@ -251,7 +179,7 @@ impl App {
                         "SELECT {COLUMNS} FROM users WHERE bot_owner_id = ?1 AND is_bot = 1 AND is_deleted = 0 \
                          ORDER BY created_at, id"
                     ))?
-                    .query_map([owner_id], Bot::read)?
+                    .query_map([owner_id], read)?
                     .collect::<Result<_, _>>()?;
                 Ok(bots)
             })
@@ -284,7 +212,7 @@ impl App {
                          ORDER BY users.username LIMIT {FOUND_MAX}"
                     ))?
                     .query_map([text], |row| {
-                        Ok(FoundBot { bot: Bot::read(row)?, owner_username: row.get(WIDTH)? })
+                        Ok(FoundBot { bot: read(row)?, owner_username: row.get(WIDTH)? })
                     })?
                     .collect::<Result<_, _>>()?;
                 Ok(found)
@@ -317,8 +245,8 @@ impl App {
                     [owner_id],
                     |row| row.get(0),
                 )?;
-                if owned >= MAX_BOTS {
-                    return Err(Refusal::new(ErrorCode::BotLimitReached).with("max", MAX_BOTS).into());
+                if usize::try_from(owned).is_ok_and(|owned| owned >= BOTS_MAX) {
+                    return Err(Refusal::new(ErrorCode::BotLimitReached).with("max", BOTS_MAX).into());
                 }
 
                 let now = clock::now();
@@ -336,7 +264,7 @@ impl App {
                 )?;
                 app.facts.refresh_account(write, id)?;
 
-                let bot = Bot::load(write, id)?.ok_or(ErrorCode::BotNotFound)?;
+                let bot = load_bot(write, id)?.ok_or(ErrorCode::BotNotFound)?;
                 Ok::<_, Failure>(NewBot { bot, token })
             })
             .await
@@ -361,12 +289,12 @@ impl App {
         self.store
             .write(move |write| {
                 need_own_bot(write, owner_id, bot_id)?;
-                let change = change.check()?;
-                let old = Bot::load(write, bot_id)?.ok_or(ErrorCode::BotNotFound)?;
+                let change = check(change)?;
+                let old = load_bot(write, bot_id)?.ok_or(ErrorCode::BotNotFound)?;
 
                 app.store_bot(write, owner_id, &old, change)?;
                 app.show_bot(write, bot_id)?;
-                let new = Bot::load(write, bot_id)?.ok_or(ErrorCode::BotNotFound)?;
+                let new = load_bot(write, bot_id)?.ok_or(ErrorCode::BotNotFound)?;
 
                 // Whatever its program shows stays, unless its owner chose something else.
                 if new.activity != old.activity {
@@ -375,7 +303,7 @@ impl App {
                         .activity
                         .clone()
                         .into_iter()
-                        .map(BotActivity::into_activity)
+                        .map(shown_activity)
                         .collect();
                     write.after_commit(move || app.set_activities(bot_id, activities));
                 }
@@ -504,7 +432,7 @@ mod tests {
     #[case(json!({ "type": "playing" }))]
     #[case(json!("playing"))]
     fn an_activity_without_a_kind_or_a_short_name_is_none(#[case] sent: Value) {
-        assert_eq!(BotActivity::parse(&sent), None);
+        assert_eq!(parse_activity(&sent), None);
     }
 
     #[rstest]

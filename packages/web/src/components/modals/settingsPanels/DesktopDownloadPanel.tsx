@@ -14,7 +14,7 @@ import './DesktopDownloadPanel.css';
 type Platform = 'windows' | 'mac' | 'linux';
 
 /** The two Linux package formats electron-builder emits. */
-type LinuxKind = 'appimage' | 'deb';
+type LinuxKind = 'appimage' | 'deb' | 'rpm';
 
 /**
  * The order the quiet tiles are offered in, and the order of the stacked three.
@@ -380,6 +380,7 @@ export function DesktopDownloadPanel({ version }: { version: string | null }) {
   const linuxKindSegments: readonly Segment<LinuxKind>[] = [
     { value: 'appimage', label: t('desktopDownload.kind.appimage') },
     { value: 'deb', label: t('desktopDownload.kind.deb') },
+    { value: 'rpm', label: t('desktopDownload.kind.rpm') },
   ];
   // Windows and Linux name their chips the same way; macOS has its own names.
   const plainArchSegments: readonly Segment<DesktopArch>[] = [

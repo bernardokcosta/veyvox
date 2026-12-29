@@ -449,21 +449,28 @@ needed. Optional app updates and release artifact verification remain enabled.
 
 ### Desktop
 
-The release matrix builds with `--publish never`, contents-read permission and
-no publishing token. Every platform verifies packaged fork-owned
-`app-update.yml`, the exact expected installers/manifests, fuses and (macOS)
-bundle signatures before uploading its immutable artifact. Windows also
-verifies each target-only native capture addon. A required matching-host native
-workflow and successful main-branch CI for the exact tag commit gate the sole
-contents-write publisher. Tag-scoped concurrency never cancels an active upload.
+What the packages are and how they are made is in [clients.md](clients.md#packages). The
+workflow `release.yml` has these jobs:
 
-`desktop-release-assets.mjs` rejects absent/extra/empty assets, duplicate or
-nested basenames, symlinks, unsafe updater references, wrong versions and
-size/SHA-512 mismatches. Four artifact directories are inspected separately
-before exclusive assembly into the exact 16-file release inventory. Its YAML
-parser is build-time `js-yaml` already pinned via electron-builder, not a server
-dependency. `verify-desktop-build.mjs` checks real outputs and packaged publisher
-identity even when publication is disabled.
+1. `build`: six computers, one for each system and architecture. They can only read, have no
+   key, and upload the packages and nothing else.
+2. `validate`: puts the ten packages together and writes the lists for Electron apps.
+   `desktop-release-assets.mjs` then checks them without the program that wrote them: missing,
+   additional or empty files, links, wrong versions, sizes and digests all stop the release.
+3. `installed` and `installed-rpm`: replace two old Electron apps (`1.18.7` and
+   `1.19.0-beta-2`) by the new packages on Windows, Ubuntu and macOS, start the new
+   app and remove it; install the `.rpm` on Fedora and start the AppImage without FUSE.
+4. `sign`, only for a tag: the only job with the key of the updates. It refuses a key that does
+   not belong to the one in the app. The complete release has 16 files: ten packages, four
+   lists for Electron apps, `veyvox-update.json` and its signature.
+5. `publish`, only for a tag: the only job that can write. It waits for CI of the exact commit.
+
+Once, before the first release: make the key and set `VEYVOX_UPDATE_KEY` and
+`VEYVOX_UPDATE_SECRET`, as [clients.md](clients.md#the-signed-list) says. Without the public one
+the build of a tag stops at once.
+
+Runs of the same tag never cancel each other. The YAML parser of the scripts is the `js-yaml`
+that electron-builder brings; it is not a dependency of the server.
 
 `publish-desktop-release.mjs --prepare` resolves the existing immutable tag,
 selects/creates one draft and records its numeric id; finalization explicitly
@@ -502,12 +509,11 @@ SQLite backup/environment/image rollback record, and restart only Veyvox.
 Unavailable hardware/historical-host acceptance must remain explicit; a green
 workflow is not a substitute for installed-app or active-media recovery tests.
 
-Release-workflow PR/manual runs are read-only candidates: they build all four
+Release-workflow PR/manual runs are read-only candidates: they build all six
 platform groups and validate/assemble the real complete inventory before an
 immutable version tag is created. Only a tag **push** enables the publishing
 job; a manual/PR run can never create a draft or upload public release assets.
-This catches platform-specific `--publish never` output issues without having
-to move a tag or repair an already-public partial release.
+This catches problems of one platform without having to move a tag or repair an already-public partial release.
 ## 10. Quick reference
 
 | Task | Command |

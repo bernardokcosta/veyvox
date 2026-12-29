@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use veyvox_domain::ids::{ItemId, MessageId, UserId};
 
+use crate::ErrorBody;
+
 /// How somebody appears to others.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
@@ -18,7 +20,7 @@ pub enum Status {
 }
 
 /// An account as others see it, or as its owner does ([`User::own`]).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[cfg_attr(feature = "typescript", ts(concrete(Id = UserId)))]
 #[serde(rename_all = "camelCase")]
@@ -47,7 +49,7 @@ pub struct User<Id = UserId> {
     /// Whether it manages the instance.
     pub is_admin: bool,
     /// Only the id is left of a deleted account.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "typescript", ts(optional = nullable))]
     pub is_deleted: bool,
     /// Whether a program uses it.
@@ -64,8 +66,19 @@ pub struct User<Id = UserId> {
     pub own: Option<OwnSettings>,
 }
 
+impl<Id> User<Id> {
+    /// The name it shows: its display name, or the one it signs in with.
+    #[must_use]
+    pub fn shown_name(&self) -> &str {
+        self.display_name
+            .as_deref()
+            .filter(|name| !name.is_empty())
+            .unwrap_or(&self.username)
+    }
+}
+
 /// Settings of an account that only its owner sees.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct OwnSettings {
@@ -76,7 +89,7 @@ pub struct OwnSettings {
 }
 
 /// `POST /auth/register`.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RegisterRequest {
     /// The wanted name.
@@ -94,7 +107,7 @@ pub struct RegisterRequest {
 }
 
 /// `POST /auth/login`.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LoginRequest {
     /// The name.
     #[serde(default)]
@@ -105,12 +118,51 @@ pub struct LoginRequest {
 }
 
 /// A session and whose it is.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthResponse {
     /// Goes into `Authorization: Bearer`.
     pub token: String,
     /// The account, as its owner sees it.
     pub user: User,
+}
+
+/// Whether a name can be signed up with.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct NameAnswer {
+    /// Whether it can.
+    pub available: bool,
+    /// Why not, in English.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    /// Why not.
+    #[serde(flatten)]
+    pub error: Option<ErrorBody>,
+}
+
+/// Whether an invite to sign up works. A wrong one and one that was taken back look the
+/// same, so that nobody can find out which there were.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InviteAnswer {
+    /// Whether it does.
+    pub valid: bool,
+    /// Its name, if it does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Why not, if it does not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<BadInvite>,
+}
+
+/// Why an invite does not work.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BadInvite {
+    /// Its time is over.
+    Expired,
+    /// It was used as often as allowed.
+    Exhausted,
+    /// There is none.
+    Invalid,
 }
 
 /// Something somebody is doing.
@@ -148,8 +200,25 @@ pub struct Activity {
     pub url: Option<String>,
 }
 
+impl Activity {
+    /// One with nothing but a name.
+    #[must_use]
+    pub const fn new(kind: ActivityKind, name: String) -> Self {
+        Self {
+            kind,
+            name,
+            details: None,
+            state: None,
+            timestamps: None,
+            playback: None,
+            assets: None,
+            url: None,
+        }
+    }
+}
+
 /// The kinds of [`Activity`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -162,7 +231,7 @@ pub enum ActivityKind {
 }
 
 /// When an [`Activity`] began and ends, in milliseconds since 1970.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct ActivityTimestamps {
@@ -187,7 +256,7 @@ pub struct ActivityPlayback {
 }
 
 /// Pictures of an [`Activity`] and what they show.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -207,7 +276,7 @@ pub struct ActivityAssets {
 }
 
 /// How far somebody has read a conversation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct ReadState {
@@ -218,7 +287,7 @@ pub struct ReadState {
 }
 
 /// Somebody's friend.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -262,7 +331,7 @@ impl Friend {
 }
 
 /// Somebody asking somebody to be friends.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
@@ -273,7 +342,7 @@ pub struct FriendRequest {
     pub status: RequestStatus,
     pub created_at: i64,
     /// The other one of the two.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(optional))]
     pub user: Option<User>,
 }

@@ -1,22 +1,13 @@
 //! The password of an account.
 
-use serde::Deserialize;
-use veyvox_domain::ids::UserId;
-use veyvox_protocol::ErrorCode;
+use veyvox_domain::{
+    accounts::{PASSWORD_MIN, is_long_enough},
+    ids::UserId,
+};
+use veyvox_protocol::{ChangePassword, ErrorCode};
 use veyvox_store::StoreError;
 
-use super::PASSWORD_MIN;
 use crate::{App, Failure, Refusal, Result, clock};
-
-/// `POST /users/@me/change-password`.
-#[derive(Clone, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[derive(Default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangePassword {
-    pub current_password: String,
-    pub new_password: String,
-}
 
 impl App {
     /// Whether this is somebody's password.
@@ -42,7 +33,7 @@ impl App {
     /// Refuses with `password_too_short`, `password_required`, `rate_limited` or
     /// `current_password_incorrect`.
     pub async fn change_password(&self, user_id: UserId, change: ChangePassword) -> Result<String> {
-        if change.new_password.encode_utf16().count() < PASSWORD_MIN {
+        if !is_long_enough(&change.new_password) {
             return Err(Refusal::new(ErrorCode::PasswordTooShort)
                 .with("min", PASSWORD_MIN)
                 .into());

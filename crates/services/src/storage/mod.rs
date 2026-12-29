@@ -11,12 +11,12 @@ mod scan;
 
 use std::{cmp::Reverse, io, path::Path};
 
-use serde::Serialize;
 use tokio::{sync::Mutex, task};
+use veyvox_protocol::admin::{Cleanup, DiskRun, StorageStats};
 use veyvox_store::rusqlite::{self, Connection};
 
 pub use self::{
-    disk::{CHECK_MINUTES, DiskCleanup, DiskRun, DiskStage, DiskStatus, DiskUsage},
+    disk::{CHECK_MINUTES, DiskUsage},
     scan::StoredFile,
 };
 use crate::{App, Failure, Result, clock};
@@ -36,23 +36,19 @@ pub(crate) struct Storage {
     last_run: parking_lot::Mutex<Option<DiskRun>>,
 }
 
-/// What a cleanup did, or would do.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Cleanup {
-    /// Whether nothing was deleted, only counted.
-    pub dry_run: bool,
-    /// How many files.
-    pub deleted_files: u64,
-    /// How large they were together.
-    pub freed_bytes: u64,
-    /// How many attachments the database does not know any more.
-    pub deleted_attachment_records: u64,
-    /// The first of what went wrong.
-    pub errors: Vec<String>,
+/// How a cleanup goes on.
+trait Tally {
+    /// Nothing is done yet.
+    fn new(dry_run: bool) -> Self;
+    /// Deletes a file, or only counts it. One that is gone already does not count.
+    fn remove(&mut self, directory: &Path, file: &StoredFile);
+    /// Notes what went wrong.
+    fn fail(&mut self, error: String);
+    /// Adds what another did.
+    fn add(&mut self, other: Self);
 }
 
-impl Cleanup {
+impl Tally for Cleanup {
     fn new(dry_run: bool) -> Self {
         Self {
             dry_run,
@@ -60,7 +56,6 @@ impl Cleanup {
         }
     }
 
-    /// Deletes a file, or only counts it. One that is gone already does not count.
     fn remove(&mut self, directory: &Path, file: &StoredFile) {
         let removed = if self.dry_run {
             Ok(())
@@ -94,44 +89,6 @@ impl Cleanup {
             self.fail(error);
         }
     }
-}
-
-/// How many files there are of one kind.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct StorageKind {
-    /// Which kind: `image`, `video`, `audio`, `document` or `other`.
-    #[serde(rename = "type")]
-    pub kind: &'static str,
-    /// How many.
-    pub count: u64,
-    /// How large they are together.
-    pub size: u64,
-}
-
-/// What is in the directory of uploads, in numbers and bytes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct StorageStats {
-    pub total_files: u64,
-    pub total_size: u64,
-    pub referenced_files: u64,
-    pub referenced_size: u64,
-    /// Files nothing shows.
-    pub orphaned_files: u64,
-    pub orphaned_size: u64,
-    /// Files somebody uploaded and never sent.
-    pub unlinked_attachments: u64,
-    pub unlinked_size: u64,
-    /// Attachments whose message is gone. The database does not let that happen any
-    /// more, so there are none.
-    pub dangling_attachments: u64,
-    pub dangling_size: u64,
-    /// Uploads that stopped before they were whole.
-    pub stale_tus_sessions: u64,
-    pub stale_tus_size: u64,
-    /// The largest kind first.
-    pub breakdown: Vec<StorageKind>,
 }
 
 impl App {

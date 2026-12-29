@@ -3,16 +3,13 @@
 use std::collections::HashSet;
 
 use veyvox_domain::ids::{ConversationId, ItemId, MessageId, SpaceId, UserId};
-use veyvox_protocol::{Attachment, ErrorCode, MessageKind, ServerEvent};
+use veyvox_protocol::{Attachment, Bookmark, BookmarkKind, ErrorCode, MessageKind, ServerEvent};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, OptionalExtension, params},
 };
 
-use super::{
-    Bookmark, BookmarkKind,
-    view::{THIS_ONE, text_of, this_one},
-};
+use super::view::{THIS_ONE, text_of, this_one};
 use crate::{
     App, Failure, Result,
     accounts::ProfileRow,
@@ -92,8 +89,7 @@ impl App {
                 }
 
                 let event = ServerEvent::BookmarkAdded {
-                    bookmark: serde_json::to_value(&bookmark)
-                        .map_err(|error| Failure::Broken(error.to_string()))?,
+                    bookmark: Box::new(bookmark.clone()),
                 };
                 app.announce(write, Audience::User(user_id), event);
                 Ok(Saved::Now(Box::new(bookmark)))
@@ -120,7 +116,7 @@ impl App {
             params![
                 id,
                 user_id,
-                kind.stored(),
+                kind.as_str(),
                 message.id,
                 message.conversation_id,
                 place.space_id,

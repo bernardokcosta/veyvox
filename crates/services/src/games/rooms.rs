@@ -5,22 +5,25 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 use futures_util::future::join_all;
-use serde::{Deserialize, Serialize, Serializer};
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use veyvox_domain::{
     ids::{ConversationId, SpaceId, UserId},
     permissions::Permissions,
 };
 use veyvox_plugins::{CallError, Instance, RawValue, Thrown};
-use veyvox_protocol::{ChannelKind, ErrorCode, play::Simulation};
+use veyvox_protocol::{
+    ChannelKind, ErrorCode,
+    games::{Admission, CreatedRoom, Features, OptionalPermission, Permission},
+    play::Simulation,
+};
 
 use super::{
     host::PROGRESSION_ERROR,
     library::{self, game_id as check_id},
-    manifest::{OptionalPermission, Permission},
     runtime::Version,
 };
-use crate::{App, Failure, Result, play::Admission};
+use crate::{App, Failure, Result};
 
 /// The longest id a game may give a room.
 const MAX_ROOM_ID: usize = 128;
@@ -35,45 +38,6 @@ pub struct RoomId {
     pub game_id: String,
     /// The id the game gave it.
     pub room_id: String,
-}
-
-/// What the players of a room can do besides playing. This is decided when the room is
-/// opened, and stays.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Features {
-    /// Whether their clients can send each other messages in real time.
-    #[serde(
-        rename = "realtime",
-        skip_serializing_if = "is_off",
-        serialize_with = "one"
-    )]
-    pub is_realtime: bool,
-    /// Whether they may be connected directly, and so learn each other's address.
-    #[serde(
-        rename = "realtimeDirect",
-        skip_serializing_if = "is_off",
-        serialize_with = "one"
-    )]
-    pub is_direct: bool,
-    /// Whether the rules of the game are calculated on the server.
-    #[serde(
-        rename = "realtimeSimulation",
-        skip_serializing_if = "is_off",
-        serialize_with = "one"
-    )]
-    pub is_simulated: bool,
-}
-
-#[expect(clippy::trivially_copy_pass_by_ref, reason = "serde calls it so")]
-const fn is_off(is_on: &bool) -> bool {
-    !*is_on
-}
-
-/// Features have a version, which is the first one of each so far.
-#[expect(clippy::trivially_copy_pass_by_ref, reason = "serde calls it so")]
-fn one<S: Serializer>(_: &bool, serializer: S) -> Result<S::Ok, S::Error> {
-    serializer.serialize_u8(1)
 }
 
 /// A room that is open.
@@ -92,20 +56,6 @@ impl Room {
             setup: self.setup.clone(),
         })
     }
-}
-
-/// A room that was just opened.
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CreatedRoom {
-    /// Its id.
-    pub room_id: String,
-    /// The version it runs.
-    pub version: String,
-    /// What its players may do.
-    pub features: Features,
-    /// What the game says to whoever opened it.
-    pub result: Option<Box<RawValue>>,
 }
 
 #[derive(Deserialize)]

@@ -1,11 +1,13 @@
 //! The roles of a space: creating, changing and deleting them.
 
-use serde::Deserialize;
 use veyvox_domain::{
     ids::{RoleId, SpaceId, UserId},
     permissions::{HierarchyStanding, Permissions, check_role_change, role_version},
 };
-use veyvox_protocol::{ErrorCode, Role};
+use veyvox_protocol::{
+    ErrorCode, Role,
+    spaces::{ChangeRole, CreateRole},
+};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, params},
@@ -22,54 +24,6 @@ use crate::{App, Failure, Refusal, Result, clock, facts::Space};
 const DEFAULT_NAME: &str = "new role";
 /// Where a new role comes: right above the one everybody has.
 const BOTTOM: i64 = 1;
-
-/// `POST /spaces/:id/roles`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct CreateRole {
-    pub name: Option<String>,
-    pub color: Option<String>,
-    /// Without them: what everybody in a new space may do, as far as whoever creates
-    /// the role may.
-    pub permissions: Option<String>,
-    pub mentionable: Option<bool>,
-    pub hoisted: Option<bool>,
-}
-
-/// `PATCH /spaces/:id/roles/:id`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeRole {
-    pub name: Option<String>,
-    pub color: Option<String>,
-    /// From 1, right above the role everybody has. The others make room.
-    pub position: Option<i64>,
-    /// The role it goes right above, whatever `position` says: that can be from a list
-    /// that is out of date.
-    pub above: Option<String>,
-    /// The same, right below.
-    pub below: Option<String>,
-    pub permissions: Option<String>,
-    /// The version of the permissions the change started from.
-    pub permissions_version: Option<String>,
-    pub mentionable: Option<bool>,
-    pub hoisted: Option<bool>,
-}
-
-impl ChangeRole {
-    const fn is_empty(&self) -> bool {
-        self.name.is_none()
-            && self.color.is_none()
-            && self.position.is_none()
-            && self.above.is_none()
-            && self.below.is_none()
-            && self.permissions.is_none()
-            && self.mentionable.is_none()
-            && self.hoisted.is_none()
-    }
-}
 
 /// A change that is all right, with what is to be stored.
 struct CheckedChange {
@@ -164,7 +118,7 @@ impl App {
                 let space = app.space_in(write, user_id, space_id, Permissions::MANAGE_ROLES)?;
                 let own = app.permissions_of(&space, user_id);
                 let standing = app.standing_of(write, &space, user_id)?;
-                let change = change.check(write, &space, role_id, own, standing)?;
+                let change = checked(change, write, &space, role_id, own, standing)?;
 
                 write.execute(
                     "UPDATE roles SET name = coalesce(?2, name), color = coalesce(?3, color), \
@@ -247,109 +201,108 @@ impl App {
     }
 }
 
-impl ChangeRole {
-    /// Checks everything before anything is stored, for somebody who holds `own` in
-    /// the space and has this `standing`.
-    fn check(
-        self,
-        write: &Connection,
-        space: &Space,
-        role_id: RoleId,
-        own: Permissions,
-        standing: HierarchyStanding,
-    ) -> Result<CheckedChange> {
-        let is_everyone = role_id == space.id.everyone_role();
-        let role = space
-            .roles
-            .get(&role_id)
-            .ok_or_else(|| not_in_space(&role_id.to_string()))?;
-        if !standing.can_manage_role_at(role.position) {
-            return Err(ErrorCode::RoleHierarchy.into());
-        }
-        if self.is_empty() {
-            return Err(ErrorCode::NoFieldsToUpdate.into());
-        }
-
-        let order = self.new_order(write, space, role_id, standing)?;
-        let name = self.name.as_deref().map(role_name).transpose()?;
-        if let Some(name) = &name {
-            if name.is_empty() {
-                return Err(ErrorCode::RoleNameRequired.into());
-            }
-            if is_name_taken(write, space.id, name, Some(role_id))? {
-                return Err(ErrorCode::RoleNameTaken.into());
-            }
-        }
-        if is_everyone && self.mentionable == Some(true) {
-            return Err(ErrorCode::EveryoneRoleNotMentionable.into());
-        }
-        if is_everyone && self.hoisted == Some(true) {
-            return Err(ErrorCode::EveryoneRoleNotHoistable.into());
-        }
-
-        let permissions = self.permissions.as_deref().map(parse).transpose()?;
-        if let Some(permissions) = permissions {
-            if let Some(version) = &self.permissions_version
-                && *version != role_version(role.permissions)
-            {
-                return Err(ErrorCode::RolePermissionsConflict.into());
-            }
-            check_role_change(own, role.permissions, permissions).map_err(unheld)?;
-        }
-
-        Ok(CheckedChange {
-            name,
-            color: self.color.map(role_color).transpose()?,
-            permissions,
-            mentionable: self.mentionable,
-            hoisted: self.hoisted,
-            order,
-        })
+/// Checks everything before anything is stored, for somebody who holds `own` in
+/// the space and has this `standing`.
+fn checked(
+    change: ChangeRole,
+    write: &Connection,
+    space: &Space,
+    role_id: RoleId,
+    own: Permissions,
+    standing: HierarchyStanding,
+) -> Result<CheckedChange> {
+    let is_everyone = role_id == space.id.everyone_role();
+    let role = space
+        .roles
+        .get(&role_id)
+        .ok_or_else(|| not_in_space(&role_id.to_string()))?;
+    if !standing.can_manage_role_at(role.position) {
+        return Err(ErrorCode::RoleHierarchy.into());
+    }
+    if change.is_empty() {
+        return Err(ErrorCode::NoFieldsToUpdate.into());
     }
 
-    /// The order of all roles after the move that is asked for.
-    fn new_order(
-        &self,
-        write: &Connection,
-        space: &Space,
-        role_id: RoleId,
-        standing: HierarchyStanding,
-    ) -> Result<Option<Vec<RoleId>>> {
-        let everyone = space.id.everyone_role();
-        let anchor = match (&self.above, &self.below) {
-            (Some(_), Some(_)) => return Err(invalid("above")),
-            (Some(anchor), None) => Some((anchor, Side::Above)),
-            (None, Some(anchor)) => Some((anchor, Side::Below)),
-            (None, None) => None,
-        };
-        if anchor.is_none() && self.position.is_none() {
-            return Ok(None);
+    let order = new_order(&change, write, space, role_id, standing)?;
+    let name = change.name.as_deref().map(role_name).transpose()?;
+    if let Some(name) = &name {
+        if name.is_empty() {
+            return Err(ErrorCode::RoleNameRequired.into());
         }
-        if role_id == everyone {
-            return Err(invalid("position"));
+        if is_name_taken(write, space.id, name, Some(role_id))? {
+            return Err(ErrorCode::RoleNameTaken.into());
         }
-
-        let mut order = load_order(write, space.id)?;
-        let position = if let Some((anchor, side)) = anchor {
-            let anchor_id = anchor
-                .parse()
-                .ok()
-                .filter(|id| space.roles.contains_key(id))
-                .ok_or_else(|| not_in_space(anchor))?;
-            position_next_to(&order, role_id, anchor_id, side, everyone)
-        } else {
-            self.position
-                .and_then(|position| usize::try_from(position).ok())
-                .filter(|position| *position > 0)
-        }
-        .ok_or_else(|| invalid("position"))?;
-        if !standing.can_manage_role_at(i64::try_from(position).unwrap_or(i64::MAX)) {
-            return Err(ErrorCode::RoleHierarchy.into());
-        }
-
-        move_to(&mut order, role_id, position);
-        Ok(Some(order))
     }
+    if is_everyone && change.mentionable == Some(true) {
+        return Err(ErrorCode::EveryoneRoleNotMentionable.into());
+    }
+    if is_everyone && change.hoisted == Some(true) {
+        return Err(ErrorCode::EveryoneRoleNotHoistable.into());
+    }
+
+    let permissions = change.permissions.as_deref().map(parse).transpose()?;
+    if let Some(permissions) = permissions {
+        if let Some(version) = &change.permissions_version
+            && *version != role_version(role.permissions)
+        {
+            return Err(ErrorCode::RolePermissionsConflict.into());
+        }
+        check_role_change(own, role.permissions, permissions).map_err(unheld)?;
+    }
+
+    Ok(CheckedChange {
+        name,
+        color: change.color.map(role_color).transpose()?,
+        permissions,
+        mentionable: change.mentionable,
+        hoisted: change.hoisted,
+        order,
+    })
+}
+
+/// The order of all roles after the move that is asked for.
+fn new_order(
+    change: &ChangeRole,
+    write: &Connection,
+    space: &Space,
+    role_id: RoleId,
+    standing: HierarchyStanding,
+) -> Result<Option<Vec<RoleId>>> {
+    let everyone = space.id.everyone_role();
+    let anchor = match (&change.above, &change.below) {
+        (Some(_), Some(_)) => return Err(invalid("above")),
+        (Some(anchor), None) => Some((anchor, Side::Above)),
+        (None, Some(anchor)) => Some((anchor, Side::Below)),
+        (None, None) => None,
+    };
+    if anchor.is_none() && change.position.is_none() {
+        return Ok(None);
+    }
+    if role_id == everyone {
+        return Err(invalid("position"));
+    }
+
+    let mut order = load_order(write, space.id)?;
+    let position = if let Some((anchor, side)) = anchor {
+        let anchor_id = anchor
+            .parse()
+            .ok()
+            .filter(|id| space.roles.contains_key(id))
+            .ok_or_else(|| not_in_space(anchor))?;
+        position_next_to(&order, role_id, anchor_id, side, everyone)
+    } else {
+        change
+            .position
+            .and_then(|position| usize::try_from(position).ok())
+            .filter(|position| *position > 0)
+    }
+    .ok_or_else(|| invalid("position"))?;
+    if !standing.can_manage_role_at(i64::try_from(position).unwrap_or(i64::MAX)) {
+        return Err(ErrorCode::RoleHierarchy.into());
+    }
+
+    move_to(&mut order, role_id, position);
+    Ok(Some(order))
 }
 
 /// The refusal of a role that is of another space, or of none.

@@ -1,16 +1,17 @@
 name: Release Desktop
 
+# The app for Windows, Linux and macOS, and the one for Android, from a tag. By hand, or for a
+# pull request that changes the packages, everything is built and tried and nothing published.
 on:
   pull_request:
     paths:
       - '.github/workflows/release.yml'
       - '.github/release-notes/**'
+      - 'crates/package/**'
+      - 'crates/update/**'
       - 'scripts/*desktop*release*'
-      - 'scripts/verify-desktop-build.mjs'
+      - 'scripts/package-app.sh'
       - 'scripts/verify-installed-update.mjs'
-      - 'scripts/installed-update.test.mjs'
-      - 'scripts/fixtures/installed-update.html'
-      - 'packages/desktop/**'
   workflow_dispatch:
   push:
     tags:
@@ -23,6 +24,9 @@ concurrency:
   group: desktop-release-${{ github.ref_name }}
   cancel-in-progress: false
 
+env:
+  CARGO_INCREMENTAL: '0'
+
 jobs:
   mobile-apk:
     name: Android APK (WebView)
@@ -32,279 +36,119 @@ jobs:
       ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
       ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
 
-  native-sdr:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
-    uses: ./.github/workflows/native-sdr-capture.yml
-
   build:
-    # Build-only matrix: no release writer, no GH_TOKEN, immutable artifacts.
+    # Nothing here can write a release, and nothing here has a key.
+    name: Packages (${{ matrix.artifact }})
     permissions:
       contents: read
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         include:
-          # macOS — universal build (arm64 + x64) on Apple Silicon runner
-          - os: macos-latest
-            args: --mac --arm64 --x64
-            artifact: release-mac
-            files: |
-              packages/desktop/dist-electron/*-mac-*.dmg
-              packages/desktop/dist-electron/*-mac-*.dmg.blockmap
-              packages/desktop/dist-electron/latest-mac.yml
-          # Windows — x64 + arm64 on x64 runner.
-          # Pinned to windows-2022 (VS 2022 / v17): the windows-latest image
-          # ships VS "18", which the node-gyp bundled with electron-rebuild
-          # cannot detect ("unknown version undefined") when compiling
-          # uiohook-napi in postinstall.
-          - os: windows-2022
-            args: --win --x64 --arm64
-            artifact: release-windows
-            files: |
-              packages/desktop/dist-electron/*-win-*.exe
-              packages/desktop/dist-electron/*-win-*.exe.blockmap
-              packages/desktop/dist-electron/latest.yml
-          # Linux — x64 on x64 runner
-          - os: ubuntu-latest
-            args: --linux --x64
-            artifact: release-linux-x64
-            files: |
-              packages/desktop/dist-electron/*-linux-x86_64.AppImage
-              packages/desktop/dist-electron/*-linux-amd64.deb
-              packages/desktop/dist-electron/latest-linux.yml
-          # Linux — arm64 on arm64 runner
-          - os: ubuntu-24.04-arm
-            args: --linux --arm64
-            artifact: release-linux-arm64
-            files: |
-              packages/desktop/dist-electron/*-linux-arm64.AppImage
-              packages/desktop/dist-electron/*-linux-arm64.deb
-              packages/desktop/dist-electron/latest-linux-arm64.yml
-
+          - artifact: release-windows-x64
+            os: windows-2022
+          - artifact: release-windows-arm64
+            os: windows-11-arm
+          - artifact: release-mac-x64
+            os: macos-15-intel
+          - artifact: release-mac-arm64
+            os: macos-15
+          # In an old Ubuntu, because the packages need at least the glibc of where they are
+          # built. In a container, because the runners of 22.04 end in April 2027.
+          - artifact: release-linux-x64
+            os: ubuntu-latest
+            container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
+            rustup: x86_64-unknown-linux-gnu/rustup-init
+            rustup-sha256: dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
+          - artifact: release-linux-arm64
+            os: ubuntu-24.04-arm
+            container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
+            rustup: aarch64-unknown-linux-gnu/rustup-init
+            rustup-sha256: 62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125
     runs-on: ${{ matrix.os }}
-
+    container: ${{ matrix.container }}
+    defaults:
+      run:
+        shell: bash
     steps:
-      - name: Harden the runner
-        if: runner.os == 'Linux'
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
+      # An app without the public key never updates itself.
+      - name: Require the public key of the updates
+        if: github.ref_type == 'tag'
+        env:
+          VEYVOX_UPDATE_KEY: ${{ vars.VEYVOX_UPDATE_KEY }}
+        run: |
+          if [ -z "$VEYVOX_UPDATE_KEY" ]; then
+            echo "::error::The variable VEYVOX_UPDATE_KEY of this repository is empty"
+            exit 1
+          fi
 
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Prepare the container
+        if: matrix.container
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          RUSTUP: ${{ matrix.rustup }}
+          RUSTUP_SHA256: ${{ matrix.rustup-sha256 }}
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates curl git libfontconfig1-dev \
+            libglib2.0-dev pkg-config rpm squashfs-tools unzip xz-utils zstd
+          curl -fsSLo /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/1.29.4/$RUSTUP"
+          echo "$RUSTUP_SHA256  /tmp/rustup-init" | sha256sum --check
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Install Linux build dependencies
-        if: runner.os == 'Linux'
-        # Full X11 dev header set required to compile libuiohook (uiohook-napi)
-        # from source in postinstall. Derived from the headers its sources
-        # include: Xlib/XKB (libx11-dev), XTest+record (libxtst-dev), Intrinsic
-        # (libxt-dev), Xrandr (libxrandr-dev), Xinerama (libxinerama-dev),
-        # Xlib-xcb (libx11-xcb-dev), XKBrules (libxkbfile-dev), xkbcommon
-        # (libxkbcommon-dev, libxkbcommon-x11-dev). Missing libxrandr-dev was
-        # the original build failure (Xrandr.h: No such file or directory).
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libx11-dev libxtst-dev libxt-dev \
-            libxkbcommon-dev libxkbcommon-x11-dev libxkbfile-dev \
-            libxrandr-dev libxinerama-dev libx11-xcb-dev
-
-      - name: Install fpm for .deb packaging
-        if: runner.os == 'Linux'
-        # electron-builder bundles an x86_64-only fpm; on the arm64 runner it
-        # aborts the .deb target with "cannot execute binary file: Exec format
-        # error". Install fpm natively and set USE_SYSTEM_FPM (below) so both
-        # arches package their .deb with a host-native fpm. ruby-dev + make are
-        # needed for fpm's native gem dependencies.
-        run: |
-          sudo apt-get install -y ruby ruby-dev build-essential
-          sudo gem install --no-document fpm
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # Whoever owns the folder is not who runs in the container.
+      - if: matrix.container
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          version: 10.34.10
+          shared-key: ${{ matrix.artifact }}
+          workspaces: |
+            . -> target/app
+            . -> target/call
+            . -> target/embed
+            . -> target/package
+          save-if: ${{ github.event_name != 'push' }}
 
-      - name: Setup Node.js
-        # Matches .nvmrc and CI. The desktop build toolchain has a Node 22
-        # floor of its own -- @electron/fuses 2 declares
-        # `engines: >=22.12.0` -- so this job cannot drop back to 20 without
-        # violating it. This is the BUILD Node only; the shipped app runs on
-        # Electron's own bundled Node, which this does not touch.
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
+      # CI leaves this program out: only who makes a release needs it.
+      - name: Check the program that makes the packages
+        env:
+          CARGO_TARGET_DIR: target/package
+        run: |
+          cargo clippy --locked -p veyvox-package --all-targets -- -D warnings
+          cargo test --locked -p veyvox-package
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Build the app and its packages
+        env:
+          VEYVOX_UPDATE_KEY: ${{ vars.VEYVOX_UPDATE_KEY }}
+        run: bash scripts/package-app.sh packages
 
-      - name: Build shared package
-        run: pnpm --filter @veyvox/shared build
-
-      - name: Compile desktop TypeScript
-        working-directory: packages/desktop
-        run: pnpm exec tsc
-
-      - name: Verify isolated profile migration and production preload
-        # A controlled fixture only; no installer, updater or OS registration.
-        # Linux needs a desktop/display runner for this separate runtime check.
+      # Chromium with what is in the packages, as the app starts it. Its sandbox does not run
+      # as root in a container, so nothing of this is tried on Linux.
+      - name: Try the engine for pages
         if: runner.os != 'Linux'
-        run: node packages/desktop/scripts/run-profile-update-smoke.mjs
+        # The runners have no graphics card, which is not how anybody plays.
+        continue-on-error: true
+        run: bash scripts/try-embed.sh packages
 
-      # afterPack fails closed if either installer lacks its matching addon.
-      # R1 also replaces publication with a single validated release writer.
-      - name: Build both Windows native capture architectures
+      # Real installers that see only a registry and folders of their own.
+      - name: Try what the installer for Windows does
         if: runner.os == 'Windows'
-        run: |
-          node packages/desktop/scripts/build-sdr-capture.mjs --arch x64
-          node packages/desktop/scripts/build-sdr-capture.mjs --arch arm64
-
-      - name: Build desktop app without publication
-        working-directory: packages/desktop
-        run: pnpm exec electron-builder ${{ matrix.args }} --publish never
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-          # Use the host-native fpm installed above instead of electron-builder's
-          # bundled x86_64 fpm (which can't run on the arm64 runner). No-op on
-          # macOS/Windows, which don't build .deb.
-          USE_SYSTEM_FPM: "true"
+          CARGO_TARGET_DIR: target/package
+        run: cargo test --locked -p veyvox-package sandbox -- --ignored --test-threads=1
 
-      - name: Verify Electron security fuses
-        working-directory: packages/desktop
-        shell: bash
-        # Backstop for the fuse flip done in scripts/afterPack.js. That hook
-        # resolves the Electron binary path *per platform* (Linux reads
-        # `packager.executableName`, mac/win read `appInfo.productFilename`),
-        # so "it worked on macOS arm64" proves nothing about the other five
-        # artifacts this matrix ships — a wrong path there means either a build
-        # error or, worse, a binary that quietly ships with the fuses still off.
-        # Read the wire back out of every packaged binary and fail the release
-        # if any of the three is not in the state afterPack claims to have set.
-        # Runs before the signature check below, mirroring afterPack's own
-        # order (fuses are flipped, then the bundle is sealed).
-        #
-        # `npx --no` is deliberate: it runs the @electron/fuses already pinned
-        # in this package's devDependencies and hard-fails instead of reaching
-        # the registry. A bare `npx` would verify the shipped binaries with
-        # whatever version the registry happens to serve, which is exactly the
-        # coupling this check must not have: the CLI's "<Fuse> is <State>"
-        # lines are parsed below, and afterPack.js flips the fuses using the
-        # pinned copy of the same package.
-        run: |
-          set -euo pipefail
-
-          # Expected artifacts per runner, matching the build matrix above.
-          # Listed explicitly rather than globbed: a glob that matches nothing
-          # would skip silently, and a check that verifies nothing is worse
-          # than no check at all because it still reads as coverage.
-          case "$RUNNER_OS" in
-            macOS)
-              artifacts=(
-                "dist-electron/mac/Veyvox.app"
-                "dist-electron/mac-arm64/Veyvox.app"
-              )
-              ;;
-            Windows)
-              artifacts=(
-                "dist-electron/win-unpacked/Veyvox.exe"
-                "dist-electron/win-arm64-unpacked/Veyvox.exe"
-              )
-              ;;
-            Linux)
-              # linux.executableName in packages/desktop/electron-builder.yml.
-              if [ "$RUNNER_ARCH" = "ARM64" ]; then
-                artifacts=("dist-electron/linux-arm64-unpacked/veyvox")
-              else
-                artifacts=("dist-electron/linux-unpacked/veyvox")
-              fi
-              ;;
-            *)
-              echo "::error::Unknown runner OS '$RUNNER_OS' — no expected artifact list, refusing to pass by default"
-              exit 1
-              ;;
-          esac
-
-          # Fuse name -> required state, exactly as scripts/afterPack.js sets them.
-          expected=(
-            "RunAsNode=Disabled"
-            "EnableNodeCliInspectArguments=Disabled"
-            "OnlyLoadAppFromAsar=Enabled"
-          )
-
-          esc="$(printf '\033')"
-          failed=0
-
-          for artifact in "${artifacts[@]}"; do
-            if [ ! -e "$artifact" ]; then
-              echo "::error::Expected packaged artifact not found: packages/desktop/$artifact — the fuses for this target were never checked"
-              failed=1
-              continue
-            fi
-
-            echo "==> $artifact"
-            # chalk colourises its output on GitHub Actions (it treats
-            # GITHUB_ACTIONS as a colour-capable terminal), and the escape
-            # codes wrap the very words matched below. FORCE_COLOR=0 turns
-            # that off; the sed strips any that survive anyway.
-            if ! fuses="$(FORCE_COLOR=0 node node_modules/@electron/fuses/dist/bin.js read --app "$artifact" 2>&1 \
-                | sed -e "s/${esc}\[[0-9;]*m//g")"; then
-              echo "$fuses"
-              echo "::error::${artifact}: could not read the Electron fuse wire (output above)"
-              failed=1
-              continue
-            fi
-            echo "$fuses"
-
-            for pair in "${expected[@]}"; do
-              name="${pair%%=*}"
-              want="${pair#*=}"
-              got="$(printf '%s\n' "$fuses" \
-                | sed -n -E "s/^[[:space:]]*${name} is ([A-Za-z]+)[[:space:]]*\$/\\1/p")"
-              if [ -z "$got" ]; then
-                echo "::error::${artifact}: fuse ${name} was not reported by @electron/fuses at all (expected ${want})"
-                failed=1
-              elif [ "$got" != "$want" ]; then
-                echo "::error::${artifact}: fuse ${name} is ${got}, expected ${want} — scripts/afterPack.js did not flip this binary"
-                failed=1
-              fi
-            done
-          done
-
-          if [ "$failed" -ne 0 ]; then
-            echo "::error::Electron security fuse verification failed on $RUNNER_OS/$RUNNER_ARCH — do not ship this release."
-            exit 1
-          fi
-          echo "All three Electron security fuses verified on $RUNNER_OS/$RUNNER_ARCH."
-
-      - name: Verify macOS code signature
-        if: runner.os == 'macOS'
-        working-directory: packages/desktop
-        shell: bash
-        run: |
-          shopt -s nullglob
-          apps=(dist-electron/mac*/*.app)
-          if [ ${#apps[@]} -eq 0 ]; then
-            echo "::error::No packaged .app found under dist-electron/"
-            exit 1
-          fi
-          for app in "${apps[@]}"; do
-            codesign --verify --deep --strict --verbose=2 "$app"
-          done
-
-      - name: Verify packaged updater publisher and Windows native resources
-        env:
-          ARTIFACT_GROUP: ${{ matrix.artifact }}
-        run: node scripts/verify-desktop-build.mjs --group "$ARTIFACT_GROUP" --directory packages/desktop/dist-electron
-        shell: bash
-
-      - name: Upload immutable release candidate
+      - name: Upload the packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.files }}
+          path: packages/*
           if-no-files-found: error
           compression-level: 0
 
@@ -312,6 +156,7 @@ jobs:
     name: Verify complete release candidate without publishing
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
@@ -327,6 +172,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: release-lists
+          save-if: ${{ github.event_name != 'push' }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: release-*
@@ -334,8 +184,145 @@ jobs:
           merge-multiple: false
       - name: Assemble and verify all platform outputs before any tag or release writer
         run: |
-          version="$(node -p 'require("./packages/desktop/package.json").version')"
-          node scripts/desktop-release-assets.mjs --directory release-artifacts --version "$version" --assemble release-assets --output release-inventory.json
+          version="$(node -p 'require("./package.json").version')"
+          node scripts/desktop-release-assets.mjs --directory release-artifacts --version "$version" --assemble release-assets
+          cargo run --locked -p veyvox-package -- feeds --out release-assets
+          node scripts/desktop-release-assets.mjs --directory release-assets --version "$version" --unsigned --output release-inventory.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-desktop-assets
+          path: release-assets/*
+          if-no-files-found: error
+          compression-level: 0
+
+  installed:
+    name: Installed replacement (${{ matrix.computer.os }}, ${{ matrix.baseline }})
+    needs: [build, validate]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The last stable app of Electron, under its old name, and the last one of all.
+        baseline: ['1.18.7', '1.19.0-beta-2']
+        computer:
+          - { os: windows-2022, artifact: release-windows-x64 }
+          - { os: windows-11-arm, artifact: release-windows-arm64 }
+          - { os: ubuntu-24.04, artifact: release-linux-x64 }
+          - { os: ubuntu-24.04-arm, artifact: release-linux-arm64 }
+          - { os: macos-15-intel, artifact: release-mac-x64 }
+          - { os: macos-15, artifact: release-mac-arm64 }
+    runs-on: ${{ matrix.computer.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.computer.artifact }}
+          path: installed-candidates
+      - name: Prepare a desktop without a screen
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus-x11
+      - name: Install the old app, replace it, start the new one and remove it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VEYVOX_INSTALL_ACCEPTANCE: '1'
+          BASELINE: ${{ matrix.baseline }}
+        run: |
+          set -euo pipefail
+          proof=(node scripts/verify-installed-update.mjs --directory installed-candidates --baseline "$BASELINE")
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a dbus-run-session -- "${proof[@]}"
+          else
+            "${proof[@]}"
+          fi
+
+  installed-rpm:
+    name: Installed on Fedora (${{ matrix.os }})
+    needs: [build, validate]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: release-linux-x64
+          - os: ubuntu-24.04-arm
+            artifact: release-linux-arm64
+    runs-on: ${{ matrix.os }}
+    container: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: packages
+      # A container has no FUSE, as many computers do not, so the AppImage unpacks itself.
+      - name: Install the package, start the app and the AppImage, and remove it
+        run: |
+          set -euo pipefail
+          dnf install -y ./packages/*.rpm dbus-daemon xorg-x11-server-Xvfb xorg-x11-xauth
+          rpm --verify veyvox
+          /opt/Veyvox/veyvox-call < /dev/null
+          xvfb-run -a dbus-run-session -- veyvox --once
+          chmod +x ./packages/*.AppImage
+          xvfb-run -a dbus-run-session -- ./packages/*.AppImage --appimage-extract-and-run --once
+          dnf remove -y veyvox
+          test ! -e /opt/Veyvox
+          test ! -e /usr/bin/veyvox
+
+  sign:
+    # The only job with the key that installed apps trust. It runs no code of a pull request.
+    name: Sign the list of the release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    needs: [validate, installed, installed-rpm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: rustup toolchain install
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate-desktop-assets
+          path: release-assets
+      # Built before the step that has the key, which then starts only this program.
+      - run: cargo build --locked -p veyvox-package
+      - name: Sign the list
+        env:
+          VEYVOX_UPDATE_KEY: ${{ vars.VEYVOX_UPDATE_KEY }}
+          VEYVOX_UPDATE_SECRET: ${{ secrets.VEYVOX_UPDATE_SECRET }}
+        run: target/debug/veyvox-package sign --out release-assets
+      - name: Verify the complete signed release
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          node scripts/desktop-release-assets.mjs --directory release-assets --version "$version" --output release-inventory.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-desktop-assets
@@ -347,83 +334,14 @@ jobs:
           name: verified-desktop-inventory
           path: release-inventory.json
           if-no-files-found: error
-
-  installed:
-    name: Installed replacement (${{ matrix.os }})
-    needs: [build, validate]
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-2022
-            artifact: release-windows
-          - os: windows-11-arm
-            artifact: release-windows
-          - os: ubuntu-24.04
-            artifact: release-linux-x64
-          - os: ubuntu-24.04-arm
-            artifact: release-linux-arm64
-          - os: macos-15-intel
-            artifact: release-mac
-          - os: macos-latest
-            artifact: release-mac
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.34.10
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - name: Install pinned fuse reader without lifecycle scripts
-        run: pnpm install --frozen-lockfile --ignore-scripts
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ matrix.artifact }}
-          path: installed-candidates
-      - name: Prepare isolated Linux desktop and encrypted keyring
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb dbus-x11 gnome-keyring libsecret-1-0
-      - name: Install baseline, replace candidate, relaunch and verify retained cookie protection
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VEYVOX_INSTALL_ACCEPTANCE: '1'
-        run: |
-          set -euo pipefail
-          if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run -a dbus-run-session -- bash -euo pipefail <<'LINUX_ACCEPTANCE'
-              export XDG_CURRENT_DESKTOP=GNOME
-              keyring_password="$(openssl rand -hex 32)"
-              eval "$(printf "%s" "$keyring_password" | gnome-keyring-daemon --unlock --components=secrets)"
-              unset keyring_password
-              node scripts/verify-installed-update.mjs --directory installed-candidates
-          LINUX_ACCEPTANCE
-          else
-            node scripts/verify-installed-update.mjs --directory installed-candidates
-          fi
-      - name: Retain bounded installed acceptance reports
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: installed-acceptance-${{ matrix.os }}
-          path: installed-candidates/installed-*.json
-          if-no-files-found: error
+          compression-level: 0
 
   publish:
     name: Validate and publish one release
     # PR and manual runs exercise all real builds/aggregation but NEVER write
     # a release. Only the reviewed immutable tag push can reach this job.
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
-    needs: [build, mobile-apk, native-sdr, validate, installed]
+    needs: [build, mobile-apk, validate, installed, installed-rpm, sign]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:

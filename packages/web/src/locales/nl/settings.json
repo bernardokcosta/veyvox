@@ -469,7 +469,7 @@
     "covers": {
       "windows": "x64 of arm64",
       "mac": "Draait op Apple Silicon en Intel Macs",
-      "linux": "AppImage- of deb-pakket, x64 of arm64"
+      "linux": "AppImage- of deb/rpm-pakket, x64 of arm64"
     },
     "download": {
       "windows": "Downloaden voor Windows",
@@ -488,7 +488,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Je browser zei niet welke processor deze pc heeft, dus x64 is voorgeselecteerd.",

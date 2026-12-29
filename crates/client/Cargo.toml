@@ -1,0 +1,82 @@
+[package]
+name = "veyvox-client"
+description = "What every Veyvox client knows and does, without a screen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A small world for the tests of others.
+fixtures = []
+
+[dependencies]
+base64.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+httpdate.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+url.workspace = true
+veyvox-domain = { workspace = true, features = ["serde"] }
+veyvox-protocol.workspace = true
+
+# Only what browsers have too. The rest is below.
+tokio = { version = "1", features = ["macros", "sync"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rustls.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { workspace = true, features = ["wasm_js"] }
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+wasmtimer.workspace = true
+web-sys = { workspace = true, features = [
+    "Blob",
+    "CloseEvent",
+    "Document",
+    "Event",
+    "File",
+    "FileSystemCreateWritableOptions",
+    "FileSystemFileHandle",
+    "FileSystemHandle",
+    "FileSystemWritableFileStream",
+    "HtmlAnchorElement",
+    "HtmlElement",
+    "IdbDatabase",
+    "IdbFactory",
+    "IdbObjectStore",
+    "IdbOpenDbRequest",
+    "IdbRequest",
+    "IdbTransaction",
+    "IdbTransactionMode",
+    "MessageEvent",
+    "ProgressEvent",
+    "Url",
+    "WebSocket",
+    "Window",
+    "XmlHttpRequest",
+    "XmlHttpRequestUpload",
+] }
+
+[dev-dependencies]
+axum.workspace = true
+rstest.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+veyvox = { path = "../server" }
+veyvox-services.workspace = true
+veyvox-store.workspace = true
+
+[lints]
+workspace = true

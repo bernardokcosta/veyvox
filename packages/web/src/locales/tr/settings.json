@@ -469,7 +469,7 @@
     "covers": {
       "windows": "x64 veya arm64",
       "mac": "Apple Silicon ve Intel Mac'lerde çalışır",
-      "linux": "AppImage veya deb paketi, x64 veya arm64"
+      "linux": "AppImage veya deb/rpm paketi, x64 veya arm64"
     },
     "download": {
       "windows": "Windows için indir",
@@ -488,7 +488,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Tarayıcın bu bilgisayarın hangi işlemciye sahip olduğunu bildirmedi, bu yüzden x64 önceden seçildi.",

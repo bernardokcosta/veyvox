@@ -1,19 +1,25 @@
 //! Which games are installed, and where they can be played.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{Serialize, de::DeserializeOwned};
 use veyvox_domain::{
     ids::{SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ErrorCode, ServerEvent};
+use veyvox_protocol::{
+    ErrorCode, ServerEvent,
+    games::{
+        AvailableGame, Decisions, GameStatus, InstalledGame, Offered, OptionalPermission,
+        Permission, SpaceGame,
+    },
+};
 use veyvox_store::{
     Write,
     rusqlite::{self, Connection, OptionalExtension, Row, params},
 };
 
-use super::manifest::{Capabilities, Manifest, OptionalPermission, Permission, is_game_id};
+use super::manifest::{LEGACY, Manifest, is_game_id};
 use crate::{App, Result, clock, hub::Audience};
 
 const COLUMNS: &str = "id, manifest_url, name, version, previous_version, description, author, license, homepage, \
@@ -24,87 +30,12 @@ const COLUMNS: &str = "id, manifest_url, name, version, previous_version, descri
     strftime('%Y-%m-%dT%H:%M:%fZ', updated_at / 1000.0, 'unixepoch'), \
     strftime('%Y-%m-%dT%H:%M:%fZ', last_checked_at / 1000.0, 'unixepoch')";
 
-/// Whether a game can be played.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum GameStatus {
-    /// It is on its way here.
-    Installing,
-    /// It can.
-    Installed,
-    /// Something went wrong, see `lastError`.
-    Error,
-}
-
-impl GameStatus {
-    fn parse(text: &str) -> Self {
-        match text {
-            "installed" => Self::Installed,
-            "installing" => Self::Installing,
-            _ => Self::Error,
-        }
+fn status_of(text: &str) -> GameStatus {
+    match text {
+        "installed" => GameStatus::Installed,
+        "installing" => GameStatus::Installing,
+        _ => GameStatus::Error,
     }
-}
-
-/// A version that waits until an admin agrees to what it asks for.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PendingUpdate {
-    /// The version.
-    pub version: String,
-    /// What it asks for that the game does not have yet.
-    pub permissions: BTreeSet<Permission>,
-}
-
-/// Something a game can do without, and what an admin decided about it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-pub struct Offered {
-    /// What.
-    pub permission: OptionalPermission,
-    /// Whether the game has it.
-    pub allowed: bool,
-    /// Whether the game asks for it and no admin has said yes or no.
-    pub undecided: bool,
-}
-
-/// What admins decided about what games can do without.
-pub type Decisions = BTreeMap<OptionalPermission, bool>;
-
-/// A game as admins of the instance see it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "this is what admins can switch on and off"
-)]
-pub struct InstalledGame {
-    pub id: String,
-    pub manifest_url: String,
-    pub name: String,
-    pub version: String,
-    pub description: String,
-    pub author: String,
-    pub license: String,
-    pub homepage: Option<String>,
-    pub min_players: i64,
-    pub max_players: i64,
-    pub capabilities: Capabilities,
-    pub auto_update: bool,
-    pub enabled_by_default: bool,
-    pub status: GameStatus,
-    pub last_error: Option<String>,
-    pub installed_at: String,
-    pub updated_at: String,
-    pub last_checked_at: Option<String>,
-    pub has_icon: bool,
-    pub has_cover: bool,
-    /// Whether it is off for the whole instance.
-    pub disabled: bool,
-    /// What a rollback returns to.
-    pub previous_version: Option<String>,
-    pub permissions: BTreeSet<Permission>,
-    pub optional_permissions: Vec<Offered>,
-    pub pending_update: Option<PendingUpdate>,
 }
 
 /// A game that is installed, with what only the server needs to know.
@@ -119,7 +50,7 @@ pub(super) struct GameRow {
 
 impl GameRow {
     fn read(row: &Row<'_>) -> rusqlite::Result<Self> {
-        let permissions = known_names(row.get(14)?).unwrap_or_else(|| Permission::LEGACY.into());
+        let permissions = known_names(row.get(14)?).unwrap_or_else(|| LEGACY.into());
         let icon: Option<String> = row.get(11)?;
         let cover: Option<String> = row.get(12)?;
         let asked: Option<BTreeSet<_>> = known_names(row.get(15)?);
@@ -144,7 +75,7 @@ impl GameRow {
             auto_update: row.get(19)?,
             enabled_by_default: row.get(20)?,
             disabled: row.get(21)?,
-            status: GameStatus::parse(&row.get::<_, String>(22)?),
+            status: status_of(&row.get::<_, String>(22)?),
             last_error: row.get(23)?,
             installed_at: row.get(25)?,
             updated_at: row.get(26)?,
@@ -329,61 +260,28 @@ fn choice(connection: &Connection, space_id: SpaceId, game_id: &str) -> Result<O
     Ok(choice)
 }
 
-/// A game that can be played.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct AvailableGame {
-    pub id: String,
-    pub name: String,
-    pub version: String,
-    pub description: String,
-    pub author: String,
-    pub min_players: i64,
-    pub max_players: i64,
-    pub capabilities: Capabilities,
-    pub icon_url: String,
-    pub cover_url: String,
-}
+/// A game as a space sees it that made this choice, if any.
+fn space_game(game: InstalledGame, choice: Option<bool>) -> SpaceGame {
+    // Nothing else that a version can contain means something in an address.
+    let version = game.version.replace('+', "%2B");
+    let address = |what: &str| format!("/api/games/{}/{what}?v={version}", game.id);
 
-/// A game that a space can switch on and off.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SpaceGame {
-    /// The game.
-    #[serde(flatten)]
-    pub game: AvailableGame,
-    /// Whether it is on in the space.
-    pub enabled: bool,
-    /// Whether it is on where nobody chose.
-    pub enabled_by_default: bool,
-    /// Whether it can be played at all.
-    pub status: GameStatus,
-}
-
-impl SpaceGame {
-    fn new(game: InstalledGame, choice: Option<bool>) -> Self {
-        // Nothing else that a version can contain means something in an address.
-        let version = game.version.replace('+', "%2B");
-        let address = |what: &str| format!("/api/games/{}/{what}?v={version}", game.id);
-
-        Self {
-            enabled: choice.unwrap_or(game.enabled_by_default),
-            enabled_by_default: game.enabled_by_default,
-            status: game.status,
-            game: AvailableGame {
-                icon_url: address("icon"),
-                cover_url: address("cover"),
-                id: game.id,
-                name: game.name,
-                version: game.version,
-                description: game.description,
-                author: game.author,
-                min_players: game.min_players,
-                max_players: game.max_players,
-                capabilities: game.capabilities,
-            },
-        }
+    SpaceGame {
+        enabled: choice.unwrap_or(game.enabled_by_default),
+        enabled_by_default: game.enabled_by_default,
+        status: game.status,
+        game: AvailableGame {
+            icon_url: address("icon"),
+            cover_url: address("cover"),
+            id: game.id,
+            name: game.name,
+            version: game.version,
+            description: game.description,
+            author: game.author,
+            min_players: game.min_players,
+            max_players: game.max_players,
+            capabilities: game.capabilities,
+        },
     }
 }
 
@@ -395,7 +293,7 @@ fn load_for_space(connection: &Connection, space_id: SpaceId) -> Result<Vec<Spac
         .filter(|game| !game.disabled)
         .map(|game| {
             let choice = choice(connection, space_id, &game.id)?;
-            Ok(SpaceGame::new(game, choice))
+            Ok(space_game(game, choice))
         })
         .collect()
 }
@@ -456,7 +354,7 @@ impl App {
                     Audience::Space(space_id),
                     ServerEvent::SpaceGamesUpdated { space_id },
                 );
-                Ok(SpaceGame::new(row.game, Some(is_enabled)))
+                Ok(space_game(row.game, Some(is_enabled)))
             })
             .await
     }

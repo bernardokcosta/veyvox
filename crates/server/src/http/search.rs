@@ -7,8 +7,8 @@ use axum::{
 };
 use serde::Deserialize;
 use veyvox_domain::ids::{ConversationId, MessageId};
-use veyvox_protocol::{ErrorCode, Message};
-use veyvox_services::messages::search::{Contained, Found, Search};
+use veyvox_protocol::{Contained, ErrorCode, FoundMessages, Message};
+use veyvox_services::messages::search::Search;
 
 use super::{Caller, Failed, Id, dms::DmId};
 use crate::Server;
@@ -53,7 +53,7 @@ async fn search_channel(
     caller: Caller,
     Id(id): Id<ConversationId>,
     Query(query): Query<SearchQuery>,
-) -> Result<Json<Found>, Failed> {
+) -> Result<Json<FoundMessages>, Failed> {
     server.limits.search_messages(caller.id())?;
     Ok(Json(
         server
@@ -68,7 +68,7 @@ async fn search_dm(
     caller: Caller,
     Id(DmId(id)): Id<DmId>,
     Query(query): Query<SearchQuery>,
-) -> Result<Json<Found>, Failed> {
+) -> Result<Json<FoundMessages>, Failed> {
     server.limits.search_messages(caller.id())?;
     Ok(Json(
         server.app.search_dm(caller.id(), id, query.into()).await?,

@@ -2,12 +2,11 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use serde::Deserialize;
 use veyvox_domain::{
     ids::{RoleId, SpaceId, UserId},
     permissions::{Permissions, check_role_change},
 };
-use veyvox_protocol::{ErrorCode, Member, Patch, ServerEvent};
+use veyvox_protocol::{ErrorCode, Member, ServerEvent, spaces::ChangeMember};
 use veyvox_store::{Write, rusqlite::Connection};
 
 use super::{
@@ -17,16 +16,6 @@ use super::{
     roles::not_in_space,
 };
 use crate::{App, Failure, Result, facts::Space, hub::Audience};
-
-/// `PATCH /spaces/:id/members/:id`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct ChangeMember {
-    /// All their roles from now on. The managed role of a bot stays, named or not.
-    pub role_ids: Option<Vec<String>>,
-    /// What they are called in this space. `null` or blank: as everywhere else.
-    pub nickname: Patch<String>,
-}
 
 /// Which way one role goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

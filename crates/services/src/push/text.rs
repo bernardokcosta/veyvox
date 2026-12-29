@@ -2,12 +2,11 @@
 
 use std::borrow::Cow;
 
-use url::Url;
 use veyvox_domain::{
     ids::{RoleId, SpaceId, UserId},
     mentions::{Part, RoleMention, parts},
 };
-use veyvox_protocol::Embed;
+use veyvox_protocol::{Embed, is_sticker};
 use veyvox_store::rusqlite::{Connection, OptionalExtension};
 
 use crate::{Result, bookmarks::view::text_of_cards};
@@ -143,33 +142,6 @@ const fn is_mark(character: char) -> bool {
     )
 }
 
-/// Whether a message is a sticker, which is stored as its address.
-fn is_sticker(content: &str) -> bool {
-    let Some(address) = content.strip_prefix("sticker:") else {
-        return false;
-    };
-    let is_asset = |path: &str| {
-        path.strip_prefix("/api/stickers/assets/")
-            .and_then(|name| name.strip_suffix(".webp"))
-            .is_some_and(|id| {
-                id.len() == 64
-                    && id
-                        .bytes()
-                        .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
-            })
-    };
-    // Written like this and in no other way: with a password or a query it is text.
-    Url::parse(address).is_ok_and(|url| {
-        matches!(url.scheme(), "http" | "https")
-            && url.username().is_empty()
-            && url.password().is_none()
-            && url.query().is_none()
-            && url.fragment().is_none()
-            && is_asset(url.path())
-            && url.as_str() == address
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -179,23 +151,5 @@ mod tests {
         assert_eq!(clip("\u{1f600}\u{1f600}", 2), "\u{1f600}\u{1f600}");
         assert_eq!(clip("\u{1f600}\u{1f600}\u{1f600}", 2), "\u{1f600}\u{2026}");
         assert_eq!(start_of("abc", 5), "abc");
-    }
-
-    #[test]
-    fn a_sticker_is_the_address_of_one_and_nothing_else() {
-        let asset = format!(
-            "https://example.com/api/stickers/assets/{}.webp",
-            "a".repeat(64)
-        );
-
-        assert!(is_sticker(&format!("sticker:{asset}")));
-        for text in [
-            asset.clone(),
-            format!("sticker:{asset}?x"),
-            format!("sticker:{asset} hi"),
-            "sticker:https://example.com/a.webp".to_owned(),
-        ] {
-            assert!(!is_sticker(&text), "{text}");
-        }
     }
 }

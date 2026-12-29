@@ -10,4 +10,4 @@ pub mod unread;
 pub mod view;
 
 /// The longest text of a message, counted as JavaScript does.
-pub const MAX_LENGTH: usize = 4000;
+pub const MAX_LENGTH: usize = veyvox_protocol::MAX_MESSAGE_LENGTH;

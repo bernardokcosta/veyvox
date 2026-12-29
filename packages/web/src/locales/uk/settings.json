@@ -471,7 +471,7 @@
     "covers": {
       "windows": "x64 або arm64",
       "mac": "Працює на Apple Silicon і Intel Mac",
-      "linux": "AppImage або пакет deb, x64 або arm64"
+      "linux": "AppImage або пакет deb/rpm, x64 або arm64"
     },
     "download": {
       "windows": "Завантажити для Windows",
@@ -490,7 +490,8 @@
     },
     "kind": {
       "appimage": "AppImage",
-      "deb": "deb"
+      "deb": "deb",
+      "rpm": "rpm"
     },
     "archGuessed": {
       "windows": "Ваш браузер не повідомив, який процесор має цей ПК, тому попередньо вибрано x64.",

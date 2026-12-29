@@ -29,10 +29,15 @@ A `PATCH` changes what it names and answers the whole document. It is checked an
 write, so two admins do not undo each other's fields. `null` for a number or switch changes nothing.
 A value of the wrong type is `validation_failed`.
 
-`GET /api/instance/info` answers `name`, `version`, `commit` (or `null`), `sourceCodeUrl`,
-`registrationOpen`, `spaceCreationOpen` and `maxStickerSizeMb`. `sourceCodeUrl` and `commit` are the
+`GET /api/instance/info` answers `name`, `version`, `protocol`, `commit` (or `null`),
+`sourceCodeUrl`, `registrationOpen`, `spaceCreationOpen` and `maxStickerSizeMb`. `sourceCodeUrl` and `commit` are the
 source offer that AGPL-3.0 section 13 asks for: whoever runs changed code has to point
 `VEYVOX_SOURCE_URL` at it.
+
+`protocol` is a number for clients that are installed and can be older or newer than the server
+(`PROTOCOL` in `crates/protocol`). It grows only when a client has to do something differently. A new
+field or event does not change it, because whoever does not know them ignores them. Servers up to
+1.19.0-beta-2 do not say it, which means 0.
 
 ### General
 
@@ -223,3 +228,5 @@ Copies of the database, taken while the server runs. Uploaded files are not in t
 | `crates/server/src/http/{settings,administration,storage}.rs` | the routes |
 | `crates/store/src/backups.rs`, `crates/server/src/{backups,jobs}.rs` | backups and timers |
 | `packages/web/src/components/modals/instanceSettingsPanels/` | the panels |
+| `crates/protocol/src/admin/` | what is asked and answered |
+| `crates/ui/src/windows/settings/instance/`, `crates/ui/src/updates.rs` | the panels and the notice of an update in the native client |

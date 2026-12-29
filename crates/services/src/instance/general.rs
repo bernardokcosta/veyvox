@@ -1,11 +1,13 @@
 //! What admins decide about the instance as a whole.
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::{ErrorCode, Patch, ServerEvent};
+use veyvox_protocol::{
+    ErrorCode, Patch, ServerEvent,
+    admin::{ChangeInstance, CleanupSettings, InstanceSettings},
+};
 use veyvox_store::rusqlite::{Connection, params};
 
-use super::{CleanupSettings, numbers::whole};
+use super::{cleanup, numbers::whole};
 use crate::{App, Failure, Refusal, Result, clock, hub::Audience};
 
 const NAME_MAX: usize = 32;
@@ -15,49 +17,6 @@ const MAX_MEGABYTES: i64 = 8_589_934_591;
 /// What a key begins with when it is shown. The rest is its end.
 const MASK: &str = "****";
 const SHOWN_OF_KEY: usize = 4;
-
-/// `GET /settings/instance`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-#[expect(clippy::struct_excessive_bools, reason = "independent settings")]
-pub struct InstanceSettings {
-    pub instance_name: String,
-    pub registration_open: bool,
-    pub space_creation_open: bool,
-    /// The end of the key. All of it never leaves the server this way.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub gif_api_key: Option<String>,
-    pub gif_enabled: bool,
-    /// The end of the key.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub giphy_api_key: Option<String>,
-    pub giphy_enabled: bool,
-    pub max_upload_size_mb: i64,
-    pub max_sticker_size_mb: i64,
-    #[serde(flatten)]
-    pub disk_cleanup: CleanupSettings,
-}
-
-/// `PATCH /settings/instance`. What is left out stays.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeInstance {
-    pub instance_name: Option<String>,
-    pub registration_open: Option<bool>,
-    pub space_creation_open: Option<bool>,
-    /// An empty one takes the key away. One as it is shown changes nothing.
-    pub gif_api_key: Patch<String>,
-    /// The same.
-    pub giphy_api_key: Patch<String>,
-    pub max_upload_size_mb: Option<f64>,
-    pub max_sticker_size_mb: Option<f64>,
-    pub disk_cleanup_enabled: Option<bool>,
-    pub disk_cleanup_threshold_percent: Option<f64>,
-    pub disk_cleanup_target_percent: Option<f64>,
-    pub disk_cleanup_min_age_days: Option<f64>,
-}
 
 /// The settings as they are stored.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -140,7 +99,7 @@ impl App {
 
 impl Stored {
     fn load(connection: &Connection) -> Result<Self> {
-        let cleanup = CleanupSettings::load(connection)?;
+        let cleanup = cleanup::load(connection)?;
         let stored = connection.query_row(
             "SELECT instance_name, registration_open, space_creation_open, gif_api_key, giphy_api_key, \
                     max_upload_size_bytes, max_sticker_size_bytes FROM instance_settings",
@@ -177,11 +136,11 @@ impl Stored {
                 clock::now(),
             ],
         )?;
-        self.cleanup.save(connection)
+        cleanup::save(self.cleanup, connection)
     }
 
     fn changed(self, change: ChangeInstance) -> Result<Self, Refusal> {
-        let cleanup = self.cleanup.changed(&change)?;
+        let cleanup = cleanup::changed(self.cleanup, &change)?;
 
         Ok(Self {
             name: match change.instance_name {

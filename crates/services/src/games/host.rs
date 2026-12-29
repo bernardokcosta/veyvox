@@ -10,9 +10,9 @@ use serde_json::Value;
 use tokio::runtime::Handle;
 use veyvox_domain::ids::{ConversationId, SpaceId, UserId};
 use veyvox_plugins::{Host, Thrown};
+use veyvox_protocol::games::Permission;
 
 use super::{
-    manifest::Permission,
     progression::{self, Page, Refused, Round},
     rooms::RoomId,
     runtime::Version,

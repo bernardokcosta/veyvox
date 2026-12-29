@@ -8,12 +8,10 @@ use axum::{
     http::StatusCode,
     routing::{delete, get, patch, post},
 };
-use serde::Deserialize;
 use veyvox_domain::ids::{ConversationId, MessageId, UserId};
-use veyvox_protocol::{CreateMessage, DmChannel, ErrorCode, Message};
-use veyvox_services::dms::{
-    group::{ChangeGroup, CreateGroup, GroupLook},
-    invite::{InviteToSpace, SentInvite},
+use veyvox_protocol::{
+    ChangeGroup, CreateGroup, CreateMessage, DmChannel, ErrorCode, GroupLook, InviteToSpace,
+    Message, SentInvite, TransferGroup, WithUser,
 };
 
 use super::{
@@ -55,14 +53,6 @@ impl Named for DmId {
     const NOT_FOUND: ErrorCode = ErrorCode::DmNotFound;
 }
 
-/// Somebody named in a body.
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Target {
-    #[serde(default)]
-    user_id: Option<UserId>,
-}
-
 async fn list(
     State(server): State<Server>,
     caller: Caller,
@@ -73,7 +63,7 @@ async fn list(
 async fn open(
     State(server): State<Server>,
     caller: Caller,
-    Body(request): Body<Target>,
+    Body(request): Body<WithUser>,
 ) -> Result<(StatusCode, Json<DmChannel>), Failed> {
     let other = request.user_id.ok_or(ErrorCode::DmTargetRequired)?;
     let opened = server.app.open_dm(caller.id(), other).await?;
@@ -129,7 +119,7 @@ async fn add_member(
     State(server): State<Server>,
     caller: Caller,
     Id(DmId(id)): Id<DmId>,
-    Body(request): Body<Target>,
+    Body(request): Body<WithUser>,
 ) -> Result<Json<DmChannel>, Failed> {
     let added = request.user_id.ok_or(ErrorCode::DmTargetRequired)?;
     Ok(Json(server.app.add_to_group(caller.id(), id, added).await?))
@@ -156,18 +146,11 @@ async fn remove_member(
     Ok(Done)
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Transfer {
-    #[serde(default)]
-    new_owner_id: Option<UserId>,
-}
-
 async fn transfer(
     State(server): State<Server>,
     caller: Caller,
     Id(DmId(id)): Id<DmId>,
-    Body(request): Body<Transfer>,
+    Body(request): Body<TransferGroup>,
 ) -> Result<Done, Failed> {
     let new_owner = request.new_owner_id.ok_or(ErrorCode::NewOwnerRequired)?;
     server
