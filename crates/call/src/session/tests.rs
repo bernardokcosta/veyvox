@@ -9,8 +9,8 @@ use veyvox_protocol::{
 
 use super::*;
 use crate::{
-    engine::{ConnectionState, Device, Devices, Link, LinkNews, LinkOrder},
-    quality::ScreenCodec,
+    engine::{ConnectionState, Device, Devices, Layer, Link, LinkNews, LinkOrder},
+    quality::{Effort, ScreenCodec},
     settings::GATE_RANGE,
 };
 
@@ -45,6 +45,8 @@ struct Scene {
     /// Devices that do not work.
     broken_microphone: Option<Problem>,
     broken_camera: Option<(Option<String>, Problem)>,
+    /// What was changed about what is sent.
+    tuned: Vec<(Source, Vec<Layer>)>,
     is_sound_broken: bool,
     /// The system still asks what to share.
     is_screen_awaited: bool,
@@ -73,6 +75,7 @@ impl Scene {
             refuses: None,
             broken_microphone: None,
             broken_camera: None,
+            tuned: Vec::new(),
             is_sound_broken: false,
             is_screen_awaited: false,
             gives_seats: true,
@@ -299,6 +302,10 @@ impl Scene {
                 LinkNews::Opened {
                     capabilities: json!({}),
                 }
+            }
+            LinkOrder::Tune { source, layers, .. } => {
+                self.tuned.push((source, layers));
+                return;
             }
             LinkOrder::Send { source, turn, .. } => {
                 let ask = LinkNews::Ask {
@@ -854,6 +861,27 @@ fn a_camera_that_does_not_open_stays_off() {
     assert!(!scene.session.is_camera_on());
     assert_eq!(scene.setup.camera, None);
     assert_eq!(scene.published(), []);
+}
+
+#[test]
+fn a_warm_device_sends_less_until_it_is_well_again() {
+    let mut scene = Scene::in_channel();
+    scene.act(Session::toggle_camera);
+    scene.tuned.clear();
+    scene.act(|it, now| it.set_effort(Effort::Spare, now));
+    scene.act(|it, now| it.set_effort(Effort::Spare, now));
+    scene.act(|it, now| it.set_effort(Effort::Full, now));
+
+    let rates = scene.tuned.iter().map(|(source, layers)| {
+        let full = layers.last().unwrap();
+        (*source, full.max_framerate)
+    });
+    let rates: Vec<_> = rates.collect();
+    assert_eq!(
+        rates,
+        [(Source::Camera, Some(20)), (Source::Camera, Some(30))]
+    );
+    assert_eq!(scene.published(), [Source::Camera]);
 }
 
 #[test]

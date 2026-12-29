@@ -41,6 +41,7 @@ final class Shell {
     private static Notices notices;
     private static Files files;
     private static Pages pages;
+    private static Strength strength;
     private static volatile boolean isRunning;
     private static volatile boolean isSeen;
 
@@ -72,6 +73,10 @@ final class Shell {
         pages = new Pages(app);
         isRunning = true;
         begin(app.getFilesDir().getPath(), app.getCacheDir().getPath(), density);
+        strength = new Strength(app, () -> {
+            VeyvoxActivity shown = activity.get();
+            if (shown != null) shown.tellLooks();
+        });
     }
 
     static void belongTo(VeyvoxActivity next) {

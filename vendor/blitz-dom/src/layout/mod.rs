@@ -19,7 +19,8 @@ use stylo_taffy::TaffyStyloStyle;
 use taffy::{
     AxisStaticEdge, AxisStaticPosition, BlockContext, CalcHandle, CoreStyle as _,
     DetailedLayoutInfo, FlexDirection, LayoutContainingBlock, LayoutPartialTree, MaybeMath as _,
-    NodeId, OofCandidate, ResolveOrZero, RoundTree, RunMode, TraversePartialTree, TraverseTree,
+    NodeId, OofCandidate, ResolveOrZero, RoundTree, RunMode, ScrollableOverflow,
+    TraversePartialTree, TraverseTree,
     compute_block_layout, compute_cached_layout, compute_flexbox_layout, compute_grid_layout,
     compute_leaf_layout, compute_oof_layout, prelude::*,
 };
@@ -883,13 +884,42 @@ impl taffy::LayoutGridContainer for LayoutPassState<'_> {
     }
 }
 
+/// Veyvox: the same box in pixels that are so many times smaller.
+fn scaled(layout: &Layout, scale: f32) -> Layout {
+    if scale == 1.0 {
+        return *layout;
+    }
+    let overflow = layout.scrollable_overflow_rect;
+    Layout {
+        order: layout.order,
+        location: layout.location.map(|it| it * scale),
+        size: layout.size.map(|it| it * scale),
+        scrollable_overflow_rect: ScrollableOverflow::new(
+            overflow.rect().map(|it| it * scale),
+            overflow.is_reversed(),
+        ),
+        scrollbar_size: layout.scrollbar_size.map(|it| it * scale),
+        border: layout.border.map(|it| it * scale),
+        padding: layout.padding.map(|it| it * scale),
+        margin: layout.margin.map(|it| it * scale),
+    }
+}
+
+/// Veyvox: boxes end between pixels of the screen, not between those of the page. A thin line
+/// may be less than half a pixel of the page.
 impl RoundTree for LayoutPassState<'_> {
     fn get_unrounded_layout(&self, node_id: NodeId) -> Layout {
-        *self.node_from_id(node_id).unrounded_layout()
+        let layout = self.node_from_id(node_id).unrounded_layout();
+        let mut layout = scaled(layout, self.viewport.scale());
+        // Borders are whole pixels of the screen already, but for what counting in sixtieths
+        // of one of the page took away.
+        layout.border = layout.border.map(f32::round);
+        layout
     }
 
     fn set_final_layout(&mut self, node_id: NodeId, layout: &Layout) {
-        *self.node_from_id_mut(node_id).final_layout_mut() = *layout;
+        let layout = scaled(layout, 1.0 / self.viewport.scale());
+        *self.node_from_id_mut(node_id).final_layout_mut() = layout;
         self.clamp_node_scroll_offset(dom_node_id(node_id));
     }
 
@@ -1008,5 +1038,51 @@ impl Iterator for RefCellChildIter<'_> {
             self.idx += 1;
             taffy_node_id(*id)
         })
+    }
+}
+
+#[cfg(test)]
+mod rounding_tests {
+    use blitz_traits::shell::{ColorScheme, Viewport};
+
+    use crate::{BaseDocument, DocumentConfig, qual_name};
+
+    #[test]
+    fn a_thin_border_stays_on_every_side_of_a_dense_screen() {
+        const DENSITY: f32 = 2.625;
+        let mut document = BaseDocument::new(DocumentConfig {
+            viewport: Some(Viewport::new(1080, 2400, DENSITY, ColorScheme::Light)),
+            ..Default::default()
+        });
+        let root = document.root_node().id;
+        let mut mutator = document.mutate();
+        let html = mutator.create_element(qual_name!("html"), vec![]);
+        mutator.set_style_property(html, "display", "block");
+        mutator.append_children(root, &[html]);
+        let boxes: Vec<_> = (0..40)
+            .map(|index| {
+                let id = mutator.create_element(qual_name!("div"), vec![]);
+                let width = format!("{}px", 100.0 + f64::from(index) * 0.1);
+                mutator.set_style_property(id, "display", "block");
+                mutator.set_style_property(id, "width", &width);
+                mutator.set_style_property(id, "height", "10.3px");
+                mutator.set_style_property(id, "border", "1px solid black");
+                mutator.append_children(html, &[id]);
+                id
+            })
+            .collect();
+        drop(mutator);
+        document.resolve(0.0);
+
+        for id in boxes {
+            let layout = document.get_node(id).unwrap().final_layout();
+            let border = layout.border.map(|it| (it * DENSITY).round());
+            assert_eq!(
+                (border.left, border.right, border.top, border.bottom),
+                (2.0, 2.0, 2.0, 2.0)
+            );
+            let end = (layout.location.y + layout.size.height) * DENSITY;
+            assert!((end - end.round()).abs() < 0.01, "{end}");
+        }
     }
 }

@@ -2,6 +2,7 @@
 //! computer and the connection can keep up with.
 
 mod camera;
+mod effort;
 mod governor;
 mod limits;
 mod screen;
@@ -9,6 +10,7 @@ mod sound;
 mod uplink;
 
 pub use camera::{CameraChoice, camera_outgoing, camera_plan};
+pub use effort::Effort;
 pub use governor::Governor;
 pub use limits::{CapturePlan, default_limits};
 pub use screen::{

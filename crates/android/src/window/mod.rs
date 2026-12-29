@@ -6,7 +6,6 @@
 //! takes the window away and makes another one later.
 
 mod clipboard;
-mod keys;
 mod queue;
 mod view;
 
@@ -31,11 +30,11 @@ use winit_core::{
     window::{Theme, Window, WindowAttributes},
 };
 
-use crate::spoken::Wish;
+use crate::{keys, spoken::Wish};
 
 use self::view::View;
 pub(crate) use self::{
-    queue::{Edit, Event, Finger, Gesture, Key},
+    queue::{Edit, Event, Finger, Gesture},
     view::{Shared, WINDOW},
 };
 

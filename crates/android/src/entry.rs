@@ -20,10 +20,12 @@ use veyvox_java::{Told, bridge};
 use veyvox_ui::Call;
 
 use crate::{
-    app, closed, log, notices,
+    app, closed,
+    keys::Key,
+    log, notices,
     phone::System,
     push, spoken,
-    window::{Edit, Event, Finger, Gesture, Key, Loop, Shared},
+    window::{Edit, Event, Finger, Gesture, Loop, Shared},
 };
 
 /// How long Java waits until nobody draws any more. After that Android ends the app anyway.

@@ -4,11 +4,21 @@ use smol_str::{SmolStr, ToSmolStr as _};
 use winit_core::{
     event::{ElementState, KeyEvent},
     keyboard::{
-        Key, KeyCode, KeyLocation, ModifiersState, NamedKey, NativeKey, NativeKeyCode, PhysicalKey,
+        self, KeyCode, KeyLocation, ModifiersState, NamedKey, NativeKey, NativeKeyCode, PhysicalKey,
     },
 };
 
-use super::queue;
+/// A key of a keyboard that is plugged in, or one that has no text on that of the screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Key {
+    pub(crate) is_down: bool,
+    pub(crate) code: i32,
+    /// What it writes with the modifiers that are held.
+    pub(crate) text: Option<char>,
+    /// `KeyEvent.META_…`.
+    pub(crate) modifiers: i32,
+    pub(crate) is_repeated: bool,
+}
 
 /// `KeyEvent.META_…`, for either side of the keyboard.
 const SHIFT: i32 = 0x1;
@@ -77,7 +87,7 @@ const F: [(KeyCode, NamedKey); 12] = [
 ];
 
 /// Which modifiers are held.
-pub(super) fn modifiers(state: i32) -> ModifiersState {
+pub(crate) fn modifiers(state: i32) -> ModifiersState {
     let held = [
         (SHIFT, ModifiersState::SHIFT),
         (ALT, ModifiersState::ALT),
@@ -89,16 +99,23 @@ pub(super) fn modifiers(state: i32) -> ModifiersState {
         .fold(ModifiersState::empty(), |all, (_, one)| all | one)
 }
 
-pub(super) fn event(key: queue::Key) -> KeyEvent {
+pub(crate) fn event(key: Key) -> KeyEvent {
     let place = place(key.code);
     let named = named(key.code);
     let written = key.text.map(|letter| letter.to_smolstr());
+    let without_modifiers = place.filter(|_| named.is_none()).and_then(plain);
     let logical = match (named, &written) {
-        (Some(named), _) => Key::Named(named),
-        (None, Some(text)) => Key::Character(text.clone()),
-        (None, None) => Key::Unidentified(NativeKey::Android(key.code.cast_unsigned())),
+        (Some(named), _) => keyboard::Key::Named(named),
+        (None, Some(text)) => keyboard::Key::Character(text.clone()),
+        // Such as with Control, which writes nothing.
+        (None, None) => without_modifiers
+            .clone()
+            .unwrap_or(keyboard::Key::Unidentified(NativeKey::Android(
+                key.code.cast_unsigned(),
+            ))),
     };
-    let text = logical.to_text().map(SmolStr::new).filter(|_| key.is_down);
+    let writes = key.is_down && (named.is_some() || written.is_some());
+    let text = logical.to_text().map(SmolStr::new).filter(|_| writes);
     KeyEvent {
         state: if key.is_down {
             ElementState::Pressed
@@ -109,10 +126,7 @@ pub(super) fn event(key: queue::Key) -> KeyEvent {
             PhysicalKey::Unidentified(NativeKeyCode::Android(key.code.cast_unsigned())),
             PhysicalKey::Code,
         ),
-        key_without_modifiers: place
-            .filter(|_| named.is_none())
-            .and_then(plain)
-            .unwrap_or_else(|| logical.clone()),
+        key_without_modifiers: without_modifiers.unwrap_or_else(|| logical.clone()),
         logical_key: logical,
         location: location(key.code),
         repeat: key.is_repeated,
@@ -122,11 +136,11 @@ pub(super) fn event(key: queue::Key) -> KeyEvent {
 }
 
 /// What a letter or a digit is without anything held.
-fn plain(code: KeyCode) -> Option<Key> {
+fn plain(code: KeyCode) -> Option<keyboard::Key> {
     let of = |all: &[KeyCode], first: u8| {
         let index = all.iter().position(|it| *it == code)?;
         let letter = char::from(first + u8::try_from(index).ok()?);
-        Some(Key::Character(letter.to_smolstr()))
+        Some(keyboard::Key::Character(letter.to_smolstr()))
     };
     of(&LETTERS, b'a').or_else(|| of(&DIGITS, b'0'))
 }
@@ -221,5 +235,48 @@ const fn location(code: i32) -> KeyLocation {
         58 | 60 | 114 | 118 => KeyLocation::Right,
         144..=163 => KeyLocation::Numpad,
         _ => KeyLocation::Standard,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const A: i32 = 29;
+    const BACKSPACE: i32 = 67;
+
+    fn pressed(code: i32, text: Option<char>, modifiers: i32) -> KeyEvent {
+        event(Key {
+            is_down: true,
+            code,
+            text,
+            modifiers,
+            is_repeated: false,
+        })
+    }
+
+    #[test]
+    fn a_letter_writes_itself() {
+        let key = pressed(A, Some('Ä'), 0);
+
+        assert_eq!(key.text.as_deref(), Some("Ä"));
+        assert_eq!(key.logical_key, keyboard::Key::Character("Ä".into()));
+        assert_eq!(key.physical_key, PhysicalKey::Code(KeyCode::KeyA));
+    }
+
+    #[test]
+    fn a_shortcut_says_its_letter_and_writes_nothing() {
+        let key = pressed(A, None, CONTROL);
+
+        assert_eq!(key.logical_key, keyboard::Key::Character("a".into()));
+        assert_eq!(key.text, None);
+        assert_eq!(modifiers(CONTROL), ModifiersState::CONTROL);
+    }
+
+    #[test]
+    fn a_key_with_a_name_keeps_it() {
+        let key = pressed(BACKSPACE, None, 0);
+
+        assert_eq!(key.logical_key, keyboard::Key::Named(NamedKey::Backspace));
     }
 }

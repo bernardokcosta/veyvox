@@ -14,6 +14,8 @@ mod entry;
 mod files;
 #[cfg(target_os = "android")]
 mod keyboard;
+#[cfg(any(target_os = "android", test))]
+mod keys;
 #[cfg(target_os = "android")]
 mod labels;
 #[cfg(target_os = "android")]

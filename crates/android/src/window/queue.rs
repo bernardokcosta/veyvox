@@ -5,7 +5,7 @@ use std::{collections::VecDeque, sync::mpsc::SyncSender, time::Instant};
 use ndk::native_window::NativeWindow;
 use parking_lot::{Condvar, Mutex};
 
-use crate::spoken::Wish;
+use crate::{keys::Key, spoken::Wish};
 
 /// More than this do not wait: only fingers are that fast, and the oldest movement is the one
 /// that nobody misses.
@@ -36,18 +36,6 @@ pub(crate) struct Finger {
     pub(crate) x: f32,
     pub(crate) y: f32,
     pub(crate) pressure: f32,
-}
-
-/// A key of a keyboard that is plugged in, or one that has no text on that of the screen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct Key {
-    pub(crate) is_down: bool,
-    pub(crate) code: i32,
-    /// What it writes with the modifiers that are held.
-    pub(crate) text: Option<char>,
-    /// `KeyEvent.META_…`.
-    pub(crate) modifiers: i32,
-    pub(crate) is_repeated: bool,
 }
 
 /// What the keyboard of the screen made of the text of a field. Places are in UTF-16, as Java

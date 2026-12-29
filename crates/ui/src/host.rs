@@ -4,6 +4,7 @@ use std::{any::Any, ops::Range, pin::Pin, rc::Rc, time::Duration};
 
 use dioxus::prelude::*;
 use tokio::sync::watch;
+use veyvox_call::quality::Effort;
 use veyvox_client::{
     Origin, Token,
     files::{Outbound, Place},
@@ -348,6 +349,11 @@ pub trait Host {
 
     /// How the window is, now and from now on.
     fn window(&self) -> watch::Receiver<WindowState>;
+
+    /// How much this device can do at the moment. Computers always do everything.
+    fn effort(&self) -> watch::Receiver<Effort> {
+        watch::channel(Effort::Full).1
+    }
 
     /// Whether keys are heard while another window is in front, now and from now on.
     fn global_keys(&self) -> watch::Receiver<GlobalKeys>;

@@ -1,5 +1,6 @@
 package io.github.bernardokcosta.veyvox;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -9,7 +10,6 @@ import android.graphics.Point;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.Window;
@@ -182,19 +182,18 @@ public final class VeyvoxActivity extends Activity {
     }
 
     @SuppressWarnings("deprecation") // the replacement needs Android 11
-    private void tellLooks() {
+    void tellLooks() {
         Point size = new Point();
         getWindowManager().getDefaultDisplay().getRealSize(size);
         JSONArray languages = new JSONArray();
         android.os.LocaleList chosen = getResources().getConfiguration().getLocales();
         for (int at = 0; at < chosen.size(); at++) languages.put(chosen.get(at).toLanguageTag());
-        float speed = Settings.Global.getFloat(getContentResolver(),
-            Settings.Global.ANIMATOR_DURATION_SCALE, 1);
         try {
             Shell.tell(new JSONObject()
                 .put("tell", "looks")
                 .put("isLight", isSystemLight())
-                .put("lessMotion", speed == 0)
+                // Somebody asked for that, or spares the battery.
+                .put("lessMotion", !ValueAnimator.areAnimatorsEnabled())
                 .put("languages", languages)
                 .put("screen", new JSONArray().put(size.x / density).put(size.y / density))
                 .put("isSeen", isSeen));

@@ -26,7 +26,7 @@ use crate::{
         FloatingCall, Heard, IncomingCall, use_call_keys, use_call_keys_provider, use_camera_pause,
         use_look_of_call, use_look_provider, use_phone, use_phone_provider, use_shown_call,
     },
-    clock::use_days,
+    clock::use_clock,
     desk::{Desk, Wish},
     films::use_theater_provider,
     frame::{Frame, Skeleton, use_edges_provider, use_guard},
@@ -124,7 +124,7 @@ pub fn App() -> Element {
     let titles = use_context_provider(|| Titles::new(Rc::clone(&host)));
     let layout = use_layout_provider(settings, layers);
     let deep = use_context_provider(|| Deep(CopyValue::new(None)));
-    use_days(texts);
+    use_clock(texts);
     let mut is_system_light = use_signal(|| host.is_light());
     let is_light = use_memo(move || settings.read().is_light(is_system_light()));
     use_context_provider(|| IsLight(is_light));
@@ -617,6 +617,7 @@ fn SignedIn(api: ReadSignal<Api>, me: UserId) -> Element {
     use_context_provider(Windows::new);
     use_call_keys();
     use_visibility();
+    use_effort();
     use_limits();
     use_updates_provider();
     use_activities_provider();
@@ -670,6 +671,17 @@ fn use_visibility() {
                 session.stop_testing_camera(now);
             }
         });
+    });
+}
+
+/// Asks for less in calls while the device cannot do everything.
+fn use_effort() {
+    let host = use_host();
+    let phone = use_phone();
+    let effort = use_watched(|| host.effort());
+    use_effect(move || {
+        let effort = effort();
+        phone.act(|session, now| session.set_effort(effort, now));
     });
 }
 

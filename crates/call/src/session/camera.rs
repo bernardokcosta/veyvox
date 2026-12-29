@@ -151,7 +151,7 @@ impl Session {
     }
 
     /// Sends what is captured with the quality of now.
-    fn send_camera(&mut self) {
+    pub(super) fn send_camera(&mut self) {
         let (_, full) = camera_plan(self.settings.camera_quality, &self.limits.camera);
         let (Some(call), Some(wanted)) = (&mut self.call, &mut self.camera.wanted) else {
             return;
@@ -159,7 +159,7 @@ impl Session {
         let Some(size) = wanted.size.filter(|_| !wanted.is_test) else {
             return;
         };
-        let outgoing = camera_outgoing(size, full);
+        let outgoing = self.effort.ease(camera_outgoing(size, full));
         if call.media.sends(Source::Camera) && wanted.sent_sizes == outgoing.sizes.len() {
             call.media
                 .set_quality(Source::Camera, outgoing.layers, outgoing.keep);

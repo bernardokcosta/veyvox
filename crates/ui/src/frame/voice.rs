@@ -1,11 +1,8 @@
-use std::time::Duration;
-
 use dioxus::prelude::*;
 use veyvox_call::{
     Receive,
     session::{Connection, Quality, Session},
 };
-use veyvox_client::time::sleep;
 use veyvox_client::world::{World, spaces::JoinedSpace};
 use veyvox_domain::{
     ids::{ConversationId, SpaceId, UserId},
@@ -22,7 +19,7 @@ use super::{
 use crate::{
     account::Known,
     calls::{Participant, can_move, participants, use_call, use_person_menu, use_phone},
-    host::now_ms,
+    clock::use_seconds,
     layers::{Handle, Side, use_menu},
     parts::{Avatar, BotBadge, Crossed, Face, Icon, Silent, shapes},
     people::use_people,
@@ -469,19 +466,8 @@ fn PocketGuest(space: SpaceId, channel: ConversationId, guest: Guest) -> Element
 #[component]
 fn Timer(since_ms: i64) -> Element {
     let texts = use_texts();
-    let seconds = move || (now_ms() - since_ms).max(0) / 1000;
-    let mut elapsed = use_signal(seconds);
-    use_effect(use_reactive!(|since_ms| {
-        elapsed.set((now_ms() - since_ms).max(0) / 1000);
-    }));
-    use_future(move || async move {
-        loop {
-            sleep(Duration::from_secs(1)).await;
-            elapsed.set(seconds());
-        }
-    });
-
-    let duration = Formats::duration(elapsed().unsigned_abs());
+    let elapsed = (use_seconds(true) - since_ms).max(0) / 1000;
+    let duration = Formats::duration(elapsed.unsigned_abs());
     rsx! {
         span {
             class: "flex flex-shrink-0 items-center gap-1 text-[11px] leading-none tabular-nums text-txt-tertiary",
@@ -507,6 +493,8 @@ mod tests {
     use serde_json::json;
     use veyvox_call::settings::CallSettings;
     use veyvox_client::world::fixtures::{BOB, VOICE, hear, world};
+
+    use std::time::Duration;
 
     use super::*;
 

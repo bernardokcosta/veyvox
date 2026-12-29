@@ -30,7 +30,7 @@ use veyvox_protocol::{
 use crate::{
     engine::{CaptureNews, Counters, EngineNews, EngineOrder, Problem, Setup},
     media::{Ended, Media, MediaAction, MediaState, RemoteTrack},
-    quality::default_limits,
+    quality::{Effort, default_limits},
     settings::CallSettings,
     shares::{RemoteShares, Seen, ShareWatchers},
     timers::Timers,
@@ -245,6 +245,7 @@ pub struct Session {
 
     settings: CallSettings,
     limits: StreamingLimits,
+    effort: Effort,
     around: Surroundings,
     own: Own,
     game: Option<VoiceGame>,
@@ -287,6 +288,7 @@ impl Session {
             ending: BTreeMap::new(),
             settings,
             limits: default_limits(),
+            effort: Effort::default(),
             around: Surroundings::default(),
             own: Own::default(),
             game: None,
@@ -613,6 +615,17 @@ impl Session {
         }
         self.limits = limits;
         self.choices_changed(now);
+    }
+
+    /// How much this device can do at the moment.
+    pub fn set_effort(&mut self, effort: Effort, now: Duration) {
+        if self.effort == effort {
+            return;
+        }
+        self.effort = effort;
+        self.send_camera();
+        self.update_share_quality();
+        self.settle(now);
     }
 
     /// The game this client is in, which others see.

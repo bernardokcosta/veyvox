@@ -8,6 +8,7 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Handler;
+import android.os.PowerManager;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -43,6 +44,8 @@ final class Sounds {
     private final Labels labels;
     /** Others are quieter during a call, and do not stop. */
     private final AudioFocusRequest attention;
+    /** Turns the screen off while the phone is at an ear, or null if it cannot. */
+    private final PowerManager.WakeLock atEar;
     private boolean isInCall;
     /** The key of the speakers that somebody chose, or null. */
     private String chosen;
@@ -57,6 +60,10 @@ final class Sounds {
                 .build())
             .setOnAudioFocusChangeListener(change -> {}, handler)
             .build();
+        PowerManager power = context.getSystemService(PowerManager.class);
+        atEar = power.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)
+            ? power.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "veyvox:ear")
+            : null;
         audio.registerAudioDeviceCallback(new AudioDeviceCallback() {
             @Override
             public void onAudioDevicesAdded(AudioDeviceInfo[] added) {
@@ -164,6 +171,7 @@ final class Sounds {
             if (key(device).equals(chosen)) wanted = device;
         }
         if (wanted == null) return;
+        watchEar(wanted.getType() == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE);
         if (Build.VERSION.SDK_INT >= 31) {
             audio.setCommunicationDevice(wanted);
         } else {
@@ -182,7 +190,15 @@ final class Sounds {
         audio.setSpeakerphoneOn(type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER);
     }
 
+    /** A cheek must not press anything while somebody listens as to a telephone. */
+    private void watchEar(boolean isListening) {
+        if (atEar == null || atEar.isHeld() == isListening) return;
+        if (isListening) atEar.acquire();
+        else atEar.release(PowerManager.RELEASE_FLAG_WAIT_FOR_NO_PROXIMITY);
+    }
+
     private void unroute() {
+        watchEar(false);
         if (Build.VERSION.SDK_INT >= 31) audio.clearCommunicationDevice();
         else routeBefore12(AudioDeviceInfo.TYPE_BUILTIN_EARPIECE);
     }

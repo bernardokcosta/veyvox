@@ -6,12 +6,13 @@ use dioxus::prelude::{DragData, MountedData};
 use parking_lot::Mutex;
 use reqwest::Client;
 use tokio::sync::{Notify, watch};
+use veyvox_call::quality::Effort;
 use veyvox_client::{
     Origin, Token,
     files::{Content, Outbound, Place},
 };
 use veyvox_java::{
-    Looks, Permission, Question, Told,
+    Looks, Permission, Question, Strength, Told,
     bridge::{self, Listening},
 };
 use veyvox_locale::{Catalog, Language};
@@ -60,6 +61,7 @@ pub(crate) struct System {
     room: Cell<Option<f64>>,
     keys: watch::Sender<GlobalKeys>,
     updates: watch::Sender<UpdateState>,
+    effort: watch::Sender<Effort>,
     /// Another app wants something sent from here.
     pub(crate) handed: Arc<Notify>,
     _listening: Listening,
@@ -76,13 +78,22 @@ impl System {
         let calls = Calls::new();
         let looks = Arc::new(Mutex::new(Looks::default()));
         let window = watch::Sender::new(UNSEEN);
+        let effort = watch::Sender::new(Effort::Full);
         let depth = Arc::new(Mutex::new(0));
         let handed = Arc::new(Notify::new());
         let listening = bridge::listen({
             let (calls, looks) = (calls.clone(), Arc::clone(&looks));
             let (window, depth) = (window.clone(), Arc::clone(&depth));
-            let handed = Arc::clone(&handed);
+            let (handed, effort) = (Arc::clone(&handed), effort.clone());
             move |told| match told {
+                Told::Strength { effort: next } => {
+                    tracing::info!(effort = ?next, "how much the phone can do");
+                    effort.send_replace(match next {
+                        Strength::Full => Effort::Full,
+                        Strength::Spare => Effort::Spare,
+                        Strength::Least => Effort::Least,
+                    });
+                }
                 Told::Looks(next) => {
                     window.send_if_modified(|state| {
                         let has_changed = state.is_visible != next.is_seen;
@@ -129,6 +140,7 @@ impl System {
             calls,
             looks,
             window,
+            effort,
             depth,
             handed,
             scale: Cell::new(1.0),
@@ -472,6 +484,10 @@ impl Host for Phone {
 
     fn window(&self) -> watch::Receiver<WindowState> {
         self.system.window.subscribe()
+    }
+
+    fn effort(&self) -> watch::Receiver<Effort> {
+        self.system.effort.subscribe()
     }
 
     fn global_keys(&self) -> watch::Receiver<GlobalKeys> {

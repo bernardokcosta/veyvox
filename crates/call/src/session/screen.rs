@@ -328,7 +328,7 @@ impl Session {
         let Some(size) = share.size.filter(|_| share.is_started) else {
             return;
         };
-        let outgoing = screen_outgoing(size, &plan, limit);
+        let outgoing = self.effort.ease(screen_outgoing(size, &plan, limit));
         // Only these two are settled when a picture starts. The capture goes on.
         let settled = (plan.codec, outgoing.sizes.len());
         if call.media.sends(Source::Screen) && share.sent == Some(settled) {

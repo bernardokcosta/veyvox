@@ -540,6 +540,11 @@ pub enum Told {
     },
     /// The system looks different, or somebody uses the app now or not any more.
     Looks(Looks),
+    /// How much the phone can do now.
+    Strength {
+        /// See there.
+        effort: Strength,
+    },
     /// Somebody went back.
     Back,
     /// Another app wants something sent from here, see [`Question::Handed`].
@@ -617,6 +622,18 @@ pub struct Looks {
     pub screen: (f64, f64),
     /// Whether the app is on the screen.
     pub is_seen: bool,
+}
+
+/// How much the phone can do without getting too hot or empty.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Strength {
+    /// Everything.
+    Full,
+    /// It is warm, or somebody spares the battery.
+    Spare,
+    /// It is hot.
+    Least,
 }
 
 #[cfg(test)]
