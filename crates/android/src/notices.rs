@@ -72,9 +72,12 @@ pub(crate) fn pressed(button: Button, about: &str, text: &str) -> Option<Call> {
         (Button::Open, Some(about)) => return about.goal().map(Call::Open),
         (Button::Accept, Some(About::Call(id))) => Press::Accept(id),
         (Button::Decline, Some(About::Call(id))) => Press::Decline(id),
-        (Button::Reply, Some(About::Message { conversation, .. })) => {
-            Press::Reply(conversation, text.to_owned())
-        }
+        (
+            Button::Reply,
+            Some(About::Message {
+                conversation, id, ..
+            }),
+        ) => Press::Reply(conversation, id, text.to_owned()),
         (
             Button::MarkRead,
             Some(About::Message {

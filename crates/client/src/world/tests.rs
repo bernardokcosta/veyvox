@@ -754,3 +754,34 @@ fn a_ring_that_was_answered_here_is_over_at_once() {
     world.ring_ended(TALK);
     assert!(world.calls().ringing().is_none());
 }
+
+#[test]
+fn the_list_shows_the_last_message_as_it_is_now() {
+    let mut world = world();
+    let shown = |world: &World| {
+        let conversation = world.conversation(TALK).unwrap();
+        conversation.last_message.clone().unwrap().content.unwrap()
+    };
+    let edited = |id, content: &str| {
+        let mut event = direct(id, TALK, json!({ "content": content }));
+        event["type"] = json!("dm_message_updated");
+        event
+    };
+    let deleted =
+        |id: &str| json!({ "type": "dm_message_deleted", "messageId": id, "dmChannelId": TALK });
+    hear(&mut world, direct(201, TALK, json!({})));
+    hear(
+        &mut world,
+        direct(202, TALK, json!({ "content": "calling" })),
+    );
+
+    hear(&mut world, edited(202, "over"));
+    assert_eq!(shown(&world), "over");
+    hear(&mut world, edited(201, "older"));
+    assert_eq!(shown(&world), "over");
+
+    let needs = hear(&mut world, deleted("202"));
+    assert!(needs.contains(&Need::Conversations));
+    let needs = hear(&mut world, deleted("201"));
+    assert!(!needs.contains(&Need::Conversations));
+}

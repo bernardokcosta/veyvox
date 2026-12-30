@@ -220,8 +220,8 @@ pub enum Press {
     Accept(ConversationId),
     /// Ends it.
     Decline(ConversationId),
-    /// Writes this there.
-    Reply(ConversationId, String),
+    /// Answers this message.
+    Reply(ConversationId, MessageId, String),
     /// Everything up to this message was read.
     Read(ConversationId, MessageId),
 }

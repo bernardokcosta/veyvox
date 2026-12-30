@@ -501,3 +501,27 @@ fn an_old_message_is_only_sent_if_its_writer_says_so() {
     assert_eq!(states(&world), [Sending::Failed(Failure::Unreachable)]);
     assert_eq!(sending(&world.send_again("a")), ["a"]);
 }
+
+#[test]
+fn who_answers_from_outside_has_read_what_they_answer() {
+    let mut world = world();
+    assert!(world.unread().is_unread(GENERAL));
+
+    let needs = world.answer(GENERAL, id(100), " yes ", NOW);
+    let [Need::Send(delivery), Need::Say(read)] = &needs[..] else {
+        panic!("{needs:?}");
+    };
+    assert_eq!(delivery.message.content, "yes");
+    assert_eq!(
+        serde_json::to_value(read).unwrap(),
+        json!({ "type": "channel_ack", "channelId": GENERAL, "messageId": "100" })
+    );
+    assert!(!world.unread().is_unread(GENERAL));
+}
+
+#[test]
+fn an_empty_answer_changes_nothing() {
+    let mut world = world();
+    assert_eq!(world.answer(GENERAL, id(100), "  ", NOW), []);
+    assert!(world.unread().is_unread(GENERAL));
+}

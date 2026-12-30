@@ -8,10 +8,7 @@ use veyvox_client::{
     Token,
     api::Api,
     session::Session,
-    world::{
-        World,
-        outbox::{Outgoing, Sending},
-    },
+    world::{World, outbox::Sending},
 };
 use veyvox_domain::ids::ConversationId;
 use veyvox_java::{Question, bridge};
@@ -59,14 +56,13 @@ async fn carry(mut session: Session, press: &Press) -> bool {
             continue;
         };
         match press {
-            Press::Reply(id, text) if !is_asked => {
-                if let Some(kind) = world.kind(*id) {
+            Press::Reply(id, message, text) if !is_asked => {
+                if world.kind(*id).is_some() {
                     is_asked = true;
-                    let message = Outgoing::new((kind, *id), text.clone(), None, now_ms());
-                    session.ask(world.send(message));
+                    session.ask(world.answer(*id, *message, text, now_ms()));
                 }
             }
-            Press::Reply(id, _) => {
+            Press::Reply(id, ..) => {
                 if let Some(went) = went(world, *id) {
                     return went;
                 }

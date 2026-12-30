@@ -32,7 +32,7 @@ mod tests;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use veyvox_domain::{
-    ids::{ConversationId, ItemId, SpaceId, UserId},
+    ids::{ConversationId, ItemId, MessageId, SpaceId, UserId},
     mentions::{Mentions, Reader, RoleMention},
 };
 use veyvox_protocol::{
@@ -484,11 +484,7 @@ impl World {
                 return self.arrived(message);
             }
             ServerEvent::MessageUpdated { message } | ServerEvent::DmMessageUpdated { message } => {
-                let needs = self.edited(&message);
-                let id = message.place.channel_id;
-                self.kept.edited(&message);
-                self.histories.change(id, Change::Edited(Box::new(message)));
-                return needs;
+                return self.edited(message);
             }
             ServerEvent::MessageDeleted {
                 message_id,
@@ -497,13 +493,7 @@ impl World {
             | ServerEvent::DmMessageDeleted {
                 message_id,
                 dm_channel_id: id,
-            } => {
-                self.kept.deleted(id, message_id);
-                self.histories.change(id, Change::Deleted(message_id));
-                if self.unread.awaits(id, message_id) {
-                    return counts(vec![id]);
-                }
-            }
+            } => return self.deleted(id, message_id),
             ServerEvent::ChannelUnreadCount {
                 counts,
                 mention_counts,
@@ -918,18 +908,46 @@ impl World {
         deliver(next)
     }
 
+    /// The conversation whose list shows this message.
+    fn preview_of(&mut self, id: ConversationId, message: MessageId) -> Option<&mut Conversation> {
+        let conversation = self.conversations.get_mut(&id)?;
+        let shown = conversation.last_message.as_ref()?.id;
+        (shown == message).then_some(conversation)
+    }
+
     /// A new text may mention the reader, or not any more.
-    fn edited(&self, message: &Message) -> Vec<Need> {
+    fn edited(&mut self, message: Message) -> Vec<Need> {
         let id = message.place.channel_id;
+        if let Some(conversation) = self.preview_of(id, message.id) {
+            conversation.last_message = preview(&message);
+        }
+        self.kept.edited(&message);
         let has_mention = message
             .content
             .as_ref()
             .is_some_and(|text| text.contains('@'));
-        if (has_mention || self.unread.mentions(id) > 0) && self.unread.awaits(id, message.id) {
+        let may_count = has_mention || self.unread.mentions(id) > 0;
+        let needs = if may_count && self.unread.awaits(id, message.id) {
             counts(vec![id])
         } else {
             Vec::new()
+        };
+        self.histories.change(id, Change::Edited(Box::new(message)));
+        needs
+    }
+
+    fn deleted(&mut self, id: ConversationId, message: MessageId) -> Vec<Need> {
+        self.kept.deleted(id, message);
+        self.histories.change(id, Change::Deleted(message));
+        let mut needs = Vec::new();
+        if self.unread.awaits(id, message) {
+            needs = counts(vec![id]);
         }
+        if self.preview_of(id, message).is_some() {
+            // Only the server knows what comes before it.
+            needs.push(Need::Conversations);
+        }
+        needs
     }
 
     /// Whether a message mentions the reader in a way they did not suppress.

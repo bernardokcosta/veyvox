@@ -186,6 +186,23 @@ impl World {
         Some(self.unread.tell_read(id, message))
     }
 
+    /// Answers a message without opening its conversation, which says that it was read.
+    pub fn answer(
+        &mut self,
+        id: ConversationId,
+        message: MessageId,
+        text: &str,
+        now_ms: i64,
+    ) -> Vec<Need> {
+        let text = text.trim();
+        let Some(kind) = self.kind(id).filter(|_| !text.is_empty()) else {
+            return Vec::new();
+        };
+        let mut needs = self.send(Outgoing::new((kind, id), text.to_owned(), None, now_ms));
+        needs.extend(self.read_until(id, message).map(Need::Say));
+        needs
+    }
+
     /// Marks a message and everything after it as not read. Returns what to tell the server.
     pub fn mark_unread_from(&mut self, id: ConversationId, message: MessageId) -> ClientEvent {
         let messages = self.histories.get(id).map_or(&[][..], |it| it.messages());
