@@ -142,6 +142,8 @@ jobs:
           api-level: 34
           target: default
           arch: x86_64
+          # Without one the screen is that of a phone of 2008.
+          profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -no-snapshot-save -gpu swiftshader_indirect -no-boot-anim -no-audio -camera-front emulated -camera-back emulated
           # Each line is executed by a separate POSIX `sh -c`.

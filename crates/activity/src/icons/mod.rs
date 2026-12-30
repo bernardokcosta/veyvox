@@ -224,23 +224,30 @@ mod tests {
 
     /// A computer with only what a test puts on it.
     struct Computer {
-        folder: tempfile::TempDir,
+        _folder: tempfile::TempDir,
+        real: PathBuf,
         places: Places,
     }
 
     impl Computer {
         fn new() -> Self {
             let folder = tempfile::tempdir().expect("a folder");
+            // On macOS the folder for such things is behind a link.
+            let real = folder.path().canonicalize().expect("a folder");
             let places = Places {
-                home: folder.path().join("home"),
-                system: folder.path().join("system"),
+                home: real.join("home"),
+                system: real.join("system"),
             };
 
-            Self { folder, places }
+            Self {
+                _folder: folder,
+                real,
+                places,
+            }
         }
 
         fn path(&self, name: &str) -> PathBuf {
-            self.folder.path().join(name)
+            self.real.join(name)
         }
 
         fn write(&self, name: &str, bytes: impl AsRef<[u8]>) -> PathBuf {

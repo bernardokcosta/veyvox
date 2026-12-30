@@ -336,8 +336,10 @@ mod tests {
     #[test]
     fn games_of_all_libraries_are_known_by_their_folder() {
         let home = tempfile::tempdir().expect("a folder");
-        let root = home.path().join(".local/share/Steam");
-        let other = home.path().join("disk").join("Steam Library");
+        // On macOS the folder for such things is behind a link.
+        let real = home.path().canonicalize().expect("a folder");
+        let root = real.join(".local/share/Steam");
+        let other = real.join("disk").join("Steam Library");
         install(&root, 440, "Team Fortress 2", "4");
         install(&other, 570, "Dota 2", "4");
         install(&other, 20, "Downloading", "1026");
