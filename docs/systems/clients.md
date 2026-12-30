@@ -216,11 +216,13 @@ rules, `source.rs` is the only part with a network.
 - **Telling.** `crates/ui/src/upgrade.rs` shows a card until somebody chose, and a notification if
   they use another window. "Later" is about one version (`update-state.json`).
 
-**What the signature protects from.** A release is signed with a key that is not on GitHub. The app
-has the public half, `VEYVOX_UPDATE_KEY` when it is built. So whoever takes over the releases, the
-account or the connection cannot give the app another program. They can hold back a new version, or
+**What the signature protects from.** The app has the public half of the key, `VEYVOX_UPDATE_KEY`
+when it is built. The private half is a secret of GitHub Actions, which nobody can read there and
+only the job `sign` gets. So whoever changes the files of a release or takes over the connection
+cannot give the app another program. They can hold back a new version, or
 show the last one again, which is not installed because it is not newer. It does not protect from
-whoever has the private key, or from a program that already runs with the rights of the same
+whoever can run a changed workflow with the secrets of the repository, such as somebody who took over
+the account, from whoever has the private key, or from a program that already runs with the rights of the same
 person: that one can change the app itself. Without a key the app trusts nobody: it reads a version
 number, installs nothing, and links to a fixed address.
 

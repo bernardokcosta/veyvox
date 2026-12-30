@@ -93,8 +93,8 @@ On Wayland the desktop tells only about the keys that the person gave to the app
 
 ## New versions
 
-A new version is only installed if it is in a list that was signed with a key which is not on GitHub. What
-that protects from, and what it does not, is in [clients.md](clients.md#new-versions-of-the-app).
+A new version is only installed if it is in a list that was signed with the key of the project, which
+only the release job of GitHub Actions gets. What that protects from, and what it does not, is in [clients.md](clients.md#new-versions-of-the-app).
 
 **The packages have no certificate** of Microsoft or Apple. So the system cannot say who made them:
 
