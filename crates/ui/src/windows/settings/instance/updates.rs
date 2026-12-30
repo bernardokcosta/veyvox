@@ -3,14 +3,12 @@ use jiff::Timestamp;
 use veyvox_locale::DateStyle;
 use veyvox_protocol::admin::{Channel, Release, Unknown, UpdateState, UpdateStatus};
 
-use super::parts::{CopyButton, Label, QUIET, Words};
+use super::parts::{BOX, CopyButton, Label, QUIET, Words};
 use crate::{
     host::{now_ms, use_host},
     texts::{Texts, use_texts},
     updates::use_updates,
 };
-
-const BOX: &str = "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5";
 
 /// One on each line, because together they are wider than the page.
 const PREBUILT: &str = "git pull\ndocker compose pull veyvox\ndocker compose up -d veyvox";

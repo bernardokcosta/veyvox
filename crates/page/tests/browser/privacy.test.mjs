@@ -13,7 +13,7 @@ let stand;
 let token;
 let alice;
 
-const own = async () => (await ask(stand.origin, '/users/@me', { token })).user;
+const own = () => ask(stand.origin, '/users/@me', { token });
 const isReported = () => alice.requests.filter((request) => request === 'POST /api/diagnostics').length;
 const connections = async () => (await alice.wire()).filter((note) => ['in ready', 'in resumed'].includes(note)).length;
 /** The page loses the server for a moment. */
@@ -45,7 +45,7 @@ after(async () => {
 });
 
 test('shows both choices, which are on until somebody turns them off', async () => {
-  await alice.click('User Settings');
+  await alice.click('Settings');
   await alice.click('Privacy');
   await alice.sees(REPORTS);
   await alice.sees(DIRECT);

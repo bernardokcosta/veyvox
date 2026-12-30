@@ -230,7 +230,7 @@ fn OwnedSpace(
     let others = space.others.into_iter().map(|(id, name)| (Some(id), name));
     let choices = std::iter::once(nobody).chain(others).collect();
     rsx! {
-        div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3",
+        div { class: "card p-3",
             div { class: "text-sm font-medium text-txt-primary mb-2", {space.name} }
             div { class: "flex gap-2 mb-2",
                 button {

@@ -19,7 +19,7 @@ pub(super) fn Desktop() -> Element {
     let texts = use_texts();
     rsx! {
         Page { title: texts.get("settings:desktop.title"),
-            div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-3",
+            div { class: "card p-4 space-y-3",
                 Start {}
                 Version {}
                 div { class: "border-t border-tint/[0.04]" }

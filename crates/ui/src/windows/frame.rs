@@ -137,7 +137,7 @@ pub(crate) fn SettingsFrame<T: Copy + PartialEq + std::fmt::Debug + 'static>(
         rsx! {
             button {
                 r#type: "button",
-                class: "w-full min-w-0 text-left px-2.5 py-2 touch:min-h-11 rounded-lg text-sm transition-colors flex items-center gap-2.5 {color}",
+                class: "w-full min-w-0 text-left px-2.5 py-1.5 touch:min-h-11 rounded-lg text-sm transition-colors flex items-center gap-2.5 {color}",
                 "aria-current": if is_open { "page" },
                 onclick: move |_| {
                     open.set(tab.id);
@@ -163,7 +163,7 @@ pub(crate) fn SettingsFrame<T: Copy + PartialEq + std::fmt::Debug + 'static>(
         for (index , group) in groups.into_iter().enumerate() {
             div {
                 class: "flex flex-col gap-0.5 flex-shrink-0",
-                class: if index > 0 { "mt-4" },
+                class: if index > 0 { "mt-3" },
                 div { class: "text-[10px] font-semibold text-txt-tertiary uppercase tracking-wider px-2.5 pb-1",
                     {group.title}
                 }

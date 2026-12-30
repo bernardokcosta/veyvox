@@ -139,7 +139,7 @@ pub(super) fn Bots() -> Element {
             div {
                 Heading { text: texts.get("settings:bots.list.sectionTitle") }
                 if bots.read().as_ref().is_some_and(Vec::is_empty) {
-                    div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 text-sm text-txt-tertiary",
+                    div { class: "card p-4 text-sm text-txt-tertiary",
                         {texts.get("settings:bots.list.empty")}
                     }
                 }
@@ -169,7 +169,7 @@ fn Revealed(username: String, token: String) -> Element {
     let mut is_copied = use_signal(|| false);
     let copied = token.clone();
     rsx! {
-        div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-2",
+        div { class: "card p-4 space-y-2",
             div { class: "text-sm font-medium text-txt-primary",
                 {texts.fill("settings:bots.token.title", &[("name", &username)])}
             }
@@ -231,7 +231,7 @@ fn Create() -> Element {
     rsx! {
         div {
             Heading { text: texts.get("settings:bots.create.sectionTitle") }
-            div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-2",
+            div { class: "card p-4 space-y-2",
                 div { class: "block text-sm text-txt-primary", {texts.get("settings:bots.create.nameLabel")} }
                 div { class: "flex gap-2",
                     TextField {

@@ -13,7 +13,7 @@ pub(crate) fn Group(title: String, children: Element) -> Element {
             div { class: "text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5",
                 {title}
             }
-            div { class: "rounded-xl bg-tint/[0.03] border border-tint/[0.06] p-4", {children} }
+            div { class: "card p-4", {children} }
         }
     }
 }

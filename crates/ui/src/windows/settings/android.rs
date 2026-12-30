@@ -110,7 +110,7 @@ pub(super) fn Android() -> Element {
                     {say("openSettings")}
                 }
             }
-            div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-3",
+            div { class: "card p-4 space-y-3",
                 Version {}
                 div { class: "border-t border-tint/[0.04]" }
                 Server {}

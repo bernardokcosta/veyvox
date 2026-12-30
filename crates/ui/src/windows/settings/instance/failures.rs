@@ -7,7 +7,7 @@ use dioxus::prelude::*;
 use veyvox_client::api::Failure;
 use veyvox_protocol::admin::{FailureKind, KnownFailure};
 
-use super::parts::{BOX, CopyButton, Heading, NotYet, QUIET};
+use super::parts::{BOX, CopyButton, Heading, NotYet, SMALL};
 use crate::{account::use_api, host::now_ms, texts::use_texts};
 
 const ERROR: &str = "error";
@@ -105,7 +105,7 @@ pub(super) fn Failures() -> Element {
             div { class: "flex items-center gap-2",
                 button {
                     r#type: "button",
-                    class: QUIET,
+                    class: SMALL,
                     onclick: move |_| load.call(()),
                     {texts.get("admin:failures.refresh")}
                 }

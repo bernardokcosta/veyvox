@@ -13,7 +13,7 @@ pub(super) fn Rows(#[props(default, into)] title: Option<String>, children: Elem
                     {title}
                 }
             }
-            div { class: "rounded-xl bg-tint/[0.03] border border-tint/[0.06] overflow-hidden", {children} }
+            div { class: "card overflow-hidden", {children} }
         }
     }
 }

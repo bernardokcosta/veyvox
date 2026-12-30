@@ -86,7 +86,7 @@ fn Profile(id: UserId, username: String, saved: Draft) -> Element {
         div {
             Title { text: texts.get("settings:account.profile.sectionTitle") }
             Preview { id, username: username.clone(), draft: draft() }
-            div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-4",
+            div { class: "card p-4 space-y-4",
                 Pictures { id, username, draft, sending, problem }
                 NameColors { draft }
                 ProfileColor { draft }

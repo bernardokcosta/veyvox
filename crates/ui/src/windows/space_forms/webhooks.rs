@@ -22,7 +22,7 @@ const NAME_MOST: usize = 80;
 const BUTTON: &str = "px-3 py-1.5 rounded-md text-sm bg-interactive-selected text-txt-primary hover:bg-interactive-hover transition-colors disabled:opacity-50 touch:min-h-10";
 const QUIET: &str = "px-3 py-1.5 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50 touch:min-h-10";
 const DANGER: &str = "px-3 py-1.5 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors disabled:opacity-50 touch:min-h-10";
-const CARD: &str = "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5";
+const CARD: &str = "card p-4";
 
 /// What is asked once more before it is done.
 #[derive(Debug, Clone, PartialEq)]

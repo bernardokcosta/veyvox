@@ -204,6 +204,10 @@ the framing of icons, not to surfaces of the app. See `scripts/gen-icons.README.
 | Pill | `.glass-pill` | Inline decorations (reactions, tags) |
 | Pill (own) | `.glass-pill-mine` | An own reaction (mint) |
 
+`.card` is no glass: it is the box around what belongs together on a page, as in the settings. It is a little lighter than
+the page in the dark theme and nearly white in the light one. Do not write such a box with `bg-tint/…`, which is grey in
+the light theme.
+
 **Rule:** If it floats above the content, it's glass. Never use `bg-surface-elevated` for something that floats. The only exception
 is the small `title` under the mouse, which the apps draw because a browser has one.
 

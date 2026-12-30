@@ -603,6 +603,8 @@ video {
     --glass-modal-bg: rgba(20, 20, 26, 0.82);
     --glass-border: rgba(255, 255, 255, 0.07);
     --glass-highlight: rgba(255, 255, 255, 0.05);
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --card-border: rgba(255, 255, 255, 0.06);
     --glass-ring: rgba(20, 20, 26, 0.85);
 
     /* ── Notification ── */
@@ -675,6 +677,8 @@ video {
     --glass-modal-bg: rgba(252, 252, 254, 0.94);
     --glass-border: rgba(34, 30, 72, 0.18);
     --glass-highlight: rgba(255, 255, 255, 0.7);
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --card-border: rgba(20, 20, 50, 0.1);
     --glass-ring: rgba(255, 255, 255, 0.92);
 
     --notification: 196 24 64;
@@ -899,6 +903,13 @@ video {
       0 2px 8px rgb(0 0 0 / calc(0.20 * var(--shadow-strength))),
       0 8px 24px rgb(0 0 0 / calc(0.12 * var(--shadow-strength))),
       inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* What belongs together on a page: a little lighter than the page in both themes. */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
   }
 
   /* Modal glass — center-screen dialogs with backdrop.

@@ -14,7 +14,7 @@ use crate::{
     texts::use_texts,
 };
 
-const BOX: &str = "rounded-xl border border-border-soft bg-surface-elevated/50 p-4";
+const BOX: &str = "card p-4";
 
 /// The pack that is open: the chosen one, or the first if that is gone.
 fn opened<'a>(albums: &'a [AlbumView], chosen: Option<&PackId>) -> Option<&'a AlbumView> {

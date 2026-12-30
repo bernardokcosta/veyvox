@@ -16,7 +16,7 @@ pub(crate) fn SourceLink(info: InstanceInfo) -> Element {
     rsx! {
         button {
             r#type: "button",
-            class: "inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors",
+            class: "inline-flex items-center gap-1.5 text-left text-xs text-txt-tertiary hover:text-txt-secondary transition-colors",
             title: texts.get("common:sourceCode.title"),
             onclick: move |_| host.open_link(&address),
             svg {

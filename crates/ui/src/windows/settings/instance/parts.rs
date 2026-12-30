@@ -11,8 +11,10 @@ use crate::{host::use_host, texts::use_texts};
 /// How long a button says that something was copied.
 const COPIED_FOR: Duration = Duration::from_secs(2);
 
+/// A small button beside what it is about.
+pub(super) const SMALL: &str = "shrink-0 px-3 py-2 text-xs font-medium rounded-lg text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] transition-colors touch:min-h-10";
 /// The box around settings that belong together.
-pub(super) const BOX: &str = "rounded-xl bg-tint/[0.02] p-3.5";
+pub(super) const BOX: &str = "card p-4";
 
 /// A button that is not the main thing.
 pub(super) const QUIET: &str = "px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors disabled:opacity-50 touch:min-h-10";
@@ -122,7 +124,7 @@ pub(super) fn CopyButton(
     rsx! {
         button {
             r#type: "button",
-            class: "shrink-0 px-3 py-2 text-xs font-medium rounded-lg text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] transition-colors touch:min-h-10",
+            class: SMALL,
             onclick: move |_| {
                 host.copy(text.clone());
                 let copy = copies() + 1;

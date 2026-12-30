@@ -34,7 +34,7 @@ pub(super) fn Developer() -> Element {
     };
     rsx! {
         Page { title: texts.get("settings:developer.title"),
-            div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5",
+            div { class: "card p-4",
                 Switch {
                     label: texts.get("settings:developer.mode.label"),
                     hint: texts.get("settings:developer.mode.description"),

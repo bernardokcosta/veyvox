@@ -280,7 +280,7 @@ fn Other(system: Os, address: String, children: Element) -> Element {
     let texts = use_texts();
     let say = |what: &str| texts.get(&format!("settings:desktopDownload.{what}.{}", code(system)));
     rsx! {
-        section { class: "min-w-0 rounded-2xl border border-tint/[0.04] bg-tint/[0.03] p-4",
+        section { class: "min-w-0 card p-4",
             Name { system, is_large: false }
             p { class: "mt-2 text-xs text-txt-tertiary", {say("covers")} }
             div { class: "mt-3 flex flex-wrap gap-2", {children} }

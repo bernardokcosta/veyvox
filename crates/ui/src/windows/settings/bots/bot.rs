@@ -32,7 +32,7 @@ pub(super) fn BotCard(bot: Bot) -> Element {
     let name = bot.shown_name().to_owned();
     rsx! {
         div {
-            class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-3",
+            class: "card p-4 space-y-3",
             "aria-label": name,
             if is_edited() {
                 Edit { bot: bot.clone(), onclose: move |()| is_edited.set(false) }

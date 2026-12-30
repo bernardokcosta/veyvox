@@ -271,7 +271,7 @@ pub(super) fn Settings(first: SettingsTab) -> Element {
                 {texts.get("settings:nav.logOut")}
             }
             if let Some(info) = info() {
-                div { class: "px-[18px] pt-1.5", SourceLink { info } }
+                div { class: "flex px-[18px] pt-1.5", SourceLink { info } }
             }
         }
     };
