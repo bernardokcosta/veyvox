@@ -70,6 +70,11 @@ updates:
         versions: [">=0.63"]
       - dependency-name: windows-registry
         versions: [">=0.7"]
+      # What draws the apps is one set of exact versions, some of them with our changes
+      # (vendor/README.md). A single one of them alone is there twice and does not fit.
+      # Unblock: a dedicated PR that moves all of them and carries the changes over.
+      - dependency-name: "anyrender*"
+      - dependency-name: "blitz-*"
 
   - package-ecosystem: github-actions
     directory: /
