@@ -36,6 +36,8 @@ the patch.
 - **Undo and redo** in text fields (`node/history.rs`). The second button of the mouse keeps what is
   selected, and a finger that rests on a word of a field selects it.
 - **`::selection`** colours what is behind selected text.
+- **Keys on macOS** act once in a text field: as the command that the system makes of them, or,
+  if that says nothing, as the key. Blitz did both.
 - **`text-overflow: ellipsis`**, the height of a line with flex boxes in it.
 - **Lists that hold still** while something is added above what is seen (`scroll_anchor.rs`),
   asked for with the attribute `data-scroll-anchor`.

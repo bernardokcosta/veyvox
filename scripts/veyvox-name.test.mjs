@@ -32,7 +32,7 @@ const MAY_SAY_IT = [
   /^crates\/locale\/texts\/\w[\w-]*\/voice\.json$/,
   'scripts/i18n-allowlist.json', 'docs/systems/localization.md',
   'crates/android/src/keys.rs', 'crates/embed/src/input.rs', 'crates/embed/src/keys.rs', 'crates/platform/src/keys/places.rs', 'crates/ui/src/adoption/mod.rs', 'crates/ui/src/soundboard/card.rs', 'crates/ui/src/soundboard/kept.rs',
-  'vendor/blitz-dom/src/node/text.rs',
+  'vendor/blitz-dom/src/events/keyboard.rs', 'vendor/blitz-dom/src/node/text.rs',
 ];
 const allows = (rule, file) => (
   rule instanceof RegExp ? rule.test(file) : rule.endsWith('/') ? file.startsWith(rule) : file === rule

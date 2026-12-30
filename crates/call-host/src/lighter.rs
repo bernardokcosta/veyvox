@@ -19,8 +19,8 @@ use anyhow::{Context as _, Result, bail, ensure};
 use veyvox_film::{Colours, Film, Plan, Turned, Units, Writer};
 use veyvox_rtc::{Builtin, FilmFile};
 use veyvox_video::{
-    CodecError, Encoded, Encoder, EncoderOutput, EncoderSetup, FileSource, FilmPart, FilmPicture,
-    Part, Picture, Profile, Size, Stamp, Written,
+    CodecError, Codecs, Encoded, Encoder, EncoderOutput, EncoderSetup, FileSource, FilmPart,
+    FilmPicture, Part, Picture, Profile, Size, Stamp, Written,
 };
 
 use crate::usual::usual;
@@ -86,20 +86,28 @@ pub fn lighter(
         length_us,
     };
 
-    let hardware = veyvox_video::codecs().encoder(Profile::High);
+    let codecs = veyvox_video::codecs();
+    let hardware = of_hardware(&*codecs);
+    let hardware = hardware.map(|(encoder, profile)| (encoder, profile, Colours::Said));
     let builtin = [Builtin::System, Builtin::Software];
-    let builtin = builtin.map(|kind| (kind.encoder(), Colours::BT601));
-    let encoders = hardware.map(|encoder| (encoder, Colours::Said));
-    for (encoder, colours) in encoders.into_iter().chain(builtin) {
+    let builtin = builtin.map(|kind| (kind.encoder(), Profile::High, Colours::BT601));
+    for (encoder, profile, colours) in hardware.chain(builtin) {
         let name = encoder.name();
-        match job.run(encoder, colours, to, is_over, tell) {
+        match job.run((encoder, profile), colours, to, is_over, tell) {
             Err(problem) if problem.is::<CodecError>() => {
-                tracing::debug!(name, %problem, "another encoder has to do it");
+                tracing::debug!(name, ?profile, %problem, "another encoder has to do it");
             }
             done => return done,
         }
     }
     bail!("nothing here encodes it")
+}
+
+/// The encoders of the graphics card or the phone, the best first. Many phones only have the
+/// simplest one.
+fn of_hardware(codecs: &dyn Codecs) -> impl Iterator<Item = (Box<dyn Encoder>, Profile)> {
+    let profiles = codecs.encodes().into_iter();
+    profiles.filter_map(|profile| Some((codecs.encoder(profile)?, profile)))
 }
 
 fn open(file: &Path) -> Result<FilmFile> {
@@ -155,14 +163,23 @@ struct Job<'a> {
 impl Job<'_> {
     fn run(
         &self,
-        encoder: Box<dyn Encoder>,
+        (encoder, profile): (Box<dyn Encoder>, Profile),
         colours: Colours,
         to: &Path,
         is_over: &dyn Fn() -> bool,
         tell: &mut dyn FnMut(u8),
     ) -> Result<()> {
         let size = Size::new(self.plan.size.0, self.plan.size.1);
-        let mut line = Line::open(encoder, size, self.plan.bitrate, self.rate)?;
+        let mut line = Line::open(
+            encoder,
+            &EncoderSetup {
+                size,
+                rate: self.rate,
+                bitrate: self.plan.bitrate,
+                is_screen: false,
+                profile,
+            },
+        )?;
         let mut new = NewFilm::new(self, to)?;
         let mut file = open(self.from)?;
         let (mut given, mut last_us, mut key_us) = (0, None::<i64>, None::<i64>);
@@ -257,16 +274,9 @@ struct Line {
 }
 
 impl Line {
-    fn open(mut encoder: Box<dyn Encoder>, size: Size, bitrate: u32, rate: u32) -> Result<Self> {
+    fn open(mut encoder: Box<dyn Encoder>, setup: &EncoderSetup) -> Result<Self> {
         let (tell, told) = mpsc::channel();
-        let setup = EncoderSetup {
-            size,
-            rate,
-            bitrate,
-            is_screen: false,
-            profile: Profile::High,
-        };
-        encoder.start(&setup, Arc::new(Teller(tell)))?;
+        encoder.start(setup, Arc::new(Teller(tell)))?;
         Ok(Self {
             encoder,
             told,
@@ -425,6 +435,33 @@ mod tests {
 
     const FILMS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../rtc/tests/films/");
     const HEAVY: usize = 9 * 1024 * 1024;
+
+    /// A phone that only has the simplest of H.264.
+    struct Simple;
+
+    impl Codecs for Simple {
+        fn encodes(&self) -> Vec<Profile> {
+            vec![Profile::ConstrainedBaseline]
+        }
+
+        fn decodes(&self) -> Vec<Profile> {
+            Vec::new()
+        }
+
+        fn encoder(&self, profile: Profile) -> Option<Box<dyn Encoder>> {
+            (profile == Profile::ConstrainedBaseline).then(|| Builtin::Software.encoder())
+        }
+
+        fn decoder(&self) -> Option<Box<dyn veyvox_video::Decoder>> {
+            None
+        }
+    }
+
+    #[test]
+    fn a_phone_that_only_has_the_simplest_encodes_with_that() {
+        let profiles: Vec<_> = of_hardware(&Simple).map(|(_, profile)| profile).collect();
+        assert_eq!(profiles, [Profile::ConstrainedBaseline]);
+    }
 
     /// A film that is far too large for what is in it.
     fn heavy(name: &str) -> (TempDir, PathBuf, PathBuf) {

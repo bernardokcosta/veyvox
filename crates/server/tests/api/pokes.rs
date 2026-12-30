@@ -41,6 +41,8 @@ async fn a_poke_is_read_by_everybody_and_unread_for_nobody() {
         content,
         json!({ "event": "channel_poke", "targetUserId": place.bob.id, "targetDisplayName": "Bobby" })
     );
+    // Only when the next of the owner is answered, everybody has been told.
+    heard(&mut owner).await;
     assert_eq!(types(&heard(&mut other).await), ["channel_poke"]);
     let ready = place.bob.connect().await.ready;
     assert_eq!(ready["unreadCounts"][&place.text], 0);
