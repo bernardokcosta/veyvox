@@ -62,6 +62,7 @@ impl Files {
     }
 
     /// Where everything is.
+    #[must_use]
     pub fn folder(&self) -> &Path {
         &self.folder
     }

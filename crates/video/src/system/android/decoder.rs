@@ -285,31 +285,31 @@ pub(super) fn read(bytes: &[u8], format: &MediaFormat, turn: Turn) -> Option<cra
         number("crop-left").unwrap_or(0) as usize & !1,
         number("crop-top").unwrap_or(0) as usize & !1,
     );
-    let side = |last, first: usize, whole: u32| {
+    let pixels = |last, first: usize, whole: u32| {
         number(last).map_or(whole, |last| last + 1 - u32::try_from(first).unwrap_or(0))
     };
     // What is left over of an odd side is one line that nobody misses.
     let size = Size::new(
-        side("crop-right", left, whole.width) & !1,
-        side("crop-bottom", top, whole.height) & !1,
+        pixels("crop-right", left, whole.width) & !1,
+        pixels("crop-bottom", top, whole.height) & !1,
     );
-    let places = room.places();
-    let colour = |start: usize| start + top / 2 * places.stride + left / 2 * places.step;
+    let layout = room.places();
+    let colour = |start: usize| start + top / 2 * layout.stride + left / 2 * layout.step;
     let planes = [
         Plane {
-            bytes: bytes.get(places.light + top * room.stride + left * places.light_step..)?,
+            bytes: bytes.get(layout.light + top * room.stride + left * layout.light_step..)?,
             stride: room.stride,
-            step: places.light_step,
+            step: layout.light_step,
         },
         Plane {
-            bytes: bytes.get(colour(places.blue)..)?,
-            stride: places.stride,
-            step: places.step,
+            bytes: bytes.get(colour(layout.blue)..)?,
+            stride: layout.stride,
+            step: layout.step,
         },
         Plane {
-            bytes: bytes.get(colour(places.red)..)?,
-            stride: places.stride,
-            step: places.step,
+            bytes: bytes.get(colour(layout.red)..)?,
+            stride: layout.stride,
+            step: layout.step,
         },
     ];
     Some(picture(planes, size, turn))

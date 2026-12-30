@@ -68,6 +68,7 @@ fn the_colours_are_those_of_the_client_before() {
             .filter(|((_, was), is)| was != is)
             .map(|((sign, _), _)| *sign)
             .collect();
+        #[expect(clippy::cast_precision_loss, reason = "short texts")]
         let share = 1.0 - other.chars().count() as f64 / signs.len() as f64;
         assert!(share >= floor(&language), "{language}, {share:.3}: {other}");
     }

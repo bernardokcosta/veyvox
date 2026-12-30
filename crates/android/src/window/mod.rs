@@ -291,7 +291,7 @@ impl Loop {
                 device_id: None,
                 position,
                 primary,
-                kind: kind.clone(),
+                kind,
             });
         }
         if finger.gesture != Gesture::Cancel {

@@ -108,7 +108,7 @@ pub(crate) fn SpacePicture(
                 div {
                     class: "w-full h-full rounded-full flex flex-col items-center justify-center gap-1",
                     class: if is_whole { "text-white/90 group-hover:text-white transition-colors" } else { "text-white" },
-                    style: if !is_whole { "background:{gradient}" },
+                    style: (!is_whole).then(|| format!("background:{gradient}")),
                     span {
                         class: "font-bold",
                         style: "font-size:{letter}px;line-height:{letter + 8}px",

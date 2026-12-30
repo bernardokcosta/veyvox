@@ -55,6 +55,10 @@ pub struct Attachments {
 
 impl Attachments {
     /// Below this folder. What was left there long ago is removed.
+    ///
+    /// # Errors
+    ///
+    /// The disk refuses.
     pub fn open(folder: &Path) -> io::Result<Self> {
         let folder = folder.join(FOLDER);
         fs::create_dir_all(&folder)?;
@@ -174,6 +178,10 @@ impl Attachments {
     }
 
     /// Keeps a picture that was pasted until it is sent.
+    ///
+    /// # Errors
+    ///
+    /// The disk refuses.
     pub async fn pasted(&self, picture: Vec<u8>) -> io::Result<Outbound> {
         let size = picture.len() as u64;
         let attachments = self.clone();

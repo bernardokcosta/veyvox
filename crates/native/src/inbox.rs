@@ -16,17 +16,18 @@ pub struct Calls {
     heard: Arc<Mutex<mpsc::Receiver<Call>>>,
 }
 
-impl Calls {
+impl Default for Calls {
     /// Nothing happened yet.
-    #[must_use]
-    pub fn new() -> Self {
+    fn default() -> Self {
         let (waiting, heard) = mpsc::channel(WAITING);
         Self {
             waiting,
             heard: Arc::new(Mutex::new(heard)),
         }
     }
+}
 
+impl Calls {
     /// Tells the app that something happened.
     pub fn tell(&self, call: Call) {
         if self.waiting.try_send(call).is_err() {
@@ -54,7 +55,7 @@ mod tests {
 
     #[tokio::test]
     async fn what_happened_while_nobody_asked_is_answered_later() {
-        let calls = Calls::new();
+        let calls = Calls::default();
         calls.tell(Call::Looks);
         calls.tell(Call::ChooseServer);
 
@@ -64,7 +65,7 @@ mod tests {
 
     #[tokio::test]
     async fn an_answer_that_nobody_waits_for_any_more_loses_nothing() {
-        let calls = Calls::new();
+        let calls = Calls::default();
         drop(calls.next());
         calls.tell(Call::Looks);
 

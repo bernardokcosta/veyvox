@@ -46,6 +46,10 @@ impl<S: Subject> PartialEq for PictureProps<S> {
 }
 
 /// Pictures as large as what they are in.
+///
+/// # Errors
+///
+/// As every component: what is in it may fail.
 #[expect(non_snake_case, clippy::needless_pass_by_value, reason = "a component")]
 pub fn Picture<S: Subject>(props: PictureProps<S>) -> Element {
     let pose = Pose {

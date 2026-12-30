@@ -1,6 +1,13 @@
 //! What Java calls: the methods of `Shell.java` that say `native`. None of them waits, but for
 //! [`hidden`].
 
+#![expect(
+    clippy::needless_pass_by_value,
+    clippy::too_many_arguments,
+    clippy::unnecessary_wraps,
+    reason = "`native_method` calls them so"
+)]
+
 use std::{
     path::PathBuf,
     sync::{Arc, OnceLock, mpsc::sync_channel},
@@ -142,9 +149,10 @@ fn shown(
     // SAFETY: both come from the call of Java that is going on.
     let canvas =
         unsafe { NativeWindow::from_surface(env.get_raw().cast(), canvas.as_raw().cast()) };
-    match canvas {
-        Some(canvas) => put(Event::Shown(canvas, (length(width), length(height)))),
-        None => tracing::error!("there is nothing to draw on"),
+    if let Some(canvas) = canvas {
+        put(Event::Shown(canvas, (length(width), length(height))));
+    } else {
+        tracing::error!("there is nothing to draw on");
     }
     Ok(())
 }
@@ -297,9 +305,8 @@ fn press(env: &mut Env<'_>, _: JClass<'_>, words: JString<'_>) -> Result<jboolea
     else {
         return Ok(false);
     };
-    let press = match notices::pressed(button, &about, &text) {
-        Some(Call::Pressed(press)) => press,
-        _ => return Ok(false),
+    let Some(Call::Pressed(press)) = notices::pressed(button, &about, &text) else {
+        return Ok(false);
     };
     Ok(closed::act(&press))
 }

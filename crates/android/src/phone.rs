@@ -75,7 +75,7 @@ const UNSEEN: WindowState = WindowState {
 impl System {
     /// Listens from now on.
     pub(crate) fn new() -> Self {
-        let calls = Calls::new();
+        let calls = Calls::default();
         let looks = Arc::new(Mutex::new(Looks::default()));
         let window = watch::Sender::new(UNSEEN);
         let effort = watch::Sender::new(Effort::Full);

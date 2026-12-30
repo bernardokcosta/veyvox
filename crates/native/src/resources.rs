@@ -69,6 +69,7 @@ impl Resources {
     }
 
     /// The server, once there is one.
+    #[must_use]
     pub fn server(&self) -> Option<Origin> {
         self.server.read().clone()
     }
@@ -88,6 +89,10 @@ impl Resources {
     }
 
     /// The bytes of a picture that somebody sees.
+    ///
+    /// # Errors
+    ///
+    /// It is nowhere, or cannot be had now.
     pub async fn picture(&self, address: &str) -> anyhow::Result<Bytes> {
         let url = Url::parse(BASE)?.join(address)?;
         let source = self.source(&url).context("nothing is there")?;

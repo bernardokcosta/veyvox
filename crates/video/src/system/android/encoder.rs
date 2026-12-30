@@ -417,11 +417,11 @@ fn write(
             .ok_or(CodecError::Unsupported("this picture"))?
     };
 
-    let places = room.places();
+    let layout = room.places();
     let colours = size.colours();
     let (width, half) = (size.width as usize, colours.width as usize);
-    let last = places.red + (colours.height as usize - 1) * places.stride;
-    let length = last + (half - 1) * places.step + 1;
+    let last = layout.red + (colours.height as usize - 1) * layout.stride;
+    let length = last + (half - 1) * layout.step + 1;
     if to.len() < length {
         return Err(CodecError::Failed("it has too little room".into()));
     }
@@ -436,12 +436,12 @@ fn write(
         .chunks(planes.uv_stride)
         .zip(planes.v.chunks(planes.uv_stride));
     for (index, (blue, red)) in lines.take(colours.height as usize).enumerate() {
-        let start = index * places.stride;
-        if places.step == 1 {
-            to[places.blue + start..][..half].write_copy_of_slice(&blue[..half]);
-            to[places.red + start..][..half].write_copy_of_slice(&red[..half]);
+        let start = index * layout.stride;
+        if layout.step == 1 {
+            to[layout.blue + start..][..half].write_copy_of_slice(&blue[..half]);
+            to[layout.red + start..][..half].write_copy_of_slice(&red[..half]);
         } else {
-            let pairs = to[places.blue + start..][..2 * half].as_chunks_mut::<2>().0;
+            let pairs = to[layout.blue + start..][..2 * half].as_chunks_mut::<2>().0;
             for ((pair, blue), red) in pairs.iter_mut().zip(blue).zip(red) {
                 pair[0].write(*blue);
                 pair[1].write(*red);

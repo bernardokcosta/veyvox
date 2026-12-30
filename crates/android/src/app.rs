@@ -73,15 +73,15 @@ pub(crate) fn run(
         phone.system.calls.clone(),
     ));
     let calls = Rc::new(Calls::new(false, media::calls(), uptime));
-    let films = Rc::new(Cinema::new(false, media::films()));
-    let pages = Rc::new(Reader::new(http.clone()));
+    let cinema = Rc::new(Cinema::new(false, media::films()));
+    let pages = Rc::new(Reader::new(http));
 
     let page = VirtualDom::new(Root);
     page.provide_root_context(Rc::clone(&phone) as Rc<dyn Host>);
     page.provide_root_context(Rc::clone(&calls));
     page.provide_root_context(calls as Rc<dyn Engine>);
-    page.provide_root_context(Rc::clone(&films));
-    page.provide_root_context(films as Rc<dyn Films>);
+    page.provide_root_context(Rc::clone(&cinema));
+    page.provide_root_context(cinema as Rc<dyn Films>);
     page.provide_root_context(Rc::clone(&pages) as Rc<dyn Pages>);
     let document = document(page, resources, open_link);
     let (proxy, events) = BlitzShellProxy::new(window.proxy());

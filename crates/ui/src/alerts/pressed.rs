@@ -36,7 +36,7 @@ pub(crate) fn use_pressed() {
                     id,
                     until_ms: now_ms() + PATIENCE_MS,
                 })),
-                press => act(press, phone, desk),
+                press => act(press, &phone, desk),
             }
         }
     });
@@ -82,7 +82,7 @@ impl Taken {
     }
 }
 
-fn act(press: Press, phone: Phone, desk: Desk) {
+fn act(press: Press, phone: &Phone, desk: Desk) {
     match press {
         // It says how it shall be, not to change it: the notification may be older.
         Press::Mute(is_muted) => {

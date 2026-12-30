@@ -1,4 +1,4 @@
-//! Whoever reads the page aloud, such as TalkBack. Android asks what is in the view; the page
+//! Whoever reads the page aloud, such as `TalkBack`. Android asks what is in the view; the page
 //! is described by the thread that draws it, and only after somebody asked.
 
 use std::{

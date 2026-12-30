@@ -281,6 +281,6 @@ mod tests {
 
     #[test]
     fn nothing_fits_what_nobody_is_called() {
-        assert!(found("nowhere", false).is_empty());
+        assert_eq!(found("nowhere", false), []);
     }
 }

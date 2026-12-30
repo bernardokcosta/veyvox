@@ -46,7 +46,7 @@ pub(crate) struct Start {
 impl System {
     pub(crate) fn new() -> Self {
         Self {
-            calls: Calls::new(),
+            calls: Calls::default(),
             keys: GlobalKeyboard::new(),
             view: watch::Sender::new(WindowState {
                 is_visible: true,

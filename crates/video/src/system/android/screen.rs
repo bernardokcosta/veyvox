@@ -75,7 +75,7 @@ pub(crate) fn capture_screen(
         size: Size::default(),
         whole,
         longest,
-        screen,
+        opened: screen,
         work: Arc::clone(work),
     };
     run(&mut live, setup.plan, work, opened, see)
@@ -100,7 +100,7 @@ struct Screen {
     size: Size,
     whole: Arc<Whole>,
     longest: u32,
-    screen: Opened,
+    opened: Opened,
     work: Arc<Work>,
 }
 
@@ -115,7 +115,7 @@ impl Live for Screen {
             _ => {
                 let reader = Reader::new(wanted, ImageFormat::RGBA_8888, &self.work)?;
                 let drawn = Question::DrawScreen {
-                    ticket: self.screen.0,
+                    ticket: self.opened.0,
                     width: wanted.width,
                     height: wanted.height,
                 };

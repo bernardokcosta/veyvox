@@ -29,6 +29,10 @@ pub struct Sounds {
 
 impl Sounds {
     /// Below this folder. What nobody played for long is removed.
+    ///
+    /// # Errors
+    ///
+    /// The disk refuses.
     pub fn open(folder: &Path) -> io::Result<Self> {
         let folder = folder.join(FOLDER);
         fs::create_dir_all(&folder)?;

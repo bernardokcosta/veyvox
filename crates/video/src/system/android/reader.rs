@@ -23,10 +23,10 @@ pub(super) struct Reader(ImageReader);
 
 impl Reader {
     pub(super) fn new(size: Size, format: ImageFormat, work: &Arc<Work>) -> Result<Self, Problem> {
-        let side = |side: u32| i32::try_from(side).unwrap_or(i32::MAX);
+        let pixels = |side: u32| i32::try_from(side).unwrap_or(i32::MAX);
         let mut reader = ImageReader::new_with_usage(
-            side(size.width),
-            side(size.height),
+            pixels(size.width),
+            pixels(size.height),
             format,
             HardwareBufferUsage::CPU_READ_OFTEN,
             PICTURES,

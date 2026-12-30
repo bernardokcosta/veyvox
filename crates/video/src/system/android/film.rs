@@ -149,7 +149,6 @@ impl FilmFile {
     /// # Errors
     ///
     /// Never here: a codec that fails is the end of what it decodes.
-    #[expect(clippy::unnecessary_wraps, reason = "on computers it can fail")]
     pub fn read_on(&mut self) -> Result<FilmPart, Unplayable> {
         if let Some(part) = self.take(Duration::ZERO) {
             return Ok(part);
@@ -242,21 +241,18 @@ impl Stream {
             let to = unsafe { slice::from_raw_parts_mut(to.as_mut_ptr().cast::<u8>(), to.len()) };
             Some((reader.read(to)?, reader.time()))
         });
-        let given = match read {
-            Some((length, at_us)) => {
-                // Sound can begin before zero, and comes back with the same time.
-                let given =
-                    self.codec
-                        .queue_input_buffer(room, 0, length, at_us.cast_unsigned(), 0);
-                if let Some(reader) = reader {
-                    reader.go_on();
-                }
-                given
+        let given = if let Some((length, at_us)) = read {
+            // Sound can begin before zero, and comes back with the same time.
+            let given = self
+                .codec
+                .queue_input_buffer(room, 0, length, at_us.cast_unsigned(), 0);
+            if let Some(reader) = reader {
+                reader.go_on();
             }
-            None => {
-                self.is_told = true;
-                self.codec.queue_input_buffer(room, 0, 0, 0, LAST)
-            }
+            given
+        } else {
+            self.is_told = true;
+            self.codec.queue_input_buffer(room, 0, 0, 0, LAST)
         };
         if let Err(error) = given {
             tracing::debug!(%error, "a codec does not take it");

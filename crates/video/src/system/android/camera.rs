@@ -139,10 +139,10 @@ fn mode(modes: &[CameraMode], plan: Plan) -> Option<CameraMode> {
 }
 
 fn upright(image: &Image, turn: Turn) -> Result<crate::MemoryPicture, Problem> {
-    let side = |side: i32| u32::try_from(side).unwrap_or(0);
+    let pixels = |side: i32| u32::try_from(side).unwrap_or(0);
     let size = Size::new(
-        side(image.width().map_err(failed)?),
-        side(image.height().map_err(failed)?),
+        pixels(image.width().map_err(failed)?),
+        pixels(image.height().map_err(failed)?),
     );
     let plane = |index| {
         let length = |length: i32| usize::try_from(length).unwrap_or(0).max(1);

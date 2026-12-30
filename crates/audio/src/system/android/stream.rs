@@ -76,7 +76,7 @@ impl Running {
         let stream = builder
             .format(AudioFormat::PCM_Float)
             .data_callback(Box::new(move |stream, samples, frames| {
-                work(stream, frames_of(stream, samples, frames));
+                with_frames(stream, samples, frames, &mut work);
                 AudioCallbackResult::Continue
             }))
             .error_callback(Box::new(move |_, error| {
@@ -110,17 +110,23 @@ fn timeout() -> i64 {
     i64::try_from(PATIENCE.as_nanos()).unwrap_or(i64::MAX)
 }
 
-/// The samples that a callback is for.
+/// Does the work of a callback with the samples that it is for.
 #[expect(unsafe_code, reason = "a callback gets an address")]
-fn frames_of<'a>(stream: &'a AudioStream, samples: *mut c_void, frames: i32) -> &'a mut [f32] {
+fn with_frames(
+    stream: &AudioStream,
+    samples: *mut c_void,
+    frames: i32,
+    work: &mut impl FnMut(&AudioStream, &mut [f32]),
+) {
     let count =
         usize::try_from(frames).unwrap_or(0) * usize::try_from(stream.channel_count()).unwrap_or(0);
     let Some(start) = NonNull::new(samples.cast::<f32>()) else {
-        return &mut [];
+        return;
     };
     // SAFETY: AAudio gives room for so many frames of the format that was asked for, and
     // nobody else has it until the callback is over. All bits are zero, or sound.
-    unsafe { slice::from_raw_parts_mut(start.as_ptr(), count) }
+    let samples = unsafe { slice::from_raw_parts_mut(start.as_ptr(), count) };
+    work(stream, samples);
 }
 
 pub(super) fn rate(stream: &AudioStream) -> u32 {
@@ -133,7 +139,7 @@ pub(super) fn distance(stream: &AudioStream, frame: i64) -> Duration {
     let rate = rate(stream);
     let known = stream.timestamp(Clockid::Monotonic).ok().map(|then| {
         let now = clock_gettime(ClockId::Monotonic);
-        let now = now.tv_sec * 1_000_000_000 + i64::from(now.tv_nsec);
+        let now = now.tv_sec * 1_000_000_000 + now.tv_nsec;
         let frames = i128::from(frame - then.frame_position);
         let at = i128::from(then.time_nanoseconds) + frames * 1_000_000_000 / i128::from(rate);
         let apart = (at - i128::from(now)).unsigned_abs();

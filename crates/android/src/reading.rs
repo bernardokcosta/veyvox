@@ -1,4 +1,4 @@
-//! What is read of a message. TalkBack only reads the name of a message, and leaves out the
+//! What is read of a message. `TalkBack` only reads the name of a message, and leaves out the
 //! text in it. So on Android the text is part of the name.
 
 use std::collections::HashMap;

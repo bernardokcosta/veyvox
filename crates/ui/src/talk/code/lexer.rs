@@ -233,9 +233,10 @@ impl Rules {
             Kind::Keyword
         } else if has(self.word_signs, known) || has(self.functions_after, state.last) {
             Kind::Function
-        } else if has(self.constants, known) || has(self.types_after, state.last) {
-            Kind::Constant
-        } else if self.capitals == Capitals::Types && word.starts_with(char::is_uppercase) {
+        } else if has(self.constants, known)
+            || has(self.types_after, state.last)
+            || (self.capitals == Capitals::Types && word.starts_with(char::is_uppercase))
+        {
             Kind::Constant
         } else if is_call() {
             Kind::Function

@@ -294,7 +294,6 @@ impl Scene {
         }
     }
 
-    #[expect(clippy::needless_pass_by_value, reason = "orders are given away")]
     fn obey(&mut self, link: Link, order: LinkOrder) {
         let news = match order {
             LinkOrder::Open { .. } => {

@@ -131,7 +131,7 @@ pub enum Question<'a> {
         keep_awake: bool,
     },
     /// Which app delivers what a server says while this one is closed, by the rules of
-    /// UnifiedPush: a text, or nothing. If there are several, somebody may be asked.
+    /// `UnifiedPush`: a text, or nothing. If there are several, somebody may be asked.
     PushThrough {
         /// Which one did so far.
         last: Option<&'a str>,
