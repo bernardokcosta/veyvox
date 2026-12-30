@@ -23,6 +23,7 @@ use veyvox_java::Codec;
 use super::codecs::{ANY, APART, DEEP, IN_TURN, Room, mime};
 use crate::{
     CodecError, Decoder, DecoderOutput, Size,
+    planes::Places,
     upright::{Plane, Turn, picture},
 };
 
@@ -271,15 +272,24 @@ fn work(
     Ok(())
 }
 
-/// Copies a picture out of the memory of a decoder.
-pub(super) fn read(bytes: &[u8], format: &MediaFormat, turn: Turn) -> Option<crate::MemoryPicture> {
-    let number = |key| format.i32(key).and_then(|it| u32::try_from(it).ok());
-    let whole = Size::new(number("width")?, number("height")?);
+/// Where a decoder puts the pictures of this format.
+fn layout(format: &MediaFormat, whole: Size) -> Option<Places> {
+    if let Some(places) = format.buffer("image-data").and_then(Places::said) {
+        return Some(places);
+    }
     let room = Room::of(format, whole);
     if ![IN_TURN, APART, ANY, DEEP].contains(&room.colours) {
         tracing::warn!(colours = room.colours, "a decoder has colours nobody knows");
         return None;
     }
+    Some(room.places())
+}
+
+/// Copies a picture out of the memory of a decoder.
+pub(super) fn read(bytes: &[u8], format: &MediaFormat, turn: Turn) -> Option<crate::MemoryPicture> {
+    let number = |key| format.i32(key).and_then(|it| u32::try_from(it).ok());
+    let whole = Size::new(number("width")?, number("height")?);
+    let layout = layout(format, whole)?;
     // Codecs work with whole blocks. This is what of them belongs to the picture.
     let (left, top) = (
         number("crop-left").unwrap_or(0) as usize & !1,
@@ -293,12 +303,12 @@ pub(super) fn read(bytes: &[u8], format: &MediaFormat, turn: Turn) -> Option<cra
         pixels("crop-right", left, whole.width) & !1,
         pixels("crop-bottom", top, whole.height) & !1,
     );
-    let layout = room.places();
     let colour = |start: usize| start + top / 2 * layout.stride + left / 2 * layout.step;
     let planes = [
         Plane {
-            bytes: bytes.get(layout.light + top * room.stride + left * layout.light_step..)?,
-            stride: room.stride,
+            bytes: bytes
+                .get(layout.light + top * layout.light_stride + left * layout.light_step..)?,
+            stride: layout.light_stride,
             step: layout.light_step,
         },
         Plane {

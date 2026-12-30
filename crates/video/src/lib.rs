@@ -25,6 +25,8 @@ mod picture;
     expect(dead_code, reason = "the system shows by itself what can be captured")
 )]
 mod pixels;
+#[cfg(any(target_os = "android", test))]
+mod planes;
 mod screen;
 mod show;
 #[cfg(not(target_os = "macos"))]

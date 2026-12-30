@@ -6,7 +6,7 @@ use ndk::media::media_format::MediaFormat;
 use veyvox_java::{Codec, Coding, Question, bridge};
 
 use super::{decoder::PhoneDecoder, encoder::PhoneEncoder};
-use crate::{Codecs, Decoder, Encoder, Profile, Size};
+use crate::{Codecs, Decoder, Encoder, Profile, Size, planes::Places};
 
 /// What Android calls a way of coding.
 pub(super) const fn mime(coding: Coding) -> &'static str {
@@ -154,6 +154,7 @@ impl Room {
             return Places {
                 light: 0,
                 light_step: 1,
+                light_stride: self.stride,
                 blue: start,
                 red: start + each,
                 stride,
@@ -164,6 +165,7 @@ impl Room {
             return Places {
                 light: 1,
                 light_step: 2,
+                light_stride: self.stride,
                 blue: start + 1,
                 red: start + 3,
                 stride: self.stride,
@@ -173,21 +175,11 @@ impl Room {
         Places {
             light: 0,
             light_step: 1,
+            light_stride: self.stride,
             blue: start,
             red: start + 1,
             stride: self.stride,
             step: 2,
         }
     }
-}
-
-/// See [`Room::places`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Places {
-    pub(super) light: usize,
-    pub(super) light_step: usize,
-    pub(super) blue: usize,
-    pub(super) red: usize,
-    pub(super) stride: usize,
-    pub(super) step: usize,
 }
