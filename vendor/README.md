@@ -70,7 +70,8 @@ the patch.
 - Slow animations that never stop are drawn 30 times a second, and not at all while nobody
   works with the window.
 - A window that starts hidden stays hidden on Wayland.
-- The page goes on while Android has taken away what it is drawn on.
+- The page goes on while Android has taken away what it is drawn on. Widgets hear of that as
+  long as the context of the graphics card is still there.
 - What somebody asks for who uses a screen reader is done, and Android can have one
   (`set_screen_reader`), with a frame around what it reads.
 - No shortcuts of its own for zooming and debugging.

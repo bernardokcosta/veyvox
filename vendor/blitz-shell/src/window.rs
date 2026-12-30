@@ -459,10 +459,12 @@ impl<Rend: WindowRenderer> View<Rend> {
 
     /// Veyvox: the document goes on without being drawn. Somebody may be in a call.
     pub fn suspend(&mut self) {
-        self.renderer.suspend();
-
+        // Veyvox: first those who have something on the graphics card, as long as its context
+        // is still there.
         #[cfg(feature = "custom-widget")]
         self.doc.inner_mut().destroy_surfaces();
+
+        self.renderer.suspend();
     }
 
     pub fn poll(&mut self) -> bool {

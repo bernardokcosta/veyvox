@@ -186,9 +186,70 @@ fn place(picture: Size, page: Size, pose: Pose) -> Affine {
 
 #[cfg(test)]
 mod tests {
+    use std::{any::Any, sync::Arc};
+
+    use anyrender::RegisterResourceError;
     use peniko::kurbo::Point;
+    use veyvox_call::player::FilmId;
+    use veyvox_video::{MemoryPicture, Show, Way};
 
     use super::*;
+    use crate::moving::Gallery;
+
+    /// Has what was given to it, as a painter does until its window is taken away.
+    #[derive(Default)]
+    struct Painter(Vec<ResourceId>);
+
+    impl RenderContext for Painter {
+        fn try_register_custom_resource(
+            &mut self,
+            _: Box<dyn Any>,
+        ) -> Result<ResourceId, RegisterResourceError> {
+            let id = ResourceId::new();
+            self.0.push(id);
+            Ok(id)
+        }
+
+        fn unregister_resource(&mut self, id: ResourceId) {
+            self.0.retain(|it| *it != id);
+        }
+    }
+
+    #[test]
+    fn a_picture_that_waits_is_drawn_again_in_a_new_window() {
+        let gallery = Gallery::default();
+        let mut show = Show::new(Way::Memory);
+        let picture: Arc<dyn veyvox_video::Picture> = Arc::new(MemoryPicture::new(WIDE));
+        let place = show.show(&picture, 200).unwrap().unwrap();
+        gallery.place(
+            FilmId(1),
+            Some(&veyvox_call::engine::Place {
+                name: place.name,
+                width: place.size.width,
+                height: place.size.height,
+                is_on_card: false,
+            }),
+        );
+        let mut moving = Moving {
+            easel: Rc::new(RefCell::new(Easel::new(gallery, Rc::new(|| {})))),
+            subject: FilmId(1),
+            pose: Rc::new(Cell::new(Pose {
+                fit: Fit::Whole,
+                is_mirrored: false,
+            })),
+            drawn: None,
+        };
+        let mut before = Painter::default();
+        let (_, first) = moving.picture(&mut before).unwrap();
+        assert_eq!(before.0, [first]);
+
+        moving.destroy_surfaces();
+        let mut after = Painter::default();
+        let (size, second) = moving.picture(&mut after).unwrap();
+
+        assert_eq!(size, WIDE);
+        assert_eq!(after.0, [second]);
+    }
 
     const WIDE: Size = Size::new(200, 100);
     const SQUARE: Size = Size::new(100, 100);
