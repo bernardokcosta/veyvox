@@ -26,7 +26,7 @@ publish = false
 aes-gcm = "0.11"
 android-activity = { version = "0.6", default-features = false, features = ["native-activity"] }
 anyhow = "1"
-anyrender = "=0.15.1"
+anyrender = "=0.16.0"
 anyrender_skia = "=0.13.1"
 arboard = { version = "3.7", features = ["wayland-data-control"] }
 axum = { version = "0.8", features = ["ws"] }

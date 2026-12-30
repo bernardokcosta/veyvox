@@ -304,10 +304,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "anyrender"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ead7ef659da41a3b57213b8600e3761ab8f92a009111e1178702ce8671d812fe"
+dependencies = [
+ "image_filters_types",
+ "kurbo",
+ "peniko",
+ "raw-window-handle",
+ "smallvec",
+]
+
+[[package]]
 name = "anyrender_skia"
 version = "0.13.1"
 dependencies = [
- "anyrender",
+ "anyrender 0.15.1",
  "ash",
  "ash-window",
  "debug_timer",
@@ -339,7 +352,7 @@ version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d548104856232922435812de8ad889d44494c6d076ae06704f9bdd451edeea74"
 dependencies = [
- "anyrender",
+ "anyrender 0.15.1",
  "image",
  "kurbo",
  "peniko",
@@ -352,7 +365,7 @@ version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d67fb8c73caa477541d7a52914bc534feca89d8c20f8a09c9ebe5d32646f8f7"
 dependencies = [
- "anyrender",
+ "anyrender 0.15.1",
  "bytemuck",
  "color",
  "debug_timer",
@@ -864,7 +877,7 @@ name = "blitz-dom"
 version = "0.3.0-beta.6"
 dependencies = [
  "accesskit",
- "anyrender",
+ "anyrender 0.15.1",
  "app_units",
  "atomic_refcell",
  "bitflags 2.13.2",
@@ -925,7 +938,7 @@ dependencies = [
 name = "blitz-paint"
 version = "0.3.0-beta.6"
 dependencies = [
- "anyrender",
+ "anyrender 0.15.1",
  "anyrender_svg",
  "blitz-dom",
  "blitz-traits",
@@ -947,7 +960,7 @@ dependencies = [
  "accesskit",
  "accesskit_xplat",
  "android-activity",
- "anyrender",
+ "anyrender 0.15.1",
  "atomic_refcell",
  "blitz-dom",
  "blitz-paint",
@@ -2531,7 +2544,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "771cccbe7a7e7786fa957a0b31f86dc2925a3c95c952688d985247dc2ed00b32"
 dependencies = [
  "android-activity",
- "anyrender",
+ "anyrender 0.15.1",
  "anyrender_skia",
  "anyrender_vello_cpu",
  "blitz-dom",
@@ -6360,7 +6373,7 @@ version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7ef9aa28c424400987095646b84e4cea94493d885b38276a800f136557391c01"
 dependencies = [
- "anyrender",
+ "anyrender 0.15.1",
  "debug_timer",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -9595,7 +9608,7 @@ dependencies = [
  "accesskit_xplat",
  "aes-gcm",
  "anyhow",
- "anyrender",
+ "anyrender 0.16.0",
  "base64 0.23.1",
  "blitz-dom",
  "blitz-shell",
@@ -9748,7 +9761,7 @@ name = "veyvox-desktop"
 version = "1.19.0-beta-3"
 dependencies = [
  "anyhow",
- "anyrender",
+ "anyrender 0.16.0",
  "anyrender_skia",
  "apple-native-keyring-store",
  "arboard",
@@ -9964,7 +9977,7 @@ version = "1.19.0-beta-3"
 dependencies = [
  "android-activity",
  "anyhow",
- "anyrender",
+ "anyrender 0.16.0",
  "anyrender_skia",
  "base64 0.23.1",
  "blitz-dom",
