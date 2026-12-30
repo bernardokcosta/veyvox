@@ -185,7 +185,8 @@
       "terms": "Términos y privacidad"
     },
     "logOut": "Cerrar sesión",
-    "backToMenu": "Volver al menú de ajustes"
+    "backToMenu": "Volver al menú de ajustes",
+    "more": "Más"
   },
   "appearance": {
     "title": "Apariencia"
@@ -344,6 +345,16 @@
         "manualNameLabel": "Nombre de {{name}}",
         "save": "Guardar"
       }
+    },
+    "direct": {
+      "sectionTitle": "Conexiones directas",
+      "label": "Permitir conexiones directas en los juegos (punto a punto)",
+      "description": "Algunos juegos pueden conectar tu dispositivo directamente con los demás jugadores, lo que los hace más rápidos. En ese caso, los demás jugadores pueden ver tu dirección IP. Si está desactivado, nadie se conecta nunca directamente contigo y los juegos pasan por el servidor. Se aplica a partir de la próxima sala de juego que abras."
+    },
+    "reports": {
+      "sectionTitle": "Informes de errores",
+      "label": "Enviar informes de errores a este servidor",
+      "description": "Cuando algo falla, la aplicación le dice a quien mantiene este servidor qué falló, en qué parte del código y en qué versión y sistema, para que se pueda arreglar. Nunca tus mensajes, tu nombre ni tus archivos."
     }
   },
   "instance": {
@@ -354,7 +365,8 @@
       "storage": "Almacenamiento",
       "users": "Usuarios",
       "updates": "Actualizaciones",
-      "terms": "Términos"
+      "terms": "Términos",
+      "failures": "Errores"
     }
   },
   "keybinds": {

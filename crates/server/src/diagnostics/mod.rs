@@ -2,12 +2,14 @@
 //! next to the database that can be shown to somebody, because nothing in them is about
 //! a person.
 
+mod failures;
 mod layer;
 mod record;
 mod segments;
 
 use std::{
-    path::PathBuf,
+    io,
+    path::{Path, PathBuf},
     sync::{
         Arc,
         mpsc::{Receiver, SyncSender, TrySendError, sync_channel},
@@ -18,6 +20,7 @@ use std::{
 
 use parking_lot::Mutex;
 use serde::Serialize;
+use veyvox_protocol::admin::KnownFailures;
 use veyvox_services::{Refusal, clock};
 
 use self::segments::{Problem, Segments};
@@ -80,6 +83,7 @@ enum Message {
 /// The log. Cheap to clone; all clones are the same. Writing never waits.
 #[derive(Clone)]
 pub struct Diagnostics {
+    directory: Arc<Path>,
     queue: SyncSender<Message>,
     stats: Arc<Mutex<Stats>>,
     reported: Arc<Mutex<Window>>,
@@ -102,6 +106,7 @@ impl Diagnostics {
         }));
 
         let shared = stats.clone();
+        let kept = Arc::from(directory.as_path());
         let started = thread::Builder::new()
             .name("diagnostics".to_owned())
             .spawn(move || write_all(directory, room, &messages, &shared));
@@ -110,6 +115,7 @@ impl Diagnostics {
         }
 
         Self {
+            directory: kept,
             queue,
             stats,
             reported: Arc::new(Mutex::new(Window {
@@ -165,6 +171,16 @@ impl Diagnostics {
     #[must_use]
     pub fn stats(&self) -> Stats {
         self.stats.lock().clone()
+    }
+
+    /// What went wrong lately. It reads files, so it is not for a thread that has to go on.
+    ///
+    /// # Errors
+    ///
+    /// Fails if they cannot be read.
+    pub fn failures(&self) -> io::Result<KnownFailures> {
+        self.flush();
+        failures::known(&self.directory)
     }
 
     /// Waits until everything from before is written, but not for long.

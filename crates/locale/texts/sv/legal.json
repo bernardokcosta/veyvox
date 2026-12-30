@@ -69,20 +69,24 @@
       "title": "4. Vad du spelar och lyssnar på",
       "text": "Appen för datorer känner igen spel och musik och visar dem för dina vänner och för personer som du delar ett rum eller en konversation med. Det kan omfatta titeln på det som spelas i din webbläsare. Du kan stänga av detta i inställningarna, under integritet. Då skickas ingenting av det."
     },
+    "reports": {
+      "title": "5. Felrapporter och direkta anslutningar",
+      "text": "Om något går fel i appen eller på sidan berättar den för servern du använder vad som gick fel, var i koden, hur ofta och på vilken version och vilket system. Rapporterna innehåller inga meddelanden, namn, filer eller ditt konto. De är till för serverns operatör och skickas inte till oss. Det är på om du inte stänger av det i inställningarna, under integritet.\nOm operatören tillåter det ansluter vissa spel spelarna direkt till varandra. De andra spelarna kan då se din IP-adress. Du kan stänga av det på samma ställe. Då går spel bara genom servern."
+    },
     "others": {
-      "title": "5. Andra som din enhet kontaktar",
+      "title": "6. Andra som din enhet kontaktar",
       "text": "Vissa funktioner kontaktar andra tjänster än din server. De får åtminstone veta din IP-adress och har egna integritetspolicyer:\n• GitHub, där appen för datorer hämtar uppdateringar, sin spellista och komponenter som den behöver;\n• webbplatserna för bilder, GIF-filer, ljud och videor som det länkas till i meddelanden, och GIPHY när du söker efter GIF-filer där;\n• YouTube, Vimeo och Spotify, när du väl startar någon av deras spelare;\n• på Android, den app du har valt för att leverera aviseringar. Den ser bara krypterat innehåll.\nÄven servern kan kontakta andra, till exempel sidorna som meddelanden länkar till."
     },
     "device": {
-      "title": "6. Vad som finns kvar på din enhet",
+      "title": "7. Vad som finns kvar på din enhet",
       "text": "Appen och sidan sparar din session, dina inställningar och utkast på din enhet. När du loggar ut avslutas sessionen där. Om du tar bort appen eller rensar sidans data raderas resten."
     },
     "rights": {
-      "title": "7. Dina rättigheter",
+      "title": "8. Dina rättigheter",
       "text": "I inställningarna kan du ändra din profil och ta bort ditt konto. Då tas dina meddelanden, filer och vänskaper bort. Vissa spår kan finnas kvar, till exempel i säkerhetskopior, i det andra har sparat eller i listan över använda inbjudningar.\nFör tillgång, en kopia, rättelse eller radering enligt dataskyddslagstiftning, till exempel LGPD eller GDPR, ska du kontakta serverns operatör, som ansvarar för dessa uppgifter. Vi har inga uppgifter om dig som vi skulle kunna lämna ut eller radera."
     },
     "contact": {
-      "title": "8. Ändringar och kontakt",
+      "title": "9. Ändringar och kontakt",
       "text": "Om något viktigt ändras i denna policy frågar appen dig igen. Om du har frågor om Veyvox, öppna ett ärende (issue) på github.com/bernardokcosta/veyvox och skriv inga personuppgifter där, eftersom det är offentligt. Har du frågor om en server, vänd dig till dess operatör."
     }
   }

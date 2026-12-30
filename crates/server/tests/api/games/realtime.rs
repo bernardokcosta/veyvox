@@ -123,6 +123,38 @@ async fn players_are_told_their_address_only_if_an_admin_allowed_direct_connecti
 }
 
 #[tokio::test]
+async fn whoever_takes_no_direct_connections_gets_none_and_the_others_keep_theirs() {
+    let manifest = json!({
+        "permissions": ["realtime.data"], "optionalPermissions": ["realtime.direct"],
+    });
+    let mut table = Table::with(&manifest, |_| {}).await;
+    let (alice, bob) = (table.scene.alice.clone(), table.scene.bob.clone());
+    let _orders = run_program(&table);
+    let allow = json!({ "optionalPermissions": { "realtime.direct": true } });
+    alice.patch("/api/admin/games/dice", &allow).await.ok();
+    let refuse = json!({ "directConnections": false });
+    let account = alice.patch("/api/users/@me", &refuse).await.ok();
+    assert_eq!(account["directConnections"], false);
+
+    let made = table.open(&alice).await.ok();
+    alice_shows(&mut table, "r1").await;
+    let admission = enter(&table, &alice, "r1").await.ok();
+
+    assert_eq!(made["features"], json!({ "realtime": 1 }));
+    assert_eq!(admission["stun"], Value::Null);
+    let rooms = format!("/api/channels/{}/games", table.channel);
+    let features = |answer: Value| answer["rooms"][0]["features"].clone();
+    assert_eq!(
+        features(alice.get(&rooms).await.ok()),
+        json!({ "realtime": 1 })
+    );
+    assert_eq!(
+        features(bob.get(&rooms).await.ok()),
+        json!({ "realtime": 1, "realtimeDirect": 1 })
+    );
+}
+
+#[tokio::test]
 async fn a_game_that_does_not_connect_its_players_has_no_real_time() {
     let mut table = Table::new().await;
     let _orders = run_program(&table);

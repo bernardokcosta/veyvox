@@ -185,7 +185,8 @@
       "terms": "Conditions et confidentialité"
     },
     "logOut": "Se déconnecter",
-    "backToMenu": "Retour au menu des paramètres"
+    "backToMenu": "Retour au menu des paramètres",
+    "more": "Plus"
   },
   "appearance": {
     "title": "Apparence"
@@ -344,6 +345,16 @@
         "manualNameLabel": "Nom de {{name}}",
         "save": "Enregistrer"
       }
+    },
+    "direct": {
+      "sectionTitle": "Connexions directes",
+      "label": "Autoriser les connexions directes dans les jeux (pair à pair)",
+      "description": "Certains jeux peuvent relier ton appareil directement aux autres joueurs, ce qui les rend plus rapides. Les autres joueurs peuvent alors voir ton adresse IP. Si c’est désactivé, personne n’est jamais relié directement à toi et les jeux passent par le serveur. Cela vaut à partir de la prochaine salle de jeu que tu ouvres."
+    },
+    "reports": {
+      "sectionTitle": "Rapports d’erreurs",
+      "label": "Envoyer des rapports d’erreurs à ce serveur",
+      "description": "Quand quelque chose échoue, l’application indique à la personne qui gère ce serveur ce qui a échoué, à quel endroit du code, et sur quelle version et quel système, afin que ce soit corrigé. Jamais tes messages, ton nom ni tes fichiers."
     }
   },
   "instance": {
@@ -354,7 +365,8 @@
       "storage": "Stockage",
       "users": "Utilisateurs",
       "updates": "Mises à jour",
-      "terms": "Conditions"
+      "terms": "Conditions",
+      "failures": "Erreurs"
     }
   },
   "keybinds": {

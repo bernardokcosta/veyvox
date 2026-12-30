@@ -69,20 +69,24 @@
       "title": "4. Trò bạn chơi và nhạc bạn nghe",
       "text": "App cho máy tính nhận diện trò chơi và âm nhạc, rồi hiển thị cho bạn bè của bạn và những người chung không gian hoặc cuộc trò chuyện với bạn. Thông tin này có thể gồm tiêu đề của nội dung đang phát trong trình duyệt. Bạn có thể tắt trong phần cài đặt, mục riêng tư. Khi đó, không thông tin nào trong số này được gửi đi."
     },
+    "reports": {
+      "title": "5. Báo cáo lỗi và kết nối trực tiếp",
+      "text": "Nếu có gì đó bị lỗi trong ứng dụng hoặc trang, máy chủ bạn dùng sẽ được cho biết lỗi gì, ở chỗ nào trong mã, bao nhiêu lần, trên phiên bản và hệ thống nào. Các báo cáo này không chứa tin nhắn, tên, tệp hay tài khoản của bạn. Chúng dành cho người vận hành máy chủ và không được gửi cho chúng tôi. Tính năng này bật trừ khi bạn tắt trong cài đặt, ở mục riêng tư.\nNếu người vận hành cho phép, một số trò chơi kết nối người chơi trực tiếp với nhau. Khi đó những người chơi khác có thể thấy địa chỉ IP của bạn. Bạn có thể tắt điều này ở cùng chỗ đó. Khi đó trò chơi chỉ đi qua máy chủ."
+    },
     "others": {
-      "title": "5. Những bên khác mà thiết bị của bạn liên hệ",
+      "title": "6. Những bên khác mà thiết bị của bạn liên hệ",
       "text": "Một số chức năng liên hệ với các dịch vụ không phải máy chủ của bạn. Các dịch vụ đó biết ít nhất địa chỉ IP của bạn và có chính sách quyền riêng tư riêng:\n• GitHub, nơi app cho máy tính lấy bản cập nhật, danh sách trò chơi và các thành phần cần thiết;\n• trang web chứa hình ảnh, GIF, âm thanh và video được liên kết trong tin nhắn, và GIPHY khi bạn tìm GIF ở đó;\n• YouTube, Vimeo và Spotify, kể từ khi bạn khởi động một trình phát của họ;\n• trên Android, app bạn đã chọn để chuyển thông báo. App này chỉ thấy nội dung đã mã hóa.\nMáy chủ cũng có thể liên hệ với các bên khác, ví dụ các trang được liên kết trong tin nhắn."
     },
     "device": {
-      "title": "6. Những gì ở lại trên thiết bị của bạn",
+      "title": "7. Những gì ở lại trên thiết bị của bạn",
       "text": "App và trang web lưu phiên đăng nhập, cài đặt và bản nháp của bạn trên thiết bị. Đăng xuất sẽ kết thúc phiên trên thiết bị đó. Gỡ app hoặc xóa dữ liệu của trang web sẽ xóa phần còn lại."
     },
     "rights": {
-      "title": "7. Quyền của bạn",
+      "title": "8. Quyền của bạn",
       "text": "Trong phần cài đặt, bạn có thể thay đổi hồ sơ và xóa tài khoản. Việc đó xóa tin nhắn, tệp và các mối quan hệ bạn bè của bạn. Một số dấu vết có thể còn lại, ví dụ trong bản sao lưu, trong những gì người khác đã lưu, hoặc trong danh sách thư mời đã dùng.\nĐể truy cập, nhận bản sao, chỉnh sửa hoặc xóa dữ liệu theo pháp luật bảo vệ dữ liệu, chẳng hạn LGPD hoặc GDPR, hãy liên hệ người vận hành máy chủ, là người chịu trách nhiệm về dữ liệu này. Chúng tôi không có dữ liệu nào về bạn để cung cấp hay xóa."
     },
     "contact": {
-      "title": "8. Thay đổi và liên hệ",
+      "title": "9. Thay đổi và liên hệ",
       "text": "Nếu có thay đổi quan trọng trong chính sách này, app sẽ hỏi bạn lại. Nếu bạn có thắc mắc về Veyvox, hãy mở một issue tại github.com/bernardokcosta/veyvox và đừng ghi dữ liệu cá nhân ở đó, vì nơi đó công khai. Với thắc mắc về một máy chủ, hãy hỏi người vận hành máy chủ đó."
     }
   }

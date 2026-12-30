@@ -25,7 +25,7 @@ const TERMS_OF_USE: [Chapter; 9] = [
     ("legal:terms.changes.title", "legal:terms.changes.text"),
 ];
 
-const PRIVACY_POLICY: [Chapter; 8] = [
+const PRIVACY_POLICY: [Chapter; 9] = [
     ("legal:privacy.summary.title", "legal:privacy.summary.text"),
     ("legal:privacy.server.title", "legal:privacy.server.text"),
     ("legal:privacy.access.title", "legal:privacy.access.text"),
@@ -33,6 +33,7 @@ const PRIVACY_POLICY: [Chapter; 8] = [
         "legal:privacy.activity.title",
         "legal:privacy.activity.text",
     ),
+    ("legal:privacy.reports.title", "legal:privacy.reports.text"),
     ("legal:privacy.others.title", "legal:privacy.others.text"),
     ("legal:privacy.device.title", "legal:privacy.device.text"),
     ("legal:privacy.rights.title", "legal:privacy.rights.text"),

@@ -37,6 +37,16 @@ const SUBSYSTEMS: &[&str] = &[
 ];
 const LEVELS: &[&str] = &["info", "warning", "error"];
 const CLIENTS: &[&str] = &["web", "desktop", "android"];
+const SYSTEMS: &[&str] = &[
+    "windows-x86_64",
+    "windows-aarch64",
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-x86_64",
+    "macos-aarch64",
+    "android-x86_64",
+    "android-aarch64",
+];
 const ERROR_NAMES: &[&str] = &[
     "Error",
     "TypeError",
@@ -177,6 +187,87 @@ const ROUTE_PARTS: &[&str] = &[
     "updates",
     "verify-password",
     "change-password",
+    "ack",
+    "approve",
+    "around",
+    "assets",
+    "available",
+    "bans",
+    "bookmarks",
+    "categories",
+    "channel-layout",
+    "check-invite",
+    "check-username",
+    "cleanup",
+    "cleanup-media",
+    "cleanup-tus",
+    "collect",
+    "commands",
+    "config",
+    "cover",
+    "created",
+    "csp-report",
+    "discover",
+    "disk",
+    "enabled",
+    "failures",
+    "from-favorite",
+    "game-icons",
+    "games",
+    "gif",
+    "github",
+    "group",
+    "icon",
+    "install",
+    "interactions",
+    "items",
+    "keys",
+    "metadata",
+    "mutuals",
+    "my-packs",
+    "new-version",
+    "notification-settings",
+    "order",
+    "orphans",
+    "overrides",
+    "preview",
+    "private-sticker-packs",
+    "push",
+    "ranking",
+    "realtime",
+    "redemptions",
+    "reinstate",
+    "reject",
+    "reset-password",
+    "respond",
+    "reviews",
+    "revoke",
+    "role",
+    "rollback",
+    "rooms",
+    "rotate",
+    "sidebar-dms",
+    "slack",
+    "space-invite",
+    "space-layout",
+    "stats",
+    "status",
+    "sticker-library",
+    "sticker-pack",
+    "storage",
+    "streaming",
+    "submit",
+    "subscriptions",
+    "sweep",
+    "sync",
+    "terms",
+    "tokens",
+    "transfer",
+    "transfer-ownership",
+    "trending",
+    "update",
+    "update-status",
+    "viewers",
 ];
 const MAX_ROUTE_PARTS: usize = 17;
 const MAX_FRAMES: usize = 8;
@@ -201,6 +292,8 @@ pub struct Event {
     desktop_version: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     client: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    system: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     at: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -272,6 +365,7 @@ impl Event {
             version: version("version"),
             desktop_version: version("desktopVersion"),
             client: word("client", CLIENTS),
+            system: word("system", SYSTEMS),
             at: number("at", 0..=LAST_TIME),
             count: number("count", 0..=MAX_COUNT),
             status: number("status", 0..=MAX_STATUS),
@@ -420,17 +514,18 @@ fn is_version(text: &str) -> bool {
 }
 
 /// A place in the source code of the client: `app.rs:12:34`.
+/// `app.rs:12:3`, or `app.rs:12`.
 fn is_frame(text: &str) -> bool {
-    let mut parts = text.rsplitn(3, ':');
-    let (Some(column), Some(line), Some(file)) = (parts.next(), parts.next(), parts.next()) else {
+    let mut parts = text.splitn(3, ':');
+    let (Some(file), Some(line), column) = (parts.next(), parts.next(), parts.next()) else {
         return false;
     };
     let Some((name, extension)) = file.rsplit_once('.') else {
         return false;
     };
 
-    is_number(column, 8)
-        && is_number(line, 8)
+    is_number(line, 8)
+        && column.is_none_or(|column| is_number(column, 8))
         && matches!(extension, "rs" | "js" | "cjs" | "mjs" | "ts" | "tsx")
         && (1..=100).contains(&name.len())
         && name

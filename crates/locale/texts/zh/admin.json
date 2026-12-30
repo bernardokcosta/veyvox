@@ -492,5 +492,13 @@
     "privacyPolicy": "隐私政策",
     "placeholder": "在此撰写或粘贴文本",
     "askedAgain": "修改后，所有人在下次打开应用时都会被要求重新接受。"
+  },
+  "failures": {
+    "title": "错误",
+    "description": "服务器及其用户的应用最近出现的问题。其中不会说明他们是谁或写了什么。复制一份报告即可用它提交 issue。",
+    "refresh": "刷新",
+    "copyAll": "全部复制",
+    "none": "最近没有出现问题。",
+    "last": "最近一次 {{when}}"
   }
 }

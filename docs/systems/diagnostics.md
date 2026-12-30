@@ -19,6 +19,11 @@ sent it (up to 4096 characters, with the user agent).
 
 ## Client reports
 
+**Whoever uses a client decides whether it reports**: settings, *Privacy*, on unless they turn it off. The choice
+belongs to the account (`errorReports`, see [auth.md](auth.md)), so it holds on all their devices. Each device remembers
+it for each server, for the time before somebody signs in. Off means that nothing is sent and what waited is forgotten.
+Clients up to `1.19.0-beta-3` do not know the choice and always report.
+
 `crates/client/src/reports.rs` is the only part of a client that reports, and `Trouble` in it is
 everything that can be said:
 
@@ -29,6 +34,10 @@ everything that can be said:
 | `ws-error` | the server refused something over it, or says what the client cannot read (`state: failed`) |
 | `voice-state`, `voice-connect-failed` | a call looks for another way (`reconnecting`), or was given up |
 | `runtime-error` | the app or page itself failed: file and line of its source code, told at the next start |
+| `console-error` | the app or page wrote an error into its own log: file and line of its source code, not what it said |
+
+A report also has the version, and in the apps the system (`windows-x86_64`). Ids in a path are left out before it is
+sent. The programs for calls and for pages have logs of their own, of which nothing is reported.
 
 Reports wait 5 seconds, so that what fails at once goes together; the same one is counted. At most
 100 wait, 10 go at once, and each is tried three times. Nobody hears of a report that fails. More
@@ -47,9 +56,9 @@ An event needs:
 - `subsystem`: `app`, `api`, `websocket`, `voice`, `desktop`, `server`, `security`
 - `level`: `info`, `warning`, `error`
 
-and may have `version`, `desktopVersion`, `client` (`web`, `desktop`, `android`), `at`, `count`, `status`,
+and may have `version`, `desktopVersion`, `client` (`web`, `desktop`, `android`), `system`, `at`, `count`, `status`,
 `reason`, `attempt`, `durationMs`, `method`, `route`, `state`, `directive`, `errorName`, `errorCode`
-(a wire `ErrorCode`, a known network code or `REACT_<n>`) and up to 8 `frames`. A field that does
+(a wire `ErrorCode`, a known network code or `REACT_<n>`) and up to 8 `frames` (`app.rs:12:3` or `app.rs:12`). A field that does
 not fit is dropped silently.
 
 One bad event (unknown `event`, `subsystem` or `level`), an empty list or a body that is too large
@@ -71,8 +80,12 @@ CSP violations, and the accepted client reports. Each line is JSON with `receive
 and `source` (`client` or `server`). Client reports are hints, not proof of anything.
 
 `GET /api/admin/diagnostics` (admins) answers
-`{diagnostics: {bytes, maxBytes, files, dropped, writeFailures, available}}`. No route reads the
-records; the operator reads the files.
+`{diagnostics: {bytes, maxBytes, files, dropped, writeFailures, available}}`. 
+
+`GET /api/admin/diagnostics/failures` (admins) answers `{failures: [...]}`: errors and warnings from the last 4 MiB of
+the records, the same one counted, at most 100, errors first and the latest first among them. Each has the fields of the
+record with `count`, `firstAt` and `lastAt`. The settings of the instance show it under *Errors*, where a report can be
+copied for an issue. For everything else the operator reads the files.
 
 ## On disk
 
@@ -130,5 +143,7 @@ the files on disk, so they also see copies made by `veyvox backup` or before the
 |---|---|
 | `crates/server/src/diagnostics/` | what a record may say, files, log capture |
 | `crates/server/src/http/reports.rs` | the report routes |
+| `crates/client/src/reports.rs`, `crates/native/src/troubles.rs` | what a client reports, and how the apps hear of errors in their log |
+| `crates/ui/src/windows/settings/instance/failures.rs` | what an admin sees |
 | `crates/server/src/http/observe.rs` | slow and failed requests, request numbers |
 | `crates/server/src/metrics/` | the metrics port |

@@ -9,7 +9,7 @@ use crate::{
     app::{Stage, enter_server, use_stage},
     host::use_host,
     parts::Problem,
-    settings::use_settings,
+    settings::{Settings, use_settings},
     texts::{Texts, use_texts},
 };
 
@@ -49,7 +49,7 @@ pub(crate) fn ChooseServer(instead_of: Option<Api>) -> Element {
             let http = host.http();
             spawn(async move {
                 is_busy.set(true);
-                match find_server(http, &address()).await {
+                match find_server(http, &address(), &settings.peek().clone()).await {
                     Ok(api) => {
                         enter_server(&*host, settings, &api);
                         let token = host.token(api.origin()).await;
@@ -153,12 +153,16 @@ impl From<Failure> for NoServer {
     }
 }
 
-async fn find_server(http: reqwest::Client, address: &str) -> Result<Api, NoServer> {
+async fn find_server(
+    http: reqwest::Client,
+    address: &str,
+    settings: &Settings,
+) -> Result<Api, NoServer> {
     if address.trim().is_empty() {
         return Err(NoServer::Empty);
     }
     let origin: Origin = address.parse().map_err(|_| NoServer::NotVeyvox)?;
-    let api = Api::new(http, origin);
+    let api = settings.server(Api::new(http, origin));
     api.instance_info().await?;
     Ok(api)
 }

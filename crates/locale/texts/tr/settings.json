@@ -185,7 +185,8 @@
       "terms": "Koşullar ve gizlilik"
     },
     "logOut": "Çıkış yap",
-    "backToMenu": "Ayar menüsüne dön"
+    "backToMenu": "Ayar menüsüne dön",
+    "more": "Daha fazla"
   },
   "appearance": {
     "title": "Görünüm"
@@ -343,6 +344,16 @@
         "manualNameLabel": "{{name}} için ad",
         "save": "Kaydet"
       }
+    },
+    "direct": {
+      "sectionTitle": "Doğrudan bağlantılar",
+      "label": "Oyunlarda doğrudan bağlantılara izin ver (eşler arası)",
+      "description": "Bazı oyunlar cihazını diğer oyunculara doğrudan bağlayabilir ve böylece daha hızlı olur. O zaman diğer oyuncular IP adresini görebilir. Bu kapalıyken kimse sana hiçbir zaman doğrudan bağlanmaz ve oyunlar sunucu üzerinden gider. Açacağın bir sonraki oyun odasından itibaren geçerlidir."
+    },
+    "reports": {
+      "sectionTitle": "Hata raporları",
+      "label": "Bu sunucuya hata raporları gönder",
+      "description": "Bir şey başarısız olduğunda uygulama, düzeltilebilmesi için bu sunucuyu işleten kişiye neyin, kodun neresinde, hangi sürüm ve sistemde başarısız olduğunu söyler. Mesajlarını, adını veya dosyalarını asla göndermez."
     }
   },
   "instance": {
@@ -353,7 +364,8 @@
       "storage": "Depolama",
       "users": "Kullanıcılar",
       "updates": "Güncellemeler",
-      "terms": "Koşullar"
+      "terms": "Koşullar",
+      "failures": "Hatalar"
     }
   },
   "keybinds": {

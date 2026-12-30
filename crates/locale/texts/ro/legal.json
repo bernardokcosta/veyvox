@@ -69,20 +69,24 @@
       "title": "4. Ce joci și ce asculți",
       "text": "Aplicația pentru calculator recunoaște jocurile și muzica și le arată prietenilor tăi și persoanelor cu care ai în comun un spațiu sau o conversație. Aceasta poate include titlul a ceea ce se redă în browserul tău. Poți dezactiva funcția în setări, la confidențialitate. Atunci nu se trimite nimic din toate acestea."
     },
+    "reports": {
+      "title": "5. Rapoarte de erori și conexiuni directe",
+      "text": "Dacă ceva eșuează în aplicație sau în pagină, aceasta îi spune serverului pe care îl folosești ce a eșuat, în ce loc din cod, de câte ori și pe ce versiune și sistem. Aceste rapoarte nu conțin mesaje, nume, fișiere sau contul tău. Sunt pentru operatorul serverului și nu ne sunt trimise nouă. Este activat dacă nu îl dezactivezi în setări, la confidențialitate.\nDacă operatorul permite, unele jocuri îi conectează pe jucători direct între ei. Ceilalți jucători îți pot vedea atunci adresa IP. Poți dezactiva asta în același loc. Atunci jocurile trec doar prin server."
+    },
     "others": {
-      "title": "5. Alții pe care îi contactează dispozitivul tău",
+      "title": "6. Alții pe care îi contactează dispozitivul tău",
       "text": "Unele funcții contactează alte servicii decât serverul tău. Acestea află cel puțin adresa ta IP și au politici de confidențialitate proprii:\n• GitHub, de unde aplicația pentru calculator primește actualizările, lista de jocuri și componentele de care are nevoie;\n• site-urile imaginilor, GIF-urilor, sunetelor și videoclipurilor la care există linkuri în mesaje, și GIPHY când cauți GIF-uri acolo;\n• YouTube, Vimeo și Spotify, după ce pornești unul dintre playerele lor;\n• pe Android, aplicația pe care ai ales-o pentru a livra notificările. Ea vede doar conținut criptat.\nȘi serverul îi poate contacta pe alții, de exemplu paginile la care trimit mesajele."
     },
     "device": {
-      "title": "6. Ce rămâne pe dispozitivul tău",
+      "title": "7. Ce rămâne pe dispozitivul tău",
       "text": "Aplicația și pagina păstrează sesiunea, setările și ciornele tale pe dispozitivul tău. Deconectarea încheie sesiunea de pe el. Dezinstalarea aplicației sau ștergerea datelor paginii elimină restul."
     },
     "rights": {
-      "title": "7. Drepturile tale",
+      "title": "8. Drepturile tale",
       "text": "În setări îți poți modifica profilul și îți poți șterge contul. Astfel se șterg mesajele, fișierele și prieteniile tale. Pot rămâne unele urme, de exemplu în copiile de rezervă, în ce au salvat alții sau în lista invitațiilor folosite.\nPentru acces, o copie, o rectificare sau ștergere în temeiul legislației privind protecția datelor, cum ar fi LGPD sau GDPR, contactează operatorul serverului, care este responsabil pentru aceste date. Noi nu avem despre tine nicio dată pe care să ți-o putem da sau șterge."
     },
     "contact": {
-      "title": "8. Modificări și contact",
+      "title": "9. Modificări și contact",
       "text": "Dacă se schimbă ceva important în această politică, aplicația te întreabă din nou. Dacă ai întrebări despre Veyvox, deschide o sesizare (issue) la github.com/bernardokcosta/veyvox și nu scrie acolo date personale, pentru că este publică. Pentru întrebări despre un server, întreabă-l pe operatorul lui."
     }
   }

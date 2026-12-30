@@ -506,5 +506,13 @@
     "privacyPolicy": "Integritetspolicy",
     "placeholder": "Skriv eller klistra in texten här",
     "askedAgain": "Efter en ändring ombeds alla att godkänna dem igen nästa gång de öppnar appen."
+  },
+  "failures": {
+    "title": "Fel",
+    "description": "Vad som har gått fel på sistone på servern och i apparna hos dem som använder den. Det säger inte vilka de är eller vad de skrev. Kopiera en rapport för att öppna ett ärende med den.",
+    "refresh": "Uppdatera",
+    "copyAll": "Kopiera allt",
+    "none": "Inget har gått fel på sistone.",
+    "last": "senast {{when}}"
   }
 }

@@ -185,7 +185,8 @@
       "terms": "条款与隐私"
     },
     "logOut": "退出登录",
-    "backToMenu": "返回设置菜单"
+    "backToMenu": "返回设置菜单",
+    "more": "更多"
   },
   "appearance": {
     "title": "外观"
@@ -342,6 +343,16 @@
         "manualNameLabel": "{{name}} 的名称",
         "save": "保存"
       }
+    },
+    "direct": {
+      "sectionTitle": "直接连接",
+      "label": "允许游戏中的直接连接（点对点）",
+      "description": "有些游戏可以让您的设备与其他玩家直接相连，速度会更快。此时其他玩家可以看到您的 IP 地址。关闭后，任何人都不会与您直接相连，游戏将通过服务器进行。从您下次打开的游戏房间起生效。"
+    },
+    "reports": {
+      "sectionTitle": "错误报告",
+      "label": "向此服务器发送错误报告",
+      "description": "出现故障时，应用会告诉此服务器的运营者哪里出了错、在代码的什么位置，以及所用的版本和系统，以便修复。绝不会发送您的消息、名称或文件。"
     }
   },
   "instance": {
@@ -352,7 +363,8 @@
       "storage": "存储",
       "users": "用户",
       "updates": "更新",
-      "terms": "条款"
+      "terms": "条款",
+      "failures": "错误"
     }
   },
   "keybinds": {

@@ -521,5 +521,13 @@
     "privacyPolicy": "Politica de confidențialitate",
     "placeholder": "Scrie sau lipește textul aici",
     "askedAgain": "După o modificare, tuturor li se cere să îi accepte din nou la următoarea deschidere a aplicației."
+  },
+  "failures": {
+    "title": "Erori",
+    "description": "Ce nu a mers recent pe server și în aplicațiile celor care îl folosesc. Nu spune cine sunt sau ce au scris. Copiază un raport pentru a deschide un tichet cu el.",
+    "refresh": "Reîmprospătează",
+    "copyAll": "Copiază tot",
+    "none": "Nu a fost nicio eroare recent.",
+    "last": "ultima dată {{when}}"
   }
 }

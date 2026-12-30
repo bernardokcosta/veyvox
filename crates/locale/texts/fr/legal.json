@@ -69,20 +69,24 @@
       "title": "4. Ce à quoi tu joues et ce que tu écoutes",
       "text": "L’application pour ordinateur reconnaît les jeux et la musique et les montre à tes amis et aux personnes avec qui tu partages un espace ou une conversation. Cela peut inclure le titre de ce qui est lu dans ton navigateur. Tu peux désactiver cela dans les paramètres, sous Confidentialité. Rien de tout cela n’est alors envoyé."
     },
+    "reports": {
+      "title": "5. Rapports d’erreurs et connexions directes",
+      "text": "Si quelque chose échoue dans l’application ou sur la page, elle indique au serveur que tu utilises ce qui a échoué, à quel endroit du code, combien de fois, et sur quelle version et quel système. Ces rapports ne contiennent ni messages, ni noms, ni fichiers, ni ton compte. Ils sont destinés à l’opérateur du serveur et ne nous sont pas envoyés. C’est activé tant que tu ne le désactives pas dans les paramètres, sous confidentialité.\nSi l’opérateur l’autorise, certains jeux relient les joueurs directement entre eux. Les autres joueurs peuvent alors voir ton adresse IP. Tu peux désactiver cela au même endroit. Les jeux passent alors uniquement par le serveur."
+    },
     "others": {
-      "title": "5. Les autres services que ton appareil contacte",
+      "title": "6. Les autres services que ton appareil contacte",
       "text": "Certaines fonctions contactent des services autres que ton serveur. Ceux-ci apprennent au moins ton adresse IP et ont leurs propres politiques de confidentialité :\n• GitHub, où l’application pour ordinateur récupère ses mises à jour, sa liste de jeux et les composants dont elle a besoin ;\n• les sites des images, GIF, sons et vidéos liés dans les messages, et GIPHY quand tu y cherches des GIF ;\n• YouTube, Vimeo et Spotify, dès que tu lances l’un de leurs lecteurs ;\n• sur Android, l’application que tu as choisie pour acheminer les notifications. Elle ne voit que du contenu chiffré.\nLe serveur peut lui aussi contacter d’autres services, par exemple les pages vers lesquelles les messages renvoient."
     },
     "device": {
-      "title": "6. Ce qui reste sur ton appareil",
+      "title": "7. Ce qui reste sur ton appareil",
       "text": "L’application et la page conservent ta session, tes paramètres et tes brouillons sur ton appareil. La déconnexion met fin à la session sur celui-ci. Supprimer l’application ou effacer les données de la page supprime le reste."
     },
     "rights": {
-      "title": "7. Tes droits",
+      "title": "8. Tes droits",
       "text": "Dans les paramètres, tu peux modifier ton profil et supprimer ton compte. Cela supprime tes messages, tes fichiers et tes relations d’amitié. Certaines traces peuvent subsister, par exemple dans les sauvegardes, dans ce que d’autres ont enregistré ou dans la liste des invitations utilisées.\nPour obtenir l’accès, une copie, une rectification ou l’effacement au titre du droit de la protection des données, comme la LGPD ou le RGPD, contacte l’opérateur du serveur, qui est responsable de ces données. Nous n’avons aucune donnée te concernant que nous pourrions communiquer ou supprimer."
     },
     "contact": {
-      "title": "8. Modifications et contact",
+      "title": "9. Modifications et contact",
       "text": "Si quelque chose d’important change dans cette politique, l’application te le redemande. Si tu as des questions sur Veyvox, ouvre un ticket (issue) sur github.com/bernardokcosta/veyvox et n’y écris pas de données personnelles, car il est public. Pour les questions concernant un serveur, adresse-toi à son opérateur."
     }
   }

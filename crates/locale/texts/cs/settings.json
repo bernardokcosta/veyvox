@@ -185,7 +185,8 @@
       "terms": "Podmínky a soukromí"
     },
     "logOut": "Odhlásit",
-    "backToMenu": "Zpět do nabídky nastavení"
+    "backToMenu": "Zpět do nabídky nastavení",
+    "more": "Další"
   },
   "appearance": {
     "title": "Vzhled"
@@ -345,6 +346,16 @@
         "manualNameLabel": "Název {{name}}",
         "save": "Uložit"
       }
+    },
+    "direct": {
+      "sectionTitle": "Přímá spojení",
+      "label": "Povolit přímá spojení ve hrách (peer-to-peer)",
+      "description": "Některé hry mohou spojit tvé zařízení přímo s ostatními hráči, a jsou díky tomu rychlejší. Ostatní hráči pak mohou vidět tvou IP adresu. Když je to vypnuté, nikdo s tebou nikdy není spojen přímo a hry jdou přes server. Platí od příští herní místnosti, kterou otevřeš."
+    },
+    "reports": {
+      "sectionTitle": "Hlášení chyb",
+      "label": "Posílat hlášení chyb tomuto serveru",
+      "description": "Když něco selže, aplikace sdělí tomu, kdo provozuje tento server, co selhalo, na kterém místě kódu a v jaké verzi a systému, aby to šlo opravit. Nikdy tvé zprávy, jméno ani soubory."
     }
   },
   "instance": {
@@ -355,7 +366,8 @@
       "storage": "Úložiště",
       "users": "Uživatelé",
       "updates": "Aktualizace",
-      "terms": "Podmínky"
+      "terms": "Podmínky",
+      "failures": "Chyby"
     }
   },
   "keybinds": {

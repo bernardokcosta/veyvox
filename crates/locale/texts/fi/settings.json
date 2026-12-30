@@ -185,7 +185,8 @@
       "terms": "Ehdot ja yksityisyys"
     },
     "logOut": "Kirjaudu ulos",
-    "backToMenu": "Takaisin asetusvalikkoon"
+    "backToMenu": "Takaisin asetusvalikkoon",
+    "more": "Lisää"
   },
   "appearance": {
     "title": "Ulkoasu"
@@ -343,6 +344,16 @@
         "manualNameLabel": "Kohteen {{name}} nimi",
         "save": "Tallenna"
       }
+    },
+    "direct": {
+      "sectionTitle": "Suorat yhteydet",
+      "label": "Salli suorat yhteydet peleissä (vertaisverkko)",
+      "description": "Jotkin pelit voivat yhdistää laitteesi suoraan muihin pelaajiin, mikä tekee niistä nopeampia. Muut pelaajat voivat silloin nähdä IP-osoitteesi. Kun tämä on pois päältä, kukaan ei koskaan yhdisty suoraan sinuun, ja pelit kulkevat palvelimen kautta. Muutos koskee seuraavaa avaamaasi pelihuonetta."
+    },
+    "reports": {
+      "sectionTitle": "Virheraportit",
+      "label": "Lähetä virheraportit tälle palvelimelle",
+      "description": "Kun jokin epäonnistuu, sovellus kertoo palvelimen ylläpitäjälle, mikä epäonnistui, missä kohdassa koodia ja millä versiolla ja järjestelmällä, jotta sen voi korjata. Ei koskaan viestejäsi, nimeäsi tai tiedostojasi."
     }
   },
   "instance": {
@@ -353,7 +364,8 @@
       "storage": "Tallennus",
       "users": "Käyttäjät",
       "updates": "Päivitykset",
-      "terms": "Ehdot"
+      "terms": "Ehdot",
+      "failures": "Virheet"
     }
   },
   "keybinds": {

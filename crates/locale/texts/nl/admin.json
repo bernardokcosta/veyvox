@@ -506,5 +506,13 @@
     "privacyPolicy": "Privacybeleid",
     "placeholder": "Schrijf of plak de tekst hier",
     "askedAgain": "Na een wijziging wordt iedereen gevraagd ze opnieuw te accepteren wanneer ze de app de volgende keer openen."
+  },
+  "failures": {
+    "title": "Fouten",
+    "description": "Wat er de laatste tijd misging op de server en in de apps van de mensen die hem gebruiken. Het zegt niet wie ze zijn of wat ze schreven. Kopieer een rapport om er een issue mee te openen.",
+    "refresh": "Vernieuwen",
+    "copyAll": "Alles kopiëren",
+    "none": "Er ging de laatste tijd niets mis.",
+    "last": "laatst {{when}}"
   }
 }

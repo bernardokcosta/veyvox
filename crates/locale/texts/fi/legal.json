@@ -69,20 +69,24 @@
       "title": "4. Mitä pelaat ja kuuntelet",
       "text": "Tietokonesovellus tunnistaa pelit ja musiikin ja näyttää ne kavereillesi sekä ihmisille, joiden kanssa olet samassa tilassa tai keskustelussa. Tähän voi sisältyä selaimessasi soivan sisällön nimi. Voit poistaa tämän käytöstä asetuksissa kohdassa yksityisyys. Silloin mitään siitä ei lähetetä."
     },
+    "reports": {
+      "title": "5. Virheraportit ja suorat yhteydet",
+      "text": "Jos jokin epäonnistuu sovelluksessa tai sivulla, se kertoo käyttämällesi palvelimelle, mikä epäonnistui, missä kohdassa koodia, kuinka usein ja millä versiolla ja järjestelmällä. Raporteissa ei ole viestejä, nimiä, tiedostoja eikä tiliäsi. Ne on tarkoitettu palvelimen ylläpitäjälle, eikä niitä lähetetä meille. Tämä on päällä, ellet poista sitä käytöstä asetusten yksityisyysosiossa.\nJos ylläpitäjä sallii sen, jotkin pelit yhdistävät pelaajat suoraan toisiinsa. Muut pelaajat voivat silloin nähdä IP-osoitteesi. Voit poistaa tämän käytöstä samassa paikassa. Silloin pelit kulkevat vain palvelimen kautta."
+    },
     "others": {
-      "title": "5. Muut, joihin laitteesi ottaa yhteyttä",
+      "title": "6. Muut, joihin laitteesi ottaa yhteyttä",
       "text": "Jotkin toiminnot ottavat yhteyttä muihin palveluihin kuin palvelimeesi. Ne saavat tietoonsa vähintään IP-osoitteesi, ja niillä on omat tietosuojaselosteensa:\n• GitHub, josta tietokonesovellus hakee päivitykset, peliluettelonsa ja tarvitsemansa komponentit;\n• viesteissä linkitettyjen kuvien, GIF-kuvien, äänien ja videoiden sivustot sekä GIPHY, kun etsit sieltä GIF-kuvia;\n• YouTube, Vimeo ja Spotify, kun käynnistät jonkin niiden soittimista;\n• Androidissa ilmoitusten toimittamiseen valitsemasi sovellus. Se näkee vain salattua sisältöä.\nMyös palvelin voi ottaa yhteyttä muihin, esimerkiksi sivuihin, joihin viesteissä on linkkejä."
     },
     "device": {
-      "title": "6. Mitä laitteellesi jää",
+      "title": "7. Mitä laitteellesi jää",
       "text": "Sovellus ja sivu säilyttävät istuntosi, asetuksesi ja luonnoksesi laitteellasi. Uloskirjautuminen päättää istunnon siinä. Sovelluksen poistaminen tai sivun tietojen tyhjentäminen poistaa loput."
     },
     "rights": {
-      "title": "7. Oikeutesi",
+      "title": "8. Oikeutesi",
       "text": "Asetuksissa voit muuttaa profiiliasi ja poistaa tilisi. Se poistaa viestisi, tiedostosi ja kaverisuhteesi. Joitakin jälkiä voi jäädä, esimerkiksi varmuuskopioihin, muiden tallentamiin tietoihin tai käytettyjen kutsujen luetteloon.\nJos haluat tietosuojalainsäädännön, kuten LGPD:n tai GDPR:n, nojalla tutustua tietoihisi, saada niistä jäljennöksen, oikaista tai poistaa ne, ota yhteyttä palvelimen operaattoriin, joka vastaa näistä tiedoista. Meillä ei ole sinusta mitään tietoja, joita voisimme luovuttaa tai poistaa."
     },
     "contact": {
-      "title": "8. Muutokset ja yhteydenotot",
+      "title": "9. Muutokset ja yhteydenotot",
       "text": "Jos tässä selosteessa muuttuu jotain tärkeää, sovellus kysyy sinulta uudelleen. Jos sinulla on kysyttävää Veyvoxista, avaa issue osoitteessa github.com/bernardokcosta/veyvox äläkä kirjoita siihen henkilötietoja, koska se on julkinen. Palvelinta koskevissa kysymyksissä käänny sen operaattorin puoleen."
     }
   }

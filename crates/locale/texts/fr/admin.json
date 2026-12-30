@@ -521,5 +521,13 @@
     "privacyPolicy": "Politique de confidentialité",
     "placeholder": "Écris ou colle le texte ici",
     "askedAgain": "Après une modification, tout le monde est invité à les accepter à nouveau à la prochaine ouverture de l’application."
+  },
+  "failures": {
+    "title": "Erreurs",
+    "description": "Ce qui a échoué récemment sur le serveur et dans les applications des personnes qui l’utilisent. Cela ne dit ni qui elles sont ni ce qu’elles ont écrit. Copie un rapport pour ouvrir un ticket avec.",
+    "refresh": "Actualiser",
+    "copyAll": "Tout copier",
+    "none": "Rien n’a échoué récemment.",
+    "last": "dernière fois {{when}}"
   }
 }

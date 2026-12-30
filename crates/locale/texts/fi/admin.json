@@ -506,5 +506,13 @@
     "privacyPolicy": "Tietosuojaseloste",
     "placeholder": "Kirjoita tai liitä teksti tähän",
     "askedAgain": "Muutoksen jälkeen kaikkia pyydetään hyväksymään ne uudelleen, kun he seuraavan kerran avaavat sovelluksen."
+  },
+  "failures": {
+    "title": "Virheet",
+    "description": "Mikä on viime aikoina mennyt vikaan palvelimella ja sen käyttäjien sovelluksissa. Se ei kerro, keitä he ovat tai mitä he kirjoittivat. Kopioi raportti ja avaa sillä vikailmoitus.",
+    "refresh": "Päivitä",
+    "copyAll": "Kopioi kaikki",
+    "none": "Mikään ei ole mennyt vikaan viime aikoina.",
+    "last": "viimeksi {{when}}"
   }
 }

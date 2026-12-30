@@ -185,7 +185,8 @@
       "terms": "Vilkår og privatliv"
     },
     "logOut": "Log ud",
-    "backToMenu": "Tilbage til indstillingsmenu"
+    "backToMenu": "Tilbage til indstillingsmenu",
+    "more": "Mere"
   },
   "appearance": {
     "title": "Udseende"
@@ -343,6 +344,16 @@
         "manualNameLabel": "Navn på {{name}}",
         "save": "Gem"
       }
+    },
+    "direct": {
+      "sectionTitle": "Direkte forbindelser",
+      "label": "Tillad direkte forbindelser i spil (peer-to-peer)",
+      "description": "Nogle spil kan forbinde din enhed direkte med de andre spillere, så de bliver hurtigere. De andre spillere kan så se din IP-adresse. Når det er slået fra, bliver ingen nogensinde forbundet direkte med dig, og spil går gennem serveren. Det gælder fra det næste spilrum, du åbner."
+    },
+    "reports": {
+      "sectionTitle": "Fejlrapporter",
+      "label": "Send fejlrapporter til denne server",
+      "description": "Når noget går galt, fortæller appen den, der driver denne server, hvad der gik galt, hvor i koden og på hvilken version og hvilket system, så det kan rettes. Aldrig dine beskeder, dit navn eller dine filer."
     }
   },
   "instance": {
@@ -353,7 +364,8 @@
       "storage": "Lagring",
       "users": "Brugere",
       "updates": "Opdateringer",
-      "terms": "Vilkår"
+      "terms": "Vilkår",
+      "failures": "Fejl"
     }
   },
   "keybinds": {

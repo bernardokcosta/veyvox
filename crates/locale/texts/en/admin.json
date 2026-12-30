@@ -545,5 +545,13 @@
     "privacyPolicy": "Privacy policy",
     "placeholder": "Write or paste the text here",
     "askedAgain": "After a change, everybody is asked to accept them again the next time they open the app."
+  },
+  "failures": {
+    "title": "Errors",
+    "description": "What went wrong lately on the server and in the apps of the people who use it. It says nothing about who they are or what they wrote. Copy a report to open an issue with it.",
+    "refresh": "Refresh",
+    "copyAll": "Copy all",
+    "none": "Nothing went wrong lately.",
+    "last": "last {{when}}"
   }
 }

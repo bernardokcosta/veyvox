@@ -69,20 +69,24 @@
       "title": "4. Apa yang Anda mainkan dan dengarkan",
       "text": "App untuk komputer mengenali permainan dan musik, lalu menampilkannya kepada teman Anda dan kepada orang yang berbagi ruang atau percakapan dengan Anda. Ini dapat mencakup judul dari apa yang diputar di peramban Anda. Anda dapat mematikannya di pengaturan, di bagian privasi. Setelah itu, tidak satu pun dari hal tersebut dikirim."
     },
+    "reports": {
+      "title": "5. Laporan kesalahan dan koneksi langsung",
+      "text": "Jika ada yang gagal di aplikasi atau halaman, server yang Anda gunakan diberi tahu apa yang gagal, di bagian kode mana, berapa kali, serta pada versi dan sistem apa. Laporan ini tidak berisi pesan, nama, file, atau akun Anda. Laporan ini untuk operator server dan tidak dikirim kepada kami. Fitur ini aktif kecuali Anda mematikannya di pengaturan, pada bagian privasi.\nJika operator mengizinkan, beberapa game menghubungkan pemain langsung satu sama lain. Pemain lain kemudian dapat melihat alamat IP Anda. Anda dapat mematikannya di tempat yang sama. Setelah itu game hanya berjalan melalui server."
+    },
     "others": {
-      "title": "5. Pihak lain yang dihubungi perangkat Anda",
+      "title": "6. Pihak lain yang dihubungi perangkat Anda",
       "text": "Beberapa fungsi menghubungi layanan selain server Anda. Layanan tersebut setidaknya mengetahui alamat IP Anda dan memiliki kebijakan privasi sendiri:\n• GitHub, tempat app untuk komputer mendapatkan pembaruan, daftar permainan, dan komponen yang dibutuhkannya;\n• situs gambar, GIF, suara, dan video yang ditautkan dalam pesan, serta GIPHY saat Anda mencari GIF di sana;\n• YouTube, Vimeo, dan Spotify, setelah Anda memulai salah satu pemutarnya;\n• di Android, app yang Anda pilih untuk mengantarkan notifikasi. App itu hanya melihat konten terenkripsi.\nServer juga dapat menghubungi pihak lain, misalnya halaman yang ditautkan dalam pesan."
     },
     "device": {
-      "title": "6. Apa yang tetap ada di perangkat Anda",
+      "title": "7. Apa yang tetap ada di perangkat Anda",
       "text": "App dan halaman menyimpan sesi, pengaturan, dan draf Anda di perangkat Anda. Keluar dari akun mengakhiri sesi di perangkat itu. Menghapus app atau membersihkan data halaman akan menghapus sisanya."
     },
     "rights": {
-      "title": "7. Hak Anda",
+      "title": "8. Hak Anda",
       "text": "Di pengaturan, Anda dapat mengubah profil dan menghapus akun Anda. Tindakan itu menghapus pesan, file, dan pertemanan Anda. Sebagian jejak dapat tetap ada, misalnya dalam cadangan data, dalam apa yang disimpan orang lain, atau dalam daftar undangan yang sudah dipakai.\nUntuk akses, salinan, perbaikan, atau penghapusan berdasarkan hukum pelindungan data, seperti LGPD atau GDPR, hubungi operator server, yang bertanggung jawab atas data ini. Kami tidak memiliki data apa pun tentang Anda yang dapat kami berikan atau hapus."
     },
     "contact": {
-      "title": "8. Perubahan dan kontak",
+      "title": "9. Perubahan dan kontak",
       "text": "Jika ada hal penting yang berubah dalam kebijakan ini, app akan meminta persetujuan Anda lagi. Jika Anda memiliki pertanyaan tentang Veyvox, buka issue di github.com/bernardokcosta/veyvox, dan jangan menulis data pribadi di sana karena bersifat publik. Untuk pertanyaan tentang suatu server, tanyakan kepada operatornya."
     }
   }

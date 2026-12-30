@@ -1,19 +1,15 @@
-use std::time::Duration;
-
 use dioxus::prelude::*;
 use jiff::Timestamp;
-use veyvox_client::time::sleep;
 use veyvox_locale::DateStyle;
 use veyvox_protocol::admin::{Channel, Release, Unknown, UpdateState, UpdateStatus};
 
-use super::parts::{Label, QUIET, Words};
+use super::parts::{CopyButton, Label, QUIET, Words};
 use crate::{
     host::{now_ms, use_host},
     texts::{Texts, use_texts},
     updates::use_updates,
 };
 
-const COPIED_FOR: Duration = Duration::from_secs(2);
 const BOX: &str = "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5";
 
 /// One on each line, because together they are wider than the page.
@@ -293,32 +289,12 @@ fn ByHand(channel: Channel) -> Element {
 /// Commands to copy.
 #[component]
 fn Command(text: &'static str) -> Element {
-    let texts = use_texts();
-    let host = use_host();
-    let mut copies = use_signal(|| 0_u32);
-    let mut is_copied = use_signal(|| false);
     rsx! {
         div { class: "flex items-stretch gap-2",
             code { class: "flex-1 min-w-0 rounded-lg bg-surface-input px-3 py-2 font-mono text-xs text-txt-primary overflow-x-auto whitespace-pre select-all",
                 {text}
             }
-            button {
-                r#type: "button",
-                class: "shrink-0 px-3 py-2 text-xs font-medium rounded-lg text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] transition-colors touch:min-h-10",
-                onclick: move |_| {
-                    host.copy(text.to_owned());
-                    let copy = copies() + 1;
-                    copies.set(copy);
-                    is_copied.set(true);
-                    spawn(async move {
-                        sleep(COPIED_FOR).await;
-                        if copies() == copy {
-                            is_copied.set(false);
-                        }
-                    });
-                },
-                {texts.get(if is_copied() { "common:actions.copied" } else { "common:actions.copy" })}
-            }
+            CopyButton { text }
         }
     }
 }

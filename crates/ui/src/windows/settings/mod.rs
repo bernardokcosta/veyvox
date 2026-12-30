@@ -26,7 +26,8 @@ use crate::{
     account::{use_api, use_view},
     desk::use_desk,
     host::use_host,
-    parts::{Avatar, SourceLink},
+    parts::{Avatar, Drawn, SourceLink},
+    pocket::shapes,
     texts::{Texts, use_texts},
     updates::use_updates,
 };
@@ -54,22 +55,57 @@ pub(crate) enum SettingsTab {
 }
 
 impl SettingsTab {
-    pub(crate) const OF_USER: [Self; 6] = [
-        Self::Account,
-        Self::Appearance,
-        Self::Voice,
-        Self::Notifications,
-        Self::Privacy,
-        Self::Stickers,
+    /// All of them, under the names of what they are about: the account, which is the same
+    /// everywhere, this device, the rest, and the server.
+    const GROUPS: [(&'static str, &'static [Self]); 4] = [
+        (
+            "settings:nav.userSettings",
+            &[Self::Account, Self::Privacy, Self::Stickers],
+        ),
+        (
+            "settings:nav.appSettings",
+            &[
+                Self::Appearance,
+                Self::Voice,
+                Self::Notifications,
+                Self::Keybinds,
+                Self::Desktop,
+                Self::Android,
+            ],
+        ),
+        (
+            "settings:nav.more",
+            &[Self::Developer, Self::Bots, Self::Terms],
+        ),
+        ("settings:nav.administration", &[Self::Instance]),
     ];
-    pub(crate) const OF_APP: [Self; 6] = [
-        Self::Keybinds,
-        Self::Desktop,
-        Self::Android,
-        Self::Developer,
-        Self::Bots,
-        Self::Terms,
-    ];
+
+    /// Those that are there, without groups of which nothing is left.
+    pub(crate) fn groups(standing: Standing) -> Vec<(&'static str, Vec<Self>)> {
+        let groups = Self::GROUPS.into_iter().map(|(title, tabs)| {
+            let tabs = tabs.iter().copied().filter(|tab| tab.is_there(standing));
+            (title, tabs.collect::<Vec<_>>())
+        });
+        groups.filter(|(_, tabs)| !tabs.is_empty()).collect()
+    }
+
+    pub(crate) const fn shape(self) -> &'static str {
+        match self {
+            Self::Account => shapes::ACCOUNT,
+            Self::Appearance => shapes::APPEARANCE,
+            Self::Voice => shapes::VOICE,
+            Self::Notifications => shapes::NOTIFICATIONS,
+            Self::Privacy => shapes::PRIVACY,
+            Self::Stickers => shapes::STICKERS,
+            Self::Keybinds => shapes::KEYBINDS,
+            Self::Desktop => shapes::DESKTOP,
+            Self::Android => shapes::ANDROID,
+            Self::Developer => shapes::DEVELOPER,
+            Self::Bots => shapes::BOTS,
+            Self::Terms => shapes::TERMS,
+            Self::Instance => shapes::INSTANCE,
+        }
+    }
 
     pub(crate) const fn name(self) -> &'static str {
         match self {
@@ -125,26 +161,22 @@ pub(crate) fn use_standing() -> Option<Standing> {
 }
 
 /// The pages for this person, under their names.
-fn groups(standing: Standing, texts: Texts, instance: Tab<SettingsTab>) -> Vec<Tabs<SettingsTab>> {
-    let group = |title: &str, tabs: &[SettingsTab]| Tabs {
-        title: texts.get(title),
-        tabs: tabs
-            .iter()
-            .filter(|tab| tab.is_there(standing))
-            .map(|tab| Tab::new(*tab, texts.get(tab.name())))
-            .collect(),
+fn groups(standing: Standing, texts: Texts, instance: &Tab<SettingsTab>) -> Vec<Tabs<SettingsTab>> {
+    let tab = |tab: SettingsTab| Tab {
+        shape: Some(tab.shape()),
+        ..if tab == instance.id {
+            instance.clone()
+        } else {
+            Tab::new(tab, texts.get(tab.name()))
+        }
     };
-    let mut groups = vec![
-        group("settings:nav.userSettings", &SettingsTab::OF_USER),
-        group("settings:nav.appSettings", &SettingsTab::OF_APP),
-    ];
-    if standing.is_admin {
-        groups.push(Tabs {
-            title: texts.get("settings:nav.administration"),
-            tabs: vec![instance],
-        });
-    }
+    let groups = SettingsTab::groups(standing).into_iter();
     groups
+        .map(|(title, tabs)| Tabs {
+            title: texts.get(title),
+            tabs: tabs.into_iter().map(tab).collect(),
+        })
+        .collect()
 }
 
 /// Who is signed in, as the top of the window shows them.
@@ -214,39 +246,45 @@ pub(super) fn Settings(first: SettingsTab) -> Element {
             name: me.name.clone(),
             id: me.id.to_string(),
             color: me.color,
-            size: 36,
+            size: 40,
         }
         div { class: "min-w-0",
-            div { class: "text-sm font-medium text-txt-primary truncate", {me.name} }
+            div { class: "text-sm font-semibold text-txt-primary truncate", {me.name} }
             div { class: "text-xs text-txt-tertiary truncate", dir: "ltr", "@{me.username}" }
         }
     };
     let foot = rsx! {
-        div { class: "flex-1" }
-        div { class: "border-t border-tint/[0.04] my-2 mx-2 flex-shrink-0" }
-        button {
-            r#type: "button",
-            class: "w-full text-left px-3 py-2 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors touch:min-h-11",
-            onclick: move |_| {
-                windows.close();
-                desk.sign_out();
-            },
-            {texts.get("settings:nav.logOut")}
-        }
-        if let Some(info) = info() {
-            div { class: "px-3 pt-2", SourceLink { info } }
+        div { class: "flex-shrink-0",
+            button {
+                r#type: "button",
+                class: "w-full flex items-center gap-2.5 text-left px-[18px] py-2 rounded-lg text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors touch:min-h-11",
+                onclick: move |_| {
+                    windows.close();
+                    desk.sign_out();
+                },
+                Drawn {
+                    shape: shapes::SIGN_OUT,
+                    size: 18,
+                    line: 1.6,
+                    class: "flex-shrink-0",
+                }
+                {texts.get("settings:nav.logOut")}
+            }
+            if let Some(info) = info() {
+                div { class: "px-[18px] pt-1.5", SourceLink { info } }
+            }
         }
     };
     rsx! {
         SettingsFrame {
             card,
-            groups: groups(standing.unwrap_or_default(), texts, instance),
+            groups: groups(standing.unwrap_or_default(), texts, &instance),
             open,
             foot,
             onclose: move |()| windows.close(),
             match open() {
                 SettingsTab::Instance => rsx! {
-                    instance::Instance { open: section(), onopen: onsection }
+                    instance::Part { open: section() }
                 },
                 tab => rsx! {
                     SettingsPage { tab }
@@ -325,6 +363,23 @@ mod tests {
         assert!(SettingsTab::Account.is_there(nobody));
         assert!(SettingsTab::Instance.is_there(admin));
         assert!(SettingsTab::Bots.is_there(programmer));
+    }
+
+    #[test]
+    fn every_page_stands_in_one_group_and_a_group_without_pages_is_gone() {
+        let everything = Standing {
+            is_admin: true,
+            writes_programs: true,
+            is_android: false,
+        };
+        let count = |standing| {
+            let groups = SettingsTab::groups(standing);
+            let pages: usize = groups.iter().map(|(_, tabs)| tabs.len()).sum();
+            (groups.len(), pages)
+        };
+
+        assert_eq!(count(everything), (4, 12));
+        assert_eq!(count(Standing::default()), (3, 10));
     }
 
     #[test]

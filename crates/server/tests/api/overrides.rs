@@ -130,8 +130,10 @@ async fn hiding_a_category_hides_its_channels_and_marks_it() {
 
     assert_eq!(types(&hidden), ["channel_deleted", "category_updated"]);
     assert_eq!(hidden[1]["category"]["isPrivate"], true);
-    assert_eq!(types(&shown)[..2], ["channel_created", "category_updated"]);
-    assert_eq!(shown[1]["category"]["isPrivate"], false);
+    assert_eq!(types(&shown)[0], "channel_created");
+    // How much is unread is counted meanwhile, so it comes before this or after it.
+    let category = shown.iter().find(|it| it["type"] == "category_updated");
+    assert_eq!(category.unwrap()["category"]["isPrivate"], false);
 }
 
 #[tokio::test]

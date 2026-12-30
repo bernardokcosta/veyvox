@@ -19,11 +19,13 @@ pub struct Account {
     pub is_deleted: bool,
     /// Whether it has tokens of its own kind, which ends the sessions a bot had before.
     pub has_bot_tokens: bool,
+    /// Whether other players may be connected to it directly.
+    pub takes_direct_connections: bool,
     /// Sessions from before this time are over.
     pub password_changed_at: Option<i64>,
 }
 
-const SELECT: &str = "SELECT id, username, is_admin, is_bot, is_deleted, password_changed_at, \
+const SELECT: &str = "SELECT id, username, is_admin, is_bot, is_deleted, password_changed_at, direct_connections, \
     is_bot AND EXISTS (SELECT 1 FROM bot_tokens WHERE bot_id = users.id) AS has_bot_tokens FROM users";
 
 pub(super) fn load_all(connection: &Connection) -> Result<HashMap<UserId, Arc<Account>>> {
@@ -49,6 +51,7 @@ fn read(row: &Row<'_>) -> veyvox_store::rusqlite::Result<Account> {
         is_bot: row.get("is_bot")?,
         is_deleted: row.get("is_deleted")?,
         has_bot_tokens: row.get("has_bot_tokens")?,
+        takes_direct_connections: row.get("direct_connections")?,
         password_changed_at: row.get("password_changed_at")?,
     })
 }

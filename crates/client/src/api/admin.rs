@@ -6,8 +6,8 @@ use url::form_urlencoded;
 use veyvox_domain::ids::{ItemId, UserId};
 use veyvox_protocol::admin::{
     AccountPage, AccountQuery, AdminUser, ChangeInstance, ChangeInvite, ChangeStreaming, Cleanup,
-    DiskRun, DiskStatus, InstanceSettings, InviteSummary, NewInvite, Redemption, Reinstated,
-    StorageStats, StreamingLimits, UpdateStatus,
+    DiskRun, DiskStatus, InstanceSettings, InviteSummary, KnownFailures, NewInvite, Redemption,
+    Reinstated, StorageStats, StreamingLimits, UpdateStatus,
 };
 
 use super::{Answer, Api, SLOW_PATIENCE};
@@ -42,6 +42,15 @@ impl Clean {
 }
 
 impl Api {
+    /// What went wrong lately, here and in the clients.
+    ///
+    /// # Errors
+    ///
+    /// Refused for whoever is no admin.
+    pub async fn known_failures(&self) -> Answer<KnownFailures> {
+        self.get("/admin/diagnostics/failures").await
+    }
+
     /// One page of the accounts there are.
     ///
     /// # Errors

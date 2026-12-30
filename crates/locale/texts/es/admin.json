@@ -521,5 +521,13 @@
     "privacyPolicy": "Política de privacidad",
     "placeholder": "Escribe o pega el texto aquí",
     "askedAgain": "Después de un cambio, se pide a todos que vuelvan a aceptarlos la próxima vez que abran la aplicación."
+  },
+  "failures": {
+    "title": "Errores",
+    "description": "Lo que ha fallado últimamente en el servidor y en las aplicaciones de quienes lo usan. No dice quiénes son ni qué escribieron. Copia un informe para abrir una incidencia con él.",
+    "refresh": "Actualizar",
+    "copyAll": "Copiar todo",
+    "none": "No ha fallado nada últimamente.",
+    "last": "última vez {{when}}"
   }
 }

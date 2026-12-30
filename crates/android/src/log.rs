@@ -6,7 +6,10 @@ use std::{
 };
 
 use tracing::{Level, Metadata};
-use tracing_subscriber::{EnvFilter, fmt::MakeWriter};
+use tracing_subscriber::{
+    EnvFilter, Layer as _, fmt::MakeWriter, layer::SubscriberExt as _, util::SubscriberInitExt as _,
+};
+use veyvox_native::troubles::Told;
 
 /// Without a computer nobody can say something else.
 const FILTER: &str = "warn,veyvox_android=info,veyvox_video=info,veyvox_audio=info";
@@ -25,12 +28,15 @@ unsafe extern "C" {
 
 /// The second time does nothing: a push may come before the app.
 pub(crate) fn begin() {
-    let _ = tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::new(FILTER))
+    let log = tracing_subscriber::fmt::layer()
         .with_ansi(false)
         .without_time()
         .with_level(false)
         .with_writer(Log)
+        .with_filter(EnvFilter::new(FILTER));
+    let _ = tracing_subscriber::registry()
+        .with(log)
+        .with(Told)
         .try_init();
 }
 

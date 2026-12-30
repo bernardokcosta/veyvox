@@ -3,7 +3,7 @@
 //!
 //! Nothing of it is ever logged, as the session is among it.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -79,6 +79,7 @@ pub fn adopt(
         every_message_sounds: flag(&voice, "messageSoundAllChannels") == Some(true),
         keybinds: keybinds(&pages.state("veyvox-keybinds")),
         accepted_terms: BTreeMap::new(),
+        without_reports: BTreeSet::new(),
     };
 
     let mut texts = drafts(server, &pages.state("composerStore@v1"));

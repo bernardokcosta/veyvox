@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use crate::{
     layers::{Above, Kind},
     layout::use_layout,
-    parts::{Icon, shapes::CLOSE},
+    parts::{Drawn, Icon, shapes::CLOSE},
     texts::use_texts,
 };
 
@@ -16,6 +16,8 @@ const ARROW: &str = "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2
 pub(crate) struct Tab<T: 'static> {
     pub(crate) id: T,
     pub(crate) label: String,
+    /// Its icon, made of lines.
+    pub(crate) shape: Option<&'static str>,
     /// Whether something is waiting there.
     pub(crate) has_news: bool,
     /// Its parts, while it is open.
@@ -27,6 +29,7 @@ impl<T> Tab<T> {
         Self {
             id,
             label,
+            shape: None,
             has_news: false,
             below: None,
         }
@@ -122,19 +125,27 @@ pub(crate) fn SettingsFrame<T: Copy + PartialEq + std::fmt::Debug + 'static>(
     let tab = move |tab: Tab<T>| {
         let is_open = tab.id == current;
         let color = if is_open {
-            "bg-interactive-selected text-txt-primary font-medium"
+            "bg-accent-primary/15 text-txt-primary font-medium"
         } else {
-            "text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover"
+            "text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover"
+        };
+        let icon = if is_open {
+            "flex-shrink-0 text-accent-primary"
+        } else {
+            "flex-shrink-0 text-txt-tertiary"
         };
         rsx! {
             button {
                 r#type: "button",
-                class: "w-full min-w-0 text-left px-3 py-2 touch:min-h-11 rounded-md text-sm transition-colors flex items-center gap-1.5 {color}",
+                class: "w-full min-w-0 text-left px-2.5 py-2 touch:min-h-11 rounded-lg text-sm transition-colors flex items-center gap-2.5 {color}",
                 "aria-current": if is_open { "page" },
                 onclick: move |_| {
                     open.set(tab.id);
                     shows_page.set(true);
                 },
+                if let Some(shape) = tab.shape {
+                    Drawn { shape, size: 18, line: 1.6, class: icon }
+                }
                 span { class: "flex-1 min-w-0 truncate", {tab.label} }
                 if tab.has_news {
                     span { class: "shrink-0 w-1.5 h-1.5 rounded-full bg-accent-amber" }
@@ -146,21 +157,21 @@ pub(crate) fn SettingsFrame<T: Copy + PartialEq + std::fmt::Debug + 'static>(
         }
     };
     let card = rsx! {
-        div { class: "glass-bubble rounded-lg p-3 flex items-center gap-3", {card} }
+        div { class: "glass-bubble rounded-xl p-3 flex items-center gap-3 flex-shrink-0", {card} }
     };
     let names = rsx! {
         for (index , group) in groups.into_iter().enumerate() {
-            if index > 0 {
-                div { class: "border-t border-tint/[0.04] my-2 mx-2 flex-shrink-0" }
-            }
-            div { class: "text-[10px] font-semibold text-txt-tertiary uppercase tracking-wider px-3 py-1",
-                {group.title}
-            }
-            for one in group.tabs {
-                {tab(one)}
+            div {
+                class: "flex flex-col gap-0.5 flex-shrink-0",
+                class: if index > 0 { "mt-4" },
+                div { class: "text-[10px] font-semibold text-txt-tertiary uppercase tracking-wider px-2.5 pb-1",
+                    {group.title}
+                }
+                for one in group.tabs {
+                    {tab(one)}
+                }
             }
         }
-        {foot}
     };
     if is_pocket {
         let back = move |()| shows_page.set(false);
@@ -185,7 +196,8 @@ pub(crate) fn SettingsFrame<T: Copy + PartialEq + std::fmt::Debug + 'static>(
                 } else {
                     div { class: "h-full overflow-y-auto p-4 space-y-3",
                         {card}
-                        div { class: "glass-bubble rounded-lg p-2 flex flex-col", {names} }
+                        div { class: "glass-bubble rounded-xl p-2 flex flex-col", {names} }
+                        {foot}
                     }
                 }
             }
@@ -194,11 +206,12 @@ pub(crate) fn SettingsFrame<T: Copy + PartialEq + std::fmt::Debug + 'static>(
     rsx! {
         LargeWindow { onclose,
             div { class: "flex h-full",
-                div { class: "flex w-52 flex-shrink-0 flex-col p-4 gap-3",
+                div { class: "flex w-64 flex-shrink-0 flex-col p-4 gap-3",
                     {card}
-                    div { class: "glass-bubble rounded-lg p-2 flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col",
+                    div { class: "glass-bubble rounded-xl px-2 py-3 flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col",
                         {names}
                     }
+                    {foot}
                 }
                 for id in [current] {
                     Page { key: "{id:?}", {children.clone()} }

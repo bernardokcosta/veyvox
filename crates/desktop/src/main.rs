@@ -31,8 +31,12 @@ use std::{
 use anyhow::{Context, ensure};
 use reqwest::Client;
 use tokio::runtime::Runtime;
-use tracing_subscriber::EnvFilter;
-use veyvox_native::{attachments::Attachments, files::Files, resources::Resources, sounds::Sounds};
+use tracing_subscriber::{
+    EnvFilter, Layer as _, layer::SubscriberExt as _, util::SubscriberInitExt as _,
+};
+use veyvox_native::{
+    attachments::Attachments, files::Files, resources::Resources, sounds::Sounds, troubles::Told,
+};
 use veyvox_platform::{
     identity::Identity,
     instance::{Claim, Instance},
@@ -58,10 +62,10 @@ const FOLDER: &str = "VEYVOX_DESKTOP_DATA";
 const LAST_WORK: Duration = Duration::from_secs(5);
 
 fn main() -> anyhow::Result<()> {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("warn")),
-        )
+    let shown = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("warn"));
+    tracing_subscriber::registry()
+        .with(tracing_subscriber::fmt::layer().with_filter(shown))
+        .with(Told)
         .init();
 
     // Two threads carry everything that waits. The window has the main one for itself.

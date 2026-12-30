@@ -35,6 +35,11 @@ window are attributes of `#root` and not of `<html>`, and what somebody told the
 
 ## Settings organization
 
+The menu has four groups, the same in the window and on a phone (`SettingsTab::groups`): the account, which is the same
+everywhere, with its privacy; this device; the rest; and the server, for its admins. Every page has an icon made of lines.
+The page that is open has `bg-accent-primary/15` and its icon the primary colour. Signing out stays below the list and does
+not scroll away.
+
 The pages of the settings split on ownership. **Appearance** holds what belongs to this device: theme, language and
 interface scale. It is kept locally and works on the sign-in screen, before there is an account. **Account** holds what lives
 on the server and follows the person to any device: profile, credentials, deletion. The colours of a picture and a banner

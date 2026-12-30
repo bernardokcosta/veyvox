@@ -25,7 +25,7 @@ pub(super) enum Line {
     /// A message that is not with the server yet.
     Outgoing { message: Outgoing, has_head: bool },
     /// What a bot said only to the reader.
-    Whisper(EphemeralReply),
+    Whisper(Box<EphemeralReply>),
 }
 
 impl Line {
@@ -94,7 +94,7 @@ pub(super) fn lines<'a>(
     let mut start = |lines: &mut Vec<Line>, said: Said<'a>, is_unread: bool| {
         let mut is_interrupted = false;
         while let Some(reply) = replies.next_if(|it| it.created_at < said.at) {
-            lines.push(Line::Whisper(reply.clone()));
+            lines.push(Line::Whisper(Box::new(reply.clone())));
             is_interrupted = true;
         }
 
@@ -130,7 +130,7 @@ pub(super) fn lines<'a>(
         });
     }
     if whispers.is_present {
-        lines.extend(replies.cloned().map(Line::Whisper));
+        lines.extend(replies.map(|reply| Line::Whisper(Box::new(reply.clone()))));
     }
     lines
 }

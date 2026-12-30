@@ -506,5 +506,13 @@
     "privacyPolicy": "Datenschutzerklärung",
     "placeholder": "Schreibe den Text hier oder füge ihn ein",
     "askedAgain": "Nach einer Änderung werden alle beim nächsten Öffnen der App gebeten, sie erneut zu akzeptieren."
+  },
+  "failures": {
+    "title": "Fehler",
+    "description": "Was zuletzt auf dem Server und in den Apps der Leute schiefging, die ihn nutzen. Es sagt nichts darüber, wer sie sind oder was sie geschrieben haben. Kopiere einen Bericht, um damit ein Issue zu eröffnen.",
+    "refresh": "Aktualisieren",
+    "copyAll": "Alles kopieren",
+    "none": "Zuletzt ging nichts schief.",
+    "last": "zuletzt {{when}}"
   }
 }

@@ -337,6 +337,7 @@ sticker store. Everything below `/admin` is for admins (`forbidden`).
 | `/diagnostics` | POST | **public.** What went wrong in a client |
 | `/csp-report` | POST | **public.** What a browser refused to load |
 | `/admin/diagnostics` | GET | how much is recorded |
+| `/admin/diagnostics/failures` | GET | what went wrong lately, and how often |
 | `/admin/users` | GET | accounts |
 | `/admin/users/:id` | DELETE | delete one |
 | `/admin/users/:id/role` | PATCH | make an admin, or not |

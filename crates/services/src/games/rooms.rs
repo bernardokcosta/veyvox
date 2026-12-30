@@ -67,6 +67,15 @@ struct Created {
     simulation: Value,
 }
 
+/// What a room can do for one player. Whoever takes no direct connections gets none, and the
+/// others cannot begin one with them either: it needs the clients of both.
+const fn for_player(features: Features, takes_direct: bool) -> Features {
+    Features {
+        is_direct: features.is_direct && takes_direct,
+        ..features
+    }
+}
+
 /// The query of a request, which is for the game.
 pub type Query = BTreeMap<String, String>;
 
@@ -91,13 +100,14 @@ impl App {
                 versions.push(Arc::clone(&room.version));
             }
         }
+        let takes_direct = self.takes_direct_connections(user_id);
         versions.sort_by(|one, other| {
             (&one.game_id, &one.number).cmp(&(&other.game_id, &other.number))
         });
 
         let rooms = versions
             .iter()
-            .map(|version| self.rooms_in(version, channel_id));
+            .map(|version| self.rooms_in(version, channel_id, takes_direct));
         Ok(join_all(rooms).await.into_iter().flatten().collect())
     }
 
@@ -105,6 +115,7 @@ impl App {
         &self,
         version: &Arc<Version>,
         channel_id: ConversationId,
+        takes_direct: bool,
     ) -> Vec<Map<String, Value>> {
         let Some(instance) = version.instance() else {
             return Vec::new();
@@ -130,7 +141,8 @@ impl App {
             let Some(known) = state.rooms.get(&id) else {
                 return false;
             };
-            let features = serde_json::to_value(known.features).unwrap_or_default();
+            let features = serde_json::to_value(for_player(known.features, takes_direct));
+            let features = features.unwrap_or_default();
             room.insert("features".to_owned(), features);
             true
         });
@@ -183,6 +195,12 @@ impl App {
         .await
     }
 
+    /// Whether somebody lets other players connect to them directly.
+    fn takes_direct_connections(&self, user_id: UserId) -> bool {
+        let account = self.facts.account(user_id);
+        account.is_some_and(|account| account.takes_direct_connections)
+    }
+
     async fn open_room(
         &self,
         version: &Arc<Version>,
@@ -190,7 +208,7 @@ impl App {
         arguments: (ConversationId, UserId, Value, Query),
     ) -> Result<CreatedRoom> {
         let _busy = version.busy();
-        let channel_id = arguments.0;
+        let (channel_id, user_id) = (arguments.0, arguments.1);
         let instance = self.run_game(version).await?;
         let answer = ask(version, &instance, "createRoom", arguments).await?;
         let created = serde_json::from_str::<Created>(answer.get())
@@ -222,7 +240,7 @@ impl App {
         Ok(CreatedRoom {
             room_id: created.room_id,
             version: version.number.clone(),
-            features,
+            features: for_player(features, self.takes_direct_connections(user_id)),
             result: created.result,
         })
     }
@@ -298,7 +316,10 @@ impl App {
         }
         self.games.connections.take(user_id)?;
 
-        let admission = self.enter_arena(user_id, id, features.is_direct, || simulation)?;
+        let admission = {
+            let features = for_player(features, self.takes_direct_connections(user_id));
+            self.enter_arena(user_id, id, features.is_direct, || simulation)?
+        };
         // Nobody would close it, or take them out, if that happened meanwhile.
         if !self.games.state.lock().rooms.contains_key(id) {
             self.close_arena(id);

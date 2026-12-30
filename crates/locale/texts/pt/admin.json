@@ -560,5 +560,13 @@
     "privacyPolicy": "Política de privacidade",
     "placeholder": "Escreva ou cole o texto aqui",
     "askedAgain": "Depois de uma mudança, todos precisam aceitá-los de novo na próxima vez que abrirem o aplicativo."
+  },
+  "failures": {
+    "title": "Erros",
+    "description": "O que deu errado recentemente no servidor e nos apps de quem o usa. Não diz quem são as pessoas nem o que escreveram. Copie um relatório para abrir uma issue com ele.",
+    "refresh": "Atualizar",
+    "copyAll": "Copiar tudo",
+    "none": "Nada deu errado recentemente.",
+    "last": "última vez {{when}}"
   }
 }

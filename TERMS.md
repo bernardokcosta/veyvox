@@ -90,7 +90,13 @@ The connection is encrypted if the address of the server begins with https, but 
 
 The app for computers recognises games and music and shows them to your friends and to people you share a space or conversation with. This can include the title of what plays in your browser. You can turn it off in the settings, under privacy. Then none of it is sent.
 
-### 5. Others that your device contacts
+### 5. Error reports and direct connections
+
+If something fails in the app or the page, it tells the server you use what failed, at which place of the code, how often, and on which version and system. These reports contain no messages, names, files or account. They are for the operator of the server and are not sent to us. This is on unless you turn it off in the settings, under privacy.
+
+If the operator allows it, some games connect players directly to each other. The other players can then see your IP address. You can turn that off in the same place. Then games only go through the server.
+
+### 6. Others that your device contacts
 
 Some functions contact services other than your server. They learn at least your IP address and have privacy policies of their own:
 
@@ -101,16 +107,16 @@ Some functions contact services other than your server. They learn at least your
 
 The server can contact others too, for example the pages that messages link to.
 
-### 6. What stays on your device
+### 7. What stays on your device
 
 The app and the page keep your session, settings and drafts on your device. Signing out ends the session there. Removing the app or clearing the data of the page deletes the rest.
 
-### 7. Your rights
+### 8. Your rights
 
 In the settings you can change your profile and delete your account. That deletes your messages, files and friendships. Some traces can remain, for example in backups, in what others saved, or in the list of used invites.
 
 For access, a copy, a correction or deletion under data protection law, such as the LGPD or the GDPR, contact the operator of the server, who is responsible for this data. We do not have any data about you that we could give or delete.
 
-### 8. Changes and contact
+### 9. Changes and contact
 
 If something important changes in this policy, the app asks you again. If you have questions about Veyvox, open an issue at github.com/bernardokcosta/veyvox, and do not write personal data there, because it is public. For questions about a server, ask its operator.

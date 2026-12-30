@@ -639,7 +639,7 @@ fn Shown(
                     OutgoingRow { message, has_head }
                 },
                 Line::Whisper(reply) => rsx! {
-                    WhisperRow { reply }
+                    WhisperRow { reply: *reply }
                 },
             }
         }

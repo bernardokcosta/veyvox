@@ -31,6 +31,8 @@ const fn is_empty(change: &ChangeAccount) -> bool {
         && change.status.is_none()
         && change.discoverable.is_none()
         && change.show_activity.is_none()
+        && change.direct_connections.is_none()
+        && change.error_reports.is_none()
         && change.developer_mode.is_none()
 }
 
@@ -245,14 +247,17 @@ impl App {
         }
         write.execute(
             "UPDATE users SET discoverable = coalesce(?2, discoverable), show_activity = coalesce(?3, show_activity), \
-             developer_mode = coalesce(?4, developer_mode), profile_updated_at = coalesce(?5, profile_updated_at) \
+             developer_mode = coalesce(?4, developer_mode), profile_updated_at = coalesce(?5, profile_updated_at), \
+             direct_connections = coalesce(?6, direct_connections), error_reports = coalesce(?7, error_reports) \
              WHERE id = ?1",
             params![
                 user_id,
                 change.discoverable,
                 change.show_activity,
                 change.developer_mode,
-                is_profile(change).then(clock::now)
+                is_profile(change).then(clock::now),
+                change.direct_connections,
+                change.error_reports
             ],
         )?;
         self.facts.refresh_account(write, user_id)

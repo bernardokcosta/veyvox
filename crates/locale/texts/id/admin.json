@@ -506,5 +506,13 @@
     "privacyPolicy": "Kebijakan privasi",
     "placeholder": "Tulis atau tempel teks di sini",
     "askedAgain": "Setelah ada perubahan, semua orang diminta menyetujuinya lagi saat berikutnya membuka app."
+  },
+  "failures": {
+    "title": "Kesalahan",
+    "description": "Apa yang belakangan ini gagal di server dan di aplikasi orang yang memakainya. Tidak disebutkan siapa mereka atau apa yang mereka tulis. Salin laporan untuk membuka issue dengannya.",
+    "refresh": "Muat ulang",
+    "copyAll": "Salin semua",
+    "none": "Belakangan ini tidak ada yang gagal.",
+    "last": "terakhir {{when}}"
   }
 }

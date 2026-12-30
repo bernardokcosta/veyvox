@@ -506,5 +506,13 @@
     "privacyPolicy": "Personvernerklæring",
     "placeholder": "Skriv eller lim inn teksten her",
     "askedAgain": "Etter en endring blir alle bedt om å godta dem på nytt neste gang de åpner appen."
+  },
+  "failures": {
+    "title": "Feil",
+    "description": "Hva som har gått galt i det siste på serveren og i appene til dem som bruker den. Det sier ikke hvem de er eller hva de skrev. Kopier en rapport for å opprette en sak med den.",
+    "refresh": "Oppdater",
+    "copyAll": "Kopier alt",
+    "none": "Ingenting har gått galt i det siste.",
+    "last": "sist {{when}}"
   }
 }

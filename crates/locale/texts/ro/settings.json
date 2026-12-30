@@ -185,7 +185,8 @@
       "terms": "Termeni și confidențialitate"
     },
     "logOut": "Deconectează-te",
-    "backToMenu": "Înapoi la meniul de setări"
+    "backToMenu": "Înapoi la meniul de setări",
+    "more": "Mai multe"
   },
   "appearance": {
     "title": "Aspect"
@@ -344,6 +345,16 @@
         "manualNameLabel": "Numele pentru {{name}}",
         "save": "Salvează"
       }
+    },
+    "direct": {
+      "sectionTitle": "Conexiuni directe",
+      "label": "Permite conexiuni directe în jocuri (peer-to-peer)",
+      "description": "Unele jocuri îți pot conecta dispozitivul direct la ceilalți jucători, ceea ce le face mai rapide. Ceilalți jucători îți pot vedea atunci adresa IP. Când este dezactivat, nimeni nu este conectat vreodată direct la tine, iar jocurile trec prin server. Se aplică de la următoarea cameră de joc pe care o deschizi."
+    },
+    "reports": {
+      "sectionTitle": "Rapoarte de erori",
+      "label": "Trimite rapoarte de erori acestui server",
+      "description": "Când ceva eșuează, aplicația îi spune celui care administrează acest server ce a eșuat, în ce loc din cod și pe ce versiune și sistem, ca să poată fi reparat. Niciodată mesajele, numele sau fișierele tale."
     }
   },
   "instance": {
@@ -354,7 +365,8 @@
       "storage": "Stocare",
       "users": "Utilizatori",
       "updates": "Actualizări",
-      "terms": "Termeni"
+      "terms": "Termeni",
+      "failures": "Erori"
     }
   },
   "keybinds": {

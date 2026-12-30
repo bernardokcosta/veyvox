@@ -185,7 +185,8 @@
       "terms": "Voorwaarden en privacy"
     },
     "logOut": "Uitloggen",
-    "backToMenu": "Terug naar instellingenmenu"
+    "backToMenu": "Terug naar instellingenmenu",
+    "more": "Meer"
   },
   "appearance": {
     "title": "Uiterlijk"
@@ -343,6 +344,16 @@
         "manualNameLabel": "Naam van {{name}}",
         "save": "Opslaan"
       }
+    },
+    "direct": {
+      "sectionTitle": "Directe verbindingen",
+      "label": "Directe verbindingen in games toestaan (peer-to-peer)",
+      "description": "Sommige games kunnen je apparaat rechtstreeks met de andere spelers verbinden, waardoor ze sneller zijn. De andere spelers kunnen dan je IP-adres zien. Als dit uit staat, wordt er nooit iemand rechtstreeks met je verbonden en lopen games via de server. Het geldt vanaf de volgende spelkamer die je opent."
+    },
+    "reports": {
+      "sectionTitle": "Foutrapporten",
+      "label": "Foutrapporten naar deze server sturen",
+      "description": "Als er iets misgaat, vertelt de app aan wie deze server beheert wat er misging, waar in de code en op welke versie en welk systeem, zodat het opgelost kan worden. Nooit je berichten, je naam of je bestanden."
     }
   },
   "instance": {
@@ -353,7 +364,8 @@
       "storage": "Opslag",
       "users": "Gebruikers",
       "updates": "Updates",
-      "terms": "Voorwaarden"
+      "terms": "Voorwaarden",
+      "failures": "Fouten"
     }
   },
   "keybinds": {

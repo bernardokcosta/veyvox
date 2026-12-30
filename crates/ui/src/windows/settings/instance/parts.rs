@@ -1,13 +1,18 @@
 //! What the pages about the server are made of.
 
+use std::time::Duration;
+
 use dioxus::prelude::*;
-use veyvox_client::api::Failure;
+use veyvox_client::{api::Failure, time::sleep};
 use veyvox_locale::Piece;
 
-use crate::texts::use_texts;
+use crate::{host::use_host, texts::use_texts};
+
+/// How long a button says that something was copied.
+const COPIED_FOR: Duration = Duration::from_secs(2);
 
 /// The box around settings that belong together.
-pub(super) const BOX: &str = "rounded-lg bg-tint/[0.02] p-3.5";
+pub(super) const BOX: &str = "rounded-xl bg-tint/[0.02] p-3.5";
 
 /// A button that is not the main thing.
 pub(super) const QUIET: &str = "px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors disabled:opacity-50 touch:min-h-10";
@@ -93,6 +98,44 @@ pub(super) fn Words(
                     },
                 }
             }
+        }
+    }
+}
+
+/// Copies something, and says so for a moment.
+#[component]
+pub(super) fn CopyButton(
+    #[props(into)] text: String,
+    /// What it copies, if that is not beside it.
+    #[props(default)]
+    label: Option<String>,
+) -> Element {
+    let texts = use_texts();
+    let host = use_host();
+    let mut copies = use_signal(|| 0_u32);
+    let mut is_copied = use_signal(|| false);
+    let name = if is_copied() {
+        texts.get("common:actions.copied")
+    } else {
+        label.unwrap_or_else(|| texts.get("common:actions.copy"))
+    };
+    rsx! {
+        button {
+            r#type: "button",
+            class: "shrink-0 px-3 py-2 text-xs font-medium rounded-lg text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] transition-colors touch:min-h-10",
+            onclick: move |_| {
+                host.copy(text.clone());
+                let copy = copies() + 1;
+                copies.set(copy);
+                is_copied.set(true);
+                spawn(async move {
+                    sleep(COPIED_FOR).await;
+                    if copies() == copy {
+                        is_copied.set(false);
+                    }
+                });
+            },
+            {name}
         }
     }
 }
