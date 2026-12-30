@@ -69,6 +69,52 @@ pub enum FilmPart {
     End,
 }
 
+/// A file that Android reads, which names a place each time.
+#[cfg(any(target_os = "android", test))]
+pub(crate) struct Shelf {
+    source: Box<dyn FileSource>,
+    /// Where the next byte is.
+    next: u64,
+}
+
+#[cfg(any(target_os = "android", test))]
+impl Shelf {
+    pub(crate) fn new(source: Box<dyn FileSource>) -> Self {
+        Self { source, next: 0 }
+    }
+
+    pub(crate) fn length(&self) -> Option<u64> {
+        self.source.length()
+    }
+
+    /// Reads from this place until `to` is full or the file ends, and says how much it was.
+    ///
+    /// # Errors
+    ///
+    /// If it cannot be read, or nobody knows how to get there.
+    pub(crate) fn read_at(&mut self, place: u64, to: &mut [u8]) -> io::Result<usize> {
+        if place != self.next {
+            let length = self.source.length().ok_or(io::ErrorKind::NotSeekable)?;
+            if place >= length {
+                return Ok(0);
+            }
+            self.source.seek(place);
+            self.next = place;
+        }
+        let mut read = 0;
+        while read < to.len() {
+            match self.source.read(&mut to[read..])? {
+                0 => break,
+                count => {
+                    read += count;
+                    self.next += count as u64;
+                }
+            }
+        }
+        Ok(read)
+    }
+}
+
 /// Makes numbers between -1 and 1 of what a decoder of Android gives, which says how it
 /// writes them with one of `AudioFormat.ENCODING_PCM_…`.
 #[cfg(any(target_os = "android", test))]
@@ -126,6 +172,63 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
+
+    /// Gives three bytes at a time.
+    struct Slow {
+        bytes: Vec<u8>,
+        place: usize,
+        is_long: bool,
+    }
+
+    impl FileSource for Slow {
+        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+            let left = &self.bytes[self.place..];
+            let count = left.len().min(buffer.len()).min(3);
+            buffer[..count].copy_from_slice(&left[..count]);
+            self.place += count;
+            Ok(count)
+        }
+
+        fn length(&self) -> Option<u64> {
+            (!self.is_long).then_some(self.bytes.len() as u64)
+        }
+
+        fn seek(&mut self, place: u64) {
+            self.place = usize::try_from(place).unwrap();
+        }
+    }
+
+    fn shelf(is_long: bool) -> Shelf {
+        Shelf::new(Box::new(Slow {
+            bytes: (0..10).collect(),
+            place: 0,
+            is_long,
+        }))
+    }
+
+    /// Android asks for whole blocks, and what is in a film is often in the last one. An error
+    /// there would be one of the whole film.
+    #[test]
+    fn a_piece_that_goes_beyond_the_end_is_as_long_as_what_is_there() {
+        let mut shelf = shelf(false);
+        let mut to = [0; 8];
+        assert_eq!(shelf.read_at(6, &mut to).unwrap(), 4);
+        assert_eq!(to[..4], [6, 7, 8, 9]);
+        assert_eq!(shelf.read_at(10, &mut to).unwrap(), 0);
+        assert_eq!(shelf.read_at(50, &mut to).unwrap(), 0);
+        assert_eq!(shelf.read_at(1, &mut to).unwrap(), 8);
+        assert_eq!(to, [1, 2, 3, 4, 5, 6, 7, 8]);
+    }
+
+    #[test]
+    fn what_has_no_known_end_is_only_read_in_turn() {
+        let mut shelf = shelf(true);
+        assert_eq!(shelf.length(), None);
+        let mut to = [0; 4];
+        assert_eq!(shelf.read_at(0, &mut to).unwrap(), 4);
+        assert_eq!(shelf.read_at(4, &mut to).unwrap(), 4);
+        assert!(shelf.read_at(0, &mut to).is_err());
+    }
 
     #[rstest]
     #[case::usual(None, &[0, 0x80, 0, 0x40], &[-1.0, 0.5])]

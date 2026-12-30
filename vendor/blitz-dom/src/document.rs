@@ -334,6 +334,9 @@ pub struct BaseDocument {
     pub(crate) pointer_captures: SmallVec<[(BlitzPointerId, NodeId); 2]>,
     /// The node which is currently focussed (if any)
     pub(crate) focus_node_id: Option<NodeId>,
+    /// What macOS says the next key does in a text field. That key does it, unless the page
+    /// has another use for it.
+    pub(crate) key_commands: Vec<blitz_traits::SmolStr>,
     /// The node which is currently active (if any)
     pub(crate) active_node_id: Option<NodeId>,
     /// The node which recieved a mousedown event (if any)
@@ -585,6 +588,7 @@ impl BaseDocument {
             hover_node_is_text: false,
             last_client_pointer_position: None,
             focus_node_id: None,
+            key_commands: Vec::new(),
             active_node_id: None,
             mousedown_node_id: None,
             has_active_animations: false,

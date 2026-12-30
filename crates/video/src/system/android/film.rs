@@ -23,7 +23,8 @@ use parking_lot::Mutex;
 use super::{codecs::ANY, decoder::read};
 use crate::{
     FileSource, FilmFacts, FilmPart, FilmPicture, Picture as _, Size, Unplayable, Written,
-    film::samples, upright::Turn,
+    film::{Shelf, samples},
+    upright::Turn,
 };
 
 /// How long to wait for a codec that has no room.
@@ -322,15 +323,12 @@ struct Reader {
     extractor: NonNull<AMediaExtractor>,
     /// Both are used by the extractor until it is gone.
     bytes: NonNull<AMediaDataSource>,
-    shelf: NonNull<Shelf>,
+    shelf: NonNull<Mutex<Shelf>>,
 }
 
 // SAFETY: neither belongs to a thread, and one at a time uses them.
 #[expect(unsafe_code, reason = "raw pointers are never `Send` by themselves")]
 unsafe impl Send for Reader {}
-
-/// The bytes, and where the next one is.
-struct Shelf(Mutex<(Box<dyn FileSource>, u64)>);
 
 #[expect(unsafe_code, reason = "the extractor of Android is C")]
 impl Reader {
@@ -344,7 +342,7 @@ impl Reader {
                 AMediaExtractor_delete(extractor.as_ptr());
                 return Err(missing());
             };
-            let shelf = Box::leak(Box::new(Shelf(Mutex::new((source, 0)))));
+            let shelf = Box::leak(Box::new(Mutex::new(Shelf::new(source))));
             let shelf = NonNull::from(shelf);
             let reader = Self {
                 extractor,
@@ -435,7 +433,8 @@ impl Drop for Reader {
     }
 }
 
-/// Reads from a place, on a thread of the system. Less than nothing at the end, too.
+/// Reads from a place, on a thread of the system. Nothing at the end: `NdkMediaDataSource.h` wants
+/// -1 there, but to who asks that is an error, even for a piece of which most has been read.
 #[expect(unsafe_code, reason = "C calls it")]
 unsafe extern "C" fn read_at(
     shelf: *mut c_void,
@@ -443,48 +442,25 @@ unsafe extern "C" fn read_at(
     to: *mut c_void,
     length: usize,
 ) -> isize {
-    // SAFETY: it is what `Reader::open` gave, and lives longer than who calls this.
-    let shelf = unsafe { &*shelf.cast::<Shelf>() };
     if length == 0 {
         return 0;
     }
+    // SAFETY: it is what `Reader::open` gave, and lives longer than who calls this.
+    let shelf = unsafe { &*shelf.cast::<Mutex<Shelf>>() };
     // SAFETY: there is this much room.
     let to = unsafe { slice::from_raw_parts_mut(to.cast::<u8>(), length) };
     let Ok(place) = u64::try_from(place) else {
         return -1;
     };
-    let mut held = shelf.0.lock();
-    let (source, next) = &mut *held;
-    if place != *next {
-        if source.length().is_none_or(|length| place >= length) {
-            return -1;
-        }
-        source.seek(place);
-        *next = place;
-    }
-
-    // It takes less than it asked for as the end.
-    let mut read = 0;
-    while read < length {
-        match source.read(&mut to[read..]) {
-            Ok(0) => break,
-            Ok(count) => read += count,
-            Err(_) => return -1,
-        }
-    }
-    *next += read as u64;
-    drop(held);
-    if read == 0 {
-        return -1;
-    }
-    read.cast_signed()
+    let read = shelf.lock().read_at(place, to);
+    read.map_or(-1, usize::cast_signed)
 }
 
 /// How long the file is, or less than nothing if nobody knows.
 #[expect(unsafe_code, reason = "C calls it")]
 unsafe extern "C" fn size(shelf: *mut c_void) -> isize {
     // SAFETY: see `read_at`.
-    let shelf = unsafe { &*shelf.cast::<Shelf>() };
-    let length = shelf.0.lock().0.length();
+    let shelf = unsafe { &*shelf.cast::<Mutex<Shelf>>() };
+    let length = shelf.lock().length();
     length.map_or(-1, |length| isize::try_from(length).unwrap_or(isize::MAX))
 }

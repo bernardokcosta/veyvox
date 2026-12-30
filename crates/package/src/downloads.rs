@@ -9,10 +9,11 @@ use std::{
 };
 
 use anyhow::{Context as _, Result, bail};
+use bzip2::read::MultiBzDecoder;
 use sha2::{Digest as _, Sha256};
 use veyvox_update::{Arch, Digest, System};
 
-use crate::run::run;
+use crate::run::{feed, run};
 
 /// How much of a file is read at once.
 const PART: usize = 1024 * 1024;
@@ -215,6 +216,7 @@ impl Download {
         if !file.exists() {
             fs::create_dir_all(folder)?;
             let partial = file.with_extension("partial");
+            eprintln!("Downloading {}", self.name());
             // Every system that builds packages has curl.
             let mut curl = Command::new("curl");
             curl.args(["--fail", "--silent", "--show-error", "--location"])
@@ -266,11 +268,17 @@ impl Download {
             fs::remove_dir_all(&partial)?;
         }
         fs::create_dir_all(&partial)?;
+        eprintln!("Unpacking {}", self.name());
         // The tar of Linux knows no zip, and that of the others does.
         let is_zip = archive.extension().is_some_and(|it| it == "zip");
         if is_zip && cfg!(target_os = "linux") {
             let mut unzip = Command::new("unzip");
             run(unzip.arg("-q").arg(&archive).arg("-d").arg(&partial))?;
+        } else if archive.extension().is_some_and(|it| it == "bz2") {
+            // The tar of Windows Server 2022 would wait for ever for another program.
+            let mut tar = Command::new(tar());
+            tar.args(["-xf", "-", "-C"]).arg(&partial).args(parts);
+            feed(&mut tar, MultiBzDecoder::new(File::open(&archive)?))?;
         } else {
             let mut tar = Command::new(tar());
             let is_zstd = archive.extension().is_some_and(|it| it == "zst");

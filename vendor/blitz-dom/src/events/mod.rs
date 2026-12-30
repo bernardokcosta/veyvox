@@ -10,7 +10,7 @@ use blitz_traits::events::{BlitzDragOperation, DomEvent, DomEventData, PointerCo
 pub use driver::{EventDriver, EventHandler, NoopEventHandler};
 pub use ime::FocussedText;
 pub(crate) use ime::handle_ime_event;
-use keyboard::{KeyboardOrTextInputEvent, handle_key_or_input_event};
+use keyboard::handle_key_press;
 pub(crate) use pointer::{DragMode, press_text};
 use pointer::{
     handle_click, handle_pointerdown, handle_pointermove, handle_pointerup, record_pointerdown,
@@ -146,6 +146,7 @@ pub(crate) fn handle_dom_event(
             DomEventData::Wheel(data) => {
                 doc.wheel_gesture.track(data);
             }
+            DomEventData::KeyDown(_) => doc.key_commands.clear(),
             // The pointer has pressed or lifted whether or not the page wanted the default
             // action.
             DomEventData::PointerDown(data) => {
@@ -278,11 +279,7 @@ pub(crate) fn handle_dom_event(
             handle_click(doc, target_node_id, event);
         }
         DomEventData::KeyDown(event) => {
-            handle_key_or_input_event(
-                doc,
-                target_node_id,
-                KeyboardOrTextInputEvent::KeyPress(event.clone()),
-            );
+            handle_key_press(doc, target_node_id, event.clone());
         }
         DomEventData::KeyPress(_) => {
             // Do nothing (no default action)
@@ -291,11 +288,8 @@ pub(crate) fn handle_dom_event(
             // Do nothing (no default action)
         }
         DomEventData::AppleStandardKeybinding(event) => {
-            handle_key_or_input_event(
-                doc,
-                target_node_id,
-                KeyboardOrTextInputEvent::AppleStandardKeyBinding(event.clone()),
-            );
+            // It comes before its key.
+            doc.key_commands.push(event.clone());
         }
         DomEventData::Ime(event) => {
             handle_ime_event(doc, event.clone());

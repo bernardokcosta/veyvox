@@ -641,8 +641,6 @@ impl TextInputData {
                 return Some(GeneratedTextInputEvent::Input);
             }
 
-            // On macOS this is handled by the apple standard keybindings
-            #[cfg(not(target_os = "macos"))]
             Key::Named(NamedKey::Backspace) => {
                 if action_mod {
                     driver.backdelete_word()
