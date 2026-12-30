@@ -63,7 +63,7 @@ html5gum = "0.9"
 httpdate = "1"
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "tiff", "webp"] }
 image-webp = "0.2.5"
-jiff = "0.2"
+jiff = "1.1"
 jni = "0.22.5"
 keyboard-types = { version = "0.8", default-features = false }
 keyring-core = "1.1"
