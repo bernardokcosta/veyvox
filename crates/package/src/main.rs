@@ -17,7 +17,7 @@ mod windows;
 use std::{
     collections::HashMap,
     env,
-    fs::OpenOptions,
+    fs::{self, OpenOptions},
     io::Write as _,
     path::{Path, PathBuf},
 };
@@ -60,6 +60,8 @@ Tools for the build. They print the folder:
   webrtc      --system windows|linux|macos, --arch, --cache
   cef         what veyvox-embed is compiled with, for CEF_PATH. --system, --arch, --cache
   llvm        a clang for the engine on Linux. --arch, --cache
+
+  licences    the crates in --of page|server and their licences, into the file --out
 
   key         a new pair of keys. Writes the private one into the new file --out, and prints
               the public one";
@@ -133,6 +135,13 @@ fn main() -> Result<()> {
             options.end()?;
             lists::sign(&folder, &signer()?)?;
             folder
+        }
+        "licences" => {
+            let programs = options.programs()?;
+            let file = options.folder("out")?;
+            options.end()?;
+            fs::write(&file, crates::licences(programs)?)?;
+            file
         }
         "key" => {
             let file = options.folder("out")?;
@@ -209,6 +218,14 @@ impl Options {
         value
             .map(PathBuf::from)
             .with_context(|| format!("--{name} is missing"))
+    }
+
+    fn programs(&mut self) -> Result<&'static [&'static str]> {
+        match self.take("of").as_deref() {
+            Some("page") => Ok(crates::PAGE),
+            Some("server") => Ok(crates::SERVER),
+            _ => bail!("--of is page or server"),
+        }
     }
 
     /// That of this computer unless it is said.

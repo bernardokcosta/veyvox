@@ -84,7 +84,7 @@ pub(crate) fn put_licences(webrtc: &Path, folder: &Path) -> Result<()> {
         put(&repository.join(from), &folder.join(to), Access::Read)?;
     }
     let crates = folder.join("LICENSE.crates.txt");
-    write(&crates, crates::licences()?, Access::Read)?;
+    write(&crates, crates::licences(crates::APPS)?, Access::Read)?;
     put(webrtc, &folder.join("LICENSE.webrtc.md"), Access::Read)
 }
 

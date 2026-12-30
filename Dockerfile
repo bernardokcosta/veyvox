@@ -36,7 +36,7 @@ RUN rustup target add wasm32-unknown-unknown
 WORKDIR /src
 
 COPY --from=manifests /src/ ./
-RUN cargo build --locked -p veyvox-page && \
+RUN cargo build --locked -p veyvox-page -p veyvox-package && \
     cargo build --profile page --locked -p veyvox-web --target wasm32-unknown-unknown && \
     cargo build --profile game-engine --locked -p veyvox-worklet --target wasm32-unknown-unknown && \
     rm -r crates
@@ -44,7 +44,9 @@ RUN cargo build --locked -p veyvox-page && \
 COPY crates/ crates/
 # Cargo goes by the time of a file, and these may be older than the empty ones were.
 RUN find crates -name '*.rs' -exec touch {} + && \
-    cargo run --locked -p veyvox-page -- /out
+    cargo run --locked -p veyvox-page -- /out && \
+    cargo run --locked -p veyvox-package -- licences --of page --out /out/licences.txt && \
+    cargo run --locked -p veyvox-package -- licences --of server --out /licences.txt
 
 # ── Server ──────────────────────────────────────────────────
 FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS server
@@ -83,6 +85,8 @@ COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod 755 /usr/local/bin/docker-entrypoint.sh && mkdir -p data/uploads
 COPY LICENSE NOTICE ./
 COPY --from=page /out/ web/
+# What the authors of the crates in the server ask to pass on. Those of the page are with it.
+COPY --from=page /licences.txt LICENSE.crates.txt
 # The server looks for its helper programs, and for the engine that runs the JavaScript of
 # games, beside itself.
 COPY --from=server /out/ ./

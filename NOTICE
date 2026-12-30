@@ -80,7 +80,8 @@ Rust crates
 
 The server, the page and the apps are made with crates from https://crates.io, which
 Cargo.lock lists. Every package of the apps has the licenses of the crates in them, with their
-texts, in the file LICENSE.crates.txt, on Android in assets/licences.
+texts, in the file LICENSE.crates.txt, on Android in assets/licences. So has the image of the
+server, and the page has those of its own at /licences.txt.
 
 nnnoiseless, a port of RNNoise (noise suppression, crates/voice)
   License:  BSD-3-Clause

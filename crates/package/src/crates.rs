@@ -1,4 +1,4 @@
-//! The licences of the crates that the clients are made of.
+//! The licences of the crates that something is made of.
 
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
@@ -15,28 +15,32 @@ use serde_json::Value;
 use crate::{run::output, staging};
 
 /// What people install begins with these.
-const PROGRAMS: [&str; 4] = [
+pub(crate) const APPS: &[&str] = &[
     "veyvox-desktop",
     "veyvox-call-host",
     "veyvox-embed",
     "veyvox-android",
 ];
+/// What a browser loads.
+pub(crate) const PAGE: &[&str] = &["veyvox-web", "veyvox-worklet"];
+/// What runs on a server.
+pub(crate) const SERVER: &[&str] = &["veyvox", "veyvox-media", "veyvox-play", "veyvox-game-js"];
 /// How the names of files with a licence begin.
 const NAMES: [&str; 4] = ["LICEN", "UNLICEN", "COPYING", "NOTICE"];
 
-/// All of them as one text: which crates there are, and what their authors ask to pass on.
+/// All those of some programs as one text: which crates there are, and what their authors ask to pass on.
 /// It is for all systems together, so a package also names some that are not in it.
 ///
 /// # Errors
 ///
 /// If cargo fails or a file cannot be read.
-pub(crate) fn licences() -> Result<String> {
+pub(crate) fn licences(programs: &[&str]) -> Result<String> {
     let mut cargo = Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     cargo
         .args(["metadata", "--format-version", "1", "--locked"])
         .current_dir(staging::repository());
     let about: Value = serde_json::from_str(&output(&mut cargo)?)?;
-    let crates = used(&about).context("cargo describes the crates in another way")?;
+    let crates = used(&about, programs).context("cargo describes the crates in another way")?;
 
     let mut list = String::from(
         "Veyvox is made with these crates. The source of each one is at\n\
@@ -67,7 +71,7 @@ struct Used<'a> {
 
 /// What is in the programs, without what only tests and builds need. Nothing if this is not
 /// what cargo says otherwise.
-fn used(about: &Value) -> Option<Vec<(&str, Used<'_>)>> {
+fn used<'a>(about: &'a Value, programs: &[&str]) -> Option<Vec<(&'a str, Used<'a>)>> {
     let by_id = |list: &'_ Value| -> Option<HashMap<String, Value>> {
         let entries = list.as_array()?.iter();
         entries
@@ -79,7 +83,7 @@ fn used(about: &Value) -> Option<Vec<(&str, Used<'_>)>> {
 
     let mut open: Vec<_> = packages
         .iter()
-        .filter(|it| it["name"].as_str().is_some_and(|it| PROGRAMS.contains(&it)))
+        .filter(|it| it["name"].as_str().is_some_and(|it| programs.contains(&it)))
         .filter_map(|it| it["id"].as_str().map(str::to_owned))
         .collect();
     let mut found = BTreeSet::new();
@@ -134,11 +138,22 @@ mod tests {
 
     use super::*;
 
-    static ALL: LazyLock<String> = LazyLock::new(|| licences().unwrap());
+    static ALL: LazyLock<String> = LazyLock::new(|| {
+        let programs = [APPS, PAGE, SERVER].concat();
+        licences(&programs).unwrap()
+    });
 
     #[test]
     fn every_system_finds_the_crates_and_texts_of_its_programs() {
-        for name in ["dioxus-native", "stylo", "windows-core", "objc2", "jni"] {
+        for name in [
+            "dioxus-native",
+            "stylo",
+            "windows-core",
+            "objc2",
+            "jni",
+            "dioxus-web",
+            "axum",
+        ] {
             assert!(ALL.contains(&format!("\n{name} ")), "{name} is missing");
         }
         assert!(ALL.contains("Permission is hereby granted, free of charge"));
