@@ -122,6 +122,11 @@ touch_it 'Instance URL'
 adb shell input text "$address"
 touch_it 'Connect'
 
+see 'Before you go on' >/dev/null
+adb exec-out screencap -p >"$evidence/veyvox-android-terms.png"
+touch_it 'I am at least 18 years old'
+touch_it 'I have read and accept the Terms of Use'
+touch_it 'Continue' Button
 see 'Welcome back!' >/dev/null
 touch_it 'Username'
 adb shell input text alice

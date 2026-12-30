@@ -26,6 +26,7 @@
   "Streaming",
   "Updates",
   "Version {{version}}",
+  "Version {{version}}, {{date}}",
   "{{value}} KB/s",
   "{{value}} MB/s",
   "{{value}} kbps",

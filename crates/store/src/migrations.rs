@@ -6,10 +6,13 @@ use crate::{Result, StoreError};
 
 /// Every step since the first schema and the version it leads to. A released step is
 /// never changed, only followed by another one.
-const STEPS: &[(u32, &str)] = &[(1, include_str!("schema/0001_initial.sql"))];
+const STEPS: &[(u32, &str)] = &[
+    (1, include_str!("schema/0001_initial.sql")),
+    (2, include_str!("schema/0002_terms.sql")),
+];
 
 /// The version the last step leads to.
-const NEWEST: u32 = 1;
+const NEWEST: u32 = 2;
 
 const VERSION: &str = "user_version";
 

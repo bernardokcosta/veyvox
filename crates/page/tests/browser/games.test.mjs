@@ -36,9 +36,10 @@ before(async () => {
   files = { 'manifest.json': manifest, 'bundle.tar.gz': bundle };
 
   stand = await openStand();
-  const { token } = await ask(stand.origin, '/auth/register', { method: 'POST', body: { username: 'alice', password: 'a password for a test' } });
+  const { token } = await ask(stand.origin, '/auth/register', { method: 'POST', body: { username: 'alice', password: 'a password for a test', acceptedTerms: { veyvox: 1 } } });
   await ask(stand.origin, '/admin/games', { method: 'POST', body: { manifestUrl: `${address}/manifest.json` }, token });
   alice = await openPerson('alice', stand.directory, `${stand.line.origin}/login`);
+  await alice.agree();
   await alice.sees('Welcome');
 });
 after(async () => {

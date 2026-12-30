@@ -537,5 +537,13 @@
       "updates": "Updates",
       "users": "Users"
     }
+  },
+  "terms": {
+    "title": "Terms of this server",
+    "description": "Your own terms of use and privacy policy, in addition to those of Veyvox. Everybody has to accept them to use this server. Leave a field empty if you have none.",
+    "termsOfUse": "Terms of use",
+    "privacyPolicy": "Privacy policy",
+    "placeholder": "Write or paste the text here",
+    "askedAgain": "After a change, everybody is asked to accept them again the next time they open the app."
   }
 }

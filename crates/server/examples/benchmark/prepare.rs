@@ -6,7 +6,7 @@ use anyhow::{Context as _, Result, ensure};
 use serde_json::{Value, json};
 use veyvox_domain::ids::{ConversationId, MessageId, SpaceId, UserId};
 use veyvox_protocol::{
-    RegisterRequest, Space,
+    RegisterRequest, Space, Terms, VEYVOX_TERMS,
     channels::CreateChannel,
     spaces::{CreateSpace, JoinSpace},
 };
@@ -46,6 +46,10 @@ pub async fn run(directory: &Path, secret: String, amount: &Amount) -> Result<Va
             display_name: None,
             avatar_color: None,
             invite_token: None,
+            accepted_terms: Terms {
+                veyvox: VEYVOX_TERMS,
+                server: 0,
+            },
         };
         let answer = app.sign_up(request).await?;
         people.push((answer.user.id, answer.token));

@@ -1,8 +1,11 @@
 //! What somebody chose on this device.
 
+use std::collections::BTreeMap;
+
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use veyvox_locale::Language;
+use veyvox_protocol::Terms;
 
 use crate::{host::Host, keys::Keybind};
 
@@ -33,6 +36,8 @@ pub struct Settings {
     pub every_message_sounds: bool,
     /// The keys that somebody chose for calls.
     pub keybinds: Vec<Keybind>,
+    /// What was agreed to on this device, by the address of the server.
+    pub accepted_terms: BTreeMap<String, Terms>,
 }
 
 /// How large everything is, in percent.

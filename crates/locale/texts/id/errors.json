@@ -284,5 +284,8 @@
   "juno_invalid_move": "Langkah itu tidak diizinkan.",
   "juno_not_your_turn": "Tunggu giliranmu.",
   "juno_update_required": "Muat ulang atau perbarui klien untuk memainkan ronde Juno perluasan ini.",
-  "game_channel_unavailable": "Koneksi untuk game sedang tidak tersedia. Coba lagi sebentar lagi."
+  "game_channel_unavailable": "Koneksi untuk game sedang tidak tersedia. Coba lagi sebentar lagi.",
+  "terms_not_accepted": "Anda harus menyetujui ketentuan terlebih dahulu. Jika ketentuan tidak terlihat, perbarui app.",
+  "terms_changed": "Ketentuan server ini baru saja berubah. Baca dan setujui lagi.",
+  "terms_too_long": "Ketentuan paling banyak {{max}} karakter."
 }

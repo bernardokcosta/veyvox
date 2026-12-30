@@ -27,4 +27,8 @@ pub struct InstanceInfo {
     pub space_creation_open: bool,
     /// The largest sticker.
     pub max_sticker_size_mb: i64,
+    /// The revision of the terms that it has besides those of Veyvox, or 0 if it has none.
+    /// Servers from before there were any do not say it.
+    #[serde(default)]
+    pub terms_revision: u32,
 }

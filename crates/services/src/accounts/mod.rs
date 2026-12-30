@@ -11,6 +11,7 @@ pub mod security;
 pub mod settings;
 mod sign_in;
 mod sign_up;
+pub(crate) mod terms;
 pub mod tokens;
 
 pub(crate) use passwords::Passwords;

@@ -181,7 +181,8 @@
       "developer": "Pengembang",
       "stickers": "Stiker",
       "android": "Android",
-      "notifications": "Notifikasi"
+      "notifications": "Notifikasi",
+      "terms": "Ketentuan dan privasi"
     },
     "logOut": "Keluar",
     "backToMenu": "Kembali ke menu pengaturan"
@@ -351,7 +352,8 @@
       "streaming": "Streaming",
       "storage": "Penyimpanan",
       "users": "Pengguna",
-      "updates": "Pembaruan"
+      "updates": "Pembaruan",
+      "terms": "Ketentuan"
     }
   },
   "keybinds": {

@@ -21,6 +21,7 @@ let invitation;
 
 async function register(name, { picture } = {}) {
   const person = await openPerson(name, stand.directory, `${stand.line.origin}/register`);
+  await person.agree();
   await person.sees('Create an account');
   const fields = await person.evaluate("[...document.querySelectorAll('input')].map((input, index) => (input.id = `field-${index}`))");
   for (const [index, words] of [name, PASSWORD, PASSWORD].entries()) {

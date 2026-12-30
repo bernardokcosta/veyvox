@@ -528,5 +528,13 @@
       "undecided": "Hra o to žádá. Zůstane to vypnuté, dokud to nezapnete.",
       "aria": "Propojit přímo hráče {{name}}"
     }
+  },
+  "terms": {
+    "title": "Podmínky tohoto serveru",
+    "description": "Tvé vlastní podmínky používání a zásady ochrany osobních údajů, navíc k těm od Veyvox. Aby mohl kdokoli tento server používat, musí je přijmout. Pokud žádné nemáš, nech pole prázdné.",
+    "termsOfUse": "Podmínky používání",
+    "privacyPolicy": "Zásady ochrany osobních údajů",
+    "placeholder": "Sem napiš nebo vlož text",
+    "askedAgain": "Po změně budou všichni při příštím otevření aplikace požádáni, aby je znovu přijali."
   }
 }

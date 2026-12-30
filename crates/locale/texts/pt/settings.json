@@ -181,7 +181,8 @@
       "developer": "Desenvolvedor",
       "stickers": "Figurinhas",
       "android": "Android",
-      "notifications": "Notificações"
+      "notifications": "Notificações",
+      "terms": "Termos e privacidade"
     },
     "logOut": "Sair",
     "backToMenu": "Voltar ao menu de configurações"
@@ -353,7 +354,8 @@
       "storage": "Armazenamento",
       "users": "Usuários",
       "games": "Jogos",
-      "updates": "Atualizações"
+      "updates": "Atualizações",
+      "terms": "Termos"
     }
   },
   "keybinds": {

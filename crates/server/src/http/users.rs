@@ -9,7 +9,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use veyvox_domain::ids::UserId;
 use veyvox_protocol::{
-    ChangeAccount, ChangePassword, DeleteAccount, SidebarDms, User,
+    ChangeAccount, ChangePassword, DeleteAccount, SidebarDms, Terms, User,
     spaces::{ChangeLayout, Layout},
 };
 use veyvox_services::accounts::mutuals::Mutuals;
@@ -22,6 +22,7 @@ pub(super) fn routes() -> Router<Server> {
         .route("/users/@me", get(own).patch(change).delete(delete))
         .route("/users/@me/verify-password", post(verify_password))
         .route("/users/@me/change-password", post(change_password))
+        .route("/users/@me/terms", put(accept_terms))
         .route("/users/@me/space-layout", put(arrange_spaces))
         .route("/users/@me/sidebar-dms", put(arrange_dms))
         .route("/users/{id}", get(view))
@@ -46,6 +47,15 @@ async fn delete(
     Body(request): Body<DeleteAccount>,
 ) -> Result<Done, Failed> {
     server.app.delete_own_account(caller.id(), request).await?;
+    Ok(Done)
+}
+
+async fn accept_terms(
+    State(server): State<Server>,
+    caller: Caller,
+    Body(accepted): Body<Terms>,
+) -> Result<Done, Failed> {
+    server.app.accept_terms(caller.id(), accepted).await?;
     Ok(Done)
 }
 

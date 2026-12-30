@@ -12,7 +12,7 @@ const people = [];
 
 before(async () => {
   stand = await openStand();
-  await ask(stand.origin, '/auth/register', { method: 'POST', body: ACCOUNT });
+  await ask(stand.origin, '/auth/register', { method: 'POST', body: { ...ACCOUNT, acceptedTerms: { veyvox: 1 } } });
 });
 after(async () => {
   await Promise.all(people.map((person) => person.close()));
@@ -22,6 +22,7 @@ after(async () => {
 async function signIn(name, options) {
   const person = await openPerson(name, stand.directory, `${stand.line.origin}/login`, options);
   people.push(person);
+  await person.agree();
   await person.sees('Welcome');
   for (const [type, words] of [['text', ACCOUNT.username], ['password', ACCOUNT.password]]) {
     await person.clickOn(`input[type=${type}]`);

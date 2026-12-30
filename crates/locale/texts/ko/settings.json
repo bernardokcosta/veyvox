@@ -181,7 +181,8 @@
       "developer": "개발자",
       "stickers": "스티커",
       "android": "Android",
-      "notifications": "알림"
+      "notifications": "알림",
+      "terms": "약관 및 개인정보"
     },
     "logOut": "로그아웃",
     "backToMenu": "설정 메뉴로 돌아가기"
@@ -350,7 +351,8 @@
       "streaming": "스트리밍",
       "storage": "스토리지",
       "users": "사용자",
-      "updates": "업데이트"
+      "updates": "업데이트",
+      "terms": "약관"
     }
   },
   "keybinds": {

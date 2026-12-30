@@ -498,5 +498,13 @@
       "undecided": "Bu oyun bunu istiyor. Siz açana kadar kapalı kalır.",
       "aria": "{{name}} oyuncularını doğrudan bağla"
     }
+  },
+  "terms": {
+    "title": "Bu sunucunun koşulları",
+    "description": "Veyvox'unkilere ek olarak kendi kullanım koşulların ve gizlilik politikan. Bu sunucuyu kullanmak için herkesin bunları kabul etmesi gerekir. Yoksa alanı boş bırak.",
+    "termsOfUse": "Kullanım koşulları",
+    "privacyPolicy": "Gizlilik politikası",
+    "placeholder": "Metni buraya yaz veya yapıştır",
+    "askedAgain": "Bir değişiklikten sonra herkesten, uygulamayı bir sonraki açışında bunları yeniden kabul etmesi istenir."
   }
 }

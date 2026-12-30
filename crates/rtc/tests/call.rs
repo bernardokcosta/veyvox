@@ -121,7 +121,9 @@ async fn call(rtc: &Rtc, codec: ScreenCodec) {
         format!("caller{index}{now}")
     });
     let sign_up = async |name: &str| {
-        let who = json!({ "username": name, "password": "correct horse battery" });
+        let who = json!({
+            "username": name, "password": "correct horse battery", "acceptedTerms": { "veyvox": 1 },
+        });
         ask(&origin, "/auth/register", None, who).await
     };
     let accounts = [sign_up(&names[0]).await, sign_up(&names[1]).await];

@@ -8,7 +8,7 @@ use crate::soundboard::Sound;
 use crate::{
     ActiveCall, Activity, Bookmark, BookmarkKind, Category, Channel, DmChannel, Embed, ErrorBody,
     Friend, FriendRequest, FullSpace, JoinRequest, Member, Message, NotificationSetting, Reaction,
-    ReadState, Space, SpaceFolder, SpaceLayout, Status, User, VoiceAction, VoiceEnd,
+    ReadState, Space, SpaceFolder, SpaceLayout, Status, TermsState, User, VoiceAction, VoiceEnd,
     VoiceRestriction, VoiceStatus,
     commands::EphemeralReply,
     media::{MediaEvent, MediaRequest},
@@ -590,6 +590,9 @@ pub struct Ready {
     pub supports_poke: bool,
     pub supports_games: bool,
     pub supports_send_keys: bool,
+    /// How far this account is with the terms. An older server does not say it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub terms: Option<TermsState>,
 }
 
 #[cfg(test)]

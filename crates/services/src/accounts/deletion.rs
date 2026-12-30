@@ -14,7 +14,7 @@ use crate::{App, Failure, Refusal, Result, hub::Audience};
 
 /// Rows that are only about the account. Everything with a foreign key to it that
 /// cascades is not here because the row of the account stays.
-const OWN_ROWS: [&str; 27] = [
+const OWN_ROWS: [&str; 28] = [
     "DELETE FROM game_player_stats WHERE user_id = ?1",
     "DELETE FROM game_round_participants WHERE user_id = ?1",
     "DELETE FROM game_icons WHERE user_id = ?1",
@@ -39,6 +39,7 @@ const OWN_ROWS: [&str; 27] = [
     "DELETE FROM interactions WHERE user_id = ?1 OR bot_id = ?1",
     "DELETE FROM bans WHERE user_id = ?1",
     "DELETE FROM join_requests WHERE user_id = ?1",
+    "DELETE FROM accepted_terms WHERE user_id = ?1",
     "DELETE FROM voice_restrictions WHERE user_id = ?1",
     "DELETE FROM channel_overrides WHERE target_type = 'member' AND target_id = ?1",
     "DELETE FROM category_overrides WHERE target_type = 'member' AND target_id = ?1",

@@ -257,6 +257,9 @@ error_codes! {
     StreamingResolutionsRequired, 400, "streaming_resolutions_required", "Allow at least one resolution.";
     SystemMessageImmutable, 403, "system_message_immutable", "System messages cannot be edited.";
     TargetNotDmMember, 404, "target_not_dm_member", "That person is not part of this conversation.";
+    TermsChanged, 409, "terms_changed", "The terms of this server have changed. Read and accept them again.";
+    TermsNotAccepted, 403, "terms_not_accepted", "You have to accept the terms first.";
+    TermsTooLong, 400, "terms_too_long", "Terms can be at most {{max}} characters long.";
     Unauthorized, 401, "unauthorized", "Please sign in again.";
     UploadConflict, 409, "upload_conflict", "This upload goes on somewhere else. Try again.";
     UploadLimitOutOfRange, 400, "upload_limit_out_of_range", "The upload limit must be a whole number of megabytes between {{min}} and {{max}}.";

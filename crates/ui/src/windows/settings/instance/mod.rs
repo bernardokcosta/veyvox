@@ -7,6 +7,7 @@ mod parts;
 mod registration;
 mod storage;
 mod streaming;
+mod terms;
 mod updates;
 mod users;
 
@@ -25,17 +26,19 @@ pub(crate) enum Section {
     Storage,
     Users,
     Games,
+    Terms,
     Updates,
 }
 
 impl Section {
-    pub(crate) const ALL: [Self; 7] = [
+    pub(crate) const ALL: [Self; 8] = [
         Self::General,
         Self::Registration,
         Self::Streaming,
         Self::Storage,
         Self::Users,
         Self::Games,
+        Self::Terms,
         Self::Updates,
     ];
 
@@ -47,6 +50,7 @@ impl Section {
             Self::Storage => "settings:instance.tabs.storage",
             Self::Users => "settings:instance.tabs.users",
             Self::Games => "settings:instance.tabs.games",
+            Self::Terms => "settings:instance.tabs.terms",
             Self::Updates => "settings:instance.tabs.updates",
         }
     }
@@ -138,6 +142,9 @@ pub(crate) fn Part(open: Section) -> Element {
         },
         Section::Games => rsx! {
             games::Games {}
+        },
+        Section::Terms => rsx! {
+            terms::TermsOfServer { decided }
         },
         Section::Updates => rsx! {
             updates::Updates {}

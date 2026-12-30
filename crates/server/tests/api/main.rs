@@ -47,6 +47,7 @@ mod spaces;
 mod stickers;
 mod storage;
 mod storage_admin;
+mod terms;
 mod updates;
 mod users;
 mod voice;

@@ -181,7 +181,8 @@
       "developer": "Разработчик",
       "stickers": "Стикеры",
       "android": "Android",
-      "notifications": "Уведомления"
+      "notifications": "Уведомления",
+      "terms": "Условия и конфиденциальность"
     },
     "logOut": "Выйти",
     "backToMenu": "Назад к меню настроек"
@@ -353,7 +354,8 @@
       "streaming": "Трансляции",
       "storage": "Хранилище",
       "users": "Пользователи",
-      "updates": "Обновления"
+      "updates": "Обновления",
+      "terms": "Условия"
     }
   },
   "keybinds": {

@@ -1,0 +1,89 @@
+{
+  "title": "Warunki i prywatność",
+  "version": "Wersja {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Warunki korzystania",
+    "privacyPolicy": "Polityka prywatności"
+  },
+  "gate": {
+    "title": "Zanim przejdziesz dalej",
+    "subtitle": "Przeczytaj i zaakceptuj te warunki, aby korzystać z Veyvox na {{server}}.",
+    "adult": "Mam ukończone 18 lat i jestem pełnoletni(a) zgodnie z prawem miejsca, w którym mieszkam.",
+    "acceptVeyvox": "Przeczytałem(-am) i akceptuję Warunki korzystania oraz Politykę prywatności Veyvox.",
+    "acceptServer": "Przeczytałem(-am) i akceptuję warunki serwera {{server}}.",
+    "saving": "Zapisywanie…",
+    "loading": "Wczytywanie warunków tego serwera…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. Czego dotyczą te warunki",
+      "text": "Veyvox to wolne i otwartoźródłowe oprogramowanie. Każdy może uruchomić je na własnym serwerze. Niniejsze warunki są umową między tobą a opiekunami projektu Veyvox (github.com/bernardokcosta/veyvox), nazywanymi tutaj „nami”. Obejmują korzystanie z publikowanych przez nas aplikacji i strony Veyvox.\nSerwer, z którym się łączysz, prowadzi ktoś inny, jego operator. Operatorzy mogą mieć własne warunki i politykę prywatności, które obowiązują oprócz niniejszych."
+    },
+    "adults": {
+      "title": "2. Tylko dla dorosłych",
+      "text": "Możesz korzystać z Veyvox tylko wtedy, gdy masz ukończone 18 lat i jesteś pełnoletni(a) zgodnie z prawem miejsca, w którym mieszkasz. Akceptując, oświadczasz, że tak jest. Nie pozwalaj osobom niepełnoletnim korzystać z twojego konta. Operatorzy muszą zamykać konta osób niepełnoletnich, gdy się o nich dowiedzą."
+    },
+    "rules": {
+      "title": "3. Do czego nie wolno używać Veyvox",
+      "text": "Veyvox powstał po to, by rozmawiać, grać i dobrze się bawić z innymi. Zgadzasz się nie używać go do niczego, co jest niezgodne z prawem lub szkodzi innym. W szczególności nie wolno go używać do:\n• seksualnego wykorzystywania lub krzywdzenia dzieci ani udostępniania, żądania lub przechowywania materiałów, które to pokazują;\n• grożenia komukolwiek, nękania, szantażowania lub uporczywego śledzenia;\n• propagowania lub organizowania przemocy, terroryzmu, samookaleczeń albo nienawiści wobec osób lub grup;\n• popełniania oszustw, kradzieży tożsamości ani handlu nielegalnymi narkotykami, bronią, ludźmi lub czymkolwiek innym zakazanym;\n• udostępniania intymnych zdjęć lub prywatnych danych innych osób bez ich zgody;\n• rozpowszechniania złośliwego oprogramowania, atakowania systemów lub włamywania się do nich bez pozwolenia;\n• naruszania praw autorskich lub innych praw osób trzecich."
+    },
+    "stance": {
+      "title": "4. Nie popieramy niczego takiego",
+      "text": "Nie popieramy, nie akceptujemy ani nie zachęcamy do nielegalnego lub szkodliwego korzystania. Jest to sprzeczne z celem, dla którego powstał Veyvox, a kto to robi, sam za to odpowiada.\nVeyvox nie ma centralnej usługi. Nie prowadzimy cudzych serwerów, nie widzimy, co się na nich mówi lub udostępnia, i nie możemy tam usuwać wiadomości ani zamykać kont. Nielegalne treści zgłaszaj operatorowi serwera i właściwym organom. Współpracujemy z organami w zakresie, w jakim wymaga tego prawo."
+    },
+    "responsibility": {
+      "title": "5. Kto za co odpowiada",
+      "text": "Odpowiadasz za swoje konto i za wszystko, co za jego pomocą piszesz, wysyłasz, transmitujesz lub robisz.\nOperator odpowiada za swój serwer: kto może dołączyć, co jest na nim przechowywane, moderację, bezpieczeństwo, kopie zapasowe, dane osobowe jego użytkowników i przestrzeganie obowiązującego prawa. Operator może usunąć treści, zablokować cię lub zamknąć twoje konto.\nNie jesteśmy operatorem tego serwera ani stroną tego, co się na nim dzieje."
+    },
+    "warranty": {
+      "title": "6. Brak gwarancji",
+      "text": "Veyvox jest bezpłatny i udostępniany „w stanie takim, w jakim jest”, bez jakiejkolwiek gwarancji, zgodnie z jego licencją. Nie obiecujemy, że działa bez błędów i przerw, że dane nigdy nie zostaną utracone ani że nadaje się do określonego celu. Nie polegaj na nim w przypadku połączeń alarmowych."
+    },
+    "liability": {
+      "title": "7. Ograniczenie odpowiedzialności",
+      "text": "W zakresie dozwolonym przez prawo nie ponosimy odpowiedzialności za szkody wynikające z korzystania z Veyvox lub z niemożności korzystania z niego, z działań użytkowników lub operatorów, z treści, z utraty danych ani z usług podmiotów trzecich.\nJeżeli zostanie wobec nas wysunięte roszczenie z powodu naruszenia przez ciebie tych warunków lub prawa, ponosisz wynikające z tego koszty, w zakresie dozwolonym przez prawo.\nNic w niniejszych warunkach nie ogranicza tego, czego prawo nie pozwala ograniczyć, takiego jak odpowiedzialność za winę umyślną, ani praw, które przysługują ci jako konsumentowi."
+    },
+    "licence": {
+      "title": "8. Licencja ma pierwszeństwo",
+      "text": "Oprogramowanie Veyvox jest objęte licencją GNU Affero General Public License w wersji 3. Niniejsze warunki nie odbierają ani nie ograniczają żadnego prawa do uruchamiania, analizowania, zmieniania i udostępniania oprogramowania, które daje ci ta licencja. W razie sprzeczności między nimi stosuje się licencję."
+    },
+    "changes": {
+      "title": "9. Zmiany, prawo i język",
+      "text": "Jeśli zmienimy coś ważnego w tych warunkach, aplikacja ponownie poprosi o ich akceptację. Zastosowanie ma prawo brazylijskie, ale zachowujesz ochronę, którą daje ci prawo kraju, w którym mieszkasz, i której żadna umowa nie może odebrać. Jeśli część tych warunków jest nieważna, pozostałe nadal obowiązują.\nWarunki są przetłumaczone, aby można było je przeczytać. W razie różnic między wersjami obowiązuje wersja portugalska, w zakresie dozwolonym przez prawo.\nJeśli masz pytania, otwórz zgłoszenie (issue) na github.com/bernardokcosta/veyvox."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. W skrócie",
+      "text": "My, opiekunowie projektu Veyvox, nie zbieramy twoich danych. Nie ma u nas żadnego konta, reklam, śledzenia ani statystyk użytkowania. To, co piszesz i wysyłasz, trafia na wybrany przez ciebie serwer, a jego operator decyduje, co się z tym dzieje."
+    },
+    "server": {
+      "title": "2. Co przechowuje serwer",
+      "text": "Serwer przechowuje twoje konto (nazwę użytkownika, profil i skrót (hash) hasła, z którego nie da się odczytać hasła), znajomych, wiadomości, pliki, reakcje, ustawienia i wyniki w grach, a także informację, które warunki zaakceptowano i kiedy. Wiadomości i pliki pozostają do czasu ich usunięcia.\nUżywa twojego adresu IP w pamięci operacyjnej, aby powstrzymywać nadużycia. Głos i obraz wideo przechodzą przez serwer, a Veyvox ich nie nagrywa.\nTak działa Veyvox w wersji, którą publikujemy. Operator może zmienić oprogramowanie lub przechowywać więcej. Zapytaj go."
+    },
+    "access": {
+      "title": "3. Operator może czytać to, co piszesz",
+      "text": "Połączenie jest szyfrowane, jeśli adres serwera zaczyna się od https, ale wiadomości nie są szyfrowane end-to-end. Osoba prowadząca serwer może technicznie czytać wiadomości i pliki oraz mogłaby uzyskać dostęp do rozmów głosowych i wideo. Każdy, kto ma adres pliku, może go otworzyć. Korzystaj tylko z serwerów osób, którym ufasz."
+    },
+    "activity": {
+      "title": "4. W co grasz i czego słuchasz",
+      "text": "Aplikacja na komputery rozpoznaje gry i muzykę i pokazuje je twoim znajomym oraz osobom, z którymi dzielisz przestrzeń lub konwersację. Może to obejmować tytuł tego, co jest odtwarzane w twojej przeglądarce. Możesz to wyłączyć w ustawieniach, w sekcji prywatności. Wtedy nic z tego nie jest wysyłane."
+    },
+    "others": {
+      "title": "5. Inni, z którymi łączy się twoje urządzenie",
+      "text": "Niektóre funkcje łączą się z usługami innymi niż twój serwer. Poznają one co najmniej twój adres IP i mają własne polityki prywatności:\n• GitHub, skąd aplikacja na komputery pobiera aktualizacje, swoją listę gier i potrzebne jej składniki;\n• witryny obrazów, GIF-ów, dźwięków i filmów, do których prowadzą linki w wiadomościach, oraz GIPHY, gdy szukasz tam GIF-ów;\n• YouTube, Vimeo i Spotify, gdy uruchomisz któryś z ich odtwarzaczy;\n• na Androidzie aplikacja wybrana przez ciebie do dostarczania powiadomień. Widzi ona tylko zaszyfrowaną treść.\nSerwer także może łączyć się z innymi, na przykład ze stronami, do których prowadzą linki w wiadomościach."
+    },
+    "device": {
+      "title": "6. Co zostaje na twoim urządzeniu",
+      "text": "Aplikacja i strona przechowują na twoim urządzeniu sesję, ustawienia i wersje robocze. Wylogowanie kończy sesję na tym urządzeniu. Usunięcie aplikacji lub wyczyszczenie danych strony kasuje resztę."
+    },
+    "rights": {
+      "title": "7. Twoje prawa",
+      "text": "W ustawieniach możesz zmienić swój profil i usunąć konto. Powoduje to usunięcie twoich wiadomości, plików i znajomości. Niektóre ślady mogą pozostać, na przykład w kopiach zapasowych, w tym, co zapisali inni, lub na liście wykorzystanych zaproszeń.\nAby uzyskać dostęp, kopię, sprostowanie lub usunięcie danych na podstawie przepisów o ochronie danych, takich jak LGPD lub RODO, skontaktuj się z operatorem serwera, który odpowiada za te dane. Nie mamy o tobie żadnych danych, które moglibyśmy udostępnić lub usunąć."
+    },
+    "contact": {
+      "title": "8. Zmiany i kontakt",
+      "text": "Jeśli w tej polityce zmieni się coś ważnego, aplikacja zapyta cię ponownie. Jeśli masz pytania o Veyvox, otwórz zgłoszenie (issue) na github.com/bernardokcosta/veyvox i nie wpisuj tam danych osobowych, ponieważ jest ono publiczne. W sprawie pytań dotyczących serwera zwróć się do jego operatora."
+    }
+  }
+}

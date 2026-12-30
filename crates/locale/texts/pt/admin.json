@@ -552,5 +552,13 @@
       "updates": "Atualizações",
       "users": "Usuários"
     }
+  },
+  "terms": {
+    "title": "Termos deste servidor",
+    "description": "Os seus próprios termos de uso e política de privacidade, além dos do Veyvox. Todos precisam aceitá-los para usar este servidor. Deixe um campo vazio se não tiver.",
+    "termsOfUse": "Termos de uso",
+    "privacyPolicy": "Política de privacidade",
+    "placeholder": "Escreva ou cole o texto aqui",
+    "askedAgain": "Depois de uma mudança, todos precisam aceitá-los de novo na próxima vez que abrirem o aplicativo."
   }
 }

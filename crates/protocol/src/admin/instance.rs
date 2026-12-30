@@ -41,6 +41,11 @@ pub struct InstanceSettings {
     pub max_sticker_size_mb: i64,
     #[serde(flatten)]
     pub disk_cleanup: CleanupSettings,
+    /// What the server asks of people besides the terms of Veyvox.
+    #[serde(default)]
+    pub terms_of_use: Option<String>,
+    #[serde(default)]
+    pub privacy_policy: Option<String>,
 }
 
 /// `PATCH /settings/instance`. What is left out stays.
@@ -72,4 +77,10 @@ pub struct ChangeInstance {
     pub disk_cleanup_target_percent: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub disk_cleanup_min_age_days: Option<f64>,
+    /// An empty one takes them away.
+    #[serde(skip_serializing_if = "Patch::is_keep")]
+    pub terms_of_use: Patch<String>,
+    /// The same.
+    #[serde(skip_serializing_if = "Patch::is_keep")]
+    pub privacy_policy: Patch<String>,
 }

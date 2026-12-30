@@ -498,5 +498,13 @@
       "undecided": "Spillet ber om det. Det forblir av til du slår det på.",
       "aria": "Koble spillerne i {{name}} direkte sammen"
     }
+  },
+  "terms": {
+    "title": "Vilkårene til denne serveren",
+    "description": "Dine egne bruksvilkår og din egen personvernerklæring, i tillegg til dem fra Veyvox. Alle må godta dem for å bruke denne serveren. La et felt stå tomt hvis du ikke har noe.",
+    "termsOfUse": "Bruksvilkår",
+    "privacyPolicy": "Personvernerklæring",
+    "placeholder": "Skriv eller lim inn teksten her",
+    "askedAgain": "Etter en endring blir alle bedt om å godta dem på nytt neste gang de åpner appen."
   }
 }

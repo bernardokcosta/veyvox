@@ -1,0 +1,89 @@
+{
+  "title": "Voorwaarden en privacy",
+  "version": "Versie {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Gebruiksvoorwaarden",
+    "privacyPolicy": "Privacybeleid"
+  },
+  "gate": {
+    "title": "Voordat je verdergaat",
+    "subtitle": "Lees en accepteer deze voorwaarden om Veyvox op {{server}} te gebruiken.",
+    "adult": "Ik ben minstens 18 jaar oud en meerderjarig waar ik woon.",
+    "acceptVeyvox": "Ik heb de gebruiksvoorwaarden en het privacybeleid van Veyvox gelezen en ga ermee akkoord.",
+    "acceptServer": "Ik heb de voorwaarden van de server {{server}} gelezen en ga ermee akkoord.",
+    "saving": "Opslaan…",
+    "loading": "De voorwaarden van deze server worden geladen…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. Waar deze voorwaarden over gaan",
+      "text": "Veyvox is vrije en opensourcesoftware. Iedereen kan het op een eigen server draaien. Deze voorwaarden zijn een overeenkomst tussen jou en de beheerders van het Veyvox-project (github.com/bernardokcosta/veyvox), hier “wij” genoemd. Ze gelden voor het gebruik van de Veyvox-apps en de Veyvox-pagina die wij publiceren.\nDe server waarmee je verbinding maakt, wordt door iemand anders beheerd, de exploitant ervan. Exploitanten kunnen eigen voorwaarden en een eigen privacybeleid hebben, die naast deze gelden."
+    },
+    "adults": {
+      "title": "2. Alleen voor volwassenen",
+      "text": "Je mag Veyvox alleen gebruiken als je minstens 18 jaar oud bent en meerderjarig bent waar je woont. Door te accepteren verklaar je dat dat zo is. Laat minderjarigen je account niet gebruiken. Exploitanten moeten de accounts van minderjarigen sluiten wanneer ze ervan op de hoogte raken."
+    },
+    "rules": {
+      "title": "3. Waarvoor Veyvox niet mag worden gebruikt",
+      "text": "Veyvox is gemaakt om met anderen te praten, te spelen en een leuke tijd te hebben. Je stemt ermee in het niet te gebruiken voor iets dat tegen de wet is of anderen schaadt. In het bijzonder mag je het niet gebruiken om:\n• kinderen seksueel uit te buiten of te misbruiken, of materiaal dat dit toont te delen, op te vragen of op te slaan;\n• iemand te bedreigen, lastig te vallen, te chanteren of te stalken;\n• geweld, terrorisme, zelfbeschadiging of haat tegen mensen of groepen te bevorderen of te organiseren;\n• fraude te plegen, identiteiten te stelen of te handelen in illegale drugs, wapens, mensen of iets anders dat verboden is;\n• intieme beelden of privégegevens van anderen zonder hun toestemming te delen;\n• malware te verspreiden, systemen aan te vallen of er zonder toestemming in binnen te dringen;\n• inbreuk te maken op auteursrechten of andere rechten van anderen."
+    },
+    "stance": {
+      "title": "4. Wij steunen hier niets van",
+      "text": "Wij steunen illegaal of schadelijk gebruik niet, keuren het niet goed en moedigen het niet aan. Het gaat in tegen waarvoor Veyvox is gemaakt, en wie het doet, is daar als enige voor verantwoordelijk.\nVeyvox heeft geen centrale dienst. Wij beheren de servers van anderen niet, wij kunnen niet zien wat daar wordt gezegd of gedeeld, en wij kunnen daar geen berichten verwijderen of accounts sluiten. Meld illegale inhoud bij de exploitant van de server en bij de autoriteiten. Wij werken met autoriteiten samen voor zover de wet dat vereist."
+    },
+    "responsibility": {
+      "title": "5. Wie waarvoor verantwoordelijk is",
+      "text": "Je bent verantwoordelijk voor je account en voor alles wat je ermee schrijft, verstuurt, streamt of doet.\nDe exploitant is verantwoordelijk voor zijn server: wie mag deelnemen, wat daar wordt bewaard, moderatie, beveiliging, back-ups, de persoonsgegevens van zijn gebruikers en het naleven van de toepasselijke wetten. De exploitant kan inhoud verwijderen, je blokkeren of je account sluiten.\nWij zijn niet de exploitant van die server en ook geen partij bij wat daarop gebeurt."
+    },
+    "warranty": {
+      "title": "6. Geen garantie",
+      "text": "Veyvox is gratis en wordt geleverd “zoals het is”, zonder enige vorm van garantie, zoals de licentie zegt. Wij beloven niet dat het zonder fouten of onderbrekingen werkt, dat gegevens nooit verloren gaan of dat het geschikt is voor een bepaald doel. Vertrouw er niet op voor noodoproepen."
+    },
+    "liability": {
+      "title": "7. Beperking van aansprakelijkheid",
+      "text": "Voor zover de wet dat toestaat, zijn wij niet aansprakelijk voor schade die voortkomt uit het gebruik van Veyvox of uit het niet kunnen gebruiken ervan, uit wat gebruikers of exploitanten doen, uit inhoud, uit verloren gegevens of uit diensten van anderen.\nAls er een claim tegen ons wordt ingediend omdat jij deze voorwaarden of de wet hebt overtreden, draag jij de kosten die daaruit voortvloeien, voor zover de wet dat toestaat.\nNiets hierin beperkt wat volgens de wet niet beperkt mag worden, zoals aansprakelijkheid voor opzet, of de rechten die je als consument hebt."
+    },
+    "licence": {
+      "title": "8. De licentie gaat voor",
+      "text": "De Veyvox-software is gelicentieerd onder de GNU Affero General Public License, versie 3. Deze voorwaarden ontnemen of beperken geen enkel recht dat deze licentie je geeft om de software te gebruiken, te bestuderen, te wijzigen en te delen. Als ze elkaar tegenspreken, geldt de licentie."
+    },
+    "changes": {
+      "title": "9. Wijzigingen, recht en taal",
+      "text": "Als we iets belangrijks in deze voorwaarden wijzigen, vraagt de app opnieuw om je akkoord. Het recht van Brazilië is van toepassing, maar je behoudt de bescherming die het recht van het land waar je woont je biedt en die geen overeenkomst kan wegnemen. Als een deel van deze voorwaarden niet geldig is, blijft de rest van toepassing.\nDeze voorwaarden zijn vertaald zodat je ze kunt lezen. Als de versies verschillen, geldt de Portugese, voor zover de wet dat toestaat.\nAls je vragen hebt, open dan een issue op github.com/bernardokcosta/veyvox."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. In het kort",
+      "text": "Wij, de beheerders van het Veyvox-project, verzamelen je gegevens niet. Er is geen account bij ons, geen reclame, geen tracking en geen gebruiksstatistieken. Wat je schrijft en verstuurt, gaat naar de server die je hebt gekozen, en de exploitant daarvan beslist wat ermee gebeurt."
+    },
+    "server": {
+      "title": "2. Wat de server bewaart",
+      "text": "De server slaat je account op (gebruikersnaam, profiel en een hash van je wachtwoord, waaruit het wachtwoord niet kan worden afgelezen), je vrienden, berichten, bestanden, reacties, instellingen en spelresultaten, en welke voorwaarden je wanneer hebt geaccepteerd. Berichten en bestanden blijven bewaard totdat ze worden verwijderd.\nHij gebruikt je IP-adres in het werkgeheugen om misbruik tegen te gaan. Spraak en video lopen via de server, en Veyvox neemt ze niet op.\nZo werkt Veyvox zoals wij het publiceren. Een exploitant kan de software aanpassen of meer bewaren. Vraag het hem."
+    },
+    "access": {
+      "title": "3. De exploitant kan lezen wat je schrijft",
+      "text": "De verbinding is versleuteld als het adres van de server met https begint, maar berichten zijn niet end-to-end versleuteld. Wie de server beheert, kan technisch gezien berichten en bestanden lezen en zou toegang tot gesprekken kunnen krijgen. Wie het adres van een bestand heeft, kan het openen. Gebruik alleen servers van mensen die je vertrouwt."
+    },
+    "activity": {
+      "title": "4. Wat je speelt en beluistert",
+      "text": "De app voor computers herkent games en muziek en toont die aan je vrienden en aan mensen met wie je een ruimte of gesprek deelt. Dit kan de titel omvatten van wat er in je browser wordt afgespeeld. Je kunt dit uitschakelen in de instellingen, onder privacy. Dan wordt er niets van verzonden."
+    },
+    "others": {
+      "title": "5. Met wie je apparaat verder contact maakt",
+      "text": "Sommige functies maken contact met andere diensten dan je server. Die komen minstens je IP-adres te weten en hebben een eigen privacybeleid:\n• GitHub, waar de app voor computers updates, de lijst met games en benodigde onderdelen ophaalt;\n• de sites van afbeeldingen, GIF-bestanden, geluid en video’s waarnaar in berichten wordt gelinkt, en GIPHY wanneer je daar naar GIF-bestanden zoekt;\n• YouTube, Vimeo en Spotify, zodra je een van hun spelers start;\n• op Android de app die je hebt gekozen om meldingen te bezorgen. Die ziet alleen versleutelde inhoud.\nOok de server kan contact maken met anderen, bijvoorbeeld met de pagina’s waarnaar berichten linken."
+    },
+    "device": {
+      "title": "6. Wat op je apparaat blijft",
+      "text": "De app en de pagina bewaren je sessie, instellingen en concepten op je apparaat. Uitloggen beëindigt de sessie daar. Als je de app verwijdert of de gegevens van de pagina wist, wordt de rest verwijderd."
+    },
+    "rights": {
+      "title": "7. Je rechten",
+      "text": "In de instellingen kun je je profiel wijzigen en je account verwijderen. Daarmee worden je berichten, bestanden en vriendschappen verwijderd. Sommige sporen kunnen achterblijven, bijvoorbeeld in back-ups, in wat anderen hebben opgeslagen of in de lijst met gebruikte uitnodigingen.\nVoor inzage, een kopie, correctie of verwijdering op grond van wetgeving inzake gegevensbescherming, zoals de LGPD of de AVG, neem je contact op met de exploitant van de server, die verantwoordelijk is voor deze gegevens. Wij hebben geen gegevens over jou die we zouden kunnen verstrekken of verwijderen."
+    },
+    "contact": {
+      "title": "8. Wijzigingen en contact",
+      "text": "Als er iets belangrijks in dit beleid verandert, vraagt de app het je opnieuw. Als je vragen hebt over Veyvox, open dan een issue op github.com/bernardokcosta/veyvox en schrijf daar geen persoonsgegevens in, want het is openbaar. Voor vragen over een server vraag je het aan de exploitant ervan."
+    }
+  }
+}

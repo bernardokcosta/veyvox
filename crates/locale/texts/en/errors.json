@@ -285,5 +285,8 @@
   "juno_invalid_move": "That move is not allowed.",
   "juno_not_your_turn": "Wait for your turn.",
   "juno_update_required": "Reload or update your client to play this enhanced Juno round.",
-  "game_channel_unavailable": "The connection for games is not available right now. Try again in a moment."
+  "game_channel_unavailable": "The connection for games is not available right now. Try again in a moment.",
+  "terms_not_accepted": "You have to accept the terms first. If you do not see them, update the app.",
+  "terms_changed": "The terms of this server have just changed. Read and accept them again.",
+  "terms_too_long": "Terms can be at most {{max}} characters long."
 }

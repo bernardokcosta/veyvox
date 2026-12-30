@@ -284,5 +284,8 @@
   "juno_invalid_move": "Ce coup n’est pas autorisé.",
   "juno_not_your_turn": "Attends ton tour.",
   "juno_update_required": "Recharge ou mets ton client à jour pour jouer cette manche améliorée de Juno.",
-  "game_channel_unavailable": "La connexion des jeux n’est pas disponible pour le moment. Réessayez dans un instant."
+  "game_channel_unavailable": "La connexion des jeux n’est pas disponible pour le moment. Réessayez dans un instant.",
+  "terms_not_accepted": "Tu dois d’abord accepter les conditions. Si tu ne les vois pas, mets l’application à jour.",
+  "terms_changed": "Les conditions de ce serveur viennent de changer. Lis-les et accepte-les à nouveau.",
+  "terms_too_long": "Les conditions peuvent compter au maximum {{max}} caractères."
 }

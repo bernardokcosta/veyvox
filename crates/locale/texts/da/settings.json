@@ -181,7 +181,8 @@
       "developer": "Udvikler",
       "stickers": "Klistermærker",
       "android": "Android",
-      "notifications": "Notifikationer"
+      "notifications": "Notifikationer",
+      "terms": "Vilkår og privatliv"
     },
     "logOut": "Log ud",
     "backToMenu": "Tilbage til indstillingsmenu"
@@ -351,7 +352,8 @@
       "streaming": "Streaming",
       "storage": "Lagring",
       "users": "Brugere",
-      "updates": "Opdateringer"
+      "updates": "Opdateringer",
+      "terms": "Vilkår"
     }
   },
   "keybinds": {

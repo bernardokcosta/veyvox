@@ -181,7 +181,8 @@
       "developer": "Kehittäjä",
       "stickers": "Tarrat",
       "android": "Android",
-      "notifications": "Ilmoitukset"
+      "notifications": "Ilmoitukset",
+      "terms": "Ehdot ja yksityisyys"
     },
     "logOut": "Kirjaudu ulos",
     "backToMenu": "Takaisin asetusvalikkoon"
@@ -351,7 +352,8 @@
       "streaming": "Striimaus",
       "storage": "Tallennus",
       "users": "Käyttäjät",
-      "updates": "Päivitykset"
+      "updates": "Päivitykset",
+      "terms": "Ehdot"
     }
   },
   "keybinds": {

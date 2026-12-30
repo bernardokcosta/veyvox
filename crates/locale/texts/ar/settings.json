@@ -181,7 +181,8 @@
       "developer": "المطور",
       "stickers": "ملصقات",
       "android": "Android",
-      "notifications": "الإشعارات"
+      "notifications": "الإشعارات",
+      "terms": "الشروط والخصوصية"
     },
     "logOut": "تسجيل الخروج",
     "backToMenu": "عودة إلى قائمة الإعدادات"
@@ -355,7 +356,8 @@
       "streaming": "البث",
       "storage": "التخزين",
       "users": "المستخدمون",
-      "updates": "التحديثات"
+      "updates": "التحديثات",
+      "terms": "الشروط"
     }
   },
   "keybinds": {

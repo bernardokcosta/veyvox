@@ -1,7 +1,7 @@
 # Database
 
 One SQLite file per instance, `veyvox.db`. The tables and their columns are in
-`crates/store/src/schema/0001_initial.sql`, which is short and commented: read it there. This document
+`crates/store/src/schema/`, which is short and commented: read it there. This document
 has what the file does not say.
 
 ## Rules
@@ -44,7 +44,8 @@ has what the file does not say.
 | `open_calls` | Calls that are going on. What is there at a start was interrupted, and its message is finished then |
 | `sticker_assets`, `game_icon_assets` | One picture for everybody who uses it. It cannot go while something refers to it; the daily cleaning takes what nobody does |
 | `game_round_results`, `game_player_stats` | A result stays when its channel goes, or players would lose their level. Deleting the space deletes them |
-| `instance_settings` | One row. An empty setting means that the environment decides |
+| `instance_settings` | One row. An empty setting means that the environment decides. `terms_revision` only grows |
+| `accepted_terms` | The last terms that an account accepted. No row means none, as for accounts from before there were any |
 
 **Indexes.** `messages_by_conversation` carries the author and the type, so that unread messages are
 counted from the index alone. `messages_with_mentions` has only messages with an `@`; a query uses it only

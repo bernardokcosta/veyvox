@@ -181,7 +181,8 @@
       "developer": "Dezvoltator",
       "stickers": "Stickere",
       "android": "Android",
-      "notifications": "Notificări"
+      "notifications": "Notificări",
+      "terms": "Termeni și confidențialitate"
     },
     "logOut": "Deconectează-te",
     "backToMenu": "Înapoi la meniul de setări"
@@ -352,7 +353,8 @@
       "streaming": "Transmisie",
       "storage": "Stocare",
       "users": "Utilizatori",
-      "updates": "Actualizări"
+      "updates": "Actualizări",
+      "terms": "Termeni"
     }
   },
   "keybinds": {

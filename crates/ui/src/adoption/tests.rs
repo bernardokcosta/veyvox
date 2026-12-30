@@ -76,6 +76,7 @@ fn what_somebody_chose_is_there_again() {
         without_notices: true,
         every_message_sounds: true,
         keybinds: Vec::new(),
+        accepted_terms: BTreeMap::new(),
     };
     assert_eq!(read::<Settings>(&texts, settings::NAME), expected);
 }

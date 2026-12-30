@@ -284,5 +284,8 @@
   "juno_invalid_move": "Nước đi đó không được phép.",
   "juno_not_your_turn": "Hãy chờ lượt của bạn.",
   "juno_update_required": "Tải lại hoặc cập nhật client để chơi vòng Juno mở rộng này.",
-  "game_channel_unavailable": "Kết nối dành cho trò chơi hiện không khả dụng. Hãy thử lại sau giây lát."
+  "game_channel_unavailable": "Kết nối dành cho trò chơi hiện không khả dụng. Hãy thử lại sau giây lát.",
+  "terms_not_accepted": "Bạn phải chấp nhận điều khoản trước. Nếu không thấy điều khoản, hãy cập nhật app.",
+  "terms_changed": "Điều khoản của máy chủ này vừa thay đổi. Hãy đọc và chấp nhận lại.",
+  "terms_too_long": "Điều khoản chỉ được dài tối đa {{max}} ký tự."
 }

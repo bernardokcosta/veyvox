@@ -1,0 +1,89 @@
+{
+  "title": "Podmínky a soukromí",
+  "version": "Verze {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Podmínky používání",
+    "privacyPolicy": "Zásady ochrany osobních údajů"
+  },
+  "gate": {
+    "title": "Než budeš pokračovat",
+    "subtitle": "Přečti si a přijmi tyto podmínky, abys mohl(a) používat Veyvox na {{server}}.",
+    "adult": "Je mi aspoň 18 let a jsem plnoletý/á podle práva místa, kde žiju.",
+    "acceptVeyvox": "Přečetl(a) jsem si Podmínky používání a Zásady ochrany osobních údajů Veyvox a přijímám je.",
+    "acceptServer": "Přečetl(a) jsem si podmínky serveru {{server}} a přijímám je.",
+    "saving": "Ukládání…",
+    "loading": "Načítání podmínek tohoto serveru…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. Čeho se tyto podmínky týkají",
+      "text": "Veyvox je svobodný software s otevřeným zdrojovým kódem. Kdokoli ho může provozovat na vlastním serveru. Tyto podmínky jsou dohodou mezi tebou a správci projektu Veyvox (github.com/bernardokcosta/veyvox), zde označovanými jako „my“. Vztahují se na používání aplikací a stránky Veyvox, které zveřejňujeme.\nServer, ke kterému se připojuješ, provozuje někdo jiný, jeho provozovatel. Provozovatelé mohou mít vlastní podmínky a zásady ochrany osobních údajů, které platí navíc k těmto."
+    },
+    "adults": {
+      "title": "2. Pouze pro dospělé",
+      "text": "Veyvox smíš používat, jen pokud ti je aspoň 18 let a jsi plnoletý/á podle práva místa, kde žiješ. Přijetím prohlašuješ, že tomu tak je. Nenech nezletilé používat svůj účet. Provozovatelé musí účty nezletilých zrušit, jakmile se o nich dozvědí."
+    },
+    "rules": {
+      "title": "3. K čemu se Veyvox nesmí používat",
+      "text": "Veyvox je určen k povídání, hraní a příjemně strávenému času s ostatními. Souhlasíš, že ho nebudeš používat k ničemu, co je v rozporu se zákonem nebo škodí druhým. Zejména ho nesmíš používat k:\n• sexuálnímu vykořisťování či zneužívání dětí ani ke sdílení, vyžadování nebo uchovávání materiálů, které to zobrazují;\n• vyhrožování, obtěžování, vydírání nebo pronásledování kohokoli;\n• propagaci či organizování násilí, terorismu, sebepoškozování nebo nenávisti vůči osobám či skupinám;\n• páchání podvodů, krádežím identity nebo obchodu s nelegálními drogami, zbraněmi, lidmi či čímkoli jiným zakázaným;\n• sdílení intimních snímků nebo soukromých údajů druhých bez jejich souhlasu;\n• šíření škodlivého softwaru, útokům na systémy nebo pronikání do nich bez oprávnění;\n• porušování autorských nebo jiných práv druhých."
+    },
+    "stance": {
+      "title": "4. Nic z toho nepodporujeme",
+      "text": "Nezákonné ani škodlivé používání nepodporujeme, neschvalujeme a nepovzbuzujeme. Je v rozporu s tím, k čemu Veyvox vznikl, a kdo se ho dopouští, odpovídá za ně sám.\nVeyvox nemá žádnou centrální službu. Neprovozujeme servery druhých, nevidíme, co se na nich říká nebo sdílí, a nemůžeme tam mazat zprávy ani rušit účty. Nezákonný obsah nahlas provozovateli serveru a úřadům. S úřady spolupracujeme v rozsahu, v jakém to vyžaduje zákon."
+    },
+    "responsibility": {
+      "title": "5. Kdo za co odpovídá",
+      "text": "Odpovídáš za svůj účet a za vše, co s ním píšeš, posíláš, vysíláš nebo děláš.\nProvozovatel odpovídá za svůj server: kdo se může připojit, co se na něm uchovává, moderování, zabezpečení, zálohy, osobní údaje jeho uživatelů a dodržování platných zákonů. Provozovatel může odstranit obsah, zablokovat tě nebo zrušit tvůj účet.\nNejsme provozovateli tohoto serveru ani účastníky toho, co se na něm děje."
+    },
+    "warranty": {
+      "title": "6. Bez záruky",
+      "text": "Veyvox je bezplatný a poskytuje se „tak, jak je“, bez jakékoli záruky, jak stanoví jeho licence. Neslibujeme, že funguje bez chyb a přerušení, že se data nikdy neztratí ani že se hodí k určitému účelu. Nespoléhej na něj při tísňových voláních."
+    },
+    "liability": {
+      "title": "7. Omezení odpovědnosti",
+      "text": "V rozsahu dovoleném zákonem neodpovídáme za škody vzniklé používáním Veyvox nebo nemožností ho používat, jednáním uživatelů či provozovatelů, obsahem, ztrátou dat ani službami třetích stran.\nPokud bude vůči nám vznesen nárok kvůli tomu, že jsi porušil(a) tyto podmínky nebo zákon, neseš náklady, které z toho vzniknou, v rozsahu dovoleném zákonem.\nNic zde neomezuje to, co zákon omezit nedovoluje, například odpovědnost za úmyslné jednání, ani práva, která máš jako spotřebitel."
+    },
+    "licence": {
+      "title": "8. Licence má přednost",
+      "text": "Software Veyvox je licencován pod GNU Affero General Public License verze 3. Tyto podmínky neodebírají ani neomezují žádné právo, které ti tato licence dává software spouštět, studovat, měnit a sdílet. Pokud si vzájemně odporují, platí licence."
+    },
+    "changes": {
+      "title": "9. Změny, právo a jazyk",
+      "text": "Pokud v těchto podmínkách změníme něco důležitého, aplikace tě znovu požádá o jejich přijetí. Řídí se brazilským právem, ale zůstává ti ochrana, kterou ti dává právo země, v níž žiješ, a kterou žádná dohoda nemůže odebrat. Pokud je některá část těchto podmínek neplatná, zbytek platí dál.\nTyto podmínky jsou přeloženy, aby sis je mohl(a) přečíst. Pokud se verze liší, platí portugalská, v rozsahu dovoleném zákonem.\nPokud máš otázky, založ hlášení (issue) na github.com/bernardokcosta/veyvox."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. Stručně",
+      "text": "My, správci projektu Veyvox, tvé údaje neshromažďujeme. Nemáš u nás žádný účet, není tu reklama, sledování ani statistiky používání. To, co píšeš a posíláš, jde na server, který sis vybral(a), a jeho provozovatel rozhoduje, co se s tím stane."
+    },
+    "server": {
+      "title": "2. Co server uchovává",
+      "text": "Server ukládá tvůj účet (uživatelské jméno, profil a hash hesla, ze kterého heslo nelze přečíst), tvé přátele, zprávy, soubory, reakce, nastavení a výsledky her a to, které podmínky jsi přijal(a) a kdy. Zprávy a soubory zůstávají, dokud nejsou smazány.\nTvou IP adresu používá v operační paměti k brzdění zneužívání. Hlas a video procházejí serverem a Veyvox je nenahrává.\nTakto funguje Veyvox v podobě, v jaké ho zveřejňujeme. Provozovatel může software změnit nebo uchovávat víc. Zeptej se ho."
+    },
+    "access": {
+      "title": "3. Provozovatel může číst, co píšeš",
+      "text": "Spojení je šifrované, pokud adresa serveru začíná na https, ale zprávy nejsou šifrovány koncovým šifrováním (end-to-end). Kdo server provozuje, může technicky číst zprávy a soubory a mohl by získat přístup k hovorům. Kdo má adresu souboru, může ho otevřít. Používej jen servery lidí, kterým důvěřuješ."
+    },
+    "activity": {
+      "title": "4. Co hraješ a posloucháš",
+      "text": "Aplikace pro počítače rozpoznává hry a hudbu a ukazuje je tvým přátelům a lidem, se kterými sdílíš prostor nebo konverzaci. Může to zahrnovat název toho, co se přehrává v tvém prohlížeči. Můžeš to vypnout v nastavení, v části o soukromí. Pak se nic z toho neposílá."
+    },
+    "others": {
+      "title": "5. Další, které tvé zařízení kontaktuje",
+      "text": "Některé funkce kontaktují i jiné služby než tvůj server. Ty se dozvědí přinejmenším tvou IP adresu a mají vlastní zásady ochrany osobních údajů:\n• GitHub, odkud aplikace pro počítače získává aktualizace, svůj seznam her a potřebné součásti;\n• weby obrázků, GIFů, zvuků a videí, na které vedou odkazy ve zprávách, a GIPHY, když tam hledáš GIFy;\n• YouTube, Vimeo a Spotify, jakmile spustíš některý z jejich přehrávačů;\n• v systému Android aplikace, kterou sis vybral(a) k doručování oznámení. Vidí jen šifrovaný obsah.\nDalší může kontaktovat i server, například stránky, na které vedou odkazy ve zprávách."
+    },
+    "device": {
+      "title": "6. Co zůstává na tvém zařízení",
+      "text": "Aplikace a stránka uchovávají na tvém zařízení tvé přihlášení, nastavení a koncepty. Odhlášením se přihlášení na tomto zařízení ukončí. Odstraněním aplikace nebo vymazáním dat stránky se smaže zbytek."
+    },
+    "rights": {
+      "title": "7. Tvá práva",
+      "text": "V nastavení můžeš změnit svůj profil a smazat svůj účet. Tím se smažou tvé zprávy, soubory a přátelství. Některé stopy mohou zůstat, například v zálohách, v tom, co si uložili ostatní, nebo v seznamu použitých pozvánek.\nS žádostí o přístup, kopii, opravu nebo výmaz podle předpisů o ochraně osobních údajů, jako je LGPD nebo GDPR, se obrať na provozovatele serveru, který za tyto údaje odpovídá. Nemáme o tobě žádné údaje, které bychom ti mohli poskytnout nebo smazat."
+    },
+    "contact": {
+      "title": "8. Změny a kontakt",
+      "text": "Pokud se v těchto zásadách změní něco důležitého, aplikace se tě zeptá znovu. Máš-li otázky k Veyvox, založ hlášení (issue) na github.com/bernardokcosta/veyvox a nepiš tam osobní údaje, protože je veřejné. S otázkami k serveru se obrať na jeho provozovatele."
+    }
+  }
+}

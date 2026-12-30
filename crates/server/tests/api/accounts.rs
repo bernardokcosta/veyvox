@@ -8,8 +8,7 @@ use veyvox_store::StoreError;
 #[tokio::test]
 async fn the_first_account_manages_the_instance_and_the_second_does_not() {
     let server = TestServer::start().await;
-    let register =
-        |name: &str| json!({ "username": name, "password": "password123", "displayName": " Al " });
+    let register = |name: &str| json!({ "username": name, "password": "password123", "displayName": " Al ", "acceptedTerms": { "veyvox": 1 } });
 
     let first = server.post("/api/auth/register", &register("Alice")).await;
     let second = server
@@ -34,7 +33,7 @@ async fn the_first_account_manages_the_instance_and_the_second_does_not() {
 #[case::short_name(json!({ "username": "al", "password": "password123" }), 400, "username_length_invalid")]
 #[case::other_letters(json!({ "username": "al ice", "password": "password123" }), 400, "username_characters_invalid")]
 #[case::short_password(json!({ "username": "alice", "password": "1234567" }), 400, "password_too_short")]
-#[case::taken(json!({ "username": "ROOT", "password": "password123" }), 409, "username_taken")]
+#[case::taken(json!({ "username": "ROOT", "password": "password123", "acceptedTerms": { "veyvox": 1 } }), 409, "username_taken")]
 #[case::no_object(json!([1]), 400, "validation_failed")]
 #[tokio::test]
 async fn a_bad_registration_is_refused(
@@ -111,7 +110,12 @@ async fn while_registration_is_closed_an_invite_lets_exactly_as_many_in_as_it_sa
         Ok::<_, StoreError>(())
     });
     write.await.unwrap();
-    let register = |name: &str, invite: Value| json!({ "username": name, "password": "password123", "inviteToken": invite });
+    let register = |name: &str, invite: Value| {
+        json!({
+            "username": name, "password": "password123", "inviteToken": invite,
+            "acceptedTerms": { "veyvox": 1 },
+        })
+    };
     let try_with = async |name: &str, invite: Value| {
         server
             .post("/api/auth/register", &register(name, invite))

@@ -498,5 +498,13 @@
       "undecided": "Peli pyytää tätä. Se pysyy pois päältä, kunnes otat sen käyttöön.",
       "aria": "Yhdistä pelin {{name}} pelaajat suoraan"
     }
+  },
+  "terms": {
+    "title": "Tämän palvelimen ehdot",
+    "description": "Omat käyttöehtosi ja tietosuojaselosteesi Veyvoxin vastaavien lisäksi. Kaikkien on hyväksyttävä ne voidakseen käyttää tätä palvelinta. Jätä kenttä tyhjäksi, jos sinulla ei ole sellaista.",
+    "termsOfUse": "Käyttöehdot",
+    "privacyPolicy": "Tietosuojaseloste",
+    "placeholder": "Kirjoita tai liitä teksti tähän",
+    "askedAgain": "Muutoksen jälkeen kaikkia pyydetään hyväksymään ne uudelleen, kun he seuraavan kerran avaavat sovelluksen."
   }
 }

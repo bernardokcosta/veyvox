@@ -13,7 +13,7 @@ use veyvox_store::rusqlite::{Connection, OptionalExtension};
 
 use crate::{
     App, Failure, Result,
-    accounts::ProfileRow,
+    accounts::{ProfileRow, terms},
     dms::view::{load_dm, load_sidebar},
     hub::Session,
     messages::unread::{Counter, can_count},
@@ -112,6 +112,7 @@ impl App {
             supports_poke: true,
             supports_games: true,
             supports_send_keys: true,
+            terms: Some(terms::state(connection, user_id)?),
         })
     }
 }

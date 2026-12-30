@@ -181,7 +181,8 @@
       "developer": "Utvecklare",
       "stickers": "Klistermärken",
       "android": "Android",
-      "notifications": "Aviseringar"
+      "notifications": "Aviseringar",
+      "terms": "Villkor och integritet"
     },
     "logOut": "Logga ut",
     "backToMenu": "Tillbaka till inställningsmenyn"
@@ -351,7 +352,8 @@
       "streaming": "Streaming",
       "storage": "Lagring",
       "users": "Användare",
-      "updates": "Uppdateringar"
+      "updates": "Uppdateringar",
+      "terms": "Villkor"
     }
   },
   "keybinds": {
