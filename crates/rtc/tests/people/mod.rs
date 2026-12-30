@@ -214,7 +214,7 @@ fn picture(piece: u32, size: Size) -> Arc<MemoryPicture> {
     let mut picture = MemoryPicture::new(size);
     let light = picture.planes_mut().y;
     let (moving, still) = light.split_at_mut(light.len() / 32);
-    let start = (piece * 7_919) as usize % (NOISE.len() - moving.len());
+    let start = piece.wrapping_mul(7_919) as usize % (NOISE.len() - moving.len());
     moving.copy_from_slice(&NOISE[start..][..moving.len()]);
     still.fill(BRIGHTNESS);
     Arc::new(picture)

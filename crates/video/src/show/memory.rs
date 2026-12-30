@@ -22,6 +22,14 @@ const HEAD: usize = 4096;
 /// Says that the third place has a picture nobody has seen.
 const NEW: u32 = 0b100;
 const INDEX: u32 = 0b011;
+/// Where it is said which place the reader has. A reader can go and another one come, which
+/// has to go on with that place: the other two are not free.
+const READER: u32 = 3;
+/// Which place a reader begins with. It is said as the difference from this one, as the memory
+/// begins as zeros.
+const FIRST_READ: u32 = 2;
+/// Says that the reader's place has a picture.
+const SEEN: u32 = 0b10_0000;
 
 fn picture_length(size: Size) -> usize {
     size.width as usize * size.height as usize * BYTES
@@ -31,17 +39,27 @@ fn length(size: Size) -> usize {
     HEAD + PLACES * picture_length(size)
 }
 
-/// Which place is the third one. The memory begins as zeros, so the other two begin with
-/// others.
-fn third(pages: &Pages) -> &AtomicU32 {
+/// Which place is the third one, and which one the reader has. The memory begins as zeros, so
+/// the other two begin with others.
+fn state(pages: &Pages) -> &AtomicU32 {
     pages.number()
 }
 
-/// Gives a place away for the third one.
-fn swap(pages: &Pages, own: u32, news: u32) -> u32 {
-    let old = third(pages).swap(own | news, Ordering::AcqRel);
-    // The other process could write anything there.
-    (old & INDEX).min(2)
+/// The other process could write anything there.
+fn place(bits: u32) -> u32 {
+    (bits & INDEX).min(2)
+}
+
+/// Changes the state, and says what it was.
+fn change(pages: &Pages, next: impl Fn(u32) -> u32) -> u32 {
+    let state = state(pages);
+    let mut old = state.load(Ordering::Acquire);
+    while let Err(newer) =
+        state.compare_exchange_weak(old, next(old), Ordering::AcqRel, Ordering::Acquire)
+    {
+        old = newer;
+    }
+    old
 }
 
 /// The process that has the pictures.
@@ -114,7 +132,9 @@ impl Writer {
 
     /// Shows what was written to it.
     pub(super) fn give(&mut self) {
-        self.own = swap(&self.pages, self.own, NEW);
+        let own = self.own;
+        let old = change(&self.pages, |state| state & !INDEX | own | NEW);
+        self.own = place(old);
     }
 }
 
@@ -128,17 +148,23 @@ pub(super) struct Reader {
 
 impl Reader {
     pub(super) fn open(name: &str, size: Size) -> Result<Self, Problem> {
+        let pages = Pages::open(name, length(size))?;
+        let state = state(&pages).load(Ordering::Acquire);
         Ok(Self {
-            pages: Pages::open(name, length(size))?,
+            pages,
             size,
-            own: 2,
-            has_picture: false,
+            own: place((state >> READER) ^ FIRST_READ),
+            has_picture: state & SEEN != 0,
         })
     }
 
     pub(super) fn take(&mut self) -> Option<&[u8]> {
-        if third(&self.pages).load(Ordering::Acquire) & NEW != 0 {
-            self.own = swap(&self.pages, self.own, 0);
+        if state(&self.pages).load(Ordering::Acquire) & NEW != 0 {
+            let own = self.own;
+            let old = change(&self.pages, |state| {
+                own | (place(state) ^ FIRST_READ) << READER | SEEN
+            });
+            self.own = place(old);
             self.has_picture = true;
         }
         let length = picture_length(self.size);
@@ -203,6 +229,35 @@ mod tests {
         assert_eq!(own.as_ptr(), before);
         assert_eq!(own[0], 0);
         assert!(reader.take().unwrap()[0] >= 254);
+    }
+
+    #[test]
+    fn who_looks_again_sees_what_was_there() {
+        let (mut writer, mut reader) = both();
+        writer.show(&grey(235)).unwrap();
+        assert!(reader.take().is_some());
+        drop(reader);
+
+        let mut again = Reader::open(writer.name(), SIZE).unwrap();
+        assert!(again.take().unwrap()[0] >= 254);
+    }
+
+    #[test]
+    fn who_looks_again_never_gets_what_is_written_to() {
+        let (mut writer, mut reader) = both();
+        for round in 0..6 {
+            writer.show(&grey(16)).unwrap();
+            reader.take().unwrap();
+            if round % 2 == 0 {
+                reader = Reader::open(writer.name(), SIZE).unwrap();
+            }
+
+            assert_ne!(reader.own, writer.own, "in round {round}");
+            assert_ne!(
+                place(state(&reader.pages).load(Ordering::Acquire)),
+                reader.own
+            );
+        }
     }
 
     #[test]
