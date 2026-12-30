@@ -50,3 +50,7 @@ a865d2bca2ff037e261ac26286d0dd3aa0a6832e:scripts/install-script.test.mjs:generic
 a865d2bca2ff037e261ac26286d0dd3aa0a6832e:scripts/install-script.test.mjs:generic-api-key:56
 # JWT_SECRET 0123456789abcdef twice, expected in the .env of a test.
 a865d2bca2ff037e261ac26286d0dd3aa0a6832e:scripts/from-1.x.test.mjs:generic-api-key:88
+# The keys of the example in RFC 8291, section 5, in a unit test.
+4110d7fa9deccf0102b1f6ed4dec7db625528f14:crates/android/src/push/sealed.rs:generic-api-key:119
+# 0123456789abcdef as an invitation, in a unit test.
+4110d7fa9deccf0102b1f6ed4dec7db625528f14:crates/ui/src/windows/settings/instance/registration/row.rs:generic-api-key:371

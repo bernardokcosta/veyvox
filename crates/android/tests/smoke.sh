@@ -113,6 +113,8 @@ adb shell settings put secure show_ime_with_hard_keyboard 1
 adb shell am force-stop "$app"
 adb shell input keyevent HOME
 adb shell pm clear "$app"
+# The keyboard of a new emulator asks for the contacts, on top of the first field.
+adb shell pm grant com.android.inputmethod.latin android.permission.READ_CONTACTS 2>/dev/null || true
 adb logcat -c
 adb shell am start -W -n "$app/.VeyvoxActivity"
 

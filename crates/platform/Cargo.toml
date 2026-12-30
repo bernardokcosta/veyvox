@@ -53,6 +53,7 @@ block2.workspace = true
 objc2.workspace = true
 objc2-app-kit = { workspace = true, features = [
     "block2",
+    "NSAccessibility",
     "NSApplication",
     "NSDockTile",
     "NSResponder",

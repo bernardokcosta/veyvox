@@ -273,6 +273,11 @@ impl Download {
             run(unzip.arg("-q").arg(&archive).arg("-d").arg(&partial))?;
         } else {
             let mut tar = Command::new(tar());
+            let is_zstd = archive.extension().is_some_and(|it| it == "zst");
+            if is_zstd && cfg!(target_os = "linux") {
+                // Clang looks back further than zstd allows unless it is told so.
+                tar.arg("--use-compress-program=zstd -d --long=30");
+            }
             tar.arg("-xf").arg(&archive).arg("-C").arg(&partial);
             run(tar.args(parts))?;
         }

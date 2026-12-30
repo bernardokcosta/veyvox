@@ -92,7 +92,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential ca-certificates curl git libfontconfig1-dev \
-            libglib2.0-dev pkg-config rpm squashfs-tools unzip xz-utils zstd
+            libglib2.0-dev libwayland-dev pkg-config rpm squashfs-tools unzip xz-utils zstd
           curl -fsSLo /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/1.29.4/$RUSTUP"
           echo "$RUSTUP_SHA256  /tmp/rustup-init" | sha256sum --check
           chmod +x /tmp/rustup-init

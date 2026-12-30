@@ -368,7 +368,7 @@ pub(super) mod tests {
     pub(in super::super) fn invite(id: u64) -> InviteSummary {
         InviteSummary {
             id: ItemId::new(id),
-            token: "0123456789abcdef".to_owned(),
+            token: "an-invitation".to_owned(),
             name: "Friends".to_owned(),
             status: InviteStatus::Active,
             max_uses: None,

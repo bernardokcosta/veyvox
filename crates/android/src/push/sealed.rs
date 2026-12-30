@@ -116,7 +116,7 @@ mod tests {
     fn example() -> (Keys, Vec<u8>) {
         let keys = Keys {
             private: "q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94".to_owned(),
-            auth: "BTBZMqHH6r4Tts7J_aSIgg".to_owned(),
+            auth: "BTBZMqHH6r4Tts7J_aSIgg".to_owned(), // gitleaks:allow
         };
         let sealed = "DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6Tlz\
              AC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN";
