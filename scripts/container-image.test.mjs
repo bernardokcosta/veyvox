@@ -16,7 +16,7 @@ test('the image is compiled with the toolchain of the repository', () => {
   const channel = /channel = "([^"]+)"/.exec(read('rust-toolchain.toml'))[1];
   const used = [...dockerfile.matchAll(/^FROM rust:([\d.]+)-/gm)].map((match) => match[1]);
 
-  assert.deepEqual(used, [channel, channel]);
+  assert.deepEqual(used, [channel, channel, channel]);
 });
 
 test('every base of the image is pinned by its digest', () => {
@@ -28,16 +28,11 @@ test('every base of the image is pinned by its digest', () => {
   }
 });
 
-test('the web client is built with the pnpm of the repository', () => {
-  const pnpm = JSON.parse(read('package.json')).packageManager.split('+')[0];
-
-  assert.ok(dockerfile.includes(`corepack prepare ${pnpm} --activate`), pnpm);
-});
-
 test('what ships has no compiler, Node or package manager of its own', () => {
   const runtime = dockerfile.slice(dockerfile.indexOf(' AS runtime'));
 
   assert.match(runtime, /^COPY --from=server \/out\/ \.\/$/m);
+  assert.match(runtime, /^COPY --from=page \/out\/ web\/$/m);
   assert.doesNotMatch(runtime, /\b(?:node|pnpm|npm|cargo|g\+\+|python3)\b/);
 });
 

@@ -1,12 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { findVersionedManifests, withCargoVersion, withLockedVersion } from './bump-version.mjs';
-
-test('the release bump covers every package', () => {
-  const manifests = findVersionedManifests();
-  assert.ok(manifests.includes('package.json') && manifests.includes('packages/web/package.json'));
-});
+import { withCargoVersion, withLockedVersion } from './bump-version.mjs';
 
 const project = name => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 

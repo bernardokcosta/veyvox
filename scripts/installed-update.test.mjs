@@ -33,10 +33,10 @@ test('installed upgrade acceptance refuses to modify a non-runner OS account', (
 });
 
 test('expects the names of the app of Electron, which the new one keeps', () => {
-  const config = readBuildYaml(read('packages/desktop/electron-builder.yml'));
+  // Those in electron-builder.yml of 1.18.
   assert.deepEqual(NEW_NAMES, {
-    id: config.appId, app: config.productName, linuxExecutable: config.linux.executableName,
-    debianPackage: config.deb.packageName, autostartFile: 'veyvox.desktop',
+    id: 'io.github.bernardokcosta.veyvox', app: 'Veyvox', linuxExecutable: 'veyvox',
+    debianPackage: 'veyvox', autostartFile: 'veyvox.desktop',
   });
   const identity = read('crates/platform/src/identity.rs');
   for (const name of [NEW_NAMES.id, NEW_NAMES.app]) assert.ok(identity.includes(`"${name}"`), name);

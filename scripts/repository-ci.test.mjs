@@ -24,7 +24,7 @@ test('the checks of security keep the names that protect master', () => {
 });
 
 test('no failure is waved through where a pull request is checked', () => {
-  for (const file of ['ci.yml', 'security.yml', 'codeql.yml', 'mobile-android.yml', 'native-sdr-capture.yml']) {
+  for (const file of ['ci.yml', 'security.yml', 'codeql.yml', 'mobile-android.yml', 'native-apps.yml']) {
     assert.doesNotMatch(read(file), /continue-on-error/, file);
   }
 });

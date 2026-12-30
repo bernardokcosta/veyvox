@@ -3,9 +3,5 @@ name: Veyvox
 # Tests do on purpose what an attacker would, so findings in them say nothing about what
 # ships.
 paths-ignore:
-  - '**/*.test.ts'
-  - '**/*.test.tsx'
   - '**/*.test.mjs'
   - 'crates/*/tests/**'
-  - 'packages/web/e2e/**'
-  - 'packages/web/src/test/**'

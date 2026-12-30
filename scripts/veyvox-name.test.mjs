@@ -22,20 +22,17 @@ const MAY_SAY_IT = [
   '.github/release-notes/',
   'docs/systems/deployment.md', 'docs/systems/database.md', 'docs/systems/admin.md', 'docs/systems/server.md',
   // Desktop apps of 1.x: what is installed, its profile, and what it says to the web client.
-  'packages/desktop/', 'scripts/verify-installed-update.mjs', 'docs/systems/clients.md', 'docs/systems/desktop.md', 'docs/systems/desktop-security.md',
-  /^packages\/web\/src\/platform\//, /^packages\/web\/src\/utils\/sdrScreenCapture/,
+  'scripts/verify-installed-update.mjs', 'docs/systems/clients.md', 'docs/systems/desktop.md', 'docs/systems/desktop-security.md',
   // The packages that take the place of those apps, and what they take over.
   'crates/package/', 'crates/platform/src/identity.rs', 'crates/platform/src/links.rs',
   'crates/old-app/src/', 'crates/desktop/src/adoption.rs', /^crates\/platform\/src\/system\/\w+\/autostart\.rs$/,
   // What a browser kept.
-  'packages/web/public/page-init.js', 'crates/web/page/start.js',
+  'crates/web/page/start.js',
   // The key on the keyboard.
-  /^packages\/web\/src\/locales\/\w[\w-]*\/voice\.json$/, /^packages\/web\/src\/i18n\/\w+Content\.test\.ts$/,
+  /^crates\/locale\/texts\/\w[\w-]*\/voice\.json$/,
   'scripts/i18n-allowlist.json', 'docs/systems/localization.md', 'docs/systems/design-system.md',
   'crates/android/src/keys.rs', 'crates/embed/src/input.rs', 'crates/embed/src/keys.rs', 'crates/platform/src/keys/places.rs', 'crates/ui/src/adoption/mod.rs', 'crates/ui/src/soundboard/card.rs', 'crates/ui/src/soundboard/kept.rs',
   'vendor/blitz-dom/src/node/text.rs',
-  'packages/web/src/components/voice/SoundboardCard.tsx', 'packages/web/src/utils/soundboardShortcuts.ts',
-  /^packages\/web\/src\/components\/(chat\/composerMentions|modals\/ChannelTopicEditor)\.test\.tsx?$/,
 ];
 const allows = (rule, file) => (
   rule instanceof RegExp ? rule.test(file) : rule.endsWith('/') ? file.startsWith(rule) : file === rule
@@ -58,8 +55,8 @@ test('the name of up to 1.18 is only where old data, old apps or credits need it
 });
 
 test('people read Veyvox in every language', () => {
-  for (const language of fs.readdirSync(path.join(ROOT, 'packages/web/src/locales'))) {
-    const folder = `packages/web/src/locales/${language}`;
+  for (const language of fs.readdirSync(path.join(ROOT, 'crates/locale/texts'))) {
+    const folder = `crates/locale/texts/${language}`;
     assert.equal(JSON.parse(read(`${folder}/common.json`)).appName, 'Veyvox', language);
 
     for (const name of fs.readdirSync(path.join(ROOT, folder))) {

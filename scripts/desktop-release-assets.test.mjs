@@ -66,9 +66,10 @@ test('the names are those that the packaging program makes', async () => {
   assert.deepEqual([...packages.trim().split(/\r?\n/), ...engines].sort(), expectedDesktopPackages('1.2.3'));
 });
 
-test('the ten choices of the web client are the packages of a release', async () => {
-  const source = await fs.readFile(new URL('packages/web/src/platform/desktopDownload.ts', root), 'utf8');
-  const choices = [...source.matchAll(/fileSuffix: '([^']+)', ext: '([^']+)'/g)].map(([, suffix, ext]) => `Veyvox-1.17.0${suffix}.${ext}`).sort();
+test('the ten choices in the settings are the packages of a release', async () => {
+  const source = await fs.readFile(new URL('crates/ui/src/windows/settings/downloads.rs', root), 'utf8');
+  const names = source.slice(source.indexOf('const fn file'), source.indexOf('fn address'));
+  const choices = [...names.matchAll(/=> "([^"]+)"/g)].map(([, suffix]) => `Veyvox-1.17.0-${suffix}`).sort();
   assert.equal(choices.length, 10);
   assert.deepEqual(choices, expectedDesktopPackages('1.17.0').filter((name) => !name.includes('.engine.')));
 });

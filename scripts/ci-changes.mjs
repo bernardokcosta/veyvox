@@ -7,8 +7,8 @@ import { pathToFileURL } from 'node:url';
 const CI = String.raw`\.github/workflows/ci\.yml$|scripts/ci-changes\.mjs$`;
 const NEEDS = {
   media: String.raw`crates/(domain|link|media|protocol)/|Cargo\.|rust-toolchain\.toml$`,
-  image: String.raw`crates/|packages/(shared|web)/|patches/|Cargo\.|rust-toolchain\.toml$|(package|pnpm-lock|pnpm-workspace)\.|Dockerfile$|\.dockerignore$|docker-|update\.sh$|scripts/check-(image|i18n)|scripts/i18n`,
-  windows: String.raw`packages/desktop/|pnpm-lock\.yaml$|\.github/workflows/native-sdr-capture\.yml$`,
+  image: String.raw`crates/|vendor/|Cargo\.|rust-toolchain\.toml$|Dockerfile$|\.dockerignore$|docker-|update\.sh$|scripts/check-image`,
+  apps: String.raw`crates/|vendor/|Cargo\.|rust-toolchain\.toml$|scripts/package-app\.sh$|\.github/workflows/native-apps\.yml$`,
   android: String.raw`crates/(android|audio|call|call-host|client|domain|game-link|images|java|link|locale|native|old-app|package|pages|protocol|rtc|ui|video|voice)/|vendor/|Cargo\.|rust-toolchain\.toml$|\.github/workflows/mobile-android\.yml$`,
 };
 

@@ -2,16 +2,10 @@ import fs from 'node:fs/promises';
 import { createReadStream, constants } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import yaml from 'js-yaml';
 
-// Build-time only: js-yaml 4, as electron-builder brings it. When packages/desktop is
-// removed, js-yaml has to become a development dependency of its own.
-const desktop = createRequire(new URL('../packages/desktop/package.json', import.meta.url));
-const builder = createRequire(desktop.resolve('electron-builder/package.json'));
-const buildLib = createRequire(builder.resolve('app-builder-lib/package.json'));
-const yaml = buildLib('js-yaml');
 // `1.19.0`, or a pre-release such as `1.19.0-beta-1`.
 const RELEASE_VERSION = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})(-(alpha|beta|rc)-[1-9]\d{0,3})?$/;
 /** What each build job of release.yml makes, by the name of its artifact. */
