@@ -1,5 +1,5 @@
-//! What somebody presses on a notification while the app is closed. There is no page then, so
-//! this signs in by itself, does it and leaves.
+//! What somebody presses on a notification while nobody sees the app, or it is closed. Android
+//! may have stopped its connection then, so this signs in by itself, does it and leaves.
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 

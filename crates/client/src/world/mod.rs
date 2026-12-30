@@ -36,9 +36,9 @@ use veyvox_domain::{
     mentions::{Mentions, Reader, RoleMention},
 };
 use veyvox_protocol::{
-    Activity, Author, AuthorId, Channel, ChannelKind, DmChannel, DmPreview, Friend, FriendRequest,
-    FullSpace, Message, MessageKind, NotificationSetting, PreviewAttachment, Ready, ServerEvent,
-    SpaceFolder, SpaceLayout, Status, SystemEvent, User, VoiceAction,
+    Activity, Author, AuthorId, Channel, ChannelKind, ClientEvent, DmChannel, DmPreview, Friend,
+    FriendRequest, FullSpace, Message, MessageKind, NotificationSetting, PreviewAttachment, Ready,
+    ServerEvent, SpaceFolder, SpaceLayout, Status, SystemEvent, User, VoiceAction,
 };
 
 use self::{
@@ -95,6 +95,8 @@ pub enum Need {
         /// The number of the question.
         turn: u32,
     },
+    /// Say what the server may not have heard, because a connection broke.
+    Say(ClientEvent),
     /// Send a message and tell [`World::message_sent`].
     Send(Box<Delivery>),
     /// The account is gone: sign out.
@@ -506,6 +508,8 @@ impl World {
                 counts,
                 mention_counts,
             } => self.unread.count(&counts, mention_counts.as_ref()),
+            // The session goes on, without what was said while the connection broke.
+            ServerEvent::Resumed => return self.unread.untold().map(Need::Say).collect(),
             ServerEvent::ChannelAck {
                 channel_id,
                 message_id,

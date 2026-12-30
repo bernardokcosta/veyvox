@@ -224,6 +224,10 @@ impl Session {
                     move |messages| Update::Bookmarked(id, turn, Some(messages)),
                     Update::Bookmarked(id, turn, None),
                 ),
+                Need::Say(event) => {
+                    // If it is lost again, the next connection says it.
+                    let _ = self.speaker().say(event);
+                }
                 Need::Send(delivery) => self.send(*delivery),
                 Need::SignOut => {
                     self.asked.begin(async { Update::SignedOut });

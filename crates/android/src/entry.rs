@@ -283,7 +283,7 @@ fn receive(
     Ok(())
 }
 
-/// Somebody pressed something on a notification, and the app is closed. Whether it was done.
+/// Somebody pressed something on a notification, and nobody sees the app. Whether it was done.
 /// The words are those of [`Told::Pressed`], and Java waits as above.
 fn press(env: &mut Env<'_>, _: JClass<'_>, words: JString<'_>) -> Result<jboolean> {
     log::begin();

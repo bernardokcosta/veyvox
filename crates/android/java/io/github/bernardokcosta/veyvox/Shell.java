@@ -342,7 +342,7 @@ final class Shell {
     private static native void tell(String words);
     /** Something was delivered. Needs no page, but time. */
     static native void receive(String token, byte[] sealed);
-    /** Somebody pressed a button while there is no page. Whether it was done. Takes seconds. */
+    /** Somebody pressed a button while nobody sees the page. Whether it was done. Takes seconds. */
     static native boolean press(String words);
 
     // For whoever reads the page aloud, all on the main thread. See `spoken.rs`.

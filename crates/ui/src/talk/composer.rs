@@ -260,6 +260,13 @@ fn Writer(
     });
     let submit = use_callback(move |()| {
         commands.close();
+        // The next message follows, so the keyboard of a phone stays.
+        if let Some(field) = field.peek().clone() {
+            spawn(async move {
+                // Fails only if the conversation was left already.
+                let _ = field.set_focus(true).await;
+            });
+        }
         let draft = drafts.peek(place);
         if !draft.files.is_empty() || !Commands::may_be_given(&draft.text) {
             return send.call(());
@@ -539,6 +546,7 @@ fn Writer(
                         class: "w-10 h-10 desktop:w-[34px] desktop:h-[34px] touch:w-10 touch:h-10 flex items-center justify-center rounded-[6px] bg-accent-primary hover:bg-accent-primary-hover text-white transition-all duration-150 flex-shrink-0",
                         "aria-label": texts.get("chat:composer.sendMessage"),
                         title: texts.get("chat:composer.send"),
+                        onmousedown: move |event| event.prevent_default(),
                         onclick: move |_| submit.call(()),
                         Icon { shape: SEND, size: 16 }
                     }

@@ -44,16 +44,19 @@ public final class Buttons extends BroadcastReceiver {
             "text", text == null ? "" : text.toString());
         // That of a call that goes on belongs to its service.
         boolean isLeft = about.isEmpty();
-        boolean isRunning = Shell.isRunning();
-        if (isRunning) Shell.tell(words);
+        // Android stops the connection of a page that nobody sees, so then this makes its own.
+        boolean isAlone = !Shell.isSeen();
+        boolean isReply = Notices.REPLY.equals(name);
         // Android ended the app since it was shown, or it was closed already.
-        else Shell.prepare(context);
+        if (!Shell.isRunning()) Shell.prepare(context);
+        // It is said twice, which changes nothing. A reply would be there twice.
+        else if (!isAlone || !isReply) Shell.tell(words);
         if (isLeft) return;
         PendingResult pending = goAsync();
         new Thread(() -> {
             try {
-                boolean isDone = isRunning || Shell.press(words.toString());
-                if (!isDone && Notices.REPLY.equals(name)) Shell.notices().lament(about, tag);
+                boolean isDone = !isAlone || Shell.press(words.toString());
+                if (!isDone && isReply) Shell.notices().lament(about, tag);
                 else clear(name, tag);
             } finally {
                 pending.finish();

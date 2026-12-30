@@ -126,11 +126,13 @@ impl World {
         self.outbox = before.outbox;
         self.instance.follow(before.instance);
         self.whispers = before.whispers;
+        self.unread.follow(&before.unread);
         let mut needs: Vec<_> = self
             .outbox
             .again()
             .into_iter()
             .flat_map(|delivery| deliver(Some(delivery)))
+            .chain(self.unread.untold().map(Need::Say))
             .collect();
 
         self.histories = before.histories;
@@ -171,10 +173,7 @@ impl World {
         }
         let message_id = self.histories.get(id)?.messages().last()?.id;
         self.unread.read_everything(id, message_id);
-        Some(ClientEvent::ChannelAck {
-            channel_id: id,
-            message_id,
-        })
+        Some(self.unread.tell_read(id, message_id))
     }
 
     /// Marks everything up to a message as read, which does not have to be loaded. Returns what
@@ -184,10 +183,7 @@ impl World {
             return None;
         }
         self.unread.read(id, message);
-        Some(ClientEvent::ChannelAck {
-            channel_id: id,
-            message_id: message,
-        })
+        Some(self.unread.tell_read(id, message))
     }
 
     /// Marks a message and everything after it as not read. Returns what to tell the server.
@@ -203,9 +199,6 @@ impl World {
     pub fn mark_unread(&mut self, id: ConversationId, before: Option<MessageId>) -> ClientEvent {
         let message_id = before.unwrap_or_else(|| MessageId::new(0));
         self.unread.mark(id, message_id);
-        ClientEvent::MarkUnread {
-            channel_id: id,
-            message_id,
-        }
+        self.unread.tell_unread(id, message_id)
     }
 }

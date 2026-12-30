@@ -319,6 +319,35 @@ fn a_new_session_sends_what_the_last_one_did_not() {
 }
 
 #[test]
+fn what_was_read_is_said_again_until_the_server_confirms_it() {
+    let resumed = || json!({ "type": "resumed" });
+    let ack = |id: &str| json!({ "type": "channel_ack", "channelId": GENERAL, "messageId": id });
+    let mut before = opened([99, 100]);
+    let said = before.read(GENERAL).unwrap();
+
+    assert_eq!(hear(&mut before, resumed()), [Need::Say(said.clone())]);
+
+    let mut world = world();
+    assert!(world.unread().is_unread(GENERAL));
+    assert!(world.follow(before).contains(&Need::Say(said)));
+    assert!(!world.unread().is_unread(GENERAL));
+
+    hear(&mut world, ack("100"));
+    assert_eq!(hear(&mut world, resumed()), []);
+}
+
+#[test]
+fn what_was_marked_as_unread_stays_so_in_a_new_session() {
+    let mut before = opened([99, 100]);
+    before.read(GENERAL).unwrap();
+    let said = before.mark_unread(GENERAL, None);
+
+    let mut world = world();
+    assert!(world.follow(before).contains(&Need::Say(said)));
+    assert!(world.unread().is_unread(GENERAL));
+}
+
+#[test]
 fn reading_to_the_end_is_told_once() {
     let mut world = opened([99, 100]);
     assert!(world.unread().is_unread(GENERAL));

@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use veyvox_domain::ids::{ConversationId, MessageId};
-use veyvox_protocol::ReadState;
+use veyvox_protocol::{ClientEvent, ReadState};
 
 /// Counting stops here: it means "this many or more".
 pub const MAX_COUNT: u32 = 100;
@@ -24,6 +24,32 @@ struct Progress {
     /// `None` until the server counted.
     messages: Option<u32>,
     mentions: u32,
+    /// What the server was told and did not confirm. A connection that breaks loses it.
+    untold: Option<Told>,
+}
+
+/// What somebody did here that the server has to know.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Told {
+    /// Read up to this message.
+    Read(MessageId),
+    /// Unread from after this message on; 0 for all.
+    Unread(MessageId),
+}
+
+impl Told {
+    const fn event(self, channel_id: ConversationId) -> ClientEvent {
+        match self {
+            Self::Read(message_id) => ClientEvent::ChannelAck {
+                channel_id,
+                message_id,
+            },
+            Self::Unread(message_id) => ClientEvent::MarkUnread {
+                channel_id,
+                message_id,
+            },
+        }
+    }
 }
 
 impl Unread {
@@ -123,6 +149,11 @@ impl Unread {
     /// Read up to this message, which never goes back.
     pub(super) fn read(&mut self, id: ConversationId, message: MessageId) {
         let progress = self.0.entry(id).or_default();
+        if let Some(Told::Read(told)) = progress.untold
+            && told <= message
+        {
+            progress.untold = None;
+        }
         progress.read_until = progress.read_until.max(Some(message));
         // What arrived in between is still to be read.
         progress.is_unread &= progress.counted_until > progress.read_until;
@@ -140,6 +171,44 @@ impl Unread {
         let progress = self.0.entry(id).or_default();
         progress.read_until = (message.get() != 0).then_some(message);
         progress.is_unread = true;
+        progress.untold = None;
+    }
+
+    /// Notes that this person read up to this message, for the server.
+    pub(super) fn tell_read(&mut self, id: ConversationId, message: MessageId) -> ClientEvent {
+        self.tell(id, Told::Read(message))
+    }
+
+    /// Notes that this person marked it as unread, for the server.
+    pub(super) fn tell_unread(&mut self, id: ConversationId, message: MessageId) -> ClientEvent {
+        self.tell(id, Told::Unread(message))
+    }
+
+    fn tell(&mut self, id: ConversationId, told: Told) -> ClientEvent {
+        self.0.entry(id).or_default().untold = Some(told);
+        told.event(id)
+    }
+
+    /// What the server may not have heard, to say it again.
+    pub(super) fn untold(&self) -> impl Iterator<Item = ClientEvent> {
+        let all = self.0.iter();
+        all.filter_map(|(id, progress)| Some(progress.untold?.event(*id)))
+    }
+
+    /// Goes on from the session before, with what the server may not have heard.
+    pub(super) fn follow(&mut self, before: &Self) {
+        for (id, progress) in &before.0 {
+            let Some(told) = progress.untold else {
+                continue;
+            };
+            match told {
+                // Somebody read further on another device.
+                Told::Read(message) if self.read_until(*id) >= Some(message) => continue,
+                Told::Read(message) => self.read(*id, message),
+                Told::Unread(message) => self.mark(*id, message),
+            }
+            self.tell(*id, told);
+        }
     }
 
     pub(super) fn forget(&mut self, id: ConversationId) {
