@@ -196,8 +196,8 @@ in [uploads.md](uploads.md).
   which commands the client shows.
 - No route installs an update, on purpose: a container that replaces itself needs the Docker socket,
   which is root on the host, and this server parses files and pages that strangers send.
-- The web client asks when an admin session connects and every 6 hours after that
-  (`stores/settingsStore.ts`). Other sessions do not ask.
+- The client of an admin asks with every new connection and every 6 hours after that
+  (`crates/ui/src/updates.rs`). Other clients do not ask.
 
 ## Backups
 
@@ -227,6 +227,5 @@ Copies of the database, taken while the server runs. Uploaded files are not in t
 | `crates/services/src/storage/` | storage numbers and cleanups |
 | `crates/server/src/http/{settings,administration,storage}.rs` | the routes |
 | `crates/store/src/backups.rs`, `crates/server/src/{backups,jobs}.rs` | backups and timers |
-| `packages/web/src/components/modals/instanceSettingsPanels/` | the panels |
 | `crates/protocol/src/admin/` | what is asked and answered |
-| `crates/ui/src/windows/settings/instance/`, `crates/ui/src/updates.rs` | the panels and the notice of an update in the native client |
+| `crates/ui/src/windows/settings/instance/`, `crates/ui/src/updates.rs` | the panels, and the notice of an update |

@@ -10,6 +10,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+use veyvox_client::reports::{CRASHED_AT, crash_place};
 
 const NAME: &str = "crash.json";
 /// An older one is about something else.
@@ -56,11 +57,17 @@ impl Note {
 /// Writes a note about every failure from now on.
 pub(crate) fn keep_notes(folder: &Path) {
     let file = path(folder);
+    let told = folder.join(format!("{CRASHED_AT}.json"));
     let usual = panic::take_hook();
     panic::set_hook(Box::new(move |failure| {
         // Directly: whoever else writes may be what failed.
         if let Err(error) = write(&file, &Note::of(failure)) {
             tracing::error!(%error, "nobody will know why the app failed");
+        }
+        if let Some(it) = failure.location() {
+            let place = crash_place(it.file(), it.line(), it.column());
+            // Best effort: it is only for whoever runs the server.
+            let _ = fs::write(&told, format!("\"{place}\""));
         }
         usual(failure);
     }));

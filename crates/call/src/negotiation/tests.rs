@@ -175,6 +175,16 @@ fn a_microphone_is_sent_with_what_repairs_it() {
 }
 
 #[test]
+fn a_codec_that_one_cannot_encode_becomes_vp8() {
+    let offer = (head() + &picture("0", ONE_FORM)).replace("H264", "OTHER");
+    let sent = sending()
+        .add(&offer, "0", &outgoing(Some(Codec::H264), &[8_000_000]))
+        .unwrap();
+
+    assert_eq!(sent.codecs[0].mime_type, "video/VP8");
+}
+
+#[test]
 fn what_repairs_a_picture_is_no_second_one() {
     let with_repair =
         format!("{ONE_FORM}a=ssrc-group:FEC-FR 2000 2002\r\na=ssrc:2002 cname:me\r\n");
@@ -296,8 +306,8 @@ fn several_forms_of_h264_are_not_layered_in_time() {
 }
 
 #[test]
-fn a_codec_only_one_end_has_is_refused() {
-    let offer = head() + &picture("0", ONE_FORM);
+fn a_codec_only_one_end_has_is_refused_if_there_is_no_vp8_either() {
+    let offer = (head() + &picture("0", ONE_FORM)).replace("VP8", "OTHER");
 
     assert_eq!(
         sending().add(&offer, "0", &outgoing(Some(Codec::Av1), &[1])),

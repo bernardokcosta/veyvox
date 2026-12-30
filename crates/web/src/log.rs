@@ -7,7 +7,10 @@ use tracing::{
     field::{Field, Visit},
     span,
 };
+use veyvox_client::reports::crash_place;
 use web_sys::console;
+
+use crate::browser::storage;
 
 /// Writes warnings and errors.
 struct Console;
@@ -17,6 +20,9 @@ pub(crate) fn begin() {
     // There is only one, so this cannot fail.
     let _ = tracing::subscriber::set_global_default(Console);
     std::panic::set_hook(Box::new(|panic| {
+        if let Some(it) = panic.location() {
+            storage::keep_crash(&crash_place(it.file(), it.line(), it.column()));
+        }
         console::error_1(&panic.to_string().into());
     }));
 }

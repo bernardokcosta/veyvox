@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 
-import { forRootElement, forTastes } from './ui-style.mjs';
+import { forRootElement, forScale, forTastes } from './ui-style.mjs';
 
 const postcss = createRequire(import.meta.url)('postcss');
 
@@ -50,4 +50,50 @@ test('less motion is what the root element says, not a question to the browser',
 
 test('nobody has to be asked by the whole stylesheet', () => {
   assert.doesNotMatch(style, /@media[^{]*prefers-reduced/);
+});
+
+test('sizes of the window are those of the app, which can be larger', () => {
+  const sheet = forScale(postcss.parse(':root { --app-vh: calc(1vh / 2) } .a { height: 85vh; width: calc(100vw - 2rem) }'));
+
+  assert.equal(
+    sheet.toString(),
+    ':root { --app-vh: calc(1vh / 2) } .a { height: calc(85*var(--app-vh)); width: calc(calc(100*var(--app-vw)) - 2rem) }',
+  );
+});
+
+/** WCAG 2.2, "relative luminance". */
+function luminance(channels) {
+  const [r, g, b] = channels.map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+const light = /\[data-theme="light"\] \{([^}]*--bg-base[^}]*)\}/.exec(style)?.[1] ?? '';
+const lights = new Map([...light.matchAll(/--([\w-]+):\s*(\d+) (\d+) (\d+);/g)]
+  .map(([, name, ...channels]) => [name, luminance(channels.map(Number))]));
+
+test('neighbouring surfaces of the light theme differ, lightest in the conversation', () => {
+  const steps = ['bg-base', 'bg-channel', 'bg-chat', 'bg-card'].map((name) => lights.get(name));
+  steps.slice(1).forEach((step, at) => {
+    assert.ok(step > steps[at]);
+    assert.ok(contrast(step, steps[at]) >= 1.1);
+  });
+  assert.ok(contrast(lights.get('bg-elevated'), lights.get('bg-channel')) >= 1.15);
+});
+
+test('every text of the light theme can be read on every surface', () => {
+  const texts = [
+    'text-primary', 'text-secondary', 'text-tertiary', 'text-message', 'text-link', 'text-positive', 'text-warning',
+    'text-danger', 'accent-mint', 'accent-lavender', 'accent-sky', 'accent-amber', 'accent-rose', 'accent-coral',
+  ];
+  for (const text of texts) {
+    for (const surface of ['bg-base', 'bg-channel', 'bg-members', 'bg-chat', 'bg-card', 'bg-input']) {
+      const found = contrast(lights.get(text), lights.get(surface));
+      assert.ok(found >= 4.5, `${text} on ${surface}: ${found}`);
+    }
+  }
 });

@@ -1,70 +1,84 @@
 # AGENTS.md — Veyvox
 
-Self-hosted Discord alternative (AGPL-3.0-only, independently maintained fork). The server is Rust (`crates/`), the clients are strict TypeScript in pnpm workspaces (`packages/`): Node `^22.22.2 || ^24.15.0 || >=26.0.0` + pnpm 10; `.nvmrc` selects Node 24, which Docker and CI use, and `rust-toolchain.toml` the compiler.
+Self-hosted Discord alternative (AGPL-3.0-only, independently maintained fork). Server and clients are Rust (`crates/`): apps for Windows, macOS, Linux and Android, and a page for browsers in WebAssembly. `rust-toolchain.toml` has the compiler. Node (`.nvmrc`) and pnpm 10 are only for the tooling in `scripts/`.
 
-Read `docs/systems/server.md` for how the server is built and `docs/decisions/0004-rust-server.md` for why.
+Read `docs/systems/server.md` for how the server is built and `docs/systems/clients.md` for the clients; why is in `docs/decisions/0004-rust-server.md` and `0006-native-clients.md`.
 
 ## Commands
 
 ```bash
 pnpm install
 cp .env.example .env          # then set JWT_SECRET (openssl rand -hex 32, min 32 chars)
-pnpm dev                      # server :3005 + web :5173 (dev ignores PORT; prod uses 3000)
-pnpm dev:server               # builds and runs the server only
-pnpm dev:web                  # Vite dev server only
+pnpm dev                      # builds the page (--fast) and runs the server with it on :3005 (dev ignores PORT; prod uses 3000)
+pnpm dev:server               # the server only
+pnpm dev:web                  # builds the page only; a running server delivers it
+cargo run -p veyvox-desktop   # the app
 
 cargo fmt --all --check
 cargo clippy --all-targets --all-features --locked -- -D warnings
 cargo test --locked                          # one test: cargo test -p veyvox --test api <name>
-cargo build -p veyvox-media                  # voice and video; needs C++ and Python, not on Windows (use WSL)
-bash scripts/package-app.sh <folder>         # the packages of the desktop app for this computer: clients.md
+cargo clippy -p veyvox-web -p veyvox-worklet --target wasm32-unknown-unknown --locked -- -D warnings
+bash scripts/check-apps.sh                   # the apps for computers with the engines of calls and pages; downloads WebRTC and Chromium
+cargo build -p veyvox-media                  # voice and video on the server; needs C++ and Python, not on Windows (use WSL)
 cargo build -p veyvox-game-js --profile game-engine --target wasm32-wasip1   # runs games written in JavaScript
-pnpm protocol                                # writes the TypeScript types of the wire format; commit them
 
-pnpm build                    # the web client (starts with the i18n check)
-pnpm typecheck                # shared, web, desktop, mobile + i18n check
-pnpm lint                     # eslint flat config, --max-warnings 0
-pnpm lint:prune               # run after FIXING a suppressed violation (see below)
-pnpm test                     # the suites of all packages
+pnpm build                    # the page as in a release, into target/page
+pnpm style                    # writes crates/ui/assets/style.css; after a new Tailwind class or a change in crates/ui/styles
+pnpm emoji                    # writes the emoji of the clients
+pnpm check:i18n               # keys, placeholders and plurals of all languages
+pnpm lint                     # eslint for the JavaScript that is left, --max-warnings 0
 pnpm test:tooling             # scripts, installer, workflows, documents, benchmarks
+pnpm test:browser             # the page in a real browser against target/debug/veyvox
 node benchmarks/bench.mjs     # what it can carry: benchmarks/README.md
-pnpm --filter @veyvox/web test -- <file|pattern>     # single web test
-pnpm --filter @veyvox/web test:e2e                   # client in a real browser against target/debug/veyvox
+bash scripts/package-app.sh packages   # the packages of the app for this computer
 ```
 
-CI (`ci.yml`): lint and types, clients and tooling, Rust with the end-to-end tests, and, when their files changed, voice and video, the container image, Windows native capture and Android. `Build & test` is the required check; `security.yml` and CodeQL are separate required ones. See `docs/systems/security-scanning.md`.
+CI (`ci.yml`): lint, tooling, Rust, the page with its browser tests, and, when their files changed, voice and video, the container image, the apps on Windows, macOS and Linux (`native-apps.yml`) and Android (`mobile-android.yml`). `Build & test` is the required check; `security.yml` and CodeQL are separate required ones. See `docs/systems/security-scanning.md`.
 
 ## Gotchas (read before touching code)
 
-- **Web build fails on i18n before tsc.** Any user-facing string must go through the catalogs (`docs/systems/localization.md`); server errors use the `ErrorCode` wire contract. Pending unconverted files live in `scripts/i18n-pending.txt` (`--write-pending` regenerates it).
-- **`packages/shared/src/protocol/types.ts` is generated** from `crates/protocol`. Change the Rust and run `pnpm protocol`.
-- **`pnpm lint` failure about stale suppressions is the point.** Pre-existing violations are counted in `eslint-suppressions.json`. If you fixed one, the run errors — run `pnpm lint:prune` and commit the smaller file. Never hand-edit suppressions to silence a new violation.
-- **Dockerfile copies paths one by one.** A build script that reads a new top-level path passes lint/typecheck/tests and still breaks the image. Add the `COPY` line; CI's `image` job catches misses.
-- **Desktop native module warns and continues.** `pnpm install` rebuilding `uiohook-napi` needs a C++ toolchain (`make`, `g++`, `python3`); without it install warns and skips. Only install the toolchain for desktop work.
+- **Any user-facing string goes through the catalogs** in `crates/locale/texts/` (`docs/systems/localization.md`); server errors use the `ErrorCode` wire contract. `pnpm check:i18n` fails otherwise.
+- **`crates/ui/assets/style.css` is generated** and committed. A class that nothing used before has no rule until `pnpm style` ran.
+- **`vendor/` has changed copies** of Blitz, its painter and libwebrtc. `vendor/README.md` says what is different; keep it true.
+- **`pnpm-workspace.yaml` has to stay**, although there are no packages: without it pnpm goes up from a git worktree and installs in the checkout around it.
+- **Dockerfile copies paths one by one.** A build script that reads a new top-level path passes all tests and still breaks the image. Add the `COPY` line; CI's `image` job catches misses.
+- **Blitz is not a browser.** No `<select>`, range input or media element, and some CSS is missing. Look at a change of the interface in the app and in a browser.
 - **`data/` (veyvox.db + uploads/ + backups/ + games/ + diagnostics/) is runtime state**, mounted at `/app/data` in the container. Never commit it, never delete it to "reset" someone else's instance.
 - **Migrations run at boot, after a copy of the database.** Add a numbered file in `crates/store/src/schema/`; never change one that was released. See `docs/systems/database.md`.
 
 ## Layout
 
 ```
+Shared
 crates/domain/    — the rules (permissions, ids) as pure Rust; no I/O
-crates/store/     — SQLite: schema, migrations, backups, conversion from 1.x
 crates/protocol/  — everything that goes over the wire
+crates/images/    — reading pictures nobody can trust
+
+Server
+crates/store/     — SQLite: schema, migrations, backups, conversion from 1.x
 crates/services/  — what the server does: checks, writes, tells people
 crates/server/    — the program `veyvox`: HTTP, WebSocket, settings; tests/api drives it from outside
 crates/media/     — the program `veyvox-media`: calls, on mediasoup
 crates/play/      — the program `veyvox-play`: real-time games, on QUIC
 crates/link/      — how the server talks to those two
 crates/plugins/, crates/game-js/ — the sandbox for games, and the engine for those in JavaScript
-crates/embed/     — the program `veyvox-embed`: games and players of other sites in the desktop app, on Chromium (CEF)
-crates/pages/, crates/game-link/ — the rules for those pages and the bridge of games; their connection on a computer
-crates/package/   — the program `veyvox-package`: installers and packages of the desktop app, and the lists for updates
-packages/shared/  — types, permissions, constants of the clients
-packages/web/     — React 19 + Vite + Tailwind 3 + Zustand 5 SPA (served by the server in prod)
-packages/desktop/ — Electron 45 wrapper (main, preload, keybinds); no longer released, replaced by crates/desktop
+
+Clients (docs/systems/clients.md has all of them)
+crates/client/    — connection, API, and what the server said (`World`)
+crates/call/      — the rules of a call on the side of a client
+crates/ui/        — every screen, in Dioxus; assets/ and styles/ too
+crates/locale/    — texts/ in 25 languages
+crates/desktop/, crates/native/, crates/platform/ — the app for computers
+crates/android/, crates/java/ — the app for Android
+crates/web/, crates/page/, crates/worklet/ — the page for browsers, and what builds it
+crates/call-host/, crates/rtc/, crates/audio/, crates/video/, crates/voice/ — devices, codecs and connections of calls
+crates/embed/, crates/pages/, crates/game-link/ — games and players of other sites
+crates/activity/, crates/old-app/, crates/update/, crates/package/ — running games, taking over, updates, packages
+
+vendor/           — changed copies of others' crates
 examples/bots/    — bots that show the API
 benchmarks/       — chat, database, calls, failures of calls, games; in no release
-scripts/          — Node tooling and the parts of install.sh/update.sh; NOT workspace packages
+scripts/          — Node tooling and the parts of install.sh/update.sh
 ```
 
 ## How to work
@@ -90,12 +104,12 @@ scripts/          — Node tooling and the parts of install.sh/update.sh; NOT wo
 
 Read the skill `rust-best-practices` before writing Rust (`skills-lock.json` says where it is from; `.agents/` is not in git). Beyond it, here:
 
-- **The server's architecture comes first.** Web, desktop, Android, games and tooling adapt to it; do not bend the server to keep one of them unchanged. What has to survive is people's data, sign-ins, bots and webhooks.
-- **Dependencies point inwards**: transport → services → `domain`. `domain` reads no database, socket or clock.
+- **The server's architecture comes first.** Clients, games and tooling adapt to it; do not bend the server to keep one of them unchanged. What has to survive is people's data, sign-ins, bots and webhooks.
+- **Dependencies point inwards**: transport → services → `domain`, and on the clients desktop, Android or page → `ui` → `client`, `call` → `domain`. `domain` reads no database, socket or clock.
 - **Make wrong states impossible to write**: a type per id (`UserId`, not `u64`), enums instead of flags, text parsed once at the edge.
-- **No panics outside tests.** Libraries return `thiserror` types; `anyhow` only in a binary's `main`. `unsafe` is forbidden.
+- **No panics outside tests.** Libraries return `thiserror` types; `anyhow` only in a binary's `main`. `unsafe` is forbidden but in the few crates that talk to a system, a graphics card or libwebrtc, with a reason at each block.
 - **Silence a lint with `#[expect(…, reason = "…")]`**, never `#[allow]`.
-- **The permission rules exist twice**, in `crates/domain` and `packages/shared`, because the clients show what the server decides. Both are tested with the cases in `crates/domain/tests/fixtures/permissions.json`.
+- **`client`, `call` and `ui` also run in browsers.** Nothing there may wait for a thread, read a file or ask the system: that is what `Host`, `Engine` and `Films` are for.
 
 ## This repository is public
 
@@ -104,13 +118,13 @@ Never commit, in code, tests, docs, plans, screenshots or commit messages: names
 ## Rules
 
 - **One selected server, native IDs.** Use the authenticated native account ID for comparisons, permissions and calls, and the existing primary API/socket. Current-server metadata scopes caches/transfers/drafts, never alternate credentials. Preserve exact legacy usernames; do not infer identity from `@`. See `auth.md`.
-- **TypeScript strict, no `any`. Complete implementations only** — no placeholders, TODO stubs, or partial components. Match surrounding patterns; don't introduce new ones.
+- **Complete implementations only** — no placeholders, TODO stubs, or partial components. Match surrounding patterns; don't introduce new ones.
 - **No new dependencies without justification.** Must be permissive (MIT/ISC/Apache-2.0/BSD) or weak-copyleft only at arm's length. Never strong copyleft (GPL/AGPL) or SSPL/BUSL/non-commercial — incompatible with `AGPL-3.0-only`.
-- **Architectural changes need a design note first** (a short issue laying out problem, approach, and alternatives): new global mechanisms, framework deps/platforms, DB schema, REST/WS contracts, permission model, preload bridge, or anything spanning >2 subsystems.
+- **Architectural changes need a design note first** (a short issue laying out problem, approach, and alternatives): new global mechanisms, framework deps/platforms, DB schema, REST/WS contracts, permission model, or anything spanning >2 subsystems.
 - **Update `docs/systems/*.md` in the same PR when you change** schema, API routes, WS events, permissions, voice, design system, or localization. Never for plain UI/logic fixes.
 - **Design system "Aether Drift"** (`docs/systems/design-system.md`): floating elements use glass (`.glass*`), never `bg-surface-elevated`; form inputs use `.input-standard` / `.input-search` / `.input-embedded` / `.input-danger` (no resting borders); brand primary `#7c6cf6`.
-- **PR-ready means**: `pnpm build` and `pnpm dev` start clean + affected tests pass + `pnpm lint` and `cargo clippy` exit 0 + spec updated + you ran the thing (screenshot/recording for packaging or UI changes).
+- **PR-ready means**: what you changed builds and starts clean + affected tests pass + `pnpm lint` and `cargo clippy` exit 0 + spec updated + you ran the thing (screenshot/recording for packaging or UI changes).
 
 ## Subsystem specs
 
-One file per subsystem under `docs/systems/` — **read the one you touch before changing it**: `server`, `database`, `api`, `websocket`, `permissions`, `voice`, `auth`, `bots`, `webhooks`, `dm-system`, `push`, `spaces`, `social`, `sounds`, `soundboard`, `games-platform`, `activity-presence`, `clients`, `admin`, `uploads`, `embeds`, `search`, `desktop`, `desktop-security`, `mobile-ui`, `mobile-native`, `message-list`, `design-system`, `localization`, `diagnostics`, `deployment`, `security-scanning`, `web-security` (all `.md`).
+One file per subsystem under `docs/systems/` — **read the one you touch before changing it**: `server`, `database`, `api`, `websocket`, `permissions`, `voice`, `auth`, `bots`, `webhooks`, `dm-system`, `push`, `spaces`, `social`, `sounds`, `soundboard`, `games-platform`, `activity-presence`, `clients`, `admin`, `uploads`, `embeds`, `search`, `desktop`, `desktop-security`, `mobile-ui`, `mobile-native`, `message-list`, `design-system`, `localization`, `diagnostics`, `deployment`, `security-scanning`, `web-security`, `clients` (all `.md`).

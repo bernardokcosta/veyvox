@@ -4,6 +4,7 @@
 mod account;
 mod commands;
 mod files;
+mod reports;
 mod stickers;
 
 use std::{net::SocketAddr, time::Duration};

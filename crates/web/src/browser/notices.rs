@@ -175,6 +175,9 @@ impl Notifier {
     }
 }
 
+/// What comes before the person in the tag of their request.
+const FRIEND: &str = "friend:";
+
 /// Closes these of the notifications of a worker.
 async fn close(
     worker: &ServiceWorkerRegistration,
@@ -195,7 +198,7 @@ fn tag(about: About) -> String {
     match about {
         About::Message { conversation, .. } => format!("msg:{conversation}"),
         About::Call(id) => format!("call:{id}"),
-        About::Friend(id) => format!("friend:{id}"),
+        About::Friend(id) => format!("{FRIEND}{id}"),
         About::Update => "update".to_owned(),
         About::Test => "msg:test".to_owned(),
     }
@@ -217,7 +220,7 @@ fn data(about: About) -> Result<JsValue, JsValue> {
             "isMention": is_mention,
         }),
         About::Call(id) => json!({ "kind": "incoming_call", "channelId": id.to_string() }),
-        About::Friend(id) => json!({ "kind": "friend_request", "id": id.to_string() }),
+        About::Friend(id) => json!({ "kind": "friend_request", "tag": format!("{FRIEND}{id}") }),
         About::Update | About::Test => json!({}),
     };
     JSON::parse(&data.to_string())
@@ -238,6 +241,10 @@ fn read(data: &JsValue) -> Option<About> {
             is_mention: is_mention(data),
         }),
         "incoming_call" => Some(About::Call(conversation()?)),
+        "friend_request" => {
+            let tag = text(data, "tag")?;
+            Some(About::Friend(tag.strip_prefix(FRIEND)?.parse().ok()?))
+        }
         _ => None,
     }
 }

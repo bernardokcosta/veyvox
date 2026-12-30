@@ -291,6 +291,20 @@ impl Films for Cinema {
         Box::pin(async move { news.next().await })
     }
 
+    fn plays_hevc(&self) -> bool {
+        // Safari does, and others where the graphics card can.
+        let video = web_sys::window()
+            .and_then(|it| it.document())
+            .and_then(|it| it.create_element("video").ok())
+            .and_then(|it| it.dyn_into::<HtmlVideoElement>().ok());
+        video.is_some_and(|it| {
+            ["hvc1", "hev1"].iter().any(|name| {
+                !it.can_play_type(&format!("video/mp4; codecs=\"{name}\""))
+                    .is_empty()
+            })
+        })
+    }
+
     fn pictures(&self, film: FilmId) -> Element {
         let cinema = self.clone();
         rsx! {

@@ -13,6 +13,7 @@ mod giphy;
 mod invite;
 pub mod link;
 mod origin;
+pub mod reports;
 pub mod session;
 pub mod stickers;
 mod tasks;

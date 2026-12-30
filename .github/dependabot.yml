@@ -1,8 +1,8 @@
 # Dependabot keeps dependencies and CI actions patched. Four ecosystems:
-#   - npm      → the pnpm workspace (Dependabot reads pnpm-lock.yaml v9)
+#   - npm      → the tools for development (pnpm-lock.yaml)
 #   - cargo    → the Rust workspace
 #   - github-actions → action version bumps (feeds the SHA-pin comments)
-#   - docker   → the Dockerfile base image (FROM node:24-slim, digest-pinned)
+#   - docker   → the base images of the Dockerfile (pinned by digest)
 #
 # NOTE (intentional): there is NO docker entry for docker-compose.yml. It sits
 # at the same "/" directory (a second docker entry would collide on
@@ -23,17 +23,6 @@ updates:
           - minor
           - patch
     ignore:
-      # uiohook-napi is pinned by an exact-version pnpm patch
-      # (patches/uiohook-napi@1.5.5.patch). A bump makes the patch path stop
-      # matching, breaking `pnpm install --frozen-lockfile` in CI and both
-      # Docker stages until the patch is regenerated. Bump it by hand.
-      - dependency-name: uiohook-napi
-
-      # Vitest 5.1.2 cannot read a Blob of jsdom 31.3.0, which breaks the tests that stage a
-      # picture. Delete this when a newer Vitest can.
-      - dependency-name: jsdom
-        versions: ["31.3.0"]
-
       # ---------------------------------------------------------------------
       # Framework majors we have deliberately deferred.
       #
@@ -53,27 +42,9 @@ updates:
       # `@tailwindcss/postcss` and replaces the JS config model that the
       # Aether Drift design system is built on (docs/systems/design-system.md).
       # Unblock: a dedicated PR that ports the theme, the surface/input tiers
-      # and globals.css.
+      # and crates/ui/styles.
       - dependency-name: tailwindcss
         update-types: ["version-update:semver-major"]
-
-      # TypeScript stays on 6. The workspace no longer uses baseUrl or node10
-      # resolution, but typescript-eslint only supports versions below 6.1.
-      # Unblock: a typescript-eslint release that accepts TypeScript 7.
-      - dependency-name: typescript
-        update-types: ["version-update:semver-major"]
-
-      # Keep @types/node changes deliberate and per-package. The manifests
-      # select their own versions, while CI and Docker run Node 24.
-      # Types alone do not establish runtime API availability.
-      #
-      # This one is ignored OUTRIGHT, not just for majors, which is the
-      # exception to the rule stated above. Dependabot's npm updater resolves
-      # one version per dependency across the whole pnpm workspace and cannot
-      # express a per-package split; a grouped rewrite can remove that deliberate
-      # distinction. Review actual runtime APIs when changing these versions.
-      # Unblock: whenever a runtime moves, in that same PR, per package.
-      - dependency-name: "@types/node"
 
   - package-ecosystem: cargo
     directory: /
@@ -98,14 +69,3 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    ignore:
-      # The base image moves on purpose, not on release. docs/systems/deployment.md
-      # sets the policy: retain the pinned LTS line (24), evaluate 26 after its
-      # 2026-10-28 LTS transition in a PR that also moves .nvmrc and resolves
-      # the multi-arch index digest. Odd-numbered lines (25, 27, ...) are
-      # Current only and never qualify.
-      # Digest refreshes within the pinned line still flow: this ignores majors
-      # only.
-      # Unblock: the Node 26 PR described above, then delete this entry.
-      - dependency-name: node
-        update-types: ["version-update:semver-major"]

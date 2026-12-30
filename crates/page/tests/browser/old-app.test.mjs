@@ -33,13 +33,14 @@ async function signIn(name, options) {
 
 /** What `preload.ts` of 1.18 put into the page, as far as this one looks at it. */
 function oldBridge() {
-  const calls = window.asked = [];
-  window.veyvox = {
+  const page = globalThis;
+  const calls = page.asked = [];
+  page.veyvox = {
     getUpdateStatus: async () => ({ capability: 'auto', status: { phase: 'checking' } }),
-    onUpdateStatusChanged: (callback) => { window.tell = callback; },
+    onUpdateStatusChanged: (callback) => { page.tell = callback; },
     checkForUpdates: () => calls.push('check'),
     installUpdate: () => calls.push('install'),
-    onScreenShareSources: (callback) => { window.askWhatToShare = callback; },
+    onScreenShareSources: (callback) => { page.askWhatToShare = callback; },
     selectScreenSource: (id) => calls.push(`share ${id}`),
   };
 }

@@ -319,6 +319,7 @@ fn Answered(message: MessageId, text: String, head: Head) -> Element {
             }
             span {
                 class: "inline-flex items-center gap-0.5 text-[14px] font-bold text-txt-primary whitespace-nowrap flex-shrink-0",
+                dir: "auto",
                 style: color,
                 {head.named.name}
             }
@@ -460,7 +461,7 @@ fn Body(message: Shared) -> Element {
             Form::Picture => rsx! {},
             Form::Sticker | Form::Text if text.is_empty() => rsx! {},
             Form::Sticker | Form::Text => rsx! {
-                div { class: "text-txt-message text-[15px] leading-[1.5] break-words whitespace-pre-wrap",
+                div { class: "text-txt-message text-[15px] leading-[1.5] break-words whitespace-pre-wrap", dir: "auto",
                     if let Some(address) = sticker {
                         img {
                             src: "{address}",
@@ -809,7 +810,7 @@ pub(super) fn OutgoingRow(message: Outgoing, has_head: bool) -> Element {
                     Name { head, when }
                 }
                 div { class: "flex flex-col gap-1",
-                    div { class: "text-txt-message text-[15px] leading-[1.5] break-words whitespace-pre-wrap",
+                    div { class: "text-txt-message text-[15px] leading-[1.5] break-words whitespace-pre-wrap", dir: "auto",
                         if let Some(address) = sticker_address(&message.content) {
                             img {
                                 src: "{address}",

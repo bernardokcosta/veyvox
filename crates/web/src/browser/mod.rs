@@ -14,7 +14,7 @@ mod old_app;
 mod pictures;
 mod renewal;
 mod sounds;
-mod storage;
+pub(crate) mod storage;
 mod texts;
 mod touch;
 mod workers;

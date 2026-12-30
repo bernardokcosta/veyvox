@@ -410,6 +410,7 @@ fn Writer(
                     Mirror { commands, draft: text, shown, scroll: scroll() }
                     textarea {
                         class: "{TEXT} absolute inset-0 h-full resize-none bg-transparent outline-none text-transparent caret-txt-primary placeholder:text-txt-tertiary",
+                        dir: "auto",
                         value: "{shown.read().text}",
                         placeholder,
                         "aria-label": texts.get("chat:composer.sendMessage"),

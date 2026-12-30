@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use veyvox_client::{Origin, Token};
+use veyvox_client::{Origin, Token, reports::CRASHED_AT};
 use veyvox_ui::{Adopted, Device, adopt, is_new};
 use web_sys::Window;
 
@@ -11,6 +11,13 @@ const OWN: &str = "veyvox:";
 /// The page before this one had it under the same name, so nobody has to sign in again when
 /// the page changes.
 const TOKEN: &str = "veyvox_token";
+
+/// Keeps where the page failed, until it is open again.
+pub(crate) fn keep_crash(place: &str) {
+    if let Some(window) = web_sys::window() {
+        Storage::of(&window).write(CRASHED_AT, &format!("\"{place}\""));
+    }
+}
 
 /// `localStorage`, if the browser lets the page have any.
 pub(super) struct Storage(Option<web_sys::Storage>);

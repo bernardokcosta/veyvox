@@ -36,7 +36,7 @@ const SUBSYSTEMS: &[&str] = &[
     "security",
 ];
 const LEVELS: &[&str] = &["info", "warning", "error"];
-const CLIENTS: &[&str] = &["web", "desktop"];
+const CLIENTS: &[&str] = &["web", "desktop", "android"];
 const ERROR_NAMES: &[&str] = &[
     "Error",
     "TypeError",
@@ -419,7 +419,7 @@ fn is_version(text: &str) -> bool {
         && label.is_none_or(is_label)
 }
 
-/// A place in a script of the client: `index-abc.js:12:34`.
+/// A place in the source code of the client: `app.rs:12:34`.
 fn is_frame(text: &str) -> bool {
     let mut parts = text.rsplitn(3, ':');
     let (Some(column), Some(line), Some(file)) = (parts.next(), parts.next(), parts.next()) else {
@@ -431,7 +431,7 @@ fn is_frame(text: &str) -> bool {
 
     is_number(column, 8)
         && is_number(line, 8)
-        && matches!(extension, "js" | "cjs" | "mjs" | "ts" | "tsx")
+        && matches!(extension, "rs" | "js" | "cjs" | "mjs" | "ts" | "tsx")
         && (1..=100).contains(&name.len())
         && name
             .bytes()
@@ -452,7 +452,7 @@ mod tests {
             "desktopVersion": "1.2.3-beta.1", "client": "desktop", "at": 1, "count": 2, "status": 500,
             "reason": 1006, "attempt": 3, "durationMs": 4, "method": "GET", "route": "/api/spaces/:id",
             "state": "failed", "directive": "img-src", "errorName": "TypeError",
-            "errorCode": "ECONNRESET", "frames": ["index-a1.js:1:2"],
+            "errorCode": "ECONNRESET", "frames": ["index-a1.js:1:2", "app.rs:12:3"],
         })
     }
 

@@ -4,18 +4,18 @@ A game is a package that an admin installs. People play it in a voice channel, t
 in the call. This document is for somebody who writes a game, and for somebody who works on the part of
 Veyvox that runs games.
 
-- To write a game: start with "What a game is". The types are in `packages/shared/src/gamePluginApi.ts` and
-  `packages/shared/src/games.ts`.
+- To write a game: start with "What a game is". Everything a game can call, send and hear is described here;
+  there is no package with types.
 - To work on Veyvox: the table at the end says where the code is.
 
 ## The parts
 
 ```mermaid
 flowchart LR
-  page["the page of the game (iframe)"] -- "postMessage: the bridge" --> web["Veyvox in the browser"]
-  web -- "HTTP: state, commands" --> server["veyvox"]
+  page["the page of the game (iframe)"] -- "postMessage: the bridge" --> client["the client of Veyvox"]
+  client -- "HTTP: state, commands" --> server["veyvox"]
   server -- "calls" --> plugin["the server part (wasm sandbox)"]
-  web -- "QUIC, or WebSocket" --> play["veyvox-play"]
+  client -- "QUIC, or WebSocket" --> play["veyvox-play"]
   play -- "128 steps a second" --> rules["the simulation (wasm), optional"]
   server -- "opens and closes rooms" --> play
 ```
@@ -23,7 +23,7 @@ flowchart LR
 | Part of a game | Runs | Needed |
 |---|---|---|
 | Server part | in a sandbox of the server | yes. It has the rooms and the rules |
-| Page | in an iframe of each player; the app for computers has an [engine](#in-the-app-for-computers) for it | yes |
+| Page | in an iframe of each player: in the browser, in the [engine](#in-the-app-for-computers) of the app for computers, or in a web view on Android | yes |
 | Simulation | in `veyvox-play`, 128 steps a second | no. Only for games in real time |
 
 A game of cards needs only the first two. A game in which people run around needs real-time messages
@@ -95,7 +95,7 @@ the manifest does not name throws.
 | `ranking.read` | `host.progression.readRanking` |
 | `ranking.write` | `host.progression.settleRound` |
 | `realtime.data` | messages between the players in real time, and the simulation |
-| `realtime.direct` | fast messages from browser to browser. **Only in `optionalPermissions`**, and only with `realtime.data` |
+| `realtime.direct` | fast messages from player to player. **Only in `optionalPermissions`**, and only with `realtime.data` |
 
 A manifest without `permissions` has the first four.
 
@@ -264,7 +264,7 @@ Each message is four bytes of length (little endian), then JSON of at most 4 MiB
 `body` and `query` come from the page of the game and can be anything. The server only makes sure who `userId`
 is, that they sit in the call and that the room is one of that channel.
 
-An error whose message is one of the codes of the server (`packages/shared/src/errors.ts`) reaches the page as
+An error whose message is one of the codes of the server (`crates/protocol/src/error_codes.rs`) reaches the page as
 that code. Every other error is `internal_error` for the page, and stands in the log.
 
 ### What the game can ask
@@ -320,7 +320,7 @@ faster than that belongs into real-time messages.
 which room it has open. The server passes it on only if that room is open in that call, and adds the name of the
 game. It ends when the person leaves the room or the call, or the room is over.
 
-**On the screen.** `GamesPicker` lists the games of the space. An open room is a tile in the call with a button to
+**On the screen.** The call has a list of the games of the space. An open room is a tile in the call with a button to
 join, and nobody loads or hears a game before they press it. A minimized game stays loaded and goes on. If the
 connection of the call breaks, the page of the game stays for up to 60 seconds, so that a match survives it.
 
@@ -466,8 +466,8 @@ moment `createRoom` has answered, and throws before.
 
 ### Direct connections
 
-With `realtime.direct`, and if an admin allowed it, `fast` messages between two players go from browser to browser
-(WebRTC). That saves the way over the server.
+With `realtime.direct`, and if an admin allowed it, `fast` messages between two players go directly from one to the
+other (WebRTC). That saves the way over the server.
 
 | The admin | What happens |
 |---|---|
@@ -485,9 +485,9 @@ always works.
 2. The server looks whether the person sits in that call and has that room open, and answers
    `{url, certificate, relay, ticket, stun?}`. The ticket is good for one connection and 30 seconds. `stun` is there
    only if direct connections are allowed.
-3. A worker connects to `url` with WebTransport. The certificate is made by `veyvox-play` itself. The browser
-   accepts it because it gets its SHA-256 in the answer, so no domain and no certificate of the operator is needed.
-   Browsers accept such certificates for two weeks at most; there is a new one every 4 days.
+3. The client connects to `url`: a browser with WebTransport, in a worker, and the apps with QUIC. The certificate is
+   made by `veyvox-play` itself. It is accepted because its SHA-256 is in the answer, so no domain and no certificate
+   of the operator is needed. Browsers accept such certificates for two weeks at most; there is a new one every 4 days.
 4. If nothing is connected after 2.5 seconds, or the browser has no WebTransport, it uses the WebSocket `/api/play` of
    the server. All messages arrive there too, but a lost packet holds up everything behind it.
 5. If the connection breaks, it tries again at once, then after 250 ms, 1 s and every 2 s, and changes between
@@ -496,8 +496,9 @@ always works.
 A connection without a sign of life for 10 seconds is over. Leaving the room or the call, opening another room and
 the end of the room close it. A person has one game connection at a time.
 
-While a game is connected, `utils/shareUplink.ts` lowers the bitrate of the own screen share if the share fills the
-upload. Otherwise the messages of the game wait behind it ([voice.md](voice.md#a-share-beside-a-game)).
+While a game is connected, the client lowers the bitrate of the own screen share if the share fills the upload
+(`crates/call/src/quality/uplink.rs`). Otherwise the messages of the game wait behind it
+([voice.md](voice.md#a-share-beside-a-game)).
 
 ### Ports and settings
 
@@ -520,8 +521,7 @@ upload. Otherwise the messages of the game wait behind it ([voice.md](voice.md#a
 ## The bridge
 
 The page of a game talks to Veyvox with `postMessage`. Each message is an object with a `type`: `game:…` from the
-game, `host:…` from Veyvox. The types are `VeyvoxGameBridgeClientMessage` and `VeyvoxGameBridgeHostMessage` in
-`packages/shared/src/games.ts`.
+game, `host:…` from Veyvox. They are read and written in `crates/pages/src/bridge/`, the same for all clients.
 
 The page sends `game:ready` when it listens, and gets `host:init`:
 
@@ -561,7 +561,7 @@ cannot act in another room or for somebody else.
 
 `game:storage_get {requestId, key}` and `game:storage_set {requestId, key, value}`, answered with
 `host:storage_response`. `null` deletes. Keys have up to 128 characters, values up to 32 KiB. It is kept **in this
-browser only**, for settings of the game. The page has no `localStorage` of its own, because it has no origin.
+browser or app only**, for settings of the game. The page has no `localStorage` of its own, because it has no origin.
 Whatever must be the same for everybody belongs into the server part, as long as the room is open.
 
 ### Sound
@@ -601,9 +601,9 @@ Veyvox uses them only for push-to-talk, mute and deafen. Camera, screen share an
 game. All keys count as released when the game or the window loses the keyboard. If push-to-talk is on a key of
 the game, the person is told once.
 
-`gameFocusKeeper.ts` brings the keyboard back to the game after a click on a button of Veyvox, a closed panel and a
-change of fullscreen. It does not while the person types, has a menu or dialog open, holds the pointer, has
-selected text, or walks through the page with Tab.
+In a browser, `Keeper` in `crates/web/page/games.js` brings the keyboard back to the game after a click on a button of
+Veyvox, a closed panel and a change of fullscreen. It does not while the person types, has a menu or dialog open,
+holds the pointer, has selected text, or walks through the page with Tab.
 
 ### The mouse
 
@@ -715,7 +715,7 @@ A game is code of somebody else. An admin decides to install it, and these limit
 above. A mistake in the JavaScript engine is inside that sandbox as well.
 
 **What a game never gets from Veyvox:** the session of a player, e-mail addresses, messages, IP addresses, and anything
-of other games. It gets ids, names and pictures of people in the space. With `realtime.direct` the browsers of the
+of other games. It gets ids, names and pictures of people in the space. With `realtime.direct` the clients of the
 players learn each other's address; Veyvox does not pass it to the page of the game.
 
 ## Measuring
@@ -727,7 +727,7 @@ players learn each other's address; Veyvox does not pass it to the page of the g
 | The connection | `rttMs`, `lossPercent` and `congested` in `host:realtime_state` |
 | A running server | the metrics `veyvox_game_plugin_starts_total`, `veyvox_game_plugin_crashes_total`, `veyvox_game_plugins_running` and `veyvox_game_rooms` |
 
-Measure your own frames in the game itself. In browsers made from Chromium, and in the desktop app, its page has a
+Measure your own frames in the game itself. In browsers made from Chromium, and in the app for computers, its page has a
 process of its own, but the graphics card is shared with the call.
 
 ## Where it is
@@ -744,17 +744,18 @@ process of its own, but the graphics card is shared with the call.
 | `crates/play/` | `veyvox-play`: `door.rs` lets in, `room.rs` passes on, `simulation.rs` and `simulation/module.rs` calculate, `pace.rs` limits, `wire.rs` has the bytes, `relay.rs` is the way over the WebSocket, `stun.rs` tells addresses |
 | `crates/protocol/src/play.rs` | messages between the server and `veyvox-play` |
 | `crates/protocol/src/games.rs` | what clients hear of games and their rooms |
-| `crates/ui/src/{games,pages}/` | choosing and playing in the native client: `arcade.rs` has the game that is open, `pages/view.rs` shows a page and hears the mouse and keys for it |
+| `crates/ui/src/{games,pages}/` | choosing and playing, in every client: `arcade.rs` has the game that is open, `pages/view.rs` shows a page and hears the mouse and keys for it |
 | `crates/pages/` | rules without a system: the bridge, the connection, what a page may reach, and what the app and the engine say to each other |
-| `crates/game-link/` | the connection of a game on a computer: QUIC and WebSocket |
-| `crates/embed/` | the engine for pages on a computer; the scripts beside a game are in `crates/pages/src/page/` |
+| `crates/pages/src/page/` | the scripts beside a game: `bridge.js` hands messages on, `links.js` makes direct connections, `sounds.js` plays |
+| `crates/game-link/` | the connection of a game: QUIC and WebSocket in the apps, WebTransport and WebSocket in a browser |
+| `crates/web/src/pages/` | games in a browser: the frame, and the worker that has the rules and the connection |
+| `crates/web/page/games.js` | in a browser: keeps the frame over its place, as one that is moved starts over; the keyboard; the whole screen |
+| `crates/embed/` | the engine for pages on a computer |
 | `crates/desktop/src/pages/` | finds, starts and ends the engine, and holds the mouse |
+| `crates/android/src/pages/` | the web views of Android, which lie behind what the app draws |
 | `crates/server/src/http/{games,game_pages}.rs` | routes; files and their policy |
 | `crates/server/src/config/operations.rs` | settings of server parts; those of `veyvox-play` are in `crates/play/src/config.rs` |
-| `packages/shared/src/{games,gamePluginApi}.ts` | types for the client and for authors |
-| `packages/web/src/games/channel/` | the connection in the browser: `GameChannel.ts` in the page, `channel.worker.ts` and `session.ts` in the worker, `transport.ts` for the two ways, `DirectWay.ts` and `GameDirectLinks.ts` for direct connections |
-| `packages/web/src/components/games/` | `GameSession` keeps the frame, `GameIframeHost` is the frame, `VeyvoxGameBridge` the bridge, `gamePresentation` the screen, `GamesPicker`, `GameTile` and `GameStage` what people see |
-| `packages/web/src/stores/gameStore.ts` | which room is open |
 
 Tests are in `crates/server/tests/api/games/`, `crates/server/tests/api/play.rs`, `crates/play/tests/play/`,
-`crates/plugins/tests/`, `crates/game-js/tests/`, `crates/embed/tests/` and `scripts/embed-links.test.mjs`, and beside the files of the web client.
+`crates/plugins/tests/`, `crates/game-js/tests/`, `crates/embed/tests/`, `crates/page/tests/browser/games.test.mjs`,
+`scripts/embed-links.test.mjs` and `scripts/web-games.test.mjs`, and beside the code in `crates/pages`.

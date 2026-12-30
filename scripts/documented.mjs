@@ -1,5 +1,5 @@
 // What the server can do according to its code, and according to its documents.
-// `scripts/server-docs.test.mjs` compares the two.
+// `scripts/docs.test.mjs` compares the two.
 import fs from 'node:fs';
 import path from 'node:path';
 

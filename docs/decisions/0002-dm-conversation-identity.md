@@ -6,6 +6,9 @@
 | Date | 2026-09-28 |
 | Issue | [#345](https://github.com/TheZwiss/backspace/issues/345) (follow-ups of #344) |
 
+The paths are those of the server and the clients in TypeScript, which are gone since 1.19
+([ADR 0004](0004-rust-server.md), [ADR 0006](0006-native-clients.md)).
+
 ## Summary
 
 A DM conversation has one key, `federatedId`, and each side computes it in

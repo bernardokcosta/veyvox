@@ -15,6 +15,8 @@ use crate::{
     texts::use_texts,
 };
 
+/// Whether what is heard on this device can go with its screen.
+const HEARS_SYSTEM: bool = !cfg!(target_os = "android");
 const BITS: f64 = 1000.0;
 const NOTE: &str = "text-[10px] text-txt-tertiary mt-0.5";
 const STOP: &str = "M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z";
@@ -152,7 +154,9 @@ pub(crate) fn QualityControls() -> Element {
                 Bitrate { custom: fitted.custom_bitrate_kbps, limits }
             }
             ForceSdr { is_wanted: choice.force_sdr }
-            SystemSound { is_wanted: choice.share_audio }
+            if HEARS_SYSTEM {
+                SystemSound { is_wanted: choice.share_audio }
+            }
         }
     }
 }

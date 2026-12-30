@@ -33,13 +33,15 @@ pub(crate) fn Opener(
     let mut element = use_signal(|| None::<Handle>);
     let Some(user) = user else {
         return rsx! {
-            span { class, style, {children} }
+            span { class, style, dir: "auto", {children} }
         };
     };
     rsx! {
         span {
             class: "cursor-pointer {class}",
             style,
+            // Names have a direction of their own.
+            dir: "auto",
             onmounted: move |event| element.set(Some(Handle(event.data()))),
             onclick: move |event| {
                 event.stop_propagation();

@@ -1,6 +1,6 @@
 //! The files of a message.
 
-use std::time::Duration;
+use std::{rc::Rc, time::Duration};
 
 use dioxus::prelude::*;
 use veyvox_locale::Formats;
@@ -8,7 +8,7 @@ use veyvox_protocol::Attachment;
 
 use super::menu::{Enlarge, Pointed, Thing};
 use crate::{
-    films::{Phase, Player, Song, use_film},
+    films::{Films, Phase, Player, Song, use_film},
     parts::picture_address,
     texts::use_texts,
     transfers::use_transfers,
@@ -116,7 +116,8 @@ fn Video(file: ReadSignal<Attachment>) -> Element {
     let pointed: Pointed = use_context();
     let save = use_save(file);
     let film = use_film(&picture_address(&file.peek().filename));
-    let is_playable = file.read().playable != Some(false);
+    let plays_hevc = use_hook(|| consume_context::<Rc<dyn Films>>().plays_hevc());
+    let is_playable = plays_hevc || file.read().playable != Some(false);
     use_hook(move || {
         let file = file.peek();
         // Nothing is known of it yet that could be shown.

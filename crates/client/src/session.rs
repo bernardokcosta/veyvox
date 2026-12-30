@@ -20,7 +20,7 @@ use std::{collections::BTreeSet, time::Duration};
 use veyvox_domain::ids::{ConversationId, MessageId, SpaceId};
 use veyvox_protocol::{
     ClientEvent, CreateMessage, DmChannel, Friend, FriendRequest, FullSpace, Message,
-    NotificationSetting, Pins, ServerEvent,
+    NotificationSetting, PROTOCOL, Pins, ServerEvent,
 };
 
 use crate::{
@@ -28,6 +28,7 @@ use crate::{
     api::{Answer, Api, Failure},
     connection::Notice,
     link::{Link, Speaker},
+    reports::Trouble,
     tasks::{Movable, Tasks},
     time::{Instant, sleep, sleep_until},
     world::{Need, World, history::Window, outbox::Delivery},
@@ -264,7 +265,10 @@ impl Session {
     fn heard(&mut self, notice: Notice) -> Update {
         match notice {
             Notice::Event(event) => {
-                match *event {
+                match &*event {
+                    ServerEvent::Error { error } => {
+                        self.api.reports().tell(Trouble::Refused(error.code));
+                    }
                     ServerEvent::Ready(_) => self.begin(),
                     // What could not be asked during the break.
                     ServerEvent::Resumed if !self.to_count.is_empty() => {
@@ -275,10 +279,16 @@ impl Session {
                 Update::Event(event)
             }
             Notice::Online(is_online) => {
+                if self.is_online && !is_online {
+                    self.api.reports().tell(Trouble::Offline);
+                }
                 self.is_online = is_online;
                 Update::Online(is_online)
             }
-            Notice::Incompatible => Update::Incompatible,
+            Notice::Incompatible => {
+                self.api.reports().tell(Trouble::Incompatible);
+                Update::Incompatible
+            }
             Notice::Refused => {
                 // Whether the session is over, or the server only had trouble.
                 self.load(
@@ -309,6 +319,16 @@ impl Session {
         self.load(
             |api| async move { api.notification_settings().await },
             Update::NotificationSettings,
+            Update::Nothing,
+        );
+        // A newer server can expect something else of a client. An older one says less, which
+        // this client knows.
+        self.load(
+            |api| async move { api.instance_info().await },
+            |info| match info.protocol {
+                ..=PROTOCOL => Update::Nothing,
+                _ => Update::Incompatible,
+            },
             Update::Nothing,
         );
     }

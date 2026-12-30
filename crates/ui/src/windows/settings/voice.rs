@@ -13,8 +13,10 @@ use self::{
 use super::page::Page;
 use crate::{
     calls::{CLICK_DELAY, percent, use_call, use_phone},
+    host::use_host,
     layout::use_layout,
     parts::{Group, Icon, OWN_LINE, Radio, Slider, Toggle},
+    settings::use_settings,
     texts::use_texts,
 };
 
@@ -36,6 +38,8 @@ pub(super) fn Voice() -> Element {
     use_hook(|| phone.ask_for_devices());
     let settings = use_call(|session| session.settings().clone());
     let choices = phone.choices().read().clone();
+    let mut device = use_settings();
+    let host = use_host();
     let delay = u64::from(choices.click_delay);
     let get = |key: &str| texts.get(&format!("settings:voice.{key}"));
     rsx! {
@@ -55,8 +59,11 @@ pub(super) fn Voice() -> Element {
                 Line {
                     label: get("volume.messageSound.label"),
                     hint: get("volume.messageSound.description"),
-                    is_on: choices.hears_every_message,
-                    onchange: move |is_on| phone.choose(|it| it.hears_every_message = is_on),
+                    is_on: device.read().every_message_sounds,
+                    onchange: move |is_on| {
+                        device.write().every_message_sounds = is_on;
+                        device.peek().save(&*host);
+                    },
                 }
             }
             // There is no room for either on a phone.

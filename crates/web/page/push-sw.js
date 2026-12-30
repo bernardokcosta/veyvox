@@ -3,10 +3,9 @@
  *
  * Shows what the server pushes, and routes a click on a notification to the
  * app. It is registered under a scope no page lives in, so it controls nothing
- * and serves no request. It is not part of the app's Workbox worker, which
- * waits for the update prompt before it activates.
+ * and serves no request. The worker that keeps the page (sw.js) is another one.
  *
- * A push carries data, not sentences (`PushPayload` in @veyvox/shared). The
+ * A push carries data, not sentences (`PushPayload` in crates/protocol). The
  * page leaves the words in Cache Storage, in the language chosen there.
  */
 
@@ -100,7 +99,7 @@ self.addEventListener('push', (event) => {
       silent: push.kind === 'missed_call',
       icon: '/icons/icon-192.png',
       requireInteraction: push.kind === 'incoming_call',
-      data: { kind: push.kind, id: push.id, channelId: push.channelId, spaceId: push.spaceId ?? undefined },
+      data: { kind: push.kind, tag: push.tag, id: push.id, channelId: push.channelId, spaceId: push.spaceId ?? undefined },
     });
     if (push.kind === 'incoming_call') await closeRing(push.tag);
   })());

@@ -51,6 +51,7 @@ use crate::{
     talk::{InHand, Poke, Pokes, use_handed, use_kept_drafts, use_positions_provider},
     texts::{Texts, use_texts},
     transfers::use_kept_transfers,
+    troubles::use_troubles,
     updates::{UpdateNotice, use_updates_provider},
     upgrade::{UpgradePrompt, upgrade},
     viewers::use_viewers_provider,
@@ -420,6 +421,7 @@ fn Inside(api: ReadSignal<Api>, token: ReadSignal<Token>) -> Element {
     let mut desk = use_context_provider(|| Desk::new(known, account));
     let phone = use_phone_provider(use_context(), known, desk);
     use_look_of_call();
+    use_troubles(&phone, account);
     let board = use_board_provider(&phone, desk);
     use_library_provider();
     let arcade = use_arcade_provider(&phone, known, desk);

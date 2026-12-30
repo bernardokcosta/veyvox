@@ -189,6 +189,7 @@ pub(in crate::talk) fn Mirror(
     rsx! {
         div {
             "aria-hidden": "true",
+            dir: "auto",
             class: "{TEXT} whitespace-pre-wrap [overflow-wrap:anywhere] text-txt-primary pointer-events-none select-none",
             style: "transform:translateY(-{scroll}px)",
             for (index , block) in blocks.read().iter().enumerate() {

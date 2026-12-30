@@ -9,16 +9,17 @@ list does **not** prove that a published image is vulnerability-free.
 
 | File | Purpose | Trigger | Enforcement |
 |------|---------|---------|-------------|
-| `.github/workflows/ci.yml` | Lint and types, clients and tooling, Rust with the end-to-end tests and a short run of the [benchmarks](../../benchmarks/README.md), voice and video, container image with Trivy, Windows native capture, Android | Every PR; master pushes | `Build & test` fails when any of them does |
+| `.github/workflows/ci.yml` | Lint, tooling, Rust with a short run of the [benchmarks](../../benchmarks/README.md), the page with its tests in a browser, voice and video, container image with Trivy, the apps for computers, Android | Every PR; master pushes | `Build & test` fails when any of them does |
 | `.github/workflows/security.yml` | Full-history Gitleaks, OSV dependencies, Trivy config and licenses | Every PR; master pushes; weekly | Four separate enforcing checks |
-| `.github/workflows/codeql.yml` | Static analysis of TypeScript, Rust and the workflows, without a build | PR; master pushes; weekly | Analysis status plus separate alert-based merge protection |
+| `.github/workflows/codeql.yml` | Static analysis of JavaScript, Rust and the workflows, without a build | PR; master pushes; weekly | Analysis status plus separate alert-based merge protection |
 | `.github/workflows/docker-publish.yml` | Published image scan, SBOM and provenance | Tag push; manual | Blocks publication on fixable HIGH/CRITICAL findings, for each architecture |
 | `.github/dependabot.yml` | npm, Cargo, GitHub Actions and Dockerfile update PRs | Weekly | Updates must pass ordinary PR checks |
 
-`native-sdr-capture.yml` and `mobile-android.yml` are called by CI and by the release of a
-tag. Nothing else starts them but a person.
+`native-apps.yml` checks and tests the apps for computers and is called by CI. `mobile-android.yml`
+is called by CI and by the release of a tag. Nothing else starts them but a person.
 
-**What a pull request runs.** The long jobs run only when a file they are about changed:
+**What a pull request runs.** Voice and video, the image, the apps for computers and Android run
+only when a file they are about changed:
 `scripts/ci-changes.mjs` decides that and `scripts/ci-changes.test.mjs` has examples. A push
 to master runs everything. A skipped job counts as passed in `Build & test`, a cancelled one
 does not. actionlint checks the workflows in the `lint` job.
@@ -81,31 +82,9 @@ rotation/revocation decisions, not another broad exception.
 vulnerability; their authors stopped working on them. Both come with mediasoup and run
 only while `veyvox-media` is compiled. A newer mediasoup without them ends the exceptions.
 
-glob 11 (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c) builds the service worker: the
-`workbox-build>glob` override takes 14, where both are fixed, as workbox-build still
-asks for 11.
-
-On 2026-11-10 the
-deepmerge 4.3.1 CVE-2026-93753 / GHSA-gcqx-w48m-w2h4 waiver was removed by
-eliminating the vulnerable package, not by dismissing its alert or downgrading.
-
-The sole current parent, node-resolve 16.1.0 through Workbox/vite-plugin-pwa,
-used deepmerge only to clone a private data-only defaults constant. The versioned
-`patches/@rollup__plugin-node-resolve@16.1.0.patch` replaces that one call with
-structuredClone in both CJS/ESM; the exact parent edge is removed with the existing
-pnpm override mechanism. No generic merge library/API is substituted and no new
-dependency is added. Root/installed lockfile and actual resolver tests verify
-absence, frozen defaults, independent instances and real Rollup resolution.
-The production Workbox build must still pass. Remove the patch/override only
-when an upstream version no longer needs the vulnerable edge or ships a verified
-fix; rerun the same checks. Node's supported ranges all provide structuredClone.
-
-On 2026-12-22 the parse5 7.3.0 (GHSA-wp8c-jm64-5g84) and domutils 3.2.2 findings
-were removed by replacing cheerio 1.2.0, whose latest release still requires both
-vulnerable lines, with htmlparser2 12 for link-preview metadata. plist 3.1.0
-(GHSA-rwwr-mcmf-whxp) is build-time only: the `plist` override forces 5.x on
-app-builder-lib, @electron/osx-sign and @electron/universal, which still declare
-3.x. Remove that override once those packages accept a patched version.
+Nothing of npm is in what people install or in the image: `package.json` has only tools for
+development. The `overrides` in `pnpm-workspace.yaml` keep what those tools bring at patched
+versions. Remove one when the tool asks for a patched version itself.
 
 ### The image scan
 
@@ -115,9 +94,9 @@ threshold before pushing and retains the SARIF report.
 
 ## Triage and supply-chain safeguards
 
-- Classify findings by actual placement: server image, browser bundle, installed
-  desktop app or build-only tooling. Inspect `pnpm -r why <package>` and manifests;
-  a tool's name alone does not establish whether it ships.
+- Classify findings by actual placement: server image, page, installed app or build-only
+  tooling. Ask `cargo tree -i <crate>` or `pnpm why <package>`; a tool's name alone does not
+  establish whether it ships.
 - Record fixed, deferred or dismissed outcomes with evidence. GitHub alert IDs
   and settings from the upstream repository do not transfer to this fork.
 - Keep `paths-ignore` in `.github/codeql/codeql-config.yml` limited to tests. They model
@@ -127,11 +106,11 @@ threshold before pushing and retains the SARIF report.
 - `.trivyignore` contains only DS-0002: the entrypoint needs root to give `./data` to uid
   1000 and then becomes that user. A Dockerfile `USER` before that would break a fresh
   mount. `scripts/check-image.sh` checks in CI that the server has uid 1000.
-- Keep the compatibility patch for `dir-compare` until its callers support the
-  safe minimatch API directly. `@electron/asar` 4.x uses `glob` 14 and
-  `minimatch` 11 natively, and the unused `electron-builder-squirrel-windows`
-  edge is pruned. Packaging regression tests, Workbox build and `COPY patches/ patches/`
-  are load-bearing. Do not remove patches/overrides merely because the original advisory is old.
+- `vendor/` has copies of released crates that Veyvox changed ([its README](../../vendor/README.md)).
+  Dependabot does not update them: look for a new version by hand, and carry the changes over.
+- What a package takes from others besides crates (NSIS, the runtime of the AppImage, WebRTC, CEF) is in
+  `crates/package/src/downloads.rs`, each in one version with its SHA-256. No scanner looks at
+  these either.
 - Keep full-SHA Action pins, checksum verification for downloaded actionlint,
   least-privilege job tokens, image SBOM and provenance. The jobs that can write packages or
   releases record where they connect to (`harden-runner`). Build-only jobs must not inherit
@@ -142,19 +121,17 @@ threshold before pushing and retains the SARIF report.
 
 Dependabot covers npm, Cargo, GitHub Actions and the pinned Dockerfile bases. Minor/patch
 updates and Action updates are grouped; major upgrades are reviewed separately.
-The remaining deliberate ignores are Tailwind 3, TypeScript 6, per-package
-`@types/node`, the exact-patched `uiohook-napi` and Node-image majors. Their
-conditions live in `.github/dependabot.yml`.
+The deliberate ignore that still matters is Tailwind 3, which makes the style of the clients.
+Its condition lives in `.github/dependabot.yml`.
 
-Node 24 remains pinned pending a separate, measured next-LTS migration, not because
-Node 26's October 2026 transition is still in the future. Do not silently upgrade
-runtime/toolchain majors in a cleanup. Check dependency runtime APIs as well as
-types; manifests' type versions are not runtime guarantees.
+The `rust` image in the `Dockerfile` has to be the version in `rust-toolchain.toml`, so an update
+of one changes both. Node (`.nvmrc`) runs only scripts and CI, never what ships. Do not silently
+upgrade toolchain majors in a cleanup.
 
 Closing one major-update PR is not a lasting ignore: a changed `from` version can
 produce a new PR. Use a justified major-only ignore when deferring a migration;
 do not suppress security patches wholesale. Keep the npm PR limit at 10 rather
-than raising it to discover the backlog; use `pnpm outdated -r` to inventory.
+than raising it to discover the backlog; use `pnpm outdated` to inventory.
 The Caddy image in `docker-compose.yml` is pinned by hand; Dependabot's Dockerfile
 ecosystem does not maintain Compose `image:` entries here.
 

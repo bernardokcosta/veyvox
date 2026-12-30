@@ -5,8 +5,8 @@ answered go over [HTTP](api.md); the WebSocket carries what changes, and small t
 answer.
 
 `GET /ws`. Every message is one JSON object with a `type`. Ids are strings and times are milliseconds,
-as in [api.md](api.md#conventions). The types are in `crates/protocol/src/event.rs`, and for
-TypeScript in `packages/shared/src/types.ts`.
+as in [api.md](api.md#conventions). The types are in `crates/protocol/src/event.rs`, for the server and
+for all clients.
 
 ## Rules
 
@@ -313,9 +313,9 @@ The notice of a pin works the same way in channels.
 | `crates/server/src/ws/` | connections, and what each event of a client does |
 | `crates/services/src/hub.rs` | sessions, resuming, who is told |
 | `crates/services/src/ready.rs`, `messages/unread.rs` | `ready` and counting |
-| `packages/web/src/realtime/connection.ts` | the connection of the web client: sessions, waits, pings |
-| `packages/web/src/hooks/useWebSocket.ts` | what the web client does with each event |
-| `packages/shared/src/protocol/types.ts` | every event as a type for the clients, written by `pnpm protocol` |
+| `crates/client/src/connection.rs` | the connection of the clients: sessions, waits, pings. It only decides |
+| `crates/client/src/link/` | the socket for it, on computers and phones and in a browser |
+| `crates/client/src/world/` | what the clients do with each event |
 
-`scripts/server-docs.test.mjs` compares the tables here with the events in the code. How to add an
+`scripts/docs.test.mjs` compares the tables here with the events in the code. How to add an
 event is in [server.md](server.md#adding-to-it).

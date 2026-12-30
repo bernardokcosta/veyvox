@@ -17,28 +17,28 @@ Fonts
 ================================================================================
 
 DM Sans
-  Files:    packages/web/public/fonts/DMSans-Variable.woff2
-            packages/web/public/fonts/DMSans-Variable-Italic.woff2
+  Files:    crates/ui/assets/fonts/DMSans-Variable.woff2
+            crates/ui/assets/fonts/DMSans-Variable-Italic.woff2
   License:  SIL Open Font License, Version 1.1
   Notice:   Copyright 2014 The DM Sans Project Authors
             (https://github.com/googlefonts/dm-fonts)
   The full license text is shipped alongside the font files at
-  packages/web/public/fonts/OFL.txt.
+  crates/ui/assets/fonts/OFL.txt.
 
 Inter
-  Files:    packages/web/public/fonts/InterVariable.woff2
-            packages/web/public/fonts/InterVariable-Italic.woff2
+  Files:    crates/ui/assets/fonts/InterVariable.woff2
+            crates/ui/assets/fonts/InterVariable-Italic.woff2
   License:  SIL Open Font License, Version 1.1
   Notice:   Copyright 2016 The Inter Project Authors
             (https://github.com/rsms/inter)
   The full license text is shipped alongside the font files at
-  packages/web/public/fonts/Inter-OFL.txt.
+  crates/ui/assets/fonts/Inter-OFL.txt.
 
 ================================================================================
 Sound effects
 ================================================================================
 
-In-app sound cues (packages/web/public/sounds/*.ogg) are original works
+In-app sound cues (crates/ui/assets/sounds/*.ogg) are original works
 authored for the Backspace project and are covered by the project license.
 
 ================================================================================
@@ -53,7 +53,7 @@ rights to those trademarks; applicable trademark law governs their use.
 Veyvox artwork masters assets/brand/veyvox-app-icon.png and
 assets/brand/veyvox-symbol.png were supplied by this fork's maintainer. They are
 not attributed to Jannis Braun. scripts/gen-icons.mjs reproducibly derives the
-current web/PWA, desktop and tray images without modifying the supplied masters.
+current images of the page, the apps and the tray without modifying the supplied masters.
 This provenance notice does not create additional trademark or licensing grants.
 
 In-application UI icons are hand-authored inline SVGs and are covered by the
@@ -63,30 +63,26 @@ project license.
 npm dependencies
 ================================================================================
 
-Veyvox depends on open-source packages distributed via npm, all under
-permissive licenses (predominantly MIT, ISC, Apache-2.0, and BSD variants).
-The image-processing dependency "sharp" loads libvips, distributed as a
-prebuilt binary under the LGPL-3.0-or-later license; it is used unmodified and
-dynamically, and is not statically linked into Veyvox.
+Packages of npm are only tools for whoever works on Veyvox (package.json). None of them is in
+the server, the page or the apps. One of them, "sharp", which makes the icons, loads libvips,
+distributed as a prebuilt binary under the LGPL-3.0-or-later license.
 
-The desktop app on Linux optionally depends on "@vencord/venmic"
-(https://github.com/Vencord/venmic), a prebuilt native PipeWire module distributed
-via npm under the Mozilla Public License 2.0 (MPL-2.0). It routes other
-applications' audio into a virtual source for screen sharing (packages/desktop/src/
-systemAudio.ts). It is used unmodified, as a separate file-level component; its
-source code is available at the address above and the license text ships in the
-package's LICENSE file. Its dependencies that are installed, node-addon-api and
-pkg-prebuilds, are MIT; its build tool cmake-js is not installed.
+What Tailwind CSS (MIT, Copyright (c) Tailwind Labs, Inc.) writes is shipped:
+crates/ui/assets/style.css.
 
-To regenerate the full, current dependency license inventory, run:
+To list the licenses of these tools, run:
 
-  pnpm licenses list --prod
+  pnpm licenses list
 
 ================================================================================
 Rust crates
 ================================================================================
 
-nnnoiseless, a port of RNNoise (noise suppression, crates/audio)
+The server, the page and the apps are made with crates from https://crates.io, which
+Cargo.lock lists. Every package of the apps has the licenses of the crates in them, with their
+texts, in the file LICENSE.crates.txt, on Android in assets/licences.
+
+nnnoiseless, a port of RNNoise (noise suppression, crates/voice)
   License:  BSD-3-Clause
   Notice:   Copyright (c) 2020, Joe Neeman
             Copyright (c) 2017, Mozilla
@@ -96,16 +92,28 @@ nnnoiseless, a port of RNNoise (noise suppression, crates/audio)
   The full license text is the file COPYING of
   https://crates.io/crates/nnnoiseless.
 
-snap, a port of Snappy (reads what the Electron app kept, crates/platform)
+snap, a port of Snappy (reads what the Electron app kept, crates/old-app)
   License:  BSD-3-Clause
   Notice:   Copyright 2011, The Snappy-Rust Authors
   The full license text is the file COPYING of https://crates.io/crates/snap.
 
+Symphonia, which reads sounds in the apps (crates/audio), and Stylo, which reads their style
+  License:  Mozilla Public License 2.0
+  Source:   https://github.com/pdeljanov/Symphonia and https://github.com/servo/stylo. Both are
+            used unmodified.
+
+Copies of crates with changes, in the folder vendor. Its README.md says what is different.
+  blitz-dom, blitz-paint, blitz-shell (https://github.com/DioxusLabs/blitz)
+  anyrender_skia (https://github.com/DioxusLabs/anyrender)
+    License:  MIT or Apache-2.0
+  libwebrtc, webrtc-sys (https://github.com/livekit/rust-sdks)
+    License:  Apache-2.0; vendor/webrtc-sys/NOTICE.md names what it links
+
 ================================================================================
-Packages of the desktop app
+Packages of the apps
 ================================================================================
 
-WebRTC, in the program for calls (veyvox-call), as built by LiveKit
+WebRTC, in the program for calls (veyvox-call) and in the Android app, as built by LiveKit
   License:  BSD-3-Clause, and the licenses of what WebRTC contains
   The full texts are in the file LICENSE.webrtc.md of every package.
 
@@ -149,6 +157,6 @@ AppImage type-2 runtime, the start of every AppImage
 Emoji
 ================================================================================
 
-Emoji selection is provided by @emoji-mart/data and @emoji-mart/react (MIT).
+The list of emoji (crates/ui/assets/emoji.tsv) is made from @emoji-mart/data (MIT).
 No emoji glyph images are bundled; glyphs render using the host operating
 system's emoji font.

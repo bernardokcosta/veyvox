@@ -1,8 +1,7 @@
 # Diagnostics and metrics
 
-For the operator: a log of what went wrong on the server and in the clients, which can be shown to
-somebody who helps, and numbers for Prometheus. Both stay on the instance. No usage data leaves the
-server: there is no telemetry, and clients report only to the server that serves them.
+For the operator: a log of what went wrong on the server, which can be shown to somebody who helps, and
+numbers for Prometheus. Both stay on the instance. No usage data leaves the server: there is no telemetry.
 
 ## Privacy
 
@@ -20,6 +19,22 @@ sent it (up to 4096 characters, with the user agent).
 
 ## Client reports
 
+`crates/client/src/reports.rs` is the only part of a client that reports, and `Trouble` in it is
+everything that can be said:
+
+| What | When |
+|---|---|
+| `api-failed` | a request got no answer or a no: method, path without its query, status, `ErrorCode` |
+| `ws-closed` | the connection was lost |
+| `ws-error` | the server refused something over it, or says what the client cannot read (`state: failed`) |
+| `voice-state`, `voice-connect-failed` | a call looks for another way (`reconnecting`), or was given up |
+| `runtime-error` | the app or page itself failed: file and line of its source code, told at the next start |
+
+Reports wait 5 seconds, so that what fails at once goes together; the same one is counted. At most
+100 wait, 10 go at once, and each is tried three times. Nobody hears of a report that fails. More
+about a crash stays on the device ([clients.md](clients.md#when-the-app-fails)). Clients up to
+`1.19.0-beta-2` report more kinds, and a bot or another client may report too.
+
 `POST /api/diagnostics`, public, so that failures before sign-in can be reported.
 `{events: [1 to 10 events]}`, at most 16 KiB. Success is `204`.
 
@@ -32,7 +47,7 @@ An event needs:
 - `subsystem`: `app`, `api`, `websocket`, `voice`, `desktop`, `server`, `security`
 - `level`: `info`, `warning`, `error`
 
-and may have `version`, `desktopVersion`, `client` (`web`, `desktop`), `at`, `count`, `status`,
+and may have `version`, `desktopVersion`, `client` (`web`, `desktop`, `android`), `at`, `count`, `status`,
 `reason`, `attempt`, `durationMs`, `method`, `route`, `state`, `directive`, `errorName`, `errorCode`
 (a wire `ErrorCode`, a known network code or `REACT_<n>`) and up to 8 `frames`. A field that does
 not fit is dropped silently.
@@ -45,16 +60,8 @@ a minute per address, and 256 KiB of events a minute for all clients together.
 [content policy](web-security.md), with any content type. It reads the first 16 KiB, keeps the
 broken directive and answers `204` whatever arrived (200 a minute per address).
 
-### What clients must keep to
-
-- The word lists exist twice: `packages/shared/src/diagnostics.ts` and
-  `crates/server/src/diagnostics/record.rs`. Change both. An event name the server does not know
-  makes it refuse the whole batch; other unknown words are lost. A new fixed path part needs to be
-  in both, or it shows as `:id`.
-- The web client (`utils/diagnostics.ts`) sends to its own origin only, without cookies or token,
-  and stores nothing on the device. It keeps at most 100 events in memory for 5 minutes, merges
-  repeats, tries three times, never reports its own failures, and stops for the page after a 404 or
-  410.
+The word lists are in `crates/server/src/diagnostics/record.rs`. A new fixed part of a path needs to be in
+them, or it shows as `:id`.
 
 ## Server records
 
@@ -125,4 +132,3 @@ the files on disk, so they also see copies made by `veyvox backup` or before the
 | `crates/server/src/http/reports.rs` | the report routes |
 | `crates/server/src/http/observe.rs` | slow and failed requests, request numbers |
 | `crates/server/src/metrics/` | the metrics port |
-| `packages/shared/src/diagnostics.ts`, `packages/web/src/utils/diagnostics.ts` | the client side |

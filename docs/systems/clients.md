@@ -1,7 +1,83 @@
 # Clients in Rust
 
-How the app for Windows, macOS and Linux is built, and what it has in common with the one for
-[Android](mobile-native.md). It takes the place of the Electron app in [desktop.md](desktop.md).
+How the clients are built: the apps for Windows, macOS and Linux, the one for
+[Android](mobile-native.md), and the page for browsers. One user interface and one set of rules serve
+them all. Why it is so is in [ADR 0006](../decisions/0006-native-clients.md).
+
+## The parts
+
+Dependencies point down: what is further down in this table knows nothing of what is above.
+
+| Crate | What it is | In a browser too |
+|---|---|---|
+| `desktop`, `android`, `web` | the three clients: a window or page, and what `ui` needs from there | `web` only |
+| `native` | what `desktop` and `android` have in common, which draw the interface themselves | |
+| `ui` | every screen, for all of them | yes |
+| `call` | the rules of a call: what is sent, watched, repaired. No system, network or clock | yes |
+| `client` | the connection, the API, and `World`: everything the server said | yes |
+| `locale` | texts, plurals, formats of dates and numbers ([localization.md](localization.md)) | yes |
+| `domain`, `protocol` | the rules and messages of the server itself ([server.md](server.md)) | yes |
+
+Beside them, each for one thing:
+
+| Crate | What it is |
+|---|---|
+| `call-host` | carries calls and plays films: the program `veyvox-call` on computers, a library on Android |
+| `rtc`, `audio`, `video` | libwebrtc; devices and sound; cameras, screens and codecs. Only `call-host` brings them together |
+| `voice`, `worklet` | what is done to a voice, and the same on the sound thread of a browser |
+| `platform`, `java` | what is asked of the system, and of Android |
+| `activity` | which game or music runs ([activity-presence.md](activity-presence.md)) |
+| `embed`, `pages`, `game-link` | [pages of others](#the-engine-for-pages), the rules for them, and the way to other players |
+| `images` | reading pictures nobody can trust; the server uses it as well |
+| `update`, `package`, `page` | what a release says about itself; the programs that make [packages](#packages) and [the page](#the-page-for-browsers) |
+| `old-app` | reads what the apps of up to 1.18 kept |
+
+Rules:
+
+- **`ui` asks a trait.** Files, secrets, notifications and links are `Host`; calls are `Engine`; films are
+  `Films`; games are `Pages`. A client gives it those, so its tests need no device.
+- **The thread of the window never waits.** What takes a while is a future or a thread of its own, and every
+  queue has an end.
+- **`unsafe` is forbidden** but in the crates that touch a system, a graphics card or libwebrtc, where each
+  block says why it is right.
+- **What can fail runs apart.** Graphics drivers, WebRTC and Chromium are in `veyvox-call` and `veyvox-embed`.
+  If one of them ends, the app starts it again and a call goes on after a moment.
+- `libwebrtc`, Blitz and the painter are copies with our corrections, see `vendor/README.md`.
+
+### The interface
+
+`ui` is written in [Dioxus](https://dioxuslabs.com): components with HTML and classes. In a browser they become
+elements of the page. The apps lay the same HTML and CSS out with Blitz and draw it with Skia. So there is no
+`<select>`, range input or media element in it: Blitz has none, and `parts` has ours.
+
+- The style is written by `pnpm style` from the classes in the code, see [design-system.md](design-system.md).
+  Run it after using a class that nothing used before.
+- `layout.rs` says once what is different on a phone. Screens of its own for phones are in `pocket`
+  ([mobile-ui.md](mobile-ui.md)).
+- A text has a key ([localization.md](localization.md)), and an answer of the server an `ErrorCode`.
+- `World` is never changed by a screen. A screen asks the server, and what comes back changes it.
+
+### Working on it
+
+```bash
+cargo run -p veyvox-desktop                 # the app; the server is chosen in it
+cargo run -p veyvox-page -- target/page --fast   # the page; pnpm dev does it and starts a server
+cargo test -p veyvox-ui                     # screens, without a window
+pnpm test:browser                           # the page in a real browser, see below
+bash scripts/check-apps.sh                  # what CI checks of the apps on each system
+```
+
+A call needs the program `veyvox-call`, a game or player `veyvox-embed`. They are built with WebRTC and Chromium,
+which `scripts/engines.sh` downloads; `scripts/package-app.sh` builds everything.
+
+| Variable | What it does |
+|---|---|
+| `VEYVOX_DESKTOP_DATA` | another folder for everything the app keeps, and so another app beside the real one |
+| `VEYVOX_CALL_PROGRAM`, `VEYVOX_EMBED_PROGRAM` | where the two programs are |
+| `LK_CUSTOM_WEBRTC`, `CEF_PATH`, `VEYVOX_LLVM` | WebRTC, Chromium and clang that are there already |
+
+`veyvox-desktop stage "click 36 86" "type hello" "shot a.png"`, built with `--features stage`, plays a script against
+the interface without a window and takes pictures of it (`crates/desktop/src/stage.rs`).
 
 ## The operating system
 
@@ -86,7 +162,8 @@ how it starts. The session goes to the keychain. `crates/old-app` reads the Leve
 Chromium itself, on a copy of the files, and never writes there. Nothing of it is logged. If it
 cannot be read, the app starts as a new one.
 
-What was chosen for calls is kept as it was in `adopted-voice.json`. Nothing reads it yet.
+What was chosen for calls is kept as it was in `adopted-voice.json`, and used once the account is
+known.
 
 ### New versions of the app
 
@@ -205,6 +282,37 @@ On Windows that is a folder with the files of the pack, `bootstrap.exe` as `veyv
 `veyvox_embed_engine.dll` as `veyvox-embed.dll`; `scripts/try-embed.sh` puts it together. On Linux and macOS
 `VEYVOX_EMBED_ENGINE` says where Chromium is, and on Linux `LD_LIBRARY_PATH` too. `VEYVOX_EMBED_MUTE=1` plays
 nothing aloud.
+
+## The page for browsers
+
+`crates/web` is the program of the page: the same `ui`, and what it needs from a browser. `crates/page` puts it
+together with fonts, pictures, sounds, texts and the scripts in `crates/web/page/`:
+
+```bash
+cargo run -p veyvox-page -- target/page          # as in a release; takes minutes
+cargo run -p veyvox-page -- target/page --fast   # to try something out: sooner, much larger
+```
+
+The server delivers that folder (`VEYVOX_WEB_DIR`, `target/page` if nothing is said). Files in `assets/` have what is in
+them in their names and are kept for a year; everything else is asked for again. Each comes compressed as well.
+How it is protected is in [web-security.md](web-security.md).
+
+- **Size.** The program is 16.5 MB, and 3.3 MB on its way with Brotli (measured with 1.19.0-beta-2). Texts are files
+  of their own: only the language in use is loaded, and English for what it lacks.
+- **`sw.js`** keeps the page, so it opens at once and without a network. A new version waits until nobody is in a call
+  in any tab (`renewal.rs`), because taking over means to load the page again. It also takes the place of the page of
+  up to 1.18.
+- **Going back** closes what lies on top on a phone, and changes the place elsewhere (`history.rs`). The address is
+  that of the place in the app.
+- **Calls** use the WebRTC of the browser (`src/calls`), told what to do by the same `call`. What is done to a voice
+  runs as `worklet` on the thread of the sound. A browser decides which codecs there are.
+- **Games** are in frames that see nothing of the page (`games.js`; [games-platform.md](games-platform.md)).
+- **The apps of up to 1.18** show the page of their server, which is this one after an update of the server. They are
+  helped to the app that takes their place (`old_app.rs`).
+
+**Tests.** `pnpm test:browser` opens Chrome or Chromium without a window and uses the page like a person does, on a
+server of its own: `crates/page/tests/browser/`. It needs the page in `target/page`, `cargo build -p veyvox`, and for
+games `veyvox-game-js` ([AGENTS.md](../../AGENTS.md)).
 
 ## Packages
 

@@ -4,7 +4,7 @@ How Veyvox is installed, updated, backed up and published.
 
 | File | What it is |
 |---|---|
-| `Dockerfile`, `docker-entrypoint.sh` | The image: the server, its helper programs and the web client |
+| `Dockerfile`, `docker-entrypoint.sh` | The image: the server, its helper programs and the page for browsers |
 | `docker-compose.yml` | The `veyvox` service, and `caddy` for HTTPS |
 | `docker-compose.proxy.yml` | On top of it, for your own reverse proxy or a tunnel |
 | `Caddyfile` | Caddy's configuration, only used in all-in-one mode |
@@ -16,8 +16,8 @@ How Veyvox is installed, updated, backed up and published.
 
 ## 1. Overview
 
-One container runs one program, `veyvox`. It serves the API, the WebSocket and the web
-client on port 3000, and starts two helper programs beside itself: `veyvox-media` for
+One container runs one program, `veyvox`. It serves the API, the WebSocket and the page for
+browsers on port 3000, and starts two helper programs beside itself: `veyvox-media` for
 voice and video and `veyvox-play` for real-time games. If one of them ends it is started
 again. There is no Node, no LiveKit and no other service.
 
@@ -25,7 +25,7 @@ again. There is no Node, no LiveKit and no other service.
 
 | Port | For | Setting | Who connects |
 |---|---|---|---|
-| 80, 443 TCP | the web client and the API, through Caddy | | everybody (all-in-one mode) |
+| 80, 443 TCP | the page and the API, through Caddy | | everybody (all-in-one mode) |
 | 50000 UDP and TCP | voice, video, screen share | `MEDIA_PORT` | everybody in a call |
 | 7777 UDP | real-time games | `GAME_PORT` | everybody in such a game |
 | 7778 UDP, optional | tells players their own address | `GAME_STUN_PORT` | players of games that connect them directly |
@@ -79,14 +79,14 @@ say `veyvox:3000`.
 
 **Server proxy-awareness.** The server uses `TRUSTED_PROXY_HOPS` (default 1) to bound how far it reads `X-Forwarded-*`. Set `TRUSTED_PROXY_ADDRESSES` to a comma-separated list of proxy IPs or CIDRs as seen from the application to require an address match at every trusted hop. For example, a single loopback proxy can use `TRUSTED_PROXY_ADDRESSES=127.0.0.1,::1`. Without the list only the count decides. Direct access should use `TRUSTED_PROXY_HOPS=0`. `getPublicOrigin()` uses `https://${DOMAIN}` whenever `DOMAIN` is set and `PUBLIC_ORIGIN` is unset.
 
-**Trusted hop count (`TRUSTED_PROXY_HOPS`).** Configure the actual trusted reverse-proxy count in `.env`, default **1**, rather than trusting every forwarded address. The server refuses non-integers, negatives and values above 4 at boot; blank uses the default (web-security.md §9). `install.sh` preserves an explicit value and comments the generated default. Compose passes `.env` via `env_file`. The count controls `request.ip`, request logging and IP-keyed rate limits; set it accurately for the deployment rather than accepting a client's leftmost forwarded address. Native account-keyed budgets remain separate (api.md).
+**Trusted hop count (`TRUSTED_PROXY_HOPS`).** Configure the actual trusted reverse-proxy count in `.env`, default **1**, rather than trusting every forwarded address. The server refuses non-integers, negatives and values above 4 at boot; blank uses the default ([web-security.md](web-security.md#client-address-behind-proxies)). `install.sh` preserves an explicit value and comments the generated default. Compose passes `.env` via `env_file`. The count controls `request.ip`, request logging and IP-keyed rate limits; set it accurately for the deployment rather than accepting a client's leftmost forwarded address. Native account-keyed budgets remain separate (api.md).
 
 One is correct for all three modes as shipped: the bundled Caddy, an operator's reverse proxy and a tunnel daemon are each one hop. Two deployments need a different number, and the app cannot detect either of them for itself:
 
-- **A CDN in front of your own reverse proxy** is two hops. Left at 1, the app sees the CDN's address and everyone behind it shares a rate-limit bucket. Set `TRUSTED_PROXY_HOPS=2` **if your inner proxy appends to `X-Forwarded-For`**, which nginx configured with the snippet above does. If the inner proxy is the bundled Caddy, the number on its own does nothing: Caddy discards the CDN's entry unless its `trusted_proxies` names the CDN, so the app is handed the CDN's address whatever the count. Configure `trusted_proxies` in the Caddyfile first, then set 2. See [web-security.md](web-security.md) section 9.
+- **A CDN in front of your own reverse proxy** is two hops. Left at 1, the app sees the CDN's address and everyone behind it shares a rate-limit bucket. Set `TRUSTED_PROXY_HOPS=2` **if your inner proxy appends to `X-Forwarded-For`**, which nginx configured with the snippet above does. If the inner proxy is the bundled Caddy, the number on its own does nothing: Caddy discards the CDN's entry unless its `trusted_proxies` names the CDN, so the app is handed the CDN's address whatever the count. Configure `trusted_proxies` in the Caddyfile first, then set 2. See [web-security.md](web-security.md#client-address-behind-proxies).
 - **No proxy at all**, the app exposed directly on its port, is zero hops. Left at 1, the app believes an `X-Forwarded-For` header a client sends, because from inside the process one proxy and one lying client look the same. Set `TRUSTED_PROXY_HOPS=0`, which ignores the header and uses the socket address.
 
-Too low costs a shared bucket; too high hands the key back to the client. **Your proxy config needs no change for this:** appending to `X-Forwarded-For` (nginx's `$proxy_add_x_forwarded_for`, which the snippet this installer prints uses) is exactly what the hop count expects, and Caddy's overwrite is fine too. An evaded rate limit was never an authentication bypass, since every route still authenticates and authorizes; what it cost was the brake on brute force and flooding. See [web-security.md](web-security.md) section 9.
+Too low costs a shared bucket; too high hands the key back to the client. **Your proxy config needs no change for this:** appending to `X-Forwarded-For` (nginx's `$proxy_add_x_forwarded_for`, which the snippet this installer prints uses) is exactly what the hop count expects, and Caddy's overwrite is fine too. An evaded rate limit was never an authentication bypass, since every route still authenticates and authorizes; what it cost was the brake on brute force and flooding. See [web-security.md](web-security.md#client-address-behind-proxies).
 
 **Custom Cloudflare Tunnel → Nginx → app.** This is not the shipped single-proxy
 topology: Nginx normally sees the local tunnel's `127.0.0.1`, and appending that
@@ -124,17 +124,21 @@ mode can have one: `allinone` needs 80 and 443 for certificates, and a tunnel us
 `ghcr.io/bernardokcosta/veyvox`, for `linux/amd64` and `linux/arm64`. The `Dockerfile` has four
 stages:
 
-1. **`web`** builds the web client with Node and pnpm. A change in the server does not touch it.
-2. **`manifests`** leaves of the Rust workspace what decides about its dependencies: the
-   `Cargo.toml` files, `Cargo.lock` and empty programs. Docker compares its result by content.
-3. **`server`** compiles the dependencies from that, mediasoup's C++ among them, and then our
-   code. A change in our code reuses the first part.
+1. **`manifests`** leaves of the Rust workspace what decides about its dependencies: the
+   `Cargo.toml` files, `Cargo.lock`, `vendor/` and empty programs. Docker compares its result by
+   content.
+2. **`page`** compiles the dependencies of the page to WebAssembly, and then the page with
+   `veyvox-page`.
+3. **`server`** compiles the dependencies of the server, mediasoup's C++ among them, and then our
+   code. A change in our code reuses the first part of both.
 4. **`runtime`** is Debian with `ffmpeg` (pictures of videos, sounds) and `ca-certificates`,
-   the three programs and the web client. No compiler, no Node, no source.
+   the three programs, the engine for games in JavaScript and the page. No compiler, no Node, no
+   source.
 
 Every base is pinned by the digest of its multi-arch index. To renew one, ask for the digest
-of the tag (`docker buildx imagetools inspect debian:trixie-slim`) and change the line. The tag
-of the `rust` image has to be the version in `rust-toolchain.toml`; a test holds them together.
+of the tag (`docker buildx imagetools inspect debian:trixie-slim`) and change the line, for `rust`
+in all three stages. The tag of the `rust` image has to be the version in `rust-toolchain.toml`; a
+test holds them together.
 
 The release profile in `Cargo.toml` was measured on an 8-thread x86-64 machine:
 
@@ -177,13 +181,11 @@ provenance attestation; Docker Engine 24 or newer is recommended because of them
   start a server without the ports for voice, with a health check that needs Node, and go back
   after it converted the database.
 
-### Web bundle and the precache limit
+### The page for browsers
 
-The frontend's service worker (vite-plugin-pwa, `generateSW`) precaches the whole build so the app starts offline. Workbox leaves any file larger than `maximumFileSizeToCacheInBytes` out of the precache manifest with only a build warning, so a main chunk that outgrows the limit silently stops being cached. The limit is defined once, as `PRECACHE_MAX_FILE_BYTES` in `packages/web/src/build/precache.ts`, next to `PRECACHE_FILE_EXTENSIONS` (js, wasm, css, html, webmanifest: the file types the worker precaches, workbox's defaults plus the localized install manifests), and `vite.config.ts` builds the worker with both (`globPatterns` comes from the extensions).
-
-`scripts/check-precache-size.mjs` runs in the `clients` job of CI right after `pnpm build`. It reads the limit and the file types from that module (through Vite's `runnerImport`), lists the precached files from `packages/web/dist/sw.js`, adds any file under `dist/assets/` of a precached type that the manifest is missing (which is where a file over the limit ends up; a font or image was never a candidate, so it is not counted), and fails when any of them is larger than 90% of the limit. Run it locally the same way after a web build.
-
-The settings panels (user settings, instance administration, space settings, and their mobile screens) are loaded on demand from `components/modals/lazySettingsPanels.tsx` and render inside its `SettingsPanelSuspense`. Their chunks are ordinary `.js` build assets, so the precache patterns cover them and they open offline. emoji-mart's data set is split out the same way (`utils/emojiData.ts`), but it is needed for the first render: `src/build/startupChunks.ts` adds a `modulepreload` link for it and for Discord's shortcode table to the built `index.html`, so both download alongside the main chunk, and `main.tsx` waits for them for at most one second before rendering. Past that, text shows shortcodes as written and converts when the names arrive (`useEmojiShortcodeNames` in `utils/emojiShortcodes.ts`). The game host (`GameSession`, with the iframe, its bridge and the data channel) is split out too, but mounted with the other overlays, so it is there before anyone enters a game; the full soundboard (`SoundboardController`, with its editor and shortcuts) is split the same way from `App.tsx`. Voice stays in the startup bundle on purpose: joining a call or accepting one must not wait on a chunk fetch. When the check fails, split another surface that the first screen does not need the same way.
+`pnpm build` writes it to `target/page` (`crates/page`); in the image it is `/app/web`. The server serves the
+folder that `VEYVOX_WEB_DIR` names, so a server without a container needs the folder and that variable. How
+browsers keep the page and get a new one is in [web-security.md](web-security.md#how-the-page-is-delivered).
 
 ## 2. Installing: `install.sh`
 
@@ -242,8 +244,9 @@ By hand: copy `.env.example` to `.env`, set `DOMAIN` and `JWT_SECRET`, and run
 Only the `veyvox` service is ever named, and `--remove-orphans` is never used: other programs in
 the same Compose project are left alone. Do not use that option by hand either.
 
-Clients reconnect by themselves. Open ones switch to a new web client within about a minute, and
-those in a call after it.
+Clients reconnect by themselves. Open pages load the new version within about a minute, and
+those in a call after it. Installed apps have updates of their own
+([clients.md](clients.md#new-versions-of-the-app)).
 
 **To stay on one version** set `VEYVOX_IMAGE_TAG` in `.env`, for example to `1.19.0`.
 
@@ -454,23 +457,24 @@ workflow `release.yml` has these jobs:
 
 1. `build`: six computers, one for each system and architecture. They can only read, have no
    key, and upload the packages and nothing else.
-2. `validate`: puts the ten packages together and writes the lists for Electron apps.
+2. `validate`: puts the ten packages and the six engines for pages together and writes the lists
+   for Electron apps.
    `desktop-release-assets.mjs` then checks them without the program that wrote them: missing,
    additional or empty files, links, wrong versions, sizes and digests all stop the release.
 3. `installed` and `installed-rpm`: replace two old Electron apps (`1.18.7` and
    `1.19.0-beta-2`) by the new packages on Windows, Ubuntu and macOS, start the new
    app and remove it; install the `.rpm` on Fedora and start the AppImage without FUSE.
 4. `sign`, only for a tag: the only job with the key of the updates. It refuses a key that does
-   not belong to the one in the app. The complete release has 16 files: ten packages, four
-   lists for Electron apps, `veyvox-update.json` and its signature.
+   not belong to the one in the app. The complete release has 22 files: ten packages, six
+   engines (`.engine.tar.xz`, which an app loads by itself), four lists for Electron apps,
+   `veyvox-update.json` and its signature.
 5. `publish`, only for a tag: the only job that can write. It waits for CI of the exact commit.
 
 Once, before the first release: make the key and set `VEYVOX_UPDATE_KEY` and
 `VEYVOX_UPDATE_SECRET`, as [clients.md](clients.md#the-signed-list) says. Without the public one
 the build of a tag stops at once.
 
-Runs of the same tag never cancel each other. The YAML parser of the scripts is the `js-yaml`
-that electron-builder brings; it is not a dependency of the server.
+Runs of the same tag never cancel each other.
 
 `publish-desktop-release.mjs --prepare` resolves the existing immutable tag,
 selects/creates one draft and records its numeric id; finalization explicitly
@@ -493,11 +497,11 @@ builds require the dedicated release-keystore secrets and fail closed
 without them, so every published APK shares one certificate. The APK
 travels as the `android-apk` artifact — deliberately outside the
 `release-*` pattern so the desktop `validate` job keeps assembling
-exactly its 16-file inventory. The build verifies package ID,
+exactly its own 22 files. The build verifies package ID,
 version name/code, API floor (28), activity, alignment and signature.
 Another job installs the digest-verified APK on an API-34 emulator and signs
 in, reads, writes and sends a file against a real server. The sole publisher hashes the APK
-against its sidecar and uploads it to the same draft with the 16 desktop
+against its sidecar and uploads it to the same draft with those 22
 assets through the existing API client. Publication requires the
 complete remote inventory, including the exact APK bytes. Reruns reuse
 matching assets and never replace mismatched ones. See

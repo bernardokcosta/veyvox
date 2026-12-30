@@ -63,6 +63,19 @@ export function forTastes(sheet) {
   return sheet;
 }
 
+/**
+ * `vh` and `vw` are those of the window. Where a page makes everything larger they do not fit
+ * into it any more, so the ones of the app are used (`--app-vh` in base.css).
+ */
+export function forScale(sheet) {
+  sheet.walkDecls((it) => {
+    if (!it.prop.startsWith('--app-')) {
+      it.value = it.value.replace(/(?<![\w.])([\d.]+)(vh|vw)\b/g, 'calc($1*var(--app-$2))');
+    }
+  });
+  return sheet;
+}
+
 async function build() {
   const load = createRequire(import.meta.url);
   const [postcss, tailwind] = [load('postcss'), load('tailwindcss')];
@@ -71,7 +84,7 @@ async function build() {
   const source = sheets.map((sheet) => readFileSync(sheet, 'utf8')).join('\n');
   const content = [path.join(root, 'crates/ui/src/**/*.rs').replaceAll('\\', '/')];
   const { root: sheet } = await postcss([tailwind({ ...config, content })]).process(source, { from });
-  const css = forTastes(sheet).toString();
+  const css = forScale(forTastes(sheet)).toString();
   return `/* Written by scripts/ui-style.mjs. */\n${forRootElement(css.replaceAll('\r\n', '\n')).trimEnd()}\n`;
 }
 

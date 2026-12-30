@@ -8,8 +8,8 @@ are in [spaces.md](spaces.md).
 
 - The rules are pure functions in `crates/domain/src/permissions/`. The server asks them; it has no
   second version of a rule anywhere.
-- Clients follow the same rules in `packages/shared/src/permissions.ts` to decide what to offer.
-  They only decide what is shown. The server checks every request again.
+- Clients ask the same functions to decide what to offer, so there is one version of each rule. They
+  only decide what is shown. The server checks every request again.
 - Somebody who is not in a space may do nothing in it. Without this, the `@everyone` role would let
   strangers read channels and make invites.
 - An event about a channel reaches only members who can see that channel, and a message never
@@ -131,10 +131,10 @@ change can name the version it started from, and is refused if the stored value 
 | all overrides of a channel (`sync`) | `version`, required | `overrides_conflict` |
 
 A version is a hash of the value: FNV-1a (64 bits, 16 hexadecimal digits) of `role:<bits>`, of
-`override:<allow>:<deny>`, or of the sorted overrides. No override at all is `none`. Clients compute
-the same (`rolePermissionsVersion`, `overrideVersion`, `overrideSetVersion` in `packages/shared`),
-and `GET …/overrides` and `PUT …/overrides` also answer it. A value that changed and changed back has
-its old version, which loses nothing. Without a version, a change replaces whatever is there.
+`override:<allow>:<deny>`, or of the sorted overrides. No override at all is `none`. Clients compute it
+with the same functions (`crates/domain/src/permissions/edit_version.rs`), and `GET …/overrides` and
+`PUT …/overrides` also answer it. A value that changed and changed back has its old version, which loses
+nothing. Without a version, a change replaces whatever is there.
 
 ### Roles of bots
 
@@ -159,8 +159,7 @@ the bot leaves the space ([bots.md](bots.md)).
 - Every message of a channel carries `mentionEveryone` and `mentionRoleIds`, which the server fills
   in. Clients alert on these and never on the text. System messages mention nobody, and webhooks
   never everybody ([webhooks.md](webhooks.md)).
-- Text is read by one function on each side: `crates/domain/src/mentions.rs` and
-  `splitMentions` in `packages/shared/src/mentions.ts`. They have to agree.
+- `crates/domain/src/mentions.rs` reads the text, for the server and the clients.
 
 ## Answering a message
 
@@ -206,9 +205,10 @@ allowed to read where it came from.
 | `crates/domain/src/mentions.rs` | reading mentions |
 | `crates/services/src/spaces/`, `crates/services/src/channels/` | roles, members, overrides |
 | `crates/services/src/facts/` | the roles and overrides in memory that questions are answered from |
-| `packages/shared/src/permissions.ts`, `packages/web/src/utils/roleHierarchy.ts` | the client side |
+| `crates/client/src/world/ranks.rs` | what the signed-in person may do to others, for the clients |
+| `crates/ui/src/windows/permissions/` | the editors |
 
-`crates/domain/tests/permissions_parity.rs` checks the rules against about 2,000 recorded cases
+`crates/domain/tests/permissions_cases.rs` checks the rules against about 2,000 recorded cases
 (`tests/fixtures/permissions.json`): resolution, rank, held permissions, versions and the wire form.
 They were recorded from the rules of Veyvox 1.x, which decided what the roles and overrides of
 existing spaces mean. A case that changes is a change of what members may do in those spaces.

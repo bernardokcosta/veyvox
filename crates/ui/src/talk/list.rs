@@ -302,6 +302,7 @@ pub(super) fn List() -> Element {
     });
     let flash = use_signal(|| None::<MessageId>);
     use_arrival(&lister, view, unread, &positions);
+    use_return(talk.place, unread);
     use_jumps(lister, view, flash);
     let shaking = use_shaking(talk.place, move |look| {
         view.peek().as_ref().and_then(|view| look(&view.lines))
@@ -468,6 +469,24 @@ fn use_arrival(
             }
         }
         has_arrived.set(true);
+    });
+}
+
+/// Who marks a message as unread sees from where on. Otherwise reading only goes forward, and
+/// the line stays.
+fn use_return(place: ConversationId, mut unread: Signal<Option<MessageId>>) {
+    let known: Known = use_context();
+    let read = use_memo(move || known.read().as_ref()?.unread().read_until(place));
+    let mut before = use_signal(|| *read.peek());
+    use_effect(move || {
+        let now = read();
+        let went_back = now < *before.peek();
+        before.set(now);
+        let known = known.peek();
+        if let (true, Some(world), Some(now)) = (went_back, known.as_ref(), now) {
+            let history = world.history(place);
+            unread.set(history.and_then(|it| first_unread(it, now, world.me().id)));
+        }
     });
 }
 

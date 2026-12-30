@@ -22,7 +22,7 @@ const MAY_SAY_IT = [
   '.github/release-notes/',
   'docs/systems/deployment.md', 'docs/systems/database.md', 'docs/systems/admin.md', 'docs/systems/server.md',
   // Desktop apps of 1.x: what is installed, its profile, and what it says to the web client.
-  'scripts/verify-installed-update.mjs', 'docs/systems/clients.md', 'docs/systems/desktop.md', 'docs/systems/desktop-security.md',
+  'scripts/verify-installed-update.mjs', 'docs/systems/clients.md',
   // The packages that take the place of those apps, and what they take over.
   'crates/package/', 'crates/platform/src/identity.rs', 'crates/platform/src/links.rs',
   'crates/old-app/src/', 'crates/desktop/src/adoption.rs', /^crates\/platform\/src\/system\/\w+\/autostart\.rs$/,
@@ -30,7 +30,7 @@ const MAY_SAY_IT = [
   'crates/web/page/start.js',
   // The key on the keyboard.
   /^crates\/locale\/texts\/\w[\w-]*\/voice\.json$/,
-  'scripts/i18n-allowlist.json', 'docs/systems/localization.md', 'docs/systems/design-system.md',
+  'scripts/i18n-allowlist.json', 'docs/systems/localization.md',
   'crates/android/src/keys.rs', 'crates/embed/src/input.rs', 'crates/embed/src/keys.rs', 'crates/platform/src/keys/places.rs', 'crates/ui/src/adoption/mod.rs', 'crates/ui/src/soundboard/card.rs', 'crates/ui/src/soundboard/kept.rs',
   'vendor/blitz-dom/src/node/text.rs',
 ];

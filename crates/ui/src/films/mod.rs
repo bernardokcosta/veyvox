@@ -27,6 +27,12 @@ pub trait Films {
     /// What happens next. Asked again after every answer, by one caller.
     fn next(&self) -> Wait<PlayerNews>;
 
+    /// Whether it plays HEVC, which not every device can. The server only knows that some
+    /// cannot.
+    fn plays_hevc(&self) -> bool {
+        false
+    }
+
     /// The pictures of a film, as large as what they are in.
     ///
     /// # Errors

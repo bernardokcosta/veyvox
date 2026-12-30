@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { BASELINES, NEW_NAMES, OLD_NAMES, installedVersion, packageFor, requireDisposableRunner, seedProfile, updatedWindowsLocation } from './verify-installed-update.mjs';
-import { expectedDesktopPackages, readBuildYaml } from './desktop-release-assets.mjs';
+import { expectedDesktopPackages } from './desktop-release-assets.mjs';
 
 const COMPUTERS = ['win32', 'darwin', 'linux'].flatMap(platform => ['x64', 'arm64'].map(arch => [platform, arch]));
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');

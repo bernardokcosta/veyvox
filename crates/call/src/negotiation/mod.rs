@@ -175,20 +175,20 @@ impl Sending {
 
 /// The codec something is sent with.
 fn choose(shared: &Shared, kind: Kind, wanted: Option<Codec>) -> Option<&SharedCodec> {
-    let mut found = shared.codecs.iter().filter(|codec| codec.own.kind == kind);
+    let found = || shared.codecs.iter().filter(|codec| codec.own.kind == kind);
     let Some(wanted) = wanted else {
-        return found.next();
+        return found().next();
     };
 
-    let fitting: Vec<&SharedCodec> = found
-        .filter(|codec| codec.own.mime_type.eq_ignore_ascii_case(wanted.mime_type()))
-        .collect();
-    // The best profile is only there where the graphics card makes it.
-    fitting
-        .iter()
+    let fitting = |wanted: Codec| {
+        found().filter(move |codec| codec.own.mime_type.eq_ignore_ascii_case(wanted.mime_type()))
+    };
+    // The best profile is only there where the graphics card makes it. And everybody can VP8,
+    // which is better than nothing.
+    fitting(wanted)
         .find(|codec| codec.is_high())
-        .or(fitting.first())
-        .copied()
+        .or_else(|| fitting(wanted).next())
+        .or_else(|| fitting(Codec::Vp8).next())
 }
 
 /// What this client wants of a codec, in what it says and in what the server answers.

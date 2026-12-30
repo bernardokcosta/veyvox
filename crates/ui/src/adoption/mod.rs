@@ -198,8 +198,6 @@ fn call_view(voice: &Value) -> Choices {
         asks_to_join: flag(voice, "voiceJoinConfirmEnabled").unwrap_or(usual.asks_to_join),
         click_delay: percent(voice, "voiceJoinClickDelayMs").unwrap_or(usual.click_delay),
         effects_volume: percent(voice, "soundEffectVolume").unwrap_or(usual.effects_volume),
-        hears_every_message: flag(voice, "messageSoundAllChannels")
-            .unwrap_or(usual.hears_every_message),
         ..Choices::default()
     };
     choices.own_view.hides_tile = flag(own_view, "tile") == Some(true);

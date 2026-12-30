@@ -29,6 +29,7 @@ use veyvox_protocol::{
 
 use crate::{
     Origin, Token, giphy,
+    reports::{Reports, Trouble},
     world::history::{PAGE, Window},
 };
 
@@ -90,10 +91,18 @@ impl Failure {
     pub fn worth_repeating(&self) -> Option<Duration> {
         match self {
             Self::Unreachable => Some(Duration::ZERO),
-            Self::Refused(refusal) if refusal.status == 429 || refusal.status >= 500 => {
+            Self::Refused(refusal) if matches!(refusal.status, 408 | 429 | 500..) => {
                 Some(Duration::from_secs(refusal.retry_after.unwrap_or_default()))
             }
             Self::Refused(_) | Self::Unreadable => None,
+        }
+    }
+
+    /// The status of a refusal.
+    const fn status(&self) -> Option<u16> {
+        match self {
+            Self::Refused(refusal) => Some(refusal.status),
+            Self::Unreachable | Self::Unreadable => None,
         }
     }
 
@@ -152,6 +161,7 @@ pub struct Api {
     http: reqwest::Client,
     origin: Origin,
     token: Option<Token>,
+    reports: Reports,
 }
 
 impl PartialEq for Api {
@@ -164,8 +174,9 @@ impl PartialEq for Api {
 impl Api {
     /// Asks a server without being signed in.
     #[must_use]
-    pub const fn new(http: reqwest::Client, origin: Origin) -> Self {
+    pub fn new(http: reqwest::Client, origin: Origin) -> Self {
         Self {
+            reports: Reports::new(http.clone(), origin.clone()),
             http,
             origin,
             token: None,
@@ -185,6 +196,12 @@ impl Api {
     #[must_use]
     pub const fn origin(&self) -> &Origin {
         &self.origin
+    }
+
+    /// Where to tell what goes wrong.
+    #[must_use]
+    pub const fn reports(&self) -> &Reports {
+        &self.reports
     }
 
     /// What anybody may know about the server.
@@ -568,6 +585,20 @@ impl Api {
         }
     }
 
+    /// The same for a question of this server's API. Its failure is reported.
+    async fn asked(&self, method: Method, path: &str, request: RequestBuilder) -> Answer<Response> {
+        let answer = Self::answered(request).await;
+        if let Err(failure) = &answer {
+            self.reports.tell(Trouble::Request {
+                method,
+                path: path.to_owned(),
+                status: failure.status(),
+                code: failure.code(),
+            });
+        }
+        answer
+    }
+
     async fn get<T: DeserializeOwned>(&self, path: &str) -> Answer<T> {
         self.ask(Method::GET, path, None::<&()>).await
     }
@@ -577,8 +608,8 @@ impl Api {
     where
         B: Serialize + ?Sized,
     {
-        let request = self.asking(PATIENCE, method, path, body);
-        let answer = Self::answered(request).await?;
+        let request = self.asking(PATIENCE, method.clone(), path, body);
+        let answer = self.asked(method, path, request).await?;
         // To its end, so that the connection can be used again.
         answer.bytes().await.map_err(|error| unreachable(&error))?;
         Ok(())
@@ -604,8 +635,8 @@ impl Api {
         B: Serialize + ?Sized,
         T: DeserializeOwned,
     {
-        let request = self.asking(patience, method, path, body);
-        let answer = Self::answered(request).await?;
+        let request = self.asking(patience, method.clone(), path, body);
+        let answer = self.asked(method, path, request).await?;
         let text = answer.bytes().await.map_err(|error| unreachable(&error))?;
         serde_json::from_slice(&text).map_err(|error| {
             tracing::warn!(path, %error, "an answer cannot be read");

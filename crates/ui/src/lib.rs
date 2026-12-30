@@ -41,6 +41,7 @@ mod tasks;
 mod text;
 mod texts;
 mod transfers;
+mod troubles;
 mod updates;
 mod upgrade;
 mod viewers;

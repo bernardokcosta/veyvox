@@ -48,7 +48,7 @@ pub(super) fn WhisperRow(reply: EphemeralReply) -> Element {
                     BotBadge { class: "ml-1" }
                     span { class: "text-[11px] text-txt-tertiary leading-tight", {time} }
                 }
-                div { class: "text-txt-message text-[15px] leading-[1.5] break-words whitespace-pre-wrap",
+                div { class: "text-txt-message text-[15px] leading-[1.5] break-words whitespace-pre-wrap", dir: "auto",
                     Rich { content: reply.content, place }
                 }
                 div { class: "flex items-center gap-1.5 mt-1 mb-1 text-[12px] text-txt-tertiary select-none",

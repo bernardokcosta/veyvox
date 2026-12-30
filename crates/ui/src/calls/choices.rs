@@ -52,8 +52,6 @@ pub(crate) struct Choices {
     pub(crate) click_delay: u16,
     /// How loud the sounds of the app are, in percent.
     pub(crate) effects_volume: u16,
-    /// Whether every message makes a sound, not only those for this account.
-    pub(crate) hears_every_message: bool,
 }
 
 impl Default for Choices {
@@ -69,7 +67,6 @@ impl Default for Choices {
             asks_to_join: false,
             click_delay: 250,
             effects_volume: 100,
-            hears_every_message: false,
         }
     }
 }

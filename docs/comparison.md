@@ -23,7 +23,7 @@ the others may suit you better.
 | Video and screen share | Yes, up to 4K/120fps within admin bounds | Yes | Limited | Partial | Yes | No |
 | Per-stream media controls (codec, bitrate, resolution) | Yes | No | No | No | Partial | Some audio |
 | Federation between servers | No | No | No | No | Yes, open standard | No |
-| Native mobile apps | Android app (WebView shell), installable PWA elsewhere | Yes | Yes | Desktop client only | Yes | Yes |
+| Native mobile apps | Android app, installable PWA elsewhere | Yes | Yes | Desktop client only | Yes | Yes |
 | Runs on a Raspberry Pi | Yes (prebuilt arm64 image) | No | Yes | Yes | Yes | Yes |
 
 "Partial" and "Limited" mean the capability exists but is less complete or less
