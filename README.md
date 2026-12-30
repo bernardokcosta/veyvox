@@ -151,8 +151,8 @@ Veyvox is free software under the [GNU AGPL-3.0-only](LICENSE). If you change it
 to others over a network, offer them your source code too; `VEYVOX_SOURCE_URL` says where it is.
 Components of others keep their own licenses, listed in [NOTICE](NOTICE).
 
-<sub>Veyvox is maintained independently. It is derived from
+Veyvox is maintained independently. It is derived from
 [Backspace](https://github.com/TheZwiss/backspace) by Jannis Braun (TheZwiss) and its
 contributors, whom we thank for the foundation, and is neither affiliated with nor endorsed by
 that project. Thanks also to those behind Dioxus, Blitz, Skia, mediasoup, WebRTC, LiveKit, the
-Chromium Embedded Framework, Tailwind and the bundled fonts.</sub>
+Chromium Embedded Framework, Tailwind and the bundled fonts.

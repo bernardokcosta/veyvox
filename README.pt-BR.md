@@ -151,8 +151,8 @@ O Veyvox é um software livre sob a [GNU AGPL-3.0-only](LICENSE). Se você o mod
 outras pessoas pela rede, ofereça também o seu código-fonte; `VEYVOX_SOURCE_URL` diz onde ele
 está. Componentes de terceiros mantêm as próprias licenças, listadas em [NOTICE](NOTICE).
 
-<sub>O Veyvox é mantido de forma independente. Ele é derivado do
+O Veyvox é mantido de forma independente. Ele é derivado do
 [Backspace](https://github.com/TheZwiss/backspace), de Jannis Braun (TheZwiss) e colaboradores, a
 quem agradecemos pela base, e não é afiliado a esse projeto nem endossado por ele. Obrigado
 também a quem faz Dioxus, Blitz, Skia, mediasoup, WebRTC, LiveKit, Chromium Embedded Framework,
-Tailwind e as fontes incluídas.</sub>
+Tailwind e as fontes incluídas.
