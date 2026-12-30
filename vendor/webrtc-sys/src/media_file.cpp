@@ -7,10 +7,12 @@
 #include <algorithm>
 #include <cmath>
 #include <deque>
+#include <iterator>
 #include <limits>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 
 extern "C" {
@@ -36,6 +38,7 @@ extern "C" {
 #include "modules/video_coding/include/video_error_codes.h"
 #include "rtc_base/ref_counted_object.h"
 #include "third_party/libyuv/include/libyuv/convert.h"
+#include "livekit/media_decoders.h"
 #include "webrtc-sys/src/media_file.rs.h"
 
 namespace livekit_ffi {
@@ -43,9 +46,6 @@ namespace {
 
 // What FFmpeg reads at once.
 constexpr int kReadBytes = 32 * 1024;
-// Nobody has a screen for more, and it is what WebRTC takes at most.
-constexpr int kLongestSide = 16384;
-constexpr int64_t kMostPixels = int64_t{8192} * 8192;
 // Pictures that go into a decoder before the first one comes out, at most.
 constexpr size_t kMostTimes = 256;
 
@@ -201,60 +201,6 @@ Buffer ToI420(Frame frame) {
     return nullptr;
   }
   return made;
-}
-
-struct Picture {
-  Buffer buffer;
-  int64_t at_us = 0;
-  MediaMatrix matrix = MediaMatrix::Bt601;
-  bool is_full_range = false;
-};
-
-// Makes pictures of packets.
-class Pictures {
- public:
-  virtual ~Pictures() = default;
-  // An empty packet is the last one. What is broken is no reason to stop.
-  virtual void Decode(const AVPacket* packet, int64_t at_us) = 0;
-  // Forgets what was before.
-  virtual void Forget() = 0;
-
-  std::optional<Picture> Take() {
-    if (ready_.empty()) {
-      return std::nullopt;
-    }
-    Picture picture = std::move(ready_.front());
-    ready_.pop_front();
-    return picture;
-  }
-
- protected:
-  void Add(Picture picture) { ready_.push_back(std::move(picture)); }
-  void Clear() { ready_.clear(); }
-
- private:
-  std::deque<Picture> ready_;
-};
-
-// Files that do not say what their colours are have those of their time.
-MediaMatrix GuessedMatrix(int height) {
-  constexpr int kHighDefinition = 720;
-  return height >= kHighDefinition ? MediaMatrix::Bt709 : MediaMatrix::Bt601;
-}
-
-MediaMatrix ToMatrix(AVColorSpace space, int height) {
-  switch (space) {
-    case AVCOL_SPC_BT709:
-      return MediaMatrix::Bt709;
-    case AVCOL_SPC_BT470BG:
-    case AVCOL_SPC_SMPTE170M:
-      return MediaMatrix::Bt601;
-    case AVCOL_SPC_BT2020_NCL:
-    case AVCOL_SPC_BT2020_CL:
-      return MediaMatrix::Bt2020;
-    default:
-      return GuessedMatrix(height);
-  }
 }
 
 Codec OpenCodec(const AVCodec& codec, const AVStream& stream, uint32_t threads) {
@@ -433,14 +379,21 @@ class WebrtcPictures final : public Pictures,
 };
 
 std::unique_ptr<Pictures> DecoderOfPictures(const AVStream& stream,
-                                            uint32_t threads) {
+                                            uint32_t threads,
+                                            [[maybe_unused]] bool has_times) {
   switch (stream.codecpar->codec_id) {
     case AV_CODEC_ID_H264: {
       const AVCodec* codec = avcodec_find_decoder(AV_CODEC_ID_H264);
       auto context = codec ? OpenCodec(*codec, stream, threads) : nullptr;
-      return context ? std::make_unique<FfmpegPictures>(std::move(context),
-                                                        stream.time_base)
-                     : nullptr;
+      if (context) {
+        return std::make_unique<FfmpegPictures>(std::move(context),
+                                                stream.time_base);
+      }
+#if defined(WEBRTC_MAC)
+      return SystemPictures(stream, has_times);
+#else
+      return nullptr;
+#endif
     }
     case AV_CODEC_ID_VP8:
       return WebrtcPictures::Create("VP8", stream, threads);
@@ -451,25 +404,6 @@ std::unique_ptr<Pictures> DecoderOfPictures(const AVStream& stream,
     default:
       return nullptr;
   }
-}
-
-// How a camera was held.
-webrtc::VideoRotation RotationOf(const AVStream& stream) {
-  const AVCodecParameters& about = *stream.codecpar;
-  const AVPacketSideData* side =
-      av_packet_side_data_get(about.coded_side_data, about.nb_coded_side_data,
-                              AV_PKT_DATA_DISPLAYMATRIX);
-  if (!side || side->size < 9 * sizeof(int32_t)) {
-    return webrtc::kVideoRotation_0;
-  }
-  // Against the clock.
-  const double angle =
-      av_display_rotation_get(reinterpret_cast<const int32_t*>(side->data));
-  if (std::isnan(angle)) {
-    return webrtc::kVideoRotation_0;
-  }
-  const int quarters = ((static_cast<int>(std::lround(-angle / 90)) % 4) + 4) % 4;
-  return static_cast<webrtc::VideoRotation>(quarters * 90);
 }
 
 // One sample as a number between -1 and 1, whatever it is written as.
@@ -493,6 +427,90 @@ float SampleOf(const uint8_t* samples, AVSampleFormat packed, size_t index) {
   }
 }
 
+class FfmpegSounds final : public Sounds {
+ public:
+  FfmpegSounds(Codec codec, AVRational base)
+      : codec_(std::move(codec)), base_(base) {}
+
+  void Decode(const AVPacket* packet, int64_t /* at_us */) override {
+    // What is broken is left out.
+    static_cast<void>(avcodec_send_packet(codec_.get(), packet));
+    while (avcodec_receive_frame(codec_.get(), heard_.get()) >= 0) {
+      if (heard_->nb_samples > 0 && heard_->sample_rate > 0 &&
+          heard_->ch_layout.nb_channels > 0) {
+        Add(Copy(*heard_));
+      }
+    }
+  }
+
+  void Forget() override {
+    avcodec_flush_buffers(codec_.get());
+    Clear();
+  }
+
+ private:
+  Sound Copy(const AVFrame& heard) const {
+    const auto format = static_cast<AVSampleFormat>(heard.format);
+    const bool is_planar = av_sample_fmt_is_planar(format) != 0;
+    const AVSampleFormat packed = av_get_packed_sample_fmt(format);
+    const auto channels = static_cast<size_t>(heard.ch_layout.nb_channels);
+    const auto count = static_cast<size_t>(heard.nb_samples);
+    Sound sound;
+    if (heard.best_effort_timestamp != AV_NOPTS_VALUE) {
+      sound.at_us = ToUs(heard.best_effort_timestamp, base_);
+    }
+    sound.rate = static_cast<uint32_t>(heard.sample_rate);
+    sound.channels = static_cast<uint32_t>(channels);
+    sound.samples.reserve(channels * count);
+    for (size_t sample = 0; sample < count; ++sample) {
+      for (size_t channel = 0; channel < channels; ++channel) {
+        sound.samples.push_back(
+            is_planar ? SampleOf(heard.extended_data[channel], packed, sample)
+                      : SampleOf(heard.extended_data[0], packed,
+                                 sample * channels + channel));
+      }
+    }
+    return sound;
+  }
+
+  const Codec codec_;
+  const AVRational base_;
+  const Frame heard_{Made(av_frame_alloc())};
+};
+
+std::unique_ptr<Sounds> DecoderOfSounds(const AVStream& stream) {
+  const AVCodec* codec = avcodec_find_decoder(stream.codecpar->codec_id);
+  auto context = codec ? OpenCodec(*codec, stream, 1) : nullptr;
+  if (context) {
+    return std::make_unique<FfmpegSounds>(std::move(context), stream.time_base);
+  }
+#if defined(WEBRTC_MAC)
+  if (stream.codecpar->codec_id == AV_CODEC_ID_AAC) {
+    return SystemSounds(stream);
+  }
+#endif
+  return nullptr;
+}
+
+// How a camera was held.
+webrtc::VideoRotation RotationOf(const AVStream& stream) {
+  const AVCodecParameters& about = *stream.codecpar;
+  const AVPacketSideData* side =
+      av_packet_side_data_get(about.coded_side_data, about.nb_coded_side_data,
+                              AV_PKT_DATA_DISPLAYMATRIX);
+  if (!side || side->size < 9 * sizeof(int32_t)) {
+    return webrtc::kVideoRotation_0;
+  }
+  // Against the clock.
+  const double angle =
+      av_display_rotation_get(reinterpret_cast<const int32_t*>(side->data));
+  if (std::isnan(angle)) {
+    return webrtc::kVideoRotation_0;
+  }
+  const int quarters = ((static_cast<int>(std::lround(-angle / 90)) % 4) + 4) % 4;
+  return static_cast<webrtc::VideoRotation>(quarters * 90);
+}
+
 void QuietFfmpeg() {
   static const bool is_quiet = [] {
     // Every second file of the world has something to complain about.
@@ -503,6 +521,27 @@ void QuietFfmpeg() {
 }
 
 }  // namespace
+
+// Files that do not say what their colours are have those of their time.
+static MediaMatrix GuessedMatrix(int height) {
+  constexpr int kHighDefinition = 720;
+  return height >= kHighDefinition ? MediaMatrix::Bt709 : MediaMatrix::Bt601;
+}
+
+MediaMatrix ToMatrix(AVColorSpace space, int height) {
+  switch (space) {
+    case AVCOL_SPC_BT709:
+      return MediaMatrix::Bt709;
+    case AVCOL_SPC_BT470BG:
+    case AVCOL_SPC_SMPTE170M:
+      return MediaMatrix::Bt601;
+    case AVCOL_SPC_BT2020_NCL:
+    case AVCOL_SPC_BT2020_CL:
+      return MediaMatrix::Bt2020;
+    default:
+      return GuessedMatrix(height);
+  }
+}
 
 class MediaFile::Reader {
  public:
@@ -536,7 +575,11 @@ class MediaFile::Reader {
         av_find_best_stream(format, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
     if (pictures >= 0 && !IsCover(*format->streams[pictures])) {
       const AVStream& stream = *format->streams[pictures];
-      pictures_ = DecoderOfPictures(stream, threads);
+      // Only this kind of file says when each picture is decoded. For others it is guessed.
+      const bool has_times =
+          std::string_view(format->iformat->name).find("mp4") !=
+          std::string_view::npos;
+      pictures_ = DecoderOfPictures(stream, threads, has_times);
       if (!pictures_) {
         // Sound alone is not what somebody wants to see.
         Fail("the pictures cannot be decoded");
@@ -547,9 +590,7 @@ class MediaFile::Reader {
     const int sound = av_find_best_stream(format, AVMEDIA_TYPE_AUDIO, -1,
                                           picture_stream_, nullptr, 0);
     if (sound >= 0) {
-      const AVStream& stream = *format->streams[sound];
-      const AVCodec* codec = avcodec_find_decoder(stream.codecpar->codec_id);
-      sound_ = codec ? OpenCodec(*codec, stream, 1) : nullptr;
+      sound_ = DecoderOfSounds(*format->streams[sound]);
       sound_stream_ = sound_ ? sound : -1;
     }
     if (!pictures_ && !sound_) {
@@ -587,7 +628,7 @@ class MediaFile::Reader {
     if (pictures_ && TakePicture(piece)) {
       return piece;
     }
-    if (sound_ && ReceiveSound(piece)) {
+    if (sound_ && TakeSound(piece)) {
       return piece;
     }
     if (is_over_) {
@@ -603,7 +644,7 @@ class MediaFile::Reader {
         pictures_->Decode(nullptr, 0);
       }
       if (sound_) {
-        avcodec_send_packet(sound_.get(), nullptr);
+        sound_->Decode(nullptr, 0);
       }
       return piece;
     }
@@ -612,14 +653,9 @@ class MediaFile::Reader {
     }
 
     if (packet_->stream_index == picture_stream_) {
-      const int64_t time =
-          packet_->pts == AV_NOPTS_VALUE ? packet_->dts : packet_->pts;
-      const AVRational base = format_->streams[picture_stream_]->time_base;
-      pictures_->Decode(packet_.get(),
-                        time == AV_NOPTS_VALUE ? start_us_ : ToUs(time, base));
+      pictures_->Decode(packet_.get(), TimeOf(*packet_));
     } else if (packet_->stream_index == sound_stream_) {
-      // What is broken is left out.
-      static_cast<void>(avcodec_send_packet(sound_.get(), packet_.get()));
+      sound_->Decode(packet_.get(), TimeOf(*packet_));
     }
     av_packet_unref(packet_.get());
     return piece;
@@ -636,22 +672,9 @@ class MediaFile::Reader {
     return std::make_unique<VideoFrameBuffer>(std::move(buffer));
   }
 
-  void TakeSound(rust::Vec<float>& samples) const {
-    const AVFrame& heard = *heard_;
-    const auto format = static_cast<AVSampleFormat>(heard.format);
-    const bool is_planar = av_sample_fmt_is_planar(format) != 0;
-    const AVSampleFormat packed = av_get_packed_sample_fmt(format);
-    const auto channels = static_cast<size_t>(heard.ch_layout.nb_channels);
-    const auto count = static_cast<size_t>(heard.nb_samples);
-    samples.reserve(samples.size() + channels * count);
-    for (size_t sample = 0; sample < count; ++sample) {
-      for (size_t channel = 0; channel < channels; ++channel) {
-        samples.push_back(
-            is_planar ? SampleOf(heard.extended_data[channel], packed, sample)
-                      : SampleOf(heard.extended_data[0], packed,
-                                 sample * channels + channel));
-      }
-    }
+  void TakenSound(rust::Vec<float>& samples) const {
+    samples.reserve(samples.size() + heard_.size());
+    std::copy(heard_.begin(), heard_.end(), std::back_inserter(samples));
   }
 
   void Seek(int64_t at_us) {
@@ -690,26 +713,28 @@ class MediaFile::Reader {
     return true;
   }
 
-  bool ReceiveSound(MediaPiece& piece) {
-    while (avcodec_receive_frame(sound_.get(), heard_.get()) >= 0) {
-      const AVFrame& heard = *heard_;
-      if (heard.nb_samples < 1 || heard.sample_rate < 1 ||
-          heard.ch_layout.nb_channels < 1) {
-        continue;
-      }
-      const AVRational base = format_->streams[sound_stream_]->time_base;
-      const int64_t time = heard.best_effort_timestamp;
-      const int64_t at_us =
-          time == AV_NOPTS_VALUE ? heard_until_us_ : ToUs(time, base);
-      heard_until_us_ =
-          at_us + int64_t{heard.nb_samples} * 1000000 / heard.sample_rate;
-      piece.kind = MediaKind::Sound;
-      piece.at_us = at_us - start_us_;
-      piece.rate = static_cast<uint32_t>(heard.sample_rate);
-      piece.channels = static_cast<uint32_t>(heard.ch_layout.nb_channels);
-      return true;
+  bool TakeSound(MediaPiece& piece) {
+    auto sound = sound_->Take();
+    if (!sound) {
+      return false;
     }
-    return false;
+    const int64_t at_us = sound->at_us.value_or(heard_until_us_);
+    const auto frames =
+        static_cast<int64_t>(sound->samples.size() / sound->channels);
+    heard_until_us_ = at_us + frames * 1000000 / sound->rate;
+    piece.kind = MediaKind::Sound;
+    piece.at_us = at_us - start_us_;
+    piece.rate = sound->rate;
+    piece.channels = sound->channels;
+    heard_ = std::move(sound->samples);
+    return true;
+  }
+
+  int64_t TimeOf(const AVPacket& packet) const {
+    const int64_t time = packet.pts == AV_NOPTS_VALUE ? packet.dts : packet.pts;
+    return time == AV_NOPTS_VALUE
+               ? start_us_
+               : ToUs(time, format_->streams[packet.stream_index]->time_base);
   }
 
   void Forget() {
@@ -719,7 +744,7 @@ class MediaFile::Reader {
       pictures_->Forget();
     }
     if (sound_) {
-      avcodec_flush_buffers(sound_.get());
+      sound_->Forget();
     }
   }
 
@@ -728,10 +753,10 @@ class MediaFile::Reader {
   Io io_;
   Format format_;
   std::unique_ptr<Pictures> pictures_;
-  Codec sound_;
+  std::unique_ptr<Sounds> sound_;
   const Packet packet_{Made(av_packet_alloc())};
-  const Frame heard_{Made(av_frame_alloc())};
   Picture picture_;
+  std::vector<float> heard_;
   int picture_stream_ = -1;
   int sound_stream_ = -1;
   webrtc::VideoRotation rotation_ = webrtc::kVideoRotation_0;
@@ -754,7 +779,7 @@ std::unique_ptr<VideoFrameBuffer> MediaFile::take_picture() {
 }
 
 void MediaFile::take_sound(rust::Vec<float>& samples) {
-  reader_->TakeSound(samples);
+  reader_->TakenSound(samples);
 }
 
 void MediaFile::seek(int64_t at_us) { reader_->Seek(at_us); }

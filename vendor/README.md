@@ -91,7 +91,8 @@ the patch.
 - **Its own encoders** (`builtin_encoder`), for films that are made lighter where no graphics card
   does it: OpenH264, and VideoToolbox on macOS.
 - **Films** (`media_file`): the FFmpeg that is in libwebrtc opens files for the player. Its
-  symbols have other names on Linux, so that no FFmpeg of the system gets in the way.
+  symbols have other names on Linux, so that no FFmpeg of the system gets in the way. On macOS it
+  knows neither H.264 nor AAC, which the system decodes there (`media_decoders_mac.cpp`).
 - Pictures that lie on the graphics card, and one audio device that the app fills itself.
 - On Android nothing of it is written in Java: `veyvox-video` and `veyvox-audio` do that part.
 - Neither `jetson` nor `nvidia`: `veyvox-video` does that for every graphics card.
