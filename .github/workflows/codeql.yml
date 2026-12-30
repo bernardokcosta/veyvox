@@ -23,7 +23,8 @@ jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Rust takes most of it: 26 to 43 minutes for the server and the clients together.
+    timeout-minutes: 90
     permissions:
       contents: read
       security-events: write # upload to code scanning

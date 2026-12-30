@@ -130,7 +130,7 @@ impl Formats {
         ) else {
             return String::new();
         };
-        let at = at.to_zoned(self.zone.clone());
+        let at = at.to_zoned_datetime(self.zone.clone());
         let hour = at.hour();
         let half_hour = if hour % 12 == 0 { 12 } else { hour % 12 };
         let name = |names: &[String], index: i8| {
@@ -298,7 +298,7 @@ impl Formats {
 
     fn day(&self, at_ms: i64) -> Option<Date> {
         let at = Timestamp::from_millisecond(at_ms).ok()?;
-        Some(at.to_zoned(self.zone.clone()).date())
+        Some(at.to_zoned_datetime(self.zone.clone()).date())
     }
 
     fn relative(&self, count: i64, unit: &str) -> String {

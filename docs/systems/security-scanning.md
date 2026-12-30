@@ -108,6 +108,11 @@ threshold before pushing and retains the SARIF report.
   mount. `scripts/check-image.sh` checks in CI that the server has uid 1000.
 - `vendor/` has copies of released crates that Veyvox changed ([its README](../../vendor/README.md)).
   Dependabot does not update them: look for a new version by hand, and carry the changes over.
+- What Dependabot leaves alone stands in `.github/dependabot.yml` with what has to happen first. It opens
+  at most three pull requests for Rust at once, because the checks of each take about 25 machines and those
+  of `master` would wait for them.
+- CodeQL needs 26 to 43 minutes for the Rust. Its limit is 90: one that ends it early leaves `master` without
+  a result.
 - What a package takes from others besides crates (NSIS, the runtime of the AppImage, WebRTC, CEF) is in
   `crates/package/src/downloads.rs`, each in one version with its SHA-256. No scanner looks at
   these either.
