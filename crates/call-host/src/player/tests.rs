@@ -193,9 +193,17 @@ async fn a_jump_in_a_film_that_stands_still_shows_what_is_there() {
         stage.place().await;
 
         stage.player.order(PlayerOrder::Seek(FILM, 1_500));
-        let there = stage.moment(|it| it.at_ms == 1_500).await;
-        assert_eq!(there.state, FilmState::Paused);
-        while stage.next().await != PlayerNews::Picture(FILM) {}
+        // The picture and the place come from two threads, so either can be first.
+        let (mut there, mut is_drawn) = (None, false);
+        while there.is_none() || !is_drawn {
+            match stage.next().await {
+                PlayerNews::Now(FILM, moment) if moment.at_ms == 1_500 => there = Some(moment),
+                PlayerNews::Picture(FILM) => is_drawn = true,
+                PlayerNews::Failed(_) => panic!("it failed"),
+                _ => {}
+            }
+        }
+        assert_eq!(there.unwrap().state, FilmState::Paused);
     }
 }
 
