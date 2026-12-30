@@ -4,18 +4,35 @@ use dioxus::prelude::*;
 
 use crate::parts::Toggle;
 
+/// What a page is called, and what it is about.
+#[component]
+pub(super) fn Title(title: String, #[props(default, into)] hint: Option<String>) -> Element {
+    rsx! {
+        div {
+            h2 { class: "text-lg font-semibold text-txt-primary", {title} }
+            if let Some(hint) = hint {
+                p { class: "text-xs text-txt-tertiary mt-1", {hint} }
+            }
+        }
+    }
+}
+
 /// A page under its name.
 #[component]
-pub(super) fn Page(title: String, children: Element) -> Element {
+pub(super) fn Page(
+    title: String,
+    #[props(default, into)] hint: Option<String>,
+    children: Element,
+) -> Element {
     rsx! {
         div { class: "space-y-5",
-            h2 { class: "text-lg font-semibold text-txt-primary mb-6", {title} }
+            Title { title, hint }
             {children}
         }
     }
 }
 
-/// Something that is on or off, with a sentence about it. It is in the middle of both.
+/// Something that is on or off, with a sentence about it.
 #[component]
 pub(super) fn Switch(
     label: String,
@@ -30,8 +47,8 @@ pub(super) fn Switch(
         "text-txt-primary"
     };
     rsx! {
-        div { class: "flex items-center justify-between py-1",
-            div { class: "flex-1 min-w-0 mr-4",
+        div { class: "flex items-start justify-between gap-4",
+            div { class: "flex-1 min-w-0",
                 div { class: "text-sm {color}", {label.clone()} }
                 div { class: "text-xs text-txt-tertiary mt-0.5", {hint} }
             }

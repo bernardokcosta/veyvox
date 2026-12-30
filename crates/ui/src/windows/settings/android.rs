@@ -16,7 +16,7 @@ use crate::{
     watched::use_watched,
 };
 
-const BUTTON: &str = "px-3 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg bg-interactive-hover hover:bg-interactive-selected text-txt-primary transition-colors shrink-0";
+const BUTTON: &str = "btn btn-quiet shrink-0";
 
 /// What Android lets the app do. The microphone and the camera have no button: Android asks
 /// when they are used for the first time.
@@ -105,7 +105,7 @@ pub(super) fn Android() -> Element {
                 }
                 button {
                     r#type: "button",
-                    class: "{BUTTON} w-full mt-2 py-2.5",
+                    class: "{BUTTON} w-full mt-2",
                     onclick: move |_| host.open_settings(),
                     {say("openSettings")}
                 }
@@ -127,8 +127,8 @@ fn WhileClosed() -> Element {
     let (color, news) = match reach() {
         Reach::Off => return rsx! {},
         Reach::Active => ("text-txt-secondary", "settings:notifications.active"),
-        Reach::Disabled => ("text-accent-amber", "settings:notifications.disabled"),
-        Reach::Failed => ("text-accent-amber", "native:android.pushFailed"),
+        Reach::Disabled => ("text-txt-warning", "settings:notifications.disabled"),
+        Reach::Failed => ("text-txt-warning", "native:android.pushFailed"),
     };
     rsx! {
         div { class: "pb-2 text-xs",
@@ -144,8 +144,8 @@ fn WhileClosed() -> Element {
 fn Row(label: String, hint: String, state: Allowed, children: Element) -> Element {
     let texts = use_texts();
     let (color, word) = match state {
-        Allowed::Yes => ("text-accent-mint", "common:states.on"),
-        Allowed::OnlyInSettings => ("text-accent-amber", "mobile:android.blocked"),
+        Allowed::Yes => ("text-txt-positive", "common:states.on"),
+        Allowed::OnlyInSettings => ("text-txt-warning", "mobile:android.blocked"),
         Allowed::NotAsked | Allowed::No => ("text-txt-secondary", "common:states.off"),
     };
     rsx! {

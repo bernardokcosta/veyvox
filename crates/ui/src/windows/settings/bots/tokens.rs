@@ -60,7 +60,7 @@ pub(super) fn Tokens(
     };
     let known = tokens.read().clone();
     rsx! {
-        div { class: "rounded-md bg-surface-input p-2.5 space-y-1.5",
+        div { class: "panel space-y-1.5",
             div { class: "text-xs font-semibold text-txt-tertiary", {texts.get("settings:bots.tokens.title")} }
             if let Some(note) = note {
                 div { class: "text-xs text-txt-tertiary", {texts.get(note)} }
@@ -140,13 +140,13 @@ fn Token(token: BotToken, onrevoke: EventHandler<()>) -> Element {
                 if is_sure() {
                     button {
                         r#type: "button",
-                        class: QUIET,
+                        class: "{QUIET} btn-small",
                         onclick: move |_| is_sure.set(false),
                         {texts.get("settings:bots.actions.cancel")}
                     }
                     button {
                         r#type: "button",
-                        class: DANGER,
+                        class: "{DANGER} btn-small",
                         disabled: is_busy,
                         onclick: move |_| onrevoke.call(()),
                         {texts.get("settings:bots.tokens.confirmRevoke")}
@@ -154,7 +154,7 @@ fn Token(token: BotToken, onrevoke: EventHandler<()>) -> Element {
                 } else {
                     button {
                         r#type: "button",
-                        class: DANGER,
+                        class: "{DANGER} btn-small",
                         disabled: is_busy,
                         onclick: move |_| is_sure.set(true),
                         {texts.get("settings:bots.tokens.revoke")}

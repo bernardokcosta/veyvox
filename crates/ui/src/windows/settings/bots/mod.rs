@@ -14,6 +14,7 @@ use veyvox_domain::{
 use veyvox_protocol::bots::Bot;
 
 use self::bot::BotCard;
+use super::page::Title;
 use crate::{
     account::{Account, use_api},
     host::use_host,
@@ -22,11 +23,11 @@ use crate::{
 };
 
 /// A button for something ordinary.
-const BUTTON: &str = "px-3 py-1.5 rounded-md text-sm bg-interactive-selected text-txt-primary hover:bg-interactive-hover transition-colors disabled:opacity-50 touch:min-h-10";
+const BUTTON: &str = "btn btn-primary";
 /// One that does not stand out.
-const QUIET: &str = "px-3 py-1.5 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50 touch:min-h-10";
+const QUIET: &str = "btn btn-quiet";
 /// One for something that cannot be undone.
-const DANGER: &str = "px-3 py-1.5 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors disabled:opacity-50 touch:min-h-10";
+const DANGER: &str = "btn btn-danger-quiet";
 
 /// A token that was just made. It is shown until somebody says that they have it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -121,12 +122,14 @@ pub(super) fn Bots() -> Element {
     });
     rsx! {
         div { class: "space-y-5",
-            h2 { class: "text-lg font-semibold text-txt-primary mb-2", {texts.get("settings:bots.title")} }
-            p { class: "text-sm text-txt-tertiary", {texts.get("settings:bots.description")} }
+            Title {
+                title: texts.get("settings:bots.title"),
+                hint: texts.get("settings:bots.description"),
+            }
             if let Some(problem) = (workshop.problem)() {
                 div {
                     role: "alert",
-                    class: "rounded-lg bg-accent-rose/10 border border-accent-rose/20 p-3 text-sm text-txt-danger",
+                    class: "note note-danger",
                     {problem}
                 }
             }
@@ -174,7 +177,7 @@ fn Revealed(username: String, token: String) -> Element {
                 {texts.fill("settings:bots.token.title", &[("name", &username)])}
             }
             div { class: "text-xs text-txt-tertiary", {texts.get("settings:bots.token.warning")} }
-            code { class: "block break-all rounded-md bg-surface-input p-2 text-xs text-txt-primary select-all",
+            code { class: "block break-all panel text-xs text-txt-primary select-all",
                 {token}
             }
             div { class: "flex gap-2",
@@ -232,7 +235,7 @@ fn Create() -> Element {
         div {
             Heading { text: texts.get("settings:bots.create.sectionTitle") }
             div { class: "card p-4 space-y-2",
-                div { class: "block text-sm text-txt-primary", {texts.get("settings:bots.create.nameLabel")} }
+                div { class: "text-xs text-txt-secondary", {texts.get("settings:bots.create.nameLabel")} }
                 div { class: "flex gap-2",
                     TextField {
                         text: name(),

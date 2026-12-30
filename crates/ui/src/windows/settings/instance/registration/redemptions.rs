@@ -72,7 +72,7 @@ pub(super) fn Redemptions(invite: InviteSummary, onclose: Callback<()>) -> Eleme
             on_phone: OnPhone::Full,
             onclose,
             div { class: "flex items-start gap-3 -mt-1 mb-4",
-                div { class: "w-10 h-10 rounded-lg bg-accent-sky/15 flex items-center justify-center flex-shrink-0 text-accent-sky",
+                div { class: "tile",
                     Icon { shape: PERSON, size: 20 }
                 }
                 p { class: "text-[13px] text-txt-secondary leading-snug min-w-0",
@@ -82,7 +82,7 @@ pub(super) fn Redemptions(invite: InviteSummary, onclose: Callback<()>) -> Eleme
             // Only the list below moves, so this stays in sight.
             div { class: "pb-3 space-y-3",
                 if let Some(revoked) = revoked {
-                    div { class: "bg-accent-rose/10 border border-accent-rose/30 rounded p-2.5 text-xs text-accent-rose leading-relaxed",
+                    div { class: "note note-danger",
                         {revoked}
                     }
                 }
@@ -95,7 +95,7 @@ pub(super) fn Redemptions(invite: InviteSummary, onclose: Callback<()>) -> Eleme
                 for person in people().unwrap_or_default() {
                     div {
                         key: "{person.id}",
-                        class: "flex items-center justify-between gap-3 py-1.5 px-3 rounded hover:bg-surface-input cursor-default",
+                        class: "flex items-center justify-between gap-3 py-1.5 px-3 rounded-lg hover:bg-surface-input cursor-default",
                         span { class: "text-sm text-txt-primary truncate",
                             {person.registrant_username.clone()}
                             if let Some(name) = new_name(texts, &person) {

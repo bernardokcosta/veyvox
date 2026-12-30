@@ -9,8 +9,10 @@ use veyvox_domain::stickers::{PackId, STICKER_NAME_MAX, sticker_name};
 use veyvox_protocol::stickers::{AlbumView, NewAlbum};
 
 use self::{album::Album, favorites::Favorites};
+use super::page::Title;
 use crate::{
-    stickers::{AlbumDesk, AlbumTitle, NameField, use_album_desk},
+    parts::Group,
+    stickers::{AlbumDesk, AlbumNews, NameField, use_album_desk},
     texts::use_texts,
 };
 
@@ -30,11 +32,11 @@ pub(super) fn Stickers() -> Element {
     let chosen = use_signal(|| None::<PackId>);
     let library = desk.library.read();
     let title = rsx! {
-        AlbumTitle {
-            desk,
+        Title {
             title: texts.get("settings:stickers.title"),
-            description: texts.get("settings:stickers.description"),
+            hint: texts.get("settings:stickers.description"),
         }
+        AlbumNews { desk }
     };
     let Some(library) = library.as_ref() else {
         return rsx! {
@@ -95,19 +97,18 @@ fn Albums(
         );
     });
     rsx! {
-        div { class: BOX,
-            h3 { class: "text-sm font-semibold text-txt-primary", {texts.get("settings:stickers.packs")} }
-            div { class: "mt-3 flex flex-wrap gap-2",
+        Group { title: texts.get("settings:stickers.packs"),
+            div { class: "flex flex-wrap gap-1.5 mb-3 empty:hidden",
                 for album in albums {
                     button {
                         key: "{album.id}",
                         r#type: "button",
                         "aria-pressed": "{open.as_ref() == Some(&album.id)}",
-                        class: "rounded-lg px-3 py-2 text-sm touch:min-h-10",
+                        class: "option",
                         class: if open.as_ref() == Some(&album.id) {
-                            "bg-accent-primary text-white"
+                            "option-on"
                         } else {
-                            "bg-interactive-hover text-txt-secondary"
+                            "option-off"
                         },
                         onclick: move |_| chosen.set(Some(album.id.clone())),
                         "{album.name} "
@@ -115,7 +116,7 @@ fn Albums(
                     }
                 }
             }
-            div { class: "mt-3 flex gap-2",
+            div { class: "flex gap-2",
                 NameField {
                     value: name(),
                     most: STICKER_NAME_MAX,
@@ -127,7 +128,7 @@ fn Albums(
                 button {
                     r#type: "button",
                     disabled: !can_create,
-                    class: "sticker-primary-button",
+                    class: "btn btn-primary",
                     onclick: move |_| {
                         if can_create {
                             create.call(());

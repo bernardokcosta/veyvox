@@ -132,7 +132,7 @@ pub(super) fn FilterButton(
         button {
             r#type: "button",
             "aria-expanded": "{is_open}",
-            class: "flex items-center gap-1.5 px-2.5 py-1 text-[11px] text-txt-tertiary hover:text-txt-secondary bg-tint/[0.04] hover:bg-tint/[0.06] rounded transition-colors touch:min-h-10",
+            class: "btn btn-small btn-quiet",
             onmounted: move |event| anchor.set(Some(Handle(event.data()))),
             // Else the press closes the list, and the click opens it again.
             onmousedown: move |event| {
@@ -164,7 +164,7 @@ pub(super) fn FilterButton(
                 align: Align::End,
                 gap: 4.0,
                 ondismiss: move |()| is_open.set(false),
-                div { class: "glass rounded-lg p-1.5 w-48",
+                div { class: "glass rounded-xl p-1.5 w-48",
                     if is_archive {
                         div { class: TITLE, {texts.get("admin:invites.filter.status")} }
                         for reason in Over::ALL {
@@ -172,7 +172,7 @@ pub(super) fn FilterButton(
                                 key: "{reason:?}",
                                 r#type: "button",
                                 "aria-pressed": "{filter.reasons.contains(&reason)}",
-                                class: "w-full flex items-center gap-2 px-2 py-1.5 text-xs rounded hover:bg-tint/[0.06] transition-colors touch:min-h-10",
+                                class: "w-full flex items-center gap-2 px-2 py-1.5 text-xs rounded-lg hover:bg-tint/[0.06] transition-colors touch:min-h-10",
                                 class: if filter.reasons.contains(&reason) { "text-txt-primary bg-tint/[0.04]" } else { "text-txt-tertiary" },
                                 onclick: move |_| onchange.call(known().toggle(reason)),
                                 div { class: "w-2 h-2 rounded-full {dot(reason.status())}" }
@@ -186,8 +186,8 @@ pub(super) fn FilterButton(
                         button {
                             key: "{order:?}",
                             r#type: "button",
-                            class: "w-full text-left px-2 py-1.5 text-xs rounded hover:bg-tint/[0.06] transition-colors touch:min-h-10",
-                            class: if filter.order == order { "text-accent-lavender bg-accent-lavender/[0.08]" } else { "text-txt-primary" },
+                            class: "w-full text-left px-2 py-1.5 text-xs rounded-lg hover:bg-tint/[0.06] transition-colors touch:min-h-10",
+                            class: if filter.order == order { "text-accent-primary bg-accent-primary/[0.08]" } else { "text-txt-primary" },
                             onclick: move |_| {
                                 is_open.set(false);
                                 onchange.call(Filter { order, ..known() });

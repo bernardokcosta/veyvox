@@ -169,8 +169,8 @@ fn Key(
             }
             div { class: "flex items-center gap-2",
                 span {
-                    class: "inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded",
-                    class: if is_saved { "bg-status-online/15 text-status-online" } else { "bg-tint/5 text-txt-tertiary" },
+                    class: "tag",
+                    class: if is_saved { "tag-good" } else { "tag-plain" },
                     {
                         texts.get(
                             if is_saved {

@@ -9,6 +9,8 @@ use veyvox_client::api::Failure;
 use veyvox_protocol::games::InstalledGame;
 
 use self::{card::Card, install::Install};
+use super::super::page::Title;
+use super::parts::Label;
 use super::parts::QUIET;
 use crate::{
     account::use_api,
@@ -31,7 +33,7 @@ fn Alert(text: String) -> Element {
     rsx! {
         div {
             role: "alert",
-            class: "rounded-lg bg-accent-rose/10 border border-accent-rose/25 px-3 py-2 text-xs text-txt-danger break-words",
+            class: "note note-danger break-words",
             {text}
         }
     }
@@ -83,23 +85,21 @@ pub(super) fn Games() -> Element {
     };
     rsx! {
         div { class: "space-y-5",
-            div {
-                h2 { class: "text-lg font-semibold text-txt-primary", {texts.get("admin:games.title")} }
-                p { class: "text-xs text-txt-tertiary mt-1", {texts.get("admin:games.description")} }
+            Title {
+                title: texts.get("admin:games.title"),
+                hint: texts.get("admin:games.description"),
             }
             Install { ondone: keep }
             if let Some(failure) = failure() {
                 Alert { text: texts.failure(&failure) }
             }
-            div { class: "space-y-2.5",
-                div { class: "text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider",
-                    {texts.get("admin:games.list.heading")}
-                }
+            div {
+                Label { text: texts.get("admin:games.list.heading") }
                 if let Some(why) = not_loaded() {
                     div { class: "space-y-3",
                         div {
                             role: "alert",
-                            class: "rounded-lg bg-accent-rose/10 border border-accent-rose/25 p-3 text-sm text-txt-danger",
+                            class: "note note-danger",
                             {texts.failure(&why)}
                         }
                         button {
@@ -113,7 +113,7 @@ pub(super) fn Games() -> Element {
                     }
                 } else if let Some(list) = games() {
                     if list.is_empty() {
-                        div { class: "rounded-xl bg-tint/[0.02] border border-tint/[0.05] p-6 text-center space-y-1",
+                        div { class: "card p-4 text-center space-y-1",
                             div { class: "text-sm font-medium text-txt-secondary", {texts.get("admin:games.list.empty")} }
                             p { class: "text-xs text-txt-tertiary", {texts.get("admin:games.list.emptyHint")} }
                         }

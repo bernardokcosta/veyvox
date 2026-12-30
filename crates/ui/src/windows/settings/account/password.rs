@@ -134,13 +134,13 @@ pub(super) fn Password() -> Element {
                 if let Some(problem) = problem() {
                     div {
                         role: "alert",
-                        class: "p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-xs",
+                        class: "note note-danger",
                         {problem}
                     }
                 }
                 button {
                     r#type: "button",
-                    class: "px-4 py-2 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed touch:min-h-10",
+                    class: "btn btn-primary",
                     disabled: is_busy() || !is_whole,
                     onclick: move |_| change.call(()),
                     if is_busy() {

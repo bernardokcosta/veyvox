@@ -52,14 +52,14 @@ pub(super) fn Album(desk: AlbumDesk, album: ReadSignal<AlbumView>) -> Element {
                         button {
                             r#type: "button",
                             disabled: is_busy,
-                            class: "sticker-secondary-button",
+                            class: "btn btn-small btn-quiet",
                             onclick: move |_| is_renaming.set(true),
                             {texts.get("chat:stickers.rename")}
                         }
                         button {
                             r#type: "button",
                             disabled: is_busy,
-                            class: "sticker-secondary-button text-txt-danger hover:bg-accent-rose/10",
+                            class: "btn btn-small btn-danger-quiet",
                             onclick: move |_| is_deleting.set(true),
                             {texts.get("settings:stickers.deletePack")}
                         }

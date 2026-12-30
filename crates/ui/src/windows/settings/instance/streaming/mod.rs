@@ -14,10 +14,11 @@ use self::{
     draft::{Draft, LEAST_KBPS, MOST_KBPS, number},
     matrix::Matrix,
 };
+use super::super::page::Switch;
 use super::parts::{BOX, Heading, Label, NumberLine, Wrong};
 use crate::{
     account::use_api,
-    parts::{SaveBar, Slider, Toggle, Tone, use_toasts},
+    parts::{SaveBar, Slider, Tone, use_toasts},
     texts::{Texts, use_texts},
 };
 
@@ -69,8 +70,8 @@ fn Pill(text: String, is_on: bool, onclick: Callback<()>) -> Element {
         button {
             r#type: "button",
             "aria-pressed": "{is_on}",
-            class: "px-3 py-1.5 rounded text-[13px] font-medium transition-colors cursor-pointer select-none touch:min-h-10",
-            class: if is_on { "bg-accent-primary text-white" } else { "bg-surface-elevated text-txt-secondary hover:bg-interactive-hover" },
+            class: "option select-none",
+            class: if is_on { "option-on" } else { "option-off" },
             onclick: move |_| onclick.call(()),
             {text}
         }
@@ -81,17 +82,17 @@ fn Pill(text: String, is_on: bool, onclick: Callback<()>) -> Element {
 #[component]
 fn Caution(title: String, hint: String) -> Element {
     rsx! {
-        div { class: "p-3 bg-accent-amber/10 border border-accent-amber/30 rounded-lg",
+        div { class: "note note-warning",
             div { class: "flex items-start gap-2",
                 svg {
-                    class: "w-4 h-4 text-accent-amber mt-0.5 shrink-0",
+                    class: "w-4 h-4 mt-0.5 shrink-0",
                     width: "16",
                     height: "16",
                     view_box: "0 0 20 20",
                     fill: "currentColor",
                     path { fill_rule: "evenodd", clip_rule: "evenodd", d: WARNING }
                 }
-                div { class: "text-xs text-accent-amber/90 leading-relaxed",
+                div { class: "",
                     span { class: "font-semibold", {title} }
                     " {hint}"
                 }
@@ -136,7 +137,7 @@ pub(super) fn Streaming() -> Element {
     let Some(now) = draft() else {
         return if has_failed() {
             rsx! {
-                div { class: "p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm flex flex-wrap items-center gap-3",
+                div { class: "note note-danger flex flex-wrap items-center gap-3",
                     span { {texts.get("common:states.loadSettingsFailed")} }
                     button {
                         r#type: "button",
@@ -228,24 +229,16 @@ fn Bandwidth(now: Draft, onchange: Callback<Draft>) -> Element {
         onchange.call(next);
     };
     let (least, most) = (limits.min_bitrate_kbps, limits.max_bitrate_kbps);
-    let custom = texts.get("admin:streaming.bandwidth.customBitrate.label");
     rsx! {
         div {
             Label { text: texts.get("admin:streaming.bandwidth.label") }
             p { class: "text-xs text-txt-tertiary mb-2", {texts.get("admin:streaming.bandwidth.description")} }
             div { class: "{BOX} space-y-4",
-                div { class: "flex items-center justify-between",
-                    div {
-                        div { class: "text-sm text-txt-primary", {custom.clone()} }
-                        div { class: "text-xs text-txt-tertiary",
-                            {texts.get("admin:streaming.bandwidth.customBitrate.description")}
-                        }
-                    }
-                    Toggle {
-                        is_on: limits.allow_custom_bitrate,
-                        name: custom,
-                        onchange: move |is_on| change(&|limits| limits.allow_custom_bitrate = is_on),
-                    }
+                Switch {
+                    label: texts.get("admin:streaming.bandwidth.customBitrate.label"),
+                    hint: texts.get("admin:streaming.bandwidth.customBitrate.description"),
+                    is_on: limits.allow_custom_bitrate,
+                    onchange: move |is_on| change(&|limits| limits.allow_custom_bitrate = is_on),
                 }
                 div {
                     div { class: "text-xs text-txt-secondary mb-1.5", {texts.get("admin:streaming.bandwidth.range")} }
@@ -276,7 +269,7 @@ fn Bandwidth(now: Draft, onchange: Callback<Draft>) -> Element {
                             least: LEAST_STEP,
                             most: MOST_STEP,
                             name: texts.get("admin:streaming.bandwidth.step"),
-                            class: "input-standard w-14 px-1.5 py-0 text-[11px] text-center",
+                            class: "input-standard field-small w-16 text-center",
                             onchange: move |step| change(&|limits| limits.bitrate_step_kbps = step),
                         }
                         span { class: "text-[11px] text-txt-tertiary", {texts.get("admin:streaming.units.kbpsLabel")} }
@@ -287,8 +280,8 @@ fn Bandwidth(now: Draft, onchange: Callback<Draft>) -> Element {
                                 key: "{step}",
                                 r#type: "button",
                                 "aria-pressed": "{limits.bitrate_step_kbps == step}",
-                                class: "px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer select-none touch:min-h-10",
-                                class: if limits.bitrate_step_kbps == step { "bg-accent-primary text-white" } else { "bg-surface-elevated text-txt-secondary hover:bg-interactive-hover" },
+                                class: "option select-none",
+                                class: if limits.bitrate_step_kbps == step { "option-on" } else { "option-off" },
                                 onclick: move |_| change(&|limits| limits.bitrate_step_kbps = step),
                                 {bitrate_name(texts, step)}
                             }
@@ -336,7 +329,7 @@ fn Bound(
                     least,
                     most: MOST_KBPS,
                     name,
-                    class: "input-standard w-20 px-2 py-0.5 text-xs",
+                    class: "input-standard field-small w-20",
                     onchange,
                 }
                 span { class: "text-[11px] text-txt-tertiary", {bitrate_name(texts, value)} }

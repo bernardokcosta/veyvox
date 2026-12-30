@@ -111,7 +111,7 @@ pub(super) fn ProfileColor(draft: Signal<Draft>) -> Element {
                     most: WRITTEN,
                     name: texts.get("settings:account.profile.bannerColor.label"),
                     placeholder: texts.get("settings:account.profile.bannerColor.hexPlaceholder"),
-                    class: "input-standard w-24 px-2 py-1.5 text-xs font-mono",
+                    class: "input-standard w-24 font-mono",
                     onchange: move |text: String| {
                         written.set(text.clone());
                         if is_color(&text) {

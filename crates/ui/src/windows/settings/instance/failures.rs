@@ -7,7 +7,7 @@ use dioxus::prelude::*;
 use veyvox_client::api::Failure;
 use veyvox_protocol::admin::{FailureKind, KnownFailure};
 
-use super::parts::{BOX, CopyButton, Heading, NotYet, SMALL};
+use super::parts::{BOX, CopyButton, Heading, NotYet, QUIET};
 use crate::{account::use_api, host::now_ms, texts::use_texts};
 
 const ERROR: &str = "error";
@@ -88,7 +88,7 @@ pub(super) fn Failures() -> Element {
     };
     let Some(failures) = known() else {
         return rsx! {
-            div { class: "space-y-4",
+            div { class: "space-y-5",
                 {heading}
                 NotYet {
                     waiting: texts.get("common:states.loading"),
@@ -100,12 +100,12 @@ pub(super) fn Failures() -> Element {
     };
     let all: String = failures.iter().map(|it| report(it) + "\n").collect();
     rsx! {
-        div { class: "space-y-4",
+        div { class: "space-y-5",
             {heading}
             div { class: "flex items-center gap-2",
                 button {
                     r#type: "button",
-                    class: SMALL,
+                    class: "{QUIET} btn-small",
                     onclick: move |_| load.call(()),
                     {texts.get("admin:failures.refresh")}
                 }
@@ -145,7 +145,7 @@ fn One(failure: KnownFailure) -> Element {
             div { class: "flex-1 min-w-0", dir: "ltr",
                 div { class: "flex items-center gap-2",
                     span { class: "text-sm font-medium text-txt-primary font-mono truncate", "{kind.event}" }
-                    span { class: "text-xs font-medium text-txt-secondary bg-tint/[0.06] rounded-full px-2 py-0.5 flex-shrink-0",
+                    span { class: "tag tag-plain flex-shrink-0",
                         "×{failure.count}"
                     }
                 }

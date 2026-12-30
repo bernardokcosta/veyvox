@@ -98,7 +98,7 @@ pub(super) fn Matrix(now: Draft, onchange: Callback<Draft>) -> Element {
                 if !now.bitrates.is_usual() {
                     button {
                         r#type: "button",
-                        class: "text-[11px] text-accent-primary hover:text-accent-lavender transition-colors",
+                        class: "text-[11px] text-accent-primary hover:text-txt-primary transition-colors",
                         onclick: move |_| put.call(Bitrates::of(None)),
                         {texts.get("admin:streaming.matrix.resetAll")}
                     }
@@ -124,7 +124,7 @@ fn Bitrate(cell: Cell, kbps: u32, most: i64, onchange: Callback<u32>) -> Element
     if let Some(text) = typed() {
         return rsx! {
             input {
-                class: "input-standard w-full px-1.5 py-0.5 text-xs text-center",
+                class: "input-standard field-small w-full text-center",
                 r#type: "text",
                 value: text,
                 "aria-label": texts.get("admin:streaming.matrix.cellEdit"),
@@ -149,7 +149,7 @@ fn Bitrate(cell: Cell, kbps: u32, most: i64, onchange: Callback<u32>) -> Element
         };
     }
     let color = if i64::from(kbps) > most {
-        "bg-accent-amber/10 text-accent-amber"
+        "bg-accent-amber/10 text-txt-warning"
     } else if is_usual {
         "text-txt-secondary hover:bg-interactive-hover"
     } else {
@@ -164,7 +164,7 @@ fn Bitrate(cell: Cell, kbps: u32, most: i64, onchange: Callback<u32>) -> Element
     rsx! {
         button {
             r#type: "button",
-            class: "w-full px-1.5 py-0.5 rounded text-center transition-colors {color} touch:min-h-10",
+            class: "w-full min-h-8 px-1.5 py-0.5 rounded-lg text-center transition-colors {color} touch:min-h-10",
             title,
             onclick: move |_| typed.set(Some(in_megabits(kbps))),
             {in_megabits(kbps)}

@@ -42,9 +42,9 @@ pub(super) const fn status_name(status: InviteStatus) -> &'static str {
 const fn pill(status: InviteStatus) -> &'static str {
     match status {
         InviteStatus::Active => "",
-        InviteStatus::Expired => "bg-accent-rose/15 text-accent-rose",
-        InviteStatus::Exhausted => "bg-accent-amber/15 text-accent-amber",
-        InviteStatus::Revoked => "bg-tint/5 text-txt-tertiary",
+        InviteStatus::Expired => "tag-danger",
+        InviteStatus::Exhausted => "tag-warning",
+        InviteStatus::Revoked => "tag-plain",
     }
 }
 
@@ -130,18 +130,17 @@ pub(super) fn Row(
     let open = use_callback(move |next: Above| above.set(Some(next)));
     let close = use_callback(move |()| above.set(None));
     let used_class = if is_nearly_used_up(&invite) {
-        "text-accent-amber font-medium"
+        "text-txt-warning font-medium"
     } else {
         "text-txt-secondary"
     };
     rsx! {
         div {
-            class: "bg-tint/[0.02] rounded-md transition-colors",
-            class: if is_open { "border border-tint/[0.06]" },
+            class: "card",
             div {
                 role: "button",
                 "aria-expanded": "{is_open}",
-                class: "flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-tint/[0.02] rounded-md",
+                class: "flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-tint/[0.02] rounded-xl",
                 onclick: move |_| ontoggle.call(()),
                 div { class: "flex items-center gap-2.5 min-w-0",
                     div { class: "w-2 h-2 rounded-full shrink-0 {dot(invite.status)}" }
@@ -156,7 +155,7 @@ pub(super) fn Row(
                 }
                 div { class: "flex items-center gap-2 shrink-0 ml-2",
                     if !is_active {
-                        span { class: "inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded {pill(invite.status)}",
+                        span { class: "tag {pill(invite.status)}",
                             {texts.get(status_name(invite.status))}
                         }
                     }
@@ -275,14 +274,14 @@ enum Look {
 fn Act(look: Look, name: &'static str, onclick: Callback<()>) -> Element {
     let texts = use_texts();
     let color = match look {
-        Look::Plain => "bg-accent-lavender/10 text-accent-lavender hover:bg-accent-lavender/20",
-        Look::Good => "bg-status-online/10 text-status-online hover:bg-status-online/20",
-        Look::Danger => "bg-accent-rose/10 text-txt-danger hover:bg-accent-rose/20",
+        Look::Plain => "btn-quiet",
+        Look::Good => "btn-primary",
+        Look::Danger => "btn-danger-quiet",
     };
     rsx! {
         button {
             r#type: "button",
-            class: "px-3 py-1.5 text-xs font-medium {color} rounded transition-colors touch:min-h-10",
+            class: "btn btn-small {color}",
             onclick: move |_| onclick.call(()),
             {texts.get(name)}
         }

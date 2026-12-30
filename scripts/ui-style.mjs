@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = path.join(root, 'crates/ui/styles');
 const output = path.join(root, 'crates/ui/assets/style.css');
 /** In this order: a later one changes what an earlier one says. */
-const sheets = ['base', 'stickers', 'emoji', 'touch', 'motion', 'code', 'films', 'fields']
+const sheets = ['base', 'stickers', 'emoji', 'touch', 'motion', 'code', 'films', 'fields', 'settings']
   .map((name) => path.join(styles, `${name}.css`));
 
 /**

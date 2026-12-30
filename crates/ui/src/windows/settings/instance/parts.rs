@@ -6,25 +6,23 @@ use dioxus::prelude::*;
 use veyvox_client::{api::Failure, time::sleep};
 use veyvox_locale::Piece;
 
+use super::super::page::Title;
 use crate::{host::use_host, texts::use_texts};
 
 /// How long a button says that something was copied.
 const COPIED_FOR: Duration = Duration::from_secs(2);
 
-/// A small button beside what it is about.
-pub(super) const SMALL: &str = "shrink-0 px-3 py-2 text-xs font-medium rounded-lg text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] transition-colors touch:min-h-10";
 /// The box around settings that belong together.
 pub(super) const BOX: &str = "card p-4";
 
 /// A button that is not the main thing.
-pub(super) const QUIET: &str = "px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors disabled:opacity-50 touch:min-h-10";
+pub(super) const QUIET: &str = "btn btn-quiet";
 
 /// What a page is about.
 #[component]
 pub(super) fn Heading(title: String, hint: String) -> Element {
     rsx! {
-        h2 { class: "text-lg font-semibold text-txt-primary", {title} }
-        div { class: "text-xs text-txt-tertiary", {hint} }
+        Title { title, hint }
     }
 }
 
@@ -44,7 +42,7 @@ pub(super) fn Wrong(text: String) -> Element {
     rsx! {
         div {
             role: "alert",
-            class: "p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm",
+            class: "note note-danger",
             {text}
         }
     }
@@ -124,7 +122,7 @@ pub(super) fn CopyButton(
     rsx! {
         button {
             r#type: "button",
-            class: SMALL,
+            class: "{QUIET} btn-small shrink-0",
             onclick: move |_| {
                 host.copy(text.clone());
                 let copy = copies() + 1;
@@ -154,9 +152,9 @@ pub(super) enum Look {
 impl Look {
     const fn class(self) -> &'static str {
         match self {
-            Self::Quiet => "bg-tint/[0.06] hover:bg-tint/[0.1] text-txt-secondary",
-            Self::Main => "bg-accent-primary hover:bg-accent-primary/80 text-white",
-            Self::Danger => "bg-accent-rose hover:bg-accent-rose/80 text-white",
+            Self::Quiet => "btn-quiet",
+            Self::Main => "btn-primary",
+            Self::Danger => "btn-danger",
         }
     }
 }
@@ -172,7 +170,7 @@ pub(super) fn ActButton(
     rsx! {
         button {
             r#type: "button",
-            class: "px-3 py-1.5 {look.class()} text-sm font-medium rounded-lg transition-colors disabled:opacity-50 {class} touch:min-h-10",
+            class: "btn {look.class()} {class}",
             disabled: is_off_limits,
             onclick: move |_| onclick.call(()),
             {text}

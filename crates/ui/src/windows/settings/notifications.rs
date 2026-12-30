@@ -2,9 +2,9 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use super::page::{Page, Switch};
 use crate::{
     host::use_host,
-    parts::{Group, Toggle},
     push::{Reach, has_notices, use_notifying},
     settings::{change, use_settings},
     system::{About, Notice, Notices},
@@ -40,7 +40,7 @@ pub(super) fn Notifications() -> Element {
     let color = if problem.is_none() && reach == Some("active") {
         "text-txt-secondary"
     } else {
-        "text-accent-amber"
+        "text-txt-warning"
     };
     let say = |what: &str| texts.get(&format!("settings:notifications.{what}"));
     let reaches_closed = use_hook(|| host.push().is_some());
@@ -62,19 +62,14 @@ pub(super) fn Notifications() -> Element {
         });
     });
     rsx! {
-        div {
-            Group { title: texts.get("settings:nav.tabs.notifications"),
-                div { class: "flex items-center gap-4",
-                    div { class: "flex-1 min-w-0",
-                        div { class: "text-sm text-txt-primary", {say("label")} }
-                        div { class: "text-xs text-txt-tertiary mt-0.5", {say("hint")} }
-                    }
-                    Toggle {
-                        is_on,
-                        is_off_limits: problem.is_some() || is_busy(),
-                        name: say("label"),
-                        onchange,
-                    }
+        Page { title: texts.get("settings:nav.tabs.notifications"),
+            div { class: "card p-4",
+                Switch {
+                    label: say("label"),
+                    hint: say("hint"),
+                    is_on,
+                    is_off_limits: problem.is_some() || is_busy(),
+                    onchange,
                 }
                 if let Some(news) = problem.or(reach) {
                     p { role: "status", class: "text-xs mt-3 {color}", {say(news)} }
@@ -85,7 +80,7 @@ pub(super) fn Notifications() -> Element {
                 if is_on {
                     button {
                         r#type: "button",
-                        class: "mt-3 px-3 py-1.5 touch:min-h-10 text-xs font-medium rounded-lg bg-interactive-hover hover:bg-interactive-selected text-txt-primary transition-colors",
+                        class: "mt-3 btn btn-quiet",
                         onclick: move |_| {
                             testing
                                 .notify(Notice {

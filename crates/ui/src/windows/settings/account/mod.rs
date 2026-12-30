@@ -97,7 +97,7 @@ fn Profile(id: UserId, username: String, saved: Draft) -> Element {
         if let Some(problem) = problem() {
             div {
                 role: "alert",
-                class: "p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm",
+                class: "note note-danger",
                 {problem}
             }
         }
@@ -143,7 +143,7 @@ fn Preview(id: UserId, username: String, draft: Draft) -> Element {
     let name = shown_name(&draft, &username);
     let bio = draft.bio.trim();
     rsx! {
-        div { class: "rounded-lg overflow-hidden border border-tint/[0.06] mb-4 bg-surface-channel",
+        div { class: "card overflow-hidden mb-4",
             Banner {
                 picture: draft.banner.clone(),
                 id: id.to_string(),
@@ -253,11 +253,11 @@ fn Danger(username: String) -> Element {
     rsx! {
         div {
             Title { text: texts.get("common:labels.dangerZone") }
-            div { class: "rounded-lg bg-accent-rose/5 border border-accent-rose/20 p-3.5",
+            div { class: "card p-4",
                 p { class: "text-sm text-txt-secondary mb-3", {texts.get("settings:account.danger.description")} }
                 button {
                     r#type: "button",
-                    class: "px-4 py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors touch:min-h-10",
+                    class: "btn btn-danger",
                     onclick: move |_| is_open.set(true),
                     {texts.get("settings:account.danger.deleteButton")}
                 }

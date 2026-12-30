@@ -18,7 +18,7 @@ use crate::{
     windows::use_windows,
 };
 
-const MAIN: &str = "py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed touch:min-h-10";
+const MAIN: &str = "btn btn-danger";
 
 /// What becomes of a space whose owner goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,7 +86,7 @@ pub(super) fn Deletion(username: String, onclose: Callback<()>) -> Element {
                     role: "dialog",
                     "aria-modal": "true",
                     "aria-label": texts.get("settings:account.deletion.title"),
-                    class: "relative max-w-lg w-full mx-4 max-h-[calc(100vh-2rem)] flex flex-col bg-surface-card rounded-lg shadow-xl animate-slide-up overflow-hidden",
+                    class: "relative max-w-lg w-full mx-4 max-h-[calc(100vh-2rem)] flex flex-col bg-surface-card rounded-xl shadow-xl animate-slide-up overflow-hidden",
                     div { class: "flex items-center justify-between px-5 pt-5 flex-shrink-0",
                         h2 { class: "text-lg font-bold text-txt-primary", {texts.get("settings:account.deletion.title")} }
                         button {
@@ -116,7 +116,7 @@ fn Trouble(text: String) -> Element {
     rsx! {
         div {
             role: "alert",
-            class: "p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-xs",
+            class: "note note-danger",
             {text}
         }
     }
@@ -158,7 +158,7 @@ fn Warning(onnext: Callback<()>) -> Element {
     };
     let count = u64::try_from(owned.len()).unwrap_or(u64::MAX);
     rsx! {
-        div { class: "bg-accent-rose/10 border border-accent-rose/20 rounded-lg p-3.5",
+        div { class: "note note-danger",
             p { class: "text-sm text-txt-primary font-medium mb-2",
                 {texts.get("settings:account.deletion.warning.headline")}
             }
@@ -215,12 +215,8 @@ fn OwnedSpace(
 ) -> Element {
     let texts = use_texts();
     let button = |is_on: bool, color: &str| {
-        let color = if is_on {
-            format!("{color} text-white")
-        } else {
-            "bg-tint/[0.06] text-txt-secondary hover:text-txt-primary".to_owned()
-        };
-        format!("px-2.5 py-1 text-xs rounded transition-colors {color} touch:min-h-10")
+        let color = if is_on { color } else { "option-off" };
+        format!("option {color}")
     };
     let is_given = matches!(fate, Some(Fate::Given(_)));
     let nobody = (
@@ -230,12 +226,12 @@ fn OwnedSpace(
     let others = space.others.into_iter().map(|(id, name)| (Some(id), name));
     let choices = std::iter::once(nobody).chain(others).collect();
     rsx! {
-        div { class: "card p-3",
+        div { class: "panel",
             div { class: "text-sm font-medium text-txt-primary mb-2", {space.name} }
             div { class: "flex gap-2 mb-2",
                 button {
                     r#type: "button",
-                    class: button(is_given, "bg-accent-primary"),
+                    class: button(is_given, "option-on"),
                     onclick: move |_| {
                         if !is_given {
                             onchange.call(Fate::Given(None));
@@ -245,7 +241,7 @@ fn OwnedSpace(
                 }
                 button {
                     r#type: "button",
-                    class: button(fate == Some(Fate::Deleted), "bg-accent-rose"),
+                    class: button(fate == Some(Fate::Deleted), "bg-accent-rose text-white"),
                     onclick: move |_| onchange.call(Fate::Deleted),
                     {texts.get("settings:account.deletion.ownedSpaces.delete")}
                 }
@@ -255,7 +251,7 @@ fn OwnedSpace(
                     value: to,
                     choices,
                     name: texts.get("settings:account.deletion.ownedSpaces.selectOwner"),
-                    class: "input-standard w-full px-2.5 py-1.5 text-xs",
+                    class: "input-standard w-full",
                     onchange: move |to| onchange.call(Fate::Given(to)),
                 }
             }
@@ -316,7 +312,7 @@ fn Farewell(username: String, onback: Callback<()>) -> Element {
         &[("username", &username)],
     );
     rsx! {
-        div { class: "bg-accent-rose/10 border border-accent-rose/20 rounded-lg p-3.5",
+        div { class: "note note-danger",
             p { class: "text-sm text-txt-danger font-medium", {texts.get("settings:account.deletion.confirm.permanent")} }
         }
         div {
@@ -363,7 +359,7 @@ fn Farewell(username: String, onback: Callback<()>) -> Element {
         div { class: "flex gap-3",
             button {
                 r#type: "button",
-                class: "flex-1 py-2 bg-tint/[0.06] hover:bg-tint/[0.1] text-txt-secondary text-sm font-medium rounded-lg transition-colors touch:min-h-10",
+                class: "flex-1 btn btn-quiet",
                 onclick: move |_| onback.call(()),
                 {texts.get("common:actions.back")}
             }

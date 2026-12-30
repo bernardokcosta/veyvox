@@ -84,7 +84,7 @@ fn Scrolled(children: Element) -> Element {
     let is_covered = use_is_covered();
     rsx! {
         div {
-            class: "h-full overflow-y-auto p-4",
+            class: "settings-page h-full overflow-y-auto p-4",
             class: if is_covered() { "pb-20" },
             {children}
         }

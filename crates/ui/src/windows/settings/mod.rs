@@ -19,14 +19,13 @@ mod voice;
 
 use dioxus::prelude::*;
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::InstanceInfo;
 
 use super::{SettingsFrame, Tab, Tabs, use_windows};
 use crate::{
-    account::{use_api, use_view},
+    account::use_view,
     desk::use_desk,
     host::use_host,
-    parts::{Avatar, Drawn, SourceLink},
+    parts::{Avatar, Drawn},
     pocket::shapes,
     texts::{Texts, use_texts},
     updates::use_updates,
@@ -194,7 +193,6 @@ pub(super) fn Settings(first: SettingsTab) -> Element {
     let texts = use_texts();
     let windows = use_windows();
     let desk = use_desk();
-    let api = use_api();
     let me = use_view(|world| {
         let me = world.me();
         Me {
@@ -207,16 +205,6 @@ pub(super) fn Settings(first: SettingsTab) -> Element {
     });
     let mut open = use_signal(|| first);
     use_effect(use_reactive!(|first| open.set(first)));
-    let mut info = use_signal(|| None::<InstanceInfo>);
-    use_future(move || async move {
-        let Some(api) = api.peek().clone() else {
-            return;
-        };
-        // Without an answer the link to the source is not there.
-        if let Ok(answer) = api.instance_info().await {
-            info.set(Some(answer));
-        }
-    });
 
     let mut section = use_signal(instance::Section::default);
     let onsection = use_callback(move |next| section.set(next));
@@ -254,10 +242,10 @@ pub(super) fn Settings(first: SettingsTab) -> Element {
         }
     };
     let foot = rsx! {
-        div { class: "flex-shrink-0",
+        div { class: "glass-bubble rounded-xl p-2 flex-shrink-0",
             button {
                 r#type: "button",
-                class: "w-full flex items-center gap-2.5 text-left px-[18px] py-2 rounded-lg text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors touch:min-h-11",
+                class: "w-full flex items-center gap-2.5 text-left px-2.5 py-1.5 rounded-lg text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors touch:min-h-11",
                 onclick: move |_| {
                     windows.close();
                     desk.sign_out();
@@ -270,9 +258,6 @@ pub(super) fn Settings(first: SettingsTab) -> Element {
                 }
                 {texts.get("settings:nav.logOut")}
             }
-            if let Some(info) = info() {
-                div { class: "flex px-[18px] pt-1.5", SourceLink { info } }
-            }
         }
     };
     rsx! {
@@ -282,13 +267,15 @@ pub(super) fn Settings(first: SettingsTab) -> Element {
             open,
             foot,
             onclose: move |()| windows.close(),
-            match open() {
-                SettingsTab::Instance => rsx! {
-                    instance::Part { open: section() }
-                },
-                tab => rsx! {
-                    SettingsPage { tab }
-                },
+            div { class: "settings-page",
+                match open() {
+                    SettingsTab::Instance => rsx! {
+                        instance::Part { open: section() }
+                    },
+                    tab => rsx! {
+                        SettingsPage { tab }
+                    },
+                }
             }
         }
     }

@@ -12,12 +12,13 @@ use veyvox_client::api::Failure;
 use veyvox_protocol::admin::{ChangeInstance, InstanceSettings};
 
 use self::invites::Invites;
+use super::super::page::{Switch, Title};
 use super::{
     decided::{Decided, Undecided},
     parts::{BOX, Label, Wrong},
 };
 use crate::{
-    parts::{SaveBar, Toggle, Tone, use_toasts},
+    parts::{SaveBar, Tone, use_toasts},
     texts::use_texts,
 };
 
@@ -80,13 +81,13 @@ pub(super) fn Registration(decided: Decided) -> Element {
     let now = draft();
     rsx! {
         div { class: "space-y-5",
-            h2 { class: "text-lg font-semibold text-txt-primary", {texts.get("admin:registration.title")} }
-            Switch {
+            Title { title: texts.get("admin:registration.title") }
+            Rule {
                 part: "public",
                 is_on: now.registration.unwrap_or(settings.registration_open),
                 onchange: move |is_open| draft.write().registration = Some(is_open),
             }
-            Switch {
+            Rule {
                 part: "spaceCreation",
                 is_on: now.space_creation.unwrap_or(settings.space_creation_open),
                 onchange: move |is_open| draft.write().space_creation = Some(is_open),
@@ -110,19 +111,19 @@ pub(super) fn Registration(decided: Decided) -> Element {
 }
 
 #[component]
-fn Switch(part: &'static str, is_on: bool, onchange: Callback<bool>) -> Element {
+fn Rule(part: &'static str, is_on: bool, onchange: Callback<bool>) -> Element {
     let texts = use_texts();
     let text = |what: &str| texts.get(&format!("admin:registration.{part}.{what}"));
-    let name = text("toggleLabel");
     rsx! {
         div {
             Label { text: text("label") }
-            div { class: "{BOX} flex items-center justify-between gap-4",
-                div { class: "flex-1",
-                    div { class: "text-sm font-medium text-txt-primary", {name.clone()} }
-                    div { class: "text-xs text-txt-tertiary mt-0.5", {text("toggleDescription")} }
+            div { class: BOX,
+                Switch {
+                    label: text("toggleLabel"),
+                    hint: text("toggleDescription"),
+                    is_on,
+                    onchange,
                 }
-                Toggle { is_on, name, onchange }
             }
         }
     }

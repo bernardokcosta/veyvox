@@ -116,7 +116,7 @@ fn Kept(label: String, hint: String, is_on: bool, choice: Choice) -> Element {
     };
     rsx! {
         div { class: "flex items-start gap-3",
-            div { class: "w-9 h-9 rounded-lg bg-accent-primary/15 text-accent-primary flex items-center justify-center flex-shrink-0",
+            div { class: "tile",
                 Drawn { shape: choice.shape(), size: 18, line: 1.6 }
             }
             div { class: "flex-1 min-w-0",

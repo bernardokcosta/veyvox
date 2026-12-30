@@ -94,21 +94,21 @@ pub(super) fn Invites() -> Element {
                 }
             }
             div { class: "flex items-center justify-between mb-3",
-                div { role: "tablist", class: "flex bg-tint/[0.04] rounded-md p-0.5",
+                div { role: "tablist", class: "flex gap-1.5",
                     for (is_other , name) in tabs {
                         button {
                             key: "{name}",
                             r#type: "button",
                             role: "tab",
                             "aria-selected": "{is_archive() == is_other}",
-                            class: "inline-flex items-baseline px-3 py-1 text-xs font-medium rounded transition-colors touch:min-h-10",
-                            class: if is_archive() == is_other { "bg-tint/[0.08] text-txt-primary" } else { "text-txt-tertiary hover:text-txt-secondary" },
+                            class: "option",
+                            class: if is_archive() == is_other { "option-on" } else { "option-off" },
                             onclick: move |_| {
                                 is_archive.set(is_other);
                                 open.set(None);
                             },
                             {texts.get(name)}
-                            span { class: "text-[10px] text-txt-tertiary ml-1.5", "{count(is_other)}" }
+                            span { class: "text-[10px] opacity-70", "{count(is_other)}" }
                         }
                     }
                 }

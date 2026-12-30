@@ -43,12 +43,12 @@ pub(super) fn DirectSwitch(
 ) -> Element {
     let texts = use_texts();
     rsx! {
-        div { class: "flex items-center justify-between gap-3",
+        div { class: "flex items-start justify-between gap-4",
             div { class: "min-w-0",
-                div { class: "text-xs text-txt-secondary", {texts.get("admin:games.direct.label")} }
-                div { class: "text-[11px] text-txt-tertiary mt-0.5", {texts.get("admin:games.direct.hint")} }
+                div { class: "text-sm text-txt-primary", {texts.get("admin:games.direct.label")} }
+                div { class: "text-xs text-txt-tertiary mt-0.5", {texts.get("admin:games.direct.hint")} }
                 if is_undecided {
-                    div { class: "text-[11px] text-accent-amber mt-0.5", {texts.get("admin:games.direct.undecided")} }
+                    div { class: "text-xs text-txt-warning mt-0.5", {texts.get("admin:games.direct.undecided")} }
                 }
             }
             Toggle {

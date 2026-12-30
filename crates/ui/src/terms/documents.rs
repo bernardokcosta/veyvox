@@ -110,7 +110,7 @@ pub(crate) fn Documents(
                         r#type: "button",
                         "aria-pressed": "{open() == (is_server, one)}",
                         "aria-label": name_of(texts, &owner, one.name()),
-                        class: "px-3 py-1 text-xs font-medium rounded-full transition-colors touch:min-h-10",
+                        class: "document-tab px-3 py-1 text-xs font-medium rounded-full transition-colors touch:min-h-10",
                         class: if open() == (is_server, one) { "bg-accent-primary text-white" } else { "bg-tint/[0.06] text-txt-secondary hover:bg-tint/[0.1]" },
                         onclick: move |_| open.set((is_server, one)),
                         {texts.get(one.name())}
@@ -122,7 +122,7 @@ pub(crate) fn Documents(
         for document in [open()] {
             div {
                 key: "{document:?}",
-                class: "rounded-lg bg-tint/[0.02] border border-tint/[0.06] p-4 text-sm text-txt-secondary leading-relaxed {class}",
+                class: "document-text rounded-lg bg-tint/[0.02] border border-tint/[0.06] p-4 text-sm text-txt-secondary leading-relaxed {class}",
                 if let Some(text) = own.clone() {
                     div { class: "whitespace-pre-line break-words", dir: "auto", {text} }
                 } else {

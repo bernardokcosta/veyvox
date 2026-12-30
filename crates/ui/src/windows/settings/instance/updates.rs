@@ -3,6 +3,7 @@ use jiff::Timestamp;
 use veyvox_locale::DateStyle;
 use veyvox_protocol::admin::{Channel, Release, Unknown, UpdateState, UpdateStatus};
 
+use super::super::page::Title;
 use super::parts::{BOX, CopyButton, Label, QUIET, Words};
 use crate::{
     host::{now_ms, use_host},
@@ -54,8 +55,8 @@ pub(super) fn Updates() -> Element {
             };
         };
         return rsx! {
-            div { class: "space-y-4",
-                h2 { class: "text-lg font-semibold text-txt-primary", {title} }
+            div { class: "space-y-5",
+                Title { title }
                 Trouble { text: failure }
                 button {
                     r#type: "button",
@@ -80,10 +81,7 @@ pub(super) fn Updates() -> Element {
     let commit = commit.map(|it| texts.fill("admin:updates.running.commit", &[("commit", it)]));
     rsx! {
         div { class: "space-y-5",
-            div {
-                h2 { class: "text-lg font-semibold text-txt-primary", {title} }
-                div { class: "text-xs text-txt-tertiary mt-1", {texts.get("admin:updates.description")} }
-            }
+            Title { title, hint: texts.get("admin:updates.description") }
             if let Some(failure) = failure {
                 Trouble { text: failure }
             }
@@ -137,7 +135,7 @@ fn Trouble(text: String) -> Element {
     rsx! {
         div {
             role: "alert",
-            class: "rounded-lg bg-accent-rose/10 border border-accent-rose/20 p-3.5 text-sm text-txt-secondary",
+            class: "note note-danger",
             {text}
         }
     }
@@ -149,7 +147,7 @@ fn Nothing(status: UpdateStatus) -> Element {
     let texts = use_texts();
     if status.state == UpdateState::UpToDate {
         return rsx! {
-            div { class: "text-sm text-accent-mint", {texts.get("admin:updates.upToDate")} }
+            div { class: "text-sm text-txt-positive", {texts.get("admin:updates.upToDate")} }
         };
     }
     let (title, hint) = match status.reason {
@@ -189,7 +187,7 @@ fn Available(release: Release, channel: Channel) -> Element {
     rsx! {
         div {
             Label { text: texts.get("admin:updates.available.label") }
-            div { class: "rounded-lg bg-accent-primary/[0.06] border border-accent-primary/25 p-3.5 space-y-3",
+            div { class: "note note-news space-y-3",
                 div {
                     div { class: "text-sm text-txt-primary font-medium", {version} }
                     div { class: "text-xs text-txt-tertiary mt-0.5 flex flex-wrap",
@@ -217,7 +215,7 @@ fn Available(release: Release, channel: Channel) -> Element {
                     button {
                         r#type: "button",
                         "aria-expanded": "{is_manual}",
-                        class: "flex items-center gap-1 -ml-1 px-1 py-0.5 rounded text-xs text-txt-secondary hover:text-txt-primary transition-colors touch:min-h-10",
+                        class: "flex items-center gap-1 -ml-1 px-1 py-0.5 rounded-lg text-xs text-txt-secondary hover:text-txt-primary transition-colors touch:min-h-10",
                         onclick: move |_| is_manual.toggle(),
                         svg {
                             class: "w-3 h-3 transition-transform",
@@ -289,7 +287,7 @@ fn ByHand(channel: Channel) -> Element {
 fn Command(text: &'static str) -> Element {
     rsx! {
         div { class: "flex items-stretch gap-2",
-            code { class: "flex-1 min-w-0 rounded-lg bg-surface-input px-3 py-2 font-mono text-xs text-txt-primary overflow-x-auto whitespace-pre select-all",
+            code { class: "flex-1 min-w-0 panel font-mono text-xs text-txt-primary overflow-x-auto whitespace-pre select-all",
                 {text}
             }
             CopyButton { text }

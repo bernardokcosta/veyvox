@@ -71,3 +71,11 @@ test('asks nobody twice, and everybody again when the terms change', async () =>
   await alice.click('Continue');
   await alice.sees('Active Now');
 });
+
+test('the page of the terms says what the server runs and where its source is', async () => {
+  await alice.click('Settings');
+  await alice.click('Terms and privacy');
+
+  await alice.sees('View the source code of the version this instance is running (AGPL-3.0)');
+  await alice.sees('Source code (AGPL)');
+});

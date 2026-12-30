@@ -144,7 +144,7 @@ fn GameRow(
 ) -> Element {
     /// Three dots, one above the other.
     const HANDLE: &str = "M12 5h.01M12 12h.01M12 19h.01";
-    const STEP: &str = "w-6 h-6 flex items-center justify-center rounded text-txt-tertiary hover:text-txt-primary hover:bg-tint/[0.06] transition-colors disabled:opacity-30 disabled:pointer-events-none touch:h-9 touch:w-9";
+    const STEP: &str = "btn-icon text-txt-tertiary hover:text-txt-primary hover:bg-tint/[0.06]";
     let texts = use_texts();
     let activities = use_activities();
     let place = use_row(sorting, index);
@@ -175,7 +175,7 @@ fn GameRow(
     rsx! {
         div {
             role: "listitem",
-            class: "relative flex items-center gap-2 rounded",
+            class: "relative flex items-center gap-2 rounded-lg",
             class: if sorting.is_held(index) { "opacity-40" },
             onmounted: move |event| place.call(event),
             if let Some(is_below) = line {
@@ -198,7 +198,7 @@ fn GameRow(
             }
             span {
                 class: "w-1.5 h-1.5 rounded-full shrink-0",
-                class: if is_running { "bg-accent-mint" } else { "bg-tint/[0.15]" },
+                class: if is_running { "bg-status-online" } else { "bg-tint/[0.15]" },
                 "aria-hidden": "true",
             }
             span {

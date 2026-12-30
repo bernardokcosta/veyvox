@@ -310,7 +310,7 @@ pub(super) fn InviteForm(
             Hint { text: text(hint) }
             div { class: "space-y-5",
                 if known.needs_new_link() {
-                    div { class: "p-3 rounded-lg bg-accent-amber/10 border border-accent-amber/20 text-[13px] text-accent-amber",
+                    div { class: "note note-warning",
                         {text("newLinkWarning")}
                     }
                 }
@@ -390,9 +390,9 @@ pub(super) fn InviteForm(
 fn Hint(text: String) -> Element {
     rsx! {
         div { class: "flex items-start gap-3 -mt-1 mb-4",
-            div { class: "w-10 h-10 rounded-lg bg-accent-lavender/15 flex items-center justify-center flex-shrink-0",
+            div { class: "tile",
                 svg {
-                    class: "text-accent-lavender",
+                    class: "text-accent-primary",
                     width: "20",
                     height: "20",
                     view_box: "0 0 24 24",
