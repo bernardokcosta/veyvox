@@ -201,7 +201,8 @@ pub fn App() -> Element {
     use_future(move || {
         let host = Rc::clone(&start_host);
         async move {
-            stage.set(first_stage(&*host, &settings.peek().clone()).await);
+            let chosen = settings.peek().clone();
+            stage.set(first_stage(&*host, &chosen).await);
             if *wants_choice.peek() {
                 choose_server(stage);
             }

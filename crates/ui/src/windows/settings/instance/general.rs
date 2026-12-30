@@ -65,7 +65,8 @@ pub(super) fn General(decided: Decided) -> Element {
                 Ok(_) => {
                     draft.set(Draft::default());
                     toasts.show(Tone::Success, texts.get("common:states.settingsSaved"));
-                    if let Some(api) = api.peek().clone() {
+                    let api = api.peek().clone();
+                    if let Some(api) = api {
                         gifs.load(api).await;
                     }
                 }

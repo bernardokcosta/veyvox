@@ -330,9 +330,10 @@ fn Writer(
             let host = Rc::clone(&focus_host);
             spawn(async move {
                 sleep(FRAME).await;
-                let shown = shown.peek();
-                host.write(&field, &shown.text, shown.to_shown(*caret.peek()));
-                drop(shown);
+                {
+                    let shown = shown.peek();
+                    host.write(&field, &shown.text, shown.to_shown(*caret.peek()));
+                }
                 // Fails only if the conversation was left already.
                 let _ = field.set_focus(true).await;
             });
@@ -353,9 +354,10 @@ fn Writer(
             sleep(FRAME).await;
             let end = text.peek().len();
             caret.set(end);
-            let shown = shown.peek();
-            host.write(&field, &shown.text, shown.to_shown(end));
-            drop(shown);
+            {
+                let shown = shown.peek();
+                host.write(&field, &shown.text, shown.to_shown(end));
+            }
             // Fails only if the conversation was left already.
             let _ = field.set_focus(true).await;
         });

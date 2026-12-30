@@ -49,7 +49,9 @@ pub(crate) fn ChooseServer(instead_of: Option<Api>) -> Element {
             let http = host.http();
             spawn(async move {
                 is_busy.set(true);
-                match find_server(http, &address(), &settings.peek().clone()).await {
+                // Whoever is found is written into the settings, so nobody may be reading them.
+                let known = settings.peek().clone();
+                match find_server(http, &address(), &known).await {
                     Ok(api) => {
                         enter_server(&*host, settings, &api);
                         let token = host.token(api.origin()).await;

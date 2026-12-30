@@ -114,7 +114,8 @@ pub(super) fn Card(
         is_saving.set(true);
         onfailure.call(None);
         spawn(async move {
-            let answer = api.change_game(&known.peek().id, &change).await;
+            let id = known.peek().id.clone();
+            let answer = api.change_game(&id, &change).await;
             is_saving.set(false);
             match answer {
                 Ok(after) => onchange.call(after),

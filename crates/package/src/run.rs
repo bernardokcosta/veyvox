@@ -3,6 +3,8 @@
 use std::{
     io::{self, Read},
     process::{Command, Stdio},
+    thread,
+    time::Duration,
 };
 
 use anyhow::{Context as _, Result, bail};
@@ -21,6 +23,23 @@ pub(crate) fn run(command: &mut Command) -> Result<()> {
         bail!("{name} failed: {status}");
     }
     Ok(())
+}
+
+/// Runs a program that something else on the computer can get in the way of: again after a
+/// pause, `tries` times at most.
+///
+/// # Errors
+///
+/// If it says each time that it failed.
+pub(crate) fn run_again(command: &mut Command, tries: u32, pause: Duration) -> Result<()> {
+    for _ in 1..tries {
+        let Err(why) = run(command) else {
+            return Ok(());
+        };
+        eprintln!("{why}; trying again");
+        thread::sleep(pause);
+    }
+    run(command)
 }
 
 /// Runs a program that reads all of `from`, and waits for it.
@@ -72,6 +91,24 @@ pub(crate) fn output(command: &mut Command) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Fails as often as there are letters missing in the file it writes to.
+    fn third_time_lucky(file: &std::path::Path) -> Command {
+        let mut sh = Command::new("sh");
+        sh.args(["-c", "printf x >> \"$0\"; test \"$(cat \"$0\")\" = xxx"])
+            .arg(file);
+        sh
+    }
+
+    #[test]
+    fn a_program_that_fails_is_tried_again_and_not_for_ever() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut enough = third_time_lucky(&folder.path().join("enough"));
+        let mut too_few = third_time_lucky(&folder.path().join("too-few"));
+
+        assert!(run_again(&mut enough, 3, Duration::ZERO).is_ok());
+        assert!(run_again(&mut too_few, 2, Duration::ZERO).is_err());
+    }
 
     #[test]
     fn a_program_reads_everything_it_is_fed() {

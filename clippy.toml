@@ -1,3 +1,9 @@
 allow-expect-in-tests = true
 allow-panic-in-tests = true
 allow-unwrap-in-tests = true
+# Whoever keeps what they read of a signal while they wait stops everybody who wants to change it.
+await-holding-invalid-types = [
+  "generational_box::GenerationalRef",
+  "generational_box::GenerationalRefMut",
+  "dioxus_signals::WriteLock",
+]

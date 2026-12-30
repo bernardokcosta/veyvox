@@ -43,8 +43,9 @@ pub(crate) fn Admittance(api: ReadSignal<Api>, children: Element) -> Element {
 
     use_future(move || async move {
         agreement.forget();
+        let api = account.peek().clone();
         if let Admission::Owed(terms) = first
-            && let Some(api) = account.peek().clone()
+            && let Some(api) = api
             && let Err(error) = api.accept_terms(terms).await
         {
             // They are asked the next time.
