@@ -252,13 +252,13 @@ those in a call after it. Installed apps have updates of their own
 
 ### Trying a pre-release
 
-A version like `1.19.0-beta-3` is for people who want to help to find mistakes. Nobody gets it
+A version like `1.19.0-beta-4` is for people who want to help to find mistakes. Nobody gets it
 by itself: `latest` and `./update.sh` leave it out. On an instance whose data may be lost, or
 after a copy of the whole `data/` directory:
 
 ```bash
-git fetch --tags && git checkout v1.19.0-beta-3
-echo 'VEYVOX_IMAGE_TAG=1.19.0-beta-3' >> .env
+git fetch --tags && git checkout v1.19.0-beta-4
+echo 'VEYVOX_IMAGE_TAG=1.19.0-beta-4' >> .env
 ./update.sh
 ```
 
