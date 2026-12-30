@@ -62,7 +62,7 @@ A message of type `system` whose content is JSON with an `event`:
 | `message_pinned` | `messageId` |
 | `channel_poke` (channels only) | `targetUserId`, `targetDisplayName` |
 
-The JSON shapes are also in `packages/shared/src/dmSystemEvents.ts`; a change needs both sides.
+The JSON shapes are `SystemEvent` in `crates/protocol/src/system.rs`, for the server and the clients.
 
 ## Space invites
 

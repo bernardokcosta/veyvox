@@ -1,8 +1,7 @@
 //! Who may do what in a space and its channels.
 //!
-//! The specification is `docs/systems/permissions.md`. The web client applies
-//! the same rules from `packages/shared/src/permissions.ts`, and
-//! `tests/permissions_parity.rs` holds both to the same answers.
+//! The specification is `docs/systems/permissions.md`, and `tests/permissions_cases.rs` holds
+//! them to its answers. The server decides by them, and the clients show what it decides.
 
 mod bits;
 mod edit_version;

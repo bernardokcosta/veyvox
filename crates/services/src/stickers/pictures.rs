@@ -2,17 +2,13 @@
 
 use base64::{Engine as _, prelude::BASE64_STANDARD};
 use image::ImageFormat;
-use serde::Deserialize;
 use std::path::PathBuf;
 use veyvox_domain::ids::UserId;
+use veyvox_images::{Fit, Unfit};
 use veyvox_protocol::ErrorCode;
 
 use super::names;
-use crate::{
-    App, AssetId, Failure, Refusal, Result,
-    images::{self, Fit, Unfit},
-    uploads,
-};
+use crate::{App, AssetId, Failure, Refusal, Result, uploads};
 
 /// As large as a sticker is ever shown, for sharp screens.
 const STICKER: Fit = Fit {
@@ -33,15 +29,6 @@ const PREVIEW: Fit = Fit {
     quality: 65,
     ..STICKER
 };
-
-/// A sticker on its way here.
-#[derive(Clone, Deserialize)]
-pub struct StickerUpload {
-    /// What it is called.
-    pub name: String,
-    /// Its picture in base64.
-    pub image: String,
-}
 
 struct Drawn {
     picture: Vec<u8>,
@@ -117,7 +104,7 @@ impl App {
         let from = path.clone();
         let drawn = self
             .media
-            .work(move || Some(images::fitted(&std::fs::read(from).ok()?, PREVIEW)))
+            .work(move || Some(veyvox_images::fitted(&std::fs::read(from).ok()?, PREVIEW)))
             .await?;
         let Some(Ok(drawn)) = drawn else {
             return Ok(path);
@@ -146,13 +133,13 @@ fn draw(image: &str, most: u64) -> Result<Drawn> {
         return Err(uploads::too_large(most).into());
     }
 
-    let picture = match images::fitted(&source, STICKER) {
+    let picture = match veyvox_images::fitted(&source, STICKER) {
         Ok(picture) if is_within(&picture) => picture,
         Err(Unfit::TooManyPixels) => return Err(ErrorCode::StickerPixelLimitExceeded.into()),
         Ok(_) | Err(Unfit::Unreadable(_)) => return Err(invalid().into()),
     };
     Ok(Drawn {
         picture,
-        preview: images::fitted(&source, PREVIEW).ok(),
+        preview: veyvox_images::fitted(&source, PREVIEW).ok(),
     })
 }

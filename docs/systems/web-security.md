@@ -27,10 +27,13 @@ Some directives keep a feature alive, and removing one breaks it silently:
 
 | Directive | Needed by |
 |---|---|
-| `worker-src blob:` | the WebSocket keepalive worker made from a `Blob` (`hooks/useWebSocket.ts`); video compression (`mediabunny`) may do the same |
-| `script-src 'wasm-unsafe-eval'` | noise suppression, a WebAssembly module (`audio/AudioManager.ts`). It does not allow `eval` |
-| `frame-src` origins | YouTube, Vimeo and Spotify players. A new provider in `crates/services/src/embeds/links.rs` has to be added here too |
-| `style-src 'unsafe-inline'` | `<style>` blocks added by the bundle and by libraries |
+| `script-src 'wasm-unsafe-eval'` | the page itself, which is WebAssembly, and the sound of calls (`crates/worklet`). It does not allow `eval` |
+| `worker-src 'self'` | `sw.js`, `push-sw.js`, and the worker of a game, which runs the page's own program |
+| `frame-src` origins | YouTube, Vimeo and Spotify players. A new provider in `crates/services/src/embeds/links.rs` has to be added here and in `PLAYERS` in `crates/pages/src/fence.rs`; tests compare them |
+| `style-src 'unsafe-inline'` | places and sizes that the page writes into `style` attributes |
+
+`blob:` in `worker-src` and `child-src` is from the page before this one, which made workers from a `Blob`.
+Nothing in the page of today does.
 
 ### Files people uploaded
 
@@ -41,7 +44,7 @@ general policy is not added.
 
 ### The meta policy
 
-`packages/web/index.html` has a second, smaller policy, for a page that arrives without the header:
+`crates/web/page/index.html` has a second, smaller policy, for a page that arrives without the header:
 
 ```
 script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'
@@ -51,17 +54,39 @@ script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'
   holds only what never changes. No `connect-src`, `img-src`, `media-src` or `frame-src`; a stale
   copy would block what the header allows. No `frame-ancestors`, `report-uri` or `sandbox`, which a
   meta tag ignores.
-- `worker-src` must be in it: without it the fallback is `script-src`, which has no `blob:`.
-- `vite dev` adds `'unsafe-inline'` to `script-src` (`src/build/devCsp.ts`), because the React
-  plugin injects an inline script. Check a change to the tag with the dev server and with a build,
-  in a real browser.
-- `packages/web/src/index-html.test.ts` checks the tag.
+- No script is written into the page. What has to happen before the program is there is in
+  `crates/web/page/start.js`.
+- No test looks at the tag. Check a change to it in a real browser.
+
+### Games and players in the apps
+
+The app for computers and the Android app put a page of their own around a game or player. It has a policy
+of its own with a nonce (`crates/pages/src/own.rs`), and `crates/pages/src/fence.rs` says what may load and
+where a page may go. A game has the policy that the server sends with its files, as in a browser
+([games-platform.md](games-platform.md#security)).
 
 ### Checking a change
 
 Violations arrive at `/api/csp-report` ([diagnostics.md](diagnostics.md)). Silence is not proof:
 headless browsers may send no reports, and scripts run through browser developer tools are not
 subject to the policy. Use a normal browser and watch its console.
+
+## How the page is delivered
+
+`crates/server/src/http/web.rs` serves the folder `VEYVOX_WEB_DIR`, which `veyvox-page` made, and the page
+for every other path outside `/api`.
+
+- Files below `/assets/` have a name that changes with what is in them, and are `immutable`. Everything else
+  is `no-cache`: the browser asks each time and usually hears "not modified".
+- A file has a `.br` and a `.gz` beside it, which are sent to browsers that take them.
+
+`crates/web/page/sw.js` keeps the page in the browser, so that it opens at once and without a network. It
+keeps the program, its style and the texts of the languages in use and English. It never answers anything
+below `/api`, `/ws` or `/uploads`, and it does not keep an HTML answer in the place of a program.
+
+**A new version** is looked for every minute (`crates/web/src/browser/renewal.rs`). It waits until no tab of
+this browser is in a call, takes over, and the open pages load again. A page that cannot talk to its server any
+more says so, and gets the new version when somebody presses the button.
 
 ## Other headers
 
@@ -92,8 +117,8 @@ headers of uploads.
 
 This looks loose and is safe for one reason: a browser attaches nothing by itself. Sign-in is a
 token in the `Authorization` header that our own client adds; there are no cookies and no HTTP
-authentication. **Whoever adds a cookie has to redo this section first.** It is what lets a desktop
-or phone client on another origin use the server.
+authentication. **Whoever adds a cookie has to redo this section first.** It is what lets a page on
+another origin use the server. The apps are no pages, so nothing of this holds for them.
 
 ## Client address behind proxies
 
@@ -133,4 +158,6 @@ addresses. `X-Forwarded-Proto` and `X-Forwarded-Host` are not read: links use `P
 | `crates/server/src/http/files.rs` | the policy of uploaded files |
 | `crates/server/src/http/client_address.rs` | trusted proxies |
 | `crates/server/src/http/limits.rs` | the limits |
-| `packages/web/index.html`, `packages/web/src/build/devCsp.ts` | the meta policy |
+| `crates/server/src/http/web.rs` | the page, and how long a browser keeps it |
+| `crates/web/page/index.html` | the meta policy |
+| `crates/web/page/sw.js`, `crates/web/src/browser/renewal.rs` | the copy in the browser, and new versions |

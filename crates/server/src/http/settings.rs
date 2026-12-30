@@ -1,8 +1,9 @@
 //! `/api/settings` and `/api/instance`: what admins decided for everybody.
 
 use axum::{Json, Router, extract::State, routing::get};
-use veyvox_services::instance::{
-    ChangeInstance, ChangeStreaming, InstanceInfo, InstanceSettings, StreamingLimits,
+use veyvox_protocol::{
+    InstanceInfo,
+    admin::{ChangeInstance, ChangeStreaming, InstanceSettings, StreamingLimits},
 };
 
 use super::{Body, Caller, Failed};

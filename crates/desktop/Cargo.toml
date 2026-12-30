@@ -1,0 +1,83 @@
+[package]
+name = "veyvox-desktop"
+description = "The app for Windows, macOS and Linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Plays a script without a window and takes pictures, for tests.
+stage = ["dep:blitz-paint", "dep:keyboard-types", "veyvox-native/stage"]
+
+[dependencies]
+anyhow.workspace = true
+anyrender.workspace = true
+anyrender_skia.workspace = true
+arboard.workspace = true
+base64.workspace = true
+blitz-dom.workspace = true
+blitz-html.workspace = true
+blitz-paint = { workspace = true, optional = true }
+blitz-shell.workspace = true
+blitz-traits.workspace = true
+bytes.workspace = true
+dioxus.workspace = true
+dioxus-native.workspace = true
+directories.workspace = true
+image.workspace = true
+keyboard-types = { workspace = true, optional = true }
+lzma-rust2.workspace = true
+parking_lot.workspace = true
+peniko.workspace = true
+reqwest.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sys-locale.workspace = true
+tar.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+veyvox-activity.workspace = true
+veyvox-audio.workspace = true
+veyvox-call.workspace = true
+veyvox-client.workspace = true
+veyvox-domain.workspace = true
+veyvox-images.workspace = true
+veyvox-link.workspace = true
+veyvox-locale.workspace = true
+veyvox-native.workspace = true
+veyvox-pages.workspace = true
+veyvox-protocol.workspace = true
+veyvox-old-app.workspace = true
+veyvox-platform.workspace = true
+veyvox-ui.workspace = true
+veyvox-update.workspace = true
+veyvox-video.workspace = true
+webbrowser.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+keyring-core.workspace = true
+windows-native-keyring-store.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store.workspace = true
+keyring-core.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service.workspace = true
+
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+lzma-rust2 = { workspace = true, features = ["encoder"] }
+rstest.workspace = true
+
+[lints]
+workspace = true

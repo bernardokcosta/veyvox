@@ -209,7 +209,7 @@ cover, message, bookmark or reaction names.
 
 ## Game icons
 
-The desktop client finds the icon of a game on the player's own machine and brings it to the
+The app for computers finds the icon of a game on the player's own machine and brings it to the
 instance, so no outside art service is asked.
 
 - `POST /api/game-icons` `{image}` (base64): PNG, JPEG or WebP up to 512 KiB, stored as a still WebP
@@ -217,13 +217,13 @@ instance, so no outside art service is asked.
 - Refusals: `validation_failed`, `file_too_large`, `game_icon_invalid_image`, `rate_limited` (10 a
   minute), `game_icon_collection_full` (25,600 per account).
 - `GET /api/game-icons/assets/:id.webp` is public (`game_icon_not_found`).
-- An account's claim on an icon lasts a year from its last upload; the desktop uploads again after
+- An account's claim on an icon lasts a year from its last upload; the app uploads again after
   30 days. Unclaimed pictures go with the daily cleanup after 24 hours. Deleting the account removes
   its claims.
 
 ## Clients
 
-The web client must keep these; a change can break them without a failing build.
+Clients must keep these.
 
 - Transfers, staged files, drafts and unsent messages belong to one server origin and one account.
   Another account never sees, resumes or sends them.
@@ -231,12 +231,15 @@ The web client must keep these; a change can break them without a failing build.
   uploads, downloads and delayed sends check the session before each step. Transfers are paused,
   not deleted.
 - The bearer token is only sent to an upload address of the current origin with the exact path
-  `/api/files/<id>` (`utils/tusUrl.ts`).
-- `409`, `408` and `429` are retried (`utils/tusRetry.ts`); a `429` waits as long as the server says.
+  `/api/files/<id>` (`ticket` in `crates/client/src/files/mod.rs`).
+- A server that cannot be reached, `409`, `429` and `5xx` are tried again; a `429` waits as long as the
+  server says.
 - A resumed download appends only if `Content-Range` starts where the file ends.
 - Where `width` and `height` are known, the space is reserved before loading (see
   [embeds.md](embeds.md#sizes-before-loading)).
-- `playable: false` is not final: Safari plays HEVC, so the client checks the browser too.
+- Pictures and films are made lighter before they are sent, if somebody did not ask for the original (see
+  [clients.md](clients.md#films-that-are-sent)).
+- A video with `playable: false` is not tried. It can be saved instead, as can one that fails.
 
 ## Where it is
 
@@ -248,4 +251,5 @@ The web client must keep these; a change can break them without a failing build.
 | `crates/services/src/storage/` | Cleanup, old media, disk pressure |
 | `crates/services/src/stickers/`, `assets.rs`, `game_icons.rs` | Stickers and icons |
 | `crates/server/src/http/{files,pictures,stickers,game_icons,storage}.rs`, `jobs.rs` | Routes and jobs |
-| `packages/web/src/stores/{transferStore,composerStore,pendingMessageStore}.ts` | Client side of transfers |
+| `crates/client/src/files/`, `crates/client/src/world/outbox.rs` | How clients send and fetch files, and unsent messages |
+| `crates/ui/src/transfers/`, `crates/ui/src/outbox.rs` | Transfers on the screen, and what is kept for the next start |

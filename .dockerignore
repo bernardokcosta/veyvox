@@ -11,9 +11,6 @@ dist-electron
 .DS_Store
 .idea
 .vscode
-packages/desktop
-packages/mobile/target
-packages/mobile/dist
 npm
 livekit.yaml
 target

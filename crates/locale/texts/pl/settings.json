@@ -1,0 +1,632 @@
+{
+  "theme": {
+    "label": "Motyw",
+    "description": "Automatyczny podąża za urządzeniem. Zapisywany w tej przeglądarce lub aplikacji na tym urządzeniu.",
+    "auto": "Automatyczny",
+    "light": "Jasny",
+    "dark": "Ciemny"
+  },
+  "interfaceScale": {
+    "label": "Skala interfejsu",
+    "description": "Zmień rozmiar tekstu, przycisków i paneli. Zapisywane w tej przeglądarce albo aplikacji na tym urządzeniu.",
+    "reset": "Zresetuj do 100%"
+  },
+  "voice": {
+    "input": {
+      "title": "Urządzenie wejściowe",
+      "checkingAccess": "Sprawdzanie dostępu do mikrofonu…",
+      "accessDenied": {
+        "title": "Odmówiono dostępu do mikrofonu",
+        "description": "Przyznaj dostęp do mikrofonu, aby wybrać urządzenie wejściowe.",
+        "retry": "Spróbuj ponownie"
+      },
+      "permissionPrompt": {
+        "description": "Potrzebne pozwolenie na mikrofon, aby wymienić i wybrać urządzenie wejściowe.",
+        "enable": "Włącz dostęp do mikrofonu"
+      },
+      "device": {
+        "systemDefault": "Domyślne systemowe",
+        "currentlyUsing": "Aktualnie używane: {{label}}",
+        "none": "Nie wykryto mikrofonów."
+      },
+      "volume": {
+        "label": "Głośność wejścia"
+      },
+      "meter": {
+        "hint": "Wskaźnik poziomu aktywuje się po dołączeniu do kanału głosowego."
+      },
+      "gate": {
+        "label": "Aktywacja głosem",
+        "description": "Wysyłaj głos tylko wtedy, gdy jest głośniejszy niż próg. Przeciągnij znacznik na mierniku, aby go ustawić.",
+        "thresholdLabel": "Próg aktywacji głosem"
+      }
+    },
+    "output": {
+      "title": "Urządzenie wyjściowe",
+      "checkingAccess": "Sprawdzanie dostępu do dźwięku…",
+      "device": {
+        "systemDefault": "Domyślne systemowe",
+        "unsupported": "Ta przeglądarka nie obsługuje wyboru urządzenia wyjściowego. Dźwięk idzie do domyślnego systemowego."
+      },
+      "permissionPrompt": {
+        "description": "Przyznaj dostęp do mikrofonu, aby wymienić urządzenia wyjściowe (przeglądarki ukrywają ich nazwy bez dostępu do mikrofonu).",
+        "enable": "Włącz dostęp do dźwięku"
+      },
+      "volume": {
+        "label": "Głośność wyjścia"
+      },
+      "testSound": "Odtwórz dźwięk testowy"
+    },
+    "video": {
+      "title": "Wideo",
+      "checkingAccess": "Sprawdzanie dostępu do kamery…",
+      "accessDenied": {
+        "title": "Odmówiono dostępu do kamery",
+        "description": "Przyznaj dostęp do kamery, aby wybrać kamerę.",
+        "retry": "Spróbuj ponownie"
+      },
+      "blocked": {
+        "browser": "Kamera zablokowana na poziomie przeglądarki. Kliknij ikonę kamery w pasku adresu, zresetuj pozwolenie i kliknij Spróbuj ponownie.",
+        "mac": "Przyznaj dostęp do kamery w Ustawieniach systemowych → Prywatność i bezpieczeństwo → Kamera, potem uruchom aplikację ponownie.",
+        "windows": "Przyznaj dostęp do kamery w Ustawieniach → Prywatność i bezpieczeństwo → Kamera, potem uruchom aplikację ponownie.",
+        "other": "Odmówiono dostępu do kamery. Zresetuj je w oknie przeglądarki/Chromium i spróbuj ponownie."
+      },
+      "permissionPrompt": {
+        "description": "Potrzebne pozwolenie na kamerę, aby wybrać kamerę i podgląd.",
+        "enable": "Włącz podgląd kamery"
+      },
+      "camera": {
+        "label": "Kamera",
+        "auto": "Auto (domyślna systemowa)",
+        "fallbackName": "Kamera {{number}}",
+        "detectedFallback": "wykryta kamera",
+        "currentlyUsing": "Aktualnie używana: {{label}}",
+        "none": "Nie wykryto kamer.",
+        "quality": {
+          "label": "Jakość kamery",
+          "managed": "Jakość kamery ustawia serwer: {{resolution}}, {{fps}} kl./s, {{bitrate}}.",
+          "resolution": "Rozdzielczość",
+          "framerate": "Liczba klatek",
+          "bitrate": "Bitrate",
+          "useDefault": "Użyj domyślnej",
+          "fps": "{{value}} kl./s"
+        }
+      },
+      "preview": {
+        "testAria": "Przetestuj kamerę",
+        "testHint": "Kliknij, aby przetestować kamerę",
+        "stop": "Zatrzymaj podgląd",
+        "retry": "Spróbuj ponownie"
+      },
+      "previewError": {
+        "inUse": "Kamera jest używana przez inną aplikację.",
+        "unavailable": "Wybrana kamera jest niedostępna.",
+        "notFound": "Nie wykryto kamery.",
+        "generic": "Nie udało się uruchomić podglądu kamery."
+      }
+    },
+    "title": "Głos i wideo",
+    "volume": {
+      "sectionTitle": "Głośność",
+      "soundEffects": {
+        "label": "Głośność efektów dźwiękowych"
+      },
+      "messageSound": {
+        "label": "Odtwarzaj dźwięk dla każdej wiadomości",
+        "description": "Wyłączone (domyślnie): tylko DM-y i wiadomości z wzmianką o Tobie. Włączone: każdy kanał."
+      }
+    },
+    "pip": {
+      "sectionTitle": "Pływające okno",
+      "showOnSwitch": {
+        "label": "Pokazuj pływające okno podczas połączeń",
+        "description": "Gdy jesteś na kanale głosowym albo w połączeniu i patrzysz gdzie indziej, małe okno trzyma połączenie w widoku."
+      }
+    },
+    "processing": {
+      "sectionTitle": "Przetwarzanie głosu",
+      "noiseSuppression": {
+        "label": "Redukcja szumów AI",
+        "description": "Usuwanie szumu oparte na ML (RNNoise). Filtruje klawiaturę, wentylatory i szum tła."
+      },
+      "echoCancellation": {
+        "label": "Usuwanie echa",
+        "description": "Usuwa echo z głośników wracające do mikrofonu. Zawsze włączone dla kanałów głosowych i połączeń."
+      },
+      "autoGain": {
+        "label": "Automatyczna kontrola wzmocnienia",
+        "description": "Automatycznie reguluje głośność mikrofonu. Może powodować przyduszanie głosu podczas streamów."
+      }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Kanały głosowe",
+      "enabled": {
+        "label": "Potwierdzaj przed dołączeniem",
+        "description": "Pojedyncze kliknięcie kanału głosowego pyta przed połączeniem. Podwójne kliknięcie dołącza od razu."
+      },
+      "clickDelay": {
+        "label": "Czas podwójnego kliknięcia",
+        "description": "Jak długo pierwsze kliknięcie czeka na drugie, zanim pojawi się pytanie. Zwiększ, jeśli Twoje podwójne kliknięcia otwierają potwierdzenie."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Wideo innych osób",
+      "normal": {
+        "label": "Normalny",
+        "description": "Kamery i streamy, które oglądasz."
+      },
+      "saver": {
+        "label": "Oszczędzanie danych",
+        "description": "Kamery w niskiej jakości. Oglądane streamy pozostają ostre."
+      },
+      "audio": {
+        "label": "Tylko dźwięk",
+        "description": "Bez wideo. Słyszysz rozmowę i oglądane streamy."
+      }
+    }
+  },
+  "nav": {
+    "userSettings": "Ustawienia użytkownika",
+    "appSettings": "Ustawienia aplikacji",
+    "administration": "Administracja",
+    "tabs": {
+      "account": "Konto",
+      "appearance": "Wygląd",
+      "voice": "Głos i wideo",
+      "privacy": "Prywatność",
+      "keybinds": "Skróty klawiszowe",
+      "desktop": "Komputer",
+      "instance": "Instancja",
+      "bots": "Boty",
+      "developer": "Deweloper",
+      "stickers": "Naklejki",
+      "android": "Android",
+      "notifications": "Powiadomienia"
+    },
+    "logOut": "Wyloguj",
+    "backToMenu": "Wróć do menu ustawień"
+  },
+  "appearance": {
+    "title": "Wygląd"
+  },
+  "account": {
+    "title": "Moje konto",
+    "profile": {
+      "sectionTitle": "Dostosowanie profilu",
+      "avatar": {
+        "label": "Awatar",
+        "alt": "Twój awatar",
+        "change": "Zmień awatar",
+        "uploadFailed": "Nie udało się przesłać awatara",
+        "cropTitle": "Przytnij awatar"
+      },
+      "banner": {
+        "label": "Baner",
+        "change": "Zmień baner",
+        "uploadFailed": "Nie udało się przesłać banera",
+        "cropTitle": "Przytnij baner"
+      },
+      "avatarColor": {
+        "label": "Kolor awatara"
+      },
+      "bannerColor": {
+        "label": "Kolor banera",
+        "hexPlaceholder": "#hex"
+      },
+      "bio": {
+        "label": "O mnie",
+        "placeholder": "Opowiedz o sobie…",
+        "counter": "{{used}}/{{max}}"
+      }
+    },
+    "details": {
+      "sectionTitle": "Konto",
+      "status": {
+        "label": "Status"
+      },
+      "customStatus": {
+        "label": "Własny status",
+        "placeholder": "Co porabiasz?"
+      }
+    },
+    "password": {
+      "current": {
+        "label": "Bieżące hasło",
+        "placeholder": "Podaj bieżące hasło"
+      },
+      "new": {
+        "label": "Nowe hasło",
+        "placeholder": "Co najmniej {{min}} znaków"
+      },
+      "confirm": {
+        "label": "Potwierdź nowe hasło",
+        "placeholder": "Potwierdź nowe hasło"
+      },
+      "show": "Pokaż hasło",
+      "hide": "Ukryj hasło",
+      "tooShort": "Nowe hasło musi mieć co najmniej {{min}} znaków",
+      "mismatch": "Hasła nie zgadzają się",
+      "changed": "Zmieniono hasło",
+      "changeFailed": "Nie udało się zmienić hasła",
+      "submit": "Zmień hasło",
+      "submitting": "Zmienianie…"
+    },
+    "danger": {
+      "description": "Po usunięciu konta nie ma odwrotu. Twoje wiadomości zostaną, ale będą przypisane „Usuniętemu użytkownikowi”.",
+      "deleteButton": "Usuń konto"
+    },
+    "save": {
+      "updated": "Zaktualizowano profil",
+      "failed": "Nie udało się zaktualizować profilu"
+    },
+    "deletion": {
+      "title": "Usuń konto",
+      "warning": {
+        "headline": "To trwale usunie Twoje konto.",
+        "spaces": "Wszystkie członkostwa w przestrzeniach zostaną usunięte",
+        "friends": "Wszystkie znajomości zostaną usunięte",
+        "dms": "Wszystkie członkostwa w DM-ach zostaną usunięte",
+        "messages": "Twoje wiadomości zostaną, ale będą przypisane „Usuniętemu użytkownikowi”"
+      },
+      "ownedSpaces": {
+        "prompt_one": "Jesteś właścicielem {{count}} przestrzeni. Załatw ją przed kontynuacją:",
+        "prompt_few": "Jesteś właścicielem {{count}} przestrzeni. Załatw każdą przed kontynuacją:",
+        "prompt_many": "Jesteś właścicielem {{count}} przestrzeni. Załatw każdą przed kontynuacją:",
+        "prompt_other": "Jesteś właścicielem {{count}} przestrzeni. Załatw każdą przed kontynuacją:",
+        "transfer": "Przekaż",
+        "delete": "Usuń przestrzeń",
+        "selectOwner": "Wybierz nowego właściciela…"
+      },
+      "processing": "Przetwarzanie…",
+      "confirm": {
+        "permanent": "Ta akcja jest trwała i nieodwracalna.",
+        "usernamePrompt": "Wpisz swoją nazwę użytkownika <username>{{username}}</username>, aby potwierdzić",
+        "passwordPlaceholder": "Podaj swoje hasło",
+        "submit": "Usuń moje konto",
+        "deleting": "Usuwanie…"
+      },
+      "complete": {
+        "title": "Usunięto konto",
+        "redirecting": "Przekierowanie do logowania…"
+      },
+      "errors": {
+        "usernameMismatch": "Nazwa użytkownika nie zgadza się",
+        "spacesFailed": "Nie udało się przetworzyć przestrzeni",
+        "deleteFailed": "Nie udało się usunąć konta"
+      }
+    }
+  },
+  "privacy": {
+    "title": "Prywatność",
+    "discovery": {
+      "sectionTitle": "Odkrywanie",
+      "label": "Pozwól innym znajdować mój profil",
+      "description": "Gdy włączone, Twój profil pojawia się w Odkryj ludzi. Inni zawsze mogą dodać Cię po dokładnej nazwie."
+    },
+    "activity": {
+      "sectionTitle": "Status aktywności",
+      "label": "Udostępniaj status aktywności",
+      "description": "Pozwól innym widzieć, co porabiasz, np. w jakie gry grasz albo jakiej muzyki słuchasz.",
+      "game": {
+        "label": "Utworzono ręcznie",
+        "description": "Dodaj grę, której nie wykryto. Pokazuje się, dopóki jej nie usuniesz.",
+        "placeholder": "Nazwa gry",
+        "set": "Ustaw",
+        "detectedLabel": "Wykryto teraz",
+        "detectedDescription": "Pokazuj wykrytą grę pod inną nazwą. Zapamiętamy na następny raz.",
+        "renamePlaceholder": "Pokazuj jako…",
+        "renameLabel": "Pokazuj {{name}} jako",
+        "renamedLabel": "Przemianowane gry",
+        "renamedItem": "{{detected}} → {{chosen}}",
+        "restore": "Przywróć",
+        "descriptionBound": "Dodaj grę, której nie wykryto: wybierz jej program i nazwij ją. Pokazuje się, gdy ten program działa.",
+        "programLabel": "Aplikacja",
+        "programPlaceholder": "Wybierz działający program…",
+        "programHint": "Najpierw uruchom grę, potem wybierz jej program z listy.",
+        "clearRename": "Wyczyść",
+        "unknownLabel": "Nierozpoznane programy Wine",
+        "unknownDescription": "Działają, ale nie pasują do żadnej znanej gry. Jeśli jeden to Twoja gra, pokaż ją jako graną.",
+        "unknownUse": "Dodaj do moich gier",
+        "gamesLabel": "Twoje gry",
+        "gamesDescription": "Pierwsza gra to ta, którą pokazują listy; przestawiaj gry, aby ustawić priorytet. Ukryta gra nie pokazuje się innym.",
+        "moveUp": "Przenieś {{name}} w górę",
+        "moveDown": "Przenieś {{name}} w dół",
+        "hide": "Ukryj",
+        "show": "Pokaż",
+        "hideGame": "Ukryj {{name}}",
+        "showGame": "Pokaż {{name}}",
+        "add": "Dodaj",
+        "remove": "Usuń",
+        "statusName": "pokazana po nazwie",
+        "statusRunning": "działa",
+        "statusWaiting": "czekanie na {{program}}",
+        "dragHandle": "Przeciągnij {{name}}, aby zmienić priorytet",
+        "manualNameLabel": "Nazwa {{name}}",
+        "save": "Zapisz"
+      }
+    }
+  },
+  "instance": {
+    "tabs": {
+      "general": "Ogólne",
+      "registration": "Rejestracja",
+      "streaming": "Streamowanie",
+      "storage": "Miejsce",
+      "users": "Użytkownicy",
+      "updates": "Aktualizacje"
+    }
+  },
+  "keybinds": {
+    "portal": {
+      "description": "Na Wayland wszystkimi skrótami Veyvox zarządza komputer. Przypisuj, zmieniaj i usuwaj klawisze w systemowych ustawieniach skrótów, w Veyvox. Lokalne wiązania przeglądarki/X11 nie są tu używane.",
+      "idle": "Przygotowanie pierwszej rejestracji wszystkich dostępnych akcji.",
+      "pending": "Łączenie z portalem systemowym. Jeśli pojawi się okno systemowe, wybierz skróty dla potrzebnych akcji.",
+      "ready": "Zarejestrowano Veyvox. Otwórz systemowe ustawienia skrótów, aby zmienić albo usunąć przypisania. Lista poniżej jest tylko do odczytu i odświeża się po powrocie do Veyvox.",
+      "unavailable": "Portal niedostępny, odmówiono pozwolenia albo sesja się zakończyła. Potrzebny backend portalu skrótów globalnych. Lokalne wiązania są wyłączone na Wayland.",
+      "retry": "Zarejestruj albo połącz skróty ponownie",
+      "assigned": "Skrót systemowy: {{shortcut}}",
+      "notAssigned": "Brak aktywnego przypisania systemowego"
+    },
+    "title": "Skróty klawiszowe",
+    "note": {
+      "webOnly": "Skróty działają, gdy ta karta jest aktywna. Dla skrótów globalnych działających w innych aplikacjach użyj aplikacji komputerowej."
+    },
+    "section": {
+      "voice": "Skróty głosowe"
+    },
+    "action": {
+      "toggleMute": "Przełącz wyciszenie",
+      "toggleDeafen": "Przełącz ogłuszenie",
+      "pushToTalk": "Mów gdy wciśnięte",
+      "toggleCamera": "Przełącz kamerę",
+      "toggleScreenShare": "Przełącz udostępnianie ekranu",
+      "disconnect": "Rozłącz"
+    },
+    "row": {
+      "recordingPrompt": "Naciśnij kombinację…",
+      "notBound": "Nieprzypisane",
+      "record": "Nagraj",
+      "escToCancel": "ESC aby anulować"
+    },
+    "key": {
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "alt": "Alt",
+      "option": "Option",
+      "cmd": "Cmd",
+      "win": "Win",
+      "space": "Spacja",
+      "middleClick": "Środkowy przycisk myszy",
+      "mouse4": "Mysz 4",
+      "mouse5": "Mysz 5",
+      "mouseGeneric": "Mysz {{button}}"
+    },
+    "accessibility": {
+      "title": "Wymagane pozwolenie dostępności",
+      "description": "Veyvox potrzebuje pozwolenia dostępności, aby skróty globalne działały poza aplikacją.",
+      "grant": "Przyznaj pozwolenie"
+    },
+    "hookError": {
+      "title": "Skróty globalne niedostępne",
+      "description": "Nie udało się uruchomić nasłuchu wejścia. Na Linuksie Twój użytkownik może musieć być w grupie <code>input</code>."
+    },
+    "conflict": {
+      "message": "<strong>{{combo}}</strong> jest już przypisane do <strong>{{action}}</strong>. Nadpisać?",
+      "overwrite": "Nadpisz"
+    }
+  },
+  "desktop": {
+    "title": "Komputer",
+    "autoLaunch": {
+      "openAtLogin": {
+        "label": "Uruchamiaj przy logowaniu",
+        "description": "Automatycznie uruchamiaj Veyvox po zalogowaniu"
+      },
+      "startMinimized": {
+        "label": "Uruchamiaj zminimalizowany",
+        "description": "Uruchamiaj ukryty w zasobniku zamiast pokazywać okno"
+      }
+    },
+    "updates": {
+      "appName": "Veyvox Desktop",
+      "versionLabel": "Wersja {{version}}",
+      "checking": "Sprawdzanie aktualizacji…",
+      "checkingShort": "Sprawdzanie…",
+      "checkNow": "Sprawdź aktualizacje",
+      "downloading": "Pobieranie {{version}}, {{percent}}%",
+      "downloadingWithRate": "Pobieranie {{version}}, {{percent}}% z {{rate}}",
+      "rateMegabytes": "{{value}} MB/s",
+      "rateKilobytes": "{{value}} KB/s",
+      "upToDate": "Masz najnowszą wersję",
+      "available": "Dostępna wersja {{version}}",
+      "readyToInstall": "Wersja {{version}} gotowa do instalacji",
+      "installFailed": "Nie udało się zainstalować wersji {{version}}",
+      "checkFailed": "Ostatnie sprawdzenie aktualizacji zawiodło",
+      "idle": "Sprawdź nowe wersje aplikacji komputerowej",
+      "external": "Aktualizacje instaluje Twój menedżer oprogramowania Flatpak",
+      "download": "Pobierz",
+      "restart": "Uruchom ponownie",
+      "manualNote": "Ta kompilacja nie instaluje aktualizacji sama. Pobierz nowe wersje z GitHub i wymień aplikację ręcznie. Kroki dla Twojej platformy znajdziesz w notatkach do wydania.",
+      "externalNote": "Flatpak stosuje aktualizacje atomowo poza aplikacją. Użyj menedżera oprogramowania albo polecenia <code>flatpak update</code>, aby zaktualizować Veyvox."
+    },
+    "instance": {
+      "current": "Aktualnie połączona instancja",
+      "change": "Zmień instancję"
+    }
+  },
+  "desktopDownload": {
+    "title": "Komputer",
+    "intro": "Globalne skróty, uruchamianie przy starcie i ikona w zasobniku.",
+    "unsupported": "Aplikacja komputerowa działa na Windows, Linux i macOS.",
+    "name": {
+      "windows": "Windows",
+      "mac": "macOS",
+      "linux": "Linux"
+    },
+    "tag": {
+      "windows": "Ten komputer",
+      "mac": "Ten Mac",
+      "linux": "Ta maszyna"
+    },
+    "covers": {
+      "windows": "x64 albo arm64",
+      "mac": "Działa na Apple Silicon i Intel Mac",
+      "linux": "AppImage albo pakiet deb/rpm, x64 albo arm64"
+    },
+    "download": {
+      "windows": "Pobierz dla Windows",
+      "mac": "Pobierz dla macOS",
+      "linux": "Pobierz dla Linux"
+    },
+    "picker": {
+      "architecture": "Architektura",
+      "format": "Format pakietu"
+    },
+    "arch": {
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "arm64"
+    },
+    "kind": {
+      "appimage": "AppImage",
+      "deb": "deb",
+      "rpm": "rpm"
+    },
+    "archGuessed": {
+      "windows": "Przeglądarka nie powiedziała, jaki procesor ma ten komputer, więc wybrano x64.",
+      "mac": "Przeglądarka nie powiedziała, jaki chip ma ten Mac, więc wybrano Apple Silicon.",
+      "linux": "Przeglądarka nie powiedziała, jaki procesor ma ta maszyna, więc wybrano x64."
+    },
+    "version": "Wersja {{version}}",
+    "allReleases": "Wszystkie wydania na GitHub"
+  },
+  "bots": {
+    "title": "Boty",
+    "description": "Bot to konto sterowane programem przez token. Utwórz je, skopiuj token i podłącz swój program. Boty odpowiadają w wiadomościach bezpośrednich.",
+    "create": {
+      "sectionTitle": "Utwórz bota",
+      "nameLabel": "Nazwa użytkownika bota",
+      "submit": "Utwórz bota",
+      "hint": "Od {{min}} do {{max}} znaków: małe litery łacińskie (a–z), cyfry (0–9) i podkreślenia (_). Możesz utworzyć do {{limit}} botów."
+    },
+    "list": {
+      "sectionTitle": "Twoje boty",
+      "empty": "Nie masz jeszcze botów.",
+      "createdOn": "Utworzono {{date}}"
+    },
+    "token": {
+      "title": "Token dla {{name}}",
+      "warning": "Skopiuj token teraz. Pokazywany jest tylko raz, a każdy, kto go ma, steruje botem.",
+      "copy": "Kopiuj token",
+      "copied": "Skopiowano",
+      "dismiss": "Zapisałem"
+    },
+    "tokens": {
+      "title": "Tokeny dostępu",
+      "loading": "Ładowanie tokenów",
+      "legacy": "Ten bot wciąż działa na starym długoterminowym tokenie. Utwórz token, aby się przestawić: stary przestaje działać natychmiast.",
+      "empty": "Ten bot nie ma tokenów.",
+      "unnamed": "Token bez nazwy",
+      "createdOn": "Utworzono {{date}}",
+      "neverUsed": "nigdy nieużywany",
+      "lastUsed": "ostatnio użyty {{time}}",
+      "revoke": "Cofnij",
+      "confirmRevoke": "Potwierdź cofnięcie",
+      "nameLabel": "Nazwa tokenu",
+      "namePlaceholder": "Nazwa (opcjonalnie)",
+      "create": "Utwórz token",
+      "limitHint": "Do {{max}} tokenów na bota. Cofnięcie tokenu rozłącza bota; pozostałe tokeny działają dalej."
+    },
+    "actions": {
+      "regenerate": "Zresetuj wszystkie tokeny",
+      "delete": "Usuń",
+      "confirmDelete": "Potwierdź usunięcie",
+      "cancel": "Anuluj",
+      "edit": "Edytuj",
+      "save": "Zapisz",
+      "addToServer": "Dodaj do przestrzeni",
+      "tokens": "Tokeny"
+    },
+    "edit": {
+      "nameLabel": "Wyświetlana nazwa",
+      "hint": "Nazwy użytkownika @{{username}} nie można zmienić. Do {{max}} znaków.",
+      "bioLabel": "O bocie",
+      "bioPlaceholder": "Co robi bot, jakie ma komendy, gdzie szukać pomocy",
+      "bioCounter": "{{used}}/{{max}}"
+    },
+    "status": {
+      "label": "Status",
+      "none": "Brak statusu",
+      "textLabel": "Tekst statusu",
+      "placeholder": "Co bot pokazuje przy swojej nazwie",
+      "hint": "Pokazuje się, gdy bot jest połączony. Kod bota może go zastąpić do następnego połączenia.",
+      "types": {
+        "custom": "Własny",
+        "playing": "Gra",
+        "listening": "Słucha",
+        "watching": "Ogląda"
+      },
+      "display": {
+        "custom": "{{name}}",
+        "playing": "Gra w {{name}}",
+        "listening": "Słucha {{name}}",
+        "watching": "Ogląda {{name}}"
+      }
+    },
+    "permissions": {
+      "label": "Uprawnienia, o które prosi bot",
+      "hint": "Menadżer dodający bota do przestrzeni widzi je zaznaczone i może odznaczyć dowolne. Trafiają do roli o nazwie bota. Późniejsza zmiana nie rusza już utworzonych ról."
+    },
+    "avatar": {
+      "change": "Zmień awatar",
+      "remove": "Usuń awatar",
+      "cropTitle": "Przytnij awatar bota",
+      "uploadFailed": "Nie udało się przesłać awatara",
+      "notImage": "Wybierz plik obrazu"
+    },
+    "spaces": {
+      "title": "Dodaj do przestrzeni",
+      "loading": "Ładowanie przestrzeni",
+      "empty": "Nie zarządzasz jeszcze żadną przestrzenią. Dodanie bota wymaga uprawnienia do zarządzania przestrzenią.",
+      "add": "Dodaj",
+      "added": "Dodano",
+      "remove": "Usuń"
+    }
+  },
+  "developer": {
+    "title": "Deweloper",
+    "mode": {
+      "label": "Tryb dewelopera",
+      "description": "Pokazuj narzędzia deweloperskie, np. zakładkę Boty, w ustawieniach. Wyłączenie tylko je chowa; Twoje boty działają dalej.",
+      "saveFailed": "Nie udało się zapisać ustawienia. Spróbuj ponownie."
+    }
+  },
+  "stickers": {
+    "title": "Moja biblioteka naklejek",
+    "description": "Prywatne albumy widoczne tylko dla ciebie. Każdy album mieści do 30 animowanych lub statycznych naklejek.",
+    "packs": "Prywatne albumy",
+    "newPack": "Nazwa nowego albumu",
+    "createPack": "Utwórz album",
+    "favorites": "Ulubione",
+    "favoritesHint": "Twoja kolekcja naklejek. Zarchiwizuj wpis do otwartego albumu przyciskiem +.",
+    "noFavorites": "Brak ulubionych naklejek.",
+    "itemName": "Nazwa naklejki",
+    "deletePack": "Usuń album",
+    "deletePackTitle": "Usunąć \"{{name}}\"?",
+    "deletePackDescription": "Album zostanie usunięty. Wysłane naklejki pozostaną na czacie.",
+    "deletePackSuccess": "Usunięto album."
+  },
+  "notifications": {
+    "label": "Powiadomienia na tym urządzeniu",
+    "hint": "Wiadomości bezpośrednie, wzmianki, połączenia i zaproszenia do znajomych, gdy nie patrzysz na Veyvox. Każda przestrzeń ma własne ustawienia.",
+    "unsupported": "Ta przeglądarka nie może wyświetlać powiadomień.",
+    "needsHttps": "Powiadomienia wymagają bezpiecznego połączenia (https).",
+    "homeScreen": "Na iPhonie lub iPadzie najpierw dodaj Veyvox do ekranu początkowego i otwórz go stamtąd.",
+    "blocked": "Zablokowane w przeglądarce. Zezwól na powiadomienia z tej witryny w jej ustawieniach.",
+    "active": "Docierają też, gdy Veyvox jest zamknięty.",
+    "disabled": "Tylko gdy Veyvox jest otwarty: ten serwer ma wyłączone powiadomienia push.",
+    "failed": "Tylko gdy Veyvox jest otwarty: brak połączenia z usługą push przeglądarki.",
+    "privacy": "Gdy Veyvox jest zamknięty, przechodzą zaszyfrowane przez usługę producenta przeglądarki. Widzi ona, kiedy powiadomienie nadchodzi, a nie jego treść."
+  }
+}

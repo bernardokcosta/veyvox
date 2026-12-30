@@ -2,12 +2,15 @@
 
 use serde_json::{Map, Value};
 use veyvox_domain::permissions::Permissions;
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{
+    ErrorCode,
+    commands::{ChoiceValue, CommandOption, OptionKind, holds_steps},
+};
 
 use super::{
     TEXT_MAX,
     check::{Problem, kind_of_number, length},
-    definition::{ChoiceValue, CommandOption, OptionKind, holds_steps, is_less, number},
+    definition::{is_less, number},
 };
 use crate::Refusal;
 

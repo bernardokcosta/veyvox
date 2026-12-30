@@ -19,7 +19,7 @@ voice is involved).
 Veyvox runs continuous automated security testing. None of it replaces a
 report from a human researcher, which is why the section above exists.
 
-- **Static analysis.** CodeQL analyses the TypeScript, the Rust and the workflows on every pull request,
+- **Static analysis.** CodeQL analyses the JavaScript, the Rust and the workflows on every pull request,
   every push to `master`, and weekly.
 - **Dependencies.** OSV-Scanner checks both lockfiles against the OSV database on
   the same schedule. GitHub Dependabot raises update pull requests weekly and

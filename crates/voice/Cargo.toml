@@ -1,0 +1,21 @@
+[package]
+name = "veyvox-voice"
+description = "What is done to the voice of a microphone"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Sounds for tests of other crates.
+testing = []
+
+[dependencies]
+nnnoiseless.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+
+[lints]
+workspace = true

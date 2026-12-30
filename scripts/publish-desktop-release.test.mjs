@@ -59,9 +59,9 @@ test('one id-aware writer verifies exact bytes and reruns without replacing publ
   const { options, state, api } = await fixture(t);
   assert.equal(await prepareDesktopRelease(options, api), 42);
   await publishDesktopRelease(options, api);
-  assert.equal(state.assets.length, 17); assert.equal(state.uploads, 17); assert.equal(state.publishes, 1);
+  assert.equal(state.assets.length, 23); assert.equal(state.uploads, 23); assert.equal(state.publishes, 1);
   await publishDesktopRelease(options, api);
-  assert.equal(state.uploads, 17); assert.equal(state.publishes, 1);
+  assert.equal(state.uploads, 23); assert.equal(state.publishes, 1);
 });
 
 test('a stable tag becomes the latest release', async (t) => {
@@ -83,7 +83,7 @@ test('a pre-release tag is created and published as a pre-release, never as the 
   assert.equal(state.releases[0].draft, false);
   assert.equal(state.releases[0].prerelease, true);
   assert.equal(state.releases[0].make_latest, 'false');
-  assert.equal(state.assets.length, 17);
+  assert.equal(state.assets.length, 23);
 });
 
 test('a release whose pre-release flag does not match its tag is refused', async (t) => {
@@ -103,7 +103,7 @@ test('upload failure leaves a draft and a retry resumes the same release id', as
   assert.equal(state.releases[0].draft, true); assert.equal(state.publishes, 0);
   assert.equal(state.assets.length, 3);
   state.failUpload = false; await publishDesktopRelease({ ...options, publish: false }, api);
-  assert.equal(state.assets.length, 17); assert.equal(state.releases[0].draft, true);
+  assert.equal(state.assets.length, 23); assert.equal(state.releases[0].draft, true);
   await publishDesktopRelease(options, api); assert.equal(state.publishes, 1);
 });
 
@@ -132,16 +132,16 @@ test('never overwrites conflicting assets, edited notes or unrelated untagged dr
 test('the checked Android APK is uploaded to the same draft without breaking reruns', async (t) => {
   const { options, state, api, apkName } = await fixture(t); await prepareDesktopRelease(options, api);
   await publishDesktopRelease({ ...options, publish: false }, api);
-  assert.equal(state.assets.length, 17);
+  assert.equal(state.assets.length, 23);
   assert.equal(state.assets.at(-1).name, apkName);
   assert.equal(state.releases[0].draft, true);
   const result = await publishDesktopRelease(options, api);
-  assert.equal(result.assets, 17);
+  assert.equal(result.assets, 23);
   assert.equal(state.releases[0].draft, false);
   // A rerun finds everything in place and changes nothing.
   const rerun = await publishDesktopRelease(options, api);
-  assert.equal(rerun.assets, 17);
-  assert.equal(state.uploads, 17);
+  assert.equal(rerun.assets, 23);
+  assert.equal(state.uploads, 23);
   // Anything else extra is still refused.
   state.assets.push({ id: 201, name: 'unexpected-binary.bin', size: 8, digest: 'sha256:' + 'd'.repeat(64) });
   await assert.rejects(publishDesktopRelease(options, api), /unexpected/i);

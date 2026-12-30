@@ -1,8 +1,8 @@
-use veyvox_domain::ids::UserId;
+use veyvox_domain::{accounts::normalize_name, ids::UserId};
 use veyvox_protocol::{AuthResponse, ErrorCode, LoginRequest};
 use veyvox_store::{StoreError, rusqlite::OptionalExtension};
 
-use super::{ProfileRow, names};
+use super::ProfileRow;
 use crate::{App, Result, clock};
 
 /// How much of a name a limit remembers. Longer ones cannot exist, but older names
@@ -32,7 +32,7 @@ impl App {
             return Err(ErrorCode::PasswordRequired.into());
         }
 
-        let username = names::normalize(&request.username);
+        let username = normalize_name(&request.username);
         let attempt = (
             address.to_owned(),
             username.chars().take(LIMITED_NAME).collect(),

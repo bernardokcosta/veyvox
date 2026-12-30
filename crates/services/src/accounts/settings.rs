@@ -1,90 +1,70 @@
 //! What somebody changes about their own account.
 
-use serde::Deserialize;
-use veyvox_domain::ids::UserId;
-use veyvox_protocol::{ErrorCode, Patch, ServerEvent, Status, User};
+pub(crate) use veyvox_domain::accounts::is_color;
+use veyvox_domain::{
+    accounts::{AVATAR_COLORS, BIO_MAX, CUSTOM_STATUS_MAX, DISPLAY_NAME_MAX},
+    ids::UserId,
+};
+use veyvox_protocol::{ChangeAccount, ErrorCode, Patch, ServerEvent, User};
 use veyvox_store::{Write, rusqlite::params};
 
-use super::{AVATAR_COLORS, ProfileRow};
+use super::ProfileRow;
 use crate::{App, Failure, Refusal, Result, clock, files::Picture, hub::Audience};
 
-const DISPLAY_NAME_MAX: usize = 32;
-const CUSTOM_STATUS_MAX: usize = 128;
-const BIO_MAX: usize = 190;
-
-/// `PATCH /users/@me`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeAccount {
-    pub display_name: Patch<String>,
-    pub avatar: Patch<String>,
-    pub banner: Patch<String>,
-    pub accent_color: Patch<String>,
-    pub avatar_color: Patch<String>,
-    pub bio: Patch<String>,
-    pub custom_status: Patch<String>,
-    pub status: Option<Status>,
-    pub discoverable: Option<bool>,
-    pub show_activity: Option<bool>,
-    pub developer_mode: Option<bool>,
+/// Whether it changes what others keep about the account, for which it has a time.
+const fn is_profile(change: &ChangeAccount) -> bool {
+    change.display_name.is_change()
+        || change.avatar.is_change()
+        || change.banner.is_change()
+        || change.accent_color.is_change()
+        || change.avatar_color.is_change()
+        || change.bio.is_change()
 }
 
-impl ChangeAccount {
-    /// Whether it changes what others keep about the account, for which it has a time.
-    const fn is_profile(&self) -> bool {
-        self.display_name.is_change()
-            || self.avatar.is_change()
-            || self.banner.is_change()
-            || self.accent_color.is_change()
-            || self.avatar_color.is_change()
-            || self.bio.is_change()
+/// Whether others see what it changes.
+const fn is_shown(change: &ChangeAccount) -> bool {
+    is_profile(change) || change.custom_status.is_change()
+}
+
+const fn is_empty(change: &ChangeAccount) -> bool {
+    !is_shown(change)
+        && change.status.is_none()
+        && change.discoverable.is_none()
+        && change.show_activity.is_none()
+        && change.developer_mode.is_none()
+}
+
+/// Trims every text and refuses those that are not all right. An empty one is none.
+fn check(change: ChangeAccount) -> Result<ChangeAccount> {
+    let accent_color = trim(change.accent_color);
+    if let Patch::Set(color) = &accent_color
+        && !is_color(color)
+    {
+        return Err(ErrorCode::AccentColorInvalid.into());
+    }
+    let avatar_color = trim(change.avatar_color);
+    if let Patch::Set(color) = &avatar_color
+        && !AVATAR_COLORS.contains(&color.as_str())
+    {
+        return Err(ErrorCode::AvatarColorInvalid.into());
     }
 
-    const fn is_shown(&self) -> bool {
-        self.is_profile() || self.custom_status.is_change()
-    }
-
-    const fn is_empty(&self) -> bool {
-        !self.is_shown()
-            && self.status.is_none()
-            && self.discoverable.is_none()
-            && self.show_activity.is_none()
-            && self.developer_mode.is_none()
-    }
-
-    /// Trims every text and refuses those that are not all right. An empty one is none.
-    fn check(self) -> Result<Self> {
-        let accent_color = trim(self.accent_color);
-        if let Patch::Set(color) = &accent_color
-            && !is_color(color)
-        {
-            return Err(ErrorCode::AccentColorInvalid.into());
-        }
-        let avatar_color = trim(self.avatar_color);
-        if let Patch::Set(color) = &avatar_color
-            && !AVATAR_COLORS.contains(&color.as_str())
-        {
-            return Err(ErrorCode::AvatarColorInvalid.into());
-        }
-
-        Ok(Self {
-            display_name: limited(
-                self.display_name,
-                DISPLAY_NAME_MAX,
-                ErrorCode::DisplayNameTooLong,
-            )?,
-            bio: limited(self.bio, BIO_MAX, ErrorCode::BioTooLong)?,
-            custom_status: limited(
-                self.custom_status,
-                CUSTOM_STATUS_MAX,
-                ErrorCode::CustomStatusTooLong,
-            )?,
-            accent_color,
-            avatar_color,
-            ..self
-        })
-    }
+    Ok(ChangeAccount {
+        display_name: limited(
+            change.display_name,
+            DISPLAY_NAME_MAX,
+            ErrorCode::DisplayNameTooLong,
+        )?,
+        bio: limited(change.bio, BIO_MAX, ErrorCode::BioTooLong)?,
+        custom_status: limited(
+            change.custom_status,
+            CUSTOM_STATUS_MAX,
+            ErrorCode::CustomStatusTooLong,
+        )?,
+        accent_color,
+        avatar_color,
+        ..change
+    })
 }
 
 /// The trimmed text, or none if nothing is left.
@@ -109,13 +89,6 @@ pub(crate) fn limited(
         return Err(Refusal::new(too_long).with("max", max).into());
     }
     Ok(text)
-}
-
-/// Whether this is a colour like `#7c6cf6`.
-pub(crate) fn is_color(text: &str) -> bool {
-    text.strip_prefix('#').is_some_and(|digits| {
-        digits.len() == 6 && digits.bytes().all(|digit| digit.is_ascii_hexdigit())
-    })
 }
 
 impl App {
@@ -162,14 +135,14 @@ impl App {
             .facts
             .account(user_id)
             .is_some_and(|account| account.is_bot);
-        if is_bot && change.is_profile() {
+        if is_bot && is_profile(&change) {
             return Err(ErrorCode::BotProfileOwnerOnly.into());
         }
-        if change.is_empty() {
+        if is_empty(&change) {
             return Err(ErrorCode::NoFieldsToUpdate.into());
         }
 
-        let change = change.check()?;
+        let change = check(change)?;
         if let Some(status) = change.status {
             self.choose_status(user_id, status).await?;
         }
@@ -183,7 +156,7 @@ impl App {
                 let profile = ProfileRow::load(write, user_id)?.ok_or(ErrorCode::UserNotFound)?;
                 let own = profile.clone().own_view(&app.presence);
 
-                if change.is_shown() {
+                if is_shown(&change) {
                     let others = app.facts.acquaintances(user_id).into_iter().collect();
                     let user = profile.view(&app.presence);
                     app.announce(
@@ -279,7 +252,7 @@ impl App {
                 change.discoverable,
                 change.show_activity,
                 change.developer_mode,
-                change.is_profile().then(clock::now)
+                is_profile(change).then(clock::now)
             ],
         )?;
         self.facts.refresh_account(write, user_id)

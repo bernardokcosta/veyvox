@@ -7,7 +7,7 @@ How the server is built, for somebody who is about to change it. Why it is built
 
 ```mermaid
 flowchart LR
-  clients["web, desktop, Android, bots"]
+  clients["page in the browser, apps, bots"]
   clients -- "HTTPS and WebSocket" --> veyvox
   clients -- "WebRTC, UDP or TCP" --> media["veyvox-media: voice, camera, screen"]
   clients -- "QUIC, UDP" --> play["veyvox-play: real-time games"]
@@ -34,6 +34,9 @@ media and game packets, know no accounts, and are started by it. Without them ev
 
 Dependencies only point that way. If `services` seems to need a request, or `domain` a query, the
 caller should read it and pass it on.
+
+The other crates are the clients ([clients.md](clients.md)). They use `domain` and `protocol` as well, so a
+rule or a message is written once for both sides.
 
 ## A request goes through
 
@@ -179,7 +182,7 @@ async fn a_member_hears_of_a_message() {
 cargo test --locked                              # everything but veyvox-media
 cargo test --locked -p veyvox --test api voice   # one file of the server
 cargo test --locked -p veyvox-media              # needs a C++ compiler and Python
-pnpm --filter @veyvox/web test:e2e               # the web client against the server, see below
+pnpm test:browser                                # the page in a browser against the server, see below
 cargo clippy --all-targets --all-features --locked -- -D warnings
 cargo fmt --all --check
 ```
@@ -187,20 +190,27 @@ cargo fmt --all --check
 `cargo build` leaves `veyvox-media` out, because its C++ core takes minutes. Build it with
 `cargo build -p veyvox-media`.
 
-**The web client against the server.** `test:e2e` runs `packages/web/e2e` against a server that it starts
-on an empty directory, a free port and `127.0.0.1`, and stops again. It needs `cargo build -p veyvox`
-and `pnpm build` first. `VEYVOX_BIN` names another server program, `CHROME` another browser.
+**The page against the server.** `pnpm test:browser` runs `crates/page/tests/browser` in Chrome or Edge against
+a server that it starts on an empty directory, a free port and `127.0.0.1`, and stops again. It needs
+`cargo build -p veyvox` and the page in `target/page` first (`pnpm build`, or faster
+`cargo run -p veyvox-page -- target/page --fast`), and for the games also their engine. `VEYVOX_BIN` names
+another server program, `VEYVOX_WEB_DIR` another page, `CHROME` another browser.
 
-- `api.e2e.mjs` calls the methods of the API client and compiles their answers as values of the types
-  the client declares. A route or a field that only one side knows fails here.
-- `client.e2e.mjs` opens a browser for each of two people: a space, an invitation, messages, a picture,
-  a connection that is cut, a restart of the server and a deleted space.
+- `client.test.mjs` opens a browser for each of two people: a space, an invitation, messages, a picture,
+  a connection that is cut, a restart of the server, a member who is removed and a deleted space.
+- `games.test.mjs` opens a game, which cannot connect to other computers by itself.
+- `old-app.test.mjs` opens the page as an app from before 1.19 does, and sees that it leads to the new one.
 
-## The types of the clients
+## Clients of another version
 
-`pnpm protocol` writes `packages/shared/src/protocol/types.ts` from `crates/protocol`, with `ts-rs`
-behind the cargo feature `typescript` that the server is built without. It holds every WebSocket event,
-what is in them, and the error codes. CI refuses a file that is not current.
+The server and the clients of a release have the same types. The page is always that of its server, but an
+installed app or a bot can be older or newer:
+
+- Fields and events that somebody does not know are ignored on both sides, so both can be added.
+- A client that cannot read the `ready` of the server says that the two do not fit. The page then loads the
+  newest version of itself, and an app offers to choose another server.
+- `GET /instance/info` answers `protocol` (`PROTOCOL` in `protocol/src/instance.rs`). It grows when a client
+  has to do something differently, and a client that knows only a smaller number says that the two do not fit.
 
 ## Adding to it
 
@@ -209,14 +219,14 @@ what is in them, and the error codes. CI refuses a file that is not current.
 `server/tests/api` and a row in [api.md](api.md).
 
 **An event.** Add a variant to `ServerEvent` or `ClientEvent` in `protocol/src/event.rs`. Send it with
-`announce`, or handle it in `server/src/ws/dispatch.rs`. Run `pnpm protocol` for its type and add a
-row in [websocket.md](websocket.md). Old clients ignore an event they do not know, so a new kind of thing
-gets a new event.
+`announce`, or handle it in `server/src/ws/dispatch.rs`. What clients do with it is in
+`client/src/world`. Add a row in [websocket.md](websocket.md). Old clients ignore an event they do not know,
+so a new kind of thing gets a new event.
 
-**An error code.** Add it to `protocol/src/error_codes.rs`, run `pnpm protocol`, and give it a text
-in every language ([localization.md](localization.md)). Use one that exists if the client would do the same.
+**An error code.** Add it to `protocol/src/error_codes.rs`, and give it a text in every language
+([localization.md](localization.md)). Use one that exists if the client would do the same.
 
 **A table or column.** [database.md](database.md#changing-the-schema). If it is asked for on every request,
 it may belong into the facts.
 
-`scripts/server-docs.test.mjs` fails when a route or an event is missing in its document.
+`scripts/docs.test.mjs` fails when a route or an event is missing in its document.

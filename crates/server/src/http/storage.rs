@@ -7,11 +7,11 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use veyvox_protocol::ErrorCode;
-use veyvox_services::{
-    Refusal,
-    storage::{Cleanup, DiskStatus, StorageStats},
+use veyvox_protocol::{
+    ErrorCode,
+    admin::{Cleanup, DiskStatus, StorageStats},
 };
+use veyvox_services::Refusal;
 
 use super::{Body, Caller, Failed};
 use crate::Server;

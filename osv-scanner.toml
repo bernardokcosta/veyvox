@@ -10,3 +10,8 @@ reason = "paste: no longer maintained, no vulnerability. Comes with mediasoup, r
 id = "RUSTSEC-2026-0374"
 effectiveUntil = 2027-06-28
 reason = "basic-toml: no longer maintained, no vulnerability. Comes with mediasoup, runs only while compiling."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0192"
+effectiveUntil = 2027-06-28
+reason = "ttf-parser: no longer maintained, no vulnerability. Comes with winit as Dioxus uses it, and writes the title of a window on Wayland with a font of the system."

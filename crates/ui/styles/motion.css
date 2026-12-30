@@ -1,0 +1,60 @@
+/* Somebody is poked: a finger comes, and their picture shakes. */
+@keyframes poked {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg) scale(0.94); }
+  50% { transform: rotate(10deg); }
+  75% { transform: rotate(-6deg); }
+}
+@keyframes pokes {
+  0%, 100% { transform: translateX(14px); opacity: 0; }
+  40% { transform: translateX(0); opacity: 1; }
+}
+.animate-poked { animation: poked 550ms linear; }
+.animate-pokes { animation: pokes 650ms linear both; }
+[data-motion="less"] .animate-poked { animation: none; }
+[data-motion="less"] .animate-pokes { display: none; }
+
+/* The creature. Where it rests is where it is without any of this. */
+@keyframes floats {
+  0%, 100% { transform: translateY(3px); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes breathes {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 0.975); }
+}
+@keyframes sways {
+  0%, 50%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(2px) rotate(-1.5deg); }
+  75% { transform: translateY(2px) rotate(1.5deg); }
+}
+@keyframes wiggles {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-5px) rotate(-4deg); }
+  50% { transform: translateY(-2px) rotate(3deg); }
+  75% { transform: translateY(-4px) rotate(-2deg); }
+}
+@keyframes snore {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  25% { transform: translateY(-12px) rotate(calc(var(--turn) * 0.3)) scale(0.95); opacity: 0.5; }
+  65% { transform: translateY(-35px) rotate(calc(var(--turn) * 0.7)) scale(1); opacity: 0.35; }
+  100% { transform: translateY(-55px) rotate(var(--turn)) scale(0.85); opacity: 0; }
+}
+@keyframes sigh {
+  0% { transform: scale(0); opacity: 0; }
+  15% { transform: translateY(-4px) scale(1); opacity: 0.5; }
+  60% { transform: translateY(-22px) scale(1.2); opacity: 0.3; }
+  100% { transform: translateY(-40px) scale(0.7); opacity: 0; }
+}
+.animate-floats { animation: floats 4200ms ease-in-out infinite; }
+.animate-breathes { animation: breathes 3800ms ease-in-out infinite; }
+.animate-sways { animation: sways 6000ms ease-in-out infinite; }
+.animate-wiggles { animation: wiggles 900ms ease-in-out; }
+.animate-snore { animation: snore 3200ms linear both; }
+.animate-sigh { animation: sigh 2800ms linear both; }
+[data-motion="less"] .animate-floats,
+[data-motion="less"] .animate-breathes,
+[data-motion="less"] .animate-sways,
+[data-motion="less"] .animate-wiggles { animation: none; }
+[data-motion="less"] .animate-snore,
+[data-motion="less"] .animate-sigh { display: none; }

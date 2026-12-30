@@ -1,38 +1,33 @@
-// Starts Veyvox for working on it: the server with its helper programs on port 3005, and
-// the web client with instant reload on 5173. `server` or `web` starts one of them alone.
+// Starts Veyvox for working on it: builds the page and the server with its helper programs,
+// and runs the server on port 3005. `server` leaves the page out. `web` builds only that: a
+// server that already runs delivers the new one.
 import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SERVER_PORT = '3005';
+const TARGET = process.env.CARGO_TARGET_DIR ?? path.join(ROOT, 'target');
 
 const wanted = process.argv[2] ?? 'both';
-const running = [];
 
-function start(command, args, options = {}) {
-  const child = spawn(command, args, { cwd: ROOT, stdio: 'inherit', ...options });
-  running.push(child);
-  child.on('exit', (code) => stop(code ?? 1));
-}
-
-function stop(code) {
-  process.exitCode ??= code;
-  for (const child of running) {
-    child.kill();
-  }
-}
-
-if (wanted !== 'web') {
-  // Builds veyvox-play beside the server too, which looks for it there.
-  const { status } = spawnSync('cargo', ['build'], { cwd: ROOT, stdio: 'inherit' });
+function cargo(...args) {
+  const { status } = spawnSync('cargo', args, { cwd: ROOT, stdio: 'inherit' });
   if (status !== 0) {
     process.exit(status ?? 1);
   }
-  start(path.join(ROOT, 'target/debug/veyvox'), [], { env: { ...process.env, PORT: SERVER_PORT } });
-}
-if (wanted !== 'server') {
-  start(process.execPath, ['node_modules/vite/bin/vite.js'], { cwd: path.join(ROOT, 'packages/web') });
 }
 
-process.on('SIGINT', () => stop(0));
-process.on('SIGTERM', () => stop(0));
+if (wanted !== 'server') {
+  cargo('run', '-p', 'veyvox-page', '--', 'target/page', '--fast');
+}
+if (wanted !== 'web') {
+  // The server looks for veyvox-play beside itself.
+  cargo('build', '-p', 'veyvox', '-p', 'veyvox-play');
+  const server = spawn(path.join(TARGET, 'debug/veyvox'), [], {
+    cwd: ROOT, stdio: 'inherit', env: { ...process.env, PORT: SERVER_PORT },
+  });
+  server.on('exit', (code) => { process.exitCode = code ?? 1; });
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => server.kill());
+  }
+}

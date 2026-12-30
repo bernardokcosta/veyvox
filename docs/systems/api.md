@@ -3,7 +3,7 @@
 Every route of the server, and what all of them have in common. What a route takes, answers and
 refuses is in the document named above its table. Events are in [websocket.md](websocket.md).
 
-Paths are below `/api`, except `/ws`. Every other path outside `/api` answers the web client.
+Paths are below `/api`, except `/ws`. Every other path outside `/api` answers the page for browsers.
 
 ## Conventions
 
@@ -16,7 +16,7 @@ Paths are below `/api`, except `/ws`. Every other path outside `/api` answers th
 - In a `PATCH`, a field that is left out stays, and `null` clears it where that makes sense.
 - `201` means that something was made. Repeating a request that finds it made already answers `200`.
   What has nothing to say answers `{"success": true}`.
-- The shapes are in `crates/protocol/src/`, and for TypeScript in `packages/shared/src/types.ts`.
+- The shapes are in `crates/protocol/src/`, which the server and all clients use.
 
 ### Signing in
 
@@ -329,7 +329,7 @@ sticker store. Everything below `/admin` is for admins (`forbidden`).
 | Path | Methods | What |
 |---|---|---|
 | `/health` | GET | **public.** `{status: "ok", timestamp}` once the server answers |
-| `/instance/info` | GET | **public.** Name, version, source code, what is open |
+| `/instance/info` | GET | **public.** Name, version, protocol, source code, what is open |
 | `/settings/instance` | GET PATCH | admins |
 | `/settings/streaming` | GET PATCH | limits for pictures; changing is for admins |
 | `/diagnostics` | POST | **public.** What went wrong in a client |
@@ -381,5 +381,5 @@ sticker store. Everything below `/admin` is for admins (`forbidden`).
 | `crates/server/src/http/{answer,caller,limits}.rs` | the conventions above |
 | `crates/protocol/` | bodies, refusals and events |
 
-`scripts/server-docs.test.mjs` compares the tables here with the routes in the code. How to add a
+`scripts/docs.test.mjs` compares the tables here with the routes in the code. How to add a
 route is in [server.md](server.md#adding-to-it).

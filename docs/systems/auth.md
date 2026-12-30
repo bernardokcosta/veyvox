@@ -138,4 +138,5 @@ a session token can go on until its first bot token is made ([bots.md](bots.md))
 | `crates/services/src/accounts/` | signing up and in, invites, passwords, profile, deletion |
 | `crates/server/src/http/{auth,users}.rs` | routes |
 | `crates/server/src/http/caller.rs` | reads `Authorization` for all other routes |
-| `packages/web/src/stores/authStore.ts` | the session in the web client |
+| `crates/client/src/session.rs` | the session in the clients |
+| `crates/desktop/src/keychain/`, `crates/android/src/secrets.rs`, `crates/web/src/browser/storage.rs` | where it is kept: the keychain of the system, encrypted on the phone, `localStorage` of the browser |

@@ -2,9 +2,11 @@
 //! forgot their password.
 
 use base64::{Engine as _, prelude::BASE64_URL_SAFE_NO_PAD};
-use serde::{Deserialize, Serialize};
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::{ErrorCode, ServerEvent, Status, User};
+use veyvox_protocol::{
+    ErrorCode, ServerEvent, User,
+    admin::{AccountPage, AccountQuery, AdminUser},
+};
 use veyvox_store::{
     StoreError, Write,
     rusqlite::{Connection, named_params},
@@ -27,74 +29,6 @@ const FILTER: &str = "(:deleted OR users.is_deleted = 0) \
         WHEN 'bot' THEN users.is_bot = 1 ELSE 1 END \
     AND users.created_at >= coalesce(unixepoch(:after) * 1000, users.created_at) \
     AND users.created_at < coalesce(unixepoch(:before, '+1 day') * 1000, users.created_at + 1)";
-
-/// Which accounts to list. What nobody can make sense of counts as not said.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct AccountQuery {
-    /// Part of a name.
-    pub q: Option<String>,
-    /// From 1.
-    pub page: Option<String>,
-    /// Accounts on a page.
-    pub page_size: Option<String>,
-    /// `true` to see what is left of deleted ones.
-    pub show_deleted: Option<String>,
-    /// `admin`, `non-admin` or `bot`.
-    pub role: Option<String>,
-    /// The first day.
-    pub joined_after: Option<String>,
-    /// The last day, all of it.
-    pub joined_before: Option<String>,
-    /// `oldest`, `az` or `za`. Otherwise the newest are first.
-    pub sort: Option<String>,
-}
-
-/// An account as admins see it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct AdminUser {
-    pub id: UserId,
-    pub username: String,
-    pub display_name: Option<String>,
-    pub avatar: Option<String>,
-    pub avatar_color: Option<String>,
-    pub status: Status,
-    pub is_admin: bool,
-    pub is_bot: bool,
-    pub is_deleted: bool,
-    pub created_at: i64,
-}
-
-/// `GET /admin/users`.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct AccountPage {
-    pub users: Vec<AdminUser>,
-    /// All that the filter leaves.
-    pub total: i64,
-    pub page: u32,
-    pub page_size: u32,
-}
-
-impl From<User> for AdminUser {
-    fn from(user: User) -> Self {
-        Self {
-            id: user.id,
-            username: user.username,
-            display_name: user.display_name,
-            avatar: user.avatar,
-            avatar_color: user.avatar_color,
-            status: user.status,
-            is_admin: user.is_admin,
-            is_bot: user.is_bot,
-            is_deleted: user.is_deleted,
-            created_at: user.created_at,
-        }
-    }
-}
 
 impl App {
     /// One page of the accounts there are.

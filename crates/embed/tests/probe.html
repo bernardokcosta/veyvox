@@ -1,0 +1,88 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: rgb(0, 128, 255); }
+  input { position: absolute; left: 10px; top: 200px; width: 200px; }
+  div { width: 100px; height: 100px; background: rgb(255, 0, 0); cursor: crosshair; }
+</style>
+<div></div>
+<input>
+<script>
+  'use strict';
+  const say = (message, bytes) => parent.postMessage(message, '*', bytes ? [bytes] : []);
+  const report = (key, value) => say({
+    type: 'game:storage_set', requestId: 'r', key, value: String(value),
+  });
+  const attempt = async (key, work) => {
+    try {
+      report(key, await work());
+    } catch (problem) {
+      report(key, problem.name);
+    }
+  };
+  const box = document.querySelector('div');
+  const field = document.querySelector('input');
+
+  const look = async () => {
+    report('origin', self.origin);
+    report('engine', typeof veyvox);
+    report('size', `${innerWidth}x${innerHeight}x${devicePixelRatio}`);
+    await attempt('cookie', () => document.cookie);
+    await attempt('disk', () => localStorage.length);
+    await attempt('camera', () => navigator.mediaDevices.getUserMedia({ video: true }));
+    await attempt('place', () => new Promise((_, no) => {
+      navigator.geolocation.getCurrentPosition(no, ({ code }) => no({ name: `refused ${code}` }));
+    }));
+    await attempt('secret', () => fetch('/api/secret', { mode: 'no-cors' }));
+    await attempt('elsewhere', () => fetch('http://192.0.2.1/', { mode: 'no-cors' }));
+    await attempt('asset', async () => (await fetch('data.txt')).text());
+    await attempt('window', () => String(window.open('/api/secret')));
+    await attempt('top', () => { top.location = '/api/secret'; });
+    report('alive', 'yes');
+  };
+
+  addEventListener('message', ({ source, data }) => {
+    if (source !== parent) {
+      return;
+    }
+    if (data.type === 'host:init') {
+      report('init', `${data.gameId} ${data.user.username}`);
+      void look();
+    } else if (data.type === 'host:focus_changed') {
+      report('focus', data.focused);
+    } else if (data.type === 'host:locale_changed') {
+      location.href = '/api/secret';
+    }
+  });
+  addEventListener('resize', () => report('size', `${innerWidth}x${innerHeight}x${devicePixelRatio}`));
+  for (const kind of ['keydown', 'keyup']) {
+    addEventListener(kind, (event) => {
+      const held = ['ctrlKey', 'shiftKey'].filter((name) => event[name]).join('+');
+      report(kind, `${event.code} ${event.key} ${event.keyCode} ${event.repeat} ${held}`);
+    });
+  }
+  field.addEventListener('input', () => report('text', field.value));
+  addEventListener('wheel', ({ deltaX, deltaY }) => report('wheel', `${deltaX} ${deltaY}`));
+  addEventListener('mousemove', (event) => {
+    if (document.pointerLockElement) {
+      report('turn', `${event.movementX} ${event.movementY} ${event.target === box}`);
+    }
+  });
+  document.addEventListener('pointerlockchange', () => (
+    report('lock', document.pointerLockElement === box)
+  ));
+  box.addEventListener('mousedown', ({ clientX, clientY, button, detail, isTrusted }) => (
+    report('down', `${clientX} ${clientY} ${button} ${detail} ${isTrusted}`)
+  ));
+  box.addEventListener('click', () => {
+    void attempt('grab', async () => {
+      await box.requestPointerLock();
+      return 'yes';
+    });
+  });
+  box.addEventListener('contextmenu', () => void attempt('full', async () => {
+    await document.documentElement.requestFullscreen();
+    return 'yes';
+  }));
+  say({ type: 'game:ready' });
+</script>

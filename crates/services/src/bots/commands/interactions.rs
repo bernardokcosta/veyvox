@@ -9,18 +9,20 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use veyvox_domain::ids::{ConversationId, RoleId, SpaceId, UserId};
-use veyvox_protocol::{ChannelKind, CreateMessage, ErrorCode, Message, Role, ServerEvent, User};
+use veyvox_protocol::{
+    ChannelKind, CreateMessage, ErrorCode, Message, Role, ServerEvent, User,
+    commands::{Command, CommandOption, EphemeralReply, Invoked, OptionKind, Place},
+};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, OptionalExtension, params},
 };
 
 use super::{
-    COLUMNS, Command,
+    COLUMNS,
     call::{follow, need, values},
     chat::{Chat, InChat},
     check::{Problem, length},
-    definition::{CommandOption, OptionKind},
     read,
 };
 use crate::{
@@ -53,16 +55,6 @@ pub struct Invocation {
     /// Where.
     #[serde(flatten)]
     pub chat: InChat,
-}
-
-/// A command that was handed to its bot.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Invoked {
-    /// What the bot answers to.
-    pub id: String,
-    /// Until when it can.
-    pub expires_at: i64,
 }
 
 /// What a bot gets.
@@ -109,25 +101,6 @@ struct ResolvedChannel {
     kind: ChannelKind,
 }
 
-/// Where a command was given.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(untagged, rename_all_fields = "camelCase")]
-pub enum Place {
-    /// In a channel.
-    Channel {
-        /// The channel.
-        channel_id: ConversationId,
-        /// Its space, unless the channel is gone.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        space_id: Option<SpaceId>,
-    },
-    /// In a direct conversation.
-    Dm {
-        /// The conversation.
-        dm_channel_id: ConversationId,
-    },
-}
-
 /// `POST /interactions/:id/respond`.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default)]
@@ -148,22 +121,6 @@ pub enum Answered {
     Message(Box<Message>),
     /// It is for one person.
     Ephemeral(Box<EphemeralReply>),
-}
-
-/// An answer for one person, which nobody can read again.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct EphemeralReply {
-    pub id: String,
-    pub interaction_id: String,
-    pub command: String,
-    /// The bot.
-    pub user: User,
-    pub content: String,
-    pub created_at: i64,
-    #[serde(flatten)]
-    pub place: Place,
 }
 
 /// What is stored of a command that was given.
@@ -262,7 +219,7 @@ impl App {
             options,
             resolved,
             user: user.view(&self.presence),
-            place: Place::of(chat),
+            place: place_of(chat),
         };
         let interaction = to_value(&interaction)?;
         self.announce(
@@ -459,24 +416,22 @@ impl App {
         };
 
         let event = ServerEvent::InteractionEphemeral {
-            reply: to_value(&reply)?,
+            reply: Box::new(reply.clone()),
         };
         self.hub.tell(interaction.user_id, &event);
         Ok(Answered::Ephemeral(Box::new(reply)))
     }
 }
 
-impl Place {
-    fn of(chat: &Chat) -> Self {
-        match chat {
-            Chat::Channel(space, id) => Self::Channel {
-                channel_id: *id,
-                space_id: Some(space.id),
-            },
-            Chat::Dm(dm) => Self::Dm {
-                dm_channel_id: dm.id,
-            },
-        }
+fn place_of(chat: &Chat) -> Place {
+    match chat {
+        Chat::Channel(space, id) => Place::Channel {
+            channel_id: *id,
+            space_id: Some(space.id),
+        },
+        Chat::Dm(dm) => Place::Dm {
+            dm_channel_id: dm.id,
+        },
     }
 }
 

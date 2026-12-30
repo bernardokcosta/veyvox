@@ -107,8 +107,8 @@ Client rules that are easy to break:
 
 - A webhook author is not a user: it must not enter user caches, profiles or member lists.
 - Messages group only while name and avatar are equal.
-- A message with cards and no text still needs a preview, built from the cards
-  (`packages/shared/src/webhookCards.ts`; the server does the same for bookmarks).
+- A message with cards and no text still needs a preview, built from the cards (`card_text` in
+  `crates/ui/src/talk/previews.rs`; the server does the same for bookmarks).
 
 The server's own logs record route patterns, never the sent path, so the token is not logged. A
 reverse proxy that writes access logs would record it.

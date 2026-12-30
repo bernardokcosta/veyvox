@@ -47,7 +47,6 @@ macro_rules! error_codes {
 
 /// The body of every answer that is not a success.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct ErrorBody {
     /// What happened, in English. For people who read logs and write bots.
@@ -58,21 +57,17 @@ pub struct ErrorBody {
     pub code: ErrorCode,
     /// Values that go with it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional, type = "ErrorDetails"))]
     pub details: Option<BTreeMap<String, Value>>,
     /// Seconds until it is worth trying again.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub retry_after: Option<u64>,
     /// What there was too much of.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub rate_limit_scope: Option<RateLimitScope>,
 }
 
 /// What a limit is about, so that a client knows what else has to wait.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 pub enum RateLimitScope {
     /// Everything from one address.

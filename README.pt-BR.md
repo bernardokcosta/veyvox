@@ -15,7 +15,7 @@ Chat · voz · vídeo · compartilhamento de tela · minijogos
 
 Veyvox é uma plataforma de comunicação auto-hospedada e mantida de forma
 independente, derivada do [Backspace](https://github.com/TheZwiss/backspace).
-Reúne espaços e canais, conversas privadas e voz/vídeo opcionais em um servidor
+Reúne espaços e canais, conversas privadas, voz e vídeo em um servidor
 selecionado, com contas nativas. Consulte [package.json](package.json) para ver a
 versão do código-fonte;
 baixe apenas as compilações presentes nas releases publicadas.
@@ -38,7 +38,7 @@ baixe apenas as compilações presentes nas releases publicadas.
 - **Voz, vídeo e compartilhamento de tela:** integrados, com [mediasoup](https://mediasoup.org/); controles de qualidade, volume por pessoa/transmissão, push-to-talk e supressão de ruído. A disponibilidade depende do servidor, sistema, navegador e hardware.
 - **Minijogos e soundboard:** jogue minijogos em plugins, como Juno, nos canais de voz dos espaços e use atalhos pessoais para sons.
 - **25 idiomas de interface:** seleção automática pelo sistema ou escolha manual, incluindo português brasileiro e árabe com escrita RTL.
-- **Web, computador e celular:** cliente web responsivo, aplicativo Electron para computador, aplicativo Android e PWA instalável no celular.
+- **Computador, celular e navegador:** aplicativos nativos em Rust para Windows, macOS, Linux e Android, e uma página para o navegador que pode ser instalada no celular.
 - **Ferramentas de administração:** controles de cadastro/moderação, snapshots SQLite, backup/restauração e identificação da versão do código-fonte.
 
 ## Aplicativo para computador
@@ -48,29 +48,29 @@ Use [Releases](https://github.com/bernardokcosta/veyvox/releases) para escolher 
 | Plataforma | Padrões dos instaladores (`<version>` é a versão publicada) | Observações |
 | --- | --- | --- |
 | Windows | `Veyvox-<version>-win-x64.exe` / `-win-arm64.exe` | Escolha sua arquitetura; em caso de dúvida, use x64. Os instaladores não têm assinatura Authenticode. |
-| Linux | `Veyvox-<version>-linux-x86_64.AppImage` / `-linux-arm64.AppImage`; `-linux-amd64.deb` / `-linux-arm64.deb` | AppImage ou pacote Debian; os arquivos não são assinados. |
-| macOS | `Veyvox-<version>-mac-arm64.dmg` / `-mac-x64.dmg` | Apple Silicon ou Intel. Assinatura ad-hoc, sem notarização; as atualizações exigem download manual. |
+| Linux | `Veyvox-<version>-linux-x86_64.AppImage` / `-linux-arm64.AppImage`; `-linux-amd64.deb` / `-linux-arm64.deb`; `-linux-x86_64.rpm` / `-linux-aarch64.rpm` | AppImage, pacote Debian ou RPM; exige glibc 2.35 ou mais nova (Ubuntu 22.04, Debian 12, Fedora 36). Os pacotes não são assinados. |
+| macOS | `Veyvox-<version>-mac-arm64.dmg` / `-mac-x64.dmg` | Apple Silicon ou Intel, macOS 12.3 ou mais novo. Assinatura ad-hoc, sem notarização; as atualizações exigem download manual. |
 
 O aplicativo pede o endereço da sua instância. Não é necessária uma conta central
-do Veyvox nem um servidor público padrão. Manifestos de atualização e arquivos
-`.blockmap` não são instaladores. As releases antigas mantêm seus nomes originais.
+do Veyvox nem um servidor público padrão. Os arquivos `latest*.yml` e
+`veyvox-update.json` servem para as atualizações e não são instaladores. As releases antigas mantêm seus nomes originais.
 
-Consulte o [funcionamento do desktop](docs/systems/desktop.md) e os [limites de assinatura e segurança](docs/systems/desktop-security.md).
+Consulte [como o aplicativo é feito e empacotado](docs/systems/clients.md#packages) e [o que protege suas atualizações](docs/systems/clients.md#new-versions-of-the-app).
 
 ## Celular
 
 **Android:** baixe o `Veyvox-<version>-android.apk` na mesma página de
 [Releases](https://github.com/bernardokcosta/veyvox/releases). O
-[aplicativo Android](docs/systems/mobile-native.md) abre sua instância no WebView
-do sistema, no Android 9 ou mais recente, com chat, chamadas de voz e vídeo e a
-câmera; o compartilhamento de tela exige Android 10. As chamadas exigem uma
-instância com HTTPS. Não há serviço de push: as notificações chegam enquanto o
-Android mantém o aplicativo em execução.
+[aplicativo Android](docs/systems/mobile-native.md) é nativo, para o Android 9 ou
+mais recente, com chat, chamadas de voz e vídeo, câmera, jogos e compartilhamento a
+partir de outros aplicativos; o compartilhamento de tela exige Android 10. Para
+receber notificações com o aplicativo fechado é preciso um aplicativo que as entregue
+por [UnifiedPush](https://unifiedpush.org/), como o ntfy.
 
 **iPhone e outros celulares:** abra sua instância no navegador e use
-**Adicionar à tela inicial / Instalar**, quando disponível. O PWA tem interface
-adaptada ao toque e uma fila de mensagens de saída para períodos sem conexão.
-Veja também a [interface web responsiva](docs/systems/mobile-ui.md).
+**Adicionar à tela inicial / Instalar**, quando disponível. No celular, a página tem o
+mesmo layout do aplicativo Android e guarda as mensagens que você escreve sem conexão até
+que ela volte. Veja também o [layout para celulares](docs/systems/mobile-ui.md).
 
 ## Instalação
 
@@ -94,7 +94,7 @@ Abra estas portas no firewall do seu provedor e encaminhe-as no roteador:
 
 | Porta | Para |
 | --- | --- |
-| `80/TCP`, `443/TCP` | o cliente web, com HTTPS pelo Caddy (modo completo) |
+| `80/TCP`, `443/TCP` | a página e a API, com HTTPS pelo Caddy (modo completo) |
 | `50000/UDP`, `50000/TCP` | voz, vídeo e compartilhamento de tela |
 | `7777/UDP` | jogos em tempo real |
 | `7778/UDP` | opcional: só para jogos que conectam os jogadores diretamente |
@@ -132,21 +132,21 @@ precisam passar antes pela 1.18.7.
 **Não** clone em outra pasta, não use `--remove-orphans` e não inicie outra stack com os
 mesmos dados.
 
-O aplicativo de desktop se atualiza sozinho, exceto no macOS, e traz por conta própria as
-configurações e a sessão das versões antigas.
+O aplicativo para Windows e o AppImage se atualizam sozinhos. O `.deb`, o `.rpm` e o aplicativo
+para macOS avisam que há uma versão nova, e você a instala. O aplicativo traz as configurações e
+a sessão das versões antigas.
 
-Consulte [compatibilidade do desktop](docs/systems/desktop.md) e [backup/restauração](docs/systems/deployment.md)
-para conhecer o comportamento completo e os limites por plataforma.
+Consulte [novas versões do aplicativo](docs/systems/clients.md#new-versions-of-the-app) e
+[backup/restauração](docs/systems/deployment.md#5-backups) para conhecer os detalhes.
 
 ## Desenvolvimento
 
-Use **Node.js 22.22.2+ (22.x), 24.15.0+ (24.x) ou 26+** e **pnpm 10**.
-O arquivo `.nvmrc`, Docker e o CI selecionam Node 24. O servidor precisa do [Rust](https://rustup.rs);
-`rust-toolchain.toml` escolhe a versão. O módulo de atalhos globais do desktop precisa das
-ferramentas C++ nativas da plataforma; se a recompilação não puder ser feita,
-a instalação avisa e continua para o trabalho no servidor/web.
+O servidor, a página e os aplicativos precisam do [Rust](https://rustup.rs); `rust-toolchain.toml`
+escolhe a versão. Os scripts precisam do **Node.js 22.22.2+ (22.x), 24.15.0+ (24.x) ou 26+** e do
+**pnpm 10**; o arquivo `.nvmrc` e o CI selecionam Node 24.
 
 ```bash
+rustup target add wasm32-unknown-unknown   # para a página
 pnpm install --frozen-lockfile
 cp .env.example .env
 # Defina JWT_SECRET com um valor seguro de pelo menos 32 caracteres.
@@ -154,26 +154,30 @@ cp .env.example .env
 pnpm dev
 ```
 
-No PowerShell, use `Copy-Item .env.example .env` em vez de `cp`. O desenvolvimento
-executa a API/WebSocket na porta `3005` e o Vite na `5173`. Também é possível usar
-`pnpm dev:server` e `pnpm dev:web` separadamente. Voz e vídeo precisam uma vez de um compilador
-C++ e do Python: `cargo build -p veyvox-media` (Linux e macOS; no Windows, use o WSL).
+No PowerShell, use `Copy-Item .env.example .env` em vez de `cp`. O `pnpm dev`
+compila a página e executa o servidor em `http://localhost:3005`, que a entrega. Depois de uma
+mudança na página, `pnpm dev:web` a compila de novo para o servidor em execução;
+`pnpm dev:server` a deixa de fora. Voz e vídeo precisam uma vez de um compilador C++ e do Python:
+`cargo build -p veyvox-media` (Linux e macOS; no Windows, use o WSL).
+
+O aplicativo para computador é `cargo run -p veyvox-desktop`. O que as chamadas e os jogos dele
+exigem a mais está em [clients.md](docs/systems/clients.md), e o aplicativo Android em
+[mobile-native.md](docs/systems/mobile-native.md).
 
 ```bash
-pnpm build                 # o cliente web
-pnpm typecheck
-pnpm lint
-pnpm -r test
-pnpm --filter @veyvox/desktop build:ts
+pnpm build                 # a página, em target/page
 cargo test --locked
-node scripts/check-i18n.mjs --strict --include-desktop
+cargo clippy --all-targets --all-features --locked -- -D warnings
+pnpm lint
+pnpm check:i18n            # os textos em todos os idiomas
+pnpm test:tooling
+pnpm test:browser          # a página em um navegador; precisa de cargo build -p veyvox e da página
 pnpm gen-icons
 ```
 
-O monorepo TypeScript estrito usa React 19/Vite/Tailwind/Zustand na web,
-Electron 45 no desktop e um servidor em Rust com SQLite e mediasoup; o aplicativo
-Android é um pequeno shell Java com WebView. Os pacotes usam
-`@veyvox/*`. Leia [AGENTS.md](AGENTS.md) e a
+Tudo é um único workspace Rust em `crates/`: o servidor, com SQLite e mediasoup, e os clientes,
+cujas telas são escritas uma só vez com [Dioxus](https://dioxuslabs.com) para computadores,
+celulares e o navegador, onde rodam como WebAssembly. Leia [AGENTS.md](AGENTS.md) e a
 [especificação do subsistema](docs/systems/) antes de mudar o comportamento.
 Os comandos de desenvolvimento local não implicam implantação em produção.
 
@@ -186,12 +190,13 @@ e registros de moderação têm os limites descritos em
 [diagnósticos](docs/systems/diagnostics.md). Consultas opcionais de atualização,
 embeds, recursos de atividade e integrações podem contatar os respectivos
 serviços; não presuma que todas as operações permanecem offline.
-Esta mudança de marca preserva o modo existente de proteção dos cookies do
-desktop; não introduz uma nova garantia de criptografia dos cookies em disco.
+O aplicativo para computador guarda sua sessão no chaveiro do sistema, o aplicativo
+Android a criptografa com uma chave que fica no celular, e o navegador a mantém no
+armazenamento da página.
 
 Relate vulnerabilidades de forma privada pelo fluxo de avisos de segurança do
-GitHub, e não em uma issue pública. Consulte [SECURITY.md](SECURITY.md) e
-[segurança do desktop](docs/systems/desktop-security.md) para os limites de
+GitHub, e não em uma issue pública. Consulte [SECURITY.md](SECURITY.md) e os
+[pacotes do aplicativo](docs/systems/clients.md#packages) para os limites de
 verificação e assinatura.
 
 ## Origem, créditos e licença
@@ -215,5 +220,6 @@ de rede modificado, ofereça seu código-fonte correspondente completo;
 As condições comerciais separadas do upstream não concedem uma licença comercial
 para este fork independente nem direitos sobre as marcas do projeto original.
 
-Agradecemos também aos contribuidores de Fastify, React, Drizzle, mediasoup,
-Electron, Tailwind, às fontes incluídas e a todo o ecossistema de código aberto.
+Agradecemos também aos contribuidores de Dioxus, Blitz, Skia, mediasoup, WebRTC, LiveKit,
+Chromium Embedded Framework, Tailwind, às fontes incluídas e a todo o ecossistema de código
+aberto.

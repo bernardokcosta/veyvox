@@ -1,25 +1,12 @@
 //! Links that let somebody sign up while registration is closed.
 
 use veyvox_domain::ids::{ItemId, UserId};
+use veyvox_protocol::admin::InviteStatus;
 use veyvox_store::rusqlite::{self, Connection, OptionalExtension, Row};
 
 use crate::{Result, clock};
 
 const TOKEN_LENGTH: usize = 22;
-
-/// Whether an invite can still be used.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum InviteStatus {
-    /// It can.
-    Active,
-    /// Its time is over.
-    Expired,
-    /// It was used as often as allowed.
-    Exhausted,
-    /// Somebody took it back.
-    Revoked,
-}
 
 /// An invite as it is stored.
 #[derive(Debug, Clone)]

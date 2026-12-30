@@ -6,14 +6,16 @@ use axum::{
     http::StatusCode,
     routing::{get, patch, post},
 };
-use serde::Deserialize;
 use serde_json::{Value, json};
 use veyvox_domain::ids::{CategoryId, ConversationId, SpaceId};
-use veyvox_protocol::{Category, Channel};
-use veyvox_services::channels::{
-    CreateCategory, CreateChannel, EditCategory, EditChannel, NewLayout, Override, OverrideScope,
-    SetOverride, Viewers,
+use veyvox_protocol::{
+    Category, Channel,
+    channels::{
+        CreateCategory, CreateChannel, EditCategory, EditChannel, NewLayout, Override, Seen,
+        SetOverride, Viewers,
+    },
 };
+use veyvox_services::channels::OverrideScope;
 
 use super::{Body, Caller, Done, Failed, Id};
 use crate::Server;
@@ -157,12 +159,6 @@ async fn set_override<T: super::answer::Named + Into<OverrideScope>>(
         .set_override(caller.id(), id.into(), request)
         .await?;
     Ok(changed(&version))
-}
-
-/// What the editor saw.
-#[derive(Deserialize)]
-struct Seen {
-    version: Option<String>,
 }
 
 async fn delete_override<T: super::answer::Named + Into<OverrideScope>>(

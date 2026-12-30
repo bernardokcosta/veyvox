@@ -163,7 +163,6 @@ mod tests {
     use image::{DynamicImage, ImageFormat, ImageReader, RgbImage, metadata::Orientation};
 
     use super::*;
-    use crate::images;
 
     /// A segment as it is in a file.
     fn segment(marker: u8, content: &[u8]) -> Vec<u8> {
@@ -231,13 +230,15 @@ mod tests {
 
         for orientation in 2..=8 {
             let clean = without_metadata(&photo, orientation).unwrap();
-            let look = images::look(Cursor::new(&clean)).unwrap();
+            let look = veyvox_images::look(Cursor::new(&clean)).unwrap();
 
             assert_eq!(look.orientation.to_exif(), orientation);
         }
         let upright = without_metadata(&photo, 1).unwrap();
         assert_eq!(
-            images::look(Cursor::new(&upright)).unwrap().orientation,
+            veyvox_images::look(Cursor::new(&upright))
+                .unwrap()
+                .orientation,
             Orientation::NoTransforms
         );
     }

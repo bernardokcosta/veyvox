@@ -7,14 +7,17 @@ use axum::{
     response::Response,
     routing::{delete, get, patch, post, put},
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use veyvox_domain::ids::{SpaceId, UserId};
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{
+    ErrorCode,
+    stickers::{Collect, FromFavorite, Name, NewStatus, Order, Rejection, WantedStatus},
+};
 use veyvox_services::{
     AssetId,
     stickers::{
         AlbumView, Library, NewAlbum, NewPack, PackChange, PackDraft, PackFilter, PackId, PackItem,
-        PackItemId, PackSearch, PackStatus, Sticker, StickerUpload, StorePack,
+        PackItemId, PackSearch, Sticker, StickerUpload, StorePack,
     },
 };
 
@@ -106,26 +109,6 @@ async fn read_sticker(
     Ok((user_id, pictures::read(body, most).await?))
 }
 
-#[derive(Deserialize)]
-struct Name {
-    name: String,
-}
-
-#[derive(Serialize)]
-struct NewStatus {
-    success: bool,
-    status: PackStatus,
-}
-
-impl From<PackStatus> for NewStatus {
-    fn from(status: PackStatus) -> Self {
-        Self {
-            success: true,
-            status,
-        }
-    }
-}
-
 /// `GET /api/stickers`.
 async fn list(State(server): State<Server>, caller: Caller) -> Result<Json<Vec<Sticker>>, Failed> {
     Ok(Json(server.app.stickers_of(caller.id()).await?))
@@ -135,12 +118,6 @@ async fn list(State(server): State<Server>, caller: Caller) -> Result<Json<Vec<S
 async fn upload(State(server): State<Server>, request: Request) -> Result<Json<Sticker>, Failed> {
     let (user_id, upload) = read_sticker(&server, request).await?;
     Ok(Json(server.app.upload_sticker(user_id, upload).await?))
-}
-
-#[derive(Deserialize)]
-struct Collect {
-    token: String,
-    name: String,
 }
 
 /// `POST /api/stickers/:id/collect`.
@@ -257,13 +234,6 @@ async fn delete_album(
 ) -> Result<Done, Failed> {
     server.app.delete_album(caller.id(), id).await?;
     Ok(Done)
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct FromFavorite {
-    favorite_id: String,
-    name: Option<String>,
 }
 
 /// `POST /api/private-sticker-packs/:id/items/from-favorite`.
@@ -438,12 +408,6 @@ async fn remove_pack_item(
     Ok(Done)
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Order {
-    item_ids: Vec<PackItemId>,
-}
-
 /// `PUT /api/sticker-packs/:id/items/order`.
 async fn order_items(
     State(server): State<Server>,
@@ -502,12 +466,6 @@ async fn approve(
     Ok(Json(server.app.approve_pack(caller.id(), id).await?.into()))
 }
 
-#[derive(Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Rejection {
-    review_notes: Option<String>,
-}
-
 /// `POST /api/admin/sticker-packs/:id/reject`. The body can be left out.
 async fn reject(
     State(server): State<Server>,
@@ -518,11 +476,6 @@ async fn reject(
     let notes = body.unwrap_or_default().0.review_notes;
     let status = server.app.reject_pack(caller.id(), id, notes).await?;
     Ok(Json(status.into()))
-}
-
-#[derive(Deserialize)]
-struct WantedStatus {
-    status: PackStatus,
 }
 
 /// `POST /api/admin/sticker-packs/:id/status`.

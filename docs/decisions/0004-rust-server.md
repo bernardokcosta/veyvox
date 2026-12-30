@@ -5,6 +5,9 @@
 | Status | Accepted |
 | Date | 2026-12-27 |
 
+[ADR 0006](0006-native-clients.md) replaces what is said here about the clients: they are in Rust as well, use the
+types of `crates/protocol` themselves, and an installed app can have another version than its server.
+
 ## Summary
 
 The server is written in Rust, with an architecture chosen again rather than translated, and replaces the

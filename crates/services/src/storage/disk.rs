@@ -6,11 +6,13 @@
 
 use std::{path::Path, sync::Arc};
 
-use serde::Serialize;
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{
+    ErrorCode,
+    admin::{Cleanup, DiskCleanup, DiskRun, DiskStage, DiskStatus},
+};
 use veyvox_store::rusqlite::{self, Connection, OptionalExtension};
 
-use super::{Cleanup, blocking};
+use super::{Tally as _, blocking};
 use crate::{App, Failure, Result, clock};
 
 /// How often to look at the disk, in minutes.
@@ -87,104 +89,43 @@ impl Goal {
     }
 }
 
-/// What the owner decided.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DiskCleanup {
-    /// Whether anything happens by itself.
-    pub enabled: bool,
-    /// How full the disk is when it starts, in percent.
-    pub threshold_percent: u32,
-    /// How full the disk is when it stops.
-    pub target_percent: u32,
-    /// How many days files of messages stay in any case.
-    pub min_age_days: u32,
-}
+/// What holds until the owner decides something else.
+const UNDECIDED: DiskCleanup = DiskCleanup {
+    enabled: false,
+    threshold_percent: 90,
+    target_percent: 80,
+    min_age_days: 30,
+};
 
-impl Default for DiskCleanup {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            threshold_percent: 90,
-            target_percent: 80,
-            min_age_days: 30,
-        }
-    }
-}
-
-impl DiskCleanup {
-    /// What the owner decided, brought to what makes sense together.
-    ///
-    /// # Errors
-    ///
-    /// Fails if it cannot be read.
-    pub fn load(connection: &Connection) -> rusqlite::Result<Self> {
-        let stored = connection
-            .prepare_cached(
-                "SELECT disk_cleanup_enabled, disk_cleanup_threshold_percent, \
-                 disk_cleanup_target_percent, disk_cleanup_min_age_days FROM instance_settings",
-            )?
-            .query_row([], |row| {
-                Ok(Self {
-                    enabled: row.get(0)?,
-                    threshold_percent: row.get(1)?,
-                    target_percent: row.get(2)?,
-                    min_age_days: row.get(3)?,
-                })
+/// What the owner decided, brought to what makes sense together.
+fn load_cleanup(connection: &Connection) -> rusqlite::Result<DiskCleanup> {
+    let stored = connection
+        .prepare_cached(
+            "SELECT disk_cleanup_enabled, disk_cleanup_threshold_percent, \
+             disk_cleanup_target_percent, disk_cleanup_min_age_days FROM instance_settings",
+        )?
+        .query_row([], |row| {
+            Ok(DiskCleanup {
+                enabled: row.get(0)?,
+                threshold_percent: row.get(1)?,
+                target_percent: row.get(2)?,
+                min_age_days: row.get(3)?,
             })
-            .optional()?;
-        Ok(stored.unwrap_or_default().sensible())
+        })
+        .optional()?;
+    Ok(sensible(stored.unwrap_or(UNDECIDED)))
+}
+
+fn sensible(cleanup: DiskCleanup) -> DiskCleanup {
+    let threshold_percent = cleanup.threshold_percent.clamp(50, 99);
+    DiskCleanup {
+        enabled: cleanup.enabled,
+        threshold_percent,
+        target_percent: cleanup
+            .target_percent
+            .clamp(10, threshold_percent - DISTANCE),
+        min_age_days: cleanup.min_age_days.max(1),
     }
-
-    fn sensible(self) -> Self {
-        let threshold_percent = self.threshold_percent.clamp(50, 99);
-        Self {
-            enabled: self.enabled,
-            threshold_percent,
-            target_percent: self.target_percent.clamp(10, threshold_percent - DISTANCE),
-            min_age_days: self.min_age_days.max(1),
-        }
-    }
-}
-
-/// How far a run had to go.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum DiskStage {
-    /// What nobody can see was enough.
-    Safe,
-    /// Files of messages went too.
-    Media,
-}
-
-/// What was done about a disk that was nearly full.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct DiskRun {
-    pub at: i64,
-    pub used_percent_before: f64,
-    pub used_percent_after: f64,
-    pub stage: DiskStage,
-    pub deleted_files: u64,
-    pub freed_bytes: u64,
-    pub errors: Vec<String>,
-}
-
-/// How full the disk is, and what is done about it.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct DiskStatus {
-    #[serde(flatten)]
-    pub settings: DiskCleanup,
-    /// `None` like the others if the disk does not say.
-    pub used_percent: Option<f64>,
-    pub total_bytes: Option<u64>,
-    pub used_bytes: Option<u64>,
-    pub check_interval_minutes: u32,
-    /// The last time something had to be done since the program started.
-    pub last_run: Option<DiskRun>,
 }
 
 impl App {
@@ -289,7 +230,7 @@ impl App {
 
     async fn disk_cleanup(&self) -> Result<DiskCleanup> {
         self.store
-            .read(|connection| Ok::<_, Failure>(DiskCleanup::load(connection)?))
+            .read(|connection| Ok::<_, Failure>(load_cleanup(connection)?))
             .await
     }
 
@@ -314,13 +255,12 @@ mod tests {
         #[case] sent: (u32, u32, u32),
         #[case] expected: (u32, u32, u32),
     ) {
-        let settings = DiskCleanup {
+        let settings = sensible(DiskCleanup {
             enabled: true,
             threshold_percent: sent.0,
             target_percent: sent.1,
             min_age_days: sent.2,
-        }
-        .sensible();
+        });
 
         let is = (
             settings.threshold_percent,

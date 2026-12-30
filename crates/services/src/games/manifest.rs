@@ -10,6 +10,7 @@ use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use url::Url;
+use veyvox_protocol::games::{Capabilities, OptionalPermission, Permission};
 
 /// The largest package of a game, in bytes, packed and unpacked.
 pub(super) const MAX_BUNDLE: u64 = 104_857_600;
@@ -21,56 +22,14 @@ const MODULE_API_VERSION: u64 = 2;
 const MAX_NUMBER: u64 = (1 << 53) - 1;
 const MAX_PATH: usize = 256;
 
-/// What a game may do. Its manifest asks for it, and it does not get installed
-/// without.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub enum Permission {
-    /// Ask who is in the call.
-    #[serde(rename = "voice.presence")]
-    VoicePresence,
-    /// Read names and pictures.
-    #[serde(rename = "profiles.read")]
-    ProfilesRead,
-    /// Read the ranking.
-    #[serde(rename = "ranking.read")]
-    RankingRead,
-    /// Write results of rounds.
-    #[serde(rename = "ranking.write")]
-    RankingWrite,
-    /// Let the clients of players send each other messages in real time.
-    #[serde(rename = "realtime.data")]
-    RealtimeData,
-}
-
-/// What a game can do without. It is off until an admin allows it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub enum OptionalPermission {
-    /// Connect players directly, which lets them see each other's IP address.
-    #[serde(rename = "realtime.direct")]
-    RealtimeDirect,
-}
-
-impl Permission {
-    /// What a game stands for that does not say what it needs: everything there was
-    /// when games could not say so. Nothing is ever added here.
-    pub(super) const LEGACY: [Self; 4] = [
-        Self::VoicePresence,
-        Self::ProfilesRead,
-        Self::RankingRead,
-        Self::RankingWrite,
-    ];
-}
-
-/// What a game offers besides playing.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-pub struct Capabilities {
-    /// It has a ranking.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ranking: Option<bool>,
-    /// It has players that are no people.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub bots: Option<bool>,
-}
+/// What a game stands for that does not say what it needs: everything there was
+/// when games could not say so. Nothing is ever added here.
+pub(super) const LEGACY: [Permission; 4] = [
+    Permission::VoicePresence,
+    Permission::ProfilesRead,
+    Permission::RankingRead,
+    Permission::RankingWrite,
+];
 
 /// A manifest that was checked.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -215,9 +174,7 @@ impl Manifest {
 
     /// What it needs.
     pub(super) fn permissions(&self) -> BTreeSet<Permission> {
-        self.permissions
-            .clone()
-            .unwrap_or_else(|| Permission::LEGACY.into())
+        self.permissions.clone().unwrap_or_else(|| LEGACY.into())
     }
 
     /// The key it is signed with, in base64, or `None` if it is not signed.
@@ -663,7 +620,7 @@ mod tests {
     #[test]
     fn a_game_that_does_not_say_what_it_needs_stands_for_what_there_was_then() {
         let silent = parse(&valid()).unwrap();
-        assert_eq!(silent.permissions(), Permission::LEGACY.into());
+        assert_eq!(silent.permissions(), LEGACY.into());
 
         let modest = parse(&with("permissions", json!([]))).unwrap();
         assert!(modest.permissions().is_empty());

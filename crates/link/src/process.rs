@@ -135,6 +135,26 @@ pub async fn keep_running<Order, Event, Labelled>(
     }
 }
 
+/// Runs a program once, until it ends, and gives what it says to `hear`. Whether it did what it
+/// was started for. Dropping this stops it.
+///
+/// # Errors
+///
+/// If it cannot be started, or says something that makes no sense.
+pub async fn run_once<Event: DeserializeOwned>(
+    program: &Program,
+    mut hear: impl FnMut(Event),
+) -> std::io::Result<bool> {
+    let mut child = start(program)?;
+    if let Some(output) = child.stdout.take() {
+        let mut events = BufReader::new(output);
+        while let Some(event) = crate::read(&mut events).await? {
+            hear(event);
+        }
+    }
+    Ok(child.wait().await?.success())
+}
+
 struct Teller<Labelled, Label> {
     news: mpsc::Sender<Labelled>,
     label: Label,
@@ -281,6 +301,17 @@ mod tests {
 
         assert!(matches!(started, Some((_, News::Started(_)))));
         assert!(matches!(said, Some((_, News::Said(said))) if said == "ano"));
+    }
+
+    #[tokio::test]
+    async fn a_program_that_runs_once_says_whether_it_did_it() {
+        for (code, is_done) in [(0, true), (1, false)] {
+            let mut heard = Vec::new();
+            let script = format!(r"printf '\001\000\000\0007\001\000\000\0008'; exit {code}");
+            let done = run_once(&shell(&script), |said: u8| heard.push(said)).await;
+            assert_eq!(done.unwrap(), is_done);
+            assert_eq!(heard, [7, 8]);
+        }
     }
 
     #[tokio::test(start_paused = true)]

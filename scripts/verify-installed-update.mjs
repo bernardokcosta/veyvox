@@ -1,15 +1,14 @@
-/** Destructive OS acceptance is opt-in and restricted to disposable hosted VMs.
- * Never import this module to perform an install; only the guarded CLI does so.
+/** Installs a release of the app of Electron, lets a candidate of this app take its place as an
+ * updater would, starts it, and removes it again. It changes the computer that it runs on, so it
+ * refuses to run anywhere but on a machine of GitHub that is thrown away.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import http from 'node:http';
 import { createHash } from 'node:crypto';
-import { spawn, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { createRequire } from 'node:module';
 
 export function requireDisposableRunner(env, platform = process.platform) {
   const names = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' };
@@ -20,33 +19,58 @@ export function requireDisposableRunner(env, platform = process.platform) {
   }
 }
 
-/** What the installed app is called up to 1.18 and what the update makes of it. */
+/** What the installed app is called up to 1.18, and since then. */
 export const OLD_NAMES = Object.freeze({
   id: 'io.github.bernardokcosta.backspacefork', app: 'Backspace Fork', linuxExecutable: 'Backspace Fork',
-  debianPackage: 'backspace-fork', autostartFile: 'backspace-fork.desktop', updaterCache: '@backspacedesktop-updater',
+  debianPackage: 'backspace-fork', autostartFile: 'backspace-fork.desktop',
 });
 export const NEW_NAMES = Object.freeze({
   id: 'io.github.bernardokcosta.veyvox', app: 'Veyvox', linuxExecutable: 'veyvox',
-  debianPackage: 'veyvox', autostartFile: 'veyvox.desktop', updaterCache: 'veyvox-updater',
+  debianPackage: 'veyvox', autostartFile: 'veyvox.desktop',
 });
 const LINK_SCHEMES = ['veyvox', 'backspace'];
+const REPOSITORY = 'bernardokcosta/veyvox';
+const START_LIMIT = 90_000;
 
-// Fixed available prior Veyvox release; no latest lookup or fallback. These
-// eight digests were verified against the public installer bytes on 2026-11-10.
-// Its installed names are the ones every version up to 1.18 has.
-export const BASELINE_RELEASE = Object.freeze({ repository: 'bernardokcosta/veyvox', tag: 'v1.17.0', version: '1.17.0', prefix: 'Veyvox' });
+/**
+ * The last stable release of the app of Electron, and its last one of all, which has the names of
+ * today. The digests are those of the published files; there is no "latest" here.
+ */
 export const BASELINES = Object.freeze({
-  'win32-x64': ['win-x64.exe', 'af0a9e97d0c5b073f074c8ed0639517650dbdadaab1ca19c0a5005e4be815ff7'],
-  'win32-arm64': ['win-arm64.exe', '47618274b4a724dcf901b9ad4c41450d28ea529f876b9a8d3b44007138707ed0'],
-  'darwin-x64': ['mac-x64.dmg', 'b54563d74b9662ec1dc18028c904524173b67be7c84f536d615d77207802b882'],
-  'darwin-arm64': ['mac-arm64.dmg', '893fd487634b80a8107d714ff07da2c15e3546d4ece2880fd0e14fd577e8e39b'],
-  'linux-x64': ['linux-amd64.deb', '7572b3ef8c5bcb093202dfb5cab801bc2a6d43a6ffbd6257bae382e33c5c4df4'],
-  'linux-arm64': ['linux-arm64.deb', '981e5a8da0e4332542e68cef18e312bcdd3a6d006db3d957d3472bb2bf99f803'],
+  '1.18.7': {
+    names: OLD_NAMES,
+    files: {
+      'win-x64.exe': '7f843d3ed72e8d1a97da98c1417c3fb4dab1f07634e00e3674216cf7a8411613',
+      'win-arm64.exe': '578df2ab031c979277ad577088a51108e07fb672f84564aef303beea2d4d3f0f',
+      'mac-x64.dmg': '2aac183b97056e7a9cccc9a3c00a977f8be19fc241fba484aefd11a15bd6336d',
+      'mac-arm64.dmg': '5a8837790bb8128b5aa0eb2d22a1ed25bc150277e92b3c4d945e12463d671f22',
+      'linux-amd64.deb': '006c5146e7478216147a4ee774a06155cddf030084c21ba8c3dd784985f9f5cf',
+      'linux-arm64.deb': 'ba593252f0b92b2bb7a290fee74c9eef5f7df97fbbacae2f1d0174db37cdaee0',
+    },
+  },
+  '1.19.0-beta-2': {
+    names: NEW_NAMES,
+    files: {
+      'win-x64.exe': '659075dafda4f5e08d629b8e01d16059067a11369a8734e5098d0a5f22944c8f',
+      'win-arm64.exe': 'ba8cc2cd68c2f32c02af768d493170245c656f50dc96139bb88fc835315ed476',
+      'mac-x64.dmg': 'dfafb61d1f7f836de4ed2c487ddd8cb1f30bfe3f1918d111cb915a09d65dd47d',
+      'mac-arm64.dmg': 'b29df33ebe2a88f6ab62f31e2125833374f97417ec4cb54bedf2a56f6c66a45c',
+      'linux-amd64.deb': '1744d7cc67d62592429c1cac8034ae1b62ba953b84c3c959e32e58c39e8c8918',
+      'linux-arm64.deb': '939e424c507bba7e98143be27a517e374af1451af580fdd66954fa427b5b9562',
+    },
+  },
 });
-export const APPIMAGES = {
-  x64: ['linux-x86_64.AppImage', '43d6cf9b9ee8ab3d80faa2521a993af2d354e77d6eb371d6a5cc69e8f2e372d1'],
-  arm64: ['linux-arm64.AppImage', 'ce1879b4a4d252e021707737461c49f876867be392d638e89d2c47434a817340'],
-};
+
+/** The package that is tried on a computer, by the end of its name. */
+export function packageFor(platform, arch) {
+  const suffix = {
+    'win32-x64': 'win-x64.exe', 'win32-arm64': 'win-arm64.exe',
+    'darwin-x64': 'mac-x64.dmg', 'darwin-arm64': 'mac-arm64.dmg',
+    'linux-x64': 'linux-amd64.deb', 'linux-arm64': 'linux-arm64.deb',
+  }[`${platform}-${arch}`];
+  if (!suffix) throw new Error('No package for this computer');
+  return suffix;
+}
 
 /**
  * The version the package manager reports. A Debian version cannot have a hyphen
@@ -62,35 +86,21 @@ export function updatedWindowsLocation(location) {
   return base === OLD_NAMES.app ? path.win32.join(dir, NEW_NAMES.app) : location;
 }
 
-export function assertInstalledReport(report, phase, version, startup) {
-  const checks = {
-    ok: report?.ok === true, phase: report?.phase === phase, version: report?.version === version,
-    token: report?.token === 'synthetic-session', language: report?.language === 'auto',
-    pending: report?.pending === 'synthetic-pending', cookie: report?.cookie === 'synthetic-session',
-    bridge: report?.bridge === true, oldBridge: report?.oldBridge === true,
-    // Electron explicitly documents visible as the initial renderer state of a
-    // show:false BrowserWindow. This is metadata, NOT an OS visibility assertion.
-    documentVisibility: ['visible', 'hidden'].includes(report?.documentVisibility),
-    startup: startup === undefined || (report?.startup?.openAtLogin === startup && report.startup.startMinimized === true),
-  };
-  const failed = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
-  // Fixed field names only: never log a token, cookie, body or arbitrary text.
-  if (failed.length) throw new Error(`Installed ${phase} failed checks: ${failed.join(', ')}`);
-}
-
 // OS tools receive literal argv only. Do not route shell interpreters through
 // this helper: doing so conflates their command strings with installer paths.
-const run = (file, args, cwd) => execFileSync(file, args, { cwd, shell: false, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const run = (file, args, options = {}) => execFileSync(file, args, { shell: false, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'], ...options }).trim();
 const powershell = script => execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `$ErrorActionPreference='Stop'; ${script}`],
   { shell: false, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const quotePS = value => `'${value.replaceAll("'", "''")}'`;
 async function exists(file) { try { await fs.lstat(file); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; } }
 
-async function windowsIdentity(names) {
+/** What Windows knows of the app: one entry at most, or something was installed twice. */
+function windowsEntry() {
   return JSON.parse(powershell(`
-    $entries = @(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' |
+    $entries = @(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue |
       Where-Object { $_.DisplayName -match '^(Backspace Fork|Veyvox)( |$)' });
-    if ($entries.Count -ne 1) { throw 'Expected one uninstall entry' };
+    if ($entries.Count -gt 1) { throw 'The app is installed twice' };
+    if ($entries.Count -eq 0) { 'null'; exit };
     $entry = $entries[0];
     $location = (Get-ItemProperty ("HKCU:\\Software\\" + $entry.PSChildName)).InstallLocation;
     if (-not $location) { throw 'Missing installer InstallLocation' };
@@ -98,72 +108,79 @@ async function windowsIdentity(names) {
     $roots = @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('StartMenu'));
     $explorer = New-Object -ComObject Shell.Application;
     $shortcuts = @($roots | ForEach-Object { Get-ChildItem $_ -Filter '*.lnk' -Recurse } |
-      ForEach-Object { $link = $shell.CreateShortcut($_.FullName); if ($link.TargetPath -eq (Join-Path $location '${names.app}.exe')) {
+      ForEach-Object { $link = $shell.CreateShortcut($_.FullName); if ($link.TargetPath.StartsWith($location + '\\')) {
         $item = $explorer.Namespace($_.DirectoryName).ParseName($_.Name);
-        [pscustomobject]@{ name=$_.Name; aumid=$item.ExtendedProperty('System.AppUserModel.ID') }
+        [pscustomobject]@{ name=$_.Name; target=$link.TargetPath; aumid=$item.ExtendedProperty('System.AppUserModel.ID') }
       } });
-    [pscustomobject]@{ id=$entry.PSChildName; location=$location; version=$entry.DisplayVersion; shortcuts=$shortcuts } | ConvertTo-Json -Compress
+    [pscustomobject]@{ id=$entry.PSChildName; location=$location; version=$entry.DisplayVersion; uninstall=$entry.QuietUninstallString; shortcuts=$shortcuts } | ConvertTo-Json -Compress -Depth 4
   `));
 }
 
-async function install(file, evidence, before) {
-  const names = before ? NEW_NAMES : OLD_NAMES;
-  if (process.platform === 'win32') {
-    // The unchanged GUID selects the existing installation. Never force a /D
-    // location. An update runs with what the updater passes while the app quits.
-    const mode = before ? "'--updated','/S'" : "'/S','/currentuser'";
-    powershell(`$p=Start-Process -FilePath ${quotePS(file)} -ArgumentList ${mode} -Wait -PassThru; if ($p.ExitCode -ne 0) { throw 'NSIS failed' }`);
-    const identity = await windowsIdentity(names);
-    if (before) {
-      if (identity.id !== before.id || identity.location !== updatedWindowsLocation(before.location)) throw new Error('NSIS created a different installation');
-      if (await exists(path.join(before.location, `${OLD_NAMES.app}.exe`))) throw new Error('The old program survived the update');
-      if (identity.shortcuts.length !== before.shortcuts.length) throw new Error('Missing or duplicated shortcut');
+/** The programs of an installation and how it is known. */
+const windows = {
+  install(file) {
+    windows.setup(file, ["'/S'", "'/currentuser'"]);
+    const entry = windowsEntry();
+    return { ...entry, program: path.join(entry.location, `${OLD_NAMES.app}.exe`) };
+  },
+  /** The unchanged GUID selects the installation. This is what the updater passes while the app quits. */
+  async replace(file, before) {
+    windows.setup(file, ["'--updated'", "'/S'"]);
+    const entry = windowsEntry();
+    if (entry?.id !== before.id || entry.location !== updatedWindowsLocation(before.location)) throw new Error('The installer made a different installation');
+    const program = path.join(entry.location, `${NEW_NAMES.app}.exe`);
+    if (entry.shortcuts.length !== before.shortcuts.length || !entry.shortcuts.length) throw new Error('Missing or duplicated shortcut');
+    for (const link of entry.shortcuts) {
+      if (link.name !== `${NEW_NAMES.app}.lnk` || link.aumid !== NEW_NAMES.id || link.target !== program) throw new Error('Unexpected shortcut name, id or program');
     }
-    if (!identity.shortcuts.length || identity.shortcuts.some(link => link.name !== `${NEW_NAMES.app}.lnk` || link.aumid !== names.id)) throw new Error('Unexpected shortcut name or AUMID');
-    return { identity, executable: path.join(identity.location, `${names.app}.exe`), resources: path.join(identity.location, 'resources') };
-  }
-  if (process.platform === 'darwin') {
+    for (const left of [before.program, path.join(entry.location, 'resources'), path.join(entry.location, 'ffmpeg.dll')]) {
+      if (left !== program && await exists(left)) throw new Error('Something of the old app survived the update');
+    }
+    return { ...entry, program, engine: path.join(entry.location, 'veyvox-call.exe') };
+  },
+  setup(file, args) {
+    powershell(`$p=Start-Process -FilePath ${quotePS(file)} -ArgumentList ${args.join(',')} -Wait -PassThru; if ($p.ExitCode -ne 0) { throw 'The installer failed' }`);
+  },
+  async remove(app) {
+    const uninstaller = path.join(app.location, `Uninstall ${NEW_NAMES.app}.exe`);
+    if (app.uninstall !== `"${uninstaller}" /currentuser /S`) throw new Error('Unexpected command to uninstall');
+    // It runs as a copy of itself, which -Wait follows.
+    powershell(`Start-Process -FilePath ${quotePS(uninstaller)} -ArgumentList '/currentuser','/S' -Wait`);
+    for (let attempt = 0; attempt < 60 && await exists(app.location); attempt++) await new Promise(resolve => setTimeout(resolve, 500));
+    if (windowsEntry() !== null || await exists(app.location)) throw new Error('The uninstaller left something');
+  },
+  appData: () => process.env.APPDATA,
+  settings: appData => path.join(appData, NEW_NAMES.app, 'config', 'settings.json'),
+};
+
+const mac = {
+  async put(file, names, evidence) {
     const mount = await fs.mkdtemp(path.join(evidence, 'mount-'));
     run('hdiutil', ['attach', '-readonly', '-nobrowse', '-mountpoint', mount, file]);
-    const destination = path.join(os.homedir(), 'Applications', `${names.app}.app`);
+    const location = path.join(os.homedir(), 'Applications', `${names.app}.app`);
     try {
       const source = path.join(mount, `${names.app}.app`);
       const plist = JSON.parse(run('plutil', ['-convert', 'json', '-o', '-', path.join(source, 'Contents/Info.plist')]));
-      if (plist.CFBundleIdentifier !== names.id || plist.CFBundleName !== names.app
-        || plist.CFBundleDisplayName !== NEW_NAMES.app) throw new Error('Unexpected macOS bundle names');
+      if (plist.CFBundleIdentifier !== names.id) throw new Error('Unexpected macOS bundle id');
       const schemes = plist.CFBundleURLTypes?.flatMap(type => type.CFBundleURLSchemes ?? []) ?? [];
       for (const scheme of LINK_SCHEMES) if (!schemes.includes(scheme)) throw new Error('Missing macOS protocol registration');
-      await fs.mkdir(path.dirname(destination), { recursive: true });
-      if (await exists(destination)) throw new Error('Refusing existing macOS app');
-      // The user deletes the old bundle; while it is there, the app says so in a dialog.
-      if (before) await fs.rename(before.location, path.join(evidence, 'baseline-bundle.app'));
-      run('ditto', [source, destination]);
-      run('codesign', ['--verify', '--deep', '--strict', destination]);
-      const { default: macSigning } = await import('../packages/desktop/scripts/macSign.js');
-      macSigning.verifyMacHelperLayout(destination);
-      return { identity: { id: plist.CFBundleIdentifier, location: destination, version: plist.CFBundleShortVersionString },
-        executable: path.join(destination, 'Contents/MacOS', names.app), resources: path.join(destination, 'Contents/Resources') };
+      await fs.mkdir(path.dirname(location), { recursive: true });
+      run('ditto', [source, location]);
+      run('codesign', ['--verify', '--deep', '--strict', location]);
+      const programs = path.join(location, 'Contents/MacOS');
+      return { location, version: plist.CFBundleShortVersionString, program: path.join(programs, names.app), engine: path.join(programs, 'veyvox-call') };
     } finally { run('hdiutil', ['detach', mount]); }
-  }
-  const identity = run('dpkg-deb', ['-f', file, 'Package']);
-  if (identity !== names.debianPackage) throw new Error('Unexpected Debian package name');
-  // The updater of the baseline runs dpkg itself, so the replacement has to work without apt.
-  run('sudo', before ? ['dpkg', '-i', file] : ['apt-get', 'install', '-y', file]);
-  const files = run('dpkg-query', ['-L', identity]).split('\n');
-  const executable = `/opt/${NEW_NAMES.app}/${names.linuxExecutable}`;
-  const desktops = files.filter(name => /^\/usr\/share\/applications\/[^/]+\.desktop$/.test(name));
-  if (!files.includes(executable) || desktops.length !== 1) throw new Error('Unexpected Debian program or desktop file');
-  const desktop = await fs.readFile(desktops[0], 'utf8');
-  for (const scheme of LINK_SCHEMES) if (!desktop.includes(`x-scheme-handler/${scheme}`)) throw new Error('Missing Linux protocol registration');
-  if (before) {
-    if (debianStatus(OLD_NAMES.debianPackage) === 'installed') throw new Error('The old Debian package survived the update');
-    if (path.basename(desktops[0]) !== `${NEW_NAMES.id}.desktop`) throw new Error('The desktop file does not have the id of the window');
-    // The old updater starts this path again, and an old autostart entry names it.
-    if (await fs.realpath(before.location) !== executable) throw new Error('The old program path does not start the new program');
-  }
-  return { identity: { id: identity, location: executable, desktop: desktops[0], version: run('dpkg-query', ['-W', '-f=${Version}', identity]) },
-    executable, resources: path.join(path.dirname(executable), 'resources') };
-}
+  },
+  install: (file, evidence, names) => mac.put(file, names, evidence),
+  /** There is no updater: somebody removes the old app and drags the new one to its place. */
+  async replace(file, before, evidence) {
+    await fs.rm(before.location, { recursive: true });
+    return mac.put(file, NEW_NAMES, evidence);
+  },
+  remove: app => fs.rm(app.location, { recursive: true }),
+  appData: () => path.join(os.homedir(), 'Library/Application Support'),
+  settings: appData => path.join(appData, NEW_NAMES.id, 'settings.json'),
+};
 
 /** What dpkg knows about a package, or an empty string for an unknown one. */
 function debianStatus(name) {
@@ -177,278 +194,112 @@ function debianStatus(name) {
   }
 }
 
-const RUN_KEY = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
-const STARTUP_APPROVED_KEY = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run';
-
-/**
- * Links and the login entry start this program. The entry has its old name until
- * the updated app has run once, because the installer only changes its target.
- */
-function verifyWindowsRegistrations(installed, entryName, startup) {
-  if (process.platform !== 'win32') return;
-  for (const scheme of LINK_SCHEMES) {
-    const command = powershell(`(Get-Item ${quotePS(`HKCU:\\Software\\Classes\\${scheme}\\shell\\open\\command`)}).GetValue('')`);
-    if (!command.includes(installed.executable)) throw new Error('Protocol points at a different executable');
-  }
-  const entries = JSON.parse(powershell(`$run=Get-ItemProperty '${RUN_KEY}'; ConvertTo-Json -Compress @{ old=$run.'${OLD_NAMES.app}'; current=$run.'${NEW_NAMES.app}' }`));
-  const command = entryName === NEW_NAMES.app ? entries.current : entries.old;
-  if (!command?.includes(installed.executable) || !command.includes('--hidden')) throw new Error('Startup executable/hidden argument was not preserved');
-  if (entries.old && entries.current) throw new Error('The app would start twice at login');
-  if (!startup) {
-    const disabled = powershell(`(Get-ItemProperty '${STARTUP_APPROVED_KEY}').'${entryName}'[0]`);
-    if (disabled !== '3') throw new Error('OS-disabled startup was re-enabled');
-  }
-}
-
-/** The switch in Task Manager. */
-function disableWindowsStartup(entryName) {
-  powershell(`$key='${STARTUP_APPROVED_KEY}'; New-Item $key -Force | Out-Null; New-ItemProperty $key -Name '${entryName}' -PropertyType Binary -Value ([byte[]](3,0,0,0,0,0,0,0,0,0,0,0)) -Force | Out-Null`);
-}
-
-function appDataPath() {
-  if (process.platform === 'win32') return process.env.APPDATA;
-  if (process.platform === 'darwin') return path.join(os.homedir(), 'Library/Application Support');
-  return process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
-}
-
-export function assertCookieProtectionUnchanged(baseline, candidate) {
-  if (!['plaintext', 'encrypted'].includes(baseline) || baseline !== candidate) throw new Error('Cookie protection differs from the measured baseline');
-}
-
-export function assertCookieStorageRow(row, protection, platform = process.platform) {
-  if (!row || typeof row.value !== 'string' || !ArrayBuffer.isView(row.encrypted_value)) throw new Error('Persistent fixture cookie is missing');
-  const encrypted = Buffer.from(row.encrypted_value);
-  if (protection === 'plaintext') {
-    if (row.value !== 'synthetic-session' || encrypted.length !== 0) throw new Error('Cookie storage differs from the plaintext baseline');
-    return;
-  }
-  if (protection !== 'encrypted' || row.value !== '' || !encrypted.length) throw new Error('Cookie encryption was not established');
-  if (platform === 'linux' && encrypted.subarray(0, 3).toString() !== 'v11') throw new Error('Linux cookie is not protected by the OS keyring');
-}
-
-async function readCookieProtection(binary) {
-  // Reuse the existing pinned reader; never flip a fuse or infer protection from
-  // the display name. Installed jobs install existing dependencies without scripts.
-  const require = createRequire(new URL('../packages/desktop/package.json', import.meta.url));
-  const { getCurrentFuseWire, FuseV1Options, FuseState } = require('@electron/fuses');
-  const wire = await getCurrentFuseWire(binary);
-  const state = wire[FuseV1Options.EnableCookieEncryption];
-  if (state === FuseState.ENABLE) return 'encrypted';
-  if (state === FuseState.DISABLE) return 'plaintext';
-  throw new Error('Unsupported cookie-protection fuse state');
-}
-
-async function verifyCookieStorage(profile, protection) {
-  const { DatabaseSync } = await import('node:sqlite');
-  const file = (await exists(path.join(profile, 'Network/Cookies'))) ? path.join(profile, 'Network/Cookies') : path.join(profile, 'Cookies');
-  const db = new DatabaseSync(file, { readOnly: true });
-  try {
-    const row = db.prepare("SELECT value, encrypted_value FROM cookies WHERE name='session' AND host_key='127.0.0.1'").get();
-    assertCookieStorageRow(row, protection);
-  } finally { db.close(); }
-}
-
-export function summarizeMacTermination(report, pid) {
-  if (!Number.isInteger(pid) || report?.pid !== pid || !report.termination) return null;
-  const { namespace, code } = report.termination;
-  return { namespace: ['CODESIGNING', 'SIGNAL', 'RUNNINGBOARD', 'DYLD', 'WATCHDOG'].includes(namespace) ? namespace : 'OTHER',
-    code: Number.isSafeInteger(code) ? code : null };
-}
-
-async function ownMacTermination(pid) {
-  if (process.platform !== 'darwin') return null;
-  // Read only this disposable app's crash files, never emit crash text, paths,
-  // stacks, register values, arbitrary strings or another process's evidence.
-  const directory = path.join(os.homedir(), 'Library/Logs/DiagnosticReports');
-  let files;
-  try { files = await fs.readdir(directory); } catch { return null; }
-  const own = [OLD_NAMES.app, NEW_NAMES.app].map(name => `${name}-`);
-  for (const file of files.filter(name => own.some(prefix => name.startsWith(prefix)) && name.endsWith('.ips')).sort().reverse()) {
+const linux = {
+  install(file, _evidence, names) {
+    run('sudo', ['apt-get', 'install', '-y', file], { timeout: 600_000 });
+    if (debianStatus(names.debianPackage) !== 'installed') throw new Error('Unexpected Debian package name');
+    return { location: `/opt/${NEW_NAMES.app}/${names.linuxExecutable}`, version: linux.version(names.debianPackage) };
+  },
+  version: name => run('dpkg-query', ['-W', '-f=${Version}', name]),
+  async replace(file, before) {
+    // As the updater does it: dpkg first, and apt for what is missing then.
     try {
-      const info = await fs.stat(path.join(directory, file));
-      if (info.size > 2_000_000) continue;
-      const text = await fs.readFile(path.join(directory, file), 'utf8');
-      const report = JSON.parse(text.slice(text.indexOf('\n') + 1));
-      const summary = summarizeMacTermination(report, pid);
-      if (summary) return summary;
-    } catch { /* A report may not be available yet; absence is not a pass. */ }
-  }
-  return null;
+      run('sudo', ['dpkg', '-i', file]);
+    } catch {
+      run('sudo', ['apt-get', 'install', '-f', '-y'], { timeout: 600_000 });
+    }
+    const name = NEW_NAMES.debianPackage;
+    if (debianStatus(name) !== 'installed') throw new Error('The package is not installed');
+    if (debianStatus(OLD_NAMES.debianPackage) === 'installed') throw new Error('The old Debian package survived the update');
+    const program = `/opt/${NEW_NAMES.app}/${NEW_NAMES.linuxExecutable}`;
+    // The old updater starts this path again, and an old autostart entry names it.
+    if (await fs.realpath(before.location) !== program) throw new Error('The old program path does not start the new program');
+    if (await fs.realpath(`/usr/bin/${NEW_NAMES.linuxExecutable}`) !== program) throw new Error('The command does not start the new program');
+    if (await exists(path.join(path.dirname(program), 'resources'))) throw new Error('Something of the old app survived the update');
+    const desktop = await fs.readFile(`/usr/share/applications/${NEW_NAMES.id}.desktop`, 'utf8');
+    for (const scheme of LINK_SCHEMES) if (!desktop.includes(`x-scheme-handler/${scheme}`)) throw new Error('Missing Linux protocol registration');
+    return { location: program, version: linux.version(name), program, engine: path.join(path.dirname(program), 'veyvox-call') };
+  },
+  async remove(app) {
+    run('sudo', ['apt-get', 'remove', '-y', NEW_NAMES.debianPackage]);
+    if (await exists(path.dirname(app.program)) || await exists(`/usr/bin/${NEW_NAMES.linuxExecutable}`)) throw new Error('The package left something');
+  },
+  appData: () => process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'),
+  settings: appData => path.join(appData, NEW_NAMES.linuxExecutable, 'settings.json'),
+};
+
+const SYSTEMS = { win32: windows, darwin: mac, linux };
+
+/** Both programs start here, with every library they need, and end by themselves. */
+function startOnce({ program, engine }) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/(?:TOKEN|SECRET|PASSWORD|PRIVATE_KEY)/i.test(name)));
+  // Nothing comes in, so there is nothing to do for it.
+  run(engine, [], { env, timeout: START_LIMIT });
+  run(program, ['--once'], { env, timeout: START_LIMIT });
 }
 
-async function launchAndVerify(installed, phase, version, state, evidence) {
-  state.phase = phase; state.version = version;
-  console.log(JSON.stringify({ acceptancePhase: phase, status: 'starting', version }));
-  let timer, child;
-  const log = await fs.open(path.join(evidence, `${phase}.log`), 'wx');
-  try {
-    const report = new Promise((resolve, reject) => {
-      state.report = { resolve, reject };
-    });
-    const env = { ...process.env, ...installed.env };
-    // Never override the production profile or the saved server.
-    delete env.VEYVOX_URL; delete env.BACKSPACE_URL; delete env.ELECTRON_RUN_AS_NODE;
-    for (const name of Object.keys(env)) if (/(?:TOKEN|SECRET|PASSWORD|PRIVATE_KEY)/i.test(name)) delete env[name];
-    child = spawn(installed.executable, ['--hidden', `--proxy-server=${state.origin}`, '--proxy-bypass-list=127.0.0.1'],
-      { env, stdio: ['ignore', log.fd, log.fd], windowsHide: true });
-    const exit = new Promise((resolve, reject) => { child.once('error', reject); child.once('exit', (code, signal) => code === 0 ? resolve()
-      : reject(new Error(`Installed ${phase} process exit code=${Number.isInteger(code) ? code : 'none'} signal=${/^SIG[A-Z0-9]+$/.test(signal ?? '') ? signal : 'none'}`))); });
-    const result = await Promise.race([Promise.all([report, exit]).then(([value]) => value),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`Installed ${phase} report/clean quit timed out`)), 45_000); })]);
-    clearTimeout(timer);
-    console.log(JSON.stringify({ acceptancePhase: phase, status: 'passed', version }));
-    return result;
-  } catch (error) {
-    const termination = await ownMacTermination(child?.pid);
-    if (termination) console.error(JSON.stringify({ acceptancePhase: phase, macTermination: termination }));
-    throw error;
-  } finally {
-    clearTimeout(timer); state.report = null;
-    if (child?.pid && child.exitCode === null && child.signalCode === null) {
-      // Only the exact process tree started by this harness, never a name glob.
-      if (process.platform === 'win32') run('taskkill.exe', ['/PID', String(child.pid), '/T', '/F']);
-      else child.kill('SIGKILL');
-    }
-    await log.close();
+/** Every file below a folder with its digest. */
+async function digests(folder) {
+  const files = {};
+  for (const entry of await fs.readdir(folder, { withFileTypes: true, recursive: true })) {
+    const file = path.join(entry.parentPath, entry.name);
+    if (entry.isFile()) files[path.relative(folder, file)] = createHash('sha256').update(await fs.readFile(file)).digest('hex');
+  }
+  return files;
+}
+
+/** What the old app left: which server it was for, and what its pages kept. All of it is invented. */
+export async function seedProfile(profile, { server = 'https://chat.example.com/' } = {}) {
+  const pages = path.join(profile, 'Local Storage', 'leveldb');
+  await fs.mkdir(pages, { recursive: true });
+  await fs.writeFile(path.join(profile, 'instance-url.json'), JSON.stringify({ url: server }));
+  await fs.writeFile(path.join(profile, 'language.json'), '{"language":"de"}');
+  await fs.writeFile(path.join(pages, 'CURRENT'), 'MANIFEST-000004\n');
+  const fixtures = new URL('../crates/old-app/fixtures/leveldb/', import.meta.url);
+  for (const name of ['MANIFEST-000004', '000005.ldb', '000006.log']) {
+    await fs.copyFile(new URL(`${name}.bin`, fixtures), path.join(pages, name));
   }
 }
 
 export async function verifyInstalledUpdate(args) {
   requireDisposableRunner(process.env); // Must precede argument parsing/IO/OS changes.
-  const { values } = parseArgs({ args, options: { directory: { type: 'string' } }, strict: true, allowPositionals: false });
-  if (!values.directory) throw new Error('Missing candidate --directory');
-  const baseline = BASELINES[`${process.platform}-${process.arch}`];
-  if (!baseline) throw new Error('No matching native baseline');
-  const evidence = await fs.mkdtemp(path.join(process.env.RUNNER_TEMP, 'veyvox-installed-'));
-  const baselineName = `${BASELINE_RELEASE.prefix}-${BASELINE_RELEASE.version}-${baseline[0]}`;
-  const version = JSON.parse(await fs.readFile(new URL('../packages/desktop/package.json', import.meta.url))).version;
-  const candidate = path.resolve(values.directory, `Veyvox-${version}-${baseline[0]}`);
+  const { values } = parseArgs({ args, options: { directory: { type: 'string' }, baseline: { type: 'string' } }, strict: true, allowPositionals: false });
+  const baseline = Object.hasOwn(BASELINES, values.baseline ?? '') ? BASELINES[values.baseline] : undefined;
+  if (!values.directory || !baseline) throw new Error(`Usage: --directory <packages> --baseline ${Object.keys(BASELINES).join('|')}`);
+  const system = SYSTEMS[process.platform];
+  const suffix = packageFor(process.platform, process.arch);
+  const { version } = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url)));
+  const candidate = path.resolve(values.directory, `Veyvox-${version}-${suffix}`);
   await fs.access(candidate);
-  const appData = appDataPath();
-  if (!appData) throw new Error('Unknown OS appData');
-  const oldProfile = path.join(appData, OLD_NAMES.app), profile = path.join(appData, NEW_NAMES.app);
-  for (const file of [oldProfile, profile]) {
+
+  const appData = system.appData();
+  const profile = path.join(appData, baseline.names.app);
+  for (const file of [OLD_NAMES.app, NEW_NAMES.app].map(name => path.join(appData, name))) {
     if (await exists(file)) throw new Error('Refusing pre-existing profile on acceptance runner');
   }
-  if (process.platform === 'win32') powershell(`if (@(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match '^(Backspace Fork|Veyvox)( |$)' }).Count) { throw 'Refusing existing installation' }`);
-  if (process.platform === 'linux' && [OLD_NAMES, NEW_NAMES].some(names => debianStatus(names.debianPackage) === 'installed')) throw new Error('Refusing existing Debian install');
-  run('gh', ['release', 'download', BASELINE_RELEASE.tag, '--repo', BASELINE_RELEASE.repository, '--pattern', baselineName, '--dir', evidence]);
-  const oldFile = path.join(evidence, baselineName);
-  if (createHash('sha256').update(await fs.readFile(oldFile)).digest('hex') !== baseline[1]) throw new Error('Historical installer SHA-256 mismatch');
-  const state = { phase: '', report: null, origin: '' };
-  const html = await fs.readFile(new URL('./fixtures/installed-update.html', import.meta.url));
-  const server = http.createServer(async (request, response) => {
-    response.setHeader('Cache-Control', 'no-store');
-    if (request.headers.host !== new URL(state.origin).host) { response.writeHead(403).end(); return; }
-    if (request.method === 'GET' && request.url === '/') { response.setHeader('Content-Type', 'text/html'); response.end(html); return; }
-    if (request.method === 'GET' && request.url === '/config') { response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify({ phase: state.phase, version: state.version, enableStartup: state.enableStartup, disableStartup: state.disableStartup })); return; }
-    if (request.method !== 'POST' || request.url !== '/report' || request.headers.origin !== state.origin || !state.report) { response.writeHead(404).end(); return; }
-    try {
-      let size = 0; const chunks = [];
-      for await (const chunk of request) { size += chunk.length; if (size > 8192) throw new Error('Oversized installed report'); chunks.push(chunk); }
-      const report = JSON.parse(Buffer.concat(chunks).toString());
-      assertInstalledReport(report, state.phase, state.version, state.startup);
-      state.report.resolve(report); response.writeHead(204).end();
-    } catch (error) { state.report?.reject(error); response.writeHead(400).end(); }
-  });
-  // A deny-only proxy: the app's Chromium network stack has no internet route
-  // through this fixture. No update check/download is requested by the page.
-  server.on('connect', (_request, socket) => socket.end('HTTP/1.1 403 Forbidden\r\n\r\n'));
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  state.origin = `http://127.0.0.1:${server.address().port}`;
-  try {
-    await fs.mkdir(oldProfile, { recursive: true });
-    await fs.writeFile(path.join(oldProfile, 'instance-url.json'), JSON.stringify({ url: state.origin }));
-    await fs.writeFile(path.join(oldProfile, 'language.json'), '{"language":"auto"}');
-    const old = await install(oldFile, evidence);
-    const baselineProtection = await readCookieProtection(old.executable);
-    if (old.identity.version !== BASELINE_RELEASE.version) throw new Error('Wrong installed baseline version');
-    const cacheName = async installed => /^updaterCacheDirName:\s*['"]?([^'"\s]+)['"]?\s*$/m
-      .exec(await fs.readFile(path.join(installed.resources, 'app-update.yml'), 'utf8'))?.[1];
-    if (await cacheName(old) !== OLD_NAMES.updaterCache) throw new Error('Unexpected baseline updater cache');
-    state.enableStartup = process.platform !== 'linux';
-    state.startup = process.platform === 'linux' ? undefined : true;
-    const results = [await launchAndVerify(old, 'seed', BASELINE_RELEASE.version, state, evidence)];
-    verifyWindowsRegistrations(old, OLD_NAMES.app, true);
-    await verifyCookieStorage(oldProfile, baselineProtection);
-    state.enableStartup = false;
-    const oldLinuxEntry = path.join(appData, 'autostart', OLD_NAMES.autostartFile);
-    const linuxEntry = path.join(appData, 'autostart', NEW_NAMES.autostartFile);
-    if (process.platform === 'linux') {
-      // Seed an existing OS-owned enabled entry directly to exercise path refresh
-      // independently of the baseline's settings UI. Never reseed the candidate.
-      await fs.mkdir(path.dirname(oldLinuxEntry), { recursive: true });
-      if (await exists(oldLinuxEntry)) throw new Error('Unexpected Linux startup entry');
-      await fs.writeFile(oldLinuxEntry, `[Desktop Entry]\nType=Application\nName=Veyvox\nExec="${old.executable}" --hidden\n`);
-      await fs.writeFile(path.join(oldProfile, 'auto-launch.json'), '{"openAtLogin":true,"startMinimized":true}');
-    }
-    const current = await install(candidate, evidence, old.identity);
-    // Before the updated app has run: the computer may restart first.
-    verifyWindowsRegistrations(current, OLD_NAMES.app, true);
-    const candidateProtection = await readCookieProtection(current.executable);
-    assertCookieProtectionUnchanged(baselineProtection, candidateProtection);
-    if (current.identity.version !== installedVersion(version) || await cacheName(current) !== NEW_NAMES.updaterCache) throw new Error('Candidate version/cache mismatch');
-    state.startup = true;
-    for (const phase of ['upgrade', 'repeat']) {
-      if (phase === 'repeat') {
-        state.startup = false;
-        if (process.platform === 'win32') {
-          disableWindowsStartup(NEW_NAMES.app);
-        } else if (process.platform === 'linux') {
-          if (await exists(oldLinuxEntry)) throw new Error('The old Linux startup entry survived');
-          const entry = await fs.readFile(linuxEntry, 'utf8');
-          if (!entry.includes(`Exec="${current.executable}" --hidden`)) throw new Error('Enabled Linux entry did not refresh to the installed path');
-          await fs.writeFile(linuxEntry, 'Hidden=true\n' + entry);
-        } else {
-          // On macOS use the real ServiceManagement bridge to disable the item;
-          // repeat then proves startup does not reapply the stale disk setting.
-          state.disableStartup = true;
-          results.push(await launchAndVerify(current, 'disable', version, state, evidence));
-          state.disableStartup = false;
-        }
-      }
-      results.push(await launchAndVerify(current, phase, version, state, evidence));
-      verifyWindowsRegistrations(current, NEW_NAMES.app, state.startup);
-      await verifyCookieStorage(profile, candidateProtection);
-      if (JSON.parse(await fs.readFile(path.join(profile, 'instance-url.json'))).url !== state.origin
-        || JSON.parse(await fs.readFile(path.join(profile, 'language.json'))).language !== 'auto'
-        || await exists(oldProfile)) throw new Error('The profile did not move completely');
-    }
-    if (process.platform === 'linux') {
-      const [suffix, digest] = APPIMAGES[process.arch];
-      const name = `${BASELINE_RELEASE.prefix}-${BASELINE_RELEASE.version}-${suffix}`;
-      run('gh', ['release', 'download', BASELINE_RELEASE.tag, '--repo', BASELINE_RELEASE.repository, '--pattern', name, '--dir', evidence]);
-      const oldImage = path.join(evidence, name), newImage = path.resolve(values.directory, `Veyvox-${version}-${suffix}`);
-      if (createHash('sha256').update(await fs.readFile(oldImage)).digest('hex') !== digest) throw new Error('Historical AppImage SHA-256 mismatch');
-      for (const file of [oldImage, newImage]) await fs.chmod(file, 0o755);
-      for (const [image, expected, label, names] of [[oldImage, baselineProtection, 'baseline', OLD_NAMES], [newImage, candidateProtection, 'candidate', NEW_NAMES]]) {
-        const extracted = await fs.mkdtemp(path.join(evidence, `appimage-${label}-`));
-        // Read an unmodified extracted binary. This executes only the AppImage
-        // packaging runtime, not the application, on the already guarded VM.
-        run(image, ['--appimage-extract'], extracted);
-        assertCookieProtectionUnchanged(expected, await readCookieProtection(path.join(extracted, 'squashfs-root', names.linuxExecutable)));
-      }
-      // Give the old AppImage the profile and the switched-off entry under the names it knows.
-      await fs.rename(profile, oldProfile);
-      await fs.rename(linuxEntry, oldLinuxEntry);
-      state.startup = false; // The existing OS-disabled entry must stay disabled.
-      results.push(await launchAndVerify({ executable: oldImage, env: { APPIMAGE_EXTRACT_AND_RUN: '1' } }, 'appimage-seed', BASELINE_RELEASE.version, state, evidence));
-      for (const phase of ['appimage-upgrade', 'appimage-repeat']) {
-        state.startup = false;
-        results.push(await launchAndVerify({ executable: newImage, env: { APPIMAGE_EXTRACT_AND_RUN: '1' } }, phase, version, state, evidence));
-        await verifyCookieStorage(profile, candidateProtection);
-      }
-      if (await exists(oldProfile) || await exists(oldLinuxEntry)) throw new Error('The AppImage left the old profile or startup entry');
-      if (!(await fs.readFile(linuxEntry, 'utf8')).startsWith('Hidden=true\n')) throw new Error('Disabled Linux entry was re-enabled');
-    }
-    const report = { status: 'passed', platform: process.platform, arch: process.arch, baselineSha256: baseline[1],
-      baselineRelease: BASELINE_RELEASE, baseline: old.identity, candidate: current.identity,
-      cookieProtection: { baseline: baselineProtection, candidate: candidateProtection, unchanged: true },
-      cookiePersistenceVerified: true, encryptedCookie: baselineProtection === 'encrypted', results,
-      limitations: ['Synthetic session only; not a live user login. Startup preferences/command arguments are checked, not a real reboot/login or OS-window visibility. Renderer document visibility is metadata only.', 'Linux baseline enabled autostart entry is seeded at the OS file boundary.', `Measures the update from ${BASELINE_RELEASE.version}, which has the installed names of every version up to 1.18.`] };
-    await fs.writeFile(path.resolve(values.directory, `installed-${process.platform}-${process.arch}.json`), JSON.stringify(report, null, 2));
-    console.log(JSON.stringify({ status: 'passed', evidence, platform: process.platform, arch: process.arch, cookieProtection: report.cookieProtection }));
-  } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
+  const evidence = await fs.mkdtemp(path.join(process.env.RUNNER_TEMP, 'veyvox-installed-'));
+  const name = `Veyvox-${values.baseline}-${suffix}`;
+  run('gh', ['release', 'download', `v${values.baseline}`, '--repo', REPOSITORY, '--pattern', name, '--dir', evidence], { timeout: 600_000 });
+  const old = path.join(evidence, name);
+  if (createHash('sha256').update(await fs.readFile(old)).digest('hex') !== baseline.files[suffix]) throw new Error('Historical installer SHA-256 mismatch');
+
+  const before = await system.install(old, evidence, baseline.names);
+  if (before.version !== installedVersion(values.baseline)) throw new Error('Wrong installed baseline version');
+  if (process.platform === 'win32') before.program = path.join(before.location, `${baseline.names.app}.exe`);
+  await seedProfile(profile);
+  const kept = await digests(profile);
+
+  const app = await system.replace(candidate, before, evidence);
+  if (app.version !== installedVersion(version)) throw new Error('Wrong installed candidate version');
+  startOnce(app);
+  const settings = JSON.parse(await fs.readFile(system.settings(appData), 'utf8'));
+  if (new URL(settings.server).host !== 'chat.example.com') throw new Error('The app did not take over the server of the old one');
+  const now = await digests(profile);
+  if (Object.entries(kept).some(([file, digest]) => now[file] !== digest)) throw new Error('The profile of the old app was changed');
+
+  await system.remove(app);
+  if (!await exists(system.settings(appData))) throw new Error('Removing the app removed what belongs to the person');
+  console.log(JSON.stringify({ status: 'passed', platform: process.platform, arch: process.arch, baseline: values.baseline, candidate: version }));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

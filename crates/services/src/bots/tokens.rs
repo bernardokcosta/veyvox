@@ -1,9 +1,14 @@
 //! The tokens a bot signs in with, seen from its owner. How they are checked is in
 //! [`accounts::tokens`](crate::accounts::tokens).
 
-use serde::Serialize;
-use veyvox_domain::ids::UserId;
-use veyvox_protocol::ErrorCode;
+use veyvox_domain::{
+    accounts::{BOT_TOKEN_NAME_MAX, BOT_TOKENS_MAX},
+    ids::UserId,
+};
+use veyvox_protocol::{
+    ErrorCode,
+    bots::{BotToken, BotTokens, NewBotToken},
+};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, params},
@@ -11,43 +16,6 @@ use veyvox_store::{
 
 use super::need_own_bot;
 use crate::{App, Failure, Refusal, Result, accounts::tokens::new_bot_token, clock};
-
-/// Tokens a bot can have at once.
-const MAX_TOKENS: usize = 5;
-const NAME_MAX: usize = 32;
-
-/// A token, without what it proves itself with.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct BotToken {
-    /// Its id, which is also part of the token.
-    pub id: String,
-    /// What its owner calls it.
-    pub name: Option<String>,
-    /// When it was made.
-    pub created_at: i64,
-    /// When it was last used, to the minute.
-    pub last_used_at: Option<i64>,
-}
-
-/// Every token of a bot.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct BotTokens {
-    /// The tokens, the oldest first.
-    pub tokens: Vec<BotToken>,
-    /// Whether it still uses what bots had before there were tokens.
-    pub legacy: bool,
-}
-
-/// A token that was just made.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct NewBotToken {
-    /// What the owner sees of it from now on.
-    #[serde(flatten)]
-    pub shown: BotToken,
-    /// The whole token, which is never shown again.
-    pub token: String,
-}
 
 impl App {
     /// The tokens of a bot.
@@ -93,9 +61,9 @@ impl App {
                 need_own_bot(write, owner_id, bot_id)?;
                 let name = name.as_deref().map(check_name).transpose()?;
                 let held = load(write, bot_id)?.len();
-                if held >= MAX_TOKENS {
+                if held >= BOT_TOKENS_MAX {
                     return Err(Refusal::new(ErrorCode::BotTokenLimitReached)
-                        .with("max", MAX_TOKENS)
+                        .with("max", BOT_TOKENS_MAX)
                         .into());
                 }
 
@@ -231,11 +199,11 @@ fn load(connection: &Connection, bot_id: UserId) -> Result<Vec<BotToken>> {
 
 fn check_name(name: &str) -> Result<String> {
     let name = name.trim();
-    if (1..=NAME_MAX).contains(&name.encode_utf16().count()) {
+    if (1..=BOT_TOKEN_NAME_MAX).contains(&name.encode_utf16().count()) {
         Ok(name.to_owned())
     } else {
         Err(Refusal::new(ErrorCode::BotTokenNameInvalid)
-            .with("max", NAME_MAX)
+            .with("max", BOT_TOKEN_NAME_MAX)
             .into())
     }
 }

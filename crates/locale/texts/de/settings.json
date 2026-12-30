@@ -1,0 +1,630 @@
+{
+  "theme": {
+    "label": "Design",
+    "description": "Automatisch folgt deinem Gerät. Wird in diesem Browser oder dieser App auf diesem Gerät gespeichert.",
+    "auto": "Automatisch",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "interfaceScale": {
+    "label": "Oberflächenskalierung",
+    "description": "Größe von Text, Schaltflächen und Bereichen. Wird in diesem Browser oder dieser App auf diesem Gerät gespeichert.",
+    "reset": "Auf 100 % zurücksetzen"
+  },
+  "voice": {
+    "input": {
+      "title": "Eingabegerät",
+      "checkingAccess": "Mikrofonzugriff wird geprüft…",
+      "accessDenied": {
+        "title": "Mikrofonzugriff verweigert",
+        "description": "Erlaube den Mikrofonzugriff, um ein Eingabegerät auszuwählen.",
+        "retry": "Erneut versuchen"
+      },
+      "permissionPrompt": {
+        "description": "Um Eingabegeräte aufzulisten und auszuwählen, wird der Mikrofonzugriff benötigt.",
+        "enable": "Mikrofonzugriff erlauben"
+      },
+      "device": {
+        "systemDefault": "Systemstandard",
+        "currentlyUsing": "Aktuell verwendet: {{label}}",
+        "none": "Keine Mikrofone gefunden."
+      },
+      "volume": {
+        "label": "Eingabelautstärke"
+      },
+      "meter": {
+        "hint": "Die Pegelanzeige wird aktiv, sobald du einem Sprachkanal beitrittst."
+      },
+      "gate": {
+        "label": "Sprachaktivierung",
+        "description": "Deine Stimme wird nur gesendet, wenn sie lauter als die Schwelle ist. Zieh die Markierung auf der Anzeige, um sie festzulegen.",
+        "thresholdLabel": "Schwelle der Sprachaktivierung"
+      }
+    },
+    "output": {
+      "title": "Ausgabegerät",
+      "checkingAccess": "Audiozugriff wird geprüft…",
+      "device": {
+        "systemDefault": "Systemstandard",
+        "unsupported": "Dieser Browser unterstützt die Auswahl eines Ausgabegeräts nicht. Der Ton wird über den Systemstandard ausgegeben."
+      },
+      "permissionPrompt": {
+        "description": "Erlaube den Mikrofonzugriff, um Ausgabegeräte aufzulisten (Browser zeigen Ausgabegerätenamen nur mit Mikrofonzugriff an).",
+        "enable": "Audiozugriff erlauben"
+      },
+      "volume": {
+        "label": "Ausgabelautstärke"
+      },
+      "testSound": "Testton abspielen"
+    },
+    "video": {
+      "title": "Video",
+      "checkingAccess": "Kamerazugriff wird geprüft…",
+      "accessDenied": {
+        "title": "Kamerazugriff verweigert",
+        "description": "Erlaube den Kamerazugriff, um eine Kamera auszuwählen.",
+        "retry": "Erneut versuchen"
+      },
+      "blocked": {
+        "browser": "Die Kamera ist im Browser blockiert. Klicke auf das Kamerasymbol in der Adressleiste deines Browsers, setze die Berechtigung zurück und klicke dann auf „Erneut versuchen“.",
+        "mac": "Erlaube den Kamerazugriff unter Systemeinstellungen → Datenschutz & Sicherheit → Kamera und starte die App danach neu.",
+        "windows": "Erlaube den Kamerazugriff unter Einstellungen → Datenschutz und Sicherheit → Kamera und starte die App danach neu.",
+        "other": "Der Kamerazugriff wurde verweigert. Setze die Berechtigung in deinem Browser bzw. Chromium zurück und versuche es erneut."
+      },
+      "permissionPrompt": {
+        "description": "Um eine Kamera auszuwählen und die Vorschau zu sehen, wird der Kamerazugriff benötigt.",
+        "enable": "Kameravorschau aktivieren"
+      },
+      "camera": {
+        "label": "Kamera",
+        "auto": "Automatisch (Systemstandard)",
+        "fallbackName": "Kamera {{number}}",
+        "detectedFallback": "erkannte Kamera",
+        "currentlyUsing": "Aktuell verwendet: {{label}}",
+        "none": "Keine Kameras gefunden.",
+        "quality": {
+          "label": "Webcam-Qualität",
+          "managed": "Die Webcam-Qualität gibt der Server vor: {{resolution}}, {{fps}} fps, {{bitrate}}.",
+          "resolution": "Auflösung",
+          "framerate": "Bildrate",
+          "bitrate": "Bitrate",
+          "useDefault": "Standard verwenden",
+          "fps": "{{value}} fps"
+        }
+      },
+      "preview": {
+        "testAria": "Kamera testen",
+        "testHint": "Klicken, um die Kamera zu testen",
+        "stop": "Vorschau beenden",
+        "retry": "Erneut versuchen"
+      },
+      "previewError": {
+        "inUse": "Die Kamera wird von einer anderen Anwendung verwendet.",
+        "unavailable": "Die ausgewählte Kamera ist nicht verfügbar.",
+        "notFound": "Keine Kamera gefunden.",
+        "generic": "Die Kameravorschau konnte nicht gestartet werden."
+      }
+    },
+    "title": "Sprache & Video",
+    "volume": {
+      "sectionTitle": "Lautstärke",
+      "soundEffects": {
+        "label": "Lautstärke der Soundeffekte"
+      },
+      "messageSound": {
+        "label": "Ton bei jeder Nachricht",
+        "description": "Aus (Standard): nur Direktnachrichten und Nachrichten, die dich erwähnen. An: jeder Kanal."
+      }
+    },
+    "pip": {
+      "sectionTitle": "Schwebefenster",
+      "showOnSwitch": {
+        "label": "Schwebefenster während Anrufen anzeigen",
+        "description": "Wenn du in einem Sprachkanal oder Anruf bist und dir etwas anderes ansiehst, bleibt der Anruf in einem kleinen Fenster sichtbar."
+      }
+    },
+    "processing": {
+      "sectionTitle": "Sprachverarbeitung",
+      "noiseSuppression": {
+        "label": "KI-Rauschunterdrückung",
+        "description": "Rauschentfernung per maschinellem Lernen (RNNoise). Filtert Tastatur, Lüfter und Hintergrundgeräusche."
+      },
+      "echoCancellation": {
+        "label": "Echounterdrückung",
+        "description": "Unterdrückt Echo, wenn deine Lautsprecher ins Mikrofon zurückkoppeln. In Sprachkanälen und Anrufen immer an."
+      },
+      "autoGain": {
+        "label": "Automatische Verstärkung",
+        "description": "Passt die Mikrofonlautstärke automatisch an. Kann während Streams die Stimme leiser machen."
+      }
+    },
+    "joinConfirm": {
+      "sectionTitle": "Sprachkanäle",
+      "enabled": {
+        "label": "Vor dem Beitreten bestätigen",
+        "description": "Ein einfacher Klick auf einen Sprachkanal fragt vor dem Verbinden nach. Ein Doppelklick tritt sofort bei."
+      },
+      "clickDelay": {
+        "label": "Doppelklick-Zeitfenster",
+        "description": "Wie lange ein erster Klick auf einen zweiten wartet, bevor nachgefragt wird. Erhöhe den Wert, wenn deine Doppelklicks die Bestätigung öffnen."
+      }
+    },
+    "receiveVideo": {
+      "sectionTitle": "Video von anderen",
+      "normal": {
+        "label": "Normal",
+        "description": "Kameras und die Streams, die du ansiehst."
+      },
+      "saver": {
+        "label": "Daten sparen",
+        "description": "Kameras in niedriger Qualität. Streams, die du ansiehst, bleiben scharf."
+      },
+      "audio": {
+        "label": "Nur Audio",
+        "description": "Kein Video. Du hörst den Anruf und die Streams, die du ansiehst."
+      }
+    }
+  },
+  "nav": {
+    "userSettings": "Benutzereinstellungen",
+    "appSettings": "App-Einstellungen",
+    "administration": "Verwaltung",
+    "tabs": {
+      "account": "Konto",
+      "appearance": "Darstellung",
+      "voice": "Sprache & Video",
+      "privacy": "Privatsphäre",
+      "keybinds": "Tastenkürzel",
+      "desktop": "Desktop",
+      "instance": "Instanz",
+      "bots": "Bot-Konten",
+      "developer": "Entwickler",
+      "stickers": "Sticker",
+      "android": "Android",
+      "notifications": "Benachrichtigungen"
+    },
+    "logOut": "Abmelden",
+    "backToMenu": "Zurück zum Einstellungsmenü"
+  },
+  "appearance": {
+    "title": "Darstellung"
+  },
+  "account": {
+    "title": "Mein Konto",
+    "profile": {
+      "sectionTitle": "Profil anpassen",
+      "avatar": {
+        "label": "Avatar",
+        "alt": "Dein Avatar",
+        "change": "Avatar ändern",
+        "uploadFailed": "Avatar konnte nicht hochgeladen werden",
+        "cropTitle": "Avatar zuschneiden"
+      },
+      "banner": {
+        "label": "Banner",
+        "change": "Banner ändern",
+        "uploadFailed": "Banner konnte nicht hochgeladen werden",
+        "cropTitle": "Banner zuschneiden"
+      },
+      "avatarColor": {
+        "label": "Avatarfarbe"
+      },
+      "bannerColor": {
+        "label": "Bannerfarbe",
+        "hexPlaceholder": "#hex"
+      },
+      "bio": {
+        "label": "Über mich",
+        "placeholder": "Erzähl der Welt etwas über dich…",
+        "counter": "{{used}}/{{max}}"
+      }
+    },
+    "details": {
+      "sectionTitle": "Konto",
+      "status": {
+        "label": "Status"
+      },
+      "customStatus": {
+        "label": "Eigener Status",
+        "placeholder": "Was machst du gerade?"
+      }
+    },
+    "password": {
+      "current": {
+        "label": "Aktuelles Passwort",
+        "placeholder": "Aktuelles Passwort eingeben"
+      },
+      "new": {
+        "label": "Neues Passwort",
+        "placeholder": "Mindestens {{min}} Zeichen"
+      },
+      "confirm": {
+        "label": "Neues Passwort bestätigen",
+        "placeholder": "Neues Passwort wiederholen"
+      },
+      "show": "Passwort anzeigen",
+      "hide": "Passwort verbergen",
+      "tooShort": "Das neue Passwort muss mindestens {{min}} Zeichen lang sein",
+      "mismatch": "Die Passwörter stimmen nicht überein",
+      "changed": "Passwort geändert",
+      "changeFailed": "Passwort konnte nicht geändert werden",
+      "submit": "Passwort ändern",
+      "submitting": "Wird geändert…"
+    },
+    "danger": {
+      "description": "Wenn du dein Konto löschst, gibt es kein Zurück. Deine Nachrichten bleiben erhalten, werden aber „Gelöschter Benutzer“ zugeordnet.",
+      "deleteButton": "Konto löschen"
+    },
+    "save": {
+      "updated": "Profil aktualisiert",
+      "failed": "Profil konnte nicht aktualisiert werden"
+    },
+    "deletion": {
+      "title": "Konto löschen",
+      "warning": {
+        "headline": "Dein Konto wird dauerhaft gelöscht.",
+        "spaces": "Alle Space-Mitgliedschaften werden entfernt",
+        "friends": "Alle Freundschaften werden entfernt",
+        "dms": "Du wirst aus allen Direktnachrichten entfernt",
+        "messages": "Deine Nachrichten bleiben erhalten, werden aber „Gelöschter Benutzer“ zugeordnet"
+      },
+      "ownedSpaces": {
+        "prompt_one": "Dir gehört {{count}} Space. Entscheide, was damit passieren soll, bevor du fortfährst:",
+        "prompt_other": "Dir gehören {{count}} Spaces. Entscheide für jeden, was damit passieren soll, bevor du fortfährst:",
+        "transfer": "Übertragen",
+        "delete": "Space löschen",
+        "selectOwner": "Neuen Besitzer wählen…"
+      },
+      "processing": "Wird verarbeitet…",
+      "confirm": {
+        "permanent": "Diese Aktion ist endgültig und kann nicht rückgängig gemacht werden.",
+        "usernamePrompt": "Gib zur Bestätigung deinen Benutzernamen <username>{{username}}</username> ein",
+        "passwordPlaceholder": "Passwort eingeben",
+        "submit": "Mein Konto löschen",
+        "deleting": "Wird gelöscht…"
+      },
+      "complete": {
+        "title": "Konto gelöscht",
+        "redirecting": "Weiterleitung zur Anmeldung…"
+      },
+      "errors": {
+        "usernameMismatch": "Benutzername stimmt nicht überein",
+        "spacesFailed": "Spaces konnten nicht verarbeitet werden",
+        "deleteFailed": "Konto konnte nicht gelöscht werden"
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privatsphäre",
+    "discovery": {
+      "sectionTitle": "Entdecken",
+      "label": "Andere dürfen mein Profil finden",
+      "description": "Wenn aktiviert, erscheint dein Profil unter „Leute entdecken“. Über den genauen Benutzernamen kann dich jeder hinzufügen."
+    },
+    "activity": {
+      "sectionTitle": "Aktivitätsstatus",
+      "label": "Aktivitätsstatus teilen",
+      "description": "Andere dürfen sehen, was du gerade machst, etwa welche Spiele du spielst oder welche Musik du hörst.",
+      "game": {
+        "label": "Manuell erstellt",
+        "description": "Füge ein nicht erkanntes Spiel hinzu. Es bleibt sichtbar, bis du es entfernst.",
+        "placeholder": "Spielname",
+        "set": "Festlegen",
+        "detectedLabel": "Gerade erkannt",
+        "detectedDescription": "Zeige ein erkanntes Spiel unter einem anderen Namen. Das wird für das nächste Mal gemerkt.",
+        "renamePlaceholder": "Anzeigen als…",
+        "renameLabel": "{{name}} anzeigen als",
+        "renamedLabel": "Umbenannte Spiele",
+        "renamedItem": "{{detected}} → {{chosen}}",
+        "restore": "Zurücksetzen",
+        "descriptionBound": "Füge ein nicht erkanntes Spiel hinzu: wähle sein Programm und benenne es. Es wird angezeigt, solange das Programm läuft.",
+        "programLabel": "Programm",
+        "programPlaceholder": "Laufendes Programm wählen…",
+        "programHint": "Starte zuerst das Spiel und wähle dann sein Programm aus der Liste.",
+        "clearRename": "Leeren",
+        "unknownLabel": "Nicht erkannte Wine-Programme",
+        "unknownDescription": "Diese laufen, passen aber zu keinem bekannten Spiel. Ist eines dein Spiel, zeige es als dein Spiel an.",
+        "unknownUse": "Zu meinen Spielen",
+        "gamesLabel": "Deine Spiele",
+        "gamesDescription": "Das erste Spiel zeigen die Listen an; verschiebe Spiele, um die Priorität festzulegen. Ein verborgenes Spiel sehen andere nicht.",
+        "moveUp": "{{name}} nach oben",
+        "moveDown": "{{name}} nach unten",
+        "hide": "Verbergen",
+        "show": "Zeigen",
+        "hideGame": "{{name}} verbergen",
+        "showGame": "{{name}} zeigen",
+        "add": "Hinzufügen",
+        "remove": "Entfernen",
+        "statusName": "nur per Name",
+        "statusRunning": "läuft",
+        "statusWaiting": "wartet auf {{program}}",
+        "dragHandle": "{{name}} ziehen, um die Priorität zu ändern",
+        "manualNameLabel": "Name von {{name}}",
+        "save": "Speichern"
+      }
+    }
+  },
+  "instance": {
+    "tabs": {
+      "general": "Allgemein",
+      "registration": "Registrierung",
+      "streaming": "Streaming",
+      "storage": "Speicher",
+      "users": "Nutzer",
+      "updates": "Updates"
+    }
+  },
+  "keybinds": {
+    "portal": {
+      "description": "Unter Wayland verwaltet das System alle Veyvox-Tastenkürzel. Weise Tasten in den Systemeinstellungen für Tastenkürzel unter Veyvox zu, ändere oder entferne sie dort. Lokale Browser-/X11-Belegungen werden hier nicht verwendet.",
+      "idle": "Die erstmalige Registrierung aller verfügbaren Aktionen wird vorbereitet.",
+      "pending": "Verbindung zum Desktop-Portal wird hergestellt. Wenn ein Systemdialog erscheint, weise den gewünschten Aktionen Tastenkürzel zu.",
+      "ready": "Veyvox ist registriert. Öffne die Systemeinstellungen für Tastenkürzel, um Belegungen zu ändern oder zu entfernen. Die Liste unten ist schreibgeschützt und wird bei der Rückkehr zu Veyvox aktualisiert.",
+      "unavailable": "Das Portal ist nicht verfügbar, die Berechtigung wurde verweigert oder die Sitzung wurde beendet. Ein Global-Shortcuts-Portal-Backend ist erforderlich. Lokale Belegungen sind unter Wayland deaktiviert.",
+      "retry": "Tastenkürzel registrieren oder neu verbinden",
+      "assigned": "System-Tastenkürzel: {{shortcut}}",
+      "notAssigned": "Keine aktive Systembelegung"
+    },
+    "title": "Tastenkürzel",
+    "note": {
+      "webOnly": "Tastenkürzel funktionieren, solange dieser Tab im Vordergrund ist. Für globale Tastenkürzel, die auch in anderen Apps gelten, nutze die Desktop-App."
+    },
+    "section": {
+      "voice": "Sprach-Tastenkürzel"
+    },
+    "action": {
+      "toggleMute": "Mikrofon ein/aus",
+      "toggleDeafen": "Ton ein/aus",
+      "pushToTalk": "Push-to-Talk",
+      "toggleCamera": "Kamera ein/aus",
+      "toggleScreenShare": "Bildschirmübertragung ein/aus",
+      "disconnect": "Verbindung trennen"
+    },
+    "row": {
+      "recordingPrompt": "Tastenkombination drücken…",
+      "notBound": "Nicht belegt",
+      "record": "Aufnehmen",
+      "escToCancel": "ESC zum Abbrechen"
+    },
+    "key": {
+      "shift": "Umschalt",
+      "ctrl": "Strg",
+      "alt": "Alt",
+      "option": "Option",
+      "cmd": "Cmd",
+      "win": "Win",
+      "space": "Leertaste",
+      "middleClick": "Mittlere Maustaste",
+      "mouse4": "Maustaste 4",
+      "mouse5": "Maustaste 5",
+      "mouseGeneric": "Maustaste {{button}}"
+    },
+    "accessibility": {
+      "title": "Bedienungshilfen-Berechtigung erforderlich",
+      "description": "Damit globale Tastenkürzel außerhalb der App funktionieren, braucht Veyvox die Berechtigung für Bedienungshilfen.",
+      "grant": "Berechtigung erteilen"
+    },
+    "hookError": {
+      "title": "Globale Tastenkürzel nicht verfügbar",
+      "description": "Der Eingabe-Listener konnte nicht gestartet werden. Unter Linux muss dein Benutzer eventuell in der Gruppe <code>input</code> sein."
+    },
+    "conflict": {
+      "message": "<strong>{{combo}}</strong> ist bereits mit <strong>{{action}}</strong> belegt. Überschreiben?",
+      "overwrite": "Überschreiben"
+    }
+  },
+  "desktop": {
+    "title": "Desktop",
+    "autoLaunch": {
+      "openAtLogin": {
+        "label": "Beim Anmelden starten",
+        "description": "Veyvox automatisch starten, wenn du dich anmeldest"
+      },
+      "startMinimized": {
+        "label": "Minimiert starten",
+        "description": "Versteckt im Infobereich starten, statt das Fenster zu zeigen"
+      }
+    },
+    "updates": {
+      "appName": "Veyvox Desktop",
+      "versionLabel": "Version {{version}}",
+      "checking": "Suche nach Updates…",
+      "checkingShort": "Suche…",
+      "checkNow": "Nach Updates suchen",
+      "downloading": "{{version}} wird heruntergeladen, {{percent}} %",
+      "downloadingWithRate": "{{version}} wird heruntergeladen, {{percent}} % mit {{rate}}",
+      "rateMegabytes": "{{value}} MB/s",
+      "rateKilobytes": "{{value}} KB/s",
+      "upToDate": "Du hast die neueste Version",
+      "available": "Version {{version}} ist verfügbar",
+      "readyToInstall": "Version {{version}} ist bereit zur Installation",
+      "installFailed": "Version {{version}} konnte nicht installiert werden",
+      "checkFailed": "Die letzte Update-Prüfung ist fehlgeschlagen",
+      "idle": "Nach neuen Versionen der Desktop-App suchen",
+      "external": "Updates werden über deine Flatpak-Softwareverwaltung installiert",
+      "download": "Herunterladen",
+      "restart": "Neu starten",
+      "manualNote": "Diese Version kann Updates nicht selbst installieren. Neue Versionen lädst du von GitHub herunter und ersetzt die App damit von Hand. Die Schritte für deine Plattform stehen in den Versionshinweisen.",
+      "externalNote": "Flatpak wendet Updates atomar außerhalb der App an. Nutze deine Softwareverwaltung oder den Befehl <code>flatpak update</code>, um Veyvox zu aktualisieren."
+    },
+    "instance": {
+      "current": "Aktuell verbundene Instanz",
+      "change": "Instanz wechseln"
+    }
+  },
+  "desktopDownload": {
+    "title": "Desktop",
+    "intro": "Globale Tastenkürzel, Start beim Anmelden und ein Symbol im Infobereich.",
+    "unsupported": "Die Desktop-App läuft unter Windows, Linux und macOS.",
+    "name": {
+      "windows": "Windows",
+      "mac": "macOS",
+      "linux": "Linux"
+    },
+    "tag": {
+      "windows": "Dieser PC",
+      "mac": "Dieser Mac",
+      "linux": "Dieser Rechner"
+    },
+    "covers": {
+      "windows": "x64 oder arm64",
+      "mac": "Läuft auf Macs mit Apple Silicon und Intel",
+      "linux": "AppImage oder deb/rpm-Paket, x64 oder arm64"
+    },
+    "download": {
+      "windows": "Für Windows herunterladen",
+      "mac": "Für macOS herunterladen",
+      "linux": "Für Linux herunterladen"
+    },
+    "picker": {
+      "architecture": "Architektur",
+      "format": "Paketformat"
+    },
+    "arch": {
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "arm64"
+    },
+    "kind": {
+      "appimage": "AppImage",
+      "deb": "deb",
+      "rpm": "rpm"
+    },
+    "archGuessed": {
+      "windows": "Dein Browser sagt nicht, welchen Prozessor dieser PC hat, deshalb ist x64 vorausgewählt.",
+      "mac": "Dein Browser sagt nicht, welchen Chip dieser Mac hat, deshalb ist Apple Silicon vorausgewählt.",
+      "linux": "Dein Browser sagt nicht, welchen Prozessor dieser Rechner hat, deshalb ist x64 vorausgewählt."
+    },
+    "version": "Version {{version}}",
+    "allReleases": "Alle Versionen auf GitHub"
+  },
+  "bots": {
+    "title": "Bot-Konten",
+    "description": "Ein Bot ist ein Konto, das ein Programm mit einem Token steuert. Erstelle einen Bot, kopiere sein Token und verbinde dein Programm. Bots antworten in Direktnachrichten.",
+    "create": {
+      "sectionTitle": "Bot erstellen",
+      "nameLabel": "Benutzername des Bots",
+      "submit": "Bot erstellen",
+      "hint": "{{min}} bis {{max}} Zeichen: lateinische Kleinbuchstaben (a–z), Ziffern (0–9) und Unterstriche (_). Du kannst bis zu {{limit}} Bots erstellen."
+    },
+    "list": {
+      "sectionTitle": "Deine Bots",
+      "empty": "Du hast noch keine Bots.",
+      "createdOn": "Erstellt am {{date}}"
+    },
+    "token": {
+      "title": "Token für {{name}}",
+      "warning": "Kopiere das Token jetzt. Es wird nur einmal angezeigt, und wer es besitzt, steuert den Bot.",
+      "copy": "Token kopieren",
+      "copied": "Kopiert",
+      "dismiss": "Ich habe es gespeichert"
+    },
+    "tokens": {
+      "title": "Zugriffstokens",
+      "loading": "Tokens werden geladen",
+      "legacy": "Dieser Bot läuft noch mit seinem alten, langlebigen Token. Erstelle ein Token, um umzustellen: Das alte funktioniert dann sofort nicht mehr.",
+      "empty": "Dieser Bot hat keine Tokens.",
+      "unnamed": "Token ohne Namen",
+      "createdOn": "Erstellt am {{date}}",
+      "neverUsed": "nie verwendet",
+      "lastUsed": "zuletzt verwendet {{time}}",
+      "revoke": "Widerrufen",
+      "confirmRevoke": "Widerruf bestätigen",
+      "nameLabel": "Token-Bezeichnung",
+      "namePlaceholder": "Bezeichnung (optional)",
+      "create": "Token erstellen",
+      "limitHint": "Bis zu {{max}} Tokens pro Bot. Das Widerrufen eines Tokens trennt den Bot; die übrigen Tokens funktionieren weiter."
+    },
+    "actions": {
+      "regenerate": "Alle Tokens zurücksetzen",
+      "delete": "Löschen",
+      "confirmDelete": "Löschen bestätigen",
+      "cancel": "Abbrechen",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "addToServer": "Zu einem Space hinzufügen",
+      "tokens": "Tokens"
+    },
+    "edit": {
+      "nameLabel": "Anzeigename",
+      "hint": "Der Benutzername @{{username}} kann nicht geändert werden. Bis zu {{max}} Zeichen.",
+      "bioLabel": "Über den Bot",
+      "bioPlaceholder": "Was der Bot tut, seine Befehle, wo es Hilfe gibt",
+      "bioCounter": "{{used}}/{{max}}"
+    },
+    "status": {
+      "label": "Status",
+      "none": "Kein Status",
+      "textLabel": "Statustext",
+      "placeholder": "Was der Bot neben seinem Namen zeigt",
+      "hint": "Wird angezeigt, solange der Bot verbunden ist. Der Code des Bots kann ihn bis zur nächsten Verbindung ersetzen.",
+      "types": {
+        "custom": "Eigener Text",
+        "playing": "Spielt",
+        "listening": "Hört",
+        "watching": "Schaut"
+      },
+      "display": {
+        "custom": "{{name}}",
+        "playing": "Spielt {{name}}",
+        "listening": "Hört {{name}}",
+        "watching": "Schaut {{name}}"
+      }
+    },
+    "permissions": {
+      "label": "Berechtigungen, die der Bot anfordert",
+      "hint": "Wer den Bot zu einem Space hinzufügt, sieht sie angehakt und kann jede abwählen. Sie landen in einer Rolle mit dem Namen des Bots. Spätere Änderungen betreffen bereits erstellte Rollen nicht."
+    },
+    "avatar": {
+      "change": "Avatar ändern",
+      "remove": "Avatar entfernen",
+      "cropTitle": "Bot-Avatar zuschneiden",
+      "uploadFailed": "Avatar konnte nicht hochgeladen werden",
+      "notImage": "Wähle eine Bilddatei"
+    },
+    "spaces": {
+      "title": "Zu einem Space hinzufügen",
+      "loading": "Spaces werden geladen",
+      "empty": "Du verwaltest noch keine Spaces. Zum Hinzufügen eines Bots brauchst du die Berechtigung zum Verwalten des Spaces.",
+      "add": "Hinzufügen",
+      "added": "Hinzugefügt",
+      "remove": "Entfernen"
+    }
+  },
+  "developer": {
+    "title": "Entwickler",
+    "mode": {
+      "label": "Entwicklermodus",
+      "description": "Zeigt Entwicklerwerkzeuge, etwa den Tab „Bot-Konten“, in den Einstellungen an. Beim Ausschalten werden sie nur ausgeblendet; deine Bots laufen weiter.",
+      "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Versuche es erneut."
+    }
+  },
+  "stickers": {
+    "title": "Meine Sticker-Bibliothek",
+    "description": "Private Sticker-Alben, die nur du sehen kannst. Jedes Album enthält bis zu 30 animierte oder statische Sticker.",
+    "packs": "Private Alben",
+    "newPack": "Name des neuen Albums",
+    "createPack": "Album erstellen",
+    "favorites": "Favoriten",
+    "favoritesHint": "Deine Sticker-Sammlung. Lege einen Eintrag mit + in das offene Album.",
+    "noFavorites": "Noch keine favorisierten Sticker.",
+    "itemName": "Sticker-Name",
+    "deletePack": "Album löschen",
+    "deletePackTitle": "\"{{name}}\" löschen?",
+    "deletePackDescription": "Das Album wird entfernt. Bereits gesendete Sticker bleiben im Chat verfügbar.",
+    "deletePackSuccess": "Album gelöscht."
+  },
+  "notifications": {
+    "label": "Benachrichtigungen auf diesem Gerät",
+    "hint": "Direktnachrichten, Erwähnungen, Anrufe und Freundschaftsanfragen, während du nicht auf Veyvox schaust. Jeder Space hat eigene Einstellungen.",
+    "unsupported": "Dieser Browser kann keine Benachrichtigungen anzeigen.",
+    "needsHttps": "Benachrichtigungen brauchen eine sichere Verbindung (https).",
+    "homeScreen": "Füge Veyvox auf dem iPhone oder iPad zuerst zum Home-Bildschirm hinzu und öffne es dort.",
+    "blocked": "In deinem Browser blockiert. Erlaube dort in den Einstellungen Benachrichtigungen für diese Seite.",
+    "active": "Sie kommen auch an, wenn Veyvox geschlossen ist.",
+    "disabled": "Nur während Veyvox geöffnet ist: Dieser Server hat Push ausgeschaltet.",
+    "failed": "Nur während Veyvox geöffnet ist: Der Push-Dienst deines Browsers war nicht erreichbar.",
+    "privacy": "Wenn Veyvox geschlossen ist, kommen sie verschlüsselt über den Dienst des Browserherstellers. Er sieht, wann eine ankommt, nicht was darin steht."
+  }
+}

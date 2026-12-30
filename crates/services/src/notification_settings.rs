@@ -1,53 +1,26 @@
 //! What somebody wants to be told about a space or a channel.
 
-use serde::Deserialize;
 use veyvox_domain::{
     ids::{ConversationId, SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ErrorCode, NotificationLevel, NotificationSetting, Patch, ServerEvent};
+use veyvox_protocol::{
+    ErrorCode, NotificationLevel, NotificationSetting, Patch, ServerEvent,
+    channels::{EditNotifications, MuteFor},
+};
 use veyvox_store::rusqlite::{self, Connection, OptionalExtension, Row, params};
 
 use crate::{App, Failure, Result, clock, hub::Audience};
 
 const HOUR_MS: i64 = 60 * 60 * 1000;
 
-/// `PATCH` of the settings of a space or a channel.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct EditNotifications {
-    /// About what. `null` leaves it to the space, or to the default.
-    pub level: Patch<NotificationLevel>,
-    /// For how long nothing at all. `null` ends that.
-    pub mute: Patch<MuteFor>,
-    /// Only for a space.
-    pub suppress_everyone: Option<bool>,
-    /// Only for a space.
-    pub suppress_roles: Option<bool>,
-}
-
-/// How long something stays silent.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub enum MuteFor {
-    #[serde(rename = "1h")]
-    Hour,
-    #[serde(rename = "8h")]
-    EightHours,
-    #[serde(rename = "24h")]
-    Day,
-    #[serde(rename = "indefinite")]
-    Ever,
-}
-
-impl MuteFor {
-    const fn ends_at(self, now: i64) -> Option<i64> {
-        match self {
-            Self::Hour => Some(now + HOUR_MS),
-            Self::EightHours => Some(now + 8 * HOUR_MS),
-            Self::Day => Some(now + 24 * HOUR_MS),
-            Self::Ever => None,
-        }
+/// When it is no longer silent, or `None` if it stays.
+const fn end_of(mute: MuteFor, now: i64) -> Option<i64> {
+    match mute {
+        MuteFor::Hour => Some(now + HOUR_MS),
+        MuteFor::EightHours => Some(now + 8 * HOUR_MS),
+        MuteFor::Day => Some(now + 24 * HOUR_MS),
+        MuteFor::Ever => None,
     }
 }
 
@@ -143,7 +116,7 @@ impl App {
             .write(move |write| {
                 let stored = load(write, user_id, space_id, channel_id)?
                     .unwrap_or_else(|| nothing(space_id, channel_id));
-                let setting = change.apply_to(&stored, clock::now());
+                let setting = changed(&stored, change, clock::now());
 
                 write.execute(
                     "DELETE FROM notification_settings \
@@ -224,27 +197,29 @@ impl Alerts {
     }
 }
 
-impl EditNotifications {
-    /// The setting after the change. A silence that is over does not come back.
-    fn apply_to(self, stored: &NotificationSetting, now: i64) -> NotificationSetting {
-        let is_over = stored.muted_until.is_some_and(|until| until <= now);
-        let (muted, muted_until) = match self.mute {
-            Patch::Keep if stored.muted && !is_over => (true, stored.muted_until),
-            Patch::Keep | Patch::Clear => (false, None),
-            Patch::Set(duration) => (true, duration.ends_at(now)),
-        };
+/// The setting after the change. A silence that is over does not come back.
+fn changed(
+    stored: &NotificationSetting,
+    change: EditNotifications,
+    now: i64,
+) -> NotificationSetting {
+    let is_over = stored.muted_until.is_some_and(|until| until <= now);
+    let (muted, muted_until) = match change.mute {
+        Patch::Keep if stored.muted && !is_over => (true, stored.muted_until),
+        Patch::Keep | Patch::Clear => (false, None),
+        Patch::Set(duration) => (true, end_of(duration, now)),
+    };
 
-        NotificationSetting {
-            space_id: stored.space_id,
-            channel_id: stored.channel_id,
-            level: self.level.apply(stored.level),
-            muted,
-            muted_until,
-            suppress_everyone: self.suppress_everyone.or(stored.suppress_everyone),
-            suppress_roles: self.suppress_roles.or(stored.suppress_roles),
-            // Always later than before, so that clients know which of two is newer.
-            updated_at: now.max(stored.updated_at + 1),
-        }
+    NotificationSetting {
+        space_id: stored.space_id,
+        channel_id: stored.channel_id,
+        level: change.level.apply(stored.level),
+        muted,
+        muted_until,
+        suppress_everyone: change.suppress_everyone.or(stored.suppress_everyone),
+        suppress_roles: change.suppress_roles.or(stored.suppress_roles),
+        // Always later than before, so that clients know which of two is newer.
+        updated_at: now.max(stored.updated_at + 1),
     }
 }
 
@@ -343,12 +318,12 @@ mod tests {
             ..EditNotifications::default()
         };
 
-        assert!(!change.apply_to(&muted(Some(NOW)), NOW).muted);
+        assert!(!changed(&muted(Some(NOW)), change, NOW).muted);
         assert_eq!(
-            change.apply_to(&muted(Some(NOW + 1)), NOW).muted_until,
+            changed(&muted(Some(NOW + 1)), change, NOW).muted_until,
             Some(NOW + 1)
         );
-        assert!(change.apply_to(&muted(None), NOW).muted);
+        assert!(changed(&muted(None), change, NOW).muted);
     }
 
     #[test]
@@ -358,7 +333,7 @@ mod tests {
             ..muted(None)
         };
 
-        let setting = EditNotifications::default().apply_to(&stored, NOW);
+        let setting = changed(&stored, EditNotifications::default(), NOW);
 
         assert_eq!(setting.updated_at, NOW + 6);
     }

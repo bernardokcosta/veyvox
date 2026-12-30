@@ -14,6 +14,7 @@ use tokio::{
     time::{sleep, timeout},
 };
 use veyvox_domain::ids::UserId;
+use veyvox_link::steady::SteadyFactory;
 use veyvox_protocol::play::FromPlay;
 use wtransport::{
     Connection, Endpoint, Identity, RecvStream, SendStream, ServerConfig,
@@ -23,7 +24,6 @@ use wtransport::{
 
 use crate::{
     config::Config,
-    congestion::SteadyFactory,
     connection::{self, Voice, read_frame, write_frame},
     pace::Pace,
     room::{Fast, Room},

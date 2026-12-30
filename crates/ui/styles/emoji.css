@@ -1,0 +1,162 @@
+/* The emoji picker, with the measures and colours of emoji-mart, which the web client uses. */
+.emoji-picker {
+  --emoji-background: 20, 20, 26;
+  --emoji-input: 17, 17, 24;
+  --emoji-text: 216, 216, 222;
+  --emoji-line: rgba(255, 255, 255, 0.07);
+  width: 348px;
+  height: 400px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: normal;
+  color: rgb(var(--emoji-text));
+  background-color: rgb(var(--emoji-background));
+}
+
+.emoji-picker-wide {
+  width: 100%;
+}
+
+[data-theme='light'] .emoji-picker {
+  --emoji-background: 252, 252, 254;
+  --emoji-input: 232, 232, 241;
+  --emoji-text: 34, 33, 46;
+  --emoji-line: rgba(34, 30, 72, 0.1);
+}
+
+.emoji-search {
+  width: 100%;
+  display: block;
+  padding: 10px 28px 10px 31px;
+  border-radius: 10px;
+  outline: 0;
+  font-size: 14px;
+  line-height: normal;
+  color: rgb(var(--emoji-text));
+  background-color: var(--emoji-line);
+  transition: background-color 225ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.emoji-search::placeholder {
+  color: rgba(var(--emoji-text), 0.6);
+}
+
+.emoji-search:focus {
+  background-color: rgb(var(--emoji-input));
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-primary)), 0 1px 3px rgba(65, 69, 73, 0.2);
+}
+
+.emoji-search-icon {
+  position: absolute;
+  top: 11px;
+  color: rgba(var(--emoji-text), 0.7);
+}
+
+.emoji-title {
+  height: var(--emoji-cell);
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-color: rgba(var(--emoji-background), 0.9);
+}
+
+.emoji-button {
+  width: var(--emoji-cell);
+  height: var(--emoji-cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100%;
+  font-size: 24px;
+  line-height: 1;
+}
+
+[data-touch] .emoji-button,
+[data-viewport='mobile'] .emoji-button {
+  font-size: 28px;
+}
+
+.emoji-button:hover,
+.emoji-button-chosen {
+  background-color: var(--emoji-line);
+}
+
+.emoji-kinds {
+  position: relative;
+  display: flex;
+  padding: 12px 16px 12px 12px;
+  border-top: 1px solid var(--emoji-line);
+}
+
+.emoji-kind {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(var(--emoji-text), 0.65);
+  transition: color 225ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.emoji-kind:hover {
+  color: rgb(var(--emoji-text));
+}
+
+.emoji-kind-open,
+.emoji-kind-open:hover {
+  color: rgb(var(--accent-primary));
+}
+
+.emoji-kind-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background-color: rgb(var(--accent-primary));
+}
+
+.emoji-tone {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 100%;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.emoji-tones {
+  position: absolute;
+  z-index: 2;
+  top: 46px;
+  right: 12px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--emoji-line);
+  white-space: nowrap;
+  background-color: rgb(var(--emoji-background));
+  box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.05);
+}
+
+.emoji-tone-choice {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.emoji-tone-choice:hover {
+  color: #fff;
+  background-color: rgb(var(--accent-primary));
+}

@@ -84,32 +84,36 @@ test('generates every raster, ICO and ICNS output deterministically', async t =>
   await fs.mkdir(path.join(root, 'assets/brand'), { recursive: true });
   for (const name of Object.keys(sources)) await fs.copyFile(path.join(ROOT, 'assets/brand', name), path.join(root, 'assets/brand', name));
   await generateIcons(root);
-  for (const size of [16, 32, 48, 64, 128, 256, 512, 1024]) await png(path.join(root, `packages/desktop/build/icons/${size}x${size}.png`), size);
-  const web = name => path.join(root, 'packages/web/public/icons', name);
+  for (const size of [16, 32, 48, 64, 128, 256, 512, 1024]) await png(path.join(root, `crates/package/icons/${size}x${size}.png`), size);
+  const web = name => path.join(root, 'crates/ui/assets/icons', name);
   for (const [name, size] of Object.entries({ 'favicon-16.png': 16, 'favicon-32.png': 32, 'logo.png': 256, 'logo-mark.png': 256, 'symbol.png': 512, 'apple-touch-icon.png': 180, 'icon-192.png': 192, 'icon-512.png': 512, 'icon-maskable-512.png': 512 })) {
     const raw = await png(web(name), size);
     if (name === 'apple-touch-icon.png' || name === 'icon-maskable-512.png') for (let i = 3; i < raw.length; i += 4) assert.equal(raw[i], 255);
     if (['logo.png', 'icon-192.png', 'icon-512.png'].includes(name)) assert.equal(raw[3], 0, `${name} must not keep the black exterior matte`);
   }
-  const dock = await png(path.join(root, 'packages/desktop/build/icon.png'), 512);
-  const android = name => path.join(root, 'packages/mobile/android/res/drawable', name);
+  const android = name => path.join(root, 'crates/android/res/drawable', name);
   for (const [name, size] of [['ic_launcher.png', 192], ['ic_launcher_foreground.png', 432]]) {
     const pixels = await png(android(name), size);
     for (const corner of [0, size - 1, size * (size - 1), size * size - 1]) {
       assert.equal(pixels[corner * 4 + 3], 0, `${name} must not have an opaque corner`);
     }
     assert.ok(pixels.some((value, index) => index % 4 === 3 && value === 255));
-    assert.deepEqual(await fs.readFile(android(name)), await fs.readFile(path.join(ROOT, 'packages/mobile/android/res/drawable', name)));
+    assert.deepEqual(await fs.readFile(android(name)), await fs.readFile(path.join(ROOT, 'crates/android/res/drawable', name)));
   }
-  for (let y = 0; y < 50; y++) for (let x = 0; x < 512; x++) assert.equal(dock[(y * 512 + x) * 4 + 3], 0);
-  for (const [name, w, h] of [['tray-iconTemplate.png', 22, 22], ['tray-iconTemplate@2x.png', 44, 44]]) {
-    const raw = await png(path.join(root, 'packages/desktop/resources', name), w, h);
+  await png(path.join(root, 'crates/platform/pictures/app.png'), 256);
+  for (const [name, size, color] of [['symbol.png', 48, [124, 108, 246]], ['template.png', 44, [0, 0, 0]]]) {
+    const raw = await png(path.join(root, 'crates/platform/pictures', name), size);
     let alpha = 0;
-    for (let i = 0; i < raw.length; i += 4) { assert.equal(raw[i] + raw[i + 1] + raw[i + 2], 0); alpha += raw[i + 3]; }
+    for (let i = 0; i < raw.length; i += 4) {
+      // Where the mark was made smaller, its edge is a little brighter.
+      if (raw[i + 3] === 255) color.forEach((value, part) => assert.ok(Math.abs(raw[i + part] - value) <= 10));
+      alpha += raw[i + 3];
+    }
     assert.ok(alpha > 0);
   }
-  for (const [name, expected] of [['build/icon.ico', [16, 24, 32, 48, 64, 128, 256]], ['resources/tray-icon.ico', [16, 20, 24, 32, 40, 48]]]) {
-    const bytes = await fs.readFile(path.join(root, 'packages/desktop', name));
+  {
+    const expected = [16, 24, 32, 48, 64, 128, 256];
+    const bytes = await fs.readFile(path.join(root, 'crates/package/icons/icon.ico'));
     assert.equal(bytes.readUInt16LE(2), 1); assert.equal(bytes.readUInt16LE(4), expected.length);
     for (const [i, size] of expected.entries()) {
       const entry = 6 + i * 16, length = bytes.readUInt32LE(entry + 8), start = bytes.readUInt32LE(entry + 12);
@@ -118,15 +122,13 @@ test('generates every raster, ICO and ICNS output deterministically', async t =>
       const frame = bytes.subarray(start, start + length);
       if (frame.readUInt32LE(0) === 40) {
         assert.equal(frame.readInt32LE(4), size); assert.equal(frame.readInt32LE(8), size * 2);
-        if (name === 'build/icon.ico') {
-          assert.equal(frame.readUInt16LE(14), 32);
-          assert.ok(frame[40 + (size - 1) * size * 4 + 3] <= 2, 'The real ICO frame must not restore opaque black corners');
-        }
+        assert.equal(frame.readUInt16LE(14), 32);
+        assert.ok(frame[40 + (size - 1) * size * 4 + 3] <= 2, 'The real ICO frame must not restore opaque black corners');
       }
       else { const meta = await sharp(frame).metadata(); assert.equal(meta.width, size); assert.equal(meta.height, size); }
     }
   }
-  const icns = await fs.readFile(path.join(root, 'packages/desktop/build/icon.icns'));
+  const icns = await fs.readFile(path.join(root, 'crates/package/icons/icon.icns'));
   assert.equal(icns.toString('ascii', 0, 4), 'icns'); assert.equal(icns.readUInt32BE(4), icns.length);
   const chunks = [];
   for (let offset = 8; offset < icns.length;) {

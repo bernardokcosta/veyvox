@@ -1,6 +1,6 @@
 // Calls of real browsers over a network that can be made worse, with failures if asked for.
 import { performance } from 'node:perf_hooks';
-import { sleep } from '../../packages/web/e2e/cdp.mjs';
+import { sleep } from '../../crates/page/tests/browser/cdp.mjs';
 import { copyData } from '../lib/data.mjs';
 import { watchComputer } from '../lib/environment.mjs';
 import { round, summary } from '../lib/numbers.mjs';

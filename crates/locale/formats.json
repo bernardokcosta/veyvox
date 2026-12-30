@@ -1,0 +1,6453 @@
+{
+ "ar": {
+  "dates": {
+   "time": {
+    "halves": [
+     "ص",
+     "م"
+    ],
+    "pattern": "{h}:{mm} {half}"
+   },
+   "dayMonth": {
+    "months": [
+     "يناير",
+     "فبراير",
+     "مارس",
+     "أبريل",
+     "مايو",
+     "يونيو",
+     "يوليو",
+     "أغسطس",
+     "سبتمبر",
+     "أكتوبر",
+     "نوفمبر",
+     "ديسمبر"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "يناير",
+     "فبراير",
+     "مارس",
+     "أبريل",
+     "مايو",
+     "يونيو",
+     "يوليو",
+     "أغسطس",
+     "سبتمبر",
+     "أكتوبر",
+     "نوفمبر",
+     "ديسمبر"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "يناير",
+     "فبراير",
+     "مارس",
+     "أبريل",
+     "مايو",
+     "يونيو",
+     "يوليو",
+     "أغسطس",
+     "سبتمبر",
+     "أكتوبر",
+     "نوفمبر",
+     "ديسمبر"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "pattern": "{dd}‏/{MM}‏/{y}"
+   },
+   "numeric": {
+    "pattern": "{d}‏/{M}‏/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "الأحد",
+     "الاثنين",
+     "الثلاثاء",
+     "الأربعاء",
+     "الخميس",
+     "الجمعة",
+     "السبت"
+    ],
+    "months": [
+     "يناير",
+     "فبراير",
+     "مارس",
+     "أبريل",
+     "مايو",
+     "يونيو",
+     "يوليو",
+     "أغسطس",
+     "سبتمبر",
+     "أكتوبر",
+     "نوفمبر",
+     "ديسمبر"
+    ],
+    "pattern": "{weekday}، {d} {month} {y}"
+   },
+   "dateTime": {
+    "halves": [
+     "ص",
+     "م"
+    ],
+    "pattern": "{dd}‏/{MM}‏/{y}، {h}:{mm} {half}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "السنة الحالية",
+     "1": "السنة القادمة",
+     "-1": "السنة الماضية"
+    },
+    "past": {
+     "zero": "قبل {n} سنة",
+     "one": "قبل سنة واحدة",
+     "two": "قبل سنتين",
+     "few": "قبل {n} سنوات",
+     "many": "قبل {n} سنة",
+     "other": "قبل {n} سنة"
+    },
+    "future": {
+     "zero": "خلال {n} سنة",
+     "one": "خلال سنة واحدة",
+     "two": "خلال سنتين",
+     "few": "خلال {n} سنوات",
+     "many": "خلال {n} سنة",
+     "other": "خلال {n} سنة"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "هذا الشهر",
+     "1": "الشهر القادم",
+     "-1": "الشهر الماضي"
+    },
+    "past": {
+     "zero": "قبل {n} شهر",
+     "one": "قبل شهر واحد",
+     "two": "قبل شهرين",
+     "few": "قبل {n} أشهر",
+     "many": "قبل {n} شهرًا",
+     "other": "قبل {n} شهر"
+    },
+    "future": {
+     "zero": "خلال {n} شهر",
+     "one": "خلال شهر واحد",
+     "two": "خلال شهرين",
+     "few": "خلال {n} أشهر",
+     "many": "خلال {n} شهرًا",
+     "other": "خلال {n} شهر"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "هذا الأسبوع",
+     "1": "الأسبوع القادم",
+     "-1": "الأسبوع الماضي"
+    },
+    "past": {
+     "zero": "قبل {n} أسبوع",
+     "one": "قبل أسبوع واحد",
+     "two": "قبل أسبوعين",
+     "few": "قبل {n} أسابيع",
+     "many": "قبل {n} أسبوعًا",
+     "other": "قبل {n} أسبوع"
+    },
+    "future": {
+     "zero": "خلال {n} أسبوع",
+     "one": "خلال أسبوع واحد",
+     "two": "خلال أسبوعين",
+     "few": "خلال {n} أسابيع",
+     "many": "خلال {n} أسبوعًا",
+     "other": "خلال {n} أسبوع"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "اليوم",
+     "1": "غدًا",
+     "2": "بعد الغد",
+     "-2": "أول أمس",
+     "-1": "أمس"
+    },
+    "past": {
+     "zero": "قبل {n} يوم",
+     "one": "قبل يوم واحد",
+     "two": "قبل يومين",
+     "few": "قبل {n} أيام",
+     "many": "قبل {n} يومًا",
+     "other": "قبل {n} يوم"
+    },
+    "future": {
+     "zero": "خلال {n} يوم",
+     "one": "خلال يوم واحد",
+     "two": "خلال يومين",
+     "few": "خلال {n} أيام",
+     "many": "خلال {n} يومًا",
+     "other": "خلال {n} يوم"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "الساعة الحالية"
+    },
+    "past": {
+     "zero": "قبل {n} ساعة",
+     "one": "قبل ساعة واحدة",
+     "two": "قبل ساعتين",
+     "few": "قبل {n} ساعات",
+     "many": "قبل {n} ساعة",
+     "other": "قبل {n} ساعة"
+    },
+    "future": {
+     "zero": "خلال {n} ساعة",
+     "one": "خلال ساعة واحدة",
+     "two": "خلال ساعتين",
+     "few": "خلال {n} ساعات",
+     "many": "خلال {n} ساعة",
+     "other": "خلال {n} ساعة"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "هذه الدقيقة"
+    },
+    "past": {
+     "zero": "قبل {n} دقيقة",
+     "one": "قبل دقيقة واحدة",
+     "two": "قبل دقيقتين",
+     "few": "قبل {n} دقائق",
+     "many": "قبل {n} دقيقة",
+     "other": "قبل {n} دقيقة"
+    },
+    "future": {
+     "zero": "خلال {n} دقيقة",
+     "one": "خلال دقيقة واحدة",
+     "two": "خلال دقيقتين",
+     "few": "خلال {n} دقائق",
+     "many": "خلال {n} دقيقة",
+     "other": "خلال {n} دقيقة"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "الآن"
+    },
+    "past": {
+     "zero": "قبل {n} ثانية",
+     "one": "قبل ثانية واحدة",
+     "two": "قبل ثانيتين",
+     "few": "قبل {n} ثوانِ",
+     "many": "قبل {n} ثانية",
+     "other": "قبل {n} ثانية"
+    },
+    "future": {
+     "zero": "خلال {n} ثانية",
+     "one": "خلال ثانية واحدة",
+     "two": "خلال ثانيتين",
+     "few": "خلال {n} ثوانٍ",
+     "many": "خلال {n} ثانية",
+     "other": "خلال {n} ثانية"
+    }
+   }
+  },
+  "number": {
+   "decimal": ".",
+   "group": ",",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}‎%‎"
+  },
+  "bytes": [
+   {
+    "zero": "{n} بايت",
+    "one": "{n} بايت",
+    "two": "{n} بايت",
+    "few": "{n} بايت",
+    "many": "{n} بايت",
+    "other": "{n} بايت",
+    "fraction": "{n} بايت"
+   },
+   {
+    "zero": "{n} كيلوبايت",
+    "one": "{n} كيلوبايت",
+    "two": "{n} كيلوبايت",
+    "few": "{n} كيلوبايت",
+    "many": "{n} كيلوبايت",
+    "other": "{n} كيلوبايت",
+    "fraction": "{n} كيلوبايت"
+   },
+   {
+    "zero": "{n} م.ب",
+    "one": "{n} م.ب",
+    "two": "{n} م.ب",
+    "few": "{n} م.ب",
+    "many": "{n} م.ب",
+    "other": "{n} م.ب",
+    "fraction": "{n} م.ب"
+   },
+   {
+    "zero": "{n} غ.ب",
+    "one": "{n} غ.ب",
+    "two": "{n} غ.ب",
+    "few": "{n} غ.ب",
+    "many": "{n} غ.ب",
+    "other": "{n} غ.ب",
+    "fraction": "{n} غ.ب"
+   },
+   {
+    "zero": "{n} تيرابايت",
+    "one": "{n} تيرابايت",
+    "two": "{n} تيرابايت",
+    "few": "{n} تيرابايت",
+    "many": "{n} تيرابايت",
+    "other": "{n} تيرابايت",
+    "fraction": "{n} تيرابايت"
+   }
+  ],
+  "millisecond": {
+   "zero": "{n} ملي ث",
+   "one": "{n} ملي ث",
+   "two": "{n} ملي ث",
+   "few": "{n} ملي ث",
+   "many": "{n} ملي ث",
+   "other": "{n} ملي ث",
+   "fraction": "{n} ملي ث"
+  },
+  "list": {
+   "two": " و",
+   "first": " و",
+   "middle": " و",
+   "last": " و"
+  }
+ },
+ "cs": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "pattern": "{d}. {M}."
+   },
+   "dayMonthYear": {
+    "pattern": "{d}. {M}. {y}"
+   },
+   "long": {
+    "months": [
+     "ledna",
+     "února",
+     "března",
+     "dubna",
+     "května",
+     "června",
+     "července",
+     "srpna",
+     "září",
+     "října",
+     "listopadu",
+     "prosince"
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "medium": {
+    "pattern": "{d}. {M}. {y}"
+   },
+   "numeric": {
+    "pattern": "{d}. {M}. {y}"
+   },
+   "full": {
+    "weekdays": [
+     "neděle",
+     "pondělí",
+     "úterý",
+     "středa",
+     "čtvrtek",
+     "pátek",
+     "sobota"
+    ],
+    "months": [
+     "ledna",
+     "února",
+     "března",
+     "dubna",
+     "května",
+     "června",
+     "července",
+     "srpna",
+     "září",
+     "října",
+     "listopadu",
+     "prosince"
+    ],
+    "pattern": "{weekday} {d}. {month} {y}"
+   },
+   "dateTime": {
+    "pattern": "{d}. {M}. {y} {H}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "tento rok",
+     "1": "příští rok",
+     "-1": "minulý rok"
+    },
+    "past": {
+     "other": "před {n} lety",
+     "one": "před {n} rokem",
+     "few": "před {n} lety"
+    },
+    "future": {
+     "other": "za {n} let",
+     "one": "za {n} rok",
+     "few": "za {n} roky"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "tento měsíc",
+     "1": "příští měsíc",
+     "-1": "minulý měsíc"
+    },
+    "past": {
+     "other": "před {n} měsíci",
+     "one": "před {n} měsícem",
+     "few": "před {n} měsíci"
+    },
+    "future": {
+     "other": "za {n} měsíců",
+     "one": "za {n} měsíc",
+     "few": "za {n} měsíce"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "tento týden",
+     "1": "příští týden",
+     "-1": "minulý týden"
+    },
+    "past": {
+     "other": "před {n} týdny",
+     "one": "před {n} týdnem",
+     "few": "před {n} týdny"
+    },
+    "future": {
+     "other": "za {n} týdnů",
+     "one": "za {n} týden",
+     "few": "za {n} týdny"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "dnes",
+     "1": "zítra",
+     "2": "pozítří",
+     "-2": "předevčírem",
+     "-1": "včera"
+    },
+    "past": {
+     "other": "před {n} dny",
+     "one": "před {n} dnem",
+     "few": "před {n} dny"
+    },
+    "future": {
+     "other": "za {n} dní",
+     "one": "za {n} den",
+     "few": "za {n} dny"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "tuto hodinu"
+    },
+    "past": {
+     "other": "před {n} hodinami",
+     "one": "před {n} hodinou",
+     "few": "před {n} hodinami"
+    },
+    "future": {
+     "other": "za {n} hodin",
+     "one": "za {n} hodinu",
+     "few": "za {n} hodiny"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "tuto minutu"
+    },
+    "past": {
+     "other": "před {n} minutami",
+     "one": "před {n} minutou",
+     "few": "před {n} minutami"
+    },
+    "future": {
+     "other": "za {n} minut",
+     "one": "za {n} minutu",
+     "few": "za {n} minuty"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "nyní"
+    },
+    "past": {
+     "other": "před {n} sekundami",
+     "one": "před {n} sekundou",
+     "few": "před {n} sekundami"
+    },
+    "future": {
+     "other": "za {n} sekund",
+     "one": "za {n} sekundu",
+     "few": "za {n} sekundy"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": " ",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "other": "{n} B",
+    "one": "{n} B",
+    "few": "{n} B",
+    "fraction": "{n} B"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "few": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "few": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "few": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "few": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "few": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " a ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " a "
+  }
+ },
+ "da": {
+  "dates": {
+   "time": {
+    "pattern": "{H}.{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mar.",
+     "apr.",
+     "maj",
+     "jun.",
+     "jul.",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d}. {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mar.",
+     "apr.",
+     "maj",
+     "jun.",
+     "jul.",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "long": {
+    "months": [
+     "januar",
+     "februar",
+     "marts",
+     "april",
+     "maj",
+     "juni",
+     "juli",
+     "august",
+     "september",
+     "oktober",
+     "november",
+     "december"
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mar.",
+     "apr.",
+     "maj",
+     "jun.",
+     "jul.",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{d}.{M}.{y}"
+   },
+   "full": {
+    "weekdays": [
+     "søndag",
+     "mandag",
+     "tirsdag",
+     "onsdag",
+     "torsdag",
+     "fredag",
+     "lørdag"
+    ],
+    "months": [
+     "januar",
+     "februar",
+     "marts",
+     "april",
+     "maj",
+     "juni",
+     "juli",
+     "august",
+     "september",
+     "oktober",
+     "november",
+     "december"
+    ],
+    "pattern": "{weekday} den {d}. {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mar.",
+     "apr.",
+     "maj",
+     "jun.",
+     "jul.",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d}. {month} {y}, {HH}.{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "i år",
+     "1": "næste år",
+     "-1": "sidste år"
+    },
+    "past": {
+     "other": "for {n} år siden",
+     "one": "for {n} år siden"
+    },
+    "future": {
+     "other": "om {n} år",
+     "one": "om {n} år"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "denne måned",
+     "1": "næste måned",
+     "-1": "sidste måned"
+    },
+    "past": {
+     "other": "for {n} måneder siden",
+     "one": "for {n} måned siden"
+    },
+    "future": {
+     "other": "om {n} måneder",
+     "one": "om {n} måned"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "denne uge",
+     "1": "næste uge",
+     "-1": "sidste uge"
+    },
+    "past": {
+     "other": "for {n} uger siden",
+     "one": "for {n} uge siden"
+    },
+    "future": {
+     "other": "om {n} uger",
+     "one": "om {n} uge"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "i dag",
+     "1": "i morgen",
+     "2": "i overmorgen",
+     "-2": "i forgårs",
+     "-1": "i går"
+    },
+    "past": {
+     "other": "for {n} dage siden",
+     "one": "for {n} dag siden"
+    },
+    "future": {
+     "other": "om {n} dage",
+     "one": "om {n} dag"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "denne time"
+    },
+    "past": {
+     "other": "for {n} timer siden",
+     "one": "for {n} time siden"
+    },
+    "future": {
+     "other": "om {n} timer",
+     "one": "om {n} time"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "dette minut"
+    },
+    "past": {
+     "other": "for {n} minutter siden",
+     "one": "for {n} minut siden"
+    },
+    "future": {
+     "other": "om {n} minutter",
+     "one": "om {n} minut"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "nu"
+    },
+    "past": {
+     "other": "for {n} sekunder siden",
+     "one": "for {n} sekund siden"
+    },
+    "future": {
+     "other": "om {n} sekunder",
+     "one": "om {n} sekund"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "other": "{n} B",
+    "one": "{n} B",
+    "fraction": "{n} B"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " og ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " og "
+  }
+ },
+ "de": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "Jan.",
+     "Feb.",
+     "März",
+     "Apr.",
+     "Mai",
+     "Juni",
+     "Juli",
+     "Aug.",
+     "Sept.",
+     "Okt.",
+     "Nov.",
+     "Dez."
+    ],
+    "pattern": "{d}. {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "Jan.",
+     "Feb.",
+     "März",
+     "Apr.",
+     "Mai",
+     "Juni",
+     "Juli",
+     "Aug.",
+     "Sept.",
+     "Okt.",
+     "Nov.",
+     "Dez."
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "long": {
+    "months": [
+     "Januar",
+     "Februar",
+     "März",
+     "April",
+     "Mai",
+     "Juni",
+     "Juli",
+     "August",
+     "September",
+     "Oktober",
+     "November",
+     "Dezember"
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "medium": {
+    "pattern": "{dd}.{MM}.{y}"
+   },
+   "numeric": {
+    "pattern": "{d}.{M}.{y}"
+   },
+   "full": {
+    "weekdays": [
+     "Sonntag",
+     "Montag",
+     "Dienstag",
+     "Mittwoch",
+     "Donnerstag",
+     "Freitag",
+     "Samstag"
+    ],
+    "months": [
+     "Januar",
+     "Februar",
+     "März",
+     "April",
+     "Mai",
+     "Juni",
+     "Juli",
+     "August",
+     "September",
+     "Oktober",
+     "November",
+     "Dezember"
+    ],
+    "pattern": "{weekday}, {d}. {month} {y}"
+   },
+   "dateTime": {
+    "pattern": "{dd}.{MM}.{y}, {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "dieses Jahr",
+     "1": "nächstes Jahr",
+     "-1": "letztes Jahr"
+    },
+    "past": {
+     "other": "vor {n} Jahren",
+     "one": "vor {n} Jahr"
+    },
+    "future": {
+     "other": "in {n} Jahren",
+     "one": "in {n} Jahr"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "diesen Monat",
+     "1": "nächsten Monat",
+     "-1": "letzten Monat"
+    },
+    "past": {
+     "other": "vor {n} Monaten",
+     "one": "vor {n} Monat"
+    },
+    "future": {
+     "other": "in {n} Monaten",
+     "one": "in {n} Monat"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "diese Woche",
+     "1": "nächste Woche",
+     "-1": "letzte Woche"
+    },
+    "past": {
+     "other": "vor {n} Wochen",
+     "one": "vor {n} Woche"
+    },
+    "future": {
+     "other": "in {n} Wochen",
+     "one": "in {n} Woche"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "heute",
+     "1": "morgen",
+     "2": "übermorgen",
+     "-2": "vorgestern",
+     "-1": "gestern"
+    },
+    "past": {
+     "other": "vor {n} Tagen",
+     "one": "vor {n} Tag"
+    },
+    "future": {
+     "other": "in {n} Tagen",
+     "one": "in {n} Tag"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "in dieser Stunde"
+    },
+    "past": {
+     "other": "vor {n} Stunden",
+     "one": "vor {n} Stunde"
+    },
+    "future": {
+     "other": "in {n} Stunden",
+     "one": "in {n} Stunde"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "in dieser Minute"
+    },
+    "past": {
+     "other": "vor {n} Minuten",
+     "one": "vor {n} Minute"
+    },
+    "future": {
+     "other": "in {n} Minuten",
+     "one": "in {n} Minute"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "jetzt"
+    },
+    "past": {
+     "other": "vor {n} Sekunden",
+     "one": "vor {n} Sekunde"
+    },
+    "future": {
+     "other": "in {n} Sekunden",
+     "one": "in {n} Sekunde"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "other": "{n} Byte",
+    "one": "{n} Byte",
+    "fraction": "{n} Byte"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " und ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " und "
+  }
+ },
+ "en": {
+  "dates": {
+   "time": {
+    "halves": [
+     "AM",
+     "PM"
+    ],
+    "pattern": "{h}:{mm} {half}"
+   },
+   "dayMonth": {
+    "months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct",
+     "Nov",
+     "Dec"
+    ],
+    "pattern": "{month} {d}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct",
+     "Nov",
+     "Dec"
+    ],
+    "pattern": "{month} {d}, {y}"
+   },
+   "long": {
+    "months": [
+     "January",
+     "February",
+     "March",
+     "April",
+     "May",
+     "June",
+     "July",
+     "August",
+     "September",
+     "October",
+     "November",
+     "December"
+    ],
+    "pattern": "{month} {d}, {y}"
+   },
+   "medium": {
+    "months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct",
+     "Nov",
+     "Dec"
+    ],
+    "pattern": "{month} {d}, {y}"
+   },
+   "numeric": {
+    "pattern": "{M}/{d}/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "Sunday",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday",
+     "Saturday"
+    ],
+    "months": [
+     "January",
+     "February",
+     "March",
+     "April",
+     "May",
+     "June",
+     "July",
+     "August",
+     "September",
+     "October",
+     "November",
+     "December"
+    ],
+    "pattern": "{weekday}, {month} {d}, {y}"
+   },
+   "dateTime": {
+    "months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct",
+     "Nov",
+     "Dec"
+    ],
+    "halves": [
+     "AM",
+     "PM"
+    ],
+    "pattern": "{month} {d}, {y}, {h}:{mm} {half}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "this year",
+     "1": "next year",
+     "-1": "last year"
+    },
+    "past": {
+     "other": "{n} years ago",
+     "one": "{n} year ago"
+    },
+    "future": {
+     "other": "in {n} years",
+     "one": "in {n} year"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "this month",
+     "1": "next month",
+     "-1": "last month"
+    },
+    "past": {
+     "other": "{n} months ago",
+     "one": "{n} month ago"
+    },
+    "future": {
+     "other": "in {n} months",
+     "one": "in {n} month"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "this week",
+     "1": "next week",
+     "-1": "last week"
+    },
+    "past": {
+     "other": "{n} weeks ago",
+     "one": "{n} week ago"
+    },
+    "future": {
+     "other": "in {n} weeks",
+     "one": "in {n} week"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "today",
+     "1": "tomorrow",
+     "-1": "yesterday"
+    },
+    "past": {
+     "other": "{n} days ago",
+     "one": "{n} day ago"
+    },
+    "future": {
+     "other": "in {n} days",
+     "one": "in {n} day"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "this hour"
+    },
+    "past": {
+     "other": "{n} hours ago",
+     "one": "{n} hour ago"
+    },
+    "future": {
+     "other": "in {n} hours",
+     "one": "in {n} hour"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "this minute"
+    },
+    "past": {
+     "other": "{n} minutes ago",
+     "one": "{n} minute ago"
+    },
+    "future": {
+     "other": "in {n} minutes",
+     "one": "in {n} minute"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "now"
+    },
+    "past": {
+     "other": "{n} seconds ago",
+     "one": "{n} second ago"
+    },
+    "future": {
+     "other": "in {n} seconds",
+     "one": "in {n} second"
+    }
+   }
+  },
+  "number": {
+   "decimal": ".",
+   "group": ",",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n} byte",
+    "one": "{n} byte",
+    "fraction": "{n} byte"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " and ",
+   "first": ", ",
+   "middle": ", ",
+   "last": ", and "
+  }
+ },
+ "es": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "ene",
+     "feb",
+     "mar",
+     "abr",
+     "may",
+     "jun",
+     "jul",
+     "ago",
+     "sept",
+     "oct",
+     "nov",
+     "dic"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "ene",
+     "feb",
+     "mar",
+     "abr",
+     "may",
+     "jun",
+     "jul",
+     "ago",
+     "sept",
+     "oct",
+     "nov",
+     "dic"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "enero",
+     "febrero",
+     "marzo",
+     "abril",
+     "mayo",
+     "junio",
+     "julio",
+     "agosto",
+     "septiembre",
+     "octubre",
+     "noviembre",
+     "diciembre"
+    ],
+    "pattern": "{d} de {month} de {y}"
+   },
+   "medium": {
+    "months": [
+     "ene",
+     "feb",
+     "mar",
+     "abr",
+     "may",
+     "jun",
+     "jul",
+     "ago",
+     "sept",
+     "oct",
+     "nov",
+     "dic"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{d}/{M}/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "domingo",
+     "lunes",
+     "martes",
+     "miércoles",
+     "jueves",
+     "viernes",
+     "sábado"
+    ],
+    "months": [
+     "enero",
+     "febrero",
+     "marzo",
+     "abril",
+     "mayo",
+     "junio",
+     "julio",
+     "agosto",
+     "septiembre",
+     "octubre",
+     "noviembre",
+     "diciembre"
+    ],
+    "pattern": "{weekday}, {d} de {month} de {y}"
+   },
+   "dateTime": {
+    "months": [
+     "ene",
+     "feb",
+     "mar",
+     "abr",
+     "may",
+     "jun",
+     "jul",
+     "ago",
+     "sept",
+     "oct",
+     "nov",
+     "dic"
+    ],
+    "pattern": "{d} {month} {y}, {H}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "este año",
+     "1": "el próximo año",
+     "-1": "el año pasado"
+    },
+    "past": {
+     "other": "hace {n} años",
+     "one": "hace {n} año"
+    },
+    "future": {
+     "other": "dentro de {n} años",
+     "one": "dentro de {n} año"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "este mes",
+     "1": "el próximo mes",
+     "-1": "el mes pasado"
+    },
+    "past": {
+     "other": "hace {n} meses",
+     "one": "hace {n} mes"
+    },
+    "future": {
+     "other": "dentro de {n} meses",
+     "one": "dentro de {n} mes"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "esta semana",
+     "1": "la próxima semana",
+     "-1": "la semana pasada"
+    },
+    "past": {
+     "other": "hace {n} semanas",
+     "one": "hace {n} semana"
+    },
+    "future": {
+     "other": "dentro de {n} semanas",
+     "one": "dentro de {n} semana"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "hoy",
+     "1": "mañana",
+     "2": "pasado mañana",
+     "-2": "anteayer",
+     "-1": "ayer"
+    },
+    "past": {
+     "other": "hace {n} días",
+     "one": "hace {n} día"
+    },
+    "future": {
+     "other": "dentro de {n} días",
+     "one": "dentro de {n} día"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "esta hora"
+    },
+    "past": {
+     "other": "hace {n} horas",
+     "one": "hace {n} hora"
+    },
+    "future": {
+     "other": "dentro de {n} horas",
+     "one": "dentro de {n} hora"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "este minuto"
+    },
+    "past": {
+     "other": "hace {n} minutos",
+     "one": "hace {n} minuto"
+    },
+    "future": {
+     "other": "dentro de {n} minutos",
+     "one": "dentro de {n} minuto"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "ahora"
+    },
+    "past": {
+     "other": "hace {n} segundos",
+     "one": "hace {n} segundo"
+    },
+    "future": {
+     "other": "dentro de {n} segundos",
+     "one": "dentro de {n} segundo"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 5,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "other": "{n} B",
+    "one": "{n} B",
+    "fraction": "{n} B"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " y ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " y "
+  }
+ },
+ "fi": {
+  "dates": {
+   "time": {
+    "pattern": "{H}.{mm}"
+   },
+   "dayMonth": {
+    "pattern": "{d}.{M}."
+   },
+   "dayMonthYear": {
+    "pattern": "{d}.{M}.{y}"
+   },
+   "long": {
+    "months": [
+     "tammikuuta",
+     "helmikuuta",
+     "maaliskuuta",
+     "huhtikuuta",
+     "toukokuuta",
+     "kesäkuuta",
+     "heinäkuuta",
+     "elokuuta",
+     "syyskuuta",
+     "lokakuuta",
+     "marraskuuta",
+     "joulukuuta"
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "medium": {
+    "pattern": "{d}.{M}.{y}"
+   },
+   "numeric": {
+    "pattern": "{d}.{M}.{y}"
+   },
+   "full": {
+    "weekdays": [
+     "sunnuntaina",
+     "maanantaina",
+     "tiistaina",
+     "keskiviikkona",
+     "torstaina",
+     "perjantaina",
+     "lauantaina"
+    ],
+    "months": [
+     "tammikuuta",
+     "helmikuuta",
+     "maaliskuuta",
+     "huhtikuuta",
+     "toukokuuta",
+     "kesäkuuta",
+     "heinäkuuta",
+     "elokuuta",
+     "syyskuuta",
+     "lokakuuta",
+     "marraskuuta",
+     "joulukuuta"
+    ],
+    "pattern": "{weekday} {d}. {month} {y}"
+   },
+   "dateTime": {
+    "pattern": "{d}.{M}.{y} klo {H}.{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "tänä vuonna",
+     "1": "ensi vuonna",
+     "-1": "viime vuonna"
+    },
+    "past": {
+     "other": "{n} vuotta sitten",
+     "one": "{n} vuosi sitten"
+    },
+    "future": {
+     "other": "{n} vuoden päästä",
+     "one": "{n} vuoden päästä"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "tässä kuussa",
+     "1": "ensi kuussa",
+     "-1": "viime kuussa"
+    },
+    "past": {
+     "other": "{n} kuukautta sitten",
+     "one": "{n} kuukausi sitten"
+    },
+    "future": {
+     "other": "{n} kuukauden päästä",
+     "one": "{n} kuukauden päästä"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "tällä viikolla",
+     "1": "ensi viikolla",
+     "-1": "viime viikolla"
+    },
+    "past": {
+     "other": "{n} viikkoa sitten",
+     "one": "{n} viikko sitten"
+    },
+    "future": {
+     "other": "{n} viikon päästä",
+     "one": "{n} viikon päästä"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "tänään",
+     "1": "huomenna",
+     "2": "ylihuomenna",
+     "-2": "toissa päivänä",
+     "-1": "eilen"
+    },
+    "past": {
+     "other": "{n} päivää sitten",
+     "one": "{n} päivä sitten"
+    },
+    "future": {
+     "other": "{n} päivän päästä",
+     "one": "{n} päivän päästä"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "tämän tunnin aikana"
+    },
+    "past": {
+     "other": "{n} tuntia sitten",
+     "one": "{n} tunti sitten"
+    },
+    "future": {
+     "other": "{n} tunnin päästä",
+     "one": "{n} tunnin päästä"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "tämän minuutin aikana"
+    },
+    "past": {
+     "other": "{n} minuuttia sitten",
+     "one": "{n} minuutti sitten"
+    },
+    "future": {
+     "other": "{n} minuutin päästä",
+     "one": "{n} minuutin päästä"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "nyt"
+    },
+    "past": {
+     "other": "{n} sekuntia sitten",
+     "one": "{n} sekunti sitten"
+    },
+    "future": {
+     "other": "{n} sekunnin päästä",
+     "one": "{n} sekunnin päästä"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": " ",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "other": "{n} t",
+    "one": "{n} t",
+    "fraction": "{n} t"
+   },
+   {
+    "other": "{n} kt",
+    "one": "{n} kt",
+    "fraction": "{n} kt"
+   },
+   {
+    "other": "{n} Mt",
+    "one": "{n} Mt",
+    "fraction": "{n} Mt"
+   },
+   {
+    "other": "{n} Gt",
+    "one": "{n} Gt",
+    "fraction": "{n} Gt"
+   },
+   {
+    "other": "{n} Tt",
+    "one": "{n} Tt",
+    "fraction": "{n} Tt"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " ja ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " ja "
+  }
+ },
+ "fr": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "janv.",
+     "févr.",
+     "mars",
+     "avr.",
+     "mai",
+     "juin",
+     "juil.",
+     "août",
+     "sept.",
+     "oct.",
+     "nov.",
+     "déc."
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "janv.",
+     "févr.",
+     "mars",
+     "avr.",
+     "mai",
+     "juin",
+     "juil.",
+     "août",
+     "sept.",
+     "oct.",
+     "nov.",
+     "déc."
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "janvier",
+     "février",
+     "mars",
+     "avril",
+     "mai",
+     "juin",
+     "juillet",
+     "août",
+     "septembre",
+     "octobre",
+     "novembre",
+     "décembre"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "janv.",
+     "févr.",
+     "mars",
+     "avr.",
+     "mai",
+     "juin",
+     "juil.",
+     "août",
+     "sept.",
+     "oct.",
+     "nov.",
+     "déc."
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{dd}/{MM}/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "dimanche",
+     "lundi",
+     "mardi",
+     "mercredi",
+     "jeudi",
+     "vendredi",
+     "samedi"
+    ],
+    "months": [
+     "janvier",
+     "février",
+     "mars",
+     "avril",
+     "mai",
+     "juin",
+     "juillet",
+     "août",
+     "septembre",
+     "octobre",
+     "novembre",
+     "décembre"
+    ],
+    "pattern": "{weekday} {d} {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "janv.",
+     "févr.",
+     "mars",
+     "avr.",
+     "mai",
+     "juin",
+     "juil.",
+     "août",
+     "sept.",
+     "oct.",
+     "nov.",
+     "déc."
+    ],
+    "pattern": "{d} {month} {y}, {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "cette année",
+     "1": "l’année prochaine",
+     "-1": "l’année dernière"
+    },
+    "past": {
+     "one": "il y a {n} an",
+     "other": "il y a {n} ans"
+    },
+    "future": {
+     "one": "dans {n} an",
+     "other": "dans {n} ans"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "ce mois-ci",
+     "1": "le mois prochain",
+     "-1": "le mois dernier"
+    },
+    "past": {
+     "one": "il y a {n} mois",
+     "other": "il y a {n} mois"
+    },
+    "future": {
+     "one": "dans {n} mois",
+     "other": "dans {n} mois"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "cette semaine",
+     "1": "la semaine prochaine",
+     "-1": "la semaine dernière"
+    },
+    "past": {
+     "one": "il y a {n} semaine",
+     "other": "il y a {n} semaines"
+    },
+    "future": {
+     "one": "dans {n} semaine",
+     "other": "dans {n} semaines"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "aujourd’hui",
+     "1": "demain",
+     "2": "après-demain",
+     "-2": "avant-hier",
+     "-1": "hier"
+    },
+    "past": {
+     "one": "il y a {n} jour",
+     "other": "il y a {n} jours"
+    },
+    "future": {
+     "one": "dans {n} jour",
+     "other": "dans {n} jours"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "cette heure-ci"
+    },
+    "past": {
+     "one": "il y a {n} heure",
+     "other": "il y a {n} heures"
+    },
+    "future": {
+     "one": "dans {n} heure",
+     "other": "dans {n} heures"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "cette minute-ci"
+    },
+    "past": {
+     "one": "il y a {n} minute",
+     "other": "il y a {n} minutes"
+    },
+    "future": {
+     "one": "dans {n} minute",
+     "other": "dans {n} minutes"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "maintenant"
+    },
+    "past": {
+     "one": "il y a {n} seconde",
+     "other": "il y a {n} secondes"
+    },
+    "future": {
+     "one": "dans {n} seconde",
+     "other": "dans {n} secondes"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": " ",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "one": "{n} o",
+    "other": "{n} o",
+    "fraction": "{n} o"
+   },
+   {
+    "one": "{n} ko",
+    "other": "{n} ko",
+    "fraction": "{n} ko"
+   },
+   {
+    "one": "{n} Mo",
+    "other": "{n} Mo",
+    "fraction": "{n} Mo"
+   },
+   {
+    "one": "{n} Go",
+    "other": "{n} Go",
+    "fraction": "{n} Go"
+   },
+   {
+    "one": "{n} To",
+    "other": "{n} To",
+    "fraction": "{n} To"
+   }
+  ],
+  "millisecond": {
+   "one": "{n} ms",
+   "other": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " et ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " et "
+  }
+ },
+ "hi": {
+  "dates": {
+   "time": {
+    "halves": [
+     "am",
+     "pm"
+    ],
+    "pattern": "{h}:{mm} {half}"
+   },
+   "dayMonth": {
+    "months": [
+     "जन॰",
+     "फ़र॰",
+     "मार्च",
+     "अप्रैल",
+     "मई",
+     "जून",
+     "जुल॰",
+     "अग॰",
+     "सित॰",
+     "अक्टू॰",
+     "नव॰",
+     "दिस॰"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "जन॰",
+     "फ़र॰",
+     "मार्च",
+     "अप्रैल",
+     "मई",
+     "जून",
+     "जुल॰",
+     "अग॰",
+     "सित॰",
+     "अक्टू॰",
+     "नव॰",
+     "दिस॰"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "जनवरी",
+     "फ़रवरी",
+     "मार्च",
+     "अप्रैल",
+     "मई",
+     "जून",
+     "जुलाई",
+     "अगस्त",
+     "सितंबर",
+     "अक्टूबर",
+     "नवंबर",
+     "दिसंबर"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "जन॰",
+     "फ़र॰",
+     "मार्च",
+     "अप्रैल",
+     "मई",
+     "जून",
+     "जुल॰",
+     "अग॰",
+     "सित॰",
+     "अक्टू॰",
+     "नव॰",
+     "दिस॰"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{d}/{M}/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "रविवार",
+     "सोमवार",
+     "मंगलवार",
+     "बुधवार",
+     "गुरुवार",
+     "शुक्रवार",
+     "शनिवार"
+    ],
+    "months": [
+     "जनवरी",
+     "फ़रवरी",
+     "मार्च",
+     "अप्रैल",
+     "मई",
+     "जून",
+     "जुलाई",
+     "अगस्त",
+     "सितंबर",
+     "अक्टूबर",
+     "नवंबर",
+     "दिसंबर"
+    ],
+    "pattern": "{weekday}, {d} {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "जन॰",
+     "फ़र॰",
+     "मार्च",
+     "अप्रैल",
+     "मई",
+     "जून",
+     "जुल॰",
+     "अग॰",
+     "सित॰",
+     "अक्टू॰",
+     "नव॰",
+     "दिस॰"
+    ],
+    "halves": [
+     "am",
+     "pm"
+    ],
+    "pattern": "{d} {month} {y}, {h}:{mm} {half}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "इस वर्ष",
+     "1": "अगला वर्ष",
+     "-1": "पिछला वर्ष"
+    },
+    "past": {
+     "one": "{n} वर्ष पहले",
+     "other": "{n} वर्ष पहले"
+    },
+    "future": {
+     "one": "{n} वर्ष में",
+     "other": "{n} वर्ष में"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "इस माह",
+     "1": "अगला माह",
+     "-1": "पिछला माह"
+    },
+    "past": {
+     "one": "{n} माह पहले",
+     "other": "{n} माह पहले"
+    },
+    "future": {
+     "one": "{n} माह में",
+     "other": "{n} माह में"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "इस सप्ताह",
+     "1": "अगला सप्ताह",
+     "-1": "पिछला सप्ताह"
+    },
+    "past": {
+     "one": "{n} सप्ताह पहले",
+     "other": "{n} सप्ताह पहले"
+    },
+    "future": {
+     "one": "{n} सप्ताह में",
+     "other": "{n} सप्ताह में"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "आज",
+     "1": "कल",
+     "2": "परसों",
+     "-2": "परसों",
+     "-1": "कल"
+    },
+    "past": {
+     "one": "{n} दिन पहले",
+     "other": "{n} दिन पहले"
+    },
+    "future": {
+     "one": "{n} दिन में",
+     "other": "{n} दिन में"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "यह घंटा"
+    },
+    "past": {
+     "one": "{n} घंटे पहले",
+     "other": "{n} घंटे पहले"
+    },
+    "future": {
+     "one": "{n} घंटे में",
+     "other": "{n} घंटे में"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "यह मिनट"
+    },
+    "past": {
+     "one": "{n} मिनट पहले",
+     "other": "{n} मिनट पहले"
+    },
+    "future": {
+     "one": "{n} मिनट में",
+     "other": "{n} मिनट में"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "अब"
+    },
+    "past": {
+     "one": "{n} सेकंड पहले",
+     "other": "{n} सेकंड पहले"
+    },
+    "future": {
+     "one": "{n} सेकंड में",
+     "other": "{n} सेकंड में"
+    }
+   }
+  },
+  "number": {
+   "decimal": ".",
+   "group": ",",
+   "secondary": 2,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "one": "{n} बाइट",
+    "other": "{n} बाइट",
+    "fraction": "{n} बाइट"
+   },
+   {
+    "one": "{n} kB",
+    "other": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "one": "{n} MB",
+    "other": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "one": "{n} GB",
+    "other": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "one": "{n} TB",
+    "other": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "one": "{n} मि॰से॰",
+   "other": "{n} मि॰से॰",
+   "fraction": "{n} मि॰से॰"
+  },
+  "list": {
+   "two": " और ",
+   "first": ", ",
+   "middle": ", ",
+   "last": ", और "
+  }
+ },
+ "id": {
+  "dates": {
+   "time": {
+    "pattern": "{H}.{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "Mei",
+     "Jun",
+     "Jul",
+     "Agu",
+     "Sep",
+     "Okt",
+     "Nov",
+     "Des"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "Mei",
+     "Jun",
+     "Jul",
+     "Agu",
+     "Sep",
+     "Okt",
+     "Nov",
+     "Des"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "Januari",
+     "Februari",
+     "Maret",
+     "April",
+     "Mei",
+     "Juni",
+     "Juli",
+     "Agustus",
+     "September",
+     "Oktober",
+     "November",
+     "Desember"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "Mei",
+     "Jun",
+     "Jul",
+     "Agu",
+     "Sep",
+     "Okt",
+     "Nov",
+     "Des"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{d}/{M}/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "Minggu",
+     "Senin",
+     "Selasa",
+     "Rabu",
+     "Kamis",
+     "Jumat",
+     "Sabtu"
+    ],
+    "months": [
+     "Januari",
+     "Februari",
+     "Maret",
+     "April",
+     "Mei",
+     "Juni",
+     "Juli",
+     "Agustus",
+     "September",
+     "Oktober",
+     "November",
+     "Desember"
+    ],
+    "pattern": "{weekday}, {d} {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "Mei",
+     "Jun",
+     "Jul",
+     "Agu",
+     "Sep",
+     "Okt",
+     "Nov",
+     "Des"
+    ],
+    "pattern": "{d} {month} {y}, {HH}.{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "tahun ini",
+     "1": "tahun depan",
+     "-1": "tahun lalu"
+    },
+    "past": {
+     "other": "{n} tahun yang lalu"
+    },
+    "future": {
+     "other": "dalam {n} tahun"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "bulan ini",
+     "1": "bulan depan",
+     "-1": "bulan lalu"
+    },
+    "past": {
+     "other": "{n} bulan yang lalu"
+    },
+    "future": {
+     "other": "dalam {n} bulan"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "minggu ini",
+     "1": "minggu depan",
+     "-1": "minggu lalu"
+    },
+    "past": {
+     "other": "{n} minggu yang lalu"
+    },
+    "future": {
+     "other": "dalam {n} minggu"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "hari ini",
+     "1": "besok",
+     "2": "lusa",
+     "-2": "kemarin dulu",
+     "-1": "kemarin"
+    },
+    "past": {
+     "other": "{n} hari yang lalu"
+    },
+    "future": {
+     "other": "dalam {n} hari"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "jam ini"
+    },
+    "past": {
+     "other": "{n} jam yang lalu"
+    },
+    "future": {
+     "other": "dalam {n} jam"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "menit ini"
+    },
+    "past": {
+     "other": "{n} menit yang lalu"
+    },
+    "future": {
+     "other": "dalam {n} menit"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "sekarang"
+    },
+    "past": {
+     "other": "{n} detik yang lalu"
+    },
+    "future": {
+     "other": "dalam {n} detik"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n} byte",
+    "fraction": "{n} byte"
+   },
+   {
+    "other": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} md",
+   "fraction": "{n} md"
+  },
+  "list": {
+   "two": " dan ",
+   "first": ", ",
+   "middle": ", ",
+   "last": ", dan "
+  }
+ },
+ "it": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "gen",
+     "feb",
+     "mar",
+     "apr",
+     "mag",
+     "giu",
+     "lug",
+     "ago",
+     "set",
+     "ott",
+     "nov",
+     "dic"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "gen",
+     "feb",
+     "mar",
+     "apr",
+     "mag",
+     "giu",
+     "lug",
+     "ago",
+     "set",
+     "ott",
+     "nov",
+     "dic"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "gennaio",
+     "febbraio",
+     "marzo",
+     "aprile",
+     "maggio",
+     "giugno",
+     "luglio",
+     "agosto",
+     "settembre",
+     "ottobre",
+     "novembre",
+     "dicembre"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "gen",
+     "feb",
+     "mar",
+     "apr",
+     "mag",
+     "giu",
+     "lug",
+     "ago",
+     "set",
+     "ott",
+     "nov",
+     "dic"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{dd}/{MM}/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "domenica",
+     "lunedì",
+     "martedì",
+     "mercoledì",
+     "giovedì",
+     "venerdì",
+     "sabato"
+    ],
+    "months": [
+     "gennaio",
+     "febbraio",
+     "marzo",
+     "aprile",
+     "maggio",
+     "giugno",
+     "luglio",
+     "agosto",
+     "settembre",
+     "ottobre",
+     "novembre",
+     "dicembre"
+    ],
+    "pattern": "{weekday} {d} {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "gen",
+     "feb",
+     "mar",
+     "apr",
+     "mag",
+     "giu",
+     "lug",
+     "ago",
+     "set",
+     "ott",
+     "nov",
+     "dic"
+    ],
+    "pattern": "{d} {month} {y}, {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "quest’anno",
+     "1": "anno prossimo",
+     "-1": "anno scorso"
+    },
+    "past": {
+     "other": "{n} anni fa",
+     "one": "{n} anno fa"
+    },
+    "future": {
+     "other": "tra {n} anni",
+     "one": "tra {n} anno"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "questo mese",
+     "1": "mese prossimo",
+     "-1": "mese scorso"
+    },
+    "past": {
+     "other": "{n} mesi fa",
+     "one": "{n} mese fa"
+    },
+    "future": {
+     "other": "tra {n} mesi",
+     "one": "tra {n} mese"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "questa settimana",
+     "1": "settimana prossima",
+     "-1": "settimana scorsa"
+    },
+    "past": {
+     "other": "{n} settimane fa",
+     "one": "{n} settimana fa"
+    },
+    "future": {
+     "other": "tra {n} settimane",
+     "one": "tra {n} settimana"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "oggi",
+     "1": "domani",
+     "2": "dopodomani",
+     "-2": "l’altro ieri",
+     "-1": "ieri"
+    },
+    "past": {
+     "other": "{n} giorni fa",
+     "one": "{n} giorno fa"
+    },
+    "future": {
+     "other": "tra {n} giorni",
+     "one": "tra {n} giorno"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "quest’ora"
+    },
+    "past": {
+     "other": "{n} ore fa",
+     "one": "{n} ora fa"
+    },
+    "future": {
+     "other": "tra {n} ore",
+     "one": "tra {n} ora"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "questo minuto"
+    },
+    "past": {
+     "other": "{n} minuti fa",
+     "one": "{n} minuto fa"
+    },
+    "future": {
+     "other": "tra {n} minuti",
+     "one": "tra {n} minuto"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "ora"
+    },
+    "past": {
+     "other": "{n} secondi fa",
+     "one": "{n} secondo fa"
+    },
+    "future": {
+     "other": "tra {n} secondi",
+     "one": "tra {n} secondo"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 5,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n} byte",
+    "one": "{n} byte",
+    "fraction": "{n} byte"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " e ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " e "
+  }
+ },
+ "ja": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "pattern": "{M}月{d}日"
+   },
+   "dayMonthYear": {
+    "pattern": "{y}年{M}月{d}日"
+   },
+   "long": {
+    "pattern": "{y}年{M}月{d}日"
+   },
+   "medium": {
+    "pattern": "{y}/{MM}/{dd}"
+   },
+   "numeric": {
+    "pattern": "{y}/{M}/{d}"
+   },
+   "full": {
+    "weekdays": [
+     "日曜日",
+     "月曜日",
+     "火曜日",
+     "水曜日",
+     "木曜日",
+     "金曜日",
+     "土曜日"
+    ],
+    "pattern": "{y}年{M}月{d}日{weekday}"
+   },
+   "dateTime": {
+    "pattern": "{y}/{MM}/{dd} {H}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "今年",
+     "1": "来年",
+     "-1": "昨年"
+    },
+    "past": {
+     "other": "{n} 年前"
+    },
+    "future": {
+     "other": "{n} 年後"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "今月",
+     "1": "来月",
+     "-1": "先月"
+    },
+    "past": {
+     "other": "{n} か月前"
+    },
+    "future": {
+     "other": "{n} か月後"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "今週",
+     "1": "来週",
+     "-1": "先週"
+    },
+    "past": {
+     "other": "{n} 週間前"
+    },
+    "future": {
+     "other": "{n} 週間後"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "今日",
+     "1": "明日",
+     "2": "明後日",
+     "-2": "一昨日",
+     "-1": "昨日"
+    },
+    "past": {
+     "other": "{n} 日前"
+    },
+    "future": {
+     "other": "{n} 日後"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "1 時間以内"
+    },
+    "past": {
+     "other": "{n} 時間前"
+    },
+    "future": {
+     "other": "{n} 時間後"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "1 分以内"
+    },
+    "past": {
+     "other": "{n} 分前"
+    },
+    "future": {
+     "other": "{n} 分後"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "今"
+    },
+    "past": {
+     "other": "{n} 秒前"
+    },
+    "future": {
+     "other": "{n} 秒後"
+    }
+   }
+  },
+  "number": {
+   "decimal": ".",
+   "group": ",",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n} byte",
+    "fraction": "{n} byte"
+   },
+   {
+    "other": "{n} KB",
+    "fraction": "{n} KB"
+   },
+   {
+    "other": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": "、",
+   "first": "、",
+   "middle": "、",
+   "last": "、"
+  }
+ },
+ "ko": {
+  "dates": {
+   "time": {
+    "halves": [
+     "오전",
+     "오후"
+    ],
+    "pattern": "{half} {h}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "1월",
+     "2월",
+     "3월",
+     "4월",
+     "5월",
+     "6월",
+     "7월",
+     "8월",
+     "9월",
+     "10월",
+     "11월",
+     "12월"
+    ],
+    "pattern": "{month} {d}일"
+   },
+   "dayMonthYear": {
+    "months": [
+     "1월",
+     "2월",
+     "3월",
+     "4월",
+     "5월",
+     "6월",
+     "7월",
+     "8월",
+     "9월",
+     "10월",
+     "11월",
+     "12월"
+    ],
+    "pattern": "{y}년 {month} {d}일"
+   },
+   "long": {
+    "months": [
+     "1월",
+     "2월",
+     "3월",
+     "4월",
+     "5월",
+     "6월",
+     "7월",
+     "8월",
+     "9월",
+     "10월",
+     "11월",
+     "12월"
+    ],
+    "pattern": "{y}년 {month} {d}일"
+   },
+   "medium": {
+    "pattern": "{y}. {M}. {d}."
+   },
+   "numeric": {
+    "pattern": "{y}. {M}. {d}."
+   },
+   "full": {
+    "months": [
+     "1월",
+     "2월",
+     "3월",
+     "4월",
+     "5월",
+     "6월",
+     "7월",
+     "8월",
+     "9월",
+     "10월",
+     "11월",
+     "12월"
+    ],
+    "weekdays": [
+     "일요일",
+     "월요일",
+     "화요일",
+     "수요일",
+     "목요일",
+     "금요일",
+     "토요일"
+    ],
+    "pattern": "{y}년 {month} {d}일 {weekday}"
+   },
+   "dateTime": {
+    "halves": [
+     "오전",
+     "오후"
+    ],
+    "pattern": "{y}. {M}. {d}. {half} {h}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "올해",
+     "1": "내년",
+     "-1": "작년"
+    },
+    "past": {
+     "other": "{n}년 전"
+    },
+    "future": {
+     "other": "{n}년 후"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "이번 달",
+     "1": "다음 달",
+     "-1": "지난달"
+    },
+    "past": {
+     "other": "{n}개월 전"
+    },
+    "future": {
+     "other": "{n}개월 후"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "이번 주",
+     "1": "다음 주",
+     "-1": "지난주"
+    },
+    "past": {
+     "other": "{n}주 전"
+    },
+    "future": {
+     "other": "{n}주 후"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "오늘",
+     "1": "내일",
+     "2": "모레",
+     "-2": "그저께",
+     "-1": "어제"
+    },
+    "past": {
+     "other": "{n}일 전"
+    },
+    "future": {
+     "other": "{n}일 후"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "현재 시간"
+    },
+    "past": {
+     "other": "{n}시간 전"
+    },
+    "future": {
+     "other": "{n}시간 후"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "현재 분"
+    },
+    "past": {
+     "other": "{n}분 전"
+    },
+    "future": {
+     "other": "{n}분 후"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "지금"
+    },
+    "past": {
+     "other": "{n}초 전"
+    },
+    "future": {
+     "other": "{n}초 후"
+    }
+   }
+  },
+  "number": {
+   "decimal": ".",
+   "group": ",",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n}byte",
+    "fraction": "{n}byte"
+   },
+   {
+    "other": "{n}kB",
+    "fraction": "{n}kB"
+   },
+   {
+    "other": "{n}MB",
+    "fraction": "{n}MB"
+   },
+   {
+    "other": "{n}GB",
+    "fraction": "{n}GB"
+   },
+   {
+    "other": "{n}TB",
+    "fraction": "{n}TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n}ms",
+   "fraction": "{n}ms"
+  },
+  "list": {
+   "two": " 및 ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " 및 "
+  }
+ },
+ "nb": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mars",
+     "apr.",
+     "mai",
+     "juni",
+     "juli",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "des."
+    ],
+    "pattern": "{d}. {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mars",
+     "apr.",
+     "mai",
+     "juni",
+     "juli",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "des."
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "long": {
+    "months": [
+     "januar",
+     "februar",
+     "mars",
+     "april",
+     "mai",
+     "juni",
+     "juli",
+     "august",
+     "september",
+     "oktober",
+     "november",
+     "desember"
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mars",
+     "apr.",
+     "mai",
+     "juni",
+     "juli",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "des."
+    ],
+    "pattern": "{d}. {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{d}.{M}.{y}"
+   },
+   "full": {
+    "weekdays": [
+     "søndag",
+     "mandag",
+     "tirsdag",
+     "onsdag",
+     "torsdag",
+     "fredag",
+     "lørdag"
+    ],
+    "months": [
+     "januar",
+     "februar",
+     "mars",
+     "april",
+     "mai",
+     "juni",
+     "juli",
+     "august",
+     "september",
+     "oktober",
+     "november",
+     "desember"
+    ],
+    "pattern": "{weekday} {d}. {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mars",
+     "apr.",
+     "mai",
+     "juni",
+     "juli",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "des."
+    ],
+    "pattern": "{d}. {month} {y}, {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "i år",
+     "1": "neste år",
+     "-1": "i fjor"
+    },
+    "past": {
+     "other": "for {n} år siden",
+     "one": "for {n} år siden"
+    },
+    "future": {
+     "other": "om {n} år",
+     "one": "om {n} år"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "denne måneden",
+     "1": "neste måned",
+     "-1": "forrige måned"
+    },
+    "past": {
+     "other": "for {n} måneder siden",
+     "one": "for {n} måned siden"
+    },
+    "future": {
+     "other": "om {n} måneder",
+     "one": "om {n} måned"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "denne uken",
+     "1": "neste uke",
+     "-1": "forrige uke"
+    },
+    "past": {
+     "other": "for {n} uker siden",
+     "one": "for {n} uke siden"
+    },
+    "future": {
+     "other": "om {n} uker",
+     "one": "om {n} uke"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "i dag",
+     "1": "i morgen",
+     "2": "i overmorgen",
+     "-2": "i forgårs",
+     "-1": "i går"
+    },
+    "past": {
+     "other": "for {n} døgn siden",
+     "one": "for {n} døgn siden"
+    },
+    "future": {
+     "other": "om {n} døgn",
+     "one": "om {n} døgn"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "denne timen"
+    },
+    "past": {
+     "other": "for {n} timer siden",
+     "one": "for {n} time siden"
+    },
+    "future": {
+     "other": "om {n} timer",
+     "one": "om {n} time"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "dette minuttet"
+    },
+    "past": {
+     "other": "for {n} minutter siden",
+     "one": "for {n} minutt siden"
+    },
+    "future": {
+     "other": "om {n} minutter",
+     "one": "om {n} minutt"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "nå"
+    },
+    "past": {
+     "other": "for {n} sekunder siden",
+     "one": "for {n} sekund siden"
+    },
+    "future": {
+     "other": "om {n} sekunder",
+     "one": "om {n} sekund"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": " ",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "other": "{n} B",
+    "one": "{n} B",
+    "fraction": "{n} B"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " og ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " og "
+  }
+ },
+ "nl": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "jan",
+     "feb",
+     "mrt",
+     "apr",
+     "mei",
+     "jun",
+     "jul",
+     "aug",
+     "sep",
+     "okt",
+     "nov",
+     "dec"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "jan",
+     "feb",
+     "mrt",
+     "apr",
+     "mei",
+     "jun",
+     "jul",
+     "aug",
+     "sep",
+     "okt",
+     "nov",
+     "dec"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "januari",
+     "februari",
+     "maart",
+     "april",
+     "mei",
+     "juni",
+     "juli",
+     "augustus",
+     "september",
+     "oktober",
+     "november",
+     "december"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "jan",
+     "feb",
+     "mrt",
+     "apr",
+     "mei",
+     "jun",
+     "jul",
+     "aug",
+     "sep",
+     "okt",
+     "nov",
+     "dec"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{d}-{M}-{y}"
+   },
+   "full": {
+    "weekdays": [
+     "zondag",
+     "maandag",
+     "dinsdag",
+     "woensdag",
+     "donderdag",
+     "vrijdag",
+     "zaterdag"
+    ],
+    "months": [
+     "januari",
+     "februari",
+     "maart",
+     "april",
+     "mei",
+     "juni",
+     "juli",
+     "augustus",
+     "september",
+     "oktober",
+     "november",
+     "december"
+    ],
+    "pattern": "{weekday} {d} {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "jan",
+     "feb",
+     "mrt",
+     "apr",
+     "mei",
+     "jun",
+     "jul",
+     "aug",
+     "sep",
+     "okt",
+     "nov",
+     "dec"
+    ],
+    "pattern": "{d} {month} {y}, {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "dit jaar",
+     "1": "volgend jaar",
+     "-1": "vorig jaar"
+    },
+    "past": {
+     "other": "{n} jaar geleden",
+     "one": "{n} jaar geleden"
+    },
+    "future": {
+     "other": "over {n} jaar",
+     "one": "over {n} jaar"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "deze maand",
+     "1": "volgende maand",
+     "-1": "vorige maand"
+    },
+    "past": {
+     "other": "{n} maanden geleden",
+     "one": "{n} maand geleden"
+    },
+    "future": {
+     "other": "over {n} maanden",
+     "one": "over {n} maand"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "deze week",
+     "1": "volgende week",
+     "-1": "vorige week"
+    },
+    "past": {
+     "other": "{n} weken geleden",
+     "one": "{n} week geleden"
+    },
+    "future": {
+     "other": "over {n} weken",
+     "one": "over {n} week"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "vandaag",
+     "1": "morgen",
+     "2": "overmorgen",
+     "-2": "eergisteren",
+     "-1": "gisteren"
+    },
+    "past": {
+     "other": "{n} dagen geleden",
+     "one": "{n} dag geleden"
+    },
+    "future": {
+     "other": "over {n} dagen",
+     "one": "over {n} dag"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "binnen een uur"
+    },
+    "past": {
+     "other": "{n} uur geleden",
+     "one": "{n} uur geleden"
+    },
+    "future": {
+     "other": "over {n} uur",
+     "one": "over {n} uur"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "binnen een minuut"
+    },
+    "past": {
+     "other": "{n} minuten geleden",
+     "one": "{n} minuut geleden"
+    },
+    "future": {
+     "other": "over {n} minuten",
+     "one": "over {n} minuut"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "nu"
+    },
+    "past": {
+     "other": "{n} seconden geleden",
+     "one": "{n} seconde geleden"
+    },
+    "future": {
+     "other": "over {n} seconden",
+     "one": "over {n} seconde"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n} byte",
+    "one": "{n} byte",
+    "fraction": "{n} byte"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " en ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " en "
+  }
+ },
+ "pl": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "sty",
+     "lut",
+     "mar",
+     "kwi",
+     "maj",
+     "cze",
+     "lip",
+     "sie",
+     "wrz",
+     "paź",
+     "lis",
+     "gru"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "sty",
+     "lut",
+     "mar",
+     "kwi",
+     "maj",
+     "cze",
+     "lip",
+     "sie",
+     "wrz",
+     "paź",
+     "lis",
+     "gru"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "stycznia",
+     "lutego",
+     "marca",
+     "kwietnia",
+     "maja",
+     "czerwca",
+     "lipca",
+     "sierpnia",
+     "września",
+     "października",
+     "listopada",
+     "grudnia"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "sty",
+     "lut",
+     "mar",
+     "kwi",
+     "maj",
+     "cze",
+     "lip",
+     "sie",
+     "wrz",
+     "paź",
+     "lis",
+     "gru"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{d}.{MM}.{y}"
+   },
+   "full": {
+    "weekdays": [
+     "niedziela",
+     "poniedziałek",
+     "wtorek",
+     "środa",
+     "czwartek",
+     "piątek",
+     "sobota"
+    ],
+    "months": [
+     "stycznia",
+     "lutego",
+     "marca",
+     "kwietnia",
+     "maja",
+     "czerwca",
+     "lipca",
+     "sierpnia",
+     "września",
+     "października",
+     "listopada",
+     "grudnia"
+    ],
+    "pattern": "{weekday}, {d} {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "sty",
+     "lut",
+     "mar",
+     "kwi",
+     "maj",
+     "cze",
+     "lip",
+     "sie",
+     "wrz",
+     "paź",
+     "lis",
+     "gru"
+    ],
+    "pattern": "{d} {month} {y}, {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "w tym roku",
+     "1": "w przyszłym roku",
+     "-1": "w zeszłym roku"
+    },
+    "past": {
+     "many": "{n} lat temu",
+     "one": "{n} rok temu",
+     "few": "{n} lata temu"
+    },
+    "future": {
+     "many": "za {n} lat",
+     "one": "za {n} rok",
+     "few": "za {n} lata"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "w tym miesiącu",
+     "1": "w przyszłym miesiącu",
+     "-1": "w zeszłym miesiącu"
+    },
+    "past": {
+     "many": "{n} miesięcy temu",
+     "one": "{n} miesiąc temu",
+     "few": "{n} miesiące temu"
+    },
+    "future": {
+     "many": "za {n} miesięcy",
+     "one": "za {n} miesiąc",
+     "few": "za {n} miesiące"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "w tym tygodniu",
+     "1": "w przyszłym tygodniu",
+     "-1": "w zeszłym tygodniu"
+    },
+    "past": {
+     "many": "{n} tygodni temu",
+     "one": "{n} tydzień temu",
+     "few": "{n} tygodnie temu"
+    },
+    "future": {
+     "many": "za {n} tygodni",
+     "one": "za {n} tydzień",
+     "few": "za {n} tygodnie"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "dzisiaj",
+     "1": "jutro",
+     "2": "pojutrze",
+     "-2": "przedwczoraj",
+     "-1": "wczoraj"
+    },
+    "past": {
+     "many": "{n} dni temu",
+     "one": "{n} dzień temu",
+     "few": "{n} dni temu"
+    },
+    "future": {
+     "many": "za {n} dni",
+     "one": "za {n} dzień",
+     "few": "za {n} dni"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "ta godzina"
+    },
+    "past": {
+     "many": "{n} godzin temu",
+     "one": "{n} godzinę temu",
+     "few": "{n} godziny temu"
+    },
+    "future": {
+     "many": "za {n} godzin",
+     "one": "za {n} godzinę",
+     "few": "za {n} godziny"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "ta minuta"
+    },
+    "past": {
+     "many": "{n} minut temu",
+     "one": "{n} minutę temu",
+     "few": "{n} minuty temu"
+    },
+    "future": {
+     "many": "za {n} minut",
+     "one": "za {n} minutę",
+     "few": "za {n} minuty"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "teraz"
+    },
+    "past": {
+     "many": "{n} sekund temu",
+     "one": "{n} sekundę temu",
+     "few": "{n} sekundy temu"
+    },
+    "future": {
+     "many": "za {n} sekund",
+     "one": "za {n} sekundę",
+     "few": "za {n} sekundy"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": " ",
+   "secondary": 3,
+   "smallest": 5,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "many": "{n} B",
+    "one": "{n} B",
+    "few": "{n} B",
+    "fraction": "{n} B"
+   },
+   {
+    "many": "{n} kB",
+    "one": "{n} kB",
+    "few": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "many": "{n} MB",
+    "one": "{n} MB",
+    "few": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "many": "{n} GB",
+    "one": "{n} GB",
+    "few": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "many": "{n} TB",
+    "one": "{n} TB",
+    "few": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "many": "{n} ms",
+   "one": "{n} ms",
+   "few": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " i ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " i "
+  }
+ },
+ "pt": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "jan.",
+     "fev.",
+     "mar.",
+     "abr.",
+     "mai.",
+     "jun.",
+     "jul.",
+     "ago.",
+     "set.",
+     "out.",
+     "nov.",
+     "dez."
+    ],
+    "pattern": "{d} de {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "jan.",
+     "fev.",
+     "mar.",
+     "abr.",
+     "mai.",
+     "jun.",
+     "jul.",
+     "ago.",
+     "set.",
+     "out.",
+     "nov.",
+     "dez."
+    ],
+    "pattern": "{d} de {month} de {y}"
+   },
+   "long": {
+    "months": [
+     "janeiro",
+     "fevereiro",
+     "março",
+     "abril",
+     "maio",
+     "junho",
+     "julho",
+     "agosto",
+     "setembro",
+     "outubro",
+     "novembro",
+     "dezembro"
+    ],
+    "pattern": "{d} de {month} de {y}"
+   },
+   "medium": {
+    "months": [
+     "jan.",
+     "fev.",
+     "mar.",
+     "abr.",
+     "mai.",
+     "jun.",
+     "jul.",
+     "ago.",
+     "set.",
+     "out.",
+     "nov.",
+     "dez."
+    ],
+    "pattern": "{d} de {month} de {y}"
+   },
+   "numeric": {
+    "pattern": "{dd}/{MM}/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "domingo",
+     "segunda-feira",
+     "terça-feira",
+     "quarta-feira",
+     "quinta-feira",
+     "sexta-feira",
+     "sábado"
+    ],
+    "months": [
+     "janeiro",
+     "fevereiro",
+     "março",
+     "abril",
+     "maio",
+     "junho",
+     "julho",
+     "agosto",
+     "setembro",
+     "outubro",
+     "novembro",
+     "dezembro"
+    ],
+    "pattern": "{weekday}, {d} de {month} de {y}"
+   },
+   "dateTime": {
+    "months": [
+     "jan.",
+     "fev.",
+     "mar.",
+     "abr.",
+     "mai.",
+     "jun.",
+     "jul.",
+     "ago.",
+     "set.",
+     "out.",
+     "nov.",
+     "dez."
+    ],
+    "pattern": "{d} de {month} de {y}, {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "este ano",
+     "1": "próximo ano",
+     "-1": "ano passado"
+    },
+    "past": {
+     "one": "há {n} ano",
+     "other": "há {n} anos"
+    },
+    "future": {
+     "one": "em {n} ano",
+     "other": "em {n} anos"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "este mês",
+     "1": "próximo mês",
+     "-1": "mês passado"
+    },
+    "past": {
+     "one": "há {n} mês",
+     "other": "há {n} meses"
+    },
+    "future": {
+     "one": "em {n} mês",
+     "other": "em {n} meses"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "esta semana",
+     "1": "próxima semana",
+     "-1": "semana passada"
+    },
+    "past": {
+     "one": "há {n} semana",
+     "other": "há {n} semanas"
+    },
+    "future": {
+     "one": "em {n} semana",
+     "other": "em {n} semanas"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "hoje",
+     "1": "amanhã",
+     "2": "depois de amanhã",
+     "-2": "anteontem",
+     "-1": "ontem"
+    },
+    "past": {
+     "one": "há {n} dia",
+     "other": "há {n} dias"
+    },
+    "future": {
+     "one": "em {n} dia",
+     "other": "em {n} dias"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "esta hora"
+    },
+    "past": {
+     "one": "há {n} hora",
+     "other": "há {n} horas"
+    },
+    "future": {
+     "one": "em {n} hora",
+     "other": "em {n} horas"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "este minuto"
+    },
+    "past": {
+     "one": "há {n} minuto",
+     "other": "há {n} minutos"
+    },
+    "future": {
+     "one": "em {n} minuto",
+     "other": "em {n} minutos"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "agora"
+    },
+    "past": {
+     "one": "há {n} segundo",
+     "other": "há {n} segundos"
+    },
+    "future": {
+     "one": "em {n} segundo",
+     "other": "em {n} segundos"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "one": "{n} bytes",
+    "other": "{n} bytes",
+    "fraction": "{n} bytes"
+   },
+   {
+    "one": "{n} kB",
+    "other": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "one": "{n} MB",
+    "other": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "one": "{n} GB",
+    "other": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "one": "{n} TB",
+    "other": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "one": "{n} ms",
+   "other": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " e ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " e "
+  }
+ },
+ "ro": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "ian.",
+     "feb.",
+     "mar.",
+     "apr.",
+     "mai",
+     "iun.",
+     "iul.",
+     "aug.",
+     "sept.",
+     "oct.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "ian.",
+     "feb.",
+     "mar.",
+     "apr.",
+     "mai",
+     "iun.",
+     "iul.",
+     "aug.",
+     "sept.",
+     "oct.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "ianuarie",
+     "februarie",
+     "martie",
+     "aprilie",
+     "mai",
+     "iunie",
+     "iulie",
+     "august",
+     "septembrie",
+     "octombrie",
+     "noiembrie",
+     "decembrie"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "ian.",
+     "feb.",
+     "mar.",
+     "apr.",
+     "mai",
+     "iun.",
+     "iul.",
+     "aug.",
+     "sept.",
+     "oct.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{dd}.{MM}.{y}"
+   },
+   "full": {
+    "weekdays": [
+     "duminică",
+     "luni",
+     "marți",
+     "miercuri",
+     "joi",
+     "vineri",
+     "sâmbătă"
+    ],
+    "months": [
+     "ianuarie",
+     "februarie",
+     "martie",
+     "aprilie",
+     "mai",
+     "iunie",
+     "iulie",
+     "august",
+     "septembrie",
+     "octombrie",
+     "noiembrie",
+     "decembrie"
+    ],
+    "pattern": "{weekday}, {d} {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "ian.",
+     "feb.",
+     "mar.",
+     "apr.",
+     "mai",
+     "iun.",
+     "iul.",
+     "aug.",
+     "sept.",
+     "oct.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d} {month} {y}, {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "anul acesta",
+     "1": "anul viitor",
+     "-1": "anul trecut"
+    },
+    "past": {
+     "few": "acum {n} ani",
+     "one": "acum {n} an",
+     "other": "acum {n} de ani"
+    },
+    "future": {
+     "few": "peste {n} ani",
+     "one": "peste {n} an",
+     "other": "peste {n} de ani"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "luna aceasta",
+     "1": "luna viitoare",
+     "-1": "luna trecută"
+    },
+    "past": {
+     "few": "acum {n} luni",
+     "one": "acum {n} lună",
+     "other": "acum {n} de luni"
+    },
+    "future": {
+     "few": "peste {n} luni",
+     "one": "peste {n} lună",
+     "other": "peste {n} de luni"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "săptămâna aceasta",
+     "1": "săptămâna viitoare",
+     "-1": "săptămâna trecută"
+    },
+    "past": {
+     "few": "acum {n} săptămâni",
+     "one": "acum {n} săptămână",
+     "other": "acum {n} de săptămâni"
+    },
+    "future": {
+     "few": "peste {n} săptămâni",
+     "one": "peste {n} săptămână",
+     "other": "peste {n} de săptămâni"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "azi",
+     "1": "mâine",
+     "2": "poimâine",
+     "-2": "alaltăieri",
+     "-1": "ieri"
+    },
+    "past": {
+     "few": "acum {n} zile",
+     "one": "acum {n} zi",
+     "other": "acum {n} de zile"
+    },
+    "future": {
+     "few": "peste {n} zile",
+     "one": "peste {n} zi",
+     "other": "peste {n} de zile"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "ora aceasta"
+    },
+    "past": {
+     "few": "acum {n} ore",
+     "one": "acum {n} oră",
+     "other": "acum {n} de ore"
+    },
+    "future": {
+     "few": "peste {n} ore",
+     "one": "peste {n} oră",
+     "other": "peste {n} de ore"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "minutul acesta"
+    },
+    "past": {
+     "few": "acum {n} minute",
+     "one": "acum {n} minut",
+     "other": "acum {n} de minute"
+    },
+    "future": {
+     "few": "peste {n} minute",
+     "one": "peste {n} minut",
+     "other": "peste {n} de minute"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "acum"
+    },
+    "past": {
+     "few": "acum {n} secunde",
+     "one": "acum {n} secundă",
+     "other": "acum {n} de secunde"
+    },
+    "future": {
+     "few": "peste {n} secunde",
+     "one": "peste {n} secundă",
+     "other": "peste {n} de secunde"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "few": "{n} B",
+    "one": "{n} B",
+    "other": "{n} B",
+    "fraction": "{n} B"
+   },
+   {
+    "few": "{n} kB",
+    "one": "{n} kB",
+    "other": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "few": "{n} MB",
+    "one": "{n} MB",
+    "other": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "few": "{n} GB",
+    "one": "{n} GB",
+    "other": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "few": "{n} TB",
+    "one": "{n} TB",
+    "other": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "few": "{n} ms",
+   "one": "{n} ms",
+   "other": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " și ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " și "
+  }
+ },
+ "ru": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "янв.",
+     "февр.",
+     "мар.",
+     "апр.",
+     "мая",
+     "июн.",
+     "июл.",
+     "авг.",
+     "сент.",
+     "окт.",
+     "нояб.",
+     "дек."
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "янв.",
+     "февр.",
+     "мар.",
+     "апр.",
+     "мая",
+     "июн.",
+     "июл.",
+     "авг.",
+     "сент.",
+     "окт.",
+     "нояб.",
+     "дек."
+    ],
+    "pattern": "{d} {month} {y} г."
+   },
+   "long": {
+    "months": [
+     "января",
+     "февраля",
+     "марта",
+     "апреля",
+     "мая",
+     "июня",
+     "июля",
+     "августа",
+     "сентября",
+     "октября",
+     "ноября",
+     "декабря"
+    ],
+    "pattern": "{d} {month} {y} г."
+   },
+   "medium": {
+    "months": [
+     "янв.",
+     "февр.",
+     "мар.",
+     "апр.",
+     "мая",
+     "июн.",
+     "июл.",
+     "авг.",
+     "сент.",
+     "окт.",
+     "нояб.",
+     "дек."
+    ],
+    "pattern": "{d} {month} {y} г."
+   },
+   "numeric": {
+    "pattern": "{dd}.{MM}.{y}"
+   },
+   "full": {
+    "weekdays": [
+     "воскресенье",
+     "понедельник",
+     "вторник",
+     "среда",
+     "четверг",
+     "пятница",
+     "суббота"
+    ],
+    "months": [
+     "января",
+     "февраля",
+     "марта",
+     "апреля",
+     "мая",
+     "июня",
+     "июля",
+     "августа",
+     "сентября",
+     "октября",
+     "ноября",
+     "декабря"
+    ],
+    "pattern": "{weekday}, {d} {month} {y} г."
+   },
+   "dateTime": {
+    "months": [
+     "янв.",
+     "февр.",
+     "мар.",
+     "апр.",
+     "мая",
+     "июн.",
+     "июл.",
+     "авг.",
+     "сент.",
+     "окт.",
+     "нояб.",
+     "дек."
+    ],
+    "pattern": "{d} {month} {y} г., {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "в этом году",
+     "1": "в следующем году",
+     "-1": "в прошлом году"
+    },
+    "past": {
+     "many": "{n} лет назад",
+     "one": "{n} год назад",
+     "few": "{n} года назад"
+    },
+    "future": {
+     "many": "через {n} лет",
+     "one": "через {n} год",
+     "few": "через {n} года"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "в этом месяце",
+     "1": "в следующем месяце",
+     "-1": "в прошлом месяце"
+    },
+    "past": {
+     "many": "{n} месяцев назад",
+     "one": "{n} месяц назад",
+     "few": "{n} месяца назад"
+    },
+    "future": {
+     "many": "через {n} месяцев",
+     "one": "через {n} месяц",
+     "few": "через {n} месяца"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "на этой неделе",
+     "1": "на следующей неделе",
+     "-1": "на прошлой неделе"
+    },
+    "past": {
+     "many": "{n} недель назад",
+     "one": "{n} неделю назад",
+     "few": "{n} недели назад"
+    },
+    "future": {
+     "many": "через {n} недель",
+     "one": "через {n} неделю",
+     "few": "через {n} недели"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "сегодня",
+     "1": "завтра",
+     "2": "послезавтра",
+     "-2": "позавчера",
+     "-1": "вчера"
+    },
+    "past": {
+     "many": "{n} дней назад",
+     "one": "{n} день назад",
+     "few": "{n} дня назад"
+    },
+    "future": {
+     "many": "через {n} дней",
+     "one": "через {n} день",
+     "few": "через {n} дня"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "в этот час"
+    },
+    "past": {
+     "many": "{n} часов назад",
+     "one": "{n} час назад",
+     "few": "{n} часа назад"
+    },
+    "future": {
+     "many": "через {n} часов",
+     "one": "через {n} час",
+     "few": "через {n} часа"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "в эту минуту"
+    },
+    "past": {
+     "many": "{n} минут назад",
+     "one": "{n} минуту назад",
+     "few": "{n} минуты назад"
+    },
+    "future": {
+     "many": "через {n} минут",
+     "one": "через {n} минуту",
+     "few": "через {n} минуты"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "сейчас"
+    },
+    "past": {
+     "many": "{n} секунд назад",
+     "one": "{n} секунду назад",
+     "few": "{n} секунды назад"
+    },
+    "future": {
+     "many": "через {n} секунд",
+     "one": "через {n} секунду",
+     "few": "через {n} секунды"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": " ",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "many": "{n} Б",
+    "one": "{n} Б",
+    "few": "{n} Б",
+    "fraction": "{n} Б"
+   },
+   {
+    "many": "{n} кБ",
+    "one": "{n} кБ",
+    "few": "{n} кБ",
+    "fraction": "{n} кБ"
+   },
+   {
+    "many": "{n} МБ",
+    "one": "{n} МБ",
+    "few": "{n} МБ",
+    "fraction": "{n} МБ"
+   },
+   {
+    "many": "{n} ГБ",
+    "one": "{n} ГБ",
+    "few": "{n} ГБ",
+    "fraction": "{n} ГБ"
+   },
+   {
+    "many": "{n} ТБ",
+    "one": "{n} ТБ",
+    "few": "{n} ТБ",
+    "fraction": "{n} ТБ"
+   }
+  ],
+  "millisecond": {
+   "many": "{n} мс",
+   "one": "{n} мс",
+   "few": "{n} мс",
+   "fraction": "{n} мс"
+  },
+  "list": {
+   "two": " и ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " и "
+  }
+ },
+ "sv": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mars",
+     "apr.",
+     "maj",
+     "juni",
+     "juli",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mars",
+     "apr.",
+     "maj",
+     "juni",
+     "juli",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "januari",
+     "februari",
+     "mars",
+     "april",
+     "maj",
+     "juni",
+     "juli",
+     "augusti",
+     "september",
+     "oktober",
+     "november",
+     "december"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mars",
+     "apr.",
+     "maj",
+     "juni",
+     "juli",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{y}-{MM}-{dd}"
+   },
+   "full": {
+    "weekdays": [
+     "söndag",
+     "måndag",
+     "tisdag",
+     "onsdag",
+     "torsdag",
+     "fredag",
+     "lördag"
+    ],
+    "months": [
+     "januari",
+     "februari",
+     "mars",
+     "april",
+     "maj",
+     "juni",
+     "juli",
+     "augusti",
+     "september",
+     "oktober",
+     "november",
+     "december"
+    ],
+    "pattern": "{weekday} {d} {month} {y}"
+   },
+   "dateTime": {
+    "months": [
+     "jan.",
+     "feb.",
+     "mars",
+     "apr.",
+     "maj",
+     "juni",
+     "juli",
+     "aug.",
+     "sep.",
+     "okt.",
+     "nov.",
+     "dec."
+    ],
+    "pattern": "{d} {month} {y} {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "i år",
+     "1": "nästa år",
+     "-1": "förra året"
+    },
+    "past": {
+     "other": "för {n} år sedan",
+     "one": "för {n} år sedan"
+    },
+    "future": {
+     "other": "om {n} år",
+     "one": "om {n} år"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "den här månaden",
+     "1": "nästa månad",
+     "-1": "förra månaden"
+    },
+    "past": {
+     "other": "för {n} månader sedan",
+     "one": "för {n} månad sedan"
+    },
+    "future": {
+     "other": "om {n} månader",
+     "one": "om {n} månad"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "denna vecka",
+     "1": "nästa vecka",
+     "-1": "förra veckan"
+    },
+    "past": {
+     "other": "för {n} veckor sedan",
+     "one": "för {n} vecka sedan"
+    },
+    "future": {
+     "other": "om {n} veckor",
+     "one": "om {n} vecka"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "i dag",
+     "1": "i morgon",
+     "2": "i övermorgon",
+     "-2": "i förrgår",
+     "-1": "i går"
+    },
+    "past": {
+     "other": "för {n} dagar sedan",
+     "one": "för {n} dag sedan"
+    },
+    "future": {
+     "other": "om {n} dagar",
+     "one": "om {n} dag"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "denna timme"
+    },
+    "past": {
+     "other": "för {n} timmar sedan",
+     "one": "för {n} timme sedan"
+    },
+    "future": {
+     "other": "om {n} timmar",
+     "one": "om {n} timme"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "denna minut"
+    },
+    "past": {
+     "other": "för {n} minuter sedan",
+     "one": "för {n} minut sedan"
+    },
+    "future": {
+     "other": "om {n} minuter",
+     "one": "om {n} minut"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "nu"
+    },
+    "past": {
+     "other": "för {n} sekunder sedan",
+     "one": "för {n} sekund sedan"
+    },
+    "future": {
+     "other": "om {n} sekunder",
+     "one": "om {n} sekund"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": " ",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n} %"
+  },
+  "bytes": [
+   {
+    "other": "{n} B",
+    "one": "{n} B",
+    "fraction": "{n} B"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} ms",
+   "one": "{n} ms",
+   "fraction": "{n} ms"
+  },
+  "list": {
+   "two": " och ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " och "
+  }
+ },
+ "th": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "ม.ค.",
+     "ก.พ.",
+     "มี.ค.",
+     "เม.ย.",
+     "พ.ค.",
+     "มิ.ย.",
+     "ก.ค.",
+     "ส.ค.",
+     "ก.ย.",
+     "ต.ค.",
+     "พ.ย.",
+     "ธ.ค."
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "ม.ค.",
+     "ก.พ.",
+     "มี.ค.",
+     "เม.ย.",
+     "พ.ค.",
+     "มิ.ย.",
+     "ก.ค.",
+     "ส.ค.",
+     "ก.ย.",
+     "ต.ค.",
+     "พ.ย.",
+     "ธ.ค."
+    ],
+    "pattern": "{d} {month} {buddhist}"
+   },
+   "long": {
+    "months": [
+     "มกราคม",
+     "กุมภาพันธ์",
+     "มีนาคม",
+     "เมษายน",
+     "พฤษภาคม",
+     "มิถุนายน",
+     "กรกฎาคม",
+     "สิงหาคม",
+     "กันยายน",
+     "ตุลาคม",
+     "พฤศจิกายน",
+     "ธันวาคม"
+    ],
+    "pattern": "{d} {month} {buddhist}"
+   },
+   "medium": {
+    "months": [
+     "ม.ค.",
+     "ก.พ.",
+     "มี.ค.",
+     "เม.ย.",
+     "พ.ค.",
+     "มิ.ย.",
+     "ก.ค.",
+     "ส.ค.",
+     "ก.ย.",
+     "ต.ค.",
+     "พ.ย.",
+     "ธ.ค."
+    ],
+    "pattern": "{d} {month} {buddhist}"
+   },
+   "numeric": {
+    "pattern": "{d}/{M}/{buddhist}"
+   },
+   "full": {
+    "weekdays": [
+     "วันอาทิตย์",
+     "วันจันทร์",
+     "วันอังคาร",
+     "วันพุธ",
+     "วันพฤหัสบดี",
+     "วันศุกร์",
+     "วันเสาร์"
+    ],
+    "months": [
+     "มกราคม",
+     "กุมภาพันธ์",
+     "มีนาคม",
+     "เมษายน",
+     "พฤษภาคม",
+     "มิถุนายน",
+     "กรกฎาคม",
+     "สิงหาคม",
+     "กันยายน",
+     "ตุลาคม",
+     "พฤศจิกายน",
+     "ธันวาคม"
+    ],
+    "pattern": "{weekday}ที่ {d} {month} {buddhist}"
+   },
+   "dateTime": {
+    "months": [
+     "ม.ค.",
+     "ก.พ.",
+     "มี.ค.",
+     "เม.ย.",
+     "พ.ค.",
+     "มิ.ย.",
+     "ก.ค.",
+     "ส.ค.",
+     "ก.ย.",
+     "ต.ค.",
+     "พ.ย.",
+     "ธ.ค."
+    ],
+    "pattern": "{d} {month} {buddhist} {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "ปีนี้",
+     "1": "ปีหน้า",
+     "-1": "ปีที่แล้ว"
+    },
+    "past": {
+     "other": "{n} ปีที่แล้ว"
+    },
+    "future": {
+     "other": "ในอีก {n} ปี"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "เดือนนี้",
+     "1": "เดือนหน้า",
+     "-1": "เดือนที่แล้ว"
+    },
+    "past": {
+     "other": "{n} เดือนที่ผ่านมา"
+    },
+    "future": {
+     "other": "ในอีก {n} เดือน"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "สัปดาห์นี้",
+     "1": "สัปดาห์หน้า",
+     "-1": "สัปดาห์ที่แล้ว"
+    },
+    "past": {
+     "other": "{n} สัปดาห์ที่ผ่านมา"
+    },
+    "future": {
+     "other": "ในอีก {n} สัปดาห์"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "วันนี้",
+     "1": "พรุ่งนี้",
+     "2": "มะรืนนี้",
+     "-2": "เมื่อวานซืน",
+     "-1": "เมื่อวาน"
+    },
+    "past": {
+     "other": "{n} วันที่ผ่านมา"
+    },
+    "future": {
+     "other": "ในอีก {n} วัน"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "ชั่วโมงนี้"
+    },
+    "past": {
+     "other": "{n} ชั่วโมงที่ผ่านมา"
+    },
+    "future": {
+     "other": "ในอีก {n} ชั่วโมง"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "นาทีนี้"
+    },
+    "past": {
+     "other": "{n} นาทีที่ผ่านมา"
+    },
+    "future": {
+     "other": "ในอีก {n} นาที"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "ขณะนี้"
+    },
+    "past": {
+     "other": "{n} วินาทีที่ผ่านมา"
+    },
+    "future": {
+     "other": "ในอีก {n} วินาที"
+    }
+   }
+  },
+  "number": {
+   "decimal": ".",
+   "group": ",",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n} ไบต์",
+    "fraction": "{n} ไบต์"
+   },
+   {
+    "other": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} มิลลิวินาที",
+   "fraction": "{n} มิลลิวินาที"
+  },
+  "list": {
+   "two": "และ",
+   "first": " ",
+   "middle": " ",
+   "last": " และ"
+  }
+ },
+ "tr": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "Oca",
+     "Şub",
+     "Mar",
+     "Nis",
+     "May",
+     "Haz",
+     "Tem",
+     "Ağu",
+     "Eyl",
+     "Eki",
+     "Kas",
+     "Ara"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "Oca",
+     "Şub",
+     "Mar",
+     "Nis",
+     "May",
+     "Haz",
+     "Tem",
+     "Ağu",
+     "Eyl",
+     "Eki",
+     "Kas",
+     "Ara"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "long": {
+    "months": [
+     "Ocak",
+     "Şubat",
+     "Mart",
+     "Nisan",
+     "Mayıs",
+     "Haziran",
+     "Temmuz",
+     "Ağustos",
+     "Eylül",
+     "Ekim",
+     "Kasım",
+     "Aralık"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "medium": {
+    "months": [
+     "Oca",
+     "Şub",
+     "Mar",
+     "Nis",
+     "May",
+     "Haz",
+     "Tem",
+     "Ağu",
+     "Eyl",
+     "Eki",
+     "Kas",
+     "Ara"
+    ],
+    "pattern": "{d} {month} {y}"
+   },
+   "numeric": {
+    "pattern": "{dd}.{MM}.{y}"
+   },
+   "full": {
+    "months": [
+     "Ocak",
+     "Şubat",
+     "Mart",
+     "Nisan",
+     "Mayıs",
+     "Haziran",
+     "Temmuz",
+     "Ağustos",
+     "Eylül",
+     "Ekim",
+     "Kasım",
+     "Aralık"
+    ],
+    "weekdays": [
+     "Pazar",
+     "Pazartesi",
+     "Salı",
+     "Çarşamba",
+     "Perşembe",
+     "Cuma",
+     "Cumartesi"
+    ],
+    "pattern": "{d} {month} {y} {weekday}"
+   },
+   "dateTime": {
+    "months": [
+     "Oca",
+     "Şub",
+     "Mar",
+     "Nis",
+     "May",
+     "Haz",
+     "Tem",
+     "Ağu",
+     "Eyl",
+     "Eki",
+     "Kas",
+     "Ara"
+    ],
+    "pattern": "{d} {month} {y} {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "bu yıl",
+     "1": "gelecek yıl",
+     "-1": "geçen yıl"
+    },
+    "past": {
+     "other": "{n} yıl önce",
+     "one": "{n} yıl önce"
+    },
+    "future": {
+     "other": "{n} yıl sonra",
+     "one": "{n} yıl sonra"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "bu ay",
+     "1": "gelecek ay",
+     "-1": "geçen ay"
+    },
+    "past": {
+     "other": "{n} ay önce",
+     "one": "{n} ay önce"
+    },
+    "future": {
+     "other": "{n} ay sonra",
+     "one": "{n} ay sonra"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "bu hafta",
+     "1": "gelecek hafta",
+     "-1": "geçen hafta"
+    },
+    "past": {
+     "other": "{n} hafta önce",
+     "one": "{n} hafta önce"
+    },
+    "future": {
+     "other": "{n} hafta sonra",
+     "one": "{n} hafta sonra"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "bugün",
+     "1": "yarın",
+     "2": "öbür gün",
+     "-2": "evvelsi gün",
+     "-1": "dün"
+    },
+    "past": {
+     "other": "{n} gün önce",
+     "one": "{n} gün önce"
+    },
+    "future": {
+     "other": "{n} gün sonra",
+     "one": "{n} gün sonra"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "bu saat"
+    },
+    "past": {
+     "other": "{n} saat önce",
+     "one": "{n} saat önce"
+    },
+    "future": {
+     "other": "{n} saat sonra",
+     "one": "{n} saat sonra"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "bu dakika"
+    },
+    "past": {
+     "other": "{n} dakika önce",
+     "one": "{n} dakika önce"
+    },
+    "future": {
+     "other": "{n} dakika sonra",
+     "one": "{n} dakika sonra"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "şimdi"
+    },
+    "past": {
+     "other": "{n} saniye önce",
+     "one": "{n} saniye önce"
+    },
+    "future": {
+     "other": "{n} saniye sonra",
+     "one": "{n} saniye sonra"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "%{n}"
+  },
+  "bytes": [
+   {
+    "other": "{n} bayt",
+    "one": "{n} bayt",
+    "fraction": "{n} bayt"
+   },
+   {
+    "other": "{n} kB",
+    "one": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "one": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "one": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "one": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} msn",
+   "one": "{n} msn",
+   "fraction": "{n} msn"
+  },
+  "list": {
+   "two": " ve ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " ve "
+  }
+ },
+ "uk": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "січ.",
+     "лют.",
+     "бер.",
+     "квіт.",
+     "трав.",
+     "черв.",
+     "лип.",
+     "серп.",
+     "вер.",
+     "жовт.",
+     "лист.",
+     "груд."
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "січ.",
+     "лют.",
+     "бер.",
+     "квіт.",
+     "трав.",
+     "черв.",
+     "лип.",
+     "серп.",
+     "вер.",
+     "жовт.",
+     "лист.",
+     "груд."
+    ],
+    "pattern": "{d} {month} {y} р."
+   },
+   "long": {
+    "months": [
+     "січня",
+     "лютого",
+     "березня",
+     "квітня",
+     "травня",
+     "червня",
+     "липня",
+     "серпня",
+     "вересня",
+     "жовтня",
+     "листопада",
+     "грудня"
+    ],
+    "pattern": "{d} {month} {y} р."
+   },
+   "medium": {
+    "months": [
+     "січ.",
+     "лют.",
+     "бер.",
+     "квіт.",
+     "трав.",
+     "черв.",
+     "лип.",
+     "серп.",
+     "вер.",
+     "жовт.",
+     "лист.",
+     "груд."
+    ],
+    "pattern": "{d} {month} {y} р."
+   },
+   "numeric": {
+    "pattern": "{dd}.{MM}.{y}"
+   },
+   "full": {
+    "weekdays": [
+     "неділя",
+     "понеділок",
+     "вівторок",
+     "середа",
+     "четвер",
+     "пʼятниця",
+     "субота"
+    ],
+    "months": [
+     "січня",
+     "лютого",
+     "березня",
+     "квітня",
+     "травня",
+     "червня",
+     "липня",
+     "серпня",
+     "вересня",
+     "жовтня",
+     "листопада",
+     "грудня"
+    ],
+    "pattern": "{weekday}, {d} {month} {y} р."
+   },
+   "dateTime": {
+    "months": [
+     "січ.",
+     "лют.",
+     "бер.",
+     "квіт.",
+     "трав.",
+     "черв.",
+     "лип.",
+     "серп.",
+     "вер.",
+     "жовт.",
+     "лист.",
+     "груд."
+    ],
+    "pattern": "{d} {month} {y} р., {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "цього року",
+     "1": "наступного року",
+     "-1": "минулого року"
+    },
+    "past": {
+     "many": "{n} років тому",
+     "one": "{n} рік тому",
+     "few": "{n} роки тому"
+    },
+    "future": {
+     "many": "через {n} років",
+     "one": "через {n} рік",
+     "few": "через {n} роки"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "цього місяця",
+     "1": "наступного місяця",
+     "-1": "минулого місяця"
+    },
+    "past": {
+     "many": "{n} місяців тому",
+     "one": "{n} місяць тому",
+     "few": "{n} місяці тому"
+    },
+    "future": {
+     "many": "через {n} місяців",
+     "one": "через {n} місяць",
+     "few": "через {n} місяці"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "цього тижня",
+     "1": "наступного тижня",
+     "-1": "минулого тижня"
+    },
+    "past": {
+     "many": "{n} тижнів тому",
+     "one": "{n} тиждень тому",
+     "few": "{n} тижні тому"
+    },
+    "future": {
+     "many": "через {n} тижнів",
+     "one": "через {n} тиждень",
+     "few": "через {n} тижні"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "сьогодні",
+     "1": "завтра",
+     "2": "післязавтра",
+     "-2": "позавчора",
+     "-1": "учора"
+    },
+    "past": {
+     "many": "{n} днів тому",
+     "one": "{n} день тому",
+     "few": "{n} дні тому"
+    },
+    "future": {
+     "many": "через {n} днів",
+     "one": "через {n} день",
+     "few": "через {n} дні"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "цієї години"
+    },
+    "past": {
+     "many": "{n} годин тому",
+     "one": "{n} годину тому",
+     "few": "{n} години тому"
+    },
+    "future": {
+     "many": "через {n} годин",
+     "one": "через {n} годину",
+     "few": "через {n} години"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "цієї хвилини"
+    },
+    "past": {
+     "many": "{n} хвилин тому",
+     "one": "{n} хвилину тому",
+     "few": "{n} хвилини тому"
+    },
+    "future": {
+     "many": "через {n} хвилин",
+     "one": "через {n} хвилину",
+     "few": "через {n} хвилини"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "зараз"
+    },
+    "past": {
+     "many": "{n} секунд тому",
+     "one": "{n} секунду тому",
+     "few": "{n} секунди тому"
+    },
+    "future": {
+     "many": "через {n} секунд",
+     "one": "через {n} секунду",
+     "few": "через {n} секунди"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": " ",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "many": "{n} Б",
+    "one": "{n} Б",
+    "few": "{n} Б",
+    "fraction": "{n} Б"
+   },
+   {
+    "many": "{n} кБ",
+    "one": "{n} кБ",
+    "few": "{n} кБ",
+    "fraction": "{n} кБ"
+   },
+   {
+    "many": "{n} МБ",
+    "one": "{n} МБ",
+    "few": "{n} МБ",
+    "fraction": "{n} МБ"
+   },
+   {
+    "many": "{n} ГБ",
+    "one": "{n} ГБ",
+    "few": "{n} ГБ",
+    "fraction": "{n} ГБ"
+   },
+   {
+    "many": "{n} ТБ",
+    "one": "{n} ТБ",
+    "few": "{n} ТБ",
+    "fraction": "{n} ТБ"
+   }
+  ],
+  "millisecond": {
+   "many": "{n} мс",
+   "one": "{n} мс",
+   "few": "{n} мс",
+   "fraction": "{n} мс"
+  },
+  "list": {
+   "two": " і ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " і "
+  }
+ },
+ "vi": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "months": [
+     "thg 1",
+     "thg 2",
+     "thg 3",
+     "thg 4",
+     "thg 5",
+     "thg 6",
+     "thg 7",
+     "thg 8",
+     "thg 9",
+     "thg 10",
+     "thg 11",
+     "thg 12"
+    ],
+    "pattern": "{d} {month}"
+   },
+   "dayMonthYear": {
+    "months": [
+     "thg 1",
+     "thg 2",
+     "thg 3",
+     "thg 4",
+     "thg 5",
+     "thg 6",
+     "thg 7",
+     "thg 8",
+     "thg 9",
+     "thg 10",
+     "thg 11",
+     "thg 12"
+    ],
+    "pattern": "{d} {month}, {y}"
+   },
+   "long": {
+    "months": [
+     "tháng 1",
+     "tháng 2",
+     "tháng 3",
+     "tháng 4",
+     "tháng 5",
+     "tháng 6",
+     "tháng 7",
+     "tháng 8",
+     "tháng 9",
+     "tháng 10",
+     "tháng 11",
+     "tháng 12"
+    ],
+    "pattern": "{d} {month}, {y}"
+   },
+   "medium": {
+    "months": [
+     "thg 1",
+     "thg 2",
+     "thg 3",
+     "thg 4",
+     "thg 5",
+     "thg 6",
+     "thg 7",
+     "thg 8",
+     "thg 9",
+     "thg 10",
+     "thg 11",
+     "thg 12"
+    ],
+    "pattern": "{d} {month}, {y}"
+   },
+   "numeric": {
+    "pattern": "{d}/{M}/{y}"
+   },
+   "full": {
+    "weekdays": [
+     "Chủ Nhật",
+     "Thứ Hai",
+     "Thứ Ba",
+     "Thứ Tư",
+     "Thứ Năm",
+     "Thứ Sáu",
+     "Thứ Bảy"
+    ],
+    "months": [
+     "tháng 1",
+     "tháng 2",
+     "tháng 3",
+     "tháng 4",
+     "tháng 5",
+     "tháng 6",
+     "tháng 7",
+     "tháng 8",
+     "tháng 9",
+     "tháng 10",
+     "tháng 11",
+     "tháng 12"
+    ],
+    "pattern": "{weekday}, {d} {month}, {y}"
+   },
+   "dateTime": {
+    "months": [
+     "thg 1",
+     "thg 2",
+     "thg 3",
+     "thg 4",
+     "thg 5",
+     "thg 6",
+     "thg 7",
+     "thg 8",
+     "thg 9",
+     "thg 10",
+     "thg 11",
+     "thg 12"
+    ],
+    "pattern": "{HH}:{mm} {d} {month}, {y}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "năm nay",
+     "1": "năm sau",
+     "-1": "năm ngoái"
+    },
+    "past": {
+     "other": "{n} năm trước"
+    },
+    "future": {
+     "other": "sau {n} năm nữa"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "tháng này",
+     "1": "tháng sau",
+     "-1": "tháng trước"
+    },
+    "past": {
+     "other": "{n} tháng trước"
+    },
+    "future": {
+     "other": "sau {n} tháng nữa"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "tuần này",
+     "1": "tuần sau",
+     "-1": "tuần trước"
+    },
+    "past": {
+     "other": "{n} tuần trước"
+    },
+    "future": {
+     "other": "sau {n} tuần nữa"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "Hôm nay",
+     "1": "Ngày mai",
+     "2": "Ngày kia",
+     "-2": "Hôm kia",
+     "-1": "Hôm qua"
+    },
+    "past": {
+     "other": "{n} ngày trước"
+    },
+    "future": {
+     "other": "sau {n} ngày nữa"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "giờ này"
+    },
+    "past": {
+     "other": "{n} giờ trước"
+    },
+    "future": {
+     "other": "sau {n} giờ nữa"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "phút này"
+    },
+    "past": {
+     "other": "{n} phút trước"
+    },
+    "future": {
+     "other": "sau {n} phút nữa"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "bây giờ"
+    },
+    "past": {
+     "other": "{n} giây trước"
+    },
+    "future": {
+     "other": "sau {n} giây nữa"
+    }
+   }
+  },
+  "number": {
+   "decimal": ",",
+   "group": ".",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n} byte",
+    "fraction": "{n} byte"
+   },
+   {
+    "other": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n} mili giây",
+   "fraction": "{n} mili giây"
+  },
+  "list": {
+   "two": " và ",
+   "first": ", ",
+   "middle": ", ",
+   "last": " và "
+  }
+ },
+ "zh": {
+  "dates": {
+   "time": {
+    "pattern": "{H}:{mm}"
+   },
+   "dayMonth": {
+    "pattern": "{M}月{d}日"
+   },
+   "dayMonthYear": {
+    "pattern": "{y}年{M}月{d}日"
+   },
+   "long": {
+    "pattern": "{y}年{M}月{d}日"
+   },
+   "medium": {
+    "pattern": "{y}年{M}月{d}日"
+   },
+   "numeric": {
+    "pattern": "{y}/{M}/{d}"
+   },
+   "full": {
+    "weekdays": [
+     "星期日",
+     "星期一",
+     "星期二",
+     "星期三",
+     "星期四",
+     "星期五",
+     "星期六"
+    ],
+    "pattern": "{y}年{M}月{d}日{weekday}"
+   },
+   "dateTime": {
+    "pattern": "{y}年{M}月{d}日 {HH}:{mm}"
+   }
+  },
+  "relative": {
+   "year": {
+    "words": {
+     "0": "今年",
+     "1": "明年",
+     "-1": "去年"
+    },
+    "past": {
+     "other": "{n}年前"
+    },
+    "future": {
+     "other": "{n}年后"
+    }
+   },
+   "month": {
+    "words": {
+     "0": "本月",
+     "1": "下个月",
+     "-1": "上个月"
+    },
+    "past": {
+     "other": "{n}个月前"
+    },
+    "future": {
+     "other": "{n}个月后"
+    }
+   },
+   "week": {
+    "words": {
+     "0": "本周",
+     "1": "下周",
+     "-1": "上周"
+    },
+    "past": {
+     "other": "{n}周前"
+    },
+    "future": {
+     "other": "{n}周后"
+    }
+   },
+   "day": {
+    "words": {
+     "0": "今天",
+     "1": "明天",
+     "2": "后天",
+     "-2": "前天",
+     "-1": "昨天"
+    },
+    "past": {
+     "other": "{n}天前"
+    },
+    "future": {
+     "other": "{n}天后"
+    }
+   },
+   "hour": {
+    "words": {
+     "0": "这一时间 / 此时"
+    },
+    "past": {
+     "other": "{n}小时前"
+    },
+    "future": {
+     "other": "{n}小时后"
+    }
+   },
+   "minute": {
+    "words": {
+     "0": "此刻"
+    },
+    "past": {
+     "other": "{n}分钟前"
+    },
+    "future": {
+     "other": "{n}分钟后"
+    }
+   },
+   "second": {
+    "words": {
+     "0": "现在"
+    },
+    "past": {
+     "other": "{n}秒钟前"
+    },
+    "future": {
+     "other": "{n}秒钟后"
+    }
+   }
+  },
+  "number": {
+   "decimal": ".",
+   "group": ",",
+   "secondary": 3,
+   "smallest": 4,
+   "percent": "{n}%"
+  },
+  "bytes": [
+   {
+    "other": "{n} B",
+    "fraction": "{n} B"
+   },
+   {
+    "other": "{n} kB",
+    "fraction": "{n} kB"
+   },
+   {
+    "other": "{n} MB",
+    "fraction": "{n} MB"
+   },
+   {
+    "other": "{n} GB",
+    "fraction": "{n} GB"
+   },
+   {
+    "other": "{n} TB",
+    "fraction": "{n} TB"
+   }
+  ],
+  "millisecond": {
+   "other": "{n}毫秒",
+   "fraction": "{n}毫秒"
+  },
+  "list": {
+   "two": "和",
+   "first": "、",
+   "middle": "、",
+   "last": "和"
+  }
+ }
+}

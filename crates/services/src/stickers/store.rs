@@ -2,9 +2,11 @@
 //! approved can be found. A pack that is out there is changed in a new version, which
 //! takes the same way.
 
-use serde::{Deserialize, Serialize};
-use veyvox_domain::ids::UserId;
-use veyvox_protocol::ErrorCode;
+use veyvox_domain::{ids::UserId, stickers::VersionId};
+use veyvox_protocol::{
+    ErrorCode,
+    stickers::{Editing, NewPack, PackChange, PackDraft, PackSearch, Review, StorePack},
+};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, params},
@@ -14,99 +16,9 @@ use super::{
     PackId, PackItem, PackItemId, PackStatus, Scope, StickerUpload,
     library::check_description,
     names,
-    packs::{self, NewRow, Pack, Review, Stage, Version, VersionId},
+    packs::{self, NewRow, Pack, Stage, Version},
 };
 use crate::{App, AssetId, Result, clock};
-
-/// A pack of the store. What is in it depends on who asks for what.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct StorePack {
-    id: PackId,
-    name: String,
-    description: Option<String>,
-    creator_id: Option<UserId>,
-    creator_name: Option<String>,
-    cover_asset_id: Option<AssetId>,
-    cover_url: Option<String>,
-    current_version: i64,
-    status: PackStatus,
-    item_count: i64,
-    created_at: i64,
-    updated_at: i64,
-    /// Whether whoever asks has it.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    is_installed: Option<bool>,
-    /// The version that is worked on, for whoever may know.
-    #[serde(flatten, skip_serializing_if = "Option::is_none")]
-    editing: Option<Editing>,
-    #[serde(flatten, skip_serializing_if = "Option::is_none")]
-    review: Option<Review>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    items: Option<Vec<PackItem>>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Editing {
-    editing_version: i64,
-    editing_status: PackStatus,
-}
-
-/// What to look for in the store.
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct PackSearch {
-    /// Words in the name or the description.
-    pub q: Option<String>,
-}
-
-/// `POST /sticker-packs`.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct NewPack {
-    pub name: String,
-    pub description: Option<String>,
-    pub cover_asset_id: Option<String>,
-}
-
-/// `PATCH /sticker-packs/:id`. A description that is not there stays.
-#[derive(Debug, Clone, Deserialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct PackChange {
-    pub name: String,
-    pub description: Option<String>,
-}
-
-/// A version somebody can work on.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(untagged)]
-pub enum PackDraft {
-    /// The first one of a new pack.
-    #[serde(rename_all = "camelCase")]
-    New {
-        /// The pack.
-        id: PackId,
-        /// Its name.
-        name: String,
-        /// That it is a draft.
-        status: PackStatus,
-        /// The first.
-        current_version: i64,
-    },
-    /// Another one of a pack that is out there.
-    #[serde(rename_all = "camelCase")]
-    Next {
-        /// The pack.
-        id: PackId,
-        /// Its number.
-        new_version: i64,
-        /// Its id.
-        version_id: VersionId,
-        /// That it is a draft.
-        status: PackStatus,
-    },
-}
 
 impl App {
     /// A pack as everybody sees it.
@@ -525,10 +437,10 @@ impl App {
             .write(move |write| {
                 let (pack, version) = editable(write, &id, user_id)?;
                 let item = app.item(write, &pack, &item_id)?;
-                if *item.version_id() != version.id {
+                if item.version_id != version.id {
                     return Err(ErrorCode::StickerPackInvalidState.into());
                 }
-                write.execute("DELETE FROM sticker_pack_items WHERE id = ?1", [item.id()])?;
+                write.execute("DELETE FROM sticker_pack_items WHERE id = ?1", [&item.id])?;
                 Ok(())
             })
             .await
@@ -552,8 +464,8 @@ impl App {
             .write(move |write| {
                 let (_, version) = editable(write, &id, user_id)?;
                 let items = app.items(write, &version)?;
-                let is_whole = order.len() == items.len()
-                    && items.iter().all(|item| order.contains(item.id()));
+                let is_whole =
+                    order.len() == items.len() && items.iter().all(|item| order.contains(&item.id));
                 if !is_whole {
                     return Err(ErrorCode::ValidationFailed.into());
                 }
@@ -647,7 +559,7 @@ impl App {
 
 /// Starts the next version of a pack with the stickers of `from`.
 fn copy(write: &Write<'_>, pack: Pack, from: &Version) -> Result<PackDraft> {
-    let version_id = VersionId::random();
+    let version_id = VersionId::new(rand::random());
     let number: i64 = write.query_row(
         "SELECT max(version) + 1 FROM sticker_pack_versions WHERE pack_id = ?1",
         [&pack.id],

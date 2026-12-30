@@ -13,10 +13,11 @@ use axum::{
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use veyvox_domain::ids::{ConversationId, SpaceId};
-use veyvox_protocol::ErrorCode;
-use veyvox_services::games::{
-    GameChange, InstallRequest, Page, Permission, Query as GameQuery, Ranking, RoomId,
+use veyvox_protocol::{
+    ErrorCode,
+    games::{GameChange, InstallRequest, Permission},
 };
+use veyvox_services::games::{Page, Query as GameQuery, Ranking, RoomId};
 
 use super::{Body, Caller, Failed, Id};
 use crate::Server;

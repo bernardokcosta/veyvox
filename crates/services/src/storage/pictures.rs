@@ -2,9 +2,10 @@
 
 use std::collections::HashSet;
 
+use veyvox_protocol::admin::Cleanup;
 use veyvox_store::rusqlite::{self, Connection};
 
-use super::{Cleanup, DAY_MS, GRACE_MS, blocking, scan, unreadable};
+use super::{DAY_MS, GRACE_MS, Tally as _, blocking, scan, unreadable};
 use crate::{App, AssetId, Failure, Result, assets::Assets, clock, stickers};
 
 /// How long an unused picture stays. Whoever uploaded it uses it a moment later.

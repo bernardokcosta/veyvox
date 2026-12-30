@@ -8,12 +8,14 @@ mod discord;
 mod payload;
 mod slack;
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::{
     ids::{ConversationId, ItemId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ChannelKind, ErrorCode, Patch};
+use veyvox_protocol::{
+    ChannelKind, ErrorCode, Patch,
+    webhooks::{ChangeWebhook, IssuedWebhook, MAX_WEBHOOKS, NewWebhook, Webhook},
+};
 use veyvox_store::rusqlite::{self, Connection, OptionalExtension, Row};
 
 pub use self::deliver::{Format, Posted};
@@ -25,8 +27,6 @@ use crate::{
     limits::Limit,
 };
 
-/// How many webhooks a channel can have.
-const MAX_PER_CHANNEL: i64 = 15;
 /// What makes a token known as one, to people and to programs that look for leaks.
 const PREFIX: &str = "bsw_";
 
@@ -54,50 +54,6 @@ impl Default for WebhookLimits {
             messages: Limit::new(10, 0.5),
         }
     }
-}
-
-/// A webhook, for whoever manages them.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Webhook {
-    /// Its id.
-    pub id: ItemId,
-    /// Where it writes.
-    pub channel_id: ConversationId,
-    /// As whom it writes.
-    pub name: String,
-    /// The picture beside that.
-    pub avatar: Option<String>,
-    /// When it was made.
-    pub created_at: i64,
-    /// Whether its address works.
-    pub active: bool,
-}
-
-/// A webhook and its token, which nobody can read again.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct IssuedWebhook {
-    pub webhook: Webhook,
-    pub token: String,
-}
-
-/// `POST /channels/:id/webhooks`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct NewWebhook {
-    pub name: String,
-    pub avatar: Option<String>,
-}
-
-/// `PATCH /channels/:id/webhooks/:id`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeWebhook {
-    pub name: Option<String>,
-    pub avatar: Patch<String>,
 }
 
 /// A webhook as it is stored.
@@ -255,14 +211,14 @@ impl App {
         self.store
             .write(move |write| {
                 app.need_webhook_rights(user_id, channel, &ISSUE)?;
-                let count: i64 = write.query_row(
+                let count: u32 = write.query_row(
                     "SELECT count(*) FROM webhooks WHERE channel_id = ?1",
                     [channel],
                     |row| row.get(0),
                 )?;
-                if count >= MAX_PER_CHANNEL {
+                if count as usize >= MAX_WEBHOOKS {
                     return Err(Refusal::new(ErrorCode::WebhookLimitReached)
-                        .with("max", MAX_PER_CHANNEL)
+                        .with("max", MAX_WEBHOOKS)
                         .into());
                 }
 

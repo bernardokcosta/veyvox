@@ -5,6 +5,8 @@
 //! A message is its length in four bytes, lowest first, and then JSON.
 
 pub mod process;
+#[cfg(feature = "steady")]
+pub mod steady;
 
 use std::io;
 

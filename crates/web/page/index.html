@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-assets="{{assets}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <!-- The server sends the whole policy, see docs/systems/web-security.md. Both hold at the
+         same time, so this has only what does not depend on how a server is set up. -->
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+    <meta name="theme-color" content="#0b0b10" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Veyvox" />
+    <meta name="description" content="{{description}}" />
+    <link rel="manifest" href="/manifest-en.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>Veyvox</title>
+    <script src="{{assets}}/start.js"></script>
+    <link rel="stylesheet" href="{{assets}}/style.css" />
+    <link rel="preload" href="{{assets}}/page_bg.wasm" as="fetch" type="application/wasm" crossorigin />
+    <script type="module" src="{{assets}}/page.js"></script>
+  </head>
+  <body class="bg-surface-base text-txt-primary">
+    <div id="page"></div>
+  </body>
+</html>

@@ -8,11 +8,8 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use veyvox_protocol::ErrorCode;
-use veyvox_services::{
-    Failure,
-    gifs::{GifAvailability, GifPage, GifQuestion},
-};
+use veyvox_protocol::{ErrorCode, GifAvailability, GifPage};
+use veyvox_services::{Failure, gifs::GifQuestion};
 
 use super::{Caller, Failed};
 use crate::Server;

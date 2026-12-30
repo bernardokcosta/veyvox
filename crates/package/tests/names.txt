@@ -1,0 +1,10 @@
+Veyvox-1.2.3-win-x64.exe
+Veyvox-1.2.3-win-arm64.exe
+Veyvox-1.2.3-mac-x64.dmg
+Veyvox-1.2.3-mac-arm64.dmg
+Veyvox-1.2.3-linux-x86_64.AppImage
+Veyvox-1.2.3-linux-amd64.deb
+Veyvox-1.2.3-linux-x86_64.rpm
+Veyvox-1.2.3-linux-arm64.AppImage
+Veyvox-1.2.3-linux-arm64.deb
+Veyvox-1.2.3-linux-aarch64.rpm

@@ -11,12 +11,8 @@ output/
 *.tar.*
 *.tgz
 *.zip
-packages/web/dist/
-packages/shared/dist/
-packages/desktop/dist/
-packages/desktop/dist-electron/
-packages/mobile/dist/
-packages/mobile/target/
+# What those of up to 1.18 left behind
+/packages/
 
 # Data
 data/
@@ -75,11 +71,6 @@ Desktop.ini
 npm-debug.log*
 pnpm-debug.log*
 
-# TypeScript
-*.tsbuildinfo
-# tsc emit artifacts — Vite handles compilation, tsc is type-check only
-packages/web/src/**/*.js
-
 # Misc
 .cache/
 tmp/
@@ -105,9 +96,7 @@ docs/superpowers/
 # Rust build output
 /target/
 
-# Answers of the server that the end-to-end tests compile
-packages/web/e2e/.answers.ts
-# and what those of up to 1.18 left behind
+# What the tests of up to 1.18 left behind
 tests/.tmp/
 
 # Skills of agents: skills-lock.json names the one of the project, everybody installs their own

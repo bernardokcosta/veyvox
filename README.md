@@ -38,7 +38,7 @@ listed in the published releases.
 - **Voice, video and screen sharing:** built in, with [mediasoup](https://mediasoup.org/); quality controls, per-person/per-stream volume, push-to-talk and noise suppression. Availability depends on your server, OS, browser and hardware.
 - **Minigames and soundboard:** play plugin minigames such as Juno in space voice channels and use personal sound shortcuts.
 - **25 interface languages:** automatic system-language selection or an explicit choice, including Brazilian Portuguese and Arabic RTL.
-- **Web, desktop and mobile:** responsive web client, Electron desktop app, Android app and installable mobile PWA.
+- **Computer, phone and browser:** native apps in Rust for Windows, macOS, Linux and Android, and a page for the browser that can be installed on phones.
 - **Operator tools:** registration/moderation controls, SQLite snapshots, backup/restore tooling and source-version information.
 
 ## Desktop app
@@ -48,28 +48,28 @@ Use [Releases](https://github.com/bernardokcosta/veyvox/releases) to select a **
 | Platform | Installer patterns (`<version>` is the published release version) | Notes |
 | --- | --- | --- |
 | Windows | `Veyvox-<version>-win-x64.exe` / `-win-arm64.exe` | Choose your architecture; x64 is the fallback when unsure. Installers are not Authenticode-signed. |
-| Linux | `Veyvox-<version>-linux-x86_64.AppImage` / `-linux-arm64.AppImage`; `-linux-amd64.deb` / `-linux-arm64.deb` | AppImage or Debian package; artifacts are unsigned. |
-| macOS | `Veyvox-<version>-mac-arm64.dmg` / `-mac-x64.dmg` | Apple Silicon or Intel. Ad-hoc signed, not notarized; updates require a manual download. |
+| Linux | `Veyvox-<version>-linux-x86_64.AppImage` / `-linux-arm64.AppImage`; `-linux-amd64.deb` / `-linux-arm64.deb`; `-linux-x86_64.rpm` / `-linux-aarch64.rpm` | AppImage, Debian or RPM package; for glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36). The packages are not signed. |
+| macOS | `Veyvox-<version>-mac-arm64.dmg` / `-mac-x64.dmg` | Apple Silicon or Intel, macOS 12.3 or later. Ad-hoc signed, not notarized; updates require a manual download. |
 
 The app asks for your instance address. No central Veyvox account or public
-default server is required. Updater manifests and `.blockmap` files are not
-installers. Historical releases retain their original filenames.
+default server is required. The files `latest*.yml` and `veyvox-update.json` are for
+updates and are not installers. Historical releases retain their original filenames.
 
-See [desktop behavior](docs/systems/desktop.md) and [signing and security limits](docs/systems/desktop-security.md).
+See [how the app is built and packaged](docs/systems/clients.md#packages) and [what protects its updates](docs/systems/clients.md#new-versions-of-the-app).
 
 ## Mobile
 
 **Android:** download `Veyvox-<version>-android.apk` from the same
 [Releases](https://github.com/bernardokcosta/veyvox/releases) page. The
-[Android app](docs/systems/mobile-native.md) opens your instance in the system
-WebView on Android 9 or newer, with chat, voice and video calls and the camera;
-screen sharing needs Android 10. Calls need an HTTPS instance. There is no push
-service: notifications arrive while Android keeps the app running.
+[Android app](docs/systems/mobile-native.md) is native, for Android 9 or newer,
+with chat, voice and video calls, the camera, games and sharing from other apps;
+screen sharing needs Android 10. Notifications while the app is closed need an app
+that delivers them by [UnifiedPush](https://unifiedpush.org/), such as ntfy.
 
 **iPhone and other phones:** open your instance in the browser and use
-**Add to Home Screen / Install** where supported. The PWA has a touch-oriented
-interface and an offline outgoing message queue. See also the
-[responsive web shell](docs/systems/mobile-ui.md).
+**Add to Home Screen / Install** where supported. On a phone the page has the same
+layout as the Android app, and keeps messages that you write without a connection until
+it is back. See also the [layout for phones](docs/systems/mobile-ui.md).
 
 ## Installation
 
@@ -93,7 +93,7 @@ Open these ports in the firewall of your provider and forward them on your route
 
 | Port | For |
 | --- | --- |
-| `80/TCP`, `443/TCP` | the web client, with HTTPS from Caddy (all-in-one mode) |
+| `80/TCP`, `443/TCP` | the page and the API, with HTTPS from Caddy (all-in-one mode) |
 | `50000/UDP`, `50000/TCP` | voice, video and screen sharing |
 | `7777/UDP` | real-time games |
 | `7778/UDP` | optional: only for games that connect players directly |
@@ -132,20 +132,21 @@ first.
 Do **not** clone into a new directory, use `--remove-orphans`, or start a second stack
 with the same data.
 
-The desktop app updates itself, except on macOS, and moves the settings and the sign-in of
-older versions over on its own.
+The app for Windows and the AppImage update themselves. The `.deb`, the `.rpm` and the app for
+macOS say that there is a new version, and you install it. The app takes over the settings and
+the sign-in of older versions.
 
-See [desktop compatibility](docs/systems/desktop.md) and [backup/restore](docs/systems/deployment.md)
-for the full behavior and platform limitations.
+See [new versions of the app](docs/systems/clients.md#new-versions-of-the-app) and
+[backup/restore](docs/systems/deployment.md#5-backups) for the details.
 
 ## Development
 
-Use **Node.js 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+** and **pnpm 10**.
-`.nvmrc`, Docker and CI select Node 24. The server needs [Rust](https://rustup.rs);
-`rust-toolchain.toml` selects the version. The desktop keyboard hook needs platform-native C++ build tools;
-if its rebuild cannot run, installation warns and continues for server/web work.
+The server, the page and the apps need [Rust](https://rustup.rs); `rust-toolchain.toml` selects the
+version. The scripts need **Node.js 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+** and **pnpm 10**;
+`.nvmrc` and CI select Node 24.
 
 ```bash
+rustup target add wasm32-unknown-unknown   # for the page
 pnpm install --frozen-lockfile
 cp .env.example .env
 # Set JWT_SECRET to a secure value of at least 32 characters.
@@ -153,25 +154,30 @@ cp .env.example .env
 pnpm dev
 ```
 
-On PowerShell use `Copy-Item .env.example .env` instead of `cp`. Development runs
-the API/WebSocket server on `3005` and Vite on `5173`. You can also use
-`pnpm dev:server` and `pnpm dev:web` separately. Voice and video need a C++ compiler and
-Python once: `cargo build -p veyvox-media` (Linux and macOS; on Windows use WSL).
+On PowerShell use `Copy-Item .env.example .env` instead of `cp`. `pnpm dev`
+builds the page and runs the server on `http://localhost:3005`, which delivers it. After a change
+of the page, `pnpm dev:web` builds it again for the server that runs; `pnpm dev:server` leaves it
+out. Voice and video need a C++ compiler and Python once: `cargo build -p veyvox-media` (Linux
+and macOS; on Windows use WSL).
+
+The app for computers is `cargo run -p veyvox-desktop`. What its calls and games need besides is
+in [clients.md](docs/systems/clients.md), and the Android app in
+[mobile-native.md](docs/systems/mobile-native.md).
 
 ```bash
-pnpm build                 # the web client
-pnpm typecheck
-pnpm lint
-pnpm -r test
-pnpm --filter @veyvox/desktop build:ts
+pnpm build                 # the page, into target/page
 cargo test --locked
-node scripts/check-i18n.mjs --strict --include-desktop
+cargo clippy --all-targets --all-features --locked -- -D warnings
+pnpm lint
+pnpm check:i18n            # the texts in all languages
+pnpm test:tooling
+pnpm test:browser          # the page in a browser; needs cargo build -p veyvox and the page
 pnpm gen-icons
 ```
 
-The strict TypeScript monorepo uses React 19/Vite/Tailwind/Zustand on the web,
-Electron 45 on desktop and a server in Rust with SQLite and mediasoup; the Android
-app is a small Java WebView shell. Workspace packages use `@veyvox/*`. Read [AGENTS.md](AGENTS.md) and the relevant
+Everything is one Rust workspace in `crates/`: the server with SQLite and mediasoup, and the
+clients, whose screens are written once with [Dioxus](https://dioxuslabs.com) for computers, phones
+and the browser, where they run as WebAssembly. Read [AGENTS.md](AGENTS.md) and the relevant
 [subsystem specification](docs/systems/) before changing behavior. No production
 deployment is implied by local development commands.
 
@@ -183,12 +189,13 @@ operator of the instance you connect to. Instance-side diagnostics and moderatio
 records have the limits described in [diagnostics](docs/systems/diagnostics.md).
 Optional update checks, embeds, activity resources and integrations may contact
 their respective services; do not assume all operations stay offline.
-This rebrand preserves the existing desktop cookie-protection mode; it does not
-introduce a new guarantee of at-rest cookie encryption.
+The app for computers keeps your session in the keychain of the system, the Android app
+encrypts it with a key that stays on the phone, and a browser has it in the storage of
+the page.
 
 Report vulnerabilities privately using the repository's GitHub security advisory
-flow, not a public issue. See [SECURITY.md](SECURITY.md) and
-[desktop security](docs/systems/desktop-security.md) for scanning/signing limits.
+flow, not a public issue. See [SECURITY.md](SECURITY.md) and the
+[packages of the app](docs/systems/clients.md#packages) for scanning/signing limits.
 
 ## Origin, credits and license
 
@@ -209,5 +216,5 @@ offer its complete corresponding source; `VEYVOX_SOURCE_URL` must identify the
 source you actually run. Upstream's separate commercial terms do not grant a
 commercial license for this independent fork or rights to upstream trademarks.
 
-Thanks also to the contributors behind Fastify, React, Drizzle, mediasoup, Electron,
-Tailwind, the bundled fonts and the wider open-source ecosystem.
+Thanks also to the contributors behind Dioxus, Blitz, Skia, mediasoup, WebRTC, LiveKit, the
+Chromium Embedded Framework, Tailwind, the bundled fonts and the wider open-source ecosystem.

@@ -91,7 +91,7 @@ Admins set the keys in the instance settings ([admin.md](admin.md)).
 - No key, no answer or an odd answer gives an empty list. The address holds the key, so it is never
   logged.
 
-There is no image proxy: browsers load preview pictures and GIFs from where they are.
+There is no image proxy: clients load preview pictures and GIFs from where they are.
 
 ## Where it is
 
@@ -101,4 +101,5 @@ There is no image proxy: browsers load preview pictures and GIFs from where they
 | `crates/services/src/outbound/` | The checked client |
 | `crates/services/src/gifs.rs` | Klipy |
 | `crates/server/src/http/previews.rs` | Routes |
-| `packages/web/src/components/chat/embeds/` | Rendering |
+| `crates/ui/src/talk/previews.rs` | Showing them |
+| `crates/pages/src/fence.rs`, `frame.rs` | Which players may be shown, and what their frame may do |

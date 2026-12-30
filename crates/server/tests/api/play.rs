@@ -12,12 +12,11 @@ use tokio_tungstenite::{
     tungstenite::{Error, Message},
 };
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::play::{FromPlay, Simulation, ToPlay};
-use veyvox_services::{
-    Failure,
-    games::RoomId,
-    play::{Admission, Program},
+use veyvox_protocol::{
+    games::Admission,
+    play::{FromPlay, Simulation, ToPlay},
 };
+use veyvox_services::{Failure, games::RoomId, play::Program};
 
 use crate::common::TestServer;
 

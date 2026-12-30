@@ -11,8 +11,6 @@ publish.workspace = true
 # How ids and permissions are written in JSON and in SQLite, for the crates that do so.
 serde = ["dep:serde"]
 sqlite = ["dep:rusqlite"]
-# What they are in TypeScript. Only for the feature of `veyvox-protocol`.
-typescript = ["dep:ts-rs"]
 
 [dependencies]
 bitflags.workspace = true
@@ -20,7 +18,6 @@ rusqlite = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 serde_json.workspace = true
 thiserror.workspace = true
-ts-rs = { workspace = true, optional = true }
 
 [dev-dependencies]
 rstest.workspace = true

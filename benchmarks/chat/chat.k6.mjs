@@ -3,7 +3,7 @@
 //
 // Messages carry when they were sent. That is only right because all people are simulated
 // on one computer, with one clock.
-/* global __ENV, __VU, open, console, setTimeout, setInterval, clearInterval */
+/* global __ENV, __VU, open */
 import http from 'k6/http';
 import exec from 'k6/execution';
 import { SharedArray } from 'k6/data';

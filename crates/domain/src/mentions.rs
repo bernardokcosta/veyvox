@@ -1,8 +1,7 @@
 //! Who a message mentions.
 //!
 //! `<@id>` is a person, `<@&id>` a role, `<@&owner>` the owner of the space, and
-//! `@everyone` or `@here` everybody. Inside code they are only text. The clients read
-//! messages the same way (`packages/shared/src/mentions.ts`).
+//! `@everyone` or `@here` everybody. Inside code they are only text.
 
 use std::collections::BTreeSet;
 
@@ -179,7 +178,8 @@ fn read_everyone(text: &str, before: Option<char>) -> Option<(usize, Part<'_>)> 
 }
 
 /// How long the code at the start of `text` is, if there is any.
-fn code_length(text: &str) -> Option<usize> {
+#[must_use]
+pub fn code_length(text: &str) -> Option<usize> {
     if let Some(end) = text
         .strip_prefix(FENCE)
         .and_then(|inside| inside.find(FENCE))
@@ -208,6 +208,14 @@ impl std::fmt::Display for RoleMention {
 impl serde::Serialize for RoleMention {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.collect_str(self)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de> serde::Deserialize<'de> for RoleMention {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let text = std::borrow::Cow::<'de, str>::deserialize(deserializer)?;
+        text.parse().map_err(serde::de::Error::custom)
     }
 }
 

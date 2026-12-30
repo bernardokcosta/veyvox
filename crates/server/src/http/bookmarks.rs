@@ -8,10 +8,10 @@ use axum::{
 };
 use serde::Deserialize;
 use veyvox_domain::ids::MessageId;
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{Bookmark, BookmarkKind, BookmarkPage, ErrorCode};
 use veyvox_services::{
     Result as ServiceResult,
-    bookmarks::{Bookmark, BookmarkKind, BookmarkPage, BookmarkQuery, Saved},
+    bookmarks::{BookmarkQuery, Saved},
 };
 
 use super::{Caller, Done, Failed};
@@ -52,7 +52,7 @@ async fn keys(
     caller: Caller,
     Query(query): Query<KeysQuery>,
 ) -> Result<Json<Vec<MessageId>>, Failed> {
-    let kind = query.kind.parse()?;
+    let kind = kind_named(&query.kind)?;
     let id = query
         .channel_id
         .parse()
@@ -94,8 +94,12 @@ async fn delete(
     Ok(Done)
 }
 
+fn kind_named(name: &str) -> ServiceResult<BookmarkKind> {
+    BookmarkKind::named(name).ok_or_else(|| ErrorCode::ValidationFailed.into())
+}
+
 fn named((kind, message_id): &(String, String)) -> ServiceResult<(BookmarkKind, MessageId)> {
-    let kind = kind.parse()?;
+    let kind = kind_named(kind)?;
     let message_id = message_id.parse().map_err(|_| ErrorCode::MessageNotFound)?;
     Ok((kind, message_id))
 }

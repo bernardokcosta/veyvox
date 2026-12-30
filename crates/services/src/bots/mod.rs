@@ -13,11 +13,6 @@ use veyvox_domain::ids::UserId;
 use veyvox_protocol::ErrorCode;
 use veyvox_store::rusqlite::Connection;
 
-pub use self::{
-    profile::{Bot, BotActivity, ChangeBot, FoundBot, NewBot},
-    spaces::{AddBot, BotSpace},
-    tokens::{BotToken, BotTokens, NewBotToken},
-};
 use crate::{App, Result, limits::Limit};
 
 /// The time in which most of the limits here count, in seconds.

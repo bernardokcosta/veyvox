@@ -34,6 +34,7 @@ async fn anybody_learns_what_the_instance_is() {
         json!({
             "name": "Veyvox",
             "version": "2.0.0",
+            "protocol": 1,
             "commit": "0123abc",
             "sourceCodeUrl": "https://example.com/source",
             "registrationOpen": false,

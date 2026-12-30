@@ -70,14 +70,27 @@ The server tells the clients of a call to play a clip. It does not send the soun
 
 ## Clients
 
-- The browser decodes and trims the chosen file itself and uploads only the selection in the format
-  above. The clip volume is mixed into the audio, not stored.
-- A received clip is played only if the listener is still in that channel and not deafened, and the
-  file name is `<digits>.wav`. It goes to the normal output (device and volume), never into the
-  microphone. A new clip replaces the old one; leaving, deafening or signing out stops it.
-- A sound is never played again on its own after an error or a reconnect.
-- Favourites and shortcuts stay on the device, per account and space. Shortcuts work only while the
-  app has focus, not in text fields or dialogs, and may not collide with voice shortcuts.
+**Adding a clip.** The client decodes the chosen file, on computers and phones with its own decoder and in browsers with
+that of the browser. The person sees the wave, chooses a part of it and a volume from 10 to 200 %, and hears it before it
+is uploaded. Only that part is sent, in the format above. The volume is mixed in, not stored, and the cuts are faded over
+5 ms so that they do not click.
+
+**Playing a clip.**
+
+- It is played only by clients that still sit in that channel, are connected and not deafened. A new clip replaces the old
+  one. Leaving or deafening stops it.
+- It goes to the chosen speakers like all other sounds, never into the microphone. Each listener sets how loud the
+  soundboard is, 0 to 100 % (70), and the output volume counts on top.
+- The file is loaded once and kept by the id of the clip, which never gets another sound.
+- After playing, the buttons rest for as long as the server says, usually 2 s.
+- A clip is never played again by itself after an error or a reconnect.
+
+**Favourites, shortcuts and the volume** stay on the device, for each account. A shortcut is a place on the keyboard with
+Ctrl, Alt or Shift if wanted. It works only while the app is in front and nobody writes, and cannot be a key of calls or of
+another clip.
+
+**The board** is read again after `soundboard_updated` and after every `ready`. From 11 clips on it has a search field. In
+the settings of a space, clips are heard by oneself only.
 
 ## Where it is
 
@@ -86,4 +99,5 @@ The server tells the clients of a call to play a clip. It does not send the soun
 | `crates/services/src/soundboard.rs` | Rules and storage |
 | `crates/services/src/voice/sounds.rs` | Who can play in a call, and who hears it |
 | `crates/server/src/http/soundboard.rs` | Routes |
-| `packages/web/src/stores/soundboardStore.ts`, `audio/soundboardPlayback.ts` | Client state and playback |
+| `crates/ui/src/soundboard/` | The board, adding and trimming, shortcuts, playing |
+| `crates/ui/src/windows/space_settings/soundboard.rs` | The settings of a space |

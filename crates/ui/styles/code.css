@@ -1,0 +1,25 @@
+/* Source text in messages: One Dark and One Light, on the surface of a card. */
+.code-block { padding: 0.625rem 0.75rem; }
+
+[data-theme='dark'] .code-block { text-shadow: 0 1px rgba(0, 0, 0, 0.3); }
+
+.code-comment { color: hsl(220, 10%, 40%); }
+.code-constant { color: hsl(29, 54%, 61%); }
+.code-keyword { color: hsl(286, 60%, 67%); }
+.code-property { color: hsl(355, 65%, 65%); }
+.code-text { color: hsl(95, 38%, 62%); }
+.code-function { color: hsl(207, 82%, 66%); }
+.code-link { color: hsl(187, 47%, 55%); }
+.code-mark, .code-loud { color: hsl(220, 14%, 71%); }
+.code-loud { font-weight: bold; }
+
+/* One Light's grey for comments is 2.6:1 on white. */
+[data-theme='light'] .code-comment { color: rgb(var(--text-tertiary)); }
+[data-theme='light'] .code-constant { color: hsl(35, 99%, 36%); }
+[data-theme='light'] .code-keyword { color: hsl(301, 63%, 40%); }
+[data-theme='light'] .code-property { color: hsl(5, 74%, 59%); }
+[data-theme='light'] .code-text { color: hsl(119, 34%, 47%); }
+[data-theme='light'] .code-function { color: hsl(221, 87%, 60%); }
+[data-theme='light'] .code-link { color: hsl(198, 99%, 37%); }
+[data-theme='light'] .code-mark { color: hsl(119, 34%, 47%); }
+[data-theme='light'] .code-loud { color: hsl(230, 8%, 24%); }

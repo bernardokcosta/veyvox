@@ -1,0 +1,77 @@
+[package]
+name = "veyvox-android"
+description = "The Veyvox app for Android"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[lints.rust]
+future_incompatible = { level = "warn", priority = -1 }
+nonstandard_style = { level = "deny", priority = -1 }
+# What Java calls and what the window is have a C interface, each with its reason.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+expect_used = "deny"
+needless_collect = "deny"
+panic = "deny"
+redundant_clone = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+[dependencies]
+accesskit = "0.25"
+aes-gcm.workspace = true
+base64.workspace = true
+hkdf.workspace = true
+p256.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+smol_str = "0.3"
+veyvox-client.workspace = true
+veyvox-domain.workspace = true
+veyvox-pages.workspace = true
+veyvox-protocol.workspace = true
+veyvox-ui.workspace = true
+winit-core.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+accesskit_android = "0.10"
+accesskit_xplat = { version = "0.2", default-features = false }
+anyhow.workspace = true
+anyrender.workspace = true
+blitz-dom.workspace = true
+blitz-shell.workspace = true
+dioxus.workspace = true
+dioxus-native.workspace = true
+dpi = "0.1"
+jni.workspace = true
+ndk = { workspace = true, features = ["api-level-28", "nativewindow"] }
+parking_lot.workspace = true
+peniko.workspace = true
+raw-window-handle.workspace = true
+reqwest.workspace = true
+rustix = { workspace = true, features = ["time"] }
+tempfile.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+veyvox-call.workspace = true
+veyvox-call-host.workspace = true
+veyvox-game-link.workspace = true
+veyvox-images.workspace = true
+veyvox-java.workspace = true
+veyvox-link.workspace = true
+veyvox-locale.workspace = true
+veyvox-native.workspace = true
+veyvox-old-app.workspace = true

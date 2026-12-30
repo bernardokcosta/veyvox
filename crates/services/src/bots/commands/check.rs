@@ -4,11 +4,14 @@ use std::collections::HashSet;
 
 use serde_json::{Map, Number, Value};
 use veyvox_domain::permissions::Permissions;
-use veyvox_protocol::{ChannelKind, ErrorCode};
+use veyvox_protocol::{
+    ChannelKind, ErrorCode,
+    commands::{Choice, ChoiceValue, CommandOption, OptionKind},
+};
 
 use super::{
     TEXT_MAX,
-    definition::{Choice, ChoiceValue, CommandOption, OptionKind, is_less, number},
+    definition::{is_less, number},
 };
 use crate::{Failure, Refusal};
 

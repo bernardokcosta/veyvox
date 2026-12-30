@@ -1,12 +1,11 @@
 //! Pinned messages, in channels and direct conversations.
 
-use serde::Serialize;
 use serde_json::json;
 use veyvox_domain::{
     ids::{ConversationId, ItemId, MessageId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ChannelKind, ErrorCode, Message, MessageKind, ServerEvent};
+use veyvox_protocol::{ChannelKind, ErrorCode, MessageKind, Pin, PinnedMessage, Pins, ServerEvent};
 use veyvox_store::{
     Write,
     rusqlite::{self, Connection, OptionalExtension, Row, params},
@@ -28,39 +27,6 @@ const MAX_PINS: i64 = 50;
 pub enum PinBoard {
     Channel(ConversationId),
     Dm(ConversationId),
-}
-
-/// That a message is pinned.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Pin {
-    pub id: ItemId,
-    /// The channel or the direct conversation.
-    pub channel_id: ConversationId,
-    pub message_id: MessageId,
-    pub pinned_by_id: Option<UserId>,
-    pub created_at: i64,
-}
-
-/// A pin with its message.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct PinnedMessage {
-    /// The pin.
-    #[serde(flatten)]
-    pub pin: Pin,
-    /// The message, without what surrounds it.
-    pub message: Message,
-}
-
-/// What is pinned in a conversation.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Pins {
-    /// Oldest pin first.
-    pub pins: Vec<PinnedMessage>,
-    /// Until when the reader saw them.
-    pub seen_at: Option<i64>,
 }
 
 /// What came of pinning a message.

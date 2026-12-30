@@ -9,9 +9,8 @@ use std::{
 };
 
 use serde::Serialize;
+use veyvox_protocol::admin::{FileKind, StorageKind};
 use veyvox_store::rusqlite::{self, Connection};
-
-use super::StorageKind;
 
 /// Every value in the database that can name a file. One statement, so that it is one
 /// moment of the database: a file that goes from an attachment to a profile meanwhile
@@ -121,7 +120,7 @@ pub(super) fn sum(files: &[StoredFile]) -> (u64, u64) {
 
 /// How many files there are of each kind, the largest kind first.
 pub(super) fn by_kind(files: &[StoredFile]) -> Vec<StorageKind> {
-    let mut kinds: BTreeMap<&'static str, (u64, u64)> = BTreeMap::new();
+    let mut kinds: BTreeMap<FileKind, (u64, u64)> = BTreeMap::new();
     for file in files {
         let (count, size) = kinds.entry(kind_of(&file.filename)).or_default();
         *count += 1;
@@ -136,17 +135,17 @@ pub(super) fn by_kind(files: &[StoredFile]) -> Vec<StorageKind> {
     kinds
 }
 
-fn kind_of(name: &str) -> &'static str {
+fn kind_of(name: &str) -> FileKind {
     let extension = name
         .rsplit_once('.')
         .map(|(_, extension)| extension.to_ascii_lowercase());
     match extension.as_deref().unwrap_or_default() {
-        "jpg" | "jpeg" | "png" | "gif" | "webp" | "svg" | "ico" | "bmp" | "avif" => "image",
-        "mp4" | "webm" | "mov" | "avi" | "mkv" => "video",
-        "mp3" | "ogg" | "wav" | "flac" | "aac" | "m4a" | "opus" => "audio",
+        "jpg" | "jpeg" | "png" | "gif" | "webp" | "svg" | "ico" | "bmp" | "avif" => FileKind::Image,
+        "mp4" | "webm" | "mov" | "avi" | "mkv" => FileKind::Video,
+        "mp3" | "ogg" | "wav" | "flac" | "aac" | "m4a" | "opus" => FileKind::Audio,
         "pdf" | "doc" | "docx" | "xls" | "xlsx" | "ppt" | "pptx" | "txt" | "csv" | "json"
-        | "xml" => "document",
-        _ => "other",
+        | "xml" => FileKind::Document,
+        _ => FileKind::Other,
     }
 }
 
@@ -177,7 +176,11 @@ mod tests {
             .collect();
         assert_eq!(
             kinds,
-            [("video", 1, 100), ("image", 2, 11), ("other", 1, 1)]
+            [
+                (FileKind::Video, 1, 100),
+                (FileKind::Image, 2, 11),
+                (FileKind::Other, 1, 1)
+            ]
         );
     }
 

@@ -3,12 +3,13 @@
 use std::{collections::BTreeSet, path::PathBuf};
 
 use veyvox_domain::ids::ItemId;
+use veyvox_protocol::admin::Cleanup;
 use veyvox_store::{
     Write,
     rusqlite::{self, Connection, OptionalExtension},
 };
 
-use super::{Cleanup, DAY_MS, blocking, disk::Goal, scan::StoredFile};
+use super::{DAY_MS, Tally as _, blocking, disk::Goal, scan::StoredFile};
 use crate::{
     App, Failure, Result, clock,
     files::{self, is_safe_name, name_of, thumbnail_name},

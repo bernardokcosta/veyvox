@@ -7,10 +7,8 @@ use std::{
     time::Duration,
 };
 
-use veyvox_services::{
-    games::GameSettings,
-    instance::updates::{Channel, ReleaseSettings},
-};
+use veyvox_protocol::admin::Channel;
+use veyvox_services::{games::GameSettings, instance::updates::ReleaseSettings};
 use veyvox_store::backups::Keep;
 
 use super::{ConfigError, Environment, SECRET_LENGTH};

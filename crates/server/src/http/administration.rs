@@ -9,12 +9,9 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 use veyvox_domain::ids::{ItemId, UserId};
-use veyvox_services::{
-    administration::{
-        accounts::{AccountPage, AccountQuery, AdminUser},
-        invites::{ChangeInvite, InviteSummary, NewInvite, Reinstated},
-    },
-    instance::updates::UpdateStatus,
+use veyvox_protocol::admin::{
+    AccountPage, AccountQuery, AdminUser, ChangeInvite, InviteSummary, NewInvite, Reinstated,
+    UpdateStatus,
 };
 
 use super::{Body, Caller, Done, Failed, Id};

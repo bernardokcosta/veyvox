@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#241c3b</color>
+    <!-- The darkest surfaces of the page: `crates/ui/styles`. -->
+    <color name="page_light">#D4D4E2</color>
+    <color name="page_dark">#0B0B10</color>
+    <color name="brand">#7C6CF6</color>
+</resources>

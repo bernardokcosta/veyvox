@@ -15,7 +15,7 @@ use veyvox_store::{
     rusqlite::{self, Connection, OptionalExtension},
 };
 
-use crate::{App, Failure, Result, images, media};
+use crate::{App, Failure, Result, media};
 
 /// The path files are served at.
 const URL: &str = "/api/uploads/";
@@ -250,7 +250,7 @@ impl App {
                 let media = app.media.clone();
                 app.runtime.spawn(async move {
                     if let Err(failure) = media
-                        .work(move || images::shrink(&path, kind.max_width()))
+                        .work(move || veyvox_images::shrink(&path, kind.max_width()))
                         .await
                     {
                         tracing::warn!(%failure, "a picture stays as large as it is");

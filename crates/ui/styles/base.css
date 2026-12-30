@@ -1,0 +1,842 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/DMSans-Variable.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/DMSans-Variable-Italic.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0301, U+0304, U+0308, U+0329, U+0400-052F, U+1C80-1C8A, U+2000-206F, U+20AC, U+20B4, U+20BD, U+2116, U+2122, U+2191-2193, U+2212, U+2215, U+2713, U+2717, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/InterVariable-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0301, U+0304, U+0308, U+0329, U+0400-052F, U+1C80-1C8A, U+2000-206F, U+20AC, U+20B4, U+20BD, U+2116, U+2122, U+2191-2193, U+2212, U+2215, U+2713, U+2717, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F, U+FEFF, U+FFFD;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --interface-scale: 1;
+    --titlebar-inset: 0px;
+    --safe-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--interface-scale));
+    --safe-top: calc(env(safe-area-inset-top, 0px) / var(--interface-scale));
+    --app-vh: calc(1vh / var(--interface-scale));
+    --app-vw: calc(1vw / var(--interface-scale));
+  }
+
+  /* What people wrote has the direction of its own first letter, line by line. */
+  [dir="auto"] { unicode-bidi: plaintext; }
+
+  /* Colours. `:root` is the dark theme; `.theme-dark` brings it back for a
+     subtree that stays dark in both themes (call stage, image preview). */
+  :root,
+  .theme-dark {
+    color-scheme: dark;
+    /* ── Matte Surfaces (RGB channels for Tailwind opacity support) ── */
+    --bg-base: 11 11 16;
+    --bg-channel: 26 26 35;
+    --bg-chat: 19 19 26;
+    --bg-members: 26 26 35;
+    --bg-elevated: 37 37 48;
+    --bg-card: 37 37 48;
+    --bg-input: 17 17 24;
+    --bg-overlay: rgba(0, 0, 0, 0.85);
+
+    /* ── Borders ── */
+    --border-hard: 34 34 44;
+    --border-soft: 42 42 54;
+
+    /* ── Pastel Accents ── */
+    --accent-mint: 134 239 172;
+    --accent-peach: 252 165 165;
+    --accent-lavender: 196 181 253;
+    --accent-sky: 125 211 252;
+    --accent-amber: 252 211 77;
+    --accent-rose: 253 164 175;
+    --accent-coral: 251 146 60;
+
+    /* ── Primary Action (replaces blurple) ── */
+    --accent-primary: 124 108 246;
+    --accent-primary-hover: 107 92 224;
+    --accent-primary-active: 95 79 208;
+
+    /* ── Text Hierarchy ── */
+    --text-primary: 239 239 239;
+    --text-secondary: 160 160 170;
+    --text-tertiary: 122 122 136;
+    --text-category: 122 122 136;
+    --text-message: 216 216 222;
+    --text-link: 125 211 252;
+    --text-positive: 134 239 172;
+    --text-warning: 252 211 77;
+    --text-danger: 252 165 165;
+
+    /* ── Interactive ── */
+    --interactive-hover: rgba(255, 255, 255, 0.06);
+    --interactive-active: rgba(255, 255, 255, 0.12);
+    --interactive-selected: rgba(255, 255, 255, 0.16);
+    --interactive-muted: 58 58 68;
+
+    /* ── Status ── */
+    --status-online: 134 239 172;
+    --status-idle: 252 211 77;
+    --status-dnd: 252 165 165;
+    --status-offline: 58 58 68;
+
+    /* ── Glass Material ── */
+    --glass-bg: rgba(20, 20, 26, 0.52);
+    --glass-strip-bg: rgba(20, 20, 26, 0.52);
+    --glass-modal-bg: rgba(20, 20, 26, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.07);
+    --glass-highlight: rgba(255, 255, 255, 0.05);
+    --glass-ring: rgba(20, 20, 26, 0.85);
+
+    /* ── Notification ── */
+    --notification: 253 164 175;
+
+    /* ── Theme-dependent helpers (see design-system.md, "Themes") ── */
+    --tint: 255 255 255;
+    --tint-strength: 1;
+    --well: 0 0 0;
+    --well-strength: 1;
+    --shadow-strength: 1;
+    --on-accent: 13 13 20;
+    --thumb: 255 255 255;
+    --faint: 0.6;
+    --home-idle: 58 58 68;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    /* Darkest at the edge, lightest in the conversation; pure white is left to
+       what floats or is raised. `scripts/ui-style.test.mjs` keeps the steps and
+       the contrast of text. */
+    --bg-base: 212 212 226;
+    --bg-channel: 226 226 237;
+    --bg-chat: 243 243 248;
+    --bg-members: 226 226 237;
+    --bg-elevated: 208 206 226;
+    --bg-card: 255 255 255;
+    --bg-input: 232 232 241;
+    --bg-overlay: rgba(255, 255, 255, 0.94);
+
+    --border-hard: 196 196 214;
+    --border-soft: 206 206 221;
+
+    /* The pastels, deep enough to read as text on every surface. */
+    --accent-mint: 12 98 52;
+    --accent-peach: 172 36 36;
+    --accent-lavender: 88 64 184;
+    --accent-sky: 2 84 132;
+    --accent-amber: 122 74 2;
+    --accent-rose: 176 22 58;
+    --accent-coral: 152 54 6;
+
+    --accent-primary: 92 74 216;
+    --accent-primary-hover: 78 60 196;
+    --accent-primary-active: 66 50 174;
+
+    --text-primary: 22 21 32;
+    --text-secondary: 62 61 80;
+    --text-tertiary: 82 81 102;
+    --text-category: 82 81 102;
+    --text-message: 34 33 46;
+    --text-link: 2 84 132;
+    --text-positive: 12 98 52;
+    --text-warning: 122 74 2;
+    --text-danger: 166 22 46;
+
+    --interactive-hover: rgba(34, 30, 72, 0.08);
+    --interactive-active: rgba(34, 30, 72, 0.13);
+    --interactive-selected: rgba(34, 30, 72, 0.16);
+    --interactive-muted: 166 166 186;
+
+    --status-online: 20 128 68;
+    --status-idle: 160 98 0;
+    --status-dnd: 204 40 58;
+    --status-offline: 122 122 142;
+
+    --glass-bg: rgba(255, 255, 255, 0.86);
+    --glass-strip-bg: rgba(206, 206, 222, 0.94);
+    --glass-modal-bg: rgba(252, 252, 254, 0.94);
+    --glass-border: rgba(34, 30, 72, 0.18);
+    --glass-highlight: rgba(255, 255, 255, 0.7);
+    --glass-ring: rgba(255, 255, 255, 0.92);
+
+    --notification: 196 24 64;
+
+    --tint: 34 30 72;
+    --tint-strength: 1.8;
+    --well: 34 30 72;
+    --well-strength: 0.36;
+    --shadow-strength: 0.6;
+    --on-accent: 255 255 255;
+    --thumb: 92 74 216;
+    --faint: 0.85;
+    --home-idle: 122 116 160;
+  }
+
+  .theme-dark {
+    color: rgb(var(--text-message));
+  }
+
+  * {
+    @apply border-0;
+    outline: none !important;
+  }
+
+  ::selection {
+    background: rgb(var(--accent-mint) / 0.25);
+    color: rgb(var(--text-primary));
+  }
+
+  html, body, #root {
+    @apply h-full w-full overflow-hidden bg-surface-base text-txt-message;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  :root:lang(ru) body,
+  :root:lang(ru) #root {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  /* Simplified Chinese takes the platform stack outright. Neither DM Sans
+     nor the bundled Inter subset has Han glyphs, and a CJK face is several
+     megabytes, so the fix is to stop naming a Latin webfont at all: each OS
+     Latin face is listed directly ahead of the CJK companion it ships with,
+     so Latin, digits and Han come from one designed pair instead of a
+     webfont for the first two and a fallback for the third. */
+  :root:lang(zh) body,
+  :root:lang(zh) #root {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei', system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+  }
+
+  /* Ukrainian uses the bundled Inter Cyrillic subset (see its unicode-range:
+     U+0400-052F), same as Russian. DM Sans has no Cyrillic coverage. */
+  :root:lang(uk) body,
+  :root:lang(uk) #root {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  /* Arabic, Hindi, Thai, Japanese and Korean have no bundled webfont with
+     their scripts, and adding multi-megabyte CJK/Indic faces is out of
+     scope, so each uses the platform stack outright (same rationale as the
+     Simplified Chinese rule above). DM Sans stays only where the bundled
+     faces actually cover the script: Latin and Vietnamese. */
+  :root:lang(ar) body,
+  :root:lang(ar) #root {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Arabic', 'Tahoma', system-ui, sans-serif;
+  }
+
+  :root:lang(hi) body,
+  :root:lang(hi) #root {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif;
+  }
+
+  :root:lang(th) body,
+  :root:lang(th) #root {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Thai', 'Tahoma', system-ui, sans-serif;
+  }
+
+  :root:lang(ja) body,
+  :root:lang(ja) #root {
+    font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', 'Segoe UI', system-ui, 'Noto Sans CJK JP', sans-serif;
+  }
+
+  :root:lang(ko) body,
+  :root:lang(ko) #root {
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', system-ui, 'Noto Sans CJK KR', sans-serif;
+  }
+
+  /* Suppress native text selection and callout on mobile interactive elements.
+     Our global useGlobalLongPress handler provides context menus instead.
+     Text can still be copied via context menu "Copy Text" option. */
+  html[data-viewport="mobile"] * {
+    -webkit-touch-callout: none;
+  }
+
+  html[data-viewport="mobile"] :is(button, [role="button"], [data-context-menu]) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* The same on a tablet, which gets the desktop layout. */
+  html[data-touch] * {
+    -webkit-touch-callout: none;
+  }
+
+  html[data-touch] button,
+  html[data-touch] [role="button"],
+  html[data-touch] [data-context-menu] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* A 12px slider thumb is a mouse target. Every slider, whatever utilities
+     size its thumb. */
+  html[data-touch] input[type="range"]::-webkit-slider-thumb {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  html[data-touch] input[type="range"]::-moz-range-thumb {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  /* Thin scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--tint) / calc(0.12 * var(--tint-strength)));
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--tint) / calc(0.22 * var(--tint-strength)));
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Auto-fill in the theme's own colours */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: rgb(var(--text-primary));
+    -webkit-box-shadow: 0 0 0px 1000px rgb(var(--bg-input)) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+@layer components {
+  /* ── Glass Material Tiers ──
+   * .glass        — Popovers, context menus, autocomplete (small, no backdrop)
+   * .glass-modal  — Center-screen dialogs (large, with backdrop, higher opacity for legibility)
+   * .glass-strip  — Space sidebar edge (moved to @layer utilities to win over bg-surface-* utilities)
+   * .glass-bubble — Persistent floating controls (voice bar, input pill)
+   * .glass-pill   — Inline decorations (reactions, tags, lighter blur)
+   *
+   * RULE: Every floating surface uses a glass tier. Never use bg-surface-elevated for overlays.
+   * See CLAUDE.md "Surface Material Tiers" for the full decision guide.
+   */
+
+  /* Standard glass — popovers, floating elements */
+  .glass {
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 2px 8px rgb(0 0 0 / calc(0.25 * var(--shadow-strength))),
+      0 8px 24px rgb(0 0 0 / calc(0.15 * var(--shadow-strength))),
+      inset 0 1px 0 var(--glass-highlight);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  /* Floating bubble glass — bottom bar, input pill */
+  .glass-bubble {
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 2px 8px rgb(0 0 0 / calc(0.20 * var(--shadow-strength))),
+      0 8px 24px rgb(0 0 0 / calc(0.12 * var(--shadow-strength))),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Modal glass — center-screen dialogs with backdrop.
+     The blur and the tint sit on a layer behind the dialog's content
+     (::before), not on the dialog itself. An element with backdrop-filter
+     is the backdrop root for everything inside it, so a glass control
+     inside the dialog (a Save/Discard pill over scrolling rows) would blur
+     nothing. With the filter on the layer, nested glass works: see
+     design-system.md, "Nested glass". `position: relative` places the layer
+     and loses to a `fixed`/`absolute` utility on the dialog; `isolation`
+     keeps the layer behind the content without making the dialog a
+     backdrop root. */
+  .glass-modal {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 4px 16px rgb(0 0 0 / calc(0.30 * var(--shadow-strength))),
+      0 12px 40px rgb(0 0 0 / calc(0.20 * var(--shadow-strength))),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+  .glass-modal::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+    background: var(--glass-modal-bg);
+  }
+
+  /* Reaction pill glass — lighter blur for small inline elements */
+  .glass-pill {
+    -webkit-backdrop-filter: blur(12px) saturate(110%);
+    backdrop-filter: blur(12px) saturate(110%);
+    background: rgb(var(--tint) / calc(0.06 * var(--tint-strength)));
+    border: 1px solid rgb(var(--tint) / calc(0.08 * var(--tint-strength)));
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.15 * var(--shadow-strength))), inset 0 1px 0 rgb(var(--tint) / calc(0.03 * var(--tint-strength)));
+  }
+  .glass-pill:hover {
+    background: rgb(var(--tint) / calc(0.10 * var(--tint-strength)));
+    border-color: rgb(var(--tint) / calc(0.14 * var(--tint-strength)));
+  }
+
+  /* Drop scrim — blurred, tinted veil over a chat region while files are
+     dragged onto it. A scrim, not a surface: it carries no border or shadow,
+     the dashed frame and the glass-bubble label inside it are the controls. */
+  .drop-scrim {
+    -webkit-backdrop-filter: blur(12px) saturate(110%);
+    backdrop-filter: blur(12px) saturate(110%);
+    background: var(--glass-bg);
+  }
+  .glass-pill-mine {
+    background: rgb(var(--accent-mint) / 0.10);
+    border-color: rgb(var(--accent-mint) / 0.25);
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.15 * var(--shadow-strength))), inset 0 1px 0 rgb(var(--accent-mint) / 0.06);
+  }
+  .glass-pill-mine:hover {
+    background: rgb(var(--accent-mint) / 0.16);
+  }
+
+  /* ── Input Tiers ── */
+  .input-standard {
+    @apply bg-surface-input rounded px-3 py-2 text-sm text-txt-primary
+           placeholder:text-txt-tertiary outline-none
+           border border-tint/[0.06] shadow-input
+           focus:ring-2 focus:ring-accent-primary focus:border-accent-primary/30
+           transition-colors;
+  }
+  .input-search {
+    @apply bg-surface-input rounded px-3 py-1.5 text-sm text-txt-primary
+           placeholder:text-txt-tertiary outline-none
+           border border-tint/[0.06] shadow-input
+           focus:ring-1 focus:ring-accent-primary focus:border-accent-primary/30
+           transition-colors;
+  }
+  .input-embedded {
+    @apply bg-transparent text-txt-primary
+           placeholder:text-txt-faint outline-none;
+  }
+  .input-danger {
+    @apply bg-surface-input rounded px-3 py-2 text-sm text-txt-primary
+           placeholder:text-txt-tertiary outline-none
+           border border-tint/[0.06] shadow-input
+           focus:ring-2 focus:ring-accent-rose focus:border-accent-rose/30
+           transition-colors;
+  }
+
+  /* iOS Safari auto-zooms on input focus when computed font-size is below
+     16px. Bumping every input tier (and bare <input>/<textarea>/<select>)
+     to 16px on mobile prevents the zoom without changing desktop sizing.
+     `!important` is required because Tailwind utilities (e.g. `text-[15px]`
+     on the chat composer textarea, `text-sm` on form fields) are emitted in
+     the @layer utilities block — which comes after @layer components in the
+     cascade — so they would otherwise override these rules.
+     There is no legitimate reason to use a <16px font-size on a mobile
+     input; the override is universally correct. */
+  html[data-viewport="mobile"] :is(
+    .input-standard,
+    .input-search,
+    .input-embedded,
+    .input-danger,
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    input[type="search"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="datetime-local"],
+    textarea,
+    select,
+    [contenteditable="true"],
+    [contenteditable="plaintext-only"]
+  ) {
+    font-size: 16px !important;
+  }
+
+  /* The iPad does the same, in the desktop layout. */
+  html[data-touch] :is(
+    .input-standard,
+    .input-search,
+    .input-embedded,
+    .input-danger,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select,
+    [contenteditable="true"],
+    [contenteditable="plaintext-only"]
+  ) {
+    font-size: 16px !important;
+  }
+
+  /* An icon button that has to stay small keeps its look and takes taps in a
+     40px square around it. Not for stacked rows, where the squares would
+     overlap: those grow with `touch:min-h-*`. */
+  html[data-touch] .touch-hit:not(.absolute):not(.fixed) {
+    position: relative;
+  }
+  html[data-touch] .touch-hit::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: 40px;
+    min-height: 40px;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ── Card Grid ──
+   * The shared track for the card lists: Explore's Inner and Outer Space
+   * sections and the Friends page's discover list. One column below the
+   * desktop breakpoint, so a card is full width on a phone.
+   *
+   * `auto-fill`, not `auto-fit`: auto-fit collapses the empty tracks, so a
+   * list holding a single card stretches it over the whole row, where a
+   * banner and a Join button read as broken. auto-fill keeps the tracks, so
+   * a lone card is exactly as wide as a card in a full row. The `min(100%,
+   * 280px)` floor keeps the track from overflowing a container narrower than
+   * 280px, which the desktop layout reaches at small window widths.
+   */
+  .card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  html[data-viewport="desktop"] .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+}
+
+/* Accessibility: fall back to solid surfaces when transparency is reduced */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-channel));
+  }
+  .glass-strip {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-channel));
+    box-shadow: 2px 0 8px rgb(0 0 0 / calc(0.20 * var(--shadow-strength)));
+  }
+  .glass-bubble {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-elevated));
+  }
+  .glass-modal::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-elevated));
+  }
+  .glass-pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-elevated));
+  }
+  .drop-scrim {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-elevated) / 0.92);
+  }
+}
+
+/* What floats over a running game is solid: a blur would be worked out again for
+   every frame the game draws. The space strip stands beside it and stays glass. */
+[data-game-on-screen] .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(var(--bg-channel));
+}
+[data-game-on-screen] .glass-bubble,
+[data-game-on-screen] .glass-pill,
+[data-game-on-screen] .glass-modal::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(var(--bg-elevated));
+}
+
+@layer utilities {
+  /* Space strip glass — in utilities layer so desktop:glass-strip wins over bg-surface-* */
+  .glass-strip {
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+    background: var(--glass-strip-bg);
+    border-right: 1px solid rgb(var(--tint) / calc(0.05 * var(--tint-strength)));
+    box-shadow:
+      inset 0 1px 0 rgb(var(--tint) / calc(0.03 * var(--tint-strength))),
+      2px 0 12px rgb(0 0 0 / calc(0.20 * var(--shadow-strength)));
+  }
+
+  .rounded-inherit {
+    border-radius: inherit;
+  }
+
+  /* Compact type scale for dense surfaces (bookmark rows, call cards,
+     settings panels): fixed sizes, independent of the interface scale. */
+  .text-ui-body { font-size: 14px; line-height: 1.5; }
+  .text-ui-label { font-size: 13px; line-height: 1.4; }
+  .text-ui-caption { font-size: 12px; line-height: 1.4; }
+  .text-ui-micro { font-size: 10px; line-height: 1.4; }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--tint) / calc(0.15 * var(--tint-strength)));
+    border-radius: 100px;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.15s ease-out;
+}
+
+/* Slides into place from above — used for popovers that open upward */
+
+@keyframes typingFadeIn {
+  from { transform: translateY(4px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-typing-in {
+  animation: typingFadeIn 0.15s ease-out;
+}
+
+@keyframes gradientPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+.animate-gradient-pulse {
+  animation: gradientPulse 4s ease-in-out infinite;
+}
+
+/* ── Skeleton Loading ── */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg,
+    rgb(var(--tint) / calc(0.04 * var(--tint-strength))) 0%,
+    rgb(var(--tint) / calc(0.08 * var(--tint-strength))) 40%,
+    rgb(var(--tint) / calc(0.04 * var(--tint-strength))) 80%
+  );
+  background-size: 400px 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+.skeleton-circle { border-radius: 50%; }
+.skeleton-bar    { height: 12px; border-radius: 6px; }
+
+/* Jump-to-message flash: the row a search result or a reply preview jumped to.
+   MessageList adds the class and removes it on animationend. */
+@keyframes message-jump-flash {
+  0% { background-color: rgb(var(--accent-primary) / 0.2); }
+  100% { background-color: transparent; }
+}
+.message-jump-highlight { animation: message-jump-flash 2s ease-out; }
+
+/* ── Incoming Call Animations ── */
+
+/* Liquid ripple: soft gradient orb that expands and dissolves */
+@keyframes callRippleLiquid {
+  0% {
+    scale: 0.3;
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.12;
+  }
+  100% {
+    scale: 2.8;
+    opacity: 0;
+  }
+}
+
+/* Soft multi-layered halo around avatar */
+@keyframes callGlowSoft {
+  0%, 100% {
+    box-shadow:
+      0 0 20px rgb(var(--accent-mint) / 0.06),
+      0 0 40px rgb(var(--accent-mint) / 0.04),
+      0 0 80px rgb(var(--accent-mint) / 0.02);
+  }
+  50% {
+    box-shadow:
+      0 0 24px rgb(var(--accent-mint) / 0.12),
+      0 0 48px rgb(var(--accent-mint) / 0.06),
+      0 0 96px rgb(var(--accent-mint) / 0.03);
+  }
+}
+
+/* Traveling light refraction across glass card surface */
+@keyframes callRefraction {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+/* The clip that is playing in the soundboard */
+@keyframes soundboardBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.soundboard-bar {
+  transform-origin: bottom;
+  animation: soundboardBar 0.8s ease-in-out infinite;
+}
+
+/* Gentle breathing glow on accept button */
+@keyframes callButtonBreath {
+  0%, 100% {
+    box-shadow:
+      0 0 12px rgb(var(--accent-mint) / 0.08),
+      0 0 28px rgb(var(--accent-mint) / 0.04);
+  }
+  50% {
+    box-shadow:
+      0 0 18px rgb(var(--accent-mint) / 0.16),
+      0 0 36px rgb(var(--accent-mint) / 0.06);
+  }
+}
+
+.animate-call-ripple {
+  animation: callRippleLiquid 4s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.animate-call-glow {
+  animation: callGlowSoft 4s ease-in-out infinite;
+}
+
+.animate-call-button-glow {
+  animation: callButtonBreath 3s ease-in-out infinite;
+}
+
+/* Light refraction shimmer overlay on the call card */
+.call-refraction::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 35%,
+    rgb(var(--accent-mint) / 0.03) 42%,
+    rgb(var(--accent-mint) / 0.05) 50%,
+    rgb(var(--accent-mint) / 0.03) 58%,
+    transparent 65%,
+    transparent 100%
+  );
+  animation: callRefraction 6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-call-ripple,
+  .animate-call-glow,
+  .animate-call-button-glow { animation: none !important; }
+  .call-refraction::after { animation: none !important; opacity: 0; }
+  .skeleton { animation: none; }
+  .animate-slide-up,
+  .animate-slide-up-sheet,
+  .animate-slide-in-right { animation: none; }
+  .transition-transform { transition: none; }
+  .soundboard-bar { animation: none; transform: scaleY(0.7); }
+}
+
+/* Chromium before 76 blurs nothing behind an element, so glass there is plain
+   see-through: use the solid surfaces of prefers-reduced-transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strip,
+  .glass-bubble,
+  .glass-modal::before,
+  .drop-scrim {
+    background: rgb(var(--bg-channel));
+  }
+  .glass-pill {
+    background: rgb(var(--bg-elevated));
+  }
+}
+
+/* The same engines shrink an absolutely placed button to its content instead
+   of filling the box it is pinned to. */
+@supports not (inset: 0) {
+  button.absolute.inset-0,
+  button.fixed.inset-0 {
+    width: 100%;
+    height: 100%;
+  }
+}

@@ -8,9 +8,9 @@ use axum::{
 };
 use serde::Deserialize;
 use veyvox_domain::ids::{ConversationId, ItemId, SpaceId};
-use veyvox_protocol::ErrorCode;
-use veyvox_services::soundboard::{
-    Label, MAX_SOUND, Sound, SoundUpload, Soundboard, SoundboardSettings,
+use veyvox_protocol::{
+    ErrorCode,
+    soundboard::{MAX_SOUND, Sound, SoundLabel, SoundUpload, Soundboard, SoundboardSettings},
 };
 
 use super::{Body, Caller, Done, Failed, Id, answer::Ids, pictures};
@@ -68,7 +68,7 @@ async fn relabel(
     State(server): State<Server>,
     caller: Caller,
     Ids(space_id, sound_id): Ids<SpaceId, ItemId>,
-    Body(label): Body<Label>,
+    Body(label): Body<SoundLabel>,
 ) -> Result<Json<Sound>, Failed> {
     let sound = server
         .app

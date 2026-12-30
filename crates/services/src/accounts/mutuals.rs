@@ -1,31 +1,10 @@
 //! What two people have in common.
 
-use serde::Serialize;
-use veyvox_domain::ids::{SpaceId, UserId};
-use veyvox_protocol::User;
+use veyvox_domain::ids::UserId;
+pub use veyvox_protocol::{MutualSpace, Mutuals};
 
 use super::ProfileRow;
 use crate::{App, Result, spaces::view::load_space};
-
-/// `GET /users/{id}/mutuals`.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Mutuals {
-    pub mutual_friends: Vec<User>,
-    pub mutual_spaces: Vec<MutualSpace>,
-}
-
-/// A space both are in.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct MutualSpace {
-    pub id: SpaceId,
-    pub name: String,
-    pub icon: Option<String>,
-    pub avatar_color: Option<String>,
-}
 
 impl App {
     /// The friends and spaces two people share.

@@ -5,18 +5,16 @@ use std::path::PathBuf;
 
 use base64::{Engine as _, prelude::BASE64_STANDARD};
 use image::ImageFormat;
-use serde::Serialize;
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::ErrorCode;
-
-use crate::{
-    App, AssetId, Failure, Refusal, Result, clock,
-    images::{self, Fit},
+use veyvox_images::Fit;
+use veyvox_protocol::{
+    ErrorCode,
+    game_icons::{GameIcon, MAX_GAME_ICON},
 };
 
-/// The largest picture somebody can send, in bytes.
-pub const MAX_GAME_ICON: u64 = 512 * 1024;
-/// The same as people are told, in megabytes.
+use crate::{App, AssetId, Failure, Refusal, Result, clock};
+
+/// [`MAX_GAME_ICON`] as people are told, in megabytes.
 const MAX_MEGABYTES: f64 = 0.5;
 /// As many as one account can bring.
 const MAX_PER_ACCOUNT: i64 = 25_600;
@@ -27,13 +25,6 @@ const ICON: Fit = Fit {
     may_move: false,
     max_pixels: 16 * 1024 * 1024,
 };
-
-/// An icon that is here.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct GameIcon {
-    id: AssetId,
-    url: String,
-}
 
 impl App {
     /// Keeps the icon of a game. One that is here already stays for longer.
@@ -113,7 +104,7 @@ fn draw(image: &str) -> Result<Vec<u8>> {
 
     Some(source)
         .filter(|source| is_within(source))
-        .and_then(|source| images::fitted(&source, ICON).ok())
+        .and_then(|source| veyvox_images::fitted(&source, ICON).ok())
         .ok_or_else(|| {
             Refusal::new(ErrorCode::GameIconInvalidImage)
                 .with("max", MAX_MEGABYTES)

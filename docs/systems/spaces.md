@@ -178,13 +178,13 @@ level beats the space level; either mute mutes. The settings are not in `ready`.
 
 ## What clients must keep
 
-- A link with a foreign origin is not previewed or joined (web: `utils/inviteParser.ts`,
-  `JoinPage`, `JoinSpace`). The canonical link is `{origin}/join/{code}`.
+- A link with a foreign origin is not previewed or joined (`crates/client/src/invite.rs`). The
+  canonical link is `{origin}/join/{code}`.
 - A `space_invite` card previews only when its origin is the current one and the preview's space
   id matches.
 - Apply `space_layout_updated` and `ready`'s layout only if not older than what is held.
-- A client and the server resolve notification levels the same way
-  (`resolveChannelNotificationPolicy` in `packages/shared`).
+- A client and the server resolve notification levels the same way (`crates/client/src/world/alerts.rs`
+  and `crates/services/src/push/alerts.rs`).
 
 ## Where it is
 

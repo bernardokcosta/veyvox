@@ -1,0 +1,391 @@
+//! The screen this client shares.
+//!
+//! A share begins with a preview that nobody else sees. Only then it is sent, so that
+//! somebody who changes their mind has shown nothing.
+
+use std::time::Duration;
+
+use veyvox_protocol::media::Source;
+
+use super::{Action, Choice, Notice, Session, Turn};
+use crate::{
+    engine::{Codec, Counters, Problem, ScreenSetup},
+    quality::{
+        Governor, ScreenMode, ScreenPlan, ShareLimit, screen_audio_outgoing, screen_outgoing,
+        screen_plan,
+    },
+};
+
+const UPLINK_READ_EVERY: Duration = Duration::from_secs(1);
+
+/// Whether what is heard on this computer is part of a share.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SoundState {
+    /// It is not wanted.
+    #[default]
+    Off,
+    /// It is being captured.
+    Starting,
+    /// Others can hear it.
+    On,
+}
+
+#[derive(Debug, Default)]
+pub(super) struct Screen {
+    turn: Turn,
+    share: Option<Share>,
+    /// While a game talks to the server, the share leaves it room on the upload.
+    limit: Option<ShareLimit>,
+    upload: Option<(Duration, u64)>,
+}
+
+#[derive(Debug)]
+struct Share {
+    turn: u32,
+    shown: Option<String>,
+    size: Option<(u32, u32)>,
+    /// Others can see it, or will as soon as there is a picture.
+    is_started: bool,
+    /// What was settled when it was sent: the codec and the number of sizes.
+    sent: Option<(Codec, usize)>,
+    sound: SoundState,
+    governor: Governor,
+    governor_read_at: Option<Duration>,
+    /// What the capture is asked for.
+    setup: ScreenSetup,
+}
+
+impl Screen {
+    pub(super) const fn is_shared(&self) -> bool {
+        matches!(&self.share, Some(share) if share.is_started && share.sent.is_some())
+    }
+
+    pub(super) const fn sound(&self) -> SoundState {
+        match &self.share {
+            Some(share) => share.sound,
+            None => SoundState::Off,
+        }
+    }
+
+    pub(super) const fn size(&self) -> Option<(u32, u32)> {
+        match &self.share {
+            Some(share) => share.size,
+            None => None,
+        }
+    }
+
+    pub(super) fn setup(&self) -> Option<ScreenSetup> {
+        self.share.as_ref().map(|share| share.setup.clone())
+    }
+
+    pub(super) fn off(&mut self) {
+        self.share = None;
+    }
+
+    /// The engine ended, and opens it again.
+    pub(super) fn closed(&mut self) {
+        if let Some(share) = &mut self.share
+            && share.sound == SoundState::On
+        {
+            share.sound = SoundState::Starting;
+        }
+    }
+
+    pub(super) fn hold_back(&mut self, is_held: bool) {
+        if is_held {
+            self.limit.get_or_insert_default();
+        } else {
+            self.limit = None;
+            self.upload = None;
+        }
+    }
+}
+
+impl Session {
+    /// Shows this client how a screen or window would be shared. Nobody else sees it.
+    /// `None` leaves the choice to the system.
+    pub fn stage_screen(&mut self, shown: Option<String>, now: Duration) {
+        if self.call.is_none() || self.screen.is_shared() {
+            return;
+        }
+        let turn = self.screen.turn.next();
+        let plan = screen_plan(self.settings.screen, &self.limits, None, None);
+        let share = Share {
+            turn,
+            shown: shown.clone(),
+            size: None,
+            is_started: false,
+            sent: None,
+            sound: SoundState::Off,
+            governor: Governor::default(),
+            governor_read_at: None,
+            setup: ScreenSetup {
+                turn,
+                shown,
+                capture: plan.capture,
+                is_text: self.settings.screen.mode == ScreenMode::Text,
+                is_sdr: self.settings.screen.force_sdr,
+                has_sound: false,
+            },
+        };
+        self.screen.share = Some(share);
+        self.set_up();
+        self.settle(now);
+    }
+
+    /// What is staged, if something is: which screen or window.
+    #[must_use]
+    pub fn staged_screen(&self) -> Option<&Option<String>> {
+        let share = self.screen.share.as_ref();
+        share.filter(|it| !it.is_started).map(|it| &it.shown)
+    }
+
+    /// Forgets what was staged.
+    pub fn unstage_screen(&mut self, now: Duration) {
+        if self.staged_screen().is_some() {
+            self.screen.off();
+            self.set_up();
+        }
+        self.settle(now);
+    }
+
+    /// Shows what is staged to the others.
+    pub fn start_sharing(&mut self, now: Duration) {
+        if self.call.is_none() {
+            return;
+        }
+        let has_sound = self.settings.screen.share_audio;
+        let Some(share) = &mut self.screen.share else {
+            return;
+        };
+        share.is_started = true;
+        if has_sound {
+            share.sound = SoundState::Starting;
+        }
+        share.setup.has_sound = has_sound;
+        self.set_up();
+        self.send_screen();
+        self.settle(now);
+    }
+
+    /// Whether a share is on its way that nobody can see yet: the system asks what it shall
+    /// be, or the first picture is not there.
+    #[must_use]
+    pub const fn is_share_starting(&self) -> bool {
+        matches!(&self.screen.share, Some(share) if share.is_started && share.sent.is_none())
+    }
+
+    /// Shares nothing any more, whoever ended it.
+    pub fn stop_sharing(&mut self, now: Duration) {
+        if self.screen.share.is_none() {
+            return;
+        }
+        self.screen.off();
+        if let Some(call) = &mut self.call {
+            call.media.unpublish(Source::Screen, now);
+            call.media.unpublish(Source::ScreenAudio, now);
+            call.watchers.clear();
+        }
+        self.set_up();
+        self.say_status();
+        self.settle(now);
+    }
+
+    pub(super) fn screen_opened(&mut self, turn: u32, size: (u32, u32)) {
+        let Some(share) = self.screen.share.as_mut().filter(|it| it.turn == turn) else {
+            return;
+        };
+        if share.size != Some(size) {
+            share.size = Some(size);
+            self.send_screen();
+        }
+    }
+
+    pub(super) fn screen_failed(&mut self, turn: u32, problem: Problem, now: Duration) {
+        let Some(share) = self.screen.share.as_ref().filter(|it| it.turn == turn) else {
+            return;
+        };
+        // Neither a shared window that was closed nor somebody who changed their mind failed.
+        let is_end =
+            problem == Problem::Cancelled || (share.size.is_some() && problem == Problem::Missing);
+        if !is_end {
+            self.notice(Notice::NoScreen(problem));
+        }
+        self.stop_sharing(now);
+    }
+
+    pub(super) fn sound_opened(&mut self, turn: u32) {
+        let (Some(share), Some(call)) = (&mut self.screen.share, &mut self.call) else {
+            return;
+        };
+        if share.turn == turn && share.is_started && share.setup.has_sound {
+            share.sound = SoundState::On;
+            if !call.media.sends(Source::ScreenAudio) {
+                call.media
+                    .publish(Source::ScreenAudio, screen_audio_outgoing());
+            }
+        }
+    }
+
+    /// The switch goes back to what is really sent.
+    pub(super) fn sound_failed(&mut self, turn: u32, now: Duration) {
+        let Some(share) = self.screen.share.as_mut().filter(|it| it.turn == turn) else {
+            return;
+        };
+        if !share.setup.has_sound {
+            return;
+        }
+        self.settings.screen.share_audio = false;
+        self.actions.push_back(Action::Choose(Choice::NoSound));
+        self.notice(Notice::NoSound);
+        self.update_sound(now);
+    }
+
+    /// The server does not take it any more.
+    pub(super) fn sound_ended(&mut self) {
+        if let Some(share) = &mut self.screen.share {
+            share.sound = SoundState::Off;
+            share.setup.has_sound = false;
+            self.set_up();
+        }
+    }
+
+    fn update_sound(&mut self, now: Duration) {
+        let is_wanted = self.settings.screen.share_audio;
+        let Some(share) = self.screen.share.as_mut().filter(|it| it.is_started) else {
+            return;
+        };
+        if share.setup.has_sound == is_wanted {
+            return;
+        }
+        share.setup.has_sound = is_wanted;
+        if is_wanted {
+            share.sound = SoundState::Starting;
+        } else {
+            share.sound = SoundState::Off;
+            if let Some(call) = &mut self.call {
+                call.media.unpublish(Source::ScreenAudio, now);
+            }
+        }
+        self.set_up();
+    }
+
+    /// Another quality was chosen, or the server allows something else.
+    pub(super) fn screen_choice_changed(&mut self, now: Duration) {
+        self.update_sound(now);
+        self.update_share_quality();
+    }
+
+    /// Brings the capture and the encoder in line with the quality of now.
+    pub(super) fn update_share_quality(&mut self) {
+        let Some(plan) = self.screen_plan() else {
+            return;
+        };
+        if let Some(share) = &mut self.screen.share {
+            share.setup.capture = plan.capture;
+            share.setup.is_text = self.settings.screen.mode == ScreenMode::Text;
+            share.setup.is_sdr = self.settings.screen.force_sdr;
+        }
+        self.set_up();
+        self.send_screen();
+    }
+
+    /// How a screen would be shared now, or is.
+    #[must_use]
+    pub fn share_plan(&self) -> ScreenPlan {
+        self.screen_plan()
+            .unwrap_or_else(|| screen_plan(self.settings.screen, &self.limits, None, None))
+    }
+
+    /// The pictures per second that this computer keeps up with, if they are fewer than
+    /// were chosen.
+    #[must_use]
+    pub fn most_framerate(&self) -> Option<u32> {
+        self.screen.share.as_ref()?.governor.most()
+    }
+
+    fn screen_plan(&self) -> Option<ScreenPlan> {
+        let share = self.screen.share.as_ref()?;
+        // Only a share that runs is held back; the preview shows what was chosen.
+        let most = share.governor.most().filter(|_| share.is_started);
+        Some(screen_plan(
+            self.settings.screen,
+            &self.limits,
+            share.size,
+            most,
+        ))
+    }
+
+    /// Sends what is captured with the quality of now, once it was started.
+    fn send_screen(&mut self) {
+        let Some(plan) = self.screen_plan() else {
+            return;
+        };
+        let limit = self.screen.limit.as_ref().and_then(ShareLimit::bitrate);
+        let (Some(call), Some(share)) = (&mut self.call, &mut self.screen.share) else {
+            return;
+        };
+        let Some(size) = share.size.filter(|_| share.is_started) else {
+            return;
+        };
+        let outgoing = self.effort.ease(screen_outgoing(size, &plan, limit));
+        // Only these two are settled when a picture starts. The capture goes on.
+        let settled = (plan.codec, outgoing.sizes.len());
+        if call.media.sends(Source::Screen) && share.sent == Some(settled) {
+            call.media
+                .set_quality(Source::Screen, outgoing.layers, outgoing.keep);
+            return;
+        }
+        share.sent = Some(settled);
+        call.media.publish(Source::Screen, outgoing);
+        self.say_status();
+    }
+
+    /// Holds a share to what the computer and the upload can carry.
+    pub(super) fn measure_share(&mut self, counters: &Counters, now: Duration) {
+        let chosen = self
+            .settings
+            .screen
+            .fitted(&self.limits)
+            .fps
+            .max(0)
+            .unsigned_abs();
+        let chosen = u32::try_from(chosen).unwrap_or(u32::MAX);
+        let mut is_other = false;
+
+        if let Some(share) = self.screen.share.as_mut().filter(|it| it.is_started) {
+            let is_due = share
+                .governor_read_at
+                .is_none_or(|at| now.saturating_sub(at) >= Governor::READ_EVERY);
+            if is_due && let Some(is_overloaded) = counters.is_share_overloaded {
+                share.governor_read_at = Some(now);
+                is_other = share.governor.read(is_overloaded, chosen, now);
+            }
+        }
+        if let Some(limit) = &mut self.screen.limit {
+            let before = self.screen.upload;
+            let is_due =
+                before.is_none_or(|(at, _)| now.saturating_sub(at) >= UPLINK_READ_EVERY / 2);
+            if is_due {
+                self.screen.upload = Some((now, counters.picture_bytes));
+                let sent = before.and_then(|before| kbps(before, (now, counters.picture_bytes)));
+                if let (Some(upload), Some(sent)) = (counters.upload_kbps, sent) {
+                    let bitrate = limit.bitrate();
+                    limit.read(upload, sent);
+                    is_other |= limit.bitrate() != bitrate;
+                }
+            }
+        }
+        if is_other {
+            self.update_share_quality();
+        }
+    }
+}
+
+/// `None` if fewer bytes were sent than before: a track went away, or the connection is new.
+fn kbps(before: (Duration, u64), after: (Duration, u64)) -> Option<u32> {
+    let bits = after.1.checked_sub(before.1)?.checked_mul(8)?;
+    let ms = after.0.checked_sub(before.0)?.as_millis();
+    let ms = u64::try_from(ms).ok().filter(|ms| *ms > 0)?;
+    u32::try_from(bits / ms).ok()
+}

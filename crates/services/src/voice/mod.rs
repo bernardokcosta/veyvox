@@ -21,8 +21,8 @@ use veyvox_domain::{
     permissions::Permissions,
 };
 use veyvox_protocol::{
-    ActiveCall, CallState, ChannelKind, ErrorCode, ServerEvent, VoiceRestriction, VoiceSnapshot,
-    VoiceStatus,
+    ActiveCall, CallState, ChannelKind, ErrorCode, ServerEvent, VoiceAction, VoiceEnd,
+    VoiceRestriction, VoiceSnapshot, VoiceStatus,
     media::{Allowed, ToMedia},
 };
 
@@ -41,16 +41,6 @@ pub(crate) use calls::{keep_records, mark_interrupted};
 
 /// How many voice channels a bot can be in at once.
 pub const MAX_BOT_SEATS: u8 = 25;
-
-/// What `voice_state_update` says.
-const JOINED: &str = "join";
-const LEFT: &str = "leave";
-
-/// Why somebody's device is not in a call any more.
-mod reason {
-    pub const DISPLACED: &str = "displaced";
-    pub const REJECTED: &str = "rejected";
-}
 
 /// The calls of the instance.
 pub struct Voice {
@@ -138,7 +128,7 @@ impl App {
                 if rooms.main_room(user_id).is_some_and(|(room, _)| room == id) {
                     self.vacate(&mut rooms, id, user_id);
                 }
-                session.send(&disconnected(user_id, id, Some(reason::REJECTED)));
+                session.send(&disconnected(user_id, id, Some(VoiceEnd::Rejected)));
                 return Err(failure);
             }
         };
@@ -435,7 +425,7 @@ impl App {
             self.hub.tell_session(
                 user_id,
                 old.session,
-                &disconnected(user_id, id, Some(reason::DISPLACED)),
+                &disconnected(user_id, id, Some(VoiceEnd::Displaced)),
             );
         }
         self.tell_media(ToMedia::Leave { peer: old.peer });
@@ -457,7 +447,7 @@ impl App {
             self.hub.tell_session(
                 user_id,
                 seat.session,
-                &disconnected(user_id, id, Some(reason::DISPLACED)),
+                &disconnected(user_id, id, Some(VoiceEnd::Displaced)),
             );
         }
     }
@@ -484,7 +474,7 @@ impl App {
             &ServerEvent::VoiceStateUpdate {
                 channel_id: id,
                 user_id,
-                action: JOINED,
+                action: VoiceAction::Join,
                 channel_elapsed_seconds: elapsed,
             },
         );
@@ -509,7 +499,7 @@ impl App {
             &ServerEvent::VoiceStateUpdate {
                 channel_id: id,
                 user_id,
-                action: LEFT,
+                action: VoiceAction::Leave,
                 channel_elapsed_seconds: None,
             },
         );
@@ -704,7 +694,7 @@ fn is_afk(space: &Space, id: ConversationId) -> bool {
 const fn disconnected(
     user_id: UserId,
     channel_id: ConversationId,
-    reason: Option<&'static str>,
+    reason: Option<VoiceEnd>,
 ) -> ServerEvent {
     ServerEvent::VoiceDisconnected {
         user_id,

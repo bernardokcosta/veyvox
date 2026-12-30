@@ -1,0 +1,51 @@
+[package]
+name = "veyvox-native"
+description = "What the apps have in common that draw the user interface themselves"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Lets a script play the app: nobody hears it then, see `veyvox-desktop`.
+stage = []
+
+[dependencies]
+anyhow.workspace = true
+anyrender.workspace = true
+anyrender_skia.workspace = true
+base64.workspace = true
+blitz-dom.workspace = true
+blitz-html.workspace = true
+blitz-shell.workspace = true
+blitz-traits.workspace = true
+bytes.workspace = true
+dioxus.workspace = true
+dioxus-native.workspace = true
+image.workspace = true
+keyboard-types.workspace = true
+parking_lot.workspace = true
+peniko.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+veyvox-audio.workspace = true
+veyvox-call.workspace = true
+veyvox-client.workspace = true
+veyvox-film.workspace = true
+veyvox-images.workspace = true
+veyvox-link.workspace = true
+veyvox-protocol.workspace = true
+veyvox-ui.workspace = true
+veyvox-video.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+# Chooses which activity draws; every other crate leaves that open.
+android-activity = { workspace = true }
+
+[lints]
+workspace = true

@@ -9,6 +9,8 @@ on:
   pull_request:
   push:
     branches: [master]
+  # For a branch without a pull request. It runs everything.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,7 +32,7 @@ jobs:
     outputs:
       media: ${{ steps.changes.outputs.media }}
       image: ${{ steps.changes.outputs.image }}
-      windows: ${{ steps.changes.outputs.windows }}
+      apps: ${{ steps.changes.outputs.apps }}
       android: ${{ steps.changes.outputs.android }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,7 +44,7 @@ jobs:
         run: node scripts/ci-changes.mjs "$BASE" >> "$GITHUB_OUTPUT"
 
   lint:
-    name: Lint and types
+    name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -54,7 +56,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm typecheck
+      - run: pnpm check:i18n
+      - name: Check that what is generated is up to date
+        run: |
+          node scripts/ui-style.mjs --check
+          node scripts/ui-emoji.mjs --check
 
       - name: Check the workflows
         run: |
@@ -63,10 +69,10 @@ jobs:
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -oneline
 
-  clients:
-    name: Clients and tooling
+  tooling:
+    name: Tooling
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,22 +83,13 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      # Warns that uiohook-napi was not built, which no test needs.
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-
-      # Workbox leaves a file over its limit out with a warning only, and the app would no
-      # longer start offline.
-      - name: Check what the service worker stores
-        run: node scripts/check-precache-size.mjs
-
       - run: pnpm test:tooling
-      - run: pnpm test
 
   rust:
     name: Rust
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -103,6 +100,12 @@ jobs:
         with:
           shared-key: server
           save-if: ${{ github.ref == 'refs/heads/master' }}
+
+      # For the parts of the clients that are among the crates here.
+      - name: Install what the clients need
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libfontconfig1-dev libglib2.0-dev libwayland-dev pkg-config
 
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets --all-features --locked -- -D warnings
@@ -119,20 +122,9 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings -A rustdoc::private-intra-doc-links
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm protocol:check
-
-      # The client in a real browser, against the server that was just built.
-      - name: Test client and server together
-        run: |
-          cargo build --locked -p veyvox
-          pnpm install --frozen-lockfile
-          pnpm build
-          pnpm --filter @veyvox/web test:e2e
 
       # Seconds, not a measurement: it shows that the benchmarks still work.
       - name: Try the benchmarks
@@ -150,6 +142,35 @@ jobs:
         env:
           BENCH_PROGRAMS: target/debug
           K6: ${{ runner.temp }}/k6
+
+  # The clients in WebAssembly, and the page in a real browser on a real server.
+  page:
+    name: Page for browsers
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install && rustup target add wasm32-unknown-unknown wasm32-wasip1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: page
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - run: cargo clippy --locked -p veyvox-web -p veyvox-worklet --target wasm32-unknown-unknown -- -D warnings
+      - name: Check and test what puts the page together
+        run: |
+          cargo clippy --locked -p veyvox-page --all-targets -- -D warnings
+          cargo test --locked -p veyvox-page
+          cargo test --locked -p veyvox-web --bin veyvox-web
+      - name: Try the page in a browser
+        run: |
+          cargo run --locked -p veyvox-page -- target/page --fast
+          cargo build --locked -p veyvox
+          cargo build --locked -p veyvox-game-js --profile game-engine --target wasm32-wasip1
+          node --test --test-concurrency=1 "crates/page/tests/browser/*.test.mjs"
 
   # Apart from the others because mediasoup is C++ that takes minutes to build.
   media:
@@ -173,7 +194,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -203,11 +224,11 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
 
-  windows:
-    name: Windows native capture
+  apps:
+    name: Apps for computers
     needs: changes
-    if: needs.changes.outputs.windows == 'true'
-    uses: ./.github/workflows/native-sdr-capture.yml
+    if: needs.changes.outputs.apps == 'true'
+    uses: ./.github/workflows/native-apps.yml
 
   android:
     name: Android app
@@ -218,7 +239,7 @@ jobs:
   required:
     name: Build & test
     if: always()
-    needs: [changes, lint, clients, rust, media, image, windows, android]
+    needs: [changes, lint, tooling, rust, page, media, image, apps, android]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

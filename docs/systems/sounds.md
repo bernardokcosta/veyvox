@@ -1,428 +1,130 @@
-# System Sounds
+# System sounds and alerts
 
-Single source of truth for the in-app audio cue layer. Files live in
-`packages/web/public/sounds/` as **Ogg Vorbis** (`.ogg`). Most cues are wired
-to exactly one event; the two `stream_user_*` cues are dual-audience (see
-their rows). The cues are self-authored (no third-party/Discord audio).
-A game brings its own sounds in its bundle and plays them through the game
-bridge ([games-platform.md](games-platform.md#sound)).
+Which sounds the app makes, and when somebody is told about something.
 
-Source files:
-- Controller: `packages/web/src/components/voice/SoundController.tsx`
-- Viewer-action cues: `packages/web/src/components/voice/StreamTile.tsx`
-  (`playWatchSound`) and `packages/web/src/utils/watchStream.ts` (the
-  profile popout's watch/stop)
-- Audio engine: `packages/web/src/audio/AudioManager.ts`
-- Alert gate (Do Not Disturb): `packages/web/src/utils/alerts.ts`
-  (`playAlertSound`, `showAlertNotification`), pure rule `isAlertAllowed` in
-  `packages/shared/src/messageAlerts.ts`; OS notifications raised by
-  `packages/web/src/components/NotificationController.tsx`, and by the server for a
-  closed browser ([push.md](push.md))
-- What the user is looking at (window focus, channels on screen):
-  `packages/web/src/utils/windowAttention.ts`
-- Pure helpers: `packages/shared/src/messageAlerts.ts` (also the server's rule),
-  `packages/web/src/utils/voiceSoundTransitions.ts` (mute/deafen cue selection)
-- SFX volume: `packages/web/src/utils/sfx.ts` (`getSfxVolume`, `SFX_BASE_VOLUME`)
-- Settings: `packages/web/src/stores/voiceStore.ts`
-  (`soundEffectVolume`, `messageSoundAllChannels`),
-  `packages/web/src/components/modals/settingsPanels/VoicePanel.tsx`
-- Per-space and per-channel notification settings:
-  `packages/web/src/stores/notificationSettingsStore.ts`,
-  `packages/web/src/hooks/useNotificationSettings.ts`,
-  `packages/web/src/components/notifications/`, server
-  `crates/server/src/http/notification_settings.rs`, shared rule
-  `resolveChannelNotificationPolicy` in `packages/shared/src/types.ts`
+| Where | What |
+|---|---|
+| `crates/ui/assets/sounds/` | the sounds, Ogg Vorbis, made for Veyvox |
+| `crates/call/src/engine/sound.rs` | `Cue`, the list of them |
+| `crates/ui/src/calls/cues.rs` | which ones a call makes, from the difference between two moments |
+| `crates/ui/src/calls/phone.rs` | plays them, and rings |
+| `crates/client/src/world/alerts.rs` | whether a message is worth an alert, and the number on the icon |
+| `crates/ui/src/alerts/` | what this device adds: what is looked at, the texts, taking notifications back |
+| `crates/services/src/push/alerts.rs` | the same rule on the server, for clients that are closed ([push.md](push.md)) |
 
----
+Clips that people add to a space are in [soundboard.md](soundboard.md). A game brings its own sounds
+([games-platform.md](games-platform.md#sound)).
 
-## Inventory & Trigger Map
+## The sounds
 
-User-uploaded space clips are separate from system cues: see
-[soundboard.md](soundboard.md). They share AudioManager's output bus/device and
-limiter, but have an independent panel volume and voice-scoped lifecycle.
+| File | When | Who hears it |
+|---|---|---|
+| `mute`, `unmute` | one is muted now, or not any more, whoever did it | oneself |
+| `deafen`, `undeafen` | the same with hearing | oneself |
+| `camera_on`, `camera_off` | the own camera | oneself |
+| `user_join` | somebody joined the call, oneself included | everybody in it |
+| `user_leave` | somebody else left it | everybody in it |
+| `disconnect` | one left it, or a return failed | oneself |
+| `stream_started`, `stream_ended` | somebody began or stopped sharing, oneself included | everybody in the call |
+| `stream_user_joined`, `stream_user_left` | somebody began or stopped watching | the sharer; whoever clicked to watch hears it too |
+| `call_ringing` | a direct call waits for an answer, again and again | who is called |
+| `call_calling` | the same | the caller |
+| `message` | a message that alerts, see below | oneself |
 
-System cues (including ringing loops and output test tones), game effects and
-game music hold the audio context during startup and playback. Playback owners
-release on end, cancellation or failure; the 1.5-second idle suspend does not
-cut off a playing source. An unrelated gesture only retries a resume if audio
-is already requested.
+**Volume.** 80 % of what is chosen in Settings > Voice (0 to 200 %, usually 100), and the output volume on top. With 0
+nothing is played. They go to the chosen speakers.
 
-| File | Event | Audience | Trigger |
-|---|---|---|---|
-| `mute.ogg` | "I am now muted" (any cause) | self | `effectiveMuted` flips true while in the room. Effective = self toggle ∪ space-mute ∪ permission-mute. Suppressed when the deafen state also flipped this tick (see Mute/deafen cue selection). |
-| `unmute.ogg` | "I am no longer muted" | self | `effectiveMuted` flips false while in the room. Suppressed when the deafen state also flipped this tick. |
-| `deafen.ogg` | "I am now deafened" | self | `effectiveDeafened` flips true while in the room. Takes priority over the coincident mute cue. |
-| `undeafen.ogg` | "I am no longer deafened" | self | `effectiveDeafened` flips false while in the room. Takes priority over the coincident unmute cue. |
-| `camera_on.ogg` | self camera enabled | self | `voiceStore.isCameraOn` flips true. |
-| `camera_off.ogg` | self camera disabled | self | `voiceStore.isCameraOn` flips false. |
-| `user_join.ogg` | someone (incl. self) joined the voice channel | everyone in call | self `isInVoiceRoom` flips true OR a remote participant appears in `participants[]`. |
-| `user_leave.ogg` | a remote participant left voice | everyone in call (excl. the leaver) | a userId disappears from `participants[]`. Suppressed for self (uses `disconnect.ogg`) and during teardown (`justDisconnected` guard). |
-| `disconnect.ogg` | self left voice | self | `isInVoiceRoom` flips false: a leave, or a reconnect that gave up. A reconnect in progress is not a leave. |
-| `call_ringing.ogg` | incoming DM call (loop) | callee | `voiceStore.incomingCall !== null`. Loops while ringing; cleaned up on accept/reject/timeout. Alert: withheld on Do Not Disturb (see below). |
-| `call_calling.ogg` | outgoing DM call (loop) | caller | `voiceStore.outgoingCall !== null`. |
-| `stream_started.ogg` | any participant started a screen share | everyone in call (incl. the streamer) | a userId appears in the `participants[].isScreenSharing` set. |
-| `stream_ended.ogg` | any participant stopped a screen share | everyone in call | a userId leaves the `participants[].isScreenSharing` set. |
-| `stream_user_joined.ogg` | (a) a viewer started watching **my** stream; (b) **I** started watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers` gains an account id. (b) viewer-side: local feedback played by `playWatchSound(true)` or `watchUserScreen` on the explicit "Watch Stream" action. |
-| `stream_user_left.ogg` | (a) a viewer stopped watching **my** stream; (b) **I** stopped watching someone's stream | streamer **and** the acting viewer | (a) streamer-side: `streamWatchers` loses an account id (suppressed for the whole set when self-stream-end fires — see Mechanism Notes). (b) viewer-side: local feedback played by `playWatchSound(false)` or `stopWatchingUserScreen` on the explicit "Stop Watching" action. |
-| `message.ogg` | new chat message arrived | self | The message is a `message` alert (see "Which messages alert" below). User can flip `messageSoundAllChannels` to fire on every channel. Alert: withheld on Do Not Disturb (see below). |
+**Rules of a call:**
 
----
+- Muted means muted by oneself, in the space or for lack of a permission, but not because of the AFK channel.
+- `mute` and `deafen` need a call before and after. Somebody who is muted before they join hears nothing of it.
+- Deafening mutes too. Then only `deafen` is heard, and coming back only `undeafen`.
+- Reconnecting is not leaving. What others do meanwhile makes no sound afterwards; a return that is given up makes
+  `disconnect`.
+- Several who come at once make one sound each. Leaving a call does not sound as if the others left.
+- When a share ends the sharer hears `stream_ended`, and not that everybody stopped watching. Who watches goes only after
+  2 s, so a share that is sent anew makes no sound ([voice.md](voice.md#shares-of-others)).
+- Whoever watches hears `stream_user_joined` and `stream_user_left` only from their own click. A share that ends by itself
+  has `stream_ended`.
 
 ## Which messages alert
 
-One predicate decides whether a newly arrived message alerts the user:
-`messageAlertsUser(event, { everyMessage })` in `utils/alerts.ts`, over the pure
-rule `isMessageAlert` in `packages/shared/src/messageAlerts.ts`. `SoundController`
-calls it before `message.ogg` and `NotificationController` calls it before the
-new-message OS notification, so the two outputs cannot drift apart. One
-difference: the line a call writes into its DM while it rings raises no
-notification, because the ring has its own. The text comes from
-`utils/notificationBody.ts`: mentions by name, system messages as the app shows
-them, no Markdown. The Android app shows both kinds through its shell
-(mobile-native.md, "Notifications").
+One rule for the sound and for the notification, `World::alerts`:
 
-**Rule.** Never for the user's own message. Never for a message in a channel
-the user is looking at (below). Otherwise always for a DM. For a
-space channel it follows the channel's notification policy (below): never
-while the channel or its space is muted, never on `nothing` (mentions
-included), always on `all`, and on `mentions` (the default) only for a message
-that mentions the user (`messageMentions`): a `<@id>` token for them, a
-`@everyone` / `@here` unless the space's `suppressEveryone` is on, or a role
-they hold unless `suppressRoles` is on. The switches never hold back a direct
-mention, and they do not change `all`, `nothing`, a mute, the every-message
-sound or DMs.
+- Never one's own, and never the lines of the system in a space (a poke is one) or about a pinned message.
+- Always in direct and group conversations.
+- In a space by the level of the channel, or else of the space:
 
-| Channel policy | Plain message | Mentions the user | `@everyone` / `@here` | Role the user holds | `messageSoundAllChannels` on (sound only) |
-|---|---|---|---|---|---|
-| `all` | alerts | alerts | alerts | alerts | alerts |
-| `mentions` (default) | no | alerts | alerts unless `suppressEveryone` | alerts unless `suppressRoles` | alerts |
-| `nothing` | no | no | no | no | no |
-| muted (any level) | no | no | no | no | no |
-| DM (any setting) | alerts | alerts | alerts | alerts | alerts |
-| channel in view (DM or space, any setting) | no | no | no | no | no |
+| Level | Any message | `<@id>` of oneself | `@everyone`, `@here` | A role one has |
+|---|---|---|---|---|
+| `all` | yes | yes | yes | yes |
+| `mentions`, the usual one | no | yes | unless `suppressEveryone` | unless `suppressRoles` |
+| `nothing` | no | no | no | no |
+| muted channel or space | no | no | no | no |
 
-**A channel the user is looking at never alerts.** `isChannelInView`
-(`utils/windowAttention.ts`) holds when a `MessageList` for the channel is
-mounted and the window has the user's attention; `messageAlertsUser` checks
-it before the pure rule `isMessageAlert`, which stays about the message and
-the channel's settings. They see the message arrive, so no
-`message.ogg` and no OS notification, for a DM too, on `all`, for a mention,
-and with the every-message preference on. Neither the scroll position nor
-the new-messages pill matters: an open channel read further up still counts
-as seen.
-- *On screen.* Each mounted `MessageList` declares its channel
-  (`showChannelOnScreen`, reference counted, withdrawn on unmount): the main
-  view, the text chat beside a voice channel, the mobile chat screen. It does
-  not use `currentChannelId`, which can stay set after the view is gone. On
-  mobile, a screen pushed above the chat (members, profile) leaves the chat
-  mounted underneath, so its channel still counts as on screen.
-- *Attention.* The window is visible and focused. `trackWindowAttention`
-  follows `focus`/`blur`/`visibilitychange` and, on desktop, the bridge's
-  `onWindowFocusChange`; `NotificationController` and `SoundController` each
-  run it while mounted. Without a tracker, `hasWindowAttention` asks the
-  document. `NotificationController` already raised no notification at all
-  while the window has the user's attention; it reads the same flag.
-- *Out of view.* Any other channel, or the same one once the window loses
-  focus or is hidden, alerts as the rest of this section says.
-
-**Mass mentions come from the stamp.** `@everyone`, `@here` and roles are read
-from the message's `mentionEveryone` and `mentionRoleIds`, which the server
-sets only for what it let through: anything from an author
-with MENTION_EVERYONE, and mentions of roles marked mentionable from anyone
-(permissions.md, "Mentioning many people"), never from the text. Direct `<@id>` mentions are read from the text. The
-user's roles are their roles in the space (`myRoleIds` on the
-space, from `ready` and from each `GET /api/spaces/:id`, kept for spaces that
-are not open, read by `selectMyRoleIdsInChannel`). The owner group mention
-(`<@&owner>`, stamped as the role id `owner`) counts as a role the space's
-owner holds (`selectOwnsChannelSpace`), so it follows the role column and
-`suppressRoles`. The message highlight in
-`Message.tsx` uses the same `messageMentions` and shows any of the three,
-whatever the switches say.
-
-**Whose message, whose mention.** Compare the message author and `<@id>` token
-against the current native account ID. Exact retained usernames are display
-data, not an alternate identity or origin. Own messages never alert as another
-account, and unknown-session events cannot name the current user.
-
-**The every-message preference.** `messageSoundAllChannels` ("Play sound for
-every message") widens the sound only. `SoundController` passes it as
-`everyMessage`; `NotificationController` does not, so OS notifications follow
-the channel policy whatever the preference says. It widens a channel on
-`mentions` only: a channel the user set to `nothing`, or muted, stays silent,
-because that choice is about the one channel and the preference is a general
-one.
-
-**Pokes never alert.** A poke (websocket.md, "Pokes") reaches the
-client as a `channel_poke` event, not a `message_created`, and
-`chatStore.addRealtimeMessage` keeps channel system rows out of
-`realtimeMessageEvents`, so the predicate never sees one: no `message.ogg`,
-no OS notification and no unread dot, on any notification level. A poke has
-no sound of its own; its only cue is the avatar animation in the open
-channel, which follows the same gates as an alert would (not in DND, not in
-a muted channel or one set to `nothing`, unless the viewer is the poker) and
-also skips reduced motion.
-
-**Order.** The predicate decides first, then Do Not Disturb (below) withholds
-what it allowed. A batch of events raises at most one sound and at most one
-notification, for the first message that alerts.
-
-**Desktop clicks.** The main process keeps each native notification
-referenced until it is clicked or closed, so Windows does not drop its click
-(desktop.md, "Notifications").
-
----
+- **What is looked at does not alert**: the open conversation while the window is in use. No sound, no notification,
+  wherever it is scrolled to.
+- **Mentions of many** count only if the server says that the author may do it (`mentionEveryone`, `mentionRoleIds`; see
+  [permissions.md](permissions.md)), never from the text. The owner of a space has the role `owner`.
+- **A sound for every message** can be chosen. It makes `mentions` sound like `all`, and changes neither the other levels
+  nor the notifications. It counts for the device, not for the account.
+- In the first second after the start nothing alerts: what comes then was there before.
+- **A poke** never alerts. Its animation in the open channel is not shown on Do Not Disturb, in a muted channel or on
+  `nothing`, except to whoever poked.
 
 ## Notification settings
 
-Per-space and per-channel settings decide which space messages alert. DMs are
-not governed by them.
+A level (`all`, `mentions`, `nothing`) and a mute (for 1, 8 or 24 hours by the clock of the server, or until lifted) for
+each space and each channel. A channel without a level has that of its space, and it is muted while either of the two is.
+`suppressEveryone` and `suppressRoles` exist only for a whole space.
 
-**Values.** A level, `all` | `mentions` | `nothing`, and a mute: off, or on
-until a time (1 h, 8 h, 24 h from when it was set, server clock) or until
-lifted. A space's level defaults to `mentions`; a channel's level is "not
-chosen" until set, and then it inherits its space's. A channel is muted while
-its own mute or its space's is in force. `resolveChannelNotificationPolicy`
-in `@veyvox/shared` holds the inheritance and mute rules in one place.
-The space setting also has two switches, `suppressEveryone` and
-`suppressRoles` (off by default). They are space-wide only: a channel inherits
-them and cannot set them, so a channel's level never undoes them.
+They belong to the account: the server keeps them in `notification_settings`, sends them with `ready`, and tells the other
+devices with `notification_settings_updated` ([spaces.md](spaces.md)). They are set with the bell of a channel and in the
+menu of a space or channel (`crates/ui/src/windows/notifications.rs`). A muted channel has a crossed-out bell in the list.
+Unread marks and counts are not changed by any of it.
 
-**Where they live.** On the selected server in `notification_settings`
-(database.md), keyed by the native account ID. The primary API reads/writes
-them (spaces.md, "Notification settings"). Every change is pushed as
-`notification_settings_updated` to the user's sockets, so their other sessions
-follow at once. Later connections load the list on `ready`.
+Whether this device shows notifications at all is a switch of its own in Settings > Notifications. It does not change the
+sounds.
 
-**Client.** `stores/notificationSettingsStore.ts` keeps the current account's
-settings, with distinct native space/channel key namespaces. The
-list is loaded on `ready`; pushes and the response to the
-user's own change are merged last-write-wins on the server's `updatedAt`, and
-a push that lands while a list is loading is merged over the list rather than
-lost. All of them go on sign-out (`resetUserStores`). One
-timer fires at the nearest end of a timed mute and bumps the store's `clock`,
-so the muted indicator and the open controls update at that moment; the
-filter itself compares `mutedUntil` with the time of each message.
-`hooks/useNotificationSettings.ts` resolves a channel's space from
-`channelToSpaceMap` (`getChannelNotificationPolicy` for event-time code,
-`useChannelNotificationPolicy` for render). A channel the map does not know
-yet resolves to the defaults.
+## Notifications of the system
 
-**Applied in one place.** `messageAlertsUser` reads the channel's policy and
-passes it to `isMessageAlert`, so `message.ogg` and the OS notification follow
-the same settings. Do Not Disturb then applies on top, as before.
+| Alert | Sound | Notification |
+|---|---|---|
+| message | `message` | author, place and text |
+| incoming call | `call_ringing`, as long as it rings | who calls |
+| friend request | none | who asks |
 
-**UI.**
-- The channel header's bell (`ChannelNotificationButton`) opens a `.glass`
-  popover (`ChannelNotificationPopover`) with the channel's level (including
-  "Space default (…)") and the mute options; while muted it shows the end and
-  an Unmute button. The bell is crossed out while the channel is muted.
-- "Notification settings" in the space context menu (desktop and mobile) opens
-  the same controls for the space in a `.glass-modal` dialog
-  (`NotificationSettingsModal`). On mobile, which has no header bell, the
-  channel menu has the same entry for the channel. The dialog for a space
-  also has a "Group mentions" section with the two suppress switches and a
-  note that `@here` reaches the same members as `@everyone` and that
-  mentions by name always notify. The channel popover does not show them.
-- A muted channel shows a crossed-out bell in the channel list
-  (`ChannelMutedIndicator`), for its own mute or its space's. Unread state and
-  counts are unchanged by settings, as they are by Do Not Disturb. The one
-  visible difference: a muted space draws its mention badge in
-  `interactive-muted` instead of the notification colour (websocket.md,
-  "Unread messages").
-- Whether this device shows notifications at all is a switch of its own, in
-  **Settings > Notifications** (push.md, "Client rules"). In a browser it starts off. It
-  does not affect sounds.
-
-The controls live in `components/notifications/`. Voice channels have no
-bell; their text chat follows the space setting.
-
----
+- Only while the window is not in use.
+- At most 100 characters of a message, without the marks of Markdown and with mentions as names.
+- The line that a ringing call leaves in the conversation has none: the call has its own. A second call while one rings
+  has none either.
+- It is taken back once the conversation was seen, here or on another device, and when the ringing ends.
+- What it looks like and what its buttons do depends on the system: [clients.md](clients.md#the-operating-system),
+  [mobile-native.md](mobile-native.md#notifications).
 
 ## Do Not Disturb
 
-Three kinds are **alerts**: they draw attention to something another person did.
-Every other cue is feedback on the user's own action or on the call they are
-in. Only alerts are subject to the user's status.
+While somebody's status is `dnd` neither the sound nor the notification of the three alerts comes. `idle` changes nothing.
 
-| Alert kind (`AlertKind`) | Cue | OS notification |
-|---|---|---|
-| `message` | `message.ogg` | new-message notification (window unfocused) |
-| `incoming_call` | `call_ringing.ogg` loop | "is calling you" notification (window unfocused) |
-| `friend_request` | none | "wants to be your friend" notification (window unfocused) |
-
-**Rule.** While the user's status is `dnd`, both outputs of every alert kind
-are withheld. `online` and `idle` do not suppress anything, and neither does an
-unknown status (no user loaded yet).
-
-**What still happens on `dnd`:**
-- Unread state, unread counts and the app badge keep
-  updating. They are silent and are not routed through the gate.
-- The in-app incoming-call card still appears, so the call can be answered;
-  only the ringing loop and the OS notification are withheld.
-- Own-action and in-call cues are untouched: mute/unmute, deafen/undeafen,
-  camera, join/leave/disconnect, stream started/ended, watcher cues, and the
-  outgoing `call_calling` loop.
-
-Messages follow Discord, where Do Not Disturb silences notifications and their
-sounds while badges keep counting. Calls are withheld too because the ringing
-loop is the most intrusive cue the app has, and the call is not lost: the card
-stays visible and the caller keeps hearing `call_calling` until it is answered
-or times out. Letting calls through Do Not Disturb would be a change to the
-`incoming_call` case of `isAlertAllowed`, not to any call site.
-
-**Ringing is a state, not an event.** The `call_ringing` loop plays exactly
-while a call is waiting and `incoming_call` alerts are allowed. `SoundController`
-re-evaluates that on every voice-store tick and on every change of the user's
-own status, so switching to `dnd` mid-ring stops the loop at once, and leaving
-`dnd` while the call is still ringing starts it. The loop stands for "a call is
-waiting for you right now"; a user who just left Do Not Disturb has asked to be
-reachable, and the call they would otherwise miss is still there. The OS
-notification is different: it is one-shot at the start of the call and is not
-raised again when the user leaves `dnd`, because the in-app card already shows
-the waiting call.
-
-**One decision point.** The rule lives in `isAlertAllowed(kind, selfStatus)`
-(`packages/shared/src/messageAlerts.ts`, pure). Callers never test the status
-themselves: they raise an alert through `playAlertSound(kind)` or
-`showAlertNotification(kind, ...)` (`utils/alerts.ts`), which read the status
-at the moment of the alert, so a status change applies to the next alert
-without re-subscribing. A new alert source gets a new `AlertKind`, and the
-compiler then requires `isAlertAllowed` and the kind-to-cue table to cover it.
-
-**Whose status.** The gate reads the user's chosen status through
-`selectMyChosenStatus`; see activity-presence.md ("The client's copy of the
-user's own status").
-
-**Desktop.** The gate runs in the renderer, before `window.veyvox.showNotification`
-is called; the preload and main process are unchanged. Any desktop build works
-with it, and the rule reaches desktop users when their instance serves the new
-renderer, not when the app updates. The main process's own update-available
-notifications are not chat alerts and do not consult the status.
+- Unread marks, counts and the number on the icon go on.
+- The card of an incoming call is still shown, so it can be answered, and the caller keeps hearing `call_calling`.
+- The sounds of one's own actions and of the call one is in stay.
+- **Ringing is a state.** Switching to `dnd` stops it at once, and leaving `dnd` while the call still waits starts it. The
+  notification comes only once, when the call begins.
 
 ## App badge
 
-The number on the app's icon (`hooks/useAppBadgeCount.ts`) is what waits for the
-user: unread direct messages, unread mentions in spaces and pending friend requests,
-the same numbers the space sidebar shows. Other unread messages in spaces do not count.
-It is drawn by the desktop app (desktop.md, "App badge") and by an installed web app
-whose browser has the Badging API. It is only updated while Veyvox runs.
+The number on the icon is what waits (`World::waiting`): unread direct messages, mentions in spaces, and people who want to
+be friends. Other unread messages in spaces do not count. Where it is shown is in
+[clients.md](clients.md#the-operating-system).
 
----
+## Without a sound
 
-## Mechanism Notes
+On purpose nothing is heard when a direct call is accepted, declined or missed, when a moderator moves somebody, or when a
+friend request comes or is accepted. `@everyone` and roles have no sound of their own.
 
-### Effective-mute / deafen gating
+## Adding one
 
-`SoundController` computes `effectiveMuted` and `effectiveDeafened` on each
-voice-store transition. The formulas mirror `useCall.ts` (which also mutes
-in an AFK channel; the cues do not count that):
-
-```
-effectiveMuted    = isMuted    || spaceMutedUserIds.has(key) || permissionMutedUserIds.has(key)
-effectiveDeafened = isDeafened || spaceDeafenedUserIds.has(key)
-```
-
-Where `key = "${spaceId}:${userId}"` for the current voice channel.
-
-**Connect-boundary rule:** the cue only fires when **both** the previous and
-current samples were captured in the room (`isInVoiceRoom`: connected, or
-reconnecting). This prevents
-a phantom mute cue on join (where you might be pre-muted by a moderator before
-ever entering the channel — the `effectiveMuted` flag flips true *after*
-connect because the keyed lookup resolves only once `currentVoiceChannelId` is
-set). Mid-call mod-mute remains audible.
-
-### Mute/deafen cue selection
-
-Deafening is not independent of muting: `voiceStore.toggleDeafen` flips
-`isMuted` together with `isDeafened` in a single atomic `set()` (deafen ⇒
-muted, undeafen ⇒ unmuted), mirroring Discord. SoundController samples both
-effective states on the same store tick, so firing a cue per changed flag would
-play `mute` **and** `deafen` at once when the user hits deafen.
-
-`selectVoiceStateSound(prev, next)` (`utils/voiceSoundTransitions.ts`) resolves
-this to a single cue: if the deafen state changed it returns `deafen`/`undeafen`
-and the coincident mute change is treated as a side effect and suppressed;
-otherwise a mute change returns `mute`/`unmute`. Pure helper, unit-tested.
-
-### Viewer-side watch feedback
-
-`stream_user_joined` / `stream_user_left` also play on the **viewer's own**
-machine as feedback for an explicit watch/stop action, via
-`playWatchSound` in `StreamTile.tsx` or `watchUserScreen` /
-`stopWatchingUserScreen` in `utils/watchStream.ts`. The cue is played directly (not derived
-from a `watchingStreams` diff) for two reasons: (1) automatic teardown paths
-(streamer stops sharing, participant disconnect) mutate `watchingStreams`
-without being the viewer's action and must stay silent on the viewer side —
-they already get `stream_ended`; (2) a direct local play does not wait for the server, which tells the sharer
-who watches. This is
-orthogonal to the streamer-side diff below, which fires on a *different*
-machine for that streamer's watcher set — the two never double on one client.
-
-### Playback envelope (anti-pop)
-
-`AudioManager.playSound` wraps every cue in a short gain envelope — a 10ms
-fade-in on start and (for non-looping cues) a 10ms fade-out before the buffer
-ends. Starting a buffer at a non-zero sample amplitude produces an audible
-click/pop; the envelope removes it. Most noticeable on the looping call cues
-(`call_calling` / `call_ringing`), which previously popped on every start.
-Mirrors the envelope already used by `playTestTone`.
-
-### Viewer tracking
-
-The server says who watches what this client sends (`watched`, [websocket.md](websocket.md),
-"Media of a call"), so viewers announce nothing. `ShareWatchers` (`voice/shareWatchers.ts`)
-turns it into `voiceStore.streamWatchers`, the account ids of everybody who watches or
-hears the own share, and `SoundController` plays `stream_user_joined` and
-`stream_user_left` from its changes.
-
-- Somebody appears at once and goes only after 2 s. A share that is sent anew (another
-  codec), or a viewer who reconnects within that time, makes no sound.
-- When the own share ends, the set is cleared in the same update that ends it, and the
-  comparison is gated on the own share being live: the sharer hears `stream_ended`, and not
-  every viewer leaving as well.
-
-The viewer's own cue comes from the click ("Watch Stream" / "Stop Watching" in
-`StreamTile`, `utils/watchStream.ts` for the profile popout), never from the connection.
-
-**Showing the viewers.** The same watcher set is shown to the sharer on its
-own stream tile: `StreamWatchersBadge` (`components/voice/`), next to the
-LIVE badge, shows an eye and the count. Clicking it opens a `.glass` popover
-with the viewers' avatars in a grid (six per row, two rows, then it scrolls).
-On desktop a viewer's name shows in a tooltip on hover, with no delay. On a
-touch layout (`uiStore.isMobile`, where `Tooltip` renders nothing) tapping an
-avatar shows the name under the grid. `streamWatchersOf`
-(`utils/streamWatchers.ts`) finds them in `participants[]`, in the
-call's order. It is shown for the local share only.
-
----
-
-## Settings
-
-| Key | Type | Default | Storage |
-|---|---|---|---|
-| `voiceStore.soundEffectVolume` | number 0–200 | 100 | persisted |
-| `voiceStore.messageSoundAllChannels` | boolean | false | persisted |
-
-UI lives in `VoicePanel.tsx` for both today.
-
-> **Long-term placement note:** `messageSoundAllChannels` is conceptually a
-> notifications preference, not a voice preference. It currently lives in the
-> Voice settings panel because that's where `soundEffectVolume` already lives,
-> while Settings > Notifications (`NotificationsPanel.tsx`) only holds this
-> device's notification switch.
-
----
-
-## Out of Scope (no existing audio file)
-
-The following events do not have an audio file in
-`packages/web/public/sounds/` and are intentionally **not** wired. Adding any
-of them is a future change that requires sourcing new audio:
-
-- DM call accepted / connected (the moment ringing transitions to active)
-- DM call missed / declined / ended-remotely
-- Moderator move-to-channel / kick-from-voice (the LK disconnect already plays
-  `disconnect.ogg` for forced disconnects)
-- Friend request received / accepted
-- A separate cue for `@everyone` / `@here` or a role mention (they play `message.ogg`)
+Put the file into `crates/ui/assets/sounds/`, add it to `Cue`, and let `crates/call-host/src/clips.rs` and
+`crates/web/src/calls/clips.rs` know it. A new kind of alert belongs into `Alert::of`, so that Do Not Disturb and what is
+looked at count for it.

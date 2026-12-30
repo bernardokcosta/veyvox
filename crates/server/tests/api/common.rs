@@ -12,6 +12,7 @@ use tokio::{
 };
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungstenite::Message};
 use veyvox::{Server, config::Config, router};
+use veyvox_protocol::ServerEvent;
 use veyvox_services::{App, Settings};
 use veyvox_store::{Options, Store, StoreError};
 
@@ -189,6 +190,14 @@ impl Person {
     }
 }
 
+/// The clients read events with the types that the server writes them with. Whatever a
+/// test makes the server say also shows that nothing is lost on the way.
+fn assert_is_readable(text: &str, event: &Value) {
+    let read: ServerEvent = serde_json::from_str(text)
+        .unwrap_or_else(|error| panic!("a client cannot read {event}: {error}"));
+    assert_eq!(serde_json::to_value(read).unwrap(), *event);
+}
+
 /// A connected client.
 pub struct Socket {
     stream: WebSocketStream<MaybeTlsStream<TcpStream>>,
@@ -227,6 +236,7 @@ impl Socket {
                 match message {
                     Some(Ok(Message::Text(text))) => {
                         let event: Value = serde_json::from_str(&text).unwrap();
+                        assert_is_readable(&text, &event);
                         self.seen += u64::from(!matches!(
                             event["type"].as_str(),
                             Some("ready" | "resumed" | "pong")

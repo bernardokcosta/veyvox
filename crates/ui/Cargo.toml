@@ -1,0 +1,37 @@
+[package]
+name = "veyvox-ui"
+description = "What the clients show"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+comrak.workspace = true
+dioxus.workspace = true
+futures-util.workspace = true
+jiff.workspace = true
+percent-encoding.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Only what browsers have too.
+tokio = { version = "1", features = ["macros", "sync"] }
+tracing.workspace = true
+url.workspace = true
+veyvox-call.workspace = true
+rand.workspace = true
+veyvox-client.workspace = true
+veyvox-domain.workspace = true
+veyvox-locale.workspace = true
+veyvox-pages.workspace = true
+veyvox-protocol.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+tokio.workspace = true
+veyvox-client = { workspace = true, features = ["fixtures"] }
+
+[lints]
+workspace = true

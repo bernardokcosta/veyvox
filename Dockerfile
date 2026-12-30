@@ -1,32 +1,13 @@
 # ============================================================
-# Veyvox: one image with the server, its helper programs and the web client
+# Veyvox: one image with the server, its helper programs and the page for browsers
 # ============================================================
-#   web        builds the web client
-#   manifests  what the dependencies of the server are compiled from
-#   server     compiles them, then our own code
+#   manifests  what the dependencies of our code are compiled from
+#   page       compiles those of the page, then the page
+#   server     compiles those of the server, then the server
 #   runtime    what ships: no compiler, no Node, nothing that installs anything
 #
 # Every base is pinned by the digest of its multi-arch index, so the same line works
 # on amd64 and arm64. To renew one, see docs/systems/deployment.md, "Image".
-
-# ── Web client ──────────────────────────────────────────────
-FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS web
-
-RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
-WORKDIR /src
-
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
-COPY patches/ patches/
-COPY packages/shared/package.json packages/shared/
-COPY packages/web/package.json packages/web/
-RUN pnpm install --frozen-lockfile --filter @veyvox/web...
-
-COPY packages/shared/ packages/shared/
-COPY packages/web/ packages/web/
-# The build starts with the check of the translations.
-COPY scripts/check-i18n.mjs scripts/i18n-allowlist.json scripts/i18n-pending.txt scripts/
-COPY scripts/i18n/ scripts/i18n/
-RUN pnpm --filter @veyvox/web build
 
 # ── Rust workspace without our code ─────────────────────────
 # Changes only when a dependency does, so a change in our code compiles neither them
@@ -35,6 +16,8 @@ FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f2
 
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
+# Other people's code that we changed. It is compiled like every dependency.
+COPY vendor/ vendor/
 COPY crates/ crates/
 RUN find crates -type f ! -name Cargo.toml -delete && \
     find crates -type d -empty -delete && \
@@ -43,9 +26,27 @@ RUN find crates -type f ! -name Cargo.toml -delete && \
       touch "$crate/src/lib.rs" && \
       echo 'fn main() {}' > "$crate/src/main.rs" || exit 1; \
     done && \
-    mkdir crates/protocol/src/bin crates/server/examples && \
-    echo 'fn main() {}' > crates/protocol/src/bin/protocol-types.rs && \
+    mkdir crates/server/examples && \
     echo 'fn main() {}' > crates/server/examples/benchmark.rs
+
+# ── Page ────────────────────────────────────────────────────
+FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS page
+
+RUN rustup target add wasm32-unknown-unknown
+WORKDIR /src
+
+COPY --from=manifests /src/ ./
+RUN cargo build --locked -p veyvox-page -p veyvox-package && \
+    cargo build --profile page --locked -p veyvox-web --target wasm32-unknown-unknown && \
+    cargo build --profile game-engine --locked -p veyvox-worklet --target wasm32-unknown-unknown && \
+    rm -r crates
+
+COPY crates/ crates/
+# Cargo goes by the time of a file, and these may be older than the empty ones were.
+RUN find crates -name '*.rs' -exec touch {} + && \
+    cargo run --locked -p veyvox-page -- /out && \
+    cargo run --locked -p veyvox-package -- licences --of page --out /out/licences.txt && \
+    cargo run --locked -p veyvox-package -- licences --of server --out /licences.txt
 
 # ── Server ──────────────────────────────────────────────────
 FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS server
@@ -63,7 +64,6 @@ RUN cargo build --release --locked -p veyvox -p veyvox-media -p veyvox-play && \
     rm -r crates
 
 COPY crates/ crates/
-# Cargo goes by the time of a file, and these may be older than the empty ones were.
 RUN find crates -name '*.rs' -exec touch {} + && \
     cargo build --release --locked -p veyvox -p veyvox-media -p veyvox-play && \
     cargo build --profile game-engine --locked -p veyvox-game-js --target wasm32-wasip1 && \
@@ -84,7 +84,9 @@ WORKDIR /app
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod 755 /usr/local/bin/docker-entrypoint.sh && mkdir -p data/uploads
 COPY LICENSE NOTICE ./
-COPY --from=web /src/packages/web/dist/ web/
+COPY --from=page /out/ web/
+# What the authors of the crates in the server ask to pass on. Those of the page are with it.
+COPY --from=page /licences.txt LICENSE.crates.txt
 # The server looks for its helper programs, and for the engine that runs the JavaScript of
 # games, beside itself.
 COPY --from=server /out/ ./

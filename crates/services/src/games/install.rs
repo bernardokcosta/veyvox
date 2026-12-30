@@ -11,7 +11,6 @@ use std::{
     time::Duration,
 };
 
-use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use tokio::{
     fs,
@@ -19,7 +18,13 @@ use tokio::{
     time::timeout,
 };
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{
+    ErrorCode,
+    games::{
+        Decisions, GameChange, GameStatus, InstallPreview, InstallRequest, InstalledGame,
+        PendingUpdate, Permission,
+    },
+};
 use veyvox_store::{
     Write,
     rusqlite::{self, params},
@@ -27,13 +32,8 @@ use veyvox_store::{
 
 use super::{
     archive,
-    library::{
-        self, Decisions, GameRow, GameStatus, InstalledGame, Origin, PendingUpdate,
-        game_id as check_id,
-    },
-    manifest::{
-        Entry, Manifest, OptionalPermission, Permission, Version as Release, is_web_address,
-    },
+    library::{self, GameRow, Origin, game_id as check_id},
+    manifest::{self, Entry, Manifest, Version as Release, is_web_address},
     runtime::{Files, Loaded, Version},
 };
 use crate::{App, Failure, Refusal, Result, accounts::tokens::to_hex, clock, outbound::Wish};
@@ -51,56 +51,6 @@ const WRONG_SIGNER: &str =
 /// Windows can hold a file for a moment after somebody read it.
 const REMOVAL_TRIES: u32 = 5;
 const REMOVAL_WAIT: Duration = Duration::from_millis(100);
-
-/// What a game asks for, for an admin to decide on.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct InstallPreview {
-    pub id: String,
-    pub name: String,
-    pub version: String,
-    pub description: String,
-    pub author: String,
-    /// What it needs.
-    pub permissions: BTreeSet<Permission>,
-    /// What it can do without, which is off unless it is allowed.
-    pub optional_permissions: BTreeSet<OptionalPermission>,
-    pub signed: bool,
-    /// The manifest this is about, for installing exactly that.
-    pub manifest_hash: String,
-}
-
-/// What to install.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct InstallRequest {
-    /// Where its manifest is.
-    pub manifest_url: String,
-    /// Which manifest the admin saw. Another one is not installed.
-    #[serde(default)]
-    pub manifest_hash: Option<String>,
-    /// What the admin decided about what it can do without.
-    #[serde(default)]
-    pub optional_permissions: Decisions,
-}
-
-/// What an admin changes about a game.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct GameChange {
-    #[serde(default)]
-    pub auto_update: Option<bool>,
-    #[serde(default)]
-    pub enabled_by_default: Option<bool>,
-    /// Whether it is off for the whole instance.
-    #[serde(default)]
-    pub disabled: Option<bool>,
-    /// What it may do of what it can do without. Counts for rooms opened from then on.
-    #[serde(default)]
-    pub optional_permissions: Option<Decisions>,
-}
 
 /// A manifest as it was found.
 struct Found {
@@ -755,7 +705,7 @@ impl App {
                 cover: row?.cover.clone(),
                 simulation: None,
             };
-            (files, Permission::LEGACY.into())
+            (files, manifest::LEGACY.into())
         };
         let version = Version::new(
             game_id.to_owned(),

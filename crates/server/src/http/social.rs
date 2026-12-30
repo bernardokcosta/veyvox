@@ -8,10 +8,12 @@ use axum::{
     http::StatusCode,
     routing::{delete, get, patch},
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use veyvox_domain::ids::{ItemId, UserId};
-use veyvox_protocol::{ErrorCode, Friend, FriendRequest, RequestStatus, User};
-use veyvox_services::social::people::{People, PeoplePage};
+use veyvox_protocol::{
+    AnswerFriend, AskFriend, AskedFriend, ErrorCode, Friend, FriendRequest, People, User,
+};
+use veyvox_services::social::people::PeoplePage;
 
 use super::{Body, Caller, Done, Failed, Id, answer::Named};
 use crate::Server;
@@ -64,45 +66,27 @@ async fn requests(
     Ok(Json(server.app.list_friend_requests(caller.id()).await?))
 }
 
-#[derive(Deserialize)]
-struct Ask {
-    #[serde(default)]
-    username: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Asked {
-    success: bool,
-    request_id: ItemId,
-}
-
 async fn request(
     State(server): State<Server>,
     caller: Caller,
-    Body(ask): Body<Ask>,
-) -> Result<(StatusCode, Json<Asked>), Failed> {
+    Body(ask): Body<AskFriend>,
+) -> Result<(StatusCode, Json<AskedFriend>), Failed> {
     let request_id = server
         .app
         .request_friend(caller.id(), &ask.username)
         .await?;
-    let asked = Asked {
+    let asked = AskedFriend {
         success: true,
         request_id,
     };
     Ok((StatusCode::CREATED, Json(asked)))
 }
 
-#[derive(Deserialize)]
-struct Answer {
-    status: RequestStatus,
-}
-
 async fn answer(
     State(server): State<Server>,
     caller: Caller,
     Id(RequestId(id)): Id<RequestId>,
-    Body(answer): Body<Answer>,
+    Body(answer): Body<AnswerFriend>,
 ) -> Result<Done, Failed> {
     server
         .app

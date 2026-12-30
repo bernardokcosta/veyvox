@@ -1,12 +1,14 @@
 //! The invite code of a space: getting it, looking at what it leads to, and joining
 //! with it.
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::{
     ids::{SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ErrorCode, Space, Visibility};
+use veyvox_protocol::{
+    ErrorCode, Space, Visibility,
+    spaces::{InvitePreview, JoinSpace},
+};
 use veyvox_store::rusqlite::{Connection, OptionalExtension};
 
 use super::{
@@ -16,30 +18,6 @@ use super::{
     view::{SPACE_COLUMNS, load_space, read_space},
 };
 use crate::{App, Failure, Refusal, Result};
-
-/// `POST /spaces/join` and `POST /spaces/:id/join`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct JoinSpace {
-    pub invite_code: Option<String>,
-}
-
-/// What somebody with an invite sees of a space before they are in it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct InvitePreview {
-    pub space_id: SpaceId,
-    pub space_name: String,
-    pub description: Option<String>,
-    pub icon: Option<String>,
-    pub avatar_color: Option<String>,
-    pub member_count: i64,
-    pub instance_name: String,
-    /// How it leads in, as it is now.
-    pub visibility: Visibility,
-}
 
 impl App {
     /// The invite code of a space, which is made the first time somebody wants it.

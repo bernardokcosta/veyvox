@@ -1,11 +1,13 @@
 //! Making, changing and deleting a channel.
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::{
     ids::{CategoryId, ConversationId, SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{Channel, ChannelKind, ErrorCode, Patch, ServerEvent};
+use veyvox_protocol::{
+    Channel, ChannelKind, ErrorCode, ServerEvent,
+    channels::{BITRATES, CreateChannel, EditChannel, Viewers},
+};
 use veyvox_store::{
     StoreError, Write,
     rusqlite::{Connection, params},
@@ -17,44 +19,6 @@ use crate::{
     hub::Audience,
     spaces::view::{load_channel, load_channels},
 };
-
-/// Audio qualities of a voice channel, in kbit/s.
-const BITRATES: [i64; 3] = [64, 128, 256];
-
-/// `POST /spaces/{id}/channels`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct CreateChannel {
-    #[serde(default)]
-    pub name: String,
-    #[serde(rename = "type")]
-    pub kind: Option<String>,
-    pub topic: Option<String>,
-    pub category_id: Option<CategoryId>,
-}
-
-/// `PATCH /channels/{id}`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct EditChannel {
-    pub name: Option<String>,
-    pub topic: Patch<String>,
-    pub position: Option<i64>,
-    pub category_id: Patch<CategoryId>,
-    pub voice_bitrate_kbps: Option<i64>,
-}
-
-/// Who is listed next to a channel.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Viewers {
-    /// The channel.
-    pub channel_id: ConversationId,
-    /// Everybody who can be in it.
-    pub user_ids: Vec<UserId>,
-}
 
 impl App {
     /// The channels of a space that somebody sees.
@@ -187,11 +151,11 @@ impl App {
                 let space = app.channel_with(user_id, id, Permissions::MANAGE_CHANNELS)?;
                 let mut channel =
                     load_channel(write, &space, id)?.ok_or(ErrorCode::ChannelNotFound)?;
-                if request.is_empty() {
+                if request == EditChannel::default() {
                     return Err(ErrorCode::NoFieldsToUpdate.into());
                 }
 
-                request.apply(write, &mut channel)?;
+                apply(request, write, &mut channel)?;
                 write.execute(
                     "UPDATE channels SET name = ?2, topic = ?3, position = ?4, category_id = ?5, \
                      voice_bitrate_kbps = coalesce(?6, voice_bitrate_kbps) WHERE id = ?1",
@@ -252,40 +216,31 @@ impl App {
     }
 }
 
-impl EditChannel {
-    const fn is_empty(&self) -> bool {
-        self.name.is_none()
-            && self.position.is_none()
-            && self.voice_bitrate_kbps.is_none()
-            && !self.topic.is_change()
-            && !self.category_id.is_change()
+/// Makes a change that is all right.
+fn apply(change: EditChannel, connection: &Connection, channel: &mut Channel) -> Result<()> {
+    if let Some(name) = change.name {
+        channel.name = text::channel_name(&name)?;
     }
-
-    fn apply(self, connection: &Connection, channel: &mut Channel) -> Result<()> {
-        if let Some(name) = self.name {
-            channel.name = text::channel_name(&name)?;
-        }
-        if let Some(topic) = self.topic.change() {
-            channel.topic = match topic {
-                Some(topic) => text::topic(&topic)?,
-                None => None,
-            };
-        }
-        if let Some(position) = self.position {
-            channel.position = text::position(position)?;
-        }
-        if let Some(bitrate) = self.voice_bitrate_kbps {
-            check_bitrate(channel.kind, bitrate)?;
-            channel.voice_bitrate_kbps = Some(bitrate);
-        }
-        if let Some(category_id) = self.category_id.change() {
-            if let Some(category_id) = category_id {
-                check_category(connection, channel.space_id, category_id)?;
-            }
-            channel.category_id = category_id;
-        }
-        Ok(())
+    if let Some(topic) = change.topic.change() {
+        channel.topic = match topic {
+            Some(topic) => text::topic(&topic)?,
+            None => None,
+        };
     }
+    if let Some(position) = change.position {
+        channel.position = text::position(position)?;
+    }
+    if let Some(bitrate) = change.voice_bitrate_kbps {
+        check_bitrate(channel.kind, bitrate)?;
+        channel.voice_bitrate_kbps = Some(bitrate);
+    }
+    if let Some(category_id) = change.category_id.change() {
+        if let Some(category_id) = category_id {
+            check_category(connection, channel.space_id, category_id)?;
+        }
+        channel.category_id = category_id;
+    }
+    Ok(())
 }
 
 struct NewChannel<'a> {

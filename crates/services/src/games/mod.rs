@@ -50,14 +50,8 @@ use crate::{
 };
 
 pub use self::{
-    install::{GameChange, InstallPreview, InstallRequest},
-    library::{
-        AvailableGame, Decisions, GameStatus, InstalledGame, Offered, PendingUpdate, SpaceGame,
-    },
-    manifest::{Capabilities, OptionalPermission, Permission},
     progression::{Page, Rank, Ranking},
-    rooms::Query,
-    rooms::{CreatedRoom, Features, RoomId},
+    rooms::{Query, RoomId},
 };
 
 /// What the operator decided about games.

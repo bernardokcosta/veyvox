@@ -1,4 +1,4 @@
-//! Whom something concerns, by the rule of the clients (`packages/shared/src/messageAlerts.ts`):
+//! Whom something concerns, by the rule of the clients (`crates/client/src/world/alerts.rs`):
 //! a browser is told exactly what the open client would have told, and nothing of a
 //! channel its owner cannot read.
 

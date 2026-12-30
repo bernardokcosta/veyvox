@@ -7,8 +7,7 @@ use axum::{
     routing::{get, post},
 };
 use serde::Deserialize;
-use veyvox_protocol::{AuthResponse, LoginRequest, RegisterRequest};
-use veyvox_services::accounts::{InviteAnswer, NameAnswer};
+use veyvox_protocol::{AuthResponse, InviteAnswer, LoginRequest, NameAnswer, RegisterRequest};
 
 use super::{Body, Failed, Visitor};
 use crate::Server;

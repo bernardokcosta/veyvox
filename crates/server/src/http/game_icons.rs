@@ -6,9 +6,10 @@ use axum::{
     response::Response,
     routing::{get, post},
 };
-use serde::Deserialize;
-use veyvox_protocol::ErrorCode;
-use veyvox_services::game_icons::{GameIcon, MAX_GAME_ICON};
+use veyvox_protocol::{
+    ErrorCode,
+    game_icons::{GameIcon, GameIconUpload, MAX_GAME_ICON},
+};
 
 use super::{Failed, files, pictures, stickers::asset_id};
 use crate::Server;
@@ -22,16 +23,11 @@ pub fn asset_routes() -> Router<Server> {
     Router::new().route("/game-icons/assets/{name}", get(serve))
 }
 
-#[derive(Deserialize)]
-struct Upload {
-    image: String,
-}
-
 /// `POST /api/game-icons`.
 async fn upload(State(server): State<Server>, request: Request) -> Result<Json<GameIcon>, Failed> {
     let (mut parts, body) = request.into_parts();
     let user_id = pictures::sender(&mut parts, &server).await?;
-    let upload: Upload = pictures::read(body, MAX_GAME_ICON).await?;
+    let upload: GameIconUpload = pictures::read(body, MAX_GAME_ICON).await?;
     Ok(Json(
         server.app.upload_game_icon(user_id, upload.image).await?,
     ))

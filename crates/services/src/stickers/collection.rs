@@ -1,35 +1,14 @@
 //! The stickers somebody keeps for themselves.
 
-use serde::Serialize;
-use veyvox_domain::ids::UserId;
-use veyvox_protocol::ErrorCode;
+use veyvox_domain::{ids::UserId, stickers::MAX_OWN_STICKERS};
+use veyvox_protocol::{
+    ErrorCode,
+    stickers::{Favorite, Sticker},
+};
 use veyvox_store::rusqlite::{Connection, OptionalExtension};
 
 use super::{StickerUpload, names, token::token};
 use crate::{App, AssetId, Failure, Refusal, Result, clock};
-
-/// As many as somebody can keep.
-const MAX_STICKERS: i64 = 200;
-
-/// A sticker of somebody's collection.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Sticker {
-    /// Its picture.
-    pub id: AssetId,
-    /// What its owner calls it.
-    pub name: String,
-    /// How it is written in a message.
-    pub token: String,
-}
-
-/// The same, with when it came.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Favorite {
-    #[serde(flatten)]
-    sticker: Sticker,
-    created_at: i64,
-}
 
 impl App {
     fn sticker(&self, id: AssetId, name: String) -> Sticker {
@@ -196,14 +175,14 @@ impl App {
 }
 
 fn check_room(connection: &Connection, user_id: UserId) -> Result<()> {
-    let count: i64 = connection.query_row(
+    let has: i64 = connection.query_row(
         "SELECT count(*) FROM personal_stickers WHERE user_id = ?1",
         [user_id],
         |row| row.get(0),
     )?;
-    if count >= MAX_STICKERS {
+    if usize::try_from(has).is_ok_and(|has| has >= MAX_OWN_STICKERS) {
         return Err(Refusal::new(ErrorCode::StickerCollectionFull)
-            .with("max", MAX_STICKERS)
+            .with("max", MAX_OWN_STICKERS)
             .into());
     }
     Ok(())

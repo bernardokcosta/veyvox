@@ -1,0 +1,12 @@
+/* Boxes to tick and to choose from, in the colours that browsers give theirs. */
+.tick {
+  background-color: #3b3b3b;
+  border-color: #858585;
+}
+
+[data-theme='light'] .tick {
+  background-color: #fff;
+  border-color: #767676;
+}
+
+.tick-on, [data-theme='light'] .tick-on { border-color: rgb(var(--accent-primary)); }

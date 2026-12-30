@@ -1,44 +1,18 @@
-use serde::Serialize;
-use veyvox_domain::ids::{ItemId, UserId};
-use veyvox_protocol::{AuthResponse, ErrorBody, ErrorCode, RegisterRequest};
+use veyvox_domain::{
+    accounts::{AVATAR_COLORS, PASSWORD_MIN, check_name, is_long_enough},
+    ids::{ItemId, UserId},
+};
+use veyvox_protocol::{
+    AuthResponse, BadInvite, ErrorBody, ErrorCode, InviteAnswer, NameAnswer, RegisterRequest,
+    admin::InviteStatus,
+};
 use veyvox_store::{
     StoreError,
     rusqlite::{Connection, OptionalExtension, params},
 };
 
-use super::{
-    AVATAR_COLORS, PASSWORD_MIN,
-    invites::{Invite, InviteStatus},
-    names,
-};
+use super::invites::Invite;
 use crate::{App, Refusal, Result, clock};
-
-/// Whether a name can be signed up with.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct NameAnswer {
-    /// Whether it can.
-    pub available: bool,
-    /// Why not, in English.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-    /// Why not.
-    #[serde(flatten)]
-    pub error: Option<ErrorBody>,
-}
-
-/// Whether an invite works. A wrong one and one that was taken back look the same,
-/// so that nobody can find out which there were.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct InviteAnswer {
-    /// Whether it does.
-    pub valid: bool,
-    /// Its name, if it does.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    /// Why not, if it does not.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub reason: Option<&'static str>,
-}
 
 impl App {
     /// Creates an account and signs it in. The first one of an instance manages it.
@@ -54,8 +28,8 @@ impl App {
         if request.password.is_empty() {
             return Err(ErrorCode::PasswordRequired.into());
         }
-        let username = names::check(&request.username).map_err(Refusal::from)?;
-        if request.password.encode_utf16().count() < PASSWORD_MIN {
+        let username = check_name(&request.username).map_err(Refusal::from)?;
+        if !is_long_enough(&request.password) {
             return Err(Refusal::new(ErrorCode::PasswordTooShort)
                 .with("min", PASSWORD_MIN)
                 .into());
@@ -120,7 +94,7 @@ impl App {
         if name.is_empty() {
             return Err(ErrorCode::UsernameRequired.into());
         }
-        let name = match names::check(name) {
+        let name = match check_name(name) {
             Ok(name) => name,
             Err(problem) => {
                 let error = ErrorBody::from(Refusal::from(problem));
@@ -161,9 +135,9 @@ impl App {
             .await?;
         let reason = match invite.as_ref().map(Invite::status) {
             Some(InviteStatus::Active) => None,
-            Some(InviteStatus::Expired) => Some("expired"),
-            Some(InviteStatus::Exhausted) => Some("exhausted"),
-            Some(InviteStatus::Revoked) | None => Some("invalid"),
+            Some(InviteStatus::Expired) => Some(BadInvite::Expired),
+            Some(InviteStatus::Exhausted) => Some(BadInvite::Exhausted),
+            Some(InviteStatus::Revoked) | None => Some(BadInvite::Invalid),
         };
 
         Ok(InviteAnswer {

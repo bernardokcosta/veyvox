@@ -3,64 +3,11 @@
 
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
 use sha2::{Digest as _, Sha256};
 use tokio::{fs, io, sync::RwLock};
-use veyvox_store::rusqlite::{
-    self, ToSql,
-    types::{Assign, FromSql, FromSqlError, FromSqlResult, ValueRef},
-};
+pub use veyvox_domain::stickers::AssetId;
 
-use crate::{App, Failure, Result, accounts::tokens::to_hex, clock};
-
-/// A SHA-256 in hexadecimal.
-const ID_LENGTH: usize = 64;
-
-/// Which picture. Safe as a part of a file name.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
-#[serde(transparent)]
-pub struct AssetId(String);
-
-impl AssetId {
-    fn of(content: &[u8]) -> Self {
-        Self(to_hex(&Sha256::digest(content)))
-    }
-
-    /// The id as text.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-/// The text is no id of a picture.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
-#[error("not the id of a picture")]
-pub struct NoAssetId;
-
-impl std::str::FromStr for AssetId {
-    type Err = NoAssetId;
-
-    fn from_str(text: &str) -> Result<Self, NoAssetId> {
-        let is_id = text.len() == ID_LENGTH
-            && text
-                .bytes()
-                .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'));
-        is_id.then(|| Self(text.to_owned())).ok_or(NoAssetId)
-    }
-}
-
-impl ToSql for AssetId {
-    fn to_sql(&self, target: Assign<'_>) -> rusqlite::Result<()> {
-        self.0.to_sql(target)
-    }
-}
-
-impl FromSql for AssetId {
-    fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
-        value.as_str()?.parse().map_err(FromSqlError::other)
-    }
-}
+use crate::{App, Failure, Result, clock};
 
 /// A directory of such pictures, with a table that says which there are.
 pub(crate) struct Assets {
@@ -82,12 +29,12 @@ impl Assets {
 
     /// Where a picture is.
     pub(crate) fn path(&self, id: &AssetId) -> PathBuf {
-        self.directory.join(format!("{}.webp", id.0))
+        self.directory.join(format!("{}.webp", id.as_str()))
     }
 
     /// Where its small version is.
     pub(crate) fn preview_path(&self, id: &AssetId) -> PathBuf {
-        self.directory.join(format!("{}_preview.webp", id.0))
+        self.directory.join(format!("{}_preview.webp", id.as_str()))
     }
 
     /// Writes a file so that nobody ever sees half of it.
@@ -121,7 +68,7 @@ impl App {
         preview: Option<Vec<u8>>,
     ) -> Result<AssetId> {
         let _turn = assets.turn.read().await;
-        let id = AssetId::of(&picture);
+        let id = AssetId::new(Sha256::digest(&picture).into());
 
         // The row first: a file without one is taken for a leftover.
         let (table, row) = (assets.table, id.clone());

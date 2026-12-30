@@ -8,12 +8,11 @@ use axum::{
 };
 use serde::Deserialize;
 use veyvox_domain::ids::{RoleId, SpaceId, UserId};
-use veyvox_protocol::{ErrorCode, Member, Role};
-use veyvox_services::spaces::{
-    bans::{Ban, BanMember},
-    members::{ChangeMember, RoleStep},
-    roles::{ChangeRole, CreateRole},
+use veyvox_protocol::{
+    ErrorCode, Member, Role,
+    spaces::{Ban, BanMember, ChangeMember, ChangeRole, CreateRole},
 };
+use veyvox_services::spaces::members::RoleStep;
 
 use super::{Body, Caller, Done, Failed, Id, answer::Ids};
 use crate::Server;

@@ -7,8 +7,7 @@ use axum::{
 };
 use serde_json::{Value, json};
 use veyvox_domain::ids::{ConversationId, SpaceId};
-use veyvox_protocol::NotificationSetting;
-use veyvox_services::notification_settings::EditNotifications;
+use veyvox_protocol::{NotificationSetting, channels::EditNotifications};
 
 use super::{Body, Caller, Failed, Id};
 use crate::Server;

@@ -1,8 +1,8 @@
 // People in calls: the real web client in one browser, each with a session of their own.
 import fs from 'node:fs';
 import path from 'node:path';
-import { browserProgram } from '../../packages/web/e2e/browser.mjs';
-import { launch, until } from '../../packages/web/e2e/cdp.mjs';
+import { browserProgram } from '../../crates/page/tests/browser/person.mjs';
+import { launch, until } from '../../crates/page/tests/browser/cdp.mjs';
 import { watchCalls } from './inPage.mjs';
 import { speech } from './speech.mjs';
 

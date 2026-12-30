@@ -1,38 +1,21 @@
 //! Creating a space, and opening one.
 
-use serde::Deserialize;
 use veyvox_domain::{
+    accounts::AVATAR_COLORS,
     ids::{CategoryId, ConversationId, SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ErrorCode, FullSpace, Patch, Space, Visibility};
+use veyvox_protocol::{
+    ErrorCode, FullSpace, Patch, Space, Visibility,
+    spaces::{ChangeSpace, CreateSpace},
+};
 use veyvox_store::{Write, rusqlite::params};
 
 use super::{
     names::{description, space_name},
-    settings::ChangeSpace,
     view::{full_space, load_space},
 };
-use crate::{
-    App, Failure, Result,
-    accounts::{AVATAR_COLORS, tokens::to_hex},
-    clock,
-};
-
-/// `POST /spaces`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct CreateSpace {
-    #[serde(default)]
-    pub name: String,
-    pub icon: Option<String>,
-    pub banner: Option<String>,
-    pub avatar_color: Option<String>,
-    #[serde(default)]
-    pub visibility: Visibility,
-    pub description: Option<String>,
-}
+use crate::{App, Failure, Result, accounts::tokens::to_hex, clock};
 
 /// The ids of what a new space has.
 struct NewIds {

@@ -1,0 +1,4 @@
+/* What a finger drags does not move the page along. */
+[data-drag] {
+  touch-action: none;
+}

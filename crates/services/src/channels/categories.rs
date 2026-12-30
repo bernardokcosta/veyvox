@@ -1,11 +1,13 @@
 //! Making, changing and deleting a category.
 
-use serde::Deserialize;
 use veyvox_domain::{
     ids::{CategoryId, ConversationId, SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{Category, ErrorCode, ServerEvent};
+use veyvox_protocol::{
+    Category, ErrorCode, ServerEvent,
+    channels::{CreateCategory, EditCategory},
+};
 use veyvox_store::{
     Write,
     rusqlite::{Connection, OptionalExtension, params},
@@ -13,23 +15,6 @@ use veyvox_store::{
 
 use super::text;
 use crate::{App, Failure, Result, clock, facts::Space, hub::Audience};
-
-/// `POST /spaces/{id}/categories`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct CreateCategory {
-    #[serde(default)]
-    pub name: String,
-}
-
-/// `PATCH /categories/{id}`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct EditCategory {
-    pub name: Option<String>,
-    pub position: Option<i64>,
-}
 
 impl App {
     /// Makes a category, after all others.

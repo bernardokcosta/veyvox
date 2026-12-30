@@ -1,0 +1,22 @@
+[package]
+name = "veyvox-pages"
+description = "What the app, the engine for pages of others, and games say to each other"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+veyvox-call.workspace = true
+veyvox-domain.workspace = true
+veyvox-protocol.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+
+[lints]
+workspace = true

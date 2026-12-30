@@ -6,7 +6,10 @@ use veyvox_domain::{
     ids::{ConversationId, SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ChannelKind, ErrorCode, Patch, ServerEvent, Space, Visibility};
+use veyvox_protocol::{
+    ChannelKind, ErrorCode, ServerEvent, Space, Visibility,
+    spaces::{AFK_TIMEOUTS, ChangeOwnerDisplay, ChangeSpace, TransferSpace},
+};
 use veyvox_store::{
     Write,
     rusqlite::{ToSql, types::Value as SqlValue},
@@ -22,90 +25,47 @@ use crate::{
     App, Failure, Result, accounts::settings::is_color, facts, files::Picture, hub::Audience,
 };
 
-/// How long somebody can do nothing in a call before they are moved, in seconds.
-const AFK_TIMEOUTS: [i64; 5] = [60, 300, 900, 1800, 3600];
-
-/// `PATCH /spaces/:id`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct ChangeSpace {
-    pub name: Option<String>,
-    pub icon: Patch<String>,
-    pub banner: Patch<String>,
-    pub avatar_color: Patch<String>,
-    pub visibility: Option<String>,
-    pub description: Patch<String>,
-    /// Only the owner changes this and the next.
-    pub owner_title: Patch<String>,
-    pub owner_display: Option<Value>,
-    pub afk_channel_id: Patch<String>,
-    pub afk_timeout_seconds: Option<i64>,
-}
-
-/// How the owner wants to appear. A name that is not one of these is a mistake.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
-struct ChangeOwnerDisplay {
-    hoisted: Option<bool>,
-    color: Patch<String>,
-    color_overrides_roles: Option<bool>,
-    crown: Option<bool>,
-    mentionable: Option<bool>,
-}
-
-/// `PATCH /spaces/:id/transfer-ownership`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct TransferSpace {
-    pub new_owner_id: Option<String>,
-}
-
 /// New values by column of `spaces`.
 type Columns = Vec<(&'static str, SqlValue)>;
 
-impl ChangeSpace {
-    const fn is_of_the_owner(&self) -> bool {
-        self.owner_title.is_change() || self.owner_display.is_some()
-    }
+const fn is_of_the_owner(change: &ChangeSpace) -> bool {
+    change.owner_title.is_change() || change.owner_display.is_some()
+}
 
-    const fn has_pictures(&self) -> bool {
-        self.icon.is_change() || self.banner.is_change()
-    }
+const fn has_pictures(change: &ChangeSpace) -> bool {
+    change.icon.is_change() || change.banner.is_change()
+}
 
-    /// The new values of everything that can be checked by itself.
-    fn columns(&self) -> Result<Columns> {
-        let mut columns = Columns::new();
+/// The new values of everything that can be checked by itchange.
+fn columns(change: &ChangeSpace) -> Result<Columns> {
+    let mut columns = Columns::new();
 
-        if let Some(title) = self.owner_title.clone().change() {
-            columns.push(("owner_title", owner_title(title.as_deref())?.into()));
-        }
-        if let Some(display) = &self.owner_display {
-            columns.extend(owner_display(display).ok_or(ErrorCode::SpaceOwnerDisplayInvalid)?);
-        }
-        if let Some(name) = &self.name {
-            columns.push(("name", space_name(name)?.into()));
-        }
-        if let Some(color) = avatar_color(self.avatar_color.clone())?.change() {
-            columns.push(("avatar_color", color.into()));
-        }
-        if let Some(visibility) = &self.visibility {
-            let visibility =
-                parse_visibility(visibility).ok_or(ErrorCode::SpaceVisibilityInvalid)?;
-            columns.push(("visibility", stored(visibility).to_owned().into()));
-        }
-        if let Some(text) = self.description.clone().change() {
-            columns.push(("description", text.as_deref().and_then(description).into()));
-        }
-        if let Some(seconds) = self.afk_timeout_seconds {
-            if !AFK_TIMEOUTS.contains(&seconds) {
-                return Err(ErrorCode::SpaceAfkInvalidTimeout.into());
-            }
-            columns.push(("afk_timeout_seconds", seconds.into()));
-        }
-        Ok(columns)
+    if let Some(title) = change.owner_title.clone().change() {
+        columns.push(("owner_title", owner_title(title.as_deref())?.into()));
     }
+    if let Some(display) = &change.owner_display {
+        columns.extend(owner_display(display).ok_or(ErrorCode::SpaceOwnerDisplayInvalid)?);
+    }
+    if let Some(name) = &change.name {
+        columns.push(("name", space_name(name)?.into()));
+    }
+    if let Some(color) = avatar_color(change.avatar_color.clone())?.change() {
+        columns.push(("avatar_color", color.into()));
+    }
+    if let Some(visibility) = &change.visibility {
+        let visibility = parse_visibility(visibility).ok_or(ErrorCode::SpaceVisibilityInvalid)?;
+        columns.push(("visibility", stored(visibility).to_owned().into()));
+    }
+    if let Some(text) = change.description.clone().change() {
+        columns.push(("description", text.as_deref().and_then(description).into()));
+    }
+    if let Some(seconds) = change.afk_timeout_seconds {
+        if !AFK_TIMEOUTS.contains(&seconds) {
+            return Err(ErrorCode::SpaceAfkInvalidTimeout.into());
+        }
+        columns.push(("afk_timeout_seconds", seconds.into()));
+    }
+    Ok(columns)
 }
 
 impl App {
@@ -125,12 +85,12 @@ impl App {
         self.store
             .write(move |write| {
                 let space = existing(write, space_id)?;
-                if change.is_of_the_owner() && space.owner_id != user_id {
+                if is_of_the_owner(&change) && space.owner_id != user_id {
                     return Err(ErrorCode::SpaceOwnerOnly.into());
                 }
                 app.need(&space, user_id, Permissions::MANAGE_SPACE)?;
 
-                let mut columns = change.columns()?;
+                let mut columns = columns(&change)?;
                 if let Some(channel) = change.afk_channel_id.clone().change() {
                     let channel = channel.map(|id| voice_channel(&space, &id)).transpose()?;
                     columns.push((
@@ -138,7 +98,7 @@ impl App {
                         channel.map(|id| id.get().cast_signed()).into(),
                     ));
                 }
-                if columns.is_empty() && !change.has_pictures() {
+                if columns.is_empty() && !has_pictures(&change) {
                     return Err(ErrorCode::NoFieldsToUpdate.into());
                 }
 

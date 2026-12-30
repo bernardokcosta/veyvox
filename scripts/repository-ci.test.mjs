@@ -24,7 +24,7 @@ test('the checks of security keep the names that protect master', () => {
 });
 
 test('no failure is waved through where a pull request is checked', () => {
-  for (const file of ['ci.yml', 'security.yml', 'codeql.yml', 'mobile-android.yml', 'native-sdr-capture.yml']) {
+  for (const file of ['ci.yml', 'security.yml', 'codeql.yml', 'mobile-android.yml', 'native-apps.yml']) {
     assert.doesNotMatch(read(file), /continue-on-error/, file);
   }
 });
@@ -39,7 +39,7 @@ test('actions of others are pinned to a commit, and tokens can only read by defa
 });
 
 test('only a tag is built with the keys of the Android release', () => {
-  const sign = workflow('mobile-android.yml').jobs['build-apk'].steps.find(({ run }) => run?.endsWith('--sign'));
+  const sign = workflow('mobile-android.yml').jobs['build-apk'].steps.find(({ env }) => env?.ANDROID_RELEASE_KEYSTORE_BASE64);
   for (const value of Object.values(sign.env)) {
     assert.match(value, /^\$\{\{ github\.ref_type == 'tag' && secrets\./);
   }

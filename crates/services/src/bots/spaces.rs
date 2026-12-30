@@ -1,45 +1,22 @@
 //! Which spaces a bot is in.
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::{
     ids::{SpaceId, UserId},
     permissions::{Permissions, check_role_change},
 };
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{
+    ErrorCode,
+    bots::{AddBot, BotSpace},
+};
 
 use super::{
     is_own_bot, need_own_bot,
-    profile::{Bot, parse_defined},
+    profile::{load_bot, parse_defined},
 };
 use crate::{
     App, Failure, Refusal, Result,
     spaces::{access::unheld, bans::is_banned},
 };
-
-/// A space as the owner of a bot sees it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct BotSpace {
-    /// The space.
-    pub id: SpaceId,
-    /// Its name.
-    pub name: String,
-    /// Its picture.
-    pub icon: Option<String>,
-    /// Whether the bot is there already.
-    pub bot_is_member: bool,
-}
-
-/// `POST /bots/:id/spaces`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct AddBot {
-    /// Where to.
-    pub space_id: String,
-    /// What the bot may do there, of what it asks for. Left out: all of it that
-    /// whoever adds it may give.
-    pub permissions: Option<String>,
-}
 
 impl App {
     /// The spaces somebody can add their bot to, and all it is in: whoever manages a
@@ -104,7 +81,7 @@ impl App {
         let app = self.clone();
         self.store
             .write(move |write| {
-                let bot = Bot::load(write, bot_id)?.ok_or(ErrorCode::BotNotFound)?;
+                let bot = load_bot(write, bot_id)?.ok_or(ErrorCode::BotNotFound)?;
                 if request.space_id.is_empty() {
                     return Err(Refusal::new(ErrorCode::ValidationFailed)
                         .with("field", "spaceId")
@@ -155,7 +132,7 @@ impl App {
         let app = self.clone();
         self.store
             .write(move |write| {
-                Bot::load(write, bot_id)?.ok_or(ErrorCode::BotNotFound)?;
+                load_bot(write, bot_id)?.ok_or(ErrorCode::BotNotFound)?;
                 let needed = if is_own_bot(write, user_id, bot_id)? {
                     Permissions::empty()
                 } else {

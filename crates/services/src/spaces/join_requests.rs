@@ -1,11 +1,13 @@
 //! Asking to join a space, and what its managers answer.
 
-use serde::{Deserialize, Serialize};
 use veyvox_domain::{
     ids::{ItemId, SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ErrorCode, JoinRequest, RequestStatus, ServerEvent, User, Visibility};
+use veyvox_protocol::{
+    ErrorCode, JoinRequest, RequestStatus, ServerEvent, User, Visibility,
+    spaces::{AskToJoin, Decision, JoinRequests},
+};
 use veyvox_store::{
     Write,
     rusqlite::{self, Connection, OptionalExtension, Row, params},
@@ -21,37 +23,6 @@ use super::{
 use crate::{App, Failure, Result, accounts::ProfileRow, clock, facts::Space, hub::Audience};
 
 const MESSAGE_MAX: usize = 500;
-
-/// `POST /spaces/:id/request-join`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default)]
-pub struct AskToJoin {
-    /// What they want to say to the managers.
-    pub message: Option<String>,
-}
-
-/// `PATCH /spaces/:id/join-requests/:id`.
-#[derive(Debug, Clone, Copy, Deserialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Decide {
-    pub action: Decision,
-}
-
-/// What a manager answers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub enum Decision {
-    Accept,
-    Decline,
-}
-
-/// `{"requests":[…]}`.
-#[derive(Debug, Clone, Serialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct JoinRequests {
-    pub requests: Vec<JoinRequest>,
-}
 
 const SELECT: &str = "SELECT id, space_id, user_id, message, status, decided_by, created_at, decided_at \
     FROM join_requests";

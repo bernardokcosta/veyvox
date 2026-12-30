@@ -1,13 +1,18 @@
 //! Short sounds of a space that its members play in a call.
 
 use base64::{Engine as _, prelude::BASE64_STANDARD};
-use serde::{Deserialize, Serialize};
 use tokio::fs;
 use veyvox_domain::{
     ids::{ConversationId, ItemId, SpaceId, UserId},
     permissions::Permissions,
 };
-use veyvox_protocol::{ChannelKind, ErrorCode, ServerEvent};
+use veyvox_protocol::{
+    ChannelKind, ErrorCode, ServerEvent,
+    soundboard::{
+        MAX_SOUND, MAX_SOUND_NAME, MAX_SOUND_SECONDS, MAX_SOUNDS, MIN_SOUND_SECONDS, SOUND_RATE,
+        Sound, SoundLabel, SoundUpload, Soundboard, SoundboardSettings,
+    },
+};
 use veyvox_store::{
     Write,
     rusqlite::{self, Connection, OptionalExtension, Row, params},
@@ -15,98 +20,27 @@ use veyvox_store::{
 
 use crate::{App, Failure, Refusal, Result, clock, facts::Space, hub::Audience};
 
-/// The largest sound, in bytes.
-pub const MAX_SOUND: u64 = 20 * 1024 * 1024;
-const MAX_SECONDS: f64 = 30.0;
-const MIN_SECONDS: f64 = 0.1;
-const MAX_SOUNDS: i64 = 100;
-const MAX_NAME: usize = 48;
 const MAX_EMOJI: usize = 16;
 /// Every sound has this many samples a second, one channel and 16 bits.
-const SAMPLE_RATE: u32 = 48_000;
 const SAMPLE_SIZE: u16 = 2;
 /// What stands before the samples in a file.
 const HEADER: usize = 44;
 /// A sound that was cut to the longest can be one sample over it.
 const ONE_SAMPLE: f64 = 1.0 / 48_000.0;
 
-/// What a space allows.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct SoundboardSettings {
-    pub enabled: bool,
-    pub allow_member_uploads: bool,
-    pub max_duration_seconds: f64,
-    pub max_sounds: i64,
-}
-
-impl Default for SoundboardSettings {
-    fn default() -> Self {
-        Self {
-            enabled: true,
-            allow_member_uploads: true,
-            max_duration_seconds: MAX_SECONDS,
-            max_sounds: MAX_SOUNDS,
-        }
+/// As it is stored, if it can be.
+fn checked(label: &SoundLabel) -> Result<SoundLabel> {
+    let label = SoundLabel {
+        name: label.name.trim().to_owned(),
+        emoji: label.emoji.trim().to_owned(),
+    };
+    let is_allowed = (1..=MAX_SOUND_NAME).contains(&label.name.chars().count())
+        && (1..=MAX_EMOJI).contains(&label.emoji.chars().count());
+    if is_allowed {
+        Ok(label)
+    } else {
+        Err(ErrorCode::ValidationFailed.into())
     }
-}
-
-/// A sound of a space.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Sound {
-    pub id: ItemId,
-    pub space_id: SpaceId,
-    pub uploader_id: UserId,
-    pub name: String,
-    pub emoji: String,
-    /// The name of the uploaded file.
-    pub filename: String,
-    pub duration_seconds: f64,
-    pub created_at: i64,
-}
-
-/// All of it.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct Soundboard {
-    settings: SoundboardSettings,
-    sounds: Vec<Sound>,
-}
-
-/// What people see of a sound.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[expect(missing_docs, reason = "the names say it")]
-pub struct Label {
-    pub name: String,
-    pub emoji: String,
-}
-
-impl Label {
-    fn check(self) -> Result<Self> {
-        let label = Self {
-            name: self.name.trim().to_owned(),
-            emoji: self.emoji.trim().to_owned(),
-        };
-        let is_allowed = (1..=MAX_NAME).contains(&label.name.chars().count())
-            && (1..=MAX_EMOJI).contains(&label.emoji.chars().count());
-        if is_allowed {
-            Ok(label)
-        } else {
-            Err(ErrorCode::ValidationFailed.into())
-        }
-    }
-}
-
-/// A sound on its way here.
-#[derive(Clone, Deserialize)]
-pub struct SoundUpload {
-    /// What people see of it.
-    #[serde(flatten)]
-    pub label: Label,
-    /// The WAV file in base64.
-    pub audio: String,
 }
 
 impl App {
@@ -123,7 +57,7 @@ impl App {
                     .prepare_cached(
                         "SELECT * FROM soundboard_sounds WHERE space_id = ?1 ORDER BY created_at DESC, id DESC",
                     )?
-                    .query_map([space_id], Sound::read)?
+                    .query_map([space_id], read_sound)?
                     .collect::<Result<_, _>>()?;
                 Ok::<_, Failure>(Soundboard {
                     settings: load_settings(connection, space_id)?,
@@ -147,7 +81,8 @@ impl App {
     ) -> Result<SoundboardSettings> {
         let space = self.space_for(user_id, space_id)?;
         self.require(&space, user_id, Permissions::MANAGE_SPACE)?;
-        let is_possible = (MIN_SECONDS..=MAX_SECONDS).contains(&settings.max_duration_seconds)
+        let is_possible = (MIN_SOUND_SECONDS..=MAX_SOUND_SECONDS)
+            .contains(&settings.max_duration_seconds)
             && (1..=MAX_SOUNDS).contains(&settings.max_sounds);
         if !is_possible {
             return Err(ErrorCode::ValidationFailed.into());
@@ -193,7 +128,7 @@ impl App {
         self.check_sound_upload(user_id, space_id, |_| Ok(()))
             .await?;
         self.sound_uploads.take(user_id)?;
-        let label = upload.label.check()?;
+        let label = checked(&upload.label)?;
         let most = self.max_upload_size().await?.min(MAX_SOUND);
         let audio = BASE64_STANDARD
             .decode(upload.audio)
@@ -201,7 +136,7 @@ impl App {
             .filter(|audio| u64::try_from(audio.len()).is_ok_and(|size| size <= most))
             .ok_or(ErrorCode::SoundboardInvalidAudio)?;
         let duration_seconds = duration(&audio)
-            .filter(|seconds| *seconds >= MIN_SECONDS)
+            .filter(|seconds| *seconds >= MIN_SOUND_SECONDS)
             .ok_or(ErrorCode::SoundboardInvalidAudio)?;
         self.check_sound_upload(user_id, space_id, move |settings| {
             check_duration(settings, duration_seconds)
@@ -324,13 +259,13 @@ impl App {
         user_id: UserId,
         space_id: SpaceId,
         sound_id: ItemId,
-        label: Label,
+        label: SoundLabel,
     ) -> Result<Sound> {
         let app = self.clone();
         self.store
             .write(move |write| {
                 let sound = app.sound_to_change(write, user_id, space_id, sound_id)?;
-                let label = label.check()?;
+                let label = checked(&label)?;
                 // Every member reads all sounds again after a change.
                 app.sound_edits.take(user_id)?;
 
@@ -422,8 +357,6 @@ impl App {
             .take(channel_id)
             .inspect_err(|_| self.sound_plays.refund(&user_id))?;
 
-        let sound =
-            serde_json::to_value(sound).map_err(|error| Failure::Broken(error.to_string()))?;
         self.tell_listeners(
             channel_id,
             &ServerEvent::SoundboardPlay {
@@ -470,25 +403,23 @@ impl App {
     }
 }
 
-impl Sound {
-    fn read(row: &Row<'_>) -> rusqlite::Result<Self> {
-        Ok(Self {
-            id: row.get("id")?,
-            space_id: row.get("space_id")?,
-            uploader_id: row.get("uploader_id")?,
-            name: row.get("name")?,
-            emoji: row.get("emoji")?,
-            filename: row.get("filename")?,
-            duration_seconds: row.get("duration_seconds")?,
-            created_at: row.get("created_at")?,
-        })
-    }
+fn read_sound(row: &Row<'_>) -> rusqlite::Result<Sound> {
+    Ok(Sound {
+        id: row.get("id")?,
+        space_id: row.get("space_id")?,
+        uploader_id: row.get("uploader_id")?,
+        name: row.get("name")?,
+        emoji: row.get("emoji")?,
+        filename: row.get("filename")?,
+        duration_seconds: row.get("duration_seconds")?,
+        created_at: row.get("created_at")?,
+    })
 }
 
 fn load_sound(connection: &Connection, space_id: SpaceId, sound_id: ItemId) -> Result<Sound> {
     let sound = connection
         .prepare_cached("SELECT * FROM soundboard_sounds WHERE id = ?1 AND space_id = ?2")?
-        .query_row((sound_id, space_id), Sound::read)
+        .query_row((sound_id, space_id), read_sound)
         .optional()?;
     Ok(sound.ok_or(ErrorCode::SoundboardNotFound)?)
 }
@@ -504,7 +435,7 @@ fn load_settings(connection: &Connection, space_id: SpaceId) -> Result<Soundboar
                 enabled: row.get(0)?,
                 allow_member_uploads: row.get(1)?,
                 // Older ones allowed more.
-                max_duration_seconds: row.get::<_, f64>(2)?.min(MAX_SECONDS),
+                max_duration_seconds: row.get::<_, f64>(2)?.min(MAX_SOUND_SECONDS),
                 max_sounds: row.get(3)?,
             })
         })
@@ -537,14 +468,14 @@ fn duration(file: &[u8]) -> Option<f64> {
     // Plain samples, one channel.
     expected.extend(1_u16.to_le_bytes());
     expected.extend(1_u16.to_le_bytes());
-    expected.extend(SAMPLE_RATE.to_le_bytes());
-    expected.extend((SAMPLE_RATE * u32::from(SAMPLE_SIZE)).to_le_bytes());
+    expected.extend(SOUND_RATE.to_le_bytes());
+    expected.extend((SOUND_RATE * u32::from(SAMPLE_SIZE)).to_le_bytes());
     expected.extend(SAMPLE_SIZE.to_le_bytes());
     expected.extend((SAMPLE_SIZE * 8).to_le_bytes());
     expected.extend(b"data");
     expected.extend(samples.to_le_bytes());
 
-    (is_whole && file.starts_with(&expected)).then(|| f64::from(count) / f64::from(SAMPLE_RATE))
+    (is_whole && file.starts_with(&expected)).then(|| f64::from(count) / f64::from(SOUND_RATE))
 }
 
 #[expect(clippy::needless_pass_by_value, reason = "map_err passes it so")]

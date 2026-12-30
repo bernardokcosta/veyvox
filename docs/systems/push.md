@@ -1,11 +1,12 @@
 # Web Push
 
-Browser notifications that arrive while Veyvox is closed. This covers browsers and installed web
-apps; the desktop and Android apps do not use it.
+Notifications that arrive while Veyvox is closed, in browsers, installed web apps and the
+[Android app](mobile-native.md). The app for computers does not use it: it stays in the tray.
 
 ## What leaves the server
 
-A push goes to the service of the browser's maker, which sees:
+A push goes to the service of the browser's maker, or on Android to that of the app which the
+person chose for it ([UnifiedPush](https://unifiedpush.org/)). It sees:
 
 - the subscription's address, the time, the size and the server's IP address;
 - the lifetime, urgency and a topic (a hash of the address and tag, so it names nothing);
@@ -52,12 +53,13 @@ subscriptions are deleted at start and nothing is sent.
   including suppression of @everyone and role mentions. Only mentions the message was allowed to
   make count. Conversations have no mute.
 - Messages of bots and webhooks count.
-- The same rule decides alerts in open clients (`packages/shared/src/messageAlerts.ts`,
-  [sounds.md](sounds.md)). The server's copy is in Rust; change both together.
+- The same rule decides alerts in open clients (`crates/client/src/world/alerts.rs`,
+  [sounds.md](sounds.md)). That of the server is in `crates/services/src/push/alerts.rs`; change both
+  together.
 
 ## Payload
 
-`PushPayload` in `packages/shared/src/types.ts`, always `v: 1`, with a `kind` and `tag`:
+JSON, made in `crates/services/src/push/`, always `v: 1`, with a `kind` and `tag`:
 
 | kind | tag | fields |
 |------|-----|--------|
@@ -78,25 +80,41 @@ paused for 1 minute, doubling to 1 hour.
 
 ## Service worker
 
-`packages/web/public/push-sw.js`, separate from the app's offline worker, registered with a scope
-(`/__push/`) that controls no page. It must:
+`crates/web/page/push-sw.js`, separate from the worker that keeps the page
+([web-security.md](web-security.md#how-the-page-is-delivered)), registered with a scope (`/__push/`) that
+controls no page. It must:
 
 - ignore a payload whose `v` is not 1;
 - show nothing while a window of the app is focused, or when the same thing is already shown (for
   messages, an id not newer than the one shown under that tag);
 - alert again when a tag is replaced, except for a missed call, which is silent; keep a ringing
   call on screen and close it after 45 s;
-- take its wording from the strings the app stored (English if none), since it has no catalogs;
+- take its wording from what the page stored in the language chosen there (Cache Storage,
+  `veyvox-notification-strings`; English if none), since it has no texts of its own;
 - on click, focus an open window and tell it what was clicked, else open the conversation.
+
+## On Android
+
+There is no browser that wakes the app. The person installs an app for UnifiedPush and chooses it, or the
+system has one, and it hands over what comes (`crates/android/src/push/`, `PushReceiver.java`).
+
+- The keys are made on the phone, so that app sees only encrypted bytes. What does not carry the token
+  that was given to it is ignored.
+- A push waits a moment, so that an app that still runs shows it first, and nothing is shown twice.
+- Nothing is shown while Veyvox is on the screen.
 
 ## Client rules
 
-- Never ask for the notification permission by itself; only the settings switch does.
-- Needs a secure context. Not offered in the desktop or Android app.
-- Register again when the token changes, and resubscribe if the server's key differs.
-- On sign-out, tell the server first, then unsubscribe in the browser.
-- Notifications of open clients go through the same worker with the same `kind` and `tag`, so one
-  thing is shown once; they are closed when read.
+- In a browser only the switch in the settings asks for the permission. The Android app asks once, after
+  somebody signed in and never during a call.
+- A browser needs a secure context, and an iPhone also that Veyvox is on its home screen. The settings say
+  which of these is missing. Not offered in the app for computers.
+- Register again with every new session, and when the window comes to the front after it failed.
+  Subscribe again if the server's key differs.
+- On sign-out, tell the server first, then unsubscribe.
+- Notifications of an open page go through the same worker with the same `kind` and `tag`, so one
+  thing is shown once. Those of a conversation are closed when it is read, those of a call when it stops
+  ringing.
 
 The server does not know which device is being looked at, so another device may still notify.
 
@@ -106,5 +124,8 @@ The server does not know which device is being looked at, so another device may 
 |------|------|
 | `crates/services/src/push/` | subscriptions, who is notified, encryption, the outbox |
 | `crates/server/src/http/push.rs` | routes |
-| `packages/web/public/push-sw.js` | the worker |
-| `packages/web/src/platform/webPush.ts`, `components/WebPushController.tsx` | the browser side |
+| `crates/ui/src/push.rs` | when a client registers and when it stops |
+| `crates/ui/src/alerts/` | what an open client tells, and what it takes away again |
+| `crates/android/src/push/` | the Android side: asking to be told, and opening what comes |
+| `crates/web/page/push-sw.js` | the worker of browsers |
+| `crates/web/src/browser/notices.rs`, `workers.rs` | the browser side |
