@@ -206,7 +206,7 @@ impl World {
             friends: BTreeMap::new(),
             requests: BTreeMap::new(),
             notifications: HashMap::new(),
-            instance: Instance::new(ready.supports_games),
+            instance: Instance::new(ready.supports_games, ready.terms),
             began_ms: now_ms,
             askings: BTreeMap::new(),
             me: ready.user,

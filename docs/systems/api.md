@@ -145,6 +145,7 @@ sticker token, URL-encoded in the path.
 | `/users/@me` | GET PATCH DELETE | own account |
 | `/users/@me/verify-password` | POST | check it |
 | `/users/@me/change-password` | POST | change it |
+| `/users/@me/terms` | PUT | accept the terms |
 | `/users/:id` | GET | somebody else |
 | `/users/:id/mutuals` | GET | shared friends and spaces |
 | `/social/friends` | GET | friends |
@@ -330,6 +331,7 @@ sticker store. Everything below `/admin` is for admins (`forbidden`).
 |---|---|---|
 | `/health` | GET | **public.** `{status: "ok", timestamp}` once the server answers |
 | `/instance/info` | GET | **public.** Name, version, protocol, source code, what is open |
+| `/instance/terms` | GET | **public.** The terms of the server itself |
 | `/settings/instance` | GET PATCH | admins |
 | `/settings/streaming` | GET PATCH | limits for pictures; changing is for admins |
 | `/diagnostics` | POST | **public.** What went wrong in a client |

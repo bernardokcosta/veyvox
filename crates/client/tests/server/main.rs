@@ -27,7 +27,8 @@ use veyvox_client::{
     world::World,
 };
 use veyvox_protocol::{
-    ClientEvent, ErrorCode, LoginRequest, PROTOCOL, RegisterRequest, ServerEvent, Status,
+    ClientEvent, ErrorCode, LoginRequest, PROTOCOL, RegisterRequest, ServerEvent, Status, Terms,
+    VEYVOX_TERMS,
 };
 use veyvox_services::{App, Settings};
 use veyvox_store::{Options, Store};
@@ -84,6 +85,10 @@ impl Host {
             display_name: None,
             avatar_color: None,
             invite_token: None,
+            accepted_terms: Terms {
+                veyvox: VEYVOX_TERMS,
+                server: 0,
+            },
         };
         Token::new(self.api.register(&request).await.unwrap().token)
     }

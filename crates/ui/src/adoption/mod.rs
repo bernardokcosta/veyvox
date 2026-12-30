@@ -78,6 +78,7 @@ pub fn adopt(
             .is_some_and(|it| it != "1"),
         every_message_sounds: flag(&voice, "messageSoundAllChannels") == Some(true),
         keybinds: keybinds(&pages.state("veyvox-keybinds")),
+        accepted_terms: BTreeMap::new(),
     };
 
     let mut texts = drafts(server, &pages.state("composerStore@v1"));

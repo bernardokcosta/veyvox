@@ -284,5 +284,8 @@
   "juno_invalid_move": "Bu hamleye izin verilmiyor.",
   "juno_not_your_turn": "Sıranı bekle.",
   "juno_update_required": "Bu gelişmiş Juno turunu oynamak için istemciyi yenile veya güncelle.",
-  "game_channel_unavailable": "Oyun bağlantısı şu anda kullanılamıyor. Birazdan yeniden deneyin."
+  "game_channel_unavailable": "Oyun bağlantısı şu anda kullanılamıyor. Birazdan yeniden deneyin.",
+  "terms_not_accepted": "Önce koşulları kabul etmen gerekiyor. Onları görmüyorsan uygulamayı güncelle.",
+  "terms_changed": "Bu sunucunun koşulları az önce değişti. Onları yeniden oku ve kabul et.",
+  "terms_too_long": "Koşullar en fazla {{max}} karakter olabilir."
 }

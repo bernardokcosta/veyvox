@@ -1,0 +1,89 @@
+{
+  "title": "Koşullar ve gizlilik",
+  "version": "Sürüm {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Kullanım Koşulları",
+    "privacyPolicy": "Gizlilik Politikası"
+  },
+  "gate": {
+    "title": "Devam etmeden önce",
+    "subtitle": "{{server}} sunucusunda Veyvox'u kullanmak için bu koşulları oku ve kabul et.",
+    "adult": "En az 18 yaşındayım ve yaşadığım yerde yasal olarak reşidim.",
+    "acceptVeyvox": "Veyvox'un Kullanım Koşulları'nı ve Gizlilik Politikası'nı okudum ve kabul ediyorum.",
+    "acceptServer": "{{server}} sunucusunun koşullarını okudum ve kabul ediyorum.",
+    "saving": "Kaydediliyor…",
+    "loading": "Bu sunucunun koşulları yükleniyor…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. Bu koşullar neyle ilgili",
+      "text": "Veyvox, özgür ve açık kaynaklı bir yazılımdır. Herkes onu kendi sunucusunda çalıştırabilir. Bu koşullar, seninle Veyvox projesinin (github.com/bernardokcosta/veyvox) bakımını yürütenler arasında bir sözleşmedir; bu metinde onlara “biz” denir. Koşullar, yayımladığımız Veyvox uygulamalarının ve sayfasının kullanımını kapsar.\nBağlandığın sunucuyu başka biri, yani sunucunun işletmecisi işletir. İşletmecilerin kendi koşulları ve gizlilik politikaları olabilir; bunlar buradakilere ek olarak geçerlidir."
+    },
+    "adults": {
+      "title": "2. Yalnızca yetişkinler için",
+      "text": "Veyvox'u yalnızca en az 18 yaşındaysan ve yaşadığın yerde yasal olarak reşitsen kullanabilirsin. Kabul ederek bunun böyle olduğunu beyan edersin. Reşit olmayanların hesabını kullanmasına izin verme. İşletmeciler, reşit olmayanlara ait hesapları öğrendiklerinde kapatmak zorundadır."
+    },
+    "rules": {
+      "title": "3. Veyvox ne için kullanılamaz",
+      "text": "Veyvox; konuşmak, oyun oynamak ve başkalarıyla güzel vakit geçirmek için yapıldı. Onu yasaya aykırı olan veya başkalarına zarar veren hiçbir şey için kullanmamayı kabul edersin. Özellikle onu şunlar için kullanamazsın:\n• çocukları cinsel olarak sömürmek veya istismar etmek ya da bunu gösteren materyalleri paylaşmak, istemek veya saklamak;\n• herhangi birini tehdit etmek, taciz etmek, ona şantaj yapmak veya onu ısrarla takip etmek;\n• şiddeti, terörü, kendine zarar vermeyi ya da kişilere veya gruplara yönelik nefreti teşvik etmek veya örgütlemek;\n• dolandırıcılık yapmak, kimlik hırsızlığı yapmak ya da yasa dışı uyuşturucu, silah, insan veya yasak olan başka herhangi bir şeyin ticaretini yapmak;\n• başkalarının mahrem görüntülerini veya özel verilerini rızaları olmadan paylaşmak;\n• kötü amaçlı yazılım yaymak, sistemlere saldırmak veya izinsiz olarak sistemlere girmek;\n• telif haklarını veya başkalarının diğer haklarını ihlal etmek."
+    },
+    "stance": {
+      "title": "4. Bunların hiçbirini desteklemiyoruz",
+      "text": "Yasa dışı veya zararlı kullanımı desteklemiyor, onaylamıyor ve teşvik etmiyoruz. Bu, Veyvox'un yapılış amacına aykırıdır ve bunu yapan kişi sorumluluğu tek başına taşır.\nVeyvox'un merkezi bir hizmeti yoktur. Başkalarının sunucularını biz işletmeyiz, orada ne söylendiğini veya paylaşıldığını göremeyiz, oradaki mesajları silemeyiz ve hesapları kapatamayız. Yasa dışı içerikleri sunucunun işletmecisine ve yetkili makamlara bildir. Yetkili makamlarla yasanın gerektirdiği ölçüde iş birliği yaparız."
+    },
+    "responsibility": {
+      "title": "5. Kim neden sorumlu",
+      "text": "Hesabından ve onunla yazdığın, gönderdiğin, yayınladığın veya yaptığın her şeyden sen sorumlusun.\nİşletmeci kendi sunucusundan sorumludur: kimlerin katılabileceği, orada nelerin saklandığı, moderasyon, güvenlik, yedekler, kullanıcılarının kişisel verileri ve geçerli yasalara uyulması. İşletmeci içerik kaldırabilir, seni engelleyebilir veya hesabını kapatabilir.\nBiz ne o sunucunun işletmecisiyiz ne de orada olup bitenlerin tarafıyız."
+    },
+    "warranty": {
+      "title": "6. Garanti yoktur",
+      "text": "Veyvox ücretsizdir ve lisansında belirtildiği gibi hiçbir türde garanti verilmeksizin “olduğu gibi” sunulur. Hatasız veya kesintisiz çalışacağını, verilerin asla kaybolmayacağını ya da belirli bir amaca uygun olduğunu vaat etmiyoruz. Acil durum aramaları için ona güvenme."
+    },
+    "liability": {
+      "title": "7. Sorumluluğun sınırlandırılması",
+      "text": "Yasanın izin verdiği ölçüde; Veyvox'un kullanılmasından veya kullanılamamasından, kullanıcıların veya işletmecilerin yaptıklarından, içeriklerden, kaybolan verilerden ya da başkalarının hizmetlerinden doğan zararlardan sorumlu değiliz.\nBu koşulları veya yasayı ihlal ettiğin için bize karşı bir talepte bulunulursa, bundan doğan masrafları yasanın izin verdiği ölçüde sen karşılarsın.\nBuradaki hiçbir hüküm, kasıttan doğan sorumluluk veya tüketici olarak sahip olduğun haklar gibi, yasanın sınırlandırılmasına izin vermediği şeyleri sınırlamaz."
+    },
+    "licence": {
+      "title": "8. Lisans önceliklidir",
+      "text": "Veyvox yazılımı GNU Affero General Public License sürüm 3 ile lisanslanmıştır. Bu koşullar, o lisansın sana tanıdığı yazılımı çalıştırma, inceleme, değiştirme ve paylaşma haklarının hiçbirini ortadan kaldırmaz veya kısıtlamaz. İkisi birbiriyle çelişirse lisans geçerlidir."
+    },
+    "changes": {
+      "title": "9. Değişiklikler, hukuk ve dil",
+      "text": "Bu koşullarda önemli bir şeyi değiştirirsek uygulama senden yeniden kabul etmeni ister. Brezilya hukuku uygulanır; ancak yaşadığın ülkenin yasasının sana tanıdığı ve hiçbir sözleşmeyle ortadan kaldırılamayan korumadan yararlanmaya devam edersin. Bu koşulların bir bölümü geçersizse geri kalanı yine uygulanır.\nBu koşullar okuyabilmen için çevrilmiştir. Sürümler arasında fark olursa, yasanın izin verdiği ölçüde Portekizce sürüm geçerlidir.\nSorun varsa github.com/bernardokcosta/veyvox adresinde bir issue aç."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. Kısaca",
+      "text": "Biz, Veyvox projesinin bakımını yürütenler, verilerini toplamıyoruz. Bizde hesap, reklam, takip veya kullanım istatistiği yoktur. Yazdıkların ve gönderdiklerin seçtiğin sunucuya gider ve onlara ne olacağına o sunucunun işletmecisi karar verir."
+    },
+    "server": {
+      "title": "2. Sunucunun sakladıkları",
+      "text": "Sunucu; hesabını (kullanıcı adı, profil ve parolanın, içinden parolanın okunamadığı bir özeti), arkadaşlarını, mesajlarını, dosyalarını, tepkilerini, ayarlarını ve oyun sonuçlarını, ayrıca hangi koşulları ne zaman kabul ettiğini saklar. Mesajlar ve dosyalar silinene kadar kalır.\nKötüye kullanımı önlemek için IP adresini bellekte kullanır. Ses ve video sunucudan geçer ve Veyvox bunları kaydetmez.\nVeyvox bizim yayımladığımız haliyle böyle çalışır. Bir işletmeci yazılımı değiştirebilir veya daha fazlasını saklayabilir. Ona sor."
+    },
+    "access": {
+      "title": "3. İşletmeci yazdıklarını okuyabilir",
+      "text": "Sunucunun adresi https ile başlıyorsa bağlantı şifrelidir, ancak mesajlar uçtan uca şifreli değildir. Sunucuyu işleten kişi teknik olarak mesajları ve dosyaları okuyabilir ve aramalara erişebilir. Bir dosyanın adresine sahip olan herkes onu açabilir. Yalnızca güvendiğin kişilerin sunucularını kullan."
+    },
+    "activity": {
+      "title": "4. Oynadıkların ve dinlediklerin",
+      "text": "Bilgisayar uygulaması oyunları ve müziği tanır ve bunları arkadaşlarına ve seninle aynı alanı veya konuşmayı paylaşan kişilere gösterir. Buna tarayıcında oynatılan içeriğin başlığı da dahil olabilir. Bunu ayarlarda, gizlilik bölümünden kapatabilirsin. O zaman bunların hiçbiri gönderilmez."
+    },
+    "others": {
+      "title": "5. Cihazının bağlandığı diğerleri",
+      "text": "Bazı işlevler sunucun dışındaki hizmetlere bağlanır. Bu hizmetler en azından IP adresini öğrenir ve kendi gizlilik politikaları vardır:\n• GitHub: bilgisayar uygulaması güncellemeleri, oyun listesini ve ihtiyaç duyduğu bileşenleri buradan alır;\n• mesajlarda bağlantısı verilen resim, GIF, ses ve videoların siteleri ve orada GIF aradığında GIPHY;\n• YouTube, Vimeo ve Spotify: oynatıcılarından birini başlattığında;\n• Android'de, bildirimleri iletmesi için seçtiğin uygulama. Bu uygulama yalnızca şifreli içeriği görür.\nSunucu da başkalarına bağlanabilir, örneğin mesajlardaki bağlantıların gösterdiği sayfalara."
+    },
+    "device": {
+      "title": "6. Cihazında kalanlar",
+      "text": "Uygulama ve sayfa; oturumunu, ayarlarını ve taslaklarını cihazında tutar. Çıkış yapmak o cihazdaki oturumu sonlandırır. Uygulamayı kaldırmak veya sayfanın verilerini temizlemek geri kalanını siler."
+    },
+    "rights": {
+      "title": "7. Hakların",
+      "text": "Ayarlardan profilini değiştirebilir ve hesabını silebilirsin. Hesabı silmek mesajlarını, dosyalarını ve arkadaşlıklarını siler. Bazı izler kalabilir; örneğin yedeklerde, başkalarının kaydettiklerinde veya kullanılmış davetler listesinde.\nLGPD veya GDPR gibi veri koruma yasaları kapsamında erişim, kopya, düzeltme veya silme için bu verilerden sorumlu olan sunucu işletmecisine başvur. Elimizde sana verebileceğimiz veya silebileceğimiz, seninle ilgili hiçbir veri yok."
+    },
+    "contact": {
+      "title": "8. Değişiklikler ve iletişim",
+      "text": "Bu politikada önemli bir şey değişirse uygulama sana yeniden sorar. Veyvox hakkında sorun varsa github.com/bernardokcosta/veyvox adresinde bir issue aç ve oraya kişisel veri yazma, çünkü herkese açıktır. Bir sunucuyla ilgili sorular için onun işletmecisine sor."
+    }
+  }
+}

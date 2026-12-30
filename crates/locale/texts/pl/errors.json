@@ -284,5 +284,8 @@
   "juno_invalid_move": "Ten ruch jest niedozwolony.",
   "juno_not_your_turn": "Poczekaj na swoją turę.",
   "juno_update_required": "Przeładuj lub zaktualizuj klienta, aby grać w tę rozszerzoną rundę Juno.",
-  "game_channel_unavailable": "Połączenie dla gier jest teraz niedostępne. Spróbuj ponownie za chwilę."
+  "game_channel_unavailable": "Połączenie dla gier jest teraz niedostępne. Spróbuj ponownie za chwilę.",
+  "terms_not_accepted": "Najpierw musisz zaakceptować warunki. Jeśli ich nie widzisz, zaktualizuj aplikację.",
+  "terms_changed": "Warunki tego serwera właśnie się zmieniły. Przeczytaj je i zaakceptuj ponownie.",
+  "terms_too_long": "Warunki mogą mieć najwyżej {{max}} znaków."
 }

@@ -1,0 +1,89 @@
+{
+  "title": "Vilkår og personvern",
+  "version": "Versjon {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Bruksvilkår",
+    "privacyPolicy": "Personvernerklæring"
+  },
+  "gate": {
+    "title": "Før du går videre",
+    "subtitle": "Les og godta disse vilkårene for å bruke Veyvox på {{server}}.",
+    "adult": "Jeg er minst 18 år og myndig der jeg bor.",
+    "acceptVeyvox": "Jeg har lest og godtar bruksvilkårene og personvernerklæringen til Veyvox.",
+    "acceptServer": "Jeg har lest og godtar vilkårene til serveren {{server}}.",
+    "saving": "Lagrer…",
+    "loading": "Laster inn vilkårene til denne serveren…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. Hva disse vilkårene handler om",
+      "text": "Veyvox er fri programvare med åpen kildekode. Hvem som helst kan kjøre det på sin egen server. Disse vilkårene er en avtale mellom deg og dem som vedlikeholder Veyvox-prosjektet (github.com/bernardokcosta/veyvox), her kalt «vi». De gjelder bruken av Veyvox-appene og Veyvox-siden som vi publiserer.\nServeren du kobler deg til, drives av noen andre, nemlig operatøren av den. Operatører kan ha egne vilkår og en egen personvernerklæring, som gjelder i tillegg til disse."
+    },
+    "adults": {
+      "title": "2. Kun for voksne",
+      "text": "Du kan bare bruke Veyvox hvis du er minst 18 år og myndig der du bor. Ved å godta erklærer du at du er det. Ikke la mindreårige bruke kontoen din. Operatører må stenge kontoene til mindreårige når de får vite om dem."
+    },
+    "rules": {
+      "title": "3. Hva Veyvox ikke kan brukes til",
+      "text": "Veyvox er laget for å prate, spille og ha det hyggelig sammen med andre. Du godtar å ikke bruke det til noe som er i strid med loven eller skader andre. Særlig må du ikke bruke det til å:\n• utnytte eller misbruke barn seksuelt, eller dele, be om eller lagre materiale som viser dette;\n• true, trakassere, utpresse eller forfølge noen;\n• fremme eller organisere vold, terrorisme, selvskading eller hat mot personer eller grupper;\n• begå bedrageri, stjele identiteter eller handle med ulovlige rusmidler, våpen, mennesker eller annet som er forbudt;\n• dele intime bilder eller private opplysninger om andre uten deres samtykke;\n• spre skadevare, angripe systemer eller ta deg inn i dem uten tillatelse;\n• krenke opphavsrett eller andre rettigheter som tilhører andre."
+    },
+    "stance": {
+      "title": "4. Vi støtter ikke noe av dette",
+      "text": "Vi støtter, godkjenner eller oppmuntrer ikke til ulovlig eller skadelig bruk. Det strider mot det Veyvox ble laget for, og den som gjør det, er alene ansvarlig for det.\nVeyvox har ingen sentral tjeneste. Vi driver ikke andres servere, vi kan ikke se hva som sies eller deles der, og vi kan ikke slette meldinger eller stenge kontoer der. Meld fra om ulovlig innhold til operatøren av serveren og til myndighetene. Vi samarbeider med myndighetene så langt loven krever det."
+    },
+    "responsibility": {
+      "title": "5. Hvem som har ansvaret for hva",
+      "text": "Du har ansvaret for kontoen din og for alt du skriver, sender, strømmer eller gjør med den.\nOperatøren har ansvaret for sin server: hvem som får bli med, hva som lagres der, moderering, sikkerhet, sikkerhetskopier, personopplysningene til brukerne og at gjeldende lover følges. Operatøren kan fjerne innhold, blokkere deg eller stenge kontoen din.\nVi er verken operatør av den serveren eller part i det som skjer på den."
+    },
+    "warranty": {
+      "title": "6. Ingen garanti",
+      "text": "Veyvox er gratis og leveres «som det er», uten noen form for garanti, slik lisensen sier. Vi lover ikke at det virker uten feil eller avbrudd, at data aldri går tapt, eller at det egner seg til et bestemt formål. Ikke stol på det for nødanrop."
+    },
+    "liability": {
+      "title": "7. Ansvarsbegrensning",
+      "text": "Så langt loven tillater det, er vi ikke ansvarlige for skade som skyldes bruk av Veyvox eller at det ikke kan brukes, det brukere eller operatører gjør, innhold, tapte data eller andres tjenester.\nHvis det fremmes et krav mot oss fordi du har brutt disse vilkårene eller loven, dekker du kostnadene det medfører, så langt loven tillater det.\nIngenting her begrenser det loven ikke tillater å begrense, for eksempel ansvar for forsett, eller rettighetene du har som forbruker."
+    },
+    "licence": {
+      "title": "8. Lisensen går foran",
+      "text": "Veyvox-programvaren er lisensiert under GNU Affero General Public License, versjon 3. Disse vilkårene fratar eller begrenser ingen rett som lisensen gir deg til å kjøre, studere, endre og dele programvaren. Hvis de motsier hverandre, gjelder lisensen."
+    },
+    "changes": {
+      "title": "9. Endringer, lovvalg og språk",
+      "text": "Hvis vi endrer noe viktig i disse vilkårene, ber appen om at du godtar dem på nytt. Brasiliansk lov gjelder, men du beholder vernet som loven i landet du bor i gir deg, og som ingen avtale kan ta fra deg. Hvis en del av vilkårene ikke er gyldig, gjelder resten fortsatt.\nVilkårene er oversatt slik at du kan lese dem. Hvis versjonene avviker fra hverandre, gjelder den portugisiske, så langt loven tillater det.\nHar du spørsmål, kan du opprette en issue på github.com/bernardokcosta/veyvox."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. Kort fortalt",
+      "text": "Vi som vedlikeholder Veyvox-prosjektet, samler ikke inn dataene dine. Det finnes ingen konto hos oss, ingen reklame, ingen sporing og ingen bruksstatistikk. Det du skriver og sender, går til serveren du har valgt, og operatøren av den bestemmer hva som skjer med det."
+    },
+    "server": {
+      "title": "2. Hva serveren lagrer",
+      "text": "Serveren lagrer kontoen din (brukernavn, profil og en hash av passordet ditt, som passordet ikke kan leses ut av), vennene dine, meldinger, filer, reaksjoner, innstillinger og spillresultater, og hvilke vilkår du har godtatt og når. Meldinger og filer blir liggende til de slettes.\nDen bruker IP-adressen din i minnet for å bremse misbruk. Tale og video går gjennom serveren, og Veyvox tar ikke opptak av dem.\nSlik fungerer Veyvox slik vi publiserer det. En operatør kan endre programvaren eller lagre mer. Spør operatøren."
+    },
+    "access": {
+      "title": "3. Operatøren kan lese det du skriver",
+      "text": "Tilkoblingen er kryptert hvis adressen til serveren begynner med https, men meldinger er ikke ende-til-ende-kryptert. Den som driver serveren, kan teknisk sett lese meldinger og filer og kan få tilgang til anrop. Den som har adressen til en fil, kan åpne den. Bruk bare servere som tilhører folk du stoler på."
+    },
+    "activity": {
+      "title": "4. Hva du spiller og hører på",
+      "text": "Appen for datamaskiner gjenkjenner spill og musikk og viser dem til vennene dine og til folk du deler et rom eller en samtale med. Dette kan omfatte tittelen på det som spilles av i nettleseren din. Du kan slå det av i innstillingene, under personvern. Da sendes ingenting av det."
+    },
+    "others": {
+      "title": "5. Andre som enheten din kontakter",
+      "text": "Noen funksjoner kontakter andre tjenester enn serveren din. De får i det minste vite IP-adressen din og har egne personvernerklæringer:\n• GitHub, der appen for datamaskiner henter oppdateringer, listen over spill og komponentene den trenger;\n• nettstedene til bilder, GIF-filer, lyd og videoer som det lenkes til i meldinger, og GIPHY når du søker etter GIF-filer der;\n• YouTube, Vimeo og Spotify, når du starter en av avspillerne deres;\n• på Android, appen du har valgt for å levere varsler. Den ser bare kryptert innhold.\nServeren kan også kontakte andre, for eksempel sidene som meldinger lenker til."
+    },
+    "device": {
+      "title": "6. Hva som blir værende på enheten din",
+      "text": "Appen og siden lagrer økten, innstillingene og utkastene dine på enheten din. Når du logger ut, avsluttes økten der. Hvis du fjerner appen eller tømmer dataene til siden, slettes resten."
+    },
+    "rights": {
+      "title": "7. Dine rettigheter",
+      "text": "I innstillingene kan du endre profilen din og slette kontoen din. Da slettes meldingene, filene og vennskapene dine. Noen spor kan bli igjen, for eksempel i sikkerhetskopier, i det andre har lagret, eller i listen over brukte invitasjoner.\nFor innsyn, en kopi, retting eller sletting etter personvernlovgivningen, for eksempel LGPD eller GDPR, må du kontakte operatøren av serveren, som er ansvarlig for disse opplysningene. Vi har ingen data om deg som vi kunne utlevert eller slettet."
+    },
+    "contact": {
+      "title": "8. Endringer og kontakt",
+      "text": "Hvis noe viktig endres i denne erklæringen, spør appen deg på nytt. Har du spørsmål om Veyvox, kan du opprette en issue på github.com/bernardokcosta/veyvox, og ikke skriv personopplysninger der, for den er offentlig. Har du spørsmål om en server, spør operatøren av den."
+    }
+  }
+}

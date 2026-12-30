@@ -12,7 +12,7 @@ IMAGE="$1"
 ORIGIN="http://127.0.0.1:18080"
 OLD_VERSION="v1.18.7"
 OLD_IMAGE="veyvox-1.x"
-ACCOUNT='{"username":"alice","password":"only-for-this-check"}'
+ACCOUNT='{"username":"alice","password":"only-for-this-check","acceptedTerms":{"veyvox":1}}'
 
 repository="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"

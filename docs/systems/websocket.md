@@ -88,6 +88,7 @@ somebody from leaving a call. Messages, reactions and pokes also have the limits
 | `activeCalls` | calls in one's conversations |
 | `userActivities` | what people are doing |
 | `supportsPoke`, `supportsGames`, `supportsSendKeys` | always `true`; older clients look for them |
+| `terms` | `accepted` with `veyvox` and `server`, and `serverRevision`: what the account accepted and what the server has ([auth.md](auth.md#terms)) |
 
 Notification settings are not in it: `GET /users/@me/notification-settings`.
 

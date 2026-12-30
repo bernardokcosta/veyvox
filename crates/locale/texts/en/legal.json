@@ -1,0 +1,89 @@
+{
+  "title": "Terms and privacy",
+  "version": "Version {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Terms of Use",
+    "privacyPolicy": "Privacy Policy"
+  },
+  "gate": {
+    "title": "Before you go on",
+    "subtitle": "Read and accept these terms to use Veyvox on {{server}}.",
+    "adult": "I am at least 18 years old and of full legal age where I live.",
+    "acceptVeyvox": "I have read and accept the Terms of Use and the Privacy Policy of Veyvox.",
+    "acceptServer": "I have read and accept the terms of the server {{server}}.",
+    "saving": "Saving…",
+    "loading": "Loading the terms of this server…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. What these terms are about",
+      "text": "Veyvox is free and open source software. Anybody can run it on a server of their own. These terms are an agreement between you and the maintainers of the Veyvox project (github.com/bernardokcosta/veyvox), called “we” here. They cover the use of the Veyvox apps and page that we publish.\nThe server you connect to is run by somebody else, its operator. Operators can have terms and a privacy policy of their own, which apply in addition to these."
+    },
+    "adults": {
+      "title": "2. Adults only",
+      "text": "You may use Veyvox only if you are at least 18 years old and of full legal age where you live. By accepting, you declare that you are. Do not let minors use your account. Operators must close the accounts of minors when they learn of them."
+    },
+    "rules": {
+      "title": "3. What Veyvox must not be used for",
+      "text": "Veyvox is made for talking, playing and having a good time with others. You agree not to use it for anything that is against the law or harms others. In particular, you must not use it to:\n• sexually exploit or abuse children, or to share, request or store material that shows it;\n• threaten, harass, blackmail or stalk anybody;\n• promote or organise violence, terrorism, self-harm, or hatred against people or groups;\n• commit fraud, steal identities, or trade in illegal drugs, weapons, people or anything else that is forbidden;\n• share intimate pictures or private data of others without their consent;\n• spread malware, attack systems, or get into them without permission;\n• violate copyright or other rights of others."
+    },
+    "stance": {
+      "title": "4. We do not support any of this",
+      "text": "We do not support, approve or encourage illegal or harmful use. It goes against what Veyvox was made for, and whoever does it answers for it alone.\nVeyvox has no central service. We do not run the servers of others, we cannot see what is said or shared there, and we cannot delete messages or close accounts there. Report illegal content to the operator of the server and to the authorities. We cooperate with authorities as far as the law requires it."
+    },
+    "responsibility": {
+      "title": "5. Who is responsible for what",
+      "text": "You are responsible for your account and for everything you write, send, stream or do with it.\nThe operator is responsible for their server: who may join, what is kept there, moderation, security, backups, the personal data of its people, and obeying the laws that apply. The operator can remove content, block you or close your account.\nWe are neither the operator of that server nor a party to what happens on it."
+    },
+    "warranty": {
+      "title": "6. No warranty",
+      "text": "Veyvox is free of charge and is provided “as is”, without warranty of any kind, as its licence says. We do not promise that it works without errors or interruptions, that data is never lost, or that it suits a particular purpose. Do not rely on it for emergency calls."
+    },
+    "liability": {
+      "title": "7. Limitation of liability",
+      "text": "As far as the law allows, we are not liable for damage that comes from using Veyvox or from not being able to use it, from what users or operators do, from content, from lost data, or from the services of others.\nIf a claim is made against us because you broke these terms or the law, you bear the costs that result from it, as far as the law allows.\nNothing here limits what the law does not allow to be limited, such as liability for intent, or the rights you have as a consumer."
+    },
+    "licence": {
+      "title": "8. The licence comes first",
+      "text": "The Veyvox software is licensed under the GNU Affero General Public License, version 3. These terms do not take away or restrict any right that this licence gives you to run, study, change and share the software. If they contradict each other, the licence applies."
+    },
+    "changes": {
+      "title": "9. Changes, law and language",
+      "text": "If we change something important in these terms, the app asks for your acceptance again. The law of Brazil applies, but you keep the protection that the law of the country you live in gives you and that no agreement can take away. If a part of these terms is not valid, the rest still applies.\nThese terms are translated so that you can read them. If the versions differ, the Portuguese one applies, as far as the law allows.\nIf you have questions, open an issue at github.com/bernardokcosta/veyvox."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. In short",
+      "text": "We, the maintainers of the Veyvox project, do not collect your data. There is no account with us, no advertising, no tracking and no usage statistics. What you write and send goes to the server you chose, and its operator decides what happens to it."
+    },
+    "server": {
+      "title": "2. What the server keeps",
+      "text": "The server stores your account (username, profile and a hash of your password, from which the password cannot be read), your friends, messages, files, reactions, settings and game results, and which terms you accepted and when. Messages and files stay until they are deleted.\nIt uses your IP address in memory to hold back abuse. Voice and video pass through the server, and Veyvox does not record them.\nThis is how Veyvox works as we publish it. An operator can change the software or keep more. Ask them."
+    },
+    "access": {
+      "title": "3. The operator can read what you write",
+      "text": "The connection is encrypted if the address of the server begins with https, but messages are not end-to-end encrypted. Whoever runs the server can technically read messages and files, and could get access to calls. Whoever has the address of a file can open it. Only use servers of people you trust."
+    },
+    "activity": {
+      "title": "4. What you play and listen to",
+      "text": "The app for computers recognises games and music and shows them to your friends and to people you share a space or conversation with. This can include the title of what plays in your browser. You can turn it off in the settings, under privacy. Then none of it is sent."
+    },
+    "others": {
+      "title": "5. Others that your device contacts",
+      "text": "Some functions contact services other than your server. They learn at least your IP address and have privacy policies of their own:\n• GitHub, where the app for computers gets updates, its list of games and components it needs;\n• the sites of pictures, GIFs, sound and videos that are linked in messages, and GIPHY when you search for GIFs there;\n• YouTube, Vimeo and Spotify, once you start one of their players;\n• on Android, the app you chose to deliver notifications. It only sees encrypted content.\nThe server can contact others too, for example the pages that messages link to."
+    },
+    "device": {
+      "title": "6. What stays on your device",
+      "text": "The app and the page keep your session, settings and drafts on your device. Signing out ends the session there. Removing the app or clearing the data of the page deletes the rest."
+    },
+    "rights": {
+      "title": "7. Your rights",
+      "text": "In the settings you can change your profile and delete your account. That deletes your messages, files and friendships. Some traces can remain, for example in backups, in what others saved, or in the list of used invites.\nFor access, a copy, a correction or deletion under data protection law, such as the LGPD or the GDPR, contact the operator of the server, who is responsible for this data. We do not have any data about you that we could give or delete."
+    },
+    "contact": {
+      "title": "8. Changes and contact",
+      "text": "If something important changes in this policy, the app asks you again. If you have questions about Veyvox, open an issue at github.com/bernardokcosta/veyvox, and do not write personal data there, because it is public. For questions about a server, ask its operator."
+    }
+  }
+}

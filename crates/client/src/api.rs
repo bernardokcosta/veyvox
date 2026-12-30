@@ -24,7 +24,7 @@ use veyvox_domain::ids::{ConversationId, MessageId, SpaceId, UserId};
 use veyvox_protocol::{
     AuthResponse, BookmarkKind, BookmarkPage, CreateMessage, DmChannel, ErrorCode, Friend,
     FriendRequest, FullSpace, GifAvailability, GifPage, InstanceInfo, InviteAnswer, LoginRequest,
-    Message, NameAnswer, NotificationSetting, Pins, RegisterRequest, User,
+    Message, NameAnswer, NotificationSetting, Pins, RegisterRequest, ServerTerms, Terms, User,
 };
 
 use crate::{
@@ -211,6 +211,25 @@ impl Api {
     /// [`Failure::Unreadable`] if something else than a Veyvox server answers.
     pub async fn instance_info(&self) -> Answer<InstanceInfo> {
         self.get("/instance/info").await
+    }
+
+    /// The terms that the server has besides those of Veyvox.
+    ///
+    /// # Errors
+    ///
+    /// Servers from before there were any do not know the way.
+    pub async fn server_terms(&self) -> Answer<ServerTerms> {
+        self.get("/instance/terms").await
+    }
+
+    /// Lets the server know that this account agreed to the terms.
+    ///
+    /// # Errors
+    ///
+    /// `terms_changed` if it has others by now.
+    pub async fn accept_terms(&self, terms: Terms) -> Answer<()> {
+        self.tell(Method::PUT, "/users/@me/terms", Some(&terms))
+            .await
     }
 
     /// Signs in.

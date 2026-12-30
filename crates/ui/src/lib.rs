@@ -38,6 +38,7 @@ mod stickers;
 mod system;
 mod talk;
 mod tasks;
+mod terms;
 mod text;
 mod texts;
 mod transfers;

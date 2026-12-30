@@ -106,8 +106,16 @@ export async function openPerson(name, directory, url, { before, userAgent } = {
   };
   const type = (words) => page.send('Input.insertText', { text: words });
 
+  /** Agrees to the terms of Veyvox, which nobody gets past. */
+  const agree = async () => {
+    await click('I am at least 18 years old and of full legal age where I live.');
+    await click('I have read and accept the Terms of Use and the Privacy Policy of Veyvox.');
+    await click('Continue');
+  };
+
   return {
     page,
+    agree,
     /** What was asked of the server, and what it refused. */
     requests,
     refused,

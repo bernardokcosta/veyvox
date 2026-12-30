@@ -181,7 +181,8 @@
       "developer": "開発者",
       "stickers": "スタンプ",
       "android": "Android",
-      "notifications": "通知"
+      "notifications": "通知",
+      "terms": "利用規約とプライバシー"
     },
     "logOut": "ログアウト",
     "backToMenu": "設定メニューに戻る"
@@ -350,7 +351,8 @@
       "streaming": "配信",
       "storage": "ストレージ",
       "users": "ユーザー",
-      "updates": "更新"
+      "updates": "更新",
+      "terms": "規約"
     }
   },
   "keybinds": {

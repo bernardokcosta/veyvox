@@ -498,5 +498,13 @@
       "undecided": "Game ini memintanya. Tetap nonaktif sampai Anda mengaktifkannya.",
       "aria": "Hubungkan pemain {{name}} secara langsung"
     }
+  },
+  "terms": {
+    "title": "Ketentuan server ini",
+    "description": "Ketentuan penggunaan dan kebijakan privasi Anda sendiri, sebagai tambahan atas milik Veyvox. Semua orang harus menyetujuinya untuk memakai server ini. Biarkan kolom kosong jika tidak ada.",
+    "termsOfUse": "Ketentuan penggunaan",
+    "privacyPolicy": "Kebijakan privasi",
+    "placeholder": "Tulis atau tempel teks di sini",
+    "askedAgain": "Setelah ada perubahan, semua orang diminta menyetujuinya lagi saat berikutnya membuka app."
   }
 }

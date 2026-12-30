@@ -284,5 +284,8 @@
   "juno_invalid_move": "Această mutare nu este permisă.",
   "juno_not_your_turn": "Așteaptă-ți rândul.",
   "juno_update_required": "Reîncarcă sau actualizează clientul pentru a juca această rundă Juno îmbunătățită.",
-  "game_channel_unavailable": "Conexiunea pentru jocuri nu este disponibilă acum. Încearcă din nou peste puțin timp."
+  "game_channel_unavailable": "Conexiunea pentru jocuri nu este disponibilă acum. Încearcă din nou peste puțin timp.",
+  "terms_not_accepted": "Trebuie să accepți mai întâi termenii. Dacă nu îi vezi, actualizează aplicația.",
+  "terms_changed": "Termenii acestui server tocmai s-au schimbat. Citește-i și acceptă-i din nou.",
+  "terms_too_long": "Termenii pot avea cel mult {{max}} de caractere."
 }

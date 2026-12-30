@@ -513,5 +513,13 @@
       "undecided": "Questo gioco lo chiede. Resta disattivato finché non lo attivi.",
       "aria": "Collega direttamente i giocatori di {{name}}"
     }
+  },
+  "terms": {
+    "title": "Termini di questo server",
+    "description": "I tuoi termini di utilizzo e la tua informativa sulla privacy, in aggiunta a quelli di Veyvox. Tutti devono accettarli per usare questo server. Lascia vuoto un campo se non ne hai.",
+    "termsOfUse": "Termini di utilizzo",
+    "privacyPolicy": "Informativa sulla privacy",
+    "placeholder": "Scrivi o incolla qui il testo",
+    "askedAgain": "Dopo una modifica, a tutti viene chiesto di accettarli di nuovo alla successiva apertura dell’app."
   }
 }

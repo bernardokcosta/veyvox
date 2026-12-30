@@ -24,7 +24,7 @@ async function api(path, { token, body } = {}) {
 }
 
 const register = (username, displayName) =>
-  api('/auth/register', { body: { username, password, displayName } });
+  api('/auth/register', { body: { username, password, displayName, acceptedTerms: { veyvox: 1 } } });
 
 if (mode === 'seed') {
   const alice = await register('alice', 'Alice');

@@ -16,6 +16,7 @@
     "dev:web": "node scripts/dev.mjs web",
     "build": "cargo run --locked -p veyvox-page -- target/page",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "terms": "node scripts/write-terms.mjs",
     "style": "node scripts/ui-style.mjs",
     "emoji": "node scripts/ui-emoji.mjs",
     "gen-icons": "node scripts/gen-icons.mjs",

@@ -284,5 +284,8 @@
   "juno_invalid_move": "Esa jugada no está permitida.",
   "juno_not_your_turn": "Espera tu turno.",
   "juno_update_required": "Recarga o actualiza tu cliente para jugar esta ronda ampliada de Juno.",
-  "game_channel_unavailable": "La conexión de los juegos no está disponible ahora. Inténtalo de nuevo en un momento."
+  "game_channel_unavailable": "La conexión de los juegos no está disponible ahora. Inténtalo de nuevo en un momento.",
+  "terms_not_accepted": "Primero tienes que aceptar los términos. Si no los ves, actualiza la aplicación.",
+  "terms_changed": "Los términos de este servidor acaban de cambiar. Léelos y acéptalos de nuevo.",
+  "terms_too_long": "Los términos pueden tener como máximo {{max}} caracteres."
 }

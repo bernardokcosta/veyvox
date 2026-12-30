@@ -4,7 +4,7 @@ use veyvox_protocol::{InstanceInfo, PROTOCOL};
 use veyvox_store::{StoreError, rusqlite::Connection};
 
 use super::general::megabytes;
-use crate::{App, Result};
+use crate::{App, Result, accounts::terms::server_revision};
 
 impl App {
     /// What anybody may know about the instance.
@@ -24,6 +24,7 @@ impl App {
 
 fn read(connection: &Connection, app: &App) -> Result<InstanceInfo, StoreError> {
     let release = &app.settings.release;
+    let terms_revision = server_revision(connection)?;
     let info = connection.query_row(
         "SELECT instance_name, registration_open, space_creation_open, max_sticker_size_bytes \
          FROM instance_settings",
@@ -40,6 +41,7 @@ fn read(connection: &Connection, app: &App) -> Result<InstanceInfo, StoreError> 
                     .unwrap_or(app.settings.registration_open),
                 space_creation_open: row.get(2)?,
                 max_sticker_size_mb: megabytes(row.get(3)?, app.settings.max_sticker_size),
+                terms_revision,
             })
         },
     )?;

@@ -8,12 +8,14 @@ use veyvox_protocol::{
 use veyvox_store::rusqlite::{Connection, params};
 
 use super::{cleanup, numbers::whole};
-use crate::{App, Failure, Refusal, Result, clock, hub::Audience};
+use crate::{App, Failure, Refusal, Result, accounts::settings::trim, clock, hub::Audience};
 
 const NAME_MAX: usize = 32;
 const MEGABYTE: i64 = 1024 * 1024;
 /// More than any disk has, and still a number JavaScript can count bytes with.
 const MAX_MEGABYTES: i64 = 8_589_934_591;
+/// Longer than any there are, and short enough for every device to show.
+const TERMS_MAX: usize = 100_000;
 /// What a key begins with when it is shown. The rest is its end.
 const MASK: &str = "****";
 const SHOWN_OF_KEY: usize = 4;
@@ -29,6 +31,9 @@ struct Stored {
     giphy_key: Option<String>,
     max_upload_bytes: Option<i64>,
     max_sticker_bytes: Option<i64>,
+    terms_of_use: Option<String>,
+    privacy_policy: Option<String>,
+    terms_revision: u32,
     cleanup: CleanupSettings,
 }
 
@@ -92,6 +97,8 @@ impl App {
                 self.settings.max_sticker_size,
             ),
             disk_cleanup: stored.cleanup,
+            terms_of_use: stored.terms_of_use,
+            privacy_policy: stored.privacy_policy,
             instance_name: stored.name,
         }
     }
@@ -102,7 +109,8 @@ impl Stored {
         let cleanup = cleanup::load(connection)?;
         let stored = connection.query_row(
             "SELECT instance_name, registration_open, space_creation_open, gif_api_key, giphy_api_key, \
-                    max_upload_size_bytes, max_sticker_size_bytes FROM instance_settings",
+                    max_upload_size_bytes, max_sticker_size_bytes, terms_of_use, privacy_policy, \
+                    terms_revision FROM instance_settings",
             [],
             |row| {
                 Ok(Self {
@@ -113,6 +121,9 @@ impl Stored {
                     giphy_key: row.get(4)?,
                     max_upload_bytes: row.get(5)?,
                     max_sticker_bytes: row.get(6)?,
+                    terms_of_use: row.get(7)?,
+                    privacy_policy: row.get(8)?,
+                    terms_revision: row.get(9)?,
                     cleanup,
                 })
             },
@@ -124,7 +135,7 @@ impl Stored {
         connection.execute(
             "UPDATE instance_settings SET instance_name = ?1, registration_open = ?2, space_creation_open = ?3, \
              gif_api_key = ?4, giphy_api_key = ?5, max_upload_size_bytes = ?6, max_sticker_size_bytes = ?7, \
-             updated_at = ?8",
+             terms_of_use = ?8, privacy_policy = ?9, terms_revision = ?10, updated_at = ?11",
             params![
                 self.name,
                 self.registration_open,
@@ -133,6 +144,9 @@ impl Stored {
                 self.giphy_key,
                 self.max_upload_bytes,
                 self.max_sticker_bytes,
+                self.terms_of_use,
+                self.privacy_policy,
+                self.terms_revision,
                 clock::now(),
             ],
         )?;
@@ -141,6 +155,9 @@ impl Stored {
 
     fn changed(self, change: ChangeInstance) -> Result<Self, Refusal> {
         let cleanup = cleanup::changed(self.cleanup, &change)?;
+        let terms_of_use = changed_terms(change.terms_of_use, self.terms_of_use.clone())?;
+        let privacy_policy = changed_terms(change.privacy_policy, self.privacy_policy.clone())?;
+        let are_others = terms_of_use != self.terms_of_use || privacy_policy != self.privacy_policy;
 
         Ok(Self {
             name: match change.instance_name {
@@ -163,6 +180,9 @@ impl Stored {
                 self.max_sticker_bytes,
                 ErrorCode::StickerLimitOutOfRange,
             )?,
+            terms_revision: self.terms_revision + u32::from(are_others),
+            terms_of_use,
+            privacy_policy,
             cleanup,
         })
     }
@@ -185,6 +205,17 @@ fn changed_key(change: Patch<String>, old: Option<String>) -> Option<String> {
         Patch::Set(shown) if shown.starts_with(MASK) => old,
         Patch::Set(key) => Some(key.trim().to_owned()).filter(|key| !key.is_empty()),
         Patch::Clear => None,
+    }
+}
+
+fn changed_terms(change: Patch<String>, old: Option<String>) -> Result<Option<String>, Refusal> {
+    match trim(change) {
+        Patch::Keep => Ok(old),
+        Patch::Set(text) if text.encode_utf16().count() > TERMS_MAX => {
+            Err(Refusal::new(ErrorCode::TermsTooLong).with("max", TERMS_MAX))
+        }
+        Patch::Set(text) => Ok(Some(text)),
+        Patch::Clear => Ok(None),
     }
 }
 

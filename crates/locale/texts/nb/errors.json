@@ -284,5 +284,8 @@
   "juno_invalid_move": "Det trekket er ikke tillatt.",
   "juno_not_your_turn": "Vent på turen din.",
   "juno_update_required": "Last inn på nytt eller oppdater klienten din for å spille denne utvidede Juno-runden.",
-  "game_channel_unavailable": "Forbindelsen for spill er ikke tilgjengelig akkurat nå. Prøv igjen om litt."
+  "game_channel_unavailable": "Forbindelsen for spill er ikke tilgjengelig akkurat nå. Prøv igjen om litt.",
+  "terms_not_accepted": "Du må godta vilkårene først. Hvis du ikke ser dem, oppdater appen.",
+  "terms_changed": "Vilkårene til denne serveren er nettopp endret. Les og godta dem på nytt.",
+  "terms_too_long": "Vilkår kan være høyst {{max}} tegn lange."
 }

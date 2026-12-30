@@ -284,5 +284,8 @@
   "juno_invalid_move": "Dieser Zug ist nicht erlaubt.",
   "juno_not_your_turn": "Warte, bis du dran bist.",
   "juno_update_required": "Lade die Seite neu oder aktualisiere die App für diese erweiterte Juno-Runde.",
-  "game_channel_unavailable": "Die Verbindung für Spiele ist gerade nicht verfügbar. Versuche es gleich noch einmal."
+  "game_channel_unavailable": "Die Verbindung für Spiele ist gerade nicht verfügbar. Versuche es gleich noch einmal.",
+  "terms_not_accepted": "Du musst zuerst die Bedingungen akzeptieren. Wenn du sie nicht siehst, aktualisiere die App.",
+  "terms_changed": "Die Bedingungen dieses Servers haben sich gerade geändert. Lies und akzeptiere sie erneut.",
+  "terms_too_long": "Die Bedingungen dürfen höchstens {{max}} Zeichen lang sein."
 }

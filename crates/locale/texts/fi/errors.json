@@ -284,5 +284,8 @@
   "juno_invalid_move": "Tämä siirto ei ole sallittu.",
   "juno_not_your_turn": "Odota vuoroasi.",
   "juno_update_required": "Lataa uudelleen tai päivitä asiakasohjelmasi pelataksesi tätä laajennettua Juno-kierrosta.",
-  "game_channel_unavailable": "Pelien yhteys ei ole juuri nyt käytettävissä. Yritä hetken kuluttua uudelleen."
+  "game_channel_unavailable": "Pelien yhteys ei ole juuri nyt käytettävissä. Yritä hetken kuluttua uudelleen.",
+  "terms_not_accepted": "Sinun on ensin hyväksyttävä ehdot. Jos et näe niitä, päivitä sovellus.",
+  "terms_changed": "Tämän palvelimen ehdot ovat juuri muuttuneet. Lue ja hyväksy ne uudelleen.",
+  "terms_too_long": "Ehdot voivat olla enintään {{max}} merkkiä pitkät."
 }

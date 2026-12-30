@@ -498,5 +498,13 @@
       "undecided": "Trò chơi này yêu cầu điều đó. Tùy chọn vẫn tắt cho đến khi bạn bật.",
       "aria": "Kết nối trực tiếp người chơi của {{name}}"
     }
+  },
+  "terms": {
+    "title": "Điều khoản của máy chủ này",
+    "description": "Điều khoản sử dụng và chính sách quyền riêng tư của riêng bạn, bổ sung cho của Veyvox. Mọi người đều phải chấp nhận để dùng máy chủ này. Để trống ô nếu bạn không có.",
+    "termsOfUse": "Điều khoản sử dụng",
+    "privacyPolicy": "Chính sách quyền riêng tư",
+    "placeholder": "Viết hoặc dán nội dung vào đây",
+    "askedAgain": "Sau khi thay đổi, mọi người sẽ được yêu cầu chấp nhận lại vào lần mở app tiếp theo."
   }
 }

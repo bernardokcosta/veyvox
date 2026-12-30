@@ -181,7 +181,8 @@
       "developer": "Vývojář",
       "stickers": "Nálepky",
       "android": "Android",
-      "notifications": "Oznámení"
+      "notifications": "Oznámení",
+      "terms": "Podmínky a soukromí"
     },
     "logOut": "Odhlásit",
     "backToMenu": "Zpět do nabídky nastavení"
@@ -353,7 +354,8 @@
       "streaming": "Streamování",
       "storage": "Úložiště",
       "users": "Uživatelé",
-      "updates": "Aktualizace"
+      "updates": "Aktualizace",
+      "terms": "Podmínky"
     }
   },
   "keybinds": {

@@ -498,5 +498,13 @@
       "undecided": "Dieses Spiel bittet darum. Es bleibt aus, bis du es einschaltest.",
       "aria": "Spieler von {{name}} direkt verbinden"
     }
+  },
+  "terms": {
+    "title": "Bedingungen dieses Servers",
+    "description": "Deine eigenen Nutzungsbedingungen und deine Datenschutzerklärung, zusätzlich zu denen von Veyvox. Alle müssen sie akzeptieren, um diesen Server zu nutzen. Lass ein Feld leer, wenn du nichts dergleichen hast.",
+    "termsOfUse": "Nutzungsbedingungen",
+    "privacyPolicy": "Datenschutzerklärung",
+    "placeholder": "Schreibe den Text hier oder füge ihn ein",
+    "askedAgain": "Nach einer Änderung werden alle beim nächsten Öffnen der App gebeten, sie erneut zu akzeptieren."
   }
 }
