@@ -157,7 +157,7 @@ veyvox-voice = { path = "crates/voice" }
 webbrowser = "1"
 webrtc-sys = "=0.4.2"
 windows = "0.62"
-windows-core = "0.62"
+windows-core = "0.101"
 windows-registry = "0.6"
 winit-core = "=0.31.0-beta.4"
 winresource = "0.1"
