@@ -1,10 +1,7 @@
 use std::{collections::HashMap, time::Duration};
 
 use tokio::time::timeout;
-use zbus::{
-    interface,
-    zvariant::{OwnedValue, Structure},
-};
+use zbus::{OwnedVariant, Structure, interface};
 
 use super::*;
 use crate::tray::{Tray, Used};
@@ -35,7 +32,7 @@ fn items(last: &str) -> Vec<crate::tray::Item<char>> {
     ]
 }
 
-type Layout = (i32, HashMap<String, OwnedValue>, Vec<OwnedValue>);
+type Layout = (i32, HashMap<String, OwnedVariant>, Vec<OwnedVariant>);
 
 /// What a panel reads of each line: its number, and its label or kind.
 async fn lines(panel: &Connection, icon: &str) -> Vec<(i32, String, bool)> {
@@ -53,7 +50,7 @@ async fn lines(panel: &Connection, icon: &str) -> Vec<(i32, String, bool)> {
         .into_iter()
         .map(|line| {
             let line: Structure<'_> = line.try_into().unwrap();
-            let (number, about, _): (i32, HashMap<String, OwnedValue>, Vec<OwnedValue>) =
+            let (number, about, _): (i32, HashMap<String, OwnedVariant>, Vec<OwnedVariant>) =
                 line.try_into().unwrap();
             let label = about.get("label").or(about.get("type")).unwrap();
             let is_enabled = about.get("enabled");
@@ -75,10 +72,8 @@ async fn a_panel_shows_the_icon_and_its_menu() {
     let on_use = move |what| tell_use.send(what).unwrap();
     let mut tray = Tray::new(&Identity::real(), items("Quit"), on_use).unwrap();
     // The panel starts after the app.
-    let panel = Builder::session().unwrap().name(WATCHER).unwrap();
-    let panel = panel
-        .serve_at("/StatusNotifierWatcher", Panel(tell))
-        .unwrap();
+    let panel = Builder::session().name(WATCHER);
+    let panel = panel.serve_at("/StatusNotifierWatcher", Panel(tell));
     let panel = panel.build().await.unwrap();
     let icon = timeout(LONG, icons.recv()).await.unwrap().unwrap();
 
@@ -96,7 +91,7 @@ async fn a_panel_shows_the_icon_and_its_menu() {
     assert_eq!(timeout(LONG, uses.recv()).await.unwrap(), Some(Used::Icon));
 
     let click = |number: i32| {
-        let body = (number, "clicked", zbus::zvariant::Value::from(0), 0_u32);
+        let body = (number, "clicked", zbus::Variant::from(0), 0_u32);
         let (panel, icon) = (panel.clone(), icon.clone());
         async move {
             let menu = Some("com.canonical.dbusmenu");

@@ -6,19 +6,19 @@
 use std::{
     collections::HashMap,
     os::fd::OwnedFd,
-    sync::{
-        Arc,
-        mpsc::{Receiver, Sender, channel},
-    },
+    sync::{Arc, mpsc::channel},
     thread,
 };
 
+use futures_util::StreamExt as _;
+use serde::Serialize;
+use tokio::sync::oneshot;
 use zbus::{
-    MatchRule,
-    blocking::{Connection, MessageIterator, Proxy, fdo::DBusProxy},
+    Connection, DynamicType, MatchRule, Message, MessageStream, OwnedObjectPath, OwnedVariant,
+    Proxy, Variant,
+    fdo::{self, DBusProxy},
     message::Type,
     names::{InterfaceName, MemberName},
-    zvariant::{self, OwnedObjectPath, OwnedValue, Value},
 };
 
 use crate::{Problem, worker::Work};
@@ -35,20 +35,23 @@ const SCREENS_AND_WINDOWS: u32 = SCREENS | 2;
 /// The pointer is part of the pictures.
 const WITH_CURSOR: u32 = 2;
 
-type Options<'a> = HashMap<&'a str, Value<'a>>;
-type Results = HashMap<String, OwnedValue>;
+type Options<'a> = HashMap<&'a str, Variant<'a>>;
+type Results = HashMap<String, OwnedVariant>;
 
-/// An answer of the portal, which comes later than the call returns.
-#[derive(Debug)]
-struct Response {
-    request: OwnedObjectPath,
-    code: u32,
-    results: Results,
+/// What the portal says by itself.
+enum Event {
+    /// An answer, which comes later than the call returns.
+    Response(OwnedObjectPath, u32, Results),
+    /// It was ended in the settings of the system, or the portal itself is gone.
+    Closed,
 }
 
 /// What somebody chose to show. The system ends it when this is dropped.
 #[derive(Debug)]
-pub(super) struct Shown(Option<Connection>);
+pub(super) struct Shown {
+    /// Whoever talks to the portal hears that this is gone.
+    _wanted: oneshot::Sender<()>,
+}
 
 /// Where pictures are: a connection to `PipeWire`, and a number there.
 type Place = (OwnedFd, u32);
@@ -59,117 +62,115 @@ type Place = (OwnedFd, u32);
 ///
 /// `Cancelled` if nobody chose anything, `Missing` if there is no portal.
 pub(super) fn ask(work: &Arc<Work>) -> Result<(Shown, Place), Problem> {
-    let connection = Connection::session().map_err(|error| {
-        tracing::warn!(%error, "there is no session of a desktop");
-        Problem::Missing
-    })?;
-    ask_through(&connection, work)
+    ask_through(Connection::session(), work)
 }
 
-fn ask_through(connection: &Connection, work: &Arc<Work>) -> Result<(Shown, Place), Problem> {
-    let responses = listen(connection, work).map_err(|error| problem(&error))?;
-    let shown = Shown(Some(connection.clone()));
-    let mut talk = Talk {
-        connection,
-        responses,
-        asked: 0,
-    };
-    let place = talk.choose()?;
-    Ok((shown, place))
-}
-
-impl Drop for Shown {
-    fn drop(&mut self) {
-        // The portal ends what belongs to a connection together with it, and so does the
-        // thread that listens to it.
-        if let Some(connection) = self.0.take()
-            && let Err(error) = connection.close()
-        {
+/// Talks on a thread of its own, which ends together with the connection.
+fn ask_through(
+    connection: impl Future<Output = zbus::Result<Connection>> + Send + 'static,
+    work: &Arc<Work>,
+) -> Result<(Shown, Place), Problem> {
+    let (tell, told) = channel();
+    let (wanted, unwanted) = oneshot::channel();
+    let work = Arc::clone(work);
+    let talk = async move {
+        let connection = match connection.await {
+            Ok(connection) => connection,
+            Err(error) => {
+                tracing::warn!(%error, "there is no session of a desktop");
+                let _ = tell.send(Err(Problem::Missing));
+                return;
+            }
+        };
+        let mut talk = match Talk::new(&connection).await {
+            Ok(talk) => talk,
+            Err(error) => {
+                let _ = tell.send(Err(problem(&error)));
+                return;
+            }
+        };
+        let place = talk.choose().await;
+        let is_shown = place.is_ok();
+        let _ = tell.send(place);
+        if is_shown {
+            tokio::select! {
+                () = talk.end() => work.has_closed(),
+                _ = unwanted => {}
+            }
+        }
+        // The portal ends what belongs to a connection together with it.
+        if let Err(error) = connection.close().await {
             tracing::debug!(%error, "the connection to the desktop stays");
         }
-    }
-}
-
-/// Passes on what the portal says by itself, on a thread that ends with the connection.
-fn listen(connection: &Connection, work: &Arc<Work>) -> zbus::Result<Receiver<Response>> {
-    let rule = |interface: &'static str, member: &'static str| {
-        Ok::<_, zbus::Error>(
-            MatchRule::builder()
-                .msg_type(Type::Signal)
-                .interface(interface)?
-                .member(member)?
-                .build(),
-        )
     };
-    let bus = connection
-        .is_bus()
-        .then(|| DBusProxy::new(connection))
-        .transpose()?;
-    if let Some(bus) = &bus {
-        bus.add_match_rule(rule(REQUEST, "Response")?)?;
-        bus.add_match_rule(rule(SESSION, "Closed")?)?;
-        let owner = MatchRule::builder()
-            .msg_type(Type::Signal)
-            .sender("org.freedesktop.DBus")?
-            .member("NameOwnerChanged")?
-            .add_arg(PORTAL)?
-            .build();
-        bus.add_match_rule(owner)?;
-    }
-
-    let (tell, told) = channel();
-    let messages = MessageIterator::from(connection);
-    let work = Arc::clone(work);
-    let listener = thread::Builder::new().name("portal".into());
-    listener.spawn(move || hear(messages, &tell, &work))?;
-    Ok(told)
+    let thread = thread::Builder::new().name("portal".into());
+    let thread = thread.spawn(move || zbus::block_on(talk));
+    thread.map_err(|error| {
+        tracing::warn!(%error, "nobody can talk to the desktop");
+        Problem::Failed
+    })?;
+    let place = told.recv().unwrap_or(Err(Problem::Failed))?;
+    Ok((Shown { _wanted: wanted }, place))
 }
 
-fn hear(messages: MessageIterator, tell: &Sender<Response>, work: &Work) {
-    for message in messages.map_while(Result::ok) {
-        let header = message.header();
-        if header.message_type() != Type::Signal {
-            continue;
-        }
-        let member = header.member().map(MemberName::as_str);
-        match (header.interface().map(InterfaceName::as_str), member) {
-            (Some(REQUEST), Some("Response")) => {
-                let response = header.path().and_then(|path| {
-                    let (code, results) = message.body().deserialize().ok()?;
-                    Some(Response {
-                        request: path.to_owned().into(),
-                        code,
-                        results,
-                    })
-                });
-                // Nobody waits any more once something was chosen.
-                response.map(|response| tell.send(response));
-            }
-            // It was ended in the settings of the system.
-            (Some(SESSION), Some("Closed")) => break,
-            // The portal itself is gone. It also has no owner before it is first asked.
-            (_, Some("NameOwnerChanged")) => {
-                let owners = message.body().deserialize::<(String, String, String)>();
-                if owners.is_ok_and(|(_, old, _)| !old.is_empty()) {
-                    break;
-                }
-            }
-            _ => {}
-        }
+/// Has the bus pass on what the portal says.
+async fn listen(connection: &Connection) -> zbus::Result<()> {
+    if !connection.is_bus() {
+        return Ok(());
     }
-    work.has_closed();
+    let bus = DBusProxy::new(connection).await?;
+    for (interface, member) in [(REQUEST, "Response"), (SESSION, "Closed")] {
+        let rule = MatchRule::builder()
+            .msg_type(Type::Signal)
+            .interface(interface)
+            .member(member)
+            .build()?;
+        bus.add_match_rule(rule).await?;
+    }
+    let owner = MatchRule::builder()
+        .msg_type(Type::Signal)
+        .sender("org.freedesktop.DBus")
+        .member("NameOwnerChanged")
+        .add_arg(PORTAL)
+        .build()?;
+    Ok(bus.add_match_rule(owner).await?)
+}
+
+fn event(message: &Message) -> Option<Event> {
+    let header = message.header();
+    if header.message_type() != Type::Signal {
+        return None;
+    }
+    let member = header.member().map(MemberName::as_str);
+    match (header.interface().map(InterfaceName::as_str), member) {
+        (Some(REQUEST), Some("Response")) => {
+            let request = header.path()?.to_owned().into();
+            let (code, results) = message.body().deserialize().ok()?;
+            Some(Event::Response(request, code, results))
+        }
+        (Some(SESSION), Some("Closed")) => Some(Event::Closed),
+        // It also has no owner before it is first asked.
+        (_, Some("NameOwnerChanged")) => {
+            let (_, old, _): (String, String, String) = message.body().deserialize().ok()?;
+            (!old.is_empty()).then_some(Event::Closed)
+        }
+        _ => None,
+    }
 }
 
 fn problem(error: &zbus::Error) -> Problem {
     let problem = match error {
+        zbus::Error::FDO(error) => match **error {
+            fdo::Error::ServiceUnknown(_)
+            | fdo::Error::UnknownMethod(_)
+            | fdo::Error::UnknownObject(_)
+            | fdo::Error::UnknownInterface(_) => Problem::Missing,
+            fdo::Error::AccessDenied(_) => Problem::Denied,
+            _ => Problem::Failed,
+        },
         zbus::Error::MethodError(name, ..) => match name.as_str() {
-            "org.freedesktop.DBus.Error.ServiceUnknown"
-            | "org.freedesktop.DBus.Error.UnknownMethod"
-            | "org.freedesktop.DBus.Error.UnknownObject"
-            | "org.freedesktop.DBus.Error.UnknownInterface" => Problem::Missing,
             "org.freedesktop.portal.Error.Cancelled" => Problem::Cancelled,
-            "org.freedesktop.portal.Error.NotAllowed"
-            | "org.freedesktop.DBus.Error.AccessDenied" => Problem::Denied,
+            "org.freedesktop.portal.Error.NotAllowed" => Problem::Denied,
             _ => Problem::Failed,
         },
         _ => Problem::Failed,
@@ -178,73 +179,107 @@ fn problem(error: &zbus::Error) -> Problem {
     problem
 }
 
-/// What is said to the portal until something was chosen.
+/// What is said to the portal, and by it.
 struct Talk<'a> {
-    connection: &'a Connection,
-    responses: Receiver<Response>,
+    portal: Proxy<'a>,
+    messages: MessageStream,
     asked: u32,
 }
 
-impl Talk<'_> {
-    fn choose(&mut self) -> Result<Place, Problem> {
-        let portal = Proxy::new(self.connection, PORTAL, PLACE, SCREEN_CAST);
-        let portal = portal.map_err(|error| problem(&error))?;
-        // A portal refuses to be asked for what it does not know.
-        let known = |name: &str| portal.get_property::<u32>(name).unwrap_or_default();
-        let types = SCREENS_AND_WINDOWS & known("AvailableSourceTypes").max(SCREENS);
-        let cursors = known("AvailableCursorModes");
+impl<'a> Talk<'a> {
+    async fn new(connection: &'a Connection) -> zbus::Result<Self> {
+        // Before anything is asked: an answer can be there at once.
+        let messages = MessageStream::from(connection);
+        listen(connection).await?;
+        Ok(Self {
+            portal: Proxy::new(connection, PORTAL, PLACE, SCREEN_CAST).await?,
+            messages,
+            asked: 0,
+        })
+    }
 
-        let options = HashMap::from([("session_handle_token", Value::from("veyvox"))]);
-        let results = self.ask(options, |options| portal.call("CreateSession", &(options,)))?;
+    async fn choose(&mut self) -> Result<Place, Problem> {
+        // A portal refuses to be asked for what it does not know.
+        let types = self.number("AvailableSourceTypes").await.max(SCREENS);
+        let types = SCREENS_AND_WINDOWS & types;
+        let cursors = self.number("AvailableCursorModes").await;
+
+        let options = HashMap::from([("session_handle_token", Variant::from("veyvox"))]);
+        let results = self
+            .ask("CreateSession", options, |options| (options,))
+            .await?;
         let session: String = result(&results, "session_handle")?;
-        let session = zvariant::ObjectPath::try_from(session).map_err(|error| {
+        let session = OwnedObjectPath::try_from(session).map_err(|error| {
             tracing::warn!(%error, "the portal gives no session");
             Problem::Failed
         })?;
 
         let mut options = HashMap::from([
-            ("types", Value::from(types)),
-            ("multiple", Value::from(false)),
+            ("types", Variant::from(types)),
+            ("multiple", Variant::from(false)),
         ]);
         if cursors & WITH_CURSOR != 0 {
-            options.insert("cursor_mode", Value::from(WITH_CURSOR));
+            options.insert("cursor_mode", Variant::from(WITH_CURSOR));
         }
-        self.ask(options, |options| {
-            portal.call("SelectSources", &(&session, options))
-        })?;
+        self.ask("SelectSources", options, |options| (&session, options))
+            .await?;
         // The window that this one belongs to is only known to who shows it.
-        let results = self.ask(HashMap::new(), |options| {
-            portal.call("Start", &(&session, "", options))
-        })?;
+        let results = self
+            .ask("Start", HashMap::new(), |options| (&session, "", options))
+            .await?;
         let streams: Vec<(u32, Results)> = result(&results, "streams")?;
         let (node, _) = streams.first().ok_or(Problem::Missing)?;
 
-        let remote: zvariant::OwnedFd = portal
-            .call("OpenPipeWireRemote", &(&session, Options::new()))
-            .map_err(|error| problem(&error))?;
+        let body = (&session, Options::new());
+        let remote = self.portal.call("OpenPipeWireRemote", &body);
+        let remote: zbus::OwnedFd = remote.await.map_err(|error| problem(&error))?;
         Ok((remote.into(), *node))
     }
 
+    async fn number(&self, name: &str) -> u32 {
+        self.portal.get_property(name).await.unwrap_or_default()
+    }
+
     /// Asks something and waits for the answer, as long as somebody needs for it.
-    fn ask<'o>(
+    async fn ask<B: Serialize + DynamicType>(
         &mut self,
-        mut options: Options<'o>,
-        call: impl FnOnce(&Options<'o>) -> zbus::Result<OwnedObjectPath>,
+        method: &str,
+        mut options: Options<'static>,
+        body: impl FnOnce(Options<'static>) -> B,
     ) -> Result<Results, Problem> {
         self.asked += 1;
         let token = format!("veyvox{}", self.asked);
-        options.insert("handle_token", Value::from(token));
-        let request = call(&options).map_err(|error| problem(&error))?;
-        let mut responses = self.responses.iter();
-        let answer = responses.find(|response| response.request == request);
-        // It ends without one if the portal does.
-        let answer = answer.ok_or(Problem::Missing)?;
-        match answer.code {
-            0 => Ok(answer.results),
-            1 => Err(Problem::Cancelled),
-            code => {
-                tracing::warn!(code, "the desktop does not show a screen");
-                Err(Problem::Failed)
+        options.insert("handle_token", Variant::from(token));
+        let body = body(options);
+        let request: zbus::Result<OwnedObjectPath> = self.portal.call(method, &body).await;
+        let request = request.map_err(|error| problem(&error))?;
+        loop {
+            match self.next().await {
+                Event::Response(path, 0, results) if path == request => return Ok(results),
+                Event::Response(path, 1, _) if path == request => return Err(Problem::Cancelled),
+                Event::Response(path, code, _) if path == request => {
+                    tracing::warn!(code, "the desktop does not show a screen");
+                    return Err(Problem::Failed);
+                }
+                Event::Response(..) => {}
+                // There is no answer without the portal.
+                Event::Closed => return Err(Problem::Missing),
+            }
+        }
+    }
+
+    /// Waits until the desktop does not show anything any more.
+    async fn end(&mut self) {
+        while let Event::Response(..) = self.next().await {}
+    }
+
+    async fn next(&mut self) -> Event {
+        loop {
+            let Some(Ok(message)) = self.messages.next().await else {
+                return Event::Closed;
+            };
+            if let Some(event) = event(&message) {
+                return event;
             }
         }
     }
@@ -252,7 +287,7 @@ impl Talk<'_> {
 
 fn result<T>(results: &Results, name: &str) -> Result<T, Problem>
 where
-    T: TryFrom<OwnedValue>,
+    T: TryFrom<OwnedVariant>,
 {
     let value = results.get(name).and_then(|value| value.try_clone().ok());
     let value = value.and_then(|value| T::try_from(value).ok());
@@ -267,12 +302,16 @@ mod tests {
     use std::{
         fs::File,
         io::{Read as _, Seek as _, Write as _},
-        sync::LazyLock,
+        os::unix::net::UnixStream,
+        sync::{
+            LazyLock,
+            mpsc::{Receiver, Sender},
+        },
         time::{Duration, Instant},
     };
 
-    use tokio::{net::UnixStream, runtime::Runtime};
-    use zbus::{blocking::connection::Builder, fdo::ObjectManager, interface};
+    use tokio::{runtime::Runtime, task::JoinHandle};
+    use zbus::{connection::Builder, fdo::ObjectManager, interface};
 
     use super::*;
     use crate::{
@@ -288,14 +327,14 @@ mod tests {
         /// The answer to the last question.
         code: u32,
         /// What was asked for.
-        asked: Sender<HashMap<String, OwnedValue>>,
+        asked: Sender<HashMap<String, OwnedVariant>>,
     }
 
     impl Desktop {
         /// Answers before the call returns, as a portal may.
         async fn answer(
-            connection: &zbus::Connection,
-            options: &HashMap<String, OwnedValue>,
+            connection: &Connection,
+            options: &HashMap<String, OwnedVariant>,
             code: u32,
             results: Options<'_>,
         ) -> OwnedObjectPath {
@@ -319,18 +358,18 @@ mod tests {
     impl Desktop {
         async fn create_session(
             &self,
-            #[zbus(connection)] connection: &zbus::Connection,
-            options: HashMap<String, OwnedValue>,
+            #[zbus(connection)] connection: &Connection,
+            options: HashMap<String, OwnedVariant>,
         ) -> OwnedObjectPath {
-            let results = HashMap::from([("session_handle", Value::from(OWN_SESSION))]);
+            let results = HashMap::from([("session_handle", Variant::from(OWN_SESSION))]);
             Self::answer(connection, &options, 0, results).await
         }
 
         async fn select_sources(
             &self,
-            #[zbus(connection)] connection: &zbus::Connection,
+            #[zbus(connection)] connection: &Connection,
             session: OwnedObjectPath,
-            options: HashMap<String, OwnedValue>,
+            options: HashMap<String, OwnedVariant>,
         ) -> OwnedObjectPath {
             assert_eq!(session.as_str(), OWN_SESSION);
             let request = Self::answer(connection, &options, 0, HashMap::new()).await;
@@ -340,14 +379,14 @@ mod tests {
 
         async fn start(
             &self,
-            #[zbus(connection)] connection: &zbus::Connection,
+            #[zbus(connection)] connection: &Connection,
             session: OwnedObjectPath,
             parent: String,
-            options: HashMap<String, OwnedValue>,
+            options: HashMap<String, OwnedVariant>,
         ) -> OwnedObjectPath {
             assert_eq!((session.as_str(), parent.as_str()), (OWN_SESSION, ""));
-            let about = HashMap::from([("source_type", Value::from(1_u32))]);
-            let streams = Value::from(vec![(42_u32, about)]);
+            let about = HashMap::from([("source_type", Variant::from(1_u32))]);
+            let streams = Variant::from(vec![(42_u32, about)]);
             let results = HashMap::from([("streams", streams)]);
             Self::answer(connection, &options, self.code, results).await
         }
@@ -356,8 +395,8 @@ mod tests {
         fn open_pipe_wire_remote(
             &self,
             session: OwnedObjectPath,
-            options: HashMap<String, OwnedValue>,
-        ) -> zvariant::OwnedFd {
+            options: HashMap<String, OwnedVariant>,
+        ) -> zbus::OwnedFd {
             assert!(session.as_str() == OWN_SESSION && options.is_empty());
             let mut file = tempfile::tempfile().unwrap();
             file.write_all(b"pictures").unwrap();
@@ -375,28 +414,33 @@ mod tests {
         }
     }
 
+    /// Where desktops are.
+    static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| Runtime::new().unwrap());
+
+    /// The end of a desktop, once somebody is connected to it.
+    type Other = JoinHandle<Connection>;
+    type Asked = Receiver<HashMap<String, OwnedVariant>>;
+
     /// Both ends of a connection to a desktop, which has a portal or not.
-    fn connected(desktop: Option<Desktop>) -> (Connection, Connection) {
-        static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| Runtime::new().unwrap());
-        let _inside = RUNTIME.enter();
+    fn connected(
+        desktop: Option<Desktop>,
+    ) -> (impl Future<Output = zbus::Result<Connection>>, Other) {
         let (own, other) = UnixStream::pair().unwrap();
-        let other = thread::spawn(move || {
+        let other = RUNTIME.spawn(async move {
             let guid = zbus::Guid::generate();
-            let builder = Builder::unix_stream(other).server(guid).unwrap().p2p();
+            let builder = Builder::unix_stream(other).server(guid).p2p();
             let builder = match desktop {
-                Some(desktop) => builder.serve_at(PLACE, desktop).unwrap(),
+                Some(desktop) => builder.serve_at(PLACE, desktop),
                 // Something that answers, but knows nothing of screens.
-                None => builder.serve_at("/", ObjectManager).unwrap(),
+                None => builder.serve_at("/", ObjectManager),
             };
-            builder.build().unwrap()
+            builder.build().await.unwrap()
         });
-        let own = Builder::unix_stream(own).p2p().build().unwrap();
-        (own, other.join().unwrap())
+        let own = async { Builder::unix_stream(own).p2p().build().await };
+        (own, other)
     }
 
-    type Asked = Receiver<HashMap<String, OwnedValue>>;
-
-    fn desktop(code: u32) -> (Connection, Connection, Asked) {
+    fn desktop(code: u32) -> (impl Future<Output = zbus::Result<Connection>>, Other, Asked) {
         let (asked, options) = channel();
         let (own, other) = connected(Some(Desktop { code, asked }));
         (own, other, options)
@@ -422,7 +466,7 @@ mod tests {
         let (own, _desktop, options) = desktop(0);
         let (tell, told) = channel();
         let (worker, _) = capturing(move |work, _| {
-            tell.send(ask_through(&own, work)?).unwrap();
+            tell.send(ask_through(own, work)?).unwrap();
             Ok(())
         });
 
@@ -434,10 +478,10 @@ mod tests {
         assert_eq!(text, "pictures");
 
         let options = options.recv_timeout(LONG).unwrap();
-        assert_eq!(options["types"], Value::from(3_u32).try_into().unwrap());
+        assert_eq!(options["types"], Variant::from(3_u32).try_into().unwrap());
         assert_eq!(
             options["cursor_mode"],
-            Value::from(2_u32).try_into().unwrap()
+            Variant::from(2_u32).try_into().unwrap()
         );
         drop(worker);
     }
@@ -445,7 +489,7 @@ mod tests {
     #[test]
     fn who_chooses_nothing_denies_it() {
         let (own, _desktop, _options) = desktop(1);
-        let (worker, _) = capturing(move |work, _| ask_through(&own, work).map(drop));
+        let (worker, _) = capturing(move |work, _| ask_through(own, work).map(drop));
 
         assert_eq!(worker.err(), Some(Problem::Cancelled));
     }
@@ -453,7 +497,7 @@ mod tests {
     #[test]
     fn a_desktop_without_a_portal_shows_nothing() {
         let (own, _desktop) = connected(None);
-        let (worker, _) = capturing(move |work, _| ask_through(&own, work).map(drop));
+        let (worker, _) = capturing(move |work, _| ask_through(own, work).map(drop));
 
         assert_eq!(worker.err(), Some(Problem::Missing));
     }
@@ -462,16 +506,18 @@ mod tests {
     fn it_is_over_when_the_system_ends_it() {
         let (own, desktop, _options) = desktop(0);
         let (_worker, ended) = capturing(move |work, opened| {
-            let _shown = ask_through(&own, work)?;
+            let _shown = ask_through(own, work)?;
             opened();
             match work.wait(Instant::now() + LONG) {
                 Wake::Closed => Err(Problem::Missing),
                 _ => Err(Problem::Failed),
             }
         });
-        desktop
-            .emit_signal(None::<&str>, OWN_SESSION, SESSION, "Closed", &())
-            .unwrap();
+        RUNTIME.block_on(async {
+            let desktop = desktop.await.unwrap();
+            let closed = desktop.emit_signal(None::<&str>, OWN_SESSION, SESSION, "Closed", &());
+            closed.await.unwrap();
+        });
 
         assert_eq!(ended.recv_timeout(LONG), Ok(Problem::Missing));
     }

@@ -65,7 +65,10 @@ image-webp = "0.2.5"
 jiff = "0.2"
 jni = "0.22.5"
 keyboard-types = { version = "0.8", default-features = false }
-keyring = { version = "3.6", features = ["apple-native", "async-secret-service", "crypto-rust", "tokio", "windows-native"] }
+keyring-core = "1.1"
+secret-service = { version = "6", default-features = false, features = ["crypto-rust", "rt-tokio"] }
+apple-native-keyring-store = { version = "1", features = ["keychain"] }
+windows-native-keyring-store = { version = "1.1", default-features = false }
 lewton = "0.10"
 libc = "0.2"
 libloading = "0.8"
@@ -166,7 +169,7 @@ wayland-protocols = { version = "0.32", features = ["client"] }
 web-sys = "0.3"
 x11rb = "0.14"
 yuv = { version = "0.8", default-features = false, features = ["avx", "sse", "rdm"] }
-zbus = { version = "4.4", default-features = false, features = ["tokio"] }
+zbus = { version = "6.10", default-features = false, features = ["proxy", "tokio"] }
 zune-jpeg = "0.5"
 
 # With fixes that are not in a release yet, see vendor/README.md.

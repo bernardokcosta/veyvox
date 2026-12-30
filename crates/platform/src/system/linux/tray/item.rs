@@ -3,7 +3,7 @@
     reason = "the macro for methods that are called through D-Bus names all of them"
 )]
 
-use zbus::{interface, zvariant::ObjectPath};
+use zbus::{ObjectPath, interface};
 
 use super::MENU;
 use crate::{identity::Identity, pictures::symbol, tray::Hear};

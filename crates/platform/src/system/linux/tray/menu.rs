@@ -5,19 +5,16 @@
 
 use std::collections::HashMap;
 
-use zbus::{
-    SignalContext, interface,
-    zvariant::{StructureBuilder, Value},
-};
+use zbus::{Variant, interface, object_server::SignalEmitter};
 
 use crate::tray::{Hear, Line};
 
 /// The menu itself, whose lines are below it.
 const ROOT: i32 = 0;
 
-type About = HashMap<&'static str, Value<'static>>;
+type About = HashMap<&'static str, Variant<'static>>;
 /// A line, what there is to know about it, and what is below it.
-type Layout = (i32, About, Vec<Value<'static>>);
+type Layout = (i32, About, Vec<Variant<'static>>);
 
 /// The lines, for a desktop that draws them.
 pub(super) struct Menu {
@@ -46,18 +43,18 @@ impl Menu {
         if number == ROOT {
             return Some(HashMap::from([(
                 "children-display",
-                Value::from("submenu"),
+                Variant::from("submenu"),
             )]));
         }
         let line = self.lines.iter().find(|line| number_of(line) == number)?;
         Some(match line {
-            Line::Separator { .. } => HashMap::from([("type", Value::from("separator"))]),
+            Line::Separator { .. } => HashMap::from([("type", Variant::from("separator"))]),
             Line::Action {
                 label, is_enabled, ..
             } => HashMap::from([
                 // One line below a letter would make it a shortcut.
-                ("label", Value::from(label.replace('_', "__"))),
-                ("enabled", Value::from(*is_enabled)),
+                ("label", Variant::from(label.replace('_', "__"))),
+                ("enabled", Variant::from(*is_enabled)),
             ]),
         })
     }
@@ -108,12 +105,8 @@ impl Menu {
             let numbers = self.lines.iter().map(number_of);
             numbers
                 .filter_map(|number| {
-                    let line = StructureBuilder::new()
-                        .add_field(number)
-                        .add_field(self.about(number)?)
-                        .add_field(Vec::<Value<'static>>::new())
-                        .build();
-                    Some(Value::from(line))
+                    let below = Vec::<Variant<'static>>::new();
+                    Some(Variant::from((number, self.about(number)?, below)))
                 })
                 .collect()
         } else {
@@ -135,18 +128,18 @@ impl Menu {
             .collect()
     }
 
-    fn get_property(&self, number: i32, name: &str) -> zbus::fdo::Result<Value<'static>> {
+    fn get_property(&self, number: i32, name: &str) -> zbus::fdo::Result<Variant<'static>> {
         let mut about = self.about(number).ok_or_else(unknown)?;
         about.remove(name).ok_or_else(unknown)
     }
 
-    fn event(&self, number: i32, kind: &str, _data: Value<'_>, _at: u32) {
+    fn event(&self, number: i32, kind: &str, _data: Variant<'_>, _at: u32) {
         if kind == "clicked" {
             (self.hear)(Some(number));
         }
     }
 
-    fn event_group(&self, events: Vec<(i32, String, Value<'_>, u32)>) -> Vec<i32> {
+    fn event_group(&self, events: Vec<(i32, String, Variant<'_>, u32)>) -> Vec<i32> {
         for (number, kind, _, _) in &events {
             if kind == "clicked" {
                 (self.hear)(Some(*number));
@@ -166,14 +159,14 @@ impl Menu {
 
     #[zbus(signal)]
     pub(super) async fn layout_updated(
-        context: &SignalContext<'_>,
+        context: &SignalEmitter<'_>,
         revision: u32,
         parent: i32,
     ) -> zbus::Result<()>;
 
     #[zbus(signal)]
     async fn items_properties_updated(
-        context: &SignalContext<'_>,
+        context: &SignalEmitter<'_>,
         updated: Vec<(i32, About)>,
         removed: Vec<(i32, Vec<String>)>,
     ) -> zbus::Result<()>;

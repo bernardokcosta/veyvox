@@ -3,7 +3,7 @@
 //! Players tell when something changes. All are then read again, which is a message to and
 //! from each.
 
-use std::{collections::HashMap, time::Duration};
+use std::{collections::HashMap, num::NonZeroUsize, time::Duration};
 
 use futures_util::{FutureExt, StreamExt, stream};
 use tokio::{
@@ -13,11 +13,10 @@ use tokio::{
     time::{sleep, timeout},
 };
 use zbus::{
-    Connection, MatchRule, MessageStream,
+    Array, Connection, MatchRule, MessageStream, OwnedVariant, Variant,
     fdo::{DBusProxy, PropertiesProxy},
     message::Type,
     names::{InterfaceName, OwnedBusName},
-    zvariant::{Array, OwnedValue, Value},
 };
 
 use super::{News, Track, address};
@@ -32,7 +31,7 @@ const AGAIN: Duration = Duration::from_secs(30);
 /// A player that does not answer must not keep the others from being read.
 const PATIENCE: Duration = Duration::from_secs(3);
 /// The most changes that wait to be looked at.
-const QUEUE: usize = 64;
+const QUEUE: NonZeroUsize = NonZeroUsize::new(64).unwrap();
 
 /// Listens to players until it is dropped.
 pub(crate) struct Listening(AbortHandle);
@@ -102,14 +101,14 @@ async fn changes(
 ) -> zbus::Result<MessageStream> {
     let mut rule = MatchRule::builder()
         .msg_type(Type::Signal)
-        .interface(interface)?
-        .member(signal)?;
+        .interface(interface)
+        .member(signal);
     rule = match path {
-        Some(path) => rule.path(path)?,
-        None => rule.arg0ns("org.mpris.MediaPlayer2")?,
+        Some(path) => rule.path(path),
+        None => rule.arg0ns("org.mpris.MediaPlayer2"),
     };
 
-    MessageStream::for_match_rule(rule.build(), bus, Some(QUEUE)).await
+    MessageStream::for_match_rule(rule.build()?, bus, Some(QUEUE)).await
 }
 
 /// What the first player plays that plays something.
@@ -129,8 +128,8 @@ async fn first_playing(bus: &Connection, names: &DBusProxy<'_>) -> zbus::Result<
 
 async fn read(bus: &Connection, player: &OwnedBusName) -> zbus::Result<Option<Track>> {
     let about = PropertiesProxy::builder(bus)
-        .destination(player)?
-        .path(PATH)?
+        .destination(player)
+        .path(PATH)
         .build()
         .await?;
     let interface = InterfaceName::try_from(PLAYER)?;
@@ -140,7 +139,7 @@ async fn read(bus: &Connection, player: &OwnedBusName) -> zbus::Result<Option<Tr
     }
 
     let metadata = about.get(interface.clone(), "Metadata").await?;
-    let metadata = HashMap::<String, OwnedValue>::try_from(metadata)?;
+    let metadata = HashMap::<String, OwnedVariant>::try_from(metadata)?;
     // Some cannot tell it.
     let position = about.get(interface, "Position").await.ok();
 
@@ -150,8 +149,8 @@ async fn read(bus: &Connection, player: &OwnedBusName) -> zbus::Result<Option<Tr
 
 fn track(
     player: &str,
-    metadata: &HashMap<String, OwnedValue>,
-    position: Option<&Value<'_>>,
+    metadata: &HashMap<String, OwnedVariant>,
+    position: Option<&Variant<'_>>,
 ) -> Option<Track> {
     let text = |name| {
         metadata
@@ -181,19 +180,19 @@ fn track(
     })
 }
 
-fn text<'a>(value: &'a Value<'_>) -> Option<&'a str> {
+fn text<'a>(value: &'a Variant<'_>) -> Option<&'a str> {
     match value {
-        Value::Str(text) => Some(text.as_str()),
-        Value::Value(inner) => text(inner),
+        Variant::Str(text) => Some(text.as_str()),
+        Variant::Variant(inner) => text(inner),
         _ => None,
     }
 }
 
 /// A list of names as one text. Some give one name instead of a list.
-fn all(names: &Value<'_>) -> String {
+fn all(names: &Variant<'_>) -> String {
     let texts = |names: &Array<'_>| names.iter().filter_map(text).collect::<Vec<_>>().join(", ");
     let names = match names {
-        Value::Array(names) => texts(names),
+        Variant::Array(names) => texts(names),
         name => text(name).unwrap_or_default().to_owned(),
     };
 
@@ -201,17 +200,17 @@ fn all(names: &Value<'_>) -> String {
 }
 
 /// Times are in microseconds, in numbers of any kind.
-fn milliseconds(value: &Value<'_>) -> Option<i64> {
+fn milliseconds(value: &Variant<'_>) -> Option<i64> {
     let time = match value {
-        Value::I64(time) => *time,
-        Value::U64(time) => i64::try_from(*time).ok()?,
-        Value::I32(time) => i64::from(*time),
-        Value::U32(time) => i64::from(*time),
+        Variant::I64(time) => *time,
+        Variant::U64(time) => i64::try_from(*time).ok()?,
+        Variant::I32(time) => i64::from(*time),
+        Variant::U32(time) => i64::from(*time),
         #[expect(
             clippy::cast_possible_truncation,
             reason = "less than a microsecond is lost"
         )]
-        Value::F64(time) => *time as i64,
+        Variant::F64(time) => *time as i64,
         _ => return None,
     };
 

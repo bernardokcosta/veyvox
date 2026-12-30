@@ -9,8 +9,9 @@ use std::{
     },
 };
 
+use futures_util::StreamExt as _;
 use tokio::{sync::mpsc, task::JoinHandle};
-use zbus::{Connection, export::futures_util::StreamExt as _, proxy, zvariant::Value};
+use zbus::{Connection, Variant, proxy};
 
 use crate::{
     identity::Identity,
@@ -103,8 +104,7 @@ struct App {
 #[proxy(
     interface = "org.freedesktop.Notifications",
     default_service = "org.freedesktop.Notifications",
-    default_path = "/org/freedesktop/Notifications",
-    gen_blocking = false
+    default_path = "/org/freedesktop/Notifications"
 )]
 trait Notifications {
     fn get_capabilities(&self) -> zbus::Result<Vec<String>>;
@@ -118,7 +118,7 @@ trait Notifications {
         summary: &str,
         body: &str,
         actions: &[&str],
-        hints: HashMap<&str, Value<'_>>,
+        hints: HashMap<&str, Variant<'_>>,
         timeout: i32,
     ) -> zbus::Result<u32>;
 
@@ -190,10 +190,10 @@ async fn show(
         notice.text.clone()
     };
     let hints = HashMap::from([
-        ("desktop-entry", Value::from(app.id.as_str())),
-        ("category", Value::from("im.received")),
+        ("desktop-entry", Variant::from(app.id.as_str())),
+        ("category", Variant::from("im.received")),
         // The app makes its own sounds.
-        ("suppress-sound", Value::from(true)),
+        ("suppress-sound", Variant::from(true)),
     ]);
     desktop
         .notify(
@@ -225,8 +225,10 @@ mod tests {
 
     use std::time::Duration;
 
-    use tokio::{net::UnixStream, time::timeout};
-    use zbus::{SignalContext, connection::Builder, interface, zvariant::OwnedValue};
+    use std::os::unix::net::UnixStream;
+
+    use tokio::time::timeout;
+    use zbus::{OwnedVariant, connection::Builder, interface, object_server::SignalEmitter};
 
     use super::*;
 
@@ -258,7 +260,7 @@ mod tests {
             summary: String,
             body: String,
             actions: Vec<String>,
-            hints: HashMap<String, OwnedValue>,
+            hints: HashMap<String, OwnedVariant>,
             _timeout: i32,
         ) -> u32 {
             assert_eq!((app_name.as_str(), replaces), ("Veyvox", 0));
@@ -271,14 +273,14 @@ mod tests {
 
         #[zbus(signal)]
         async fn action_invoked(
-            context: &SignalContext<'_>,
+            context: &SignalEmitter<'_>,
             id: u32,
             action: String,
         ) -> zbus::Result<()>;
 
         #[zbus(signal)]
         async fn notification_closed(
-            context: &SignalContext<'_>,
+            context: &SignalEmitter<'_>,
             id: u32,
             reason: u32,
         ) -> zbus::Result<()>;
@@ -290,12 +292,12 @@ mod tests {
         let (tell, mut seen) = mpsc::unbounded_channel();
         let desktop = async {
             let guid = zbus::Guid::generate();
-            let builder = Builder::unix_stream(other).server(guid).unwrap().p2p();
+            let builder = Builder::unix_stream(other).server(guid).p2p();
             let desktop = Desktop {
                 shown: tell,
                 last: 6,
             };
-            let builder = builder.serve_at(PLACE, desktop).unwrap();
+            let builder = builder.serve_at(PLACE, desktop);
             builder.build().await.unwrap()
         };
         let own = async { Builder::unix_stream(own).p2p().build().await.unwrap() };
@@ -321,7 +323,7 @@ mod tests {
             assert_eq!(shown, ("Alice <3".into(), "a &lt;b&gt; &amp; c".into()));
         }
 
-        let context = SignalContext::new(&desktop, PLACE).unwrap();
+        let context = SignalEmitter::new(&desktop, PLACE).unwrap();
         // Another program has notices as well.
         Desktop::notification_closed(&context, 1, 1).await.unwrap();
         Desktop::action_invoked(&context, 7, CLICK.to_owned())

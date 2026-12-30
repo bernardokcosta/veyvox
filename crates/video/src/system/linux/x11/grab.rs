@@ -12,9 +12,9 @@ use super::{
     Result,
     display::{Area, Display},
 };
-use crate::system::linux::{
-    memory::Shared,
+use crate::{
     pixels::{BYTES, Order, Pixels},
+    system::linux::memory::Shared,
 };
 
 /// All bits of a pixel.

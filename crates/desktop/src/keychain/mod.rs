@@ -1,13 +1,18 @@
 //! The place where the system keeps passwords.
 
+#[cfg_attr(target_os = "linux", path = "linux.rs")]
+#[cfg_attr(not(target_os = "linux"), path = "store.rs")]
+mod sessions;
+
 use std::ffi::OsStr;
 
-use keyring::{Entry, Error};
 use tokio::{
     sync::{mpsc, oneshot},
     task,
 };
 use veyvox_client::{Origin, Token};
+
+use sessions::Sessions;
 
 const SERVICE: &str = "Veyvox";
 
@@ -45,12 +50,15 @@ impl Keychain {
         let (errands, mut waiting) = mpsc::unbounded_channel::<Errand>();
         // One after the other: whoever asks learns what was kept just before.
         task::spawn_blocking(move || {
+            let mut sessions = Sessions::new(service);
             while let Some(errand) = waiting.blocking_recv() {
                 match errand {
                     // Nobody may wait for it any more.
-                    Errand::Read { server, answer } => drop(answer.send(read(&service, &server))),
+                    Errand::Read { server, answer } => {
+                        drop(answer.send(read(&mut sessions, &server)));
+                    }
                     Errand::Keep { server, token } => {
-                        if let Err(error) = keep(&service, &server, token.as_ref()) {
+                        if let Err(error) = sessions.keep(&server, token.as_ref()) {
                             tracing::error!(%error, "the keychain did not keep the session");
                         }
                     }
@@ -96,24 +104,30 @@ impl Keychain {
     }
 }
 
-fn read(service: &str, server: &str) -> Option<Token> {
-    match Entry::new(service, server).and_then(|entry| entry.get_password()) {
-        Ok(token) => Some(Token::new(token)),
-        Err(Error::NoEntry) => None,
-        Err(error) => {
-            tracing::error!(%error, "the keychain cannot be read");
-            None
-        }
-    }
+fn read(sessions: &mut Sessions, server: &str) -> Option<Token> {
+    let token = sessions.read(server);
+    token.unwrap_or_else(|error| {
+        tracing::error!(%error, "the keychain cannot be read");
+        None
+    })
 }
 
-fn keep(service: &str, server: &str, token: Option<&Token>) -> keyring::Result<()> {
-    let entry = Entry::new(service, server)?;
-    match token {
-        Some(token) => entry.set_password(token.reveal()),
-        None => match entry.delete_credential() {
-            Err(Error::NoEntry) => Ok(()),
-            answer => answer,
-        },
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test(flavor = "multi_thread")]
+    #[ignore = "writes into the keychain of this computer"]
+    async fn a_session_is_kept_until_somebody_signs_out() {
+        let keychain = Keychain::new(Some(OsStr::new("of a test")));
+        let server: Origin = "https://keychain.example.com".parse().unwrap();
+        assert!(keychain.read(&server).await.is_none());
+
+        keychain.write(&server, Some(Token::new("a session".to_owned())));
+        let kept = keychain.read(&server).await;
+        keychain.write(&server, None);
+
+        assert_eq!(kept.unwrap().reveal(), "a session");
+        assert!(keychain.read(&server).await.is_none());
     }
 }

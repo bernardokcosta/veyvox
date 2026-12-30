@@ -4,10 +4,9 @@
 mod item;
 mod menu;
 
+use futures_util::StreamExt as _;
 use tokio::{sync::mpsc, task::JoinHandle};
-use zbus::{
-    Connection, connection::Builder, export::futures_util::StreamExt as _, fdo::DBusProxy, proxy,
-};
+use zbus::{Connection, connection::Builder, fdo::DBusProxy, proxy};
 
 use self::{item::Item, menu::Menu};
 use crate::{
@@ -36,8 +35,8 @@ impl Shown {
         let menu = Menu::new(lines, hear);
         let task = tokio::spawn(async move {
             let result = async {
-                let connection = Builder::session()?.serve_at(ITEM, item)?;
-                let connection = connection.serve_at(MENU, menu)?.build().await?;
+                let connection = Builder::session().serve_at(ITEM, item);
+                let connection = connection.serve_at(MENU, menu).build().await?;
                 tokio::try_join!(stay(&connection), change(&connection, changes))
             };
             if let Err(error) = result.await {
@@ -63,8 +62,7 @@ impl Drop for Shown {
 #[proxy(
     interface = "org.kde.StatusNotifierWatcher",
     default_service = "org.kde.StatusNotifierWatcher",
-    default_path = "/StatusNotifierWatcher",
-    gen_blocking = false
+    default_path = "/StatusNotifierWatcher"
 )]
 trait Watcher {
     fn register_status_notifier_item(&self, service: &str) -> zbus::Result<()>;
@@ -108,7 +106,7 @@ async fn change(
         .await?;
     while let Some(lines) = changes.recv().await {
         let revision = menu.get_mut().await.set(lines);
-        Menu::layout_updated(menu.signal_context(), revision, 0).await?;
+        Menu::layout_updated(menu.signal_emitter(), revision, 0).await?;
     }
     Ok(())
 }

@@ -53,8 +53,11 @@ windows-core.workspace = true
 rustix = { workspace = true, features = ["fs", "mm", "shm"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+futures-util.workspace = true
 libloading.workspace = true
 rustix = { workspace = true, features = ["event", "fs", "mm"] }
+serde.workspace = true
+tokio.workspace = true
 x11rb = { workspace = true, features = ["composite", "damage", "randr", "shm", "xfixes"] }
 zbus.workspace = true
 zune-jpeg.workspace = true
@@ -150,8 +153,7 @@ tracing-subscriber.workspace = true
 yuv = { workspace = true, features = ["geometry"] }
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
-tokio.workspace = true
-zbus = { workspace = true, features = ["p2p"] }
+zbus = { workspace = true, features = ["object-manager", "p2p", "service"] }
 
 [lints.rust]
 future_incompatible = { level = "warn", priority = -1 }

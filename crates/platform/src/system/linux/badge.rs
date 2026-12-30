@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use raw_window_handle::HasWindowHandle;
 use tokio::{sync::watch, task::JoinHandle};
-use zbus::{Connection, zvariant::Value};
+use zbus::{Connection, Variant};
 
 use crate::identity::Identity;
 
@@ -45,8 +45,8 @@ async fn tell(
     while counts.changed().await.is_ok() {
         let count = *counts.borrow_and_update();
         let about = HashMap::from([
-            ("count", Value::from(i64::from(count))),
-            ("count-visible", Value::from(count > 0)),
+            ("count", Variant::from(i64::from(count))),
+            ("count-visible", Variant::from(count > 0)),
         ]);
         let place = "/com/canonical/Unity/LauncherEntry";
         let interface = "com.canonical.Unity.LauncherEntry";
@@ -59,11 +59,10 @@ async fn tell(
 
 #[cfg(test)]
 mod tests {
-    use tokio::net::UnixStream;
-    use zbus::{
-        MessageStream, connection::Builder, export::futures_util::StreamExt as _,
-        zvariant::OwnedValue,
-    };
+    use std::os::unix::net::UnixStream;
+
+    use futures_util::StreamExt as _;
+    use zbus::{MessageStream, OwnedVariant, connection::Builder};
 
     use super::*;
 
@@ -73,11 +72,7 @@ mod tests {
         let guid = zbus::Guid::generate();
         let (own, other) = tokio::join!(
             Builder::unix_stream(own).p2p().build(),
-            Builder::unix_stream(other)
-                .server(guid)
-                .unwrap()
-                .p2p()
-                .build(),
+            Builder::unix_stream(other).server(guid).p2p().build(),
         );
         let (own, mut signals) = (own.unwrap(), MessageStream::from(other.unwrap()));
         let (count, counts) = watch::channel(0);
@@ -86,7 +81,7 @@ mod tests {
         for (number, is_visible) in [(3, true), (0, false)] {
             count.send_replace(number);
             let signal = signals.next().await.unwrap().unwrap();
-            let (app, about): (String, HashMap<String, OwnedValue>) =
+            let (app, about): (String, HashMap<String, OwnedVariant>) =
                 signal.body().deserialize().unwrap();
             assert_eq!(app, "application://x.desktop");
             assert_eq!(i64::try_from(&about["count"]), Ok(i64::from(number)));

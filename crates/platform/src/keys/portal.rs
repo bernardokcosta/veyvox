@@ -11,15 +11,15 @@ use std::{
     time::Duration,
 };
 
+use futures_util::StreamExt as _;
 use parking_lot::Mutex;
 use tokio::{sync::Notify, task::JoinHandle, time::timeout};
 use zbus::{
-    Connection, MatchRule, Message, MessageStream,
-    export::futures_util::StreamExt as _,
-    fdo::DBusProxy,
+    Connection, MatchRule, Message, MessageStream, ObjectPath, OwnedObjectPath, OwnedVariant,
+    Type as BusType, Variant,
+    fdo::{self, DBusProxy},
     message::Type,
     names::{BusName, InterfaceName, MemberName, WellKnownName},
-    zvariant::{ObjectPath, OwnedObjectPath, OwnedValue, Type as BusType, Value},
 };
 
 use super::Press;
@@ -37,8 +37,8 @@ const ANSWER: Duration = Duration::from_secs(15);
 /// How long a person may take to choose keys.
 const CHOICE: Duration = Duration::from_secs(120);
 
-type Options<'a> = HashMap<&'a str, Value<'a>>;
-type Results = HashMap<String, OwnedValue>;
+type Options<'a> = HashMap<&'a str, Variant<'a>>;
+type Results = HashMap<String, OwnedVariant>;
 
 /// Whether the desktop owns the keys.
 #[must_use]
@@ -256,7 +256,7 @@ impl<A: Copy + Ord> Talk<A> {
 
     /// Makes a session, and says what there are keys for.
     async fn bind(&mut self) -> Result<(), Error> {
-        let options = HashMap::from([("session_handle_token", Value::from("veyvox"))]);
+        let options = HashMap::from([("session_handle_token", Variant::from("veyvox"))]);
         let results = self
             .ask("CreateSession", options, |options| (options,))
             .await?;
@@ -269,7 +269,7 @@ impl<A: Copy + Ord> Talk<A> {
             .shortcuts
             .iter()
             .map(|it| {
-                let description = Value::from(it.description.clone());
+                let description = Variant::from(it.description.clone());
                 (it.id, HashMap::from([("description", description)]))
             })
             .collect();
@@ -355,7 +355,7 @@ impl<A: Copy + Ord> Talk<A> {
     {
         self.asked += 1;
         let token = format!("veyvox{}", self.asked);
-        options.insert("handle_token", Value::from(token));
+        options.insert("handle_token", Variant::from(token));
         let body = body(options);
         let destination = self.owner.as_deref();
         let answer =
@@ -388,11 +388,10 @@ async fn register(connection: &Connection, app_id: &str) -> Result<(), Error> {
     let body = (app_id, Options::new());
     let answer = connection.call_method(Some(PORTAL), PLACE, Some(REGISTRY), "Register", &body);
     match within(answer).await {
-        Err(Error::Bus(zbus::Error::MethodError(name, ..)))
+        Err(Error::Bus(zbus::Error::FDO(error)))
             if matches!(
-                name.as_str(),
-                "org.freedesktop.DBus.Error.UnknownMethod"
-                    | "org.freedesktop.DBus.Error.UnknownInterface"
+                *error,
+                fdo::Error::UnknownMethod(_) | fdo::Error::UnknownInterface(_)
             ) =>
         {
             Ok(())
@@ -406,17 +405,17 @@ async fn find(connection: &Connection) -> Result<String, Error> {
     let bus = DBusProxy::new(connection).await?;
     let from_portal = MatchRule::builder()
         .msg_type(Type::Signal)
-        .sender(PORTAL)?
-        .build();
+        .sender(PORTAL)
+        .build()?;
     bus.add_match_rule(from_portal).await?;
     let gone = MatchRule::builder()
         .msg_type(Type::Signal)
-        .sender(BUS)?
-        .member("NameOwnerChanged")?
-        .add_arg(PORTAL)?
-        .build();
+        .sender(BUS)
+        .member("NameOwnerChanged")
+        .add_arg(PORTAL)
+        .build()?;
     bus.add_match_rule(gone).await?;
-    let name = WellKnownName::try_from(PORTAL).map_err(zbus::Error::from)?;
+    let name = WellKnownName::try_from(PORTAL)?;
     bus.start_service_by_name(name.clone(), 0).await?;
     let owner = bus.get_name_owner(BusName::from(name)).await?;
     Ok(owner.to_string())
@@ -488,7 +487,7 @@ fn event(
 
 fn result<T>(mut results: Results, name: &'static str) -> Result<T, Error>
 where
-    T: TryFrom<OwnedValue>,
+    T: TryFrom<OwnedVariant>,
 {
     let value = results.remove(name).ok_or(Error::Incomplete(name))?;
     T::try_from(value).map_err(|_| Error::Incomplete(name))

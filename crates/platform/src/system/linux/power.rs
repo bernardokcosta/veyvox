@@ -2,9 +2,10 @@
 
 use std::time::Duration;
 
+use futures_util::StreamExt as _;
 use rustix::time::{ClockId, clock_gettime};
 use tokio::{task::JoinHandle, time::sleep};
-use zbus::{Connection, export::futures_util::StreamExt as _, proxy, zvariant::OwnedFd};
+use zbus::{Connection, OwnedFd, proxy};
 
 use crate::power::Power;
 
@@ -33,8 +34,7 @@ impl Drop for Watch {
 #[proxy(
     interface = "org.freedesktop.login1.Manager",
     default_service = "org.freedesktop.login1",
-    default_path = "/org/freedesktop/login1",
-    gen_blocking = false
+    default_path = "/org/freedesktop/login1"
 )]
 trait Manager {
     fn inhibit(&self, what: &str, who: &str, why: &str, mode: &str) -> zbus::Result<OwnedFd>;
@@ -87,8 +87,7 @@ async fn wait_for_us(manager: &ManagerProxy<'_>) -> Option<OwnedFd> {
 #[proxy(
     interface = "org.freedesktop.ScreenSaver",
     default_service = "org.freedesktop.ScreenSaver",
-    default_path = "/org/freedesktop/ScreenSaver",
-    gen_blocking = false
+    default_path = "/org/freedesktop/ScreenSaver"
 )]
 trait ScreenSaver {
     fn inhibit(&self, who: &str, why: &str) -> zbus::Result<u32>;
@@ -129,8 +128,10 @@ mod tests {
         reason = "the macro for methods that are called through D-Bus names all of them"
     )]
 
-    use tokio::{net::UnixStream, sync::mpsc, time::timeout};
-    use zbus::{SignalContext, connection::Builder, interface};
+    use std::os::unix::net::UnixStream;
+
+    use tokio::{sync::mpsc, time::timeout};
+    use zbus::{connection::Builder, interface, object_server::SignalEmitter};
 
     use super::*;
 
@@ -147,7 +148,7 @@ mod tests {
 
         #[zbus(signal)]
         async fn prepare_for_sleep(
-            context: &SignalContext<'_>,
+            context: &SignalEmitter<'_>,
             is_before: bool,
         ) -> zbus::Result<()>;
     }
@@ -159,8 +160,8 @@ mod tests {
         let (locked, mut locks) = mpsc::unbounded_channel();
         let computer = async {
             let guid = zbus::Guid::generate();
-            let builder = Builder::unix_stream(other).server(guid).unwrap().p2p();
-            let builder = builder.serve_at(PLACE, Computer(locked)).unwrap();
+            let builder = Builder::unix_stream(other).server(guid).p2p();
+            let builder = builder.serve_at(PLACE, Computer(locked));
             builder.build().await.unwrap()
         };
         let own = async { Builder::unix_stream(own).p2p().build().await.unwrap() };
@@ -171,7 +172,7 @@ mod tests {
         let long = Duration::from_secs(5);
         let lock = timeout(long, locks.recv()).await.unwrap().unwrap();
 
-        let context = SignalContext::new(&computer, PLACE).unwrap();
+        let context = SignalEmitter::new(&computer, PLACE).unwrap();
         Computer::prepare_for_sleep(&context, true).await.unwrap();
         assert_eq!(
             timeout(long, told.recv()).await.unwrap(),

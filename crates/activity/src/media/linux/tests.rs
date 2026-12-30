@@ -7,11 +7,11 @@ use std::{
 use parking_lot::Mutex;
 use rstest::rstest;
 use tokio::sync::mpsc;
-use zbus::{connection::Builder, interface, object_server::SignalContext};
+use zbus::{connection::Builder, interface, object_server::SignalEmitter};
 
 use super::*;
 
-fn value(value: impl Into<Value<'static>>) -> OwnedValue {
+fn value(value: impl Into<Variant<'static>>) -> OwnedVariant {
     value.into().try_into().expect("a value")
 }
 
@@ -44,7 +44,7 @@ fn a_player_tells_what_it_plays() {
         is_video: false,
     };
     assert_eq!(
-        track("spotify", &metadata, Some(&Value::I64(1_500_000))),
+        track("spotify", &metadata, Some(&Variant::I64(1_500_000))),
         Some(expected)
     );
 }
@@ -107,7 +107,7 @@ impl Bus {
     }
 
     async fn connect(&self) -> Connection {
-        let builder = Builder::address(self.address.as_str()).expect("an address");
+        let builder = Builder::address(self.address.as_str());
         builder.build().await.expect("a bus")
     }
 
@@ -157,7 +157,7 @@ impl Player {
     }
 
     #[zbus(property)]
-    fn metadata(&self) -> HashMap<String, OwnedValue> {
+    fn metadata(&self) -> HashMap<String, OwnedVariant> {
         HashMap::from([("xesam:title".to_owned(), value(self.0.lock().title.clone()))])
     }
 }
@@ -180,7 +180,7 @@ impl Fake {
             .interface::<_, Player>(PATH)
             .await
             .expect("a player");
-        let context: &SignalContext<'_> = player.signal_context();
+        let context: &SignalEmitter<'_> = player.signal_emitter();
         let player = player.get().await;
         player.playback_status_changed(context).await.expect("told");
         player.metadata_changed(context).await.expect("told");

@@ -42,11 +42,12 @@ windows-registry.workspace = true
 rustix = { workspace = true, features = ["event", "pipe", "process", "time"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+futures-util.workspace = true
 serde.workspace = true
 wayland-client = { workspace = true, features = ["system"] }
 wayland-protocols.workspace = true
 x11rb = { workspace = true, features = ["xinput"] }
-zbus.workspace = true
+zbus = { workspace = true, features = ["service"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2.workspace = true

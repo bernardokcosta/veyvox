@@ -5,7 +5,9 @@
 
 use std::{collections::VecDeque, time::Duration};
 
-use tokio::{net::UnixStream, sync::mpsc, time::timeout};
+use std::os::unix::net::UnixStream;
+
+use tokio::{sync::mpsc, time::timeout};
 use zbus::{connection::Builder, interface};
 
 use super::*;
@@ -47,11 +49,11 @@ impl Desktop {
             .map(|(id, keys)| {
                 (
                     id,
-                    HashMap::from([("trigger_description", Value::from(keys))]),
+                    HashMap::from([("trigger_description", Variant::from(keys))]),
                 )
             })
             .collect();
-        HashMap::from([("shortcuts", Value::from(chosen))])
+        HashMap::from([("shortcuts", Variant::from(chosen))])
     }
 }
 
@@ -62,7 +64,7 @@ impl Desktop {
         #[zbus(connection)] connection: &Connection,
         options: Results,
     ) -> OwnedObjectPath {
-        let results = HashMap::from([("session_handle", Value::from(OWN))]);
+        let results = HashMap::from([("session_handle", Variant::from(OWN))]);
         Self::answer(connection, &options, 0, results).await
     }
 
@@ -113,8 +115,8 @@ impl Scene {
         };
         let desktop = async {
             let guid = zbus::Guid::generate();
-            let builder = Builder::unix_stream(other).server(guid).unwrap().p2p();
-            let builder = builder.serve_at(PLACE, desktop).unwrap();
+            let builder = Builder::unix_stream(other).server(guid).p2p();
+            let builder = builder.serve_at(PLACE, desktop);
             builder.build().await.unwrap()
         };
         let own = async { Builder::unix_stream(own).p2p().build().await.unwrap() };

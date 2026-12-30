@@ -28,7 +28,6 @@ dioxus-native.workspace = true
 directories.workspace = true
 image.workspace = true
 keyboard-types = { workspace = true, optional = true }
-keyring.workspace = true
 lzma-rust2.workspace = true
 parking_lot.workspace = true
 peniko.workspace = true
@@ -61,6 +60,17 @@ veyvox-ui.workspace = true
 veyvox-update.workspace = true
 veyvox-video.workspace = true
 webbrowser.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+keyring-core.workspace = true
+windows-native-keyring-store.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store.workspace = true
+keyring-core.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service.workspace = true
 
 [build-dependencies]
 winresource.workspace = true

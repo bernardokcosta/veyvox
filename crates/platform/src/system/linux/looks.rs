@@ -3,10 +3,7 @@
 use std::time::Duration;
 
 use tokio::time::timeout;
-use zbus::{
-    Connection, proxy,
-    zvariant::{OwnedValue, Value},
-};
+use zbus::{Connection, OwnedVariant, Variant, proxy};
 
 use crate::looks::Looks;
 
@@ -16,11 +13,10 @@ const ANSWER: Duration = Duration::from_secs(2);
 #[proxy(
     interface = "org.freedesktop.portal.Settings",
     default_service = "org.freedesktop.portal.Desktop",
-    default_path = "/org/freedesktop/portal/desktop",
-    gen_blocking = false
+    default_path = "/org/freedesktop/portal/desktop"
 )]
 trait Settings {
-    fn read(&self, namespace: &str, key: &str) -> zbus::Result<OwnedValue>;
+    fn read(&self, namespace: &str, key: &str) -> zbus::Result<OwnedVariant>;
 }
 
 pub(crate) async fn read() -> Looks {
@@ -59,12 +55,12 @@ async fn wants_less_motion(settings: &SettingsProxy<'_>) -> bool {
 
 /// A number is the choice of less, `false` stands for no animations, and a text is how long
 /// they take. The portal wraps what it says once more than it has to.
-fn means_less(answer: &Value<'_>) -> bool {
+fn means_less(answer: &Variant<'_>) -> bool {
     match answer {
-        Value::Value(inner) => means_less(inner),
-        Value::U32(choice) => *choice == 1,
-        Value::Bool(is_animated) => !is_animated,
-        Value::Str(factor) => factor.parse::<f64>().is_ok_and(|factor| factor <= 0.0),
+        Variant::Variant(inner) => means_less(inner),
+        Variant::U32(choice) => *choice == 1,
+        Variant::Bool(is_animated) => !is_animated,
+        Variant::Str(factor) => factor.parse::<f64>().is_ok_and(|factor| factor <= 0.0),
         _ => false,
     }
 }
@@ -76,15 +72,15 @@ mod tests {
     use super::*;
 
     #[rstest]
-    #[case(Value::U32(1), true)]
-    #[case(Value::U32(0), false)]
-    #[case(Value::Bool(false), true)]
-    #[case(Value::Bool(true), false)]
-    #[case(Value::from("0"), true)]
-    #[case(Value::from("0.5"), false)]
-    #[case(Value::from("fast"), false)]
-    #[case(Value::Value(Box::new(Value::Bool(false))), true)]
-    fn each_desktop_says_it_in_its_own_way(#[case] answer: Value<'_>, #[case] is_less: bool) {
+    #[case(Variant::U32(1), true)]
+    #[case(Variant::U32(0), false)]
+    #[case(Variant::Bool(false), true)]
+    #[case(Variant::Bool(true), false)]
+    #[case(Variant::from("0"), true)]
+    #[case(Variant::from("0.5"), false)]
+    #[case(Variant::from("fast"), false)]
+    #[case(Variant::Variant(Box::new(Variant::Bool(false))), true)]
+    fn each_desktop_says_it_in_its_own_way(#[case] answer: Variant<'_>, #[case] is_less: bool) {
         assert_eq!(means_less(&answer), is_less);
     }
 }
