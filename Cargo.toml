@@ -72,7 +72,7 @@ apple-native-keyring-store = { version = "1", features = ["keychain"] }
 windows-native-keyring-store = { version = "1.1", default-features = false }
 lewton = "0.10"
 libc = "0.2"
-libloading = "0.8"
+libloading = "0.9"
 libwebrtc = "=0.5.2"
 lzma-rust2 = { version = "0.27", default-features = false, features = ["std", "optimization", "xz"] }
 matroska-demuxer = "0.8"
