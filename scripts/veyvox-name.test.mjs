@@ -26,13 +26,13 @@ const MAY_SAY_IT = [
   /^packages\/web\/src\/platform\//, /^packages\/web\/src\/utils\/sdrScreenCapture/,
   // The packages that take the place of those apps, and what they take over.
   'crates/package/', 'crates/platform/src/identity.rs', 'crates/platform/src/links.rs',
-  'crates/old-app/src/', /^crates\/platform\/src\/system\/\w+\/autostart\.rs$/,
+  'crates/old-app/src/', 'crates/desktop/src/adoption.rs', /^crates\/platform\/src\/system\/\w+\/autostart\.rs$/,
   // What a browser kept.
-  'packages/web/public/page-init.js',
+  'packages/web/public/page-init.js', 'crates/web/page/start.js',
   // The key on the keyboard.
   /^packages\/web\/src\/locales\/\w[\w-]*\/voice\.json$/, /^packages\/web\/src\/i18n\/\w+Content\.test\.ts$/,
   'scripts/i18n-allowlist.json', 'docs/systems/localization.md', 'docs/systems/design-system.md',
-  'crates/embed/src/input.rs', 'crates/embed/src/keys.rs', 'crates/platform/src/keys/places.rs', 'crates/ui/src/soundboard/card.rs', 'crates/ui/src/soundboard/kept.rs',
+  'crates/android/src/keys.rs', 'crates/embed/src/input.rs', 'crates/embed/src/keys.rs', 'crates/platform/src/keys/places.rs', 'crates/ui/src/adoption/mod.rs', 'crates/ui/src/soundboard/card.rs', 'crates/ui/src/soundboard/kept.rs',
   'vendor/blitz-dom/src/node/text.rs',
   'packages/web/src/components/voice/SoundboardCard.tsx', 'packages/web/src/utils/soundboardShortcuts.ts',
   /^packages\/web\/src\/components\/(chat\/composerMentions|modals\/ChannelTopicEditor)\.test\.tsx?$/,

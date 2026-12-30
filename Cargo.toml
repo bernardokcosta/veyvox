@@ -211,6 +211,39 @@ inherits = "dev"
 debug = false
 strip = "debuginfo"
 
+# The app for phones, see `veyvox-package library`. People download two of these libraries in
+# one package. What draws, and works on sound and pictures, is still made to be fast.
+[profile.phone]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+
+[profile.phone.package]
+anyrender = { opt-level = 3 }
+anyrender_skia = { opt-level = 3 }
+blitz-dom = { opt-level = 3 }
+blitz-paint = { opt-level = 3 }
+fdeflate = { opt-level = 3 }
+harfrust = { opt-level = 3 }
+image = { opt-level = 3 }
+image-webp = { opt-level = 3 }
+kurbo = { opt-level = 3 }
+libwebrtc = { opt-level = 3 }
+parley = { opt-level = 3 }
+selectors = { opt-level = 3 }
+skia-safe = { opt-level = 3 }
+skrifa = { opt-level = 3 }
+stylo = { opt-level = 3 }
+taffy = { opt-level = 3 }
+veyvox-audio = { opt-level = 3 }
+veyvox-images = { opt-level = 3 }
+veyvox-rtc = { opt-level = 3 }
+veyvox-video = { opt-level = 3 }
+veyvox-voice = { opt-level = 3 }
+webrtc-sys = { opt-level = 3 }
+zune-jpeg = { opt-level = 3 }
+
 # Full LTO with one unit was measured too: the server gets 7 % smaller than with strip
 # alone and takes more than twice as long to build. A panic still says its file and line.
 [profile.release]

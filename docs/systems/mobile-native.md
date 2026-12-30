@@ -1,220 +1,143 @@
-# Android client
+# Android app
 
-The Android-only APK opens the selected instance's web client in Android
-System WebView. Its chat, spaces, DMs, settings, games and call controls
-are the same `MobileShell` used by a mobile browser. The server chooses
-the web version delivered to the app. See [mobile-ui.md](mobile-ui.md).
+A native app for Android 9 and later, on 64-bit ARM and Intel (`arm64-v8a`, `x86_64`). It is the
+same user interface as on a computer (`crates/ui`), in the layout for phones
+([mobile-ui.md](mobile-ui.md)), and the same calls, connection and storage
+([clients.md](clients.md)). There is no web view in it but for games and players of other sites.
 
-## Supported Android versions
+The two ends of the range, Android 9 and the newest one, are what to test a change on.
 
-The APK installs on Android 9 and later. Android 10 to 17 is the range every
-change has to work on; the two ends are what to test. The web client runs in
-the phone's System WebView, which can be as old as Chromium 74 (the one Android
-10 shipped with):
+## Parts
 
-- `build.target` in `packages/web/vite.config.ts` lowers the syntax, audio
-  worklets included. A script served as a file, past the build, is not lowered:
-  import it through a `*.worklet.ts?worker&url` module instead.
-- `platform/legacyEngine.ts` adds the missing APIs before anything else runs.
-- The `legacyEngine` plugin in `tailwind.config.js` replaces flex `gap`,
-  `aspect-ratio` and `inset` where they are missing. It spaces elements only: a
-  text label beside an icon goes in its own `<span>`.
-- `globals.css` makes glass opaque where `backdrop-filter` is missing.
+| Where | What |
+|---|---|
+| `crates/android/java` | the activity, services and receivers, and whatever only Java can ask of Android |
+| `crates/java` | the way between Java and Rust: one method on each side, and JSON that Rust has types for |
+| `crates/android` | the window, the keyboard, notifications, files, secrets, web views; the library that Java loads |
+| `crates/native` | what the apps that draw themselves have in common |
+| `crates/audio`, `crates/video` | devices, cameras, the screen and codecs of the phone (`system/android`) |
 
-## Native shell
+Rules:
 
-- `packages/mobile/android/src/VeyvoxActivity.java` owns WebView lifecycle,
-  navigation, Android system bars, camera/microphone permissions, file
-  picking and ordinary same-origin downloads.
-- `packages/mobile/android/src/ShellTheme.java` colours the system bars and the
-  window background after the theme on screen, and keeps it for the next start.
-  Until a page reports one, it follows the system.
-- `packages/mobile/android/src/InstancePicker.java` supplies the native,
-  localized server address and connection recovery screens.
-- `packages/mobile/android/src/ServerAddress.java` canonicalizes the origin,
-  rejects embedded credentials and keeps permissions scoped to the active
-  server. Back follows web history, then opens the server picker.
-- The Activity handles rotation, folding, keyboards, the system theme and
-  window resizing itself, because recreating it destroys the WebView and any
-  call in it. A new font scale or display density still
-  rebuilds the screen, except during a call.
-- `RendererRecovery.java`: when Android ends the WebView renderer, the shell
-  opens the last page of the selected server again, at most twice a minute;
-  after that it shows the connection error screen. A renderer lost in the
-  background is restored when the user returns. The page address stays in
-  memory and is forgotten when the server changes.
-- The shell expects HTTPS for hosted media, honors Android permission prompts,
-  cancels invalid TLS certificates and allows only same-origin GET/HEAD for
-  top-level documents. The Veyvox web client submits mutations through its API.
-  A user-tapped external HTTP(S) link goes to the system link handler. Explicit
-  HTTP instances show a confirmation; Android denies media access to insecure
-  origins other than loopback. International domains require their ASCII
-  spelling; IPv6 literals are normalized to the Chromium serialization.
-- The APK declares `MODIFY_AUDIO_SETTINGS` so Chromium can select a
-  communication audio device. Microphone access still requires Android's
-  `RECORD_AUDIO` runtime grant and consent for the selected origin.
-- Session identity, REST, WebSocket and the media of calls remain in the web client.
-  The shell stores the chosen server address; it does not own or inject
-  the web login token. Native media permission is limited to the active
-  document's origin and requested Android resources.
-- `AndroidFilePicker.java` gives the selected top-level page a `file-picker-v1`
-  message port. The web platform adapter in `platform/androidFilePicker.ts`
-  uses the Android document picker for the existing file inputs. Chosen
-  files are read through unguessable, single-use local URLs scoped to the
-  same origin; their bytes are never read by the instance server before the
-  web client performs its normal upload. Each selection can stage up to
-  ten known-size files totaling 100 MiB; local reads are bounded by the
-  reported size and the client cancels them on navigation. Android denies the legacy WebView
-  file callback because it cannot identify the requesting frame. Attachments
-  therefore require a web version with the Android file-picker integration.
+- **Rust has no reason to wait for the main thread**, unless a person has to answer. Java calls
+  Rust only to say something, but for `hidden`: Android takes the surface away after it.
+- **The page belongs to the app, not to the activity.** One thread draws, from the first activity to
+  the end of the app. A call goes on when Android takes the window and makes another one.
+- **`unsafe` only at the edges**: `crates/java`, `window/view.rs`, `log.rs` and `entry.rs`.
+- Java has no libraries beyond the SDK, and is compiled with warnings as errors.
 
-- `AndroidScreenShare.java` + `ScreenShareService.java` give the selected
-  top-level page a `screen-share-v1` message port on Android 10+ (API 29+) over
-  secure media origins. Each share requests fresh `MediaProjection` consent,
-  starts a `mediaProjection` foreground service with a Stop action before
-  obtaining the projection, registers `MediaProjection.Callback.onStop` before
-  creating the virtual display, and streams bounded latest-frame JPEG payloads
-  in-process through a single-use same-origin `shouldInterceptRequest` path
-  (`/__veyvox_android_screen/<uuid>`). The web adapter
-  `platform/androidScreenShare.ts` paints frames onto a canvas and publishes
-  `canvas.captureStream()` in the running call as its `screen`,
-  keeping one visible participant and the standard
-  `STREAM`/AFK/stop lifecycle. When the bridge is unavailable (older APK or
-  insecure HTTP), the web client disables Android screen sharing with a clear
-  reason instead of falling back to `getDisplayMedia`.
-- The capture is at most 1920 px on its longer side, 1280 px before Android 12.
-  `ScreenShareService` measures the real display and follows rotation and
-  folding by resizing the same virtual display; the canvas takes the shape of
-  each frame. A frame that comes too soon for the frame rate is sent when its
-  turn comes, so a screen that stops moving is never left on an old picture.
-  From Android 14 the system dialog offers the entire screen first.
-- `AndroidHost.java` gives the same top-level page a `host.v1` port
-  (`platform/androidHost.ts`) for everything else Android has to do for the
-  client. It follows the rules of the other ports: selected origin only, every
-  message checked again, 4 KB at most, closed on navigation. The shell opens
-  with `ready { version: 1, apiLevel, alerts }`, where `alerts` lists the
-  conversations that already have a notification. Both sides ignore a message they do
-  not know and the client sends nothing before `ready`, so any client works in
-  any APK; a new capability adds a message, never changes one.
+## Window, fingers and keyboard
 
-  | Message | Direction | Meaning |
-  |---|---|---|
-  | `labels { labels }` | page to shell | Notification text in the language chosen in Veyvox; `strings.xml` (en, pt) covers the time before it |
-  | `call { active, title, text, muted, canToggleMute }` | page to shell | The call the client is in, or `active: false` |
-  | `call-action { action, channelId? }` | shell to page | `mute`, `unmute` or `leave` from the call notification; `accept` or `decline` from the ring of `channelId` |
-  | `notify { kind, title, body, channelId, spaceId, userId }` | page to shell | Show a notification: `dm`, `mention`, `channel` or `incoming_call` |
-  | `clear { channelId }`, `clear-call`, `clear-all` | page to shell | Withdraw a conversation's notification, the ring, or everything |
-  | `open { channelId, userId, spaceId? }` | shell to page | A tapped notification |
-  | `request { permission }`, `open-settings` | page to shell | Ask for `notifications` or `bluetooth`, or open the app's Android settings |
-  | `permissions { notifications, microphone, camera, bluetooth? }` | shell to page | `granted`, `prompt`, `denied` or `blocked`; sent after `ready`, after an answer and on every return to the app |
-  | `media-denied { reason }` | shell to page | Why a capture request was refused: `busy`, `system_blocked`, `system_denied` or `server_declined` |
-  | `system-theme { dark }` | shell to page | The device's theme, after `ready` and when it changes. The WebView does not report it reliably (Chromium 74 not at all) |
-  | `theme { dark }` | page to shell | The theme on screen, for the system bars |
-  | `presentation { immersive, orientation, keepAwake }` | page to shell | The screen for a game: system bars hidden (a swipe shows them for a moment), `landscape` or `portrait` either way up or `any`, and a screen that stays on. Undone when the page goes away. The page sends it only when `ready` said `presentation: true` (from 1.18.4) |
-  | `error { code }` | shell to page | `call_service_denied`: Android refused the call service |
-- Real-device autofill, blob-based saves and internal Android audio capture
-  still need platform integration before claiming full parity.
+- Java has a `SurfaceView` between the bars of the system, and Rust draws on it with Skia and
+  OpenGL. A turn of the phone, folding, the keyboard, the theme and the language keep the activity.
+- One pixel of the page is as many of the screen as Android says, times the size of text that the
+  person chose, between 0.85 and 1.3. Edges are rounded to pixels of the screen.
+- The keyboard of the screen writes in a copy of the field (`Typing.java`): it cannot wait for the
+  page. `text.rs` says whose version counts. What it covers is taken from the page.
+- Keys of a real keyboard work as on a computer, with Ctrl too.
+- Back closes one thing: a layer, then a screen. At the start it leaves the app, which goes on in
+  the background.
+- While nobody sees the app nothing is drawn, and clocks of the page stand still.
 
-## Calls while the app is not on screen
+**Reading aloud.** Android gets the tree of the page (`spoken.rs`), only after somebody asked: names,
+roles, states, what can be pressed or written in, and what is announced by itself. Exploring by
+touch, moving by swipes and double taps work as in other apps. TalkBack reads nothing but the name
+of a message, so its text is part of that.
 
-`VoiceCallService` is a foreground service that exists only while the page
-reports a call (`AndroidHostController`): from placing or joining it, through
-reconnects, until it ends or the client gives up. It holds no media. The WebView
-stays the only owner of the call; the service keeps the process from being
-suspended and shows the ongoing notification (return, mute or unmute,
-disconnect). The buttons go to the page, which runs the same actions as the
-call controls and reports the result, so a moderator's mute removes the mute
-button.
+## Calls
 
-- Types (`CallServicePolicy`): Android 9 has none, Android 10
-  `mediaPlayback`, Android 11 and later `microphone|mediaPlayback` once the
-  microphone permission is granted. A call joined to listen only runs as
-  `mediaPlayback`.
-- It starts, or gains the microphone type, only while the Activity is on
-  screen; Android refuses both from the background. A refusal is reported to
-  the page and never ends the call.
-- Without the notification permission the service still runs; Android 13 and
-  later then list it only among the active apps.
-- The camera is turned off when the app leaves the screen, because Android
-  stops it there, and the client offers to turn it on again on return.
-- Back at the start of the web history sends the app to the background during a
-  call instead of opening the server picker. Swiping the app away ends the call.
-
-Whether Android keeps two-way audio with the screen locked for a long call, and
-what a manufacturer's battery saver does to it, depends on the device.
+- Calls are threads of the app; a phone allows no programs of its own. Sound goes through `AAudio`
+  as communication, so the volume keys and the echo canceller are those of a call. Headsets with
+  a cable, over USB or Bluetooth, the earpiece and the speaker can be chosen, and the page follows
+  what is plugged in.
+- **Codecs.** H.264 is what the phone has in hardware; VP8, VP9 and AV1 as in
+  [voice.md](voice.md). A camera sends VP8.
+- **Heat and battery.** While the phone is warm or saves its battery a call sends at most 20
+  pictures a second, and when it is hot 12 at half the size (`quality/effort.rs`). What was
+  chosen counts again as soon as the phone is well. Sound is never touched.
+- **At the ear** the screen turns off, but only while the earpiece is used.
+- `CallService` is a foreground service for as long as there is a call. It shows who is in it, with
+  buttons to mute and to leave. Its type is `microphone|mediaPlayback` once the microphone is
+  allowed, else only `mediaPlayback`. It starts only while the app is seen, as Android wants it.
+- The camera is off while nobody sees the app, because Android takes it away.
+- **Sharing the screen** needs Android 10. Android asks every time, and from version 14 offers one
+  app too. The chip of the system ends it as well as the button.
 
 ## Notifications
 
-The page decides what alerts the user, exactly as it does for the browser and
-the desktop app (sounds.md), and the shell only shows it. The switch is the
-**Notifications** page of the app; the browser's own (push.md) is not shown here.
-There is no push service: notifications arrive while Android keeps Veyvox running in the
-background, and stop once it suspends or ends the process. A call keeps it
-running.
+The app decides what is worth one as on a computer ([sounds.md](sounds.md)); the switch is in the
+settings under Android. Private messages with friends, mentions, messages in channels and calls each have a
+category of Android.
 
-- Each kind has its own Android category (`veyvox_dm`, `veyvox_mention`,
-  `veyvox_channel`, `veyvox_incoming_call`). They have no sound of their own,
-  because the page already plays Veyvox's.
-- A conversation has one notification, replaced by its newest message. It is
-  withdrawn when the conversation is read here or on another device, when it is
-  opened, and when the account signs out. A ring goes when it is answered,
-  ends, or after 60 seconds.
-- On a locked screen that hides private content, only "New message" or
-  "Incoming call" shows.
-- A tap carries the server and the account. The shell ignores it if another
-  server is selected, the page if another account is signed in. One that starts
-  the app waits until the client has loaded.
-- Accept only works from a notification of the running process: the Activity is
-  exported, so any app could otherwise answer a call. Decline goes through a
-  receiver no other app can reach.
+- A conversation has one, with its newest message. It goes when that is read, here or elsewhere.
+- **Buttons**: answer and mark as read; accept and decline. While nobody sees the app its
+  connection may be cut, so a button signs in by itself, does it and leaves (`closed.rs`).
+- A ring fills a locked screen with the caller's name and nothing else of the app, and ends when
+  somebody else answers or after a minute.
+- On a locked screen that hides private things only "New message" is seen.
+- Texts are in the language that was chosen in the app (`Labels.java`).
+
+**While the app is closed.** Android freezes an app that nobody looks at after about a minute, and
+ends it later. Only an app that delivers for others can wake it: Veyvox uses the one that the
+person chose, by the rules of [UnifiedPush](https://unifiedpush.org/). It hands over bytes that
+only this app can read; see [push.md](push.md). Without one, notifications come for as long as
+Android lets the app run, and the settings say so. Google's own service is not used: it needs a
+key of one project, which every server and every build of its own would have to share.
+
+## Files, secrets and other apps
+
+- A chosen file is copied before it is used: another app can take it away at any time. What is
+  saved goes to the downloads of the phone.
+- Another app can share text, pictures and files with Veyvox. The person then chooses the
+  conversation, and nothing is sent before they press send.
+- Sessions are encrypted with a key that never leaves the phone (`Secrets.java`), and backups of
+  Android leave the app out.
+- `http://` addresses work, after a warning: everybody on the way can read along.
+- Links open the app that the person chose for them.
+
+## Games and players
+
+Each is a web view that lies behind what Rust draws, which is transparent there. So menus and
+dialogs are in front of it, and only Rust knows for whom a finger is (`Touches.java`). A web view
+gets the page of the game and nothing of the app; what it may ask is what
+[games-platform.md](games-platform.md) says. A game can hide the bars, choose how the phone is held
+and keep the screen on, until it is left.
 
 ## Permissions
 
-Nothing is asked for at launch, and each permission is asked for once.
+Nothing is asked for at the start, and everything when it is first needed: microphone, camera,
+notifications after signing in, Bluetooth in the settings. After a refusal the settings under
+Android say what is off and open those of the system.
 
-- **Microphone and camera** are requested on first use. Android's own dialog is
-  the only one then: its answer also approves the selected server. Approvals are
-  kept per server and per device kind (`approved-media` preferences), so later
-  launches ask nothing. The app's own question appears only for another server,
-  when Android already allows the device (`PermissionState.asksAboutServer`).
-- Requests that arrive together, such as camera and microphone on joining, wait
-  in a queue of eight and are answered one at a time. A refusal also answers the
-  waiting requests for the same thing.
-- After a refused microphone, joining a call does not ask again: the user joins
-  as a listener, and the "Allow microphone" banner asks when tapped.
-- **Notifications** are requested once per device after signing in
-  (`AndroidNotificationPrompt`), never during a call, with Android's dialog only.
-- **Bluetooth**, needed for a headset from Android 12 on, is requested in
-  Settings, Android.
-- **Screen capture** is the exception: Android requires consent for every share
-  and gives apps no way to keep it.
+## Coming from the app before 1.19
 
-In this WebView the Permissions API always answers `prompt`. The web client reads
-the state through `platform/mediaPermission.ts`, which asks the shell.
-
-"Only this time" in Android's dialog ends with the session, so Android asks again.
-
-That page (`AndroidPanel`) shows each state, sends a test notification and opens
-the Android settings, the only way back once Android stops showing its dialog.
-A microphone or camera request that fails for that reason says so.
+It has the same name and key, so Android puts this one in its place. The server, the session and
+drafts of the app that was a web view are taken over once (`adoption.rs`, `crates/old-app`), and
+its files deleted after that worked.
 
 ## Build and test
 
-Use JDK 17, Android SDK platform 34 and build tools 34.0.0. The Java shell
-and resources are packaged with AAPT2 and D8, without ABI-specific
-libraries. The APK keeps application ID `io.github.bernardokcosta.veyvox`,
-API 28 minimum, and a `versionCode` from the version (`scripts/versions.mjs`), in which a beta comes before its release.
-The version is read from `packages/mobile/package.json`.
+It needs the target of Rust (`rustup target add aarch64-linux-android x86_64-linux-android`), a JDK
+of 17 or later, and of the Android SDK `platforms;android-36`, `build-tools;36.0.0` and
+`ndk;30.0.16248370`. An older NDK does not fit WebRTC, which is downloaded and checked.
 
 ```bash
-pnpm --filter @veyvox/mobile typecheck
-pnpm --filter @veyvox/mobile test
-pnpm --filter @veyvox/mobile build:apk
+cargo build -p veyvox-package
+target/debug/veyvox-package library --arch arm64 --ndk "$ANDROID_HOME/ndk/30.0.16248370"
+target/debug/veyvox-package library --arch x64 --ndk "$ANDROID_HOME/ndk/30.0.16248370"
+target/debug/veyvox-package apk --arm64 <library> --x64 <library> --out dist
+bash crates/android/tests/smoke.sh      # with the app in an emulator, and target/debug/veyvox
 ```
 
-Output: `packages/mobile/dist/Veyvox-<version>-android.apk` and its SHA-256
-sidecar. The Android workflow compiles unsigned, then signs in a different
-step. Preview keys are disposable and cannot update APKs signed with another
-key. Tag signing requires the dedicated secrets. The emulator installs the
-same APK artifact, starts an isolated Veyvox server with its built web
-client, and uses Android input to verify address paste, web login and chat.
+- `library` prints where it is. It uses the profile `phone`: small, but for what draws and
+  works on sound and pictures. `--profile dev` is there sooner.
+- `apk` writes `Veyvox-<version>-android.apk` and its checksum. A tag is signed with the key of
+  releases (`ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_KEYSTORE_PASSWORD`) and fails
+  without it. Everything else gets a key for tries, and cannot replace a released app.
+- The number of a version for Android has a beta before what it becomes; there is room for betas
+  of `x.y.0` only.
+- `smoke.sh` signs in, reads, writes, turns the phone, sends a file and starts again, by the names
+  that a screen reader gets. CI runs it for every change of the app (`mobile-android.yml`).
+- What the app says about itself is in the log of the phone: `adb logcat -s Veyvox`.
+
+An emulator has no earpiece, no proximity sensor and no codecs in hardware: try those on a phone.

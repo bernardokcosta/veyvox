@@ -61,11 +61,11 @@ Consulte o [funcionamento do desktop](docs/systems/desktop.md) e os [limites de 
 
 **Android:** baixe o `Veyvox-<version>-android.apk` na mesma página de
 [Releases](https://github.com/bernardokcosta/veyvox/releases). O
-[aplicativo Android](docs/systems/mobile-native.md) abre sua instância no WebView
-do sistema, no Android 9 ou mais recente, com chat, chamadas de voz e vídeo e a
-câmera; o compartilhamento de tela exige Android 10. As chamadas exigem uma
-instância com HTTPS. Não há serviço de push: as notificações chegam enquanto o
-Android mantém o aplicativo em execução.
+[aplicativo Android](docs/systems/mobile-native.md) é nativo, para o Android 9 ou
+mais recente, com chat, chamadas de voz e vídeo, câmera, jogos e compartilhamento a
+partir de outros aplicativos; o compartilhamento de tela exige Android 10. Para
+receber notificações com o aplicativo fechado é preciso um aplicativo que as entregue
+por [UnifiedPush](https://unifiedpush.org/), como o ntfy.
 
 **iPhone e outros celulares:** abra sua instância no navegador e use
 **Adicionar à tela inicial / Instalar**, quando disponível. O PWA tem interface
@@ -172,7 +172,7 @@ pnpm gen-icons
 
 O monorepo TypeScript estrito usa React 19/Vite/Tailwind/Zustand na web,
 Electron 45 no desktop e um servidor em Rust com SQLite e mediasoup; o aplicativo
-Android é um pequeno shell Java com WebView. Os pacotes usam
+Android também é em Rust. Os pacotes usam
 `@veyvox/*`. Leia [AGENTS.md](AGENTS.md) e a
 [especificação do subsistema](docs/systems/) antes de mudar o comportamento.
 Os comandos de desenvolvimento local não implicam implantação em produção.

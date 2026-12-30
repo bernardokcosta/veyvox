@@ -9,17 +9,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const workflow = (name) => readBuildYaml(read(`.github/workflows/${name}.yml`));
 
-test('mobile package stays in lockstep and Android-only', () => {
-  const root = JSON.parse(read('package.json'));
-  const mobile = JSON.parse(read('packages/mobile/package.json'));
-  assert.equal(mobile.name, '@veyvox/mobile');
-  assert.equal(mobile.version, root.version);
-  assert.equal(mobile.scripts.test, 'node --test "test/*.test.mjs"');
-  const manifest = read('packages/mobile/android/AndroidManifest.xml');
-  assert.match(manifest, /package="io\.github\.bernardokcosta\.veyvox"/);
-  assert.match(manifest, /android:name="\.VeyvoxActivity"/);
-});
-
 test('release publishes the APK on the same draft before flipping it public', () => {
   const release = workflow('release');
   assert.equal(release.jobs['mobile-apk'].uses, './.github/workflows/mobile-android.yml');
@@ -41,19 +30,22 @@ test('release publishes the APK on the same draft before flipping it public', ()
   assert.ok(!expectedDesktopAssets('1.17.17').some((name) => name.endsWith('.apk')));
 });
 
-test('the build context of the image has no output of the Android build', () => {
-  const excludes = read('.dockerignore').split(/\r?\n/);
-  assert.ok(excludes.includes('packages/mobile/target'));
-  assert.ok(excludes.includes('packages/mobile/dist'));
+test('the app is made with the tools that its workflow installs', () => {
+  const builder = read('crates/package/src/android.rs');
+  const jobs = workflow('mobile-android').jobs;
+  const installed = Object.values(jobs)
+    .flatMap(({ steps }) => steps.map((step) => step.with?.packages ?? ''))
+    .join(' ');
+  for (const [name, folder] of [['PLATFORM', 'platforms'], ['TOOLS', 'build-tools']]) {
+    const [, version] = builder.match(new RegExp(`const ${name}: &str = "([^"]+)";`));
+    assert.ok(installed.includes(`${folder};${version}`), `${folder};${version}`);
+  }
+  assert.match(installed, /\bndk;30\./);
 });
 
-test('mobile spec exists and the build keeps the canonical APK name', () => {
-  assert.ok(fs.existsSync(path.join(ROOT, 'docs/systems/mobile-native.md')));
-  const check = read('packages/mobile/scripts/check.mjs');
-  assert.ok(check.includes('io.github.bernardokcosta.veyvox'));
-  const builder = read('packages/mobile/scripts/build-android.mjs');
-  for (const step of ['aapt2', 'AndroidManifest.xml', 'com.android.tools.r8.D8', 'badging', 'apksigner', 'ANDROID_RELEASE_KEYSTORE_BASE64', 'Veyvox-${pkg.version}-android.apk']) {
-    assert.ok(builder.includes(step), step);
-  }
-  assert.doesNotMatch(builder, /candidates\.sort/);
+// Android knows the app by both, and by the key.
+test('the app keeps the name under which people have it', () => {
+  const manifest = read('crates/android/AndroidManifest.xml');
+  assert.match(manifest, /package="io\.github\.bernardokcosta\.veyvox"/);
+  assert.match(manifest, /android:name="\.VeyvoxActivity"/);
 });

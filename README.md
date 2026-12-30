@@ -61,10 +61,10 @@ See [desktop behavior](docs/systems/desktop.md) and [signing and security limits
 
 **Android:** download `Veyvox-<version>-android.apk` from the same
 [Releases](https://github.com/bernardokcosta/veyvox/releases) page. The
-[Android app](docs/systems/mobile-native.md) opens your instance in the system
-WebView on Android 9 or newer, with chat, voice and video calls and the camera;
-screen sharing needs Android 10. Calls need an HTTPS instance. There is no push
-service: notifications arrive while Android keeps the app running.
+[Android app](docs/systems/mobile-native.md) is native, for Android 9 or newer,
+with chat, voice and video calls, the camera, games and sharing from other apps;
+screen sharing needs Android 10. Notifications while the app is closed need an app
+that delivers them by [UnifiedPush](https://unifiedpush.org/), such as ntfy.
 
 **iPhone and other phones:** open your instance in the browser and use
 **Add to Home Screen / Install** where supported. The PWA has a touch-oriented
@@ -171,7 +171,7 @@ pnpm gen-icons
 
 The strict TypeScript monorepo uses React 19/Vite/Tailwind/Zustand on the web,
 Electron 45 on desktop and a server in Rust with SQLite and mediasoup; the Android
-app is a small Java WebView shell. Workspace packages use `@veyvox/*`. Read [AGENTS.md](AGENTS.md) and the relevant
+app is in Rust too. Workspace packages use `@veyvox/*`. Read [AGENTS.md](AGENTS.md) and the relevant
 [subsystem specification](docs/systems/) before changing behavior. No production
 deployment is implied by local development commands.
 

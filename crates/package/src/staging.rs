@@ -9,6 +9,8 @@ use std::{
 use anyhow::{Context as _, Result, bail};
 use veyvox_update::Arch;
 
+use crate::crates;
+
 /// Which icons there are for Linux, in pixels.
 pub(crate) const ICON_SIZES: [u32; 8] = [16, 32, 48, 64, 128, 256, 512, 1024];
 
@@ -29,6 +31,12 @@ pub(crate) struct Order {
     pub(crate) cache: PathBuf,
     /// Where the package goes.
     pub(crate) out: PathBuf,
+}
+
+impl Order {
+    pub(crate) fn webrtc_licence(&self) -> PathBuf {
+        self.webrtc.join("LICENSE.md")
+    }
 }
 
 /// The folder of the repository: this program only runs where it was built.
@@ -59,19 +67,28 @@ pub(crate) fn put_programs(order: &Order, folder: &Path, names: [&str; 3]) -> Re
         .try_for_each(|(program, name)| put(program, &folder.join(name), Access::Run))
 }
 
-/// Puts the licences of everything in the programs into a folder.
+/// Puts the licences of everything in the programs into a folder. That of WebRTC is this file.
 ///
 /// # Errors
 ///
 /// If one is missing or cannot be copied.
-pub(crate) fn put_licences(order: &Order, folder: &Path) -> Result<()> {
+pub(crate) fn put_licences(webrtc: &Path, folder: &Path) -> Result<()> {
     let repository = repository();
-    let ours = [("LICENSE", "LICENSE.txt"), ("NOTICE", "NOTICE.txt")];
+    let ours = [
+        ("LICENSE", "LICENSE.txt"),
+        ("NOTICE", "NOTICE.txt"),
+        ("packages/web/public/fonts/OFL.txt", "LICENSE.DMSans.txt"),
+        (
+            "packages/web/public/fonts/Inter-OFL.txt",
+            "LICENSE.Inter.txt",
+        ),
+    ];
     for (from, to) in ours {
         put(&repository.join(from), &folder.join(to), Access::Read)?;
     }
-    let webrtc = order.webrtc.join("LICENSE.md");
-    put(&webrtc, &folder.join("LICENSE.webrtc.md"), Access::Read)
+    let crates = folder.join("LICENSE.crates.txt");
+    write(&crates, crates::licences()?, Access::Read)?;
+    put(webrtc, &folder.join("LICENSE.webrtc.md"), Access::Read)
 }
 
 /// Who can do what with a file on Linux and macOS.
@@ -193,7 +210,7 @@ mod tests {
         let stage = folder.path().join("stage");
 
         put_programs(&order, &stage, ["veyvox", "veyvox-call", "veyvox-embed"]).unwrap();
-        put_licences(&order, &stage).unwrap();
+        put_licences(&order.webrtc_licence(), &stage).unwrap();
 
         assert_eq!(fs::read_to_string(stage.join("veyvox")).unwrap(), "the app");
         assert_eq!(

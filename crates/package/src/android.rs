@@ -28,6 +28,11 @@ const TOOLS: &str = "36.0.0";
 /// The library, as `System.loadLibrary` wants it.
 const LIBRARY: &str = "libveyvox_android.so";
 
+/// Where the licences are in the package.
+const LICENCES: &str = "assets/licences";
+/// What [`crate::library`] puts beside a library.
+pub(crate) const WEBRTC_LICENCE: &str = "LICENSE.webrtc.md";
+
 /// The key of a release and its password.
 const KEYSTORE: &str = "ANDROID_RELEASE_KEYSTORE_BASE64";
 const PASSWORD: &str = "ANDROID_RELEASE_KEYSTORE_PASSWORD";
@@ -47,8 +52,6 @@ const SOUNDS: [&str; 2] = ["call_ringing", "message"];
 pub(crate) struct Order {
     /// What cargo made for each kind of processor, as Android calls that.
     pub(crate) libraries: Vec<(&'static str, PathBuf)>,
-    /// Compiled Java that belongs to a library, such as that of WebRTC.
-    pub(crate) jars: Vec<PathBuf>,
     pub(crate) sdk: PathBuf,
     /// Where the key for tries stays, so that one can replace another on a phone.
     pub(crate) cache: PathBuf,
@@ -91,15 +94,19 @@ pub(crate) fn package(order: &Order, version: &str) -> Result<PathBuf> {
     link.args(["-o", "parts.apk", "resources.zip"]);
     run(&mut link)?;
 
-    compile(order, &tools, work)?;
+    compile(&tools, work)?;
     for (kind, library) in &order.libraries {
         let place = work.join("lib").join(kind).join(LIBRARY);
         staging::put(library, &place, Access::Read)?;
     }
-    // Libraries stay as they are: Android maps them right out of the package.
+    let (_, library) = &order.libraries[0];
+    let webrtc = library.with_file_name(WEBRTC_LICENCE);
+    staging::put_licences(&webrtc, &work.join(LICENCES))?;
     let mut add = jdk("jar");
-    add.args(["--update", "--no-manifest", "--no-compress", "--file"]);
-    add.args(["parts.apk", "classes.dex", "lib"]);
+    // Libraries are packed too, and Android unpacks the one it needs when it installs: for a
+    // package with two of them that takes less room on the phone than leaving them as they are.
+    add.args(["--update", "--no-manifest", "--file", "parts.apk"]);
+    add.args(["classes.dex", "lib", LICENCES]);
     run(add.current_dir(work))?;
     let mut align = tools.native("zipalign", work);
     align.args(["-P", "16", "-f", "4", "parts.apk", "aligned.apk"]);
@@ -179,24 +186,23 @@ fn copy(from: &Path, to: &Path) -> Result<()> {
 }
 
 /// From Java to what phones run: `classes.dex` in `work`.
-fn compile(order: &Order, tools: &Tools, work: &Path) -> Result<()> {
+fn compile(tools: &Tools, work: &Path) -> Result<()> {
     let mut sources = Vec::new();
     find(&work.join("java"), "java", &mut sources)?;
     let classes = work.join("classes");
-    let jars = [tools.platform.clone()]
-        .into_iter()
-        .chain(order.jars.clone());
     let mut javac = jdk("javac");
     javac.args(["--release", "8", "-Xlint:deprecation", "-Xlint:-options"]);
     javac.args(["-Werror", "-encoding", "UTF-8", "-classpath"]);
-    javac.arg(env::join_paths(jars)?).arg("-d").arg(&classes);
+    javac.arg(&tools.platform).arg("-d").arg(&classes);
     run(javac.args(&sources))?;
 
     let mut compiled = Vec::new();
     find(&classes, "class", &mut compiled)?;
     // There are more of them than a command may have words.
-    let all = compiled.iter().chain(&order.jars);
-    let all: Vec<_> = all.map(|file| file.display().to_string()).collect();
+    let all: Vec<_> = compiled
+        .iter()
+        .map(|file| file.display().to_string())
+        .collect();
     fs::write(work.join("classes.txt"), all.join("\n"))?;
     let mut d8 = tools.java("d8.jar");
     d8.current_dir(work).arg("com.android.tools.r8.D8");

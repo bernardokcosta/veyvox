@@ -69,7 +69,7 @@ fn put_entry(root: &Path, exec: &str) -> Result<()> {
 fn put_system(order: &Order, root: &Path) -> Result<()> {
     let home = root.join(HOME);
     staging::put_programs(order, &home, [PROGRAM, ENGINE, EMBED])?;
-    staging::put_licences(order, &home)?;
+    staging::put_licences(&order.webrtc_licence(), &home)?;
     put_entry(root, &format!("/{HOME}/{PROGRAM}"))?;
     // The updater of 1.18 starts the app by its old name after it has installed this.
     link(PROGRAM, &home.join("Backspace Fork"))?;

@@ -485,18 +485,18 @@ unconfirmed. Fork releases do not invoke upstream-only Flatpak metadata writes.
 
 ### Android APK
 
-Every tag also ships `Veyvox-<version>-android.apk`: the ABI-independent
-Android WebView shell built from `packages/mobile` (JDK 17, Android SDK 34)
-by the reusable `.github/workflows/mobile-android.yml` workflow. PR
+Every tag also ships `Veyvox-<version>-android.apk`: the native app for
+64-bit ARM and Intel, built from `crates/android` by the reusable
+`.github/workflows/mobile-android.yml` workflow. PR
 builds sign with an ephemeral CI keystore (install-check only); tag
 builds require the dedicated release-keystore secrets and fail closed
 without them, so every published APK shares one certificate. The APK
 travels as the `android-apk` artifact — deliberately outside the
 `release-*` pattern so the desktop `validate` job keeps assembling
 exactly its 16-file inventory. The build verifies package ID,
-version name/code, API floor (28), manifest permissions, launcher DEX
-and signature. A second job installs the digest-verified APK on an API-34
-emulator and exercises the real web login and chat. The sole publisher hashes the APK
+version name/code, API floor (28), activity, alignment and signature.
+Another job installs the digest-verified APK on an API-34 emulator and signs
+in, reads, writes and sends a file against a real server. The sole publisher hashes the APK
 against its sidecar and uploads it to the same draft with the 16 desktop
 assets through the existing API client. Publication requires the
 complete remote inventory, including the exact APK bytes. Reruns reuse

@@ -61,8 +61,9 @@ test('a signed list about other packages is refused', async (t) => {
 
 test('the names are those that the packaging program makes', async () => {
   const source = await fs.readFile(new URL('crates/package/src/release.rs', root), 'utf8');
-  const names = [...source.matchAll(/"Veyvox-1\.2\.3-([^"]+)"/g)].map(([, suffix]) => `Veyvox-1.2.3-${suffix}`);
-  assert.deepEqual([...new Set(names)].sort(), expectedDesktopPackages('1.2.3'));
+  const engines = [...source.matchAll(/"(Veyvox-1\.2\.3-[^"]+)"/g)].map(([, name]) => name);
+  const packages = await fs.readFile(new URL('crates/package/tests/names.txt', root), 'utf8');
+  assert.deepEqual([...packages.trim().split(/\r?\n/), ...engines].sort(), expectedDesktopPackages('1.2.3'));
 });
 
 test('the ten choices of the web client are the packages of a release', async () => {

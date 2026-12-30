@@ -141,7 +141,7 @@ fn copyright() -> String {
          Copyright: the authors of Veyvox, see /opt/Veyvox/NOTICE.txt\n\
          License: AGPL-3.0-only\n \
          The whole text is in /opt/Veyvox/LICENSE.txt, and the licences of what others wrote\n \
-         are in /opt/Veyvox/NOTICE.txt and /opt/Veyvox/LICENSE.webrtc.md.\n"
+         are beside it in NOTICE.txt and the other files LICENSE.*.\n"
     )
 }
 

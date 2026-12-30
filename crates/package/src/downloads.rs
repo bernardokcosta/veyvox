@@ -125,6 +125,26 @@ pub(crate) const fn webrtc(system: System, arch: Arch) -> (Download, &'static st
     }
 }
 
+/// The same for Android.
+pub(crate) const fn webrtc_for_android(arch: Arch) -> (Download, &'static str) {
+    match arch {
+        Arch::X64 => (
+            Download {
+                url: "https://github.com/livekit/rust-sdks/releases/download/webrtc-a6e4448/webrtc-android-x64-release.zip",
+                sha256: "a505a123f1a78861c1294868355da4b1efce55b6d74630dfd0bc787c46d0b514",
+            },
+            "android-x64-release",
+        ),
+        Arch::Arm64 => (
+            Download {
+                url: "https://github.com/livekit/rust-sdks/releases/download/webrtc-a6e4448/webrtc-android-arm64-release.zip",
+                sha256: "7641a3e48fc13462a6cf1411e4fba21563c47c0087bc4806df105f5c05786a80",
+            },
+            "android-arm64-release",
+        ),
+    }
+}
+
 /// Look for `WEBRTC_TAG` when this changes.
 #[cfg(test)]
 const WEBRTC_SYS_BUILD: &str = "0.3.22";
@@ -296,6 +316,7 @@ mod tests {
         let all = SYSTEMS
             .iter()
             .flat_map(|system| [webrtc(*system, Arch::X64).0, webrtc(*system, Arch::Arm64).0])
+            .chain([Arch::X64, Arch::Arm64].map(|arch| webrtc_for_android(arch).0))
             .chain([Arch::X64, Arch::Arm64].map(|arch| llvm(arch).0))
             .chain([NSIS, runtime(Arch::X64), runtime(Arch::Arm64)]);
         for download in all {
@@ -315,14 +336,11 @@ mod tests {
             "is WEBRTC_TAG of the new one the same?"
         );
 
-        for system in SYSTEMS {
-            for arch in [Arch::X64, Arch::Arm64] {
-                let (download, folder) = webrtc(system, arch);
-                assert!(
-                    download
-                        .url
-                        .ends_with(&format!("/webrtc-a6e4448/webrtc-{folder}.zip"))
-                );
+        for arch in [Arch::X64, Arch::Arm64] {
+            let all = SYSTEMS.map(|system| webrtc(system, arch));
+            for (download, folder) in all.into_iter().chain([webrtc_for_android(arch)]) {
+                let ending = format!("/webrtc-a6e4448/webrtc-{folder}.zip");
+                assert!(download.url.ends_with(&ending));
             }
         }
     }

@@ -10,7 +10,8 @@ test('a pull request runs the long jobs its files are for', () => {
   assert.deepEqual(needed('crates/server/src/main.rs'), ['image']);
   assert.deepEqual(needed('packages/web/src/App.tsx'), ['image']);
   assert.deepEqual(needed('packages/desktop/src/main.ts'), ['windows']);
-  assert.deepEqual(needed('docs/a.md', 'packages/mobile/package.json'), ['android']);
+  assert.deepEqual(needed('docs/a.md', 'vendor/blitz-dom/src/lib.rs'), ['android']);
+  assert.deepEqual(needed('crates/android/src/app.rs', 'crates/ui/src/app.rs'), ['image', 'android']);
   assert.deepEqual(needed('pnpm-lock.yaml'), ['image', 'windows']);
 });
 

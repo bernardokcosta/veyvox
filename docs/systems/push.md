@@ -1,11 +1,12 @@
 # Web Push
 
-Browser notifications that arrive while Veyvox is closed. This covers browsers and installed web
-apps; the desktop and Android apps do not use it.
+Notifications that arrive while Veyvox is closed, in browsers, installed web apps and the
+[Android app](mobile-native.md). The app for computers does not use it: it stays in the tray.
 
 ## What leaves the server
 
-A push goes to the service of the browser's maker, which sees:
+A push goes to the service of the browser's maker, or on Android to that of the app which the
+person chose for it ([UnifiedPush](https://unifiedpush.org/)). It sees:
 
 - the subscription's address, the time, the size and the server's IP address;
 - the lifetime, urgency and a topic (a hash of the address and tag, so it names nothing);
@@ -92,7 +93,7 @@ paused for 1 minute, doubling to 1 hour.
 ## Client rules
 
 - Never ask for the notification permission by itself; only the settings switch does.
-- Needs a secure context. Not offered in the desktop or Android app.
+- Needs a secure context. Not offered in the app for computers.
 - Register again when the token changes, and resubscribe if the server's key differs.
 - On sign-out, tell the server first, then unsubscribe in the browser.
 - Notifications of open clients go through the same worker with the same `kind` and `tag`, so one
@@ -106,5 +107,6 @@ The server does not know which device is being looked at, so another device may 
 |------|------|
 | `crates/services/src/push/` | subscriptions, who is notified, encryption, the outbox |
 | `crates/server/src/http/push.rs` | routes |
+| `crates/android/src/push/` | the Android side: asking to be told, and opening what comes |
 | `packages/web/public/push-sw.js` | the worker |
 | `packages/web/src/platform/webPush.ts`, `components/WebPushController.tsx` | the browser side |

@@ -2,8 +2,10 @@
 //! installed apps about it. See the section about packages in `docs/systems/clients.md`.
 
 mod android;
+mod crates;
 mod downloads;
 mod engine;
+mod library;
 mod linux;
 mod lists;
 mod macos;
@@ -40,10 +42,11 @@ the WebRTC in the engine) and --out (a folder), and takes --arch x64|arm64 and -
               --sandbox  an installer for tests, which changes nothing outside of this folder
   deb rpm appimage dmg
 
-  apk         for Android. --arm64 and --x64 (the libraries that cargo made, or only one of
-              them), --sdk (else that in ANDROID_HOME), --jar (what WebRTC has in Java), --out,
-              --cache. A tag is signed with the key of releases, and everything else with one
-              for tries that stays in the cache
+  library     what cargo makes for the next one. --arch, --ndk (else that in
+              ANDROID_NDK_HOME), --profile (else phone), --cache
+  apk         for Android. --arm64 and --x64 (the libraries, or only one of them), --sdk (else
+              that in ANDROID_HOME), --out, --cache. A tag is signed with the key of releases,
+              and everything else with one for tries that stays in the cache
 
 What the app loads when somebody opens a game for the first time, into the folder --out:
   chromium    --system windows|linux|macos, --arch, --cache
@@ -84,6 +87,11 @@ fn main() -> Result<()> {
         "rpm" => linux::rpm::package(&options.only_order()?)?,
         "appimage" => linux::appimage::package(&options.only_order()?)?,
         "dmg" => macos::package(&options.only_order()?)?,
+        "library" => {
+            let order = options.library()?;
+            options.end()?;
+            library::build(&order)?
+        }
         "apk" => {
             let order = options.phone()?;
             options.end()?;
@@ -240,6 +248,21 @@ impl Options {
         })
     }
 
+    fn library(&mut self) -> Result<library::Order> {
+        let arch = self.take("arch").context("--arch is missing")?;
+        let ndk = self
+            .take("ndk")
+            .or_else(|| env::var("ANDROID_NDK_HOME").ok());
+        Ok(library::Order {
+            arch: arch.parse::<Named>()?.0,
+            ndk: ndk
+                .context("--ndk is missing, and ANDROID_NDK_HOME is not set")?
+                .into(),
+            profile: self.take("profile").unwrap_or_else(|| "phone".to_owned()),
+            cache: self.cache(),
+        })
+    }
+
     fn phone(&mut self) -> Result<android::Order> {
         let kinds = [("arm64", "arm64-v8a"), ("x64", "x86_64")];
         let libraries = kinds.into_iter().filter_map(|(option, kind)| {
@@ -250,7 +273,6 @@ impl Options {
         let sdk = self.take("sdk").or_else(|| env::var("ANDROID_HOME").ok());
         Ok(android::Order {
             libraries,
-            jars: self.take("jar").map(PathBuf::from).into_iter().collect(),
             sdk: sdk
                 .context("--sdk is missing, and ANDROID_HOME is not set")?
                 .into(),

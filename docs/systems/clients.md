@@ -1,7 +1,7 @@
 # Clients in Rust
 
-How the app for Windows, macOS and Linux is built. It takes the place of the Electron app in
-[desktop.md](desktop.md).
+How the app for Windows, macOS and Linux is built, and what it has in common with the one for
+[Android](mobile-native.md). It takes the place of the Electron app in [desktop.md](desktop.md).
 
 ## The operating system
 

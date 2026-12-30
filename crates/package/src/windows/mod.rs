@@ -38,7 +38,7 @@ pub(crate) fn setup(order: &Order, runtime: &Path, sandbox: Option<&Path>) -> Re
     let stage = work.path().join("stage");
     let programs = ["Veyvox.exe", "veyvox-call.exe", "veyvox-embed.dll"];
     staging::put_programs(order, &stage, programs)?;
-    staging::put_licences(order, &stage)?;
+    staging::put_licences(&order.webrtc_licence(), &stage)?;
     for name in RUNTIME {
         staging::put(&runtime.join(name), &stage.join(name), Access::Read)?;
     }

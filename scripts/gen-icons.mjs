@@ -140,7 +140,7 @@ export async function generateIcons(root = ROOT) {
   const build = join(root, 'packages/desktop/build');
   const resources = join(root, 'packages/desktop/resources');
   const web = join(root, 'packages/web/public/icons');
-  const android = join(root, 'packages/mobile/android/res/drawable');
+  const android = join(root, 'crates/android/res/drawable');
   const write = (file, bytes) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, bytes); };
   write(join(brand, 'app-icon-1024.png'), await renderPng(app, 1024));
   for (const size of [16, 32, 48, 64, 128, 256, 512, 1024]) write(join(build, `icons/${size}x${size}.png`), await renderPng(app, size));

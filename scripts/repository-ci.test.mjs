@@ -39,7 +39,7 @@ test('actions of others are pinned to a commit, and tokens can only read by defa
 });
 
 test('only a tag is built with the keys of the Android release', () => {
-  const sign = workflow('mobile-android.yml').jobs['build-apk'].steps.find(({ run }) => run?.endsWith('--sign'));
+  const sign = workflow('mobile-android.yml').jobs['build-apk'].steps.find(({ env }) => env?.ANDROID_RELEASE_KEYSTORE_BASE64);
   for (const value of Object.values(sign.env)) {
     assert.match(value, /^\$\{\{ github\.ref_type == 'tag' && secrets\./);
   }

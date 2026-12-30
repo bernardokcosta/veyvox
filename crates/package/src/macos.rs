@@ -67,7 +67,7 @@ fn put_bundle(order: &Order, bundle: &Path) -> Result<()> {
     let programs = contents.join("MacOS");
     staging::put_programs(order, &programs, [PROGRAM, ENGINE, EMBED])?;
     let resources = contents.join("Resources");
-    staging::put_licences(order, &resources)?;
+    staging::put_licences(&order.webrtc_licence(), &resources)?;
     let icon = staging::icons().join("icon.icns");
     staging::put(&icon, &resources.join("icon.icns"), Access::Read)?;
     staging::write(&contents.join("Info.plist"), about()?, Access::Read)

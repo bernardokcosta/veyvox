@@ -39,7 +39,7 @@ pub(crate) fn package(order: &Order) -> Result<PathBuf> {
     let root = work.path().join("root");
     let programs = root.join("usr/bin");
     staging::put_programs(order, &programs, [PROGRAM, ENGINE, EMBED])?;
-    staging::put_licences(order, &root.join("usr/share/doc/veyvox"))?;
+    staging::put_licences(&order.webrtc_licence(), &root.join("usr/share/doc/veyvox"))?;
     put_entry(&root, "AppRun")?;
     staging::write(&root.join("AppRun"), APP_RUN, Access::Run)?;
     // Programs that put such files into the menu look for these at the top.

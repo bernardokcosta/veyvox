@@ -62,7 +62,6 @@ crates/package/   — the program `veyvox-package`: installers and packages of t
 packages/shared/  — types, permissions, constants of the clients
 packages/web/     — React 19 + Vite + Tailwind 3 + Zustand 5 SPA (served by the server in prod)
 packages/desktop/ — Electron 45 wrapper (main, preload, keybinds); no longer released, replaced by crates/desktop
-packages/mobile/  — Android WebView shell (Java in android/, built by scripts/build-android.mjs)
 examples/bots/    — bots that show the API
 benchmarks/       — chat, database, calls, failures of calls, games; in no release
 scripts/          — Node tooling and the parts of install.sh/update.sh; NOT workspace packages
