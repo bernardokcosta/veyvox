@@ -23,7 +23,7 @@ macro_rules! packed {
     ($($path:literal),* $(,)?) => {
         /// The files that are part of the program.
         const PACKED: &[(&str, &[u8])] = &[
-            $(($path, include_bytes!(concat!("../../../packages/web/public", $path)))),*
+            $(($path, include_bytes!(concat!("../../ui/assets", $path)))),*
         ];
     };
 }

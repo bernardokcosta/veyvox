@@ -27,11 +27,15 @@ const GAMES: [&str; 2] = [
     veyvox_pages::frame::SCRIPT,
     include_str!("../../web/page/games.js"),
 ];
+const OLD_APP: &str = include_str!("../../web/page/old-app.css");
 const WORKER: &str = include_str!("../../web/page/sw.js");
 /// Where every language is. A page loads the one it needs, and keeps only that.
 const TEXTS: &str = "texts";
-/// Files that have the same name in every version.
-const STILL: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../packages/web/public");
+/// Shows what the server tells a browser while the page is not open.
+const NOTIFICATIONS: &str = include_str!("../../web/page/push-sw.js");
+/// Pictures, sounds and letters. They have the same name in every version.
+const STILL: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../ui/assets");
+const STILL_FOLDERS: [&str; 3] = ["fonts", "icons", "sounds"];
 
 /// Dioxus keeps every style an element ever had when its `style` changes, for those that are
 /// written one by one. Here they always come together, and what is left out is gone, as in the
@@ -62,13 +66,13 @@ fn main() -> Result<()> {
     assets.add("voice.js", VOICE);
     assets.add("games.js", GAMES.concat());
     assets.add("voice.wasm", program::voice()?);
-    assets.add("style.css", veyvox_ui::STYLE);
+    assets.add("style.css", [veyvox_ui::STYLE, OLD_APP].concat());
     for language in Language::ALL {
         let name = format!("{TEXTS}/{}.json", language.code());
         assets.add(&name, Catalog::file(*language));
     }
 
-    let page = page(assets, &fs::canonicalize(STILL)?)?;
+    let page = page(assets)?;
     page.write(&folder, !is_fast)?;
     println!("{}", folder.display());
     Ok(())
@@ -76,7 +80,7 @@ fn main() -> Result<()> {
 
 /// Everything that the server delivers. `assets` are the files whose names change with what
 /// is in them.
-fn page(assets: Files, still: &std::path::Path) -> Result<Files> {
+fn page(assets: Files) -> Result<Files> {
     let place = format!("assets/{}", assets.version());
     let mut kept = Files::default();
     kept.add_below(&place, assets);
@@ -98,11 +102,12 @@ fn page(assets: Files, still: &std::path::Path) -> Result<Files> {
         .replace("'{{files}}'", &names.join(", "));
     let mut all = kept;
     // The browser loads them when it needs them.
-    all.add_folder(still)?;
-    // They are part of the page before this one.
-    for name in ["page-init.js", "sw-rollover.js"] {
-        all.remove(name);
+    for name in STILL_FOLDERS {
+        let mut folder = Files::default();
+        folder.add_folder(&fs::canonicalize(STILL)?.join(name))?;
+        all.add_below(name, folder);
     }
+    all.add("push-sw.js", NOTIFICATIONS);
     all.add("sw.js", worker);
     Ok(all)
 }
@@ -120,7 +125,7 @@ mod tests {
     }
 
     fn made(program: &str) -> Files {
-        page(assets(program), &fs::canonicalize(STILL).unwrap()).unwrap()
+        page(assets(program)).unwrap()
     }
 
     #[test]
@@ -149,7 +154,18 @@ mod tests {
         assert!(!worker.contains("/pt.json"));
         assert!(worker.contains("/texts/'"));
         assert!(page.text("push-sw.js").is_some());
-        assert!(page.text("page-init.js").is_none());
+    }
+
+    #[test]
+    fn pictures_sounds_and_letters_keep_their_names() {
+        let page = made("1");
+        for name in [
+            "icons/logo.png",
+            "sounds/mute.ogg",
+            "fonts/InterVariable.woff2",
+        ] {
+            assert!(page.names().any(|found| found == name), "{name}");
+        }
     }
 
     #[test]

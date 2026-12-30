@@ -5,7 +5,6 @@ use crate::ErrorBody;
 
 /// How somebody appears to others.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 pub enum Status {
     /// There and reachable.
@@ -21,8 +20,6 @@ pub enum Status {
 
 /// An account as others see it, or as its owner does ([`User::own`]).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
-#[cfg_attr(feature = "typescript", ts(concrete(Id = UserId)))]
 #[serde(rename_all = "camelCase")]
 pub struct User<Id = UserId> {
     /// Its id.
@@ -38,7 +35,6 @@ pub struct User<Id = UserId> {
     /// Colour of its profile.
     pub accent_color: Option<String>,
     /// Colour shown instead of a picture.
-    #[cfg_attr(feature = "typescript", ts(type = "AvatarColor | null"))]
     pub avatar_color: Option<String>,
     /// What it says about itself.
     pub bio: Option<String>,
@@ -50,7 +46,6 @@ pub struct User<Id = UserId> {
     pub is_admin: bool,
     /// Only the id is left of a deleted account.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[cfg_attr(feature = "typescript", ts(optional = nullable))]
     pub is_deleted: bool,
     /// Whether a program uses it.
     pub is_bot: bool,
@@ -62,7 +57,6 @@ pub struct User<Id = UserId> {
     pub created_at: i64,
     /// What only its owner is told.
     #[serde(flatten, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(skip))]
     pub own: Option<OwnSettings>,
 }
 
@@ -79,7 +73,6 @@ impl<Id> User<Id> {
 
 /// Settings of an account that only its owner sees.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct OwnSettings {
     /// Whether others see what it is doing.
@@ -167,7 +160,6 @@ pub enum BadInvite {
 
 /// Something somebody is doing.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 pub struct Activity {
     /// What kind of thing.
     #[serde(rename = "type")]
@@ -176,27 +168,21 @@ pub struct Activity {
     pub name: String,
     /// First line below the name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub details: Option<String>,
     /// Second line below the name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub state: Option<String>,
     /// Since when, until when.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub timestamps: Option<ActivityTimestamps>,
     /// Where in a song or video.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub playback: Option<ActivityPlayback>,
     /// Pictures.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub assets: Option<ActivityAssets>,
     /// Where to see it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub url: Option<String>,
 }
 
@@ -219,7 +205,6 @@ impl Activity {
 
 /// The kinds of [`Activity`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum ActivityKind {
@@ -232,52 +217,41 @@ pub enum ActivityKind {
 
 /// When an [`Activity`] began and ends, in milliseconds since 1970.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct ActivityTimestamps {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub start: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub end: Option<i64>,
 }
 
 /// How far a song or video is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct ActivityPlayback {
     pub position_ms: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub duration_ms: Option<i64>,
 }
 
 /// Pictures of an [`Activity`] and what they show.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct ActivityAssets {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub large_image: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub large_text: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub small_image: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub small_text: Option<String>,
 }
 
 /// How far somebody has read a conversation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct ReadState {
     /// Which conversation.
@@ -288,7 +262,6 @@ pub struct ReadState {
 
 /// Somebody's friend.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct Friend {
@@ -298,7 +271,6 @@ pub struct Friend {
     pub avatar: Option<String>,
     pub banner: Option<String>,
     pub accent_color: Option<String>,
-    #[cfg_attr(feature = "typescript", ts(type = "AvatarColor | null"))]
     pub avatar_color: Option<String>,
     pub bio: Option<String>,
     pub status: Status,
@@ -332,7 +304,6 @@ impl Friend {
 
 /// Somebody asking somebody to be friends.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct FriendRequest {
@@ -343,13 +314,11 @@ pub struct FriendRequest {
     pub created_at: i64,
     /// The other one of the two.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub user: Option<User>,
 }
 
 /// What became of a request to be friends or to join.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum RequestStatus {

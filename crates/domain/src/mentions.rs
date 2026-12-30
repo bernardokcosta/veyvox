@@ -1,8 +1,7 @@
 //! Who a message mentions.
 //!
 //! `<@id>` is a person, `<@&id>` a role, `<@&owner>` the owner of the space, and
-//! `@everyone` or `@here` everybody. Inside code they are only text. The clients read
-//! messages the same way (`packages/shared/src/mentions.ts`).
+//! `@everyone` or `@here` everybody. Inside code they are only text.
 
 use std::collections::BTreeSet;
 

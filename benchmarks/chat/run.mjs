@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { sleep } from '../../packages/web/e2e/cdp.mjs';
+import { sleep } from '../../crates/page/tests/browser/cdp.mjs';
 import { copyData } from '../lib/data.mjs';
 import { watchComputer } from '../lib/environment.mjs';
 import { round } from '../lib/numbers.mjs';

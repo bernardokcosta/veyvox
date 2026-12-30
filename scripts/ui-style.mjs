@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes the stylesheet of the native clients, `crates/ui/assets/style.css`: the design
- * system of the web client and `crates/ui/styles`, with the classes that `crates/ui` uses.
+ * system in `crates/ui/styles`, with the classes of Tailwind that `crates/ui` uses.
  * Run it after a change to any of them and commit the result.
  *
  * Usage:
@@ -14,22 +14,15 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const web = path.join(root, 'packages/web');
+const styles = path.join(root, 'crates/ui/styles');
 const output = path.join(root, 'crates/ui/assets/style.css');
-const sheets = [
-  path.join(web, 'src/styles/globals.css'),
-  path.join(web, 'src/components/chat/stickers.css'),
-  path.join(root, 'crates/ui/styles/emoji.css'),
-  path.join(root, 'crates/ui/styles/touch.css'),
-  path.join(root, 'crates/ui/styles/motion.css'),
-  path.join(root, 'crates/ui/styles/code.css'),
-  path.join(root, 'crates/ui/styles/films.css'),
-  path.join(root, 'crates/ui/styles/fields.css'),
-];
+/** In this order: a later one changes what an earlier one says. */
+const sheets = ['base', 'stickers', 'emoji', 'touch', 'motion', 'code', 'films', 'fields']
+  .map((name) => path.join(styles, `${name}.css`));
 
 /**
- * The web client writes the theme, the language and the kind of window on `<html>`. The
- * clients in Rust draw no document of their own, so they write them on `#root`.
+ * A page would have the theme, the language and the kind of window on `<html>`. The apps
+ * draw no document of their own, so every client writes them on `#root`.
  */
 export function forRootElement(css) {
   return css
@@ -71,9 +64,9 @@ export function forTastes(sheet) {
 }
 
 async function build() {
-  const load = createRequire(path.join(web, 'package.json'));
+  const load = createRequire(import.meta.url);
   const [postcss, tailwind] = [load('postcss'), load('tailwindcss')];
-  const { default: config } = await import(pathToFileURL(path.join(web, 'tailwind.config.js')));
+  const { default: config } = await import(pathToFileURL(path.join(styles, 'tailwind.config.mjs')));
   const [from] = sheets;
   const source = sheets.map((sheet) => readFileSync(sheet, 'utf8')).join('\n');
   const content = [path.join(root, 'crates/ui/src/**/*.rs').replaceAll('\\', '/')];

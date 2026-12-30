@@ -2820,6 +2820,78 @@ video {
 .justify-around {
   justify-content: space-around;
 }
+.\!gap-2 {
+  gap: 0.5rem !important;
+}
+.gap-0\.5 {
+  gap: 0.125rem;
+}
+.gap-1 {
+  gap: 0.25rem;
+}
+.gap-1\.5 {
+  gap: 0.375rem;
+}
+.gap-2 {
+  gap: 0.5rem;
+}
+.gap-2\.5 {
+  gap: 0.625rem;
+}
+.gap-3 {
+  gap: 0.75rem;
+}
+.gap-3\.5 {
+  gap: 0.875rem;
+}
+.gap-4 {
+  gap: 1rem;
+}
+.gap-6 {
+  gap: 1.5rem;
+}
+.gap-8 {
+  gap: 2rem;
+}
+.gap-\[10px\] {
+  gap: 10px;
+}
+.gap-\[2px\] {
+  gap: 2px;
+}
+.gap-\[3px\] {
+  gap: 3px;
+}
+.gap-\[8px\] {
+  gap: 8px;
+}
+.gap-x-1 {
+  column-gap: 0.25rem;
+}
+.gap-x-2 {
+  column-gap: 0.5rem;
+}
+.gap-x-3 {
+  column-gap: 0.75rem;
+}
+.gap-x-4 {
+  column-gap: 1rem;
+}
+.gap-x-6 {
+  column-gap: 1.5rem;
+}
+.gap-y-0\.5 {
+  row-gap: 0.125rem;
+}
+.gap-y-1 {
+  row-gap: 0.25rem;
+}
+.gap-y-2 {
+  row-gap: 0.5rem;
+}
+.gap-y-3 {
+  row-gap: 0.75rem;
+}
 .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));
@@ -4678,446 +4750,6 @@ video {
 .ease-out {
   transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 }
-.\!gap-2 {
-  gap: 0.5rem !important;
-}
-[data-flex-gap="off"] .\!gap-2.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.5rem !important;
-}
-[data-flex-gap="off"] .\!gap-2.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.5rem !important;
-}
-[data-flex-gap="off"] .\!gap-2.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.5rem !important;
-}
-[data-flex-gap="off"] .\!gap-2:not(.flex-col) > svg:only-child {
-  margin-right: 0.5rem !important;
-}
-[data-flex-gap="off"] .\!gap-2.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.5rem !important;
-}
-[data-flex-gap="off"] .\!gap-2.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.5rem !important;
-}
-.gap-0\.5 {
-  gap: 0.125rem;
-}
-[data-flex-gap="off"] .gap-0\.5.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.125rem;
-}
-[data-flex-gap="off"] .gap-0\.5.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.125rem;
-}
-[data-flex-gap="off"] .gap-0\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.125rem;
-}
-[data-flex-gap="off"] .gap-0\.5:not(.flex-col) > svg:only-child {
-  margin-right: 0.125rem;
-}
-[data-flex-gap="off"] .gap-0\.5.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.125rem;
-}
-[data-flex-gap="off"] .gap-0\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.125rem;
-}
-.gap-1 {
-  gap: 0.25rem;
-}
-[data-flex-gap="off"] .gap-1.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.25rem;
-}
-[data-flex-gap="off"] .gap-1.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.25rem;
-}
-[data-flex-gap="off"] .gap-1.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.25rem;
-}
-[data-flex-gap="off"] .gap-1:not(.flex-col) > svg:only-child {
-  margin-right: 0.25rem;
-}
-[data-flex-gap="off"] .gap-1.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.25rem;
-}
-[data-flex-gap="off"] .gap-1.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.25rem;
-}
-.gap-1\.5 {
-  gap: 0.375rem;
-}
-[data-flex-gap="off"] .gap-1\.5.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.375rem;
-}
-[data-flex-gap="off"] .gap-1\.5.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.375rem;
-}
-[data-flex-gap="off"] .gap-1\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.375rem;
-}
-[data-flex-gap="off"] .gap-1\.5:not(.flex-col) > svg:only-child {
-  margin-right: 0.375rem;
-}
-[data-flex-gap="off"] .gap-1\.5.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.375rem;
-}
-[data-flex-gap="off"] .gap-1\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.375rem;
-}
-.gap-2 {
-  gap: 0.5rem;
-}
-[data-flex-gap="off"] .gap-2.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.5rem;
-}
-[data-flex-gap="off"] .gap-2.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.5rem;
-}
-[data-flex-gap="off"] .gap-2.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.5rem;
-}
-[data-flex-gap="off"] .gap-2:not(.flex-col) > svg:only-child {
-  margin-right: 0.5rem;
-}
-[data-flex-gap="off"] .gap-2.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.5rem;
-}
-[data-flex-gap="off"] .gap-2.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.5rem;
-}
-.gap-2\.5 {
-  gap: 0.625rem;
-}
-[data-flex-gap="off"] .gap-2\.5.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.625rem;
-}
-[data-flex-gap="off"] .gap-2\.5.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.625rem;
-}
-[data-flex-gap="off"] .gap-2\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.625rem;
-}
-[data-flex-gap="off"] .gap-2\.5:not(.flex-col) > svg:only-child {
-  margin-right: 0.625rem;
-}
-[data-flex-gap="off"] .gap-2\.5.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.625rem;
-}
-[data-flex-gap="off"] .gap-2\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.625rem;
-}
-.gap-3 {
-  gap: 0.75rem;
-}
-[data-flex-gap="off"] .gap-3.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.75rem;
-}
-[data-flex-gap="off"] .gap-3.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.75rem;
-}
-[data-flex-gap="off"] .gap-3.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.75rem;
-}
-[data-flex-gap="off"] .gap-3:not(.flex-col) > svg:only-child {
-  margin-right: 0.75rem;
-}
-[data-flex-gap="off"] .gap-3.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.75rem;
-}
-[data-flex-gap="off"] .gap-3.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.75rem;
-}
-.gap-3\.5 {
-  gap: 0.875rem;
-}
-[data-flex-gap="off"] .gap-3\.5.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.875rem;
-}
-[data-flex-gap="off"] .gap-3\.5.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.875rem;
-}
-[data-flex-gap="off"] .gap-3\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.875rem;
-}
-[data-flex-gap="off"] .gap-3\.5:not(.flex-col) > svg:only-child {
-  margin-right: 0.875rem;
-}
-[data-flex-gap="off"] .gap-3\.5.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.875rem;
-}
-[data-flex-gap="off"] .gap-3\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.875rem;
-}
-.gap-4 {
-  gap: 1rem;
-}
-[data-flex-gap="off"] .gap-4.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 1rem;
-}
-[data-flex-gap="off"] .gap-4.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 1rem;
-}
-[data-flex-gap="off"] .gap-4.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 1rem;
-}
-[data-flex-gap="off"] .gap-4:not(.flex-col) > svg:only-child {
-  margin-right: 1rem;
-}
-[data-flex-gap="off"] .gap-4.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 1rem;
-}
-[data-flex-gap="off"] .gap-4.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 1rem;
-}
-.gap-6 {
-  gap: 1.5rem;
-}
-[data-flex-gap="off"] .gap-6.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 1.5rem;
-}
-[data-flex-gap="off"] .gap-6.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 1.5rem;
-}
-[data-flex-gap="off"] .gap-6.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 1.5rem;
-}
-[data-flex-gap="off"] .gap-6:not(.flex-col) > svg:only-child {
-  margin-right: 1.5rem;
-}
-[data-flex-gap="off"] .gap-6.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 1.5rem;
-}
-[data-flex-gap="off"] .gap-6.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 1.5rem;
-}
-.gap-8 {
-  gap: 2rem;
-}
-[data-flex-gap="off"] .gap-8.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 2rem;
-}
-[data-flex-gap="off"] .gap-8.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 2rem;
-}
-[data-flex-gap="off"] .gap-8.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 2rem;
-}
-[data-flex-gap="off"] .gap-8:not(.flex-col) > svg:only-child {
-  margin-right: 2rem;
-}
-[data-flex-gap="off"] .gap-8.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 2rem;
-}
-[data-flex-gap="off"] .gap-8.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 2rem;
-}
-.gap-\[10px\] {
-  gap: 10px;
-}
-[data-flex-gap="off"] .gap-\[10px\].flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 10px;
-}
-[data-flex-gap="off"] .gap-\[10px\].inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 10px;
-}
-[data-flex-gap="off"] .gap-\[10px\].flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 10px;
-}
-[data-flex-gap="off"] .gap-\[10px\]:not(.flex-col) > svg:only-child {
-  margin-right: 10px;
-}
-[data-flex-gap="off"] .gap-\[10px\].flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 10px;
-}
-[data-flex-gap="off"] .gap-\[10px\].flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 10px;
-}
-.gap-\[2px\] {
-  gap: 2px;
-}
-[data-flex-gap="off"] .gap-\[2px\].flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 2px;
-}
-[data-flex-gap="off"] .gap-\[2px\].inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 2px;
-}
-[data-flex-gap="off"] .gap-\[2px\].flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 2px;
-}
-[data-flex-gap="off"] .gap-\[2px\]:not(.flex-col) > svg:only-child {
-  margin-right: 2px;
-}
-[data-flex-gap="off"] .gap-\[2px\].flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 2px;
-}
-[data-flex-gap="off"] .gap-\[2px\].flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 2px;
-}
-.gap-\[3px\] {
-  gap: 3px;
-}
-[data-flex-gap="off"] .gap-\[3px\].flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 3px;
-}
-[data-flex-gap="off"] .gap-\[3px\].inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 3px;
-}
-[data-flex-gap="off"] .gap-\[3px\].flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 3px;
-}
-[data-flex-gap="off"] .gap-\[3px\]:not(.flex-col) > svg:only-child {
-  margin-right: 3px;
-}
-[data-flex-gap="off"] .gap-\[3px\].flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 3px;
-}
-[data-flex-gap="off"] .gap-\[3px\].flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 3px;
-}
-.gap-\[8px\] {
-  gap: 8px;
-}
-[data-flex-gap="off"] .gap-\[8px\].flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 8px;
-}
-[data-flex-gap="off"] .gap-\[8px\].inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 8px;
-}
-[data-flex-gap="off"] .gap-\[8px\].flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 8px;
-}
-[data-flex-gap="off"] .gap-\[8px\]:not(.flex-col) > svg:only-child {
-  margin-right: 8px;
-}
-[data-flex-gap="off"] .gap-\[8px\].flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 8px;
-}
-[data-flex-gap="off"] .gap-\[8px\].flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 8px;
-}
-.gap-x-1 {
-  column-gap: 0.25rem;
-}
-[data-flex-gap="off"] .gap-x-1.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.25rem;
-}
-[data-flex-gap="off"] .gap-x-1.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.25rem;
-}
-[data-flex-gap="off"] .gap-x-1.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.25rem;
-}
-[data-flex-gap="off"] .gap-x-1:not(.flex-col) > svg:only-child {
-  margin-right: 0.25rem;
-}
-.gap-x-2 {
-  column-gap: 0.5rem;
-}
-[data-flex-gap="off"] .gap-x-2.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.5rem;
-}
-[data-flex-gap="off"] .gap-x-2.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.5rem;
-}
-[data-flex-gap="off"] .gap-x-2.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.5rem;
-}
-[data-flex-gap="off"] .gap-x-2:not(.flex-col) > svg:only-child {
-  margin-right: 0.5rem;
-}
-.gap-x-3 {
-  column-gap: 0.75rem;
-}
-[data-flex-gap="off"] .gap-x-3.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.75rem;
-}
-[data-flex-gap="off"] .gap-x-3.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.75rem;
-}
-[data-flex-gap="off"] .gap-x-3.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.75rem;
-}
-[data-flex-gap="off"] .gap-x-3:not(.flex-col) > svg:only-child {
-  margin-right: 0.75rem;
-}
-.gap-x-4 {
-  column-gap: 1rem;
-}
-[data-flex-gap="off"] .gap-x-4.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 1rem;
-}
-[data-flex-gap="off"] .gap-x-4.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 1rem;
-}
-[data-flex-gap="off"] .gap-x-4.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 1rem;
-}
-[data-flex-gap="off"] .gap-x-4:not(.flex-col) > svg:only-child {
-  margin-right: 1rem;
-}
-.gap-x-6 {
-  column-gap: 1.5rem;
-}
-[data-flex-gap="off"] .gap-x-6.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 1.5rem;
-}
-[data-flex-gap="off"] .gap-x-6.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 1.5rem;
-}
-[data-flex-gap="off"] .gap-x-6.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 1.5rem;
-}
-[data-flex-gap="off"] .gap-x-6:not(.flex-col) > svg:only-child {
-  margin-right: 1.5rem;
-}
-.gap-y-0\.5 {
-  row-gap: 0.125rem;
-}
-[data-flex-gap="off"] .gap-y-0\.5.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.125rem;
-}
-[data-flex-gap="off"] .gap-y-0\.5.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.125rem;
-}
-.gap-y-1 {
-  row-gap: 0.25rem;
-}
-[data-flex-gap="off"] .gap-y-1.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.25rem;
-}
-[data-flex-gap="off"] .gap-y-1.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.25rem;
-}
-.gap-y-2 {
-  row-gap: 0.5rem;
-}
-[data-flex-gap="off"] .gap-y-2.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.5rem;
-}
-[data-flex-gap="off"] .gap-y-2.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.5rem;
-}
-.gap-y-3 {
-  row-gap: 0.75rem;
-}
-[data-flex-gap="off"] .gap-y-3.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.75rem;
-}
-[data-flex-gap="off"] .gap-y-3.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.75rem;
-}
-@supports not (aspect-ratio: 1) {
-
-  .aspect-square::before {
-    content: "";
-    float: left;
-    padding-top: 100%;
-  }
-
-  .aspect-video::before {
-    content: "";
-    float: left;
-    padding-top: 56.25%;
-  }
-}
   /* Space strip glass — in utilities layer so desktop:glass-strip wins over bg-surface-* */
   .glass-strip {
     -webkit-backdrop-filter: blur(20px) saturate(120%);
@@ -5569,6 +5201,7 @@ video {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.375rem;
   border-radius: 0.5rem;
   font-size: 0.75rem;
   line-height: 1rem;
@@ -5576,25 +5209,6 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
-  gap: 0.375rem;
-}
-[data-flex-gap="off"] .sticker-primary-button.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto),[data-flex-gap="off"]  .sticker-secondary-button.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto),[data-flex-gap="off"]  .sticker-icon-button.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.375rem;
-}
-[data-flex-gap="off"] .sticker-primary-button.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto),[data-flex-gap="off"]  .sticker-secondary-button.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto),[data-flex-gap="off"]  .sticker-icon-button.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.375rem;
-}
-[data-flex-gap="off"] .sticker-primary-button.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto),[data-flex-gap="off"]  .sticker-secondary-button.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto),[data-flex-gap="off"]  .sticker-icon-button.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.375rem;
-}
-[data-flex-gap="off"] .sticker-primary-button:not(.flex-col) > svg:only-child,[data-flex-gap="off"]  .sticker-secondary-button:not(.flex-col) > svg:only-child,[data-flex-gap="off"]  .sticker-icon-button:not(.flex-col) > svg:only-child {
-  margin-right: 0.375rem;
-}
-[data-flex-gap="off"] .sticker-primary-button.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto),[data-flex-gap="off"]  .sticker-secondary-button.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto),[data-flex-gap="off"]  .sticker-icon-button.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.375rem;
-}
-[data-flex-gap="off"] .sticker-primary-button.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only),[data-flex-gap="off"]  .sticker-secondary-button.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only),[data-flex-gap="off"]  .sticker-icon-button.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.375rem;
 }
 .sticker-primary-button:focus-visible, .sticker-secondary-button:focus-visible, .sticker-icon-button:focus-visible {
   outline: 2px solid transparent;
@@ -5754,6 +5368,7 @@ video {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.75rem;
   border-radius: 0.75rem;
   border-width: 1px;
   border-style: dashed;
@@ -5764,25 +5379,6 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
-  gap: 0.75rem;
-}
-[data-flex-gap="off"] .sticker-dropzone.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.75rem;
-}
-[data-flex-gap="off"] .sticker-dropzone.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0.75rem;
-}
-[data-flex-gap="off"] .sticker-dropzone.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0.75rem;
-}
-[data-flex-gap="off"] .sticker-dropzone:not(.flex-col) > svg:only-child {
-  margin-right: 0.75rem;
-}
-[data-flex-gap="off"] .sticker-dropzone.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0.75rem;
-}
-[data-flex-gap="off"] .sticker-dropzone.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0.75rem;
 }
 @media (hover: hover) and (pointer: fine) {
 
@@ -6885,6 +6481,10 @@ video {
   flex-direction: row;
 }
 
+[data-viewport="desktop"] .desktop\:gap-0 {
+  gap: 0px;
+}
+
 [data-viewport="desktop"] .desktop\:space-y-0\.5 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));
@@ -6910,34 +6510,6 @@ video {
 [data-viewport="desktop"] .desktop\:text-txt-tertiary {
   --tw-text-opacity: 1;
   color: rgb(var(--text-tertiary) / var(--tw-text-opacity, 1));
-}
-
-[data-viewport="desktop"] .desktop\:gap-0 {
-  gap: 0px;
-}
-
-[data-flex-gap="off"] [data-viewport="desktop"] .desktop\:gap-0.flex:not(.flex-col):not(.flex-wrap) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0px;
-}
-
-[data-flex-gap="off"] [data-viewport="desktop"] .desktop\:gap-0.inline-flex:not(.flex-col) > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-left: 0px;
-}
-
-[data-flex-gap="off"] [data-viewport="desktop"] .desktop\:gap-0.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only):not(.ml-auto) {
-  margin-right: 0px;
-}
-
-[data-flex-gap="off"] [data-viewport="desktop"] .desktop\:gap-0:not(.flex-col) > svg:only-child {
-  margin-right: 0px;
-}
-
-[data-flex-gap="off"] [data-viewport="desktop"] .desktop\:gap-0.flex-col > *:not(.absolute):not(.fixed):not(.sr-only) + *:not(.absolute):not(.fixed):not(.sr-only):not(.mt-auto) {
-  margin-top: 0px;
-}
-
-[data-flex-gap="off"] [data-viewport="desktop"] .desktop\:gap-0.flex-wrap > *:not(.absolute):not(.fixed):not(.sr-only) {
-  margin-bottom: 0px;
 }
   [data-viewport="desktop"] .desktop\:glass-strip {
     -webkit-backdrop-filter: blur(20px) saturate(120%);

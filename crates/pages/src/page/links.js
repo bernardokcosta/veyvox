@@ -3,7 +3,7 @@
  *
  * It is shorter where two are closer to each other than to the server. Where no direct way
  * opens, or it goes silent, `send` says so and the server carries the message. Both ends
- * have to understand this: the clients in `packages/` do the same.
+ * have to understand this: the clients before 1.19 do the same.
  */
 
 const PING_MS = 250;

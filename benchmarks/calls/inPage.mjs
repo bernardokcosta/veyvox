@@ -1,6 +1,6 @@
 // Runs in the page of each person, before the client does. Everything is measured on the
 // connections the real client makes: it knows nothing of this.
-/* global window, document, navigator, localStorage, performance, RTCPeerConnection */
+/* global window, document, navigator, localStorage, RTCPeerConnection */
 
 /** Written as a function so that it is checked like all code. The page gets its source. */
 export function watchCalls({ token, camera, screen, sampleEvery, silenceBytes }) {

@@ -4,7 +4,7 @@
 use std::{env, io};
 
 /// Beside the crates that use this.
-const ICON: &str = "../../packages/desktop/build/icon.ico";
+const ICON: &str = "../package/icons/icon.ico";
 
 /// Puts them into the program, which is called `file` where it is installed. Does nothing
 /// for other systems.

@@ -10,6 +10,7 @@ mod lists;
 mod machine;
 mod news;
 mod notices;
+mod old_app;
 mod pictures;
 mod renewal;
 mod sounds;
@@ -40,8 +41,8 @@ use web_sys::{
 };
 
 use self::{
-    history::History, news::News, notices::Notifier, sounds::Sounds, storage::Storage,
-    texts::Texts, touch::Finger,
+    history::History, news::News, notices::Notifier, old_app::OldApp, sounds::Sounds,
+    storage::Storage, texts::Texts, touch::Finger,
 };
 pub(crate) use self::{listener::Listener, texts::asset};
 
@@ -64,6 +65,7 @@ pub(crate) struct Browser {
     less_motion: MediaQueryList,
     less_glass: MediaQueryList,
     state: watch::Sender<WindowState>,
+    old_app: Option<OldApp>,
     updates: watch::Sender<UpdateState>,
     keys: watch::Sender<GlobalKeys>,
     history: Rc<History>,
@@ -92,6 +94,7 @@ impl Browser {
             news,
             sounds: Sounds::default(),
             texts: Texts::default(),
+            old_app: OldApp::of(&window, &document),
             updates: watch::Sender::new(UpdateState::Unknown),
             keys: watch::Sender::new(GlobalKeys::OnlyHere),
             history: History::of(&window)?,
@@ -116,6 +119,9 @@ impl Browser {
             tracing::error!(?error, "not everything that happens is heard");
         }
         renewal::follow(self.window.clone(), calls);
+        if let Some(app) = &self.old_app {
+            app.follow(self.version(), &self.updates);
+        }
         self.texts.begin(&self.window, self).await;
     }
 
@@ -518,7 +524,7 @@ impl Host for Browser {
     }
 
     fn update_way(&self) -> Option<UpdateWay> {
-        None
+        self.old_app.as_ref().map(OldApp::way)
     }
 
     fn updates(&self) -> watch::Receiver<UpdateState> {
@@ -529,9 +535,18 @@ impl Host for Browser {
         None
     }
 
-    fn check_for_update(&self) {}
+    fn check_for_update(&self) {
+        if let Some(app) = &self.old_app {
+            app.check();
+        }
+    }
 
     fn install_update(&self) {
+        let is_ready = matches!(*self.updates.borrow(), UpdateState::Ready { .. });
+        if let Some(app) = self.old_app.as_ref().filter(|_| is_ready) {
+            app.install();
+            return;
+        }
         let window = self.window.clone();
         begin(async move { renewal::renew(&window).await });
     }

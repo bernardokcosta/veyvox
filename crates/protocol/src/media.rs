@@ -17,7 +17,6 @@ pub type Peer = u64;
 
 /// What a track shows or sounds like.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "snake_case")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum Source {
@@ -38,7 +37,6 @@ impl Source {
 /// One of the two connections of a client: what it sends goes over one, what it
 /// gets over the other.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "snake_case")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum Direction {
@@ -48,7 +46,6 @@ pub enum Direction {
 
 /// What a client asks about its media. Each gets one [`MediaEvent::Answer`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -58,7 +55,6 @@ pub enum MediaRequest {
     /// What the client can play. From then on it gets everybody's sound.
     Listen {
         /// `RtpCapabilities` of mediasoup-client.
-        #[cfg_attr(feature = "typescript", ts(type = "unknown"))]
         rtp_capabilities: Value,
     },
     /// Finishes one of the connections.
@@ -66,7 +62,6 @@ pub enum MediaRequest {
         /// Which.
         direction: Direction,
         /// `DtlsParameters`.
-        #[cfg_attr(feature = "typescript", ts(type = "unknown"))]
         dtls_parameters: Value,
     },
     /// The network of the client changed or broke: asks for new `IceParameters`.
@@ -79,12 +74,10 @@ pub enum MediaRequest {
         /// What it is. Each only once at a time.
         source: Source,
         /// `RtpParameters`.
-        #[cfg_attr(feature = "typescript", ts(type = "unknown"))]
         rtp_parameters: Value,
         /// How large each size of a picture is that is sent at once, smallest first, in
         /// pixels on the longer side.
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         sizes: Vec<u32>,
     },
     /// Stops for a while, or goes on.
@@ -121,7 +114,6 @@ pub enum MediaRequest {
 
 /// What a client is told about its media.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(
     tag = "event",
     rename_all = "snake_case",
@@ -132,13 +124,10 @@ pub enum MediaEvent {
     /// had to start again: everything from before is gone then.
     Ready {
         /// `RtpCapabilities` of the server.
-        #[cfg_attr(feature = "typescript", ts(type = "unknown"))]
         rtp_capabilities: Value,
         /// `TransportOptions` of the connection for what the client sends.
-        #[cfg_attr(feature = "typescript", ts(type = "unknown"))]
         send: Value,
         /// The same for what it gets.
-        #[cfg_attr(feature = "typescript", ts(type = "unknown"))]
         receive: Value,
         /// What others send already.
         tracks: Vec<Track>,
@@ -149,11 +138,9 @@ pub enum MediaEvent {
         id: u32,
         /// What it asked for, if anything.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "typescript", ts(optional, type = "unknown"))]
         data: Option<Value>,
         /// Why it was refused, for a log.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "typescript", ts(optional))]
         error: Option<String>,
     },
     /// Somebody sends something new.
@@ -174,7 +161,6 @@ pub enum MediaEvent {
         /// The id of what the client gets, `Consumer` of mediasoup-client.
         id: String,
         /// `RtpParameters`.
-        #[cfg_attr(feature = "typescript", ts(type = "unknown"))]
         rtp_parameters: Value,
     },
     /// How large others want to see something this client sends, so that it does not
@@ -200,7 +186,6 @@ pub enum MediaEvent {
 
 /// Something somebody sends.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct Track {
     /// Its id.

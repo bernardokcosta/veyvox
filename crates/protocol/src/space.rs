@@ -9,7 +9,6 @@ use crate::{RequestStatus, User};
 
 /// Who can find and enter a space.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 pub enum Visibility {
     /// Anybody.
@@ -23,7 +22,6 @@ pub enum Visibility {
 
 /// How the owner appears among the members.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct OwnerDisplay {
     /// In a group of their own.
@@ -40,7 +38,6 @@ pub struct OwnerDisplay {
 
 /// A space without what is in it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct Space {
@@ -48,7 +45,6 @@ pub struct Space {
     pub name: String,
     pub icon: Option<String>,
     pub banner: Option<String>,
-    #[cfg_attr(feature = "typescript", ts(type = "AvatarColor | null"))]
     pub avatar_color: Option<String>,
     pub owner_id: UserId,
     pub owner_title: Option<String>,
@@ -63,7 +59,6 @@ pub struct Space {
 
 /// A space as one of its members sees it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct FullSpace {
     /// The space.
@@ -83,7 +78,6 @@ pub struct FullSpace {
 
 /// Somebody in a space.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct Member {
@@ -97,7 +91,6 @@ pub struct Member {
 
 /// A role of a space.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct Role {
     /// Its id.
@@ -112,7 +105,6 @@ pub struct Role {
     pub position: i64,
     /// What it allows. Only for people who manage roles.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub permissions: Option<Permissions>,
     /// Whether everybody has it.
     pub is_everyone: bool,
@@ -124,13 +116,11 @@ pub struct Role {
     pub created_at: i64,
     /// The bot it belongs to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub managed_bot_id: Option<UserId>,
 }
 
 /// Channels that belong together.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct Category {
@@ -144,7 +134,6 @@ pub struct Category {
 
 /// What a channel is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum ChannelKind {
@@ -154,7 +143,6 @@ pub enum ChannelKind {
 
 /// A channel of a space.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct Channel {
     /// Its id.
@@ -176,7 +164,6 @@ pub struct Channel {
     pub is_private: bool,
     /// Audio quality of a voice channel.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub voice_bitrate_kbps: Option<i64>,
     /// When it was created.
     pub created_at: i64,
@@ -186,17 +173,14 @@ pub struct Channel {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::told"
     )]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub last_message_id: Option<Option<MessageId>>,
     /// What the reader can do in it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub my_permissions: Option<Permissions>,
 }
 
 /// Spaces that somebody put together in their sidebar.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct SpaceFolder {
@@ -214,7 +198,6 @@ pub type SpaceLayout = Vec<Value>;
 
 /// Somebody asking to join a space.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct JoinRequest {
@@ -227,13 +210,11 @@ pub struct JoinRequest {
     pub created_at: i64,
     pub decided_at: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub user: Option<User>,
 }
 
 /// What somebody wants to be told about a space or one of its channels.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct NotificationSetting {
     /// The space.
@@ -248,11 +229,9 @@ pub struct NotificationSetting {
     pub muted_until: Option<i64>,
     /// Whether `@everyone` does not count as a mention. Only for a space.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub suppress_everyone: Option<bool>,
     /// Whether mentions of a role do not count. Only for a space.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub suppress_roles: Option<bool>,
     /// When it last changed.
     pub updated_at: i64,
@@ -260,7 +239,6 @@ pub struct NotificationSetting {
 
 /// What to be told about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 pub enum NotificationLevel {
     /// Every message.

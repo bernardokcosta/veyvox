@@ -13,7 +13,6 @@ import png2icons from 'png2icons';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PNG = { compressionLevel: 9, palette: false };
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
-const TRAY_ICO_SIZES = [16, 20, 24, 32, 40, 48];
 
 /** Approved minimal cleanup: remove only distant near-transparent noise.
  * Every alpha >=16 RGBA pixel (both Vs) and one pixel of edge support survives.
@@ -137,22 +136,20 @@ export async function generateIcons(root = ROOT) {
   const lavender = await monochrome(symbol, [124, 108, 246]);
   const white = await monochrome(symbol, [255, 255, 255]);
   const black = await monochrome(symbol, [0, 0, 0]);
-  const build = join(root, 'packages/desktop/build');
-  const resources = join(root, 'packages/desktop/resources');
-  const web = join(root, 'packages/web/public/icons');
+  const build = join(root, 'crates/package/icons');
+  const pictures = join(root, 'crates/platform/pictures');
+  const web = join(root, 'crates/ui/assets/icons');
   const android = join(root, 'crates/android/res/drawable');
   const write = (file, bytes) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, bytes); };
   write(join(brand, 'app-icon-1024.png'), await renderPng(app, 1024));
-  for (const size of [16, 32, 48, 64, 128, 256, 512, 1024]) write(join(build, `icons/${size}x${size}.png`), await renderPng(app, size));
-  write(join(build, 'icon.png'), await macIconPng(app, 512));
+  for (const size of [16, 32, 48, 64, 128, 256, 512, 1024]) write(join(build, `${size}x${size}.png`), await renderPng(app, size));
   const icns = png2icons.createICNS(await macIconPng(app, 1024), png2icons.BICUBIC, 0);
   if (!icns) throw new Error('png2icons.createICNS returned null');
   write(join(build, 'icon.icns'), icns);
   write(join(build, 'icon.ico'), await pngToIco(await Promise.all([16, 24, 32, 48, 64, 128, 256].map(size => renderPng(app, size)))));
-  write(join(resources, 'tray-iconTemplate.png'), await renderTrayGlyphPng(black, 22, 18));
-  write(join(resources, 'tray-iconTemplate@2x.png'), await renderTrayGlyphPng(black, 44, 36));
-  write(join(resources, 'tray-icon.png'), await renderTrayGlyphPng(lavender, 22, 18));
-  write(join(resources, 'tray-icon.ico'), await pngToIco(await Promise.all(TRAY_ICO_SIZES.map(size => renderTrayGlyphPng(lavender, size, size - Math.floor(size / 8))))));
+  write(join(pictures, 'app.png'), await renderPng(app, 256));
+  write(join(pictures, 'symbol.png'), await renderTrayGlyphPng(lavender, 48, 42));
+  write(join(pictures, 'template.png'), await renderTrayGlyphPng(black, 44, 36));
   for (const size of [16, 32]) write(join(web, `favicon-${size}.png`), await renderPng(lavender, size));
   for (const size of [192, 512]) write(join(web, `icon-${size}.png`), await renderPng(app, size));
   write(join(web, 'apple-touch-icon.png'), await sharp(await renderPng(app, 180)).flatten({ background: '#12101d' }).png(PNG).toBuffer());
@@ -170,7 +167,7 @@ export async function generateIcons(root = ROOT) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  generateIcons().then(() => console.log('Generated Veyvox web/PWA, Android, desktop and tray icons from the supplied PNG masters.')).catch(error => {
+  generateIcons().then(() => console.log('Generated the icons of Veyvox from the supplied PNG masters.')).catch(error => {
     console.error(error); process.exitCode = 1;
   });
 }

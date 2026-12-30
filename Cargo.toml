@@ -122,7 +122,6 @@ tower-http = { version = "0.7", features = ["compression-br", "compression-gzip"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tray-icon = { version = "0.27", default-features = false }
-ts-rs = { version = "12.0.1", default-features = false, features = ["serde-compat"] }
 url = "2"
 veyvox-activity = { path = "crates/activity" }
 veyvox-audio = { path = "crates/audio" }

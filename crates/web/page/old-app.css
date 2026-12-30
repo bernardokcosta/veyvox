@@ -1,0 +1,14 @@
+/* The old app for computers has a window without a frame: its page leaves room for a bar that
+   the window is moved with, below the buttons that the app draws. */
+html[data-old-app="desktop"] body {
+  box-sizing: border-box;
+  padding-top: 32px;
+}
+
+html[data-old-app="desktop"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 32px;
+  -webkit-app-region: drag;
+}

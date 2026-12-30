@@ -33,8 +33,6 @@ mod space;
 pub mod spaces;
 pub mod stickers;
 mod system;
-#[cfg(feature = "typescript")]
-pub mod typescript;
 mod user;
 mod voice;
 pub mod webhooks;

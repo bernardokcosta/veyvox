@@ -12,29 +12,25 @@ use std::{
 use flate2::{Compression, write::DeflateEncoder};
 use serde_json::{Value, json};
 
-/// Those of the web client, as long as there is one, and those only native clients need.
-const CATALOGS: [&str; 2] = ["../../packages/web/src/locales", "texts"];
+/// One folder per language, with a file per part of the app.
+const CATALOGS: &str = "texts";
 /// How they write dates and numbers. `scripts/locale-formats.mjs` writes it.
 const FORMATS: &str = "formats.json";
 
 fn main() -> Result<(), Box<dyn Error>> {
-    for catalogs in CATALOGS {
-        println!("cargo::rerun-if-changed={catalogs}");
-    }
+    println!("cargo::rerun-if-changed={CATALOGS}");
     println!("cargo::rerun-if-changed=build.rs");
     println!("cargo::rerun-if-changed={FORMATS}");
     let out = env::var("OUT_DIR")?;
     let formats: Value = serde_json::from_slice(&fs::read(FORMATS)?)?;
 
-    for language in fs::read_dir(CATALOGS[0])? {
+    for language in fs::read_dir(CATALOGS)? {
         let language = language?.file_name();
         let mut texts = BTreeMap::new();
-        for catalogs in CATALOGS {
-            for catalog in fs::read_dir(Path::new(catalogs).join(&language))? {
-                let catalog = catalog?.path();
-                let tree = serde_json::from_slice(&fs::read(&catalog)?)?;
-                flatten(&format!("{}:", name(&catalog)), tree, &mut texts)?;
-            }
+        for catalog in fs::read_dir(Path::new(CATALOGS).join(&language))? {
+            let catalog = catalog?.path();
+            let tree = serde_json::from_slice(&fs::read(&catalog)?)?;
+            flatten(&format!("{}:", name(&catalog)), tree, &mut texts)?;
         }
         let formats = language.to_str().and_then(|language| formats.get(language));
         let packed = File::create(Path::new(&out).join(&language))?;

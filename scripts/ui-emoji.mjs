@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Writes the emojis of the native clients, `crates/ui/assets/emoji.tsv`: those of
- * emoji-mart (MIT) in the order of its picker, and Discord's names for them. Run it after
+ * emoji-mart (MIT) in the order of its picker, and Discord's names for them, which
+ * `gen-discord-emoji-aliases.mjs` finds. Run it after
  * an update of either and commit the result.
  *
  * A line that starts with `#` begins a category. Every other line is one emoji: its name,
@@ -51,12 +52,8 @@ export function table(data, discord) {
 }
 
 function build() {
-  const load = createRequire(path.join(root, 'packages/web/package.json'));
-  const source = readFileSync(path.join(root, 'packages/web/src/utils/discordEmojiAliases.ts'), 'utf8');
-  const discord = Object.fromEntries(
-    [...source.matchAll(/^ {2}"([^"]+)": "([^"]+)",$/gm)].map(([, name, native]) => [name, native]),
-  );
-  return table(load('@emoji-mart/data'), discord);
+  const { names } = JSON.parse(readFileSync(path.join(root, 'scripts/discord-emoji-aliases.json'), 'utf8'));
+  return table(createRequire(import.meta.url)('@emoji-mart/data'), names);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -64,7 +61,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!process.argv.includes('--check')) {
     writeFileSync(output, text);
   } else if (!existsSync(output) || readFileSync(output, 'utf8').replaceAll('\r\n', '\n') !== text) {
-    console.error('crates/ui/assets/emoji.tsv is out of date: run node scripts/ui-emoji.mjs');
+    console.error('crates/ui/assets/emoji.tsv is out of date: run `pnpm emoji` and commit it.');
     process.exit(1);
   }
 }

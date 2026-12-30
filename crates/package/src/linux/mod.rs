@@ -58,7 +58,7 @@ fn put_entry(root: &Path, exec: &str) -> Result<()> {
     staging::write(&file, entry(exec), Access::Read)?;
     for size in ICON_SIZES {
         let size = format!("{size}x{size}");
-        let from = staging::icons().join(format!("icons/{size}.png"));
+        let from = staging::icons().join(format!("{size}.png"));
         let to = share.join(format!("icons/hicolor/{size}/apps/{PROGRAM}.png"));
         staging::put(&from, &to, Access::Read)?;
     }

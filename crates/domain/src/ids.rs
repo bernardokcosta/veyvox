@@ -55,8 +55,6 @@ macro_rules! define_ids {
             }
         }
 
-        #[cfg(feature = "typescript")]
-        crate::typescript::written_as_text!($name);
 
         // SQLite has signed numbers only. A snowflake uses 63 bits, so both
         // sides agree on every id that exists.

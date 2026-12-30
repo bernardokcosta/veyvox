@@ -41,12 +41,13 @@ the independently composed maskable icon remains opaque too.
 | Destination | Output |
 | --- | --- |
 | `assets/brand/app-icon-1024.png` | 1024px boxed reference export |
-| `packages/desktop/build/icons/` | Boxed PNGs: 16/32/48/64/128/256/512/1024 |
-| `packages/desktop/build/icon.ico` | Boxed frames: 16/24/32/48/64/128/256 |
-| `packages/desktop/build/icon.png`, `icon.icns` | macOS: artwork at 824/1024 of the canvas; ICNS's ten representations inherit that margin |
-| `packages/desktop/resources/tray-iconTemplate*.png` | Black templates: 22×22 and 44×44, inset marks |
-| `packages/desktop/resources/tray-icon.ico`, `tray-icon.png` | Flat lavender Windows frames 16/20/24/32/40/48, Linux 22px; measured alpha-centroid centering |
-| `packages/web/public/icons/favicon-16.png`, `favicon-32.png` | Flat lavender standalone V |
+| `crates/package/icons/` | Boxed PNGs: 16/32/48/64/128/256/512/1024 |
+| `crates/package/icons/icon.ico` | Boxed frames: 16/24/32/48/64/128/256 |
+| `crates/package/icons/icon.icns` | macOS: artwork at 824/1024 of the canvas; ICNS's ten representations inherit that margin |
+| `crates/platform/pictures/app.png` | Boxed composition at 256px, for windows and notifications |
+| `crates/platform/pictures/symbol.png` | Flat lavender mark at 48px for the tray; measured alpha-centroid centering |
+| `crates/platform/pictures/template.png` | Black template at 44px for the menu bar of macOS |
+| `crates/ui/assets/icons/favicon-16.png`, `favicon-32.png` | Flat lavender standalone V |
 | `icon-192.png`, `icon-512.png`, `logo.png`, `apple-touch-icon.png` in the web icon directory | Boxed PWA/sidebar/touch composition; Apple-touch is opaque |
 | `icon-maskable-512.png` in the web icon directory | Opaque plum gradient and colored mark fitted inside a central 60% square, within the maskable safe circle |
 | `logo-mark.png`, `symbol.png` in the web icon directory | White UI silhouette at 256px; colored symbol at 512px |

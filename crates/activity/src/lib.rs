@@ -23,7 +23,7 @@ pub use detect::{Binding, Program};
 pub use watcher::{Options, Watcher};
 
 /// The list of games this version came with.
-const GAMES: &str = include_str!("../../../packages/desktop/resources/games.json");
+const GAMES: &str = include_str!("../resources/games.json");
 
 /// Milliseconds since 1970.
 fn now() -> i64 {

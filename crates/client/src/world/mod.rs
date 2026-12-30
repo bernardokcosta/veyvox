@@ -135,6 +135,7 @@ pub struct World {
     requests: BTreeMap<ItemId, FriendRequest>,
     notifications: HashMap<(SpaceId, Option<ConversationId>), NotificationSetting>,
     instance: Instance,
+    began_ms: i64,
     /// How often somebody asked to be let into a space since the session began.
     askings: BTreeMap<SpaceId, u32>,
 }
@@ -206,6 +207,7 @@ impl World {
             requests: BTreeMap::new(),
             notifications: HashMap::new(),
             instance: Instance::new(ready.supports_games),
+            began_ms: now_ms,
             askings: BTreeMap::new(),
             me: ready.user,
         };
@@ -239,6 +241,13 @@ impl World {
     pub const fn set_time(&mut self, now_ms: i64) {
         self.now_ms = now_ms;
         self.calls.now_ms = now_ms;
+    }
+
+    /// When this session began, in milliseconds since 1970. After a short break it goes on,
+    /// and only a new one can have missed what no event says.
+    #[must_use]
+    pub const fn began_ms(&self) -> i64 {
+        self.began_ms
     }
 
     /// The own account.

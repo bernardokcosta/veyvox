@@ -22,11 +22,7 @@ const TONE_LENGTH: usize = RATE as usize * 2 / 5;
 const fn file_of(cue: Cue) -> &'static [u8] {
     macro_rules! sound {
         ($name:literal) => {
-            include_bytes!(concat!(
-                "../../../packages/web/public/sounds/",
-                $name,
-                ".ogg"
-            ))
+            include_bytes!(concat!("../../ui/assets/sounds/", $name, ".ogg"))
         };
     }
     match cue {

@@ -21,10 +21,6 @@ impl Files {
         self.0.insert(name.to_owned(), content.into());
     }
 
-    pub(crate) fn remove(&mut self, name: &str) {
-        self.0.remove(name);
-    }
-
     /// Puts others into a folder.
     pub(crate) fn add_below(&mut self, folder: &str, others: Self) {
         for (name, content) in others.0 {

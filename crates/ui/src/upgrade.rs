@@ -11,7 +11,7 @@ use crate::{
     host::{Host, use_host},
     parts::{Drawn, Tone, use_toasts},
     settings::{load, save},
-    system::{About, Notice, RELEASES, UpdateState, UpdateWay},
+    system::{About, Notice, UpdateState, UpdateWay},
     texts::{Texts, use_texts},
     watched::use_watched,
 };
@@ -101,10 +101,15 @@ impl Prompt {
             ),
             Kind::Available => (
                 texts.fill("desktop:update.available.title", &version),
-                texts.fill(
-                    "desktop:update.available.bodyWithCurrent",
-                    &[("currentVersion", &own)],
-                ),
+                // An old app shows the page of its server, which is as new as the new app.
+                if self.version == own {
+                    texts.get("desktop:update.available.body")
+                } else {
+                    texts.fill(
+                        "desktop:update.available.bodyWithCurrent",
+                        &[("currentVersion", &own)],
+                    )
+                },
             ),
         }
     }
@@ -112,11 +117,11 @@ impl Prompt {
 
 /// Installs the new version if that can be done, and else shows where it is.
 pub(crate) fn upgrade(host: &dyn Host) {
-    let is_ready = matches!(*host.updates().borrow(), UpdateState::Ready { .. });
-    if is_ready && host.update_way() == Some(UpdateWay::Own) {
+    let state = host.updates().borrow().clone();
+    if matches!(state, UpdateState::Ready { .. }) && host.update_way() == Some(UpdateWay::Own) {
         host.install_update();
     } else {
-        host.open_link(RELEASES);
+        host.open_link(&state.page());
     }
 }
 

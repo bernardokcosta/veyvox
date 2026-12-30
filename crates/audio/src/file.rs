@@ -251,7 +251,7 @@ mod tests {
 
     #[test]
     fn an_ogg_file_is_read_as_well() {
-        let file = include_bytes!("../../../packages/web/public/sounds/mute.ogg");
+        let file = include_bytes!("../../ui/assets/sounds/mute.ogg");
         let samples = read(file.to_vec(), PLENTY).unwrap();
 
         assert!(samples.len() > 1_000);

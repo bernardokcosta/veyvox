@@ -10,7 +10,7 @@ use reqwest::{
 use super::{Dictionary, Shelf};
 
 /// Where the newest list is. It tells nothing about who asks but the address.
-pub(crate) const ADDRESS: &str = "https://raw.githubusercontent.com/bernardokcosta/veyvox/master/packages/desktop/resources/games.json";
+pub(crate) const ADDRESS: &str = "https://raw.githubusercontent.com/bernardokcosta/veyvox/master/crates/activity/resources/games.json";
 const PATIENCE: Duration = Duration::from_secs(10);
 /// The list is some 30 KB. Whoever sends more than this sends something else.
 const LONGEST: usize = 4 * 1024 * 1024;

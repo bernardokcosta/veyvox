@@ -188,7 +188,7 @@ impl Config {
             backups: operations::backups(&environment, data.join("backups"))?,
             metrics: operations::metrics(&environment, port)?,
             diagnostics: data.join("diagnostics"),
-            web: environment.path("VEYVOX_WEB_DIR", || "packages/web/dist".into()),
+            web: environment.path("VEYVOX_WEB_DIR", || "target/page".into()),
             proxies: TrustedProxies::new(
                 hops,
                 environment.text("TRUSTED_PROXY_ADDRESSES").as_deref(),

@@ -73,7 +73,7 @@ pub(crate) fn package(order: &Order, version: &str) -> Result<PathBuf> {
     copy(&staging::repository().join("crates/android"), work)?;
 
     for sound in SOUNDS {
-        let from = staging::repository().join("packages/web/public/sounds");
+        let from = staging::repository().join("crates/ui/assets/sounds");
         let name = format!("{sound}.ogg");
         staging::put(
             &from.join(&name),

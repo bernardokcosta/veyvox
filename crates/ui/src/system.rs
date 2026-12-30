@@ -264,6 +264,11 @@ pub enum UpdateWay {
 /// The newest version of the app that is for everybody, with everything there is to load.
 pub const RELEASES: &str = "https://github.com/bernardokcosta/veyvox/releases/latest";
 
+/// Where one version is, with everything there is to load.
+pub(crate) fn release_page(version: &str) -> String {
+    format!("https://github.com/bernardokcosta/veyvox/releases/tag/v{version}")
+}
+
 /// How far an update is.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum UpdateState {
@@ -299,6 +304,23 @@ pub enum UpdateState {
         /// whether there is any.
         version: Option<String>,
     },
+}
+
+impl UpdateState {
+    /// Where somebody finds the new version. Early versions are not the latest for everybody.
+    pub(crate) fn page(&self) -> String {
+        match self {
+            Self::Available { version }
+            | Self::Loading { version, .. }
+            | Self::Ready { version }
+            | Self::Failed {
+                version: Some(version),
+            } => release_page(version),
+            Self::Unknown | Self::Checking | Self::Newest | Self::Failed { version: None } => {
+                RELEASES.to_owned()
+            }
+        }
+    }
 }
 
 /// What somebody told the system that they want less of.
@@ -415,4 +437,18 @@ pub enum Call {
         /// Whether it is likely, and not only possible.
         network_changed: bool,
     },
+}
+
+#[cfg(test)]
+mod tests {
+    use rstest::rstest;
+
+    use super::*;
+
+    #[rstest]
+    #[case(UpdateState::Available { version: "2.0.0-beta-1".into() }, "/releases/tag/v2.0.0-beta-1")]
+    #[case(UpdateState::Failed { version: None }, "/releases/latest")]
+    fn a_new_version_is_found_on_its_own_page(#[case] state: UpdateState, #[case] end: &str) {
+        assert!(state.page().ends_with(end), "{}", state.page());
+    }
 }

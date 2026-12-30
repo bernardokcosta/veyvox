@@ -685,23 +685,22 @@ fn use_effort() {
     });
 }
 
-/// Asks what the server allows to send in calls, whenever there is a connection again.
+/// Asks what the server allows to send in calls, at the start of every session.
 fn use_limits() {
-    let line = use_context::<Signal<Line>>();
     let api = use_api();
     let phone = use_phone();
-    let is_up = use_memo(move || line() == Line::Up);
-    let _limits = use_resource(move || {
-        let (is_up, api) = (is_up(), api.peek().clone());
+    let session = use_view(World::began_ms);
+    let _limits = use_resource(use_reactive!(|session| {
+        let api = api.peek().clone();
         async move {
-            if is_up
+            if session.is_some()
                 && let Some(api) = api
                 && let Ok(limits) = api.streaming_limits().await
             {
                 phone.set_limits(limits);
             }
         }
-    });
+    }));
 }
 
 /// Remembers the server and goes on to it.

@@ -163,3 +163,17 @@ impl Texts {
 pub(crate) fn use_texts() -> Texts {
     use_context()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn everything_the_server_refuses_with_has_a_text() {
+        let english = Catalog::load(Language::En);
+        for code in ErrorCode::ALL {
+            let key = format!("errors:{}", code.as_str());
+            assert!(english.has(&key), "{key}");
+        }
+    }
+}

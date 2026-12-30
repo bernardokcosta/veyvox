@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { until } from '../../packages/web/e2e/cdp.mjs';
+import { until } from '../../crates/page/tests/browser/cdp.mjs';
 import { ROOT, mediaProgram, serverProgram, stop } from './programs.mjs';
 
 export const HERE = '127.0.0.1';
@@ -32,7 +32,7 @@ export async function startServer({ directory, secret, media }) {
     JWT_SECRET: secret,
     DB_PATH: path.join(directory, 'veyvox.db'),
     UPLOAD_DIR: path.join(directory, 'uploads'),
-    VEYVOX_WEB_DIR: path.join(ROOT, 'packages/web/dist'),
+    VEYVOX_WEB_DIR: path.join(ROOT, 'target/page'),
     VEYVOX_UPDATE_CHECK: 'false',
     METRICS_PORT: String(metricsPort),
     // One person of a benchmark does what many addresses would do.

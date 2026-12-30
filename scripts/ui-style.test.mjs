@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { forRootElement, forTastes } from './ui-style.mjs';
 
-const postcss = createRequire(new URL('../packages/web/package.json', import.meta.url))('postcss');
+const postcss = createRequire(import.meta.url)('postcss');
 
 const style = readFileSync(new URL('../crates/ui/assets/style.css', import.meta.url), 'utf8');
 

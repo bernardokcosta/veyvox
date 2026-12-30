@@ -1,7 +1,7 @@
 //! What is worth to be told about when it happens, and how much waits.
 //!
-//! The rule is the one of `packages/shared/src/messageAlerts.ts`, which the web client and
-//! the notifications of the server follow. Whether somebody sees it happen anyway is up to
+//! The notifications of the server follow the same rule
+//! (`crates/services/src/push/alerts.rs`). Whether somebody sees it happen anyway is up to
 //! whoever shows things.
 
 use std::collections::BTreeSet;

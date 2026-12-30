@@ -50,7 +50,7 @@ pub(crate) fn repository() -> PathBuf {
 
 /// The folder with the icons that `scripts/gen-icons.mjs` draws.
 pub(crate) fn icons() -> PathBuf {
-    repository().join("packages/desktop/build")
+    repository().join("crates/package/icons")
 }
 
 /// Puts the programs into a folder under these names, for one that people run from. They are
@@ -77,11 +77,8 @@ pub(crate) fn put_licences(webrtc: &Path, folder: &Path) -> Result<()> {
     let ours = [
         ("LICENSE", "LICENSE.txt"),
         ("NOTICE", "NOTICE.txt"),
-        ("packages/web/public/fonts/OFL.txt", "LICENSE.DMSans.txt"),
-        (
-            "packages/web/public/fonts/Inter-OFL.txt",
-            "LICENSE.Inter.txt",
-        ),
+        ("crates/ui/assets/fonts/OFL.txt", "LICENSE.DMSans.txt"),
+        ("crates/ui/assets/fonts/Inter-OFL.txt", "LICENSE.Inter.txt"),
     ];
     for (from, to) in ours {
         put(&repository.join(from), &folder.join(to), Access::Read)?;
@@ -238,7 +235,7 @@ mod tests {
     #[test]
     fn every_icon_is_there() {
         for size in ICON_SIZES {
-            assert!(icons().join(format!("icons/{size}x{size}.png")).exists());
+            assert!(icons().join(format!("{size}x{size}.png")).exists());
         }
     }
 }

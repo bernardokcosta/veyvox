@@ -6,7 +6,7 @@ use crate::{
     account::use_api,
     app::{choose_server, use_stage},
     host::use_host,
-    system::{Autostart, RELEASES, UpdateState, UpdateWay},
+    system::{Autostart, UpdateState, UpdateWay},
     texts::{Texts, use_texts},
     watched::use_watched,
 };
@@ -204,6 +204,7 @@ pub(super) fn Version() -> Element {
     let way = host.update_way();
     let version = host.version();
     let state = state();
+    let page = state.page();
     let (percent, speed) = match &state {
         UpdateState::Loading {
             percent,
@@ -244,7 +245,7 @@ pub(super) fn Version() -> Element {
                             r#type: "button",
                             class: "px-3 py-1.5 text-sm font-medium text-white bg-accent-primary hover:bg-accent-primary/80 rounded-lg transition-colors touch:min-h-10",
                             onclick: move |_| match step {
-                                Step::Download => host.open_link(RELEASES),
+                                Step::Download => host.open_link(&page),
                                 Step::Restart => host.install_update(),
                             },
                             match step {

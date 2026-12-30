@@ -28,6 +28,20 @@
   }
 })();
 
+// The apps of before 1.19 show this page too, until the new ones take their place. See
+// `old_app.rs`.
+(function knowOldApps() {
+  const desktop = window.veyvox;
+  if (typeof desktop?.getUpdateStatus === 'function') {
+    document.documentElement.dataset.oldApp = 'desktop';
+    // It asks its page what to share. This one has nothing to choose with, and to say
+    // nothing would leave whoever wants to share waiting.
+    desktop.onScreenShareSources?.(() => desktop.selectScreenSource?.(null));
+  } else if (navigator.userAgent.includes(' VeyvoxAndroid/')) {
+    document.documentElement.dataset.oldApp = 'android';
+  }
+})();
+
 // The colours, so that a light page is never dark for a moment. The app has the last word.
 (function showColors() {
   const read = (name) => JSON.parse(localStorage.getItem(name) ?? 'null');

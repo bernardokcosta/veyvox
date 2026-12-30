@@ -107,6 +107,7 @@ fn Pill(
     let emoji = group.read().emoji.clone();
     let sticker = sticker_address(&emoji).map(str::to_owned);
     let shown = emoji.clone();
+    let said = names.as_ref().map(|names| names.sentence(texts).concat());
     let picture = sticker.clone();
     rsx! {
         button {
@@ -142,6 +143,7 @@ fn Pill(
                 }
             },
             "aria-pressed": "{is_mine}",
+            "aria-description": said,
             class: "glass-pill flex items-center gap-1 rounded-[6px] cursor-pointer transition-all duration-[120ms] ease-out focus-visible:ring-2 focus-visible:ring-accent-primary/60 touch:min-h-9",
             class: if is_mine { "glass-pill-mine" },
             style: "padding:2px 8px;font-size:13px;line-height:1",

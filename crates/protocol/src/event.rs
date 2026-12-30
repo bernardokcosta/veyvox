@@ -16,7 +16,6 @@ use crate::{
 
 /// What a client says over the WebSocket.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -29,7 +28,6 @@ pub enum ClientEvent {
         token: String,
         /// Whether to keep the session for a while when the connection breaks.
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         resumable: bool,
     },
     /// The first thing it says after its connection broke: go on after `seen` events.
@@ -41,14 +39,12 @@ pub enum ClientEvent {
     /// Answered with `pong`. `seen` lets the server forget what arrived.
     Ping {
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         seen: Option<u64>,
     },
     MessageCreate {
         channel_id: ConversationId,
         content: String,
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         reply_to_id: Option<MessageId>,
     },
     MessageEdit {
@@ -68,13 +64,10 @@ pub enum ClientEvent {
     DmMessageCreate {
         dm_channel_id: ConversationId,
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         content: Option<String>,
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         attachments: Vec<String>,
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         reply_to_id: Option<MessageId>,
     },
     DmMessageEdit {
@@ -111,19 +104,12 @@ pub enum ClientEvent {
         status: Status,
     },
     ActivityUpdate {
-        #[cfg_attr(feature = "typescript", ts(as = "Vec<Activity>"))]
         activities: Vec<Value>,
     },
     VoiceJoin {
         channel_id: ConversationId,
     },
     VoiceLeave {},
-    #[cfg_attr(
-        feature = "typescript",
-        ts(
-            type = "{ type: 'voice_status' } & Omit<VoiceStatus, 'game'> & { game?: Omit<VoiceGame, 'name'> }"
-        )
-    )]
     VoiceStatus {
         #[serde(flatten)]
         status: VoiceStatus,
@@ -132,14 +118,12 @@ pub enum ClientEvent {
         user_id: UserId,
         muted: bool,
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         channel_id: Option<ConversationId>,
     },
     VoiceSpaceDeafen {
         user_id: UserId,
         deafened: bool,
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         channel_id: Option<ConversationId>,
     },
     VoiceMove {
@@ -149,7 +133,6 @@ pub enum ClientEvent {
     VoiceDisconnect {
         user_id: UserId,
         #[serde(default)]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         channel_id: Option<ConversationId>,
     },
     /// Something about sound and pictures. `id` comes back with the answer.
@@ -185,7 +168,6 @@ pub enum ClientEvent {
 
 /// What the server says over the WebSocket.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -253,7 +235,6 @@ pub enum ServerEvent {
     ChannelUnreadCount {
         counts: BTreeMap<ConversationId, u32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "typescript", ts(optional))]
         mention_counts: Option<BTreeMap<ConversationId, u32>>,
     },
     ChannelAck {
@@ -265,22 +246,18 @@ pub enum ServerEvent {
         message_id: MessageId,
     },
     BookmarkAdded {
-        #[cfg_attr(feature = "typescript", ts(type = "Bookmark"))]
         bookmark: Box<Bookmark>,
     },
     BookmarkRemoved {
-        #[cfg_attr(feature = "typescript", ts(type = "BookmarkKind"))]
         kind: BookmarkKind,
         channel_id: ConversationId,
         message_id: MessageId,
     },
 
     DmMessageCreated {
-        #[cfg_attr(feature = "typescript", ts(type = "Message & { dmChannelId: string }"))]
         message: Message,
     },
     DmMessageUpdated {
-        #[cfg_attr(feature = "typescript", ts(type = "Message & { dmChannelId: string }"))]
         message: Message,
     },
     DmMessageDeleted {
@@ -332,7 +309,6 @@ pub enum ServerEvent {
         user_id: UserId,
         status: Status,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "typescript", ts(optional))]
         activities: Option<Vec<Activity>>,
     },
     UserUpdated {
@@ -367,11 +343,9 @@ pub enum ServerEvent {
         space_id: SpaceId,
     },
     SpaceLayoutUpdated {
-        #[cfg_attr(feature = "typescript", ts(type = "SpaceLayoutItem[]"))]
         layout: SpaceLayout,
         folders: Vec<SpaceFolder>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "typescript", ts(optional))]
         updated_at: Option<i64>,
     },
     MemberJoined {
@@ -439,10 +413,8 @@ pub enum ServerEvent {
     VoiceStateUpdate {
         channel_id: ConversationId,
         user_id: UserId,
-        #[cfg_attr(feature = "typescript", ts(type = "'join' | 'leave'"))]
         action: VoiceAction,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "typescript", ts(optional))]
         channel_elapsed_seconds: Option<i64>,
     },
     VoiceStatusUpdate {
@@ -462,7 +434,6 @@ pub enum ServerEvent {
         space_id: SpaceId,
         muted: bool,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         bot_seat: bool,
     },
     VoiceSpaceDeafened {
@@ -471,14 +442,12 @@ pub enum ServerEvent {
         space_id: SpaceId,
         deafened: bool,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        #[cfg_attr(feature = "typescript", ts(optional = nullable))]
         bot_seat: bool,
     },
     VoicePermissionMuted {
         user_id: UserId,
         space_id: SpaceId,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "typescript", ts(optional))]
         channel_id: Option<ConversationId>,
         muted: bool,
     },
@@ -505,10 +474,6 @@ pub enum ServerEvent {
         user_id: UserId,
         channel_id: ConversationId,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(
-            feature = "typescript",
-            ts(optional, type = "'displaced' | 'rejected'")
-        )]
         reason: Option<VoiceEnd>,
     },
     DmCallIncoming {
@@ -537,7 +502,6 @@ pub enum ServerEvent {
     SoundboardPlay {
         channel_id: ConversationId,
         space_id: SpaceId,
-        #[cfg_attr(feature = "typescript", ts(type = "SoundboardSound"))]
         sound: Sound,
     },
     GameUpdated {
@@ -545,39 +509,32 @@ pub enum ServerEvent {
         game_id: String,
         room_id: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(feature = "typescript", ts(optional))]
         room_list_changed: Option<bool>,
     },
     SpaceGamesUpdated {
         space_id: SpaceId,
     },
     InteractionCreated {
-        #[cfg_attr(feature = "typescript", ts(type = "BotInteraction"))]
         interaction: Value,
     },
     InteractionEphemeral {
-        #[cfg_attr(feature = "typescript", ts(type = "EphemeralReply"))]
         reply: Box<EphemeralReply>,
     },
 }
 
 /// A refusal over the WebSocket. Like the HTTP one, with the words this side uses.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
 pub struct Refused {
     pub message: String,
     pub code: crate::ErrorCode,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional, type = "ErrorDetails"))]
     pub details: Option<BTreeMap<String, Value>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub retry_after: Option<u64>,
     /// The call that was refused.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub dm_channel_id: Option<ConversationId>,
 }
 
@@ -595,7 +552,6 @@ impl From<ErrorBody> for Refused {
 
 /// Who is in which call.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 pub struct VoiceSnapshot {
     /// The people in each channel.
@@ -610,22 +566,18 @@ pub struct VoiceSnapshot {
 
 /// Everything a new session starts from.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "specified in docs/systems/websocket.md")]
 pub struct Ready {
     /// What to say to resume it. Only for a resumable session.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub session: Option<String>,
     pub user: User,
     pub spaces: Vec<FullSpace>,
     pub dm_channels: Vec<DmChannel>,
     pub folders: Vec<SpaceFolder>,
-    #[cfg_attr(feature = "typescript", ts(type = "SpaceLayoutItem[] | null"))]
     pub space_layout: Option<SpaceLayout>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "typescript", ts(optional))]
     pub layout_updated_at: Option<i64>,
     pub sidebar_dms: Vec<ConversationId>,
     pub read_states: Vec<ReadState>,
