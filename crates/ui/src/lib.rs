@@ -55,7 +55,7 @@ pub use crate::{
     app::App,
     calls::{Engine, EngineCall, Fit},
     films::Films,
-    host::{Area, Field, Host, Prepared, Shown, Wait, Wanted},
+    host::{Area, Field, Host, Percent, Prepared, Shown, TextEdit, TextSpot, Wait, Wanted},
     keys::{KeyAction, Keybind},
     pages::{EngineState, Hold, Missing, Pages, PagesNews},
     recovery::{Facts, Recovery, Remedy, Rescuer, Trouble},

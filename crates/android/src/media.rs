@@ -1,7 +1,14 @@
 //! What carries calls and plays films. On a computer these are other programs, which a phone
 //! does not allow, so here they are threads of the app.
 
-use std::{sync::Arc, thread, time::Duration};
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    thread,
+    time::Duration,
+};
 
 use anyhow::Result;
 use tokio::{
@@ -14,7 +21,10 @@ use veyvox_call::{
 };
 use veyvox_call_host::{NEWS, ProcessId};
 use veyvox_link::process::{News, ORDERS};
-use veyvox_native::programs::{Run, Running};
+use veyvox_native::{
+    attachments::Lighter,
+    programs::{Run, Running},
+};
 
 /// How long to wait before something that failed begins again.
 const PAUSE: Duration = Duration::from_secs(2);
@@ -29,6 +39,43 @@ pub(crate) fn calls() -> Run<EngineOrder, EngineNews> {
 /// What plays films and songs.
 pub(crate) fn films() -> Run<PlayerOrder, PlayerNews> {
     run("films", veyvox_call_host::play)
+}
+
+/// What makes films lighter. It stops soon after nobody waits for it any more.
+pub(crate) fn lighter() -> Lighter {
+    /// Says that it is over when it goes.
+    struct Over(Arc<AtomicBool>);
+
+    impl Drop for Over {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::Relaxed);
+        }
+    }
+
+    Arc::new(|from, to, tell| {
+        Box::pin(async move {
+            let over = Over(Arc::default());
+            let is_over = Arc::clone(&over.0);
+            let work = move || {
+                let is_over = || is_over.load(Ordering::Relaxed);
+                let mut tell = |percent| {
+                    let _ = tell.send(percent);
+                };
+                veyvox_call_host::lighter(&from, &to, &is_over, &mut tell)
+            };
+            match tokio::task::spawn_blocking(work).await {
+                Ok(Ok(())) => true,
+                Ok(Err(problem)) => {
+                    tracing::info!(%problem, "a film stays as it is");
+                    false
+                }
+                Err(error) => {
+                    tracing::error!(%error, "nothing makes films lighter");
+                    false
+                }
+            }
+        })
+    })
 }
 
 /// Runs `work` for as long as somebody waits for it, and again whenever it ends.

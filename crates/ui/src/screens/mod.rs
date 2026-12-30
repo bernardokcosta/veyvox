@@ -4,6 +4,7 @@ mod different;
 mod entrance;
 mod field;
 mod invited;
+mod portrait;
 mod register;
 mod server;
 mod sign_in;

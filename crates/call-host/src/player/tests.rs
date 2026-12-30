@@ -24,11 +24,17 @@ use veyvox_call::{
 use super::*;
 
 const FILM: FilmId = FilmId(1);
-const FOLDER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../rtc/tests/films/");
 const CANVAS: FilmCanvas = FilmCanvas {
     longest: 48,
     in_memory: true,
 };
+
+/// What the server of these tests has.
+macro_rules! film {
+    ($name:literal) => {
+        include_bytes!(concat!("../../../rtc/tests/films/", $name)).as_slice()
+    };
+}
 
 /// How a server gives a file.
 #[derive(Clone, Copy, PartialEq)]
@@ -54,8 +60,13 @@ async fn film(
     Path(name): Path<String>,
     headers: HeaderMap,
 ) -> Response {
-    let Ok(file) = std::fs::read(format!("{FOLDER}{name}")) else {
-        return StatusCode::NOT_FOUND.into_response();
+    let file = match name.as_str() {
+        "av1.mp4" => film!("av1.mp4"),
+        "hevc.mp4" => film!("hevc.mp4"),
+        "song.mp3" => film!("song.mp3"),
+        "vp9.webm" => film!("vp9.webm"),
+        "text.mp4" => b"what somebody wrote",
+        _ => return StatusCode::NOT_FOUND.into_response(),
     };
     let start = headers.get(header::RANGE).and_then(|range| {
         let range = range.to_str().ok()?.strip_prefix("bytes=")?;
@@ -74,7 +85,7 @@ async fn film(
                 Manner::BrokenAfter(count) if start + count < length => {
                     broken(file[start..start + count].to_vec())
                 }
-                _ => Body::from(file[start..].to_vec()),
+                _ => Body::from(&file[start..]),
             })
             .unwrap(),
         None => file.into_response(),
@@ -202,7 +213,7 @@ async fn a_song_is_open_without_pictures() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn what_is_not_there_or_no_film_is_said_to_have_failed() {
-    for name in ["nothing.mp4", "hevc.mp4", "../film.rs"] {
+    for name in ["nothing.mp4", "hevc.mp4", "text.mp4"] {
         let mut stage = Stage::new(Manner::FromAnyPlace).await;
         stage.open(name);
         while stage.next().await != PlayerNews::Failed(FILM) {}

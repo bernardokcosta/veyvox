@@ -15,7 +15,7 @@ use crate::text_decorations::{
     ResolvedTextShadow, WinAscentCache, draw_line_text_shadows, flush_line_decorations,
     resolve_decoration_entry,
 };
-use crate::{FONT_EMBOLDEN_ENABLED, SELECTION_COLOR};
+use crate::{FONT_EMBOLDEN_ENABLED};
 
 /// The part of an inline element that is on one line.
 pub(crate) struct InlineFragment {
@@ -485,6 +485,7 @@ pub(crate) fn draw_text_selection(
     scene: &mut impl PaintScene,
     layout: &Layout<TextBrush>,
     transform: Affine,
+    color: Color,
     selection_start: usize,
     selection_end: usize,
 ) {
@@ -497,7 +498,7 @@ pub(crate) fn draw_text_selection(
         scene.fill(
             Fill::NonZero,
             transform,
-            SELECTION_COLOR,
+            color,
             None,
             &rect,
             AntiAliasing::Enabled,

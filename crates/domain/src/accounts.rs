@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn a_password_has_eight_characters() {
-        assert!(is_long_enough("12345678"));
-        assert!(!is_long_enough("1234567"));
+        assert!(is_long_enough(&"é".repeat(PASSWORD_MIN)));
+        assert!(!is_long_enough(&"é".repeat(PASSWORD_MIN - 1)));
     }
 }

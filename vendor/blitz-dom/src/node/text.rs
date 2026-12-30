@@ -6,6 +6,7 @@ use blitz_traits::{
 use keyboard_types::{Key, Modifiers, NamedKey};
 use parley::{ContentWidths, FontContext, InlineBoxKind, LayoutContext};
 
+use super::history::{History, Moment};
 use crate::util::ACTION_MOD;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -166,6 +167,8 @@ pub struct TextInputData {
     /// What was typed into a password input. Its editor has a [`MASK`] for each character, so
     /// that nothing that shows or copies the text of an editor can give it away.
     secret: Option<String>,
+    /// What it was before. Not kept of passwords.
+    history: History,
 }
 
 /// Shown for each character of a password.
@@ -242,7 +245,60 @@ impl TextInputData {
             content_box_subpixel_offset: taffy::Point::ZERO,
             placeholder: None,
             secret: None,
+            history: History::default(),
         }
+    }
+
+    /// What is in it now, without what an input method has not finished.
+    pub(crate) fn moment(&self) -> Moment {
+        let selection = match self.editor.raw_compose() {
+            Some(unfinished) => unfinished.start..unfinished.start,
+            None => self.editor.raw_selection().text_range(),
+        };
+        Moment {
+            text: self.editor.text().to_string(),
+            selection,
+        }
+    }
+
+    /// Somebody made something else of what was in it at that moment.
+    pub(crate) fn remember(&mut self, before: Moment) {
+        if self.secret.is_none() {
+            self.history.add(before, self.moment());
+        }
+    }
+
+    /// Whether a change can be taken back, and whether one that was can be made again.
+    pub fn can_go_back(&self) -> (bool, bool) {
+        self.history.has(self.value())
+    }
+
+    /// Whether what is selected may leave the input.
+    pub fn is_secret(&self) -> bool {
+        self.secret.is_some()
+    }
+
+    /// Takes the last change back, or makes the last one again that was taken back.
+    fn go_back(
+        &mut self,
+        font_ctx: &mut FontContext,
+        layout_ctx: &mut LayoutContext<TextBrush>,
+        is_redo: bool,
+    ) -> Option<GeneratedTextInputEvent> {
+        if self.secret.is_some() || self.editor.is_composing() {
+            return None;
+        }
+        let now = self.moment();
+        let moment = if is_redo {
+            self.history.redo(now)
+        } else {
+            self.history.undo(now)
+        }?;
+        self.editor.set_text(&moment.text);
+        self.editor
+            .driver(font_ctx, layout_ctx)
+            .select_byte_range(moment.selection.start, moment.selection.end);
+        Some(GeneratedTextInputEvent::Input)
     }
 
     /// The value of the input.
@@ -278,9 +334,13 @@ impl TextInputData {
     ) -> Option<GeneratedTextInputEvent> {
         // The editor has nothing but masks now, so this is the number of characters.
         let start = self.editor.raw_selection().text_range().start / MASK.len_utf8();
+        let before = self.secret.is_none().then(|| self.moment());
         let generated = edit(self, font_ctx, layout_ctx);
         if !matches!(generated, Some(GeneratedTextInputEvent::Input)) {
             return generated;
+        }
+        if let Some(before) = before {
+            self.remember(before);
         }
         let Some(secret) = &mut self.secret else {
             return generated;
@@ -429,6 +489,17 @@ impl TextInputData {
         shell_provider: &dyn ShellProvider,
         event: BlitzKeyEvent,
     ) -> Option<GeneratedTextInputEvent> {
+        let is_command = event.state.is_pressed() && event.modifiers.contains(ACTION_MOD);
+        if let Key::Character(letter) = &event.key
+            && is_command
+        {
+            let shift = event.modifiers.contains(Modifiers::SHIFT);
+            match letter.to_lowercase().as_str() {
+                "z" => return self.go_back(font_ctx, layout_ctx, shift),
+                "y" => return self.go_back(font_ctx, layout_ctx, true),
+                _ => {}
+            }
+        }
         self.edit(font_ctx, layout_ctx, |input, font_ctx, layout_ctx| {
             input.apply_keypress_event_unmasked(font_ctx, layout_ctx, shell_provider, event)
         })
@@ -454,7 +525,9 @@ impl TextInputData {
         let editor = &mut self.editor;
         let mut driver = editor.driver(font_ctx, layout_ctx);
         match event.key {
-            Key::Character(c) if action_mod && matches!(c.as_str(), "c" | "x" | "v") => {
+            Key::Character(c)
+                if action_mod && matches!(c.to_lowercase().as_str(), "c" | "x" | "v") =>
+            {
                 match c.to_lowercase().as_str() {
                     // Copying leaves the value as it was: no `input` event.
                     "c" | "x" if self.secret.is_some() => return None,
@@ -1122,10 +1195,18 @@ mod tests {
     }
 
     fn press(input: &mut TextInputData, key: Key) {
+        press_all(input, key, Modifiers::empty());
+    }
+
+    fn press_with(input: &mut TextInputData, letter: &str, modifiers: Modifiers) {
+        press_all(input, Key::Character(letter.into()), modifiers);
+    }
+
+    fn press_all(input: &mut TextInputData, key: Key, modifiers: Modifiers) {
         let event = BlitzKeyEvent {
             key,
             code: keyboard_types::Code::Unidentified,
-            modifiers: Modifiers::empty(),
+            modifiers,
             location: keyboard_types::Location::Standard,
             is_auto_repeating: false,
             is_composing: false,
@@ -1138,6 +1219,49 @@ mod tests {
             &blitz_traits::shell::DummyShellProvider,
             event,
         );
+    }
+
+    #[test]
+    fn a_change_can_be_taken_back_and_made_again() {
+        let mut input = TextInputData::new(false);
+        for letter in ["a", "b"] {
+            press(&mut input, Key::Character(letter.into()));
+        }
+        assert_eq!(input.can_go_back(), (true, false));
+        press_with(&mut input, "z", ACTION_MOD);
+        assert_eq!((input.value(), input.can_go_back()), ("", (false, true)));
+        press_with(&mut input, "Z", ACTION_MOD | Modifiers::SHIFT);
+        assert_eq!((input.value(), input.can_go_back()), ("ab", (true, false)));
+
+        press_with(&mut input, "a", ACTION_MOD);
+        press(&mut input, Key::Character("c".into()));
+        press_with(&mut input, "z", ACTION_MOD);
+        assert_eq!(input.editor.selected_text(), Some("ab"));
+    }
+
+    #[test]
+    fn what_an_input_method_shows_is_no_change_until_it_is_done() {
+        let mut input = TextInputData::new(false);
+        let (mut font_ctx, mut layout_ctx) = (FontContext::new(), LayoutContext::new());
+        for event in [
+            BlitzImeEvent::Preedit("k".into(), None),
+            BlitzImeEvent::Preedit("か".into(), None),
+            BlitzImeEvent::Commit("か".into()),
+        ] {
+            input.apply_ime_event(&mut font_ctx, &mut layout_ctx, event);
+        }
+        press_with(&mut input, "z", ACTION_MOD);
+        assert_eq!(input.value(), "");
+        press_with(&mut input, "y", ACTION_MOD);
+        assert_eq!(input.value(), "か");
+    }
+
+    #[test]
+    fn a_password_has_no_earlier_ones() {
+        let mut input = password("abc", 0..3);
+        press(&mut input, Key::Character("x".into()));
+        press_with(&mut input, "z", ACTION_MOD);
+        assert_eq!((input.value(), input.can_go_back()), ("x", (false, false)));
     }
 
     #[test]

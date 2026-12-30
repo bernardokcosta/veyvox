@@ -54,6 +54,7 @@ fn main() {
         "src/audio_mixer.rs",
         "src/packet_trailer.rs",
         "src/external_codec.rs",
+        "src/builtin_encoder.rs",
     ];
 
     // Veyvox: libwebrtc for Android has no FFmpeg, the system reads files there.
@@ -104,6 +105,7 @@ fn main() {
         "src/packet_trailer.cpp",
         "src/packet_trailer_av1.cpp",
         "src/external_codec.cpp",
+        "src/builtin_encoder.cpp",
     ]);
 
     if has_ffmpeg {

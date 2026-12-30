@@ -202,7 +202,8 @@ impl Parts {
         #[cfg(not(feature = "stage"))]
         let updater = Updater::new(files.folder());
         let computer = Computer {
-            attachments: Attachments::open(files.folder()).context("no file can be sent")?,
+            attachments: Attachments::open(files.folder(), programs::lighter())
+                .context("no file can be sent")?,
             clipboard: Clipboard::open(!is_played)?,
             detector,
             dialogs: Dialogs {

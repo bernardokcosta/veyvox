@@ -1,14 +1,14 @@
 //! Pictures that somebody chose, looked at and drawn again by the browser.
 
 use veyvox_client::files::Outbound;
-use veyvox_ui::{Area, Prepared, Shown};
+use veyvox_ui::{Area, Percent, Prepared, Shown};
 use wasm_bindgen::{JsCast as _, JsValue};
 use web_sys::{
     Blob, CanvasRenderingContext2d, File, FilePropertyBag, HtmlCanvasElement, ImageBitmap, Url,
     js_sys::{Array, Reflect},
 };
 
-use super::{done, files};
+use super::{done, files, lighter};
 use crate::pictures::{HEAVY, KINDS, Kind, QUALITY, SIDE, WORTH_IT, fitted, moves, renamed};
 
 /// A picture as small as the message field shows it, for sharp screens.
@@ -119,9 +119,16 @@ pub(super) async fn cut(file: Outbound, area: Area, most: Option<u32>) -> Option
     files::bytes(&part).await.ok()
 }
 
-pub(super) async fn prepare(mut file: Outbound, may_shrink: bool) -> Option<Prepared> {
+pub(super) async fn prepare(
+    mut file: Outbound,
+    may_shrink: bool,
+    percent: Percent,
+) -> Option<Prepared> {
     let source = files::blob(&file).await?;
     if !source.type_().starts_with("image/") {
+        if may_shrink && let Some(film) = lighter::film(&file.name, &source, &percent).await {
+            file = files::outbound(film);
+        }
         return Some(Prepared {
             file,
             preview: None,

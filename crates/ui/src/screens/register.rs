@@ -1,8 +1,7 @@
 use std::time::Duration;
 
 use dioxus::prelude::*;
-use veyvox_client::api::Api;
-use veyvox_client::time::sleep;
+use veyvox_client::{Token, api::Api, time::sleep};
 use veyvox_domain::accounts::{
     AVATAR_COLORS, NAME_MAX, NAME_MIN, NameProblem, PASSWORD_MIN, check_name, is_long_enough,
 };
@@ -10,11 +9,12 @@ use veyvox_protocol::{AuthResponse, BadInvite, InviteAnswer, RegisterRequest};
 
 use super::{
     field::{Field, Heading, MainButton, Sentence, use_countdown},
+    portrait::{Portrait, PortraitChoice},
     sign_in::seconds_to_wait,
 };
 use crate::{
     host::now_ms,
-    parts::{Avatar, Problem, Waiting, person_gradient},
+    parts::{Problem, Waiting, person_gradient},
     texts::{Texts, use_texts},
 };
 
@@ -66,6 +66,7 @@ struct Draft {
     invite: Signal<String>,
     shown_name: Signal<String>,
     color: Signal<&'static str>,
+    portrait: Signal<Option<Portrait>>,
 }
 
 impl Draft {
@@ -77,6 +78,7 @@ impl Draft {
             invite: Signal::new(String::new()),
             shown_name: Signal::new(String::new()),
             color: Signal::new(any_color()),
+            portrait: Signal::new(None),
         }
     }
 }
@@ -338,7 +340,7 @@ fn InviteEntry(state: InviteState) -> Element {
     }
 }
 
-/// The name to show and a colour. Then the account is made.
+/// The name to show, a colour and maybe a picture. Then the account is made.
 #[component]
 fn Look(api: Api, onenter: EventHandler<AuthResponse>, onback: EventHandler<()>) -> Element {
     let texts = use_texts();
@@ -362,10 +364,14 @@ fn Look(api: Api, onenter: EventHandler<AuthResponse>, onback: EventHandler<()>)
             avatar_color: is_personal.then(|| draft.color.read().to_string()),
             invite_token: (!invite.is_empty()).then_some(invite),
         };
+        let portrait = draft.portrait.peek().clone().filter(|_| is_personal);
         problem.set(None);
         spawn(async move {
             is_busy.set(true);
             let answer = api.register(&request).await;
+            if let (Ok(answer), Some(portrait)) = (&answer, portrait) {
+                portrait.give(&api, Token::new(answer.token.clone())).await;
+            }
             is_busy.set(false);
             match answer {
                 Ok(answer) => onenter.call(answer),
@@ -396,14 +402,10 @@ fn Look(api: Api, onenter: EventHandler<AuthResponse>, onback: EventHandler<()>)
         if let Some(problem) = problem() {
             Problem { text: problem }
         }
-        div { class: "flex flex-col items-center mb-5",
-            Avatar {
-                picture: None,
-                name: if shown_name.is_empty() { name.clone() } else { shown_name },
-                id: "",
-                color: draft.color.read().to_string(),
-                size: 80,
-            }
+        PortraitChoice {
+            portrait: draft.portrait,
+            name: if shown_name.is_empty() { name.clone() } else { shown_name },
+            color: draft.color.read().to_string(),
         }
         Field {
             label: texts.get("common:labels.displayName"),

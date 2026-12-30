@@ -73,7 +73,8 @@ mod tests {
             locale: "pt-BR\"><script>".to_owned(),
         });
         let fence = Fence::around(&source).unwrap();
-        Own::around(&source, &fence, "secret", "globalThis.veyvox")
+        let nonce = title.len().to_string();
+        Own::around(&source, &fence, &nonce, "globalThis.veyvox")
     }
 
     #[test]

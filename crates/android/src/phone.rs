@@ -26,8 +26,8 @@ use veyvox_native::{
 };
 use veyvox_ui::{
     Allowed, Area, Autostart, Call, Detector, Field, GlobalKeys, Host, KeyPress, Keybind, Machine,
-    Notice, Notices, OngoingCall, Permit, Permits, Prepared, Push, ScreenKeyboard, Settings, Shown,
-    Tastes, UpdateState, UpdateWay, Wait, Wanted, Which, WindowState,
+    Notice, Notices, OngoingCall, Percent, Permit, Permits, Prepared, Push, ScreenKeyboard,
+    Settings, Shown, Tastes, TextSpot, UpdateState, UpdateWay, Wait, Wanted, Which, WindowState,
 };
 
 use crate::{
@@ -305,9 +305,14 @@ impl Host for Phone {
         Box::pin(files::copied(self.attachments.clone()))
     }
 
-    fn prepare(&self, file: Outbound, may_shrink: bool) -> Wait<Option<Prepared>> {
+    fn prepare(
+        &self,
+        file: Outbound,
+        may_shrink: bool,
+        percent: Percent,
+    ) -> Wait<Option<Prepared>> {
         let attachments = self.attachments.clone();
-        Box::pin(async move { attachments.prepare(file, may_shrink).await })
+        Box::pin(async move { attachments.prepare(file, may_shrink, &*percent).await })
     }
 
     fn forget_file(&self, file: &Outbound) {
@@ -326,6 +331,10 @@ impl Host for Phone {
 
     fn field(&self, element: &MountedData) -> Option<Field> {
         fields::field(element)
+    }
+
+    fn text_at(&self, page: &Rc<MountedData>, x: f64, y: f64) -> Option<TextSpot> {
+        fields::text_at(page, x, y)
     }
 
     fn is_writing(&self, element: &MountedData) -> bool {

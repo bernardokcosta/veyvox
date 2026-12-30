@@ -10,6 +10,10 @@ use crate::engine::Place;
 
 /// What the program that carries calls is started with to play films instead.
 pub const ARGUMENT: &str = "player";
+/// What the program for calls is started with to make a film lighter. After it come the film and
+/// where the new one goes. It says how much of a hundred is done, and fails if the film stays as
+/// it is.
+pub const LIGHTER: &str = "lighter";
 
 /// One film or song that is open.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]

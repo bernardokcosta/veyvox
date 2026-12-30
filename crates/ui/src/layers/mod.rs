@@ -13,6 +13,7 @@ mod placement;
 mod pull;
 mod sheet;
 mod sorting;
+mod text_menu;
 
 use std::rc::Rc;
 
@@ -28,6 +29,7 @@ pub(crate) use menu::{Item, Menu, MenuLayer, Menus, action, use_menu};
 pub(crate) use placement::{Align, Corner, Side};
 pub(crate) use sheet::{Room, Sheet};
 pub(crate) use sorting::{Over, Sorted, Sorting, use_edges, use_row, use_sorting};
+pub(crate) use text_menu::use_text_menu;
 
 /// How a layer goes away, besides by what is in it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,6 +65,8 @@ pub(crate) struct Layers {
     /// Who has the focus when nothing is above the page.
     home: Signal<Option<Rc<MountedData>>>,
     page: Signal<Option<Rc<MountedData>>>,
+    /// Gives it to somebody else the next time.
+    instead: Signal<Option<Rc<dyn Fn()>>>,
     keeper: Keeper,
 }
 
@@ -80,6 +84,7 @@ impl Layers {
             size: Signal::new(PixelsSize::new(1280.0, 800.0)),
             home: Signal::new(None),
             page: Signal::new(None),
+            instead: Signal::new(None),
             keeper: Keeper::here(),
         }
     }
@@ -100,9 +105,18 @@ impl Layers {
         self.give_focus_back();
     }
 
+    pub(crate) fn page(self) -> Option<Rc<MountedData>> {
+        self.page.peek().clone()
+    }
+
     /// Says who gets the focus back when the last layer goes.
     pub(crate) fn set_home(mut self, home: Option<Rc<MountedData>>) {
         self.home.set(home);
+    }
+
+    /// Says who gets the focus back when the menu that is open now goes.
+    pub(crate) fn give_instead(mut self, give: Rc<dyn Fn()>) {
+        self.instead.set(Some(give));
     }
 
     fn id(mut self) -> u64 {
@@ -192,7 +206,11 @@ impl Layers {
     }
 
     /// Whatever had the focus is gone. Keys go to the window on top again, or to the page.
-    pub(crate) fn give_focus_back(self) {
+    pub(crate) fn give_focus_back(mut self) {
+        if let Some(give) = self.instead.take() {
+            self.keeper.spawn(async move { give() });
+            return;
+        }
         let dialog = self
             .shown
             .peek()

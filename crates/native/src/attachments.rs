@@ -1,17 +1,20 @@
 //! Files on their way into a message: chosen, pasted, and made ready.
 
 use std::{
-    fs,
-    io::{self, Cursor},
+    fmt, fs,
+    io::{self, Cursor, Read as _},
     path::{Path, PathBuf},
+    pin::Pin,
     sync::Arc,
     time::{Duration, SystemTime},
 };
 
 use base64::{Engine as _, prelude::BASE64_STANDARD};
 use image::ImageFormat;
-use tokio::sync::Semaphore;
+use tempfile::NamedTempFile;
+use tokio::sync::{Semaphore, watch};
 use veyvox_client::files::{Content, Outbound};
+use veyvox_film::{HEAVY, LARGEST};
 use veyvox_images::Fit;
 use veyvox_ui::{Area, Prepared, Shown};
 
@@ -46,11 +49,29 @@ const LARGE: Fit = Fit {
     ..PREVIEW
 };
 
+/// Makes a film lighter: the one in the first file goes to the second one. It says how much of a
+/// hundred is done, and at the end whether the new one is better sent.
+pub type Lighter = Arc<
+    dyn Fn(PathBuf, PathBuf, watch::Sender<u8>) -> Pin<Box<dyn Future<Output = bool> + Send>>
+        + Send
+        + Sync,
+>;
+
 /// The files that are about to be sent: made smaller, cut, or pasted and kept until then.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Attachments {
     folder: Arc<Path>,
     turns: Arc<Semaphore>,
+    lighter: Lighter,
+    /// One film after the other: each has the whole graphics card.
+    films: Arc<Semaphore>,
+}
+
+impl fmt::Debug for Attachments {
+    fn fmt(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut about = to.debug_struct("Attachments");
+        about.field("folder", &self.folder).finish_non_exhaustive()
+    }
 }
 
 impl Attachments {
@@ -59,7 +80,7 @@ impl Attachments {
     /// # Errors
     ///
     /// The disk refuses.
-    pub fn open(folder: &Path) -> io::Result<Self> {
+    pub fn open(folder: &Path, lighter: Lighter) -> io::Result<Self> {
         let folder = folder.join(FOLDER);
         fs::create_dir_all(&folder)?;
         for file in fs::read_dir(&folder)?.flatten() {
@@ -72,6 +93,8 @@ impl Attachments {
         Ok(Self {
             folder: folder.into(),
             turns: Arc::new(Semaphore::new(AT_ONCE)),
+            lighter,
+            films: Arc::new(Semaphore::new(1)),
         })
     }
 
@@ -81,11 +104,63 @@ impl Attachments {
         &self.folder
     }
 
-    /// Looks at a file. A photo gets lighter if it `may_shrink`. `None` if it cannot be read.
-    pub async fn prepare(&self, file: Outbound, may_shrink: bool) -> Option<Prepared> {
+    /// Looks at a file. A photo or a film gets lighter if it `may_shrink`. That takes a while
+    /// for a film: `tell` hears how much of a hundred is done. `None` if it cannot be read.
+    pub async fn prepare(
+        &self,
+        file: Outbound,
+        may_shrink: bool,
+        tell: impl Fn(u8),
+    ) -> Option<Prepared> {
         let attachments = self.clone();
-        self.work(move || attachments.prepared(file, may_shrink))
-            .await
+        let look = move || {
+            let prepared = attachments.prepared(file, may_shrink)?;
+            let is_film = may_shrink && may_be_heavy_film(&prepared.file);
+            Ok((prepared, is_film))
+        };
+        let (mut prepared, is_film) = self.work(look).await?;
+        if is_film && let Some(film) = self.lighter_film(&prepared.file, tell).await {
+            prepared.file = film;
+        }
+        Some(prepared)
+    }
+
+    /// A film that is better sent instead of this one, if there can be one.
+    async fn lighter_film(&self, file: &Outbound, tell: impl Fn(u8)) -> Option<Outbound> {
+        let Content::File(place) = &file.content else {
+            return None;
+        };
+        let from = place.path().to_owned();
+        tell(0);
+        // Nobody closes it.
+        let _turn = self.films.acquire().await.ok()?;
+        let attachments = self.clone();
+        let to = done(move || Ok(attachments.spare()?.into_temp_path())).await?;
+
+        let (say, mut said) = watch::channel(0);
+        let mut work = (self.lighter)(from.clone(), to.to_path_buf(), say);
+        let is_lighter = loop {
+            tokio::select! {
+                biased;
+                Ok(()) = said.changed() => tell(*said.borrow_and_update()),
+                is_lighter = &mut work => break is_lighter,
+            }
+        };
+        if !is_lighter {
+            return None;
+        }
+        let (attachments, name) = (self.clone(), renamed(&file.name, "mp4"));
+        done(move || {
+            let to = to.keep()?;
+            let size = fs::metadata(&to)?.len();
+            attachments.forget(&from);
+            Ok(Outbound {
+                name,
+                size,
+                content: Content::File(to.into()),
+            })
+        })
+        .await
     }
 
     /// A picture that somebody chose, to be shown large. `None` if it is none.
@@ -194,11 +269,15 @@ impl Attachments {
     }
 
     fn keep(&self, file: &[u8]) -> io::Result<PathBuf> {
-        let kept = tempfile::Builder::new()
-            .prefix("")
-            .tempfile_in(&self.folder)?;
+        let kept = self.spare()?;
         fs::write(kept.path(), file)?;
         Ok(kept.into_temp_path().keep()?)
+    }
+
+    /// A new file in the folder, which goes again unless it is kept.
+    fn spare(&self) -> io::Result<NamedTempFile> {
+        let mut file = tempfile::Builder::new();
+        file.prefix("").tempfile_in(&self.folder)
     }
 
     /// Removes a file if it is one of those that were only kept to be sent.
@@ -207,6 +286,17 @@ impl Attachments {
             remove(path);
         }
     }
+}
+
+fn may_be_heavy_film(file: &Outbound) -> bool {
+    let Content::File(place) = &file.content else {
+        return false;
+    };
+    let mut head = [0; 8];
+    (HEAVY..=LARGEST).contains(&file.size)
+        && fs::File::open(place.path())
+            .and_then(|mut file| file.read_exact(&mut head))
+            .is_ok_and(|()| veyvox_film::may_be_one(&head))
 }
 
 /// Everything in a file. `None` if it cannot be read.
@@ -266,6 +356,8 @@ fn renamed(name: &str, extension: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::{cell::RefCell, io::Write as _};
+
     use image::{DynamicImage, RgbImage};
     use tempfile::TempDir;
 
@@ -277,6 +369,33 @@ mod tests {
             size: 0,
             content: Content::File(path.into()),
         }
+    }
+
+    fn open(folder: &Path) -> Attachments {
+        Attachments::open(folder, Arc::new(|_, _, _| panic!("this is no film"))).unwrap()
+    }
+
+    /// Something that begins like a film and is as large as one.
+    fn film(folder: &Path) -> Outbound {
+        let path = folder.join("A film.mov");
+        let file = fs::File::create(&path).unwrap();
+        (&file).write_all(b"\0\0\0\x14ftypqt  ").unwrap();
+        file.set_len(HEAVY).unwrap();
+        outbound(path)
+    }
+
+    /// Makes films with one byte, if at all.
+    fn cutter(is_worth_it: bool) -> Lighter {
+        Arc::new(move |_, to, tell| {
+            Box::pin(async move {
+                for percent in [50, 100] {
+                    tell.send(percent).unwrap();
+                    tokio::task::yield_now().await;
+                }
+                fs::write(to, "x").unwrap();
+                is_worth_it
+            })
+        })
     }
 
     /// A photo that is worth making lighter.
@@ -306,10 +425,13 @@ mod tests {
     #[tokio::test]
     async fn a_photo_is_sent_lighter_and_stays_where_it_was() {
         let folder = TempDir::new().unwrap();
-        let attachments = Attachments::open(folder.path()).unwrap();
+        let attachments = open(folder.path());
         let original = photo(folder.path());
 
-        let prepared = attachments.prepare(original.clone(), true).await.unwrap();
+        let prepared = attachments
+            .prepare(original.clone(), true, |_| {})
+            .await
+            .unwrap();
 
         assert_eq!(prepared.file.name, "A photo.webp");
         assert_eq!(
@@ -328,10 +450,13 @@ mod tests {
     #[tokio::test]
     async fn whoever_wants_the_original_sends_it() {
         let folder = TempDir::new().unwrap();
-        let attachments = Attachments::open(folder.path()).unwrap();
+        let attachments = open(folder.path());
         let original = photo(folder.path());
 
-        let prepared = attachments.prepare(original.clone(), false).await.unwrap();
+        let prepared = attachments
+            .prepare(original.clone(), false, |_| {})
+            .await
+            .unwrap();
 
         assert_eq!(prepared.file.content, original.content);
         assert!(prepared.file.size > 0);
@@ -341,11 +466,11 @@ mod tests {
     #[tokio::test]
     async fn a_picture_that_was_pasted_is_kept_once() {
         let folder = TempDir::new().unwrap();
-        let attachments = Attachments::open(folder.path()).unwrap();
+        let attachments = open(folder.path());
         let picture = fs::read(path(&photo(folder.path()))).unwrap();
 
         let pasted = attachments.pasted(picture).await.unwrap();
-        let prepared = attachments.prepare(pasted, true).await.unwrap();
+        let prepared = attachments.prepare(pasted, true, |_| {}).await.unwrap();
 
         assert_eq!(prepared.file.name, "image.webp");
         assert_eq!(kept(&folder), 1);
@@ -354,10 +479,61 @@ mod tests {
     #[tokio::test]
     async fn a_folder_and_a_file_that_is_gone_are_not_sent() {
         let folder = TempDir::new().unwrap();
-        let attachments = Attachments::open(folder.path()).unwrap();
+        let attachments = open(folder.path());
 
         for path in [folder.path().to_owned(), folder.path().join("gone.txt")] {
-            assert!(attachments.prepare(outbound(path), true).await.is_none());
+            assert!(
+                attachments
+                    .prepare(outbound(path), true, |_| {})
+                    .await
+                    .is_none()
+            );
         }
+    }
+
+    #[tokio::test]
+    async fn a_lighter_film_is_sent_instead() {
+        let folder = TempDir::new().unwrap();
+        let attachments = Attachments::open(folder.path(), cutter(true)).unwrap();
+        let original = film(folder.path());
+        let said = RefCell::new(Vec::new());
+
+        let prepared = attachments.prepare(original.clone(), true, |it| said.borrow_mut().push(it));
+        let sent = prepared.await.unwrap().file;
+
+        assert_eq!((sent.name.as_str(), sent.size), ("A film.mp4", 1));
+        assert_eq!(fs::read(path(&sent)).unwrap(), b"x");
+        assert!(path(&original).exists(), "it belongs to somebody");
+        assert_eq!(said.take(), [0, 50, 100]);
+        attachments.forget(path(&sent));
+        assert_eq!(kept(&folder), 0);
+    }
+
+    #[tokio::test]
+    async fn a_film_that_does_not_get_lighter_is_sent_as_it_is() {
+        let folder = TempDir::new().unwrap();
+        let attachments = Attachments::open(folder.path(), cutter(false)).unwrap();
+        let original = film(folder.path());
+
+        for may_shrink in [true, false] {
+            let prepared = attachments.prepare(original.clone(), may_shrink, |_| {});
+            let sent = prepared.await.unwrap().file;
+            assert_eq!(sent.content, original.content);
+            assert_eq!(sent.name, "A film.mov");
+        }
+        assert_eq!(kept(&folder), 0);
+    }
+
+    #[tokio::test]
+    async fn whoever_does_not_want_to_wait_for_a_film_leaves_nothing() {
+        let folder = TempDir::new().unwrap();
+        let never: Lighter = Arc::new(|_, _, _| Box::pin(std::future::pending()));
+        let attachments = Attachments::open(folder.path(), never).unwrap();
+
+        let prepared = attachments.prepare(film(folder.path()), true, |_| {});
+        let waited = tokio::time::timeout(Duration::from_millis(100), prepared).await;
+
+        assert!(waited.is_err());
+        assert_eq!(kept(&folder), 0);
     }
 }

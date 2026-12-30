@@ -183,10 +183,8 @@ mod tests {
             goes: false,
         };
         let (_worker, pictures, _) = open(film, |_| {});
-        std::thread::sleep(Duration::from_millis(400));
-
-        let all: Vec<_> = pictures.try_iter().collect();
-        assert!(all.len() > 7, "only {}", all.len());
+        let next = |_| pictures.recv_timeout(LONG).unwrap();
+        let all: Vec<_> = (0..8).map(next).collect();
         assert!(Arc::ptr_eq(&all[4], &all[all.len() - 1]));
         assert!(!Arc::ptr_eq(&all[3], &all[4]));
     }

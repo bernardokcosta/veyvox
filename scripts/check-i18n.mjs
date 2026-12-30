@@ -57,7 +57,7 @@ function families(part, texts) {
 
 const names = (text) => [...text.matchAll(/\{\{\s*(\w+)/g)].map(([, name]) => name);
 const tags = (text) => [...text.matchAll(/<\/?([A-Za-z][\w-]*)[^>]*>/g)].map(([, tag]) => tag);
-const hasLetters = (text) => /\p{L}/u.test(text.replace(/\{\{[^{}]*\}\}|<[^>]*>/g, ''));
+const hasLetters = (text) => text.split(/\{\{[^{}]*\}\}|<[^>]*>/).some((part) => /\p{L}/u.test(part));
 const differs = (one, other) => new Set(one).symmetricDifference(new Set(other)).size > 0;
 
 /** Whether a form may leave out the number, because it says it in a word. */

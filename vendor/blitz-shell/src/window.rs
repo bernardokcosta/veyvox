@@ -683,6 +683,7 @@ impl<Rend: WindowRenderer> View<Rend> {
         };
         {
             let mut inner = self.doc.inner_mut();
+            inner.select_word_at(press.at.page_x, press.at.page_y);
             if let Some(target) = touch::target(&inner, &press.at) {
                 inner.queue_event(DomEvent::new(
                     target,

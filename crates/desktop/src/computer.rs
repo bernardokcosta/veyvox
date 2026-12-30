@@ -27,8 +27,8 @@ use veyvox_native::{
 use veyvox_platform::{identity::Identity, looks::Looks};
 use veyvox_ui::{
     Area, Autostart, Call, Detector, Field, GlobalKeys, Host, KeyPress, Keybind, Machine, Notice,
-    Notices, Prepared, Push, Settings, Shown, Tastes, UpdateState, UpdateWay, Wait, Wanted, Which,
-    WindowState,
+    Notices, Percent, Prepared, Push, Settings, Shown, Tastes, TextSpot, UpdateState, UpdateWay,
+    Wait, Wanted, Which, WindowState,
 };
 
 use crate::{
@@ -259,9 +259,14 @@ impl Host for Computer {
         })
     }
 
-    fn prepare(&self, file: Outbound, may_shrink: bool) -> Wait<Option<Prepared>> {
+    fn prepare(
+        &self,
+        file: Outbound,
+        may_shrink: bool,
+        percent: Percent,
+    ) -> Wait<Option<Prepared>> {
         let attachments = self.attachments.clone();
-        Box::pin(async move { attachments.prepare(file, may_shrink).await })
+        Box::pin(async move { attachments.prepare(file, may_shrink, &*percent).await })
     }
 
     fn forget_file(&self, file: &Outbound) {
@@ -280,6 +285,10 @@ impl Host for Computer {
 
     fn field(&self, element: &MountedData) -> Option<Field> {
         fields::field(element)
+    }
+
+    fn text_at(&self, page: &Rc<MountedData>, x: f64, y: f64) -> Option<TextSpot> {
+        fields::text_at(page, x, y)
     }
 
     fn is_writing(&self, element: &MountedData) -> bool {

@@ -60,8 +60,7 @@ of a message, so its text is part of that.
   buttons to mute and to leave. Its type is `microphone|mediaPlayback` once the microphone is
   allowed, else only `mediaPlayback`. It starts only while the app is seen, as Android wants it.
 - The camera is off while nobody sees the app, because Android takes it away.
-- **Sharing the screen** needs Android 10. Android asks every time, and from version 14 offers one
-  app too. The chip of the system ends it as well as the button.
+- **Sharing the screen**: Android asks every time, and from version 14 offers one app too. The chip of the system ends it as well as the button.
 
 ## Notifications
 

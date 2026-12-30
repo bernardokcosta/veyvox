@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { until } from './cdp.mjs';
 import { openPerson } from './person.mjs';
-import { png } from './samples.mjs';
+import { heavier, png } from './samples.mjs';
 import { ask, openStand } from './stand.mjs';
 
 const PASSWORD = 'a password for a test';
@@ -19,7 +19,7 @@ let bob;
 let asAlice;
 let invitation;
 
-async function register(name) {
+async function register(name, { picture } = {}) {
   const person = await openPerson(name, stand.directory, `${stand.line.origin}/register`);
   await person.sees('Create an account');
   const fields = await person.evaluate("[...document.querySelectorAll('input')].map((input, index) => (input.id = `field-${index}`))");
@@ -28,6 +28,11 @@ async function register(name) {
     await person.type(words);
   }
   await person.click('Continue');
+  if (picture) {
+    await person.attach(picture, 'Upload photo');
+    await person.click('Apply');
+    await person.misses('Crop Avatar');
+  }
   await person.click('Get Started');
   await person.sees('Active Now');
   return person;
@@ -42,7 +47,9 @@ async function follow(person) {
 before(async () => {
   stand = await openStand();
   alice = await register('alice');
-  bob = await register('bob');
+  const picture = path.join(stand.directory, 'bob.png');
+  fs.writeFileSync(picture, png(200));
+  bob = await register('bob', { picture });
   const token = await alice.evaluate("localStorage.getItem('veyvox_token')");
   asAlice = (path, method, body) => ask(stand.origin, path, { method, body, token });
 });
@@ -66,6 +73,11 @@ test('makes a space and invites somebody', async () => {
 
   await bob.sees('This is the start of the conversation.');
   await alice.sees('bob');
+});
+
+test('shows the picture that somebody chose while they signed up', async () => {
+  const shown = "[...document.images].some(({ src, naturalWidth }) => src.includes('/api/uploads/') && naturalWidth > 0)";
+  await until('the picture of bob', () => alice.evaluate(shown));
 });
 
 test('writes, answers, edits, reacts and pins', async () => {
@@ -105,6 +117,32 @@ test('shows an uploaded picture to others', async () => {
 
   await until('the picture', () => bob.evaluate("[...document.images].some(({ src, naturalWidth }) => src.includes('/api/uploads/') && naturalWidth > 0)"));
 });
+
+const FILMS = path.join(import.meta.dirname, '../../..');
+const HEAVY = 9 * 1024 * 1024;
+
+// The one turned stands on its side in the file, as phones write them.
+for (const [film, width, height] of [['rtc/tests/films/h264.mp4', 96, 54], ['film/tests/films/turned.mov', 180, 320]]) {
+  test(`makes a heavy film lighter before it is sent: ${path.basename(film)}`, async (context) => {
+    const encodes = await alice.evaluate("(async () => 'VideoEncoder' in window && (await VideoEncoder.isConfigSupported({ codec: 'avc1.42e028', width: 640, height: 360 })).supported)()");
+    if (!encodes) {
+      context.skip('this browser has no encoder for it');
+      return;
+    }
+    const file = path.join(stand.directory, path.basename(film));
+    fs.writeFileSync(file, heavier(fs.readFileSync(path.join(FILMS, film)), HEAVY));
+    await alice.attach(file);
+    await alice.say(`A film of ${width}`);
+
+    const sent = await until('the film', () => bob.evaluate(`(() => {
+      const film = [...document.querySelectorAll('video')].find(({ videoWidth, videoHeight }) => videoWidth === ${width} && videoHeight === ${height});
+      return film && { address: film.src, length: film.duration };
+    })()`), 30_000);
+    const size = await bob.evaluate(`fetch(${JSON.stringify(sent.address)}).then((answer) => answer.blob()).then(({ size }) => size)`);
+    assert.ok(size < 1024 * 1024, `${size} bytes`);
+    assert.ok(sent.length > 0.5, `${sent.length} seconds`);
+  });
+}
 
 test('goes on where it was after a short break, without loading anything again', async () => {
   const channelId = (await bob.address()).split('/').pop();

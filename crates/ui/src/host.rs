@@ -23,6 +23,9 @@ use crate::{
 /// Something that takes a while. Whoever shows things never waits for it.
 pub type Wait<T> = Pin<Box<dyn Future<Output = T>>>;
 
+/// Hears how much of a hundred is done.
+pub type Percent = Rc<dyn Fn(u8)>;
+
 /// After this something new is where it belongs, and a new field has a caret.
 pub(crate) const FRAME: Duration = Duration::from_millis(16);
 
@@ -62,6 +65,37 @@ pub enum Wanted {
     Picture,
     /// A sound of any kind that can be played.
     Sound,
+}
+
+/// What a menu does with a text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TextEdit {
+    /// Takes the last change back.
+    Undo,
+    /// Makes it again.
+    Redo,
+    /// Copies what is selected and removes it.
+    Cut,
+    /// Copies what is selected.
+    Copy,
+    /// Writes what was copied.
+    Paste,
+    /// Selects all of it.
+    SelectAll,
+}
+
+/// A text that somebody asks for a menu of.
+#[derive(Clone)]
+pub enum TextSpot {
+    /// What is selected on the page.
+    Selected(String),
+    /// A field.
+    Field {
+        /// What can be done with it now.
+        possible: Vec<TextEdit>,
+        /// Gives it the focus, and does something with it.
+        edit: Rc<dyn Fn(Option<TextEdit>)>,
+    },
 }
 
 /// A picture that is not at the server yet, to be shown large.
@@ -183,9 +217,10 @@ pub trait Host {
     /// Files and pictures that were copied, to be sent. Text is not among them.
     fn copied_files(&self) -> Wait<Vec<Outbound>>;
 
-    /// Looks at a file before it is sent, and makes a photo lighter if it `may_shrink`.
-    /// `None` if it cannot be read.
-    fn prepare(&self, file: Outbound, may_shrink: bool) -> Wait<Option<Prepared>>;
+    /// Looks at a file before it is sent, and makes a photo or a film lighter if it
+    /// `may_shrink`. How far it is with a film goes to `percent`. `None` if it cannot be read.
+    fn prepare(&self, file: Outbound, may_shrink: bool, percent: Percent)
+    -> Wait<Option<Prepared>>;
 
     /// A file is not needed any more to be sent. It is only removed if this app made it.
     fn forget_file(&self, file: &Outbound);
@@ -198,6 +233,13 @@ pub trait Host {
 
     /// The text field at this place, if it is one.
     fn field(&self, element: &MountedData) -> Option<Field>;
+
+    /// The text at this place of the page this element is on, for a menu. `None` if there is
+    /// none, or if something else has a menu for it, as browsers do.
+    fn text_at(&self, page: &Rc<MountedData>, x: f64, y: f64) -> Option<TextSpot> {
+        let _ = (page, x, y);
+        None
+    }
 
     /// Whether somebody writes on the page this element is on: a field has the focus.
     fn is_writing(&self, element: &MountedData) -> bool;

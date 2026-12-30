@@ -103,7 +103,7 @@ mod tests {
     fn a_name_is_one_that_every_disk_takes() {
         let server: Origin = "http://[::1]:3000".parse().unwrap();
         let name = account(&server, UserId::new(7));
-        let is_plain = |letter: char| letter.is_ascii_alphanumeric() || "._-".contains(letter);
-        assert!(name.chars().all(is_plain), "{name}");
+        let is_odd = |letter: char| !letter.is_ascii_alphanumeric() && !"._-".contains(letter);
+        assert_eq!(name.find(is_odd), None);
     }
 }

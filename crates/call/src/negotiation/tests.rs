@@ -161,17 +161,11 @@ fn a_microphone_is_sent_with_what_repairs_it() {
         })
     );
     let answer = track(&sending.answer(), 0);
-    assert!(
-        answer.starts_with("m=audio 7 UDP/TLS/RTP/SAVPF 111\n"),
-        "{answer}"
-    );
-    assert!(
-        answer.contains("a=fmtp:111 maxaveragebitrate=48000;stereo=0;usedtx=0;useinbandfec=1"),
-        "{answer}"
-    );
-    assert!(answer.contains("a=rtcp-fb:111 nack\n"), "{answer}");
-    assert!(answer.contains("a=setup:passive\n"), "{answer}");
-    assert!(answer.contains("a=recvonly\n"), "{answer}");
+    assert!(answer.starts_with("m=audio 7 UDP/TLS/RTP/SAVPF 111\n"));
+    assert!(answer.contains("a=fmtp:111 maxaveragebitrate=48000;stereo=0;usedtx=0;useinbandfec=1"));
+    assert!(answer.contains("a=rtcp-fb:111 nack\n"));
+    assert!(answer.contains("a=setup:passive\n"));
+    assert!(answer.contains("a=recvonly\n"));
 }
 
 #[test]
@@ -218,7 +212,7 @@ fn the_answer_says_how_to_reach_the_server() {
         "a=candidate:tcp 1 tcp 8 192.0.2.1 40001 typ host tcptype passive",
         "a=end-of-candidates",
     ] {
-        assert!(answer.lines().any(|one| one == line), "{line}\n{answer}");
+        assert!(answer.lines().any(|one| one == line), "{line}");
     }
 }
 
@@ -242,9 +236,9 @@ fn a_screen_uses_the_best_profile_there_is() {
         json!([{ "ssrc": 2000, "rtx": { "ssrc": 2001 }, "dtx": false, "maxBitrate": 8_000_000 }])
     );
     let answer = track(&sending.answer(), 0);
-    assert!(answer.contains("x-google-start-bitrate=1000"), "{answer}");
-    assert!(!answer.contains("goog-remb"), "{answer}");
-    assert!(answer.contains("a=rtcp-fb:102 transport-cc"), "{answer}");
+    assert!(answer.contains("x-google-start-bitrate=1000"));
+    assert!(!answer.contains("goog-remb"));
+    assert!(answer.contains("a=rtcp-fb:102 transport-cc"));
 }
 
 #[test]
@@ -281,10 +275,7 @@ fn a_camera_goes_out_in_several_forms() {
         json!({ "rid": "r0", "dtx": false, "scalabilityMode": "L1T3", "scaleResolutionDownBy": 4.0, "maxBitrate": 1 })
     );
     let answer = track(&sending.answer(), 0);
-    assert!(
-        answer.contains("a=rid:r2 recv\na=simulcast:recv r0;r1;r2"),
-        "{answer}"
-    );
+    assert!(answer.contains("a=rid:r2 recv\na=simulcast:recv r0;r1;r2"));
 }
 
 #[test]
@@ -335,9 +326,9 @@ fn the_place_of_the_first_track_stays() {
     assert!(!sending.close("0"));
     assert!(sending.close("1"));
     let answer = sending.answer();
-    assert!(track(&answer, 0).contains("a=inactive"), "{answer}");
-    assert!(track(&answer, 1).starts_with("m=video 0 "), "{answer}");
-    assert!(answer.contains("a=group:BUNDLE 0\r\n"), "{answer}");
+    assert!(track(&answer, 0).contains("a=inactive"));
+    assert!(track(&answer, 1).starts_with("m=video 0 "));
+    assert!(answer.contains("a=group:BUNDLE 0\r\n"));
 }
 
 #[test]
@@ -356,7 +347,7 @@ fn what_comes_later_takes_the_place_webrtc_gives_it() {
 
     let answer = sending.answer();
     assert_eq!(local::sections(&answer).len(), 2);
-    assert!(answer.contains("a=group:BUNDLE 0 2\r\n"), "{answer}");
+    assert!(answer.contains("a=group:BUNDLE 0 2\r\n"));
 }
 
 #[test]

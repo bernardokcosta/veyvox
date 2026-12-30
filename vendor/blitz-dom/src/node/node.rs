@@ -1200,6 +1200,19 @@ impl Node {
             .and_then(|stylo| stylo.primary_styles())
     }
 
+    /// Veyvox: what is behind text of this element while it is selected, if a stylesheet says so
+    /// with `::selection`.
+    pub fn selection_background(&self) -> Option<crate::util::Color> {
+        use style::selector_parser::PseudoElement;
+
+        let data = self.try_stylo_element_data()?.get()?;
+        let style = data.styles.pseudos.get(&PseudoElement::Selection)?;
+        let color = &style.get_background().background_color;
+        let color = color.resolve_to_absolute(&style.clone_color());
+        let color = crate::util::ToColorColor::as_color_color(&color);
+        (color != crate::util::Color::TRANSPARENT).then_some(color)
+    }
+
     /// A lazy Taffy style backed by this node's primary stylo style.
     ///
     /// Panics if the node has no computed styles: layout always runs after

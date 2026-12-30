@@ -8,12 +8,9 @@ use super::{Draft, Label, shown_name};
 use crate::{
     account::use_api,
     host::{Wanted, use_host},
-    parts::{Avatar, Banner, Crop, Drawn, Spinner},
+    parts::{Avatar, Banner, Crop, Drawn, Spinner, shapes::PHOTO_CAMERA},
     texts::use_texts,
 };
-
-/// A camera. Its lens is another line.
-const CAMERA: &str = "M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9zM15 13a3 3 0 11-6 0 3 3 0 016 0z";
 
 /// Which of the pictures.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -195,7 +192,7 @@ fn Slotted(
                 }
             } else {
                 div { class: "absolute inset-0 {round} bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity",
-                    Drawn { shape: CAMERA, size: 20, class: "text-white" }
+                    Drawn { shape: PHOTO_CAMERA, size: 20, class: "text-white" }
                 }
             }
         }

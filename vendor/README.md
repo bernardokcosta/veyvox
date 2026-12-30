@@ -33,6 +33,9 @@ the patch.
 - **Text fields**: placeholders in the style of `::placeholder`, passwords as dots of which no
   copy gives the text away, the value of a `textarea`, and where the caret is, for the
   candidates of an input method.
+- **Undo and redo** in text fields (`node/history.rs`). The second button of the mouse keeps what is
+  selected, and a finger that rests on a word of a field selects it.
+- **`::selection`** colours what is behind selected text.
 - **`text-overflow: ellipsis`**, the height of a line with flex boxes in it.
 - **Lists that hold still** while something is added above what is seen (`scroll_anchor.rs`),
   asked for with the attribute `data-scroll-anchor`.
@@ -83,6 +86,8 @@ the patch.
 
 - **Codecs from outside** (`external_codec`): the hardware encoders and decoders of
   `veyvox-video`.
+- **Its own encoders** (`builtin_encoder`), for films that are made lighter where no graphics card
+  does it: OpenH264, and VideoToolbox on macOS.
 - **Films** (`media_file`): the FFmpeg that is in libwebrtc opens files for the player. Its
   symbols have other names on Linux, so that no FFmpeg of the system gets in the way.
 - Pictures that lie on the graphics card, and one audio device that the app fills itself.

@@ -135,7 +135,7 @@ mod tests {
     fn a_note_has_only_words_of_the_source_code() {
         let folder = tempfile::tempdir().unwrap();
         keep_notes(folder.path());
-        let secret = "a message of alice";
+        let message = "a message of alice";
 
         let fixed = thread::Builder::new().name("one".to_owned());
         let failed = fixed.spawn(|| panic!("always the same")).unwrap().join();
@@ -144,7 +144,7 @@ mod tests {
         assert!(note.contains("one desktop/src/recovery/note.rs:"));
         assert!(note.ends_with(": always the same"));
 
-        let put_together = thread::spawn(move || panic!("cannot read {secret}"));
+        let put_together = thread::spawn(move || panic!("cannot read {message}"));
         assert!(put_together.join().is_err());
         let written = fs::read_to_string(path(folder.path())).unwrap();
         assert!(written.contains("\"text\":null"));

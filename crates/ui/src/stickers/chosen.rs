@@ -65,7 +65,10 @@ pub(crate) async fn prepare(
     max_mb: u64,
 ) -> Result<Chosen, Unfit> {
     check(&file)?;
-    let prepared = host.prepare(file, false).await.ok_or(Unfit::Broken)?;
+    let prepared = host
+        .prepare(file, false, Rc::new(|_| {}))
+        .await
+        .ok_or(Unfit::Broken)?;
     chosen(prepared, max_mb)
 }
 

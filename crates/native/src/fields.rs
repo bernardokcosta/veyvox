@@ -1,12 +1,14 @@
 //! What the page says of its elements and does with them.
 
-use std::path::Path;
+use std::{path::Path, rc::Rc};
 
-use blitz_dom::local_name;
+use blitz_dom::{BaseDocument, NodeId, local_name};
+use blitz_traits::events::{BlitzKeyEvent, DomEvent, DomEventData, EventDispatchSource, KeyState};
 use dioxus::prelude::*;
 use dioxus_native::NodeHandle;
+use keyboard_types::{Code, Key, Location, Modifiers};
 use veyvox_client::files::{Content, Outbound};
-use veyvox_ui::Field;
+use veyvox_ui::{Field, TextEdit, TextSpot};
 
 /// What is selected on the page this element is on.
 #[must_use]
@@ -49,6 +51,89 @@ pub fn field(element: &MountedData) -> Option<Field> {
     })
 }
 
+/// What there is a menu for at this place of the page this element is on.
+#[must_use]
+pub fn text_at(page: &Rc<MountedData>, x: f64, y: f64) -> Option<TextSpot> {
+    let handle = page.downcast::<NodeHandle>()?.clone();
+    let field = {
+        let document = handle.try_doc()?;
+        #[expect(clippy::cast_possible_truncation, reason = "no page is that large")]
+        let hit = document.hit(x as f32, y as f32)?.node_id;
+        possible(&document, hit).map(|possible| (hit, possible))
+    };
+    let Some((field, possible)) = field else {
+        let text = handle.try_doc()?.get_selected_text()?;
+        return (!text.trim().is_empty()).then_some(TextSpot::Selected(text));
+    };
+    let edit = move |what: Option<TextEdit>| {
+        let mut document = handle.doc_mut();
+        if document.get_node(field).is_none() {
+            return;
+        }
+        document.set_focus_to(field);
+        if let Some(what) = what {
+            document.queue_event(pressed(field, what));
+        }
+    };
+    Some(TextSpot::Field {
+        possible,
+        edit: Rc::new(edit),
+    })
+}
+
+/// What can be done with the text of this element, if it is a field.
+fn possible(document: &BaseDocument, id: NodeId) -> Option<Vec<TextEdit>> {
+    let element = document.get_node(id)?.element_data()?;
+    let input = element.text_input_data()?;
+    let is_fixed = [local_name!("readonly"), local_name!("disabled")]
+        .into_iter()
+        .any(|name| element.has_attr(name));
+    let (can_undo, can_redo) = input.can_go_back();
+    let is_selected = !input.is_secret() && input.editor.selected_text().is_some();
+    let all = [
+        (TextEdit::Undo, can_undo && !is_fixed),
+        (TextEdit::Redo, can_redo && !is_fixed),
+        (TextEdit::Cut, is_selected && !is_fixed),
+        (TextEdit::Copy, is_selected),
+        (TextEdit::Paste, !is_fixed),
+        (TextEdit::SelectAll, !input.value().is_empty()),
+    ];
+    let possible = all.into_iter().filter(|(_, is_possible)| *is_possible);
+    Some(possible.map(|(edit, _)| edit).collect())
+}
+
+/// The key for it. Whoever listens for that in the field hears of it too.
+fn pressed(field: NodeId, edit: TextEdit) -> DomEvent {
+    let (letter, code) = match edit {
+        TextEdit::Undo | TextEdit::Redo => ("z", Code::KeyZ),
+        TextEdit::Cut => ("x", Code::KeyX),
+        TextEdit::Copy => ("c", Code::KeyC),
+        TextEdit::Paste => ("v", Code::KeyV),
+        TextEdit::SelectAll => ("a", Code::KeyA),
+    };
+    let mut modifiers = if cfg!(target_os = "macos") {
+        Modifiers::META
+    } else {
+        Modifiers::CONTROL
+    };
+    modifiers.set(Modifiers::SHIFT, edit == TextEdit::Redo);
+    let key = BlitzKeyEvent {
+        key: Key::Character(letter.into()),
+        code,
+        modifiers,
+        location: Location::Standard,
+        is_auto_repeating: false,
+        is_composing: false,
+        state: KeyState::Pressed,
+        text: None,
+    };
+    DomEvent::new(
+        field,
+        DomEventData::KeyDown(key),
+        EventDispatchSource::UserAgent,
+    )
+}
+
 /// Whether a field of the page this element is on has the focus.
 #[must_use]
 pub fn is_writing(element: &MountedData) -> bool {
@@ -61,11 +146,16 @@ pub fn is_writing(element: &MountedData) -> bool {
     })
 }
 
-/// Puts a text into a field, with the caret at this byte of it.
+/// Puts a text into a field, with the caret at this byte of it. What is selected before the
+/// caret stays selected if nothing changes.
 pub fn write(element: &MountedData, text: &str, caret: usize) {
     if let Some(handle) = element.downcast::<NodeHandle>() {
         let id = handle.node_id();
         handle.doc_mut().with_text_input(id, |mut driver| {
+            let end = driver.editor.raw_selection().text_range().end;
+            if driver.editor.raw_text() == text && end == caret {
+                return;
+            }
             driver.editor.set_text(text);
             driver.move_to_byte(caret);
         });

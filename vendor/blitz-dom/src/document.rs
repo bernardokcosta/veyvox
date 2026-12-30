@@ -2960,6 +2960,24 @@ impl BaseDocument {
         self.find_element_by_tag_name(&local_name!("title"))
     }
 
+    pub(crate) fn text_input_mut(&mut self, node_id: NodeId) -> Option<&mut crate::node::TextInputData> {
+        let node = self.nodes.get_mut(node_id)?;
+        node.element_data_mut()?.text_input_data_mut()
+    }
+
+    /// Veyvox: selects the word at this place of the page, if it is in a text field, unless
+    /// something there is selected already. For fingers, which cannot do it twice in a row.
+    pub fn select_word_at(&mut self, x: f32, y: f32) {
+        let hit = self.hit(x, y).map(|hit| hit.node_id);
+        let Some(input) = hit.and_then(|id| self.text_input_mut(id)) else {
+            return;
+        };
+        if input.editor.raw_selection().is_collapsed() {
+            self.click_count = 2;
+            crate::events::press_text(self, x, y);
+        }
+    }
+
     pub fn with_text_input(
         &mut self,
         node_id: NodeId,

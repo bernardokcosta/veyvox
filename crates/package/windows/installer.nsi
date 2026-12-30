@@ -72,6 +72,9 @@ RequestExecutionLevel user
 
 ; New files wait here until the old ones are gone, so a full disk breaks nothing.
 !define INCOMING "$INSTDIR\veyvox-incoming"
+; How often something that is still held is removed again, and the milliseconds in between.
+!define TRIES 10
+!define TRY_AGAIN_AFTER 100
 
 ; How often to look whether the app has ended, a quarter of a second apart. An app that
 ; starts its own update still has to close its window.
@@ -274,14 +277,22 @@ Page custom choosePerson choosePersonLeave
     ${Loop}
   FunctionEnd
 
-  ; Removes the file $R8. One that something still holds gets out of the way, and goes when
-  ; the computer starts again.
+  ; Removes the file $R8. A scanner for viruses may hold one for a moment. One that something
+  ; still holds after that gets out of the way, and goes when the computer starts again.
   Function ${UN}removeFile
     ${IfNot} ${FileExists} "$R8"
       Return
     ${EndIf}
     SetFileAttributes "$R8" NORMAL
-    Delete "$R8"
+    Push $0
+    ${For} $0 1 ${TRIES}
+      Delete "$R8"
+      ${IfNot} ${FileExists} "$R8"
+        ${Break}
+      ${EndIf}
+      Sleep ${TRY_AGAIN_AFTER}
+    ${Next}
+    Pop $0
     ${If} ${FileExists} "$R8"
       Delete "$R8.old"
       Rename "$R8" "$R8.old"
@@ -289,6 +300,21 @@ Page custom choosePerson choosePersonLeave
         Delete /REBOOTOK "$R8.old"
       !endif
     ${EndIf}
+    ClearErrors
+  FunctionEnd
+
+  ; Removes the folder $R8 if nothing is left in it. A file that was just removed can still be
+  ; there for a moment.
+  Function ${UN}removeFolder
+    Push $0
+    ${For} $0 1 ${TRIES}
+      RMDir "$R8"
+      ${IfNot} ${FileExists} "$R8\*.*"
+        ${Break}
+      ${EndIf}
+      Sleep ${TRY_AGAIN_AFTER}
+    ${Next}
+    Pop $0
     ClearErrors
   FunctionEnd
 
@@ -627,8 +653,9 @@ Function removeOwnOfPerson
   ${If} ${FileExists} "$R2"
     ; With the folder it waits, but cannot remove itself.
     ExecWait '"$R2" /S /currentuser _?=$R1'
-    Delete "$R2"
-    RMDir "$R1"
+    !insertmacro remove "$R2"
+    StrCpy $R8 $R1
+    Call removeFolder
   ${EndIf}
 FunctionEnd
 
@@ -768,8 +795,8 @@ Section
     ${If} $oldFolder != $INSTDIR
       !insertmacro removeFiles "$oldFolder"
       !insertmacro remove "$oldFolder\${UNINSTALLER}"
-      ; Only if nothing is left in it.
-      RMDir "$oldFolder"
+      StrCpy $R8 $oldFolder
+      Call removeFolder
     ${EndIf}
   ${EndIf}
   !insertmacro removeFiles "$INSTDIR"
@@ -885,8 +912,8 @@ Section "Uninstall"
     !insertmacro removeFiles "$INSTDIR"
     ; Usually this is a copy that Windows made. If not, whoever runs it removes it.
     Delete "$INSTDIR\${UNINSTALLER}"
-    ; Only if nothing is left in it.
-    RMDir "$INSTDIR"
+    StrCpy $R8 $INSTDIR
+    Call un.removeFolder
     ${If} $keepsLinks = 0
       Delete "${DESKTOP_LINKS}\${NAME}.lnk"
       Delete "${MENU_LINKS}\${NAME}.lnk"

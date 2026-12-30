@@ -1,7 +1,7 @@
 //! Carries the calls of this computer or phone: it opens microphones, speakers, cameras and
 //! screens, and the connections of a call. The app tells it what to do, and hears from it what
 //! happens, see [`veyvox_call::engine`]. It also plays films and songs, see
-//! [`veyvox_call::player`].
+//! [`veyvox_call::player`], and makes films lighter before they are sent, see [`lighter()`].
 //!
 //! On a computer it is a program of its own, `veyvox-call`, because it is full of what others
 //! wrote: drivers of graphics cards and devices, and the WebRTC of Chromium. If one of them
@@ -15,12 +15,14 @@ mod devices;
 mod echo;
 mod engine;
 mod keeper;
+mod lighter;
 mod microphone;
 mod news;
 mod player;
 mod room;
 mod samples;
 mod speakers;
+mod usual;
 mod voices;
 
 use anyhow::{Result, bail};
@@ -31,6 +33,7 @@ use veyvox_call::{
     player::{PlayerNews, PlayerOrder},
 };
 
+pub use crate::lighter::lighter;
 use crate::{engine::Engine, news::News, player::Player};
 
 /// News that wait to be read. The app always reads them.

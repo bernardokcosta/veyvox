@@ -26,6 +26,14 @@ export function png(shade = 90, side = 64) {
   ]);
 }
 
+/** The film with something in it that nobody sees, so that it is worth making lighter. */
+export function heavier(film, length) {
+  const head = Buffer.alloc(8);
+  head.writeUInt32BE(length, 0);
+  head.write('free', 4);
+  return Buffer.concat([film, head, Buffer.alloc(length - head.length)]);
+}
+
 /** Half a second of silence as the soundboard wants it: mono, 48 kHz, 16 bits. */
 export function wav() {
   const samples = Buffer.alloc(48_000);

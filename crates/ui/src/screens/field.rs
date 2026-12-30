@@ -4,7 +4,9 @@ use dioxus::prelude::*;
 #[component]
 pub(crate) fn Card(children: Element) -> Element {
     rsx! {
-        div { class: "h-full overflow-y-auto flex flex-col items-center bg-surface-base relative",
+        div {
+            class: "overflow-y-auto flex flex-col items-center bg-surface-base relative",
+            style: "height:calc(100% - var(--keyboard))",
             div { class: "absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgb(var(--accent-primary)/0.06)_0%,transparent_50%)]" }
             div { class: "my-auto flex-shrink-0 w-full max-w-[480px] bg-surface-card rounded-md p-8 shadow-elevation-high relative z-10",
                 {children}

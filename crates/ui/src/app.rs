@@ -32,7 +32,7 @@ use crate::{
     frame::{Frame, Skeleton, use_edges_provider, use_guard},
     games::{is_about_games, use_arcade, use_arcade_provider},
     host::{Host, now_ms, use_host},
-    layers::{Corner, LayerStack, Layers, MenuLayer, Menus},
+    layers::{Corner, LayerStack, Layers, MenuLayer, Menus, use_text_menu},
     layout::use_layout_provider,
     measure,
     outbox::{use_kept_outbox, use_left},
@@ -211,6 +211,7 @@ pub fn App() -> Element {
     let language = catalog.read().language();
     let theme = if is_light() { "light" } else { "dark" };
     let covered = layout.covered(layers.size().height);
+    let text_menu = use_text_menu();
     rsx! {
         div {
             id: "root",
@@ -239,6 +240,7 @@ pub fn App() -> Element {
                 call_keys.click(event.trigger_button());
             },
             onmouseup: move |event| call_keys.unclick(event.trigger_button()),
+            oncontextmenu: move |event| text_menu.open(&event),
             onkeyup: move |event| call_keys.release(&event),
             onkeydown: move |event| {
                 let is_writing = page.peek().as_ref().is_none_or(|page| writer.is_writing(page));

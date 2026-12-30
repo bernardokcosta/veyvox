@@ -5,6 +5,7 @@ mod field;
 mod files;
 mod history;
 mod keyboard;
+mod lighter;
 mod listener;
 mod lists;
 mod machine;
@@ -32,8 +33,8 @@ use veyvox_client::{
 use veyvox_locale::{Catalog, Language};
 use veyvox_ui::{
     Area, Autostart, Call, Detector, Field, GlobalKeys, Host, KeyPress, Keybind, Machine, Notice,
-    Notices, Prepared, Push, ScreenKeyboard, Shown, Tastes, UpdateState, UpdateWay, Wait, Wanted,
-    Which, WindowState,
+    Notices, Percent, Prepared, Push, ScreenKeyboard, Shown, Tastes, UpdateState, UpdateWay, Wait,
+    Wanted, Which, WindowState,
 };
 use wasm_bindgen::{JsCast as _, JsValue};
 use web_sys::{
@@ -368,8 +369,13 @@ impl Host for Browser {
         Box::pin(clipboard::copied(self.document.clone()))
     }
 
-    fn prepare(&self, file: Outbound, may_shrink: bool) -> Wait<Option<Prepared>> {
-        Box::pin(pictures::prepare(file, may_shrink))
+    fn prepare(
+        &self,
+        file: Outbound,
+        may_shrink: bool,
+        percent: Percent,
+    ) -> Wait<Option<Prepared>> {
+        Box::pin(pictures::prepare(file, may_shrink, percent))
     }
 
     fn forget_file(&self, file: &Outbound) {

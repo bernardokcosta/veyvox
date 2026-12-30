@@ -122,14 +122,15 @@ export async function openPerson(name, directory, url, { before, userAgent } = {
       await type(words);
       await press('Enter');
     },
-    async attach(file) {
+    /** Chooses a file where a click on `button` asks for one. */
+    async attach(file, button = 'Attach file') {
       await page.send('Page.setInterceptFileChooserDialog', { enabled: true });
       const asked = new Promise((resolve) => {
         browser.connection.on(({ method, params, sessionId }) => {
           if (sessionId === page.sessionId && method === 'Page.fileChooserOpened') resolve(params);
         });
       });
-      await click('Attach file');
+      await click(button);
       const { backendNodeId } = await asked;
       await page.send('DOM.setFileInputFiles', { files: [file], backendNodeId });
     },

@@ -29,6 +29,7 @@ Beside them, each for one thing:
 | `activity` | which game or music runs ([activity-presence.md](activity-presence.md)) |
 | `embed`, `pages`, `game-link` | [pages of others](#the-engine-for-pages), the rules for them, and the way to other players |
 | `images` | reading pictures nobody can trust; the server uses it as well |
+| `film` | what is in MP4, MOV, MKV and WebM, and writing MP4. It decodes nothing, and is in browsers too |
 | `update`, `package`, `page` | what a release says about itself; the programs that make [packages](#packages) and [the page](#the-page-for-browsers) |
 | `old-app` | reads what the apps of up to 1.18 kept |
 
@@ -56,6 +57,9 @@ elements of the page. The apps lay the same HTML and CSS out with Blitz and draw
   ([mobile-ui.md](mobile-ui.md)).
 - A text has a key ([localization.md](localization.md)), and an answer of the server an `ErrorCode`.
 - `World` is never changed by a screen. A screen asks the server, and what comes back changes it.
+- A right click, or a finger that rests, on a field has a menu with undo, cut and paste where the system has
+  none: `layers/text_menu.rs`. A browser has its own. Fields of the apps remember what they were
+  (`vendor/blitz-dom/src/node/history.rs`), passwords do not.
 
 ### Working on it
 
@@ -144,6 +148,22 @@ an update to a notification and a sound.
 - `Alert::raise` is the only place that acts. The sound engine belongs there.
 - The number on the icon is `World::waiting`: unread direct messages, mentions, and people who
   want to be friends.
+
+### Films that are sent
+
+A film is made lighter before it is sent, unless somebody sends it as it is. `film::Plan` says whether that is
+worth it, how large the pictures become and how many bits they get.
+
+| Where | Who decodes and encodes |
+|---|---|
+| Computers | the program `veyvox-call lighter`, which ends afterwards: the graphics card, or else OpenH264 (VideoToolbox on macOS) |
+| Android | the same code on a thread, with the codecs of the phone |
+| Browsers | WebCodecs (`crates/web/src/browser/lighter.rs`), only MP4 and MOV |
+
+- The pictures become H.264. Sound is taken over as it is, and so is how the film is turned.
+- It stays as it is when nobody can decode it, when its colours would change (HDR, BT.2020), when pictures got
+  lost, or when it would not become clearly lighter.
+- The tile in the message says how far it is. Taking the file away stops the work.
 
 ### Keys in every window
 

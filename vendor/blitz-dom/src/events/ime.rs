@@ -56,6 +56,7 @@ impl BaseDocument {
             at
         };
         let (start, end) = (place(selection.start), place(selection.end));
+        let before = self.text_input_mut(now.node).map(|input| input.moment());
         self.with_text_input(now.node, |mut driver| {
             if has_changed {
                 driver.editor.set_text(text);
@@ -65,6 +66,11 @@ impl BaseDocument {
                 driver.extend_selection_to_byte(end);
             }
         });
+        if let Some(input) = self.text_input_mut(now.node)
+            && let Some(before) = before
+        {
+            input.remember(before);
+        }
         self.clamp_text_input_scroll(now.node);
         let event = if has_changed {
             GeneratedTextInputEvent::Input

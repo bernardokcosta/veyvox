@@ -52,8 +52,9 @@ pub(crate) enum Way {
 /// How it goes with a file.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum State {
-    /// A photo gets lighter before it leaves.
-    Preparing,
+    /// A photo or a film gets lighter before it leaves. How far it is, in percent, is known for a
+    /// film.
+    Preparing(Option<u8>),
     /// Others are first.
     Queued,
     Active,
@@ -90,7 +91,7 @@ impl Reason {
 impl State {
     /// It moves, or will without anybody doing something.
     pub(crate) const fn is_on_its_way(&self) -> bool {
-        matches!(self, Self::Preparing | Self::Queued | Self::Active)
+        matches!(self, Self::Preparing(_) | Self::Queued | Self::Active)
     }
 
     /// Nothing comes of it as it is.
@@ -161,7 +162,7 @@ struct Entry {
 impl Entry {
     fn new(name: String, size: u64, job: Job) -> Self {
         let state = match job {
-            Job::Upload { .. } => State::Preparing,
+            Job::Upload { .. } => State::Preparing(None),
             Job::Download { .. } => State::Queued,
         };
         let shown = Transfer {
@@ -222,7 +223,7 @@ impl Kept {
     fn of(entry: &Entry) -> Option<Self> {
         let shown = &entry.shown;
         let rest = match shown.state {
-            State::Preparing | State::Queued | State::Active => Rest::GoesOn,
+            State::Preparing(_) | State::Queued | State::Active => Rest::GoesOn,
             State::Paused => Rest::Paused,
             // It only matters for a message that is still being written.
             State::Done if shown.way == Way::ToServer => Rest::Done,
@@ -241,7 +242,7 @@ impl Kept {
 
     fn entry(self) -> Entry {
         let state = match (self.rest, &self.job) {
-            (Rest::GoesOn, Job::Upload { is_ready, .. }) if !is_ready => State::Preparing,
+            (Rest::GoesOn, Job::Upload { is_ready, .. }) if !is_ready => State::Preparing(None),
             (Rest::GoesOn, _) => State::Queued,
             (Rest::Paused, _) => State::Paused,
             (Rest::Done, _) => State::Done,
@@ -367,13 +368,13 @@ impl Transfers {
             entry.shown.state = if is_ready {
                 State::Queued
             } else {
-                State::Preparing
+                State::Preparing(None)
             };
         });
         self.run(id);
     }
 
-    /// Sends a photo as it is.
+    /// Sends a photo or a film as it is.
     pub(crate) fn send_original(self, id: UploadId) {
         self.change(id, |entry| {
             if let Job::Upload { may_shrink, .. } = &mut entry.job {
@@ -570,7 +571,13 @@ impl Transfers {
         let Some(file) = entry.outbound() else {
             return Ok(());
         };
-        let prepared = self.host.peek().prepare(file, may_shrink);
+        let percent = move |percent| {
+            self.change(id, |entry| {
+                entry.shown.state = State::Preparing(Some(percent));
+            });
+        };
+        let host = self.host.peek().clone();
+        let prepared = host.prepare(file, may_shrink, Rc::new(percent));
         let Some(Prepared { file, preview }) = prepared.await else {
             return Err(std::io::Error::from(std::io::ErrorKind::NotFound).into());
         };
@@ -670,7 +677,7 @@ mod tests {
     #[rstest]
     #[case(State::Active, true, Some(State::Queued))]
     #[case(State::Queued, true, Some(State::Queued))]
-    #[case(State::Preparing, false, Some(State::Preparing))]
+    #[case(State::Preparing(Some(40)), false, Some(State::Preparing(None)))]
     #[case(State::Paused, true, Some(State::Paused))]
     #[case(State::Done, true, Some(State::Done))]
     #[case(State::Failed(Reason::Here), true, Some(State::Failed(Reason::Before)))]

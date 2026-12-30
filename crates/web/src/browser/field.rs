@@ -82,12 +82,22 @@ fn caret_x(window: &Window, field: &Element, before: &str) -> Result<f32, JsValu
     Ok(left as f32)
 }
 
+/// What is selected before the caret stays selected if nothing changes.
 pub(super) fn write(element: &Element, text: &str, caret: usize) {
     let caret = units_before(text, caret);
+    let is_there = |value: String, end: Result<Option<u32>, JsValue>| {
+        value == text && end.is_ok_and(|end| end == Some(caret))
+    };
     let done = if let Some(field) = element.dyn_ref::<HtmlTextAreaElement>() {
+        if is_there(field.value(), field.selection_end()) {
+            return;
+        }
         field.set_value(text);
         field.set_selection_range(caret, caret)
     } else if let Some(field) = element.dyn_ref::<HtmlInputElement>() {
+        if is_there(field.value(), field.selection_end()) {
+            return;
+        }
         field.set_value(text);
         field.set_selection_range(caret, caret)
     } else {

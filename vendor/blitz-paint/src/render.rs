@@ -1195,6 +1195,11 @@ impl ElementCx<'_, '_> {
         }
     }
 
+    /// What is behind the text of this element that is selected.
+    fn selection_color(&self) -> Color {
+        self.node.selection_background().unwrap_or(SELECTION_COLOR)
+    }
+
     fn draw_inline_layout(&self, scene: &mut impl PaintScene, pos: Point) {
         if self.node.flags.is_inline_root() {
             let text_layout = self.element
@@ -1230,6 +1235,7 @@ impl ElementCx<'_, '_> {
                     scene,
                     &text_layout.layout,
                     transform,
+                    self.selection_color(),
                     sel_start,
                     sel_end,
                 );
@@ -1297,7 +1303,7 @@ impl ElementCx<'_, '_> {
                     scene.fill(
                         Fill::NonZero,
                         transform,
-                        SELECTION_COLOR,
+                        self.selection_color(),
                         None,
                         &convert_rect(rect),
                         AntiAliasing::Enabled,
@@ -1928,6 +1934,37 @@ mod effect_layer_tests {
                 .iter()
                 .any(|command| matches!(command, RenderCommand::Fill(_)))
         );
+    }
+
+    #[test]
+    fn what_is_selected_has_the_colour_of_the_stylesheet() {
+        let selected = |sheet: &str| {
+            let mut doc = BaseDocument::new(DocumentConfig {
+                viewport: Some(Viewport::new(400, 300, 1.0, ColorScheme::Light)),
+                ..Default::default()
+            });
+            let sheet = format!("html, p {{ display: block }} {sheet}");
+            doc.add_user_agent_stylesheet(blitz_dom::UserAgentStylesheet::parse(&sheet));
+            let root = doc.root_node().id;
+            let mut mutator = doc.mutate();
+            let html = mutator.create_element(qual_name!("html"), vec![]);
+            let line = mutator.create_element(qual_name!("p"), vec![]);
+            let text = mutator.create_text_node("hello world");
+            mutator.append_children(line, &[text]);
+            mutator.append_children(html, &[line]);
+            mutator.append_children(root, &[html]);
+            drop(mutator);
+            doc.resolve(0.0);
+            doc.set_text_selection(line, 0, line, 5);
+            let mut scene = Scene::new();
+            crate::paint_scene(&mut scene, &mut doc, 1.0, 400, 300, 0, 0);
+            format!("{:?}", scene.commands)
+        };
+        let red = Color::from_rgb8(255, 0, 0);
+        assert!(selected("").contains(&format!("{SELECTION_COLOR:?}")));
+        let own = selected("::selection { background: rgb(255 0 0) }");
+        assert!(own.contains(&format!("{red:?}")));
+        assert!(!own.contains(&format!("{SELECTION_COLOR:?}")));
     }
 
     #[test]

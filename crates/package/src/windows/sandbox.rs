@@ -8,8 +8,8 @@ use std::{
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::LazyLock,
-    thread::sleep,
-    time::Duration,
+    thread::{self, sleep},
+    time::{Duration, Instant},
 };
 
 use tempfile::TempDir;
@@ -361,6 +361,33 @@ fn one_for_everybody_takes_the_place_of_that_of_one_person() {
     assert_eq!(sandbox.uninstall(all, &["/allusers"]), 0);
     assert!(!sandbox.has(all));
     assert_eq!(sandbox.get("HKLM", UNINSTALL, "DisplayName"), None);
+}
+
+/// Scanners for viruses do that to files that are new.
+#[test]
+#[ignore = "downloads NSIS"]
+fn a_file_that_is_held_for_a_moment_is_removed_all_the_same() {
+    let sandbox = Sandbox::new();
+    let own = r"programs\user\Veyvox";
+    assert_eq!(sandbox.install(&[]), 0);
+    // It goes after the app itself.
+    let engine = sandbox.path(&format!(r"{own}\veyvox-call.exe"));
+    let held = fs::OpenOptions::new().read(true).share_mode(0).open(engine);
+    let held = held.unwrap();
+    let app = sandbox.path(&format!(r"{own}\Veyvox.exe"));
+    let holder = thread::spawn(move || {
+        let begin = Instant::now();
+        while app.exists() && begin.elapsed() < Duration::from_secs(60) {
+            sleep(Duration::from_millis(10));
+        }
+        sleep(Duration::from_millis(300));
+        drop(held);
+    });
+
+    assert_eq!(sandbox.install(&["/allusers"]), 0);
+
+    holder.join().unwrap();
+    assert!(!sandbox.has(own));
 }
 
 /// How an older version takes the place of this one: its installer runs this uninstaller.

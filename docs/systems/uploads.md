@@ -237,6 +237,8 @@ Clients must keep these.
 - A resumed download appends only if `Content-Range` starts where the file ends.
 - Where `width` and `height` are known, the space is reserved before loading (see
   [embeds.md](embeds.md#sizes-before-loading)).
+- Pictures and films are made lighter before they are sent, if somebody did not ask for the original (see
+  [clients.md](clients.md#films-that-are-sent)).
 - A video with `playable: false` is not tried. It can be saved instead, as can one that fails.
 
 ## Where it is

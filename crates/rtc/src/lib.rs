@@ -7,6 +7,7 @@
 //! decide anything.
 
 mod codecs;
+mod encoder;
 mod error;
 #[cfg(not(target_os = "android"))]
 mod film;
@@ -20,6 +21,7 @@ mod stats;
 
 use std::sync::Arc;
 
+pub use encoder::Builtin;
 pub use error::RtcError;
 #[cfg(not(target_os = "android"))]
 pub use film::FilmFile;

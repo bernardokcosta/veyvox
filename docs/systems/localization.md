@@ -24,7 +24,8 @@ Vietnamese, Thai, Japanese and Korean. `crates/locale/src/language.rs` has the l
   be read; English often cannot. The settings write the variant beside the name: `Português (Brasil)`, `简体中文`. `no` is
   `nb`.
 - A language is shown by its own name, so that somebody finds theirs in an app they cannot read.
-- Arabic is written from right to left, and so is the whole app then (`Language::is_rtl`).
+- Arabic is written from right to left, and so is the whole app then (`Language::is_rtl`). What people wrote, such as a
+  name or a message, has a direction of its own: give the element `dir: "auto"`.
 
 **Which one somebody gets.** What they chose in Settings > Appearance, or else the first language of the system that the app
 has, or else English. The choice belongs to the device, not to the account, and counts before anybody signs in. "Automatic"

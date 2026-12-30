@@ -56,7 +56,8 @@ pub(crate) fn run(
     let outside = veyvox_client::link::outside_client().context("cannot connect to anything")?;
     let resources = Resources::new(http.clone(), outside.clone());
     let phone = Rc::new(Phone {
-        attachments: Attachments::open(spare).context("there is no place for files to send")?,
+        attachments: Attachments::open(spare, media::lighter())
+            .context("there is no place for files to send")?,
         files,
         http: http.clone(),
         keyboard: Keyboard::new(),

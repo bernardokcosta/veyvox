@@ -35,7 +35,7 @@ use crate::{
     clock::use_when,
     desk::use_desk,
     host::{FRAME, use_host},
-    layers::{At, Handle, use_layers},
+    layers::{At, Handle, use_layers, use_text_menu},
     parts::{Avatar, BotBadge, Icon, readable, shapes},
     people::Opener,
     pick::ReactionPicker,
@@ -507,6 +507,7 @@ fn Edit(id: MessageId, content: String) -> Element {
     let host = use_host();
     let mut talk = use_talk();
     let mut text = use_signal(|| content.clone());
+    let text_menu = use_text_menu();
     let save = use_callback(move |()| {
         let new = text.peek().trim().to_owned();
         let kind = talk.rights.peek().kind;
@@ -521,7 +522,10 @@ fn Edit(id: MessageId, content: String) -> Element {
     rsx! {
         div {
             class: "mt-1 w-full",
-            oncontextmenu: move |event| event.stop_propagation(),
+            oncontextmenu: move |event| {
+                text_menu.open(&event);
+                event.stop_propagation();
+            },
             textarea {
                 class: "input-standard w-full p-3 rounded-lg resize-none text-[15px] leading-[1.5] shadow-inner",
                 rows: "2",

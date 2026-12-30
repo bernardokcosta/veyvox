@@ -1,9 +1,10 @@
 //! The program that carries the calls of this computer, see the library beside it. The app
-//! starts it, and once more with another argument for films and songs.
+//! starts it, once more with another argument for films and songs, and with a third one for each
+//! film that is made lighter.
 
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-use std::{env, io, pin::pin, process};
+use std::{cell::Cell, env, io, path::Path, pin::pin, process};
 
 use anyhow::{Context as _, Result};
 use serde::{Serialize, de::DeserializeOwned};
@@ -13,8 +14,8 @@ use tokio::{
     sync::mpsc,
 };
 use tracing_subscriber::EnvFilter;
-use veyvox_call::player::ARGUMENT;
-use veyvox_call_host::{NEWS, ProcessId, carry, play};
+use veyvox_call::player::{ARGUMENT, LIGHTER};
+use veyvox_call_host::{NEWS, ProcessId, carry, lighter, play};
 
 /// Orders that were read and wait to be carried out. The app has room for the others.
 const ORDERS: usize = 64;
@@ -29,6 +30,13 @@ fn main() -> Result<()> {
         .init();
     veyvox_video::see_every_pixel();
 
+    let mut arguments = env::args_os().skip(1);
+    if arguments.next().is_some_and(|first| first == LIGHTER) {
+        let mut file = || arguments.next().context("which file?");
+        let (from, to) = (file()?, file()?);
+        return make_lighter(from.as_ref(), to.as_ref());
+    }
+
     let runtime = runtime::Builder::new_multi_thread()
         .worker_threads(THREADS)
         .enable_all()
@@ -42,6 +50,34 @@ fn main() -> Result<()> {
     let app = app.transpose().context("the number of a process")?;
     let app = app.map_or_else(ProcessId::own, ProcessId);
     runtime.block_on(serve(async |orders, news| carry(app, orders, news).await))
+}
+
+/// Ends when nobody hears how far it is any more: then the app is gone.
+fn make_lighter(from: &Path, to: &Path) -> Result<()> {
+    let runtime = runtime::Builder::new_current_thread().build()?;
+    let is_over = Cell::new(false);
+    let mut said = None;
+    let mut tell = |percent: u8| {
+        if said.replace(percent) == Some(percent) {
+            return;
+        }
+        let written = runtime.block_on(async {
+            let mut sink = stdout();
+            veyvox_link::write(&mut sink, &percent).await?;
+            sink.flush().await
+        });
+        is_over.set(written.is_err());
+    };
+    let done = lighter(from, to, &|| is_over.get(), &mut tell);
+    let code = match done {
+        Ok(()) => 0,
+        Err(problem) => {
+            tracing::info!(%problem, "a film stays as it is");
+            1
+        }
+    };
+    // As below.
+    process::exit(code)
 }
 
 /// Does what the app says and tells it what happens, until it is gone.

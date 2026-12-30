@@ -12,7 +12,7 @@ exclude = ["vendor"]
 # `veyvox-call-host`, which need a C++ compiler and download WebRTC. `veyvox-embed` downloads
 # Chromium, see docs/systems/clients.md. `veyvox-package` is
 # only for who makes a release.
-default-members = ["crates/activity", "crates/audio", "crates/call", "crates/client", "crates/domain", "crates/game-link", "crates/images", "crates/link", "crates/locale", "crates/old-app", "crates/pages", "crates/platform", "crates/play", "crates/plugins", "crates/protocol", "crates/server", "crates/services", "crates/store", "crates/ui", "crates/update", "crates/video", "crates/voice"]
+default-members = ["crates/activity", "crates/audio", "crates/call", "crates/client", "crates/domain", "crates/film", "crates/game-link", "crates/images", "crates/link", "crates/locale", "crates/old-app", "crates/pages", "crates/platform", "crates/play", "crates/plugins", "crates/protocol", "crates/server", "crates/services", "crates/store", "crates/ui", "crates/update", "crates/video", "crates/voice"]
 
 [workspace.package]
 # scripts/bump-version.mjs writes it together with the one in package.json.
@@ -74,7 +74,9 @@ libc = "0.2"
 libloading = "0.8"
 libwebrtc = "=0.5.2"
 lzma-rust2 = { version = "0.27", default-features = false, features = ["std", "optimization", "xz"] }
+matroska-demuxer = "0.8"
 mediasoup = "1.0"
+mp4-atom = { version = "0.18", default-features = false }
 nnnoiseless = { version = "0.5.2", default-features = false }
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false }
@@ -130,6 +132,7 @@ veyvox-activity = { path = "crates/activity" }
 veyvox-audio = { path = "crates/audio" }
 veyvox-client = { path = "crates/client" }
 veyvox-domain = { path = "crates/domain" }
+veyvox-film = { path = "crates/film" }
 veyvox-game-link = { path = "crates/game-link" }
 veyvox-images = { path = "crates/images" }
 veyvox-call = { path = "crates/call" }

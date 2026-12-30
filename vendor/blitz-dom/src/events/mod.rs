@@ -11,7 +11,7 @@ pub use driver::{EventDriver, EventHandler, NoopEventHandler};
 pub use ime::FocussedText;
 pub(crate) use ime::handle_ime_event;
 use keyboard::{KeyboardOrTextInputEvent, handle_key_or_input_event};
-pub(crate) use pointer::DragMode;
+pub(crate) use pointer::{DragMode, press_text};
 use pointer::{
     handle_click, handle_pointerdown, handle_pointermove, handle_pointerup, record_pointerdown,
 };
@@ -149,7 +149,7 @@ pub(crate) fn handle_dom_event(
             // The pointer has pressed or lifted whether or not the page wanted the default
             // action.
             DomEventData::PointerDown(data) => {
-                record_pointerdown(doc, data.page_x(), data.page_y());
+                record_pointerdown(doc, data.page_x(), data.page_y(), data.button);
             }
             DomEventData::PointerUp(data) => {
                 handle_pointerup(doc, event.target, data, true);
@@ -252,7 +252,7 @@ pub(crate) fn handle_dom_event(
             // Do nothing (handled in PointerMove)
         }
         DomEventData::PointerDown(event) => {
-            record_pointerdown(doc, event.page_x(), event.page_y());
+            record_pointerdown(doc, event.page_x(), event.page_y(), event.button);
             handle_pointerdown(
                 doc,
                 target_node_id,

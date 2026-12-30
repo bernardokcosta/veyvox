@@ -26,7 +26,7 @@ pub(super) fn outbound(file: File) -> Outbound {
     clippy::cast_sign_loss,
     reason = "browsers count bytes in numbers with a point"
 )]
-fn size(file: &Blob) -> u64 {
+pub(super) fn size(file: &Blob) -> u64 {
     file.size() as u64
 }
 

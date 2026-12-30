@@ -20,17 +20,14 @@ use veyvox_call::{
     player::{FilmCanvas, FilmFacts, FilmId, FilmMoment, FilmState, PlayerNews},
 };
 use veyvox_rtc::FilmFile;
-use veyvox_video::{
-    FilmPart, FilmPicture, MemoryPicture, Part, Picture, Show, Size, Way, Written, scale,
-    to_usual_colours,
-};
+use veyvox_video::{FilmPart, FilmPicture, Show, Size, Way};
 
 use super::{
     feeder::Feeder,
     reel::{Reel, Weighty},
     source::Download,
 };
-use crate::news::News;
+use crate::{news::News, usual::usual};
 
 /// How often it is said where a film is while it plays.
 const SAID_EVERY: Duration = Duration::from_millis(200);
@@ -410,7 +407,9 @@ impl Presenter {
         let Some(picture) = &shown.last else {
             return;
         };
-        let picture = usual(picture, canvas.longest);
+        let longest = canvas.longest.max(2);
+        let size = picture.picture.size().fit_into(Size::new(longest, longest));
+        let picture = usual(picture, size.even());
         let show = shown.show.get_or_insert_with(|| {
             Show::new(if canvas.in_memory {
                 Way::Memory
@@ -466,30 +465,4 @@ impl Presenter {
 
 fn to_ms(us: i64) -> u64 {
     u64::try_from(us / 1_000).unwrap_or(0)
-}
-
-/// A picture whose colours mean what they do everywhere. It is made smaller before, which
-/// leaves less to change.
-fn usual(from: &FilmPicture, longest: u32) -> Arc<dyn Picture> {
-    let picture = &from.picture;
-    if from.written == Written::Bt601 && !from.is_full {
-        return Arc::clone(picture);
-    }
-    let own = picture.size();
-    let size = own
-        .fit_into(Size::new(longest.max(2), longest.max(2)))
-        .even();
-    let mut changed = MemoryPicture::new(size);
-    match picture.planes() {
-        Some(planes) if size != own => {
-            scale(planes, Part::all(own), changed.planes_mut(), size);
-        }
-        _ => match MemoryPicture::copy_of(&**picture) {
-            Ok(copy) => changed = copy,
-            Err(_) => return Arc::clone(picture),
-        },
-    }
-    let size = changed.size();
-    to_usual_colours(&mut changed.planes_mut(), size, from.written, from.is_full);
-    Arc::new(changed)
 }

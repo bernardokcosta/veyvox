@@ -53,6 +53,7 @@ Shared
 crates/domain/    — the rules (permissions, ids) as pure Rust; no I/O
 crates/protocol/  — everything that goes over the wire
 crates/images/    — reading pictures nobody can trust
+crates/film/      — what is in a film, and writing one
 
 Server
 crates/store/     — SQLite: schema, migrations, backups, conversion from 1.x

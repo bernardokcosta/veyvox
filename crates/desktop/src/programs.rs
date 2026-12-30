@@ -1,10 +1,11 @@
 //! The programs beside this one.
 
-use std::sync::Arc;
+use std::{path::Path, sync::Arc};
 
 use serde::{Serialize, de::DeserializeOwned};
-use veyvox_link::process::{Program, keep_running};
-use veyvox_native::programs::Run;
+use veyvox_call::player::LIGHTER;
+use veyvox_link::process::{Program, keep_running, run_once};
+use veyvox_native::{attachments::Lighter, programs::Run};
 
 /// What the program for calls is called, and the setting that says where it is instead.
 const PROGRAM: &str = "veyvox-call";
@@ -18,9 +19,41 @@ where
 {
     let argument = argument.into();
     Arc::new(move |news| {
-        let program = Program::find(PROGRAM, LOCATION, |name| std::env::var(name).ok())?;
-        let program = with_settings(program.with_argument(argument.clone()));
+        let program = find()?.with_argument(argument.clone());
         Some(Box::pin(keep_running(program, news, |news| news)))
+    })
+}
+
+fn find() -> Option<Program> {
+    let program = Program::find(PROGRAM, LOCATION, |name| std::env::var(name).ok())?;
+    Some(with_settings(program))
+}
+
+/// What makes films lighter: the same program, once for each.
+pub(crate) fn lighter() -> Lighter {
+    let text = |path: &Path| path.to_str().map(str::to_owned);
+    Arc::new(move |from, to, tell| {
+        let program = find()
+            .zip(text(&from))
+            .zip(text(&to))
+            .map(|((program, from), to)| {
+                program
+                    .with_argument(LIGHTER)
+                    .with_argument(from)
+                    .with_argument(to)
+            });
+        Box::pin(async move {
+            let Some(program) = program else {
+                return false;
+            };
+            // Whoever is told about it may be gone, and then this is about to be dropped.
+            let hear = |percent| {
+                let _ = tell.send(percent);
+            };
+            let done = run_once(&program, hear).await;
+            done.inspect_err(|error| tracing::warn!(%error, "no film gets lighter"))
+                .unwrap_or(false)
+        })
     })
 }
 

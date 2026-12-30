@@ -382,7 +382,12 @@ pub(crate) fn handle_pointermove(
 /// Record that the pointer has pressed, for counting clicks and detecting drags, and stop
 /// a scroll that is under way. Runs for every `pointerdown`, including one whose default
 /// action was prevented.
-pub(crate) fn record_pointerdown(doc: &mut BaseDocument, x: f32, y: f32) {
+pub(crate) fn record_pointerdown(
+    doc: &mut BaseDocument,
+    x: f32,
+    y: f32,
+    button: MouseEventButton,
+) {
     // Compute click count using the previous mousedown position (before updating)
     // This handles both double-click detection and text input word/line selection
     // TODO: For text inputs, only increment click count if click maps to the same/similar caret position
@@ -392,6 +397,8 @@ pub(crate) fn record_pointerdown(doc: &mut BaseDocument, x: f32, y: f32) {
         .unwrap_or(false)
         && (doc.mousedown_position.x - x).abs() <= 2.0
         && (doc.mousedown_position.y - y).abs() <= 2.0
+        // The second button asks for a menu, however often.
+        && button != MouseEventButton::Secondary
     {
         doc.click_count + 1
     } else {
@@ -503,7 +510,14 @@ pub(crate) fn handle_pointerdown(
         ClickTarget::Disabled => (),
         ClickTarget::SelectableText => {
             // Handle text selection for non-input elements
-            if let Some((inline_root_id, byte_offset)) = doc.find_text_position(x, y) {
+            let place = doc.find_text_position(x, y);
+            // Whoever asks for the menu of what is selected keeps that.
+            if button == MouseEventButton::Secondary
+                && place.is_some_and(|place| is_selected(doc, place))
+            {
+                return;
+            }
+            if let Some((inline_root_id, byte_offset)) = place {
                 doc.set_text_selection(inline_root_id, byte_offset, inline_root_id, byte_offset);
                 doc.shell_provider.request_redraw();
             } else {
@@ -530,7 +544,12 @@ pub(crate) fn handle_pointerdown(
                     .editor
                     .driver(&mut font_ctx, &mut doc.layout_ctx);
 
+                let is_kept = button == MouseEventButton::Secondary
+                    && driver.editor.selection_geometry().iter().any(|(area, _)| {
+                        (area.x0..=area.x1).contains(&tx) && (area.y0..=area.y1).contains(&ty)
+                    });
                 match click_count {
+                    1 if is_kept => {}
                     1 => {
                         if mods.shift() {
                             driver.shift_click_extension(tx as f32, ty as f32);
@@ -548,6 +567,19 @@ pub(crate) fn handle_pointerdown(
             doc.set_focus_to(hit.node_id);
         }
     }
+}
+
+/// Presses with the second button, as often as was counted before.
+pub(crate) fn press_text(doc: &mut BaseDocument, x: f32, y: f32) {
+    let button = MouseEventButton::Secondary;
+    handle_pointerdown(doc, doc.root_node().id, x, y, button, Modifiers::empty());
+}
+
+/// Whether this place is within what is selected on the page.
+fn is_selected(doc: &BaseDocument, (node, offset): (NodeId, usize)) -> bool {
+    let ranges = doc.get_text_selection_ranges();
+    let mut ranges = ranges.into_iter();
+    ranges.any(|(selected, start, end)| selected == node && (start..=end).contains(&offset))
 }
 
 /// Runs for every `pointerup`, including one whose default action was prevented: the drag
@@ -802,5 +834,82 @@ pub(crate) fn handle_click(doc: &mut BaseDocument, target: NodeId, event: &Blitz
     // (click_count was already computed in handle_mousedown)
     if doc.click_count == 2 {
         doc.queue_ua_event(target, DomEventData::DoubleClick(double_click_event));
+    }
+}
+
+#[cfg(test)]
+mod second_button {
+    use crate::{DocumentConfig, UserAgentStylesheet, qual_name};
+    use blitz_traits::shell::{ColorScheme, Viewport};
+
+    use super::*;
+
+    /// A page with a field above a line of text.
+    fn page() -> (BaseDocument, NodeId, NodeId) {
+        let mut doc = BaseDocument::new(DocumentConfig {
+            viewport: Some(Viewport::new(400, 300, 1.0, ColorScheme::Light)),
+            ..Default::default()
+        });
+        doc.add_user_agent_stylesheet(UserAgentStylesheet::parse(
+            "html, body, p, input { display: block; margin: 0 }
+             input { width: 300px; height: 40px } p { height: 40px }",
+        ));
+        let root = doc.root_node().id;
+        let mut mutator = doc.mutate();
+        let html = mutator.create_element(qual_name!("html"), vec![]);
+        mutator.append_children(root, &[html]);
+        let body = mutator.create_element(qual_name!("body"), vec![]);
+        mutator.append_children(html, &[body]);
+        let input = mutator.create_element(qual_name!("input"), vec![]);
+        mutator.set_attribute(input, qual_name!("value"), "hello world");
+        let line = mutator.create_element(qual_name!("p"), vec![]);
+        let text = mutator.create_text_node("hello world");
+        mutator.append_children(line, &[text]);
+        mutator.append_children(body, &[input, line]);
+        drop(mutator);
+        doc.resolve(0.0);
+        (doc, input, line)
+    }
+
+    fn press(doc: &mut BaseDocument, x: f32, y: f32) {
+        doc.click_count = 1;
+        press_text(doc, x, y);
+    }
+
+    fn selected(doc: &mut BaseDocument, input: NodeId) -> Option<String> {
+        let input = doc.text_input_mut(input).unwrap();
+        input.editor.selected_text().map(str::to_owned)
+    }
+
+    #[test]
+    fn it_keeps_what_is_selected_in_a_field_only_if_it_presses_that() {
+        let (mut doc, input, _) = page();
+        doc.select_word_at(5.0, 20.0);
+        assert_eq!(selected(&mut doc, input).as_deref(), Some("hello"));
+        press(&mut doc, 8.0, 20.0);
+        assert_eq!(selected(&mut doc, input).as_deref(), Some("hello"));
+        press(&mut doc, 250.0, 20.0);
+        assert_eq!(selected(&mut doc, input), None);
+        assert_eq!(doc.focus_node_id, Some(input));
+    }
+
+    #[test]
+    fn it_keeps_what_is_selected_on_the_page_only_if_it_presses_that() {
+        let (mut doc, _, line) = page();
+        doc.set_text_selection(line, 0, line, 5);
+        press(&mut doc, 8.0, 48.0);
+        assert_eq!(doc.get_selected_text().as_deref(), Some("hello"));
+        press(&mut doc, 250.0, 48.0);
+        assert_eq!(doc.get_selected_text(), None);
+    }
+
+    #[test]
+    fn a_finger_selects_a_word_only_where_nothing_is_selected() {
+        let (mut doc, input, _) = page();
+        doc.with_text_input(input, |mut driver| driver.select_all());
+        doc.select_word_at(5.0, 20.0);
+        assert_eq!(selected(&mut doc, input).as_deref(), Some("hello world"));
+        doc.select_word_at(5.0, 48.0);
+        assert_eq!(doc.get_selected_text(), None);
     }
 }

@@ -86,8 +86,8 @@ pub(super) fn Staged() -> Element {
     rsx! {
         div { class: "p-4 flex flex-wrap gap-4 bg-surface-channel/30",
             for transfer in staged {
-                if transfer.state == State::Preparing {
-                    Preparing { key: "{transfer.id:?}", transfer, attach }
+                if let State::Preparing(percent) = transfer.state {
+                    Preparing { key: "{transfer.id:?}", transfer, percent, attach }
                 } else {
                     Tile { key: "{transfer.id:?}", transfer, attach }
                 }
@@ -96,10 +96,14 @@ pub(super) fn Staged() -> Element {
     }
 }
 
-/// A photo that gets lighter.
+/// A photo or a film that gets lighter.
 #[component]
-fn Preparing(transfer: Transfer, attach: Attach) -> Element {
+fn Preparing(transfer: Transfer, percent: Option<u8>, attach: Attach) -> Element {
     let texts = use_texts();
+    let doing = match percent {
+        Some(percent) => texts.fill("chat:composer.preparing.video", &[("percent", &percent)]),
+        None => texts.get("chat:composer.preparing.image"),
+    };
     let id = transfer.id;
     rsx! {
         div {
@@ -112,10 +116,17 @@ fn Preparing(transfer: Transfer, attach: Attach) -> Element {
                 "{transfer.name}"
             }
             div { class: "text-xs text-txt-tertiary mt-0.5",
-                {texts.get("chat:composer.preparing.image")}
+                {doing}
             }
             div { class: "mt-2 h-1.5 rounded-full bg-surface-input overflow-hidden",
-                div { class: "h-full w-1/3 rounded-full bg-accent-primary animate-pulse" }
+                if let Some(percent) = percent {
+                    div {
+                        class: "h-full rounded-full bg-accent-primary transition-[width] duration-200",
+                        style: "width:{percent}%",
+                    }
+                } else {
+                    div { class: "h-full w-1/3 rounded-full bg-accent-primary animate-pulse" }
+                }
             }
             div { class: "mt-2 flex items-center justify-between gap-2",
                 button {
