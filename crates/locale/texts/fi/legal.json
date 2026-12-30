@@ -1,0 +1,89 @@
+{
+  "title": "Ehdot ja yksityisyys",
+  "version": "Versio {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Käyttöehdot",
+    "privacyPolicy": "Tietosuojaseloste"
+  },
+  "gate": {
+    "title": "Ennen kuin jatkat",
+    "subtitle": "Lue ja hyväksy nämä ehdot, jotta voit käyttää Veyvoxia palvelimella {{server}}.",
+    "adult": "Olen vähintään 18-vuotias ja täysi-ikäinen asuinpaikassani.",
+    "acceptVeyvox": "Olen lukenut ja hyväksyn Veyvoxin käyttöehdot ja tietosuojaselosteen.",
+    "acceptServer": "Olen lukenut ja hyväksyn palvelimen {{server}} ehdot.",
+    "saving": "Tallennetaan…",
+    "loading": "Ladataan tämän palvelimen ehtoja…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. Mitä nämä ehdot koskevat",
+      "text": "Veyvox on vapaa ja avoimen lähdekoodin ohjelmisto. Kuka tahansa voi ajaa sitä omalla palvelimellaan. Nämä ehdot ovat sopimus sinun ja Veyvox-projektin ylläpitäjien (github.com/bernardokcosta/veyvox) välillä, joita kutsutaan tässä sanalla ”me”. Ne koskevat julkaisemiemme Veyvox-sovellusten ja Veyvox-sivun käyttöä.\nPalvelinta, johon muodostat yhteyden, pyörittää joku muu, sen operaattori. Operaattoreilla voi olla omat ehtonsa ja tietosuojaselosteensa, joita sovelletaan näiden lisäksi."
+    },
+    "adults": {
+      "title": "2. Vain aikuisille",
+      "text": "Saat käyttää Veyvoxia vain, jos olet vähintään 18-vuotias ja täysi-ikäinen asuinpaikassasi. Hyväksymällä vakuutat, että olet. Älä anna alaikäisten käyttää tiliäsi. Operaattoreiden on suljettava alaikäisten tilit saatuaan tiedon niistä."
+    },
+    "rules": {
+      "title": "3. Mihin Veyvoxia ei saa käyttää",
+      "text": "Veyvox on tehty juttelemiseen, pelaamiseen ja hauskanpitoon muiden kanssa. Sitoudut olemaan käyttämättä sitä mihinkään lainvastaiseen tai muita vahingoittavaan. Erityisesti et saa käyttää sitä:\n• lasten seksuaaliseen hyväksikäyttöön tai pahoinpitelyyn tai sitä esittävän aineiston jakamiseen, pyytämiseen tai säilyttämiseen;\n• kenenkään uhkailuun, häirintään, kiristämiseen tai vainoamiseen;\n• väkivallan, terrorismin, itsensä vahingoittamisen tai ihmisiin tai ryhmiin kohdistuvan vihan edistämiseen tai järjestämiseen;\n• petoksiin, identiteettivarkauksiin tai laittomien huumeiden, aseiden, ihmisten tai minkään muun kielletyn kauppaamiseen;\n• toisten intiimien kuvien tai yksityisten tietojen jakamiseen ilman heidän suostumustaan;\n• haittaohjelmien levittämiseen, järjestelmiin hyökkäämiseen tai niihin tunkeutumiseen ilman lupaa;\n• tekijänoikeuksien tai muiden toisille kuuluvien oikeuksien loukkaamiseen."
+    },
+    "stance": {
+      "title": "4. Emme tue mitään tällaista",
+      "text": "Emme tue, hyväksy emmekä kannusta laitonta tai haitallista käyttöä. Se on vastoin sitä, mitä varten Veyvox on tehty, ja sitä harjoittava vastaa siitä yksin.\nVeyvoxilla ei ole keskitettyä palvelua. Emme pyöritä muiden palvelimia, emme näe, mitä niillä sanotaan tai jaetaan, emmekä voi poistaa niiltä viestejä tai sulkea tilejä. Ilmoita laittomasta sisällöstä palvelimen operaattorille ja viranomaisille. Teemme yhteistyötä viranomaisten kanssa siinä määrin kuin laki edellyttää."
+    },
+    "responsibility": {
+      "title": "5. Kuka vastaa mistäkin",
+      "text": "Olet vastuussa tilistäsi ja kaikesta, mitä sillä kirjoitat, lähetät, suoratoistat tai teet.\nOperaattori vastaa omasta palvelimestaan: kuka saa liittyä, mitä siellä säilytetään, valvonta, tietoturva, varmuuskopiot, käyttäjien henkilötiedot ja sovellettavien lakien noudattaminen. Operaattori voi poistaa sisältöä, estää sinut tai sulkea tilisi.\nEmme ole kyseisen palvelimen operaattori emmekä osapuoli siinä, mitä sillä tapahtuu."
+    },
+    "warranty": {
+      "title": "6. Ei takuuta",
+      "text": "Veyvox on maksuton, ja se tarjotaan ”sellaisena kuin se on” ilman minkäänlaista takuuta, kuten sen lisenssissä todetaan. Emme lupaa, että se toimii virheittä tai keskeytyksittä, että tietoja ei koskaan katoa tai että se soveltuu tiettyyn tarkoitukseen. Älä luota siihen hätäpuheluissa."
+    },
+    "liability": {
+      "title": "7. Vastuunrajoitus",
+      "text": "Siinä määrin kuin laki sallii, emme vastaa vahingoista, jotka aiheutuvat Veyvoxin käytöstä tai siitä, ettei sitä voi käyttää, käyttäjien tai operaattoreiden teoista, sisällöstä, kadonneista tiedoista tai muiden palveluista.\nJos meitä vastaan esitetään vaatimus siksi, että olet rikkonut näitä ehtoja tai lakia, vastaat siitä aiheutuvista kustannuksista siinä määrin kuin laki sallii.\nMikään tässä ei rajoita sitä, mitä laki ei salli rajoittaa, kuten vastuuta tahallisuudesta, eikä oikeuksiasi kuluttajana."
+    },
+    "licence": {
+      "title": "8. Lisenssi on ensisijainen",
+      "text": "Veyvox-ohjelmisto on lisensoitu GNU Affero General Public License -lisenssin version 3 mukaisesti. Nämä ehdot eivät poista eivätkä rajoita mitään oikeutta, jonka lisenssi antaa sinulle ohjelmiston ajamiseen, tutkimiseen, muuttamiseen ja jakamiseen. Jos ne ovat ristiriidassa keskenään, sovelletaan lisenssiä."
+    },
+    "changes": {
+      "title": "9. Muutokset, laki ja kieli",
+      "text": "Jos muutamme näissä ehdoissa jotain tärkeää, sovellus pyytää hyväksyntääsi uudelleen. Sovelletaan Brasilian lakia, mutta sinulle jää se suoja, jonka asuinmaasi laki antaa ja jota mikään sopimus ei voi viedä. Jos jokin näiden ehtojen osa ei ole pätevä, muut osat ovat silti voimassa.\nNämä ehdot on käännetty, jotta voit lukea ne. Jos kieliversiot eroavat toisistaan, sovelletaan portugalinkielistä siinä määrin kuin laki sallii.\nJos sinulla on kysyttävää, avaa issue osoitteessa github.com/bernardokcosta/veyvox."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. Lyhyesti",
+      "text": "Me, Veyvox-projektin ylläpitäjät, emme kerää tietojasi. Meillä ei ole käyttäjätilejä, mainoksia, seurantaa eikä käyttötilastoja. Se, mitä kirjoitat ja lähetät, menee valitsemallesi palvelimelle, ja sen operaattori päättää, mitä sille tapahtuu."
+    },
+    "server": {
+      "title": "2. Mitä palvelin säilyttää",
+      "text": "Palvelin tallentaa tilisi (käyttäjänimen, profiilin ja salasanasi tiivisteen, josta salasanaa ei voi lukea), kaverisi, viestisi, tiedostosi, reaktiosi, asetuksesi ja pelitulokset sekä sen, mitkä ehdot olet hyväksynyt ja milloin. Viestit ja tiedostot säilyvät, kunnes ne poistetaan.\nSe käyttää IP-osoitettasi muistissa väärinkäytösten hillitsemiseksi. Ääni ja video kulkevat palvelimen kautta, eikä Veyvox tallenna niitä.\nNäin Veyvox toimii sellaisena kuin me sen julkaisemme. Operaattori voi muuttaa ohjelmistoa tai säilyttää enemmän. Kysy häneltä."
+    },
+    "access": {
+      "title": "3. Operaattori voi lukea, mitä kirjoitat",
+      "text": "Yhteys on salattu, jos palvelimen osoite alkaa https-tunnuksella, mutta viestejä ei ole päästä päähän -salattu. Palvelinta pyörittävä voi teknisesti lukea viestejä ja tiedostoja ja voisi päästä käsiksi puheluihin. Kuka tahansa, jolla on tiedoston osoite, voi avata sen. Käytä vain sellaisten ihmisten palvelimia, joihin luotat."
+    },
+    "activity": {
+      "title": "4. Mitä pelaat ja kuuntelet",
+      "text": "Tietokonesovellus tunnistaa pelit ja musiikin ja näyttää ne kavereillesi sekä ihmisille, joiden kanssa olet samassa tilassa tai keskustelussa. Tähän voi sisältyä selaimessasi soivan sisällön nimi. Voit poistaa tämän käytöstä asetuksissa kohdassa yksityisyys. Silloin mitään siitä ei lähetetä."
+    },
+    "others": {
+      "title": "5. Muut, joihin laitteesi ottaa yhteyttä",
+      "text": "Jotkin toiminnot ottavat yhteyttä muihin palveluihin kuin palvelimeesi. Ne saavat tietoonsa vähintään IP-osoitteesi, ja niillä on omat tietosuojaselosteensa:\n• GitHub, josta tietokonesovellus hakee päivitykset, peliluettelonsa ja tarvitsemansa komponentit;\n• viesteissä linkitettyjen kuvien, GIF-kuvien, äänien ja videoiden sivustot sekä GIPHY, kun etsit sieltä GIF-kuvia;\n• YouTube, Vimeo ja Spotify, kun käynnistät jonkin niiden soittimista;\n• Androidissa ilmoitusten toimittamiseen valitsemasi sovellus. Se näkee vain salattua sisältöä.\nMyös palvelin voi ottaa yhteyttä muihin, esimerkiksi sivuihin, joihin viesteissä on linkkejä."
+    },
+    "device": {
+      "title": "6. Mitä laitteellesi jää",
+      "text": "Sovellus ja sivu säilyttävät istuntosi, asetuksesi ja luonnoksesi laitteellasi. Uloskirjautuminen päättää istunnon siinä. Sovelluksen poistaminen tai sivun tietojen tyhjentäminen poistaa loput."
+    },
+    "rights": {
+      "title": "7. Oikeutesi",
+      "text": "Asetuksissa voit muuttaa profiiliasi ja poistaa tilisi. Se poistaa viestisi, tiedostosi ja kaverisuhteesi. Joitakin jälkiä voi jäädä, esimerkiksi varmuuskopioihin, muiden tallentamiin tietoihin tai käytettyjen kutsujen luetteloon.\nJos haluat tietosuojalainsäädännön, kuten LGPD:n tai GDPR:n, nojalla tutustua tietoihisi, saada niistä jäljennöksen, oikaista tai poistaa ne, ota yhteyttä palvelimen operaattoriin, joka vastaa näistä tiedoista. Meillä ei ole sinusta mitään tietoja, joita voisimme luovuttaa tai poistaa."
+    },
+    "contact": {
+      "title": "8. Muutokset ja yhteydenotot",
+      "text": "Jos tässä selosteessa muuttuu jotain tärkeää, sovellus kysyy sinulta uudelleen. Jos sinulla on kysyttävää Veyvoxista, avaa issue osoitteessa github.com/bernardokcosta/veyvox äläkä kirjoita siihen henkilötietoja, koska se on julkinen. Palvelinta koskevissa kysymyksissä käänny sen operaattorin puoleen."
+    }
+  }
+}

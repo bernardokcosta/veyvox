@@ -1,0 +1,89 @@
+{
+  "title": "Termeni și confidențialitate",
+  "version": "Versiunea {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Termeni de utilizare",
+    "privacyPolicy": "Politica de confidențialitate"
+  },
+  "gate": {
+    "title": "Înainte de a continua",
+    "subtitle": "Citește și acceptă acești termeni pentru a folosi Veyvox pe {{server}}.",
+    "adult": "Am cel puțin 18 ani și sunt major conform legii din locul în care locuiesc.",
+    "acceptVeyvox": "Am citit și accept Termenii de utilizare și Politica de confidențialitate ale Veyvox.",
+    "acceptServer": "Am citit și accept termenii serverului {{server}}.",
+    "saving": "Se salvează…",
+    "loading": "Se încarcă termenii acestui server…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. La ce se referă acești termeni",
+      "text": "Veyvox este un software liber și cu sursă deschisă. Oricine îl poate rula pe un server propriu. Acești termeni reprezintă un acord între tine și cei care întrețin proiectul Veyvox (github.com/bernardokcosta/veyvox), numiți aici „noi”. Ei acoperă utilizarea aplicațiilor și a paginii Veyvox pe care le publicăm.\nServerul la care te conectezi este administrat de altcineva, operatorul lui. Operatorii pot avea termeni și o politică de confidențialitate proprii, care se aplică pe lângă acestea."
+    },
+    "adults": {
+      "title": "2. Doar pentru adulți",
+      "text": "Poți folosi Veyvox numai dacă ai cel puțin 18 ani și ești major conform legii din locul în care locuiești. Prin acceptare, declari că este așa. Nu lăsa minorii să îți folosească contul. Operatorii trebuie să închidă conturile minorilor atunci când află de ele."
+    },
+    "rules": {
+      "title": "3. Pentru ce nu trebuie folosit Veyvox",
+      "text": "Veyvox este făcut pentru a vorbi, a te juca și a te distra cu alții. Ești de acord să nu îl folosești pentru nimic care încalcă legea sau face rău altora. În special, nu trebuie să îl folosești pentru:\n• a exploata sau abuza sexual copii ori a distribui, a cere sau a păstra materiale care arată acest lucru;\n• a amenința, a hărțui, a șantaja sau a urmări pe cineva;\n• a promova sau a organiza violența, terorismul, autovătămarea ori ura împotriva unor persoane sau grupuri;\n• a comite fraude, a fura identități sau a face comerț cu droguri ilegale, arme, persoane ori orice altceva interzis;\n• a distribui imagini intime sau date private ale altora fără consimțământul lor;\n• a răspândi programe malware, a ataca sisteme sau a pătrunde în ele fără permisiune;\n• a încălca drepturile de autor sau alte drepturi ale altora."
+    },
+    "stance": {
+      "title": "4. Nu susținem nimic din toate acestea",
+      "text": "Nu susținem, nu aprobăm și nu încurajăm utilizarea ilegală sau dăunătoare. Ea contravine scopului pentru care a fost creat Veyvox, iar cine o face răspunde singur pentru aceasta.\nVeyvox nu are un serviciu central. Nu administrăm serverele altora, nu putem vedea ce se spune sau se distribuie acolo și nu putem șterge mesaje ori închide conturi acolo. Raportează conținutul ilegal operatorului serverului și autorităților. Cooperăm cu autoritățile în măsura în care o cere legea."
+    },
+    "responsibility": {
+      "title": "5. Cine răspunde pentru ce",
+      "text": "Ești responsabil pentru contul tău și pentru tot ce scrii, trimiți, transmiți sau faci cu el.\nOperatorul este responsabil pentru serverul său: cine se poate alătura, ce se păstrează acolo, moderarea, securitatea, copiile de rezervă, datele personale ale utilizatorilor săi și respectarea legilor aplicabile. Operatorul poate elimina conținut, te poate bloca sau îți poate închide contul.\nNoi nu suntem operatorul acelui server și nu suntem parte la ceea ce se întâmplă pe el."
+    },
+    "warranty": {
+      "title": "6. Fără garanție",
+      "text": "Veyvox este gratuit și este oferit „ca atare”, fără garanție de niciun fel, așa cum prevede licența sa. Nu promitem că funcționează fără erori sau întreruperi, că datele nu se pierd niciodată sau că este potrivit pentru un anumit scop. Nu te baza pe el pentru apeluri de urgență."
+    },
+    "liability": {
+      "title": "7. Limitarea răspunderii",
+      "text": "În măsura permisă de lege, nu răspundem pentru daunele care rezultă din utilizarea Veyvox sau din imposibilitatea de a-l utiliza, din ceea ce fac utilizatorii sau operatorii, din conținut, din pierderea de date sau din serviciile altora.\nDacă se formulează o pretenție împotriva noastră pentru că ai încălcat acești termeni sau legea, suporți costurile care rezultă din aceasta, în măsura permisă de lege.\nNimic din cele de aici nu limitează ceea ce legea nu permite să fie limitat, cum ar fi răspunderea pentru intenție, și nici drepturile pe care le ai în calitate de consumator."
+    },
+    "licence": {
+      "title": "8. Licența are prioritate",
+      "text": "Software-ul Veyvox este licențiat sub GNU Affero General Public License, versiunea 3. Acești termeni nu elimină și nu restrâng niciun drept pe care această licență ți-l acordă de a rula, a studia, a modifica și a distribui software-ul. Dacă se contrazic, se aplică licența."
+    },
+    "changes": {
+      "title": "9. Modificări, lege aplicabilă și limbă",
+      "text": "Dacă schimbăm ceva important în acești termeni, aplicația îți cere din nou să îi accepți. Se aplică legea Braziliei, dar îți păstrezi protecția pe care ți-o oferă legea țării în care locuiești și pe care niciun acord nu o poate înlătura. Dacă o parte a acestor termeni nu este valabilă, restul se aplică în continuare.\nAcești termeni sunt traduși ca să îi poți citi. Dacă versiunile diferă, se aplică cea în portugheză, în măsura permisă de lege.\nDacă ai întrebări, deschide o sesizare (issue) la github.com/bernardokcosta/veyvox."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. Pe scurt",
+      "text": "Noi, cei care întrețin proiectul Veyvox, nu îți colectăm datele. Nu există niciun cont la noi, nicio publicitate, nicio urmărire și nicio statistică de utilizare. Ce scrii și trimiți ajunge la serverul pe care l-ai ales, iar operatorul lui decide ce se întâmplă cu acestea."
+    },
+    "server": {
+      "title": "2. Ce păstrează serverul",
+      "text": "Serverul stochează contul tău (nume de utilizator, profil și un hash al parolei, din care parola nu poate fi citită), prietenii, mesajele, fișierele, reacțiile, setările și rezultatele la jocuri, precum și ce termeni ai acceptat și când. Mesajele și fișierele rămân până când sunt șterse.\nFolosește în memorie adresa ta IP pentru a frâna abuzurile. Vocea și video trec prin server, iar Veyvox nu le înregistrează.\nAșa funcționează Veyvox în forma în care îl publicăm. Un operator poate modifica software-ul sau poate păstra mai multe. Întreabă-l."
+    },
+    "access": {
+      "title": "3. Operatorul poate citi ce scrii",
+      "text": "Conexiunea este criptată dacă adresa serverului începe cu https, dar mesajele nu sunt criptate de la un capăt la altul. Cine administrează serverul poate tehnic să citească mesaje și fișiere și ar putea obține acces la apeluri. Oricine are adresa unui fișier îl poate deschide. Folosește numai serverele unor persoane în care ai încredere."
+    },
+    "activity": {
+      "title": "4. Ce joci și ce asculți",
+      "text": "Aplicația pentru calculator recunoaște jocurile și muzica și le arată prietenilor tăi și persoanelor cu care ai în comun un spațiu sau o conversație. Aceasta poate include titlul a ceea ce se redă în browserul tău. Poți dezactiva funcția în setări, la confidențialitate. Atunci nu se trimite nimic din toate acestea."
+    },
+    "others": {
+      "title": "5. Alții pe care îi contactează dispozitivul tău",
+      "text": "Unele funcții contactează alte servicii decât serverul tău. Acestea află cel puțin adresa ta IP și au politici de confidențialitate proprii:\n• GitHub, de unde aplicația pentru calculator primește actualizările, lista de jocuri și componentele de care are nevoie;\n• site-urile imaginilor, GIF-urilor, sunetelor și videoclipurilor la care există linkuri în mesaje, și GIPHY când cauți GIF-uri acolo;\n• YouTube, Vimeo și Spotify, după ce pornești unul dintre playerele lor;\n• pe Android, aplicația pe care ai ales-o pentru a livra notificările. Ea vede doar conținut criptat.\nȘi serverul îi poate contacta pe alții, de exemplu paginile la care trimit mesajele."
+    },
+    "device": {
+      "title": "6. Ce rămâne pe dispozitivul tău",
+      "text": "Aplicația și pagina păstrează sesiunea, setările și ciornele tale pe dispozitivul tău. Deconectarea încheie sesiunea de pe el. Dezinstalarea aplicației sau ștergerea datelor paginii elimină restul."
+    },
+    "rights": {
+      "title": "7. Drepturile tale",
+      "text": "În setări îți poți modifica profilul și îți poți șterge contul. Astfel se șterg mesajele, fișierele și prieteniile tale. Pot rămâne unele urme, de exemplu în copiile de rezervă, în ce au salvat alții sau în lista invitațiilor folosite.\nPentru acces, o copie, o rectificare sau ștergere în temeiul legislației privind protecția datelor, cum ar fi LGPD sau GDPR, contactează operatorul serverului, care este responsabil pentru aceste date. Noi nu avem despre tine nicio dată pe care să ți-o putem da sau șterge."
+    },
+    "contact": {
+      "title": "8. Modificări și contact",
+      "text": "Dacă se schimbă ceva important în această politică, aplicația te întreabă din nou. Dacă ai întrebări despre Veyvox, deschide o sesizare (issue) la github.com/bernardokcosta/veyvox și nu scrie acolo date personale, pentru că este publică. Pentru întrebări despre un server, întreabă-l pe operatorul lui."
+    }
+  }
+}

@@ -10,12 +10,13 @@ use crate::{
 };
 
 /// The parts, in their order on a phone.
-const ORDER: [InstanceSection; 7] = [
+const ORDER: [InstanceSection; 8] = [
     InstanceSection::General,
     InstanceSection::Registration,
     InstanceSection::Streaming,
     InstanceSection::Storage,
     InstanceSection::Games,
+    InstanceSection::Terms,
     InstanceSection::Updates,
     InstanceSection::Users,
 ];
@@ -29,6 +30,7 @@ const fn look(section: InstanceSection) -> (&'static str, &'static str) {
         InstanceSection::Streaming => ("admin:mobile.sections.streaming", shapes::STREAMING),
         InstanceSection::Storage => ("admin:mobile.sections.storage", shapes::STORAGE),
         InstanceSection::Games => ("admin:mobile.sections.games", shapes::GAMES),
+        InstanceSection::Terms => ("settings:instance.tabs.terms", shapes::TERMS),
         InstanceSection::Updates => ("admin:mobile.sections.updates", shapes::UPDATES),
         InstanceSection::Users => ("admin:mobile.sections.users", shapes::USERS),
     }

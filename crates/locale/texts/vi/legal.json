@@ -1,0 +1,89 @@
+{
+  "title": "Điều khoản và quyền riêng tư",
+  "version": "Phiên bản {{version}}, {{date}}",
+  "documents": {
+    "termsOfUse": "Điều khoản sử dụng",
+    "privacyPolicy": "Chính sách quyền riêng tư"
+  },
+  "gate": {
+    "title": "Trước khi tiếp tục",
+    "subtitle": "Hãy đọc và chấp nhận các điều khoản này để dùng Veyvox trên {{server}}.",
+    "adult": "Tôi đã đủ ít nhất 18 tuổi và đã thành niên theo pháp luật nơi tôi sống.",
+    "acceptVeyvox": "Tôi đã đọc và chấp nhận Điều khoản sử dụng và Chính sách quyền riêng tư của Veyvox.",
+    "acceptServer": "Tôi đã đọc và chấp nhận điều khoản của máy chủ {{server}}.",
+    "saving": "Đang lưu…",
+    "loading": "Đang tải điều khoản của máy chủ này…"
+  },
+  "terms": {
+    "about": {
+      "title": "1. Các điều khoản này nói về điều gì",
+      "text": "Veyvox là phần mềm tự do và mã nguồn mở. Bất kỳ ai cũng có thể chạy nó trên máy chủ của riêng mình. Các điều khoản này là thỏa thuận giữa bạn và những người duy trì dự án Veyvox (github.com/bernardokcosta/veyvox), ở đây gọi là “chúng tôi”. Chúng áp dụng cho việc sử dụng các app và trang Veyvox do chúng tôi phát hành.\nMáy chủ bạn kết nối tới do người khác vận hành, tức người vận hành máy chủ đó. Người vận hành có thể có điều khoản và chính sách quyền riêng tư riêng, được áp dụng cùng với các điều khoản này."
+    },
+    "adults": {
+      "title": "2. Chỉ dành cho người trưởng thành",
+      "text": "Bạn chỉ được dùng Veyvox nếu đã đủ ít nhất 18 tuổi và đã thành niên theo pháp luật nơi bạn sống. Khi chấp nhận, bạn tuyên bố rằng mình đáp ứng điều đó. Không để người chưa thành niên dùng tài khoản của bạn. Người vận hành phải đóng tài khoản của người chưa thành niên khi biết về các tài khoản đó."
+    },
+    "rules": {
+      "title": "3. Không được dùng Veyvox vào việc gì",
+      "text": "Veyvox được làm ra để trò chuyện, chơi và vui vẻ cùng người khác. Bạn đồng ý không dùng nó cho bất cứ việc gì trái pháp luật hoặc gây hại cho người khác. Cụ thể, bạn không được dùng nó để:\n• bóc lột hoặc xâm hại tình dục trẻ em, hoặc chia sẻ, yêu cầu hay lưu trữ tài liệu thể hiện hành vi đó;\n• đe dọa, quấy rối, tống tiền hoặc đeo bám bất kỳ ai;\n• cổ xúy hoặc tổ chức bạo lực, khủng bố, tự gây thương tích, hoặc thù ghét đối với cá nhân hay nhóm người;\n• lừa đảo, đánh cắp danh tính, hoặc buôn bán ma túy, vũ khí, con người hay bất cứ thứ gì khác bị cấm;\n• chia sẻ hình ảnh riêng tư nhạy cảm hoặc dữ liệu cá nhân của người khác khi chưa được họ đồng ý;\n• phát tán phần mềm độc hại, tấn công hệ thống, hoặc xâm nhập hệ thống khi không được phép;\n• vi phạm bản quyền hoặc các quyền khác của người khác."
+    },
+    "stance": {
+      "title": "4. Chúng tôi không ủng hộ bất kỳ việc nào trong số này",
+      "text": "Chúng tôi không ủng hộ, không chấp thuận và không khuyến khích việc sử dụng bất hợp pháp hoặc gây hại. Điều đó đi ngược lại mục đích Veyvox được làm ra, và người thực hiện phải một mình chịu trách nhiệm.\nVeyvox không có dịch vụ trung tâm. Chúng tôi không vận hành máy chủ của người khác, không thể thấy những gì được nói hay chia sẻ trên đó, và không thể xóa tin nhắn hay đóng tài khoản trên đó. Hãy báo cáo nội dung bất hợp pháp cho người vận hành máy chủ và cơ quan chức năng. Chúng tôi hợp tác với cơ quan chức năng trong phạm vi pháp luật yêu cầu."
+    },
+    "responsibility": {
+      "title": "5. Ai chịu trách nhiệm về việc gì",
+      "text": "Bạn chịu trách nhiệm về tài khoản của mình và về mọi thứ bạn viết, gửi, phát trực tiếp hoặc làm bằng tài khoản đó.\nNgười vận hành chịu trách nhiệm về máy chủ của họ: ai được tham gia, những gì được lưu trên đó, việc kiểm duyệt, bảo mật, sao lưu, dữ liệu cá nhân của người dùng và việc tuân thủ pháp luật áp dụng. Người vận hành có thể gỡ nội dung, chặn bạn hoặc đóng tài khoản của bạn.\nChúng tôi không phải là người vận hành máy chủ đó, cũng không phải là một bên trong những gì diễn ra trên đó."
+    },
+    "warranty": {
+      "title": "6. Không bảo hành",
+      "text": "Veyvox miễn phí và được cung cấp “nguyên trạng”, không kèm bất kỳ bảo hành nào, đúng như giấy phép của nó quy định. Chúng tôi không hứa rằng nó hoạt động không lỗi hay không gián đoạn, rằng dữ liệu không bao giờ bị mất, hoặc rằng nó phù hợp với một mục đích cụ thể. Đừng dựa vào nó cho các cuộc gọi khẩn cấp."
+    },
+    "liability": {
+      "title": "7. Giới hạn trách nhiệm",
+      "text": "Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm về thiệt hại phát sinh từ việc sử dụng hoặc không thể sử dụng Veyvox, từ hành vi của người dùng hay người vận hành, từ nội dung, từ việc mất dữ liệu, hoặc từ dịch vụ của bên khác.\nNếu có khiếu kiện hoặc yêu cầu bồi thường đối với chúng tôi vì bạn vi phạm các điều khoản này hoặc pháp luật, bạn chịu các chi phí phát sinh từ đó, trong phạm vi pháp luật cho phép.\nKhông nội dung nào ở đây giới hạn những gì pháp luật không cho phép giới hạn, chẳng hạn trách nhiệm do lỗi cố ý, hay các quyền của bạn với tư cách người tiêu dùng."
+    },
+    "licence": {
+      "title": "8. Giấy phép được ưu tiên",
+      "text": "Phần mềm Veyvox được cấp phép theo GNU Affero General Public License, phiên bản 3. Các điều khoản này không tước bỏ hay hạn chế bất kỳ quyền nào mà giấy phép đó trao cho bạn để chạy, nghiên cứu, sửa đổi và chia sẻ phần mềm. Nếu hai bên mâu thuẫn, giấy phép được áp dụng."
+    },
+    "changes": {
+      "title": "9. Thay đổi, pháp luật và ngôn ngữ",
+      "text": "Nếu chúng tôi thay đổi điều gì quan trọng trong các điều khoản này, app sẽ yêu cầu bạn chấp nhận lại. Pháp luật Brazil được áp dụng, nhưng bạn vẫn giữ sự bảo vệ mà pháp luật của quốc gia bạn sinh sống dành cho bạn và không thỏa thuận nào có thể tước bỏ. Nếu một phần của các điều khoản này không có hiệu lực, phần còn lại vẫn áp dụng.\nCác điều khoản này được dịch để bạn có thể đọc. Nếu các bản khác nhau, bản tiếng Bồ Đào Nha được áp dụng, trong phạm vi pháp luật cho phép.\nNếu bạn có thắc mắc, hãy mở một issue tại github.com/bernardokcosta/veyvox."
+    }
+  },
+  "privacy": {
+    "summary": {
+      "title": "1. Tóm tắt",
+      "text": "Chúng tôi, những người duy trì dự án Veyvox, không thu thập dữ liệu của bạn. Không có tài khoản nào với chúng tôi, không quảng cáo, không theo dõi và không thống kê sử dụng. Những gì bạn viết và gửi đi đến máy chủ bạn đã chọn, và người vận hành máy chủ đó quyết định xử lý chúng ra sao."
+    },
+    "server": {
+      "title": "2. Máy chủ lưu giữ những gì",
+      "text": "Máy chủ lưu tài khoản của bạn (tên người dùng, hồ sơ và một mã băm của mật khẩu, từ đó không thể đọc ra mật khẩu), bạn bè, tin nhắn, tệp, cảm xúc bày tỏ, cài đặt và kết quả trò chơi, cùng với việc bạn đã chấp nhận điều khoản nào và khi nào. Tin nhắn và tệp được giữ cho đến khi bị xóa.\nMáy chủ dùng địa chỉ IP của bạn trong bộ nhớ để ngăn chặn lạm dụng. Âm thanh và video đi qua máy chủ, và Veyvox không ghi lại chúng.\nĐây là cách Veyvox hoạt động theo bản chúng tôi phát hành. Người vận hành có thể sửa đổi phần mềm hoặc lưu giữ nhiều hơn. Hãy hỏi họ."
+    },
+    "access": {
+      "title": "3. Người vận hành có thể đọc những gì bạn viết",
+      "text": "Kết nối được mã hóa nếu địa chỉ máy chủ bắt đầu bằng https, nhưng tin nhắn không được mã hóa đầu cuối. Người vận hành máy chủ về mặt kỹ thuật có thể đọc tin nhắn và tệp, và có thể truy cập được vào các cuộc gọi. Ai có địa chỉ của một tệp đều mở được tệp đó. Chỉ dùng máy chủ của những người bạn tin tưởng."
+    },
+    "activity": {
+      "title": "4. Trò bạn chơi và nhạc bạn nghe",
+      "text": "App cho máy tính nhận diện trò chơi và âm nhạc, rồi hiển thị cho bạn bè của bạn và những người chung không gian hoặc cuộc trò chuyện với bạn. Thông tin này có thể gồm tiêu đề của nội dung đang phát trong trình duyệt. Bạn có thể tắt trong phần cài đặt, mục riêng tư. Khi đó, không thông tin nào trong số này được gửi đi."
+    },
+    "others": {
+      "title": "5. Những bên khác mà thiết bị của bạn liên hệ",
+      "text": "Một số chức năng liên hệ với các dịch vụ không phải máy chủ của bạn. Các dịch vụ đó biết ít nhất địa chỉ IP của bạn và có chính sách quyền riêng tư riêng:\n• GitHub, nơi app cho máy tính lấy bản cập nhật, danh sách trò chơi và các thành phần cần thiết;\n• trang web chứa hình ảnh, GIF, âm thanh và video được liên kết trong tin nhắn, và GIPHY khi bạn tìm GIF ở đó;\n• YouTube, Vimeo và Spotify, kể từ khi bạn khởi động một trình phát của họ;\n• trên Android, app bạn đã chọn để chuyển thông báo. App này chỉ thấy nội dung đã mã hóa.\nMáy chủ cũng có thể liên hệ với các bên khác, ví dụ các trang được liên kết trong tin nhắn."
+    },
+    "device": {
+      "title": "6. Những gì ở lại trên thiết bị của bạn",
+      "text": "App và trang web lưu phiên đăng nhập, cài đặt và bản nháp của bạn trên thiết bị. Đăng xuất sẽ kết thúc phiên trên thiết bị đó. Gỡ app hoặc xóa dữ liệu của trang web sẽ xóa phần còn lại."
+    },
+    "rights": {
+      "title": "7. Quyền của bạn",
+      "text": "Trong phần cài đặt, bạn có thể thay đổi hồ sơ và xóa tài khoản. Việc đó xóa tin nhắn, tệp và các mối quan hệ bạn bè của bạn. Một số dấu vết có thể còn lại, ví dụ trong bản sao lưu, trong những gì người khác đã lưu, hoặc trong danh sách thư mời đã dùng.\nĐể truy cập, nhận bản sao, chỉnh sửa hoặc xóa dữ liệu theo pháp luật bảo vệ dữ liệu, chẳng hạn LGPD hoặc GDPR, hãy liên hệ người vận hành máy chủ, là người chịu trách nhiệm về dữ liệu này. Chúng tôi không có dữ liệu nào về bạn để cung cấp hay xóa."
+    },
+    "contact": {
+      "title": "8. Thay đổi và liên hệ",
+      "text": "Nếu có thay đổi quan trọng trong chính sách này, app sẽ hỏi bạn lại. Nếu bạn có thắc mắc về Veyvox, hãy mở một issue tại github.com/bernardokcosta/veyvox và đừng ghi dữ liệu cá nhân ở đó, vì nơi đó công khai. Với thắc mắc về một máy chủ, hãy hỏi người vận hành máy chủ đó."
+    }
+  }
+}

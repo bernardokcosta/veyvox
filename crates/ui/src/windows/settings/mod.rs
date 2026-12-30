@@ -14,6 +14,7 @@ mod notifications;
 mod page;
 mod privacy;
 mod stickers;
+mod terms;
 mod voice;
 
 use dioxus::prelude::*;
@@ -45,6 +46,7 @@ pub(crate) enum SettingsTab {
     /// Only on such a phone, instead of the one before.
     Android,
     Developer,
+    Terms,
     /// Only for who writes programs.
     Bots,
     /// Only for admins.
@@ -60,12 +62,13 @@ impl SettingsTab {
         Self::Privacy,
         Self::Stickers,
     ];
-    pub(crate) const OF_APP: [Self; 5] = [
+    pub(crate) const OF_APP: [Self; 6] = [
         Self::Keybinds,
         Self::Desktop,
         Self::Android,
         Self::Developer,
         Self::Bots,
+        Self::Terms,
     ];
 
     pub(crate) const fn name(self) -> &'static str {
@@ -81,6 +84,7 @@ impl SettingsTab {
             Self::Android => "settings:nav.tabs.android",
             Self::Developer => "settings:nav.tabs.developer",
             Self::Bots => "settings:nav.tabs.bots",
+            Self::Terms => "settings:nav.tabs.terms",
             Self::Instance => "settings:nav.tabs.instance",
         }
     }
@@ -293,6 +297,9 @@ pub(crate) fn SettingsPage(tab: SettingsTab) -> Element {
         },
         SettingsTab::Bots => rsx! {
             bots::Bots {}
+        },
+        SettingsTab::Terms => rsx! {
+            terms::TermsPage {}
         },
         SettingsTab::Instance => rsx! {},
     }

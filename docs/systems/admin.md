@@ -20,7 +20,7 @@ containers, restore) is in [deployment.md](deployment.md). All routes are listed
 
 | Route | Who |
 |---|---|
-| `GET /api/instance/info` | anybody |
+| `GET /api/instance/info`, `GET /api/instance/terms` | anybody |
 | `GET`, `PATCH /api/settings/instance` | admins |
 | `GET /api/settings/streaming` | anybody signed in |
 | `PATCH /api/settings/streaming` | admins |
@@ -30,7 +30,7 @@ write, so two admins do not undo each other's fields. `null` for a number or swi
 A value of the wrong type is `validation_failed`.
 
 `GET /api/instance/info` answers `name`, `version`, `protocol`, `commit` (or `null`),
-`sourceCodeUrl`, `registrationOpen`, `spaceCreationOpen` and `maxStickerSizeMb`. `sourceCodeUrl` and `commit` are the
+`sourceCodeUrl`, `registrationOpen`, `spaceCreationOpen`, `maxStickerSizeMb` and `termsRevision`. `sourceCodeUrl` and `commit` are the
 source offer that AGPL-3.0 section 13 asks for: whoever runs changed code has to point
 `VEYVOX_SOURCE_URL` at it.
 
@@ -47,6 +47,7 @@ field or event does not change it, because whoever does not know them ignores th
 | `registrationOpen` | switch | `REGISTRATION_OPEN`, else on | |
 | `spaceCreationOpen` | switch | on | |
 | `gifApiKey`, `giphyApiKey` | text; empty or `null` removes it | none | |
+| `termsOfUse`, `privacyPolicy` | up to 100000 characters, trimmed; empty or `null` removes it | none | `terms_too_long` |
 | `maxUploadSizeMb` | whole, 1-8589934591 | `MAX_UPLOAD_SIZE` (100 MiB) | `upload_limit_out_of_range` |
 | `maxStickerSizeMb` | whole, 1-8589934591 | `MAX_STICKER_SIZE` (5 MiB) | `sticker_limit_out_of_range` |
 | `diskCleanupEnabled` | switch | off | |
@@ -61,6 +62,10 @@ field or event does not change it, because whoever does not know them ignores th
   allows calls from clients, so every signed-in member receives it (`GET /api/gif/enabled`).
 - Threshold and target are checked together. Lowering only the threshold below target plus 5 is
   refused.
+- `termsOfUse` and `privacyPolicy` are what the server asks of people besides the terms of Veyvox. Every
+  change of a text raises the revision by one, also when it returns to an older text, and everybody is
+  asked again the next time they come in ([auth.md](auth.md#terms)). `termsRevision` is 0 while both are
+  empty.
 - A change of `spaceCreationOpen` sends `instance_settings_updated` to everybody.
 
 ### Streaming and camera limits

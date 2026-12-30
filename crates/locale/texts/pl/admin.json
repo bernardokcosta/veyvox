@@ -528,5 +528,13 @@
       "undecided": "Gra o to prosi. Pozostaje wyłączone, dopóki tego nie włączysz.",
       "aria": "Łącz bezpośrednio graczy {{name}}"
     }
+  },
+  "terms": {
+    "title": "Warunki tego serwera",
+    "description": "Twoje własne warunki korzystania i polityka prywatności, oprócz tych od Veyvox. Każdy musi je zaakceptować, aby korzystać z tego serwera. Zostaw pole puste, jeśli ich nie masz.",
+    "termsOfUse": "Warunki korzystania",
+    "privacyPolicy": "Polityka prywatności",
+    "placeholder": "Wpisz lub wklej tekst tutaj",
+    "askedAgain": "Po zmianie każdy zostanie poproszony o ich ponowną akceptację przy następnym otwarciu aplikacji."
   }
 }

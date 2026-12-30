@@ -284,5 +284,8 @@
   "juno_invalid_move": "Questa mossa non è consentita.",
   "juno_not_your_turn": "Aspetta il tuo turno.",
   "juno_update_required": "Ricarica o aggiorna il client per giocare questa manche Juno avanzata.",
-  "game_channel_unavailable": "La connessione per i giochi non è disponibile al momento. Riprova tra poco."
+  "game_channel_unavailable": "La connessione per i giochi non è disponibile al momento. Riprova tra poco.",
+  "terms_not_accepted": "Devi prima accettare i termini. Se non li vedi, aggiorna l’app.",
+  "terms_changed": "I termini di questo server sono appena cambiati. Leggili e accettali di nuovo.",
+  "terms_too_long": "I termini possono contenere al massimo {{max}} caratteri."
 }

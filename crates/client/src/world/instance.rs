@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use veyvox_domain::ids::{ConversationId, SpaceId};
-use veyvox_protocol::ServerEvent;
+use veyvox_protocol::{ServerEvent, TermsState};
 
 use super::{Need, World};
 
@@ -13,6 +13,7 @@ use super::{Need, World};
 #[derive(Debug, Clone, Default)]
 pub(super) struct Instance {
     supports_games: bool,
+    terms: Option<TermsState>,
     space_creation_open: Option<bool>,
     games: HashMap<SpaceId, u32>,
     rooms: HashMap<ConversationId, u32>,
@@ -21,9 +22,10 @@ pub(super) struct Instance {
 }
 
 impl Instance {
-    pub(super) fn new(supports_games: bool) -> Self {
+    pub(super) fn new(supports_games: bool, terms: Option<TermsState>) -> Self {
         Self {
             supports_games,
+            terms,
             ..Self::default()
         }
     }
@@ -41,6 +43,13 @@ impl World {
     #[must_use]
     pub const fn supports_games(&self) -> bool {
         self.instance.supports_games
+    }
+
+    /// How far the account was with the terms when this session began, or `None` where the
+    /// server is from before there were any.
+    #[must_use]
+    pub const fn terms(&self) -> Option<TermsState> {
+        self.instance.terms
     }
 
     /// Whether everybody can make spaces, not only admins, or `None` as long as nobody said

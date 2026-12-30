@@ -284,5 +284,8 @@
   "juno_invalid_move": "その手は許可されていません。",
   "juno_not_your_turn": "手番をお待ちください。",
   "juno_update_required": "この拡張Junoラウンド遊戯にはクライアント再読込・更新が必要。",
-  "game_channel_unavailable": "現在、ゲーム用の接続を利用できません。しばらくしてからもう一度お試しください。"
+  "game_channel_unavailable": "現在、ゲーム用の接続を利用できません。しばらくしてからもう一度お試しください。",
+  "terms_not_accepted": "まず規約に同意する必要があります。規約が表示されない場合は、アプリを更新してください。",
+  "terms_changed": "このサーバーの規約が変更されました。もう一度読んで同意してください。",
+  "terms_too_long": "規約は最大 {{max}} 文字までです。"
 }

@@ -287,8 +287,10 @@ async fn invite(admin: &Person, body: Value) -> Value {
 }
 
 async fn sign_up_with(server: &TestServer, name: &str, invite: &Value) -> Answer {
-    let body =
-        json!({ "username": name, "password": "password123", "inviteToken": invite["token"] });
+    let body = json!({
+        "username": name, "password": "password123", "inviteToken": invite["token"],
+        "acceptedTerms": { "veyvox": 1 },
+    });
     request(
         server.address,
         "POST",

@@ -20,13 +20,14 @@ account. Registration invites and what admins do to accounts are in [admin.md](a
 
 | Route | Body | Answer |
 |---|---|---|
-| `POST /auth/register` | `{username, password, displayName?, avatarColor?, inviteToken?}` | 201 `{token, user}` |
+| `POST /auth/register` | `{username, password, acceptedTerms, displayName?, avatarColor?, inviteToken?}` | 201 `{token, user}` |
 | `POST /auth/login` | `{username, password}` | `{token, user}` |
 | `GET /auth/check-username?username=` | | `{available, reason?, code?, details?}` |
 | `GET /auth/check-invite?token=` | | `{valid: true, name}` or `{valid: false, reason}` |
 | `GET /users/@me` | | own account |
 | `PATCH /users/@me` | see [Profile](#profile) | own account |
 | `POST /users/@me/verify-password` | `{password}` | `{valid}` |
+| `PUT /users/@me/terms` | `{veyvox, server}` | `{success}` |
 | `POST /users/@me/change-password` | `{currentPassword, newPassword}` | `{token}`, the new session |
 | `DELETE /users/@me` | `{username, password}` | `{success}` |
 | `GET /users/:id` | | an account as others see it |
@@ -46,6 +47,22 @@ account. Registration invites and what admins do to accounts are in [admin.md](a
   token `invalid`, so nobody can find out which tokens existed. `check-username` answers
   `registration_closed` while registration is closed.
 - Signing up or in does not make anybody appear online. Only a connection does.
+
+## Terms
+
+Everybody accepts the terms of Veyvox and those of the server, if it has any, before they use it. Why it is
+done this way is in [0007](../decisions/0007-terms.md).
+
+- `{veyvox, server}` names what somebody accepted: the version of the terms of Veyvox (`VEYVOX_TERMS` in
+  `crates/protocol/src/terms.rs`) and the revision of those of the server, 0 if it has none.
+- `acceptedTerms` is needed to sign up. Without the terms of Veyvox it is `terms_not_accepted` (403), and
+  with another revision than the server has now `terms_changed` (409). An invite is checked first.
+- Signing in works without, for bots, scripts and older clients. `ready.terms` says what the account
+  accepted and what there is, and the client asks before it shows anything else.
+- Only the last acceptance is kept, with its time, in `accepted_terms`.
+- The box about the age is a statement. Nothing else checks it.
+- After an important change of the texts in `crates/locale/texts/*/legal.json`, raise `VEYVOX_TERMS`, set
+  `CHANGED_MS` in `crates/ui/src/terms/documents.rs`, and run `pnpm terms`.
 
 ## Signing in
 
@@ -134,6 +151,7 @@ a session token can go on until its first bot token is made ([bots.md](bots.md))
 
 | Path | What |
 |---|---|
+| `crates/services/src/accounts/terms.rs`, `crates/ui/src/terms/` | the terms, and where people accept them |
 | `crates/services/src/accounts/tokens.rs` | sessions, bot tokens, `authenticate` |
 | `crates/services/src/accounts/` | signing up and in, invites, passwords, profile, deletion |
 | `crates/server/src/http/{auth,users}.rs` | routes |

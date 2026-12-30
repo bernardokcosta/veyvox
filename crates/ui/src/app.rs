@@ -44,11 +44,12 @@ use crate::{
     pocket::{Pocket, Shell, use_depth, use_pocket_provider},
     push::{self, use_notifying_provider},
     recovery::{Facts, RecoveryCard, Remedy, Trouble},
-    screens::{ChooseServer, Entrance, TooDifferent},
+    screens::{Admittance, ChooseServer, Entrance, TooDifferent},
     settings::{self, Scale, Settings, use_settings},
     soundboard::{is_about_sounds, use_board, use_board_provider},
     system::{Call, Goal, RELEASES, Tastes},
     talk::{InHand, Poke, Pokes, use_handed, use_kept_drafts, use_positions_provider},
+    terms::Agreement,
     texts::{Texts, use_texts},
     transfers::use_kept_transfers,
     troubles::use_troubles,
@@ -116,6 +117,7 @@ pub fn App() -> Element {
     let texts = use_context_provider(|| Texts(catalog));
     use_context_provider(|| Signal::new(None::<Tip>));
     use_context_provider(Toasts::new);
+    use_context_provider(Agreement::new);
     use_context_provider(BubbleLayer::new);
     let layers = use_context_provider(Layers::new);
     use_context_provider(Menus::new);
@@ -543,7 +545,9 @@ fn Inside(api: ReadSignal<Api>, token: ReadSignal<Token>) -> Element {
         };
     };
     rsx! {
-        SignedIn { api, me }
+        Admittance { api,
+            SignedIn { api, me }
+        }
     }
 }
 

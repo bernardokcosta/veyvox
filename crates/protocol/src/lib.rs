@@ -33,6 +33,7 @@ mod space;
 pub mod spaces;
 pub mod stickers;
 mod system;
+mod terms;
 mod user;
 mod voice;
 pub mod webhooks;
@@ -52,6 +53,7 @@ pub use people::*;
 pub use space::*;
 pub use stickers::{is_sticker, sticker_address};
 pub use system::{CallStatus, Removal, SpaceSnapshot, SystemEvent};
+pub use terms::*;
 pub use user::*;
 pub use voice::*;
 

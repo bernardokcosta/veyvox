@@ -284,5 +284,8 @@
   "juno_invalid_move": "此操作不符合规则。",
   "juno_not_your_turn": "请等待你的回合。",
   "juno_update_required": "请重新加载或更新客户端，以游玩这场特殊的 Juno 对局。",
-  "game_channel_unavailable": "游戏连接目前不可用。请稍后再试。"
+  "game_channel_unavailable": "游戏连接目前不可用。请稍后再试。",
+  "terms_not_accepted": "您必须先接受条款。如果看不到条款，请更新应用。",
+  "terms_changed": "此服务器的条款刚刚发生了变更。请重新阅读并接受。",
+  "terms_too_long": "条款最多可包含 {{max}} 个字符。"
 }

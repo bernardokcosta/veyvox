@@ -23,6 +23,7 @@ const fn shape(tab: SettingsTab) -> &'static str {
         SettingsTab::Android => shapes::ANDROID,
         SettingsTab::Developer => shapes::DEVELOPER,
         SettingsTab::Bots => shapes::BOTS,
+        SettingsTab::Terms => shapes::TERMS,
         SettingsTab::Instance => shapes::INSTANCE,
     }
 }

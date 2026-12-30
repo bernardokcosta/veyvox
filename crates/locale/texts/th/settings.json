@@ -181,7 +181,8 @@
       "developer": "นักพัฒนา",
       "stickers": "สติกเกอร์",
       "android": "Android",
-      "notifications": "การแจ้งเตือน"
+      "notifications": "การแจ้งเตือน",
+      "terms": "ข้อกำหนดและความเป็นส่วนตัว"
     },
     "logOut": "ออกจากระบบ",
     "backToMenu": "กลับเมนูตั้งค่า"
@@ -350,7 +351,8 @@
       "streaming": "สตรีม",
       "storage": "ที่เก็บ",
       "users": "ผู้ใช้",
-      "updates": "อัปเดต"
+      "updates": "อัปเดต",
+      "terms": "ข้อกำหนด"
     }
   },
   "keybinds": {

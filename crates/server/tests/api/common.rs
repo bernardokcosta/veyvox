@@ -113,7 +113,9 @@ impl TestServer {
             "POST",
             "/api/auth/register",
             None,
-            Some(&json!({ "username": name, "password": "password123" })),
+            Some(&json!({
+                "username": name, "password": "password123", "acceptedTerms": { "veyvox": 1 },
+            })),
         )
         .await
         .ok();

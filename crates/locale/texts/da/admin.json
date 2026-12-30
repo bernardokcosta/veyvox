@@ -498,5 +498,13 @@
       "undecided": "Spillet beder om det. Det forbliver slået fra, indtil du slår det til.",
       "aria": "Forbind spillerne i {{name}} direkte"
     }
+  },
+  "terms": {
+    "title": "Serverens vilkår",
+    "description": "Dine egne brugsvilkår og din egen privatlivspolitik, ud over Veyvox’. Alle skal acceptere dem for at bruge denne server. Lad et felt stå tomt, hvis du ikke har noget.",
+    "termsOfUse": "Brugsvilkår",
+    "privacyPolicy": "Privatlivspolitik",
+    "placeholder": "Skriv eller indsæt teksten her",
+    "askedAgain": "Efter en ændring bliver alle bedt om at acceptere dem igen, næste gang de åbner appen."
   }
 }

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use veyvox_domain::ids::{ItemId, MessageId, UserId};
 
-use crate::ErrorBody;
+use crate::{ErrorBody, Terms};
 
 /// How somebody appears to others.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
@@ -97,6 +97,9 @@ pub struct RegisterRequest {
     pub avatar_color: Option<String>,
     /// Needed while registration is closed.
     pub invite_token: Option<String>,
+    /// What its owner accepted. Nobody signs up without.
+    #[serde(default)]
+    pub accepted_terms: Terms,
 }
 
 /// `POST /auth/login`.

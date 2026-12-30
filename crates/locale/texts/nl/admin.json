@@ -498,5 +498,13 @@
       "undecided": "Dit spel vraagt erom. Het blijft uit totdat je het inschakelt.",
       "aria": "Spelers van {{name}} rechtstreeks verbinden"
     }
+  },
+  "terms": {
+    "title": "Voorwaarden van deze server",
+    "description": "Je eigen gebruiksvoorwaarden en privacybeleid, naast die van Veyvox. Iedereen moet ze accepteren om deze server te gebruiken. Laat een veld leeg als je die niet hebt.",
+    "termsOfUse": "Gebruiksvoorwaarden",
+    "privacyPolicy": "Privacybeleid",
+    "placeholder": "Schrijf of plak de tekst hier",
+    "askedAgain": "Na een wijziging wordt iedereen gevraagd ze opnieuw te accepteren wanneer ze de app de volgende keer openen."
   }
 }

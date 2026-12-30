@@ -181,7 +181,8 @@
       "developer": "Desarrollador",
       "stickers": "Pegatinas",
       "android": "Android",
-      "notifications": "Notificaciones"
+      "notifications": "Notificaciones",
+      "terms": "Términos y privacidad"
     },
     "logOut": "Cerrar sesión",
     "backToMenu": "Volver al menú de ajustes"
@@ -352,7 +353,8 @@
       "streaming": "Transmisión",
       "storage": "Almacenamiento",
       "users": "Usuarios",
-      "updates": "Actualizaciones"
+      "updates": "Actualizaciones",
+      "terms": "Términos"
     }
   },
   "keybinds": {

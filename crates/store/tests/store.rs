@@ -206,3 +206,34 @@ async fn what_the_database_did_is_counted() {
     assert_eq!((stats.changes, stats.transactions, stats.reads), (2, 2, 1));
     assert_eq!((stats.waiting_changes, stats.waiting_reads), (0, 0));
 }
+
+#[tokio::test]
+async fn a_file_from_before_the_terms_keeps_its_people_and_gets_a_place_for_them() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("veyvox.db");
+    let old = Connection::open(&path).unwrap();
+    old.execute_batch(include_str!("../src/schema/0001_initial.sql"))
+        .unwrap();
+    old.pragma_update(None, "user_version", 1).unwrap();
+    add_user(&old, 1).unwrap();
+    old.execute(
+        "INSERT INTO instance_settings (id, worker_id, updated_at) VALUES (1, 0, 0)",
+        [],
+    )
+    .unwrap();
+    drop(old);
+
+    let store = Store::open(&path, &Options::default()).unwrap();
+
+    let found = store
+        .read(|connection| {
+            let query = "SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM accepted_terms), \
+                 terms_revision FROM instance_settings";
+            Ok::<(i64, i64, i64), StoreError>(connection.query_row(query, [], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            })?)
+        })
+        .await
+        .unwrap();
+    assert_eq!(found, (1, 0, 0));
+}

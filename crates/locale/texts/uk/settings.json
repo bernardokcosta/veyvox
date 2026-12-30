@@ -181,7 +181,8 @@
       "developer": "Розробник",
       "stickers": "Стікери",
       "android": "Android",
-      "notifications": "Сповіщення"
+      "notifications": "Сповіщення",
+      "terms": "Умови та конфіденційність"
     },
     "logOut": "Вийти",
     "backToMenu": "Назад до меню налаштувань"
@@ -353,7 +354,8 @@
       "streaming": "Стримінг",
       "storage": "Сховище",
       "users": "Користувачі",
-      "updates": "Оновлення"
+      "updates": "Оновлення",
+      "terms": "Умови"
     }
   },
   "keybinds": {

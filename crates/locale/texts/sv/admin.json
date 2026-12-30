@@ -498,5 +498,13 @@
       "undecided": "Spelet ber om det. Det förblir av tills du slår på det.",
       "aria": "Anslut spelarna i {{name}} direkt"
     }
+  },
+  "terms": {
+    "title": "Serverns villkor",
+    "description": "Dina egna användarvillkor och din integritetspolicy, utöver Veyvox egna. Alla måste godkänna dem för att använda den här servern. Lämna ett fält tomt om du inte har något.",
+    "termsOfUse": "Användarvillkor",
+    "privacyPolicy": "Integritetspolicy",
+    "placeholder": "Skriv eller klistra in texten här",
+    "askedAgain": "Efter en ändring ombeds alla att godkänna dem igen nästa gång de öppnar appen."
   }
 }

@@ -40,6 +40,7 @@ async fn anybody_learns_what_the_instance_is() {
             "registrationOpen": false,
             "spaceCreationOpen": true,
             "maxStickerSizeMb": 5,
+            "termsRevision": 0,
         })
     );
 }

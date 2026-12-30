@@ -284,5 +284,8 @@
   "juno_invalid_move": "그 수는 허용되지 않습니다.",
   "juno_not_your_turn": "차례를 기다리세요.",
   "juno_update_required": "이 확장 Juno 라운드를 플레이하려면 클라이언트를 새로 고치거나 업데이트하세요.",
-  "game_channel_unavailable": "지금은 게임 연결을 사용할 수 없습니다. 잠시 후 다시 시도하세요."
+  "game_channel_unavailable": "지금은 게임 연결을 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+  "terms_not_accepted": "먼저 약관에 동의해야 합니다. 약관이 보이지 않으면 앱을 업데이트하세요.",
+  "terms_changed": "이 서버의 약관이 방금 변경되었습니다. 다시 읽고 동의하세요.",
+  "terms_too_long": "약관은 최대 {{max}}자까지 작성할 수 있습니다."
 }

@@ -15,6 +15,7 @@ use super::{
 use crate::{
     host::now_ms,
     parts::{Problem, Waiting, person_gradient},
+    terms::{has_other_terms, use_agreement},
     texts::{Texts, use_texts},
 };
 
@@ -28,6 +29,8 @@ pub(super) fn Register(
     /// Nobody can sign up here without one.
     needs_invite: bool,
     onenter: EventHandler<AuthResponse>,
+    /// The terms are others than those that were agreed to.
+    onoutdated: EventHandler<()>,
     /// Somebody has an account already.
     onleave: EventHandler<()>,
 ) -> Element {
@@ -48,7 +51,7 @@ pub(super) fn Register(
             }
         }
         if is_second() {
-            Look { api, onenter, onback: move |()| is_second.set(false) }
+            Look { api, onenter, onoutdated, onback: move |()| is_second.set(false) }
         } else {
             Heading { title: texts.get("auth:register.title"), subtitle: "" }
             Credentials { api, needs_invite, onnext: move |()| is_second.set(true) }
@@ -342,8 +345,14 @@ fn InviteEntry(state: InviteState) -> Element {
 
 /// The name to show, a colour and maybe a picture. Then the account is made.
 #[component]
-fn Look(api: Api, onenter: EventHandler<AuthResponse>, onback: EventHandler<()>) -> Element {
+fn Look(
+    api: Api,
+    onenter: EventHandler<AuthResponse>,
+    onoutdated: EventHandler<()>,
+    onback: EventHandler<()>,
+) -> Element {
     let texts = use_texts();
+    let agreement = use_agreement();
     let draft: Draft = use_context();
     let mut problem = use_signal(|| None::<String>);
     let mut is_busy = use_signal(|| false);
@@ -363,6 +372,7 @@ fn Look(api: Api, onenter: EventHandler<AuthResponse>, onback: EventHandler<()>)
             display_name: (is_personal && !shown_name.is_empty()).then_some(shown_name),
             avatar_color: is_personal.then(|| draft.color.read().to_string()),
             invite_token: (!invite.is_empty()).then_some(invite),
+            accepted_terms: agreement.with(api.origin()),
         };
         let portrait = draft.portrait.peek().clone().filter(|_| is_personal);
         problem.set(None);
@@ -375,10 +385,16 @@ fn Look(api: Api, onenter: EventHandler<AuthResponse>, onback: EventHandler<()>)
             is_busy.set(false);
             match answer {
                 Ok(answer) => onenter.call(answer),
-                Err(failure) => match seconds_to_wait(&failure) {
-                    Some(wait) => seconds.set(wait),
-                    None => problem.set(Some(texts.failure(&failure))),
-                },
+                Err(failure) => {
+                    if let Some(wait) = seconds_to_wait(&failure) {
+                        seconds.set(wait);
+                        return;
+                    }
+                    problem.set(Some(texts.failure(&failure)));
+                    if has_other_terms(&failure) {
+                        onoutdated.call(());
+                    }
+                }
             }
         });
     });

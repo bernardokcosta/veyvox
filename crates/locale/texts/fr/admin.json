@@ -513,5 +513,13 @@
       "undecided": "Ce jeu le demande. L’option reste désactivée jusqu’à ce que vous l’activiez.",
       "aria": "Connecter directement les joueurs de {{name}}"
     }
+  },
+  "terms": {
+    "title": "Conditions de ce serveur",
+    "description": "Tes propres conditions d’utilisation et politique de confidentialité, en plus de celles de Veyvox. Tout le monde doit les accepter pour utiliser ce serveur. Laisse un champ vide si tu n’en as pas.",
+    "termsOfUse": "Conditions d’utilisation",
+    "privacyPolicy": "Politique de confidentialité",
+    "placeholder": "Écris ou colle le texte ici",
+    "askedAgain": "Après une modification, tout le monde est invité à les accepter à nouveau à la prochaine ouverture de l’application."
   }
 }

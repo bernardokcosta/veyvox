@@ -181,7 +181,8 @@
       "developer": "डेवलपर",
       "stickers": "स्टिकर",
       "android": "Android",
-      "notifications": "नोटिफ़िकेशन"
+      "notifications": "नोटिफ़िकेशन",
+      "terms": "शर्तें और गोपनीयता"
     },
     "logOut": "लॉग आउट",
     "backToMenu": "सेटिंग्स मेनू पर वापस"
@@ -351,7 +352,8 @@
       "streaming": "स्ट्रीमिंग",
       "storage": "संग्रहण",
       "users": "उपयोगकर्ता",
-      "updates": "अपडेट"
+      "updates": "अपडेट",
+      "terms": "शर्तें"
     }
   },
   "keybinds": {

@@ -284,5 +284,8 @@
   "juno_invalid_move": "Det draget är inte tillåtet.",
   "juno_not_your_turn": "Vänta på din tur.",
   "juno_update_required": "Ladda om eller uppdatera din klient för att spela denna utökade Juno-runda.",
-  "game_channel_unavailable": "Anslutningen för spel är inte tillgänglig just nu. Försök igen om en stund."
+  "game_channel_unavailable": "Anslutningen för spel är inte tillgänglig just nu. Försök igen om en stund.",
+  "terms_not_accepted": "Du måste godkänna villkoren först. Om du inte ser dem, uppdatera appen.",
+  "terms_changed": "Serverns villkor har precis ändrats. Läs och godkänn dem igen.",
+  "terms_too_long": "Villkoren får vara högst {{max}} tecken långa."
 }

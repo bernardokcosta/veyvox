@@ -181,7 +181,8 @@
       "developer": "Developer",
       "stickers": "Stickers",
       "android": "Android",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "terms": "Terms and privacy"
     },
     "logOut": "Log Out",
     "backToMenu": "Back to settings menu"
@@ -352,7 +353,8 @@
       "storage": "Storage",
       "users": "Users",
       "games": "Games",
-      "updates": "Updates"
+      "updates": "Updates",
+      "terms": "Terms"
     }
   },
   "keybinds": {

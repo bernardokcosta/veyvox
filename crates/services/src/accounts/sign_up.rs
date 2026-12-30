@@ -11,7 +11,7 @@ use veyvox_store::{
     rusqlite::{Connection, OptionalExtension, params},
 };
 
-use super::invites::Invite;
+use super::{invites::Invite, terms};
 use crate::{App, Refusal, Result, clock};
 
 impl App {
@@ -19,8 +19,9 @@ impl App {
     ///
     /// # Errors
     ///
-    /// Refuses a name or password that is missing, malformed or taken, and while
-    /// registration is closed anybody without an invite that works.
+    /// Refuses a name or password that is missing, malformed or taken, whoever did not
+    /// accept the terms, and while registration is closed anybody without an invite that
+    /// works.
     pub async fn sign_up(&self, request: RegisterRequest) -> Result<AuthResponse> {
         if request.username.is_empty() {
             return Err(ErrorCode::UsernameRequired.into());
@@ -38,11 +39,13 @@ impl App {
         // Checked before the slow part, and again with the change itself.
         let default_open = self.settings.registration_open;
         let invite = request.invite_token;
+        let accepted = request.accepted_terms;
         self.store
             .read({
                 let invite = invite.clone();
                 move |connection| {
-                    check_admission(connection, default_open, invite.as_deref()).map(drop)
+                    check_admission(connection, default_open, invite.as_deref())?;
+                    terms::check(connection, accepted)
                 }
             })
             .await?;
@@ -60,6 +63,7 @@ impl App {
         self.store
             .write(move |write| {
                 let invite = check_admission(write, default_open, invite.as_deref())?;
+                terms::check(write, accepted)?;
                 if is_taken(write, &username)? {
                     return Err(ErrorCode::UsernameTaken.into());
                 }
@@ -70,6 +74,7 @@ impl App {
                      VALUES (?1, ?2, ?3, ?4, ?5, NOT EXISTS (SELECT 1 FROM users), ?6)",
                     params![user_id, username, display_name, password_hash, color, now],
                 )?;
+                terms::keep(write, user_id, accepted)?;
                 if let Some(invite) = invite {
                     write.execute("UPDATE invite_links SET used_count = used_count + 1 WHERE id = ?1", [invite.id])?;
                     write.execute(

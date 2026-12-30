@@ -181,7 +181,8 @@
       "developer": "Sviluppatore",
       "stickers": "Adesivi",
       "android": "Android",
-      "notifications": "Notifiche"
+      "notifications": "Notifiche",
+      "terms": "Termini e privacy"
     },
     "logOut": "Esci",
     "backToMenu": "Torna al menu delle impostazioni"
@@ -352,7 +353,8 @@
       "streaming": "Streaming",
       "storage": "Archiviazione",
       "users": "Utenti",
-      "updates": "Aggiornamenti"
+      "updates": "Aggiornamenti",
+      "terms": "Termini"
     }
   },
   "keybinds": {

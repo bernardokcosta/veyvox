@@ -513,5 +513,13 @@
       "undecided": "Jocul cere acest lucru. Rămâne dezactivat până îl activezi.",
       "aria": "Conectează direct jucătorii din {{name}}"
     }
+  },
+  "terms": {
+    "title": "Termenii acestui server",
+    "description": "Propriii tăi termeni de utilizare și propria politică de confidențialitate, pe lângă cele ale Veyvox. Toată lumea trebuie să îi accepte pentru a folosi acest server. Lasă un câmp gol dacă nu ai.",
+    "termsOfUse": "Termeni de utilizare",
+    "privacyPolicy": "Politica de confidențialitate",
+    "placeholder": "Scrie sau lipește textul aici",
+    "askedAgain": "După o modificare, tuturor li se cere să îi accepte din nou la următoarea deschidere a aplicației."
   }
 }

@@ -181,7 +181,8 @@
       "developer": "开发者",
       "stickers": "贴纸",
       "android": "Android",
-      "notifications": "通知"
+      "notifications": "通知",
+      "terms": "条款与隐私"
     },
     "logOut": "退出登录",
     "backToMenu": "返回设置菜单"
@@ -350,7 +351,8 @@
       "streaming": "推流",
       "storage": "存储",
       "users": "用户",
-      "updates": "更新"
+      "updates": "更新",
+      "terms": "条款"
     }
   },
   "keybinds": {
