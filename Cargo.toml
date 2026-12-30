@@ -127,7 +127,7 @@ tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["compression-br", "compression-gzip", "cors", "fs", "set-header"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-tray-icon = { version = "0.27", default-features = false }
+tray-icon = { version = "0.29", default-features = false }
 url = "2"
 veyvox-activity = { path = "crates/activity" }
 veyvox-audio = { path = "crates/audio" }
