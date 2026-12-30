@@ -9,6 +9,8 @@ on:
   pull_request:
   push:
     branches: [master]
+  # For a branch without a pull request. It runs everything.
+  workflow_dispatch:
 
 permissions:
   contents: read
