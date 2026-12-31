@@ -88,6 +88,13 @@ test('removes a friend only after a question', async () => {
   await alice.press('Escape');
   await alice.misses('Are you sure');
   assert.equal(await friends(), 3);
+
+  await alice.click('More actions');
+  await alice.click('Remove Friend');
+  await alice.sees('Are you sure');
+  await alice.click('Remove');
+  await alice.misses('@dave');
+  assert.equal(await friends(), 2);
 });
 
 test('calls a friend from the list', async () => {

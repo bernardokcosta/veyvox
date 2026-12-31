@@ -194,10 +194,10 @@ conversation, and the account itself.
 | `user_updated` | `user` | acquaintances; oneself gets the private fields too |
 | `friend_request_received` | `request` | who is asked |
 | `friend_request_sent` | `request` | who asked |
-| `friend_request_accepted` | `friend`, `requestId` | who asked |
-| `friend_request_declined` | `requestId`, `userId` | who asked |
-| `friend_request_cancelled` | `requestId`, `userId` | who was asked |
-| `friend_removed` | `userId` | the other one |
+| `friend_request_accepted` | `friend`, `requestId` | both, each with the other one as `friend` |
+| `friend_request_declined` | `requestId`, `userId` who declined | both |
+| `friend_request_cancelled` | `requestId`, `userId` who took it back | both |
+| `friend_removed` | `userId` of the other one | both |
 
 ### Spaces
 

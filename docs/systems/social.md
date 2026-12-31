@@ -24,7 +24,8 @@ in [dm-system.md](dm-system.md).
 | `PATCH /social/requests/:id` `{status}` | `accepted` or `declined`, recipient only | `friend_request_accepted`, `friend_request_declined` |
 | `DELETE /social/requests/:id` | cancel, sender only | `friend_request_cancelled` |
 
-The sender's own sessions also get `friend_request_sent`. On acceptance each side gets the
+The sender's own sessions also get `friend_request_sent`. An answer, taking a request back and ending a friendship are
+told to both, so that every device of either shows the same. On acceptance each side gets the
 other's presence, since presence otherwise arrives only on change
 ([activity-presence.md](activity-presence.md)).
 
