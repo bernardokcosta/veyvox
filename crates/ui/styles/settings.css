@@ -1,4 +1,4 @@
-/* One look for the pages of the settings. A box has a radius of 12px (`.card` in base.css),
+/* One look for the pages of the settings and of the friends. A box has a radius of 12px (`.card` in base.css),
    what stands in it one of 8px, and a badge is round. Nothing there has a colour, a height or a
    radius of its own: docs/systems/design-system.md says which class is for what. */
 @layer components {
@@ -32,6 +32,15 @@
   .option-on { @apply bg-accent-primary text-white; }
   .option-off { @apply bg-tint/[0.06] text-txt-secondary hover:bg-tint/[0.1] hover:text-txt-primary; }
 
+  /* One of the lists of a page. */
+  .page-tab {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-sm font-medium
+           whitespace-nowrap flex-shrink-0 transition-colors;
+    min-height: 32px;
+  }
+  .page-tab-on { @apply bg-accent-primary/15 text-txt-primary; }
+  .page-tab-off { @apply text-txt-secondary hover:bg-tint/[0.06] hover:text-txt-primary; }
+
   /* What somebody should know, and how bad it is. */
   .note { @apply rounded-lg border px-3 py-2.5 text-[13px] leading-relaxed; }
   .note-danger { @apply bg-accent-rose/10 border-accent-rose/20 text-txt-danger; }
@@ -55,6 +64,7 @@
   }
 
   /* The fields look the same everywhere in the app, and here they fit the buttons. */
+  .friends-page .input-search,
   .settings-page .input-standard,
   .settings-page .input-search,
   .settings-page .input-danger {
@@ -83,6 +93,7 @@
 
   [data-touch] .btn,
   [data-touch] .option,
+  [data-touch] .page-tab,
   [data-touch] .btn-icon { min-height: 40px; }
   [data-touch] .btn-icon { min-width: 40px; }
 }

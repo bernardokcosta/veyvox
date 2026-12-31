@@ -2,21 +2,19 @@
   "tabs": {
     "all": "전체",
     "pending": "대기 중",
-    "add": "친구 추가",
-    "activity": "활동"
+    "add": "친구 추가"
   },
   "sections": {
     "online": "온라인 — {{n}}",
     "all": "모든 친구 — {{n}}",
-    "pending": "대기 중 — {{n}}",
-    "active": "활성 — {{n}}",
+    "received": "받은 요청 — {{n}}",
+    "sent": "보낸 요청 — {{n}}",
     "offline": "오프라인 — {{n}}"
   },
   "empty": {
     "online": "지금 온라인인 사람이 없습니다.",
     "all": "아직 친구가 없습니다 — 누군가를 추가하세요!",
-    "pending": "대기 중인 요청 없음 — Nori가 낮잠 중입니다.",
-    "activity": "지금은 조용합니다… 친구가 활동을 시작하면 여기에 표시됩니다!"
+    "pending": "대기 중인 요청 없음 — Nori가 낮잠 중입니다."
   },
   "friend": {
     "message": "메시지",
@@ -26,8 +24,6 @@
     "failed": "대화를 열 수 없습니다: {{reason}}"
   },
   "request": {
-    "incoming": "받은 친구 요청",
-    "outgoing": "보낸 친구 요청",
     "ignore": "무시",
     "cancel": "요청 취소",
     "send": "친구 요청 보내기",
@@ -44,6 +40,7 @@
   "add": {
     "title": "사람 찾기",
     "placeholder": "이름으로 검색·추가…",
+    "own": "나를 추가하려는 사람에게 알려 주세요.",
     "direct": "<handle>{{handle}}</handle>님에게 친구 요청 보내기",
     "sendRequest": "요청 보내기",
     "discover": "사람 발견",

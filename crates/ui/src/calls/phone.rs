@@ -281,6 +281,11 @@ impl Phone {
         self.act(|session, now| session.answer(id, with_camera, now));
     }
 
+    /// Whether a direct call can begin at this moment. `is_rung` says whether one rings here.
+    pub(crate) fn can_call(self, id: ConversationId, is_rung: bool) -> bool {
+        self.session.peek().can_call(id, is_rung)
+    }
+
     /// Calls the others of a direct conversation.
     pub(crate) fn call(self, id: ConversationId, with_camera: bool) {
         self.get_ready_for(Room {

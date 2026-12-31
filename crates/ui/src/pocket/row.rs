@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use super::shapes;
-use crate::parts::Drawn;
+use crate::parts::{Drawn, shortened};
 
 /// Rows that belong together, in a box under their name.
 #[component]
@@ -26,6 +26,9 @@ pub(super) fn Row(
     /// Whether something is waiting there.
     #[props(default)]
     has_news: bool,
+    /// How many wait there for an answer.
+    #[props(default)]
+    waiting: u32,
     onopen: Callback<()>,
 ) -> Element {
     rsx! {
@@ -37,6 +40,11 @@ pub(super) fn Row(
                 Drawn { shape, size: 18, line: 1.6 }
             }
             span { class: "text-sm text-txt-primary flex-1 min-w-0", {label} }
+            if waiting > 0 {
+                span { class: "min-w-[20px] px-1.5 py-1 rounded-full bg-notification text-surface-base text-[11px] font-bold leading-none text-center flex-shrink-0",
+                    {shortened(waiting)}
+                }
+            }
             if has_news {
                 span { class: "w-1.5 h-1.5 rounded-full bg-accent-amber flex-shrink-0" }
             }

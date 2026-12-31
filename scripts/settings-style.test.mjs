@@ -1,11 +1,11 @@
-// The pages of the settings have one look, so nothing in them has one of its own.
+// The pages of the settings and of the friends have one look, so nothing in them has one of its own.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const PAGES = globSync('crates/ui/src/windows/settings/**/*.rs', { cwd: ROOT });
+const PAGES = globSync(['crates/ui/src/windows/settings/**/*.rs', 'crates/ui/src/frame/friends/*.rs'], { cwd: ROOT });
 
 /** Every text in the source that is as long as a list of classes, with where it is. */
 const texts = () => PAGES.flatMap((page) => readFileSync(path.join(ROOT, page), 'utf8')

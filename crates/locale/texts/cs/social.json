@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Všichni",
     "pending": "Čekající",
-    "add": "Přidat přítele",
-    "activity": "Aktivita"
+    "add": "Přidat přítele"
   },
   "sections": {
     "online": "Online — {{n}}",
     "all": "Všichni přátelé — {{n}}",
-    "pending": "Čekající — {{n}}",
-    "active": "Aktivní — {{n}}",
+    "received": "Přijaté — {{n}}",
+    "sent": "Odeslané — {{n}}",
     "offline": "Offline — {{n}}"
   },
   "empty": {
     "online": "Právě není nikdo online.",
     "all": "Zatím žádné přátele — někoho přidej!",
-    "pending": "Žádné čekající žádosti — Nori si zdříml.",
-    "activity": "Zatím je tu klid… Když přátelé začnou aktivitu, ukážeme ji tady!"
+    "pending": "Žádné čekající žádosti — Nori si zdříml."
   },
   "friend": {
     "message": "Zpráva",
@@ -26,8 +24,6 @@
     "failed": "Nepodařilo se otevřít konverzaci: {{reason}}"
   },
   "request": {
-    "incoming": "Příchozí žádost o přátelství",
-    "outgoing": "Odchozí žádost o přátelství",
     "ignore": "Ignorovat",
     "cancel": "Zrušit žádost",
     "send": "Poslat žádost o přátelství",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Najít lidi",
     "placeholder": "Hledat či přidat podle jména…",
+    "own": "Dejte ho každému, kdo si vás chce přidat.",
     "direct": "Poslat žádost o přátelství <handle>{{handle}}</handle>",
     "sendRequest": "Poslat žádost",
     "discover": "Objevit lidi",

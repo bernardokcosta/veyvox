@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Alla",
     "pending": "Väntande",
-    "add": "Lägg till vän",
-    "activity": "Aktivitet"
+    "add": "Lägg till vän"
   },
   "sections": {
     "online": "Online — {{n}}",
     "all": "Alla vänner — {{n}}",
-    "pending": "Väntande — {{n}}",
-    "active": "Aktiva — {{n}}",
+    "received": "Mottagna — {{n}}",
+    "sent": "Skickade — {{n}}",
     "offline": "Offline — {{n}}"
   },
   "empty": {
     "online": "Ingen är online just nu.",
     "all": "Inga vänner ännu — lägg till någon!",
-    "pending": "Inga väntande förfrågningar — Nori nappar.",
-    "activity": "Det är tyst för nu… När vänner startar en aktivitet visar vi den här!"
+    "pending": "Inga väntande förfrågningar — Nori nappar."
   },
   "friend": {
     "message": "Meddelande",
@@ -26,8 +24,6 @@
     "failed": "Kunde inte öppna konversationen: {{reason}}"
   },
   "request": {
-    "incoming": "Inkommande vänförfrågan",
-    "outgoing": "Utgående vänförfrågan",
     "ignore": "Ignorera",
     "cancel": "Avbryt förfrågan",
     "send": "Skicka vänförfrågan",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Hitta människor",
     "placeholder": "Sök eller lägg till med användarnamn…",
+    "own": "Ge det till den som vill lägga till dig.",
     "direct": "Skicka vänförfrågan till <handle>{{handle}}</handle>",
     "sendRequest": "Skicka förfrågan",
     "discover": "Upptäck människor",

@@ -2,21 +2,19 @@
   "tabs": {
     "all": "全部",
     "pending": "待处理",
-    "add": "添加好友",
-    "activity": "活动"
+    "add": "添加好友"
   },
   "sections": {
     "online": "在线 — {{n}}",
     "all": "所有好友 — {{n}}",
-    "pending": "待处理 — {{n}}",
-    "active": "活跃 — {{n}}",
+    "received": "已收到 — {{n}}",
+    "sent": "已发送 — {{n}}",
     "offline": "离线 — {{n}}"
   },
   "empty": {
     "online": "当前没有人在线。",
     "all": "暂无好友 — 快去添加好友吧！",
-    "pending": "没有待处理的申请 — Nori 正在小憩。",
-    "activity": "目前很安静… 当好友开始活动时，会显示在这里！"
+    "pending": "没有待处理的申请 — Nori 正在小憩。"
   },
   "friend": {
     "message": "发消息",
@@ -26,8 +24,6 @@
     "failed": "无法打开私信会话：{{reason}}"
   },
   "request": {
-    "incoming": "收到的好友申请",
-    "outgoing": "发出的好友申请",
     "ignore": "忽略",
     "cancel": "取消申请",
     "send": "发送好友申请",
@@ -44,6 +40,7 @@
   "add": {
     "title": "寻找用户",
     "placeholder": "搜索或通过用户名添加…",
+    "own": "把它告诉想添加你的人。",
     "direct": "向 <handle>{{handle}}</handle> 发送好友申请",
     "sendRequest": "发送申请",
     "discover": "发现用户",

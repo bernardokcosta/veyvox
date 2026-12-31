@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Semua",
     "pending": "Tertunda",
-    "add": "Tambah Teman",
-    "activity": "Aktivitas"
+    "add": "Tambah Teman"
   },
   "sections": {
     "online": "Online — {{n}}",
     "all": "Semua Teman — {{n}}",
-    "pending": "Tertunda — {{n}}",
-    "active": "Aktif — {{n}}",
+    "received": "Diterima — {{n}}",
+    "sent": "Terkirim — {{n}}",
     "offline": "Offline — {{n}}"
   },
   "empty": {
     "online": "Tidak ada yang online sekarang.",
     "all": "Belum ada teman — tambah seseorang!",
-    "pending": "Tidak ada permintaan tertunda — Nori tidur siang.",
-    "activity": "Sepi untuk saat ini… Saat teman memulai aktivitas, kami tampilkan di sini!"
+    "pending": "Tidak ada permintaan tertunda — Nori tidur siang."
   },
   "friend": {
     "message": "Pesan",
@@ -26,8 +24,6 @@
     "failed": "Tidak dapat membuka percakapan: {{reason}}"
   },
   "request": {
-    "incoming": "Permintaan Pertemanan Masuk",
-    "outgoing": "Permintaan Pertemanan Keluar",
     "ignore": "Abaikan",
     "cancel": "Batalkan Permintaan",
     "send": "Kirim Permintaan Pertemanan",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Temukan Orang",
     "placeholder": "Cari atau tambah berdasar nama…",
+    "own": "Berikan kepada siapa pun yang ingin menambahkan Anda.",
     "direct": "Kirim permintaan pertemanan ke <handle>{{handle}}</handle>",
     "sendRequest": "Kirim Permintaan",
     "discover": "Temukan Orang",

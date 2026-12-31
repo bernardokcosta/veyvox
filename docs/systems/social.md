@@ -47,6 +47,19 @@ Refusals: `username_required`, `user_not_found`, `cannot_friend_self`, `already_
   `outbound_pending`, `inbound_pending`) and `requestId` when pending.
 - Discover and search share a limit of 30 a minute per account.
 
+## The page of the friends
+
+It is the same in a browser, in the app and on a phone: three lists, Online, All and Pending, and a button to add somebody.
+Its parts are those of the settings (`design-system.md`).
+
+- Friends are ordered by name. The field above the conversations finds them by a part of either name, also those who hide
+  their profile. So the page has no search of its own, except on a phone, where that field is on no screen.
+- A row shows what somebody is doing, what they wrote about themselves, or their status. A click on it opens the
+  conversation, and one on the picture the profile. Calling has a button of its own, on a phone it is in the menu.
+- Removing a friend is only in the menu, and asks first.
+- Pending has those who wait for an answer first, and the own requests below.
+- Where somebody is added, the own username is ready to be copied.
+
 ## Where it is
 
 | Path | What |
@@ -54,3 +67,4 @@ Refusals: `username_required`, `user_not_found`, `cannot_friend_self`, `already_
 | `crates/services/src/social/` | friends, requests, discover and search |
 | `crates/services/src/accounts/mutuals.rs` | mutuals |
 | `crates/server/src/http/social.rs` | routes |
+| `crates/ui/src/frame/friends/` | the page |

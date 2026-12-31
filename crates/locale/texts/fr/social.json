@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Tous",
     "pending": "En attente",
-    "add": "Ajouter un ami",
-    "activity": "Activité"
+    "add": "Ajouter un ami"
   },
   "sections": {
     "online": "En ligne — {{n}}",
     "all": "Tous les amis — {{n}}",
-    "pending": "En attente — {{n}}",
-    "active": "Actifs — {{n}}",
+    "received": "Reçues — {{n}}",
+    "sent": "Envoyées — {{n}}",
     "offline": "Hors ligne — {{n}}"
   },
   "empty": {
     "online": "Personne n’est en ligne pour le moment.",
     "all": "Pas encore d’amis : ajoute quelqu’un !",
-    "pending": "Aucune demande en attente : Nori fait la sieste.",
-    "activity": "Tout est calme pour le moment… Quand tes amis commenceront une activité, tu la verras ici !"
+    "pending": "Aucune demande en attente : Nori fait la sieste."
   },
   "friend": {
     "message": "Envoyer un message",
@@ -26,8 +24,6 @@
     "failed": "Impossible d’ouvrir la conversation : {{reason}}"
   },
   "request": {
-    "incoming": "Demande d’ami reçue",
-    "outgoing": "Demande d’ami envoyée",
     "ignore": "Ignorer",
     "cancel": "Annuler la demande",
     "send": "Envoyer une demande d’ami",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Trouver des personnes",
     "placeholder": "Rechercher ou ajouter par nom d’utilisateur…",
+    "own": "Donnez-le à qui veut vous ajouter.",
     "direct": "Envoyer une demande d’ami à <handle>{{handle}}</handle>",
     "sendRequest": "Envoyer la demande",
     "discover": "Découvrir des personnes",

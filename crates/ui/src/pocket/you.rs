@@ -7,6 +7,7 @@ use super::{Step, row::Row, shapes, use_pocket};
 use crate::{
     account::use_view,
     desk::use_desk,
+    frame::friends::use_asking,
     layers::Confirm,
     parts::{Avatar, Drawn, picture_address},
     text::emoji::with_emojis,
@@ -41,6 +42,7 @@ pub(super) fn YouScreen() -> Element {
     let pocket = use_pocket();
     let desk = use_desk();
     let has_news = use_updates().has_news();
+    let asking = use_asking();
     let mut is_leaving = use_signal(|| false);
     let Some(me) = use_view(|world| world.me().clone()) else {
         return rsx! {};
@@ -73,6 +75,7 @@ pub(super) fn YouScreen() -> Element {
                         Row {
                             shape,
                             label: texts.get(label),
+                            waiting: if step == Step::Friends { asking } else { 0 },
                             onopen: move |()| pocket.open(step),
                         }
                     }

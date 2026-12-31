@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Todos",
     "pending": "Pendientes",
-    "add": "Añadir amigo",
-    "activity": "Actividad"
+    "add": "Añadir amigo"
   },
   "sections": {
     "online": "En línea — {{n}}",
     "all": "Todos los amigos — {{n}}",
-    "pending": "Pendientes — {{n}}",
-    "active": "Activos — {{n}}",
+    "received": "Recibidas — {{n}}",
+    "sent": "Enviadas — {{n}}",
     "offline": "Desconectados — {{n}}"
   },
   "empty": {
     "online": "Ahora mismo no hay nadie en línea.",
     "all": "Aún no tienes amigos. ¡Añade a alguien!",
-    "pending": "No hay solicitudes pendientes. Nori está durmiendo.",
-    "activity": "Todo está tranquilo por ahora… Cuando tus amigos inicien alguna actividad, ¡la verás aquí!"
+    "pending": "No hay solicitudes pendientes. Nori está durmiendo."
   },
   "friend": {
     "message": "Enviar mensaje",
@@ -26,8 +24,6 @@
     "failed": "No se pudo abrir la conversación: {{reason}}"
   },
   "request": {
-    "incoming": "Solicitud de amistad recibida",
-    "outgoing": "Solicitud de amistad enviada",
     "ignore": "Ignorar",
     "cancel": "Cancelar solicitud",
     "send": "Enviar solicitud de amistad",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Buscar personas",
     "placeholder": "Buscar o añadir por nombre de usuario…",
+    "own": "Dáselo a quien quiera añadirte.",
     "direct": "Enviar solicitud de amistad a <handle>{{handle}}</handle>",
     "sendRequest": "Enviar solicitud",
     "discover": "Descubrir personas",

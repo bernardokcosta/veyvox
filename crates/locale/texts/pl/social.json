@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Wszyscy",
     "pending": "Oczekujące",
-    "add": "Dodaj znajomego",
-    "activity": "Aktywność"
+    "add": "Dodaj znajomego"
   },
   "sections": {
     "online": "Online — {{n}}",
     "all": "Wszyscy znajomi — {{n}}",
-    "pending": "Oczekujące — {{n}}",
-    "active": "Aktywni — {{n}}",
+    "received": "Otrzymane — {{n}}",
+    "sent": "Wysłane — {{n}}",
     "offline": "Offline — {{n}}"
   },
   "empty": {
     "online": "Nikogo nie ma teraz online.",
     "all": "Nie masz jeszcze znajomych — dodaj kogoś!",
-    "pending": "Brak oczekujących próśb — Nori drzemie.",
-    "activity": "Na razie cicho… Gdy znajomi zaczną aktywność, pokażemy ją tutaj!"
+    "pending": "Brak oczekujących próśb — Nori drzemie."
   },
   "friend": {
     "message": "Wiadomość",
@@ -26,8 +24,6 @@
     "failed": "Nie można otworzyć rozmowy: {{reason}}"
   },
   "request": {
-    "incoming": "Przychodzące zaproszenie do znajomych",
-    "outgoing": "Wychodzące zaproszenie do znajomych",
     "ignore": "Ignoruj",
     "cancel": "Anuluj prośbę",
     "send": "Wyślij zaproszenie",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Znajdź ludzi",
     "placeholder": "Szukaj lub dodaj po nazwie…",
+    "own": "Podaj ją każdemu, kto chce cię dodać.",
     "direct": "Wyślij zaproszenie do <handle>{{handle}}</handle>",
     "sendRequest": "Wyślij prośbę",
     "discover": "Odkryj ludzi",
