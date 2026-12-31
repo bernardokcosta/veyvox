@@ -536,5 +536,13 @@
     "privacyPolicy": "Polityka prywatności",
     "placeholder": "Wpisz lub wklej tekst tutaj",
     "askedAgain": "Po zmianie każdy zostanie poproszony o ich ponowną akceptację przy następnym otwarciu aplikacji."
+  },
+  "failures": {
+    "title": "Błędy",
+    "description": "Co ostatnio poszło nie tak na serwerze i w aplikacjach osób, które z niego korzystają. Nie mówi, kim są ani co napisały. Skopiuj zgłoszenie, aby otworzyć z nim issue.",
+    "refresh": "Odśwież",
+    "copyAll": "Kopiuj wszystko",
+    "none": "Ostatnio nic nie poszło nie tak.",
+    "last": "ostatnio {{when}}"
   }
 }

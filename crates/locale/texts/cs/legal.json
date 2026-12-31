@@ -69,20 +69,24 @@
       "title": "4. Co hraješ a posloucháš",
       "text": "Aplikace pro počítače rozpoznává hry a hudbu a ukazuje je tvým přátelům a lidem, se kterými sdílíš prostor nebo konverzaci. Může to zahrnovat název toho, co se přehrává v tvém prohlížeči. Můžeš to vypnout v nastavení, v části o soukromí. Pak se nic z toho neposílá."
     },
+    "reports": {
+      "title": "5. Hlášení chyb a přímá spojení",
+      "text": "Pokud v aplikaci nebo na stránce něco selže, sdělí serveru, který používáš, co selhalo, na kterém místě kódu, kolikrát a v jaké verzi a systému. Tato hlášení neobsahují zprávy, jména, soubory ani tvůj účet. Jsou určena provozovateli serveru a neposílají se nám. Je to zapnuté, pokud to nevypneš v nastavení v části soukromí.\nPokud to provozovatel povolí, některé hry spojují hráče přímo mezi sebou. Ostatní hráči pak mohou vidět tvou IP adresu. Můžeš to vypnout na stejném místě. Hry pak jdou jen přes server."
+    },
     "others": {
-      "title": "5. Další, které tvé zařízení kontaktuje",
+      "title": "6. Další, které tvé zařízení kontaktuje",
       "text": "Některé funkce kontaktují i jiné služby než tvůj server. Ty se dozvědí přinejmenším tvou IP adresu a mají vlastní zásady ochrany osobních údajů:\n• GitHub, odkud aplikace pro počítače získává aktualizace, svůj seznam her a potřebné součásti;\n• weby obrázků, GIFů, zvuků a videí, na které vedou odkazy ve zprávách, a GIPHY, když tam hledáš GIFy;\n• YouTube, Vimeo a Spotify, jakmile spustíš některý z jejich přehrávačů;\n• v systému Android aplikace, kterou sis vybral(a) k doručování oznámení. Vidí jen šifrovaný obsah.\nDalší může kontaktovat i server, například stránky, na které vedou odkazy ve zprávách."
     },
     "device": {
-      "title": "6. Co zůstává na tvém zařízení",
+      "title": "7. Co zůstává na tvém zařízení",
       "text": "Aplikace a stránka uchovávají na tvém zařízení tvé přihlášení, nastavení a koncepty. Odhlášením se přihlášení na tomto zařízení ukončí. Odstraněním aplikace nebo vymazáním dat stránky se smaže zbytek."
     },
     "rights": {
-      "title": "7. Tvá práva",
+      "title": "8. Tvá práva",
       "text": "V nastavení můžeš změnit svůj profil a smazat svůj účet. Tím se smažou tvé zprávy, soubory a přátelství. Některé stopy mohou zůstat, například v zálohách, v tom, co si uložili ostatní, nebo v seznamu použitých pozvánek.\nS žádostí o přístup, kopii, opravu nebo výmaz podle předpisů o ochraně osobních údajů, jako je LGPD nebo GDPR, se obrať na provozovatele serveru, který za tyto údaje odpovídá. Nemáme o tobě žádné údaje, které bychom ti mohli poskytnout nebo smazat."
     },
     "contact": {
-      "title": "8. Změny a kontakt",
+      "title": "9. Změny a kontakt",
       "text": "Pokud se v těchto zásadách změní něco důležitého, aplikace se tě zeptá znovu. Máš-li otázky k Veyvox, založ hlášení (issue) na github.com/bernardokcosta/veyvox a nepiš tam osobní údaje, protože je veřejné. S otázkami k serveru se obrať na jeho provozovatele."
     }
   }

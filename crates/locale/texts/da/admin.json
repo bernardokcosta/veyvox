@@ -506,5 +506,13 @@
     "privacyPolicy": "Privatlivspolitik",
     "placeholder": "Skriv eller indsæt teksten her",
     "askedAgain": "Efter en ændring bliver alle bedt om at acceptere dem igen, næste gang de åbner appen."
+  },
+  "failures": {
+    "title": "Fejl",
+    "description": "Hvad der er gået galt for nylig på serveren og i appene hos dem, der bruger den. Det siger ikke, hvem de er, eller hvad de skrev. Kopiér en rapport for at oprette en sag med den.",
+    "refresh": "Opdater",
+    "copyAll": "Kopiér alt",
+    "none": "Intet er gået galt for nylig.",
+    "last": "sidst {{when}}"
   }
 }

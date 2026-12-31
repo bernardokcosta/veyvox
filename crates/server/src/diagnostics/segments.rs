@@ -167,6 +167,27 @@ impl Segments {
     }
 }
 
+/// The files of the log in a directory, the oldest first. None if there is no such directory.
+///
+/// # Errors
+///
+/// Fails if it cannot be read.
+pub fn files_of(directory: &Path) -> io::Result<Vec<PathBuf>> {
+    let entries = match fs::read_dir(directory) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        entries => entries?,
+    };
+    let mut files = Vec::new();
+    for entry in entries {
+        let entry = entry?;
+        if let Some(number) = entry.file_name().to_str().and_then(number_of) {
+            files.push((number, entry.path()));
+        }
+    }
+    files.sort_unstable();
+    Ok(files.into_iter().map(|(_, path)| path).collect())
+}
+
 /// The number in the name of a file, if it is one of the log.
 fn number_of(name: &str) -> Option<u64> {
     let number = name.strip_prefix(PREFIX)?.strip_suffix(SUFFIX)?;

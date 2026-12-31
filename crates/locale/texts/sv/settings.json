@@ -185,7 +185,8 @@
       "terms": "Villkor och integritet"
     },
     "logOut": "Logga ut",
-    "backToMenu": "Tillbaka till inställningsmenyn"
+    "backToMenu": "Tillbaka till inställningsmenyn",
+    "more": "Mer"
   },
   "appearance": {
     "title": "Utseende"
@@ -343,6 +344,16 @@
         "manualNameLabel": "Namn på {{name}}",
         "save": "Spara"
       }
+    },
+    "direct": {
+      "sectionTitle": "Direkta anslutningar",
+      "label": "Tillåt direkta anslutningar i spel (peer-to-peer)",
+      "description": "Vissa spel kan ansluta din enhet direkt till de andra spelarna, vilket gör dem snabbare. De andra spelarna kan då se din IP-adress. När det är av ansluts ingen någonsin direkt till dig, och spel går genom servern. Det gäller från nästa spelrum du öppnar."
+    },
+    "reports": {
+      "sectionTitle": "Felrapporter",
+      "label": "Skicka felrapporter till den här servern",
+      "description": "När något går fel berättar appen för den som driver servern vad som gick fel, var i koden och på vilken version och vilket system, så att det kan åtgärdas. Aldrig dina meddelanden, ditt namn eller dina filer."
     }
   },
   "instance": {
@@ -353,7 +364,8 @@
       "storage": "Lagring",
       "users": "Användare",
       "updates": "Uppdateringar",
-      "terms": "Villkor"
+      "terms": "Villkor",
+      "failures": "Fel"
     }
   },
   "keybinds": {

@@ -521,5 +521,13 @@
     "privacyPolicy": "Informativa sulla privacy",
     "placeholder": "Scrivi o incolla qui il testo",
     "askedAgain": "Dopo una modifica, a tutti viene chiesto di accettarli di nuovo alla successiva apertura dell’app."
+  },
+  "failures": {
+    "title": "Errori",
+    "description": "Che cosa è andato storto di recente sul server e nelle app di chi lo usa. Non dice chi sono le persone né che cosa hanno scritto. Copia una segnalazione per aprire una issue.",
+    "refresh": "Aggiorna",
+    "copyAll": "Copia tutto",
+    "none": "Di recente non è andato storto nulla.",
+    "last": "ultima volta {{when}}"
   }
 }

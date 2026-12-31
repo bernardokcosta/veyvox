@@ -69,20 +69,24 @@
       "title": "4. W co grasz i czego słuchasz",
       "text": "Aplikacja na komputery rozpoznaje gry i muzykę i pokazuje je twoim znajomym oraz osobom, z którymi dzielisz przestrzeń lub konwersację. Może to obejmować tytuł tego, co jest odtwarzane w twojej przeglądarce. Możesz to wyłączyć w ustawieniach, w sekcji prywatności. Wtedy nic z tego nie jest wysyłane."
     },
+    "reports": {
+      "title": "5. Zgłoszenia błędów i połączenia bezpośrednie",
+      "text": "Jeśli coś zawiedzie w aplikacji lub na stronie, informuje ona serwer, z którego korzystasz, co zawiodło, w którym miejscu kodu, ile razy oraz w jakiej wersji i systemie. Te zgłoszenia nie zawierają wiadomości, nazw, plików ani twojego konta. Są dla operatora serwera i nie są wysyłane do nas. Jest to włączone, chyba że wyłączysz to w ustawieniach, w sekcji prywatność.\nJeśli operator na to zezwoli, niektóre gry łączą graczy bezpośrednio ze sobą. Inni gracze mogą wtedy zobaczyć twój adres IP. Możesz to wyłączyć w tym samym miejscu. Wtedy gry działają tylko przez serwer."
+    },
     "others": {
-      "title": "5. Inni, z którymi łączy się twoje urządzenie",
+      "title": "6. Inni, z którymi łączy się twoje urządzenie",
       "text": "Niektóre funkcje łączą się z usługami innymi niż twój serwer. Poznają one co najmniej twój adres IP i mają własne polityki prywatności:\n• GitHub, skąd aplikacja na komputery pobiera aktualizacje, swoją listę gier i potrzebne jej składniki;\n• witryny obrazów, GIF-ów, dźwięków i filmów, do których prowadzą linki w wiadomościach, oraz GIPHY, gdy szukasz tam GIF-ów;\n• YouTube, Vimeo i Spotify, gdy uruchomisz któryś z ich odtwarzaczy;\n• na Androidzie aplikacja wybrana przez ciebie do dostarczania powiadomień. Widzi ona tylko zaszyfrowaną treść.\nSerwer także może łączyć się z innymi, na przykład ze stronami, do których prowadzą linki w wiadomościach."
     },
     "device": {
-      "title": "6. Co zostaje na twoim urządzeniu",
+      "title": "7. Co zostaje na twoim urządzeniu",
       "text": "Aplikacja i strona przechowują na twoim urządzeniu sesję, ustawienia i wersje robocze. Wylogowanie kończy sesję na tym urządzeniu. Usunięcie aplikacji lub wyczyszczenie danych strony kasuje resztę."
     },
     "rights": {
-      "title": "7. Twoje prawa",
+      "title": "8. Twoje prawa",
       "text": "W ustawieniach możesz zmienić swój profil i usunąć konto. Powoduje to usunięcie twoich wiadomości, plików i znajomości. Niektóre ślady mogą pozostać, na przykład w kopiach zapasowych, w tym, co zapisali inni, lub na liście wykorzystanych zaproszeń.\nAby uzyskać dostęp, kopię, sprostowanie lub usunięcie danych na podstawie przepisów o ochronie danych, takich jak LGPD lub RODO, skontaktuj się z operatorem serwera, który odpowiada za te dane. Nie mamy o tobie żadnych danych, które moglibyśmy udostępnić lub usunąć."
     },
     "contact": {
-      "title": "8. Zmiany i kontakt",
+      "title": "9. Zmiany i kontakt",
       "text": "Jeśli w tej polityce zmieni się coś ważnego, aplikacja zapyta cię ponownie. Jeśli masz pytania o Veyvox, otwórz zgłoszenie (issue) na github.com/bernardokcosta/veyvox i nie wpisuj tam danych osobowych, ponieważ jest ono publiczne. W sprawie pytań dotyczących serwera zwróć się do jego operatora."
     }
   }

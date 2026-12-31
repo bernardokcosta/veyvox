@@ -185,7 +185,8 @@
       "terms": "Điều khoản và quyền riêng tư"
     },
     "logOut": "Đăng xuất",
-    "backToMenu": "Về menu cài đặt"
+    "backToMenu": "Về menu cài đặt",
+    "more": "Thêm"
   },
   "appearance": {
     "title": "Giao diện"
@@ -343,6 +344,16 @@
         "manualNameLabel": "Tên của {{name}}",
         "save": "Lưu"
       }
+    },
+    "direct": {
+      "sectionTitle": "Kết nối trực tiếp",
+      "label": "Cho phép kết nối trực tiếp trong trò chơi (ngang hàng)",
+      "description": "Một số trò chơi có thể kết nối thiết bị của bạn thẳng tới những người chơi khác nên nhanh hơn. Khi đó những người chơi khác có thể thấy địa chỉ IP của bạn. Khi tắt, không ai từng được kết nối trực tiếp với bạn và trò chơi đi qua máy chủ. Có hiệu lực từ phòng chơi tiếp theo bạn mở."
+    },
+    "reports": {
+      "sectionTitle": "Báo cáo lỗi",
+      "label": "Gửi báo cáo lỗi tới máy chủ này",
+      "description": "Khi có gì đó bị lỗi, ứng dụng cho người vận hành máy chủ này biết lỗi gì, ở chỗ nào trong mã, trên phiên bản và hệ thống nào để có thể sửa. Không bao giờ gửi tin nhắn, tên hay tệp của bạn."
     }
   },
   "instance": {
@@ -353,7 +364,8 @@
       "storage": "Lưu trữ",
       "users": "Người dùng",
       "updates": "Cập nhật",
-      "terms": "Điều khoản"
+      "terms": "Điều khoản",
+      "failures": "Lỗi"
     }
   },
   "keybinds": {

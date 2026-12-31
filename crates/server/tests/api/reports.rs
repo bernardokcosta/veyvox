@@ -103,6 +103,36 @@ async fn admins_see_how_the_log_is() {
     assert_eq!(stranger.status, 401);
 }
 
+#[tokio::test]
+async fn admins_see_what_went_wrong_and_how_often() {
+    let server = TestServer::start().await;
+    let (admin, other) = (server.person("alice").await, server.person("bob").await);
+    let mut crash = json!({
+        "event": "runtime-error", "subsystem": "app", "level": "error", "client": "desktop",
+        "system": "windows-x86_64", "version": "1.19.0", "frames": ["app.rs:12:3", "gate.rs:7"],
+    });
+    server
+        .post(PATH, &json!({ "events": [event(), event(), crash] }))
+        .await;
+
+    let path = "/api/admin/diagnostics/failures";
+    let answer = admin.get(path).await.ok();
+
+    let failures = answer["failures"].as_array().unwrap();
+    let find = |event: &str| failures.iter().find(|it| it["event"] == event).unwrap();
+    assert_eq!(find("api-failed")["count"], 2);
+    let mut found = find("runtime-error").clone();
+    for time in ["firstAt", "lastAt"] {
+        assert!(found.as_object_mut().unwrap().remove(time).is_some());
+    }
+    crash["source"] = json!("client");
+    crash["count"] = json!(1);
+    assert_eq!(found, crash);
+
+    let refused = other.get(path).await;
+    assert_eq!(refused.refusal(), (403, "forbidden".to_owned()));
+}
+
 #[rstest]
 #[case(
     "application/csp-report",

@@ -10,18 +10,16 @@ use self::{
     camera::Camera,
     sound::{Input, Output},
 };
-use super::page::Page;
+use super::page::{Page, Switch};
 use crate::{
     calls::{CLICK_DELAY, percent, use_call, use_phone},
     host::use_host,
     layout::use_layout,
-    parts::{Group, Icon, OWN_LINE, Radio, Slider, Toggle},
+    parts::{Group, OWN_LINE, Radio, Select, Slider},
     settings::use_settings,
     texts::use_texts,
 };
 
-const CHEVRON: &str = "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z";
-const TICK: &str = "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
 const DELAY_STEP: f64 = 50.0;
 
 const RECEIVE: [(Receive, &str); 3] = [
@@ -47,16 +45,15 @@ pub(super) fn Voice() -> Element {
             Input {}
             Output {}
             Group { title: get("volume.sectionTitle"),
-                div { class: "py-1",
+                div { class: "space-y-4",
+                div {
                     Volume {
                         name: get("volume.soundEffects.label"),
-                        title_class: "text-sm text-txt-primary",
-                        gap: "mb-2",
                         volume: choices.effects_volume,
                         onchange: move |volume| phone.choose(|it| it.effects_volume = volume),
                     }
                 }
-                Line {
+                Switch {
                     label: get("volume.messageSound.label"),
                     hint: get("volume.messageSound.description"),
                     is_on: device.read().every_message_sounds,
@@ -65,11 +62,12 @@ pub(super) fn Voice() -> Element {
                         device.peek().save(&*host);
                     },
                 }
+                }
             }
             // There is no room for either on a phone.
             if !is_pocket {
                 Group { title: get("pip.sectionTitle"),
-                    Line {
+                    Switch {
                         label: get("pip.showOnSwitch.label"),
                         hint: get("pip.showOnSwitch.description"),
                         is_on: choices.floats,
@@ -77,14 +75,15 @@ pub(super) fn Voice() -> Element {
                     }
                 }
                 Group { title: get("joinConfirm.sectionTitle"),
-                    Line {
+                    div { class: "space-y-4",
+                    Switch {
                         label: get("joinConfirm.enabled.label"),
                         hint: get("joinConfirm.enabled.description"),
                         is_on: choices.asks_to_join,
                         onchange: move |is_on| phone.choose(|it| it.asks_to_join = is_on),
                     }
                     div {
-                        class: "py-2 transition-opacity",
+                        class: "transition-opacity",
                         class: if !choices.asks_to_join { "opacity-50" },
                         div { class: "flex items-center justify-between mb-1",
                             div { class: "text-sm text-txt-primary", {get("joinConfirm.clickDelay.label")} }
@@ -107,6 +106,7 @@ pub(super) fn Voice() -> Element {
                                 },
                             }
                         }
+                    }
                     }
                 }
             }
@@ -133,64 +133,38 @@ pub(super) fn Voice() -> Element {
                 }
             }
             Group { title: get("processing.sectionTitle"),
-                Line {
+                div { class: "space-y-4",
+                Switch {
                     label: get("processing.noiseSuppression.label"),
                     hint: get("processing.noiseSuppression.description"),
                     is_on: settings.noise_suppression,
                     onchange: move |is_on| phone.set(|it| it.noise_suppression = is_on),
                 }
-                Line {
+                Switch {
                     label: get("processing.echoCancellation.label"),
                     hint: get("processing.echoCancellation.description"),
                     is_on: settings.echo_cancellation,
                     onchange: move |is_on| phone.set(|it| it.echo_cancellation = is_on),
                 }
-                Line {
+                Switch {
                     label: get("processing.autoGain.label"),
                     hint: get("processing.autoGain.description"),
                     is_on: settings.auto_gain_control,
                     onchange: move |is_on| phone.set(|it| it.auto_gain_control = is_on),
                 }
+                }
             }
-        }
-    }
-}
-
-/// A switch in a box, with a sentence below its name.
-#[component]
-fn Line(
-    label: String,
-    hint: String,
-    is_on: bool,
-    #[props(default = "py-2")] class: &'static str,
-    #[props(default = "text-sm")] label_class: &'static str,
-    onchange: Callback<bool>,
-) -> Element {
-    rsx! {
-        div { class: "flex items-center justify-between {class}",
-            div { class: "flex-1 min-w-0 mr-4",
-                div { class: "{label_class} text-txt-primary", {label.clone()} }
-                div { class: "text-xs text-txt-tertiary", {hint} }
-            }
-            Toggle { is_on, name: label, onchange }
         }
     }
 }
 
 /// How loud something is, in percent.
 #[component]
-fn Volume(
-    name: String,
-    title_class: &'static str,
-    /// How far it is from its line.
-    gap: &'static str,
-    volume: u16,
-    onchange: Callback<u16>,
-) -> Element {
+fn Volume(name: String, volume: u16, onchange: Callback<u16>) -> Element {
     let texts = use_texts();
     rsx! {
-        div { class: "flex items-center justify-between {gap}",
-            div { class: title_class, {name.clone()} }
+        div { class: "flex items-center justify-between mb-1.5",
+            div { class: "text-sm text-txt-primary", {name.clone()} }
             div { class: "text-xs text-txt-tertiary tabular-nums", {texts.percent(u64::from(volume))} }
         }
         div { class: OWN_LINE,
@@ -204,83 +178,26 @@ fn Volume(
     }
 }
 
-/// One of several devices. The list is in the page and not over it.
+/// One of several devices.
 #[component]
 fn DeviceList(
     devices: Vec<Device>,
     #[props(!optional)] chosen: Option<String>,
     /// The text for the one that the system or the app chooses.
     usual: String,
+    /// What it is a list of.
+    name: String,
     onchange: Callback<Option<String>>,
 ) -> Element {
-    let mut is_open = use_signal(|| false);
-    let current = devices
-        .iter()
-        .find(|device| Some(&device.id) == chosen.as_ref())
-        .map_or_else(|| usual.clone(), |device| device.name.clone());
-    let mut choose = move |id| {
-        onchange.call(id);
-        is_open.set(false);
-    };
+    // One that is not plugged in now is not in the list, and the usual one is used.
+    let value = chosen.filter(|id| devices.iter().any(|device| device.id == *id));
+    let devices = devices.into_iter().map(|it| (Some(it.id), it.name));
     rsx! {
-        div {
-            // It closes with a click elsewhere, which takes the focus away.
-            onfocusout: move |_| is_open.set(false),
-            button {
-                r#type: "button",
-                "aria-expanded": "{is_open}",
-                class: "w-full px-3 py-2 flex items-center justify-between rounded-md bg-surface-base hover:bg-interactive-hover transition-colors touch:min-h-10",
-                onclick: move |_| is_open.toggle(),
-                span { class: "text-[13px] text-txt-primary truncate text-left", {current} }
-                Icon {
-                    shape: CHEVRON,
-                    size: 16,
-                    class: if is_open() { "text-txt-tertiary flex-shrink-0 ml-2 transition-transform rotate-90" } else { "text-txt-tertiary flex-shrink-0 ml-2 transition-transform" },
-                }
-            }
-            if is_open() {
-                div {
-                    role: "listbox",
-                    class: "mt-1 rounded-md bg-surface-base border border-border-hard py-1 max-h-64 overflow-y-auto",
-                    // The button keeps the focus, so that the list stays until the click.
-                    onmousedown: move |event| event.prevent_default(),
-                    DeviceLine {
-                        label: usual,
-                        is_on: chosen.is_none(),
-                        onclick: move |()| choose(None),
-                    }
-                    for Device { id , name } in devices {
-                        DeviceLine {
-                            key: "{id}",
-                            label: name,
-                            is_on: Some(&id) == chosen.as_ref(),
-                            onclick: move |()| choose(Some(id.clone())),
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn DeviceLine(label: String, is_on: bool, onclick: Callback<()>) -> Element {
-    rsx! {
-        button {
-            r#type: "button",
-            role: "option",
-            "aria-selected": "{is_on}",
-            class: "w-full px-3 py-2 text-left text-[13px] hover:bg-interactive-hover transition-colors flex items-center gap-2 touch:min-h-10",
-            class: if is_on { "text-txt-primary" } else { "text-txt-secondary" },
-            onclick: move |_| onclick.call(()),
-            if is_on {
-                Icon { shape: TICK, size: 16, class: "text-accent-primary flex-shrink-0" }
-            }
-            span {
-                class: "truncate",
-                class: if !is_on { "pl-6" },
-                {label}
-            }
+        Select {
+            value,
+            choices: std::iter::once((None, usual)).chain(devices).collect::<Vec<_>>(),
+            name,
+            onchange,
         }
     }
 }

@@ -72,7 +72,7 @@ pub(super) fn Camera() -> Element {
                         }
                         button {
                             r#type: "button",
-                            class: "text-xs px-3 py-1.5 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors touch:min-h-10",
+                            class: "btn btn-quiet",
                             onclick: {
                                 let mut test = test;
                                 move |_| test()
@@ -96,7 +96,7 @@ pub(super) fn Camera() -> Element {
                         }
                         button {
                             r#type: "button",
-                            class: "w-full text-[13px] px-3 py-2 rounded-md bg-accent-primary hover:bg-accent-primary-hover active:bg-accent-primary-active text-white font-medium transition-colors touch:min-h-10",
+                            class: "w-full btn btn-primary",
                             onclick: {
                                 let mut test = test;
                                 move |_| test()
@@ -156,7 +156,7 @@ fn Preview(#[props(!optional)] problem: Option<Problem>, ontest: Callback<()>) -
             if is_tested {
                 button {
                     r#type: "button",
-                    class: "absolute top-2 right-2 rounded-md bg-black/60 hover:bg-black/75 text-white/90 transition-colors focus-visible:opacity-100 flex items-center justify-center text-[11px] px-2 py-1 opacity-0 group-hover:opacity-100",
+                    class: "absolute top-2 right-2 rounded-lg bg-black/60 hover:bg-black/75 text-white/90 transition-colors focus-visible:opacity-100 flex items-center justify-center text-[11px] px-2 py-1 opacity-0 group-hover:opacity-100",
                     onclick: move |_| phone.act(veyvox_call::session::Session::stop_testing_camera),
                     {get("preview.stop")}
                 }
@@ -166,7 +166,7 @@ fn Preview(#[props(!optional)] problem: Option<Problem>, ontest: Callback<()>) -
                     div { {get(&format!("previewError.{}", problem_text(problem)))} }
                     button {
                         r#type: "button",
-                        class: "text-[11px] px-2 py-1 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors touch:min-h-10",
+                        class: "btn btn-small btn-quiet",
                         onclick: move |_| ontest.call(()),
                         {get("preview.retry")}
                     }
@@ -197,15 +197,15 @@ fn Which() -> Element {
     if !sides.is_empty() {
         let shown = chosen.as_deref().and_then(Side::of).unwrap_or(Side::Front);
         return rsx! {
-            div { class: "text-[13px] font-medium text-txt-primary mb-1.5", {get("label")} }
+            div { class: "text-xs text-txt-secondary mb-1.5", {get("label")} }
             div { class: "grid grid-cols-2 gap-1.5",
                 for side in sides {
                     button {
                         key: "{side.id()}",
                         r#type: "button",
                         "aria-pressed": "{side == shown}",
-                        class: "min-h-[44px] px-3 rounded-lg text-[13px] font-medium transition-colors",
-                        class: if side == shown { "bg-accent-primary text-white" } else { "bg-surface-base text-txt-secondary" },
+                        class: "option min-h-[44px]",
+                        class: if side == shown { "option-on" } else { "option-off" },
                         onclick: move |_| phone.set(|it| it.camera = Some(side.id().to_owned())),
                         {
                             texts
@@ -234,11 +234,12 @@ fn Which() -> Element {
         .map(|camera| camera.name.clone());
     let has_none = cameras.is_empty();
     rsx! {
-        div { class: "text-[13px] font-medium text-txt-primary mb-1.5", {get("label")} }
+        div { class: "text-xs text-txt-secondary mb-1.5", {get("label")} }
         DeviceList {
             devices: cameras,
             chosen,
             usual: get("auto"),
+            name: get("label"),
             onchange: move |id| phone.set(|it| it.camera = id),
         }
         if let Some(label) = used {
@@ -282,7 +283,7 @@ fn Quality() -> Element {
     let get = |key: &str| texts.get(&format!("settings:voice.video.camera.quality.{key}"));
     rsx! {
         div { class: "mt-4 pt-3 border-t border-tint/[0.06]",
-            div { class: "text-[13px] font-medium text-txt-primary mb-1.5", {get("label")} }
+            div { class: "text-xs text-txt-secondary mb-1.5", {get("label")} }
             if limits.mode == CameraMode::Fixed {
                 div { class: "text-xs text-txt-tertiary",
                     {
@@ -383,8 +384,8 @@ fn Pill(label: String, is_on: bool, onclick: Callback<()>) -> Element {
         button {
             r#type: "button",
             "aria-pressed": "{is_on}",
-            class: "px-2.5 py-1 rounded text-xs font-medium transition-colors touch:min-h-10",
-            class: if is_on { "bg-accent-primary text-white" } else { "bg-surface-base text-txt-secondary hover:bg-interactive-hover" },
+            class: "option",
+            class: if is_on { "option-on" } else { "option-off" },
             onclick: move |_| onclick.call(()),
             {label}
         }

@@ -171,17 +171,17 @@ pub(super) fn SizeLimit(decided: Decided, limit: Limit, saved_mb: i64) -> Elemen
                     value: typed.read().text.clone(),
                     name,
                     is_wrong: megabytes.is_none(),
-                    class: "input-standard w-24 px-2 py-1 text-sm text-center",
+                    class: "input-standard w-24 text-center",
                     onchange: move |text| typed.write().text = text,
                 }
-                div { class: "flex items-center gap-0.5 rounded-lg bg-surface-input p-0.5",
+                div { class: "flex items-center gap-1.5",
                     for unit in [Unit::Mb, Unit::Gb] {
                         button {
                             key: "{unit:?}",
                             r#type: "button",
                             "aria-pressed": "{typed.read().unit == unit}",
-                            class: "px-2.5 py-1 rounded text-[12px] font-medium transition-colors touch:min-h-10",
-                            class: if typed.read().unit == unit { "bg-accent-primary text-white" } else { "text-txt-tertiary hover:text-txt-primary" },
+                            class: "option",
+                            class: if typed.read().unit == unit { "option-on" } else { "option-off" },
                             onclick: move |_| {
                                 let next = typed.peek().in_unit(unit);
                                 typed.set(next);
@@ -193,7 +193,7 @@ pub(super) fn SizeLimit(decided: Decided, limit: Limit, saved_mb: i64) -> Elemen
             }
             button {
                 r#type: "button",
-                class: "px-3 py-1 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 ml-auto touch:min-h-10",
+                class: "btn btn-primary ml-auto",
                 disabled: !is_changed || is_busy(),
                 onclick: save,
                 {texts.get(if is_busy() { "common:states.saving" } else { "common:actions.save" })}

@@ -47,7 +47,7 @@ fn Trouble(state: GlobalKeys) -> Element {
     let (title, about) = match state {
         GlobalKeys::OnlyHere => {
             return rsx! {
-                div { class: "text-xs text-txt-tertiary px-1", {texts.get("settings:keybinds.note.webOnly")} }
+                div { class: "text-xs text-txt-tertiary", {texts.get("settings:keybinds.note.webOnly")} }
             };
         }
         GlobalKeys::Missing => ("settings:keybinds.hookError.title", None),
@@ -62,7 +62,7 @@ fn Trouble(state: GlobalKeys) -> Element {
         GlobalKeys::Ready | GlobalKeys::OfSystem { .. } => return rsx! {},
     };
     rsx! {
-        div { class: "rounded-lg bg-accent-amber/10 border border-accent-amber/20 p-3.5",
+        div { class: "note note-warning",
             div { class: "text-sm text-txt-warning font-medium", {texts.get(title)} }
             if let Some(about) = about {
                 div { class: "text-xs text-txt-warning/80 mt-1",
@@ -72,7 +72,7 @@ fn Trouble(state: GlobalKeys) -> Element {
                                 {text}
                             },
                             Piece::Tagged(_, text) => rsx! {
-                                code { class: "bg-well/20 px-1 rounded", {text} }
+                                code { class: "bg-tint/[0.06] px-1 rounded-lg", {text} }
                             },
                             Piece::Break => rsx! {
                                 br {}
@@ -84,7 +84,7 @@ fn Trouble(state: GlobalKeys) -> Element {
             if state == GlobalKeys::NotAllowed {
                 button {
                     r#type: "button",
-                    class: "mt-2 text-xs px-3 py-1.5 rounded bg-accent-amber/20 text-txt-warning hover:bg-accent-amber/30 transition-colors touch:min-h-10",
+                    class: "mt-2 btn btn-small btn-quiet",
                     onclick: move |_| host.allow_keys(),
                     {texts.get("settings:keybinds.accessibility.grant")}
                 }
@@ -119,13 +119,13 @@ fn OfSystem(portal: Portal, keys: BTreeMap<KeyAction, String>) -> Element {
     rsx! {
         div {
             role: "status",
-            class: "rounded-lg bg-surface-elevated p-3.5 text-sm text-txt-secondary",
+            class: "card p-4 text-sm text-txt-secondary",
             p { {texts.get("settings:keybinds.portal.description")} }
             p { class: "mt-2", {texts.get(state)} }
             if portal == Portal::Unavailable {
                 button {
                     r#type: "button",
-                    class: "mt-3 rounded px-3 py-1.5 bg-tint/[0.06] text-txt-primary hover:bg-tint/[0.1] touch:min-h-10",
+                    class: "mt-3 btn btn-quiet",
                     onclick: move |_| host.allow_keys(),
                     {texts.get("settings:keybinds.portal.retry")}
                 }
@@ -133,7 +133,7 @@ fn OfSystem(portal: Portal, keys: BTreeMap<KeyAction, String>) -> Element {
         }
         div { class: "space-y-1.5",
             for action in KeyAction::ALL {
-                div { key: "{action:?}", class: "rounded-lg bg-tint/[0.03] px-4 py-3",
+                div { key: "{action:?}", class: "card px-4 py-3",
                     div { class: "text-sm text-txt-primary", {texts.get(action.name())} }
                     div { class: "text-xs text-txt-tertiary mt-1", {assigned(action)} }
                 }
@@ -305,13 +305,12 @@ fn Row(
         });
     }));
     let pressed = recording.read().label();
-    let quiet = "text-xs px-2.5 py-1 rounded text-txt-tertiary transition-colors touch:min-h-10";
     rsx! {
         div {
             // So that the keys arrive here.
             tabindex: "-1",
-            class: "flex items-center justify-between px-4 py-3 rounded-lg transition-all outline-none",
-            class: if is_recorded { "ring-2 ring-accent-mint bg-surface-elevated" } else { "bg-tint/[0.03] hover:bg-surface-elevated" },
+            class: "flex items-center justify-between card px-4 py-3 transition-all outline-none",
+            class: if is_recorded { "ring-2 ring-accent-primary" },
             onmounted: move |event| row.set(Some(event.data())),
             onkeydown: press,
             onkeyup: release,
@@ -320,7 +319,7 @@ fn Row(
                 div { class: "text-sm text-txt-primary", {texts.get(action.name())} }
                 div { class: "text-xs text-txt-tertiary mt-0.5",
                     if is_recorded {
-                        span { class: "text-accent-mint animate-pulse",
+                        span { class: "text-accent-primary animate-pulse",
                             if pressed.is_empty() {
                                 {texts.get("settings:keybinds.row.recordingPrompt")}
                             } else {
@@ -340,7 +339,7 @@ fn Row(
                 } else {
                     button {
                         r#type: "button",
-                        class: "{quiet} hover:text-txt-primary hover:bg-tint/[0.06]",
+                        class: "btn btn-small btn-quiet",
                         onclick: begin,
                         if label.is_some() {
                             {texts.get("common:actions.edit")}
@@ -351,7 +350,7 @@ fn Row(
                     if label.is_some() {
                         button {
                             r#type: "button",
-                            class: "{quiet} hover:text-txt-danger hover:bg-txt-danger/10",
+                            class: "btn btn-small btn-danger-quiet",
                             onclick: move |_| onforget.call(()),
                             {texts.get("common:actions.delete")}
                         }
@@ -371,7 +370,7 @@ fn Clash(keys: String, action: String, onconfirm: Callback<()>, onclose: Callbac
         &[("combo", &keys), ("action", &action)],
     );
     rsx! {
-        div { class: "rounded-lg bg-surface-elevated border border-tint/[0.06] p-3.5",
+        div { class: "card p-4",
             div { class: "text-sm text-txt-primary",
                 for piece in message {
                     match piece {
@@ -390,13 +389,13 @@ fn Clash(keys: String, action: String, onconfirm: Callback<()>, onclose: Callbac
             div { class: "flex gap-2 mt-2.5",
                 button {
                     r#type: "button",
-                    class: "text-xs px-3 py-1.5 rounded bg-accent-mint/20 text-accent-mint hover:bg-accent-mint/30 transition-colors touch:min-h-10",
+                    class: "btn btn-small btn-primary",
                     onclick: move |_| onconfirm.call(()),
                     {texts.get("settings:keybinds.conflict.overwrite")}
                 }
                 button {
                     r#type: "button",
-                    class: "text-xs px-3 py-1.5 rounded bg-tint/[0.06] text-txt-secondary hover:bg-tint/[0.1] transition-colors touch:min-h-10",
+                    class: "btn btn-small btn-quiet",
                     onclick: move |_| onclose.call(()),
                     {texts.get("common:actions.cancel")}
                 }

@@ -1,0 +1,88 @@
+/* One look for the pages of the settings. A box has a radius of 12px (`.card` in base.css),
+   what stands in it one of 8px, and a badge is round. Nothing there has a colour, a height or a
+   radius of its own: docs/systems/design-system.md says which class is for what. */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium
+           text-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+    min-height: 36px;
+  }
+  /* Beside a line of text, or many of them. */
+  .btn-small {
+    @apply px-3 py-1 text-xs;
+    min-height: 32px;
+  }
+  .btn-primary { @apply bg-accent-primary text-white hover:bg-accent-primary-hover; }
+  .btn-quiet { @apply bg-tint/[0.06] text-txt-primary hover:bg-tint/[0.1]; }
+  .btn-danger { @apply bg-accent-rose text-white hover:bg-accent-rose/80; }
+  .btn-danger-quiet { @apply bg-accent-rose/10 text-txt-danger hover:bg-accent-rose/20; }
+  .btn-icon {
+    @apply inline-flex items-center justify-center rounded-lg transition-colors flex-shrink-0
+           disabled:opacity-30 disabled:cursor-not-allowed;
+    width: 32px;
+    height: 32px;
+  }
+
+  /* One of a few things that can be on. */
+  .option {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium
+           transition-colors disabled:opacity-50;
+    min-height: 32px;
+  }
+  .option-on { @apply bg-accent-primary text-white; }
+  .option-off { @apply bg-tint/[0.06] text-txt-secondary hover:bg-tint/[0.1] hover:text-txt-primary; }
+
+  /* What somebody should know, and how bad it is. */
+  .note { @apply rounded-lg border px-3 py-2.5 text-[13px] leading-relaxed; }
+  .note-danger { @apply bg-accent-rose/10 border-accent-rose/20 text-txt-danger; }
+  .note-warning { @apply bg-accent-amber/10 border-accent-amber/20 text-txt-warning; }
+  .note-good { @apply bg-status-online/10 border-status-online/20 text-txt-positive; }
+  .note-news { @apply bg-accent-primary/[0.06] border-accent-primary/25 text-txt-primary; }
+
+  .tag { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium; }
+  .tag-plain { @apply bg-tint/[0.06] text-txt-secondary; }
+  .tag-good { @apply bg-status-online/15 text-txt-positive; }
+  .tag-warning { @apply bg-accent-amber/15 text-txt-warning; }
+  .tag-danger { @apply bg-accent-rose/15 text-txt-danger; }
+
+  /* A part of a card, one of a list of things, and what is to be copied. */
+  .panel { @apply rounded-lg bg-tint/[0.04] p-3; }
+
+  .tile {
+    @apply flex items-center justify-center flex-shrink-0 rounded-lg bg-accent-primary/15 text-accent-primary;
+    width: 36px;
+    height: 36px;
+  }
+
+  /* The fields look the same everywhere in the app, and here they fit the buttons. */
+  .settings-page .input-standard,
+  .settings-page .input-search,
+  .settings-page .input-danger {
+    border-radius: 8px;
+    min-height: 36px;
+  }
+  /* Fields and what is chosen from them stand in one row. */
+  .settings-page .field-small {
+    @apply px-2 py-0.5 text-xs;
+    min-height: 32px;
+  }
+
+  /* What other parts of the app show as well looks here like the rest of the page. */
+  .settings-page .document-tab { @apply rounded-lg; min-height: 32px; }
+  .settings-page .document-text {
+    border-radius: 12px;
+    border-color: var(--card-border);
+    background: var(--card-bg);
+  }
+  .settings-page .sticker-primary-button,
+  .settings-page .sticker-secondary-button { min-height: 32px; }
+  .settings-page .sticker-primary-button { @apply text-white; }
+  .settings-page .sticker-secondary-button { @apply bg-tint/[0.06] text-txt-primary hover:bg-tint/[0.1]; }
+  .settings-page .album-news { @apply border border-tint/[0.08] text-[13px]; }
+  .settings-page .sticker-tile { border-radius: 8px; }
+
+  [data-touch] .btn,
+  [data-touch] .option,
+  [data-touch] .btn-icon { min-height: 40px; }
+  [data-touch] .btn-icon { min-width: 40px; }
+}

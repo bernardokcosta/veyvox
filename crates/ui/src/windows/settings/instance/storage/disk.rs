@@ -4,13 +4,14 @@ use dioxus::prelude::*;
 use veyvox_locale::DateStyle;
 use veyvox_protocol::admin::{ChangeInstance, CleanupSettings, DiskRun, DiskStage, DiskStatus};
 
+use super::super::super::page::Switch;
 use super::super::{
     decided::Decided,
-    parts::{ActButton, BOX, Line, Look, whole},
+    parts::{ActButton, BOX, Label, Line, Look, whole},
 };
 use crate::{
     account::use_api,
-    parts::{Toggle, Tone, use_toasts},
+    parts::{Tone, use_toasts},
     texts::{Texts, use_texts},
 };
 
@@ -156,31 +157,21 @@ pub(super) fn Disk(decided: Decided, settings: CleanupSettings) -> Element {
             is_checking.set(false);
         });
     };
-    let enable = texts.get("admin:storage.diskCleanup.enable");
     let percent = "%".to_owned();
     let days = texts.get("admin:storage.diskCleanup.days");
     rsx! {
         div {
-            div { class: "text-xs font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5",
-                {texts.get("admin:storage.diskCleanup.label")}
-            }
+            Label { text: texts.get("admin:storage.diskCleanup.label") }
             div { class: "{BOX} space-y-3",
-                div { class: "flex items-start justify-between gap-4",
-                    div { class: "flex-1 min-w-0",
-                        div { class: "text-sm text-txt-primary", {enable.clone()} }
-                        div { class: "text-xs text-txt-tertiary mt-0.5",
-                            {texts.get("admin:storage.diskCleanup.enableHint")}
-                        }
-                    }
-                    Toggle {
-                        is_on: settings.enabled,
-                        is_off_limits: is_switching(),
-                        name: enable,
-                        onchange: switch,
-                    }
+                Switch {
+                    label: texts.get("admin:storage.diskCleanup.enable"),
+                    hint: texts.get("admin:storage.diskCleanup.enableHint"),
+                    is_on: settings.enabled,
+                    is_off_limits: is_switching(),
+                    onchange: switch,
                 }
                 if settings.enabled {
-                    div { class: "p-2 rounded text-xs bg-accent-amber/10 border border-accent-amber/30 text-accent-amber",
+                    div { class: "note note-warning",
                         {texts.fill("admin:storage.diskCleanup.warning", &[("days", &settings.min_age_days)])}
                     }
                 }
@@ -335,7 +326,7 @@ fn Number(
                     value,
                     name,
                     is_wrong,
-                    class: "input-standard w-20 px-2 py-1 text-sm text-center",
+                    class: "input-standard w-20 text-center",
                     onchange,
                 }
                 span { class: "text-txt-tertiary", {unit} }

@@ -185,7 +185,8 @@
       "terms": "Termos e privacidade"
     },
     "logOut": "Sair",
-    "backToMenu": "Voltar ao menu de configurações"
+    "backToMenu": "Voltar ao menu de configurações",
+    "more": "Mais"
   },
   "appearance": {
     "title": "Aparência"
@@ -344,6 +345,16 @@
         "manualNameLabel": "Nome de {{name}}",
         "save": "Salvar"
       }
+    },
+    "direct": {
+      "sectionTitle": "Conexões diretas",
+      "label": "Permitir conexões diretas em jogos (ponto a ponto)",
+      "description": "Alguns jogos podem ligar o seu dispositivo direto aos outros jogadores, o que os deixa mais rápidos. Nesse caso, os outros jogadores podem ver o seu endereço IP. Com isto desligado, ninguém nunca é conectado diretamente a você, e os jogos passam pelo servidor. Vale a partir da próxima sala de jogo que você abrir."
+    },
+    "reports": {
+      "sectionTitle": "Relatórios de erros",
+      "label": "Enviar relatórios de erros a este servidor",
+      "description": "Quando algo falha, o app informa a quem mantém este servidor o que falhou, em que ponto do código e em qual versão e sistema, para que possa ser corrigido. Nunca as suas mensagens, o seu nome ou os seus arquivos."
     }
   },
   "instance": {
@@ -355,7 +366,8 @@
       "users": "Usuários",
       "games": "Jogos",
       "updates": "Atualizações",
-      "terms": "Termos"
+      "terms": "Termos",
+      "failures": "Erros"
     }
   },
   "keybinds": {

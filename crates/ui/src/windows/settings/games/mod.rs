@@ -19,9 +19,9 @@ use crate::{
     parts::TextField,
 };
 
-const MAIN: &str = "px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed touch:min-h-10";
+const MAIN: &str = "btn btn-primary";
 const QUIET: &str = "text-xs text-txt-tertiary hover:text-txt-secondary transition-colors";
-const FIELD: &str = "input-standard flex-1 min-w-0 px-2.5 py-1.5 text-sm";
+const FIELD: &str = "input-standard flex-1 min-w-0";
 /// How often it is looked for programs nobody knows while this is on the screen.
 const LOOK: Duration = Duration::from_secs(5);
 

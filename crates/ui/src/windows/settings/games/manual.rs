@@ -114,7 +114,7 @@ fn New(has_programs: bool, has_space: bool) -> Element {
                         value: program(),
                         choices: [(None, none)].into_iter().chain(all).collect::<Vec<_>>(),
                         name: texts.get("settings:privacy.activity.game.programLabel"),
-                        class: "input-standard w-full min-w-0 px-2 py-1.5 text-sm",
+                        class: "input-standard w-full min-w-0",
                         onchange: choose,
                     }
                 }

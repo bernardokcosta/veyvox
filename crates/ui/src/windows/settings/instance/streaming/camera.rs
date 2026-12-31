@@ -1,13 +1,14 @@
 use dioxus::prelude::*;
 use veyvox_protocol::admin::{CameraLimits, CameraMode, FRAMERATES, RESOLUTIONS};
 
+use super::super::super::page::Switch;
 use super::{
     Pill,
     draft::{CAMERA_GAP, Camera, Draft, LEAST_KBPS, MOST_KBPS},
     framerate_name, lines_name,
 };
 use crate::{
-    parts::{Select, Toggle},
+    parts::Select,
     texts::use_texts,
     windows::settings::instance::parts::{BOX, Label, NumberLine},
 };
@@ -120,9 +121,8 @@ pub(super) fn Cameras(now: Draft, onchange: Callback<Draft>) -> Element {
 /// What people can choose from.
 #[component]
 fn Choices(camera: CameraLimits, onchange: Callback<Change>) -> Element {
-    const FIELD: &str = "input-standard w-24 px-2 py-0.5 text-xs";
+    const FIELD: &str = "input-standard field-small w-24";
     let texts = use_texts();
-    let custom = texts.get("admin:streaming.camera.quality.allowCustom");
     let least = texts.get("admin:streaming.camera.quality.min");
     let most = texts.get("admin:streaming.camera.quality.max");
     rsx! {
@@ -176,19 +176,14 @@ fn Choices(camera: CameraLimits, onchange: Callback<Change>) -> Element {
                 span { class: "text-[11px] text-txt-tertiary", {texts.get("admin:streaming.units.kbpsLabel")} }
             }
         }
-        div { class: "flex items-center justify-between",
-            div {
-                div { class: "text-sm text-txt-primary", {custom.clone()} }
-                div { class: "text-xs text-txt-tertiary", {texts.get("admin:streaming.camera.quality.allowCustomHint")} }
-            }
-            Toggle {
-                is_on: camera.allow_custom_bitrate,
-                name: custom,
-                onchange: move |is_on| onchange.call(Box::new(move |camera| camera.allow_custom_bitrate = is_on)),
-            }
+        Switch {
+            label: texts.get("admin:streaming.camera.quality.allowCustom"),
+            hint: texts.get("admin:streaming.camera.quality.allowCustomHint"),
+            is_on: camera.allow_custom_bitrate,
+            onchange: move |is_on| onchange.call(Box::new(move |camera| camera.allow_custom_bitrate = is_on)),
         }
         if camera.is_demanding() {
-            div { class: "text-[11px] text-accent-amber/90", {texts.get("admin:streaming.camera.highEndWarning")} }
+            div { class: "text-[11px] text-txt-warning", {texts.get("admin:streaming.camera.highEndWarning")} }
         }
     }
 }

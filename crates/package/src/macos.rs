@@ -7,6 +7,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
     process::Command,
+    time::Duration,
 };
 
 use anyhow::Result;
@@ -14,7 +15,7 @@ use veyvox_update::{Kind, System};
 
 use crate::{
     release::{VERSION, file_name, numbers},
-    run::run,
+    run::{run, run_again},
     staging::{self, Access, Order},
 };
 
@@ -55,10 +56,11 @@ pub(crate) fn package(order: &Order) -> Result<PathBuf> {
         .join(file_name(VERSION, System::Macos, Kind::Dmg, order.arch));
     let mut hdiutil = Command::new("hdiutil");
     hdiutil
-        .args(["create", "-quiet", "-ov", "-fs", "HFS+", "-format", "UDZO"])
+        .args(["create", "-ov", "-fs", "HFS+", "-format", "UDZO"])
         .args(["-volname", &format!("Veyvox {VERSION}"), "-srcfolder"])
         .args([&image, &file]);
-    run(&mut hdiutil)?;
+    // While macOS looks through the new files, the image of them is said to be busy.
+    run_again(&mut hdiutil, 5, Duration::from_secs(10))?;
     Ok(file)
 }
 

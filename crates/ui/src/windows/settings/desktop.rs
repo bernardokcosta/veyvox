@@ -19,7 +19,7 @@ pub(super) fn Desktop() -> Element {
     let texts = use_texts();
     rsx! {
         Page { title: texts.get("settings:desktop.title"),
-            div { class: "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5 space-y-3",
+            div { class: "card p-4 space-y-3",
                 Start {}
                 Version {}
                 div { class: "border-t border-tint/[0.04]" }
@@ -46,7 +46,7 @@ pub(super) fn Server() -> Element {
             }
             button {
                 r#type: "button",
-                class: "px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors touch:min-h-10",
+                class: "btn btn-quiet",
                 onclick: move |_| choose_server(stage),
                 {texts.get("settings:desktop.instance.change")}
             }
@@ -132,7 +132,7 @@ impl News {
             UpdateState::Newest => say(
                 "settings:desktop.updates.upToDate",
                 None,
-                "text-accent-mint",
+                "text-txt-positive",
                 None,
             ),
             UpdateState::Loading {
@@ -164,13 +164,13 @@ impl News {
             } => say(
                 "settings:desktop.updates.installFailed",
                 Some(version),
-                "text-accent-rose",
+                "text-txt-danger",
                 Some(Step::Download),
             ),
             UpdateState::Failed { version: None } => say(
                 "settings:desktop.updates.checkFailed",
                 None,
-                "text-accent-rose",
+                "text-txt-danger",
                 None,
             ),
         }
@@ -243,7 +243,7 @@ pub(super) fn Version() -> Element {
                     if let Some(step) = news.as_ref().and_then(|news| news.step) {
                         button {
                             r#type: "button",
-                            class: "px-3 py-1.5 text-sm font-medium text-white bg-accent-primary hover:bg-accent-primary/80 rounded-lg transition-colors touch:min-h-10",
+                            class: "btn btn-primary",
                             onclick: move |_| match step {
                                 Step::Download => host.open_link(&page),
                                 Step::Restart => host.install_update(),
@@ -257,7 +257,7 @@ pub(super) fn Version() -> Element {
                     if can_check {
                         button {
                             r#type: "button",
-                            class: "px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors disabled:opacity-50 touch:min-h-10",
+                            class: "btn btn-quiet",
                             disabled: is_busy,
                             onclick: move |_| checking.check_for_update(),
                             if is_checking {

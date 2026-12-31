@@ -183,25 +183,33 @@ impl AlbumDesk {
 /// What the page is about, and how the last change went.
 #[component]
 pub(crate) fn AlbumTitle(desk: AlbumDesk, title: String, description: String) -> Element {
-    let texts = use_texts();
-    let is_adding = desk.adding.read().is_some();
     rsx! {
         div {
             h2 { class: "text-lg font-semibold text-txt-primary", {title} }
             p { class: "mt-1 text-sm text-txt-secondary", {description} }
         }
+        AlbumNews { desk }
+    }
+}
+
+/// How the last change went.
+#[component]
+pub(crate) fn AlbumNews(desk: AlbumDesk) -> Element {
+    let texts = use_texts();
+    let is_adding = desk.adding.read().is_some();
+    rsx! {
         // While a picture waits, it is said next to it.
         if !desk.problem.read().is_empty() && !is_adding {
             p {
                 role: "alert",
-                class: "rounded-lg bg-accent-rose/10 px-3 py-2 text-sm text-txt-danger",
+                class: "album-news rounded-lg bg-accent-rose/10 px-3 py-2 text-sm text-txt-danger",
                 "{desk.problem}"
             }
         }
         if let Some(done) = (desk.done)() {
             p {
                 role: "status",
-                class: "rounded-lg bg-accent-mint/10 px-3 py-2 text-sm text-txt-positive",
+                class: "album-news rounded-lg bg-accent-mint/10 px-3 py-2 text-sm text-txt-positive",
                 {texts.get(done)}
             }
         }

@@ -90,7 +90,13 @@ A conexão é criptografada se o endereço do servidor começar com https, mas a
 
 O aplicativo para computador reconhece jogos e músicas e os mostra aos seus amigos e a quem compartilha um espaço ou uma conversa com você. Isso pode incluir o título do que toca no seu navegador. Você pode desligar isso nas configurações, em privacidade. A partir daí, nada disso é enviado.
 
-### 5. Com quem mais o seu dispositivo se comunica
+### 5. Relatórios de erros e conexões diretas
+
+Se algo falha no aplicativo ou na página, ele informa ao servidor que você usa o que falhou, em que ponto do código, quantas vezes e em qual versão e sistema. Esses relatórios não contêm mensagens, nomes, arquivos nem a sua conta. Eles são para o operador do servidor e não são enviados a nós. Isso fica ligado, a menos que você desligue nas configurações, em privacidade.
+
+Se o operador permitir, alguns jogos conectam os jogadores diretamente uns aos outros. Nesse caso, os outros jogadores podem ver o seu endereço IP. Você pode desligar isso no mesmo lugar. Então os jogos passam somente pelo servidor.
+
+### 6. Com quem mais o seu dispositivo se comunica
 
 Algumas funções se comunicam com serviços que não são o seu servidor. Eles ficam sabendo pelo menos o seu endereço IP e têm políticas de privacidade próprias:
 
@@ -101,16 +107,16 @@ Algumas funções se comunicam com serviços que não são o seu servidor. Eles 
 
 O servidor também pode se comunicar com terceiros, por exemplo com as páginas que aparecem em links nas mensagens.
 
-### 6. O que fica no seu dispositivo
+### 7. O que fica no seu dispositivo
 
 O aplicativo e a página guardam a sua sessão, configurações e rascunhos no seu dispositivo. Sair da conta encerra a sessão nele. Remover o aplicativo ou limpar os dados da página apaga o restante.
 
-### 7. Seus direitos
+### 8. Seus direitos
 
 Nas configurações você pode alterar o seu perfil e excluir a sua conta. Isso apaga as suas mensagens, arquivos e amizades. Alguns vestígios podem permanecer, por exemplo em backups, no que outras pessoas salvaram ou na lista de convites usados.
 
 Para acesso, cópia, correção ou exclusão com base em leis de proteção de dados, como a LGPD ou o GDPR, fale com o operador do servidor, que é o responsável por esses dados. Nós não temos nenhum dado sobre você que pudéssemos entregar ou apagar.
 
-### 8. Mudanças e contato
+### 9. Mudanças e contato
 
 Se algo importante mudar nesta política, o aplicativo perguntará de novo. Se tiver dúvidas sobre o Veyvox, abra uma issue em github.com/bernardokcosta/veyvox e não escreva dados pessoais nela, porque ela é pública. Para dúvidas sobre um servidor, fale com o operador dele.

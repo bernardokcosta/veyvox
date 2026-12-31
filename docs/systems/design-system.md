@@ -35,11 +35,38 @@ window are attributes of `#root` and not of `<html>`, and what somebody told the
 
 ## Settings organization
 
+The menu has four groups, the same in the window and on a phone (`SettingsTab::groups`): the account, which is the same
+everywhere, with its privacy; this device; the rest; and the server, for its admins. Every page has an icon made of lines.
+The page that is open has `bg-accent-primary/15` and its icon the primary colour. Signing out has a box of its own below the list and does
+not scroll away. The version of the server and the link to its source are on the page of the terms, and on the sign-in screen.
+
 The pages of the settings split on ownership. **Appearance** holds what belongs to this device: theme, language and
 interface scale. It is kept locally and works on the sign-in screen, before there is an account. **Account** holds what lives
 on the server and follows the person to any device: profile, credentials, deletion. The colours of a picture and a banner
 look like appearance and are not, because other people see them. A new choice about how things look goes into Appearance, not
 into Account or Desktop: in a browser "Desktop" only offers the app, so nobody could reach it there.
+
+### The parts of a page
+
+Every page of the settings is made of these, and has no colour, height or radius of its own. They are in
+`crates/ui/styles/settings.css`, and `scripts/settings-style.test.mjs` watches over it.
+
+| What | Class | Radius |
+|---|---|---|
+| Box around what belongs together | `.card` | 12px |
+| Part of a box | `.panel` | 8px |
+| Button | `.btn` with `.btn-primary`, `.btn-quiet`, `.btn-danger` or `.btn-danger-quiet`; 36px high | 8px |
+| Button beside a line of text | also `.btn-small`; 32px high | 8px |
+| Button that is an icon | `.btn-icon` | 8px |
+| One of a few things to choose | `.option` with `.option-on` or `.option-off` | 8px |
+| Field | `.input-standard` and the others, 36px high here; in tables also `.field-small` | 8px |
+| Something to know | `.note` with `.note-danger`, `.note-warning`, `.note-good` or `.note-news` | 8px |
+| Badge | `.tag` with `.tag-plain`, `.tag-good`, `.tag-warning` or `.tag-danger` | round |
+| Icon at the head of a setting | `.tile` | 8px |
+
+What can be used is `accent-primary`, what deletes or failed is `accent-rose`, a warning is `accent-amber`, and what
+runs well is `status-online`. Text on them uses `txt-danger` and `txt-warning`, which can be read in both themes. The bar
+to save floats and is round, as everywhere in the app. Other windows do not use these classes yet.
 
 ## Themes
 
@@ -198,6 +225,10 @@ the framing of icons, not to surfaces of the app. See `scripts/gen-icons.README.
 | Modal | `.glass-modal` | Large dialogs in the middle |
 | Pill | `.glass-pill` | Inline decorations (reactions, tags) |
 | Pill (own) | `.glass-pill-mine` | An own reaction (mint) |
+
+`.card` is no glass: it is the box around what belongs together on a page, as in the settings. It is a little lighter than
+the page in the dark theme and nearly white in the light one. Do not write such a box with `bg-tint/…`, which is grey in
+the light theme.
 
 **Rule:** If it floats above the content, it's glass. Never use `bg-surface-elevated` for something that floats. The only exception
 is the small `title` under the mouse, which the apps draw because a browser has one.

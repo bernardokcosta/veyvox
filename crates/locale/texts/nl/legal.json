@@ -69,20 +69,24 @@
       "title": "4. Wat je speelt en beluistert",
       "text": "De app voor computers herkent games en muziek en toont die aan je vrienden en aan mensen met wie je een ruimte of gesprek deelt. Dit kan de titel omvatten van wat er in je browser wordt afgespeeld. Je kunt dit uitschakelen in de instellingen, onder privacy. Dan wordt er niets van verzonden."
     },
+    "reports": {
+      "title": "5. Foutrapporten en directe verbindingen",
+      "text": "Als er iets misgaat in de app of op de pagina, vertelt die aan de server die je gebruikt wat er misging, op welke plek in de code, hoe vaak en op welke versie en welk systeem. Deze rapporten bevatten geen berichten, namen, bestanden of je account. Ze zijn voor de beheerder van de server en worden niet naar ons gestuurd. Dit staat aan, tenzij je het uitzet in de instellingen, onder privacy.\nAls de beheerder het toestaat, verbinden sommige games spelers rechtstreeks met elkaar. De andere spelers kunnen dan je IP-adres zien. Je kunt dat op dezelfde plek uitzetten. Dan lopen games alleen via de server."
+    },
     "others": {
-      "title": "5. Met wie je apparaat verder contact maakt",
+      "title": "6. Met wie je apparaat verder contact maakt",
       "text": "Sommige functies maken contact met andere diensten dan je server. Die komen minstens je IP-adres te weten en hebben een eigen privacybeleid:\n• GitHub, waar de app voor computers updates, de lijst met games en benodigde onderdelen ophaalt;\n• de sites van afbeeldingen, GIF-bestanden, geluid en video’s waarnaar in berichten wordt gelinkt, en GIPHY wanneer je daar naar GIF-bestanden zoekt;\n• YouTube, Vimeo en Spotify, zodra je een van hun spelers start;\n• op Android de app die je hebt gekozen om meldingen te bezorgen. Die ziet alleen versleutelde inhoud.\nOok de server kan contact maken met anderen, bijvoorbeeld met de pagina’s waarnaar berichten linken."
     },
     "device": {
-      "title": "6. Wat op je apparaat blijft",
+      "title": "7. Wat op je apparaat blijft",
       "text": "De app en de pagina bewaren je sessie, instellingen en concepten op je apparaat. Uitloggen beëindigt de sessie daar. Als je de app verwijdert of de gegevens van de pagina wist, wordt de rest verwijderd."
     },
     "rights": {
-      "title": "7. Je rechten",
+      "title": "8. Je rechten",
       "text": "In de instellingen kun je je profiel wijzigen en je account verwijderen. Daarmee worden je berichten, bestanden en vriendschappen verwijderd. Sommige sporen kunnen achterblijven, bijvoorbeeld in back-ups, in wat anderen hebben opgeslagen of in de lijst met gebruikte uitnodigingen.\nVoor inzage, een kopie, correctie of verwijdering op grond van wetgeving inzake gegevensbescherming, zoals de LGPD of de AVG, neem je contact op met de exploitant van de server, die verantwoordelijk is voor deze gegevens. Wij hebben geen gegevens over jou die we zouden kunnen verstrekken of verwijderen."
     },
     "contact": {
-      "title": "8. Wijzigingen en contact",
+      "title": "9. Wijzigingen en contact",
       "text": "Als er iets belangrijks in dit beleid verandert, vraagt de app het je opnieuw. Als je vragen hebt over Veyvox, open dan een issue op github.com/bernardokcosta/veyvox en schrijf daar geen persoonsgegevens in, want het is openbaar. Voor vragen over een server vraag je het aan de exploitant ervan."
     }
   }

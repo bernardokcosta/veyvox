@@ -12,7 +12,7 @@ mod store;
 use veyvox_protocol::sticker_address;
 
 pub(crate) use self::{
-    album::{AddButton, AlbumDesk, AlbumItems, AlbumTitle, LineForm, use_album_desk},
+    album::{AddButton, AlbumDesk, AlbumItems, AlbumNews, AlbumTitle, LineForm, use_album_desk},
     buttons::{CROSS, CloseButton, HEART, Loupe, PENCIL, PICTURE, PLUS, Search},
     chosen::{Chosen, Unfit, check, choose_one, name_of, prepare},
     collect::{Collector, use_collector},

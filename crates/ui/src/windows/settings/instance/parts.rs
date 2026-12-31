@@ -1,23 +1,28 @@
 //! What the pages about the server are made of.
 
+use std::time::Duration;
+
 use dioxus::prelude::*;
-use veyvox_client::api::Failure;
+use veyvox_client::{api::Failure, time::sleep};
 use veyvox_locale::Piece;
 
-use crate::texts::use_texts;
+use super::super::page::Title;
+use crate::{host::use_host, texts::use_texts};
+
+/// How long a button says that something was copied.
+const COPIED_FOR: Duration = Duration::from_secs(2);
 
 /// The box around settings that belong together.
-pub(super) const BOX: &str = "rounded-lg bg-tint/[0.02] p-3.5";
+pub(super) const BOX: &str = "card p-4";
 
 /// A button that is not the main thing.
-pub(super) const QUIET: &str = "px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors disabled:opacity-50 touch:min-h-10";
+pub(super) const QUIET: &str = "btn btn-quiet";
 
 /// What a page is about.
 #[component]
 pub(super) fn Heading(title: String, hint: String) -> Element {
     rsx! {
-        h2 { class: "text-lg font-semibold text-txt-primary", {title} }
-        div { class: "text-xs text-txt-tertiary", {hint} }
+        Title { title, hint }
     }
 }
 
@@ -37,7 +42,7 @@ pub(super) fn Wrong(text: String) -> Element {
     rsx! {
         div {
             role: "alert",
-            class: "p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm",
+            class: "note note-danger",
             {text}
         }
     }
@@ -97,6 +102,44 @@ pub(super) fn Words(
     }
 }
 
+/// Copies something, and says so for a moment.
+#[component]
+pub(super) fn CopyButton(
+    #[props(into)] text: String,
+    /// What it copies, if that is not beside it.
+    #[props(default)]
+    label: Option<String>,
+) -> Element {
+    let texts = use_texts();
+    let host = use_host();
+    let mut copies = use_signal(|| 0_u32);
+    let mut is_copied = use_signal(|| false);
+    let name = if is_copied() {
+        texts.get("common:actions.copied")
+    } else {
+        label.unwrap_or_else(|| texts.get("common:actions.copy"))
+    };
+    rsx! {
+        button {
+            r#type: "button",
+            class: "{QUIET} btn-small shrink-0",
+            onclick: move |_| {
+                host.copy(text.clone());
+                let copy = copies() + 1;
+                copies.set(copy);
+                is_copied.set(true);
+                spawn(async move {
+                    sleep(COPIED_FOR).await;
+                    if copies() == copy {
+                        is_copied.set(false);
+                    }
+                });
+            },
+            {name}
+        }
+    }
+}
+
 /// What a button does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Look {
@@ -109,9 +152,9 @@ pub(super) enum Look {
 impl Look {
     const fn class(self) -> &'static str {
         match self {
-            Self::Quiet => "bg-tint/[0.06] hover:bg-tint/[0.1] text-txt-secondary",
-            Self::Main => "bg-accent-primary hover:bg-accent-primary/80 text-white",
-            Self::Danger => "bg-accent-rose hover:bg-accent-rose/80 text-white",
+            Self::Quiet => "btn-quiet",
+            Self::Main => "btn-primary",
+            Self::Danger => "btn-danger",
         }
     }
 }
@@ -127,7 +170,7 @@ pub(super) fn ActButton(
     rsx! {
         button {
             r#type: "button",
-            class: "px-3 py-1.5 {look.class()} text-sm font-medium rounded-lg transition-colors disabled:opacity-50 {class} touch:min-h-10",
+            class: "btn {look.class()} {class}",
             disabled: is_off_limits,
             onclick: move |_| onclick.call(()),
             {text}

@@ -45,7 +45,7 @@ pub(super) fn Spaces(
     };
     let known = spaces.read().clone().unwrap_or_default();
     rsx! {
-        div { class: "rounded-md bg-surface-input p-2.5 space-y-1.5",
+        div { class: "panel space-y-1.5",
             div { class: "text-xs font-semibold text-txt-tertiary", {texts.get("settings:bots.spaces.title")} }
             if let Some(note) = note {
                 div { class: "text-xs text-txt-tertiary", {texts.get(note)} }
@@ -62,7 +62,7 @@ pub(super) fn Spaces(
                             }
                             button {
                                 r#type: "button",
-                                class: DANGER,
+                                class: "{DANGER} btn-small",
                                 disabled: is_busy,
                                 onclick: move |_| set(space.id, false),
                                 {texts.get("settings:bots.spaces.remove")}
@@ -71,7 +71,7 @@ pub(super) fn Spaces(
                     } else {
                         button {
                             r#type: "button",
-                            class: "{BUTTON} shrink-0",
+                            class: "{BUTTON} btn-small shrink-0",
                             disabled: is_busy,
                             onclick: move |_| set(space.id, true),
                             {texts.get("settings:bots.spaces.add")}

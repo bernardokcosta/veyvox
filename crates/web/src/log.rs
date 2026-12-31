@@ -7,7 +7,7 @@ use tracing::{
     field::{Field, Visit},
     span,
 };
-use veyvox_client::reports::crash_place;
+use veyvox_client::reports::{crash_place, logged};
 use web_sys::console;
 
 use crate::browser::storage;
@@ -53,6 +53,9 @@ impl Subscriber for Console {
         let words = words.0.into();
         if *metadata.level() == Level::ERROR {
             console::error_1(&words);
+            if let (Some(file), Some(line)) = (metadata.file(), metadata.line()) {
+                logged(file, line);
+            }
         } else {
             console::warn_1(&words);
         }

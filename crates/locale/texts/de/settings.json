@@ -185,7 +185,8 @@
       "terms": "Bedingungen und Datenschutz"
     },
     "logOut": "Abmelden",
-    "backToMenu": "Zurück zum Einstellungsmenü"
+    "backToMenu": "Zurück zum Einstellungsmenü",
+    "more": "Mehr"
   },
   "appearance": {
     "title": "Darstellung"
@@ -343,6 +344,16 @@
         "manualNameLabel": "Name von {{name}}",
         "save": "Speichern"
       }
+    },
+    "direct": {
+      "sectionTitle": "Direkte Verbindungen",
+      "label": "Direkte Verbindungen in Spielen erlauben (Peer-to-Peer)",
+      "description": "Manche Spiele können dein Gerät direkt mit den anderen Spielern verbinden und sind dadurch schneller. Die anderen Spieler können dann deine IP-Adresse sehen. Ist das aus, wird nie jemand direkt mit dir verbunden, und Spiele laufen über den Server. Es gilt ab dem nächsten Spielraum, den du öffnest."
+    },
+    "reports": {
+      "sectionTitle": "Fehlerberichte",
+      "label": "Fehlerberichte an diesen Server senden",
+      "description": "Wenn etwas fehlschlägt, erfährt der Betreiber dieses Servers, was fehlschlug, an welcher Stelle im Code und mit welcher Version und welchem System, damit es behoben werden kann. Niemals deine Nachrichten, deinen Namen oder deine Dateien."
     }
   },
   "instance": {
@@ -353,7 +364,8 @@
       "storage": "Speicher",
       "users": "Nutzer",
       "updates": "Updates",
-      "terms": "Bedingungen"
+      "terms": "Bedingungen",
+      "failures": "Fehler"
     }
   },
   "keybinds": {

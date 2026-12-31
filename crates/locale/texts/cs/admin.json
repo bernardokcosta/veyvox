@@ -536,5 +536,13 @@
     "privacyPolicy": "Zásady ochrany osobních údajů",
     "placeholder": "Sem napiš nebo vlož text",
     "askedAgain": "Po změně budou všichni při příštím otevření aplikace požádáni, aby je znovu přijali."
+  },
+  "failures": {
+    "title": "Chyby",
+    "description": "Co se v poslední době pokazilo na serveru a v aplikacích lidí, kteří ho používají. Neříká, kdo jsou ani co napsali. Zkopíruj hlášení a založ s ním issue.",
+    "refresh": "Obnovit",
+    "copyAll": "Kopírovat vše",
+    "none": "V poslední době se nic nepokazilo.",
+    "last": "naposledy {{when}}"
   }
 }

@@ -506,5 +506,13 @@
     "privacyPolicy": "Chính sách quyền riêng tư",
     "placeholder": "Viết hoặc dán nội dung vào đây",
     "askedAgain": "Sau khi thay đổi, mọi người sẽ được yêu cầu chấp nhận lại vào lần mở app tiếp theo."
+  },
+  "failures": {
+    "title": "Lỗi",
+    "description": "Những gì gần đây bị lỗi trên máy chủ và trong ứng dụng của những người dùng nó. Không cho biết họ là ai hay đã viết gì. Sao chép một báo cáo để mở issue với nó.",
+    "refresh": "Làm mới",
+    "copyAll": "Sao chép tất cả",
+    "none": "Gần đây không có lỗi nào.",
+    "last": "lần cuối {{when}}"
   }
 }

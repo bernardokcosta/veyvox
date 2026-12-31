@@ -15,30 +15,17 @@ use crate::{
     texts::use_texts,
 };
 
-const BUTTON: &str = "px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 touch:min-h-10";
-const QUIET: &str = "text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08]";
+const BUTTON: &str = "btn btn-small btn-quiet";
 
 /// How a game stands: what it says, and in which colours.
 const fn standing(game: &InstalledGame) -> (&'static str, &'static str) {
     if game.disabled {
-        return (
-            "admin:games.status.disabled",
-            "bg-tint/[0.06] text-txt-tertiary",
-        );
+        return ("admin:games.status.disabled", "tag-plain");
     }
     match game.status {
-        GameStatus::Installed => (
-            "admin:games.status.installed",
-            "bg-status-online/15 text-status-online",
-        ),
-        GameStatus::Installing => (
-            "admin:games.status.installing",
-            "bg-accent-amber/15 text-accent-amber",
-        ),
-        GameStatus::Error => (
-            "admin:games.status.error",
-            "bg-accent-rose/15 text-accent-rose",
-        ),
+        GameStatus::Installed => ("admin:games.status.installed", "tag-good"),
+        GameStatus::Installing => ("admin:games.status.installing", "tag-warning"),
+        GameStatus::Error => ("admin:games.status.error", "tag-danger"),
     }
 }
 
@@ -127,7 +114,8 @@ pub(super) fn Card(
         is_saving.set(true);
         onfailure.call(None);
         spawn(async move {
-            let answer = api.change_game(&known.peek().id, &change).await;
+            let id = known.peek().id.clone();
+            let answer = api.change_game(&id, &change).await;
             is_saving.set(false);
             match answer {
                 Ok(after) => onchange.call(after),
@@ -151,16 +139,16 @@ pub(super) fn Card(
     let version = game.version.replace('+', "%2B");
     let icon = format!("/api/games/{}/icon?v={version}", game.id);
     rsx! {
-        div { class: "rounded-xl bg-tint/[0.025] border border-tint/[0.06] p-4 space-y-3",
+        div { class: "card p-4 space-y-3",
             div { class: "flex items-start gap-3",
                 GameIcon { address: icon, name: game.name.clone() }
                 div { class: "flex-1 min-w-0",
                     div { class: "flex flex-wrap items-center gap-2",
                         span { class: "text-sm font-semibold text-txt-primary truncate", {game.name.clone()} }
-                        span { class: "glass-pill px-2 py-0.5 rounded-full text-[11px] font-medium text-txt-secondary",
+                        span { class: "tag tag-plain",
                             "v{game.version}"
                         }
-                        span { class: "px-2 py-0.5 rounded-full text-[11px] font-medium {standing_class}",
+                        span { class: "tag {standing_class}",
                             {texts.get(standing_name)}
                         }
                     }
@@ -181,7 +169,7 @@ pub(super) fn Card(
                 div { class: "flex items-center gap-1.5 flex-shrink-0",
                     button {
                         r#type: "button",
-                        class: "inline-flex items-center gap-1.5 {BUTTON} {QUIET}",
+                        class: BUTTON,
                         disabled: is_still,
                         onclick: move |_| turn.call(Turn::Update),
                         if is_updating() {
@@ -193,7 +181,7 @@ pub(super) fn Card(
                     }
                     button {
                         r#type: "button",
-                        class: "{BUTTON} text-txt-danger hover:bg-accent-rose/15",
+                        class: "btn btn-small btn-danger-quiet",
                         disabled: is_still,
                         onclick: move |_| onremove.call(known()),
                         {texts.get("admin:games.actions.remove")}
@@ -204,12 +192,12 @@ pub(super) fn Card(
                 Alert { text }
             }
             if let Some(pending) = game.pending_update.clone() {
-                div { class: "rounded-lg bg-accent-amber/10 border border-accent-amber/20 px-3 py-2 text-xs text-txt-secondary space-y-2",
+                div { class: "note note-warning space-y-2",
                     div { {texts.fill("admin:games.pending.message", &[("version", &pending.version)])} }
                     Permissions { permissions: pending.permissions }
                     button {
                         r#type: "button",
-                        class: "{BUTTON} text-txt-primary bg-tint/[0.06] hover:bg-tint/[0.1]",
+                        class: BUTTON,
                         disabled: is_still,
                         onclick: move |_| turn.call(Turn::Approve),
                         {texts.get("admin:games.pending.approve")}
@@ -262,7 +250,7 @@ pub(super) fn Card(
                 if let Some(version) = &game.previous_version {
                     button {
                         r#type: "button",
-                        class: "{BUTTON} {QUIET}",
+                        class: BUTTON,
                         disabled: is_still,
                         onclick: move |_| turn.call(Turn::Back),
                         {texts.fill("admin:games.actions.rollback", &[("version", version)])}
@@ -285,8 +273,8 @@ fn Switch(
     let texts = use_texts();
     let name = format!("admin:games.toggles.{label}Aria");
     rsx! {
-        div { class: "flex items-center justify-between gap-3",
-            span { class: "text-xs text-txt-secondary", {texts.get(&format!("admin:games.toggles.{label}"))} }
+        div { class: "flex items-start justify-between gap-4",
+            span { class: "text-sm text-txt-primary", {texts.get(&format!("admin:games.toggles.{label}"))} }
             Toggle {
                 is_on,
                 is_off_limits,

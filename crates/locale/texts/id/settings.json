@@ -185,7 +185,8 @@
       "terms": "Ketentuan dan privasi"
     },
     "logOut": "Keluar",
-    "backToMenu": "Kembali ke menu pengaturan"
+    "backToMenu": "Kembali ke menu pengaturan",
+    "more": "Lainnya"
   },
   "appearance": {
     "title": "Tampilan"
@@ -343,6 +344,16 @@
         "manualNameLabel": "Nama {{name}}",
         "save": "Simpan"
       }
+    },
+    "direct": {
+      "sectionTitle": "Koneksi langsung",
+      "label": "Izinkan koneksi langsung dalam game (peer-to-peer)",
+      "description": "Beberapa game dapat menghubungkan perangkat Anda langsung ke pemain lain sehingga lebih cepat. Pemain lain kemudian dapat melihat alamat IP Anda. Jika ini dimatikan, tidak ada yang pernah terhubung langsung dengan Anda, dan game berjalan melalui server. Berlaku mulai ruang game berikutnya yang Anda buka."
+    },
+    "reports": {
+      "sectionTitle": "Laporan kesalahan",
+      "label": "Kirim laporan kesalahan ke server ini",
+      "description": "Saat ada yang gagal, aplikasi memberi tahu pengelola server ini apa yang gagal, di bagian kode mana, serta pada versi dan sistem apa, agar dapat diperbaiki. Pesan, nama, atau file Anda tidak pernah dikirim."
     }
   },
   "instance": {
@@ -353,7 +364,8 @@
       "storage": "Penyimpanan",
       "users": "Pengguna",
       "updates": "Pembaruan",
-      "terms": "Ketentuan"
+      "terms": "Ketentuan",
+      "failures": "Kesalahan"
     }
   },
   "keybinds": {

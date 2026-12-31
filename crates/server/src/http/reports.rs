@@ -1,6 +1,8 @@
 //! `/api/diagnostics` and `/api/csp-report`: what clients and browsers report about
 //! themselves. Anybody can, because much of it happens before somebody signs in.
 
+use std::io;
+
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Request, State},
@@ -10,7 +12,8 @@ use axum::{
 use futures_util::StreamExt as _;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use veyvox_protocol::ErrorCode;
+use veyvox_protocol::{ErrorCode, admin::KnownFailures};
+use veyvox_services::Failure;
 
 use super::{Body, Caller, Failed, Visitor};
 use crate::{
@@ -32,6 +35,7 @@ pub(super) fn routes() -> Router<Server> {
         )
         .route("/csp-report", post(report_violation))
         .route("/admin/diagnostics", get(stats))
+        .route("/admin/diagnostics/failures", get(failures))
 }
 
 #[derive(Deserialize)]
@@ -119,6 +123,21 @@ fn directive(violation: &Value) -> Option<&str> {
 async fn stats(State(server): State<Server>, caller: Caller) -> Result<Json<Value>, Failed> {
     server.app.require_admin(caller.id())?;
     Ok(Json(json!({ "diagnostics": server.diagnostics.stats() })))
+}
+
+/// What went wrong lately, for whoever wants to do something about it.
+async fn failures(
+    State(server): State<Server>,
+    caller: Caller,
+) -> Result<Json<KnownFailures>, Failed> {
+    server.app.require_admin(caller.id())?;
+    let diagnostics = server.diagnostics.clone();
+    let known = tokio::task::spawn_blocking(move || diagnostics.failures()).await;
+    let known = known
+        .map_err(io::Error::other)
+        .flatten()
+        .map_err(|error| Failure::Broken(format!("the log cannot be read: {error}")))?;
+    Ok(Json(known))
 }
 
 #[cfg(test)]

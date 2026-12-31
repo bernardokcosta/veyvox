@@ -185,7 +185,8 @@
       "terms": "Terms and privacy"
     },
     "logOut": "Log Out",
-    "backToMenu": "Back to settings menu"
+    "backToMenu": "Back to settings menu",
+    "more": "More"
   },
   "appearance": {
     "title": "Appearance"
@@ -343,6 +344,16 @@
         "manualNameLabel": "Name of {{name}}",
         "save": "Save"
       }
+    },
+    "direct": {
+      "sectionTitle": "Direct connections",
+      "label": "Allow direct connections in games (peer to peer)",
+      "description": "Some games can connect your device straight to the other players, which makes them faster. The other players can then see your IP address. When this is off, nobody is ever connected to you directly, and games go through the server. It counts from the next game room you open."
+    },
+    "reports": {
+      "sectionTitle": "Error reports",
+      "label": "Send error reports to this server",
+      "description": "When something fails, the app tells whoever runs this server what failed, where in the code, and on which version and system, so that it can be fixed. Never your messages, your name or your files."
     }
   },
   "instance": {
@@ -354,7 +365,8 @@
       "users": "Users",
       "games": "Games",
       "updates": "Updates",
-      "terms": "Terms"
+      "terms": "Terms",
+      "failures": "Errors"
     }
   },
   "keybinds": {

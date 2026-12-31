@@ -506,5 +506,13 @@
     "privacyPolicy": "Gizlilik politikası",
     "placeholder": "Metni buraya yaz veya yapıştır",
     "askedAgain": "Bir değişiklikten sonra herkesten, uygulamayı bir sonraki açışında bunları yeniden kabul etmesi istenir."
+  },
+  "failures": {
+    "title": "Hatalar",
+    "description": "Son zamanlarda sunucuda ve onu kullananların uygulamalarında nelerin ters gittiği. Kim olduklarını veya ne yazdıklarını söylemez. Bir raporu kopyalayıp onunla bir kayıt aç.",
+    "refresh": "Yenile",
+    "copyAll": "Tümünü kopyala",
+    "none": "Son zamanlarda hiçbir şey ters gitmedi.",
+    "last": "son olarak {{when}}"
   }
 }

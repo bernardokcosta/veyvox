@@ -69,20 +69,24 @@
       "title": "4. Hvad du spiller og lytter til",
       "text": "Appen til computere genkender spil og musik og viser dem til dine venner og til personer, du deler et rum eller en samtale med. Det kan omfatte titlen på det, der afspilles i din browser. Du kan slå det fra i indstillingerne under privatliv. Så sendes intet af det."
     },
+    "reports": {
+      "title": "5. Fejlrapporter og direkte forbindelser",
+      "text": "Hvis noget går galt i appen eller på siden, fortæller den serveren, du bruger, hvad der gik galt, hvor i koden, hvor ofte og på hvilken version og hvilket system. Rapporterne indeholder ingen beskeder, navne, filer eller din konto. De er til serverens operatør og sendes ikke til os. Det er slået til, medmindre du slår det fra i indstillingerne under privatliv.\nHvis operatøren tillader det, forbinder nogle spil spillerne direkte med hinanden. De andre spillere kan så se din IP-adresse. Du kan slå det fra samme sted. Så går spil kun gennem serveren."
+    },
     "others": {
-      "title": "5. Andre, som din enhed kontakter",
+      "title": "6. Andre, som din enhed kontakter",
       "text": "Nogle funktioner kontakter andre tjenester end din server. De får mindst din IP-adresse at vide og har deres egne privatlivspolitikker:\n• GitHub, hvor appen til computere henter opdateringer, sin liste over spil og de komponenter, den har brug for;\n• webstederne for billeder, GIF-filer, lyd og videoer, der linkes til i beskeder, og GIPHY, når du søger efter GIF-filer der;\n• YouTube, Vimeo og Spotify, når du starter en af deres afspillere;\n• på Android den app, du har valgt til at levere notifikationer. Den ser kun krypteret indhold.\nServeren kan også kontakte andre, for eksempel de sider, som beskeder linker til."
     },
     "device": {
-      "title": "6. Hvad der bliver på din enhed",
+      "title": "7. Hvad der bliver på din enhed",
       "text": "Appen og siden gemmer din session, dine indstillinger og kladder på din enhed. Når du logger ud, afsluttes sessionen dér. Hvis du fjerner appen eller rydder sidens data, slettes resten."
     },
     "rights": {
-      "title": "7. Dine rettigheder",
+      "title": "8. Dine rettigheder",
       "text": "I indstillingerne kan du ændre din profil og slette din konto. Det sletter dine beskeder, filer og venskaber. Nogle spor kan blive tilbage, for eksempel i sikkerhedskopier, i det, andre har gemt, eller i listen over brugte invitationer.\nØnsker du indsigt, en kopi, berigtigelse eller sletning efter databeskyttelseslovgivningen, såsom LGPD eller GDPR, skal du kontakte serverens operatør, som er ansvarlig for disse data. Vi har ingen data om dig, som vi kunne udlevere eller slette."
     },
     "contact": {
-      "title": "8. Ændringer og kontakt",
+      "title": "9. Ændringer og kontakt",
       "text": "Hvis noget vigtigt ændres i denne politik, spørger appen dig igen. Har du spørgsmål om Veyvox, så opret en issue på github.com/bernardokcosta/veyvox, og skriv ikke personoplysninger dér, for den er offentlig. Har du spørgsmål om en server, så spørg dens operatør."
     }
   }

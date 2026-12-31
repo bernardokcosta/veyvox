@@ -474,6 +474,11 @@ other (WebRTC). That saves the way over the server.
 | allows it | each pair of players tries to connect. `direct` in `host:realtime_peers` says who is. Where it does not work, or stops for 1.5 seconds, messages go through the server, and it is tried again later |
 | refuses it, or did not decide | **everything goes through Veyvox.** No player learns the IP address of another one, and no address is asked for |
 
+**Each player decides too**, in their settings under *Privacy* (`directConnections`, on unless they turn it off). For
+whoever turned it off the server leaves `realtimeDirect` out of the features of every room and answers without `stun`. Their
+client neither offers a connection nor answers one, so nobody is connected to them directly, whatever client the others
+have. The others stay connected among each other. It counts from the next room they open.
+
 A game does not notice the difference, except that a message takes longer. It must never need a direct connection.
 Reliable messages, and everything from and to a simulation, always go through the server. A change by an admin counts
 for rooms that are opened afterwards. There is no TURN server for this, because `veyvox-play` already is a way that
@@ -484,7 +489,7 @@ always works.
 1. The page asks. Veyvox asks the server: `POST /channels/:id/games/:gameId/rooms/:roomId/realtime`.
 2. The server looks whether the person sits in that call and has that room open, and answers
    `{url, certificate, relay, ticket, stun?}`. The ticket is good for one connection and 30 seconds. `stun` is there
-   only if direct connections are allowed.
+   only if direct connections are allowed, by the admin and by this person.
 3. The client connects to `url`: a browser with WebTransport, in a worker, and the apps with QUIC. The certificate is
    made by `veyvox-play` itself. It is accepted because its SHA-256 is in the answer, so no domain and no certificate
    of the operator is needed. Browsers accept such certificates for two weeks at most; there is a new one every 4 days.
@@ -542,7 +547,7 @@ The page sends `game:ready` when it listens, and gets `host:init`:
 | `realtimePort` | it can come as a `MessagePort` |
 | `realtimeStats` | `rttMs` and `lossPercent` in the state |
 | `realtimeSimulation` | the room has a simulation: `to: "game"` works |
-| `realtimeDirect` | direct connections are allowed |
+| `realtimeDirect` | direct connections are allowed, also by this person |
 | `visibility`, `focusReason`, `keyEvents`, `presentation`, `registeredSfx` | the messages below |
 
 ### State and moves

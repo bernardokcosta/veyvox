@@ -6,7 +6,7 @@ use veyvox_call::{
     settings::GATE_RANGE,
 };
 
-use super::{DeviceList, Line, Volume, told_apart};
+use super::{DeviceList, Switch, Volume, told_apart};
 use crate::{
     calls::{effect_volume, use_call, use_phone},
     parts::{BARE_THUMB, Group, Icon, Slider},
@@ -59,7 +59,7 @@ pub(super) fn Input() -> Element {
                         div { class: "text-xs text-txt-tertiary", {get("accessDenied.description")} }
                         button {
                             r#type: "button",
-                            class: "text-xs px-3 py-1.5 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-secondary transition-colors touch:min-h-10",
+                            class: "btn btn-quiet",
                             onclick: move |_| phone.ask_for_microphone(),
                             {get("accessDenied.retry")}
                         }
@@ -85,6 +85,7 @@ pub(super) fn Input() -> Element {
                     devices: microphones,
                     chosen,
                     usual: get("device.systemDefault"),
+                    name: get("title"),
                     onchange: move |id| phone.set(|it| it.microphone = id),
                 }
                 if let Some(label) = used {
@@ -98,18 +99,14 @@ pub(super) fn Input() -> Element {
                 div {
                     Volume {
                         name: get("volume.label"),
-                        title_class: "text-[13px] font-medium text-txt-primary",
-                        gap: "mb-1.5",
                         volume,
                         onchange: move |volume| phone.set(|it| it.input_volume = volume),
                     }
                 }
                 div {
-                    Line {
+                    Switch {
                         label: get("gate.label"),
                         hint: get("gate.description"),
-                        class: "py-1",
-                        label_class: "text-[13px] font-medium",
                         is_on: is_gated,
                         onchange: move |is_on| phone.set(|it| it.gate = is_on),
                     }
@@ -137,7 +134,7 @@ fn Allow(why: String, name: String) -> Element {
             div { class: "text-xs text-txt-tertiary", {why} }
             button {
                 r#type: "button",
-                class: "text-[13px] px-3 py-2 rounded-md bg-accent-primary hover:bg-accent-primary-hover text-white font-medium transition-colors touch:min-h-10",
+                class: "btn btn-primary",
                 onclick: move |_| phone.ask_for_microphone(),
                 {name}
             }
@@ -237,21 +234,20 @@ pub(super) fn Output() -> Element {
                         devices: told_apart(devices.speakers, unnamed(texts, "output")),
                         chosen,
                         usual: get("device.systemDefault"),
+                    name: get("title"),
                         onchange: move |id| phone.set(|it| it.speakers = id),
                     }
                 }
                 div {
                     Volume {
                         name: get("volume.label"),
-                        title_class: "text-[13px] font-medium text-txt-primary",
-                        gap: "mb-1.5",
                         volume,
                         onchange: move |volume| phone.set(|it| it.output_volume = volume),
                     }
                 }
                 button {
                     r#type: "button",
-                    class: "w-full text-[13px] px-3 py-2 rounded-md bg-surface-base hover:bg-interactive-hover text-txt-primary transition-colors flex items-center justify-center gap-2 touch:min-h-10",
+                    class: "w-full btn btn-quiet",
                     onclick: move |_| {
                         let volume = effect_volume(phone.choices().peek().effects_volume);
                         phone.play(Clip::Tone, volume);

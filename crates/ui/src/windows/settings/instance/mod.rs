@@ -1,6 +1,7 @@
 //! The server, for its admins.
 
 mod decided;
+mod failures;
 mod games;
 mod general;
 mod parts;
@@ -27,11 +28,12 @@ pub(crate) enum Section {
     Users,
     Games,
     Terms,
+    Failures,
     Updates,
 }
 
 impl Section {
-    pub(crate) const ALL: [Self; 8] = [
+    pub(crate) const ALL: [Self; 9] = [
         Self::General,
         Self::Registration,
         Self::Streaming,
@@ -39,6 +41,7 @@ impl Section {
         Self::Users,
         Self::Games,
         Self::Terms,
+        Self::Failures,
         Self::Updates,
     ];
 
@@ -51,24 +54,26 @@ impl Section {
             Self::Users => "settings:instance.tabs.users",
             Self::Games => "settings:instance.tabs.games",
             Self::Terms => "settings:instance.tabs.terms",
+            Self::Failures => "settings:instance.tabs.failures",
             Self::Updates => "settings:instance.tabs.updates",
         }
     }
 }
 
-/// The parts of the page once more, below its name in the navigation.
+/// The parts of the page, below its name in the navigation.
 #[component]
 pub(super) fn Sections(open: Section, onopen: Callback<Section>) -> Element {
     let texts = use_texts();
     let updates = use_updates();
     rsx! {
-        div { class: "overflow-hidden flex-shrink-0",
+        div { class: "ml-[18px] pl-2 my-1 border-l border-tint/[0.1] flex flex-col gap-0.5 flex-shrink-0",
             for section in Section::ALL {
                 button {
                     key: "{section:?}",
                     r#type: "button",
-                    class: "w-full flex items-center gap-1.5 text-left pl-6 pr-2 py-1 text-xs rounded-md transition-colors touch:min-h-10",
-                    class: if open == section { "text-txt-primary" } else { "text-txt-tertiary hover:text-txt-secondary" },
+                    "aria-current": if open == section { "true" },
+                    class: "w-full flex items-center gap-1.5 text-left px-2.5 py-1.5 text-[13px] rounded-lg transition-colors touch:min-h-10",
+                    class: if open == section { "bg-interactive-hover text-txt-primary font-medium" } else { "text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover" },
                     onclick: move |_| onopen.call(section),
                     span { class: "truncate", {texts.get(section.name())} }
                     if section == Section::Updates && updates.has_news() {
@@ -76,46 +81,6 @@ pub(super) fn Sections(open: Section, onopen: Callback<Section>) -> Element {
                     }
                 }
             }
-        }
-    }
-}
-
-#[component]
-fn Tabs(open: Section, onopen: Callback<Section>) -> Element {
-    let texts = use_texts();
-    let updates = use_updates();
-    rsx! {
-        div {
-            role: "tablist",
-            class: "flex gap-4 border-b border-tint/[0.06] -mt-2 mb-4",
-            for section in Section::ALL {
-                button {
-                    key: "{section:?}",
-                    r#type: "button",
-                    role: "tab",
-                    "aria-selected": "{open == section}",
-                    class: "pb-2.5 text-sm transition-colors relative touch:min-h-10",
-                    class: if open == section { "text-txt-primary font-medium" } else { "text-txt-tertiary hover:text-txt-secondary" },
-                    onclick: move |_| onopen.call(section),
-                    {texts.get(section.name())}
-                    if section == Section::Updates && updates.has_news() {
-                        span { class: "ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-accent-amber align-middle" }
-                    }
-                    if open == section {
-                        span { class: "absolute bottom-0 left-0 right-0 h-0.5 bg-accent-primary rounded-full" }
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-pub(super) fn Instance(open: Section, onopen: Callback<Section>) -> Element {
-    rsx! {
-        div { class: "space-y-4",
-            Tabs { open, onopen }
-            Part { open }
         }
     }
 }
@@ -145,6 +110,9 @@ pub(crate) fn Part(open: Section) -> Element {
         },
         Section::Terms => rsx! {
             terms::TermsOfServer { decided }
+        },
+        Section::Failures => rsx! {
+            failures::Failures {}
         },
         Section::Updates => rsx! {
             updates::Updates {}

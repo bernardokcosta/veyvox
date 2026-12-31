@@ -13,6 +13,8 @@ use reqwest::{Method, StatusCode};
 use serde::Serialize;
 use veyvox_protocol::ErrorCode;
 
+use tokio::sync::Notify;
+
 use crate::{Origin, tasks, time::sleep};
 
 /// What goes wrong at once usually has one reason.
@@ -29,6 +31,10 @@ const MAX_ROUTE: usize = 300;
 /// Under what name a client keeps the [`crash_place`] where it failed, as JSON, until it runs again.
 pub const CRASHED_AT: &str = "crashed-at";
 
+/// Errors that this program wrote into its log and that nobody told yet.
+static LOGGED: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
+static HAS_LOGGED: Notify = Notify::const_new();
+
 const CLIENT: &str = if cfg!(target_arch = "wasm32") {
     "web"
 } else if cfg!(target_os = "android") {
@@ -36,6 +42,12 @@ const CLIENT: &str = if cfg!(target_arch = "wasm32") {
 } else {
     "desktop"
 };
+
+/// What this runs on, for example `windows-x86_64`. A page does not say.
+fn system() -> Option<String> {
+    use std::env::consts::{ARCH, OS};
+    (!cfg!(target_arch = "wasm32")).then(|| format!("{OS}-{ARCH}"))
+}
 
 /// Something that went wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -63,6 +75,8 @@ pub enum Trouble {
     CallFailed,
     /// The client itself failed, at this place of its source code: `app.rs:12:3`.
     Crash(String),
+    /// The client wrote an error into its log, at this place of its source code.
+    Logged(String),
 }
 
 /// One report, as it is sent.
@@ -74,6 +88,8 @@ struct Report {
     level: &'static str,
     version: &'static str,
     client: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    system: Option<String>,
     count: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     method: Option<String>,
@@ -98,6 +114,7 @@ impl Report {
             level,
             version: env!("CARGO_PKG_VERSION"),
             client: CLIENT,
+            system: system(),
             count: 1,
             ..Self::default()
         };
@@ -131,7 +148,7 @@ impl Report {
                 ..report
             },
             Trouble::CallFailed => report,
-            Trouble::Crash(place) => Self {
+            Trouble::Crash(place) | Trouble::Logged(place) => Self {
                 frames: vec![place],
                 ..report
             },
@@ -163,6 +180,7 @@ impl Trouble {
             Self::CallReconnecting => ("voice-state", "voice", "warning"),
             Self::CallFailed => ("voice-connect-failed", "voice", "error"),
             Self::Crash(_) => ("runtime-error", "app", "error"),
+            Self::Logged(_) => ("console-error", "app", "error"),
         }
     }
 }
@@ -175,10 +193,42 @@ pub fn crash_place(file: &str, line: u32, column: u32) -> String {
     format!("{name}:{line}:{column}")
 }
 
-/// A path without what is asked for, which can be the words of a search.
+/// Keeps an error that was written into the log, until [`next_logged`] hears of it. Only the
+/// place: what it says may be about somebody. Never waits, so any thread can call it.
+pub fn logged(file: &str, line: u32) {
+    let name = file.rsplit(['/', '\\']).next().unwrap_or_default();
+    let place = format!("{name}:{line}");
+    let mut logged = LOGGED.lock().unwrap_or_else(PoisonError::into_inner);
+    if logged.len() < MAX_WAITING {
+        logged.push_back(place);
+    }
+    drop(logged);
+    HAS_LOGGED.notify_one();
+}
+
+/// Waits for the next error in the log.
+pub async fn next_logged() -> Trouble {
+    loop {
+        let next = LOGGED
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .pop_front();
+        if let Some(place) = next {
+            return Trouble::Logged(place);
+        }
+        HAS_LOGGED.notified().await;
+    }
+}
+
+/// A path without ids and without what is asked for, which can be the words of a search. The
+/// server takes out whatever else is not the same for everybody.
 fn route(path: &str) -> Option<String> {
     let path = path.split(['?', '#']).next().unwrap_or_default();
-    (path.len() <= MAX_ROUTE).then(|| format!("/api{path}"))
+    let is_id = |part: &str| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit());
+    let parts = path
+        .split('/')
+        .map(|part| if is_id(part) { ":id" } else { part });
+    (path.len() <= MAX_ROUTE).then(|| format!("/api{}", parts.collect::<Vec<_>>().join("/")))
 }
 
 #[derive(Debug)]
@@ -194,12 +244,14 @@ struct Queue {
     is_sending: bool,
     /// The server takes no reports.
     is_unwanted: bool,
+    /// Somebody chose that nothing is told.
+    is_silent: bool,
 }
 
 impl Queue {
     /// Keeps it. Whether somebody has to begin sending.
     fn add(&mut self, report: Report) -> bool {
-        if self.is_unwanted {
+        if self.is_unwanted || self.is_silent {
             return false;
         }
         let same = self
@@ -231,6 +283,8 @@ impl Queue {
             }
             Some(StatusCode::BAD_REQUEST | StatusCode::PAYLOAD_TOO_LARGE) => GATHER,
             Some(status) if status.is_success() => GATHER,
+            // Chosen while it was on its way.
+            _ if self.is_silent => GATHER,
             _ => {
                 for it in reports.into_iter().rev() {
                     let tries = it.tries + 1;
@@ -258,6 +312,15 @@ impl Reports {
             http,
             origin,
             queue: Arc::default(),
+        }
+    }
+
+    /// Whether anything is told, as somebody chose. What still waits is forgotten if not.
+    pub fn choose(&self, is_wanted: bool) {
+        let mut queue = self.queue();
+        queue.is_silent = !is_wanted;
+        if !is_wanted {
+            queue.waiting.clear();
         }
     }
 
@@ -317,7 +380,8 @@ mod tests {
             json!({
                 "event": "api-failed", "subsystem": "api", "level": "warning",
                 "version": env!("CARGO_PKG_VERSION"), "client": "desktop", "count": 1,
-                "method": "GET", "route": "/api/channels/1/search", "status": 404,
+                "system": system(),
+                "method": "GET", "route": "/api/channels/:id/search", "status": 404,
                 "errorCode": "not_found",
             })
         );
@@ -360,7 +424,7 @@ mod tests {
     fn only_so_many_wait_and_go_at_once() {
         let mut queue = Queue::default();
         for number in 0..=MAX_WAITING {
-            queue.add(refused(&format!("/{number}")));
+            queue.add(refused(&format!("/part-{number}")));
         }
 
         assert_eq!(queue.waiting.len(), MAX_WAITING);
@@ -390,6 +454,29 @@ mod tests {
         }
 
         assert!(queue.take().is_empty());
+    }
+
+    #[test]
+    fn nothing_is_told_or_kept_once_somebody_chose_so() {
+        let mut queue = Queue::default();
+        queue.add(refused("/spaces"));
+        let on_the_way = queue.take();
+
+        queue.is_silent = true;
+
+        assert!(!queue.add(refused("/spaces")));
+        queue.sent(on_the_way, None);
+        assert!(queue.take().is_empty());
+    }
+
+    #[tokio::test]
+    async fn an_error_in_the_log_is_told_by_its_place_only() {
+        logged("/builds/veyvox/src/app.rs", 12);
+
+        let trouble = next_logged().await;
+
+        assert_eq!(trouble, Trouble::Logged("app.rs:12".to_owned()));
+        assert_eq!(Report::of(trouble).event, "console-error");
     }
 
     #[test]

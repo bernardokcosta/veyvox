@@ -175,7 +175,7 @@ fn Overview(stats: StorageStats) -> Element {
                         }
                         div {
                             class: "text-lg font-semibold",
-                            class: if is_waste && count > 0 { "text-accent-amber" } else { "text-txt-primary" },
+                            class: if is_waste && count > 0 { "text-txt-warning" } else { "text-txt-primary" },
                             {texts.number(count)}
                         }
                         div { class: "text-xs text-txt-tertiary", {texts.bytes(size)} }

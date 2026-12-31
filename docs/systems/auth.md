@@ -116,12 +116,14 @@ a session token can go on until its first bot token is made ([bots.md](bots.md))
 | `status` | `online`, `idle`, `dnd` ([activity-presence.md](activity-presence.md)) | |
 | `discoverable` | can be found by others ([social.md](social.md)) | |
 | `showActivity` | others see what one plays | |
+| `directConnections` | other players may be connected to this person directly ([games-platform.md](games-platform.md#direct-connections)) | |
+| `errorReports` | the clients tell the server what goes wrong ([diagnostics.md](diagnostics.md#client-reports)) | |
 | `developerMode` | the client shows bot settings | |
 
 - Nothing to change is `no_fields_to_update`. The profile of a bot is changed by its owner
   (`bot_profile_owner_only`).
-- `user_updated` goes to everybody who knows the account. The last two settings are only in one's own
-  copy.
+- `user_updated` goes to everybody who knows the account. The last four settings are only in one's own
+  copy. A server that does not send `directConnections` or `errorReports` has no such choice; both count as on.
 
 ## Deleting an account
 

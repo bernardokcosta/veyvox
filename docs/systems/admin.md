@@ -32,7 +32,7 @@ A value of the wrong type is `validation_failed`.
 `GET /api/instance/info` answers `name`, `version`, `protocol`, `commit` (or `null`),
 `sourceCodeUrl`, `registrationOpen`, `spaceCreationOpen`, `maxStickerSizeMb` and `termsRevision`. `sourceCodeUrl` and `commit` are the
 source offer that AGPL-3.0 section 13 asks for: whoever runs changed code has to point
-`VEYVOX_SOURCE_URL` at it.
+`VEYVOX_SOURCE_URL` at it. The sign-in screen shows them, and **Terms and privacy** in the settings.
 
 `protocol` is a number for clients that are installed and can be older or newer than the server
 (`PROTOCOL` in `crates/protocol`). It grows only when a client has to do something differently. A new

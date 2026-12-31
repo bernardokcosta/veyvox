@@ -184,7 +184,7 @@ pub(super) fn Edit(bot: Bot, onclose: Callback<()>) -> Element {
             div {
                 div { class: "text-xs text-txt-secondary mb-1", {texts.get("settings:bots.permissions.label")} }
                 div { class: "text-xs text-txt-tertiary mb-2", {texts.get("settings:bots.permissions.hint")} }
-                div { class: "rounded-lg bg-tint/[0.02] p-3",
+                div { class: "panel",
                     PermissionList {
                         value: now.permissions,
                         is_off_limits: is_busy,

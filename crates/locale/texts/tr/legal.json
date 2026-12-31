@@ -69,20 +69,24 @@
       "title": "4. Oynadıkların ve dinlediklerin",
       "text": "Bilgisayar uygulaması oyunları ve müziği tanır ve bunları arkadaşlarına ve seninle aynı alanı veya konuşmayı paylaşan kişilere gösterir. Buna tarayıcında oynatılan içeriğin başlığı da dahil olabilir. Bunu ayarlarda, gizlilik bölümünden kapatabilirsin. O zaman bunların hiçbiri gönderilmez."
     },
+    "reports": {
+      "title": "5. Hata raporları ve doğrudan bağlantılar",
+      "text": "Uygulamada veya sayfada bir şey başarısız olursa, kullandığın sunucuya neyin, kodun neresinde, kaç kez, hangi sürüm ve sistemde başarısız olduğu bildirilir. Bu raporlarda mesaj, ad, dosya veya hesabın yer almaz. Sunucunun işletmecisi içindir ve bize gönderilmez. Ayarlarda, gizlilik bölümünde kapatmadığın sürece açıktır.\nİşletmeci izin verirse bazı oyunlar oyuncuları birbirine doğrudan bağlar. O zaman diğer oyuncular IP adresini görebilir. Bunu aynı yerden kapatabilirsin. O zaman oyunlar yalnızca sunucu üzerinden gider."
+    },
     "others": {
-      "title": "5. Cihazının bağlandığı diğerleri",
+      "title": "6. Cihazının bağlandığı diğerleri",
       "text": "Bazı işlevler sunucun dışındaki hizmetlere bağlanır. Bu hizmetler en azından IP adresini öğrenir ve kendi gizlilik politikaları vardır:\n• GitHub: bilgisayar uygulaması güncellemeleri, oyun listesini ve ihtiyaç duyduğu bileşenleri buradan alır;\n• mesajlarda bağlantısı verilen resim, GIF, ses ve videoların siteleri ve orada GIF aradığında GIPHY;\n• YouTube, Vimeo ve Spotify: oynatıcılarından birini başlattığında;\n• Android'de, bildirimleri iletmesi için seçtiğin uygulama. Bu uygulama yalnızca şifreli içeriği görür.\nSunucu da başkalarına bağlanabilir, örneğin mesajlardaki bağlantıların gösterdiği sayfalara."
     },
     "device": {
-      "title": "6. Cihazında kalanlar",
+      "title": "7. Cihazında kalanlar",
       "text": "Uygulama ve sayfa; oturumunu, ayarlarını ve taslaklarını cihazında tutar. Çıkış yapmak o cihazdaki oturumu sonlandırır. Uygulamayı kaldırmak veya sayfanın verilerini temizlemek geri kalanını siler."
     },
     "rights": {
-      "title": "7. Hakların",
+      "title": "8. Hakların",
       "text": "Ayarlardan profilini değiştirebilir ve hesabını silebilirsin. Hesabı silmek mesajlarını, dosyalarını ve arkadaşlıklarını siler. Bazı izler kalabilir; örneğin yedeklerde, başkalarının kaydettiklerinde veya kullanılmış davetler listesinde.\nLGPD veya GDPR gibi veri koruma yasaları kapsamında erişim, kopya, düzeltme veya silme için bu verilerden sorumlu olan sunucu işletmecisine başvur. Elimizde sana verebileceğimiz veya silebileceğimiz, seninle ilgili hiçbir veri yok."
     },
     "contact": {
-      "title": "8. Değişiklikler ve iletişim",
+      "title": "9. Değişiklikler ve iletişim",
       "text": "Bu politikada önemli bir şey değişirse uygulama sana yeniden sorar. Veyvox hakkında sorun varsa github.com/bernardokcosta/veyvox adresinde bir issue aç ve oraya kişisel veri yazma, çünkü herkese açıktır. Bir sunucuyla ilgili sorular için onun işletmecisine sor."
     }
   }

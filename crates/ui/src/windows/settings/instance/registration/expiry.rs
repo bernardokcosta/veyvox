@@ -111,8 +111,8 @@ pub(super) fn Expiry(
                         key: "{name}",
                         r#type: "button",
                         "aria-pressed": "{one == choice}",
-                        class: "px-2.5 py-1 text-xs rounded transition-colors disabled:opacity-50 touch:min-h-10",
-                        class: if one == choice { "bg-accent-primary text-white" } else { "bg-surface-input text-txt-tertiary hover:text-txt-secondary" },
+                        class: "option",
+                        class: if one == choice { "option-on" } else { "option-off" },
                         disabled: is_off_limits,
                         onclick: move |_| onchoose.call(one),
                         {texts.get(name)}
@@ -125,7 +125,7 @@ pub(super) fn Expiry(
                     name: texts.get("admin:invites.form.expires"),
                     placeholder: "YYYY-MM-DD HH:MM",
                     is_off_limits,
-                    class: "input-standard w-full px-3 py-2 text-sm mt-2",
+                    class: "input-standard w-full mt-2",
                     onchange: ontype,
                 }
             }

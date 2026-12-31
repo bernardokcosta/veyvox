@@ -603,6 +603,8 @@ video {
     --glass-modal-bg: rgba(20, 20, 26, 0.82);
     --glass-border: rgba(255, 255, 255, 0.07);
     --glass-highlight: rgba(255, 255, 255, 0.05);
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --card-border: rgba(255, 255, 255, 0.06);
     --glass-ring: rgba(20, 20, 26, 0.85);
 
     /* ── Notification ── */
@@ -675,6 +677,8 @@ video {
     --glass-modal-bg: rgba(252, 252, 254, 0.94);
     --glass-border: rgba(34, 30, 72, 0.18);
     --glass-highlight: rgba(255, 255, 255, 0.7);
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --card-border: rgba(20, 20, 50, 0.1);
     --glass-ring: rgba(255, 255, 255, 0.92);
 
     --notification: 196 24 64;
@@ -899,6 +903,13 @@ video {
       0 2px 8px rgb(0 0 0 / calc(0.20 * var(--shadow-strength))),
       0 8px 24px rgb(0 0 0 / calc(0.12 * var(--shadow-strength))),
       inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* What belongs together on a page: a little lighter than the page in both themes. */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
   }
 
   /* Modal glass — center-screen dialogs with backdrop.
@@ -1163,6 +1174,314 @@ video {
   [data-viewport="desktop"] .card-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   }
+  .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+  .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+  .btn {
+    min-height: 36px;
+  }
+  /* Beside a line of text, or many of them. */
+  .btn-small {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+    min-height: 32px;
+}
+  .btn-primary {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--accent-primary) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+  @media (hover: hover) and (pointer: fine) {
+
+  .btn-primary:hover {
+    --tw-bg-opacity: 1;
+    background-color: rgb(var(--accent-primary-hover) / var(--tw-bg-opacity, 1));
+  }
+}
+  .btn-quiet {
+  background-color: rgb(var(--tint) / calc(0.06 * var(--tint-strength)));
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-primary) / var(--tw-text-opacity, 1));
+}
+  @media (hover: hover) and (pointer: fine) {
+
+  .btn-quiet:hover {
+    background-color: rgb(var(--tint) / calc(0.1 * var(--tint-strength)));
+  }
+}
+  .btn-danger {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--accent-rose) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+  @media (hover: hover) and (pointer: fine) {
+
+  .btn-danger:hover {
+    background-color: rgb(var(--accent-rose) / 0.8);
+  }
+}
+  .btn-danger-quiet {
+  background-color: rgb(var(--accent-rose) / 0.1);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-danger) / var(--tw-text-opacity, 1));
+}
+  @media (hover: hover) and (pointer: fine) {
+
+  .btn-danger-quiet:hover {
+    background-color: rgb(var(--accent-rose) / 0.2);
+  }
+}
+  .btn-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+  .btn-icon:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* One of a few things that can be on. */
+  .option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.5rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+  .option:disabled {
+  opacity: 0.5;
+}
+  .option {
+    min-height: 32px;
+  }
+  .option-on {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--accent-primary) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+  .option-off {
+  background-color: rgb(var(--tint) / calc(0.06 * var(--tint-strength)));
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-secondary) / var(--tw-text-opacity, 1));
+}
+  @media (hover: hover) and (pointer: fine) {
+
+  .option-off:hover {
+    background-color: rgb(var(--tint) / calc(0.1 * var(--tint-strength)));
+    --tw-text-opacity: 1;
+    color: rgb(var(--text-primary) / var(--tw-text-opacity, 1));
+  }
+}
+
+  /* What somebody should know, and how bad it is. */
+  .note {
+  border-radius: 0.5rem;
+  border-width: 1px;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  font-size: 13px;
+  line-height: 1.625;
+}
+  .note-danger {
+  border-color: rgb(var(--accent-rose) / 0.2);
+  background-color: rgb(var(--accent-rose) / 0.1);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-danger) / var(--tw-text-opacity, 1));
+}
+  .note-warning {
+  border-color: rgb(var(--accent-amber) / 0.2);
+  background-color: rgb(var(--accent-amber) / 0.1);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-warning) / var(--tw-text-opacity, 1));
+}
+  .note-good {
+  border-color: rgb(var(--status-online) / 0.2);
+  background-color: rgb(var(--status-online) / 0.1);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-positive) / var(--tw-text-opacity, 1));
+}
+  .note-news {
+  border-color: rgb(var(--accent-primary) / 0.25);
+  background-color: rgb(var(--accent-primary) / 0.06);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-primary) / var(--tw-text-opacity, 1));
+}
+
+  .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+  font-size: 11px;
+  font-weight: 500;
+}
+  .tag-plain {
+  background-color: rgb(var(--tint) / calc(0.06 * var(--tint-strength)));
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-secondary) / var(--tw-text-opacity, 1));
+}
+  .tag-good {
+  background-color: rgb(var(--status-online) / 0.15);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-positive) / var(--tw-text-opacity, 1));
+}
+  .tag-warning {
+  background-color: rgb(var(--accent-amber) / 0.15);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-warning) / var(--tw-text-opacity, 1));
+}
+  .tag-danger {
+  background-color: rgb(var(--accent-rose) / 0.15);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-danger) / var(--tw-text-opacity, 1));
+}
+
+  /* A part of a card, one of a list of things, and what is to be copied. */
+  .panel {
+  border-radius: 0.5rem;
+  background-color: rgb(var(--tint) / calc(0.04 * var(--tint-strength)));
+  padding: 0.75rem;
+}
+
+  .\!tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background-color: rgb(var(--accent-primary) / 0.15);
+  --tw-text-opacity: 1;
+  color: rgb(var(--accent-primary) / var(--tw-text-opacity, 1));
+}
+
+  .tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background-color: rgb(var(--accent-primary) / 0.15);
+  --tw-text-opacity: 1;
+  color: rgb(var(--accent-primary) / var(--tw-text-opacity, 1));
+}
+
+  .\!tile {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .tile {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* The fields look the same everywhere in the app, and here they fit the buttons. */
+  .settings-page .input-standard,
+  .settings-page .input-search,
+  .settings-page .input-danger {
+    border-radius: 8px;
+    min-height: 36px;
+  }
+  /* Fields and what is chosen from them stand in one row. */
+  .settings-page .field-small {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+    min-height: 32px;
+}
+
+  /* What other parts of the app show as well looks here like the rest of the page. */
+  .settings-page .document-tab {
+  border-radius: 0.5rem; min-height: 32px;
+}
+  .settings-page .document-text {
+    border-radius: 12px;
+    border-color: var(--card-border);
+    background: var(--card-bg);
+  }
+  .settings-page .sticker-primary-button,
+  .settings-page .sticker-secondary-button { min-height: 32px; }
+  .settings-page .sticker-primary-button {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+  .settings-page .sticker-secondary-button {
+  background-color: rgb(var(--tint) / calc(0.06 * var(--tint-strength)));
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-primary) / var(--tw-text-opacity, 1));
+}
+  @media (hover: hover) and (pointer: fine) {
+
+  .settings-page .sticker-secondary-button:hover {
+    background-color: rgb(var(--tint) / calc(0.1 * var(--tint-strength)));
+  }
+}
+  .settings-page .album-news {
+  border-width: 1px;
+  border-color: rgb(var(--tint) / calc(0.08 * var(--tint-strength)));
+  font-size: 13px;
+}
+  .settings-page .sticker-tile { border-radius: 8px; }
+
+  [data-touch] .btn,
+  [data-touch] .option,
+  [data-touch] .btn-icon { min-height: 40px; }
+  [data-touch] .btn-icon { min-width: 40px; }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1624,9 +1943,6 @@ video {
 .-mt-10 {
   margin-top: -2.5rem;
 }
-.-mt-2 {
-  margin-top: -0.5rem;
-}
 .-mt-5 {
   margin-top: -1.25rem;
 }
@@ -1692,6 +2008,9 @@ video {
 }
 .ml-\[-8px\] {
   margin-left: -8px;
+}
+.ml-\[18px\] {
+  margin-left: 18px;
 }
 .ml-\[5px\] {
   margin-left: 5px;
@@ -2233,9 +2552,6 @@ video {
 .w-5 {
   width: 1.25rem;
 }
-.w-52 {
-  width: 13rem;
-}
 .w-6 {
   width: 1.5rem;
 }
@@ -2259,9 +2575,6 @@ video {
 }
 .w-\[100px\] {
   width: 100px;
-}
-.w-\[136px\] {
-  width: 136px;
 }
 .w-\[13px\] {
   width: 13px;
@@ -3064,14 +3377,6 @@ video {
 .rounded-xl {
   border-radius: 0.75rem;
 }
-.rounded-b-lg {
-  border-bottom-right-radius: 0.5rem;
-  border-bottom-left-radius: 0.5rem;
-}
-.rounded-b-none {
-  border-bottom-right-radius: 0px;
-  border-bottom-left-radius: 0px;
-}
 .rounded-l-\[4px\] {
   border-top-left-radius: 4px;
   border-bottom-left-radius: 4px;
@@ -3153,9 +3458,6 @@ video {
 .border-t {
   border-top-width: 1px;
 }
-.border-t-0 {
-  border-top-width: 0px;
-}
 .border-t-2 {
   border-top-width: 2px;
 }
@@ -3186,9 +3488,6 @@ video {
 .border-accent-primary {
   --tw-border-opacity: 1;
   border-color: rgb(var(--accent-primary) / var(--tw-border-opacity, 1));
-}
-.border-accent-primary\/25 {
-  border-color: rgb(var(--accent-primary) / 0.25);
 }
 .border-accent-primary\/30 {
   border-color: rgb(var(--accent-primary) / 0.3);
@@ -3278,6 +3577,9 @@ video {
 .border-tint\/\[0\.08\] {
   border-color: rgb(var(--tint) / calc(0.08 * var(--tint-strength)));
 }
+.border-tint\/\[0\.1\] {
+  border-color: rgb(var(--tint) / calc(0.1 * var(--tint-strength)));
+}
 .border-transparent {
   border-color: transparent;
 }
@@ -3361,12 +3663,6 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(var(--accent-lavender) / var(--tw-bg-opacity, 1));
 }
-.bg-accent-lavender\/10 {
-  background-color: rgb(var(--accent-lavender) / 0.1);
-}
-.bg-accent-lavender\/15 {
-  background-color: rgb(var(--accent-lavender) / 0.15);
-}
 .bg-accent-lavender\/\[0\.08\] {
   background-color: rgb(var(--accent-lavender) / 0.08);
 }
@@ -3417,6 +3713,9 @@ video {
 .bg-accent-primary\/\[0\.06\] {
   background-color: rgb(var(--accent-primary) / 0.06);
 }
+.bg-accent-primary\/\[0\.08\] {
+  background-color: rgb(var(--accent-primary) / 0.08);
+}
 .bg-accent-rose {
   --tw-bg-opacity: 1;
   background-color: rgb(var(--accent-rose) / var(--tw-bg-opacity, 1));
@@ -3435,9 +3734,6 @@ video {
 }
 .bg-accent-rose\/30 {
   background-color: rgb(var(--accent-rose) / 0.3);
-}
-.bg-accent-rose\/5 {
-  background-color: rgb(var(--accent-rose) / 0.05);
 }
 .bg-accent-rose\/50 {
   background-color: rgb(var(--accent-rose) / 0.5);
@@ -3554,9 +3850,6 @@ video {
 .bg-status-online\/10 {
   background-color: rgb(var(--status-online) / 0.1);
 }
-.bg-status-online\/15 {
-  background-color: rgb(var(--status-online) / 0.15);
-}
 .bg-status-online\/20 {
   background-color: rgb(var(--status-online) / 0.2);
 }
@@ -3640,9 +3933,6 @@ video {
 .bg-tint\/20 {
   background-color: rgb(var(--tint) / calc(0.2 * var(--tint-strength)));
 }
-.bg-tint\/5 {
-  background-color: rgb(var(--tint) / calc(0.05 * var(--tint-strength)));
-}
 .bg-tint\/\[0\.025\] {
   background-color: rgb(var(--tint) / calc(0.025 * var(--tint-strength)));
 }
@@ -3666,9 +3956,6 @@ video {
 }
 .bg-tint\/\[0\.10\] {
   background-color: rgb(var(--tint) / calc(0.10 * var(--tint-strength)));
-}
-.bg-tint\/\[0\.12\] {
-  background-color: rgb(var(--tint) / calc(0.12 * var(--tint-strength)));
 }
 .bg-tint\/\[0\.15\] {
   background-color: rgb(var(--tint) / calc(0.15 * var(--tint-strength)));
@@ -3711,9 +3998,6 @@ video {
 }
 .bg-well\/20 {
   background-color: rgb(var(--well) / calc(0.2 * var(--well-strength)));
-}
-.bg-well\/30 {
-  background-color: rgb(var(--well) / calc(0.3 * var(--well-strength)));
 }
 .bg-white {
   --tw-bg-opacity: 1;
@@ -3884,10 +4168,6 @@ video {
   padding-left: 6px;
   padding-right: 6px;
 }
-.py-0 {
-  padding-top: 0px;
-  padding-bottom: 0px;
-}
 .py-0\.5 {
   padding-top: 0.125rem;
   padding-bottom: 0.125rem;
@@ -4002,6 +4282,9 @@ video {
 }
 .pb-6 {
   padding-bottom: 1.5rem;
+}
+.pb-8 {
+  padding-bottom: 2rem;
 }
 .pb-\[2px\] {
   padding-bottom: 2px;
@@ -4122,9 +4405,6 @@ video {
 }
 .text-right {
   text-align: right;
-}
-.align-middle {
-  vertical-align: middle;
 }
 .font-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -4624,10 +4904,6 @@ video {
 }
 .ring-inset {
   --tw-ring-inset: inset;
-}
-.ring-accent-mint {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(var(--accent-mint) / var(--tw-ring-opacity, 1));
 }
 .ring-accent-mint\/40 {
   --tw-ring-color: rgb(var(--accent-mint) / 0.4);
@@ -5564,6 +5840,10 @@ video {
 
 .tick-on, [data-theme='light'] .tick-on { border-color: rgb(var(--accent-primary)); }
 
+/* One look for the pages of the settings. A box has a radius of 12px (`.card` in base.css),
+   what stands in it one of 8px, and a badge is round. Nothing there has a colour, a height or a
+   radius of its own: docs/systems/design-system.md says which class is for what. */
+
 .placeholder\:text-txt-tertiary::placeholder {
   --tw-text-opacity: 1;
   color: rgb(var(--text-tertiary) / var(--tw-text-opacity, 1));
@@ -5587,6 +5867,10 @@ video {
 
 .last\:border-none:last-child {
   border-style: none;
+}
+
+.empty\:hidden:empty {
+  display: none;
 }
 
 .focus-within\:translate-y-0:focus-within {
@@ -5666,10 +5950,6 @@ video {
     background-color: rgb(var(--accent-amber) / 0.8);
   }
 
-  .hover\:bg-accent-lavender\/20:hover {
-    background-color: rgb(var(--accent-lavender) / 0.2);
-  }
-
   .hover\:bg-accent-mint\/10:hover {
     background-color: rgb(var(--accent-mint) / 0.1);
   }
@@ -5680,10 +5960,6 @@ video {
 
   .hover\:bg-accent-mint\/25:hover {
     background-color: rgb(var(--accent-mint) / 0.25);
-  }
-
-  .hover\:bg-accent-mint\/30:hover {
-    background-color: rgb(var(--accent-mint) / 0.3);
   }
 
   .hover\:bg-accent-mint\/90:hover {
@@ -5822,10 +6098,6 @@ video {
     background-color: rgb(var(--bg-input) / var(--tw-bg-opacity, 1));
   }
 
-  .hover\:bg-tint\/10:hover {
-    background-color: rgb(var(--tint) / calc(0.1 * var(--tint-strength)));
-  }
-
   .hover\:bg-tint\/\[0\.025\]:hover {
     background-color: rgb(var(--tint) / calc(0.025 * var(--tint-strength)));
   }
@@ -5872,11 +6144,6 @@ video {
 
   .hover\:bg-txt-warning\/10:hover {
     background-color: rgb(var(--text-warning) / 0.1);
-  }
-
-  .hover\:text-accent-lavender:hover {
-    --tw-text-opacity: 1;
-    color: rgb(var(--accent-lavender) / var(--tw-text-opacity, 1));
   }
 
   .hover\:text-accent-mint:hover {
@@ -6111,10 +6378,6 @@ video {
 
 .enabled\:active\:bg-accent-primary\/25:active:enabled {
   background-color: rgb(var(--accent-primary) / 0.25);
-}
-
-.disabled\:pointer-events-none:disabled {
-  pointer-events: none;
 }
 
 .disabled\:cursor-default:disabled {

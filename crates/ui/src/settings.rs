@@ -1,9 +1,10 @@
 //! What somebody chose on this device.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use veyvox_client::{Origin, api::Api};
 use veyvox_locale::Language;
 use veyvox_protocol::Terms;
 
@@ -38,6 +39,9 @@ pub struct Settings {
     pub keybinds: Vec<Keybind>,
     /// What was agreed to on this device, by the address of the server.
     pub accepted_terms: BTreeMap<String, Terms>,
+    /// The servers that are not told what goes wrong here. It is a choice of the account, and
+    /// this is for as long as nobody is signed in.
+    pub without_reports: BTreeSet<String>,
 }
 
 /// How large everything is, in percent.
@@ -127,6 +131,23 @@ impl Settings {
 
     pub(crate) fn save(&self, host: &dyn Host) {
         save(host, NAME, self);
+    }
+
+    /// The server that somebody chose, which hears of trouble only if they want it.
+    pub(crate) fn server(&self, api: Api) -> Api {
+        let is_silent = self.without_reports.contains(&api.origin().to_string());
+        api.reports().choose(!is_silent);
+        api
+    }
+
+    /// Remembers whether this server is told what goes wrong. Whether that is new.
+    pub(crate) fn tell_of_trouble(&mut self, origin: &Origin, is_wanted: bool) -> bool {
+        let origin = origin.to_string();
+        if is_wanted {
+            self.without_reports.remove(&origin)
+        } else {
+            self.without_reports.insert(origin)
+        }
     }
 
     /// The language to show.

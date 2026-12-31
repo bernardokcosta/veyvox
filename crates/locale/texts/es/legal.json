@@ -69,20 +69,24 @@
       "title": "4. A qué juegas y qué escuchas",
       "text": "La aplicación para ordenadores reconoce juegos y música y los muestra a tus amigos y a las personas con las que compartes un espacio o una conversación. Esto puede incluir el título de lo que se reproduce en tu navegador. Puedes desactivarlo en los ajustes, en privacidad. Entonces no se envía nada de esto."
     },
+    "reports": {
+      "title": "5. Informes de errores y conexiones directas",
+      "text": "Si algo falla en la aplicación o en la página, esta le dice al servidor que usas qué falló, en qué parte del código, cuántas veces y en qué versión y sistema. Estos informes no contienen mensajes, nombres, archivos ni tu cuenta. Son para el operador del servidor y no se nos envían a nosotros. Esto está activado salvo que lo desactives en los ajustes, en privacidad.\nSi el operador lo permite, algunos juegos conectan a los jugadores directamente entre sí. En ese caso, los demás jugadores pueden ver tu dirección IP. Puedes desactivarlo en el mismo lugar. Entonces los juegos solo pasan por el servidor."
+    },
     "others": {
-      "title": "5. Otros con los que contacta tu dispositivo",
+      "title": "6. Otros con los que contacta tu dispositivo",
       "text": "Algunas funciones contactan con servicios distintos de tu servidor. Estos conocen al menos tu dirección IP y tienen sus propias políticas de privacidad:\n• GitHub, donde la aplicación para ordenadores obtiene las actualizaciones, su lista de juegos y los componentes que necesita;\n• los sitios de las imágenes, GIF, sonidos y vídeos enlazados en los mensajes, y GIPHY cuando buscas GIF allí;\n• YouTube, Vimeo y Spotify, una vez que inicias uno de sus reproductores;\n• en Android, la aplicación que elegiste para entregar las notificaciones. Solo ve contenido cifrado.\nEl servidor también puede contactar con otros, por ejemplo las páginas a las que enlazan los mensajes."
     },
     "device": {
-      "title": "6. Qué se queda en tu dispositivo",
+      "title": "7. Qué se queda en tu dispositivo",
       "text": "La aplicación y la página guardan tu sesión, tus ajustes y tus borradores en tu dispositivo. Cerrar sesión pone fin a la sesión en él. Desinstalar la aplicación o borrar los datos de la página elimina el resto."
     },
     "rights": {
-      "title": "7. Tus derechos",
+      "title": "8. Tus derechos",
       "text": "En los ajustes puedes cambiar tu perfil y eliminar tu cuenta. Eso elimina tus mensajes, archivos y amistades. Pueden quedar algunos rastros, por ejemplo en copias de seguridad, en lo que otros hayan guardado o en la lista de invitaciones usadas.\nPara solicitar el acceso, una copia, una rectificación o la supresión conforme a la legislación de protección de datos, como la LGPD o el RGPD, contacta con el operador del servidor, que es el responsable de estos datos. No tenemos ningún dato sobre ti que podamos entregar o eliminar."
     },
     "contact": {
-      "title": "8. Cambios y contacto",
+      "title": "9. Cambios y contacto",
       "text": "Si cambia algo importante en esta política, la aplicación vuelve a preguntarte. Si tienes preguntas sobre Veyvox, abre una incidencia en github.com/bernardokcosta/veyvox y no escribas allí datos personales, porque es público. Para preguntas sobre un servidor, consulta a su operador."
     }
   }

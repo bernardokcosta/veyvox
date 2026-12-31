@@ -3,6 +3,21 @@ use dioxus::prelude::*;
 use super::shapes;
 use crate::parts::Drawn;
 
+/// Rows that belong together, in a box under their name.
+#[component]
+pub(super) fn Rows(#[props(default, into)] title: Option<String>, children: Element) -> Element {
+    rsx! {
+        div { class: "px-4 mb-5",
+            if let Some(title) = title {
+                div { class: "text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider px-1 mb-1.5",
+                    {title}
+                }
+            }
+            div { class: "card overflow-hidden", {children} }
+        }
+    }
+}
+
 /// Something in a list that leads to another screen.
 #[component]
 pub(super) fn Row(
@@ -16,13 +31,10 @@ pub(super) fn Row(
     rsx! {
         button {
             r#type: "button",
-            class: "w-full flex items-center gap-3 px-4 py-3.5 hover:bg-interactive-hover text-left transition-colors",
+            class: "w-full flex items-center gap-3 px-3.5 py-2.5 min-h-[52px] hover:bg-interactive-hover text-left transition-colors",
             onclick: move |_| onopen.call(()),
-            Drawn {
-                shape,
-                size: 20,
-                line: 1.5,
-                class: "text-txt-secondary flex-shrink-0",
+            div { class: "w-8 h-8 rounded-lg bg-accent-primary/15 text-accent-primary flex items-center justify-center flex-shrink-0",
+                Drawn { shape, size: 18, line: 1.6 }
             }
             span { class: "text-sm text-txt-primary flex-1 min-w-0", {label} }
             if has_news {

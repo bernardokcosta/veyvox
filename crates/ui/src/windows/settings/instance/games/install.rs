@@ -6,6 +6,7 @@ use veyvox_protocol::games::{
     Decisions, InstallPreview, InstallRequest, InstalledGame, OptionalPermission,
 };
 
+use super::super::parts::{Label, Line};
 use super::{
     Alert,
     access::{DirectSwitch, Permissions},
@@ -16,8 +17,6 @@ use crate::{
     parts::{Spinner, Tone, use_toasts},
     texts::use_texts,
 };
-
-use super::super::parts::Line;
 
 const WARNING: &str = "M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z";
 
@@ -119,12 +118,11 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
         "admin:games.add.submit"
     };
     rsx! {
-        div { class: "rounded-xl bg-tint/[0.025] border border-tint/[0.06] p-4 space-y-3",
-            div { class: "text-sm font-medium text-txt-primary", {texts.get("admin:games.add.title")} }
+        div {
+        Label { text: texts.get("admin:games.add.title") }
+        div { class: "card p-4 space-y-3",
             div { class: "space-y-1.5",
-                div { class: "block text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider",
-                    {label.clone()}
-                }
+                div { class: "text-xs text-txt-secondary", {label.clone()} }
                 div { class: "flex flex-wrap gap-2",
                     Line {
                         value: address(),
@@ -141,7 +139,7 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
                     }
                     button {
                         r#type: "button",
-                        class: "inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-50 shrink-0 touch:min-h-10",
+                        class: "btn btn-primary shrink-0",
                         disabled: is_busy || address.read().trim().is_empty(),
                         onclick: move |_| read.call(()),
                         if is_busy {
@@ -154,9 +152,9 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
             if let Some(text) = problem() {
                 Alert { text }
             }
-            div { class: "rounded-lg bg-accent-amber/10 border border-accent-amber/20 px-3 py-2 text-xs text-txt-secondary flex items-start gap-2",
+            div { class: "note note-warning flex items-start gap-2",
                 svg {
-                    class: "w-4 h-4 text-accent-amber flex-shrink-0 mt-0.5",
+                    class: "w-4 h-4 text-txt-warning flex-shrink-0 mt-0.5",
                     width: "16",
                     height: "16",
                     view_box: "0 0 24 24",
@@ -179,6 +177,7 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
                     onclose: move |()| shown.set(None),
                 }
             }
+        }
         }
     }
 }

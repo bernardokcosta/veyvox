@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use super::page::Title;
 use crate::{
     account::use_api,
     host::use_host,
@@ -152,16 +153,15 @@ pub(super) fn Downloads() -> Element {
     let all = texts.get("settings:desktopDownload.allReleases");
     rsx! {
         div {
+            class: "space-y-5",
             onresize: move |event| {
                 if let Ok(size) = event.get_border_box_size() {
                     is_narrow.set(size.width <= LEAST_WIDTH_FOR_TWO);
                 }
             },
-            h2 { class: "text-lg font-semibold text-txt-primary mb-6",
-                {texts.get("settings:desktopDownload.title")}
-            }
+            Title { title: texts.get("settings:desktopDownload.title") }
             if let Some(now) = choice() {
-                div { class: "mb-5 space-y-3",
+                div { class: "space-y-3",
                     if let Some((system, _)) = own {
                         Own {
                             system,
@@ -242,12 +242,12 @@ fn Own(
     let texts = use_texts();
     let say = |what: &str| texts.get(&format!("settings:desktopDownload.{what}.{}", code(system)));
     rsx! {
-        section { class: "rounded-2xl border border-accent-primary/30 bg-tint/[0.05] p-5",
+        section { class: "rounded-xl border border-accent-primary/30 bg-tint/[0.05] p-4",
             div { class: "flex items-center justify-between gap-3",
                 Name { system, is_large: true }
-                span { class: "glass-pill shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-txt-secondary",
+                span { class: "tag tag-plain shrink-0",
                     span {
-                        class: "w-1.5 h-1.5 rounded-full bg-accent-mint",
+                        class: "w-1.5 h-1.5 rounded-full bg-status-online",
                         "aria-hidden": "true",
                     }
                     {say("tag")}
@@ -258,7 +258,7 @@ fn Own(
             div { class: "mt-4 flex flex-wrap items-center gap-x-3 gap-y-2",
                 a {
                     href: address,
-                    class: "px-4 py-2 text-sm font-medium text-white bg-accent-primary hover:bg-accent-primary-hover rounded-lg transition-colors",
+                    class: "btn btn-primary",
                     {say("download")}
                 }
                 if let Some(version) = version {
@@ -280,7 +280,7 @@ fn Other(system: Os, address: String, children: Element) -> Element {
     let texts = use_texts();
     let say = |what: &str| texts.get(&format!("settings:desktopDownload.{what}.{}", code(system)));
     rsx! {
-        section { class: "min-w-0 rounded-2xl border border-tint/[0.04] bg-tint/[0.03] p-4",
+        section { class: "min-w-0 card p-4",
             Name { system, is_large: false }
             p { class: "mt-2 text-xs text-txt-tertiary", {say("covers")} }
             div { class: "mt-3 flex flex-wrap gap-2", {children} }
@@ -385,7 +385,7 @@ fn Segments<T: Copy + PartialEq + 'static>(
     };
     rsx! {
         div {
-            class: "inline-flex gap-0.5 rounded-lg bg-surface-input p-0.5",
+            class: "inline-flex gap-1.5",
             role: "radiogroup",
             "aria-label": name,
             onkeydown: step,
@@ -396,8 +396,8 @@ fn Segments<T: Copy + PartialEq + 'static>(
                     role: "radio",
                     "aria-checked": way == now,
                     tabindex: if way == now { "0" } else { "-1" },
-                    class: "px-3 py-1 touch:min-h-10 text-xs rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60",
-                    class: if way == now { "bg-tint/[0.12] text-txt-primary" } else { "text-txt-tertiary hover:text-txt-secondary" },
+                    class: "option outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60",
+                    class: if way == now { "option-on" } else { "option-off" },
                     onmounted: move |event| fields.write().push((at, event.data())),
                     onclick: move |_| onchange.call(way),
                     {name}

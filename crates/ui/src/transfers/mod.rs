@@ -545,8 +545,8 @@ impl Transfers {
                     say(moved, whole == Some(moved));
                 };
                 download(&http, from, to, true, hear).await?;
-                let is_there = self.host.peek().deliver(to).await;
-                if !is_there {
+                let delivery = self.host.peek().deliver(to);
+                if !delivery.await {
                     let error = std::io::Error::other("the system does not take it");
                     return Err(NotMoved::Here(error));
                 }

@@ -154,7 +154,7 @@ pub(super) fn Cleaning(
                 name: texts.get(name),
                 is_wrong: !is_sensible,
                 is_off_limits: is_busy(),
-                class: "input-standard {width} px-2 py-1 text-sm text-center",
+                class: "input-standard {width} text-center",
                 onchange: change_age,
             }
         }
@@ -224,19 +224,13 @@ fn Came(what: What, cleanup: Cleanup) -> Element {
     let texts = use_texts();
     let records = cleanup.deleted_attachment_records;
     let (color, title) = if cleanup.dry_run {
-        (
-            "bg-accent-amber/10 border border-accent-amber/30 text-accent-amber",
-            "admin:storage.cleanup.previewResult",
-        )
+        ("note-warning", "admin:storage.cleanup.previewResult")
     } else {
-        (
-            "bg-status-online/10 border border-status-online/30 text-status-online",
-            "admin:storage.cleanup.complete",
-        )
+        ("note-good", "admin:storage.cleanup.complete")
     };
     let errors = cleanup.errors.len() as u64;
     rsx! {
-        div { class: "p-2 rounded text-sm {color}",
+        div { class: "note {color}",
             div { class: "font-medium mb-1", {texts.get(title)} }
             div {
                 {summary(texts, what.found(), &cleanup)}

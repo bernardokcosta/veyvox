@@ -1,23 +1,56 @@
 //! What goes wrong here and not between client and server, told to whoever runs the server.
 
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 use veyvox_call::session::{Connection, Trouble as CallTrouble};
-use veyvox_client::reports::{CRASHED_AT, Trouble};
+use veyvox_client::{
+    api::Api,
+    reports::{CRASHED_AT, Trouble, next_logged},
+};
 
-use crate::{account::Account, calls::Phone, host::use_host};
+use crate::{
+    account::Known,
+    calls::Phone,
+    host::use_host,
+    settings::{self, use_settings},
+};
 
-/// Tells about calls that fail, and about a crash of this app the last time.
-pub(crate) fn use_troubles(phone: &Phone, account: Account) {
+/// Tells about calls that fail, errors in the log, and a crash of this app the last time.
+/// Only as far as whoever is signed in wants that.
+pub(crate) fn use_troubles(phone: &Phone, api: ReadSignal<Api>, known: Known) {
     let phone = *phone;
     let host = use_host();
+    let settings = use_settings();
+    // Before the effects of the first drawing, so that the choice of last time is heard first.
+    use_hook(|| settings.peek().server(api.peek().clone()));
+    let chosen = use_memo(move || {
+        let world = known.read();
+        Some(world.as_ref()?.me().own?.error_reports)
+    });
+    let choice_host = Rc::clone(&host);
     use_effect(move || {
-        let Some(api) = &*account.read() else {
+        let Some(is_wanted) = chosen() else {
             return;
         };
+        let api = api.peek().clone();
+        let mut next = settings.peek().clone();
+        if next.tell_of_trouble(api.origin(), is_wanted) {
+            settings::change(&*choice_host, settings, |settings| *settings = next);
+        }
+        api.reports().choose(is_wanted);
+    });
+    use_effect(move || {
         let kept = host.load(CRASHED_AT).unwrap_or_default();
         if let Ok(Some(place)) = serde_json::from_str::<Option<String>>(&kept) {
             host.save(CRASHED_AT, "null".to_owned());
-            api.reports().tell(Trouble::Crash(place));
+            api.read().reports().tell(Trouble::Crash(place));
+        }
+    });
+    use_future(move || async move {
+        loop {
+            let trouble = next_logged().await;
+            api.peek().reports().tell(trouble);
         }
     });
 
@@ -27,8 +60,8 @@ pub(crate) fn use_troubles(phone: &Phone, account: Account) {
         of_call(session.connection(), session.trouble())
     });
     use_effect(move || {
-        if let (Some(trouble), Some(api)) = (trouble(), &*account.peek()) {
-            api.reports().tell(trouble);
+        if let Some(trouble) = trouble() {
+            api.peek().reports().tell(trouble);
         }
     });
 }

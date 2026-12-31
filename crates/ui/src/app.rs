@@ -201,7 +201,8 @@ pub fn App() -> Element {
     use_future(move || {
         let host = Rc::clone(&start_host);
         async move {
-            stage.set(first_stage(&*host, &settings.peek().clone()).await);
+            let chosen = settings.peek().clone();
+            stage.set(first_stage(&*host, &chosen).await);
             if *wants_choice.peek() {
                 choose_server(stage);
             }
@@ -403,7 +404,7 @@ async fn first_stage(host: &dyn Host, settings: &Settings) -> Stage {
     };
     host.show_pictures_of(&origin);
     let token = host.token(&origin).await;
-    let api = Api::new(host.http(), origin);
+    let api = settings.server(Api::new(host.http(), origin));
     match token {
         Some(token) => Stage::Inside(api, token),
         None => Stage::SignedOut(api),
@@ -425,7 +426,7 @@ fn Inside(api: ReadSignal<Api>, token: ReadSignal<Token>) -> Element {
     let mut desk = use_context_provider(|| Desk::new(known, account));
     let phone = use_phone_provider(use_context(), known, desk);
     use_look_of_call();
-    use_troubles(&phone, account);
+    use_troubles(&phone, api, known);
     let board = use_board_provider(&phone, desk);
     use_library_provider();
     let arcade = use_arcade_provider(&phone, known, desk);

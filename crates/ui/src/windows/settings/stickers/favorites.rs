@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 use veyvox_domain::stickers::PackId;
 use veyvox_protocol::stickers::{Favorite, Sticker};
 
-use super::BOX;
+use crate::parts::Group;
 use crate::{
     stickers::{AlbumDesk, LineForm, small},
     texts::use_texts,
@@ -29,13 +29,12 @@ pub(super) fn Favorites(
         );
     };
     rsx! {
-        div { class: BOX,
-            h3 { class: "text-sm font-semibold text-txt-primary", {texts.get("settings:stickers.favorites")} }
-            p { class: "mt-1 text-xs text-txt-tertiary", {texts.get("settings:stickers.favoritesHint")} }
+        Group { title: texts.get("settings:stickers.favorites"),
+            p { class: "text-xs text-txt-tertiary", {texts.get("settings:stickers.favoritesHint")} }
             for sticker in adding().filter(|_| has_album) {
                 LineForm {
                     key: "{sticker.id.as_str()}",
-                    class: "mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-border-soft bg-surface-base/50 p-2",
+                    class: "mt-3 flex flex-wrap items-center gap-2 panel",
                     first_name: sticker.name.clone(),
                     label: texts.get("settings:stickers.itemName"),
                     does: texts.get("chat:stickers.addMore"),
@@ -78,7 +77,7 @@ fn Tile(
     rsx! {
         div {
             title: "{shown.name}",
-            class: "group relative aspect-square rounded-lg bg-surface-base p-1.5",
+            class: "group relative aspect-square rounded-lg bg-tint/[0.04] p-1.5",
             img {
                 src: small(&shown.token),
                 alt: "{shown.name}",
@@ -89,7 +88,7 @@ fn Tile(
                     r#type: "button",
                     disabled: !can_add,
                     "aria-label": "{add}: {shown.name}",
-                    class: "min-w-0 flex-1 truncate rounded bg-accent-primary text-surface-base text-ui-micro disabled:opacity-40",
+                    class: "min-w-0 flex-1 truncate rounded-lg bg-accent-primary text-white text-ui-micro disabled:opacity-40",
                     onclick: move |_| {
                         if can_add {
                             onadd.call(sticker.peek().clone());
@@ -100,7 +99,7 @@ fn Tile(
                 button {
                     r#type: "button",
                     "aria-label": "{remove}: {shown.name}",
-                    class: "rounded bg-surface-overlay px-1 py-0.5 text-ui-micro text-accent-rose touch:min-h-10",
+                    class: "rounded-lg bg-surface-overlay px-1.5 py-0.5 text-ui-micro text-txt-danger touch:min-h-10",
                     onclick: move |_| {
                         let id = sticker.peek().id.clone();
                         desk.change(async move |api| api.drop_sticker(&id).await, |()| {});

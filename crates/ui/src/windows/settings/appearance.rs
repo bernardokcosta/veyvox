@@ -125,7 +125,7 @@ fn Size() -> Element {
                 }
                 button {
                     r#type: "button",
-                    class: "px-3 py-2 rounded-md bg-tint/5 hover:bg-tint/10 text-sm text-txt-primary disabled:opacity-50 touch:min-h-10",
+                    class: "btn btn-quiet",
                     disabled: scale == Scale::default(),
                     onclick: move |_| choose.call(Scale::default()),
                     {texts.get("settings:interfaceScale.reset")}

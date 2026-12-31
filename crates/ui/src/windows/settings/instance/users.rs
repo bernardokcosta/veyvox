@@ -180,7 +180,7 @@ pub(super) fn Users() -> Element {
     let current = filter();
     let failed = failure().map(|failure| texts.failure(&failure));
     rsx! {
-        div { class: "space-y-4",
+        div { class: "space-y-5",
             Heading {
                 title: texts.get("admin:users.title"),
                 hint: texts.get("admin:users.description"),
@@ -241,7 +241,7 @@ pub(super) fn Users() -> Element {
 
 #[component]
 fn Filters(filter: Filter, onchange: Callback<Filter>) -> Element {
-    const FIELD: &str = "input-search text-xs py-1 h-7";
+    const FIELD: &str = "input-search";
     let texts = use_texts();
     let filter = use_memo(use_reactive!(|filter| filter));
     let choices = |keys: &[(&'static str, &str)]| -> Vec<(&'static str, String)> {
@@ -326,7 +326,7 @@ fn Day(name: String, value: String, onchange: Callback<String>) -> Element {
                 name: name.clone(),
                 placeholder: name,
                 is_wrong,
-                class: if is_wrong { "input-search text-xs px-2 py-1 h-7 w-[136px] text-txt-danger" } else { "input-search text-xs px-2 py-1 h-7 w-[136px]" },
+                class: if is_wrong { "input-search w-[150px] text-txt-danger" } else { "input-search w-[150px]" },
                 onchange,
             }
         }
@@ -356,8 +356,8 @@ fn Row(
     rsx! {
         div {
             div {
-                class: "flex items-center gap-3 rounded-lg bg-tint/[0.02] p-3.5",
-                class: if has_password { "rounded-b-none" },
+                class: "flex items-center gap-3 card p-3",
+                class: if has_password { "mb-1.5" },
                 div { class: faded,
                     Avatar {
                         picture: user.avatar.clone(),
@@ -380,7 +380,7 @@ fn Row(
                     }
                     div { class: "flex items-center gap-1.5 mt-0.5",
                         if user.is_admin {
-                            span { class: "px-1.5 py-0.5 text-[10px] font-medium rounded bg-accent-amber/20 text-accent-amber",
+                            span { class: "tag tag-warning",
                                 {texts.get("admin:users.badge.admin")}
                             }
                         }
@@ -388,7 +388,7 @@ fn Row(
                             BotBadge {}
                         }
                         if is_deleted {
-                            span { class: "px-1.5 py-0.5 text-[10px] font-medium rounded bg-accent-rose/20 text-accent-rose",
+                            span { class: "tag tag-danger",
                                 {texts.get("admin:users.badge.deleted")}
                             }
                         }
@@ -402,7 +402,7 @@ fn Row(
                         Act {
                             shape: SHIELD,
                             name: texts.get(if user.is_admin { "admin:users.actions.demote" } else { "admin:users.actions.promote" }),
-                            class: if user.is_admin { "text-accent-amber hover:bg-accent-amber/10" } else { "text-txt-tertiary hover:text-txt-secondary hover:bg-tint/[0.06]" },
+                            class: if user.is_admin { "text-txt-warning hover:bg-accent-amber/10" } else { "text-txt-tertiary hover:text-txt-secondary hover:bg-tint/[0.06]" },
                             onclick: move |()| {
                                 if to_demote.is_admin {
                                     onplan.call(Plan::Demote(to_demote.clone()));
@@ -421,7 +421,7 @@ fn Row(
                             shape: BIN,
                             name: texts.get(if is_self { "admin:users.actions.selfDelete" } else { "admin:users.actions.delete" }),
                             is_off_limits: is_self,
-                            class: if is_self { "text-txt-tertiary/30 cursor-not-allowed" } else { "text-txt-tertiary hover:text-accent-rose hover:bg-accent-rose/10" },
+                            class: if is_self { "text-txt-tertiary/30 cursor-not-allowed" } else { "text-txt-tertiary hover:text-txt-danger hover:bg-accent-rose/10" },
                             onclick: move |()| onplan.call(Plan::Delete(to_delete.clone())),
                         }
                     }
@@ -445,7 +445,7 @@ fn Act(
     rsx! {
         button {
             r#type: "button",
-            class: "p-1.5 rounded transition-colors {class} touch:p-2.5",
+            class: "btn-icon {class}",
             title: name.clone(),
             "aria-label": name,
             disabled: is_off_limits,
@@ -475,7 +475,7 @@ fn Password(password: String, onseen: Callback<()>) -> Element {
     let host = use_host();
     let to_copy = password.clone();
     rsx! {
-        div { class: "p-3 bg-status-online/10 border border-status-online/30 border-t-0 rounded-b-lg",
+        div { class: "note note-good",
             div { class: "flex items-center justify-between gap-2",
                 div { class: "text-xs text-txt-secondary", {texts.get("admin:users.tempPassword.label")} }
                 button {
@@ -486,12 +486,12 @@ fn Password(password: String, onseen: Callback<()>) -> Element {
                 }
             }
             div { class: "mt-1.5 flex items-center gap-2",
-                code { class: "px-2 py-1 bg-well/30 rounded text-sm font-mono text-status-online select-all",
+                code { class: "px-2 py-1 bg-tint/[0.06] rounded-lg text-sm font-mono text-txt-positive select-all",
                     {password}
                 }
                 button {
                     r#type: "button",
-                    class: "px-2 py-1 bg-tint/[0.06] hover:bg-tint/[0.1] text-txt-secondary text-xs rounded transition-colors touch:min-h-10",
+                    class: "btn btn-small btn-quiet",
                     onclick: move |_| host.copy(to_copy.clone()),
                     {texts.get("common:actions.copy")}
                 }
@@ -503,7 +503,7 @@ fn Password(password: String, onseen: Callback<()>) -> Element {
 
 #[component]
 fn Pages(page: u32, total: i64, onturn: Callback<u32>) -> Element {
-    const BUTTON: &str = "px-3 py-1 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed touch:min-h-10";
+    const BUTTON: &str = "btn btn-small btn-quiet";
     let texts = use_texts();
     let last = pages(total);
     if last <= 1 {

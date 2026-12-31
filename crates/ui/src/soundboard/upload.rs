@@ -176,7 +176,11 @@ pub(super) fn Upload(
             return;
         }
         spawn(async move {
-            while let Some(now) = *preview.peek() {
+            loop {
+                let now = *preview.peek();
+                let Some(now) = now else {
+                    break;
+                };
                 #[expect(clippy::cast_precision_loss, reason = "it is a short time")]
                 let gone = (now_ms() - now.since) as f64 / 1000.0;
                 playhead.set(Some(now.from + gone.min(now.length)));

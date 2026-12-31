@@ -24,6 +24,7 @@ use jni::{
 };
 use ndk::native_window::NativeWindow;
 use veyvox_java::{Told, bridge};
+use veyvox_native::troubles;
 use veyvox_ui::Call;
 
 use crate::{
@@ -116,6 +117,7 @@ fn begin(
     spoken::begin();
     let folder = PathBuf::from(folder.try_to_string(env)?);
     let spare = PathBuf::from(spare.try_to_string(env)?);
+    troubles::keep_crashes(&folder);
     let (window, shared) = Loop::new();
     shared.queue.push(Event::Density(density.into()));
     if WINDOW.set(shared).is_err() {
