@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { until } from './cdp.mjs';
+import { endWithUs, until } from './cdp.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
 const LOCALHOST = '127.0.0.1';
@@ -114,7 +114,7 @@ export async function openStand() {
   let server;
 
   const start = async () => {
-    server = spawn(program, [], { cwd: directory, stdio: ['ignore', log, log], env: environment });
+    server = endWithUs(spawn(program, [], { cwd: directory, stdio: ['ignore', log, log], env: environment }));
     await until('the server', async () => (await fetch(`${origin}/api/health`)).ok, 20_000);
   };
   const stop = async () => {

@@ -10,6 +10,8 @@ const PLACES = [
   '/usr/bin/google-chrome',
   '/usr/bin/chromium',
 ];
+/** The first time the browser compiles all of it, and what tests are given is large. */
+const FIRST_PAGE = 60_000;
 const CONTROL_KEY = 2;
 const KEYS = { Enter: { windowsVirtualKeyCode: 13, text: '\r' }, Escape: { windowsVirtualKeyCode: 27 }, a: { windowsVirtualKeyCode: 65 } };
 
@@ -50,8 +52,11 @@ export function browserProgram() {
   return program;
 }
 
-/** Opens a browser with a profile of its own. `before` runs in every page before its own scripts. */
-export async function openPerson(name, directory, url, { before, userAgent } = {}) {
+/**
+ * Opens a browser with a profile of its own. `before` runs in every page before its own scripts.
+ * One that `isBroken` is not waited for.
+ */
+export async function openPerson(name, directory, url, { before, userAgent, isBroken = false } = {}) {
   const browser = await launch({
     executable: browserProgram(),
     profile: path.join(directory, `browser-${name}`),
@@ -72,6 +77,7 @@ export async function openPerson(name, directory, url, { before, userAgent } = {
   if (before) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${before})()` });
   if (userAgent) await page.send('Emulation.setUserAgentOverride', { userAgent });
   await page.send('Page.navigate', { url });
+  if (!isBroken) await until(`the page of ${name}`, () => page.evaluate("!!document.querySelector('button, input')"), FIRST_PAGE);
 
   const locate = async (thing, isSelector) => {
     const find = () => page.evaluate(`(() => {

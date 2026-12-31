@@ -140,7 +140,7 @@ test('a page of before that does not run any more is replaced without its help',
       event.respondWith(kept.then((it) => it.match(path)).then((it) => it ?? fetch(event.request)));
     });`);
   deliver(broken);
-  await open();
+  await open({ isBroken: true });
   await until('the old page to be kept', () => alice.evaluate('!!navigator.serviceWorker.controller'));
 
   deliver(BUILT);

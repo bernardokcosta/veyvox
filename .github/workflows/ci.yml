@@ -170,7 +170,8 @@ jobs:
           cargo run --locked -p veyvox-page -- target/page --fast
           cargo build --locked -p veyvox
           cargo build --locked -p veyvox-game-js --profile game-engine --target wasm32-wasip1
-          node --test --test-concurrency=1 "crates/page/tests/browser/*.test.mjs"
+          # One that fails may leave a browser open, which would keep this waiting for an hour.
+          node --test --test-force-exit --test-concurrency=1 "crates/page/tests/browser/*.test.mjs"
 
   # Apart from the others because mediasoup is C++ that takes minutes to build.
   media:

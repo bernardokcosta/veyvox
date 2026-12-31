@@ -19,6 +19,14 @@ export async function until(what, check, timeout = 10_000) {
   throw new Error(`Timed out waiting for ${what}${last ? `: ${last.message}` : ''}`);
 }
 
+/** Ends a program with this one, whatever a test left open. */
+export function endWithUs(child) {
+  const end = () => child.kill();
+  process.once('exit', end);
+  child.once('exit', () => process.off('exit', end));
+  return child;
+}
+
 /** One connection for the whole browser; every page and isolated frame is a session on it. */
 class Connection {
   #next = 1;
@@ -133,10 +141,10 @@ export class Page {
 
 export async function launch({ executable, profile, args = [], prefix = [], env = process.env }) {
   fs.mkdirSync(profile, { recursive: true });
-  const child = spawn(executable, [
+  const child = endWithUs(spawn(executable, [
     ...prefix, `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check',
     '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...args,
-  ], { stdio: 'ignore', env });
+  ], { stdio: 'ignore', env }));
   const portFile = path.join(profile, 'DevToolsActivePort');
   const [port, browserPath] = await until('the browser', () => {
     const lines = fs.readFileSync(portFile, 'utf8').split('\n');
