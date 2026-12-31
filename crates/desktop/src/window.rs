@@ -195,8 +195,13 @@ fn for_system(
 ) -> WindowAttributes {
     use dioxus_native::winit::platform::windows::WindowAttributesWindows;
 
-    let own = WindowAttributesWindows::default().with_taskbar_icon(icon());
-    attributes.with_platform_attributes(Box::new(own))
+    let own = WindowAttributesWindows::default()
+        .with_taskbar_icon(icon())
+        // It keeps its shadow and round corners without a bar of the system.
+        .with_undecorated_shadow(true);
+    attributes
+        .with_decorations(false)
+        .with_platform_attributes(Box::new(own))
 }
 
 /// The desktop finds the name and the icon of the app by its id.
@@ -211,6 +216,7 @@ fn for_system(
         x11::WindowAttributesX11,
     };
 
+    let attributes = attributes.with_decorations(false);
     let id = computer.identity.id.as_str();
     if event_loop.is_wayland() {
         let own = WindowAttributesWayland::default().with_name(id, id);
@@ -221,14 +227,21 @@ fn for_system(
     }
 }
 
-/// macOS knows everything from the bundle.
+/// macOS knows the name and the icon from the bundle. Its three buttons lie on the bar of the
+/// app.
 #[cfg(target_os = "macos")]
 fn for_system(
     attributes: WindowAttributes,
     _event_loop: &EventLoop,
     _computer: &Computer,
 ) -> WindowAttributes {
-    attributes
+    use dioxus_native::winit::platform::macos::WindowAttributesMacOS;
+
+    let own = WindowAttributesMacOS::default()
+        .with_titlebar_transparent(true)
+        .with_title_hidden(true)
+        .with_fullsize_content_view(true);
+    attributes.with_platform_attributes(Box::new(own))
 }
 
 /// The user interface, once there is a window that says which colours the system uses.

@@ -78,12 +78,6 @@
     }
   },
   "activity": {
-    "title": "Aktiiviset nyt",
-    "quietTitle": "Nyt on hiljaista…",
-    "quietDescription": "Kun kaveri aloittaa toiminnan — pelaa peliä tai hengailee äänessä — näytämme sen tässä!",
-    "online": "Paikalla — {{n}}",
-    "offline": "Poissa — {{n}}",
-    "resizeHandle": "Muuta kaverilistan kokoa",
     "types": {
       "playing": "Pelaa peliä",
       "listening": "Kuuntelee musiikkia",

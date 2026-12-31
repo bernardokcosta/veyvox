@@ -103,6 +103,10 @@
     "close": "Zavřít okno",
     "toggleFullScreen": "Přepnout celou obrazovku"
   },
+  "window": {
+    "maximize": "Maximalizovat",
+    "restore": "Obnovit velikost"
+  },
   "update": {
     "notificationReady": "Aktualizace Veyvox připravena",
     "notificationRestart": "Klikni pro restart a instalaci verze {{version}}.",

@@ -46,6 +46,9 @@
     --app-vw: calc(1vw / var(--interface-scale));
   }
 
+  /* What covers the page leaves the bar of the window free, where the app draws one. */
+  .fixed.inset-0 { top: var(--titlebar-inset); }
+
   /* What people wrote has the direction of its own first letter, line by line. */
   [dir="auto"] { unicode-bidi: plaintext; }
 

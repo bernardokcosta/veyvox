@@ -11,6 +11,7 @@ use super::{
 };
 use crate::{
     account::{Known, use_view},
+    bar::use_top,
     frame::use_edges_of_frame,
     layers::{Corner, Dragging, use_layers},
     measure,
@@ -32,6 +33,8 @@ const EXPAND: &str = "M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z";
 struct Room {
     width: f64,
     height: f64,
+    /// Where the bar of the window ends.
+    top: f64,
     /// Where the spaces at the left end.
     left: f64,
     /// Where the own area ends, and where it begins from above.
@@ -56,7 +59,7 @@ impl Room {
     /// The nearest place where it hides nothing that is needed.
     fn nearest(self, at: Corner) -> Corner {
         let x = at.x.min(self.furthest_right()).max(self.left + MARGIN);
-        let y = at.y.min(self.lowest(x)).max(MARGIN);
+        let y = at.y.min(self.lowest(x)).max(self.top + MARGIN);
         Corner::new(x, y)
     }
 
@@ -171,6 +174,7 @@ fn Floater(tile: ReadSignal<Tile>, id: ReadSignal<ConversationId>) -> Element {
     let layers = use_layers();
     let edges = use_edges_of_frame();
     let look = use_look();
+    let top = use_top();
     let known: Known = use_context();
     let mut place = use_place();
     let mut is_put_away = look.is_put_away;
@@ -180,6 +184,7 @@ fn Floater(tile: ReadSignal<Tile>, id: ReadSignal<ConversationId>) -> Element {
         Room {
             width: size.width,
             height: size.height,
+            top: top.height().into(),
             left: edges.rail,
             own: (edges.own.0, size.height - edges.own.1),
             floor: edges.floor,
@@ -301,6 +306,7 @@ mod tests {
     const ROOM: Room = Room {
         width: 1280.0,
         height: 800.0,
+        top: 0.0,
         left: 72.0,
         own: (300.0, 720.0),
         floor: 70.0,

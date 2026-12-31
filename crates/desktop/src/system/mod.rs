@@ -16,7 +16,7 @@ use tokio::sync::watch;
 use veyvox_locale::Catalog;
 use veyvox_native::inbox::Calls;
 use veyvox_platform::{instance::Instance, notices::Permission};
-use veyvox_ui::{Autostart, Call, Notice, Notices, WindowState};
+use veyvox_ui::{Autostart, Call, Notice, Notices, WindowShape, WindowState};
 
 #[cfg(target_os = "linux")]
 pub(crate) use self::keys::desktop::NAME as DESKTOP_KEYS;
@@ -51,6 +51,7 @@ impl System {
             view: watch::Sender::new(WindowState {
                 is_visible: true,
                 is_in_front: false,
+                shape: WindowShape::Free,
             }),
             parts: OnceCell::new(),
         }
@@ -84,6 +85,16 @@ impl System {
 
     pub(crate) fn is_visible(&self) -> bool {
         self.view.borrow().is_visible
+    }
+
+    /// How much of the screen the window takes.
+    pub(crate) fn shape(&self) -> WindowShape {
+        self.view.borrow().shape
+    }
+
+    pub(crate) fn set_shape(&self, shape: WindowShape) {
+        self.view
+            .send_if_modified(|view| replace(&mut view.shape, shape) != shape);
     }
 
     pub(crate) fn set_attention(&self, has_attention: bool) {
@@ -154,6 +165,13 @@ impl System {
         let switch = self.parts.get().and_then(|parts| parts.autostart.as_ref());
         veyvox_platform::mac::was_started_by_login()
             && switch.is_some_and(autostart::Switch::is_hidden)
+    }
+
+    /// Asks the thread of the window for something.
+    pub(crate) fn order(&self, order: Order) {
+        if let Some(parts) = self.parts.get() {
+            parts.orders.give(order);
+        }
     }
 
     /// Asks the thread of the window for something, later.

@@ -76,12 +76,6 @@
     }
   },
   "activity": {
-    "title": "今アクティブ",
-    "quietTitle": "今は静かです…",
-    "quietDescription": "友達が何か始めたら — ゲームや通話など — ここに表示します!",
-    "online": "オンライン — {{n}}",
-    "offline": "オフライン — {{n}}",
-    "resizeHandle": "フレンドリストのサイズ変更",
     "types": {
       "playing": "ゲーム中",
       "listening": "音楽を聴取中",

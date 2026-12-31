@@ -339,6 +339,45 @@ pub struct WindowState {
     pub is_visible: bool,
     /// Whether the keyboard writes in it.
     pub is_in_front: bool,
+    /// How much of the screen it takes.
+    pub shape: WindowShape,
+}
+
+/// How much of the screen a window takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WindowShape {
+    /// What somebody gave it.
+    #[default]
+    Free,
+    /// Everything but what the system shows beside it.
+    Maximized,
+    /// All of it, with no bar on top.
+    Full,
+}
+
+/// The bar on top of a window, where the app draws it and not the system.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TitleBar {
+    /// Everything of it.
+    Whole,
+    /// All but the buttons of the window, which the system puts at its left. macOS does.
+    AroundButtons,
+}
+
+/// What somebody does with the window in its bar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowOrder {
+    /// Holds it. It follows the mouse from now on, until that is let go. Only while a press of
+    /// the mouse is heard.
+    Move,
+    /// Opens the menu that the system has for windows, under the mouse.
+    Menu,
+    /// Puts it away among the other apps.
+    Minimize,
+    /// Fills the screen with it, or ends that.
+    Maximize,
+    /// Closes it.
+    Close,
 }
 
 /// Whether keys are heard while another window is in front.

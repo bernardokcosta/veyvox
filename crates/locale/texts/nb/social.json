@@ -78,12 +78,6 @@
     }
   },
   "activity": {
-    "title": "Aktive nå",
-    "quietTitle": "Det er stille for nå…",
-    "quietDescription": "Når en venn starter en aktivitet — for eksempel spiller eller henger i en talekanal — viser vi den her!",
-    "online": "Pålogget — {{n}}",
-    "offline": "Frakoblet — {{n}}",
-    "resizeHandle": "Endre størrelse på vennelisten",
     "types": {
       "playing": "Spiller et spill",
       "listening": "Hører på musikk",

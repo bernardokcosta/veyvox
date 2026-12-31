@@ -77,7 +77,7 @@ pub(crate) fn Dialog(
         (place, look.to_owned())
     } else {
         let look = format!(
-            "relative {} w-full mx-4 max-h-[calc(100vh-2rem)] flex flex-col glass-modal rounded-lg animate-slide-up",
+            "relative {} w-full mx-4 max-h-[calc(100vh-2rem-var(--titlebar-inset))] flex flex-col glass-modal rounded-lg animate-slide-up",
             width.class()
         );
         ("items-center", look)

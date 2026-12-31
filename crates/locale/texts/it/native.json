@@ -103,6 +103,10 @@
     "close": "Chiudi finestra",
     "toggleFullScreen": "Attiva/disattiva schermo intero"
   },
+  "window": {
+    "maximize": "Ingrandisci",
+    "restore": "Ripristina dimensioni"
+  },
   "update": {
     "notificationReady": "Aggiornamento di Veyvox pronto",
     "notificationRestart": "Clicca per riavviare e installare la versione {{version}}.",

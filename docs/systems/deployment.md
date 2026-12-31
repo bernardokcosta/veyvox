@@ -244,8 +244,8 @@ By hand: copy `.env.example` to `.env`, set `DOMAIN` and `JWT_SECRET`, and run
 Only the `veyvox` service is ever named, and `--remove-orphans` is never used: other programs in
 the same Compose project are left alone. Do not use that option by hand either.
 
-Clients reconnect by themselves. Open pages load the new version within about a minute, and
-those in a call after it. Installed apps have updates of their own
+Clients reconnect by themselves. Whoever opens the page gets the new version, and open pages load
+it within about a minute, or after their call. Installed apps have updates of their own
 ([clients.md](clients.md#new-versions-of-the-app)).
 
 **To stay on one version** set `VEYVOX_IMAGE_TAG` in `.env`, for example to `1.19.0`.

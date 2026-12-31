@@ -91,6 +91,10 @@
     "close": "关闭窗口",
     "toggleFullScreen": "切换全屏"
   },
+  "window": {
+    "maximize": "最大化",
+    "restore": "还原"
+  },
   "update": {
     "notificationReady": "Veyvox 更新已就绪",
     "notificationRestart": "点击以重新启动并安装 {{version}} 版本。",

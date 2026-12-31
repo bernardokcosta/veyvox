@@ -103,6 +103,10 @@
     "close": "Luk vindue",
     "toggleFullScreen": "Slå fuld skærm til/fra"
   },
+  "window": {
+    "maximize": "Maksimer",
+    "restore": "Gendan størrelse"
+  },
   "update": {
     "notificationReady": "Veyvox-opdatering klar",
     "notificationRestart": "Klik for at genstarte og installere version {{version}}.",

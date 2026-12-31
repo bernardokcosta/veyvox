@@ -34,7 +34,7 @@ use veyvox_locale::{Catalog, Language};
 use veyvox_ui::{
     Area, Autostart, Call, Detector, Field, GlobalKeys, Host, KeyPress, Keybind, Machine, Notice,
     Notices, Percent, Prepared, Push, ScreenKeyboard, Shown, Tastes, UpdateState, UpdateWay, Wait,
-    Wanted, Which, WindowState,
+    Wanted, Which, WindowShape, WindowState,
 };
 use wasm_bindgen::{JsCast as _, JsValue};
 use web_sys::{
@@ -207,6 +207,7 @@ fn state_of(document: &Document) -> WindowState {
     WindowState {
         is_visible: !document.hidden(),
         is_in_front: document.has_focus().unwrap_or(false),
+        shape: WindowShape::Free,
     }
 }
 

@@ -35,7 +35,7 @@ async function register(name, { picture } = {}) {
     await person.misses('Crop Avatar');
   }
   await person.click('Get Started');
-  await person.sees('Active Now');
+  await person.sees('Add Friend');
   return person;
 }
 

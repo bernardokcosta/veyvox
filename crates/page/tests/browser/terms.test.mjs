@@ -54,12 +54,12 @@ test('lets whoever agreed sign in, and the account knows it', async () => {
   }
   await alice.press('Enter');
 
-  await alice.sees('Active Now');
+  await alice.sees('Add Friend');
 });
 
 test('asks nobody twice, and everybody again when the terms change', async () => {
   await alice.page.send('Page.reload');
-  await alice.sees('Active Now');
+  await alice.sees('Add Friend');
 
   await decide('Be very kind.');
   await alice.page.send('Page.reload');
@@ -69,7 +69,7 @@ test('asks nobody twice, and everybody again when the terms change', async () =>
   await acceptServer();
   await alice.click('I have read and accept the Terms of Use and the Privacy Policy of Veyvox.');
   await alice.click('Continue');
-  await alice.sees('Active Now');
+  await alice.sees('Add Friend');
 });
 
 test('the page of the terms says what the server runs and where its source is', async () => {

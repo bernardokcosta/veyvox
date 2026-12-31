@@ -31,7 +31,8 @@ pub fn client(directory: &Path) -> Router {
 }
 
 /// A hashed file never changes. Anything else is asked for again each time, and
-/// answered with "not modified".
+/// answered with "not modified". It is `private` because what stands between the server and
+/// the browser may keep it else, and say that it can be kept for hours.
 async fn cache(request: Request, next: Next) -> Response {
     let is_hashed = request.uri().path().starts_with(HASHED);
     let mut response = next.run(request).await;
@@ -43,7 +44,7 @@ async fn cache(request: Request, next: Next) -> Response {
     let policy = if is_hashed && !is_page && response.status().is_success() {
         "public, max-age=31536000, immutable"
     } else {
-        "no-cache"
+        "private, no-cache"
     };
     response
         .headers_mut()

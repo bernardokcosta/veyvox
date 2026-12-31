@@ -222,7 +222,7 @@ async fn every_other_path_is_the_page_of_the_web_client() {
     let script = server.get("/assets/a-1.js").await;
 
     assert_eq!((page.status, page.text.as_str()), (200, "the page"));
-    assert!(page.headers.contains("cache-control: no-cache"));
+    assert!(page.headers.contains("cache-control: private, no-cache"));
     assert_eq!(script.text, "a script");
     assert!(script.headers.contains("immutable"));
 }

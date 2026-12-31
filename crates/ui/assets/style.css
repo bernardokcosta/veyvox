@@ -538,6 +538,9 @@ video {
     --app-vw: calc(1vw / var(--interface-scale));
   }
 
+  /* What covers the page leaves the bar of the window free, where the app draws one. */
+  .fixed.inset-0 { top: var(--titlebar-inset); }
+
   /* What people wrote has the direction of its own first letter, line by line. */
   [dir="auto"] { unicode-bidi: plaintext; }
 
@@ -1749,6 +1752,9 @@ video {
 .top-\[3\.5rem\] {
   top: 3.5rem;
 }
+.top-\[calc\(1rem\+var\(--titlebar-inset\)\)\] {
+  top: calc(1rem + var(--titlebar-inset));
+}
 .z-10 {
   z-index: 10;
 }
@@ -1778,6 +1784,9 @@ video {
 }
 .z-\[14\] {
   z-index: 14;
+}
+.z-\[150\] {
+  z-index: 150;
 }
 .z-\[1\] {
   z-index: 1;
@@ -2312,8 +2321,8 @@ video {
 .h-\[96px\] {
   height: 96px;
 }
-.h-\[calc\(100vh-2rem\)\] {
-  height: calc(calc(100*var(--app-vh)) - 2rem);
+.h-\[calc\(100vh-2rem-var\(--titlebar-inset\)\)\] {
+  height: calc(calc(100*var(--app-vh)) - 2rem - var(--titlebar-inset));
 }
 .h-\[calc\(75\*var\(--app-vh\)\)\] {
   height: calc(75 * var(--app-vh));
@@ -2417,8 +2426,8 @@ video {
 .max-h-\[calc\(100vh-24px\)\] {
   max-height: calc(calc(100*var(--app-vh)) - 24px);
 }
-.max-h-\[calc\(100vh-2rem\)\] {
-  max-height: calc(calc(100*var(--app-vh)) - 2rem);
+.max-h-\[calc\(100vh-2rem-var\(--titlebar-inset\)\)\] {
+  max-height: calc(calc(100*var(--app-vh)) - 2rem - var(--titlebar-inset));
 }
 .max-h-\[calc\(100vh-32px\)\] {
   max-height: calc(calc(100*var(--app-vh)) - 32px);
@@ -2815,6 +2824,9 @@ video {
 }
 .max-w-\[480px\] {
   max-width: 480px;
+}
+.max-w-\[50\%\] {
+  max-width: 50%;
 }
 .max-w-\[520px\] {
   max-width: 520px;
@@ -5843,6 +5855,7 @@ video {
 /* One look for the pages of the settings. A box has a radius of 12px (`.card` in base.css),
    what stands in it one of 8px, and a badge is round. Nothing there has a colour, a height or a
    radius of its own: docs/systems/design-system.md says which class is for what. */
+  [data-viewport="desktop"] .desktop\:fixed.inset-0 { top: var(--titlebar-inset); }
 
 .placeholder\:text-txt-tertiary::placeholder {
   --tw-text-opacity: 1;
@@ -5928,6 +5941,11 @@ video {
 
   .hover\:border-tint\/\[0\.1\]:hover {
     border-color: rgb(var(--tint) / calc(0.1 * var(--tint-strength)));
+  }
+
+  .hover\:bg-\[\#cc283a\]:hover {
+    --tw-bg-opacity: 1;
+    background-color: rgb(204 40 58 / var(--tw-bg-opacity, 1));
   }
 
   .hover\:bg-accent-amber\/10:hover {

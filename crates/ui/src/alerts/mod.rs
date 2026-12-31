@@ -153,4 +153,4 @@ fn event_of(message: &Message) -> Option<SystemEvent> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

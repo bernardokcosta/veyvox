@@ -79,7 +79,7 @@ fn Whole(user: UserId, #[props(!optional)] space: Option<SpaceId>) -> Element {
                     role: "dialog",
                     "aria-modal": "true",
                     "aria-label": shown.shown_name().to_owned(),
-                    class: "relative max-w-lg w-full mx-4 max-h-[calc(100vh-2rem)] flex flex-col glass-modal rounded-lg animate-slide-up overflow-hidden",
+                    class: "relative max-w-lg w-full mx-4 max-h-[calc(100vh-2rem-var(--titlebar-inset))] flex flex-col glass-modal rounded-lg animate-slide-up overflow-hidden",
                     Banner { user: shown.clone(), class: "h-[100px] flex-shrink-0" }
                     button {
                         r#type: "button",

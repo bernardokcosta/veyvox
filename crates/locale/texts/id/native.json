@@ -103,6 +103,10 @@
     "close": "Tutup Jendela",
     "toggleFullScreen": "Alihkan Layar Penuh"
   },
+  "window": {
+    "maximize": "Maksimalkan",
+    "restore": "Pulihkan ukuran"
+  },
   "update": {
     "notificationReady": "Pembaruan Veyvox siap",
     "notificationRestart": "Klik untuk memulai ulang dan menginstal versi {{version}}.",

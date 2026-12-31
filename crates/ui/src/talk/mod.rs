@@ -167,8 +167,7 @@ pub(crate) fn TalkHeader(title: Element, tools: Element) -> Element {
                 SearchButton {}
                 BookmarksButton {}
                 TransfersButton {}
-                div { class: "w-[1px] h-5 bg-border-soft mx-1" }
-                RightToggle {}
+                RightToggle { has_line: true }
             }
         }
     }

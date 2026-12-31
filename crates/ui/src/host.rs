@@ -16,7 +16,8 @@ use crate::{
     keys::Keybind,
     system::{
         Autostart, Call, GlobalKeys, KeyPress, Machine, Notice, Notices, OngoingCall, Permit,
-        Permits, Push, ScreenKeyboard, Tastes, UpdateState, UpdateWay, Which, WindowState,
+        Permits, Push, ScreenKeyboard, Tastes, TitleBar, UpdateState, UpdateWay, Which,
+        WindowOrder, WindowState,
     },
 };
 
@@ -391,6 +392,14 @@ pub trait Host {
 
     /// How the window is, now and from now on.
     fn window(&self) -> watch::Receiver<WindowState>;
+
+    /// The bar on top of the window, if the app draws it.
+    fn title_bar(&self) -> Option<TitleBar> {
+        None
+    }
+
+    /// Does something with the window that somebody asked for in that bar.
+    fn order_window(&self, _order: WindowOrder) {}
 
     /// How much this device can do at the moment. Computers always do everything.
     fn effort(&self) -> watch::Receiver<Effort> {

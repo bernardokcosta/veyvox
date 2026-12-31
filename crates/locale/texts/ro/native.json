@@ -103,6 +103,10 @@
     "close": "Închide fereastra",
     "toggleFullScreen": "Comută ecranul complet"
   },
+  "window": {
+    "maximize": "Maximizează",
+    "restore": "Restabilește dimensiunea"
+  },
   "update": {
     "notificationReady": "Actualizarea Veyvox este pregătită",
     "notificationRestart": "Fă clic pentru a reporni și a instala versiunea {{version}}.",

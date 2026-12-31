@@ -103,6 +103,10 @@
     "close": "Pencereyi Kapat",
     "toggleFullScreen": "Tam Ekranı Aç/Kapat"
   },
+  "window": {
+    "maximize": "Ekranı kapla",
+    "restore": "Önceki boyuta getir"
+  },
   "update": {
     "notificationReady": "Veyvox güncellemesi hazır",
     "notificationRestart": "Yeniden başlatıp {{version}} sürümünü kurmak için tıkla.",

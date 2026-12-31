@@ -10,6 +10,7 @@ mod address;
 mod adoption;
 mod alerts;
 mod app;
+mod bar;
 mod calls;
 mod clock;
 mod desk;
@@ -64,7 +65,8 @@ pub use crate::{
     system::{
         About, Allowed, Arch, Autostart, Call, GlobalKeys, Goal, Handed, KeyPress, Machine, Notice,
         Notices, OngoingCall, Os, Permit, Permits, Portal, Press, Push, PushWords, RELEASES,
-        ScreenKeyboard, Tastes, UpdateState, UpdateWay, Which, WindowState,
+        ScreenKeyboard, Tastes, TitleBar, UpdateState, UpdateWay, Which, WindowOrder, WindowShape,
+        WindowState,
     },
 };
 

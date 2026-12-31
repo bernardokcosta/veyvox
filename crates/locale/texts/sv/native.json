@@ -103,6 +103,10 @@
     "close": "Stäng fönster",
     "toggleFullScreen": "Växla helskärm"
   },
+  "window": {
+    "maximize": "Maximera",
+    "restore": "Återställ storlek"
+  },
   "update": {
     "notificationReady": "Veyvox-uppdatering klar",
     "notificationRestart": "Klicka för att starta om och installera version {{version}}.",

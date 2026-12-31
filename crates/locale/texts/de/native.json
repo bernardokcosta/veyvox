@@ -91,6 +91,10 @@
     "close": "Fenster schließen",
     "toggleFullScreen": "Vollbildmodus umschalten"
   },
+  "window": {
+    "maximize": "Maximieren",
+    "restore": "Verkleinern"
+  },
   "update": {
     "notificationReady": "Veyvox-Fork-Update bereit",
     "notificationRestart": "Klicke, um neu zu starten und Version {{version}} zu installieren.",

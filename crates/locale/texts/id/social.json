@@ -78,12 +78,6 @@
     }
   },
   "activity": {
-    "title": "Aktif Sekarang",
-    "quietTitle": "Sepi untuk saat ini…",
-    "quietDescription": "Saat teman memulai aktivitas — misalnya bermain game atau nongkrong di voice — kami tampilkan di sini!",
-    "online": "Online — {{n}}",
-    "offline": "Offline — {{n}}",
-    "resizeHandle": "Ubah ukuran daftar teman",
     "types": {
       "playing": "Main Game",
       "listening": "Dengarkan Musik",

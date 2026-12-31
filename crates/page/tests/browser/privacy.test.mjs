@@ -37,7 +37,7 @@ before(async () => {
     await alice.type(words);
   }
   await alice.press('Enter');
-  await alice.sees('Active Now');
+  await alice.sees('Add Friend');
 });
 after(async () => {
   await alice?.close();

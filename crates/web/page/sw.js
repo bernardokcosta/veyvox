@@ -1,10 +1,10 @@
 /*
- * Keeps the page, so that it opens at once and without a network. See the section about the
- * page in docs/systems/clients.md.
+ * Keeps the page, so that it opens without a network. See the section about the page in
+ * docs/systems/clients.md.
  *
- * A new version waits here until the app says that nobody is in a call: whoever takes over
- * the page has to load it again. The page before the app was written in Rust says it the same
- * way, so that one is replaced like by any update of its own.
+ * Whoever opens the page gets the newest one, if the server says in time what that is. A new
+ * version of this worker waits until the app says that nobody is in a call: whoever takes over
+ * the page has to load it again.
  */
 
 /** These are written by `veyvox-page`. */
@@ -18,6 +18,8 @@ const OWN = 'veyvox-page-';
 const CACHE = OWN + VERSION;
 /** What the workers of the page before this one kept. */
 const BEFORE = /^workbox-precache|^veyvox-sw-protocol/;
+/** How long somebody who opens the page waits for the newest one, in milliseconds. */
+const PATIENCE = 2000;
 /** What is never the page. */
 const SERVER = /^\/(api|ws|uploads)(\/|$)/;
 
@@ -47,6 +49,36 @@ async function begin() {
     }
   }
   await clients.claim();
+}
+
+/** The newest page, or the one that is kept if there is no network or a bad one. */
+async function answerPage(request) {
+  const kept = await (await caches.open(CACHE)).match(PAGE);
+  if (!kept) {
+    return fetch(request);
+  }
+  const newest = fetch(PAGE, { cache: 'no-cache' })
+    .then((answer) => (isWhatItSays(PAGE, answer) ? answer : kept))
+    .catch(() => kept);
+  const enough = new Promise((resolve) => { setTimeout(resolve, PATIENCE, kept); });
+  return Promise.race([newest, enough]);
+}
+
+/**
+ * The page from before the app was written in Rust lets this one take over when it runs. It may
+ * not run any more with this server, so nobody waits for it.
+ */
+async function replaceBefore() {
+  const names = await caches.keys();
+  const isOwn = names.some((name) => name.startsWith(OWN) && name !== CACHE);
+  if (!isOwn && names.some((name) => BEFORE.test(name))) {
+    await self.skipWaiting();
+  }
+}
+
+async function install() {
+  await Promise.all([keep(), keepTexts()]);
+  await replaceBefore();
 }
 
 async function answer(request, path) {
@@ -82,7 +114,7 @@ async function answerText(path) {
   return await cache.match(path) ?? keepText(cache, path);
 }
 
-self.addEventListener('install', (event) => event.waitUntil(Promise.all([keep(), keepTexts()])));
+self.addEventListener('install', (event) => event.waitUntil(install()));
 self.addEventListener('activate', (event) => event.waitUntil(begin()));
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
@@ -96,7 +128,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (request.mode === 'navigate') {
-    event.respondWith(answer(request, PAGE));
+    event.respondWith(answerPage(request));
   } else if (FILES.includes(pathname)) {
     event.respondWith(answer(request, pathname));
   } else if (pathname.startsWith(TEXTS)) {

@@ -1,5 +1,6 @@
 //! The page of the friends: who they are, who wants to be one, and finding more.
 
+mod active;
 mod add;
 mod found;
 
@@ -8,11 +9,7 @@ use veyvox_client::world::World;
 use veyvox_domain::ids::{ItemId, UserId};
 use veyvox_protocol::{RequestStatus, Status};
 
-use self::add::Add;
-use super::{
-    RightToggle,
-    right::{self, friends::Circle},
-};
+use self::{active::Circle, add::Add};
 use crate::{
     account::use_view,
     layers::{action, use_menu},
@@ -162,9 +159,6 @@ pub(crate) fn FriendsPage() -> Element {
                             {texts.get("social:tabs.add")}
                         }
                     }
-                    div { class: "ml-auto pl-2 flex flex-shrink-0 items-center gap-1",
-                        RightToggle {}
-                    }
                 }
             }
             match tab() {
@@ -214,7 +208,7 @@ fn Activities() -> Element {
                         {texts.fill(title, &[("n", &friends.len())])}
                     }
                     for friend in friends {
-                        right::friends::Friend { key: "{friend}", id: friend }
+                        active::Friend { key: "{friend}", id: friend }
                     }
                 }
             }

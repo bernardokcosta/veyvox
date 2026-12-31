@@ -53,7 +53,7 @@ pub(crate) fn MusicHint() -> Element {
         is_shown.set(false);
     });
     rsx! {
-        div { class: "fixed top-4 right-4 z-[300] w-[380px] max-w-[calc(100vw-2rem)] animate-slide-up",
+        div { class: "fixed top-[calc(1rem+var(--titlebar-inset))] right-4 z-[300] w-[380px] max-w-[calc(100vw-2rem)] animate-slide-up",
             div { class: "glass-bubble rounded-2xl p-4",
                 div { class: "flex items-start gap-3",
                     div { class: "shrink-0 mt-0.5 w-8 h-8 rounded-full flex items-center justify-center bg-accent-sky/15 text-accent-sky",

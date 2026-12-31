@@ -91,6 +91,10 @@
     "close": "Close Window",
     "toggleFullScreen": "Toggle Full Screen"
   },
+  "window": {
+    "maximize": "Maximize",
+    "restore": "Restore"
+  },
   "update": {
     "notificationReady": "Veyvox update ready",
     "notificationRestart": "Click to restart and install version {{version}}.",

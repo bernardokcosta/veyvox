@@ -1,28 +1,29 @@
+//! What friends are doing.
+
 use dioxus::prelude::*;
 use veyvox_client::world::World;
 use veyvox_domain::ids::UserId;
 use veyvox_protocol::{Activity, ActivityKind, Status};
 
-use super::{Column, HEADING};
 use crate::{
     account::use_view,
+    frame::right,
     layers::{Handle, Side},
     layout::use_layout,
     parts::Avatar,
     people::{ActivityLine, accent, is_rich, primary, use_people},
-    texts::use_texts,
 };
 
 /// The friends: who does something, who is there, and who is not.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct Circle {
-    pub(crate) active: Vec<UserId>,
-    pub(crate) online: Vec<UserId>,
-    pub(crate) offline: Vec<UserId>,
+pub(super) struct Circle {
+    pub(super) active: Vec<UserId>,
+    pub(super) online: Vec<UserId>,
+    pub(super) offline: Vec<UserId>,
 }
 
 impl Circle {
-    pub(crate) fn of(world: &World) -> Self {
+    pub(super) fn of(world: &World) -> Self {
         let mut circle = Self::default();
         for (friend, _) in world.friends() {
             let does_something = primary(world.activities(friend.id))
@@ -39,53 +40,8 @@ impl Circle {
         circle
     }
 
-    pub(crate) fn is_empty(&self) -> bool {
+    pub(super) fn is_empty(&self) -> bool {
         self.active.is_empty() && self.online.is_empty() && self.offline.is_empty()
-    }
-}
-
-/// What the friends are doing.
-#[component]
-pub(super) fn Friends() -> Element {
-    let texts = use_texts();
-    let circle = use_view(Circle::of).unwrap_or_default();
-    rsx! {
-        Column {
-            name: texts.get("social:activity.resizeHandle"),
-            background: "bg-surface-channel",
-            div { class: "p-3",
-                h3 { class: "text-[20px] font-bold text-txt-primary mb-4 px-2", {texts.get("social:activity.title")} }
-                if circle.is_empty() {
-                    div { class: "text-center py-8",
-                        div { class: "text-[16px] font-bold text-txt-primary mb-1", {texts.get("social:activity.quietTitle")} }
-                        div { class: "text-[14px] text-txt-tertiary max-w-[200px] mx-auto",
-                            {texts.get("social:activity.quietDescription")}
-                        }
-                    }
-                }
-                Part { friends: circle.active, title: None }
-                Part { friends: circle.online, title: Some("social:activity.online") }
-                Part { friends: circle.offline, title: Some("social:activity.offline") }
-            }
-        }
-    }
-}
-
-#[component]
-fn Part(friends: Vec<UserId>, #[props(!optional)] title: Option<&'static str>) -> Element {
-    let texts = use_texts();
-    if friends.is_empty() {
-        return rsx! {};
-    }
-    rsx! {
-        div { class: "mb-4",
-            if let Some(title) = title {
-                h3 { class: HEADING, {texts.fill(title, &[("n", &friends.len())])} }
-            }
-            for friend in friends {
-                Friend { key: "{friend}", id: friend }
-            }
-        }
     }
 }
 
@@ -102,7 +58,7 @@ struct Shown {
 
 /// Somebody, and what they are doing.
 #[component]
-pub(crate) fn Friend(id: UserId) -> Element {
+pub(super) fn Friend(id: UserId) -> Element {
     let people = use_people();
     let mut element = use_signal(|| None::<Handle>);
     let shown = use_view(move |world| {
@@ -122,7 +78,7 @@ pub(crate) fn Friend(id: UserId) -> Element {
     let is_offline = shown.status == Status::Offline;
     let is_large = !is_offline && is_rich(&shown.activities);
     let edge = primary(&shown.activities).map_or("", |activity| accent(activity.kind));
-    let row = super::row(use_layout().is_pocket(), is_large);
+    let row = right::row(use_layout().is_pocket(), is_large);
     rsx! {
         div {
             class: "flex items-center gap-2.5 cursor-pointer transition-all duration-200 ease-out touch:min-h-11",

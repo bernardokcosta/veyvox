@@ -78,12 +78,6 @@
     }
   },
   "activity": {
-    "title": "Aktiva nu",
-    "quietTitle": "Det är tyst för nu…",
-    "quietDescription": "När en vän startar en aktivitet — till exempel spelar eller hänger i röstkanal — visar vi den här!",
-    "online": "Online — {{n}}",
-    "offline": "Offline — {{n}}",
-    "resizeHandle": "Ändra storlek på vänlistan",
     "types": {
       "playing": "Spelar ett spel",
       "listening": "Lyssnar på musik",

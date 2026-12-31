@@ -77,16 +77,20 @@ subject to the policy. Use a normal browser and watch its console.
 for every other path outside `/api`.
 
 - Files below `/assets/` have a name that changes with what is in them, and are `immutable`. Everything else
-  is `no-cache`: the browser asks each time and usually hears "not modified".
+  is `private, no-cache`: the browser asks each time and usually hears "not modified". It is `private` so
+  that a proxy such as Cloudflare neither keeps it nor lets browsers keep it for hours.
 - A file has a `.br` and a `.gz` beside it, which are sent to browsers that take them.
 
-`crates/web/page/sw.js` keeps the page in the browser, so that it opens at once and without a network. It
-keeps the program, its style and the texts of the languages in use and English. It never answers anything
-below `/api`, `/ws` or `/uploads`, and it does not keep an HTML answer in the place of a program.
+`crates/web/page/sw.js` keeps the page in the browser, so that it opens without a network. It keeps
+the program, its style and the texts of the languages in use and English. It never answers anything below
+`/api`, `/ws` or `/uploads`, and it does not keep an HTML answer in the place of a program.
 
-**A new version** is looked for every minute (`crates/web/src/browser/renewal.rs`). It waits until no tab of
-this browser is in a call, takes over, and the open pages load again. A page that cannot talk to its server any
-more says so, and gets the new version when somebody presses the button.
+**Whoever opens the page gets the newest version**: `sw.js` asks the server for it first, and shows the one it
+keeps if there is no good answer within 2 seconds. A page that stays open looks for a new version every minute
+(`crates/web/src/browser/renewal.rs`). It waits until no tab of this browser is in a call, takes over, and the
+pages that are older load again. The page from before 1.19.0-beta-3 is replaced without waiting for it, as it
+may not run with a newer server. A page that cannot talk to its server any more says so, and gets the new
+version when somebody presses the button.
 
 ## Other headers
 

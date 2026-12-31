@@ -103,6 +103,10 @@
     "close": "إغلاق النافذة",
     "toggleFullScreen": "تبديل ملء الشاشة"
   },
+  "window": {
+    "maximize": "تكبير النافذة",
+    "restore": "استعادة حجم النافذة"
+  },
   "update": {
     "notificationReady": "تحديث Veyvox جاهز",
     "notificationRestart": "انقر لإعادة التشغيل وتثبيت النسخة {{version}}.",

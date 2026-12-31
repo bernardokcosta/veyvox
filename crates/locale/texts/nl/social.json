@@ -78,12 +78,6 @@
     }
   },
   "activity": {
-    "title": "Nu actief",
-    "quietTitle": "Het is stil voor nu…",
-    "quietDescription": "Zodra een vriend iets gaat doen — een spel spelen of op voice hangen — zie je het hier!",
-    "online": "Online — {{n}}",
-    "offline": "Offline — {{n}}",
-    "resizeHandle": "Vriendenlijst groter of kleiner maken",
     "types": {
       "playing": "Speelt een spel",
       "listening": "Luistert naar muziek",

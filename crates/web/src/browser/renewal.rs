@@ -1,6 +1,7 @@
 //! New versions of the page.
 //!
-//! `sw.js` keeps the page, and a new one waits until this says that it may take over: the page
+//! Whoever opens the page gets the newest one. This is for a page that stays open: `sw.js` keeps
+//! the page, and a new one waits until this says that it may take over: the page
 //! has to be loaded again then, which ends a call. So that happens only while nobody is in one,
 //! neither here nor in another tab. Which tabs are is known by a lock that each of them holds.
 
@@ -12,8 +13,7 @@ use veyvox_client::time::{sleep, timeout};
 use wasm_bindgen::{JsCast as _, JsValue, closure::Closure};
 use wasm_bindgen_futures::future_to_promise;
 use web_sys::{
-    Event, ServiceWorker, ServiceWorkerContainer, ServiceWorkerRegistration, ServiceWorkerState,
-    Window,
+    Event, Response, ServiceWorker, ServiceWorkerContainer, ServiceWorkerState, Window,
     js_sys::{Array, Function, Object, Promise, Reflect},
 };
 
@@ -21,6 +21,9 @@ use super::{Listener, begin, done, workers};
 
 const WORKER: &str = "/sw.js";
 const SCOPE: &str = "/";
+/// The page as the worker keeps it, and what says in it of which version it is.
+const PAGE: &str = "/index.html";
+const ASSETS: &str = "data-assets";
 /// The page before this one used it as well.
 const LOCK: &str = "veyvox-voice-session";
 /// How often to look for a new version.
@@ -45,7 +48,7 @@ async fn keep_new(window: &Window, mut calls: watch::Receiver<bool>) -> Result<(
     let Some(container) = workers::container(window) else {
         return Ok(());
     };
-    let mut version = Version::of_page(&container).await?;
+    let mut keeper = container.controller();
     let registration = workers::register(&container, WORKER, SCOPE).await?;
     let changed = Rc::new(Notify::new());
     let told = Rc::clone(&changed);
@@ -63,8 +66,14 @@ async fn keep_new(window: &Window, mut calls: watch::Receiver<bool>) -> Result<(
         }
     })?;
 
+    let mut is_old = false;
     loop {
-        let is_old = version.is_replaced_by(container.controller());
+        let now = container.controller();
+        if now != keeper {
+            // Another worker does not mean another page: a new page can be here before its worker.
+            is_old = !is_newest(window).await;
+            keeper = now;
+        }
         if !*calls.borrow_and_update() {
             if is_old {
                 return window.location().reload();
@@ -90,33 +99,33 @@ async fn keep_new(window: &Window, mut calls: watch::Receiver<bool>) -> Result<(
     }
 }
 
-/// Which worker brought this page.
-struct Version(Option<ServiceWorker>);
-
-impl Version {
-    /// One that was loaded past the worker, as with Shift and F5, is still of the version of
-    /// the worker that is there.
-    async fn of_page(container: &ServiceWorkerContainer) -> Result<Self, JsValue> {
-        if let Some(own) = container.controller() {
-            return Ok(Self(Some(own)));
-        }
-        let found = done(container.get_registration()).await?;
-        let found = found.dyn_into::<ServiceWorkerRegistration>().ok();
-        Ok(Self(found.and_then(|it| it.active())))
-    }
-
-    /// Whether the worker that looks after the page now has another one. The first there is
-    /// came with this page.
-    fn is_replaced_by(&mut self, now: Option<ServiceWorker>) -> bool {
-        match (&self.0, now) {
-            (_, None) => false,
-            (Some(own), Some(now)) => *own != now,
-            (None, now) => {
-                self.0 = now;
-                false
-            }
+/// Whether the worker that looks after the page keeps this very version. If nobody can say it,
+/// nothing is loaded again for it.
+async fn is_newest(window: &Window) -> bool {
+    let own = window
+        .document()
+        .and_then(|document| document.document_element())
+        .and_then(|page| page.get_attribute(ASSETS));
+    let Some(own) = own else {
+        return true;
+    };
+    match kept_page(window).await {
+        Ok(page) => is_of_version(&page, &own),
+        Err(error) => {
+            tracing::warn!(?error, "nobody knows which version of the page is kept");
+            true
         }
     }
+}
+
+async fn kept_page(window: &Window) -> Result<String, JsValue> {
+    let answer: Response = done(window.fetch_with_str(PAGE)).await?.dyn_into()?;
+    let page = done(answer.text()?).await?;
+    Ok(page.as_string().unwrap_or_default())
+}
+
+fn is_of_version(page: &str, assets: &str) -> bool {
+    page.contains(&format!("{ASSETS}=\"{assets}\""))
 }
 
 /// Lets a new version take over, unless a tab is in a call. Then it is tried again later.
@@ -221,4 +230,18 @@ async fn fetch_newest(container: &ServiceWorkerContainer) -> Result<(), JsValue>
         ) {}
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_says_of_which_version_it_is() {
+        let page = r#"<html lang="en" data-assets="/assets/0123">"#;
+
+        assert!(is_of_version(page, "/assets/0123"));
+        assert!(!is_of_version(page, "/assets/012"));
+        assert!(!is_of_version(page, "/assets/4567"));
+    }
 }

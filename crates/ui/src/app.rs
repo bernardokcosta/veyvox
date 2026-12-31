@@ -22,6 +22,7 @@ use crate::{
         Alert, Opened, Pressed, Scene, use_opened, use_pressed, use_question_about_notices,
         use_withdrawal,
     },
+    bar::{Bar, use_caption, use_top_provider},
     calls::{
         FloatingCall, Heard, IncomingCall, use_call_keys, use_call_keys_provider, use_camera_pause,
         use_look_of_call, use_look_provider, use_phone, use_phone_provider, use_shown_call,
@@ -120,6 +121,7 @@ pub fn App() -> Element {
     use_context_provider(Agreement::new);
     use_context_provider(BubbleLayer::new);
     let layers = use_context_provider(Layers::new);
+    let top = use_top_provider();
     use_context_provider(Menus::new);
     let hotkeys = use_context_provider(|| Hotkeys(CopyValue::new(None)));
     let look = use_look_provider();
@@ -274,7 +276,7 @@ pub fn App() -> Element {
             "data-glass": tastes().less_glass.then_some("less"),
             "data-viewport": layout.viewport(),
             "data-touch": layout.is_touched().then_some(""),
-            style: "--interface-scale:1;--titlebar-inset:0px;--keyboard:{covered}px;position:fixed;inset:0;overflow:hidden",
+            style: "--interface-scale:1;--titlebar-inset:{top.height()}px;--keyboard:{covered}px;position:fixed;inset:0;padding-top:var(--titlebar-inset);overflow:hidden",
             match stage.read().clone() {
                 // It draws the layers itself: what is in them knows the account.
                 Stage::Inside(api, token) => rsx! {
@@ -294,6 +296,7 @@ pub fn App() -> Element {
                     LayerStack {}
                 },
             }
+            Bar {}
             UpgradePrompt {}
             Bubbles {}
             TooltipLayer {}
@@ -624,6 +627,7 @@ fn SignedIn(api: ReadSignal<Api>, me: UserId) -> Element {
     let transfers = use_kept_transfers(|| &drafts.files() | &left.files());
     use_kept_outbox(left, &transfers);
     use_context_provider(Windows::new);
+    use_caption();
     use_call_keys();
     use_visibility();
     use_effort();

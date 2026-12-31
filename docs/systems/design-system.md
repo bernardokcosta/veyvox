@@ -76,7 +76,7 @@ the settings of the device (`crates/ui/src/settings.rs`).
 - `data-theme="light|dark"` on `#root` says which one it is.
 - In a browser `crates/web/page/start.js` sets it before the first drawing, so that a light page is never dark for a moment. The
   app has the last word, and also sets `theme-color` and `color-scheme`.
-- The title bar on Windows 11 and the bars of Android follow it.
+- The bar of the window and the bars of Android follow it.
 - Every colour in `base.css` has a dark value (`:root`) and a light one (`:root[data-theme="light"]`). A new one needs both.
 - The light theme separates surfaces by depth, not by lines alone: the strip of spaces and `--bg-base` are the darkest, then the
   columns at the sides, then the conversation. Pure white is only for what floats (glass) or is raised (`--bg-card`).
@@ -315,10 +315,14 @@ colours by its cause would read worse.
 
 ## Layout
 
+On a computer the app has a bar of 32px on top, over everything (`--titlebar-inset`, 0 without one). What is `fixed inset-0` begins
+below it; whatever else is placed on the whole window has to add that to its upper edge.
+
 Three columns: the left one (312px by default) | the conversation | the right one (240px by default). On a phone and in a narrow window there
 is one screen at a time instead: [mobile-ui.md](mobile-ui.md).
 
-- The **right column** has the members of a space, the people of a group, or what friends do. One width for all three: drag its left border, or
+- The **right column** has the members of a space or the people of a group. The friends and a conversation with one person have none,
+  and no button for it. One width for both: drag its left border, or
   focus it and use the arrow keys (Shift for bigger steps), within 180–420px. A double click restores 240px.
 - Below 1024 pixels of the page (an upright tablet, a narrow window) it is a drawer over the conversation. It starts closed; a tap beside it,
   Escape, going back, or another conversation closes it.

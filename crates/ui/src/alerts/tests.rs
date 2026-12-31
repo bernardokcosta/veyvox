@@ -6,9 +6,9 @@ use veyvox_locale::{Catalog, Language};
 use super::*;
 use crate::Goal;
 
-const GENERAL: ConversationId = ConversationId::new(20);
-const TALK: ConversationId = ConversationId::new(30);
-const GROUP: ConversationId = ConversationId::new(31);
+pub(crate) const GENERAL: ConversationId = ConversationId::new(20);
+pub(crate) const TALK: ConversationId = ConversationId::new(30);
+pub(crate) const GROUP: ConversationId = ConversationId::new(31);
 
 fn user(id: u64, name: &str) -> Value {
     json!({
@@ -34,7 +34,8 @@ fn conversation(id: ConversationId, group: Option<&str>) -> Value {
     })
 }
 
-fn world(status: &str) -> World {
+/// Somebody with a space, a conversation with one person, and a group.
+pub(crate) fn world(status: &str) -> World {
     let mut me = user(1, "Olle");
     me["status"] = json!(status);
     me["showActivity"] = json!(true);

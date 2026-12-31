@@ -103,6 +103,10 @@
     "close": "Sluit venster",
     "toggleFullScreen": "Schermvullende weergave aan/uit"
   },
+  "window": {
+    "maximize": "Maximaliseren",
+    "restore": "Vorig formaat"
+  },
   "update": {
     "notificationReady": "Veyvox-update klaar",
     "notificationRestart": "Klik om opnieuw op te starten en versie {{version}} te installeren.",

@@ -86,7 +86,7 @@ pub(super) fn Deletion(username: String, onclose: Callback<()>) -> Element {
                     role: "dialog",
                     "aria-modal": "true",
                     "aria-label": texts.get("settings:account.deletion.title"),
-                    class: "relative max-w-lg w-full mx-4 max-h-[calc(100vh-2rem)] flex flex-col bg-surface-card rounded-xl shadow-xl animate-slide-up overflow-hidden",
+                    class: "relative max-w-lg w-full mx-4 max-h-[calc(100vh-2rem-var(--titlebar-inset))] flex flex-col bg-surface-card rounded-xl shadow-xl animate-slide-up overflow-hidden",
                     div { class: "flex items-center justify-between px-5 pt-5 flex-shrink-0",
                         h2 { class: "text-lg font-bold text-txt-primary", {texts.get("settings:account.deletion.title")} }
                         button {

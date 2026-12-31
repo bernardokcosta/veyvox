@@ -78,12 +78,6 @@
     }
   },
   "activity": {
-    "title": "Şu anda etkin",
-    "quietTitle": "Şimdilik sessiz...",
-    "quietDescription": "Bir arkadaşın oyun oynamak veya sesli sohbette takılmak gibi bir etkinliğe başladığında burada göstereceğiz!",
-    "online": "Çevrimiçi — {{n}}",
-    "offline": "Çevrimdışı — {{n}}",
-    "resizeHandle": "Arkadaş listesini yeniden boyutlandır",
     "types": {
       "playing": "Oyun oynuyor",
       "listening": "Müzik dinliyor",

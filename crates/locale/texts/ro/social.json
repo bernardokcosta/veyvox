@@ -80,12 +80,6 @@
     }
   },
   "activity": {
-    "title": "Activ acum",
-    "quietTitle": "Este liniște deocamdată...",
-    "quietDescription": "Când un prieten începe o activitate — de exemplu un joc sau o conversație vocală — o vom afișa aici!",
-    "online": "Online — {{n}}",
-    "offline": "Offline — {{n}}",
-    "resizeHandle": "Redimensionează lista de prieteni",
     "types": {
       "playing": "Joacă un joc",
       "listening": "Ascultă muzică",
