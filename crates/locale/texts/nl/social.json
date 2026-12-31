@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Iedereen",
     "pending": "In afwachting",
-    "add": "Vriend toevoegen",
-    "activity": "Activiteit"
+    "add": "Vriend toevoegen"
   },
   "sections": {
     "online": "Online — {{n}}",
     "all": "Alle vrienden — {{n}}",
-    "pending": "In afwachting — {{n}}",
-    "active": "Actief — {{n}}",
+    "received": "Ontvangen — {{n}}",
+    "sent": "Verzonden — {{n}}",
     "offline": "Offline — {{n}}"
   },
   "empty": {
     "online": "Niemand is nu online.",
     "all": "Nog geen vrienden — voeg iemand toe!",
-    "pending": "Geen openstaande verzoeken — Nori doet een dutje.",
-    "activity": "Het is stil voor nu… Zodra vrienden iets gaan doen, zie je het hier!"
+    "pending": "Geen openstaande verzoeken — Nori doet een dutje."
   },
   "friend": {
     "message": "Bericht",
@@ -26,8 +24,6 @@
     "failed": "Kon gesprek niet openen: {{reason}}"
   },
   "request": {
-    "incoming": "Inkomend vriendschapsverzoek",
-    "outgoing": "Uitgaand vriendschapsverzoek",
     "ignore": "Negeren",
     "cancel": "Verzoek annuleren",
     "send": "Vriendschapsverzoek sturen",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Mensen vinden",
     "placeholder": "Zoeken of toevoegen op naam…",
+    "own": "Geef hem aan wie je wil toevoegen.",
     "direct": "Stuur vriendschapsverzoek naar <handle>{{handle}}</handle>",
     "sendRequest": "Verzoek sturen",
     "discover": "Mensen ontdekken",

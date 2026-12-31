@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Alle",
     "pending": "Ventende",
-    "add": "Legg til venn",
-    "activity": "Aktivitet"
+    "add": "Legg til venn"
   },
   "sections": {
     "online": "Pålogget — {{n}}",
     "all": "Alle venner — {{n}}",
-    "pending": "Ventende — {{n}}",
-    "active": "Aktive — {{n}}",
+    "received": "Mottatt — {{n}}",
+    "sent": "Sendt — {{n}}",
     "offline": "Frakoblet — {{n}}"
   },
   "empty": {
     "online": "Ingen er pålogget akkurat nå.",
     "all": "Ingen venner ennå — legg til noen!",
-    "pending": "Ingen ventende forespørsler — Nori sover.",
-    "activity": "Det er stille for nå… Når venner starter en aktivitet viser vi den her!"
+    "pending": "Ingen ventende forespørsler — Nori sover."
   },
   "friend": {
     "message": "Melding",
@@ -26,8 +24,6 @@
     "failed": "Kunne ikke åpne samtalen: {{reason}}"
   },
   "request": {
-    "incoming": "Innkommende venneforespørsel",
-    "outgoing": "Utgående venneforespørsel",
     "ignore": "Ignorer",
     "cancel": "Avbryt forespørsel",
     "send": "Send venneforespørsel",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Finn folk",
     "placeholder": "Søk eller legg til på navn…",
+    "own": "Gi det til dem som vil legge deg til.",
     "direct": "Send venneforespørsel til <handle>{{handle}}</handle>",
     "sendRequest": "Send forespørsel",
     "discover": "Oppdag folk",

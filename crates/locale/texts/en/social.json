@@ -2,21 +2,19 @@
   "tabs": {
     "all": "All",
     "pending": "Pending",
-    "add": "Add Friend",
-    "activity": "Activity"
+    "add": "Add Friend"
   },
   "sections": {
     "online": "Online — {{n}}",
     "all": "All Friends — {{n}}",
-    "pending": "Pending — {{n}}",
-    "active": "Active — {{n}}",
+    "received": "Received — {{n}}",
+    "sent": "Sent — {{n}}",
     "offline": "Offline — {{n}}"
   },
   "empty": {
     "online": "No one's online right now.",
     "all": "No friends yet — add someone!",
-    "pending": "No pending requests — Nori is napping.",
-    "activity": "It's quiet for now... When friends start an activity, we'll show it here!"
+    "pending": "No pending requests — Nori is napping."
   },
   "friend": {
     "message": "Message",
@@ -26,8 +24,6 @@
     "failed": "Could not open the conversation: {{reason}}"
   },
   "request": {
-    "incoming": "Incoming Friend Request",
-    "outgoing": "Outgoing Friend Request",
     "ignore": "Ignore",
     "cancel": "Cancel Request",
     "send": "Send Friend Request",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Find People",
     "placeholder": "Search or add by username...",
+    "own": "Give it to whoever wants to add you.",
     "direct": "Send friend request to <handle>{{handle}}</handle>",
     "sendRequest": "Send Request",
     "discover": "Discover People",

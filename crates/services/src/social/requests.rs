@@ -21,6 +21,13 @@ struct Pending {
     to_id: UserId,
 }
 
+impl Pending {
+    /// Whoever asked and whoever was asked, on all of their devices.
+    fn both(&self) -> Audience {
+        Audience::Users(vec![self.from_id, self.to_id])
+    }
+}
+
 impl App {
     /// The requests somebody has sent or got and nobody has answered, oldest first.
     ///
@@ -185,7 +192,7 @@ impl App {
                 set_status(write, id, "declined")?;
                 app.announce(
                     write,
-                    Audience::User(request.from_id),
+                    request.both(),
                     ServerEvent::FriendRequestDeclined {
                         request_id: id,
                         user_id,
@@ -209,14 +216,16 @@ impl App {
             self.profile(write, request.from_id)?,
             self.profile(write, request.to_id)?,
         );
-        self.announce(
-            write,
-            Audience::User(request.from_id),
-            ServerEvent::FriendRequestAccepted {
-                friend: Friend::new(accepter.clone(), now),
-                request_id: id,
-            },
-        );
+        for (told, friend) in [(request.from_id, &accepter), (request.to_id, &asker)] {
+            self.announce(
+                write,
+                Audience::User(told),
+                ServerEvent::FriendRequestAccepted {
+                    friend: Friend::new(friend.clone(), now),
+                    request_id: id,
+                },
+            );
+        }
         self.exchange_presence(write, asker, accepter);
         Ok(())
     }
@@ -242,7 +251,7 @@ impl App {
                 write.execute("DELETE FROM friend_requests WHERE id = ?1", [id])?;
                 app.announce(
                     write,
-                    Audience::User(request.to_id),
+                    request.both(),
                     ServerEvent::FriendRequestCancelled {
                         request_id: id,
                         user_id,

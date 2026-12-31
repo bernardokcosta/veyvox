@@ -22,7 +22,7 @@
     "gen-icons": "node scripts/gen-icons.mjs",
     "lint": "eslint . --max-warnings 0",
     "test:tooling": "node --test \"scripts/*.test.mjs\" \"benchmarks/tests/*.test.mjs\"",
-    "test:browser": "node --test --test-concurrency=1 \"crates/page/tests/browser/*.test.mjs\"",
+    "test:browser": "node --test --test-force-exit --test-concurrency=1 \"crates/page/tests/browser/*.test.mjs\"",
     "bump": "node scripts/bump-version.mjs"
   },
   "devDependencies": {

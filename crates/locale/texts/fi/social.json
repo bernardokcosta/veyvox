@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Kaikki",
     "pending": "Odottaa",
-    "add": "Lisää kaveri",
-    "activity": "Toiminta"
+    "add": "Lisää kaveri"
   },
   "sections": {
     "online": "Paikalla — {{n}}",
     "all": "Kaikki kaverit — {{n}}",
-    "pending": "Odottaa — {{n}}",
-    "active": "Aktiiviset — {{n}}",
+    "received": "Saapuneet — {{n}}",
+    "sent": "Lähetetyt — {{n}}",
     "offline": "Poissa — {{n}}"
   },
   "empty": {
     "online": "Kukaan ei ole paikalla juuri nyt.",
     "all": "Ei kavereita vielä — lisää joku!",
-    "pending": "Ei odottavia pyyntöjä — Nori torkkuu.",
-    "activity": "Nyt on hiljaista… Kun kaverit aloittavat toiminnan, näytämme sen tässä!"
+    "pending": "Ei odottavia pyyntöjä — Nori torkkuu."
   },
   "friend": {
     "message": "Viesti",
@@ -26,8 +24,6 @@
     "failed": "Keskustelua ei voitu avata: {{reason}}"
   },
   "request": {
-    "incoming": "Saapuva kaveripyyntö",
-    "outgoing": "Lähtevä kaveripyyntö",
     "ignore": "Ohita",
     "cancel": "Peruuta pyyntö",
     "send": "Lähetä kaveripyyntö",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Etsi ihmisiä",
     "placeholder": "Hae tai lisää nimellä…",
+    "own": "Anna se sille, joka haluaa lisätä sinut.",
     "direct": "Lähetä kaveripyyntö käyttäjälle <handle>{{handle}}</handle>",
     "sendRequest": "Lähetä pyyntö",
     "discover": "Löydä ihmisiä",

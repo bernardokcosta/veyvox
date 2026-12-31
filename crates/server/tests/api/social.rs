@@ -55,6 +55,10 @@ async fn a_request_that_is_accepted_makes_two_people_friends() {
     let answered = asker.wait_for("friend_request_accepted").await;
     assert_eq!(answered["requestId"], id);
     assert_eq!(answered["friend"]["username"], "bob");
+    let own = accepter.wait_for("friend_request_accepted").await;
+    assert_eq!(own["requestId"], id);
+    assert_eq!(own["friend"]["username"], "alice");
+    assert_eq!(own["friend"]["addedAt"], answered["friend"]["addedAt"]);
     let shown = asker.wait_for("presence_update").await;
     assert_eq!(
         (&shown["userId"], &shown["status"], &shown["activities"]),
@@ -116,10 +120,10 @@ async fn a_request_is_declined_or_taken_back_by_the_right_one() {
     }
 
     bob.patch(&path, &decline).await.ok();
-    assert_eq!(
-        asker.wait_for("friend_request_declined").await["userId"],
-        json!(bob.id)
-    );
+    for socket in [&mut asker, &mut asked_one] {
+        let declined = socket.wait_for("friend_request_declined").await;
+        assert_eq!(declined["userId"], json!(bob.id));
+    }
     assert_eq!(
         bob.patch(&path, &json!({ "status": "accepted" }))
             .await
@@ -130,10 +134,10 @@ async fn a_request_is_declined_or_taken_back_by_the_right_one() {
 
     let path = asked(&alice, "bob").await;
     alice.delete(&path).await.ok();
-    assert_eq!(
-        asked_one.wait_for("friend_request_cancelled").await["userId"],
-        json!(alice.id)
-    );
+    for socket in [&mut asker, &mut asked_one] {
+        let cancelled = socket.wait_for("friend_request_cancelled").await;
+        assert_eq!(cancelled["userId"], json!(alice.id));
+    }
     assert_eq!(bob.get(REQUESTS).await.ok(), json!([]));
 }
 
@@ -196,7 +200,7 @@ async fn either_of_two_friends_ends_it_and_can_no_longer_invite_the_other() {
     let server = TestServer::start().await;
     let (alice, bob, carol) = three(&server).await;
     befriend(&server, &alice, &[&bob, &carol]).await;
-    let mut socket = alice.connect().await;
+    let (mut socket, mut own) = (alice.connect().await, bob.connect().await);
     let path = format!("/api/social/friends/{}", alice.id);
 
     bob.delete(&path).await.ok();
@@ -204,6 +208,10 @@ async fn either_of_two_friends_ends_it_and_can_no_longer_invite_the_other() {
     assert_eq!(
         socket.wait_for("friend_removed").await["userId"],
         json!(bob.id)
+    );
+    assert_eq!(
+        own.wait_for("friend_removed").await["userId"],
+        json!(alice.id)
     );
     assert_eq!(
         names(&alice.get("/api/social/friends").await.ok()),

@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Alle",
     "pending": "Ausstehend",
-    "add": "Freund hinzufügen",
-    "activity": "Aktivität"
+    "add": "Freund hinzufügen"
   },
   "sections": {
     "online": "Online – {{n}}",
     "all": "Alle Freunde – {{n}}",
-    "pending": "Ausstehend – {{n}}",
-    "active": "Aktiv – {{n}}",
+    "received": "Erhalten – {{n}}",
+    "sent": "Gesendet – {{n}}",
     "offline": "Offline – {{n}}"
   },
   "empty": {
     "online": "Gerade ist niemand online.",
     "all": "Noch keine Freunde – füg jemanden hinzu!",
-    "pending": "Keine ausstehenden Anfragen – Nori macht ein Nickerchen.",
-    "activity": "Gerade ist es ruhig… Sobald deine Freunde etwas unternehmen, siehst du es hier!"
+    "pending": "Keine ausstehenden Anfragen – Nori macht ein Nickerchen."
   },
   "friend": {
     "message": "Nachricht",
@@ -26,8 +24,6 @@
     "failed": "Die Unterhaltung konnte nicht geöffnet werden: {{reason}}"
   },
   "request": {
-    "incoming": "Eingehende Freundschaftsanfrage",
-    "outgoing": "Ausgehende Freundschaftsanfrage",
     "ignore": "Ignorieren",
     "cancel": "Anfrage zurückziehen",
     "send": "Freundschaftsanfrage senden",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Leute finden",
     "placeholder": "Suchen oder per Benutzername hinzufügen…",
+    "own": "Gib ihn allen, die dich hinzufügen möchten.",
     "direct": "Freundschaftsanfrage senden an <handle>{{handle}}</handle>",
     "sendRequest": "Anfrage senden",
     "discover": "Leute entdecken",

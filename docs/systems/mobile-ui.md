@@ -67,7 +67,7 @@ At the bottom are three screens with tabs: spaces, conversations and you. Everyt
 |---|---|
 | Spaces | a dot if a space has something new |
 | Conversations | how many are unread, at most 99+ |
-| You | a dot if somebody wants to be friends, or if there is a new version of the server for an admin |
+| You | a dot if somebody wants to be friends (how many stands at **Friends** there), or if there is a new version of the server for an admin |
 
 ### Spaces
 

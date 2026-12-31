@@ -66,6 +66,25 @@ impl From<&User> for Person {
     }
 }
 
+/// Whether somebody is called what was written.
+fn is_called(user: &User, wanted: &str) -> bool {
+    [user.username.as_str(), user.shown_name()]
+        .iter()
+        .any(|name| name.to_lowercase().contains(wanted))
+}
+
+/// The friends who fit what was written. The server does not find those who hide their profile.
+fn friends<'a>(all: impl Iterator<Item = &'a User>, written: &str) -> Vec<User> {
+    let wanted = written.trim().to_lowercase();
+    if wanted.is_empty() {
+        return Vec::new();
+    }
+    all.filter(|user| is_called(user, &wanted))
+        .take(MOST)
+        .cloned()
+        .collect()
+}
+
 /// The conversations that fit what was written: by their name, or by who is in them.
 fn conversations(world: &World, written: &str, texts: Texts) -> Vec<Talk> {
     let wanted = written.trim().to_lowercase();
@@ -79,8 +98,7 @@ fn conversations(world: &World, written: &str, texts: Texts) -> Vec<Talk> {
         }
         let name = conversation_name(world, conversation, texts);
         let people = || others.iter().filter_map(|id| world.person(*id));
-        let is_there = fits(&name)
-            || people().any(|person| fits(&person.username) || fits(person.shown_name()));
+        let is_there = fits(&name) || people().any(|person| is_called(person, &wanted));
         let partner = people().next().filter(|_| !is_group);
         is_there.then(|| Talk {
             id: conversation.id,
@@ -95,11 +113,14 @@ fn conversations(world: &World, written: &str, texts: Texts) -> Vec<Talk> {
     fitting.take(MOST).collect()
 }
 
-/// Conversations first, then everybody else who was found.
-fn choices(talks: Vec<Talk>, found: &[User], me: Option<UserId>) -> Vec<Choice> {
+/// Conversations first, then the friends, then everybody else who was found.
+fn choices(talks: Vec<Talk>, friends: &[User], found: &[User], me: Option<UserId>) -> Vec<Choice> {
     let with: Vec<UserId> = talks.iter().filter_map(|talk| talk.partner).collect();
-    let others = found
+    let is_friend = |id: UserId| friends.iter().any(|friend| friend.id == id);
+    let strangers = found.iter().filter(|user| !is_friend(user.id));
+    let others = friends
         .iter()
+        .chain(strangers)
         .filter(|user| Some(user.id) != me && !with.contains(&user.id))
         .map(|user| Choice::Person(Person::from(user)));
     let talks = talks.into_iter().map(Choice::Conversation);
@@ -152,6 +173,7 @@ fn Field(onclose: Callback<()>) -> Element {
         let me = world.me().id;
         choices(
             conversations(world, &written.read(), texts),
+            &friends(world.friends().map(|(friend, _)| friend), &written.read()),
             &found.read(),
             Some(me),
         )
@@ -387,13 +409,25 @@ mod tests {
     #[test]
     fn whoever_one_talks_with_is_not_offered_again() {
         let found = [user(1, "alice"), user(2, "bob"), user(3, "carol")];
-        let offered = choices(vec![with(Some(2))], &found, Some(UserId::new(1)));
+        let offered = choices(vec![with(Some(2))], &[], &found, Some(UserId::new(1)));
         assert_eq!(names(&offered), ["a conversation", "somebody"]);
     }
 
     #[test]
+    fn a_friend_is_offered_once_also_if_the_server_does_not_find_them() {
+        let all = [user(2, "bob"), user(3, "carol")];
+        let found = friends(all.iter(), " BO ");
+        assert_eq!(names(&choices(Vec::new(), &found, &[], None)), ["bob"]);
+        assert_eq!(
+            names(&choices(Vec::new(), &found, &all, None)),
+            ["bob", "somebody"]
+        );
+        assert_eq!(friends(all.iter(), " "), []);
+    }
+
+    #[test]
     fn being_in_a_group_together_is_no_conversation_with_somebody() {
-        let offered = choices(vec![with(None)], &[user(2, "bob")], None);
+        let offered = choices(vec![with(None)], &[], &[user(2, "bob")], None);
         assert_eq!(names(&offered), ["a conversation", "bob"]);
     }
 }

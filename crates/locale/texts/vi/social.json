@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Tất cả",
     "pending": "Chờ duyệt",
-    "add": "Thêm bạn",
-    "activity": "Hoạt động"
+    "add": "Thêm bạn"
   },
   "sections": {
     "online": "Trực tuyến — {{n}}",
     "all": "Tất cả bạn bè — {{n}}",
-    "pending": "Chờ duyệt — {{n}}",
-    "active": "Đang hoạt động — {{n}}",
+    "received": "Đã nhận — {{n}}",
+    "sent": "Đã gửi — {{n}}",
     "offline": "Ngoại tuyến — {{n}}"
   },
   "empty": {
     "online": "Không ai trực tuyến lúc này.",
     "all": "Chưa có bạn bè — hãy thêm ai đó!",
-    "pending": "Không có yêu cầu chờ — Nori đang ngủ trưa.",
-    "activity": "Yên ắng lúc này… Khi bạn bè bắt đầu hoạt động, chúng tôi sẽ hiện ở đây!"
+    "pending": "Không có yêu cầu chờ — Nori đang ngủ trưa."
   },
   "friend": {
     "message": "Nhắn",
@@ -26,8 +24,6 @@
     "failed": "Không thể mở cuộc trò chuyện: {{reason}}"
   },
   "request": {
-    "incoming": "Lời mời kết bạn đến",
-    "outgoing": "Lời mời kết bạn đi",
     "ignore": "Bỏ qua",
     "cancel": "Hủy yêu cầu",
     "send": "Gửi lời mời kết bạn",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Tìm mọi người",
     "placeholder": "Tìm hoặc thêm theo tên…",
+    "own": "Đưa tên này cho ai muốn thêm bạn.",
     "direct": "Gửi lời mời kết bạn tới <handle>{{handle}}</handle>",
     "sendRequest": "Gửi yêu cầu",
     "discover": "Khám phá mọi người",

@@ -48,7 +48,7 @@ into Account or Desktop: in a browser "Desktop" only offers the app, so nobody c
 
 ### The parts of a page
 
-Every page of the settings is made of these, and has no colour, height or radius of its own. They are in
+Every page of the settings and of the friends is made of these, and has no colour, height or radius of its own. They are in
 `crates/ui/styles/settings.css`, and `scripts/settings-style.test.mjs` watches over it.
 
 | What | Class | Radius |
@@ -63,6 +63,7 @@ Every page of the settings is made of these, and has no colour, height or radius
 | Something to know | `.note` with `.note-danger`, `.note-warning`, `.note-good` or `.note-news` | 8px |
 | Badge | `.tag` with `.tag-plain`, `.tag-good`, `.tag-warning` or `.tag-danger` | round |
 | Icon at the head of a setting | `.tile` | 8px |
+| One of the lists of a page | `.page-tab` with `.page-tab-on` or `.page-tab-off` | 8px |
 
 What can be used is `accent-primary`, what deletes or failed is `accent-rose`, a warning is `accent-amber`, and what
 runs well is `status-online`. Text on them uses `txt-danger` and `txt-warning`, which can be read in both themes. The bar

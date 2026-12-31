@@ -59,11 +59,13 @@ impl App {
                 }
 
                 app.facts.set_friends(write, user_id, friend_id, false);
-                app.announce(
-                    write,
-                    Audience::User(friend_id),
-                    ServerEvent::FriendRemoved { user_id },
-                );
+                for (told, other) in [(friend_id, user_id), (user_id, friend_id)] {
+                    app.announce(
+                        write,
+                        Audience::User(told),
+                        ServerEvent::FriendRemoved { user_id: other },
+                    );
+                }
                 Ok(())
             })
             .await

@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Toate",
     "pending": "În așteptare",
-    "add": "Adaugă prieten",
-    "activity": "Activitate"
+    "add": "Adaugă prieten"
   },
   "sections": {
     "online": "Online — {{n}}",
     "all": "Toți prietenii — {{n}}",
-    "pending": "În așteptare — {{n}}",
-    "active": "Activi — {{n}}",
+    "received": "Primite — {{n}}",
+    "sent": "Trimise — {{n}}",
     "offline": "Offline — {{n}}"
   },
   "empty": {
     "online": "Nimeni nu este online acum.",
     "all": "Nu ai încă prieteni — adaugă pe cineva!",
-    "pending": "Nicio cerere în așteptare — Nori face un pui de somn.",
-    "activity": "Este liniște deocamdată... Când prietenii încep o activitate, o vom afișa aici!"
+    "pending": "Nicio cerere în așteptare — Nori face un pui de somn."
   },
   "friend": {
     "message": "Mesaj",
@@ -26,8 +24,6 @@
     "failed": "Conversația nu a putut fi deschisă: {{reason}}"
   },
   "request": {
-    "incoming": "Cerere de prietenie primită",
-    "outgoing": "Cerere de prietenie trimisă",
     "ignore": "Ignoră",
     "cancel": "Anulează cererea",
     "send": "Trimite cerere de prietenie",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Găsește persoane",
     "placeholder": "Caută sau adaugă după nume de utilizator...",
+    "own": "Dă-l oricui vrea să te adauge.",
     "direct": "Trimite cerere de prietenie către <handle>{{handle}}</handle>",
     "sendRequest": "Trimite cererea",
     "discover": "Descoperă persoane",

@@ -2,7 +2,8 @@
 
 use dioxus::prelude::*;
 use veyvox_call::session::Session;
-use veyvox_domain::ids::ConversationId;
+use veyvox_client::world::World;
+use veyvox_domain::ids::{ConversationId, UserId};
 
 use super::main::PHONE;
 use crate::{
@@ -10,6 +11,7 @@ use crate::{
     calls::{Phone, use_call, use_phone},
     clock::use_seconds,
     parts::{Icon, shapes},
+    people::People,
     texts::use_texts,
 };
 
@@ -53,6 +55,26 @@ pub(crate) fn begin(phone: &Phone, id: ConversationId, is_running: bool, with_ca
     } else {
         phone.call(id, with_camera);
     }
+}
+
+/// Opens the conversation with somebody, and calls them if that is possible now.
+pub(super) fn call_somebody(people: &People, phone: &Phone, user: UserId, with_camera: bool) {
+    let (people, phone) = (*people, *phone);
+    people.write_to(user, move || {
+        let Some(id) = people.place.peek().conversation() else {
+            return;
+        };
+        let known = people.desk.known.peek();
+        let calls = known.as_ref().map(World::calls);
+        let is_running = calls
+            .and_then(|calls| calls.room(id))
+            .is_some_and(|room| !room.people.is_empty());
+        let is_rung = calls.is_some_and(|calls| calls.ringing().is_some());
+        drop(known);
+        if phone.can_call(id, is_rung) {
+            begin(&phone, id, is_running, with_camera);
+        }
+    });
 }
 
 /// A call with sound, and one with pictures.

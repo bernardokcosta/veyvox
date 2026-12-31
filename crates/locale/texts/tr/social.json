@@ -2,21 +2,19 @@
   "tabs": {
     "all": "Tümü",
     "pending": "Bekleyen",
-    "add": "Arkadaş ekle",
-    "activity": "Etkinlik"
+    "add": "Arkadaş ekle"
   },
   "sections": {
     "online": "Çevrimiçi — {{n}}",
     "all": "Tüm arkadaşlar — {{n}}",
-    "pending": "Bekleyen — {{n}}",
-    "active": "Etkin — {{n}}",
+    "received": "Gelen — {{n}}",
+    "sent": "Gönderilen — {{n}}",
     "offline": "Çevrimdışı — {{n}}"
   },
   "empty": {
     "online": "Şu anda çevrimiçi kimse yok.",
     "all": "Henüz arkadaşın yok — birini ekle!",
-    "pending": "Bekleyen istek yok — Nori kestiriyor.",
-    "activity": "Şimdilik sessiz... Arkadaşların bir etkinliğe başladığında burada göstereceğiz!"
+    "pending": "Bekleyen istek yok — Nori kestiriyor."
   },
   "friend": {
     "message": "Mesaj",
@@ -26,8 +24,6 @@
     "failed": "Konuşma açılamadı: {{reason}}"
   },
   "request": {
-    "incoming": "Gelen arkadaşlık isteği",
-    "outgoing": "Giden arkadaşlık isteği",
     "ignore": "Yoksay",
     "cancel": "İsteği iptal et",
     "send": "Arkadaşlık isteği gönder",
@@ -44,6 +40,7 @@
   "add": {
     "title": "Kişi bul",
     "placeholder": "Kullanıcı adıyla ara veya ekle...",
+    "own": "Seni eklemek isteyen herkese ver.",
     "direct": "<handle>{{handle}}</handle> adresine arkadaşlık isteği gönder",
     "sendRequest": "İstek gönder",
     "discover": "Kişileri keşfet",

@@ -9,18 +9,19 @@ use veyvox_locale::Piece;
 use veyvox_protocol::{Stranger, User};
 
 use super::{
-    PERSON,
+    ADD,
     found::{Found, FoundCard},
+    list::Search,
+    parts::Nothing,
 };
 use crate::{
-    account::Account,
-    parts::{Icon, Spinner, shapes},
-    people::use_people,
+    account::{Account, use_view},
+    host::use_host,
+    parts::Spinner,
+    people::{Mood, use_people},
     texts::use_texts,
 };
 
-const ADD: &str = "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z";
-const COMPASS: &str = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5l7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z";
 /// Nobody is looked for before somebody stops writing for this long.
 const PAUSE: Duration = Duration::from_millis(300);
 
@@ -72,63 +73,67 @@ pub(super) fn Add() -> Element {
     let is_done = same_kind.is_some_and(|(asked, _)| *asked == *name.read());
     let people = same_kind.map_or(&[][..], |(_, people)| people.as_slice());
     rsx! {
-        div { class: "flex-1 overflow-y-auto",
-            div { class: "p-6 pb-4",
-                div { class: "flex items-center gap-2 mb-2",
-                    Icon { shape: ADD, size: 20, class: "text-txt-tertiary" }
-                    h2 { class: "text-base font-bold text-txt-primary", {texts.get("social:add.title")} }
-                }
-                div { class: "relative mb-4",
-                    input {
-                        r#type: "text",
-                        class: "input-search w-full px-4 py-3 rounded-lg",
-                        placeholder: texts.get("social:add.placeholder"),
-                        "aria-label": texts.get("social:add.placeholder"),
-                        value: "{query}",
-                        oninput: move |event| query.set(event.value()),
-                    }
-                    if !query.read().is_empty() {
-                        button {
-                            r#type: "button",
-                            class: "absolute right-2 top-1/2 -translate-y-1/2 text-txt-tertiary hover:text-txt-secondary",
-                            onclick: move |_| query.set(String::new()),
-                            Icon { shape: shapes::CLOSE, size: 14 }
-                        }
-                    }
-                }
-                if can_be_asked(&name.read()) {
-                    Direct { name: name(), onasked: move |()| query.set(String::new()) }
+        div { class: "card p-4 space-y-3",
+            h2 { class: "text-base font-semibold text-txt-primary", {texts.get("social:add.title")} }
+            Search {
+                shape: ADD,
+                query: query(),
+                placeholder: texts.get("social:add.placeholder"),
+                onchange: move |text| query.set(text),
+            }
+            if can_be_asked(&name.read()) {
+                Direct { name: name(), onasked: move |()| query.set(String::new()) }
+            } else {
+                OwnName {}
+            }
+        }
+        section {
+            if !is_search {
+                h2 { class: "text-[11px] font-semibold text-txt-tertiary uppercase tracking-wider mb-1.5 px-1",
+                    {texts.get("social:add.discover")}
                 }
             }
-            div { class: "px-6 pb-6",
-                if !is_search {
-                    div { class: "flex items-center gap-2 mb-4",
-                        Icon { shape: COMPASS, size: 18, class: "text-txt-tertiary" }
-                        span { class: "text-xs font-semibold tracking-wider text-txt-tertiary",
-                            {texts.get("social:add.discover")}
-                        }
+            if !people.is_empty() {
+                div { class: "card-grid",
+                    for person in people {
+                        FoundCard { key: "{person.id}", person: person.clone() }
                     }
                 }
-                if !people.is_empty() {
-                    div { class: "card-grid",
-                        for person in people {
-                            FoundCard { key: "{person.id}", person: person.clone() }
-                        }
-                    }
-                } else if !is_done {
-                    div { class: "flex items-center justify-center h-32", Spinner {} }
-                } else {
-                    div { class: "flex flex-col items-center justify-center h-32 opacity-60",
-                        Icon { shape: PERSON, size: 36, class: "text-txt-tertiary mb-2" }
-                        p { class: "text-txt-tertiary text-sm",
-                            if is_search {
-                                {texts.get("social:add.noSearchResults")}
-                            } else {
-                                {texts.get("social:add.noDiscoverable")}
-                            }
-                        }
-                    }
+            } else if !is_done {
+                div { class: "flex items-center justify-center h-32 text-txt-tertiary", Spinner {} }
+            } else {
+                Nothing {
+                    mood: Mood::Lonely,
+                    text: texts.get(if is_search { "social:add.noSearchResults" } else { "social:add.noDiscoverable" }),
                 }
+            }
+        }
+    }
+}
+
+/// The name others need to ask for friendship, to be given to them.
+#[component]
+fn OwnName() -> Element {
+    let texts = use_texts();
+    let people = use_people();
+    let host = use_host();
+    let Some(name) = use_view(|world| world.me().username.clone()) else {
+        return rsx! {};
+    };
+    rsx! {
+        div { class: "panel flex items-center gap-3",
+            div { class: "flex-1 min-w-0",
+                div { class: "text-sm font-semibold text-txt-primary truncate", "@{name}" }
+                div { class: "text-xs text-txt-tertiary mt-0.5", {texts.get("social:add.own")} }
+            }
+            button {
+                r#type: "button",
+                class: "btn btn-small btn-quiet flex-shrink-0",
+                onclick: move |_| {
+                    host.copy(name.clone());
+                    people.say_done(texts.get("common:actions.copied"));
+                },
+                {texts.get("common:actions.copy")}
             }
         }
     }
@@ -142,8 +147,7 @@ fn Direct(name: ReadSignal<String>, onasked: Callback<()>) -> Element {
     let mut is_busy = use_signal(|| false);
     let pieces = texts.pieces("social:add.direct", &[("handle", &name.read().as_str())]);
     rsx! {
-        div { class: "bg-surface-input rounded-lg p-3 mb-4 flex items-center gap-3",
-            Icon { shape: ADD, size: 18, class: "text-txt-tertiary flex-shrink-0" }
+        div { class: "panel flex items-center gap-3",
             div { class: "flex-1 min-w-0 text-sm text-txt-secondary break-words",
                 for piece in pieces {
                     match piece {
@@ -159,7 +163,7 @@ fn Direct(name: ReadSignal<String>, onasked: Callback<()>) -> Element {
             }
             button {
                 r#type: "button",
-                class: "px-3 py-1.5 rounded-md bg-accent-primary hover:bg-accent-primary-hover text-white text-sm font-medium transition-colors disabled:opacity-50 flex-shrink-0 touch:min-h-10",
+                class: "btn btn-small btn-primary flex-shrink-0",
                 disabled: is_busy(),
                 onclick: move |_| {
                     let Some(api) = people.desk.account.peek().clone() else {

@@ -63,9 +63,6 @@ impl From<User> for Found {
     }
 }
 
-const BUTTON: &str =
-    "py-1.5 text-[13px] font-medium rounded transition-colors disabled:opacity-50 touch:min-h-10";
-
 #[component]
 pub(super) fn FoundCard(person: Found) -> Element {
     let people = use_people();
@@ -73,9 +70,9 @@ pub(super) fn FoundCard(person: Found) -> Element {
     let open = move |_| people.open_profile(id, None);
     let colors = person_gradient(&id.to_string(), person.color.as_deref());
     rsx! {
-        div { class: "bg-surface-channel rounded-lg border border-border-soft hover:border-border-hard overflow-hidden flex flex-col transition-colors",
+        div { class: "card overflow-hidden flex flex-col",
             div {
-                class: "h-24 relative overflow-hidden",
+                class: "h-20 relative overflow-hidden",
                 style: "background:linear-gradient(135deg, {colors.from}, {colors.to})",
                 if let Some(banner) = &person.banner {
                     img {
@@ -83,10 +80,6 @@ pub(super) fn FoundCard(person: Found) -> Element {
                         src: picture_address(banner),
                         alt: "",
                     }
-                }
-                div {
-                    class: "absolute bottom-0 inset-x-0 h-12",
-                    style: "background:linear-gradient(to top, rgb(var(--bg-channel) / 0.9), transparent)",
                 }
             }
             div { class: "relative px-4 -mt-7 z-10",
@@ -169,7 +162,7 @@ fn Next(id: UserId, username: String, is_bot: bool) -> Element {
             Some(Friendship::None) if !is_bot => rsx! {
                 button {
                     r#type: "button",
-                    class: "w-full bg-accent-primary hover:bg-accent-primary-hover text-white {BUTTON}",
+                    class: "btn btn-small btn-primary w-full",
                     disabled: is_busy(),
                     onclick: move |_| {
                         let mut take = take;
@@ -181,7 +174,7 @@ fn Next(id: UserId, username: String, is_bot: bool) -> Element {
             Some(Friendship::Asked(request)) => rsx! {
                 button {
                     r#type: "button",
-                    class: "w-full bg-accent-amber/15 hover:bg-accent-amber/25 text-accent-amber {BUTTON}",
+                    class: "btn btn-small btn-quiet w-full",
                     disabled: is_busy(),
                     onclick: move |_| {
                         let mut take = take;
@@ -193,14 +186,14 @@ fn Next(id: UserId, username: String, is_bot: bool) -> Element {
             Some(Friendship::Asks(request)) => rsx! {
                 div { class: "flex gap-2",
                     for (is_yes , name , class) in [
-                        (true, "common:actions.accept", "bg-status-online/20 hover:bg-status-online/30 text-status-online"),
-                        (false, "common:actions.decline", "bg-accent-rose/15 hover:bg-accent-rose/25 text-accent-rose"),
+                        (true, "common:actions.accept", "btn-primary"),
+                        (false, "common:actions.decline", "btn-quiet"),
                     ]
                     {
                         button {
                             key: "{is_yes}",
                             r#type: "button",
-                            class: "flex-1 {class} {BUTTON}",
+                            class: "btn btn-small flex-1 {class}",
                             disabled: is_busy(),
                             onclick: move |_| {
                                 let mut take = take;
@@ -214,7 +207,7 @@ fn Next(id: UserId, username: String, is_bot: bool) -> Element {
             Some(Friendship::Friends) => rsx! {
                 button {
                     r#type: "button",
-                    class: "w-full bg-accent-mint/15 hover:bg-accent-mint/25 text-accent-mint {BUTTON}",
+                    class: "btn btn-small btn-quiet w-full",
                     onclick: move |_| people.write_to(id, || {}),
                     {texts.get("social:friend.message")}
                 }
