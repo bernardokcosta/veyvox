@@ -348,6 +348,7 @@ sticker store. Everything below `/admin` is for admins (`forbidden`).
 | `/admin/invites/:id/reinstate` | POST | allow again |
 | `/admin/invites/:id/redemptions` | GET | who used it |
 | `/admin/instance/update-status` | GET | whether there is a newer version |
+| `/admin/instance/update` | POST | install it. Answers 202 with the update status |
 | `/admin/storage/stats` | GET | what is stored |
 | `/admin/storage/orphans` | GET | files nothing shows |
 | `/admin/storage/cleanup` | POST | delete them |

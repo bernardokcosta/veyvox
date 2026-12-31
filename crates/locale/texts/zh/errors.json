@@ -287,5 +287,8 @@
   "game_channel_unavailable": "游戏连接目前不可用。请稍后再试。",
   "terms_not_accepted": "您必须先接受条款。如果看不到条款，请更新应用。",
   "terms_changed": "此服务器的条款刚刚发生了变更。请重新阅读并接受。",
-  "terms_too_long": "条款最多可包含 {{max}} 个字符。"
+  "terms_too_long": "条款最多可包含 {{max}} 个字符。",
+  "update_not_needed": "没有可安装的新版本。",
+  "update_running": "已经在安装更新。",
+  "updater_missing": "此服务器还不能自行更新。请在它的机器上运行一次 ./update.sh。"
 }

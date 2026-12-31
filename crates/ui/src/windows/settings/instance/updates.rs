@@ -1,14 +1,17 @@
 use dioxus::prelude::*;
 use jiff::Timestamp;
 use veyvox_locale::DateStyle;
-use veyvox_protocol::admin::{Channel, Release, Unknown, UpdateState, UpdateStatus};
+use veyvox_protocol::admin::{
+    Channel, Release, Unknown, UpdateFailure, UpdateState, UpdateStatus, Updater, UpdaterState,
+};
 
-use super::super::page::Title;
-use super::parts::{BOX, CopyButton, Label, QUIET, Words};
+use super::super::page::{Switch, Title};
+use super::parts::{ActButton, BOX, CopyButton, Label, Look, QUIET, Words, Wrong};
 use crate::{
     host::{now_ms, use_host},
+    parts::Spinner,
     texts::{Texts, use_texts},
-    updates::use_updates,
+    updates::{is_updating, use_updates},
 };
 
 /// One on each line, because together they are wider than the page.
@@ -31,8 +34,18 @@ const fn channel_name(channel: Channel) -> &'static str {
     }
 }
 
-/// Which version the server runs, and how to get to a newer one. There is no button that does
-/// it: a container that can replace itself is root on its host.
+const fn failure_name(reason: UpdateFailure) -> &'static str {
+    match reason {
+        UpdateFailure::NoAnswer => "admin:updates.failed.noAnswer",
+        UpdateFailure::Backup => "admin:updates.failed.backup",
+        UpdateFailure::Download => "admin:updates.failed.download",
+        UpdateFailure::Unhealthy => "admin:updates.failed.unhealthy",
+        UpdateFailure::Pinned => "admin:updates.failed.pinned",
+        UpdateFailure::Other => "admin:updates.failed.other",
+    }
+}
+
+/// Which version the server runs, and how it gets to a newer one.
 #[component]
 pub(super) fn Updates() -> Element {
     let texts = use_texts();
@@ -57,7 +70,7 @@ pub(super) fn Updates() -> Element {
         return rsx! {
             div { class: "space-y-5",
                 Title { title }
-                Trouble { text: failure }
+                Wrong { text: failure }
                 button {
                     r#type: "button",
                     class: QUIET,
@@ -77,13 +90,18 @@ pub(super) fn Updates() -> Element {
         ),
         None => String::new(),
     };
+    let automatic = if status.updater.state == UpdaterState::Missing {
+        "errors:updater_missing"
+    } else {
+        "admin:updates.automatic.hint"
+    };
     let commit = status.current.commit.as_ref();
     let commit = commit.map(|it| texts.fill("admin:updates.running.commit", &[("commit", it)]));
     rsx! {
         div { class: "space-y-5",
             Title { title, hint: texts.get("admin:updates.description") }
             if let Some(failure) = failure {
-                Trouble { text: failure }
+                Wrong { text: failure }
             }
             div {
                 Label { text: texts.get("admin:updates.running.label") }
@@ -99,8 +117,15 @@ pub(super) fn Updates() -> Element {
                 }
             }
             match status.latest.clone() {
+                _ if is_updating(&status) => rsx! {
+                    Installing { updater: status.updater.clone() }
+                },
                 Some(release) if status.state == UpdateState::UpdateAvailable => rsx! {
-                    Available { release, channel: status.channel }
+                    Available {
+                        release,
+                        channel: status.channel,
+                        updater: status.updater.clone(),
+                    }
                 },
                 _ => rsx! {
                     div { class: BOX, Nothing { status: status.clone() } }
@@ -111,7 +136,7 @@ pub(super) fn Updates() -> Element {
                 button {
                     r#type: "button",
                     class: QUIET,
-                    disabled: is_checking() || !status.check_enabled,
+                    disabled: is_checking() || !status.check_enabled || is_updating(&status),
                     onclick: move |_| {
                         is_checking.set(true);
                         spawn(async move {
@@ -126,17 +151,54 @@ pub(super) fn Updates() -> Element {
                     }
                 }
             }
+            if status.check_enabled {
+                div { class: BOX,
+                    Switch {
+                        label: texts.get("admin:updates.automatic.label"),
+                        hint: texts.get(automatic),
+                        is_on: status.automatic,
+                        onchange: move |is_on| {
+                            spawn(updates.set_automatic(is_on));
+                        },
+                    }
+                }
+            }
         }
     }
 }
 
+/// An update on its way.
 #[component]
-fn Trouble(text: String) -> Element {
+fn Installing(updater: Updater) -> Element {
+    let texts = use_texts();
+    let version = updater.version.unwrap_or_default();
     rsx! {
         div {
-            role: "alert",
-            class: "note note-danger",
-            {text}
+            role: "status",
+            class: "note note-news flex items-start gap-3",
+            Spinner { size: 20, class: "shrink-0 text-accent-primary" }
+            div { class: "min-w-0",
+                div { class: "text-sm text-txt-primary font-medium",
+                    {texts.fill("admin:updates.install.running", &[("version", &version)])}
+                }
+                div { class: "text-xs text-txt-tertiary mt-0.5 leading-relaxed",
+                    {texts.get("admin:updates.install.runningHint")}
+                }
+            }
+        }
+    }
+}
+
+/// Why the last update did not work.
+#[component]
+fn Failed(reason: UpdateFailure) -> Element {
+    let texts = use_texts();
+    rsx! {
+        div { role: "alert", class: "note note-danger",
+            div { class: "font-medium", {texts.get("admin:updates.failed.title")} }
+            div { class: "text-xs mt-0.5 leading-relaxed",
+                Words { pieces: texts.pieces(failure_name(reason), &[]) }
+            }
         }
     }
 }
@@ -173,10 +235,9 @@ fn Nothing(status: UpdateStatus) -> Element {
 }
 
 #[component]
-fn Available(release: Release, channel: Channel) -> Element {
+fn Available(release: Release, channel: Channel, updater: Updater) -> Element {
     let texts = use_texts();
     let host = use_host();
-    let mut is_manual = use_signal(|| false);
     let version = texts.fill(
         "admin:updates.available.version",
         &[("version", &release.version)],
@@ -184,7 +245,14 @@ fn Available(release: Release, channel: Channel) -> Element {
     let date = Some(released(texts, &release.published_at)).filter(|date| !date.is_empty());
     let date = date.map(|date| texts.fill("admin:updates.available.released", &[("date", &date)]));
     let address = release.url;
+    // About another version it says nothing any more.
+    let reason = updater
+        .reason
+        .filter(|_| updater.version.as_deref() == Some(release.version.as_str()));
     rsx! {
+        if let Some(reason) = reason {
+            Failed { reason }
+        }
         div {
             Label { text: texts.get("admin:updates.available.label") }
             div { class: "note note-news space-y-3",
@@ -202,43 +270,87 @@ fn Available(release: Release, channel: Channel) -> Element {
                         }
                     }
                 }
-                div {
-                    div { class: "text-xs text-txt-secondary mb-1.5",
-                        {texts.get("admin:updates.available.fromInstallDir")}
-                    }
-                    Command { text: "./update.sh" }
-                    p { class: "text-xs text-txt-tertiary mt-2 leading-relaxed",
-                        {texts.get("admin:updates.available.scriptDescription")}
+                if updater.state == UpdaterState::Missing {
+                    OnItsMachine { channel }
+                } else {
+                    Install {}
+                }
+            }
+        }
+    }
+}
+
+/// Updates the server from here.
+#[component]
+fn Install() -> Element {
+    let texts = use_texts();
+    let updates = use_updates();
+    let mut is_starting = use_signal(|| false);
+    rsx! {
+        div { class: "space-y-3",
+            p { class: "text-xs text-txt-tertiary leading-relaxed",
+                {texts.get("admin:updates.install.hint")}
+            }
+            ActButton {
+                look: Look::Main,
+                text: texts.get("admin:updates.install.action"),
+                is_off_limits: is_starting(),
+                onclick: move |()| {
+                    is_starting.set(true);
+                    spawn(async move {
+                        updates.start().await;
+                        is_starting.set(false);
+                    });
+                },
+            }
+        }
+    }
+}
+
+/// What to run on the machine of a server that has no updater.
+#[component]
+fn OnItsMachine(channel: Channel) -> Element {
+    let texts = use_texts();
+    let mut is_manual = use_signal(|| false);
+    rsx! {
+        p { class: "text-xs text-txt-secondary leading-relaxed",
+            {texts.get("admin:updates.missing")}
+        }
+        div {
+            div { class: "text-xs text-txt-secondary mb-1.5",
+                {texts.get("admin:updates.available.fromInstallDir")}
+            }
+            Command { text: "./update.sh" }
+            p { class: "text-xs text-txt-tertiary mt-2 leading-relaxed",
+                {texts.get("admin:updates.available.scriptDescription")}
+            }
+        }
+        div {
+            button {
+                r#type: "button",
+                "aria-expanded": "{is_manual}",
+                class: "flex items-center gap-1 -ml-1 px-1 py-0.5 rounded-lg text-xs text-txt-secondary hover:text-txt-primary transition-colors touch:min-h-10",
+                onclick: move |_| is_manual.toggle(),
+                svg {
+                    class: "w-3 h-3 transition-transform",
+                    class: if is_manual() { "rotate-90" },
+                    width: "12",
+                    height: "12",
+                    view_box: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    stroke_width: "2.5",
+                    "aria-hidden": "true",
+                    path {
+                        stroke_linecap: "round",
+                        stroke_linejoin: "round",
+                        d: "M8.25 4.5l7.5 7.5-7.5 7.5",
                     }
                 }
-                div {
-                    button {
-                        r#type: "button",
-                        "aria-expanded": "{is_manual}",
-                        class: "flex items-center gap-1 -ml-1 px-1 py-0.5 rounded-lg text-xs text-txt-secondary hover:text-txt-primary transition-colors touch:min-h-10",
-                        onclick: move |_| is_manual.toggle(),
-                        svg {
-                            class: "w-3 h-3 transition-transform",
-                            class: if is_manual() { "rotate-90" },
-                            width: "12",
-                            height: "12",
-                            view_box: "0 0 24 24",
-                            fill: "none",
-                            stroke: "currentColor",
-                            stroke_width: "2.5",
-                            "aria-hidden": "true",
-                            path {
-                                stroke_linecap: "round",
-                                stroke_linejoin: "round",
-                                d: "M8.25 4.5l7.5 7.5-7.5 7.5",
-                            }
-                        }
-                        {texts.get("admin:updates.available.noScript")}
-                    }
-                    if is_manual() {
-                        ByHand { channel }
-                    }
-                }
+                {texts.get("admin:updates.available.noScript")}
+            }
+            if is_manual() {
+                ByHand { channel }
             }
         }
     }

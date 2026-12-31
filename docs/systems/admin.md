@@ -182,7 +182,7 @@ in [uploads.md](uploads.md).
   server then checks every 15 minutes. `sweep` answers `disk_cleanup_disabled` while it is off, and
   `run: null` if the disk is below the threshold or another cleanup is running.
 
-## Update check
+## Updates
 
 `GET /api/admin/instance/update-status` (admins; `?refresh=true` asks again):
 
@@ -190,19 +190,37 @@ in [uploads.md](uploads.md).
 { current: {version, commit}, latest: {version, url, publishedAt} | null,
   state: "up-to-date" | "update-available" | "unknown",
   reason: "disabled" | "unreachable" | "rate-limited" | "unparseable" | null,
-  checkedAt, checkEnabled, channel: "prebuilt" | "source" | "unknown" }
+  checkedAt, checkEnabled, channel: "prebuilt" | "source" | "unknown",
+  automatic,
+  updater: { state: "missing" | "ready" | "requested" | "running" | "done" | "failed",
+             version, at,
+             reason: "no-answer" | "backup" | "download" | "unhealthy" | "pinned" | "other" | null } }
 ```
 
-- GitHub is asked only when an admin's client asks. There is no poller, and the request names
-  neither the instance nor its version.
+`POST /api/admin/instance/update` (admins) lets the updater install `latest` and answers 202 with the same.
+It refuses with `updater_missing`, `update_running` or `update_not_needed`.
+
+- GitHub is asked when an admin's client asks, and every 6 hours by a server that updates itself. The
+  request names neither the instance nor its version.
+- A pre-release looks for the newest version of all, any other version only for releases.
 - An answer is kept for 6 hours, a failure for 36 minutes. A failure is `state: "unknown"` with a
   `reason`, not an error. A version newer than the last release is `up-to-date`.
 - `VEYVOX_UPDATE_CHECK=false` turns it off. `VEYVOX_INSTALL_CHANNEL` (`prebuilt` or `source`) says
   which commands the client shows.
-- No route installs an update, on purpose: a container that replaces itself needs the Docker socket,
-  which is root on the host, and this server parses files and pages that strangers send.
+- **The server cannot replace itself**, on purpose: that needs the Docker socket, which is root on the
+  host, and this server parses files and pages that strangers send. It leaves an empty file,
+  `data/update-request`, and `scripts/ops/updater.sh` on the host does the rest. That script takes nothing
+  from the server and says how far it is in `updater/status.json`, which the server cannot write. See
+  [deployment.md](deployment.md#the-updater) and
+  [0009](../decisions/0009-updates-from-the-panel.md).
+- Without that file the updater is `missing`, and the client shows the commands. A request that nobody took
+  after a minute is `failed` with `no-answer`; an update that runs for 3 hours was interrupted.
+- **By itself** (`autoUpdate` of `/settings/instance`, on by default): every 10 minutes the server sees
+  whether there is something to install, with what it knows from the last 6 hours. While somebody is in a call
+  it waits, for 24 hours at most. A version that did not work here (`unhealthy`), or that the operator does not
+  want (`pinned`), is not tried again by itself; after another failure it waits 6 hours.
 - The client of an admin asks with every new connection and every 6 hours after that
-  (`crates/ui/src/updates.rs`). Other clients do not ask.
+  (`crates/ui/src/updates.rs`), and every 3 seconds while an update runs. Other clients do not ask.
 
 ## Backups
 
@@ -227,7 +245,7 @@ Copies of the database, taken while the server runs. Uploaded files are not in t
 
 | Path | What |
 |---|---|
-| `crates/services/src/instance/` | settings, instance info, update check |
+| `crates/services/src/instance/` | settings, instance info, updates |
 | `crates/services/src/administration/` | accounts and invites |
 | `crates/services/src/storage/` | storage numbers and cleanups |
 | `crates/server/src/http/{settings,administration,storage}.rs` | the routes |

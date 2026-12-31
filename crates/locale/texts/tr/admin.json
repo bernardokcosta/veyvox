@@ -392,7 +392,27 @@
     "lastChecked": "Son kontrol {{when}}",
     "noLookups": "Arama yapılmaz",
     "checkAgain": "Tekrar kontrol et",
-    "checking": "Kontrol ediliyor…"
+    "checking": "Kontrol ediliyor…",
+    "automatic": {
+      "label": "Otomatik güncelle",
+      "hint": "Her altı saatte bir yeni sürüm arar ve kimse aramada değilken kurar. Önce veritabanı kopyalanır."
+    },
+    "missing": "Bu sunucu henüz buradan güncellenemiyor. Aşağıdaki komutu makinesinde bir kez çalıştır. Sonrasında bunu bu sayfa ve otomatik güncellemeler yapar.",
+    "install": {
+      "action": "Şimdi güncelle",
+      "hint": "Veritabanını kopyalar, yeni sürümü kurar ve sunucuyu yeniden başlatır. Aramalar sona erer ve herkes yaklaşık bir dakika sonra geri gelir. Yeni sürüm çalışmazsa şimdiki geri döner.",
+      "running": "Veyvox {{version}} kuruluyor…",
+      "runningHint": "Sunucu kısa süre kapanır ve kendiliğinden geri gelir. Bu sayfayı kapatabilirsin."
+    },
+    "failed": {
+      "title": "Son güncelleme başarısız oldu",
+      "noAnswer": "Güncelleyici sunucunun makinesinde başlamadı. Orada <code>./update.sh</code> komutunu çalıştır.",
+      "backup": "Veritabanı kopyalanamadı, bu yüzden hiçbir şey değişmedi. Disk dolu olabilir.",
+      "download": "Yeni sürüm indirilemedi veya henüz hazır değil. Hiçbir şey değişmedi.",
+      "unhealthy": "Yeni sürüm düzgün başlamadı, bu yüzden önceki yeniden çalışıyor. Otomatik olarak tekrar denenmeyecek.",
+      "pinned": "<code>.env</code> içindeki <code>VEYVOX_IMAGE_TAG</code> bu sunucuyu tek bir sürümde tutuyor.",
+      "other": "Nedeni sunucunun makinesinde: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Kullanıcılar",

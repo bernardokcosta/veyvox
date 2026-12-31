@@ -287,5 +287,8 @@
   "game_channel_unavailable": "Conexiunea pentru jocuri nu este disponibilă acum. Încearcă din nou peste puțin timp.",
   "terms_not_accepted": "Trebuie să accepți mai întâi termenii. Dacă nu îi vezi, actualizează aplicația.",
   "terms_changed": "Termenii acestui server tocmai s-au schimbat. Citește-i și acceptă-i din nou.",
-  "terms_too_long": "Termenii pot avea cel mult {{max}} de caractere."
+  "terms_too_long": "Termenii pot avea cel mult {{max}} de caractere.",
+  "update_not_needed": "Nu există o versiune mai nouă de instalat.",
+  "update_running": "O actualizare se instalează deja.",
+  "updater_missing": "Acest server nu se poate actualiza încă singur. Rulează ./update.sh o dată pe mașina lui."
 }

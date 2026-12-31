@@ -287,5 +287,8 @@
   "game_channel_unavailable": "Koneksi untuk game sedang tidak tersedia. Coba lagi sebentar lagi.",
   "terms_not_accepted": "Anda harus menyetujui ketentuan terlebih dahulu. Jika ketentuan tidak terlihat, perbarui app.",
   "terms_changed": "Ketentuan server ini baru saja berubah. Baca dan setujui lagi.",
-  "terms_too_long": "Ketentuan paling banyak {{max}} karakter."
+  "terms_too_long": "Ketentuan paling banyak {{max}} karakter.",
+  "update_not_needed": "Tidak ada versi lebih baru untuk dipasang.",
+  "update_running": "Pembaruan sedang dipasang.",
+  "updater_missing": "Server ini belum bisa memperbarui dirinya. Jalankan ./update.sh sekali di mesinnya."
 }

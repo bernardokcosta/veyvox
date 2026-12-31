@@ -392,7 +392,27 @@
     "lastChecked": "Kiểm tra lần cuối: {{when}}",
     "noLookups": "Không chạy tra cứu",
     "checkAgain": "Kiểm tra lại",
-    "checking": "Đang kiểm tra…"
+    "checking": "Đang kiểm tra…",
+    "automatic": {
+      "label": "Tự động cập nhật",
+      "hint": "Tìm phiên bản mới sáu giờ một lần và cài đặt khi không có ai đang gọi. Cơ sở dữ liệu được sao chép trước."
+    },
+    "missing": "Chưa thể cập nhật máy chủ này từ đây. Hãy chạy lệnh bên dưới một lần trên máy của nó. Sau đó trang này và cập nhật tự động sẽ làm việc đó.",
+    "install": {
+      "action": "Cập nhật ngay",
+      "hint": "Sao chép cơ sở dữ liệu, cài phiên bản mới và khởi động lại máy chủ. Các cuộc gọi kết thúc và mọi người trở lại sau khoảng một phút. Nếu phiên bản mới không chạy được, phiên bản hiện tại sẽ trở lại.",
+      "running": "Đang cài Veyvox {{version}}…",
+      "runningHint": "Máy chủ tạm ngừng một lát rồi tự trở lại. Bạn có thể đóng trang này."
+    },
+    "failed": {
+      "title": "Lần cập nhật gần nhất không thành công",
+      "noAnswer": "Trình cập nhật không khởi động trên máy của máy chủ. Hãy chạy <code>./update.sh</code> ở đó.",
+      "backup": "Không thể sao chép cơ sở dữ liệu nên không có gì thay đổi. Ổ đĩa có thể đã đầy.",
+      "download": "Không thể tải phiên bản mới, hoặc nó chưa sẵn sàng. Không có gì thay đổi.",
+      "unhealthy": "Phiên bản mới không khởi động đúng nên phiên bản trước đã chạy lại. Nó sẽ không được tự động thử lại.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> trong <code>.env</code> giữ máy chủ này ở một phiên bản.",
+      "other": "Xem lý do trên máy của máy chủ: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Người dùng",

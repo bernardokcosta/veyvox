@@ -392,7 +392,27 @@
     "lastChecked": "Laatst gecontroleerd: {{when}}",
     "noLookups": "Geen lookups uitgevoerd",
     "checkAgain": "Opnieuw controleren",
-    "checking": "Controleren…"
+    "checking": "Controleren…",
+    "automatic": {
+      "label": "Automatisch bijwerken",
+      "hint": "Zoekt elke zes uur naar een nieuwe versie en installeert die als niemand in een gesprek zit. Eerst wordt de database gekopieerd."
+    },
+    "missing": "Deze server kan hier nog niet worden bijgewerkt. Voer de opdracht hieronder één keer uit op de machine. Daarna kan het via deze pagina en automatisch.",
+    "install": {
+      "action": "Nu bijwerken",
+      "hint": "Kopieert de database, installeert de nieuwe versie en herstart de server. Gesprekken stoppen en iedereen is na ongeveer een minuut terug. Werkt de nieuwe versie niet, dan komt de huidige terug.",
+      "running": "Veyvox {{version}} wordt geïnstalleerd…",
+      "runningHint": "De server is even weg en komt vanzelf terug. Je kunt deze pagina sluiten."
+    },
+    "failed": {
+      "title": "De laatste update is mislukt",
+      "noAnswer": "Het updateprogramma op de machine van de server is niet gestart. Voer daar <code>./update.sh</code> uit.",
+      "backup": "De database kon niet worden gekopieerd, dus er is niets gewijzigd. Misschien is de schijf vol.",
+      "download": "De nieuwe versie kon niet worden opgehaald of is nog niet klaar. Er is niets gewijzigd.",
+      "unhealthy": "De nieuwe versie startte niet goed, dus de vorige draait weer. Ze wordt niet automatisch opnieuw geprobeerd.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> in <code>.env</code> houdt deze server op één versie.",
+      "other": "De reden staat op de machine van de server: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Gebruikers",

@@ -17,7 +17,17 @@ export const IMAGE = 'ghcr.io/bernardokcosta/veyvox:latest';
 const FILES = [
   'install.sh', 'update.sh', 'backup.sh', 'restore.sh', 'docker-compose.yml',
   'docker-compose.proxy.yml', 'scripts/ops/common.sh', 'scripts/ops/from-1.x.sh',
+  'scripts/ops/updater.sh',
 ];
+
+/** Plays GitHub, which is asked for nothing but releases. */
+const CURL = `#!/usr/bin/env bash
+case "\${*: -1}" in
+  */releases/latest) cat "$FAKE_LATEST" ;;
+  */releases\\?*)    cat "$FAKE_RELEASES" ;;
+  *) exit 22 ;;
+esac
+`;
 
 const OLD_COMPOSE = `services:
   backspace:
@@ -52,6 +62,8 @@ export class Instance {
     this.stateFile = path.join(this.base, 'state.json');
     fs.mkdirSync(path.join(this.dir, 'data/uploads'), { recursive: true });
     fs.mkdirSync(path.join(this.base, 'bin'));
+    this.publish([]);
+    this.program('curl', CURL);
     this.program('docker', fs.readFileSync(path.join(FIXTURES, 'docker'), 'utf8').replaceAll('\r\n', '\n'));
 
     this.state = {
@@ -127,6 +139,47 @@ export class Instance {
     return instance;
   }
 
+  /** What GitHub knows of, the newest first. */
+  publish(versions) {
+    const releases = versions.map((version) => ({ tag_name: `v${version}`, prerelease: version.includes('-') }));
+    const latest = releases.find(({ prerelease }) => !prerelease) ?? {};
+    fs.writeFileSync(path.join(this.base, 'latest.json'), JSON.stringify(latest, null, 2));
+    fs.writeFileSync(path.join(this.base, 'releases.json'), JSON.stringify(releases, null, 2));
+  }
+
+  /**
+   * One that runs a version that is not finished: it has the files of that version, and names
+   * it in .env. There are `newer` versions, each with an image and a tag, the last on master.
+   */
+  static early(version, newer = []) {
+    const instance = Instance.current({ env: `DOMAIN=chat.example.com\nVEYVOX_IMAGE_TAG=${version}\n` });
+    const { base, dir } = instance;
+    const origin = path.join(base, 'origin');
+    fs.mkdirSync(origin);
+    git(origin, 'init', '--quiet', '--initial-branch=master');
+    fs.writeFileSync(path.join(origin, '.gitignore'), '.env\ndata/\nupdater/\n');
+    copyFiles(origin);
+    const [images, registry] = [{ ...instance.state.images }, {}];
+    for (const each of [version, ...newer]) {
+      fs.writeFileSync(path.join(origin, 'VERSION'), each);
+      commit(origin, each);
+      git(origin, 'tag', `v${each}`);
+      images[`sha256:${each}`] = { program: 'current', version: each };
+      registry[imageOf(each)] = `sha256:${each}`;
+    }
+    git(dir, 'init', '--quiet', '--initial-branch=master');
+    git(dir, 'config', 'core.autocrlf', 'false');
+    git(dir, 'remote', 'add', 'origin', origin);
+    git(dir, 'fetch', '--quiet', '--tags', 'origin');
+    git(dir, 'checkout', '--quiet', '--force', `v${version}`);
+    git(dir, 'branch', '--quiet', '--track', 'master', 'origin/master');
+
+    instance.publish([...newer].reverse());
+    const container = { ...instance.state.containers.veyvox, image: `sha256:${version}` };
+    instance.change({ images, registry, tags: { [imageOf(version)]: `sha256:${version}` }, containers: { veyvox: container } });
+    return instance;
+  }
+
   /** Gets the files of this version under a tag, as for a pre-release. */
   checkOutAs(tag) {
     git(this.dir, 'fetch', '--quiet', 'origin');
@@ -174,9 +227,14 @@ export class Instance {
       env: {
         ...process.env,
         FAKE_STATE: this.stateFile,
+        FAKE_LATEST: path.join(this.base, 'latest.json'),
+        FAKE_RELEASES: path.join(this.base, 'releases.json'),
         FAKE_DOCKER: path.join(FIXTURES, 'docker.mjs'),
         PATH: `${path.join(this.base, 'bin')}${path.delimiter}${process.env.PATH}`,
         POLL_SECONDS: '0',
+        // Never the systemd of the machine that runs the tests.
+        SYSTEMD_RUNNING: path.join(this.base, 'systemd'),
+        SYSTEMD_UNITS: path.join(this.base, 'units'),
         ...env,
       },
     });
@@ -196,6 +254,11 @@ export class Instance {
   remove() {
     fs.rmSync(this.base, { recursive: true, force: true, maxRetries: 5 });
   }
+}
+
+/** What Compose starts for a version. A release is `latest`. */
+function imageOf(version) {
+  return version.includes('-') ? IMAGE.replace('latest', version) : IMAGE;
 }
 
 function git(cwd, ...args) {

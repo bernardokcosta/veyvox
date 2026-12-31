@@ -406,7 +406,27 @@
     "lastChecked": "Ultima verificare {{when}}",
     "noLookups": "Nu se fac verificări",
     "checkAgain": "Verifică din nou",
-    "checking": "Se verifică…"
+    "checking": "Se verifică…",
+    "automatic": {
+      "label": "Actualizează automat",
+      "hint": "Caută o versiune nouă la fiecare șase ore și o instalează când nimeni nu este într-un apel. Mai întâi se copiază baza de date."
+    },
+    "missing": "Acest server nu poate fi încă actualizat de aici. Rulează o dată comanda de mai jos pe mașina lui. Apoi se ocupă această pagină și actualizările automate.",
+    "install": {
+      "action": "Actualizează acum",
+      "hint": "Copiază baza de date, instalează versiunea nouă și repornește serverul. Apelurile se încheie și toți revin după aproximativ un minut. Dacă versiunea nouă nu merge, revine cea actuală.",
+      "running": "Se instalează Veyvox {{version}}…",
+      "runningHint": "Serverul dispare pentru un moment și revine singur. Poți închide această pagină."
+    },
+    "failed": {
+      "title": "Ultima actualizare nu a reușit",
+      "noAnswer": "Programul de actualizare nu a pornit pe mașina serverului. Rulează acolo <code>./update.sh</code>.",
+      "backup": "Baza de date nu a putut fi copiată, așa că nu s-a schimbat nimic. Discul poate fi plin.",
+      "download": "Versiunea nouă nu a putut fi descărcată sau nu este încă gata. Nu s-a schimbat nimic.",
+      "unhealthy": "Versiunea nouă nu a pornit corect, așa că rulează din nou cea anterioară. Nu va fi încercată din nou automat.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> din <code>.env</code> ține acest server pe o singură versiune.",
+      "other": "Motivul este pe mașina serverului: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Utilizatori",

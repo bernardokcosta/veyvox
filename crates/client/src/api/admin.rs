@@ -201,6 +201,17 @@ impl Api {
         }
     }
 
+    /// Lets the server install the newest version. It goes away for a moment while that is
+    /// done, so how far it is has to be asked.
+    ///
+    /// # Errors
+    ///
+    /// `updater_missing`, `update_running` or `update_not_needed`.
+    pub async fn start_update(&self) -> Answer<UpdateStatus> {
+        self.ask(Method::POST, "/admin/instance/update", None::<&()>)
+            .await
+    }
+
     /// What admins decided about the instance.
     ///
     /// # Errors

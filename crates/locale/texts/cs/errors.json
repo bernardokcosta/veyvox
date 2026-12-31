@@ -287,5 +287,8 @@
   "game_channel_unavailable": "Připojení pro hry teď není dostupné. Zkuste to za chvíli znovu.",
   "terms_not_accepted": "Nejdřív musíš přijmout podmínky. Pokud je nevidíš, aktualizuj aplikaci.",
   "terms_changed": "Podmínky tohoto serveru se právě změnily. Přečti si je a znovu přijmi.",
-  "terms_too_long": "Podmínky mohou mít nejvýše {{max}} znaků."
+  "terms_too_long": "Podmínky mohou mít nejvýše {{max}} znaků.",
+  "update_not_needed": "Není žádná novější verze k instalaci.",
+  "update_running": "Aktualizace se už instaluje.",
+  "updater_missing": "Tento server se zatím neumí sám aktualizovat. Spusť jednou ./update.sh na jeho počítači."
 }

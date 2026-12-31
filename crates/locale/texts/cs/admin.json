@@ -420,7 +420,27 @@
     "lastChecked": "Naposledy zkontrolováno: {{when}}",
     "noLookups": "Dotazy neběží",
     "checkAgain": "Zkontrolovat znovu",
-    "checking": "Kontrolování…"
+    "checking": "Kontrolování…",
+    "automatic": {
+      "label": "Aktualizovat automaticky",
+      "hint": "Každých šest hodin hledá novou verzi a nainstaluje ji, když nikdo není v hovoru. Nejdřív se zkopíruje databáze."
+    },
+    "missing": "Tento server odsud zatím nelze aktualizovat. Spusť jednou příkaz níže na jeho počítači. Potom to zvládne tato stránka i automatické aktualizace.",
+    "install": {
+      "action": "Aktualizovat teď",
+      "hint": "Zkopíruje databázi, nainstaluje novou verzi a restartuje server. Hovory skončí a všichni jsou zpět asi za minutu. Pokud nová verze nefunguje, vrátí se ta současná.",
+      "running": "Instaluje se Veyvox {{version}}…",
+      "runningHint": "Server na chvíli zmizí a sám se vrátí. Tuto stránku můžeš zavřít."
+    },
+    "failed": {
+      "title": "Poslední aktualizace se nezdařila",
+      "noAnswer": "Aktualizační program se na počítači serveru nespustil. Spusť tam <code>./update.sh</code>.",
+      "backup": "Databázi se nepodařilo zkopírovat, takže se nic nezměnilo. Disk může být plný.",
+      "download": "Novou verzi se nepodařilo stáhnout, nebo ještě není připravená. Nic se nezměnilo.",
+      "unhealthy": "Nová verze se nespustila správně, takže znovu běží předchozí. Automaticky se už zkoušet nebude.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> v <code>.env</code> drží tento server na jedné verzi.",
+      "other": "Důvod najdeš na počítači serveru: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Uživatelé",

@@ -43,7 +43,7 @@ test('proxies that say backspace:3000 still reach the server', () => {
 
 test('the server can write to its data only and has no more rights than its entrypoint needs', () => {
   assert.equal(service.read_only, true);
-  assert.deepEqual(service.volumes, ['./data:/app/data']);
+  assert.deepEqual(service.volumes, ['./data:/app/data', './updater:/app/updater:ro']);
   assert.deepEqual(service.cap_drop, ['ALL']);
   assert.deepEqual(service.cap_add, ['CHOWN', 'DAC_OVERRIDE', 'SETGID', 'SETUID']);
   assert.deepEqual(service.security_opt, ['no-new-privileges:true']);

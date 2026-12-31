@@ -34,6 +34,7 @@ struct Stored {
     terms_of_use: Option<String>,
     privacy_policy: Option<String>,
     terms_revision: u32,
+    auto_update: bool,
     cleanup: CleanupSettings,
 }
 
@@ -99,6 +100,7 @@ impl App {
             disk_cleanup: stored.cleanup,
             terms_of_use: stored.terms_of_use,
             privacy_policy: stored.privacy_policy,
+            auto_update: stored.auto_update,
             instance_name: stored.name,
         }
     }
@@ -110,7 +112,7 @@ impl Stored {
         let stored = connection.query_row(
             "SELECT instance_name, registration_open, space_creation_open, gif_api_key, giphy_api_key, \
                     max_upload_size_bytes, max_sticker_size_bytes, terms_of_use, privacy_policy, \
-                    terms_revision FROM instance_settings",
+                    terms_revision, auto_update FROM instance_settings",
             [],
             |row| {
                 Ok(Self {
@@ -124,6 +126,7 @@ impl Stored {
                     terms_of_use: row.get(7)?,
                     privacy_policy: row.get(8)?,
                     terms_revision: row.get(9)?,
+                    auto_update: row.get(10)?,
                     cleanup,
                 })
             },
@@ -135,7 +138,7 @@ impl Stored {
         connection.execute(
             "UPDATE instance_settings SET instance_name = ?1, registration_open = ?2, space_creation_open = ?3, \
              gif_api_key = ?4, giphy_api_key = ?5, max_upload_size_bytes = ?6, max_sticker_size_bytes = ?7, \
-             terms_of_use = ?8, privacy_policy = ?9, terms_revision = ?10, updated_at = ?11",
+             terms_of_use = ?8, privacy_policy = ?9, terms_revision = ?10, auto_update = ?11, updated_at = ?12",
             params![
                 self.name,
                 self.registration_open,
@@ -147,6 +150,7 @@ impl Stored {
                 self.terms_of_use,
                 self.privacy_policy,
                 self.terms_revision,
+                self.auto_update,
                 clock::now(),
             ],
         )?;
@@ -183,6 +187,7 @@ impl Stored {
             terms_revision: self.terms_revision + u32::from(are_others),
             terms_of_use,
             privacy_policy,
+            auto_update: change.auto_update.unwrap_or(self.auto_update),
             cleanup,
         })
     }

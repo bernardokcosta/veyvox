@@ -406,7 +406,27 @@
     "lastChecked": "Última comprobación: {{when}}",
     "noLookups": "No se realizan consultas",
     "checkAgain": "Volver a comprobar",
-    "checking": "Comprobando…"
+    "checking": "Comprobando…",
+    "automatic": {
+      "label": "Actualizar automáticamente",
+      "hint": "Busca una versión nueva cada seis horas y la instala cuando nadie está en una llamada. Antes se copia la base de datos."
+    },
+    "missing": "Este servidor aún no se puede actualizar desde aquí. Ejecuta el comando de abajo una vez en su máquina. Después, esta página y las actualizaciones automáticas se encargan.",
+    "install": {
+      "action": "Actualizar ahora",
+      "hint": "Copia la base de datos, instala la nueva versión y reinicia el servidor. Las llamadas terminan y todos vuelven en un minuto aproximadamente. Si la nueva versión no funciona, vuelve la actual.",
+      "running": "Instalando Veyvox {{version}}…",
+      "runningHint": "El servidor se desconecta un momento y vuelve solo. Puedes cerrar esta página."
+    },
+    "failed": {
+      "title": "La última actualización no funcionó",
+      "noAnswer": "El actualizador no se inició en la máquina del servidor. Ejecuta allí <code>./update.sh</code>.",
+      "backup": "No se pudo copiar la base de datos, así que no se cambió nada. Puede que el disco esté lleno.",
+      "download": "No se pudo descargar la nueva versión, o aún no está lista. No se cambió nada.",
+      "unhealthy": "La nueva versión no se inició bien, así que vuelve a funcionar la anterior. No se intentará de nuevo automáticamente.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> en <code>.env</code> mantiene este servidor en una versión fija.",
+      "other": "Mira el motivo en la máquina del servidor: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Usuarios",

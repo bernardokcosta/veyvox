@@ -18,6 +18,8 @@ use crate::{backups::BackupSettings, metrics::MetricsSettings};
 /// who uses the instance, so whoever changes Veyvox has to name another address.
 const SOURCE: &str = "https://github.com/bernardokcosta/veyvox";
 const NEWEST_RELEASE: &str = "https://api.github.com/repos/bernardokcosta/veyvox/releases/latest";
+const LAST_RELEASES: &str =
+    "https://api.github.com/repos/bernardokcosta/veyvox/releases?per_page=20";
 
 pub(super) fn release(
     environment: &Environment<impl Fn(&str) -> Option<String>>,
@@ -44,6 +46,8 @@ pub(super) fn release(
             _ => Channel::Unknown,
         },
         newest: NEWEST_RELEASE.to_owned(),
+        all: LAST_RELEASES.to_owned(),
+        updater: environment.path("UPDATER_DIR", || "updater".into()),
     })
 }
 

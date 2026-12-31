@@ -46,6 +46,9 @@ pub struct InstanceSettings {
     pub terms_of_use: Option<String>,
     #[serde(default)]
     pub privacy_policy: Option<String>,
+    /// Whether newer versions are installed without anybody asking.
+    #[serde(default)]
+    pub auto_update: bool,
 }
 
 /// `PATCH /settings/instance`. What is left out stays.
@@ -83,4 +86,6 @@ pub struct ChangeInstance {
     /// The same.
     #[serde(skip_serializing_if = "Patch::is_keep")]
     pub privacy_policy: Patch<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auto_update: Option<bool>,
 }

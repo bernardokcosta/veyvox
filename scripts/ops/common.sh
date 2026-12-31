@@ -51,6 +51,34 @@ env_val() {
   fi
 }
 
+# Gives a value of .env another one, or takes it out if there is no second argument. The
+# file stays the same one, with its owner and its mode.
+set_env_val() {
+  local name="$1" kept
+  kept="$(grep -v "^${name}=" .env || true)"
+  {
+    if [[ -n "$kept" ]]; then printf '%s\n' "$kept"; fi
+    if [[ $# -gt 1 ]]; then printf '%s=%s\n' "$name" "$2"; fi
+  } > .env
+}
+
+# Runs a command as whoever this directory belongs to. What root gets from Git would not
+# be theirs any more, and Git refuses root in a directory of somebody else.
+as_owner() {
+  local owner
+  owner="$(stat -c %U . 2>/dev/null || true)"
+  if [[ "$EUID" == 0 && -n "$owner" && "$owner" != root && "$owner" != UNKNOWN ]]; then
+    runuser -u "$owner" -- "$@"
+  else
+    "$@"
+  fi
+}
+
+# Whether a version is one for people who try what is not finished, as 1.19.0-beta-4.
+is_early() {
+  [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$ ]]
+}
+
 # Whether a text has this line. `… | grep -q` would end the command before it early,
 # which `set -o pipefail` takes for a failure.
 contains_line() {
@@ -123,7 +151,7 @@ image_reference() {
 fetch_image() {
   local channel="$1" commit
   if [[ "$channel" == source ]]; then
-    commit="$(git rev-parse --short HEAD 2>/dev/null || true)"
+    commit="$(as_owner git rev-parse --short HEAD 2>/dev/null || true)"
     info "Building the image from this directory. The first time takes long and needs about 4 GB of memory."
     # AGPL-3.0 § 13: the instance says which source it was built from.
     "${COMPOSE[@]}" build --build-arg VEYVOX_COMMIT="$commit" "$SERVICE"

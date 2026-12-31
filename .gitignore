@@ -16,6 +16,8 @@ output/
 
 # Data
 data/
+# What the updater of an instance writes
+/updater/
 *.db
 *.db-journal
 *.db-shm

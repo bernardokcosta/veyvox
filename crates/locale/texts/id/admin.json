@@ -392,7 +392,27 @@
     "lastChecked": "Terakhir diperiksa: {{when}}",
     "noLookups": "Tidak ada lookup berjalan",
     "checkAgain": "Periksa lagi",
-    "checking": "Memeriksa…"
+    "checking": "Memeriksa…",
+    "automatic": {
+      "label": "Perbarui otomatis",
+      "hint": "Mencari versi baru setiap enam jam dan memasangnya saat tidak ada yang sedang menelepon. Basis data disalin lebih dulu."
+    },
+    "missing": "Server ini belum bisa diperbarui dari sini. Jalankan perintah di bawah sekali di mesinnya. Setelah itu, halaman ini dan pembaruan otomatis bisa melakukannya.",
+    "install": {
+      "action": "Perbarui sekarang",
+      "hint": "Menyalin basis data, memasang versi baru, dan memulai ulang server. Panggilan berakhir dan semua orang kembali setelah sekitar satu menit. Jika versi baru tidak berfungsi, versi sekarang kembali.",
+      "running": "Memasang Veyvox {{version}}…",
+      "runningHint": "Server hilang sebentar lalu kembali sendiri. Kamu bisa menutup halaman ini."
+    },
+    "failed": {
+      "title": "Pembaruan terakhir gagal",
+      "noAnswer": "Program pembaru tidak berjalan di mesin server. Jalankan <code>./update.sh</code> di sana.",
+      "backup": "Basis data tidak dapat disalin, jadi tidak ada yang diubah. Disk mungkin penuh.",
+      "download": "Versi baru tidak dapat diunduh atau belum siap. Tidak ada yang diubah.",
+      "unhealthy": "Versi baru tidak berjalan dengan benar, jadi versi sebelumnya berjalan lagi. Versi itu tidak akan dicoba lagi secara otomatis.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> di <code>.env</code> menahan server ini pada satu versi.",
+      "other": "Lihat alasannya di mesin server: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Pengguna",

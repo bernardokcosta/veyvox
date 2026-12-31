@@ -287,5 +287,8 @@
   "game_channel_unavailable": "Oyun bağlantısı şu anda kullanılamıyor. Birazdan yeniden deneyin.",
   "terms_not_accepted": "Önce koşulları kabul etmen gerekiyor. Onları görmüyorsan uygulamayı güncelle.",
   "terms_changed": "Bu sunucunun koşulları az önce değişti. Onları yeniden oku ve kabul et.",
-  "terms_too_long": "Koşullar en fazla {{max}} karakter olabilir."
+  "terms_too_long": "Koşullar en fazla {{max}} karakter olabilir.",
+  "update_not_needed": "Kurulacak daha yeni bir sürüm yok.",
+  "update_running": "Zaten bir güncelleme kuruluyor.",
+  "updater_missing": "Bu sunucu henüz kendini güncelleyemiyor. Makinesinde ./update.sh komutunu bir kez çalıştır."
 }

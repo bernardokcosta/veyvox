@@ -92,3 +92,4 @@ must now follow. Include what is deliberately not tested or not supported.
 | 0006 | [Clients in Rust, starting with the computer](0006-native-clients.md) | Accepted |
 | 0007 | [Terms that everybody accepts](0007-terms.md) | Accepted |
 | 0008 | [Error reports and direct connections are choices](0008-privacy-choices.md) | Accepted |
+| 0009 | [Updates from the panel, by a program beside the container](0009-updates-from-the-panel.md) | Accepted |

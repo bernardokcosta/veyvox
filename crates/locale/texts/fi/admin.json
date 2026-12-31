@@ -392,7 +392,27 @@
     "lastChecked": "Viimeksi tarkistettu: {{when}}",
     "noLookups": "Hakuja ei ajeta",
     "checkAgain": "Tarkista uudelleen",
-    "checking": "Tarkistetaan…"
+    "checking": "Tarkistetaan…",
+    "automatic": {
+      "label": "Päivitä automaattisesti",
+      "hint": "Etsii uutta versiota kuuden tunnin välein ja asentaa sen, kun kukaan ei ole puhelussa. Tietokanta kopioidaan ensin."
+    },
+    "missing": "Tätä palvelinta ei voi vielä päivittää täältä. Suorita alla oleva komento kerran sen koneella. Sen jälkeen tämä sivu ja automaattiset päivitykset hoitavat asian.",
+    "install": {
+      "action": "Päivitä nyt",
+      "hint": "Kopioi tietokannan, asentaa uuden version ja käynnistää palvelimen uudelleen. Puhelut päättyvät, ja kaikki palaavat noin minuutissa. Jos uusi versio ei toimi, nykyinen palaa.",
+      "running": "Asennetaan Veyvox {{version}}…",
+      "runningHint": "Palvelin on hetken poissa ja palaa itsestään. Voit sulkea tämän sivun."
+    },
+    "failed": {
+      "title": "Viimeisin päivitys epäonnistui",
+      "noAnswer": "Päivitysohjelma ei käynnistynyt palvelimen koneella. Suorita siellä <code>./update.sh</code>.",
+      "backup": "Tietokantaa ei voitu kopioida, joten mitään ei muutettu. Levy voi olla täynnä.",
+      "download": "Uutta versiota ei voitu hakea, tai se ei ole vielä valmis. Mitään ei muutettu.",
+      "unhealthy": "Uusi versio ei käynnistynyt oikein, joten edellinen on taas käytössä. Sitä ei yritetä uudelleen automaattisesti.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> tiedostossa <code>.env</code> pitää palvelimen yhdessä versiossa.",
+      "other": "Syy näkyy palvelimen koneella: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Käyttäjät",

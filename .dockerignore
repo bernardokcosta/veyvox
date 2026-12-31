@@ -4,6 +4,7 @@
 .env
 .env.*
 data
+updater
 dist
 dist-electron
 *.md

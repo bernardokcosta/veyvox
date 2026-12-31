@@ -670,6 +670,10 @@ else
   warn "It is not healthy yet. See: docker compose logs $SERVICE"
 fi
 
+if ! bash scripts/ops/updater.sh install; then
+  warn "Updates cannot be started from the administration, see above. ./update.sh works."
+fi
+
 # ── Phase 7: Post-deploy reachability check ──────────────
 # What's verifiable differs by mode:
 #   allinone      → prove https://DOMAIN works end-to-end (Caddy has a valid,
