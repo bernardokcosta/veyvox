@@ -1,13 +1,14 @@
-//! What is at the right: the members of a space or of a group, or what friends are doing.
+//! What is at the right: the members of a space or of a group. Friends and a conversation with
+//! one person have nothing there.
 
-pub(crate) mod friends;
 pub(crate) mod group;
 pub(crate) mod members;
 
 use dioxus::prelude::*;
+use veyvox_client::world::World;
 use veyvox_domain::ids::{ConversationId, SpaceId};
 
-use self::{friends::Friends, group::Group, members::Members};
+use self::{group::Group, members::Members};
 use super::edges::Drawer;
 use crate::{
     account::use_view,
@@ -33,14 +34,14 @@ const HEADING: &str =
     "text-[10.5px] font-bold text-txt-tertiary uppercase tracking-[0.06em] px-2 mb-1";
 
 /// How a row for somebody looks who is in a list.
-struct Row {
-    class: &'static str,
+pub(super) struct Row {
+    pub(super) class: &'static str,
     /// How large their picture is.
-    picture: u16,
+    pub(super) picture: u16,
 }
 
 /// A finger needs more room than a mouse. A row `is_large` if it says what somebody is doing.
-const fn row(is_pocket: bool, is_large: bool) -> Row {
+pub(super) const fn row(is_pocket: bool, is_large: bool) -> Row {
     let class = match (is_pocket, is_large) {
         (false, true) => "px-2.5 py-2 rounded-[10px] mb-1 glass-pill border-l-2",
         (false, false) => {
@@ -63,7 +64,21 @@ const fn row(is_pocket: bool, is_large: bool) -> Row {
 enum Shown {
     Members(SpaceId),
     Group(ConversationId),
-    Friends,
+}
+
+fn shown(world: &World, place: Place) -> Option<Shown> {
+    match place {
+        Place::Space(id, _) => Some(Shown::Members(id)),
+        Place::Home(open) => open
+            .and_then(|id| world.conversation(id))
+            .filter(|conversation| conversation.owner_id.is_some())
+            .map(|group| Shown::Group(group.id)),
+    }
+}
+
+fn use_shown() -> Option<Shown> {
+    let place = use_place();
+    use_view(move |world| shown(world, place())).flatten()
 }
 
 /// The right column. Where there is no room for a third one it comes out over the
@@ -105,14 +120,7 @@ pub(super) fn Right() -> Element {
 fn Content() -> Element {
     let layout = use_layout();
     let settings = use_settings();
-    let place = use_place();
-    let shown = use_view(move |world| match place() {
-        Place::Space(id, _) => Shown::Members(id),
-        Place::Home(open) => open
-            .and_then(|id| world.conversation(id))
-            .filter(|conversation| conversation.owner_id.is_some())
-            .map_or(Shown::Friends, |group| Shown::Group(group.id)),
-    });
+    let shown = use_shown();
     let is_closed = use_memo(move || !layout.is_compact() && settings.read().is_right_closed);
     if is_closed() {
         return rsx! {};
@@ -129,16 +137,14 @@ fn Content() -> Element {
                 Group { key: "{id}", id }
             }
         },
-        Some(Shown::Friends) => rsx! {
-            Friends {}
-        },
         None => rsx! {},
     }
 }
 
-/// Shows and hides what is at the right.
+/// Shows and hides what is at the right, if there is something. `has_line` divides it from the
+/// buttons before it.
 #[component]
-pub(crate) fn RightToggle() -> Element {
+pub(crate) fn RightToggle(#[props(default)] has_line: bool) -> Element {
     let texts = use_texts();
     let host = use_host();
     let mut settings = use_settings();
@@ -152,7 +158,13 @@ pub(crate) fn RightToggle() -> Element {
         }
     });
     let name = texts.get("common:chrome.toggleMemberList");
+    if use_shown().is_none() {
+        return rsx! {};
+    }
     rsx! {
+        if has_line {
+            div { class: "w-[1px] h-5 bg-border-soft mx-1" }
+        }
         button {
             r#type: "button",
             title: "{name}",
@@ -268,6 +280,22 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
+    use crate::alerts::tests::{GROUP, TALK, world};
+
+    #[rstest]
+    #[case::friends(Place::Home(None), None)]
+    #[case::one_person(Place::Home(Some(TALK)), None)]
+    #[case::group(Place::Home(Some(GROUP)), Some(Shown::Group(GROUP)))]
+    #[case::space(
+        Place::Space(SpaceId::new(10), None),
+        Some(Shown::Members(SpaceId::new(10)))
+    )]
+    fn only_spaces_and_groups_have_a_right_column(
+        #[case] place: Place,
+        #[case] at_right: Option<Shown>,
+    ) {
+        assert_eq!(shown(&world("online"), place), at_right);
+    }
 
     #[rstest]
     #[case::wider(240, 16, 256)]

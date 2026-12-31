@@ -57,7 +57,7 @@ pub(crate) fn SoundboardWindow(onclose: Callback<()>) -> Element {
                     "aria-modal": "true",
                     "aria-label": texts.get("voice:soundboard.title"),
                     // As high for every view, so that a search does not change its size.
-                    class: "relative max-w-5xl w-full mx-4 p-4 h-[calc(100vh-2rem)] max-h-[792px] flex flex-col glass-modal rounded-lg animate-slide-up",
+                    class: "relative max-w-5xl w-full mx-4 p-4 h-[calc(100vh-2rem-var(--titlebar-inset))] max-h-[792px] flex flex-col glass-modal rounded-lg animate-slide-up",
                     div { class: "flex justify-between items-start mb-3 gap-3",
                         div { class: "min-w-0",
                             h2 { class: "text-xl font-semibold text-txt-primary", {texts.get("voice:soundboard.title")} }

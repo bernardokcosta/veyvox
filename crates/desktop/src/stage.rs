@@ -41,7 +41,9 @@ use veyvox_native::{
     page::{Page, document},
     resources::Resources,
 };
-use veyvox_ui::{Facts, Host as _, Recovery, Remedy, Rescuer, Trouble, UpdateState, UpdateWay};
+use veyvox_ui::{
+    Facts, Host as _, Recovery, Remedy, Rescuer, TitleBar, Trouble, UpdateState, UpdateWay,
+};
 
 use crate::{
     computer::{Computer, open_link},
@@ -75,6 +77,18 @@ pub(crate) fn choices() -> Choices {
 /// The screen of a phone, if `VEYVOX_STAGE_PHONE` is there: everything looks as on one.
 pub(crate) fn phone() -> Option<(u32, u32)> {
     env::var_os("VEYVOX_STAGE_PHONE").map(|_| (412, 839))
+}
+
+/// The bar on top of the window: none on a phone, and otherwise what `VEYVOX_STAGE_BAR` says,
+/// `mac` or `none`, and otherwise the one of this computer.
+pub(crate) fn title_bar(own: TitleBar) -> Option<TitleBar> {
+    let wanted = env::var("VEYVOX_STAGE_BAR").unwrap_or_default();
+    match wanted.as_str() {
+        _ if phone().is_some() => None,
+        "none" => None,
+        "mac" => Some(TitleBar::AroundButtons),
+        _ => Some(own),
+    }
 }
 
 /// Who is signed in, if `VEYVOX_STAGE_TOKEN` says it.

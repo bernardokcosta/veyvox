@@ -103,6 +103,10 @@
     "close": "ปิดหน้าต่าง",
     "toggleFullScreen": "สลับเต็มหน้าจอ"
   },
+  "window": {
+    "maximize": "ขยายใหญ่สุด",
+    "restore": "คืนขนาดเดิม"
+  },
   "update": {
     "notificationReady": "อัปเดต Veyvox พร้อม",
     "notificationRestart": "คลิกเพื่อรีสตาร์ทและติดตั้งเวอร์ชัน {{version}}",

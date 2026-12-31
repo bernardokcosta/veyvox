@@ -3,6 +3,7 @@
 
 #[cfg(any(target_os = "macos", test))]
 mod edit;
+mod grip;
 mod orders;
 mod place;
 
@@ -23,11 +24,13 @@ pub(crate) use self::edit::Edit;
 #[cfg(feature = "stage")]
 pub(crate) use self::place::SIZE;
 pub(crate) use self::{
+    grip::Grip,
     orders::{Order, Orders},
     place::{LEAST_SIZE, Place},
 };
-use veyvox_ui::Host as _;
+use veyvox_ui::{Host as _, TitleBar, WindowShape};
 
+use self::grip::Heard;
 use crate::{computer::Computer, pages::Hands};
 
 /// Somebody who moves the window is not written down with every step.
@@ -215,6 +218,27 @@ impl Shell {
         }
     }
 
+    /// Tells the page how much of the screen the window takes.
+    fn look_at_shape(&self) {
+        if let Some(window) = self.computer.window() {
+            self.computer.system.set_shape(shape(&*window));
+        }
+    }
+
+    /// What is left of an event for the page, after the edges of the window.
+    fn hear_at_window(&self, event: WindowEvent) -> Option<WindowEvent> {
+        let Some(window) = self.computer.window() else {
+            return Some(event);
+        };
+        let has_edges = self.computer.title_bar() == Some(TitleBar::Whole);
+        let grip = &self.computer.grip;
+        let shape = self.computer.system.shape();
+        match grip.hear(event, &*window, shape, has_edges) {
+            Heard::Event(event) | Heard::Instead(event) => Some(event),
+            Heard::Nothing => None,
+        }
+    }
+
     fn moved(&mut self) {
         if !self.is_place_moving && self.is_shown() {
             self.is_place_moving = true;
@@ -222,6 +246,16 @@ impl Shell {
                 .system
                 .order_after(KEEP_AFTER, Order::KeepPlace);
         }
+    }
+}
+
+fn shape(window: &dyn Window) -> WindowShape {
+    if window.fullscreen().is_some() {
+        WindowShape::Full
+    } else if window.is_maximized() {
+        WindowShape::Maximized
+    } else {
+        WindowShape::Free
     }
 }
 
@@ -257,6 +291,7 @@ impl ApplicationHandler for Shell {
             return;
         };
         self.place.restore(&*window);
+        self.look_at_shape();
         if self.presence == Presence::Coming {
             self.show(event_loop);
         } else {
@@ -274,6 +309,9 @@ impl ApplicationHandler for Shell {
         let Some(event) = self.hands.hear(event) else {
             return;
         };
+        let Some(event) = self.hear_at_window(event) else {
+            return;
+        };
         match event {
             WindowEvent::CloseRequested => return self.hide(event_loop),
             // A window that is hidden stays it, whatever the system thinks.
@@ -286,13 +324,18 @@ impl ApplicationHandler for Shell {
                 self.computer
                     .system
                     .set_visible(is_there && self.is_shown());
+                self.look_at_shape();
                 self.moved();
             }
             WindowEvent::Moved(_) => self.moved(),
             _ => {}
         }
         let is_picture = matches!(event, WindowEvent::RedrawRequested);
+        let press = matches!(event, WindowEvent::PointerButton { .. }).then(|| event.clone());
         self.page.window_event(event_loop, window_id, event);
+        if let Some(release) = self.computer.grip.release(press) {
+            self.page.window_event(event_loop, window_id, release);
+        }
         if is_picture && let Some(is_drawn) = self.trial.take() {
             is_drawn.set(true);
             return self.quit(event_loop);

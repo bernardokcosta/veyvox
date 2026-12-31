@@ -39,7 +39,7 @@ pub(crate) fn StoreWindow(
     rsx! {
         Frame {
             name: texts.get("chat:stickers.store"),
-            class: "max-w-3xl h-[620px] max-h-[calc(100vh-2rem)] overflow-hidden",
+            class: "max-w-3xl h-[620px] max-h-[calc(100vh-2rem-var(--titlebar-inset))] overflow-hidden",
             onclose,
             Store { onchange, onclose }
         }

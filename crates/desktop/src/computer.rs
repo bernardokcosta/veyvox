@@ -27,14 +27,15 @@ use veyvox_native::{
 use veyvox_platform::{identity::Identity, looks::Looks};
 use veyvox_ui::{
     Area, Autostart, Call, Detector, Field, GlobalKeys, Host, KeyPress, Keybind, Machine, Notice,
-    Notices, Percent, Prepared, Push, Settings, Shown, Tastes, TextSpot, UpdateState, UpdateWay,
-    Wait, Wanted, Which, WindowState,
+    Notices, Percent, Prepared, Push, Settings, Shown, Tastes, TextSpot, TitleBar, UpdateState,
+    UpdateWay, Wait, Wanted, Which, WindowOrder, WindowState,
 };
 
 use crate::{
     clipboard::{Clipboard, Copied},
     dialogs::Dialogs,
     keychain::Keychain,
+    shell::{Grip, Order},
     system::System,
     update::Updater,
 };
@@ -46,6 +47,8 @@ pub(crate) struct Computer {
     pub(crate) detector: Rc<dyn Detector>,
     pub(crate) dialogs: Dialogs,
     pub(crate) files: Files,
+    /// Holds the window with the mouse.
+    pub(crate) grip: Grip,
     pub(crate) http: Client,
     /// Which app this is for the system.
     pub(crate) identity: Identity,
@@ -424,6 +427,34 @@ impl Host for Computer {
         self.system.view()
     }
 
+    fn title_bar(&self) -> Option<TitleBar> {
+        let own = if self.is_mac() {
+            TitleBar::AroundButtons
+        } else {
+            TitleBar::Whole
+        };
+        #[cfg(feature = "stage")]
+        return crate::stage::title_bar(own);
+        #[cfg(not(feature = "stage"))]
+        Some(own)
+    }
+
+    fn order_window(&self, order: WindowOrder) {
+        let Some(window) = self.window() else {
+            return;
+        };
+        match order {
+            WindowOrder::Move => match window.drag_window() {
+                Ok(()) => self.grip.take(),
+                Err(error) => tracing::warn!(%error, "the window stays where it is"),
+            },
+            WindowOrder::Menu => window.show_window_menu(self.grip.mouse().into()),
+            WindowOrder::Minimize => window.set_minimized(true),
+            WindowOrder::Maximize => window.set_maximized(!window.is_maximized()),
+            WindowOrder::Close => self.system.order(Order::Hide),
+        }
+    }
+
     fn global_keys(&self) -> watch::Receiver<GlobalKeys> {
         self.system.keys.state()
     }
@@ -441,8 +472,8 @@ impl Host for Computer {
     }
 }
 
-/// Gives the bar on top of the window the colours of the page below it. Before Windows 11
-/// nothing happens.
+/// Windows leaves a line of its own bar above that of the app, in these colours. Before
+/// Windows 11 nothing happens.
 #[cfg(windows)]
 fn paint_title_bar(window: &dyn Window, is_light: bool) {
     use dioxus_native::winit::platform::windows::{Color, WindowExtWindows as _};

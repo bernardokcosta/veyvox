@@ -74,7 +74,7 @@ test('the old app for Android says where the new one is', async () => {
 
 test('a browser is told of no app', async () => {
   const alice = await signIn('browser');
-  await alice.sees('Active Now');
+  await alice.sees('Add Friend');
   assert.equal(await alice.times('is available'), 0);
   assert.equal(await alice.evaluate("getComputedStyle(document.body).paddingTop"), '0px');
 });

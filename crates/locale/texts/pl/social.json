@@ -82,12 +82,6 @@
     }
   },
   "activity": {
-    "title": "Aktywni teraz",
-    "quietTitle": "Na razie cicho…",
-    "quietDescription": "Gdy znajomy zacznie aktywność — np. grę albo głosowy hangout — pokażemy ją tutaj!",
-    "online": "Online — {{n}}",
-    "offline": "Offline — {{n}}",
-    "resizeHandle": "Zmień rozmiar listy znajomych",
     "types": {
       "playing": "Gra w grę",
       "listening": "Słucha muzyki",

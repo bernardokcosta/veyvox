@@ -103,6 +103,10 @@
     "close": "Sulje ikkuna",
     "toggleFullScreen": "Koko näyttö päälle/pois"
   },
+  "window": {
+    "maximize": "Suurenna",
+    "restore": "Palauta koko"
+  },
   "update": {
     "notificationReady": "Veyvox -päivitys valmis",
     "notificationRestart": "Napsauta käynnistääksesi uudelleen ja asentaaksesi version {{version}}.",

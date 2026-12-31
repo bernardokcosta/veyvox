@@ -27,7 +27,8 @@ use veyvox_native::{
 use veyvox_ui::{
     Allowed, Area, Autostart, Call, Detector, Field, GlobalKeys, Host, KeyPress, Keybind, Machine,
     Notice, Notices, OngoingCall, Percent, Permit, Permits, Prepared, Push, ScreenKeyboard,
-    Settings, Shown, Tastes, TextSpot, UpdateState, UpdateWay, Wait, Wanted, Which, WindowState,
+    Settings, Shown, Tastes, TextSpot, UpdateState, UpdateWay, Wait, Wanted, Which, WindowShape,
+    WindowState,
 };
 
 use crate::{
@@ -70,6 +71,7 @@ pub(crate) struct System {
 const UNSEEN: WindowState = WindowState {
     is_visible: false,
     is_in_front: false,
+    shape: WindowShape::Free,
 };
 
 impl System {

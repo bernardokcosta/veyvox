@@ -103,6 +103,10 @@
     "close": "Закрити вікно",
     "toggleFullScreen": "Повноекранний режим"
   },
+  "window": {
+    "maximize": "Розгорнути",
+    "restore": "Відновити розмір"
+  },
   "update": {
     "notificationReady": "Оновлення Veyvox готове",
     "notificationRestart": "Натисніть, щоб перезапустити й установити версію {{version}}.",

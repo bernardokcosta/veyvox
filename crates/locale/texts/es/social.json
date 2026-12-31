@@ -80,12 +80,6 @@
     }
   },
   "activity": {
-    "title": "Actividad actual",
-    "quietTitle": "Todo está tranquilo por ahora…",
-    "quietDescription": "Cuando un amigo inicie una actividad, como jugar o charlar por voz, ¡la verás aquí!",
-    "online": "En línea — {{n}}",
-    "offline": "Desconectados — {{n}}",
-    "resizeHandle": "Cambiar el tamaño de la lista de amigos",
     "types": {
       "playing": "Jugando",
       "listening": "Escuchando música",

@@ -103,6 +103,10 @@
     "close": "Đóng cửa sổ",
     "toggleFullScreen": "Bật/tắt toàn màn hình"
   },
+  "window": {
+    "maximize": "Phóng to",
+    "restore": "Khôi phục kích thước"
+  },
   "update": {
     "notificationReady": "Sẵn sàng cập nhật Veyvox",
     "notificationRestart": "Nhấn để khởi động lại và cài bản {{version}}.",

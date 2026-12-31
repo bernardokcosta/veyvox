@@ -22,7 +22,16 @@ packaged is in [clients.md](clients.md), and what it trusts in [desktop-security
 - Closing hides it. A window that fills the screen on macOS leaves that first: hidden like that it
   would leave a black screen behind.
 - Another start of the app brings the first one to the front and gives it its link.
-- On Windows 11 the title bar has the colours of the page. Everywhere else it is the system's.
+- The app draws the bar on top (`crates/ui/src/bar.rs`): the name of the space or conversation in the
+  middle, and on Windows and Linux the buttons at the right. macOS puts its own three buttons on it, at
+  the left. There is none while something fills the screen, in a browser, and on a phone.
+- A press on the bar moves the window, a double click maximizes it, and a right click opens the menu of
+  the system where it has one for that (not on X11 and macOS).
+- Without a frame of the system the app finds the edges by itself: 5 pixels at each side, and 12 along
+  them at the corners (`crates/desktop/src/shell/grip.rs`). macOS does that itself.
+- Windows 11 does not show its suggestions for the place of a window over the button that maximizes. The
+  keys for them and dragging to an edge of the screen work.
+- The window that appears when the app failed has the bar of the system: it has to work without the app.
 
 ## Tray
 

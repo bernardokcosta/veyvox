@@ -82,12 +82,6 @@
     }
   },
   "activity": {
-    "title": "Právě aktivní",
-    "quietTitle": "Zatím je tu klid…",
-    "quietDescription": "Když přítel začne aktivitu — třeba hru nebo hlasový pokec — ukážeme ji tady!",
-    "online": "Online — {{n}}",
-    "offline": "Offline — {{n}}",
-    "resizeHandle": "Změnit velikost seznamu přátel",
     "types": {
       "playing": "Hraje hru",
       "listening": "Poslouchá hudbu",

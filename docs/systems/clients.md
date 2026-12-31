@@ -321,9 +321,9 @@ How it is protected is in [web-security.md](web-security.md).
 
 - **Size.** The program is 16.5 MB, and 3.3 MB on its way with Brotli (measured with 1.19.0-beta-2). Texts are files
   of their own: only the language in use is loaded, and English for what it lacks.
-- **`sw.js`** keeps the page, so it opens at once and without a network. A new version waits until nobody is in a call
-  in any tab (`renewal.rs`), because taking over means to load the page again. It also takes the place of the page of
-  up to 1.18.
+- **`sw.js`** keeps the page, so it opens without a network. Whoever opens it gets the newest one. Where a page is
+  open already, a new version waits until nobody is in a call in any tab (`renewal.rs`), because taking over means to
+  load the page again. It also takes the place of the page of up to 1.18.
 - **Going back** closes what lies on top on a phone, and changes the place elsewhere (`history.rs`). The address is
   that of the place in the app.
 - **Calls** use the WebRTC of the browser (`src/calls`), told what to do by the same `call`. What is done to a voice

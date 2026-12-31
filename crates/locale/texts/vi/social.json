@@ -78,12 +78,6 @@
     }
   },
   "activity": {
-    "title": "Đang hoạt động",
-    "quietTitle": "Yên ắng lúc này…",
-    "quietDescription": "Khi bạn bè bắt đầu hoạt động — như chơi game hay tụ họp voice — chúng tôi sẽ hiện ở đây!",
-    "online": "Trực tuyến — {{n}}",
-    "offline": "Ngoại tuyến — {{n}}",
-    "resizeHandle": "Đổi cỡ danh sách bạn bè",
     "types": {
       "playing": "Đang chơi game",
       "listening": "Đang nghe nhạc",

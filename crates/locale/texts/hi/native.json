@@ -103,6 +103,10 @@
     "close": "विंडो बंद करें",
     "toggleFullScreen": "पूर्ण स्क्रीन चालू/बंद करें"
   },
+  "window": {
+    "maximize": "बड़ा करें",
+    "restore": "पुराना आकार करें"
+  },
   "update": {
     "notificationReady": "Veyvox अपडेट तैयार",
     "notificationRestart": "पुनः प्रारंभ कर संस्करण {{version}} इंस्टॉल हेतु क्लिक करें।",

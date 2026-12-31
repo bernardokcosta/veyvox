@@ -103,6 +103,10 @@
     "close": "Zamknij okno",
     "toggleFullScreen": "Przełącz pełny ekran"
   },
+  "window": {
+    "maximize": "Maksymalizuj",
+    "restore": "Przywróć rozmiar"
+  },
   "update": {
     "notificationReady": "Aktualizacja Veyvox gotowa",
     "notificationRestart": "Kliknij, aby uruchomić ponownie i zainstalować wersję {{version}}.",

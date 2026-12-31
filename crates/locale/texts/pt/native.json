@@ -91,6 +91,10 @@
     "close": "Fechar janela",
     "toggleFullScreen": "Alternar tela cheia"
   },
+  "window": {
+    "maximize": "Maximizar",
+    "restore": "Restaurar"
+  },
   "update": {
     "notificationReady": "Atualização do Veyvox pronta",
     "notificationRestart": "Clique para reiniciar e instalar a versão {{version}}.",
