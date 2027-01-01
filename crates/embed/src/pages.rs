@@ -223,9 +223,6 @@ pub(crate) fn ask_for_pictures() {
             .filter_map(|page| page.browser.clone())
             .collect::<Vec<_>>()
     });
-    static TICKS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let n = TICKS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    if n % 60 == 0 { eprintln!("TICK {n} {}", browsers.as_ref().map_or(0, Vec::len)); }
     for browser in browsers.unwrap_or_default() {
         if let Some(host) = browser.host() {
             host.send_external_begin_frame();
