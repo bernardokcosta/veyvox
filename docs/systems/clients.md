@@ -327,7 +327,9 @@ How it is protected is in [web-security.md](web-security.md).
 - **Going back** closes what lies on top on a phone, and changes the place elsewhere (`history.rs`). The address is
   that of the place in the app.
 - **Calls** use the WebRTC of the browser (`src/calls`), told what to do by the same `call`. What is done to a voice
-  runs as `worklet` on the thread of the sound. A browser decides which codecs there are.
+  runs as `worklet` on the thread of the sound. It needs vectors (SIMD: every browser since March 2023, Safari 16.4).
+  The model of its filter, 4.3 MB in `models/`, comes with the first call; `sw.js` does not keep it. A browser decides
+  which codecs there are.
 - **Games** are in frames that see nothing of the page (`games.js`; [games-platform.md](games-platform.md)).
 - **The apps of up to 1.18** show the page of their server, which is this one after an update of the server. They are
   helped to the app that takes their place (`old_app.rs`).
