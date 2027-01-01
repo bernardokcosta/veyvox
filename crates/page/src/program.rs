@@ -17,6 +17,11 @@ const TARGET: &str = "wasm32-unknown-unknown";
 const PROFILES: [&str; 2] = ["page", "page-fast"];
 /// Small and fast: it has 10 ms for 10 ms of sound.
 const VOICE_PROFILE: &str = "game-engine";
+/// It works on several numbers at once. Every browser can since March 2023.
+const VECTORS: &[&str] = &[
+    "--config",
+    "target.wasm32-unknown-unknown.rustflags=['-Ctarget-feature=+simd128']",
+];
 /// Starts it as soon as it is loaded. A worker gets from the page what that compiled already.
 const START: &str = r"
 if (typeof document === 'undefined') {
@@ -31,7 +36,7 @@ if (typeof document === 'undefined') {
 
 /// Builds it and writes `page.js`, `page_bg.wasm` and what they need into `out`.
 pub(crate) fn build(is_fast: bool, out: &Path) -> Result<()> {
-    let program = cargo("veyvox-web", PROFILES[usize::from(is_fast)])?;
+    let program = cargo("veyvox-web", PROFILES[usize::from(is_fast)], &[])?;
     Bindgen::new()
         .input_path(program)
         .out_name("page")
@@ -48,17 +53,18 @@ pub(crate) fn build(is_fast: bool, out: &Path) -> Result<()> {
 
 /// Builds the program for the thread of the sound, and gives it.
 pub(crate) fn voice() -> Result<Vec<u8>> {
-    let program = cargo("veyvox-worklet", VOICE_PROFILE)?;
+    let program = cargo("veyvox-worklet", VOICE_PROFILE, VECTORS)?;
     fs::read(&program).with_context(|| program.display().to_string())
 }
 
 /// Lets cargo build something, and says where it is.
-fn cargo(package: &str, profile: &str) -> Result<PathBuf> {
+fn cargo(package: &str, profile: &str, more: &[&str]) -> Result<PathBuf> {
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let mut command = Command::new(cargo);
     command
         .args(["build", "--package", package, "--target", TARGET])
         .args(["--profile", profile])
+        .args(more)
         .args(["--message-format", "json-render-diagnostics"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .stderr(std::process::Stdio::inherit());

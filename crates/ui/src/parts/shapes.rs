@@ -49,3 +49,5 @@ pub(crate) const BOOKMARKED: &str =
 pub(crate) const PIN: &str = "M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z";
 /// A camera for photographs. Its lens is another line.
 pub(crate) const PHOTO_CAMERA: &str = "M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9zM15 13a3 3 0 11-6 0 3 3 0 016 0z";
+/// A voice, and a spark where the noise was.
+pub(crate) const NOISE_FILTER: &str = "M2 10.5a1 1 0 012 0v4a1 1 0 01-2 0zM6.25 7.5a1 1 0 012 0v10a1 1 0 01-2 0zM10.5 4.5a1 1 0 012 0v16a1 1 0 01-2 0zM14.75 11a1 1 0 012 0v6.5a1 1 0 01-2 0zM19.5 2l.95 2.55L23 5.5l-2.55.95L19.5 9l-.95-2.55L16 5.5l2.55-.95zM19 12.5a1 1 0 012 0v3a1 1 0 01-2 0z";

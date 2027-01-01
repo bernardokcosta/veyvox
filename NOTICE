@@ -92,6 +92,13 @@ nnnoiseless, a port of RNNoise (noise suppression, crates/voice)
   The full license text is the file COPYING of
   https://crates.io/crates/nnnoiseless.
 
+DeepFilterNet3, a model for noise suppression (crates/voice/model), and how it is run
+(crates/voice/src/deep, written anew after the original)
+  License:  MIT OR Apache-2.0
+  Notice:   Copyright (c) 2021 Hendrik Schröter
+  Source:   https://github.com/Rikorose/DeepFilterNet, commit d375b2d. Its weights are packed in
+            another way by scripts/voice-model.mjs and not changed but for their precision.
+
 snap, a port of Snappy (reads what the Electron app kept, crates/old-app)
   License:  BSD-3-Clause
   Notice:   Copyright 2011, The Snappy-Rust Authors

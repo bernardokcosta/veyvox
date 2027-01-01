@@ -127,7 +127,7 @@
       "sectionTitle": "Äänenkäsittely",
       "noiseSuppression": {
         "label": "Tekoälykohinanvaimennus",
-        "description": "Koneoppimiseen perustuva kohinanpoisto (RNNoise). Suodattaa näppäimistön, tuulettimet ja taustamelun."
+        "description": "Koneoppimiseen perustuva kohinanpoisto. Suodattaa näppäimistön, tuulettimet ja taustamelun."
       },
       "echoCancellation": {
         "label": "Kaiunpoisto",

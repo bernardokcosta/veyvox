@@ -127,7 +127,7 @@
       "sectionTitle": "Röstbehandling",
       "noiseSuppression": {
         "label": "AI-brusreducering",
-        "description": "ML-baserad brusreducering (RNNoise). Filtrerar tangentbord, fläktar och bakgrundsbrus."
+        "description": "ML-baserad brusreducering. Filtrerar tangentbord, fläktar och bakgrundsbrus."
       },
       "echoCancellation": {
         "label": "Ekoannullering",

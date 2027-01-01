@@ -127,7 +127,7 @@
       "sectionTitle": "Spraakverwerking",
       "noiseSuppression": {
         "label": "AI-ruisonderdrukking",
-        "description": "ML-ruisverwijdering (RNNoise). Filtert toetsenbord, ventilatoren en achtergrondruis."
+        "description": "ML-ruisverwijdering. Filtert toetsenbord, ventilatoren en achtergrondruis."
       },
       "echoCancellation": {
         "label": "Echo-onderdrukking",

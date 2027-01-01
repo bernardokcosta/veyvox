@@ -7,6 +7,8 @@
 //! so that the level that opens the gate is the one others would hear.
 
 mod chain;
+mod cleaner;
+mod deep;
 mod flow;
 mod gate;
 mod isolation;
@@ -22,6 +24,8 @@ use std::time::Duration;
 
 pub use crate::{
     chain::{Chain, Heard, Setup},
+    cleaner::Cleaner,
+    deep::{Deep, MODEL, Unreadable},
     flow::Flow,
     gate::{Gate, GateSetup, Level},
     isolation::Isolation,

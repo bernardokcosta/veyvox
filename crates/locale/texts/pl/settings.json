@@ -127,7 +127,7 @@
       "sectionTitle": "Przetwarzanie głosu",
       "noiseSuppression": {
         "label": "Redukcja szumów AI",
-        "description": "Usuwanie szumu oparte na ML (RNNoise). Filtruje klawiaturę, wentylatory i szum tła."
+        "description": "Usuwanie szumu oparte na ML. Filtruje klawiaturę, wentylatory i szum tła."
       },
       "echoCancellation": {
         "label": "Usuwanie echa",

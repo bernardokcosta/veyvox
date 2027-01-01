@@ -32,6 +32,8 @@ const fn file_of(cue: Cue) -> &'static [u8] {
         Cue::CameraOn => sound!("camera_on"),
         Cue::Deafen => sound!("deafen"),
         Cue::Disconnect => sound!("disconnect"),
+        Cue::FilterOff => sound!("filter_off"),
+        Cue::FilterOn => sound!("filter_on"),
         Cue::Message => sound!("message"),
         Cue::Mute => sound!("mute"),
         Cue::StreamEnded => sound!("stream_ended"),

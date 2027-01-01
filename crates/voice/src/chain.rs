@@ -1,4 +1,6 @@
-use crate::{Gate, GateSetup, Isolation, Level, PIECE, Volume};
+use std::time::Duration;
+
+use crate::{Cleaner, Deep, Gate, GateSetup, Level, PIECE, Volume};
 
 /// What somebody wants to be done to their voice.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -35,7 +37,8 @@ pub struct Heard {
 /// Everything that is done to a voice after the echo is gone.
 #[derive(Debug)]
 pub struct Chain {
-    isolation: Option<Isolation>,
+    cleaner: Cleaner,
+    isolates: bool,
     volume: Volume,
     gate: Gate,
     is_silenced: bool,
@@ -46,7 +49,8 @@ impl Chain {
     #[must_use]
     pub fn new(setup: Setup) -> Self {
         Self {
-            isolation: setup.isolates.then(Isolation::new),
+            cleaner: Cleaner::new(),
+            isolates: setup.isolates,
             volume: Volume::new(setup.volume),
             gate: Gate::new(setup.gate()),
             is_silenced: setup.is_silenced,
@@ -55,22 +59,35 @@ impl Chain {
 
     /// Does something else from the next piece on.
     pub fn set(&mut self, setup: Setup) {
-        if setup.isolates != self.isolates() {
-            self.isolation = setup.isolates.then(Isolation::new);
+        if setup.isolates && !self.isolates {
+            self.cleaner.forget();
         }
+        self.isolates = setup.isolates;
         self.volume.set(setup.volume);
         self.gate.set(setup.gate());
         self.is_silenced = setup.is_silenced;
     }
 
     pub(crate) const fn isolates(&self) -> bool {
-        self.isolation.is_some()
+        self.isolates
+    }
+
+    /// Isolates voices better from now on, see [`Cleaner`].
+    pub fn learn(&mut self, deep: Deep) {
+        self.cleaner.learn(deep);
+    }
+
+    /// Says how long it took to work on so many samples, see [`Cleaner::took`].
+    pub fn took(&mut self, time: Duration, samples: usize) {
+        if self.isolates {
+            self.cleaner.took(time, samples);
+        }
     }
 
     /// Changes a piece.
     pub fn process(&mut self, piece: &mut [f32; PIECE]) -> Heard {
-        if let Some(isolation) = &mut self.isolation {
-            isolation.process(piece);
+        if self.isolates {
+            self.cleaner.process(piece);
         }
         self.finish(piece)
     }

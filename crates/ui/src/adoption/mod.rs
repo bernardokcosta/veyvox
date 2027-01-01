@@ -160,6 +160,8 @@ fn calls(voice: &Value, device: Device) -> CallSettings {
     let silent = of_people("participantMutes").filter(|(_, it)| it.as_bool() == Some(true));
     volumes.extend(silent.map(|(id, _)| (id, 0)));
 
+    // Whether noise was taken out is left behind: that was another filter, and who turned it off
+    // did not know this one.
     let mut settings = CallSettings {
         microphone: named("inputDeviceId"),
         speakers: named("outputDeviceId"),
@@ -168,7 +170,6 @@ fn calls(voice: &Value, device: Device) -> CallSettings {
         output_volume: percent(voice, "outputVolume").unwrap_or(usual.output_volume),
         echo_cancellation: flag(voice, "echoCancellation").unwrap_or(usual.echo_cancellation),
         auto_gain_control: flag(voice, "autoGainControl").unwrap_or(usual.auto_gain_control),
-        noise_suppression: flag(voice, "rnnoiseEnabled").unwrap_or(usual.noise_suppression),
         gate: flag(voice, "voiceGateEnabled").unwrap_or(usual.gate),
         gate_threshold_db: member(voice, "voiceGateThresholdDb").unwrap_or(usual.gate_threshold_db),
         camera_quality: member(voice, "cameraConfig").unwrap_or(usual.camera_quality),

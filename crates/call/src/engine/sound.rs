@@ -14,6 +14,8 @@ pub enum Cue {
     CameraOn,
     Deafen,
     Disconnect,
+    FilterOff,
+    FilterOn,
     Message,
     Mute,
     StreamEnded,

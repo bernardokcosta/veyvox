@@ -138,7 +138,7 @@ pub(super) fn Voice() -> Element {
                     label: get("processing.noiseSuppression.label"),
                     hint: get("processing.noiseSuppression.description"),
                     is_on: settings.noise_suppression,
-                    onchange: move |is_on| phone.set(|it| it.noise_suppression = is_on),
+                    onchange: move |is_on| phone.filter_noise(is_on),
                 }
                 Switch {
                     label: get("processing.echoCancellation.label"),

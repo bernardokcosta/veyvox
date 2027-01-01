@@ -127,7 +127,7 @@
       "sectionTitle": "Ses işleme",
       "noiseSuppression": {
         "label": "Yapay zekâ gürültü bastırma",
-        "description": "Makine öğrenmesi tabanlı gürültü giderme (RNNoise). Klavye, fan ve arka plan gürültüsünü filtreler."
+        "description": "Makine öğrenmesi tabanlı gürültü giderme. Klavye, fan ve arka plan gürültüsünü filtreler."
       },
       "echoCancellation": {
         "label": "Yankı engelleme",

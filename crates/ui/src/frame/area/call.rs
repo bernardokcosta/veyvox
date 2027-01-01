@@ -15,7 +15,9 @@ use crate::{
 };
 
 const WAVES: &str = "M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z";
-const BUTTON: &str = "flex-1 h-[34px] flex items-center justify-center rounded-[4px] transition-colors bg-surface-base hover:bg-surface-channel";
+const BUTTON: &str = "flex-1 min-w-0 h-[34px] flex items-center justify-center rounded-lg transition-colors touch:h-10";
+const USUAL: &str = "bg-tint/[0.06] text-txt-secondary hover:bg-tint/[0.1] hover:text-txt-primary";
+const SHOWN: &str = "bg-status-online/20 text-status-online hover:bg-status-online/30";
 
 /// How the call does, in one word.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,9 +64,10 @@ pub(super) fn OwnCall() -> Element {
     let room = use_call(Session::room);
     rsx! {
         if let Some(room) = room {
-            Status { room }
-            Buttons { room }
-            div { class: "mx-3 border-t border-tint/[0.06]" }
+            div { class: "relative mx-2 mt-2 flex flex-col gap-2 rounded-xl border border-tint/[0.06] bg-tint/[0.03] p-2",
+                Status { room }
+                Buttons { room }
+            }
         }
     }
 }
@@ -78,7 +81,6 @@ fn Status(room: ReadSignal<Room>) -> Element {
     let mut open = use_signal(|| None::<Handle>);
     let state = use_call(State::of);
     let quality = use_call(quality_color);
-    let isolates = use_call(|session| session.settings().noise_suppression);
     let channel = use_view(move |world| {
         let (_, channel) = world.channel(room().id)?;
         Some(channel.name.clone())
@@ -97,7 +99,7 @@ fn Status(room: ReadSignal<Room>) -> Element {
     let (color, behind) = state.colors();
     let label = texts.get(state.text());
     rsx! {
-        div { class: "relative flex items-center gap-2 px-3 pt-3 pb-1 select-none",
+        div { class: "flex items-center gap-2 select-none",
             button {
                 r#type: "button",
                 class: "w-8 h-8 rounded-lg {behind} flex items-center justify-center flex-shrink-0 hover:brightness-125 transition-all touch:h-10 touch:w-10",
@@ -128,19 +130,18 @@ fn Status(room: ReadSignal<Room>) -> Element {
                     "{detail}"
                 }
             }
-            div { class: "flex items-center gap-2 flex-shrink-0",
+            div { class: "flex items-center gap-1 flex-shrink-0",
                 if matches!(state, State::Broken(_)) {
                     button {
                         r#type: "button",
-                        class: "px-2 h-7 text-[12px] text-accent-primary hover:bg-interactive-hover rounded touch:h-10",
+                        class: "px-2 h-8 text-[12px] font-medium text-accent-primary hover:bg-interactive-hover rounded-lg touch:h-10",
                         onclick: move |_| phone.act(Session::retry),
                         {texts.get("voice:status.retry")}
                     }
                 }
-                IsolationButton { is_on: isolates }
                 button {
                     r#type: "button",
-                    class: "w-7 h-7 flex items-center justify-center text-txt-tertiary hover:text-txt-primary transition-colors rounded-lg touch-hit",
+                    class: "btn-icon bg-accent-rose/15 text-txt-danger hover:bg-accent-rose hover:text-on-accent",
                     title: texts.get("voice:controls.disconnect"),
                     onclick: move |_| phone.act(Session::leave),
                     Icon { shape: shapes::HANG_UP, size: 18 }
@@ -155,51 +156,30 @@ fn Status(room: ReadSignal<Room>) -> Element {
 
 /// Takes out of the voice what is none.
 #[component]
-fn IsolationButton(is_on: bool) -> Element {
+fn FilterButton() -> Element {
     let texts = use_texts();
     let phone = use_phone();
+    let is_on = use_call(|session| session.settings().noise_suppression);
     let label = texts.get(if is_on {
         "voice:controls.noiseSuppressionOff"
     } else {
         "voice:controls.noiseSuppressionOn"
     });
     let hint = texts.get("voice:controls.audioTreatmentHint");
+    let color = if is_on {
+        "bg-accent-primary/15 text-accent-primary hover:bg-accent-primary/25"
+    } else {
+        USUAL
+    };
     rsx! {
         button {
             r#type: "button",
+            class: "{BUTTON} {color}",
             "aria-pressed": "{is_on}",
             "aria-label": label.clone(),
             title: "{label}\n{hint}",
-            class: "w-7 h-7 flex items-center justify-center shrink-0 rounded-lg transition-colors touch:h-10 touch:w-10 touch-hit",
-            class: if is_on { "text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20" } else { "text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover" },
-            onclick: move |_| {
-                phone.set(|settings| settings.noise_suppression = !settings.noise_suppression);
-            },
-            svg {
-                width: "18",
-                height: "18",
-                view_box: "0 0 24 24",
-                fill: "none",
-                stroke: "currentColor",
-                stroke_width: "1.7",
-                stroke_linecap: "round",
-                "aria-hidden": "true",
-                rect {
-                    x: "8",
-                    y: "4",
-                    width: "6",
-                    height: "11",
-                    rx: "3",
-                    fill: "currentColor",
-                    stroke: "none",
-                }
-                path { d: "M5 11v1a6 6 0 0012 0v-1M11 18v3M8 21h6" }
-                path {
-                    d: "M19 2l.9 2.1L22 5l-2.1.9L19 8l-.9-2.1L16 5l2.1-.9Z",
-                    fill: "currentColor",
-                    stroke: "none",
-                }
-            }
+            onclick: move |_| phone.filter_noise(!is_on),
+            Crossed { shapes: vec![shapes::NOISE_FILTER], is_off: !is_on }
         }
     }
 }
@@ -215,15 +195,10 @@ fn Buttons(room: Room) -> Element {
     let rights = use_rights();
     let (has_camera, is_sharing) =
         use_call(|session| (session.is_camera_on(), session.is_sharing()));
-    let color = |is_on: bool| {
-        if is_on {
-            "text-status-online"
-        } else {
-            "text-txt-tertiary hover:text-txt-secondary"
-        }
-    };
+    let color = |is_on: bool| if is_on { SHOWN } else { USUAL };
     rsx! {
-        div { class: "relative flex items-center gap-1 px-3 pb-2 pt-1",
+        div { class: "flex items-center gap-1",
+            FilterButton {}
             if rights.speaks {
                 button {
                     r#type: "button",
@@ -258,8 +233,8 @@ fn Buttons(room: Room) -> Element {
                     Icon { shape: shapes::SHARE_SCREEN, size: 20 }
                 }
             }
-            SoundboardButton { class: "{BUTTON} text-txt-tertiary hover:text-txt-secondary" }
-            GamesButton { class: "{BUTTON} text-txt-tertiary hover:text-txt-secondary" }
+            SoundboardButton { class: "{BUTTON} {USUAL}" }
+            GamesButton { class: "{BUTTON} {USUAL}" }
         }
         if let Some(at) = open() {
             ShareSettings { at, can_stop: true, onclose: move |()| open.set(None) }

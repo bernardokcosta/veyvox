@@ -1,4 +1,6 @@
-use crate::{Chain, Heard, Level, PIECE, Setup};
+use std::time::Duration;
+
+use crate::{Chain, Deep, Heard, Level, PIECE, Setup};
 
 /// A [`Chain`] for sound that comes in other pieces: a browser gives 128 samples at a time.
 ///
@@ -34,6 +36,16 @@ impl Flow {
             self.place = 0;
         }
         self.chain.set(setup);
+    }
+
+    /// Isolates voices better from now on.
+    pub fn learn(&mut self, deep: Deep) {
+        self.chain.learn(deep);
+    }
+
+    /// Says how long it took to work on so many samples.
+    pub fn took(&mut self, time: Duration, samples: usize) {
+        self.chain.took(time, samples);
     }
 
     /// Changes samples, however many there are.

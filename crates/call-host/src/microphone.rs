@@ -5,14 +5,14 @@ use std::{
         Arc,
         atomic::{AtomicBool, Ordering},
     },
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use parking_lot::Mutex;
 use veyvox_audio::{Heard, Microphone, MonoPiece, PIECE};
 use veyvox_call::engine::{CaptureNews, EngineNews, MicrophoneSetup};
 use veyvox_rtc::{ProcessingSetup, SoundFeed};
-use veyvox_voice::{Chain, Setup};
+use veyvox_voice::{Chain, Deep, MODEL, Setup};
 
 use crate::{
     devices::sound_problem,
@@ -32,6 +32,20 @@ fn voice_of(setup: &MicrophoneSetup) -> Setup {
     }
 }
 
+/// The filter for voices, for who wants it. It takes some milliseconds to make.
+fn filter_for(setup: &MicrophoneSetup) -> Option<Deep> {
+    let filter = setup.isolates_voice.then(|| Deep::new(MODEL))?;
+    filter
+        .inspect_err(|error| tracing::error!(%error, "voices are isolated in the simple way"))
+        .ok()
+}
+
+/// What to do from the next piece on.
+struct Next {
+    setup: Setup,
+    filter: Option<Deep>,
+}
+
 /// What the thread of the microphone needs.
 struct Ways {
     feed: SoundFeed,
@@ -39,14 +53,17 @@ struct Ways {
     voices: Arc<Voices>,
     news: News,
     is_measured: Arc<AtomicBool>,
-    /// What to do from the next piece on.
-    next: Arc<Mutex<Option<MicrophoneSetup>>>,
+    next: Arc<Mutex<Option<Next>>>,
 }
 
 impl Ways {
     fn hear(&self, chain: &mut Chain, piece: &mut MonoPiece, heard: Heard) {
-        if let Some(setup) = self.next.lock().take() {
-            chain.set(voice_of(&setup));
+        let next = self.next.lock().take();
+        if let Some(Next { setup, filter }) = next {
+            chain.set(setup);
+            if let Some(filter) = filter {
+                chain.learn(filter);
+            }
         }
 
         let mut whole = [0; PIECE];
@@ -54,7 +71,9 @@ impl Ways {
         self.echo.work(&mut whole, heard.latency);
         from_whole(&whole, piece);
 
+        let begin = Instant::now();
         let voice = chain.process(piece);
+        chain.took(begin.elapsed(), PIECE);
         to_whole(piece, &mut whole);
         self.feed.push(&whole);
 
@@ -74,7 +93,9 @@ impl Ways {
 pub(crate) struct Open {
     turn: u32,
     device: Option<String>,
-    next: Arc<Mutex<Option<MicrophoneSetup>>>,
+    next: Arc<Mutex<Option<Next>>>,
+    /// Whether it got its filter. One that was too slow is not made again.
+    has_filter: bool,
     /// `None` if it could not be opened. Only another turn tries again.
     _microphone: Option<Microphone>,
 }
@@ -101,6 +122,11 @@ impl Mouth {
             next: Arc::clone(&next),
         };
         let mut chain = Chain::new(voice_of(setup));
+        let filter = filter_for(setup);
+        let has_filter = filter.is_some();
+        if let Some(filter) = filter {
+            chain.learn(filter);
+        }
         let turn = setup.turn;
         let (news, voices) = (self.news.clone(), Arc::clone(&self.voices));
         let opened = Microphone::open(
@@ -125,6 +151,7 @@ impl Mouth {
             turn,
             device: setup.device.clone(),
             next,
+            has_filter,
             _microphone: opened.ok(),
         }
     }
@@ -147,8 +174,16 @@ impl Device for Mouth {
             levels: setup.levels,
         });
         let fits = |open: &Open| open.turn == setup.turn && open.device == setup.device;
-        if let Some(open) = self.open.as_ref().filter(|open| fits(open)) {
-            *open.next.lock() = Some(setup.clone());
+        if let Some(open) = self.open.as_mut().filter(|open| fits(open)) {
+            let filter = (!open.has_filter).then(|| filter_for(setup)).flatten();
+            open.has_filter |= filter.is_some();
+            let mut next = open.next.lock();
+            // Nobody took the one before yet.
+            let waiting = next.take().and_then(|next| next.filter);
+            *next = Some(Next {
+                setup: voice_of(setup),
+                filter: filter.or(waiting),
+            });
         } else {
             // The same device cannot always be opened twice.
             self.open = None;

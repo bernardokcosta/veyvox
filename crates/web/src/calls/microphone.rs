@@ -26,6 +26,8 @@ use super::{
 };
 use crate::browser::{asset, done};
 
+/// The model of the filter for voices. It has the same name in every version of the page.
+const MODEL: &str = "/models/deep-filter-net-3.bin";
 /// What `voice.js` is called on the thread of the sound.
 const PROGRAM: &str = "veyvox-voice";
 
@@ -48,6 +50,8 @@ struct Desk {
     program: AudioWorkletNode,
     port: MessagePort,
     end: MediaStreamAudioDestinationNode,
+    /// Whether the model is there, or on its way.
+    has_model: Rc<Cell<bool>>,
     _hold: Hold,
 }
 
@@ -310,6 +314,7 @@ impl Microphone {
             program,
             port,
             end,
+            has_model: Rc::default(),
             _hold: hold,
         })
     }
@@ -350,6 +355,9 @@ impl Microphone {
     fn tell_program(&self, setup: &MicrophoneSetup) {
         if let Some(desk) = &*self.desk.borrow() {
             let _ = desk.port.post_message(&self.settings(setup));
+            if setup.isolates_voice && !desk.has_model.replace(true) {
+                teach(desk.port.clone(), Rc::clone(&desk.has_model));
+            }
         }
     }
 
@@ -379,11 +387,31 @@ fn wishes_of(setup: &MicrophoneSetup) -> Value {
     wishes
 }
 
-/// What `voice.js` runs. The browser keeps the file.
+/// Gives the model to the program once it is loaded. Until then, and if it cannot be loaded,
+/// that has a simpler filter.
+fn teach(port: MessagePort, has_model: Rc<Cell<bool>>) {
+    wasm_bindgen_futures::spawn_local(async move {
+        let taught = match loaded(MODEL).await {
+            Ok(model) => port.post_message_with_transferable(&model, &Array::of1(&model)),
+            Err(error) => Err(error),
+        };
+        if let Err(error) = taught {
+            tracing::warn!(?error, "voices are isolated in the simple way");
+            has_model.set(false);
+        }
+    });
+}
+
+/// What `voice.js` runs.
 async fn program() -> Result<JsValue, JsValue> {
     let window = web_sys::window().ok_or(JsValue::NULL)?;
-    let address = asset(&window, "voice.wasm");
-    let answer: Response = done(window.fetch_with_str(&address)).await?.dyn_into()?;
+    loaded(&asset(&window, "voice.wasm")).await
+}
+
+/// What is in a file of the page. The browser keeps it.
+async fn loaded(address: &str) -> Result<JsValue, JsValue> {
+    let window = web_sys::window().ok_or(JsValue::NULL)?;
+    let answer: Response = done(window.fetch_with_str(address)).await?.dyn_into()?;
     if !answer.ok() {
         return Err(answer.status().into());
     }

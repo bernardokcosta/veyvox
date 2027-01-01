@@ -127,7 +127,7 @@
       "sectionTitle": "Procesarea vocii",
       "noiseSuppression": {
         "label": "Suprimare AI a zgomotului",
-        "description": "Eliminare a zgomotului bazată pe ML (RNNoise). Filtrează tastatura, ventilatoarele și zgomotul de fundal."
+        "description": "Eliminare a zgomotului bazată pe ML. Filtrează tastatura, ventilatoarele și zgomotul de fundal."
       },
       "echoCancellation": {
         "label": "Anularea ecoului",

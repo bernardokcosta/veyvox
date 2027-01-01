@@ -127,7 +127,7 @@
       "sectionTitle": "语音处理",
       "noiseSuppression": {
         "label": "AI 噪声抑制",
-        "description": "基于机器学习的噪声消除 (RNNoise)。可滤除键盘敲击、风扇和环境噪音。"
+        "description": "基于机器学习的噪声消除。可滤除键盘敲击、风扇和环境噪音。"
       },
       "echoCancellation": {
         "label": "回声消除",

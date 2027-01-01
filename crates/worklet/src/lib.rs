@@ -8,9 +8,9 @@
     reason = "a script calls these by their names, and there are no others like them"
 )]
 
-use std::cell::RefCell;
+use std::{cell::RefCell, time::Duration};
 
-use veyvox_voice::{Flow, QUIETEST, Setup};
+use veyvox_voice::{Deep, Flow, QUIETEST, Setup};
 
 /// The most samples at a time. A browser gives 128.
 const MOST: usize = 4096;
@@ -25,6 +25,8 @@ struct State {
     flow: Flow,
     samples: Box<[f32]>,
     level: f32,
+    /// Filled by the script, until it is learned.
+    model: Vec<u8>,
 }
 
 thread_local! {
@@ -32,6 +34,7 @@ thread_local! {
         flow: Flow::new(setup(0, 100, f32::NAN, 0)),
         samples: vec![0.0; MOST].into(),
         level: QUIETEST,
+        model: Vec::new(),
     });
 }
 
@@ -54,6 +57,35 @@ pub extern "C" fn samples() -> *mut f32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn set(isolates: u32, volume: u32, gate: f32, is_silenced: u32) {
     STATE.with_borrow_mut(|state| state.flow.set(setup(isolates, volume, gate, is_silenced)));
+}
+
+/// Where the model of the better filter goes, which is so long.
+#[unsafe(no_mangle)]
+pub extern "C" fn model(length: usize) -> *mut u8 {
+    STATE.with_borrow_mut(|state| {
+        state.model = vec![0; length];
+        state.model.as_mut_ptr()
+    })
+}
+
+/// Uses what was written there from now on, and says whether that is a model.
+#[unsafe(no_mangle)]
+pub extern "C" fn learn() -> u32 {
+    STATE.with_borrow_mut(|state| {
+        let deep = Deep::new(&std::mem::take(&mut state.model));
+        deep.map_or(0, |deep| {
+            state.flow.learn(deep);
+            1
+        })
+    })
+}
+
+/// Says how many milliseconds it took to change so many samples. Nothing here knows the time.
+#[unsafe(no_mangle)]
+pub extern "C" fn took(milliseconds: f32, count: usize) {
+    if let Ok(time) = Duration::try_from_secs_f32(milliseconds / 1000.0) {
+        STATE.with_borrow_mut(|state| state.flow.took(time, count));
+    }
 }
 
 /// Changes so many samples, and says with bits what was in them.
@@ -107,6 +139,25 @@ mod tests {
 
         set(0, 100, -30.0, 1);
         assert_eq!(hear(0.1), (0.0, 0));
+    }
+
+    #[test]
+    fn a_file_that_is_no_model_changes_nothing() {
+        model(3);
+        assert_eq!(learn(), 0);
+        set(0, 100, f32::NAN, 0);
+        assert_eq!(hear(0.1).0, 0.1);
+    }
+
+    #[test]
+    fn learns_the_model_that_was_written() {
+        let file = veyvox_voice::MODEL;
+        model(file.len());
+        STATE.with_borrow_mut(|state| state.model.copy_from_slice(file));
+        assert_eq!(learn(), 1);
+        took(f32::NAN, 128);
+        took(0.5, 128);
+        assert!(STATE.with_borrow(|state| state.model.is_empty()));
     }
 
     #[test]
