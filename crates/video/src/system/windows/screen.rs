@@ -47,11 +47,12 @@ use crate::{
     worker::{Wake, Work},
 };
 
-/// How many pictures Windows makes before the first has to be given back.
-const FRAMES: i32 = 2;
-/// How many pictures can be on their way: to encoders of several sizes, and to the window
-/// that shows what is shared.
-const PICTURES: usize = 8;
+/// How many pictures Windows makes before the first has to be given back: one that waits until
+/// it is due, one that comes, and one that is made.
+const FRAMES: i32 = 3;
+/// How many pictures can be on their way: the encoder keeps up to seven, and others go to the
+/// window that shows what is shared. Without a free one a new picture is lost.
+const PICTURES: usize = 12;
 /// How long to wait for the first picture.
 const PATIENCE: Duration = Duration::from_secs(10);
 /// How often to look whether a window is still there. Some go without Windows telling.
@@ -89,6 +90,9 @@ struct Capture {
     whole: SizeInt32,
     plan: Plan,
     cadence: Cadence,
+    /// The newest picture, if it came before the next one is due. It may be the last for a
+    /// long time.
+    early: Option<Direct3D11CaptureFrame>,
     pool: Option<Pool>,
     converter: Option<Converter>,
     /// Brings bright colours into the usual range, if that is wanted.
@@ -136,6 +140,7 @@ impl Capture {
         }))?;
 
         let tone = setup.is_sdr.then(|| ToneMapper::new(&card)).transpose()?;
+        at_least_this_often(&session, setup.plan);
         session.StartCapture()?;
         Ok(Self {
             card,
@@ -147,6 +152,7 @@ impl Capture {
             whole,
             plan: setup.plan,
             cadence: Cadence::new(setup.plan),
+            early: None,
             pool: None,
             converter: None,
             tone,
@@ -159,19 +165,21 @@ impl Capture {
         let start = Instant::now();
         loop {
             let look = Instant::now() + LOOK;
-            let until = self.cadence.again().map_or(look, |again| again.min(look));
-            let done = match work.wait(until) {
+            let due = self.early.as_ref().and_then(|_| self.cadence.due());
+            let until = [due, self.cadence.again()].into_iter().flatten();
+            let done = match work.wait(until.fold(look, Instant::min)) {
                 Wake::Stop => return Ok(()),
                 Wake::Closed => return Err(Problem::Missing),
                 Wake::Picture => self.take(),
                 Wake::Plan(plan) => {
                     self.plan = plan;
                     self.cadence.set(plan);
+                    at_least_this_often(&self.session, plan);
                     Ok(())
                 }
                 Wake::Time => Ok(()),
             };
-            if let Err(error) = done {
+            if let Err(error) = done.and_then(|()| self.pass_on_due()) {
                 return Err(failed(&error));
             }
 
@@ -188,20 +196,27 @@ impl Capture {
         }
     }
 
-    /// Takes the newest picture, if it is time for one.
+    /// Takes the newest picture there is.
     fn take(&mut self) -> Result<()> {
         // An error means that there is none.
-        let Ok(mut frame) = self.frames.TryGetNextFrame() else {
+        while let Ok(newer) = self.frames.TryGetNextFrame() {
+            if let Some(older) = self.early.replace(newer) {
+                older.Close()?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Passes the newest picture on, if it is time for one.
+    fn pass_on_due(&mut self) -> Result<()> {
+        let now = Instant::now();
+        if !self.cadence.is_due(now) {
+            return Ok(());
+        }
+        let Some(frame) = self.early.take() else {
             return Ok(());
         };
-        while let Ok(newer) = self.frames.TryGetNextFrame() {
-            frame.Close()?;
-            frame = newer;
-        }
-        let now = Instant::now();
-        if self.cadence.is_due(now) {
-            self.pass_on(&frame, now)?;
-        }
+        self.pass_on(&frame, now)?;
 
         let whole = frame.ContentSize()?;
         frame.Close()?;
@@ -295,6 +310,16 @@ impl Drop for Capture {
         // What fails here is gone anyway.
         let _ = self.session.Close();
         let _ = self.frames.Close();
+    }
+}
+
+/// Asks Windows for pictures often enough. By itself it gives 60 in a second at most, which is
+/// too few for a faster share, and leaves no choice for a steady one of 60. Twice as many as
+/// are wanted are enough for both, and each more costs a copy of the screen.
+fn at_least_this_often(session: &GraphicsCaptureSession, plan: Plan) {
+    // Older versions do not know it, and give every picture of the screen.
+    if let Err(error) = session.SetMinUpdateInterval((plan.pause() / 2).into()) {
+        tracing::debug!(%error, "Windows decides how often there is a picture");
     }
 }
 

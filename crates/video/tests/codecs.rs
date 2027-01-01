@@ -266,6 +266,8 @@ fn how_good(
     const COUNT: u32 = 120;
     /// The first pictures are about how it begins.
     const SKIPPED: usize = 30;
+    /// From here on something else is seen, as when somebody opens a door in a game.
+    const CUT: u32 = 90;
 
     let codecs = codecs();
     let (Some(mut encoder), Some(mut decoder)) = (codecs.encoder(profile), codecs.decoder(profile))
@@ -286,16 +288,16 @@ fn how_good(
     let (tell, pictures) = channel();
     decoder.start(Arc::new(Pictures(Mutex::new(tell)))).unwrap();
 
-    let (mut quality, mut bytes, mut spent) = (Vec::new(), 0, Duration::ZERO);
+    let (mut quality, mut sizes, mut spent) = (Vec::new(), Vec::new(), Duration::ZERO);
     for number in 0..COUNT {
-        let picture = world.seen(size, number);
+        let picture = world.seen(size, number + if number < CUT { 0 } else { 700 });
         let given = Instant::now();
         encoder
             .encode(Arc::clone(&picture), stamp(number), false)
             .unwrap();
         let packet = next(&packets);
         spent += given.elapsed();
-        bytes += packet.bytes.len();
+        sizes.push(packet.bytes.len());
         decoder
             .decode(&packet.bytes, packet.rtp, packet.is_key)
             .unwrap();
@@ -305,10 +307,15 @@ fn how_good(
     let later = &quality[SKIPPED..];
     let middle = later.iter().sum::<f64>() / f64::from(u32::try_from(later.len()).unwrap());
     let worst = later.iter().copied().fold(f64::INFINITY, f64::min);
+    let count_of = |bytes: usize| f64::from(u32::try_from(bytes).unwrap());
+    let bytes = count_of(sizes.iter().sum());
+    let largest = count_of(sizes[SKIPPED..].iter().copied().max().unwrap());
+    let largest = largest / (f64::from(bitrate) / 8.0 / 60.0);
     println!(
-        "{profile:?} at {:.0} Mbit/s: {middle:.1} dB, {worst:.1} at worst, {:.1} Mbit/s, {:.1} ms",
+        "{profile:?} at {:.0} Mbit/s: {middle:.1} dB, {worst:.1} at worst, {:.1} Mbit/s, the \
+         largest as {largest:.1} usual ones, {:.1} ms",
         f64::from(bitrate) / 1e6,
-        f64::from(u32::try_from(bytes).unwrap()) * 8.0 * 60.0 / f64::from(COUNT) / 1e6,
+        bytes * 8.0 * 60.0 / f64::from(COUNT) / 1e6,
         spent.as_secs_f64() * 1e3 / f64::from(COUNT),
     );
 }
