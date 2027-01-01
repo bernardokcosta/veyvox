@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 
 // `1.19.0`, or a pre-release such as `1.19.0-beta-1`.
 const RELEASE_VERSION = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})(-(alpha|beta|rc)-[1-9]\d{0,3})?$/;
