@@ -50,7 +50,7 @@ of a message, so its text is part of that.
   as communication, so the volume keys and the echo canceller are those of a call. Headsets with
   a cable, over USB or Bluetooth, the earpiece and the speaker can be chosen, and the page follows
   what is plugged in.
-- **Codecs.** H.264 is what the phone has in hardware; VP8, VP9 and AV1 as in
+- **Codecs.** H.264 and H.265 are what the phone has in hardware, H.265 only if a chip does it; VP8, VP9 and AV1 as in
   [voice.md](voice.md). A camera sends VP8.
 - **Heat and battery.** While the phone is warm or saves its battery a call sends at most 20
   pictures a second, and when it is hot 12 at half the size (`quality/effort.rs`). What was

@@ -375,33 +375,49 @@ A picture is asked for with the size it is drawn at (`watch`), starts paused, an
 | | Codec | Sizes |
 |---|---|---|
 | Camera | VP8, because every client encodes several sizes of it whatever its hardware can do | from 960 pixels on full, half and quarter; above 480 full and half; else one |
-| Share | H.264, or VP9 if chosen | H.264 full and a lighter one; VP9 one |
+| Share | H.265 or H.264, or VP9 if chosen | H.265 and H.264 full and a lighter one; VP9 one |
 | Sound of a share | Opus, stereo, 128 kbit/s | |
 
-A call may use what mediasoup and both ends know: H.264 (High and Constrained Baseline), VP9, VP8, AV1 and Opus
-(`crates/media/src/codecs.rs`).
+A call may use what mediasoup and both ends know: H.264 (High and Constrained Baseline), H.265 (Main), VP9, VP8, AV1 and
+Opus (`crates/media/src/codecs.rs`). mediasoup knows H.265 only as we changed it ([0010](../decisions/0010-h265-for-shares.md)).
 
 ### Codec of a share
 
 | Choice | What it means |
 |---|---|
-| Automatic | H.264: the graphics card encodes it, which leaves the processor to the game that is shown |
+| Automatic | H.265 if the graphics card encodes it, otherwise H.264. Both leave the processor to the game that is shown |
+| H.265 | the same as Automatic |
+| H.264 | never H.265 |
 | VP9 | sharper text at the same bitrate, encoded by the processor |
-| H.264 | the same as Automatic |
+
+**Everybody sees the share.** A share begins as H.265 if this end encodes it in hardware and the instance knows it. As soon
+as somebody watches who cannot play it, the media program says `unplayable` to whoever shares, and the share goes on in
+H.264 for everybody, sent anew from the same capture. It stays like that until it ends; the next one begins as H.265
+again.
 
 High is taken if both ends have it: only hardware encoders offer it. H.264 does not guarantee hardware; the connection
-inspector shows the encoder that really runs. If this end cannot encode the wanted codec at all the share does not start,
-and no other codec is tried.
+inspector shows the encoder that really runs. If this end cannot encode VP9 or H.264 at all a share that needs it does not
+start; for H.265 there is always H.264.
 
 ### Hardware
 
-| System | Encodes H.264 | Decodes H.264 | The rest |
-|---|---|---|---|
-| Windows | Media Foundation, on the card that captures | the same | libwebrtc, on the processor |
-| macOS | VideoToolbox | VideoToolbox | libwebrtc |
-| Linux | VA-API | libwebrtc, on the processor | libwebrtc |
-| Android | MediaCodec, the chip before software | MediaCodec, VP9 too | libwebrtc |
-| Browsers | what the browser does | same | same |
+| System | Encodes H.264 | Decodes H.264 | H.265 | The rest |
+|---|---|---|---|---|
+| Windows | Media Foundation, on the card that captures | the same | both, if the card has it | libwebrtc, on the processor |
+| macOS | VideoToolbox | VideoToolbox | what libwebrtc says it can do there | libwebrtc |
+| Linux | VA-API | libwebrtc, on the processor | neither | libwebrtc |
+| Android | MediaCodec, the chip before software | MediaCodec, VP9 too | both, only on the chip | libwebrtc |
+| Browsers | what the browser does | same | same | same |
+
+Through Media Foundation the encoder is that of the card's own driver: AMF of AMD, NVENC of NVIDIA, Quick Sync of Intel.
+
+What H.265 is worth, on Windows with an RX 6700 XT, the same moving pictures in 1080p at 60 a second
+(`how_good` in `crates/video/tests/codecs.rs`, release build; no other card was measured):
+
+| | 3 Mbit/s | 6 Mbit/s | 10 Mbit/s | A picture takes |
+|---|---|---|---|---|
+| H.264 High | 34.7 dB | 39.1 dB | 42.1 dB | 7.9 ms |
+| H.265 Main | 36.2 dB | 40.7 dB | 44.9 dB | 6.0 ms |
 
 If a hardware encoder does not start, another one is used. The libraries of VA-API are loaded when they are needed, so
 the app runs without them.
@@ -412,13 +428,39 @@ What the person chose is never rewritten. Each rule lowers what is sent, and let
 
 | Rule | When | What |
 |---|---|---|
-| `governor.rs` | the encoder says three times in 12 s that the processor is short | a share goes to 30, then 20 pictures a second. After 60 s one step up; the wait doubles up to 15 min if that was too much |
+| `governor.rs` | a share is too much three times in 12 s, see below | it goes down a step. After 60 s one step up; the wait doubles up to 15 min if that was too much |
 | `effort.rs` | a phone is warm or saves its battery | at most 20 pictures a second |
 | | a phone is hot | at most 12, at half the size |
 | `uplink.rs` | a game is open | see below |
 | WebRTC itself | the network is short | text keeps its size and gets fewer pictures; a game or a camera gives up both |
 
 Sound is never touched.
+
+#### The steps of a share
+
+| Chosen | Steps |
+|---|---|
+| Nothing | 1080p at 60, 720p at 60, 720p at 30, 540p at 30, 540p at 20 |
+| Only a rate | the same, never faster than that |
+| A size, or text | that size at the chosen rate, at 30, at 20 |
+
+Sizes the instance does not allow are left out. With a bitrate that is known to be less than 60 % of the usual one of a
+size, by choice or by the limits of the instance, the share begins further down.
+
+It is too much (`strain.rs`) if
+
+- the encoder says that the processor is short;
+- a picture takes longer to encode than one and a half times the pause to the next, or three quarters of it while a game
+  runs on this computer ([activity-presence.md](activity-presence.md)). A video chip gets that slow when something else
+  fills the card;
+- without a chosen size: the upload is estimated at less than 60 % of what is usual for the step, and the pictures take at
+  least 70 % of it. Then a smaller picture looks better. It goes up again only if the estimate is enough for that step.
+
+All of it comes from the numbers the call reads anyway once a second, and is looked at every 4 s. Nothing is measured for it.
+
+A game alone is no reason to send less. Beside one that fills the card (RX 6700 XT, H.265, four runs) a share in 1080p
+at 60 took 2 to 3 % of the game's pictures a second. Smaller ones took between nothing and 4 %, which is as much as the runs
+differ: so little is gained that the picture stays until the chip is really late.
 
 #### A share beside a game
 
@@ -459,19 +501,25 @@ A shared window that somebody closes, and a question of the system that somebody
 | Browsers | `getDisplayMedia` | browsers of phones cannot |
 
 A picture that does not change is repeated at the full rate for half a second, so that it gets sharp, and then once a
-second.
+second. That begins one and a half pauses after the last one, so that no picture is repeated right before a new one. On
+Windows a picture that comes before its time waits until then, or until a newer one takes its place. So a share has exactly
+as many pictures as it should: before, one of 60 had up to 81 from a screen of 165 Hz.
 
 ### Quality
 
 | Setting | Choices | Usual |
 |---|---|---|
-| Size | 540, 720, 1080, 1440, 2160, or that of the screen | 1080 |
-| Pictures a second | 30, 45, 60, 75, 90, 120 | 60 |
+| Size | automatic, 540, 720, 1080, 1440, 2160, or that of the screen | automatic |
+| Pictures a second | automatic, 30, 45, 60, 75, 90, 120 | automatic |
 | What for | gaming, which keeps the movement, or text, which keeps the size | gaming |
-| Codec | automatic, VP9, H.264. Choosing automatic also sets size, rate and bitrate back | automatic |
+| Codec | automatic, H.265, H.264, VP9 | automatic |
 | Bitrate | automatic, or a number if the instance allows it | automatic |
 | System audio | | off |
 | Force SDR | Windows only, see below | off |
+
+Nobody has to choose any of them. Size, rate and sound are shown at once, and the rest under "advanced settings"; one
+press sets everything that is about quality back to automatic. What was chosen up to 1.19.0-beta-5, where a size and a rate
+always had to be, is forgotten once, except the sound and Force SDR.
 
 They can be changed while something is shared, except Force SDR. Only another codec, or another number of sizes, sends
 the share anew, from the same capture and without a question. For those who watch it is away for a moment and stays the
@@ -479,7 +527,7 @@ same share.
 
 The automatic bitrate in kbit/s, for 30, 45, 60, 75, 90 and 120 pictures a second (`crates/call/src/quality/screen.rs`):
 
-| Lines | VP9 | H.264 |
+| Lines | VP9 and H.265 | H.264 |
 |---|---|---|
 | 540 | 1500, 2000, 2500, 2800, 3200, 4000 | 2000, 2500, 3000, 3500, 4000, 5000 |
 | 720 | 3000, 3500, 4000, 4500, 5000, 6000 | 3500, 4500, 5000, 5500, 6500, 7500 |
@@ -489,7 +537,7 @@ The automatic bitrate in kbit/s, for 30, 45, 60, 75, 90 and 120 pictures a secon
 
 The size of the screen gets the number of the nearest line, scaled by its pixels and its rate.
 
-**The lighter copy.** With H.264 a share also goes out smaller, for whoever draws it small or has a slow connection: half
+**The lighter copy.** With H.264 and H.265 a share also goes out smaller, for whoever draws it small or has a slow connection: half
 the size or less, down to 540 lines, at most 30 pictures a second, 300 to 1500 kbit/s and never more than a quarter of the
 large one. Nobody wants it, nobody encodes it.
 

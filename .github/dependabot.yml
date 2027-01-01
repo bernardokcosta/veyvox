@@ -75,6 +75,8 @@ updates:
       # Unblock: a dedicated PR that moves all of them and carries the changes over.
       - dependency-name: "anyrender*"
       - dependency-name: "blitz-*"
+      # The same for the media server, with H.265 (docs/decisions/0010-h265-for-shares.md).
+      - dependency-name: "mediasoup*"
 
   - package-ecosystem: github-actions
     directory: /
