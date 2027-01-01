@@ -19,7 +19,8 @@ use veyvox_call::{
         ConnectionState, Counters, EngineNews, Keep, Layer, Link, LinkNews, LinkOrder, Outgoing,
     },
     negotiation::{
-        self, Capabilities, IceParameters, NegotiationError, Receiving, Sending, TransportOptions,
+        self, Abilities, Capabilities, IceParameters, NegotiationError, Receiving, Sending,
+        TransportOptions,
     },
 };
 use veyvox_client::time::{sleep, timeout};
@@ -412,12 +413,15 @@ impl Opening {
         let send_options: TransportOptions = serde_json::from_value(ends.send)?;
         let receive_options: TransportOptions = serde_json::from_value(ends.receive)?;
         look_at_card().await;
-        let receivable = negotiation::receivable(&capabilities().await?, &theirs);
+        let own = abilities().await?;
+        let receivable = negotiation::receivable(&own.plays, &theirs);
+        let sends = negotiation::sendable(&own.sends, &theirs);
 
         let send = self.connect(Direction::Send)?;
         let receive = self.connect(Direction::Receive)?;
         self.server.tell(LinkNews::Opened {
             capabilities: serde_json::to_value(receivable)?,
+            sends,
         });
 
         let Parts {
@@ -466,24 +470,28 @@ fn connect() -> Result<RtcPeerConnection, JsValue> {
     RtcPeerConnection::new_with_configuration(&wish)
 }
 
-/// What this browser can receive. It is the same as long as the page is open.
-async fn capabilities() -> Result<Capabilities, RtcError> {
+/// What this browser can play and send. It is the same as long as the page is open.
+async fn abilities() -> Result<Abilities, RtcError> {
     thread_local! {
-        static OWN: RefCell<Option<Capabilities>> = const { RefCell::new(None) };
+        static OWN: RefCell<Option<Abilities>> = const { RefCell::new(None) };
     }
     if let Some(own) = OWN.with_borrow(Clone::clone) {
         return Ok(own);
     }
 
     let connection = connect()?;
-    let wish = RtcRtpTransceiverInit::new();
-    wish.set_direction(RtcRtpTransceiverDirection::Recvonly);
-    for kind in ["audio", "video"] {
+    for (kind, direction) in [
+        ("audio", RtcRtpTransceiverDirection::Recvonly),
+        ("video", RtcRtpTransceiverDirection::Recvonly),
+        ("video", RtcRtpTransceiverDirection::Sendonly),
+    ] {
+        let wish = RtcRtpTransceiverInit::new();
+        wish.set_direction(direction);
         connection.add_transceiver_with_str_and_init(kind, &wish);
     }
     let offer = done(connection.create_offer()).await;
     connection.close();
-    let own = negotiation::capabilities(&text_of(&offer?)?);
+    let own = Abilities::of(&text_of(&offer?)?);
     OWN.set(Some(own.clone()));
     Ok(own)
 }

@@ -60,7 +60,7 @@ impl Codecs for CardCodecs {
             .then(|| Box::new(CardEncoder::new(self.name.clone(), profile)) as Box<dyn Encoder>)
     }
 
-    fn decoder(&self) -> Option<Box<dyn Decoder>> {
+    fn decoder(&self, _: Profile) -> Option<Box<dyn Decoder>> {
         None
     }
 }

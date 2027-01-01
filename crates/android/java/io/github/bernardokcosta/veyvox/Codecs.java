@@ -21,6 +21,7 @@ final class Codecs {
             for (MediaCodecInfo codec : codecs) {
                 if (isHardware(codec) != isHardware) continue;
                 add(all, codec, MediaFormat.MIMETYPE_VIDEO_AVC, "h264");
+                add(all, codec, MediaFormat.MIMETYPE_VIDEO_HEVC, "h265");
                 add(all, codec, MediaFormat.MIMETYPE_VIDEO_VP9, "vp9");
             }
         }

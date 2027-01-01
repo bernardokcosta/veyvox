@@ -1,0 +1,296 @@
+#define MS_CLASS "RTC::RTP::RtxStreamRecv"
+// #define MS_LOG_DEV_LEVEL 3
+
+#include "RTC/RTP/RtxStreamRecv.hpp"
+#include "Logger.hpp"
+#include "RTC/RTCP/packet/AnyReportPacket.hpp"
+#include "RTC/RTP/RtpStream.hpp"
+#include <limits> // std::numeric_limits
+
+namespace RTC
+{
+	namespace RTP
+	{
+		/* Instance methods. */
+
+		RtxStreamRecv::RtxStreamRecv(SharedInterface* shared, const RTP::RtxStreamRecv::Params& params)
+		  : shared(shared), params(params)
+		{
+			MS_TRACE();
+
+			MS_ASSERT(
+			  params.mimeType.GetSubtype() == RTC::RTP::Types::RtpCodecMimeSubtype::RTX,
+			  "mimeType subtype is not RTX");
+		}
+
+		RtxStreamRecv::~RtxStreamRecv()
+		{
+			MS_TRACE();
+		}
+
+		bool RtxStreamRecv::ReceivePacket(const RTP::Packet* packet, int64_t receivedAtUs)
+		{
+			MS_TRACE();
+
+			const uint16_t seq = packet->GetSequenceNumber();
+
+			// If this is the first packet seen, initialize stuff.
+			if (!this->started)
+			{
+				InitSeq(seq);
+
+				this->started     = true;
+				this->maxPacketTs = packet->GetTimestamp();
+			}
+
+			// If not a valid packet ignore it.
+			if (!UpdateSeq(packet))
+			{
+				MS_WARN_TAG(
+				  rtx,
+				  "invalid packet [ssrc:%" PRIu32 ", seq:%" PRIu16 "]",
+				  packet->GetSsrc(),
+				  packet->GetSequenceNumber());
+
+				return false;
+			}
+
+			// Update highest seen RTP timestamp.
+			if (Utils::Number::IsHigherThan<uint32_t>(packet->GetTimestamp(), this->maxPacketTs))
+			{
+				this->maxPacketTs = packet->GetTimestamp();
+			}
+
+			// Increase packet and byte counts.
+			this->packetsCount++;
+			this->payloadBytes += packet->GetPayloadLength();
+			this->headerBytes += packet->GetLength() - packet->GetPayloadLength();
+			this->lastPacketAtUs = receivedAtUs;
+
+			return true;
+		}
+
+		bool RtxStreamRecv::AddRtcpReportBlock(
+		  RTC::RTCP::ReceiverReportPacket* receiverReportPacket, int64_t nowUs)
+		{
+			MS_TRACE();
+
+			if (!HasRtcpReportBlock(nowUs))
+			{
+				return false;
+			}
+
+			if (receiverReportPacket->GetNumberOfReportBlocks() == RTC::RTCP::AnyReportPacket::MaxReportBlocks)
+			{
+				return false;
+			}
+
+			if (receiverReportPacket->GetAvailableBufferLength() < RTC::RTCP::AnyReportPacket::ReportBlockLength)
+			{
+				return false;
+			}
+
+			const int32_t prevPacketsLost = this->packetsLost;
+
+			RTC::RTCP::AnyReportPacket::ReportBlock reportBlock{ .ssrc = GetSsrc() };
+
+			// Calculate packets expected and lost.
+			const auto expectedPackets = GetExpectedPackets();
+
+			// NOTE: The expected count is the extended sequence number arithmetic of RFC
+			// 3550, so it wraps at 32 bits, whereas the received one does not wrap at
+			// all. Each subtraction below is therefore made in the width that keeps it
+			// right: this one truncates the received count so that both wrap together,
+			// and the interval further down is taken in full width, where it is exact.
+			const auto receivedPackets = static_cast<uint32_t>(this->packetsCount);
+
+			// NOTE: Only a sender that skips sequence numbers on purpose can make it go
+			// beyond the maximum of its type, so it is capped there rather than let
+			// wrap to a negative value.
+			if (expectedPackets > receivedPackets)
+			{
+				this->packetsLost = static_cast<int32_t>(std::min<uint32_t>(
+				  expectedPackets - receivedPackets, std::numeric_limits<int32_t>::max()));
+			}
+			else
+			{
+				this->packetsLost = 0;
+			}
+
+			// Calculate fraction lost.
+			//
+			// NOTE: The expected count wraps at 32 bits, so the difference is taken in
+			// that width.
+			const int64_t expectedInterval = static_cast<int32_t>(expectedPackets - this->expectedPrior);
+
+			this->expectedPrior = expectedPackets;
+
+			const auto receivedInterval = static_cast<int64_t>(this->packetsCount - this->receivedPrior);
+
+			this->receivedPrior = this->packetsCount;
+
+			const int64_t lostInterval = expectedInterval - receivedInterval;
+
+			if (expectedInterval <= 0 || lostInterval <= 0)
+			{
+				this->fractionLost = 0;
+			}
+			else
+			{
+				// A fixed point number with 8 bits of fraction, so a whole interval lost
+				// gives 256, one more than the field can hold.
+				this->fractionLost =
+				  static_cast<uint8_t>(std::min<int64_t>((lostInterval * 256) / expectedInterval, 255));
+			}
+
+			this->reportedPacketsLost += (this->packetsLost - prevPacketsLost);
+
+			reportBlock.totalLost    = this->reportedPacketsLost;
+			reportBlock.fractionLost = this->fractionLost;
+
+			// Fill the rest of the report block.
+			reportBlock.extendedHighestSeq = static_cast<uint32_t>(this->maxSeq) + this->cycles;
+
+			// NOTE: Do not calculate any jitter.
+			reportBlock.jitter = 0;
+
+			if (this->lastSenderReportTiming.has_value())
+			{
+				const auto& senderReportTiming = this->lastSenderReportTiming.value();
+
+				// Get delay in microseconds.
+				const int64_t delayUs = nowUs - senderReportTiming.receivedAtUs;
+
+				// Express delay in units of 1/65536 seconds.
+				auto dlsr = static_cast<uint32_t>(delayUs / 1000000) << 16;
+
+				dlsr |= static_cast<uint32_t>(((delayUs % 1000000) * 65536) / 1000000);
+
+				reportBlock.delaySinceLastSenderReport = dlsr;
+				reportBlock.lastSenderReport           = senderReportTiming.compactNtp;
+			}
+			else
+			{
+				reportBlock.delaySinceLastSenderReport = 0;
+				reportBlock.lastSenderReport           = 0;
+			}
+
+			receiverReportPacket->AddReportBlock(reportBlock);
+
+			return true;
+		}
+
+		void RtxStreamRecv::ReceiveRtcpSenderReportPacket(
+		  const RTC::RTCP::SenderReportPacket* senderReportPacket, int64_t receivedAtUs)
+		{
+			MS_TRACE();
+
+			const Utils::Time::Ntp ntp = senderReportPacket->GetNtp();
+
+			// Update info about last Sender Report.
+			//
+			// NOTE: A sender with no wall clock may report a zeroed NTP timestamp, which
+			// gives nothing to store.
+			if (ntp.seconds != 0 || ntp.fractions != 0)
+			{
+				this->lastSenderReportTiming =
+				  SenderReportTiming{ .compactNtp   = Utils::Time::NtpToCompactNtp(ntp),
+					                    .receivedAtUs = receivedAtUs };
+			}
+		}
+
+		void RtxStreamRecv::ReceiveRtcpBye()
+		{
+			MS_TRACE();
+
+			// Stop reporting about it (RFC 3550 section 6.3.7).
+			this->lastPacketAtUs.reset();
+
+			// A Sender Report of a sender that left is not answered.
+			this->lastSenderReportTiming.reset();
+		}
+
+		bool RtxStreamRecv::UpdateSeq(const RTP::Packet* packet)
+		{
+			MS_TRACE();
+
+			const uint16_t seq    = packet->GetSequenceNumber();
+			const uint16_t udelta = seq - this->maxSeq;
+
+			// If the new packet sequence number is greater than the max seen but not
+			// "so much bigger", accept it.
+			// NOTE: `udelta` also handles the case of a new cycle, that is:
+			//    maxSeq:65535, seq:0 => udelta:1
+			if (udelta < RTP::RtpStream::MaxDropout)
+			{
+				// In order, with permissible gap.
+				if (seq < this->maxSeq)
+				{
+					// Sequence number wrapped: count another 64K cycle.
+					this->cycles += RTP::RtpStream::RtpSeqMod;
+				}
+
+				this->maxSeq = seq;
+			}
+			// Too old packet received (older than the allowed misorder).
+			// Or too new packet (more than acceptable dropout).
+			else if (udelta <= RTP::RtpStream::RtpSeqMod - RTP::RtpStream::MaxMisorder)
+			{
+				// The sequence number made a very large jump. If two sequential packets
+				// arrive, accept the latter.
+				if (seq == this->badSeq)
+				{
+					// Two sequential packets. Assume that the other side restarted without
+					// telling us so just re-sync (i.e., pretend this was the first packet).
+					MS_WARN_TAG(
+					  rtx,
+					  "too bad sequence number, re-syncing RTP [ssrc:%" PRIu32 ", seq:%" PRIu16 "]",
+					  packet->GetSsrc(),
+					  packet->GetSequenceNumber());
+
+					// Keep counting the packets expected so far, so the jump in sequence
+					// number is not taken as packets lost.
+					this->expectedPacketsBeforeSeqReset = GetExpectedPackets();
+
+					InitSeq(seq);
+
+					this->maxPacketTs = packet->GetTimestamp();
+				}
+				else
+				{
+					MS_WARN_TAG(
+					  rtx,
+					  "bad sequence number, ignoring packet [ssrc:%" PRIu32 ", seq:%" PRIu16 "]",
+					  packet->GetSsrc(),
+					  packet->GetSequenceNumber());
+
+					this->badSeq = (seq + 1U) & (RTP::RtpStream::RtpSeqMod - 1);
+
+					// Packet discarded due to late or early arriving.
+					this->packetsDiscarded++;
+
+					return false;
+				}
+			}
+			// Acceptable misorder.
+			else
+			{
+				// Do nothing.
+			}
+
+			return true;
+		}
+
+		void RtxStreamRecv::InitSeq(uint16_t seq)
+		{
+			MS_TRACE();
+
+			// Initialize/reset RTP counters.
+			this->baseSeq = seq;
+			this->maxSeq  = seq;
+			// So seq == badSeq is false.
+			this->badSeq = RTP::RtpStream::RtpSeqMod + 1;
+			this->cycles = 0;
+		}
+	} // namespace RTP
+} // namespace RTC

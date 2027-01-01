@@ -12,6 +12,7 @@ use crate::{Codecs, Decoder, Encoder, Profile, Size, planes::Places};
 pub(super) const fn mime(coding: Coding) -> &'static str {
     match coding {
         Coding::H264 => "video/avc",
+        Coding::H265 => "video/hevc",
         Coding::Vp9 => "video/x-vnd.on2.vp9",
     }
 }
@@ -31,10 +32,21 @@ pub(super) const DEEP: i32 = 54;
 const BASELINE: i32 = 1;
 const HIGH: i32 = 8;
 const CONSTRAINED_BASELINE: i32 = 0x1_0000;
+/// `HEVCProfileMain`. It has the number of [`BASELINE`], which is one of H.264.
+const MAIN: i32 = 1;
+
+/// What a profile belongs to.
+pub(super) const fn coding(profile: Profile) -> Coding {
+    match profile {
+        Profile::Hevc => Coding::H265,
+        Profile::High | Profile::ConstrainedBaseline => Coding::H264,
+    }
+}
 
 /// How Android calls the tools of a profile.
 pub(super) fn number_of(profile: Profile, codec: &Codec) -> Option<i32> {
     let numbers: &[i32] = match profile {
+        Profile::Hevc => &[MAIN],
         Profile::High => &[HIGH],
         // What encoders of phones call baseline has none of what is not in the smaller one.
         Profile::ConstrainedBaseline => &[CONSTRAINED_BASELINE, BASELINE],
@@ -49,7 +61,8 @@ pub(super) fn number_of(profile: Profile, codec: &Codec) -> Option<i32> {
 ///
 /// WebRTC has nothing for H.264 here and no decoder for VP9, so whatever can be had is used: a
 /// screen is sent as H.264. The few phones whose chip does not encode it have the one that
-/// Android brings itself, which costs more.
+/// Android brings itself, which costs more. H.265 is only used where the chip does it: without
+/// that the processor would be too slow, and H.264 is there.
 pub(crate) fn codecs() -> Arc<dyn Codecs> {
     let all: Vec<Codec> = bridge::ask(&Question::Codecs).unwrap_or_default();
     let mut found = PhoneCodecs::default();
@@ -57,6 +70,8 @@ pub(crate) fn codecs() -> Arc<dyn Codecs> {
         let place = match (codec.coding, codec.encodes) {
             (Coding::H264, true) => &mut found.encoder,
             (Coding::H264, false) => &mut found.decoder,
+            (Coding::H265, true) if codec.is_hardware => &mut found.h265_encoder,
+            (Coding::H265, false) if codec.is_hardware => &mut found.h265_decoder,
             (Coding::Vp9, false) => &mut found.vp9_decoder,
             _ => continue,
         };
@@ -76,42 +91,57 @@ pub(crate) fn codecs() -> Arc<dyn Codecs> {
 struct PhoneCodecs {
     encoder: Option<Codec>,
     decoder: Option<Codec>,
+    h265_encoder: Option<Codec>,
+    h265_decoder: Option<Codec>,
     vp9_decoder: Option<Codec>,
 }
 
 /// The best first.
-const PROFILES: [Profile; 2] = [Profile::High, Profile::ConstrainedBaseline];
+const PROFILES: [Profile; 3] = [Profile::Hevc, Profile::High, Profile::ConstrainedBaseline];
+
+impl PhoneCodecs {
+    const fn encoder_of(&self, profile: Profile) -> Option<&Codec> {
+        match coding(profile) {
+            Coding::H265 => self.h265_encoder.as_ref(),
+            _ => self.encoder.as_ref(),
+        }
+    }
+
+    const fn decoder_of(&self, profile: Profile) -> Option<&Codec> {
+        match coding(profile) {
+            Coding::H265 => self.h265_decoder.as_ref(),
+            _ => self.decoder.as_ref(),
+        }
+    }
+}
 
 impl Codecs for PhoneCodecs {
     fn encodes(&self) -> Vec<Profile> {
-        let encoder = self.encoder.iter();
-        let can = encoder.flat_map(|codec| {
-            let mut profiles = PROFILES.to_vec();
-            profiles.retain(|profile| number_of(*profile, codec).is_some());
-            profiles
-        });
-        can.collect()
+        let can = |profile: &Profile| {
+            let codec = self.encoder_of(*profile);
+            codec.is_some_and(|codec| number_of(*profile, codec).is_some())
+        };
+        PROFILES.into_iter().filter(can).collect()
     }
 
     fn decodes(&self) -> Vec<Profile> {
-        // Whoever reads the better one reads the other.
-        self.decoder
-            .iter()
-            .flat_map(|codec| {
-                let is_better = codec.profiles.contains(&HIGH);
-                PROFILES[usize::from(!is_better)..].iter().copied()
+        let can = |profile: &Profile| {
+            self.decoder_of(*profile).is_some_and(|codec| {
+                // Whoever reads H.264 at all reads the smaller one, and does not always say so.
+                *profile == Profile::ConstrainedBaseline || number_of(*profile, codec).is_some()
             })
-            .collect()
+        };
+        PROFILES.into_iter().filter(can).collect()
     }
 
     fn encoder(&self, profile: Profile) -> Option<Box<dyn Encoder>> {
-        let codec = self.encoder.as_ref()?;
+        let codec = self.encoder_of(profile)?;
         number_of(profile, codec)?;
         Some(Box::new(PhoneEncoder::new(codec.clone(), profile)))
     }
 
-    fn decoder(&self) -> Option<Box<dyn Decoder>> {
-        let codec = self.decoder.as_ref()?;
+    fn decoder(&self, profile: Profile) -> Option<Box<dyn Decoder>> {
+        let codec = self.decoder_of(profile)?;
         Some(Box::new(PhoneDecoder::new(codec.clone())))
     }
 

@@ -512,7 +512,9 @@
       "auto": "Automatic quality",
       "recommended": "Recommended codec: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+
+      "h265": "H265"
     },
     "bitrate": "Bitrate",
     "custom": "Custom",

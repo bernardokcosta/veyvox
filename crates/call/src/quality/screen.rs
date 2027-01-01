@@ -14,6 +14,8 @@ const SOUND_BITRATE: u32 = 128_000;
 /// Usual bitrates in kbit/s: for each of the resolutions, one for each of the framerates.
 type Bitrates = [[i64; 6]; 5];
 
+/// Also those of H.265: with them it still looks better than H.264 with the ones below, see
+/// `how_good` in the tests of `veyvox-video`.
 const VP9_KBPS: Bitrates = [
     [1_500, 2_000, 2_500, 2_800, 3_200, 4_000],
     [3_000, 3_500, 4_000, 4_500, 5_000, 6_000],
@@ -33,22 +35,26 @@ const H264_KBPS: Bitrates = [
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ScreenCodec {
-    /// Whatever works best: the one that video chips encode, which leaves the processor to
-    /// the game that is shared.
+    /// Whatever works best: what video chips encode, which leaves the processor to the game
+    /// that is shared, and H.265 if they and everybody who watches can do that.
     #[default]
     Auto,
     /// Better text for the same bitrate, mostly on the processor.
     Vp9,
-    /// What video chips encode.
+    /// What video chips encode, and everybody plays.
     H264,
+    /// Better pictures for the same bitrate, where the video chip encodes it. H.264 as soon as
+    /// somebody watches who cannot play it.
+    H265,
 }
 
 impl ScreenCodec {
-    /// The one it goes out with.
+    /// The one it goes out with, if H.265 is possible or not.
     #[must_use]
-    pub const fn resolved(self) -> Codec {
+    pub const fn resolved(self, has_h265: bool) -> Codec {
         match self {
-            Self::Auto | Self::H264 => Codec::H264,
+            Self::Auto | Self::H265 if has_h265 => Codec::H265,
+            Self::Auto | Self::H265 | Self::H264 => Codec::H264,
             Self::Vp9 => Codec::Vp9,
         }
     }
@@ -148,16 +154,18 @@ pub struct ScreenPlan {
 ///
 /// `captured` is the size of a share that runs, which decides about the bitrate of one
 /// that is as large as it is. `most_framerate` holds back one the computer cannot keep up
-/// with. The bitrate stays that of the chosen rate, so fewer pictures look better.
+/// with. The bitrate stays that of the chosen rate, so fewer pictures look better. `has_h265`
+/// says whether this computer sends H.265 and everybody who watches plays it.
 #[must_use]
 pub fn screen_plan(
     choice: ScreenChoice,
     limits: &StreamingLimits,
     captured: Option<(u32, u32)>,
     most_framerate: Option<u32>,
+    has_h265: bool,
 ) -> ScreenPlan {
     let fitted = choice.fitted(limits);
-    let codec = fitted.codec.resolved();
+    let codec = fitted.codec.resolved(has_h265);
     let kbps = fitted
         .custom_bitrate_kbps
         .unwrap_or_else(|| usual_kbps(&fitted, limits, codec, captured));
@@ -232,7 +240,7 @@ fn light_layer(captured: (u32, u32), full: Layer, codec: Codec) -> Option<Layer>
     const SHARE: f64 = 0.25;
 
     let short_side = captured.0.min(captured.1);
-    if !matches!(codec, Codec::H264 | Codec::Vp8) || short_side < SHORT_SIDE {
+    if !matches!(codec, Codec::H264 | Codec::H265 | Codec::Vp8) || short_side < SHORT_SIDE {
         return None;
     }
     let scale = (f64::from(short_side) / f64::from(SHORT_SIDE)).max(2.0);
@@ -390,6 +398,31 @@ mod tests {
         assert_eq!(choice().fitted(&only_native).height, Resolution::Native);
     }
 
+    #[rstest]
+    #[case::whatever_is_best(ScreenCodec::Auto, true, Codec::H265, 8_000_000)]
+    #[case::not_everybody_plays_it(ScreenCodec::Auto, false, Codec::H264, 10_000_000)]
+    #[case::wanted_but_not_possible(ScreenCodec::H265, false, Codec::H264, 10_000_000)]
+    #[case::the_older_one_is_wanted(ScreenCodec::H264, true, Codec::H264, 10_000_000)]
+    fn h265_needs_less_where_it_is_possible(
+        #[case] codec: ScreenCodec,
+        #[case] has_h265: bool,
+        #[case] expected: Codec,
+        #[case] bitrate: u32,
+    ) {
+        let choice = ScreenChoice {
+            codec,
+            ..ScreenChoice::default()
+        };
+
+        let plan = screen_plan(choice, &default_limits(), None, None, has_h265);
+
+        assert_eq!((plan.codec, plan.full.max_bitrate), (expected, bitrate));
+        assert_eq!(
+            screen_outgoing((1920, 1080), &plan, None).sizes,
+            [960, 1920]
+        );
+    }
+
     #[test]
     fn an_empty_list_forbids_nothing() {
         assert_eq!(choice().fitted(&generous()), choice());
@@ -408,9 +441,9 @@ mod tests {
             ..vp9
         };
 
-        let plan = screen_plan(vp9, &strict(), None, None);
+        let plan = screen_plan(vp9, &strict(), None, None, false);
         assert_eq!(plan.full.max_bitrate, 3_000_000);
-        let plan = screen_plan(small, &strict(), None, None);
+        let plan = screen_plan(small, &strict(), None, None, false);
         assert_eq!(plan.full.max_bitrate, 1_500_000);
     }
 
@@ -419,7 +452,7 @@ mod tests {
         let mut limits = generous();
         limits.bitrate_matrix_overrides = Some([("1080_60".to_owned(), 4_321.into())].into());
 
-        let plan = screen_plan(ScreenChoice::default(), &limits, None, None);
+        let plan = screen_plan(ScreenChoice::default(), &limits, None, None, false);
 
         assert_eq!(plan.full.max_bitrate, 4_321_000);
     }
@@ -432,16 +465,19 @@ mod tests {
         };
         let limits = default_limits();
 
-        assert_eq!(screen_plan(text, &limits, None, None).keep, Keep::Size);
-        let game = screen_plan(ScreenChoice::default(), &limits, None, None);
+        assert_eq!(
+            screen_plan(text, &limits, None, None, false).keep,
+            Keep::Size
+        );
+        let game = screen_plan(ScreenChoice::default(), &limits, None, None, false);
         assert_eq!(game.keep, Keep::Balanced);
     }
 
     #[test]
     fn a_share_that_is_held_back_keeps_its_bitrate() {
         let limits = default_limits();
-        let free = screen_plan(ScreenChoice::default(), &limits, None, None);
-        let held = screen_plan(ScreenChoice::default(), &limits, None, Some(30));
+        let free = screen_plan(ScreenChoice::default(), &limits, None, None, false);
+        let held = screen_plan(ScreenChoice::default(), &limits, None, Some(30), false);
 
         assert_eq!(held.full, full(free.full.max_bitrate, 30));
         assert_eq!(held.capture.framerate, 30);
@@ -460,7 +496,7 @@ mod tests {
             ..ScreenChoice::default()
         };
 
-        let plan = screen_plan(native, &generous(), Some(captured), None);
+        let plan = screen_plan(native, &generous(), Some(captured), None, false);
 
         assert_eq!(plan.capture.size, None);
         assert_eq!(plan.full.max_bitrate, bitrate);
@@ -506,7 +542,13 @@ mod tests {
 
     #[test]
     fn a_share_is_held_back_for_a_game() {
-        let plan = screen_plan(ScreenChoice::default(), &default_limits(), None, None);
+        let plan = screen_plan(
+            ScreenChoice::default(),
+            &default_limits(),
+            None,
+            None,
+            false,
+        );
         let outgoing = screen_outgoing((1920, 1080), &plan, Some(2_000_000));
 
         assert_eq!(outgoing.sizes, [960, 1920]);

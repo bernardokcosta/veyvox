@@ -811,6 +811,7 @@ impl Session {
                 self.update_shares(now);
             }
             MediaAction::Ended { source, why } => self.source_ended(source, why, now),
+            MediaAction::Unplayable(source) => self.picture_unplayable(source),
             MediaAction::Watched { source, by } => {
                 if let Some(call) = &mut self.call {
                     call.watchers.update(source, by, now);

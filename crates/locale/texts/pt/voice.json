@@ -515,7 +515,9 @@
       "auto": "Qualidade automática",
       "recommended": "Codec recomendado: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+
+      "h265": "H265"
     },
     "bitrate": "Taxa de bits",
     "custom": "Personalizada",

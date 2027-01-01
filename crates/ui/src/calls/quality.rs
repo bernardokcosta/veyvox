@@ -2,7 +2,7 @@
 
 use dioxus::prelude::*;
 use veyvox_call::{
-    engine::Keep,
+    engine::{Codec, Keep},
     quality::{ScreenChoice, ScreenCodec, ScreenMode, ScreenPlan},
     session::{Session, SoundState},
 };
@@ -62,6 +62,7 @@ const fn codec_text(codec: ScreenCodec) -> &'static str {
         ScreenCodec::Auto => "voice:streamSettings.codecOption.auto",
         ScreenCodec::Vp9 => "voice:streamSettings.codecOption.vp9",
         ScreenCodec::H264 => "voice:streamSettings.codecOption.h264",
+        ScreenCodec::H265 => "voice:streamSettings.codecOption.h265",
     }
 }
 
@@ -165,10 +166,13 @@ pub(crate) fn QualityControls() -> Element {
 fn Codecs(chosen: ScreenCodec) -> Element {
     let texts = use_texts();
     let phone = use_phone();
-    let best = codec_text(ScreenCodec::H264);
+    let best = codec_text(match use_call(Session::share_plan).codec {
+        Codec::H265 => ScreenCodec::H265,
+        _ => ScreenCodec::H264,
+    });
     rsx! {
         div { class: "flex flex-wrap gap-1.5",
-            for codec in [ScreenCodec::Auto, ScreenCodec::Vp9, ScreenCodec::H264] {
+            for codec in [ScreenCodec::Auto, ScreenCodec::H265, ScreenCodec::H264, ScreenCodec::Vp9] {
                 Pill {
                     key: "{codec_text(codec)}",
                     is_on: chosen == codec,

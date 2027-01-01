@@ -17,6 +17,7 @@ pub enum Codec {
     Vp9,
     H264,
     Av1,
+    H265,
 }
 
 /// What gives way first when there is not room for everything.
@@ -182,6 +183,8 @@ pub enum LinkNews {
     Opened {
         /// `RtpCapabilities`: what the engine can play.
         capabilities: Value,
+        /// What it can send pictures with, and the server takes.
+        sends: Vec<Codec>,
     },
     /// They cannot.
     NotOpened {

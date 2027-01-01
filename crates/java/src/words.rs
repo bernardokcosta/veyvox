@@ -456,6 +456,7 @@ pub struct ScreenOpened {
 #[expect(missing_docs, reason = "the names say it")]
 pub enum Coding {
     H264,
+    H265,
     Vp9,
 }
 

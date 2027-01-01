@@ -80,7 +80,10 @@ impl Lab {
     }
 
     async fn listen(&mut self, peer: Peer) {
-        let rtp_capabilities = self.capabilities.clone();
+        self.listen_with(peer, self.capabilities.clone()).await;
+    }
+
+    async fn listen_with(&mut self, peer: Peer, rtp_capabilities: Value) {
         self.ask(peer, MediaRequest::Listen { rtp_capabilities })
             .await
             .unwrap();
@@ -111,14 +114,24 @@ impl Lab {
     }
 
     async fn publish(&mut self, peer: Peer, source: Source) -> Result<String, String> {
+        let rtp_parameters = if source.is_audio() {
+            sound(peer)
+        } else {
+            picture(peer)
+        };
+        self.publish_as(peer, source, rtp_parameters).await
+    }
+
+    async fn publish_as(
+        &mut self,
+        peer: Peer,
+        source: Source,
+        rtp_parameters: Value,
+    ) -> Result<String, String> {
         self.listen(peer).await;
         let request = MediaRequest::Publish {
             source,
-            rtp_parameters: if source.is_audio() {
-                sound(peer)
-            } else {
-                picture(peer)
-            },
+            rtp_parameters,
             sizes: if source.is_audio() {
                 Vec::new()
             } else {
@@ -207,6 +220,16 @@ fn picture(peer: Peer) -> Value {
         ],
         "rtcp": { "cname": format!("peer{peer}") },
     })
+}
+
+/// The same with H.265.
+fn newer_picture(peer: Peer) -> Value {
+    let mut picture = picture(peer);
+    let codec = &mut picture["codecs"][0];
+    codec["mimeType"] = json!("video/H265");
+    codec["parameters"] =
+        json!({ "profile-id": 1, "tier-flag": 0, "level-id": 153, "tx-mode": "SRST" });
+    picture
 }
 
 fn muted() -> Allowed {
@@ -307,6 +330,38 @@ async fn a_camera_is_only_sent_to_whoever_watches_it() {
     lab.ask(BOB, MediaRequest::Drawing { track: camera })
         .await
         .unwrap();
+}
+
+#[tokio::test]
+async fn whoever_sends_what_somebody_cannot_play_is_told() {
+    let mut lab = Lab::new().await;
+    for peer in [ALICE, BOB, CAROL] {
+        lab.enter(peer, Allowed::ALL).await;
+    }
+    lab.listen(BOB).await;
+    let mut older = lab.capabilities.clone();
+    let codecs = older["codecs"].as_array_mut().unwrap();
+    codecs.retain(|codec| codec["mimeType"] != "video/H265");
+    lab.listen_with(CAROL, older).await;
+    let track = lab
+        .publish_as(ALICE, Source::Screen, newer_picture(ALICE))
+        .await
+        .unwrap();
+    let watch = || MediaRequest::Watch {
+        track: track.clone(),
+        size: 1280,
+    };
+
+    lab.ask(BOB, watch()).await.unwrap();
+    lab.receiving(BOB, &track).await;
+    let before = lab.told(ALICE).await;
+    let refused = lab.ask(CAROL, watch()).await;
+    let after = lab.told(ALICE).await;
+
+    let is_told = |event: &MediaEvent| matches!(event, MediaEvent::Unplayable { .. });
+    assert!(refused.is_err());
+    assert!(!before.iter().any(is_told), "{before:?}");
+    assert!(after.iter().any(is_told), "{after:?}");
 }
 
 #[tokio::test]

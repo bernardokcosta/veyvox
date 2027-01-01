@@ -1,0 +1,286 @@
+#define MS_CLASS "RTC::DirectTransport"
+// #define MS_LOG_DEV_LEVEL 3
+
+#include "RTC/DirectTransport.hpp"
+#include "Logger.hpp"
+#include "RTC/Consts.hpp"
+
+namespace RTC
+{
+	/* Instance methods. */
+
+	// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
+	DirectTransport::DirectTransport(
+	  SharedInterface* shared,
+	  const std::string& id,
+	  RTC::Transport::Listener* listener,
+	  const FBS::RTC::DirectTransportOptions* options)
+	  // DirectTransport doesn't support SCTP, so State Cookie authentication is
+	  // irrelevant here.
+	  : RTC::Transport::Transport(
+	      shared,
+	      id,
+	      listener,
+	      options->base(),
+	      /*requireSctpStateCookieAuthentication*/ false,
+	      /*maxSubchannelsHeaderLen*/ 0)
+	{
+		MS_TRACE();
+
+		// NOTE: This may throw.
+		this->shared->GetChannelMessageRegistrator()->RegisterHandler(
+		  this->id,
+		  /*channelRequestHandler*/ this,
+		  /*channelNotificationHandler*/ this);
+
+		// NOTE: A DirectTransport is connected from the moment it exists, and this is
+		// the earliest point at which it can be told, since the parent constructor
+		// cannot reach the methods of this class.
+		RTC::Transport::Connected();
+	}
+
+	DirectTransport::~DirectTransport()
+	{
+		MS_TRACE();
+
+		// Tell the Transport parent class that we are about to destroy
+		// the class instance.
+		SetDestroying();
+
+		this->shared->GetChannelMessageRegistrator()->UnregisterHandler(this->id);
+	}
+
+	flatbuffers::Offset<FBS::RTC::DirectTransportDump> DirectTransport::FillBuffer(
+	  flatbuffers::FlatBufferBuilder& builder) const
+	{
+		MS_TRACE();
+
+		// Add base transport dump.
+		const auto base = Transport::FillBufferBase(builder);
+
+		return FBS::RTC::CreateDirectTransportDump(builder, base);
+	}
+
+	void DirectTransport::HandleRequest(Channel::ChannelRequest* request)
+	{
+		MS_TRACE();
+
+		// NOTE: We want a switch here, as in every other request handler.
+		// NOLINTNEXTLINE(readability-trivial-switch)
+		switch (request->method)
+		{
+			case Channel::ChannelRequest::Method::TransportDump:
+			{
+				const auto dumpOffset = FillBuffer(request->GetBufferBuilder());
+
+				request->Accept(dumpOffset);
+
+				break;
+			}
+
+			default:
+			{
+				// Pass it to the parent class.
+				RTC::Transport::HandleRequest(request);
+			}
+		}
+	}
+
+	void DirectTransport::HandleNotification(Channel::ChannelNotification* notification)
+	{
+		MS_TRACE();
+
+		// NOTE: We want a switch here, as in every other notification handler.
+		// NOLINTNEXTLINE(readability-trivial-switch)
+		switch (notification->data->body_type())
+		{
+			case Channel::ChannelNotification::Event::TransportSendRtcp:
+			{
+				const auto* body = notification->data->body_as<FBS::RTC::TransportSendRtcpNotification>();
+				const size_t len = body->data()->size();
+
+				if (len > RTC::Consts::IncomingRtcpPacketMaxSize)
+				{
+					MS_WARN_TAG(
+					  rtcp,
+					  "ignoring RTCP packet exceeding maximum size [len:%zu, max len:%zu]",
+					  len,
+					  RTC::Consts::IncomingRtcpPacketMaxSize);
+
+					return;
+				}
+
+				const std::unique_ptr<RTC::RTCP::CompoundPacket> compoundPacket{
+					RTC::RTCP::CompoundPacket::Parse(body->data()->data(), len)
+				};
+
+				if (!compoundPacket)
+				{
+					MS_WARN_TAG(rtcp, "received data is not a valid RTCP compound or single packet");
+
+					return;
+				}
+
+				// Increase receive transmission.
+				RTC::Transport::PacketReceived(len);
+
+				// Pass the packet to the parent transport.
+				RTC::Transport::ReceiveRtcpCompoundPacket(compoundPacket.get(), notification->receivedAtUs);
+
+				break;
+			}
+
+			default:
+			{
+				// Pass it to the parent class.
+				RTC::Transport::HandleNotification(notification);
+			}
+		}
+	}
+
+	bool DirectTransport::IsConnected() const
+	{
+		MS_TRACE();
+
+		return true;
+	}
+
+	size_t DirectTransport::GetPacketOverhead() const
+	{
+		MS_TRACE();
+
+		// Nothing sent through this reaches a socket, so there is no network to
+		// carry anything on top of the packet.
+		return 0;
+	}
+
+	size_t DirectTransport::GetRecvRtpTrailerLength() const
+	{
+		MS_TRACE();
+
+		// RTP received through the API is not protected.
+		return 0;
+	}
+
+	size_t DirectTransport::GetSendRtpTrailerLength() const
+	{
+		MS_TRACE();
+
+		// RTP sent through the API is not protected.
+		return 0;
+	}
+
+	void DirectTransport::FillPerTransportStats(PerTransportStats& /*perTransportStats*/) const
+	{
+		MS_TRACE();
+
+		// Nothing to fill, since this transport has no ICE, DTLS nor SRTP.
+	}
+
+	void DirectTransport::SendRtpPacket(
+	  RTC::Consumer* consumer, RTC::RTP::Packet* packet, onSendCallback cb)
+	{
+		MS_TRACE();
+
+		if (!consumer)
+		{
+			MS_WARN_TAG(rtp, "cannot send RTP packet not associated to a Consumer");
+
+			if (cb)
+			{
+				cb(SendResult::TRANSPORT_NOT_CONNECTED);
+			}
+
+			return;
+		}
+
+		const auto data = this->shared->GetChannelNotifier()->GetBufferBuilder().CreateVector(
+		  packet->GetBuffer(), packet->GetLength());
+		const auto notification = FBS::RTC::CreateConsumerRtpNotification(
+		  this->shared->GetChannelNotifier()->GetBufferBuilder(), data);
+
+		this->shared->GetChannelNotifier()->Emit(consumer->id, notification);
+
+		if (cb)
+		{
+			cb(SendResult::SENT);
+		}
+
+		// Increase send transmission.
+		RTC::Transport::PacketSent(packet->GetLength());
+	}
+
+	void DirectTransport::SendRtcpPacket(const RTC::RTCP::Packet* packet)
+	{
+		MS_TRACE();
+
+		const auto data = this->shared->GetChannelNotifier()->GetBufferBuilder().CreateVector(
+		  packet->GetBuffer(), packet->GetLength());
+		const auto notification = FBS::RTC::CreateDirectTransportRtcpNotification(
+		  this->shared->GetChannelNotifier()->GetBufferBuilder(), data);
+
+		this->shared->GetChannelNotifier()->Emit(this->id, notification);
+
+		// Increase send transmission.
+		RTC::Transport::PacketSent(packet->GetLength());
+	}
+
+	void DirectTransport::SendRtcpCompoundPacket(const RTC::RTCP::CompoundPacket* compoundPacket)
+	{
+		MS_TRACE();
+
+		const auto data = this->shared->GetChannelNotifier()->GetBufferBuilder().CreateVector(
+		  compoundPacket->GetBuffer(), compoundPacket->GetLength());
+		const auto notification = FBS::RTC::CreateDirectTransportRtcpNotification(
+		  this->shared->GetChannelNotifier()->GetBufferBuilder(), data);
+
+		this->shared->GetChannelNotifier()->Emit(this->id, notification);
+
+		// Increase send transmission.
+		RTC::Transport::PacketSent(compoundPacket->GetLength());
+	}
+
+	void DirectTransport::SendMessage(
+	  RTC::DataConsumer* dataConsumer, RTC::SCTP::Message message, onMessageQueuedCallback cb)
+	{
+		MS_TRACE();
+
+		const auto data = this->shared->GetChannelNotifier()->GetBufferBuilder().CreateVector(
+		  message.GetPayload().data(), message.GetPayloadLength());
+		const auto notification = FBS::RTC::CreateDataConsumerMessageNotification(
+		  this->shared->GetChannelNotifier()->GetBufferBuilder(), message.GetPayloadProtocolId(), data);
+
+		this->shared->GetChannelNotifier()->Emit(dataConsumer->id, notification);
+
+		if (cb)
+		{
+			cb(true, /*isSendBufferFull*/ false);
+		}
+
+		// Increase send transmission.
+		RTC::Transport::PacketSent(message.GetPayloadLength());
+	}
+
+	bool DirectTransport::SendData(const uint8_t* /*data*/, size_t /*len*/)
+	{
+		MS_TRACE();
+
+		// Do nothing.
+
+		return false;
+	}
+
+	void DirectTransport::RecvStreamClosed(uint32_t /*ssrc*/)
+	{
+		MS_TRACE();
+
+		// Do nothing.
+	}
+
+	void DirectTransport::SendStreamClosed(uint32_t /*ssrc*/)
+	{
+		MS_TRACE();
+
+		// Do nothing.
+	}
+} // namespace RTC

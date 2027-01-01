@@ -20,21 +20,25 @@ use crate::pictures::{Carried, Lent, uncarried};
 const NAME: &str = "H264";
 const PROFILE: &str = "profile-level-id";
 const VP9: &str = "VP9";
+const H265: &str = "H265";
 /// Level 5.2: everything up to 4K with 60 pictures per second.
 const LEVEL: &str = "34";
 
-const fn profile_name(profile: Profile) -> &'static str {
-    match profile {
-        Profile::ConstrainedBaseline => "42e0",
-        Profile::High => "6400",
-    }
-}
+/// The profiles of H.264, and how they begin in SDP.
+const PROFILES: [(Profile, &str); 2] = [
+    (Profile::High, "6400"),
+    (Profile::ConstrainedBaseline, "42e0"),
+];
 
 fn format(profile: Profile) -> ExternalFormat {
+    let named = PROFILES.into_iter().find(|(one, _)| *one == profile);
+    let Some((_, start)) = named else {
+        return h265();
+    };
     let settings = [
         ("level-asymmetry-allowed", "1".to_owned()),
         ("packetization-mode", "1".to_owned()),
-        (PROFILE, format!("{}{LEVEL}", profile_name(profile))),
+        (PROFILE, format!("{start}{LEVEL}")),
     ];
     let (keys, values) = settings
         .into_iter()
@@ -42,6 +46,24 @@ fn format(profile: Profile) -> ExternalFormat {
         .unzip();
     ExternalFormat {
         name: NAME.to_owned(),
+        keys,
+        values,
+    }
+}
+
+/// H.265 with eight bits for each number.
+fn h265() -> ExternalFormat {
+    let settings = [
+        ("profile-id", "1"),
+        ("tier-flag", "0"),
+        // Level 5.1: everything up to 4K with 60 pictures per second.
+        ("level-id", "153"),
+        ("tx-mode", "SRST"),
+    ];
+    let settings = settings.map(|(key, value)| (key.to_owned(), value.to_owned()));
+    let (keys, values) = settings.into_iter().unzip();
+    ExternalFormat {
+        name: H265.to_owned(),
         keys,
         values,
     }
@@ -58,18 +80,19 @@ fn vp9() -> ExternalFormat {
 
 /// The profile WebRTC asks for, if it is one of ours. All levels are.
 fn profile_of(format: &ExternalFormat) -> Option<Profile> {
+    if format.name.eq_ignore_ascii_case(H265) {
+        return Some(Profile::Hevc);
+    }
     if !format.name.eq_ignore_ascii_case(NAME) {
         return None;
     }
     let mut settings = format.keys.iter().zip(&format.values);
     let (_, level) = settings.find(|(key, _)| *key == PROFILE)?;
-    [Profile::High, Profile::ConstrainedBaseline]
+    let level = level.to_ascii_lowercase();
+    let found = PROFILES
         .into_iter()
-        .find(|&profile| {
-            level
-                .to_ascii_lowercase()
-                .starts_with(profile_name(profile))
-        })
+        .find(|(_, start)| level.starts_with(start));
+    found.map(|(profile, _)| profile)
 }
 
 pub(crate) fn install(codecs: Arc<dyn Codecs>) -> bool {
@@ -101,8 +124,8 @@ impl ExternalCodecs for Installed {
         if format.name.eq_ignore_ascii_case(VP9) {
             return Some(Box::new(Decoding(self.0.vp9_decoder()?)));
         }
-        profile_of(format)?;
-        Some(Box::new(Decoding(self.0.decoder()?)))
+        let profile = profile_of(format)?;
+        Some(Box::new(Decoding(self.0.decoder(profile)?)))
     }
 }
 

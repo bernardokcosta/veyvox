@@ -232,22 +232,23 @@ fn is_h264(codec: &CodecCapability) -> bool {
 }
 
 fn is_same(own: &CodecCapability, other: &CodecCapability) -> bool {
-    let is_alike = own.mime_type.eq_ignore_ascii_case(&other.mime_type)
+    let is_named_alike = own.mime_type.eq_ignore_ascii_case(&other.mime_type)
         && own.clock_rate == other.clock_rate
         && own.channels.unwrap_or(1) == other.channels.unwrap_or(1);
-    if !is_alike {
+    if !is_named_alike {
         return false;
     }
 
+    let is_alike = |key: &str, usual: &str| {
+        let of = |settings: &Settings| settings.get(key).map_or_else(|| usual.to_owned(), text_of);
+        of(&own.parameters) == of(&other.parameters)
+    };
+
     match own.mime_type.to_ascii_lowercase().as_str() {
         "video/h264" => h264::is_same(&own.parameters, &other.parameters),
-        "video/vp9" => vp9_profile(&own.parameters) == vp9_profile(&other.parameters),
+        "video/vp9" => is_alike("profile-id", "0"),
+        // Each end says up to which level it goes, and more than that is never sent.
+        "video/h265" => is_alike("profile-id", "1") && is_alike("tier-flag", "0"),
         _ => true,
     }
-}
-
-fn vp9_profile(settings: &Settings) -> String {
-    settings
-        .get("profile-id")
-        .map_or_else(|| "0".to_owned(), text_of)
 }

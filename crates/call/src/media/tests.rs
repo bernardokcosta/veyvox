@@ -183,6 +183,7 @@ impl Scene {
         let news = match order {
             LinkOrder::Open { .. } => LinkNews::Opened {
                 capabilities: json!({ "codecs": [] }),
+                sends: Vec::new(),
             },
             LinkOrder::Send { source, turn, .. } if !self.can_encode => LinkNews::NotSent {
                 source,

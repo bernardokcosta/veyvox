@@ -6,35 +6,37 @@ use windows::{
     Win32::{
         Graphics::Dxgi::IDXGIDevice,
         Media::MediaFoundation::{
-            IMFActivate, IMFMediaType, IMFSample, IMFTransform, MF_MT_FRAME_RATE, MF_MT_FRAME_SIZE,
-            MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_PIXEL_ASPECT_RATIO, MF_MT_SUBTYPE,
-            MF_MT_TRANSFER_FUNCTION, MF_MT_VIDEO_NOMINAL_RANGE, MF_MT_VIDEO_PRIMARIES,
-            MF_MT_YUV_MATRIX, MFCreateAttributes, MFCreateMediaType, MFMediaType_Video,
-            MFNominalRange_16_235, MFT_CATEGORY_VIDEO_ENCODER, MFT_ENUM_ADAPTER_LUID,
-            MFT_ENUM_FLAG_HARDWARE, MFT_ENUM_FLAG_SORTANDFILTER, MFT_FRIENDLY_NAME_Attribute,
-            MFT_OUTPUT_DATA_BUFFER, MFT_REGISTER_TYPE_INFO, MFTEnum2, MFVideoFormat_H264,
-            MFVideoInterlace_Progressive, MFVideoPrimaries_BT709, MFVideoTransFunc_709,
-            MFVideoTransferMatrix_BT709,
+            IMFActivate, IMFAttributes, IMFMediaType, IMFSample, IMFTransform, MF_MT_FRAME_RATE,
+            MF_MT_FRAME_SIZE, MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_PIXEL_ASPECT_RATIO,
+            MF_MT_SUBTYPE, MF_MT_TRANSFER_FUNCTION, MF_MT_VIDEO_NOMINAL_RANGE,
+            MF_MT_VIDEO_PRIMARIES, MF_MT_YUV_MATRIX, MFCreateAttributes, MFCreateMediaType,
+            MFMediaType_Video, MFNominalRange_16_235, MFT_CATEGORY_VIDEO_DECODER,
+            MFT_CATEGORY_VIDEO_ENCODER, MFT_ENUM_ADAPTER_LUID, MFT_ENUM_FLAG,
+            MFT_ENUM_FLAG_HARDWARE, MFT_ENUM_FLAG_SORTANDFILTER, MFT_ENUM_FLAG_SYNCMFT,
+            MFT_FRIENDLY_NAME_Attribute, MFT_OUTPUT_DATA_BUFFER, MFT_REGISTER_TYPE_INFO, MFTEnum2,
+            MFVideoFormat_H264, MFVideoFormat_HEVC, MFVideoInterlace_Progressive,
+            MFVideoPrimaries_BT709, MFVideoTransFunc_709, MFVideoTransferMatrix_BT709,
         },
         System::Com::CoTaskMemFree,
     },
-    core::{GUID, Interface as _, PWSTR, Result},
+    core::{Error, GUID, Interface as _, PWSTR, Result},
 };
 
 use super::card::{Card, use_media};
-use crate::Size;
+use crate::{Profile, Size};
 
-/// The encoders of H.264 that are part of this card, the best first.
-pub(super) fn encoders(card: &Card) -> Result<Vec<IMFActivate>> {
-    let wanted = MFT_REGISTER_TYPE_INFO {
-        guidMajorType: MFMediaType_Video,
-        guidSubtype: MFVideoFormat_H264,
-    };
-    use_media()?;
-    let (mut list, mut count) = (ptr::null_mut(), 0);
-    // SAFETY: the places live until the calls return. What `MFTEnum2` gives is a list of so
-    // many, each counted once for us, in memory that is ours to free.
-    unsafe {
+/// What Windows calls a way to make pictures small.
+pub(super) const fn format(profile: Profile) -> GUID {
+    match profile {
+        Profile::Hevc => MFVideoFormat_HEVC,
+        Profile::High | Profile::ConstrainedBaseline => MFVideoFormat_H264,
+    }
+}
+
+/// The encoders that are part of this card, the best first: of AMD, NVIDIA or Intel.
+pub(super) fn encoders(card: &Card, profile: Profile) -> Result<Vec<IMFActivate>> {
+    // SAFETY: the places live until the calls return.
+    let attributes = unsafe {
         let adapter = card.device.cast::<IDXGIDevice>()?.GetAdapter()?.GetDesc()?;
         let mut attributes = None;
         MFCreateAttributes(&raw mut attributes, 1)?;
@@ -45,13 +47,62 @@ pub(super) fn encoders(card: &Card) -> Result<Vec<IMFActivate>> {
             bytes[4..].copy_from_slice(&id.HighPart.to_ne_bytes());
             attributes.SetBlob(&MFT_ENUM_ADAPTER_LUID, &bytes)?;
         }
+        attributes
+    };
+    let made = of_format(profile);
+    find(
+        &MFT_CATEGORY_VIDEO_ENCODER,
+        MFT_ENUM_FLAG_HARDWARE | MFT_ENUM_FLAG_SORTANDFILTER,
+        (None, Some(&made)),
+        attributes.as_ref(),
+    )
+}
 
+/// The decoder that Windows has for it, which makes the graphics card work.
+///
+/// # Errors
+///
+/// If there is none.
+pub(super) fn decoder_of(profile: Profile) -> Result<IMFTransform> {
+    let given = of_format(profile);
+    let found = find(
+        &MFT_CATEGORY_VIDEO_DECODER,
+        MFT_ENUM_FLAG_SYNCMFT | MFT_ENUM_FLAG_SORTANDFILTER,
+        (Some(&given), None),
+        None,
+    )?;
+    let first = found.first().ok_or_else(Error::empty)?;
+    // SAFETY: it takes nothing but what it makes.
+    unsafe { first.ActivateObject() }
+}
+
+const fn of_format(profile: Profile) -> MFT_REGISTER_TYPE_INFO {
+    MFT_REGISTER_TYPE_INFO {
+        guidMajorType: MFMediaType_Video,
+        guidSubtype: format(profile),
+    }
+}
+
+type Wanted<'a> = Option<&'a MFT_REGISTER_TYPE_INFO>;
+
+/// What Windows knows of a kind that takes the one and makes the other.
+fn find(
+    category: &GUID,
+    flags: MFT_ENUM_FLAG,
+    (given, made): (Wanted<'_>, Wanted<'_>),
+    attributes: Option<&IMFAttributes>,
+) -> Result<Vec<IMFActivate>> {
+    use_media()?;
+    let (mut list, mut count) = (ptr::null_mut(), 0);
+    // SAFETY: the places live until the calls return. What `MFTEnum2` gives is a list of so
+    // many, each counted once for us, in memory that is ours to free.
+    unsafe {
         MFTEnum2(
-            MFT_CATEGORY_VIDEO_ENCODER,
-            MFT_ENUM_FLAG_HARDWARE | MFT_ENUM_FLAG_SORTANDFILTER,
-            None,
-            Some(&raw const wanted),
-            attributes.as_ref(),
+            *category,
+            flags,
+            given.map(ptr::from_ref),
+            made.map(ptr::from_ref),
+            attributes,
             &raw mut list,
             &raw mut count,
         )?;
@@ -86,7 +137,8 @@ pub(super) fn text(of: &IMFActivate, key: &GUID) -> Option<String> {
     }
 }
 
-fn pair(first: u32, second: u32) -> u64 {
+/// Two numbers as one, as sizes and rates are written.
+pub(super) fn pair(first: u32, second: u32) -> u64 {
     (u64::from(first) << 32) | u64::from(second)
 }
 

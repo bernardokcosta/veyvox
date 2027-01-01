@@ -48,6 +48,8 @@ struct Share {
     is_started: bool,
     /// What was settled when it was sent: the codec and the number of sizes.
     sent: Option<(Codec, usize)>,
+    /// Somebody who watches cannot play H.265, so it is not used for this share any more.
+    is_for_everybody: bool,
     sound: SoundState,
     governor: Governor,
     governor_read_at: Option<Duration>,
@@ -109,13 +111,20 @@ impl Session {
             return;
         }
         let turn = self.screen.turn.next();
-        let plan = screen_plan(self.settings.screen, &self.limits, None, None);
+        let plan = screen_plan(
+            self.settings.screen,
+            &self.limits,
+            None,
+            None,
+            self.has_h265(),
+        );
         let share = Share {
             turn,
             shown: shown.clone(),
             size: None,
             is_started: false,
             sent: None,
+            is_for_everybody: false,
             sound: SoundState::Off,
             governor: Governor::default(),
             governor_read_at: None,
@@ -293,8 +302,10 @@ impl Session {
     /// How a screen would be shared now, or is.
     #[must_use]
     pub fn share_plan(&self) -> ScreenPlan {
-        self.screen_plan()
-            .unwrap_or_else(|| screen_plan(self.settings.screen, &self.limits, None, None))
+        self.screen_plan().unwrap_or_else(|| {
+            let has_h265 = self.has_h265();
+            screen_plan(self.settings.screen, &self.limits, None, None, has_h265)
+        })
     }
 
     /// The pictures per second that this computer keeps up with, if they are fewer than
@@ -302,6 +313,28 @@ impl Session {
     #[must_use]
     pub fn most_framerate(&self) -> Option<u32> {
         self.screen.share.as_ref()?.governor.most()
+    }
+
+    /// Whether a share can go out as H.265.
+    fn has_h265(&self) -> bool {
+        let is_for_everybody = matches!(&self.screen.share, Some(it) if it.is_for_everybody);
+        let call = self.call.as_ref();
+        !is_for_everybody && call.is_some_and(|call| call.media.can_send(Codec::H265))
+    }
+
+    /// Somebody cannot play what is sent. What everybody plays is sent instead, if there is
+    /// something like that.
+    pub(super) fn picture_unplayable(&mut self, source: Source) {
+        let share = self.screen.share.as_mut();
+        let is_other = share.is_some_and(|share| {
+            let is_h265 = matches!(share.sent, Some((Codec::H265, _)));
+            source == Source::Screen
+                && is_h265
+                && !std::mem::replace(&mut share.is_for_everybody, true)
+        });
+        if is_other {
+            self.update_share_quality();
+        }
     }
 
     fn screen_plan(&self) -> Option<ScreenPlan> {
@@ -313,6 +346,7 @@ impl Session {
             &self.limits,
             share.size,
             most,
+            self.has_h265(),
         ))
     }
 

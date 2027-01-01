@@ -180,6 +180,12 @@ pub enum MediaEvent {
         /// Everybody who does, by their id.
         by: Vec<UserId>,
     },
+    /// Somebody wants to see something this client sends, and cannot play its codec. They
+    /// see it as soon as it is sent with one that everybody plays.
+    Unplayable {
+        /// What.
+        source: Source,
+    },
     /// This instance has no media server, or it does not work at the moment.
     Unavailable,
 }

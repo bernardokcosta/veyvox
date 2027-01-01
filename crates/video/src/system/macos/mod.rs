@@ -40,7 +40,7 @@ impl Codecs for OfWebRtc {
         None
     }
 
-    fn decoder(&self) -> Option<Box<dyn Decoder>> {
+    fn decoder(&self, _: Profile) -> Option<Box<dyn Decoder>> {
         None
     }
 }

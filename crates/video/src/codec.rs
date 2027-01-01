@@ -4,13 +4,15 @@ use std::sync::Arc;
 
 use crate::{Picture, Size};
 
-/// Which tools an H.264 picture is made with.
+/// How a picture is made small.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Profile {
-    /// Everything reads it.
+    /// H.264 with the tools that everything reads.
     ConstrainedBaseline,
-    /// Looks the same with fewer bits.
+    /// H.264 that looks the same with fewer bits.
     High,
+    /// H.265 with eight bits for each number. It needs the fewest, but not everything reads it.
+    Hevc,
 }
 
 /// Why a codec does not do what it should.
@@ -38,7 +40,7 @@ pub struct EncoderSetup {
     pub bitrate: u32,
     /// Whether it is a screen rather than a camera.
     pub is_screen: bool,
-    /// Which tools it uses.
+    /// How it makes them small.
     pub profile: Profile,
 }
 
@@ -142,7 +144,7 @@ pub trait Decoder: Send {
     fn stop(&mut self);
 }
 
-/// The codecs of a computer for H.264. All others are those of WebRTC.
+/// The codecs of a computer for H.264 and H.265. All others are those of WebRTC.
 pub trait Codecs: Send + Sync {
     /// What can be encoded, the best first.
     fn encodes(&self) -> Vec<Profile>;
@@ -151,7 +153,7 @@ pub trait Codecs: Send + Sync {
     /// Makes an encoder.
     fn encoder(&self, profile: Profile) -> Option<Box<dyn Encoder>>;
     /// Makes a decoder.
-    fn decoder(&self) -> Option<Box<dyn Decoder>>;
+    fn decoder(&self, profile: Profile) -> Option<Box<dyn Decoder>>;
     /// Makes a decoder for VP9, where WebRTC has none itself: on phones.
     fn vp9_decoder(&self) -> Option<Box<dyn Decoder>> {
         None

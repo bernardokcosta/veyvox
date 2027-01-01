@@ -1,4 +1,4 @@
-//! Encodes H.264 with the graphics card.
+//! Encodes H.264 and H.265 with the graphics card.
 
 use std::{
     collections::VecDeque,
@@ -18,9 +18,9 @@ use windows::{
             MF_TRANSFORM_ASYNC_UNLOCK, MFCreateDXGISurfaceBuffer, MFCreateSample,
             MFSampleExtension_CleanPoint, MFT_MESSAGE_COMMAND_FLUSH,
             MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, MFT_MESSAGE_NOTIFY_END_STREAMING,
-            MFT_MESSAGE_NOTIFY_START_OF_STREAM, MFT_MESSAGE_SET_D3D_MANAGER, MFVideoFormat_H264,
-            MFVideoFormat_NV12, eAVEncCommonRateControlMode_CBR,
-            eAVEncH264VProfile_ConstrainedBase, eAVEncH264VProfile_High,
+            MFT_MESSAGE_NOTIFY_START_OF_STREAM, MFT_MESSAGE_SET_D3D_MANAGER, MFVideoFormat_NV12,
+            eAVEncCommonRateControlMode_CBR, eAVEncH264VProfile_ConstrainedBase,
+            eAVEncH264VProfile_High, eAVEncH265VProfile_Main_420_8,
         },
         System::Variant::VARIANT,
     },
@@ -214,7 +214,7 @@ impl Session {
         output: Arc<dyn EncoderOutput>,
     ) -> Result<Self> {
         let card = Card::get()?;
-        let found = media::encoders(&card)?;
+        let found = media::encoders(&card, setup.profile)?;
         let activate = found.first().ok_or_else(Error::empty)?;
 
         // SAFETY: everything that is given lives until the calls return. The manager is kept by
@@ -308,16 +308,17 @@ impl Session {
             }
         }
 
-        let made = media::media_type(&MFVideoFormat_H264, size, rate)?;
-        let profile = match profile {
-            Profile::ConstrainedBaseline => eAVEncH264VProfile_ConstrainedBase,
-            Profile::High => eAVEncH264VProfile_High,
+        let made = media::media_type(&media::format(profile), size, rate)?;
+        let tools = match profile {
+            Profile::ConstrainedBaseline => eAVEncH264VProfile_ConstrainedBase.0,
+            Profile::High => eAVEncH264VProfile_High.0,
+            Profile::Hevc => eAVEncH265VProfile_Main_420_8.0,
         };
         let given = media::media_type(&MFVideoFormat_NV12, size, rate)?;
         // SAFETY: they take only values and types that live long enough.
         unsafe {
             made.SetUINT32(&MF_MT_AVG_BITRATE, bitrate)?;
-            made.SetUINT32(&MF_MT_MPEG2_PROFILE, profile.0.cast_unsigned())?;
+            made.SetUINT32(&MF_MT_MPEG2_PROFILE, tools.cast_unsigned())?;
             self.codec.SetOutputType(0, &made, 0)?;
             self.codec.SetInputType(0, &given, 0)?;
         }
@@ -447,7 +448,7 @@ impl Session {
     fn deliver(&self, sample: &IMFSample, stamp: Stamp, is_key: bool) -> Result<()> {
         media::with_bytes(sample, |bytes| {
             let complete: Vec<u8>;
-            let needs_sequence = is_key && !annex_b::has_sequence(bytes);
+            let needs_sequence = is_key && !annex_b::has_sequence(self.setup.profile, bytes);
             let bytes = if needs_sequence && !self.sequence.is_empty() {
                 complete = [&self.sequence, bytes].concat();
                 &complete

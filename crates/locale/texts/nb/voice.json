@@ -474,7 +474,9 @@
       "auto": "Automatisk kvalitet",
       "recommended": "Anbefalt kodek: {{codec}}",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+
+      "h265": "H265"
     },
     "bitrate": "Bitrate",
     "custom": "Egendefinert",
