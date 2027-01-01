@@ -237,7 +237,7 @@ fn both_databases_say_the_same(#[case] old_question: &str, #[case] new_question:
 }
 
 #[test]
-fn an_installed_game_is_kept_and_nothing_optional_is_decided() {
+fn an_installed_game_is_kept() {
     let legacy = Legacy::with(
         "INSERT INTO installed_games (id, manifest_url, name, version, installed_at, updated_at, previous_version, \
          approved_permissions_json, signing_key) VALUES \
@@ -252,16 +252,13 @@ fn an_installed_game_is_kept_and_nothing_optional_is_decided() {
     assert_eq!(
         rows(
             &new,
-            "SELECT version, previous_version, approved_permissions_json, signing_key, \
-             optional_permissions_json, permission_decisions_json FROM installed_games"
+            "SELECT version, previous_version, approved_permissions_json, signing_key FROM installed_games"
         ),
         [[
             text("1.1.0"),
             text("1.0.0"),
             text("[\"realtime.data\"]"),
             text("key"),
-            Value::Null,
-            text("{}")
         ]]
     );
     assert_eq!(

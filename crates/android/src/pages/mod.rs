@@ -64,12 +64,8 @@ impl Reader {
         let (listeners, own) = (Arc::clone(&games), say.clone());
         let listening = bridge::listen(move |told| match told {
             Told::PageSaid { page, text } => {
-                if let Some((speaker, json, bytes)) = message::read(text) {
-                    tell_game(
-                        &listeners,
-                        PageId(*page),
-                        OfGame::Said(speaker, json, bytes),
-                    );
+                if let Some((json, bytes)) = message::read(text) {
+                    tell_game(&listeners, PageId(*page), OfGame::Said(json, bytes));
                 }
             }
             Told::PageLink { page, address } => {
