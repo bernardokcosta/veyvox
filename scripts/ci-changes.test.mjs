@@ -7,6 +7,7 @@ const needed = (...files) => Object.entries(jobsFor(files)).filter(([, isNeeded]
 test('a pull request runs the long jobs its files are for', () => {
   assert.deepEqual(needed('docs/systems/voice.md', 'README.md'), []);
   assert.deepEqual(needed('crates/media/src/room.rs'), ['media', 'image', 'apps']);
+  assert.deepEqual(needed('vendor/mediasoup-sys/build.rs'), ['media', 'image', 'apps', 'android']);
   assert.deepEqual(needed('crates/server/src/main.rs'), ['image', 'apps']);
   assert.deepEqual(needed('scripts/package-app.sh'), ['apps']);
   assert.deepEqual(needed('docs/a.md', 'vendor/blitz-dom/src/lib.rs'), ['image', 'apps', 'android']);
