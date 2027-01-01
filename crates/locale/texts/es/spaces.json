@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Crear canal",
       "typeLabel": "Tipo de canal",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Creando…"
     },
     "settings": {
-      "title": "Ajustes del canal",
-      "rename": "Cambiar nombre del canal",
       "nameLabel": "Nombre del canal",
       "channelLabel": "Canal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Se muestra en la cabecera del canal. Cualquiera puede abrir el texto completo desde allí.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Reduce el tema a {{max}} caracteres o menos para guardarlo.",
-        "empty": "No se ha definido ningún tema.",
-        "reset": "Descartar cambios"
+        "empty": "No se ha definido ningún tema."
       },
       "private": {
         "label": "Canal privado",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Crear categoría",
       "nameLabel": "Nombre de la categoría",
       "namePlaceholder": "nueva-categoría",
+      "hint": "Una categoría agrupa canales en la lista.",
       "nameRequired": "El nombre de la categoría es obligatorio",
       "noSpaceSelected": "No se ha seleccionado ningún espacio",
       "submit": "Crear categoría",
       "submitting": "Creando…"
     },
     "settings": {
-      "title": "Ajustes de la categoría",
-      "rename": "Cambiar nombre de la categoría",
       "nameLabel": "Nombre de la categoría",
       "categoryLabel": "Categoría",
       "private": {
@@ -181,7 +175,6 @@
   },
   "settings": {
     "title": "Ajustes del espacio",
-    "backAria": "Volver al menú de ajustes del espacio",
     "nav": {
       "general": "General",
       "management": "Gestión",
@@ -541,7 +534,7 @@
     "resizeHandle": "Cambiar el tamaño de la lista de canales",
     "loading": "Cargando canales",
     "create": "Crear canal",
-    "createCategory": "Crear categoría",
+    "add": "Crear canal o categoría",
     "settings": "Ajustes del canal",
     "categorySettings": "Ajustes de la categoría",
     "delete": "Eliminar canal",

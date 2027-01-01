@@ -199,6 +199,18 @@ impl Menu {
         self.show(At::Point((point.x, point.y).into()), items);
     }
 
+    /// Whether the open menu is one of this component. Whoever asks while drawing hears when
+    /// that changes.
+    pub(crate) fn is_open(self) -> bool {
+        matches!(&*self.menus.open.read(), Some(open) if open.owner == self.owner)
+    }
+
+    pub(crate) fn close(self) {
+        if self.is_open() {
+            self.menus.close();
+        }
+    }
+
     /// Next to something.
     pub(crate) fn show(self, at: At, items: Vec<Item>) {
         let items = tidy(items);

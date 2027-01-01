@@ -11,6 +11,8 @@ import { ask, openStand } from './stand.mjs';
 const PASSWORD = 'a password for a test';
 /** The longest wait before the client tries again, and some time to connect. */
 const RECONNECTED = 40_000;
+/** What opens the menu of a space. */
+const SPACE_NAME = '.h-12 > button[aria-haspopup="menu"]';
 
 let stand;
 let alice;
@@ -66,6 +68,7 @@ test('makes a space and invites somebody', async () => {
   await alice.click('Create');
   await alice.sees('This is the start of the conversation.');
 
+  await alice.clickOn(SPACE_NAME);
   await alice.click('Invite People');
   invitation = await until('the invitation', () => alice.evaluate("[...document.querySelectorAll('input')].map(({ value }) => value).find((value) => value.includes('/join/'))"));
   await alice.click('Close');
@@ -74,6 +77,52 @@ test('makes a space and invites somebody', async () => {
 
   await bob.sees('This is the start of the conversation.');
   await alice.sees('bob');
+});
+
+test('makes a category and a channel from the name of the space, and changes the channel', async () => {
+  await alice.clickOn(SPACE_NAME);
+  await alice.click('Create Channel or Category');
+  await alice.clickOn('.page-tab:last-child');
+  await alice.type('Plans');
+  await alice.click('Create Category');
+  await alice.sees('PLANS');
+  assert.equal(await bob.times('PLANS'), 0);
+
+  await alice.clickOn(SPACE_NAME);
+  await alice.click('Create Channel or Category');
+  await alice.type('Summer Trip');
+  await alice.click('No Category');
+  await alice.click('Plans');
+  // The plus of a category has the same name.
+  await alice.clickOn('.btn-primary');
+  await bob.sees('summer-trip');
+  await bob.sees('PLANS');
+
+  await alice.hover('summer-trip');
+  await alice.click('Channel Settings');
+  await alice.click('Channel Name');
+  await alice.selectAll();
+  await alice.type('Winter Trip');
+  await alice.click("What's this channel about?");
+  await alice.type('Snow');
+  await alice.click('Save');
+  await bob.sees('winter-trip');
+  await bob.click('winter-trip');
+  await bob.sees('Snow');
+  await alice.press('Escape');
+
+  // The tests after this one are about the first channel.
+  await bob.click('general');
+  await alice.click('general');
+});
+
+test('offers in the name of a space only what somebody may do', async () => {
+  await bob.clickOn(SPACE_NAME);
+  await bob.sees('Leave Space');
+  await bob.misses('Create Channel or Category');
+
+  await bob.clickOn(SPACE_NAME);
+  await bob.misses('Leave Space');
 });
 
 test('shows the picture that somebody chose while they signed up', async () => {
@@ -206,8 +255,8 @@ test('goes home when somebody is removed from the open space, and lets them come
 
 test('changes a space in one form, and saves it at once', async () => {
   const spaceId = (await alice.address()).split('/')[2];
-  // Its name above the channels.
-  await alice.evaluate("[...document.querySelectorAll('button')].find(({ innerText }) => innerText.trim() === 'Club').click()");
+  await alice.clickOn(SPACE_NAME);
+  await alice.click('Space Settings');
   await alice.click('Space Name');
   await alice.selectAll();
   await alice.type('Night Club');

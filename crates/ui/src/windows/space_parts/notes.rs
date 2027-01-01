@@ -32,14 +32,6 @@ pub(crate) fn Failed(text: String) -> Element {
     }
 }
 
-/// The name of a field, above it.
-#[component]
-pub(crate) fn Label(text: String) -> Element {
-    rsx! {
-        div { class: "block text-xs font-bold text-txt-secondary uppercase mb-2", {text} }
-    }
-}
-
 /// The name of a page, or of a large part of it.
 #[component]
 pub(crate) fn PageTitle(text: String) -> Element {

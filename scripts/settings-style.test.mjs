@@ -1,5 +1,5 @@
-// The pages of the settings, of a space's settings and of the friends and the windows for one more
-// space and for invites have one look, so nothing in them has one of its own.
+// The pages of the settings, of the settings of a space, a channel and a category and of the friends,
+// and the windows that make these or invite somebody, have one look, so nothing in them has one of its own.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -10,8 +10,9 @@ const PAGES = globSync([
   'crates/ui/src/windows/settings/**/*.rs',
   'crates/ui/src/frame/friends/*.rs',
   'crates/ui/src/windows/space_settings/**/*.rs',
-  'crates/ui/src/windows/space_forms/{add_space,create_space,invite,join_space,visibility}.rs',
-  'crates/ui/src/windows/space_parts/{card,pane}.rs',
+  'crates/ui/src/windows/space_forms/{add_*,create_*,category_settings,channel_settings,invite,join_space,overview,pages,topic,visibility,voice_quality,webhooks}.rs',
+  'crates/ui/src/windows/space_parts/{card,choose,pane}.rs',
+  'crates/ui/src/windows/permissions/*.rs',
 ], { cwd: ROOT });
 
 /** Every text in the source that is as long as a list of classes, with where it is. */

@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Criar canal",
       "typeLabel": "Tipo de canal",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Criando..."
     },
     "settings": {
-      "title": "Configurações do canal",
-      "rename": "Renomear canal",
       "nameLabel": "Nome do canal",
       "channelLabel": "Canal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Aparece no cabeçalho do canal. Qualquer pessoa pode abrir o texto completo por lá.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Reduza o tópico para {{max}} caracteres ou menos para salvá-lo.",
-        "empty": "Nenhum tópico definido.",
-        "reset": "Descartar alterações"
+        "empty": "Nenhum tópico definido."
       },
       "private": {
         "label": "Canal privado",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Criar categoria",
       "nameLabel": "Nome da categoria",
       "namePlaceholder": "nova-categoria",
+      "hint": "Uma categoria agrupa canais na lista.",
       "nameRequired": "O nome da categoria é obrigatório",
       "noSpaceSelected": "Nenhum espaço selecionado",
       "submit": "Criar categoria",
       "submitting": "Criando..."
     },
     "settings": {
-      "title": "Configurações da categoria",
-      "rename": "Renomear categoria",
       "nameLabel": "Nome da categoria",
       "categoryLabel": "Categoria",
       "private": {
@@ -181,7 +175,6 @@
   },
   "settings": {
     "title": "Configurações do espaço",
-    "backAria": "Voltar ao menu de configurações do espaço",
     "nav": {
       "general": "Geral",
       "management": "Gerenciamento",
@@ -552,7 +545,7 @@
     "resizeHandle": "Redimensionar lista de canais",
     "loading": "Carregando canais",
     "create": "Criar canal",
-    "createCategory": "Criar categoria",
+    "add": "Criar canal ou categoria",
     "settings": "Configurações do canal",
     "categorySettings": "Configurações da categoria",
     "delete": "Excluir canal",

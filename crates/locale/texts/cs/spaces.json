@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Vytvořit kanál",
       "typeLabel": "Typ kanálu",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Vytváření…"
     },
     "settings": {
-      "title": "Nastavení kanálu",
-      "rename": "Přejmenovat kanál",
       "nameLabel": "Název kanálu",
       "channelLabel": "Kanál",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Ukazuje se v záhlaví kanálu. Odtamtud si každý může otevřít plný text.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Zkrať téma na {{max}} znaků či méně pro uložení.",
-        "empty": "Téma nenastaveno.",
-        "reset": "Zahodit změny"
+        "empty": "Téma nenastaveno."
       },
       "private": {
         "label": "Soukromý kanál",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Vytvořit kategorii",
       "nameLabel": "Název kategorie",
       "namePlaceholder": "nova-kategorie",
+      "hint": "Kategorie seskupuje kanály v seznamu.",
       "nameRequired": "Název kategorie je vyžadován",
       "noSpaceSelected": "Prostor nevybrán",
       "submit": "Vytvořit kategorii",
       "submitting": "Vytváření…"
     },
     "settings": {
-      "title": "Nastavení kategorie",
-      "rename": "Přejmenovat kategorii",
       "nameLabel": "Název kategorie",
       "categoryLabel": "Kategorie",
       "private": {
@@ -182,7 +176,6 @@
   },
   "settings": {
     "title": "Nastavení prostoru",
-    "backAria": "Zpět do nabídky nastavení prostoru",
     "nav": {
       "general": "Obecné",
       "management": "Správa",
@@ -549,7 +542,7 @@
     "resizeHandle": "Změnit velikost seznamu kanálů",
     "loading": "Načítání kanálů",
     "create": "Vytvořit kanál",
-    "createCategory": "Vytvořit kategorii",
+    "add": "Vytvořit kanál nebo kategorii",
     "settings": "Nastavení kanálu",
     "categorySettings": "Nastavení kategorie",
     "delete": "Smazat kanál",

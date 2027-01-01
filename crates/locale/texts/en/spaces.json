@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Create Channel",
       "typeLabel": "Channel Type",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Creating..."
     },
     "settings": {
-      "title": "Channel Settings",
-      "rename": "Rename Channel",
       "nameLabel": "Channel Name",
       "channelLabel": "Channel",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Shown in the channel header. Anyone can open the full text from there.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Shorten the topic to {{max}} characters or fewer to save it.",
-        "empty": "No topic set.",
-        "reset": "Discard Changes"
+        "empty": "No topic set."
       },
       "private": {
         "label": "Private Channel",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Create Category",
       "nameLabel": "Category Name",
       "namePlaceholder": "new-category",
+      "hint": "A category keeps channels together in the list.",
       "nameRequired": "Category name is required",
       "noSpaceSelected": "No space selected",
       "submit": "Create Category",
       "submitting": "Creating..."
     },
     "settings": {
-      "title": "Category Settings",
-      "rename": "Rename Category",
       "nameLabel": "Category Name",
       "categoryLabel": "Category",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Space Settings",
-    "backAria": "Back to space settings menu",
     "nav": {
       "general": "General",
       "management": "Management",
@@ -544,7 +537,7 @@
     "resizeHandle": "Resize channel list",
     "loading": "Loading channels",
     "create": "Create Channel",
-    "createCategory": "Create Category",
+    "add": "Create Channel or Category",
     "settings": "Channel Settings",
     "categorySettings": "Category Settings",
     "delete": "Delete Channel",

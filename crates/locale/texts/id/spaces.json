@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Buat Kanal",
       "typeLabel": "Tipe Kanal",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Membuat…"
     },
     "settings": {
-      "title": "Pengaturan Kanal",
-      "rename": "Ganti Nama Kanal",
       "nameLabel": "Nama Kanal",
       "channelLabel": "Kanal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Tampil di header kanal. Siapa pun dapat membuka teks penuh dari sana.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Pendekkan topik hingga {{max}} karakter atau kurang untuk menyimpan.",
-        "empty": "Tidak ada topik diset.",
-        "reset": "Buang Perubahan"
+        "empty": "Tidak ada topik diset."
       },
       "private": {
         "label": "Kanal Privat",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Buat Kategori",
       "nameLabel": "Nama Kategori",
       "namePlaceholder": "kategori-baru",
+      "hint": "Kategori mengelompokkan kanal dalam daftar.",
       "nameRequired": "Nama kategori wajib",
       "noSpaceSelected": "Tidak ada ruang dipilih",
       "submit": "Buat Kategori",
       "submitting": "Membuat…"
     },
     "settings": {
-      "title": "Pengaturan Kategori",
-      "rename": "Ganti Nama Kategori",
       "nameLabel": "Nama Kategori",
       "categoryLabel": "Kategori",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Pengaturan Ruang",
-    "backAria": "Kembali ke menu pengaturan ruang",
     "nav": {
       "general": "Umum",
       "management": "Manajemen",
@@ -531,7 +524,7 @@
     "resizeHandle": "Ubah ukuran daftar kanal",
     "loading": "Memuat kanal",
     "create": "Buat Kanal",
-    "createCategory": "Buat Kategori",
+    "add": "Buat Kanal atau Kategori",
     "settings": "Pengaturan Kanal",
     "categorySettings": "Pengaturan Kategori",
     "delete": "Hapus Kanal",

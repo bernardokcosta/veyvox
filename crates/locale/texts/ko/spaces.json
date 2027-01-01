@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "채널 만들기",
       "typeLabel": "채널 종류",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "만드는 중…"
     },
     "settings": {
-      "title": "채널 설정",
-      "rename": "채널 이름 바꾸기",
       "nameLabel": "채널 이름",
       "channelLabel": "채널",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "채널 헤더에 표시됩니다. 누구나 거기서 전체 텍스트를 열 수 있습니다.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "저장하려면 주제를 {{max}}자 이하로 줄이세요.",
-        "empty": "주제 미설정.",
-        "reset": "변경 버리기"
+        "empty": "주제 미설정."
       },
       "private": {
         "label": "비공개 채널",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "카테고리 만들기",
       "nameLabel": "카테고리 이름",
       "namePlaceholder": "새-카테고리",
+      "hint": "카테고리는 목록에서 채널을 한데 묶습니다.",
       "nameRequired": "카테고리 이름 필요",
       "noSpaceSelected": "스페이스 미선택",
       "submit": "카테고리 만들기",
       "submitting": "만드는 중…"
     },
     "settings": {
-      "title": "카테고리 설정",
-      "rename": "카테고리 이름 바꾸기",
       "nameLabel": "카테고리 이름",
       "categoryLabel": "카테고리",
       "private": {
@@ -179,7 +173,6 @@
   },
   "settings": {
     "title": "스페이스 설정",
-    "backAria": "스페이스 설정 메뉴로 돌아가기",
     "nav": {
       "general": "일반",
       "management": "관리",
@@ -525,7 +518,7 @@
     "resizeHandle": "채널 목록 크기 조정",
     "loading": "채널 불러오는 중",
     "create": "채널 만들기",
-    "createCategory": "카테고리 만들기",
+    "add": "채널 또는 카테고리 만들기",
     "settings": "채널 설정",
     "categorySettings": "카테고리 설정",
     "delete": "채널 삭제",

@@ -74,6 +74,7 @@ At the bottom are three screens with tabs: spaces, conversations and you. Everyt
 At the left is the strip with conversations, spaces, folders and "+", beside it the channels of the open space.
 A folder opens as a sheet, where its name and colour can be changed. "+" opens the same window as on a computer
 (`windows/space_forms/add_space.rs`). Categories without channels are not shown.
+The name of the open space above its channels opens the same menu as on a computer, as a sheet.
 
 ### A conversation
 

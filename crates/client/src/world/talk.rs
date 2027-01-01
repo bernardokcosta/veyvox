@@ -28,6 +28,12 @@ impl World {
         self.histories.get(id)
     }
 
+    /// Somebody opened a conversation whose messages are there. A new session goes on with the one
+    /// that was opened last, and the others are forgotten first.
+    pub fn come_to(&mut self, id: ConversationId) {
+        self.histories.come_to(id);
+    }
+
     /// Looks at a part of a conversation, which is asked for if it is not there.
     pub fn look(&mut self, id: ConversationId, window: Window) -> Vec<Need> {
         match self.kind(id) {

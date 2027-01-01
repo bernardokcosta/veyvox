@@ -403,6 +403,19 @@ fn a_new_session_shows_what_was_open_until_it_knows_better() {
 }
 
 #[test]
+fn a_new_session_keeps_what_somebody_came_back_to() {
+    let mut before = opened([1, 2]);
+    before.look(TALK, Window::Newest);
+    // Everything of it is there, so nothing is asked.
+    before.come_to(GENERAL);
+
+    let mut world = world();
+    let needs = world.follow(before);
+    assert!(matches!(needs[..], [Need::Messages { id: GENERAL, .. }]));
+    assert_eq!(shown(&world), [1, 2]);
+}
+
+#[test]
 fn what_was_read_does_not_have_to_be_read_again() {
     let mut world = opened([99, 100]);
     world.read(GENERAL);

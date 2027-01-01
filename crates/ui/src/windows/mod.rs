@@ -49,8 +49,8 @@ pub(crate) enum Window {
     Invited(String),
     /// Lets people into a space.
     Invite(SpaceId),
-    CreateChannel(SpaceId, Option<CategoryId>),
-    CreateCategory(SpaceId),
+    /// Makes a channel, in this category to begin with, or a category.
+    AddChannel(SpaceId, Option<CategoryId>),
     ChannelSettings(SpaceId, ConversationId),
     CategorySettings(SpaceId, CategoryId),
     MemberRoles(SpaceId, UserId),
@@ -153,11 +153,8 @@ pub(crate) fn WindowLayer() -> Element {
         Window::Invite(space) => rsx! {
             space_forms::Invite { space }
         },
-        Window::CreateChannel(space, category) => rsx! {
-            space_forms::CreateChannel { space, category }
-        },
-        Window::CreateCategory(space) => rsx! {
-            space_forms::CreateCategory { space }
+        Window::AddChannel(space, category) => rsx! {
+            space_forms::AddChannel { space, category }
         },
         Window::ChannelSettings(space, channel) => rsx! {
             space_forms::ChannelSettings { space, channel }

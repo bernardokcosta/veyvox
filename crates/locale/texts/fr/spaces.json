@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Créer un canal",
       "typeLabel": "Type de canal",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Création…"
     },
     "settings": {
-      "title": "Paramètres du canal",
-      "rename": "Renommer le canal",
       "nameLabel": "Nom du canal",
       "channelLabel": "Canal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Affiché dans l’en-tête du canal. Tout le monde peut y ouvrir le texte complet.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Réduis le sujet à {{max}} caractères maximum pour l’enregistrer.",
-        "empty": "Aucun sujet défini.",
-        "reset": "Abandonner les modifications"
+        "empty": "Aucun sujet défini."
       },
       "private": {
         "label": "Canal privé",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Créer une catégorie",
       "nameLabel": "Nom de la catégorie",
       "namePlaceholder": "nouvelle-catégorie",
+      "hint": "Une catégorie regroupe des canaux dans la liste.",
       "nameRequired": "Le nom de la catégorie est obligatoire",
       "noSpaceSelected": "Aucun espace sélectionné",
       "submit": "Créer la catégorie",
       "submitting": "Création…"
     },
     "settings": {
-      "title": "Paramètres de la catégorie",
-      "rename": "Renommer la catégorie",
       "nameLabel": "Nom de la catégorie",
       "categoryLabel": "Catégorie",
       "private": {
@@ -181,7 +175,6 @@
   },
   "settings": {
     "title": "Paramètres de l’espace",
-    "backAria": "Retour au menu des paramètres de l’espace",
     "nav": {
       "general": "Général",
       "management": "Gestion",
@@ -541,7 +534,7 @@
     "resizeHandle": "Redimensionner la liste des canaux",
     "loading": "Chargement des canaux",
     "create": "Créer un canal",
-    "createCategory": "Créer une catégorie",
+    "add": "Créer un canal ou une catégorie",
     "settings": "Paramètres du canal",
     "categorySettings": "Paramètres de la catégorie",
     "delete": "Supprimer le canal",

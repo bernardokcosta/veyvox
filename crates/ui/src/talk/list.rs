@@ -225,6 +225,14 @@ impl Lister {
         self.desk.change(|world| world.look(self.place, window));
     }
 
+    /// Says that this is the open conversation now, where nothing has to be asked for.
+    fn come(self) {
+        self.desk.change(|world| {
+            world.come_to(self.place);
+            Vec::new()
+        });
+    }
+
     /// Remembers where the list stands, once it does not move any more.
     fn settle(mut self, view: Memo<Option<View>>, positions: Positions) {
         if let Some(task) = self.settling.take() {
@@ -424,7 +432,9 @@ fn use_arrival(
                 (it.is_present() || has_left(it)) && it.loading() == Loading::Idle
             })
         });
-        if !is_there {
+        if is_there {
+            lister.come();
+        } else {
             lister.look(Window::Newest);
         }
     });

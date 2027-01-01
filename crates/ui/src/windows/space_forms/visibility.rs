@@ -4,9 +4,10 @@ use dioxus::prelude::*;
 use veyvox_protocol::Visibility;
 
 use crate::{
-    parts::{Drawn, Group},
+    parts::Drawn,
     pocket::shapes::INVITE,
     texts::use_texts,
+    windows::space_parts::{Choosable, Tiles},
 };
 
 /// How long the description of a space can be.
@@ -78,28 +79,18 @@ pub(in super::super) fn Visibilities(
     onchoose: Callback<Visibility>,
 ) -> Element {
     let texts = use_texts();
-    let title = texts.get("spaces:settings.access.visibility.label");
+    let choices = VISIBILITIES.map(|own| Choosable {
+        id: own,
+        label: texts.get(choice(own).label),
+        shape: shape(own),
+        hint: texts.get(choice(own).hint),
+    });
     rsx! {
-        Group { title: title.clone(),
-            div {
-                role: "radiogroup",
-                "aria-label": title,
-                class: "grid grid-cols-3 gap-2",
-                for own in VISIBILITIES {
-                    button {
-                        key: "{choice(own).label}",
-                        r#type: "button",
-                        role: "radio",
-                        "aria-checked": "{chosen == own}",
-                        class: "choice",
-                        class: if chosen == own { "choice-on" } else { "choice-off" },
-                        onclick: move |_| onchoose.call(own),
-                        Drawn { shape: shape(own), size: 20, line: 1.6 }
-                        {texts.get(choice(own).label)}
-                    }
-                }
-            }
-            p { "aria-live": "polite", class: "text-xs text-txt-tertiary mt-2.5", {texts.get(choice(chosen).hint)} }
+        Tiles {
+            title: texts.get("spaces:settings.access.visibility.label"),
+            choices: choices.to_vec(),
+            chosen,
+            onchoose,
         }
     }
 }

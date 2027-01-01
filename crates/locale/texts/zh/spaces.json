@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "创建频道",
       "typeLabel": "频道类型",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "正在创建…"
     },
     "settings": {
-      "title": "频道设置",
-      "rename": "重命名频道",
       "nameLabel": "频道名称",
       "channelLabel": "频道",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "显示在频道标题栏中，任何人都可以在那里打开完整内容。",
         "counter": "{{used}}/{{max}}",
         "tooLong": "请将主题缩短到 {{max}} 个字符以内后再保存。",
-        "empty": "尚未设置主题。",
-        "reset": "放弃更改"
+        "empty": "尚未设置主题。"
       },
       "private": {
         "label": "私密频道",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "创建分类",
       "nameLabel": "分类名称",
       "namePlaceholder": "新分类",
+      "hint": "分类会将列表中的频道归在一起。",
       "nameRequired": "分类名称为必填项",
       "noSpaceSelected": "未选择空间",
       "submit": "创建分类",
       "submitting": "正在创建…"
     },
     "settings": {
-      "title": "分类设置",
-      "rename": "重命名分类",
       "nameLabel": "分类名称",
       "categoryLabel": "分类",
       "private": {
@@ -179,7 +173,6 @@
   },
   "settings": {
     "title": "空间设置",
-    "backAria": "返回空间设置菜单",
     "nav": {
       "general": "常规",
       "management": "管理",
@@ -525,7 +518,7 @@
     "resizeHandle": "调整频道列表大小",
     "loading": "正在加载频道",
     "create": "创建频道",
-    "createCategory": "创建分类",
+    "add": "创建频道或分类",
     "settings": "频道设置",
     "categorySettings": "分类设置",
     "delete": "删除频道",

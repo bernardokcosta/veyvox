@@ -1,5 +1,6 @@
 //! Forms for what is made and changed in a space.
 
+mod add_channel;
 mod add_space;
 mod category_settings;
 mod channel_settings;
@@ -22,9 +23,9 @@ mod webhooks;
 use self::topic::{TOPIC_MOST, normal_topic};
 
 pub(super) use self::{
-    add_space::AddSpace, category_settings::CategorySettings, channel_settings::ChannelSettings,
-    create_category::CreateCategory, create_channel::CreateChannel, invitation::Invitation,
-    invite::Invite, transfer_space::TransferSpace,
+    add_channel::AddChannel, add_space::AddSpace, category_settings::CategorySettings,
+    channel_settings::ChannelSettings, invitation::Invitation, invite::Invite,
+    transfer_space::TransferSpace,
 };
 pub(crate) use self::{
     invitation::{Invalid, Loading, Preview},

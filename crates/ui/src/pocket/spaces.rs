@@ -14,7 +14,7 @@ use crate::{
     frame::{
         channels::{
             ShownCategory, ShownChannel, ShownSection, ShownSpace as ShownChannels,
-            menus::{DELETE, DeleteCategory, use_category_menu},
+            menus::{DELETE, DeleteCategory, May, use_category_menu, use_space_items},
             use_closed_categories,
         },
         rail::{
@@ -23,13 +23,13 @@ use crate::{
         },
         voice::GuestsOf,
     },
-    layers::{Confirm, Item, action, use_menu},
+    layers::{At, Confirm, Handle, Item, action, use_menu},
     layout::use_layout,
     parts::{self, Drawn, Icon, initial, picture_address},
     people::{Mascot, Mood},
     place::{Place, use_place},
     texts::use_texts,
-    windows::{SpaceTab, Window, use_windows},
+    windows::{Window, use_windows},
 };
 
 /// A round button of the strip.
@@ -241,17 +241,13 @@ fn FolderIcon(folder: ShownFolder, is_open: bool, onopen: Callback<ItemId>) -> E
 #[component]
 fn Channels(id: SpaceId) -> Element {
     let texts = use_texts();
-    let windows = use_windows();
+    let mut is_leaving = use_signal(|| false);
     let mut closed = use_closed_categories(id);
     let mut deleting_category = use_signal(|| None::<CategoryId>);
     let mut deleting = use_signal(|| None::<ConversationId>);
     let mut joining = use_signal(|| None::<ConversationId>);
-    let shown = use_view(move |world| {
-        let space = world.space(id)?;
-        let can_manage = space.my_permissions.contains(Permissions::MANAGE_SPACE);
-        Some((ShownChannels::of(world, space), can_manage))
-    });
-    let Some((shown, can_manage)) = shown.flatten() else {
+    let shown = use_view(move |world| Some(ShownChannels::of(world, world.space(id)?)));
+    let Some(shown) = shown.flatten() else {
         return rsx! {};
     };
     let sections = shown.sections.into_iter();
@@ -259,26 +255,11 @@ fn Channels(id: SpaceId) -> Element {
     let sections: Vec<ShownSection> = sections.filter(|it| !it.channels.is_empty()).collect();
     let is_empty = sections.is_empty();
     rsx! {
-        header { class: "h-12 flex items-center gap-2 px-3 border-b border-border-soft flex-shrink-0",
-            h1 { class: "flex-1 text-sm font-semibold text-txt-primary truncate", {shown.name} }
-            if shown.may.invite {
-                button {
-                    r#type: "button",
-                    class: "w-10 h-10 flex items-center justify-center text-txt-secondary hover:text-txt-primary",
-                    "aria-label": texts.get("common:actions.invitePeople"),
-                    onclick: move |_| windows.open(Window::Invite(id)),
-                    Drawn { shape: shapes::INVITE, size: 20, line: 1.5 }
-                }
-            }
-            if can_manage {
-                button {
-                    r#type: "button",
-                    class: "w-10 h-10 flex items-center justify-center text-txt-secondary hover:text-txt-primary",
-                    "aria-label": texts.get("spaces:sidebar.space.settings"),
-                    onclick: move |_| windows.open(Window::SpaceSettings(id, SpaceTab::default())),
-                    Drawn { shape: shapes::GEAR, size: 20, line: 1.5 }
-                }
-            }
+        Title {
+            space: id,
+            name: shown.name,
+            may: shown.may,
+            onleave: move |()| is_leaving.set(true),
         }
         div { class: "flex-1 overflow-y-auto px-2 py-2",
             for section in sections {
@@ -314,6 +295,9 @@ fn Channels(id: SpaceId) -> Element {
                 }
             }
         }
+        if is_leaving() {
+            LeaveSpace { id, onclose: move |()| is_leaving.set(false) }
+        }
         if let Some(category) = deleting_category() {
             DeleteCategory { id: category, onclose: move |()| deleting_category.set(None) }
         }
@@ -322,6 +306,36 @@ fn Channels(id: SpaceId) -> Element {
         }
         if let Some(channel) = joining() {
             JoinSheet { id: channel, onclose: move |()| joining.set(None) }
+        }
+    }
+}
+
+/// The name of the space, which opens the menu of everything there is to do with it.
+#[component]
+fn Title(space: SpaceId, name: String, may: May, onleave: Callback<()>) -> Element {
+    let menu = use_menu();
+    let items = use_space_items(space, may, onleave);
+    let mut button = use_signal(|| None::<Handle>);
+    rsx! {
+        header { class: "h-12 border-b border-border-soft flex-shrink-0",
+            button {
+                r#type: "button",
+                "aria-haspopup": "menu",
+                "aria-expanded": "{menu.is_open()}",
+                class: "w-full h-full flex items-center gap-2 px-3 text-left",
+                onmounted: move |event| button.set(Some(Handle(event.data()))),
+                onclick: move |_| {
+                    if let Some(button) = button.peek().clone() {
+                        menu.show(At::Element(button), items.call(()));
+                    }
+                },
+                h1 { class: "min-w-0 text-sm font-semibold text-txt-primary truncate", {name} }
+                Drawn {
+                    shape: shapes::DOWN,
+                    size: 14,
+                    class: "flex-shrink-0 text-txt-tertiary",
+                }
+            }
         }
     }
 }

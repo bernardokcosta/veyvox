@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Kanal erstellen",
       "typeLabel": "Kanaltyp",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Wird erstellt…"
     },
     "settings": {
-      "title": "Kanaleinstellungen",
-      "rename": "Kanal umbenennen",
       "nameLabel": "Kanalname",
       "channelLabel": "Kanal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Wird in der Kopfzeile des Kanals angezeigt. Dort kann jeder den vollständigen Text öffnen.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Kürze das Thema auf höchstens {{max}} Zeichen, um es zu speichern.",
-        "empty": "Kein Thema festgelegt.",
-        "reset": "Änderungen verwerfen"
+        "empty": "Kein Thema festgelegt."
       },
       "private": {
         "label": "Privater Kanal",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Kategorie erstellen",
       "nameLabel": "Kategoriename",
       "namePlaceholder": "neue-kategorie",
+      "hint": "Eine Kategorie fasst Kanäle in der Liste zusammen.",
       "nameRequired": "Gib der Kategorie einen Namen",
       "noSpaceSelected": "Kein Space ausgewählt",
       "submit": "Kategorie erstellen",
       "submitting": "Wird erstellt…"
     },
     "settings": {
-      "title": "Kategorieeinstellungen",
-      "rename": "Kategorie umbenennen",
       "nameLabel": "Kategoriename",
       "categoryLabel": "Kategorie",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Space-Einstellungen",
-    "backAria": "Zurück zum Menü der Space-Einstellungen",
     "nav": {
       "general": "Allgemein",
       "management": "Verwaltung",
@@ -533,7 +526,7 @@
     "resizeHandle": "Breite der Kanalliste ändern",
     "loading": "Kanäle werden geladen",
     "create": "Kanal erstellen",
-    "createCategory": "Kategorie erstellen",
+    "add": "Kanal oder Kategorie erstellen",
     "settings": "Kanaleinstellungen",
     "categorySettings": "Kategorieeinstellungen",
     "delete": "Kanal löschen",

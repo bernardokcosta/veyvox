@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Luo kanava",
       "typeLabel": "Kanavatyyppi",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Luodaan…"
     },
     "settings": {
-      "title": "Kanava-asetukset",
-      "rename": "Nimeä kanava uudelleen",
       "nameLabel": "Kanavan nimi",
       "channelLabel": "Kanava",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Näytetään kanavan otsikossa. Jokainen voi avata koko tekstin sieltä.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Lyhennä aihe {{max}} merkkiin tai vähempään tallentaaksesi.",
-        "empty": "Aihetta ei asetettu.",
-        "reset": "Hylkää muutokset"
+        "empty": "Aihetta ei asetettu."
       },
       "private": {
         "label": "Yksityinen kanava",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Luo luokka",
       "nameLabel": "Luokan nimi",
       "namePlaceholder": "uusi-luokka",
+      "hint": "Luokka kokoaa kanavia yhteen luettelossa.",
       "nameRequired": "Luokan nimi vaaditaan",
       "noSpaceSelected": "Tilaa ei valittu",
       "submit": "Luo luokka",
       "submitting": "Luodaan…"
     },
     "settings": {
-      "title": "Luokka-asetukset",
-      "rename": "Nimeä luokka uudelleen",
       "nameLabel": "Luokan nimi",
       "categoryLabel": "Luokka",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Tilan asetukset",
-    "backAria": "Takaisin tilan asetusvalikkoon",
     "nav": {
       "general": "Yleiset",
       "management": "Hallinta",
@@ -533,7 +526,7 @@
     "resizeHandle": "Muuta kanavaluettelon kokoa",
     "loading": "Ladataan kanavia",
     "create": "Luo kanava",
-    "createCategory": "Luo luokka",
+    "add": "Luo kanava tai luokka",
     "settings": "Kanava-asetukset",
     "categorySettings": "Luokka-asetukset",
     "delete": "Poista kanava",

@@ -15,14 +15,13 @@ use crate::{
     layers::{Confirm, Danger},
     parts::Avatar,
     texts::use_texts,
-    windows::space_parts::{Cut, Field, use_chooser},
+    windows::space_parts::{Cut, Failed, Field, PageTitle, SmallTitle, use_chooser},
 };
 
 const NAME_MOST: usize = 80;
-const BUTTON: &str = "px-3 py-1.5 rounded-md text-sm bg-interactive-selected text-txt-primary hover:bg-interactive-hover transition-colors disabled:opacity-50 touch:min-h-10";
-const QUIET: &str = "px-3 py-1.5 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover transition-colors disabled:opacity-50 touch:min-h-10";
-const DANGER: &str = "px-3 py-1.5 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors disabled:opacity-50 touch:min-h-10";
-const CARD: &str = "rounded-lg bg-tint/[0.03] border border-tint/[0.04] p-3.5";
+const QUIET: &str = "btn btn-small btn-quiet";
+const DANGER: &str = "btn btn-small btn-danger-quiet";
+const CARD: &str = "card p-4";
 
 /// What is asked once more before it is done.
 #[derive(Debug, Clone, PartialEq)]
@@ -137,21 +136,20 @@ pub(super) fn Webhooks(
     });
     let is_waiting = is_busy() || chooser.is_busy();
     rsx! {
-        div { class: "space-y-4",
-            p { class: "text-sm text-txt-tertiary", {texts.get("spaces:webhooks.description")} }
+        div { class: "space-y-5",
+            div {
+                PageTitle { text: texts.get("spaces:webhooks.title") }
+                p { class: "text-sm text-txt-tertiary mt-1", {texts.get("spaces:webhooks.description")} }
+            }
             if let Some(problem) = problem() {
-                div {
-                    role: "alert",
-                    class: "rounded-lg bg-accent-rose/10 border border-accent-rose/20 p-3 text-sm text-txt-danger",
-                    {problem}
-                }
+                Failed { text: problem }
             }
             if let Some(new) = issued() {
                 Addresses { issued: new, ondismiss: move |()| issued.set(None) }
             }
             if can_issue && webhooks.read().len() < MAX_WEBHOOKS {
-                div { class: "{CARD} space-y-2",
-                    div { class: "block text-sm text-txt-primary", {texts.get("spaces:webhooks.name")} }
+                div { class: "{CARD}",
+                    SmallTitle { text: texts.get("spaces:webhooks.name") }
                     div { class: "flex flex-wrap gap-2",
                         Field {
                             text: name(),
@@ -163,7 +161,7 @@ pub(super) fn Webhooks(
                         }
                         button {
                             r#type: "button",
-                            class: BUTTON,
+                            class: "btn btn-primary",
                             disabled: is_waiting || name.read().trim().is_empty(),
                             onclick: move |_| create.call(()),
                             {texts.get("spaces:webhooks.create")}
@@ -271,12 +269,12 @@ fn Address(label: String, address: String) -> Element {
         div {
             div { class: "text-xs text-txt-secondary mb-1", {label.clone()} }
             div { class: "flex items-start gap-2",
-                code { class: "flex-1 min-w-0 break-all rounded-md bg-surface-input p-2 text-xs text-txt-primary",
+                code { class: "flex-1 min-w-0 break-all rounded-lg bg-surface-input p-2 text-xs text-txt-primary",
                     {address.clone()}
                 }
                 button {
                     r#type: "button",
-                    class: BUTTON,
+                    class: QUIET,
                     "aria-label": "{copy}: {label}",
                     onclick: move |_| {
                         host.copy(address.clone());
@@ -352,13 +350,13 @@ fn Row(
                 }
             }
             if !stored().active {
-                div { class: "text-xs text-accent-amber", {texts.get("spaces:webhooks.inactive")} }
+                div { class: "note note-warning", {texts.get("spaces:webhooks.inactive")} }
             }
-            div { class: "flex flex-wrap gap-1",
+            div { class: "flex flex-wrap gap-2",
                 if draft.is_some() {
                     button {
                         r#type: "button",
-                        class: BUTTON,
+                        class: "btn btn-small btn-primary",
                         disabled: is_busy || is_empty,
                         onclick: move |_| save.call(()),
                         {texts.get("common:actions.save")}

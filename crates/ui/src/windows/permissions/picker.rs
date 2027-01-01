@@ -5,15 +5,15 @@ use veyvox_domain::ids::{RoleId, UserId};
 
 use super::editor::{ShownMember, ShownRole};
 use crate::{
-    parts::Icon,
+    parts::{Icon, shapes},
     texts::use_texts,
-    windows::space_parts::{Field, PLUS},
+    windows::space_parts::Field,
 };
 
 /// How many people are shown at once. The search finds the others.
 const SHOWN: usize = 20;
 const SEARCH_MOST: usize = 100;
-const ROW: &str = "w-full flex items-center gap-2 px-2.5 py-1.5 text-sm text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover rounded transition-colors touch:min-h-10";
+const ROW: &str = "w-full flex items-center gap-2 px-2.5 py-1.5 text-sm text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover rounded-lg transition-colors touch:min-h-10";
 
 /// The button that opens a list, and the list instead of it.
 #[component]
@@ -24,7 +24,7 @@ fn Opening(is_open: Signal<bool>, label: String, children: Element) -> Element {
         div { class: "mt-2 relative",
             if is_open() {
                 div {
-                    class: "glass rounded-lg overflow-hidden",
+                    class: "card overflow-hidden",
                     onkeydown: move |event| {
                         if event.key() == Key::Named(NamedKey::Escape) {
                             event.stop_propagation();
@@ -35,7 +35,7 @@ fn Opening(is_open: Signal<bool>, label: String, children: Element) -> Element {
                     div { class: "border-t border-tint/[0.04] p-1.5",
                         button {
                             r#type: "button",
-                            class: "w-full text-xs text-txt-tertiary hover:text-txt-secondary px-2.5 py-1 transition-colors touch:min-h-10",
+                            class: "btn btn-small btn-quiet w-full",
                             onclick: move |_| is_open.set(false),
                             {texts.get("common:actions.cancel")}
                         }
@@ -44,9 +44,9 @@ fn Opening(is_open: Signal<bool>, label: String, children: Element) -> Element {
             } else {
                 button {
                     r#type: "button",
-                    class: "flex items-center gap-1.5 text-[13px] text-txt-tertiary hover:text-txt-secondary transition-colors",
+                    class: "btn btn-small btn-quiet",
                     onclick: move |_| is_open.set(true),
-                    Icon { shape: PLUS, size: 14 }
+                    Icon { shape: shapes::PLUS, size: 14 }
                     {label}
                 }
             }

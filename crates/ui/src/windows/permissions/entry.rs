@@ -82,7 +82,7 @@ pub(super) fn Entry(
     });
     let color = color.unwrap_or_else(|| NO_COLOR.to_owned());
     rsx! {
-        div { class: "rounded-lg bg-tint/[0.02] overflow-hidden",
+        div { class: "card overflow-hidden",
             div { class: "flex items-center hover:bg-interactive-hover transition-colors",
                 button {
                     r#type: "button",
@@ -107,8 +107,8 @@ pub(super) fn Entry(
                 }
                 button {
                     r#type: "button",
-                    class: "w-7 h-7 mr-1.5 flex items-center justify-center rounded text-txt-tertiary transition-colors touch-hit",
-                    class: if must_stay { "opacity-40 cursor-not-allowed" } else { "hover:text-accent-rose hover:bg-accent-rose/10" },
+                    class: "btn-icon mr-1.5 text-txt-tertiary touch-hit",
+                    class: if must_stay { "opacity-40 cursor-not-allowed" } else { "hover:text-txt-danger hover:bg-accent-rose/10" },
                     disabled: must_stay,
                     title: removing,
                     "aria-label": texts.fill("spaces:permissions.removeOverrideFor", &[("name", &label)]),
@@ -168,8 +168,7 @@ pub(super) fn Entry(
                             }
                             button {
                                 r#type: "button",
-                                class: "flex-shrink-0 px-2.5 py-1 rounded text-[12.5px] font-medium text-accent-rose transition-colors touch:min-h-10",
-                                class: if limits.must_stay { "opacity-40 cursor-not-allowed" } else { "hover:bg-accent-rose/10" },
+                                class: "btn btn-small btn-danger-quiet flex-shrink-0",
                                 disabled: limits.must_stay,
                                 onclick: move |_| onremove.call(()),
                                 {texts.get("spaces:permissions.removeOverride")}

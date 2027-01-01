@@ -1,10 +1,11 @@
-//! What a right click in the list of channels offers.
+//! What the name of a space offers, and a right click in the list of its channels.
 
 use dioxus::prelude::*;
 use veyvox_domain::ids::{CategoryId, ConversationId, SpaceId};
 
 use crate::{
     desk::use_desk,
+    frame::rail::menus::{LEAVE, TRANSFER},
     layers::{Confirm, Item, action, use_menu},
     layout::use_layout,
     parts::shapes,
@@ -12,43 +13,39 @@ use crate::{
     windows::{SpaceTab, Window, use_windows},
 };
 
-const NEW_CHANNEL: &str = "M3.75 18.75v-13.5l7.5-3v13.5l-7.5 3zm9-13.5v13.5l7.5-3v-13.5l-7.5 3z";
-const NEW_CATEGORY: &str = "M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z";
 pub(crate) const DELETE: &str =
     "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
 
-/// What somebody may do with the channels of a space.
+/// What somebody may do with a space.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct May {
     pub(crate) manage: bool,
     pub(crate) invite: bool,
+    /// Whether it is theirs. Then they cannot leave it, only give it away.
+    pub(crate) own: bool,
 }
 
-/// The menu for where nothing else is.
-pub(super) fn use_list_menu(space: SpaceId, may: May) -> Callback<MouseEvent> {
+/// Everything there is to do with a space. `onleave` is told if somebody wants to leave it.
+pub(crate) fn use_space_items(
+    space: SpaceId,
+    may: May,
+    onleave: Callback<()>,
+) -> Callback<(), Vec<Item>> {
     let texts = use_texts();
-    let menu = use_menu();
     let windows = use_windows();
     let open = move |label: &str, shape, window: Window| {
         action(texts.get(label), shape, move || {
             windows.open(window.clone());
         })
     };
-    use_callback(move |event: MouseEvent| {
+    use_callback(move |()| {
         let mut items = Vec::new();
         if may.manage {
-            items.extend([
-                open(
-                    "spaces:channels.create",
-                    NEW_CHANNEL,
-                    Window::CreateChannel(space, None),
-                ),
-                open(
-                    "spaces:channels.createCategory",
-                    NEW_CATEGORY,
-                    Window::CreateCategory(space),
-                ),
-            ]);
+            items.push(open(
+                "spaces:channels.add",
+                shapes::PLUS,
+                Window::AddChannel(space, None),
+            ));
         }
         if may.invite {
             items.push(open(
@@ -57,12 +54,33 @@ pub(super) fn use_list_menu(space: SpaceId, may: May) -> Callback<MouseEvent> {
                 Window::Invite(space),
             ));
         }
-        items.push(open(
-            "spaces:sidebar.space.settings",
-            shapes::GEAR,
-            Window::SpaceSettings(space, SpaceTab::default()),
-        ));
-        menu.open(&event, items);
+        items.extend([
+            Item::Line,
+            open(
+                "spaces:sidebar.space.settings",
+                shapes::GEAR,
+                Window::SpaceSettings(space, SpaceTab::default()),
+            ),
+            open(
+                "spaces:notifications.open",
+                shapes::BELL,
+                Window::Notifications(space, None),
+            ),
+            Item::Line,
+        ]);
+        items.push(if may.own {
+            open(
+                "spaces:sidebar.space.transferOwnership",
+                TRANSFER,
+                Window::TransferSpace(space),
+            )
+        } else {
+            action(texts.get("spaces:sidebar.space.leave"), LEAVE, move || {
+                onleave.call(());
+            })
+            .danger()
+        });
+        items
     })
 }
 
