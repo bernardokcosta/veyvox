@@ -127,7 +127,7 @@
       "sectionTitle": "Voice Processing",
       "noiseSuppression": {
         "label": "AI Noise Suppression",
-        "description": "ML-based noise removal (RNNoise). Filters keyboard, fans and background noise."
+        "description": "ML-based noise removal. Filters keyboard, fans and background noise."
       },
       "echoCancellation": {
         "label": "Echo Cancellation",

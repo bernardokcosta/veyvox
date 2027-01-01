@@ -127,7 +127,7 @@
       "sectionTitle": "Xử lý voice",
       "noiseSuppression": {
         "label": "Khử ồn AI",
-        "description": "Khử ồn bằng ML (RNNoise). Lọc bàn phím, quạt và ồn nền."
+        "description": "Khử ồn bằng ML. Lọc bàn phím, quạt và ồn nền."
       },
       "echoCancellation": {
         "label": "Hủy tiếng vang",

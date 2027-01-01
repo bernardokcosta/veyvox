@@ -127,7 +127,7 @@
       "sectionTitle": "音声処理",
       "noiseSuppression": {
         "label": "AIノイズ抑制",
-        "description": "MLベース雑音除去 (RNNoise)。キーボード・ファン・背景雑音を除去。"
+        "description": "MLベース雑音除去。キーボード・ファン・背景雑音を除去。"
       },
       "echoCancellation": {
         "label": "エコー除去",

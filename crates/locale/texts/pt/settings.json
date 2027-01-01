@@ -127,7 +127,7 @@
       "sectionTitle": "Processamento de voz",
       "noiseSuppression": {
         "label": "Supressão de ruído com IA",
-        "description": "Remoção de ruído baseada em aprendizado de máquina (RNNoise). Filtra teclado, ventiladores e ruído de fundo."
+        "description": "Remoção de ruído baseada em aprendizado de máquina. Filtra teclado, ventiladores e ruído de fundo."
       },
       "echoCancellation": {
         "label": "Cancelamento de eco",

@@ -4,6 +4,9 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** A computer that does other things too takes its time to open a browser. */
+const STARTS_WITHIN = 45_000;
+
 export const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 export async function until(what, check, timeout = 10_000) {
@@ -149,7 +152,7 @@ export async function launch({ executable, profile, args = [], prefix = [], env 
   const [port, browserPath] = await until('the browser', () => {
     const lines = fs.readFileSync(portFile, 'utf8').split('\n');
     return lines.length > 1 && lines;
-  });
+  }, STARTS_WITHIN);
   const connection = await Connection.open(`ws://127.0.0.1:${port}${browserPath}`);
   const attach = async (targetId) => {
     const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });

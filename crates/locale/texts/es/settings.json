@@ -127,7 +127,7 @@
       "sectionTitle": "Procesamiento de voz",
       "noiseSuppression": {
         "label": "Supresión de ruido con IA",
-        "description": "Eliminación de ruido mediante aprendizaje automático (RNNoise). Filtra el teclado, los ventiladores y el ruido de fondo."
+        "description": "Eliminación de ruido mediante aprendizaje automático. Filtra el teclado, los ventiladores y el ruido de fondo."
       },
       "echoCancellation": {
         "label": "Cancelación de eco",

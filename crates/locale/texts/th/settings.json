@@ -127,7 +127,7 @@
       "sectionTitle": "ประมวลเสียง",
       "noiseSuppression": {
         "label": "ตัดเสียงรบกวน AI",
-        "description": "ตัดเสียงรบกวนด้วย ML (RNNoise) กรองคีย์บอร์ด พัดลม และเสียงพื้น"
+        "description": "ตัดเสียงรบกวนด้วย ML กรองคีย์บอร์ด พัดลม และเสียงพื้น"
       },
       "echoCancellation": {
         "label": "ตัดเสียงสะท้อน",

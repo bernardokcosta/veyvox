@@ -6081,6 +6081,10 @@ video {
     background-color: rgb(var(--accent-primary) / 0.1);
   }
 
+  .hover\:bg-accent-primary\/25:hover {
+    background-color: rgb(var(--accent-primary) / 0.25);
+  }
+
   .hover\:bg-accent-primary\/30:hover {
     background-color: rgb(var(--accent-primary) / 0.3);
   }
@@ -6168,11 +6172,6 @@ video {
 
   .hover\:bg-surface-base\/90:hover {
     background-color: rgb(var(--bg-base) / 0.9);
-  }
-
-  .hover\:bg-surface-channel:hover {
-    --tw-bg-opacity: 1;
-    background-color: rgb(var(--bg-channel) / var(--tw-bg-opacity, 1));
   }
 
   .hover\:bg-surface-elevated:hover {

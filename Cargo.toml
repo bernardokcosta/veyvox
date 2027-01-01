@@ -101,6 +101,7 @@ percent-encoding = "2.3"
 pulseaudio = "0.3.2"
 # The one of `wtransport`.
 quinn = { version = "0.11", default-features = false }
+realfft = "3.5"
 rand = "0.10"
 raw-window-handle = "0.6"
 reqwest = { version = "0.13", default-features = false, features = ["brotli", "deflate", "gzip", "rustls-no-provider", "stream"] }
@@ -189,6 +190,10 @@ webrtc-sys = { path = "vendor/webrtc-sys" }
 [profile.dev.package."*"]
 opt-level = 2
 debug = false
+
+# It has to be done before the next 10 ms of a voice are there.
+[profile.dev.package.veyvox-voice]
+opt-level = 2
 
 [profile.dev]
 debug = "line-tables-only"

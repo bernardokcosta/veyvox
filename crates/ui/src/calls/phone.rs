@@ -455,6 +455,15 @@ impl Phone {
         }
     }
 
+    /// Takes noise out of the own voice, or not any more, and says so with a sound.
+    pub(crate) fn filter_noise(self, is_on: bool) {
+        if self.session.peek().settings().noise_suppression == is_on {
+            return;
+        }
+        self.set(|settings| settings.noise_suppression = is_on);
+        self.cue(if is_on { Cue::FilterOn } else { Cue::FilterOff });
+    }
+
     /// Plays a sound of the app once, as loud as somebody chose.
     pub(crate) fn cue(self, cue: Cue) {
         let volume = effect_volume(self.choices.peek().effects_volume);

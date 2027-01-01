@@ -127,7 +127,7 @@
       "sectionTitle": "Zpracování hlasu",
       "noiseSuppression": {
         "label": "AI potlačení hluku",
-        "description": "Odstraňování hluku pomocí ML (RNNoise). Filtruje klávesnici, větráky a hluk pozadí."
+        "description": "Odstraňování hluku pomocí ML. Filtruje klávesnici, větráky a hluk pozadí."
       },
       "echoCancellation": {
         "label": "Potlačení ozvěny",

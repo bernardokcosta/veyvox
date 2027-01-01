@@ -22,6 +22,12 @@ const PAGE: &str = include_str!("../../web/page/index.html");
 const START: &str = include_str!("../../web/page/start.js");
 /// Runs on the thread of the sound.
 const VOICE: &str = include_str!("../../web/page/voice.js");
+/// What the filter for voices learned. Its name changes only with the model, and a browser loads
+/// it with the first call.
+const MODEL: (&str, &[u8]) = (
+    "models/deep-filter-net-3.bin",
+    include_bytes!("../../voice/model/deep-filter-net-3.bin"),
+);
 /// Loaded with the first game: what stands beside one everywhere, and what only browsers need.
 const GAMES: [&str; 2] = [
     veyvox_pages::frame::SCRIPT,
@@ -107,6 +113,7 @@ fn page(assets: Files) -> Result<Files> {
         folder.add_folder(&fs::canonicalize(STILL)?.join(name))?;
         all.add_below(name, folder);
     }
+    all.add(MODEL.0, MODEL.1);
     all.add("push-sw.js", NOTIFICATIONS);
     all.add("sw.js", worker);
     Ok(all)
@@ -151,6 +158,7 @@ mod tests {
             assert!(worker.contains(&format!("'/{}'", manifest::name(*language))));
         }
         assert!(!worker.contains("/icons/"));
+        assert!(!worker.contains("/models/"));
         assert!(!worker.contains("/pt.json"));
         assert!(worker.contains("/texts/'"));
         assert!(page.text("push-sw.js").is_some());
@@ -163,6 +171,7 @@ mod tests {
             "icons/logo.png",
             "sounds/mute.ogg",
             "fonts/InterVariable.woff2",
+            "models/deep-filter-net-3.bin",
         ] {
             assert!(page.names().any(|found| found == name), "{name}");
         }

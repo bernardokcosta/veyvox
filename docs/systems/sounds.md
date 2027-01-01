@@ -22,6 +22,7 @@ Clips that people add to a space are in [soundboard.md](soundboard.md). A game b
 | `mute`, `unmute` | one is muted now, or not any more, whoever did it | oneself |
 | `deafen`, `undeafen` | the same with hearing | oneself |
 | `camera_on`, `camera_off` | the own camera | oneself |
+| `filter_on`, `filter_off` | one lets noise be taken out of the own voice, or not any more, in a call or not | oneself |
 | `user_join` | somebody joined the call, oneself included | everybody in it |
 | `user_leave` | somebody else left it | everybody in it |
 | `disconnect` | one left it, or a return failed | oneself |

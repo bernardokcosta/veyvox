@@ -127,7 +127,7 @@
       "sectionTitle": "Stemmebehandling",
       "noiseSuppression": {
         "label": "AI-støjreduktion",
-        "description": "ML-baseret støjfjernelse (RNNoise). Filtrerer tastatur, blæsere og baggrundsstøj."
+        "description": "ML-baseret støjfjernelse. Filtrerer tastatur, blæsere og baggrundsstøj."
       },
       "echoCancellation": {
         "label": "Ekkoannullering",

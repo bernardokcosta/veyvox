@@ -127,7 +127,7 @@
       "sectionTitle": "음성 처리",
       "noiseSuppression": {
         "label": "AI 소음 제거",
-        "description": "ML 기반 소음 제거 (RNNoise). 키보드·팬·배경 소음을 필터링합니다."
+        "description": "ML 기반 소음 제거. 키보드·팬·배경 소음을 필터링합니다."
       },
       "echoCancellation": {
         "label": "에코 제거",

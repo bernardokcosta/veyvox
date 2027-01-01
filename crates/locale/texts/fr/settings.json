@@ -127,7 +127,7 @@
       "sectionTitle": "Traitement vocal",
       "noiseSuppression": {
         "label": "Suppression du bruit par IA",
-        "description": "Suppression du bruit par apprentissage automatique (RNNoise). Filtre le clavier, les ventilateurs et les bruits de fond."
+        "description": "Suppression du bruit par apprentissage automatique. Filtre le clavier, les ventilateurs et les bruits de fond."
       },
       "echoCancellation": {
         "label": "Annulation de l’écho",

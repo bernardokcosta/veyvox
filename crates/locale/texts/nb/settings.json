@@ -127,7 +127,7 @@
       "sectionTitle": "Stemmebehandling",
       "noiseSuppression": {
         "label": "KI-støyreduksjon",
-        "description": "ML-basert støyreduksjon (RNNoise). Filtrerer tastatur, vifter og bakgrunnsstøy."
+        "description": "ML-basert støyreduksjon. Filtrerer tastatur, vifter og bakgrunnsstøy."
       },
       "echoCancellation": {
         "label": "Ekkokansellering",

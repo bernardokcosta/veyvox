@@ -127,7 +127,7 @@
       "sectionTitle": "Sprachverarbeitung",
       "noiseSuppression": {
         "label": "KI-Rauschunterdrückung",
-        "description": "Rauschentfernung per maschinellem Lernen (RNNoise). Filtert Tastatur, Lüfter und Hintergrundgeräusche."
+        "description": "Rauschentfernung per maschinellem Lernen. Filtert Tastatur, Lüfter und Hintergrundgeräusche."
       },
       "echoCancellation": {
         "label": "Echounterdrückung",

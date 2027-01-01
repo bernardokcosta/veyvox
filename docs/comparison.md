@@ -45,7 +45,7 @@ Veyvox.
 Revolt is the closest peer: an open-source, self-hostable, Discord-style chat with
 an active community and a Rust backend. The main difference is the media stack.
 Veyvox is built around a full voice and video control surface
-(per-stream codec, bitrate, and resolution, RNNoise, a live connection inspector,
+(per-stream codec, bitrate, and resolution, noise removal by DeepFilterNet3, a live connection inspector,
 screen share up to 4K/120fps within admin limits). If high-quality voice and
 screen sharing are central to you, Veyvox is aimed squarely at that. If you want a larger
 existing community and a longer track record, look at Revolt.

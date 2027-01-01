@@ -131,7 +131,7 @@ fn calls_sound_and_look_as_before() {
     assert_eq!(calls.microphone.as_deref(), Some("a"));
     assert_eq!(calls.speakers, None);
     assert_eq!((calls.input_volume, calls.output_volume), (80, 100));
-    assert!(!calls.noise_suppression && calls.echo_cancellation && calls.gate);
+    assert!(calls.noise_suppression && calls.echo_cancellation && calls.gate);
     assert!((calls.gate_threshold_db + 42.5).abs() < f32::EPSILON);
     assert_eq!(calls.camera_quality.height, 1080);
     assert_eq!(calls.screen.fps, 30);

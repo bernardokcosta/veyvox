@@ -127,7 +127,7 @@
       "sectionTitle": "Elaborazione vocale",
       "noiseSuppression": {
         "label": "Riduzione del rumore con IA",
-        "description": "Rimozione del rumore basata su ML (RNNoise). Filtra tastiera, ventole e rumore di fondo."
+        "description": "Rimozione del rumore basata su ML. Filtra tastiera, ventole e rumore di fondo."
       },
       "echoCancellation": {
         "label": "Cancellazione dell’eco",

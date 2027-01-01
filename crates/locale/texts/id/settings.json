@@ -127,7 +127,7 @@
       "sectionTitle": "Pemrosesan Voice",
       "noiseSuppression": {
         "label": "Peredam Bising AI",
-        "description": "Penghapusan bising berbasis ML (RNNoise). Menyaring papan ketik, kipas, dan bising latar."
+        "description": "Penghapusan bising berbasis ML. Menyaring papan ketik, kipas, dan bising latar."
       },
       "echoCancellation": {
         "label": "Pembatalan Gema",

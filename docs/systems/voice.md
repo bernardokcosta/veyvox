@@ -262,12 +262,39 @@ the call ends, and is silent while muted, so that unmuting needs no device. Afte
 | Echo | the processing of WebRTC (`crates/rtc/src/processing.rs`) | `echoCancellation` | on |
 | Steady noise | the same, while "Voice alone" is off | `noiseSuppression`, while "Voice alone" is off | off |
 | Loudness | the same | `autoGainControl` | on |
-| Voice alone | RNNoise, 10 ms later | the same code, compiled to WebAssembly, on the audio thread | on |
+| Voice alone | DeepFilterNet3, 30 ms later; RNNoise, 10 ms later, where that is too slow | the same code, compiled to WebAssembly, on the audio thread | on |
 | Volume | 0 to 200 %; a limiter above 100 % | same | 100 % |
 | Gate | below | same | off |
 
-The switch for noise suppression chooses between the two that work on noise, so never both do: on is RNNoise, off is what
-WebRTC and browsers have.
+The switch for noise suppression chooses between the two that work on noise, so never both do: on is "Voice alone", off is
+what WebRTC and browsers have. It is in the settings and in the panel of a call, and makes a [sound](sounds.md).
+
+**Voice alone** (`crates/voice`, `Cleaner`) has two filters:
+
+- `Deep` runs DeepFilterNet3, a network that learned what voices are. `src/deep/` runs it itself, without a library for
+  networks: those bring some forty crates and 20 MB, and need twice the time. Its weights are
+  `model/deep-filter-net-3.bin` (4.3 MB), made by `scripts/voice-model.mjs` from the files of its authors. A test
+  compares it with what the original program makes of the same sound.
+- All of its steps are done for every piece. The original leaves some out while a voice is clear or missing. Its memories
+  then miss a part, and it swallowed up to 11 dB of a voice for two seconds.
+- Noise becomes 30 dB quieter, not silent: what is left hides mistakes. After 60 ms of digital silence it rests.
+- `Isolation`, RNNoise, works for the first half second, until `Deep` knows the room, and wherever `Deep` is not there.
+- **A slow device** goes back to RNNoise by itself, until the microphone is opened again: when all that is done to the
+  voice takes more than 20 % of the time over 2 s. In a browser more would be too late for the next samples.
+- **In a browser** the model is loaded with the first call (`/models/`), and the microphone does not wait for it. Its
+  program needs vectors (SIMD), which every browser has since March 2023 (Safari 16.4).
+
+Measured on a desktop processor with two synthetic voices of 14 s and made noise, at a distance of 0 to 15 dB. STOI says
+how much is understood, 1 is all. The lowest and highest of the twelve mixtures without babble:
+
+| | RNNoise | DeepFilterNet3 here |
+|---|---|---|
+| STOI with a fan, keys or hiss | 0.78 to 0.98 | 0.88 to 0.99 |
+| Time for 10 ms, app | 0.05 ms | 0.35 ms |
+| Time for 10 ms, WebAssembly (V8) | 0.06 ms | 0.33 ms |
+
+People who talk in the background are voices too. They become quieter, but so does a voice that is hardly louder than
+they are, by 1 to 6 dB.
 
 **Gate.** Lets through only what is louder than a threshold, −100 to 0 dBFS (−50). It opens within 5 ms, stays open for
 300 ms after the last loud moment and closes over 50 ms. The settings show the level and the threshold. While push to
