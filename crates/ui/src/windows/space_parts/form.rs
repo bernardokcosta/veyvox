@@ -1,10 +1,10 @@
-//! How a form ends, and how one of several things is chosen in it.
+//! How a form ends.
 
 use dioxus::prelude::*;
 
 use super::BACK;
 use crate::{
-    parts::{Drawn, Radio, Spinner},
+    parts::{Drawn, Spinner},
     texts::use_texts,
     windows::Pinned,
 };
@@ -13,41 +13,6 @@ const BUBBLE: &str = "glass-bubble rounded-full py-2 flex items-center pointer-e
 const QUIET: &str =
     "px-3 py-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors touch:min-h-10";
 const MAIN: &str = "px-3 py-1.5 bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50 touch:min-h-10";
-
-/// The buttons at the end of a form.
-#[component]
-pub(crate) fn Actions(
-    /// What the button says that does it.
-    submit: String,
-    #[props(default)] is_off: bool,
-    onsubmit: Callback<()>,
-    oncancel: Callback<()>,
-    /// Before the others.
-    #[props(default = rsx! {})]
-    children: Element,
-) -> Element {
-    let texts = use_texts();
-    rsx! {
-        div { class: "flex justify-center pt-3 pb-1",
-            div { class: "{BUBBLE} px-3 gap-3",
-                {children}
-                button {
-                    r#type: "button",
-                    class: "{QUIET}",
-                    onclick: move |_| oncancel.call(()),
-                    {texts.get("common:actions.cancel")}
-                }
-                button {
-                    r#type: "button",
-                    class: "{MAIN}",
-                    disabled: is_off,
-                    onclick: move |_| onsubmit.call(()),
-                    {submit}
-                }
-            }
-        }
-    }
-}
 
 /// Saves or drops what was changed. Stays at the bottom of the page.
 #[component]
@@ -123,36 +88,6 @@ pub(crate) fn BackButton(label: String, onpress: Callback<()>) -> Element {
             onclick: move |_| onpress.call(()),
             Drawn { shape: BACK, size: 14 }
             {label}
-        }
-    }
-}
-
-/// One of several things, with what it means.
-#[component]
-pub(crate) fn ChoiceRow(
-    label: String,
-    hint: String,
-    is_on: bool,
-    #[props(default)] is_off: bool,
-    onchoose: Callback<()>,
-) -> Element {
-    let color = match (is_on, is_off) {
-        (true, _) => "bg-interactive-selected",
-        (false, true) => "",
-        (false, false) => "hover:bg-interactive-hover",
-    };
-    rsx! {
-        button {
-            r#type: "button",
-            class: "w-full text-left flex items-start gap-3 p-2.5 rounded transition-colors {color}",
-            class: if is_off { "cursor-default" },
-            disabled: is_off,
-            onclick: move |_| onchoose.call(()),
-            Radio { is_on, class: "mt-0.5" }
-            div {
-                div { class: "text-sm font-medium text-txt-primary", {label} }
-                div { class: "text-xs text-txt-tertiary", {hint} }
-            }
         }
     }
 }

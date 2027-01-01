@@ -10,29 +10,22 @@ use veyvox_protocol::{
 };
 
 use super::{
-    overview::Overview,
-    pages::{Page, Pages},
-    topic::Topic,
-    voice_quality::VoiceQuality,
+    overview::{Kind, Look, Overview, Reply},
+    pages::{Named, Page, groups},
     webhooks::Webhooks,
 };
 use crate::{
     account::{use_api, use_view},
     layers::{Confirm, Danger},
-    parts::shapes::{CHANNEL, VOICE},
+    parts::shapes::LOCK,
     texts::use_texts,
     windows::{
+        SettingsFrame,
         permissions::{Followed, OverridesEditor, TEXT_CHANNEL, VOICE_CHANNEL, use_overrides},
-        space_parts::{Reply, Rich},
+        space_parts::{Failed, PageTitle, Rich},
         use_windows,
     },
 };
-
-/// The name of a channel as the server keeps it.
-fn normal_name(written: &str) -> String {
-    let words: Vec<_> = written.split_whitespace().collect();
-    words.join("-").to_lowercase()
-}
 
 /// What the window shows of a channel.
 #[derive(Debug, Clone, PartialEq)]
@@ -83,7 +76,7 @@ pub(in super::super) fn ChannelSettings(space: SpaceId, channel: ConversationId)
     let texts = use_texts();
     let windows = use_windows();
     let api = use_api();
-    let mut wanted = use_signal(|| Page::Overview);
+    let mut open = use_signal(Page::default);
     let mut is_asking = use_signal(|| false);
     let mut is_deleting = use_signal(|| false);
     let mut problem = use_signal(|| None::<String>);
@@ -108,12 +101,8 @@ pub(in super::super) fn ChannelSettings(space: SpaceId, channel: ConversationId)
         let Some(api) = api.peek().clone() else {
             return;
         };
-        problem.set(None);
         spawn(async move {
             let answer = api.change_channel(channel, &change).await;
-            if let Err(failure) = &answer {
-                problem.set(Some(texts.failure(failure)));
-            }
             done.call(answer.map(|_| ()));
         });
     });
@@ -122,6 +111,7 @@ pub(in super::super) fn ChannelSettings(space: SpaceId, channel: ConversationId)
             return;
         };
         is_deleting.set(true);
+        problem.set(None);
         spawn(async move {
             match api.delete_channel(channel).await {
                 Ok(()) => windows.close(),
@@ -133,94 +123,86 @@ pub(in super::super) fn ChannelSettings(space: SpaceId, channel: ConversationId)
             is_deleting.set(false);
         });
     };
+    let mut pages = vec![Page::Overview];
+    if let Some(shown) = &shown {
+        pages.extend(shown.can_share.then_some(Page::Permissions));
+        pages.extend(shown.can_hook.then_some(Page::Webhooks));
+    }
+    // What somebody was looking at can be taken from them.
+    let is_there = pages.contains(&open());
+    use_effect(use_reactive!(|is_there| if !is_there {
+        open.set(Page::Overview);
+    }));
     let Some(shown) = shown else {
         return rsx! {};
     };
 
-    let overview = texts.get("spaces:settings.nav.tabs.overview");
-    let mut pages = vec![(Page::Overview, overview)];
-    if shown.can_share {
-        pages.push((Page::Permissions, texts.get("spaces:permissions.title")));
-    }
-    if shown.can_hook {
-        pages.push((Page::Webhooks, texts.get("spaces:webhooks.title")));
-    }
-    // What somebody was looking at can be taken from them.
-    let is_there = pages.iter().any(|(page, _)| *page == wanted());
-    let open = if is_there { wanted() } else { Page::Overview };
-    let warning = if shown.is_voice {
-        "spaces:channel.delete.descriptionVoice"
+    let kind = if shown.is_voice {
+        Kind::Voice
     } else {
-        "spaces:channel.delete.description"
+        Kind::Text
     };
+    let is_private = overrides.is_private(space);
+    let about = shown.category.as_ref().map(|(_, name)| name.clone());
+    let about = about.unwrap_or_else(|| texts.get("spaces:channel.settings.channelLabel"));
+    let page = if is_there { open() } else { Page::Overview };
     let named = [("name", &shown.name as &dyn std::fmt::Display)];
     rsx! {
-        Pages {
-            title: texts.get("spaces:channel.settings.title"),
-            pages,
+        SettingsFrame {
+            card: rsx! {
+                Named {
+                    shape: if is_private { LOCK } else { kind.shape() },
+                    name: shown.name.clone(),
+                    about,
+                }
+            },
+            groups: groups(&pages, texts),
             open,
-            onopen: move |page| wanted.set(page),
-            match open {
-                Page::Overview => rsx! {
-                    Overview {
-                        texts_in: "spaces:channel.settings",
-                        label: texts.get("spaces:channel.settings.channelLabel"),
-                        name: shown.name.clone(),
-                        icon: if shown.is_voice { VOICE } else { CHANNEL },
-                        normal: move |written: String| normal_name(&written),
-                        can_manage: shown.can_manage,
-                        can_share: shown.can_share,
-                        space,
-                        overrides,
-                        problem,
-                        onrename: move |(name, done)| {
-                            let change = EditChannel { name: Some(name), ..EditChannel::default() };
-                            save.call((change, done));
-                        },
-                        ondelete: move |()| is_asking.set(true),
-                        if shown.is_voice {
-                            VoiceQuality {
-                                value: shown.bitrate,
-                                can_edit: shown.can_manage,
-                                onsave: move |(bitrate, done)| {
-                                    let change = EditChannel {
-                                        voice_bitrate_kbps: Some(bitrate),
-                                        ..EditChannel::default()
-                                    };
-                                    save.call((change, done));
-                                },
-                            }
-                        } else {
-                            Topic {
+            onclose: move |()| windows.close(),
+            div { class: "settings-page",
+                match page {
+                    Page::Overview => rsx! {
+                        Overview {
+                            kind,
+                            saved: Look {
+                                name: shown.name.clone(),
                                 topic: shown.topic.clone(),
-                                can_edit: shown.can_manage,
-                                onsave: move |(topic, done): (Option<String>, Reply)| {
-                                    let change = EditChannel { topic: topic.into(), ..EditChannel::default() };
-                                    save.call((change, done));
-                                },
+                                bitrate: shown.is_voice.then_some(shown.bitrate),
+                            },
+                            can_manage: shown.can_manage,
+                            can_share: shown.can_share,
+                            space,
+                            overrides,
+                            onsave: save,
+                            ondelete: move |()| is_asking.set(true),
+                        }
+                        if let Some(problem) = problem() {
+                            div { class: "mt-5", Failed { text: problem } }
+                        }
+                    },
+                    Page::Permissions => rsx! {
+                        div { class: "space-y-5",
+                            PageTitle { text: texts.get("spaces:permissions.title") }
+                            OverridesEditor {
+                                space,
+                                overrides,
+                                bits: if shown.is_voice { VOICE_CHANNEL } else { TEXT_CHANNEL },
+                                forced: if shown.is_for_the_absent { Permissions::SPEAK } else { Permissions::empty() },
+                                unhide_note: texts.get("spaces:channel.settings.private.unhideOnSave"),
+                                category: shown
+                                    .category
+                                    .clone()
+                                    .map(|(_, name)| Followed {
+                                        name,
+                                        overrides: of_category,
+                                    }),
                             }
                         }
-                    }
-                },
-                Page::Permissions => rsx! {
-                    OverridesEditor {
-                        space,
-                        overrides,
-                        bits: if shown.is_voice { VOICE_CHANNEL } else { TEXT_CHANNEL },
-                        forced: if shown.is_for_the_absent { Permissions::SPEAK } else { Permissions::empty() },
-                        unhide_note: texts.get("spaces:channel.settings.private.unhideOnSave"),
-                        category: shown
-                            .category
-                            .clone()
-                            .map(|(_, name)| Followed {
-                                name,
-                                overrides: of_category,
-                            }),
-                    }
-                },
-                Page::Webhooks => rsx! {
-                    Webhooks { channel, can_issue: shown.can_write }
-                },
+                    },
+                    Page::Webhooks => rsx! {
+                        Webhooks { channel, can_issue: shown.can_write }
+                    },
+                }
             }
         }
         if is_asking() {
@@ -231,23 +213,8 @@ pub(in super::super) fn ChannelSettings(space: SpaceId, channel: ConversationId)
                 is_busy: is_deleting(),
                 onconfirm: delete,
                 onclose: move |()| is_asking.set(false),
-                Rich { pieces: texts.pieces(warning, &named) }
+                Rich { pieces: texts.pieces(kind.warning(), &named) }
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use rstest::rstest;
-
-    use super::*;
-
-    #[rstest]
-    #[case("  General  Talk ", "general-talk")]
-    #[case("news", "news")]
-    #[case(" \t ", "")]
-    fn a_name_is_shown_as_the_server_keeps_it(#[case] written: &str, #[case] name: &str) {
-        assert_eq!(normal_name(written), name);
     }
 }

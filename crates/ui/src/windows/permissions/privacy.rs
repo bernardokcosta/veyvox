@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::parts::{Icon, Toggle, shapes::LOCK};
+use crate::parts::{Icon, SwitchRow, shapes::LOCK};
 
 /// Whether everybody sees a channel or a category. That is one permission of everybody.
 #[component]
@@ -15,30 +15,23 @@ pub(crate) fn Privacy(
     onchange: Callback<bool>,
 ) -> Element {
     rsx! {
-        div { class: "pt-2 border-t border-border-soft",
-            div { class: "flex items-center justify-between",
-                div {
-                    div { class: "text-sm font-medium text-txt-primary", {label.clone()} }
-                    div { class: "text-xs text-txt-tertiary mt-0.5", {description} }
-                }
-                div { class: "flex-shrink-0 ml-4",
-                    Toggle {
-                        is_on: is_private,
-                        is_off_limits: is_busy,
-                        name: label,
-                        onchange,
-                    }
-                }
+        div { class: "card p-4 space-y-3",
+            SwitchRow {
+                label,
+                hint: description,
+                is_on: is_private,
+                is_off_limits: is_busy,
+                onchange,
             }
-        }
-        if is_private {
-            div { class: "flex items-start gap-2 p-2 bg-surface-input/50 rounded text-xs text-txt-tertiary",
-                Icon {
-                    shape: LOCK,
-                    size: 16,
-                    class: "flex-shrink-0 mt-0.5 text-txt-secondary",
+            if is_private {
+                div { class: "panel flex items-start gap-2 text-xs text-txt-tertiary",
+                    Icon {
+                        shape: LOCK,
+                        size: 16,
+                        class: "flex-shrink-0 text-txt-secondary",
+                    }
+                    span { {note} }
                 }
-                span { {note} }
             }
         }
     }

@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "चैनल बनाएं",
       "typeLabel": "चैनल प्रकार",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "बन रहा…"
     },
     "settings": {
-      "title": "चैनल सेटिंग्स",
-      "rename": "चैनल नाम बदलें",
       "nameLabel": "चैनल नाम",
       "channelLabel": "चैनल",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "चैनल शीर्षलेख में दिखता है। वहां से हर कोई पूर्ण पाठ खोल सकता है।",
         "counter": "{{used}}/{{max}}",
         "tooLong": "सहेजने हेतु विषय {{max}} वर्णों या कम में छोटा करें।",
-        "empty": "कोई विषय सेट नहीं।",
-        "reset": "परिवर्तन खारिज करें"
+        "empty": "कोई विषय सेट नहीं।"
       },
       "private": {
         "label": "निजी चैनल",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "श्रेणी बनाएं",
       "nameLabel": "श्रेणी नाम",
       "namePlaceholder": "नई-श्रेणी",
+      "hint": "श्रेणी सूची में चैनलों को एक साथ रखती है।",
       "nameRequired": "श्रेणी नाम आवश्यक",
       "noSpaceSelected": "कोई स्पेस नहीं चुना",
       "submit": "श्रेणी बनाएं",
       "submitting": "बन रही…"
     },
     "settings": {
-      "title": "श्रेणी सेटिंग्स",
-      "rename": "श्रेणी नाम बदलें",
       "nameLabel": "श्रेणी नाम",
       "categoryLabel": "श्रेणी",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "स्पेस सेटिंग्स",
-    "backAria": "स्पेस सेटिंग्स मेनू पर वापस",
     "nav": {
       "general": "सामान्य",
       "management": "प्रबंधन",
@@ -533,7 +526,7 @@
     "resizeHandle": "चैनल सूची का आकार बदलें",
     "loading": "चैनल लोड हो रहे",
     "create": "चैनल बनाएं",
-    "createCategory": "श्रेणी बनाएं",
+    "add": "चैनल या श्रेणी बनाएं",
     "settings": "चैनल सेटिंग्स",
     "categorySettings": "श्रेणी सेटिंग्स",
     "delete": "चैनल हटाएं",

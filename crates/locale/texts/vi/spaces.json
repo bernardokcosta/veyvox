@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Tạo kênh",
       "typeLabel": "Loại kênh",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Đang tạo…"
     },
     "settings": {
-      "title": "Cài đặt kênh",
-      "rename": "Đổi tên kênh",
       "nameLabel": "Tên kênh",
       "channelLabel": "Kênh",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Hiện trong đầu kênh. Mọi người mở được văn bản đầy đủ từ đó.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Rút chủ đề còn {{max}} ký tự trở xuống để lưu.",
-        "empty": "Chưa đặt chủ đề.",
-        "reset": "Bỏ thay đổi"
+        "empty": "Chưa đặt chủ đề."
       },
       "private": {
         "label": "Kênh riêng",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Tạo hạng mục",
       "nameLabel": "Tên hạng mục",
       "namePlaceholder": "hang-muc-moi",
+      "hint": "Hạng mục gom các kênh lại với nhau trong danh sách.",
       "nameRequired": "Cần tên hạng mục",
       "noSpaceSelected": "Chưa chọn không gian",
       "submit": "Tạo hạng mục",
       "submitting": "Đang tạo…"
     },
     "settings": {
-      "title": "Cài đặt hạng mục",
-      "rename": "Đổi tên hạng mục",
       "nameLabel": "Tên hạng mục",
       "categoryLabel": "Hạng mục",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Cài đặt không gian",
-    "backAria": "Về menu cài đặt không gian",
     "nav": {
       "general": "Chung",
       "management": "Quản lý",
@@ -531,7 +524,7 @@
     "resizeHandle": "Đổi cỡ danh sách kênh",
     "loading": "Đang tải kênh",
     "create": "Tạo kênh",
-    "createCategory": "Tạo hạng mục",
+    "add": "Tạo kênh hoặc hạng mục",
     "settings": "Cài đặt kênh",
     "categorySettings": "Cài đặt hạng mục",
     "delete": "Xóa kênh",

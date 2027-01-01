@@ -328,6 +328,14 @@ impl Histories {
         self.all.get(&id)
     }
 
+    /// It is the one that was looked at last, if it is there.
+    pub(super) fn come_to(&mut self, id: ConversationId) {
+        self.looks += 1;
+        if let Some(history) = self.all.get_mut(&id) {
+            history.looked_at = self.looks;
+        }
+    }
+
     /// Whether the server has to be asked for this part of a conversation.
     pub(super) fn ask(&mut self, id: ConversationId, window: Window) -> bool {
         self.looks += 1;

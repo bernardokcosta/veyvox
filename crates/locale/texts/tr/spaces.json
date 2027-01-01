@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Kanal oluştur",
       "typeLabel": "Kanal türü",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Oluşturuluyor..."
     },
     "settings": {
-      "title": "Kanal ayarları",
-      "rename": "Kanalı yeniden adlandır",
       "nameLabel": "Kanal adı",
       "channelLabel": "Kanal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Kanal başlığında gösterilir. Herkes tam metni oradan açabilir.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Kaydetmek için konuyu en fazla {{max}} karaktere kısalt.",
-        "empty": "Konu ayarlanmamış.",
-        "reset": "Değişiklikleri at"
+        "empty": "Konu ayarlanmamış."
       },
       "private": {
         "label": "Özel kanal",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Kategori oluştur",
       "nameLabel": "Kategori adı",
       "namePlaceholder": "yeni-kategori",
+      "hint": "Kategori, listedeki kanalları bir arada tutar.",
       "nameRequired": "Kategori adı gerekli",
       "noSpaceSelected": "Alan seçilmedi",
       "submit": "Kategori oluştur",
       "submitting": "Oluşturuluyor..."
     },
     "settings": {
-      "title": "Kategori ayarları",
-      "rename": "Kategoriyi yeniden adlandır",
       "nameLabel": "Kategori adı",
       "categoryLabel": "Kategori",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Alan ayarları",
-    "backAria": "Alan ayarları menüsüne dön",
     "nav": {
       "general": "Genel",
       "management": "Yönetim",
@@ -533,7 +526,7 @@
     "resizeHandle": "Kanal listesini yeniden boyutlandır",
     "loading": "Kanallar yükleniyor",
     "create": "Kanal oluştur",
-    "createCategory": "Kategori oluştur",
+    "add": "Kanal veya kategori oluştur",
     "settings": "Kanal ayarları",
     "categorySettings": "Kategori ayarları",
     "delete": "Kanalı sil",

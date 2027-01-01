@@ -1,5 +1,7 @@
 //! The shapes of the icons, in a box of 24 unless they say otherwise.
 
+/// A plus with heavier lines than `ADD`.
+pub(crate) const PLUS: &str = "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z";
 /// In a box of 16.
 pub(crate) const ADD: &str =
     "M8 2a.5.5 0 01.5.5v5h5a.5.5 0 010 1h-5v5a.5.5 0 01-1 0v-5h-5a.5.5 0 010-1h5v-5A.5.5 0 018 2z";

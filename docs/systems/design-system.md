@@ -48,7 +48,7 @@ into Account or Desktop: in a browser "Desktop" only offers the app, so nobody c
 
 ### The parts of a page
 
-Every page of the settings, of a space's settings and of the friends, and the windows for one more space and for invites, are made of these and have no colour, height or radius of their own. The classes are in
+Every page of the settings, of the settings of a space, a channel and a category and of the friends, and the windows that make these or invite somebody, are made of these and have no colour, height or radius of their own. The classes are in
 `crates/ui/styles/settings.css`, and `scripts/settings-style.test.mjs` watches over it.
 
 | What | Class | Radius |
@@ -73,6 +73,8 @@ to save floats and is round, as everywhere in the app. Other windows do not use 
 A window with this look is a `Dialog` with `is_bare` and a `Pane` in it (`windows/space_parts/pane.rs`): 12px at its corners,
 `.form-page` around its fields, and the buttons below a line, where they stay while the rest is scrolled. A space is shown by
 `SpaceCard` (`windows/space_parts/card.rs`), while it is made, changed or entered: the card always looks as the form says.
+Where one window makes several things, `Ways` changes between their forms, and `Tiles` chooses one of a few things with a
+picture and says below what it means (`windows/space_parts/choose.rs`).
 
 ## Themes
 

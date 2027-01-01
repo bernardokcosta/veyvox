@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Kanaal aanmaken",
       "typeLabel": "Kanaaltype",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Aanmaken…"
     },
     "settings": {
-      "title": "Kanaalinstellingen",
-      "rename": "Kanaal hernoemen",
       "nameLabel": "Kanaalnaam",
       "channelLabel": "Kanaal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Getoond in de kanaalkop. Iedereen kan vanaf daar de volledige tekst openen.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Kort het onderwerp tot {{max}} tekens of minder in om het op te slaan.",
-        "empty": "Geen onderwerp ingesteld.",
-        "reset": "Wijzigingen verwerpen"
+        "empty": "Geen onderwerp ingesteld."
       },
       "private": {
         "label": "Privékanaal",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Categorie aanmaken",
       "nameLabel": "Categorienaam",
       "namePlaceholder": "nieuwe-categorie",
+      "hint": "Een categorie houdt kanalen in de lijst bij elkaar.",
       "nameRequired": "Categorienaam is vereist",
       "noSpaceSelected": "Geen ruimte geselecteerd",
       "submit": "Categorie aanmaken",
       "submitting": "Aanmaken…"
     },
     "settings": {
-      "title": "Categorie-instellingen",
-      "rename": "Categorie hernoemen",
       "nameLabel": "Categorienaam",
       "categoryLabel": "Categorie",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Ruimte-instellingen",
-    "backAria": "Terug naar ruimte-instellingenmenu",
     "nav": {
       "general": "Algemeen",
       "management": "Beheer",
@@ -533,7 +526,7 @@
     "resizeHandle": "Kanallijst groter of kleiner maken",
     "loading": "Kanalen laden",
     "create": "Kanaal aanmaken",
-    "createCategory": "Categorie aanmaken",
+    "add": "Kanaal of categorie aanmaken",
     "settings": "Kanaalinstellingen",
     "categorySettings": "Categorie-instellingen",
     "delete": "Kanaal verwijderen",

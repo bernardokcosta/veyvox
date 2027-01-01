@@ -3,42 +3,42 @@ use veyvox_protocol::channels::BITRATES;
 
 use crate::{
     texts::use_texts,
-    windows::space_parts::{ChoiceRow, Label, Reply},
+    windows::space_parts::{Choosable, Tiles},
 };
 
-/// How good voices sound in a voice channel. It is saved as soon as it is chosen.
+/// A wave that has more to it the better the quality is.
+const fn shape(bitrate: i64) -> &'static str {
+    match bitrate {
+        ..=64 => "M9 10.5v3M12 7.5v9M15 10.5v3",
+        65..=128 => "M6 10.5v3M9 7.5v9M12 10v4M15 5.5v13M18 10.5v3",
+        _ => "M3 10.5v3M6 7v10M9 10v4M12 3.5v17M15 8.5v7M18 5.5v13M21 10.5v3",
+    }
+}
+
+/// How good voices sound in a voice channel.
 #[component]
-pub(super) fn VoiceQuality(value: i64, can_edit: bool, onsave: Callback<(i64, Reply)>) -> Element {
+pub(super) fn VoiceQuality(chosen: i64, is_off: bool, onchoose: Callback<i64>) -> Element {
     let texts = use_texts();
-    // Shown already while it is being saved.
-    let mut pending = use_signal(|| None::<i64>);
-    let shown = pending().unwrap_or(value);
+    let text = move |key: &str| texts.get(&format!("spaces:channel.settings.voiceQuality.{key}"));
+    let choices = BITRATES.map(|bitrate| Choosable {
+        id: bitrate,
+        label: texts.fill(
+            "spaces:channel.settings.voiceQuality.option",
+            &[("value", &bitrate)],
+        ),
+        shape: shape(bitrate),
+        hint: text(&format!("description.{bitrate}")),
+    });
     rsx! {
         div {
-            Label { text: texts.get("spaces:channel.settings.voiceQuality.label") }
-            div {
-                role: "radiogroup",
-                "aria-label": texts.get("spaces:channel.settings.voiceQuality.label"),
-                class: "min-w-0 space-y-1.5 rounded-lg bg-wash/[0.02] p-1.5",
-                for bitrate in BITRATES {
-                    ChoiceRow {
-                        key: "{bitrate}",
-                        label: texts.fill("spaces:channel.settings.voiceQuality.option", &[("value", &bitrate)]),
-                        hint: texts.get(&format!("spaces:channel.settings.voiceQuality.description.{bitrate}")),
-                        is_on: shown == bitrate,
-                        is_off: !can_edit || pending().is_some(),
-                        onchoose: move |()| {
-                            if bitrate == value {
-                                return;
-                            }
-                            pending.set(Some(bitrate));
-                            let done = Callback::new(move |_| pending.set(None));
-                            onsave.call((bitrate, done));
-                        },
-                    }
-                }
+            Tiles {
+                title: text("label"),
+                choices: choices.to_vec(),
+                chosen,
+                is_off,
+                onchoose,
             }
-            p { class: "text-xs text-txt-tertiary mt-2", {texts.get("spaces:channel.settings.voiceQuality.hint")} }
+            p { class: "text-xs text-txt-tertiary mt-1.5", {text("hint")} }
         }
     }
 }

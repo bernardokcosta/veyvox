@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Crea canale",
       "typeLabel": "Tipo di canale",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Creazione..."
     },
     "settings": {
-      "title": "Impostazioni del canale",
-      "rename": "Rinomina canale",
       "nameLabel": "Nome del canale",
       "channelLabel": "Canale",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Mostrato nell’intestazione del canale. Chiunque può aprire il testo completo da lì.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Accorcia l’argomento a {{max}} caratteri o meno per salvarlo.",
-        "empty": "Nessun argomento impostato.",
-        "reset": "Scarta modifiche"
+        "empty": "Nessun argomento impostato."
       },
       "private": {
         "label": "Canale privato",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Crea categoria",
       "nameLabel": "Nome della categoria",
       "namePlaceholder": "nuova-categoria",
+      "hint": "Una categoria raggruppa i canali nell'elenco.",
       "nameRequired": "Il nome della categoria è obbligatorio",
       "noSpaceSelected": "Nessuno spazio selezionato",
       "submit": "Crea categoria",
       "submitting": "Creazione..."
     },
     "settings": {
-      "title": "Impostazioni della categoria",
-      "rename": "Rinomina categoria",
       "nameLabel": "Nome della categoria",
       "categoryLabel": "Categoria",
       "private": {
@@ -181,7 +175,6 @@
   },
   "settings": {
     "title": "Impostazioni dello spazio",
-    "backAria": "Torna al menu delle impostazioni dello spazio",
     "nav": {
       "general": "Generale",
       "management": "Gestione",
@@ -541,7 +534,7 @@
     "resizeHandle": "Ridimensiona elenco canali",
     "loading": "Caricamento canali",
     "create": "Crea canale",
-    "createCategory": "Crea categoria",
+    "add": "Crea canale o categoria",
     "settings": "Impostazioni del canale",
     "categorySettings": "Impostazioni della categoria",
     "delete": "Elimina canale",

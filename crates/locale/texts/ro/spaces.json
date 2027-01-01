@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Creează un canal",
       "typeLabel": "Tipul canalului",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Se creează..."
     },
     "settings": {
-      "title": "Setările canalului",
-      "rename": "Redenumește canalul",
       "nameLabel": "Numele canalului",
       "channelLabel": "Canal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Afișat în antetul canalului. Oricine poate deschide textul complet de acolo.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Scurtează subiectul la cel mult {{max}} caractere pentru a-l salva.",
-        "empty": "Niciun subiect setat.",
-        "reset": "Renunță la modificări"
+        "empty": "Niciun subiect setat."
       },
       "private": {
         "label": "Canal privat",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Creează o categorie",
       "nameLabel": "Numele categoriei",
       "namePlaceholder": "categorie-nouă",
+      "hint": "O categorie grupează canalele din listă.",
       "nameRequired": "Numele categoriei este obligatoriu",
       "noSpaceSelected": "Niciun spațiu selectat",
       "submit": "Creează categoria",
       "submitting": "Se creează..."
     },
     "settings": {
-      "title": "Setările categoriei",
-      "rename": "Redenumește categoria",
       "nameLabel": "Numele categoriei",
       "categoryLabel": "Categorie",
       "private": {
@@ -181,7 +175,6 @@
   },
   "settings": {
     "title": "Setările spațiului",
-    "backAria": "Înapoi la meniul de setări ale spațiului",
     "nav": {
       "general": "General",
       "management": "Administrare",
@@ -541,7 +534,7 @@
     "resizeHandle": "Redimensionează lista de canale",
     "loading": "Se încarcă canalele",
     "create": "Creează un canal",
-    "createCategory": "Creează o categorie",
+    "add": "Creează un canal sau o categorie",
     "settings": "Setările canalului",
     "categorySettings": "Setările categoriei",
     "delete": "Șterge canalul",

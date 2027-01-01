@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Opret kanal",
       "typeLabel": "Kanaltype",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Opretter…"
     },
     "settings": {
-      "title": "Kanalindstillinger",
-      "rename": "Omdøb kanal",
       "nameLabel": "Kanalnavn",
       "channelLabel": "Kanal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Vist i kanalhovedet. Alle kan åbne den fulde tekst derfra.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Forkort emnet til {{max}} tegn eller færre for at gemme.",
-        "empty": "Intet emne angivet.",
-        "reset": "Kassér ændringer"
+        "empty": "Intet emne angivet."
       },
       "private": {
         "label": "Privat kanal",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Opret kategori",
       "nameLabel": "Kategorinavn",
       "namePlaceholder": "ny-kategori",
+      "hint": "En kategori samler kanaler på listen.",
       "nameRequired": "Kategorinavn er påkrævet",
       "noSpaceSelected": "Intet rum valgt",
       "submit": "Opret kategori",
       "submitting": "Opretter…"
     },
     "settings": {
-      "title": "Kategoriindstillinger",
-      "rename": "Omdøb kategori",
       "nameLabel": "Kategorinavn",
       "categoryLabel": "Kategori",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Rumindstillinger",
-    "backAria": "Tilbage til rumindstillingsmenu",
     "nav": {
       "general": "Generelt",
       "management": "Håndtering",
@@ -533,7 +526,7 @@
     "resizeHandle": "Ændr størrelse på kanallisten",
     "loading": "Indlæser kanaler",
     "create": "Opret kanal",
-    "createCategory": "Opret kategori",
+    "add": "Opret kanal eller kategori",
     "settings": "Kanalindstillinger",
     "categorySettings": "Kategoriindstillinger",
     "delete": "Slet kanal",

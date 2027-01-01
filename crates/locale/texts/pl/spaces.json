@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Utwórz kanał",
       "typeLabel": "Typ kanału",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Tworzenie…"
     },
     "settings": {
-      "title": "Ustawienia kanału",
-      "rename": "Zmień nazwę kanału",
       "nameLabel": "Nazwa kanału",
       "channelLabel": "Kanał",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Pokazuje się w nagłówku kanału. Każdy może stamtąd otworzyć pełny tekst.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Skróć temat do {{max}} znaków lub mniej, aby zapisać.",
-        "empty": "Brak tematu.",
-        "reset": "Odrzuć zmiany"
+        "empty": "Brak tematu."
       },
       "private": {
         "label": "Kanał prywatny",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Utwórz kategorię",
       "nameLabel": "Nazwa kategorii",
       "namePlaceholder": "nowa-kategoria",
+      "hint": "Kategoria grupuje kanały na liście.",
       "nameRequired": "Nazwa kategorii jest wymagana",
       "noSpaceSelected": "Nie wybrano przestrzeni",
       "submit": "Utwórz kategorię",
       "submitting": "Tworzenie…"
     },
     "settings": {
-      "title": "Ustawienia kategorii",
-      "rename": "Zmień nazwę kategorii",
       "nameLabel": "Nazwa kategorii",
       "categoryLabel": "Kategoria",
       "private": {
@@ -182,7 +176,6 @@
   },
   "settings": {
     "title": "Ustawienia przestrzeni",
-    "backAria": "Wróć do menu ustawień przestrzeni",
     "nav": {
       "general": "Ogólne",
       "management": "Zarządzanie",
@@ -549,7 +542,7 @@
     "resizeHandle": "Zmień rozmiar listy kanałów",
     "loading": "Ładowanie kanałów",
     "create": "Utwórz kanał",
-    "createCategory": "Utwórz kategorię",
+    "add": "Utwórz kanał lub kategorię",
     "settings": "Ustawienia kanału",
     "categorySettings": "Ustawienia kategorii",
     "delete": "Usuń kanał",

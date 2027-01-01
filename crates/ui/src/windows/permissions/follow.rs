@@ -60,11 +60,11 @@ pub(crate) fn Follow(
     };
     let name = category.name;
     rsx! {
-        div { class: "flex items-center gap-2 px-3 py-2 rounded-lg bg-tint/[0.03] text-[13px] text-txt-secondary",
+        div { class: "card flex items-center gap-2 px-4 py-3 text-[13px] text-txt-secondary",
             Icon {
                 shape: FOLLOW,
                 size: 14,
-                class: if follows { "flex-shrink-0 text-accent-mint" } else { "flex-shrink-0 text-accent-amber" },
+                class: if follows { "flex-shrink-0 text-txt-positive" } else { "flex-shrink-0 text-txt-warning" },
             }
             div { class: "flex-1 min-w-0",
                 Rich {
@@ -82,7 +82,7 @@ pub(crate) fn Follow(
             if !follows {
                 button {
                     r#type: "button",
-                    class: "flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-medium text-txt-primary bg-tint/[0.06] hover:bg-tint/[0.1] transition-colors disabled:opacity-50 disabled:cursor-not-allowed touch:min-h-10",
+                    class: "btn btn-small btn-quiet flex-shrink-0",
                     disabled: is_blocked || is_busy(),
                     title: is_blocked.then(|| texts.get("spaces:permissions.categorySync.saveFirst")),
                     onclick: move |_| is_asking.set(true),

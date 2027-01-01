@@ -138,6 +138,10 @@ Asking refuses `space_not_requestable`, `user_banned`, `already_member`, `join_r
 | `GET /channels/:id/viewers` | who can see it (voice: who may also connect) |
 
 - Creating and layout need `MANAGE_CHANNELS` in the space; editing a channel needs it there.
+- In the apps the name of the space above its channels opens a menu with all there is to do with the
+  space: make a channel or a category (one window, `windows/space_forms/add_channel.rs`), invite,
+  settings, notifications, leave or hand over (`frame/channels/menus.rs`). It shows what somebody
+  may do. A right click beside the channels opens the same menu, and a phone has it too.
 - Channel names are lowercased with spaces turned to `-`; category names are trimmed; both 1-100.
   Topic ≤1024, never cut; blank clears. `type` is `text` or `voice`. Bitrate is 64, 128 or 256,
   voice only.

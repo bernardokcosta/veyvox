@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "Skapa kanal",
       "typeLabel": "Kanaltyp",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "Skapar…"
     },
     "settings": {
-      "title": "Kanalinställningar",
-      "rename": "Byt namn på kanal",
       "nameLabel": "Kanalnamn",
       "channelLabel": "Kanal",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "Visas i kanalhuvudet. Alla kan öppna den fulla texten därifrån.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "Korta ämnet till {{max}} tecken eller färre för att spara.",
-        "empty": "Inget ämne inställt.",
-        "reset": "Kasta ändringar"
+        "empty": "Inget ämne inställt."
       },
       "private": {
         "label": "Privat kanal",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "Skapa kategori",
       "nameLabel": "Kategorinamn",
       "namePlaceholder": "ny-kategori",
+      "hint": "En kategori samlar kanaler i listan.",
       "nameRequired": "Kategorinamn krävs",
       "noSpaceSelected": "Inget rum valt",
       "submit": "Skapa kategori",
       "submitting": "Skapar…"
     },
     "settings": {
-      "title": "Kategoriinställningar",
-      "rename": "Byt namn på kategori",
       "nameLabel": "Kategorinamn",
       "categoryLabel": "Kategori",
       "private": {
@@ -180,7 +174,6 @@
   },
   "settings": {
     "title": "Rumsinställningar",
-    "backAria": "Tillbaka till rumsinställningsmenyn",
     "nav": {
       "general": "Allmänt",
       "management": "Hantering",
@@ -533,7 +526,7 @@
     "resizeHandle": "Ändra storlek på kanallistan",
     "loading": "Laddar kanaler",
     "create": "Skapa kanal",
-    "createCategory": "Skapa kategori",
+    "add": "Skapa kanal eller kategori",
     "settings": "Kanalinställningar",
     "categorySettings": "Kategoriinställningar",
     "delete": "Ta bort kanal",

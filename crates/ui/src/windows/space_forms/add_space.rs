@@ -4,10 +4,9 @@ use super::{create_space::Create, join_space::Join};
 use crate::{
     frame::use_can_create,
     layers::Dialog,
-    parts::Drawn,
     pocket::shapes::{JOIN, PLUS},
     texts::use_texts,
-    windows::use_windows,
+    windows::{space_parts::Ways, use_windows},
 };
 
 /// The two ways to one more space.
@@ -50,21 +49,10 @@ pub(in super::super) fn AddSpace() -> Element {
             is_bare: true,
             onclose: move |()| windows.close(),
             if can_create {
-                div { class: "px-4 pt-3 flex-shrink-0",
-                    div { class: "panel p-1 grid grid-cols-2 gap-1",
-                        for own in Way::ALL {
-                            button {
-                                key: "{own.label()}",
-                                r#type: "button",
-                                class: "page-tab min-w-0",
-                                class: if way == own { "page-tab-on" } else { "page-tab-off" },
-                                "aria-pressed": "{way == own}",
-                                onclick: move |_| chosen.set(own),
-                                Drawn { shape: own.shape(), size: 16 }
-                                span { class: "truncate", {texts.get(own.label())} }
-                            }
-                        }
-                    }
+                Ways {
+                    ways: Way::ALL.map(|way| (way, texts.get(way.label()), way.shape())).to_vec(),
+                    chosen: way,
+                    onchoose: move |way| chosen.set(way),
                 }
                 Create { is_shown: way == Way::Create }
             }

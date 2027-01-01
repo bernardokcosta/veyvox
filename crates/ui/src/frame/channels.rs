@@ -19,12 +19,13 @@ use veyvox_protocol::{Channel, ChannelKind};
 
 pub(super) use self::moving::{Listed, Target};
 use self::{
-    menus::{DeleteCategory, May, use_category_menu, use_channel_menu, use_list_menu},
+    menus::{DeleteCategory, May, use_category_menu, use_channel_menu, use_space_items},
     moving::{Moving, use_moving},
 };
 use super::{
     conversations::ActiveMark,
     joining::{AskToJoin, use_joining_provider},
+    rail::menus::LeaveSpace,
     resize::ResizeHandle,
     under::use_under,
     voice::VoiceChannel,
@@ -32,12 +33,12 @@ use super::{
 use crate::{
     account::use_view,
     host::{now_ms, use_host},
-    layers::{Sorted, use_edges, use_row},
+    layers::{At, Handle, Sorted, use_edges, use_layers, use_menu, use_row},
     parts::{Icon, shapes},
     place::{Place, use_place},
     settings,
     texts::use_texts,
-    windows::{SpaceTab, Window, use_windows},
+    windows::{Window, use_windows},
 };
 
 /// What all rows of a list need.
@@ -69,6 +70,7 @@ impl ShownSpace {
         let may = May {
             manage: space.my_permissions.contains(Permissions::MANAGE_CHANNELS),
             invite: space.my_permissions.contains(Permissions::CREATE_INVITE),
+            own: space.space.owner_id == world.me().id,
         };
         let sections = space.sections().into_iter();
         let sections = sections.map(|section| ShownSection {
@@ -98,6 +100,8 @@ impl ShownSpace {
 #[component]
 pub(super) fn Channels(id: SpaceId) -> Element {
     let texts = use_texts();
+    let mut is_leaving = use_signal(|| false);
+    let onleave = use_callback(move |()| is_leaving.set(true));
     let shown = use_view(move |world| Some(ShownSpace::of(world, world.space(id)?)));
     let Some(shown) = shown.flatten() else {
         return rsx! {};
@@ -105,42 +109,52 @@ pub(super) fn Channels(id: SpaceId) -> Element {
     rsx! {
         div { class: "flex-1 desktop:w-full relative bg-surface-channel flex flex-col flex-shrink-0 select-none desktop:pl-[72px] border-r border-border-hard",
             ResizeHandle { label: texts.get("spaces:channels.resizeHandle") }
-            Header { space: id, name: shown.name, can_invite: shown.may.invite }
-            ChannelList { space: id, may: shown.may, sections: shown.sections }
+            Header { space: id, name: shown.name, may: shown.may, onleave }
+            ChannelList { space: id, may: shown.may, sections: shown.sections, onleave }
+        }
+        if is_leaving() {
+            LeaveSpace { id, onclose: move |()| is_leaving.set(false) }
         }
     }
 }
 
-/// The name of the space, which opens its settings.
+/// The name of the space, which opens the menu of everything there is to do with it.
 #[component]
-fn Header(space: SpaceId, name: String, can_invite: bool) -> Element {
-    let texts = use_texts();
-    let windows = use_windows();
+fn Header(space: SpaceId, name: String, may: May, onleave: Callback<()>) -> Element {
+    let layers = use_layers();
+    let menu = use_menu();
+    let items = use_space_items(space, may, onleave);
+    let mut button = use_signal(|| None::<Handle>);
+    let is_open = menu.is_open();
     rsx! {
-        div { class: "h-12 flex items-stretch border-b border-border-hard z-10",
+        div { class: "h-12 border-b border-border-hard z-10",
             button {
                 r#type: "button",
-                class: "flex-1 h-full px-4 flex items-center justify-between hover:bg-interactive-hover transition-colors min-w-0",
-                onclick: move |_| windows.open(Window::SpaceSettings(space, SpaceTab::default())),
-                div { class: "min-w-0",
-                    span { class: "font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate leading-tight block text-left",
-                        {name}
+                "aria-haspopup": "menu",
+                "aria-expanded": "{is_open}",
+                class: "w-full h-full px-4 flex items-center justify-between gap-2 hover:bg-interactive-hover transition-colors",
+                class: if is_open { "bg-interactive-hover" },
+                onmounted: move |event| button.set(Some(Handle(event.data()))),
+                onmousedown: move |event| {
+                    event.stop_propagation();
+                    // Another press closes the menu, and does not open it once more.
+                    layers.press_opener(button.peek().as_ref());
+                },
+                onclick: move |_| {
+                    if menu.is_open() {
+                        menu.close();
+                    } else if let Some(button) = button.peek().clone() {
+                        menu.show(At::Element(button), items.call(()));
                     }
+                },
+                span { class: "min-w-0 font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate leading-tight",
+                    {name}
                 }
                 Icon {
                     shape: shapes::MENU_DOWN,
                     size: 18,
                     of: 18,
-                    class: "text-txt-tertiary flex-shrink-0",
-                }
-            }
-            if can_invite {
-                button {
-                    r#type: "button",
-                    class: "w-10 h-full flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-all flex-shrink-0",
-                    title: texts.get("common:actions.invitePeople"),
-                    onclick: move |_| windows.open(Window::Invite(space)),
-                    Icon { shape: shapes::INVITE, size: 20 }
+                    class: if is_open { "text-txt-primary flex-shrink-0 transition-transform rotate-180" } else { "text-txt-tertiary flex-shrink-0 transition-transform" },
                 }
             }
         }
@@ -148,11 +162,17 @@ fn Header(space: SpaceId, name: String, can_invite: bool) -> Element {
 }
 
 #[component]
-fn ChannelList(space: SpaceId, may: May, sections: Vec<ShownSection>) -> Element {
+fn ChannelList(
+    space: SpaceId,
+    may: May,
+    sections: Vec<ShownSection>,
+    onleave: Callback<()>,
+) -> Element {
     let mut closed = use_closed_categories(space);
     let moving = use_moving(space, closed);
     let edges = use_edges(moving);
-    let menu = use_list_menu(space, may);
+    let menu = use_menu();
+    let items = use_space_items(space, may, onleave);
     let mut deleting = use_signal(|| None::<CategoryId>);
     let list = List {
         space,
@@ -168,7 +188,7 @@ fn ChannelList(space: SpaceId, may: May, sections: Vec<ShownSection>) -> Element
             style: "padding-bottom:{under}px",
             onmounted: move |event| edges.call(event),
             onmousemove: move |event| moving.follow(&event),
-            oncontextmenu: move |event| menu.call(event),
+            oncontextmenu: move |event| menu.open(&event, items.call(())),
             for section in sections {
                 match section.category {
                     None => rsx! {
@@ -193,9 +213,6 @@ fn ChannelList(space: SpaceId, may: May, sections: Vec<ShownSection>) -> Element
                         }
                     },
                 }
-            }
-            if may.manage {
-                NewOnes { space, has_categories }
             }
         }
         Sorted { sorting: moving }
@@ -223,40 +240,9 @@ fn NewChannel(
             onclick: move |event| {
                 // Around it is what opens and closes the category.
                 event.stop_propagation();
-                windows.open(Window::CreateChannel(space, category));
+                windows.open(Window::AddChannel(space, category));
             },
             Icon { shape: shapes::ADD, size: 16, of: 16 }
-        }
-    }
-}
-
-/// The buttons below all channels.
-#[component]
-fn NewOnes(space: SpaceId, has_categories: bool) -> Element {
-    let texts = use_texts();
-    let windows = use_windows();
-    let button = move |label: &str, window: Window| {
-        rsx! {
-            button {
-                r#type: "button",
-                class: "w-full flex items-center gap-1.5 px-[10px] py-1 rounded-[6px] text-txt-faint hover:text-txt-secondary hover:bg-interactive-hover transition-colors touch:min-h-10",
-                onclick: move |_| windows.open(window.clone()),
-                Icon {
-                    shape: shapes::ADD,
-                    size: 14,
-                    of: 16,
-                    class: "flex-shrink-0 opacity-70",
-                }
-                span { class: "text-[12px]", {texts.get(label)} }
-            }
-        }
-    };
-    rsx! {
-        div { class: "px-1 mt-4 pt-3 border-t border-tint/[0.06]",
-            if has_categories {
-                {button("spaces:channels.create", Window::CreateChannel(space, None))}
-            }
-            {button("spaces:channels.createCategory", Window::CreateCategory(space))}
         }
     }
 }

@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "チャンネル作成",
       "typeLabel": "チャンネル種別",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "作成中…"
     },
     "settings": {
-      "title": "チャンネル設定",
-      "rename": "チャンネル名変更",
       "nameLabel": "チャンネル名",
       "channelLabel": "チャンネル",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "チャンネルヘッダーに表示。そこから全員が全文を開けます。",
         "counter": "{{used}}/{{max}}",
         "tooLong": "保存にはトピックを {{max}} 文字以下に短縮。",
-        "empty": "トピック未設定。",
-        "reset": "変更を破棄"
+        "empty": "トピック未設定。"
       },
       "private": {
         "label": "プライベートチャンネル",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "カテゴリ作成",
       "nameLabel": "カテゴリ名",
       "namePlaceholder": "新規カテゴリ",
+      "hint": "カテゴリは一覧のチャンネルをまとめます。",
       "nameRequired": "カテゴリ名が必要",
       "noSpaceSelected": "スペース未選択",
       "submit": "カテゴリ作成",
       "submitting": "作成中…"
     },
     "settings": {
-      "title": "カテゴリ設定",
-      "rename": "カテゴリ名変更",
       "nameLabel": "カテゴリ名",
       "categoryLabel": "カテゴリ",
       "private": {
@@ -179,7 +173,6 @@
   },
   "settings": {
     "title": "スペース設定",
-    "backAria": "スペース設定メニューに戻る",
     "nav": {
       "general": "一般",
       "management": "管理",
@@ -525,7 +518,7 @@
     "resizeHandle": "チャンネル一覧のサイズ変更",
     "loading": "チャンネルを読み込み中",
     "create": "チャンネル作成",
-    "createCategory": "カテゴリ作成",
+    "add": "チャンネルまたはカテゴリ作成",
     "settings": "チャンネル設定",
     "categorySettings": "カテゴリ設定",
     "delete": "チャンネル削除",

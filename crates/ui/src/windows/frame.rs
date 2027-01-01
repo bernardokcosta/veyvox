@@ -184,10 +184,9 @@ pub(crate) fn SettingsFrame<T: Copy + PartialEq + std::fmt::Debug + 'static>(
                                 button {
                                     r#type: "button",
                                     class: "flex items-center gap-1.5 touch-hit text-txt-tertiary hover:text-txt-secondary mb-4 text-sm",
-                                    "aria-label": texts.get("spaces:settings.backAria"),
                                     onclick: move |_| shows_page.set(false),
                                     Icon { shape: ARROW, size: 16 }
-                                    {texts.get("spaces:settings.title")}
+                                    {texts.get("common:actions.back")}
                                 }
                                 {children.clone()}
                             }

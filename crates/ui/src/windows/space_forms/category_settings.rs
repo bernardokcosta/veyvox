@@ -4,29 +4,24 @@ use veyvox_domain::{
     ids::{CategoryId, SpaceId},
     permissions::Permissions,
 };
-use veyvox_protocol::channels::EditCategory;
+use veyvox_protocol::channels::{EditCategory, EditChannel};
 
 use super::{
-    overview::Overview,
-    pages::{Page, Pages},
+    overview::{Kind, Look, Overview, Reply},
+    pages::{Named, Page, groups},
 };
 use crate::{
     account::{use_api, use_view},
     layers::{Confirm, Danger},
+    parts::shapes::LOCK,
     texts::use_texts,
     windows::{
+        SettingsFrame,
         permissions::{CATEGORY, OverridesEditor, use_overrides},
-        space_parts::{Reply, Rich},
+        space_parts::{Failed, PageTitle, Rich},
         use_windows,
     },
 };
-
-const FOLDER: &str =
-    "M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z";
-
-fn normal_name(written: &str) -> String {
-    written.trim().to_owned()
-}
 
 /// What the window shows of a category.
 #[derive(Debug, Clone, PartialEq)]
@@ -42,7 +37,7 @@ pub(in super::super) fn CategorySettings(space: SpaceId, category: CategoryId) -
     let texts = use_texts();
     let windows = use_windows();
     let api = use_api();
-    let mut wanted = use_signal(|| Page::Overview);
+    let mut open = use_signal(Page::default);
     let mut is_asking = use_signal(|| false);
     let mut is_deleting = use_signal(|| false);
     let mut problem = use_signal(|| None::<String>);
@@ -66,20 +61,16 @@ pub(in super::super) fn CategorySettings(space: SpaceId, category: CategoryId) -
             windows.close();
         }
     });
-    let rename = move |(name, done): (String, Reply)| {
+    let rename = move |(change, done): (EditChannel, Reply)| {
         let Some(api) = api.peek().clone() else {
             return;
         };
-        problem.set(None);
         spawn(async move {
             let change = EditCategory {
-                name: Some(name),
+                name: change.name,
                 position: None,
             };
             let answer = api.change_category(category, &change).await;
-            if let Err(failure) = &answer {
-                problem.set(Some(texts.failure(failure)));
-            }
             done.call(answer.map(|_| ()));
         });
     };
@@ -88,6 +79,7 @@ pub(in super::super) fn CategorySettings(space: SpaceId, category: CategoryId) -
             return;
         };
         is_deleting.set(true);
+        problem.set(None);
         spawn(async move {
             match api.delete_category(category).await {
                 Ok(()) => windows.close(),
@@ -99,48 +91,59 @@ pub(in super::super) fn CategorySettings(space: SpaceId, category: CategoryId) -
             is_deleting.set(false);
         });
     };
+    let mut pages = vec![Page::Overview];
+    if shown.as_ref().is_some_and(|shown| shown.can_share) {
+        pages.push(Page::Permissions);
+    }
+    // What somebody was looking at can be taken from them.
+    let is_there = pages.contains(&open());
+    use_effect(use_reactive!(|is_there| if !is_there {
+        open.set(Page::Overview);
+    }));
     let Some(shown) = shown else {
         return rsx! {};
     };
 
-    let overview = texts.get("spaces:settings.nav.tabs.overview");
-    let mut pages = vec![(Page::Overview, overview)];
-    if shown.can_share {
-        pages.push((Page::Permissions, texts.get("spaces:permissions.title")));
-    }
-    let open = if shown.can_share {
-        wanted()
-    } else {
-        Page::Overview
-    };
+    let kind = Kind::Category;
+    let is_private = overrides.is_private(space);
     let named = [("name", &shown.name as &dyn std::fmt::Display)];
     rsx! {
-        Pages {
-            title: texts.get("spaces:category.settings.title"),
-            pages,
-            open,
-            onopen: move |page| wanted.set(page),
-            if open == Page::Permissions {
-                OverridesEditor {
-                    space,
-                    overrides,
-                    bits: CATEGORY,
-                    unhide_note: texts.get("spaces:category.settings.private.unhideOnSave"),
-                }
-            } else {
-                Overview {
-                    texts_in: "spaces:category.settings",
-                    label: texts.get("spaces:category.settings.categoryLabel"),
+        SettingsFrame {
+            card: rsx! {
+                Named {
+                    shape: if is_private { LOCK } else { kind.shape() },
                     name: shown.name.clone(),
-                    icon: FOLDER,
-                    normal: move |written: String| normal_name(&written),
-                    can_manage: shown.can_manage,
-                    can_share: shown.can_share,
-                    space,
-                    overrides,
-                    problem,
-                    onrename: rename,
-                    ondelete: move |()| is_asking.set(true),
+                    about: texts.get("spaces:category.settings.categoryLabel"),
+                }
+            },
+            groups: groups(&pages, texts),
+            open,
+            onclose: move |()| windows.close(),
+            div { class: "settings-page",
+                if is_there && open() == Page::Permissions {
+                    div { class: "space-y-5",
+                        PageTitle { text: texts.get("spaces:permissions.title") }
+                        OverridesEditor {
+                            space,
+                            overrides,
+                            bits: CATEGORY,
+                            unhide_note: texts.get("spaces:category.settings.private.unhideOnSave"),
+                        }
+                    }
+                } else {
+                    Overview {
+                        kind,
+                        saved: Look { name: shown.name.clone(), ..Look::default() },
+                        can_manage: shown.can_manage,
+                        can_share: shown.can_share,
+                        space,
+                        overrides,
+                        onsave: rename,
+                        ondelete: move |()| is_asking.set(true),
+                    }
+                    if let Some(problem) = problem() {
+                        div { class: "mt-5", Failed { text: problem } }
+                    }
                 }
             }
         }
@@ -152,7 +155,7 @@ pub(in super::super) fn CategorySettings(space: SpaceId, category: CategoryId) -
                 is_busy: is_deleting(),
                 onconfirm: delete,
                 onclose: move |()| is_asking.set(false),
-                Rich { pieces: texts.pieces("spaces:category.delete.description", &named) }
+                Rich { pieces: texts.pieces(kind.warning(), &named) }
             }
         }
     }

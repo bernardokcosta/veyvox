@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "สร้างช่อง",
       "typeLabel": "ชนิดช่อง",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "กำลังสร้าง…"
     },
     "settings": {
-      "title": "ตั้งค่าช่อง",
-      "rename": "เปลี่ยนชื่อช่อง",
       "nameLabel": "ชื่อช่อง",
       "channelLabel": "ช่อง",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "แสดงในหัวช่อง ใครก็เปิดข้อความเต็มจากนั้นได้",
         "counter": "{{used}}/{{max}}",
         "tooLong": "ย่อหัวข้อเหลือ {{max}} อักขระหรือน้อยกว่าเพื่อบันทึก",
-        "empty": "ไม่ได้ตั้งหัวข้อ",
-        "reset": "ทิ้งเปลี่ยน"
+        "empty": "ไม่ได้ตั้งหัวข้อ"
       },
       "private": {
         "label": "ช่องส่วนตัว",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "สร้างหมวด",
       "nameLabel": "ชื่อหมวด",
       "namePlaceholder": "หมวด-ใหม่",
+      "hint": "หมวดช่วยรวมช่องไว้ด้วยกันในรายการ",
       "nameRequired": "ต้องมีชื่อหมวด",
       "noSpaceSelected": "ไม่ได้เลือกสเปซ",
       "submit": "สร้างหมวด",
       "submitting": "กำลังสร้าง…"
     },
     "settings": {
-      "title": "ตั้งค่าหมวด",
-      "rename": "เปลี่ยนชื่อหมวด",
       "nameLabel": "ชื่อหมวด",
       "categoryLabel": "หมวด",
       "private": {
@@ -179,7 +173,6 @@
   },
   "settings": {
     "title": "ตั้งค่าสเปซ",
-    "backAria": "กลับเมนูตั้งค่าสเปซ",
     "nav": {
       "general": "ทั่วไป",
       "management": "จัดการ",
@@ -525,7 +518,7 @@
     "resizeHandle": "ปรับขนาดรายชื่อช่อง",
     "loading": "กำลังโหลดช่อง",
     "create": "สร้างช่อง",
-    "createCategory": "สร้างหมวด",
+    "add": "สร้างช่องหรือหมวด",
     "settings": "ตั้งค่าช่อง",
     "categorySettings": "ตั้งค่าหมวด",
     "delete": "ลบช่อง",

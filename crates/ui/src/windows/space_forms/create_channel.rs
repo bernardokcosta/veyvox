@@ -2,26 +2,24 @@ use dioxus::prelude::*;
 use veyvox_domain::ids::{CategoryId, SpaceId};
 use veyvox_protocol::channels::CreateChannel as NewChannel;
 
-use super::{NAME_MOST, TOPIC_MOST, normal_topic};
+use super::{NAME_MOST, TOPIC_MOST, add_channel::HASH, normal_topic};
 use crate::{
     account::{use_api, use_view},
-    layers::Dialog,
-    parts::{
-        Icon, Select,
-        shapes::{CHANNEL, VOICE},
-    },
+    parts::Select,
+    pocket::shapes::SPEAKER,
     texts::use_texts,
     windows::{
-        space_parts::{Actions, Failed, Field, Label},
+        space_parts::{Choosable, Failed, Field, Pane, SmallTitle, Tiles},
         use_windows,
     },
 };
 
 /// Makes a channel, in this category to begin with.
 #[component]
-pub(in super::super) fn CreateChannel(
+pub(super) fn CreateChannel(
     space: SpaceId,
     #[props(!optional)] category: Option<CategoryId>,
+    is_shown: bool,
 ) -> Element {
     let texts = use_texts();
     let windows = use_windows();
@@ -55,7 +53,7 @@ pub(in super::super) fn CreateChannel(
         let channel = NewChannel {
             name: written,
             kind: Some(kind.to_owned()),
-            topic: normal_topic(&topic.peek()),
+            topic: normal_topic(&topic.peek()).filter(|_| !is_voice()),
             category_id: within,
         };
         problem.set(None);
@@ -69,55 +67,75 @@ pub(in super::super) fn CreateChannel(
             is_busy.set(false);
         });
     });
-    let close = move |()| windows.close();
-    let kinds = [(false, "text", CHANNEL), (true, "voice", VOICE)];
+    let kinds = [(false, "text", HASH), (true, "voice", SPEAKER)];
+    let kinds = kinds.map(|(id, kind, shape)| Choosable {
+        id,
+        label: texts.get(&format!("spaces:channel.create.types.{kind}.name")),
+        shape,
+        hint: texts.get(&format!("spaces:channel.create.types.{kind}.description")),
+    });
     let mut choices = vec![(None, texts.get("spaces:channel.create.noCategory"))];
     choices.extend(categories);
     rsx! {
-        Dialog { title: texts.get("spaces:channel.create.title"), onclose: close,
+        Pane {
+            is_shown,
+            buttons: rsx! {
+                button {
+                    r#type: "button",
+                    class: "btn btn-quiet",
+                    onclick: move |_| windows.close(),
+                    {texts.get("common:actions.cancel")}
+                }
+                button {
+                    r#type: "button",
+                    class: "btn btn-primary",
+                    disabled: is_busy(),
+                    onclick: move |_| submit.call(()),
+                    if is_busy() {
+                        {texts.get("spaces:channel.create.submitting")}
+                    } else {
+                        {texts.get("spaces:channel.create.submit")}
+                    }
+                }
+            },
             if let Some(problem) = problem() {
-                div { class: "mb-3", Failed { text: problem } }
+                Failed { text: problem }
             }
-            div { class: "mb-4",
-                Label { text: texts.get("spaces:channel.create.typeLabel") }
-                div { class: "space-y-2",
-                    for (own , kind , shape) in kinds {
-                        button {
-                            key: "{kind}",
-                            r#type: "button",
-                            role: "radio",
-                            "aria-checked": "{is_voice() == own}",
-                            class: "w-full text-left flex items-center gap-3 p-3 rounded cursor-pointer border",
-                            class: if is_voice() == own { "border-accent-primary bg-interactive-hover" } else { "border-border-soft bg-surface-channel hover:bg-interactive-hover" },
-                            onclick: move |_| is_voice.set(own),
-                            Icon { shape, size: 20, class: "text-txt-tertiary flex-shrink-0" }
-                            div {
-                                div { class: "text-sm font-medium text-txt-primary",
-                                    {texts.get(&format!("spaces:channel.create.types.{kind}.name"))}
-                                }
-                                div { class: "text-xs text-txt-tertiary",
-                                    {texts.get(&format!("spaces:channel.create.types.{kind}.description"))}
-                                }
-                            }
-                        }
+            Tiles {
+                title: texts.get("spaces:channel.create.typeLabel"),
+                choices: kinds.to_vec(),
+                chosen: is_voice(),
+                onchoose: move |own| is_voice.set(own),
+            }
+            div {
+                SmallTitle { text: texts.get("spaces:channel.create.nameLabel") }
+                // It comes anew with its form, and so takes the focus each time.
+                if is_shown {
+                    Field {
+                        text: name(),
+                        name: texts.get("spaces:channel.create.nameLabel"),
+                        placeholder: texts.get("spaces:channel.create.namePlaceholder"),
+                        most: NAME_MOST,
+                        is_first: true,
+                        onchange: move |text| name.set(text),
+                        onenter: submit,
                     }
                 }
             }
-            div { class: "mb-4",
-                Label { text: texts.get("spaces:channel.create.nameLabel") }
-                Field {
-                    text: name(),
-                    name: texts.get("spaces:channel.create.nameLabel"),
-                    placeholder: texts.get("spaces:channel.create.namePlaceholder"),
-                    most: NAME_MOST,
-                    is_first: true,
-                    onchange: move |text| name.set(text),
-                    onenter: submit,
+            if choices.len() > 1 {
+                div {
+                    SmallTitle { text: texts.get("spaces:channel.create.categoryLabel") }
+                    Select {
+                        value: within,
+                        choices,
+                        name: texts.get("spaces:channel.create.categoryLabel"),
+                        onchange: move |id| chosen.set(id),
+                    }
                 }
             }
             if !is_voice() {
-                div { class: "mb-4",
-                    Label { text: texts.get("spaces:channel.create.topicLabel") }
+                div {
+                    SmallTitle { text: texts.get("spaces:channel.create.topicLabel") }
                     Field {
                         text: topic(),
                         name: texts.get("spaces:channel.create.topicLabel"),
@@ -127,23 +145,6 @@ pub(in super::super) fn CreateChannel(
                         onenter: submit,
                     }
                 }
-            }
-            if choices.len() > 1 {
-                div { class: "mb-4",
-                    Label { text: texts.get("spaces:channel.create.categoryLabel") }
-                    Select {
-                        value: within,
-                        choices,
-                        name: texts.get("spaces:channel.create.categoryLabel"),
-                        onchange: move |id| chosen.set(id),
-                    }
-                }
-            }
-            Actions {
-                submit: if is_busy() { texts.get("spaces:channel.create.submitting") } else { texts.get("spaces:channel.create.submit") },
-                is_off: is_busy(),
-                onsubmit: submit,
-                oncancel: close,
             }
         }
     }

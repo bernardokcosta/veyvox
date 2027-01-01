@@ -23,7 +23,6 @@
   },
   "channel": {
     "create": {
-      "title": "إنشاء قناة",
       "typeLabel": "نوع القناة",
       "types": {
         "text": {
@@ -47,8 +46,6 @@
       "submitting": "جارٍ الإنشاء…"
     },
     "settings": {
-      "title": "إعدادات القناة",
-      "rename": "إعادة تسمية القناة",
       "nameLabel": "اسم القناة",
       "channelLabel": "القناة",
       "topic": {
@@ -57,8 +54,7 @@
         "hint": "يُعرض في رأس القناة. يمكن للجميع فتح النص الكامل من هناك.",
         "counter": "{{used}}/{{max}}",
         "tooLong": "اختصر الموضوع إلى {{max}} حرفًا أو أقل للحفظ.",
-        "empty": "لا موضوع محدد.",
-        "reset": "تجاهل التغييرات"
+        "empty": "لا موضوع محدد."
       },
       "private": {
         "label": "قناة خاصة",
@@ -87,17 +83,15 @@
   },
   "category": {
     "create": {
-      "title": "إنشاء فئة",
       "nameLabel": "اسم الفئة",
       "namePlaceholder": "فئة-جديدة",
+      "hint": "تجمع الفئة القنوات معًا في القائمة.",
       "nameRequired": "اسم الفئة مطلوب",
       "noSpaceSelected": "لم تُختر مساحة",
       "submit": "إنشاء الفئة",
       "submitting": "جارٍ الإنشاء…"
     },
     "settings": {
-      "title": "إعدادات الفئة",
-      "rename": "إعادة تسمية الفئة",
       "nameLabel": "اسم الفئة",
       "categoryLabel": "الفئة",
       "private": {
@@ -184,7 +178,6 @@
   },
   "settings": {
     "title": "إعدادات المساحة",
-    "backAria": "عودة إلى قائمة إعدادات المساحة",
     "nav": {
       "general": "عام",
       "management": "الإدارة",
@@ -565,7 +558,7 @@
     "resizeHandle": "تغيير حجم قائمة القنوات",
     "loading": "جارٍ تحميل القنوات",
     "create": "إنشاء قناة",
-    "createCategory": "إنشاء فئة",
+    "add": "إنشاء قناة أو فئة",
     "settings": "إعدادات القناة",
     "categorySettings": "إعدادات الفئة",
     "delete": "حذف القناة",
