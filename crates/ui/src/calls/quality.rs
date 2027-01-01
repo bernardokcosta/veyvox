@@ -2,7 +2,7 @@
 
 use dioxus::prelude::*;
 use veyvox_call::{
-    engine::{Codec, Keep},
+    engine::Codec,
     quality::{ScreenChoice, ScreenCodec, ScreenMode, ScreenPlan},
     session::{Session, SoundState},
 };
@@ -11,37 +11,56 @@ use veyvox_protocol::admin::{Resolution, StreamingLimits};
 use super::{use_call, use_phone};
 use crate::{
     layers::{Align, At, Floating, Handle, Side},
-    parts::{Slider, Toggle},
-    texts::use_texts,
+    parts::{Drawn, Slider, Toggle},
+    texts::{Texts, use_texts},
 };
 
 /// Whether what is heard on this device can go with its screen.
 const HEARS_SYSTEM: bool = !cfg!(target_os = "android");
 const BITS: f64 = 1000.0;
-const NOTE: &str = "text-[10px] text-txt-tertiary mt-0.5";
+const NOTE: &str = "text-[12px] leading-snug text-txt-tertiary mt-1";
+const LABEL: &str = "text-[13px] font-medium text-txt-primary";
+const MORE: &str = "M6 9l6 6 6-6";
 const STOP: &str = "M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z";
 
-/// What it all comes to: "4 Mbps · balanced".
+/// What it all comes to: "1080p 60fps", the codec and the speed. And that it is less than it
+/// could be, if that is so.
 #[component]
 pub(crate) fn QualitySummary() -> Element {
     let texts = use_texts();
-    let plan = use_call(Session::share_plan);
-    let keep = texts.get(match plan.keep {
-        Keep::Size => "voice:streamSettings.degradation.maintainResolution",
-        Keep::Rate => "voice:streamSettings.degradation.maintainFramerate",
-        Keep::Balanced => "voice:streamSettings.degradation.balanced",
+    let (plan, is_reduced) = use_call(|session| {
+        let is_reduced = session.most_framerate().is_some();
+        (session.share_plan(), is_reduced)
     });
-    let speed = texts.speed(kbps(&plan));
+    let codec = match plan.codec {
+        Codec::H265 => "H.265",
+        Codec::H264 => "H.264",
+        Codec::Vp9 => "VP9",
+        _ => "",
+    };
     rsx! {
-        span { class: "text-[12px] text-txt-tertiary",
-            {
-                texts
-                    .fill(
-                        "voice:streamSettings.summary",
-                        &[("bitrate", &speed), ("degradation", &keep)],
-                    )
+        div { class: "min-w-0 text-[12px] text-txt-tertiary",
+            div { class: "flex flex-wrap items-baseline gap-x-3",
+                span { class: "text-[13px] font-semibold text-txt-primary", {size_and_rate(texts, &plan)} }
+                span { {codec} }
+                span { {texts.speed(kbps(&plan))} }
+            }
+            if is_reduced {
+                div { class: "mt-0.5 text-txt-warning", {texts.get("voice:streamSettings.reduced")} }
             }
         }
+    }
+}
+
+/// "1080p 60fps".
+pub(super) fn size_and_rate(texts: Texts, plan: &ScreenPlan) -> String {
+    let fps = plan.capture.framerate;
+    match plan.capture.size {
+        Some((_, height)) => texts.fill(
+            "voice:stream.qualityValue",
+            &[("height", &height), ("fps", &fps)],
+        ),
+        None => format!("{} {fps}fps", lines(Resolution::Native)),
     }
 }
 
@@ -73,8 +92,8 @@ fn Pill(is_on: bool, onclick: Callback<()>, children: Element) -> Element {
         button {
             r#type: "button",
             "aria-pressed": "{is_on}",
-            class: "px-2.5 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer select-none text-center touch:min-h-10",
-            class: if is_on { "bg-accent-primary text-white" } else { "bg-surface-elevated text-txt-secondary hover:bg-interactive-hover" },
+            class: "flex-auto min-w-[44px] h-8 px-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer select-none touch:min-h-10",
+            class: if is_on { "bg-accent-primary text-white" } else { "bg-tint/[0.06] text-txt-secondary hover:bg-tint/[0.1] hover:text-txt-primary" },
             onclick: move |_| onclick.call(()),
             {children}
         }
@@ -85,20 +104,35 @@ fn Pill(is_on: bool, onclick: Callback<()>, children: Element) -> Element {
 fn Named(title: String, children: Element) -> Element {
     rsx! {
         div {
-            div { class: "text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider mb-1.5",
-                {title}
-            }
+            div { class: "{LABEL} mb-1.5", {title} }
             {children}
         }
     }
 }
 
-/// Everything that can be chosen of a share. It shows what the server makes of the choice,
-/// and never keeps that: another server may allow more.
+/// Whether the app decides about everything that makes a share look good.
+fn is_automatic(choice: ScreenChoice) -> bool {
+    choice == all_automatic(choice)
+}
+
+/// Leaves everything to the app that makes a share look good. What is heard, and whether it is
+/// SDR, is no quality.
+fn all_automatic(choice: ScreenChoice) -> ScreenChoice {
+    ScreenChoice {
+        share_audio: choice.share_audio,
+        force_sdr: choice.force_sdr,
+        ..ScreenChoice::default()
+    }
+}
+
+/// Everything that can be chosen of a share: how large and how smooth, and the rest for those
+/// who look for it. It shows what the server makes of the choice, and never keeps that:
+/// another server may allow more.
 #[component]
 pub(crate) fn QualityControls() -> Element {
     let texts = use_texts();
     let phone = use_phone();
+    let mut has_more = use_signal(|| false);
     let (choice, limits) =
         use_call(|session| (session.settings().screen, session.limits().clone()));
     let fitted = choice.fitted(&limits);
@@ -106,43 +140,103 @@ pub(crate) fn QualityControls() -> Element {
         phone.set(|settings| change(&mut settings.screen));
     };
     let title = |name: &str| texts.get(&format!("voice:streamSettings.{name}"));
-    let modes = [
-        (ScreenMode::Gaming, "voice:streamSettings.mode.gaming"),
-        (ScreenMode::Text, "voice:streamSettings.mode.text"),
-    ];
+    let mut heights = limits.allowed_resolutions.clone();
+    heights.reverse();
+    let mut rates = limits.allowed_framerates.clone();
+    rates.reverse();
     rsx! {
-        div { class: "flex flex-col gap-3",
+        div { class: "flex flex-col gap-4",
             Named { title: title("resolution"),
-                div { class: "grid grid-cols-3 gap-1.5",
-                    for (index , height) in limits.allowed_resolutions.iter().copied().enumerate() {
+                div { class: "flex flex-wrap gap-1.5",
+                    Pill {
+                        is_on: fitted.height.is_none(),
+                        onclick: move |()| change(&|it| it.height = None),
+                        {title("auto")}
+                    }
+                    for (index , height) in heights.into_iter().enumerate() {
                         Pill {
                             key: "{index}",
-                            is_on: fitted.height == height,
-                            onclick: move |()| change(&|it| it.height = height),
+                            is_on: fitted.height == Some(height),
+                            onclick: move |()| change(&|it| it.height = Some(height)),
                             {lines(height)}
                         }
                     }
                 }
+                if fitted.height.is_none() {
+                    div { class: NOTE, {title("autoNote")} }
+                }
             }
             Named { title: title("frameRate"),
-                div { class: "grid grid-cols-3 gap-1.5",
-                    for fps in limits.allowed_framerates.clone() {
+                div { class: "flex flex-wrap gap-1.5",
+                    Pill {
+                        is_on: fitted.fps.is_none(),
+                        onclick: move |()| change(&|it| it.fps = None),
+                        {title("auto")}
+                    }
+                    for fps in rates {
                         Pill {
                             key: "{fps}",
-                            is_on: fitted.fps == fps,
-                            onclick: move |()| change(&|it| it.fps = fps),
+                            is_on: fitted.fps == Some(fps),
+                            onclick: move |()| change(&|it| it.fps = Some(fps)),
                             "{fps}"
                         }
                     }
                 }
             }
+            if HEARS_SYSTEM {
+                SystemSound { is_wanted: choice.share_audio }
+            }
+            div { class: "border-t border-tint/[0.06] pt-2",
+                div { class: "flex items-center justify-between gap-3 min-h-8",
+                    button {
+                        r#type: "button",
+                        "aria-expanded": "{has_more()}",
+                        class: "flex items-center gap-1.5 text-[13px] font-medium text-txt-secondary hover:text-txt-primary transition-colors touch:min-h-10",
+                        onclick: move |_| has_more.toggle(),
+                        span {
+                            class: "flex-shrink-0 transition-transform",
+                            class: if has_more() { "rotate-180" },
+                            Drawn { shape: MORE, size: 16 }
+                        }
+                        {title("advanced")}
+                    }
+                    if !is_automatic(choice) {
+                        button {
+                            r#type: "button",
+                            class: "text-[12px] font-medium text-accent-primary hover:underline text-right touch:min-h-10",
+                            onclick: move |_| change(&|it| *it = all_automatic(*it)),
+                            {title("allAutomatic")}
+                        }
+                    }
+                }
+                if has_more() {
+                    Advanced { choice, limits }
+                }
+            }
+        }
+    }
+}
+
+/// What nobody should have to choose.
+#[component]
+fn Advanced(choice: ScreenChoice, limits: StreamingLimits) -> Element {
+    let texts = use_texts();
+    let phone = use_phone();
+    let title = |name: &str| texts.get(&format!("voice:streamSettings.{name}"));
+    let modes = [
+        (ScreenMode::Gaming, "voice:streamSettings.mode.gaming"),
+        (ScreenMode::Text, "voice:streamSettings.mode.text"),
+    ];
+    let custom = choice.fitted(&limits).custom_bitrate_kbps;
+    rsx! {
+        div { class: "flex flex-col gap-4 pt-3",
             Named { title: title("contentMode"),
                 div { class: "flex gap-1.5",
                     for (mode , text) in modes {
                         Pill {
                             key: "{text}",
                             is_on: choice.mode == mode,
-                            onclick: move |()| change(&|it| it.mode = mode),
+                            onclick: move |()| phone.set(|settings| settings.screen.mode = mode),
                             {texts.get(text)}
                         }
                     }
@@ -152,12 +246,9 @@ pub(crate) fn QualityControls() -> Element {
                 Codecs { chosen: choice.codec }
             }
             Named { title: title("bitrate"),
-                Bitrate { custom: fitted.custom_bitrate_kbps, limits }
+                Bitrate { custom, limits }
             }
             ForceSdr { is_wanted: choice.force_sdr }
-            if HEARS_SYSTEM {
-                SystemSound { is_wanted: choice.share_audio }
-            }
         }
     }
 }
@@ -166,60 +257,23 @@ pub(crate) fn QualityControls() -> Element {
 fn Codecs(chosen: ScreenCodec) -> Element {
     let texts = use_texts();
     let phone = use_phone();
-    let best = codec_text(match use_call(Session::share_plan).codec {
-        Codec::H265 => ScreenCodec::H265,
-        _ => ScreenCodec::H264,
-    });
+    let all = [
+        ScreenCodec::Auto,
+        ScreenCodec::H265,
+        ScreenCodec::H264,
+        ScreenCodec::Vp9,
+    ];
     rsx! {
         div { class: "flex flex-wrap gap-1.5",
-            for codec in [ScreenCodec::Auto, ScreenCodec::H265, ScreenCodec::H264, ScreenCodec::Vp9] {
+            for codec in all {
                 Pill {
                     key: "{codec_text(codec)}",
                     is_on: chosen == codec,
-                    onclick: move |()| {
-                        phone
-                            .set(|settings| {
-                                settings.screen = if codec == ScreenCodec::Auto {
-                                    best_quality(settings.screen)
-                                } else {
-                                    ScreenChoice { codec, ..settings.screen }
-                                };
-                            });
-                    },
+                    onclick: move |()| phone.set(|settings| settings.screen.codec = codec),
                     {texts.get(codec_text(codec))}
                 }
             }
         }
-        if chosen == ScreenCodec::Auto {
-            div { class: "text-[10px] text-txt-tertiary mt-1.5",
-                {
-                    texts
-                        .fill(
-                            "voice:streamSettings.codecOption.recommended",
-                            &[("codec", &texts.get(best))],
-                        )
-                }
-            }
-        }
-    }
-}
-
-/// Automatic quality is more than a codec: everything that decides how good it looks goes
-/// back to what is usual.
-fn best_quality(choice: ScreenChoice) -> ScreenChoice {
-    let ScreenChoice {
-        height,
-        fps,
-        custom_bitrate_kbps,
-        codec,
-        ..
-    } = ScreenChoice::default();
-    ScreenChoice {
-        height,
-        fps,
-        custom_bitrate_kbps,
-        codec,
-        ..choice
     }
 }
 
@@ -296,10 +350,8 @@ fn Switch(
 ) -> Element {
     rsx! {
         div { class: "flex items-start justify-between gap-4",
-            div { class: "min-w-0 flex-1 pt-1",
-                div { class: "text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider",
-                    {title.clone()}
-                }
+            div { class: "min-w-0 flex-1 pt-0.5",
+                div { class: LABEL, {title.clone()} }
                 {children}
             }
             Toggle { is_on, is_off_limits, name: title, onchange }
@@ -365,7 +417,7 @@ fn SystemSound(is_wanted: bool) -> Element {
             onchange: move |is_on| phone.set(|settings| settings.screen.share_audio = is_on),
             if let Some(note) = note {
                 div {
-                    class: if cfg!(target_family = "wasm") { "text-[10px] text-accent-amber/80 mt-0.5" } else { NOTE },
+                    class: if cfg!(target_family = "wasm") { "text-[12px] leading-snug text-txt-warning mt-1" } else { NOTE },
                     {texts.get(note)}
                 }
             }
@@ -399,19 +451,19 @@ pub(crate) fn ShareSettings(
             div {
                 role: "dialog",
                 "aria-label": texts.get("voice:streamSettings.title"),
-                class: "w-[260px] max-h-[calc(100vh-24px)] glass rounded-lg overflow-y-auto scrollbar-thin",
-                div { class: "px-3 py-2 border-b border-border-hard",
-                    div { class: "text-[14px] font-bold text-txt-primary",
+                class: "w-[320px] max-h-[calc(100vh-24px)] glass rounded-lg overflow-y-auto scrollbar-thin",
+                div { class: "px-4 pt-3.5 pb-3 border-b border-tint/[0.06]",
+                    div { class: "text-[14px] font-semibold text-txt-primary mb-1",
                         {texts.get("voice:streamSettings.title")}
                     }
+                    QualitySummary {}
                 }
-                div { class: "px-3 py-3", QualityControls {} }
-                div { class: "px-3 py-2 border-t border-border-hard", QualitySummary {} }
+                div { class: "px-4 py-3.5", QualityControls {} }
                 if can_stop {
-                    div { class: "px-3 pb-3 pt-1",
+                    div { class: "px-4 pb-4",
                         button {
                             r#type: "button",
-                            class: "w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-accent-rose hover:bg-accent-rose/80 text-white text-[13px] font-semibold transition-colors touch:min-h-10",
+                            class: "w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-accent-rose hover:bg-accent-rose/80 text-on-accent text-[13px] font-semibold transition-colors touch:min-h-10",
                             onclick: move |_| {
                                 onclose.call(());
                                 phone.act(Session::stop_sharing);
@@ -447,10 +499,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn automatic_quality_keeps_what_is_no_quality() {
+    fn leaving_it_to_the_app_keeps_what_is_no_quality() {
         let chosen = ScreenChoice {
-            height: Resolution::Lines(720),
-            fps: 30,
+            height: Some(Resolution::Lines(720)),
+            fps: Some(30),
             custom_bitrate_kbps: Some(9_000),
             codec: ScreenCodec::Vp9,
             share_audio: true,
@@ -458,12 +510,14 @@ mod tests {
             mode: ScreenMode::Text,
         };
 
-        let best = ScreenChoice {
+        let automatic = all_automatic(chosen);
+
+        let expected = ScreenChoice {
             share_audio: true,
             force_sdr: true,
-            mode: ScreenMode::Text,
             ..ScreenChoice::default()
         };
-        assert_eq!(best_quality(chosen), best);
+        assert_eq!(automatic, expected);
+        assert!(is_automatic(automatic) && !is_automatic(chosen));
     }
 }

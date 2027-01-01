@@ -448,7 +448,7 @@
     "startFailed": "Akış başlatılamadı.",
     "audioCaptureFailed": "Yakalama sistem sesiyle başlatılamadı. Sistemin desteklemiyorsa sistem sesini kapat.",
     "start": "Yayını başlat",
-    "subtitle": "Neyi paylaşacağını seç, kaliteyi ayarla, sonra başlat.",
+    "subtitle": "Ne paylaşacağını seç ve başla. Kalite kendiliğinden ayarlanır.",
     "stageIdle": "Henüz bir şey seçilmedi",
     "stageReady": "Yayına hazır",
     "permissionHintMac": "macOS, Veyvox'in Ekran Kaydı izni olana kadar ekran yakalamayı engeller. Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı bölümünde izin ver, sonra tekrar dene.",
@@ -459,6 +459,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Gelişmiş ayarlar",
+    "autoNote": "Veyvox, cihazının ve bağlantının kaldırabildiği en iyi görüntüyü kullanır, yetmediğinde kendiliğinden düşürür.",
+    "reduced": "Cihazını veya bağlantını yormamak için şimdilik düşürüldü.",
+    "allAutomatic": "Her şeyi otomatik yap",
     "title": "Yayın ayarları",
     "hostLimits": "{{host}} tarafından belirlenen sınırlar",
     "resolution": "Çözünürlük",
@@ -471,11 +475,9 @@
     "codec": "Codec",
     "forceSdrReselect": "SDR yakalama sona erdi. SDR'ye zorlamayla paylaşmayı sürdürmek için kaynağı yeniden seç.",
     "codecOption": {
-      "auto": "Otomatik kalite",
-      "recommended": "Önerilen codec: {{codec}}",
+      "auto": "Otomatik",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "Bit hızı",
@@ -504,13 +506,7 @@
     "systemAudioAddFailed": "Sistem sesi yayına eklenemedi.",
     "systemAudioAdding": "Sistem sesi ekleniyor…",
     "systemAudioLiveUnavailable": "Sistem sesi yalnızca bir yayın başlarken eklenebilir. Dahil etmek için yayını yeniden başlat.",
-    "softwareH264Fallback": "Donanım H264 kodlaması kullanılamıyor. Yazılım OpenH264 kullanılıyor; VP9 daha iyi performans gösterebilir.",
-    "degradation": {
-      "maintainResolution": "çözünürlüğü koru",
-      "maintainFramerate": "kare hızını koru",
-      "balanced": "dengeli"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Donanım H264 kodlaması kullanılamıyor. Yazılım OpenH264 kullanılıyor; VP9 daha iyi performans gösterebilir."
   },
   "stream": {
     "sharingYourScreen": "Ekranını paylaşıyorsun",

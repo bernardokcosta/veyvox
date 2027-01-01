@@ -448,7 +448,7 @@
     "startFailed": "Strömmen kunde inte startas.",
     "audioCaptureFailed": "Inspelningen med systemljud kunde inte startas. Stäng av systemljud om ditt system inte stöder det.",
     "start": "Starta stream",
-    "subtitle": "Välj vad du visar, finjustera kvaliteten, börja sedan.",
+    "subtitle": "Välj vad du vill dela och börja. Kvaliteten anpassar sig själv.",
     "stageIdle": "Inget valt ännu",
     "stageReady": "Redo att sända live",
     "permissionHintMac": "macOS blockerar skärminspelning tills Veyvox har skärminspelningsbehörighet. Ge den i Systeminställningar → Integritet och säkerhet → Skärminspelning och försök sedan igen.",
@@ -459,6 +459,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Avancerade inställningar",
+    "autoNote": "Veyvox använder den bästa bild som din enhet och anslutning klarar, och sänker den själv när det inte räcker.",
+    "reduced": "Sänkt tills vidare för att skona din enhet eller anslutning.",
+    "allAutomatic": "Gör allt automatiskt",
     "title": "Streaminställningar",
     "hostLimits": "Gränser från {{host}}",
     "resolution": "Upplösning",
@@ -471,11 +475,9 @@
     "codec": "Codec",
     "forceSdrReselect": "SDR-inspelningen avslutades. Välj källan igen för att fortsätta dela med tvingad SDR.",
     "codecOption": {
-      "auto": "Automatisk kvalitet",
-      "recommended": "Rekommenderad kodek: {{codec}}",
+      "auto": "Automatisk",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "Bitrate",
@@ -504,13 +506,7 @@
     "systemAudioAddFailed": "Kunde inte lägga till systemljud i strömmen.",
     "systemAudioAdding": "Lägger till systemljud…",
     "systemAudioLiveUnavailable": "Systemljud kan bara läggas till när en ström startar. Starta om strömmen för att ta med det.",
-    "softwareH264Fallback": "Hårdvaru-H264-kodning inte tillgänglig. Programvaru-OpenH264 används; VP9 kan prestera bättre.",
-    "degradation": {
-      "maintainResolution": "behåll upplösning",
-      "maintainFramerate": "behåll bildfrekvens",
-      "balanced": "balanserad"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Hårdvaru-H264-kodning inte tillgänglig. Programvaru-OpenH264 används; VP9 kan prestera bättre."
   },
   "stream": {
     "sharingYourScreen": "Du delar din skärm",

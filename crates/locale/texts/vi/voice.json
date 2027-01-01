@@ -448,7 +448,7 @@
     "startFailed": "Không thể bắt đầu luồng.",
     "audioCaptureFailed": "Không thể bắt đầu chụp với âm hệ thống. Hãy tắt âm hệ thống nếu hệ thống bạn không hỗ trợ.",
     "start": "Bắt đầu phát",
-    "subtitle": "Chọn thứ bạn hiện, chỉnh chất lượng, rồi bắt đầu.",
+    "subtitle": "Chọn nội dung cần chia sẻ rồi bắt đầu. Chất lượng tự điều chỉnh.",
     "stageIdle": "Chưa chọn gì",
     "stageReady": "Sẵn sàng phát trực tiếp",
     "permissionHintMac": "macOS chặn chụp màn hình tới khi Veyvox có quyền Ghi màn hình. Hãy cấp trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Ghi màn hình, rồi thử lại.",
@@ -459,6 +459,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Cài đặt nâng cao",
+    "autoNote": "Veyvox dùng hình ảnh tốt nhất mà thiết bị và kết nối của bạn đáp ứng được, và tự giảm khi không đủ.",
+    "reduced": "Tạm thời giảm để không làm nặng thiết bị hoặc kết nối của bạn.",
+    "allAutomatic": "Đặt mọi thứ về tự động",
     "title": "Cài đặt phát",
     "hostLimits": "Giới hạn từ {{host}}",
     "resolution": "Độ phân giải",
@@ -471,11 +475,9 @@
     "codec": "Codec",
     "forceSdrReselect": "Phiên ghi SDR đã kết thúc. Hãy chọn lại nguồn để tiếp tục chia sẻ với chế độ buộc dùng SDR.",
     "codecOption": {
-      "auto": "Chất lượng tự động",
-      "recommended": "Bộ mã hóa đề xuất: {{codec}}",
+      "auto": "Tự động",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "Bitrate",
@@ -504,13 +506,7 @@
     "systemAudioAddFailed": "Không thể thêm âm hệ thống vào luồng.",
     "systemAudioAdding": "Đang thêm âm hệ thống…",
     "systemAudioLiveUnavailable": "Âm hệ thống chỉ thêm được khi luồng bắt đầu. Hãy khởi động lại luồng để gồm nó.",
-    "softwareH264Fallback": "Mã hóa H264 phần cứng không khả dụng. Đang dùng OpenH264 phần mềm; VP9 có thể tốt hơn.",
-    "degradation": {
-      "maintainResolution": "giữ độ phân giải",
-      "maintainFramerate": "giữ tốc độ khung hình",
-      "balanced": "cân bằng"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Mã hóa H264 phần cứng không khả dụng. Đang dùng OpenH264 phần mềm; VP9 có thể tốt hơn."
   },
   "stream": {
     "sharingYourScreen": "Bạn đang chia sẻ màn hình",

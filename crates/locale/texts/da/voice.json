@@ -448,7 +448,7 @@
     "startFailed": "Strømmen kunne ikke startes.",
     "audioCaptureFailed": "Optagelsen med systemlyd kunne ikke startes. Slå systemlyd fra, hvis dit system ikke understøtter det.",
     "start": "Begynd stream",
-    "subtitle": "Vælg hvad du viser, finjustér kvaliteten, start derefter.",
+    "subtitle": "Vælg, hvad du vil dele, og gå i gang. Kvaliteten tilpasser sig selv.",
     "stageIdle": "Intet valgt endnu",
     "stageReady": "Klar til at gå live",
     "permissionHintMac": "macOS blokerer skærmoptagelse, indtil Veyvox har skærmoptagelsestilladelse. Giv den i Systemindstillinger → Anonymitet og sikkerhed → Skærmoptagelse, og prøv derefter igen.",
@@ -459,6 +459,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Avancerede indstillinger",
+    "autoNote": "Veyvox bruger det bedste billede, din enhed og forbindelse kan klare, og sænker det selv, når det ikke rækker.",
+    "reduced": "Sænket indtil videre for at skåne din enhed eller forbindelse.",
+    "allAutomatic": "Gør alt automatisk",
     "title": "Streamindstillinger",
     "hostLimits": "Grænser fra {{host}}",
     "resolution": "Opløsning",
@@ -471,11 +475,9 @@
     "codec": "Codec",
     "forceSdrReselect": "SDR-optagelsen sluttede. Vælg kilden igen for at fortsætte med tvungen SDR.",
     "codecOption": {
-      "auto": "Automatisk kvalitet",
-      "recommended": "Anbefalet codec: {{codec}}",
+      "auto": "Automatisk",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "Bitrate",
@@ -504,13 +506,7 @@
     "systemAudioAddFailed": "Kunne ikke tilføje systemlyd til strømmen.",
     "systemAudioAdding": "Tilføjer systemlyd…",
     "systemAudioLiveUnavailable": "Systemlyd kan kun tilføjes, når en strøm starter. Genstart strømmen for at tage den med.",
-    "softwareH264Fallback": "Hardware-H264-kodning ikke tilgængelig. Software-OpenH264 er i brug; VP9 performer måske bedre.",
-    "degradation": {
-      "maintainResolution": "behold opløsning",
-      "maintainFramerate": "behold billedhastighed",
-      "balanced": "balanceret"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Hardware-H264-kodning ikke tilgængelig. Software-OpenH264 er i brug; VP9 performer måske bedre."
   },
   "stream": {
     "sharingYourScreen": "Du deler din skærm",

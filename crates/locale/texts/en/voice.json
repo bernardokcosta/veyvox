@@ -486,7 +486,7 @@
     "startFailed": "The stream could not be started.",
     "audioCaptureFailed": "Could not start the capture with system audio. Turn off system audio if your system does not support it.",
     "start": "Start stream",
-    "subtitle": "Pick what to share, tune the quality, then start.",
+    "subtitle": "Pick what to share and start. The quality adjusts itself.",
     "stageIdle": "Nothing selected yet",
     "stageReady": "Ready to go live",
     "permissionHintMac": "macOS blocks screen capture until Veyvox has Screen Recording permission. Grant it in System Settings → Privacy & Security → Screen Recording, then try again.",
@@ -497,6 +497,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Advanced settings",
+    "autoNote": "Veyvox uses the best picture your device and connection can carry, and lowers it by itself when they can't.",
+    "reduced": "Lowered for now, to go easy on your device or connection.",
+    "allAutomatic": "Make everything automatic",
     "title": "Stream Settings",
     "hostLimits": "Limits set by {{host}}",
     "resolution": "Resolution",
@@ -509,11 +513,9 @@
     "codec": "Codec",
     "forceSdrReselect": "SDR capture ended. Select the source again to keep sharing with Force SDR.",
     "codecOption": {
-      "auto": "Automatic quality",
-      "recommended": "Recommended codec: {{codec}}",
+      "auto": "Automatic",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "Bitrate",
@@ -542,13 +544,7 @@
     "systemAudioAddFailed": "Could not add system audio to the stream.",
     "systemAudioAdding": "Adding system audio…",
     "systemAudioLiveUnavailable": "System audio can only be added when a stream starts. Restart the stream to include it.",
-    "softwareH264Fallback": "Hardware H264 encoding is unavailable. Software OpenH264 is in use; VP9 may perform better.",
-    "degradation": {
-      "maintainResolution": "hold resolution",
-      "maintainFramerate": "hold framerate",
-      "balanced": "balanced"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Hardware H264 encoding is unavailable. Software OpenH264 is in use; VP9 may perform better."
   },
   "stream": {
     "sharingYourScreen": "You are sharing your screen",

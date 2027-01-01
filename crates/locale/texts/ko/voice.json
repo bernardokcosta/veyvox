@@ -445,7 +445,7 @@
     "startFailed": "스트림을 시작할 수 없습니다.",
     "audioCaptureFailed": "시스템 오디오로 캡처를 시작할 수 없습니다. 시스템이 지원하지 않으면 시스템 오디오를 끄세요.",
     "start": "스트림 시작",
-    "subtitle": "표시할 내용을 고르고 품질을 조정하고 시작하세요.",
+    "subtitle": "공유할 항목을 고르고 시작하세요. 화질은 자동으로 조절됩니다.",
     "stageIdle": "아직 선택되지 않음",
     "stageReady": "라이브 준비됨",
     "permissionHintMac": "Veyvox에 화면 기록 권한이 있을 때까지 macOS는 화면 캡처를 차단합니다. 시스템 설정 → 개인정보 보호 및 보안 → 화면 기록에서 허용한 뒤 다시 시도하세요.",
@@ -456,6 +456,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "고급 설정",
+    "autoNote": "Veyvox는 기기와 연결이 감당할 수 있는 가장 좋은 화질을 사용하고, 부족하면 스스로 낮춥니다.",
+    "reduced": "기기나 연결에 부담을 주지 않도록 잠시 낮췄습니다.",
+    "allAutomatic": "모두 자동으로 설정",
     "title": "스트림 설정",
     "hostLimits": "{{host}}의 제한",
     "resolution": "해상도",
@@ -468,11 +472,9 @@
     "codec": "코덱",
     "forceSdrReselect": "SDR 캡처가 종료되었습니다. SDR 강제를 유지한 채 공유하려면 소스를 다시 선택하세요.",
     "codecOption": {
-      "auto": "자동 품질",
-      "recommended": "권장 코덱: {{codec}}",
+      "auto": "자동",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "비트레이트",
@@ -501,13 +503,7 @@
     "systemAudioAddFailed": "스트림에 시스템 오디오를 추가할 수 없습니다.",
     "systemAudioAdding": "시스템 오디오 추가 중…",
     "systemAudioLiveUnavailable": "시스템 오디오는 스트림 시작 때만 추가할 수 있습니다. 포함하려면 스트림을 다시 시작하세요.",
-    "softwareH264Fallback": "하드웨어 H264 인코딩을 사용할 수 없습니다. 소프트웨어 OpenH264 사용 중. VP9가 더 나을 수 있습니다.",
-    "degradation": {
-      "maintainResolution": "해상도 유지",
-      "maintainFramerate": "프레임레이트 유지",
-      "balanced": "균형"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "하드웨어 H264 인코딩을 사용할 수 없습니다. 소프트웨어 OpenH264 사용 중. VP9가 더 나을 수 있습니다."
   },
   "stream": {
     "sharingYourScreen": "화면을 공유하고 있습니다",

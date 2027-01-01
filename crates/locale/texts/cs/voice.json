@@ -454,7 +454,7 @@
     "startFailed": "Tok se nepodařilo spustit.",
     "audioCaptureFailed": "Zachytávání se systémovým zvukem se nepodařilo spustit. Vypni systémový zvuk, pokud jej tvůj systém neumí.",
     "start": "Spustit stream",
-    "subtitle": "Vyber, co ukázat, dolaď kvalitu, pak začni.",
+    "subtitle": "Vyberte, co chcete sdílet, a začněte. Kvalita se přizpůsobí sama.",
     "stageIdle": "Zatím nic nevybráno",
     "stageReady": "Připraveno k vysílání",
     "permissionHintMac": "macOS blokuje zachytávání obrazovky, dokud Veyvox nemá povolení „Nahrávání obrazovky”. Uděl je v Nastavení systému → Soukromí a zabezpečení → Nahrávání obrazovky, pak to zkus znovu.",
@@ -465,6 +465,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Pokročilá nastavení",
+    "autoNote": "Veyvox používá nejlepší obraz, který vaše zařízení a připojení zvládnou, a sám ho sníží, když nestačí.",
+    "reduced": "Prozatím sníženo, aby se ulevilo vašemu zařízení nebo připojení.",
+    "allAutomatic": "Nastavit vše automaticky",
     "title": "Nastavení streamu",
     "hostLimits": "Limity od {{host}}",
     "resolution": "Rozlišení",
@@ -477,11 +481,9 @@
     "codec": "Kodek",
     "forceSdrReselect": "Záznam SDR skončil. Pro další sdílení s vynuceným SDR vyber zdroj znovu.",
     "codecOption": {
-      "auto": "Automatická kvalita",
-      "recommended": "Doporučený kodek: {{codec}}",
+      "auto": "Automatický",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "Bitrate",
@@ -510,13 +512,7 @@
     "systemAudioAddFailed": "Systémový zvuk se do toku nepodařilo přidat.",
     "systemAudioAdding": "Přidávání systémového zvuku…",
     "systemAudioLiveUnavailable": "Systémový zvuk lze přidat jen při startu toku. Pro zapojení tok restartuj.",
-    "softwareH264Fallback": "Hardwarové kódování H264 nedostupné. Použit softwarový OpenH264; VP9 může fungovat lépe.",
-    "degradation": {
-      "maintainResolution": "držet rozlišení",
-      "maintainFramerate": "držet snímky",
-      "balanced": "vyváženě"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Hardwarové kódování H264 nedostupné. Použit softwarový OpenH264; VP9 může fungovat lépe."
   },
   "stream": {
     "sharingYourScreen": "Sdílíš svou obrazovku",

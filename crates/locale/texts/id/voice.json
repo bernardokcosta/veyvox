@@ -448,7 +448,7 @@
     "startFailed": "Stream tidak dapat dimulai.",
     "audioCaptureFailed": "Tangkapan dengan audio sistem tidak dapat dimulai. Matikan audio sistem jika sistem Anda tak mendukungnya.",
     "start": "Mulai stream",
-    "subtitle": "Pilih yang ditampilkan, setel kualitas, lalu mulai.",
+    "subtitle": "Pilih yang ingin dibagikan, lalu mulai. Kualitasnya menyesuaikan sendiri.",
     "stageIdle": "Belum ada dipilih",
     "stageReady": "Siap live",
     "permissionHintMac": "macOS memblokir tangkapan layar hingga Veyvox punya izin Perekaman Layar. Beri di Pengaturan Sistem → Privasi & Keamanan → Perekaman Layar, lalu coba lagi.",
@@ -459,6 +459,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Pengaturan lanjutan",
+    "autoNote": "Veyvox memakai gambar terbaik yang sanggup ditangani perangkat dan koneksimu, dan menurunkannya sendiri saat tidak cukup.",
+    "reduced": "Diturunkan untuk sementara agar tidak membebani perangkat atau koneksimu.",
+    "allAutomatic": "Jadikan semuanya otomatis",
     "title": "Pengaturan Stream",
     "hostLimits": "Batas dari {{host}}",
     "resolution": "Resolusi",
@@ -471,11 +475,9 @@
     "codec": "Codec",
     "forceSdrReselect": "Perekaman SDR berakhir. Pilih ulang sumber untuk melanjutkan berbagi dengan Paksa SDR.",
     "codecOption": {
-      "auto": "Kualitas otomatis",
-      "recommended": "Kodek yang disarankan: {{codec}}",
+      "auto": "Otomatis",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "Bitrate",
@@ -504,13 +506,7 @@
     "systemAudioAddFailed": "Tidak dapat menambah audio sistem ke stream.",
     "systemAudioAdding": "Menambah audio sistem…",
     "systemAudioLiveUnavailable": "Audio sistem hanya dapat ditambah saat stream mulai. Mulai ulang stream untuk menyertakannya.",
-    "softwareH264Fallback": "Enkoding H264 perangkat keras tak tersedia. OpenH264 perangkat lunak dipakai; VP9 mungkin lebih baik.",
-    "degradation": {
-      "maintainResolution": "pertahankan resolusi",
-      "maintainFramerate": "pertahankan framerate",
-      "balanced": "seimbang"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Enkoding H264 perangkat keras tak tersedia. OpenH264 perangkat lunak dipakai; VP9 mungkin lebih baik."
   },
   "stream": {
     "sharingYourScreen": "Anda sedang membagikan layar",

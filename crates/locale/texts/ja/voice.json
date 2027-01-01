@@ -445,7 +445,7 @@
     "startFailed": "ストリームを開始不可。",
     "audioCaptureFailed": "システム音声付きキャプチャを開始不可。非対応ならシステム音声をオフ。",
     "start": "配信開始",
-    "subtitle": "表示内容を選択し品質調整して開始。",
+    "subtitle": "共有するものを選んで開始します。画質は自動で調整されます。",
     "stageIdle": "未選択",
     "stageReady": "ライブ準備完了",
     "permissionHintMac": "Veyvoxが画面収録権限を持つまでmacOSは画面キャプチャをブロック。システム設定 → プライバシーとセキュリティ → 画面収録で付与し再試行。",
@@ -456,6 +456,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "詳細設定",
+    "autoNote": "Veyvox は、お使いのデバイスと回線で出せる最高の画質を使い、足りないときは自動で下げます。",
+    "reduced": "デバイスや回線の負担を減らすため、一時的に下げています。",
+    "allAutomatic": "すべて自動にする",
     "title": "配信設定",
     "hostLimits": "{{host}} の制限",
     "resolution": "解像度",
@@ -468,11 +472,9 @@
     "codec": "コーデック",
     "forceSdrReselect": "SDRキャプチャが終了しました。SDR強制を使って共有を続けるには、ソースを選び直してください。",
     "codecOption": {
-      "auto": "自動画質",
-      "recommended": "推奨コーデック：{{codec}}",
+      "auto": "自動",
       "vp9": "VP9",
       "h264": "H264",
-
       "h265": "H265"
     },
     "bitrate": "ビットレート",
@@ -501,13 +503,7 @@
     "systemAudioAddFailed": "システム音声をストリームに追加不可。",
     "systemAudioAdding": "システム音声を追加中…",
     "systemAudioLiveUnavailable": "システム音声はストリーム開始時のみ追加可能。含めるには再起動。",
-    "softwareH264Fallback": "ハードウェアH264符号化不可。ソフトウェアOpenH264使用; VP9が良好な可能性。",
-    "degradation": {
-      "maintainResolution": "解像度維持",
-      "maintainFramerate": "フレームレート維持",
-      "balanced": "均衡"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "ハードウェアH264符号化不可。ソフトウェアOpenH264使用; VP9が良好な可能性。"
   },
   "stream": {
     "sharingYourScreen": "画面を共有しています",

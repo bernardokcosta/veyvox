@@ -5,12 +5,11 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 use veyvox_call::{Receive, engine::Cue, session::Session};
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::admin::Resolution;
 
 use super::{
     super::{
-        Film, Fit, Phone, ShareSettings, menu::VolumeLine, percent, tiles::Tile, use_call,
-        use_person_menu, use_phone,
+        Film, Fit, Phone, ShareSettings, menu::VolumeLine, percent, quality::size_and_rate,
+        tiles::Tile, use_call, use_person_menu, use_phone,
     },
     Lead, Showing,
     health::TroubleLine,
@@ -364,11 +363,7 @@ fn OwnQuality() -> Element {
     let layers = use_layers();
     let mut button = use_signal(|| None::<Handle>);
     let mut open = use_signal(|| None::<Handle>);
-    let choice = use_call(|session: &Session| session.settings().screen.fitted(session.limits()));
-    let height = match choice.height {
-        Resolution::Lines(lines) => lines.to_string(),
-        Resolution::Native => "native".to_owned(),
-    };
+    let plan = use_call(Session::share_plan);
     rsx! {
         div { class: "p-3",
             div { class: "text-xs text-txt-tertiary mb-2 font-medium uppercase tracking-wider",
@@ -386,15 +381,7 @@ fn OwnQuality() -> Element {
                     let next = button().filter(|_| open.peek().is_none());
                     open.set(next);
                 },
-                span {
-                    {
-                        texts
-                            .fill(
-                                "voice:stream.qualityValue",
-                                &[("height", &height), ("fps", &choice.fps)],
-                            )
-                    }
-                }
+                span { {size_and_rate(texts, &plan)} }
                 Icon { shape: shapes::MENU_DOWN, size: 12 }
             }
             if let Some(at) = open() {

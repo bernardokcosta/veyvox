@@ -120,6 +120,8 @@ pub(crate) fn sent(counters: &mut Counters, stats: &Stats, names: &HashMap<Strin
                     let is_slow = stat.quality_limitation_reason.as_deref() == Some("cpu");
                     let others = counters.is_share_overloaded.unwrap_or_default();
                     counters.is_share_overloaded = Some(is_slow || others);
+                    counters.share_pictures += many(stat.frames_encoded);
+                    counters.share_encode_ms += many(stat.total_encode_time * 1000.0);
                 }
             }
             _ => {}

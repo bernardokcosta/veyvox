@@ -4,6 +4,7 @@ use rstest::rstest;
 use serde_json::json;
 use veyvox_protocol::{
     ActiveCall, CallState, ServerEvent, VoiceEnd,
+    admin::Resolution,
     media::{Direction, Track},
 };
 
@@ -1112,7 +1113,7 @@ fn a_share_goes_on_without_a_sound_that_cannot_be_captured() {
 #[test]
 fn another_codec_is_the_same_share_sent_anew() {
     let mut scene = Scene::sharing();
-    scene.change(|it| it.screen.fps = 30);
+    scene.change(|it| it.screen.fps = Some(30));
     assert_eq!(scene.published(), [Source::Screen]);
 
     scene.change(|it| it.screen.codec = ScreenCodec::Vp9);
@@ -1141,7 +1142,7 @@ fn a_share_is_h265_until_somebody_who_watches_cannot_play_it() {
             source: Source::Screen,
         },
     );
-    scene.change(|it| it.screen.fps = 30);
+    scene.change(|it| it.screen.fps = Some(30));
     assert_eq!(scene.codecs, [Codec::H265, Codec::H264]);
     assert!(scene.session.is_sharing());
 }
@@ -1221,8 +1222,55 @@ fn a_computer_that_cannot_keep_up_shares_fewer_pictures() {
     }
 
     let capture = scene.setup.screen.as_ref().unwrap().capture;
-    assert_eq!(capture.framerate, 30);
-    assert_eq!(scene.session.settings().screen.fps, 60);
+    assert_eq!((capture.size, capture.framerate), (Some((1280, 720)), 60));
+    assert_eq!(scene.session.most_framerate(), Some(60));
+
+    // What somebody asks for counts again at once.
+    scene.change(|it| it.screen.height = Some(Resolution::Lines(1080)));
+    let capture = scene.setup.screen.as_ref().unwrap().capture;
+    assert_eq!((capture.size, capture.framerate), (Some((1920, 1080)), 60));
+    assert_eq!(scene.session.most_framerate(), None);
+}
+
+#[test]
+fn a_share_gets_smaller_when_its_encoder_takes_long_beside_a_game() {
+    let size_after = |is_beside_game: bool| {
+        let mut scene = Scene::sharing();
+        scene.act(|it, _| it.set_beside_game(is_beside_game));
+        let mut counters = Counters {
+            is_share_overloaded: Some(false),
+            ..Counters::default()
+        };
+        for _ in 0..20 {
+            scene.now += seconds(1);
+            counters.share_pictures += 60;
+            counters.share_encode_ms += 60 * 14;
+            scene.act(|it, now| it.heard(EngineNews::Counters(1, counters), now));
+        }
+        scene.setup.screen.as_ref().unwrap().capture.size
+    };
+
+    assert_eq!(size_after(false), Some((1920, 1080)));
+    assert_eq!(size_after(true), Some((1280, 720)));
+}
+
+#[test]
+fn a_share_gets_smaller_on_a_narrow_upload() {
+    let mut scene = Scene::sharing();
+    let mut counters = Counters {
+        is_share_overloaded: Some(false),
+        upload_kbps: Some(4_000),
+        ..Counters::default()
+    };
+    for _ in 0..20 {
+        scene.now += seconds(1);
+        counters.picture_bytes += 3_800 * 1000 / 8;
+        scene.act(|it, now| it.heard(EngineNews::Counters(1, counters), now));
+    }
+
+    let capture = scene.setup.screen.as_ref().unwrap().capture;
+    assert_eq!(capture.size, Some((1280, 720)));
+    assert_eq!(scene.published(), [Source::Screen]);
 }
 
 #[test]
