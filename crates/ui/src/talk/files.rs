@@ -248,7 +248,6 @@ fn Sound(file: ReadSignal<Attachment>) -> Element {
                     Song {
                         film,
                         length_ms: length_ms(&file),
-                        height: 32,
                         onsave: move |()| save.call(()),
                     }
                 }

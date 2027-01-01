@@ -166,14 +166,14 @@
   "player": {
     "play": "再生",
     "pause": "一時停止",
+    "again": "もう一度再生",
     "mute": "ミュート",
     "unmute": "ミュート解除",
     "volume": "音量",
     "position": "再生位置",
     "more": "その他のオプション",
     "download": "ダウンロード",
-    "speed": "再生速度",
-    "normal": "標準"
+    "speed": "再生速度"
   },
   "engine": {
     "loading": "ゲームとプレーヤーに必要なものを読み込んでいます… {{percent}}%",

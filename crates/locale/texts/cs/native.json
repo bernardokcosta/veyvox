@@ -166,14 +166,14 @@
   "player": {
     "play": "Přehrát",
     "pause": "Pozastavit",
+    "again": "Přehrát znovu",
     "mute": "Ztlumit",
     "unmute": "Zapnout zvuk",
     "volume": "Hlasitost",
     "position": "Pozice",
     "more": "Další možnosti",
     "download": "Stáhnout",
-    "speed": "Rychlost přehrávání",
-    "normal": "Normální"
+    "speed": "Rychlost přehrávání"
   },
   "engine": {
     "loading": "Načítání toho, na čem běží hry a přehrávače… {{percent}} %",

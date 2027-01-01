@@ -166,14 +166,14 @@
   "player": {
     "play": "Redă",
     "pause": "Pune pe pauză",
+    "again": "Redă din nou",
     "mute": "Dezactivează sunetul",
     "unmute": "Activează sunetul",
     "volume": "Volum",
     "position": "Poziție",
     "more": "Mai multe opțiuni",
     "download": "Descarcă",
-    "speed": "Viteza de redare",
-    "normal": "Normală"
+    "speed": "Viteza de redare"
   },
   "engine": {
     "loading": "Se încarcă ce le trebuie jocurilor și playerelor… {{percent}}%",

@@ -1605,9 +1605,17 @@ video {
   left: 0.25rem;
   right: 0.25rem;
 }
+.inset-x-2 {
+  left: 0.5rem;
+  right: 0.5rem;
+}
 .inset-x-2\.5 {
   left: 0.625rem;
   right: 0.625rem;
+}
+.inset-x-6 {
+  left: 1.5rem;
+  right: 1.5rem;
 }
 .inset-y-0 {
   top: 0px;
@@ -2086,9 +2094,6 @@ video {
 .ml-3 {
   margin-left: 0.75rem;
 }
-.ml-4 {
-  margin-left: 1rem;
-}
 .ml-7 {
   margin-left: 1.75rem;
 }
@@ -2100,9 +2105,6 @@ video {
 }
 .ml-\[18px\] {
   margin-left: 18px;
-}
-.ml-\[5px\] {
-  margin-left: 5px;
 }
 .ml-auto {
   margin-left: auto;
@@ -2364,9 +2366,6 @@ video {
 }
 .h-\[45vh\] {
   height: calc(45*var(--app-vh));
-}
-.h-\[46px\] {
-  height: 46px;
 }
 .h-\[52px\] {
   height: 52px;
@@ -2740,9 +2739,6 @@ video {
 .w-\[50\%\] {
   width: 50%;
 }
-.w-\[52px\] {
-  width: 52px;
-}
 .w-\[5px\] {
   width: 5px;
 }
@@ -2850,6 +2846,9 @@ video {
 }
 .max-w-3xl {
   max-width: 48rem;
+}
+.max-w-4xl {
+  max-width: 56rem;
 }
 .max-w-56 {
   max-width: 14rem;
@@ -3006,6 +3005,10 @@ video {
 }
 .translate-x-full {
   --tw-translate-x: 100%;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+.translate-y-1 {
+  --tw-translate-y: 0.25rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 .-rotate-90 {
@@ -3434,9 +3437,6 @@ video {
 .rounded-\[20px\] {
   border-radius: 20px;
 }
-.rounded-\[2px\] {
-  border-radius: 2px;
-}
 .rounded-\[3px\] {
   border-radius: 3px;
 }
@@ -3510,9 +3510,6 @@ video {
 }
 .border-4 {
   border-width: 4px;
-}
-.border-\[3px\] {
-  border-width: 3px;
 }
 .border-x {
   border-left-width: 1px;
@@ -3684,9 +3681,6 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
 }
-.border-white\/25 {
-  border-color: rgb(255 255 255 / 0.25);
-}
 .border-l-accent-amber {
   --tw-border-opacity: 1;
   border-left-color: rgb(var(--accent-amber) / var(--tw-border-opacity, 1));
@@ -3709,14 +3703,6 @@ video {
 .border-l-accent-sky {
   --tw-border-opacity: 1;
   border-left-color: rgb(var(--accent-sky) / var(--tw-border-opacity, 1));
-}
-.border-t-white {
-  --tw-border-opacity: 1;
-  border-top-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
-}
-.bg-\[\#333\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(51 51 51 / var(--tw-bg-opacity, 1));
 }
 .bg-accent-amber {
   --tw-bg-opacity: 1;
@@ -4398,9 +4384,6 @@ video {
 .pl-9 {
   padding-left: 2.25rem;
 }
-.pl-\[10px\] {
-  padding-left: 10px;
-}
 .pr-0\.5 {
   padding-right: 0.125rem;
 }
@@ -4428,9 +4411,6 @@ video {
 .pr-8 {
   padding-right: 2rem;
 }
-.pr-\[10px\] {
-  padding-right: 10px;
-}
 .ps-5 {
   padding-inline-start: 1.25rem;
 }
@@ -4445,9 +4425,6 @@ video {
 }
 .pt-1\.5 {
   padding-top: 0.375rem;
-}
-.pt-10 {
-  padding-top: 2.5rem;
 }
 .pt-14 {
   padding-top: 3.5rem;
@@ -5048,6 +5025,10 @@ video {
   --tw-blur: blur(24px);
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
+.drop-shadow-lg {
+  --tw-drop-shadow: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}
 .\!filter {
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow) !important;
 }
@@ -5071,6 +5052,11 @@ video {
 }
 .transition-\[filter\] {
   transition-property: filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.transition-\[height\] {
+  transition-property: height;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
@@ -5098,6 +5084,9 @@ video {
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+.duration-100 {
+  transition-duration: 100ms;
 }
 .duration-150 {
   transition-duration: 150ms;
@@ -5898,25 +5887,6 @@ video {
 [data-theme='light'] .code-mark { color: hsl(119, 34%, 47%); }
 [data-theme='light'] .code-loud { color: hsl(230, 8%, 24%); }
 
-/* The controls of films and songs, in the colours that browsers give theirs. */
-.film-cover, .film-bar, .film-menu {
-  --film: 255, 255, 255;
-  color: rgb(var(--film));
-}
-
-.film-bar { background-color: #3b3b3b; }
-.film-menu { background-color: #424242; }
-
-/* What lies on a picture stays white. */
-[data-theme='light'] .film-bar,
-[data-theme='light'] .film-menu { --film: 0, 0, 0; }
-[data-theme='light'] .film-bar { background-color: #f1f3f4; }
-[data-theme='light'] .film-menu { background-color: #fff; }
-
-.film-pressed,
-.film-button:hover,
-.film-button:focus-visible { background-color: rgba(var(--film), 0.1); }
-
 /* Boxes to tick and to choose from, in the colours that browsers give theirs. */
 .tick {
   background-color: #3b3b3b;
@@ -6388,8 +6358,8 @@ video {
   --tw-ring-color: rgb(var(--accent-primary) / 0.6);
 }
 
-.focus-visible\:ring-current:focus-visible {
-  --tw-ring-color: currentColor;
+.focus-visible\:ring-white\/70:focus-visible {
+  --tw-ring-color: rgb(255 255 255 / 0.7);
 }
 
 .focus-visible\:ring-offset-2:focus-visible {
@@ -6498,6 +6468,10 @@ video {
 
 @media (hover: hover) and (pointer: fine) {
 
+  .group\/line:hover .group-hover\/line\:h-1\.5 {
+    height: 0.375rem;
+  }
+
   .group:hover .group-hover\:scale-105 {
     --tw-scale-x: 1.05;
     --tw-scale-y: 1.05;
@@ -6590,7 +6564,11 @@ video {
   }
 }
 
-.group\/line:focus .group-focus\/line\:opacity-100 {
+.group\/line:focus-visible .group-focus-visible\/line\:h-1\.5 {
+  height: 0.375rem;
+}
+
+.group\/line:focus-visible .group-focus-visible\/line\:opacity-100 {
   opacity: 1;
 }
 

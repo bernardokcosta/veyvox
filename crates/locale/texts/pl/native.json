@@ -166,14 +166,14 @@
   "player": {
     "play": "Odtwórz",
     "pause": "Wstrzymaj",
+    "again": "Odtwórz ponownie",
     "mute": "Wycisz",
     "unmute": "Wyłącz wyciszenie",
     "volume": "Głośność",
     "position": "Pozycja",
     "more": "Więcej opcji",
     "download": "Pobierz",
-    "speed": "Szybkość odtwarzania",
-    "normal": "Normalna"
+    "speed": "Szybkość odtwarzania"
   },
   "engine": {
     "loading": "Wczytywanie tego, na czym działają gry i odtwarzacze… {{percent}}%",

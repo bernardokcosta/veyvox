@@ -166,14 +166,14 @@
   "player": {
     "play": "Play",
     "pause": "Pause",
+    "again": "Play again",
     "mute": "Mute",
     "unmute": "Unmute",
     "volume": "Volume",
     "position": "Position",
     "more": "More options",
     "download": "Download",
-    "speed": "Playback speed",
-    "normal": "Normal"
+    "speed": "Playback speed"
   },
   "engine": {
     "loading": "Loading what games and players run on… {{percent}}%",

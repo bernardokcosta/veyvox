@@ -8,7 +8,7 @@ same components (`crates/ui`) and the same stylesheet.
 | Path | What |
 |---|---|
 | `crates/ui/styles/base.css` | colours, glass, inputs, animations |
-| `crates/ui/styles/{stickers,emoji,touch,motion,code,films,fields}.css` | one part each. A later one can change what an earlier one says |
+| `crates/ui/styles/{stickers,emoji,touch,motion,code,fields}.css` | one part each. A later one can change what an earlier one says |
 | `crates/ui/styles/tailwind.config.mjs` | the names that Tailwind has for the colours, and the variants `desktop:` and `touch:` |
 | `crates/ui/assets/style.css` | **written by `pnpm style`**, never by hand |
 | `crates/ui/assets/{fonts,icons,sounds}` | what is packed into the clients |
@@ -305,7 +305,12 @@ On a phone and under a finger every field has letters of 16px, with `!important`
 with smaller ones gets the focus. A new field needs nothing for that.
 
 Boxes to tick, sliders, choices and switches are drawn by `parts/controls.rs`, not by the system: they look the same in every client.
-`fields.css` and `films.css` give them the colours that browsers give theirs.
+`fields.css` gives them the colours that browsers give theirs.
+
+**Films and songs** (`crates/ui/src/films/`) have the same player everywhere. A film nobody played yet shows its picture, a
+large button in `accent-primary` and how long it is. While it plays its buttons are on `glass-bubble` over it and go after
+2.5 s without a movement; then a thin line at the bottom still says how far it is. The line of time says the moment under
+the mouse. Space, the arrows, `M` and `F` do what one expects.
 
 ---
 

@@ -8,19 +8,21 @@ use veyvox_client::time::sleep;
 
 use super::{
     Film, Phase,
-    controls::{Fill, More, PlayKnob, Position, Time, Volume},
+    controls::{Fill, MainKnob, More, PlayKnob, Position, Speed, Time, Volume, share, written},
     screen::Screen,
 };
 use crate::{
     calls::use_look,
     host::use_host,
-    layers::{Above, Kind, focus},
+    layers::{Above, Kind, focus, use_menu},
+    layout::use_layout,
+    parts::Spinner,
 };
 
 /// How long the mouse rests before the buttons go, while it plays.
 const REST: Duration = Duration::from_millis(2500);
 /// Below this width not every button has room.
-const NARROW: f64 = 260.0;
+const NARROW: f64 = 280.0;
 /// How far the keys go.
 const JUMP_MS: u64 = 5_000;
 const VOLUME_STEP: u16 = 10;
@@ -73,6 +75,7 @@ fn press(film: Film, key: &Key) -> bool {
         Key::Named(NamedKey::ArrowDown) => {
             film.set_volume(showing.loudness().saturating_sub(VOLUME_STEP));
         }
+        Key::Character(text) if text.eq_ignore_ascii_case("m") => film.toggle_sound(),
         _ => return false,
     }
     true
@@ -106,7 +109,7 @@ pub(crate) fn Player(
         if is_full() {
             div { class: "w-full h-full bg-black" }
             Above { kind: Kind::Dialog, ondismiss: move |()| fill.call(false),
-                div { class: "fixed inset-0 z-[300] bg-black",
+                div { class: "fixed inset-0 z-[200] bg-black",
                     Shown {
                         film,
                         still,
@@ -140,22 +143,29 @@ fn Shown(
     onsave: Callback<()>,
 ) -> Element {
     let cover = use_cover();
+    let menu = use_menu();
+    let is_pocket = use_layout().is_pocket();
     let mut is_narrow = use_signal(|| false);
     let showing = film.now();
-    let is_covered = showing.moment.state != FilmState::Playing || (cover.is_near)();
+    let is_covered =
+        showing.moment.state != FilmState::Playing || (cover.is_near)() || menu.is_open();
     // Before the first picture there is the one that was made of it, and nothing else.
     let has_begun =
         showing.is_seen && (showing.moment.at_ms > 0 || showing.is_wanted() || still.is_none());
     let has_sound = showing.facts.has_sound || showing.phase != Phase::Open;
-    let is_loading = showing.phase == Phase::Opening
-        || (showing.phase == Phase::Open && showing.moment.state == FilmState::Waiting);
+    let is_loading = showing.is_wanted()
+        && (showing.phase == Phase::Opening || showing.moment.state == FilmState::Waiting);
     let is_bare = still.is_none() && !has_begun;
+    let is_over = showing.moment.state == FilmState::Over;
+    // Nobody played it yet, so there is nothing to change about it either.
+    let is_fresh = !is_over && !showing.is_wanted() && showing.moment.at_ms == 0;
+    let length = showing.facts.length_ms.or(length_ms);
+    let part = length.map_or(0.0, |length| share(showing.moment.at_ms, length));
     rsx! {
         div {
             tabindex: "0",
-            class: "relative w-full h-full overflow-hidden outline-none film-cover",
-            // What browsers show before the first picture.
-            class: if is_bare { "bg-[#333]" },
+            class: "relative w-full h-full overflow-hidden outline-none",
+            class: if is_bare { "bg-surface-input" },
             class: if !is_covered { "cursor-none" },
             onmounted: move |event| async move {
                 if is_full {
@@ -172,12 +182,27 @@ fn Shown(
                     }
                 }
             },
-            onmousemove: move |_| cover.show(),
+            onmousemove: move |_| {
+                // A finger has no way to come near before it presses.
+                if !is_pocket {
+                    cover.show();
+                }
+            },
             onmouseleave: move |_| cover.hide(),
-            onclick: move |_| film.toggle(),
+            onclick: move |_| {
+                if is_pocket && !is_covered {
+                    cover.show();
+                } else {
+                    film.toggle();
+                }
+            },
             ondoubleclick: move |_| onfill.call(()),
             onkeydown: move |event| {
-                if press(film, &event.key()) {
+                let is_fill = matches!(event.key(), Key::Character(text) if text.eq_ignore_ascii_case("f"));
+                if is_fill {
+                    onfill.call(());
+                }
+                if is_fill || press(film, &event.key()) {
                     event.prevent_default();
                     event.stop_propagation();
                     cover.show();
@@ -188,57 +213,88 @@ fn Shown(
                 img { src: "{still}", alt: "", class: "absolute inset-0 w-full h-full object-contain" }
             }
             if is_loading {
-                div { class: "absolute inset-0 flex items-center justify-center pointer-events-none",
-                    div { class: "w-9 h-9 rounded-full border-[3px] border-white/25 border-t-white animate-spin" }
+                div { class: "absolute inset-0 flex items-center justify-center pointer-events-none text-white drop-shadow-lg",
+                    Spinner { size: if is_full { 56 } else { 40 } }
                 }
             }
-            div {
-                class: "absolute inset-x-0 bottom-0 pt-10 transition-opacity duration-200",
-                class: if is_covered { "opacity-100" } else { "opacity-0 pointer-events-none" },
-                style: "background:linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.45) 50%, rgba(0,0,0,0) 100%)",
-                div { class: "flex items-center pl-2 pr-2 h-10",
-                    PlayKnob { film }
-                    div { class: "ml-2 flex-1 min-w-0", Time { film, length_ms, is_short: is_narrow() } }
-                    div {
-                        class: "flex items-center",
-                        class: if !is_narrow() { "gap-4" },
-                        if has_sound && !is_narrow() {
-                            Volume { film }
-                        }
-                        Fill { is_full, onpress: onfill }
-                        More { film, has_sound: has_sound && is_narrow(), onsave }
+            if is_fresh || is_over {
+                div { class: "absolute inset-0 flex items-center justify-center pointer-events-none",
+                    div { class: "pointer-events-auto",
+                        MainKnob { film, size: if is_full { 72 } else { 52 } }
                     }
                 }
-                div { class: "px-4 pb-3.5", Position { film } }
+            }
+            if is_fresh {
+                if let Some(length) = length {
+                    div {
+                        class: "absolute left-2 bottom-2 px-2 py-1 rounded-lg glass-bubble text-[11px] font-medium leading-none text-txt-primary pointer-events-none",
+                        style: "font-variant-numeric:tabular-nums",
+                        {written(length)}
+                    }
+                }
+                div { class: "absolute right-2 bottom-2 rounded-lg glass-bubble flex",
+                    Fill { is_full, onpress: onfill }
+                    More { film, menu, onsave }
+                }
+            } else {
+                // How far it is stays to be seen.
+                div {
+                    class: "absolute left-0 bottom-0 h-0.5 bg-accent-primary pointer-events-none transition-opacity duration-200",
+                    class: if is_covered { "opacity-0" } else { "opacity-100" },
+                    style: "width:{part * 100.0}%",
+                }
+                div {
+                    class: "absolute flex justify-center transition-all duration-200",
+                    class: if is_full { "inset-x-6 bottom-6" } else { "inset-x-2 bottom-2" },
+                    class: if is_covered { "opacity-100" } else { "opacity-0 translate-y-1 pointer-events-none" },
+                    div {
+                        class: "w-full max-w-4xl rounded-xl glass-bubble px-1.5 pt-1.5 pb-1 cursor-default",
+                        onclick: move |event| event.stop_propagation(),
+                        ondoubleclick: move |event| event.stop_propagation(),
+                        div { class: "px-1.5", Position { film } }
+                        div { class: "flex items-center gap-0.5",
+                            PlayKnob { film }
+                            if has_sound && !is_narrow() {
+                                Volume { film }
+                            }
+                            div { class: "ml-1.5 flex-1 min-w-0", Time { film, length_ms, is_short: is_narrow() } }
+                            Speed { film }
+                            More { film, menu, has_sound: has_sound && is_narrow(), onsave }
+                            Fill { is_full, onpress: onfill }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-/// A song in one line, `height` pixels high.
+/// A song in one line.
 #[component]
 pub(crate) fn Song(
     film: Film,
     #[props(!optional)] length_ms: Option<u64>,
-    height: u32,
     onsave: Callback<()>,
 ) -> Element {
+    let menu = use_menu();
     rsx! {
         div {
             tabindex: "0",
-            class: "w-full flex items-center rounded-full film-bar pl-[10px] pr-[10px] outline-none",
-            style: "height:{height}px",
+            class: "w-full flex items-center gap-1 outline-none",
             onkeydown: move |event| {
                 if press(film, &event.key()) {
                     event.prevent_default();
                     event.stop_propagation();
                 }
             },
-            PlayKnob { film }
-            div { class: "ml-[5px]", Time { film, length_ms } }
-            div { class: "flex-1 min-w-0 mx-4", Position { film } }
+            MainKnob { film, size: 36 }
+            div { class: "flex-1 min-w-0 ml-2 mr-1",
+                Position { film }
+                Time { film, length_ms }
+            }
+            Speed { film }
             Volume { film }
-            More { film, onsave }
+            More { film, menu, onsave }
         }
     }
 }

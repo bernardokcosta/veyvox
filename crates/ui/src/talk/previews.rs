@@ -143,9 +143,6 @@ fn OwnVideo(embed: Embed) -> Element {
     }
 }
 
-/// How high a browser draws a song that nobody made lower.
-const SONG_HEIGHT: u32 = 54;
-
 /// A link that leads to nothing but a song.
 #[component]
 fn Sound(embed: Embed) -> Element {
@@ -169,7 +166,7 @@ fn Sound(embed: Embed) -> Element {
             if has_failed {
                 Elsewhere { address: embed.url, name }
             } else {
-                Song { film, length_ms: None, height: SONG_HEIGHT, onsave: save }
+                Song { film, length_ms: None, onsave: save }
             }
         }
     }

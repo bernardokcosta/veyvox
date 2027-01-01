@@ -166,14 +166,14 @@
   "player": {
     "play": "Abspielen",
     "pause": "Pausieren",
+    "again": "Noch einmal abspielen",
     "mute": "Stummschalten",
     "unmute": "Ton einschalten",
     "volume": "Lautstärke",
     "position": "Position",
     "more": "Weitere Optionen",
     "download": "Herunterladen",
-    "speed": "Wiedergabegeschwindigkeit",
-    "normal": "Normal"
+    "speed": "Wiedergabegeschwindigkeit"
   },
   "engine": {
     "loading": "Wird geladen, was Spiele und Player brauchen… {{percent}} %",
