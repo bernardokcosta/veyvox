@@ -69,7 +69,7 @@
     "explanation": "您将不再接收此对话的消息。其他成员将看到一条系统提示。"
   },
   "search": {
-    "trigger": "寻找或发起会话",
+    "trigger": "查找会话",
     "placeholder": "搜索…",
     "emptyHint": "搜索用户以发起聊天",
     "conversations": "会话",

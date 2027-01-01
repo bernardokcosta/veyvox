@@ -21,8 +21,6 @@ use crate::{
     windows::Window,
 };
 
-const MORE: &str = "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z";
-
 /// A friend, with what the list is ordered and searched by.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Listed {
@@ -277,7 +275,7 @@ fn Friend(id: UserId) -> Element {
                     title: texts.get("chat:preview.more"),
                     class: BUTTON,
                     onclick: move |event| menu.open(&event, items()),
-                    Icon { shape: MORE, size: 20 }
+                    Icon { shape: shapes::MORE, size: 20 }
                 }
             }
         }

@@ -16,7 +16,7 @@ default-members = ["crates/activity", "crates/audio", "crates/call", "crates/cli
 
 [workspace.package]
 # scripts/bump-version.mjs writes it together with the one in package.json.
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 edition = "2024"
 rust-version = "1.100"
 license = "AGPL-3.0-only"
@@ -173,7 +173,7 @@ wayland-protocols = { version = "0.32", features = ["client"] }
 web-sys = "0.3"
 x11rb = "0.14"
 yuv = { version = "0.8", default-features = false, features = ["avx", "sse", "rdm"] }
-zbus = { version = "6.10", default-features = false, features = ["proxy", "tokio"] }
+zbus = { version = "6.12", default-features = false, features = ["proxy", "tokio"] }
 zune-jpeg = "0.5"
 
 # With fixes that are not in a release yet, see vendor/README.md.

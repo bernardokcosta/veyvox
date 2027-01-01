@@ -664,7 +664,8 @@ impl Session {
         }
     }
 
-    /// Whether there is a connection to the server.
+    /// Whether there is a connection to the server, with the session there was before. Of a
+    /// new one tell [`Self::renewed`] instead: it knows nothing of what waited.
     pub fn set_online(&mut self, is_online: bool, now: Duration) {
         if self.is_online && !is_online {
             self.note_online(now);

@@ -554,8 +554,8 @@ impl Phone {
         });
     }
 
-    pub(crate) fn set_online(self, is_online: bool) {
-        self.act(|session, now| session.set_online(is_online, now));
+    pub(crate) fn went_offline(self) {
+        self.act(|session, now| session.set_online(false, now));
     }
 
     /// Takes what the world says about the call.

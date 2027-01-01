@@ -487,7 +487,10 @@ fn Inside(api: ReadSignal<Api>, token: ReadSignal<Token>) -> Element {
                 match update {
                     Update::Online(is_online) => {
                         line.set(if is_online { Line::Up } else { Line::Down });
-                        phone.set_online(is_online);
+                        // The call learns of a connection once it is known whose it is.
+                        if !is_online {
+                            phone.went_offline();
+                        }
                     }
                     Update::Incompatible => line.set(Line::TooDifferent),
                     Update::Nothing => {}

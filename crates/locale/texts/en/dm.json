@@ -70,7 +70,7 @@
     "explanation": "You will stop receiving messages from this conversation. Other members will see a system message."
   },
   "search": {
-    "trigger": "Find or start a conversation",
+    "trigger": "Find a conversation",
     "placeholder": "Search…",
     "emptyHint": "Search for a user to start chatting",
     "conversations": "Conversations",

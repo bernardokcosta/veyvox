@@ -154,7 +154,7 @@ fn Strip(#[props(!optional)] open: Option<SpaceId>) -> Element {
 #[component]
 fn Divider() -> Element {
     rsx! {
-        div { class: "w-8 h-px bg-border-soft my-0.5 flex-shrink-0" }
+        div { class: "w-8 h-px bg-border-soft my-0.5 flex-shrink-0 [&+&]:hidden" }
     }
 }
 

@@ -71,7 +71,7 @@
     "explanation": "Tu ne recevras plus de messages de cette conversation. Les autres membres verront un message système."
   },
   "search": {
-    "trigger": "Rechercher ou démarrer une conversation",
+    "trigger": "Trouver une discussion",
     "placeholder": "Rechercher…",
     "emptyHint": "Recherche un utilisateur pour démarrer une conversation",
     "conversations": "Conversations",

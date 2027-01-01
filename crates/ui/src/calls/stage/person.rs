@@ -77,9 +77,9 @@ pub(super) fn PersonTile(
             },
             if !has_pictures {
                 div {
-                    class: "absolute inset-0 flex flex-col items-center justify-center gap-3",
+                    class: "absolute inset-0 flex flex-col items-center justify-center gap-3 [container-type:size]",
                     class: if showing.floats.is_some() { "bg-black" } else { "bg-surface-channel" },
-                    div { class: "relative flex",
+                    div { class: "relative flex {IN_A_LOW_TILE}",
                         Avatar {
                             picture: face.picture.clone(),
                             name: face.name.clone(),
@@ -121,6 +121,10 @@ pub(super) fn PersonTile(
         }
     }
 }
+
+/// Makes room for the name below the picture of somebody.
+const IN_A_LOW_TILE: &str = "[@container(max-height:110px)]:scale-[0.65] [@container(max-height:110px)]:-translate-y-2 \
+     [@container(max-height:80px)]:scale-[0.45]";
 
 /// The dark edge at the bottom of a tile.
 #[component]

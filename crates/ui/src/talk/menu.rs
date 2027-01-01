@@ -12,7 +12,8 @@ use crate::{
     account::{Line, use_api},
     desk::{Desk, use_desk},
     host::{Host, use_host},
-    layers::{At, Item, Menu, action, use_menu},
+    layers::{At, Handle, Item, Menu, action, use_menu},
+    measure,
     parts::{Icon, Toasts, Tone, picture_address, shapes, use_toasts},
     people::plain,
     stickers::{Collector, use_collector},
@@ -23,20 +24,23 @@ use crate::{
 
 pub(super) const QUICK_REACTIONS: [&str; 4] = ["👍", "❤️", "😂", "😮"];
 
-pub(super) const ADD_REACTION: &str = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-13h-2v4H7v2h4v4h2v-4h4v-2h-4V7z";
-pub(super) const REPLY: &str = "M10 9V5L3 12L10 19V14.9C15 14.9 18.5 16.5 21 20C20 15 17 10 10 9Z";
-pub(super) const EDIT: &str = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
-pub(super) const DELETE: &str =
-    "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
+// The icons of a message are outlines, in its menu and in the bar above it.
+pub(super) const ADD_REACTION: &str = "M7 9.5C7 8.67 7.67 8 8.5 8s1.5.67 1.5 1.5S9.33 11 8.5 11 7 10.33 7 9.5zm5 8c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5zm3.5-6.5c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zM22 1h-2v2h-2v2h2v2h2V5h2V3h-2V1zm-2 11c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8c1.46 0 2.82.4 4 1.08V2.84C14.77 2.3 13.42 2 11.99 2 6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12c0-1.05-.17-2.05-.47-3h-2.13c.38.93.6 1.94.6 3z";
+pub(super) const REPLY: &str = "M19 19v-4q0-1.25-.875-2.125T16 12H6.825l3.6 3.6L9 17l-6-6 6-6 1.425 1.4-3.6 3.6H16q2.075 0 3.538 1.463T21 15v4h-2z";
+pub(super) const EDIT: &str = "M14.06 9.02l.92.92L5.92 19H5v-.92l9.06-9.06M17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29zm-3.6 3.19L3 17.25V21h3.75L17.81 9.94l-3.75-3.75z";
+const DELETE: &str =
+    "M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1zM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7z";
 const COPY_PICTURE: &str = "M21 9v10c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h7l6 6zm-2 1h-5V4H8v15h11V10zM3 15V3c0-1.1.9-2 2-2h9v2H5v12H3z";
 const OPEN: &str = "M19 19H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z";
 const COPY_LINK: &str = "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z";
 const COPY_SELECTED: &str = "M3 5h2V3c-1.1 0-2 .9-2 2zm0 8h2v-2H3v2zm4 8h2v-2H7v2zM3 9h2V7H3v2zm10-6h-2v2h2V3zm6 0v2h2c0-1.1-.9-2-2-2zM5 21v-2H3c0 1.1.9 2 2 2zm-2-4h2v-2H3v2zM9 3H7v2h2V3zm2 18h2v-2h-2v2zm8-8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2zm0-12h2V7h-2v2zm0 8h2v-2h-2v2zm-4 4h2v-2h-2v2zm0-16h2V3h-2v2z";
 const COPY_TEXT: &str = "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z";
-/// A ring with a dot in it, which is a circle with a radius of 5.
-const MARK_UNREAD: &str = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM12 7a5 5 0 100 10 5 5 0 000-10z";
+/// What is said, with a dot.
+const MARK_UNREAD: &str = "M22 6.98V16c0 1.1-.9 2-2 2H6l-4 4V4c0-1.1.9-2 2-2h10.1c-.06.32-.1.66-.1 1s.04.68.1 1H4v12h16V7.9c.74-.15 1.42-.48 2-.92zM16 3c0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3-3 1.34-3 3z";
 
-const SAVE: &str = "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z";
+/// The outline of a pin.
+const PIN: &str = "M14 4v5c0 1.12.37 2.16 1 3H9c.65-.86 1-1.9 1-3V4h4m3-2H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3V4h1c.55 0 1-.45 1-1s-.45-1-1-1z";
+const SAVE: &str = "M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z";
 
 /// Something in a message that can be saved.
 #[derive(Debug, Clone, PartialEq)]
@@ -234,6 +238,20 @@ impl Doing {
         self.menu.open(event, items);
     }
 
+    /// Opens the same menu below a button.
+    pub(super) fn open_menu_at(&self, button: &Handle, subject: Subject) {
+        let (doing, button) = (self.clone(), button.clone());
+        self.desk.spawn(async move {
+            // The button goes when the mouse leaves the message, and the menu stays. Fails only
+            // if it is gone already.
+            if let Ok(around) = measure::around(&button.0).await {
+                doing
+                    .menu
+                    .show(At::Place(around), doing.items(None, subject, false));
+            }
+        });
+    }
+
     /// Opens the menu of whoever wrote a message, if there is something to do with them: the
     /// message does not hear of the click then.
     pub(super) fn open_author_menu(&self, event: &MouseEvent, author: UserId) {
@@ -326,7 +344,14 @@ impl Doing {
                 leave();
                 doing.reply_to(&answered);
             }));
-            items.push(Item::Line);
+        }
+        if about.is_mine && !is_sticker {
+            let editing = self.talk.editing;
+            items.push(action(text("chat:menu.editMessage"), EDIT, move || {
+                leave();
+                let mut editing = editing;
+                editing.set(Some(id));
+            }));
         }
         let selected = row
             .filter(|_| !is_large)
@@ -340,14 +365,6 @@ impl Doing {
         }
         items.push(Item::Line);
         let desk = self.desk;
-        items.push(action(
-            text("chat:menu.markUnread"),
-            MARK_UNREAD,
-            move || {
-                desk.tell(|world| Some(world.mark_unread_from(place, id)));
-            },
-        ));
-        items.push(Item::Line);
         if let Some(kind) = rights.kind {
             let doing = self.clone();
             let (name, shape) = if about.is_bookmarked {
@@ -365,23 +382,28 @@ impl Doing {
             } else {
                 "chat:menu.pinMessage"
             };
-            items.push(action(text(name), shapes::PIN, move || {
+            let pinning = action(text(name), PIN, move || {
                 pin(desk, (kind, place), id, !about.is_pinned);
-            }));
+            });
+            items.push(pinning.crossed_if(about.is_pinned));
         }
-        if about.is_mine && !is_sticker {
-            let editing = self.talk.editing;
-            items.push(action(text("chat:menu.editMessage"), EDIT, move || {
-                leave();
-                let mut editing = editing;
-                editing.set(Some(id));
-            }));
-        }
+        items.push(action(
+            text("chat:menu.markUnread"),
+            MARK_UNREAD,
+            move || {
+                desk.tell(|world| Some(world.mark_unread_from(place, id)));
+            },
+        ));
         if let Some(kind) = rights.kind.filter(|_| about.is_mine || rights.can_manage) {
             let delete = action(text("chat:menu.deleteMessage"), DELETE, move || {
                 delete(desk, kind, id);
             });
-            items.push(delete.danger());
+            items.push(Item::Line);
+            items.push(
+                delete
+                    .danger()
+                    .asks(text("chat:message.actions.confirmDelete")),
+            );
         }
         items
     }
@@ -502,7 +524,7 @@ impl Doing {
             let mut reacting = reacting;
             let row = row.clone();
             rsx! {
-                div { class: "flex items-center gap-1 px-2 py-1.5",
+                div { class: "flex items-center justify-between gap-1 px-1 py-0.5",
                     for emoji in QUICK_REACTIONS {
                         button {
                             key: "{emoji}",
@@ -526,7 +548,7 @@ impl Doing {
                         class: "glass-pill w-9 h-9 flex items-center justify-center text-txt-tertiary hover:text-txt-secondary hover:bg-interactive-hover rounded-lg transition-colors touch:h-10 touch:w-10",
                         onclick: move |event| {
                             event.stop_propagation();
-                            let row = row.clone().map(|row| At::Element(crate::layers::Handle(row)));
+                            let row = row.clone().map(|row| At::Element(Handle(row)));
                             close.call(());
                             leave();
                             reacting.set(row);

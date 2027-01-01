@@ -69,7 +69,7 @@
     "explanation": "이 대화의 메시지를 받지 않게 됩니다. 다른 멤버에게 시스템 메시지가 표시됩니다."
   },
   "search": {
-    "trigger": "대화 찾기·시작",
+    "trigger": "대화 찾기",
     "placeholder": "검색…",
     "emptyHint": "채팅할 사용자를 검색",
     "conversations": "대화",

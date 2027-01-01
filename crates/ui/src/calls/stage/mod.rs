@@ -7,20 +7,18 @@ mod grid;
 mod header;
 mod health;
 mod marks;
-mod own_view;
 mod person;
 mod pocket;
 mod stream;
 mod strip;
+mod view;
 mod watchers;
 
 use dioxus::prelude::*;
 use veyvox_domain::ids::ConversationId;
 
 use self::{bar::Bar, chrome::use_chrome, grid::Grid, header::Header};
-pub(crate) use self::{
-    bar::OnlyPictures, grid::use_people as use_people_of_call, pocket::PocketStage,
-};
+pub(crate) use self::{grid::use_people as use_people_of_call, pocket::PocketStage};
 use super::{
     tiles::{SlotKey, Zone},
     use_look,

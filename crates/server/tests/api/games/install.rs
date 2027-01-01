@@ -22,11 +22,11 @@ use crate::{
 const NO_CONNECTIONS: &str =
     "delete globalThis.RTCPeerConnection;delete globalThis.webkitRTCPeerConnection;";
 
-fn games_in(server: &TestServer) -> PathBuf {
+pub(super) fn games_in(server: &TestServer) -> PathBuf {
     server.directory.path().join("games")
 }
 
-fn names(directory: PathBuf) -> Vec<String> {
+pub(super) fn names(directory: PathBuf) -> Vec<String> {
     let mut names: Vec<_> = fs::read_dir(directory)
         .into_iter()
         .flatten()
@@ -565,7 +565,7 @@ async fn a_removed_game_leaves_only_what_people_reached_in_it() {
 }
 
 /// The same instance after a restart.
-async fn restarted(
+pub(super) async fn restarted(
     server: &TestServer,
     settings: impl FnOnce(&mut veyvox_services::Settings),
 ) -> App {

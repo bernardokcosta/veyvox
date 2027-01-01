@@ -10,8 +10,8 @@ use super::{
 use crate::{
     account::use_view,
     calls::{
-        ConnectionInfo, OnlyPictures, PocketStage, is_for_the_absent, use_call, use_look,
-        use_next_camera, use_people_of_call, use_phone, use_rights,
+        ConnectionInfo, PocketStage, is_for_the_absent, use_call, use_look, use_next_camera,
+        use_people_of_call, use_phone, use_rights,
     },
     games::{GamesButton, use_arcade},
     layers::{Handle, use_layers},
@@ -307,6 +307,32 @@ fn Controls(id: ConversationId) -> Element {
                     Drawn { shape: shapes::LEAVE, size: 20 }
                 }
             }
+        }
+    }
+}
+
+/// The icon for showing only who shows something.
+#[component]
+fn OnlyPictures() -> Element {
+    rsx! {
+        svg {
+            width: "20",
+            height: "20",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "1.8",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            "aria-hidden": "true",
+            rect {
+                x: "2.5",
+                y: "4.5",
+                width: "19",
+                height: "15",
+                rx: "2",
+            }
+            path { d: "m10 9 5 3-5 3z", fill: "currentColor" }
         }
     }
 }

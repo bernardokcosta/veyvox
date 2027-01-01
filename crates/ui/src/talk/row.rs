@@ -1,11 +1,8 @@
 //! A message, with everything that can be done with it.
 
-use std::{rc::Rc, time::Duration};
+use std::rc::Rc;
 
-use dioxus::{
-    core::{Task, current_scope_id},
-    prelude::*,
-};
+use dioxus::{core::current_scope_id, prelude::*};
 use veyvox_client::time::sleep;
 use veyvox_client::world::{
     history::Shared,
@@ -20,8 +17,8 @@ use super::{
     attach::Underway,
     files::File,
     menu::{
-        ADD_REACTION, About, DELETE, Doing, EDIT, Enlarge, Pointed, QUICK_REACTIONS, REPLY,
-        Subject, Thing, delete, pin, toggle, use_doing,
+        ADD_REACTION, About, Doing, EDIT, Enlarge, Pointed, QUICK_REACTIONS, REPLY, Subject, Thing,
+        toggle, use_doing,
     },
     people::{Head, Named, means_me},
     poke::shows_picture,
@@ -45,10 +42,9 @@ use crate::{
 };
 
 const PICTURE: u16 = 40;
-/// Whoever wants to delete a message has to say so twice within this time.
-const CONFIRM: Duration = Duration::from_secs(3);
-
-const CONFIRM_DELETE: &str = "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z";
+/// How many of the quick reactions are in the bar above a message.
+const AT_HAND: usize = 3;
+const ACTION: &str = "w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg transition-colors touch:w-10 touch:h-10";
 /// In a box of 20.
 const FAILED: &str = "M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a.875.875 0 01.875.875v4a.875.875 0 11-1.75 0v-4A.875.875 0 0110 6zm0 8.25a1 1 0 100-2 1 1 0 000 2z";
 
@@ -65,7 +61,6 @@ pub(super) fn Row(
     let talk = use_talk();
     let when = use_when(message.created_at);
     let mut is_hovered = use_signal(|| false);
-    let is_confirming = use_signal(|| false);
     let mut reacting = use_signal(|| None::<At>);
     let mut row = use_signal(|| None::<Rc<MountedData>>);
     let doing = use_doing();
@@ -109,8 +104,12 @@ pub(super) fn Row(
         Rc::new(move |thing| doing.enlarge(scope, thing, subject()))
     });
     let open_menu = {
-        let doing = doing.clone();
+        let (doing, subject) = (doing.clone(), subject.clone());
         move |event: MouseEvent| doing.open_menu(&event, subject())
+    };
+    let onmore = {
+        let doing = doing.clone();
+        move |button: Handle| doing.open_menu_at(&button, subject())
     };
     let author = head.account;
     let author_menu = {
@@ -179,8 +178,8 @@ pub(super) fn Row(
                     }
                 }
             }
-            if (is_hovered() || is_confirming() || reacting().is_some()) && !is_editing {
-                Actions { message: message.clone(), doing: doing.clone(), is_confirming, reacting }
+            if (is_hovered() || reacting().is_some()) && !is_editing {
+                Actions { message: message.clone(), doing: doing.clone(), reacting, onmore }
             }
             if let Some(at) = reacting() {
                 ReactionPicker {
@@ -581,46 +580,44 @@ fn Edit(id: MessageId, content: String) -> Element {
     }
 }
 
-/// What can be done with a message, above its right corner.
+/// What is done most with a message, above its right corner. Everything else is in its menu.
 #[component]
 fn Actions(
     message: Shared,
     doing: Doing,
-    is_confirming: Signal<bool>,
     /// Where the emojis to react with are, if they are open.
     reacting: Signal<Option<At>>,
+    /// Opens the menu of the message at this button.
+    onmore: Callback<Handle>,
 ) -> Element {
     let texts = use_texts();
     let desk = doing.desk;
     let mut talk = use_talk();
-    let mut is_confirming = is_confirming;
     let mut reacting = reacting;
     let layers = use_layers();
     let mut add_button = use_signal(|| None::<Handle>);
-    let mut giving_up = use_signal(|| None::<Task>);
+    let mut more_button = use_signal(|| None::<Handle>);
     let shown = ReadSignal::from(use_memo(use_reactive!(|message| message)));
     let about = use_part(move |world, _| About::of(world, &shown.read())).unwrap_or_default();
 
-    let rights = *talk.rights.read();
     let Rights {
-        kind,
         can_react,
-        can_manage,
         can_send,
         ..
-    } = rights;
+    } = *talk.rights.read();
     let can_edit = about.is_mine && Form::of(&message) != Form::Sticker;
     let id = message.id;
     let answer = message.clone();
     rsx! {
-        div { class: "absolute -top-[18px] right-4 flex items-center glass rounded-[10px] overflow-hidden z-10 h-8 touch:h-11",
+        div { class: "absolute -top-5 right-4 z-10 flex items-center gap-0.5 p-1 glass rounded-xl",
             if can_react {
-                div { class: "flex items-center h-full border-r border-tint/[0.06]",
-                    for emoji in QUICK_REACTIONS {
+                // Under a finger they are in the menu.
+                div { class: "flex items-center gap-0.5 pr-1 mr-0.5 border-r border-tint/[0.06] touch:hidden",
+                    for emoji in QUICK_REACTIONS.into_iter().take(AT_HAND) {
                         button {
                             key: "{emoji}",
                             r#type: "button",
-                            class: "w-8 h-full flex items-center justify-center hover:bg-interactive-hover transition-colors text-[15px] leading-none touch:w-10",
+                            class: "{ACTION} hover:bg-interactive-hover text-[15px] leading-none",
                             onclick: {
                                 let message = message.clone();
                                 move |_| toggle(desk, talk, &message, emoji.to_owned())
@@ -628,58 +625,23 @@ fn Actions(
                             {emoji}
                         }
                     }
-                    div {
-                        class: "h-full",
-                        onmounted: move |event| add_button.set(Some(Handle(event.data()))),
-                        onmousedown: move |event| {
-                            event.stop_propagation();
-                            layers.press_opener(add_button.peek().as_ref());
-                        },
-                        Action {
-                            shape: ADD_REACTION,
-                            size: 18,
-                            name: texts.get("common:actions.addReaction"),
-                            onclick: move |()| {
-                                let is_open = reacting.peek().is_some();
-                                reacting.set(add_button().filter(|_| !is_open).map(At::Element));
-                            },
-                        }
-                    }
+                }
+                Action {
+                    shape: ADD_REACTION,
+                    name: texts.get("common:actions.addReaction"),
+                    onmounted: move |handle| add_button.set(Some(handle)),
+                    onpress: move |()| layers.press_opener(add_button.peek().as_ref()),
+                    onclick: move |()| {
+                        let is_open = reacting.peek().is_some();
+                        reacting.set(add_button().filter(|_| !is_open).map(At::Element));
+                    },
                 }
             }
             if can_send {
                 Action {
                     shape: REPLY,
                     name: texts.get("common:actions.reply"),
-                    onclick: {
-                        let doing = doing.clone();
-                        move |()| doing.reply_to(&answer)
-                    },
-                }
-            }
-            if let Some(kind) = kind.filter(|_| rights.can_pin()) {
-                Action {
-                    shape: shapes::PIN,
-                    is_on: about.is_pinned,
-                    name: texts.get(if about.is_pinned {
-                        "chat:menu.unpinMessage"
-                    } else {
-                        "chat:menu.pinMessage"
-                    }),
-                    onclick: move |()| pin(desk, (kind, talk.place), id, !about.is_pinned),
-                }
-            }
-            if let Some(kind) = kind {
-                Action {
-                    shape: if about.is_bookmarked { shapes::BOOKMARKED } else { shapes::BOOKMARK },
-                    size: 22,
-                    is_on: about.is_bookmarked,
-                    name: texts.get(if about.is_bookmarked {
-                        "bookmarks:message.remove"
-                    } else {
-                        "bookmarks:message.add"
-                    }),
-                    onclick: move |()| doing.bookmark(kind, id, !about.is_bookmarked),
+                    onclick: move |()| doing.reply_to(&answer),
                 }
             }
             if can_edit {
@@ -689,39 +651,15 @@ fn Actions(
                     onclick: move |()| talk.editing.set(Some(id)),
                 }
             }
-            if let Some(kind) = kind.filter(|_| about.is_mine || can_manage) {
-                button {
-                    r#type: "button",
-                    class: "w-8 h-full transition-all duration-150 flex items-center justify-center relative touch:w-10",
-                    class: if is_confirming() {
-                        "bg-accent-mint/20 text-txt-positive"
-                    } else {
-                        "text-txt-tertiary hover:text-txt-danger hover:bg-interactive-hover"
-                    },
-                    title: if is_confirming() {
-                        texts.get("chat:message.actions.confirmDelete")
-                    } else {
-                        texts.get("common:actions.delete")
-                    },
-                    onclick: move |_| {
-                        if let Some(task) = giving_up.take() {
-                            task.cancel();
-                        }
-                        if is_confirming() {
-                            is_confirming.set(false);
-                            return delete(desk, kind, id);
-                        }
-                        is_confirming.set(true);
-                        giving_up.set(Some(spawn(async move {
-                            sleep(CONFIRM).await;
-                            is_confirming.set(false);
-                        })));
-                    },
-                    Icon {
-                        shape: if is_confirming() { CONFIRM_DELETE } else { DELETE },
-                        size: 20,
+            Action {
+                shape: shapes::MORE,
+                name: texts.get("chat:preview.more"),
+                onmounted: move |handle| more_button.set(Some(handle)),
+                onclick: move |()| {
+                    if let Some(button) = more_button() {
+                        onmore.call(button);
                     }
-                }
+                },
             }
         }
     }
@@ -730,27 +668,33 @@ fn Actions(
 #[component]
 fn Action(
     shape: &'static str,
-    #[props(default = 20)] size: u32,
-    /// For what can be taken back in the same way.
-    #[props(default)]
-    is_on: Option<bool>,
     name: String,
+    #[props(default)] onmounted: Option<Callback<Handle>>,
+    /// For a button that opens something: what is open would go with the press, and come back
+    /// with the click.
+    #[props(default)]
+    onpress: Option<Callback<()>>,
     onclick: Callback<()>,
 ) -> Element {
     rsx! {
         button {
             r#type: "button",
-            class: "w-8 h-full transition-all flex items-center justify-center touch:w-10",
-            class: if is_on == Some(true) {
-                "text-accent-primary"
-            } else {
-                "text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover"
-            },
-            "aria-pressed": is_on.map(|is_on| is_on.to_string()),
+            class: "{ACTION} text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover",
             title: "{name}",
             aria_label: "{name}",
+            onmounted: move |event| {
+                if let Some(onmounted) = onmounted {
+                    onmounted.call(Handle(event.data()));
+                }
+            },
+            onmousedown: move |event| {
+                if let Some(onpress) = onpress {
+                    event.stop_propagation();
+                    onpress.call(());
+                }
+            },
             onclick: move |_| onclick.call(()),
-            Icon { shape, size }
+            Icon { shape, size: 18 }
         }
     }
 }

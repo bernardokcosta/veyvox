@@ -673,8 +673,7 @@
     "localOnly": "Vous seul voyez ce changement. Les autres vous voient toujours.",
     "hideTile": "Masquer ma vignette",
     "hideScreen": "Masquer la vignette de mon partage d’écran",
-    "remember": "Mémoriser pour la prochaine fois",
-    "notSharing": "Vous ne partagez pas votre écran"
+    "remember": "Mémoriser pour la prochaine fois"
   },
   "layout": {
     "title": "Disposition de l’appel",

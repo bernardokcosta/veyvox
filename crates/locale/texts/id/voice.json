@@ -664,8 +664,7 @@
     "localOnly": "Hanya kamu yang melihat perubahan ini. Orang lain tetap melihatmu.",
     "hideTile": "Sembunyikan kotak saya",
     "hideScreen": "Sembunyikan kotak berbagi layar saya",
-    "remember": "Ingat untuk lain kali",
-    "notSharing": "Kamu tidak sedang berbagi layar"
+    "remember": "Ingat untuk lain kali"
   },
   "layout": {
     "title": "Tata letak panggilan",

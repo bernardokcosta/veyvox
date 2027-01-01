@@ -70,7 +70,7 @@
     "explanation": "Bạn sẽ ngừng nhận tin nhắn từ cuộc trò chuyện này. Thành viên khác sẽ thấy tin nhắn hệ thống."
   },
   "search": {
-    "trigger": "Tìm hoặc bắt đầu cuộc trò chuyện",
+    "trigger": "Tìm trò chuyện",
     "placeholder": "Tìm…",
     "emptyHint": "Tìm người dùng để trò chuyện",
     "conversations": "Cuộc trò chuyện",

@@ -18,6 +18,7 @@ pub(crate) fn plain(label: String, act: impl Fn() + 'static) -> Item {
         is_crossed: false,
         is_danger: false,
         is_off: false,
+        question: None,
         act: Rc::new(act),
     }
 }

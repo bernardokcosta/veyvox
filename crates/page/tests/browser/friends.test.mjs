@@ -6,7 +6,7 @@ import { openPerson } from './person.mjs';
 import { ask, openStand } from './stand.mjs';
 
 const PASSWORD = 'a password for a test';
-const FIND = 'Find or start a conversation';
+const FIND = 'Find a conversation';
 /** One of Online, All and Pending. The number in it changes, so it is not found by its words. */
 const tab = (place) => `.page-tab:nth-child(${place})`;
 

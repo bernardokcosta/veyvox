@@ -179,10 +179,11 @@ fn Act(name: String, shape: &'static str, onclick: Callback<()>) -> Element {
     }
 }
 
+/// Above and below the spaces. Who has none sees only one.
 #[component]
 fn Divider() -> Element {
     rsx! {
-        div { class: "w-8 h-[2px] bg-tint/[0.06] rounded-full mb-1.5 shrink-0" }
+        div { class: "w-8 h-[2px] bg-tint/[0.06] rounded-full mb-1.5 shrink-0 [&+&]:hidden" }
     }
 }
 

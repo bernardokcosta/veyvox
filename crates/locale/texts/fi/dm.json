@@ -70,7 +70,7 @@
     "explanation": "Et saa enää viestejä tästä keskustelusta. Muut jäsenet näkevät järjestelmäviestin."
   },
   "search": {
-    "trigger": "Etsi tai aloita keskustelu",
+    "trigger": "Etsi keskustelu",
     "placeholder": "Hae…",
     "emptyHint": "Hae käyttäjä jutellaksesi",
     "conversations": "Keskustelut",

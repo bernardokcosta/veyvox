@@ -411,7 +411,7 @@ fn Writer(
                 div { class: "relative flex-1 min-w-0 max-h-[300px] overflow-hidden",
                     Mirror { commands, draft: text, shown, scroll: scroll() }
                     textarea {
-                        class: "{TEXT} absolute inset-0 h-full resize-none bg-transparent outline-none text-transparent caret-txt-primary placeholder:text-txt-tertiary",
+                        class: "{TEXT} absolute inset-0 h-full resize-none bg-transparent outline-none text-transparent caret-txt-primary placeholder:text-txt-tertiary placeholder:truncate",
                         dir: "auto",
                         value: "{shown.read().text}",
                         placeholder,

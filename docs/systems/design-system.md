@@ -222,7 +222,7 @@ the framing of icons, not to surfaces of the app. See `scripts/gen-icons.README.
 | Structural | `bg-surface-*` | Permanent layout (columns, conversation, member list) |
 | Strip | `.glass-strip` | The strip of spaces at the edge |
 | Bubble | `.glass-bubble` | Controls that float and stay: the panel of a call, the field to write in, the bar of a call on a phone. Also sheets with a menu |
-| Popover | `.glass` | Small floating surfaces (menus, popovers, the list of transfers) |
+| Popover | `.glass` | Small floating surfaces (menus, popovers, the list of transfers). A menu has corners of 12px, its lines 8px |
 | Modal | `.glass-modal` | Large dialogs in the middle |
 | Pill | `.glass-pill` | Inline decorations (reactions, tags) |
 | Pill (own) | `.glass-pill-mine` | An own reaction (mint) |

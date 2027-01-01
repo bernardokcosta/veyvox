@@ -261,6 +261,21 @@ impl App {
         .map_err(|error| error.to_string())?
     }
 
+    /// Compiles what games in JavaScript run in, if one is installed. After an update that
+    /// takes seconds, for which the first who opens a room would have to wait.
+    pub async fn prepare_games(&self) {
+        let is_wanted = {
+            let state = self.games.state.lock();
+            state.games.values().any(|game| {
+                let entry = &game.active.files.server;
+                !game.is_off && matches!(ServerPart::of(entry), Some(ServerPart::Script))
+            })
+        };
+        if is_wanted && let Err(reason) = self.games.engine(self).await {
+            tracing::error!(reason, "games in JavaScript cannot be played");
+        }
+    }
+
     /// Starts a version. The error is a text for admins.
     pub(super) async fn launch_game(&self, version: &Arc<Version>) -> Result<Instance, String> {
         self.games.starts.fetch_add(1, Ordering::Relaxed);

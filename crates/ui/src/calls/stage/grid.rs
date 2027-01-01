@@ -198,6 +198,7 @@ pub(super) fn Grid() -> Element {
 
     let is_full = (look.is_full)();
     let layout = layout();
+    let is_beside = layout.is_beside();
     let played = arcade.large_room();
     let focused = match (played, focus()) {
         (Some(played), _) => Some(Slot::Game(played)),
@@ -235,17 +236,23 @@ pub(super) fn Grid() -> Element {
             && phone.picture_size(tile.view()).is_some()
     };
     let is_stage = staged.is_some();
+    // The only large one: nothing is gained by looking at it, or by taking it away.
+    let is_sole = |key: SlotKey| staged.as_deref() == Some(&[key]);
     let lead = |key: SlotKey| {
         let zone = if staged.as_ref()?.contains(&key) {
             Zone::Strip
         } else {
             Zone::Stage
         };
+        if is_sole(key) {
+            return None;
+        }
         Some(Lead { key, zone, onmove })
     };
     let cell = |slot: Slot, class: &'static str, has_button: bool| {
         let key = slot.key();
         let can_fill = slot.tile().is_some_and(can_fill) && has_button;
+        let is_sole = is_sole(key);
         let showing = Showing {
             can_fill,
             is_still: played.is_some(),
@@ -268,7 +275,7 @@ pub(super) fn Grid() -> Element {
                     arcade.set_large(false);
                     if clicks.write().is_double(key, now_ms()) && can_fill {
                         look.fill_with(tile);
-                    } else {
+                    } else if !is_sole {
                         focus.set(Some(tile));
                     }
                 },
@@ -282,7 +289,7 @@ pub(super) fn Grid() -> Element {
             }
         }
     };
-    let strip = |tiles: Vec<Slot>, is_beside: bool, is_zone: bool| {
+    let strip = |tiles: Vec<Slot>, is_zone: bool| {
         let cells = tiles
             .into_iter()
             .map(|tile| cell(tile, thumbnail(is_beside), false));
@@ -305,18 +312,19 @@ pub(super) fn Grid() -> Element {
         let mut others = tiles;
         others.retain(|it| *it != Slot::Game(played));
         rsx! {
-            div { class: "flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden relative",
-                div { class: "flex-1 min-h-0 relative p-2 flex flex-col", GameStage {} }
+            div {
+                class: "flex-1 min-h-0 min-w-0 flex overflow-hidden relative {direction(is_beside)}",
+                div { class: "flex-1 min-h-0 min-w-0 relative p-2 flex flex-col", GameStage {} }
                 // Behind a game that fills the screen nothing is drawn.
                 if !others.is_empty() && !is_covered {
-                    {strip(others, false, false)}
+                    {strip(others, false)}
                 }
             }
         }
     } else if let Some(Slot::Tile(tile)) = focused {
         let mut others = tiles;
         others.retain(|it| *it != Slot::Tile(tile));
-        let keeps_bar_free = is_edge_to_edge && !is_hidden && !others.is_empty();
+        let keeps_bar_free = is_edge_to_edge && !is_hidden && !is_beside && !others.is_empty();
         let key = tile.key();
         let slot = SlotKey::Tile(key);
         let can_fill = can_fill(&tile);
@@ -335,7 +343,7 @@ pub(super) fn Grid() -> Element {
         };
         rsx! {
             div {
-                class: "flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden relative",
+                class: "flex-1 min-h-0 min-w-0 flex overflow-hidden relative {direction(is_beside)}",
                 class: if is_edge_to_edge { "bg-black" },
                 class: if keeps_bar_free { "pb-24" },
                 for tile in [tile] {
@@ -369,20 +377,18 @@ pub(super) fn Grid() -> Element {
                     }
                 }
                 if !others.is_empty() {
-                    {strip(others, false, false)}
+                    {strip(others, false)}
                 }
             }
         }
     } else if let Some(staged) = &staged {
-        let is_beside = layout == Layout::StageSide;
         let (large, small): (Vec<_>, Vec<_>) = tiles
             .into_iter()
             .partition(|tile| staged.contains(&tile.key()));
         let keeps_bar_free = is_full && !is_hidden && !is_beside && !small.is_empty();
         rsx! {
             div {
-                class: "flex-1 min-w-0 min-h-0 flex overflow-hidden relative",
-                class: if is_beside { "flex-row" } else { "flex-col" },
+                class: "flex-1 min-w-0 min-h-0 flex overflow-hidden relative {direction(is_beside)}",
                 class: if keeps_bar_free { "pb-24" },
                 ZoneView {
                     moving,
@@ -393,19 +399,19 @@ pub(super) fn Grid() -> Element {
                             {texts.get("voice:layout.emptyStage")}
                         }
                     } else {
-                        Cells { count: large.len(), is_centred: true,
+                        Cells { count: large.len(),
                             {large.into_iter().map(|tile| cell(tile, CELL, true))}
                         }
                     }
                 }
                 if !small.is_empty() {
-                    {strip(small, is_beside, true)}
+                    {strip(small, true)}
                 }
             }
         }
     } else {
         rsx! {
-            Cells { count: tiles.len(), is_centred: false,
+            Cells { count: tiles.len(),
                 {tiles.into_iter().map(|tile| cell(tile, CELL, true))}
             }
         }
@@ -422,6 +428,11 @@ pub(super) fn Grid() -> Element {
 
 /// The size comes from what is around it.
 const CELL: &str = "w-[var(--cell-w)] h-[var(--cell-h)] flex-shrink-0";
+
+/// Where the strip is, seen from what is large.
+const fn direction(is_beside: bool) -> &'static str {
+    if is_beside { "flex-row" } else { "flex-col" }
+}
 
 /// The tiles without the games.
 fn people_of(slots: &[Slot]) -> Vec<Tile> {
@@ -441,14 +452,10 @@ fn use_watched(tiles: Memo<Vec<Slot>>) -> Memo<Vec<TileKey>> {
     })
 }
 
-/// Tiles of one size, as large as there is room for.
+/// Tiles of one size, as large as there is room for. A last row that is not full is in the
+/// middle.
 #[component]
-fn Cells(
-    count: usize,
-    /// Whether a last row that is not full is in the middle.
-    is_centred: bool,
-    children: Element,
-) -> Element {
+fn Cells(count: usize, children: Element) -> Element {
     let mut room = use_signal(|| (0.0, 0.0));
     let raster = use_memo(use_reactive!(|count| {
         let (width, height) = room();
@@ -471,8 +478,7 @@ fn Cells(
             // Nothing is known of the room before it was drawn once.
             if raster.columns > 0 {
                 div {
-                    class: "flex flex-wrap content-center gap-[8px] h-full mx-auto",
-                    class: if is_centred { "justify-center" } else { "justify-start" },
+                    class: "flex flex-wrap content-center justify-center gap-[8px] h-full mx-auto",
                     style: "--cell-w:{raster.width}px;--cell-h:{raster.height}px;width:{width}px",
                     {children}
                 }
@@ -605,7 +611,7 @@ fn Large(
     );
     rsx! {
         div {
-            class: "flex-1 min-h-0 relative cursor-pointer {drag}",
+            class: "flex-1 min-h-0 min-w-0 relative cursor-pointer {drag}",
             class: if !floats { "p-2" },
             title: if floats { None } else { Some(texts.get(hint)) },
             onmounted: move |event| row.call(event),

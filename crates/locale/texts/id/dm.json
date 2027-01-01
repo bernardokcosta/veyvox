@@ -70,7 +70,7 @@
     "explanation": "Anda berhenti menerima pesan percakapan ini. Anggota lain melihat pesan sistem."
   },
   "search": {
-    "trigger": "Temukan atau mulai percakapan",
+    "trigger": "Cari percakapan",
     "placeholder": "Cari…",
     "emptyHint": "Cari pengguna untuk mengobrol",
     "conversations": "Percakapan",

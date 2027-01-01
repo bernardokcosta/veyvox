@@ -69,7 +69,7 @@
     "explanation": "この会話のメッセージを受信しなくなります。他メンバーはシステムメッセージを見ます。"
   },
   "search": {
-    "trigger": "会話を検索・開始",
+    "trigger": "会話を検索",
     "placeholder": "検索…",
     "emptyHint": "ユーザーを検索してチャット",
     "conversations": "会話",

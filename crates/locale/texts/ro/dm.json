@@ -71,7 +71,7 @@
     "explanation": "Nu vei mai primi mesaje din această conversație. Ceilalți membri vor vedea un mesaj de sistem."
   },
   "search": {
-    "trigger": "Găsește sau începe o conversație",
+    "trigger": "Caută conversație",
     "placeholder": "Caută…",
     "emptyHint": "Caută un utilizator pentru a începe o conversație",
     "conversations": "Conversații",

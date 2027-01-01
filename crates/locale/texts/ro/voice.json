@@ -673,8 +673,7 @@
     "localOnly": "Doar tu vezi această modificare. Ceilalți te văd în continuare.",
     "hideTile": "Ascunde caseta mea",
     "hideScreen": "Ascunde caseta partajării ecranului meu",
-    "remember": "Ține minte pentru data viitoare",
-    "notSharing": "Nu îți partajezi ecranul"
+    "remember": "Ține minte pentru data viitoare"
   },
   "layout": {
     "title": "Aspectul apelului",

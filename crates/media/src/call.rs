@@ -15,14 +15,17 @@ use mediasoup::prelude::*;
 use serde_json::{Value, json};
 use tokio::{
     sync::mpsc,
-    time::{Instant, sleep_until},
+    time::{Instant, MissedTickBehavior, interval, sleep_until},
 };
 use veyvox_domain::ids::UserId;
 use veyvox_protocol::media::{
     Allowed, Direction, FromMedia, MediaEvent, MediaRequest, Peer, Source, ToMedia, Track,
 };
 
+use self::steady::{CHECK_EVERY, Look, Steady};
 use crate::{addresses::Addresses, codecs::OPUS_PAYLOAD_TYPE, sound::Playback};
+
+mod steady;
 
 /// What a connection is taken to carry before it was measured, in bits a second.
 /// Enough for a small picture at once, without flooding a weak one.
@@ -64,6 +67,7 @@ struct Place {
     plays: Option<RtpCapabilities>,
     sending: HashMap<Source, Sending>,
     getting: HashMap<String, Getting>,
+    steady: Steady,
     bot: Option<BotSound>,
 }
 
@@ -82,8 +86,27 @@ struct Sending {
 struct Getting {
     consumer: Consumer,
     source: Source,
-    /// Which of the sizes.
+    /// Which of the sizes they want.
     size: u8,
+}
+
+impl Getting {
+    /// Says which size they may get at most: of a screen only the smallest while their
+    /// connection is too narrow for more.
+    async fn prefer(&self, is_small: bool) -> Result<(), Refusal> {
+        let size = size_now(self.source, self.size, is_small);
+        let preferred = self.consumer.set_preferred_layers(layers(size));
+        preferred.await.map_err(text)
+    }
+}
+
+/// Which of the sizes somebody may get at most, who wants `size`.
+fn size_now(source: Source, size: u8, is_small: bool) -> u8 {
+    if is_small && source == Source::Screen {
+        0
+    } else {
+        size
+    }
 }
 
 struct BotSound {
@@ -111,6 +134,8 @@ impl Call {
 
     /// Does what it is told until nobody can tell it anything any more.
     pub async fn run(mut self, mut orders: mpsc::Receiver<ToMedia>) {
+        let mut check = interval(CHECK_EVERY);
+        check.set_missed_tick_behavior(MissedTickBehavior::Delay);
         loop {
             let sound_at = self
                 .places
@@ -124,6 +149,11 @@ impl Call {
                 },
                 () = sleep_until(sound_at.unwrap_or_else(Instant::now)), if sound_at.is_some() => {
                     self.play_sound();
+                }
+                _ = check.tick() => {
+                    for place in self.places.values_mut() {
+                        log(place.keep_steady().await);
+                    }
                 }
             }
         }
@@ -173,6 +203,7 @@ impl Call {
                 plays: None,
                 sending: HashMap::new(),
                 getting: HashMap::new(),
+                steady: Steady::default(),
                 bot: None,
             })
         };
@@ -496,14 +527,12 @@ impl Call {
         let (_, sending) = self.sender_of(track).ok_or("it is not sent any more")?;
         let layer = layer_for(&sending.sizes, size);
 
-        if let Some(getting) = self.place(peer)?.getting.get_mut(track) {
+        let place = self.place(peer)?;
+        let is_small = place.steady.is_small();
+        if let Some(getting) = place.getting.get_mut(track) {
             if getting.size != layer {
                 getting.size = layer;
-                getting
-                    .consumer
-                    .set_preferred_layers(layers(layer))
-                    .await
-                    .map_err(text)?;
+                getting.prefer(is_small).await?;
             }
         } else {
             self.send_to(peer, track, layer).await?;
@@ -529,7 +558,9 @@ impl Call {
 
         let mut options = ConsumerOptions::new(producer_id, plays);
         options.paused = !source.is_audio() || !place.allowed.hear;
-        options.preferred_layers = (!source.is_audio()).then(|| layers(layer));
+        let is_small = place.steady.is_small();
+        options.preferred_layers =
+            (!source.is_audio()).then(|| layers(size_now(source, layer, is_small)));
         let consumer = place.receive.consume(options).await.map_err(text)?;
         if !source.is_audio() {
             let priority = if source == Source::Screen {
@@ -669,6 +700,65 @@ impl Place {
             Direction::Send => &self.send,
             Direction::Receive => &self.receive,
         }
+    }
+
+    /// Looks at how their connection does, and keeps their pictures in one size if it can.
+    async fn keep_steady(&mut self) -> Result<(), Refusal> {
+        let Some(look) = self.look().await? else {
+            return Ok(());
+        };
+        let (least_before, was_small) = (self.steady.least(), self.steady.is_small());
+        self.steady.take(look, Instant::now());
+
+        let (least, is_small) = (self.steady.least(), self.steady.is_small());
+        if least != least_before {
+            self.receive
+                .set_min_outgoing_bitrate(least)
+                .await
+                .map_err(text)?;
+        }
+        if is_small != was_small {
+            for getting in self.getting.values() {
+                if getting.source == Source::Screen {
+                    getting.prefer(is_small).await?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// How their connection does, if they get any picture.
+    async fn look(&self) -> Result<Option<Look>, Refusal> {
+        let pictures = self.getting.values().filter(|one| !one.source.is_audio());
+        let mut look = None::<Look>;
+        for getting in pictures {
+            let look = look.get_or_insert_default();
+            for stats in getting.consumer.get_stats().await.map_err(text)? {
+                match stats {
+                    Stats::OutboundRtp(stats) => look.sent += stats.send_bitrate,
+                    Stats::RemoteInboundRtp(stats) => {
+                        look.reports += stats.reports_received;
+                        look.lost = look.lost.max(stats.fraction_lost);
+                        look.delay = look
+                            .delay
+                            .into_iter()
+                            .chain(stats.round_trip_time)
+                            .reduce(f64::max);
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let Some(mut look) = look else {
+            return Ok(None);
+        };
+
+        for stats in self.receive.get_stats().await.map_err(text)? {
+            if let Stats::Transport(stats) = stats {
+                look.believed = stats.available_outgoing_bitrate.unwrap_or_default();
+            }
+        }
+        Ok(Some(look))
     }
 }
 

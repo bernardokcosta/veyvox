@@ -70,7 +70,7 @@
     "explanation": "Je ontvangt dan geen berichten meer uit dit gesprek. Andere leden zien een systeembericht."
   },
   "search": {
-    "trigger": "Gesprek vinden of starten",
+    "trigger": "Gesprek zoeken",
     "placeholder": "Zoeken…",
     "emptyHint": "Zoek een gebruiker om te chatten",
     "conversations": "Gesprekken",

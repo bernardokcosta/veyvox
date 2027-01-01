@@ -70,7 +70,7 @@
     "explanation": "Du bekommst dann keine Nachrichten mehr aus dieser Unterhaltung. Die anderen Mitglieder sehen eine Systemmeldung."
   },
   "search": {
-    "trigger": "Unterhaltung finden oder starten",
+    "trigger": "Unterhaltung suchen",
     "placeholder": "Suchen…",
     "emptyHint": "Suche nach einer Person, um zu chatten",
     "conversations": "Unterhaltungen",

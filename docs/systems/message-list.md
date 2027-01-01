@@ -116,6 +116,12 @@ anywhere compares one pointer for every row, and only the row whose message chan
 What a row takes from elsewhere, such as the name and colour of its author, is a small part of its own
 (`use_part`) that is compared before anything is drawn.
 
+## What is done with a message
+
+Above a message, where the mouse is, there is only what is done most: three emojis, all others, reply, change an own one, and
+more. More opens the same menu as the right button or a long press, and everything else is only there. Deleting has to be chosen
+twice. The icons of both are outlines of one family (`talk/menu.rs`).
+
 ## Room for pictures
 
 Whatever is in a message should have its size before it is loaded: the list holds still anyway, but what is

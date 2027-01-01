@@ -72,7 +72,7 @@
     "explanation": "Z této konverzace už nebudete dostávat zprávy. Ostatní uvidí systémovou zprávu."
   },
   "search": {
-    "trigger": "Najít či začít konverzaci",
+    "trigger": "Najít konverzaci",
     "placeholder": "Hledat…",
     "emptyHint": "Najdi uživatele a začni si psát",
     "conversations": "Konverzace",

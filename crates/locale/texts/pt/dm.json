@@ -71,7 +71,7 @@
     "explanation": "Você deixará de receber mensagens desta conversa. Os outros membros verão uma mensagem do sistema."
   },
   "search": {
-    "trigger": "Encontrar ou iniciar uma conversa",
+    "trigger": "Encontrar conversa",
     "placeholder": "Pesquisar…",
     "emptyHint": "Pesquise um usuário para começar a conversar",
     "conversations": "Conversas",

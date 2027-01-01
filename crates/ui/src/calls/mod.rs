@@ -43,5 +43,5 @@ pub(crate) use people::{Participant, participants};
 pub(crate) use phone::{Phone, use_call, use_inspection, use_phone, use_phone_provider};
 pub(crate) use quality::{QualityControls, QualitySummary, ShareSettings};
 pub(crate) use rights::use_rights;
-pub(crate) use stage::{CallStage, OnlyPictures, PocketStage, use_people_of_call};
+pub(crate) use stage::{CallStage, PocketStage, use_people_of_call};
 pub(crate) use tiles::RoomKey;
