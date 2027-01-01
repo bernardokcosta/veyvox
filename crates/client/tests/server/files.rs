@@ -96,6 +96,7 @@ async fn an_empty_file_arrives_too() {
 }
 
 /// Sends a file until so much of it is there, and leaves.
+#[expect(clippy::panic, reason = "a test that cannot go on has failed")]
 async fn leave_after(api: &Api, file: &Outbound, enough: u64) -> Ticket {
     let (tell, mut told) = tokio::sync::mpsc::unbounded_channel();
     let mut ticket = None;

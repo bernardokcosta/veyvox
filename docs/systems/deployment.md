@@ -272,13 +272,13 @@ updater: with several instances on it, the last one that was updated by hand has
 
 ### Trying a pre-release
 
-A version like `1.19.0-beta-5` is for people who want to help to find mistakes. Nobody gets it
+A version like `1.19.0-beta-6` is for people who want to help to find mistakes. Nobody gets it
 by itself: `latest` and `./update.sh` leave it out. On an instance whose data may be lost, or
 after a copy of the whole `data/` directory:
 
 ```bash
-git fetch --tags && git checkout v1.19.0-beta-5
-echo 'VEYVOX_IMAGE_TAG=1.19.0-beta-5' >> .env
+git fetch --tags && git checkout v1.19.0-beta-6
+echo 'VEYVOX_IMAGE_TAG=1.19.0-beta-6' >> .env
 ./update.sh
 ```
 

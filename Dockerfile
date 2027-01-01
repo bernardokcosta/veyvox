@@ -12,7 +12,7 @@
 # ── Rust workspace without our code ─────────────────────────
 # Changes only when a dependency does, so a change in our code compiles neither them
 # nor the C++ of mediasoup again.
-FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS manifests
+FROM rust:1.101.0-slim-trixie@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97 AS manifests
 
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
@@ -30,7 +30,7 @@ RUN find crates -type f ! -name Cargo.toml -delete && \
     echo 'fn main() {}' > crates/server/examples/benchmark.rs
 
 # ── Page ────────────────────────────────────────────────────
-FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS page
+FROM rust:1.101.0-slim-trixie@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97 AS page
 
 RUN rustup target add wasm32-unknown-unknown
 WORKDIR /src
@@ -49,7 +49,7 @@ RUN find crates -name '*.rs' -exec touch {} + && \
     cargo run --locked -p veyvox-package -- licences --of server --out /licences.txt
 
 # ── Server ──────────────────────────────────────────────────
-FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS server
+FROM rust:1.101.0-slim-trixie@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97 AS server
 
 # For the C++ of mediasoup, which builds with Python tools it downloads itself.
 RUN apt-get update && \
