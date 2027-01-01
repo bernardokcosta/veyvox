@@ -9,9 +9,9 @@ use veyvox_protocol::{
 use super::use_change;
 use crate::{
     account::use_view,
-    parts::Select,
+    parts::{Group, Select},
     texts::use_texts,
-    windows::space_parts::{FieldLabel, PageTitle},
+    windows::space_parts::{Failed, FieldLabel},
 };
 
 const MINUTE: i64 = 60;
@@ -74,12 +74,9 @@ pub(super) fn Away(space: SpaceId) -> Element {
     let timeouts = AFK_TIMEOUTS.map(|seconds| (seconds, format!("{} {minutes}", seconds / MINUTE)));
     rsx! {
         section { class: "space-y-3",
-            div {
-                PageTitle { text: texts.get("spaces:settings.afk.title") }
-                p { class: "text-xs text-txt-tertiary mt-1", {texts.get("spaces:settings.afk.hint")} }
-            }
-            div { class: "rounded-lg bg-tint/[0.02] p-4 space-y-4",
-                div {
+            Group { title: texts.get("spaces:settings.afk.title"),
+                p { class: "text-xs text-txt-tertiary mb-3", {texts.get("spaces:settings.afk.hint")} }
+                div { class: "mb-4",
                     FieldLabel { text: texts.get("spaces:settings.afk.channelLabel") }
                     Select {
                         value: next_channel,
@@ -101,20 +98,18 @@ pub(super) fn Away(space: SpaceId) -> Element {
                 }
             }
             if let Some(problem) = problem() {
-                p { role: "alert", class: "text-sm text-accent-rose", {problem} }
+                Failed { text: problem }
             }
             if is_changed {
-                div { class: "flex gap-3",
-                    button {
-                        r#type: "button",
-                        class: "bg-accent-primary hover:bg-accent-primary/80 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-40 touch:min-h-10",
-                        disabled: is_busy(),
-                        onclick: save,
-                        if is_busy() {
-                            {texts.get("common:states.loading")}
-                        } else {
-                            {texts.get("common:actions.save")}
-                        }
+                button {
+                    r#type: "button",
+                    class: "btn btn-primary",
+                    disabled: is_busy(),
+                    onclick: save,
+                    if is_busy() {
+                        {texts.get("common:states.loading")}
+                    } else {
+                        {texts.get("common:actions.save")}
                     }
                 }
             }

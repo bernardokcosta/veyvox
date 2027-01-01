@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Bảng âm thanh",
   "create": {
-    "title": "Tạo không gian",
     "icon": {
       "upload": "Tải lên",
       "previewAlt": "Xem trước biểu tượng",
@@ -14,7 +13,6 @@
       "placeholder": "Không gian tuyệt vời của tôi",
       "required": "Cần tên không gian"
     },
-    "visibilityLabel": "Hiển thị",
     "description": {
       "label": "Mô tả",
       "placeholder": "Mô tả ngắn cho không gian của bạn…",
@@ -165,6 +163,8 @@
       "invalidDomain": "Domain không hợp lệ trong thư mời"
     },
     "title": "Tham gia không gian",
+    "way": "Tham gia",
+    "hint": "Dán liên kết hoặc mã bạn nhận được.",
     "invitePlaceholder": "ví dụ abc123 hoặc https://instance.com/join/abc123",
     "submit": "Tham gia không gian",
     "submitting": "Đang tham gia…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Tin nhắn trực tiếp",
     "addSpace": "Thêm không gian",
-    "joinSpace": "Tham gia không gian",
     "folder": {
       "tooltip_one": "Thư mục ({{count}})",
       "tooltip_other": "Thư mục ({{count}})",
@@ -581,10 +580,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Tạo không gian",
-      "joinSpace": "Tham gia không gian"
-    },
     "muteUser": "Tắt tiếng cho tôi"
   },
   "main": {

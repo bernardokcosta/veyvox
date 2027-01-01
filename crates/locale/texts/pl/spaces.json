@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Tablica dźwięków",
   "create": {
-    "title": "Utwórz przestrzeń",
     "icon": {
       "upload": "Prześlij",
       "previewAlt": "Podgląd ikony",
@@ -14,7 +13,6 @@
       "placeholder": "Moja super przestrzeń",
       "required": "Nazwa przestrzeni jest wymagana"
     },
-    "visibilityLabel": "Widoczność",
     "description": {
       "label": "Opis",
       "placeholder": "Krótki opis Twojej przestrzeni…",
@@ -167,6 +165,8 @@
       "invalidDomain": "Nieprawidłowa domena w zaproszeniu"
     },
     "title": "Dołącz do przestrzeni",
+    "way": "Dołącz",
+    "hint": "Wklej otrzymany link lub kod.",
     "invitePlaceholder": "np. abc123 albo https://instance.com/join/abc123",
     "submit": "Dołącz do przestrzeni",
     "submitting": "Dołączanie…",
@@ -457,7 +457,6 @@
   "sidebar": {
     "directMessages": "Wiadomości bezpośrednie",
     "addSpace": "Dodaj przestrzeń",
-    "joinSpace": "Dołącz do przestrzeni",
     "folder": {
       "tooltip_one": "Folder: {{count}}",
       "tooltip_few": "Folder: {{count}}",
@@ -601,10 +600,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Utwórz przestrzeń",
-      "joinSpace": "Dołącz do przestrzeni"
-    },
     "muteUser": "Wycisz użytkownika (lokalnie)"
   },
   "main": {

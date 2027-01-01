@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Звукова панель",
   "create": {
-    "title": "Створити простір",
     "icon": {
       "upload": "Завантажити",
       "previewAlt": "Перегляд значка",
@@ -14,7 +13,6 @@
       "placeholder": "Мій чудовий простір",
       "required": "Вкажіть назву простору"
     },
-    "visibilityLabel": "Видимість",
     "description": {
       "label": "Опис",
       "placeholder": "Короткий опис вашого простору…",
@@ -167,6 +165,8 @@
       "invalidDomain": "Недійсний домен у запрошенні"
     },
     "title": "Приєднатися до простору",
+    "way": "Приєднатися",
+    "hint": "Вставте отримане посилання або код.",
     "invitePlaceholder": "напр. abc123 або https://instance.com/join/abc123",
     "submit": "Приєднатися до простору",
     "submitting": "Приєднання…",
@@ -457,7 +457,6 @@
   "sidebar": {
     "directMessages": "Особисті повідомлення",
     "addSpace": "Додати простір",
-    "joinSpace": "Приєднатися до простору",
     "folder": {
       "tooltip_one": "Папка ({{count}})",
       "tooltip_few": "Папка ({{count}})",
@@ -601,10 +600,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Створити простір",
-      "joinSpace": "Приєднатися до простору"
-    },
     "muteUser": "Заглушити користувача"
   },
   "main": {

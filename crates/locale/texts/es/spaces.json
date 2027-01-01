@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Panel de sonidos",
   "create": {
-    "title": "Crear un espacio",
     "icon": {
       "upload": "Subir",
       "previewAlt": "Vista previa del icono",
@@ -14,7 +13,6 @@
       "placeholder": "Mi espacio genial",
       "required": "El nombre del espacio es obligatorio"
     },
-    "visibilityLabel": "Visibilidad",
     "description": {
       "label": "Descripción",
       "placeholder": "Una descripción breve de tu espacio…",
@@ -166,6 +164,8 @@
       "invalidDomain": "El dominio de la invitación no es válido"
     },
     "title": "Entrar en un espacio",
+    "way": "Unirse",
+    "hint": "Pega el enlace o el código que recibiste.",
     "invitePlaceholder": "p. ej., abc123 o https://instance.com/join/abc123",
     "submit": "Entrar en el espacio",
     "submitting": "Entrando…",
@@ -454,7 +454,6 @@
   "sidebar": {
     "directMessages": "Mensajes directos",
     "addSpace": "Añadir un espacio",
-    "joinSpace": "Entrar en un espacio",
     "folder": {
       "tooltip_one": "Carpeta ({{count}})",
       "tooltip_many": "Carpeta ({{count}})",
@@ -592,10 +591,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Crear espacio",
-      "joinSpace": "Entrar en un espacio"
-    },
     "muteUser": "Silenciar usuario"
   },
   "main": {

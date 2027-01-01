@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Papan suara",
   "create": {
-    "title": "Buat Ruang",
     "icon": {
       "upload": "Unggah",
       "previewAlt": "Pratinjau ikon",
@@ -14,7 +13,6 @@
       "placeholder": "Ruang Keren Saya",
       "required": "Nama ruang wajib"
     },
-    "visibilityLabel": "Visibilitas",
     "description": {
       "label": "Deskripsi",
       "placeholder": "Deskripsi singkat untuk ruang Anda…",
@@ -165,6 +163,8 @@
       "invalidDomain": "Domain tidak valid dalam undangan"
     },
     "title": "Bergabung Ruang",
+    "way": "Gabung",
+    "hint": "Tempel tautan atau kode yang kamu terima.",
     "invitePlaceholder": "mis. abc123 atau https://instance.com/join/abc123",
     "submit": "Bergabung Ruang",
     "submitting": "Bergabung…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Pesan Langsung",
     "addSpace": "Tambah Ruang",
-    "joinSpace": "Bergabung Ruang",
     "folder": {
       "tooltip_one": "Map ({{count}})",
       "tooltip_other": "Map ({{count}})",
@@ -581,10 +580,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Buat Ruang",
-      "joinSpace": "Bergabung Ruang"
-    },
     "muteUser": "Bisukan Pengguna"
   },
   "main": {

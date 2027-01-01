@@ -3,16 +3,15 @@ use veyvox_protocol::{Visibility, spaces::CreateSpace as NewSpace};
 
 use super::{
     enter::use_enter,
-    visibility::{DESCRIPTION_MOST, VISIBILITIES, choice},
+    visibility::{DESCRIPTION_MOST, Visibilities, Who},
 };
 use crate::{
     account::use_api,
     host::now_ms,
-    layers::Dialog,
     texts::use_texts,
     windows::{
         space_parts::{
-            Actions, Area, COLORS, ChoiceRow, Colors, Cut, Failed, Field, Label, SpacePicture,
+            Area, COLORS, ColorStrip, Colors, Cut, Field, IconField, Pane, SmallTitle, SpaceCard,
             length, use_chooser,
         },
         use_windows,
@@ -28,9 +27,9 @@ fn some_color(now_ms: i64) -> &'static str {
     COLORS[index]
 }
 
-/// Makes a space, and opens it.
+/// Makes a space, and opens it. Shows all the while how it is going to look.
 #[component]
-pub(in super::super) fn CreateSpace() -> Element {
+pub(super) fn Create(is_shown: bool) -> Element {
     let texts = use_texts();
     let windows = use_windows();
     let api = use_api();
@@ -75,98 +74,101 @@ pub(in super::super) fn CreateSpace() -> Element {
             is_busy.set(false);
         });
     });
-    let close = move |()| windows.close();
-    let shown_name = if name.read().is_empty() {
-        "S".to_owned()
-    } else {
-        name()
-    };
+    let example = texts.get("spaces:create.name.placeholder");
+    let is_unnamed = name.read().trim().is_empty();
+    let shown_name = if is_unnamed { example.clone() } else { name() };
+    let who = visibility();
+    let is_waiting = is_busy() || chooser.is_busy();
     rsx! {
-        Dialog { title: texts.get("spaces:create.title"), onclose: close,
-            if let Some(problem) = problem() {
-                div { class: "mb-3", Failed { text: problem } }
-            }
-            div { class: "flex justify-center mb-4",
-                SpacePicture {
-                    picture: icon(),
-                    name: shown_name,
-                    color: Some(color().to_owned()),
-                    size: 80,
-                    hint: texts.get("spaces:create.icon.upload"),
-                    is_busy: chooser.is_busy(),
-                    onpress: move |()| chooser.choose(),
+        Pane {
+            is_shown,
+            buttons: rsx! {
+                button {
+                    r#type: "button",
+                    class: "btn btn-quiet",
+                    onclick: move |_| windows.close(),
+                    {texts.get("common:actions.cancel")}
                 }
-                if icon.read().is_some() {
-                    button {
-                        r#type: "button",
-                        class: "ml-2 self-start mt-1 text-txt-tertiary hover:text-txt-danger text-xs transition-colors",
-                        onclick: move |_| icon.set(None),
-                        {texts.get("common:actions.remove")}
+                button {
+                    r#type: "button",
+                    class: "btn btn-primary",
+                    disabled: is_waiting,
+                    onclick: move |_| submit.call(()),
+                    if is_busy() {
+                        {texts.get("spaces:create.submitting")}
+                    } else {
+                        {texts.get("spaces:create.submit")}
+                    }
+                }
+            },
+            if let Some(problem) = problem() {
+                div { role: "alert", class: "note note-danger", {problem} }
+            }
+            SpaceCard {
+                strip: rsx! {
+                    ColorStrip { color: Some(color().to_owned()) }
+                },
+                picture: rsx! {
+                    IconField {
+                        picture: icon(),
+                        name: shown_name.clone(),
+                        color: Some(color().to_owned()),
+                        label: texts.get("spaces:create.icon.upload"),
+                        is_busy: chooser.is_busy(),
+                        onpress: move |()| chooser.choose(),
+                        onclear: move |()| icon.set(None),
+                    }
+                },
+                name: shown_name,
+                is_example: is_unnamed,
+                about: Some(description()),
+                facts: rsx! {
+                    Who { visibility: who }
+                },
+                div {
+                    role: "group",
+                    "aria-label": texts.get("spaces:create.icon.colorLabel"),
+                    class: "mt-3",
+                    Colors {
+                        chosen: Some(color().to_owned()),
+                        onchoose: move |name| color.set(name),
                     }
                 }
             }
-            div { class: "mb-4",
-                Label { text: texts.get("spaces:create.icon.colorLabel") }
-                Colors {
-                    chosen: Some(color().to_owned()),
-                    class: "justify-center",
-                    onchoose: move |name| color.set(name),
-                }
-            }
-            div { class: "mb-4",
-                Label { text: texts.get("spaces:create.name.label") }
+            div {
+                SmallTitle { text: texts.get("spaces:create.name.label") }
                 Field {
                     text: name(),
                     name: texts.get("spaces:create.name.label"),
-                    placeholder: texts.get("spaces:create.name.placeholder"),
+                    placeholder: example,
                     most: SPACE_NAME_MOST,
                     is_first: true,
                     onchange: move |text| name.set(text),
                     onenter: submit,
                 }
             }
-            div { class: "mb-4",
-                div { class: "text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider mb-2",
-                    {texts.get("spaces:create.visibilityLabel")}
-                }
-                div { class: "space-y-1.5",
-                    for own in VISIBILITIES {
-                        ChoiceRow {
-                            label: texts.get(choice(own).label),
-                            hint: texts.get(choice(own).hint),
-                            is_on: visibility() == own,
-                            is_dense: true,
-                            onchoose: move |()| visibility.set(own),
+            Visibilities { chosen: who, onchoose: move |own| visibility.set(own) }
+            div {
+                div { class: "flex items-baseline justify-between gap-2",
+                    SmallTitle { text: texts.get("spaces:create.description.label") }
+                    span { class: "text-[11px] text-txt-tertiary",
+                        {
+                            texts
+                                .fill(
+                                    "spaces:create.description.counter",
+                                    &[("length", &length(&description.read())), ("max", &DESCRIPTION_MOST)],
+                                )
                         }
                     }
-                }
-            }
-            div { class: "mb-4",
-                div { class: "text-[11px] text-txt-tertiary font-semibold uppercase tracking-wider mb-1.5",
-                    {texts.get("spaces:create.description.label")}
                 }
                 Area {
                     text: description(),
                     name: texts.get("spaces:create.description.label"),
                     placeholder: texts.get("spaces:create.description.placeholder"),
+                    rows: 2,
                     most: DESCRIPTION_MOST,
                     onchange: move |text| description.set(text),
                 }
-                div { class: "text-[11px] text-txt-tertiary text-right",
-                    {
-                        texts
-                            .fill(
-                                "spaces:create.description.counter",
-                                &[("length", &length(&description.read())), ("max", &DESCRIPTION_MOST)],
-                            )
-                    }
-                }
-            }
-            Actions {
-                submit: if is_busy() { texts.get("spaces:create.submitting") } else { texts.get("spaces:create.submit") },
-                is_off: is_busy() || chooser.is_busy(),
-                onsubmit: submit,
-                oncancel: close,
             }
         }
         Cut {

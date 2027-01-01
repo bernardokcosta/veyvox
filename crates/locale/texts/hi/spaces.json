@@ -1,7 +1,6 @@
 {
   "soundboardTab": "साउंडबोर्ड",
   "create": {
-    "title": "स्पेस बनाएं",
     "icon": {
       "upload": "अपलोड करें",
       "previewAlt": "आइकन पूर्वावलोकन",
@@ -14,7 +13,6 @@
       "placeholder": "मेरा शानदार स्पेस",
       "required": "स्पेस नाम आवश्यक"
     },
-    "visibilityLabel": "दृश्यता",
     "description": {
       "label": "विवरण",
       "placeholder": "आपके स्पेस का संक्षिप्त विवरण…",
@@ -165,6 +163,8 @@
       "invalidDomain": "आमंत्रण में अमान्य डोमेन"
     },
     "title": "स्पेस से जुड़ें",
+    "way": "शामिल हों",
+    "hint": "आपको मिला लिंक या कोड यहाँ पेस्ट करें।",
     "invitePlaceholder": "जैसे abc123 या https://instance.com/join/abc123",
     "submit": "स्पेस से जुड़ें",
     "submitting": "जुड़ रहे…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "प्रत्यक्ष संदेश",
     "addSpace": "स्पेस जोड़ें",
-    "joinSpace": "स्पेस से जुड़ें",
     "folder": {
       "tooltip_one": "फ़ोल्डर ({{count}})",
       "tooltip_other": "फ़ोल्डर ({{count}})",
@@ -583,10 +582,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "स्पेस बनाएं",
-      "joinSpace": "स्पेस से जुड़ें"
-    },
     "muteUser": "मेरे लिए म्यूट करें"
   },
   "main": {

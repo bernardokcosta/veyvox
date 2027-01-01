@@ -16,6 +16,7 @@ use super::{SettingsFrame, Tab, Tabs, use_windows};
 use crate::{
     account::use_view,
     parts::{Avatar, Family},
+    pocket::shapes,
     texts::{Texts, use_texts},
 };
 
@@ -48,6 +49,19 @@ impl SpaceTab {
         }
     }
 
+    const fn shape(self) -> &'static str {
+        const BANS: &str = "M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636";
+        match self {
+            Self::Overview => shapes::GENERAL,
+            Self::Soundboard => shapes::SPEAKER,
+            Self::Stickers => shapes::STICKERS,
+            Self::Members => shapes::PEOPLE,
+            Self::Roles => shapes::PRIVACY,
+            Self::Bans => BANS,
+            Self::Games => shapes::GAMES,
+        }
+    }
+
     /// Whether somebody who can do this may open it.
     fn is_there(self, can: Permissions) -> bool {
         match self {
@@ -68,7 +82,10 @@ fn groups(can: Permissions, texts: Texts) -> Vec<Tabs<SpaceTab>> {
         tabs: tabs
             .iter()
             .filter(|tab| tab.is_there(can))
-            .map(|tab| Tab::new(*tab, texts.get(tab.name())))
+            .map(|tab| Tab {
+                shape: Some(tab.shape()),
+                ..Tab::new(*tab, texts.get(tab.name()))
+            })
             .collect(),
     };
     vec![
@@ -119,28 +136,30 @@ pub(super) fn SpaceSettings(space: SpaceId, first: SpaceTab) -> Element {
             groups: groups(can, texts),
             open,
             onclose: move |()| windows.close(),
-            match tab.unwrap_or_default() {
-                SpaceTab::Overview => rsx! {
-                    overview::Overview { space }
-                },
-                SpaceTab::Soundboard => rsx! {
-                    soundboard::Soundboard { space }
-                },
-                SpaceTab::Stickers => rsx! {
-                    stickers::Stickers { space }
-                },
-                SpaceTab::Members => rsx! {
-                    members::Members { space }
-                },
-                SpaceTab::Roles => rsx! {
-                    roles::Roles { space }
-                },
-                SpaceTab::Bans => rsx! {
-                    bans::Bans { space }
-                },
-                SpaceTab::Games => rsx! {
-                    games::Games { space }
-                },
+            div { class: "settings-page",
+                match tab.unwrap_or_default() {
+                    SpaceTab::Overview => rsx! {
+                        overview::Overview { space }
+                    },
+                    SpaceTab::Soundboard => rsx! {
+                        soundboard::Soundboard { space }
+                    },
+                    SpaceTab::Stickers => rsx! {
+                        stickers::Stickers { space }
+                    },
+                    SpaceTab::Members => rsx! {
+                        members::Members { space }
+                    },
+                    SpaceTab::Roles => rsx! {
+                        roles::Roles { space }
+                    },
+                    SpaceTab::Bans => rsx! {
+                        bans::Bans { space }
+                    },
+                    SpaceTab::Games => rsx! {
+                        games::Games { space }
+                    },
+                }
             }
         }
     }

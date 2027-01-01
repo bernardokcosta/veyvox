@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Soundboard",
   "create": {
-    "title": "Creează un spațiu",
     "icon": {
       "upload": "Încarcă",
       "previewAlt": "Previzualizarea pictogramei",
@@ -14,7 +13,6 @@
       "placeholder": "Spațiul meu minunat",
       "required": "Numele spațiului este obligatoriu"
     },
-    "visibilityLabel": "Vizibilitate",
     "description": {
       "label": "Descriere",
       "placeholder": "O scurtă descriere pentru spațiul tău...",
@@ -166,6 +164,8 @@
       "invalidDomain": "Domeniu nevalid în invitație"
     },
     "title": "Alătură-te unui spațiu",
+    "way": "Intră",
+    "hint": "Lipește linkul sau codul primit.",
     "invitePlaceholder": "de ex. abc123 sau https://instance.com/join/abc123",
     "submit": "Alătură-te spațiului",
     "submitting": "Se alătură...",
@@ -454,7 +454,6 @@
   "sidebar": {
     "directMessages": "Mesaje directe",
     "addSpace": "Adaugă un spațiu",
-    "joinSpace": "Alătură-te unui spațiu",
     "folder": {
       "tooltip_one": "Dosar ({{count}})",
       "tooltip_few": "Dosar ({{count}})",
@@ -592,10 +591,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Creează un spațiu",
-      "joinSpace": "Alătură-te unui spațiu"
-    },
     "muteUser": "Silențiază utilizatorul"
   },
   "main": {

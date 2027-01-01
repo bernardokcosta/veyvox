@@ -40,7 +40,7 @@ pub(super) fn Games(space: SpaceId) -> Element {
             if let Some(failure) = failure() {
                 div {
                     role: "alert",
-                    class: "rounded-lg bg-accent-rose/10 border border-accent-rose/25 px-3 py-2 text-xs text-txt-danger",
+                    class: "note note-danger",
                     {texts.failure(&failure)}
                 }
             }
@@ -48,12 +48,12 @@ pub(super) fn Games(space: SpaceId) -> Element {
                 div { class: "space-y-3",
                     div {
                         role: "alert",
-                        class: "rounded-lg bg-accent-rose/10 border border-accent-rose/25 p-3 text-sm text-txt-danger",
+                        class: "note note-danger",
                         {texts.failure(&why)}
                     }
                     button {
                         r#type: "button",
-                        class: "px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary bg-tint/[0.04] hover:bg-tint/[0.08] rounded-lg transition-colors touch:min-h-10",
+                        class: "btn btn-quiet",
                         onclick: move |_| {
                             spawn(load());
                         },
@@ -62,7 +62,7 @@ pub(super) fn Games(space: SpaceId) -> Element {
                 }
             } else if let Some(list) = games() {
                 if list.is_empty() {
-                    div { class: "rounded-xl bg-tint/[0.02] border border-tint/[0.05] p-6 text-center space-y-1",
+                    div { class: "card p-6 text-center space-y-1",
                         div { class: "text-sm font-medium text-txt-secondary", {texts.get("spaces:settings.games.empty")} }
                         p { class: "text-xs text-txt-tertiary", {texts.get("spaces:settings.games.emptyHint")} }
                     }
@@ -124,16 +124,16 @@ fn Row(
         &[("min", &game.min_players), ("max", &game.max_players)],
     );
     rsx! {
-        div { class: "rounded-xl bg-tint/[0.025] border border-tint/[0.06] p-4 flex items-start gap-3.5",
+        div { class: "card p-4 flex items-start gap-3.5",
             GameIcon { address: game.icon_url, name: game.name.clone() }
             div { class: "flex-1 min-w-0",
                 div { class: "flex flex-wrap items-center gap-2",
                     span { class: "text-sm font-semibold text-txt-primary truncate", {game.name.clone()} }
-                    span { class: "glass-pill px-2 py-0.5 rounded-full text-[11px] font-medium text-txt-secondary",
+                    span { class: "tag tag-plain",
                         "v{game.version}"
                     }
                     if status != GameStatus::Installed {
-                        span { class: "px-2 py-0.5 rounded-full text-[11px] font-medium bg-accent-amber/15 text-accent-amber",
+                        span { class: "tag tag-warning",
                             {texts.get("spaces:settings.games.unavailable")}
                         }
                     }

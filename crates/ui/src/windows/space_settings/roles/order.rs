@@ -193,7 +193,7 @@ pub(super) fn Order(space: SpaceId, onopen: Callback<RoleId>) -> Element {
                             if let Some((_, problem)) = problem {
                                 div {
                                     role: "alert",
-                                    class: "mx-2 mt-1 mb-1.5 px-2.5 py-1.5 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-[13px]",
+                                    class: "note note-danger mx-2 mt-1 mb-1.5",
                                     {problem}
                                 }
                             }
@@ -224,7 +224,7 @@ fn RoleRow(
     const UP: &str = "M5 15l7-7 7 7";
     const DOWN: &str = "M19 9l-7 7-7-7";
     const OPEN: &str = "M9 5l7 7-7 7";
-    const STEP: &str = "w-10 h-10 desktop:w-6 desktop:h-6 touch:w-10 touch:h-10 flex items-center justify-center rounded text-txt-tertiary hover:text-txt-primary hover:bg-tint/[0.06] transition-colors disabled:opacity-30 disabled:cursor-default";
+    const STEP: &str = "w-10 h-10 desktop:w-6 desktop:h-6 touch:w-10 touch:h-10 flex items-center justify-center rounded-lg text-txt-tertiary hover:text-txt-primary hover:bg-tint/[0.06] transition-colors disabled:opacity-30 disabled:cursor-default";
     let texts = use_texts();
     let id = row.id;
     let place = use_row(sorting, id);
@@ -234,7 +234,7 @@ fn RoleRow(
     let is_pocket = use_layout().is_pocket();
     rsx! {
         div {
-            class: "relative flex items-center gap-1.5 rounded hover:bg-interactive-hover transition-colors cursor-pointer group/role pr-2",
+            class: "relative flex items-center gap-1.5 rounded-lg hover:bg-interactive-hover transition-colors cursor-pointer group/role pr-2",
             class: if is_pocket { "pl-3" } else { "pl-1" },
             class: if sorting.is_held(id) { "opacity-50" },
             onmounted: move |event| place.call(event),
@@ -256,7 +256,7 @@ fn RoleRow(
                 if can_move {
                     button {
                         r#type: "button",
-                        class: "w-6 h-6 flex items-center justify-center rounded text-txt-tertiary hover:text-txt-secondary cursor-grab transition-colors touch-hit",
+                        class: "w-6 h-6 flex items-center justify-center rounded-lg text-txt-tertiary hover:text-txt-secondary cursor-grab transition-colors touch-hit",
                         "aria-label": texts.fill("spaces:roles.reorder.handle", &named),
                         title: texts.get("spaces:roles.reorder.handleHint"),
                         onclick: move |event| event.stop_propagation(),

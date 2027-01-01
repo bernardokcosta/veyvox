@@ -8,12 +8,12 @@ use veyvox_protocol::bots::{Bot, FoundBot};
 use crate::{
     account::{use_api, use_view},
     desk::use_desk,
-    layers::{Dialog, Width},
+    layers::Dialog,
     parts::Avatar,
     texts::use_texts,
     windows::{
         permissions::{Checklist, unheld_of},
-        space_parts::{Failed, Field},
+        space_parts::{Failed, Field, Pane},
     },
 };
 
@@ -92,13 +92,23 @@ pub(super) fn AddBot(space: SpaceId, onclose: Callback<()>) -> Element {
         return rsx! {
             Dialog {
                 title: Some(texts.get("spaces:settings.members.botInvite.title")),
-                width: Width::Normal,
+                is_bare: true,
                 onclose,
-                Search {
-                    is_busy: is_busy(),
-                    problem: problem(),
-                    onsearch: move |()| problem.set(None),
-                    onchoose: choose,
+                Pane {
+                    buttons: rsx! {
+                        button {
+                            r#type: "button",
+                            class: "btn btn-quiet",
+                            onclick: move |_| onclose.call(()),
+                            {texts.get("common:actions.cancel")}
+                        }
+                    },
+                    Search {
+                        is_busy: is_busy(),
+                        problem: problem(),
+                        onsearch: move |()| problem.set(None),
+                        onchoose: choose,
+                    }
                 }
             }
         };
@@ -111,13 +121,36 @@ pub(super) fn AddBot(space: SpaceId, onclose: Callback<()>) -> Element {
     rsx! {
         Dialog {
             title: Some(texts.fill("spaces:settings.members.botInvite.permissionsTitle", &[("name", &name)])),
-            width: Width::Normal,
+            is_bare: true,
             onclose,
-            div { class: "space-y-3",
+            Pane {
+                buttons: rsx! {
+                    button {
+                        r#type: "button",
+                        class: "btn btn-quiet",
+                        disabled: is_busy(),
+                        onclick: move |_| {
+                            problem.set(None);
+                            review.set(None);
+                        },
+                        {texts.get("spaces:settings.members.botInvite.back")}
+                    }
+                    button {
+                        r#type: "button",
+                        class: "btn btn-primary",
+                        disabled: is_busy(),
+                        onclick: move |_| add.call((bot.clone(), ticked)),
+                        if is_busy() {
+                            {texts.get("spaces:settings.members.botInvite.adding")}
+                        } else {
+                            {texts.get("spaces:settings.members.botInvite.add")}
+                        }
+                    }
+                },
                 div { class: "text-sm text-txt-secondary",
                     {texts.get("spaces:settings.members.botInvite.permissionsIntro")}
                 }
-                div { class: "max-h-72 overflow-y-auto scrollbar-thin rounded-lg bg-tint/[0.02] p-3",
+                div { class: "max-h-72 overflow-y-auto scrollbar-thin card p-4",
                     Checklist {
                         offered: asked,
                         ticked,
@@ -142,29 +175,6 @@ pub(super) fn AddBot(space: SpaceId, onclose: Callback<()>) -> Element {
                 }
                 if let Some(problem) = problem() {
                     Failed { text: problem }
-                }
-                div { class: "flex justify-end gap-2",
-                    button {
-                        r#type: "button",
-                        class: "px-3 py-1.5 rounded-md text-sm text-txt-tertiary hover:text-txt-secondary transition-colors disabled:opacity-50 touch:min-h-10",
-                        disabled: is_busy(),
-                        onclick: move |_| {
-                            problem.set(None);
-                            review.set(None);
-                        },
-                        {texts.get("spaces:settings.members.botInvite.back")}
-                    }
-                    button {
-                        r#type: "button",
-                        class: "px-3 py-1.5 rounded-md text-sm font-medium bg-accent-primary hover:bg-accent-primary/80 text-white transition-colors disabled:opacity-50 touch:min-h-10",
-                        disabled: is_busy(),
-                        onclick: move |_| add.call((bot.clone(), ticked)),
-                        if is_busy() {
-                            {texts.get("spaces:settings.members.botInvite.adding")}
-                        } else {
-                            {texts.get("spaces:settings.members.botInvite.add")}
-                        }
-                    }
                 }
             }
         }
@@ -209,7 +219,7 @@ fn Search(
                 name: texts.get("spaces:settings.members.botInvite.searchPlaceholder"),
                 placeholder: texts.get("spaces:settings.members.botInvite.searchPlaceholder"),
                 most: SEARCH_MOST,
-                class: "input-search w-full py-2 text-[14px]",
+                class: "input-search w-full",
                 is_first: true,
                 onchange: move |text: String| {
                     failed.set(None);
@@ -219,7 +229,7 @@ fn Search(
                     words.set(text);
                 },
             }
-            div { class: "p-2 bg-tint/[0.03] border border-tint/10 rounded text-xs text-txt-secondary",
+            div { class: "note note-warning",
                 {texts.get("spaces:settings.members.botInvite.warning")}
             }
             if let Some(problem) = problem.or_else(&*failed) {
@@ -262,7 +272,7 @@ fn FoundRow(found: FoundBot, is_busy: bool, onchoose: Callback<Bot>) -> Element 
         None => bot.username.clone(),
     };
     rsx! {
-        div { class: "flex items-center justify-between gap-3 px-2 py-1.5 rounded-md hover:bg-tint/[0.03]",
+        div { class: "flex items-center justify-between gap-3 px-2 py-1.5 rounded-lg hover:bg-tint/[0.03]",
             div { class: "flex items-center gap-3 min-w-0",
                 Avatar {
                     picture: bot.avatar.clone(),
@@ -278,7 +288,7 @@ fn FoundRow(found: FoundBot, is_busy: bool, onchoose: Callback<Bot>) -> Element 
             }
             button {
                 r#type: "button",
-                class: "px-3 py-1 rounded-md border border-tint/10 text-xs font-medium text-txt-secondary hover:text-txt-primary transition-colors disabled:opacity-50 touch:min-h-10",
+                class: "btn btn-small btn-quiet flex-shrink-0",
                 disabled: is_busy,
                 onclick: move |_| onchoose.call(bot.clone()),
                 {texts.get("spaces:settings.members.botInvite.add")}

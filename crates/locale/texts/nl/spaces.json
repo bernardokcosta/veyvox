@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Soundboard",
   "create": {
-    "title": "Een ruimte aanmaken",
     "icon": {
       "upload": "Uploaden",
       "previewAlt": "Pictogramvoorbeeld",
@@ -14,7 +13,6 @@
       "placeholder": "Mijn toffe ruimte",
       "required": "Ruimtenaam is vereist"
     },
-    "visibilityLabel": "Zichtbaarheid",
     "description": {
       "label": "Beschrijving",
       "placeholder": "Een korte beschrijving voor je ruimte…",
@@ -165,6 +163,8 @@
       "invalidDomain": "Ongeldig domein in uitnodiging"
     },
     "title": "Deelnemen aan een ruimte",
+    "way": "Deelnemen",
+    "hint": "Plak de link of code die je hebt gekregen.",
     "invitePlaceholder": "bijv. abc123 of https://instance.com/join/abc123",
     "submit": "Deelnemen aan ruimte",
     "submitting": "Deelnemen…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Privéberichten",
     "addSpace": "Een ruimte toevoegen",
-    "joinSpace": "Aan een ruimte deelnemen",
     "folder": {
       "tooltip_one": "Map ({{count}})",
       "tooltip_other": "Map ({{count}})",
@@ -583,10 +582,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Ruimte aanmaken",
-      "joinSpace": "Aan ruimte deelnemen"
-    },
     "muteUser": "Gebruiker dempen"
   },
   "main": {

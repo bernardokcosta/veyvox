@@ -14,16 +14,21 @@ use crate::{
     account::{use_api, use_view},
     host::use_host,
     layers::Dialog,
-    parts::{Avatar, Drawn},
+    parts::{
+        Avatar, Check, Icon,
+        shapes::{CLOSE, SEARCH},
+    },
     texts::use_texts,
-    windows::{space_parts::Field, use_windows},
+    windows::{
+        space_parts::{Failed, Field, Pane, SmallTitle},
+        use_windows,
+    },
 };
 
 /// How long it says that the link was copied.
 const COPIED: Duration = Duration::from_secs(2);
 /// How long what is searched for can be.
 const SEARCH_MOST: usize = 100;
-const MAIN: &str = "py-2 rounded-md text-[13px] font-semibold transition-colors bg-accent-mint text-surface-base hover:bg-accent-mint/90 disabled:opacity-50 disabled:cursor-not-allowed touch:min-h-10";
 
 /// Somebody who can be invited.
 #[derive(Debug, Clone, PartialEq)]
@@ -41,6 +46,12 @@ impl Friend {
     fn is_found(&self, search: &str) -> bool {
         self.name.to_lowercase().contains(search) || self.username.to_lowercase().contains(search)
     }
+}
+
+/// Those who can be invited come first.
+fn in_order(mut friends: Vec<Friend>) -> Vec<Friend> {
+    friends.sort_by_key(|friend| friend.is_inside);
+    friends
 }
 
 /// What became of the invite to somebody.
@@ -95,7 +106,7 @@ pub(in super::super) fn Invite(space: SpaceId) -> Element {
             status: user.status,
             is_inside: members.is_some_and(|members| members.contains_key(&user.id)),
         });
-        friends.collect::<Vec<_>>()
+        in_order(friends.collect())
     });
     let friends = friends.unwrap_or_default();
     let selected: Vec<_> = friends
@@ -163,110 +174,109 @@ pub(in super::super) fn Invite(space: SpaceId) -> Element {
     rsx! {
         Dialog {
             title: texts.get("spaces:invite.title"),
+            is_bare: true,
             onclose: move |()| windows.close(),
-            div { class: "space-y-3",
-                p { class: "text-[13px] text-txt-tertiary",
+            Pane {
+                buttons: rsx! {
+                    button {
+                        r#type: "button",
+                        class: "btn btn-quiet",
+                        onclick: move |_| windows.close(),
+                        {texts.get(if is_over { "common:actions.done" } else { "common:actions.cancel" })}
+                    }
+                    if !is_over {
+                        button {
+                            r#type: "button",
+                            class: "btn btn-primary",
+                            disabled: is_off,
+                            onclick: move |_| send.call(everybody.clone()),
+                            if is_busy() {
+                                {texts.get("spaces:invite.sending")}
+                            } else if everybody.is_empty() {
+                                {texts.get("spaces:invite.selectFriends")}
+                            } else {
+                                {texts.count("spaces:invite.send", everybody.len() as u64)}
+                            }
+                        }
+                    } else if !failed.is_empty() {
+                        button {
+                            r#type: "button",
+                            class: "btn btn-primary",
+                            onclick: move |_| send.call(failed.clone()),
+                            {texts.get("spaces:invite.retryFailed")}
+                        }
+                    }
+                },
+                p { class: "text-[13px] text-txt-secondary",
                     if is_asked == Some(true) {
                         {texts.get("spaces:invite.introRequest")}
                     } else {
                         {texts.get("spaces:invite.intro")}
                     }
                 }
-                if !is_over && !selected.is_empty() {
-                    div { class: "flex gap-1.5 flex-wrap",
-                        for friend in selected.clone() {
-                            span {
-                                key: "{friend.id}",
-                                class: "flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] bg-accent-mint/15 text-accent-mint",
-                                {friend.name.clone()}
-                                button {
-                                    r#type: "button",
-                                    class: "opacity-60 hover:opacity-100 transition-opacity text-[14px] leading-none",
-                                    "aria-label": texts.fill("spaces:invite.removeSelected", &[("name", &friend.name)]),
-                                    onclick: move |_| {
-                                        chosen.write().remove(&friend.id);
-                                    },
-                                    "×"
-                                }
+                div { class: "space-y-2",
+                    if !is_over {
+                        div { class: "relative",
+                            Field {
+                                text: search(),
+                                name: texts.get("spaces:invite.searchPlaceholder"),
+                                placeholder: texts.get("spaces:invite.searchPlaceholder"),
+                                most: SEARCH_MOST,
+                                class: "input-search block w-full pl-9",
+                                is_first: true,
+                                onchange: move |text| search.set(text),
+                            }
+                            div { class: "absolute inset-y-0 left-3 flex items-center text-txt-tertiary pointer-events-none",
+                                Icon { shape: SEARCH, size: 16 }
                             }
                         }
-                    }
-                }
-                if !is_over {
-                    Field {
-                        text: search(),
-                        name: texts.get("spaces:invite.searchPlaceholder"),
-                        placeholder: texts.get("spaces:invite.searchPlaceholder"),
-                        most: SEARCH_MOST,
-                        class: "input-search w-full py-2 text-[14px]",
-                        is_first: true,
-                        onchange: move |text| search.set(text),
-                    }
-                }
-                div { class: "max-h-[280px] overflow-y-auto scrollbar-thin space-y-[2px]",
-                    if is_over {
-                        for friend in selected {
-                            Answered {
-                                key: "{friend.id}",
-                                sent: sent.read().get(&friend.id).cloned(),
-                                friend,
-                            }
-                        }
-                    } else {
-                        if found.is_empty() {
-                            div { class: "py-4 text-center text-txt-tertiary text-[14px]",
-                                if words.is_empty() {
-                                    {texts.get("spaces:invite.noFriends")}
-                                } else {
-                                    {texts.get("spaces:invite.noMatches")}
-                                }
-                            }
-                        }
-                        for friend in found {
-                            Choice {
-                                key: "{friend.id}",
-                                is_chosen: chosen.read().contains(&friend.id),
-                                is_off: is_busy(),
-                                onpress: move |()| {
-                                    let mut chosen = chosen.write();
-                                    if !chosen.remove(&friend.id) {
-                                        chosen.insert(friend.id);
+                        if !selected.is_empty() {
+                            div { class: "flex gap-1.5 flex-wrap",
+                                for friend in selected.clone() {
+                                    Chosen {
+                                        key: "{friend.id}",
+                                        name: friend.name,
+                                        onremove: move |()| {
+                                            chosen.write().remove(&friend.id);
+                                        },
                                     }
-                                },
-                                friend: friend.clone(),
+                                }
                             }
                         }
                     }
-                }
-                if is_over {
-                    div { class: "flex gap-2",
-                        if !failed.is_empty() {
-                            button {
-                                r#type: "button",
-                                class: "flex-1 {MAIN}",
-                                onclick: move |_| send.call(failed.clone()),
-                                {texts.get("spaces:invite.retryFailed")}
+                    div { class: "card p-1.5 max-h-[280px] overflow-y-auto scrollbar-thin space-y-0.5",
+                        if is_over {
+                            for friend in selected {
+                                Answered {
+                                    key: "{friend.id}",
+                                    sent: sent.read().get(&friend.id).cloned(),
+                                    friend,
+                                }
                             }
-                        }
-                        button {
-                            r#type: "button",
-                            class: "flex-1 py-2 rounded-md text-[13px] font-semibold glass-pill text-txt-primary touch:min-h-10",
-                            onclick: move |_| windows.close(),
-                            {texts.get("common:actions.done")}
-                        }
-                    }
-                } else {
-                    button {
-                        r#type: "button",
-                        class: "w-full {MAIN}",
-                        disabled: is_off,
-                        onclick: move |_| send.call(everybody.clone()),
-                        if is_busy() {
-                            {texts.get("spaces:invite.sending")}
-                        } else if everybody.is_empty() {
-                            {texts.get("spaces:invite.selectFriends")}
                         } else {
-                            {texts.count("spaces:invite.send", everybody.len() as u64)}
+                            if found.is_empty() {
+                                div { class: "py-6 text-center text-txt-tertiary text-sm",
+                                    if words.is_empty() {
+                                        {texts.get("spaces:invite.noFriends")}
+                                    } else {
+                                        {texts.get("spaces:invite.noMatches")}
+                                    }
+                                }
+                            }
+                            for friend in found {
+                                Choice {
+                                    key: "{friend.id}",
+                                    is_chosen: chosen.read().contains(&friend.id),
+                                    is_off: is_busy(),
+                                    onpress: move |()| {
+                                        let mut chosen = chosen.write();
+                                        if !chosen.remove(&friend.id) {
+                                            chosen.insert(friend.id);
+                                        }
+                                    },
+                                    friend: friend.clone(),
+                                }
+                            }
                         }
                     }
                 }
@@ -276,21 +286,41 @@ pub(in super::super) fn Invite(space: SpaceId) -> Element {
     }
 }
 
+/// Somebody who gets an invite, and the way to change one's mind.
+#[component]
+fn Chosen(name: String, onremove: Callback<()>) -> Element {
+    let texts = use_texts();
+    rsx! {
+        span { class: "tag bg-accent-primary/15 text-txt-primary max-w-full",
+            span { class: "truncate", {name.clone()} }
+            button {
+                r#type: "button",
+                class: "text-txt-tertiary hover:text-txt-primary transition-colors touch-hit",
+                "aria-label": texts.fill("spaces:invite.removeSelected", &[("name", &name)]),
+                onclick: move |_| onremove.call(()),
+                Icon { shape: CLOSE, size: 12 }
+            }
+        }
+    }
+}
+
 /// Who somebody is.
 #[component]
-fn Who(friend: Friend, hint: String, is_status_shown: bool) -> Element {
+fn Who(friend: Friend, #[props(into)] hint: Option<String>, is_status_shown: bool) -> Element {
     rsx! {
         Avatar {
             picture: friend.picture,
             name: friend.name.clone(),
             id: "{friend.id}",
             color: friend.color,
-            size: 30,
+            size: 32,
             status: is_status_shown.then_some(friend.status),
         }
         div { class: "flex-1 min-w-0",
-            div { class: "text-[13px] font-medium text-txt-primary truncate", {friend.name} }
-            div { class: "text-[11px] text-txt-tertiary truncate", {hint} }
+            div { class: "text-sm font-medium text-txt-primary truncate", {friend.name} }
+            if let Some(hint) = hint {
+                div { class: "text-xs text-txt-tertiary truncate", {hint} }
+            }
         }
     }
 }
@@ -301,19 +331,19 @@ fn Answered(friend: Friend, #[props(!optional)] sent: Option<Sent>) -> Element {
     let texts = use_texts();
     let hint = format!("@{}", friend.username);
     rsx! {
-        div { class: "flex items-center gap-3 px-3 py-2 rounded-[4px]",
+        div { class: "flex items-center gap-3 px-2 py-1.5 rounded-lg",
             Who { friend, hint, is_status_shown: false }
             match sent {
                 Some(Sent::Done) => rsx! {
-                    span { class: "text-[12px] text-accent-mint flex-shrink-0", {texts.get("spaces:invite.status.sent")} }
+                    span { class: "tag tag-good flex-shrink-0", {texts.get("spaces:invite.status.sent")} }
                 },
                 Some(Sent::Failed(reason)) => rsx! {
-                    span { class: "text-[12px] text-txt-danger flex-shrink-0",
+                    span { class: "tag tag-danger flex-shrink-0",
                         {texts.fill("spaces:invite.status.failed", &[("reason", &texts.get(reason))])}
                     }
                 },
                 Some(Sent::Waiting) => rsx! {
-                    span { class: "text-[12px] text-txt-tertiary flex-shrink-0", "..." }
+                    span { class: "text-xs text-txt-tertiary flex-shrink-0", "..." }
                 },
                 None => rsx! {},
             }
@@ -324,39 +354,33 @@ fn Answered(friend: Friend, #[props(!optional)] sent: Option<Sent>) -> Element {
 /// A friend who can be chosen.
 #[component]
 fn Choice(friend: Friend, is_chosen: bool, is_off: bool, onpress: Callback<()>) -> Element {
-    const CHOSEN: &str = "M5 12L10 17L19 7";
     let texts = use_texts();
     let is_inside = friend.is_inside;
-    let hint = if is_inside {
-        texts.get("spaces:invite.alreadyMember")
-    } else {
-        format!("@{}", friend.username)
-    };
+    let name = friend.name.clone();
+    let hint = (!is_inside).then(|| format!("@{}", friend.username));
     let color = match (is_inside, is_chosen) {
-        (true, _) => "opacity-40 cursor-not-allowed",
-        (false, true) => "bg-accent-mint/[0.08]",
-        (false, false) => "hover:bg-interactive-hover",
+        (true, _) => "opacity-60 cursor-default",
+        (false, true) => "bg-accent-primary/15 cursor-pointer",
+        (false, false) => "hover:bg-interactive-hover cursor-pointer",
     };
     rsx! {
-        button {
-            r#type: "button",
-            "aria-pressed": "{is_chosen}",
-            class: "w-full flex items-center gap-3 px-3 py-2 rounded-[4px] transition-colors text-left {color} touch:min-h-10",
-            disabled: is_inside || is_off,
-            onclick: move |_| onpress.call(()),
+        div {
+            class: "flex items-center gap-3 px-2 py-1.5 rounded-lg transition-colors {color} touch:min-h-11",
+            onclick: move |_| {
+                if !is_inside && !is_off {
+                    onpress.call(());
+                }
+            },
             Who { friend, hint, is_status_shown: true }
-            if !is_inside {
-                div {
-                    class: "w-[18px] h-[18px] rounded flex-shrink-0 flex items-center justify-center",
-                    class: if is_chosen { "bg-accent-mint" } else { "border-2 border-border-hard" },
-                    if is_chosen {
-                        Drawn {
-                            shape: CHOSEN,
-                            size: 12,
-                            line: 4.0,
-                            class: "text-surface-base",
-                        }
-                    }
+            if is_inside {
+                span { class: "tag tag-plain flex-shrink-0", {texts.get("spaces:invite.alreadyMember")} }
+            } else {
+                Check {
+                    is_on: is_chosen,
+                    is_off_limits: is_off,
+                    name,
+                    size: 18,
+                    onchange: move |_| onpress.call(()),
                 }
             }
         }
@@ -388,23 +412,23 @@ fn ShareLink(#[props(!optional)] link: Option<Result<String, String>>) -> Elemen
         None => String::new(),
     };
     rsx! {
-        div { class: "pt-3 border-t border-tint/[0.06]",
-            p { class: "text-[12px] text-txt-tertiary mb-2", {texts.get("spaces:invite.shareLink")} }
+        div {
+            SmallTitle { text: texts.get("spaces:invite.shareLink") }
             if let Some(problem) = problem {
-                div { class: "mb-2 text-[12px] text-txt-danger", {problem} }
+                div { class: "mb-2", Failed { text: problem } }
             }
-            div { class: "flex items-center gap-2",
+            div { class: "panel flex items-center gap-2 p-1.5 pl-3",
                 input {
                     r#type: "text",
                     "aria-label": texts.get("spaces:invite.shareLink"),
                     value: "{shown}",
                     readonly: true,
-                    class: "input-embedded flex-1 min-w-0 font-mono text-xs px-2 py-1.5",
+                    class: "input-embedded flex-1 min-w-0 font-mono text-xs",
                 }
                 button {
                     r#type: "button",
-                    class: "glass-pill px-3 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed touch:min-h-10",
-                    class: if is_copied() { "text-accent-mint" } else { "text-txt-primary" },
+                    class: "btn btn-small flex-shrink-0",
+                    class: if is_copied() { "tag-good" } else { "btn-quiet" },
                     disabled: is_off,
                     onclick: move |_| {
                         if let Some(address) = &address {
@@ -420,5 +444,37 @@ fn ShareLink(#[props(!optional)] link: Option<Result<String, String>>) -> Elemen
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn friend(name: &str, is_inside: bool) -> Friend {
+        Friend {
+            id: UserId::new(1),
+            name: name.to_owned(),
+            username: name.to_lowercase(),
+            picture: None,
+            color: None,
+            status: Status::Online,
+            is_inside,
+        }
+    }
+
+    #[test]
+    fn whoever_can_be_invited_comes_first() {
+        let friends = vec![
+            friend("Ana", true),
+            friend("Bia", false),
+            friend("Caio", true),
+            friend("Davi", false),
+        ];
+        let names: Vec<_> = in_order(friends)
+            .into_iter()
+            .map(|friend| friend.name)
+            .collect();
+        assert_eq!(names, ["Bia", "Davi", "Ana", "Caio"]);
     }
 }

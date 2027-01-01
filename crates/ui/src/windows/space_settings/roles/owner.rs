@@ -18,7 +18,7 @@ use crate::{
     windows::{
         permissions::{LockNote, permission_name},
         space_parts::{
-            BackPill, ColorField, Failed, Field, FieldLabel, PageTitle, SavePill, SmallTitle,
+            BackButton, ColorField, Failed, Field, FieldLabel, PageTitle, SavePill, SmallTitle,
             is_color,
         },
     },
@@ -65,9 +65,9 @@ pub(super) fn OwnerEntry(space: SpaceId, onopen: Callback<()>) -> Element {
     rsx! {
         button {
             r#type: "button",
-            class: "w-full flex items-center gap-2.5 px-2 py-2 rounded text-left hover:bg-interactive-hover transition-colors touch:min-h-10",
+            class: "w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-left hover:bg-interactive-hover transition-colors touch:min-h-10",
             onclick: move |_| onopen.call(()),
-            Icon { shape: CROWN, size: 16, class: "shrink-0 text-accent-amber" }
+            Icon { shape: CROWN, size: 16, class: "shrink-0 text-txt-warning" }
             span { class: "min-w-0 flex-1",
                 span {
                     class: "block text-sm font-medium truncate",
@@ -171,13 +171,13 @@ pub(super) fn EditOwner(space: SpaceId, onback: Callback<()>) -> Element {
     };
     let permission = texts.get(permission_name(Permissions::MENTION_EVERYONE));
     let card = if is_off {
-        "rounded-lg bg-tint/[0.02] p-3.5 space-y-4 min-w-0 opacity-60"
+        "card p-4 space-y-4 min-w-0 opacity-60"
     } else {
-        "rounded-lg bg-tint/[0.02] p-3.5 space-y-4 min-w-0"
+        "card p-4 space-y-4 min-w-0"
     };
     rsx! {
         div { class: "space-y-5",
-            BackPill { label: texts.get("spaces:roles.backToList"), onpress: onback }
+            BackButton { label: texts.get("spaces:roles.backToList"), onpress: onback }
             PageTitle { text: texts.get("spaces:roles.owner.title") }
             if is_off {
                 LockNote { {texts.get("spaces:roles.owner.ownerOnly")} }

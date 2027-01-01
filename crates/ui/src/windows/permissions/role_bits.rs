@@ -38,7 +38,7 @@ pub(crate) fn RoleBits(
         for (title , bits) in ROLE_GROUPS {
             div { key: "{title}",
                 SmallTitle { text: texts.get(title) }
-                div { class: "rounded-lg bg-tint/[0.02] p-3.5",
+                div { class: "card p-4",
                     div { class: "space-y-1",
                         for &bit in bits {
                             Bit {
@@ -84,7 +84,7 @@ fn Bit(
             "aria-checked": "{is_on}",
             "aria-label": label,
             disabled: is_locked,
-            class: "w-full flex items-center justify-between gap-3 py-1.5 px-2 rounded",
+            class: "w-full flex items-center justify-between gap-3 py-1.5 px-2 rounded-lg",
             class: if is_locked { "cursor-default" } else { "cursor-pointer hover:bg-interactive-hover" },
             onclick: move |_| onpress.call(()),
             span {

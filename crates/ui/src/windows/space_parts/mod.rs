@@ -1,5 +1,6 @@
 //! What the windows about spaces have in common.
 
+mod card;
 mod color;
 mod field;
 mod form;
@@ -7,18 +8,21 @@ mod given;
 mod look;
 mod name_editor;
 mod notes;
+mod pane;
 mod picture;
 mod role_draft;
 mod transfer;
 
 pub(super) use self::{
+    card::{BannerStrip, ColorStrip, IconField, SpaceCard},
     color::{ColorField, is_color},
     field::{Area, Field, length},
-    form::{Actions, BackPill, ChoiceRow, SavePill},
+    form::{Actions, BackButton, ChoiceRow, SavePill},
     given::{Choice, Given, given_roles, had, lock_reason, lock_reasons},
-    look::{Banner, COLORS, Colors, SpacePicture},
+    look::{COLORS, Colors},
     name_editor::{NameEditor, Reply},
     notes::{Failed, FieldLabel, Label, PageTitle, Rich, SmallTitle},
+    pane::Pane,
     picture::{Cut, use_chooser},
     role_draft::Draft,
     transfer::{Heir, Heirs, use_transfer},

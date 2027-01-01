@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Lydtavle",
   "create": {
-    "title": "Opret et rum",
     "icon": {
       "upload": "Overfør",
       "previewAlt": "Ikonforhåndsvisning",
@@ -14,7 +13,6 @@
       "placeholder": "Mit fede rum",
       "required": "Rumnavn er påkrævet"
     },
-    "visibilityLabel": "Synlighed",
     "description": {
       "label": "Beskrivelse",
       "placeholder": "En kort beskrivelse af dit rum…",
@@ -165,6 +163,8 @@
       "invalidDomain": "Ugyldigt domæne i invitation"
     },
     "title": "Deltag i et rum",
+    "way": "Deltag",
+    "hint": "Indsæt det link eller den kode, du har fået.",
     "invitePlaceholder": "f.eks. abc123 eller https://instance.com/join/abc123",
     "submit": "Deltag i rum",
     "submitting": "Deltager…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Direkte beskeder",
     "addSpace": "Tilføj et rum",
-    "joinSpace": "Deltag i et rum",
     "folder": {
       "tooltip_one": "Mappe ({{count}})",
       "tooltip_other": "Mappe ({{count}})",
@@ -583,10 +582,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Opret rum",
-      "joinSpace": "Deltag i rum"
-    },
     "muteUser": "Mute bruger"
   },
   "main": {

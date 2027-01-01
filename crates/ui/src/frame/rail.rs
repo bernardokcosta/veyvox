@@ -118,19 +118,11 @@ pub(super) fn Rail() -> Element {
 fn NewSpaces() -> Element {
     let texts = use_texts();
     let windows = use_windows();
-    let can_create = use_can_create();
     rsx! {
-        if can_create {
-            Act {
-                name: texts.get("spaces:sidebar.addSpace"),
-                shape: shapes::NEW_SPACE,
-                onclick: move |()| windows.open(Window::CreateSpace),
-            }
-        }
         Act {
-            name: texts.get("spaces:sidebar.joinSpace"),
-            shape: shapes::JOIN_SPACE,
-            onclick: move |()| windows.open(Window::JoinSpace),
+            name: texts.get("spaces:sidebar.addSpace"),
+            shape: shapes::NEW_SPACE,
+            onclick: move |()| windows.open(Window::AddSpace),
         }
     }
 }
@@ -143,7 +135,7 @@ pub(crate) fn use_can_create() -> bool {
         let Some(api) = api.peek().clone() else {
             return;
         };
-        // Without an answer the button is there, and the server says no.
+        // Without an answer it can be tried, and the server says no.
         if let Ok(info) = api.instance_info().await {
             desk.change(|world| {
                 world.space_creation_known(info.space_creation_open);

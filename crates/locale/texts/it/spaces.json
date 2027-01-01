@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Soundboard",
   "create": {
-    "title": "Crea uno spazio",
     "icon": {
       "upload": "Carica",
       "previewAlt": "Anteprima icona",
@@ -14,7 +13,6 @@
       "placeholder": "Il mio spazio fantastico",
       "required": "Il nome dello spazio è obbligatorio"
     },
-    "visibilityLabel": "Visibilità",
     "description": {
       "label": "Descrizione",
       "placeholder": "Una breve descrizione del tuo spazio...",
@@ -166,6 +164,8 @@
       "invalidDomain": "Dominio non valido nell’invito"
     },
     "title": "Entra in uno spazio",
+    "way": "Entra",
+    "hint": "Incolla il link o il codice che hai ricevuto.",
     "invitePlaceholder": "ad es. abc123 o https://istanza.com/join/abc123",
     "submit": "Entra nello spazio",
     "submitting": "Ingresso...",
@@ -454,7 +454,6 @@
   "sidebar": {
     "directMessages": "Messaggi diretti",
     "addSpace": "Aggiungi uno spazio",
-    "joinSpace": "Entra in uno spazio",
     "folder": {
       "tooltip_one": "Cartella ({{count}})",
       "tooltip_many": "Cartella ({{count}})",
@@ -592,10 +591,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Crea spazio",
-      "joinSpace": "Entra in uno spazio"
-    },
     "muteUser": "Silenzia utente"
   },
   "main": {

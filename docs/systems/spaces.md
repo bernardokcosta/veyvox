@@ -75,6 +75,9 @@ and each member gets `member_left` about themself.
 - Refusals: `invite_code_required`, `invite_not_found`, `user_banned`, `already_member`.
 - `public` and `private` spaces behave alike: the code admits. A `request` space admits nobody
   by code; it answers `join_request_pending` or `join_request_required` with `details.spaceId`.
+- One window makes a space or enters one (`crates/ui/src/windows/space_forms/add_space.rs`). It asks for the preview when
+  somebody stopped writing for 400 ms, so they see the space before they enter. Whoever may not create spaces sees only the
+  way in.
 
 ### Join requests
 

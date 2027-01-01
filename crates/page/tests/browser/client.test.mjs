@@ -204,6 +204,24 @@ test('goes home when somebody is removed from the open space, and lets them come
   await bob.sees('After the restart');
 });
 
+test('changes a space in one form, and saves it at once', async () => {
+  const spaceId = (await alice.address()).split('/')[2];
+  // Its name above the channels.
+  await alice.evaluate("[...document.querySelectorAll('button')].find(({ innerText }) => innerText.trim() === 'Club').click()");
+  await alice.click('Space Name');
+  await alice.selectAll();
+  await alice.type('Night Club');
+  await alice.click('Request to Join');
+  await alice.click('Description');
+  await alice.type('Music until late');
+  await alice.click('Save');
+  await alice.sees('Settings saved');
+
+  const { name, visibility, description } = await asAlice(`/spaces/${spaceId}`);
+  assert.deepEqual({ name, visibility, description }, { name: 'Night Club', visibility: 'request', description: 'Music until late' });
+  await alice.click('Close settings');
+});
+
 test('leaves a space that is deleted', async () => {
   const spaceId = (await bob.address()).split('/')[2];
   await until('both sessions', async () => (await alice.wire()).filter((event) => event === 'in ready').length > 1, RECONNECTED);
@@ -212,6 +230,61 @@ test('leaves a space that is deleted', async () => {
 
   await until('bob to go home', async () => (await bob.address()) === '/channels/@me');
   await until('alice to go home', async () => (await alice.address()) === '/channels/@me');
+});
+
+/** Makes a space as alice, and gives the link into it. */
+async function spaceOfAlice(about) {
+  const { id } = await asAlice('/spaces', 'POST', about);
+  const { inviteCode } = await asAlice(`/spaces/${id}/invite`, 'POST', {});
+  return `${stand.line.origin}/join/${inviteCode}`;
+}
+
+test('shows how a new space is going to look, and keeps it while somebody looks at the other way', async () => {
+  const named = (name) => `[...document.querySelectorAll('[role=dialog] .card')].some(({ textContent }) => textContent.includes(${JSON.stringify(name)}))`;
+  await alice.click('Add a Space');
+  await alice.click('My Awesome Space');
+  await alice.type('Chess');
+  await until('the name on the card', () => alice.evaluate(named('Chess')));
+  await alice.click('Public');
+  await alice.sees('People with an invitation can join instantly');
+
+  await alice.click('Join');
+  await alice.misses('People with an invitation can join instantly');
+  await alice.click('Create');
+
+  assert.ok(await alice.evaluate(named('Chess')));
+  await alice.sees('People with an invitation can join instantly');
+  await alice.click('Close');
+});
+
+test('shows where an invite leads before somebody enters with it', async () => {
+  const link = await spaceOfAlice({ name: 'Reading', description: 'Books of all kinds', visibility: 'public' });
+  await bob.click('Add a Space');
+  await bob.click('Join');
+  await bob.type('https://other.example/join/abc');
+  await bob.sees('Invalid invite link');
+
+  await bob.selectAll();
+  await bob.type(link);
+  await bob.sees('Books of all kinds');
+  await bob.sees('1 member');
+  await bob.misses('Invalid invite link');
+  await bob.click('Join Space');
+
+  await bob.sees('This is the start of the conversation.');
+});
+
+test('asks the managers of a space that wants it', async () => {
+  const link = await spaceOfAlice({ name: 'Quiet', visibility: 'request' });
+  await bob.click('Add a Space');
+  await bob.click('Join');
+  await bob.type(link);
+  await bob.sees('This space takes join requests.');
+  await bob.click('Send Request');
+
+  await bob.sees('Request sent.');
+  await bob.click('Done');
+  await bob.misses('Request sent.');
 });
 
 test('asked for nothing that is not there', () => {

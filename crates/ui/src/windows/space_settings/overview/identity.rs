@@ -1,16 +1,19 @@
 use dioxus::prelude::*;
 use veyvox_client::api::Answer;
 use veyvox_domain::ids::SpaceId;
-use veyvox_protocol::{Patch, spaces::ChangeSpace};
+use veyvox_protocol::{Patch, Visibility, spaces::ChangeSpace};
 
-use super::use_change;
+use super::{access::Access, use_change};
 use crate::{
     account::use_view,
     parts::{Tone, use_toasts},
     texts::use_texts,
-    windows::space_parts::{
-        Banner, Colors, Cut, Failed, Field, FieldLabel, PageTitle, SavePill, SmallTitle,
-        SpacePicture, use_chooser,
+    windows::{
+        space_forms::visibility::{Who, word},
+        space_parts::{
+            BannerStrip, Colors, Cut, Failed, Field, IconField, PageTitle, SavePill, SmallTitle,
+            SpaceCard, use_chooser,
+        },
     },
 };
 
@@ -19,13 +22,15 @@ const NAME_MOST: usize = 100;
 /// The longest side of a banner.
 const BANNER_SIDE: u32 = 1280;
 
-/// How a space is shown everywhere.
+/// How a space is shown everywhere, and who can enter it.
 #[derive(Debug, Clone, PartialEq, Default)]
 struct Look {
     name: String,
     icon: Option<String>,
     banner: Option<String>,
     color: Option<String>,
+    visibility: Visibility,
+    description: String,
 }
 
 /// What of that somebody changed. The rest follows what others change.
@@ -35,6 +40,8 @@ struct Draft {
     icon: Patch<String>,
     banner: Patch<String>,
     color: Option<String>,
+    visibility: Option<Visibility>,
+    description: Option<String>,
 }
 
 impl Draft {
@@ -44,6 +51,11 @@ impl Draft {
             icon: self.icon.clone().apply(saved.icon.clone()),
             banner: self.banner.clone().apply(saved.banner.clone()),
             color: self.color.clone().or_else(|| saved.color.clone()),
+            visibility: self.visibility.unwrap_or(saved.visibility),
+            description: self
+                .description
+                .clone()
+                .unwrap_or_else(|| saved.description.clone()),
         }
     }
 
@@ -51,6 +63,8 @@ impl Draft {
     fn change(&self, saved: &Look) -> Option<ChangeSpace> {
         let next = self.over(saved);
         let name = next.name.trim();
+        let description = next.description.trim();
+        let has_other_entry = next.visibility != saved.visibility;
         let patch = |next: Option<String>, saved: &Option<String>| {
             if next == *saved {
                 Patch::Keep
@@ -63,6 +77,12 @@ impl Draft {
             icon: patch(next.icon, &saved.icon),
             banner: patch(next.banner, &saved.banner),
             avatar_color: patch(next.color, &saved.color),
+            visibility: has_other_entry.then(|| word(next.visibility).to_owned()),
+            description: if description == saved.description {
+                Patch::Keep
+            } else {
+                Patch::Set(description.to_owned())
+            },
             ..ChangeSpace::default()
         };
         (change != ChangeSpace::default()).then_some(change)
@@ -86,6 +106,8 @@ pub(super) fn Identity(space: SpaceId, can_manage: bool) -> Element {
             icon: space.icon.clone(),
             banner: space.banner.clone(),
             color: space.avatar_color.clone(),
+            visibility: space.visibility,
+            description: space.description.clone().unwrap_or_default(),
         })
     });
     let Some(saved) = saved.flatten() else {
@@ -114,74 +136,68 @@ pub(super) fn Identity(space: SpaceId, can_manage: bool) -> Element {
             save_it.call((change, done));
         }
     };
-    let remove = "text-xs text-txt-tertiary hover:text-txt-danger transition-colors";
     rsx! {
         section { class: "space-y-5",
             PageTitle { text: texts.get("spaces:settings.nav.tabs.overview") }
-            div {
-                SmallTitle { text: texts.get("spaces:settings.overview.identity"), gap: "mb-2" }
-                div { class: "rounded-lg bg-tint/[0.02] p-4 space-y-4",
-                    div {
-                        FieldLabel { text: texts.get("spaces:settings.overview.iconLabel") }
-                        div { class: "flex items-center gap-3",
-                            SpacePicture {
-                                picture: shown.icon.clone(),
-                                name: saved.name,
-                                id: "{space}",
-                                color: shown.color.clone(),
-                                size: 64,
-                                is_busy: icon.is_busy(),
-                                is_off: !can_manage,
-                                onpress: move |()| icon.choose(),
-                            }
-                            if can_manage && shown.icon.is_some() {
-                                button {
-                                    r#type: "button",
-                                    class: "{remove}",
-                                    onclick: move |_| draft.write().icon = Patch::Clear,
-                                    {texts.get("common:actions.remove")}
-                                }
-                            }
-                        }
+            SpaceCard {
+                strip: rsx! {
+                    BannerStrip {
+                        picture: shown.banner.clone(),
+                        id: "{space}",
+                        color: shown.color.clone(),
+                        is_busy: banner.is_busy(),
+                        is_off: !can_manage,
+                        onpress: move |()| banner.choose(),
+                        onclear: move |()| draft.write().banner = Patch::Clear,
                     }
+                },
+                picture: rsx! {
+                    IconField {
+                        picture: shown.icon.clone(),
+                        name: shown.name.clone(),
+                        id: "{space}",
+                        color: shown.color.clone(),
+                        label: texts.get("spaces:settings.overview.iconLabel"),
+                        is_busy: icon.is_busy(),
+                        is_off: !can_manage,
+                        onpress: move |()| icon.choose(),
+                        onclear: move |()| draft.write().icon = Patch::Clear,
+                    }
+                },
+                name: shown.name.clone(),
+                about: Some(shown.description.clone()),
+                facts: rsx! {
+                    Who { visibility: shown.visibility }
+                },
+                if can_manage {
                     div {
-                        FieldLabel { text: texts.get("spaces:settings.overview.colorLabel") }
+                        role: "group",
+                        "aria-label": texts.get("spaces:settings.overview.colorLabel"),
+                        class: "mt-3",
                         Colors {
                             chosen: shown.color.clone(),
-                            is_off: !can_manage,
                             onchoose: move |name: &'static str| draft.write().color = Some(name.to_owned()),
                         }
                     }
-                    div {
-                        FieldLabel { text: texts.get("spaces:settings.overview.bannerLabel") }
-                        div { class: "flex flex-col gap-2",
-                            Banner {
-                                picture: shown.banner.clone(),
-                                name: texts.get("spaces:settings.overview.bannerAlt"),
-                                is_busy: banner.is_busy(),
-                                is_off: !can_manage,
-                                onpress: move |()| banner.choose(),
-                            }
-                            if can_manage && shown.banner.is_some() {
-                                button {
-                                    r#type: "button",
-                                    class: "{remove} self-start",
-                                    onclick: move |_| draft.write().banner = Patch::Clear,
-                                    {texts.get("spaces:settings.overview.removeBanner")}
-                                }
-                            }
-                        }
+                }
+            }
+            if can_manage {
+                div {
+                    SmallTitle { text: texts.get("spaces:settings.overview.nameLabel") }
+                    Field {
+                        text: shown.name.clone(),
+                        name: texts.get("spaces:settings.overview.nameLabel"),
+                        most: NAME_MOST,
+                        onchange: move |text| draft.write().name = Some(text),
                     }
-                    div {
-                        FieldLabel { text: texts.get("spaces:settings.overview.nameLabel") }
-                        Field {
-                            text: shown.name.clone(),
-                            name: texts.get("spaces:settings.overview.nameLabel"),
-                            most: NAME_MOST,
-                            is_off: !can_manage,
-                            onchange: move |text| draft.write().name = Some(text),
-                        }
-                    }
+                }
+                Access {
+                    space,
+                    visibility: shown.visibility,
+                    is_asking: saved.visibility == Visibility::Request,
+                    description: shown.description.clone(),
+                    onvisibility: move |next| draft.write().visibility = Some(next),
+                    ondescription: move |text| draft.write().description = Some(text),
                 }
             }
             if let Some(problem) = problem() {
@@ -231,7 +247,24 @@ mod tests {
             icon: Some("a.webp".to_owned()),
             banner: None,
             color: Some("mint".to_owned()),
+            visibility: Visibility::Private,
+            description: "A team".to_owned(),
         }
+    }
+
+    #[test]
+    fn who_can_enter_and_the_description_are_sent_with_the_rest() {
+        let draft = Draft {
+            visibility: Some(Visibility::Request),
+            description: Some("  ".to_owned()),
+            ..Draft::default()
+        };
+        let expected = ChangeSpace {
+            visibility: Some("request".to_owned()),
+            description: Patch::Set(String::new()),
+            ..ChangeSpace::default()
+        };
+        assert_eq!(draft.change(&saved()), Some(expected));
     }
 
     #[test]
@@ -254,6 +287,8 @@ mod tests {
         let draft = Draft {
             name: Some("Team".to_owned()),
             banner: Patch::Clear,
+            visibility: Some(Visibility::Private),
+            description: Some("A team ".to_owned()),
             ..Draft::default()
         };
         assert_eq!(draft.change(&saved()), None);

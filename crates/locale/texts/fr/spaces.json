@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Boîte à sons",
   "create": {
-    "title": "Créer un espace",
     "icon": {
       "upload": "Importer",
       "previewAlt": "Aperçu de l’icône",
@@ -14,7 +13,6 @@
       "placeholder": "Mon super espace",
       "required": "Le nom de l’espace est obligatoire"
     },
-    "visibilityLabel": "Visibilité",
     "description": {
       "label": "Description",
       "placeholder": "Une courte description de ton espace…",
@@ -166,6 +164,8 @@
       "invalidDomain": "Domaine invalide dans l’invitation"
     },
     "title": "Rejoindre un espace",
+    "way": "Rejoindre",
+    "hint": "Collez le lien ou le code que vous avez reçu.",
     "invitePlaceholder": "par ex. abc123 ou https://instance.com/join/abc123",
     "submit": "Rejoindre l’espace",
     "submitting": "Accès à l’espace…",
@@ -454,7 +454,6 @@
   "sidebar": {
     "directMessages": "Messages privés",
     "addSpace": "Ajouter un espace",
-    "joinSpace": "Rejoindre un espace",
     "folder": {
       "tooltip_one": "Dossier ({{count}})",
       "tooltip_many": "Dossier ({{count}})",
@@ -592,10 +591,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Créer un espace",
-      "joinSpace": "Rejoindre un espace"
-    },
     "muteUser": "Rendre l’utilisateur muet"
   },
   "main": {

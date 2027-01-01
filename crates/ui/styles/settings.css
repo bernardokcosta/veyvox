@@ -32,6 +32,14 @@
   .option-on { @apply bg-accent-primary text-white; }
   .option-off { @apply bg-tint/[0.06] text-txt-secondary hover:bg-tint/[0.1] hover:text-txt-primary; }
 
+  /* The same with a picture above its name. */
+  .choice {
+    @apply flex flex-col items-center gap-1.5 rounded-lg border px-2 py-3 text-xs font-medium text-center
+           transition-colors;
+  }
+  .choice-on { @apply bg-accent-primary/15 border-accent-primary text-txt-primary; }
+  .choice-off { @apply bg-tint/[0.04] border-transparent text-txt-secondary hover:bg-tint/[0.08] hover:text-txt-primary; }
+
   /* One of the lists of a page. */
   .page-tab {
     @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-sm font-medium
@@ -65,6 +73,8 @@
 
   /* The fields look the same everywhere in the app, and here they fit the buttons. */
   .friends-page .input-search,
+  .form-page .input-standard,
+  .form-page .input-search,
   .settings-page .input-standard,
   .settings-page .input-search,
   .settings-page .input-danger {

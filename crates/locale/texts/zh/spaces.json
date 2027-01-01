@@ -1,7 +1,6 @@
 {
   "soundboardTab": "音效面板",
   "create": {
-    "title": "创建空间",
     "icon": {
       "upload": "上传",
       "previewAlt": "图标预览",
@@ -14,7 +13,6 @@
       "placeholder": "我的精彩空间",
       "required": "空间名称为必填项"
     },
-    "visibilityLabel": "可见性",
     "description": {
       "label": "空间简介",
       "placeholder": "为您的空间写一段简短介绍…",
@@ -164,6 +162,8 @@
       "invalidDomain": "邀请中的域名无效。"
     },
     "title": "加入空间",
+    "way": "加入",
+    "hint": "粘贴你收到的链接或邀请码。",
     "invitePlaceholder": "例如 abc123 或 https://instance.com/join/abc123",
     "submit": "加入空间",
     "submitting": "正在加入…",
@@ -448,7 +448,6 @@
   "sidebar": {
     "directMessages": "私信列表",
     "addSpace": "添加空间",
-    "joinSpace": "加入空间",
     "folder": {
       "tooltip_other": "文件夹 ({{count}})",
       "spaceCount_other": "{{count}} 个空间",
@@ -574,10 +573,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "创建空间",
-      "joinSpace": "加入空间"
-    },
     "muteUser": "静音用户"
   },
   "main": {

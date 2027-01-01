@@ -1,7 +1,6 @@
 {
   "soundboardTab": "ซาวด์บอร์ด",
   "create": {
-    "title": "สร้างสเปซ",
     "icon": {
       "upload": "อัปโหลด",
       "previewAlt": "ดูตัวอย่างไอคอน",
@@ -14,7 +13,6 @@
       "placeholder": "สเปซเจ๋งของฉัน",
       "required": "ต้องมีชื่อสเปซ"
     },
-    "visibilityLabel": "การมองเห็น",
     "description": {
       "label": "คำอธิบาย",
       "placeholder": "คำอธิบายสั้น ๆ ของสเปซคุณ…",
@@ -164,6 +162,8 @@
       "invalidDomain": "โดเมนในคำเชิญไม่ถูกต้อง"
     },
     "title": "เข้าร่วมสเปซ",
+    "way": "เข้าร่วม",
+    "hint": "วางลิงก์หรือรหัสที่คุณได้รับ",
     "invitePlaceholder": "เช่น abc123 หรือ https://instance.com/join/abc123",
     "submit": "เข้าร่วมสเปซ",
     "submitting": "กำลังเข้าร่วม…",
@@ -448,7 +448,6 @@
   "sidebar": {
     "directMessages": "ข้อความตรง",
     "addSpace": "เพิ่มสเปซ",
-    "joinSpace": "เข้าร่วมสเปซ",
     "folder": {
       "tooltip_other": "โฟลเดอร์ ({{count}})",
       "spaceCount_other": "สเปซ {{count}}",
@@ -574,10 +573,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "สร้างสเปซ",
-      "joinSpace": "เข้าร่วมสเปซ"
-    },
     "muteUser": "ปิดเสียงผู้ใช้"
   },
   "main": {

@@ -41,8 +41,8 @@ pub(crate) enum Window {
     /// Those of the account, this device, and for admins the server.
     Settings(SettingsTab),
     SpaceSettings(SpaceId, SpaceTab),
-    CreateSpace,
-    JoinSpace,
+    /// Makes a space, or enters one with an invite.
+    AddSpace,
     /// What an invite with this code leads to.
     Invitation(String),
     /// The same as a page of its own, for somebody whose browser opened it.
@@ -137,11 +137,8 @@ pub(crate) fn WindowLayer() -> Element {
         Window::SpaceSettings(space, tab) => rsx! {
             space_settings::SpaceSettings { space, first: tab }
         },
-        Window::CreateSpace => rsx! {
-            space_forms::CreateSpace {}
-        },
-        Window::JoinSpace => rsx! {
-            space_forms::JoinSpace {}
+        Window::AddSpace => rsx! {
+            space_forms::AddSpace {}
         },
         Window::Invitation(code) => rsx! {
             for code in [code] {

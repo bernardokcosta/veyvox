@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Äänitaulu",
   "create": {
-    "title": "Luo tila",
     "icon": {
       "upload": "Lataa",
       "previewAlt": "Kuvakkeen esikatselu",
@@ -14,7 +13,6 @@
       "placeholder": "Mahtava tilani",
       "required": "Tilan nimi vaaditaan"
     },
-    "visibilityLabel": "Näkyvyys",
     "description": {
       "label": "Kuvaus",
       "placeholder": "Lyhyt kuvaus tilastasi…",
@@ -165,6 +163,8 @@
       "invalidDomain": "Virheellinen verkkotunnus kutsussa"
     },
     "title": "Liity tilaan",
+    "way": "Liity",
+    "hint": "Liitä saamasi linkki tai koodi.",
     "invitePlaceholder": "esim. abc123 tai https://instance.com/join/abc123",
     "submit": "Liity tilaan",
     "submitting": "Liitytään…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Suorat viestit",
     "addSpace": "Lisää tila",
-    "joinSpace": "Liity tilaan",
     "folder": {
       "tooltip_one": "Kansio ({{count}})",
       "tooltip_other": "Kansio ({{count}})",
@@ -583,10 +582,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Luo tila",
-      "joinSpace": "Liity tilaan"
-    },
     "muteUser": "Mykistä käyttäjä"
   },
   "main": {
