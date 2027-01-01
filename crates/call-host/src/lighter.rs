@@ -104,9 +104,10 @@ pub fn lighter(
 }
 
 /// The encoders of the graphics card or the phone, the best first. Many phones only have the
-/// simplest one.
+/// simplest one. What they make of H.265 is not for a file that everybody should play.
 fn of_hardware(codecs: &dyn Codecs) -> impl Iterator<Item = (Box<dyn Encoder>, Profile)> {
     let profiles = codecs.encodes().into_iter();
+    let profiles = profiles.filter(|profile| *profile != Profile::Hevc);
     profiles.filter_map(|profile| Some((codecs.encoder(profile)?, profile)))
 }
 
@@ -452,7 +453,7 @@ mod tests {
             (profile == Profile::ConstrainedBaseline).then(|| Builtin::Software.encoder())
         }
 
-        fn decoder(&self) -> Option<Box<dyn veyvox_video::Decoder>> {
+        fn decoder(&self, _: Profile) -> Option<Box<dyn veyvox_video::Decoder>> {
             None
         }
     }

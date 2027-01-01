@@ -1,4 +1,4 @@
-//! Decodes H.264 with the graphics card, through the decoder of Windows.
+//! Decodes H.264 and H.265 with the graphics card, through the decoder of Windows.
 
 use std::{ptr, slice, sync::Arc};
 
@@ -6,7 +6,8 @@ use windows::{
     Win32::{
         Graphics::{
             Direct3D11::{
-                D3D11_DECODER_PROFILE_H264_VLD_NOFGT, D3D11_TEXTURE2D_DESC, ID3D11Texture2D,
+                D3D11_DECODER_PROFILE_H264_VLD_NOFGT, D3D11_DECODER_PROFILE_HEVC_VLD_MAIN,
+                D3D11_TEXTURE2D_DESC, ID3D11Texture2D,
             },
             Dxgi::Common::DXGI_FORMAT_NV12,
         },
@@ -18,7 +19,7 @@ use windows::{
             MF_SA_MINIMUM_OUTPUT_SAMPLE_COUNT, MFCreateMediaType, MFCreateMemoryBuffer,
             MFCreateSample, MFMediaType_Video, MFT_MESSAGE_COMMAND_FLUSH,
             MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, MFT_MESSAGE_NOTIFY_START_OF_STREAM,
-            MFT_MESSAGE_SET_D3D_MANAGER, MFVideoArea, MFVideoFormat_H264, MFVideoFormat_NV12,
+            MFT_MESSAGE_SET_D3D_MANAGER, MFVideoArea, MFVideoFormat_NV12,
             MFVideoTransferMatrix_BT601, MFVideoTransferMatrix_BT709,
         },
         System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance},
@@ -31,31 +32,55 @@ use super::{
     media,
     surface::{CardPicture, Colours, Surface},
 };
-use crate::{CodecError, Decoder, DecoderOutput, Part, Size, annex_b};
+use crate::{CodecError, Decoder, DecoderOutput, Part, Profile, Size, annex_b};
 
 /// How many pictures can be waiting to be shown while the decoder goes on.
 const WAITING: u32 = 10;
+/// The size that a decoder begins with.
+const FIRST: Size = Size::new(1920, 1080);
 /// From this height on, a picture that does not say what its colours are has those of high
 /// definition.
 const HIGH_DEFINITION: u32 = 720;
 
-/// Whether the card decodes H.264, and Windows has what makes it do so.
-pub(super) fn is_there(card: &Card) -> bool {
-    if use_media().is_err() {
+/// Whether the card decodes it, and Windows has what makes it do so.
+pub(super) fn is_there(card: &Card, profile: Profile) -> bool {
+    let on_card = match profile {
+        Profile::Hevc => D3D11_DECODER_PROFILE_HEVC_VLD_MAIN,
+        Profile::High | Profile::ConstrainedBaseline => D3D11_DECODER_PROFILE_H264_VLD_NOFGT,
+    };
+    if use_media().is_err() || create(profile).is_err() {
         return false;
     }
     // SAFETY: both live until the call returns.
     unsafe {
         card.video
-            .CheckVideoDecoderFormat(&D3D11_DECODER_PROFILE_H264_VLD_NOFGT, DXGI_FORMAT_NV12)
+            .CheckVideoDecoderFormat(&raw const on_card, DXGI_FORMAT_NV12)
     }
     .is_ok_and(bool::from)
 }
 
+/// The decoder of Windows. That of H.265 is an extension, which most computers have.
+fn create(profile: Profile) -> Result<IMFTransform> {
+    if profile == Profile::Hevc {
+        return media::decoder_of(profile);
+    }
+    // SAFETY: what is given lives until the call returns.
+    unsafe { CoCreateInstance(&CLSID_MSH264DecoderMFT, None, CLSCTX_INPROC_SERVER) }
+}
+
 /// The decoder of Windows, on the graphics card.
-#[derive(Default)]
 pub(super) struct CardDecoder {
+    profile: Profile,
     session: Option<Session>,
+}
+
+impl CardDecoder {
+    pub(super) const fn new(profile: Profile) -> Self {
+        Self {
+            profile,
+            session: None,
+        }
+    }
 }
 
 impl Decoder for CardDecoder {
@@ -69,8 +94,8 @@ impl Decoder for CardDecoder {
 
     fn start(&mut self, output: Arc<dyn DecoderOutput>) -> std::result::Result<(), CodecError> {
         self.stop();
-        let session =
-            Session::open(output).map_err(|error| CodecError::Failed(error.to_string()))?;
+        let session = Session::open(self.profile, output)
+            .map_err(|error| CodecError::Failed(error.to_string()))?;
         self.session = Some(session);
         Ok(())
     }
@@ -106,6 +131,7 @@ impl Decoder for CardDecoder {
 }
 
 struct Session {
+    profile: Profile,
     card: Arc<Card>,
     codec: IMFTransform,
     output: Arc<dyn DecoderOutput>,
@@ -133,14 +159,13 @@ unsafe impl Send for Kept {}
 unsafe impl Sync for Kept {}
 
 impl Session {
-    fn open(output: Arc<dyn DecoderOutput>) -> Result<Self> {
+    fn open(profile: Profile, output: Arc<dyn DecoderOutput>) -> Result<Self> {
         use_media()?;
         let card = Card::get()?;
         // SAFETY: everything that is given lives until the calls return. The manager is kept by
         // the decoder, which counts it.
         let codec = unsafe {
-            let codec: IMFTransform =
-                CoCreateInstance(&CLSID_MSH264DecoderMFT, None, CLSCTX_INPROC_SERVER)?;
+            let codec = create(profile)?;
             // Otherwise it waits for pictures that never come before it gives one.
             codec.GetAttributes()?.SetUINT32(&MF_LOW_LATENCY, 1)?;
             codec.ProcessMessage(
@@ -153,11 +178,16 @@ impl Session {
 
             let given = MFCreateMediaType()?;
             given.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Video)?;
-            given.SetGUID(&MF_MT_SUBTYPE, &MFVideoFormat_H264)?;
+            given.SetGUID(&MF_MT_SUBTYPE, &media::format(profile))?;
+            if profile == Profile::Hevc {
+                // It wants to know one, and says so itself when the first picture has another.
+                given.SetUINT64(&MF_MT_FRAME_SIZE, media::pair(FIRST.width, FIRST.height))?;
+            }
             codec.SetInputType(0, &given, 0)?;
             codec
         };
         let mut session = Self {
+            profile,
             card,
             codec,
             output,
@@ -212,7 +242,10 @@ impl Session {
 
     fn sample(&self, bytes: &[u8]) -> Result<IMFSample> {
         // The decoder of Windows holds a picture back until it sees where it ends.
-        let parts = [annex_b::without_begin(bytes), &annex_b::END];
+        let parts = [
+            annex_b::without_begin(self.profile, bytes),
+            annex_b::end(self.profile),
+        ];
         let whole = parts.concat();
         let length = u32::try_from(whole.len()).map_err(|_| Error::empty())?;
         let mut start = ptr::null_mut();

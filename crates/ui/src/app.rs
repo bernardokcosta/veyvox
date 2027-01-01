@@ -16,7 +16,7 @@ use veyvox_domain::ids::UserId;
 
 use crate::{
     account::{Account, Known, Line, use_api, use_view},
-    activity::{MusicHint, use_activities_provider},
+    activity::{MusicHint, use_activities, use_activities_provider},
     address::{Address, use_address, use_place_in_address},
     alerts::{
         Alert, Opened, Pressed, Scene, use_opened, use_pressed, use_question_about_notices,
@@ -637,6 +637,7 @@ fn SignedIn(api: ReadSignal<Api>, me: UserId) -> Element {
     use_limits();
     use_updates_provider();
     use_activities_provider();
+    use_games_beside_calls();
     use_opened();
     use_pressed();
     use_handed();
@@ -698,6 +699,17 @@ fn use_effort() {
     use_effect(move || {
         let effort = effort();
         phone.act(|session, now| session.set_effort(effort, now));
+    });
+}
+
+/// Lets calls know that a game runs, which needs the same computer as a shared screen.
+fn use_games_beside_calls() {
+    let phone = use_phone();
+    let activities = use_activities();
+    let is_playing = use_memo(move || !activities.running().is_empty());
+    use_effect(move || {
+        let is_playing = is_playing();
+        phone.act(|session, _| session.set_beside_game(is_playing));
     });
 }
 

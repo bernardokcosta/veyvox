@@ -166,14 +166,14 @@
   "player": {
     "play": "Afspelen",
     "pause": "Pauzeren",
+    "again": "Opnieuw afspelen",
     "mute": "Dempen",
     "unmute": "Dempen opheffen",
     "volume": "Volume",
     "position": "Positie",
     "more": "Meer opties",
     "download": "Downloaden",
-    "speed": "Afspeelsnelheid",
-    "normal": "Normaal"
+    "speed": "Afspeelsnelheid"
   },
   "engine": {
     "loading": "Laden wat games en spelers nodig hebben… {{percent}}%",

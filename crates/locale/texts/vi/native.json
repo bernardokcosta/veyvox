@@ -166,14 +166,14 @@
   "player": {
     "play": "Phát",
     "pause": "Tạm dừng",
+    "again": "Phát lại",
     "mute": "Tắt tiếng",
     "unmute": "Bật tiếng",
     "volume": "Âm lượng",
     "position": "Vị trí",
     "more": "Tùy chọn khác",
     "download": "Tải xuống",
-    "speed": "Tốc độ phát",
-    "normal": "Bình thường"
+    "speed": "Tốc độ phát"
   },
   "engine": {
     "loading": "Đang tải thành phần cần cho trò chơi và trình phát… {{percent}}%",

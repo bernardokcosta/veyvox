@@ -448,7 +448,7 @@
     "startFailed": "Der Stream konnte nicht gestartet werden.",
     "audioCaptureFailed": "Die Aufnahme mit Systemaudio konnte nicht gestartet werden. Schalte Systemaudio aus, wenn dein System es nicht unterstützt.",
     "start": "Stream starten",
-    "subtitle": "Wähle, was du teilst, stelle die Qualität ein und starte.",
+    "subtitle": "Wähle, was du teilen willst, und leg los. Die Qualität passt sich von selbst an.",
     "stageIdle": "Noch nichts ausgewählt",
     "stageReady": "Bereit zum Start",
     "permissionHintMac": "macOS blockiert die Bildschirmaufnahme, solange Veyvox keine Berechtigung dafür hat. Erteile sie unter Systemeinstellungen → Datenschutz & Sicherheit → Bildschirmaufnahme und versuche es dann erneut.",
@@ -459,6 +459,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Erweiterte Einstellungen",
+    "autoNote": "Veyvox nutzt das beste Bild, das dein Gerät und deine Verbindung schaffen, und senkt es von selbst, wenn es nicht reicht.",
+    "reduced": "Vorerst verringert, um dein Gerät oder deine Verbindung zu schonen.",
+    "allAutomatic": "Alles automatisch",
     "title": "Stream-Einstellungen",
     "hostLimits": "Vorgaben von {{host}}",
     "resolution": "Auflösung",
@@ -471,10 +475,10 @@
     "codec": "Codec",
     "forceSdrReselect": "Die SDR-Aufnahme wurde beendet. Wähle die Quelle erneut aus, um weiter mit erzwungenem SDR zu teilen.",
     "codecOption": {
-      "auto": "Automatische Qualität",
-      "recommended": "Empfohlener Codec: {{codec}}",
+      "auto": "Automatisch",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+      "h265": "H265"
     },
     "bitrate": "Bitrate",
     "custom": "Manuell",
@@ -502,13 +506,7 @@
     "systemAudioAddFailed": "Systemaudio konnte dem Stream nicht hinzugefügt werden.",
     "systemAudioAdding": "Systemaudio wird hinzugefügt…",
     "systemAudioLiveUnavailable": "Systemaudio lässt sich nur beim Start eines Streams hinzufügen. Starte den Stream neu, um es einzuschließen.",
-    "softwareH264Fallback": "Hardware-H264-Kodierung ist nicht verfügbar. OpenH264 wird als Software-Encoder verwendet; VP9 kann schneller sein.",
-    "degradation": {
-      "maintainResolution": "Auflösung halten",
-      "maintainFramerate": "Framerate halten",
-      "balanced": "ausgewogen"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Hardware-H264-Kodierung ist nicht verfügbar. OpenH264 wird als Software-Encoder verwendet; VP9 kann schneller sein."
   },
   "stream": {
     "sharingYourScreen": "Du teilst deinen Bildschirm",

@@ -15,6 +15,8 @@ export default {
         // RGB-channel variables enable Tailwind opacity modifiers (e.g. bg-accent-rose/10)
         surface: {
           base:     'rgb(var(--bg-base) / <alpha-value>)',
+          // The bar of the window: like nothing that can be below it.
+          bar:      'rgb(var(--bg-bar) / <alpha-value>)',
           channel:  'rgb(var(--bg-channel) / <alpha-value>)',
           chat:     'rgb(var(--bg-chat) / <alpha-value>)',
           members:  'rgb(var(--bg-members) / <alpha-value>)',

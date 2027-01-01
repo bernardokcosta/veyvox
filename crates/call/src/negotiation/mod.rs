@@ -16,7 +16,7 @@ mod tests;
 use std::fmt;
 
 pub use self::{
-    local::{capabilities, dtls_parameters},
+    local::{Abilities, capabilities, dtls_parameters},
     rtp::{
         Again, Capabilities, CodecCapability, CodecParameters, DtlsParameters, Encoding, Extension,
         ExtensionCapability, ExtensionDirection, Feedback, Fingerprint, IceCandidate,
@@ -62,6 +62,19 @@ pub fn receivable(own: &Capabilities, server: &Capabilities) -> Capabilities {
     Shared::of(own, server).receivable()
 }
 
+/// What this end can send pictures with and the server takes.
+#[must_use]
+pub fn sendable(own: &Capabilities, server: &Capabilities) -> Vec<Codec> {
+    let shared = Shared::of(own, server).codecs;
+    let has = |codec: &Codec| {
+        let name = codec.mime_type();
+        shared
+            .iter()
+            .any(|one| one.own.mime_type.eq_ignore_ascii_case(name))
+    };
+    Codec::ALL.into_iter().filter(has).collect()
+}
+
 /// The name of one of several forms, from the smallest.
 #[must_use]
 pub fn form_name(index: usize) -> String {
@@ -69,12 +82,15 @@ pub fn form_name(index: usize) -> String {
 }
 
 impl Codec {
+    const ALL: [Self; 5] = [Self::Vp8, Self::Vp9, Self::H264, Self::Av1, Self::H265];
+
     const fn mime_type(self) -> &'static str {
         match self {
             Self::Vp8 => "video/vp8",
             Self::Vp9 => "video/vp9",
             Self::H264 => "video/h264",
             Self::Av1 => "video/av1",
+            Self::H265 => "video/h265",
         }
     }
 }
@@ -220,11 +236,11 @@ fn settle(own: &mut CodecParameters, answered: &mut CodecParameters, outgoing: &
     }
 }
 
-/// How each of several forms of a codec is layered in time, if it is. H.264 is not: encoders
-/// of graphics cards have no such layers, and WebRTC refuses what they do not have.
+/// How each of several forms of a codec is layered in time, if it is. H.264 and H.265 are not:
+/// encoders of graphics cards have no such layers, and WebRTC refuses what they do not have.
 #[must_use]
 pub fn layered_mode(codec: Option<Codec>) -> Option<&'static str> {
-    (codec != Some(Codec::H264)).then_some(LAYERED_MODE)
+    (!matches!(codec, Some(Codec::H264 | Codec::H265))).then_some(LAYERED_MODE)
 }
 
 /// One of several forms, for the server.

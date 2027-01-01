@@ -101,7 +101,7 @@ async fn two_people_hear_and_see_each_other() {
     };
     let rtc = Rtc::new(codecs);
     play();
-    for codec in [ScreenCodec::Vp9, ScreenCodec::H264] {
+    for codec in [ScreenCodec::Vp9, ScreenCodec::H264, ScreenCodec::H265] {
         call(&rtc, codec).await;
     }
 }

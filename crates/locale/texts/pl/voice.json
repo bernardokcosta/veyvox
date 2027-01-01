@@ -454,7 +454,7 @@
     "startFailed": "Nie udało się rozpocząć strumienia.",
     "audioCaptureFailed": "Nie udało się rozpocząć przechwytywania z dźwiękiem systemowym. Wyłącz dźwięk systemowy, jeśli Twój system go nie obsługuje.",
     "start": "Zacznij stream",
-    "subtitle": "Wybierz, co pokazać, dostrój jakość, potem zacznij.",
+    "subtitle": "Wybierz, co chcesz udostępnić, i zacznij. Jakość dostosuje się sama.",
     "stageIdle": "Jeszcze nic nie wybrano",
     "stageReady": "Gotowe do nadawania",
     "permissionHintMac": "macOS blokuje przechwytywanie ekranu, dopóki Veyvox nie ma pozwolenia „Nagrywanie ekranu”. Przyznaj je w Ustawieniach systemowych → Prywatność i bezpieczeństwo → Nagrywanie ekranu, potem spróbuj ponownie.",
@@ -465,6 +465,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Ustawienia zaawansowane",
+    "autoNote": "Veyvox używa najlepszego obrazu, na jaki pozwalają Twoje urządzenie i łącze, i sam go obniża, gdy to za dużo.",
+    "reduced": "Na razie obniżona, by odciążyć Twoje urządzenie lub łącze.",
+    "allAutomatic": "Ustaw wszystko automatycznie",
     "title": "Ustawienia streamu",
     "hostLimits": "Limity od {{host}}",
     "resolution": "Rozdzielczość",
@@ -477,10 +481,10 @@
     "codec": "Kodek",
     "forceSdrReselect": "Przechwytywanie SDR zakończyło się. Wybierz źródło ponownie, aby udostępniać z wymuszonym SDR.",
     "codecOption": {
-      "auto": "Jakość automatyczna",
-      "recommended": "Zalecany kodek: {{codec}}",
+      "auto": "Automatyczny",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+      "h265": "H265"
     },
     "bitrate": "Bitrate",
     "custom": "Własny",
@@ -508,13 +512,7 @@
     "systemAudioAddFailed": "Nie udało się dodać dźwięku systemowego do strumienia.",
     "systemAudioAdding": "Dodawanie dźwięku systemowego…",
     "systemAudioLiveUnavailable": "Dźwięk systemowy można dodać tylko przy starcie strumienia. Zrestartuj strumień, aby go dołączyć.",
-    "softwareH264Fallback": "Sprzętowe kodowanie H264 niedostępne. Używany programowy OpenH264; VP9 może działać lepiej.",
-    "degradation": {
-      "maintainResolution": "trzymaj rozdzielczość",
-      "maintainFramerate": "trzymaj klatki",
-      "balanced": "zbalansowane"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Sprzętowe kodowanie H264 niedostępne. Używany programowy OpenH264; VP9 może działać lepiej."
   },
   "stream": {
     "sharingYourScreen": "Udostępniasz swój ekran",

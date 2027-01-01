@@ -166,14 +166,14 @@
   "player": {
     "play": "Putar",
     "pause": "Jeda",
+    "again": "Putar lagi",
     "mute": "Bisukan",
     "unmute": "Bunyikan",
     "volume": "Volume",
     "position": "Posisi",
     "more": "Opsi lainnya",
     "download": "Unduh",
-    "speed": "Kecepatan pemutaran",
-    "normal": "Normal"
+    "speed": "Kecepatan pemutaran"
   },
   "engine": {
     "loading": "Memuat yang dibutuhkan game dan pemutar… {{percent}}%",

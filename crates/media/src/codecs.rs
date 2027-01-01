@@ -34,6 +34,16 @@ pub fn all() -> Vec<RouterRtpCodecCapability> {
         ),
         picture(MimeTypeVideo::Vp8, RtpCodecParametersParameters::default()),
         picture(MimeTypeVideo::AV1, RtpCodecParametersParameters::default()),
+        // The main profile, up to 4K with 60 pictures per second. Only who asks for it sends it.
+        picture(
+            MimeTypeVideo::H265,
+            RtpCodecParametersParameters::from([
+                ("profile-id", 1_u32.into()),
+                ("tier-flag", 0_u32.into()),
+                ("level-id", 153_u32.into()),
+                ("tx-mode", "SRST".into()),
+            ]),
+        ),
     ]
 }
 

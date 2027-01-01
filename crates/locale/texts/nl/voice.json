@@ -448,7 +448,7 @@
     "startFailed": "De stream kon niet worden gestart.",
     "audioCaptureFailed": "De opname met systeemgeluid kon niet worden gestart. Zet systeemgeluid uit als je systeem het niet ondersteunt.",
     "start": "Stream starten",
-    "subtitle": "Kies wat je deelt, stel kwaliteit in en start.",
+    "subtitle": "Kies wat je wilt delen en begin. De kwaliteit past zich vanzelf aan.",
     "stageIdle": "Nog niets geselecteerd",
     "stageReady": "Klaar om live te gaan",
     "permissionHintMac": "macOS blokkeert schermopname tot Veyvox schermopnamerechten heeft. Geef ze in Systeeminstellingen → Privacy en beveiliging → Schermopname en probeer opnieuw.",
@@ -459,6 +459,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Geavanceerde instellingen",
+    "autoNote": "Veyvox gebruikt het beste beeld dat je apparaat en verbinding aankunnen, en verlaagt het vanzelf als dat niet lukt.",
+    "reduced": "Voorlopig verlaagd, om je apparaat of verbinding te ontzien.",
+    "allAutomatic": "Alles automatisch",
     "title": "Streaminstellingen",
     "hostLimits": "Limieten van {{host}}",
     "resolution": "Resolutie",
@@ -471,10 +475,10 @@
     "codec": "Codec",
     "forceSdrReselect": "De SDR-opname is gestopt. Selecteer de bron opnieuw om te blijven delen met afgedwongen SDR.",
     "codecOption": {
-      "auto": "Automatische kwaliteit",
-      "recommended": "Aanbevolen codec: {{codec}}",
+      "auto": "Automatisch",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+      "h265": "H265"
     },
     "bitrate": "Bitrate",
     "custom": "Aangepast",
@@ -502,13 +506,7 @@
     "systemAudioAddFailed": "Kon systeemgeluid niet aan de stream toevoegen.",
     "systemAudioAdding": "Systeemgeluid toevoegen…",
     "systemAudioLiveUnavailable": "Systeemgeluid kan alleen bij streamstart worden toegevoegd. Herstart de stream om het mee te nemen.",
-    "softwareH264Fallback": "Hardware-H264-codering niet beschikbaar. Software-OpenH264 is in gebruik; VP9 presteert misschien beter.",
-    "degradation": {
-      "maintainResolution": "resolutie behouden",
-      "maintainFramerate": "framerate behouden",
-      "balanced": "gebalanceerd"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Hardware-H264-codering niet beschikbaar. Software-OpenH264 is in gebruik; VP9 presteert misschien beter."
   },
   "stream": {
     "sharingYourScreen": "Je deelt je scherm",

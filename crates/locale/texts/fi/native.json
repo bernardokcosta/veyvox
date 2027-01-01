@@ -166,14 +166,14 @@
   "player": {
     "play": "Toista",
     "pause": "Keskeytä",
+    "again": "Toista uudelleen",
     "mute": "Mykistä",
     "unmute": "Poista mykistys",
     "volume": "Äänenvoimakkuus",
     "position": "Kohta",
     "more": "Lisää vaihtoehtoja",
     "download": "Lataa",
-    "speed": "Toistonopeus",
-    "normal": "Normaali"
+    "speed": "Toistonopeus"
   },
   "engine": {
     "loading": "Ladataan pelien ja soittimien tarvitsemaa osaa… {{percent}} %",

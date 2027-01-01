@@ -140,6 +140,8 @@ impl Display {
         let profile = match profile {
             Profile::ConstrainedBaseline => CONSTRAINED_BASELINE,
             Profile::High => HIGH,
+            // What it reads before a picture is another language, which nobody wrote here yet.
+            Profile::Hevc => return None,
         };
         [ENCODE, ENCODE_LOW_POWER].into_iter().find_map(|entry| {
             let mut asked =

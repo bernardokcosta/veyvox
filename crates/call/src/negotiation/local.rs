@@ -53,6 +53,10 @@ impl<'a> Section<'a> {
         Kind::of(self.value("m=")?.split(' ').next()?)
     }
 
+    fn is_only_sent(&self) -> bool {
+        self.lines.contains(&"a=sendonly")
+    }
+
     pub(super) fn mid(&self) -> Option<&'a str> {
         self.value("a=mid:")
     }
@@ -186,8 +190,35 @@ fn setting(key: &str, value: &str) -> Value {
 /// What this end can do, from any SDP of its own.
 #[must_use]
 pub fn capabilities(sdp: &str) -> Capabilities {
+    of_sections(sections(sdp))
+}
+
+/// What this end can do in each direction, which is not the same: a graphics card may decode
+/// what it does not encode.
+#[derive(Debug, Clone, Default)]
+pub struct Abilities {
+    /// What it can play.
+    pub plays: Capabilities,
+    /// What it can send.
+    pub sends: Capabilities,
+}
+
+impl Abilities {
+    /// From an offer that has tracks which are only sent, and others which are only received.
+    #[must_use]
+    pub fn of(offer: &str) -> Self {
+        let sections = sections(offer).into_iter();
+        let (sent, received) = sections.partition(Section::is_only_sent);
+        Self {
+            plays: of_sections(received),
+            sends: of_sections(sent),
+        }
+    }
+}
+
+fn of_sections(sections: Vec<Section<'_>>) -> Capabilities {
     let mut all = Capabilities::default();
-    for section in sections(sdp) {
+    for section in sections {
         let Some(kind) = section.kind() else {
             continue;
         };

@@ -144,7 +144,7 @@ pub(crate) fn Bar() -> Element {
         div {
             // The buttons are where the system has them, in every language.
             dir: "ltr",
-            class: "fixed top-0 left-0 right-0 z-[150] flex bg-surface-base select-none",
+            class: "fixed top-0 left-0 right-0 z-[150] flex bg-surface-bar select-none",
             style: "height:{HEIGHT}px",
             div {
                 class: "absolute inset-0 flex items-center justify-center",

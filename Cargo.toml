@@ -184,6 +184,9 @@ blitz-dom = { path = "vendor/blitz-dom" }
 blitz-paint = { path = "vendor/blitz-paint" }
 blitz-shell = { path = "vendor/blitz-shell" }
 libwebrtc = { path = "vendor/libwebrtc" }
+mediasoup = { path = "vendor/mediasoup" }
+mediasoup-sys = { path = "vendor/mediasoup-sys" }
+mediasoup-types = { path = "vendor/mediasoup-types" }
 webrtc-sys = { path = "vendor/webrtc-sys" }
 
 # Bcrypt and SQLite are unbearably slow without optimization, also in tests.

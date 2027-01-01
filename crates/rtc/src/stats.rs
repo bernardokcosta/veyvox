@@ -1,6 +1,6 @@
 //! How the connections do.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, time::Duration};
 
 use libwebrtc::stats::{
     IceCandidateType, IceServerTransportProtocol, OutboundRtpStats, QualityLimitationReason,
@@ -38,6 +38,10 @@ pub(crate) fn sent(counters: &mut Counters, stats: &[RtcStats], names: &HashMap<
                     let reason = outbound.outbound.quality_limitation_reason;
                     counters.is_share_overloaded =
                         Some(matches!(reason, QualityLimitationReason::Cpu));
+                    let took = Duration::try_from_secs_f64(outbound.outbound.total_encode_time);
+                    let took = took.unwrap_or_default().as_millis();
+                    counters.share_pictures += u64::from(outbound.outbound.frames_encoded);
+                    counters.share_encode_ms += u64::try_from(took).unwrap_or(0);
                 }
             }
             _ => {}

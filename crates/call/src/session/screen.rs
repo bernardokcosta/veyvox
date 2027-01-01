@@ -11,8 +11,8 @@ use super::{Action, Choice, Notice, Session, Turn};
 use crate::{
     engine::{Codec, Counters, Problem, ScreenSetup},
     quality::{
-        Governor, ScreenMode, ScreenPlan, ShareLimit, screen_audio_outgoing, screen_outgoing,
-        screen_plan,
+        Governor, Load, ScreenChoice, ScreenMode, ScreenPlan, ShareLimit, screen_audio_outgoing,
+        screen_outgoing, screen_plan, step_count, strain,
     },
 };
 
@@ -37,6 +37,8 @@ pub(super) struct Screen {
     /// While a game talks to the server, the share leaves it room on the upload.
     limit: Option<ShareLimit>,
     upload: Option<(Duration, u64)>,
+    /// A game runs on this computer, and shares it with the encoder.
+    is_beside_game: bool,
 }
 
 #[derive(Debug)]
@@ -48,9 +50,13 @@ struct Share {
     is_started: bool,
     /// What was settled when it was sent: the codec and the number of sizes.
     sent: Option<(Codec, usize)>,
+    /// Somebody who watches cannot play H.265, so it is not used for this share any more.
+    is_for_everybody: bool,
     sound: SoundState,
     governor: Governor,
-    governor_read_at: Option<Duration>,
+    governor_read: Option<(Duration, Counters)>,
+    /// What the steps of the governor are made of.
+    choice: ScreenChoice,
     /// What the capture is asked for.
     setup: ScreenSetup,
 }
@@ -109,16 +115,18 @@ impl Session {
             return;
         }
         let turn = self.screen.turn.next();
-        let plan = screen_plan(self.settings.screen, &self.limits, None, None);
+        let plan = screen_plan(self.settings.screen, &self.limits, None, 0, self.has_h265());
         let share = Share {
             turn,
             shown: shown.clone(),
             size: None,
             is_started: false,
             sent: None,
+            is_for_everybody: false,
             sound: SoundState::Off,
             governor: Governor::default(),
-            governor_read_at: None,
+            governor_read: None,
+            choice: self.settings.screen,
             setup: ScreenSetup {
                 turn,
                 shown,
@@ -273,6 +281,16 @@ impl Session {
     /// Another quality was chosen, or the server allows something else.
     pub(super) fn screen_choice_changed(&mut self, now: Duration) {
         self.update_sound(now);
+        if let Some(share) = &mut self.screen.share {
+            let wanted = self.settings.screen;
+            // Whoever asks for something else gets it, and not what was too much before.
+            let is_other = (share.choice.height, share.choice.fps, share.choice.mode)
+                != (wanted.height, wanted.fps, wanted.mode);
+            if is_other {
+                share.governor = Governor::default();
+            }
+            share.choice = wanted;
+        }
         self.update_share_quality();
     }
 
@@ -293,26 +311,61 @@ impl Session {
     /// How a screen would be shared now, or is.
     #[must_use]
     pub fn share_plan(&self) -> ScreenPlan {
-        self.screen_plan()
-            .unwrap_or_else(|| screen_plan(self.settings.screen, &self.limits, None, None))
+        self.screen_plan().unwrap_or_else(|| {
+            let has_h265 = self.has_h265();
+            screen_plan(self.settings.screen, &self.limits, None, 0, has_h265)
+        })
     }
 
-    /// The pictures per second that this computer keeps up with, if they are fewer than
-    /// were chosen.
+    /// The pictures per second of a share that is held back, because more or larger ones are
+    /// too much at the moment.
     #[must_use]
     pub fn most_framerate(&self) -> Option<u32> {
-        self.screen.share.as_ref()?.governor.most()
+        let share = self.screen.share.as_ref()?;
+        (share.governor.step() > 0).then_some(share.setup.capture.framerate)
+    }
+
+    /// A game runs on this computer, or not any more.
+    pub fn set_beside_game(&mut self, is_beside_game: bool) {
+        self.screen.is_beside_game = is_beside_game;
+    }
+
+    /// Whether a share can go out as H.265.
+    fn has_h265(&self) -> bool {
+        let is_for_everybody = matches!(&self.screen.share, Some(it) if it.is_for_everybody);
+        let call = self.call.as_ref();
+        !is_for_everybody && call.is_some_and(|call| call.media.can_send(Codec::H265))
+    }
+
+    /// Somebody cannot play what is sent. What everybody plays is sent instead, if there is
+    /// something like that.
+    pub(super) fn picture_unplayable(&mut self, source: Source) {
+        let share = self.screen.share.as_mut();
+        let is_other = share.is_some_and(|share| {
+            let is_h265 = matches!(share.sent, Some((Codec::H265, _)));
+            source == Source::Screen
+                && is_h265
+                && !std::mem::replace(&mut share.is_for_everybody, true)
+        });
+        if is_other {
+            self.update_share_quality();
+        }
     }
 
     fn screen_plan(&self) -> Option<ScreenPlan> {
         let share = self.screen.share.as_ref()?;
         // Only a share that runs is held back; the preview shows what was chosen.
-        let most = share.governor.most().filter(|_| share.is_started);
+        let step = if share.is_started {
+            share.governor.step()
+        } else {
+            0
+        };
         Some(screen_plan(
             self.settings.screen,
             &self.limits,
             share.size,
-            most,
+            step,
+            self.has_h265(),
         ))
     }
 
@@ -343,23 +396,33 @@ impl Session {
 
     /// Holds a share to what the computer and the upload can carry.
     pub(super) fn measure_share(&mut self, counters: &Counters, now: Duration) {
-        let chosen = self
-            .settings
-            .screen
-            .fitted(&self.limits)
-            .fps
-            .max(0)
-            .unsigned_abs();
-        let chosen = u32::try_from(chosen).unwrap_or(u32::MAX);
         let mut is_other = false;
 
-        if let Some(share) = self.screen.share.as_mut().filter(|it| it.is_started) {
-            let is_due = share
-                .governor_read_at
-                .is_none_or(|at| now.saturating_sub(at) >= Governor::READ_EVERY);
-            if is_due && let Some(is_overloaded) = counters.is_share_overloaded {
-                share.governor_read_at = Some(now);
-                is_other = share.governor.read(is_overloaded, chosen, now);
+        let is_beside_game = self.screen.is_beside_game || self.screen.limit.is_some();
+        if let Some(share) = self.screen.share.as_mut().filter(|it| it.is_started)
+            && let Some(is_slow) = counters.is_share_overloaded
+            && let Some((codec, _)) = share.sent
+        {
+            let before = &share.governor_read;
+            let is_due = before
+                .as_ref()
+                .is_none_or(|(at, _)| now.saturating_sub(*at) >= Governor::READ_EVERY);
+            if is_due {
+                let load = Load {
+                    is_slow,
+                    encode_ms: before.as_ref().and_then(|(_, it)| encode_ms(it, counters)),
+                    upload_kbps: counters.upload_kbps,
+                    sent_kbps: before.as_ref().and_then(|(at, it)| {
+                        kbps((*at, it.picture_bytes), (now, counters.picture_bytes))
+                    }),
+                    is_beside_game,
+                };
+                share.governor_read = Some((now, *counters));
+                let wanted = self.settings.screen;
+                let step = share.governor.step();
+                let steps = step_count(wanted, &self.limits, codec);
+                let strain = strain(load, wanted, &self.limits, codec, step);
+                is_other = share.governor.read(strain, steps, now);
             }
         }
         if let Some(limit) = &mut self.screen.limit {
@@ -380,6 +443,14 @@ impl Session {
             self.update_share_quality();
         }
     }
+}
+
+/// How long a picture took to encode since then. `None` without one.
+fn encode_ms(before: &Counters, after: &Counters) -> Option<f64> {
+    let pictures = after.share_pictures.checked_sub(before.share_pictures)?;
+    let took = after.share_encode_ms.checked_sub(before.share_encode_ms)?;
+    let pictures = u32::try_from(pictures).ok().filter(|it| *it > 0)?;
+    Some(f64::from(u32::try_from(took).ok()?) / f64::from(pictures))
 }
 
 /// `None` if fewer bytes were sent than before: a track went away, or the connection is new.

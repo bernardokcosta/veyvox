@@ -120,6 +120,8 @@ pub(crate) fn sent(counters: &mut Counters, stats: &Stats, names: &HashMap<Strin
                     let is_slow = stat.quality_limitation_reason.as_deref() == Some("cpu");
                     let others = counters.is_share_overloaded.unwrap_or_default();
                     counters.is_share_overloaded = Some(is_slow || others);
+                    counters.share_pictures += many(stat.frames_encoded);
+                    counters.share_encode_ms += many(stat.total_encode_time * 1000.0);
                 }
             }
             _ => {}
@@ -294,10 +296,10 @@ mod tests {
             "R": { "type": "remote-candidate", "candidateType": "host", "protocol": "udp", "address": "192.0.2.1" },
             "C": { "type": "codec", "mimeType": "video/VP8" },
             "O1": { "type": "outbound-rtp", "kind": "video", "mid": "1", "ssrc": 7, "codecId": "C",
-                "bytesSent": 1000, "framesEncoded": 30, "frameWidth": 1280, "frameHeight": 720,
+                "bytesSent": 1000, "framesEncoded": 30, "totalEncodeTime": 0.25, "frameWidth": 1280, "frameHeight": 720,
                 "qualityLimitationReason": "cpu", "active": true },
             "O2": { "type": "outbound-rtp", "kind": "video", "mid": "1", "ssrc": 6, "bytesSent": 500,
-                "framesEncoded": 30, "qualityLimitationReason": "none", "active": false },
+                "framesEncoded": 30, "totalEncodeTime": 0.05, "qualityLimitationReason": "none", "active": false },
             "O3": { "type": "outbound-rtp", "kind": "audio", "mid": "0", "ssrc": 5, "bytesSent": 80 },
             "M": { "type": "remote-inbound-rtp", "kind": "audio", "fractionLost": 0.05, "roundTripTimeMeasurements": 2 },
             "I": { "type": "inbound-rtp", "kind": "audio", "mid": "3", "ssrc": 9, "packetsReceived": 100,
@@ -328,6 +330,8 @@ mod tests {
                 upload_kbps: Some(2500),
                 picture_bytes: 1500,
                 is_share_overloaded: Some(true),
+                share_pictures: 60,
+                share_encode_ms: 300,
             }
         );
     }

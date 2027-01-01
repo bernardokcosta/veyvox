@@ -78,7 +78,7 @@ pub(super) fn sequence(setup: &EncoderSetup) -> Vec<u8> {
     let mut to = Writer::default();
     let (profile, limits) = match setup.profile {
         Profile::ConstrainedBaseline => (BASELINE, CONSTRAINED),
-        Profile::High => (HIGH, 0),
+        Profile::High | Profile::Hevc => (HIGH, 0),
     };
     for byte in [profile, limits, level(setup)] {
         to.bits(byte.into(), 8);
@@ -369,7 +369,7 @@ mod tests {
         #[values(FULL_HD, Size::new(1280, 720))] size: Size,
     ) {
         let written = sequence(&setup(size, 30, 1_000_000, profile));
-        assert!(annex_b::has_sequence(&written));
+        assert!(annex_b::has_sequence(profile, &written));
         let content = unescape(&written[5..]);
         let mut from = Reader::new(&content);
 

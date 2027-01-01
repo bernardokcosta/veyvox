@@ -1,5 +1,6 @@
 use std::fmt::Write as _;
 
+use rstest::rstest;
 use serde_json::{Value, json};
 
 use super::*;
@@ -401,6 +402,51 @@ fn the_server_hears_what_this_end_can_play_in_its_own_numbers() {
     );
     // What the server only takes cannot come from it.
     assert_eq!(can.header_extensions.len(), 2);
+}
+
+/// Pictures of one direction, with H.265 of this tier and level.
+fn newer(direction: &str, tier: u8, level: u8) -> String {
+    format!(
+        "m=video 9 UDP/TLS/RTP/SAVPF 110\r\na=mid:{direction}\r\na={direction}\r\na=rtpmap:110 H265/90000\r\n\
+         a=fmtp:110 level-id={level};profile-id=1;tier-flag={tier};tx-mode=SRST\r\n"
+    )
+}
+
+fn server_with_h265() -> Capabilities {
+    let mut server = server();
+    let h265 = json!({
+        "kind": "video", "mimeType": "video/H265", "preferredPayloadType": 109, "clockRate": 90000,
+        "parameters": { "profile-id": 1, "tier-flag": 0, "level-id": 153, "tx-mode": "SRST" }, "rtcpFeedback": [],
+    });
+    server.codecs.push(serde_json::from_value(h265).unwrap());
+    server
+}
+
+#[test]
+fn what_is_sent_and_what_is_played_are_told_apart() {
+    let offer = head() + &newer("recvonly", 0, 153) + &picture("1", "");
+    let own = Abilities::of(&offer);
+
+    let server = server_with_h265();
+    assert_eq!(sendable(&own.sends, &server), [Codec::Vp8, Codec::H264]);
+    assert_eq!(receivable(&own.plays, &server).codecs.len(), 1);
+}
+
+#[rstest]
+#[case::the_same(0, 153, true)]
+#[case::smaller_pictures(0, 120, true)]
+#[case::another_tier(1, 153, false)]
+fn h265_is_shared_by_its_tier_whatever_its_level(
+    #[case] tier: u8,
+    #[case] level: u8,
+    #[case] is_shared: bool,
+) {
+    let own = Abilities::of(&(head() + &newer("sendonly", tier, level)));
+
+    let has = sendable(&own.sends, &server_with_h265()).contains(&Codec::H265);
+    assert_eq!(has, is_shared);
+    // An older server does not know it at all.
+    assert_eq!(sendable(&own.sends, &server()), []);
 }
 
 #[test]

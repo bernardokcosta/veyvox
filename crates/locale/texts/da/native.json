@@ -166,14 +166,14 @@
   "player": {
     "play": "Afspil",
     "pause": "Pause",
+    "again": "Afspil igen",
     "mute": "Slå lyden fra",
     "unmute": "Slå lyden til",
     "volume": "Lydstyrke",
     "position": "Position",
     "more": "Flere muligheder",
     "download": "Download",
-    "speed": "Afspilningshastighed",
-    "normal": "Normal"
+    "speed": "Afspilningshastighed"
   },
   "engine": {
     "loading": "Henter det, som spil og afspillere kører på… {{percent}} %",

@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
 use serde_json::json;
+use veyvox_call::quality::ScreenChoice;
 
 use super::*;
 use crate::keys::KeyAction;
@@ -134,7 +135,8 @@ fn calls_sound_and_look_as_before() {
     assert!(calls.noise_suppression && calls.echo_cancellation && calls.gate);
     assert!((calls.gate_threshold_db + 42.5).abs() < f32::EPSILON);
     assert_eq!(calls.camera_quality.height, 1080);
-    assert_eq!(calls.screen.fps, 30);
+    // The app decides about a share now.
+    assert_eq!(calls.screen, ScreenChoice::default());
     let expected = [(UserId::new(7), 150), (UserId::new(9), 0)];
     assert_eq!(calls.volumes, BTreeMap::from(expected));
 

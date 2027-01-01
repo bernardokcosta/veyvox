@@ -166,14 +166,14 @@
   "player": {
     "play": "Lire",
     "pause": "Mettre en pause",
+    "again": "Relire",
     "mute": "Couper le son",
     "unmute": "Rétablir le son",
     "volume": "Volume",
     "position": "Position",
     "more": "Plus d'options",
     "download": "Télécharger",
-    "speed": "Vitesse de lecture",
-    "normal": "Normale"
+    "speed": "Vitesse de lecture"
   },
   "engine": {
     "loading": "Chargement du nécessaire pour les jeux et lecteurs… {{percent}} %",

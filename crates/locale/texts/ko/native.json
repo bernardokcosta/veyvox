@@ -166,14 +166,14 @@
   "player": {
     "play": "재생",
     "pause": "일시중지",
+    "again": "다시 재생",
     "mute": "음소거",
     "unmute": "음소거 해제",
     "volume": "볼륨",
     "position": "재생 위치",
     "more": "옵션 더보기",
     "download": "다운로드",
-    "speed": "재생 속도",
-    "normal": "보통"
+    "speed": "재생 속도"
   },
   "engine": {
     "loading": "게임과 플레이어에 필요한 것을 불러오는 중… {{percent}}%",

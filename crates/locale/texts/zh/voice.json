@@ -445,7 +445,7 @@
     "startFailed": "无法启动推流。",
     "audioCaptureFailed": "无法携带系统音频启动捕获。如果您的系统不支持，请关闭系统音频共享。",
     "start": "开始推流",
-    "subtitle": "选择共享内容，调整画质，然后开始。",
+    "subtitle": "选择要共享的内容即可开始，画质会自动调整。",
     "stageIdle": "尚未选择任何内容",
     "stageReady": "已就绪，可以开始直播",
     "permissionHintMac": "macOS 在授予录屏权限前会拦截屏幕录制。请在“系统设置”→“隐私与安全性”→“屏幕录制”中授予权限，然后重试。",
@@ -456,6 +456,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "高级设置",
+    "autoNote": "Veyvox 会使用你的设备和网络所能承受的最佳画质，不足时自动降低。",
+    "reduced": "暂时降低，以减轻设备或网络的负担。",
+    "allAutomatic": "全部设为自动",
     "title": "推流设置",
     "hostLimits": "限制由 {{host}} 设定",
     "resolution": "分辨率",
@@ -468,10 +472,10 @@
     "codec": "编解码器",
     "forceSdrReselect": "SDR 捕获已结束。请重新选择来源，以继续使用强制 SDR 共享。",
     "codecOption": {
-      "auto": "自动画质",
-      "recommended": "推荐编解码器：{{codec}}",
+      "auto": "自动",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+      "h265": "H265"
     },
     "bitrate": "码率",
     "custom": "自定义",
@@ -499,13 +503,7 @@
     "systemAudioAddFailed": "无法将系统音频添加到直播中。",
     "systemAudioAdding": "正在添加系统音频…",
     "systemAudioLiveUnavailable": "系统音频只能在开始直播时添加。请重新开始直播以包含系统音频。",
-    "softwareH264Fallback": "硬件 H264 编码不可用。正在使用软件 OpenH264；切换为 VP9 可能会获得更好的性能。",
-    "degradation": {
-      "maintainResolution": "保持分辨率",
-      "maintainFramerate": "保持帧率",
-      "balanced": "平衡"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "硬件 H264 编码不可用。正在使用软件 OpenH264；切换为 VP9 可能会获得更好的性能。"
   },
   "stream": {
     "sharingYourScreen": "您正在共享屏幕",

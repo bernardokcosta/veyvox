@@ -448,7 +448,7 @@
     "startFailed": "Virtaa ei voitu aloittaa.",
     "audioCaptureFailed": "Kaappausta järjestelmääänellä ei voitu aloittaa. Poista järjestelmäääni käytöstä jos järjestelmäsi ei tue sitä.",
     "start": "Aloita virta",
-    "subtitle": "Valitse mitä näytät, hienosäädä laatu, aloita sitten.",
+    "subtitle": "Valitse, mitä haluat jakaa, ja aloita. Laatu säätyy itsestään.",
     "stageIdle": "Mitään ei vielä valittu",
     "stageReady": "Valmis lähettämään",
     "permissionHintMac": "macOS estää näytönkaappauksen kunnes Veyvoxilla on näytöntallennuslupa. Myönnä se kohdassa Järjestelmäasetukset → Tietosuoja ja suojaus → Näytöntallennus, ja yritä sitten uudelleen.",
@@ -459,6 +459,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Lisäasetukset",
+    "autoNote": "Veyvox käyttää parasta kuvaa, johon laitteesi ja yhteytesi riittävät, ja laskee sitä itse, kun ne eivät riitä.",
+    "reduced": "Laskettu toistaiseksi, jotta laitteesi tai yhteytesi ei kuormitu.",
+    "allAutomatic": "Aseta kaikki automaattiseksi",
     "title": "Virta-asetukset",
     "hostLimits": "Rajat kohteelta {{host}}",
     "resolution": "Tarkkuus",
@@ -471,10 +475,10 @@
     "codec": "Koodekki",
     "forceSdrReselect": "SDR-kaappaus päättyi. Valitse lähde uudelleen jatkaaksesi jakamista pakotetulla SDR:llä.",
     "codecOption": {
-      "auto": "Automaattinen laatu",
-      "recommended": "Suositeltu koodekki: {{codec}}",
+      "auto": "Automaattinen",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+      "h265": "H265"
     },
     "bitrate": "Bittinopeus",
     "custom": "Mukautettu",
@@ -502,13 +506,7 @@
     "systemAudioAddFailed": "Järjestelmäääntä ei voitu lisätä virtaan.",
     "systemAudioAdding": "Lisätään järjestelmäääntä…",
     "systemAudioLiveUnavailable": "Järjestelmäääni voidaan lisätä vain virran käynnistyessä. Käynnistä virta uudelleen sisällyttääksesi sen.",
-    "softwareH264Fallback": "Laitteisto-H264-koodaus ei käytettävissä. Ohjelmisto-OpenH264 käytössä; VP9 voi toimia paremmin.",
-    "degradation": {
-      "maintainResolution": "pidä tarkkuus",
-      "maintainFramerate": "pidä kuvataajuus",
-      "balanced": "tasapainotettu"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Laitteisto-H264-koodaus ei käytettävissä. Ohjelmisto-OpenH264 käytössä; VP9 voi toimia paremmin."
   },
   "stream": {
     "sharingYourScreen": "Jaat näyttöäsi",

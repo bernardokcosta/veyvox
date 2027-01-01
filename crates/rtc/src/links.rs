@@ -342,12 +342,15 @@ impl Opening {
         let theirs: Capabilities = serde_json::from_value(ends.capabilities)?;
         let send_options: TransportOptions = serde_json::from_value(ends.send)?;
         let receive_options: TransportOptions = serde_json::from_value(ends.receive)?;
-        let receivable = negotiation::receivable(self.rtc.capabilities().await?, &theirs);
+        let own = self.rtc.abilities().await?;
+        let receivable = negotiation::receivable(&own.plays, &theirs);
+        let sends = negotiation::sendable(&own.sends, &theirs);
 
         let send = self.connect(Direction::Send)?;
         let receive = self.connect(Direction::Receive)?;
         self.server.tell(LinkNews::Opened {
             capabilities: serde_json::to_value(receivable)?,
+            sends,
         });
 
         Ok((

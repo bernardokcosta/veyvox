@@ -451,7 +451,7 @@
     "startFailed": "Fluxul nu a putut fi pornit.",
     "audioCaptureFailed": "Captura nu a putut fi pornită cu audio de sistem. Dezactivează audio de sistem dacă sistemul tău nu îl acceptă.",
     "start": "Pornește transmisia",
-    "subtitle": "Alege ce partajezi, ajustează calitatea, apoi pornește.",
+    "subtitle": "Alege ce vrei să partajezi și începe. Calitatea se ajustează singură.",
     "stageIdle": "Nimic selectat încă",
     "stageReady": "Gata de transmisie",
     "permissionHintMac": "macOS blochează capturarea ecranului până când Veyvox are permisiunea Înregistrare ecran. Acordă-o în Setări sistem → Confidențialitate și securitate → Înregistrare ecran, apoi încearcă din nou.",
@@ -462,6 +462,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Setări avansate",
+    "autoNote": "Veyvox folosește cea mai bună imagine pe care o permit dispozitivul și conexiunea ta și o reduce singur când nu ajung.",
+    "reduced": "Redusă deocamdată, ca să nu îți încarce dispozitivul sau conexiunea.",
+    "allAutomatic": "Setează totul automat",
     "title": "Setările transmisiei",
     "hostLimits": "Limite setate de {{host}}",
     "resolution": "Rezoluție",
@@ -474,10 +478,10 @@
     "codec": "Codec",
     "forceSdrReselect": "Captura SDR s-a încheiat. Selectează din nou sursa pentru a continua partajarea cu SDR forțat.",
     "codecOption": {
-      "auto": "Calitate automată",
-      "recommended": "Codec recomandat: {{codec}}",
+      "auto": "Automat",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+      "h265": "H265"
     },
     "bitrate": "Bitrate",
     "custom": "Personalizat",
@@ -505,13 +509,7 @@
     "systemAudioAddFailed": "Audio de sistem nu a putut fi adăugat la transmisie.",
     "systemAudioAdding": "Se adaugă audio de sistem…",
     "systemAudioLiveUnavailable": "Audio de sistem poate fi adăugat doar la pornirea unei transmisii. Repornește transmisia pentru a-l include.",
-    "softwareH264Fallback": "Codarea hardware H264 nu este disponibilă. Se folosește OpenH264 software; VP9 poate funcționa mai bine.",
-    "degradation": {
-      "maintainResolution": "menține rezoluția",
-      "maintainFramerate": "menține rata de cadre",
-      "balanced": "echilibrat"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "Codarea hardware H264 nu este disponibilă. Se folosește OpenH264 software; VP9 poate funcționa mai bine."
   },
   "stream": {
     "sharingYourScreen": "Îți partajezi ecranul",

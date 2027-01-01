@@ -158,4 +158,8 @@ pub struct Counters {
     /// Whether the computer is too slow to encode the shared screen. `None` while nothing of
     /// it is encoded.
     pub is_share_overloaded: Option<bool>,
+    /// Pictures of the shared screen that were encoded, in all sizes.
+    pub share_pictures: u64,
+    /// How long all of them took together, in milliseconds.
+    pub share_encode_ms: u64,
 }

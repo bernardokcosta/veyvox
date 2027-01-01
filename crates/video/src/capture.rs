@@ -109,7 +109,17 @@ impl Cadence {
     pub(crate) fn again(&self) -> Option<Instant> {
         let (changed, given) = (self.changed?, self.given?);
         let is_sharp = given.saturating_duration_since(changed) >= SHARPENING;
-        Some(given + if is_sharp { STILL } else { self.plan.pause() })
+        let pause = self.plan.pause();
+        // A screen has its own rate, so the next picture can come a little later than it is due.
+        // One that is given again just before it costs as much, and nobody sees it.
+        let wait = if is_sharp {
+            STILL
+        } else if given == changed {
+            pause * 3 / 2
+        } else {
+            pause
+        };
+        Some(given + wait)
     }
 
     /// The last picture was given again.
@@ -157,6 +167,28 @@ mod tests {
         assert!(passed(screen, rate).abs_diff(expected) <= 1);
     }
 
+    #[rstest]
+    #[case::a_usual_screen(60)]
+    #[case::a_fast_one(144)]
+    #[case::one_whose_pictures_come_a_little_late(165)]
+    fn nothing_is_given_again_while_new_pictures_come(#[case] screen: u32) {
+        let start = Instant::now();
+        let mut cadence = Cadence::new(plan(60));
+        let mut repeated = 0;
+        for number in 0..screen {
+            let now = start + Duration::from_secs(1) * number / screen;
+            while let Some(again) = cadence.again().filter(|&again| again < now) {
+                cadence.repeated(again);
+                repeated += 1;
+            }
+            if cadence.is_due(now) {
+                cadence.changed(now);
+            }
+        }
+
+        assert_eq!(repeated, 0);
+    }
+
     #[test]
     fn a_pause_is_not_made_up_for() {
         let start = Instant::now();
@@ -183,7 +215,7 @@ mod tests {
                 again.duration_since(start).as_millis()
             })
             .collect();
-        assert_eq!(times, [100, 200, 300, 400, 500, 1500, 2500, 3500]);
+        assert_eq!(times, [150, 250, 350, 450, 550, 1550, 2550, 3550]);
     }
 
     #[rstest]

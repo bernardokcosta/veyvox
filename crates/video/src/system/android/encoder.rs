@@ -15,9 +15,9 @@ use ndk::{
     media_error::MediaError,
 };
 use parking_lot::Mutex;
-use veyvox_java::{Codec, Coding};
+use veyvox_java::Codec;
 
-use super::codecs::{ANY, APART, IN_TURN, Room, mime, number_of};
+use super::codecs::{ANY, APART, IN_TURN, Room, coding, mime, number_of};
 use crate::{
     CodecError, Encoded, Encoder, EncoderOutput, EncoderSetup, MemoryPicture, Part, Picture,
     Profile, Size, Stamp,
@@ -180,6 +180,7 @@ struct Told {
 
 struct Session {
     codec: MediaCodec,
+    profile: Profile,
     told: Arc<Mutex<Told>>,
     size: Size,
     room: Room,
@@ -243,6 +244,7 @@ impl Session {
         codec.start().map_err(failed)?;
         Ok(Self {
             codec,
+            profile: setup.profile,
             told,
             size: setup.size,
             room,
@@ -331,7 +333,8 @@ impl Session {
                 match (bytes.filter(|bytes| !bytes.is_empty()), stamp) {
                     (Some(bytes), Some(stamp)) => {
                         let whole;
-                        let bytes = if is_key && !crate::annex_b::has_sequence(bytes) {
+                        let is_whole = crate::annex_b::has_sequence(self.profile, bytes);
+                        let bytes = if is_key && !is_whole {
                             whole = [&self.setup[..], bytes].concat();
                             &whole
                         } else {
@@ -376,7 +379,7 @@ fn format(about: &Codec, setup: &EncoderSetup) -> Result<MediaFormat, CodecError
         .find(|colours| about.colours.contains(colours))
         .ok_or(CodecError::Unsupported("these colours"))?;
     let mut format = MediaFormat::new();
-    format.set_str("mime", mime(Coding::H264));
+    format.set_str("mime", mime(coding(setup.profile)));
     for (key, value) in [
         ("width", number(setup.size.width)),
         ("height", number(setup.size.height)),

@@ -36,7 +36,7 @@ pub use pictures::{Hint, PictureFeed, PictureSink};
 pub use processing::{Processing, ProcessingSetup};
 pub use sound::{CHANNELS_HEARD, FRAME, RATE, SoundFeed, SoundSink, pull};
 use tokio::sync::OnceCell;
-use veyvox_call::negotiation::{self, Capabilities};
+use veyvox_call::negotiation::Abilities;
 use veyvox_domain::ids::UserId;
 use veyvox_protocol::media::Source;
 use veyvox_video::Codecs;
@@ -74,7 +74,7 @@ pub trait Audience: Send + Sync {
 #[derive(Clone)]
 pub struct Rtc {
     factory: PeerConnectionFactory,
-    own: Arc<OnceCell<Capabilities>>,
+    own: Arc<OnceCell<Abilities>>,
 }
 
 impl Rtc {
@@ -110,14 +110,18 @@ impl Rtc {
             .create_peer_connection(RtcConfiguration::default())?)
     }
 
-    /// What this computer can receive.
-    async fn capabilities(&self) -> Result<&Capabilities, RtcError> {
+    /// What this computer can play and send.
+    async fn abilities(&self) -> Result<&Abilities, RtcError> {
         self.own
             .get_or_try_init(async || {
                 let connection = self.connect()?;
-                for kind in [MediaType::Audio, MediaType::Video] {
+                for (kind, direction) in [
+                    (MediaType::Audio, RtpTransceiverDirection::RecvOnly),
+                    (MediaType::Video, RtpTransceiverDirection::RecvOnly),
+                    (MediaType::Video, RtpTransceiverDirection::SendOnly),
+                ] {
                     let init = RtpTransceiverInit {
-                        direction: RtpTransceiverDirection::RecvOnly,
+                        direction,
                         stream_ids: Vec::new(),
                         send_encodings: Vec::new(),
                     };
@@ -125,7 +129,7 @@ impl Rtc {
                 }
                 let offer = connection.create_offer(OfferOptions::default()).await;
                 connection.close();
-                Ok(negotiation::capabilities(&offer?.to_string()))
+                Ok(Abilities::of(&offer?.to_string()))
             })
             .await
     }

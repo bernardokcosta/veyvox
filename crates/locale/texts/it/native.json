@@ -166,14 +166,14 @@
   "player": {
     "play": "Riproduci",
     "pause": "Metti in pausa",
+    "again": "Riproduci di nuovo",
     "mute": "Disattiva audio",
     "unmute": "Riattiva audio",
     "volume": "Volume",
     "position": "Posizione",
     "more": "Altre opzioni",
     "download": "Scarica",
-    "speed": "Velocità di riproduzione",
-    "normal": "Normale"
+    "speed": "Velocità di riproduzione"
   },
   "engine": {
     "loading": "Caricamento di ciò che serve a giochi e player… {{percent}}%",

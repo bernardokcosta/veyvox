@@ -11,6 +11,7 @@ that uses them, Dioxus included, gets the same one. Each keeps its own licence, 
 | `anyrender_skia` | [anyrender](https://github.com/DioxusLabs/anyrender) 0.13.1 | MIT or Apache-2.0 |
 | `libwebrtc` | [LiveKit's Rust SDKs](https://github.com/livekit/rust-sdks) 0.5.2 | Apache-2.0 |
 | `webrtc-sys` | the same, 0.4.2 | Apache-2.0, see its `NOTICE.md` for what it links |
+| `mediasoup`, `mediasoup-sys`, `mediasoup-types` | [mediasoup](https://github.com/versatica/mediasoup) for Rust, 1.0.0 | ISC |
 
 What a change is for is said where it is, mostly after the word `Veyvox:`. To see all of
 them, compare a folder with the crate of the same version:
@@ -57,6 +58,7 @@ the patch.
 - Boxes end between pixels of the screen, so a thin line stays on a screen with a density such
   as 2.625.
 - Boxes of inline elements: background, border, padding and round corners, over several lines.
+  Nothing around a line is painted again as one of them.
 - `backdrop-filter` with round corners, below opacity and in isolated elements.
 - Children with a `z-index` are cut off, see above.
 - Behind a page is the colour of the innermost element that covers it, not only that of `html`
@@ -98,10 +100,20 @@ the patch.
 - On Android nothing of it is written in Java: `veyvox-video` and `veyvox-audio` do that part.
 - Neither `jetson` nor `nvidia`: `veyvox-video` does that for every graphics card.
 
+### mediasoup
+
+- **H.265**: it is among what can be forwarded, and a full picture is found in its packets
+  (`mediasoup-sys/include/RTC/RTP/Codecs/H265.hpp`), so that somebody can begin to watch and
+  change between the two sizes. Nothing else is changed, except that two examples in the
+  documentation have no key in them, which the search for secrets took for a real one. See
+  `docs/decisions/0010-h265-for-shares.md`.
+
 ## Taking a newer version
 
 1. Put the new release beside the old one, and look at the difference between the two.
 2. Apply our difference to the new one. Many of the changes are bugs of a beta: see first
    whether they were fixed.
 3. `cargo test -p blitz-dom -p blitz-paint -p blitz-shell -p veyvox-ui`, and look at the
-   app. See `docs/systems/clients.md` for how to do that without a window.
+   app. See `docs/systems/clients.md` for how to do that without a window. For mediasoup it is
+   `cargo test -p veyvox-media`, on Linux. Once mediasoup knows H.265 itself its three folders
+   can go.

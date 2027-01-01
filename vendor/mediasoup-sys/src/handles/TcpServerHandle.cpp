@@ -1,0 +1,277 @@
+#define MS_CLASS "TcpServerHandle"
+// #define MS_LOG_DEV_LEVEL 3
+
+#include "handles/TcpServerHandle.hpp"
+#include "Logger.hpp"
+#include "MediaSoupErrors.hpp"
+#include "Utils.hpp"
+
+/* Static. */
+
+static constexpr int ListenBacklog{ 512 };
+
+/* Static methods for UV callbacks. */
+
+// libuv imposes the callback signature.
+// NOLINTNEXTLINE(misc-const-correctness)
+static void onConnection(uv_stream_t* handle, int status)
+{
+	MS_TRACE();
+
+	auto* const server = static_cast<TcpServerHandle*>(handle->data);
+
+	if (server)
+	{
+		server->OnUvConnection(status);
+	}
+}
+
+static void onCloseTcp(uv_handle_t* handle)
+{
+	MS_TRACE();
+
+	delete reinterpret_cast<uv_tcp_t*>(handle);
+}
+
+/* Instance methods. */
+
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
+TcpServerHandle::TcpServerHandle(uv_tcp_t* uvHandle) : uvHandle(uvHandle)
+{
+	MS_TRACE();
+
+	this->uvHandle->data = static_cast<void*>(this);
+
+	const int err = uv_listen(
+	  reinterpret_cast<uv_stream_t*>(this->uvHandle),
+	  ListenBacklog,
+	  static_cast<uv_connection_cb>(onConnection));
+
+	if (err != 0)
+	{
+		uv_close(reinterpret_cast<uv_handle_t*>(this->uvHandle), static_cast<uv_close_cb>(onCloseTcp));
+
+		MS_THROW_ERROR("uv_listen() failed: %s", uv_strerror(err));
+	}
+
+	// Set local address.
+	if (!SetLocalAddress())
+	{
+		uv_close(reinterpret_cast<uv_handle_t*>(this->uvHandle), static_cast<uv_close_cb>(onCloseTcp));
+
+		MS_THROW_ERROR("error setting local IP and port");
+	}
+}
+
+TcpServerHandle::~TcpServerHandle()
+{
+	MS_TRACE();
+
+	if (!this->closed)
+	{
+		InternalClose();
+	}
+}
+
+void TcpServerHandle::Dump(int indentation) const
+{
+	MS_TRACE();
+
+	MS_DUMP_CLEAN(indentation, "<TcpServerHandle>");
+	MS_DUMP_CLEAN(indentation, "  local IP: %s", this->localIp.c_str());
+	MS_DUMP_CLEAN(indentation, "  local port: %" PRIu16, static_cast<uint16_t>(this->localPort));
+	MS_DUMP_CLEAN(indentation, "  num connections: %zu", this->connections.size());
+	MS_DUMP_CLEAN(indentation, "</TcpServerHandle>");
+}
+
+uint32_t TcpServerHandle::GetSendBufferSize() const
+{
+	MS_TRACE();
+
+	int size{ 0 };
+
+	const int err =
+	  uv_send_buffer_size(reinterpret_cast<uv_handle_t*>(this->uvHandle), std::addressof(size));
+
+	if (err)
+	{
+		MS_THROW_ERROR("uv_send_buffer_size() failed: %s", uv_strerror(err));
+	}
+
+	return static_cast<uint32_t>(size);
+}
+
+void TcpServerHandle::SetSendBufferSize(uint32_t size)
+{
+	MS_TRACE();
+
+	auto sizeInt = static_cast<int>(size);
+
+	if (sizeInt <= 0)
+	{
+		MS_THROW_TYPE_ERROR("invalid size: %d", sizeInt);
+	}
+
+	const int err =
+	  uv_send_buffer_size(reinterpret_cast<uv_handle_t*>(this->uvHandle), std::addressof(sizeInt));
+
+	if (err)
+	{
+		MS_THROW_ERROR("uv_send_buffer_size() failed: %s", uv_strerror(err));
+	}
+}
+
+uint32_t TcpServerHandle::GetRecvBufferSize() const
+{
+	MS_TRACE();
+
+	int size{ 0 };
+
+	const int err =
+	  uv_recv_buffer_size(reinterpret_cast<uv_handle_t*>(this->uvHandle), std::addressof(size));
+
+	if (err)
+	{
+		MS_THROW_ERROR("uv_recv_buffer_size() failed: %s", uv_strerror(err));
+	}
+
+	return static_cast<uint32_t>(size);
+}
+
+void TcpServerHandle::SetRecvBufferSize(uint32_t size)
+{
+	MS_TRACE();
+
+	auto sizeInt = static_cast<int>(size);
+
+	if (sizeInt <= 0)
+	{
+		MS_THROW_TYPE_ERROR("invalid size: %d", sizeInt);
+	}
+
+	const int err =
+	  uv_recv_buffer_size(reinterpret_cast<uv_handle_t*>(this->uvHandle), std::addressof(sizeInt));
+
+	if (err)
+	{
+		MS_THROW_ERROR("uv_recv_buffer_size() failed: %s", uv_strerror(err));
+	}
+}
+
+void TcpServerHandle::AcceptTcpConnection(std::unique_ptr<TcpConnectionHandle> connection)
+{
+	MS_TRACE();
+
+	MS_ASSERT(connection != nullptr, "TcpConnectionHandle pointer was not allocated by the user");
+
+	try
+	{
+		connection->Setup(this, std::addressof(this->localAddr), this->localIp, this->localPort);
+	}
+	catch (const MediaSoupError&)
+	{
+		return;
+	}
+
+	// Accept the connection.
+	const int err = uv_accept(
+	  reinterpret_cast<uv_stream_t*>(this->uvHandle),
+	  reinterpret_cast<uv_stream_t*>(connection->GetUvHandle()));
+
+	if (err != 0)
+	{
+		MS_ABORT("uv_accept() failed: %s", uv_strerror(err));
+	}
+
+	// Start receiving data.
+	if (!connection->Start())
+	{
+		return;
+	}
+
+	// Store it.
+	// NOTE: `std::move()` is just a cast, the `unique_ptr` is moved inside
+	// `try_emplace()`, once `connection.get()` has already been evaluated.
+	this->connections.try_emplace(connection.get(), std::move(connection));
+}
+
+void TcpServerHandle::InternalClose()
+{
+	MS_TRACE();
+
+	if (this->closed)
+	{
+		return;
+	}
+
+	this->closed = true;
+
+	// Tell the UV handle that the `TcpServerHandle` has been closed.
+	this->uvHandle->data = nullptr;
+
+	MS_DEBUG_DEV("closing %zu active connections", this->connections.size());
+
+	uv_close(reinterpret_cast<uv_handle_t*>(this->uvHandle), static_cast<uv_close_cb>(onCloseTcp));
+}
+
+bool TcpServerHandle::SetLocalAddress()
+{
+	MS_TRACE();
+
+	int len = sizeof(this->localAddr);
+
+	const int err = uv_tcp_getsockname(
+	  this->uvHandle, reinterpret_cast<sockaddr*>(std::addressof(this->localAddr)), std::addressof(len));
+
+	if (err != 0)
+	{
+		MS_ERROR("uv_tcp_getsockname() failed: %s", uv_strerror(err));
+
+		return false;
+	}
+
+	int family;
+
+	Utils::IP::GetAddressInfo(
+	  reinterpret_cast<const sockaddr*>(std::addressof(this->localAddr)),
+	  family,
+	  this->localIp,
+	  this->localPort);
+
+	return true;
+}
+
+void TcpServerHandle::OnUvConnection(int status)
+{
+	MS_TRACE();
+
+	if (this->closed)
+	{
+		return;
+	}
+
+	if (status != 0)
+	{
+		MS_ERROR("error while receiving a new TCP connection: %s", uv_strerror(status));
+
+		return;
+	}
+
+	// Notify the subclass about a new TCP connection attempt.
+	UserOnTcpConnectionAlloc();
+}
+
+void TcpServerHandle::OnTcpConnectionClosed(TcpConnectionHandle* connection)
+{
+	MS_TRACE();
+
+	MS_DEBUG_DEV("TCP connection closed");
+
+	// Remove it from the map. The extracted entry also keeps the
+	// TcpConnectionHandle alive, so `connection` remains valid below, and deletes
+	// it when leaving this block.
+	const auto extractedConnection = this->connections.extract(connection);
+
+	// Notify the subclass.
+	UserOnTcpConnectionClosed(connection);
+}

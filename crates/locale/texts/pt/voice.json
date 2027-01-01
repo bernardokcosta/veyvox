@@ -489,7 +489,7 @@
     "startFailed": "Não foi possível iniciar a transmissão.",
     "audioCaptureFailed": "Não foi possível iniciar a captura com o áudio do sistema. Desative o áudio do sistema se o seu sistema não for compatível.",
     "start": "Iniciar transmissão",
-    "subtitle": "Escolha o que compartilhar, ajuste a qualidade e comece.",
+    "subtitle": "Escolha o que compartilhar e comece. A qualidade se ajusta sozinha.",
     "stageIdle": "Nada selecionado ainda",
     "stageReady": "Pronto para entrar ao vivo",
     "permissionHintMac": "O macOS bloqueia a captura de tela até que o Veyvox tenha permissão de Gravação de Tela. Conceda-a em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela e tente novamente.",
@@ -500,6 +500,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Configurações avançadas",
+    "autoNote": "O Veyvox usa a melhor imagem que seu PC e sua internet aguentam, e baixa sozinho quando falta.",
+    "reduced": "Reduzida por enquanto, para não pesar no seu PC ou na sua internet.",
+    "allAutomatic": "Deixar tudo automático",
     "title": "Configurações da transmissão",
     "hostLimits": "Limites definidos por {{host}}",
     "resolution": "Resolução",
@@ -512,10 +516,10 @@
     "codec": "Codec",
     "forceSdrReselect": "A captura SDR foi encerrada. Selecione a fonte novamente para continuar compartilhando com Forçar SDR ativo.",
     "codecOption": {
-      "auto": "Qualidade automática",
-      "recommended": "Codec recomendado: {{codec}}",
+      "auto": "Automático",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+      "h265": "H265"
     },
     "bitrate": "Taxa de bits",
     "custom": "Personalizada",
@@ -543,13 +547,7 @@
     "systemAudioAddFailed": "Não foi possível adicionar o áudio do sistema à transmissão.",
     "systemAudioAdding": "Adicionando áudio do sistema…",
     "systemAudioLiveUnavailable": "O áudio do sistema só pode ser adicionado quando a transmissão começa. Reinicie a transmissão para incluí-lo.",
-    "softwareH264Fallback": "A codificação H264 por hardware não está disponível. O OpenH264 por software está em uso; o VP9 pode ter melhor desempenho.",
-    "degradation": {
-      "maintainResolution": "manter resolução",
-      "maintainFramerate": "manter taxa de quadros",
-      "balanced": "equilibrado"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "A codificação H264 por hardware não está disponível. O OpenH264 por software está em uso; o VP9 pode ter melhor desempenho."
   },
   "stream": {
     "sharingYourScreen": "Você está compartilhando sua tela",

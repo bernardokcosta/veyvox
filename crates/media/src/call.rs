@@ -553,6 +553,7 @@ impl Call {
         }
         let plays = place.plays.clone().ok_or("it did not say what it plays")?;
         if !self.router.can_consume(&producer_id, &plays) {
+            self.tell_unplayable(track, source).await;
             return Err(format!("it cannot play {source:?} of somebody"));
         }
 
@@ -586,6 +587,20 @@ impl Call {
         );
         self.tell(peer, event).await;
         Ok(())
+    }
+
+    /// Asks whoever sends a picture for a codec that somebody else can play too.
+    async fn tell_unplayable(&mut self, track: &str, source: Source) {
+        let is_sender = |place: &Place| {
+            place
+                .sending
+                .values()
+                .any(|sending| sending.producer.id().to_string() == track)
+        };
+        let sender = self.places.iter().find(|(_, place)| is_sender(place));
+        if let Some((peer, _)) = sender.filter(|_| !source.is_audio()) {
+            self.tell(*peer, MediaEvent::Unplayable { source }).await;
+        }
     }
 
     /// Tells whoever sends something who watches it, and how large they want a picture.

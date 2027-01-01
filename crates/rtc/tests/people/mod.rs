@@ -58,7 +58,7 @@ impl Codecs for NoCodecs {
     fn encoder(&self, _profile: Profile) -> Option<Box<dyn Encoder>> {
         None
     }
-    fn decoder(&self) -> Option<Box<dyn Decoder>> {
+    fn decoder(&self, _profile: Profile) -> Option<Box<dyn Decoder>> {
         None
     }
 }

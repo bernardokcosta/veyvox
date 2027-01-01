@@ -10,7 +10,8 @@ const FILTER = 'AI Noise Suppression';
 
 /**
  * Lets `voice.js` work on three seconds of noise, as in a call but without a microphone, and
- * says how much quieter the last second is, in dB. The model comes after half a second.
+ * says how much quieter the last second is, in dB. The model comes after half a second. The
+ * noise is the same every time: by chance the simple filter takes 2 dB of it or 50.
  */
 const FILTER_NOISE = `(async (hasModel) => {
   const RATE = 48_000;
@@ -23,7 +24,12 @@ const FILTER_NOISE = `(async (hasModel) => {
   const voice = new AudioWorkletNode(context, 'veyvox-voice', { outputChannelCount: [1], processorOptions: { program, setup } });
 
   const noise = context.createBuffer(1, 3 * RATE, RATE);
-  const sound = noise.getChannelData(0).map(() => 0.1 * (Math.random() - 0.5));
+  let state = 2;
+  const next = () => {
+    state = (state * 48_271) % 2_147_483_647;
+    return state / 2_147_483_647;
+  };
+  const sound = noise.getChannelData(0).map(() => 0.1 * (next() - 0.5));
   noise.copyToChannel(sound, 0);
   const source = new AudioBufferSourceNode(context, { buffer: noise });
   source.connect(voice).connect(context.destination);

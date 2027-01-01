@@ -25,7 +25,7 @@ use veyvox_protocol::media::{Direction, MediaEvent, MediaRequest, Source, Track}
 
 use crate::{
     asks::{Asks, NoAnswer},
-    engine::{Link, LinkNews, LinkOrder, Outgoing},
+    engine::{Codec, Link, LinkNews, LinkOrder, Outgoing},
     timers::Timers,
 };
 
@@ -107,6 +107,8 @@ pub enum MediaAction {
         /// Why.
         why: Ended,
     },
+    /// Somebody who wants to see something cannot play the codec it is sent with.
+    Unplayable(Source),
     /// Who watches what this client sends.
     Watched {
         /// What.
@@ -172,6 +174,8 @@ pub struct Media {
     remote: BTreeMap<String, RemoteTrack>,
     /// How large everything that is watched is drawn.
     watched: HashMap<(UserId, Source), u32>,
+    /// What pictures can be sent with, as the engine said last.
+    sends: Vec<Codec>,
     is_muted: bool,
     is_silent: bool,
 }
@@ -200,6 +204,12 @@ impl Media {
     #[must_use]
     pub fn sends(&self, source: Source) -> bool {
         self.outgoing.contains_key(&source)
+    }
+
+    /// Whether pictures can be sent with this codec. `false` until the connection is ready.
+    #[must_use]
+    pub fn can_send(&self, codec: Codec) -> bool {
+        self.sends.contains(&codec)
     }
 
     /// The next thing to do.
@@ -265,6 +275,9 @@ impl Media {
             MediaEvent::Watched { source, by } => {
                 self.actions.push_back(MediaAction::Watched { source, by });
             }
+            MediaEvent::Unplayable { source } => {
+                self.actions.push_back(MediaAction::Unplayable(source));
+            }
             MediaEvent::Unavailable => {
                 self.timers.cancel(&Timer::StartOver);
                 self.drop_connections();
@@ -280,7 +293,11 @@ impl Media {
             return;
         }
         match news {
-            LinkNews::Opened { capabilities } => {
+            LinkNews::Opened {
+                capabilities,
+                sends,
+            } => {
+                self.sends = sends;
                 let listen = MediaRequest::Listen {
                     rtp_capabilities: capabilities,
                 };

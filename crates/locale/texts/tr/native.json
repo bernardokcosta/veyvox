@@ -166,14 +166,14 @@
   "player": {
     "play": "Oynat",
     "pause": "Duraklat",
+    "again": "Yeniden oynat",
     "mute": "Sesi kapat",
     "unmute": "Sesi aç",
     "volume": "Ses düzeyi",
     "position": "Konum",
     "more": "Diğer seçenekler",
     "download": "İndir",
-    "speed": "Oynatma hızı",
-    "normal": "Normal"
+    "speed": "Oynatma hızı"
   },
   "engine": {
     "loading": "Oyunların ve oynatıcıların çalıştığı bölüm yükleniyor… %{{percent}}",

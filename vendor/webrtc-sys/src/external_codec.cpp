@@ -23,9 +23,9 @@ namespace livekit_ffi {
 namespace {
 
 // What libwebrtc itself takes for H.264: below the first the picture could be larger, above
-// the second it should be smaller.
-constexpr int kLowH264QpThreshold = 24;
-constexpr int kHighH264QpThreshold = 37;
+// the second it should be smaller. H.265 counts in the same steps.
+constexpr int kLowQpThreshold = 24;
+constexpr int kHighQpThreshold = 37;
 // What an encoder on a graphics card can take at least.
 constexpr int kAlignment = 2;
 
@@ -190,7 +190,7 @@ class ExternalEncoder final : public webrtc::VideoEncoder {
     info.requested_resolution_alignment = kAlignment;
     info.apply_alignment_to_all_simulcast_layers = true;
     info.scaling_settings =
-        ScalingSettings(kLowH264QpThreshold, kHighH264QpThreshold);
+        ScalingSettings(kLowQpThreshold, kHighQpThreshold);
     info.preferred_pixel_formats = {webrtc::VideoFrameBuffer::Type::kNative,
                                     webrtc::VideoFrameBuffer::Type::kI420};
     return info;

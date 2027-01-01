@@ -451,7 +451,7 @@
     "startFailed": "Impossible de démarrer la diffusion.",
     "audioCaptureFailed": "Impossible de démarrer la capture avec l’audio système. Désactive-le si ton système ne le prend pas en charge.",
     "start": "Démarrer la diffusion",
-    "subtitle": "Choisis quoi partager, règle la qualité et lance-toi.",
+    "subtitle": "Choisissez quoi partager et lancez-vous. La qualité s'ajuste toute seule.",
     "stageIdle": "Aucune sélection pour le moment",
     "stageReady": "Prêt à diffuser",
     "permissionHintMac": "macOS bloque la capture d’écran tant que Veyvox n’a pas l’autorisation Enregistrement de l’écran. Accorde-la dans Réglages Système → Confidentialité et sécurité → Enregistrement de l’écran, puis réessaie.",
@@ -462,6 +462,10 @@
     }
   },
   "streamSettings": {
+    "advanced": "Paramètres avancés",
+    "autoNote": "Veyvox utilise la meilleure image que votre appareil et votre connexion supportent, et la réduit tout seul si besoin.",
+    "reduced": "Réduite pour l'instant, pour ménager votre appareil ou votre connexion.",
+    "allAutomatic": "Tout remettre en automatique",
     "title": "Paramètres de diffusion",
     "hostLimits": "Limites définies par {{host}}",
     "resolution": "Résolution",
@@ -474,10 +478,10 @@
     "codec": "Codec",
     "forceSdrReselect": "La capture SDR s’est arrêtée. Sélectionne de nouveau la source pour continuer à partager en SDR forcé.",
     "codecOption": {
-      "auto": "Qualité automatique",
-      "recommended": "Codec recommandé : {{codec}}",
+      "auto": "Automatique",
       "vp9": "VP9",
-      "h264": "H264"
+      "h264": "H264",
+      "h265": "H265"
     },
     "bitrate": "Débit",
     "custom": "Personnalisé",
@@ -505,13 +509,7 @@
     "systemAudioAddFailed": "Impossible d’ajouter l’audio système à la diffusion.",
     "systemAudioAdding": "Ajout de l’audio système…",
     "systemAudioLiveUnavailable": "L’audio système ne peut être ajouté qu’au lancement d’une diffusion. Relance-la pour l’inclure.",
-    "softwareH264Fallback": "L’encodage H264 matériel est indisponible. L’encodeur logiciel OpenH264 est utilisé ; VP9 peut être plus performant.",
-    "degradation": {
-      "maintainResolution": "conserver la résolution",
-      "maintainFramerate": "conserver la fréquence d’images",
-      "balanced": "équilibré"
-    },
-    "summary": "{{bitrate}} · {{degradation}}"
+    "softwareH264Fallback": "L’encodage H264 matériel est indisponible. L’encodeur logiciel OpenH264 est utilisé ; VP9 peut être plus performant."
   },
   "stream": {
     "sharingYourScreen": "Tu partages ton écran",

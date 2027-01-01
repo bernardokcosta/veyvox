@@ -129,6 +129,8 @@ fn distance(one: &dyn Picture, other: &dyn Picture) -> f64 {
     Size::new(1280, 720),
     Profile::ConstrainedBaseline
 )]
+#[case::with_h265(Size::new(1920, 1080), Size::new(1920, 1080), Profile::Hevc)]
+#[case::smaller_with_h265(Size::new(1920, 1080), Size::new(960, 540), Profile::Hevc)]
 fn a_picture_survives_the_way_through_the_card(
     #[case] from: Size,
     #[case] to: Size,
@@ -143,7 +145,7 @@ fn a_picture_survives_the_way_through_the_card(
     assert!(packets[0].is_key);
     assert!(packets[1..].iter().all(|packet| !packet.is_key));
 
-    let mut decoder = codecs.decoder().unwrap();
+    let mut decoder = codecs.decoder(profile).unwrap();
     let (tell, pictures) = channel();
     decoder.start(Arc::new(Pictures(Mutex::new(tell)))).unwrap();
     for (packet, number) in packets.iter().zip(0..) {
@@ -160,31 +162,30 @@ fn a_picture_survives_the_way_through_the_card(
     }
 }
 
-#[test]
-fn a_decoder_waits_for_a_key_frame() {
+#[rstest]
+#[case::of_h264(Profile::High, &[0, 0, 1, 0x41, 0x9a])]
+#[case::of_h265(Profile::Hevc, &[0, 0, 1, 0x02, 1, 0x9a])]
+fn a_decoder_waits_for_a_key_frame(#[case] profile: Profile, #[case] later: &[u8]) {
     let codecs = codecs();
-    let Some(mut decoder) = codecs.decoder() else {
+    let Some(mut decoder) = codecs.decoder(profile) else {
         return;
     };
     let (tell, _pictures) = channel();
     decoder.start(Arc::new(Pictures(Mutex::new(tell)))).unwrap();
 
-    assert!(decoder.decode(&[0, 0, 1, 0x41, 0x9a], 0, false).is_err());
+    assert!(decoder.decode(later, 0, false).is_err());
 }
 
-#[test]
-fn a_key_frame_comes_when_somebody_asks() {
+#[rstest]
+fn a_key_frame_comes_when_somebody_asks(#[values(Profile::High, Profile::Hevc)] profile: Profile) {
     let codecs = codecs();
-    let Some(mut encoder) = codecs.encoder(Profile::High) else {
+    let Some(mut encoder) = codecs.encoder(profile) else {
         return;
     };
     let size = Size::new(1280, 720);
     let (tell, packets) = channel();
     encoder
-        .start(
-            &setup(size, Profile::High),
-            Arc::new(Packets(Mutex::new(tell))),
-        )
+        .start(&setup(size, profile), Arc::new(Packets(Mutex::new(tell))))
         .unwrap();
     let keys: Vec<bool> = (0..6)
         .map(|number| {
@@ -203,6 +204,7 @@ fn a_key_frame_comes_when_somebody_asks() {
 #[rstest]
 #[case::whole(Size::new(1920, 1080), 60, Profile::High)]
 #[case::for_everybody(Size::new(1920, 1080), 60, Profile::ConstrainedBaseline)]
+#[case::with_h265(Size::new(1920, 1080), 60, Profile::Hevc)]
 #[case::slow(Size::new(1920, 1080), 10, Profile::High)]
 #[ignore = "a measurement"]
 fn how_fast_and_how_large(#[case] size: Size, #[case] rate: u32, #[case] profile: Profile) {
@@ -245,12 +247,154 @@ fn how_fast_and_how_large(#[case] size: Size, #[case] rate: u32, #[case] profile
     }
     times.sort();
     println!(
-        "{size:?} at {rate}: {:?} in the middle, {:?} at most, {:.1} of {:.1} Mbit/s",
+        "{profile:?} {size:?} at {rate}: {:?} in the middle, {:?} at most, {:.1} of {:.1} Mbit/s",
         times[times.len() / 2],
         times[times.len() - 1],
         f64::from(u32::try_from(bytes).unwrap()) * 8.0 / start.elapsed().as_secs_f64() / 1e6,
         f64::from(bitrate) / 1e6,
     );
+}
+
+/// Not a check, but how much of a picture is left at a bitrate, see above for how to run it.
+/// More decibels are better; from about 40 on nobody sees a difference.
+#[rstest]
+#[ignore = "a measurement"]
+fn how_good(
+    #[values(Profile::High, Profile::Hevc)] profile: Profile,
+    #[values(3_000_000, 6_000_000, 10_000_000)] bitrate: u32,
+) {
+    const COUNT: u32 = 120;
+    /// The first pictures are about how it begins.
+    const SKIPPED: usize = 30;
+    /// From here on something else is seen, as when somebody opens a door in a game.
+    const CUT: u32 = 90;
+
+    let codecs = codecs();
+    let (Some(mut encoder), Some(mut decoder)) = (codecs.encoder(profile), codecs.decoder(profile))
+    else {
+        return;
+    };
+    let size = Size::new(1920, 1080);
+    let world = World::new();
+    let (tell, packets) = channel();
+    let setup = EncoderSetup {
+        bitrate,
+        ..setup(size, profile)
+    };
+    encoder
+        .start(&setup, Arc::new(Packets(Mutex::new(tell))))
+        .unwrap();
+    encoder.set_rate(bitrate, 60.0);
+    let (tell, pictures) = channel();
+    decoder.start(Arc::new(Pictures(Mutex::new(tell)))).unwrap();
+
+    let (mut quality, mut sizes, mut spent) = (Vec::new(), Vec::new(), Duration::ZERO);
+    for number in 0..COUNT {
+        let picture = world.seen(size, number + if number < CUT { 0 } else { 700 });
+        let given = Instant::now();
+        encoder
+            .encode(Arc::clone(&picture), stamp(number), false)
+            .unwrap();
+        let packet = next(&packets);
+        spent += given.elapsed();
+        sizes.push(packet.bytes.len());
+        decoder
+            .decode(&packet.bytes, packet.rtp, packet.is_key)
+            .unwrap();
+        let (seen, _) = pictures.recv_timeout(LONG).unwrap();
+        quality.push(decibels(&*picture, &*seen));
+    }
+    let later = &quality[SKIPPED..];
+    let middle = later.iter().sum::<f64>() / f64::from(u32::try_from(later.len()).unwrap());
+    let worst = later.iter().copied().fold(f64::INFINITY, f64::min);
+    let count_of = |bytes: usize| f64::from(u32::try_from(bytes).unwrap());
+    let bytes = count_of(sizes.iter().sum());
+    let largest = count_of(sizes[SKIPPED..].iter().copied().max().unwrap());
+    let largest = largest / (f64::from(bitrate) / 8.0 / 60.0);
+    println!(
+        "{profile:?} at {:.0} Mbit/s: {middle:.1} dB, {worst:.1} at worst, {:.1} Mbit/s, the \
+         largest as {largest:.1} usual ones, {:.1} ms",
+        f64::from(bitrate) / 1e6,
+        bytes * 8.0 * 60.0 / f64::from(COUNT) / 1e6,
+        spent.as_secs_f64() * 1e3 / f64::from(COUNT),
+    );
+}
+
+/// How much a picture is like another in its brightness.
+fn decibels(one: &dyn Picture, other: &dyn Picture) -> f64 {
+    let read = |picture: &dyn Picture| MemoryPicture::copy_of(picture).unwrap();
+    let (one, other) = (read(one), read(other));
+    let (one, other) = (one.planes().unwrap(), other.planes().unwrap());
+    let sum: u64 = one
+        .y
+        .iter()
+        .zip(other.y)
+        .map(|(one, other)| u64::from(one.abs_diff(*other)).pow(2))
+        .sum();
+    let mean = f64::from(u32::try_from(sum / 1000).unwrap())
+        / (f64::from(u32::try_from(one.y.len()).unwrap()) / 1000.0);
+    10.0 * (255.0_f64.powi(2) / mean.max(1e-3)).log10()
+}
+
+/// Ground with large and small shapes, as in a game, over which somebody walks.
+struct World(Vec<u8>);
+
+impl World {
+    /// Its sides, in pixels.
+    const SIDE: u32 = 2048;
+
+    fn new() -> Self {
+        let random = |x: u32, y: u32, layer: u32| {
+            let mut value = x.wrapping_mul(0x9E37_79B1) ^ y.wrapping_mul(0x85EB_CA77) ^ layer;
+            value = (value ^ (value >> 15)).wrapping_mul(0x2C1B_3C6D);
+            f64::from((value ^ (value >> 12)) % 256)
+        };
+        let smooth = |x: u32, y: u32, step: u32| {
+            let cells = Self::SIDE / step;
+            let (left, top) = (x / step, y / step);
+            let part = |value: u32| {
+                let part = f64::from(value % step) / f64::from(step);
+                part * part * (3.0 - 2.0 * part)
+            };
+            let (across, down) = (part(x), part(y));
+            let corner = |right, below| random((left + right) % cells, (top + below) % cells, step);
+            let line = |below| corner(0, below) * (1.0 - across) + corner(1, below) * across;
+            line(0) * (1.0 - down) + line(1) * down
+        };
+        let places = (0..Self::SIDE).flat_map(|y| (0..Self::SIDE).map(move |x| (x, y)));
+        let all = places.map(|(x, y)| {
+            let value = 0.5 * smooth(x, y, 256) + 0.25 * smooth(x, y, 32) + 0.25 * smooth(x, y, 4);
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "it is between 16 and 235"
+            )]
+            let value = (16.0 + value * 0.85) as u8;
+            value
+        });
+        Self(all.collect())
+    }
+
+    /// What is seen of it at a moment: it moves, and something moves over it.
+    fn seen(&self, size: Size, number: u32) -> Arc<dyn Picture> {
+        let mut picture = MemoryPicture::new(size);
+        let planes = picture.planes_mut();
+        for (line, y) in planes.y.chunks_mut(planes.y_stride).zip(0..) {
+            for (pixel, x) in line.iter_mut().zip(0..) {
+                let is_over = (x + number * 9) % 480 < 90 && (y + number * 2) % 360 < 120;
+                let (x, y) = if is_over {
+                    (x * 3, y * 3)
+                } else {
+                    (x + number * 5, y + number * 3)
+                };
+                let place = (y % Self::SIDE) * Self::SIDE + x % Self::SIDE;
+                *pixel = self.0[place as usize];
+            }
+        }
+        planes.u.fill(120);
+        planes.v.fill(135);
+        Arc::new(picture)
+    }
 }
 
 /// Something like a game: hard to make small.

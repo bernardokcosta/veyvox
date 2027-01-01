@@ -122,7 +122,7 @@ impl Session {
 
     /// A key frame with everything that a decoder has to know before it.
     fn complete(&mut self, bytes: Vec<u8>) -> Vec<u8> {
-        if !annex_b::has_sequence(&bytes) {
+        if !annex_b::has_sequence(self.setup.profile, &bytes) {
             if self.common.is_empty() {
                 let picture = headers::picture(self.setup.profile);
                 self.common = [headers::sequence(&self.setup), picture].concat();

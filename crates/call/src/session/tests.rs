@@ -4,12 +4,13 @@ use rstest::rstest;
 use serde_json::json;
 use veyvox_protocol::{
     ActiveCall, CallState, ServerEvent, VoiceEnd,
+    admin::Resolution,
     media::{Direction, Track},
 };
 
 use super::*;
 use crate::{
-    engine::{ConnectionState, Device, Devices, Layer, Link, LinkNews, LinkOrder},
+    engine::{Codec, ConnectionState, Device, Devices, Layer, Link, LinkNews, LinkOrder},
     quality::{Effort, ScreenCodec},
     settings::GATE_RANGE,
 };
@@ -42,9 +43,13 @@ struct Scene {
     moves: Vec<(Option<ConversationId>, Option<ConversationId>)>,
     /// What the server refuses to take.
     refuses: Option<Source>,
+    /// What the engine can send pictures with.
+    sends: Vec<Codec>,
     /// Devices that do not work.
     broken_microphone: Option<Problem>,
     broken_camera: Option<(Option<String>, Problem)>,
+    /// What pictures went out with, in order.
+    codecs: Vec<Codec>,
     /// What was changed about what is sent.
     tuned: Vec<(Source, Vec<Layer>)>,
     is_sound_broken: bool,
@@ -73,8 +78,10 @@ impl Scene {
             choices: Vec::new(),
             moves: Vec::new(),
             refuses: None,
+            sends: Vec::new(),
             broken_microphone: None,
             broken_camera: None,
+            codecs: Vec::new(),
             tuned: Vec::new(),
             is_sound_broken: false,
             is_screen_awaited: false,
@@ -88,7 +95,12 @@ impl Scene {
 
     /// In a voice channel, with everything working and nothing asked so far.
     fn in_channel() -> Self {
+        Self::in_channel_with(Vec::new())
+    }
+
+    fn in_channel_with(sends: Vec<Codec>) -> Self {
         let mut scene = Self::new();
+        scene.sends = sends;
         scene.act(|it, now| it.join(VOICE, now));
         assert_eq!(scene.session.connection(), Connection::Connected);
         scene.forget();
@@ -104,7 +116,12 @@ impl Scene {
     }
 
     fn sharing() -> Self {
-        let mut scene = Self::in_channel();
+        Self::sharing_with(Vec::new())
+    }
+
+    /// A share of a computer that sends pictures with these.
+    fn sharing_with(sends: Vec<Codec>) -> Self {
+        let mut scene = Self::in_channel_with(sends);
         scene.act(|it, now| it.stage_screen(Some("screen:0".to_owned()), now));
         scene.act(Session::start_sharing);
         scene
@@ -300,13 +317,19 @@ impl Scene {
                 self.links += 1;
                 LinkNews::Opened {
                     capabilities: json!({}),
+                    sends: self.sends.clone(),
                 }
             }
             LinkOrder::Tune { source, layers, .. } => {
                 self.tuned.push((source, layers));
                 return;
             }
-            LinkOrder::Send { source, turn, .. } => {
+            LinkOrder::Send {
+                source,
+                turn,
+                outgoing,
+            } => {
+                self.codecs.extend(outgoing.codec);
                 let ask = LinkNews::Ask {
                     ticket: turn,
                     request: MediaRequest::Publish {
@@ -1090,13 +1113,68 @@ fn a_share_goes_on_without_a_sound_that_cannot_be_captured() {
 #[test]
 fn another_codec_is_the_same_share_sent_anew() {
     let mut scene = Scene::sharing();
-    scene.change(|it| it.screen.fps = 30);
+    scene.change(|it| it.screen.fps = Some(30));
     assert_eq!(scene.published(), [Source::Screen]);
 
     scene.change(|it| it.screen.codec = ScreenCodec::Vp9);
 
     assert_eq!(scene.published(), [Source::Screen; 2]);
     assert!(scene.session.is_sharing());
+}
+
+#[test]
+fn a_share_is_h265_until_somebody_who_watches_cannot_play_it() {
+    let mut scene = Scene::sharing_with(vec![Codec::H264, Codec::H265]);
+    assert_eq!(scene.codecs, [Codec::H265]);
+
+    scene.media(
+        VOICE,
+        MediaEvent::Unplayable {
+            source: Source::Screen,
+        },
+    );
+    assert_eq!(scene.codecs, [Codec::H265, Codec::H264]);
+
+    // A second person without it changes nothing, and neither does a new quality.
+    scene.media(
+        VOICE,
+        MediaEvent::Unplayable {
+            source: Source::Screen,
+        },
+    );
+    scene.change(|it| it.screen.fps = Some(30));
+    assert_eq!(scene.codecs, [Codec::H265, Codec::H264]);
+    assert!(scene.session.is_sharing());
+}
+
+#[test]
+fn the_next_share_is_h265_again() {
+    let mut scene = Scene::sharing_with(vec![Codec::H264, Codec::H265]);
+    scene.media(
+        VOICE,
+        MediaEvent::Unplayable {
+            source: Source::Screen,
+        },
+    );
+
+    scene.act(Session::stop_sharing);
+    scene.act(|it, now| it.stage_screen(Some("screen:0".to_owned()), now));
+    scene.act(Session::start_sharing);
+
+    assert_eq!(scene.codecs, [Codec::H265, Codec::H264, Codec::H265]);
+}
+
+#[test]
+fn a_computer_that_does_not_encode_h265_shares_with_h264() {
+    let mut scene = Scene::sharing_with(vec![Codec::Vp8, Codec::Vp9, Codec::H264]);
+    scene.media(
+        VOICE,
+        MediaEvent::Unplayable {
+            source: Source::Screen,
+        },
+    );
+
+    assert_eq!(scene.codecs, [Codec::H264]);
 }
 
 #[test]
@@ -1144,8 +1222,55 @@ fn a_computer_that_cannot_keep_up_shares_fewer_pictures() {
     }
 
     let capture = scene.setup.screen.as_ref().unwrap().capture;
-    assert_eq!(capture.framerate, 30);
-    assert_eq!(scene.session.settings().screen.fps, 60);
+    assert_eq!((capture.size, capture.framerate), (Some((1280, 720)), 60));
+    assert_eq!(scene.session.most_framerate(), Some(60));
+
+    // What somebody asks for counts again at once.
+    scene.change(|it| it.screen.height = Some(Resolution::Lines(1080)));
+    let capture = scene.setup.screen.as_ref().unwrap().capture;
+    assert_eq!((capture.size, capture.framerate), (Some((1920, 1080)), 60));
+    assert_eq!(scene.session.most_framerate(), None);
+}
+
+#[test]
+fn a_share_gets_smaller_when_its_encoder_takes_long_beside_a_game() {
+    let size_after = |is_beside_game: bool| {
+        let mut scene = Scene::sharing();
+        scene.act(|it, _| it.set_beside_game(is_beside_game));
+        let mut counters = Counters {
+            is_share_overloaded: Some(false),
+            ..Counters::default()
+        };
+        for _ in 0..20 {
+            scene.now += seconds(1);
+            counters.share_pictures += 60;
+            counters.share_encode_ms += 60 * 14;
+            scene.act(|it, now| it.heard(EngineNews::Counters(1, counters), now));
+        }
+        scene.setup.screen.as_ref().unwrap().capture.size
+    };
+
+    assert_eq!(size_after(false), Some((1920, 1080)));
+    assert_eq!(size_after(true), Some((1280, 720)));
+}
+
+#[test]
+fn a_share_gets_smaller_on_a_narrow_upload() {
+    let mut scene = Scene::sharing();
+    let mut counters = Counters {
+        is_share_overloaded: Some(false),
+        upload_kbps: Some(4_000),
+        ..Counters::default()
+    };
+    for _ in 0..20 {
+        scene.now += seconds(1);
+        counters.picture_bytes += 3_800 * 1000 / 8;
+        scene.act(|it, now| it.heard(EngineNews::Counters(1, counters), now));
+    }
+
+    let capture = scene.setup.screen.as_ref().unwrap().capture;
+    assert_eq!(capture.size, Some((1280, 720)));
+    assert_eq!(scene.published(), [Source::Screen]);
 }
 
 #[test]
