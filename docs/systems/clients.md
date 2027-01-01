@@ -240,10 +240,12 @@ system lets it, and uses nothing of the app but its folder.
 | --- | --- |
 | The window fails (a panic, or an error of the system) | A new start, hidden if it was hidden. Within 5 minutes after the last one: help (`render-gone`) |
 | Two starts in a row were not there for 5 seconds | Help (`renderer-stalled`) |
-| The window does not answer for about 40 seconds (Windows, release builds) | Help (`unresponsive`) |
+| The window does not answer for about 40 seconds (Windows, release builds). Times while every screen is off do not count | A new start, as above. Within 5 minutes after the last one: help (`unresponsive`) |
 | The window that helps fails too | A dialog of the system with the address of the releases |
 | The server does not answer for 10 seconds after the start | The same card inside the app (`load-failed`). It goes away once the server answers |
 
+- Nothing is drawn while every screen is off (Windows tells): the driver of a graphics card can keep
+  whoever draws waiting until one is on again.
 - `start.json` has how the last starts went. Whoever tries again and fails is back at once, and the
   second try is without the graphics card too.
 - `crash.json` has the last failure: version, system, time, thread, and the line of the source

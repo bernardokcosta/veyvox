@@ -100,11 +100,19 @@ impl Parts {
             _tasks: tasks(computer, &outlet, start),
             _power: PowerWatch::new({
                 let calls = outlet.calls.clone();
-                move |power| {
-                    if power == Power::Woke {
+                let (orders, pulse) = (outlet.orders.clone(), computer.system.pulse.clone());
+                let see = move |are_dark| {
+                    pulse.set_dark(are_dark);
+                    orders.give(Order::Screens { are_dark });
+                };
+                move |power| match power {
+                    Power::Sleeps => {}
+                    Power::Woke => {
                         let network_changed = true;
                         calls.tell(Call::Check { network_changed });
                     }
+                    Power::Dark => see(true),
+                    Power::Lit => see(false),
                 }
             }),
             #[cfg(target_os = "macos")]
