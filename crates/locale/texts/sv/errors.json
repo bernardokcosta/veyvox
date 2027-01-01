@@ -287,5 +287,8 @@
   "game_channel_unavailable": "Anslutningen för spel är inte tillgänglig just nu. Försök igen om en stund.",
   "terms_not_accepted": "Du måste godkänna villkoren först. Om du inte ser dem, uppdatera appen.",
   "terms_changed": "Serverns villkor har precis ändrats. Läs och godkänn dem igen.",
-  "terms_too_long": "Villkoren får vara högst {{max}} tecken långa."
+  "terms_too_long": "Villkoren får vara högst {{max}} tecken långa.",
+  "update_not_needed": "Det finns ingen nyare version att installera.",
+  "update_running": "En uppdatering installeras redan.",
+  "updater_missing": "Servern kan inte uppdatera sig själv ännu. Kör ./update.sh en gång på dess dator."
 }

@@ -39,6 +39,8 @@ services:
         max-file: "3"
     volumes:
       - ./data:/app/data
+      # What the updater on this machine says about updates, see scripts/ops/updater.sh.
+      - ./updater:/app/updater:ro
     ports:
       # Voice and video, then real-time games. Clients connect to these directly, not
       # through Caddy or a proxy. Inside and outside have to be the same port, because
@@ -53,6 +55,7 @@ services:
     environment:
       - DB_PATH=/app/data/veyvox.db
       - UPLOAD_DIR=/app/data/uploads
+      - UPDATER_DIR=/app/updater
       # Every worker needs a port of its own, see MEDIA_PORT_LAST in .env.example.
       - MEDIA_WORKERS=${MEDIA_WORKERS:-1}
       # Says so at once if it is missing, instead of starting over and over.

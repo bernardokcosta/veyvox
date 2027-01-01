@@ -392,7 +392,27 @@
     "lastChecked": "Sidst kontrolleret: {{when}}",
     "noLookups": "Ingen opslag køres",
     "checkAgain": "Kontrollér igen",
-    "checking": "Kontrollerer…"
+    "checking": "Kontrollerer…",
+    "automatic": {
+      "label": "Opdater automatisk",
+      "hint": "Leder efter en ny version hver sjette time og installerer den, når ingen er i et opkald. Databasen kopieres først."
+    },
+    "missing": "Denne server kan ikke opdateres herfra endnu. Kør kommandoen herunder én gang på dens maskine. Derefter klarer denne side og de automatiske opdateringer det.",
+    "install": {
+      "action": "Opdater nu",
+      "hint": "Kopierer databasen, installerer den nye version og genstarter serveren. Opkald slutter, og alle er tilbage efter cirka et minut. Virker den nye version ikke, kommer den nuværende tilbage.",
+      "running": "Installerer Veyvox {{version}}…",
+      "runningHint": "Serveren er væk et øjeblik og kommer selv tilbage. Du kan lukke denne side."
+    },
+    "failed": {
+      "title": "Den seneste opdatering mislykkedes",
+      "noAnswer": "Opdateringsprogrammet startede ikke på serverens maskine. Kør <code>./update.sh</code> der.",
+      "backup": "Databasen kunne ikke kopieres, så intet blev ændret. Disken kan være fuld.",
+      "download": "Den nye version kunne ikke hentes eller er ikke klar endnu. Intet blev ændret.",
+      "unhealthy": "Den nye version startede ikke korrekt, så den forrige kører igen. Den prøves ikke igen automatisk.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> i <code>.env</code> holder serveren på én version.",
+      "other": "Årsagen står på serverens maskine: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Brugere",

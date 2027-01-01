@@ -287,5 +287,8 @@
   "game_channel_unavailable": "Pelien yhteys ei ole juuri nyt käytettävissä. Yritä hetken kuluttua uudelleen.",
   "terms_not_accepted": "Sinun on ensin hyväksyttävä ehdot. Jos et näe niitä, päivitä sovellus.",
   "terms_changed": "Tämän palvelimen ehdot ovat juuri muuttuneet. Lue ja hyväksy ne uudelleen.",
-  "terms_too_long": "Ehdot voivat olla enintään {{max}} merkkiä pitkät."
+  "terms_too_long": "Ehdot voivat olla enintään {{max}} merkkiä pitkät.",
+  "update_not_needed": "Asennettavaa uudempaa versiota ei ole.",
+  "update_running": "Päivitystä asennetaan jo.",
+  "updater_missing": "Tämä palvelin ei osaa vielä päivittää itseään. Suorita ./update.sh kerran sen koneella."
 }

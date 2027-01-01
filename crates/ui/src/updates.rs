@@ -5,9 +5,9 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
-use veyvox_client::api::Failure;
+use veyvox_client::api::{Answer, Failure};
 use veyvox_client::time::sleep;
-use veyvox_protocol::admin::{UpdateState, UpdateStatus};
+use veyvox_protocol::admin::{ChangeInstance, UpdateState, UpdateStatus, UpdaterState};
 
 use crate::{
     account::{Account, Line, use_api, use_view},
@@ -21,6 +21,8 @@ use crate::{
 const NAME: &str = "update-notice";
 /// How long the server itself keeps what it found.
 const AGAIN: Duration = Duration::from_hours(6);
+/// How often to ask how far an update is.
+const WATCH: Duration = Duration::from_secs(3);
 
 /// What an admin was told already. Kept on this device.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,6 +47,14 @@ fn pending(status: &UpdateStatus) -> Option<&str> {
 fn news(status: Option<&UpdateStatus>, told: Option<&String>) -> Option<String> {
     let version = pending(status?)?;
     (told.map(String::as_str) != Some(version)).then(|| version.to_owned())
+}
+
+/// Whether the server is being updated.
+pub(crate) const fn is_updating(status: &UpdateStatus) -> bool {
+    matches!(
+        status.updater.state,
+        UpdaterState::Requested | UpdaterState::Running
+    )
 }
 
 /// What is known about updates of the server.
@@ -78,20 +88,64 @@ impl Updates {
 
     /// Asks the server. `again` lets it look even if it did a moment ago.
     pub(crate) async fn load(mut self, again: bool) {
+        self.failure.set(None);
+        if let Some(Err(failure)) = self.ask(again).await {
+            self.failure.set(Some(failure));
+        }
+    }
+
+    /// Lets the server install the newest version.
+    pub(crate) async fn start(mut self) {
         let Some(api) = self.account.peek().clone() else {
             return;
         };
-        let turn = *self.turn.peek() + 1;
-        self.turn.set(turn);
         self.failure.set(None);
-        let answer = api.update_status(again).await;
-        if *self.turn.peek() != turn {
-            return;
+        match api.start_update().await {
+            Ok(status) => self.set(status),
+            Err(failure) => {
+                // Somebody else may have started it, or it is there already.
+                self.ask(false).await;
+                self.failure.set(Some(failure));
+            }
         }
-        match answer {
-            Ok(status) => self.status.set(Some(status)),
+    }
+
+    /// Decides whether the server installs new versions without anybody asking.
+    pub(crate) async fn set_automatic(mut self, is_on: bool) {
+        let Some(api) = self.account.peek().clone() else {
+            return;
+        };
+        self.failure.set(None);
+        let change = ChangeInstance {
+            auto_update: Some(is_on),
+            ..ChangeInstance::default()
+        };
+        match api.change_instance(&change).await {
+            Ok(settings) => {
+                if let Some(status) = &mut *self.status.write() {
+                    status.automatic = settings.auto_update;
+                }
+            }
             Err(failure) => self.failure.set(Some(failure)),
         }
+    }
+
+    /// What is known from another answer. One that is still on its way is older.
+    fn set(mut self, status: UpdateStatus) {
+        *self.turn.write() += 1;
+        self.status.set(Some(status));
+    }
+
+    /// Asks, and keeps what is said. Nothing, if somebody asked again meanwhile.
+    async fn ask(mut self, again: bool) -> Option<Answer<()>> {
+        let api = self.account.peek().clone()?;
+        let turn = *self.turn.peek() + 1;
+        self.turn.set(turn);
+        let answer = api.update_status(again).await;
+        if *self.turn.peek() != turn {
+            return None;
+        }
+        Some(answer.map(|status| self.status.set(Some(status))))
     }
 
     /// Somebody looks at the page about updates.
@@ -144,6 +198,20 @@ pub(crate) fn use_updates_provider() {
             }
         }
     });
+    let is_updating = use_memo(move || updates.status.read().as_ref().is_some_and(is_updating));
+    // The server restarts in the middle of it, so no answer says nothing.
+    use_resource(move || {
+        let is_watching = is_admin() && is_updating();
+        async move {
+            if !is_watching {
+                return;
+            }
+            loop {
+                sleep(WATCH).await;
+                updates.ask(false).await;
+            }
+        }
+    });
 }
 
 /// Tells an admin once about each new version. Draws nothing itself.
@@ -191,7 +259,7 @@ pub(crate) fn UpdateNotice() -> Element {
 #[cfg(test)]
 mod tests {
     use rstest::rstest;
-    use veyvox_protocol::admin::{Build, Channel, Release, Unknown};
+    use veyvox_protocol::admin::{Build, Channel, Release, Unknown, Updater};
 
     use super::*;
 
@@ -211,6 +279,8 @@ mod tests {
             check_enabled: true,
             reason: latest.is_none().then_some(Unknown::Unreachable),
             channel: Channel::Prebuilt,
+            automatic: true,
+            updater: Updater::default(),
         }
     }
 
@@ -226,6 +296,19 @@ mod tests {
     ) {
         let status = status(state, latest);
         assert_eq!(news(Some(&status), None).as_deref(), expected);
+    }
+
+    #[rstest]
+    #[case::nobody_there(UpdaterState::Missing, false)]
+    #[case::waits(UpdaterState::Ready, false)]
+    #[case::just_asked(UpdaterState::Requested, true)]
+    #[case::works(UpdaterState::Running, true)]
+    #[case::worked(UpdaterState::Done, false)]
+    #[case::did_not_work(UpdaterState::Failed, false)]
+    fn an_update_is_watched_until_it_ends(#[case] state: UpdaterState, #[case] expected: bool) {
+        let mut status = status(UpdateState::UpdateAvailable, Some("1.3.0"));
+        status.updater.state = state;
+        assert_eq!(is_updating(&status), expected);
     }
 
     #[test]

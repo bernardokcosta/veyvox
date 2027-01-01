@@ -12,6 +12,9 @@ const SECOND: Duration = Duration::from_secs(1);
 const HOUR: Duration = Duration::from_hours(1);
 const DAY: Duration = Duration::from_hours(24);
 const DISK: Duration = Duration::from_mins(CHECK_MINUTES as u64);
+/// How often it is seen whether an update can be installed. What is the newest version is
+/// asked every six hours.
+const UPDATE: Duration = Duration::from_mins(10);
 
 /// Starts all of it. It ends with the program.
 pub fn start(server: &Server) {
@@ -44,6 +47,14 @@ pub fn start(server: &Server) {
         DISK,
         "making room on the disk",
         |server| async move { server.app.relieve_disk().await.map(drop) },
+    );
+    // Not at once: whoever has just started it wants to use it.
+    after(
+        server,
+        UPDATE,
+        UPDATE,
+        "updating Veyvox",
+        |server| async move { server.app.update_by_itself().await },
     );
 
     start_games(server);

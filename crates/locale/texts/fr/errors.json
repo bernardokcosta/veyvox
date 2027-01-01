@@ -287,5 +287,8 @@
   "game_channel_unavailable": "La connexion des jeux n’est pas disponible pour le moment. Réessayez dans un instant.",
   "terms_not_accepted": "Tu dois d’abord accepter les conditions. Si tu ne les vois pas, mets l’application à jour.",
   "terms_changed": "Les conditions de ce serveur viennent de changer. Lis-les et accepte-les à nouveau.",
-  "terms_too_long": "Les conditions peuvent compter au maximum {{max}} caractères."
+  "terms_too_long": "Les conditions peuvent compter au maximum {{max}} caractères.",
+  "update_not_needed": "Il n'y a pas de version plus récente à installer.",
+  "update_running": "Une mise à jour est déjà en cours d'installation.",
+  "updater_missing": "Ce serveur ne peut pas encore se mettre à jour seul. Exécutez ./update.sh une fois sur sa machine."
 }

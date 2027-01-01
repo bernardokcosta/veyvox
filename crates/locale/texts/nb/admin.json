@@ -392,7 +392,27 @@
     "lastChecked": "Sist kontrollert: {{when}}",
     "noLookups": "Ingen oppslag kjøres",
     "checkAgain": "Kontroller igjen",
-    "checking": "Kontrollerer…"
+    "checking": "Kontrollerer…",
+    "automatic": {
+      "label": "Oppdater automatisk",
+      "hint": "Ser etter en ny versjon hver sjette time og installerer den når ingen er i en samtale. Databasen kopieres først."
+    },
+    "missing": "Denne serveren kan ikke oppdateres herfra ennå. Kjør kommandoen under én gang på maskinen. Etter det ordner denne siden og de automatiske oppdateringene det.",
+    "install": {
+      "action": "Oppdater nå",
+      "hint": "Kopierer databasen, installerer den nye versjonen og starter serveren på nytt. Samtaler avsluttes, og alle er tilbake etter omtrent ett minutt. Virker ikke den nye versjonen, kommer den nåværende tilbake.",
+      "running": "Installerer Veyvox {{version}}…",
+      "runningHint": "Serveren er borte et øyeblikk og kommer tilbake av seg selv. Du kan lukke denne siden."
+    },
+    "failed": {
+      "title": "Den siste oppdateringen mislyktes",
+      "noAnswer": "Oppdateringsprogrammet startet ikke på serverens maskin. Kjør <code>./update.sh</code> der.",
+      "backup": "Databasen kunne ikke kopieres, så ingenting ble endret. Disken kan være full.",
+      "download": "Den nye versjonen kunne ikke hentes eller er ikke klar ennå. Ingenting ble endret.",
+      "unhealthy": "Den nye versjonen startet ikke riktig, så den forrige kjører igjen. Den prøves ikke på nytt automatisk.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> i <code>.env</code> holder serveren på én versjon.",
+      "other": "Årsaken står på serverens maskin: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Brukere",

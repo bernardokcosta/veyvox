@@ -250,6 +250,26 @@ it within about a minute, or after their call. Installed apps have updates of th
 
 **To stay on one version** set `VEYVOX_IMAGE_TAG` in `.env`, for example to `1.19.0`.
 
+### The updater
+
+Nobody has to sign in to the machine for an update: admins have a button on the page about updates,
+and unless they turn it off there, Veyvox updates itself. It looks for a new version every 6 hours
+and waits until nobody is in a call.
+
+`install.sh` and `update.sh` set this up where systemd runs. An instance from before needs
+`./update.sh` once more by hand. They write two units, for which they need root and use `sudo`:
+
+| Unit | What it does |
+|---|---|
+| `veyvox-updater.path` | waits until the server leaves `data/update-request` |
+| `veyvox-updater.service` | runs `scripts/ops/updater.sh run`, which runs `./update.sh --yes` |
+
+The container has no access to Docker. All it can do is ask; which version is installed is found out
+on the host. The result is in `updater/status.json`, and the log in `journalctl -u veyvox-updater`.
+
+`VEYVOX_UPDATER=false` in `.env` and one more `./update.sh` remove the units. One machine has one
+updater: with several instances on it, the last one that was updated by hand has it.
+
 ### Trying a pre-release
 
 A version like `1.19.0-beta-4` is for people who want to help to find mistakes. Nobody gets it
@@ -262,9 +282,11 @@ echo 'VEYVOX_IMAGE_TAG=1.19.0-beta-4' >> .env
 ./update.sh
 ```
 
-It says that the newest files could not be fetched, because a tag has no newer ones. From 1.x this
-is the move that section 4 describes, and the way back is the same. When the release is there,
-delete the line from `.env` and run `git checkout master && ./update.sh`.
+From 1.x this is the move that section 4 describes, and the way back is the same.
+
+From then on the instance follows the pre-releases: `./update.sh` and the updater change the tag in
+`.env` and check out the files of the newest one. When the release is there they delete the line and go
+back to `master`. If a new version does not work, both are put back too.
 
 **For maintainers:** set the tag on the last commit of the pull request, with its CI green, and
 merge the pull request only with the release. Who runs `./update.sh` gets the files of

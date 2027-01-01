@@ -16,6 +16,63 @@ pub struct UpdateStatus {
     /// Why `latest` is empty.
     pub reason: Option<Unknown>,
     pub channel: Channel,
+    /// Whether newer versions are installed without anybody asking.
+    #[serde(default)]
+    pub automatic: bool,
+    #[serde(default)]
+    pub updater: Updater,
+}
+
+/// The program on the machine of the server that installs updates.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Updater {
+    /// What it does.
+    pub state: UpdaterState,
+    /// The version it was asked for last.
+    pub version: Option<String>,
+    /// Why it failed, if it did.
+    pub reason: Option<UpdateFailure>,
+    /// Since when it is so.
+    pub at: Option<i64>,
+}
+
+/// What the updater does.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum UpdaterState {
+    /// There is none, so somebody has to update on the machine itself.
+    #[default]
+    Missing,
+    /// It waits.
+    Ready,
+    /// It was asked and has not begun.
+    Requested,
+    /// It installs an update.
+    Running,
+    /// The last update worked.
+    Done,
+    /// The last update did not work.
+    Failed,
+}
+
+/// Why an update did not work.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum UpdateFailure {
+    /// The updater did not begin.
+    NoAnswer,
+    /// The database could not be copied.
+    Backup,
+    /// The new version could not be had, or is not there yet.
+    Download,
+    /// The new version did not work, and the one from before is back.
+    Unhealthy,
+    /// The operator keeps the server on one version.
+    Pinned,
+    /// Something else, which its log says.
+    #[serde(other)]
+    Other,
 }
 
 /// What runs here.

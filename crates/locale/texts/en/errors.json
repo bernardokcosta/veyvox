@@ -288,5 +288,8 @@
   "game_channel_unavailable": "The connection for games is not available right now. Try again in a moment.",
   "terms_not_accepted": "You have to accept the terms first. If you do not see them, update the app.",
   "terms_changed": "The terms of this server have just changed. Read and accept them again.",
-  "terms_too_long": "Terms can be at most {{max}} characters long."
+  "terms_too_long": "Terms can be at most {{max}} characters long.",
+  "update_not_needed": "There is no newer version to install.",
+  "update_running": "An update is being installed already.",
+  "updater_missing": "This server cannot update itself yet. Run ./update.sh once on its machine."
 }

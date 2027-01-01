@@ -80,6 +80,7 @@ impl TestServer {
             "DB_PATH" => Some(directory.path().join("veyvox.db").display().to_string()),
             "VEYVOX_WEB_DIR" => Some(directory.path().join("web").display().to_string()),
             "UPLOAD_DIR" => Some(directory.path().join("uploads").display().to_string()),
+            "UPDATER_DIR" => Some(directory.path().join("updater").display().to_string()),
             _ => None,
         })
         .unwrap();

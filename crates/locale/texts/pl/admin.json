@@ -420,7 +420,27 @@
     "lastChecked": "Ostatnio sprawdzono {{when}}",
     "noLookups": "Brak zapytań",
     "checkAgain": "Sprawdź ponownie",
-    "checking": "Sprawdzanie…"
+    "checking": "Sprawdzanie…",
+    "automatic": {
+      "label": "Aktualizuj automatycznie",
+      "hint": "Szuka nowej wersji co sześć godzin i instaluje ją, gdy nikt nie rozmawia. Najpierw kopiowana jest baza danych."
+    },
+    "missing": "Tego serwera nie można jeszcze zaktualizować stąd. Uruchom raz poniższe polecenie na jego maszynie. Potem zajmą się tym ta strona i automatyczne aktualizacje.",
+    "install": {
+      "action": "Zaktualizuj teraz",
+      "hint": "Kopiuje bazę danych, instaluje nową wersję i uruchamia serwer ponownie. Rozmowy się kończą, a wszyscy wracają po około minucie. Jeśli nowa wersja nie zadziała, wróci obecna.",
+      "running": "Instalowanie Veyvox {{version}}…",
+      "runningHint": "Serwer na chwilę zniknie i sam wróci. Możesz zamknąć tę stronę."
+    },
+    "failed": {
+      "title": "Ostatnia aktualizacja się nie udała",
+      "noAnswer": "Program aktualizujący nie uruchomił się na maszynie serwera. Uruchom tam <code>./update.sh</code>.",
+      "backup": "Nie udało się skopiować bazy danych, więc nic nie zmieniono. Dysk może być pełny.",
+      "download": "Nie udało się pobrać nowej wersji albo nie jest jeszcze gotowa. Nic nie zmieniono.",
+      "unhealthy": "Nowa wersja nie uruchomiła się poprawnie, więc znów działa poprzednia. Nie będzie ponawiana automatycznie.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> w <code>.env</code> trzyma ten serwer na jednej wersji.",
+      "other": "Powód znajdziesz na maszynie serwera: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Użytkownicy",

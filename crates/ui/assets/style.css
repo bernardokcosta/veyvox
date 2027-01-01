@@ -839,39 +839,6 @@ video {
     -webkit-box-shadow: 0 0 0px 1000px rgb(var(--bg-input)) inset;
     transition: background-color 5000s ease-in-out 0s;
   }
-.container {
-  width: 100%;
-}
-@media (min-width: 640px) {
-
-  .container {
-    max-width: 640px;
-  }
-}
-@media (min-width: 768px) {
-
-  .container {
-    max-width: 768px;
-  }
-}
-@media (min-width: 1024px) {
-
-  .container {
-    max-width: 1024px;
-  }
-}
-@media (min-width: 1280px) {
-
-  .container {
-    max-width: 1280px;
-  }
-}
-@media (min-width: 1536px) {
-
-  .container {
-    max-width: 1536px;
-  }
-}
   /* ── Glass Material Tiers ──
    * .glass        — Popovers, context menus, autocomplete (small, no backdrop)
    * .glass-modal  — Center-screen dialogs (large, with backdrop, higher opacity for legibility)

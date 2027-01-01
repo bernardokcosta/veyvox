@@ -26,6 +26,10 @@ clean_up() {
   local result=$?
   if (( result != 0 )); then
     docker logs veyvox 2>&1 | tail -50 || true
+    sudo -n journalctl --no-pager -u veyvox-updater 2>/dev/null | tail -50 || true
+  fi
+  if [[ -f "$work/old/scripts/ops/updater.sh" ]]; then
+    bash "$work/old/scripts/ops/updater.sh" remove || true
   fi
   docker rm -f veyvox backspace >/dev/null 2>&1 || true
   # Its files belong to the user of the container.
@@ -101,5 +105,24 @@ use_local_image "$work/old"
 post login > /dev/null
 test -z "$(docker container ls --all --quiet --filter name='^backspace$')"
 docker inspect --format '{{json .NetworkSettings.Networks}}' veyvox | grep '"backspace"' > /dev/null
+
+# With the real systemd. There is nothing newer than this image, so it has to say so.
+if [[ -d /run/systemd/system ]]; then
+  echo "== An update that the server asks for"
+  docker exec veyvox grep '"ready"' /app/updater/status.json > /dev/null
+  if docker exec veyvox sh -c 'echo > /app/updater/status.json' 2> /dev/null; then
+    echo "The server can write what only the updater should." >&2
+    exit 1
+  fi
+  docker exec veyvox touch /app/data/update-request
+  for _ in {1..60}; do
+    if docker exec veyvox grep '"failed","reason":"pinned"' /app/updater/status.json > /dev/null; then
+      break
+    fi
+    sleep 2
+  done
+  docker exec veyvox grep '"failed","reason":"pinned"' /app/updater/status.json > /dev/null
+  docker exec veyvox test ! -e /app/data/update-request
+fi
 docker compose down
 echo "== All of it works"

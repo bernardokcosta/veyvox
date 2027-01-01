@@ -12,6 +12,11 @@
 #   ./update.sh --yes        Update without asking (ssh, cron).
 #   ./update.sh --no-backup  Do not copy the database first. Not recommended.
 #
+# An instance of a version that is not finished, as 1.19.0-beta-4, goes to the next one of
+# them, or to the release. Everybody else only gets releases.
+#
+# The administration of Veyvox starts this too, see scripts/ops/updater.sh.
+#
 # An instance of Veyvox 1.x is moved to this version, see scripts/ops/from-1.x.sh.
 #
 # Only the server is ever restarted, and --remove-orphans is never used: other programs
@@ -26,7 +31,7 @@ source scripts/ops/common.sh
 source scripts/ops/from-1.x.sh
 
 HEALTH_TIMEOUT=180
-RELEASES="https://api.github.com/repos/bernardokcosta/veyvox/releases/latest"
+RELEASES="https://api.github.com/repos/bernardokcosta/veyvox/releases"
 
 MODE="update"
 ASSUME_YES=false
@@ -43,7 +48,7 @@ for argument in "$@"; do
     --no-backup)  DO_BACKUP=false ;;
     --after-pull) AFTER_PULL=true ;;
     --help|-h)
-      sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -53,6 +58,13 @@ for argument in "$@"; do
       ;;
   esac
 done
+
+# Tells whoever started this, if it was the updater, why there is no newer version now.
+report() {
+  if [[ -n "${VEYVOX_UPDATE_REPORT:-}" ]]; then
+    printf '%s' "$1" > "$VEYVOX_UPDATE_REPORT"
+  fi
+}
 
 # ── What is there ───────────────────────────────────────────
 
@@ -116,14 +128,31 @@ fetch_url() {
   fi
 }
 
+# The versions that are described at an address, one on each line.
+versions_at() {
+  fetch_url "$1" | grep -o '"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}[0-9][^"]*"' |
+    sed 's/.*"v\{0,1\}\([^"]*\)"$/\1/' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' || true
+}
+
+# The newest of the versions it is given. A tilde comes before everything else for sort,
+# as a beta comes before its release.
+newest_version() {
+  sed 's/-/~/' | sort -V | tail -1 | sed 's/~/-/'
+}
+
+# What an instance with this version would be updated to.
+version_after() {
+  if is_early "$1"; then
+    versions_at "$RELEASES?per_page=20" | newest_version
+  else
+    versions_at "$RELEASES/latest" | newest_version
+  fi
+}
+
 check_for_release() {
-  local matches latest
+  local latest
   step "Looking for a newer release"
-  matches="$(fetch_url "$RELEASES" | grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' || true)"
-  latest="${matches%%$'\n'*}"
-  latest="${latest%\"}"
-  latest="${latest##*\"}"
-  latest="${latest#v}"
+  latest="$(version_after "$CURRENT_VERSION")"
 
   if [[ -z "$latest" ]]; then
     warn "GitHub did not answer, so nobody knows whether there is an update."
@@ -173,19 +202,19 @@ confirm() {
 refresh_files() {
   local before options=(--yes --after-pull)
   step "Getting the newest files"
-  before="$(git rev-parse HEAD 2>/dev/null || true)"
+  before="$(as_owner git rev-parse HEAD 2>/dev/null || true)"
 
   if [[ ! -e .git || -z "$before" ]]; then
     info "This is no git checkout, so only the image is updated."
     return 0
   fi
-  if ! git pull --ff-only; then
+  if ! as_owner git pull --ff-only; then
     warn "They could not be fetched, see above. Your files were not touched, and only the"
     warn "image is updated. If changes of your own are in the way: git stash, git pull"
     warn "--ff-only, git stash pop, and run this again."
     return 0
   fi
-  if [[ "$(git rev-parse HEAD)" == "$before" ]]; then
+  if [[ "$(as_owner git rev-parse HEAD)" == "$before" ]]; then
     success "They are up to date"
     return 0
   fi
@@ -196,10 +225,76 @@ refresh_files() {
   exec ./update.sh "${options[@]}"
 }
 
+# Goes from a version that is not finished to the next one. Such an instance names its
+# version in .env and has the files of that version, so both have to change.
+follow_early_versions() {
+  local pinned newest
+  pinned="$(env_val VEYVOX_IMAGE_TAG)"
+  # Who comes from 1.x gets the version that they chose, and the next one with the next update.
+  if is_from_1x || ! is_early "$pinned"; then
+    return 0
+  fi
+
+  step "Looking for a version after $pinned"
+  newest="$(version_after "$pinned")"
+  if [[ -z "$newest" ]]; then
+    warn "GitHub did not answer, so nobody knows whether there is one."
+    return 0
+  fi
+  if [[ "$(printf '%s\n' "$pinned" "$newest" | newest_version)" == "$pinned" ]]; then
+    success "There is none"
+    return 0
+  fi
+
+  info "$newest is there"
+  export VEYVOX_PREVIOUS_TAG="$pinned"
+  VEYVOX_PREVIOUS_FILES="$(as_owner git symbolic-ref --quiet --short HEAD 2>/dev/null ||
+    as_owner git rev-parse HEAD 2>/dev/null || true)"
+  export VEYVOX_PREVIOUS_FILES
+  if is_early "$newest"; then
+    set_env_val VEYVOX_IMAGE_TAG "$newest"
+  else
+    set_env_val VEYVOX_IMAGE_TAG
+  fi
+  if [[ -n "$VEYVOX_PREVIOUS_FILES" ]] && ! get_files_of "$newest"; then
+    warn "Its files could not be fetched, see above, so only the image is updated."
+    return 0
+  fi
+
+  if [[ "$DO_BACKUP" == false ]]; then
+    exec ./update.sh --yes --after-pull --no-backup
+  fi
+  exec ./update.sh --yes --after-pull
+}
+
+get_files_of() {
+  as_owner git fetch --quiet --tags origin || return 1
+  if is_early "$1"; then
+    as_owner git checkout --quiet "v$1"
+  else
+    as_owner git checkout --quiet master && as_owner git pull --quiet --ff-only
+  fi
+}
+
+# Undoes follow_early_versions, after the update did not work.
+stay_on_early_version() {
+  if [[ -z "${VEYVOX_PREVIOUS_TAG:-}" ]]; then
+    return 0
+  fi
+  set_env_val VEYVOX_IMAGE_TAG "$VEYVOX_PREVIOUS_TAG"
+  if [[ -n "${VEYVOX_PREVIOUS_FILES:-}" ]]; then
+    as_owner git checkout --quiet "$VEYVOX_PREVIOUS_FILES" || true
+  fi
+}
+
 put_previous_image_back() {
   local reference="$1" image="$2"
   echo ""
   warn "Going back to the image from before."
+  if [[ -n "${VEYVOX_PREVIOUS_TAG:-}" ]]; then
+    stay_on_early_version
+    reference="$(image_reference)"
+  fi
   if ! "${DOCKER[@]}" tag "${image#sha256:}" "$reference" ||
      ! "${COMPOSE[@]}" up -d --no-deps "$SERVICE"; then
     error "That failed. By hand:"
@@ -229,6 +324,7 @@ update_server() {
   if [[ "$DO_BACKUP" == true ]]; then
     step "Copying the database"
     if ! ./backup.sh; then
+      report backup
       error "That failed, so nothing was changed."
       return 1
     fi
@@ -236,6 +332,7 @@ update_server() {
 
   step "Getting the new image"
   if ! fetch_image "$(install_channel)"; then
+    report download
     error "That failed. Nothing was restarted, and the instance is as it was."
     return 1
   fi
@@ -246,6 +343,11 @@ update_server() {
   fi
   if [[ "$fetched" == "$previous" ]]; then
     success "This is the newest image already. Nothing to restart."
+    if [[ "$reference" == *:latest ]] || is_early "$(env_val VEYVOX_IMAGE_TAG)"; then
+      report download
+    else
+      report pinned
+    fi
     return 0
   fi
 
@@ -254,6 +356,7 @@ update_server() {
      ! wait_until_healthy "$CONTAINER" "$HEALTH_TIMEOUT"; then
     error "The new version does not become healthy."
     explain_failure "$CONTAINER"
+    report unhealthy
     put_previous_image_back "$reference" "$previous"
     return 1
   fi
@@ -262,6 +365,7 @@ update_server() {
   running="$(container_field "$CONTAINER" '{{.Image}}')"
   if [[ "$running" != "$fetched" ]]; then
     error "The server is healthy, but it does not run the new image."
+    report unhealthy
     put_previous_image_back "$reference" "$previous"
     return 1
   fi
@@ -289,12 +393,18 @@ fi
 
 if [[ "$AFTER_PULL" == false ]]; then
   confirm
+  follow_early_versions
   refresh_files
 fi
 require_service
 
 if is_from_1x; then
   move_from_1x "$(install_channel)" "$DO_BACKUP"
-else
-  update_server
+elif ! update_server; then
+  stay_on_early_version
+  exit 1
+fi
+
+if ! bash scripts/ops/updater.sh install; then
+  warn "Updates cannot be started from the administration, see above. Everything else is well."
 fi

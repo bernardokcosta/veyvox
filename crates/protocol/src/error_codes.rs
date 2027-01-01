@@ -261,6 +261,9 @@ error_codes! {
     TermsNotAccepted, 403, "terms_not_accepted", "You have to accept the terms first.";
     TermsTooLong, 400, "terms_too_long", "Terms can be at most {{max}} characters long.";
     Unauthorized, 401, "unauthorized", "Please sign in again.";
+    UpdateNotNeeded, 409, "update_not_needed", "There is no newer version to install.";
+    UpdateRunning, 409, "update_running", "An update is being installed already.";
+    UpdaterMissing, 409, "updater_missing", "This server cannot update itself yet. Run ./update.sh once on its machine.";
     UploadConflict, 409, "upload_conflict", "This upload goes on somewhere else. Try again.";
     UploadLimitOutOfRange, 400, "upload_limit_out_of_range", "The upload limit must be a whole number of megabytes between {{min}} and {{max}}.";
     UploadSessionCleanupFailed, 500, "upload_session_cleanup_failed", "The stale upload cleanup failed: {{reason}}";

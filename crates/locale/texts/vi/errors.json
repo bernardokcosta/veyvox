@@ -287,5 +287,8 @@
   "game_channel_unavailable": "Kết nối dành cho trò chơi hiện không khả dụng. Hãy thử lại sau giây lát.",
   "terms_not_accepted": "Bạn phải chấp nhận điều khoản trước. Nếu không thấy điều khoản, hãy cập nhật app.",
   "terms_changed": "Điều khoản của máy chủ này vừa thay đổi. Hãy đọc và chấp nhận lại.",
-  "terms_too_long": "Điều khoản chỉ được dài tối đa {{max}} ký tự."
+  "terms_too_long": "Điều khoản chỉ được dài tối đa {{max}} ký tự.",
+  "update_not_needed": "Không có phiên bản mới hơn để cài.",
+  "update_running": "Một bản cập nhật đang được cài.",
+  "updater_missing": "Máy chủ này chưa thể tự cập nhật. Hãy chạy ./update.sh một lần trên máy của nó."
 }

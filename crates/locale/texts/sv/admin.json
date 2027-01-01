@@ -392,7 +392,27 @@
     "lastChecked": "Senast kontrollerad: {{when}}",
     "noLookups": "Inga sökningar körs",
     "checkAgain": "Kontrollera igen",
-    "checking": "Kontrollerar…"
+    "checking": "Kontrollerar…",
+    "automatic": {
+      "label": "Uppdatera automatiskt",
+      "hint": "Letar efter en ny version var sjätte timme och installerar den när ingen är i ett samtal. Databasen kopieras först."
+    },
+    "missing": "Den här servern kan inte uppdateras härifrån ännu. Kör kommandot nedan en gång på dess dator. Sedan sköter den här sidan och de automatiska uppdateringarna det.",
+    "install": {
+      "action": "Uppdatera nu",
+      "hint": "Kopierar databasen, installerar den nya versionen och startar om servern. Samtal avslutas och alla är tillbaka efter ungefär en minut. Fungerar den nya versionen inte kommer den nuvarande tillbaka.",
+      "running": "Installerar Veyvox {{version}}…",
+      "runningHint": "Servern försvinner en stund och kommer tillbaka av sig själv. Du kan stänga sidan."
+    },
+    "failed": {
+      "title": "Den senaste uppdateringen misslyckades",
+      "noAnswer": "Uppdateraren startade inte på serverns dator. Kör <code>./update.sh</code> där.",
+      "backup": "Databasen kunde inte kopieras, så inget ändrades. Disken kan vara full.",
+      "download": "Den nya versionen kunde inte hämtas eller är inte klar än. Inget ändrades.",
+      "unhealthy": "Den nya versionen startade inte som den skulle, så den förra körs igen. Den provas inte igen automatiskt.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> i <code>.env</code> håller servern på en version.",
+      "other": "Orsaken finns på serverns dator: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Användare",

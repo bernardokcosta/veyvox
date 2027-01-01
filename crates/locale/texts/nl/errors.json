@@ -287,5 +287,8 @@
   "game_channel_unavailable": "De verbinding voor spellen is nu niet beschikbaar. Probeer het zo opnieuw.",
   "terms_not_accepted": "Je moet eerst de voorwaarden accepteren. Zie je ze niet, werk dan de app bij.",
   "terms_changed": "De voorwaarden van deze server zijn zojuist gewijzigd. Lees en accepteer ze opnieuw.",
-  "terms_too_long": "Voorwaarden mogen hooguit {{max}} tekens lang zijn."
+  "terms_too_long": "Voorwaarden mogen hooguit {{max}} tekens lang zijn.",
+  "update_not_needed": "Er is geen nieuwere versie om te installeren.",
+  "update_running": "Er wordt al een update geïnstalleerd.",
+  "updater_missing": "Deze server kan zichzelf nog niet bijwerken. Voer ./update.sh één keer uit op de machine."
 }

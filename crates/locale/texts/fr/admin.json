@@ -406,7 +406,27 @@
     "lastChecked": "Dernière vérification : {{when}}",
     "noLookups": "Consultations désactivées",
     "checkAgain": "Vérifier à nouveau",
-    "checking": "Vérification…"
+    "checking": "Vérification…",
+    "automatic": {
+      "label": "Mettre à jour automatiquement",
+      "hint": "Cherche une nouvelle version toutes les six heures et l'installe quand personne n'est en appel. La base de données est d'abord copiée."
+    },
+    "missing": "Ce serveur ne peut pas encore être mis à jour d'ici. Exécutez une fois la commande ci-dessous sur sa machine. Ensuite, cette page et les mises à jour automatiques s'en chargent.",
+    "install": {
+      "action": "Mettre à jour maintenant",
+      "hint": "Copie la base de données, installe la nouvelle version et redémarre le serveur. Les appels se terminent et tout le monde revient au bout d'une minute environ. Si la nouvelle version ne marche pas, l'actuelle revient.",
+      "running": "Installation de Veyvox {{version}}…",
+      "runningHint": "Le serveur s'absente un instant et revient tout seul. Vous pouvez fermer cette page."
+    },
+    "failed": {
+      "title": "La dernière mise à jour a échoué",
+      "noAnswer": "Le programme de mise à jour n'a pas démarré sur la machine du serveur. Exécutez-y <code>./update.sh</code>.",
+      "backup": "La base de données n'a pas pu être copiée, donc rien n'a changé. Le disque est peut-être plein.",
+      "download": "La nouvelle version n'a pas pu être téléchargée ou n'est pas encore prête. Rien n'a changé.",
+      "unhealthy": "La nouvelle version n'a pas démarré correctement, donc la précédente tourne de nouveau. Elle ne sera pas réessayée automatiquement.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> dans <code>.env</code> garde ce serveur sur une seule version.",
+      "other": "La raison se trouve sur la machine du serveur : <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Utilisateurs",

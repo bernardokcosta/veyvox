@@ -32,6 +32,7 @@ pub(super) fn routes() -> Router<Server> {
         .route("/admin/invites/{id}/reinstate", post(reinstate_invite))
         .route("/admin/invites/{id}/redemptions", get(redemptions))
         .route("/admin/instance/update-status", get(update_status))
+        .route("/admin/instance/update", post(start_update))
 }
 
 async fn accounts(
@@ -159,4 +160,12 @@ async fn update_status(
 ) -> Result<Json<UpdateStatus>, Failed> {
     let again = query.refresh.as_deref() == Some("true");
     Ok(Json(server.app.update_status(caller.id(), again).await?))
+}
+
+async fn start_update(
+    State(server): State<Server>,
+    caller: Caller,
+) -> Result<(StatusCode, Json<UpdateStatus>), Failed> {
+    let status = server.app.start_update(caller.id()).await?;
+    Ok((StatusCode::ACCEPTED, Json(status)))
 }

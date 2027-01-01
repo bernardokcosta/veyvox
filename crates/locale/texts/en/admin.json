@@ -392,7 +392,27 @@
     "lastChecked": "Last checked {{when}}",
     "noLookups": "No lookups are made",
     "checkAgain": "Check again",
-    "checking": "Checking…"
+    "checking": "Checking…",
+    "automatic": {
+      "label": "Update automatically",
+      "hint": "Looks for a new version every six hours and installs it when nobody is in a call. The database is copied first."
+    },
+    "missing": "This server cannot be updated from here yet. Run the command below once on its machine. After that, this page and the automatic updates can do it.",
+    "install": {
+      "action": "Update now",
+      "hint": "Copies the database, installs the new version and restarts the server. Calls end, and everybody is back after about a minute. If the new version does not work, the current one comes back.",
+      "running": "Installing Veyvox {{version}}…",
+      "runningHint": "The server goes away for a moment and comes back by itself. You can close this page."
+    },
+    "failed": {
+      "title": "The last update did not work",
+      "noAnswer": "The updater on the server's machine did not start. Run <code>./update.sh</code> there.",
+      "backup": "The database could not be copied, so nothing was changed. The disk may be full.",
+      "download": "The new version could not be fetched, or is not ready yet. Nothing was changed.",
+      "unhealthy": "The new version did not start correctly, so the previous one runs again. It will not be tried again automatically.",
+      "pinned": "<code>VEYVOX_IMAGE_TAG</code> in <code>.env</code> keeps this server on one version.",
+      "other": "See why on the server's machine: <code>journalctl -u veyvox-updater</code>"
+    }
   },
   "users": {
     "title": "Users",
