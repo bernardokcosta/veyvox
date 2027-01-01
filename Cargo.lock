@@ -9523,7 +9523,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "veyvox"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -9563,7 +9563,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-activity"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "block2 0.6.2",
  "futures-util",
@@ -9588,7 +9588,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-android"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -9639,7 +9639,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-audio"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "block2 0.6.2",
  "libc",
@@ -9667,7 +9667,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-call"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "rstest",
  "serde",
@@ -9679,7 +9679,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-call-host"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "anyhow",
  "axum",
@@ -9711,7 +9711,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-client"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -9745,7 +9745,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-desktop"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "anyhow",
  "anyrender",
@@ -9805,7 +9805,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-domain"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "bitflags 2.13.2",
  "rstest",
@@ -9817,7 +9817,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-embed"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "anyhow",
  "axum",
@@ -9848,7 +9848,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-film"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "matroska-demuxer",
  "mp4-atom",
@@ -9858,7 +9858,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-game-js"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "boa_engine",
  "getrandom 0.4.4",
@@ -9868,7 +9868,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-game-link"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -9895,7 +9895,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-images"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "image",
  "image-webp",
@@ -9907,7 +9907,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-java"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "jni 0.22.5",
  "ndk",
@@ -9920,7 +9920,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-link"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "quinn",
  "rand 0.10.5",
@@ -9932,7 +9932,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-locale"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "flate2",
  "jiff",
@@ -9943,11 +9943,12 @@ dependencies = [
 
 [[package]]
 name = "veyvox-media"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
  "mediasoup",
+ "rstest",
  "serde",
  "serde_json",
  "tokio",
@@ -9960,7 +9961,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-native"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "android-activity",
  "anyhow",
@@ -9998,7 +9999,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-old-app"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "serde_json",
  "snap",
@@ -10009,7 +10010,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-package"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -10025,7 +10026,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-page"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "anyhow",
  "brotli",
@@ -10041,7 +10042,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-pages"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "rstest",
  "serde",
@@ -10054,7 +10055,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-platform"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "block2 0.6.2",
  "futures-util",
@@ -10088,7 +10089,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-play"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -10111,7 +10112,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-plugins"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "futures-util",
  "getrandom 0.4.4",
@@ -10130,7 +10131,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-protocol"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "rstest",
  "serde",
@@ -10142,7 +10143,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-rtc"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "cxx",
  "libwebrtc",
@@ -10163,7 +10164,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-services"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "aes-gcm",
  "base64 0.23.1",
@@ -10201,7 +10202,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-store"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "rstest",
  "rusqlite",
@@ -10214,7 +10215,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-ui"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "comrak",
  "dioxus",
@@ -10239,7 +10240,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-update"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "base64 0.23.1",
  "ring",
@@ -10252,7 +10253,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-video"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "block2 0.6.2",
  "dispatch2",
@@ -10290,7 +10291,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-voice"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "nnnoiseless",
  "rstest",
@@ -10298,7 +10299,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-web"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "dioxus",
  "dioxus-web",
@@ -10326,7 +10327,7 @@ dependencies = [
 
 [[package]]
 name = "veyvox-worklet"
-version = "1.19.0-beta-4"
+version = "1.19.0-beta-5"
 dependencies = [
  "veyvox-voice",
 ]

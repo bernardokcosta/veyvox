@@ -70,7 +70,7 @@
     "explanation": "Bu konuşmadan artık mesaj almayacaksın. Diğer üyeler bir sistem mesajı görecek."
   },
   "search": {
-    "trigger": "Konuşma bul veya başlat",
+    "trigger": "Konuşma bul",
     "placeholder": "Ara…",
     "emptyHint": "Sohbet başlatmak için bir kullanıcı ara",
     "conversations": "Konuşmalar",

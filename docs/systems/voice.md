@@ -139,8 +139,9 @@ pictures go on meanwhile. Leaving, being disconnected or displaced, and a refuse
   in this one although its own seat must be gone by now (60 s), another device has it, and it keeps it.
 - A failed return keeps the channel or the call selected, and so does Retry when it fails. A first join that
   fails is given up, and `voice_leave` is sent.
-- Questions about media that are open while the socket is away are asked again afterwards. An answer that is
-  missing for 10 s with a socket leads to a fresh start.
+- Questions about media that are open while the socket is away are asked again once the session goes on (`resumed`). A
+  new session knows nothing of them, so it is asked for the seat and nothing else. An answer that is missing for
+  10 s with a socket leads to a fresh start.
 
 **Who sits where in a space that is new.** `ready` has it for all spaces. When members, roles or overrides of a
 space change while somebody is in a call there, each member gets `space_voice_state` with the calls they can
@@ -324,6 +325,14 @@ A picture is asked for with the size it is drawn at (`watch`), starts paused, an
 - The server measures what each connection carries and picks the size that fits, a share before cameras. It never goes
   below 400 kbit/s, so a voice and the smallest picture always go on. **The clock of the server has to run at the right
   speed**: a virtual machine whose clock is slow makes the network look as if it filled up, and pictures stay small.
+- **A size stays** (`crates/media/src/call/steady.rs`). At the smallest delay mediasoup takes a connection to carry 85 %
+  of what goes through, which is less than a share of 10 Mbit/s needs that is going through already: the share became
+  small and large again within half a second, over and over, and flickered. So once a second the server says what the
+  connection carries at least: 125 % of the most that went through as pictures in the last 30 reports, and never more
+  than mediasoup itself measured.
+- Two reports in a row with more than 10 % of the packets lost, or 150 ms later than usual, and it really is too narrow:
+  the least is 400 kbit/s again, and shares stay at their smallest size for 10 s. The next time within 2 minutes it is
+  20 s, then 40 and 80.
 
 ---
 
@@ -542,7 +551,11 @@ and goes after 2 s. The own tile shows how many, and who when asked.
 
 - **Tiles.** Everybody has one. Whoever shares with the camera on has two; a game that is played there has one too. They can
   be dragged into another order.
-- **Layouts**, kept on the device: a grid, or a stage for up to three large tiles with the others below or beside.
+- **Layouts**, kept on the device: a grid, or a stage with one large tile and the others in a strip below it or on its right. Large is
+  a shared screen, else a camera, else anybody, others before oneself; more can be put there by hand. Whoever is looked at with a
+  click leaves the strip where it is.
+- **The bar** below has what one does in the call. How it looks (layout, own view, full screen) and the chat are in the header. A dot on
+  that button says that something is hidden.
 - **The own view** can be hidden, camera and share each for themselves, and also people without a picture.
 - **Full screen** with a double click or its button. Bar and names go after 2.5 s without movement.
 - **A floating window** shows the call while something else is open. It keeps to the sides of the window and can be

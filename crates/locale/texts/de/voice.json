@@ -666,8 +666,7 @@
     "localOnly": "Nur du siehst diese Änderung. Andere sehen dich weiterhin.",
     "hideTile": "Meine Kachel ausblenden",
     "hideScreen": "Kachel meiner Bildschirmfreigabe ausblenden",
-    "remember": "Für das nächste Mal merken",
-    "notSharing": "Du teilst deinen Bildschirm nicht"
+    "remember": "Für das nächste Mal merken"
   },
   "layout": {
     "title": "Anrufansicht",

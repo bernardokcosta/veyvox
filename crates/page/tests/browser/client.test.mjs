@@ -95,6 +95,7 @@ test('writes, answers, edits, reacts and pins', async () => {
   await until('the reaction', () => bob.evaluate("!!document.querySelector('[aria-description=\"alice reacted\"]')"));
 
   await alice.hover('An answer');
+  await alice.click('More actions');
   await alice.click('Pin Message');
   await bob.sees('alice pinned a message');
 
@@ -108,6 +109,20 @@ test('writes, answers, edits, reacts and pins', async () => {
   await alice.press('Enter');
   await bob.sees('Corrected');
   await bob.misses('A mistake');
+});
+
+test('asks before it deletes a message', async () => {
+  await alice.say('Not for long');
+  await bob.sees('Not for long');
+
+  await alice.hover('Not for long');
+  await alice.click('More actions');
+  await alice.click('Delete Message');
+  await alice.sees('Confirm delete');
+  assert.equal(await bob.times('Not for long'), 1);
+
+  await alice.click('Confirm delete');
+  await bob.misses('Not for long');
 });
 
 test('shows an uploaded picture to others', async () => {

@@ -19,6 +19,13 @@ pub(crate) enum Layout {
     StageSide,
 }
 
+impl Layout {
+    /// Whether the small tiles are on the right of a large one, and not below it.
+    pub(crate) const fn is_beside(self) -> bool {
+        matches!(self, Self::StageSide)
+    }
+}
+
 /// Which of the own pictures are hidden here. Others see them as before.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]

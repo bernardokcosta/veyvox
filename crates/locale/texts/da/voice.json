@@ -666,8 +666,7 @@
     "localOnly": "Kun du ser denne ændring. Andre kan stadig se dig.",
     "hideTile": "Skjul mit felt",
     "hideScreen": "Skjul feltet med min skærmdeling",
-    "remember": "Husk til næste gang",
-    "notSharing": "Du deler ikke din skærm"
+    "remember": "Husk til næste gang"
   },
   "layout": {
     "title": "Opkaldslayout",

@@ -55,6 +55,7 @@ pub(crate) fn is_for_the_absent(world: &World, id: ConversationId) -> bool {
 pub(crate) enum Heard {
     /// A new session on the socket, with the direct calls there are.
     Renewed(Vec<ActiveCall>),
+    Resumed,
     Event(Box<ServerEvent>),
 }
 
@@ -63,6 +64,7 @@ impl Heard {
     pub(crate) fn of(event: &ServerEvent) -> Option<Self> {
         match event {
             ServerEvent::Ready(ready) => Some(Self::Renewed(ready.active_calls.clone())),
+            ServerEvent::Resumed => Some(Self::Resumed),
             ServerEvent::Pong
             | ServerEvent::Error { .. }
             | ServerEvent::VoiceMedia { .. }
@@ -116,6 +118,10 @@ impl Heard {
                     .room()
                     .is_some_and(|room| world.calls().seat_of(me).any(|id| id == room.id));
                 session.renewed(&calls, has_seat, now);
+                return;
+            }
+            Self::Resumed => {
+                session.set_online(true, now);
                 return;
             }
             Self::Event(event) => event,
@@ -314,6 +320,19 @@ mod tests {
         let said = scene.said();
         assert!(matches!(said[0], ClientEvent::VoiceJoin { channel_id } if channel_id == VOICE));
         assert_eq!(scene.session.connection(), Connection::Connecting);
+    }
+
+    #[test]
+    fn what_waited_is_said_once_the_session_goes_on() {
+        let mut scene = Scene::new();
+        scene.session.set_online(false, Duration::ZERO);
+        scene.session.join(VOICE, Duration::ZERO);
+        assert_eq!(scene.said(), []);
+
+        scene.hear(json!({ "type": "resumed" }));
+
+        let said = scene.said();
+        assert!(matches!(said[0], ClientEvent::VoiceJoin { channel_id } if channel_id == VOICE));
     }
 
     #[test]

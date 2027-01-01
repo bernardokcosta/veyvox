@@ -664,8 +664,7 @@
     "localOnly": "Chỉ bạn thấy thay đổi này. Người khác vẫn thấy bạn.",
     "hideTile": "Ẩn ô của tôi",
     "hideScreen": "Ẩn ô chia sẻ màn hình của tôi",
-    "remember": "Ghi nhớ cho lần sau",
-    "notSharing": "Bạn không chia sẻ màn hình"
+    "remember": "Ghi nhớ cho lần sau"
   },
   "layout": {
     "title": "Bố cục cuộc gọi",

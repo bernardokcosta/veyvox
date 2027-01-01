@@ -673,8 +673,7 @@
     "localOnly": "Solo tu vedi questa modifica. Gli altri continuano a vederti.",
     "hideTile": "Nascondi il mio riquadro",
     "hideScreen": "Nascondi il riquadro della mia condivisione schermo",
-    "remember": "Ricorda per la prossima volta",
-    "notSharing": "Non stai condividendo lo schermo"
+    "remember": "Ricorda per la prossima volta"
   },
   "layout": {
     "title": "Layout della chiamata",

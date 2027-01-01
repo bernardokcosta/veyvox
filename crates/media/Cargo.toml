@@ -21,6 +21,7 @@ veyvox-link.workspace = true
 veyvox-protocol.workspace = true
 
 [dev-dependencies]
+rstest.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 
 [lints]

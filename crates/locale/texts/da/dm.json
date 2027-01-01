@@ -70,7 +70,7 @@
     "explanation": "Du modtager da ingen beskeder fra denne samtale. Andre medlemmer ser en systembesked."
   },
   "search": {
-    "trigger": "Find eller start en samtale",
+    "trigger": "Find en samtale",
     "placeholder": "Søg…",
     "emptyHint": "Søg en bruger for at chatte",
     "conversations": "Samtaler",

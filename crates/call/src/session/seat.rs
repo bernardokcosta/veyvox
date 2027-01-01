@@ -118,10 +118,11 @@ impl Session {
         self.is_online = true;
         self.said = None;
         self.direct_calls_are(calls, now);
-        let Some(call) = &self.call else {
+        let Some(call) = &mut self.call else {
             return;
         };
         let id = call.room.id;
+        call.media.set_online(true, now);
         let away = now.saturating_sub(self.last_online);
         self.last_online = now;
         if self.around.is_elsewhere || (has_seat && away > SEAT_KEPT) {

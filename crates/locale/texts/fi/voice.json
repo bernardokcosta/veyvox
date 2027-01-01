@@ -666,8 +666,7 @@
     "localOnly": "Vain sinä näet tämän muutoksen. Muut näkevät sinut yhä.",
     "hideTile": "Piilota oma ruutuni",
     "hideScreen": "Piilota näytönjakoni ruutu",
-    "remember": "Muista ensi kerralla",
-    "notSharing": "Et jaa näyttöäsi"
+    "remember": "Muista ensi kerralla"
   },
   "layout": {
     "title": "Puhelun asettelu",

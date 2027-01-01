@@ -16,7 +16,9 @@ use crate::{
 /// A menu inside of a menu waits this long before it opens or closes.
 const HOVER: Duration = Duration::from_millis(150);
 
-const ITEM: &str = "w-[calc(100%-12px)] text-left px-2 py-1.5 mx-1.5 text-sm rounded-sm flex items-center gap-2 outline-none touch:min-h-11";
+const ITEM: &str = "w-full min-h-8 text-left px-2.5 py-1.5 text-sm rounded-lg flex items-center gap-3 outline-none transition-colors touch:min-h-11";
+/// Between groups of lines.
+const SEPARATOR: &str = "h-px bg-tint/[0.06] my-1.5 mx-1";
 const CHECK: &str = "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
 
 type Act = Rc<dyn Fn()>;
@@ -32,6 +34,8 @@ pub(crate) enum Item {
         is_crossed: bool,
         is_danger: bool,
         is_off: bool,
+        /// What it says instead once it was chosen. Only then it is done.
+        question: Option<String>,
         act: Act,
     },
     Check {
@@ -57,6 +61,7 @@ pub(crate) fn action(label: String, icon: &'static str, act: impl Fn() + 'static
         is_crossed: false,
         is_danger: false,
         is_off: false,
+        question: None,
         act: Rc::new(act),
     }
 }
@@ -68,6 +73,25 @@ impl Item {
             *is_danger = true;
         }
         self
+    }
+
+    /// The same, but it has to be chosen twice: the second time it says this.
+    pub(crate) fn asks(mut self, text: String) -> Self {
+        if let Self::Action { question, .. } = &mut self {
+            *question = Some(text);
+        }
+        self
+    }
+
+    /// Does it, if it does not ask first. Whether it was done.
+    fn choose(&self, is_asked: bool) -> bool {
+        match self {
+            Self::Action { act, question, .. } if is_asked || question.is_none() => {
+                act();
+                true
+            }
+            _ => false,
+        }
     }
 
     /// The same, with a line through its icon.
@@ -278,10 +302,12 @@ fn SheetMenu(items: Items, onclose: Callback<()>) -> Element {
 
 #[component]
 fn SheetLine(item: Items, onopen: Callback<()>, onclose: Callback<()>) -> Element {
+    let mut is_asked = use_signal(|| false);
     let Items(mut item) = item;
+    let chosen = item[0].clone();
     match item.remove(0) {
         Item::Line => rsx! {
-            div { role: "separator", class: "h-px bg-tint/[0.06] my-1 mx-1.5" }
+            div { role: "separator", class: SEPARATOR }
         },
         Item::Own(draw) => draw(onclose),
         Item::Action {
@@ -290,7 +316,8 @@ fn SheetLine(item: Items, onopen: Callback<()>, onclose: Callback<()>) -> Elemen
             is_crossed,
             is_danger,
             is_off,
-            act,
+            question,
+            ..
         } => rsx! {
             button {
                 r#type: "button",
@@ -299,13 +326,16 @@ fn SheetLine(item: Items, onopen: Callback<()>, onclose: Callback<()>) -> Elemen
                 class: if is_danger { "text-txt-danger" } else { "text-txt-primary" },
                 disabled: is_off,
                 onclick: move |_| {
-                    act();
-                    onclose.call(());
+                    if chosen.choose(is_asked()) {
+                        onclose.call(());
+                    } else {
+                        is_asked.set(true);
+                    }
                 },
                 if let Some(shape) = icon {
                     Crossed { shapes: vec![shape], is_off: is_crossed, size: 20 }
                 }
-                span { {label} }
+                span { {question.filter(|_| is_asked()).unwrap_or(label)} }
             }
         },
         Item::Check { label, is_on, act } => rsx! {
@@ -363,6 +393,8 @@ fn Panel(
     let Items(items) = items;
     let mut chosen = use_signal(|| None::<usize>);
     let mut opened = use_signal(|| None::<usize>);
+    // The one that asks whether it is meant.
+    let mut asked = use_signal(|| None::<usize>);
     let keys = items.clone();
     let choose = move |event: KeyboardEvent| {
         match event.key() {
@@ -379,9 +411,12 @@ fn Panel(
             }
             Key::Named(NamedKey::ArrowLeft) => onback.call(()),
             Key::Named(NamedKey::Enter) => match (*chosen.peek()).map(|index| &keys[index]) {
-                Some(Item::Action { act, .. }) => {
-                    act();
-                    onclose.call(());
+                Some(action @ Item::Action { .. }) => {
+                    if action.choose(*asked.peek() == *chosen.peek()) {
+                        onclose.call(());
+                    } else {
+                        asked.set(*chosen.peek());
+                    }
                 }
                 Some(Item::Check { is_on, act, .. }) => act(!is_on()),
                 Some(Item::More { .. }) => opened.set(*chosen.peek()),
@@ -397,7 +432,7 @@ fn Panel(
         div {
             role: "menu",
             tabindex: "-1",
-            class: "min-w-[180px] py-1.5 glass rounded-md animate-fade-in max-h-[calc(100vh-16px)] overflow-y-auto scrollbar-thin outline-none",
+            class: "min-w-[208px] max-w-[calc(100vw-16px)] p-1.5 glass rounded-xl animate-fade-in max-h-[calc(100vh-16px)] overflow-y-auto scrollbar-thin outline-none",
             onmounted: move |event| async move {
                 if takes_focus {
                     // Fails only if it is closed already.
@@ -412,6 +447,8 @@ fn Panel(
                     item: Items(vec![item]),
                     is_chosen: chosen() == Some(index),
                     is_open: opened() == Some(index),
+                    is_asked: asked() == Some(index),
+                    onask: move |()| asked.set(Some(index)),
                     onopen: move |is_open: bool| opened.set(is_open.then_some(index)),
                     onclose,
                 }
@@ -424,8 +461,8 @@ const fn colors(is_chosen: bool, is_danger: bool) -> &'static str {
     match (is_chosen, is_danger) {
         (false, false) => "text-txt-secondary hover:bg-accent-primary hover:text-white",
         (true, false) => "bg-accent-primary text-white",
-        (false, true) => "text-txt-danger hover:bg-accent-rose hover:text-white",
-        (true, true) => "bg-accent-rose text-white",
+        (false, true) => "text-txt-danger hover:bg-accent-rose hover:text-on-accent",
+        (true, true) => "bg-accent-rose text-on-accent",
     }
 }
 
@@ -434,6 +471,9 @@ fn Line(
     item: Items,
     is_chosen: bool,
     is_open: bool,
+    /// It was chosen once, and says what it asks.
+    is_asked: bool,
+    onask: Callback<()>,
     onopen: Callback<bool>,
     onclose: Callback<()>,
 ) -> Element {
@@ -455,9 +495,10 @@ fn Line(
         }
     });
     let Items(mut item) = item;
+    let chosen = item[0].clone();
     match item.remove(0) {
         Item::Line => rsx! {
-            div { role: "separator", class: "h-px bg-tint/[0.06] my-1 mx-1.5" }
+            div { role: "separator", class: SEPARATOR }
         },
         Item::Own(draw) => draw(onclose),
         Item::Action {
@@ -466,13 +507,15 @@ fn Line(
             is_crossed,
             is_danger,
             is_off,
-            act,
+            question,
+            ..
         } => {
             let colors = if is_off {
                 "text-txt-secondary opacity-50 cursor-default"
             } else {
-                colors(is_chosen, is_danger)
+                colors(is_chosen || is_asked, is_danger)
             };
+            let label = question.filter(|_| is_asked).unwrap_or(label);
             rsx! {
             button {
                 r#type: "button",
@@ -481,13 +524,16 @@ fn Line(
                 disabled: is_off,
                 onclick: move |event| {
                     event.stop_propagation();
-                    act();
-                    onclose.call(());
+                    if chosen.choose(is_asked) {
+                        onclose.call(());
+                    } else {
+                        onask.call(());
+                    }
                 },
                 if let Some(shape) = icon {
-                    Crossed { shapes: vec![shape], is_off: is_crossed, size: 16 }
+                    Crossed { shapes: vec![shape], is_off: is_crossed, size: 18 }
                 }
-                span { {label} }
+                span { class: "min-w-0", {label} }
             }
             }
         }
@@ -527,7 +573,7 @@ fn Line(
                     onopen.call(!is_open);
                 },
                 if let Some(shape) = icon {
-                    Icon { shape, size: 16 }
+                    Icon { shape, size: 18 }
                 }
                 span { class: "flex-1", {label} }
                 span { class: "text-txt-tertiary text-xs ml-auto", "\u{203a}" }
@@ -572,6 +618,22 @@ mod tests {
                 _ => "?",
             })
             .collect()
+    }
+
+    #[test]
+    fn what_asks_is_only_done_the_second_time() {
+        let count = Rc::new(std::cell::Cell::new(0));
+        let counted = Rc::clone(&count);
+        let item = action("delete".to_owned(), "", move || {
+            counted.set(counted.get() + 1);
+        });
+
+        assert!(item.choose(false));
+        let item = item.asks("sure?".to_owned());
+        assert!(!item.choose(false));
+        assert_eq!(count.get(), 1);
+        assert!(item.choose(true));
+        assert_eq!(count.get(), 2);
     }
 
     #[test]

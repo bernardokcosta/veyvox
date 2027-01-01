@@ -9,8 +9,6 @@ use veyvox_protocol::media::Source;
 
 use super::{OwnView, Participant};
 
-/// How many tiles are large before somebody chose any.
-const USUAL_STAGE: usize = 3;
 /// Between two tiles, and between them and the edge.
 const GAP: f64 = 8.0;
 const EDGE: f64 = 12.0;
@@ -140,12 +138,22 @@ impl Slot {
         }
     }
 
-    /// Of those that are large before somebody chose any, the lower ones come first.
+    /// The lowest one is large before somebody chose any. Others come before oneself, and the
+    /// own share is last: it would show this screen inside of itself.
     const fn rank(&self) -> u8 {
-        match self {
-            Self::Tile(tile) if tile.is_screen => 0,
-            Self::Tile(tile) if tile.person.has_camera => 1,
-            _ => 2,
+        let Self::Tile(Tile {
+            person, is_screen, ..
+        }) = self
+        else {
+            return 2;
+        };
+        match (person.is_own, *is_screen, person.has_camera) {
+            (false, true, _) => 0,
+            (false, false, true) => 1,
+            (false, false, false) => 2,
+            (true, false, true) => 3,
+            (true, false, false) => 4,
+            (true, true, _) => 5,
         }
     }
 }
@@ -199,7 +207,8 @@ impl Arrangement {
     }
 
     /// The tiles that are large, of those in the order of somebody. Until they chose, or when
-    /// everything they chose is gone, those are shared screens, then cameras.
+    /// everything they chose is gone, that is one: a shared screen, else a camera, else
+    /// anybody.
     pub(crate) fn staged(&self, tiles: &[Slot]) -> Vec<SlotKey> {
         if let Some(chosen) = &self.staged {
             let is_there = |key| tiles.iter().any(|tile| tile.key() == key);
@@ -216,9 +225,8 @@ impl Arrangement {
                 return staged;
             }
         }
-        let mut first: Vec<_> = tiles.iter().collect();
-        first.sort_by_key(|tile| tile.rank());
-        first.iter().take(USUAL_STAGE).map(|it| it.key()).collect()
+        let first = tiles.iter().min_by_key(|tile| tile.rank());
+        first.map(Slot::key).into_iter().collect()
     }
 
     /// Two tiles take each other's place, and on the stage also their size.
@@ -315,6 +323,13 @@ mod tests {
         }
     }
 
+    const fn both(id: u64) -> Participant {
+        Participant {
+            has_camera: true,
+            ..sharing(id)
+        }
+    }
+
     const fn key(id: u64) -> TileKey {
         TileKey {
             user: UserId::new(id),
@@ -360,10 +375,7 @@ mod tests {
 
     #[test]
     fn a_shared_screen_stands_for_who_shows_no_camera() {
-        let both = Participant {
-            has_camera: true,
-            ..sharing(3)
-        };
+        let both = both(3);
 
         let tiles = tiles(&[person(1), sharing(2), both], ALL);
 
@@ -398,10 +410,7 @@ mod tests {
         arrangement.swap(&before, slot(1), slot(3), false);
 
         // The second begins to share with a camera, and a fourth comes.
-        let both = Participant {
-            has_camera: true,
-            ..sharing(2)
-        };
+        let both = both(2);
         let mut after = slots(&[person(1), both, person(3), person(4)], &[]);
         arrangement.sort(&mut after);
 
@@ -411,16 +420,39 @@ mod tests {
         );
     }
 
+    #[rstest]
+    #[case::a_share(&[person(1), person(2), filmed(3), sharing(4)], screen_slot(4))]
+    #[case::a_camera(&[filmed(1), person(2), filmed(3)], slot(3))]
+    #[case::somebody_else(&[filmed(1), person(2)], slot(2))]
+    #[case::not_the_own_share(&[both(1), person(2)], slot(2))]
+    #[case::alone(&[both(1)], slot(1))]
+    fn one_is_large_before_somebody_chooses(
+        #[case] people: &[Participant],
+        #[case] expected: SlotKey,
+    ) {
+        let staged = Arrangement::default().staged(&slots(people, &[]));
+
+        assert_eq!(staged, [expected]);
+    }
+
     #[test]
-    fn screens_and_cameras_are_large_before_somebody_chooses() {
-        let tiles = slots(
-            &[person(1), person(2), filmed(3), sharing(4), person(5)],
-            &[],
-        );
+    fn a_call_of_two_with_a_share_has_somebody_in_the_strip() {
+        let tiles = slots(&[person(1), both(2)], &[]);
 
         let staged = Arrangement::default().staged(&tiles);
 
-        assert_eq!(staged, [screen_slot(4), slot(3), slot(1)]);
+        let others = tiles.iter().filter(|it| !staged.contains(&it.key()));
+        assert_eq!(others.count(), 2);
+    }
+
+    #[test]
+    fn several_are_large_once_somebody_puts_them_there() {
+        let tiles = slots(&[person(1), person(2), person(3)], &[]);
+        let mut arrangement = Arrangement::default();
+
+        arrangement.put(&tiles, slot(3), Zone::Stage);
+
+        assert_eq!(arrangement.staged(&tiles), [slot(2), slot(3)]);
     }
 
     #[test]
@@ -450,12 +482,12 @@ mod tests {
         let tiles = slots(&[person(1), person(2), person(3), person(4)], &[]);
         let mut arrangement = Arrangement::default();
 
-        arrangement.swap(&tiles, slot(1), slot(4), true);
+        arrangement.swap(&tiles, slot(2), slot(4), true);
 
         let mut sorted = tiles.clone();
         arrangement.sort(&mut sorted);
-        assert_eq!(slot_keys(&sorted), [slot(4), slot(2), slot(3), slot(1)]);
-        assert_eq!(arrangement.staged(&sorted), [slot(4), slot(2), slot(3)]);
+        assert_eq!(slot_keys(&sorted), [slot(1), slot(4), slot(3), slot(2)]);
+        assert_eq!(arrangement.staged(&sorted), [slot(4)]);
     }
 
     #[test]
@@ -464,11 +496,9 @@ mod tests {
         assert_ne!(game, RoomKey::of("chess", "2"));
         assert_eq!(game, RoomKey::of("chess", "1"));
         let before = slots(&[person(1), person(2)], &[game]);
-        let usual = Arrangement::default().staged(&before);
-        assert_eq!(usual, [slot(1), slot(2), SlotKey::Game(game)]);
-
         let mut arrangement = Arrangement::default();
-        arrangement.put(&before, slot(1), Zone::Strip);
+        arrangement.put(&before, SlotKey::Game(game), Zone::Stage);
+        assert_eq!(arrangement.staged(&before), [slot(2), SlotKey::Game(game)]);
         arrangement.swap(&before, slot(2), SlotKey::Game(game), true);
 
         let mut after = before.clone();

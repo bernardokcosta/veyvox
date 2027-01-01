@@ -94,6 +94,7 @@ fn line(label: String, is_possible: bool, act: impl Fn() + 'static) -> Item {
         is_crossed: false,
         is_danger: false,
         is_off: !is_possible,
+        question: None,
         act: Rc::new(act),
     }
 }

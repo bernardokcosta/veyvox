@@ -70,7 +70,7 @@
     "explanation": "Du får då inga meddelanden från denna konversation. Andra medlemmar ser ett systemmeddelande."
   },
   "search": {
-    "trigger": "Hitta eller starta en konversation",
+    "trigger": "Hitta en konversation",
     "placeholder": "Sök…",
     "emptyHint": "Sök en användare för att börja chatta",
     "conversations": "Konversationer",

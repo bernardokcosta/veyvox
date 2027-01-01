@@ -72,7 +72,7 @@
     "explanation": "Przestaniesz otrzymywać wiadomości z tej rozmowy. Pozostali członkowie zobaczą komunikat systemowy."
   },
   "search": {
-    "trigger": "Znajdź lub rozpocznij rozmowę",
+    "trigger": "Znajdź rozmowę",
     "placeholder": "Szukaj…",
     "emptyHint": "Znajdź użytkownika, aby zacząć rozmawiać",
     "conversations": "Rozmowy",

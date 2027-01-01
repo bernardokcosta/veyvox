@@ -73,6 +73,7 @@ fn start_games(server: &Server) {
         if let Err(failure) = app.start_games().await {
             tracing::error!(%failure, "games cannot be played");
         }
+        app.prepare_games().await;
     });
     every(server, SECOND, "letting games go on", |server| async move {
         // By itself: a game that takes long does not hold up the others.

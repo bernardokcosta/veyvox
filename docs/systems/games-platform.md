@@ -226,6 +226,9 @@ objects of the language, `console` (into the log of the server), `crypto.getRand
 file. Calls to `host` answer at once. A method may return a promise, if that promise needs nothing from outside to
 settle.
 
+Compiling the engine takes seconds after an update of Veyvox. The server does it in the background when it starts, if a
+game in JavaScript is installed and not switched off, so that the first room does not wait for it.
+
 ### In WebAssembly
 
 `entry.server` may be a `.wasm` file (`apiVersion: 2`): a WASI command program that reads its standard input and

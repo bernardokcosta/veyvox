@@ -179,7 +179,7 @@ pub(super) fn Main() -> Element {
                         members,
                     }
                 } else {
-                    Icon { shape: shapes::PERSON, class: "text-txt-tertiary flex-shrink-0" }
+                    Pictures { faces, is_group: false, icon, size: 24 }
                     div { class: "flex items-center gap-1.5 min-w-0",
                         span { class: "font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate", {name} }
                         if is_bot {

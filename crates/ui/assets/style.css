@@ -1601,11 +1601,11 @@ video {
 .-top-2 {
   top: -0.5rem;
 }
+.-top-5 {
+  top: -1.25rem;
+}
 .-top-\[10px\] {
   top: -10px;
-}
-.-top-\[18px\] {
-  top: -18px;
 }
 .-top-\[1px\] {
   top: -1px;
@@ -1633,6 +1633,9 @@ video {
 }
 .bottom-24 {
   bottom: 6rem;
+}
+.bottom-5 {
+  bottom: 1.25rem;
 }
 .bottom-6 {
   bottom: 1.5rem;
@@ -2034,6 +2037,9 @@ video {
 }
 .ml-auto {
   margin-left: auto;
+}
+.mr-0\.5 {
+  margin-right: 0.125rem;
 }
 .mr-1 {
   margin-right: 0.25rem;
@@ -2473,6 +2479,9 @@ video {
 .min-h-8 {
   min-height: 2rem;
 }
+.min-h-9 {
+  min-height: 2.25rem;
+}
 .min-h-\[200px\] {
   min-height: 200px;
 }
@@ -2626,9 +2635,6 @@ video {
 .w-\[260px\] {
   width: 260px;
 }
-.w-\[270px\] {
-  width: 270px;
-}
 .w-\[280px\] {
   width: 280px;
 }
@@ -2751,6 +2757,9 @@ video {
 }
 .min-w-\[200px\] {
   min-width: 200px;
+}
+.min-w-\[208px\] {
+  min-width: 208px;
 }
 .min-w-\[20px\] {
   min-width: 20px;
@@ -2931,14 +2940,6 @@ video {
 }
 .translate-x-full {
   --tw-translate-x: 100%;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-.translate-y-0 {
-  --tw-translate-y: 0px;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-.translate-y-4 {
-  --tw-translate-y: 1rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 .-rotate-90 {
@@ -3287,6 +3288,14 @@ video {
   margin-top: calc(2px * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(2px * var(--tw-space-y-reverse));
 }
+.divide-y > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-y-reverse: 0;
+  border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+}
+.divide-tint\/\[0\.06\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(var(--tint) / calc(0.06 * var(--tint-strength)));
+}
 .self-start {
   align-self: flex-start;
 }
@@ -3366,9 +3375,6 @@ video {
 }
 .rounded-\[20px\] {
   border-radius: 20px;
-}
-.rounded-\[28px\] {
-  border-radius: 28px;
 }
 .rounded-\[2px\] {
   border-radius: 2px;
@@ -5084,6 +5090,9 @@ video {
     background-color: rgb(var(--tint) / calc(0.15 * var(--tint-strength)));
     border-radius: 100px;
   }
+.\[container-type\:size\] {
+  container-type: size;
+}
 .\[overflow-wrap\:anywhere\] {
   overflow-wrap: anywhere;
 }
@@ -5869,6 +5878,12 @@ video {
    radius of its own: docs/systems/design-system.md says which class is for what. */
   [data-viewport="desktop"] .desktop\:fixed.inset-0 { top: var(--titlebar-inset); }
 
+.placeholder\:truncate::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .placeholder\:text-txt-tertiary::placeholder {
   --tw-text-opacity: 1;
   color: rgb(var(--text-tertiary) / var(--tw-text-opacity, 1));
@@ -5896,11 +5911,6 @@ video {
 
 .empty\:hidden:empty {
   display: none;
-}
-
-.focus-within\:translate-y-0:focus-within {
-  --tw-translate-y: 0px;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
 .focus-within\:opacity-100:focus-within {
@@ -6083,6 +6093,10 @@ video {
     background-color: rgb(var(--status-online) / 0.2);
   }
 
+  .hover\:bg-status-online\/30:hover {
+    background-color: rgb(var(--status-online) / 0.3);
+  }
+
   .hover\:bg-surface-base:hover {
     --tw-bg-opacity: 1;
     background-color: rgb(var(--bg-base) / var(--tw-bg-opacity, 1));
@@ -6180,6 +6194,11 @@ video {
 
   .hover\:text-accent-rose\/80:hover {
     color: rgb(var(--accent-rose) / 0.8);
+  }
+
+  .hover\:text-on-accent:hover {
+    --tw-text-opacity: 1;
+    color: rgb(var(--on-accent) / var(--tw-text-opacity, 1));
   }
 
   .hover\:text-txt-danger:hover {
@@ -6423,11 +6442,6 @@ video {
 
 @media (hover: hover) and (pointer: fine) {
 
-  .group\/voice:hover .group-hover\/voice\:translate-y-0 {
-    --tw-translate-y: 0px;
-    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-  }
-
   .group:hover .group-hover\:scale-105 {
     --tw-scale-x: 1.05;
     --tw-scale-y: 1.05;
@@ -6513,10 +6527,6 @@ video {
   }
 
   .group\/tile:hover .group-hover\/tile\:opacity-100 {
-    opacity: 1;
-  }
-
-  .group\/voice:hover .group-hover\/voice\:opacity-100 {
     opacity: 1;
   }
 
@@ -6782,6 +6792,33 @@ video {
   }
 }
 
+.\[\&\+\&\]\:hidden+.\[\&\+\&\]\:hidden {
+  display: none;
+}
+
 .\[\&\>span\]\:whitespace-pre-wrap>span {
   white-space: pre-wrap;
+}
+
+@container(max-height:110px) {
+
+  .\[\@container\(max-height\:110px\)\]\:-translate-y-2 {
+    --tw-translate-y: -0.5rem;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  }
+
+  .\[\@container\(max-height\:110px\)\]\:scale-\[0\.65\] {
+    --tw-scale-x: 0.65;
+    --tw-scale-y: 0.65;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  }
+}
+
+@container(max-height:80px) {
+
+  .\[\@container\(max-height\:80px\)\]\:scale-\[0\.45\] {
+    --tw-scale-x: 0.45;
+    --tw-scale-y: 0.45;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  }
 }

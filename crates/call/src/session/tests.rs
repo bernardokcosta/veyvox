@@ -352,7 +352,6 @@ impl Scene {
         self.act(|it, now| it.set_online(false, now));
         self.wait(away);
         self.act(|it, now| {
-            it.set_online(true, now);
             it.set_surroundings(
                 Surroundings {
                     is_elsewhere,
@@ -543,6 +542,37 @@ fn a_new_session_takes_the_seat_again() {
 
     assert_eq!(scene.said, [ClientEvent::VoiceJoin { channel_id: VOICE }]);
     assert_eq!(scene.session.connection(), Connection::Connected);
+}
+
+#[test]
+fn a_new_session_is_not_asked_what_was_meant_for_the_old_one() {
+    let mut scene = Scene::in_channel();
+    scene.act(|it, now| it.set_online(false, now));
+    scene.act(Session::toggle_camera);
+    assert_eq!(cameras(&scene), 0);
+
+    scene.act(|it, now| it.renewed(&[], false, now));
+
+    // Only what the new seat asks for.
+    assert_eq!(scene.joins(), 1);
+    assert_eq!(cameras(&scene), 1);
+}
+
+#[test]
+fn a_session_that_goes_on_is_asked_what_waited() {
+    let mut scene = Scene::in_channel();
+    scene.act(|it, now| it.set_online(false, now));
+    scene.act(Session::toggle_camera);
+
+    scene.act(|it, now| it.set_online(true, now));
+
+    assert_eq!(scene.joins(), 0);
+    assert_eq!(cameras(&scene), 1);
+}
+
+fn cameras(scene: &Scene) -> usize {
+    let published = scene.published().into_iter();
+    published.filter(|it| *it == Source::Camera).count()
 }
 
 #[test]

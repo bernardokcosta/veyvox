@@ -70,7 +70,7 @@
     "explanation": "Du mottar da ingen meldinger fra denne samtalen. Andre medlemmer ser en systemmelding."
   },
   "search": {
-    "trigger": "Finn eller start en samtale",
+    "trigger": "Finn en samtale",
     "placeholder": "Søk…",
     "emptyHint": "Søk opp en bruker for å chatte",
     "conversations": "Samtaler",

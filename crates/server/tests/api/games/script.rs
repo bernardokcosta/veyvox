@@ -1,10 +1,16 @@
 //! Games in JavaScript, as they were for the server before this one.
 
-use std::{env, path::PathBuf};
+use std::{env, fs, path::PathBuf};
 
 use serde_json::{Value, json};
 
-use super::{Table, fixture::files, install, local};
+use super::{
+    Publisher, Table,
+    fixture::files,
+    install,
+    install::{games_in, names, restarted},
+    local,
+};
 use crate::common::TestServer;
 
 /// Everything a published game uses of the interface for plugins, version 1.
@@ -103,6 +109,48 @@ async fn a_game_in_javascript_is_played() {
 }
 
 #[tokio::test]
+async fn the_engine_is_ready_before_somebody_opens_a_room() {
+    let Some(engine) = engine() else {
+        eprintln!("left out: there is no engine");
+        return;
+    };
+    let server = TestServer::start_with(|config| {
+        local(config);
+        config.settings.games.engine = Some(engine);
+    })
+    .await;
+    let alice = server.person("alice").await;
+    let publisher = Publisher::start().await;
+    let mut files = files();
+    files.push(("server.mjs", GAME.into()));
+    install(&alice, &publisher.publish_files(&manifest(), &files))
+        .await
+        .ok();
+    let compiled = games_in(&server).join(".engine");
+    fs::remove_dir_all(&compiled).unwrap();
+
+    restarted(&server, |_| {}).await.prepare_games().await;
+
+    assert_eq!(names(compiled).len(), 1);
+}
+
+#[tokio::test]
+async fn without_a_game_that_needs_it_the_engine_is_not_compiled() {
+    let server = TestServer::start_with(|config| {
+        local(config);
+        config.settings.games.engine = engine();
+    })
+    .await;
+    let alice = server.person("alice").await;
+    let publisher = Publisher::start().await;
+    install(&alice, &publisher.publish(&json!({}))).await.ok();
+
+    restarted(&server, |_| {}).await.prepare_games().await;
+
+    assert!(!games_in(&server).join(".engine").exists());
+}
+
+#[tokio::test]
 async fn a_server_without_the_engine_says_so() {
     let server = TestServer::start_with(|config| {
         local(config);
@@ -110,7 +158,7 @@ async fn a_server_without_the_engine_says_so() {
     })
     .await;
     let alice = server.person("alice").await;
-    let publisher = super::Publisher::start().await;
+    let publisher = Publisher::start().await;
     let mut files = files();
     files.push(("server.mjs", GAME.into()));
 

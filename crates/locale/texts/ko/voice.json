@@ -659,8 +659,7 @@
     "localOnly": "이 변경은 나에게만 보입니다. 다른 사람들은 계속 나를 볼 수 있습니다.",
     "hideTile": "내 타일 숨기기",
     "hideScreen": "내 화면 공유 타일 숨기기",
-    "remember": "다음에도 기억하기",
-    "notSharing": "화면을 공유하고 있지 않습니다"
+    "remember": "다음에도 기억하기"
   },
   "layout": {
     "title": "통화 레이아웃",

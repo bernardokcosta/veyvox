@@ -666,8 +666,7 @@
     "localOnly": "Bara du ser den här ändringen. Andra ser dig fortfarande.",
     "hideTile": "Dölj min ruta",
     "hideScreen": "Dölj rutan för min skärmdelning",
-    "remember": "Kom ihåg till nästa gång",
-    "notSharing": "Du delar inte din skärm"
+    "remember": "Kom ihåg till nästa gång"
   },
   "layout": {
     "title": "Samtalslayout",

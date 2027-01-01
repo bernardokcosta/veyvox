@@ -666,8 +666,7 @@
     "localOnly": "Bu değişikliği yalnızca sen görürsün. Diğerleri seni görmeye devam eder.",
     "hideTile": "Kutumu gizle",
     "hideScreen": "Ekran paylaşımı kutumu gizle",
-    "remember": "Bir dahaki sefer için hatırla",
-    "notSharing": "Ekranını paylaşmıyorsun"
+    "remember": "Bir dahaki sefer için hatırla"
   },
   "layout": {
     "title": "Arama düzeni",
