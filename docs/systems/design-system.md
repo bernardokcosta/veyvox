@@ -158,6 +158,7 @@ attributes. A new animation that goes on without end needs a still state there.
 | Var | Role |
 |-----|------|
 | `--bg-base` | App background |
+| `--bg-bar` | The bar of the window. No surface below it has this colour, so that it always stands out |
 | `--bg-channel` | Column of the channels (dark #1a1a23) |
 | `--bg-chat` | Conversation (dark #13131a) |
 | `--bg-members` | Member list |

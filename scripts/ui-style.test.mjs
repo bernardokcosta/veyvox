@@ -77,12 +77,18 @@ const lights = new Map([...light.matchAll(/--([\w-]+):\s*(\d+) (\d+) (\d+);/g)]
   .map(([, name, ...channels]) => [name, luminance(channels.map(Number))]));
 
 test('neighbouring surfaces of the light theme differ, lightest in the conversation', () => {
-  const steps = ['bg-base', 'bg-channel', 'bg-chat', 'bg-card'].map((name) => lights.get(name));
+  const steps = ['bg-bar', 'bg-base', 'bg-channel', 'bg-chat', 'bg-card'].map((name) => lights.get(name));
   steps.slice(1).forEach((step, at) => {
     assert.ok(step > steps[at]);
     assert.ok(contrast(step, steps[at]) >= 1.1);
   });
   assert.ok(contrast(lights.get('bg-elevated'), lights.get('bg-channel')) >= 1.15);
+});
+
+test('the name on the bar of the window can be read in the light theme', () => {
+  for (const text of ['text-secondary', 'text-tertiary']) {
+    assert.ok(contrast(lights.get(text), lights.get('bg-bar')) >= 4.5, text);
+  }
 });
 
 test('every text of the light theme can be read on every surface', () => {

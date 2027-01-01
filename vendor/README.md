@@ -57,6 +57,7 @@ the patch.
 - Boxes end between pixels of the screen, so a thin line stays on a screen with a density such
   as 2.625.
 - Boxes of inline elements: background, border, padding and round corners, over several lines.
+  Nothing around a line is painted again as one of them.
 - `backdrop-filter` with round corners, below opacity and in isolated elements.
 - Children with a `z-index` are cut off, see above.
 - Behind a page is the colour of the innermost element that covers it, not only that of `html`

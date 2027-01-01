@@ -70,6 +70,10 @@ pub(crate) fn inline_fragments<'a>(
     // The elements around the run before, from the outermost one, and their parts.
     let mut open: Vec<(NodeId, Option<usize>)> = Vec::new();
     let mut path = Vec::new();
+    // Veyvox: a line with a block beside it is in a box of its own, which no element knows as
+    // its parent. What is around that box is not part of the line.
+    let root = doc.get_node(inline_root_id).filter(|root| root.is_anonymous());
+    let around_root = root.and_then(|root| root.parent);
     for line in lines {
         open.clear();
         for item in line.items() {
@@ -78,7 +82,7 @@ pub(crate) fn inline_fragments<'a>(
             };
             path.clear();
             let mut next = Some(glyph_run.style().brush.id);
-            while let Some(node_id) = next.filter(|id| *id != inline_root_id) {
+            while let Some(node_id) = next.filter(|id| *id != inline_root_id && Some(*id) != around_root) {
                 path.push(node_id);
                 next = doc.get_node(node_id).and_then(|node| node.parent);
             }
@@ -592,6 +596,45 @@ mod inline_box_tests {
             _ => None,
         });
         fills.collect()
+    }
+
+    /// Veyvox: what is around a line of text was painted again as a box of that line, if the
+    /// line has a block beside it and so no element of its own.
+    #[test]
+    fn what_is_around_a_line_is_no_part_of_it() {
+        let mut doc = BaseDocument::new(DocumentConfig {
+            viewport: Some(Viewport::new(800, 300, 1.0, ColorScheme::Light)),
+            ..Default::default()
+        });
+        let root = doc.root_node().id;
+        let mut mutator = doc.mutate();
+        let html = mutator.create_element(qual_name!("html"), vec![]);
+        let around = mutator.create_element(qual_name!("div"), vec![]);
+        let inside = mutator.create_element(qual_name!("div"), vec![]);
+        let span = mutator.create_element(qual_name!("span"), vec![]);
+        let beside = mutator.create_element(qual_name!("div"), vec![]);
+        for block in [html, around, inside, beside] {
+            mutator.set_style_property(block, "display", "block");
+        }
+        mutator.set_style_property(around, "width", "400px");
+        mutator.set_style_property(around, "background-color", "red");
+        mutator.set_style_property(span, "background-color", "blue");
+        let text = mutator.create_text_node("one");
+        mutator.append_children(span, &[text]);
+        mutator.append_children(inside, &[span, beside]);
+        mutator.append_children(around, &[inside]);
+        mutator.append_children(html, &[around]);
+        mutator.append_children(root, &[html]);
+        drop(mutator);
+        doc.resolve(0.0);
+
+        let mut scene = Scene::new();
+        crate::paint_scene(&mut scene, &mut doc, 1.0, 800, 300, 0, 0);
+
+        assert_eq!(red(&scene.commands).len(), 1);
+        let blue = anyrender::Paint::Solid(peniko::color::palette::css::BLUE);
+        let is_blue = |it: &&RenderCommand| matches!(it, RenderCommand::Fill(fill) if fill.brush == blue);
+        assert_eq!(scene.commands.iter().filter(is_blue).count(), 1);
     }
 
     #[test]

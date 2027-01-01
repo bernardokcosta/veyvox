@@ -551,6 +551,7 @@ video {
     color-scheme: dark;
     /* ── Matte Surfaces (RGB channels for Tailwind opacity support) ── */
     --bg-base: 11 11 16;
+    --bg-bar: 35 35 46;
     --bg-channel: 26 26 35;
     --bg-chat: 19 19 26;
     --bg-members: 26 26 35;
@@ -631,6 +632,7 @@ video {
        what floats or is raised. `scripts/ui-style.test.mjs` keeps the steps and
        the contrast of text. */
     --bg-base: 212 212 226;
+    --bg-bar: 198 198 215;
     --bg-channel: 226 226 237;
     --bg-chat: 243 243 248;
     --bg-members: 226 226 237;
@@ -3922,6 +3924,10 @@ video {
 }
 .bg-status-online\/20 {
   background-color: rgb(var(--status-online) / 0.2);
+}
+.bg-surface-bar {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--bg-bar) / var(--tw-bg-opacity, 1));
 }
 .bg-surface-base {
   --tw-bg-opacity: 1;
