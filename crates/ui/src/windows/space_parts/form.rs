@@ -115,16 +115,14 @@ pub(crate) fn SavePill(
 
 /// Goes back to where this page was opened.
 #[component]
-pub(crate) fn BackPill(label: String, onpress: Callback<()>) -> Element {
+pub(crate) fn BackButton(label: String, onpress: Callback<()>) -> Element {
     rsx! {
-        div { class: "flex pb-3",
-            button {
-                r#type: "button",
-                class: "glass-bubble rounded-full px-3 py-1.5 flex items-center gap-1 text-sm text-txt-tertiary hover:text-txt-secondary transition-colors touch:min-h-10",
-                onclick: move |_| onpress.call(()),
-                Drawn { shape: BACK, size: 16 }
-                {label}
-            }
+        button {
+            r#type: "button",
+            class: "btn btn-small btn-quiet",
+            onclick: move |_| onpress.call(()),
+            Drawn { shape: BACK, size: 14 }
+            {label}
         }
     }
 }
@@ -136,9 +134,6 @@ pub(crate) fn ChoiceRow(
     hint: String,
     is_on: bool,
     #[props(default)] is_off: bool,
-    /// Without room between the two texts.
-    #[props(default)]
-    is_dense: bool,
     onchoose: Callback<()>,
 ) -> Element {
     let color = match (is_on, is_off) {
@@ -156,11 +151,7 @@ pub(crate) fn ChoiceRow(
             Radio { is_on, class: "mt-0.5" }
             div {
                 div { class: "text-sm font-medium text-txt-primary", {label} }
-                div {
-                    class: "text-xs text-txt-tertiary",
-                    class: if !is_dense { "mt-0.5" },
-                    {hint}
-                }
+                div { class: "text-xs text-txt-tertiary", {hint} }
             }
         }
     }

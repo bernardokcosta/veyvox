@@ -26,7 +26,6 @@ pub(super) fn VoiceQuality(value: i64, can_edit: bool, onsave: Callback<(i64, Re
                         label: texts.fill("spaces:channel.settings.voiceQuality.option", &[("value", &bitrate)]),
                         hint: texts.get(&format!("spaces:channel.settings.voiceQuality.description.{bitrate}")),
                         is_on: shown == bitrate,
-                        is_dense: true,
                         is_off: !can_edit || pending().is_some(),
                         onchoose: move |()| {
                             if bitrate == value {

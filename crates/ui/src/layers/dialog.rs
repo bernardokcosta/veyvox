@@ -66,6 +66,9 @@ pub(crate) fn Dialog(
     #[props(default, into)] title: Option<String>,
     #[props(default)] width: Width,
     #[props(default)] on_phone: OnPhone,
+    /// What is in it scrolls by itself, and has the look of the settings.
+    #[props(default)]
+    is_bare: bool,
     onclose: Callback<()>,
     children: Element,
 ) -> Element {
@@ -76,8 +79,9 @@ pub(crate) fn Dialog(
         let (place, look) = on_phone.classes();
         (place, look.to_owned())
     } else {
+        let corners = if is_bare { "rounded-xl" } else { "rounded-lg" };
         let look = format!(
-            "relative {} w-full mx-4 max-h-[calc(100vh-2rem-var(--titlebar-inset))] flex flex-col glass-modal rounded-lg animate-slide-up",
+            "relative {} w-full mx-4 max-h-[calc(100vh-2rem-var(--titlebar-inset))] flex flex-col glass-modal {corners} animate-slide-up",
             width.class()
         );
         ("items-center", look)
@@ -110,7 +114,11 @@ pub(crate) fn Dialog(
                             }
                         }
                     }
-                    div { class: "p-4 overflow-y-auto scrollbar-thin flex-1 min-h-0", {children} }
+                    div {
+                        class: "flex-1 min-h-0",
+                        class: if is_bare { "flex flex-col" } else { "p-4 overflow-y-auto scrollbar-thin" },
+                        {children}
+                    }
                 }
             }
         }

@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Soundboard",
   "create": {
-    "title": "Space erstellen",
     "icon": {
       "upload": "Hochladen",
       "previewAlt": "Vorschau des Symbols",
@@ -14,7 +13,6 @@
       "placeholder": "Mein großartiger Space",
       "required": "Gib dem Space einen Namen"
     },
-    "visibilityLabel": "Sichtbarkeit",
     "description": {
       "label": "Beschreibung",
       "placeholder": "Eine kurze Beschreibung deines Space…",
@@ -165,6 +163,8 @@
       "invalidDomain": "Die Domain der Einladung ist ungültig."
     },
     "title": "Einem Space beitreten",
+    "way": "Beitreten",
+    "hint": "Füge den Link oder Code ein, den du bekommen hast.",
     "invitePlaceholder": "z. B. abc123 oder https://instance.com/join/abc123",
     "submit": "Space beitreten",
     "submitting": "Beitritt läuft…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Direktnachrichten",
     "addSpace": "Space hinzufügen",
-    "joinSpace": "Space beitreten",
     "folder": {
       "tooltip_one": "Ordner ({{count}})",
       "tooltip_other": "Ordner ({{count}})",
@@ -583,10 +582,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Space erstellen",
-      "joinSpace": "Space beitreten"
-    },
     "muteUser": "Nutzer stummschalten"
   },
   "main": {

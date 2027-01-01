@@ -44,7 +44,7 @@ fn Missing(desk: AlbumDesk, space: SpaceId, can_create: bool) -> Element {
     let texts = use_texts();
     let is_busy = (desk.is_busy)();
     rsx! {
-        div { class: "rounded-xl border border-border-soft bg-surface-elevated/50 p-5 text-center",
+        div { class: "card p-5 text-center",
             p { class: "text-sm text-txt-secondary", {texts.get("spaces:stickers.empty")} }
             if can_create {
                 button {
@@ -66,7 +66,7 @@ fn Album(desk: AlbumDesk, album: ReadSignal<AlbumView>) -> Element {
     let texts = use_texts();
     let shown = album.read();
     rsx! {
-        div { class: "rounded-xl border border-border-soft bg-surface-elevated/50 p-4",
+        div { class: "card p-4",
             div { class: "flex flex-wrap items-center justify-between gap-3",
                 div {
                     h3 { class: "text-sm font-semibold text-txt-primary", {shown.name.clone()} }

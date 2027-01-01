@@ -5,15 +5,15 @@ use veyvox_protocol::soundboard::{
 };
 
 use crate::{
-    parts::{NumberField, Toggle},
+    parts::{NumberField, SwitchRow},
     soundboard::{SoundLibrary, use_board},
     tasks::Keeper,
     texts::use_texts,
+    windows::space_parts::{Failed, PageTitle},
 };
 
 #[expect(clippy::cast_precision_loss, reason = "it is 100")]
 const MOST_SOUNDS: f64 = MAX_SOUNDS as f64;
-const ROW: &str = "flex items-center justify-between gap-3 text-sm text-txt-secondary";
 
 /// What somebody wants to allow. A field can be empty for a while.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -62,8 +62,8 @@ pub(super) fn Soundboard(space: SpaceId) -> Element {
     let board = use_board();
     let known = board.settings_of(space);
     rsx! {
-        div { class: "space-y-6",
-            h2 { class: "text-xl font-semibold text-txt-primary", {texts.get("voice:soundboard.title")} }
+        div { class: "space-y-5",
+            PageTitle { text: texts.get("voice:soundboard.title") }
             if let Some(known) = known {
                 Limits { space, known }
             }
@@ -114,26 +114,20 @@ fn Limits(space: SpaceId, known: ReadSignal<SoundboardSettings>) -> Element {
         ..
     } = draft();
     rsx! {
-        div { class: "space-y-4",
-            div { class: ROW,
-                span { {texts.get("voice:soundboard.enabled")} }
-                Toggle {
-                    is_on: is_enabled,
-                    is_off_limits: is_saving(),
-                    name: texts.get("voice:soundboard.enabled"),
-                    onchange: move |is_on| change(&|draft| draft.is_enabled = is_on),
-                }
+        div { class: "card p-4 space-y-4",
+            SwitchRow {
+                label: texts.get("voice:soundboard.enabled"),
+                is_on: is_enabled,
+                is_off_limits: is_saving(),
+                onchange: move |is_on| change(&|draft| draft.is_enabled = is_on),
             }
-            div { class: ROW,
-                span { {texts.get("voice:soundboard.memberUploads")} }
-                Toggle {
-                    is_on: takes_from_members,
-                    is_off_limits: is_saving(),
-                    name: texts.get("voice:soundboard.memberUploads"),
-                    onchange: move |is_on| change(&|draft| draft.takes_from_members = is_on),
-                }
+            SwitchRow {
+                label: texts.get("voice:soundboard.memberUploads"),
+                is_on: takes_from_members,
+                is_off_limits: is_saving(),
+                onchange: move |is_on| change(&|draft| draft.takes_from_members = is_on),
             }
-            div { class: "text-sm text-txt-secondary",
+            div { class: "text-sm text-txt-primary",
                 {texts.get("voice:soundboard.maxDuration")}
                 div { class: "flex items-center gap-3 mt-2",
                     NumberField {
@@ -145,10 +139,10 @@ fn Limits(space: SpaceId, known: ReadSignal<SoundboardSettings>) -> Element {
                         is_off_limits: is_saving(),
                         onchange: move |seconds| change(&|draft| draft.seconds = seconds),
                     }
-                    span { class: "text-txt-tertiary", {texts.get("voice:soundboard.maxDurationHint")} }
+                    span { class: "text-xs text-txt-tertiary", {texts.get("voice:soundboard.maxDurationHint")} }
                 }
             }
-            div { class: "text-sm text-txt-secondary",
+            div { class: "text-sm text-txt-primary",
                 {texts.get("voice:soundboard.maxSounds")}
                 div { class: "mt-2",
                     NumberField {
@@ -164,21 +158,21 @@ fn Limits(space: SpaceId, known: ReadSignal<SoundboardSettings>) -> Element {
             }
             p { class: "text-xs text-txt-tertiary", {texts.get("voice:soundboard.policyHint")} }
             if let Some(problem) = problem() {
-                p { role: "alert", class: "text-sm text-accent-rose", {problem} }
+                Failed { text: problem }
             }
             if changed.read().is_some() {
-                div { class: "flex gap-3",
+                div { class: "flex gap-2",
                     button {
                         r#type: "button",
                         disabled: is_saving() || draft().settings().is_none(),
-                        class: "bg-accent-primary text-white px-4 py-2 rounded-lg disabled:opacity-40 touch:min-h-10",
+                        class: "btn btn-primary",
                         onclick: save,
                         {texts.get(if is_saving() { "common:states.loading" } else { "common:actions.save" })}
                     }
                     button {
                         r#type: "button",
                         disabled: is_saving(),
-                        class: "text-txt-tertiary",
+                        class: "btn btn-quiet",
                         onclick: move |_| changed.set(None),
                         {texts.get("common:actions.cancel")}
                     }

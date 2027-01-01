@@ -75,7 +75,7 @@ pub(super) fn MemberRow(
     rsx! {
         div {
             div {
-                class: "flex items-center justify-between p-2 rounded transition-colors",
+                class: "flex items-center justify-between gap-3 p-2 rounded-lg transition-colors",
                 class: if can_open { "cursor-pointer hover:bg-interactive-hover" },
                 class: if is_open { "bg-interactive-hover" },
                 onclick: move |_| {
@@ -101,12 +101,12 @@ pub(super) fn MemberRow(
                         }
                         div { class: "flex items-center gap-1 flex-wrap",
                             if shown.is_owner {
-                                span { class: "text-[10px] px-1.5 py-0.5 rounded bg-accent-rose/20 text-txt-danger font-medium",
+                                span { class: "tag tag-danger",
                                     {texts.get("spaces:settings.members.owner")}
                                 }
                             }
                             if !shown.is_owner && roles.is_empty() {
-                                span { class: "text-[10px] text-txt-tertiary", {texts.get("spaces:settings.members.noRoles")} }
+                                span { class: "text-[11px] text-txt-tertiary", {texts.get("spaces:settings.members.noRoles")} }
                             }
                             for role in roles {
                                 RoleBadge { key: "{role.id}", role }
@@ -120,7 +120,7 @@ pub(super) fn MemberRow(
                             button {
                                 key: "{label}",
                                 r#type: "button",
-                                class: "px-2 py-1 text-xs text-txt-danger hover:bg-accent-rose/10 rounded transition-colors touch:min-h-10",
+                                class: "btn btn-small text-txt-danger hover:bg-accent-rose/10",
                                 onclick: {
                                     let name = name.clone();
                                     move |event: MouseEvent| {
@@ -160,7 +160,7 @@ fn RoleBadge(role: Role) -> Element {
     let color = readable(&role.color, is_light());
     rsx! {
         span {
-            class: "text-[10px] px-1.5 py-0.5 rounded font-medium",
+            class: "tag",
             style: "background-color:{role.color}20;color:{color}",
             {role.name}
         }
@@ -263,14 +263,14 @@ fn RoleChecks(
                 div { class: "flex items-center gap-2 mt-1.5",
                     button {
                         r#type: "button",
-                        class: "px-2 py-0.5 text-xs bg-accent-primary hover:bg-accent-primary/80 text-white rounded transition-colors touch:min-h-10",
+                        class: "btn btn-small btn-primary",
                         disabled: is_busy(),
                         onclick: save,
                         {texts.get("common:actions.save")}
                     }
                     button {
                         r#type: "button",
-                        class: "px-2 py-0.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors touch:min-h-10",
+                        class: "btn btn-small btn-quiet",
                         onclick: move |_| choice.set(Choice::default()),
                         {texts.get("common:actions.cancel")}
                     }

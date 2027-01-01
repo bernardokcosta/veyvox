@@ -34,6 +34,7 @@ use crate::{
     place::{Place, settled, still_there, use_place},
 };
 pub(crate) use edges::{use_edges_of_frame, use_edges_provider};
+pub(crate) use rail::use_can_create;
 pub(crate) use right::RightToggle;
 pub(crate) use voice::{GuestList, use_guests};
 

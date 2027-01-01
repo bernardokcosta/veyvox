@@ -14,8 +14,8 @@ use crate::{
     windows::{
         permissions::{LockNote, RoleBits, has_unheld, permission_name},
         space_parts::{
-            BackPill, ColorField, Draft, Failed, Field, FieldLabel, NO_COLOR, SavePill, SmallTitle,
-            is_color,
+            BackButton, ColorField, Draft, Failed, Field, FieldLabel, NO_COLOR, SavePill,
+            SmallTitle, is_color,
         },
     },
 };
@@ -214,11 +214,9 @@ pub(super) fn EditRole(
     let bits = role.clone();
     rsx! {
         div { class: "space-y-5",
-            BackPill { label: texts.get("spaces:roles.backToList"), onpress: onback }
+            BackButton { label: texts.get("spaces:roles.backToList"), onpress: onback }
             if is_new && !is_changed {
-                div { class: "p-2 bg-status-online/10 border border-status-online/30 rounded text-status-online text-sm",
-                    {texts.get("spaces:roles.created")}
-                }
+                div { role: "status", class: "note note-good", {texts.get("spaces:roles.created")} }
             }
             if !can_edit {
                 LockNote { {texts.get("spaces:roles.aboveYou")} }
@@ -285,7 +283,7 @@ pub(super) fn EditRole(
                 div { class: "w-px h-5 bg-tint/10" }
                 button {
                     r#type: "button",
-                    class: "px-3 py-1.5 text-sm font-medium rounded-full text-accent-rose transition-colors disabled:opacity-50 touch:min-h-10",
+                    class: "px-3 py-1.5 text-sm font-medium rounded-full text-txt-danger transition-colors disabled:opacity-50 touch:min-h-10",
                     class: if is_sure() { "bg-accent-rose/15" } else { "hover:bg-accent-rose/10" },
                     disabled: is_busy() || !holds_these,
                     onclick: delete,
@@ -328,7 +326,7 @@ fn Identity(
         div {
             SmallTitle { text: texts.get("spaces:roles.identity") }
             div {
-                class: "rounded-lg bg-tint/[0.02] p-3.5 space-y-4 min-w-0",
+                class: "card p-4 space-y-4 min-w-0",
                 class: if is_off { "opacity-60" },
                 div {
                     FieldLabel { text: texts.get("spaces:roles.nameLabel") }

@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Zvuková tabule",
   "create": {
-    "title": "Vytvořit prostor",
     "icon": {
       "upload": "Nahrát",
       "previewAlt": "Náhled ikony",
@@ -14,7 +13,6 @@
       "placeholder": "Můj skvělý prostor",
       "required": "Název prostoru je vyžadován"
     },
-    "visibilityLabel": "Viditelnost",
     "description": {
       "label": "Popis",
       "placeholder": "Krátký popis tvého prostoru…",
@@ -167,6 +165,8 @@
       "invalidDomain": "Neplatná doména v pozvánce"
     },
     "title": "Vstoupit do prostoru",
+    "way": "Připojit se",
+    "hint": "Vložte odkaz nebo kód, který jste dostali.",
     "invitePlaceholder": "např. abc123 či https://instance.com/join/abc123",
     "submit": "Vstoupit do prostoru",
     "submitting": "Vstupování…",
@@ -457,7 +457,6 @@
   "sidebar": {
     "directMessages": "Přímé zprávy",
     "addSpace": "Přidat prostor",
-    "joinSpace": "Vstoupit do prostoru",
     "folder": {
       "tooltip_one": "Složka ({{count}})",
       "tooltip_few": "Složka ({{count}})",
@@ -601,10 +600,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Vytvořit prostor",
-      "joinSpace": "Vstoupit do prostoru"
-    },
     "muteUser": "Ztlumit uživatele"
   },
   "main": {

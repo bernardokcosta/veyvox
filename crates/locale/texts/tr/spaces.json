@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Soundboard",
   "create": {
-    "title": "Alan oluştur",
     "icon": {
       "upload": "Yükle",
       "previewAlt": "Simge önizlemesi",
@@ -14,7 +13,6 @@
       "placeholder": "Harika alanım",
       "required": "Alan adı gerekli"
     },
-    "visibilityLabel": "Görünürlük",
     "description": {
       "label": "Açıklama",
       "placeholder": "Alanın için kısa bir açıklama...",
@@ -165,6 +163,8 @@
       "invalidDomain": "Davette geçersiz alan adı"
     },
     "title": "Bir alana katıl",
+    "way": "Katıl",
+    "hint": "Sana gönderilen bağlantıyı veya kodu yapıştır.",
     "invitePlaceholder": "örn. abc123 veya https://instance.com/join/abc123",
     "submit": "Alana katıl",
     "submitting": "Katılınıyor...",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Doğrudan mesajlar",
     "addSpace": "Alan ekle",
-    "joinSpace": "Alana katıl",
     "folder": {
       "tooltip_one": "Klasör ({{count}})",
       "tooltip_other": "Klasör ({{count}})",
@@ -583,10 +582,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Alan oluştur",
-      "joinSpace": "Alana katıl"
-    },
     "muteUser": "Kullanıcıyı sessize al"
   },
   "main": {

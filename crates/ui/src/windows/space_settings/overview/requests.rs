@@ -7,9 +7,9 @@ use veyvox_protocol::{JoinRequest, spaces::Decision};
 
 use crate::{
     account::{use_api, use_view},
-    parts::{Avatar, Icon, shapes::CLOSE},
+    parts::{Avatar, Group, Icon, shapes::CLOSE},
     texts::use_texts,
-    windows::space_parts::SmallTitle,
+    windows::space_parts::Failed,
 };
 
 /// Who wants to be let in, for whoever decides.
@@ -67,12 +67,9 @@ pub(super) fn Requests(space: SpaceId) -> Element {
         all
     });
     rsx! {
-        div { class: "pt-4 border-t border-border-soft",
-            SmallTitle { text: texts.get("spaces:settings.access.requests.title") }
+        Group { title: texts.get("spaces:settings.access.requests.title"),
             if let Some(problem) = problem() {
-                div { class: "mb-2 p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-xs",
-                    {problem}
-                }
+                div { class: "mb-2", Failed { text: problem } }
             }
             match waiting {
                 None => rsx! {
@@ -86,12 +83,12 @@ pub(super) fn Requests(space: SpaceId) -> Element {
                         for request in all {
                             div {
                                 key: "{request.id}",
-                                class: "flex items-start gap-3 p-2.5 rounded bg-surface-base",
+                                class: "panel flex items-start gap-3",
                                 Asker { request: request.clone() }
                                 div { class: "flex items-center gap-1 flex-shrink-0",
                                     button {
                                         r#type: "button",
-                                        class: "p-1.5 rounded text-status-online hover:bg-status-online/20 transition-colors touch:p-2.5",
+                                        class: "btn-icon text-txt-positive hover:bg-status-online/20",
                                         title: texts.get("common:actions.accept"),
                                         "aria-label": texts.get("common:actions.accept"),
                                         onclick: move |_| decide.call((request.id, Decision::Accept)),
@@ -99,7 +96,7 @@ pub(super) fn Requests(space: SpaceId) -> Element {
                                     }
                                     button {
                                         r#type: "button",
-                                        class: "p-1.5 rounded text-txt-danger hover:bg-accent-rose/20 transition-colors touch:p-2.5",
+                                        class: "btn-icon text-txt-danger hover:bg-accent-rose/20",
                                         title: texts.get("common:actions.decline"),
                                         "aria-label": texts.get("common:actions.decline"),
                                         onclick: move |_| decide.call((request.id, Decision::Decline)),
@@ -147,7 +144,7 @@ fn Asker(request: JoinRequest) -> Element {
                     {message.clone()}
                 }
             }
-            span { class: "text-[10px] text-txt-tertiary", {texts.date(request.created_at, DateStyle::Numeric)} }
+            span { class: "text-[11px] text-txt-tertiary", {texts.date(request.created_at, DateStyle::Numeric)} }
         }
     }
 }

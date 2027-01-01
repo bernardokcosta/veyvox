@@ -103,31 +103,33 @@ fn List(space: SpaceId, onopen: Callback<View>) -> Element {
     };
     rsx! {
         div { class: "space-y-5",
-            div { class: "mb-6",
+            div {
                 PageTitle { text: texts.get("spaces:roles.title") }
+                p { class: "text-xs text-txt-tertiary mt-1", {texts.get("spaces:roles.description")} }
             }
             if let Some(problem) = problem() {
                 Failed { text: problem }
             }
-            div { class: "flex pb-3",
-                button {
-                    r#type: "button",
-                    class: "glass-bubble rounded-full px-3 py-1.5 flex items-center gap-1.5 text-sm text-txt-primary hover:text-txt-secondary transition-colors disabled:opacity-50 touch:min-h-10",
-                    disabled: is_busy() || !can_create,
-                    onclick: create,
-                    Drawn { shape: PLUS, size: 14 }
-                    if is_busy() {
-                        {texts.get("spaces:roles.creating")}
-                    } else {
-                        {texts.get("spaces:roles.create")}
+            div {
+                div { class: "flex items-end justify-between gap-3 mb-2",
+                    div { class: "min-w-0",
+                        SmallTitle { text: texts.get("spaces:roles.listHeading"), gap: "" }
+                        p { class: "text-xs text-txt-tertiary mt-0.5", {texts.get("spaces:roles.hierarchyHint")} }
+                    }
+                    button {
+                        r#type: "button",
+                        class: "btn btn-small btn-primary flex-shrink-0",
+                        disabled: is_busy() || !can_create,
+                        onclick: create,
+                        Drawn { shape: PLUS, size: 14 }
+                        if is_busy() {
+                            {texts.get("spaces:roles.creating")}
+                        } else {
+                            {texts.get("spaces:roles.create")}
+                        }
                     }
                 }
-            }
-            div {
-                SmallTitle { text: texts.get("spaces:roles.listHeading") }
-                p { class: "text-xs text-txt-tertiary", {texts.get("spaces:roles.description")} }
-                p { class: "text-xs text-txt-tertiary mb-2", {texts.get("spaces:roles.hierarchyHint")} }
-                div { class: "rounded-lg bg-tint/[0.02] p-2",
+                div { class: "card p-2",
                     div { class: "mb-2 pb-2 border-b border-tint/[0.06]",
                         owner::OwnerEntry { space, onopen: move |()| onopen.call(View::Owner) }
                     }

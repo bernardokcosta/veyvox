@@ -28,7 +28,6 @@ pub(super) fn Overview(space: SpaceId) -> Element {
         div { class: "space-y-8",
             identity::Identity { space, can_manage }
             if can_manage {
-                access::Access { space }
                 away::Away { space }
             }
             if is_owner {

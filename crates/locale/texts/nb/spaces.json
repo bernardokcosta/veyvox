@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Lydtavle",
   "create": {
-    "title": "Opprett et rom",
     "icon": {
       "upload": "Last opp",
       "previewAlt": "Ikonforhåndsvisning",
@@ -14,7 +13,6 @@
       "placeholder": "Mitt kule rom",
       "required": "Romnavn er påkrevd"
     },
-    "visibilityLabel": "Synlighet",
     "description": {
       "label": "Beskrivelse",
       "placeholder": "En kort beskrivelse av rommet ditt…",
@@ -165,6 +163,8 @@
       "invalidDomain": "Ugyldig domene i invitasjon"
     },
     "title": "Bli med i et rom",
+    "way": "Bli med",
+    "hint": "Lim inn lenken eller koden du har fått.",
     "invitePlaceholder": "f.eks. abc123 eller https://instance.com/join/abc123",
     "submit": "Bli med i rom",
     "submitting": "Blir med…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Direktemeldinger",
     "addSpace": "Legg til et rom",
-    "joinSpace": "Bli med i et rom",
     "folder": {
       "tooltip_one": "Mappe ({{count}})",
       "tooltip_other": "Mappe ({{count}})",
@@ -583,10 +582,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Opprett rom",
-      "joinSpace": "Bli med i rom"
-    },
     "muteUser": "Demp bruker"
   },
   "main": {

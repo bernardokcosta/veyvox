@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Soundboard",
   "create": {
-    "title": "Create a Space",
     "icon": {
       "upload": "Upload",
       "previewAlt": "Icon preview",
@@ -14,7 +13,6 @@
       "placeholder": "My Awesome Space",
       "required": "Space name is required"
     },
-    "visibilityLabel": "Visibility",
     "description": {
       "label": "Description",
       "placeholder": "A short description for your space...",
@@ -165,6 +163,8 @@
       "invalidDomain": "Invalid domain in invite"
     },
     "title": "Join a Space",
+    "way": "Join",
+    "hint": "Paste the link or the code you were given.",
     "invitePlaceholder": "e.g. abc123 or https://instance.com/join/abc123",
     "submit": "Join Space",
     "submitting": "Joining...",
@@ -462,7 +462,6 @@
   "sidebar": {
     "directMessages": "Direct Messages",
     "addSpace": "Add a Space",
-    "joinSpace": "Join a Space",
     "folder": {
       "tooltip_one": "Folder ({{count}})",
       "tooltip_other": "Folder ({{count}})",
@@ -594,10 +593,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Create Space",
-      "joinSpace": "Join Space"
-    },
     "muteUser": "Mute User"
   },
   "main": {

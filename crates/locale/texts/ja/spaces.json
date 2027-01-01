@@ -1,7 +1,6 @@
 {
   "soundboardTab": "サウンドボード",
   "create": {
-    "title": "スペース作成",
     "icon": {
       "upload": "アップロード",
       "previewAlt": "アイコンプレビュー",
@@ -14,7 +13,6 @@
       "placeholder": "素敵なスペース",
       "required": "スペース名が必要"
     },
-    "visibilityLabel": "可視性",
     "description": {
       "label": "説明",
       "placeholder": "スペースの短い説明…",
@@ -164,6 +162,8 @@
       "invalidDomain": "招待のドメイン無効"
     },
     "title": "スペースに参加",
+    "way": "参加",
+    "hint": "受け取ったリンクまたはコードを貼り付けてください。",
     "invitePlaceholder": "例 abc123 または https://instance.com/join/abc123",
     "submit": "スペースに参加",
     "submitting": "参加中…",
@@ -448,7 +448,6 @@
   "sidebar": {
     "directMessages": "ダイレクトメッセージ",
     "addSpace": "スペース追加",
-    "joinSpace": "スペース参加",
     "folder": {
       "tooltip_other": "フォルダ ({{count}})",
       "spaceCount_other": "スペース {{count}}",
@@ -574,10 +573,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "スペース作成",
-      "joinSpace": "スペース参加"
-    },
     "muteUser": "自分用にミュート"
   },
   "main": {

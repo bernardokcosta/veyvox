@@ -64,25 +64,30 @@ pub(super) fn Members(space: SpaceId) -> Element {
     };
     let total = texts.number(members.len() as u64);
     rsx! {
-        div { class: "space-y-4",
-            div { class: "flex items-center justify-between mb-6",
+        div { class: "space-y-5",
+            div {
                 PageTitle { text: texts.get("common:labels.members") }
-                if can_add_bots {
-                    button {
-                        r#type: "button",
-                        class: "px-3 py-1.5 rounded-md border border-tint/10 text-xs font-medium text-txt-secondary hover:text-txt-primary transition-colors touch:min-h-10",
-                        onclick: move |_| is_adding.set(true),
-                        {texts.get("spaces:settings.members.botInvite.button")}
-                    }
-                }
+                p { class: "text-xs text-txt-tertiary mt-1", {texts.get("spaces:settings.members.description")} }
             }
             if let Some(problem) = problem() {
                 Failed { text: problem }
             }
-            p { class: "text-xs text-txt-tertiary", {texts.get("spaces:settings.members.description")} }
             div {
-                SmallTitle { text: texts.fill("spaces:settings.members.listHeading", &[("total", &total)]) }
-                div { class: "rounded-lg bg-tint/[0.02] p-2",
+                div { class: "flex items-end justify-between gap-3 mb-2",
+                    SmallTitle {
+                        text: texts.fill("spaces:settings.members.listHeading", &[("total", &total)]),
+                        gap: "",
+                    }
+                    if can_add_bots {
+                        button {
+                            r#type: "button",
+                            class: "btn btn-small btn-quiet flex-shrink-0",
+                            onclick: move |_| is_adding.set(true),
+                            {texts.get("spaces:settings.members.botInvite.button")}
+                        }
+                    }
+                }
+                div { class: "card p-2",
                     div { class: "space-y-0.5",
                         for id in members {
                             MemberRow {

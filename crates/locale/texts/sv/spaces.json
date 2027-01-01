@@ -1,7 +1,6 @@
 {
   "soundboardTab": "Ljudtavla",
   "create": {
-    "title": "Skapa ett rum",
     "icon": {
       "upload": "Ladda upp",
       "previewAlt": "Ikonförhandsvisning",
@@ -14,7 +13,6 @@
       "placeholder": "Mitt coola rum",
       "required": "Rumsnamn krävs"
     },
-    "visibilityLabel": "Synlighet",
     "description": {
       "label": "Beskrivning",
       "placeholder": "En kort beskrivning för ditt rum…",
@@ -165,6 +163,8 @@
       "invalidDomain": "Ogiltig domän i inbjudan"
     },
     "title": "Gå med i ett rum",
+    "way": "Gå med",
+    "hint": "Klistra in länken eller koden du har fått.",
     "invitePlaceholder": "t.ex. abc123 eller https://instance.com/join/abc123",
     "submit": "Gå med i rum",
     "submitting": "Går med…",
@@ -451,7 +451,6 @@
   "sidebar": {
     "directMessages": "Direktmeddelanden",
     "addSpace": "Lägg till ett rum",
-    "joinSpace": "Gå med i ett rum",
     "folder": {
       "tooltip_one": "Mapp ({{count}})",
       "tooltip_other": "Mapp ({{count}})",
@@ -583,10 +582,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "Skapa rum",
-      "joinSpace": "Gå med i rum"
-    },
     "muteUser": "Muta användare"
   },
   "main": {

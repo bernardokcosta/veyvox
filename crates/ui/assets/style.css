@@ -1289,6 +1289,67 @@ video {
   }
 }
 
+  /* The same with a picture above its name. */
+  .\!choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.5rem;
+  border-width: 1px;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+  .choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.5rem;
+  border-width: 1px;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+  .choice-on {
+  --tw-border-opacity: 1;
+  border-color: rgb(var(--accent-primary) / var(--tw-border-opacity, 1));
+  background-color: rgb(var(--accent-primary) / 0.15);
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-primary) / var(--tw-text-opacity, 1));
+}
+  .choice-off {
+  border-color: transparent;
+  background-color: rgb(var(--tint) / calc(0.04 * var(--tint-strength)));
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-secondary) / var(--tw-text-opacity, 1));
+}
+  @media (hover: hover) and (pointer: fine) {
+
+  .choice-off:hover {
+    background-color: rgb(var(--tint) / calc(0.08 * var(--tint-strength)));
+    --tw-text-opacity: 1;
+    color: rgb(var(--text-primary) / var(--tw-text-opacity, 1));
+  }
+}
+
   /* One of the lists of a page. */
   .page-tab {
   display: inline-flex;
@@ -1438,6 +1499,8 @@ video {
 
   /* The fields look the same everywhere in the app, and here they fit the buttons. */
   .friends-page .input-search,
+  .form-page .input-standard,
+  .form-page .input-search,
   .settings-page .input-standard,
   .settings-page .input-search,
   .settings-page .input-danger {
@@ -1633,6 +1696,9 @@ video {
 }
 .bottom-24 {
   bottom: 6rem;
+}
+.bottom-3 {
+  bottom: 0.75rem;
 }
 .bottom-5 {
   bottom: 1.25rem;
@@ -1969,6 +2035,9 @@ video {
 .-mt-7 {
   margin-top: -1.75rem;
 }
+.-mt-8 {
+  margin-top: -2rem;
+}
 .mb-0\.5 {
   margin-bottom: 0.125rem;
 }
@@ -2244,6 +2313,9 @@ video {
 }
 .h-\[100px\] {
   height: 100px;
+}
+.h-\[118px\] {
+  height: 118px;
 }
 .h-\[120px\] {
   height: 120px;
@@ -3273,11 +3345,6 @@ video {
   margin-top: calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(1.25rem * var(--tw-space-y-reverse));
 }
-.space-y-6 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));
-  margin-bottom: calc(1.5rem * var(--tw-space-y-reverse));
-}
 .space-y-8 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(2rem * calc(1 - var(--tw-space-y-reverse)));
@@ -3958,9 +4025,6 @@ video {
 }
 .bg-tint\/20 {
   background-color: rgb(var(--tint) / calc(0.2 * var(--tint-strength)));
-}
-.bg-tint\/\[0\.025\] {
-  background-color: rgb(var(--tint) / calc(0.025 * var(--tint-strength)));
 }
 .bg-tint\/\[0\.02\] {
   background-color: rgb(var(--tint) / calc(0.02 * var(--tint-strength)));
@@ -5014,6 +5078,11 @@ video {
 }
 .transition {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.transition-\[filter\] {
+  transition-property: filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
@@ -6097,11 +6166,6 @@ video {
     background-color: rgb(var(--status-online) / 0.3);
   }
 
-  .hover\:bg-surface-base:hover {
-    --tw-bg-opacity: 1;
-    background-color: rgb(var(--bg-base) / var(--tw-bg-opacity, 1));
-  }
-
   .hover\:bg-surface-base\/90:hover {
     background-color: rgb(var(--bg-base) / 0.9);
   }
@@ -6269,6 +6333,11 @@ video {
 
   .hover\:ring-tint\/20:hover {
     --tw-ring-color: rgb(var(--tint) / calc(0.2 * var(--tint-strength)));
+  }
+
+  .hover\:brightness-110:hover {
+    --tw-brightness: brightness(1.1);
+    filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
   }
 
   .hover\:brightness-125:hover {
@@ -6467,6 +6536,10 @@ video {
     background-color: rgb(var(--accent-rose) / 0.3);
   }
 
+  .group:hover .group-hover\:bg-black\/70 {
+    background-color: rgb(0 0 0 / 0.7);
+  }
+
   .group\/att:hover .group-hover\/att\:text-txt-primary {
     --tw-text-opacity: 1;
     color: rgb(var(--text-primary) / var(--tw-text-opacity, 1));
@@ -6499,11 +6572,6 @@ video {
   .group:hover .group-hover\:text-txt-secondary {
     --tw-text-opacity: 1;
     color: rgb(var(--text-secondary) / var(--tw-text-opacity, 1));
-  }
-
-  .group:hover .group-hover\:text-white {
-    --tw-text-opacity: 1;
-    color: rgb(255 255 255 / var(--tw-text-opacity, 1));
   }
 
   .group\/vid:hover .group-hover\/vid\:underline {
@@ -6737,10 +6805,6 @@ video {
   padding: 0px;
 }
 
-[data-touch] .touch\:p-2\.5 {
-  padding: 0.625rem;
-}
-
 [data-touch] .touch\:opacity-100 {
   opacity: 1;
 }
@@ -6794,6 +6858,10 @@ video {
 
 .\[\&\+\&\]\:hidden+.\[\&\+\&\]\:hidden {
   display: none;
+}
+
+.\[\&\>\*\]\:flex-1>* {
+  flex: 1 1 0%;
 }
 
 .\[\&\>span\]\:whitespace-pre-wrap>span {

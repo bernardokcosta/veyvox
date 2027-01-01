@@ -20,11 +20,10 @@ use crate::{
         rail::{
             menus::{LeaveSpace, use_folder_menu, use_space_menu},
             space::{Marks, ShownSpace},
-            use_can_create,
         },
         voice::GuestsOf,
     },
-    layers::{Confirm, Item, Sheet, action, use_menu},
+    layers::{Confirm, Item, action, use_menu},
     layout::use_layout,
     parts::{self, Drawn, Icon, initial, picture_address},
     people::{Mascot, Mood},
@@ -74,7 +73,7 @@ struct ShownFolder {
 fn Strip(#[props(!optional)] open: Option<SpaceId>) -> Element {
     let texts = use_texts();
     let pocket = use_pocket();
-    let mut is_adding = use_signal(|| false);
+    let windows = use_windows();
     let mut leaving = use_signal(|| None::<SpaceId>);
     // The folder that is open, and whether its name is being changed.
     let mut folder = use_signal(|| None::<(ItemId, bool)>);
@@ -129,12 +128,9 @@ fn Strip(#[props(!optional)] open: Option<SpaceId>) -> Element {
                 r#type: "button",
                 class: "{BUTTON} bg-surface-elevated text-accent-mint hover:bg-accent-mint/10",
                 "aria-label": texts.get("spaces:sidebar.addSpace"),
-                onclick: move |_| is_adding.set(true),
+                onclick: move |_| windows.open(Window::AddSpace),
                 Drawn { shape: shapes::PLUS, size: 20 }
             }
-        }
-        if is_adding() {
-            AddSheet { onclose: move |()| is_adding.set(false) }
         }
         if let Some((id, is_renaming)) = folder() {
             FolderSheet {
@@ -237,38 +233,6 @@ fn FolderIcon(folder: ShownFolder, is_open: bool, onopen: Callback<ItemId>) -> E
                 onclick: move |_| onopen.call(id),
                 oncontextmenu: move |event| event.prevent_default(),
                 Drawn { shape: shapes::FOLDER, size: 20, line: 1.5 }
-            }
-        }
-    }
-}
-
-/// Makes a space, or joins one.
-#[component]
-fn AddSheet(onclose: Callback<()>) -> Element {
-    let texts = use_texts();
-    let windows = use_windows();
-    let can_create = use_can_create();
-    let line = move |shape, color: &str, text: &str, window: Window| {
-        rsx! {
-            button {
-                r#type: "button",
-                class: "w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-interactive-hover",
-                onclick: move |_| {
-                    onclose.call(());
-                    windows.open(window.clone());
-                },
-                Drawn { shape, size: 20, line: 1.5, class: "{color}" }
-                span { class: "text-sm text-txt-primary", {texts.get(text)} }
-            }
-        }
-    };
-    rsx! {
-        Sheet { name: texts.get("spaces:sidebar.addSpace"), onclose,
-            div { class: "py-2",
-                if can_create {
-                    {line(shapes::PLUS, "text-accent-mint", "spaces:mobile.addSheet.createSpace", Window::CreateSpace)}
-                }
-                {line(shapes::JOIN, "text-accent-sky", "spaces:mobile.addSheet.joinSpace", Window::JoinSpace)}
             }
         }
     }

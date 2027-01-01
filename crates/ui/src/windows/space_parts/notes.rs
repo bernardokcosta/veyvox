@@ -28,11 +28,7 @@ pub(crate) fn Rich(
 #[component]
 pub(crate) fn Failed(text: String) -> Element {
     rsx! {
-        div {
-            role: "alert",
-            class: "p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm",
-            {text}
-        }
+        div { role: "alert", class: "note note-danger", {text} }
     }
 }
 

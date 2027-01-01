@@ -1,7 +1,6 @@
 {
   "soundboardTab": "لوحة الصوت",
   "create": {
-    "title": "إنشاء مساحة",
     "icon": {
       "upload": "رفع",
       "previewAlt": "معاينة الأيقونة",
@@ -14,7 +13,6 @@
       "placeholder": "مساحتي الرائعة",
       "required": "اسم المساحة مطلوب"
     },
-    "visibilityLabel": "الرؤية",
     "description": {
       "label": "الوصف",
       "placeholder": "وصف قصير لمساحتك…",
@@ -169,6 +167,8 @@
       "invalidDomain": "نطاق غير صالح في الدعوة"
     },
     "title": "الانضمام إلى مساحة",
+    "way": "انضمام",
+    "hint": "الصق الرابط أو الرمز الذي وصلك.",
     "invitePlaceholder": "مثل abc123 أو https://instance.com/join/abc123",
     "submit": "الانضمام إلى مساحة",
     "submitting": "جارٍ الانضمام…",
@@ -463,7 +463,6 @@
   "sidebar": {
     "directMessages": "الرسائل المباشرة",
     "addSpace": "إضافة مساحة",
-    "joinSpace": "الانضمام إلى مساحة",
     "folder": {
       "tooltip_zero": "لا مجلدات ({{count}})",
       "tooltip_one": "مجلد {{count}}",
@@ -619,10 +618,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "إنشاء مساحة",
-      "joinSpace": "الانضمام إلى مساحة"
-    },
     "muteUser": "كتم المستخدم"
   },
   "main": {

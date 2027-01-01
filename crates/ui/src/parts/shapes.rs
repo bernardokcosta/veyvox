@@ -25,7 +25,6 @@ pub(crate) const LOCK: &str = "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 
 /// The arrow of the space menu, in a box of 18.
 pub(crate) const MENU_DOWN: &str = "M5.293 7.293a1 1 0 011.414 0L9 9.586l2.293-2.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z";
 pub(crate) const NEW_SPACE: &str = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z";
-pub(crate) const JOIN_SPACE: &str = "M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z";
 /// Shares a screen.
 pub(crate) const SHARE_SCREEN: &str = "M20 18C21.1 18 22 17.1 22 16V6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V16C2 17.1 2.9 18 4 18H0V20H24V18H20ZM4 6H20V16H4V6ZM15 11L11 14V12H9V10H11V8L15 11Z";
 /// The sounds of a space.

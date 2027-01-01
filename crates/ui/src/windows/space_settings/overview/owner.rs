@@ -25,12 +25,12 @@ pub(super) fn Danger(space: SpaceId) -> Element {
     let texts = use_texts();
     rsx! {
         div {
-            div { class: "text-[11px] font-semibold text-txt-danger uppercase tracking-wider mb-2",
+            div { class: "text-[11px] font-semibold text-txt-danger uppercase tracking-wider mb-1.5",
                 {texts.get("common:labels.dangerZone")}
             }
-            div { class: "rounded-lg bg-tint/[0.02] p-4 space-y-4",
+            div { class: "card p-4 space-y-4",
                 HandOver { space }
-                div { class: "border-t border-tint/[0.05]" }
+                div { class: "border-t border-tint/[0.06]" }
                 Delete { space }
             }
         }
@@ -39,7 +39,6 @@ pub(super) fn Danger(space: SpaceId) -> Element {
 
 #[component]
 fn HandOver(space: SpaceId) -> Element {
-    const AMBER: &str = "bg-accent-amber hover:bg-accent-amber/80 text-white text-sm font-medium rounded transition-colors disabled:opacity-50 touch:min-h-10";
     let texts = use_texts();
     let mut step = use_signal(|| Step::Begin);
     let transfer = use_transfer(space, Callback::new(move |()| step.set(Step::Begin)));
@@ -47,7 +46,7 @@ fn HandOver(space: SpaceId) -> Element {
         Step::Begin => rsx! {
             button {
                 r#type: "button",
-                class: "px-4 py-2 {AMBER}",
+                class: "btn btn-quiet",
                 onclick: move |_| step.set(Step::Choose),
                 {texts.get("spaces:settings.overview.transfer.button")}
             }
@@ -62,7 +61,7 @@ fn HandOver(space: SpaceId) -> Element {
                 }
                 button {
                     r#type: "button",
-                    class: "text-xs text-txt-tertiary hover:text-txt-secondary transition-colors",
+                    class: "btn btn-small btn-quiet",
                     onclick: move |_| step.set(Step::Begin),
                     {texts.get("common:actions.cancel")}
                 }
@@ -70,25 +69,23 @@ fn HandOver(space: SpaceId) -> Element {
         },
         Step::Sure(heir) => rsx! {
             div { class: "space-y-3",
-                div { class: "p-2.5 rounded-lg bg-accent-amber/10 border border-accent-amber/20",
-                    p { class: "text-sm text-txt-secondary",
-                        Rich {
-                            pieces: texts.pieces("spaces:settings.overview.transfer.prompt", &[("name", &heir.name)]),
-                            strong: "font-semibold text-txt-primary",
-                        }
+                div { class: "note note-warning",
+                    Rich {
+                        pieces: texts.pieces("spaces:settings.overview.transfer.prompt", &[("name", &heir.name)]),
+                        strong: "font-semibold",
                     }
                 }
                 div { class: "flex gap-2",
                     button {
                         r#type: "button",
-                        class: "px-3 py-1.5 text-sm text-txt-secondary hover:text-txt-primary transition-colors touch:min-h-10",
+                        class: "btn btn-quiet",
                         disabled: transfer.is_busy(),
                         onclick: move |_| step.set(Step::Choose),
                         {texts.get("common:actions.back")}
                     }
                     button {
                         r#type: "button",
-                        class: "px-3 py-1.5 {AMBER}",
+                        class: "btn btn-danger",
                         disabled: transfer.is_busy(),
                         onclick: move |_| transfer.to(heir.clone()),
                         if transfer.is_busy() {
@@ -147,7 +144,8 @@ fn Delete(space: SpaceId) -> Element {
             }
             button {
                 r#type: "button",
-                class: "px-4 py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded transition-colors disabled:opacity-50 touch:min-h-10",
+                class: "btn",
+                class: if is_sure() { "btn-danger" } else { "btn-danger-quiet" },
                 disabled: is_busy(),
                 onclick: press,
                 if is_sure() {

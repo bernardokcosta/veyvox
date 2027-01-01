@@ -1,7 +1,6 @@
 {
   "soundboardTab": "사운드보드",
   "create": {
-    "title": "스페이스 만들기",
     "icon": {
       "upload": "업로드",
       "previewAlt": "아이콘 미리 보기",
@@ -14,7 +13,6 @@
       "placeholder": "멋진 내 스페이스",
       "required": "스페이스 이름 필요"
     },
-    "visibilityLabel": "공개 범위",
     "description": {
       "label": "설명",
       "placeholder": "스페이스에 대한 짧은 설명…",
@@ -164,6 +162,8 @@
       "invalidDomain": "초대의 도메인 잘못됨"
     },
     "title": "스페이스 참가",
+    "way": "참여",
+    "hint": "받은 링크나 코드를 붙여넣으세요.",
     "invitePlaceholder": "예: abc123 또는 https://instance.com/join/abc123",
     "submit": "스페이스 참가",
     "submitting": "참가 중…",
@@ -448,7 +448,6 @@
   "sidebar": {
     "directMessages": "다이렉트 메시지",
     "addSpace": "스페이스 추가",
-    "joinSpace": "스페이스 참가",
     "folder": {
       "tooltip_other": "폴더 ({{count}})",
       "spaceCount_other": "스페이스 {{count}}",
@@ -574,10 +573,6 @@
     }
   },
   "mobile": {
-    "addSheet": {
-      "createSpace": "스페이스 만들기",
-      "joinSpace": "스페이스 참가"
-    },
     "muteUser": "사용자 음소거"
   },
   "main": {

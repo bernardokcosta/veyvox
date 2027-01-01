@@ -55,19 +55,19 @@ pub(super) fn Bans(space: SpaceId) -> Element {
     let total = texts.number(all.len() as u64);
     rsx! {
         div { class: "space-y-4",
-            div { class: "mb-6",
+            div {
                 PageTitle { text: texts.get("spaces:bans.title") }
+                p { class: "text-xs text-txt-tertiary mt-1", {texts.get("spaces:bans.description")} }
             }
             if let Some(problem) = problem() {
                 Failed { text: problem }
             }
-            p { class: "text-xs text-txt-tertiary", {texts.get("spaces:bans.description")} }
             if all.is_empty() {
-                div { class: "text-center py-8 text-txt-tertiary text-sm", {texts.get("spaces:bans.empty")} }
+                div { class: "card p-6 text-center text-txt-tertiary text-sm", {texts.get("spaces:bans.empty")} }
             } else {
                 div {
                     SmallTitle { text: texts.fill("spaces:bans.listHeading", &[("total", &total)]) }
-                    div { class: "rounded-lg bg-tint/[0.02] p-2",
+                    div { class: "card p-2",
                         div { class: "space-y-0.5",
                             for ban in all {
                                 BanRow { key: "{ban.user_id}", onunban: move |()| unban.call(ban.user_id), ban }
@@ -106,7 +106,7 @@ fn BanRow(ban: Ban, onunban: Callback<()>) -> Element {
         |user| user.shown_name().to_owned(),
     );
     rsx! {
-        div { class: "flex items-center justify-between p-2 rounded hover:bg-interactive-hover transition-colors",
+        div { class: "flex items-center justify-between gap-3 p-2 rounded-lg hover:bg-interactive-hover transition-colors",
             div { class: "flex items-center gap-2 min-w-0",
                 Avatar {
                     picture: user.and_then(|user| user.avatar.clone()),
@@ -122,7 +122,7 @@ fn BanRow(ban: Ban, onunban: Callback<()>) -> Element {
             }
             button {
                 r#type: "button",
-                class: "px-2 py-1 text-xs text-txt-secondary hover:text-txt-primary hover:bg-surface-base rounded transition-colors flex-shrink-0 touch:min-h-10",
+                class: "btn btn-small btn-quiet flex-shrink-0",
                 onclick: move |_| onunban.call(()),
                 {texts.get("spaces:bans.unban")}
             }

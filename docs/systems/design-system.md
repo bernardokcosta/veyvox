@@ -48,7 +48,7 @@ into Account or Desktop: in a browser "Desktop" only offers the app, so nobody c
 
 ### The parts of a page
 
-Every page of the settings and of the friends is made of these, and has no colour, height or radius of its own. They are in
+Every page of the settings, of a space's settings and of the friends, and the windows for one more space and for invites, are made of these and have no colour, height or radius of their own. The classes are in
 `crates/ui/styles/settings.css`, and `scripts/settings-style.test.mjs` watches over it.
 
 | What | Class | Radius |
@@ -59,6 +59,7 @@ Every page of the settings and of the friends is made of these, and has no colou
 | Button beside a line of text | also `.btn-small`; 32px high | 8px |
 | Button that is an icon | `.btn-icon` | 8px |
 | One of a few things to choose | `.option` with `.option-on` or `.option-off` | 8px |
+| The same with a picture above its name | `.choice` with `.choice-on` or `.choice-off` | 8px |
 | Field | `.input-standard` and the others, 36px high here; in tables also `.field-small` | 8px |
 | Something to know | `.note` with `.note-danger`, `.note-warning`, `.note-good` or `.note-news` | 8px |
 | Badge | `.tag` with `.tag-plain`, `.tag-good`, `.tag-warning` or `.tag-danger` | round |
@@ -68,6 +69,10 @@ Every page of the settings and of the friends is made of these, and has no colou
 What can be used is `accent-primary`, what deletes or failed is `accent-rose`, a warning is `accent-amber`, and what
 runs well is `status-online`. Text on them uses `txt-danger` and `txt-warning`, which can be read in both themes. The bar
 to save floats and is round, as everywhere in the app. Other windows do not use these classes yet.
+
+A window with this look is a `Dialog` with `is_bare` and a `Pane` in it (`windows/space_parts/pane.rs`): 12px at its corners,
+`.form-page` around its fields, and the buttons below a line, where they stay while the rest is scrolled. A space is shown by
+`SpaceCard` (`windows/space_parts/card.rs`), while it is made, changed or entered: the card always looks as the form says.
 
 ## Themes
 
