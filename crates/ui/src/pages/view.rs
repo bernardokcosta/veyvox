@@ -137,6 +137,7 @@ fn canvas((width, height): (f64, f64), scale: f64) -> Option<PageCanvas> {
         height,
         scale,
         rate: MOST_PICTURES,
+        screen: None,
         in_memory: false,
     })
 }

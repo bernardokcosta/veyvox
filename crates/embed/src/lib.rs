@@ -12,7 +12,7 @@
 //! - `mac`: what macOS and Chromium need before that.
 //! - `renderer`: what our page and games can call, in the process that shows them.
 //! - `link`: what is said to the app, and by it.
-//! - `pages`: the pages that are open.
+//! - `pages`: the pages that are open. `pace`: when they are painted.
 //! - `guard`: what they may do. `own`: the page of ours around each.
 //! - `screen`, `input`, `sound`: what somebody sees, does and hears.
 
@@ -25,11 +25,14 @@ mod link;
 #[cfg(target_os = "macos")]
 mod mac;
 mod own;
+mod pace;
 mod pages;
 mod renderer;
 mod screen;
 mod sound;
 mod text;
+#[cfg(windows)]
+mod windows;
 
 /// Runs one of the processes. Returns what the system is told at its end.
 #[cfg(not(windows))]

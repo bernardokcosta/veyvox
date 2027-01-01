@@ -356,6 +356,7 @@ mod tests {
             height: 1081,
             scale: 1.5,
             rate: 60,
+            screen: None,
             in_memory: false,
         };
         let rect = seen(canvas);

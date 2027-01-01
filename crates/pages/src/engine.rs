@@ -188,6 +188,8 @@ pub struct PageCanvas {
     pub scale: f64,
     /// Pictures a second, at most.
     pub rate: u32,
+    /// The screen that it is on, by the number of the system for it. Only Windows has one.
+    pub screen: Option<u64>,
     /// Whether the window cannot have them from the graphics card.
     pub in_memory: bool,
 }

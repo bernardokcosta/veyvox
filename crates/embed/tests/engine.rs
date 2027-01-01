@@ -103,6 +103,7 @@ const fn canvas(width: u32, height: u32, scale: f64, in_memory: bool) -> PageCan
         height,
         scale,
         rate: 60,
+        screen: None,
         in_memory,
     }
 }

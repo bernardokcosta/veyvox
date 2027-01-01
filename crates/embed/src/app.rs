@@ -24,7 +24,7 @@ const MUTE: &str = "VEYVOX_EMBED_MUTE";
 
 /// What Chromium does without. It never talks to anybody but for the pages, and has no
 /// windows, no profile and no accounts.
-const SWITCHES: [&str; 13] = [
+const SWITCHES: [&str; 15] = [
     "disable-background-networking",
     "disable-breakpad",
     "disable-component-update",
@@ -39,6 +39,9 @@ const SWITCHES: [&str; 13] = [
     "no-pings",
     // Whoever plays with others is not to stand still while somebody looks elsewhere.
     "disable-background-timer-throttling",
+    // A picture is there as soon as everything in it is drawn, and never without the newest.
+    "run-all-compositor-stages-before-draw",
+    "disable-new-content-rendering-timeout",
 ];
 /// Parts of it that would do something nobody asked for: keys of the keyboard for media are
 /// for other programs, and there is nobody to translate or to cast for.
@@ -112,6 +115,8 @@ wrap_browser_process_handler! {
 
 /// Runs this process, whichever it is of those that Chromium has.
 pub(crate) fn run(sandbox: *mut u8) -> c_int {
+    #[cfg(windows)]
+    crate::windows::be_exact();
     #[cfg(target_os = "macos")]
     if let Err(problem) = load() {
         // Nothing is there yet that could write it.

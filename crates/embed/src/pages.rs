@@ -22,9 +22,11 @@ use veyvox_pages::{
 };
 
 use crate::{
+    end::end,
     guard::{Dialogs, Downloads, Files, Guard, Life, Menus, Permissions, Requests},
     input::Mouse,
     link::{News, Outside, post},
+    pace::{Beat, IS_KEPT, Pace},
     renderer::{self, GRAB, HEAR, IS_GAME, RELEASE, SAY},
     screen::{Display, Painter, Screen},
     sound::{Device, Heard, Voice},
@@ -45,6 +47,8 @@ struct Desk {
     is_mute: bool,
     /// Whether pictures can come from the graphics card.
     has_card: bool,
+    /// Once a page was shown.
+    pace: Option<Pace>,
     open: BTreeMap<PageId, Page>,
 }
 
@@ -72,6 +76,7 @@ pub(crate) fn begin(outside: Outside, is_mute: bool) {
         speakers: Device::default(),
         is_mute,
         has_card: cfg!(windows),
+        pace: None,
         open: BTreeMap::new(),
     };
     DESK.set(Some(desk));
@@ -103,6 +108,7 @@ pub(crate) fn obey(order: PageOrder) {
             if let Some(host) = page.and_then(|page| page.browser?.host()) {
                 host.close_browser(1);
             }
+            keep_pace();
         }
         PageOrder::Speakers(device) => {
             with_desk(|desk| desk.speakers.set(device));
@@ -181,6 +187,53 @@ fn tell_page(id: PageId, message: ToPage) {
 }
 
 fn draw(id: PageId, canvas: Option<PageCanvas>) {
+    show(id, canvas);
+    keep_pace();
+}
+
+/// Paints with the screen that somebody looks at pages on. All of them are in one window.
+fn keep_pace() {
+    if !IS_KEPT {
+        return;
+    }
+    with_desk(|desk| {
+        let shown = desk.open.values().find(|page| page.is_shown);
+        let canvas = shown.and_then(|page| page.screen.as_ref()).map(|it| it.canvas());
+        if desk.pace.is_none() && canvas.is_some() {
+            match Pace::start() {
+                Ok(pace) => desk.pace = Some(pace),
+                Err(problem) => {
+                    // Nothing would ever be seen. The app starts this program again.
+                    tracing::error!(%problem, "nobody asks for pictures");
+                    end(1);
+                }
+            }
+        }
+        if let Some(pace) = &mut desk.pace {
+            pace.follow(canvas.map(Beat::of));
+        }
+    });
+}
+
+/// Has every page that is shown paint what is new.
+pub(crate) fn ask_for_pictures() {
+    let browsers = with_desk(|desk| {
+        let shown = desk.open.values().filter(|page| page.is_shown);
+        shown
+            .filter_map(|page| page.browser.clone())
+            .collect::<Vec<_>>()
+    });
+    static TICKS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = TICKS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    if n % 60 == 0 { eprintln!("TICK {n} {}", browsers.as_ref().map_or(0, Vec::len)); }
+    for browser in browsers.unwrap_or_default() {
+        if let Some(host) = browser.host() {
+            host.send_external_begin_frame();
+        }
+    }
+}
+
+fn show(id: PageId, canvas: Option<PageCanvas>) {
     let was_shown = with(id, |page| {
         std::mem::replace(&mut page.is_shown, canvas.is_some())
     });
@@ -251,6 +304,7 @@ fn create(id: PageId) {
     let window = WindowInfo {
         windowless_rendering_enabled: 1,
         shared_texture_enabled: has_card.into(),
+        external_begin_frame_enabled: IS_KEPT.into(),
         ..WindowInfo::default()
     };
     let settings = BrowserSettings {
