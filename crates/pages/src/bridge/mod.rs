@@ -2,8 +2,8 @@
 //!
 //! [`Game`] has everything about a game that is open but the page itself, the network and
 //! the clock. Whoever shows the page hands on what it says ([`Game::said`]) and does what
-//! [`Game::take`] says. The messages are those of `docs/systems/games-platform.md`; games
-//! are written by others, so nothing in them is taken as it is.
+//! [`Game::take`] says. At the other end is `crates/server/src/http/games/veyvox.js`, which
+//! games load; but games are written by others, so nothing that comes is taken as it is.
 
 mod read;
 mod sound;
@@ -15,20 +15,18 @@ use std::{
 
 use serde::Serialize;
 use serde_json::{Map, Value, json};
-use veyvox_protocol::games::Admission;
+use veyvox_protocol::games::{Admission, PAGE_PROTOCOL};
 
 pub use self::sound::Sound;
 use self::{read::Said, sound::Sounds};
 use crate::{
-    engine::{Answer, Endpoint, Fact, GamePage, Obstacle, Question, Visibility, Wish},
+    engine::{Answer, Endpoint, Fact, GamePage, Obstacle, Question, Wish},
     realtime::{
         Data, Do, Heard, NoAdmission, Route, Session, Trouble, Way,
         wire::{MAX_FAST, MAX_RELIABLE},
     },
 };
 
-/// The version of these messages.
-const PROTOCOL_VERSION: u8 = 1;
 /// What a key of something that is kept may have, in UTF-16 units as JavaScript counts.
 const MAX_STORED_KEY: usize = 128;
 /// What is kept under one key, in bytes.
@@ -45,34 +43,18 @@ pub enum ToPage {
         /// What.
         message: Value,
     },
-    /// Hands a message about the connection to the game, through its port if it has one.
+    /// Hands a message about the connection to the game, through its port.
     Pass {
         /// What. The bytes of one that has them are beside it.
         message: Heard,
     },
-    /// Says that the connection is there to be used.
+    /// Gives the game a port, for everything about the connection.
     Open {
-        /// The answer to the game.
+        /// What the game hears with it.
         message: Value,
-        /// Whether the game gets a port with it.
-        port: bool,
-        /// Whether players are connected directly where that works. The own id then.
-        direct: Option<String>,
     },
-    /// Forgets the port and the direct connections.
+    /// Forgets the port.
     Shut,
-    /// Who tells the own address, for connecting directly.
-    Stun {
-        /// The address of that server.
-        address: Option<String>,
-    },
-    /// Another player says how to connect directly.
-    Signal {
-        /// Who.
-        from: String,
-        /// What only our page understands.
-        signal: Value,
-    },
     /// Something about sounds.
     Sound(Sound),
 }
@@ -90,15 +72,6 @@ pub enum Act {
     Send(Vec<u8>, Way),
     /// To end the connection, or the attempt.
     HangUp,
-}
-
-/// Who said something.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Speaker {
-    /// The game.
-    Game,
-    /// Our page, about direct connections.
-    Page,
 }
 
 /// A game that is open.
@@ -130,34 +103,24 @@ impl Game {
     }
 
     /// The page said something: JSON, and bytes that belong to it.
-    pub fn said(&mut self, speaker: Speaker, json: &str, bytes: Option<Vec<u8>>, now: Duration) {
+    pub fn said(&mut self, json: &str, bytes: Option<Vec<u8>>, now: Duration) {
         let Ok(Value::Object(message)) = serde_json::from_str(json) else {
             return;
         };
-        match speaker {
-            Speaker::Game => {
-                if let Some(said) = Said::read(message, bytes) {
-                    self.hear(said, now);
-                }
-            }
-            Speaker::Page => {
-                if let (Some(to), Some(signal), Some(session)) = (
-                    message.get("to").and_then(Value::as_str),
-                    message.get("signal"),
-                    &mut self.session,
-                ) {
-                    session.signal(to, signal);
-                    self.go_on();
-                }
-            }
+        if let Some(said) = Said::read(message, bytes) {
+            self.hear(said, now);
         }
     }
 
     fn hear(&mut self, said: Said, now: Duration) {
         match said {
-            Said::Ready => {
+            Said::Ready(protocol) => {
                 // A page that starts over knows nothing of what its predecessor opened.
-                self.close(now);
+                self.close();
+                if protocol != Some(PAGE_PROTOCOL) {
+                    self.wish(Wish::Outdated);
+                    return;
+                }
                 self.wish(Wish::Ready);
                 self.tell(self.start());
             }
@@ -170,17 +133,7 @@ impl Game {
                 "error": "Invalid endpoint or method",
                 "code": "invalid_body",
             })),
-            Said::Read { request_id, key } => self.tell_stored(&request_id, &key),
-            Said::Keep {
-                request_id,
-                key,
-                value,
-            } => {
-                self.keep(&key, value);
-                if let Some(request_id) = request_id {
-                    self.tell_stored(&request_id, &key);
-                }
-            }
+            Said::Keep { key, value } => self.keep(&key, value),
             Said::Play(sound) => {
                 let sound = self.sounds.play(sound, &self.page);
                 self.sound(sound);
@@ -194,21 +147,10 @@ impl Game {
             Said::Key(code, is_down) => self.wish(Wish::Key(code, is_down)),
             Said::Keys(codes) => self.wish(Wish::Keys(codes)),
             Said::Present(presentation) => self.wish(Wish::Present(presentation)),
-            Said::Open { request_id, port } => self.open(&request_id, port, now),
-            Said::Close => self.close(now),
-            Said::Send(parcel) => {
-                if let Some(session) = &mut self.session {
-                    session.send(&parcel, now);
-                    self.go_on();
-                } else {
-                    let code = if self.page.features.is_realtime {
-                        Trouble::Closed
-                    } else {
-                        Trouble::NotPermitted
-                    };
-                    self.pass(Heard::Error { code });
-                }
-            }
+            Said::Open => self.open(now),
+            Said::Ping(mark) => self.with_session(|session| session.ping(mark, now)),
+            Said::Close => self.close(),
+            Said::Send(parcel) => self.with_session(|session| session.send(&parcel, now)),
         }
     }
 
@@ -234,8 +176,7 @@ impl Game {
                 if visibility.is_shown() != was_shown {
                     self.tell(json!({
                         "type": "host:visibility_changed",
-                        "visible": visibility.is_shown(),
-                        "reason": reason(visibility),
+                        "reason": visibility,
                     }));
                 }
             }
@@ -255,18 +196,12 @@ impl Game {
                 }
             }
             Fact::InCall(is_in_call) => self.page.is_in_call = is_in_call,
-            Fact::Capabilities(capabilities) => self.page.capabilities = capabilities,
             Fact::Presentation(presentation) => {
                 let mut message = written(&presentation);
                 message.insert("type".to_owned(), "host:presentation_changed".into());
                 self.tell(message.into());
             }
-            Fact::Changed => self.tell(json!({
-                "type": "host:ws_invalidated",
-                "channelId": self.page.channel_id,
-                "gameId": self.page.game_id,
-                "roomId": self.page.room_id,
-            })),
+            Fact::Changed => self.tell(json!({ "type": "host:changed" })),
         }
     }
 
@@ -276,14 +211,7 @@ impl Game {
         }
         let was_focused = self.page.obstacle.is_none();
         self.page.obstacle = obstacle;
-        let mut message = json!({
-            "type": "host:focus_changed",
-            "focused": obstacle.is_none(),
-        });
-        if let Some(obstacle) = obstacle {
-            message["reason"] = json!(obstacle);
-        }
-        self.tell(message);
+        self.tell(json!({ "type": "host:focus_changed", "reason": obstacle }));
         let sound = self.sounds.follow(!was_focused, &self.page);
         self.sound(sound);
     }
@@ -317,19 +245,12 @@ impl Game {
 
     /// The server lets somebody in to the other players, or not.
     pub fn admitted(&mut self, admission: Result<Admission, NoAdmission>, now: Duration) {
-        if let Some(session) = &mut self.session {
-            if self.page.features.is_direct {
-                let address = admission.as_ref().ok().and_then(|it| it.stun.clone());
-                self.todo.push_back(Act::Page(ToPage::Stun { address }));
-            }
-            session.admitted(admission, now);
-            self.go_on();
-        }
+        self.with_session(|session| session.admitted(admission, now));
     }
 
     /// There is a connection.
-    pub fn connected(&mut self, now: Duration) {
-        self.with_session(|session| session.connected(now));
+    pub fn connected(&mut self) {
+        self.with_session(Session::connected);
     }
 
     /// There is none any more, or it did not come about.
@@ -338,8 +259,8 @@ impl Game {
     }
 
     /// Something arrived.
-    pub fn receive(&mut self, message: &[u8], way: Way, now: Duration) {
-        self.with_session(|session| session.receive(message, way, now));
+    pub fn receive(&mut self, message: &[u8], way: Way) {
+        self.with_session(|session| session.receive(message, way));
     }
 
     /// Time went by, about [`TICK`](crate::realtime::TICK). `is_behind` says whether fast
@@ -363,23 +284,8 @@ impl Game {
 
     fn start(&self) -> Value {
         let page = &self.page;
-        let mut features = json!({
-            "visibility": 1,
-            "keyEvents": 1,
-            "presentation": 1,
-            "registeredSfx": 1,
-            "focusReason": 1,
-        });
-        if page.features.is_realtime {
-            for (name, value) in written(&page.features) {
-                features[name] = value;
-            }
-            features["realtimeStats"] = 1.into();
-            features["realtimePort"] = 1.into();
-        }
-        let mut message = json!({
+        json!({
             "type": "host:init",
-            "protocolVersion": PROTOCOL_VERSION,
             "gameId": page.game_id,
             "version": page.version,
             "roomId": page.room_id,
@@ -389,56 +295,25 @@ impl Game {
             "locale": page.locale,
             "reducedMotion": page.reduced_motion,
             "audio": page.audio,
-            "focused": page.obstacle.is_none(),
-            "visible": page.visibility.is_shown(),
-            "capabilities": page.capabilities,
-            "features": features,
-        });
-        if let Some(obstacle) = page.obstacle {
-            message["focusReason"] = json!(obstacle);
-        }
-        message
+            "focusReason": page.obstacle,
+            "visibilityReason": page.visibility,
+            "stored": page.stored,
+        })
     }
 
-    fn open(&mut self, request_id: &str, port: bool, now: Duration) {
-        let refusal = if !self.page.features.is_realtime {
-            Some(Trouble::NotPermitted)
-        } else if !self.page.is_in_call {
-            Some(Trouble::Closed)
-        } else {
-            None
-        };
-        let mut message = json!({
-            "type": "host:realtime_opened",
-            "requestId": request_id,
-            "ok": refusal.is_none(),
-            "selfId": self.page.user.id,
-            "maxFastBytes": MAX_FAST,
-            "maxReliableBytes": MAX_RELIABLE,
-        });
-        if let Some(code) = refusal {
-            message["code"] = json!(code);
-            self.tell(message);
-            return;
-        }
-        if !port && let Some(session) = &mut self.session {
-            session.repeat(now);
-            self.tell(message);
-            self.go_on();
-            return;
-        }
-
-        // The page of the game started over, and its port went with the old one.
+    fn open(&mut self, now: Duration) {
+        // A game that opens it again starts over, with another port.
         self.drop_session();
-        let direct = self
-            .page
-            .features
-            .is_direct
-            .then(|| self.page.user.id.to_string());
+        if !self.page.is_in_call {
+            self.tell(json!({ "type": "host:realtime_refused", "code": Trouble::Closed }));
+            return;
+        }
         self.todo.push_back(Act::Page(ToPage::Open {
-            message,
-            port,
-            direct,
+            message: json!({
+                "type": "host:realtime_opened",
+                "maxFastBytes": MAX_FAST,
+                "maxReliableBytes": MAX_RELIABLE,
+            }),
         }));
         self.session = Some(Session::new(
             self.page.people.clone(),
@@ -450,8 +325,8 @@ impl Game {
     }
 
     /// Ends the connection. The game can open it again.
-    fn close(&mut self, now: Duration) {
-        self.with_session(|session| session.close(now));
+    fn close(&mut self) {
+        self.with_session(Session::close);
         self.drop_session();
     }
 
@@ -478,23 +353,8 @@ impl Game {
                 }
                 Do::Send(message, way) => self.todo.push_back(Act::Send(message, way)),
                 Do::HangUp => self.todo.push_back(Act::HangUp),
-                Do::Signal(from, signal) => {
-                    if self.page.features.is_direct {
-                        self.todo
-                            .push_back(Act::Page(ToPage::Signal { from, signal }));
-                    }
-                }
             }
         }
-    }
-
-    fn tell_stored(&mut self, request_id: &str, key: &str) {
-        self.tell(json!({
-            "type": "host:storage_response",
-            "requestId": request_id,
-            "key": key,
-            "value": self.page.stored.get(key),
-        }));
     }
 
     fn keep(&mut self, key: &str, value: Option<String>) {
@@ -567,16 +427,6 @@ fn written(value: &impl Serialize) -> Map<String, Value> {
     match serde_json::to_value(value) {
         Ok(Value::Object(fields)) => fields,
         _ => Map::new(),
-    }
-}
-
-/// Why a game is seen or not, as games know it.
-const fn reason(visibility: Visibility) -> &'static str {
-    match visibility {
-        Visibility::Shown => "shown",
-        Visibility::Minimized => "minimized",
-        Visibility::Navigated => "navigated",
-        Visibility::PageHidden => "page_hidden",
     }
 }
 

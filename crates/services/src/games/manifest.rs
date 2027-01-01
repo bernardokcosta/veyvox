@@ -10,39 +10,25 @@ use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use url::Url;
-use veyvox_protocol::games::{Capabilities, OptionalPermission, Permission};
+use veyvox_protocol::{
+    games::{Capabilities, Permission},
+    play::TICKS_PER_SECOND,
+};
 
 /// The largest package of a game, in bytes, packed and unpacked.
-pub(super) const MAX_BUNDLE: u64 = 104_857_600;
-/// Versions of the interface between games and the server that this server has. With
-/// version 2 the server part can be a WebAssembly module.
-const API_VERSIONS: [u64; 2] = [1, 2];
-const MODULE_API_VERSION: u64 = 2;
+pub(super) const MAX_BUNDLE: u64 = 512 * 1024 * 1024;
+/// The interface between games and Veyvox. A game for another one is not installed.
+const API: u64 = 1;
 /// Numbers that JavaScript has exactly.
 const MAX_NUMBER: u64 = (1 << 53) - 1;
 const MAX_PATH: usize = 256;
-
-/// What a game stands for that does not say what it needs: everything there was
-/// when games could not say so. Nothing is ever added here.
-pub(super) const LEGACY: [Permission; 4] = [
-    Permission::VoicePresence,
-    Permission::ProfilesRead,
-    Permission::RankingRead,
-    Permission::RankingWrite,
-];
 
 /// A manifest that was checked.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Manifest {
-    schema_version: u8,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    api_version: Option<u64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    permissions: Option<BTreeSet<Permission>>,
-    /// `None` if it does not say what it can do without.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub optional_permissions: Option<BTreeSet<OptionalPermission>>,
+    api: u64,
+    pub permissions: BTreeSet<Permission>,
     pub id: String,
     pub name: String,
     pub version: String,
@@ -56,6 +42,8 @@ pub(super) struct Manifest {
     pub capabilities: Capabilities,
     pub bundle: Bundle,
     pub entry: Entry,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub simulation: Option<Simulation>,
     #[serde(skip_serializing_if = "Option::is_none")]
     signature: Option<Signature>,
 }
@@ -76,9 +64,15 @@ pub(super) struct Entry {
     pub client: String,
     pub icon: String,
     pub cover: String,
-    /// The rules of a real-time game, a module that `veyvox-play` calculates.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub simulation: Option<String>,
+}
+
+/// The rules of a real-time game, which `veyvox-play` calculates.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct Simulation {
+    /// A file in the package.
+    pub module: String,
+    pub ticks_per_second: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -114,17 +108,11 @@ impl Manifest {
         let Value::Object(fields) = value else {
             return bad("the manifest must be an object");
         };
-        if fields.get("schemaVersion").and_then(Value::as_u64) != Some(1) {
-            return bad("schemaVersion must be 1");
-        }
 
-        let api_version = api_version(fields)?;
-        let permissions = permissions(fields)?;
         let manifest = Self {
-            schema_version: 1,
-            api_version,
-            optional_permissions: optional_permissions(fields)?,
-            permissions,
+            // First, so that a game for another one is not told that it lacks something.
+            api: api(fields)?,
+            permissions: permissions(fields)?,
             id: game_id(fields)?,
             name: text(fields, "name", 64)?,
             version: version(fields)?,
@@ -140,41 +128,22 @@ impl Manifest {
             capabilities: capabilities(fields)?,
             bundle: bundle(fields)?,
             entry: entry(fields)?,
+            simulation: simulation(fields)?,
             signature: signature(fields)?,
         };
 
         if manifest.max_players < manifest.min_players {
             return bad("maxPlayers must not be less than minPlayers");
         }
-        if ServerPart::of(&manifest.entry.server) == Some(ServerPart::Module)
-            && api_version != Some(MODULE_API_VERSION)
-        {
-            return bad("a server entry that is a .wasm module needs apiVersion 2");
-        }
-        if let Some(simulation) = &manifest.entry.simulation {
-            if ServerPart::of(simulation) != Some(ServerPart::Module) {
-                return bad("entry.simulation must be a .wasm module");
+        if let Some(simulation) = &manifest.simulation {
+            if ServerPart::of(&simulation.module) != Some(ServerPart::Module) {
+                return bad("simulation.module must be a .wasm module");
             }
-            if api_version != Some(MODULE_API_VERSION)
-                || !manifest.permissions().contains(&Permission::RealtimeData)
-            {
-                return bad("entry.simulation needs apiVersion 2 and the permission realtime.data");
+            if !manifest.permissions.contains(&Permission::RealtimeData) {
+                return bad("simulation needs the permission realtime.data");
             }
-        }
-        if manifest
-            .optional_permissions
-            .as_ref()
-            .is_some_and(|asked| asked.contains(&OptionalPermission::RealtimeDirect))
-            && !manifest.permissions().contains(&Permission::RealtimeData)
-        {
-            return bad("realtime.direct needs the permission realtime.data");
         }
         Ok(manifest)
-    }
-
-    /// What it needs.
-    pub(super) fn permissions(&self) -> BTreeSet<Permission> {
-        self.permissions.clone().unwrap_or_else(|| LEGACY.into())
     }
 
     /// The key it is signed with, in base64, or `None` if it is not signed.
@@ -260,19 +229,20 @@ fn version(fields: &Map<String, Value>) -> Checked<String> {
     }
 }
 
-fn api_version(fields: &Map<String, Value>) -> Checked<Option<u64>> {
-    match fields.get("apiVersion") {
-        None => Ok(None),
-        Some(value) => match value.as_u64().filter(|one| API_VERSIONS.contains(one)) {
-            Some(version) => Ok(Some(version)),
-            None => bad("this server does not have that apiVersion (it has 1 and 2)"),
-        },
+fn api(fields: &Map<String, Value>) -> Checked<u64> {
+    match fields.get("api").and_then(Value::as_u64) {
+        Some(API) => Ok(API),
+        _ => bad(format!("this server plays games with \"api\": {API}")),
     }
 }
 
-fn permissions(fields: &Map<String, Value>) -> Checked<Option<BTreeSet<Permission>>> {
-    let Some(asked) = names(fields, "permissions")? else {
-        return Ok(None);
+fn permissions(fields: &Map<String, Value>) -> Checked<BTreeSet<Permission>> {
+    let asked = fields
+        .get("permissions")
+        .and_then(Value::as_array)
+        .and_then(|values| values.iter().map(Value::as_str).collect::<Option<Vec<_>>>());
+    let Some(asked) = asked else {
+        return bad("permissions must be a list of names");
     };
 
     asked
@@ -286,34 +256,7 @@ fn permissions(fields: &Map<String, Value>) -> Checked<Option<BTreeSet<Permissio
                 ))
             })
         })
-        .collect::<Checked<_>>()
-        .map(Some)
-}
-
-/// One that is not known is left out: the game can do without.
-fn optional_permissions(
-    fields: &Map<String, Value>,
-) -> Checked<Option<BTreeSet<OptionalPermission>>> {
-    let asked = names(fields, "optionalPermissions")?;
-    Ok(asked.map(|names| {
-        names
-            .into_iter()
-            .filter_map(|name| serde_json::from_value(Value::from(name)).ok())
-            .collect()
-    }))
-}
-
-fn names<'a>(fields: &'a Map<String, Value>, name: &str) -> Checked<Option<Vec<&'a str>>> {
-    let Some(value) = fields.get(name) else {
-        return Ok(None);
-    };
-    value
-        .as_array()
-        .and_then(|values| values.iter().map(Value::as_str).collect::<Option<Vec<_>>>())
-        .map_or_else(
-            || bad(format!("{name} must be a list of names")),
-            |names| Ok(Some(names)),
-        )
+        .collect()
 }
 
 fn capabilities(fields: &Map<String, Value>) -> Checked<Capabilities> {
@@ -349,26 +292,48 @@ fn entry(fields: &Map<String, Value>) -> Checked<Entry> {
     let Some(Value::Object(entry)) = fields.get("entry") else {
         return bad("entry must be an object");
     };
-    let path = |name: &str| {
-        entry
-            .get(name)
-            .and_then(Value::as_str)
-            .filter(|path| path.len() <= MAX_PATH && parts_of(path).is_some())
-            .map_or_else(
-                || bad(format!("entry.{name} must be a path within the package")),
-                |path| Ok(path.to_owned()),
-            )
-    };
     Ok(Entry {
-        server: path("server")?,
-        client: path("client")?,
-        icon: path("icon")?,
-        cover: path("cover")?,
-        simulation: entry
-            .contains_key("simulation")
-            .then(|| path("simulation"))
-            .transpose()?,
+        server: path(entry, "entry", "server")?,
+        client: path(entry, "entry", "client")?,
+        icon: path(entry, "entry", "icon")?,
+        cover: path(entry, "entry", "cover")?,
     })
+}
+
+fn simulation(fields: &Map<String, Value>) -> Checked<Option<Simulation>> {
+    match fields.get("simulation") {
+        None => Ok(None),
+        Some(Value::Object(simulation)) => {
+            let ticks = simulation.get("ticksPerSecond").and_then(Value::as_u64);
+            let ticks = ticks
+                .and_then(|ticks| u32::try_from(ticks).ok())
+                .filter(|ticks| TICKS_PER_SECOND.contains(ticks));
+            let Some(ticks_per_second) = ticks else {
+                return bad(format!(
+                    "simulation.ticksPerSecond must be a whole number from {} to {}",
+                    TICKS_PER_SECOND.start(),
+                    TICKS_PER_SECOND.end()
+                ));
+            };
+            Ok(Some(Simulation {
+                module: path(simulation, "simulation", "module")?,
+                ticks_per_second,
+            }))
+        }
+        Some(_) => bad("simulation must be an object"),
+    }
+}
+
+/// A file in the package.
+fn path(fields: &Map<String, Value>, outer: &str, name: &str) -> Checked<String> {
+    fields
+        .get(name)
+        .and_then(Value::as_str)
+        .filter(|path| path.len() <= MAX_PATH && parts_of(path).is_some())
+        .map_or_else(
+            || bad(format!("{outer}.{name} must be a path within the package")),
+            |path| Ok(path.to_owned()),
+        )
 }
 
 fn signature(fields: &Map<String, Value>) -> Checked<Option<Signature>> {
@@ -523,7 +488,7 @@ mod tests {
 
     fn valid() -> Value {
         json!({
-            "schemaVersion": 1,
+            "api": 1, "permissions": ["realtime.data"],
             "id": "dice", "name": " Dice ", "version": "1.2.3",
             "description": "Roll.", "author": "alice", "license": "MIT",
             "minPlayers": 1, "maxPlayers": 4,
@@ -566,7 +531,10 @@ mod tests {
     }
 
     #[rstest]
-    #[case("schemaVersion", json!(2))]
+    #[case("api", json!(null))]
+    #[case("api", json!(0))]
+    #[case("api", json!(2))]
+    #[case("api", json!("1"))]
     #[case("id", json!("Dice"))]
     #[case("id", json!("-dice"))]
     #[case("id", json!("d"))]
@@ -579,12 +547,10 @@ mod tests {
     #[case("author", json!(null))]
     #[case("license", json!(1))]
     #[case("homepage", json!("javascript:alert(1)"))]
-    #[case("apiVersion", json!(3))]
+    #[case("permissions", json!(null))]
     #[case("permissions", json!("ranking.read"))]
     #[case("permissions", json!(["ranking.read", "files.read"]))]
-    #[case("permissions", json!(["realtime.direct"]))]
-    #[case("optionalPermissions", json!([1]))]
-    #[case("optionalPermissions", json!(["realtime.direct"]))]
+    #[case("permissions", json!([1]))]
     #[case("minPlayers", json!(0))]
     #[case("minPlayers", json!(5))]
     #[case("maxPlayers", json!(1.5))]
@@ -599,11 +565,16 @@ mod tests {
     #[case("entry", json!([]))]
     #[case("entry.server", json!("../server.mjs"))]
     #[case("entry.server", json!("/server.mjs"))]
-    #[case("entry.server", json!("server.wasm"))]
     #[case("entry.client", json!("web\\index.html"))]
     #[case("entry.icon", json!("C:/icon.webp"))]
     #[case("entry.cover", json!("web//cover.webp"))]
-    #[case("entry.simulation", json!("rules.wasm"))]
+    #[case("simulation", json!("rules.wasm"))]
+    #[case("simulation", json!({ "module": "rules.wasm" }))]
+    #[case("simulation", json!({ "module": "rules.mjs", "ticksPerSecond": 64 }))]
+    #[case("simulation", json!({ "module": "../rules.wasm", "ticksPerSecond": 64 }))]
+    #[case("simulation", json!({ "module": "rules.wasm", "ticksPerSecond": 9 }))]
+    #[case("simulation", json!({ "module": "rules.wasm", "ticksPerSecond": 129 }))]
+    #[case("simulation", json!({ "module": "rules.wasm", "ticksPerSecond": 62.5 }))]
     #[case("signature", json!({ "publicKey": "a" }))]
     #[case("signature", json!({ "publicKey": "a", "value": "b" }))]
     fn a_manifest_that_is_not_all_right_is_refused(#[case] path: &str, #[case] value: Value) {
@@ -618,52 +589,43 @@ mod tests {
     }
 
     #[test]
-    fn a_game_that_does_not_say_what_it_needs_stands_for_what_there_was_then() {
-        let silent = parse(&valid()).unwrap();
-        assert_eq!(silent.permissions(), LEGACY.into());
+    fn a_game_for_what_there_was_before_is_told_which_games_are_played_here() {
+        let mut old = valid();
+        old.as_object_mut().unwrap().remove("api");
+        old.as_object_mut().unwrap().remove("permissions");
+        old["schemaVersion"] = json!(1);
+        old["apiVersion"] = json!(2);
 
-        let modest = parse(&with("permissions", json!([]))).unwrap();
-        assert!(modest.permissions().is_empty());
-    }
+        let refused = parse(&old).unwrap_err();
 
-    #[test]
-    fn a_game_can_ask_for_more_than_it_needs() {
-        let mut manifest = with("permissions", json!(["realtime.data"]));
-        manifest["optionalPermissions"] = json!(["realtime.direct", "something.new"]);
-
-        let asked = parse(&manifest).unwrap().optional_permissions;
-
-        assert_eq!(asked, Some([OptionalPermission::RealtimeDirect].into()));
-    }
-
-    #[test]
-    fn a_module_needs_the_second_version_of_the_interface() {
-        let mut manifest = with("entry.server", json!("server.wasm"));
-        manifest["apiVersion"] = json!(2);
-        assert!(parse(&manifest).is_ok());
+        assert_eq!(
+            refused.to_string(),
+            "this server plays games with \"api\": 1"
+        );
     }
 
     #[rstest]
-    #[case(2, "realtime.data", "server/rules.wasm", true)]
-    #[case(1, "realtime.data", "server/rules.wasm", false)]
-    #[case(2, "ranking.read", "server/rules.wasm", false)]
-    #[case(2, "realtime.data", "server/rules.mjs", false)]
-    fn rules_that_are_calculated_on_the_server_are_a_module_of_a_real_time_game(
-        #[case] api_version: u64,
-        #[case] permission: &str,
-        #[case] path: &str,
-        #[case] is_fine: bool,
-    ) {
-        let mut manifest = with("entry.simulation", json!(path));
-        manifest["apiVersion"] = json!(api_version);
-        manifest["permissions"] = json!([permission]);
+    #[case(10)]
+    #[case(128)]
+    fn the_rules_of_a_real_time_game_say_how_many_ticks_they_want(#[case] ticks: u32) {
+        let simulation = json!({ "module": "server/rules.wasm", "ticksPerSecond": ticks });
 
-        let read = parse(&manifest);
+        let read = parse(&with("simulation", simulation)).unwrap().simulation;
 
-        assert_eq!(read.is_ok(), is_fine);
-        if let Ok(read) = read {
-            assert_eq!(read.entry.simulation.as_deref(), Some(path));
-        }
+        let expected = Simulation {
+            module: "server/rules.wasm".to_owned(),
+            ticks_per_second: ticks,
+        };
+        assert_eq!(read, Some(expected));
+    }
+
+    #[test]
+    fn rules_need_the_permission_to_reach_players() {
+        let simulation = json!({ "module": "rules.wasm", "ticksPerSecond": 64 });
+        let mut manifest = with("simulation", simulation);
+        manifest["permissions"] = json!(["ranking.read"]);
+
+        assert!(parse(&manifest).is_err());
     }
 
     #[test]

@@ -699,6 +699,7 @@
     "confirm": "Dołącz"
   },
   "games": {
+    "outdated": "Nie można otworzyć tej gry, ponieważ aplikacja i serwer mają różne wersje. Zaktualizuj Veyvox i otwórz ją ponownie.",
     "joinRoom": "Dołącz do pokoju gry",
     "returnToGame": "Wróć do gry"
   }

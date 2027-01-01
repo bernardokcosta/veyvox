@@ -22,7 +22,7 @@ use veyvox_protocol::{ErrorCode, ServerEvent, games::Permission};
 use super::{
     Games, archive,
     host::GameHost,
-    manifest::{ServerPart, parts_of},
+    manifest::{ServerPart, Simulation, parts_of},
     rooms::RoomId,
 };
 use crate::{App, Failure, Result, clock, hub::Audience};
@@ -93,10 +93,10 @@ impl Loaded {
 #[derive(Debug, Clone)]
 pub(super) struct Files {
     pub server: String,
-    pub icon: Option<String>,
-    pub cover: Option<String>,
+    pub icon: String,
+    pub cover: String,
     /// The rules of a real-time game that are calculated on the server.
-    pub simulation: Option<String>,
+    pub simulation: Option<Simulation>,
 }
 
 /// A version that is on the disk. It runs only while there is an instance.

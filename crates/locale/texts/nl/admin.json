@@ -511,12 +511,6 @@
     "pending": {
       "message": "Versie {{version}} vraagt om meer toegang:",
       "approve": "Goedkeuren en bijwerken"
-    },
-    "direct": {
-      "label": "Spelers rechtstreeks verbinden",
-      "hint": "Spelers zien dan elkaars IP-adres. Als dit uit staat, loopt alles via deze server.",
-      "undecided": "Dit spel vraagt erom. Het blijft uit totdat je het inschakelt.",
-      "aria": "Spelers van {{name}} rechtstreeks verbinden"
     }
   },
   "terms": {

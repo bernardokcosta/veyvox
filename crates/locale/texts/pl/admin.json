@@ -541,12 +541,6 @@
     "pending": {
       "message": "Wersja {{version}} prosi o większy dostęp:",
       "approve": "Zatwierdź i zaktualizuj"
-    },
-    "direct": {
-      "label": "Łącz graczy bezpośrednio",
-      "hint": "Gracze widzą wtedy nawzajem swoje adresy IP. Gdy to jest wyłączone, wszystko przechodzi przez ten serwer.",
-      "undecided": "Gra o to prosi. Pozostaje wyłączone, dopóki tego nie włączysz.",
-      "aria": "Łącz bezpośrednio graczy {{name}}"
     }
   },
   "terms": {

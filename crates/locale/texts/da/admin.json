@@ -511,12 +511,6 @@
     "pending": {
       "message": "Version {{version}} beder om mere adgang:",
       "approve": "Godkend og opdater"
-    },
-    "direct": {
-      "label": "Forbind spillerne direkte",
-      "hint": "Så kan spillerne se hinandens IP-adresse. Når det er slået fra, går alt gennem denne server.",
-      "undecided": "Spillet beder om det. Det forbliver slået fra, indtil du slår det til.",
-      "aria": "Forbind spillerne i {{name}} direkte"
     }
   },
   "terms": {

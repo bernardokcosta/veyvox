@@ -678,6 +678,7 @@
     "confirm": "加入"
   },
   "games": {
+    "outdated": "无法打开此游戏，因为应用和服务器的版本不同。请更新 Veyvox，然后重新打开。",
     "joinRoom": "加入游戏房间",
     "returnToGame": "返回游戏"
   }

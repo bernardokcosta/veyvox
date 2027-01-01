@@ -692,6 +692,7 @@
     "confirm": "Unirse"
   },
   "games": {
+    "outdated": "Este juego no se puede abrir porque la aplicación y el servidor no tienen la misma versión. Actualiza Veyvox y vuelve a abrirlo.",
     "joinRoom": "Entrar en la sala de juego",
     "returnToGame": "Volver al juego"
   }

@@ -685,6 +685,7 @@
     "confirm": "Bli med"
   },
   "games": {
+    "outdated": "Spillet kan ikke åpnes fordi appen og serveren ikke har samme versjon. Oppdater Veyvox, og åpne det igjen.",
     "joinRoom": "Bli med i spillrommet",
     "returnToGame": "Tilbake til spillet"
   }

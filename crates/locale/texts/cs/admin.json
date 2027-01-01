@@ -541,12 +541,6 @@
     "pending": {
       "message": "Verze {{version}} žádá o další přístup:",
       "approve": "Schválit a aktualizovat"
-    },
-    "direct": {
-      "label": "Propojit hráče přímo",
-      "hint": "Hráči pak vidí IP adresy ostatních. Když je to vypnuté, vše prochází přes tento server.",
-      "undecided": "Hra o to žádá. Zůstane to vypnuté, dokud to nezapnete.",
-      "aria": "Propojit přímo hráče {{name}}"
     }
   },
   "terms": {

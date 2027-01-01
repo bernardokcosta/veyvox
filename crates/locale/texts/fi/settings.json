@@ -345,11 +345,6 @@
         "save": "Tallenna"
       }
     },
-    "direct": {
-      "sectionTitle": "Suorat yhteydet",
-      "label": "Salli suorat yhteydet peleissä (vertaisverkko)",
-      "description": "Jotkin pelit voivat yhdistää laitteesi suoraan muihin pelaajiin, mikä tekee niistä nopeampia. Muut pelaajat voivat silloin nähdä IP-osoitteesi. Kun tämä on pois päältä, kukaan ei koskaan yhdisty suoraan sinuun, ja pelit kulkevat palvelimen kautta. Muutos koskee seuraavaa avaamaasi pelihuonetta."
-    },
     "reports": {
       "sectionTitle": "Virheraportit",
       "label": "Lähetä virheraportit tälle palvelimelle",

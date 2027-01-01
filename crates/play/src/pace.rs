@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-/// Messages a second: 128 inputs, 128 snapshots of somebody who runs the match, and
-/// as much again for the game's own things.
+/// Messages a second: 128 inputs, as many again for those who send each twice, and the
+/// game's own things.
 const MESSAGES_PER_SECOND: f64 = 400.0;
 /// Bytes a second.
 const BYTES_PER_SECOND: f64 = 512.0 * 1024.0;

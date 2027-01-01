@@ -70,8 +70,8 @@
       "text": "Appen för datorer känner igen spel och musik och visar dem för dina vänner och för personer som du delar ett rum eller en konversation med. Det kan omfatta titeln på det som spelas i din webbläsare. Du kan stänga av detta i inställningarna, under integritet. Då skickas ingenting av det."
     },
     "reports": {
-      "title": "5. Felrapporter och direkta anslutningar",
-      "text": "Om något går fel i appen eller på sidan berättar den för servern du använder vad som gick fel, var i koden, hur ofta och på vilken version och vilket system. Rapporterna innehåller inga meddelanden, namn, filer eller ditt konto. De är till för serverns operatör och skickas inte till oss. Det är på om du inte stänger av det i inställningarna, under integritet.\nOm operatören tillåter det ansluter vissa spel spelarna direkt till varandra. De andra spelarna kan då se din IP-adress. Du kan stänga av det på samma ställe. Då går spel bara genom servern."
+      "title": "5. Felrapporter",
+      "text": "Om något går fel i appen eller på sidan berättar den för servern du använder vad som gick fel, var i koden, hur ofta och på vilken version och vilket system. Rapporterna innehåller inga meddelanden, namn, filer eller ditt konto. De är till för serverns operatör och skickas inte till oss. Det är på om du inte stänger av det i inställningarna, under integritet."
     },
     "others": {
       "title": "6. Andra som din enhet kontaktar",

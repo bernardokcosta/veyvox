@@ -70,8 +70,8 @@
       "text": "Appen til computere genkender spil og musik og viser dem til dine venner og til personer, du deler et rum eller en samtale med. Det kan omfatte titlen på det, der afspilles i din browser. Du kan slå det fra i indstillingerne under privatliv. Så sendes intet af det."
     },
     "reports": {
-      "title": "5. Fejlrapporter og direkte forbindelser",
-      "text": "Hvis noget går galt i appen eller på siden, fortæller den serveren, du bruger, hvad der gik galt, hvor i koden, hvor ofte og på hvilken version og hvilket system. Rapporterne indeholder ingen beskeder, navne, filer eller din konto. De er til serverens operatør og sendes ikke til os. Det er slået til, medmindre du slår det fra i indstillingerne under privatliv.\nHvis operatøren tillader det, forbinder nogle spil spillerne direkte med hinanden. De andre spillere kan så se din IP-adresse. Du kan slå det fra samme sted. Så går spil kun gennem serveren."
+      "title": "5. Fejlrapporter",
+      "text": "Hvis noget går galt i appen eller på siden, fortæller den serveren, du bruger, hvad der gik galt, hvor i koden, hvor ofte og på hvilken version og hvilket system. Rapporterne indeholder ingen beskeder, navne, filer eller din konto. De er til serverens operatør og sendes ikke til os. Det er slået til, medmindre du slår det fra i indstillingerne under privatliv."
     },
     "others": {
       "title": "6. Andre, som din enhed kontakter",

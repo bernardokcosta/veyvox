@@ -538,12 +538,6 @@
     "pending": {
       "message": "Version {{version}} asks for more access:",
       "approve": "Approve and update"
-    },
-    "direct": {
-      "label": "Connect players directly",
-      "hint": "Players then see each other’s IP address. When this is off, everything goes through this server.",
-      "undecided": "This game asks for it. It stays off until you turn it on.",
-      "aria": "Connect players of {{name}} directly"
     }
   },
   "mobile": {

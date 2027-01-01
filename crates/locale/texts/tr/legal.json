@@ -70,8 +70,8 @@
       "text": "Bilgisayar uygulaması oyunları ve müziği tanır ve bunları arkadaşlarına ve seninle aynı alanı veya konuşmayı paylaşan kişilere gösterir. Buna tarayıcında oynatılan içeriğin başlığı da dahil olabilir. Bunu ayarlarda, gizlilik bölümünden kapatabilirsin. O zaman bunların hiçbiri gönderilmez."
     },
     "reports": {
-      "title": "5. Hata raporları ve doğrudan bağlantılar",
-      "text": "Uygulamada veya sayfada bir şey başarısız olursa, kullandığın sunucuya neyin, kodun neresinde, kaç kez, hangi sürüm ve sistemde başarısız olduğu bildirilir. Bu raporlarda mesaj, ad, dosya veya hesabın yer almaz. Sunucunun işletmecisi içindir ve bize gönderilmez. Ayarlarda, gizlilik bölümünde kapatmadığın sürece açıktır.\nİşletmeci izin verirse bazı oyunlar oyuncuları birbirine doğrudan bağlar. O zaman diğer oyuncular IP adresini görebilir. Bunu aynı yerden kapatabilirsin. O zaman oyunlar yalnızca sunucu üzerinden gider."
+      "title": "5. Hata raporları",
+      "text": "Uygulamada veya sayfada bir şey başarısız olursa, kullandığın sunucuya neyin, kodun neresinde, kaç kez, hangi sürüm ve sistemde başarısız olduğu bildirilir. Bu raporlarda mesaj, ad, dosya veya hesabın yer almaz. Sunucunun işletmecisi içindir ve bize gönderilmez. Ayarlarda, gizlilik bölümünde kapatmadığın sürece açıktır."
     },
     "others": {
       "title": "6. Cihazının bağlandığı diğerleri",

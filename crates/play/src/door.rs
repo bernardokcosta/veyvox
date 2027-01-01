@@ -57,7 +57,7 @@ impl Door {
     /// Opens it. Also gives the fingerprint of its certificate.
     pub(crate) fn open(config: Config) -> Result<(Self, String)> {
         let mut last = None;
-        for address in config.addresses(config.port) {
+        for address in config.addresses() {
             let (settings, certificate) = settings(address)?;
             match Endpoint::server(settings) {
                 Ok(endpoint) => {
@@ -185,6 +185,7 @@ async fn attend(connection: Connection, room: &Room, player: UserId) {
         () = link.end.notified() => {}
         () = hear_datagrams(&connection, &voice) => {}
         () = hear_stream(source, &voice) => {}
+        () = voice.measure() => {}
         () = write_stream(sink, waiting) => {}
     }
     room.lose(player, &link);

@@ -347,11 +347,6 @@
         "save": "Uložit"
       }
     },
-    "direct": {
-      "sectionTitle": "Přímá spojení",
-      "label": "Povolit přímá spojení ve hrách (peer-to-peer)",
-      "description": "Některé hry mohou spojit tvé zařízení přímo s ostatními hráči, a jsou díky tomu rychlejší. Ostatní hráči pak mohou vidět tvou IP adresu. Když je to vypnuté, nikdo s tebou nikdy není spojen přímo a hry jdou přes server. Platí od příští herní místnosti, kterou otevřeš."
-    },
     "reports": {
       "sectionTitle": "Hlášení chyb",
       "label": "Posílat hlášení chyb tomuto serveru",

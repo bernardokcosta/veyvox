@@ -511,12 +511,6 @@
     "pending": {
       "message": "{{version}} sürümü daha fazla erişim istiyor:",
       "approve": "Onayla ve güncelle"
-    },
-    "direct": {
-      "label": "Oyuncuları doğrudan bağla",
-      "hint": "Bu durumda oyuncular birbirinin IP adresini görür. Kapalıyken her şey bu sunucudan geçer.",
-      "undecided": "Bu oyun bunu istiyor. Siz açana kadar kapalı kalır.",
-      "aria": "{{name}} oyuncularını doğrudan bağla"
     }
   },
   "terms": {

@@ -253,7 +253,7 @@ impl Publisher {
     /// Puts a package where the manifest says, and returns the manifest.
     pub fn manifest(&self, changes: &Value, files: &Files) -> Value {
         let mut manifest = json!({
-            "schemaVersion": 1, "apiVersion": 2,
+            "api": 1,
             "id": "dice", "name": "Dice", "version": "1.0.0",
             "description": "Roll them.", "author": "alice", "license": "MIT",
             "permissions": ["voice.presence", "profiles.read", "ranking.read", "ranking.write"],

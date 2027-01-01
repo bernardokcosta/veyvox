@@ -11,10 +11,11 @@ const STEPS: &[(u32, &str)] = &[
     (2, include_str!("schema/0002_terms.sql")),
     (3, include_str!("schema/0003_privacy.sql")),
     (4, include_str!("schema/0004_updates.sql")),
+    (5, include_str!("schema/0005_one_games_api.sql")),
 ];
 
 /// The version the last step leads to.
-const NEWEST: u32 = 4;
+const NEWEST: u32 = 5;
 
 const VERSION: &str = "user_version";
 

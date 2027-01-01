@@ -23,7 +23,7 @@ use tokio::{
 use veyvox_client::link::http_client;
 use veyvox_game_link::{Told, Wanted, play};
 use veyvox_pages::{
-    bridge::{Game, Speaker, ToPage},
+    bridge::{Game, ToPage},
     engine::{GamePage, Wish},
     realtime::{NoAdmission, Person},
 };
@@ -49,7 +49,6 @@ impl Arenas {
         let (mut news, ours) = duplex(64 * 1024);
         let config = veyvox_play::Config {
             port: 0,
-            stun_port: 0,
             address: Some(Ipv4Addr::LOCALHOST.into()),
         };
         tokio::spawn(veyvox_play::run(config, theirs, ours));
@@ -93,7 +92,6 @@ impl Arenas {
             certificate: self.certificate.clone(),
             relay: "/play".to_owned(),
             ticket,
-            stun: None,
         }
     }
 }
@@ -126,8 +124,6 @@ fn page(server: &str, player: u64) -> GamePage {
         },
         "locale": "en",
         "reducedMotion": false,
-        "capabilities": {},
-        "features": { "realtime": 1 },
         "audio": { "deafened": false, "sfxVolume": 1.0 },
         "obstacle": null,
         "visibility": "shown",
@@ -158,7 +154,7 @@ impl Player {
     }
 
     async fn say(&self, message: Value, bytes: Option<Vec<u8>>) {
-        let said = Told::Said(Speaker::Game, message.to_string(), bytes);
+        let said = Told::Said(message.to_string(), bytes);
         self.told.send(said).await.unwrap();
     }
 
@@ -193,7 +189,7 @@ impl Player {
     }
 
     async fn open(&self) {
-        let open = json!({ "type": "game:realtime_open", "requestId": "1" });
+        let open = json!({ "type": "game:realtime_open" });
         self.say(open, None).await;
     }
 

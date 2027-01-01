@@ -7,9 +7,8 @@
 
 use bytes::{BufMut as _, Bytes, BytesMut};
 
-/// What a fast message can carry, in bytes. Up to about 1150 fits every network; where
-/// a larger one does not, it goes the reliable way.
-pub const MAX_FAST: usize = 1200;
+/// What a fast message can carry, in bytes. That much fits every network.
+pub const MAX_FAST: usize = 1100;
 /// What a reliable message can carry, in bytes.
 pub const MAX_RELIABLE: usize = 16 * 1024;
 /// The bytes before what a message carries.
@@ -25,13 +24,13 @@ const PING: u8 = 0;
 const BYTES: u8 = 1;
 const ROSTER: u8 = 2;
 const TEXT: u8 = 3;
-const SIGNAL: u8 = 4;
+const PONG: u8 = 4;
 
 const EVERYBODY: u8 = 255;
 const GAME: u8 = 254;
 
-/// The time a client puts into a ping, which only the client reads.
-const PING_LENGTH: usize = 8;
+/// A time. Only the side that asked reads its own.
+const TIME: usize = 8;
 
 /// Which way a message goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,8 +56,6 @@ pub(crate) enum Content {
     Bytes,
     /// The same, and it was text.
     Text,
-    /// How two clients find a direct way to each other. The game does not see it.
-    Signal,
 }
 
 impl Content {
@@ -66,7 +63,6 @@ impl Content {
         match kind {
             BYTES => Some(Self::Bytes),
             TEXT => Some(Self::Text),
-            SIGNAL => Some(Self::Signal),
             _ => None,
         }
     }
@@ -75,7 +71,6 @@ impl Content {
         match self {
             Self::Bytes => BYTES,
             Self::Text => TEXT,
-            Self::Signal => SIGNAL,
         }
     }
 }
@@ -83,8 +78,10 @@ impl Content {
 /// What a client says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Message {
-    /// Wants to know how far away the server is, and what time it has.
+    /// Wants to know how far away the room is, and what time it has there.
     Ping(Bytes),
+    /// The answer to the same question of this side.
+    Pong(u64),
     Data {
         to: To,
         content: Content,
@@ -106,7 +103,11 @@ impl Message {
         match *bytes.first()? {
             PING => {
                 let time = bytes.split_off(1);
-                (time.len() == PING_LENGTH).then_some(Self::Ping(time))
+                (time.len() == TIME).then_some(Self::Ping(time))
+            }
+            PONG => {
+                let time = bytes[1..].try_into().ok()?;
+                Some(Self::Pong(u64::from_le_bytes(time)))
             }
             kind => {
                 let content = Content::read(kind)?;
@@ -143,10 +144,15 @@ pub(crate) fn data(from: From, content: Content, payload: &[u8]) -> Bytes {
     joined(&[content.kind(), from], payload)
 }
 
-/// The answer to a ping: what came, and the time of the server in microseconds.
+/// Asks a client to send this time back.
+pub(crate) fn ping(now: u64) -> Bytes {
+    joined(&[PING], &now.to_le_bytes())
+}
+
+/// The answer to a ping: what came, and the time of the room in microseconds.
 pub(crate) fn pong(time: &[u8], now: u64) -> Bytes {
-    let mut message = BytesMut::with_capacity(1 + PING_LENGTH + 8);
-    message.put_u8(PING);
+    let mut message = BytesMut::with_capacity(1 + 2 * TIME);
+    message.put_u8(PONG);
     message.put_slice(time);
     message.put_u64_le(now);
     message.freeze()
@@ -194,7 +200,6 @@ mod tests {
     #[rstest]
     #[case::bytes(Content::Bytes)]
     #[case::text(Content::Text)]
-    #[case::a_signal(Content::Signal)]
     fn what_a_message_carries_stays_what_it_is(#[case] content: Content) {
         let written = data(From::Seat(3), content, b"x");
 
@@ -209,9 +214,20 @@ mod tests {
     #[case::nobody(&[1])]
     #[case::no_such_seat(&[1, 64, 0])]
     #[case::a_short_ping(&[0, 1, 2])]
+    #[case::a_short_answer(&[4, 1, 2])]
     #[case::the_roster_is_not_theirs_to_say(&[2, b'{', b'}'])]
     fn what_makes_no_sense_is_dropped(#[case] bytes: &'static [u8]) {
         assert_eq!(Message::read(Bytes::from_static(bytes), Way::Fast), None);
+    }
+
+    #[test]
+    fn a_time_comes_back_as_it_went() {
+        let mut answer = ping(1234).to_vec();
+        answer[0] = PONG;
+
+        let read = Message::read(answer.into(), Way::Fast);
+
+        assert_eq!(read, Some(Message::Pong(1234)));
     }
 
     #[test]

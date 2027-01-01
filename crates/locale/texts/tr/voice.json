@@ -685,6 +685,7 @@
     "confirm": "Katıl"
   },
   "games": {
+    "outdated": "Uygulama ve sunucu aynı sürümde olmadığı için bu oyun açılamıyor. Veyvox’u güncelleyin ve oyunu yeniden açın.",
     "joinRoom": "Oyun odasına katıl",
     "returnToGame": "Oyuna dön"
   }

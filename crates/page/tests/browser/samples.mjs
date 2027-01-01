@@ -80,7 +80,7 @@ export function game(id, address, pages) {
     ...pages,
   }));
   const manifest = {
-    schemaVersion: 1, id, name: id, version: '1.0.0', description: 'For a test.', author: 'alice', license: 'MIT',
+    api: 1, id, name: id, version: '1.0.0', description: 'For a test.', author: 'alice', license: 'MIT',
     minPlayers: 1, maxPlayers: 2, capabilities: {}, permissions: [],
     bundle: { url: `${address}/bundle.tar.gz`, sha256: createHash('sha256').update(bundle).digest('hex'), sizeBytes: bundle.length },
     entry: { server: 'server.mjs', client: 'web/index.html', icon: 'web/index.html', cover: 'web/index.html' },

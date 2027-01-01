@@ -683,6 +683,7 @@
     "confirm": "Gabung"
   },
   "games": {
+    "outdated": "Game ini tidak dapat dibuka karena versi aplikasi dan server tidak sama. Perbarui Veyvox, lalu buka lagi.",
     "joinRoom": "Gabung ke ruang permainan",
     "returnToGame": "Kembali ke permainan"
   }

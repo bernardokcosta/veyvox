@@ -345,11 +345,6 @@
         "save": "Lagre"
       }
     },
-    "direct": {
-      "sectionTitle": "Direkte tilkoblinger",
-      "label": "Tillat direkte tilkoblinger i spill (peer-to-peer)",
-      "description": "Noen spill kan koble enheten din direkte til de andre spillerne, og blir raskere av det. De andre spillerne kan da se IP-adressen din. Når dette er av, blir ingen noen gang koblet direkte til deg, og spill går gjennom serveren. Det gjelder fra det neste spillrommet du åpner."
-    },
     "reports": {
       "sectionTitle": "Feilrapporter",
       "label": "Send feilrapporter til denne serveren",

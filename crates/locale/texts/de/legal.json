@@ -70,8 +70,8 @@
       "text": "Die App für Computer erkennt Spiele und Musik und zeigt sie deinen Freunden und den Menschen, mit denen du einen Space oder eine Unterhaltung teilst. Das kann den Titel dessen einschließen, was in deinem Browser abgespielt wird. Du kannst das in den Einstellungen unter Privatsphäre ausschalten. Dann wird nichts davon gesendet."
     },
     "reports": {
-      "title": "5. Fehlerberichte und direkte Verbindungen",
-      "text": "Wenn in der App oder auf der Seite etwas fehlschlägt, teilt sie dem Server, den du nutzt, mit, was fehlschlug, an welcher Stelle im Code, wie oft und mit welcher Version und welchem System. Diese Berichte enthalten keine Nachrichten, Namen, Dateien und nicht dein Konto. Sie sind für den Betreiber des Servers und werden nicht an uns gesendet. Das ist an, solange du es nicht in den Einstellungen unter Privatsphäre ausschaltest.\nWenn der Betreiber es erlaubt, verbinden manche Spiele die Spieler direkt miteinander. Die anderen Spieler können dann deine IP-Adresse sehen. Du kannst das an derselben Stelle ausschalten. Dann laufen Spiele nur über den Server."
+      "title": "5. Fehlerberichte",
+      "text": "Wenn in der App oder auf der Seite etwas fehlschlägt, teilt sie dem Server, den du nutzt, mit, was fehlschlug, an welcher Stelle im Code, wie oft und mit welcher Version und welchem System. Diese Berichte enthalten keine Nachrichten, Namen, Dateien und nicht dein Konto. Sie sind für den Betreiber des Servers und werden nicht an uns gesendet. Das ist an, solange du es nicht in den Einstellungen unter Privatsphäre ausschaltest."
     },
     "others": {
       "title": "6. Wen dein Gerät noch kontaktiert",

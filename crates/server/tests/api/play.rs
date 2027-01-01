@@ -44,7 +44,7 @@ impl Scene {
     fn enter(&self, player: &str, room: &str) -> Admission {
         self.server
             .app
-            .enter_arena(id(player), &key(room), false, || None)
+            .enter_arena(id(player), &key(room), || None)
             .unwrap()
     }
 
@@ -70,7 +70,6 @@ fn start(server: &TestServer, relay_port: u16) -> mpsc::Receiver<ToPlay> {
         orders: link,
         port: PORT,
         relay_port,
-        stun_port: Some(7778),
         certificate: "first".to_owned(),
     });
     orders
@@ -97,13 +96,14 @@ async fn the_first_player_opens_the_room_with_its_rules() {
     let mut scene = Scene::new(None).await;
     let rules = Simulation {
         module: "rules.wasm".into(),
+        ticks_per_second: 64,
         setup: json!({ "map": "dust" }),
     };
 
     let admission = scene
         .server
         .app
-        .enter_arena(id(ALICE), &key("one"), false, || Some(rules.clone()))
+        .enter_arena(id(ALICE), &key("one"), || Some(rules.clone()))
         .unwrap();
     scene.enter(BOB, "one");
 
@@ -150,19 +150,6 @@ async fn the_operator_says_where_games_are(#[case] host: &str, #[case] expected:
         "{}",
         admission.url
     );
-}
-
-#[tokio::test]
-async fn only_a_game_that_may_connect_players_tells_them_how() {
-    let scene = Scene::new(Some("games.example.com:9000")).await;
-    let enter = |is_direct| {
-        let app = &scene.server.app;
-        app.enter_arena(id(ALICE), &key("one"), is_direct, || None)
-            .unwrap()
-    };
-
-    assert_eq!(enter(false).stun, None);
-    assert_eq!(enter(true).stun.unwrap(), "stun:games.example.com:7778");
 }
 
 #[tokio::test]
@@ -213,8 +200,7 @@ async fn what_a_game_says_before_anybody_plays_is_not_lost() {
     let message = json!({ "map": "dust" });
 
     app.tell_arena(&key("one"), message.clone(), || None);
-    app.enter_arena(id(ALICE), &key("one"), false, || None)
-        .unwrap();
+    app.enter_arena(id(ALICE), &key("one"), || None).unwrap();
 
     let told = scene.told();
     let ToPlay::Open { arena, .. } = told[0] else {
@@ -264,7 +250,7 @@ async fn nobody_plays_while_the_program_does_not_run() {
     let refused = scene
         .server
         .app
-        .enter_arena(id(ALICE), &key("one"), false, || None)
+        .enter_arena(id(ALICE), &key("one"), || None)
         .unwrap_err();
     let answer = scene.server.person("carol").await.get("/api/play").await;
 

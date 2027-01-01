@@ -323,7 +323,7 @@ fn readable(rooms: Vec<Value>) -> Vec<GameRoom> {
 #[cfg(test)]
 mod tests {
     use serde_json::json;
-    use veyvox_protocol::games::{Features, Phase};
+    use veyvox_protocol::games::Phase;
 
     use super::*;
 
@@ -341,7 +341,7 @@ mod tests {
         let good = json!({
             "roomId": "r1", "gameId": "dice", "version": "1.0.0", "phase": "lobby",
             "playerCount": 1, "maxPlayers": 4, "hostId": "7", "hostName": "Alice",
-            "features": { "realtime": 1 }, "colour": "red",
+            "colour": "red",
         });
         let rooms = readable(vec![json!({ "roomId": "r0", "phase": "unheard of" }), good]);
 
@@ -349,12 +349,5 @@ mod tests {
             panic!("one can be read: {rooms:?}");
         };
         assert_eq!((room.room_id.as_str(), room.phase), ("r1", Phase::Lobby));
-        assert_eq!(
-            room.features,
-            Features {
-                is_realtime: true,
-                ..Features::default()
-            }
-        );
     }
 }

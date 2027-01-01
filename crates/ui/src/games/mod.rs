@@ -10,7 +10,7 @@ mod stage;
 mod tile;
 
 use veyvox_domain::ids::ConversationId;
-use veyvox_protocol::games::{CreatedRoom, Features, GameRoom, Phase};
+use veyvox_protocol::games::{CreatedRoom, GameRoom, Phase};
 
 pub(crate) use self::{
     arcade::{adopted_values, is_about_games, use_arcade, use_arcade_provider},
@@ -29,7 +29,6 @@ pub(crate) struct Seat {
     pub(crate) game_id: String,
     pub(crate) version: String,
     pub(crate) room_id: String,
-    pub(crate) features: Features,
 }
 
 impl Seat {
@@ -39,7 +38,6 @@ impl Seat {
             game_id: room.game_id.clone(),
             version: room.version.clone(),
             room_id: room.room_id.clone(),
-            features: room.features,
         }
     }
 
@@ -49,7 +47,6 @@ impl Seat {
             game_id,
             version: room.version,
             room_id: room.room_id,
-            features: room.features,
         }
     }
 

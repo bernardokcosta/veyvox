@@ -1,18 +1,60 @@
 //! Where the players of one game meet.
 
-use std::{sync::Arc, time::Instant};
+use std::{
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use bytes::Bytes;
-use parking_lot::RwLock;
+use parking_lot::{Mutex, RwLock};
 use tokio::sync::{Notify, mpsc};
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::play::{Player, Roster, TICKS_PER_SECOND};
+use veyvox_protocol::play::{Player, Roster};
 use wtransport::{Connection, error::SendDatagramError};
 
 use crate::{
     simulation::{Input, Inputs},
     wire::{self, Content, From, MAX_SEATS, Message, To, Way},
 };
+
+/// How much one answer counts in the distance to a player: an eighth.
+const SMOOTH: u32 = 8;
+
+fn microseconds(time: Duration) -> u64 {
+    u64::try_from(time.as_micros()).unwrap_or(u64::MAX)
+}
+
+/// The time of a room, which goes on without a jump and never back.
+pub(crate) struct Clock {
+    /// Between two ticks. `None` if nothing is calculated here.
+    period: Option<Duration>,
+    /// The time at a moment, which is that of the last tick.
+    last: Mutex<(Duration, Instant)>,
+}
+
+impl Clock {
+    fn new(period: Option<Duration>) -> Self {
+        Self {
+            period,
+            last: Mutex::new((Duration::ZERO, Instant::now())),
+        }
+    }
+
+    /// A tick begins, and with it the time it stands for.
+    pub(crate) fn tick(&self) {
+        if let Some(period) = self.period {
+            let mut last = self.last.lock();
+            *last = (last.0 + period, Instant::now());
+        }
+    }
+
+    /// In microseconds. It waits for a tick that is late.
+    fn now(&self) -> u64 {
+        let (time, at) = *self.last.lock();
+        let passed = at.elapsed();
+        microseconds(time + self.period.map_or(passed, |period| passed.min(period)))
+    }
+}
 
 /// How to reach a player who is there.
 #[derive(Clone)]
@@ -21,6 +63,11 @@ pub(crate) struct Link {
     pub reliable: mpsc::Sender<Bytes>,
     /// Rings when the connection has to end.
     pub end: Arc<Notify>,
+    /// When they came.
+    pub since: Instant,
+    /// How long a message takes there and back, in microseconds. Smoothed, and `None`
+    /// before the first answer.
+    pub distance: Arc<Mutex<Option<u32>>>,
 }
 
 /// The fast way to a player.
@@ -53,6 +100,23 @@ impl Link {
         }
     }
 
+    /// How long they are there, in microseconds. This is the time in a question.
+    pub(crate) fn age(&self) -> u64 {
+        microseconds(self.since.elapsed())
+    }
+
+    /// An answer came to a question from this time. Says how far away they are now.
+    fn measured(&self, asked: u64) -> Option<u32> {
+        let took = u32::try_from(self.age().checked_sub(asked)?).ok()?;
+        let mut distance = self.distance.lock();
+        let smooth = distance.map_or(took, |before| {
+            // As TCP does it: one slow answer says little.
+            before - before / SMOOTH + took / SMOOTH
+        });
+        *distance = Some(smooth);
+        Some(smooth)
+    }
+
     fn is(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.end, &other.end)
     }
@@ -66,15 +130,28 @@ struct Seat {
 
 /// The players, and the rules if they are calculated here.
 pub(crate) struct Room {
-    opened: Instant,
+    pub clock: Clock,
     seats: RwLock<Vec<Seat>>,
-    game: Option<Inputs>,
+    game: Option<Game>,
+}
+
+/// The rules that are calculated here.
+pub(crate) struct Game {
+    pub inputs: Inputs,
+    pub ticks_per_second: u32,
+}
+
+impl Game {
+    /// Time between two ticks.
+    pub(crate) fn period(&self) -> Duration {
+        Duration::from_secs(1) / self.ticks_per_second.max(1)
+    }
 }
 
 impl Room {
-    pub(crate) fn new(game: Option<Inputs>) -> Self {
+    pub(crate) fn new(game: Option<Game>) -> Self {
         Self {
-            opened: Instant::now(),
+            clock: Clock::new(game.as_ref().map(Game::period)),
             seats: RwLock::default(),
             game,
         }
@@ -158,15 +235,13 @@ impl Room {
     pub(crate) fn hear(&self, seat: u8, link: &Link, message: Message, way: Way) {
         match message {
             Message::Ping(time) => {
-                let now = u64::try_from(self.opened.elapsed().as_micros()).unwrap_or(u64::MAX);
-                link.send(wire::pong(&time, now), way);
+                link.send(wire::pong(&time, self.clock.now()), way);
             }
-            // Nobody is behind that seat to connect to.
-            Message::Data {
-                to: To::Game,
-                content: Content::Signal,
-                ..
-            } => {}
+            Message::Pong(asked) => {
+                if let Some(microseconds) = link.measured(asked) {
+                    self.tell_game(Input::Latency { seat, microseconds });
+                }
+            }
             Message::Data {
                 to: To::Game,
                 payload,
@@ -220,11 +295,13 @@ impl Room {
 
     /// Whether the game took it. One that is not here takes everything.
     fn tell_game(&self, input: Input) -> bool {
-        self.game.as_ref().is_none_or(|game| game.push(input))
+        self.game
+            .as_ref()
+            .is_none_or(|game| game.inputs.push(input))
     }
 
     fn ticks_per_second(&self) -> Option<u32> {
-        self.game.as_ref().map(|_| TICKS_PER_SECOND)
+        self.game.as_ref().map(|game| game.ticks_per_second)
     }
 }
 

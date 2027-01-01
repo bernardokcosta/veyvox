@@ -511,12 +511,6 @@
     "pending": {
       "message": "Version {{version}} ber om mer åtkomst:",
       "approve": "Godkänn och uppdatera"
-    },
-    "direct": {
-      "label": "Anslut spelarna direkt",
-      "hint": "Då ser spelarna varandras IP-adress. När det är av går allt genom den här servern.",
-      "undecided": "Spelet ber om det. Det förblir av tills du slår på det.",
-      "aria": "Anslut spelarna i {{name}} direkt"
     }
   },
   "terms": {

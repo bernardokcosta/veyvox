@@ -685,6 +685,7 @@
     "confirm": "Deltag"
   },
   "games": {
+    "outdated": "Spillet kan ikke åbnes, fordi appen og serveren ikke har samme version. Opdater Veyvox, og åbn det igen.",
     "joinRoom": "Deltag i spilrummet",
     "returnToGame": "Tilbage til spillet"
   }

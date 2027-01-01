@@ -346,11 +346,6 @@
         "save": "Salvar"
       }
     },
-    "direct": {
-      "sectionTitle": "Conexões diretas",
-      "label": "Permitir conexões diretas em jogos (ponto a ponto)",
-      "description": "Alguns jogos podem ligar o seu dispositivo direto aos outros jogadores, o que os deixa mais rápidos. Nesse caso, os outros jogadores podem ver o seu endereço IP. Com isto desligado, ninguém nunca é conectado diretamente a você, e os jogos passam pelo servidor. Vale a partir da próxima sala de jogo que você abrir."
-    },
     "reports": {
       "sectionTitle": "Relatórios de erros",
       "label": "Enviar relatórios de erros a este servidor",

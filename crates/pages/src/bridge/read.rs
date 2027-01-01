@@ -30,16 +30,12 @@ type Message = Map<String, Value>;
 /// What a game says.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) enum Said {
-    Ready,
+    /// Its page listens, and speaks this version.
+    Ready(Option<u32>),
     Ask(Question),
     /// A question that nobody answers.
     BadQuestion(String),
-    Read {
-        request_id: String,
-        key: String,
-    },
     Keep {
-        request_id: Option<String>,
         key: String,
         value: Option<String>,
     },
@@ -47,10 +43,9 @@ pub(super) enum Said {
     Music(Music),
     Leave,
     Minimize,
-    Open {
-        request_id: String,
-        port: bool,
-    },
+    Open,
+    /// It asks for the time of the room.
+    Ping(f64),
     Send(Parcel),
     Close,
     Key(String, bool),
@@ -107,20 +102,14 @@ impl Said {
     pub(super) fn read(message: Message, bytes: Option<Vec<u8>>) -> Option<Self> {
         let kind = text(&message, "type")?;
         Some(match kind.strip_prefix("game:")? {
-            "ready" => Self::Ready,
+            "ready" => Self::Ready(protocol(&message)),
             "api_request" => read_question(message)?,
-            "storage_get" => Self::Read {
-                request_id: text(&message, "requestId")?,
-                key: text(&message, "key")?,
-            },
             "storage_set" => Self::Keep {
-                request_id: text(&message, "requestId"),
                 key: text(&message, "key")?,
                 value: match message.get("value") {
                     Some(Value::Null) => None,
                     Some(Value::String(value)) => Some(value.clone()),
-                    Some(value) => Some(value.to_string()),
-                    None => return None,
+                    _ => return None,
                 },
             },
             "audio_play_sfx" => {
@@ -141,10 +130,8 @@ impl Said {
             "audio_music_volume" => Self::Music(Music::Volume(volume(&message, 0.0))),
             "leave_room" => Self::Leave,
             "minimize" => Self::Minimize,
-            "realtime_open" => Self::Open {
-                request_id: short(&message, "requestId", MAX_NAME)?,
-                port: is_true(&message, "port"),
-            },
+            "realtime_open" => Self::Open,
+            "realtime_ping" => Self::Ping(message.get("mark")?.as_f64()?),
             "realtime_send" => Self::Send(read_parcel(&message, bytes)?),
             "realtime_close" => Self::Close,
             "key_event" => Self::Key(
@@ -172,6 +159,10 @@ impl Said {
             _ => return None,
         })
     }
+}
+
+fn protocol(message: &Message) -> Option<u32> {
+    u32::try_from(message.get("protocol")?.as_u64()?).ok()
 }
 
 fn read_question(mut message: Message) -> Option<Said> {

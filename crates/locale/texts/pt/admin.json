@@ -553,12 +553,6 @@
     "pending": {
       "message": "A versão {{version}} pede mais acesso:",
       "approve": "Aprovar e atualizar"
-    },
-    "direct": {
-      "label": "Ligar os jogadores diretamente",
-      "hint": "Assim, os jogadores veem o endereço IP uns dos outros. Com isto desligado, tudo passa por este servidor.",
-      "undecided": "Este jogo pede isso. Fica desligado até você ligar.",
-      "aria": "Ligar diretamente os jogadores de {{name}}"
     }
   },
   "mobile": {

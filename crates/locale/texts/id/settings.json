@@ -345,11 +345,6 @@
         "save": "Simpan"
       }
     },
-    "direct": {
-      "sectionTitle": "Koneksi langsung",
-      "label": "Izinkan koneksi langsung dalam game (peer-to-peer)",
-      "description": "Beberapa game dapat menghubungkan perangkat Anda langsung ke pemain lain sehingga lebih cepat. Pemain lain kemudian dapat melihat alamat IP Anda. Jika ini dimatikan, tidak ada yang pernah terhubung langsung dengan Anda, dan game berjalan melalui server. Berlaku mulai ruang game berikutnya yang Anda buka."
-    },
     "reports": {
       "sectionTitle": "Laporan kesalahan",
       "label": "Kirim laporan kesalahan ke server ini",

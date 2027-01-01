@@ -345,11 +345,6 @@
         "save": "Opslaan"
       }
     },
-    "direct": {
-      "sectionTitle": "Directe verbindingen",
-      "label": "Directe verbindingen in games toestaan (peer-to-peer)",
-      "description": "Sommige games kunnen je apparaat rechtstreeks met de andere spelers verbinden, waardoor ze sneller zijn. De andere spelers kunnen dan je IP-adres zien. Als dit uit staat, wordt er nooit iemand rechtstreeks met je verbonden en lopen games via de server. Het geldt vanaf de volgende spelkamer die je opent."
-    },
     "reports": {
       "sectionTitle": "Foutrapporten",
       "label": "Foutrapporten naar deze server sturen",

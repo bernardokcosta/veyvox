@@ -511,12 +511,6 @@
     "pending": {
       "message": "Version {{version}} verlangt mehr Zugriff:",
       "approve": "Zustimmen und aktualisieren"
-    },
-    "direct": {
-      "label": "Spieler direkt verbinden",
-      "hint": "Spieler sehen dann die IP-Adressen der anderen. Ist dies aus, läuft alles über diesen Server.",
-      "undecided": "Dieses Spiel bittet darum. Es bleibt aus, bis du es einschaltest.",
-      "aria": "Spieler von {{name}} direkt verbinden"
     }
   },
   "terms": {

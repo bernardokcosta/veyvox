@@ -9,22 +9,19 @@ use veyvox_domain::{
 };
 use veyvox_protocol::{
     ErrorCode, ServerEvent,
-    games::{
-        AvailableGame, Decisions, GameStatus, InstalledGame, Offered, OptionalPermission,
-        Permission, SpaceGame,
-    },
+    games::{AvailableGame, GameStatus, InstalledGame, SpaceGame},
 };
 use veyvox_store::{
     Write,
     rusqlite::{self, Connection, OptionalExtension, Row, params},
 };
 
-use super::manifest::{LEGACY, Manifest, is_game_id};
+use super::manifest::{Manifest, is_game_id};
 use crate::{App, Result, clock, hub::Audience};
 
 const COLUMNS: &str = "id, manifest_url, name, version, previous_version, description, author, license, homepage, \
     min_players, max_players, icon_path, cover_path, capabilities_json, approved_permissions_json, \
-    optional_permissions_json, permission_decisions_json, pending_update_json, signing_key, auto_update, \
+    pending_update_json, signing_key, auto_update, \
     enabled_by_default, disabled, status, last_error, manifest_etag, \
     strftime('%Y-%m-%dT%H:%M:%fZ', installed_at / 1000.0, 'unixepoch'), \
     strftime('%Y-%m-%dT%H:%M:%fZ', updated_at / 1000.0, 'unixepoch'), \
@@ -42,19 +39,15 @@ fn status_of(text: &str) -> GameStatus {
 #[derive(Debug, Clone)]
 pub(super) struct GameRow {
     pub game: InstalledGame,
-    pub icon: Option<String>,
-    pub cover: Option<String>,
     pub signing_key: Option<String>,
     pub etag: Option<String>,
 }
 
 impl GameRow {
     fn read(row: &Row<'_>) -> rusqlite::Result<Self> {
-        let permissions = known_names(row.get(14)?).unwrap_or_else(|| LEGACY.into());
+        let permissions = known_names(row.get(14)?);
         let icon: Option<String> = row.get(11)?;
         let cover: Option<String> = row.get(12)?;
-        let asked: Option<BTreeSet<_>> = known_names(row.get(15)?);
-        let decided: Decisions = json(Some(row.get(16)?)).unwrap_or_default();
 
         let game = InstalledGame {
             id: row.get(0)?,
@@ -69,34 +62,24 @@ impl GameRow {
             min_players: row.get(9)?,
             max_players: row.get(10)?,
             capabilities: json(Some(row.get(13)?)).unwrap_or_default(),
-            optional_permissions: offered(&permissions, asked.as_ref(), &decided),
             permissions,
-            pending_update: json(row.get(17)?),
-            auto_update: row.get(19)?,
-            enabled_by_default: row.get(20)?,
-            disabled: row.get(21)?,
-            status: status_of(&row.get::<_, String>(22)?),
-            last_error: row.get(23)?,
-            installed_at: row.get(25)?,
-            updated_at: row.get(26)?,
-            last_checked_at: row.get(27)?,
+            pending_update: json(row.get(15)?),
+            auto_update: row.get(17)?,
+            enabled_by_default: row.get(18)?,
+            disabled: row.get(19)?,
+            status: status_of(&row.get::<_, String>(20)?),
+            last_error: row.get(21)?,
+            installed_at: row.get(23)?,
+            updated_at: row.get(24)?,
+            last_checked_at: row.get(25)?,
             has_icon: icon.is_some(),
             has_cover: cover.is_some(),
         };
         Ok(Self {
             game,
-            icon,
-            cover,
-            signing_key: row.get(18)?,
-            etag: row.get(24)?,
+            signing_key: row.get(16)?,
+            etag: row.get(22)?,
         })
-    }
-
-    pub(super) fn allows(&self, permission: OptionalPermission) -> bool {
-        self.game
-            .optional_permissions
-            .iter()
-            .any(|offered| offered.permission == permission && offered.allowed)
     }
 }
 
@@ -105,36 +88,11 @@ fn json<T: DeserializeOwned>(text: Option<String>) -> Option<T> {
 }
 
 /// The names in a list that this server knows.
-fn known_names<T: DeserializeOwned + Ord>(text: Option<String>) -> Option<BTreeSet<T>> {
-    let names: Vec<serde_json::Value> = json(text)?;
-    Some(
-        names
-            .into_iter()
-            .filter_map(|name| serde_json::from_value(name).ok())
-            .collect(),
-    )
-}
-
-/// What there is to allow. Games that connect their players from before this was a
-/// question do not ask for it, but it can be allowed all the same.
-pub(super) fn offered(
-    permissions: &BTreeSet<Permission>,
-    asked: Option<&BTreeSet<OptionalPermission>>,
-    decided: &Decisions,
-) -> Vec<Offered> {
-    let is_old = asked.is_none() && permissions.contains(&Permission::RealtimeData);
-    let old = is_old.then_some(OptionalPermission::RealtimeDirect);
-
-    asked
+fn known_names<T: DeserializeOwned + Ord>(text: Option<String>) -> BTreeSet<T> {
+    let names: Vec<serde_json::Value> = json(text).unwrap_or_default();
+    names
         .into_iter()
-        .flatten()
-        .copied()
-        .chain(old)
-        .map(|permission| Offered {
-            permission,
-            allowed: decided.get(&permission).copied().unwrap_or_default(),
-            undecided: !is_old && !decided.contains_key(&permission),
-        })
+        .filter_map(|name| serde_json::from_value(name).ok())
         .collect()
 }
 
@@ -180,10 +138,10 @@ pub(super) fn store_version(write: &Write<'_>, manifest: &Manifest, origin: &Ori
     write.execute(
         "INSERT INTO installed_games (id, manifest_url, name, version, previous_version, description, author, \
            license, homepage, min_players, max_players, icon_path, cover_path, capabilities_json, \
-           approved_permissions_json, optional_permissions_json, bundle_sha256, signing_key, manifest_etag, \
+           approved_permissions_json, bundle_sha256, signing_key, manifest_etag, \
            status, installed_at, updated_at, last_checked_at) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, \
-           'installed', ?20, ?20, ?20) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, \
+           'installed', ?19, ?19, ?19) \
          ON CONFLICT (id) DO UPDATE SET name = excluded.name, version = excluded.version, \
            previous_version = excluded.previous_version, description = excluded.description, \
            author = excluded.author, license = excluded.license, homepage = excluded.homepage, \
@@ -191,7 +149,6 @@ pub(super) fn store_version(write: &Write<'_>, manifest: &Manifest, origin: &Ori
            icon_path = excluded.icon_path, cover_path = excluded.cover_path, \
            capabilities_json = excluded.capabilities_json, \
            approved_permissions_json = excluded.approved_permissions_json, \
-           optional_permissions_json = excluded.optional_permissions_json, \
            bundle_sha256 = excluded.bundle_sha256, signing_key = excluded.signing_key, \
            manifest_etag = excluded.manifest_etag, status = excluded.status, last_error = NULL, \
            pending_update_json = NULL, updated_at = excluded.updated_at, \
@@ -211,8 +168,7 @@ pub(super) fn store_version(write: &Write<'_>, manifest: &Manifest, origin: &Ori
             manifest.entry.icon,
             manifest.entry.cover,
             text_of(&manifest.capabilities),
-            text_of(&manifest.permissions()),
-            manifest.optional_permissions.as_ref().map(text_of),
+            text_of(&manifest.permissions),
             manifest.bundle.sha256,
             origin.signing_key,
             origin.etag,
@@ -224,20 +180,6 @@ pub(super) fn store_version(write: &Write<'_>, manifest: &Manifest, origin: &Ori
 
 pub(super) fn text_of(value: &impl Serialize) -> String {
     serde_json::to_string(value).unwrap_or_default()
-}
-
-/// Adds what an admin decided to what was decided before.
-pub(super) fn store_decisions(
-    write: &Write<'_>,
-    game_id: &str,
-    decisions: &Decisions,
-) -> Result<()> {
-    write.execute(
-        "UPDATE installed_games SET permission_decisions_json = json_patch(permission_decisions_json, ?2) \
-         WHERE id = ?1",
-        (game_id, text_of(decisions)),
-    )?;
-    Ok(())
 }
 
 /// Whether a game can be played in a space.
@@ -433,48 +375,17 @@ pub(super) fn game_id(id: &str) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use veyvox_protocol::games::Permission;
+
     use super::*;
 
-    const DIRECT: OptionalPermission = OptionalPermission::RealtimeDirect;
-
-    fn realtime() -> BTreeSet<Permission> {
-        [Permission::RealtimeData].into()
-    }
-
     #[test]
-    fn what_a_game_asks_for_is_off_and_undecided_until_an_admin_says_something() {
-        let asked = [DIRECT].into();
-        let ask = |decided: &Decisions| {
-            let offered = offered(&realtime(), Some(&asked), decided);
-            offered
-                .iter()
-                .map(|one| (one.allowed, one.undecided))
-                .collect::<Vec<_>>()
-        };
+    fn a_permission_this_server_does_not_know_is_left_out() {
+        let stored = r#"["ranking.read","files.read"]"#;
 
-        assert_eq!(ask(&Decisions::new()), [(false, true)]);
-        assert_eq!(ask(&[(DIRECT, false)].into()), [(false, false)]);
-        assert_eq!(ask(&[(DIRECT, true)].into()), [(true, false)]);
-    }
+        let names = known_names(Some(stored.to_owned()));
 
-    #[test]
-    fn a_game_from_before_the_question_can_be_allowed_what_it_does_not_ask_for() {
-        let decided = Decisions::new();
-
-        let old = offered(&realtime(), None, &decided);
-        assert_eq!((old[0].allowed, old[0].undecided), (false, false));
-
-        assert_eq!(
-            offered(&realtime(), Some(&BTreeSet::new()), &decided).len(),
-            0
-        );
-        assert_eq!(offered(&BTreeSet::new(), None, &decided).len(), 0);
-    }
-
-    #[test]
-    fn a_name_that_is_not_known_any_more_is_left_out() {
-        let names = known_names(Some(r#"["ranking.read", "files.read", 1]"#.to_owned()));
-        assert_eq!(names, Some([Permission::RankingRead].into()));
-        assert_eq!(known_names::<Permission>(Some("oops".to_owned())), None);
+        assert_eq!(names, [Permission::RankingRead].into());
+        assert!(known_names::<Permission>(Some("oops".to_owned())).is_empty());
     }
 }

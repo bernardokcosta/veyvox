@@ -685,6 +685,7 @@
     "confirm": "Deelnemen"
   },
   "games": {
+    "outdated": "Dit spel kan niet worden geopend omdat de app en de server niet dezelfde versie hebben. Werk Veyvox bij en open het opnieuw.",
     "joinRoom": "Deelnemen aan spelkamer",
     "returnToGame": "Terug naar het spel"
   }

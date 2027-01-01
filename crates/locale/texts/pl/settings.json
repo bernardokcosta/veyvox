@@ -347,11 +347,6 @@
         "save": "Zapisz"
       }
     },
-    "direct": {
-      "sectionTitle": "Połączenia bezpośrednie",
-      "label": "Zezwalaj na bezpośrednie połączenia w grach (peer-to-peer)",
-      "description": "Niektóre gry mogą łączyć twoje urządzenie bezpośrednio z innymi graczami, dzięki czemu działają szybciej. Inni gracze mogą wtedy zobaczyć twój adres IP. Gdy to jest wyłączone, nikt nigdy nie łączy się z tobą bezpośrednio, a gry działają przez serwer. Obowiązuje od następnego pokoju gry, który otworzysz."
-    },
     "reports": {
       "sectionTitle": "Zgłoszenia błędów",
       "label": "Wysyłaj zgłoszenia błędów do tego serwera",

@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use tokio::{net::UdpSocket, time::timeout};
+use tokio::time::sleep;
 use veyvox_protocol::play::ToPlay;
 
 use crate::support::{FAST, Play, RELIABLE, user};
@@ -31,17 +31,14 @@ async fn players_reach_each_other_both_ways() {
 #[tokio::test]
 async fn what_a_message_carries_is_said_to_whoever_gets_it() {
     const TEXT: u8 = 3;
-    const SIGNAL: u8 = 4;
     let mut play = Play::start().await;
     play.open(1, None).await;
     let alice = play.enter(1, 10).await;
     let bob = play.enter(1, 11).await;
 
     alice.send(&[TEXT, 1, b'a']);
-    alice.send(&[SIGNAL, 1, b'b']);
 
     assert_eq!(bob.receive().await.as_ref(), [TEXT, 0, b'a']);
-    assert_eq!(bob.receive().await.as_ref(), [SIGNAL, 0, b'b']);
 }
 
 #[tokio::test]
@@ -62,30 +59,6 @@ async fn a_fast_message_too_large_for_the_network_still_arrives() {
     let heard = alice.hear().await;
     assert_eq!(heard[..2], [1, 1]);
     assert_eq!(heard.len(), message.len());
-}
-
-#[tokio::test]
-async fn players_learn_their_own_address() {
-    let play = Play::start().await;
-    let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
-    let port = socket.local_addr().unwrap().port();
-    let question = [
-        0, 1, 0, 0, 0x21, 0x12, 0xa4, 0x42, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
-    ];
-
-    socket
-        .send_to(&question, ("127.0.0.1", play.stun_port))
-        .await
-        .unwrap();
-    let mut answer = [0; 64];
-    let length = timeout(Duration::from_secs(10), socket.recv(&mut answer))
-        .await
-        .unwrap()
-        .unwrap();
-
-    assert_eq!(length, 32);
-    let told = u16::from_be_bytes([answer[26] ^ 0x21, answer[27] ^ 0x12]);
-    assert_eq!(told, port);
 }
 
 #[tokio::test]
@@ -206,16 +179,22 @@ async fn a_player_without_udp_plays_with_the_others() {
 }
 
 #[tokio::test]
-async fn a_ping_comes_back_with_the_time_of_the_server() {
+async fn a_ping_comes_back_with_the_time_of_the_room() {
     let mut play = Play::start().await;
     play.open(1, None).await;
     let alice = play.enter(1, 10).await;
 
-    alice.send(&[0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    let mut times = Vec::new();
+    for _ in 0..2 {
+        alice.send(&[0, 1, 2, 3, 4, 5, 6, 7, 8]);
+        let pong = alice.receive().await;
+        assert_eq!(pong[..9], [4, 1, 2, 3, 4, 5, 6, 7, 8]);
+        times.push(u64::from_le_bytes(pong[9..].try_into().unwrap()));
+        sleep(Duration::from_millis(50)).await;
+    }
 
-    let pong = alice.receive().await;
-    assert_eq!(pong[..9], [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    assert_eq!(pong.len(), 17);
+    let passed = times[1] - times[0];
+    assert!((45_000..500_000).contains(&passed), "{passed} µs");
 }
 
 #[tokio::test]

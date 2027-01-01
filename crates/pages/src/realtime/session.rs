@@ -3,14 +3,12 @@ use std::{
     time::Duration,
 };
 
-use serde_json::Value;
 use veyvox_protocol::games::Admission;
 
 use super::{
     Do, Heard, NoAdmission, Parcel, Peer, People, Route, State, To, Trouble, Way,
     limit::Limit,
-    quality::{Meter, PING},
-    wire::{self, Data, EVERYBODY, GAME, MAX_RELIABLE, MOST_FAST, Message, Roster},
+    wire::{self, Data, EVERYBODY, GAME, MAX_FAST, MAX_RELIABLE, Message, Roster},
 };
 
 /// Without an answer over UDP for this long, the network lets none through.
@@ -24,8 +22,6 @@ const RETRIES: [Duration; 4] = [
     Duration::from_secs(2),
 ];
 const CONGESTED_AFTER: Duration = Duration::from_millis(50);
-/// How often a game hears how good its connection is.
-const STATE: Duration = Duration::from_secs(1);
 /// At most one error of each kind in this time.
 const ERROR: Duration = Duration::from_secs(1);
 
@@ -56,11 +52,8 @@ pub struct Session {
     people: People,
     seats: BTreeMap<String, u8>,
     players: HashMap<u8, String>,
-    quality: Meter,
     limit: Limit,
     errors: BTreeMap<Trouble, Duration>,
-    next_ping: Duration,
-    next_state: Duration,
     behind_since: Option<Duration>,
     is_congested: bool,
     told: Option<Heard>,
@@ -81,17 +74,14 @@ impl Session {
             people,
             seats: BTreeMap::new(),
             players: HashMap::new(),
-            quality: Meter::default(),
             limit: Limit::new(now),
             errors: BTreeMap::new(),
-            next_ping: now + PING,
-            next_state: now + STATE,
             behind_since: None,
             is_congested: false,
             told: None,
             todo: VecDeque::new(),
         };
-        session.tell_state(now);
+        session.tell_state();
         session.go_on(now);
         session
     }
@@ -120,19 +110,7 @@ impl Session {
             return;
         }
         self.go_on(now);
-        if now >= self.next_ping {
-            self.next_ping = now + PING;
-            if self.is_open() {
-                self.quality.sent(now);
-                self.todo
-                    .push_back(Do::Send(wire::ping(Meter::mark(now)), Way::Fast));
-            }
-        }
         self.watch_congestion(is_behind, now);
-        if now >= self.next_state {
-            self.next_state = now + STATE;
-            self.tell_state(now);
-        }
     }
 
     fn go_on(&mut self, now: Duration) {
@@ -172,16 +150,16 @@ impl Session {
 
     fn end(&mut self, trouble: Trouble, now: Duration) {
         self.fail(trouble, now);
-        self.close(now);
+        self.close();
     }
 
     /// There is a connection.
-    pub fn connected(&mut self, now: Duration) {
+    pub fn connected(&mut self) {
         if self.is_closed() || self.step != Step::Connecting {
             return;
         }
         self.step = Step::Connected;
-        self.settle(now);
+        self.settle();
     }
 
     /// There is none any more, or it did not come about.
@@ -198,10 +176,9 @@ impl Session {
             Step::Connected => {
                 self.state = State::Reconnecting;
                 self.is_congested = false;
-                self.quality.forget();
                 self.failures = 0;
                 self.step = Step::Waiting(now);
-                self.tell_state(now);
+                self.tell_state();
                 self.go_on(now);
             }
             Step::Waiting(_) | Step::Asking => {}
@@ -209,20 +186,13 @@ impl Session {
     }
 
     /// Ends it.
-    pub fn close(&mut self, now: Duration) {
+    pub fn close(&mut self) {
         if self.is_closed() {
             return;
         }
         self.state = State::Closed;
         self.todo.push_back(Do::HangUp);
-        self.tell_state(now);
-    }
-
-    /// The game asked again, so it gets the whole picture again.
-    pub fn repeat(&mut self, now: Duration) {
-        self.told = None;
-        self.tell_state(now);
-        self.tell_peers();
+        self.tell_state();
     }
 
     /// Names or pictures changed, or somebody came.
@@ -231,13 +201,10 @@ impl Session {
         self.tell_peers();
     }
 
-    /// Says another player how to connect directly.
-    pub fn signal(&mut self, to: &str, signal: &Value) {
-        if let Some(seat) = self.seats.get(to)
-            && self.step == Step::Connected
-        {
-            let message = wire::signal(*seat, signal);
-            self.todo.push_back(Do::Send(message, Way::Reliable));
+    /// The page asks for the time of the room. `mark` comes back with the answer.
+    pub fn ping(&mut self, mark: f64, now: Duration) {
+        if self.is_open() && self.limit.take(size_of::<f64>(), now) {
+            self.todo.push_back(Do::Send(wire::ping(mark), Way::Fast));
         }
     }
 
@@ -246,7 +213,7 @@ impl Session {
         let Parcel { to, way, data } = parcel;
         let size = data.as_bytes().len();
         let most = match way {
-            Way::Fast => MOST_FAST,
+            Way::Fast => MAX_FAST,
             Way::Reliable => MAX_RELIABLE,
         };
         if size > most {
@@ -307,17 +274,18 @@ impl Session {
     }
 
     /// Something arrived.
-    pub fn receive(&mut self, message: &[u8], way: Way, now: Duration) {
+    pub fn receive(&mut self, message: &[u8], way: Way) {
         if self.is_closed() {
             return;
         }
         match Message::read(message) {
             Some(Message::Data(seat, data)) => self.deliver(seat, way, data),
-            Some(Message::Pong(mark)) => self.quality.answered(mark, now),
-            Some(Message::Signal(seat, signal)) => {
-                if let Some(from) = self.players.get(&seat) {
-                    self.todo.push_back(Do::Signal(from.clone(), signal));
-                }
+            Some(Message::Ping(time)) => {
+                self.todo.push_back(Do::Send(wire::pong(time), Way::Fast));
+            }
+            Some(Message::Pong(mark, time)) => {
+                let time = Duration::from_micros(time).as_secs_f64() * 1000.0;
+                self.todo.push_back(Do::Tell(Heard::Pong { mark, time }));
             }
             Some(Message::Roster(roster)) => {
                 let seated = |it: &wire::Seated| (it.user_id.clone(), it.seat);
@@ -328,7 +296,7 @@ impl Session {
                     .map(|(person, seat)| (*seat, person.clone()))
                     .collect();
                 self.roster = Some(roster);
-                self.settle(now);
+                self.settle();
                 self.tell_peers();
             }
             None => {}
@@ -349,14 +317,14 @@ impl Session {
     }
 
     /// Open is it once there is a connection and we know who else is there.
-    fn settle(&mut self, now: Duration) {
+    fn settle(&mut self) {
         if self.state == State::Reconnecting
             && self.step == Step::Connected
             && self.roster.is_some()
         {
             self.state = State::Open;
             self.failures = 0;
-            self.tell_state(now);
+            self.tell_state();
         }
     }
 
@@ -387,13 +355,10 @@ impl Session {
         self.todo.push_back(Do::Tell(peers));
     }
 
-    fn tell_state(&mut self, now: Duration) {
-        let quality = self.is_open().then(|| self.quality.read(now)).flatten();
+    fn tell_state(&mut self) {
         let state = Heard::State {
             state: self.state,
             is_congested: self.is_open() && self.is_congested,
-            rtt_ms: quality.map(|(round_trip, _)| round_trip),
-            loss_percent: quality.map(|(_, lost)| lost),
         };
         if self.told.as_ref() != Some(&state) {
             self.told = Some(state.clone());
@@ -408,7 +373,7 @@ impl Session {
             .is_some_and(|since| now.saturating_sub(since) >= CONGESTED_AFTER);
         if is_congested != self.is_congested {
             self.is_congested = is_congested;
-            self.tell_state(now);
+            self.tell_state();
         }
     }
 

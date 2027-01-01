@@ -678,6 +678,7 @@
     "confirm": "참여"
   },
   "games": {
+    "outdated": "앱과 서버의 버전이 달라 이 게임을 열 수 없습니다. Veyvox를 업데이트한 다음 다시 열어 주세요.",
     "joinRoom": "게임 방 참가",
     "returnToGame": "게임으로 돌아가기"
   }

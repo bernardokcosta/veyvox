@@ -699,6 +699,7 @@
     "confirm": "Připojit se"
   },
   "games": {
+    "outdated": "Tuto hru nelze otevřít, protože aplikace a server nemají stejnou verzi. Aktualizujte Veyvox a otevřete ji znovu.",
     "joinRoom": "Vstoupit do herní místnosti",
     "returnToGame": "Zpět do hry"
   }

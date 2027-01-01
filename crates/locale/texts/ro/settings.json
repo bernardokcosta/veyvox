@@ -346,11 +346,6 @@
         "save": "Salvează"
       }
     },
-    "direct": {
-      "sectionTitle": "Conexiuni directe",
-      "label": "Permite conexiuni directe în jocuri (peer-to-peer)",
-      "description": "Unele jocuri îți pot conecta dispozitivul direct la ceilalți jucători, ceea ce le face mai rapide. Ceilalți jucători îți pot vedea atunci adresa IP. Când este dezactivat, nimeni nu este conectat vreodată direct la tine, iar jocurile trec prin server. Se aplică de la următoarea cameră de joc pe care o deschizi."
-    },
     "reports": {
       "sectionTitle": "Rapoarte de erori",
       "label": "Trimite rapoarte de erori acestui server",

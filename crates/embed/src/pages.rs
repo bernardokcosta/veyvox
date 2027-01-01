@@ -15,7 +15,7 @@ use cef::{
 use tokio::sync::mpsc::{self, error::TrySendError};
 use veyvox_game_link::{Told, Wanted, play};
 use veyvox_pages::{
-    bridge::{Game, Speaker, ToPage},
+    bridge::{Game, ToPage},
     engine::{GamePage, Input, PageCanvas, PageId, PageNews, PageOrder, PageSource},
     fence::Fence,
     own::Own,
@@ -472,12 +472,7 @@ wrap_client! {
             let word = |at| read(&words.string(at));
             match (read(&message.name()).as_str(), frame.is_main() == 1) {
                 (SAY, true) => {
-                    let speaker = match word(0).as_str() {
-                        "game" => Speaker::Game,
-                        "page" => Speaker::Page,
-                        _ => return 0,
-                    };
-                    let said = Told::Said(speaker, word(1), renderer::bytes(message, 2));
+                    let said = Told::Said(word(0), renderer::bytes(message, 1));
                     if let Err(TrySendError::Full(_)) = game.try_send(said) {
                         tracing::warn!("a game says too much");
                     }

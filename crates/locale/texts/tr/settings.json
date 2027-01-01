@@ -345,11 +345,6 @@
         "save": "Kaydet"
       }
     },
-    "direct": {
-      "sectionTitle": "Doğrudan bağlantılar",
-      "label": "Oyunlarda doğrudan bağlantılara izin ver (eşler arası)",
-      "description": "Bazı oyunlar cihazını diğer oyunculara doğrudan bağlayabilir ve böylece daha hızlı olur. O zaman diğer oyuncular IP adresini görebilir. Bu kapalıyken kimse sana hiçbir zaman doğrudan bağlanmaz ve oyunlar sunucu üzerinden gider. Açacağın bir sonraki oyun odasından itibaren geçerlidir."
-    },
     "reports": {
       "sectionTitle": "Hata raporları",
       "label": "Bu sunucuya hata raporları gönder",

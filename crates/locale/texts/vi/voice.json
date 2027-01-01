@@ -683,6 +683,7 @@
     "confirm": "Tham gia"
   },
   "games": {
+    "outdated": "Không thể mở trò chơi này vì ứng dụng và máy chủ không cùng phiên bản. Hãy cập nhật Veyvox rồi mở lại.",
     "joinRoom": "Vào phòng trò chơi",
     "returnToGame": "Quay lại trò chơi"
   }

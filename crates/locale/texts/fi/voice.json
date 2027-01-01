@@ -685,6 +685,7 @@
     "confirm": "Liity"
   },
   "games": {
+    "outdated": "Peliä ei voi avata, koska sovelluksella ja palvelimella ei ole sama versio. Päivitä Veyvox ja avaa peli uudelleen.",
     "joinRoom": "Liity pelihuoneeseen",
     "returnToGame": "Palaa peliin"
   }

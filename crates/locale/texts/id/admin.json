@@ -511,12 +511,6 @@
     "pending": {
       "message": "Versi {{version}} meminta akses tambahan:",
       "approve": "Setujui dan perbarui"
-    },
-    "direct": {
-      "label": "Hubungkan pemain secara langsung",
-      "hint": "Pemain akan melihat alamat IP satu sama lain. Jika nonaktif, semuanya melewati server ini.",
-      "undecided": "Game ini memintanya. Tetap nonaktif sampai Anda mengaktifkannya.",
-      "aria": "Hubungkan pemain {{name}} secara langsung"
     }
   },
   "terms": {

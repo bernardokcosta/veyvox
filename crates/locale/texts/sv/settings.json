@@ -345,11 +345,6 @@
         "save": "Spara"
       }
     },
-    "direct": {
-      "sectionTitle": "Direkta anslutningar",
-      "label": "Tillåt direkta anslutningar i spel (peer-to-peer)",
-      "description": "Vissa spel kan ansluta din enhet direkt till de andra spelarna, vilket gör dem snabbare. De andra spelarna kan då se din IP-adress. När det är av ansluts ingen någonsin direkt till dig, och spel går genom servern. Det gäller från nästa spelrum du öppnar."
-    },
     "reports": {
       "sectionTitle": "Felrapporter",
       "label": "Skicka felrapporter till den här servern",

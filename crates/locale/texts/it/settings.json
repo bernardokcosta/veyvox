@@ -346,11 +346,6 @@
         "save": "Salva"
       }
     },
-    "direct": {
-      "sectionTitle": "Connessioni dirette",
-      "label": "Consenti connessioni dirette nei giochi (peer to peer)",
-      "description": "Alcuni giochi possono collegare il tuo dispositivo direttamente agli altri giocatori, e così sono più veloci. Gli altri giocatori possono allora vedere il tuo indirizzo IP. Se è disattivato, nessuno viene mai collegato direttamente a te e i giochi passano dal server. Vale dalla prossima stanza di gioco che apri."
-    },
     "reports": {
       "sectionTitle": "Segnalazioni di errori",
       "label": "Invia segnalazioni di errori a questo server",

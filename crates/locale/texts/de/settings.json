@@ -345,11 +345,6 @@
         "save": "Speichern"
       }
     },
-    "direct": {
-      "sectionTitle": "Direkte Verbindungen",
-      "label": "Direkte Verbindungen in Spielen erlauben (Peer-to-Peer)",
-      "description": "Manche Spiele können dein Gerät direkt mit den anderen Spielern verbinden und sind dadurch schneller. Die anderen Spieler können dann deine IP-Adresse sehen. Ist das aus, wird nie jemand direkt mit dir verbunden, und Spiele laufen über den Server. Es gilt ab dem nächsten Spielraum, den du öffnest."
-    },
     "reports": {
       "sectionTitle": "Fehlerberichte",
       "label": "Fehlerberichte an diesen Server senden",

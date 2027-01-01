@@ -345,11 +345,6 @@
         "save": "Gem"
       }
     },
-    "direct": {
-      "sectionTitle": "Direkte forbindelser",
-      "label": "Tillad direkte forbindelser i spil (peer-to-peer)",
-      "description": "Nogle spil kan forbinde din enhed direkte med de andre spillere, så de bliver hurtigere. De andre spillere kan så se din IP-adresse. Når det er slået fra, bliver ingen nogensinde forbundet direkte med dig, og spil går gennem serveren. Det gælder fra det næste spilrum, du åbner."
-    },
     "reports": {
       "sectionTitle": "Fejlrapporter",
       "label": "Send fejlrapporter til denne server",

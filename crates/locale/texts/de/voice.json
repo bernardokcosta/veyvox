@@ -685,6 +685,7 @@
     "confirm": "Beitreten"
   },
   "games": {
+    "outdated": "Dieses Spiel kann nicht geöffnet werden, weil App und Server nicht dieselbe Version haben. Aktualisiere Veyvox und öffne es erneut.",
     "joinRoom": "Spielraum beitreten",
     "returnToGame": "Zurück zum Spiel"
   }

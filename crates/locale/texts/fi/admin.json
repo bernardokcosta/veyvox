@@ -511,12 +511,6 @@
     "pending": {
       "message": "Versio {{version}} pyytää lisää oikeuksia:",
       "approve": "Hyväksy ja päivitä"
-    },
-    "direct": {
-      "label": "Yhdistä pelaajat suoraan",
-      "hint": "Silloin pelaajat näkevät toistensa IP-osoitteen. Kun tämä on pois päältä, kaikki kulkee tämän palvelimen kautta.",
-      "undecided": "Peli pyytää tätä. Se pysyy pois päältä, kunnes otat sen käyttöön.",
-      "aria": "Yhdistä pelin {{name}} pelaajat suoraan"
     }
   },
   "terms": {

@@ -526,12 +526,6 @@
     "pending": {
       "message": "La versión {{version}} pide más acceso:",
       "approve": "Aprobar y actualizar"
-    },
-    "direct": {
-      "label": "Conectar a los jugadores directamente",
-      "hint": "Así los jugadores ven la dirección IP de los demás. Si está desactivado, todo pasa por este servidor.",
-      "undecided": "Este juego lo pide. Permanece desactivado hasta que lo actives.",
-      "aria": "Conectar directamente a los jugadores de {{name}}"
     }
   },
   "terms": {

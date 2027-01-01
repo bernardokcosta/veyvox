@@ -49,9 +49,6 @@ pub(crate) const DEVELOPER: &str =
 pub(crate) const BOTS: &str = "M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z";
 pub(crate) const TERMS: &str = "M6 3h8l4 4v14H6V3zm8 0v4h4M9 11h6m-6 3.5h6M9 18h4";
 
-/// From one to the other, without anybody between them.
-pub(crate) const DIRECT: &str =
-    "M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5";
 /// Something went wrong.
 pub(crate) const FAILURES: &str = "M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z";
 

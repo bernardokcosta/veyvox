@@ -511,12 +511,6 @@
     "pending": {
       "message": "Phiên bản {{version}} yêu cầu thêm quyền:",
       "approve": "Phê duyệt và cập nhật"
-    },
-    "direct": {
-      "label": "Kết nối trực tiếp người chơi",
-      "hint": "Khi đó người chơi thấy địa chỉ IP của nhau. Khi tắt, mọi thứ đi qua máy chủ này.",
-      "undecided": "Trò chơi này yêu cầu điều đó. Tùy chọn vẫn tắt cho đến khi bạn bật.",
-      "aria": "Kết nối trực tiếp người chơi của {{name}}"
     }
   },
   "terms": {

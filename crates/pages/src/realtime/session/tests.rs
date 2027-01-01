@@ -13,7 +13,6 @@ fn admission() -> Admission {
         certificate: String::new(),
         relay: "/api/play".to_owned(),
         ticket: "t".to_owned(),
-        stun: None,
     }
 }
 
@@ -66,8 +65,8 @@ fn sent(todo: Vec<Do>) -> Vec<(Vec<u8>, Way)> {
 fn open(seats: &[(u8, &str)], ticks_per_second: Option<u32>) -> Session {
     let mut session = Session::new(People::new(), false, at(0));
     session.admitted(Ok(admission()), at(0));
-    session.connected(at(0));
-    session.receive(&roster(seats, ticks_per_second), Way::Reliable, at(0));
+    session.connected();
+    session.receive(&roster(seats, ticks_per_second), Way::Reliable);
     assert!(session.is_open());
     all(&mut session);
     session
@@ -104,10 +103,10 @@ fn it_is_open_once_the_server_says_who_is_there() {
         all(&mut session),
         [Do::Connect(admission(), Route::Direct, DIRECT_PATIENCE)]
     );
-    session.connected(at(2));
+    session.connected();
     assert_eq!(all(&mut session), []);
 
-    session.receive(&roster(&TWO, None), Way::Reliable, at(3));
+    session.receive(&roster(&TWO, None), Way::Reliable);
     let todo = all(&mut session);
     assert_eq!(states(&todo), [State::Open]);
     let Some(Do::Tell(Heard::Peers { peers, seat: 0, .. })) = todo.last() else {
@@ -133,8 +132,8 @@ fn it_goes_through_the_server_where_udp_does_not_get_through_and_stays_there() {
         all(&mut session),
         [Do::Connect(admission(), Route::Relay, RELAY_PATIENCE)]
     );
-    session.connected(at(2_800));
-    session.receive(&roster(&TWO, None), Way::Reliable, at(2_800));
+    session.connected();
+    session.receive(&roster(&TWO, None), Way::Reliable);
     session.lost(at(9_000));
     session.admitted(Ok(admission()), at(9_000));
     let todo = all(&mut session);
@@ -150,10 +149,10 @@ fn it_comes_back_by_itself_with_a_new_ticket() {
     assert_eq!(todo.last(), Some(&Do::Admit));
 
     session.admitted(Ok(admission()), at(1_000));
-    session.connected(at(1_001));
+    session.connected();
     // Who was there before may have left.
     assert!(!session.is_open());
-    session.receive(&roster(&TWO, None), Way::Reliable, at(1_002));
+    session.receive(&roster(&TWO, None), Way::Reliable);
     assert!(session.is_open());
 }
 
@@ -189,11 +188,11 @@ fn it_ends_when_somebody_may_not_be_there(#[case] answer: NoAdmission, #[case] e
 #[test]
 fn it_ends_for_good_when_the_game_closes_it() {
     let mut session = open(&TWO, None);
-    session.close(at(0));
+    session.close();
     assert!(all(&mut session).contains(&Do::HangUp));
     session.lost(at(0));
     session.tick(false, at(60_000));
-    session.receive(&roster(&TWO, None), Way::Reliable, at(60_000));
+    session.receive(&roster(&TWO, None), Way::Reliable);
     assert_eq!(all(&mut session), []);
 }
 
@@ -227,7 +226,7 @@ fn nobody_who_is_not_there_is_reached() {
 fn the_rules_on_the_server_are_reached_if_there_are_some() {
     let mut session = open(&TWO, Some(128));
     session.send(&text(To::Game, "x", Way::Fast), at(0));
-    session.receive(&[1, GAME, 9], Way::Fast, at(0));
+    session.receive(&[1, GAME, 9], Way::Fast);
     let todo = all(&mut session);
     assert!(todo.contains(&Do::Tell(Heard::Message {
         from: "game".to_owned(),
@@ -240,18 +239,14 @@ fn the_rules_on_the_server_are_reached_if_there_are_some() {
 #[test]
 fn messages_come_with_whoever_sent_them() {
     let mut session = open(&TWO, None);
-    session.receive(&[3, 1, b'a'], Way::Reliable, at(0));
-    session.receive(&[3, 9, b'b'], Way::Reliable, at(0));
-    session.receive(b"\x04\x01{}", Way::Reliable, at(0));
+    session.receive(&[3, 1, b'a'], Way::Reliable);
+    session.receive(&[3, 9, b'b'], Way::Reliable);
     let heard = Heard::Message {
         from: "bob".to_owned(),
         way: Way::Reliable,
         data: Data::Text("a".to_owned()),
     };
-    assert_eq!(
-        all(&mut session),
-        [Do::Tell(heard), Do::Signal("bob".to_owned(), json!({}))]
-    );
+    assert_eq!(all(&mut session), [Do::Tell(heard)]);
 }
 
 #[test]
@@ -265,8 +260,8 @@ fn messages_have_limits() {
         };
         session.send(&parcel, at(0));
     };
-    send(MOST_FAST + 1, Way::Fast);
-    send(MOST_FAST, Way::Fast);
+    send(MAX_FAST + 1, Way::Fast);
+    send(MAX_FAST, Way::Fast);
     send(MAX_RELIABLE + 1, Way::Reliable);
     for _ in 0..450 {
         send(1, Way::Fast);
@@ -288,25 +283,20 @@ fn messages_are_refused_while_away_only_if_they_had_to_arrive() {
 }
 
 #[test]
-fn a_game_hears_how_good_its_connection_is() {
+fn the_server_learns_how_far_away_somebody_is() {
     let mut session = open(&TWO, None);
-    session.tick(false, at(250));
-    let sent = sent(all(&mut session));
-    let [(ping, Way::Fast)] = sent.as_slice() else {
-        panic!("no ping: {sent:?}");
-    };
-    let answer = [ping.as_slice(), &[0; 8]].concat();
-    session.receive(&answer, Way::Fast, at(290));
-    session.tick(false, at(1_000));
-    let quality = all(&mut session).into_iter().find_map(|it| match it {
-        Do::Tell(Heard::State {
-            rtt_ms,
-            loss_percent,
-            ..
-        }) => Some((rtt_ms, loss_percent)),
-        _ => None,
-    });
-    assert_eq!(quality, Some((Some(40), Some(0))));
+    session.receive(&[0, 1, 2, 3, 4, 5, 6, 7, 8], Way::Fast);
+    let answer = vec![4, 1, 2, 3, 4, 5, 6, 7, 8];
+    assert_eq!(all(&mut session), [Do::Send(answer, Way::Fast)]);
+}
+
+#[test]
+fn nobody_is_asked_for_the_time_while_away() {
+    let mut session = open(&TWO, None);
+    session.lost(at(0));
+    all(&mut session);
+    session.ping(1.0, at(0));
+    assert_eq!(all(&mut session), []);
 }
 
 #[test]
@@ -326,26 +316,15 @@ fn a_game_hears_that_messages_wait_once_that_lasts() {
 }
 
 #[test]
-fn who_asks_again_gets_everything_again() {
-    let mut session = open(&TWO, None);
-    session.repeat(at(0));
-    let todo = all(&mut session);
-    assert_eq!(states(&todo), [State::Open]);
-    assert!(matches!(todo.last(), Some(Do::Tell(Heard::Peers { .. }))));
-}
-
-#[test]
 fn what_a_game_hears_is_written_as_in_a_browser() {
     let written = |heard: &Heard| serde_json::to_value(heard).unwrap();
     let state = Heard::State {
         state: State::Open,
         is_congested: false,
-        rtt_ms: Some(40),
-        loss_percent: None,
     };
     assert_eq!(
         written(&state),
-        json!({ "type": "host:realtime_state", "state": "open", "congested": false, "rttMs": 40 })
+        json!({ "type": "host:realtime_state", "state": "open", "congested": false })
     );
     let message = Heard::Message {
         from: "7".to_owned(),

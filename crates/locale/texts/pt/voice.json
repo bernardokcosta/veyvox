@@ -722,6 +722,7 @@
     "returnToGame": "Voltar ao jogo",
     "fullscreen": "Jogar em tela cheia",
     "showCallControls": "Mostrar controles da chamada",
+    "outdated": "Este jogo não pode ser aberto porque o app e o servidor não estão na mesma versão. Atualize o Veyvox e abra de novo.",
     "pushToTalkConflict": "Este jogo também usa {{key}}, a sua tecla de “Pressionar para falar”. Você pode trocar o atalho nas Configurações.",
     "leaveRoom": "Sair da sala",
     "leaveShort": "Sair",

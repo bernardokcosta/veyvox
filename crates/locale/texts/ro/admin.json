@@ -526,12 +526,6 @@
     "pending": {
       "message": "Versiunea {{version}} cere mai mult acces:",
       "approve": "Aprobă și actualizează"
-    },
-    "direct": {
-      "label": "Conectează jucătorii direct",
-      "hint": "Astfel, jucătorii își văd reciproc adresa IP. Când este dezactivat, totul trece prin acest server.",
-      "undecided": "Jocul cere acest lucru. Rămâne dezactivat până îl activezi.",
-      "aria": "Conectează direct jucătorii din {{name}}"
     }
   },
   "terms": {

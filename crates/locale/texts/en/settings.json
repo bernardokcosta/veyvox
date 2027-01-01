@@ -345,11 +345,6 @@
         "save": "Save"
       }
     },
-    "direct": {
-      "sectionTitle": "Direct connections",
-      "label": "Allow direct connections in games (peer to peer)",
-      "description": "Some games can connect your device straight to the other players, which makes them faster. The other players can then see your IP address. When this is off, nobody is ever connected to you directly, and games go through the server. It counts from the next game room you open."
-    },
     "reports": {
       "sectionTitle": "Error reports",
       "label": "Send error reports to this server",

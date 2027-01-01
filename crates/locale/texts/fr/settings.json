@@ -346,11 +346,6 @@
         "save": "Enregistrer"
       }
     },
-    "direct": {
-      "sectionTitle": "Connexions directes",
-      "label": "Autoriser les connexions directes dans les jeux (pair à pair)",
-      "description": "Certains jeux peuvent relier ton appareil directement aux autres joueurs, ce qui les rend plus rapides. Les autres joueurs peuvent alors voir ton adresse IP. Si c’est désactivé, personne n’est jamais relié directement à toi et les jeux passent par le serveur. Cela vaut à partir de la prochaine salle de jeu que tu ouvres."
-    },
     "reports": {
       "sectionTitle": "Rapports d’erreurs",
       "label": "Envoyer des rapports d’erreurs à ce serveur",

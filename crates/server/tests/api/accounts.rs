@@ -23,7 +23,6 @@ async fn the_first_account_manages_the_instance_and_the_second_does_not() {
         (&json!("alice"), &json!("Al"), &json!(true))
     );
     assert_eq!(user["showActivity"], true);
-    assert_eq!(user["directConnections"], true);
     assert_eq!(user["errorReports"], true);
     assert!(user.get("passwordHash").is_none());
     assert_eq!(second["user"]["isAdmin"], false);

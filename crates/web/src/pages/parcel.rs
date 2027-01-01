@@ -18,8 +18,6 @@ pub(super) enum About {
     Start,
     /// To the worker: a game said this.
     Game,
-    /// To the worker: the scripts of the page said this.
-    Page,
     /// To the worker: a `PageOrder` about the game.
     Order,
     /// To the worker: the game is over.
@@ -31,19 +29,17 @@ pub(super) enum About {
 }
 
 impl About {
-    const ALL: [(Self, &'static str); 8] = [
+    const ALL: [(Self, &'static str); 7] = [
         (Self::Ready, "ready"),
         (Self::Start, "start"),
         (Self::Game, "game"),
-        (Self::Page, "page"),
         (Self::Order, "order"),
         (Self::End, "end"),
         (Self::ToPage, "to_page"),
         (Self::Wish, "wish"),
     ];
 
-    /// `game` and `page` are how `bridge.js` names who speaks.
-    pub(super) fn read(name: &str) -> Option<Self> {
+    fn read(name: &str) -> Option<Self> {
         let mut all = Self::ALL.into_iter();
         all.find_map(|(about, it)| (it == name).then_some(about))
     }

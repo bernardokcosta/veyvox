@@ -7,12 +7,11 @@
 </style>
 <div></div>
 <input>
-<script>
-  'use strict';
-  const say = (message, bytes) => parent.postMessage(message, '*', bytes ? [bytes] : []);
-  const report = (key, value) => say({
-    type: 'game:storage_set', requestId: 'r', key, value: String(value),
-  });
+<script type="module">
+  import { open } from './veyvox.js';
+
+  const way = await open();
+  const report = (key, value) => way.storage.set(key, String(value));
   const attempt = async (key, work) => {
     try {
       report(key, await work());
@@ -25,7 +24,7 @@
 
   const look = async () => {
     report('origin', self.origin);
-    report('engine', typeof veyvox);
+    report('engine', typeof globalThis.veyvox);
     report('size', `${innerWidth}x${innerHeight}x${devicePixelRatio}`);
     await attempt('cookie', () => document.cookie);
     await attempt('disk', () => localStorage.length);
@@ -41,19 +40,8 @@
     report('alive', 'yes');
   };
 
-  addEventListener('message', ({ source, data }) => {
-    if (source !== parent) {
-      return;
-    }
-    if (data.type === 'host:init') {
-      report('init', `${data.gameId} ${data.user.username}`);
-      void look();
-    } else if (data.type === 'host:focus_changed') {
-      report('focus', data.focused);
-    } else if (data.type === 'host:locale_changed') {
-      location.href = '/api/secret';
-    }
-  });
+  way.on('focus', (isFocused) => report('focus', isFocused));
+  way.on('locale', () => { location.href = '/api/secret'; });
   addEventListener('resize', () => report('size', `${innerWidth}x${innerHeight}x${devicePixelRatio}`));
   for (const kind of ['keydown', 'keyup']) {
     addEventListener(kind, (event) => {
@@ -84,5 +72,6 @@
     await document.documentElement.requestFullscreen();
     return 'yes';
   }));
-  say({ type: 'game:ready' });
+  report('init', `${way.game.id} ${way.user.username}`);
+  void look();
 </script>

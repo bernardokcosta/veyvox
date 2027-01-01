@@ -5,12 +5,9 @@
 //! with their length in four bytes before them, lowest first.
 
 use serde::{Deserialize, Serialize, Serializer};
-use serde_json::Value;
 
-/// What a game is told that a fast message may carry. That much fits every network.
+/// What a fast message may carry. That much fits every network.
 pub const MAX_FAST: usize = 1100;
-/// What is taken anyway, from games made when this was the limit.
-pub const MOST_FAST: usize = 1200;
 /// What a reliable message may carry.
 pub const MAX_RELIABLE: usize = 16 * 1024;
 
@@ -23,7 +20,9 @@ const PING: u8 = 0;
 const BYTES: u8 = 1;
 const ROSTER: u8 = 2;
 const TEXT: u8 = 3;
-const SIGNAL: u8 = 4;
+const PONG: u8 = 4;
+/// A time in a ping. Only the side that asked reads its own.
+const TIME: usize = 8;
 /// How long a length is.
 const LENGTH: usize = 4;
 /// The way, the head, and what a message carries.
@@ -95,11 +94,12 @@ pub(super) struct Seated {
 /// What the server says.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) enum Message {
-    /// The answer to a ping, with what was in it.
-    Pong(f64),
+    /// It wants to know how far away this client is.
+    Ping([u8; TIME]),
+    /// The answer to a ping, with what was in it and the time of the room in microseconds.
+    Pong(f64, u64),
     Roster(Roster),
     Data(u8, Data),
-    Signal(u8, Value),
 }
 
 impl Message {
@@ -107,22 +107,21 @@ impl Message {
     pub(super) fn read(message: &[u8]) -> Option<Self> {
         let (kind, rest) = message.split_first()?;
         match *kind {
-            PING => {
-                let (sent_at, _) = rest.split_first_chunk()?;
-                Some(Self::Pong(f64::from_le_bytes(*sent_at)))
+            PING => rest.try_into().ok().map(Self::Ping),
+            PONG => {
+                let (mark, time) = rest.split_first_chunk()?;
+                let time = u64::from_le_bytes(time.try_into().ok()?);
+                Some(Self::Pong(f64::from_le_bytes(*mark), time))
             }
             ROSTER => serde_json::from_slice(rest).ok().map(Self::Roster),
-            BYTES | TEXT | SIGNAL => {
+            BYTES | TEXT => {
                 let (from, payload) = rest.split_first()?;
-                Some(match *kind {
-                    BYTES => Self::Data(*from, Data::Bytes(payload.to_vec())),
-                    TEXT => {
-                        let text = String::from_utf8_lossy(payload).into_owned();
-                        Self::Data(*from, Data::Text(text))
-                    }
-                    // Another client wrote it, so it may be anything.
-                    _ => Self::Signal(*from, serde_json::from_slice(payload).ok()?),
-                })
+                let data = if *kind == BYTES {
+                    Data::Bytes(payload.to_vec())
+                } else {
+                    Data::Text(String::from_utf8_lossy(payload).into_owned())
+                };
+                Some(Self::Data(*from, data))
             }
             _ => None,
         }
@@ -141,14 +140,14 @@ pub(super) fn data(to: u8, data: &Data) -> Vec<u8> {
     with_head(kind, to, data.as_bytes())
 }
 
-pub(super) fn signal(to: u8, signal: &Value) -> Vec<u8> {
-    with_head(SIGNAL, to, signal.to_string().as_bytes())
+/// Asks how far away the room is, and what time it has there. `mark` comes back with the answer.
+pub(super) fn ping(mark: f64) -> Vec<u8> {
+    [&[PING], mark.to_le_bytes().as_slice()].concat()
 }
 
-pub(super) fn ping(now: f64) -> Vec<u8> {
-    let mut message = vec![PING];
-    message.extend(now.to_le_bytes());
-    message
+/// The answer to the same question of the server.
+pub(super) fn pong(time: [u8; TIME]) -> Vec<u8> {
+    [&[PONG], time.as_slice()].concat()
 }
 
 /// A message with its length before it, for a stream.
@@ -200,8 +199,6 @@ impl Frames {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
-
     use super::*;
 
     #[test]
@@ -218,9 +215,11 @@ mod tests {
         assert_eq!(bytes, Some(Message::Data(3, Data::Bytes(vec![9, 8]))));
         let text = Message::read(&[TEXT, GAME, b'a']);
         assert_eq!(text, Some(Message::Data(GAME, Data::Text("a".to_owned()))));
-        // The time of the server comes after it, which nobody needs.
-        let pong = [ping(12.5).as_slice(), &[0; 8]].concat();
-        assert_eq!(Message::read(&pong), Some(Message::Pong(12.5)));
+        let time = 7_u64.to_le_bytes();
+        let answer = [&[PONG], 12.5_f64.to_le_bytes().as_slice(), &time].concat();
+        assert_eq!(Message::read(&answer), Some(Message::Pong(12.5, 7)));
+        let question = [&[PING], time.as_slice()].concat();
+        assert_eq!(Message::read(&question), Some(Message::Ping(time)));
     }
 
     #[test]
@@ -230,7 +229,7 @@ mod tests {
             &[PING, 1],
             &[ROSTER, b'{'],
             &[BYTES],
-            &[SIGNAL, 1, b'{'],
+            &[PONG, 1, 2, 3, 4, 5, 6, 7, 8],
             &[9, 1],
         ] {
             assert_eq!(Message::read(message), None, "{message:?}");
@@ -241,7 +240,7 @@ mod tests {
     fn a_message_says_what_it_is_and_whom_it_is_for() {
         assert_eq!(data(2, &Data::Bytes(vec![7])), [BYTES, 2, 7]);
         assert_eq!(data(GAME, &Data::Text("a".to_owned())), [TEXT, GAME, b'a']);
-        assert_eq!(signal(4, &json!(1)), [SIGNAL, 4, b'1']);
+        assert_eq!(pong([7; 8]), [PONG, 7, 7, 7, 7, 7, 7, 7, 7]);
     }
 
     #[test]

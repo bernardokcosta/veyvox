@@ -692,6 +692,7 @@
     "confirm": "Intră"
   },
   "games": {
+    "outdated": "Jocul nu poate fi deschis deoarece aplicația și serverul nu au aceeași versiune. Actualizează Veyvox, apoi deschide-l din nou.",
     "joinRoom": "Intră în camera de joc",
     "returnToGame": "Înapoi la joc"
   }

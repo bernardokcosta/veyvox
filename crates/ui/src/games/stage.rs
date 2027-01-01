@@ -8,6 +8,7 @@ use crate::{
     layers::{Above, Kind},
     pages::{EngineTrouble, PageView},
     pocket::GameControls,
+    texts::use_texts,
 };
 
 /// The game that somebody plays, as large as what it is in. What closes it or makes it small
@@ -16,6 +17,7 @@ use crate::{
 pub(crate) fn GameStage() -> Element {
     let arcade = use_arcade();
     let desk = use_desk();
+    let texts = use_texts();
     let IsPlayable(is_playable) = use_context();
     use_effect(move || arcade.present(true));
     use_drop(move || arcade.present(false));
@@ -45,6 +47,13 @@ pub(crate) fn GameStage() -> Element {
             page: arcade.page(),
             address,
             onretry: move |()| arcade.retry(),
+        }
+        if arcade.is_outdated() {
+            div {
+                role: "status",
+                class: "absolute inset-0 z-10 flex items-center justify-center p-3 bg-surface-base text-center",
+                p { class: "text-sm text-txt-secondary max-w-sm", {texts.get("voice:games.outdated")} }
+            }
         }
     };
     if fills_screen {

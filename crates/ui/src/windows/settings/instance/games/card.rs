@@ -2,12 +2,9 @@ use std::collections::BTreeSet;
 
 use dioxus::prelude::*;
 use veyvox_client::api::{Answer, Failure};
-use veyvox_protocol::games::{Decisions, GameChange, GameStatus, InstalledGame};
+use veyvox_protocol::games::{GameChange, GameStatus, InstalledGame};
 
-use super::{
-    Alert,
-    access::{DirectSwitch, Permissions},
-};
+use super::{Alert, access::Permissions};
 use crate::{
     account::use_api,
     games::GameIcon,
@@ -232,21 +229,6 @@ pub(super) fn Card(
                         save.call(GameChange { enabled_by_default: Some(is_on), ..GameChange::default() });
                     },
                 }
-                for offered in game.optional_permissions.clone() {
-                    DirectSwitch {
-                        key: "{offered.permission:?}",
-                        name: game.name.clone(),
-                        is_allowed: offered.allowed,
-                        is_undecided: offered.undecided,
-                        is_off_limits: is_saving(),
-                        onchange: move |is_on| {
-                            save.call(GameChange {
-                                optional_permissions: Some(Decisions::from([(offered.permission, is_on)])),
-                                ..GameChange::default()
-                            });
-                        },
-                    }
-                }
                 if let Some(version) = &game.previous_version {
                     button {
                         r#type: "button",
@@ -299,7 +281,7 @@ mod tests {
             "autoUpdate": true, "enabledByDefault": false, "status": "installed",
             "lastError": null, "installedAt": "", "updatedAt": "", "lastCheckedAt": null,
             "hasIcon": false, "hasCover": false, "disabled": false, "previousVersion": null,
-            "permissions": [], "optionalPermissions": [], "pendingUpdate": null,
+            "permissions": [], "pendingUpdate": null,
         });
         for (key, value) in change.as_object().unwrap() {
             game[key] = value.clone();
