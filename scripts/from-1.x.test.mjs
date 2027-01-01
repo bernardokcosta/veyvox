@@ -42,7 +42,6 @@ describe('from 1.x', { concurrency: true }, () => {
     assert.deepEqual(it.backups(), ['backspace-1-manual.db']);
     assert.match(output, /The new version of update\.sh goes on from here/);
     assert.match(output, /50000\/UDP and 50000\/TCP/);
-    assert.match(output, /7778\/UDP +optional/);
     assert.equal(it.state.tags[OLD_IMAGE], 'sha256:old', 'the old image stays for going back');
   });
 

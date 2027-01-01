@@ -1,6 +1,6 @@
 # 0008: Error reports and direct connections are choices
 
-- **Status**: Accepted
+- **Status**: Accepted. The choice about direct connections went with them in [0011](0011-one-games-api.md).
 - **Date**: 2026-12-30
 
 ## Problem

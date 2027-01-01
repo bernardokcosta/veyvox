@@ -33,13 +33,13 @@ describe('install.sh', { concurrency: true }, () => {
     const env = it.read('.env');
     for (const line of [
       'DOMAIN=chat.example.com', 'COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml',
-      'MEDIA_PORT=50000', 'GAME_PORT=7777', 'GAME_STUN_PORT=7778', 'MEDIA_PUBLIC_HOST=192.0.2.1',
+      'MEDIA_PORT=50000', 'GAME_PORT=7777', 'MEDIA_PUBLIC_HOST=192.0.2.1',
       'GAME_PUBLIC_HOST=192.0.2.1', `JWT_SECRET=${'s'.repeat(32)}`,
       'VEYVOX_INSTALL_CHANNEL=prebuilt',
     ]) {
       assert.ok(env.split('\n').includes(line), `${line}\n---\n${env}`);
     }
-    assert.match(output, /50000\/UDP[\s\S]*50000\/TCP[\s\S]*7777\/UDP[\s\S]*7778\/UDP +optional/);
+    assert.match(output, /50000\/UDP[\s\S]*50000\/TCP[\s\S]*7777\/UDP/);
     assert.doesNotMatch(output, /livekit|backspace/i);
     assert.equal(it.state.containers.veyvox.health, 'healthy');
   });

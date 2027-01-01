@@ -82,7 +82,6 @@ Open these ports in the firewall and on your router:
 | `80/TCP`, `443/TCP` | the page and the API |
 | `50000/UDP`, `50000/TCP` | voice, video and screen sharing |
 | `7777/UDP` | real-time games |
-| `7778/UDP` | only for games that connect players directly |
 
 Voice, video and games do not go through a tunnel, a reverse proxy or Cloudflare. If your
 domain leads to one of those, set `MEDIA_PUBLIC_HOST` and `GAME_PUBLIC_HOST` in `.env` to an

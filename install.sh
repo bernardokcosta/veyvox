@@ -403,13 +403,12 @@ fi
 
 MEDIA_PORT="$(setting MEDIA_PORT 50000)"
 GAME_PORT="$(setting GAME_PORT 7777)"
-GAME_STUN_PORT="$(setting GAME_STUN_PORT 7778)"
-for port in "$MEDIA_PORT" "$GAME_PORT" "$GAME_STUN_PORT"; do
+for port in "$MEDIA_PORT" "$GAME_PORT"; do
   # Of this instance itself, if this is not the first time.
   if [[ -z "$(container_state "$CONTAINER")" ]] && port_in_use "$port"; then
     error "Port $port is in use by $(port_holder "$port")."
-    error "Free it, or choose others: MEDIA_PORT is for voice and video, GAME_PORT and"
-    error "GAME_STUN_PORT for games. For example: GAME_PORT=7780 ./install.sh"
+    error "Free it, or choose others: MEDIA_PORT is for voice and video, GAME_PORT for"
+    error "games. For example: GAME_PORT=7780 ./install.sh"
     exit 1
   fi
 done
@@ -560,10 +559,9 @@ EOF
 
   cat << EOF
 
-# Voice, video and screen share (UDP and TCP), and real-time games (UDP, both)
+# Voice, video and screen share (UDP and TCP), and real-time games (UDP)
 MEDIA_PORT=${MEDIA_PORT}
 GAME_PORT=${GAME_PORT}
-GAME_STUN_PORT=${GAME_STUN_PORT}
 EOF
 
   if [[ -n "$PUBLIC_HOST" ]]; then
@@ -902,7 +900,6 @@ fi
 echo "    ${MEDIA_PORT}/UDP    voice, video and screen share"
 echo "    ${MEDIA_PORT}/TCP    the same, for networks without UDP"
 echo "    ${GAME_PORT}/UDP     real-time games"
-echo "    ${GAME_STUN_PORT}/UDP     optional: only for games that connect players directly"
 echo ""
 echo "  Docker opens them on this machine by itself, past ufw and firewalld."
 echo -e "  Clients reach all but 80 and 443 at ${BOLD}${PUBLIC_HOST:-$DOMAIN_HOST}${NC}. That has to lead to this"

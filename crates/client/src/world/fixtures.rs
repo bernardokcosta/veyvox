@@ -111,7 +111,7 @@ pub fn world() -> World {
         json!({ "lastMessageId": "100", "myPermissions": "1" }),
     );
     let ready = json!({
-        "user": with(user(1), json!({ "showActivity": true, "developerMode": true })),
+        "user": with(user(1), json!({ "showActivity": true, "errorReports": true, "developerMode": true })),
         "spaces": [space(&[general, channel(VOICE, "voice", 1, Some("40"))])],
         "dmChannels": [conversation(TALK, Some(90))], "folders": [], "spaceLayout": null,
         "sidebarDms": [],

@@ -17,10 +17,10 @@ const browser = [
   'MessageChannel', 'ResizeObserver', 'addEventListener', 'removeEventListener', 'postMessage', 'parent',
   'matchMedia', 'getComputedStyle', 'getSelection', 'requestAnimationFrame', 'cancelAnimationFrame', 'btoa', 'atob',
   'Audio', 'AudioContext', 'AudioWorkletProcessor', 'registerProcessor', 'sampleRate', 'currentTime',
-  'RTCPeerConnection', 'WebTransport',
+  'RTCPeerConnection', 'WebTransport', 'reportError',
 ];
 /** What the scripts beside a game have from each other: they are put into one. */
-const besideGames = ['Bridge', 'FORMAT_BINARY', 'FORMAT_TEXT', 'Links', 'Sounds', 'isShortText', 'readSignal', 'show'];
+const besideGames = ['Bridge', 'Sounds', 'isShortText', 'show'];
 const readonly = (names) => Object.fromEntries(names.map((name) => [name, 'readonly']));
 
 module.exports = [
@@ -54,6 +54,11 @@ module.exports = [
     // Scripts of pages, which a browser runs as they are.
     files: ['crates/web/page/**/*.js', 'crates/{android,embed,pages}/src/**/*.js'],
     languageOptions: { sourceType: 'script', globals: readonly(browser) },
+  },
+  {
+    // What a game imports.
+    files: ['crates/server/src/http/game_pages/*.js'],
+    languageOptions: { sourceType: 'module', globals: readonly(browser) },
   },
   {
     files: ['crates/pages/src/page/*.js', 'crates/web/page/games.js'],

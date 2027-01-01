@@ -90,11 +90,9 @@ A conexão é criptografada se o endereço do servidor começar com https, mas a
 
 O aplicativo para computador reconhece jogos e músicas e os mostra aos seus amigos e a quem compartilha um espaço ou uma conversa com você. Isso pode incluir o título do que toca no seu navegador. Você pode desligar isso nas configurações, em privacidade. A partir daí, nada disso é enviado.
 
-### 5. Relatórios de erros e conexões diretas
+### 5. Relatórios de erros
 
 Se algo falha no aplicativo ou na página, ele informa ao servidor que você usa o que falhou, em que ponto do código, quantas vezes e em qual versão e sistema. Esses relatórios não contêm mensagens, nomes, arquivos nem a sua conta. Eles são para o operador do servidor e não são enviados a nós. Isso fica ligado, a menos que você desligue nas configurações, em privacidade.
-
-Se o operador permitir, alguns jogos conectam os jogadores diretamente uns aos outros. Nesse caso, os outros jogadores podem ver o seu endereço IP. Você pode desligar isso no mesmo lugar. Então os jogos passam somente pelo servidor.
 
 ### 6. Com quem mais o seu dispositivo se comunica
 

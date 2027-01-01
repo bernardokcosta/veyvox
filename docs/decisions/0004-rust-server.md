@@ -111,7 +111,7 @@ another run with another method: only the size of the gap can be compared.
   or the rules run in `veyvox-play`. Only the second removes the advantage of the player who hosts, and the
   match that ends with their computer.
 - **Players connect directly only if** the game asks for it, with `realtime.direct`, and an admin allowed it when
-  installing.
+  installing. ([0011](0011-one-games-api.md) took this out.)
 
 ### One sandbox for games
 
