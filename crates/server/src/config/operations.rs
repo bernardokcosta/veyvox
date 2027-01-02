@@ -19,7 +19,7 @@ use crate::{backups::BackupSettings, metrics::MetricsSettings};
 const SOURCE: &str = "https://github.com/bernardokcosta/veyvox";
 const NEWEST_RELEASE: &str = "https://api.github.com/repos/bernardokcosta/veyvox/releases/latest";
 const LAST_RELEASES: &str =
-    "https://api.github.com/repos/bernardokcosta/veyvox/releases?per_page=20";
+    "https://api.github.com/repos/bernardokcosta/veyvox/releases?per_page=10";
 
 pub(super) fn release(
     environment: &Environment<impl Fn(&str) -> Option<String>>,

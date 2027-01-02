@@ -137,9 +137,33 @@ async fn not_knowing_is_an_answer(
     assert_eq!(github.asked(), 1, "it is left alone for a while");
 }
 
+/// As GitHub describes them: with everything about each of the files.
+#[tokio::test]
+async fn a_long_list_of_releases_is_read() {
+    let file = json!({ "name": "veyvox.zip", "uploader": "x".repeat(2_000) });
+    let releases = (1..=20).map(|number| {
+        let tag = format!("v2.1.0-beta-{number}");
+        json!({ "tag_name": tag, "prerelease": true, "assets": vec![&file; 25] })
+    });
+    let list = Value::from_iter(releases).to_string();
+    assert!(list.len() > 1_000_000);
+    let list = GitHub::answering(StatusCode::OK, list).await;
+    let server = TestServer::start_with(|config| {
+        let release = &mut config.settings.release;
+        "2.1.0-beta-1".clone_into(&mut release.version);
+        release.all.clone_from(&list.address);
+    })
+    .await;
+    let admin = server.person("alice").await;
+
+    let status = admin.get(PATH).await.ok();
+
+    assert_eq!(status["latest"]["version"], "2.1.0-beta-20");
+}
+
 #[tokio::test]
 async fn an_answer_without_an_end_is_not_read() {
-    let github = GitHub::answering(StatusCode::OK, " ".repeat(600 * 1024)).await;
+    let github = GitHub::answering(StatusCode::OK, " ".repeat(5 * 1024 * 1024)).await;
     let (_server, admin) = started(&github, true).await;
 
     assert_eq!(admin.get(PATH).await.ok()["reason"], "unparseable");

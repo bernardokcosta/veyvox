@@ -376,6 +376,9 @@
       "title": "无法检查更新",
       "description": "暂时无法连接到 GitHub，无法确定是否有新版本。您的实例运行不受任何影响。"
     },
+    "unparseable": {
+      "description": "GitHub 返回了此版本无法识别的内容，无法确定是否有新版本。请查看 Releases 页面，或运行 <code>./update.sh</code>。"
+    },
     "lastChecked": "最后检查时间：{{when}}",
     "noLookups": "不执行检查",
     "checkAgain": "重新检查",

@@ -221,6 +221,10 @@ fn Nothing(status: UpdateStatus) -> Element {
             "admin:updates.rateLimited.title",
             "admin:updates.rateLimited.description",
         ),
+        Some(Unknown::Unparseable) => (
+            "admin:updates.unreachable.title",
+            "admin:updates.unparseable.description",
+        ),
         _ => (
             "admin:updates.unreachable.title",
             "admin:updates.unreachable.description",

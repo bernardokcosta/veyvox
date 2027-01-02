@@ -389,6 +389,9 @@
       "title": "Không thể kiểm tra cập nhật",
       "description": "Không tới được GitHub, nên điều này không nói có hay không cập nhật. Máy chủ của bạn không bị ảnh hưởng."
     },
+    "unparseable": {
+      "description": "GitHub trả lời điều mà phiên bản này không hiểu, nên điều này không nói có hay không cập nhật. Hãy xem trang phát hành, hoặc chạy <code>./update.sh</code>."
+    },
     "lastChecked": "Kiểm tra lần cuối: {{when}}",
     "noLookups": "Không chạy tra cứu",
     "checkAgain": "Kiểm tra lại",

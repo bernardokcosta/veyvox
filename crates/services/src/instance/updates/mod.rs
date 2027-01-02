@@ -45,8 +45,9 @@ const KEPT: Duration = Duration::from_hours(6);
 const FAILURE_KEPT: Duration = Duration::from_mins(36);
 /// How long an update waits for calls to end.
 const WAITS_FOR_CALLS: Duration = Duration::from_hours(24);
-/// Far more than a release is.
-const MAX_ANSWER: usize = 512 * 1024;
+/// Far more than a list of releases is: each describes all of its files, which makes about
+/// 50 KB, and its notes.
+const MAX_ANSWER: usize = 4 * 1024 * 1024;
 const NAME: &str = "Veyvox";
 const RELEASES: &str = "https://github.com/";
 const RELEASE_PAGE: &str = "https://github.com/bernardokcosta/veyvox/releases/tag/";
@@ -325,6 +326,7 @@ async fn body(mut response: Response) -> Result<Vec<u8>, Unknown> {
     let mut body = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| Unknown::Unreachable)? {
         if body.len() + chunk.len() > MAX_ANSWER {
+            tracing::warn!("what GitHub says about releases does not end");
             return Err(Unknown::Unparseable);
         }
         body.extend_from_slice(&chunk);

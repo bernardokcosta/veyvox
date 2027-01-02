@@ -389,6 +389,9 @@
       "title": "Güncellemeler kontrol edilemedi",
       "description": "GitHub'a ulaşılamadı, bu yüzden bu bir güncelleme olup olmadığı hakkında bir şey söylemez. Örneğin etkilenmedi."
     },
+    "unparseable": {
+      "description": "GitHub bu sürümün anlamadığı bir yanıt verdi, bu yüzden bu bir güncelleme olup olmadığı hakkında bir şey söylemez. Sürümler sayfasına bak veya <code>./update.sh</code> komutunu çalıştır."
+    },
     "lastChecked": "Son kontrol {{when}}",
     "noLookups": "Arama yapılmaz",
     "checkAgain": "Tekrar kontrol et",

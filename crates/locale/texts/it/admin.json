@@ -403,6 +403,9 @@
       "title": "Impossibile controllare gli aggiornamenti",
       "description": "Non è stato possibile raggiungere GitHub, quindi non sappiamo se esiste un aggiornamento. La tua istanza non è interessata."
     },
+    "unparseable": {
+      "description": "GitHub ha risposto qualcosa che questa versione non capisce, quindi non sappiamo se esiste un aggiornamento. Controlla la pagina delle release oppure esegui <code>./update.sh</code>."
+    },
     "lastChecked": "Ultimo controllo {{when}}",
     "noLookups": "Nessuna ricerca viene effettuata",
     "checkAgain": "Controlla di nuovo",
