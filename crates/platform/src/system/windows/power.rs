@@ -7,12 +7,14 @@ use windows::{
         Foundation::HANDLE,
         System::{
             Power::{
-                DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS, HPOWERNOTIFY, PowerCreateRequest,
-                PowerRegisterSuspendResumeNotification, PowerRequestDisplayRequired,
-                PowerRequestSystemRequired, PowerSetRequest,
+                DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS, HPOWERNOTIFY, POWERBROADCAST_SETTING,
+                PowerCreateRequest, PowerRegisterSuspendResumeNotification,
+                PowerRequestDisplayRequired, PowerRequestSystemRequired, PowerSetRequest,
+                PowerSettingRegisterNotification, PowerSettingUnregisterNotification,
                 PowerUnregisterSuspendResumeNotification,
             },
             SystemInformation::GetTickCount64,
+            SystemServices::GUID_CONSOLE_DISPLAY_STATE,
             Threading::{
                 ABOVE_NORMAL_PRIORITY_CLASS, GetCurrentProcess,
                 POWER_REQUEST_CONTEXT_SIMPLE_STRING, PROCESS_POWER_THROTTLING_CURRENT_VERSION,
@@ -22,7 +24,9 @@ use windows::{
                 SetProcessInformation,
             },
         },
-        UI::WindowsAndMessaging::{DEVICE_NOTIFY_CALLBACK, PBT_APMRESUMEAUTOMATIC, PBT_APMSUSPEND},
+        UI::WindowsAndMessaging::{
+            DEVICE_NOTIFY_CALLBACK, PBT_APMRESUMEAUTOMATIC, PBT_APMSUSPEND, PBT_POWERSETTINGCHANGE,
+        },
     },
     core::{HSTRING, Owned, PWSTR},
 };
@@ -95,11 +99,16 @@ pub(crate) fn keep_awake(why: &str) -> windows::core::Result<Awake> {
     }
 }
 
+/// What Windows says of screens that are off. They can also be on, or on but not as bright.
+const SCREENS_OFF: u8 = 0;
+
 type Tell = Box<dyn Fn(Power) + Send + Sync>;
 
 /// Windows calls until this is dropped.
 pub(crate) struct Watch {
-    handle: HPOWERNOTIFY,
+    sleep: HPOWERNOTIFY,
+    /// Without it nobody hears of dark screens, and everything else goes on.
+    screens: Option<HPOWERNOTIFY>,
     tell: *mut Tell,
 }
 
@@ -107,7 +116,8 @@ pub(crate) fn watch(tell: Tell) -> windows::core::Result<Watch> {
     // A thin pointer, for Windows to give back.
     let tell = Box::into_raw(Box::new(tell));
     let mut watch = Watch {
-        handle: HPOWERNOTIFY::default(),
+        sleep: HPOWERNOTIFY::default(),
+        screens: None,
         tell,
     };
     let recipient = DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS {
@@ -126,7 +136,23 @@ pub(crate) fn watch(tell: Tell) -> windows::core::Result<Watch> {
         )
     };
     result.ok()?;
-    watch.handle = HPOWERNOTIFY(handle as isize);
+    watch.sleep = HPOWERNOTIFY(handle as isize);
+
+    let mut handle = std::ptr::null_mut();
+    #[expect(unsafe_code, reason = "a call to Windows")]
+    // SAFETY: as above. It tells at once how the screens are now.
+    let result = unsafe {
+        PowerSettingRegisterNotification(
+            std::ptr::from_ref(&GUID_CONSOLE_DISPLAY_STATE),
+            DEVICE_NOTIFY_CALLBACK,
+            HANDLE((&raw const recipient).cast_mut().cast()),
+            &raw mut handle,
+        )
+    };
+    match result.ok() {
+        Ok(()) => watch.screens = Some(HPOWERNOTIFY(handle as isize)),
+        Err(error) => tracing::warn!(%error, "nobody tells when the screens go dark"),
+    }
     Ok(watch)
 }
 
@@ -139,8 +165,11 @@ impl Drop for Watch {
         // SAFETY: Windows waits for calls that go on before it returns, so nobody uses
         // `tell` any more. It came from a box and is freed only here.
         unsafe {
-            if self.handle != HPOWERNOTIFY::default() {
-                let _ = PowerUnregisterSuspendResumeNotification(self.handle);
+            if self.sleep != HPOWERNOTIFY::default() {
+                let _ = PowerUnregisterSuspendResumeNotification(self.sleep);
+            }
+            if let Some(screens) = self.screens {
+                let _ = PowerSettingUnregisterNotification(screens);
             }
             drop(Box::from_raw(self.tell));
         }
@@ -148,10 +177,23 @@ impl Drop for Watch {
 }
 
 #[expect(unsafe_code, reason = "Windows calls it")]
-unsafe extern "system" fn hear(context: *const c_void, kind: u32, _setting: *const c_void) -> u32 {
+unsafe extern "system" fn hear(context: *const c_void, kind: u32, setting: *const c_void) -> u32 {
     let power = match kind {
         PBT_APMSUSPEND => Power::Sleeps,
         PBT_APMRESUMEAUTOMATIC => Power::Woke,
+        PBT_POWERSETTINGCHANGE if !setting.is_null() => {
+            // SAFETY: With this kind Windows gives a setting, which is there until this returns.
+            let setting = unsafe { &*setting.cast::<POWERBROADCAST_SETTING>() };
+            if setting.PowerSetting != GUID_CONSOLE_DISPLAY_STATE {
+                return 0;
+            }
+            // Its first byte is all of a small number.
+            if setting.Data[0] == SCREENS_OFF {
+                Power::Dark
+            } else {
+                Power::Lit
+            }
+        }
         _ => return 0,
     };
     // SAFETY: It is the `Tell` that `watch` gave, which outlives the calls.
@@ -182,5 +224,49 @@ mod tests {
         }
 
         assert_eq!(*told.lock().unwrap(), [Power::Sleeps, Power::Woke]);
+    }
+
+    #[test]
+    fn screens_that_go_dark_are_told() {
+        let told = Arc::new(Mutex::new(Vec::new()));
+        let tell: Tell = {
+            let told = Arc::clone(&told);
+            Box::new(move |power| told.lock().unwrap().push(power))
+        };
+        let other = windows::core::GUID::from_u128(1);
+        for (of, state) in [
+            (GUID_CONSOLE_DISPLAY_STATE, 0),
+            (GUID_CONSOLE_DISPLAY_STATE, 1),
+            (GUID_CONSOLE_DISPLAY_STATE, 2),
+            (other, 0),
+        ] {
+            let setting = POWERBROADCAST_SETTING {
+                PowerSetting: of,
+                DataLength: 4,
+                Data: [state],
+            };
+            #[expect(unsafe_code, reason = "as Windows calls it")]
+            // SAFETY: both are what the function expects, and live longer than the call.
+            unsafe {
+                hear(
+                    (&raw const tell).cast(),
+                    PBT_POWERSETTINGCHANGE,
+                    (&raw const setting).cast(),
+                );
+            }
+        }
+
+        assert_eq!(*told.lock().unwrap(), [Power::Dark, Power::Lit, Power::Lit]);
+    }
+
+    #[tokio::test]
+    async fn windows_says_at_once_how_the_screens_are() {
+        let (tell, told) = std::sync::mpsc::channel();
+        let _watch = watch(Box::new(move |power| {
+            let _ = tell.send(power);
+        }));
+
+        let first = told.recv_timeout(Duration::from_secs(10)).unwrap();
+        assert!(matches!(first, Power::Lit | Power::Dark));
     }
 }

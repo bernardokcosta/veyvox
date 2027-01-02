@@ -52,7 +52,7 @@ impl EngineSource {
         let source = Source::new(address.clone())?;
         let list = match source.release(Some(key)).await {
             Ok(Release::Signed(list)) => list,
-            Ok(Release::Rumour(_)) => return Ok(None),
+            Ok(Release::Rumour(_) | Release::Unlisted) => return Ok(None),
             Err(trouble) => return none_if_missing(trouble),
         };
         let package = list.package(system, arch, Kind::Engine);

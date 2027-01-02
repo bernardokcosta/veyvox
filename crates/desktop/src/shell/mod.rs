@@ -48,6 +48,8 @@ pub(crate) struct Shell {
     /// Whether [`Order::KeepPlace`] is on its way.
     is_place_moving: bool,
     presence: Presence,
+    /// Whether every screen is off.
+    is_dark: bool,
     /// Set after the first picture, and the app ends then.
     trial: Option<Rc<Cell<bool>>>,
 }
@@ -85,6 +87,7 @@ impl Shell {
             } else {
                 Presence::Coming
             },
+            is_dark: false,
             trial: None,
         }
     }
@@ -111,6 +114,7 @@ impl Shell {
             Order::ShowOrHide if self.is_shown() => self.hide(event_loop),
             Order::ShowOrHide => self.show(event_loop),
             Order::Quit => self.quit(event_loop),
+            Order::Screens { are_dark } => self.set_dark(event_loop, are_dark),
             Order::KeepPlace => {
                 self.is_place_moving = false;
                 self.keep_place();
@@ -147,7 +151,24 @@ impl Shell {
             window.set_minimized(false);
         }
         window.focus_window();
-        self.computer.system.set_visible(true);
+        self.computer.system.set_visible(!self.is_dark);
+    }
+
+    /// A driver can keep whoever draws waiting until a screen is on again.
+    fn set_dark(&mut self, event_loop: &dyn ActiveEventLoop, is_dark: bool) {
+        // Whoever only tries whether it can draw has nobody to draw for anyway.
+        if self.is_dark == is_dark || self.trial.is_some() {
+            return;
+        }
+        self.is_dark = is_dark;
+        let Some(window) = self.computer.window().filter(|_| self.is_shown()) else {
+            return;
+        };
+        self.set_drawn(event_loop, &*window, true);
+        let size = window.surface_size();
+        self.computer
+            .system
+            .set_visible(!is_dark && size.width > 0 && size.height > 0);
     }
 
     fn hide(&mut self, event_loop: &dyn ActiveEventLoop) {
@@ -187,7 +208,7 @@ impl Shell {
 
     /// Says whether there is anybody to draw for.
     fn set_drawn(&mut self, event_loop: &dyn ActiveEventLoop, window: &dyn Window, is_drawn: bool) {
-        let event = WindowEvent::Occluded(!is_drawn);
+        let event = WindowEvent::Occluded(!is_drawn || self.is_dark);
         self.page.window_event(event_loop, window.id(), event);
     }
 
@@ -315,7 +336,7 @@ impl ApplicationHandler for Shell {
         match event {
             WindowEvent::CloseRequested => return self.hide(event_loop),
             // A window that is hidden stays it, whatever the system thinks.
-            WindowEvent::Occluded(false) if !self.is_shown() => return,
+            WindowEvent::Occluded(false) if !self.is_shown() || self.is_dark => return,
             WindowEvent::Focused(has_focus) => self.computer.set_attention(has_focus),
             WindowEvent::Occluded(is_covered) => self.computer.system.set_visible(!is_covered),
             WindowEvent::SurfaceResized(size) => {
@@ -323,7 +344,7 @@ impl ApplicationHandler for Shell {
                 let is_there = size.width > 0 && size.height > 0;
                 self.computer
                     .system
-                    .set_visible(is_there && self.is_shown());
+                    .set_visible(is_there && self.is_shown() && !self.is_dark);
                 self.look_at_shape();
                 self.moved();
             }
@@ -332,7 +353,10 @@ impl ApplicationHandler for Shell {
         }
         let is_picture = matches!(event, WindowEvent::RedrawRequested);
         let press = matches!(event, WindowEvent::PointerButton { .. }).then(|| event.clone());
+        let pulse = &self.computer.system.pulse;
+        pulse.set_drawing(is_picture);
         self.page.window_event(event_loop, window_id, event);
+        pulse.set_drawing(false);
         if let Some(release) = self.computer.grip.release(press) {
             self.page.window_event(event_loop, window_id, release);
         }

@@ -3,7 +3,7 @@
 
 use std::{
     fs,
-    panic::{self, PanicHookInfo},
+    panic::{self, Location, PanicHookInfo},
     path::Path,
 };
 
@@ -30,14 +30,19 @@ impl<S: Subscriber> Layer<S> for Told {
 /// Keeps in the folder of the app where it failed, to be told at the next start.
 pub fn keep_crash(folder: &Path, failure: &PanicHookInfo<'_>) {
     if let Some(it) = failure.location() {
-        let place = crash_place(it.file(), it.line(), it.column());
-        // Directly, because whoever else writes may be what failed. Best effort: it is only
-        // for whoever runs the server.
-        let _ = fs::write(
-            folder.join(format!("{CRASHED_AT}.json")),
-            format!("\"{place}\""),
-        );
+        keep_place(folder, it);
     }
+}
+
+/// Keeps that it failed without a panic, at this place.
+pub fn keep_place(folder: &Path, at: &Location<'_>) {
+    let place = crash_place(at.file(), at.line(), at.column());
+    // Directly, because whoever else writes may be what failed. Best effort: it is only for
+    // whoever runs the server.
+    let _ = fs::write(
+        folder.join(format!("{CRASHED_AT}.json")),
+        format!("\"{place}\""),
+    );
 }
 
 /// Does so for every failure from now on.

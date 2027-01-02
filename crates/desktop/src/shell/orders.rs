@@ -15,6 +15,11 @@ pub(crate) enum Order {
     ShowOrHide,
     /// Ends the app.
     Quit,
+    /// Draws nothing while every screen is off, and everything once one is on.
+    Screens {
+        /// Whether all of them are off.
+        are_dark: bool,
+    },
     /// Writes down where the window is.
     KeepPlace,
     /// Looks for a new version.
