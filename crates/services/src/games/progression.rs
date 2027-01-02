@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashSet};
 use serde::{Deserialize, Serialize, de::IgnoredAny};
 use serde_json::Value;
 use veyvox_domain::ids::{ConversationId, SpaceId, UserId};
-use veyvox_protocol::{ErrorCode, User};
+use veyvox_protocol::ErrorCode;
 use veyvox_store::{
     StoreError, Write,
     rusqlite::{self, Connection, OptionalExtension, Row, named_params, params},
@@ -361,66 +361,33 @@ impl Page {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
-pub struct Ranking<Account = User> {
+pub struct Ranking {
     pub game_id: String,
     pub space_id: SpaceId,
     pub limit: i64,
     pub offset: i64,
     /// How many people have a place.
     pub total: i64,
-    pub entries: Vec<Rank<Account>>,
+    pub entries: Vec<Rank>,
     /// Whoever asks, also if they are on another page or have no place.
-    pub me: Rank<Account>,
+    pub me: Rank,
 }
 
 /// Somebody's place.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[expect(missing_docs, reason = "the names say it")]
-pub struct Rank<Account = User> {
-    pub user: Account,
-    pub nickname: Option<String>,
+pub struct Rank {
+    pub user: Profile,
     pub rank: Option<i64>,
     pub total_xp: i64,
     pub wins: i64,
     pub completed_rounds: i64,
 }
 
-impl<Account> Rank<Account> {
-    fn map<Other>(self, change: impl FnOnce(Account) -> Other) -> Rank<Other> {
-        Rank {
-            user: change(self.user),
-            nickname: self.nickname,
-            rank: self.rank,
-            total_xp: self.total_xp,
-            wins: self.wins,
-            completed_rounds: self.completed_rounds,
-        }
-    }
-}
-
-impl<Account> Ranking<Account> {
-    fn map<Other>(self, change: impl Fn(Account) -> Other) -> Ranking<Other> {
-        Ranking {
-            game_id: self.game_id,
-            space_id: self.space_id,
-            limit: self.limit,
-            offset: self.offset,
-            total: self.total,
-            entries: self
-                .entries
-                .into_iter()
-                .map(|rank| rank.map(&change))
-                .collect(),
-            me: self.me.map(&change),
-        }
-    }
-}
-
-fn read_rank(row: &Row<'_>) -> rusqlite::Result<Rank<ProfileRow>> {
+fn read_rank(row: &Row<'_>) -> rusqlite::Result<Rank> {
     Ok(Rank {
-        user: ProfileRow::read(row, 0)?,
-        nickname: row.get(PROFILE_WIDTH)?,
+        user: Profile::read(row)?,
         rank: row.get(PROFILE_WIDTH + 1)?,
         total_xp: row.get(PROFILE_WIDTH + 2)?,
         wins: row.get(PROFILE_WIDTH + 3)?,
@@ -428,13 +395,14 @@ fn read_rank(row: &Row<'_>) -> rusqlite::Result<Rank<ProfileRow>> {
     })
 }
 
-fn load_ranking(
+/// Who is best at a game in a space, as one of them sees it.
+pub(super) fn ranking(
     connection: &Connection,
     game_id: &str,
     space_id: SpaceId,
     viewer: UserId,
     page: Page,
-) -> Result<Ranking<ProfileRow>, Refused> {
+) -> Result<Ranking, Refused> {
     let page = page.check()?;
     let me = connection
         .prepare_cached(&format!(
@@ -485,52 +453,39 @@ fn load_ranking(
     })
 }
 
-/// The part of an account a game may rely on.
+/// How somebody appears in a game: all it gets to know of an account.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub(super) struct Player {
-    id: UserId,
-    username: String,
-    display_name: Option<String>,
-    avatar: Option<String>,
-    avatar_color: Option<String>,
+#[expect(missing_docs, reason = "the names say it")]
+pub struct Profile {
+    pub user_id: UserId,
+    pub username: String,
+    /// The name of the account, or the username if it has none.
+    pub display_name: String,
+    /// The name in the space.
+    pub nickname: Option<String>,
+    pub avatar_url: Option<String>,
+    pub avatar_color: String,
 }
 
-impl Player {
-    fn new(row: ProfileRow) -> Self {
+impl Profile {
+    /// From the columns of an account, followed by the nickname.
+    fn read(row: &Row<'_>) -> rusqlite::Result<Self> {
+        let account = ProfileRow::read(row, 0)?;
+        let nickname: Option<String> = row.get(PROFILE_WIDTH)?;
+        let nickname = nickname.filter(|_| !account.is_deleted());
+        let display_name = account.shown_name().to_owned();
         // Whether somebody is there is no business of a game.
-        let user = row.view(&Presence::default());
-        Self {
-            id: user.id,
+        let user = account.view(&Presence::default());
+        Ok(Self {
+            user_id: user.id,
             username: user.username,
-            display_name: user.display_name,
-            avatar: user.avatar,
-            avatar_color: user.avatar_color,
-        }
+            display_name,
+            nickname,
+            avatar_url: user.avatar.map(address_of),
+            avatar_color: user.avatar_color.unwrap_or_default(),
+        })
     }
-}
-
-/// The ranking as a game gets it.
-pub(super) fn ranking_for_game(
-    connection: &Connection,
-    game_id: &str,
-    space_id: SpaceId,
-    viewer: UserId,
-    page: Page,
-) -> Result<Ranking<Player>, Refused> {
-    Ok(load_ranking(connection, game_id, space_id, viewer, page)?.map(Player::new))
-}
-
-/// How somebody appears in a game.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct Profile {
-    user_id: UserId,
-    username: String,
-    display_name: String,
-    nickname: Option<String>,
-    avatar_url: Option<String>,
-    avatar_color: String,
 }
 
 /// How these people appear in a space. Whoever does not exist is left out.
@@ -554,25 +509,9 @@ pub(super) fn profiles(
              WHERE users.id IN (SELECT value FROM json_each(?2))"
         ))?
         .query_map((space_id, ids), |row| {
-            Ok((ProfileRow::read(row, 0)?, row.get(PROFILE_WIDTH)?))
+            let profile = Profile::read(row)?;
+            Ok((profile.user_id.to_string(), profile))
         })?
-        .map(|row| {
-            let (row, nickname): (ProfileRow, Option<String>) = row?;
-            let nickname = nickname.filter(|_| !row.is_deleted());
-            let display_name = row.shown_name().to_owned();
-            let player = Player::new(row);
-            Ok((
-                player.id.to_string(),
-                Profile {
-                    user_id: player.id,
-                    username: player.username,
-                    display_name,
-                    nickname,
-                    avatar_url: player.avatar.map(address_of),
-                    avatar_color: player.avatar_color.unwrap_or_default(),
-                },
-            ))
-        })
         .collect::<rusqlite::Result<_>>()?;
     Ok(found)
 }
@@ -604,10 +543,10 @@ impl App {
         self.require_player(user_id, space_id)?;
         let ranking = self
             .store
-            .read(move |connection| load_ranking(connection, &game_id, space_id, user_id, page))
+            .read(move |connection| self::ranking(connection, &game_id, space_id, user_id, page))
             .await;
         match ranking {
-            Ok(ranking) => Ok(ranking.map(|row| row.view(&self.presence))),
+            Ok(ranking) => Ok(ranking),
             Err(Refused::Invalid(_)) => Err(ErrorCode::InvalidBody.into()),
             Err(Refused::Store(error)) => Err(error.into()),
         }

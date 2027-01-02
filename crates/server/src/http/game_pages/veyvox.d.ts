@@ -1,6 +1,7 @@
 /**
  * What `veyvox.js` has for a game. Copy this file into the source of a game that is written in
- * TypeScript; the server brings `veyvox.js` itself.
+ * TypeScript; the server brings `veyvox.js` itself. `server.d.ts` beside it has the manifest and the
+ * server part.
  */
 
 /** A file of the game, such as `sounds/hit.ogg`, from the folder of its page. */
@@ -9,12 +10,19 @@ type Query = Record<string, string | number | boolean>;
 /** Takes the listener away again. */
 type Stop = () => void;
 
-/** Opens the way to Veyvox. `null` in a page that is not within another one. */
+/**
+ * Opens the way to Veyvox. `null` in a page that is not within another one. Within a page that is
+ * not Veyvox nobody answers, and it waits forever.
+ */
 export function open(): Promise<Veyvox | null>;
 
 /** Something that Veyvox, or the server of the game, did not do. */
 export class VeyvoxError extends Error {
-  /** Why: a code of the server, or `not_permitted`, `closed`, `invalid`, `too_large`, `too_many`, `replaced`. */
+  /**
+   * Why: a code of the server such as `game_room_not_found`, `game_voice_required`, `game_crashed` or
+   * `game_disabled`, `unreachable` if it did not answer, and `not_permitted`, `closed`,
+   * `invalid`, `too_large`, `too_many` or `replaced`.
+   */
   readonly code: string;
   /** As in HTTP, for an answer of the server. Otherwise 0. */
   readonly status: number;
@@ -48,7 +56,7 @@ export interface Veyvox {
   readonly storage: Storage;
   readonly sounds: Sounds;
 
-  /** Something in the room is different: ask for its state again. */
+  /** Something in the room is different, or can be after a break: ask for its state again. */
   on(type: 'changed', listener: () => void): Stop;
   on(type: 'focus' | 'visibility', listener: (isSo: boolean) => void): Stop;
   on(type: 'audio', listener: (audio: Audio) => void): Stop;
@@ -59,8 +67,8 @@ export interface Veyvox {
   state<T = unknown>(query?: Query): Promise<T>;
   /** Does something in the room: `handleCommand` of the server part. */
   command<T = unknown>(body: unknown, query?: Query): Promise<T>;
-  /** The ranking of the space. */
-  ranking<T = unknown>(query?: { limit?: number; offset?: number }): Promise<T>;
+  /** The ranking of the space: up to 50 entries, 25 if nothing is said. */
+  ranking(query?: { limit?: number; offset?: number }): Promise<Ranking>;
 
   /**
    * Connects to the rules on the server and to the other players. There is one connection: asking
@@ -78,6 +86,39 @@ export interface Veyvox {
   leave(): void;
 }
 
+/** All that a game gets to know of an account. */
+export interface Profile {
+  readonly userId: string;
+  readonly username: string;
+  /** The name of the account, or the username if it has none. */
+  readonly displayName: string;
+  /** The name in the space. */
+  readonly nickname: string | null;
+  readonly avatarUrl: string | null;
+  readonly avatarColor: string;
+}
+
+export interface Rank {
+  readonly user: Profile;
+  /** `null` for who did not finish a round. */
+  readonly rank: number | null;
+  readonly totalXp: number;
+  readonly wins: number;
+  readonly completedRounds: number;
+}
+
+export interface Ranking {
+  readonly gameId: string;
+  readonly spaceId: string;
+  readonly limit: number;
+  readonly offset: number;
+  /** How many people have a place. */
+  readonly total: number;
+  readonly entries: readonly Rank[];
+  /** Whoever plays here, also if they are on another page or have no place. */
+  readonly me: Rank;
+}
+
 export interface Audio {
   readonly isDeafened: boolean;
   readonly volume: number;
@@ -93,7 +134,7 @@ export interface Presentation {
 
 export interface Storage {
   get(key: string): string | null;
-  /** Keys have up to 128 letters, values up to 32 KiB, and everything together 1 MiB. */
+  /** Keys have up to 128 letters, values up to 32 KiB, and everything together 1 MiB. Throws otherwise. */
   set(key: string, value: string | null): void;
   remove(key: string): void;
 }
@@ -140,6 +181,7 @@ export interface Line {
   /**
    * The time of the room on the server, in milliseconds. It is steady and never goes back while
    * the connection is open. With rules on the server step `n` happens at `n * 1000 / ticksPerSecond`.
+   * After `away` it goes on as before, and is found anew before `open`: it can jump then.
    */
   readonly time: number;
   /** To the server and back, in milliseconds, and how much that varies. */
@@ -156,7 +198,10 @@ export interface Line {
   on(type: 'congested', listener: (isCongested: boolean) => void): Stop;
   /** `rate_limited` or `not_peer`: something was not sent. */
   on(type: 'error', listener: (error: { readonly code: string }) => void): Stop;
-  /** It is over. `code` is `null` if the game closed it. */
+  /**
+   * It is over. `code` is `null` if the game closed it, `closed` if the room or the call ended, and
+   * `not_permitted` if this person may not be in it any more.
+   */
   on(type: 'close', listener: (end: { readonly code: string | null }) => void): Stop;
 
   /**

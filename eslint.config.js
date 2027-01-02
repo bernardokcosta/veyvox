@@ -15,7 +15,7 @@ const browser = [
   'caches', 'clients', 'indexedDB', 'Request', 'Response', 'Blob', 'Document', 'ShadowRoot', 'Element', 'HTMLElement',
   'HTMLInputElement', 'HTMLTextAreaElement', 'HTMLSelectElement', 'HTMLMediaElement', 'Event', 'DOMException',
   'MessageChannel', 'ResizeObserver', 'addEventListener', 'removeEventListener', 'postMessage', 'parent',
-  'matchMedia', 'getComputedStyle', 'getSelection', 'requestAnimationFrame', 'cancelAnimationFrame', 'btoa', 'atob',
+  'innerWidth', 'innerHeight', 'devicePixelRatio', 'matchMedia', 'getComputedStyle', 'getSelection', 'requestAnimationFrame', 'cancelAnimationFrame', 'btoa', 'atob',
   'Audio', 'AudioContext', 'AudioWorkletProcessor', 'registerProcessor', 'sampleRate', 'currentTime',
   'RTCPeerConnection', 'WebTransport', 'reportError',
 ];
@@ -27,7 +27,8 @@ module.exports = [
   {
     ignores: [
       '**/node_modules/**',
-      'target/**',
+      '**/target/**',
+      'examples/games/*/dist/**',
       // Runtime data, not source: the SQLite database, uploads and backups.
       'data/**',
       // Local scratch: agent worktrees are full second checkouts of this repository.
@@ -56,8 +57,8 @@ module.exports = [
     languageOptions: { sourceType: 'script', globals: readonly(browser) },
   },
   {
-    // What a game imports.
-    files: ['crates/server/src/http/game_pages/*.js'],
+    // What a game imports, and the pages of the games here.
+    files: ['crates/server/src/http/game_pages/*.js', 'examples/games/*/*.js', 'examples/games/*/web/**/*.js'],
     languageOptions: { sourceType: 'module', globals: readonly(browser) },
   },
   {

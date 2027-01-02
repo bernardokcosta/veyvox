@@ -268,7 +268,11 @@ Each message is four bytes of length (little endian), then JSON of at most 4 MiB
 is, that they sit in the call and that the room is one of that channel.
 
 An error whose message is one of the codes of the server (`crates/protocol/src/error_codes.rs`) reaches the page as
-that code. Every other error is `internal_error` for the page, and stands in the log.
+that code. Every other error is `internal_error` for the page, and stands in the log. What the rules of the game do not
+allow ("not your turn") is no error: say so in the answer of `handleCommand`, in words of the game.
+
+The types of the manifest, the host and these methods are in
+[`server.d.ts`](../../crates/server/src/http/game_pages/server.d.ts).
 
 ### What the game can ask
 
@@ -280,8 +284,8 @@ that code. Every other error is `internal_error` for the page, and stands in the
 | `log.info`, `log.warn`, `log.error` `(message, details?)` | |
 | `isUserInVoice(channelId, userId)` | `voice.presence` |
 | `getProfiles(spaceId, userIds)`: `{userId, username, displayName, nickname, avatarUrl, avatarColor}` by id | `profiles.read` |
-| `progression.readRanking(spaceId, userId, {limit, offset})` | `ranking.read` |
-| `progression.settleRound(round)` | `ranking.write` |
+| `progression.readRanking(spaceId, userId, {limit, offset})`: see [Ranking](#ranking) | `ranking.read` |
+| `progression.settleRound(round)`: see [Ranking](#ranking) | `ranking.write` |
 | `tellSimulation(roomId, message)` | `realtime.data`, and a simulation in the manifest |
 
 ### Limits
@@ -348,6 +352,11 @@ The types are in [`veyvox.d.ts`](../../crates/server/src/http/game_pages/veyvox.
 to each other is between them and changes without notice, so a game must not send such messages itself. The app
 and the server have to fit: if the server is newer, the person is asked to update the app.
 
+`open()` answers as soon as the app heard the page, and gives `null` if the page was opened by itself. Inside a page that is not
+Veyvox nobody answers, and it waits. A module that is not beside the page, such as one of a bundler, finds the file with
+`import(new URL('./veyvox.js', document.baseURI).href)`. The address of the page ends in `?r=<room>`; take the room from
+`veyvox.room`, not from there.
+
 `veyvox` has `game`, `room`, `user`, `locale` and `reducedMotion`. `on` returns a function that takes the listener
 away again.
 
@@ -357,12 +366,22 @@ away again.
 |---|---|
 | `state(query?)` | what `getState` says to this player |
 | `command(body, query?)` | `handleCommand` |
-| `ranking({limit, offset}?)` | the ranking of the space |
-| `on('changed', …)` | `notifyChannel` was called, or the connection was away: ask for the state again |
+| `ranking({limit, offset}?)` | the [ranking](#ranking) of the space |
+| `on('changed', …)` | `notifyChannel` was called, or the app was away from the server and may have missed it: ask for the state again |
 | `leave()`, `minimize()` | leaves the room; shows the call and goes on |
 
-A refusal is a `VeyvoxError` with the `code` and the `status` of the server. Veyvox makes the request with the account of
-the person. The page names neither the room nor the person, so it cannot act in another room or for somebody else.
+A refusal is a `VeyvoxError` with the `code` and the `status` of the server. What a game can do something about:
+
+| `code` | |
+|---|---|
+| `game_room_not_found` | the room is gone. `leave()` |
+| `game_voice_required` | this person is not in the call, or not yet |
+| `game_crashed` | the server part stopped. It starts again by itself: ask again in a moment |
+| `game_disabled` | somebody turned the game off in this space |
+| `unreachable` | the server did not answer. The status is 0, and `changed` comes when it is there again |
+
+An answer takes up to 5 s, which is what the server part has for a call. Veyvox makes the request with the account of the
+person. The page names neither the room nor the person, so it cannot act in another room or for somebody else.
 
 ### Files of the game
 
@@ -377,7 +396,7 @@ reached. Use paths from the page (`./models/map.glb`).
 ### Storage
 
 `storage.get(key)`, `storage.set(key, value)` and `storage.remove(key)` answer at once. Keys have up to 128 characters,
-values up to 32 KiB, and everything together 1 MiB. It is kept **in this browser or app only**, for settings of the
+values up to 32 KiB, and everything together 1 MiB; `set` throws a `RangeError` otherwise. It is kept **in this browser or app only**, for settings of the
 game. The page has no `localStorage` of its own, because it has no origin. Whatever must be the same for everybody
 belongs into the server part, as long as the room is open.
 
@@ -509,7 +528,7 @@ line.send(wave, { to: 'all' });        // to the other players
 
 | | |
 |---|---|
-| `connect()` | answers when messages arrive and the time of the room is known. Refused with `not_permitted` (the manifest has no `realtime.data`), or a code of the server, such as `game_voice_required`. Calling it again ends the line before |
+| `connect()` | answers when messages arrive and the time of the room is known. Refused with `not_permitted` (the manifest has no `realtime.data`, or this person may not play here), `closed` (the room or the call ended) or `replaced` (it was called again, which ends the line before). While the server is away it goes on trying |
 | `send(data, {to, reliable}?)` | `data` is text, an `ArrayBuffer` or a view, which is copied. `to` is `'game'`, `'all'`, a user id or several. Says `false` while there is no connection. Throws if it is too large |
 | `on('message', …)` | `from` is a user id or `'game'`. What comes before the first listener waits, up to 1,024 messages |
 | `seat`, `peers`, `on('peers', …)` | one's own place, and the **others**: `{id, displayName, avatarUrl, seat, isConnected}` |
@@ -518,7 +537,7 @@ line.send(wave, { to: 'all' });        // to the other players
 | `roundTrip`, `jitter`, `loss` | milliseconds to the server and back, how much that varies, and the part of the questions of the last ten seconds without an answer |
 | `isCongested`, `on('congested', …)` | this network cannot carry what is sent: send less |
 | `on('error', …)` | `rate_limited` or `not_peer`: something was not sent. At most one of each code in a second |
-| `close()` | ends it |
+| `close()`, `on('close', …)` | ends it. `code` says why it is over: `null` if the game did it, `closed` if the room or the call ended, `not_permitted` if this person may not be there any more |
 
 **When the connection breaks** Veyvox comes back by itself on the same line, and the seat is kept. `away` and then `open`
 say so. What was sent meanwhile did not arrive.
@@ -530,7 +549,8 @@ reliable ones wait. Somebody who cannot take their reliable messages fast enough
 ### The time of the room
 
 `line.time` is the clock of the room in milliseconds, as the server has it now. It is steady, never goes back while
-the connection stays, and is put right so slowly (5 %) that nobody sees it. With a simulation, step `n` happens at
+the connection stays, and is put right so slowly (5 %) that nobody sees it. After a break it is found anew before `open`, and
+can jump: throw away what was waiting for a step then. With a simulation, step `n` happens at
 `n * 1000 / ticksPerSecond`, and the first step is 1. So a page that is told "step 640" knows when that was, and every player
 knows the same.
 
@@ -545,7 +565,9 @@ That is the half of an action game that is easy to get wrong. How the parts fit:
 - **Show the others a little late**, between two snapshots that are there: two or three snapshots behind
   `line.time - line.roundTrip / 2`.
 - **Judge a shot by what the shooter saw.** They send the step they were looking at. The rules keep the last steps, go
-  back to it, but no further than `latency` says is honest, and look whether it hit.
+  back to it, but no further than `latency` says is honest, and look whether it hit. Honest is the whole way there and
+  back, because what the shooter saw was on its way for one half and the input is sent early by the other, then what the
+  page shows late on purpose and sends early besides, and some more, since `latency` is smoothed: 30 to 50 ms do.
 
 How the time is found: the page asks the room four times a second, and often in the first half second. Of the last eight
 answers the fastest one counts, since it was held up least.
@@ -683,12 +705,15 @@ host.progression.settleRound({
 | `outcome` | `completed`, or `abandoned` and `unranked`, which have no place and no XP |
 | `team` | optional |
 
-Everybody named has to be a person in the space, once. Everything is stored together or not at all. The server
+It answers `{roundId, status: 'credited', participants}` as it was stored. Everybody named has to be a person in the space,
+once; otherwise it throws a `GameProgressionError` that says what is wrong. Everything is stored together or not at all. The server
 does not check whether a result is fair: it trusts the server part, and that never trusts the page.
 
 The ranking of a game in a space sorts by XP. Whoever has the same XP has the same place. It lists members who
-finished at least one round. `GET /spaces/:id/games/:gameId/ranking` and `readRanking` give up to 50 entries at a
-time, and `me`. Rankings stay when a game is removed, and go with the space or the account.
+finished at least one round. `veyvox.ranking`, `readRanking` and
+`GET /spaces/:id/games/:gameId/ranking` give the same: `{gameId, spaceId, limit, offset, total, entries, me}`, with up to
+50 entries of `{user, rank, totalXp, wins, completedRounds}`. `user` is a profile as `getProfiles` has it, and `me` is
+whoever asks. Rankings stay when a game is removed, and go with the space or the account.
 
 ## Security
 

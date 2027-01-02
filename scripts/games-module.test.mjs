@@ -122,6 +122,25 @@ test('what was kept is there at once, and what is kept is passed on', () => {
   assert.throws(() => storage.set('big', 'é'.repeat(16_385)), RangeError);
 });
 
+test('what does not fit any more is refused and not lost in silence', () => {
+  const { storage } = veyvox;
+  const value = 'x'.repeat(32 * 1_024);
+  const keys = Array.from({ length: 31 }, (_, at) => `map-${at}`);
+  for (const key of keys) {
+    storage.set(key, value);
+  }
+
+  assert.throws(() => storage.set('one-more', value), RangeError);
+  assert.equal(storage.get('one-more'), null);
+
+  // What it replaces does not count, and what was removed makes room.
+  storage.set('map-0', value);
+  storage.remove('map-1');
+  storage.set('one-more', value);
+  keys.forEach((key) => storage.remove(key));
+  storage.remove('one-more');
+});
+
 test('the server of a game answers each question by itself', async () => {
   const state = veyvox.state({ page: 2 });
   const command = veyvox.command({ act: 'play' });

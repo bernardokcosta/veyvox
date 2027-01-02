@@ -715,6 +715,13 @@ impl Arcade {
             world.map_or_else(People::new, |world| self.people(world))
         });
         use_effect(move || page.tell(Fact::People(people())));
+        // What happened in the room while the app was away is not told any more.
+        let session = use_memo(move || known.read().as_ref().map(World::sessions_turn));
+        use_effect(move || {
+            if session().is_some() {
+                page.tell(Fact::Changed);
+            }
+        });
         let is_in_call = use_memo(move || self.is_connected());
         use_effect(move || page.tell(Fact::InCall(is_in_call())));
         let texts = self.desk.texts;
@@ -939,6 +946,9 @@ fn room_of(seat: &Seat) -> RoomPath<'_> {
     }
 }
 
+/// The code of a question that the server did not answer.
+const UNREACHABLE: &str = "unreachable";
+
 fn result(answer: Result<Value, Failure>) -> Result<Value, Refusal> {
     answer.map_err(|failure| match failure {
         Failure::Refused(refusal) => Refusal {
@@ -950,9 +960,9 @@ fn result(answer: Result<Value, Failure>) -> Result<Value, Refusal> {
             code: refusal.code.map(|code| code.as_str().to_owned()),
         },
         failure => Refusal {
-            status: 500,
+            status: 0,
             message: failure.to_string(),
-            code: None,
+            code: Some(UNREACHABLE.to_owned()),
         },
     })
 }
@@ -1098,7 +1108,8 @@ mod tests {
         assert_eq!(refusal.code.as_deref(), Some("game_room_not_found"));
 
         let failure = result(Err(Failure::Unreachable)).unwrap_err();
-        assert_eq!((failure.status, failure.code), (500, None));
+        assert_eq!(failure.status, 0);
+        assert_eq!(failure.code.as_deref(), Some(UNREACHABLE));
     }
 
     #[rstest]

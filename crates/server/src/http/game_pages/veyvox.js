@@ -30,8 +30,11 @@ const MAX_HELD = 1_024;
 
 const MAX_KEY_LENGTH = 128;
 const MAX_VALUE_BYTES = 32 * 1_024;
+/** All keys and values together. */
+const MAX_STORED_BYTES = 1_024 * 1_024;
 
 const encoder = new TextEncoder();
+const sizeOf = (text) => encoder.encode(text).byteLength;
 
 /** Something that Veyvox, or the server of a game, did not do. `code` says why. */
 export class VeyvoxError extends Error {
@@ -230,7 +233,7 @@ class Line {
   send(data, { to = 'game', reliable = false } = {}) {
     const isText = typeof data === 'string';
     const content = isText ? data : copyOf(data);
-    const size = isText ? encoder.encode(data).byteLength : content.byteLength;
+    const size = isText ? sizeOf(data) : content.byteLength;
     const most = reliable ? this.#maxReliable : this.#maxFast;
     if (size > most) {
       throw new RangeError(`A message of ${size} bytes is too large, ${most} is the most.`);
@@ -368,10 +371,14 @@ class Line {
 /** What a game keeps on this computer. Everything is there from the beginning. */
 class Storage {
   #values;
+  #size = 0;
   #say;
 
   constructor(stored, say) {
     this.#values = new Map(Object.entries(stored));
+    for (const [key, value] of this.#values) {
+      this.#size += sizeOf(key) + sizeOf(value);
+    }
     this.#say = say;
   }
 
@@ -387,17 +394,29 @@ class Storage {
     if (typeof key !== 'string' || key.length === 0 || key.length > MAX_KEY_LENGTH) {
       throw new RangeError(`A key has 1 to ${MAX_KEY_LENGTH} letters.`);
     }
-    if (typeof value !== 'string' || encoder.encode(value).byteLength > MAX_VALUE_BYTES) {
+    if (typeof value !== 'string' || sizeOf(value) > MAX_VALUE_BYTES) {
       throw new RangeError(`A value is text of up to ${MAX_VALUE_BYTES} bytes.`);
     }
+    const size = this.#size - this.#sizeAt(key) + sizeOf(key) + sizeOf(value);
+    if (size > MAX_STORED_BYTES) {
+      throw new RangeError(`All values together have up to ${MAX_STORED_BYTES} bytes.`);
+    }
+    this.#size = size;
     this.#values.set(key, value);
     this.#say({ type: 'game:storage_set', key, value });
   }
 
   remove(key) {
+    this.#size -= this.#sizeAt(key);
     if (this.#values.delete(key)) {
       this.#say({ type: 'game:storage_set', key, value: null });
     }
+  }
+
+  /** What a key takes up with its value, in bytes. */
+  #sizeAt(key) {
+    const value = this.#values.get(key);
+    return value === undefined ? 0 : sizeOf(key) + sizeOf(value);
   }
 }
 

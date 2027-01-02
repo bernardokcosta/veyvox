@@ -2,7 +2,7 @@
 //!
 //! [`Game`] has everything about a game that is open but the page itself, the network and
 //! the clock. Whoever shows the page hands on what it says ([`Game::said`]) and does what
-//! [`Game::take`] says. At the other end is `crates/server/src/http/games/veyvox.js`, which
+//! [`Game::take`] says. At the other end is `crates/server/src/http/game_pages/veyvox.js`, which
 //! games load; but games are written by others, so nothing that comes is taken as it is.
 
 mod read;

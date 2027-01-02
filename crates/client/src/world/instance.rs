@@ -71,6 +71,12 @@ impl World {
         self.instance.space_creation_open = Some(is_open);
     }
 
+    /// Another number each time the app was away for so long that it can have missed something.
+    #[must_use]
+    pub const fn sessions_turn(&self) -> u32 {
+        self.instance.sessions
+    }
+
     /// Another number each time the games that a space offers can be different.
     #[must_use]
     pub fn games_turn(&self, id: SpaceId) -> u32 {
@@ -165,11 +171,13 @@ mod tests {
         let mut before = world();
         hear(&mut before, game_updated(Some(true)));
         let turns = (before.games_turn(SPACE), before.game_rooms_turn(GENERAL));
+        let session = before.sessions_turn();
         let mut after = world();
         after.follow(before);
 
         assert_ne!(after.games_turn(SPACE), turns.0);
         assert_ne!(after.game_rooms_turn(GENERAL), turns.1);
+        assert_ne!(after.sessions_turn(), session);
     }
 
     #[test]
