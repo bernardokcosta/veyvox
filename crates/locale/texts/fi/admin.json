@@ -389,6 +389,9 @@
       "title": "Päivityksiä ei voitu tarkistaa",
       "description": "GitHubiin ei saatu yhteyttä, joten tämä ei kerro onko päivitystä vai ei. Instanssisi ei ole vahingoittunut."
     },
+    "unparseable": {
+      "description": "GitHub vastasi jotain, mitä tämä versio ei ymmärrä, joten tämä ei kerro, onko päivitystä. Katso julkaisusivu tai suorita <code>./update.sh</code>."
+    },
     "lastChecked": "Viimeksi tarkistettu: {{when}}",
     "noLookups": "Hakuja ei ajeta",
     "checkAgain": "Tarkista uudelleen",

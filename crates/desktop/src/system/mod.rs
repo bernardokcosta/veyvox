@@ -24,6 +24,7 @@ use self::parts::Parts;
 pub(crate) use self::{autostart::adopted as adopted_autostart, keys::GlobalKeyboard};
 use crate::{
     computer::Computer,
+    recovery::Pulse,
     shell::{Order, Orders},
 };
 
@@ -33,6 +34,8 @@ pub(crate) struct System {
     pub(crate) keys: GlobalKeyboard,
     /// Whether somebody sees the window, and uses it.
     view: watch::Sender<WindowState>,
+    /// Tells from outside whether the window works.
+    pub(crate) pulse: Pulse,
     parts: OnceCell<Parts>,
 }
 
@@ -53,6 +56,7 @@ impl System {
                 is_in_front: false,
                 shape: WindowShape::Free,
             }),
+            pulse: Pulse::default(),
             parts: OnceCell::new(),
         }
     }

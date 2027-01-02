@@ -13,19 +13,21 @@ mod watchdog;
 mod window;
 
 use std::{
+    panic::Location,
     process, thread,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use tokio::{task::spawn_blocking, time::sleep};
-use veyvox_native::files::Files;
-use veyvox_ui::Trouble;
+use tokio::{sync::watch, task::spawn_blocking, time::sleep};
+use veyvox_native::{files::Files, troubles::keep_place};
+use veyvox_ui::{Trouble, WindowState};
 
-use self::watchdog::{BEAT, Pulse, watch};
+use self::watchdog::{BEAT, watch};
 pub(crate) use self::{
     journal::{Journal, Way},
     note::keep_notes,
     restart::Restart,
+    watchdog::Pulse,
     window::{give_up, open},
 };
 
@@ -50,11 +52,8 @@ pub(crate) struct Life {
 }
 
 impl Life {
-    pub(crate) fn new(journal: Journal) -> Self {
-        Self {
-            journal,
-            pulse: Pulse::default(),
-        }
+    pub(crate) fn new(journal: Journal, pulse: Pulse) -> Self {
+        Self { journal, pulse }
     }
 
     /// Never ends.
@@ -69,19 +68,23 @@ impl Life {
         }
     }
 
-    /// Ends the app if its window does not answer any more, and offers help.
+    /// Starts the app again if its window does not answer any more.
     ///
     /// Only on Windows: on macOS a dialog keeps that thread busy for as long as it is open,
     /// and with Wayland a window that nobody sees may wait for its next picture. And not
     /// while somebody works on the app: a debugger stops everything.
-    pub(crate) fn guard(&self, files: Files) {
+    pub(crate) fn guard(&self, files: Files, view: watch::Receiver<WindowState>) {
         if !cfg!(windows) || cfg!(debug_assertions) {
             return;
         }
+        let (journal, pulse) = (self.journal.clone(), self.pulse.clone());
         let watched = watch(self.pulse.clone(), BEAT, move || {
             tracing::error!("the window does not answer any more");
+            keep_place(files.folder(), stuck_at(&pulse));
+            let is_hidden = !view.borrow().is_visible;
+            let restart = again(&journal, is_hidden, Trouble::Stuck);
             files.finish();
-            leave_for(Restart::recovery(Trouble::Stuck));
+            leave_for(restart);
         });
         if let Err(error) = watched {
             tracing::warn!(%error, "nobody will notice if the window stops");
@@ -92,11 +95,27 @@ impl Life {
 /// The app failed while its window was there: it starts again, or offers help if it just did
 /// that. Does not come back, because nothing in here can be trusted to end well.
 pub(crate) fn fail(journal: &Journal, is_hidden: bool) -> ! {
-    leave_for(if journal.fail(now_ms()) {
+    leave_for(again(journal, is_hidden, Trouble::Crashed))
+}
+
+/// The app once more, or help if it just did that.
+fn again(journal: &Journal, is_hidden: bool, trouble: Trouble) -> Restart {
+    if journal.fail(now_ms()) {
         Restart::usual(is_hidden)
     } else {
-        Restart::recovery(Trouble::Crashed)
-    })
+        Restart::recovery(trouble)
+    }
+}
+
+/// A place for the report: this line while it was drawing, and the other one otherwise.
+fn stuck_at(pulse: &Pulse) -> &'static Location<'static> {
+    const DRAWING: &Location<'static> = Location::caller();
+    const ELSEWHERE: &Location<'static> = Location::caller();
+    if pulse.is_drawing() {
+        DRAWING
+    } else {
+        ELSEWHERE
+    }
 }
 
 /// Ends this program at once, for another. The program for calls ends when it notices.

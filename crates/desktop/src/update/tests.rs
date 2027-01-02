@@ -101,6 +101,17 @@ async fn whoever_wants_the_new_version_gets_it_and_a_new_start() {
 }
 
 #[tokio::test]
+async fn a_release_without_a_list_is_nothing_new() {
+    let app = App::start().await;
+    app.shop.put(veyvox_update::MANIFEST, Answer::Status(404));
+
+    app.updater.look();
+
+    let has_ended = |state: &UpdateState| *state == UpdateState::Newest || is_failed(state);
+    assert_eq!(app.wait_for(has_ended).await, UpdateState::Newest);
+}
+
+#[tokio::test]
 async fn whoever_quits_gets_the_new_version_without_a_new_start() {
     let app = App::start().await;
     app.wait_until_ready().await;

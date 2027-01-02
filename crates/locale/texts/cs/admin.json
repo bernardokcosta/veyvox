@@ -417,6 +417,9 @@
       "title": "Nepodařilo se ověřit aktualizace",
       "description": "GitHub se nepodařilo zastihnout, takže to nesvědčí o tom, zda aktualizace je, či není. Tvá instance je v pořádku."
     },
+    "unparseable": {
+      "description": "GitHub odpověděl něčím, čemu tato verze nerozumí, takže to nesvědčí o tom, zda aktualizace je, či není. Prohlédni si stránku vydání, nebo spusť <code>./update.sh</code>."
+    },
     "lastChecked": "Naposledy zkontrolováno: {{when}}",
     "noLookups": "Dotazy neběží",
     "checkAgain": "Zkontrolovat znovu",

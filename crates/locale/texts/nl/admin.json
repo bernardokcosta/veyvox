@@ -389,6 +389,9 @@
       "title": "Updates controleren mislukt",
       "description": "GitHub was onbereikbaar, dus dit zegt niets over wel of geen update. Je instantie is niet aangetast."
     },
+    "unparseable": {
+      "description": "GitHub antwoordde iets dat deze versie niet begrijpt, dus dit zegt niets over wel of geen update. Bekijk de releasespagina of voer <code>./update.sh</code> uit."
+    },
     "lastChecked": "Laatst gecontroleerd: {{when}}",
     "noLookups": "Geen lookups uitgevoerd",
     "checkAgain": "Opnieuw controleren",

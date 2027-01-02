@@ -125,8 +125,8 @@ pub(crate) fn open(
     let trial = start.arguments.iter().any(|it| it == ONCE);
     let trial = trial.then(|| Rc::new(Cell::new(false)));
     System::begin(&computer, orders, start);
-    let life = Life::new(journal.clone());
-    life.guard(computer.files.clone());
+    let life = Life::new(journal.clone(), computer.system.pulse.clone());
+    life.guard(computer.files.clone(), computer.system.view());
     let (proxy, events) = BlitzShellProxy::new(event_loop.create_proxy());
     let page = app(Window, &computer, &programs);
     page.provide_root_context(life);

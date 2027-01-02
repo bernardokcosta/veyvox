@@ -403,6 +403,9 @@
       "title": "Actualizările nu au putut fi verificate",
       "description": "GitHub nu a putut fi contactat, așa că aceasta nu spune nimic despre existența unei actualizări. Instanța ta nu este afectată."
     },
+    "unparseable": {
+      "description": "GitHub a răspuns cu ceva ce această versiune nu înțelege, așa că aceasta nu spune nimic despre existența unei actualizări. Consultă pagina de lansări sau rulează <code>./update.sh</code>."
+    },
     "lastChecked": "Ultima verificare {{when}}",
     "noLookups": "Nu se fac verificări",
     "checkAgain": "Verifică din nou",

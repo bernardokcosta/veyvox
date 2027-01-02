@@ -51,6 +51,8 @@ pub(super) enum Release {
     /// Without a key nobody can tell who wrote it. It is only good to say that there is
     /// something: what is shown is a number, and the page with the releases is always the same.
     Rumour(Version),
+    /// It has no list: it is from before there were any, and so older than this app.
+    Unlisted,
 }
 
 /// The place with the releases.
@@ -94,7 +96,12 @@ impl Source {
 
     /// Reads what the newest release has.
     pub(super) async fn release(&self, key: Option<&Key>) -> Result<Release, Trouble> {
-        let list = self.small(MANIFEST, LARGEST_LIST).await?;
+        let list = match self.small(MANIFEST, LARGEST_LIST).await {
+            Err(Trouble::Status(status)) if status == StatusCode::NOT_FOUND => {
+                return Ok(Release::Unlisted);
+            }
+            list => list?,
+        };
         let Some(key) = key else {
             let list: Manifest =
                 serde_json::from_slice(&list).map_err(|_| veyvox_update::Forged::List)?;
