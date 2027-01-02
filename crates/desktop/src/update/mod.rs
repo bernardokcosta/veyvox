@@ -328,7 +328,8 @@ impl Driver {
                 (Release::Rumour(version), Some(own)) if way::is_newer(version, own) => {
                     Offer::ByHand(version)
                 }
-                // Also for an app that does not know its own version.
+                // Also for an app that does not know its own version, and for a beta while the
+                // newest release for everybody is one from before there were lists.
                 _ => Offer::Nothing,
             });
             if matches!(offer, Ok(Offer::Nothing | Offer::ByHand(_))) {

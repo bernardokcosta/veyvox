@@ -20,7 +20,7 @@ use veyvox_native::{
 use veyvox_platform::{identity::NAME, instance::Instance};
 use veyvox_ui::{Facts, RELEASES, Recovery, Remedy, Rescuer, Trouble, UpdateState};
 
-use super::{Journal, Life, note, now_ms, restart::Restart};
+use super::{Journal, Life, Pulse, note, now_ms, restart::Restart};
 use crate::{
     clipboard::Clipboard,
     computer::open_link,
@@ -143,7 +143,7 @@ pub(crate) fn open(
 
     let page = VirtualDom::new(Page);
     page.provide_root_context(helper);
-    page.provide_root_context(Life::new(journal.clone()));
+    page.provide_root_context(Life::new(journal.clone(), Pulse::default()));
     let attributes = WindowAttributes::default()
         .with_title(Catalog::load(language).get("native:recovery.windowTitle"))
         .with_surface_size(SIZE)

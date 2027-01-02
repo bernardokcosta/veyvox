@@ -5,7 +5,7 @@ use std::{
     io,
     sync::{
         Arc,
-        atomic::{AtomicU32, Ordering},
+        atomic::{AtomicBool, AtomicU32, Ordering},
     },
     thread,
     time::Duration,
@@ -17,19 +17,44 @@ pub(crate) const BEAT: Duration = Duration::from_secs(5);
 /// computer that sleeps asks nobody.
 const MOST: u32 = 8;
 
-/// How often somebody looked since the thread of the window last answered.
+/// What the thread of the window does, for whoever looks from outside.
 #[derive(Clone, Default)]
-pub(crate) struct Pulse(Arc<AtomicU32>);
+pub(crate) struct Pulse(Arc<Signs>);
+
+#[derive(Default)]
+struct Signs {
+    /// How often somebody looked since the thread last answered.
+    looks: AtomicU32,
+    /// A driver can keep it waiting for as long as no screen shows anything.
+    is_dark: AtomicBool,
+    is_drawing: AtomicBool,
+}
 
 impl Pulse {
     /// The thread of the window is alive.
     pub(crate) fn answer(&self) {
-        self.0.store(0, Ordering::Relaxed);
+        self.0.looks.store(0, Ordering::Relaxed);
+    }
+
+    /// Whether every screen is off. Nobody misses the window then, and nobody counts.
+    pub(crate) fn set_dark(&self, is_dark: bool) {
+        self.0.is_dark.store(is_dark, Ordering::Relaxed);
+        self.answer();
+    }
+
+    /// Whether the thread is about to draw, or did.
+    pub(crate) fn set_drawing(&self, is_drawing: bool) {
+        self.0.is_drawing.store(is_drawing, Ordering::Relaxed);
+    }
+
+    pub(super) fn is_drawing(&self) -> bool {
+        self.0.is_drawing.load(Ordering::Relaxed)
     }
 
     /// Says whether nobody has answered for too long.
     fn is_silent(&self) -> bool {
-        self.0.fetch_add(1, Ordering::Relaxed) >= MOST
+        !self.0.is_dark.load(Ordering::Relaxed)
+            && self.0.looks.fetch_add(1, Ordering::Relaxed) >= MOST
     }
 }
 
@@ -72,6 +97,25 @@ mod tests {
             }
             pulse.answer();
         }
+    }
+
+    #[test]
+    fn a_window_that_nobody_can_see_may_be_silent() {
+        let pulse = Pulse::default();
+        for _ in 0..MOST {
+            assert!(!pulse.is_silent());
+        }
+        pulse.set_dark(true);
+        for _ in 0..=MOST {
+            assert!(!pulse.is_silent());
+        }
+
+        // It has as long as always to come back.
+        pulse.set_dark(false);
+        for _ in 0..MOST {
+            assert!(!pulse.is_silent());
+        }
+        assert!(pulse.is_silent());
     }
 
     #[test]

@@ -23,9 +23,13 @@ pub enum Power {
     Sleeps,
     /// It is awake again. What was connected is probably not any more.
     Woke,
+    /// Every screen went dark, so that nobody sees anything. Only Windows tells.
+    Dark,
+    /// There is something to see again.
+    Lit,
 }
 
-/// Tells about sleep until this is dropped.
+/// Tells about sleep and dark screens until this is dropped.
 pub struct PowerWatch {
     _watch: crate::system::power::Watch,
 }
