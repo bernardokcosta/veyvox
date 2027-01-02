@@ -16,6 +16,13 @@ const SLOW_BESIDE_GAME: f64 = 0.75;
 /// The pictures take about all that the upload carries. A screen that stands still does not
 /// say how much that is.
 const FILLED: f64 = 0.7;
+/// How many of the pictures have to come through. WebRTC leaves some out when an encoder or the
+/// upload cannot keep up, and says nothing of it.
+const MOST_COME: f64 = 0.7;
+/// With fewer than this it is a slide show.
+const HARDLY_ANY_COME: f64 = 0.4;
+/// A picture that takes as long as so many is far too late.
+const FAR_TOO_SLOW: f64 = 3.0;
 
 /// What was measured of a share since the last look at it.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -28,6 +35,9 @@ pub struct Load {
     pub upload_kbps: Option<u32>,
     /// What all pictures took of it.
     pub sent_kbps: Option<u32>,
+    /// How many of the pictures there were came through the encoder, 1 is all. `None` while
+    /// there are hardly any.
+    pub shown: Option<f64>,
     /// Whether a game runs on this computer.
     pub is_beside_game: bool,
 }
@@ -51,7 +61,9 @@ pub fn strain(
     } else {
         SLOW
     };
-    let is_slow = load.is_slow || load.encode_ms.is_some_and(|ms| ms > pause_ms * most);
+    let takes = |pauses: f64| load.encode_ms.is_some_and(|ms| ms > pause_ms * pauses);
+    let shows_less = |than: f64| load.shown.is_some_and(|shown| shown < than);
+    let is_slow = load.is_slow || takes(most) || shows_less(MOST_COME);
 
     // Who chose a size keeps it: there WebRTC decides what gives way to the network.
     let upload = load.upload_kbps.filter(|_| choice.is_size_automatic());
@@ -64,6 +76,7 @@ pub fn strain(
     let above = step.checked_sub(1).map(|above| needs(&steps[above]));
     Strain {
         is_short: is_slow || is_narrow,
+        is_bad: takes(FAR_TOO_SLOW) || shows_less(HARDLY_ANY_COME),
         may_rise: upload
             .zip(above)
             .is_none_or(|(upload, above)| upload >= above),
@@ -109,6 +122,33 @@ mod tests {
             is_short,
             "{load:?}"
         );
+    }
+
+    #[rstest]
+    #[case::nobody_knows(None, false, false)]
+    #[case::nearly_all(Some(0.9), false, false)]
+    #[case::half(Some(0.5), true, false)]
+    #[case::a_slide_show(Some(0.1), true, true)]
+    fn pictures_that_are_left_out_count(
+        #[case] shown: Option<f64>,
+        #[case] is_short: bool,
+        #[case] is_bad: bool,
+    ) {
+        let load = Load {
+            shown,
+            ..Load::default()
+        };
+        let strain = of(load, ScreenChoice::default(), 0);
+
+        assert_eq!((strain.is_short, strain.is_bad), (is_short, is_bad));
+    }
+
+    #[test]
+    fn an_encoder_that_is_far_too_slow_is_worse_than_a_slow_one() {
+        let is_bad = |ms| of(encoding(ms, false), ScreenChoice::default(), 0).is_bad;
+
+        assert!(!is_bad(40.0));
+        assert!(is_bad(60.0));
     }
 
     #[test]

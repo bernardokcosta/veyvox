@@ -185,7 +185,6 @@
       "terms": "Điều khoản và quyền riêng tư"
     },
     "logOut": "Đăng xuất",
-    "backToMenu": "Về menu cài đặt",
     "more": "Thêm"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Tùy chỉnh hồ sơ",
       "avatar": {
         "label": "Avatar",
-        "alt": "Avatar của bạn",
         "change": "Đổi avatar",
         "uploadFailed": "Tải avatar thất bại",
         "cropTitle": "Cắt avatar"
@@ -249,7 +247,6 @@
       "tooShort": "Mật khẩu mới ít nhất {{min}} ký tự",
       "mismatch": "Mật khẩu không khớp",
       "changed": "Đã đổi mật khẩu",
-      "changeFailed": "Đổi mật khẩu thất bại",
       "submit": "Đổi mật khẩu",
       "submitting": "Đang đổi…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Xóa tài khoản"
     },
     "save": {
-      "updated": "Đã cập nhật hồ sơ",
-      "failed": "Cập nhật hồ sơ thất bại"
+      "updated": "Đã cập nhật hồ sơ"
     },
     "deletion": {
       "title": "Xóa tài khoản",
@@ -286,13 +282,7 @@
         "deleting": "Đang xóa…"
       },
       "complete": {
-        "title": "Đã xóa tài khoản",
-        "redirecting": "Đang chuyển tới đăng nhập…"
-      },
-      "errors": {
-        "usernameMismatch": "Tên người dùng không khớp",
-        "spacesFailed": "Xử lý không gian thất bại",
-        "deleteFailed": "Xóa tài khoản thất bại"
+        "title": "Đã xóa tài khoản"
       }
     }
   },
@@ -344,11 +334,6 @@
         "manualNameLabel": "Tên của {{name}}",
         "save": "Lưu"
       }
-    },
-    "direct": {
-      "sectionTitle": "Kết nối trực tiếp",
-      "label": "Cho phép kết nối trực tiếp trong trò chơi (ngang hàng)",
-      "description": "Một số trò chơi có thể kết nối thiết bị của bạn thẳng tới những người chơi khác nên nhanh hơn. Khi đó những người chơi khác có thể thấy địa chỉ IP của bạn. Khi tắt, không ai từng được kết nối trực tiếp với bạn và trò chơi đi qua máy chủ. Có hiệu lực từ phòng chơi tiếp theo bạn mở."
     },
     "reports": {
       "sectionTitle": "Báo cáo lỗi",
@@ -440,7 +425,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Bản {{version}}",
       "checking": "Đang kiểm tra cập nhật…",
       "checkingShort": "Đang kiểm tra…",
@@ -594,8 +578,7 @@
       "change": "Đổi avatar",
       "remove": "Xóa avatar",
       "cropTitle": "Cắt avatar bot",
-      "uploadFailed": "Tải avatar thất bại",
-      "notImage": "Chọn tệp hình"
+      "uploadFailed": "Tải avatar thất bại"
     },
     "spaces": {
       "title": "Thêm vào không gian",

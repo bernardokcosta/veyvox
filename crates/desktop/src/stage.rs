@@ -103,6 +103,14 @@ const PAGE: &str = "VEYVOX_STAGE_PAGE";
 /// `failed`, after `by-hand` or `elsewhere` if the app does not install it.
 const UPDATE: &str = "VEYVOX_STAGE_UPDATE";
 
+/// Whether the start of the app waits for it.
+const UPDATE_WAITS: &str = "VEYVOX_STAGE_UPDATE_WAITS";
+
+/// Whether the start waits for that, as long as the script goes on.
+pub(crate) fn waits_for_update() -> bool {
+    env::var_os(UPDATE_WAITS).is_some()
+}
+
 /// What the script wants to be known about a new version.
 pub(crate) fn update() -> anyhow::Result<Option<(UpdateWay, UpdateState)>> {
     let Ok(told) = env::var(UPDATE) else {

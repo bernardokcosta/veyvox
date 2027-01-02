@@ -4,8 +4,7 @@
     "directMessage": "Mesaj direct",
     "theGroup": "grupul",
     "unknownHandle": "necunoscut",
-    "groupFallback": "DM de grup",
-    "emptyGroup": "Grup gol"
+    "groupFallback": "DM de grup"
   },
   "preview": {
     "image": "Imagine",
@@ -50,24 +49,16 @@
   "kick": {
     "title": "Elimină din grup",
     "description": "Elimini {{name}} din acest grup? Nu va mai putea vedea mesajele noi.",
-    "success": "{{name}} a fost eliminat din grup",
-    "failed": "Eliminarea membrului a eșuat"
+    "success": "{{name}} a fost eliminat din grup"
   },
   "transfer": {
     "title": "Transferă proprietatea",
     "description": "Transferi proprietatea către {{name}}? Vei pierde privilegiile de proprietar.",
     "confirm": "Transferă",
-    "success": "Proprietatea a fost transferată către {{name}}",
-    "failed": "Transferul proprietății a eșuat"
-  },
-  "removeFriend": {
-    "failed": "Eliminarea prietenului a eșuat"
+    "success": "Proprietatea a fost transferată către {{name}}"
   },
   "leave": {
     "title": "Părăsește grupul",
-    "description": "Părăsești „{{name}}”? Nu vei mai primi mesaje din această conversație.",
-    "inProgress": "Se părăsește…",
-    "failed": "Părăsirea grupului a eșuat",
     "explanation": "Nu vei mai primi mesaje din această conversație. Ceilalți membri vor vedea un mesaj de sistem."
   },
   "search": {
@@ -77,8 +68,7 @@
     "conversations": "Conversații",
     "users": "Utilizatori",
     "searching": "Se caută…",
-    "noResults": "Niciun rezultat găsit",
-    "createFailed": "Crearea DM-ului a eșuat"
+    "noResults": "Niciun rezultat găsit"
   },
   "list": {
     "resizeHandle": "Redimensionează mesajele directe",
@@ -117,14 +107,11 @@
     "addCount_other": "Adaugă {{count}} de prieteni",
     "adding": "Se adaugă…",
     "noOtherMember": "Celălalt membru al acestei conversații nu a putut fi identificat.",
-    "failed": "Adăugarea membrilor a eșuat",
     "yourBots": "Boții tăi"
   },
   "groupSettings": {
-    "title": "Setările grupului",
     "general": "General",
     "overview": "Prezentare generală",
-    "backToMenu": "Înapoi la meniul setărilor DM-ului de grup",
     "changeIcon": "Schimbă pictograma grupului",
     "icon": "Pictograma grupului",
     "clickToUpload": "Fă clic pentru a încărca",
@@ -140,9 +127,7 @@
   },
   "groupInfo": {
     "title": "Informații despre grup",
-    "plainTitle": "Info",
     "notFound": "Conversația nu a fost găsită.",
-    "notGroup": "Această conversație nu are informații de grup.",
     "cancelEdit": "Anulează editarea",
     "memberCount_one": "{{count}} membru",
     "memberCount_few": "{{count}} membri",

@@ -1,7 +1,7 @@
 mod driver;
 mod ime;
 mod keyboard;
-mod pointer;
+pub(crate) mod pointer;
 mod queue;
 mod wheel;
 

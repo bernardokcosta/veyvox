@@ -4,14 +4,14 @@
 //! The server says who may take part. It gives a client a ticket, which is good for one
 //! connection, and the same ticket to `veyvox-play`.
 
-use std::path::PathBuf;
+use std::{ops::RangeInclusive, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use veyvox_domain::ids::UserId;
 
-/// How often a second a game that runs on the server is calculated.
-pub const TICKS_PER_SECOND: u32 = 128;
+/// How often a second the rules of a game can ask for.
+pub const TICKS_PER_SECOND: RangeInclusive<u32> = 10..=128;
 
 /// The meeting place of the players of one room of a game. Never used twice while the
 /// server runs.
@@ -70,6 +70,8 @@ pub enum ToPlay {
 pub struct Simulation {
     /// Its file.
     pub module: PathBuf,
+    /// How often a second they are calculated, see [`TICKS_PER_SECOND`].
+    pub ticks_per_second: u32,
     /// What the game wants it to know, such as the map and the seed.
     pub setup: Value,
 }
@@ -88,8 +90,6 @@ pub enum FromPlay {
         port: u16,
         /// Where on this computer it takes those whose network lets no UDP through.
         relay_port: u16,
-        /// The UDP port that tells players their address, if it could be opened.
-        stun_port: Option<u16>,
         /// The SHA-256 of its certificate, in base64.
         certificate: String,
     },

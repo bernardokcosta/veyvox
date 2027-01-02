@@ -10,8 +10,7 @@
   },
   "chat": {
     "openCall": "Otevřít hovor",
-    "cancelCall": "Zrušit hovor",
-    "unknownChannel": "kanál"
+    "cancelCall": "Zrušit hovor"
   },
   "android": {
     "channels": {

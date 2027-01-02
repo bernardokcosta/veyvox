@@ -186,7 +186,6 @@
     "title": "Stockage",
     "description": "Surveille l’utilisation du disque et nettoie les fichiers orphelins laissés par les suppressions ou les remplacements d’avatars et de bannières.",
     "loading": "Chargement des statistiques de stockage…",
-    "loadFailed": "Impossible de charger les statistiques de stockage",
     "refresh": "Actualiser les statistiques",
     "overview": {
       "label": "Bilan du stockage",
@@ -230,8 +229,7 @@
       "errors_other": "{{count}} erreurs sont survenues : {{first}}",
       "cleanedToast_one": "{{count}} fichier nettoyé ({{size}})",
       "cleanedToast_many": "{{count}} fichiers nettoyés ({{size}})",
-      "cleanedToast_other": "{{count}} fichiers nettoyés ({{size}})",
-      "failed": "Échec du nettoyage"
+      "cleanedToast_other": "{{count}} fichiers nettoyés ({{size}})"
     },
     "stale": {
       "label": "Envois abandonnés",
@@ -242,8 +240,7 @@
       "sessionFiles_other": "{{count}} fichiers de session ({{size}})",
       "cleanedToast_one": "{{count}} session d’envoi abandonnée nettoyée ({{size}})",
       "cleanedToast_many": "{{count}} sessions d’envoi abandonnées nettoyées ({{size}})",
-      "cleanedToast_other": "{{count}} sessions d’envoi abandonnées nettoyées ({{size}})",
-      "failed": "Impossible de nettoyer les envois abandonnés"
+      "cleanedToast_other": "{{count}} sessions d’envoi abandonnées nettoyées ({{size}})"
     },
     "media": {
       "label": "Rétention des médias",
@@ -256,8 +253,7 @@
       "files_other": "{{count}} fichiers ({{size}})",
       "deletedToast_one": "{{count}} fichier supprimé ({{size}})",
       "deletedToast_many": "{{count}} fichiers supprimés ({{size}})",
-      "deletedToast_other": "{{count}} fichiers supprimés ({{size}})",
-      "failed": "Impossible de nettoyer les médias"
+      "deletedToast_other": "{{count}} fichiers supprimés ({{size}})"
     },
     "diskCleanup": {
       "label": "Nettoyage automatique",
@@ -366,8 +362,6 @@
     },
     "description": "La version exécutée par cette instance et comment la mettre à jour.",
     "loading": "Chargement de l’état des mises à jour…",
-    "loadFailed": "Impossible de charger l’état des mises à jour.",
-    "copyFailed": "Impossible de copier. Sélectionne la commande et copie-la manuellement.",
     "running": {
       "label": "Version en cours",
       "commit": "commit {{commit}} · ",
@@ -402,6 +396,9 @@
     "unreachable": {
       "title": "Impossible de rechercher des mises à jour",
       "description": "GitHub est injoignable ; on ne peut donc pas déterminer si une mise à jour existe. Ton instance n’est pas affectée."
+    },
+    "unparseable": {
+      "description": "GitHub a répondu quelque chose que cette version ne comprend pas ; on ne peut donc pas déterminer si une mise à jour existe. Consulte la page des versions ou lance <code>./update.sh</code>."
     },
     "lastChecked": "Dernière vérification : {{when}}",
     "noLookups": "Consultations désactivées",
@@ -526,12 +523,6 @@
     "pending": {
       "message": "La version {{version}} demande plus d’accès :",
       "approve": "Approuver et mettre à jour"
-    },
-    "direct": {
-      "label": "Connecter les joueurs directement",
-      "hint": "Les joueurs voient alors l’adresse IP des autres. Si cette option est désactivée, tout passe par ce serveur.",
-      "undecided": "Ce jeu le demande. L’option reste désactivée jusqu’à ce que vous l’activiez.",
-      "aria": "Connecter directement les joueurs de {{name}}"
     }
   },
   "terms": {

@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Koble til",
     "welcomeTitle": "Velkommen til Veyvox",
     "welcomeSubtitle": "Koble til instansen din",
     "switchTitle": "Bytt instans",
@@ -10,11 +9,9 @@
     "cancel": "Avbryt",
     "connecting": "Kobler til…",
     "errorEmpty": "Oppgi en instans-URL",
-    "errorTimeout": "Tilkoblingen tok for lang tid. Sjekk URL-en og prøv igjen.",
     "errorUnreachable": "Kunne ikke koble til. Sjekk URL-en og prøv igjen.",
     "errorStatus": "Kunne ikke koble til. Serveren svarte med status {{status}}.",
     "errorNotVeyvox": "Den adressen er ikke en Veyvox-instans.",
-    "errorOther": "Kunne ikke koble til: {{message}}",
     "tooDifferentTitle": "Serveren og appen har for ulike versjoner",
     "tooDifferent": "Oppdater appen, eller be en administrator om å oppdatere serveren.",
     "insecure": "Denne adressen bruker HTTP, så andre underveis kan lese alt, også passordet ditt. Bruk den bare på et nettverk du stoler på.",
@@ -66,11 +63,7 @@
     "cut": "Klipp ut",
     "copy": "Kopier",
     "paste": "Lim inn",
-    "selectAll": "Merk alt",
-    "addToDictionary": "Legg til i ordboken",
-    "noSuggestions": "Ingen staveforslag",
-    "copyLink": "Kopier lenke",
-    "copyImage": "Kopier bilde"
+    "selectAll": "Merk alt"
   },
   "shortcut": {
     "toggleMute": "Slå mikrofon av/på",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "Om {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Kilde: {{url}}",
     "hideApp": "Skjul {{name}}",
     "hideOthers": "Skjul andre",
     "showAll": "Vis alle",
@@ -112,8 +104,6 @@
     "notificationRestart": "Klikk for å starte på nytt og installere versjon {{version}}.",
     "notificationAvailable": "Veyvox {{version}} tilgjengelig",
     "notificationDownload": "Klikk for å åpne nedlastingssiden.",
-    "unavailableBuild": "Oppdatereren er ikke tilgjengelig i dette bygget.",
-    "restartFailed": "Appen kunne ikke startes på nytt for å installere oppdateringen.",
     "check": "Se etter oppdateringer…",
     "checkAfterFailure": "Se etter oppdateringer… (siste forsøk mislyktes)",
     "checking": "Kontrollerer oppdateringer…",
@@ -121,8 +111,7 @@
     "ready": "Oppdatering klar",
     "available": "Oppdatering tilgjengelig",
     "restartToInstall": "Start på nytt for å installere oppdatering",
-    "downloadVersion": "Last ned Veyvox {{version}}…",
-    "download": "Last ned oppdateringen…"
+    "downloadVersion": "Last ned Veyvox {{version}}…"
   },
   "tray": {
     "show": "Vis Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Uleste varsler: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} kjører fortsatt. Avslutt appen helt, også i systemstatusfeltet, og åpne Veyvox igjen. Da flyttes kontoen og innstillingene dine over.",
-    "removeOldApp": "Veyvox har overtatt kontoen og innstillingene dine. Du kan flytte den gamle appen til papirkurven: {{path}}"
   },
   "emoji": {
     "search": "Søk",

@@ -15,16 +15,18 @@ use cef::{
 use tokio::sync::mpsc::{self, error::TrySendError};
 use veyvox_game_link::{Told, Wanted, play};
 use veyvox_pages::{
-    bridge::{Game, Speaker, ToPage},
+    bridge::{Game, ToPage},
     engine::{GamePage, Input, PageCanvas, PageId, PageNews, PageOrder, PageSource},
     fence::Fence,
     own::Own,
 };
 
 use crate::{
+    end::end,
     guard::{Dialogs, Downloads, Files, Guard, Life, Menus, Permissions, Requests},
     input::Mouse,
     link::{News, Outside, post},
+    pace::{Beat, IS_KEPT, Pace},
     renderer::{self, GRAB, HEAR, IS_GAME, RELEASE, SAY},
     screen::{Display, Painter, Screen},
     sound::{Device, Heard, Voice},
@@ -45,6 +47,8 @@ struct Desk {
     is_mute: bool,
     /// Whether pictures can come from the graphics card.
     has_card: bool,
+    /// Once a page was shown.
+    pace: Option<Pace>,
     open: BTreeMap<PageId, Page>,
 }
 
@@ -72,6 +76,7 @@ pub(crate) fn begin(outside: Outside, is_mute: bool) {
         speakers: Device::default(),
         is_mute,
         has_card: cfg!(windows),
+        pace: None,
         open: BTreeMap::new(),
     };
     DESK.set(Some(desk));
@@ -103,6 +108,7 @@ pub(crate) fn obey(order: PageOrder) {
             if let Some(host) = page.and_then(|page| page.browser?.host()) {
                 host.close_browser(1);
             }
+            keep_pace();
         }
         PageOrder::Speakers(device) => {
             with_desk(|desk| desk.speakers.set(device));
@@ -181,6 +187,52 @@ fn tell_page(id: PageId, message: ToPage) {
 }
 
 fn draw(id: PageId, canvas: Option<PageCanvas>) {
+    show(id, canvas);
+    keep_pace();
+}
+
+/// Paints with the screen that somebody looks at pages on. All of them are in one window.
+fn keep_pace() {
+    if !IS_KEPT {
+        return;
+    }
+    with_desk(|desk| {
+        let shown = desk.open.values().find(|page| page.is_shown);
+        let canvas = shown
+            .and_then(|page| page.screen.as_ref())
+            .map(|it| it.canvas());
+        if desk.pace.is_none() && canvas.is_some() {
+            match Pace::start() {
+                Ok(pace) => desk.pace = Some(pace),
+                Err(problem) => {
+                    // Nothing would ever be seen. The app starts this program again.
+                    tracing::error!(%problem, "nobody asks for pictures");
+                    end(1);
+                }
+            }
+        }
+        if let Some(pace) = &mut desk.pace {
+            pace.follow(canvas.map(Beat::of));
+        }
+    });
+}
+
+/// Has every page that is shown paint what is new.
+pub(crate) fn ask_for_pictures() {
+    let browsers = with_desk(|desk| {
+        let shown = desk.open.values().filter(|page| page.is_shown);
+        shown
+            .filter_map(|page| page.browser.clone())
+            .collect::<Vec<_>>()
+    });
+    for browser in browsers.unwrap_or_default() {
+        if let Some(host) = browser.host() {
+            host.send_external_begin_frame();
+        }
+    }
+}
+
+fn show(id: PageId, canvas: Option<PageCanvas>) {
     let was_shown = with(id, |page| {
         std::mem::replace(&mut page.is_shown, canvas.is_some())
     });
@@ -221,8 +273,18 @@ fn draw(id: PageId, canvas: Option<PageCanvas>) {
     }
 }
 
+/// How often Chromium looks for something new.
 fn rate(canvas: PageCanvas) -> c_int {
-    c_int::try_from(canvas.rate).unwrap_or(c_int::MAX).max(1)
+    /// It does not do more.
+    const MOST: u32 = 240;
+    let rate = if IS_KEPT {
+        canvas.rate
+    } else {
+        // Its own clock does not go with the screen. Twice as often a picture waits half as
+        // long for its turn.
+        canvas.rate.saturating_mul(2).min(MOST)
+    };
+    c_int::try_from(rate).unwrap_or(c_int::MAX).max(1)
 }
 
 /// Makes the browser of a page that has a screen.
@@ -251,6 +313,7 @@ fn create(id: PageId) {
     let window = WindowInfo {
         windowless_rendering_enabled: 1,
         shared_texture_enabled: has_card.into(),
+        external_begin_frame_enabled: IS_KEPT.into(),
         ..WindowInfo::default()
     };
     let settings = BrowserSettings {
@@ -472,12 +535,7 @@ wrap_client! {
             let word = |at| read(&words.string(at));
             match (read(&message.name()).as_str(), frame.is_main() == 1) {
                 (SAY, true) => {
-                    let speaker = match word(0).as_str() {
-                        "game" => Speaker::Game,
-                        "page" => Speaker::Page,
-                        _ => return 0,
-                    };
-                    let said = Told::Said(speaker, word(1), renderer::bytes(message, 2));
+                    let said = Told::Said(word(0), renderer::bytes(message, 1));
                     if let Err(TrySendError::Full(_)) = game.try_send(said) {
                         tracing::warn!("a game says too much");
                     }

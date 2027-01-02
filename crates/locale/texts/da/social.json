@@ -68,7 +68,6 @@
     "editRoles": "Rediger roller",
     "viewFull": "Se fuld profil",
     "addFriend": "Tilføj ven",
-    "playingNow": "Spiller nu",
     "status": {
       "change": "Skift status",
       "changeFailed": "Din status kunne ikke ændres: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "Spiller et spil",
       "listening": "Lytter til musik",
       "streaming": "Streamer",
-      "watching": "Ser",
-      "custom": "Brugerdefineret status"
+      "watching": "Ser"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

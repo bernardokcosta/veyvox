@@ -68,7 +68,6 @@
     "editRoles": "Rollen bewerken",
     "viewFull": "Volledig profiel bekijken",
     "addFriend": "Vriend toevoegen",
-    "playingNow": "Speelt nu",
     "status": {
       "change": "Status wijzigen",
       "changeFailed": "Je status kon niet worden gewijzigd: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "Speelt een spel",
       "listening": "Luistert naar muziek",
       "streaming": "Streamt",
-      "watching": "Kijkt",
-      "custom": "Aangepaste status"
+      "watching": "Kijkt"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

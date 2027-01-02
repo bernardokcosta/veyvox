@@ -118,12 +118,12 @@ pub(crate) fn open(
         computer.system.calls.tell(Call::ChooseServer);
     }
     computer.system.set_visible(!starts_hidden);
-    computer.updater.begin({
+    let is_trial = start.arguments.iter().any(|it| it == ONCE);
+    computer.updater.begin(!starts_hidden && !is_trial, {
         let orders = orders.clone();
         move || orders.give(Order::Quit)
     });
-    let trial = start.arguments.iter().any(|it| it == ONCE);
-    let trial = trial.then(|| Rc::new(Cell::new(false)));
+    let trial = is_trial.then(|| Rc::new(Cell::new(false)));
     System::begin(&computer, orders, start);
     let life = Life::new(journal.clone(), computer.system.pulse.clone());
     life.guard(computer.files.clone(), computer.system.view());

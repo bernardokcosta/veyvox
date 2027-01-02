@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "Chưa xác thực cho máy chủ này",
-    "invalidResponse": "Không thể phân tích phản hồi tải lên",
     "uploadError": "Lỗi tải lên",
     "downloadError": "Lỗi tải xuống",
     "fileUnavailable": "Tệp không còn khả dụng — loại bỏ và tải lên lại",
-    "noDestination": "Không có tham chiếu đích — không thể tiếp tục",
-    "destinationMissing": "Thiếu tham chiếu đích",
-    "permissionDenied": "Quyền bị từ chối",
-    "lostDownload": "Không thể tiếp tục tải xuống — mất byte. Bắt đầu tải lại từ đầu.",
-    "uploadHandleMissing": "Thiếu tham chiếu tệp — loại bỏ và tải lên lại",
-    "downloadHandleMissing": "Thiếu tham chiếu đích — bắt đầu tải xuống lại",
-    "downloadFailed": "Tải xuống thất bại: {{status}}",
-    "resumeFailed": "Tiếp tục thất bại: {{status}}"
+    "permissionDenied": "Quyền bị từ chối"
   },
   "transfers": {
     "title": "Truyền tải",

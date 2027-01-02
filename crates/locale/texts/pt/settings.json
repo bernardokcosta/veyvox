@@ -185,7 +185,6 @@
       "terms": "Termos e privacidade"
     },
     "logOut": "Sair",
-    "backToMenu": "Voltar ao menu de configurações",
     "more": "Mais"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Personalização do perfil",
       "avatar": {
         "label": "Avatar",
-        "alt": "Seu avatar",
         "change": "Alterar avatar",
         "uploadFailed": "Falha ao enviar o avatar",
         "cropTitle": "Recortar avatar"
@@ -249,7 +247,6 @@
       "tooShort": "A nova senha deve ter pelo menos {{min}} caracteres",
       "mismatch": "As senhas não coincidem",
       "changed": "Senha alterada",
-      "changeFailed": "Falha ao alterar a senha",
       "submit": "Alterar senha",
       "submitting": "Alterando…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Excluir conta"
     },
     "save": {
-      "updated": "Perfil atualizado",
-      "failed": "Falha ao atualizar o perfil"
+      "updated": "Perfil atualizado"
     },
     "deletion": {
       "title": "Excluir conta",
@@ -287,13 +283,7 @@
         "deleting": "Excluindo…"
       },
       "complete": {
-        "title": "Conta excluída",
-        "redirecting": "Redirecionando para o login…"
-      },
-      "errors": {
-        "usernameMismatch": "O nome de usuário não corresponde",
-        "spacesFailed": "Falha ao processar os espaços",
-        "deleteFailed": "Falha ao excluir a conta"
+        "title": "Conta excluída"
       }
     }
   },
@@ -345,11 +335,6 @@
         "manualNameLabel": "Nome de {{name}}",
         "save": "Salvar"
       }
-    },
-    "direct": {
-      "sectionTitle": "Conexões diretas",
-      "label": "Permitir conexões diretas em jogos (ponto a ponto)",
-      "description": "Alguns jogos podem ligar o seu dispositivo direto aos outros jogadores, o que os deixa mais rápidos. Nesse caso, os outros jogadores podem ver o seu endereço IP. Com isto desligado, ninguém nunca é conectado diretamente a você, e os jogos passam pelo servidor. Vale a partir da próxima sala de jogo que você abrir."
     },
     "reports": {
       "sectionTitle": "Relatórios de erros",
@@ -442,7 +427,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Versão {{version}}",
       "checking": "Verificando atualizações…",
       "checkingShort": "Verificando…",
@@ -596,8 +580,7 @@
       "change": "Alterar avatar",
       "remove": "Remover avatar",
       "cropTitle": "Recortar avatar do bot",
-      "uploadFailed": "Falha ao enviar o avatar",
-      "notImage": "Escolha um arquivo de imagem"
+      "uploadFailed": "Falha ao enviar o avatar"
     },
     "spaces": {
       "title": "Adicionar a um espaço",

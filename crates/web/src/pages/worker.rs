@@ -1,7 +1,7 @@
 //! The end of a game that is not in the page: the same program, run by a worker.
 //!
 //! Its rules and its connection to the other players are here, so that nothing the interface
-//! does holds them up. A game that asks for a port talks to this without the page between.
+//! does holds them up. A game talks to this without the page between, once it is connected.
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -9,7 +9,7 @@ use tokio::sync::mpsc::{self, Sender, WeakSender};
 use veyvox_client::link::http_client;
 use veyvox_game_link::{Told, Wanted, has_direct_way, play};
 use veyvox_pages::{
-    bridge::{Game, Speaker, ToPage},
+    bridge::{Game, ToPage},
     engine::{GamePage, PageOrder},
 };
 use wasm_bindgen::{JsCast as _, JsValue, closure::Closure};
@@ -54,8 +54,7 @@ pub(crate) fn begin(scope: &DedicatedWorkerGlobalScope) {
 
 fn read(parcel: Parcel) -> Option<Told> {
     match parcel.about {
-        About::Game => Some(Told::Said(Speaker::Game, parcel.json, parcel.bytes)),
-        About::Page => Some(Told::Said(Speaker::Page, parcel.json, parcel.bytes)),
+        About::Game => Some(Told::Said(parcel.json, parcel.bytes)),
         About::Order => match serde_json::from_str(&parcel.json).ok()? {
             PageOrder::Fact(_, fact) => Some(Told::Learned(fact)),
             PageOrder::Answer(_, answer) => Some(Told::Answered(answer)),
@@ -100,7 +99,7 @@ fn start(scope: &DedicatedWorkerGlobalScope, page: &str) -> Option<Sender<Told>>
     Some(sender)
 }
 
-/// What a game that asked for a port talks to.
+/// What a connected game talks to.
 struct Port {
     port: MessagePort,
     _listener: Closure<dyn FnMut(MessageEvent)>,
@@ -128,12 +127,7 @@ impl Voice {
                     post(&self.scope, Parcel::new(About::Wish, json));
                 }
             }
-            // Players who are connected directly need the page, which is all that can do that.
-            Wanted::Page(ToPage::Open {
-                message,
-                port: true,
-                direct: None,
-            }) => match self.open() {
+            Wanted::Page(ToPage::Open { message }) => match self.open() {
                 Ok(port) => {
                     let mut parcel = to_page(ToPage::Tell { message });
                     parcel.port = Some(port);
@@ -151,13 +145,11 @@ impl Voice {
                     bytes,
                     ..Parcel::new(About::ToPage, json)
                 };
-                if let Some(port) = &*self.port.borrow() {
-                    if let Err(error) = pass(&port.port, parcel) {
-                        tracing::warn!(?error, "a game hears nothing");
-                    }
-                    return;
+                if let Some(port) = &*self.port.borrow()
+                    && let Err(error) = pass(&port.port, parcel)
+                {
+                    tracing::warn!(?error, "a game hears nothing");
                 }
-                post(&self.scope, parcel);
             }
             Wanted::Page(message) => post(&self.scope, to_page(message)),
         }
@@ -170,7 +162,7 @@ impl Voice {
         let game = self.game.clone();
         let listener = Closure::<dyn FnMut(MessageEvent)>::new(move |event: MessageEvent| {
             if let (Some(game), Some((json, bytes))) = (game.upgrade(), read_game(&event.data())) {
-                tell(&game, Told::Said(Speaker::Game, json, bytes));
+                tell(&game, Told::Said(json, bytes));
             }
         });
         own.set_onmessage(Some(listener.as_ref().unchecked_ref()));

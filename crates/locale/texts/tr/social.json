@@ -68,7 +68,6 @@
     "editRoles": "Rolleri düzenle",
     "viewFull": "Tam profili görüntüle",
     "addFriend": "Arkadaş ekle",
-    "playingNow": "Şu anda oynuyor",
     "status": {
       "change": "Durumu değiştir",
       "changeFailed": "Durumun değiştirilemedi: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "Oyun oynuyor",
       "listening": "Müzik dinliyor",
       "streaming": "Yayında",
-      "watching": "İzliyor",
-      "custom": "Özel durum"
+      "watching": "İzliyor"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

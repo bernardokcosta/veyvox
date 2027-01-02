@@ -5,7 +5,6 @@
 //! at the other end is `veyvox-play`.
 
 mod limit;
-mod quality;
 mod session;
 pub mod wire;
 
@@ -112,7 +111,7 @@ pub struct Peer {
 }
 
 /// What a game hears of its connection.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "type")]
 pub enum Heard {
     /// How far it is.
@@ -123,12 +122,14 @@ pub enum Heard {
         /// Whether more is sent than the network carries.
         #[serde(rename = "congested")]
         is_congested: bool,
-        /// There and back, in milliseconds.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        rtt_ms: Option<u32>,
-        /// Fast messages that got lost lately, in percent.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        loss_percent: Option<u32>,
+    },
+    /// The answer to a question of the page for the time.
+    #[serde(rename = "host:realtime_pong")]
+    Pong {
+        /// What stood in the question.
+        mark: f64,
+        /// The time of the room when it was answered, in milliseconds.
+        time: f64,
     },
     /// Who else is there.
     #[serde(rename = "host:realtime_peers", rename_all = "camelCase")]
@@ -171,7 +172,7 @@ pub enum Route {
 }
 
 /// What a [`Session`] wants done.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Do {
     /// The game hears this.
     Tell(Heard),
@@ -184,6 +185,4 @@ pub enum Do {
     Send(Vec<u8>, Way),
     /// To end the connection, or the attempt.
     HangUp,
-    /// Another player says how to connect directly.
-    Signal(String, serde_json::Value),
 }

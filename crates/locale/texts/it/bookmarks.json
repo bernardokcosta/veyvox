@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Salva",
-    "remove": "Rimuovi segnalibro"
-  },
   "menu": {
     "add": "Salva messaggio",
     "remove": "Rimuovi segnalibro"

@@ -6,17 +6,14 @@ use tokio::sync::mpsc;
 use veyvox_protocol::play::{FromPlay, ToPlay};
 use veyvox_services::play::Program;
 
-use super::{Table, fixture::files, install, installed, show, until};
+use super::{Table, fixture::files, install, show, until};
 use crate::common::{Answer, Person};
 
 /// Changes to the manifest that make the game one with rules on the server.
 fn with_rules() -> Value {
     json!({
         "permissions": ["realtime.data"],
-        "entry": {
-            "server": "server.wasm", "client": "web/index.html", "simulation": "rules.wasm",
-            "icon": "web/icon.webp", "cover": "web/cover.webp",
-        },
+        "simulation": { "module": "rules.wasm", "ticksPerSecond": 30 },
     })
 }
 
@@ -26,7 +23,6 @@ fn run_program(table: &Table) -> mpsc::Receiver<ToPlay> {
         orders: link,
         port: 7777,
         relay_port: 0,
-        stun_port: Some(7778),
         certificate: "hash".to_owned(),
     });
     orders
@@ -68,8 +64,7 @@ async fn whoever_has_a_room_open_gets_to_its_players() {
     let mut table = Table::with(&json!({ "permissions": ["realtime.data"] }), |_| {}).await;
     let (alice, bob) = (table.scene.alice.clone(), table.scene.bob.clone());
     let mut orders = run_program(&table);
-    let made = table.open(&alice).await.ok();
-    assert_eq!(made["features"], json!({ "realtime": 1 }));
+    table.open(&alice).await.ok();
 
     // The room is there, but nobody shows that they have it open.
     let early = enter(&table, &alice, "r1").await;
@@ -80,7 +75,6 @@ async fn whoever_has_a_room_open_gets_to_its_players() {
     assert!(answer.headers.contains("cache-control: no-store"));
     let admission = answer.ok();
     assert_eq!(admission["relay"], "/api/play");
-    assert_eq!(admission["stun"], Value::Null);
     let told = told(&mut orders);
     assert!(matches!(
         &told[0],
@@ -101,60 +95,6 @@ async fn whoever_has_a_room_open_gets_to_its_players() {
 }
 
 #[tokio::test]
-async fn players_are_told_their_address_only_if_an_admin_allowed_direct_connections() {
-    let manifest = json!({
-        "permissions": ["realtime.data"], "optionalPermissions": ["realtime.direct"],
-    });
-    let mut table = Table::with(&manifest, |_| {}).await;
-    let alice = table.scene.alice.clone();
-    let _orders = run_program(&table);
-    let allow = json!({ "optionalPermissions": { "realtime.direct": true } });
-    alice.patch("/api/admin/games/dice", &allow).await.ok();
-
-    let made = table.open(&alice).await.ok();
-    alice_shows(&mut table, "r1").await;
-    let admission = enter(&table, &alice, "r1").await.ok();
-
-    assert_eq!(
-        made["features"],
-        json!({ "realtime": 1, "realtimeDirect": 1 })
-    );
-    assert!(admission["stun"].as_str().unwrap().starts_with("stun:"));
-}
-
-#[tokio::test]
-async fn whoever_takes_no_direct_connections_gets_none_and_the_others_keep_theirs() {
-    let manifest = json!({
-        "permissions": ["realtime.data"], "optionalPermissions": ["realtime.direct"],
-    });
-    let mut table = Table::with(&manifest, |_| {}).await;
-    let (alice, bob) = (table.scene.alice.clone(), table.scene.bob.clone());
-    let _orders = run_program(&table);
-    let allow = json!({ "optionalPermissions": { "realtime.direct": true } });
-    alice.patch("/api/admin/games/dice", &allow).await.ok();
-    let refuse = json!({ "directConnections": false });
-    let account = alice.patch("/api/users/@me", &refuse).await.ok();
-    assert_eq!(account["directConnections"], false);
-
-    let made = table.open(&alice).await.ok();
-    alice_shows(&mut table, "r1").await;
-    let admission = enter(&table, &alice, "r1").await.ok();
-
-    assert_eq!(made["features"], json!({ "realtime": 1 }));
-    assert_eq!(admission["stun"], Value::Null);
-    let rooms = format!("/api/channels/{}/games", table.channel);
-    let features = |answer: Value| answer["rooms"][0]["features"].clone();
-    assert_eq!(
-        features(alice.get(&rooms).await.ok()),
-        json!({ "realtime": 1 })
-    );
-    assert_eq!(
-        features(bob.get(&rooms).await.ok()),
-        json!({ "realtime": 1, "realtimeDirect": 1 })
-    );
-}
-
-#[tokio::test]
 async fn a_game_that_does_not_connect_its_players_has_no_real_time() {
     let mut table = Table::new().await;
     let _orders = run_program(&table);
@@ -165,7 +105,6 @@ async fn a_game_that_does_not_connect_its_players_has_no_real_time() {
     let refused = enter(&table, &alice, "r1").await;
 
     assert_eq!(refused.refusal(), (403, "forbidden".to_owned()));
-    assert_eq!(installed(&alice).await["optionalPermissions"], json!([]));
 }
 
 #[tokio::test]
@@ -217,11 +156,7 @@ async fn a_game_and_its_rules_talk_to_each_other() {
     assert_eq!(alice.delete("/api/admin/games/dice").await.status, 204);
     install(&alice, &url).await.ok();
 
-    let made = table.open(&alice).await.ok();
-    assert_eq!(
-        made["features"],
-        json!({ "realtime": 1, "realtimeSimulation": 1 })
-    );
+    table.open(&alice).await.ok();
     let message = json!({ "round": 1 });
     table
         .ask("tellSimulation", json!(["r1", message]))
@@ -235,8 +170,9 @@ async fn a_game_and_its_rules_talk_to_each_other() {
         panic!("{first:?}");
     };
     let arena = *arena;
-    let module = &simulation.as_ref().unwrap().module;
-    assert_eq!(std::fs::read(module).unwrap(), b"rules");
+    let simulation = simulation.as_ref().unwrap();
+    assert_eq!(std::fs::read(&simulation.module).unwrap(), b"rules");
+    assert_eq!(simulation.ticks_per_second, 30);
     assert_eq!(first[1], ToPlay::Tell { arena, message });
 
     // The game does what its rules say, which is to close the room.

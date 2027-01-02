@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "Ei todennettu tälle instanssille",
-    "invalidResponse": "Latausvastausta ei voitu jäsentää",
     "uploadError": "Latausvirhe",
     "downloadError": "Latausvirhe",
     "fileUnavailable": "Tiedosto ei ole enää saatavilla — hylkää ja lataa uudelleen",
-    "noDestination": "Kohdekahvaa ei ole — jatkaminen mahdotonta",
-    "destinationMissing": "Kohdekahva puuttuu",
-    "permissionDenied": "Lupa evätty",
-    "lostDownload": "Latausta ei voi jatkaa — tavut menetetty. Aloita lataus alusta.",
-    "uploadHandleMissing": "Tiedostokahva puuttuu — hylkää ja lataa uudelleen",
-    "downloadHandleMissing": "Kohdekahva puuttuu — aloita lataus alusta",
-    "downloadFailed": "Lataus epäonnistui: {{status}}",
-    "resumeFailed": "Jatkaminen epäonnistui: {{status}}"
+    "permissionDenied": "Lupa evätty"
   },
   "transfers": {
     "title": "Siirrot",

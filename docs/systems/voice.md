@@ -42,6 +42,10 @@ screens (crates/ui) ─ Session (crates/call) ─ Engine ─┬─ veyvox-call: 
   news over its output. Films and songs are played by a second one.
 - **Pictures stay on the graphics card where they can**: from the capture to the encoder, and from the
   decoder to the window.
+- **A picture is made exactly as large as it is drawn**, in any window on any screen, and never larger than
+  it is. How large that is comes from the original picture and the room for it, never from what was drawn
+  last: whole pixels are rounded, and asking by the result would ask for another size forever. The window
+  keeps the last picture until the first one of another size is there.
 
 ---
 
@@ -419,6 +423,37 @@ What H.265 is worth, on Windows with an RX 6700 XT, the same moving pictures in 
 | H.264 High | 34.7 dB | 39.1 dB | 42.1 dB | 7.9 ms |
 | H.265 Main | 36.2 dB | 40.7 dB | 44.9 dB | 6.0 ms |
 
+**How many bits a picture may take** is counted beside the encoder (`crates/video/src/steady.rs`), not by the bitrate that
+WebRTC tells. What a screen saved while it stood still is there for the first pictures that move, up to a tenth of a
+second of it. If a picture took too much the next ones are asked to be smaller, and if more than a quarter of a second of
+bits is missing one is left out. More than a second of it is forgotten, or a
+connection that suddenly carries a tenth would stop the share for ten seconds. Encoders that are kept in hand like this say so (`holds_rate`), and WebRTC leaves out no
+picture of them. The encoder of Windows is also told how much it may be wrong at once: AMD's driver made single pictures
+many times too large otherwise.
+
+Without it WebRTC left out pictures as soon as a screen began to move, each of which made the rate it told lower, so that
+the next picture was larger still. Who watched saw a few pictures a second. Measured with `crates/rtc/tests/moving.rs`
+(release build, RX 6700 XT, 1080p at 60, a page that stands still for 3 s and is scrolled for 6, four times):
+
+| Upload, codec | | Pictures in a second of movement | Longest without one | Ended at |
+|---|---|---|---|---|
+| 12 Mbit/s, H.265 | 1.19.0-beta-6 | 0 to 38 | 6 s | 540p |
+| | now | 60, in the first second 49 to 55 | 0.21 s | 1080p |
+| 12 Mbit/s, H.264 | 1.19.0-beta-6 | 1 to 74 | 1.1 s | 1080p, 540p between |
+| | now | 60, in the first second 55 | 0.16 s | 1080p |
+| 6 Mbit/s, H.265 | 1.19.0-beta-6 | 0 to 32 | 3.6 s | 540p |
+| | now | 60, in the first second 17 to 56 | 0.23 s | 1080p |
+| 6 Mbit/s, H.264 | 1.19.0-beta-6 | 1 to 36 | 0.9 s | 360p |
+| | now | 60, in the first second 56 | 0.14 s | 1080p |
+
+Beside a build that keeps every processor busy it stays at 60. Three films in 4K that fill the video part of the card leave
+20 to 30, and nothing stands still for more than a quarter of a second. Higher priorities for the card than the one that
+is set did not change that.
+
+To measure it, the server runs on another system (WSL) whose network is made narrow with `tc`: what arrives by UDP goes
+through `ifb0` with `tbf rate 12mbit burst 10kb latency 200ms` and `netem delay 10ms` behind it. Compare the clocks of both
+systems first. One that ran 8 % slow made every result wrong, as WebRTC took it for a network that gets slower.
+
 If a hardware encoder does not start, another one is used. The libraries of VA-API are loaded when they are needed, so
 the app runs without them.
 
@@ -428,7 +463,7 @@ What the person chose is never rewritten. Each rule lowers what is sent, and let
 
 | Rule | When | What |
 |---|---|---|
-| `governor.rs` | a share is too much three times in 12 s, see below | it goes down a step. After 60 s one step up; the wait doubles up to 15 min if that was too much |
+| `governor.rs` | a share is too much three times in 6 s, or far too much twice in 4 s, see below | it goes down a step. After 60 s one step up; the wait doubles up to 15 min if that was too much |
 | `effort.rs` | a phone is warm or saves its battery | at most 20 pictures a second |
 | | a phone is hot | at most 12, at half the size |
 | `uplink.rs` | a game is open | see below |
@@ -450,13 +485,18 @@ size, by choice or by the limits of the instance, the share begins further down.
 It is too much (`strain.rs`) if
 
 - the encoder says that the processor is short;
+- fewer than 70 % of the pictures there are come through the encoder. WebRTC leaves some out when something cannot keep
+  up, and does not say so;
 - a picture takes longer to encode than one and a half times the pause to the next, or three quarters of it while a game
   runs on this computer ([activity-presence.md](activity-presence.md)). A video chip gets that slow when something else
   fills the card;
 - without a chosen size: the upload is estimated at less than 60 % of what is usual for the step, and the pictures take at
   least 70 % of it. Then a smaller picture looks better. It goes up again only if the estimate is enough for that step.
 
-All of it comes from the numbers the call reads anyway once a second, and is looked at every 4 s. Nothing is measured for it.
+It is far too much if fewer than 40 % of the pictures come through, or one takes as long as three: who watches sees it
+stand still.
+
+All of it comes from the numbers the call reads anyway once a second, and is looked at every 2 s. Nothing is measured for it.
 
 A game alone is no reason to send less. Beside one that fills the card (RX 6700 XT, H.265, four runs) a share in 1080p
 at 60 took 2 to 3 % of the game's pictures a second. Smaller ones took between nothing and 4 %, which is as much as the runs

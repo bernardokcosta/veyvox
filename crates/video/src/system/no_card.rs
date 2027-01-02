@@ -58,7 +58,7 @@ impl CardView {
         Err(Problem::Failed)
     }
 
-    pub(crate) fn take(&mut self) -> Result<u32, Problem> {
+    pub(crate) fn take(&mut self) -> Result<Option<u32>, Problem> {
         match self.0 {}
     }
 }

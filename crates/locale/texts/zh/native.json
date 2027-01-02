@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — 连接",
     "welcomeTitle": "欢迎使用 Veyvox",
     "welcomeSubtitle": "连接到您的实例",
     "switchTitle": "切换实例",
@@ -10,11 +9,9 @@
     "cancel": "取消",
     "connecting": "正在连接…",
     "errorEmpty": "请输入实例 URL",
-    "errorTimeout": "连接超时。请检查 URL 并重试。",
     "errorUnreachable": "无法连接。请检查 URL 并重试。",
     "errorStatus": "无法连接。服务器返回状态码 {{status}}。",
     "errorNotVeyvox": "该地址不是 Veyvox 实例。",
-    "errorOther": "无法连接：{{message}}",
     "tooDifferentTitle": "此服务器与此应用的版本相差过大",
     "tooDifferent": "请更新应用，或请服务器管理员更新服务器。",
     "insecure": "此地址使用 HTTP，途中的其他人可以读取所有内容，包括你的密码。请仅在你信任的网络中使用。",
@@ -70,7 +67,6 @@
   },
   "menu": {
     "about": "关于 {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · 源代码：{{url}}",
     "hideApp": "隐藏 {{name}}",
     "hideOthers": "隐藏其他应用",
     "showAll": "全部显示",
@@ -100,8 +96,6 @@
     "notificationRestart": "点击以重新启动并安装 {{version}} 版本。",
     "notificationAvailable": "Veyvox {{version}} 已可下载",
     "notificationDownload": "点击打开下载页面。",
-    "unavailableBuild": "此构建版本不支持更新程序。",
-    "restartFailed": "无法重新启动以安装更新。",
     "check": "检查更新…",
     "checkAfterFailure": "检查更新…（上次尝试失败）",
     "checking": "正在检查更新…",
@@ -109,8 +103,7 @@
     "ready": "更新已就绪",
     "available": "有可用更新",
     "restartToInstall": "重启以安装更新",
-    "downloadVersion": "下载 Veyvox {{version}}…",
-    "download": "下载更新…"
+    "downloadVersion": "下载 Veyvox {{version}}…"
   },
   "tray": {
     "show": "显示 Veyvox",
@@ -128,15 +121,7 @@
     "cut": "剪切",
     "copy": "复制",
     "paste": "粘贴",
-    "selectAll": "全选",
-    "addToDictionary": "添加到词典",
-    "noSuggestions": "无拼写建议",
-    "copyLink": "复制链接",
-    "copyImage": "复制图片"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} 仍在运行。请将其完全退出（包括托盘），然后重新打开 Veyvox。届时你的账号和设置会转移过来。",
-    "removeOldApp": "Veyvox 已接管你的账号和设置。你可以将旧应用移到废纸篓：{{path}}"
+    "selectAll": "全选"
   },
   "emoji": {
     "search": "搜索",

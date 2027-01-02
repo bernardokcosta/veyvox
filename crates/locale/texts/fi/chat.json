@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Avattu uudessa välilehdessä",
     "copiedGifLink": "GIF-linkki kopioitu",
     "copiedImageLink": "Kuvalinkki kopioitu",
-    "uploadExpired": "Kohdetta \"{{content}}\" ei voitu lähettää — lataus vanhentui.",
-    "attachmentOnly": "(vain liite)",
-    "copiedImage": "Kuva kopioitu",
-    "copyImageFailed": "Kuvan kopiointi epäonnistui",
-    "sendExpired": "Viestiä ”{{content}}” ei voitu lähettää: se odotti liian kauan."
+    "copiedImage": "Kuva kopioitu"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Tuntematon rooli"
     },
     "reactions": {
-      "picker": "Reaktionvalitsin",
       "you": "Sinä",
       "others_one": "{{count}} muu",
       "others_other": "{{count}} muuta",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Sinulla ei ole lupaa lähettää viestejä tälle kanavalle",
     "placeholder": {
-      "channel": "Viesti #{{name}}",
-      "dm": "Viesti @{{name}}"
+      "channel": "Viesti #{{name}}"
     },
     "replyingTo": "Vastataan",
     "cancelReply": "Peruuta vastaus",
@@ -101,8 +94,6 @@
     "emojiPicker": "Emojivalitsin",
     "send": "Lähetä",
     "sendMessage": "Lähetä viesti",
-    "uploadFailed": "Kohdetta {{file}} ei voitu ladata: {{reason}}",
-    "uploadFailedReason": "Lataus epäonnistui",
     "typing": {
       "named_one": "{{names}} kirjoittaa",
       "named_other": "{{names}} kirjoittavat",
@@ -130,7 +121,6 @@
     "editMessage": "Muokkaa viestiä",
     "deleteMessage": "Poista viesti",
     "linkCopied": "Linkki kopioitu",
-    "linkCopyFailed": "Linkin kopiointi epäonnistui",
     "pinMessage": "Kiinnitä viesti",
     "unpinMessage": "Irrota viesti"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Ei voi toistaa tässä — lataa",
-      "unsupportedFormat": "Tukematon videoformaatti",
-      "unsupportedBrowser": "Selaimesi ei tue videotoistoa."
-    },
-    "audio": {
-      "unsupportedBrowser": "Selaimesi ei tue äänentoistoa."
+      "unsupportedFormat": "Tukematon videoformaatti"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Komennot",
-    "failed": "Komentoa ei voitu lähettää",
     "extraText": "Tämä komento ei ota vapaata tekstiä, mutta \"{{text}}\" jäi yli. Laita valinnat ensin, teksti viimeiseksi",
     "invalidOption": "Kohteen {{option}} arvo ei sovi tähän komentoon.",
     "optionsTitle": "Parametrit",
@@ -229,7 +214,6 @@
     "dropImage": "Napsauta tai pudota kuva tähän",
     "pasteHint": "Voit myös liittää kuvan leikepöydältä",
     "uploading": "Lisätään tarraa…",
-    "singleImage": "Valitse yksi kuva kerrallaan.",
     "invalidSize": "Valitse ei-tyhjä kuva enintään 5 Mt.",
     "invalidType": "Vain PNG-, JPEG-, WebP- ja GIF-kuvia tuetaan.",
     "invalidImage": "Tätä kuvaa ei voi esikatsella. Valitse kelvollinen kuva.",
@@ -254,13 +238,11 @@
     "search": "Hae tarroja",
     "noResults": "Tarroja ei löytynyt",
     "store": "Tarrakauppa",
-    "myCollection": "Omat tarrat",
     "packs": "Tarrapaketit",
     "explore": "Selaa",
     "myPacks": "Luomani",
     "install": "Lisää",
     "installed": "Lisätty",
-    "uninstall": "Poista",
     "createPack": "Luo paketti",
     "editPack": "Muokkaa pakettia",
     "packName": "Paketin nimi",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} tarra.",
     "stickersCount_other": "{{count}} tarraa.",
     "noPacks": "Tarrapaketteja ei löytynyt",
-    "viewPack": "Näytä paketti",
-    "saveDraft": "Tallenna luonnoksena",
-    "packCreated": "Paketti luotu",
-    "reviewSubmitted": "Lähetetty ylläpitäjän tarkistettavaksi",
     "reviews": "Tarkistus",
     "noReviews": "Yksikään tarrapaketti ei odota tarkistusta",
     "approve": "Hyväksy",
@@ -293,10 +271,7 @@
     "creator": "Tekijä",
     "viewStickers": "Näytä tarrat",
     "pendingReviewHint": "Ylläpitäjän tarkistettavana; näkyy Selaa-kohdassa hyväksynnän jälkeen",
-    "invalidName": "Valitse näkyvä nimi, enintään 100 merkkiä.",
     "favoritesTitle": "Suosikkitarrat",
-    "favorite": "Suosikkitarra",
-    "favorited": "Tarra lisätty suosikkeihin.",
     "serverEmpty": "Tällä tilalla ei ole vielä tarra-albumia.",
     "serverEmptyHint": "Tilan ylläpitäjä voi lisätä sen kohdassa Tilan asetukset → Tilan tarrat."
   },
@@ -310,7 +285,6 @@
     "empty": "Ei kiinnitettyjä viestejä vielä.",
     "jump": "Siirry viestiin",
     "unpin": "Irrota",
-    "deletedMessage": "Viesti poistettu",
     "attachmentOnly": "Liite",
     "system": "{{actor}} kiinnitti <message>viestin</message>",
     "titleUnseen": "Kiinnitetyt viestit, uusia mukana"

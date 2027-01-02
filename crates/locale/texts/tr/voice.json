@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Mikrofon erişimi reddedildi. Dinleyici olarak katıldın — erişim vermek için \"Mikrofona izin ver\" seçeneğine dokun.",
-    "micRestoreFailed": "Mikrofon geri yüklenemedi",
     "micPermissionRevoked": "Mikrofon izni geri alındı",
     "micDisconnectedDefault": "Mikrofonun bağlantısı kesildi — sistem varsayılanına geçildi",
     "micDisconnected": "Mikrofonun bağlantısı kesildi",
@@ -11,252 +9,6 @@
     "cameraDisconnected": "Kameranın bağlantısı kesildi",
     "joinedOtherSession": "Ses bağlantısı kesildi — başka bir oturumdan katıldın",
     "outputDisconnectedDefault": "Hoparlörün bağlantısı kesildi — sistem varsayılanına geçildi"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Çılgın Pizza",
-      "rules": "Rengi değiştirmeden herhangi bir renk veya sayının üzerine oynanabilir. Her el için 1 ile 5 arasında eşit olasılıkla bir sayı seçer ve o kadar kart alır; en az bir kart kalması için gerekirse daha az alır. Her kart eşit olasılıkla rastgele başka bir oyuncuya gider; toplamda beşten fazla kart alabilirsin. Değişim 5 saniye sürer; aktarılan kartlar oynandıklarında bile un izini korur.",
-      "resolving": "Çılgın Pizza elleri karıştırıyor…",
-      "floured": "Unlanmış"
-    },
-    "monarch": {
-      "title": "Hükümdar",
-      "rules": "Aktif rengi değiştirmeden herhangi bir renk veya sayının üzerine oynanabilir. Oynandığında başka bir oyuncu seçip tüm elini onunla takas etmeye zorlar. Son kart olarak oynanırsa takas olmadan anında kazanırsın.",
-      "chooseTarget": "Hükümdar Fermanı",
-      "chooseSubtitle": "Tüm elini takas edeceğin oyuncuyu seç",
-      "swapWith": "{{name}} ile elini takas et",
-      "swapped": "{{actor}}, {{target}} ile elini takas etti!",
-      "banner": "Monarşi Başladı!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Aktif rengi değiştirmeden herhangi bir renk veya sayının üzerine oynanabilir. Sıradaki oyuncunun elindeki tüm özel ve aksiyon kartlarını (+2, Yön Değiştir, Pas Geç, Joker, +4 ve nadir kartlar) kaldırır ve el boyutunu koruyarak her birini desteden rastgele sayı kartlarıyla değiştirir. Son kart olarak oynanırsa anında kazandırır.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} Zika yedi! 1 özel kart normal kartla değiştirildi.",
-      "swapped": "{{target}} Zika yedi! {{amount}} özel kart normal kartlarla değiştirildi.",
-      "escaped": "{{target}} Zika’dan kurtuldu! Elinde zaten sadece normal kartlar vardı.",
-      "showcaseTitle": "Elin Zika’ya yakalandı!",
-      "showcaseSubtitle": "Özel kartlar rastgele normal kartlarla değiştirildi"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Aktif rengi değiştirmeden herhangi bir renk veya sayının üzerine oynanabilir. Tavuk sıradaki oyuncunun elinin üzerinden uçar ve rastgele 1 ila 4 kartı yumurtayla kaplayıp gizler. Bu kartlar körlemesine oynanabilir: uyuyorsa hafif izle ortaya gider; uymuyorsa hafif izle elde açılır ve 2 kart çekersin. Son kart olarak oynanırsa anında kazandırır.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} yumurta yedi! 1 kart yumurtayla kaplandı.",
-      "egged": "{{target}} yumurta yedi! {{amount}} kart yumurtayla kaplandı.",
-      "escaped": "{{target}} zaten tüm kartları yumurtayla kaplıydı!",
-      "coveredCard": "Yumurtayla kaplı kart",
-      "stainedCard": "yumurta lekeli",
-      "missBanner": "Yumurta kırıldı!",
-      "miss": "{{name}} kör atışta yanıldı ve {{amount}} kart çekti!"
-    },
-    "intoxicated": {
-      "title": "Sersemlemiş",
-      "instruction": "Bu tur sersemlemiş: yanlış kart veya joker rengi seçme olasılığı %50.",
-      "affected": "{{name}} sersemlemiş durumda.",
-      "miss": "{{name}} yanlış oynadı ve {{amount}} kart çekti. Kartlar elde kalır.",
-      "colorChanged": "{{name}} sersemlemişken başka bir renk seçti.",
-      "rules": "Rengi değiştirmeden her renk veya simgenin üstüne oynanabilen nadir bir kart. Sonraki oyuncu bir tur sersemler: normal kartta %50 hata olasılığı vardır; iki kart da elde kalır, iki kart çekilir ve tur geçer. Jokerde ise bu ek ceza yerine %50 olasılıkla diğer üç renkten biri seçilir. Etki turdan sonra biter."
-    },
-    "guide": {
-      "subtitle": "Masayı öğren, kartları oku, sıradaki hamleni yap.",
-      "contents": "Kılavuz içeriği",
-      "sections": {
-        "start": "Başlangıç",
-        "turn": "Sıran",
-        "special": "Aksiyon kartları",
-        "juno": "JUNO de",
-        "memory": "Özel kartlar",
-        "score": "Sonuçlar ve XP",
-        "table": "Masa çevresinde"
-      },
-      "start": {
-        "goal": "Elinde kart kalmayan ilk oyuncu ol.",
-        "deal": "Herkes yedi kartla başlar. Dört renk vardır; klasik destede 108 kart bulunur. İlk açık kart bir sayıdır ve oyun saat yönünde başlar.",
-        "setup": "Juno, alan ses kanalında iki ile altı koltuk arasında oynanır. Ev sahibi masayı oluşturur ve oyuncular katıldıktan sonra turu başlatır."
-      },
-      "turn": {
-        "match": "Etkin renkle veya son kartın sayısı ya da simgesiyle eşleştir. İzin verilen bir joker başka bir oynama yoludur. Bu örneklerin tümü mavi 5 ile uyumludur:",
-        "draw": "Bir kart çekebilirsin, bir şey uyana kadar çekmeye devam edemezsin. Yeni kart oynanabilirse o kartı oyna veya pas geç; çektikten sonra elinden başka bir kart oynayamazsın. Uymuyorsa sıran otomatik olarak biter. Oynanabilir bir kart çekmeden yalnızca pas geçemezsin.",
-        "clock": "Çekimden sonraki seçim dahil tüm sıran için {{seconds}} saniyen var. Süre dolduğunda bir kart çeker ve pas geçersin; zaten çektiysen yalnızca pas geçersin. JUNO demek süreyi yeniden başlatmaz. Hafıza lanetinin farklı bir zaman aşımı cezası vardır."
-      },
-      "examples": {
-        "top": "Mavi 5 · son kart",
-        "color": "Mavi 9 · aynı renk",
-        "number": "Kırmızı 5 · aynı sayı",
-        "wild": "Joker · bir renk seç"
-      },
-      "effects": {
-        "skip": "Sıradaki oyuncu sırasını kaybeder. İki oyuncuyla yeniden sen oynarsın.",
-        "reverse": "Oyun yönünü tersine çevir. İki oyuncuyla bu, rakibini atlar, böylece yeniden sen oynarsın.",
-        "draw2": "Sıradaki oyuncu iki kart çeker ve sırasını kaybeder. Başka bir çekim kartıyla karşılık veremez.",
-        "wild": "Herhangi bir rengin veya simgenin üzerine oyna ve sıradaki etkin rengi seç.",
-        "draw4": "Bir renk seç; sıradaki oyuncu dört kart çeker ve sırasını kaybeder. Bu kartı yalnızca etkin renkte hiç kartın yoksa oynayabilirsin, farklı renkte bir sayı veya simge uyumlu olsa bile.",
-        "limits": "Üst üste koyma ve +4 itirazı yok. Son kartın +2 veya +4 ise, çekim cezası son sıralamalar hesaplanmadan önce yine uygulanır."
-      },
-      "announce": "İki kartın varken tek karta inmeden önce JUNO logosuna bas. Bu bir düğmedir, ses tanıma değildir. Geç yapılan bir çağrı kaçırılan anonsu düzeltmez ve kart almak önceki çağrını iptal eder.",
-      "reporting": {
-        "unknown": "Bu masaya bağlıdır: daha yeni ev sahipleri oyuncu bildirimlerini kullanır, daha eskiler ise aşağıda açıklanan otomatik cezayı kullanır. Etkin kural, masa mevcut olduğunda doğrulanır.",
-        "detail": "İlk geçerli bildirim, suçlanan oyuncunun mevcut sırayı değiştirmeden veya süresini sıfırlamadan iki kart çekmesini sağlar. Kendi sıran dışında bildirimde bulunabilirsin ama kendini bildiremezsin. İzleyiciler bildirimde bulunamaz. Fırsat on saniyede, suçlanan kart aldığında veya ayrıldığında ya da tur sona erdiğinde kapanır. Bir zafer, bildirimle asla yeniden açılmaz."
-      },
-      "memory": {
-        "intro": "Geliştirilmiş bir deste, klasik 108 karta tam olarak bir nadir Alzheimer kartı ekler. Herhangi bir kartın üzerine oyna: etkin rengi korur ve mevcut yöndeki sıradaki oyuncunun kör oynamasını sağlar. Yalnızca o oyuncunun eli, ortadaki kart ve etkin renk gizlenir.",
-        "play": "Gizli kartlarından birini önizlemeden seç. Geçerli bir eşleşme veya izin verilen bir joker laneti kaldırır ve o kartın normal etkisini uygular. Kör bir joker, renk seçici olmadan devralınan rengi korur; +4 kısıtlaması yine geçerlidir.",
-        "miss": "Yanlış seçim, denenen kartı elinde gizli tutar, iki kart çektirir, laneti kaldırır ve bir kez pas geçirir. Sürenin dolması da iki kart çektirir, laneti kaldırır ve pas geçirir.",
-        "limits": "Kör denemeyi önlemek için çekemez veya pas geçemezsin. Bildirimler laneti iyileştirmez. Hafıza kartı son kartınsa, başka bir oyuncuyu lanetli bırakmadan kazanırsın.",
-        "inactive": "Bu turda etkin değil: klasik destede nadir hafıza kartı bulunmaz.",
-        "lobby": "Nadir kart yalnızca tüm insan oyuncuların istemcileri desteklediğinde etkinleşir. Karışık sürümlü bir masa klasik desteyi kullanabilir; destesi o tur boyunca sabit kalır."
-      },
-      "score": {
-        "ranking": "İlk boş el kazanır. Diğer bitirenler, son kart çekim cezası dahil kalan kart sayılarına göre sıralanır.",
-        "award": "Verilen XP",
-        "ties": "Beraberlikler aynı sırayı ve XP'yi paylaşır: ikinci sırayı paylaşan iki oyuncu da 80 baz XP alır ve sonraki sıra dördüncü olur. Yalnızca tamamlanmış, yalnızca insanlarla oynanan ve bir kazananı olan turlar sayılır; yalnızca kazanan bir zafer kazanır. Erken ayrılmak sıra veya XP kazandırmaz.",
-        "practice": "Bir botla başlatılan tur, bot sonradan ayrılsa bile antrenman olarak kalır: XP, zafer veya dereceli tur verilmez. XP bu alana aittir ve ses kanallarını birleştirir, diğer alanları değil.",
-        "pending": "Sonuçlar kaydedilirken XP hâlâ beklemededir, henüz kazanılmamıştır. Bu sonuç çözüldükten sonra yeni bir masa kullanılabilir olur."
-      },
-      "table": {
-        "seats": "Süren bir tur izlenebilir, ancak yeni oyuncular turun ortasında koltuk alamaz. Sonuçtan sonra ev sahibi yeni bir lobi açar; diğer herkes o yeni masaya açıkça katılır.",
-        "leave": "Oyundan ayrılmak koltuğunu serbest bırakır ve kartlarını çekme destesine döndürür, ancak seni sesten ayırmaz. Mozaik görünümüne dönmek yalnızca masayı gizler: oyundan ayrılmış olmazsın. İki oyuncudan az olduğunda tur kazanan olmadan biter.",
-        "deck": "Çekme destesi bittiğinde, en üstteki hariç atılan kartlar yeniden karıştırılır. Bir ceza, tam miktar sağlanamıyorsa yalnızca mevcut kartları çektirir. Tam bir döngüde ne çekilecek kart ne de geçerli bir oynama varsa tur, XP olmadan berabere biter.",
-        "connection": "Kısa bir ses yeniden bağlanması, yalnızca mevcut yeniden bağlanma toleransı geçerli olduğu sürece koltuğunu korur. Canlı masalar geçicidir: sunucuyu yeniden başlatmak onları bitirir.",
-        "expiry": "Bir tur ayrıca iki saat sonra, kazanan veya XP olmadan sona erer. Oyuncular ayrıldığı veya hamle kalmadığı için biten turlar da XP vermez."
-      }
-    },
-    "settings": {
-      "title": "Juno ayarları",
-      "languageGroup": "Dil",
-      "language": "Oyun dili",
-      "automatic": "Otomatik (Veyvox)",
-      "automaticDubbing": "Otomatik (Veyvox)",
-      "dubbing": "Dublaj ve kart metni",
-      "brazilianPortuguese": "Portekizce (Brezilya)",
-      "audioGroup": "Ses",
-      "effects": "Ses efektleri",
-      "music": "Arka plan müziği",
-      "autoplayBlocked": "Tarayıcı müziği duraklattı. Etkinleştirmek için oynat'a bas.",
-      "musicFailed": "Müzik çalınamadı. Tekrar deneyebilirsin.",
-      "playMusic": "Müziği çal"
-    },
-    "memory": {
-      "title": "Sisli hafıza",
-      "hiddenCard": "Gizli kart {{number}}",
-      "hiddenPile": "Gizli son kart",
-      "instruction": "Kör oyna. Hata iki kart çektirir ve pas geçirir.",
-      "affected": "{{name}} hafıza laneti altında.",
-      "miss": "{{name}} geçersiz bir kör deneme yaptı ve {{amount}} kart çekti.",
-      "rules": "Bir nadir Alzheimer kartı mevcut rengi korur ve sıradaki oyuncunun elini ve rengini gizler. Bir kartı kör oyna: doğru renk veya geçerli bir joker laneti kaldırır; hata o kartı elinde tutar, iki kart çektirir ve pas geçirir. Kaçmak için çekemez veya pas geçemezsin; süre dolunca da iki kart çekilir. Kör bir joker mevcut rengi korur. Etki, tur veya etkilenen oyuncunun katılımı sona erdiğinde biter."
-    },
-    "addBot": "Bilgisayar oyuncusu ekle",
-    "removeBot": "{{name}} bilgisayar oyuncusunu kaldır",
-    "botName": "Juno Botu {{number}}",
-    "practice": "Antrenman",
-    "practiceHint": "Bilgisayar oyuncularıyla oynanan turlar antrenmandır: XP, zafer veya dereceli tur verilmez.",
-    "nextTurn": "Sıradaki oyuncu",
-    "turnTime": "Bu sırada kalan süre",
-    "announcedBy": "{{name}} JUNO dedi!",
-    "report": "Bildir",
-    "reportPlayer": "{{name}} adlı kişiyi JUNO demediği için bildir",
-    "reportTime": "Bildirim için {{seconds}} saniye kaldı",
-    "reportConfirmed": "{{reporter}}, {{target}} adlı kişiyi JUNO demediği için bildirdi: +{{amount}}.",
-    "legacyJunoRules": "İki kartın varken tek karta inmeden önce JUNO düğmesine bas; aksi halde iki kart çekersin.",
-    "reportRules": "İki kartın varken tek karta inmeden önce JUNO'ya bas. Unutursan, masadaki başka bir oyuncu 10 saniye içinde seni bildirerek iki kart çekmene neden olabilir. Bildirim yoksa ceza yok. Oyun devam eder; kart almak, ayrılmak veya turun bitmesi pencereyi kapatır. Bilgisayarlar asla otomatik bildirimde bulunmaz.",
-    "rankingTitle": "Alan sıralaması",
-    "spaceRanking": "Sıralama · {{space}}",
-    "roundResults": "Tur sonuçları",
-    "victory": "Zafer!",
-    "xpEarned": "+{{xp}} XP kazanıldı",
-    "totalXp": "Toplam XP",
-    "rank": "Sıra",
-    "noRank": "Henüz sıralanmadı",
-    "yourStats": "İlerlemen",
-    "winsLabel": "Zaferler",
-    "roundsLabel": "Turlar",
-    "wins_one": "{{count}} zafer",
-    "wins_other": "{{count}} zafer",
-    "rounds_one": "{{count}} tur",
-    "rounds_other": "{{count}} tur",
-    "emptyRanking": "Henüz tamamlanmış tur yok. Bu alanın sıralamasını başlatmak için ilk turu oyna.",
-    "creditPending": "Bu turun XP'si kaydediliyor. Yeni bir lobi başlatmadan önce lütfen bekle.",
-    "abandoned": "Turdan ayrıldın",
-    "unranked": "Bu turda XP yok",
-    "rankingUnavailable": "Bu alanın sunucusu henüz Juno sıralamasını desteklemiyor.",
-    "backToGame": "Masaya dön",
-    "previousPage": "Önceki sayfa",
-    "nextPage": "Sonraki sayfa",
-    "scoreHint": "Juno XP'si bu alana aittir, tüm ses kanallarında geçerlidir.",
-    "scoreRules": "1.: 120 XP · 2.: 80 XP · 3.: 40 XP · 4.: 20 XP · 5.: 10 XP · 6.: 5 XP taban artı küçük bonuslar. Beraberlikler sırayı ve XP'yi paylaşır. Yalnızca kazananı olan tamamlanmış turlar sayılır; erken ayrılmak XP kazandırmaz.",
-    "chooseGame": "Aramandaki kişilerle oynamak için bir oyun seç.",
-    "name": "Juno",
-    "games": "Oyunlar",
-    "open": "Juno'yu aç",
-    "tagline": "Küçük, dostça bir rekabet",
-    "invitation": "Sıradaki turun burada başlıyor",
-    "description": "Renkleri eşleştir, masayı tersine çevir ve elini ilk boşaltan ol. Bu ses kanalında 2–6 kişi için özgün bir kart oyunu.",
-    "create": "Masa oluştur",
-    "lobbyTitle": "Bir koltuğa otur",
-    "lobbyHint": "Aramadaki herkes katılabilir. Ev sahibi masa hazır olduğunda başlatır.",
-    "join": "Masaya katıl",
-    "leave": "Oyundan ayrıl",
-    "leaveConfirm": "Bu oyundan ayrılmak istiyor musun? Koltuğun ve elin serbest bırakılacak. Aramada kalacaksın.",
-    "start": "Turu başlat",
-    "rematch": "Yeni lobi aç",
-    "waitingHost": "Ev sahibinin başlatması bekleniyor…",
-    "seats": "{{occupied}} / {{max}} koltuk",
-    "emptySeat": "Koltuk müsait",
-    "full": "Masa dolu",
-    "host": "Ev sahibi",
-    "ready": "Hazır",
-    "you": "(sen)",
-    "players": "Oyuncular",
-    "inProgress": "Tur sürüyor",
-    "mosaic": "Mozaik görünümüne dön",
-    "reconnecting": "Aramaya yeniden bağlanılıyor. Ses yeniden bağlanma toleransı süresince koltuğun korunur.",
-    "yourTurn": "Senin sıran",
-    "theirTurn": "{{name}} sırası",
-    "yourHand": "Elin",
-    "playHint": "Vurgulanan bir kart seç veya bir kart çek",
-    "waitHint": "Sıradaki hamleni planla",
-    "drawnHint": "Yalnızca az önce çektiğin kartı oyna veya pas geç",
-    "draw": "Bir kart çek",
-    "pass": "Pas geç",
-    "drawPile": "Çekme destesi",
-    "discardPile": "Son kart",
-    "playCard": "{{card}} oyna",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Sıradaki rengi seç",
-    "sayJuno": "Oynamadan önce Juno de",
-    "missedJuno": "Juno denmedi: iki kart cezası.",
-    "lastPlay": "{{name}}, {{card}} oynadı.",
-    "activeColor": "Renk: {{color}}",
-    "clockwise": "Saat yönü",
-    "counterclockwise": "Saat yönünün tersi",
-    "spectating": "İzliyorsun. Oynamak için sıradaki lobiye katıl.",
-    "winner": "{{name}} kazandı!",
-    "finished": "Tur bitti",
-    "results": {
-      "playersLeft": "Devam etmek için yeterli oyuncu yok. Bu turda kazanan yok.",
-      "stalemate": "Ne kart çekilebilir ne de oynanabilir. Bu tur berabere.",
-      "expired": "Bu masa iki saatlik sınırına ulaştı. Yeni bir lobi aç."
-    },
-    "cardCount_one": "{{count}} kart",
-    "cardCount_other": "{{count}} kart",
-    "colors": {
-      "coral": "Kırmızı",
-      "amber": "Sarı",
-      "mint": "Yeşil",
-      "sky": "Mavi"
-    },
-    "faces": {
-      "skip": "Atla",
-      "reverse": "Ters çevir",
-      "draw2": "İki çek",
-      "wild": "Joker",
-      "draw4": "Joker dört çek",
-      "memory": "Alzheimer"
-    },
-    "rules": "Nasıl oynanır",
-    "rulesText": "Her oyuncu 7 kart alır. Son kartın rengini veya simgesini eşleştir ya da bir joker oynayıp renk seç. Kazanmak için elini boşalt.\nAtla, sıradaki oyuncuyu atlar; Ters çevir yönü değiştirir (iki oyuncuyla atlar). +2 ve +4, sıradaki oyuncuya hemen kart çektirir ve sırasını atlar. Üst üste koyma yok. +4 yalnızca etkin renkte kartın yoksa oynanabilir; itiraz yok.\nBir kart çek: yalnızca uyuyorsa o yeni kartı oyna veya pas geç. Oynanamayan çekim otomatik pas geçirir.\nSıran başına 45 saniyen var. Süre dolunca bir kart çekilir ve pas geçilir; çektikten sonra yalnızca pas geçilir. Biri ayrılırsa kartları desteye döner; iki oyuncudan az kalırsa tur kazanan olmadan biter. Kısa bir ses yeniden bağlanması koltuğunu korur. Sunucuyu yeniden başlatmak oyunları bitirir.",
-    "comingSoon": "Yakında"
   },
   "soundboard": {
     "title": "Soundboard",
@@ -389,8 +141,7 @@
       "microphone": "Mikrofon",
       "camera": "Kamera",
       "screen": "Ekran",
-      "screenAudio": "Ekran sesi",
-      "unknown": "Bilinmiyor"
+      "screenAudio": "Ekran sesi"
     },
     "remoteParticipant": "Uzak",
     "acceleration": {
@@ -413,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Windows yakalama kenarlığı olmadan paylaşma izni reddedildi. Paylaşım engellendi.",
-      "deniedSystem": "Windows veya bir yönetici kenarlıksız yakalamayı engelledi. Tekrar denemeden önce erişime izin ver.",
-      "notDeclared": "Bu masaüstü kurulumu kenarlıksız yakalama isteyemiyor. Masaüstü uygulamasını güncelle veya onar.",
-      "unsupported": "Bu masaüstü uygulaması veya Windows sürümü kenarlıksız SDR yakalamayı garanti edemiyor. SDR'ye zorla ile paylaşmadan önce güncelle.",
-      "cancelled": "Kenarlıksız yakalama isteği iptal edildi. Hiçbir akış başlatılmadı.",
-      "timeout": "Windows izin isteğini zamanında tamamlamadı. Hiçbir akış başlatılmadı.",
-      "failed": "Kenarlıksız yakalama izni doğrulanamadı. Paylaşım engelli kalıyor.",
-      "requestAgain": "İzni yeniden iste"
-    },
     "title": "Ekranını paylaş",
     "tabs": {
       "screens": "Ekranlar",
@@ -440,13 +181,10 @@
     "choose": "Seç",
     "chooseAgain": "Başka bir şey seç",
     "preview": "Önizle",
-    "audioNeedsRepick": "Sistem sesi ayarı yeniden seçtiğinde uygulanır.",
     "cancelled": "Hiçbir şey seçilmedi.",
     "unsupported": "Bu tarayıcı ekranını paylaşamıyor.",
     "unsupportedAndroid": "Android’de ekran paylaşımı için Android 10 veya üzeri ve HTTPS üzerinden güncel bir Veyvox uygulaması gerekir.",
     "captureFailed": "Yakalama başlatılamadı.",
-    "startFailed": "Akış başlatılamadı.",
-    "audioCaptureFailed": "Yakalama sistem sesiyle başlatılamadı. Sistemin desteklemiyorsa sistem sesini kapat.",
     "start": "Yayını başlat",
     "subtitle": "Ne paylaşacağını seç ve başla. Kalite kendiliğinden ayarlanır.",
     "stageIdle": "Henüz bir şey seçilmedi",
@@ -454,8 +192,7 @@
     "permissionHintMac": "macOS, Veyvox'in Ekran Kaydı izni olana kadar ekran yakalamayı engeller. Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı bölümünde izin ver, sonra tekrar dene.",
     "retrySources": "Tekrar dene",
     "kind": {
-      "monitor": "Ekran",
-      "window": "Pencere"
+      "monitor": "Ekran"
     }
   },
   "streamSettings": {
@@ -509,7 +246,6 @@
     "softwareH264Fallback": "Donanım H264 kodlaması kullanılamıyor. Yazılım OpenH264 kullanılıyor; VP9 daha iyi performans gösterebilir."
   },
   "stream": {
-    "sharingYourScreen": "Ekranını paylaşıyorsun",
     "quality": "Yayın kalitesi",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Yayın ses düzeyi",
@@ -534,18 +270,15 @@
     "publisherNetwork": "Yayıncının ağı kararsız",
     "publisherCpu": "Yayıncının bilgisayarı videoyu yeterince hızlı kodlayamıyor",
     "viewerNetwork": "Bağlantın kararsız",
-    "reconnecting": "Bağlantı kesildi — yeniden bağlanılıyor…",
-    "unknown": "Bağlantı kararsız; etkilenen taraf belirlenemedi"
+    "reconnecting": "Bağlantı kesildi — yeniden bağlanılıyor…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Bağlantın kararsız",
-    "participantNetwork": "{{name}} kişisinin bağlantısı kararsız",
     "reconnecting": "Ses sunucusuyla bağlantı kesildi — yeniden bağlanılıyor…"
   },
   "channelDuration": "Kanal {{duration}} süredir etkin",
   "controls": {
     "hideNonVideo": "Videosu olmayan katılımcıları gizle",
-    "showNonVideo": "Videosu olmayan katılımcıları göster",
     "spaceMutedSelfMuted": "Alan sessiz (kendin sessize aldın)",
     "unmuteShortcut": "Sesi aç (M)",
     "muteShortcut": "Sessize al (M)",
@@ -584,11 +317,6 @@
   "camera": {
     "front": "Ön",
     "rear": "Arka",
-    "auto": "Otomatik",
-    "autoSystemDefault": "Otomatik (sistem varsayılanı)",
-    "selected": "Seçili kamera",
-    "fallbackName": "Kamera {{index}}",
-    "select": "Kamera seç",
     "switch": "Kamerayı değiştir",
     "turnOn": "Kamerayı aç",
     "turnOff": "Kamerayı kapat"
@@ -597,14 +325,12 @@
     "peopleInVoice_one": "Seste {{count}} kişi",
     "peopleInVoice_other": "Seste {{count}} kişi",
     "switchNotice": "<current>{{current}}</current> kanalından ayrılıp <target>{{target}}</target> kanalına katılacaksın",
-    "checkingCamera": "Kamera kontrol ediliyor…",
     "tapToPreview": "Kamerayı önizlemek için dokun",
     "cameraDenied": "Kamera izni reddedildi.",
     "stopPreview": "Önizlemeyi durdur",
     "enablePreview": "Kamera önizlemesini etkinleştir",
     "previewError": {
       "inUse": "Kamera başka bir uygulama tarafından kullanılıyor.",
-      "unavailable": "Seçilen kamera kullanılamıyor.",
       "notFound": "Kamera bulunamadı.",
       "failed": "Kamera önizlemesi başlatılamadı."
     },
@@ -637,8 +363,6 @@
     "notFound": "Mikrofon bulunamadı. Dinleyici olarak katıldın."
   },
   "micRetry": {
-    "stillDenied": "Mikrofon erişimi hâlâ reddediliyor. Bu site için tarayıcı veya cihaz ayarlarından izin ver.",
-    "notFound": "Mikrofon bulunamadı.",
     "failed": "Mikrofona erişilemedi."
   },
   "history": {
@@ -685,6 +409,7 @@
     "confirm": "Katıl"
   },
   "games": {
+    "outdated": "Uygulama ve sunucu aynı sürümde olmadığı için bu oyun açılamıyor. Veyvox’u güncelleyin ve oyunu yeniden açın.",
     "joinRoom": "Oyun odasına katıl",
     "returnToGame": "Oyuna dön"
   }

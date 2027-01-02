@@ -200,16 +200,18 @@ impl Parts {
         let detector = detector();
         #[cfg(feature = "stage")]
         let updater = if is_played {
-            Updater::pretended(stage::update()?)
+            Updater::pretended(stage::update()?, stage::waits_for_update())
         } else {
             Updater::new(files.folder())
         };
         #[cfg(not(feature = "stage"))]
         let updater = Updater::new(files.folder());
+        let clipboard = Clipboard::open(!is_played)?;
+        blitz_shell::set_text_clipboard(Box::new(clipboard.clone()));
         let computer = Computer {
             attachments: Attachments::open(files.folder(), programs::lighter())
                 .context("no file can be sent")?,
-            clipboard: Clipboard::open(!is_played)?,
+            clipboard,
             detector,
             dialogs: Dialogs {
                 #[cfg(feature = "stage")]

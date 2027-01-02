@@ -178,7 +178,6 @@
     "title": "ストレージ",
     "description": "ディスク使用を追跡し削除済み内容や置換アバター・バナーの孤児ファイルを整理。",
     "loading": "ストレージ統計を読み込み中…",
-    "loadFailed": "ストレージ統計を読み込めません",
     "refresh": "統計を更新",
     "overview": {
       "label": "ストレージ概要",
@@ -212,16 +211,14 @@
       "orphanedFiles_other": "孤児ファイル {{count}} ({{size}})",
       "staleRecords_other": "、古いアップロードレコード {{count}}",
       "errors_other": "エラー {{count}}: {{first}}",
-      "cleanedToast_other": "{{count}} ファイルを整理 ({{size}})",
-      "failed": "整理失敗"
+      "cleanedToast_other": "{{count}} ファイルを整理 ({{size}})"
     },
     "stale": {
       "label": "古いアップロード",
       "description": "<code>.tus/</code> に残されたtusアップロードセッション (DELETEなし中断・異常終了)。自動整理は24時間毎; ここで早めに整理。",
       "maxAge": "最大経過 (時間)",
       "sessionFiles_other": "セッションファイル {{count}} ({{size}})",
-      "cleanedToast_other": "古いアップロードセッション {{count}} を整理 ({{size}})",
-      "failed": "古いアップロード整理失敗"
+      "cleanedToast_other": "古いアップロードセッション {{count}} を整理 ({{size}})"
     },
     "media": {
       "label": "メディア保存",
@@ -230,8 +227,7 @@
       "run": "今すぐ削除",
       "running": "削除中…",
       "files_other": "ファイル {{count}} ({{size}})",
-      "deletedToast_other": "ファイル {{count}} を削除 ({{size}})",
-      "failed": "メディア整理失敗"
+      "deletedToast_other": "ファイル {{count}} を削除 ({{size}})"
     },
     "diskCleanup": {
       "label": "自動クリーンアップ",
@@ -339,8 +335,6 @@
     },
     "description": "このインスタンスで動作中のバージョンと更新方法。",
     "loading": "更新状態を読み込み中…",
-    "loadFailed": "更新状態を読み込めません。",
-    "copyFailed": "コピー不可。コマンドを選択し手動コピー。",
     "running": {
       "label": "実行中",
       "commit": "commit {{commit}} · ",
@@ -375,6 +369,9 @@
     "unreachable": {
       "title": "更新を確認できません",
       "description": "GitHubに到達不可のため更新の有無を示しません。インスタンスに影響なし。"
+    },
+    "unparseable": {
+      "description": "GitHubの応答をこのバージョンでは読み取れないため、更新の有無は分かりません。リリースページを確認するか、<code>./update.sh</code> を実行してください。"
     },
     "lastChecked": "最終確認: {{when}}",
     "noLookups": "照会なし",
@@ -497,12 +494,6 @@
     "pending": {
       "message": "バージョン {{version}} は追加の権限を求めています：",
       "approve": "承認して更新"
-    },
-    "direct": {
-      "label": "プレイヤー同士を直接接続する",
-      "hint": "プレイヤーは互いの IP アドレスが見えるようになります。オフの場合、すべてこのサーバーを経由します。",
-      "undecided": "このゲームが求めています。オンにするまでオフのままです。",
-      "aria": "{{name}} のプレイヤー同士を直接接続する"
     }
   },
   "terms": {

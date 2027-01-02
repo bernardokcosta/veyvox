@@ -68,7 +68,6 @@
     "editRoles": "Edit Peran",
     "viewFull": "Lihat Profil Penuh",
     "addFriend": "Tambah Teman",
-    "playingNow": "Sedang bermain",
     "status": {
       "change": "Ubah status",
       "changeFailed": "Tidak dapat mengubah statusmu: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "Main Game",
       "listening": "Dengarkan Musik",
       "streaming": "Streaming",
-      "watching": "Menonton",
-      "custom": "Status Kustom"
+      "watching": "Menonton"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

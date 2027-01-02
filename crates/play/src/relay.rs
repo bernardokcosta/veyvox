@@ -69,6 +69,7 @@ async fn attend(stream: TcpStream, rooms: &Rooms) -> Option<()> {
     tokio::select! {
         () = link.end.notified() => {}
         _ = hear(source, &voice) => {}
+        () = voice.measure() => {}
         _ = write(sink, fast_waiting, waiting) => {}
     }
     room.lose(player, &link);

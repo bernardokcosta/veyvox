@@ -1,4 +1,4 @@
-//! Games in JavaScript, as they were for the server before this one.
+//! Games whose server part is in JavaScript.
 
 use std::{env, fs, path::PathBuf};
 
@@ -13,7 +13,7 @@ use super::{
 };
 use crate::common::TestServer;
 
-/// Everything a published game uses of the interface for plugins, version 1.
+/// Everything there is for a server part.
 const GAME: &str = r"
 const rooms = new Map();
 export function createGamePlugin(host) {
@@ -55,7 +55,6 @@ fn engine() -> Option<PathBuf> {
 
 fn manifest() -> Value {
     json!({
-        "apiVersion": 1,
         "entry": {
             "server": "server.mjs", "client": "web/index.html",
             "icon": "web/icon.webp", "cover": "web/cover.webp",

@@ -178,7 +178,6 @@
     "title": "存储",
     "description": "监控磁盘使用情况，并清理已删除内容或替换头像/横幅留下的孤立文件。",
     "loading": "正在加载存储统计…",
-    "loadFailed": "加载存储统计失败",
     "refresh": "刷新统计",
     "overview": {
       "label": "存储概况",
@@ -212,16 +211,14 @@
       "orphanedFiles_other": "{{count}} 个孤立/游离文件 ({{size}})",
       "staleRecords_other": "，{{count}} 个过期上传记录",
       "errors_other": "{{count}} 个错误：{{first}}",
-      "cleanedToast_other": "已清理 {{count}} 个文件 ({{size}})",
-      "failed": "清理失败"
+      "cleanedToast_other": "已清理 {{count}} 个文件 ({{size}})"
     },
     "stale": {
       "label": "过期上传",
       "description": "位于 <code>.tus/</code> 中的废弃 tus 上传会话（暂停/崩溃且未调用 DELETE）。系统每 24 小时会自动清理一次；您也可以在此主动扫描清除。",
       "maxAge": "最长保留时长（小时）",
       "sessionFiles_other": "{{count}} 个会话文件 ({{size}})",
-      "cleanedToast_other": "已清理 {{count}} 个过期上传会话 ({{size}})",
-      "failed": "清理过期上传失败"
+      "cleanedToast_other": "已清理 {{count}} 个过期上传会话 ({{size}})"
     },
     "media": {
       "label": "媒体保留",
@@ -230,8 +227,7 @@
       "run": "立即删除",
       "running": "正在删除…",
       "files_other": "{{count}} 个文件 ({{size}})",
-      "deletedToast_other": "已删除 {{count}} 个文件 ({{size}})",
-      "failed": "媒体清理失败"
+      "deletedToast_other": "已删除 {{count}} 个文件 ({{size}})"
     },
     "diskCleanup": {
       "label": "自动清理",
@@ -339,8 +335,6 @@
     },
     "description": "此实例当前运行的版本，以及如何升级版本。",
     "loading": "正在加载更新状态…",
-    "loadFailed": "无法加载更新状态。",
-    "copyFailed": "复制失败，请手动选中文本并复制。",
     "running": {
       "label": "当前运行",
       "commit": "提交号 {{commit}} · ",
@@ -375,6 +369,9 @@
     "unreachable": {
       "title": "无法检查更新",
       "description": "暂时无法连接到 GitHub，无法确定是否有新版本。您的实例运行不受任何影响。"
+    },
+    "unparseable": {
+      "description": "GitHub 返回了此版本无法识别的内容，无法确定是否有新版本。请查看 Releases 页面，或运行 <code>./update.sh</code>。"
     },
     "lastChecked": "最后检查时间：{{when}}",
     "noLookups": "不执行检查",
@@ -497,12 +494,6 @@
     "pending": {
       "message": "版本 {{version}} 请求更多权限：",
       "approve": "批准并更新"
-    },
-    "direct": {
-      "label": "让玩家直接连接",
-      "hint": "玩家将能看到彼此的 IP 地址。关闭时，所有数据都经过此服务器。",
-      "undecided": "此游戏请求该权限。在你开启之前保持关闭。",
-      "aria": "让 {{name}} 的玩家直接连接"
     }
   },
   "terms": {

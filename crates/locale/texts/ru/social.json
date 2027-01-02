@@ -72,7 +72,6 @@
     "editRoles": "Изменить роли",
     "viewFull": "Открыть полный профиль",
     "addFriend": "Добавить в друзья",
-    "playingNow": "Сейчас играет",
     "status": {
       "change": "Изменить статус",
       "changeFailed": "Не удалось изменить статус: {{reason}}"
@@ -83,8 +82,7 @@
       "playing": "В игре",
       "listening": "Слушает музыку",
       "streaming": "Стримит",
-      "watching": "Смотрит",
-      "custom": "Пользовательский статус"
+      "watching": "Смотрит"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

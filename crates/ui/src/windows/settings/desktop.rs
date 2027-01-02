@@ -178,7 +178,7 @@ impl News {
 }
 
 /// How fast something is loaded: megabytes with one decimal, or kilobytes.
-fn rate(texts: Texts, bytes_per_second: u64) -> String {
+pub(crate) fn rate(texts: Texts, bytes_per_second: u64) -> String {
     let (key, value) = if bytes_per_second >= MEGABYTE {
         let tenths = u32::try_from(bytes_per_second * 10 / MEGABYTE).unwrap_or(u32::MAX);
         (

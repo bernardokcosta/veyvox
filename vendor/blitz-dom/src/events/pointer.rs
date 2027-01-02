@@ -13,7 +13,7 @@ use blitz_traits::{
 };
 use keyboard_types::Modifiers;
 use markup5ever::local_name;
-use style::values::computed::{Overflow, TouchAction, UserSelect};
+use style::values::computed::{Overflow, TouchAction};
 use style_dom::ElementState;
 use taffy::AbsoluteAxis;
 
@@ -225,24 +225,9 @@ pub(crate) fn handle_pointermove(
             match event.id.kind() {
                 PointerKind::Mouse | PointerKind::Pen => {
                     if let Some(mousedown_node_id) = doc.mousedown_node_id {
-                        let node = &doc.nodes[mousedown_node_id];
-                        if let Some(style) = node.primary_styles() {
-                            let user_select = style.clone_user_select();
-                            if user_select == UserSelect::None {
-                                // Do nothing. Continue with rest of function
-                            } else if user_select == UserSelect::Auto {
-                                if let Some(parent) = node.parent {
-                                    let node = &doc.nodes[parent];
-                                    if let Some(style) = node.primary_styles() {
-                                        let user_select = style.clone_user_select();
-                                        if user_select == UserSelect::None {
-                                            // Do nothing. Continue with rest of function
-                                        } else {
-                                            doc.drag_mode = DragMode::Selecting;
-                                        }
-                                    }
-                                }
-                            }
+                        // Veyvox: asks everything it is in, not only its parent.
+                        if doc.can_select_text(mousedown_node_id) {
+                            doc.drag_mode = DragMode::Selecting;
                         }
                     }
                 }
@@ -298,6 +283,11 @@ pub(crate) fn handle_pointermove(
         return has_changed;
     }
 
+    // Veyvox: a selection follows the pointer wherever it goes, not only over what it can select.
+    if buttons != MouseEventButtons::None && doc.pointer_capture_target(event.id).is_none() {
+        changed |= extend_selection(doc, event, x, y);
+    }
+
     let Some(hit) = doc.hit(x, y) else {
         return changed;
     };
@@ -306,77 +296,60 @@ pub(crate) fn handle_pointermove(
         doc.queue_ua_event(hit.node_id, DomEventData::MouseEnter(event.clone()));
     }
 
-    // `target` is the event's canonicalized target (never a layout-generated
-    // node), while the hit may be an anonymous block (e.g. bare text wrapped
-    // in an anonymous box). Compare against the hit's canonical DOM ancestor
-    // so selection drags keep working over anonymous blocks.
-    if doc.nearest_non_anonymous_ancestor(hit.node_id) != Some(target) {
-        return changed;
+    changed
+}
+
+/// Takes what is being selected as far as the pointer, in the field or on the page where it was
+/// pressed.
+fn extend_selection(doc: &mut BaseDocument, event: &BlitzPointerEvent, x: f32, y: f32) -> bool {
+    let pressed = doc.mousedown_node_id;
+    if let Some(field) = pressed.filter(|id| doc.text_input_mut(*id).is_some()) {
+        return extend_selection_of_field(doc, field, x, y);
     }
-
-    let node = &mut doc.nodes[target];
-    let Some(el) = node.data.downcast_element_mut() else {
-        // Handle text selection extension for non-element nodes
-        if buttons != MouseEventButtons::None
-            && doc.drag_mode == DragMode::Selecting
-            && doc.extend_text_selection_to_point(x, y)
-        {
-            changed = true;
-        }
-        return changed;
-    };
-
-    let disabled = el.attr(local_name!("disabled")).is_some();
-    if disabled {
-        return changed;
-    }
-
-    let final_layout = el.layout_data().final_layout;
-    if let SpecialElementData::TextInput(ref mut text_input_data) = el.special_data {
-        if buttons == MouseEventButtons::None {
-            return changed;
-        }
-
-        let mut content_box_offset = taffy::Point {
-            x: final_layout.padding.left + final_layout.border.left,
-            y: final_layout.padding.top + final_layout.border.top,
-        };
-        if !text_input_data.is_multiline {
-            let layout = text_input_data.editor.try_layout().unwrap();
-            let content_box_height = final_layout.content_box_height();
-            let input_height = layout.height() / layout.scale();
-            let y_offset = ((content_box_height - input_height) / 2.0).max(0.0);
-
-            content_box_offset.y += y_offset;
-        }
-
-        // Account for the input's scroll offset (stored in CSS pixels, scaled here to device
-        // pixels) when mapping the pointer location into the text content's coordinate space.
-        let scroll_offset = text_input_data.scroll_offset as f64 * doc.viewport.scale_f64();
-        let (scroll_x, scroll_y) = if text_input_data.is_multiline {
-            (0.0, scroll_offset)
-        } else {
-            (scroll_offset, 0.0)
-        };
-
-        let x = (hit.x - content_box_offset.x) as f64 * doc.viewport.scale_f64() + scroll_x;
-        let y = (hit.y - content_box_offset.y) as f64 * doc.viewport.scale_f64() + scroll_y;
-
-        text_input_data
-            .editor
-            .driver(&mut doc.font_ctx.lock().unwrap(), &mut doc.layout_ctx)
-            .extend_selection_to_point(x as f32, y as f32);
-
-        changed = true;
-    } else if event.is_mouse()
-        && buttons != MouseEventButtons::None
+    event.is_mouse()
         && doc.drag_mode == DragMode::Selecting
         && doc.extend_text_selection_to_point(x, y)
-    {
-        changed = true;
-    }
+}
 
-    changed
+fn extend_selection_of_field(doc: &mut BaseDocument, field: NodeId, x: f32, y: f32) -> bool {
+    let scale = doc.viewport.scale_f64();
+    let node = &doc.nodes[field];
+    let origin = node.absolute_position(0.0, 0.0);
+    let layout = *node.final_layout();
+    let Some(element) = doc.nodes[field].element_data_mut() else {
+        return false;
+    };
+    if element.has_attr(local_name!("disabled")) {
+        return false;
+    }
+    let Some(input) = element.text_input_data_mut() else {
+        return false;
+    };
+
+    let mut content = taffy::Point {
+        x: layout.padding.left + layout.border.left,
+        y: layout.padding.top + layout.border.top,
+    };
+    if !input.is_multiline
+        && let Some(text) = input.editor.try_layout()
+    {
+        let height = text.height() / text.scale();
+        content.y += ((layout.content_box_height() - height) / 2.0).max(0.0);
+    }
+    // In CSS pixels, as the rest until here.
+    let (scroll_x, scroll_y) = if input.is_multiline {
+        (0.0, input.scroll_offset)
+    } else {
+        (input.scroll_offset, 0.0)
+    };
+    let x = f64::from(x - origin.x - content.x + scroll_x) * scale;
+    let y = f64::from(y - origin.y - content.y + scroll_y) * scale;
+
+    input
+        .editor
+        .driver(&mut doc.font_ctx.lock().unwrap(), &mut doc.layout_ctx)
+        .extend_selection_to_point(x as f32, y as f32);
+    true
 }
 
 /// Record that the pointer has pressed, for counting clicks and detecting drags, and stop
@@ -510,7 +483,7 @@ pub(crate) fn handle_pointerdown(
         ClickTarget::Disabled => (),
         ClickTarget::SelectableText => {
             // Handle text selection for non-input elements
-            let place = doc.find_text_position(x, y);
+            let place = doc.text_to_begin_at(x, y);
             // Whoever asks for the menu of what is selected keeps that.
             if button == MouseEventButton::Secondary
                 && place.is_some_and(|place| is_selected(doc, place))

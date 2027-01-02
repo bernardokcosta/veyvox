@@ -300,7 +300,9 @@ impl Answer {
         Some((body, true))
     }
 
-    async fn chunk(&mut self) -> Option<Option<Bytes>> {
+    /// The next piece of the body, or `None` after the last one. Nothing at all if it breaks
+    /// off.
+    pub(crate) async fn chunk(&mut self) -> Option<Option<Bytes>> {
         self.0.chunk().await.ok()
     }
 }

@@ -10,11 +10,12 @@ use windows::{
     Win32::{
         Graphics::Direct3D11::ID3D11Texture2D,
         Media::MediaFoundation::{
-            CODECAPI_AVEncCommonMeanBitRate, CODECAPI_AVEncCommonRateControlMode,
-            CODECAPI_AVEncH264CABACEnable, CODECAPI_AVEncMPVDefaultBPictureCount,
-            CODECAPI_AVEncMPVGOPSize, CODECAPI_AVEncVideoForceKeyFrame, CODECAPI_AVLowLatencyMode,
-            ICodecAPI, IMFSample, IMFShutdown, IMFTransform, MF_E_TRANSFORM_STREAM_CHANGE,
-            MF_LOW_LATENCY, MF_MT_AVG_BITRATE, MF_MT_MPEG_SEQUENCE_HEADER, MF_MT_MPEG2_PROFILE,
+            CODECAPI_AVEncCommonBufferSize, CODECAPI_AVEncCommonMeanBitRate,
+            CODECAPI_AVEncCommonRateControlMode, CODECAPI_AVEncH264CABACEnable,
+            CODECAPI_AVEncMPVDefaultBPictureCount, CODECAPI_AVEncMPVGOPSize,
+            CODECAPI_AVEncVideoForceKeyFrame, CODECAPI_AVLowLatencyMode, ICodecAPI, IMFSample,
+            IMFShutdown, IMFTransform, MF_E_TRANSFORM_STREAM_CHANGE, MF_LOW_LATENCY,
+            MF_MT_AVG_BITRATE, MF_MT_MPEG_SEQUENCE_HEADER, MF_MT_MPEG2_PROFILE,
             MF_TRANSFORM_ASYNC_UNLOCK, MFCreateDXGISurfaceBuffer, MFCreateSample,
             MFSampleExtension_CleanPoint, MFT_MESSAGE_COMMAND_FLUSH,
             MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, MFT_MESSAGE_NOTIFY_END_STREAMING,
@@ -29,14 +30,13 @@ use windows::{
 
 use super::{
     bring::{Bringer, on_card},
-    card::Card,
+    card::{Card, hurry},
     events, media,
     surface::{CardPicture, Colours, Pool, Taken},
 };
 use crate::{
     CodecError, Encoded, Encoder, EncoderOutput, EncoderSetup, Picture, Profile, Stamp, annex_b,
     inbox::{Inbox, Task, Waiting},
-    steady::for_steady_pictures,
 };
 
 /// How many pictures the encoder has at once. More than this is only delay.
@@ -59,8 +59,6 @@ pub(super) struct CardEncoder {
 struct Running {
     inbox: Arc<Inbox>,
     output: Arc<dyn EncoderOutput>,
-    /// Pictures per second it was made for.
-    rate: u32,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -83,6 +81,10 @@ impl Encoder for CardEncoder {
         true
     }
 
+    fn holds_rate(&self) -> bool {
+        true
+    }
+
     fn start(
         &mut self,
         setup: &EncoderSetup,
@@ -98,13 +100,14 @@ impl Encoder for CardEncoder {
             return Err(CodecError::Unsupported("a picture with an odd side"));
         }
 
-        let inbox = Arc::new(Inbox::default());
+        let inbox = Arc::new(Inbox::new(&setup));
         let (tell, told) = mpsc::sync_channel(1);
         let of_thread = (Arc::clone(&inbox), Arc::clone(&output));
         let thread = thread::Builder::new()
             .name("encoder".into())
             .spawn(move || {
                 let (inbox, output) = of_thread;
+                hurry();
                 match Session::open(&setup, &inbox, output) {
                     Ok(mut session) => {
                         // Whoever started it waits for this.
@@ -121,7 +124,6 @@ impl Encoder for CardEncoder {
         self.running = Some(Running {
             inbox,
             output,
-            rate: setup.rate,
             thread: Some(thread),
         });
         opened.map_err(|error| {
@@ -151,14 +153,9 @@ impl Encoder for CardEncoder {
         Ok(())
     }
 
-    fn set_rate(&mut self, bitrate: u32, rate: f64) {
-        // Without any there are no pictures either, and encoders do not know such a number.
-        if let Some(running) = &self.running
-            && bitrate > 0
-        {
-            running
-                .inbox
-                .set_rate(for_steady_pictures(bitrate, rate, running.rate));
+    fn set_rate(&mut self, bitrate: u32, _rate: f64) {
+        if let Some(running) = &self.running {
+            running.inbox.set_rate(bitrate);
         }
     }
 
@@ -283,6 +280,11 @@ impl Session {
                 VARIANT::from(bitrate),
             ),
             (
+                "how much one picture may take",
+                &CODECAPI_AVEncCommonBufferSize,
+                VARIANT::from(buffer(bitrate, rate)),
+            ),
+            (
                 "low latency",
                 &CODECAPI_AVLowLatencyMode,
                 VARIANT::from(true),
@@ -346,22 +348,35 @@ impl Session {
         loop {
             let done = match inbox.wait(MOST_INSIDE) {
                 Task::Stop => return,
-                Task::Take => self.take(),
-                Task::Give(waiting) => self.give(&waiting),
-                Task::Rate(bitrate) => {
-                    // It goes on with the last one.
-                    if let Err(error) =
-                        self.set(&CODECAPI_AVEncCommonMeanBitRate, &VARIANT::from(bitrate))
-                    {
-                        tracing::warn!(bitrate, %error, "the encoder refuses a bitrate");
-                    }
+                Task::Take => self.take(inbox),
+                Task::LeaveOut(stamp) => {
+                    self.output.dropped(stamp);
                     Ok(())
+                }
+                Task::Give(waiting, bitrate) => {
+                    if let Some(bitrate) = bitrate {
+                        self.allow(bitrate);
+                    }
+                    self.give(&waiting)
                 }
             };
             if let Err(error) = done {
                 tracing::warn!(%error, "the encoder of the graphics card failed");
                 inbox.fail(error.to_string());
             }
+        }
+    }
+
+    fn allow(&self, bitrate: u32) {
+        // Without it, as with some encoders, only the sizes of the pictures differ more.
+        let _ = self.set(
+            &CODECAPI_AVEncCommonBufferSize,
+            &VARIANT::from(buffer(bitrate, self.setup.rate)),
+        );
+        let value = VARIANT::from(bitrate);
+        if let Err(error) = self.set(&CODECAPI_AVEncCommonMeanBitRate, &value) {
+            // It goes on with the last one.
+            tracing::warn!(bitrate, %error, "the encoder refuses a bitrate");
         }
     }
 
@@ -410,7 +425,7 @@ impl Session {
         Ok((taken.texture().clone(), Kept::Own(taken)))
     }
 
-    fn take(&mut self) -> Result<()> {
+    fn take(&mut self, inbox: &Inbox) -> Result<()> {
         let sample = match media::take_output(&self.codec, None) {
             Ok(sample) => sample.ok_or_else(Error::empty)?,
             Err(error) if error.code() == MF_E_TRANSFORM_STREAM_CHANGE => {
@@ -437,16 +452,18 @@ impl Session {
 
         // What went in before this and did not come out was left out by the encoder.
         while let Some(late) = self.inside.pop_front_if(|one| one.time < time) {
+            inbox.spent(0);
             self.output.dropped(late.stamp);
         }
         match self.inside.pop_front_if(|one| one.time == time) {
-            Some(own) => self.deliver(&sample, own.stamp, is_key),
+            Some(own) => self.deliver(&sample, own.stamp, is_key, inbox),
             None => Ok(()),
         }
     }
 
-    fn deliver(&self, sample: &IMFSample, stamp: Stamp, is_key: bool) -> Result<()> {
+    fn deliver(&self, sample: &IMFSample, stamp: Stamp, is_key: bool, inbox: &Inbox) -> Result<()> {
         media::with_bytes(sample, |bytes| {
+            inbox.spent(bytes.len());
             let complete: Vec<u8>;
             let needs_sequence = is_key && !annex_b::has_sequence(self.setup.profile, bytes);
             let bytes = if needs_sequence && !self.sequence.is_empty() {
@@ -463,6 +480,14 @@ impl Session {
             });
         })
     }
+}
+
+/// How many bytes the encoder may save up for one picture: somewhat more than its share. By
+/// itself an encoder of AMD takes up to fifty times as much when a screen begins to move, and
+/// nothing else comes through until that was sent.
+const fn buffer(bitrate: u32, rate: u32) -> u32 {
+    let share = bitrate / (if rate == 0 { 1 } else { rate }) / 8;
+    share + share / 3
 }
 
 impl Drop for Session {

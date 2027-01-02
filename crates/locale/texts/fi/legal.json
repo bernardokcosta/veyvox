@@ -70,8 +70,8 @@
       "text": "Tietokonesovellus tunnistaa pelit ja musiikin ja näyttää ne kavereillesi sekä ihmisille, joiden kanssa olet samassa tilassa tai keskustelussa. Tähän voi sisältyä selaimessasi soivan sisällön nimi. Voit poistaa tämän käytöstä asetuksissa kohdassa yksityisyys. Silloin mitään siitä ei lähetetä."
     },
     "reports": {
-      "title": "5. Virheraportit ja suorat yhteydet",
-      "text": "Jos jokin epäonnistuu sovelluksessa tai sivulla, se kertoo käyttämällesi palvelimelle, mikä epäonnistui, missä kohdassa koodia, kuinka usein ja millä versiolla ja järjestelmällä. Raporteissa ei ole viestejä, nimiä, tiedostoja eikä tiliäsi. Ne on tarkoitettu palvelimen ylläpitäjälle, eikä niitä lähetetä meille. Tämä on päällä, ellet poista sitä käytöstä asetusten yksityisyysosiossa.\nJos ylläpitäjä sallii sen, jotkin pelit yhdistävät pelaajat suoraan toisiinsa. Muut pelaajat voivat silloin nähdä IP-osoitteesi. Voit poistaa tämän käytöstä samassa paikassa. Silloin pelit kulkevat vain palvelimen kautta."
+      "title": "5. Virheraportit",
+      "text": "Jos jokin epäonnistuu sovelluksessa tai sivulla, se kertoo käyttämällesi palvelimelle, mikä epäonnistui, missä kohdassa koodia, kuinka usein ja millä versiolla ja järjestelmällä. Raporteissa ei ole viestejä, nimiä, tiedostoja eikä tiliäsi. Ne on tarkoitettu palvelimen ylläpitäjälle, eikä niitä lähetetä meille. Tämä on päällä, ellet poista sitä käytöstä asetusten yksityisyysosiossa."
     },
     "others": {
       "title": "6. Muut, joihin laitteesi ottaa yhteyttä",

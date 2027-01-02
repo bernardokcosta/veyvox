@@ -215,17 +215,15 @@ remove_old_servers() {
 }
 
 say_what_changed() {
-  local media game stun
+  local media game
   media="$(env_val MEDIA_PORT)"
   game="$(env_val GAME_PORT)"
-  stun="$(env_val GAME_STUN_PORT)"
   echo ""
   success "This instance runs Veyvox $("${DOCKER[@]}" exec "$CONTAINER" veyvox version 2>/dev/null || true)"
   echo ""
   echo -e "  ${BOLD}Open these ports${NC} in the firewall of your provider and forward them on your router:"
   echo "    ${media:-50000}/UDP and ${media:-50000}/TCP   voice, video and screen share"
   echo "    ${game:-7777}/UDP                real-time games"
-  echo "    ${stun:-7778}/UDP                optional: games that connect players directly"
   echo "  The ones LiveKit used can be closed: 3478/UDP, 7881/TCP and 50001-60000/UDP."
   echo ""
   echo "  They do not go through a tunnel, a proxy or Cloudflare. If DOMAIN leads to one of"

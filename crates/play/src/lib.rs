@@ -1,5 +1,5 @@
 //! Carries real-time games: what one player does reaches the others, or the rules of the
-//! game that are calculated here 128 times a second.
+//! game that are calculated here many times a second.
 //!
 //! The server starts this program, tells it who may enter which room, and hears from
 //! it what games say. It knows no accounts and has no database.
@@ -12,7 +12,6 @@ mod relay;
 mod room;
 mod rooms;
 mod simulation;
-mod stun;
 mod wire;
 
 use std::sync::Arc;
@@ -20,7 +19,6 @@ use std::sync::Arc;
 use anyhow::Result;
 use tokio::{
     io::{AsyncRead, AsyncWrite, AsyncWriteExt as _, BufReader, BufWriter},
-    net::UdpSocket,
     sync::mpsc,
 };
 use veyvox_protocol::play::FromPlay;
@@ -46,21 +44,12 @@ pub async fn run(
 ) -> Result<()> {
     let (door, certificate) = Door::open(config)?;
     let relay = relay::open().await?;
-    let stun = UdpSocket::bind(&*config.addresses(config.stun_port)).await;
-    if let Err(error) = &stun {
-        tracing::warn!(%error, port = config.stun_port, "players are not told their address");
-    }
-    let stun = stun.ok();
     let (events, written) = mpsc::channel(EVENTS);
     let rooms = Arc::new(Rooms::new(Simulations::new()?, events.clone()));
 
     let started = FromPlay::Started {
         port: door.port(),
         relay_port: relay.local_addr()?.port(),
-        stun_port: match &stun {
-            Some(socket) => Some(socket.local_addr()?.port()),
-            None => None,
-        },
         certificate,
     };
     tracing::info!("games on UDP port {}", door.port());
@@ -69,7 +58,6 @@ pub async fn run(
     events.send(started).await?;
     let door = tokio::spawn(door.keep(rooms.clone(), events));
     let relay = tokio::spawn(relay::keep(relay, rooms.clone()));
-    let stun = stun.map(|socket| tokio::spawn(stun::keep(socket)));
 
     let mut orders = BufReader::new(orders);
     let result = loop {
@@ -81,7 +69,7 @@ pub async fn run(
         }
     };
 
-    for task in [door, relay].into_iter().chain(stun) {
+    for task in [door, relay] {
         task.abort();
     }
     writer.abort();

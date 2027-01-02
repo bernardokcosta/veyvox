@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 pub use veyvox_call::engine::Place;
 use veyvox_domain::ids::{ConversationId, SpaceId, UserId};
-use veyvox_protocol::games::{Admission, Capabilities, Features};
+use veyvox_protocol::games::Admission;
 
 use crate::realtime::{NoAdmission, People};
 
@@ -74,10 +74,6 @@ pub struct GamePage {
     pub locale: String,
     /// Whether to move less.
     pub reduced_motion: bool,
-    /// What the game offers besides playing.
-    pub capabilities: Capabilities,
-    /// What it may do in this room.
-    pub features: Features,
     /// How it may be heard.
     pub audio: Audio,
     /// What is between it and whoever plays, if anything is.
@@ -192,6 +188,8 @@ pub struct PageCanvas {
     pub scale: f64,
     /// Pictures a second, at most.
     pub rate: u32,
+    /// The screen that it is on, by the number of the system for it. Only Windows has one.
+    pub screen: Option<u64>,
     /// Whether the window cannot have them from the graphics card.
     pub in_memory: bool,
 }
@@ -325,8 +323,6 @@ pub enum Fact {
     People(People),
     /// Whether this client is in the call.
     InCall(bool),
-    /// What the game offers besides playing.
-    Capabilities(Capabilities),
     /// How it has the screen now.
     Presentation(Presentation),
     /// The server says that something in the room is different.
@@ -410,6 +406,9 @@ pub struct Refusal {
 pub enum Wish {
     /// Its page started, or started again.
     Ready,
+    /// To say that its page speaks another version of the messages than this client, so that
+    /// it cannot be played.
+    Outdated,
     /// An answer from the server.
     Ask(Question),
     /// To be let in to the other players: [`PageOrder::Admission`] answers.

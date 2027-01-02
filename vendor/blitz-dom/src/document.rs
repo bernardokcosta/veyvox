@@ -3153,11 +3153,13 @@ impl BaseDocument {
     /// Extend text selection to the given point. Returns true if selection was updated.
     /// This is a convenience method that combines find_text_position and update_selection_focus.
     pub fn extend_text_selection_to_point(&mut self, x: f32, y: f32) -> bool {
-        if !self.text_selection.anchor.is_some() {
+        let lookup = |parent, index| self.find_anonymous_block_by_index(parent, index);
+        let Some(anchor) = self.text_selection.anchor.resolve_node_id(lookup) else {
             return false;
-        }
+        };
 
-        if let Some((node, offset)) = self.find_text_position(x, y) {
+        // Veyvox: it follows the pointer where there is no text, too.
+        if let Some((node, offset)) = self.text_to_extend_to(anchor, x, y) {
             self.update_selection_focus(node, offset);
             self.shell_provider.request_redraw();
             true
@@ -3205,8 +3207,9 @@ impl BaseDocument {
                 continue;
             }
 
+            // Veyvox: each of them is a line of its own, as in a browser.
             if !result.is_empty() {
-                result.push(' ');
+                result.push('\n');
             }
             let text = &inline_layout.text[*start..*end];
             result.extend(
@@ -3302,6 +3305,10 @@ impl BaseDocument {
             let Some(node) = self.get_node(node_id) else {
                 continue;
             };
+            // Veyvox: what lies between and cannot be selected stays out.
+            if !self.can_select_text(node_id) {
+                continue;
+            }
             let Some(element_data) = node.element_data() else {
                 continue;
             };

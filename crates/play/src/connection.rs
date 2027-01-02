@@ -1,23 +1,30 @@
 //! What both kinds of connection do: read what a player says, no faster than they may
 //! say it, and write what is for them.
 
-use std::{io, sync::Arc, time::Instant};
+use std::{
+    io,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use bytes::{BufMut as _, Bytes, BytesMut};
 use tokio::{
     io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _},
     sync::{Notify, mpsc},
-    time::sleep,
+    time::{MissedTickBehavior, interval, sleep},
 };
 
 use crate::{
     pace::Pace,
     room::{Fast, Link, Room},
-    wire::{MAX_FRAME, Message, Way},
+    wire::{self, MAX_FRAME, Message, Way},
 };
 
 /// Reliable messages that wait for a player. At a normal rate that is a few seconds.
 const RELIABLE_QUEUE: usize = 256;
+
+/// How often it is measured how far away a player is.
+const MEASURE: Duration = Duration::from_millis(250);
 
 /// A way to a new player, and what comes out at their end.
 pub(crate) fn link(fast: Fast) -> (Link, mpsc::Receiver<Bytes>) {
@@ -26,6 +33,8 @@ pub(crate) fn link(fast: Fast) -> (Link, mpsc::Receiver<Bytes>) {
         fast,
         reliable,
         end: Arc::new(Notify::new()),
+        since: Instant::now(),
+        distance: Arc::default(),
     };
     (link, waiting)
 }
@@ -38,6 +47,17 @@ pub(crate) struct Voice<'a> {
 }
 
 impl Voice<'_> {
+    /// Asks the player for a sign again and again, for as long as they are there. The
+    /// answers say how long a message takes.
+    pub(crate) async fn measure(&self) {
+        let mut times = interval(MEASURE);
+        times.set_missed_tick_behavior(MissedTickBehavior::Delay);
+        loop {
+            times.tick().await;
+            self.link.send(wire::ping(self.link.age()), Way::Fast);
+        }
+    }
+
     /// Says a fast message in the room. One too many is dropped.
     pub(crate) fn say_fast(&self, bytes: Bytes, pace: &mut Pace) {
         if pace.take(bytes.len(), Instant::now()).is_ok()

@@ -26,6 +26,10 @@
     },
     "restartNow": "Khởi động lại ngay",
     "download": "Tải xuống",
-    "later": "Để sau"
+    "later": "Để sau",
+    "opening": {
+      "installing": "Đang cài đặt {{version}}. Veyvox sẽ tự mở lại.",
+      "skip": "Mở ngay, cập nhật sau"
+    }
   }
 }

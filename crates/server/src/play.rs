@@ -35,7 +35,7 @@ use crate::{Server, http::answer::Failed};
 /// What the program is called, next to this one.
 pub(crate) const NAME: &str = "veyvox-play";
 /// The settings that are for it.
-pub(crate) const VARIABLES: [&str; 3] = ["GAME_PORT", "GAME_STUN_PORT", "GAME_LISTEN"];
+pub(crate) const VARIABLES: [&str; 2] = ["GAME_PORT", "GAME_LISTEN"];
 
 /// What it said and is not handed on yet.
 const NEWS: usize = 256;
@@ -61,7 +61,6 @@ pub fn start(app: &App, program: Option<process::Program>) {
                 News::Said(FromPlay::Started {
                     port,
                     relay_port,
-                    stun_port,
                     certificate,
                 }) => {
                     if let Some(orders) = link.take() {
@@ -69,7 +68,6 @@ pub fn start(app: &App, program: Option<process::Program>) {
                             orders,
                             port,
                             relay_port,
-                            stun_port,
                             certificate,
                         });
                     }

@@ -151,7 +151,9 @@ A game brings its own texts and is told the language ([games-platform.md](games-
 2. a number without one of the forms of its language, or forms where English has none;
 3. other placeholders or marks than in English;
 4. a text that is the same as in English and is not in the allowlist;
-5. a key in the code of `crates/` that does not exist.
+5. a key in the code of `crates/` that does not exist;
+6. an English text that no code asks for, by its name or by what its name begins with. Those of `errors` are apart:
+   the server says which of them it means.
 
 It names all it finds at once. What a language lacks is no finding.
 

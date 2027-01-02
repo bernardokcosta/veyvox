@@ -185,7 +185,6 @@
       "terms": "Ketentuan dan privasi"
     },
     "logOut": "Keluar",
-    "backToMenu": "Kembali ke menu pengaturan",
     "more": "Lainnya"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Kustomisasi Profil",
       "avatar": {
         "label": "Avatar",
-        "alt": "Avatar Anda",
         "change": "Ubah Avatar",
         "uploadFailed": "Gagal mengunggah avatar",
         "cropTitle": "Pangkas Avatar"
@@ -249,7 +247,6 @@
       "tooShort": "Kata sandi baru minimal {{min}} karakter",
       "mismatch": "Kata sandi tidak cocok",
       "changed": "Kata sandi diubah",
-      "changeFailed": "Gagal mengubah kata sandi",
       "submit": "Ubah Kata Sandi",
       "submitting": "Mengubah…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Hapus Akun"
     },
     "save": {
-      "updated": "Profil diperbarui",
-      "failed": "Gagal memperbarui profil"
+      "updated": "Profil diperbarui"
     },
     "deletion": {
       "title": "Hapus Akun",
@@ -286,13 +282,7 @@
         "deleting": "Menghapus…"
       },
       "complete": {
-        "title": "Akun dihapus",
-        "redirecting": "Mengalihkan ke masuk…"
-      },
-      "errors": {
-        "usernameMismatch": "Nama pengguna tidak cocok",
-        "spacesFailed": "Gagal memproses ruang",
-        "deleteFailed": "Gagal menghapus akun"
+        "title": "Akun dihapus"
       }
     }
   },
@@ -344,11 +334,6 @@
         "manualNameLabel": "Nama {{name}}",
         "save": "Simpan"
       }
-    },
-    "direct": {
-      "sectionTitle": "Koneksi langsung",
-      "label": "Izinkan koneksi langsung dalam game (peer-to-peer)",
-      "description": "Beberapa game dapat menghubungkan perangkat Anda langsung ke pemain lain sehingga lebih cepat. Pemain lain kemudian dapat melihat alamat IP Anda. Jika ini dimatikan, tidak ada yang pernah terhubung langsung dengan Anda, dan game berjalan melalui server. Berlaku mulai ruang game berikutnya yang Anda buka."
     },
     "reports": {
       "sectionTitle": "Laporan kesalahan",
@@ -440,7 +425,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Versi {{version}}",
       "checking": "Memeriksa pembaruan…",
       "checkingShort": "Memeriksa…",
@@ -594,8 +578,7 @@
       "change": "Ubah avatar",
       "remove": "Hapus avatar",
       "cropTitle": "Pangkas avatar bot",
-      "uploadFailed": "Gagal mengunggah avatar",
-      "notImage": "Pilih berkas gambar"
+      "uploadFailed": "Gagal mengunggah avatar"
     },
     "spaces": {
       "title": "Tambah ke ruang",

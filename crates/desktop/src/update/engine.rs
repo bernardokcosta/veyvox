@@ -9,7 +9,7 @@ use veyvox_update::{Arch, Key, Kind, System, Version};
 use super::{Release, Source, Trouble, store::Store, trusted};
 
 /// Every release, also those before the newest.
-const RELEASES: &str = "https://github.com/bernardokcosta/veyvox/releases/download/";
+pub(super) const RELEASES: &str = "https://github.com/bernardokcosta/veyvox/releases/download/";
 
 /// Where the engine for pages is.
 #[derive(Debug, Clone)]

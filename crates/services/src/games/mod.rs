@@ -50,7 +50,7 @@ use crate::{
 };
 
 pub use self::{
-    progression::{Page, Rank, Ranking},
+    progression::{Page, Profile, Rank, Ranking},
     rooms::{Query, RoomId},
 };
 

@@ -31,6 +31,9 @@ packaged is in [clients.md](clients.md), and what it trusts in [desktop-security
   them at the corners (`crates/desktop/src/shell/grip.rs`). macOS does that itself.
 - Windows 11 does not show its suggestions for the place of a window over the button that maximizes. The
   keys for them and dragging to an edge of the screen work.
+- What fills the screen covers the taskbar too, also in a window that was maximized before. On Windows
+  `crates/platform/src/system/windows/frame.rs` sees to that: winit keeps a maximized window out of the
+  taskbar even then.
 - The window that appears when the app failed has the bar of the system: it has to work without the app.
 
 ## Tray

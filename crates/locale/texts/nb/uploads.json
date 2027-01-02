@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "Ikke autentisert for denne instansen",
-    "invalidResponse": "Kunne ikke tolke opplastingssvaret",
     "uploadError": "Opplastingsfeil",
     "downloadError": "Nedlastingsfeil",
     "fileUnavailable": "Filen er ikke lenger tilgjengelig — forkast og last opp igjen",
-    "noDestination": "Ingen destinasjonshåndtak — kan ikke fortsette",
-    "destinationMissing": "Destinasjonshåndtak mangler",
-    "permissionDenied": "Tilgang nektet",
-    "lostDownload": "Nedlastingen kan ikke fortsettes — bytes tapt. Start nedlastingen på nytt.",
-    "uploadHandleMissing": "Filhåndtak mangler — forkast og last opp igjen",
-    "downloadHandleMissing": "Destinasjonshåndtak mangler — start nedlastingen på nytt",
-    "downloadFailed": "Nedlasting mislyktes: {{status}}",
-    "resumeFailed": "Fortsettelse mislyktes: {{status}}"
+    "permissionDenied": "Tilgang nektet"
   },
   "transfers": {
     "title": "Overføringer",

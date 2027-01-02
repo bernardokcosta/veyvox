@@ -12,6 +12,7 @@
 //! | `message(seat, reliable, address, length)` | what a player says |
 //! | `tick()` | one step in time |
 //! | `hear(address, length)` | JSON from the part of the game in the server. May be missing |
+//! | `latency(seat, microseconds)` | how long a message takes to a player and back, a few times a second. May be missing |
 //!
 //! and may import from `veyvox`
 //!
@@ -25,7 +26,7 @@
 //! calculates the same in a browser, which can then show a player's own steps before
 //! the server confirms them.
 
-use std::{path::Path, sync::Weak};
+use std::sync::Weak;
 
 use anyhow::{Context as _, Result, bail};
 use serde_json::Value;
@@ -48,7 +49,7 @@ const IMPORTS: &str = "veyvox";
 const EVERYBODY: u32 = 255;
 
 /// How much memory a game may use.
-const MEMORY: usize = 64 * 1024 * 1024;
+const MEMORY: usize = 128 * 1024 * 1024;
 /// How long the start may take, in steps of [`super::CLOCK`]: 5 seconds. It may build a
 /// whole map.
 const START: u64 = 500;
@@ -83,17 +84,13 @@ pub(super) struct Module {
     message: TypedFunc<(u32, u32, u32, u32), ()>,
     tick: TypedFunc<(), ()>,
     hear: Option<TypedFunc<(u32, u32), ()>>,
+    latency: Option<TypedFunc<(u32, u32), ()>>,
 }
 
 impl Module {
-    /// Loads and starts it.
-    pub(super) fn load(
-        engine: &Engine,
-        path: &Path,
-        setup: &Value,
-        outside: Outside,
-    ) -> Result<Self> {
-        let module = wasmtime::Module::from_file(engine, path)?;
+    /// Starts it.
+    pub(super) fn start(rules: &wasmtime::Module, setup: &Value, outside: Outside) -> Result<Self> {
+        let engine = rules.engine();
         let mut store = Store::new(
             engine,
             Inside {
@@ -108,7 +105,7 @@ impl Module {
         store.limiter(|inside| &mut inside.limits);
         store.set_epoch_deadline(START);
 
-        let instance = imports(engine)?.instantiate(&mut store, &module)?;
+        let instance = imports(engine)?.instantiate(&mut store, rules)?;
         let mut game = Self::find(store, &instance)?;
         let start = instance.get_typed_func::<(u32, u32), ()>(&mut game.store, "start")?;
 
@@ -119,6 +116,13 @@ impl Module {
     }
 
     fn find(mut store: Store<Inside>, instance: &Instance) -> Result<Self> {
+        let mut optional = |name| {
+            instance
+                .get_func(&mut store, name)
+                .map(|function| function.typed(&store))
+                .transpose()
+        };
+        let (hear, latency) = (optional("hear")?, optional("latency")?);
         Ok(Self {
             memory: instance
                 .get_memory(&mut store, "memory")
@@ -128,10 +132,8 @@ impl Module {
             leave: instance.get_typed_func(&mut store, "leave")?,
             message: instance.get_typed_func(&mut store, "message")?,
             tick: instance.get_typed_func(&mut store, "tick")?,
-            hear: instance
-                .get_func(&mut store, "hear")
-                .map(|hear| hear.typed(&store))
-                .transpose()?,
+            hear,
+            latency,
             store,
         })
     }
@@ -153,6 +155,11 @@ impl Module {
                     &mut self.store,
                     (u32::from(*seat), is_reliable, address, length),
                 )?;
+            }
+            Input::Latency { seat, microseconds } => {
+                if let Some(latency) = &self.latency {
+                    latency.call(&mut self.store, (u32::from(*seat), *microseconds))?;
+                }
             }
             Input::Tell(message) => {
                 if let Some(hear) = self.hear.clone() {

@@ -47,6 +47,25 @@ impl Visit {
     }
 }
 
+#[tokio::test]
+async fn a_feed_tells_of_the_newest_version_wherever_it_is() {
+    let visit = Visit::begin().await;
+    let link = |version: &str| {
+        format!(r#"<link href="https://example.com/a/b/releases/tag/v{version}"/>"#)
+    };
+    let text = ["1.19.0-beta-9", "1.19.0-beta-10", "1.18.7", "nonsense"].map(link);
+    visit
+        .shop
+        .put("feed", Answer::File(text.concat().into_bytes()));
+    let feed = visit.shop.address.join("feed").unwrap();
+
+    let newest = visit.source.newest(feed.clone()).await.unwrap();
+    assert_eq!(newest, Some("1.19.0-beta-10".parse().unwrap()));
+
+    visit.shop.put("feed", Answer::File(b"nothing".to_vec()));
+    assert_eq!(visit.source.newest(feed).await.unwrap(), None);
+}
+
 /// Large enough to come in several pieces.
 fn content() -> Vec<u8> {
     (0..300_000_u32).map(|it| it.to_le_bytes()[0]).collect()
@@ -200,6 +219,33 @@ async fn a_package_that_is_another_file_is_refused_and_removed() {
     assert!(matches!(result, Err(Trouble::TooLarge)));
     assert_eq!(visit.kept(), 0);
     assert_eq!(visit.shop.asked(NAME), [None, None]);
+}
+
+/// As a virus scanner does with what was only just written.
+#[cfg(windows)]
+#[tokio::test]
+async fn a_file_that_another_program_holds_is_removed_when_it_lets_go() {
+    use std::os::windows::fs::OpenOptionsExt as _;
+
+    const READ_AND_WRITE: u32 = 3;
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join(NAME);
+    fs::write(&path, b"abc").unwrap();
+    let held = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(READ_AND_WRITE)
+        .open(&path)
+        .unwrap();
+    assert!(fs::remove_file(&path).is_err());
+
+    let letting_go = async {
+        sleep(Duration::from_millis(40)).await;
+        drop(held);
+    };
+    let (removed, ()) = tokio::join!(remove(&path), letting_go);
+
+    assert!(removed.is_ok());
+    assert!(!path.exists());
 }
 
 #[tokio::test]

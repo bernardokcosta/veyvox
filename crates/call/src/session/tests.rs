@@ -1216,7 +1216,7 @@ fn a_computer_that_cannot_keep_up_shares_fewer_pictures() {
         is_share_overloaded: Some(true),
         ..Counters::default()
     };
-    for _ in 0..12 {
+    for _ in 0..7 {
         scene.now += seconds(1);
         scene.act(|it, now| it.heard(EngineNews::Counters(1, counters), now));
     }
@@ -1271,6 +1271,30 @@ fn a_share_gets_smaller_on_a_narrow_upload() {
     let capture = scene.setup.screen.as_ref().unwrap().capture;
     assert_eq!(capture.size, Some((1280, 720)));
     assert_eq!(scene.published(), [Source::Screen]);
+}
+
+#[test]
+fn a_share_of_which_hardly_anything_comes_through_gets_smaller_at_once() {
+    let size_after = |given: u64, shown: u64| {
+        let mut scene = Scene::sharing();
+        let mut counters = Counters {
+            is_share_overloaded: Some(false),
+            ..Counters::default()
+        };
+        for _ in 0..7 {
+            scene.now += seconds(1);
+            counters.share_given += given;
+            counters.share_shown += shown;
+            scene.act(|it, now| it.heard(EngineNews::Counters(1, counters), now));
+        }
+        scene.setup.screen.as_ref().unwrap().capture.size
+    };
+
+    assert_eq!(size_after(60, 58), Some((1920, 1080)));
+    assert_eq!(size_after(60, 5), Some((1280, 720)));
+    // A screen on which nothing happens, and one that nobody watches.
+    assert_eq!(size_after(2, 1), Some((1920, 1080)));
+    assert_eq!(size_after(60, 0), Some((1920, 1080)));
 }
 
 #[test]

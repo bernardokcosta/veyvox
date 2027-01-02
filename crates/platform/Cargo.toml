@@ -11,11 +11,9 @@ publish.workspace = true
 image = { workspace = true, features = ["png"] }
 parking_lot.workspace = true
 raw-window-handle.workspace = true
-serde_json.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-url.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 tray-icon.workspace = true
@@ -92,6 +90,9 @@ objc2-foundation = { workspace = true, features = [
 objc2-service-management.workspace = true
 objc2-user-notifications.workspace = true
 tray-icon.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+windows = { workspace = true, features = ["Win32_Security", "Win32_System_StationsAndDesktops"] }
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 x11rb = { workspace = true, features = ["xinput", "xtest"] }

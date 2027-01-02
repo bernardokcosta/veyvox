@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Bookmark",
-    "remove": "Remove bookmark"
-  },
   "menu": {
     "add": "Bookmark message",
     "remove": "Remove bookmark"

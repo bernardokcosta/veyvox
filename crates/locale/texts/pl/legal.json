@@ -70,8 +70,8 @@
       "text": "Aplikacja na komputery rozpoznaje gry i muzykę i pokazuje je twoim znajomym oraz osobom, z którymi dzielisz przestrzeń lub konwersację. Może to obejmować tytuł tego, co jest odtwarzane w twojej przeglądarce. Możesz to wyłączyć w ustawieniach, w sekcji prywatności. Wtedy nic z tego nie jest wysyłane."
     },
     "reports": {
-      "title": "5. Zgłoszenia błędów i połączenia bezpośrednie",
-      "text": "Jeśli coś zawiedzie w aplikacji lub na stronie, informuje ona serwer, z którego korzystasz, co zawiodło, w którym miejscu kodu, ile razy oraz w jakiej wersji i systemie. Te zgłoszenia nie zawierają wiadomości, nazw, plików ani twojego konta. Są dla operatora serwera i nie są wysyłane do nas. Jest to włączone, chyba że wyłączysz to w ustawieniach, w sekcji prywatność.\nJeśli operator na to zezwoli, niektóre gry łączą graczy bezpośrednio ze sobą. Inni gracze mogą wtedy zobaczyć twój adres IP. Możesz to wyłączyć w tym samym miejscu. Wtedy gry działają tylko przez serwer."
+      "title": "5. Zgłoszenia błędów",
+      "text": "Jeśli coś zawiedzie w aplikacji lub na stronie, informuje ona serwer, z którego korzystasz, co zawiodło, w którym miejscu kodu, ile razy oraz w jakiej wersji i systemie. Te zgłoszenia nie zawierają wiadomości, nazw, plików ani twojego konta. Są dla operatora serwera i nie są wysyłane do nas. Jest to włączone, chyba że wyłączysz to w ustawieniach, w sekcji prywatność."
     },
     "others": {
       "title": "6. Inni, z którymi łączy się twoje urządzenie",

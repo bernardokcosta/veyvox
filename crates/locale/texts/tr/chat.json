@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Yeni sekmede açıldı",
     "copiedGifLink": "GIF bağlantısı kopyalandı",
     "copiedImageLink": "Görsel bağlantısı kopyalandı",
-    "uploadExpired": "\"{{content}}\" gönderilemedi — yüklemenin süresi doldu.",
-    "attachmentOnly": "(yalnızca ek)",
-    "copiedImage": "Görsel kopyalandı",
-    "copyImageFailed": "Görsel kopyalanamadı",
-    "sendExpired": "\"{{content}}\" gönderilemedi: çok uzun süre bekledi."
+    "copiedImage": "Görsel kopyalandı"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Bilinmeyen rol"
     },
     "reactions": {
-      "picker": "Tepki seçici",
       "you": "Sen",
       "others_one": "{{count}} kişi daha",
       "others_other": "{{count}} kişi daha",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Bu kanalda mesaj gönderme iznin yok",
     "placeholder": {
-      "channel": "#{{name}} kanalına mesaj gönder",
-      "dm": "@{{name}} kişisine mesaj gönder"
+      "channel": "#{{name}} kanalına mesaj gönder"
     },
     "replyingTo": "Yanıtlanıyor",
     "cancelReply": "Yanıtı iptal et",
@@ -101,8 +94,6 @@
     "emojiPicker": "Emoji seçici",
     "send": "Gönder",
     "sendMessage": "Mesaj gönder",
-    "uploadFailed": "{{file}} yüklenemedi: {{reason}}",
-    "uploadFailedReason": "Yükleme başarısız",
     "typing": {
       "named_one": "{{names}} yazıyor",
       "named_other": "{{names}} yazıyor",
@@ -130,7 +121,6 @@
     "editMessage": "Mesajı düzenle",
     "deleteMessage": "Mesajı sil",
     "linkCopied": "Bağlantı kopyalandı",
-    "linkCopyFailed": "Bağlantı kopyalanamadı",
     "pinMessage": "Mesajı sabitle",
     "unpinMessage": "Sabitlemeyi kaldır"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Burada oynatılamıyor — indir",
-      "unsupportedFormat": "Desteklenmeyen video biçimi",
-      "unsupportedBrowser": "Tarayıcın video oynatmayı desteklemiyor."
-    },
-    "audio": {
-      "unsupportedBrowser": "Tarayıcın ses oynatmayı desteklemiyor."
+      "unsupportedFormat": "Desteklenmeyen video biçimi"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Komutlar",
-    "failed": "Komut gönderilemedi",
     "extraText": "Bu komut serbest metin almaz, ancak \"{{text}}\" kaldı. Seçenekleri başa, metni sona koy",
     "invalidOption": "{{option}} değeri bu komuta uymuyor.",
     "optionsTitle": "Parametreler",
@@ -229,7 +214,6 @@
     "dropImage": "Görseli buraya tıkla veya bırak",
     "pasteHint": "Panondan bir görsel de yapıştırabilirsin",
     "uploading": "Sticker ekleniyor…",
-    "singleImage": "Tek seferde bir görsel seç.",
     "invalidSize": "5 MB'a kadar boş olmayan bir görsel seç.",
     "invalidType": "Yalnızca PNG, JPEG, WebP ve GIF görselleri desteklenir.",
     "invalidImage": "Bu görsel önizlenemiyor. Geçerli bir görsel seç.",
@@ -254,13 +238,11 @@
     "search": "Sticker ara",
     "noResults": "Sticker bulunamadı",
     "store": "Sticker Mağazası",
-    "myCollection": "Sticker'larım",
     "packs": "Sticker Paketleri",
     "explore": "Keşfet",
     "myPacks": "Benim oluşturduklarım",
     "install": "Ekle",
     "installed": "Eklendi",
-    "uninstall": "Kaldır",
     "createPack": "Paket oluştur",
     "editPack": "Paketi düzenle",
     "packName": "Paket adı",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} çıkartma.",
     "stickersCount_other": "{{count}} çıkartma.",
     "noPacks": "Sticker paketi bulunamadı",
-    "viewPack": "Paketi görüntüle",
-    "saveDraft": "Taslak olarak kaydet",
-    "packCreated": "Paket başarıyla oluşturuldu",
-    "reviewSubmitted": "Yönetici incelemesine gönderildi",
     "reviews": "İnceleme",
     "noReviews": "İnceleme bekleyen sticker paketi yok",
     "approve": "Onayla",
@@ -293,10 +271,7 @@
     "creator": "Oluşturan",
     "viewStickers": "Sticker'ları görüntüle",
     "pendingReviewHint": "Yönetici incelemesinde; onaylandığında Keşfet'te listelenecek",
-    "invalidName": "100 karaktere kadar görünür bir ad seç.",
     "favoritesTitle": "Favori çıkartmalar",
-    "favorite": "Favori çıkartma",
-    "favorited": "Çıkartma favorilere eklendi.",
     "serverEmpty": "Bu alanın henüz çıkartma albümü yok.",
     "serverEmptyHint": "Alan yöneticisi Alan Ayarları → Alanın çıkartmaları bölümünden ekleyebilir."
   },
@@ -310,7 +285,6 @@
     "empty": "Henüz sabitlenen mesaj yok.",
     "jump": "Mesaja git",
     "unpin": "Sabitlemeyi kaldır",
-    "deletedMessage": "Mesaj silindi",
     "attachmentOnly": "Ek",
     "system": "{{actor}} <message>bir mesajı</message> sabitledi",
     "titleUnseen": "Sabitlenen mesajlar, yenileri var"

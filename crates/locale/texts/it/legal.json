@@ -70,8 +70,8 @@
       "text": "L’app per computer riconosce giochi e musica e li mostra ai tuoi amici e alle persone con cui condividi uno spazio o una conversazione. Può includere il titolo di ciò che è in riproduzione nel tuo browser. Puoi disattivarlo nelle impostazioni, sotto Privacy. In tal caso non viene inviato nulla di tutto questo."
     },
     "reports": {
-      "title": "5. Segnalazioni di errori e connessioni dirette",
-      "text": "Se qualcosa non funziona nell’app o nella pagina, questa dice al server che usi che cosa non ha funzionato, in quale punto del codice, quante volte e con quale versione e sistema. Queste segnalazioni non contengono messaggi, nomi, file né il tuo account. Sono per l’operatore del server e non vengono inviate a noi. È attivo a meno che tu non lo disattivi nelle impostazioni, alla voce privacy.\nSe l’operatore lo consente, alcuni giochi collegano i giocatori direttamente tra loro. Gli altri giocatori possono allora vedere il tuo indirizzo IP. Puoi disattivarlo nello stesso posto. In quel caso i giochi passano solo dal server."
+      "title": "5. Segnalazioni di errori",
+      "text": "Se qualcosa non funziona nell’app o nella pagina, questa dice al server che usi che cosa non ha funzionato, in quale punto del codice, quante volte e con quale versione e sistema. Queste segnalazioni non contengono messaggi, nomi, file né il tuo account. Sono per l’operatore del server e non vengono inviate a noi. È attivo a meno che tu non lo disattivi nelle impostazioni, alla voce privacy."
     },
     "others": {
       "title": "6. Gli altri che il tuo dispositivo contatta",

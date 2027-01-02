@@ -118,12 +118,18 @@ pub(crate) fn open(
         proxy: proxy.clone(),
         window: Arc::default(),
     };
-    updater.begin({
+    updater.begin(false, {
         let door = door.clone();
         move || door.leave()
     });
     let next = Rc::<Cell<Option<Restart>>>::default();
     let language = language(files);
+    let clipboard = Clipboard::open(true)
+        .inspect_err(|error| tracing::warn!(%error, "nothing can be copied"))
+        .ok();
+    if let Some(clipboard) = &clipboard {
+        blitz_shell::set_text_clipboard(Box::new(clipboard.clone()));
+    }
     let helper = Rc::new(Helper {
         facts: Facts {
             trouble,
@@ -133,9 +139,7 @@ pub(crate) fn open(
         },
         language,
         updater: Rc::clone(&updater),
-        clipboard: Clipboard::open(true)
-            .inspect_err(|error| tracing::warn!(%error, "nothing can be copied"))
-            .ok(),
+        clipboard,
         door,
         next: Rc::clone(&next),
         journal: journal.clone(),

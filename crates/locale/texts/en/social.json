@@ -68,7 +68,6 @@
     "editRoles": "Edit Roles",
     "viewFull": "View Full Profile",
     "addFriend": "Add Friend",
-    "playingNow": "Playing now",
     "status": {
       "change": "Change status",
       "changeFailed": "Could not change your status: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "Playing a Game",
       "listening": "Listening to Music",
       "streaming": "Streaming",
-      "watching": "Watching",
-      "custom": "Custom Status"
+      "watching": "Watching"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

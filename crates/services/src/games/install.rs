@@ -1,11 +1,11 @@
 //! Brings games here, keeps them up to date and takes them away.
 //!
 //! Only admins do this, because a game is somebody else's program. They decide on what
-//! the manifest says: an update that needs more than the game has waits for them. What
-//! a game can do without does not hold anything up: it is off until an admin allows it.
+//! the manifest says: an update that needs more than the game has waits for them.
 
 use std::{
     collections::BTreeSet,
+    io::BufReader,
     path::{Path, PathBuf},
     sync::Arc,
     time::Duration,
@@ -13,7 +13,8 @@ use std::{
 
 use sha2::{Digest as _, Sha256};
 use tokio::{
-    fs,
+    fs::{self, File},
+    io::AsyncWriteExt as _,
     task::{self, JoinError},
     time::timeout,
 };
@@ -21,8 +22,8 @@ use veyvox_domain::ids::UserId;
 use veyvox_protocol::{
     ErrorCode,
     games::{
-        Decisions, GameChange, GameStatus, InstallPreview, InstallRequest, InstalledGame,
-        PendingUpdate, Permission,
+        GameChange, GameStatus, InstallPreview, InstallRequest, InstalledGame, PendingUpdate,
+        Permission,
     },
 };
 use veyvox_store::{
@@ -33,21 +34,27 @@ use veyvox_store::{
 use super::{
     archive,
     library::{self, GameRow, Origin, game_id as check_id},
-    manifest::{self, Entry, Manifest, Version as Release, is_web_address},
+    manifest::{Bundle, Entry, Manifest, Version as Release, is_web_address},
     runtime::{Files, Loaded, Version},
 };
 use crate::{App, Failure, Refusal, Result, accounts::tokens::to_hex, clock, outbound::Wish};
 
 const MAX_MANIFEST: usize = 512_000;
 const MANIFEST_TIME: Duration = Duration::from_secs(15);
-const BUNDLE_TIME: Duration = Duration::from_mins(1);
+const BUNDLE_TIME: Duration = Duration::from_mins(10);
 /// The manifest of a version, in its directory.
 const STORED_MANIFEST: &str = ".veyvox-manifest.json";
+/// What the package of a version is called until it is unpacked.
+const PACKAGE: &str = ".package";
 /// Pages of a game are in here.
 const WEB: &str = "web";
 const NOT_MODIFIED: u16 = 304;
 const WRONG_SIGNER: &str =
     "The manifest is not signed with the key this game was signed with before";
+const MADE_FOR_OTHERS: &str =
+    "This version was made for an older Veyvox. The game can be played again after its update.";
+/// The version of a first game that could not be installed.
+const NEVER_INSTALLED: &str = "0.0.0";
 /// Windows can hold a file for a moment after somebody read it.
 const REMOVAL_TRIES: u32 = 5;
 const REMOVAL_WAIT: Duration = Duration::from_millis(100);
@@ -73,6 +80,11 @@ fn refused(code: ErrorCode, reason: impl Into<String>) -> Failure {
     Refusal::new(code).with("reason", reason.into()).into()
 }
 
+#[expect(clippy::needless_pass_by_value, reason = "it is given to map_err")]
+fn unwritten(error: std::io::Error) -> String {
+    format!("The package cannot be kept: {error}")
+}
+
 /// Games from the outside have the reason in their refusal, and only that is stored.
 fn reason_of(failure: &Failure) -> String {
     match failure {
@@ -89,9 +101,9 @@ fn reason_of(failure: &Failure) -> String {
 fn files_of(manifest: &Manifest) -> Files {
     Files {
         server: manifest.entry.server.clone(),
-        icon: Some(manifest.entry.icon.clone()),
-        cover: Some(manifest.entry.cover.clone()),
-        simulation: manifest.entry.simulation.clone(),
+        icon: manifest.entry.icon.clone(),
+        cover: manifest.entry.cover.clone(),
+        simulation: manifest.simulation.clone(),
     }
 }
 
@@ -170,17 +182,8 @@ impl App {
             .await?;
 
         let manifest = found.manifest;
-        let permissions = manifest.permissions();
         Ok(InstallPreview {
-            optional_permissions: library::offered(
-                &permissions,
-                manifest.optional_permissions.as_ref(),
-                &Decisions::new(),
-            )
-            .into_iter()
-            .map(|offered| offered.permission)
-            .collect(),
-            permissions,
+            permissions: manifest.permissions,
             id: manifest.id,
             name: manifest.name,
             version: manifest.version,
@@ -217,7 +220,6 @@ impl App {
         let InstallRequest {
             manifest_url,
             manifest_hash,
-            optional_permissions,
         } = request;
         let found = self.find_manifest(&manifest_url).await?;
         if manifest_hash.is_some_and(|hash| hash != found.hash) {
@@ -251,8 +253,7 @@ impl App {
         };
         let game = self
             .change_row(&game_id, move |write, _| {
-                library::store_version(write, &manifest, &origin)?;
-                library::store_decisions(write, &manifest.id, &optional_permissions)
+                library::store_version(write, &manifest, &origin)
             })
             .await?;
         self.games.state.lock().games.insert(
@@ -319,11 +320,13 @@ impl App {
         }
 
         let added: BTreeSet<_> = manifest
-            .permissions()
+            .permissions
             .difference(&game.permissions)
             .copied()
             .collect();
-        if !added.is_subset(granted) {
+        // The operator chose the first games, with what they ask for.
+        let is_first = game.version == NEVER_INSTALLED;
+        if !is_first && !added.is_subset(granted) {
             let pending = PendingUpdate {
                 version: manifest.version,
                 permissions: added,
@@ -484,8 +487,7 @@ impl App {
         check_id(&game_id)?;
         let is_empty = change.auto_update.is_none()
             && change.enabled_by_default.is_none()
-            && change.disabled.is_none()
-            && change.optional_permissions.is_none();
+            && change.disabled.is_none();
         if is_empty {
             return Err(ErrorCode::NoFieldsToUpdate.into());
         }
@@ -530,7 +532,7 @@ impl App {
                         clock::now(),
                     ],
                 )?;
-                library::store_decisions(write, id, &change.optional_permissions.unwrap_or_default())
+                Ok(())
             })
             .await?;
 
@@ -638,9 +640,14 @@ impl App {
 
     async fn load_game(&self, row: GameRow) -> Result<()> {
         let game = &row.game;
-        let Some(active) = self.find_version(&game.id, &game.version, Some(&row)).await else {
+        let Some(active) = self.find_version(&game.id, &game.version).await else {
             if game.status == GameStatus::Installed {
-                let error = format!("Game files for v{} are missing", game.version);
+                let directory = self.games.directory_of(&game.id, &game.version);
+                let error = if is_file(Some(directory.join(STORED_MANIFEST))).await {
+                    MADE_FOR_OTHERS.to_owned()
+                } else {
+                    format!("Game files for v{} are missing", game.version)
+                };
                 tracing::error!(game = game.id, error, "a game cannot be played");
                 self.change_row(&game.id, move |write, id| {
                     write.execute(
@@ -654,7 +661,7 @@ impl App {
             return Ok(());
         };
         let previous = match &game.previous_version {
-            Some(version) => self.find_version(&game.id, version, None).await,
+            Some(version) => self.find_version(&game.id, version).await,
             None => None,
         };
         if previous.is_none() && game.previous_version.is_some() {
@@ -687,32 +694,16 @@ impl App {
         Ok(())
     }
 
-    /// A version that was brought here earlier. Of one without a manifest, the row says
-    /// what is known.
-    async fn find_version(
-        &self,
-        game_id: &str,
-        version: &str,
-        row: Option<&GameRow>,
-    ) -> Option<Arc<Version>> {
+    /// A version that was brought here earlier, if this server can still play it.
+    async fn find_version(&self, game_id: &str, version: &str) -> Option<Arc<Version>> {
         let directory = self.games.directory_of(game_id, version);
-        let (files, permissions) = if let Some(manifest) = stored_manifest(&directory).await {
-            (files_of(&manifest), manifest.permissions())
-        } else {
-            let files = Files {
-                server: "server.mjs".to_owned(),
-                icon: row?.icon.clone(),
-                cover: row?.cover.clone(),
-                simulation: None,
-            };
-            (files, manifest::LEGACY.into())
-        };
+        let manifest = stored_manifest(&directory).await?;
         let version = Version::new(
             game_id.to_owned(),
             version.to_owned(),
             directory,
-            files,
-            permissions,
+            files_of(&manifest),
+            manifest.permissions,
         );
         is_file(version.file(None, &version.files.server))
             .await
@@ -776,7 +767,6 @@ impl App {
             let request = InstallRequest {
                 manifest_url: url.to_owned(),
                 manifest_hash: None,
-                optional_permissions: Decisions::new(),
             };
             match self.install(request).await {
                 Ok(_) => self.tell_games_changed().await?,
@@ -802,8 +792,8 @@ impl App {
                 write.execute(
                     "INSERT INTO installed_games (id, manifest_url, name, version, min_players, max_players, \
                        status, last_error, installed_at, updated_at, last_checked_at) \
-                     VALUES (?1, ?2, ?3, '0.0.0', 2, 6, 'error', ?4, ?5, ?5, ?5) ON CONFLICT DO NOTHING",
-                    params![id, url, name, error, clock::now()],
+                     VALUES (?1, ?2, ?3, ?6, 2, 6, 'error', ?4, ?5, ?5, ?5) ON CONFLICT DO NOTHING",
+                    params![id, url, name, error, clock::now(), NEVER_INSTALLED],
                 )?;
                 Ok(())
             })
@@ -938,24 +928,30 @@ impl App {
     /// Fetches a version, checks that it is what the manifest says, and tries whether it
     /// starts. The error is a text for admins. Nothing is left behind then.
     async fn bring(&self, manifest: &Manifest) -> Result<Arc<Version>, String> {
-        let bundle = self.fetch_bundle(manifest).await?;
         let directory = self.games.directory_of(&manifest.id, &manifest.version);
-        let (target, expected) = (directory.clone(), manifest.bundle.sha256.clone());
-        task::spawn_blocking(move || {
-            if to_hex(&Sha256::digest(&bundle)) != expected {
-                return Err("The package is not the one of the manifest (SHA-256)".to_owned());
-            }
-            archive::unpack(&bundle, &target).map_err(|error| error.to_string())
-        })
-        .await
-        .map_err(|error| error.to_string())??;
+        let package = directory.with_file_name(PACKAGE);
+        let fetched = self.fetch_bundle(manifest, &package).await;
+        let (source, target) = (package.clone(), directory.clone());
+        let unpacked = match fetched {
+            Ok(()) => task::spawn_blocking(move || {
+                let packed = std::fs::File::open(source).map_err(|error| error.to_string())?;
+                archive::unpack(BufReader::new(packed), &target).map_err(|error| error.to_string())
+            })
+            .await
+            .map_err(|error| error.to_string())
+            .flatten(),
+            Err(reason) => Err(reason),
+        };
+        // If it stays, it goes with the other leftovers when the server starts.
+        let _ = fs::remove_file(package).await;
+        unpacked?;
 
         let version = Version::new(
             manifest.id.clone(),
             manifest.version.clone(),
             directory.clone(),
             files_of(manifest),
-            manifest.permissions(),
+            manifest.permissions.clone(),
         );
         let tried = self.try_version(manifest, &version).await;
         if tried.is_err() {
@@ -966,13 +962,9 @@ impl App {
     }
 
     async fn try_version(&self, manifest: &Manifest, version: &Arc<Version>) -> Result<(), String> {
-        let Entry {
-            server,
-            client,
-            simulation,
-            ..
-        } = &manifest.entry;
-        for path in [server, client].into_iter().chain(simulation) {
+        let Entry { server, client, .. } = &manifest.entry;
+        let rules = manifest.simulation.as_ref().map(|it| &it.module);
+        for path in [server, client].into_iter().chain(rules) {
             if !is_file(version.file(None, path)).await {
                 return Err(format!("The package has no {path}"));
             }
@@ -989,14 +981,18 @@ impl App {
         Ok(())
     }
 
-    async fn fetch_bundle(&self, manifest: &Manifest) -> Result<Vec<u8>, String> {
-        let size =
-            usize::try_from(manifest.bundle.size_bytes).map_err(|error| error.to_string())?;
+    /// Fetches the package of a version to a file, and looks whether it is the right one.
+    async fn fetch_bundle(&self, manifest: &Manifest, target: &Path) -> Result<(), String> {
+        let Bundle {
+            url,
+            sha256,
+            size_bytes,
+        } = &manifest.bundle;
         let fetch = async {
-            let answer = self
+            let mut answer = self
                 .games
                 .outbound
-                .get(&manifest.bundle.url, Wish::default())
+                .get(url, Wish::default())
                 .await
                 .map_err(|error| error.to_string())?;
             if !answer.is_success() {
@@ -1005,11 +1001,28 @@ impl App {
                     answer.status()
                 ));
             }
-            answer
-                .body(size)
-                .await
-                .filter(|bundle| bundle.len() == size)
-                .ok_or_else(|| "The package does not have the size of the manifest".to_owned())
+
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent).await.map_err(unwritten)?;
+            }
+            let mut file = File::create(target).await.map_err(unwritten)?;
+            let (mut hash, mut length) = (Sha256::new(), 0);
+            while let Some(chunk) = answer.chunk().await.ok_or("The package breaks off")? {
+                length += chunk.len() as u64;
+                if length > *size_bytes {
+                    break;
+                }
+                hash.update(&chunk);
+                file.write_all(&chunk).await.map_err(unwritten)?;
+            }
+            file.flush().await.map_err(unwritten)?;
+            if length != *size_bytes {
+                return Err("The package does not have the size of the manifest".to_owned());
+            }
+            if to_hex(&hash.finalize()) != *sha256 {
+                return Err("The package is not the one of the manifest (SHA-256)".to_owned());
+            }
+            Ok(())
         };
         timeout(BUNDLE_TIME, fetch)
             .await
@@ -1032,13 +1045,13 @@ impl App {
     #[must_use]
     pub fn game_icon(&self, game_id: &str) -> Option<PathBuf> {
         let version = self.games.active(game_id)?;
-        version.file(None, version.files.icon.as_deref()?)
+        version.file(None, &version.files.icon)
     }
 
     /// The large picture of a game.
     #[must_use]
     pub fn game_cover(&self, game_id: &str) -> Option<PathBuf> {
         let version = self.games.active(game_id)?;
-        version.file(None, version.files.cover.as_deref()?)
+        version.file(None, &version.files.cover)
     }
 }

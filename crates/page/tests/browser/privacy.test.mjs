@@ -7,7 +7,6 @@ import { ask, openStand } from './stand.mjs';
 
 const PASSWORD = 'a password for a test';
 const REPORTS = 'Send error reports to this server';
-const DIRECT = 'Allow direct connections in games (peer to peer)';
 
 let stand;
 let token;
@@ -44,14 +43,12 @@ after(async () => {
   await stand?.close();
 });
 
-test('shows both choices, which are on until somebody turns them off', async () => {
+test('shows that reports are on until somebody turns them off', async () => {
   await alice.click('Settings');
   await alice.click('Privacy');
   await alice.sees(REPORTS);
-  await alice.sees(DIRECT);
 
-  const { directConnections, errorReports } = await own();
-  assert.deepEqual({ directConnections, errorReports }, { directConnections: true, errorReports: true });
+  assert.equal((await own()).errorReports, true);
 });
 
 test('a failure in the page reaches the server, where an admin sees it', async () => {
@@ -69,8 +66,6 @@ test('a failure in the page reaches the server, where an admin sees it', async (
 
 test('the account keeps what was turned off, and nothing is reported any more', async () => {
   await alice.click('Privacy');
-  await alice.click(DIRECT);
-  await until('direct connections to be off', async () => !(await own()).directConnections);
   await alice.click(REPORTS);
   await until('reports to be off', async () => !(await own()).errorReports);
 

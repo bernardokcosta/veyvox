@@ -117,7 +117,7 @@ struct Shown {
     bridge: Made,
     keeper: Made,
     scripts: JsValue,
-    _say: Closure<dyn FnMut(String, String, JsValue)>,
+    _say: Closure<dyn FnMut(String, JsValue)>,
 }
 
 impl Drop for Shown {
@@ -262,17 +262,13 @@ impl Match {
         host.append_child(frame)?;
 
         let rules = Rc::clone(&self.rules);
-        let say = Closure::<dyn FnMut(String, String, JsValue)>::new(
-            move |speaker: String, json: String, bytes: JsValue| {
-                if let Some(about @ (About::Game | About::Page)) = About::read(&speaker) {
-                    let bytes = bytes_of(&bytes);
-                    rules.tell(Parcel {
-                        bytes,
-                        ..Parcel::new(about, json)
-                    });
-                }
-            },
-        );
+        let say =
+            Closure::<dyn FnMut(String, JsValue)>::new(move |json: String, bytes: JsValue| {
+                rules.tell(Parcel {
+                    bytes: bytes_of(&bytes),
+                    ..Parcel::new(About::Game, json)
+                });
+            });
         let engine = Object::new();
         Reflect::set(&engine, &"say".into(), say.as_ref())?;
         let words = Array::of3(&engine, frame, &self.assets.clone().into());

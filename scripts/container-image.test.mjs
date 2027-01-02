@@ -52,7 +52,7 @@ test('the server can write to its data only and has no more rights than its entr
 test('the ports that clients connect to directly are published', () => {
   const ports = service.ports.map((port) => port.replaceAll(/\$\{\w+:-(?:\$\{\w+:-)?(\d+)\}+/g, '$1'));
 
-  assert.deepEqual(ports, ['50000-50000:50000-50000/udp', '50000-50000:50000-50000/tcp', '7777:7777/udp', '7778:7778/udp']);
+  assert.deepEqual(ports, ['50000-50000:50000-50000/udp', '50000-50000:50000-50000/tcp', '7777:7777/udp']);
 });
 
 test('one image name is published, pulled and documented', () => {

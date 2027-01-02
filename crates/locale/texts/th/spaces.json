@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "อัปโหลด",
-      "previewAlt": "ดูตัวอย่างไอคอน",
       "colorLabel": "สีไอคอน",
       "cropTitle": "ครอบไอคอนสเปซ",
       "uploadFailed": "อัปโหลดไอคอนไม่ได้"
@@ -41,7 +40,6 @@
       "categoryLabel": "หมวด",
       "noCategory": "ไม่มีหมวด",
       "nameRequired": "ต้องมีชื่อช่อง",
-      "noSpaceSelected": "ไม่ได้เลือกสเปซ",
       "submit": "สร้างช่อง",
       "submitting": "กำลังสร้าง…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "หมวด-ใหม่",
       "hint": "หมวดช่วยรวมช่องไว้ด้วยกันในรายการ",
       "nameRequired": "ต้องมีชื่อหมวด",
-      "noSpaceSelected": "ไม่ได้เลือกสเปซ",
       "submit": "สร้างหมวด",
       "submitting": "กำลังสร้าง…"
     },
@@ -127,13 +124,11 @@
     },
     "shareLink": "หรือแชร์ลิงก์",
     "generating": "กำลังสร้าง…",
-    "generateFailed": "สร้างลิงก์เชิญไม่ได้",
     "failure": {
       "inviteInvalid": "ลิงก์เชิญใช้ไม่ได้แล้ว",
       "notAFriend": "ไม่ใช่เพื่อน",
       "userNotFound": "ไม่พบผู้ใช้",
       "alreadyMember": "เป็นสมาชิกแล้ว",
-      "upstream": "ตรวจคำเชิญไม่ได้ ลองใหม่",
       "cannotInviteSelf": "เชิญตัวเองไม่ได้",
       "invalidBody": "คำขอไม่ถูกต้อง",
       "invalidTarget": "เป้าหมายไม่ถูกต้อง",
@@ -172,7 +167,6 @@
     }
   },
   "settings": {
-    "title": "ตั้งค่าสเปซ",
     "nav": {
       "general": "ทั่วไป",
       "management": "จัดการ",
@@ -184,11 +178,8 @@
     },
     "discardChanges": "ทิ้ง",
     "overview": {
-      "identity": "ตัวตนสเปซ",
       "iconLabel": "ไอคอนสเปซ",
-      "iconAlt": "ไอคอนสเปซ",
       "colorLabel": "สีไอคอน",
-      "bannerLabel": "แบนเนอร์สเปซ",
       "bannerAlt": "แบนเนอร์สเปซ",
       "uploadBanner": "อัปโหลดแบนเนอร์ (16:9)",
       "removeBanner": "ลบแบนเนอร์",
@@ -202,22 +193,17 @@
         "prompt": "โอนความเป็นเจ้าของให้ <strong>{{name}}</strong>?",
         "button": "โอนความเป็นเจ้าของ",
         "confirm": "โอน",
-        "transferring": "กำลังโอน…",
-        "success": "โอนความเป็นเจ้าของให้ {{name}} แล้ว",
-        "failed": "โอนความเป็นเจ้าของไม่ได้"
+        "transferring": "กำลังโอน…"
       },
       "delete": {
         "description": "ลบสเปซนี้และข้อมูลทั้งหมดถาวร ย้อนไม่ได้",
         "button": "ลบสเปซ",
-        "confirmAgain": "คลิกอีกเพื่อยืนยันลบ",
-        "failed": "ลบสเปซไม่ได้"
+        "confirmAgain": "คลิกอีกเพื่อยืนยันลบ"
       }
     },
     "access": {
-      "title": "เข้าถึงและคำอธิบาย",
       "visibility": {
         "label": "การมองเห็น",
-        "hint": "ควบคุมว่าคนมีคำเชิญเข้าสเปซนี้อย่างไร",
         "options": {
           "private": {
             "label": "ส่วนตัว",
@@ -241,8 +227,7 @@
       },
       "requests": {
         "title": "คำขอเข้าร่วมรอ",
-        "empty": "ไม่มีคำขอเข้าร่วมรอ",
-        "actionFailed": "กระทำล้มเหลว"
+        "empty": "ไม่มีคำขอเข้าร่วมรอ"
       }
     },
     "members": {
@@ -258,9 +243,6 @@
         "banDescription": "คนนี้ถูกแบนถาวรจากสเปซนี้จนกว่าเลิกแบน",
         "kickDescription": "คนนี้เข้าร่วมใหม่ได้ด้วยลิงก์เชิญ"
       },
-      "updateRolesFailed": "อัปเดตบทบาทไม่ได้",
-      "kickFailed": "เตะสมาชิกไม่ได้",
-      "banFailed": "แบนสมาชิกไม่ได้",
       "rolesAboveYou": "บทบาทเท่าหรือเหนือบทบาทสูงสุดของคุณถูกล็อก",
       "rolesUnheld": "บทบาทมีสิทธิ์ที่คุณไม่มีให้ไม่ได้",
       "rolesManagedByBot": "บทบาทตัวเองของบอทอยู่กับบอท",
@@ -298,9 +280,7 @@
     "listHeading": "แบน ({{total}})",
     "bannedBy": "แบนโดย {{moderator}} เมื่อ {{date}}",
     "bannedByWithReason": "แบนโดย {{moderator}} เมื่อ {{date}}: {{reason}}",
-    "unban": "เลิกแบน",
-    "loadFailed": "โหลดแบนไม่ได้",
-    "unbanFailed": "เลิกแบนผู้ใช้ไม่ได้"
+    "unban": "เลิกแบน"
   },
   "roles": {
     "title": "บทบาท",
@@ -335,14 +315,8 @@
     },
     "saved": "บันทึกบทบาทแล้ว",
     "copy": "คัดลอกบทบาท",
-    "copying": "กำลังคัดลอก…",
     "delete": "ลบบทบาท",
-    "deleting": "กำลังลบ…",
     "confirmDelete": "ยืนยัน?",
-    "createFailed": "สร้างบทบาทไม่ได้",
-    "saveFailed": "บันทึกบทบาทไม่ได้",
-    "deleteFailed": "ลบบทบาทไม่ได้",
-    "copyFailed": "คัดลอกบทบาทไม่ได้",
     "unheldLocked": "สลับได้เฉพาะสิทธิ์ที่คุณมี ที่เหลือล็อก",
     "unheldPermission": "คุณไม่มีสิทธิ์นี้",
     "copyUnheld": "บทบาทนี้มีสิทธิ์ที่คุณไม่มี จึงคัดลอกไม่ได้",
@@ -417,9 +391,6 @@
     "addRole": "เพิ่มบทบาท",
     "addMember": "เพิ่มสมาชิก",
     "noMoreRoles": "ไม่มีบทบาทเพิ่มอีก",
-    "loadFailed": "โหลดแทนที่ไม่ได้",
-    "saveFailed": "บันทึกแทนที่ไม่ได้",
-    "partialFailure_other": "บันทึกแทนที่ {{count}} ล้มเหลว",
     "unheldLocked": "สลับได้เฉพาะสิทธิ์ที่คุณมี ที่เหลือล็อก",
     "unheldPermission": "คุณไม่มีสิทธิ์นี้",
     "removeUnheld": "แทนที่นี้ตั้งสิทธิ์ที่คุณไม่มี เฉพาะผู้มีลบได้",
@@ -460,21 +431,17 @@
     "space": {
       "inviteCopied": "คัดลอกลิงก์เชิญสู่คลิปบอร์ดแล้ว",
       "inviteCopiedRequest": "คัดลอกลิงก์เชิญแล้ว ผู้เปิดขอเข้าร่วมได้",
-      "inviteFailed": "สร้างคำเชิญไม่ได้",
       "transferOwnership": "โอนความเป็นเจ้าของ",
       "settings": "ตั้งค่าสเปซ",
       "leave": "ออกจากสเปซ",
       "leaveConfirm": {
-        "title": "ออกจากสเปซ",
         "titleNamed": "ออก {{name}}",
         "description": "แน่ใจออกจากสเปซนี้? เข้าร่วมใหม่ต้องมีคำเชิญ"
       },
       "left": "ออกจากสเปซแล้ว",
-      "leaveFailed": "ออกจากสเปซไม่ได้",
       "voiceActive": "มีคนอยู่ในช่องเสียง",
       "voiceHeading_other": "อยู่ในช่องเสียง — {{count}}",
       "voiceMore_other": "อีก {{count}} คนอยู่ในช่องเสียง",
-      "voiceLoading": "กำลังโหลด…",
       "unreadMentions": "การกล่าวถึงที่ยังไม่ได้อ่าน: {{n}}"
     },
     "dmList": {
@@ -516,7 +483,6 @@
   },
   "channels": {
     "resizeHandle": "ปรับขนาดรายชื่อช่อง",
-    "loading": "กำลังโหลดช่อง",
     "create": "สร้างช่อง",
     "add": "สร้างช่องหรือหมวด",
     "settings": "ตั้งค่าช่อง",
@@ -534,9 +500,7 @@
       "description": "แน่ใจลบหมวดนี้? ช่องในนั้นย้ายไปไม่จัดหมวด — ไม่ลบช่อง"
     },
     "deleted": "ลบช่องแล้ว",
-    "deleteFailed": "ลบช่องไม่ได้",
-    "categoryDeleted": "ลบหมวดแล้ว",
-    "categoryDeleteFailed": "ลบหมวดไม่ได้"
+    "categoryDeleted": "ลบหมวดแล้ว"
   },
   "members": {
     "titleWithCount_other": "สมาชิก — {{count}}",
@@ -565,9 +529,6 @@
       "shownAs": "ชื่อเล่นในสเปซนี้: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "ปิดเสียงผู้ใช้"
-  },
   "main": {
     "selectChannel": "เลือกช่อง",
     "selectChannelHint": "เลือกช่องข้อความหรือเสียงเพื่อเริ่ม",
@@ -586,7 +547,6 @@
       "join": "เข้าร่วมเสียง"
     },
     "dm": {
-      "fallbackName": "ข้อความตรง",
       "composerPlaceholder": "ข้อความถึง {{target}}",
       "calling": "กำลังโทร {{name}}…",
       "groupSettings": "ตั้งค่ากลุ่ม",
@@ -605,9 +565,7 @@
     "regularMember": "คุณเป็นสมาชิกธรรมดา",
     "transferring": "กำลังโอน…",
     "confirm": "โอน",
-    "loading": "กำลังโหลดสมาชิก…",
-    "success": "โอนความเป็นเจ้าของให้ {{name}} แล้ว",
-    "failed": "โอนความเป็นเจ้าของไม่ได้"
+    "success": "โอนความเป็นเจ้าของให้ {{name}} แล้ว"
   },
   "notifications": {
     "open": "ตั้งค่าแจ้งเตือน",
@@ -633,7 +591,6 @@
     "mutedIndefinitely": "ปิดเสียงจนกว่าคุณเปิด",
     "spaceMuted": "สเปซนี้ปิดเสียง ช่องจึงด้วย",
     "mutedIndicator": "ปิดเสียง",
-    "saveFailed": "บันทึกตั้งค่าแจ้งเตือนไม่ได้",
     "suppressEveryone": "ระงับ @everyone และ @here",
     "suppressRoles": "ระงับเอ่ยบทบาท",
     "massHeading": "เอ่ยกลุ่ม",

@@ -22,10 +22,12 @@ pub(crate) enum Answer {
     /// Somewhere else.
     At(String),
     Status(u16),
+    /// Takes the question and never says anything.
+    Silence,
 }
 
 type Files = Arc<Mutex<HashMap<String, Answer>>>;
-/// Names, and from which byte on.
+/// Paths, and from which byte on.
 type Asked = Arc<Mutex<Vec<(String, Option<usize>)>>>;
 
 /// The server. It is gone when the test is over.
@@ -76,8 +78,20 @@ impl Shop {
     /// From which bytes on a file was asked for, each time.
     pub(crate) fn asked(&self, name: &str) -> Vec<Option<usize>> {
         let asked = self.asked.lock();
-        let about = asked.iter().filter(|(it, _)| it == name);
+        let about = asked
+            .iter()
+            .filter(|(path, _)| path.ends_with(&format!("/{name}")));
         about.map(|(_, from)| *from).collect()
+    }
+
+    /// How often somebody asked for something in a folder.
+    pub(crate) fn asked_in(&self, folder: &str) -> usize {
+        let folder = format!("/{folder}/");
+        let asked = self.asked.lock();
+        asked
+            .iter()
+            .filter(|(path, _)| path.contains(&folder))
+            .count()
     }
 }
 
@@ -95,7 +109,7 @@ async fn serve(mut visitor: TcpStream, files: Files, asked: Asked) {
     let from: Option<usize> = question
         .split_once("range: bytes=")
         .and_then(|(_, range)| range.split_once('-')?.0.parse().ok());
-    asked.lock().push((name.clone(), from));
+    asked.lock().push((path.to_owned(), from));
 
     let answer = files.lock().get(&name).cloned();
     let (head, body) = match answer.unwrap_or(Answer::Status(404)) {
@@ -106,6 +120,7 @@ async fn serve(mut visitor: TcpStream, files: Files, asked: Asked) {
             format!("302 Found\r\nlocation: {address}\r\ncontent-length: 0"),
             Vec::new(),
         ),
+        Answer::Silence => std::future::pending().await,
         Answer::Status(status) => (format!("{status} No\r\ncontent-length: 0"), Vec::new()),
     };
     let head = format!("HTTP/1.1 {head}\r\nconnection: close\r\n\r\n");

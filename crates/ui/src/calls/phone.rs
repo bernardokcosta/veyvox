@@ -21,7 +21,7 @@ use veyvox_call::{
     settings::CallSettings,
 };
 use veyvox_client::time::sleep;
-use veyvox_domain::ids::ConversationId;
+use veyvox_domain::ids::{ConversationId, UserId};
 use veyvox_protocol::{Status, admin::StreamingLimits};
 
 use super::{
@@ -80,6 +80,8 @@ pub(crate) struct Phone {
     shareables: Signal<Option<Vec<Shareable>>>,
     level: Signal<Option<Level>>,
     places: Signal<BTreeMap<View, Place>>,
+    /// How large the pictures are by themselves, where the engine makes them fit.
+    wholes: Signal<BTreeMap<View, (u32, u32)>>,
     played: Signal<Option<Played>>,
     inspection: Signal<Option<Inspection>>,
     recording: Signal<Option<Recording>>,
@@ -179,6 +181,7 @@ impl Phone {
             shareables: Signal::new(None),
             level: Signal::new(None),
             places: Signal::new(BTreeMap::new()),
+            wholes: Signal::new(BTreeMap::new()),
             played: Signal::new(None),
             inspection: Signal::new(None),
             recording: Signal::new(None),
@@ -241,10 +244,13 @@ impl Phone {
         self.played
     }
 
-    /// How large the pictures of somebody are, once there are any.
+    /// How large the pictures of somebody are, once there are any. That does not depend on how
+    /// large they are drawn here: what is drawn depends on it.
     pub(crate) fn picture_size(self, view: View) -> Option<(u32, u32)> {
         let places = self.places.read();
-        places.get(&view).map(|place| (place.width, place.height))
+        let place = places.get(&view)?;
+        let whole = self.wholes.read().get(&view).copied();
+        Some(whole.unwrap_or((place.width, place.height)))
     }
 
     // --- What somebody does ---
@@ -462,6 +468,17 @@ impl Phone {
         }
         self.set(|settings| settings.noise_suppression = is_on);
         self.cue(if is_on { Cue::FilterOn } else { Cue::FilterOff });
+    }
+
+    /// Watches the share of somebody, or no longer. It is heard here at once; the others hear it
+    /// from the server.
+    pub(crate) fn watch_share(self, user: UserId, is_watched: bool) {
+        self.act(|session, now| session.watch_share(user, is_watched, now));
+        self.cue(if is_watched {
+            Cue::StreamUserJoined
+        } else {
+            Cue::StreamUserLeft
+        });
     }
 
     /// Plays a sound of the app once, as loud as somebody chose.
@@ -768,6 +785,14 @@ impl Phone {
             }
             EngineNews::Placed(view, None) => {
                 self.places.write().remove(&view);
+                self.wholes.write().remove(&view);
+            }
+            EngineNews::Whole {
+                view,
+                width,
+                height,
+            } => {
+                self.wholes.write().insert(view, (width, height));
             }
             // Whoever draws them knows.
             EngineNews::Pictures(_) => {}
@@ -808,6 +833,7 @@ impl Phone {
     fn engine_ended(mut self) {
         tracing::warn!("the engine of calls ended");
         self.places.write().clear();
+        self.wholes.write().clear();
         self.level.set(None);
         self.within.write().rings = [None; 2];
         self.forget_inspection();

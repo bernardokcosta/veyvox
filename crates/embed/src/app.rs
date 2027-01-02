@@ -112,6 +112,8 @@ wrap_browser_process_handler! {
 
 /// Runs this process, whichever it is of those that Chromium has.
 pub(crate) fn run(sandbox: *mut u8) -> c_int {
+    #[cfg(windows)]
+    crate::windows::be_exact();
     #[cfg(target_os = "macos")]
     if let Err(problem) = load() {
         // Nothing is there yet that could write it.

@@ -127,9 +127,8 @@ pub(crate) struct Arcade {
     turns: CopyValue<(u32, u32)>,
     pub(super) page: Page,
     pub(super) presenting: Presenting,
-    /// Whether the game hands on the keys that it does not need. Only asked where the app
-    /// does not hear them itself.
-    passes_keys: Signal<bool>,
+    /// Whether the game speaks another version than this client, so that it cannot be played.
+    is_outdated: Signal<bool>,
     call_keys: CallKeys,
     /// Since when the page is there, and which of the seat it is.
     opened_ms: CopyValue<i64>,
@@ -195,7 +194,7 @@ pub(crate) fn use_arcade_provider(phone: &Phone, known: Known, desk: Desk) -> Ar
         turns: CopyValue::new((0, 0)),
         page,
         presenting: Presenting::new(&library),
-        passes_keys: Signal::new(false),
+        is_outdated: Signal::new(false),
         call_keys,
         opened_ms: CopyValue::new(0),
         stored: CopyValue::new(Stored::default()),
@@ -243,6 +242,11 @@ impl Arcade {
     /// Whether a game can be begun now.
     pub(crate) fn is_connected(self) -> bool {
         self.reach.read().connected().is_some()
+    }
+
+    /// Whether the game cannot be played because this client or the server is too old.
+    pub(super) fn is_outdated(self) -> bool {
+        (self.is_outdated)()
     }
 
     pub(super) const fn games(self) -> Signal<Vec<AvailableGame>> {
@@ -613,7 +617,7 @@ impl Arcade {
             self.page.close();
             self.connected(false);
             self.presenting.request(None);
-            self.passes_keys.set(false);
+            self.is_outdated.set(false);
         }
     }
 
@@ -631,7 +635,6 @@ impl Arcade {
         let table = self.reach.peek().table?;
         let server = self.server()?.origin().to_string();
         let title = self.title();
-        let capabilities = self.game(&seat.game_id);
         let name = kept_name(&seat.game_id);
         let stored = {
             let mut stored = self.stored.write();
@@ -662,8 +665,6 @@ impl Arcade {
             },
             locale: self.desk.texts.language().code().to_owned(),
             reduced_motion: self.tastes.peek().less_motion,
-            capabilities: capabilities.map_or_else(Default::default, |game| game.capabilities),
-            features: seat.features,
             audio: self.audio(),
             obstacle: Some(Obstacle::Hidden),
             visibility: Visibility::Navigated,
@@ -714,21 +715,18 @@ impl Arcade {
             world.map_or_else(People::new, |world| self.people(world))
         });
         use_effect(move || page.tell(Fact::People(people())));
+        // What happened in the room while the app was away is not told any more.
+        let session = use_memo(move || known.read().as_ref().map(World::sessions_turn));
+        use_effect(move || {
+            if session().is_some() {
+                page.tell(Fact::Changed);
+            }
+        });
         let is_in_call = use_memo(move || self.is_connected());
         use_effect(move || page.tell(Fact::InCall(is_in_call())));
         let texts = self.desk.texts;
         let language = use_memo(move || texts.language());
         use_effect(move || page.tell(Fact::Locale(language().code().to_owned())));
-        let capabilities = use_memo(move || {
-            let seat = self.seat.read();
-            let game = seat.as_ref().and_then(|seat| self.game(&seat.game_id));
-            game.map(|game| game.capabilities)
-        });
-        use_effect(move || {
-            if let Some(capabilities) = capabilities() {
-                page.tell(Fact::Capabilities(capabilities));
-            }
-        });
 
         let view = use_view_of_game(&self);
         let visibility = use_memo(move || view.read().visibility());
@@ -741,7 +739,7 @@ impl Arcade {
             let _ = page.is_open();
             page.tell(Fact::Obstacle(obstacle()));
         });
-        let is_playable = use_memo(move || view.read().is_playable() && self.may_have_keys());
+        let is_playable = use_memo(move || view.read().is_playable());
         use_effect(move || {
             if is_playable() {
                 page.focus();
@@ -756,9 +754,10 @@ impl Arcade {
         match wish {
             Wish::Ready => {
                 self.presenting.request(None);
-                self.passes_keys.set(false);
+                self.is_outdated.set(false);
                 self.page.focus();
             }
+            Wish::Outdated => self.is_outdated.set(true),
             Wish::Ask(question) => self.desk.spawn(self.answer(question)),
             Wish::Admit => self.desk.spawn(self.admit()),
             Wish::Connected(is_connected) => self.connected(is_connected),
@@ -775,7 +774,6 @@ impl Arcade {
             Wish::Leave => self.quit(),
             Wish::Minimize => self.set_large(false),
             Wish::Keys(codes) => {
-                self.passes_keys.set(true);
                 self.warn_about(&codes);
             }
             Wish::Key(code, is_down) => {
@@ -792,19 +790,6 @@ impl Arcade {
                 self.page.tell(Fact::Presentation(applied));
             }
         }
-    }
-
-    /// Whether the keyboard may go to the game by itself. One that keeps every key would take
-    /// those of the call away.
-    fn may_have_keys(self) -> bool {
-        self.library.peek().needs_input()
-            || (self.passes_keys)()
-            || self
-                .settings
-                .read()
-                .keybinds
-                .iter()
-                .all(|it| it.keys.is_empty())
     }
 
     fn connected(self, is_connected: bool) {
@@ -961,6 +946,9 @@ fn room_of(seat: &Seat) -> RoomPath<'_> {
     }
 }
 
+/// The code of a question that the server did not answer.
+const UNREACHABLE: &str = "unreachable";
+
 fn result(answer: Result<Value, Failure>) -> Result<Value, Refusal> {
     answer.map_err(|failure| match failure {
         Failure::Refused(refusal) => Refusal {
@@ -972,9 +960,9 @@ fn result(answer: Result<Value, Failure>) -> Result<Value, Refusal> {
             code: refusal.code.map(|code| code.as_str().to_owned()),
         },
         failure => Refusal {
-            status: 500,
+            status: 0,
             message: failure.to_string(),
-            code: None,
+            code: Some(UNREACHABLE.to_owned()),
         },
     })
 }
@@ -1120,7 +1108,8 @@ mod tests {
         assert_eq!(refusal.code.as_deref(), Some("game_room_not_found"));
 
         let failure = result(Err(Failure::Unreachable)).unwrap_err();
-        assert_eq!((failure.status, failure.code), (500, None));
+        assert_eq!(failure.status, 0);
+        assert_eq!(failure.code.as_deref(), Some(UNREACHABLE));
     }
 
     #[rstest]

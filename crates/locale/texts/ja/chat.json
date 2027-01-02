@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "新規タブで開きました",
     "copiedGifLink": "GIFリンクをコピー",
     "copiedImageLink": "画像リンクをコピー",
-    "uploadExpired": "「{{content}}」を送信できません — アップロード期限切れ。",
-    "attachmentOnly": "(添付のみ)",
-    "copiedImage": "画像をコピーしました",
-    "copyImageFailed": "画像をコピーできませんでした",
-    "sendExpired": "「{{content}}」を送信できませんでした。待機時間が長すぎました。"
+    "copiedImage": "画像をコピーしました"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "不明ロール"
     },
     "reactions": {
-      "picker": "リアクション選択",
       "you": "あなた",
       "others_other": "他 {{count}} 人",
       "bySelf": "あなたが反応",
@@ -80,8 +74,7 @@
   "composer": {
     "noPermission": "このチャンネルへの送信権限がありません",
     "placeholder": {
-      "channel": "#{{name}} にメッセージ",
-      "dm": "@{{name}} にメッセージ"
+      "channel": "#{{name}} にメッセージ"
     },
     "replyingTo": "返信先",
     "cancelReply": "返信を取消",
@@ -99,8 +92,6 @@
     "emojiPicker": "絵文字選択",
     "send": "送信",
     "sendMessage": "メッセージ送信",
-    "uploadFailed": "{{file}} をアップロード不可: {{reason}}",
-    "uploadFailedReason": "アップロード失敗",
     "typing": {
       "named_other": "{{names}} が入力中",
       "several": "複数人が入力中"
@@ -127,7 +118,6 @@
     "editMessage": "メッセージ編集",
     "deleteMessage": "メッセージ削除",
     "linkCopied": "リンクをコピー",
-    "linkCopyFailed": "リンクをコピー不可",
     "pinMessage": "メッセージをピン留め",
     "unpinMessage": "ピンを外す"
   },
@@ -137,11 +127,7 @@
     },
     "video": {
       "cannotPlayDownload": "ここで再生不可 — ダウンロード",
-      "unsupportedFormat": "非対応動画形式",
-      "unsupportedBrowser": "お使いのブラウザは動画再生非対応。"
-    },
-    "audio": {
-      "unsupportedBrowser": "お使いのブラウザは音声再生非対応。"
+      "unsupportedFormat": "非対応動画形式"
     }
   },
   "gif": {
@@ -179,7 +165,6 @@
   },
   "commands": {
     "title": "コマンド",
-    "failed": "コマンドを送信できません",
     "extraText": "このコマンドは自由文を受け付けませんが「{{text}}」が余っています。先に選択肢、文は最後に",
     "invalidOption": "{{option}} の値はこのコマンドに不適合。",
     "optionsTitle": "パラメータ",
@@ -225,7 +210,6 @@
     "dropImage": "ここにクリックか画像をドロップ",
     "pasteHint": "クリップボードから画像を貼付も可",
     "uploading": "ステッカーを追加中…",
-    "singleImage": "一度に1画像を選択。",
     "invalidSize": "5 MBまでの空でない画像を選択。",
     "invalidType": "PNG・JPEG・WebP・GIF画像のみ対応。",
     "invalidImage": "この画像はプレビュー不可。有効な画像を選択。",
@@ -246,13 +230,11 @@
     "search": "ステッカーを検索",
     "noResults": "ステッカーなし",
     "store": "ステッカーストア",
-    "myCollection": "マイステッカー",
     "packs": "ステッカーパック",
     "explore": "探索",
     "myPacks": "自分作成",
     "install": "追加",
     "installed": "追加済み",
-    "uninstall": "削除",
     "createPack": "パック作成",
     "editPack": "パック編集",
     "packName": "パック名",
@@ -266,10 +248,6 @@
     "deletePack": "パック削除",
     "stickersCount_other": "{{count}}個のスタンプ。",
     "noPacks": "ステッカーパックなし",
-    "viewPack": "パック表示",
-    "saveDraft": "下書き保存",
-    "packCreated": "パック作成済み",
-    "reviewSubmitted": "管理者審査に提出",
     "reviews": "審査",
     "noReviews": "審査待ちパックなし",
     "approve": "承認",
@@ -284,10 +262,7 @@
     "creator": "作成者",
     "viewStickers": "ステッカー表示",
     "pendingReviewHint": "管理者審査中; 承認後に探索に表示",
-    "invalidName": "100文字以内の表示名を選んでください。",
     "favoritesTitle": "お気に入りスタンプ",
-    "favorite": "お気に入りスタンプ",
-    "favorited": "スタンプをお気に入りに追加しました。",
     "stickersCount_one": "{{count}}個のスタンプ。",
     "serverEmpty": "このスペースにはまだスタンプアルバムがありません。",
     "serverEmptyHint": "スペース管理者はスペース設定 → スペースのスタンプから追加できます。"
@@ -302,7 +277,6 @@
     "empty": "ピン留めメッセージはまだありません。",
     "jump": "メッセージへ移動",
     "unpin": "ピン外し",
-    "deletedMessage": "メッセージ削除済み",
     "attachmentOnly": "添付",
     "system": "{{actor}} が<message>メッセージ</message>をピン留めしました",
     "titleUnseen": "ピン留めメッセージ（新着あり）"

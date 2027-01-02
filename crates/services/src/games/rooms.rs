@@ -14,7 +14,7 @@ use veyvox_domain::{
 use veyvox_plugins::{CallError, Instance, RawValue, Thrown};
 use veyvox_protocol::{
     ChannelKind, ErrorCode,
-    games::{Admission, CreatedRoom, Features, OptionalPermission, Permission},
+    games::{Admission, CreatedRoom, Permission},
     play::Simulation,
 };
 
@@ -43,16 +43,16 @@ pub struct RoomId {
 /// A room that is open.
 pub(super) struct Room {
     pub version: Arc<Version>,
-    pub features: Features,
     /// What its rules on the server begin with.
     pub setup: Value,
 }
 
 impl Room {
     fn simulation(&self) -> Option<Simulation> {
-        let path = self.version.files.simulation.as_ref()?;
+        let rules = self.version.files.simulation.as_ref()?;
         Some(Simulation {
-            module: self.version.file(None, path)?,
+            module: self.version.file(None, &rules.module)?,
+            ticks_per_second: rules.ticks_per_second,
             setup: self.setup.clone(),
         })
     }
@@ -67,20 +67,11 @@ struct Created {
     simulation: Value,
 }
 
-/// What a room can do for one player. Whoever takes no direct connections gets none, and the
-/// others cannot begin one with them either: it needs the clients of both.
-const fn for_player(features: Features, takes_direct: bool) -> Features {
-    Features {
-        is_direct: features.is_direct && takes_direct,
-        ..features
-    }
-}
-
 /// The query of a request, which is for the game.
 pub type Query = BTreeMap<String, String>;
 
 impl App {
-    /// The rooms of games in a call, as each game describes them, with their features.
+    /// The rooms of games in a call, as each game describes them.
     ///
     /// # Errors
     ///
@@ -100,14 +91,13 @@ impl App {
                 versions.push(Arc::clone(&room.version));
             }
         }
-        let takes_direct = self.takes_direct_connections(user_id);
         versions.sort_by(|one, other| {
             (&one.game_id, &one.number).cmp(&(&other.game_id, &other.number))
         });
 
         let rooms = versions
             .iter()
-            .map(|version| self.rooms_in(version, channel_id, takes_direct));
+            .map(|version| self.rooms_in(version, channel_id));
         Ok(join_all(rooms).await.into_iter().flatten().collect())
     }
 
@@ -115,7 +105,6 @@ impl App {
         &self,
         version: &Arc<Version>,
         channel_id: ConversationId,
-        takes_direct: bool,
     ) -> Vec<Map<String, Value>> {
         let Some(instance) = version.instance() else {
             return Vec::new();
@@ -131,20 +120,14 @@ impl App {
         let mut rooms: Vec<Map<String, Value>> =
             serde_json::from_str(answer.get()).unwrap_or_default();
         let state = self.games.state.lock();
-        rooms.retain_mut(|room| {
+        rooms.retain(|room| {
             let id = RoomId {
                 channel_id,
                 game_id: version.game_id.clone(),
                 room_id: text(room, "roomId"),
             };
             // One that is not known cannot be entered either.
-            let Some(known) = state.rooms.get(&id) else {
-                return false;
-            };
-            let features = serde_json::to_value(for_player(known.features, takes_direct));
-            let features = features.unwrap_or_default();
-            room.insert("features".to_owned(), features);
-            true
+            state.rooms.contains_key(&id)
         });
         rooms
     }
@@ -166,12 +149,11 @@ impl App {
         let space_id = self.game_channel(user_id, channel_id)?;
         check_id(&game_id)?;
         let id = game_id.clone();
-        let (row, is_enabled) = self
+        let is_enabled = self
             .store
             .read(move |connection| {
                 let row = library::load(connection, &id)?.ok_or(ErrorCode::GameNotFound)?;
-                let is_enabled = library::is_enabled(connection, space_id, &row.game)?;
-                Ok::<_, Failure>((row, is_enabled))
+                library::is_enabled(connection, space_id, &row.game)
             })
             .await?;
         if !is_enabled {
@@ -180,35 +162,22 @@ impl App {
         self.games.creations.take(user_id)?;
 
         let version = self.games.active(&game_id).ok_or(ErrorCode::GameNotFound)?;
-        let features = Features {
-            is_realtime: version.permissions.contains(&Permission::RealtimeData),
-            is_direct: version.permissions.contains(&Permission::RealtimeData)
-                && row.allows(OptionalPermission::RealtimeDirect),
-            is_simulated: version.files.simulation.is_some(),
-        };
         // The room must be known also if nobody waits for the answer any more.
         let app = self.clone();
         self.finish(async move {
-            app.open_room(&version, features, (channel_id, user_id, body, query))
+            app.open_room(&version, (channel_id, user_id, body, query))
                 .await
         })
         .await
     }
 
-    /// Whether somebody lets other players connect to them directly.
-    fn takes_direct_connections(&self, user_id: UserId) -> bool {
-        let account = self.facts.account(user_id);
-        account.is_some_and(|account| account.takes_direct_connections)
-    }
-
     async fn open_room(
         &self,
         version: &Arc<Version>,
-        features: Features,
         arguments: (ConversationId, UserId, Value, Query),
     ) -> Result<CreatedRoom> {
         let _busy = version.busy();
-        let (channel_id, user_id) = (arguments.0, arguments.1);
+        let channel_id = arguments.0;
         let instance = self.run_game(version).await?;
         let answer = ask(version, &instance, "createRoom", arguments).await?;
         let created = serde_json::from_str::<Created>(answer.get())
@@ -232,7 +201,6 @@ impl App {
             id,
             Room {
                 version: Arc::clone(version),
-                features,
                 setup: created.simulation,
             },
         );
@@ -240,7 +208,6 @@ impl App {
         Ok(CreatedRoom {
             room_id: created.room_id,
             version: version.number.clone(),
-            features: for_player(features, self.takes_direct_connections(user_id)),
             result: created.result,
         })
     }
@@ -306,20 +273,18 @@ impl App {
         if !self.shows_room(user_id, id) {
             return Err(ErrorCode::GameRoomNotFound.into());
         }
-        let (features, simulation) = {
+        let (is_realtime, simulation) = {
             let state = self.games.state.lock();
             let room = state.rooms.get(id).ok_or(ErrorCode::GameRoomNotFound)?;
-            (room.features, room.simulation())
+            let is_realtime = room.version.permissions.contains(&Permission::RealtimeData);
+            (is_realtime, room.simulation())
         };
-        if !features.is_realtime {
+        if !is_realtime {
             return Err(ErrorCode::Forbidden.into());
         }
         self.games.connections.take(user_id)?;
 
-        let admission = {
-            let features = for_player(features, self.takes_direct_connections(user_id));
-            self.enter_arena(user_id, id, features.is_direct, || simulation)?
-        };
+        let admission = self.enter_arena(user_id, id, || simulation)?;
         // Nobody would close it, or take them out, if that happened meanwhile.
         if !self.games.state.lock().rooms.contains_key(id) {
             self.close_arena(id);
@@ -349,7 +314,7 @@ impl App {
         message: Value,
     ) -> Result<(), Thrown> {
         if version.files.simulation.is_none() {
-            return Err(Thrown::new("The manifest has no entry.simulation"));
+            return Err(Thrown::new("The manifest has no simulation"));
         }
         let (id, simulation) = {
             let state = self.games.state.lock();
@@ -470,31 +435,5 @@ fn refusal(version: &Version, thrown: &Thrown) -> Failure {
     match code {
         Some(code) => (*code).into(),
         None => Failure::Broken(format!("{} {}: {thrown}", version.game_id, version.number)),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    use super::*;
-
-    #[test]
-    fn features_that_a_room_does_not_have_are_not_mentioned() {
-        let features = |is_realtime, is_direct| {
-            serde_json::to_value(Features {
-                is_realtime,
-                is_direct,
-                is_simulated: false,
-            })
-            .unwrap()
-        };
-
-        assert_eq!(features(false, false), json!({}));
-        assert_eq!(features(true, false), json!({ "realtime": 1 }));
-        assert_eq!(
-            features(true, true),
-            json!({ "realtime": 1, "realtimeDirect": 1 })
-        );
     }
 }

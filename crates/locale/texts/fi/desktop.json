@@ -26,6 +26,10 @@
     },
     "restartNow": "Käynnistä uudelleen nyt",
     "download": "Lataa",
-    "later": "Myöhemmin"
+    "later": "Myöhemmin",
+    "opening": {
+      "installing": "Asennetaan versiota {{version}}. Veyvox avautuu itsestään uudelleen.",
+      "skip": "Avaa nyt, päivitä myöhemmin"
+    }
   }
 }

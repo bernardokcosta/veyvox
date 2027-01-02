@@ -68,7 +68,6 @@
     "editRoles": "भूमिकाएं संपादित करें",
     "viewFull": "पूर्ण प्रोफ़ाइल देखें",
     "addFriend": "मित्र जोड़ें",
-    "playingNow": "अभी खेल रहा",
     "status": {
       "change": "स्थिति बदलें",
       "changeFailed": "आपकी स्थिति नहीं बदली जा सकी: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "गेम खेल रहा",
       "listening": "संगीत सुन रहा",
       "streaming": "स्ट्रीम कर रहा",
-      "watching": "देख रहा",
-      "custom": "कस्टम स्थिति"
+      "watching": "देख रहा"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

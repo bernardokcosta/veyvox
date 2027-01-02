@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Lisää kirjanmerkki",
-    "remove": "Poista kirjanmerkki"
-  },
   "menu": {
     "add": "Lisää viesti kirjanmerkkeihin",
     "remove": "Poista kirjanmerkki"

@@ -54,8 +54,6 @@ pub struct Program {
     pub port: u16,
     /// The port on this computer for players without UDP.
     pub relay_port: u16,
-    /// The UDP port that tells players their address.
-    pub stun_port: Option<u16>,
     /// The SHA-256 of its certificate, in base64.
     pub certificate: String,
 }
@@ -175,8 +173,7 @@ impl App {
     }
 
     /// Lets somebody into the arena of a room, and out of any other. The first one opens
-    /// it, with the rules that `simulation` gives if they are calculated there. With
-    /// `is_direct`, players may also find a way to each other without this server.
+    /// it, with the rules that `simulation` gives if they are calculated there.
     ///
     /// # Errors
     ///
@@ -185,7 +182,6 @@ impl App {
         &self,
         player: UserId,
         room: &RoomId,
-        is_direct: bool,
         simulation: impl FnOnce() -> Option<Simulation>,
     ) -> Result<Admission> {
         let mut state = self.play.0.lock();
@@ -193,10 +189,6 @@ impl App {
             return Err(ErrorCode::GameChannelUnavailable.into());
         };
         let (host, port) = self.play_host(program.port)?;
-        let stun = program
-            .stun_port
-            .filter(|_| is_direct)
-            .map(|port| format!("stun:{host}:{port}"));
         let certificate = program.certificate.clone();
 
         let arena = self.arena_of(&mut state, room, simulation);
@@ -220,7 +212,6 @@ impl App {
             certificate,
             relay: RELAY.to_owned(),
             ticket,
-            stun,
         })
     }
 

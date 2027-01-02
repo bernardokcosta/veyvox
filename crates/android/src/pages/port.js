@@ -1,7 +1,7 @@
 /**
  * The way from our own page to the app, for `Bridge`: Java hands over one end of a channel once
- * this page is there. It takes only text, so bytes are in base64. A message is who said it (only
- * from here), the bytes or nothing, and the JSON, a line each.
+ * this page is there. It takes only text, so bytes are in base64. A message is the bytes or nothing, and
+ * the JSON, a line each.
  */
 new Promise((ready) => {
   const LONGEST_CALL = 0x8000;
@@ -19,8 +19,8 @@ new Promise((ready) => {
   // Nothing of others is in this page yet, so nobody else can say this.
   window.addEventListener('message', ({ ports: [port] }) => {
     const engine = {
-      say(speaker, json, bytes) {
-        port.postMessage(`${speaker}\n${bytes ? write(bytes) : ''}\n${json}`);
+      say(json, bytes) {
+        port.postMessage(`${bytes ? write(bytes) : ''}\n${json}`);
       },
       hear() {},
     };

@@ -7,6 +7,7 @@
 
 pub mod autostart;
 pub mod badge;
+pub mod frame;
 pub mod identity;
 pub mod instance;
 pub mod keys;
@@ -14,6 +15,7 @@ pub mod links;
 pub mod looks;
 #[cfg(target_os = "macos")]
 pub mod mac;
+pub mod mouse;
 pub mod notices;
 pub mod pictures;
 pub mod power;

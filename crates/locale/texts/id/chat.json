@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Dibuka di tab baru",
     "copiedGifLink": "Tautan GIF disalin",
     "copiedImageLink": "Tautan gambar disalin",
-    "uploadExpired": "Tidak dapat mengirim \"{{content}}\" — unggahan kedaluwarsa.",
-    "attachmentOnly": "(hanya lampiran)",
-    "copiedImage": "Gambar disalin",
-    "copyImageFailed": "Gambar tidak dapat disalin",
-    "sendExpired": "Tidak dapat mengirim \"{{content}}\": pesan menunggu terlalu lama."
+    "copiedImage": "Gambar disalin"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Peran Tak Dikenal"
     },
     "reactions": {
-      "picker": "Pemilih reaksi",
       "you": "Anda",
       "others_one": "{{count}} lainnya",
       "others_other": "{{count}} lainnya",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Anda tak berizin mengirim pesan di kanal ini",
     "placeholder": {
-      "channel": "Pesan #{{name}}",
-      "dm": "Pesan @{{name}}"
+      "channel": "Pesan #{{name}}"
     },
     "replyingTo": "Membalas",
     "cancelReply": "Batalkan balasan",
@@ -101,8 +94,6 @@
     "emojiPicker": "Pemilih emoji",
     "send": "Kirim",
     "sendMessage": "Kirim pesan",
-    "uploadFailed": "Gagal mengunggah {{file}}: {{reason}}",
-    "uploadFailedReason": "Unggahan gagal",
     "typing": {
       "named_one": "{{names}} mengetik",
       "named_other": "{{names}} mengetik",
@@ -130,7 +121,6 @@
     "editMessage": "Edit Pesan",
     "deleteMessage": "Hapus Pesan",
     "linkCopied": "Tautan disalin",
-    "linkCopyFailed": "Gagal menyalin tautan",
     "pinMessage": "Sematkan Pesan",
     "unpinMessage": "Lepas Sematan"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Tak dapat putar di sini — unduh",
-      "unsupportedFormat": "Format video tak didukung",
-      "unsupportedBrowser": "Peramban Anda tak mendukung pemutaran video."
-    },
-    "audio": {
-      "unsupportedBrowser": "Peramban Anda tak mendukung pemutaran audio."
+      "unsupportedFormat": "Format video tak didukung"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Perintah",
-    "failed": "Perintah tidak dapat dikirim",
     "extraText": "Perintah ini tak menerima teks bebas, tetapi \"{{text}}\" tersisa. Taruh opsi dulu, teks terakhir",
     "invalidOption": "Nilai {{option}} tak cocok untuk perintah ini.",
     "optionsTitle": "Parameter",
@@ -229,7 +214,6 @@
     "dropImage": "Klik atau seret gambar ke sini",
     "pasteHint": "Anda juga dapat menempel gambar dari papan klip",
     "uploading": "Menambah stiker…",
-    "singleImage": "Pilih satu gambar tiap kali.",
     "invalidSize": "Pilih gambar tak kosong hingga 5 MB.",
     "invalidType": "Hanya gambar PNG, JPEG, WebP, dan GIF didukung.",
     "invalidImage": "Gambar ini tak dapat dipratinjau. Pilih gambar valid.",
@@ -254,13 +238,11 @@
     "search": "Cari stiker",
     "noResults": "Tidak ada stiker ditemukan",
     "store": "Toko Stiker",
-    "myCollection": "Stiker Saya",
     "packs": "Paket Stiker",
     "explore": "Jelajahi",
     "myPacks": "Dibuat oleh Saya",
     "install": "Tambah",
     "installed": "Ditambah",
-    "uninstall": "Hapus",
     "createPack": "Buat Paket",
     "editPack": "Edit Paket",
     "packName": "Nama paket",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} stiker.",
     "stickersCount_other": "{{count}} stiker.",
     "noPacks": "Tidak ada paket stiker ditemukan",
-    "viewPack": "Lihat Paket",
-    "saveDraft": "Simpan sebagai Draf",
-    "packCreated": "Paket dibuat",
-    "reviewSubmitted": "Dikirim untuk tinjauan admin",
     "reviews": "Tinjauan",
     "noReviews": "Tidak ada paket stiker menunggu tinjauan",
     "approve": "Setujui",
@@ -293,10 +271,7 @@
     "creator": "Pembuat",
     "viewStickers": "Lihat stiker",
     "pendingReviewHint": "Dalam tinjauan admin, akan tercantum di Jelajahi setelah disetujui",
-    "invalidName": "Pilih nama yang terlihat hingga 100 karakter.",
     "favoritesTitle": "Stiker favorit",
-    "favorite": "Stiker favorit",
-    "favorited": "Stiker ditambahkan ke favorit.",
     "serverEmpty": "Ruang ini belum punya album stiker.",
     "serverEmptyHint": "Pengelola ruang dapat menambahkannya di Pengaturan Ruang → Stiker ruang."
   },
@@ -310,7 +285,6 @@
     "empty": "Belum ada pesan tersemat.",
     "jump": "Lompat ke pesan",
     "unpin": "Lepas sematan",
-    "deletedMessage": "Pesan dihapus",
     "attachmentOnly": "Lampiran",
     "system": "{{actor}} menyematkan <message>sebuah pesan</message>",
     "titleUnseen": "Pesan Tersemat, ada yang baru"

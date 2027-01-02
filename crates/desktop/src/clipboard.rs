@@ -4,6 +4,7 @@ use std::{borrow::Cow, io::Cursor, path::PathBuf, sync::mpsc, thread};
 
 use anyhow::Context;
 use arboard::ImageData;
+use blitz_shell::TextClipboard;
 use image::{ImageFormat, RgbaImage};
 use tokio::sync::oneshot;
 
@@ -23,6 +24,8 @@ pub(crate) enum Copied {
 enum Task {
     /// Somebody wants to know what is there.
     Look(oneshot::Sender<Copied>),
+    /// Somebody pastes text.
+    Read(Box<dyn FnOnce(String) + Send>),
     Text(String),
     /// A picture as a file, and who wants to know whether it worked.
     Picture(Vec<u8>, oneshot::Sender<bool>),
@@ -42,9 +45,10 @@ impl Clipboard {
             .name("clipboard".to_owned())
             .spawn(move || {
                 let mut clipboard = None;
+                let mut pretended = String::new();
                 for task in waiting {
                     if !is_real {
-                        pretend(task);
+                        pretend(task, &mut pretended);
                         continue;
                     }
                     let (done, asker) = match task {
@@ -55,6 +59,16 @@ impl Clipboard {
                             });
                             // Whoever asked can be gone by now.
                             let _ = asker.send(found);
+                            continue;
+                        }
+                        Task::Read(then) => {
+                            match text(&mut clipboard) {
+                                Ok(Some(text)) => then(text),
+                                Ok(None) => {}
+                                Err(error) => {
+                                    tracing::warn!(%error, "the text that was copied cannot be read");
+                                }
+                            }
                             continue;
                         }
                         Task::Text(text) => (put_text(&mut clipboard, text), None),
@@ -97,10 +111,33 @@ impl Clipboard {
     }
 }
 
-fn pretend(task: Task) {
+/// All of the text that the page copies and pastes goes here too: Windows lets only one at a time
+/// look at what was copied, and whoever comes second gets nothing.
+impl TextClipboard for Clipboard {
+    fn read(&self, then: Box<dyn FnOnce(String) + Send>) {
+        if self.0.try_send(Task::Read(then)).is_err() {
+            tracing::warn!("nothing was pasted: the clipboard is busy");
+        }
+    }
+
+    fn write(&self, text: String) {
+        self.copy(text);
+    }
+}
+
+/// `text` is what was copied last, which a test can paste again.
+fn pretend(task: Task, text: &mut String) {
     match task {
         Task::Look(asker) => drop(asker.send(Copied::Nothing)),
-        Task::Text(text) => println!("copied: {text}"),
+        Task::Read(then) => {
+            if !text.is_empty() {
+                then(text.clone());
+            }
+        }
+        Task::Text(copied) => {
+            println!("copied: {copied}");
+            *text = copied;
+        }
         Task::Picture(_, asker) => drop(asker.send(true)),
     }
 }
@@ -132,11 +169,31 @@ fn copied(clipboard: &mut Option<arboard::Clipboard>) -> anyhow::Result<Copied> 
         Err(error) => return Err(error.into()),
     };
     let (width, height) = (picture.width.try_into()?, picture.height.try_into()?);
-    let picture = RgbaImage::from_raw(width, height, picture.bytes.into_owned())
+    let mut picture = RgbaImage::from_raw(width, height, picture.bytes.into_owned())
         .context("it has fewer pixels than it says")?;
+    make_visible(&mut picture);
     let mut file = Cursor::new(Vec::new());
     picture.write_to(&mut file, ImageFormat::Png)?;
     Ok(Copied::Picture(file.into_inner()))
+}
+
+/// Some programs on Windows copy a picture without saying how opaque it is, and zero is there
+/// then. Nobody copies a picture of which nothing can be seen.
+fn make_visible(picture: &mut RgbaImage) {
+    if picture.pixels().all(|pixel| pixel[3] == 0) {
+        for pixel in picture.pixels_mut() {
+            pixel[3] = u8::MAX;
+        }
+    }
+}
+
+/// The text that is there.
+fn text(clipboard: &mut Option<arboard::Clipboard>) -> anyhow::Result<Option<String>> {
+    match opened(clipboard)?.get().text() {
+        Ok(text) => Ok(Some(text).filter(|text| !text.is_empty())),
+        Err(arboard::Error::ContentNotAvailable) => Ok(None),
+        Err(error) => Err(error.into()),
+    }
 }
 
 fn put_text(clipboard: &mut Option<arboard::Clipboard>, text: String) -> anyhow::Result<()> {
@@ -150,4 +207,43 @@ fn put_picture(clipboard: &mut Option<arboard::Clipboard>, file: &[u8]) -> anyho
         height: picture.height() as usize,
         bytes: Cow::Owned(picture.into_raw()),
     })?)
+}
+
+#[cfg(test)]
+mod tests {
+    use image::Rgba;
+
+    use super::*;
+
+    #[test]
+    fn a_picture_that_does_not_say_how_opaque_it_is_can_be_seen() {
+        let mut picture = RgbaImage::from_pixel(2, 2, Rgba([9, 8, 7, 0]));
+        make_visible(&mut picture);
+        assert!(picture.pixels().all(|pixel| *pixel == Rgba([9, 8, 7, 255])));
+    }
+
+    #[test]
+    fn what_is_transparent_in_a_picture_stays_so() {
+        let mut picture = RgbaImage::from_pixel(2, 2, Rgba([9, 8, 7, 0]));
+        picture.put_pixel(0, 0, Rgba([1, 2, 3, 40]));
+        let before = picture.clone();
+        make_visible(&mut picture);
+        assert_eq!(picture, before);
+    }
+
+    #[test]
+    fn what_was_copied_can_be_pasted() {
+        let clipboard = Clipboard::open(false).unwrap();
+        let (told, pasted) = mpsc::channel();
+        let hear = || {
+            let told = told.clone();
+            Box::new(move |text| drop(told.send(text)))
+        };
+        clipboard.read(hear());
+        clipboard.write("one".to_owned());
+        clipboard.read(hear());
+
+        // Nothing was there at first, so nobody was told.
+        assert_eq!(pasted.recv().unwrap(), "one");
+    }
 }

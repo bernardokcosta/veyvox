@@ -185,7 +185,6 @@
       "terms": "条款与隐私"
     },
     "logOut": "退出登录",
-    "backToMenu": "返回设置菜单",
     "more": "更多"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "个人资料定制",
       "avatar": {
         "label": "头像",
-        "alt": "您的头像",
         "change": "更改头像",
         "uploadFailed": "上传头像失败",
         "cropTitle": "裁剪头像"
@@ -249,7 +247,6 @@
       "tooShort": "新密码必须至少包含 {{min}} 个字符",
       "mismatch": "两次输入的密码不一致",
       "changed": "密码已更改",
-      "changeFailed": "更改密码失败",
       "submit": "更改密码",
       "submitting": "正在更改…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "注销账号"
     },
     "save": {
-      "updated": "个人资料已更新",
-      "failed": "更新个人资料失败"
+      "updated": "个人资料已更新"
     },
     "deletion": {
       "title": "注销账号",
@@ -285,13 +281,7 @@
         "deleting": "正在注销…"
       },
       "complete": {
-        "title": "账号已注销",
-        "redirecting": "正在重定向至登录页面…"
-      },
-      "errors": {
-        "usernameMismatch": "用户名不匹配",
-        "spacesFailed": "处理空间失败",
-        "deleteFailed": "注销账号失败"
+        "title": "账号已注销"
       }
     }
   },
@@ -343,11 +333,6 @@
         "manualNameLabel": "{{name}} 的名称",
         "save": "保存"
       }
-    },
-    "direct": {
-      "sectionTitle": "直接连接",
-      "label": "允许游戏中的直接连接（点对点）",
-      "description": "有些游戏可以让您的设备与其他玩家直接相连，速度会更快。此时其他玩家可以看到您的 IP 地址。关闭后，任何人都不会与您直接相连，游戏将通过服务器进行。从您下次打开的游戏房间起生效。"
     },
     "reports": {
       "sectionTitle": "错误报告",
@@ -439,7 +424,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox 桌面端",
       "versionLabel": "版本 {{version}}",
       "checking": "正在检查更新…",
       "checkingShort": "正在检查…",
@@ -593,8 +577,7 @@
       "change": "更换头像",
       "remove": "移除头像",
       "cropTitle": "裁剪机器人头像",
-      "uploadFailed": "头像上传失败",
-      "notImage": "请选择图片文件"
+      "uploadFailed": "头像上传失败"
     },
     "spaces": {
       "title": "添加到空间",

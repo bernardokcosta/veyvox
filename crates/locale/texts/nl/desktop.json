@@ -26,6 +26,10 @@
     },
     "restartNow": "Nu opnieuw opstarten",
     "download": "Downloaden",
-    "later": "Niet nu"
+    "later": "Niet nu",
+    "opening": {
+      "installing": "{{version}} wordt geïnstalleerd. Veyvox opent vanzelf weer.",
+      "skip": "Nu openen, later bijwerken"
+    }
   }
 }

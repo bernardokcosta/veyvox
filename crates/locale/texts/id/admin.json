@@ -182,7 +182,6 @@
     "title": "Penyimpanan",
     "description": "Lacak pemakaian disk dan bersihkan berkas yatim dari konten terhapus atau avatar dan banner pengganti.",
     "loading": "Memuat statistik penyimpanan…",
-    "loadFailed": "Gagal memuat statistik penyimpanan",
     "refresh": "Segarkan statistik",
     "overview": {
       "label": "Ringkasan penyimpanan",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} galat: {{first}}",
       "errors_other": "{{count}} galat: {{first}}",
       "cleanedToast_one": "Membersihkan {{count}} berkas ({{size}})",
-      "cleanedToast_other": "Membersihkan {{count}} berkas ({{size}})",
-      "failed": "Pembersihan gagal"
+      "cleanedToast_other": "Membersihkan {{count}} berkas ({{size}})"
     },
     "stale": {
       "label": "Unggahan basi",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} berkas sesi ({{size}})",
       "sessionFiles_other": "{{count}} berkas sesi ({{size}})",
       "cleanedToast_one": "Membersihkan {{count}} sesi unggahan basi ({{size}})",
-      "cleanedToast_other": "Membersihkan {{count}} sesi unggahan basi ({{size}})",
-      "failed": "Pembersihan unggahan basi gagal"
+      "cleanedToast_other": "Membersihkan {{count}} sesi unggahan basi ({{size}})"
     },
     "media": {
       "label": "Penyimpanan media",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} berkas ({{size}})",
       "files_other": "{{count}} berkas ({{size}})",
       "deletedToast_one": "Menghapus {{count}} berkas ({{size}})",
-      "deletedToast_other": "Menghapus {{count}} berkas ({{size}})",
-      "failed": "Pembersihan media gagal"
+      "deletedToast_other": "Menghapus {{count}} berkas ({{size}})"
     },
     "diskCleanup": {
       "label": "Pembersihan otomatis",
@@ -352,8 +348,6 @@
     },
     "description": "Versi apa berjalan di instans ini dan cara memperbaruinya.",
     "loading": "Memuat status pembaruan…",
-    "loadFailed": "Gagal memuat status pembaruan.",
-    "copyFailed": "Gagal menyalin. Pilih perintah dan salin manual.",
     "running": {
       "label": "Berjalan",
       "commit": "commit {{commit}} · ",
@@ -388,6 +382,9 @@
     "unreachable": {
       "title": "Gagal memeriksa pembaruan",
       "description": "GitHub tak terjangkau, jadi ini bukan bukti ada atau tidaknya pembaruan. Instans Anda tidak terdampak."
+    },
+    "unparseable": {
+      "description": "GitHub menjawab dengan sesuatu yang tidak dipahami versi ini, jadi ini bukan bukti ada atau tidaknya pembaruan. Lihat halaman rilis, atau jalankan <code>./update.sh</code>."
     },
     "lastChecked": "Terakhir diperiksa: {{when}}",
     "noLookups": "Tidak ada lookup berjalan",
@@ -511,12 +508,6 @@
     "pending": {
       "message": "Versi {{version}} meminta akses tambahan:",
       "approve": "Setujui dan perbarui"
-    },
-    "direct": {
-      "label": "Hubungkan pemain secara langsung",
-      "hint": "Pemain akan melihat alamat IP satu sama lain. Jika nonaktif, semuanya melewati server ini.",
-      "undecided": "Game ini memintanya. Tetap nonaktif sampai Anda mengaktifkannya.",
-      "aria": "Hubungkan pemain {{name}} secara langsung"
     }
   },
   "terms": {

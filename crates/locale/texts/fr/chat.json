@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Ouvert dans un nouvel onglet",
     "copiedGifLink": "Lien du GIF copié",
     "copiedImageLink": "Lien de l’image copié",
-    "uploadExpired": "Impossible d’envoyer « {{content}} » : l’envoi a expiré.",
-    "attachmentOnly": "(pièces jointes uniquement)",
-    "copiedImage": "Image copiée",
-    "copyImageFailed": "Impossible de copier l’image",
-    "sendExpired": "Impossible d'envoyer « {{content}} » : le message a attendu trop longtemps."
+    "copiedImage": "Image copiée"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Rôle inconnu"
     },
     "reactions": {
-      "picker": "Sélecteur de réactions",
       "you": "Toi",
       "others_one": "{{count}} autre personne",
       "others_many": "{{count}} autres personnes",
@@ -82,8 +76,7 @@
   "composer": {
     "noPermission": "Tu n’as pas la permission d’envoyer des messages dans ce canal",
     "placeholder": {
-      "channel": "Message dans #{{name}}",
-      "dm": "Message à @{{name}}"
+      "channel": "Message dans #{{name}}"
     },
     "replyingTo": "En réponse à",
     "cancelReply": "Annuler la réponse",
@@ -103,8 +96,6 @@
     "emojiPicker": "Sélecteur d’émojis",
     "send": "Envoyer",
     "sendMessage": "Envoyer le message",
-    "uploadFailed": "Impossible d’envoyer {{file}} : {{reason}}",
-    "uploadFailedReason": "Échec de l’envoi",
     "typing": {
       "named_one": "{{names}} écrit",
       "named_many": "{{names}} écrivent",
@@ -133,7 +124,6 @@
     "editMessage": "Modifier le message",
     "deleteMessage": "Supprimer le message",
     "linkCopied": "Lien copié",
-    "linkCopyFailed": "Impossible de copier le lien",
     "pinMessage": "Épingler le message",
     "unpinMessage": "Désépingler le message"
   },
@@ -143,11 +133,7 @@
     },
     "video": {
       "cannotPlayDownload": "Lecture impossible ici : télécharger",
-      "unsupportedFormat": "Format vidéo non pris en charge",
-      "unsupportedBrowser": "Ton navigateur ne permet pas de lire la vidéo."
-    },
-    "audio": {
-      "unsupportedBrowser": "Ton navigateur ne permet pas de lire l’audio."
+      "unsupportedFormat": "Format vidéo non pris en charge"
     }
   },
   "gif": {
@@ -187,7 +173,6 @@
   },
   "commands": {
     "title": "Commandes",
-    "failed": "Impossible d’envoyer la commande",
     "extraText": "Cette commande n’accepte pas de texte libre, mais « {{text}} » reste en trop. Place les options avant le texte",
     "invalidOption": "La valeur de {{option}} est invalide pour cette commande.",
     "optionsTitle": "Paramètres",
@@ -233,7 +218,6 @@
     "dropImage": "Clique ou dépose une image ici",
     "pasteHint": "Tu peux aussi coller une image depuis le presse-papiers",
     "uploading": "Ajout de l’autocollant…",
-    "singleImage": "Choisis une image à la fois.",
     "invalidSize": "Choisis une image non vide de 5 Mo maximum.",
     "invalidType": "Seules les images PNG, JPEG, WebP et GIF sont prises en charge.",
     "invalidImage": "Impossible d’afficher un aperçu de cette image. Choisis une image valide.",
@@ -262,13 +246,11 @@
     "search": "Rechercher des autocollants",
     "noResults": "Aucun autocollant trouvé",
     "store": "Boutique d’autocollants",
-    "myCollection": "Mes autocollants",
     "packs": "Packs d’autocollants",
     "explore": "Découvrir",
     "myPacks": "Mes créations",
     "install": "Ajouter",
     "installed": "Ajouté",
-    "uninstall": "Retirer",
     "createPack": "Créer un pack",
     "editPack": "Modifier le pack",
     "packName": "Nom du pack",
@@ -284,10 +266,6 @@
     "stickersCount_many": "{{count}} autocollants",
     "stickersCount_other": "{{count}} autocollants.",
     "noPacks": "Aucun pack d’autocollants trouvé",
-    "viewPack": "Voir le pack",
-    "saveDraft": "Enregistrer le brouillon",
-    "packCreated": "Pack créé",
-    "reviewSubmitted": "Soumis à la validation de l’administrateur",
     "reviews": "Validation",
     "noReviews": "Aucun pack d’autocollants en attente de validation",
     "approve": "Approuver",
@@ -302,10 +280,7 @@
     "creator": "Créateur",
     "viewStickers": "Voir les autocollants",
     "pendingReviewHint": "En cours de validation par l’administrateur. Apparaîtra dans Découvrir après approbation",
-    "invalidName": "Choisissez un nom visible de 100 caractères maximum.",
     "favoritesTitle": "Autocollants favoris",
-    "favorite": "Autocollant favori",
-    "favorited": "Autocollant ajouté aux favoris.",
     "serverEmpty": "Cet espace n’a pas encore d’album d’autocollants.",
     "serverEmptyHint": "Un gestionnaire de l’espace peut en ajouter un dans Paramètres de l’espace → Autocollants de l’espace."
   },
@@ -319,7 +294,6 @@
     "empty": "Aucun message épinglé pour le moment.",
     "jump": "Aller au message",
     "unpin": "Désépingler",
-    "deletedMessage": "Message supprimé",
     "attachmentOnly": "Pièce jointe",
     "system": "{{actor}} a épinglé <message>un message</message>",
     "titleUnseen": "Messages épinglés, avec des nouveautés"

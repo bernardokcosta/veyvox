@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Připojit",
     "welcomeTitle": "Vítej v Veyvox",
     "welcomeSubtitle": "Připoj se ke své instanci",
     "switchTitle": "Změnit instanci",
@@ -10,11 +9,9 @@
     "cancel": "Zrušit",
     "connecting": "Připojování…",
     "errorEmpty": "Zadej adresu instance",
-    "errorTimeout": "Spojení vypršelo. Zkontroluj adresu a zkus to znovu.",
     "errorUnreachable": "Nepodařilo se připojit. Zkontroluj adresu a zkus to znovu.",
     "errorStatus": "Nepodařilo se připojit. Server odpověděl stavem {{status}}.",
     "errorNotVeyvox": "Tato adresa není instancí Veyvox.",
-    "errorOther": "Nepodařilo se připojit: {{message}}",
     "tooDifferentTitle": "Tento server a aplikace mají příliš odlišné verze",
     "tooDifferent": "Aktualizujte aplikaci, nebo požádejte správce serveru o jeho aktualizaci.",
     "insecure": "Tato adresa používá HTTP, takže ostatní po cestě mohou číst vše, i vaše heslo. Používejte ji jen v síti, které důvěřujete.",
@@ -66,11 +63,7 @@
     "cut": "Vyjmout",
     "copy": "Kopírovat",
     "paste": "Vložit",
-    "selectAll": "Vybrat vše",
-    "addToDictionary": "Přidat do slovníku",
-    "noSuggestions": "Žádné návrhy pravopisu",
-    "copyLink": "Kopírovat odkaz",
-    "copyImage": "Kopírovat obrázek"
+    "selectAll": "Vybrat vše"
   },
   "shortcut": {
     "toggleMute": "Přepnout mikrofon",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "O {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Zdroj: {{url}}",
     "hideApp": "Skrýt {{name}}",
     "hideOthers": "Skrýt ostatní",
     "showAll": "Zobrazit vše",
@@ -112,8 +104,6 @@
     "notificationRestart": "Klikni pro restart a instalaci verze {{version}}.",
     "notificationAvailable": "Dostupný Veyvox {{version}}",
     "notificationDownload": "Klikni pro otevření stránky stahování.",
-    "unavailableBuild": "Aktualizátor v tomto sestavení není dostupný.",
-    "restartFailed": "Aplikaci se nepodařilo restartovat pro instalaci aktualizace.",
     "check": "Ověřit aktualizace…",
     "checkAfterFailure": "Ověřit aktualizace… (poslední pokus selhal)",
     "checking": "Ověřování aktualizací…",
@@ -121,8 +111,7 @@
     "ready": "Aktualizace připravena",
     "available": "Dostupná aktualizace",
     "restartToInstall": "Restartovat pro instalaci aktualizace",
-    "downloadVersion": "Stáhnout Veyvox {{version}}…",
-    "download": "Stáhnout aktualizaci…"
+    "downloadVersion": "Stáhnout Veyvox {{version}}…"
   },
   "tray": {
     "show": "Zobrazit Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Nepřečtená oznámení: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "Aplikace {{name}} stále běží. Úplně ji ukončete, i v oznamovací oblasti, a znovu otevřete Veyvox. Tehdy se přenese váš účet a nastavení.",
-    "removeOldApp": "Veyvox převzal váš účet a nastavení. Starou aplikaci můžete přesunout do koše: {{path}}"
   },
   "emoji": {
     "search": "Vyhledat",

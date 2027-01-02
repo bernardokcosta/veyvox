@@ -1,6 +1,6 @@
 //! What our page and games can call, in the process that shows them.
 //!
-//! Our page gets `veyvox.say(speaker, json, bytes)` and sets `veyvox.hear(json, bytes)`.
+//! Our page gets `veyvox.say(json, bytes)` and sets `veyvox.hear(json, bytes)`.
 //! Games get nothing but another `requestPointerLock`, see `page/grab.js`; whatever else
 //! they want they say to our page, as in a browser.
 
@@ -19,7 +19,7 @@ use cef::{
 
 use crate::text::read;
 
-/// The messages between the processes. From our page, with who says it.
+/// The messages between the processes. From our page.
 pub(crate) const SAY: &str = "say";
 /// To our page.
 pub(crate) const HEAR: &str = "hear";
@@ -251,9 +251,9 @@ wrap_v8_handler! {
             _exception: Option<&mut CefString>,
         ) -> c_int {
             let arguments = arguments.unwrap_or_default();
-            if let (Some(speaker), Some(json)) = (word(arguments, 0), word(arguments, 1)) {
-                let bytes = arguments.get(2).and_then(Option::as_ref).and_then(buffer);
-                send(SAY, &[&speaker, &json], bytes.as_deref());
+            if let Some(json) = word(arguments, 0) {
+                let bytes = arguments.get(1).and_then(Option::as_ref).and_then(buffer);
+                send(SAY, &[&json], bytes.as_deref());
             }
             1
         }

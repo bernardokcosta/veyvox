@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "Inte autentiserad för denna instans",
-    "invalidResponse": "Kunde inte tolka uppladdningssvaret",
     "uploadError": "Uppladdningsfel",
     "downloadError": "Nedladdningsfel",
     "fileUnavailable": "Filen är inte längre tillgänglig — kasta och ladda upp igen",
-    "noDestination": "Inget målhandtag — kan inte återuppta",
-    "destinationMissing": "Målhandtag saknas",
-    "permissionDenied": "Åtkomst nekad",
-    "lostDownload": "Nedladdningen kan inte återupptas — data förlorade. Starta nedladdningen igen.",
-    "uploadHandleMissing": "Filhandtag saknas — kasta och ladda upp igen",
-    "downloadHandleMissing": "Målhandtag saknas — starta nedladdningen igen",
-    "downloadFailed": "Nedladdningen misslyckades: {{status}}",
-    "resumeFailed": "Återupptagandet misslyckades: {{status}}"
+    "permissionDenied": "Åtkomst nekad"
   },
   "transfers": {
     "title": "Överföringar",

@@ -2,8 +2,8 @@
 
 use serde_json::{Value, json};
 
-use super::{Table, install, installed, local, until};
-use crate::common::{Answer, Person, TestServer};
+use super::{Table, installed, until};
+use crate::common::{Answer, Person};
 
 async fn update(admin: &Person) -> Answer {
     admin.post("/api/admin/games/dice/update", &json!({})).await
@@ -94,7 +94,7 @@ async fn an_update_that_needs_more_waits_for_an_admin() {
     assert_eq!(game["version"], "1.1.0");
     assert_eq!(game["permissions"], asked);
     assert_eq!(game["pendingUpdate"], Value::Null);
-    let nonsense = json!({ "permissions": ["realtime.direct"] });
+    let nonsense = json!({ "permissions": ["files.read"] });
     let refused = alice.post("/api/admin/games/dice/update", &nonsense).await;
     assert_eq!(refused.refusal(), (400, "validation_failed".to_owned()));
 }
@@ -196,86 +196,18 @@ async fn an_admin_can_go_back_once() {
 }
 
 #[tokio::test]
-async fn what_a_game_can_do_without_is_off_until_an_admin_allows_it() {
-    let realtime = json!({
-        "permissions": ["realtime.data"], "optionalPermissions": ["realtime.direct"],
-    });
-    let table = Table::with(&realtime, |_| {}).await;
+async fn an_update_for_another_api_is_refused_and_says_so() {
+    let table = Table::new().await;
     let alice = &table.scene.alice;
-    let offered = |allowed, undecided| json!([{ "permission": "realtime.direct", "allowed": allowed, "undecided": undecided }]);
-    assert_eq!(
-        installed(alice).await["optionalPermissions"],
-        offered(false, true)
-    );
-    let features = table.open(alice).await.ok()["features"].clone();
-    assert_eq!(features, json!({ "realtime": 1 }));
+    table
+        .publisher
+        .publish(&json!({ "version": "1.1.0", "api": 2 }));
 
-    let allow =
-        |is_allowed: bool| json!({ "optionalPermissions": { "realtime.direct": is_allowed } });
-    let game = alice
-        .patch("/api/admin/games/dice", &allow(true))
-        .await
-        .ok()["game"]
-        .clone();
-    assert_eq!(game["optionalPermissions"], offered(true, false));
+    let refused = update(alice).await;
 
-    // It counts for rooms from then on.
-    assert_eq!(table.rooms().await[0]["features"], json!({ "realtime": 1 }));
-    table.act(alice, &json!({ "act": "~e" })).await.ok();
-    table.server.app.tick_games().await;
-    let direct = json!({ "realtime": 1, "realtimeDirect": 1 });
-    assert_eq!(table.open(alice).await.ok()["features"], direct);
-    alice
-        .patch("/api/admin/games/dice", &allow(false))
-        .await
-        .ok();
-    assert_eq!(table.rooms().await[0]["features"], direct);
-
-    // A decision holds also for the versions after it.
-    table.publisher.publish(&json!({
-        "version": "1.1.0", "permissions": ["realtime.data"], "optionalPermissions": ["realtime.direct"],
-    }));
-    let game = update(alice).await.ok()["game"].clone();
-    assert_eq!(game["optionalPermissions"], offered(false, false));
-}
-
-#[tokio::test]
-async fn an_update_that_starts_to_ask_does_not_wait() {
-    let table = Table::with(&json!({ "permissions": ["realtime.data"] }), |_| {}).await;
-    let alice = &table.scene.alice;
-    let offered = |undecided| json!([{ "permission": "realtime.direct", "allowed": false, "undecided": undecided }]);
-    // Such games connected players before anybody was asked, so there is a switch.
-    assert_eq!(
-        installed(alice).await["optionalPermissions"],
-        offered(false)
-    );
-    let features = table.open(alice).await.ok()["features"].clone();
-    assert_eq!(features, json!({ "realtime": 1 }));
-
-    table.publisher.publish(&json!({
-        "version": "1.1.0", "permissions": ["realtime.data"], "optionalPermissions": ["realtime.direct"],
-    }));
-    let game = update(alice).await.ok()["game"].clone();
-
-    assert_eq!(game["version"], "1.1.0");
-    assert_eq!(game["pendingUpdate"], Value::Null);
-    assert_eq!(game["optionalPermissions"], offered(true));
-}
-
-#[tokio::test]
-async fn an_admin_can_allow_it_while_installing() {
-    let server = TestServer::start_with(local).await;
-    let alice = server.person("alice").await;
-    let publisher = super::Publisher::start().await;
-    let url = publisher.publish(&json!({
-        "permissions": ["realtime.data"], "optionalPermissions": ["realtime.direct"],
-    }));
-
-    let request = json!({ "manifestUrl": url, "optionalPermissions": { "realtime.direct": true } });
-    let game = alice.post("/api/admin/games", &request).await.ok()["game"].clone();
-
-    assert_eq!(game["optionalPermissions"][0]["allowed"], true);
-    alice.delete("/api/admin/games/dice").await;
-    let game = install(&alice, &url).await.ok()["game"].clone();
-    assert_eq!(game["optionalPermissions"][0]["allowed"], false);
+    assert_eq!(refused.status, 409);
+    let game = installed(alice).await;
+    assert_eq!(game["version"], "1.0.0");
+    let reason = game["lastError"].as_str().unwrap();
+    assert!(reason.contains("\"api\": 1"), "{reason}");
 }

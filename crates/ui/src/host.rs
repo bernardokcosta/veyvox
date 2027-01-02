@@ -390,6 +390,15 @@ pub trait Host {
     /// it.
     fn install_update(&self);
 
+    /// Whether the start waits for a new version, which is installed as soon as it is there, now
+    /// and from now on.
+    fn waits_for_update(&self) -> watch::Receiver<bool> {
+        watch::channel(false).1
+    }
+
+    /// Goes on with the start. The new version comes in the background.
+    fn open_without_update(&self) {}
+
     /// How the window is, now and from now on.
     fn window(&self) -> watch::Receiver<WindowState>;
 

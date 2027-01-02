@@ -129,7 +129,7 @@ impl Host for GameHost {
                 let (space, viewer, page): (SpaceId, UserId, Page) =
                     read(arguments).map_err(about_results)?;
                 answer(self.store(app.store.read(move |connection| {
-                    progression::ranking_for_game(connection, &game_id, space, viewer, page)
+                    progression::ranking(connection, &game_id, space, viewer, page)
                 }))?)
             }
             "log.info" | "log.warn" | "log.error" => {

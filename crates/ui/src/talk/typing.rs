@@ -11,9 +11,13 @@ const NAMED: usize = 2;
 /// words around it are not. No text has it.
 const SLOT: char = '\u{e000}';
 
-/// A line above the field while others write.
+/// Between the line and the field.
+const GAP: f64 = 4.0;
+
+/// A line above the field while others write. Says in `room` how much it takes, so that it lies
+/// over no message.
 #[component]
-pub(super) fn Typing() -> Element {
+pub(super) fn Typing(room: Signal<f64>) -> Element {
     let texts = use_texts();
     let typists = use_part(|world, place| {
         let typists = world.typists(place);
@@ -30,12 +34,30 @@ pub(super) fn Typing() -> Element {
     let now = use_seconds(!typists.is_empty());
     let mut names = typists.into_iter().filter(|(_, until)| *until > now);
     let names: Vec<String> = names.by_ref().map(|(name, _)| name).collect();
-    if names.is_empty() {
+    let is_shown = !names.is_empty();
+    use_effect(use_reactive!(|is_shown| {
+        let mut room = room;
+        if !is_shown && *room.peek() > 0.0 {
+            room.set(0.0);
+        }
+    }));
+    if !is_shown {
         return rsx! {};
     }
     let dot = |delay: u16| format!("animation-delay:{delay}ms;animation-duration:0.8s");
     rsx! {
-        div { class: "absolute bottom-full left-4 right-4 mb-1 px-3 flex items-center text-[12px] text-txt-secondary font-medium select-none pointer-events-none animate-typing-in motion-reduce:animate-none",
+        div {
+            class: "absolute bottom-full left-4 right-4 px-3 flex items-center text-[12px] text-txt-secondary font-medium select-none pointer-events-none animate-typing-in motion-reduce:animate-none",
+            style: "margin-bottom:{GAP}px",
+            onresize: move |event| {
+                let mut room = room;
+                if let Ok(size) = event.get_border_box_size() {
+                    let needed = (size.height + GAP).ceil();
+                    if (*room.peek() - needed).abs() >= 1.0 {
+                        room.set(needed);
+                    }
+                }
+            },
             div { class: "flex items-center gap-2 min-w-0",
                 div { class: "flex shrink-0 gap-[2px] bg-surface-elevated/20 rounded-full px-2 py-1",
                     for delay in [0, 150, 300] {

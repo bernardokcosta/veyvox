@@ -82,7 +82,6 @@ Abra estas portas no firewall e no roteador:
 | `80/TCP`, `443/TCP` | a página e a API |
 | `50000/UDP`, `50000/TCP` | voz, vídeo e compartilhamento de tela |
 | `7777/UDP` | jogos em tempo real |
-| `7778/UDP` | só para jogos que conectam os jogadores diretamente |
 
 Voz, vídeo e jogos não passam por túnel, proxy reverso ou Cloudflare. Se o seu domínio leva a um
 deles, defina `MEDIA_PUBLIC_HOST` e `GAME_PUBLIC_HOST` no `.env` com um endereço que chegue à

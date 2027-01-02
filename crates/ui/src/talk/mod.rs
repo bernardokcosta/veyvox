@@ -205,6 +205,7 @@ pub(crate) fn Conversation(
         }
     });
     let clearance = use_signal(|| 68.0_f64);
+    let typing = use_signal(|| 0.0_f64);
     let (layout, layers) = (use_layout(), use_layers());
     let below = composer::below(layout, layers.size().height);
     let held = use_held();
@@ -224,7 +225,7 @@ pub(crate) fn Conversation(
         {children}
         div {
             class: "flex-1 min-h-0 flex flex-col relative",
-            style: "--composer-clearance:calc({clearance()}px + {below})",
+            style: "--composer-clearance:calc({clearance() + typing()}px + {below})",
             ondragenter: move |event| {
                 if can_drop() {
                     held.enter(&event);
@@ -248,7 +249,7 @@ pub(crate) fn Conversation(
             if talk.rights.read().is_over {
                 Over {}
             } else {
-                Composer { placeholder, clearance }
+                Composer { placeholder, clearance, typing }
             }
         }
     }

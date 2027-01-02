@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Accesso al microfono negato. Sei entrato come ascoltatore: tocca «Consenti microfono» per concedere l’accesso.",
-    "micRestoreFailed": "Impossibile ripristinare il microfono",
     "micPermissionRevoked": "Il permesso per il microfono è stato revocato",
     "micDisconnectedDefault": "Microfono disconnesso: passaggio al predefinito del sistema",
     "micDisconnected": "Microfono disconnesso",
@@ -11,255 +9,6 @@
     "cameraDisconnected": "Fotocamera disconnessa",
     "joinedOtherSession": "Voce disconnessa: accesso da un’altra sessione",
     "outputDisconnectedDefault": "Altoparlante disconnesso: passaggio al predefinito del sistema"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Pizza pazza",
-      "rules": "Si gioca su qualsiasi colore o numero senza cambiare colore. Estrae da 1 a 5 con pari probabilità per ogni mano e rimuove quel numero di carte, o meno per lasciarne almeno una. Ogni carta va casualmente a un altro giocatore con pari probabilità; puoi riceverne più di cinque in totale. Lo scambio dura 5 secondi; le carte trasferite mantengono la farina, anche quando vengono giocate.",
-      "resolving": "La Pizza pazza sta mescolando le mani…",
-      "floured": "Infarinata"
-    },
-    "monarch": {
-      "title": "Monarca",
-      "rules": "Può essere giocata su qualsiasi colore o numero senza cambiare il colore attivo. Ti obbliga a scegliere un altro giocatore con cui scambiare tutta la tua mano. Come ultima carta vinci subito senza scambio.",
-      "chooseTarget": "Decreto del Monarca",
-      "chooseSubtitle": "Scegli con chi scambiare tutta la tua mano",
-      "swapWith": "Scambia la mano con {{name}}",
-      "swapped": "{{actor}} ha scambiato la mano con {{target}}!",
-      "banner": "La Monarchia ha inizio!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Può essere giocata su qualsiasi colore o numero senza cambiare il colore attivo. Rimuove tutte le carte speciali e d’azione dalla mano del giocatore successivo (+2, Inverti, Salta, Jolly, +4 e rare) e sostituisce ciascuna con una carta numerica casuale dal mazzo, mantenendo lo stesso numero di carte. Giocata come ultima carta fa vincere subito.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} colpito da Zika! 1 carta speciale sostituita con una normale.",
-      "swapped": "{{target}} colpito da Zika! {{amount}} carte speciali sostituite con carte normali.",
-      "escaped": "{{target}} ha schivato Zika! Aveva solo carte normali.",
-      "showcaseTitle": "La tua mano è stata colpita da Zika!",
-      "showcaseSubtitle": "Carte speciali sostituite con carte normali casuali"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Si gioca su qualsiasi colore o numero senza cambiare il colore attivo. La gallina vola sulla mano del giocatore successivo e copre da 1 a 4 carte casuali di uovo, nascondendole. Puoi giocarle alla cieca: se valida, va al centro con una leggera macchia; se errata, resta in mano rivelata con macchia leggera e peschi 2 carte. Come ultima carta vinci subito.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} è stato colpito! 1 carta è coperta di uovo.",
-      "egged": "{{target}} è stato colpito! {{amount}} carte sono coperte di uovo.",
-      "escaped": "{{target}} aveva già tutte le carte coperte di uovo!",
-      "coveredCard": "Carta coperta di uovo",
-      "stainedCard": "macchiata di uovo",
-      "missBanner": "Uovo rotto!",
-      "miss": "{{name}} ha sbagliato alla cieca e pesca {{amount}} carte!"
-    },
-    "intoxicated": {
-      "title": "Stordito",
-      "instruction": "Stordito per questo turno: 50% di probabilità di sbagliare carta o colore del jolly.",
-      "affected": "{{name}} è sotto l'effetto dello stordimento.",
-      "miss": "{{name}} ha sbagliato e pescato {{amount}}. Le carte restano in mano.",
-      "colorChanged": "{{name}} ha scelto un altro colore sotto l'effetto dello stordimento.",
-      "rules": "Una carta rara giocabile su qualsiasi colore o simbolo senza cambiare il colore. Il giocatore successivo è stordito per un turno: una carta normale ha il 50% di probabilità di fallire, tenendo entrambe le carte, pescandone due e passando. Un jolly ha invece il 50% di probabilità di scegliere uno degli altri tre colori, senza questa penalità extra. L'effetto termina dopo il turno."
-    },
-    "guide": {
-      "subtitle": "Impara il tavolo, leggi le carte, prepara la tua prossima mossa.",
-      "contents": "Indice della guida",
-      "sections": {
-        "start": "Per iniziare",
-        "turn": "Il tuo turno",
-        "special": "Carte azione",
-        "juno": "Chiamare JUNO",
-        "memory": "Carte speciali",
-        "score": "Risultati e XP",
-        "table": "Intorno al tavolo"
-      },
-      "start": {
-        "goal": "Sii il primo giocatore a restare senza carte.",
-        "deal": "Ognuno parte con sette carte. I colori sono quattro; il mazzo classico ha 108 carte. La prima carta scoperta è un numero e si gioca in senso orario.",
-        "setup": "Juno ha da due a sei posti in un canale vocale di uno spazio. L’host crea il tavolo e avvia la manche quando i giocatori sono entrati."
-      },
-      "turn": {
-        "match": "Abbina il colore attivo oppure il numero o il simbolo dell’ultima carta. Anche un jolly consentito è un modo valido per giocare. Questi esempi sono tutti validi su un 5 blu:",
-        "draw": "Puoi pescare una carta, ma non continuare a pescare finché non trovi qualcosa di valido. Se la nuova carta è giocabile, giocala o passa; non puoi giocare un’altra carta dalla mano dopo aver pescato. Se non è valida, il tuo turno termina automaticamente. Non puoi semplicemente passare prima di aver pescato una carta giocabile.",
-        "clock": "Hai {{seconds}} secondi per l’intero turno, compresa la scelta dopo la pesca. Quando il tempo scade, peschi una carta e passi; se hai già pescato, passi soltanto. Chiamare JUNO non azzera il tempo. La maledizione della memoria ha una penalità diversa allo scadere del tempo."
-      },
-      "examples": {
-        "top": "5 blu · ultima carta",
-        "color": "9 blu · stesso colore",
-        "number": "5 rosso · stesso numero",
-        "wild": "Jolly · scegli un colore"
-      },
-      "effects": {
-        "skip": "Il giocatore successivo perde il turno. Con due giocatori, giochi di nuovo.",
-        "reverse": "Inverte il senso di gioco. Con due giocatori salta l’avversario, quindi giochi di nuovo.",
-        "draw2": "Il giocatore successivo pesca due carte e perde il turno. Non può rispondere con un’altra carta che fa pescare.",
-        "wild": "Gioca su qualsiasi colore o simbolo e scegli il colore attivo successivo.",
-        "draw4": "Scegli un colore; il giocatore successivo pesca quattro carte e perde il turno. Puoi giocarla solo se non hai carte del colore attivo, anche se un numero o simbolo di un altro colore sarebbe valido.",
-        "limits": "Nessuna accumulazione e nessuna contestazione del +4. Se la tua ultima carta è +2 o +4, la penalità di pesca si applica comunque prima del calcolo della classifica finale."
-      },
-      "announce": "Con due carte, premi il logo JUNO prima di giocare e restare con una. È un pulsante, non il riconoscimento vocale. Una chiamata tardiva non sana un annuncio mancato e ricevere carte annulla la chiamata precedente.",
-      "reporting": {
-        "unknown": "Dipende dal tavolo: gli host più recenti usano le segnalazioni dei giocatori, quelli più vecchi la penalità automatica descritta sotto. La regola attiva viene confermata quando il tavolo è disponibile.",
-        "detail": "La prima segnalazione valida fa pescare due carte all’accusato senza cambiare il turno attuale né azzerarne il tempo. Puoi segnalare fuori dal tuo turno, ma non puoi segnalare te stesso. Gli spettatori non possono segnalare. L’occasione termina dopo dieci secondi, quando l’accusato riceve carte o esce, oppure quando la manche finisce. Una vittoria non viene mai riaperta da una segnalazione."
-      },
-      "memory": {
-        "intro": "Un mazzo avanzato aggiunge esattamente una rara carta Alzheimer alle 108 classiche. Giocala su qualsiasi carta: mantiene il colore attivo e obbliga il giocatore successivo, nel senso di gioco attuale, a giocare alla cieca. Solo la mano di quel giocatore, la carta centrale e il colore attivo sono nascosti.",
-        "play": "Scegli una delle tue carte nascoste senza vederne l’anteprima. Un abbinamento valido o un jolly consentito toglie la maledizione e applica l’effetto normale di quella carta. Un jolly alla cieca mantiene il colore ereditato senza selettore; la restrizione del +4 si applica comunque.",
-        "miss": "Una scelta errata lascia la carta tentata nascosta in mano, fa pescare due carte, toglie la maledizione e passa una volta. Anche l’esaurimento del tempo fa pescare due carte, toglie la maledizione e passa.",
-        "limits": "Non puoi pescare o passare per evitare il tentativo alla cieca. Le segnalazioni non curano la maledizione. Se la carta memoria è la tua ultima carta, vinci senza lasciare un altro giocatore maledetto.",
-        "inactive": "Non attiva in questa manche: il suo mazzo classico non contiene la rara carta memoria.",
-        "lobby": "La carta rara è attiva solo se i client di tutti i giocatori umani la supportano. Un tavolo con versioni miste può usare il mazzo classico; il suo mazzo resta fisso per quella manche."
-      },
-      "score": {
-        "ranking": "La prima mano vuota vince. Gli altri classificati sono ordinati in base alle carte rimaste, compresa l’eventuale penalità di pesca dell’ultima carta.",
-        "award": "XP assegnati",
-        "ties": "I pareggi condividono posizione e XP: due giocatori pari al secondo posto ricevono entrambi 80 XP di base e il posto successivo è il quarto. Contano solo le manche completate con soli umani e con un vincitore; solo il vincitore ottiene una vittoria. Uscire prima non dà posizione né XP.",
-        "practice": "Una manche iniziata con un bot resta un allenamento, anche se il bot esce in seguito: nessun XP, vittoria o manche classificata. Gli XP appartengono a questo spazio e uniscono i suoi canali vocali, non altri spazi.",
-        "pending": "Mentre i risultati vengono salvati, gli XP sono ancora in sospeso, non già guadagnati. Un nuovo tavolo diventa disponibile quando quel risultato è stato risolto."
-      },
-      "table": {
-        "seats": "Una manche in corso può essere guardata, ma i nuovi giocatori non possono occupare un posto a metà. Dopo il risultato, l’host apre una nuova lobby; tutti gli altri entrano esplicitamente in quel nuovo tavolo.",
-        "leave": "Uscire dalla partita libera il tuo posto e riporta le tue carte nel mazzo di pesca, ma non ti disconnette dalla voce. Tornare al mosaico nasconde solo il tavolo: non fa uscire dalla partita. Con meno di due giocatori la manche termina senza vincitore.",
-        "deck": "Quando il mazzo di pesca si esaurisce, gli scarti vengono rimescolati, tranne la carta in cima. Una penalità pesca solo le carte disponibili se l’importo completo non può essere fornito. Se un ciclo completo non ha né pesca disponibile né giocata valida, la manche termina in parità, senza XP.",
-        "connection": "Una breve riconnessione vocale conserva il tuo posto solo finché resta valido il periodo di tolleranza esistente. I tavoli attivi sono temporanei: riavviare il server li termina.",
-        "expiry": "Una manche scade anche dopo due ore, senza vincitore né XP. Anche le manche che terminano perché i giocatori escono o perché non ci sono più mosse valide non assegnano XP."
-      }
-    },
-    "settings": {
-      "title": "Impostazioni di Juno",
-      "languageGroup": "Lingua",
-      "language": "Lingua del gioco",
-      "automatic": "Automatico (Veyvox)",
-      "automaticDubbing": "Automatico (Veyvox)",
-      "dubbing": "Doppiaggio e testo delle carte",
-      "brazilianPortuguese": "Portoghese (Brasile)",
-      "audioGroup": "Audio",
-      "effects": "Effetti sonori",
-      "music": "Musica di sottofondo",
-      "autoplayBlocked": "Il browser ha messo in pausa la musica. Premi play per attivarla.",
-      "musicFailed": "Impossibile riprodurre la musica. Puoi riprovare.",
-      "playMusic": "Riproduci musica"
-    },
-    "memory": {
-      "title": "Memoria nebulosa",
-      "hiddenCard": "Carta nascosta {{number}}",
-      "hiddenPile": "Ultima carta nascosta",
-      "instruction": "Gioca alla cieca. Un errore fa pescare due carte e passare.",
-      "affected": "{{name}} è sotto la maledizione della memoria.",
-      "miss": "{{name}} ha fatto un tentativo alla cieca non valido e ha pescato {{amount}}.",
-      "rules": "Una rara carta Alzheimer mantiene il colore attuale e nasconde la mano e il colore del giocatore successivo. Gioca una carta alla cieca: un colore corretto o un jolly valido toglie la maledizione; un errore lascia quella carta in mano, fa pescare due carte e passa. Non puoi pescare o passare per sfuggire; anche il tempo che scade fa pescare due carte. Un jolly alla cieca mantiene il colore attuale. L’effetto termina quando finisce la manche o la partecipazione del giocatore colpito."
-    },
-    "addBot": "Aggiungi giocatore computer",
-    "removeBot": "Rimuovi il giocatore computer {{name}}",
-    "botName": "Bot Juno {{number}}",
-    "practice": "Allenamento",
-    "practiceHint": "Le manche con giocatori computer sono allenamenti: nessun XP, vittoria o manche classificata.",
-    "nextTurn": "Giocatore successivo",
-    "turnTime": "Tempo rimasto in questo turno",
-    "announcedBy": "{{name}} ha chiamato JUNO!",
-    "report": "Segnala",
-    "reportPlayer": "Segnala {{name}} per non aver detto JUNO",
-    "reportTime": "{{seconds}} secondi rimasti per segnalare",
-    "reportConfirmed": "{{reporter}} ha segnalato {{target}} per non aver detto JUNO: +{{amount}}.",
-    "legacyJunoRules": "Con due carte, premi il pulsante JUNO prima di giocare e restare con una; altrimenti peschi due carte.",
-    "reportRules": "Con due carte, premi JUNO prima di giocare e restare con una. Se dimentichi, un altro giocatore al tavolo può segnalarti entro 10 secondi e farti pescare due carte. Senza segnalazione non c’è penalità. La partita continua; ricevere carte, uscire o la fine della manche chiude la finestra. I computer non segnalano mai automaticamente.",
-    "rankingTitle": "Classifica dello spazio",
-    "spaceRanking": "Classifica · {{space}}",
-    "roundResults": "Risultati della manche",
-    "victory": "Vittoria!",
-    "xpEarned": "+{{xp}} XP guadagnati",
-    "totalXp": "XP totali",
-    "rank": "Posizione",
-    "noRank": "Non ancora classificato",
-    "yourStats": "I tuoi progressi",
-    "winsLabel": "Vittorie",
-    "roundsLabel": "Manche",
-    "wins_one": "{{count}} vittoria",
-    "wins_many": "{{count}} vittorie",
-    "wins_other": "{{count}} vittorie",
-    "rounds_one": "{{count}} manche",
-    "rounds_many": "{{count}} manche",
-    "rounds_other": "{{count}} manche",
-    "emptyRanking": "Nessuna manche completata. Gioca la prima manche per avviare la classifica di questo spazio.",
-    "creditPending": "Salvataggio degli XP di questa manche. Attendi prima di aprire una nuova lobby.",
-    "abandoned": "Ha lasciato la manche",
-    "unranked": "Nessun XP in questa manche",
-    "rankingUnavailable": "Il server di questo spazio non supporta ancora la classifica di Juno.",
-    "backToGame": "Torna al tavolo",
-    "previousPage": "Pagina precedente",
-    "nextPage": "Pagina successiva",
-    "scoreHint": "Gli XP di Juno appartengono a questo spazio, in tutti i suoi canali vocali.",
-    "scoreRules": "1º: 120 XP · 2º: 80 XP · 3º: 40 XP · 4º: 20 XP · 5º: 10 XP · 6º: 5 XP di base più piccoli bonus. I pareggi condividono posizione e XP. Contano solo le manche completate con un vincitore; uscire prima non dà XP.",
-    "chooseGame": "Scegli un gioco da fare con le persone in chiamata.",
-    "name": "Juno",
-    "games": "Giochi",
-    "open": "Apri Juno",
-    "tagline": "Una piccola rivalità amichevole",
-    "invitation": "La tua prossima manche inizia qui",
-    "description": "Abbina i colori, ribalta il tavolo e sii il primo a svuotare la mano. Un gioco di carte originale per 2–6 persone in questo canale vocale.",
-    "create": "Crea un tavolo",
-    "lobbyTitle": "Accomodati",
-    "lobbyHint": "Chiunque sia in chiamata può entrare. L’host avvia quando il tavolo è pronto.",
-    "join": "Entra nel tavolo",
-    "leave": "Esci dalla partita",
-    "leaveConfirm": "Uscire da questa partita? Il tuo posto e la tua mano verranno liberati. Resterai in chiamata.",
-    "start": "Avvia manche",
-    "rematch": "Apri una nuova lobby",
-    "waitingHost": "In attesa che l’host avvii…",
-    "seats": "{{occupied}} / {{max}} posti",
-    "emptySeat": "Posto disponibile",
-    "full": "Tavolo pieno",
-    "host": "Host",
-    "ready": "Pronto",
-    "you": "(tu)",
-    "players": "Giocatori",
-    "inProgress": "Manche in corso",
-    "mosaic": "Torna al mosaico",
-    "reconnecting": "Riconnessione alla chiamata. Il tuo posto è conservato durante il periodo di tolleranza della riconnessione vocale.",
-    "yourTurn": "Il tuo turno",
-    "theirTurn": "Turno di {{name}}",
-    "yourHand": "La tua mano",
-    "playHint": "Scegli una carta evidenziata o pescane una",
-    "waitHint": "Pianifica la prossima mossa",
-    "drawnHint": "Gioca la carta appena pescata o passa",
-    "draw": "Pesca una",
-    "pass": "Passa il turno",
-    "drawPile": "Mazzo di pesca",
-    "discardPile": "Ultima carta",
-    "playCard": "Gioca {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Scegli il colore successivo",
-    "sayJuno": "Dì Juno prima di giocare",
-    "missedJuno": "Juno non detto: penalità di due carte.",
-    "lastPlay": "{{name}} ha giocato {{card}}.",
-    "activeColor": "Colore: {{color}}",
-    "clockwise": "Senso orario",
-    "counterclockwise": "Senso antiorario",
-    "spectating": "Stai guardando. Entra nella prossima lobby per giocare.",
-    "winner": "{{name}} vince!",
-    "finished": "Manche conclusa",
-    "results": {
-      "playersLeft": "Giocatori insufficienti per continuare. Nessun vincitore in questa manche.",
-      "stalemate": "Non ci sono carte da pescare o giocare. Questa manche è una parità.",
-      "expired": "Questo tavolo ha raggiunto il limite di due ore. Apri una nuova lobby."
-    },
-    "cardCount_one": "{{count}} carta",
-    "cardCount_many": "{{count}} carte",
-    "cardCount_other": "{{count}} carte",
-    "colors": {
-      "coral": "Rosso",
-      "amber": "Giallo",
-      "mint": "Verde",
-      "sky": "Blu"
-    },
-    "faces": {
-      "skip": "Salta",
-      "reverse": "Inverti",
-      "draw2": "Pesca due",
-      "wild": "Jolly",
-      "draw4": "Jolly pesca quattro",
-      "memory": "Alzheimer"
-    },
-    "rules": "Come si gioca",
-    "rulesText": "Ogni giocatore riceve 7 carte. Abbina il colore o il simbolo dell’ultima carta, oppure gioca un jolly e scegli un colore. Svuota la mano per vincere.\nLa carta Salta fa saltare il giocatore successivo; Inverti cambia il senso di gioco (con due giocatori funziona come Salta). +2 e +4 fanno pescare subito le carte al giocatore successivo e saltano il suo turno. Nessuna accumulazione. Il +4 è consentito solo quando non hai carte del colore attivo; nessuna contestazione.\nPesca una: gioca solo quella nuova carta se è valida, oppure passa. Una pesca non giocabile passa automaticamente.\nHai 45 secondi per turno. Se il tempo scade, peschi una carta e passi; dopo aver pescato, passi soltanto. Se qualcuno esce, le sue carte tornano nel mazzo; con meno di due giocatori la manche termina senza vincitore. Una breve riconnessione vocale conserva il tuo posto. Riavviare il server termina le partite.",
-    "comingSoon": "In arrivo"
   },
   "soundboard": {
     "title": "Soundboard",
@@ -392,8 +141,7 @@
       "microphone": "Microfono",
       "camera": "Fotocamera",
       "screen": "Schermo",
-      "screenAudio": "Audio dello schermo",
-      "unknown": "Sconosciuto"
+      "screenAudio": "Audio dello schermo"
     },
     "remoteParticipant": "Remoto",
     "acceleration": {
@@ -416,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "L’autorizzazione a condividere senza il bordo di cattura di Windows è stata negata. La condivisione è bloccata.",
-      "deniedSystem": "Windows o un amministratore ha bloccato la cattura senza bordi. Consenti l’accesso prima di riprovare.",
-      "notDeclared": "Questa installazione desktop non può richiedere la cattura senza bordi. Aggiorna o ripara l’app desktop.",
-      "unsupported": "Questa app desktop o questa versione di Windows non può garantire una cattura SDR senza bordi. Aggiorna prima di condividere con Forza SDR.",
-      "cancelled": "La richiesta di cattura senza bordi è stata annullata. Nessuno stream è stato avviato.",
-      "timeout": "Windows non ha completato la richiesta di autorizzazione in tempo. Nessuno stream è stato avviato.",
-      "failed": "Impossibile confermare l’autorizzazione alla cattura senza bordi. La condivisione resta bloccata.",
-      "requestAgain": "Richiedi di nuovo l’autorizzazione"
-    },
     "title": "Condividi il tuo schermo",
     "tabs": {
       "screens": "Schermi",
@@ -443,13 +181,10 @@
     "choose": "Scegli",
     "chooseAgain": "Scegli qualcos’altro",
     "preview": "Anteprima",
-    "audioNeedsRepick": "L’impostazione dell’audio di sistema si applica quando scegli di nuovo.",
     "cancelled": "Non è stato scelto nulla.",
     "unsupported": "Questo browser non può condividere il tuo schermo.",
     "unsupportedAndroid": "La condivisione dello schermo su Android richiede Android 10 o successivo e un’app Veyvox aggiornata su HTTPS.",
     "captureFailed": "Impossibile avviare la cattura.",
-    "startFailed": "Impossibile avviare lo stream.",
-    "audioCaptureFailed": "Impossibile avviare la cattura con l’audio di sistema. Disattiva l’audio di sistema se il tuo sistema non lo supporta.",
     "start": "Avvia stream",
     "subtitle": "Scegli cosa condividere e inizia. La qualità si regola da sola.",
     "stageIdle": "Niente selezionato",
@@ -457,8 +192,7 @@
     "permissionHintMac": "macOS blocca la cattura dello schermo finché Veyvox non ha il permesso di Registrazione schermo. Concedilo in Impostazioni di Sistema → Privacy e sicurezza → Registrazione schermo, poi riprova.",
     "retrySources": "Riprova",
     "kind": {
-      "monitor": "Schermo",
-      "window": "Finestra"
+      "monitor": "Schermo"
     }
   },
   "streamSettings": {
@@ -512,7 +246,6 @@
     "softwareH264Fallback": "La codifica H264 hardware non è disponibile. È in uso l’encoder software OpenH264; VP9 potrebbe avere prestazioni migliori."
   },
   "stream": {
-    "sharingYourScreen": "Stai condividendo il tuo schermo",
     "quality": "Qualità dello stream",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Volume dello stream",
@@ -539,18 +272,15 @@
     "publisherNetwork": "La rete di chi trasmette è instabile",
     "publisherCpu": "Il computer di chi trasmette non riesce a codificare il video abbastanza velocemente",
     "viewerNetwork": "La tua connessione è instabile",
-    "reconnecting": "Connessione persa: riconnessione…",
-    "unknown": "La connessione è instabile; non è stato possibile determinare quale lato sia coinvolto"
+    "reconnecting": "Connessione persa: riconnessione…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "La tua connessione è instabile",
-    "participantNetwork": "{{name}} ha una connessione instabile",
     "reconnecting": "La connessione al server vocale è stata interrotta: riconnessione…"
   },
   "channelDuration": "Canale attivo da {{duration}}",
   "controls": {
     "hideNonVideo": "Nascondi i partecipanti senza video",
-    "showNonVideo": "Mostra i partecipanti senza video",
     "spaceMutedSelfMuted": "Silenziato dallo spazio (silenzio personale)",
     "unmuteShortcut": "Riattiva audio (M)",
     "muteShortcut": "Silenzia (M)",
@@ -589,11 +319,6 @@
   "camera": {
     "front": "Anteriore",
     "rear": "Posteriore",
-    "auto": "Automatico",
-    "autoSystemDefault": "Automatico (predefinito del sistema)",
-    "selected": "Fotocamera selezionata",
-    "fallbackName": "Fotocamera {{index}}",
-    "select": "Scegli fotocamera",
     "switch": "Cambia fotocamera",
     "turnOn": "Attiva fotocamera",
     "turnOff": "Disattiva fotocamera"
@@ -603,14 +328,12 @@
     "peopleInVoice_many": "{{count}} persone in vocale",
     "peopleInVoice_other": "{{count}} persone in vocale",
     "switchNotice": "Uscirai da <current>{{current}}</current> ed entrerai in <target>{{target}}</target>",
-    "checkingCamera": "Verifica della fotocamera…",
     "tapToPreview": "Tocca per vedere l’anteprima della fotocamera",
     "cameraDenied": "Permesso per la fotocamera negato.",
     "stopPreview": "Interrompi anteprima",
     "enablePreview": "Attiva anteprima della fotocamera",
     "previewError": {
       "inUse": "La fotocamera è in uso da un’altra applicazione.",
-      "unavailable": "La fotocamera selezionata non è disponibile.",
       "notFound": "Nessuna fotocamera rilevata.",
       "failed": "Impossibile avviare l’anteprima della fotocamera."
     },
@@ -644,8 +367,6 @@
     "notFound": "Nessun microfono rilevato. Sei entrato come ascoltatore."
   },
   "micRetry": {
-    "stillDenied": "L’accesso al microfono è ancora negato. Consentilo per questo sito nelle impostazioni del browser o del dispositivo.",
-    "notFound": "Nessun microfono rilevato.",
     "failed": "Impossibile accedere al microfono."
   },
   "history": {
@@ -692,6 +413,7 @@
     "confirm": "Entra"
   },
   "games": {
+    "outdated": "Questo gioco non si può aprire perché l’app e il server non hanno la stessa versione. Aggiorna Veyvox e riaprilo.",
     "joinRoom": "Entra nella stanza di gioco",
     "returnToGame": "Torna al gioco"
   }

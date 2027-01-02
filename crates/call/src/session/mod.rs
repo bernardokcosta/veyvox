@@ -711,6 +711,7 @@ impl Session {
             | EngineNews::Level { .. }
             | EngineNews::Report(..)
             | EngineNews::Placed(..)
+            | EngineNews::Whole { .. }
             | EngineNews::Pictures(_)
             | EngineNews::Played { .. } => return,
         }

@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Conectare",
     "welcomeTitle": "Bun venit în Veyvox",
     "welcomeSubtitle": "Conectează-te la instanța ta",
     "switchTitle": "Schimbă instanța",
@@ -10,11 +9,9 @@
     "cancel": "Anulează",
     "connecting": "Se conectează…",
     "errorEmpty": "Introdu adresa unei instanțe",
-    "errorTimeout": "Conectarea a expirat. Verifică adresa și încearcă din nou.",
     "errorUnreachable": "Conectarea a eșuat. Verifică adresa și încearcă din nou.",
     "errorStatus": "Conectarea a eșuat. Serverul a răspuns cu starea {{status}}.",
     "errorNotVeyvox": "Acea adresă nu este o instanță Veyvox.",
-    "errorOther": "Conectarea a eșuat: {{message}}",
     "tooDifferentTitle": "Versiunile serverului și ale aplicației sunt prea diferite",
     "tooDifferent": "Actualizează aplicația sau cere unui administrator să actualizeze serverul.",
     "insecure": "Această adresă folosește HTTP, așa că alții de pe traseu pot citi tot, inclusiv parola ta. Folosește-o doar într-o rețea de încredere.",
@@ -66,11 +63,7 @@
     "cut": "Decupează",
     "copy": "Copiază",
     "paste": "Lipește",
-    "selectAll": "Selectează tot",
-    "addToDictionary": "Adaugă în dicționar",
-    "noSuggestions": "Nicio sugestie ortografică",
-    "copyLink": "Copiază linkul",
-    "copyImage": "Copiază imaginea"
+    "selectAll": "Selectează tot"
   },
   "shortcut": {
     "toggleMute": "Comută microfonul",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "Despre {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Cod sursă: {{url}}",
     "hideApp": "Ascunde {{name}}",
     "hideOthers": "Ascunde celelalte",
     "showAll": "Arată tot",
@@ -112,8 +104,6 @@
     "notificationRestart": "Fă clic pentru a reporni și a instala versiunea {{version}}.",
     "notificationAvailable": "Veyvox {{version}} este disponibilă",
     "notificationDownload": "Fă clic pentru a deschide pagina de descărcare.",
-    "unavailableBuild": "Actualizatorul nu este disponibil în această versiune.",
-    "restartFailed": "Aplicația nu a putut reporni pentru a instala actualizarea.",
     "check": "Caută actualizări…",
     "checkAfterFailure": "Caută actualizări… (ultima încercare a eșuat)",
     "checking": "Se caută actualizări…",
@@ -121,8 +111,7 @@
     "ready": "Actualizare pregătită",
     "available": "Actualizare disponibilă",
     "restartToInstall": "Repornește pentru a instala actualizarea",
-    "downloadVersion": "Descarcă Veyvox {{version}}…",
-    "download": "Descarcă actualizarea…"
+    "downloadVersion": "Descarcă Veyvox {{version}}…"
   },
   "tray": {
     "show": "Arată Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Notificări necitite: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} încă rulează. Închide-l complet, inclusiv din zona de notificare, și deschide din nou Veyvox. Atunci se vor muta contul și setările tale.",
-    "removeOldApp": "Veyvox a preluat contul și setările tale. Poți muta aplicația veche în Coșul de gunoi: {{path}}"
   },
   "emoji": {
     "search": "Caută",

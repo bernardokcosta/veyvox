@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Verbinden",
     "welcomeTitle": "Willkommen bei Veyvox",
     "welcomeSubtitle": "Verbinde dich mit deiner Instanz",
     "switchTitle": "Instanz wechseln",
@@ -10,11 +9,9 @@
     "cancel": "Abbrechen",
     "connecting": "Verbindung wird hergestellt…",
     "errorEmpty": "Bitte gib eine Instanz-URL ein",
-    "errorTimeout": "Zeitüberschreitung. Prüfe die URL und versuche es erneut.",
     "errorUnreachable": "Verbindung nicht möglich. Prüfe die URL und versuche es erneut.",
     "errorStatus": "Verbindung nicht möglich. Der Server hat mit Status {{status}} geantwortet.",
     "errorNotVeyvox": "Unter dieser Adresse läuft keine Veyvox-Instanz.",
-    "errorOther": "Verbindung nicht möglich: {{message}}",
     "tooDifferentTitle": "Server und App sind zu unterschiedliche Versionen",
     "tooDifferent": "Aktualisiere die App oder bitte die Administration des Servers, ihn zu aktualisieren.",
     "insecure": "Diese Adresse benutzt HTTP: Andere auf dem Weg können alles mitlesen, auch dein Passwort. Benutze sie nur in einem Netz, dem du vertraust.",
@@ -70,7 +67,6 @@
   },
   "menu": {
     "about": "Über {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Quellcode: {{url}}",
     "hideApp": "{{name}} ausblenden",
     "hideOthers": "Andere ausblenden",
     "showAll": "Alle einblenden",
@@ -100,8 +96,6 @@
     "notificationRestart": "Klicke, um neu zu starten und Version {{version}} zu installieren.",
     "notificationAvailable": "Veyvox {{version}} ist verfügbar",
     "notificationDownload": "Klicke, um die Downloadseite zu öffnen.",
-    "unavailableBuild": "Die Aktualisierungsfunktion ist in diesem Build nicht verfügbar.",
-    "restartFailed": "Die App konnte zur Installation des Updates nicht neu gestartet werden.",
     "check": "Nach Updates suchen…",
     "checkAfterFailure": "Nach Updates suchen… (letzter Versuch fehlgeschlagen)",
     "checking": "Suche nach Updates…",
@@ -109,8 +103,7 @@
     "ready": "Update bereit",
     "available": "Update verfügbar",
     "restartToInstall": "Neu starten und Update installieren",
-    "downloadVersion": "Veyvox {{version}} herunterladen…",
-    "download": "Update herunterladen…"
+    "downloadVersion": "Veyvox {{version}} herunterladen…"
   },
   "tray": {
     "show": "Veyvox anzeigen",
@@ -128,15 +121,7 @@
     "cut": "Ausschneiden",
     "copy": "Kopieren",
     "paste": "Einfügen",
-    "selectAll": "Alles auswählen",
-    "addToDictionary": "Zum Wörterbuch hinzufügen",
-    "noSuggestions": "Keine Rechtschreibvorschläge",
-    "copyLink": "Link kopieren",
-    "copyImage": "Bild kopieren"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} läuft noch. Beende die App vollständig, auch im Infobereich, und öffne Veyvox erneut. Dann werden dein Konto und deine Einstellungen übernommen.",
-    "removeOldApp": "Veyvox hat dein Konto und deine Einstellungen übernommen. Du kannst die alte App in den Papierkorb legen: {{path}}"
+    "selectAll": "Alles auswählen"
   },
   "emoji": {
     "search": "Suchen",

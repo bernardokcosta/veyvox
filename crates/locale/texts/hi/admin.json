@@ -182,7 +182,6 @@
     "title": "संग्रहण",
     "description": "डिस्क उपयोग ट्रैक करें और हटाई सामग्री या बदले अवतार और बैनर से अनाथ फ़ाइलें साफ़ करें।",
     "loading": "संग्रहण आंकड़े लोड हो रहे…",
-    "loadFailed": "संग्रहण आंकड़े लोड विफल",
     "refresh": "आंकड़े ताज़ा करें",
     "overview": {
       "label": "संग्रहण अवलोकन",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} त्रुटि: {{first}}",
       "errors_other": "{{count}} त्रुटियां: {{first}}",
       "cleanedToast_one": "{{count}} फ़ाइल साफ़ ({{size}})",
-      "cleanedToast_other": "{{count}} फ़ाइलें साफ़ ({{size}})",
-      "failed": "सफाई विफल"
+      "cleanedToast_other": "{{count}} फ़ाइलें साफ़ ({{size}})"
     },
     "stale": {
       "label": "पुराने अपलोड",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} सत्र फ़ाइल ({{size}})",
       "sessionFiles_other": "{{count}} सत्र फ़ाइलें ({{size}})",
       "cleanedToast_one": "{{count}} पुराना अपलोड सत्र साफ़ ({{size}})",
-      "cleanedToast_other": "{{count}} पुराने अपलोड सत्र साफ़ ({{size}})",
-      "failed": "पुराने अपलोड सफाई विफल"
+      "cleanedToast_other": "{{count}} पुराने अपलोड सत्र साफ़ ({{size}})"
     },
     "media": {
       "label": "मीडिया संग्रहण",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} फ़ाइल ({{size}})",
       "files_other": "{{count}} फ़ाइलें ({{size}})",
       "deletedToast_one": "{{count}} फ़ाइल हटाई ({{size}})",
-      "deletedToast_other": "{{count}} फ़ाइलें हटाईं ({{size}})",
-      "failed": "मीडिया सफाई विफल"
+      "deletedToast_other": "{{count}} फ़ाइलें हटाईं ({{size}})"
     },
     "diskCleanup": {
       "label": "स्वचालित सफाई",
@@ -352,8 +348,6 @@
     },
     "description": "इस इंस्टेंस पर कौन सा संस्करण चल रहा है और इसे कैसे अपडेट करें।",
     "loading": "अपडेट स्थिति लोड हो रही…",
-    "loadFailed": "अपडेट स्थिति लोड विफल।",
-    "copyFailed": "कॉपी विफल। कमांड चुनें और मैन्युअल कॉपी करें।",
     "running": {
       "label": "चल रहा",
       "commit": "commit {{commit}} · ",
@@ -388,6 +382,9 @@
     "unreachable": {
       "title": "अपडेट जांच नहीं हो सकी",
       "description": "GitHub पहुंच से बाहर था, इसलिए यह अपडेट होने या न होने का प्रमाण नहीं। आपका इंस्टेंस अप्रभावित।"
+    },
+    "unparseable": {
+      "description": "GitHub ने ऐसा उत्तर दिया जिसे यह संस्करण नहीं समझता, इसलिए यह अपडेट होने या न होने का प्रमाण नहीं। रिलीज़ पृष्ठ देखें, या <code>./update.sh</code> चलाएँ।"
     },
     "lastChecked": "अंतिम जांच: {{when}}",
     "noLookups": "कोई लुकअप नहीं चल रहे",
@@ -511,12 +508,6 @@
     "pending": {
       "message": "वर्शन {{version}} और एक्सेस माँगता है:",
       "approve": "मंज़ूर करें और अपडेट करें"
-    },
-    "direct": {
-      "label": "खिलाड़ियों को सीधे जोड़ें",
-      "hint": "तब खिलाड़ी एक-दूसरे का IP पता देख सकते हैं। बंद होने पर सब कुछ इस सर्वर से होकर जाता है।",
-      "undecided": "यह गेम इसकी माँग करता है। जब तक आप चालू नहीं करते, यह बंद रहता है।",
-      "aria": "{{name}} के खिलाड़ियों को सीधे जोड़ें"
     }
   },
   "terms": {

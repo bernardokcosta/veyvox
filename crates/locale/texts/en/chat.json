@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Opened in new tab",
     "copiedGifLink": "Copied GIF link",
     "copiedImageLink": "Copied image link",
-    "uploadExpired": "Couldn't send \"{{content}}\" — upload expired.",
-    "attachmentOnly": "(attachment-only)",
-    "copiedImage": "Copied image",
-    "copyImageFailed": "Couldn't copy the image",
-    "sendExpired": "Couldn't send \"{{content}}\": it waited too long."
+    "copiedImage": "Copied image"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Unknown Role"
     },
     "reactions": {
-      "picker": "Reaction picker",
       "you": "You",
       "others_one": "{{count}} other",
       "others_other": "{{count}} others",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "You do not have permission to send messages in this channel",
     "placeholder": {
-      "channel": "Message #{{name}}",
-      "dm": "Message @{{name}}"
+      "channel": "Message #{{name}}"
     },
     "replyingTo": "Replying to",
     "cancelReply": "Cancel reply",
@@ -101,8 +94,6 @@
     "emojiPicker": "Emoji picker",
     "send": "Send",
     "sendMessage": "Send message",
-    "uploadFailed": "Failed to upload {{file}}: {{reason}}",
-    "uploadFailedReason": "Upload failed",
     "typing": {
       "named_one": "{{names}} is typing",
       "named_other": "{{names}} are typing",
@@ -130,7 +121,6 @@
     "editMessage": "Edit Message",
     "deleteMessage": "Delete Message",
     "linkCopied": "Copied link",
-    "linkCopyFailed": "Failed to copy link",
     "pinMessage": "Pin Message",
     "unpinMessage": "Unpin Message"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Can't play here — download",
-      "unsupportedFormat": "Unsupported video format",
-      "unsupportedBrowser": "Your browser does not support video playback."
-    },
-    "audio": {
-      "unsupportedBrowser": "Your browser does not support audio playback."
+      "unsupportedFormat": "Unsupported video format"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Commands",
-    "failed": "The command could not be sent",
     "extraText": "This command takes no free text, but \"{{text}}\" is left over. Put the options first, the text last",
     "invalidOption": "The value of {{option}} does not fit this command.",
     "optionsTitle": "Parameters",
@@ -229,7 +214,6 @@
     "dropImage": "Click or drop an image here",
     "pasteHint": "You can also paste an image from your clipboard",
     "uploading": "Adding sticker…",
-    "singleImage": "Choose one image at a time.",
     "invalidSize": "Choose a non-empty image up to 5 MB.",
     "invalidType": "Only PNG, JPEG, WebP and GIF images are supported.",
     "invalidImage": "This image cannot be previewed. Choose a valid image.",
@@ -254,13 +238,11 @@
     "search": "Search stickers",
     "noResults": "No stickers found",
     "store": "Sticker Store",
-    "myCollection": "My Stickers",
     "packs": "Sticker Packs",
     "explore": "Explore",
     "myPacks": "Created by Me",
     "install": "Add",
     "installed": "Added",
-    "uninstall": "Remove",
     "createPack": "Create Pack",
     "editPack": "Edit Pack",
     "packName": "Pack name",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} sticker",
     "stickersCount_other": "{{count}} stickers",
     "noPacks": "No sticker packs found",
-    "viewPack": "View Pack",
-    "saveDraft": "Save as Draft",
-    "packCreated": "Pack created successfully",
-    "reviewSubmitted": "Submitted for admin review",
     "reviews": "Review",
     "noReviews": "No sticker packs waiting for review",
     "approve": "Approve",
@@ -293,10 +271,7 @@
     "creator": "Creator",
     "viewStickers": "View stickers",
     "pendingReviewHint": "Under admin review, will be listed on Explore once approved",
-    "invalidName": "Choose a visible name with up to 100 characters.",
     "favoritesTitle": "Favorite stickers",
-    "favorite": "Favorite sticker",
-    "favorited": "Sticker added to favorites.",
     "serverEmpty": "This space has no sticker album yet",
     "serverEmptyHint": "A space manager can add one in Space Settings → Space stickers."
   },
@@ -310,7 +285,6 @@
     "empty": "No pinned messages yet.",
     "jump": "Jump to message",
     "unpin": "Unpin",
-    "deletedMessage": "Message deleted",
     "attachmentOnly": "Attachment",
     "system": "{{actor}} pinned <message>a message</message>",
     "titleUnseen": "Pinned Messages, with new pins"

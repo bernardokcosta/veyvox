@@ -70,8 +70,8 @@
       "text": "De app voor computers herkent games en muziek en toont die aan je vrienden en aan mensen met wie je een ruimte of gesprek deelt. Dit kan de titel omvatten van wat er in je browser wordt afgespeeld. Je kunt dit uitschakelen in de instellingen, onder privacy. Dan wordt er niets van verzonden."
     },
     "reports": {
-      "title": "5. Foutrapporten en directe verbindingen",
-      "text": "Als er iets misgaat in de app of op de pagina, vertelt die aan de server die je gebruikt wat er misging, op welke plek in de code, hoe vaak en op welke versie en welk systeem. Deze rapporten bevatten geen berichten, namen, bestanden of je account. Ze zijn voor de beheerder van de server en worden niet naar ons gestuurd. Dit staat aan, tenzij je het uitzet in de instellingen, onder privacy.\nAls de beheerder het toestaat, verbinden sommige games spelers rechtstreeks met elkaar. De andere spelers kunnen dan je IP-adres zien. Je kunt dat op dezelfde plek uitzetten. Dan lopen games alleen via de server."
+      "title": "5. Foutrapporten",
+      "text": "Als er iets misgaat in de app of op de pagina, vertelt die aan de server die je gebruikt wat er misging, op welke plek in de code, hoe vaak en op welke versie en welk systeem. Deze rapporten bevatten geen berichten, namen, bestanden of je account. Ze zijn voor de beheerder van de server en worden niet naar ons gestuurd. Dit staat aan, tenzij je het uitzet in de instellingen, onder privacy."
     },
     "others": {
       "title": "6. Met wie je apparaat verder contact maakt",

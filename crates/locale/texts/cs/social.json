@@ -72,7 +72,6 @@
     "editRoles": "Upravit role",
     "viewFull": "Zobrazit celý profil",
     "addFriend": "Přidat přítele",
-    "playingNow": "Právě hraje",
     "status": {
       "change": "Změnit stav",
       "changeFailed": "Stav se nepodařilo změnit: {{reason}}"
@@ -83,8 +82,7 @@
       "playing": "Hraje hru",
       "listening": "Poslouchá hudbu",
       "streaming": "Streamuje",
-      "watching": "Sleduje",
-      "custom": "Vlastní stav"
+      "watching": "Sleduje"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

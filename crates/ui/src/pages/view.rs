@@ -19,8 +19,8 @@ use crate::{
 
 /// How soon a page has the keyboard back after somebody pressed a button of the app.
 const RETURN: Duration = Duration::from_millis(200);
-/// More than any screen shows. The host knows how many this one does.
-const MOST_PICTURES: u32 = 240;
+/// How many a second, until the host says how many the screen shows.
+const USUAL_PICTURES: u32 = 60;
 
 /// A page, as large as what it is in, or as the whole screen if it wants that.
 #[component]
@@ -136,7 +136,8 @@ fn canvas((width, height): (f64, f64), scale: f64) -> Option<PageCanvas> {
         width,
         height,
         scale,
-        rate: MOST_PICTURES,
+        rate: USUAL_PICTURES,
+        screen: None,
         in_memory: false,
     })
 }

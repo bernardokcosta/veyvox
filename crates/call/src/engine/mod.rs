@@ -80,6 +80,16 @@ pub enum EngineNews {
     },
     /// Where the pictures of a view are from now on, or that there are none any more.
     Placed(View, Option<Place>),
+    /// How large the pictures of a view are before they are made to fit, whenever that changes.
+    /// Comes before their place, and only from an engine that makes them fit.
+    Whole {
+        /// Whose they are.
+        view: View,
+        /// How wide.
+        width: u32,
+        /// How high.
+        height: u32,
+    },
     /// There are new pictures of these.
     Pictures(Vec<View>),
     /// A sound is over, or could not be played.

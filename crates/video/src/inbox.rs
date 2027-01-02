@@ -10,7 +10,10 @@ use std::{
 
 use parking_lot::{Condvar, Mutex};
 
-use crate::{CodecError, Picture, Stamp};
+use crate::{
+    CodecError, EncoderSetup, Picture, Stamp,
+    steady::{Allowance, Next},
+};
 
 /// An encoder that has had pictures for this long and gives nothing has stopped.
 const PATIENCE: Duration = Duration::from_secs(2);
@@ -26,18 +29,18 @@ pub(crate) struct Waiting {
 pub(crate) enum Task {
     /// Take what the encoder made.
     Take,
-    /// Give it a picture.
-    Give(Waiting),
-    /// Tell it how many bits per second there are.
-    Rate(u32),
+    /// Give it a picture, after it was told how many bits per second there are, if that is not
+    /// what it was.
+    Give(Waiting, Option<u32>),
+    /// Tell that this picture is not encoded: there is no room for it.
+    LeaveOut(Stamp),
     /// End.
     Stop,
 }
 
-#[derive(Default)]
 struct State {
     waiting: Option<Waiting>,
-    rate: Option<u32>,
+    allowance: Allowance,
     /// How many pictures the encoder asked for.
     wanted: u32,
     /// How many it has made.
@@ -51,13 +54,29 @@ struct State {
 }
 
 /// Between whoever has pictures, the encoder that asks for them and the thread that serves it.
-#[derive(Default)]
 pub(crate) struct Inbox {
     state: Mutex<State>,
     changed: Condvar,
 }
 
 impl Inbox {
+    /// For an encoder that was made for this.
+    pub(crate) fn new(setup: &EncoderSetup) -> Self {
+        Self {
+            state: Mutex::new(State {
+                waiting: None,
+                allowance: Allowance::new(setup.bitrate, setup.rate),
+                wanted: 0,
+                made: 0,
+                busy: None,
+                has: 0,
+                is_stopping: false,
+                failure: None,
+            }),
+            changed: Condvar::new(),
+        }
+    }
+
     fn change(&self, change: impl FnOnce(&mut State)) {
         change(&mut self.state.lock());
         self.changed.notify_one();
@@ -85,8 +104,18 @@ impl Inbox {
         Ok(late.map(|late| late.stamp))
     }
 
+    /// There are so many bits per second from now on.
     pub(crate) fn set_rate(&self, bitrate: u32) {
-        self.change(|state| state.rate = Some(bitrate));
+        // Without any there are no pictures either, and encoders do not know such a number.
+        if bitrate > 0 {
+            self.state.lock().allowance.set(bitrate);
+        }
+    }
+
+    /// The encoder is done with the oldest picture it has, and made so many bytes of it. None if
+    /// it left it out.
+    pub(crate) fn spent(&self, bytes: usize) {
+        self.state.lock().allowance.spent(bytes);
     }
 
     /// The encoder has room for one more.
@@ -121,17 +150,21 @@ impl Inbox {
                 state.busy = (state.has > 0).then(Instant::now);
                 return Task::Take;
             }
-            if let Some(rate) = state.rate.take() {
-                return Task::Rate(rate);
-            }
             if state.wanted > 0
                 && state.has < most
                 && let Some(picture) = state.waiting.take()
             {
+                let at = picture.stamp.render_ms;
+                let Next::Encode(bitrate) = state.allowance.before(at, picture.is_key) else {
+                    // Some encoders give a picture only when they get another. One that got none
+                    // has not stopped.
+                    state.busy = state.busy.map(|_| Instant::now());
+                    return Task::LeaveOut(picture.stamp);
+                };
                 state.wanted -= 1;
                 state.has += 1;
                 state.busy.get_or_insert_with(Instant::now);
-                return Task::Give(picture);
+                return Task::Give(picture, bitrate);
             }
             self.changed.wait(&mut state);
         }
@@ -141,7 +174,17 @@ impl Inbox {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{MemoryPicture, Size};
+    use crate::{MemoryPicture, Profile, Size};
+
+    fn inbox() -> Inbox {
+        Inbox::new(&EncoderSetup {
+            size: Size::new(2, 2),
+            rate: 60,
+            bitrate: 600,
+            is_screen: true,
+            profile: Profile::High,
+        })
+    }
 
     fn picture(rtp: u32, is_key: bool) -> Waiting {
         Waiting {
@@ -156,12 +199,12 @@ mod tests {
 
     #[test]
     fn a_newer_picture_takes_the_place_of_one_that_waits() {
-        let inbox = Inbox::default();
+        let inbox = inbox();
         assert!(inbox.offer(picture(1, true)).unwrap().is_none());
         assert_eq!(inbox.offer(picture(2, false)).unwrap().unwrap().rtp, 1);
         inbox.want();
 
-        let Task::Give(given) = inbox.wait(1) else {
+        let Task::Give(given, None) = inbox.wait(1) else {
             panic!("there is a picture");
         };
         assert_eq!(given.stamp.rtp, 2);
@@ -170,36 +213,75 @@ mod tests {
 
     #[test]
     fn what_is_ready_comes_before_what_waits() {
-        let inbox = Inbox::default();
+        let inbox = inbox();
         inbox.offer(picture(1, false)).unwrap();
         inbox.want();
-        inbox.set_rate(5);
+        inbox.set_rate(1200);
         inbox.made();
 
         assert!(matches!(inbox.wait(1), Task::Take));
-        assert!(matches!(inbox.wait(1), Task::Rate(5)));
-        assert!(matches!(inbox.wait(1), Task::Give(_)));
+        assert!(matches!(inbox.wait(1), Task::Give(_, Some(1200))));
         inbox.stop();
         assert!(matches!(inbox.wait(1), Task::Stop));
     }
 
     #[test]
     fn an_encoder_with_enough_gets_no_more() {
-        let inbox = Inbox::default();
+        let inbox = inbox();
         inbox.want();
         inbox.want();
         inbox.offer(picture(1, false)).unwrap();
-        assert!(matches!(inbox.wait(1), Task::Give(_)));
+        assert!(matches!(inbox.wait(1), Task::Give(..)));
         inbox.offer(picture(2, false)).unwrap();
         inbox.made();
 
         assert!(matches!(inbox.wait(1), Task::Take));
-        assert!(matches!(inbox.wait(1), Task::Give(_)));
+        assert!(matches!(inbox.wait(1), Task::Give(..)));
+    }
+
+    #[test]
+    fn a_picture_for_which_there_is_no_room_is_left_out() {
+        let inbox = inbox();
+        inbox.want();
+        inbox.offer(picture(1, true)).unwrap();
+        assert!(matches!(inbox.wait(1), Task::Give(..)));
+        inbox.spent(1000);
+        inbox.made();
+        inbox.want();
+        assert!(matches!(inbox.wait(1), Task::Take));
+
+        inbox.offer(picture(2, false)).unwrap();
+        assert!(matches!(
+            inbox.wait(1),
+            Task::LeaveOut(Stamp { rtp: 2, .. })
+        ));
+        // The encoder is still waiting for one.
+        inbox.offer(picture(3, true)).unwrap();
+        assert!(matches!(inbox.wait(1), Task::Give(..)));
+    }
+
+    #[test]
+    fn an_encoder_that_gets_no_picture_has_not_stopped() {
+        let inbox = inbox();
+        inbox.want();
+        inbox.want();
+        inbox.offer(picture(1, true)).unwrap();
+        assert!(matches!(inbox.wait(2), Task::Give(..)));
+        inbox.spent(1000);
+        inbox.offer(picture(2, false)).unwrap();
+        let long_ago = Instant::now().checked_sub(PATIENCE * 2).unwrap();
+        inbox.state.lock().busy = Some(long_ago);
+
+        assert!(matches!(inbox.wait(2), Task::LeaveOut(_)));
+        assert!(inbox.offer(picture(3, false)).is_ok());
+
+        inbox.state.lock().busy = Some(long_ago);
+        assert!(inbox.offer(picture(4, false)).is_err());
     }
 
     #[test]
     fn one_that_failed_takes_nothing() {
-        let inbox = Inbox::default();
+        let inbox = inbox();
         inbox.fail("the card is gone".into());
 
         assert!(matches!(

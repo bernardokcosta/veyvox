@@ -1,5 +1,5 @@
-// What a game finds around it, and how messages reach it. The host API is the one of
-// plugin API 1 (gamePluginApi.ts). Called by engine.rs; `ask` sends a message to the
+// What a game finds around it, and how messages reach it. What the
+// host has stands in crates/server/src/http/game_pages/server.d.ts. Called by engine.rs; `ask` sends a message to the
 // server and returns its answer, `random` gives 32 random bits, `print` writes a line.
 (function prelude(ask, random, print) {
   'use strict';

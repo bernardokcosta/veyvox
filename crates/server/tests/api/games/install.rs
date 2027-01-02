@@ -6,12 +6,12 @@ use base64::{Engine as _, prelude::BASE64_STANDARD};
 use ring::signature::{Ed25519KeyPair, KeyPair as _};
 use serde_json::{Value, json};
 use veyvox_services::App;
-use veyvox_store::{Options, Store, StoreError};
+use veyvox_store::{Options, Store};
 
 use super::{
     Table,
     fixture::{Publisher, files, hash, pack},
-    install, installed, local, show, until,
+    install, installed, local, show,
 };
 use crate::{
     common::TestServer,
@@ -43,7 +43,6 @@ async fn an_admin_sees_what_a_game_asks_for_before_anything_of_it_is_here() {
     let publisher = Publisher::start().await;
     let url = publisher.publish(&json!({
         "permissions": ["realtime.data", "voice.presence"],
-        "optionalPermissions": ["realtime.direct"],
     }));
 
     let answer = alice
@@ -59,7 +58,6 @@ async fn an_admin_sees_what_a_game_asks_for_before_anything_of_it_is_here() {
         json!({
             "id": "dice", "name": "Dice", "version": "1.0.0", "description": "Roll them.", "author": "alice",
             "permissions": ["voice.presence", "realtime.data"],
-            "optionalPermissions": ["realtime.direct"],
             "signed": false, "manifestHash": hash,
         })
     );
@@ -97,7 +95,7 @@ async fn an_installed_game_is_on_the_list_and_serves_its_pages() {
             "autoUpdate": true, "enabledByDefault": true, "status": "installed", "lastError": null,
             "hasIcon": true, "hasCover": true, "disabled": false, "previousVersion": null,
             "permissions": ["voice.presence", "profiles.read", "ranking.read", "ranking.write"],
-            "optionalPermissions": [], "pendingUpdate": null,
+            "pendingUpdate": null,
         })
     );
 
@@ -119,7 +117,10 @@ async fn an_installed_game_is_on_the_list_and_serves_its_pages() {
             && policy.contains("style-src http://localhost "),
         "{policy}"
     );
-    assert!(policy.contains("connect-src 'none'"), "{policy}");
+    assert!(
+        policy.contains("connect-src http://localhost/api/games/dice/v/1.0.0+7/assets/ "),
+        "{policy}"
+    );
 
     let script = fetch(&server, "/api/games/dice/v/1.0.0+7/assets/app.js").await;
     assert_eq!(
@@ -156,6 +157,30 @@ async fn a_script_of_a_game_is_sent_whole_and_cannot_connect_by_itself() {
 }
 
 #[tokio::test]
+async fn every_game_finds_the_way_to_veyvox_in_its_folder() {
+    let server = TestServer::start_with(local).await;
+    let alice = server.person("alice").await;
+    let publisher = Publisher::start().await;
+    let mut files = files();
+    files.push(("web/veyvox.js", b"an old one".to_vec()));
+    let url = publisher.publish_files(&json!({}), &files);
+    install(&alice, &url).await.ok();
+
+    let module = fetch(&server, "/api/games/dice/v/1.0.0/assets/veyvox.js").await;
+
+    assert_eq!(module.status, 200);
+    let text = String::from_utf8(module.body.clone()).unwrap();
+    assert!(text.contains("export function open()"));
+    assert_eq!(
+        module.header("content-type"),
+        Some("application/javascript; charset=utf-8")
+    );
+    // It changes with the server, and its address does not.
+    assert_eq!(module.header("cache-control"), Some("no-cache"));
+    assert_eq!(module.header("access-control-allow-origin"), Some("*"));
+}
+
+#[tokio::test]
 async fn only_the_pages_of_a_game_can_be_asked_for() {
     let server = TestServer::start_with(local).await;
     let alice = server.person("alice").await;
@@ -171,6 +196,7 @@ async fn only_the_pages_of_a_game_can_be_asked_for() {
         "dice/v/1.0.0/assets/C:/x",
         "dice/v/..%2F1.0.0/assets/index.html",
         "dice/v/1.0.1/assets/index.html",
+        "dice/v/1.0.1/assets/veyvox.js",
         "other/v/1.0.0/assets/index.html",
         "other/icon",
     ] {
@@ -513,11 +539,6 @@ async fn what_an_admin_changes_is_what_is_on_the_list() {
         (path, json!({}), (400, "no_fields_to_update")),
         (path, json!({ "name": "x" }), (400, "validation_failed")),
         (
-            path,
-            json!({ "optionalPermissions": { "files.read": true } }),
-            (400, "validation_failed"),
-        ),
-        (
             "/api/admin/games/chess",
             json!({ "autoUpdate": true }),
             (404, "game_not_found"),
@@ -648,7 +669,12 @@ async fn a_new_instance_has_its_first_games_once() {
         list.find(|game| game["id"] == id).unwrap()
     };
     let missing = find("jolf");
-    assert_eq!(find("juno")["status"], "installed");
+    assert_eq!(
+        find("juno")["status"],
+        "installed",
+        "{}",
+        find("juno")["lastError"]
+    );
     assert_eq!(missing["status"], "error");
     assert_eq!(missing["name"], "JOLF");
     assert_eq!(missing["version"], "0.0.0");
@@ -660,7 +686,13 @@ async fn a_new_instance_has_its_first_games_once() {
         .post("/api/admin/games/jolf/update", &json!({}))
         .await
         .ok();
-    assert_eq!(repaired["game"]["status"], "installed");
+    assert_eq!(
+        repaired["game"]["status"], "installed",
+        "{}",
+        repaired["game"]["lastError"]
+    );
+
+    assert_eq!(repaired["game"]["permissions"], find("juno")["permissions"]);
 
     alice.delete("/api/admin/games/juno").await;
     let app = restarted(&server, |_| {}).await;
@@ -675,37 +707,35 @@ async fn a_new_instance_has_its_first_games_once() {
 }
 
 #[tokio::test]
-async fn a_game_of_the_old_server_goes_on() {
+async fn a_game_for_an_older_veyvox_waits_for_its_update() {
     let server = TestServer::start_with(local).await;
     let alice = server.person("alice").await;
     let publisher = Publisher::start().await;
     install(&alice, &publisher.publish(&json!({}))).await.ok();
-    // From before games said what they need, and before their manifest was kept.
-    server
-        .app
-        .store
-        .write(|write| {
-            write.execute(
-                "UPDATE installed_games SET approved_permissions_json = NULL",
-                [],
-            )?;
-            Ok::<_, StoreError>(())
-        })
-        .await
-        .unwrap();
-    let directory = games_in(&server).join("dice/1.0.0");
-    fs::remove_file(directory.join(".veyvox-manifest.json")).unwrap();
-    fs::rename(directory.join("server.wasm"), directory.join("server.mjs")).unwrap();
+    let stored = games_in(&server).join("dice/1.0.0/.veyvox-manifest.json");
+    let old = fs::read_to_string(&stored)
+        .unwrap()
+        .replace("\"api\":1", "\"schemaVersion\":1");
+    fs::write(&stored, old).unwrap();
 
     let app = restarted(&server, |_| {}).await;
 
-    let game = app
-        .installed_games(alice.id.parse().unwrap())
-        .await
-        .unwrap()
-        .remove(0);
-    assert_eq!(game.permissions.len(), 4);
-    assert!(app.game_asset("dice", "1.0.0", "index.html").is_some());
-    assert!(app.game_icon("dice").is_some());
-    until(async || app.games.counts().running == 0).await;
+    let alice_id = alice.id.parse().unwrap();
+    let waiting = app.installed_games(alice_id).await.unwrap().remove(0);
+    assert_eq!(
+        serde_json::to_value(waiting.status).unwrap(),
+        json!("error")
+    );
+    assert!(waiting.last_error.unwrap().contains("older Veyvox"));
+    assert!(app.game_asset("dice", "1.0.0", "index.html").is_none());
+
+    publisher.publish(&json!({ "version": "2.0.0" }));
+    app.update_games().await;
+
+    let updated = app.installed_games(alice_id).await.unwrap().remove(0);
+    assert_eq!(
+        (updated.version.as_str(), updated.last_error),
+        ("2.0.0", None)
+    );
+    assert!(app.game_asset("dice", "2.0.0", "index.html").is_some());
 }

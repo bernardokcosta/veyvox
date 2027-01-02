@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Geopend in nieuw tabblad",
     "copiedGifLink": "GIF-link gekopieerd",
     "copiedImageLink": "Afbeeldingslink gekopieerd",
-    "uploadExpired": "Kon “{{content}}” niet versturen — upload is verlopen.",
-    "attachmentOnly": "(alleen bijlage)",
-    "copiedImage": "Afbeelding gekopieerd",
-    "copyImageFailed": "De afbeelding kon niet worden gekopieerd",
-    "sendExpired": "Kan \"{{content}}\" niet verzenden: het bericht heeft te lang gewacht."
+    "copiedImage": "Afbeelding gekopieerd"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Onbekende rol"
     },
     "reactions": {
-      "picker": "Reactiekiezer",
       "you": "Jij",
       "others_one": "{{count}} ander",
       "others_other": "{{count}} anderen",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Je mag geen berichten versturen in dit kanaal",
     "placeholder": {
-      "channel": "Bericht #{{name}}",
-      "dm": "Bericht @{{name}}"
+      "channel": "Bericht #{{name}}"
     },
     "replyingTo": "Reageren op",
     "cancelReply": "Beantwoording annuleren",
@@ -101,8 +94,6 @@
     "emojiPicker": "Emoji-kiezer",
     "send": "Versturen",
     "sendMessage": "Bericht versturen",
-    "uploadFailed": "Upload van {{file}} mislukt: {{reason}}",
-    "uploadFailedReason": "Upload mislukt",
     "typing": {
       "named_one": "{{names}} typt",
       "named_other": "{{names}} typen",
@@ -130,7 +121,6 @@
     "editMessage": "Bericht bewerken",
     "deleteMessage": "Bericht verwijderen",
     "linkCopied": "Link gekopieerd",
-    "linkCopyFailed": "Link kopiëren mislukt",
     "pinMessage": "Bericht vastpinnen",
     "unpinMessage": "Bericht lospinnen"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Kan hier niet afspelen — downloaden",
-      "unsupportedFormat": "Niet-ondersteund videoformaat",
-      "unsupportedBrowser": "Je browser ondersteunt geen videoweergave."
-    },
-    "audio": {
-      "unsupportedBrowser": "Je browser ondersteunt geen audioweergave."
+      "unsupportedFormat": "Niet-ondersteund videoformaat"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Commando's",
-    "failed": "Het commando kon niet worden verstuurd",
     "extraText": "Dit commando neemt geen vrije tekst, maar “{{text}}” blijft over. Zet eerst de opties, de tekst als laatste",
     "invalidOption": "De waarde van {{option}} past niet bij dit commando.",
     "optionsTitle": "Parameters",
@@ -229,7 +214,6 @@
     "dropImage": "Klik of sleep hier een afbeelding",
     "pasteHint": "Je kunt ook een afbeelding van je klembord plakken",
     "uploading": "Sticker toevoegen…",
-    "singleImage": "Kies één afbeelding tegelijk.",
     "invalidSize": "Kies een niet-lege afbeelding tot 5 MB.",
     "invalidType": "Alleen PNG-, JPEG-, WebP- en GIF-afbeeldingen worden ondersteund.",
     "invalidImage": "Deze afbeelding kan niet worden bekeken. Kies een geldige afbeelding.",
@@ -254,13 +238,11 @@
     "search": "Stickers zoeken",
     "noResults": "Geen stickers gevonden",
     "store": "Stickerwinkel",
-    "myCollection": "Mijn stickers",
     "packs": "Stickerpakketten",
     "explore": "Verkennen",
     "myPacks": "Door mij gemaakt",
     "install": "Toevoegen",
     "installed": "Toegevoegd",
-    "uninstall": "Verwijderen",
     "createPack": "Pakket aanmaken",
     "editPack": "Pakket bewerken",
     "packName": "Pakketnaam",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} sticker.",
     "stickersCount_other": "{{count}} stickers.",
     "noPacks": "Geen stickerpakketten gevonden",
-    "viewPack": "Pakket bekijken",
-    "saveDraft": "Als concept opslaan",
-    "packCreated": "Pakket aangemaakt",
-    "reviewSubmitted": "Ter beoordeling bij beheerder ingediend",
     "reviews": "Beoordeling",
     "noReviews": "Geen stickerpakketten wachten op beoordeling",
     "approve": "Goedkeuren",
@@ -293,10 +271,7 @@
     "creator": "Maker",
     "viewStickers": "Stickers bekijken",
     "pendingReviewHint": "In beoordeling bij beheerder, na goedkeuring zichtbaar bij Verkennen",
-    "invalidName": "Kies een zichtbare naam van maximaal 100 tekens.",
     "favoritesTitle": "Favoriete stickers",
-    "favorite": "Favoriete sticker",
-    "favorited": "Sticker toegevoegd aan favorieten.",
     "serverEmpty": "Deze ruimte heeft nog geen stickeralbum.",
     "serverEmptyHint": "Een ruimtebeheerder kan er een toevoegen via Ruimte-instellingen → Stickers van de ruimte."
   },
@@ -310,7 +285,6 @@
     "empty": "Nog geen vastgepinde berichten.",
     "jump": "Naar bericht springen",
     "unpin": "Lospinnen",
-    "deletedMessage": "Bericht verwijderd",
     "attachmentOnly": "Bijlage",
     "system": "{{actor}} heeft <message>een bericht</message> vastgepind",
     "titleUnseen": "Vastgepinde berichten, met nieuwe"

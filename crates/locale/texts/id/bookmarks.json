@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Simpan",
-    "remove": "Hapus markah"
-  },
   "menu": {
     "add": "Simpan pesan",
     "remove": "Hapus markah"

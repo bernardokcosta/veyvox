@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
-import { asked, check, checkPart, flatten, repeated } from './check-i18n.mjs';
+import { asked, check, checkPart, flatten, repeated, unused } from './check-i18n.mjs';
 
 const part = (language, english, own, isAllowed) => checkPart(language, 'chat', flatten(english), flatten(own), isAllowed);
 
@@ -35,6 +35,11 @@ test('a text about a number has every form of its language', () => {
   assert.deepEqual(part('ja', english, { people_other: '{{count}}人' }), []);
   // The name of an error is one word, whatever it ends with.
   assert.deepEqual(checkPart('pt', 'errors', [['uses_too_few', 'Few']], [['uses_too_few', 'Poucos']]), []);
+});
+
+test('a text that no code asks for is found', () => {
+  const code = 'get("chat:title"); format!("chat:kind.{kind}"); format!("chat:tone{number}"); const PART: &str = "chat:menu";';
+  assert.deepEqual(unused(code, 'chat', ['title', 'kind.one', 'tone1', 'menu.open', 'titles', 'old.title']), ['titles', 'old.title']);
 });
 
 test('a name that is there twice is found where it is', () => {

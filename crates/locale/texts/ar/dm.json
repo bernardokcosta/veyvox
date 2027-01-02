@@ -4,8 +4,7 @@
     "directMessage": "رسالة مباشرة",
     "theGroup": "المجموعة",
     "unknownHandle": "غير معروف",
-    "groupFallback": "رسائل المجموعة",
-    "emptyGroup": "مجموعة فارغة"
+    "groupFallback": "رسائل المجموعة"
   },
   "preview": {
     "image": "صورة",
@@ -53,24 +52,16 @@
   "kick": {
     "title": "إزالة من المجموعة",
     "description": "إزالة {{name}} من هذه المجموعة؟ لن يرى الرسائل الجديدة.",
-    "success": "أُزيل {{name}} من المجموعة",
-    "failed": "تعذّرت إزالة العضو"
+    "success": "أُزيل {{name}} من المجموعة"
   },
   "transfer": {
     "title": "نقل الملكية",
     "description": "نقل الملكية إلى {{name}}؟ ستفقد امتيازات المالك.",
     "confirm": "نقل",
-    "success": "نُقلت الملكية إلى {{name}}",
-    "failed": "تعذّر نقل الملكية"
-  },
-  "removeFriend": {
-    "failed": "تعذّرت إزالة الصديق"
+    "success": "نُقلت الملكية إلى {{name}}"
   },
   "leave": {
     "title": "مغادرة المجموعة",
-    "description": "مغادرة “{{name}}”؟ ستتوقف عن تلقي الرسائل من هذه المحادثة.",
-    "inProgress": "جارٍ المغادرة…",
-    "failed": "تعذّرت مغادرة المجموعة",
     "explanation": "ستتوقف عن تلقي الرسائل من هذه المحادثة. سيرى الأعضاء الآخرون رسالة نظام."
   },
   "search": {
@@ -80,8 +71,7 @@
     "conversations": "المحادثات",
     "users": "المستخدمون",
     "searching": "جارٍ البحث…",
-    "noResults": "لا نتائج",
-    "createFailed": "تعذّر إنشاء رسالة مباشرة"
+    "noResults": "لا نتائج"
   },
   "list": {
     "resizeHandle": "تغيير حجم الرسائل المباشرة",
@@ -132,14 +122,11 @@
     "addCount_other": "إضافة {{count}} صديق",
     "adding": "جارٍ الإضافة…",
     "noOtherMember": "تعذّر تحديد العضو الآخر في هذه المحادثة.",
-    "failed": "تعذّرت إضافة الأعضاء",
     "yourBots": "بوتاتك"
   },
   "groupSettings": {
-    "title": "إعدادات المجموعة",
     "general": "عام",
     "overview": "نظرة عامة",
-    "backToMenu": "عودة إلى قائمة إعدادات رسالة المجموعة",
     "changeIcon": "تغيير أيقونة المجموعة",
     "icon": "أيقونة المجموعة",
     "clickToUpload": "انقر للرفع",
@@ -155,9 +142,7 @@
   },
   "groupInfo": {
     "title": "معلومات المجموعة",
-    "plainTitle": "معلومات",
     "notFound": "لم يتم العثور على المحادثة.",
-    "notGroup": "لا معلومات مجموعة لهذه المحادثة.",
     "cancelEdit": "إلغاء التعديل",
     "memberCount_zero": "لا أعضاء ({{count}})",
     "memberCount_one": "عضو {{count}}",

@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Nahrát",
-      "previewAlt": "Náhled ikony",
       "colorLabel": "Barva ikony",
       "cropTitle": "Oříznout ikonu prostoru",
       "uploadFailed": "Ikonu se nepodařilo nahrát"
@@ -41,7 +40,6 @@
       "categoryLabel": "Kategorie",
       "noCategory": "Bez kategorie",
       "nameRequired": "Název kanálu je vyžadován",
-      "noSpaceSelected": "Prostor nevybrán",
       "submit": "Vytvořit kanál",
       "submitting": "Vytváření…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "nova-kategorie",
       "hint": "Kategorie seskupuje kanály v seznamu.",
       "nameRequired": "Název kategorie je vyžadován",
-      "noSpaceSelected": "Prostor nevybrán",
       "submit": "Vytvořit kategorii",
       "submitting": "Vytváření…"
     },
@@ -130,13 +127,11 @@
     },
     "shareLink": "Nebo nasdílej odkaz",
     "generating": "Generování…",
-    "generateFailed": "Odkaz se nepodařilo vygenerovat",
     "failure": {
       "inviteInvalid": "Odkaz už neplatí",
       "notAFriend": "Není přítel",
       "userNotFound": "Uživatel nenalezen",
       "alreadyMember": "Už člen",
-      "upstream": "Pozvánku se nepodařilo ověřit, zkus to znovu",
       "cannotInviteSelf": "Nemůžeš pozvat sebe",
       "invalidBody": "Neplatný požadavek",
       "invalidTarget": "Neplatný cíl",
@@ -175,7 +170,6 @@
     }
   },
   "settings": {
-    "title": "Nastavení prostoru",
     "nav": {
       "general": "Obecné",
       "management": "Správa",
@@ -187,11 +181,8 @@
     },
     "discardChanges": "Zahodit",
     "overview": {
-      "identity": "Identita prostoru",
       "iconLabel": "Ikona prostoru",
-      "iconAlt": "Ikona prostoru",
       "colorLabel": "Barva ikony",
-      "bannerLabel": "Banner prostoru",
       "bannerAlt": "Banner prostoru",
       "uploadBanner": "Nahrát banner (16:9)",
       "removeBanner": "Odebrat banner",
@@ -205,22 +196,17 @@
         "prompt": "Předat vlastnictví <strong>{{name}}</strong>?",
         "button": "Předat vlastnictví",
         "confirm": "Předat",
-        "transferring": "Předávání…",
-        "success": "Vlastnictví předáno {{name}}",
-        "failed": "Vlastnictví se nepodařilo předat"
+        "transferring": "Předávání…"
       },
       "delete": {
         "description": "Trvale smazat tento prostor i všechna jeho data. Nelze vrátit.",
         "button": "Smazat prostor",
-        "confirmAgain": "Klikni znovu pro potvrzení smazání",
-        "failed": "Prostor se nepodařilo smazat"
+        "confirmAgain": "Klikni znovu pro potvrzení smazání"
       }
     },
     "access": {
-      "title": "Přístup a popis",
       "visibility": {
         "label": "Viditelnost",
-        "hint": "Urči, jak lidé s pozvánkou do tohoto prostoru vstupují.",
         "options": {
           "private": {
             "label": "Soukromý",
@@ -244,8 +230,7 @@
       },
       "requests": {
         "title": "Čekající žádosti o vstup",
-        "empty": "Žádné čekající žádosti",
-        "actionFailed": "Akce selhala"
+        "empty": "Žádné čekající žádosti"
       }
     },
     "members": {
@@ -261,9 +246,6 @@
         "banDescription": "Tento člověk bude v tomto prostoru trvale zabanován, dokud ban nesundáš.",
         "kickDescription": "Tento člověk se může vrátit s odkazem."
       },
-      "updateRolesFailed": "Role se nepodařilo aktualizovat",
-      "kickFailed": "Člena se nepodařilo vyhodit",
-      "banFailed": "Člena se nepodařilo zabanovat",
       "rolesAboveYou": "Role na úrovni tvé nejvyšší či výše jsou zamčeny.",
       "rolesUnheld": "Role s oprávněními, která nemáš, dát nelze.",
       "rolesManagedByBot": "Vlastní role bota zůstává botovi.",
@@ -301,9 +283,7 @@
     "listHeading": "Bany ({{total}})",
     "bannedBy": "Zabanoval {{moderator}} dne {{date}}",
     "bannedByWithReason": "Zabanoval {{moderator}} dne {{date}}: {{reason}}",
-    "unban": "Odbanovat",
-    "loadFailed": "Bany se nepodařilo načíst",
-    "unbanFailed": "Uživatele se nepodařilo odbanovat"
+    "unban": "Odbanovat"
   },
   "roles": {
     "title": "Role",
@@ -338,14 +318,8 @@
     },
     "saved": "Role uložena",
     "copy": "Kopírovat roli",
-    "copying": "Kopírování…",
     "delete": "Smazat roli",
-    "deleting": "Mazání…",
     "confirmDelete": "Potvrdit?",
-    "createFailed": "Roli se nepodařilo vytvořit",
-    "saveFailed": "Roli se nepodařilo uložit",
-    "deleteFailed": "Roli se nepodařilo smazat",
-    "copyFailed": "Roli se nepodařilo zkopírovat",
     "unheldLocked": "Přepínat smíš jen oprávnění, která sám máš. Ostatní jsou zamčena.",
     "unheldPermission": "Toto oprávnění nemáš",
     "copyUnheld": "Tato role má oprávnění, která nemáš, takže ji zkopírovat nelze.",
@@ -423,12 +397,6 @@
     "addRole": "Přidat roli",
     "addMember": "Přidat člena",
     "noMoreRoles": "Žádné další role k přidání",
-    "loadFailed": "Přepsání se nepodařilo načíst",
-    "saveFailed": "Přepsání se nepodařilo uložit",
-    "partialFailure_one": "{{count}} přepsání se nepodařilo uložit",
-    "partialFailure_few": "{{count}} přepsání se nepodařilo uložit",
-    "partialFailure_many": "{{count}} přepsání se nepodařilo uložit",
-    "partialFailure_other": "{{count}} přepsání se nepodařilo uložit",
     "unheldLocked": "Přepínat smíš jen oprávnění, která sám máš. Ostatní jsou zamčena.",
     "unheldPermission": "Toto oprávnění nemáš",
     "removeUnheld": "Toto přepsání nastavuje oprávnění, která nemáš. Odebrat je smí jen ten, kdo je má.",
@@ -475,17 +443,14 @@
     "space": {
       "inviteCopied": "Odkaz zkopírován do schránky",
       "inviteCopiedRequest": "Odkaz zkopírován. Kdo jej otevře, může požádat o vstup.",
-      "inviteFailed": "Pozvánku se nepodařilo vygenerovat",
       "transferOwnership": "Předat vlastnictví",
       "settings": "Nastavení prostoru",
       "leave": "Opustit prostor",
       "leaveConfirm": {
-        "title": "Opustit prostor",
         "titleNamed": "Opustit {{name}}",
         "description": "Opravdu chceš opustit tento prostor? K novému vstupu budeš potřebovat pozvánku."
       },
       "left": "Prostor opuštěn",
-      "leaveFailed": "Prostor se nepodařilo opustit",
       "voiceActive": "Někdo je v hlasovém kanálu",
       "voiceHeading_one": "V hlasovém — {{count}}",
       "voiceHeading_many": "V hlasovém — {{count}}",
@@ -495,7 +460,6 @@
       "voiceMore_many": "Ještě {{count}} člověka v hlasovém",
       "voiceMore_other": "Ještě {{count}} lidí v hlasovém",
       "voiceMore_few": "Ještě {{count}} lidé v hlasovém",
-      "voiceLoading": "Načítání…",
       "unreadMentions": "Nepřečtené zmínky: {{n}}"
     },
     "dmList": {
@@ -540,7 +504,6 @@
   },
   "channels": {
     "resizeHandle": "Změnit velikost seznamu kanálů",
-    "loading": "Načítání kanálů",
     "create": "Vytvořit kanál",
     "add": "Vytvořit kanál nebo kategorii",
     "settings": "Nastavení kanálu",
@@ -558,9 +521,7 @@
       "description": "Opravdu chceš smazat tuto kategorii? Kanály v ní se přesunou mezi nezařazené — žádný kanál se nesmaže."
     },
     "deleted": "Kanál smazán",
-    "deleteFailed": "Kanál se nepodařilo smazat",
-    "categoryDeleted": "Kategorie smazána",
-    "categoryDeleteFailed": "Kategorii se nepodařilo smazat"
+    "categoryDeleted": "Kategorie smazána"
   },
   "members": {
     "titleWithCount_one": "Členové — {{count}}",
@@ -592,9 +553,6 @@
       "shownAs": "Přezdívka v tomto prostoru: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Ztlumit uživatele"
-  },
   "main": {
     "selectChannel": "Vyber kanál",
     "selectChannelHint": "Vyber textový či hlasový kanál pro začátek",
@@ -619,7 +577,6 @@
       "join": "Připojit k hlasu"
     },
     "dm": {
-      "fallbackName": "Přímá zpráva",
       "composerPlaceholder": "Zpráva pro {{target}}",
       "calling": "Volání {{name}}…",
       "groupSettings": "Nastavení skupiny",
@@ -641,9 +598,7 @@
     "regularMember": "Staneš se běžným členem.",
     "transferring": "Předávání…",
     "confirm": "Předat",
-    "loading": "Načítání členů…",
-    "success": "Vlastnictví předáno {{name}}",
-    "failed": "Vlastnictví se nepodařilo předat"
+    "success": "Vlastnictví předáno {{name}}"
   },
   "notifications": {
     "open": "Nastavení oznámení",
@@ -669,7 +624,6 @@
     "mutedIndefinitely": "Ztlumeno, dokud nezapneš",
     "spaceMuted": "Tento prostor je ztlumen, takže i jeho kanály.",
     "mutedIndicator": "Ztlumeno",
-    "saveFailed": "Nastavení oznámení se nepodařilo uložit",
     "suppressEveryone": "Potlačit @everyone a @here",
     "suppressRoles": "Potlačit zmínky o rolích",
     "massHeading": "Skupinové zmínky",

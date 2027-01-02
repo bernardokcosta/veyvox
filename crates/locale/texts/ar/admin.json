@@ -198,7 +198,6 @@
     "title": "التخزين",
     "description": "تتبع استخدام القرص ونظّف الملفات اليتيمة من المحتوى المحذوف أو الصور المستبدلة.",
     "loading": "جارٍ تحميل إحصاءات التخزين…",
-    "loadFailed": "تعذّر تحميل إحصاءات التخزين",
     "refresh": "تحديث الإحصاءات",
     "overview": {
       "label": "نظرة التخزين",
@@ -257,8 +256,7 @@
       "cleanedToast_two": "نُظف ملفان ({{count}}) ({{size}})",
       "cleanedToast_few": "نُظفت {{count}} ملفات ({{size}})",
       "cleanedToast_many": "نُظف {{count}} ملفًا ({{size}})",
-      "cleanedToast_other": "نُظف {{count}} ملف ({{size}})",
-      "failed": "فشل التنظيف"
+      "cleanedToast_other": "نُظف {{count}} ملف ({{size}})"
     },
     "stale": {
       "label": "الرفوعات القديمة",
@@ -275,8 +273,7 @@
       "cleanedToast_two": "نُظفت جلستا رفع ({{count}}) ({{size}})",
       "cleanedToast_few": "نُظفت {{count}} جلسات رفع قديمة ({{size}})",
       "cleanedToast_many": "نُظف {{count}} جلسة رفع قديمة ({{size}})",
-      "cleanedToast_other": "نُظفت جلسة رفع قديمة {{count}} ({{size}})",
-      "failed": "فشل تنظيف الرفوعات القديمة"
+      "cleanedToast_other": "نُظفت جلسة رفع قديمة {{count}} ({{size}})"
     },
     "media": {
       "label": "تخزين الوسائط",
@@ -295,8 +292,7 @@
       "deletedToast_two": "حُذف ملفان ({{count}}) ({{size}})",
       "deletedToast_few": "حُذفت {{count}} ملفات ({{size}})",
       "deletedToast_many": "حُذف {{count}} ملفًا ({{size}})",
-      "deletedToast_other": "حُذف {{count}} ملف ({{size}})",
-      "failed": "فشل تنظيف الوسائط"
+      "deletedToast_other": "حُذف {{count}} ملف ({{size}})"
     },
     "diskCleanup": {
       "label": "تنظيف تلقائي",
@@ -408,8 +404,6 @@
     },
     "description": "أي نسخة تعمل على هذه النسخة وكيف تحدّثها.",
     "loading": "جارٍ تحميل حالة التحديث…",
-    "loadFailed": "تعذّر تحميل حالة التحديث.",
-    "copyFailed": "تعذّر النسخ. حدد الأمر وانسخه يدويًا.",
     "running": {
       "label": "يعمل",
       "commit": "commit {{commit}} · ",
@@ -444,6 +438,9 @@
     "unreachable": {
       "title": "تعذّر التحقق من التحديثات",
       "description": "تعذّر الوصول إلى GitHub، فلا يدل على وجود تحديث أو لا. نسختك بخير."
+    },
+    "unparseable": {
+      "description": "ردّ GitHub بشيء لا تفهمه هذه النسخة، فلا يدل على وجود تحديث أو لا. راجع صفحة الإصدارات، أو شغّل <code>./update.sh</code>."
     },
     "lastChecked": "آخر تحقق: {{when}}",
     "noLookups": "لا عمليات بحث",
@@ -571,12 +568,6 @@
     "pending": {
       "message": "يطلب الإصدار {{version}} وصولاً إضافياً:",
       "approve": "الموافقة والتحديث"
-    },
-    "direct": {
-      "label": "توصيل اللاعبين مباشرة",
-      "hint": "عندها يرى اللاعبون عناوين IP لبعضهم. وعند إيقافه يمر كل شيء عبر هذا الخادم.",
-      "undecided": "تطلب هذه اللعبة ذلك. يبقى متوقفًا حتى تشغّله.",
-      "aria": "توصيل لاعبي {{name}} مباشرة"
     }
   },
   "terms": {

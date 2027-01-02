@@ -182,7 +182,6 @@
     "title": "Opslag",
     "description": "Volg schijfgebruik en ruim verweesde bestanden op van verwijderde inhoud of vervangen avatars en banners.",
     "loading": "Opslagstatistieken laden…",
-    "loadFailed": "Opslagstatistieken laden mislukt",
     "refresh": "Statistieken vernieuwen",
     "overview": {
       "label": "Opslagoverzicht",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} fout: {{first}}",
       "errors_other": "{{count}} fouten: {{first}}",
       "cleanedToast_one": "{{count}} bestand opgeschoond ({{size}})",
-      "cleanedToast_other": "{{count}} bestanden opgeschoond ({{size}})",
-      "failed": "Opschonen mislukt"
+      "cleanedToast_other": "{{count}} bestanden opgeschoond ({{size}})"
     },
     "stale": {
       "label": "Oude uploads",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} sessiebestand ({{size}})",
       "sessionFiles_other": "{{count}} sessiebestanden ({{size}})",
       "cleanedToast_one": "{{count}} oude uploadsessie opgeschoond ({{size}})",
-      "cleanedToast_other": "{{count}} oude uploadsessies opgeschoond ({{size}})",
-      "failed": "Oude uploads opschonen mislukt"
+      "cleanedToast_other": "{{count}} oude uploadsessies opgeschoond ({{size}})"
     },
     "media": {
       "label": "Mediaopslag",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} bestand ({{size}})",
       "files_other": "{{count}} bestanden ({{size}})",
       "deletedToast_one": "{{count}} bestand verwijderd ({{size}})",
-      "deletedToast_other": "{{count}} bestanden verwijderd ({{size}})",
-      "failed": "Media opschonen mislukt"
+      "deletedToast_other": "{{count}} bestanden verwijderd ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatisch opschonen",
@@ -352,8 +348,6 @@
     },
     "description": "Welke versie op deze instantie draait en hoe je hem bijwerkt.",
     "loading": "Updatestatus laden…",
-    "loadFailed": "Updatestatus laden mislukt.",
-    "copyFailed": "Kopiëren mislukt. Selecteer het commando en kopieer handmatig.",
     "running": {
       "label": "Draait",
       "commit": "commit {{commit}} · ",
@@ -388,6 +382,9 @@
     "unreachable": {
       "title": "Updates controleren mislukt",
       "description": "GitHub was onbereikbaar, dus dit zegt niets over wel of geen update. Je instantie is niet aangetast."
+    },
+    "unparseable": {
+      "description": "GitHub antwoordde iets dat deze versie niet begrijpt, dus dit zegt niets over wel of geen update. Bekijk de releasespagina of voer <code>./update.sh</code> uit."
     },
     "lastChecked": "Laatst gecontroleerd: {{when}}",
     "noLookups": "Geen lookups uitgevoerd",
@@ -511,12 +508,6 @@
     "pending": {
       "message": "Versie {{version}} vraagt om meer toegang:",
       "approve": "Goedkeuren en bijwerken"
-    },
-    "direct": {
-      "label": "Spelers rechtstreeks verbinden",
-      "hint": "Spelers zien dan elkaars IP-adres. Als dit uit staat, loopt alles via deze server.",
-      "undecided": "Dit spel vraagt erom. Het blijft uit totdat je het inschakelt.",
-      "aria": "Spelers van {{name}} rechtstreeks verbinden"
     }
   },
   "terms": {

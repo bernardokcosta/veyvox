@@ -4,8 +4,7 @@
     "directMessage": "Privébericht",
     "theGroup": "de groep",
     "unknownHandle": "onbekend",
-    "groupFallback": "Groeps-DM",
-    "emptyGroup": "Lege groep"
+    "groupFallback": "Groeps-DM"
   },
   "preview": {
     "image": "Afbeelding",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Uit groep verwijderen",
     "description": "{{name}} uit deze groep verwijderen? Nieuwe berichten zijn dan niet meer zichtbaar.",
-    "success": "{{name}} uit de groep verwijderd",
-    "failed": "Lid verwijderen mislukt"
+    "success": "{{name}} uit de groep verwijderd"
   },
   "transfer": {
     "title": "Eigendom overdragen",
     "description": "Eigendom overdragen aan {{name}}? Je verliest eigenaarsrechten.",
     "confirm": "Overdragen",
-    "success": "Eigendom overgedragen aan {{name}}",
-    "failed": "Eigendom overdragen mislukt"
-  },
-  "removeFriend": {
-    "failed": "Vriend verwijderen mislukt"
+    "success": "Eigendom overgedragen aan {{name}}"
   },
   "leave": {
     "title": "Groep verlaten",
-    "description": "“{{name}}” verlaten? Je ontvangt dan geen berichten meer uit dit gesprek.",
-    "inProgress": "Verlaten…",
-    "failed": "Groep verlaten mislukt",
     "explanation": "Je ontvangt dan geen berichten meer uit dit gesprek. Andere leden zien een systeembericht."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Gesprekken",
     "users": "Gebruikers",
     "searching": "Zoeken…",
-    "noResults": "Geen resultaten gevonden",
-    "createFailed": "Privégesprek aanmaken mislukt"
+    "noResults": "Geen resultaten gevonden"
   },
   "list": {
     "resizeHandle": "Privéberichten groter of kleiner maken",
@@ -112,14 +102,11 @@
     "addCount_other": "{{count}} vrienden toevoegen",
     "adding": "Toevoegen…",
     "noOtherMember": "Kon het andere lid van dit gesprek niet bepalen.",
-    "failed": "Leden toevoegen mislukt",
     "yourBots": "Je bots"
   },
   "groupSettings": {
-    "title": "Groepsinstellingen",
     "general": "Algemeen",
     "overview": "Overzicht",
-    "backToMenu": "Terug naar instellingenmenu van groeps-DM",
     "changeIcon": "Groepspictogram wijzigen",
     "icon": "Groepspictogram",
     "clickToUpload": "Klik om te uploaden",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Groepsinfo",
-    "plainTitle": "Info",
     "notFound": "Gesprek niet gevonden.",
-    "notGroup": "Dit gesprek heeft geen groepsinfo.",
     "cancelEdit": "Bewerken annuleren",
     "memberCount_one": "{{count}} lid",
     "memberCount_other": "{{count}} leden"

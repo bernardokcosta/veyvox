@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "上传",
-      "previewAlt": "图标预览",
       "colorLabel": "图标颜色",
       "cropTitle": "裁剪空间图标",
       "uploadFailed": "上传图标失败"
@@ -41,7 +40,6 @@
       "categoryLabel": "所属分类",
       "noCategory": "无分类",
       "nameRequired": "频道名称为必填项",
-      "noSpaceSelected": "未选择空间",
       "submit": "创建频道",
       "submitting": "正在创建…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "新分类",
       "hint": "分类会将列表中的频道归在一起。",
       "nameRequired": "分类名称为必填项",
-      "noSpaceSelected": "未选择空间",
       "submit": "创建分类",
       "submitting": "正在创建…"
     },
@@ -127,13 +124,11 @@
     },
     "shareLink": "或分享链接",
     "generating": "正在生成…",
-    "generateFailed": "生成邀请链接失败",
     "failure": {
       "inviteInvalid": "邀请链接不再有效",
       "notAFriend": "不是好友",
       "userNotFound": "未找到用户",
       "alreadyMember": "已经是成员",
-      "upstream": "无法验证邀请，请重试",
       "cannotInviteSelf": "无法邀请自己",
       "invalidBody": "请求无效",
       "invalidTarget": "目标无效",
@@ -172,7 +167,6 @@
     }
   },
   "settings": {
-    "title": "空间设置",
     "nav": {
       "general": "常规",
       "management": "管理",
@@ -184,11 +178,8 @@
     },
     "discardChanges": "放弃修改",
     "overview": {
-      "identity": "空间标识",
       "iconLabel": "空间图标",
-      "iconAlt": "空间图标",
       "colorLabel": "图标颜色",
-      "bannerLabel": "空间横幅",
       "bannerAlt": "空间横幅",
       "uploadBanner": "上传横幅 (16:9)",
       "removeBanner": "移除横幅",
@@ -202,22 +193,17 @@
         "prompt": "确定将所有权转让给 <strong>{{name}}</strong> 吗？",
         "button": "转让所有权",
         "confirm": "转让",
-        "transferring": "正在转让…",
-        "success": "已将所有权转让给 {{name}}",
-        "failed": "转让所有权失败"
+        "transferring": "正在转让…"
       },
       "delete": {
         "description": "永久删除此空间及其所有数据。此操作无法撤销。",
         "button": "删除空间",
-        "confirmAgain": "再次点击以确认删除",
-        "failed": "删除空间失败"
+        "confirmAgain": "再次点击以确认删除"
       }
     },
     "access": {
-      "title": "加入方式与描述",
       "visibility": {
         "label": "可见性",
-        "hint": "控制收到邀请的人如何加入此空间。",
         "options": {
           "private": {
             "label": "私密",
@@ -241,8 +227,7 @@
       },
       "requests": {
         "title": "待处理的加入申请",
-        "empty": "暂无待处理的加入申请",
-        "actionFailed": "操作失败"
+        "empty": "暂无待处理的加入申请"
       }
     },
     "members": {
@@ -258,9 +243,6 @@
         "banDescription": "他们将被永久封禁在此空间之外，直到被解封。",
         "kickDescription": "他们可以通过邀请链接重新加入。"
       },
-      "updateRolesFailed": "更新身份组失败",
-      "kickFailed": "踢出成员失败",
-      "banFailed": "封禁成员失败",
       "rolesAboveYou": "与您的最高身份组同级或更高的身份组已锁定。",
       "rolesUnheld": "无法授予拥有您没有的权限的身份组。",
       "rolesManagedByBot": "机器人专属身份组只能由该机器人持有。",
@@ -298,9 +280,7 @@
     "listHeading": "封禁名单 ({{total}})",
     "bannedBy": "由 {{moderator}} 于 {{date}} 封禁",
     "bannedByWithReason": "由 {{moderator}} 于 {{date}} 封禁：{{reason}}",
-    "unban": "解除封禁",
-    "loadFailed": "加载封禁名单失败",
-    "unbanFailed": "解除用户封禁失败"
+    "unban": "解除封禁"
   },
   "roles": {
     "title": "身份组",
@@ -335,14 +315,8 @@
     },
     "saved": "身份组已保存",
     "copy": "复制身份组",
-    "copying": "正在复制…",
     "delete": "删除身份组",
-    "deleting": "正在删除…",
     "confirmDelete": "确认删除？",
-    "createFailed": "创建身份组失败",
-    "saveFailed": "保存身份组失败",
-    "deleteFailed": "删除身份组失败",
-    "copyFailed": "复制身份组失败",
     "unheldLocked": "您只能切换自己拥有的权限，其他权限已锁定。",
     "unheldPermission": "您没有此权限",
     "copyUnheld": "此身份组拥有您没有的权限，因此您无法复制它。",
@@ -417,9 +391,6 @@
     "addRole": "添加身份组",
     "addMember": "添加成员",
     "noMoreRoles": "没有更多可添加的身份组",
-    "loadFailed": "加载权限覆盖失败",
-    "saveFailed": "保存权限覆盖失败",
-    "partialFailure_other": "{{count}} 个权限覆盖保存失败",
     "unheldLocked": "您只能切换自己拥有的权限，其他权限已锁定。",
     "unheldPermission": "您没有此权限",
     "removeUnheld": "此权限覆盖设置了您没有的权限。只有拥有这些权限的人才能移除它。",
@@ -460,21 +431,17 @@
     "space": {
       "inviteCopied": "邀请链接已复制到剪贴板",
       "inviteCopiedRequest": "邀请链接已复制。打开链接的人可以申请加入。",
-      "inviteFailed": "生成邀请失败",
       "transferOwnership": "转让所有权",
       "settings": "空间设置",
       "leave": "退出空间",
       "leaveConfirm": {
-        "title": "退出空间",
         "titleNamed": "退出 {{name}}",
         "description": "确定要退出此空间吗？重新加入需要邀请链接。"
       },
       "left": "已退出空间",
-      "leaveFailed": "退出空间失败",
       "voiceActive": "有人在语音频道",
       "voiceHeading_other": "语音频道中 — {{count}}",
       "voiceMore_other": "语音频道中还有 {{count}} 人",
-      "voiceLoading": "加载中…",
       "unreadMentions": "未读提及：{{n}}"
     },
     "dmList": {
@@ -516,7 +483,6 @@
   },
   "channels": {
     "resizeHandle": "调整频道列表大小",
-    "loading": "正在加载频道",
     "create": "创建频道",
     "add": "创建频道或分类",
     "settings": "频道设置",
@@ -534,9 +500,7 @@
       "description": "确定删除该分类吗？其中的频道将被移动到未分类区域 — 不会有频道被删除。"
     },
     "deleted": "频道已删除",
-    "deleteFailed": "删除频道失败",
-    "categoryDeleted": "分类已删除",
-    "categoryDeleteFailed": "删除分类失败"
+    "categoryDeleted": "分类已删除"
   },
   "members": {
     "titleWithCount_other": "成员 — {{count}}",
@@ -565,9 +529,6 @@
       "shownAs": "在此空间的昵称：{{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "静音用户"
-  },
   "main": {
     "selectChannel": "选择一个频道",
     "selectChannelHint": "选择一个文字或语音频道以开始体验",
@@ -586,7 +547,6 @@
       "join": "加入语音"
     },
     "dm": {
-      "fallbackName": "私信",
       "composerPlaceholder": "发消息给 {{target}}",
       "calling": "正在呼叫 {{name}}…",
       "groupSettings": "群组设置",
@@ -605,9 +565,7 @@
     "regularMember": "转让后您将成为普通成员。",
     "transferring": "正在转让…",
     "confirm": "转让",
-    "loading": "正在加载成员…",
-    "success": "已将所有权转让给 {{name}}",
-    "failed": "转让所有权失败"
+    "success": "已将所有权转让给 {{name}}"
   },
   "notifications": {
     "open": "通知设置",
@@ -633,7 +591,6 @@
     "mutedIndefinitely": "已静音，直到您取消",
     "spaceMuted": "此空间已静音，其频道也随之静音。",
     "mutedIndicator": "已静音",
-    "saveFailed": "无法保存通知设置",
     "suppressEveryone": "屏蔽 @everyone 和 @here 提醒",
     "suppressRoles": "屏蔽 @身份组 提醒",
     "massHeading": "群组提及",

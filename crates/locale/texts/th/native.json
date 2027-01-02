@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — เชื่อมต่อ",
     "welcomeTitle": "ยินดีต้อนรับสู่ Veyvox",
     "welcomeSubtitle": "เชื่อมกับอินสแตนซ์ของคุณ",
     "switchTitle": "เปลี่ยนอินสแตนซ์",
@@ -10,11 +9,9 @@
     "cancel": "ยกเลิก",
     "connecting": "กำลังเชื่อม…",
     "errorEmpty": "กรอก URL อินสแตนซ์",
-    "errorTimeout": "เชื่อมหมดเวลา ตรวจ URL แล้วลองใหม่",
     "errorUnreachable": "เชื่อมไม่ได้ ตรวจ URL แล้วลองใหม่",
     "errorStatus": "เชื่อมไม่ได้ เซิร์ฟเวอร์ตอบสถานะ {{status}}",
     "errorNotVeyvox": "ที่อยู่นั้นไม่ใช่อินสแตนซ์ Veyvox",
-    "errorOther": "เชื่อมไม่ได้: {{message}}",
     "tooDifferentTitle": "เวอร์ชันของเซิร์ฟเวอร์และแอปนี้ต่างกันเกินไป",
     "tooDifferent": "อัปเดตแอป หรือขอให้ผู้ดูแลเซิร์ฟเวอร์อัปเดตเซิร์ฟเวอร์",
     "insecure": "ที่อยู่นี้ใช้ HTTP ผู้อื่นระหว่างทางจึงอ่านทุกอย่างได้ รวมถึงรหัสผ่านของคุณ ใช้เฉพาะในเครือข่ายที่คุณไว้ใจเท่านั้น",
@@ -66,11 +63,7 @@
     "cut": "ตัด",
     "copy": "คัดลอก",
     "paste": "วาง",
-    "selectAll": "เลือกทั้งหมด",
-    "addToDictionary": "เพิ่มลงในพจนานุกรม",
-    "noSuggestions": "ไม่มีคำแนะนำการสะกด",
-    "copyLink": "คัดลอกลิงก์",
-    "copyImage": "คัดลอกรูปภาพ"
+    "selectAll": "เลือกทั้งหมด"
   },
   "shortcut": {
     "toggleMute": "สลับปิดเสียง",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "เกี่ยวกับ {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · ซอร์ส: {{url}}",
     "hideApp": "ซ่อน {{name}}",
     "hideOthers": "ซ่อนอื่น",
     "showAll": "แสดงทั้งหมด",
@@ -112,8 +104,6 @@
     "notificationRestart": "คลิกเพื่อรีสตาร์ทและติดตั้งเวอร์ชัน {{version}}",
     "notificationAvailable": "มี Veyvox {{version}}",
     "notificationDownload": "คลิกเพื่อเปิดหน้าดาวน์โหลด",
-    "unavailableBuild": "ตัวอัปเดตไม่พร้อมในบิลด์นี้",
-    "restartFailed": "แอปรีสตาร์ทเพื่อติดตั้งอัปเดตไม่ได้",
     "check": "ตรวจอัปเดต…",
     "checkAfterFailure": "ตรวจอัปเดต… (ครั้งล่าสุดล้มเหลว)",
     "checking": "กำลังตรวจอัปเดต…",
@@ -121,8 +111,7 @@
     "ready": "อัปเดตพร้อม",
     "available": "มีอัปเดต",
     "restartToInstall": "รีสตาร์ทเพื่อติดตั้งอัปเดต",
-    "downloadVersion": "ดาวน์โหลด Veyvox {{version}}…",
-    "download": "ดาวน์โหลดอัปเดต…"
+    "downloadVersion": "ดาวน์โหลด Veyvox {{version}}…"
   },
   "tray": {
     "show": "แสดง Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "การแจ้งเตือนที่ยังไม่ได้อ่าน: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} ยังทำงานอยู่ ปิดให้สนิทรวมถึงในถาดระบบ แล้วเปิด Veyvox อีกครั้ง จากนั้นบัญชีและการตั้งค่าของคุณจะถูกย้ายมา",
-    "removeOldApp": "Veyvox รับช่วงบัญชีและการตั้งค่าของคุณแล้ว คุณย้ายแอปเก่าไปที่ถังขยะได้: {{path}}"
   },
   "emoji": {
     "search": "ค้นหา",

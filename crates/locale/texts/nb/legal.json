@@ -70,8 +70,8 @@
       "text": "Appen for datamaskiner gjenkjenner spill og musikk og viser dem til vennene dine og til folk du deler et rom eller en samtale med. Dette kan omfatte tittelen på det som spilles av i nettleseren din. Du kan slå det av i innstillingene, under personvern. Da sendes ingenting av det."
     },
     "reports": {
-      "title": "5. Feilrapporter og direkte tilkoblinger",
-      "text": "Hvis noe går galt i appen eller på siden, forteller den serveren du bruker hva som gikk galt, hvor i koden, hvor ofte og på hvilken versjon og hvilket system. Rapportene inneholder ingen meldinger, navn, filer eller kontoen din. De er for operatøren av serveren og sendes ikke til oss. Dette er på med mindre du slår det av i innstillingene, under personvern.\nHvis operatøren tillater det, kobler noen spill spillerne direkte til hverandre. De andre spillerne kan da se IP-adressen din. Du kan slå det av på samme sted. Da går spill bare gjennom serveren."
+      "title": "5. Feilrapporter",
+      "text": "Hvis noe går galt i appen eller på siden, forteller den serveren du bruker hva som gikk galt, hvor i koden, hvor ofte og på hvilken versjon og hvilket system. Rapportene inneholder ingen meldinger, navn, filer eller kontoen din. De er for operatøren av serveren og sendes ikke til oss. Dette er på med mindre du slår det av i innstillingene, under personvern."
     },
     "others": {
       "title": "6. Andre som enheten din kontakter",

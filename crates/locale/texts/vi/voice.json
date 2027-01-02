@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Quyền micro bị từ chối. Bạn tham gia với tư cách nghe — nhấn “Cho phép micro” để cấp quyền.",
-    "micRestoreFailed": "Không thể khôi phục micro",
     "micPermissionRevoked": "Quyền micro bị thu hồi",
     "micDisconnectedDefault": "Micro ngắt — chuyển sang mặc định hệ thống",
     "micDisconnected": "Micro ngắt",
@@ -11,252 +9,6 @@
     "cameraDisconnected": "Camera ngắt",
     "joinedOtherSession": "Voice ngắt — tham gia từ phiên khác",
     "outputDisconnectedDefault": "Loa ngắt — chuyển sang mặc định hệ thống"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Pizza điên",
-      "rules": "Có thể đánh lên bất kỳ màu hoặc số nào mà không đổi màu. Bốc số từ 1 đến 5 với xác suất bằng nhau cho mỗi tay bài rồi lấy đi số lá đó, hoặc ít hơn để còn ít nhất một lá. Mỗi lá được chuyển ngẫu nhiên cho người chơi khác với cơ hội bằng nhau; bạn có thể nhận tổng cộng hơn năm lá. Việc đổi bài kéo dài 5 giây; các lá được chuyển vẫn giữ lớp bột mì, kể cả khi được đánh ra.",
-      "resolving": "Pizza điên đang trộn bài trên tay…",
-      "floured": "Phủ bột mì"
-    },
-    "monarch": {
-      "title": "Quân Chủ",
-      "rules": "Có thể đánh lên bất kỳ màu hoặc số nào mà không đổi màu hiện tại. Buộc bạn chọn một người chơi khác để đổi toàn bộ bài trên tay. Nếu là lá cuối cùng, bạn thắng ngay mà không đổi.",
-      "chooseTarget": "Chiếu Chỉ Quân Chủ",
-      "chooseSubtitle": "Chọn người chơi để đổi toàn bộ bài trên tay",
-      "swapWith": "Đổi bài với {{name}}",
-      "swapped": "{{actor}} đã đổi bài với {{target}}!",
-      "banner": "Chế Độ Quân Chủ Bắt Đầu!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Có thể đánh đè lên mọi màu hoặc số mà không đổi màu hiện tại. Loại bỏ mọi lá đặc biệt và hành động trên tay người chơi tiếp theo (+2, Đổi chiều, Cấm lượt, Đổi màu, +4 và lá hiếm) rồi thay từng lá bằng một lá số ngẫu nhiên từ bộ bài, giữ nguyên số lượng lá. Đánh làm lá cuối sẽ thắng ngay.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} dính Zika! 1 lá đặc biệt đã được đổi thành lá thường.",
-      "swapped": "{{target}} dính Zika! {{amount}} lá đặc biệt đã được đổi thành lá thường.",
-      "escaped": "{{target}} né được Zika! Trên tay chỉ có toàn lá thường.",
-      "showcaseTitle": "Bài của bạn đã dính Zika!",
-      "showcaseSubtitle": "Các lá đặc biệt đã được đổi thành lá số ngẫu nhiên"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Có thể đánh lên bất kỳ màu hoặc số nào mà không đổi màu hiện tại. Con gà sẽ bay qua bài của người chơi tiếp theo và phủ trứng che kín ngẫu nhiên 1 đến 4 lá bài. Bạn có thể đánh mù bất cứ lúc nào: nếu hợp lệ, lá bài ra bàn với vết trứng mờ; nếu sai, lá bài hiện lại với vết trứng mờ trên tay và bạn rút 2 lá. Đánh làm lá cuối cùng sẽ thắng ngay.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} bị dính trứng! 1 lá bài bị phủ kín trứng.",
-      "egged": "{{target}} bị dính trứng! {{amount}} lá bài bị phủ kín trứng.",
-      "escaped": "Tất cả bài của {{target}} đều đã bị phủ trứng rồi!",
-      "coveredCard": "Lá bài bị phủ trứng",
-      "stainedCard": "dính vết trứng",
-      "missBanner": "Vỡ trứng rồi!",
-      "miss": "{{name}} đánh mù sai và phải rút {{amount}} lá bài!"
-    },
-    "intoxicated": {
-      "title": "Choáng váng",
-      "instruction": "Choáng váng trong lượt này: 50% khả năng đánh nhầm lá hoặc chọn nhầm màu đổi màu.",
-      "affected": "{{name}} đang choáng váng.",
-      "miss": "{{name}} đánh nhầm và rút {{amount}} lá. Các lá vẫn nằm trong tay.",
-      "colorChanged": "{{name}} chọn màu khác khi đang choáng váng.",
-      "rules": "Một lá hiếm có thể đánh lên mọi màu hoặc ký hiệu mà không đổi màu hiện tại. Người kế tiếp choáng váng một lượt: lá thường có 50% khả năng đánh lỗi, cả hai lá vẫn trong tay, rút hai lá rồi qua lượt. Lá đổi màu thay vào đó có 50% khả năng chọn một trong ba màu khác mà không chịu hình phạt thêm này. Hiệu ứng kết thúc sau lượt đó."
-    },
-    "guide": {
-      "subtitle": "Học bàn, đọc bài, đi nước của bạn.",
-      "contents": "Mục lục hướng dẫn",
-      "sections": {
-        "start": "Bắt đầu",
-        "turn": "Lượt của bạn",
-        "special": "Bài hành động",
-        "juno": "Hô JUNO",
-        "memory": "Bài đặc biệt",
-        "score": "Kết quả và XP",
-        "table": "Quanh bàn"
-      },
-      "start": {
-        "goal": "Hết bài trước tiên.",
-        "deal": "Mỗi người bắt đầu với bảy bài. Có bốn màu; bộ cổ điển có 108 bài. Bài ngửa đầu là số, chơi theo chiều kim đồng hồ.",
-        "setup": "Juno có hai tới sáu ghế trong kênh voice của không gian. Chủ tạo bàn và bắt đầu vòng khi người chơi đã tham gia."
-      },
-      "turn": {
-        "match": "Khớp màu hiện tại hay số hoặc ký hiệu của bài cuối. Lá đổi màu hợp lệ là cách khác. Mọi ví dụ này đều hợp với 5 xanh dương:",
-        "draw": "Bạn được rút một bài, không rút mãi tới khi hợp. Nếu bài mới hợp, chơi bài đó hoặc bỏ qua; sau rút bạn không được chơi bài khác từ tay. Nếu không hợp, lượt của bạn tự kết thúc. Bạn không thể bỏ qua trước khi rút bài chơi được.",
-        "clock": "Bạn có {{seconds}} giây cho cả lượt, gồm lựa chọn sau rút. Hết giờ, rút một và bỏ qua; nếu đã rút, chỉ bỏ qua. Hô JUNO không khởi động lại đồng hồ. Lời nguyền trí nhớ có phạt timeout khác."
-      },
-      "examples": {
-        "top": "5 xanh dương · bài cuối",
-        "color": "9 xanh dương · cùng màu",
-        "number": "5 đỏ · cùng số",
-        "wild": "Đổi màu · chọn màu"
-      },
-      "effects": {
-        "skip": "Người chơi tiếp mất lượt. Với hai người, bạn chơi lại.",
-        "reverse": "Đảo chiều chơi. Với hai người, điều này bỏ qua đối thủ, nên bạn chơi lại.",
-        "draw2": "Người chơi tiếp rút hai bài và mất lượt. Họ không thể đáp bằng bài rút khác.",
-        "wild": "Chơi trên mọi màu hay ký hiệu và chọn màu hiện tiếp.",
-        "draw4": "Chọn màu; người chơi tiếp rút bốn và mất lượt. Bạn chỉ chơi được điều này nếu không có bài màu hiện, dù số hay ký hiệu màu khác vừa.",
-        "limits": "Không dồn và không thách +4. Nếu bài cuối của bạn là +2 hay +4, phạt rút vẫn áp dụng trước khi tính hạng cuối."
-      },
-      "announce": "Với hai bài, hãy nhấn logo JUNO trước khi xuống một. Đây là nút, không phải nhận dạng giọng. Hô muộn không sửa thông báo lỡ, và nhận bài xóa hô trước của bạn.",
-      "reporting": {
-        "unknown": "Điều này tùy bàn: chủ mới dùng báo cáo người chơi, còn cũ dùng phạt tự động bên dưới. Quy tắc hiệu lực xác nhận khi có bàn khả dụng.",
-        "detail": "Báo cáo hợp lệ đầu buộc bị cáo rút hai mà không đổi lượt hiện hay đặt lại đồng hồ của nó. Bạn báo cáo được ngoài lượt mình, nhưng không báo chính mình. Khán giả không báo cáo được. Cửa sổ đóng sau mười giây, khi bị cáo nhận bài hay rời, hay khi vòng kết thúc. Chiến thắng không bao giờ mở lại bởi báo cáo."
-      },
-      "memory": {
-        "intro": "Bộ mở rộng thêm đúng một bài Alzheimer hiếm vào 108 cổ điển. Chơi nó trên mọi bài: nó giữ màu hiện và buộc người chơi tiếp theo theo chiều hiện chơi mù. Chỉ tay người đó, bài giữa và màu hiện bị giấu.",
-        "play": "Chọn một bài ẩn của bạn không xem trước. Khớp hợp lệ hay lá đổi màu cho phép xóa lời nguyền và áp hiệu ứng thường của bài đó. Lá đổi màu mù giữ màu thừa hưởng không cần chọn màu; giới hạn +4 vẫn áp dụng.",
-        "miss": "Chọn sai giữ bài thử ẩn trong tay bạn, rút hai, xóa lời nguyền và bỏ qua một. Hết giờ cũng rút hai, xóa lời nguyền và bỏ qua.",
-        "limits": "Bạn không rút hay bỏ qua được để tránh thử mù. Báo cáo không chữa lời nguyền. Nếu bài trí nhớ là bài cuối của bạn, bạn thắng mà không để người khác bị nguyền.",
-        "inactive": "Không hoạt động trong vòng này: bộ cổ điển của nó không chứa bài trí nhớ hiếm.",
-        "lobby": "Bài hiếm chỉ bật khi client của mọi người đều hỗ trợ. Bàn phiên bản lẫn dùng được bộ cổ điển; bộ của nó khóa cho vòng đó."
-      },
-      "score": {
-        "ranking": "Tay trống đầu thắng. Người về sau xếp theo bài còn lại, gồm phạt rút bài cuối nếu có.",
-        "award": "Đã trao XP",
-        "ties": "Hòa chia cùng hạng và XP: hai người đồng nhì cùng nhận 80 XP cơ bản, và hạng tiếp là tư. Chỉ vòng hoàn thành không bot có người thắng được tính; chỉ người thắng có chiến thắng. Rời sớm không có hạng hay XP.",
-        "practice": "Vòng bắt đầu với bot vẫn là luyện tập, dù bot sau rời: không XP, thắng hay vòng xếp hạng. XP thuộc không gian này và gộp kênh voice của nó, không phải không gian khác.",
-        "pending": "Khi kết quả đang lưu, XP vẫn chờ, chưa kiếm được. Bàn mới khả dụng khi kết quả này được xử lý."
-      },
-      "table": {
-        "seats": "Vòng đang diễn ra xem được, nhưng người mới không thể ngồi giữa chừng. Sau kết quả, chủ mở sảnh mới; mọi người khác tham gia rõ ràng vào bàn mới.",
-        "leave": "Rời game giải phóng ghế và trả bài về bộ, nhưng tự nó không ngắt bạn khỏi voice. Về mosaic chỉ giấu bàn: không phải rời game. Với ít hơn hai người, vòng kết thúc không người thắng.",
-        "deck": "Khi bộ rút hết, bài bỏ xáo lại trừ lá trên cùng. Phạt chỉ rút bài khả dụng nếu không đủ số lượng. Nếu cả chu kỳ không có rút khả dụng lẫn nước hợp lệ, vòng kết thúc hòa, không XP.",
-        "connection": "Kết nối lại voice ngắn giữ ghế của bạn chỉ khi thời gian ân hạn kết nối lại hiện còn hiệu lực. Bàn trực tiếp tạm thời: khởi động lại máy chủ kết thúc chúng.",
-        "expiry": "Vòng cũng hết hạn sau hai giờ, không người thắng hay XP. Vòng kết thúc vì người chơi rời hay không còn nước cũng không cho XP."
-      }
-    },
-    "settings": {
-      "title": "Cài đặt Juno",
-      "languageGroup": "Ngôn ngữ",
-      "language": "Ngôn ngữ game",
-      "automatic": "Tự động (Veyvox)",
-      "automaticDubbing": "Tự động (Veyvox)",
-      "dubbing": "Lồng tiếng và chữ bài",
-      "brazilianPortuguese": "Bồ Đào Nha (Brasil)",
-      "audioGroup": "Âm thanh",
-      "effects": "Hiệu ứng âm",
-      "music": "Nhạc nền",
-      "autoplayBlocked": "Trình duyệt đã tạm dừng nhạc. Hãy nhấn phát để bật.",
-      "musicFailed": "Nhạc không phát được. Bạn thử lại được.",
-      "playMusic": "Phát nhạc"
-    },
-    "memory": {
-      "title": "Trí nhớ mờ",
-      "hiddenCard": "Bài ẩn {{number}}",
-      "hiddenPile": "Bài cuối ẩn",
-      "instruction": "Chơi mù. Trượt rút hai và bỏ qua.",
-      "affected": "{{name}} đang bị lời nguyền trí nhớ.",
-      "miss": "{{name}} đã thử mù không hợp lệ và rút {{amount}}.",
-      "rules": "Một bài Alzheimer hiếm giữ màu hiện và giấu tay và màu của người chơi tiếp. Chơi một bài mù: màu đúng hay lá đổi màu hợp lệ xóa lời nguyền; trượt giữ bài đó trong tay bạn, rút hai và bỏ qua. Bạn không rút hay bỏ qua được để thoát; hết giờ cũng rút hai. Lá đổi màu mù giữ màu hiện. Hiệu ứng kết thúc khi vòng hay tham gia của người bị ảnh hưởng kết thúc."
-    },
-    "addBot": "Thêm người chơi máy",
-    "removeBot": "Xóa người chơi máy {{name}}",
-    "botName": "Bot Juno {{number}}",
-    "practice": "Luyện tập",
-    "practiceHint": "Vòng với người chơi máy là luyện tập: không XP, thắng hay vòng xếp hạng.",
-    "nextTurn": "Người chơi tiếp",
-    "turnTime": "Thời gian còn trong lượt này",
-    "announcedBy": "{{name}} đã hô JUNO!",
-    "report": "Báo cáo",
-    "reportPlayer": "Báo cáo {{name}} vì lỡ JUNO",
-    "reportTime": "còn {{seconds}} giây để báo cáo",
-    "reportConfirmed": "{{reporter}} đã báo cáo {{target}} vì lỡ JUNO: +{{amount}}.",
-    "legacyJunoRules": "Với hai bài, hãy nhấn nút JUNO trước khi xuống một; nếu không rút hai.",
-    "reportRules": "Với hai bài, hãy nhấn JUNO trước khi xuống một. Nếu quên, người chơi khác tại bàn báo cáo bạn trong 10 giây để lấy hai bài. Không báo cáo nghĩa là không phạt. Game tiếp tục; nhận bài, rời hay vòng kết thúc đóng cửa sổ. Máy không bao giờ tự báo cáo.",
-    "rankingTitle": "Xếp hạng không gian",
-    "spaceRanking": "Xếp hạng · {{space}}",
-    "roundResults": "Kết quả vòng",
-    "victory": "Thắng!",
-    "xpEarned": "+{{xp}} XP kiếm được",
-    "totalXp": "Tổng XP",
-    "rank": "Hạng",
-    "noRank": "Chưa xếp hạng",
-    "yourStats": "Tiến trình của bạn",
-    "winsLabel": "Thắng",
-    "roundsLabel": "Vòng",
-    "wins_one": "{{count}} thắng",
-    "wins_other": "{{count}} thắng",
-    "rounds_one": "{{count}} vòng",
-    "rounds_other": "{{count}} vòng",
-    "emptyRanking": "Chưa có vòng hoàn thành. Hãy chơi vòng đầu để bắt đầu xếp hạng không gian này.",
-    "creditPending": "Đang lưu XP vòng này. Hãy chờ trước khi mở sảnh mới.",
-    "abandoned": "Đã rời vòng",
-    "unranked": "Không có XP vòng này",
-    "rankingUnavailable": "Máy chủ không gian này chưa hỗ trợ xếp hạng Juno.",
-    "backToGame": "Về bàn",
-    "previousPage": "Trang trước",
-    "nextPage": "Trang tiếp",
-    "scoreHint": "XP Juno thuộc không gian này, trên mọi kênh voice của nó.",
-    "scoreRules": "1: 120 XP · 2: 80 XP · 3: 40 XP · 4: 20 XP · 5: 10 XP · 6: 5 XP cơ bản cộng thưởng nhỏ. Hòa chia hạng và XP. Chỉ vòng hoàn thành có người thắng được tính; rời sớm không cho XP.",
-    "chooseGame": "Chọn game để chơi với người trong cuộc gọi của bạn.",
-    "name": "Juno",
-    "games": "Game",
-    "open": "Mở Juno",
-    "tagline": "Chút ganh đua thân thiện",
-    "invitation": "Vòng tiếp của bạn bắt đầu ở đây",
-    "description": "Khớp màu, lật bàn và hết tay trước tiên. Game bài gốc cho 2–6 người trong kênh voice này.",
-    "create": "Tạo bàn",
-    "lobbyTitle": "Ngồi vào",
-    "lobbyHint": "Mọi người trong cuộc gọi đều tham gia được. Chủ bắt đầu khi bàn sẵn sàng.",
-    "join": "Ngồi vào bàn",
-    "leave": "Rời game",
-    "leaveConfirm": "Rời game này? Ghế và tay của bạn được giải phóng. Bạn ở lại cuộc gọi.",
-    "start": "Bắt đầu vòng",
-    "rematch": "Mở sảnh mới",
-    "waitingHost": "Đang chờ chủ bắt đầu…",
-    "seats": "{{occupied}} / {{max}} ghế",
-    "emptySeat": "Ghế trống",
-    "full": "Bàn đầy",
-    "host": "Chủ",
-    "ready": "Sẵn sàng",
-    "you": "(bạn)",
-    "players": "Người chơi",
-    "inProgress": "Vòng đang diễn ra",
-    "mosaic": "Về mosaic",
-    "reconnecting": "Đang kết nối lại cuộc gọi. Ghế của bạn giữ trong thời gian ân hạn kết nối lại voice.",
-    "yourTurn": "Lượt của bạn",
-    "theirTurn": "Lượt của {{name}}",
-    "yourHand": "Tay của bạn",
-    "playHint": "Chọn bài sáng hoặc rút một",
-    "waitHint": "Lên kế hoạch nước tiếp",
-    "drawnHint": "Chơi bài vừa rút hoặc bỏ qua",
-    "draw": "Rút một",
-    "pass": "Bỏ qua",
-    "drawPile": "Bộ rút",
-    "discardPile": "Bài cuối",
-    "playCard": "Chơi {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Chọn màu tiếp",
-    "sayJuno": "Nói Juno trước khi chơi",
-    "missedJuno": "Không hô Juno: phạt hai bài.",
-    "lastPlay": "{{name}} đã chơi {{card}}.",
-    "activeColor": "Màu: {{color}}",
-    "clockwise": "Cùng chiều kim đồng hồ",
-    "counterclockwise": "Ngược chiều kim đồng hồ",
-    "spectating": "Bạn đang xem. Hãy tham gia sảnh tiếp để chơi.",
-    "winner": "{{name}} thắng!",
-    "finished": "Vòng kết thúc",
-    "results": {
-      "playersLeft": "Không đủ người chơi để tiếp tục. Không người thắng vòng này.",
-      "stalemate": "Không có bài để rút hay chơi. Vòng này hòa.",
-      "expired": "Bàn này đạt giới hạn hai giờ. Hãy mở sảnh mới."
-    },
-    "cardCount_one": "{{count}} bài",
-    "cardCount_other": "{{count}} bài",
-    "colors": {
-      "coral": "Đỏ",
-      "amber": "Vàng",
-      "mint": "Xanh lá",
-      "sky": "Xanh dương"
-    },
-    "faces": {
-      "skip": "Bỏ qua",
-      "reverse": "Đảo",
-      "draw2": "Rút hai",
-      "wild": "Đổi màu",
-      "draw4": "Đổi màu +4",
-      "memory": "Alzheimer"
-    },
-    "rules": "Cách chơi",
-    "rulesText": "Mỗi người chơi nhận 7 bài. Khớp màu hay ký hiệu của bài cuối, hoặc chơi lá đổi màu và chọn màu. Hết tay để thắng.\nBỏ qua bỏ qua người chơi tiếp; đảo đổi hướng (với hai người nó bỏ qua). +2 và +4 buộc người chơi tiếp rút bài ngay và bỏ qua lượt của họ. Không dồn. +4 chỉ khi bạn không có bài màu hiện; không thách.\nRút một: chỉ chơi bài mới đó nếu hợp, hoặc bỏ qua. Rút không chơi được tự bỏ qua.\nBạn có 45 giây mỗi lượt. Hết giờ rút một và bỏ qua; sau rút chỉ bỏ qua. Nếu ai rời, bài của họ về bộ; ít hơn hai người kết thúc vòng không người thắng. Kết nối lại voice ngắn giữ ghế. Khởi động lại máy chủ kết thúc game.",
-    "comingSoon": "Sắp ra mắt"
   },
   "soundboard": {
     "title": "Bảng âm thanh",
@@ -389,8 +141,7 @@
       "microphone": "Micro",
       "camera": "Máy ảnh",
       "screen": "Màn hình",
-      "screenAudio": "Âm màn hình",
-      "unknown": "Không rõ"
+      "screenAudio": "Âm màn hình"
     },
     "remoteParticipant": "Xa",
     "acceleration": {
@@ -413,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Quyền chia sẻ không khung chụp Windows bị từ chối. Chia sẻ bị chặn.",
-      "deniedSystem": "Windows hay quản trị chặn chụp không khung. Hãy cho phép trước khi thử lại.",
-      "notDeclared": "Bản cài desktop này không thể yêu cầu chụp không khung. Hãy cập nhật hay sửa app desktop.",
-      "unsupported": "App desktop hay Windows này không đảm bảo chụp SDR không khung. Hãy cập nhật trước khi chia sẻ với Ép SDR.",
-      "cancelled": "Yêu cầu chụp không khung bị hủy. Không bắt đầu luồng nào.",
-      "timeout": "Windows không xong yêu cầu quyền kịp thời. Không bắt đầu luồng nào.",
-      "failed": "Không thể xác nhận quyền chụp không khung. Chia sẻ vẫn bị chặn.",
-      "requestAgain": "Xin quyền lại"
-    },
     "title": "Chia sẻ màn hình của bạn",
     "tabs": {
       "screens": "Màn hình",
@@ -440,13 +181,10 @@
     "choose": "Chọn",
     "chooseAgain": "Chọn khác",
     "preview": "Xem trước",
-    "audioNeedsRepick": "Cài đặt âm hệ thống áp dụng khi bạn chọn lại.",
     "cancelled": "Chưa chọn gì.",
     "unsupported": "Trình duyệt này không chia sẻ được màn hình của bạn.",
     "unsupportedAndroid": "Chia sẻ màn hình trên Android yêu cầu Android 10 trở lên và ứng dụng Veyvox đã cập nhật qua HTTPS.",
     "captureFailed": "Không thể bắt đầu chụp.",
-    "startFailed": "Không thể bắt đầu luồng.",
-    "audioCaptureFailed": "Không thể bắt đầu chụp với âm hệ thống. Hãy tắt âm hệ thống nếu hệ thống bạn không hỗ trợ.",
     "start": "Bắt đầu phát",
     "subtitle": "Chọn nội dung cần chia sẻ rồi bắt đầu. Chất lượng tự điều chỉnh.",
     "stageIdle": "Chưa chọn gì",
@@ -454,8 +192,7 @@
     "permissionHintMac": "macOS chặn chụp màn hình tới khi Veyvox có quyền Ghi màn hình. Hãy cấp trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Ghi màn hình, rồi thử lại.",
     "retrySources": "Thử lại",
     "kind": {
-      "monitor": "Màn hình",
-      "window": "Cửa sổ"
+      "monitor": "Màn hình"
     }
   },
   "streamSettings": {
@@ -509,7 +246,6 @@
     "softwareH264Fallback": "Mã hóa H264 phần cứng không khả dụng. Đang dùng OpenH264 phần mềm; VP9 có thể tốt hơn."
   },
   "stream": {
-    "sharingYourScreen": "Bạn đang chia sẻ màn hình",
     "quality": "Chất lượng phát",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Âm lượng phát",
@@ -532,18 +268,15 @@
     "publisherNetwork": "Mạng người phát không ổn định",
     "publisherCpu": "Máy người phát không mã video đủ nhanh",
     "viewerNetwork": "Kết nối của bạn không ổn định",
-    "reconnecting": "Mất kết nối — đang kết nối lại…",
-    "unknown": "Kết nối không ổn định; không xác định được phía bị ảnh hưởng"
+    "reconnecting": "Mất kết nối — đang kết nối lại…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Kết nối của bạn không ổn định",
-    "participantNetwork": "{{name}} có kết nối không ổn định",
     "reconnecting": "Kết nối tới máy chủ voice gián đoạn — đang kết nối lại…"
   },
   "channelDuration": "Kênh hoạt động {{duration}}",
   "controls": {
     "hideNonVideo": "Ẩn người tham gia không có video",
-    "showNonVideo": "Hiện người tham gia không có video",
     "spaceMutedSelfMuted": "Tắt tiếng trong không gian (tự tắt)",
     "unmuteShortcut": "Bật tiếng (M)",
     "muteShortcut": "Tắt tiếng (M)",
@@ -582,11 +315,6 @@
   "camera": {
     "front": "Trước",
     "rear": "Sau",
-    "auto": "Tự động",
-    "autoSystemDefault": "Tự động (mặc định hệ thống)",
-    "selected": "Camera đã chọn",
-    "fallbackName": "Máy ảnh {{index}}",
-    "select": "Chọn camera",
     "switch": "Chuyển camera",
     "turnOn": "Bật camera",
     "turnOff": "Tắt camera"
@@ -595,14 +323,12 @@
     "peopleInVoice_one": "{{count}} người trong voice",
     "peopleInVoice_other": "{{count}} người trong voice",
     "switchNotice": "Bạn rời <current>{{current}}</current> và tham gia <target>{{target}}</target>",
-    "checkingCamera": "Đang kiểm tra camera…",
     "tapToPreview": "Chạm để xem trước camera",
     "cameraDenied": "Quyền camera bị từ chối.",
     "stopPreview": "Dừng xem trước",
     "enablePreview": "Bật xem trước camera",
     "previewError": {
       "inUse": "Camera đang dùng bởi ứng dụng khác.",
-      "unavailable": "Camera đã chọn không khả dụng.",
       "notFound": "Không phát hiện camera.",
       "failed": "Không thể khởi động xem trước camera."
     },
@@ -635,8 +361,6 @@
     "notFound": "Không phát hiện micro. Bạn tham gia với tư cách nghe."
   },
   "micRetry": {
-    "stillDenied": "Quyền micro vẫn bị từ chối. Hãy cho phép nó cho trang này trong cài đặt trình duyệt hay thiết bị.",
-    "notFound": "Không phát hiện micro.",
     "failed": "Không thể truy cập micro."
   },
   "history": {
@@ -683,6 +407,7 @@
     "confirm": "Tham gia"
   },
   "games": {
+    "outdated": "Không thể mở trò chơi này vì ứng dụng và máy chủ không cùng phiên bản. Hãy cập nhật Veyvox rồi mở lại.",
     "joinRoom": "Vào phòng trò chơi",
     "returnToGame": "Quay lại trò chơi"
   }

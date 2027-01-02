@@ -74,23 +74,13 @@ impl<Id> User<Id> {
 /// Settings of an account that only its owner sees.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[expect(clippy::struct_excessive_bools, reason = "independent choices")]
 pub struct OwnSettings {
     /// Whether others see what it is doing.
     pub show_activity: bool,
-    /// Whether other players of a game may be connected to them directly, and so learn
-    /// their address. Servers from before have no such choice.
-    #[serde(default = "yes")]
-    pub direct_connections: bool,
-    /// Whether their clients tell the server what went wrong. The same about servers from before.
-    #[serde(default = "yes")]
+    /// Whether their clients tell the server what went wrong.
     pub error_reports: bool,
     /// Whether ids and similar are offered for copying.
     pub developer_mode: bool,
-}
-
-const fn yes() -> bool {
-    true
 }
 
 /// `POST /auth/register`.

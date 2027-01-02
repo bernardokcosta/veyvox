@@ -70,8 +70,8 @@
       "text": "Aplicația pentru calculator recunoaște jocurile și muzica și le arată prietenilor tăi și persoanelor cu care ai în comun un spațiu sau o conversație. Aceasta poate include titlul a ceea ce se redă în browserul tău. Poți dezactiva funcția în setări, la confidențialitate. Atunci nu se trimite nimic din toate acestea."
     },
     "reports": {
-      "title": "5. Rapoarte de erori și conexiuni directe",
-      "text": "Dacă ceva eșuează în aplicație sau în pagină, aceasta îi spune serverului pe care îl folosești ce a eșuat, în ce loc din cod, de câte ori și pe ce versiune și sistem. Aceste rapoarte nu conțin mesaje, nume, fișiere sau contul tău. Sunt pentru operatorul serverului și nu ne sunt trimise nouă. Este activat dacă nu îl dezactivezi în setări, la confidențialitate.\nDacă operatorul permite, unele jocuri îi conectează pe jucători direct între ei. Ceilalți jucători îți pot vedea atunci adresa IP. Poți dezactiva asta în același loc. Atunci jocurile trec doar prin server."
+      "title": "5. Rapoarte de erori",
+      "text": "Dacă ceva eșuează în aplicație sau în pagină, aceasta îi spune serverului pe care îl folosești ce a eșuat, în ce loc din cod, de câte ori și pe ce versiune și sistem. Aceste rapoarte nu conțin mesaje, nume, fișiere sau contul tău. Sunt pentru operatorul serverului și nu ne sunt trimise nouă. Este activat dacă nu îl dezactivezi în setări, la confidențialitate."
     },
     "others": {
       "title": "6. Alții pe care îi contactează dispozitivul tău",

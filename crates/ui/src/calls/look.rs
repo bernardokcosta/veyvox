@@ -21,6 +21,8 @@ pub(crate) struct Look {
     pub(crate) has_page: Signal<bool>,
     /// Whether the small window over the rest of the app was closed.
     pub(crate) is_put_away: Signal<bool>,
+    /// What the next call begins with, for who goes there to see it.
+    first: Signal<Option<TileKey>>,
 }
 
 pub(crate) fn use_look_provider() -> Look {
@@ -31,6 +33,7 @@ pub(crate) fn use_look_provider() -> Look {
         is_full: Signal::new(false),
         has_page: Signal::new(false),
         is_put_away: Signal::new(false),
+        first: Signal::new(None),
     });
     let host = use_host();
     use_effect(move || host.set_full_screen((look.is_full)() || (look.has_page)()));
@@ -52,9 +55,20 @@ pub(crate) fn use_look_of_call() {
 }
 
 impl Look {
+    /// Looks at one tile of this call.
+    pub(crate) fn look_at(mut self, key: TileKey) {
+        self.focus.set(Some(key));
+    }
+
+    /// Looks at one tile of the call that is about to begin.
+    pub(crate) fn look_at_first(mut self, key: TileKey) {
+        self.first.set(Some(key));
+    }
+
     /// Another call, or none: nothing of the last one counts.
     pub(crate) fn begin(mut self) {
-        self.focus.set(None);
+        let first = self.first.take();
+        self.focus.set(first);
         self.arrangement.set(Arrangement::default());
         self.is_put_away.set(false);
         if *self.is_full.peek() {

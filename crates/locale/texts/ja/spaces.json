@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "アップロード",
-      "previewAlt": "アイコンプレビュー",
       "colorLabel": "アイコン色",
       "cropTitle": "スペースアイコン切り抜き",
       "uploadFailed": "アイコンをアップロード不可"
@@ -41,7 +40,6 @@
       "categoryLabel": "カテゴリ",
       "noCategory": "カテゴリなし",
       "nameRequired": "チャンネル名が必要",
-      "noSpaceSelected": "スペース未選択",
       "submit": "チャンネル作成",
       "submitting": "作成中…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "新規カテゴリ",
       "hint": "カテゴリは一覧のチャンネルをまとめます。",
       "nameRequired": "カテゴリ名が必要",
-      "noSpaceSelected": "スペース未選択",
       "submit": "カテゴリ作成",
       "submitting": "作成中…"
     },
@@ -127,13 +124,11 @@
     },
     "shareLink": "またはリンク共有",
     "generating": "生成中…",
-    "generateFailed": "招待リンクを生成不可",
     "failure": {
       "inviteInvalid": "招待リンクは無効",
       "notAFriend": "フレンドではない",
       "userNotFound": "ユーザーなし",
       "alreadyMember": "既にメンバー",
-      "upstream": "招待を検証不可、再試行",
       "cannotInviteSelf": "自分を招待不可",
       "invalidBody": "無効な要求",
       "invalidTarget": "無効な対象",
@@ -172,7 +167,6 @@
     }
   },
   "settings": {
-    "title": "スペース設定",
     "nav": {
       "general": "一般",
       "management": "管理",
@@ -184,11 +178,8 @@
     },
     "discardChanges": "破棄",
     "overview": {
-      "identity": "スペース基本情報",
       "iconLabel": "スペースアイコン",
-      "iconAlt": "スペースアイコン",
       "colorLabel": "アイコン色",
-      "bannerLabel": "スペースバナー",
       "bannerAlt": "スペースバナー",
       "uploadBanner": "バナーアップロード (16:9)",
       "removeBanner": "バナー削除",
@@ -202,22 +193,17 @@
         "prompt": "所有権を <strong>{{name}}</strong> に移譲?",
         "button": "所有権移譲",
         "confirm": "移譲",
-        "transferring": "移譲中…",
-        "success": "所有権を {{name}} に移譲",
-        "failed": "所有権を移譲不可"
+        "transferring": "移譲中…"
       },
       "delete": {
         "description": "このスペースと全データを完全削除。元に戻せません。",
         "button": "スペース削除",
-        "confirmAgain": "確認のため再クリック",
-        "failed": "スペースを削除不可"
+        "confirmAgain": "確認のため再クリック"
       }
     },
     "access": {
-      "title": "アクセスと説明",
       "visibility": {
         "label": "可視性",
-        "hint": "招待保持者がこのスペースに入る方法を制御。",
         "options": {
           "private": {
             "label": "非公開",
@@ -241,8 +227,7 @@
       },
       "requests": {
         "title": "保留中の参加要求",
-        "empty": "保留中の参加要求なし",
-        "actionFailed": "操作失敗"
+        "empty": "保留中の参加要求なし"
       }
     },
     "members": {
@@ -258,9 +243,6 @@
         "banDescription": "この人は解除までこのスペースから恒久禁止。",
         "kickDescription": "この人は招待リンクで再参加可能。"
       },
-      "updateRolesFailed": "ロールを更新不可",
-      "kickFailed": "メンバーを追放不可",
-      "banFailed": "メンバーを禁止不可",
       "rolesAboveYou": "最高ロール以上はロック。",
       "rolesUnheld": "自分が持たない権限のロールは付与不可。",
       "rolesManagedByBot": "ボット自身のロールはボットに残ります。",
@@ -298,9 +280,7 @@
     "listHeading": "禁止 ({{total}})",
     "bannedBy": "{{moderator}} が {{date}} に禁止",
     "bannedByWithReason": "{{moderator}} が {{date}} に禁止: {{reason}}",
-    "unban": "禁止解除",
-    "loadFailed": "禁止を読み込めません",
-    "unbanFailed": "ユーザーの禁止を解除不可"
+    "unban": "禁止解除"
   },
   "roles": {
     "title": "ロール",
@@ -335,14 +315,8 @@
     },
     "saved": "ロールを保存",
     "copy": "ロールをコピー",
-    "copying": "コピー中…",
     "delete": "ロール削除",
-    "deleting": "削除中…",
     "confirmDelete": "確認?",
-    "createFailed": "ロールを作成不可",
-    "saveFailed": "ロールを保存不可",
-    "deleteFailed": "ロールを削除不可",
-    "copyFailed": "ロールをコピー不可",
     "unheldLocked": "自分が持つ権限のみ切替可。残りはロック。",
     "unheldPermission": "この権限なし",
     "copyUnheld": "このロールは自分が持たない権限を持つためコピー不可。",
@@ -417,9 +391,6 @@
     "addRole": "ロール追加",
     "addMember": "メンバー追加",
     "noMoreRoles": "追加するロールはもうありません",
-    "loadFailed": "上書きを読み込めません",
-    "saveFailed": "上書きを保存不可",
-    "partialFailure_other": "上書き {{count}} の保存に失敗",
     "unheldLocked": "自分が持つ権限のみ切替可。残りはロック。",
     "unheldPermission": "この権限なし",
     "removeUnheld": "この上書きは自分が持たない権限を設定。持つ者のみ削除可能。",
@@ -460,21 +431,17 @@
     "space": {
       "inviteCopied": "招待リンクをクリップボードにコピー",
       "inviteCopiedRequest": "招待リンクをコピー。開いた人は参加を申請可能。",
-      "inviteFailed": "招待を生成不可",
       "transferOwnership": "所有権移譲",
       "settings": "スペース設定",
       "leave": "スペース退出",
       "leaveConfirm": {
-        "title": "スペース退出",
         "titleNamed": "{{name}} を退出",
         "description": "本当にこのスペースを退出? 再参加には招待が必要。"
       },
       "left": "スペースを退出",
-      "leaveFailed": "スペースを退出不可",
       "voiceActive": "ボイスに参加中の人がいます",
       "voiceHeading_other": "ボイス参加中 — {{count}}",
       "voiceMore_other": "ほか{{count}}人がボイスに参加中",
-      "voiceLoading": "読み込み中…",
       "unreadMentions": "未読のメンション: {{n}}"
     },
     "dmList": {
@@ -516,7 +483,6 @@
   },
   "channels": {
     "resizeHandle": "チャンネル一覧のサイズ変更",
-    "loading": "チャンネルを読み込み中",
     "create": "チャンネル作成",
     "add": "チャンネルまたはカテゴリ作成",
     "settings": "チャンネル設定",
@@ -534,9 +500,7 @@
       "description": "このカテゴリを本当に削除? 内側のチャンネルは未分類へ移動 — チャンネルは削除されません。"
     },
     "deleted": "チャンネルを削除",
-    "deleteFailed": "チャンネルを削除不可",
-    "categoryDeleted": "カテゴリを削除",
-    "categoryDeleteFailed": "カテゴリを削除不可"
+    "categoryDeleted": "カテゴリを削除"
   },
   "members": {
     "titleWithCount_other": "メンバー — {{count}}",
@@ -565,9 +529,6 @@
       "shownAs": "このスペースのニックネーム: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "自分用にミュート"
-  },
   "main": {
     "selectChannel": "チャンネルを選択",
     "selectChannelHint": "開始にはテキストか音声チャンネルを選択",
@@ -586,7 +547,6 @@
       "join": "音声に参加"
     },
     "dm": {
-      "fallbackName": "ダイレクトメッセージ",
       "composerPlaceholder": "{{target}} にメッセージ",
       "calling": "{{name}} を呼出中…",
       "groupSettings": "グループ設定",
@@ -605,9 +565,7 @@
     "regularMember": "一般メンバーになります。",
     "transferring": "移譲中…",
     "confirm": "移譲",
-    "loading": "メンバーを読み込み中…",
-    "success": "所有権を {{name}} に移譲",
-    "failed": "所有権を移譲不可"
+    "success": "所有権を {{name}} に移譲"
   },
   "notifications": {
     "open": "通知設定",
@@ -633,7 +591,6 @@
     "mutedIndefinitely": "解除までミュート",
     "spaceMuted": "このスペースはミュートのためそのチャンネルも。",
     "mutedIndicator": "ミュート",
-    "saveFailed": "通知設定を保存不可",
     "suppressEveryone": "@everyone と @here を抑制",
     "suppressRoles": "ロール言及を抑制",
     "massHeading": "グループ言及",

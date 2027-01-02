@@ -182,7 +182,6 @@
     "title": "Lưu trữ",
     "description": "Theo dõi dùng đĩa và dọn tệp mồ côi từ nội dung đã xóa hoặc avatar và banner thay thế.",
     "loading": "Đang tải thống kê lưu trữ…",
-    "loadFailed": "Không thể tải thống kê lưu trữ",
     "refresh": "Làm mới thống kê",
     "overview": {
       "label": "Tổng quan lưu trữ",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} lỗi: {{first}}",
       "errors_other": "{{count}} lỗi: {{first}}",
       "cleanedToast_one": "Đã dọn {{count}} tệp ({{size}})",
-      "cleanedToast_other": "Đã dọn {{count}} tệp ({{size}})",
-      "failed": "Dọn thất bại"
+      "cleanedToast_other": "Đã dọn {{count}} tệp ({{size}})"
     },
     "stale": {
       "label": "Tải lên cũ",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} tệp phiên ({{size}})",
       "sessionFiles_other": "{{count}} tệp phiên ({{size}})",
       "cleanedToast_one": "Đã dọn {{count}} phiên tải lên cũ ({{size}})",
-      "cleanedToast_other": "Đã dọn {{count}} phiên tải lên cũ ({{size}})",
-      "failed": "Dọn tải lên cũ thất bại"
+      "cleanedToast_other": "Đã dọn {{count}} phiên tải lên cũ ({{size}})"
     },
     "media": {
       "label": "Lưu trữ phương tiện",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} tệp ({{size}})",
       "files_other": "{{count}} tệp ({{size}})",
       "deletedToast_one": "Đã xóa {{count}} tệp ({{size}})",
-      "deletedToast_other": "Đã xóa {{count}} tệp ({{size}})",
-      "failed": "Dọn phương tiện thất bại"
+      "deletedToast_other": "Đã xóa {{count}} tệp ({{size}})"
     },
     "diskCleanup": {
       "label": "Dọn dẹp tự động",
@@ -352,8 +348,6 @@
     },
     "description": "Bản nào chạy trên máy chủ này và cách cập nhật nó.",
     "loading": "Đang tải trạng thái cập nhật…",
-    "loadFailed": "Không thể tải trạng thái cập nhật.",
-    "copyFailed": "Không thể sao chép. Hãy chọn lệnh và sao chép thủ công.",
     "running": {
       "label": "Đang chạy",
       "commit": "commit {{commit}} · ",
@@ -388,6 +382,9 @@
     "unreachable": {
       "title": "Không thể kiểm tra cập nhật",
       "description": "Không tới được GitHub, nên điều này không nói có hay không cập nhật. Máy chủ của bạn không bị ảnh hưởng."
+    },
+    "unparseable": {
+      "description": "GitHub trả lời điều mà phiên bản này không hiểu, nên điều này không nói có hay không cập nhật. Hãy xem trang phát hành, hoặc chạy <code>./update.sh</code>."
     },
     "lastChecked": "Kiểm tra lần cuối: {{when}}",
     "noLookups": "Không chạy tra cứu",
@@ -511,12 +508,6 @@
     "pending": {
       "message": "Phiên bản {{version}} yêu cầu thêm quyền:",
       "approve": "Phê duyệt và cập nhật"
-    },
-    "direct": {
-      "label": "Kết nối trực tiếp người chơi",
-      "hint": "Khi đó người chơi thấy địa chỉ IP của nhau. Khi tắt, mọi thứ đi qua máy chủ này.",
-      "undecided": "Trò chơi này yêu cầu điều đó. Tùy chọn vẫn tắt cho đến khi bạn bật.",
-      "aria": "Kết nối trực tiếp người chơi của {{name}}"
     }
   },
   "terms": {

@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Åpnet i ny fane",
     "copiedGifLink": "GIF-lenke kopiert",
     "copiedImageLink": "Bildelenke kopiert",
-    "uploadExpired": "Kunne ikke sende \"{{content}}\" — opplastingen utløp.",
-    "attachmentOnly": "(bare vedlegg)",
-    "copiedImage": "Bildet er kopiert",
-    "copyImageFailed": "Kunne ikke kopiere bildet",
-    "sendExpired": "Kunne ikke sende «{{content}}»: den ventet for lenge."
+    "copiedImage": "Bildet er kopiert"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Ukjent rolle"
     },
     "reactions": {
-      "picker": "Reaksjonsvelger",
       "you": "Deg",
       "others_one": "{{count}} annen",
       "others_other": "{{count}} andre",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Du har ikke tillatelse til å sende meldinger i denne kanalen",
     "placeholder": {
-      "channel": "Melding #{{name}}",
-      "dm": "Melding @{{name}}"
+      "channel": "Melding #{{name}}"
     },
     "replyingTo": "Svarer på",
     "cancelReply": "Avbryt svar",
@@ -101,8 +94,6 @@
     "emojiPicker": "Emojivelger",
     "send": "Send inn",
     "sendMessage": "Send melding",
-    "uploadFailed": "Kunne ikke laste opp {{file}}: {{reason}}",
-    "uploadFailedReason": "Opplasting mislyktes",
     "typing": {
       "named_one": "{{names}} skriver",
       "named_other": "{{names}} skriver",
@@ -130,7 +121,6 @@
     "editMessage": "Rediger melding",
     "deleteMessage": "Slett melding",
     "linkCopied": "Lenke kopiert",
-    "linkCopyFailed": "Kunne ikke kopiere lenke",
     "pinMessage": "Fest melding",
     "unpinMessage": "Løsne melding"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Kan ikke spille her — last ned",
-      "unsupportedFormat": "Videformat som ikke støttes",
-      "unsupportedBrowser": "Nettleseren din støtter ikke videoavspilling."
-    },
-    "audio": {
-      "unsupportedBrowser": "Nettleseren din støtter ikke lydavspilling."
+      "unsupportedFormat": "Videformat som ikke støttes"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Kommandoer",
-    "failed": "Kommandoen kunne ikke sendes",
     "extraText": "Denne kommandoen tar ingen fritekst, men \"{{text}}\" ble til overs. Sett alternativene først, teksten sist",
     "invalidOption": "Verdien for {{option}} passer ikke til denne kommandoen.",
     "optionsTitle": "Parametere",
@@ -229,7 +214,6 @@
     "dropImage": "Klikk eller dra et bilde hit",
     "pasteHint": "Du kan også lime inn et bilde fra utklippstavlen",
     "uploading": "Legger til klistremerke…",
-    "singleImage": "Velg ett bilde om gangen.",
     "invalidSize": "Velg et ikke-tomt bilde opptil 5 MB.",
     "invalidType": "Bare PNG-, JPEG-, WebP- og GIF-bilder støttes.",
     "invalidImage": "Dette bildet kan ikke forhåndsvises. Velg et gyldig bilde.",
@@ -254,13 +238,11 @@
     "search": "Søk klistremerker",
     "noResults": "Ingen klistremerker funnet",
     "store": "Klistremerkebutikk",
-    "myCollection": "Mine klistremerker",
     "packs": "Klistremerkepakker",
     "explore": "Utforsk",
     "myPacks": "Laget av meg",
     "install": "Legg til",
     "installed": "Lagt til",
-    "uninstall": "Fjern",
     "createPack": "Opprett pakke",
     "editPack": "Rediger pakke",
     "packName": "Pakkenavn",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} klistremerke.",
     "stickersCount_other": "{{count}} klistremerker.",
     "noPacks": "Ingen klistremerkepakker funnet",
-    "viewPack": "Se pakke",
-    "saveDraft": "Lagre som utkast",
-    "packCreated": "Pakke opprettet",
-    "reviewSubmitted": "Sendt til admin-gjennomgang",
     "reviews": "Gjennomgang",
     "noReviews": "Ingen klistremerkepakker venter på gjennomgang",
     "approve": "Godkjenn",
@@ -293,10 +271,7 @@
     "creator": "Skaper",
     "viewStickers": "Se klistremerker",
     "pendingReviewHint": "Hos administrator til gjennomgang; vises i Utforsk etter godkjenning",
-    "invalidName": "Velg et synlig navn på opptil 100 tegn.",
     "favoritesTitle": "Favorittklistremerker",
-    "favorite": "Favorittklistremerke",
-    "favorited": "Klistremerke lagt til i favoritter.",
     "serverEmpty": "Dette rommet har ennå ikke noe klistremerkealbum.",
     "serverEmptyHint": "En romadministrator kan legge til et under Rominnstillinger → Rommets klistremerker."
   },
@@ -310,7 +285,6 @@
     "empty": "Ingen festede meldinger ennå.",
     "jump": "Hopp til melding",
     "unpin": "Løsne",
-    "deletedMessage": "Melding slettet",
     "attachmentOnly": "Vedlegg",
     "system": "{{actor}} festet <message>en melding</message>",
     "titleUnseen": "Festede meldinger, med nye"

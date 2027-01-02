@@ -306,19 +306,19 @@ the game.
 | Path | Methods | What |
 |---|---|---|
 | `/channels/:id/games` | GET | the open rooms: `{rooms}` |
-| `/channels/:id/games/:gameId/rooms` | POST | open a room: 201 `{roomId, version, features, result}` |
+| `/channels/:id/games/:gameId/rooms` | POST | open a room: 201 `{roomId, version, result}` |
 | `/channels/:id/games/:gameId/rooms/:roomId` | GET POST | the state for who asks; do something in the game |
-| `/channels/:id/games/:gameId/rooms/:roomId/realtime` | POST | how to connect in real time: `{url, certificate, relay, ticket, stun?}`. For who has the room open |
+| `/channels/:id/games/:gameId/rooms/:roomId/realtime` | POST | how to connect in real time: `{url, certificate, relay, ticket}`. For who has the room open |
 | `/spaces/:id/games/available` | GET | what members can play |
 | `/spaces/:id/games` | GET | all games, and whether they are on in the space (`MANAGE_SPACE`) |
 | `/spaces/:id/games/:gameId` | PATCH | `{enabled}` (`MANAGE_SPACE`) |
 | `/spaces/:id/games/:gameId/ranking` | GET | `limit` (1 to 50, 25 if it is missing) and `offset` |
-| `/games/:gameId/v/:version/assets/{*path}` | GET | **public.** The pages of a game, for its frame |
+| `/games/:gameId/v/:version/assets/{*path}` | GET | **public.** The pages of a game, for its frame, and `veyvox.js` of the server |
 | `/games/:gameId/icon` | GET | **public** |
 | `/games/:gameId/cover` | GET | **public** |
-| `/admin/games` | GET POST | installed games; install `{manifestUrl, manifestHash?, optionalPermissions?}` (admins) |
+| `/admin/games` | GET POST | installed games; install `{manifestUrl, manifestHash?}` (admins) |
 | `/admin/games/preview` | POST | `{manifestUrl}`: what a game is and asks for, before it is installed (admins) |
-| `/admin/games/:gameId` | PATCH DELETE | `{autoUpdate?, enabledByDefault?, disabled?, optionalPermissions?}`; remove (admins) |
+| `/admin/games/:gameId` | PATCH DELETE | `{autoUpdate?, enabledByDefault?, disabled?}`; remove (admins) |
 | `/admin/games/:gameId/update` | POST | look for a newer version; `{permissions?}` agrees to what it asks for (admins) |
 | `/admin/games/:gameId/rollback` | POST | back to the version before (admins) |
 

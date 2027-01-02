@@ -70,8 +70,8 @@
       "text": "La aplicación para ordenadores reconoce juegos y música y los muestra a tus amigos y a las personas con las que compartes un espacio o una conversación. Esto puede incluir el título de lo que se reproduce en tu navegador. Puedes desactivarlo en los ajustes, en privacidad. Entonces no se envía nada de esto."
     },
     "reports": {
-      "title": "5. Informes de errores y conexiones directas",
-      "text": "Si algo falla en la aplicación o en la página, esta le dice al servidor que usas qué falló, en qué parte del código, cuántas veces y en qué versión y sistema. Estos informes no contienen mensajes, nombres, archivos ni tu cuenta. Son para el operador del servidor y no se nos envían a nosotros. Esto está activado salvo que lo desactives en los ajustes, en privacidad.\nSi el operador lo permite, algunos juegos conectan a los jugadores directamente entre sí. En ese caso, los demás jugadores pueden ver tu dirección IP. Puedes desactivarlo en el mismo lugar. Entonces los juegos solo pasan por el servidor."
+      "title": "5. Informes de errores",
+      "text": "Si algo falla en la aplicación o en la página, esta le dice al servidor que usas qué falló, en qué parte del código, cuántas veces y en qué versión y sistema. Estos informes no contienen mensajes, nombres, archivos ni tu cuenta. Son para el operador del servidor y no se nos envían a nosotros. Esto está activado salvo que lo desactives en los ajustes, en privacidad."
     },
     "others": {
       "title": "6. Otros con los que contacta tu dispositivo",

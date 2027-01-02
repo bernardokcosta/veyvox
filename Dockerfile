@@ -104,7 +104,7 @@ ENV PATH="/app:${PATH}" \
 ARG VEYVOX_COMMIT=""
 ENV VEYVOX_COMMIT=$VEYVOX_COMMIT
 
-EXPOSE 3000 50000/tcp 50000/udp 7777/udp 7778/udp
+EXPOSE 3000 50000/tcp 50000/udp 7777/udp
 
 # The first start after an update from 1.x converts the database, which takes a while.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10m --retries=5 \

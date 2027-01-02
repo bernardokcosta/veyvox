@@ -53,6 +53,9 @@ pub(crate) struct Stat {
     frame_width: f64,
     frame_height: f64,
     frames_encoded: f64,
+    /// How many pictures a source has had.
+    frames: f64,
+    media_source_id: Option<String>,
     frames_decoded: f64,
     frames_dropped: f64,
     freeze_count: f64,
@@ -122,6 +125,10 @@ pub(crate) fn sent(counters: &mut Counters, stats: &Stats, names: &HashMap<Strin
                     counters.is_share_overloaded = Some(is_slow || others);
                     counters.share_pictures += many(stat.frames_encoded);
                     counters.share_encode_ms += many(stat.total_encode_time * 1000.0);
+                    counters.share_shown = counters.share_shown.max(many(stat.frames_encoded));
+                    let given = stat.media_source_id.as_ref().and_then(|id| stats.get(id));
+                    let given = given.map_or(0, |source| many(source.frames));
+                    counters.share_given = counters.share_given.max(given);
                 }
             }
             _ => {}
@@ -332,6 +339,8 @@ mod tests {
                 is_share_overloaded: Some(true),
                 share_pictures: 60,
                 share_encode_ms: 300,
+                share_given: 0,
+                share_shown: 30,
             }
         );
     }

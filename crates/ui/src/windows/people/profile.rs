@@ -5,6 +5,7 @@ use veyvox_locale::DateStyle;
 use veyvox_protocol::{MutualSpace, Mutuals, User};
 
 use crate::{
+    calls::SharedScreen,
     games::PlayedGame,
     layers::{Above, Kind},
     parts::{
@@ -115,6 +116,7 @@ fn Whole(user: UserId, #[props(!optional)] space: Option<SpaceId>) -> Element {
                                     {with_emojis(status).into_owned()}
                                 }
                             }
+                            SharedScreen { user, onact: move |()| people.windows.close() }
                             PlayedGame { user, onact: move |()| people.windows.close() }
                         }
                     }

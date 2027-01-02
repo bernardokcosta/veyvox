@@ -185,7 +185,6 @@
       "terms": "Voorwaarden en privacy"
     },
     "logOut": "Uitloggen",
-    "backToMenu": "Terug naar instellingenmenu",
     "more": "Meer"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Profielaanpassing",
       "avatar": {
         "label": "Avatar",
-        "alt": "Je avatar",
         "change": "Avatar wijzigen",
         "uploadFailed": "Avatar uploaden mislukt",
         "cropTitle": "Avatar bijsnijden"
@@ -249,7 +247,6 @@
       "tooShort": "Nieuw wachtwoord moet minstens {{min}} tekens zijn",
       "mismatch": "Wachtwoorden komen niet overeen",
       "changed": "Wachtwoord gewijzigd",
-      "changeFailed": "Wachtwoord wijzigen mislukt",
       "submit": "Wachtwoord wijzigen",
       "submitting": "Wijzigen…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Account verwijderen"
     },
     "save": {
-      "updated": "Profiel bijgewerkt",
-      "failed": "Profiel bijwerken mislukt"
+      "updated": "Profiel bijgewerkt"
     },
     "deletion": {
       "title": "Account verwijderen",
@@ -286,13 +282,7 @@
         "deleting": "Verwijderen…"
       },
       "complete": {
-        "title": "Account verwijderd",
-        "redirecting": "Omleiden naar login…"
-      },
-      "errors": {
-        "usernameMismatch": "Gebruikersnaam komt niet overeen",
-        "spacesFailed": "Ruimtes verwerken mislukt",
-        "deleteFailed": "Account verwijderen mislukt"
+        "title": "Account verwijderd"
       }
     }
   },
@@ -344,11 +334,6 @@
         "manualNameLabel": "Naam van {{name}}",
         "save": "Opslaan"
       }
-    },
-    "direct": {
-      "sectionTitle": "Directe verbindingen",
-      "label": "Directe verbindingen in games toestaan (peer-to-peer)",
-      "description": "Sommige games kunnen je apparaat rechtstreeks met de andere spelers verbinden, waardoor ze sneller zijn. De andere spelers kunnen dan je IP-adres zien. Als dit uit staat, wordt er nooit iemand rechtstreeks met je verbonden en lopen games via de server. Het geldt vanaf de volgende spelkamer die je opent."
     },
     "reports": {
       "sectionTitle": "Foutrapporten",
@@ -440,7 +425,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Versie {{version}}",
       "checking": "Updates controleren…",
       "checkingShort": "Controleren…",
@@ -594,8 +578,7 @@
       "change": "Avatar wijzigen",
       "remove": "Avatar verwijderen",
       "cropTitle": "Botavatar bijsnijden",
-      "uploadFailed": "Avatar uploaden mislukt",
-      "notImage": "Kies een afbeeldingsbestand"
+      "uploadFailed": "Avatar uploaden mislukt"
     },
     "spaces": {
       "title": "Aan een ruimte toevoegen",

@@ -18,7 +18,7 @@ use dioxus::prelude::*;
 use veyvox_domain::ids::ConversationId;
 
 use self::{bar::Bar, chrome::use_chrome, grid::Grid, header::Header};
-pub(crate) use self::{grid::use_people as use_people_of_call, pocket::PocketStage};
+pub(crate) use self::{grid::use_people as use_people_of_call, pocket::PocketStage, watchers::EYE};
 use super::{
     tiles::{SlotKey, Zone},
     use_look,

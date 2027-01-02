@@ -197,17 +197,24 @@ rules, `source.rs` is the only part with a network.
 | `.deb`, `.rpm`, macOS, a copy, a build without a key | `ByHand`: says so and links to the page |
 | Flatpak (`FLATPAK_ID`) | `Elsewhere`: nothing |
 
-- **When.** 10 seconds after the start and every 4 hours; after failures in 5, 15, 45 and 135
-  minutes. A debug build only looks if somebody asks or an address is given.
-- **What.** `veyvox-update.json` and its signature from `releases/latest/download/`. `latest` is
-  never a beta, so whoever has a beta gets the next version for everybody. Only a version that is
-  higher than the own one counts. If the list has no package for this computer, the app says that
+- **When it opens.** A start that somebody sees looks at once, loads what it finds, installs it and starts again
+  (`Machine::at_start`, `upgrade::Opening`). It waits 4 seconds to hear whether there is a version, and 2 minutes for
+  the version; whoever does not want to wait opens the app with a button. After that it goes on in the background. The
+  app connects behind the cover while it only looks. A version that one start installed and that is offered again did
+  not get there: the next start does not wait for it (`update.tried`), so that nobody is caught in starts that end.
+  Why: [0012](../decisions/0012-updates-when-it-opens.md).
+- **While it runs.** Every hour; after failures in 5, 15 and 45 minutes. A start without a window, as with the
+  computer, looks after 10 seconds. A debug build only looks if somebody asks or an address is given.
+- **What.** `veyvox-update.json` and its signature from `releases/latest/download/`, which never is a beta. Who has a
+  beta gets the next version of any kind: `releases.atom` tells of all of them, and the list comes from the folder of
+  the highest. Nobody signed that page, so it only says where to look: the version that counts is the one in the signed
+  list. Only a version that is higher than the own one counts, and a beta only for who has one. If the list has no package for this computer, the app says that
   there is a version and links to the page.
 - **Loading.** Only over HTTPS, also after a redirect. The package goes to `update/` in the folder
   of the app, where never more than one version is. What broke off goes on where it was. Size and
   SHA-256 have to be those of the list.
-- **Installing.** When somebody asks for it, or when they quit and a version is ready. Never by
-  itself, so no call is interrupted. The package is read and compared once more right before.
+- **Installing.** When the app opens, when somebody asks for it, or when they quit and a version is ready. Never by
+  itself while somebody uses the app, so no call is interrupted. The package is read and compared once more right before.
   - Windows: the setup runs with `--updated /S`, and `--force-run` if the app should start after
     it. The setup waits until the app has ended. The package is open while it runs, so that nobody
     can write to it or replace it: the setup gets the open file as its input.

@@ -182,7 +182,6 @@
     "title": "Depolama",
     "description": "Disk kullanımını izle ve silinen içerikten ya da değiştirilen avatarlardan/banner'lardan kalan sahipsiz dosyaları temizle.",
     "loading": "Depolama istatistikleri yükleniyor…",
-    "loadFailed": "Depolama istatistikleri yüklenemedi",
     "refresh": "İstatistikleri yenile",
     "overview": {
       "label": "Depolama özeti",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} hata: {{first}}",
       "errors_other": "{{count}} hata: {{first}}",
       "cleanedToast_one": "{{count}} dosya temizlendi ({{size}})",
-      "cleanedToast_other": "{{count}} dosya temizlendi ({{size}})",
-      "failed": "Temizlik başarısız"
+      "cleanedToast_other": "{{count}} dosya temizlendi ({{size}})"
     },
     "stale": {
       "label": "Süresi geçmiş yüklemeler",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} oturum dosyası ({{size}})",
       "sessionFiles_other": "{{count}} oturum dosyası ({{size}})",
       "cleanedToast_one": "{{count}} süresi geçmiş yükleme oturumu temizlendi ({{size}})",
-      "cleanedToast_other": "{{count}} süresi geçmiş yükleme oturumu temizlendi ({{size}})",
-      "failed": "Süresi geçmiş yükleme temizliği başarısız"
+      "cleanedToast_other": "{{count}} süresi geçmiş yükleme oturumu temizlendi ({{size}})"
     },
     "media": {
       "label": "Medya saklama",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} dosya ({{size}})",
       "files_other": "{{count}} dosya ({{size}})",
       "deletedToast_one": "{{count}} dosya silindi ({{size}})",
-      "deletedToast_other": "{{count}} dosya silindi ({{size}})",
-      "failed": "Medya temizliği başarısız"
+      "deletedToast_other": "{{count}} dosya silindi ({{size}})"
     },
     "diskCleanup": {
       "label": "Otomatik temizlik",
@@ -352,8 +348,6 @@
     },
     "description": "Bu örneğin ne çalıştırdığı ve nasıl ilerletileceği.",
     "loading": "Güncelleme durumu yükleniyor…",
-    "loadFailed": "Güncelleme durumu yüklenemedi.",
-    "copyFailed": "Kopyalanamadı. Komutu seçip elle kopyala.",
     "running": {
       "label": "Çalışıyor",
       "commit": "commit {{commit}} · ",
@@ -388,6 +382,9 @@
     "unreachable": {
       "title": "Güncellemeler kontrol edilemedi",
       "description": "GitHub'a ulaşılamadı, bu yüzden bu bir güncelleme olup olmadığı hakkında bir şey söylemez. Örneğin etkilenmedi."
+    },
+    "unparseable": {
+      "description": "GitHub bu sürümün anlamadığı bir yanıt verdi, bu yüzden bu bir güncelleme olup olmadığı hakkında bir şey söylemez. Sürümler sayfasına bak veya <code>./update.sh</code> komutunu çalıştır."
     },
     "lastChecked": "Son kontrol {{when}}",
     "noLookups": "Arama yapılmaz",
@@ -511,12 +508,6 @@
     "pending": {
       "message": "{{version}} sürümü daha fazla erişim istiyor:",
       "approve": "Onayla ve güncelle"
-    },
-    "direct": {
-      "label": "Oyuncuları doğrudan bağla",
-      "hint": "Bu durumda oyuncular birbirinin IP adresini görür. Kapalıyken her şey bu sunucudan geçer.",
-      "undecided": "Bu oyun bunu istiyor. Siz açana kadar kapalı kalır.",
-      "aria": "{{name}} oyuncularını doğrudan bağla"
     }
   },
   "terms": {

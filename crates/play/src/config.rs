@@ -6,16 +6,12 @@ use anyhow::{Context as _, Result};
 
 /// Nothing else of Veyvox uses it, and it is not one that networks treat specially.
 const DEFAULT_PORT: u16 = 7777;
-const DEFAULT_STUN_PORT: u16 = 7778;
 
 /// The settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Config {
     /// The UDP port players connect to. 0 takes a free one.
     pub port: u16,
-    /// The UDP port that tells players their address, for games that may connect them
-    /// directly. 0 takes a free one.
-    pub stun_port: u16,
     /// Where it listens. `None` is everywhere.
     pub address: Option<IpAddr>,
 }
@@ -29,14 +25,11 @@ impl Config {
     pub fn from_env(variable: impl Fn(&str) -> Option<String>) -> Result<Self> {
         let set = |name: &str| variable(name).filter(|value| !value.trim().is_empty());
 
-        let port = |name: &'static str, usual| match set(name) {
-            Some(value) => value.trim().parse().context(name),
-            None => Ok(usual),
-        };
-
         Ok(Self {
-            port: port("GAME_PORT", DEFAULT_PORT)?,
-            stun_port: port("GAME_STUN_PORT", DEFAULT_STUN_PORT)?,
+            port: match set("GAME_PORT") {
+                Some(value) => value.trim().parse().context("GAME_PORT")?,
+                None => DEFAULT_PORT,
+            },
             address: set("GAME_LISTEN")
                 .map(|value| value.trim().parse().context("GAME_LISTEN"))
                 .transpose()?,
@@ -44,9 +37,10 @@ impl Config {
     }
 
     /// Where it listens on UDP, best first: a computer without IPv6 takes the second.
-    pub(crate) fn addresses(self, port: u16) -> Vec<SocketAddr> {
+    pub(crate) fn addresses(self) -> Vec<SocketAddr> {
         use std::net::{Ipv4Addr, Ipv6Addr};
 
+        let port = self.port;
         self.address.map_or_else(
             || {
                 vec![
@@ -67,8 +61,8 @@ mod tests {
     fn without_settings_it_listens_everywhere() {
         let config = Config::from_env(|_| None).unwrap();
 
-        assert_eq!((config.port, config.stun_port), (7777, 7778));
-        assert_eq!(config.addresses(7777).len(), 2);
+        assert_eq!(config.port, 7777);
+        assert_eq!(config.addresses().len(), 2);
     }
 
     #[test]

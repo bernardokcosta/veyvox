@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Zapisz",
-    "remove": "Usuń zakładkę"
-  },
   "menu": {
     "add": "Zapisz wiadomość",
     "remove": "Usuń zakładkę"

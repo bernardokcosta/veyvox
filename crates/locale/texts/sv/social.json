@@ -68,7 +68,6 @@
     "editRoles": "Redigera roller",
     "viewFull": "Visa full profil",
     "addFriend": "Lägg till vän",
-    "playingNow": "Spelar nu",
     "status": {
       "change": "Ändra status",
       "changeFailed": "Det gick inte att ändra din status: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "Spelar ett spel",
       "listening": "Lyssnar på musik",
       "streaming": "Streamar",
-      "watching": "Tittar",
-      "custom": "Anpassad status"
+      "watching": "Tittar"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

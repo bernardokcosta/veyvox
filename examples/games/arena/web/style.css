@@ -1,0 +1,72 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #10141d;
+  color: #eef1f7;
+  font:
+    500 15px/1.4 system-ui,
+    sans-serif;
+  user-select: none;
+}
+
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+#aim {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #f2b84b;
+}
+
+#aim.hit {
+  outline: 3px solid #ff5d5d;
+  outline-offset: 4px;
+}
+
+output,
+#scores {
+  position: fixed;
+  margin: 0;
+  text-shadow: 0 1px 3px #000;
+}
+
+#numbers {
+  top: 12px;
+  left: 16px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+#health {
+  bottom: 16px;
+  left: 20px;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+#scores {
+  top: 12px;
+  right: 16px;
+  padding: 0;
+  list-style: none;
+  text-align: right;
+}
+
+#play {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  background: rgb(16 20 29 / 65%);
+  color: inherit;
+  font: 600 24px system-ui, sans-serif;
+  cursor: pointer;
+}

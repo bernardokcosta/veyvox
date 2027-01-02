@@ -26,6 +26,10 @@
     },
     "restartNow": "Reiniciar agora",
     "download": "Baixar",
-    "later": "Depois"
+    "later": "Depois",
+    "opening": {
+      "installing": "Instalando a {{version}}. O Veyvox abre de novo sozinho.",
+      "skip": "Abrir agora e atualizar depois"
+    }
   }
 }

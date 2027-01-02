@@ -70,8 +70,8 @@
       "text": "App cho máy tính nhận diện trò chơi và âm nhạc, rồi hiển thị cho bạn bè của bạn và những người chung không gian hoặc cuộc trò chuyện với bạn. Thông tin này có thể gồm tiêu đề của nội dung đang phát trong trình duyệt. Bạn có thể tắt trong phần cài đặt, mục riêng tư. Khi đó, không thông tin nào trong số này được gửi đi."
     },
     "reports": {
-      "title": "5. Báo cáo lỗi và kết nối trực tiếp",
-      "text": "Nếu có gì đó bị lỗi trong ứng dụng hoặc trang, máy chủ bạn dùng sẽ được cho biết lỗi gì, ở chỗ nào trong mã, bao nhiêu lần, trên phiên bản và hệ thống nào. Các báo cáo này không chứa tin nhắn, tên, tệp hay tài khoản của bạn. Chúng dành cho người vận hành máy chủ và không được gửi cho chúng tôi. Tính năng này bật trừ khi bạn tắt trong cài đặt, ở mục riêng tư.\nNếu người vận hành cho phép, một số trò chơi kết nối người chơi trực tiếp với nhau. Khi đó những người chơi khác có thể thấy địa chỉ IP của bạn. Bạn có thể tắt điều này ở cùng chỗ đó. Khi đó trò chơi chỉ đi qua máy chủ."
+      "title": "5. Báo cáo lỗi",
+      "text": "Nếu có gì đó bị lỗi trong ứng dụng hoặc trang, máy chủ bạn dùng sẽ được cho biết lỗi gì, ở chỗ nào trong mã, bao nhiêu lần, trên phiên bản và hệ thống nào. Các báo cáo này không chứa tin nhắn, tên, tệp hay tài khoản của bạn. Chúng dành cho người vận hành máy chủ và không được gửi cho chúng tôi. Tính năng này bật trừ khi bạn tắt trong cài đặt, ở mục riêng tư."
     },
     "others": {
       "title": "6. Những bên khác mà thiết bị của bạn liên hệ",

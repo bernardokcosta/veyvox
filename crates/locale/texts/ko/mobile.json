@@ -10,8 +10,7 @@
   },
   "chat": {
     "openCall": "통화 열기",
-    "cancelCall": "통화 취소",
-    "unknownChannel": "채널"
+    "cancelCall": "통화 취소"
   },
   "android": {
     "channels": {

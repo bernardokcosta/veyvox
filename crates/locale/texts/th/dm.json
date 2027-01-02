@@ -4,8 +4,7 @@
     "directMessage": "ข้อความตรง",
     "theGroup": "กลุ่ม",
     "unknownHandle": "ไม่ทราบ",
-    "groupFallback": "DM กลุ่ม",
-    "emptyGroup": "กลุ่มว่าง"
+    "groupFallback": "DM กลุ่ม"
   },
   "preview": {
     "image": "รูป",
@@ -48,24 +47,16 @@
   "kick": {
     "title": "ลบจากกลุ่ม",
     "description": "ลบ {{name}} จากกลุ่มนี้? จะไม่เห็นข้อความใหม่",
-    "success": "ลบ {{name}} จากกลุ่มแล้ว",
-    "failed": "ลบสมาชิกไม่ได้"
+    "success": "ลบ {{name}} จากกลุ่มแล้ว"
   },
   "transfer": {
     "title": "โอนความเป็นเจ้าของ",
     "description": "โอนความเป็นเจ้าของให้ {{name}}? คุณจะเสียสิทธิ์เจ้าของ",
     "confirm": "โอน",
-    "success": "โอนความเป็นเจ้าของให้ {{name}} แล้ว",
-    "failed": "โอนความเป็นเจ้าของไม่ได้"
-  },
-  "removeFriend": {
-    "failed": "ลบเพื่อนไม่ได้"
+    "success": "โอนความเป็นเจ้าของให้ {{name}} แล้ว"
   },
   "leave": {
     "title": "ออกจากกลุ่ม",
-    "description": "ออก “{{name}}”? คุณจะไม่ได้รับข้อความจากบทสนทนานี้",
-    "inProgress": "กำลังออก…",
-    "failed": "ออกจากกลุ่มไม่ได้",
     "explanation": "คุณจะไม่ได้รับข้อความจากบทสนทนานี้ สมาชิกอื่นเห็นข้อความระบบ"
   },
   "search": {
@@ -75,8 +66,7 @@
     "conversations": "บทสนทนา",
     "users": "ผู้ใช้",
     "searching": "กำลังค้นหา…",
-    "noResults": "ไม่พบผลลัพธ์",
-    "createFailed": "สร้าง DM ไม่ได้"
+    "noResults": "ไม่พบผลลัพธ์"
   },
   "list": {
     "resizeHandle": "ปรับขนาดข้อความตรง",
@@ -107,14 +97,11 @@
     "addCount_other": "เพิ่มเพื่อน {{count}} คน",
     "adding": "กำลังเพิ่ม…",
     "noOtherMember": "ระบุสมาชิกอีกคนของบทสนทนานี้ไม่ได้",
-    "failed": "เพิ่มสมาชิกไม่ได้",
     "yourBots": "บอทของคุณ"
   },
   "groupSettings": {
-    "title": "ตั้งค่ากลุ่ม",
     "general": "ทั่วไป",
     "overview": "ภาพรวม",
-    "backToMenu": "กลับเมนูตั้งค่า DM กลุ่ม",
     "changeIcon": "เปลี่ยนไอคอนกลุ่ม",
     "icon": "ไอคอนกลุ่ม",
     "clickToUpload": "คลิกเพื่ออัปโหลด",
@@ -130,9 +117,7 @@
   },
   "groupInfo": {
     "title": "ข้อมูลกลุ่ม",
-    "plainTitle": "ข้อมูล",
     "notFound": "ไม่พบบทสนทนา",
-    "notGroup": "บทสนทนานี้ไม่มีข้อมูลกลุ่ม",
     "cancelEdit": "ยกเลิกแก้ไข",
     "memberCount_other": "สมาชิก {{count}} คน"
   }

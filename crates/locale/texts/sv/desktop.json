@@ -26,6 +26,10 @@
     },
     "restartNow": "Starta om nu",
     "download": "Ladda ner",
-    "later": "Senare"
+    "later": "Senare",
+    "opening": {
+      "installing": "Installerar {{version}}. Veyvox öppnas igen av sig själv.",
+      "skip": "Öppna nu, uppdatera senare"
+    }
   }
 }

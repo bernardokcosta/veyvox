@@ -4,8 +4,7 @@
     "directMessage": "Direktmeddelande",
     "theGroup": "gruppen",
     "unknownHandle": "okänd",
-    "groupFallback": "Grupp-DM",
-    "emptyGroup": "Tom grupp"
+    "groupFallback": "Grupp-DM"
   },
   "preview": {
     "image": "Bild",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Ta bort från gruppen",
     "description": "Ta bort {{name}} från denna grupp? Nya meddelanden syns inte.",
-    "success": "{{name}} togs bort från gruppen",
-    "failed": "Kunde inte ta bort medlem"
+    "success": "{{name}} togs bort från gruppen"
   },
   "transfer": {
     "title": "Överför ägarskap",
     "description": "Överföra ägarskapet till {{name}}? Du förlorar ägarrättigheter.",
     "confirm": "Överför",
-    "success": "Ägarskapet överfört till {{name}}",
-    "failed": "Kunde inte överföra ägarskap"
-  },
-  "removeFriend": {
-    "failed": "Kunde inte ta bort vän"
+    "success": "Ägarskapet överfört till {{name}}"
   },
   "leave": {
     "title": "Lämna gruppen",
-    "description": "Lämna “{{name}}”? Du får då inga meddelanden från denna konversation.",
-    "inProgress": "Lämnar…",
-    "failed": "Kunde inte lämna gruppen",
     "explanation": "Du får då inga meddelanden från denna konversation. Andra medlemmar ser ett systemmeddelande."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Konversationer",
     "users": "Användare",
     "searching": "Söker…",
-    "noResults": "Inga resultat",
-    "createFailed": "Kunde inte skapa direktmeddelande"
+    "noResults": "Inga resultat"
   },
   "list": {
     "resizeHandle": "Ändra storlek på direktmeddelanden",
@@ -112,14 +102,11 @@
     "addCount_other": "Lägg till {{count}} vänner",
     "adding": "Lägger till…",
     "noOtherMember": "Kunde inte avgöra den andra deltagaren i denna konversation.",
-    "failed": "Kunde inte lägga till medlemmar",
     "yourBots": "Dina bottar"
   },
   "groupSettings": {
-    "title": "Gruppinställningar",
     "general": "Allmänt",
     "overview": "Översikt",
-    "backToMenu": "Tillbaka till inställningsmenyn för grupp-DM",
     "changeIcon": "Byt gruppikon",
     "icon": "Gruppikon",
     "clickToUpload": "Klicka för att ladda upp",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Gruppinfo",
-    "plainTitle": "Info",
     "notFound": "Konversationen hittades inte.",
-    "notGroup": "Denna konversation har ingen gruppinfo.",
     "cancelEdit": "Avbryt redigering",
     "memberCount_one": "{{count}} medlem",
     "memberCount_other": "{{count}} medlemmar"

@@ -15,19 +15,20 @@ const browser = [
   'caches', 'clients', 'indexedDB', 'Request', 'Response', 'Blob', 'Document', 'ShadowRoot', 'Element', 'HTMLElement',
   'HTMLInputElement', 'HTMLTextAreaElement', 'HTMLSelectElement', 'HTMLMediaElement', 'Event', 'DOMException',
   'MessageChannel', 'ResizeObserver', 'addEventListener', 'removeEventListener', 'postMessage', 'parent',
-  'matchMedia', 'getComputedStyle', 'getSelection', 'requestAnimationFrame', 'cancelAnimationFrame', 'btoa', 'atob',
+  'innerWidth', 'innerHeight', 'devicePixelRatio', 'matchMedia', 'getComputedStyle', 'getSelection', 'requestAnimationFrame', 'cancelAnimationFrame', 'btoa', 'atob',
   'Audio', 'AudioContext', 'AudioWorkletProcessor', 'registerProcessor', 'sampleRate', 'currentTime',
-  'RTCPeerConnection', 'WebTransport',
+  'RTCPeerConnection', 'WebTransport', 'reportError',
 ];
 /** What the scripts beside a game have from each other: they are put into one. */
-const besideGames = ['Bridge', 'FORMAT_BINARY', 'FORMAT_TEXT', 'Links', 'Sounds', 'isShortText', 'readSignal', 'show'];
+const besideGames = ['Bridge', 'Sounds', 'isShortText', 'show'];
 const readonly = (names) => Object.fromEntries(names.map((name) => [name, 'readonly']));
 
 module.exports = [
   {
     ignores: [
       '**/node_modules/**',
-      'target/**',
+      '**/target/**',
+      'examples/games/*/dist/**',
       // Runtime data, not source: the SQLite database, uploads and backups.
       'data/**',
       // Local scratch: agent worktrees are full second checkouts of this repository.
@@ -54,6 +55,11 @@ module.exports = [
     // Scripts of pages, which a browser runs as they are.
     files: ['crates/web/page/**/*.js', 'crates/{android,embed,pages}/src/**/*.js'],
     languageOptions: { sourceType: 'script', globals: readonly(browser) },
+  },
+  {
+    // What a game imports, and the pages of the games here.
+    files: ['crates/server/src/http/game_pages/*.js', 'examples/games/*/*.js', 'examples/games/*/web/**/*.js'],
+    languageOptions: { sourceType: 'module', globals: readonly(browser) },
   },
   {
     files: ['crates/pages/src/page/*.js', 'crates/web/page/games.js'],

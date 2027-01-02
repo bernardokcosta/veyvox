@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "Niet geverifieerd voor deze instantie",
-    "invalidResponse": "Uploadreactie kon niet worden verwerkt",
     "uploadError": "Uploadfout",
     "downloadError": "Downloadfout",
     "fileUnavailable": "Bestand niet meer beschikbaar — verwijder en upload opnieuw",
-    "noDestination": "Geen doelhandle — hervatten onmogelijk",
-    "destinationMissing": "Doelhandle ontbreekt",
-    "permissionDenied": "Toegang geweigerd",
-    "lostDownload": "Download kan niet worden hervat — bytes verloren. Start de download opnieuw.",
-    "uploadHandleMissing": "Bestandshandle ontbreekt — verwijder en upload opnieuw",
-    "downloadHandleMissing": "Doelhandle ontbreekt — start de download opnieuw",
-    "downloadFailed": "Downloaden mislukt: {{status}}",
-    "resumeFailed": "Hervatten mislukt: {{status}}"
+    "permissionDenied": "Toegang geweigerd"
   },
   "transfers": {
     "title": "Overdrachten",

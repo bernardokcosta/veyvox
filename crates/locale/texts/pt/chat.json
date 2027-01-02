@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Aberto em uma nova aba",
     "copiedGifLink": "Link do GIF copiado",
     "copiedImageLink": "Link da imagem copiado",
-    "uploadExpired": "Não foi possível enviar \"{{content}}\": o upload expirou.",
-    "attachmentOnly": "(somente anexos)",
-    "copiedImage": "Imagem copiada",
-    "copyImageFailed": "Não foi possível copiar a imagem",
-    "sendExpired": "Não foi possível enviar \"{{content}}\": a mensagem esperou tempo demais."
+    "copiedImage": "Imagem copiada"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Cargo desconhecido"
     },
     "reactions": {
-      "picker": "Reações",
       "you": "Você",
       "others_one": "{{count}} outra pessoa",
       "others_many": "{{count}} outras pessoas",
@@ -82,8 +76,7 @@
   "composer": {
     "noPermission": "Você não tem permissão para enviar mensagens neste canal",
     "placeholder": {
-      "channel": "Mensagem em #{{name}}",
-      "dm": "Mensagem para @{{name}}"
+      "channel": "Mensagem em #{{name}}"
     },
     "replyingTo": "Respondendo a",
     "cancelReply": "Cancelar resposta",
@@ -103,8 +96,6 @@
     "emojiPicker": "Seletor de emoji",
     "send": "Enviar",
     "sendMessage": "Enviar mensagem",
-    "uploadFailed": "Falha ao enviar {{file}}: {{reason}}",
-    "uploadFailedReason": "Falha no envio",
     "typing": {
       "named_one": "{{names}} está digitando",
       "named_many": "{{names}} estão digitando",
@@ -133,7 +124,6 @@
     "editMessage": "Editar mensagem",
     "deleteMessage": "Excluir mensagem",
     "linkCopied": "Link copiado",
-    "linkCopyFailed": "Falha ao copiar o link",
     "pinMessage": "Fixar mensagem",
     "unpinMessage": "Desafixar mensagem"
   },
@@ -143,11 +133,7 @@
     },
     "video": {
       "cannotPlayDownload": "Não é possível reproduzir aqui — baixe o arquivo",
-      "unsupportedFormat": "Formato de vídeo não compatível",
-      "unsupportedBrowser": "Seu navegador não é compatível com a reprodução de vídeo."
-    },
-    "audio": {
-      "unsupportedBrowser": "Seu navegador não é compatível com a reprodução de áudio."
+      "unsupportedFormat": "Formato de vídeo não compatível"
     }
   },
   "gif": {
@@ -221,7 +207,6 @@
     "dropImage": "Clique ou arraste uma imagem para cá",
     "pasteHint": "Você também pode colar uma imagem da área de transferência",
     "uploading": "Adicionando figurinha…",
-    "singleImage": "Escolha uma imagem por vez.",
     "invalidSize": "Escolha uma imagem não vazia de até 5 MB.",
     "invalidType": "Apenas PNG, JPEG, WebP e GIF são aceitos.",
     "invalidImage": "Não foi possível exibir a imagem. Escolha um arquivo válido.",
@@ -250,13 +235,11 @@
     "search": "Pesquisar figurinhas",
     "noResults": "Nenhuma figurinha encontrada",
     "store": "Loja de Figurinhas",
-    "myCollection": "Minhas Figurinhas",
     "packs": "Pacotes de Figurinhas",
     "explore": "Explorar",
     "myPacks": "Criados por mim",
     "install": "Adicionar",
     "installed": "Adicionado",
-    "uninstall": "Remover",
     "createPack": "Criar Pacote",
     "editPack": "Editar Pacote",
     "packName": "Nome do pacote",
@@ -272,10 +255,6 @@
     "stickersCount_many": "{{count}} figurinhas",
     "stickersCount_other": "{{count}} figurinhas.",
     "noPacks": "Nenhum pacote de figurinhas encontrado",
-    "viewPack": "Ver Pacote",
-    "saveDraft": "Salvar como Rascunho",
-    "packCreated": "Pacote criado com sucesso",
-    "reviewSubmitted": "Enviado para análise do administrador",
     "reviews": "Revisão",
     "noReviews": "Nenhum pacote de figurinhas aguardando revisão",
     "approve": "Aprovar",
@@ -290,10 +269,7 @@
     "creator": "Criador",
     "viewStickers": "Ver figurinhas",
     "pendingReviewHint": "Em análise pelo administrador. Será exibido em Explorar após a aprovação.",
-    "invalidName": "Escolha um nome visível com até 100 caracteres.",
     "favoritesTitle": "Figurinhas favoritas",
-    "favorite": "Favoritar figurinha",
-    "favorited": "Figurinha adicionada às favoritas.",
     "serverEmpty": "Este espaço ainda não tem um álbum de figurinhas.",
     "serverEmptyHint": "Um gerente do espaço pode adicionar um em Configurações do espaço → Figurinhas do espaço."
   },
@@ -304,7 +280,6 @@
   },
   "commands": {
     "title": "Comandos",
-    "failed": "Não foi possível enviar o comando",
     "extraText": "Este comando não aceita texto livre, mas sobrou \"{{text}}\". Coloque as opções primeiro e o texto por último",
     "invalidOption": "O valor de {{option}} não serve para este comando.",
     "optionsTitle": "Parâmetros",
@@ -319,7 +294,6 @@
     "empty": "Nenhuma mensagem fixada ainda.",
     "jump": "Ir para a mensagem",
     "unpin": "Desafixar",
-    "deletedMessage": "Mensagem apagada",
     "attachmentOnly": "Anexo",
     "system": "{{actor}} fixou <message>uma mensagem</message>",
     "titleUnseen": "Mensagens fixadas, com novidades"

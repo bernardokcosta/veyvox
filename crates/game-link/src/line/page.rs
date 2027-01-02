@@ -39,6 +39,9 @@ const MOST_FAST_WAITING: usize = 4;
 /// 268 ms without it (120 ms there and back, 5 % loss). Another congestion control than
 /// `low-latency` took over 400.
 const FAST_KEPT_MS: f64 = 100.0;
+/// Fast messages that the browser keeps until they are read. By itself it keeps one, and of two
+/// that arrive together the first was lost: a tenth of them, on a network that loses none.
+const MOST_FAST_ARRIVED: f64 = 64.0;
 
 /// Whether this browser can connect without going through the server.
 #[must_use]
@@ -209,6 +212,8 @@ impl Direct {
 
         let datagrams = get(&connection, "datagrams")?;
         Reflect::set(&datagrams, &"outgoingMaxAge".into(), &FAST_KEPT_MS.into())?;
+        let most = MOST_FAST_ARRIVED.into();
+        Reflect::set(&datagrams, &"incomingHighWaterMark".into(), &most)?;
         let fast = writable(&datagrams)?.get_writer()?;
         let reliable = get(&stream, "writable")?.unchecked_into::<WritableStream>();
         let messages = reader(&get(&datagrams, "readable")?);

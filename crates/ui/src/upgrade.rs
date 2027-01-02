@@ -14,6 +14,7 @@ use crate::{
     system::{About, Notice, UpdateState, UpdateWay},
     texts::{Texts, use_texts},
     watched::use_watched,
+    windows::rate,
 };
 
 /// Kept on this device, whoever is signed in.
@@ -122,6 +123,105 @@ pub(crate) fn upgrade(host: &dyn Host) {
         host.install_update();
     } else {
         host.open_link(&state.page());
+    }
+}
+
+/// What the start of the app waits for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Phase {
+    /// Whether there is a new version. It takes a moment, and the app loads behind it.
+    Looking,
+    /// The new version, which is loaded or installed.
+    Busy,
+}
+
+impl Phase {
+    const fn of(waits: bool, state: &UpdateState) -> Option<Self> {
+        match state {
+            _ if !waits => None,
+            UpdateState::Loading { .. } | UpdateState::Ready { .. } => Some(Self::Busy),
+            _ => Some(Self::Looking),
+        }
+    }
+}
+
+/// What the start of the app waits for, if it does.
+pub(crate) fn use_opening() -> Memo<Option<Phase>> {
+    let host = use_host();
+    let waiting = Rc::clone(&host);
+    let waits = use_watched(move || waiting.waits_for_update());
+    let state = use_watched(move || host.updates());
+    use_memo(move || Phase::of(waits(), &state.read()))
+}
+
+/// Covers the window while the app looks for a new version, loads and installs it.
+#[component]
+pub(crate) fn Opening() -> Element {
+    let host = use_host();
+    let texts = use_texts();
+    let watched = Rc::clone(&host);
+    let state = use_watched(move || watched.updates());
+    let (text, percent) = match &*state.read() {
+        UpdateState::Loading {
+            version,
+            percent,
+            bytes_per_second,
+        } => {
+            let key = if *bytes_per_second > 0 {
+                "settings:desktop.updates.downloadingWithRate"
+            } else {
+                "settings:desktop.updates.downloading"
+            };
+            let percent = (*percent).min(100);
+            let (number, rate) = (texts.number(percent.into()), rate(texts, *bytes_per_second));
+            let values: [Value<'_>; 3] =
+                [("version", version), ("percent", &number), ("rate", &rate)];
+            (texts.fill(key, &values), Some(percent))
+        }
+        UpdateState::Ready { version } => (
+            texts.fill("desktop:update.opening.installing", &[("version", version)]),
+            Some(100),
+        ),
+        _ => (texts.get("settings:desktop.updates.checking"), None),
+    };
+    // What is being installed cannot be stopped.
+    let can_skip = matches!(&*state.read(), UpdateState::Loading { .. });
+    rsx! {
+        div {
+            class: "fixed inset-0 z-[140] flex flex-col items-center justify-center bg-surface-base select-none",
+            role: "status",
+            div {
+                class: "w-16 h-16 rounded-2xl flex items-center justify-center bg-accent-primary",
+                img { class: "w-9 h-auto", src: "/icons/logo-mark.png", alt: "" }
+            }
+            p { class: "mt-6 px-6 text-sm text-txt-secondary text-center tabular-nums", {text} }
+            // Its room is there from the start, so that nothing jumps.
+            div { class: "mt-4 h-1 w-56",
+                if let Some(percent) = percent {
+                    div {
+                        role: "progressbar",
+                        "aria-valuenow": "{percent}",
+                        "aria-valuemin": "0",
+                        "aria-valuemax": "100",
+                        class: "h-full rounded-full bg-tint/[0.08] overflow-hidden",
+                        div {
+                            class: "h-full bg-accent-primary transition-[width] duration-300",
+                            style: "width:{percent}%",
+                        }
+                    }
+                }
+            }
+            div { class: "mt-6 h-9",
+                if can_skip {
+                    button {
+                        r#type: "button",
+                        class: "btn btn-quiet",
+                        onclick: move |_| host.open_without_update(),
+                        {texts.get("desktop:update.opening.skip")}
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -250,6 +350,24 @@ mod tests {
         // Where something else installs it, nobody has to decide anything.
         assert_eq!(kind(UpdateWay::Elsewhere, &state), None);
         assert_eq!(Prompt::of(None, &state, &Dismissed::default()), None);
+    }
+
+    #[rstest]
+    #[case::looking(true, UpdateState::Checking, Some(Phase::Looking))]
+    #[case::loading(
+        true,
+        UpdateState::Loading { version: version(), percent: 1, bytes_per_second: 1 },
+        Some(Phase::Busy)
+    )]
+    #[case::installing(true, UpdateState::Ready { version: version() }, Some(Phase::Busy))]
+    #[case::in_the_background(false, UpdateState::Checking, None)]
+    #[case::later(false, UpdateState::Ready { version: version() }, None)]
+    fn the_start_is_only_covered_while_it_waits(
+        #[case] waits: bool,
+        #[case] state: UpdateState,
+        #[case] expected: Option<Phase>,
+    ) {
+        assert_eq!(Phase::of(waits, &state), expected);
     }
 
     #[test]

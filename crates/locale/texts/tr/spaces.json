@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Yükle",
-      "previewAlt": "Simge önizlemesi",
       "colorLabel": "Simge rengi",
       "cropTitle": "Alan simgesini kırp",
       "uploadFailed": "Simge yüklenemedi"
@@ -41,7 +40,6 @@
       "categoryLabel": "Kategori",
       "noCategory": "Kategori yok",
       "nameRequired": "Kanal adı gerekli",
-      "noSpaceSelected": "Alan seçilmedi",
       "submit": "Kanal oluştur",
       "submitting": "Oluşturuluyor..."
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "yeni-kategori",
       "hint": "Kategori, listedeki kanalları bir arada tutar.",
       "nameRequired": "Kategori adı gerekli",
-      "noSpaceSelected": "Alan seçilmedi",
       "submit": "Kategori oluştur",
       "submitting": "Oluşturuluyor..."
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Veya bir bağlantı paylaş",
     "generating": "Oluşturuluyor...",
-    "generateFailed": "Davet bağlantısı oluşturulamadı",
     "failure": {
       "inviteInvalid": "Davet bağlantısı artık geçerli değil",
       "notAFriend": "Arkadaş değil",
       "userNotFound": "Kullanıcı bulunamadı",
       "alreadyMember": "Zaten üye",
-      "upstream": "Davet doğrulanamadı, tekrar dene",
       "cannotInviteSelf": "Kendini davet edemezsin",
       "invalidBody": "Geçersiz istek",
       "invalidTarget": "Geçersiz hedef",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Alan ayarları",
     "nav": {
       "general": "Genel",
       "management": "Yönetim",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Vazgeç",
     "overview": {
-      "identity": "Alan kimliği",
       "iconLabel": "Alan simgesi",
-      "iconAlt": "Alan simgesi",
       "colorLabel": "Simge rengi",
-      "bannerLabel": "Alan banner'ı",
       "bannerAlt": "Alan banner'ı",
       "uploadBanner": "Banner yükle (16:9)",
       "removeBanner": "Banner'ı kaldır",
@@ -203,22 +194,17 @@
         "prompt": "Sahiplik <strong>{{name}}</strong> adlı kişiye devredilsin mi?",
         "button": "Sahipliği devret",
         "confirm": "Devret",
-        "transferring": "Devrediliyor...",
-        "success": "Sahiplik {{name}} adlı kişiye devredildi",
-        "failed": "Sahiplik devredilemedi"
+        "transferring": "Devrediliyor..."
       },
       "delete": {
         "description": "Bu alanı ve tüm verilerini kalıcı olarak sil. Bu geri alınamaz.",
         "button": "Alanı sil",
-        "confirmAgain": "Silmeyi onaylamak için tekrar tıkla",
-        "failed": "Alan silinemedi"
+        "confirmAgain": "Silmeyi onaylamak için tekrar tıkla"
       }
     },
     "access": {
-      "title": "Erişim ve açıklama",
       "visibility": {
         "label": "Görünürlük",
-        "hint": "Davetiyesi olan kişilerin bu alana nasıl gireceğini kontrol et.",
         "options": {
           "private": {
             "label": "Özel",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Bekleyen katılma istekleri",
-        "empty": "Bekleyen katılma isteği yok",
-        "actionFailed": "İşlem başarısız"
+        "empty": "Bekleyen katılma isteği yok"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Yasak kaldırılana kadar bu alandan kalıcı olarak yasaklanır.",
         "kickDescription": "Bir davet bağlantısıyla yeniden katılabilir."
       },
-      "updateRolesFailed": "Roller güncellenemedi",
-      "kickFailed": "Üye atılamadı",
-      "banFailed": "Üye yasaklanamadı",
       "rolesAboveYou": "En yüksek rolünle aynı veya üstündeki roller kilitlidir.",
       "rolesUnheld": "Sende olmayan izinlere sahip roller verilemez.",
       "rolesManagedByBot": "Bir botun kendi rolü botta kalır.",
@@ -299,9 +281,7 @@
     "listHeading": "Yasaklar ({{total}})",
     "bannedBy": "{{moderator}} tarafından {{date}} tarihinde yasaklandı",
     "bannedByWithReason": "{{moderator}} tarafından {{date}} tarihinde yasaklandı: {{reason}}",
-    "unban": "Yasağı kaldır",
-    "loadFailed": "Yasaklar yüklenemedi",
-    "unbanFailed": "Kullanıcının yasağı kaldırılamadı"
+    "unban": "Yasağı kaldır"
   },
   "roles": {
     "title": "Roller",
@@ -336,14 +316,8 @@
     },
     "saved": "Rol kaydedildi",
     "copy": "Rolü kopyala",
-    "copying": "Kopyalanıyor...",
     "delete": "Rolü sil",
-    "deleting": "Siliniyor...",
     "confirmDelete": "Onayla?",
-    "createFailed": "Rol oluşturulamadı",
-    "saveFailed": "Rol kaydedilemedi",
-    "deleteFailed": "Rol silinemedi",
-    "copyFailed": "Rol kopyalanamadı",
     "unheldLocked": "Yalnızca kendinde olan izinleri değiştirebilirsin. Diğerleri kilitli.",
     "unheldPermission": "Bu izne sahip değilsin",
     "copyUnheld": "Bu rolde sende olmayan izinler var, bu yüzden kopyalayamazsın.",
@@ -419,10 +393,6 @@
     "addRole": "Rol ekle",
     "addMember": "Üye ekle",
     "noMoreRoles": "Eklenecek başka rol yok",
-    "loadFailed": "Geçersiz kılmalar yüklenemedi",
-    "saveFailed": "Geçersiz kılmalar kaydedilemedi",
-    "partialFailure_one": "{{count}} geçersiz kılma kaydedilemedi",
-    "partialFailure_other": "{{count}} geçersiz kılma kaydedilemedi",
     "unheldLocked": "Yalnızca kendinde olan izinleri değiştirebilirsin. Diğerleri kilitli.",
     "unheldPermission": "Bu izne sahip değilsin",
     "removeUnheld": "Bu geçersiz kılma sende olmayan izinleri ayarlıyor. Yalnızca bu izinlere sahip biri kaldırabilir.",
@@ -465,23 +435,19 @@
     "space": {
       "inviteCopied": "Davet bağlantısı panoya kopyalandı",
       "inviteCopiedRequest": "Davet bağlantısı kopyalandı. Açan kişiler katılma isteği gönderebilir.",
-      "inviteFailed": "Davet oluşturulamadı",
       "transferOwnership": "Sahipliği devret",
       "settings": "Alan ayarları",
       "leave": "Alandan ayrıl",
       "leaveConfirm": {
-        "title": "Alandan ayrıl",
         "titleNamed": "{{name}} alanından ayrıl",
         "description": "Bu alandan ayrılmak istediğinden emin misin? Yeniden katılmak için davet gerekecek."
       },
       "left": "Alandan ayrıldın",
-      "leaveFailed": "Alandan ayrılınamadı",
       "voiceActive": "Seste olanlar var",
       "voiceHeading_one": "Seste — {{count}}",
       "voiceHeading_other": "Seste — {{count}}",
       "voiceMore_one": "Seste {{count}} kişi daha",
       "voiceMore_other": "Seste {{count}} kişi daha",
-      "voiceLoading": "Yükleniyor…",
       "unreadMentions": "Okunmamış bahsetmeler: {{n}}"
     },
     "dmList": {
@@ -524,7 +490,6 @@
   },
   "channels": {
     "resizeHandle": "Kanal listesini yeniden boyutlandır",
-    "loading": "Kanallar yükleniyor",
     "create": "Kanal oluştur",
     "add": "Kanal veya kategori oluştur",
     "settings": "Kanal ayarları",
@@ -542,9 +507,7 @@
       "description": "Bu kategoriyi silmek istediğinden emin misin? Bu kategorideki kanallar kategorisiz bölümüne taşınır — hiçbir kanal silinmez."
     },
     "deleted": "Kanal silindi",
-    "deleteFailed": "Kanal silinemedi",
-    "categoryDeleted": "Kategori silindi",
-    "categoryDeleteFailed": "Kategori silinemedi"
+    "categoryDeleted": "Kategori silindi"
   },
   "members": {
     "titleWithCount_one": "Üyeler — {{count}}",
@@ -574,9 +537,6 @@
       "shownAs": "Bu alandaki takma ad: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Kullanıcıyı sessize al"
-  },
   "main": {
     "selectChannel": "Bir kanal seç",
     "selectChannelHint": "Başlamak için bir metin veya ses kanalı seç",
@@ -597,7 +557,6 @@
       "join": "Sese katıl"
     },
     "dm": {
-      "fallbackName": "Doğrudan mesaj",
       "composerPlaceholder": "Mesaj gönder: {{target}}",
       "calling": "{{name}} aranıyor…",
       "groupSettings": "Grup ayarları",
@@ -617,9 +576,7 @@
     "regularMember": "Normal üye olacaksın.",
     "transferring": "Devrediliyor…",
     "confirm": "Devret",
-    "loading": "Üyeler yükleniyor…",
-    "success": "Sahiplik {{name}} adlı kişiye devredildi",
-    "failed": "Sahiplik devredilemedi"
+    "success": "Sahiplik {{name}} adlı kişiye devredildi"
   },
   "notifications": {
     "open": "Bildirim ayarları",
@@ -645,7 +602,6 @@
     "mutedIndefinitely": "Sen açana kadar sessiz",
     "spaceMuted": "Bu alan sessize alınmış, bu yüzden kanalları da öyle.",
     "mutedIndicator": "Sessiz",
-    "saveFailed": "Bildirim ayarları kaydedilemedi",
     "suppressEveryone": "@everyone ve @here bildirimlerini bastır",
     "suppressRoles": "Rol etiketlemelerini bastır",
     "massHeading": "Grup etiketlemeleri",

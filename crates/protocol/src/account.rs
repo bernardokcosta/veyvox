@@ -31,8 +31,6 @@ pub struct ChangeAccount {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub show_activity: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub direct_connections: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub error_reports: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub developer_mode: Option<bool>,

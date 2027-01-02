@@ -143,6 +143,10 @@ impl external::Encoder for Encoding {
         self.encoder.is_hardware()
     }
 
+    fn holds_rate(&self) -> bool {
+        self.encoder.holds_rate()
+    }
+
     fn init(&mut self, settings: &ExternalEncoderSettings, sink: SharedPtr<EncodedSink>) -> bool {
         let setup = EncoderSetup {
             size: Size::new(settings.width, settings.height),

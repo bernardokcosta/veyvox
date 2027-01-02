@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Yhdistä",
     "welcomeTitle": "Tervetuloa Veyvoxiin",
     "welcomeSubtitle": "Yhdistä instanssiisi",
     "switchTitle": "Vaihda instanssi",
@@ -10,11 +9,9 @@
     "cancel": "Peruuta",
     "connecting": "Yhdistetään…",
     "errorEmpty": "Anna instanssin URL",
-    "errorTimeout": "Yhteys aikakatkaistiin. Tarkista URL ja yritä uudelleen.",
     "errorUnreachable": "Yhteyttä ei saatu. Tarkista URL ja yritä uudelleen.",
     "errorStatus": "Yhteyttä ei saatu. Palvelin vastasi tilalla {{status}}.",
     "errorNotVeyvox": "Tämä osoite ei ole Veyvox-instanssi.",
-    "errorOther": "Yhteyttä ei saatu: {{message}}",
     "tooDifferentTitle": "Palvelimen ja sovelluksen versiot ovat liian kaukana toisistaan",
     "tooDifferent": "Päivitä sovellus tai pyydä palvelimen ylläpitäjää päivittämään se.",
     "insecure": "Tämä osoite käyttää HTTP:tä, joten matkan varrella muut voivat lukea kaiken, myös salasanasi. Käytä sitä vain luotetussa verkossa.",
@@ -66,11 +63,7 @@
     "cut": "Leikkaa",
     "copy": "Kopioi",
     "paste": "Liitä",
-    "selectAll": "Valitse kaikki",
-    "addToDictionary": "Lisää sanakirjaan",
-    "noSuggestions": "Ei oikeinkirjoitusehdotuksia",
-    "copyLink": "Kopioi linkki",
-    "copyImage": "Kopioi kuva"
+    "selectAll": "Valitse kaikki"
   },
   "shortcut": {
     "toggleMute": "Vaihda mykistys",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "Tietoa sovelluksesta {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Lähde: {{url}}",
     "hideApp": "Piilota {{name}}",
     "hideOthers": "Piilota muut",
     "showAll": "Näytä kaikki",
@@ -112,8 +104,6 @@
     "notificationRestart": "Napsauta käynnistääksesi uudelleen ja asentaaksesi version {{version}}.",
     "notificationAvailable": "Veyvox {{version}} saatavilla",
     "notificationDownload": "Napsauta avataksesi lataussivun.",
-    "unavailableBuild": "Päivitysohjelma ei ole käytettävissä tässä koontiversiossa.",
-    "restartFailed": "Sovellusta ei voitu käynnistää uudelleen päivityksen asentamiseksi.",
     "check": "Tarkista päivitykset…",
     "checkAfterFailure": "Tarkista päivitykset… (viimeisin yritys epäonnistui)",
     "checking": "Tarkistetaan päivityksiä…",
@@ -121,8 +111,7 @@
     "ready": "Päivitys valmis",
     "available": "Päivitys saatavilla",
     "restartToInstall": "Käynnistä uudelleen asentaaksesi päivityksen",
-    "downloadVersion": "Lataa Veyvox {{version}}…",
-    "download": "Lataa päivitys…"
+    "downloadVersion": "Lataa Veyvox {{version}}…"
   },
   "tray": {
     "show": "Näytä Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Lukemattomia ilmoituksia: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} on yhä käynnissä. Sulje se kokonaan, myös ilmaisinalueelta, ja avaa Veyvox uudelleen. Tilisi ja asetuksesi siirretään silloin.",
-    "removeOldApp": "Veyvox on ottanut tilisi ja asetuksesi käyttöön. Voit siirtää vanhan sovelluksen roskakoriin: {{path}}"
   },
   "emoji": {
     "search": "Hae",

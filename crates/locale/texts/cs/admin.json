@@ -190,7 +190,6 @@
     "title": "Úložiště",
     "description": "Sleduj využití disku a čistí osiřelé soubory po smazaném obsahu či nahrazených avatarech a bannerech.",
     "loading": "Načítání statistik úložiště…",
-    "loadFailed": "Statistiky úložiště se nepodařilo načíst",
     "refresh": "Obnovit statistiky",
     "overview": {
       "label": "Přehled úložiště",
@@ -239,8 +238,7 @@
       "cleanedToast_one": "Vyčištěn {{count}} soubor ({{size}})",
       "cleanedToast_few": "Vyčištěny {{count}} soubory ({{size}})",
       "cleanedToast_many": "Vyčištěno {{count}} souborů ({{size}})",
-      "cleanedToast_other": "Vyčištěn {{count}} soubor ({{size}})",
-      "failed": "Čištění se nezdařilo"
+      "cleanedToast_other": "Vyčištěn {{count}} soubor ({{size}})"
     },
     "stale": {
       "label": "Zastaralá nahrání",
@@ -253,8 +251,7 @@
       "cleanedToast_one": "Vyčištěna {{count}} zastaralá relace nahrávání ({{size}})",
       "cleanedToast_few": "Vyčištěny {{count}} zastaralé relace nahrávání ({{size}})",
       "cleanedToast_many": "Vyčištěno {{count}} zastaralých relací nahrávání ({{size}})",
-      "cleanedToast_other": "Vyčištěna {{count}} zastaralá relace nahrávání ({{size}})",
-      "failed": "Čištění zastaralých nahrávání se nezdařilo"
+      "cleanedToast_other": "Vyčištěna {{count}} zastaralá relace nahrávání ({{size}})"
     },
     "media": {
       "label": "Ukládání médií",
@@ -269,8 +266,7 @@
       "deletedToast_one": "Smazán {{count}} soubor ({{size}})",
       "deletedToast_few": "Smazány {{count}} soubory ({{size}})",
       "deletedToast_many": "Smazáno {{count}} souborů ({{size}})",
-      "deletedToast_other": "Smazán {{count}} soubor ({{size}})",
-      "failed": "Čištění médií se nezdařilo"
+      "deletedToast_other": "Smazán {{count}} soubor ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatické čištění",
@@ -380,8 +376,6 @@
     },
     "description": "Jaká verze na této instanci běží a jak ji aktualizovat.",
     "loading": "Načítání stavu aktualizací…",
-    "loadFailed": "Stav aktualizací se nepodařilo načíst.",
-    "copyFailed": "Nepodařilo se zkopírovat. Vyber příkaz a zkopíruj jej ručně.",
     "running": {
       "label": "Běží",
       "commit": "commit {{commit}} · ",
@@ -416,6 +410,9 @@
     "unreachable": {
       "title": "Nepodařilo se ověřit aktualizace",
       "description": "GitHub se nepodařilo zastihnout, takže to nesvědčí o tom, zda aktualizace je, či není. Tvá instance je v pořádku."
+    },
+    "unparseable": {
+      "description": "GitHub odpověděl něčím, čemu tato verze nerozumí, takže to nesvědčí o tom, zda aktualizace je, či není. Prohlédni si stránku vydání, nebo spusť <code>./update.sh</code>."
     },
     "lastChecked": "Naposledy zkontrolováno: {{when}}",
     "noLookups": "Dotazy neběží",
@@ -541,12 +538,6 @@
     "pending": {
       "message": "Verze {{version}} žádá o další přístup:",
       "approve": "Schválit a aktualizovat"
-    },
-    "direct": {
-      "label": "Propojit hráče přímo",
-      "hint": "Hráči pak vidí IP adresy ostatních. Když je to vypnuté, vše prochází přes tento server.",
-      "undecided": "Hra o to žádá. Zůstane to vypnuté, dokud to nezapnete.",
-      "aria": "Propojit přímo hráče {{name}}"
     }
   },
   "terms": {

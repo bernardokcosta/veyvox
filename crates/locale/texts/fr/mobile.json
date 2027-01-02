@@ -10,8 +10,7 @@
   },
   "chat": {
     "openCall": "Ouvrir l’appel",
-    "cancelCall": "Annuler l’appel",
-    "unknownChannel": "canal"
+    "cancelCall": "Annuler l’appel"
   },
   "android": {
     "channels": {

@@ -28,13 +28,11 @@ again. There is no Node, no LiveKit and no other service.
 | 80, 443 TCP | the page and the API, through Caddy | | everybody (all-in-one mode) |
 | 50000 UDP and TCP | voice, video, screen share | `MEDIA_PORT` | everybody in a call |
 | 7777 UDP | real-time games | `GAME_PORT` | everybody in such a game |
-| 7778 UDP, optional | tells players their own address | `GAME_STUN_PORT` | players of games that connect them directly |
 | 3000 TCP | the server itself | `PORT` | Caddy or your proxy only, never published |
 
 Open them in the firewall of your provider and forward them on your router. Docker opens
 the firewall of the machine itself, past ufw and firewalld. TCP on 50000 is for networks
-that let no UDP through. Port 7778 matters only for games that an administrator allowed to
-connect players directly; closed, everything else works.
+that let no UDP through.
 
 **These ports do not go through a tunnel, an HTTP proxy or Cloudflare.** Clients connect to
 them directly, at `MEDIA_PUBLIC_HOST` and `GAME_PUBLIC_HOST`. Without these settings that is
@@ -324,7 +322,7 @@ If the new server does not become healthy, it is removed, its database is moved 
 middle, run `./update.sh` again: it finds out how far it came. Caddy is not restarted; it finds
 the new server under the old name.
 
-**Afterwards, open 50000 UDP and TCP, 7777 UDP and, if you want, 7778 UDP.** The ports of LiveKit
+**Afterwards, open 50000 UDP and TCP, and 7777 UDP.** The ports of LiveKit
 (3478 UDP, 7881 TCP, 50001-60000 UDP) can be closed. If `DOMAIN` leads to a tunnel or Cloudflare,
 set `MEDIA_PUBLIC_HOST` and `GAME_PUBLIC_HOST`.
 

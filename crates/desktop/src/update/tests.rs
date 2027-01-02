@@ -25,31 +25,41 @@ struct App {
 impl App {
     /// The app in version 1.0.0, and a place with version 2.0.0.
     async fn start() -> Self {
+        Self::of("1.0.0", "2.0.0", false).await
+    }
+
+    /// The app in one version, and a place with another. A start that is seen looks by itself.
+    async fn of(own: &str, newest: &str, is_start: bool) -> Self {
         let shop = Shop::open().await;
         let mut new = package("new.AppImage", b"the new version");
         new.kind = veyvox_update::Kind::AppImage;
-        shop.publish("2.0.0", vec![new]);
+        shop.publish(newest, vec![new]);
         shop.put("new.appimage", Answer::File(b"the new version".to_vec()));
 
         let folder = tempfile::tempdir().unwrap();
-        let file = folder.path().join("chat.AppImage");
-        fs::write(&file, "the old version").unwrap();
-        let settings = Settings {
-            address: Some(shop.address.clone()),
-            looks_by_itself: false,
-            way: UpdateWay::Own,
-            place: Some(Place::AppImage(file)),
-            key: Some(shop.key()),
-            own: Some("1.0.0".parse().unwrap()),
-            computer: Some(HERE),
-        };
-        Self::with(shop, settings, folder)
+        fs::write(folder.path().join("chat.AppImage"), "the old version").unwrap();
+        let settings = Self::settings(&shop, &folder, own, is_start);
+        Self::with(shop, settings, folder, is_start)
     }
 
-    fn with(shop: Shop, settings: Settings, folder: TempDir) -> Self {
+    fn settings(shop: &Shop, folder: &TempDir, own: &str, looks_by_itself: bool) -> Settings {
+        Settings {
+            address: Some(shop.address.clone()),
+            betas: None,
+            looks_by_itself,
+            way: UpdateWay::Own,
+            place: Some(Place::AppImage(folder.path().join("chat.AppImage"))),
+            key: Some(shop.key()),
+            own: Some(own.parse().unwrap()),
+            computer: Some(HERE),
+            link: Some(Link::Join("abc".into())),
+        }
+    }
+
+    fn with(shop: Shop, settings: Settings, folder: TempDir, is_start: bool) -> Self {
         let updater = Updater::with(settings, Store::new(folder.path().join(FOLDER)));
         let (tell, left) = mpsc::unbounded_channel();
-        updater.begin(move || tell.send(()).unwrap());
+        updater.begin(is_start, move || tell.send(()).unwrap());
         Self {
             shop,
             updater,
@@ -98,6 +108,84 @@ async fn whoever_wants_the_new_version_gets_it_and_a_new_start() {
     assert_eq!(app.installed(), "the new version");
     let program = app.folder.path().join("chat.AppImage");
     assert_eq!(app.updater.finish(), Some(program));
+}
+
+#[tokio::test]
+async fn a_start_that_finds_a_new_version_installs_it_by_itself_but_only_once() {
+    let mut app = App::of("1.0.0", "2.0.0", true).await;
+    assert!(*app.updater.waits().borrow());
+
+    timeout(Duration::from_secs(20), app.left.recv())
+        .await
+        .unwrap();
+    assert_eq!(app.installed(), "the new version");
+
+    // Whatever was installed, the next start is still the old version.
+    let settings = App::settings(&app.shop, &app.folder, "1.0.0", true);
+    let again = App::with(app.shop, settings, app.folder, true);
+    again.wait_for(is_ready).await;
+    assert!(!*again.updater.waits().borrow());
+}
+
+#[tokio::test]
+async fn the_link_of_a_start_that_installed_a_version_is_opened_by_that_version() {
+    let mut app = App::of("1.0.0", "2.0.0", true).await;
+    assert_eq!(app.updater.take_link(), None);
+    timeout(Duration::from_secs(20), app.left.recv())
+        .await
+        .unwrap();
+
+    let settings = App::settings(&app.shop, &app.folder, "2.0.0", true);
+    let new = App::with(app.shop, settings, app.folder, true);
+
+    assert_eq!(new.updater.take_link(), Some(Link::Join("abc".into())));
+    assert_eq!(new.updater.take_link(), None);
+}
+
+#[tokio::test]
+async fn a_start_goes_on_when_this_is_the_newest_version_or_nobody_answers() {
+    for newest in ["1.0.0", "0.9.0"] {
+        let app = App::of("1.0.0", newest, true).await;
+        let mut waits = app.updater.waits();
+        let goes_on = waits.wait_for(|waits| !waits);
+        timeout(Duration::from_secs(20), goes_on)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(app.installed(), "the old version");
+    }
+
+    let shop = Shop::open().await;
+    shop.put(veyvox_update::MANIFEST, Answer::Silence);
+    let folder = tempfile::tempdir().unwrap();
+    fs::write(folder.path().join("chat.AppImage"), "the old version").unwrap();
+    let settings = App::settings(&shop, &folder, "1.0.0", true);
+    let app = App::with(shop, settings, folder, true);
+    app.updater.go_on();
+    let mut waits = app.updater.waits();
+    let goes_on = waits.wait_for(|waits| !waits);
+    timeout(HEARS / 2, goes_on).await.unwrap().unwrap();
+}
+
+#[tokio::test]
+async fn a_beta_gets_the_next_beta_from_the_folder_of_that_release() {
+    let app = App::of("2.0.0-beta-1", "2.0.0-beta-2", false).await;
+    let entry = "<a href='https://example.com/releases/tag/v2.0.0-beta-2'>";
+    app.shop.put("feed", Answer::File(entry.into()));
+    let mut settings = App::settings(&app.shop, &app.folder, "2.0.0-beta-1", false);
+    settings.betas = Some(Betas {
+        feed: app.shop.address.join("feed").unwrap(),
+        releases: app.shop.address.clone(),
+    });
+    settings.address = app.shop.address.join("nowhere/").ok();
+    let app = App::with(app.shop, settings, app.folder, false);
+
+    app.updater.look();
+
+    let version = "2.0.0-beta-2".to_owned();
+    assert_eq!(app.wait_for(is_ready).await, UpdateState::Ready { version });
+    // The list, its signature and the package.
+    assert_eq!(app.shop.asked_in("v2.0.0-beta-2"), 3);
 }
 
 #[tokio::test]

@@ -185,7 +185,6 @@
       "terms": "Bedingungen und Datenschutz"
     },
     "logOut": "Abmelden",
-    "backToMenu": "Zurück zum Einstellungsmenü",
     "more": "Mehr"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Profil anpassen",
       "avatar": {
         "label": "Avatar",
-        "alt": "Dein Avatar",
         "change": "Avatar ändern",
         "uploadFailed": "Avatar konnte nicht hochgeladen werden",
         "cropTitle": "Avatar zuschneiden"
@@ -249,7 +247,6 @@
       "tooShort": "Das neue Passwort muss mindestens {{min}} Zeichen lang sein",
       "mismatch": "Die Passwörter stimmen nicht überein",
       "changed": "Passwort geändert",
-      "changeFailed": "Passwort konnte nicht geändert werden",
       "submit": "Passwort ändern",
       "submitting": "Wird geändert…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Konto löschen"
     },
     "save": {
-      "updated": "Profil aktualisiert",
-      "failed": "Profil konnte nicht aktualisiert werden"
+      "updated": "Profil aktualisiert"
     },
     "deletion": {
       "title": "Konto löschen",
@@ -286,13 +282,7 @@
         "deleting": "Wird gelöscht…"
       },
       "complete": {
-        "title": "Konto gelöscht",
-        "redirecting": "Weiterleitung zur Anmeldung…"
-      },
-      "errors": {
-        "usernameMismatch": "Benutzername stimmt nicht überein",
-        "spacesFailed": "Spaces konnten nicht verarbeitet werden",
-        "deleteFailed": "Konto konnte nicht gelöscht werden"
+        "title": "Konto gelöscht"
       }
     }
   },
@@ -344,11 +334,6 @@
         "manualNameLabel": "Name von {{name}}",
         "save": "Speichern"
       }
-    },
-    "direct": {
-      "sectionTitle": "Direkte Verbindungen",
-      "label": "Direkte Verbindungen in Spielen erlauben (Peer-to-Peer)",
-      "description": "Manche Spiele können dein Gerät direkt mit den anderen Spielern verbinden und sind dadurch schneller. Die anderen Spieler können dann deine IP-Adresse sehen. Ist das aus, wird nie jemand direkt mit dir verbunden, und Spiele laufen über den Server. Es gilt ab dem nächsten Spielraum, den du öffnest."
     },
     "reports": {
       "sectionTitle": "Fehlerberichte",
@@ -440,7 +425,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Version {{version}}",
       "checking": "Suche nach Updates…",
       "checkingShort": "Suche…",
@@ -594,8 +578,7 @@
       "change": "Avatar ändern",
       "remove": "Avatar entfernen",
       "cropTitle": "Bot-Avatar zuschneiden",
-      "uploadFailed": "Avatar konnte nicht hochgeladen werden",
-      "notImage": "Wähle eine Bilddatei"
+      "uploadFailed": "Avatar konnte nicht hochgeladen werden"
     },
     "spaces": {
       "title": "Zu einem Space hinzufügen",

@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Last opp",
-      "previewAlt": "Ikonforhåndsvisning",
       "colorLabel": "Ikonfarge",
       "cropTitle": "Beskjær romikon",
       "uploadFailed": "Kunne ikke laste opp ikon"
@@ -41,7 +40,6 @@
       "categoryLabel": "Kategori",
       "noCategory": "Ingen kategori",
       "nameRequired": "Kanalnavn er påkrevd",
-      "noSpaceSelected": "Intet rom valgt",
       "submit": "Opprett kanal",
       "submitting": "Oppretter…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "ny-kategori",
       "hint": "En kategori samler kanaler i listen.",
       "nameRequired": "Kategorinavn er påkrevd",
-      "noSpaceSelected": "Intet rom valgt",
       "submit": "Opprett kategori",
       "submitting": "Oppretter…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Eller del en lenke",
     "generating": "Genererer…",
-    "generateFailed": "Kunne ikke generere invitasjonslenke",
     "failure": {
       "inviteInvalid": "Invitasjonslenke ikke lenger gyldig",
       "notAFriend": "Ikke venn",
       "userNotFound": "Bruker ikke funnet",
       "alreadyMember": "Allerede medlem",
-      "upstream": "Kunne ikke verifisere invitasjon, prøv igjen",
       "cannotInviteSelf": "Du kan ikke invitere deg selv",
       "invalidBody": "Ugyldig forespørsel",
       "invalidTarget": "Ugyldig mål",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Rominnstillinger",
     "nav": {
       "general": "Generelt",
       "management": "Håndtering",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Forkast",
     "overview": {
-      "identity": "Romsidentitet",
       "iconLabel": "Romikon",
-      "iconAlt": "Romikon",
       "colorLabel": "Ikonfarge",
-      "bannerLabel": "Rombanner",
       "bannerAlt": "Rombanner",
       "uploadBanner": "Last opp banner (16:9)",
       "removeBanner": "Fjern banner",
@@ -203,22 +194,17 @@
         "prompt": "Overføre eierskapet til <strong>{{name}}</strong>?",
         "button": "Overfør eierskap",
         "confirm": "Overfør",
-        "transferring": "Overfører…",
-        "success": "Eierskap overført til {{name}}",
-        "failed": "Kunne ikke overføre eierskap"
+        "transferring": "Overfører…"
       },
       "delete": {
         "description": "Slett permanent dette rommet og alle dataene dens. Dette kan ikke angres.",
         "button": "Slett rom",
-        "confirmAgain": "Klikk igjen for å bekrefte sletting",
-        "failed": "Kunne ikke slette rom"
+        "confirmAgain": "Klikk igjen for å bekrefte sletting"
       }
     },
     "access": {
-      "title": "Tilgang og beskrivelse",
       "visibility": {
         "label": "Synlighet",
-        "hint": "Bestem hvordan folk med invitasjon kommer inn i dette rommet.",
         "options": {
           "private": {
             "label": "Privat",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Ventende forespørsler om deltagelse",
-        "empty": "Ingen ventende forespørsler om deltagelse",
-        "actionFailed": "Handlingen mislyktes"
+        "empty": "Ingen ventende forespørsler om deltagelse"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Denne personen blir permanent utestengt fra dette rommet til utestengelsen oppheves.",
         "kickDescription": "Denne personen kan bli med igjen med en invitasjonslenke."
       },
-      "updateRolesFailed": "Kunne ikke oppdatere roller",
-      "kickFailed": "Kunne ikke sparke ut medlem",
-      "banFailed": "Kunne ikke utestenge medlem",
       "rolesAboveYou": "Roller på eller over din høyeste rolle er låste.",
       "rolesUnheld": "Roller med tillatelser du ikke har kan ikke gis.",
       "rolesManagedByBot": "En bots egen rolle blir hos boten.",
@@ -299,9 +281,7 @@
     "listHeading": "Utestengelser ({{total}})",
     "bannedBy": "Utestengt av {{moderator}} den {{date}}",
     "bannedByWithReason": "Utestengt av {{moderator}} den {{date}}: {{reason}}",
-    "unban": "Opphev utestengelse",
-    "loadFailed": "Kunne ikke laste utestengelser",
-    "unbanFailed": "Kunne ikke oppheve utestengelse"
+    "unban": "Opphev utestengelse"
   },
   "roles": {
     "title": "Roller",
@@ -336,14 +316,8 @@
     },
     "saved": "Rolle lagret",
     "copy": "Kopiér rolle",
-    "copying": "Kopierer…",
     "delete": "Slett rolle",
-    "deleting": "Sletter…",
     "confirmDelete": "Bekrefte?",
-    "createFailed": "Kunne ikke opprette rolle",
-    "saveFailed": "Kunne ikke lagre rolle",
-    "deleteFailed": "Kunne ikke slette rolle",
-    "copyFailed": "Kunne ikke kopiere rolle",
     "unheldLocked": "Du kan bare veksle tillatelser du selv har. Resten er låste.",
     "unheldPermission": "Du har ikke denne tillatelsen",
     "copyUnheld": "Denne rollen har tillatelser du ikke har, så du kan ikke kopiere den.",
@@ -419,10 +393,6 @@
     "addRole": "Legg til rolle",
     "addMember": "Legg til medlem",
     "noMoreRoles": "Ingen flere roller å legge til",
-    "loadFailed": "Kunne ikke laste overstyringer",
-    "saveFailed": "Kunne ikke lagre overstyringer",
-    "partialFailure_one": "{{count}} overstyring kunne ikke lagres",
-    "partialFailure_other": "{{count}} overstyringer kunne ikke lagres",
     "unheldLocked": "Du kan bare veksle tillatelser du selv har. Resten er låste.",
     "unheldPermission": "Du har ikke denne tillatelsen",
     "removeUnheld": "Denne overstyringen setter tillatelser du ikke har. Bare den som har dem kan fjerne den.",
@@ -465,23 +435,19 @@
     "space": {
       "inviteCopied": "Invitasjonslenke kopiert til utklippstavlen",
       "inviteCopiedRequest": "Invitasjonslenke kopiert. De som åpner den kan be om å bli med.",
-      "inviteFailed": "Kunne ikke generere invitasjon",
       "transferOwnership": "Overfør eierskap",
       "settings": "Rominnstillinger",
       "leave": "Forlat rom",
       "leaveConfirm": {
-        "title": "Forlat rom",
         "titleNamed": "Forlat {{name}}",
         "description": "Er du sikker på at du vil forlate dette rommet? For å bli med igjen trenger du en invitasjon."
       },
       "left": "Forlot rommet",
-      "leaveFailed": "Kunne ikke forlate rommet",
       "voiceActive": "Det er noen i tale",
       "voiceHeading_one": "I tale — {{count}}",
       "voiceHeading_other": "I tale — {{count}}",
       "voiceMore_one": "{{count}} person til i tale",
       "voiceMore_other": "{{count}} personer til i tale",
-      "voiceLoading": "Laster inn…",
       "unreadMentions": "Uleste omtaler: {{n}}"
     },
     "dmList": {
@@ -524,7 +490,6 @@
   },
   "channels": {
     "resizeHandle": "Endre størrelse på kanallisten",
-    "loading": "Laster kanaler",
     "create": "Opprett kanal",
     "add": "Opprett kanal eller kategori",
     "settings": "Kanalinnstillinger",
@@ -542,9 +507,7 @@
       "description": "Er du sikker på at du vil slette denne kategorien? Kanaler i den flyttes til ukategoriserte — ingen kanaler slettes."
     },
     "deleted": "Kanal slettet",
-    "deleteFailed": "Kunne ikke slette kanal",
-    "categoryDeleted": "Kategori slettet",
-    "categoryDeleteFailed": "Kunne ikke slette kategori"
+    "categoryDeleted": "Kategori slettet"
   },
   "members": {
     "titleWithCount_one": "Medlemmer — {{count}}",
@@ -574,9 +537,6 @@
       "shownAs": "Kallenavn i dette rommet: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Demp bruker"
-  },
   "main": {
     "selectChannel": "Velg en kanal",
     "selectChannelHint": "Velg en tekst- eller talekanal for å begynne",
@@ -597,7 +557,6 @@
       "join": "Bli med i tale"
     },
     "dm": {
-      "fallbackName": "Direktemelding",
       "composerPlaceholder": "Melding til {{target}}",
       "calling": "Ringer {{name}}…",
       "groupSettings": "Gruppeinnstillinger",
@@ -617,9 +576,7 @@
     "regularMember": "Du blir et vanlig medlem.",
     "transferring": "Overfører…",
     "confirm": "Overfør",
-    "loading": "Laster medlemmer…",
-    "success": "Eierskap overført til {{name}}",
-    "failed": "Kunne ikke overføre eierskap"
+    "success": "Eierskap overført til {{name}}"
   },
   "notifications": {
     "open": "Varslingsinnstillinger",
@@ -645,7 +602,6 @@
     "mutedIndefinitely": "Dempet til du slår på varsler igjen",
     "spaceMuted": "Dette rommet er dempet, så kanalene dens også.",
     "mutedIndicator": "Dempet",
-    "saveFailed": "Kunne ikke lagre varslingsinnstillinger",
     "suppressEveryone": "Undertrykk @everyone og @here",
     "suppressRoles": "Undertrykk rolleomtaler",
     "massHeading": "Gruppeomtaler",

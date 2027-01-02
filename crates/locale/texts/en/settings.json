@@ -185,7 +185,6 @@
       "terms": "Terms and privacy"
     },
     "logOut": "Log Out",
-    "backToMenu": "Back to settings menu",
     "more": "More"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Profile Customization",
       "avatar": {
         "label": "Avatar",
-        "alt": "Your avatar",
         "change": "Change Avatar",
         "uploadFailed": "Failed to upload avatar",
         "cropTitle": "Crop Avatar"
@@ -249,7 +247,6 @@
       "tooShort": "New password must be at least {{min}} characters",
       "mismatch": "Passwords do not match",
       "changed": "Password changed",
-      "changeFailed": "Failed to change password",
       "submit": "Change Password",
       "submitting": "Changing…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Delete Account"
     },
     "save": {
-      "updated": "Profile updated",
-      "failed": "Failed to update profile"
+      "updated": "Profile updated"
     },
     "deletion": {
       "title": "Delete Account",
@@ -286,13 +282,7 @@
         "deleting": "Deleting…"
       },
       "complete": {
-        "title": "Account deleted",
-        "redirecting": "Redirecting to login…"
-      },
-      "errors": {
-        "usernameMismatch": "Username does not match",
-        "spacesFailed": "Failed to process spaces",
-        "deleteFailed": "Failed to delete account"
+        "title": "Account deleted"
       }
     }
   },
@@ -344,11 +334,6 @@
         "manualNameLabel": "Name of {{name}}",
         "save": "Save"
       }
-    },
-    "direct": {
-      "sectionTitle": "Direct connections",
-      "label": "Allow direct connections in games (peer to peer)",
-      "description": "Some games can connect your device straight to the other players, which makes them faster. The other players can then see your IP address. When this is off, nobody is ever connected to you directly, and games go through the server. It counts from the next game room you open."
     },
     "reports": {
       "sectionTitle": "Error reports",
@@ -441,7 +426,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Version {{version}}",
       "checking": "Checking for updates…",
       "checkingShort": "Checking…",
@@ -595,8 +579,7 @@
       "change": "Change avatar",
       "remove": "Remove avatar",
       "cropTitle": "Crop bot avatar",
-      "uploadFailed": "Failed to upload the avatar",
-      "notImage": "Choose an image file"
+      "uploadFailed": "Failed to upload the avatar"
     },
     "spaces": {
       "title": "Add to a space",

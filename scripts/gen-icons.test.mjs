@@ -14,7 +14,7 @@ const sources = {
   'veyvox-symbol.png': '3db91352925569d1c193b5c96cedc8029cafa06004f39b8a6223de63dfd3fb77',
 };
 async function fixture(t) {
-  const temp = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Temp', 'opencode') : os.tmpdir();
+  const temp = os.tmpdir();
   const root = await fs.mkdtemp(path.join(temp, 'veyvox-icons-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   return root;

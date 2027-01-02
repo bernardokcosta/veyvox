@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — 연결",
     "welcomeTitle": "Veyvox에 오신 것을 환영합니다",
     "welcomeSubtitle": "인스턴스에 연결",
     "switchTitle": "인스턴스 전환",
@@ -10,11 +9,9 @@
     "cancel": "취소",
     "connecting": "연결 중…",
     "errorEmpty": "인스턴스 URL을 입력하세요",
-    "errorTimeout": "연결 시간 초과. URL을 확인하고 다시 시도하세요.",
     "errorUnreachable": "연결할 수 없습니다. URL을 확인하고 다시 시도하세요.",
     "errorStatus": "연결할 수 없습니다. 서버가 상태 {{status}}(으)로 응답했습니다.",
     "errorNotVeyvox": "그 주소는 Veyvox 인스턴스가 아닙니다.",
-    "errorOther": "연결할 수 없습니다: {{message}}",
     "tooDifferentTitle": "이 서버와 앱의 버전 차이가 너무 큽니다",
     "tooDifferent": "앱을 업데이트하거나 서버 관리자에게 업데이트를 요청하세요.",
     "insecure": "이 주소는 HTTP를 사용하므로 중간에 있는 다른 사람이 비밀번호를 포함한 모든 내용을 읽을 수 있습니다. 신뢰하는 네트워크에서만 사용하세요.",
@@ -66,11 +63,7 @@
     "cut": "잘라내기",
     "copy": "복사",
     "paste": "붙여넣기",
-    "selectAll": "모두 선택",
-    "addToDictionary": "사전에 추가",
-    "noSuggestions": "맞춤법 제안 없음",
-    "copyLink": "링크 복사",
-    "copyImage": "이미지 복사"
+    "selectAll": "모두 선택"
   },
   "shortcut": {
     "toggleMute": "마이크 전환",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "{{name}} 정보",
-    "sourceAttribution": "AGPL-3.0-only · 소스: {{url}}",
     "hideApp": "{{name}} 숨기기",
     "hideOthers": "기타 숨기기",
     "showAll": "모두 표시",
@@ -112,8 +104,6 @@
     "notificationRestart": "클릭하여 다시 시작하고 버전 {{version}}을(를) 설치하세요.",
     "notificationAvailable": "Veyvox {{version}} 사용 가능",
     "notificationDownload": "클릭하여 다운로드 페이지를 여세요.",
-    "unavailableBuild": "이 빌드에서는 업데이터를 사용할 수 없습니다.",
-    "restartFailed": "업데이트를 설치하려고 앱을 다시 시작할 수 없습니다.",
     "check": "업데이트 확인…",
     "checkAfterFailure": "업데이트 확인… (마지막 시도 실패)",
     "checking": "업데이트 확인 중…",
@@ -121,8 +111,7 @@
     "ready": "업데이트 준비됨",
     "available": "업데이트 사용 가능",
     "restartToInstall": "다시 시작하여 업데이트 설치",
-    "downloadVersion": "Veyvox {{version}} 다운로드…",
-    "download": "업데이트 다운로드…"
+    "downloadVersion": "Veyvox {{version}} 다운로드…"
   },
   "tray": {
     "show": "Veyvox 표시",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "읽지 않은 알림: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}}이(가) 아직 실행 중입니다. 트레이에서도 완전히 종료한 다음 Veyvox를 다시 여세요. 그때 계정과 설정이 옮겨집니다.",
-    "removeOldApp": "Veyvox가 계정과 설정을 이어받았습니다. 이전 앱은 휴지통으로 옮겨도 됩니다: {{path}}"
   },
   "emoji": {
     "search": "검색",

@@ -9,10 +9,10 @@ use crate::{Result, presence::Presence};
 pub const PROFILE_COLUMNS: &str = "users.id, users.username, users.display_name, users.avatar, users.banner, \
     users.accent_color, users.avatar_color, users.bio, users.custom_status, users.is_admin, users.is_deleted, \
     users.is_bot, users.discoverable, users.profile_updated_at, users.created_at, users.show_activity, \
-    users.developer_mode, users.direct_connections, users.error_reports";
+    users.developer_mode, users.error_reports";
 
 /// How many columns that is, for what follows them.
-pub const PROFILE_WIDTH: usize = 19;
+pub const PROFILE_WIDTH: usize = 18;
 
 const DELETED_NAME: &str = "Deleted User";
 
@@ -56,8 +56,7 @@ impl ProfileRow {
         let mut own = OwnSettings {
             show_activity: row.get(at + 15)?,
             developer_mode: row.get(at + 16)?,
-            direct_connections: row.get(at + 17)?,
-            error_reports: row.get(at + 18)?,
+            error_reports: row.get(at + 17)?,
         };
 
         if is_deleted {
@@ -65,7 +64,6 @@ impl ProfileRow {
             own = OwnSettings {
                 show_activity: false,
                 developer_mode: false,
-                direct_connections: false,
                 error_reports: false,
             };
         }

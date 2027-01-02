@@ -186,7 +186,6 @@
     "title": "Stocare",
     "description": "Monitorizează spațiul pe disc și curăță fișierele orfane rămase de la conținut șters sau avatare/bannere înlocuite.",
     "loading": "Se încarcă statisticile de stocare…",
-    "loadFailed": "Statisticile de stocare nu au putut fi încărcate",
     "refresh": "Reîmprospătează statisticile",
     "overview": {
       "label": "Prezentare generală a stocării",
@@ -230,8 +229,7 @@
       "errors_other": "{{count}} de erori: {{first}}",
       "cleanedToast_one": "S-a curățat {{count}} fișier ({{size}})",
       "cleanedToast_few": "S-au curățat {{count}} fișiere ({{size}})",
-      "cleanedToast_other": "S-au curățat {{count}} de fișiere ({{size}})",
-      "failed": "Curățarea a eșuat"
+      "cleanedToast_other": "S-au curățat {{count}} de fișiere ({{size}})"
     },
     "stale": {
       "label": "Încărcări expirate",
@@ -242,8 +240,7 @@
       "sessionFiles_other": "{{count}} de fișiere de sesiune ({{size}})",
       "cleanedToast_one": "S-a curățat {{count}} sesiune de încărcare expirată ({{size}})",
       "cleanedToast_few": "S-au curățat {{count}} sesiuni de încărcare expirate ({{size}})",
-      "cleanedToast_other": "S-au curățat {{count}} de sesiuni de încărcare expirate ({{size}})",
-      "failed": "Curățarea încărcărilor expirate a eșuat"
+      "cleanedToast_other": "S-au curățat {{count}} de sesiuni de încărcare expirate ({{size}})"
     },
     "media": {
       "label": "Retenția media",
@@ -256,8 +253,7 @@
       "files_other": "{{count}} de fișiere ({{size}})",
       "deletedToast_one": "S-a șters {{count}} fișier ({{size}})",
       "deletedToast_few": "S-au șters {{count}} fișiere ({{size}})",
-      "deletedToast_other": "S-au șters {{count}} de fișiere ({{size}})",
-      "failed": "Curățarea media a eșuat"
+      "deletedToast_other": "S-au șters {{count}} de fișiere ({{size}})"
     },
     "diskCleanup": {
       "label": "Curățare automată",
@@ -366,8 +362,6 @@
     },
     "description": "Ce rulează această instanță și cum o poți actualiza.",
     "loading": "Se încarcă starea actualizării…",
-    "loadFailed": "Starea actualizării nu a putut fi încărcată.",
-    "copyFailed": "Copierea a eșuat. Selectează comanda și copiaz-o manual.",
     "running": {
       "label": "Rulează",
       "commit": "commit {{commit}} · ",
@@ -402,6 +396,9 @@
     "unreachable": {
       "title": "Actualizările nu au putut fi verificate",
       "description": "GitHub nu a putut fi contactat, așa că aceasta nu spune nimic despre existența unei actualizări. Instanța ta nu este afectată."
+    },
+    "unparseable": {
+      "description": "GitHub a răspuns cu ceva ce această versiune nu înțelege, așa că aceasta nu spune nimic despre existența unei actualizări. Consultă pagina de lansări sau rulează <code>./update.sh</code>."
     },
     "lastChecked": "Ultima verificare {{when}}",
     "noLookups": "Nu se fac verificări",
@@ -526,12 +523,6 @@
     "pending": {
       "message": "Versiunea {{version}} cere mai mult acces:",
       "approve": "Aprobă și actualizează"
-    },
-    "direct": {
-      "label": "Conectează jucătorii direct",
-      "hint": "Astfel, jucătorii își văd reciproc adresa IP. Când este dezactivat, totul trece prin acest server.",
-      "undecided": "Jocul cere acest lucru. Rămâne dezactivat până îl activezi.",
-      "aria": "Conectează direct jucătorii din {{name}}"
     }
   },
   "terms": {

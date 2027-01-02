@@ -26,6 +26,10 @@
     },
     "restartNow": "Şimdi yeniden başlat",
     "download": "İndir",
-    "later": "Daha sonra"
+    "later": "Daha sonra",
+    "opening": {
+      "installing": "{{version}} yükleniyor. Veyvox kendiliğinden yeniden açılır.",
+      "skip": "Şimdi aç, sonra güncelle"
+    }
   }
 }

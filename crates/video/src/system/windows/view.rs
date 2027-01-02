@@ -4,7 +4,13 @@
 //! (`WGL_NV_DX_interop2`, which those of every maker have). Between the two is a copy that only
 //! this process has: the other one is never kept waiting for something to be drawn.
 
-use std::{ffi::c_void, marker::PhantomData, mem::transmute, ptr::null_mut};
+use std::{
+    cell::RefCell,
+    ffi::c_void,
+    mem::transmute,
+    ptr::null_mut,
+    rc::{Rc, Weak},
+};
 
 use windows::{
     Win32::{
@@ -77,37 +83,94 @@ impl Functions {
     }
 }
 
+/// Direct3D for what OpenGL of this thread shows. It takes longer to open than a picture is
+/// shown, so everything that is shown at the same time has the same one.
+struct Desk {
+    device: ID3D11Device,
+    context: ID3D11DeviceContext,
+    functions: Functions,
+    opengl: HGLRC,
+    door: *mut c_void,
+}
+
+thread_local! {
+    static DESK: RefCell<Weak<Desk>> = const { RefCell::new(Weak::new()) };
+}
+
+impl Desk {
+    /// The one that is there, as long as it works, or another one.
+    fn get() -> Result<Rc<Self>> {
+        let open = DESK.with_borrow(Weak::upgrade);
+        if let Some(desk) = open.filter(|desk| desk.works()) {
+            return Ok(desk);
+        }
+        let desk = Rc::new(Self::open()?);
+        DESK.replace(Rc::downgrade(&desk));
+        Ok(desk)
+    }
+
+    fn open() -> Result<Self> {
+        let functions = Functions::load()?;
+        let (device, context) = device()?;
+        // SAFETY: the device is there, and the context is that of this thread. It is closed
+        // when this is dropped.
+        let (door, opengl) = unsafe { ((functions.open)(device.as_raw()), wglGetCurrentContext()) };
+        if door.is_null() {
+            return Err(Error::from_thread());
+        }
+        Ok(Self {
+            device,
+            context,
+            functions,
+            opengl,
+            door,
+        })
+    }
+
+    /// Whether OpenGL is still the same, and the card did not fail.
+    fn works(&self) -> bool {
+        // SAFETY: they take nothing.
+        self.is_current() && unsafe { self.device.GetDeviceRemovedReason() }.is_ok()
+    }
+
+    fn is_current(&self) -> bool {
+        // SAFETY: it takes nothing.
+        unsafe { wglGetCurrentContext() == self.opengl }
+    }
+}
+
+impl Drop for Desk {
+    fn drop(&mut self) {
+        // Without the window everything of its context is gone.
+        if self.is_current() {
+            // SAFETY: it was opened for this, and whatever used it is gone.
+            let _ = unsafe { (self.functions.close)(self.door) };
+        }
+    }
+}
+
 /// The texture of this process, for both.
 struct Bridge {
-    functions: Functions,
-    context: HGLRC,
-    door: *mut c_void,
+    desk: Rc<Desk>,
     texture: u32,
     object: *mut c_void,
     is_locked: bool,
 }
 
 impl Bridge {
-    fn new(device: &ID3D11Device, own: &ID3D11Texture2D) -> Result<Self> {
-        let functions = Functions::load()?;
-        // SAFETY: the context is that of this thread. What is opened and made here is closed
-        // when this is dropped, also if something below fails.
+    fn new(desk: Rc<Desk>, own: &ID3D11Texture2D) -> Result<Self> {
+        let (register, door) = (desk.functions.register, desk.door);
+        // SAFETY: the context is that of this thread. What is made here is taken away when this
+        // is dropped, also if something below fails.
         unsafe {
-            let door = (functions.open)(device.as_raw());
-            if door.is_null() {
-                return Err(Error::from_thread());
-            }
             let mut bridge = Self {
-                functions,
-                context: wglGetCurrentContext(),
-                door,
+                desk,
                 texture: 0,
                 object: null_mut(),
                 is_locked: false,
             };
             glGenTextures(1, &raw mut bridge.texture);
-            bridge.object =
-                (functions.register)(door, own.as_raw(), bridge.texture, GL_TEXTURE_2D, READ_ONLY);
+            bridge.object = register(door, own.as_raw(), bridge.texture, GL_TEXTURE_2D, READ_ONLY);
             if bridge.object.is_null() {
                 return Err(Error::from_thread());
             }
@@ -121,12 +184,12 @@ impl Bridge {
             return Ok(());
         }
         let change = if is_locked {
-            self.functions.lock
+            self.desk.functions.lock
         } else {
-            self.functions.unlock
+            self.desk.functions.unlock
         };
         // SAFETY: the object belongs to the door, and it is not locked twice.
-        unsafe { change(self.door, 1, &raw mut self.object) }.ok()?;
+        unsafe { change(self.desk.door, 1, &raw mut self.object) }.ok()?;
         self.is_locked = is_locked;
         Ok(())
     }
@@ -134,8 +197,7 @@ impl Bridge {
 
 impl Drop for Bridge {
     fn drop(&mut self) {
-        // SAFETY: it takes nothing.
-        if unsafe { wglGetCurrentContext() } != self.context {
+        if !self.desk.is_current() {
             // The window is gone, and everything of its context with it.
             return;
         }
@@ -143,10 +205,9 @@ impl Drop for Bridge {
         // SAFETY: all of it was made for this and is used nowhere else afterwards.
         unsafe {
             if !self.object.is_null() {
-                let _ = (self.functions.unregister)(self.door, self.object);
+                let _ = (self.desk.functions.unregister)(self.desk.door, self.object);
             }
             glDeleteTextures(1, &raw const self.texture);
-            let _ = (self.functions.close)(self.door);
         }
     }
 }
@@ -155,11 +216,11 @@ impl Drop for Bridge {
 pub(crate) struct CardView {
     /// Goes before the texture it is for.
     bridge: Bridge,
-    context: ID3D11DeviceContext,
+    /// Nothing but black before the first picture.
+    has_picture: bool,
     own: ID3D11Texture2D,
     theirs: ID3D11Texture2D,
     turn: IDXGIKeyedMutex,
-    of_this_thread: PhantomData<*const ()>,
 }
 
 fn device() -> Result<(ID3D11Device, ID3D11DeviceContext)> {
@@ -193,7 +254,8 @@ impl CardView {
     }
 
     fn look(place: &Place) -> Result<Self> {
-        let (device, context) = device()?;
+        let desk = Desk::get()?;
+        let device = &desk.device;
         let access = DXGI_SHARED_RESOURCE_READ | DXGI_SHARED_RESOURCE_WRITE;
         // SAFETY: the name lives until the call returns.
         let theirs: ID3D11Texture2D = unsafe {
@@ -221,32 +283,38 @@ impl CardView {
         unsafe { device.CreateTexture2D(&raw const about, None, Some(&raw mut own))? };
         let own = own.ok_or_else(Error::empty)?;
         Ok(Self {
-            bridge: Bridge::new(&device, &own)?,
-            context,
+            bridge: Bridge::new(desk, &own)?,
+            has_picture: false,
             own,
             turn: theirs.cast()?,
             theirs,
-            of_this_thread: PhantomData,
         })
     }
 
-    pub(crate) fn take(&mut self) -> std::result::Result<u32, Problem> {
+    /// The texture with the newest picture, `None` before there is one.
+    pub(crate) fn take(&mut self) -> std::result::Result<Option<u32>, Problem> {
         self.copy().map_err(|error| {
             tracing::info!(%error, "pictures of the graphics card are gone");
             Problem::Missing
         })?;
-        Ok(self.bridge.texture)
+        Ok(self.has_picture.then_some(self.bridge.texture))
     }
 
     fn copy(&mut self) -> Result<()> {
         if take_turn(&self.turn, PATIENCE)? {
             let copied = self.bridge.lock(false).map(|()| {
                 // SAFETY: both textures are of the same size and format, and it is our turn.
-                unsafe { self.context.CopyResource(&self.own, &self.theirs) };
+                unsafe {
+                    self.bridge
+                        .desk
+                        .context
+                        .CopyResource(&self.own, &self.theirs);
+                };
             });
             // SAFETY: it is our turn.
             unsafe { self.turn.ReleaseSync(KEY)? };
             copied?;
+            self.has_picture = true;
         }
         self.bridge.lock(true)
     }
@@ -348,7 +416,7 @@ mod tests {
         }
 
         let mut view = CardView::open(&place).unwrap();
-        let shown = colour(view.take().unwrap(), place.size);
+        let shown = colour(view.take().unwrap().unwrap(), place.size);
         assert!(
             shown[0] > 245 && shown[1] < 10 && shown[2] < 10,
             "{shown:?}"
@@ -357,10 +425,42 @@ mod tests {
         for light in [235, 16] {
             assert_eq!(show.show(&picture(whole, light, 128, 128), 640), Ok(None));
         }
-        let shown = colour(view.take().unwrap(), place.size);
+        let shown = colour(view.take().unwrap().unwrap(), place.size);
         assert!(shown.iter().all(|value| *value < 5), "{shown:?}");
         // It is there for as long as nothing newer is.
-        assert_eq!(colour(view.take().unwrap(), place.size), shown);
+        assert_eq!(colour(view.take().unwrap().unwrap(), place.size), shown);
+    }
+
+    #[test]
+    fn there_is_no_picture_before_the_first_one_was_copied() {
+        let mut show = Show::new(Way::Card);
+        let size = Size::new(320, 180);
+        let place = show.show(&picture(size, 235, 128, 128), 320);
+        let place = place.unwrap().unwrap();
+        if place.way == Way::Memory || use_opengl().is_none() || Functions::load().is_err() {
+            return;
+        }
+        let mut view = CardView::open(&place).unwrap();
+        // Somebody else has the picture for too long.
+        let other = CardView::open(&place).unwrap();
+        assert!(take_turn(&other.turn, PATIENCE).unwrap());
+        assert_eq!(view.take().unwrap(), None);
+
+        // SAFETY: it has the turn.
+        unsafe { other.turn.ReleaseSync(KEY) }.unwrap();
+        let shown = colour(view.take().unwrap().unwrap(), size);
+        assert!(shown.iter().all(|value| *value > 250), "{shown:?}");
+    }
+
+    #[test]
+    fn what_is_shown_together_opens_the_card_once() {
+        if use_opengl().is_none() || Functions::load().is_err() {
+            return;
+        }
+        let first = Desk::get().unwrap();
+        assert!(Rc::ptr_eq(&first, &Desk::get().unwrap()));
+        drop(first);
+        assert!(DESK.with_borrow(Weak::upgrade).is_none());
     }
 
     #[test]

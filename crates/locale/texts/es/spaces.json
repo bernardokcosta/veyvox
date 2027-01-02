@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Subir",
-      "previewAlt": "Vista previa del icono",
       "colorLabel": "Color del icono",
       "cropTitle": "Recortar icono del espacio",
       "uploadFailed": "No se pudo subir el icono"
@@ -41,7 +40,6 @@
       "categoryLabel": "Categoría",
       "noCategory": "Sin categoría",
       "nameRequired": "El nombre del canal es obligatorio",
-      "noSpaceSelected": "No se ha seleccionado ningún espacio",
       "submit": "Crear canal",
       "submitting": "Creando…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "nueva-categoría",
       "hint": "Una categoría agrupa canales en la lista.",
       "nameRequired": "El nombre de la categoría es obligatorio",
-      "noSpaceSelected": "No se ha seleccionado ningún espacio",
       "submit": "Crear categoría",
       "submitting": "Creando…"
     },
@@ -129,13 +126,11 @@
     },
     "shareLink": "O comparte un enlace",
     "generating": "Generando…",
-    "generateFailed": "No se pudo generar el enlace de invitación",
     "failure": {
       "inviteInvalid": "El enlace de invitación ya no es válido",
       "notAFriend": "No está en tu lista de amigos",
       "userNotFound": "No se encontró el usuario",
       "alreadyMember": "Ya es miembro",
-      "upstream": "No se pudo comprobar la invitación. Inténtalo de nuevo",
       "cannotInviteSelf": "No puedes invitarte a ti mismo",
       "invalidBody": "Solicitud no válida",
       "invalidTarget": "Destinatario no válido",
@@ -174,7 +169,6 @@
     }
   },
   "settings": {
-    "title": "Ajustes del espacio",
     "nav": {
       "general": "General",
       "management": "Gestión",
@@ -186,11 +180,8 @@
     },
     "discardChanges": "Descartar",
     "overview": {
-      "identity": "Identidad del espacio",
       "iconLabel": "Icono del espacio",
-      "iconAlt": "Icono del espacio",
       "colorLabel": "Color del icono",
-      "bannerLabel": "Banner del espacio",
       "bannerAlt": "Banner del espacio",
       "uploadBanner": "Subir banner (16:9)",
       "removeBanner": "Quitar banner",
@@ -204,22 +195,17 @@
         "prompt": "¿Quieres transferir la propiedad a <strong>{{name}}</strong>?",
         "button": "Transferir propiedad",
         "confirm": "Transferir",
-        "transferring": "Transfiriendo…",
-        "success": "Propiedad transferida a {{name}}",
-        "failed": "No se pudo transferir la propiedad"
+        "transferring": "Transfiriendo…"
       },
       "delete": {
         "description": "Elimina este espacio y todos sus datos definitivamente. Esta acción no se puede deshacer.",
         "button": "Eliminar espacio",
-        "confirmAgain": "Vuelve a hacer clic para confirmar la eliminación",
-        "failed": "No se pudo eliminar el espacio"
+        "confirmAgain": "Vuelve a hacer clic para confirmar la eliminación"
       }
     },
     "access": {
-      "title": "Acceso y descripción",
       "visibility": {
         "label": "Visibilidad",
-        "hint": "Controla cómo entran en este espacio las personas que tienen una invitación.",
         "options": {
           "private": {
             "label": "Privado",
@@ -243,8 +229,7 @@
       },
       "requests": {
         "title": "Solicitudes de acceso pendientes",
-        "empty": "No hay solicitudes de acceso pendientes",
-        "actionFailed": "La acción ha fallado"
+        "empty": "No hay solicitudes de acceso pendientes"
       }
     },
     "members": {
@@ -260,9 +245,6 @@
         "banDescription": "No podrá volver a entrar en este espacio hasta que se retire el bloqueo.",
         "kickDescription": "Podrá volver a entrar con un enlace de invitación."
       },
-      "updateRolesFailed": "No se pudieron actualizar los roles",
-      "kickFailed": "No se pudo expulsar al miembro",
-      "banFailed": "No se pudo bloquear al miembro",
       "rolesAboveYou": "Los roles de rango igual o superior a tu rol más alto están bloqueados.",
       "rolesUnheld": "No puedes asignar roles con permisos que no tengas.",
       "rolesManagedByBot": "El rol propio de un bot solo puede pertenecer a ese bot.",
@@ -300,9 +282,7 @@
     "listHeading": "Bloqueos ({{total}})",
     "bannedBy": "Bloqueado por {{moderator}} el {{date}}",
     "bannedByWithReason": "Bloqueado por {{moderator}} el {{date}}: {{reason}}",
-    "unban": "Retirar bloqueo",
-    "loadFailed": "No se pudieron cargar los bloqueos",
-    "unbanFailed": "No se pudo retirar el bloqueo al usuario"
+    "unban": "Retirar bloqueo"
   },
   "roles": {
     "title": "Roles",
@@ -337,14 +317,8 @@
     },
     "saved": "Rol guardado",
     "copy": "Copiar rol",
-    "copying": "Copiando…",
     "delete": "Eliminar rol",
-    "deleting": "Eliminando…",
     "confirmDelete": "¿Confirmar?",
-    "createFailed": "No se pudo crear el rol",
-    "saveFailed": "No se pudo guardar el rol",
-    "deleteFailed": "No se pudo eliminar el rol",
-    "copyFailed": "No se pudo copiar el rol",
     "unheldLocked": "Solo puedes activar o desactivar permisos que tengas. Los demás están bloqueados.",
     "unheldPermission": "No tienes este permiso",
     "copyUnheld": "Este rol tiene permisos que no tienes, así que no puedes copiarlo.",
@@ -421,11 +395,6 @@
     "addRole": "Añadir rol",
     "addMember": "Añadir miembro",
     "noMoreRoles": "No hay más roles que añadir",
-    "loadFailed": "No se pudieron cargar las excepciones",
-    "saveFailed": "No se pudieron guardar las excepciones",
-    "partialFailure_one": "No se pudo guardar {{count}} excepción",
-    "partialFailure_many": "No se pudieron guardar {{count}} excepciones",
-    "partialFailure_other": "No se pudieron guardar {{count}} excepciones",
     "unheldLocked": "Solo puedes activar o desactivar permisos que tengas. Los demás están bloqueados.",
     "unheldPermission": "No tienes este permiso",
     "removeUnheld": "Esta excepción establece permisos que no tienes. Solo alguien que los tenga puede quitarla.",
@@ -470,17 +439,14 @@
     "space": {
       "inviteCopied": "Enlace de invitación copiado al portapapeles",
       "inviteCopiedRequest": "Enlace de invitación copiado. Quienes lo abran podrán solicitar acceso.",
-      "inviteFailed": "No se pudo generar la invitación",
       "transferOwnership": "Transferir propiedad",
       "settings": "Ajustes del espacio",
       "leave": "Salir del espacio",
       "leaveConfirm": {
-        "title": "Salir del espacio",
         "titleNamed": "Salir de {{name}}",
         "description": "¿Seguro que quieres salir de este espacio? Necesitarás una invitación para volver a entrar."
       },
       "left": "Has salido del espacio",
-      "leaveFailed": "No se pudo salir del espacio",
       "voiceActive": "Hay gente en voz",
       "voiceHeading_one": "En voz — {{count}}",
       "voiceHeading_many": "En voz — {{count}}",
@@ -488,7 +454,6 @@
       "voiceMore_one": "{{count}} persona más en voz",
       "voiceMore_many": "{{count}} personas más en voz",
       "voiceMore_other": "{{count}} personas más en voz",
-      "voiceLoading": "Cargando…",
       "unreadMentions": "Menciones sin leer: {{n}}"
     },
     "dmList": {
@@ -532,7 +497,6 @@
   },
   "channels": {
     "resizeHandle": "Cambiar el tamaño de la lista de canales",
-    "loading": "Cargando canales",
     "create": "Crear canal",
     "add": "Crear canal o categoría",
     "settings": "Ajustes del canal",
@@ -550,9 +514,7 @@
       "description": "¿Seguro que quieres eliminar esta categoría? Sus canales pasarán a estar sin categoría. No se eliminará ningún canal."
     },
     "deleted": "Canal eliminado",
-    "deleteFailed": "No se pudo eliminar el canal",
-    "categoryDeleted": "Categoría eliminada",
-    "categoryDeleteFailed": "No se pudo eliminar la categoría"
+    "categoryDeleted": "Categoría eliminada"
   },
   "members": {
     "titleWithCount_one": "Miembros — {{count}}",
@@ -583,9 +545,6 @@
       "shownAs": "Apodo en este espacio: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Silenciar usuario"
-  },
   "main": {
     "selectChannel": "Selecciona un canal",
     "selectChannelHint": "Selecciona un canal de texto o de voz para empezar",
@@ -608,7 +567,6 @@
       "join": "Entrar al canal de voz"
     },
     "dm": {
-      "fallbackName": "Mensaje directo",
       "composerPlaceholder": "Mensaje para {{target}}",
       "calling": "Llamando a {{name}}…",
       "groupSettings": "Ajustes del grupo",
@@ -629,9 +587,7 @@
     "regularMember": "Pasarás a ser un miembro normal.",
     "transferring": "Transfiriendo…",
     "confirm": "Transferir",
-    "loading": "Cargando miembros…",
-    "success": "Propiedad transferida a {{name}}",
-    "failed": "No se pudo transferir la propiedad"
+    "success": "Propiedad transferida a {{name}}"
   },
   "notifications": {
     "open": "Ajustes de notificaciones",
@@ -657,7 +613,6 @@
     "mutedIndefinitely": "Silenciado hasta que lo reactives",
     "spaceMuted": "Este espacio está silenciado, por lo que sus canales también lo están.",
     "mutedIndicator": "Silenciado",
-    "saveFailed": "No se pudieron guardar los ajustes de notificaciones",
     "suppressEveryone": "Suprimir @everyone y @here",
     "suppressRoles": "Suprimir menciones de roles",
     "massHeading": "Menciones de grupo",

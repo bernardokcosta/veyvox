@@ -28,6 +28,7 @@ use tokio::{
     task::{JoinHandle, spawn_blocking},
     time::{Instant, sleep_until},
 };
+use veyvox_platform::links::Link;
 use veyvox_ui::{UpdateState, UpdateWay};
 use veyvox_update::{Arch, Key, Package, System, Version};
 
@@ -42,8 +43,12 @@ use self::{
 
 /// Its folder among the things of the app.
 const FOLDER: &str = "update";
-/// The start has more important things to load.
+/// The start has more important things to load, unless it waits for this.
 const FIRST: Duration = Duration::from_secs(10);
+/// How long the start waits to hear of a new version, and how long for the version itself. It
+/// comes in the background after that.
+const HEARS: Duration = Duration::from_secs(4);
+const LOADS: Duration = Duration::from_mins(2);
 /// How long it is said that there is nothing new.
 const SAID: Duration = Duration::from_secs(5);
 /// Nobody clicks more often in between.
@@ -61,12 +66,15 @@ const OTHER_KEY: &str = "VEYVOX_UPDATE_KEY";
 enum Wish {
     Look,
     Install,
+    GoOn,
 }
 
 /// What this app knows about newer versions of itself.
 pub(crate) struct Updater {
     way: Option<UpdateWay>,
     state: watch::Sender<UpdateState>,
+    /// Whether the start of the app waits for a new version.
+    waits: watch::Sender<bool>,
     wishes: mpsc::Sender<Wish>,
     shared: Arc<Mutex<Shared>>,
     driver: Mutex<Option<Driver>>,
@@ -82,6 +90,8 @@ struct Shared {
     next: Option<PathBuf>,
     /// The last thing that went wrong.
     trouble: Option<String>,
+    /// What the start before this one was to open, if it installed this version instead.
+    link: Option<Link>,
 }
 
 impl Updater {
@@ -92,6 +102,7 @@ impl Updater {
         let place = System::here().and_then(|system| Place::find(system, &traces));
         let settings = Settings {
             address: address(),
+            betas: betas(),
             // A copy that is being worked on asks nobody by itself.
             looks_by_itself: !cfg!(debug_assertions) || is_elsewhere(),
             way: way::way(&traces, place.as_ref(), key.is_some()),
@@ -99,6 +110,7 @@ impl Updater {
             computer: System::here().zip(Arch::here()),
             place,
             key,
+            link: std::env::args_os().find_map(|it| Link::read(it.to_str()?)),
         };
         Self::with(settings, Store::new(folder.join(FOLDER)))
     }
@@ -106,7 +118,11 @@ impl Updater {
     fn with(settings: Settings, store: Store) -> Self {
         let (wishes, heard) = mpsc::channel(WISHES);
         let state = watch::Sender::default();
-        let shared = Arc::<Mutex<Shared>>::default();
+        let waits = watch::Sender::default();
+        let shared = Arc::new(Mutex::new(Shared {
+            link: settings.own.and_then(|own| store.take_link(own)),
+            ..Shared::default()
+        }));
         Self {
             way: Some(settings.way),
             driver: Mutex::new(Some(Driver {
@@ -114,9 +130,12 @@ impl Updater {
                 store,
                 heard,
                 state: state.clone(),
+                waits: waits.clone(),
+                found_at: Arc::default(),
                 shared: Arc::clone(&shared),
             })),
             state,
+            waits,
             wishes,
             shared,
             task: Mutex::default(),
@@ -125,11 +144,12 @@ impl Updater {
 
     /// One that finds nothing and says this, for scripts.
     #[cfg(feature = "stage")]
-    pub(crate) fn pretended(told: Option<(UpdateWay, UpdateState)>) -> Self {
+    pub(crate) fn pretended(told: Option<(UpdateWay, UpdateState)>, waits: bool) -> Self {
         let (way, state) = told.unzip();
         Self {
             way,
             state: watch::Sender::new(state.unwrap_or_default()),
+            waits: watch::Sender::new(waits),
             wishes: mpsc::channel(WISHES).0,
             shared: Arc::default(),
             driver: Mutex::default(),
@@ -137,12 +157,29 @@ impl Updater {
         }
     }
 
+    /// A link that somebody opened when this version was not installed yet. Only once.
+    pub(crate) fn take_link(&self) -> Option<Link> {
+        self.shared.lock().link.take()
+    }
+
     /// Looks for new versions from now on. `leave` ends the app when one is being installed.
-    /// Needs a tokio runtime.
-    pub(crate) fn begin(&self, leave: impl Fn() + Send + Sync + 'static) {
+    /// At a start that somebody sees, a new version is installed at once. Needs a tokio runtime.
+    pub(crate) fn begin(&self, is_start: bool, leave: impl Fn() + Send + Sync + 'static) {
         if let Some(driver) = self.driver.lock().take() {
-            *self.task.lock() = Some(tokio::spawn(driver.run(Arc::new(leave))));
+            let machine = driver.machine(is_start);
+            self.waits.send_replace(machine.is_waited_for());
+            *self.task.lock() = Some(tokio::spawn(driver.run(machine, Arc::new(leave))));
         }
+    }
+
+    /// Whether the start of the app waits for a new version, now and from now on.
+    pub(crate) fn waits(&self) -> watch::Receiver<bool> {
+        self.waits.subscribe()
+    }
+
+    /// Somebody does not want to wait.
+    pub(crate) fn go_on(&self) {
+        self.wish(Wish::GoOn);
     }
 
     pub(crate) const fn way(&self) -> Option<UpdateWay> {
@@ -194,7 +231,10 @@ impl Updater {
 
 /// How this app gets new versions.
 struct Settings {
+    /// Where the files of the newest release for everybody are.
     address: Option<Url>,
+    /// Where a beta looks.
+    betas: Option<Betas>,
     looks_by_itself: bool,
     way: UpdateWay,
     place: Option<Place>,
@@ -202,6 +242,26 @@ struct Settings {
     /// The version of this app.
     own: Option<Version>,
     computer: Option<(System, Arch)>,
+    /// What this start is to open.
+    link: Option<Link>,
+}
+
+/// Where every release is, those to try out too.
+#[derive(Debug, Clone)]
+struct Betas {
+    /// Tells of them.
+    feed: Url,
+    /// Has a folder for each.
+    releases: Url,
+}
+
+fn betas() -> Option<Betas> {
+    // Another place has one release.
+    (!is_elsewhere()).then_some(())?;
+    Some(Betas {
+        feed: source::FEED.parse().ok()?,
+        releases: engine::RELEASES.parse().ok()?,
+    })
 }
 
 fn key(text: Option<&str>) -> Option<Key> {
@@ -247,21 +307,39 @@ struct Driver {
     store: Store,
     heard: mpsc::Receiver<Wish>,
     state: watch::Sender<UpdateState>,
+    waits: watch::Sender<bool>,
+    /// The release that the last answer was about.
+    found_at: Arc<Mutex<Option<Source>>>,
     shared: Arc<Mutex<Shared>>,
 }
 
 impl Driver {
-    async fn run(mut self, leave: Leave) {
+    fn machine(&self, is_start: bool) -> Machine {
+        let way = self.settings.way;
+        if is_start && self.settings.looks_by_itself && self.settings.address.is_some() {
+            Machine::at_start(way, self.store.tried())
+        } else {
+            Machine::new(way)
+        }
+    }
+
+    async fn run(mut self, mut machine: Machine, leave: Leave) {
         let source = self.settings.address.clone().map(Source::new);
-        let Some(Ok(source)) = source else {
+        let Some(Ok(home)) = source else {
             tracing::error!("nobody can look for new versions");
+            self.waits.send_replace(false);
             return;
         };
-        let mut machine = Machine::new(self.settings.way);
         let mut received = watch::Sender::new(0).subscribe();
         let mut gauge = Gauge::new();
         let mut work: Work = Box::pin(std::future::pending());
-        let mut look_at = Instant::now() + FIRST;
+        let begun = Instant::now();
+        let mut look_at = if machine.is_waited_for() {
+            begun
+        } else {
+            begun + FIRST
+        };
+        let mut waits_until = begun + HEARS;
         let mut read_at = None::<Instant>;
 
         loop {
@@ -273,13 +351,15 @@ impl Driver {
                 wish = self.heard.recv() => match wish {
                     Some(Wish::Look) => News::Look,
                     Some(Wish::Install) => News::Install,
+                    Some(Wish::GoOn) => News::GoOn,
                     None => return,
                 },
                 Ok(()) = received.changed() => gauge.read(*received.borrow_and_update()),
+                () = sleep_until(waits_until), if machine.is_waited_for() => News::GoOn,
                 () = sleep_until(look_at), if self.settings.looks_by_itself => News::Look,
                 () = sleep_until(read_at.unwrap_or(look_at)), if read_at.is_some() => News::Read,
             };
-            let goes_on = matches!(news, News::Received { .. } | News::Read);
+            let goes_on = matches!(news, News::Received { .. } | News::Read | News::GoOn);
             let task = machine.hear(news);
             if !goes_on {
                 look_at = Instant::now() + machine.wait();
@@ -288,19 +368,28 @@ impl Driver {
             read_at = is_said.then(|| read_at.unwrap_or_else(|| Instant::now() + SAID));
             self.show(&machine);
             match task {
-                Some(Task::Look) => work = self.look(source.clone()),
+                Some(Task::Look) => work = self.look(home.clone()),
                 Some(Task::Load(package)) => {
+                    waits_until = Instant::now() + LOADS;
+                    let source = self.found_at.lock().clone();
+                    let source = source.unwrap_or_else(|| home.clone());
                     let (tell, hear) = watch::channel(0);
                     (received, gauge) = (hear, Gauge::new());
-                    work = self.load(source.clone(), package, tell);
+                    work = self.load(source, package, tell);
                 }
-                Some(Task::Install(package)) => work = self.install(package, Arc::clone(&leave)),
+                Some(Task::Install(package)) => {
+                    let by_itself = machine.offered().filter(|_| machine.is_waited_for());
+                    work = self.install(package, by_itself, Arc::clone(&leave));
+                }
                 None => {}
             }
         }
     }
 
     fn show(&self, machine: &Machine) {
+        let waits = machine.is_waited_for();
+        self.waits
+            .send_if_modified(|before| std::mem::replace(before, waits) != waits);
         let place = self.settings.place.clone();
         self.shared.lock().ready = place
             .zip(machine.ready().cloned())
@@ -319,8 +408,23 @@ impl Driver {
         let (key, place) = (self.settings.key.clone(), self.settings.place.clone());
         let (own, computer) = (self.settings.own, self.settings.computer);
         let store = self.store.clone();
+        let betas = self.settings.betas.clone();
+        let betas = betas.filter(|_| own.is_some_and(Version::is_beta));
+        let found_at = Arc::clone(&self.found_at);
         Box::pin(async move {
-            let release = source.release(key.as_ref()).await;
+            let source = match betas {
+                Some(betas) => of_all(&source, betas).await,
+                None => Ok(source),
+            };
+            let release = match &source {
+                Ok(source) => source.release(key.as_ref()).await,
+                Err(_) => Ok(Release::Unlisted),
+            };
+            // Whatever went wrong first is what went wrong.
+            let release = source.and_then(|source| {
+                *found_at.lock() = Some(source);
+                release
+            });
             let offer = release.map(|release| match (release, own) {
                 (Release::Signed(list), Some(own)) => {
                     way::offer(&list, own, place.as_ref(), computer)
@@ -348,13 +452,21 @@ impl Driver {
         })
     }
 
-    fn install(&self, package: Package, leave: Leave) -> Work {
+    /// Installs a package. `by_itself` is its version if nobody asked for it.
+    fn install(&self, package: Package, by_itself: Option<Version>, leave: Leave) -> Work {
         let Some(place) = self.settings.place.clone() else {
             return Box::pin(std::future::ready(News::NotInstalled));
         };
         let (store, shared) = (self.store.clone(), Arc::clone(&self.shared));
+        let link = self.settings.link.clone();
         Box::pin(async move {
-            let installed = spawn_blocking(move || install(&place, &store, &package, true));
+            let installed = spawn_blocking(move || {
+                if let Some(version) = by_itself {
+                    // Without the note every start could end like this one.
+                    store.note_try(version, link.as_ref())?;
+                }
+                install(&place, &store, &package, true)
+            });
             let installed = installed
                 .await
                 .unwrap_or_else(|error| Err(Trouble::Disk(std::io::Error::other(error))));
@@ -370,6 +482,13 @@ impl Driver {
             }
         })
     }
+}
+
+/// The newest of all releases, for who has a beta.
+async fn of_all(source: &Source, betas: Betas) -> Result<Source, Trouble> {
+    let newest = source.newest(betas.feed).await?;
+    let folder = newest.and_then(|version| betas.releases.join(&format!("v{version}/")).ok());
+    Ok(folder.map_or_else(|| source.clone(), |folder| source.at(folder)))
 }
 
 /// Keeps why something went wrong.

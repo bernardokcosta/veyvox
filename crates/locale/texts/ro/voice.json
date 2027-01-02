@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Accesul la microfon a fost refuzat. Te-ai alăturat ca ascultător — atinge „Permite microfonul” pentru a acorda accesul.",
-    "micRestoreFailed": "Microfonul nu a putut fi restabilit",
     "micPermissionRevoked": "Permisiunea pentru microfon a fost revocată",
     "micDisconnectedDefault": "Microfonul s-a deconectat — s-a trecut la implicitul sistemului",
     "micDisconnected": "Microfonul s-a deconectat",
@@ -11,255 +9,6 @@
     "cameraDisconnected": "Camera s-a deconectat",
     "joinedOtherSession": "Vocea s-a deconectat — te-ai alăturat din altă sesiune",
     "outputDisconnectedDefault": "Difuzorul s-a deconectat — s-a trecut la implicitul sistemului"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Pizza nebună",
-      "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea. Alege pentru fiecare mână un număr de la 1 la 5 cu șanse egale și ia atâtea cărți, sau mai puține pentru a lăsa cel puțin una. Fiecare carte merge aleatoriu la alt jucător cu șanse egale; poți primi mai mult de cinci în total. Schimbul durează 5 secunde; cărțile transferate păstrează făina chiar și după ce sunt jucate.",
-      "resolving": "Pizza nebună amestecă mâinile…",
-      "floured": "Acoperită cu făină"
-    },
-    "monarch": {
-      "title": "Monarh",
-      "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea activă. Te obligă să alegi un alt jucător și să schimbi toată mâna cu el. Ca ultimă carte câștigi imediat fără schimb.",
-      "chooseTarget": "Decretul Monarhului",
-      "chooseSubtitle": "Alege jucătorul cu care schimbi toată mâna",
-      "swapWith": "Schimbă mâna cu {{name}}",
-      "swapped": "{{actor}} a schimbat mâna cu {{target}}!",
-      "banner": "Monarhia a început!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea activă. Elimină toate cărțile speciale și de acțiune din mâna jucătorului următor (+2, Inversare, Blocare, Joker, +4 și rare) și le înlocuiește pe fiecare cu o carte numerică aleatorie din teanc, păstrând același număr de cărți. Jucată ca ultimă carte câștigă imediat.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} a luat Zika! 1 carte specială înlocuită cu una normală.",
-      "swapped": "{{target}} a luat Zika! {{amount}} cărți speciale înlocuite cu cărți normale.",
-      "escaped": "{{target}} a scăpat de Zika! Avea deja doar cărți normale.",
-      "showcaseTitle": "Mâna ta a fost lovită de Zika!",
-      "showcaseSubtitle": "Cărți speciale înlocuite cu cărți numerice aleatorii"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Poate fi jucată peste orice culoare sau număr fără a schimba culoarea activă. Găina zboară peste mâna următorului jucător și acoperă 1 până la 4 cărți aleatorii cu ou. Pot fi jucate pe nevăzute: dacă se potrivește, merge pe masă cu o urmă ușoară; dacă nu, rămâne descoperită în mână cu o urmă ușoară și tragi 2 cărți. Ca ultimă carte câștigi imediat.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} a primit un ou! 1 carte este acoperită cu ou.",
-      "egged": "{{target}} a primit ouă! {{amount}} cărți sunt acoperite cu ou.",
-      "escaped": "{{target}} avea deja toate cărțile acoperite cu ou!",
-      "coveredCard": "Carte acoperită cu ou",
-      "stainedCard": "pătată cu ou",
-      "missBanner": "Ou spart!",
-      "miss": "{{name}} a greșit pe nevăzute și trage {{amount}} cărți!"
-    },
-    "intoxicated": {
-      "title": "Amețit",
-      "instruction": "Amețit în această tură: 50% șanse să greșești cartea sau culoarea jokerului.",
-      "affected": "{{name}} este sub efectul amețelii.",
-      "miss": "{{name}} a greșit și a tras {{amount}}. Cărțile rămân în mână.",
-      "colorChanged": "{{name}} a ales altă culoare sub efectul amețelii.",
-      "rules": "O carte rară, jucabilă peste orice culoare sau simbol fără să schimbe culoarea. Următorul jucător este amețit o tură: o carte obișnuită are 50% șanse să eșueze, ambele cărți rămân în mână, trage două și pasează. Un joker are în schimb 50% șanse să aleagă una dintre celelalte trei culori, fără această penalizare suplimentară. Efectul se termină după tură."
-    },
-    "guide": {
-      "subtitle": "Învață masa, citește cărțile, fă următoarea mutare.",
-      "contents": "Cuprinsul ghidului",
-      "sections": {
-        "start": "Început",
-        "turn": "Rândul tău",
-        "special": "Cărți de acțiune",
-        "juno": "Strigă JUNO",
-        "memory": "Cărți speciale",
-        "score": "Rezultate și XP",
-        "table": "La masă"
-      },
-      "start": {
-        "goal": "Fii primul jucător care rămâne fără cărți.",
-        "deal": "Toată lumea începe cu șapte cărți. Sunt patru culori; pachetul clasic are 108 cărți. Prima carte întoarsă cu fața în sus este un număr, iar jocul începe în sensul acelor de ceasornic.",
-        "setup": "Juno are de la două la șase locuri într-un canal vocal al spațiului. Gazda creează masa și începe runda după ce jucătorii s-au alăturat."
-      },
-      "turn": {
-        "match": "Potrivește culoarea activă sau numărul ori simbolul ultimei cărți. Un joker permis este o altă variantă de a juca. Toate aceste exemple se potrivesc cu un 5 albastru:",
-        "draw": "Poți trage o singură carte, nu continua să tragi până când se potrivește ceva. Dacă noua carte este jucabilă, joacă acea carte sau treci; nu poți juca altă carte din mână după ce ai tras. Dacă nu se potrivește, rândul tău se încheie automat. Nu poți pur și simplu să treci înainte de a trage o carte jucabilă.",
-        "clock": "Ai {{seconds}} secunde pentru întregul rând, inclusiv pentru alegerea de după tragere. Când timpul se termină, tragi una și treci; dacă ai tras deja, doar treci. Strigarea JUNO nu repornește cronometrul. Blestemul memoriei are o altă penalizare de timp."
-      },
-      "examples": {
-        "top": "5 albastru · ultima carte",
-        "color": "9 albastru · aceeași culoare",
-        "number": "5 roșu · același număr",
-        "wild": "Joker · alege o culoare"
-      },
-      "effects": {
-        "skip": "Jucătorul următor își pierde rândul. Cu doi jucători, joci din nou.",
-        "reverse": "Inversează direcția de joc. Cu doi jucători, astfel îl sari pe adversar, deci joci din nou.",
-        "draw2": "Jucătorul următor trage două cărți și își pierde rândul. Nu poate răspunde cu altă carte de tragere.",
-        "wild": "Joacă peste orice culoare sau simbol și alege următoarea culoare activă.",
-        "draw4": "Alege o culoare; jucătorul următor trage patru și își pierde rândul. Poți juca această carte doar dacă nu ai nicio carte de culoarea activă, chiar dacă un număr sau simbol de altă culoare s-ar potrivi.",
-        "limits": "Fără suprapunere și fără contestarea cărții +4. Dacă ultima carte este +2 sau +4, penalizarea de tragere se aplică în continuare înainte de calcularea clasamentului final."
-      },
-      "announce": "Cu două cărți, apasă sigla JUNO înainte de a juca până rămâi cu o singură carte. Acesta este un buton, nu recunoaștere vocală. O strigare târzie nu repară un anunț ratat, iar primirea de cărți îți anulează strigarea anterioară.",
-      "reporting": {
-        "unknown": "Aceasta depinde de masă: gazdele mai noi folosesc raportările jucătorilor, iar cele mai vechi folosesc penalizarea automată descrisă mai jos. Regula activă este confirmată când masa este disponibilă.",
-        "detail": "Prima raportare validă îl face pe cel acuzat să tragă două cărți fără a schimba rândul curent sau a-i reseta cronometrul. Poți raporta în afara rândului tău, dar nu te poți raporta pe tine. Spectatorii nu pot raporta. Ocazia se încheie la zece secunde, când cel acuzat primește cărți sau pleacă, ori când runda se termină. O victorie nu este niciodată redeschisă de o raportare."
-      },
-      "memory": {
-        "intro": "Un pachet îmbunătățit adaugă exact o carte rară Alzheimer la cele 108 clasice. Joacă-o peste orice carte: păstrează culoarea activă și îl face pe jucătorul următor din direcția curentă să joace orb. Doar mâna acelui jucător, cartea din mijloc și culoarea activă sunt ascunse.",
-        "play": "Alege una dintre cărțile tale ascunse fără a o previzualiza. O potrivire legală sau un joker permis ridică blestemul și aplică efectul normal al cărții. Un joker orb păstrează culoarea moștenită fără selector de culoare; restricția pentru +4 se aplică în continuare.",
-        "miss": "O alegere greșită păstrează cartea încercată ascunsă în mână, trage două, ridică blestemul și trece o dată. Epuizarea timpului trage de asemenea două, ridică blestemul și trece.",
-        "limits": "Nu poți trage sau trece pentru a evita încercarea oarbă. Raportările nu vindecă blestemul. Dacă cartea de memorie este ultima ta carte, câștigi fără a lăsa alt jucător blestemat.",
-        "inactive": "Inactivă în această rundă: pachetul clasic nu conține rara carte de memorie.",
-        "lobby": "Cartea rară este activată doar când clienții tuturor jucătorilor umani o acceptă. O masă cu versiuni mixte poate folosi pachetul clasic; pachetul rămâne fix pentru acea rundă."
-      },
-      "score": {
-        "ranking": "Prima mână goală câștigă. Ceilalți jucători care termină sunt clasați după numărul de cărți rămase, inclusiv după eventuala penalizare de tragere pentru ultima carte.",
-        "award": "XP acordat",
-        "ties": "Egalitățile împart același loc și aceeași XP: doi jucători clasați pe locul al doilea primesc amândoi 80 XP de bază, iar locul următor este al patrulea. Contează doar rundele finalizate doar cu oameni și cu un câștigător; doar câștigătorul primește o victorie. Plecarea timpurie nu aduce loc sau XP.",
-        "practice": "O rundă începută cu un bot rămâne antrenament, chiar dacă botul pleacă ulterior: nu se acordă XP, victorii sau runde clasate. XP aparține acestui spațiu și însumează canalele sale vocale, nu alte spații.",
-        "pending": "Cât timp rezultatele sunt salvate, XP este încă în așteptare, nu deja câștigată. O masă nouă devine disponibilă după ce rezultatul a fost soluționat."
-      },
-      "table": {
-        "seats": "O rundă în desfășurare poate fi urmărită, dar jucătorii noi nu pot ocupa un loc la mijlocul ei. După rezultat, gazda deschide un lobby nou; toți ceilalți se alătură explicit acelei mese noi.",
-        "leave": "Părăsirea jocului îți eliberează locul și readuce cărțile în teancul de tragere, dar nu te deconectează de la voce. Întoarcerea la mozaic doar ascunde masa: nu părăsește jocul. Cu mai puțin de doi jucători, runda se termină fără câștigător.",
-        "deck": "Când teancul de tragere se epuizează, cărțile aruncate sunt amestecate înapoi, cu excepția celei de sus. O penalizare trage doar cărțile disponibile dacă suma completă nu poate fi furnizată. Dacă un ciclu complet nu are nici tragere disponibilă, nici joc legal, runda se termină la egalitate, fără XP.",
-        "connection": "O scurtă reconectare vocală îți păstrează locul doar cât timp perioada de grație pentru reconectare existentă rămâne valabilă. Mesele live sunt temporare: repornirea serverului le încheie.",
-        "expiry": "O rundă expiră și după două ore, fără câștigător sau XP. Nici rundele care se termină pentru că jucătorii au plecat sau nu mai există mutări nu acordă XP."
-      }
-    },
-    "settings": {
-      "title": "Setările Juno",
-      "languageGroup": "Limbă",
-      "language": "Limba jocului",
-      "automatic": "Automat (Veyvox)",
-      "automaticDubbing": "Automat (Veyvox)",
-      "dubbing": "Dublaj și textul cărților",
-      "brazilianPortuguese": "Portugheză (Brazilia)",
-      "audioGroup": "Audio",
-      "effects": "Efecte sonore",
-      "music": "Muzică de fundal",
-      "autoplayBlocked": "Browserul a întrerupt muzica. Apasă redare pentru a o activa.",
-      "musicFailed": "Muzica nu a putut fi redată. Poți încerca din nou.",
-      "playMusic": "Redă muzica"
-    },
-    "memory": {
-      "title": "Memorie încețoșată",
-      "hiddenCard": "Carte ascunsă {{number}}",
-      "hiddenPile": "Ultima carte ascunsă",
-      "instruction": "Joacă orb. O greșeală trage două și trece.",
-      "affected": "{{name}} este sub blestemul memoriei.",
-      "miss": "{{name}} a făcut o încercare oarbă nevalidă și a tras {{amount}}.",
-      "rules": "O carte rară Alzheimer păstrează culoarea curentă și ascunde mâna și culoarea jucătorului următor. Joacă o carte oarbă: o culoare corectă sau un joker legal ridică blestemul; o greșeală păstrează cartea în mână, trage două și trece. Nu poți trage sau trece pentru a scăpa; și epuizarea timpului trage două. Un joker orb păstrează culoarea curentă. Efectul se încheie când se termină runda sau participarea jucătorului afectat."
-    },
-    "addBot": "Adaugă un jucător computer",
-    "removeBot": "Elimină jucătorul computer {{name}}",
-    "botName": "Bot Juno {{number}}",
-    "practice": "Antrenament",
-    "practiceHint": "Rundele cu jucători computer sunt antrenament: nu se acordă XP, victorii sau runde clasate.",
-    "nextTurn": "Jucătorul următor",
-    "turnTime": "Timp rămas în acest rând",
-    "announcedBy": "{{name}} a strigat JUNO!",
-    "report": "Raportează",
-    "reportPlayer": "Raportează pe {{name}} pentru JUNO ratat",
-    "reportTime": "{{seconds}} secunde rămase pentru raportare",
-    "reportConfirmed": "{{reporter}} a raportat pe {{target}} pentru JUNO ratat: +{{amount}}.",
-    "legacyJunoRules": "Cu două cărți, apasă butonul JUNO înainte de a juca până rămâi cu o singură carte; altfel tragi două.",
-    "reportRules": "Cu două cărți, apasă JUNO înainte de a juca până rămâi cu o singură carte. Dacă uiți, alt jucător de la masă te poate raporta în 10 secunde pentru o tragere de două cărți. Fără raport, fără penalizare. Jocul continuă; primirea de cărți, plecarea sau terminarea rundei închide fereastra. Boții nu raportează niciodată automat.",
-    "rankingTitle": "Clasamentul spațiului",
-    "spaceRanking": "Clasament · {{space}}",
-    "roundResults": "Rezultatele rundei",
-    "victory": "Victorie!",
-    "xpEarned": "+{{xp}} XP câștigați",
-    "totalXp": "XP total",
-    "rank": "Poziție",
-    "noRank": "Încă neclasat",
-    "yourStats": "Progresul tău",
-    "winsLabel": "Victorii",
-    "roundsLabel": "Runde",
-    "wins_one": "{{count}} victorie",
-    "wins_few": "{{count}} victorii",
-    "wins_other": "{{count}} de victorii",
-    "rounds_one": "{{count}} rundă",
-    "rounds_few": "{{count}} runde",
-    "rounds_other": "{{count}} de runde",
-    "emptyRanking": "Încă nicio rundă finalizată. Joacă prima rundă pentru a începe clasamentul acestui spațiu.",
-    "creditPending": "Se salvează XP pentru această rundă. Te rugăm să aștepți înainte de a începe un lobby nou.",
-    "abandoned": "Ai părăsit runda",
-    "unranked": "Fără XP în această rundă",
-    "rankingUnavailable": "Serverul acestui spațiu nu acceptă încă clasamentul Juno.",
-    "backToGame": "Înapoi la masă",
-    "previousPage": "Pagina anterioară",
-    "nextPage": "Pagina următoare",
-    "scoreHint": "XP Juno aparține acestui spațiu, în toate canalele sale vocale.",
-    "scoreRules": "Locul 1: 120 XP · Locul 2: 80 XP · Locul 3: 40 XP · Locul 4: 20 XP · Locul 5: 10 XP · Locul 6: 5 XP bază plus bonusuri mici. Egalitățile împart locul și XP. Contează doar rundele finalizate cu un câștigător; plecarea timpurie nu aduce XP.",
-    "chooseGame": "Alege un joc pentru a juca cu persoanele din apelul tău.",
-    "name": "Juno",
-    "games": "Jocuri",
-    "open": "Deschide Juno",
-    "tagline": "O mică rivalitate prietenoasă",
-    "invitation": "Următoarea ta rundă începe aici",
-    "description": "Potrivește culori, întoarce jocul și fii primul care își golește mâna. Un joc de cărți original pentru 2–6 persoane din acest canal vocal.",
-    "create": "Creează o masă",
-    "lobbyTitle": "Ia loc",
-    "lobbyHint": "Toți cei din apel se pot alătura. Gazda începe când masa este pregătită.",
-    "join": "Alătură-te mesei",
-    "leave": "Părăsește jocul",
-    "leaveConfirm": "Părăsești acest joc? Locul și mâna ta vor fi eliberate. Vei rămâne în apel.",
-    "start": "Începe runda",
-    "rematch": "Deschide un lobby nou",
-    "waitingHost": "Se așteaptă ca gazda să înceapă…",
-    "seats": "{{occupied}} / {{max}} locuri",
-    "emptySeat": "Loc disponibil",
-    "full": "Masă plină",
-    "host": "Gazdă",
-    "ready": "Pregătit",
-    "you": "(tu)",
-    "players": "Jucători",
-    "inProgress": "Rundă în desfășurare",
-    "mosaic": "Înapoi la mozaic",
-    "reconnecting": "Se reconectează la apel. Locul tău este păstrat în perioada de grație pentru reconectarea vocală.",
-    "yourTurn": "Rândul tău",
-    "theirTurn": "Urmează {{name}}",
-    "yourHand": "Mâna ta",
-    "playHint": "Alege o carte evidențiată sau trage una",
-    "waitHint": "Planifică-ți următoarea mutare",
-    "drawnHint": "Joacă doar cartea pe care tocmai ai tras-o sau treci",
-    "draw": "Trage una",
-    "pass": "Treci",
-    "drawPile": "Teanc de tragere",
-    "discardPile": "Ultima carte",
-    "playCard": "Joacă {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Alege următoarea culoare",
-    "sayJuno": "Spune Juno înainte de a juca",
-    "missedJuno": "Fără strigare Juno: penalizare de două cărți.",
-    "lastPlay": "{{name}} a jucat {{card}}.",
-    "activeColor": "Culoare: {{color}}",
-    "clockwise": "Sensul acelor de ceasornic",
-    "counterclockwise": "Sens invers acelor de ceasornic",
-    "spectating": "Urmărești. Alătură-te următorului lobby pentru a juca.",
-    "winner": "{{name}} câștigă!",
-    "finished": "Rundă finalizată",
-    "results": {
-      "playersLeft": "Nu sunt destui jucători pentru a continua. Niciun câștigător în această rundă.",
-      "stalemate": "Nu se pot trage sau juca cărți. Această rundă este la egalitate.",
-      "expired": "Această masă a atins limita de două ore. Deschide un lobby nou."
-    },
-    "cardCount_one": "{{count}} carte",
-    "cardCount_few": "{{count}} cărți",
-    "cardCount_other": "{{count}} de cărți",
-    "colors": {
-      "coral": "Roșu",
-      "amber": "Galben",
-      "mint": "Verde",
-      "sky": "Albastru"
-    },
-    "faces": {
-      "skip": "Sari",
-      "reverse": "Inversează",
-      "draw2": "Trage două",
-      "wild": "Joker",
-      "draw4": "Joker trage patru",
-      "memory": "Alzheimer"
-    },
-    "rules": "Cum se joacă",
-    "rulesText": "Fiecare jucător primește 7 cărți. Potrivește culoarea sau simbolul ultimei cărți ori joacă un joker și alege o culoare. Golește-ți mâna pentru a câștiga.\nCartea Sari îl sare pe jucătorul următor; Inversează schimbă direcția (cu doi jucători, îl sare). +2 și +4 trag imediat cărți pentru jucătorul următor și îi sar rândul. Fără suprapunere. +4 este permis doar când nu ai nicio carte de culoarea activă; fără contestări.\nTrage una: joacă doar noua carte dacă se potrivește sau treci. O tragere nejucabilă trece automat.\nAi 45 de secunde pe rând. Epuizarea timpului trage una și trece; după ce ai tras, doar trece. Dacă cineva pleacă, cărțile sale se întorc în pachet; mai puțin de doi jucători încheie runda fără câștigător. O scurtă reconectare vocală îți păstrează locul. Repornirea serverului încheie jocurile.",
-    "comingSoon": "În curând"
   },
   "soundboard": {
     "title": "Soundboard",
@@ -392,8 +141,7 @@
       "microphone": "Microfon",
       "camera": "Cameră",
       "screen": "Ecran",
-      "screenAudio": "Audio ecran",
-      "unknown": "Necunoscut"
+      "screenAudio": "Audio ecran"
     },
     "remoteParticipant": "La distanță",
     "acceleration": {
@@ -416,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Permisiunea de a partaja fără marginea de capturare Windows a fost refuzată. Partajarea este blocată.",
-      "deniedSystem": "Windows sau un administrator a blocat capturarea fără margini. Permite accesul înainte de a încerca din nou.",
-      "notDeclared": "Această instalare desktop nu poate solicita capturarea fără margini. Actualizează sau repară aplicația desktop.",
-      "unsupported": "Această aplicație desktop sau versiune de Windows nu poate garanta capturarea SDR fără margini. Actualizează înainte de a partaja cu opțiunea „Forțează SDR”.",
-      "cancelled": "Cererea de capturare fără margini a fost anulată. Nu a fost pornit niciun flux.",
-      "timeout": "Windows nu a finalizat la timp cererea de permisiune. Nu a fost pornit niciun flux.",
-      "failed": "Permisiunea de capturare fără margini nu a putut fi confirmată. Partajarea rămâne blocată.",
-      "requestAgain": "Solicită din nou permisiunea"
-    },
     "title": "Partajează ecranul",
     "tabs": {
       "screens": "Ecrane",
@@ -443,13 +181,10 @@
     "choose": "Alege",
     "chooseAgain": "Alege altceva",
     "preview": "Previzualizează",
-    "audioNeedsRepick": "Setarea pentru audio de sistem se aplică după ce alegi din nou.",
     "cancelled": "Nu s-a ales nimic.",
     "unsupported": "Acest browser nu poate partaja ecranul.",
     "unsupportedAndroid": "Partajarea ecranului pe Android necesită Android 10 sau o versiune mai nouă și o aplicație Veyvox actualizată prin HTTPS.",
     "captureFailed": "Captura nu a putut fi pornită.",
-    "startFailed": "Fluxul nu a putut fi pornit.",
-    "audioCaptureFailed": "Captura nu a putut fi pornită cu audio de sistem. Dezactivează audio de sistem dacă sistemul tău nu îl acceptă.",
     "start": "Pornește transmisia",
     "subtitle": "Alege ce vrei să partajezi și începe. Calitatea se ajustează singură.",
     "stageIdle": "Nimic selectat încă",
@@ -457,8 +192,7 @@
     "permissionHintMac": "macOS blochează capturarea ecranului până când Veyvox are permisiunea Înregistrare ecran. Acordă-o în Setări sistem → Confidențialitate și securitate → Înregistrare ecran, apoi încearcă din nou.",
     "retrySources": "Încearcă din nou",
     "kind": {
-      "monitor": "Ecran",
-      "window": "Fereastră"
+      "monitor": "Ecran"
     }
   },
   "streamSettings": {
@@ -512,7 +246,6 @@
     "softwareH264Fallback": "Codarea hardware H264 nu este disponibilă. Se folosește OpenH264 software; VP9 poate funcționa mai bine."
   },
   "stream": {
-    "sharingYourScreen": "Îți partajezi ecranul",
     "quality": "Calitatea transmisiei",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Volumul transmisiei",
@@ -539,18 +272,15 @@
     "publisherNetwork": "Rețeaua celui care transmite este instabilă",
     "publisherCpu": "Calculatorul celui care transmite nu poate codifica video suficient de repede",
     "viewerNetwork": "Conexiunea ta este instabilă",
-    "reconnecting": "Conexiune pierdută — se reconectează…",
-    "unknown": "Conexiunea este instabilă; partea afectată nu a putut fi determinată"
+    "reconnecting": "Conexiune pierdută — se reconectează…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Conexiunea ta este instabilă",
-    "participantNetwork": "{{name}} are o conexiune instabilă",
     "reconnecting": "Conexiunea la serverul vocal a fost întreruptă — se reconectează…"
   },
   "channelDuration": "Canal activ de {{duration}}",
   "controls": {
     "hideNonVideo": "Ascunde participanții fără video",
-    "showNonVideo": "Afișează participanții fără video",
     "spaceMutedSelfMuted": "Microfon oprit pentru spațiu (oprit de tine)",
     "unmuteShortcut": "Pornește microfonul (M)",
     "muteShortcut": "Oprește microfonul (M)",
@@ -589,11 +319,6 @@
   "camera": {
     "front": "Frontală",
     "rear": "Spate",
-    "auto": "Automat",
-    "autoSystemDefault": "Automat (implicitul sistemului)",
-    "selected": "Camera selectată",
-    "fallbackName": "Cameră {{index}}",
-    "select": "Selectează camera",
     "switch": "Schimbă camera",
     "turnOn": "Pornește camera",
     "turnOff": "Oprește camera"
@@ -603,14 +328,12 @@
     "peopleInVoice_few": "{{count}} persoane în voce",
     "peopleInVoice_other": "{{count}} de persoane în voce",
     "switchNotice": "Vei părăsi <current>{{current}}</current> și te vei alătura <target>{{target}}</target>",
-    "checkingCamera": "Se verifică camera…",
     "tapToPreview": "Atinge pentru a previzualiza camera",
     "cameraDenied": "Permisiunea pentru cameră a fost refuzată.",
     "stopPreview": "Oprește previzualizarea",
     "enablePreview": "Activează previzualizarea camerei",
     "previewError": {
       "inUse": "Camera este folosită de altă aplicație.",
-      "unavailable": "Camera selectată nu este disponibilă.",
       "notFound": "Nu s-a detectat nicio cameră.",
       "failed": "Previzualizarea camerei nu a putut porni."
     },
@@ -644,8 +367,6 @@
     "notFound": "Nu s-a detectat niciun microfon. Te-ai alăturat în modul ascultare."
   },
   "micRetry": {
-    "stillDenied": "Accesul la microfon este încă refuzat. Permite-l pentru acest site în setările browserului sau ale dispozitivului.",
-    "notFound": "Nu s-a detectat niciun microfon.",
     "failed": "Microfonul nu a putut fi accesat."
   },
   "history": {
@@ -692,6 +413,7 @@
     "confirm": "Intră"
   },
   "games": {
+    "outdated": "Jocul nu poate fi deschis deoarece aplicația și serverul nu au aceeași versiune. Actualizează Veyvox, apoi deschide-l din nou.",
     "joinRoom": "Intră în camera de joc",
     "returnToGame": "Înapoi la joc"
   }

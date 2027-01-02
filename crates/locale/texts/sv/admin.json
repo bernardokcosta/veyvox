@@ -182,7 +182,6 @@
     "title": "Lagring",
     "description": "Följ diskanvändning och rensa föräldralösa filer från borttaget innehåll eller ersatta avatarer och banners.",
     "loading": "Laddar lagringsstatistik…",
-    "loadFailed": "Kunde inte ladda lagringsstatistik",
     "refresh": "Uppdatera statistik",
     "overview": {
       "label": "Lagringsöversikt",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} fel: {{first}}",
       "errors_other": "{{count}} fel: {{first}}",
       "cleanedToast_one": "Rensade {{count}} fil ({{size}})",
-      "cleanedToast_other": "Rensade {{count}} filer ({{size}})",
-      "failed": "Rensningen misslyckades"
+      "cleanedToast_other": "Rensade {{count}} filer ({{size}})"
     },
     "stale": {
       "label": "Gamla uppladdningar",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} sessionsfil ({{size}})",
       "sessionFiles_other": "{{count}} sessionsfiler ({{size}})",
       "cleanedToast_one": "Rensade {{count}} gammal uppladdningssession ({{size}})",
-      "cleanedToast_other": "Rensade {{count}} gamla uppladdningssessioner ({{size}})",
-      "failed": "Rensningen av gamla uppladdningar misslyckades"
+      "cleanedToast_other": "Rensade {{count}} gamla uppladdningssessioner ({{size}})"
     },
     "media": {
       "label": "Medielagring",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} fil ({{size}})",
       "files_other": "{{count}} filer ({{size}})",
       "deletedToast_one": "Tog bort {{count}} fil ({{size}})",
-      "deletedToast_other": "Tog bort {{count}} filer ({{size}})",
-      "failed": "Medierensningen misslyckades"
+      "deletedToast_other": "Tog bort {{count}} filer ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatisk rensning",
@@ -352,8 +348,6 @@
     },
     "description": "Vilken version som körs på denna instans och hur du uppdaterar den.",
     "loading": "Laddar uppdateringsstatus…",
-    "loadFailed": "Kunde inte ladda uppdateringsstatus.",
-    "copyFailed": "Kunde inte kopiera. Markera kommandot och kopiera manuellt.",
     "running": {
       "label": "Körs",
       "commit": "commit {{commit}} · ",
@@ -388,6 +382,9 @@
     "unreachable": {
       "title": "Kunde inte kontrollera uppdateringar",
       "description": "GitHub kunde inte nås, så detta säger inget om uppdatering finns eller inte. Din instans är opåverkad."
+    },
+    "unparseable": {
+      "description": "GitHub svarade något som den här versionen inte förstår, så detta säger inget om det finns en uppdatering. Titta på releassidan eller kör <code>./update.sh</code>."
     },
     "lastChecked": "Senast kontrollerad: {{when}}",
     "noLookups": "Inga sökningar körs",
@@ -511,12 +508,6 @@
     "pending": {
       "message": "Version {{version}} ber om mer åtkomst:",
       "approve": "Godkänn och uppdatera"
-    },
-    "direct": {
-      "label": "Anslut spelarna direkt",
-      "hint": "Då ser spelarna varandras IP-adress. När det är av går allt genom den här servern.",
-      "undecided": "Spelet ber om det. Det förblir av tills du slår på det.",
-      "aria": "Anslut spelarna i {{name}} direkt"
     }
   },
   "terms": {

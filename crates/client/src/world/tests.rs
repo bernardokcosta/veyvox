@@ -478,7 +478,7 @@ fn the_own_settings_stay_when_an_update_does_not_say_them() {
 fn settings_changed_on_another_device_are_followed() {
     let mut world = world();
     let update = json!({
-        "showActivity": false, "developerMode": true, "discoverable": false,
+        "showActivity": false, "errorReports": true, "developerMode": true, "discoverable": false,
         "customStatus": "Reading", "status": "dnd",
     });
 
@@ -595,7 +595,7 @@ pub(super) fn world_of(spaces: &[&str], fields: Value) -> World {
         .map(|id| with(space(&[]), json!({ "id": id })))
         .collect();
     let ready = json!({
-        "user": with(user(1), json!({ "showActivity": true, "developerMode": true })),
+        "user": with(user(1), json!({ "showActivity": true, "errorReports": true, "developerMode": true })),
         "spaces": spaces, "dmChannels": [], "folders": [], "spaceLayout": null, "sidebarDms": [],
         "readStates": [], "unreadCounts": {}, "unreadMentionCounts": {}, "voiceStates": {},
         "voiceChannelElapsedSeconds": {}, "voiceUserStates": {}, "spaceVoiceStates": {},

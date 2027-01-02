@@ -16,8 +16,6 @@ enum Choice {
     Discovery,
     /// Whether others see what it is doing.
     Activity,
-    /// Whether other players may be connected to it directly.
-    Direct,
     /// Whether the server is told what goes wrong.
     Reports,
 }
@@ -28,7 +26,6 @@ impl Choice {
         match self {
             Self::Discovery => change.discoverable = Some(is_on),
             Self::Activity => change.show_activity = Some(is_on),
-            Self::Direct => change.direct_connections = Some(is_on),
             Self::Reports => change.error_reports = Some(is_on),
         }
         change
@@ -38,7 +35,6 @@ impl Choice {
         match self {
             Self::Discovery => shapes::PEOPLE,
             Self::Activity => shapes::GAMES,
-            Self::Direct => shapes::DIRECT,
             Self::Reports => shapes::FAILURES,
         }
     }
@@ -74,14 +70,6 @@ pub(super) fn Privacy() -> Element {
                 }
                 if own.show_activity {
                     Games {}
-                }
-            }
-            Group { title: texts.get("settings:privacy.direct.sectionTitle"),
-                Kept {
-                    label: texts.get("settings:privacy.direct.label"),
-                    hint: texts.get("settings:privacy.direct.description"),
-                    is_on: own.direct_connections,
-                    choice: Choice::Direct,
                 }
             }
             Group { title: texts.get("settings:privacy.reports.sectionTitle"),

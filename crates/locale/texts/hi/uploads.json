@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "इस इंस्टेंस के लिए प्रमाणित नहीं",
-    "invalidResponse": "अपलोड प्रतिक्रिया पार्स नहीं हो सकी",
     "uploadError": "अपलोड त्रुटि",
     "downloadError": "डाउनलोड त्रुटि",
     "fileUnavailable": "फ़ाइल अब उपलब्ध नहीं — खारिज करें और पुनः अपलोड करें",
-    "noDestination": "कोई गंतव्य हैंडल नहीं — पुनः शुरू नहीं हो सकता",
-    "destinationMissing": "गंतव्य हैंडल गुम",
-    "permissionDenied": "अनुमति अस्वीकृत",
-    "lostDownload": "डाउनलोड पुनः शुरू नहीं हो सकता — बाइट्स खो गए। डाउनलोड पुनः प्रारंभ करें।",
-    "uploadHandleMissing": "फ़ाइल हैंडल गुम — खारिज करें और पुनः अपलोड करें",
-    "downloadHandleMissing": "गंतव्य हैंडल गुम — डाउनलोड पुनः प्रारंभ करें",
-    "downloadFailed": "डाउनलोड विफल: {{status}}",
-    "resumeFailed": "पुनः शुरू विफल: {{status}}"
+    "permissionDenied": "अनुमति अस्वीकृत"
   },
   "transfers": {
     "title": "स्थानांतरण",

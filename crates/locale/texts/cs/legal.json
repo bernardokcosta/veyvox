@@ -70,8 +70,8 @@
       "text": "Aplikace pro počítače rozpoznává hry a hudbu a ukazuje je tvým přátelům a lidem, se kterými sdílíš prostor nebo konverzaci. Může to zahrnovat název toho, co se přehrává v tvém prohlížeči. Můžeš to vypnout v nastavení, v části o soukromí. Pak se nic z toho neposílá."
     },
     "reports": {
-      "title": "5. Hlášení chyb a přímá spojení",
-      "text": "Pokud v aplikaci nebo na stránce něco selže, sdělí serveru, který používáš, co selhalo, na kterém místě kódu, kolikrát a v jaké verzi a systému. Tato hlášení neobsahují zprávy, jména, soubory ani tvůj účet. Jsou určena provozovateli serveru a neposílají se nám. Je to zapnuté, pokud to nevypneš v nastavení v části soukromí.\nPokud to provozovatel povolí, některé hry spojují hráče přímo mezi sebou. Ostatní hráči pak mohou vidět tvou IP adresu. Můžeš to vypnout na stejném místě. Hry pak jdou jen přes server."
+      "title": "5. Hlášení chyb",
+      "text": "Pokud v aplikaci nebo na stránce něco selže, sdělí serveru, který používáš, co selhalo, na kterém místě kódu, kolikrát a v jaké verzi a systému. Tato hlášení neobsahují zprávy, jména, soubory ani tvůj účet. Jsou určena provozovateli serveru a neposílají se nám. Je to zapnuté, pokud to nevypneš v nastavení v části soukromí."
     },
     "others": {
       "title": "6. Další, které tvé zařízení kontaktuje",

@@ -2,15 +2,10 @@
 
 use dioxus::prelude::*;
 use reqwest::Url;
-use veyvox_protocol::games::{
-    Decisions, InstallPreview, InstallRequest, InstalledGame, OptionalPermission,
-};
+use veyvox_protocol::games::{InstallPreview, InstallRequest, InstalledGame};
 
 use super::super::parts::{Label, Line};
-use super::{
-    Alert,
-    access::{DirectSwitch, Permissions},
-};
+use super::{Alert, access::Permissions};
 use crate::{
     account::use_api,
     layers::{Confirm, Danger},
@@ -32,21 +27,11 @@ struct Shown {
 }
 
 impl Shown {
-    fn offers_direct(&self) -> bool {
-        let optional = &self.preview.optional_permissions;
-        optional.contains(&OptionalPermission::RealtimeDirect)
-    }
-
-    /// Installs exactly this manifest. What nobody was asked about is not decided.
-    fn agreed(&self, is_direct: bool) -> InstallRequest {
-        let mut decisions = Decisions::new();
-        if self.offers_direct() {
-            decisions.insert(OptionalPermission::RealtimeDirect, is_direct);
-        }
+    /// Installs exactly this manifest.
+    fn agreed(&self) -> InstallRequest {
         InstallRequest {
             manifest_url: self.manifest_url.clone(),
             manifest_hash: Some(self.preview.manifest_hash.clone()),
-            optional_permissions: decisions,
         }
     }
 }
@@ -60,7 +45,6 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
     let mut problem = use_signal(|| None::<String>);
     let mut is_reading = use_signal(|| false);
     let mut is_installing = use_signal(|| false);
-    let mut is_direct = use_signal(|| false);
     let mut shown = use_signal(|| None::<Shown>);
     let is_busy = is_reading() || is_installing();
 
@@ -79,7 +63,6 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
         spawn(async move {
             match api.preview_game(&manifest_url).await {
                 Ok(preview) => {
-                    is_direct.set(false);
                     shown.set(Some(Shown {
                         manifest_url,
                         preview,
@@ -96,7 +79,7 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
         };
         is_installing.set(true);
         spawn(async move {
-            match api.install_game(&agreed.agreed(is_direct())).await {
+            match api.install_game(&agreed.agreed()).await {
                 Ok(game) => {
                     address.set(String::new());
                     toasts.show(
@@ -170,9 +153,7 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
             if let Some(manifest) = shown() {
                 Agree {
                     manifest,
-                    is_direct: is_direct(),
                     is_busy: is_installing(),
-                    ondirect: move |is_on| is_direct.set(is_on),
                     onconfirm: install,
                     onclose: move |()| shown.set(None),
                 }
@@ -186,14 +167,11 @@ pub(super) fn Install(ondone: Callback<InstalledGame>) -> Element {
 #[component]
 fn Agree(
     manifest: Shown,
-    is_direct: bool,
     is_busy: bool,
-    ondirect: Callback<bool>,
     onconfirm: Callback<()>,
     onclose: Callback<()>,
 ) -> Element {
     let texts = use_texts();
-    let offers_direct = manifest.offers_direct();
     let game = manifest.preview;
     let signed = if game.signed {
         "admin:games.install.signed"
@@ -219,14 +197,6 @@ fn Agree(
                     div { class: "space-y-1",
                         div { {texts.get("admin:games.install.asks")} }
                         Permissions { permissions: game.permissions }
-                    }
-                }
-                if offers_direct {
-                    DirectSwitch {
-                        name: game.name,
-                        is_allowed: is_direct,
-                        is_off_limits: is_busy,
-                        onchange: ondirect,
                     }
                 }
                 div { {texts.get(signed)} }
@@ -255,8 +225,8 @@ mod tests {
     }
 
     #[test]
-    fn only_what_somebody_was_asked_about_is_decided() {
-        let shown = |optional: BTreeSet<OptionalPermission>| Shown {
+    fn exactly_what_somebody_saw_is_installed() {
+        let shown = Shown {
             manifest_url: "https://example.com/manifest.json".to_owned(),
             preview: InstallPreview {
                 id: "dice".to_owned(),
@@ -265,21 +235,14 @@ mod tests {
                 description: String::new(),
                 author: "Alice".to_owned(),
                 permissions: BTreeSet::new(),
-                optional_permissions: optional,
                 signed: true,
                 manifest_hash: "abc".to_owned(),
             },
         };
-        let direct = OptionalPermission::RealtimeDirect;
 
-        let plain = shown(BTreeSet::new()).agreed(true);
-        assert_eq!(plain.optional_permissions, Decisions::new());
-        assert_eq!(plain.manifest_hash.as_deref(), Some("abc"));
+        let agreed = shown.agreed();
 
-        let asked = shown(BTreeSet::from([direct])).agreed(false);
-        assert_eq!(
-            asked.optional_permissions,
-            Decisions::from([(direct, false)])
-        );
+        assert_eq!(agreed.manifest_url, shown.manifest_url);
+        assert_eq!(agreed.manifest_hash.as_deref(), Some("abc"));
     }
 }

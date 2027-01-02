@@ -4,8 +4,7 @@
     "directMessage": "Tin nhắn trực tiếp",
     "theGroup": "nhóm",
     "unknownHandle": "không rõ",
-    "groupFallback": "DM nhóm",
-    "emptyGroup": "Nhóm trống"
+    "groupFallback": "DM nhóm"
   },
   "preview": {
     "image": "Hình ảnh",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Xóa khỏi nhóm",
     "description": "Xóa {{name}} khỏi nhóm này? Họ sẽ không thấy tin nhắn mới.",
-    "success": "Đã xóa {{name}} khỏi nhóm",
-    "failed": "Không thể xóa thành viên"
+    "success": "Đã xóa {{name}} khỏi nhóm"
   },
   "transfer": {
     "title": "Chuyển quyền sở hữu",
     "description": "Chuyển quyền sở hữu cho {{name}}? Bạn sẽ mất quyền chủ.",
     "confirm": "Chuyển",
-    "success": "Đã chuyển quyền sở hữu cho {{name}}",
-    "failed": "Không thể chuyển quyền sở hữu"
-  },
-  "removeFriend": {
-    "failed": "Không thể xóa bạn"
+    "success": "Đã chuyển quyền sở hữu cho {{name}}"
   },
   "leave": {
     "title": "Rời nhóm",
-    "description": "Rời “{{name}}”? Bạn sẽ ngừng nhận tin nhắn từ cuộc trò chuyện này.",
-    "inProgress": "Đang rời…",
-    "failed": "Không thể rời nhóm",
     "explanation": "Bạn sẽ ngừng nhận tin nhắn từ cuộc trò chuyện này. Thành viên khác sẽ thấy tin nhắn hệ thống."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Cuộc trò chuyện",
     "users": "Người dùng",
     "searching": "Đang tìm…",
-    "noResults": "Không có kết quả",
-    "createFailed": "Không thể tạo DM"
+    "noResults": "Không có kết quả"
   },
   "list": {
     "resizeHandle": "Đổi cỡ tin nhắn trực tiếp",
@@ -112,14 +102,11 @@
     "addCount_other": "Thêm {{count}} bạn",
     "adding": "Đang thêm…",
     "noOtherMember": "Không thể xác định thành viên kia của cuộc trò chuyện này.",
-    "failed": "Không thể thêm thành viên",
     "yourBots": "Bot của bạn"
   },
   "groupSettings": {
-    "title": "Cài đặt nhóm",
     "general": "Chung",
     "overview": "Tổng quan",
-    "backToMenu": "Về menu cài đặt DM nhóm",
     "changeIcon": "Đổi biểu tượng nhóm",
     "icon": "Biểu tượng nhóm",
     "clickToUpload": "Nhấn để tải lên",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Thông tin nhóm",
-    "plainTitle": "Thông tin",
     "notFound": "Không tìm thấy cuộc trò chuyện.",
-    "notGroup": "Cuộc trò chuyện này không có thông tin nhóm.",
     "cancelEdit": "Hủy sửa",
     "memberCount_one": "{{count}} thành viên",
     "memberCount_other": "{{count}} thành viên"

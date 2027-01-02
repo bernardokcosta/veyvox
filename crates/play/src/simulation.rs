@@ -1,7 +1,8 @@
-//! Games whose rules are calculated here, [`TICKS_PER_SECOND`] times a second. Each has
-//! a thread of its own: one that takes long does not hold up another, and a clock does
+//! Games whose rules are calculated here, as often a second as they want. Each has a
+//! thread of its own: one that takes long does not hold up another, and a clock does
 //! not wait behind sockets.
 
+mod compiled;
 mod module;
 
 use std::{
@@ -19,14 +20,18 @@ use bytes::Bytes;
 use parking_lot::Mutex;
 use tokio::sync::mpsc;
 use veyvox_domain::ids::UserId;
-use veyvox_protocol::play::{Arena, FromPlay, Simulation, TICKS_PER_SECOND};
+use veyvox_protocol::play::{Arena, FromPlay, Simulation};
 use wasmtime::{Config, Engine};
 
-use self::module::{Module, Outside};
-use crate::{room::Room, wire::Way};
+use self::{
+    compiled::Compiled,
+    module::{Module, Outside},
+};
+use crate::{
+    room::{Game, Room},
+    wire::Way,
+};
 
-/// Time between two ticks.
-const TICK: Duration = Duration::from_nanos(1_000_000_000 / TICKS_PER_SECOND as u64);
 /// Ticks that are late by more than this are left out. Otherwise a computer that stood
 /// still would hurry through them, and players would see the match in fast motion.
 const TOO_LATE: Duration = Duration::from_millis(100);
@@ -45,6 +50,8 @@ pub(crate) enum Input {
     Leave { seat: u8 },
     /// They said something.
     Message { seat: u8, payload: Bytes, way: Way },
+    /// How long a message takes to them and back now.
+    Latency { seat: u8, microseconds: u32 },
     /// The part of the game in the server said something, as JSON.
     Tell(Bytes),
 }
@@ -57,7 +64,8 @@ impl Inputs {
     /// Adds one. A message too many is dropped and `false` is the answer.
     pub(crate) fn push(&self, input: Input) -> bool {
         let mut inputs = self.0.lock();
-        if inputs.len() >= WAITING && matches!(input, Input::Message { .. }) {
+        if inputs.len() >= WAITING && matches!(input, Input::Message { .. } | Input::Latency { .. })
+        {
             return false;
         }
         inputs.push(input);
@@ -72,6 +80,7 @@ impl Inputs {
 /// Starts games and stops those that take too long.
 pub(crate) struct Simulations {
     engine: Engine,
+    compiled: Arc<Compiled>,
     /// How many run. The clock of the engine stands still while there are none.
     running: Arc<AtomicUsize>,
     clock: Thread,
@@ -99,6 +108,7 @@ impl Simulations {
 
         Ok(Self {
             engine,
+            compiled: Arc::default(),
             running,
             clock: clock.thread().clone(),
         })
@@ -112,12 +122,17 @@ impl Simulations {
         events: mpsc::Sender<FromPlay>,
     ) -> Arc<Room> {
         let inputs = Inputs::default();
-        let room = Arc::new(Room::new(Some(inputs.clone())));
+        let game = Game {
+            inputs: inputs.clone(),
+            ticks_per_second: simulation.ticks_per_second,
+        };
+        let period = game.period();
+        let room = Arc::new(Room::new(Some(game)));
 
         let running = Running::new(&self.running);
         self.clock.unpark();
 
-        let engine = self.engine.clone();
+        let (engine, compiled) = (self.engine.clone(), Arc::clone(&self.compiled));
         let there = Arc::downgrade(&room);
         let outside = Outside {
             arena,
@@ -126,8 +141,10 @@ impl Simulations {
         };
         let started = thread::Builder::new().name("game".into()).spawn(move || {
             let _running = running;
-            let result = Module::load(&engine, &simulation.module, &simulation.setup, outside)
-                .and_then(|module| play(module, &there, &inputs));
+            let result = compiled
+                .get(&engine, &simulation.module)
+                .and_then(|rules| Module::start(&rules, &simulation.setup, outside))
+                .and_then(|module| play(module, period, &there, &inputs));
             if let Err(error) = result {
                 fail(arena, &there, &events, &simulation.module, &error);
             }
@@ -157,12 +174,18 @@ impl Drop for Running {
 }
 
 /// Plays until the room is gone.
-fn play(mut module: Module, room: &Weak<Room>, inputs: &Inputs) -> Result<()> {
+fn play(mut module: Module, period: Duration, room: &Weak<Room>, inputs: &Inputs) -> Result<()> {
     let mut taken = Vec::new();
     let mut next = Instant::now();
     loop {
         // Not held while waiting: the room ends when everybody else let go of it.
-        let Some(is_played) = room.upgrade().map(|room| room.is_anybody_there()) else {
+        let Some(is_played) = room.upgrade().map(|room| {
+            let is_played = room.is_anybody_there();
+            if is_played {
+                room.clock.tick();
+            }
+            is_played
+        }) else {
             return Ok(());
         };
 
@@ -175,7 +198,7 @@ fn play(mut module: Module, room: &Weak<Room>, inputs: &Inputs) -> Result<()> {
             module.tick()?;
         }
 
-        next += TICK;
+        next += period;
         let now = Instant::now();
         if next > now {
             thread::sleep(next - now);

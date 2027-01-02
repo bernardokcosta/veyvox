@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Microphone access denied. You joined as a listener — tap \"Allow microphone\" to grant access.",
-    "micRestoreFailed": "Microphone could not be restored",
     "micPermissionRevoked": "Microphone permission was revoked",
     "micDisconnectedDefault": "Microphone disconnected — switched to system default",
     "micDisconnected": "Microphone disconnected",
@@ -11,290 +9,6 @@
     "cameraDisconnected": "Camera disconnected",
     "joinedOtherSession": "Voice disconnected — joined from another session",
     "outputDisconnectedDefault": "Speaker disconnected — switched to system default"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Crazy Pizza",
-      "rules": "Play on any color or number without changing the color. Rolls 1–5 with equal chances for each hand and removes that many cards, or fewer to leave at least one. Each card goes randomly to another player with equal chances; you can receive more than five overall. The exchange lasts 5 seconds; transferred cards keep their flour, even when played.",
-      "resolving": "Crazy Pizza is mixing the hands…",
-      "floured": "Flour-covered"
-    },
-    "monarch": {
-      "title": "Monarch",
-      "rules": "Play over any color or number without changing the active color. Playing it forces you to choose another player and swap your entire hand with theirs. Playing it as your last card wins immediately without swapping.",
-      "chooseTarget": "Royal Decree",
-      "chooseSubtitle": "Choose a player to swap your entire hand with",
-      "swapWith": "Swap hands with {{name}}",
-      "swapped": "{{actor}} swapped hands with {{target}}!",
-      "banner": "The Monarchy Begins!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Play over any color or number without changing the active color. Strips every special and action card from the next player’s hand (+2, Reverse, Skip, Wild, +4 and rare cards) and replaces each with a random numeric card from the draw pile, keeping the same hand size. Playing it as your last card wins immediately.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} got Zika’d! 1 special card replaced with a normal card.",
-      "swapped": "{{target}} got Zika’d! {{amount}} special cards replaced with normal cards.",
-      "escaped": "{{target}} dodged Zika! Already held only normal cards.",
-      "showcaseTitle": "Your hand got Zika’d!",
-      "showcaseSubtitle": "Special cards replaced with random normal cards"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Play over any color or number without changing the active color. The chicken swoops over the next player’s hand and splats 1 to 4 random cards with egg, hiding them completely. Egg-covered cards can be played blind at any time: if legal, the card plays to the center with a light egg stain; if not, it stays in hand revealed with a light stain and you draw 2 cards. Playing it as your last card wins immediately.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} got egged! 1 card is covered in egg.",
-      "egged": "{{target}} got egged! {{amount}} cards are covered in egg.",
-      "escaped": "{{target}} already had every card covered in egg!",
-      "coveredCard": "Egg-covered card",
-      "stainedCard": "egg-stained",
-      "missBanner": "Cracked Egg!",
-      "miss": "{{name}} guessed wrong in the dark and drew {{amount}} cards!"
-    },
-    "intoxicated": {
-      "title": "Intoxicated",
-      "instruction": "Intoxicated for this turn: 50% chance of a wrong card or wild color.",
-      "affected": "{{name}} is intoxicated.",
-      "miss": "{{name}} misplayed and drew {{amount}}. The cards stay in hand.",
-      "colorChanged": "{{name}} chose a different color while intoxicated.",
-      "rules": "One rare card, playable on any color or face without changing the color. The next player is intoxicated for one turn: a 50% ordinary-card miss keeps both cards, draws two and passes. A wild instead has a 50% chance to choose one of the other three colors, without that extra penalty. The effect ends after the turn."
-    },
-    "guide": {
-      "subtitle": "Learn the table, read the cards, make your next move.",
-      "contents": "Guide contents",
-      "sections": {
-        "start": "Getting started",
-        "turn": "Your turn",
-        "special": "Action cards",
-        "juno": "Call JUNO",
-        "memory": "Special cards",
-        "score": "Results and XP",
-        "table": "Around the table",
-        "stacking": "Stacking",
-        "duos": "Duos"
-      },
-      "start": {
-        "goal": "Be the first player to have no cards left.",
-        "deal": "Everyone starts with seven cards. There are four colors; the classic deck has 108 cards. The first face-up card is a number, and play begins clockwise.",
-        "setup": "Juno has two to six seats in a space voice channel. The host creates the table and starts the round once the players have joined."
-      },
-      "turn": {
-        "match": "Match the active color or the last card's number or symbol. A permitted wild is another way to play. These examples all fit a blue 5:",
-        "draw": "You may draw one card, not keep drawing until something fits. If the new card is playable, play that card or pass; you cannot play another card from your hand after drawing. If it does not fit, your turn ends automatically. You cannot simply pass before drawing a playable card.",
-        "clock": "You have {{seconds}} seconds for the whole turn, including the choice after a draw. When time runs out, draw one and pass; if you already drew, only pass. Calling JUNO does not restart the clock. The memory curse has a different timeout penalty.",
-        "clockStacking": "With a pending pile the same seconds apply, but running out of time draws the entire pile and passes the turn."
-      },
-      "examples": {
-        "top": "Blue 5 · last card",
-        "color": "Blue 9 · same color",
-        "number": "Red 5 · same number",
-        "wild": "Wild · choose a color"
-      },
-      "effects": {
-        "skip": "The next player loses their turn. With two players, you play again.",
-        "reverse": "Reverse the direction of play. With two players, this skips your opponent, so you play again.",
-        "draw2": "The next player draws two cards and loses their turn. They cannot answer with another draw card.",
-        "wild": "Play over any color or symbol and choose the next active color.",
-        "draw4": "Choose a color; the next player draws four and loses their turn. You may play this only if you have no card of the active color, even if a different-colored number or symbol would fit.",
-        "limits": "No stacking and no +4 challenges. If your final card is +2 or +4, the draw penalty still applies before the final standings are calculated.",
-        "stackingNote": "With stacking on, +2 and +4 chain onto each other with no color match and no +4 restriction. A +4 answer may name the next color.",
-        "draw2Stacking": "With stacking: adds 2 to the pile for the next player to answer or take. Without a pile: they draw two and lose the turn.",
-        "draw4Stacking": "With stacking: adds 4 to the pile for the next player to answer or take, and may name the next color. Without a pile: they draw four and lose the turn, only if you hold no card of the active color."
-      },
-      "announce": "With two cards, press the JUNO logo before playing down to one. This is a button, not voice recognition. A late call does not fix a missed announcement, and gaining cards clears your previous call.",
-      "reporting": {
-        "unknown": "This depends on the table: newer hosts use player reports, while older hosts use the automatic penalty described below. The active rule is confirmed when a table is available.",
-        "detail": "The first valid report makes the accused draw two without changing the current turn or resetting its clock. You can report outside your own turn, but cannot report yourself. Spectators cannot report. The opportunity ends at ten seconds, when the accused gains cards or leaves, or when the round ends. A win is never reopened by a report."
-      },
-      "memory": {
-        "intro": "Play over any color or number without changing the active color. Makes the next player play blind, hiding their hand, center card, and active color: a legal match clears the curse and plays normally; a miss or timeout keeps the card in hand, draws two, and passes. Playing it as your last card wins immediately.",
-        "play": "Choose one of your hidden cards without previewing it. A legal match or allowed wild clears the curse and applies that card's normal effect. A blind wild keeps the inherited color without a color picker; the +4 restriction still applies.",
-        "miss": "A wrong choice keeps the attempted card hidden in your hand, draws two, clears the curse and passes once. Running out of time also draws two, clears the curse and passes.",
-        "limits": "You cannot draw or pass to avoid the blind attempt. Reports do not cure the curse. If the memory card is your last card, you win without leaving another player cursed.",
-        "inactive": "Not active in this round: its classic deck does not contain the rare memory card.",
-        "lobby": "The rare card is enabled only when all human players' clients support it. A mixed-version table may use the classic deck; its deck stays fixed for that round.",
-        "disabled": "Special cards are off at this table: the deck is the classic 108."
-      },
-      "score": {
-        "ranking": "The first empty hand wins. Other finishers are ranked by their remaining card counts, including any final-card draw penalty.",
-        "award": "Base XP",
-        "ties": "Ties share the same place and base award: two players tied for second both start from 80 XP, and the next place is fourth. Only completed human-only rounds with a winner count; only the winner gains a win. Leaving early earns no place or XP.",
-        "dynamic": "Final XP adds small deterministic bonuses to the base award: average opposing hand size (capped), a larger table (four or more finishers) and a round where nobody abandoned. Tied players always keep identical XP, and every finisher earns at least the base award.",
-        "practice": "A round started with a bot remains practice, even if the bot later leaves: no XP, wins or ranked rounds are credited. XP belongs to this space and combines its voice channels, not other spaces.",
-        "pending": "While results are being saved, XP is still pending, not already earned. A new table becomes available once that result has been resolved.",
-        "stackingWin": "With stacking on, a final +2/+4 wins at once: the pile dies with the round and nobody draws it.",
-        "rankingStacking": "The first empty hand wins at once — a final +2/+4 never draws for anyone. Other finishers are ranked by their remaining card counts."
-      },
-      "table": {
-        "seats": "A running round can be watched, but new players cannot take a seat midway. After the result, the host opens a fresh lobby; everyone else joins that new table explicitly.",
-        "leave": "Leaving the game releases your seat and returns your cards to the draw pile, but does not itself disconnect you from voice. Returning to the mosaic only hides the table: it does not leave the game. With fewer than two players, the round ends without a winner.",
-        "deck": "When the draw pile runs out, discards are shuffled back in, except the top card. A penalty draws only the cards available if the full amount cannot be supplied. If a full cycle has neither an available draw nor a legal play, the round ends in a draw, without XP.",
-        "connection": "A brief voice reconnection keeps your seat only while the existing reconnection grace remains valid. Live tables are temporary: restarting the server ends them.",
-        "expiry": "A round also expires after two hours, without a winner or XP. Rounds ending because players left or no moves remain do not award XP either."
-      },
-      "stacking": {
-        "rules": "With stacking on, a +2 or +4 answers any pending pile, no matter the color. Each answer adds its cards to the pile and passes it on; stacking +2 onto +4 (and back) is allowed. A stacking +2 sets the active color to its own; a stacking +4 keeps the current color unless a new one is named. The last card still wins at once.",
-        "limits": "Without a matching draw card in hand, the whole pile is taken at once: no draw can fish for an answer, and the turn passes. Holding one, you may answer or take the pile with a draw. Timeouts draw the pile too.",
-        "plus": "+{{amount}}",
-        "take": "With a pending pile, drawing means taking the whole pile and losing the turn; running out of time does the same."
-      },
-      "duos": {
-        "rules": "Two players per team, seated 1-2 against 3-4. You see your partner’s whole hand at their seat, but play only your own cards.",
-        "limits": "If your partner leaves, you finish the round alone.",
-        "winner": "The first empty hand wins the round for their team. Teammates who finish share first place and earn the same XP and one win each in a ranked round.",
-        "ranking": "The other team’s finishers both take second place, with the normal remaining-card XP bonus for each player. Leaving early earns no place or XP."
-      }
-    },
-    "settings": {
-      "title": "Juno settings",
-      "languageGroup": "Language",
-      "language": "Game language",
-      "automatic": "Automatic (Veyvox)",
-      "automaticDubbing": "Automatic (Veyvox)",
-      "dubbing": "Dubbing and card text",
-      "brazilianPortuguese": "Portuguese (Brazil)",
-      "audioGroup": "Audio",
-      "effects": "Sound effects",
-      "music": "Background music",
-      "autoplayBlocked": "The browser paused the music. Press play to enable it.",
-      "musicFailed": "Music could not play. You can try again.",
-      "playMusic": "Play music"
-    },
-    "memory": {
-      "title": "Nebulous memory",
-      "hiddenCard": "Hidden card {{number}}",
-      "hiddenPile": "Hidden last card",
-      "instruction": "Play blind. A miss draws two and passes.",
-      "affected": "{{name}} is under the memory curse.",
-      "miss": "{{name}} made an invalid blind attempt and drew {{amount}}.",
-      "rules": "One rare Alzheimer card keeps the current color and obscures the next player's hand and color. Play one card blind: a correct color or legal wild lifts the curse; a miss keeps that card in your hand, draws two and passes. You cannot draw or pass to escape; time running out also draws two. A blind wild keeps the current color. The effect ends when the round or affected player's participation ends."
-    },
-    "addBot": "Add computer player",
-    "removeBot": "Remove {{name}} computer player",
-    "botName": "Juno Bot {{number}}",
-    "practice": "Practice",
-    "practiceHint": "Rounds with computer players are practice: no XP, wins or ranked rounds are awarded.",
-    "nextTurn": "Next player",
-    "turnTime": "Time left in this turn",
-    "announcedBy": "{{name}} called JUNO!",
-    "report": "Report",
-    "reportPlayer": "Report {{name}} for missing JUNO",
-    "reportTime": "{{seconds}} seconds left to report",
-    "reportConfirmed": "{{reporter}} reported {{target}} for missing JUNO: +{{amount}}.",
-    "legacyJunoRules": "With two cards, press the JUNO button before playing down to one; otherwise you draw two.",
-    "reportRules": "With two cards, press JUNO before playing down to one. If you forget, another player at the table may report you within 10 seconds for a two-card draw. No report means no penalty. Play continues; gaining cards, leaving or the round ending closes the window. Computers never report automatically.",
-    "rankingTitle": "Space ranking",
-    "spaceRanking": "Ranking · {{space}}",
-    "roundResults": "Round results",
-    "victory": "Victory!",
-    "xpEarned": "+{{xp}} XP earned",
-    "totalXp": "Total XP",
-    "rank": "Position",
-    "noRank": "Not ranked yet",
-    "yourStats": "Your progress",
-    "winsLabel": "Wins",
-    "roundsLabel": "Rounds",
-    "wins_one": "{{count}} win",
-    "wins_other": "{{count}} wins",
-    "rounds_one": "{{count}} round",
-    "rounds_other": "{{count}} rounds",
-    "emptyRanking": "No completed rounds yet. Play the first round to start this space’s ranking.",
-    "creditPending": "Saving this round’s XP. Please wait before starting a new lobby.",
-    "abandoned": "Left the round",
-    "unranked": "No XP this round",
-    "rankingUnavailable": "This space’s server does not support Juno ranking yet.",
-    "backToGame": "Back to table",
-    "previousPage": "Previous page",
-    "nextPage": "Next page",
-    "scoreHint": "Juno XP belongs to this space, across all its voice channels.",
-    "scoreRules": "1st: 120 XP · 2nd: 80 XP · 3rd: 40 XP · 4th: 20 XP · 5th: 10 XP · 6th: 5 XP base, plus small bonuses for cards, table size and no leavers. Ties share place and XP. Only completed rounds with a winner count; leaving early earns no XP.",
-    "chooseGame": "Choose a game to play with the people in your call.",
-    "name": "Juno",
-    "games": "Games",
-    "open": "Open Juno",
-    "tagline": "A little friendly rivalry",
-    "invitation": "Your next round starts here",
-    "description": "Match colors, turn the tables, and be the first to empty your hand. An original card game for 2–6 people in this voice channel.",
-    "create": "Create a table",
-    "lobbyTitle": "Pull up a seat",
-    "lobbyHint": "Everyone in the call can join. The host starts when the table is ready.",
-    "join": "Join the table",
-    "leave": "Leave game",
-    "leaveConfirm": "Leave this game? Your seat and hand will be released. You’ll stay in the call.",
-    "start": "Start round",
-    "rematch": "Open a new lobby",
-    "waitingHost": "Waiting for the host to start…",
-    "seats": "{{occupied}} / {{max}} seats",
-    "emptySeat": "Seat available",
-    "full": "Table full",
-    "host": "Host",
-    "ready": "Ready",
-    "you": "(you)",
-    "players": "Players",
-    "inProgress": "Round in progress",
-    "mosaic": "Back to mosaic",
-    "reconnecting": "Reconnecting to the call. Your seat is kept during the voice reconnect grace period.",
-    "yourTurn": "Your turn",
-    "theirTurn": "{{name}}’s turn",
-    "yourHand": "Your hand",
-    "playHint": "Choose a highlighted card or draw one",
-    "waitHint": "Plan your next move",
-    "drawnHint": "Play the card you just drew or pass",
-    "draw": "Draw one",
-    "pass": "Pass turn",
-    "drawPile": "Draw pile",
-    "discardPile": "Last card",
-    "playCard": "Play {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Choose the next color",
-    "sayJuno": "Say Juno before playing",
-    "missedJuno": "No Juno call: two-card penalty.",
-    "lastPlay": "{{name}} played {{card}}.",
-    "activeColor": "Color: {{color}}",
-    "clockwise": "Clockwise",
-    "counterclockwise": "Counterclockwise",
-    "spectating": "You’re watching. Join the next lobby to play.",
-    "winner": "{{name}} wins!",
-    "finished": "Round finished",
-    "results": {
-      "playersLeft": "Not enough players to continue. No winner this round.",
-      "stalemate": "No cards can be drawn or played. This round is a draw.",
-      "expired": "This table reached its two-hour limit. Open a fresh lobby."
-    },
-    "cardCount_one": "{{count}} card",
-    "cardCount_other": "{{count}} cards",
-    "colors": {
-      "coral": "Red",
-      "amber": "Yellow",
-      "mint": "Green",
-      "sky": "Blue"
-    },
-    "faces": {
-      "skip": "Skip",
-      "reverse": "Reverse",
-      "draw2": "Draw two",
-      "wild": "Wild",
-      "draw4": "Wild draw four",
-      "memory": "Alzheimer"
-    },
-    "rules": "How to play",
-    "rulesText": "Each player gets 7 cards. Match the last card’s color or symbol, or play a wild and choose a color. Empty your hand to win.\nSkip skips the next player; reverse changes direction (with two players, it skips). +2 and +4 immediately draw cards for the next player and skip their turn. No stacking. +4 is only allowed when you have no card of the active color; no challenges.\nDraw one: play only that new card if it matches, or pass. An unplayable draw passes automatically.\nYou have 45 seconds per turn. Time running out draws one and passes; after drawing it just passes. If someone leaves, their cards return to the deck; fewer than two players ends the round without a winner. A short voice reconnect keeps your seat. Restarting the server ends games.",
-    "comingSoon": "Coming soon",
-    "options": {
-      "title": "Match options",
-      "specials": "Special cards",
-      "specialsHint": "Memory, Entorpecido, Pizza Maluca, Monarch, Zika, and Galinhauves. Off: classic 108-card deck.",
-      "stacking": "Allow stacking",
-      "stackingHint": "+2 and +4 pile onto each other. No match? Draw the whole pile.",
-      "mode": "Game mode",
-      "single": "Singles",
-      "duos": "Duos",
-      "duosHint": "Two teams of two. You see your partner’s hand; the team wins together."
-    },
-    "stackPending": "+{{amount}} to draw",
-    "stackTaken": "{{name}} drew {{amount}} cards from the pile",
-    "teamA": "Team A",
-    "teamB": "Team B",
-    "partnerHand": "Partner’s hand"
   },
   "soundboard": {
     "title": "Soundboard",
@@ -427,8 +141,7 @@
       "microphone": "Microphone",
       "camera": "Camera",
       "screen": "Screen",
-      "screenAudio": "Screen Audio",
-      "unknown": "Unknown"
+      "screenAudio": "Screen Audio"
     },
     "remoteParticipant": "Remote",
     "acceleration": {
@@ -451,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Permission to share without the Windows capture border was denied. Sharing is blocked.",
-      "deniedSystem": "Windows or an administrator blocked borderless capture. Allow access before trying again.",
-      "notDeclared": "This desktop installation cannot request borderless capture. Update or repair the desktop app.",
-      "unsupported": "This desktop app or Windows version cannot guarantee borderless SDR capture. Update before sharing with Force SDR.",
-      "cancelled": "The borderless capture request was cancelled. No stream was started.",
-      "timeout": "Windows did not finish the permission request in time. No stream was started.",
-      "failed": "Borderless capture permission could not be confirmed. Sharing remains blocked.",
-      "requestAgain": "Request permission again"
-    },
     "title": "Share Your Screen",
     "tabs": {
       "screens": "Screens",
@@ -478,13 +181,10 @@
     "choose": "Choose",
     "chooseAgain": "Choose something else",
     "preview": "Preview",
-    "audioNeedsRepick": "The system audio setting applies once you choose again.",
     "cancelled": "Nothing was chosen.",
     "unsupported": "This browser can't share your screen.",
     "unsupportedAndroid": "Screen sharing on Android requires Android 10 or newer and an updated Veyvox app over HTTPS.",
     "captureFailed": "The capture could not be started.",
-    "startFailed": "The stream could not be started.",
-    "audioCaptureFailed": "Could not start the capture with system audio. Turn off system audio if your system does not support it.",
     "start": "Start stream",
     "subtitle": "Pick what to share and start. The quality adjusts itself.",
     "stageIdle": "Nothing selected yet",
@@ -492,8 +192,7 @@
     "permissionHintMac": "macOS blocks screen capture until Veyvox has Screen Recording permission. Grant it in System Settings → Privacy & Security → Screen Recording, then try again.",
     "retrySources": "Try again",
     "kind": {
-      "monitor": "Screen",
-      "window": "Window"
+      "monitor": "Screen"
     }
   },
   "streamSettings": {
@@ -547,7 +246,6 @@
     "softwareH264Fallback": "Hardware H264 encoding is unavailable. Software OpenH264 is in use; VP9 may perform better."
   },
   "stream": {
-    "sharingYourScreen": "You are sharing your screen",
     "quality": "Stream Quality",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Stream Volume",
@@ -572,18 +270,15 @@
     "publisherNetwork": "The streamer's network is unstable",
     "publisherCpu": "The streamer's computer cannot encode video fast enough",
     "viewerNetwork": "Your connection is unstable",
-    "reconnecting": "Connection lost — reconnecting…",
-    "unknown": "The connection is unstable; the affected side could not be determined"
+    "reconnecting": "Connection lost — reconnecting…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Your connection is unstable",
-    "participantNetwork": "{{name}} has an unstable connection",
     "reconnecting": "Connection to the voice server was interrupted — reconnecting…"
   },
   "channelDuration": "Channel active for {{duration}}",
   "controls": {
     "hideNonVideo": "Hide participants without video",
-    "showNonVideo": "Show participants without video",
     "spaceMutedSelfMuted": "Space Muted (self-muted)",
     "unmuteShortcut": "Unmute (M)",
     "muteShortcut": "Mute (M)",
@@ -622,11 +317,6 @@
   "camera": {
     "front": "Front",
     "rear": "Rear",
-    "auto": "Auto",
-    "autoSystemDefault": "Auto (system default)",
-    "selected": "Selected camera",
-    "fallbackName": "Camera {{index}}",
-    "select": "Select camera",
     "switch": "Switch camera",
     "turnOn": "Turn camera on",
     "turnOff": "Turn camera off"
@@ -635,14 +325,12 @@
     "peopleInVoice_one": "{{count}} Person in Voice",
     "peopleInVoice_other": "{{count}} People in Voice",
     "switchNotice": "You'll leave <current>{{current}}</current> and join <target>{{target}}</target>",
-    "checkingCamera": "Checking camera…",
     "tapToPreview": "Tap to preview camera",
     "cameraDenied": "Camera permission denied.",
     "stopPreview": "Stop preview",
     "enablePreview": "Enable camera preview",
     "previewError": {
       "inUse": "Camera is in use by another application.",
-      "unavailable": "Selected camera is unavailable.",
       "notFound": "No camera detected.",
       "failed": "Could not start camera preview."
     },
@@ -675,8 +363,6 @@
     "notFound": "No microphone detected. You joined as a listener."
   },
   "micRetry": {
-    "stillDenied": "Microphone access is still denied. Allow it for this site in your browser or device settings.",
-    "notFound": "No microphone detected.",
     "failed": "Could not access the microphone."
   },
   "history": {
@@ -713,12 +399,10 @@
     "returnToGame": "Return to game",
     "fullscreen": "Play in full screen",
     "showCallControls": "Show call controls",
+    "outdated": "This game cannot be opened because the app and the server are not the same version. Update Veyvox, then open it again.",
     "pushToTalkConflict": "This game also uses {{key}}, your push-to-talk key. You can change the shortcut in Settings.",
     "leaveRoom": "Leave room",
     "leaveShort": "Leave",
-    "leaveConfirmTitle": "Leave game room?",
-    "leaveConfirm": "You will leave this game room, but you will stay connected to the voice call.",
-    "minimize": "Minimize",
     "createNewRoom": "Create new room",
     "creatingRoom": "Creating room…",
     "createFailed": "Could not create a game room. Please try again.",

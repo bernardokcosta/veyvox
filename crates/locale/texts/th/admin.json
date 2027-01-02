@@ -178,7 +178,6 @@
     "title": "ที่เก็บ",
     "description": "ติดตามใช้ดิสก์และล้างไฟล์กำพร้าจากเนื้อหาที่ลบหรืออวาตาร์และแบนเนอร์ที่แทน",
     "loading": "กำลังโหลดสถิติที่เก็บ…",
-    "loadFailed": "โหลดสถิติที่เก็บไม่ได้",
     "refresh": "รีเฟรชสถิติ",
     "overview": {
       "label": "ภาพรวมที่เก็บ",
@@ -212,16 +211,14 @@
       "orphanedFiles_other": "ไฟล์กำพร้า {{count}} ({{size}})",
       "staleRecords_other": ", เรคอร์ดอัปโหลดเก่า {{count}}",
       "errors_other": "ข้อผิดพลาด {{count}}: {{first}}",
-      "cleanedToast_other": "ล้าง {{count}} ไฟล์ ({{size}})",
-      "failed": "ล้างล้มเหลว"
+      "cleanedToast_other": "ล้าง {{count}} ไฟล์ ({{size}})"
     },
     "stale": {
       "label": "อัปโหลดเก่า",
       "description": "เซสชันอัปโหลด tus ถูกทิ้งใน <code>.tus/</code> (หยุดหรือแครชโดยไม่มี DELETE) ล้างอัตโนมัติทุก 24 ชม. นี่ล้างก่อน",
       "maxAge": "อายุสูงสุด (ชม)",
       "sessionFiles_other": "ไฟล์เซสชัน {{count}} ({{size}})",
-      "cleanedToast_other": "ล้างเซสชันอัปโหลดเก่า {{count}} ({{size}})",
-      "failed": "ล้างอัปโหลดเก่าล้มเหลว"
+      "cleanedToast_other": "ล้างเซสชันอัปโหลดเก่า {{count}} ({{size}})"
     },
     "media": {
       "label": "เก็บสื่อ",
@@ -230,8 +227,7 @@
       "run": "ลบเลย",
       "running": "กำลังลบ…",
       "files_other": "ไฟล์ {{count}} ({{size}})",
-      "deletedToast_other": "ลบ {{count}} ไฟล์ ({{size}})",
-      "failed": "ล้างสื่อล้มเหลว"
+      "deletedToast_other": "ลบ {{count}} ไฟล์ ({{size}})"
     },
     "diskCleanup": {
       "label": "ล้างอัตโนมัติ",
@@ -339,8 +335,6 @@
     },
     "description": "เวอร์ชันใดรันบนอินสแตนซ์นี้และวิธีอัปเดต",
     "loading": "กำลังโหลดสถานะอัปเดต…",
-    "loadFailed": "โหลดสถานะอัปเดตไม่ได้",
-    "copyFailed": "คัดลอกไม่ได้ เลือกคำสั่งแล้วคัดลอกเอง",
     "running": {
       "label": "กำลังรัน",
       "commit": "commit {{commit}} · ",
@@ -375,6 +369,9 @@
     "unreachable": {
       "title": "ตรวจอัปเดตไม่ได้",
       "description": "ติดต่อ GitHub ไม่ได้ จึงไม่บอกว่ามีอัปเดตหรือไม่ อินสแตนซ์คุณไม่กระทบ"
+    },
+    "unparseable": {
+      "description": "GitHub ตอบสิ่งที่รุ่นนี้ไม่เข้าใจ จึงไม่บอกว่ามีอัปเดตหรือไม่ ดูหน้ารุ่น หรือรัน <code>./update.sh</code>"
     },
     "lastChecked": "ตรวจล่าสุด: {{when}}",
     "noLookups": "ไม่มีค้นหา",
@@ -497,12 +494,6 @@
     "pending": {
       "message": "เวอร์ชัน {{version}} ขอสิทธิ์เพิ่ม:",
       "approve": "อนุมัติและอัปเดต"
-    },
-    "direct": {
-      "label": "เชื่อมต่อผู้เล่นโดยตรง",
-      "hint": "ผู้เล่นจะเห็นที่อยู่ IP ของกันและกัน เมื่อปิดอยู่ ทุกอย่างจะผ่านเซิร์ฟเวอร์นี้",
-      "undecided": "เกมนี้ขอสิ่งนี้ จะปิดอยู่จนกว่าคุณจะเปิด",
-      "aria": "เชื่อมต่อผู้เล่นของ {{name}} โดยตรง"
     }
   },
   "terms": {

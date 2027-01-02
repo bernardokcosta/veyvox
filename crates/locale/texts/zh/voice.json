@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "麦克风访问被拒绝，您已以仅收听模式加入。点击“允许麦克风权限”以授予权限。",
-    "micRestoreFailed": "无法恢复麦克风",
     "micPermissionRevoked": "麦克风权限已被撤销",
     "micDisconnectedDefault": "麦克风已断开，已切换到系统默认设备",
     "micDisconnected": "麦克风已断开",
@@ -11,249 +9,6 @@
     "cameraDisconnected": "摄像头已断开",
     "joinedOtherSession": "语音连接已断开：您已从另一个会话加入",
     "outputDisconnectedDefault": "扬声器已断开，已切换到系统默认设备"
-  },
-  "juno": {
-    "pizza": {
-      "title": "疯狂披萨",
-      "rules": "可打在任意颜色或数字上，且不改变当前颜色。为每位玩家等概率抽取1–5，并移走相应数量的牌；若不足以保留至少一张，则减少移走数量。每张牌等概率随机分给其他玩家，你收到的牌总数可以超过五张。交换持续5秒；被转移的牌会一直保留面粉痕迹，即使打到桌上也不会消失。",
-      "resolving": "疯狂披萨正在打乱大家的手牌…",
-      "floured": "沾有面粉"
-    },
-    "monarch": {
-      "title": "君主",
-      "rules": "可在任意颜色或数字上打出且不改变当前颜色。打出后必须选择另一名玩家并与其交换全部手牌。若作为最后一张牌打出则直接获胜，不进行交换。",
-      "chooseTarget": "君主敕令",
-      "chooseSubtitle": "选择一位玩家交换全部手牌",
-      "swapWith": "与 {{name}} 交换手牌",
-      "swapped": "{{actor}} 与 {{target}} 交换了手牌！",
-      "banner": "君主制开始了！"
-    },
-    "zika": {
-      "title": "兹卡",
-      "rules": "可出在任意颜色或数字牌上且不改变当前颜色。移除下一位玩家手中的所有特殊与功能牌（+2、反转、跳过、万能、+4及稀有牌），并从牌堆随机替换为同等数量的数字牌，手牌总数不变。作为最后一张打出时直接获胜。",
-      "banner": "兹卡！",
-      "swappedOne": "{{target}}中了兹卡！1张特殊牌已被替换为普通牌。",
-      "swapped": "{{target}}中了兹卡！{{amount}}张特殊牌已被替换为普通牌。",
-      "escaped": "{{target}}躲过了兹卡！手中本来就只有普通牌。",
-      "showcaseTitle": "你的手牌中了兹卡！",
-      "showcaseSubtitle": "特殊牌已随机替换为普通数字牌"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "可打在任意颜色或数字牌上且不改变当前颜色。小鸡会飞过下家手牌，随机用鸡蛋盖住1至4张牌使其不可见。被蛋盖住的牌随时可以盲出：若合法则带着淡蛋渍出到桌面；若不合法则留在手中显露淡蛋渍并罚摸2张牌。作为最后一张打出时直接获胜。",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}}被砸中了！1张牌被鸡蛋盖住了。",
-      "egged": "{{target}}被砸中了！{{amount}}张牌被鸡蛋盖住了。",
-      "escaped": "{{target}}的所有牌都已经被鸡蛋盖住了！",
-      "coveredCard": "被鸡蛋盖住的牌",
-      "stainedCard": "带蛋渍",
-      "missBanner": "鸡蛋碎了！",
-      "miss": "{{name}}盲出失败，罚摸了{{amount}}张牌！"
-    },
-    "intoxicated": {
-      "title": "迷醉",
-      "instruction": "本回合迷醉：有50%概率出错牌或选错万能牌颜色。",
-      "affected": "{{name}}正处于迷醉状态。",
-      "miss": "{{name}}出牌失误并摸了{{amount}}张。原有牌仍留在手中。",
-      "colorChanged": "{{name}}在迷醉状态下选了另一种颜色。",
-      "rules": "这张稀有牌可以放在任意颜色或符号上，且不改变当前颜色。下一位玩家迷醉一回合：普通牌有50%概率出牌失败，两张牌都留在手中，摸两张并结束回合。万能牌则有50%概率选中其他三种颜色之一，不承担上述额外惩罚。效果在该回合结束后消失。"
-    },
-    "guide": {
-      "subtitle": "熟悉牌桌、读懂卡牌，准备好下一步。",
-      "contents": "规则目录",
-      "sections": {
-        "start": "开始游戏",
-        "turn": "轮到你了",
-        "special": "功能牌",
-        "juno": "喊出 JUNO",
-        "memory": "特殊牌",
-        "score": "结果与经验",
-        "table": "牌桌须知"
-      },
-      "start": {
-        "goal": "最先出完手牌的人获胜。",
-        "deal": "每人起手七张牌，共有四种颜色；经典牌组有 108 张。第一张明牌一定是数字牌，游戏最初按顺时针进行。",
-        "setup": "Juno 在空间的语音频道中提供二至六个座位。房主创建牌桌，等玩家入座后开始本轮。"
-      },
-      "turn": {
-        "match": "打出与当前颜色相同，或与上一张牌数字、符号相同的牌，也可以打出符合条件的万能牌。下面这些牌都能接在蓝色 5 后面：",
-        "draw": "你可以摸一张牌，但不能一直摸到能出的牌。如果新摸的牌可以出，可以打出这张牌或跳过；摸牌后不能改出手里的其他牌。如果新牌不能出，回合自动结束。没有先摸到可出的牌，就不能直接选择跳过。",
-        "clock": "整个回合有 {{seconds}} 秒，包括摸牌后的决定时间。超时则摸一张并跳过；若已经摸过，只跳过。喊 JUNO 不会重置计时。记忆诅咒的超时惩罚另有规则。"
-      },
-      "examples": {
-        "top": "蓝色 5 · 上一张牌",
-        "color": "蓝色 9 · 同色",
-        "number": "红色 5 · 同数字",
-        "wild": "万能牌 · 选择颜色"
-      },
-      "effects": {
-        "skip": "下一位玩家跳过回合。只有两人时，你会再次出牌。",
-        "reverse": "反转出牌方向。只有两人时，相当于跳过对手，你会再次出牌。",
-        "draw2": "下一位玩家摸两张并跳过回合，不能再用罚摸牌回应。",
-        "wild": "可接在任何颜色或符号后面，并选择下一个有效颜色。",
-        "draw4": "选择颜色；下一位玩家摸四张并跳过。只有手里没有当前颜色的牌时才能出，即使手中其他颜色的数字或符号能接上也一样。",
-        "limits": "不能叠加罚摸，也没有 +4 质疑。如果你的最后一张是 +2 或 +4，仍会先执行罚摸，再计算最终名次。"
-      },
-      "announce": "剩两张牌时，在出牌变为一张之前按下 JUNO 标志按钮。这是按钮操作，不是语音识别。事后补喊不能弥补漏喊；获得新牌也会清除之前的声明。",
-      "reporting": {
-        "unknown": "这取决于牌桌：新服务器由玩家举报，旧服务器使用下述自动惩罚。有可用牌桌后，才能确认当前适用的规则。",
-        "detail": "第一个有效举报会让被举报者摸两张，不改变当前轮到谁，也不重置计时。不必等到自己的回合才能举报，但不能举报自己，旁观者也不能举报。十秒结束、被举报者获得新牌或离开、或本轮结束时，举报机会消失。举报不能推翻已经产生的胜利。"
-      },
-      "memory": {
-        "intro": "增强牌组会在经典的 108 张之外，恰好加入一张稀有的 Alzheimer 记忆牌。它可接在任何牌后，不改变当前颜色，让当前方向的下一位玩家盲打。只有该玩家的手牌、中间牌和当前颜色会被隐藏。",
-        "play": "不能偷看，直接选一张隐藏手牌尝试打出。合法的牌或符合条件的万能牌会解除诅咒，并正常执行该牌的效果。盲打万能牌不选择新颜色，而是保留原颜色；+4 的限制仍然有效。",
-        "miss": "选错时，尝试的牌仍隐藏留在手里，你摸两张，诅咒解除，回合只向后传递一次。超时同样会摸两张、解除诅咒并跳过。",
-        "limits": "不能靠摸牌或跳过回避盲打。举报不会解除诅咒。如果记忆牌是你的最后一张，你直接获胜，不会给其他人留下诅咒。",
-        "inactive": "本轮未启用：当前经典牌组不含稀有记忆牌。",
-        "lobby": "只有所有真人玩家的客户端都支持时，才会加入稀有牌。混合版本的牌桌可能使用经典牌组；本轮开始后牌组不会变化。"
-      },
-      "score": {
-        "ranking": "最先出完手牌的人获胜。其余完成者按剩余牌数排名，包括最后一张牌带来的罚摸。",
-        "award": "获得经验",
-        "ties": "并列者共享名次与对应经验：两人并列第二时各得 80 基础 XP，下一名为第四。只统计有胜者且全程按真人对局计分的已完成轮次；只有胜者增加胜场。提前离开没有名次或经验。",
-        "practice": "开局时有机器人，本轮就一直是练习，即使机器人后来离开也一样：不计经验、胜场或排名轮次。经验归当前空间所有，合并其语音频道，不跨其他空间。",
-        "pending": "结果保存期间，经验仍在等待入账，不能视为已获得。结果处理完毕后，才可以开新桌。"
-      },
-      "table": {
-        "seats": "可以旁观进行中的轮次，但不能中途入座。结果出来后，房主开启新大厅，其他人需要明确加入这张新桌。",
-        "leave": "退出游戏会释放座位，并把你的牌放回摸牌堆，但这个操作本身不会断开语音。返回网格只会隐藏牌桌，不是退出游戏。剩余玩家不足两人时，本轮无胜者结束。",
-        "deck": "摸牌堆用完后，会把弃牌洗回去，但保留最上面的一张。如果不足以执行全部罚摸，就只摸现有的牌。整整一圈既无法摸牌也没有合法出牌时，本轮平局结束，不发经验。",
-        "connection": "短暂重连语音只会在现有重连宽限期内保留座位。进行中的牌桌是临时状态，重启服务器会结束它们。",
-        "expiry": "一轮进行两小时后也会到期，无胜者，也无经验。因玩家离开或没有可行操作而结束的轮次，同样不发经验。"
-      }
-    },
-    "settings": {
-      "title": "Juno 设置",
-      "languageGroup": "语言",
-      "language": "游戏语言",
-      "automatic": "自动（跟随 Veyvox）",
-      "automaticDubbing": "自动（跟随 Veyvox）",
-      "dubbing": "配音与卡牌文字",
-      "brazilianPortuguese": "葡萄牙语（巴西）",
-      "audioGroup": "音频",
-      "effects": "音效",
-      "music": "背景音乐",
-      "autoplayBlocked": "浏览器已暂停音乐。请点击播放以启用。",
-      "musicFailed": "无法播放音乐，你可以重试。",
-      "playMusic": "播放音乐"
-    },
-    "memory": {
-      "title": "模糊记忆",
-      "hiddenCard": "隐藏牌 {{number}}",
-      "hiddenPile": "隐藏的上一张牌",
-      "instruction": "盲选一张牌，选错则加二并跳过。",
-      "affected": "{{name}} 受到了失忆诅咒。",
-      "miss": "{{name}} 盲打失败，摸了 {{amount}} 张牌。",
-      "rules": "一张稀有的 Alzheimer 牌会保留当前颜色，并向下一位玩家隐藏手牌和颜色。盲选一张：颜色匹配或合法万能牌会解除诅咒；选错时原牌留在手中，摸两张并跳过回合。不能用摸牌或跳过来逃避；超时也会摸两张。盲打万能牌保留当前颜色。回合结束或受影响玩家退出时，效果结束。"
-    },
-    "addBot": "添加电脑玩家",
-    "removeBot": "移除电脑玩家 {{name}}",
-    "botName": "Juno 电脑 {{number}}",
-    "practice": "练习",
-    "practiceHint": "有电脑玩家的对局为练习模式，不计经验、胜场或排名场次。",
-    "nextTurn": "下一位玩家",
-    "turnTime": "本回合剩余时间",
-    "announcedBy": "{{name}} 喊出了 JUNO！",
-    "report": "举报",
-    "reportPlayer": "举报 {{name}} 未喊 JUNO",
-    "reportTime": "举报还剩 {{seconds}} 秒",
-    "reportConfirmed": "{{reporter}} 举报了 {{target}} 未喊 JUNO：+{{amount}}。",
-    "legacyJunoRules": "手中有两张牌时，先按 JUNO 按钮再出牌至一张，否则罚摸两张。",
-    "reportRules": "手中有两张牌时，先按 JUNO 再出牌至一张。如果忘记，其他同桌玩家可在 10 秒内举报，举报成功才罚摸两张。无人举报则不受罚。游戏不停顿；摸到牌、离开或本局结束后，举报窗口关闭。电脑不会自动举报。",
-    "rankingTitle": "空间排行榜",
-    "spaceRanking": "排行榜 · {{space}}",
-    "roundResults": "本轮结果",
-    "victory": "胜利！",
-    "xpEarned": "获得 {{xp}} XP",
-    "totalXp": "总经验值",
-    "rank": "名次",
-    "noRank": "暂无排名",
-    "yourStats": "你的进度",
-    "winsLabel": "获胜",
-    "roundsLabel": "轮次",
-    "wins_other": "获胜 {{count}} 次",
-    "rounds_other": "完成 {{count}} 轮",
-    "emptyRanking": "还没有已完成的对局。完成第一轮，开启本空间排行榜。",
-    "creditPending": "正在保存本轮经验值，请稍候再创建新牌桌。",
-    "abandoned": "已离开本轮",
-    "unranked": "本轮不获得经验值",
-    "rankingUnavailable": "此空间的服务器尚不支持 Juno 排行榜。",
-    "backToGame": "返回牌桌",
-    "previousPage": "上一页",
-    "nextPage": "下一页",
-    "scoreHint": "Juno 经验值属于本空间，汇总其中所有语音频道的对局。",
-    "scoreRules": "第 1 名：120 XP · 第 2 名：80 XP · 第 3 名：40 XP · 第 4 名：20 XP · 第 5 名：10 XP · 第 6 名：5 XP 为基础，另有小额加成。并列者获得相同名次和经验值。只有正常结束且有胜者的对局计入；提前离开不获得经验值。",
-    "chooseGame": "选择一款游戏，与通话中的朋友一起玩。",
-    "name": "Juno",
-    "games": "游戏",
-    "open": "打开 Juno",
-    "tagline": "来一场友好的较量",
-    "invitation": "下一轮从这里开始",
-    "description": "匹配颜色、扭转局势，率先出完手牌。这是为语音频道中 2–6 人打造的原创纸牌游戏。",
-    "create": "创建牌桌",
-    "lobbyTitle": "请入座",
-    "lobbyHint": "通话中的每个人都能加入。准备好后由房主开始。",
-    "join": "加入牌桌",
-    "leave": "离开游戏",
-    "leaveConfirm": "离开这局游戏？你的座位和手牌将被释放，但仍会留在通话中。",
-    "start": "开始本轮",
-    "rematch": "创建新大厅",
-    "waitingHost": "等待房主开始…",
-    "seats": "{{occupied}} / {{max}} 个座位",
-    "emptySeat": "空位",
-    "full": "牌桌已满",
-    "host": "房主",
-    "ready": "已就绪",
-    "you": "（你）",
-    "players": "玩家",
-    "inProgress": "本轮进行中",
-    "mosaic": "返回网格",
-    "reconnecting": "正在重新连接通话。在语音重连宽限期内会保留你的座位。",
-    "yourTurn": "轮到你了",
-    "theirTurn": "轮到 {{name}}",
-    "yourHand": "你的手牌",
-    "playHint": "选择高亮的牌或摸一张",
-    "waitHint": "计划你的下一步",
-    "drawnHint": "打出刚摸到的牌或跳过回合",
-    "draw": "摸一张",
-    "pass": "跳过回合",
-    "drawPile": "牌堆",
-    "discardPile": "上一张牌",
-    "playCard": "打出 {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "选择下一个颜色",
-    "sayJuno": "出牌前喊 Juno",
-    "missedJuno": "没有喊 Juno：罚摸两张。",
-    "lastPlay": "{{name}} 打出了 {{card}}。",
-    "activeColor": "颜色：{{color}}",
-    "clockwise": "顺时针",
-    "counterclockwise": "逆时针",
-    "spectating": "你正在观战。加入下一个大厅即可游戏。",
-    "winner": "{{name}} 获胜！",
-    "finished": "本轮结束",
-    "results": {
-      "playersLeft": "玩家不足，无法继续。本轮没有获胜者。",
-      "stalemate": "无法摸牌或出牌。本轮平局。",
-      "expired": "此牌桌已达到两小时上限。请创建新大厅。"
-    },
-    "cardCount_other": "{{count}} 张牌",
-    "colors": {
-      "coral": "红色",
-      "amber": "黄色",
-      "mint": "绿色",
-      "sky": "蓝色"
-    },
-    "faces": {
-      "skip": "跳过",
-      "reverse": "反转",
-      "draw2": "加二",
-      "wild": "变色牌",
-      "draw4": "变色加四",
-      "memory": "Alzheimer 失忆牌"
-    },
-    "rules": "游戏规则",
-    "rulesText": "每人获得 7 张牌。打出与上一张相同颜色或符号的牌，或打出变色牌并选择颜色。率先出完手牌即可获胜。\n跳过牌让下家跳过回合；反转牌改变顺序（两人时跳过对手）。+2 和 +4 让下家立即摸牌并跳过回合。不可叠加。手中没有当前颜色的牌时才能打 +4；无质疑机制。\n摸一张牌后，只能打出刚摸到的牌或跳过。摸到的牌不能出时自动跳过。\n每回合 45 秒。超时摸一张并跳过；如果已经摸过则只跳过。玩家离开后手牌放回牌堆，少于两人时本轮无胜者结束。短暂语音重连会保留座位。重启服务器会结束所有游戏。",
-    "comingSoon": "即将推出"
   },
   "soundboard": {
     "title": "音效面板",
@@ -386,8 +141,7 @@
       "microphone": "麦克风",
       "camera": "摄像头",
       "screen": "屏幕",
-      "screenAudio": "屏幕音频",
-      "unknown": "未知"
+      "screenAudio": "屏幕音频"
     },
     "remoteParticipant": "远端参与者",
     "acceleration": {
@@ -410,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "未获准在没有 Windows 捕获边框的情况下共享。共享已被阻止。",
-      "deniedSystem": "Windows 或管理员阻止了无边框捕获。请先允许访问，再重试。",
-      "notDeclared": "当前安装无法请求无边框捕获。请更新或修复桌面应用。",
-      "unsupported": "此应用或 Windows 版本无法保证无边框 SDR 捕获。使用强制 SDR 共享前请先更新。",
-      "cancelled": "无边框捕获请求已取消。未开始直播。",
-      "timeout": "Windows 未及时完成权限请求。未开始直播。",
-      "failed": "无法确认无边框捕获权限。共享仍被阻止。",
-      "requestAgain": "重新请求权限"
-    },
     "title": "共享屏幕",
     "tabs": {
       "screens": "屏幕",
@@ -437,13 +181,10 @@
     "choose": "选择",
     "chooseAgain": "选择其他内容",
     "preview": "预览",
-    "audioNeedsRepick": "系统音频设置将在您重新选择后生效。",
     "cancelled": "未选择任何内容。",
     "unsupported": "此浏览器无法共享屏幕。",
     "unsupportedAndroid": "在 Android 上共享屏幕需要 Android 10 或更高版本，并通过 HTTPS 使用更新后的 Veyvox 应用。",
     "captureFailed": "无法开始画面捕获。",
-    "startFailed": "无法启动推流。",
-    "audioCaptureFailed": "无法携带系统音频启动捕获。如果您的系统不支持，请关闭系统音频共享。",
     "start": "开始推流",
     "subtitle": "选择要共享的内容即可开始，画质会自动调整。",
     "stageIdle": "尚未选择任何内容",
@@ -451,8 +192,7 @@
     "permissionHintMac": "macOS 在授予录屏权限前会拦截屏幕录制。请在“系统设置”→“隐私与安全性”→“屏幕录制”中授予权限，然后重试。",
     "retrySources": "重试",
     "kind": {
-      "monitor": "屏幕",
-      "window": "窗口"
+      "monitor": "屏幕"
     }
   },
   "streamSettings": {
@@ -506,7 +246,6 @@
     "softwareH264Fallback": "硬件 H264 编码不可用。正在使用软件 OpenH264；切换为 VP9 可能会获得更好的性能。"
   },
   "stream": {
-    "sharingYourScreen": "您正在共享屏幕",
     "quality": "推流画质",
     "qualityValue": "{{height}}p {{fps}} 帧/秒",
     "volume": "直播音量",
@@ -529,18 +268,15 @@
     "publisherNetwork": "推流端网络不稳定",
     "publisherCpu": "推流端电脑视频编码速度不足",
     "viewerNetwork": "您的网络连接不稳定",
-    "reconnecting": "连接断开 — 正在重新连接…",
-    "unknown": "网络连接不稳定；无法确定受影响的一方"
+    "reconnecting": "连接断开 — 正在重新连接…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "您的网络连接不稳定",
-    "participantNetwork": "{{name}} 的网络连接不稳定",
     "reconnecting": "与语音服务器的连接中断 — 正在重新连接…"
   },
   "channelDuration": "频道已持续通话 {{duration}}",
   "controls": {
     "hideNonVideo": "隐藏未开启视频的参与者",
-    "showNonVideo": "显示未开启视频的参与者",
     "spaceMutedSelfMuted": "空间静音（自身已静音）",
     "unmuteShortcut": "取消静音 (M)",
     "muteShortcut": "静音 (M)",
@@ -579,11 +315,6 @@
   "camera": {
     "front": "前置",
     "rear": "后置",
-    "auto": "自动",
-    "autoSystemDefault": "自动（系统默认）",
-    "selected": "已选摄像头",
-    "fallbackName": "摄像头 {{index}}",
-    "select": "选择摄像头",
     "switch": "切换摄像头",
     "turnOn": "开启摄像头",
     "turnOff": "关闭摄像头"
@@ -591,14 +322,12 @@
   "joinSheet": {
     "peopleInVoice_other": "语音频道中有 {{count}} 人",
     "switchNotice": "您将离开 <current>{{current}}</current> 并加入 <target>{{target}}</target>",
-    "checkingCamera": "正在检查摄像头…",
     "tapToPreview": "轻触以预览摄像头",
     "cameraDenied": "摄像头权限被拒绝。",
     "stopPreview": "停止预览",
     "enablePreview": "开启摄像头预览",
     "previewError": {
       "inUse": "摄像头正在被其他应用程序使用。",
-      "unavailable": "所选摄像头不可用。",
       "notFound": "未检测到摄像头。",
       "failed": "无法启动摄像头预览。"
     },
@@ -630,8 +359,6 @@
     "notFound": "未检测到麦克风。您已以收听者身份加入。"
   },
   "micRetry": {
-    "stillDenied": "麦克风访问仍被拒绝。请在浏览器或设备设置中允许此网站使用麦克风。",
-    "notFound": "未检测到麦克风。",
     "failed": "无法访问麦克风。"
   },
   "history": {
@@ -678,6 +405,7 @@
     "confirm": "加入"
   },
   "games": {
+    "outdated": "无法打开此游戏，因为应用和服务器的版本不同。请更新 Veyvox，然后重新打开。",
     "joinRoom": "加入游戏房间",
     "returnToGame": "返回游戏"
   }

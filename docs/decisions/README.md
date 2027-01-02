@@ -94,3 +94,5 @@ must now follow. Include what is deliberately not tested or not supported.
 | 0008 | [Error reports and direct connections are choices](0008-privacy-choices.md) | Accepted |
 | 0009 | [Updates from the panel, by a program beside the container](0009-updates-from-the-panel.md) | Accepted |
 | 0010 | [H.265 for shared screens](0010-h265-for-shares.md) | Accepted |
+| 0011 | [One API for games, made for real time](0011-one-games-api.md) | Accepted |
+| 0012 | [New versions of the app when it opens](0012-updates-when-it-opens.md) | Accepted |

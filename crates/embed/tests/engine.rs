@@ -54,9 +54,18 @@ async fn site() -> Site {
         (header::X_FRAME_OPTIONS, "SAMEORIGIN"),
     ];
     let page = move || async move { (frames, Html(include_str!("probe.html"))) };
+    let module = || async {
+        let kind = [
+            (header::CONTENT_TYPE, "application/javascript"),
+            (header::ACCESS_CONTROL_ALLOW_ORIGIN, "*"),
+        ];
+        let module = include_str!("../../server/src/http/game_pages/veyvox.js");
+        (kind, module)
+    };
     let data = || async { ([(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")], "data") };
     let router = Router::new()
         .route("/api/games/probe/v/1/assets/index.html", get(page))
+        .route("/api/games/probe/v/1/assets/veyvox.js", get(module))
         .route("/api/games/probe/v/1/assets/data.txt", get(data))
         .route("/api/secret", get(secret))
         .with_state(secrets.clone());
@@ -78,8 +87,6 @@ fn game(site: &Site) -> GamePage {
         "user": { "id": "1", "username": "alice", "displayName": "Alice", "avatarUrl": null },
         "locale": "en",
         "reducedMotion": false,
-        "capabilities": {},
-        "features": {},
         "audio": { "deafened": false, "sfxVolume": 1.0 },
         "obstacle": null,
         "visibility": "shown",
@@ -96,6 +103,7 @@ const fn canvas(width: u32, height: u32, scale: f64, in_memory: bool) -> PageCan
         height,
         scale,
         rate: 60,
+        screen: None,
         in_memory,
     }
 }

@@ -1,14 +1,14 @@
 //! Unpacks the package of a game, a `.tar.gz` that somebody else made.
 //!
-//! All of it is looked at before anything is written. Only files and directories with
-//! harmless names pass: a link, or a name that leads out of the package, could put a
-//! file anywhere.
+//! Only files and directories with harmless names pass: a link, or a name that leads out
+//! of the package, could put a file anywhere. It goes from one file to others, and never
+//! is as a whole in memory.
 
 use std::{
     borrow::Cow,
     collections::HashMap,
-    fs,
-    io::{self, Read as _},
+    fs::{self, File},
+    io::{self, Read},
     path::{Path, PathBuf},
 };
 
@@ -18,6 +18,8 @@ use super::manifest::{MAX_BUNDLE, parts_of};
 
 const BLOCK: usize = 512;
 const MAX_ENTRIES: usize = 10_000;
+/// The longest thing that is said about a file.
+const MAX_NOTE: u64 = 1024 * 1024;
 /// Room for what stands around the files in an archive.
 const OVERHEAD: u64 = 16 * 1024 * 1024;
 
@@ -44,21 +46,12 @@ pub(super) enum BadArchive {
     Broken(#[from] io::Error),
 }
 
+const BREAKS_OFF: BadArchive = BadArchive::Damaged("it breaks off");
+
 type Unpacked<T> = Result<T, BadArchive>;
 
-/// Files and directories of an archive, looked at but not written yet.
-#[derive(Debug)]
-struct Entry<'a> {
-    path: PathBuf,
-    /// `None` for a directory.
-    content: Option<&'a [u8]>,
-}
-
 /// Unpacks `packed` into `directory`, which is replaced at once or not at all.
-pub(super) fn unpack(packed: &[u8], directory: &Path) -> Unpacked<()> {
-    let archive = decompress(packed, MAX_BUNDLE * 2 + OVERHEAD)?;
-    let entries = read_entries(&archive, MAX_BUNDLE)?;
-
+pub(super) fn unpack(packed: impl Read, directory: &Path) -> Unpacked<()> {
     let name = directory
         .file_name()
         .ok_or(BadArchive::Damaged("it has nowhere to go"))?;
@@ -67,13 +60,21 @@ pub(super) fn unpack(packed: &[u8], directory: &Path) -> Unpacked<()> {
     let unfinished = directory.with_file_name(unfinished);
     remove(&unfinished)?;
 
-    let written = write(&entries, &unfinished)
-        .and_then(|()| remove(directory))
-        .and_then(|()| fs::rename(&unfinished, directory));
-    if written.is_err() {
+    let result = (|| {
+        fs::create_dir_all(&unfinished)?;
+        // A small file can become an endless one, so there is an end to it.
+        let archive = MultiGzDecoder::new(packed).take(MAX_BUNDLE * 2 + OVERHEAD);
+        read_entries(archive, MAX_BUNDLE, |path, content| {
+            write(&unfinished.join(path), content)
+        })?;
+        remove(directory)?;
+        fs::rename(&unfinished, directory)?;
+        Ok(())
+    })();
+    if result.is_err() {
         let _ = remove(&unfinished);
     }
-    Ok(written?)
+    result
 }
 
 /// Removes a directory with all that is in it. It need not exist.
@@ -84,32 +85,16 @@ pub(super) fn remove(directory: &Path) -> io::Result<()> {
     }
 }
 
-fn write(entries: &[Entry<'_>], directory: &Path) -> io::Result<()> {
-    fs::create_dir_all(directory)?;
-    for Entry { path, content } in entries {
-        let path = directory.join(path);
-        let Some(content) = content else {
-            fs::create_dir_all(path)?;
-            continue;
-        };
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        fs::write(path, content)?;
+/// Writes a file, or makes a directory if there is no content.
+fn write(path: &Path, content: Option<&mut dyn Read>) -> io::Result<()> {
+    let Some(content) = content else {
+        return fs::create_dir_all(path);
+    };
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
     }
+    io::copy(content, &mut File::create(path)?)?;
     Ok(())
-}
-
-/// A small file can become an endless one, so it stops at `most` bytes.
-fn decompress(packed: &[u8], most: u64) -> Unpacked<Vec<u8>> {
-    let mut archive = Vec::new();
-    MultiGzDecoder::new(packed)
-        .take(most + 1)
-        .read_to_end(&mut archive)?;
-    if archive.len() as u64 > most {
-        return Err(BadArchive::TooLarge);
-    }
-    Ok(archive)
 }
 
 /// What is said about the next file before its own block.
@@ -130,20 +115,22 @@ impl Notes {
     }
 }
 
-fn read_entries(archive: &[u8], most: u64) -> Unpacked<Vec<Entry<'_>>> {
-    if archive.is_empty() || !archive.len().is_multiple_of(BLOCK) {
-        return Err(BadArchive::Damaged("it breaks off"));
-    }
-
-    let mut entries = Vec::new();
+/// Hands files and directories to `each`, one after the other. A directory has no content.
+fn read_entries(
+    mut archive: impl Read,
+    most: u64,
+    mut each: impl FnMut(&Path, Option<&mut dyn Read>) -> io::Result<()>,
+) -> Unpacked<()> {
+    let mut count = 0;
     let mut notes = Notes::default();
     let mut size_of_all = 0;
-    let mut rest = archive;
-    while let Some((header, after)) = rest.split_at_checked(BLOCK) {
+    let mut is_empty = true;
+    while let Some(header) = read_header(&mut archive)? {
+        is_empty = false;
         if header.iter().all(|byte| *byte == 0) {
             break;
         }
-        check_sum(header)?;
+        check_sum(&header)?;
 
         let kind = header[field::KIND];
         let is_note = matches!(kind, b'x' | b'g' | b'L');
@@ -151,27 +138,30 @@ fn read_entries(archive: &[u8], most: u64) -> Unpacked<Vec<Entry<'_>>> {
             Some(size) => size
                 .parse()
                 .map_err(|_| BadArchive::Damaged("a size is no number"))?,
-            None => number(header, field::SIZE)?,
+            None => number(&header, field::SIZE)?,
         };
-        let (content, after) = split_content(after, size)?;
-        rest = after;
+        let mut content = Content {
+            archive: &mut archive,
+            left: size,
+        };
 
         match kind {
-            b'x' => notes.next = records(content)?,
-            b'g' => notes.lasting.extend(records(content)?),
-            b'L' => notes.long_name = Some(until_zero(content).into_owned()),
+            b'x' => notes.next = records(&content.note()?)?,
+            b'g' => notes.lasting.extend(records(&content.note()?)?),
+            b'L' => notes.long_name = Some(until_zero(&content.note()?).into_owned()),
             0 | b'0' | b'5' => {
-                if entries.len() == MAX_ENTRIES {
+                if count == MAX_ENTRIES {
                     return Err(BadArchive::NotAllowed(format!(
                         "more than {MAX_ENTRIES} files"
                     )));
                 }
+                count += 1;
                 let is_directory = kind == b'5';
                 let name = notes
                     .get("path")
                     .map(str::to_owned)
                     .or_else(|| notes.long_name.clone())
-                    .unwrap_or_else(|| name_of(header));
+                    .unwrap_or_else(|| name_of(&header));
                 notes.next.clear();
                 notes.long_name = None;
 
@@ -182,27 +172,87 @@ fn read_entries(archive: &[u8], most: u64) -> Unpacked<Vec<Entry<'_>>> {
                     }
                 }
                 if let Some(path) = safe_path(&name, is_directory)? {
-                    entries.push(Entry {
-                        path,
-                        content: (!is_directory).then_some(content),
-                    });
+                    each(
+                        &path,
+                        (!is_directory).then_some(&mut content as &mut dyn Read),
+                    )
+                    .map_err(why)?;
                 }
             }
             b'1' | b'2' => return Err(BadArchive::NotAllowed("a link".to_owned())),
             _ => return Err(BadArchive::NotAllowed("a special file".to_owned())),
         }
+
+        io::copy(&mut content, &mut io::sink()).map_err(why)?;
+        let padding = size.next_multiple_of(BLOCK as u64) - size;
+        let mut content = Content {
+            archive: &mut archive,
+            left: padding,
+        };
+        io::copy(&mut content, &mut io::sink()).map_err(why)?;
     }
-    Ok(entries)
+    if is_empty {
+        return Err(BREAKS_OFF);
+    }
+    Ok(())
 }
 
-/// The content, and what comes after it and its padding.
-fn split_content(rest: &[u8], size: u64) -> Unpacked<(&[u8], &[u8])> {
-    let split = || {
-        let size = usize::try_from(size).ok()?;
-        let padded = size.checked_next_multiple_of(BLOCK)?;
-        Some((rest.get(..size)?, rest.get(padded..)?))
-    };
-    split().ok_or(BadArchive::Damaged("a file breaks off"))
+/// The block in front of the next file. `None` at the end.
+fn read_header(archive: &mut impl Read) -> Unpacked<Option<[u8; BLOCK]>> {
+    let mut header = [0; BLOCK];
+    let mut length = 0;
+    while length < BLOCK {
+        match archive.read(&mut header[length..]) {
+            Ok(0) if length == 0 => return Ok(None),
+            Ok(0) => return Err(BREAKS_OFF),
+            Ok(more) => length += more,
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+            Err(error) => return Err(why(error)),
+        }
+    }
+    Ok(Some(header))
+}
+
+/// What is wrong if a package cannot be read to its end.
+fn why(error: io::Error) -> BadArchive {
+    if error.kind() == io::ErrorKind::UnexpectedEof {
+        BREAKS_OFF
+    } else {
+        BadArchive::Broken(error)
+    }
+}
+
+/// A part of an archive. It is an error if that is not all there.
+struct Content<'a, R> {
+    archive: &'a mut R,
+    left: u64,
+}
+
+impl<R: Read> Content<'_, R> {
+    /// All of it, for what is said about a file.
+    fn note(&mut self) -> Unpacked<Vec<u8>> {
+        if self.left > MAX_NOTE {
+            return Err(BadArchive::Damaged("notes about a file"));
+        }
+        let mut note = Vec::new();
+        self.read_to_end(&mut note).map_err(why)?;
+        Ok(note)
+    }
+}
+
+impl<R: Read> Read for Content<'_, R> {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        let most = usize::try_from(self.left).map_or(buffer.len(), |left| left.min(buffer.len()));
+        if most == 0 {
+            return Ok(0);
+        }
+        let length = self.archive.read(&mut buffer[..most])?;
+        if length == 0 {
+            return Err(io::ErrorKind::UnexpectedEof.into());
+        }
+        self.left -= length as u64;
+        Ok(length)
+    }
 }
 
 fn part(header: &[u8], (start, length): (usize, usize)) -> &[u8] {
@@ -411,10 +461,10 @@ pub(super) mod tests {
         let (_directory, target) = unpacked(&pack(&[entry(b'0', "old", b"")]));
         let target = target.unwrap();
 
-        unpack(&pack(&[entry(b'0', "new", b"")]), &target).unwrap();
+        unpack(&*pack(&[entry(b'0', "new", b"")]), &target).unwrap();
         assert!(target.join("new").exists() && !target.join("old").exists());
 
-        assert!(unpack(&pack(&[entry(b'2', "link", b"")]), &target).is_err());
+        assert!(unpack(&*pack(&[entry(b'2', "link", b"")]), &target).is_err());
         assert!(target.join("new").exists());
         assert_eq!(fs::read_dir(target.parent().unwrap()).unwrap().count(), 1);
     }
@@ -439,7 +489,8 @@ pub(super) mod tests {
             matches!(target, Err(BadArchive::NotAllowed(_))),
             "{target:?}"
         );
-        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 0);
+        let left = fs::read_dir(directory.path().join("dice")).unwrap();
+        assert_eq!(left.count(), 0);
     }
 
     #[test]
@@ -461,33 +512,31 @@ pub(super) mod tests {
             let (_directory, target) = unpacked(&archive);
             assert!(matches!(target, Err(BadArchive::Damaged(_))), "{target:?}");
         }
-        let (_directory, target) = unpacked(b"no gzip");
+        let (_directory, target) = unpacked(b"this is no gzip at all");
         assert!(matches!(target, Err(BadArchive::Broken(_))));
     }
 
     #[test]
     fn a_package_does_not_grow_without_end() {
-        let small = gzip(&vec![0; 100_000]);
-        assert!(small.len() < 2000);
-        assert!(matches!(
-            decompress(&small, 99_999),
-            Err(BadArchive::TooLarge)
-        ));
-        assert_eq!(decompress(&small, 100_000).unwrap().len(), 100_000);
-
         let archive = [entry(b'0', "a", &[1; 60]), entry(b'0', "b", &[1; 60])].concat();
-        assert!(matches!(
-            read_entries(&archive, 119),
-            Err(BadArchive::TooLarge)
-        ));
-        assert_eq!(read_entries(&archive, 120).unwrap().len(), 2);
+        let count = |most| {
+            let mut count = 0;
+            read_entries(&*archive, most, |_, _| {
+                count += 1;
+                Ok(())
+            })
+            .map(|()| count)
+        };
+
+        assert!(matches!(count(119), Err(BadArchive::TooLarge)));
+        assert_eq!(count(120).unwrap(), 2);
     }
 
     #[test]
     fn a_package_has_a_limited_number_of_files() {
         let archive = entry(b'0', "a", b"").repeat(MAX_ENTRIES + 1);
         assert!(matches!(
-            read_entries(&archive, MAX_BUNDLE),
+            read_entries(&*archive, MAX_BUNDLE, |_, _| Ok(())),
             Err(BadArchive::NotAllowed(_))
         ));
     }

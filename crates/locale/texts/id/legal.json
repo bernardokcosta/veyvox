@@ -70,8 +70,8 @@
       "text": "App untuk komputer mengenali permainan dan musik, lalu menampilkannya kepada teman Anda dan kepada orang yang berbagi ruang atau percakapan dengan Anda. Ini dapat mencakup judul dari apa yang diputar di peramban Anda. Anda dapat mematikannya di pengaturan, di bagian privasi. Setelah itu, tidak satu pun dari hal tersebut dikirim."
     },
     "reports": {
-      "title": "5. Laporan kesalahan dan koneksi langsung",
-      "text": "Jika ada yang gagal di aplikasi atau halaman, server yang Anda gunakan diberi tahu apa yang gagal, di bagian kode mana, berapa kali, serta pada versi dan sistem apa. Laporan ini tidak berisi pesan, nama, file, atau akun Anda. Laporan ini untuk operator server dan tidak dikirim kepada kami. Fitur ini aktif kecuali Anda mematikannya di pengaturan, pada bagian privasi.\nJika operator mengizinkan, beberapa game menghubungkan pemain langsung satu sama lain. Pemain lain kemudian dapat melihat alamat IP Anda. Anda dapat mematikannya di tempat yang sama. Setelah itu game hanya berjalan melalui server."
+      "title": "5. Laporan kesalahan",
+      "text": "Jika ada yang gagal di aplikasi atau halaman, server yang Anda gunakan diberi tahu apa yang gagal, di bagian kode mana, berapa kali, serta pada versi dan sistem apa. Laporan ini tidak berisi pesan, nama, file, atau akun Anda. Laporan ini untuk operator server dan tidak dikirim kepada kami. Fitur ini aktif kecuali Anda mematikannya di pengaturan, pada bagian privasi."
     },
     "others": {
       "title": "6. Pihak lain yang dihubungi perangkat Anda",

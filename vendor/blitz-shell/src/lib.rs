@@ -74,6 +74,22 @@ pub fn create_default_event_loop() -> EventLoop {
     event_loop
 }
 
+/// Veyvox: who keeps the text that is copied. Windows lets only one at a time look at it, so an app
+/// that does so itself takes it away from `winit`, which then pastes nothing.
+pub trait TextClipboard: Send + Sync {
+    /// Calls this with the text, from any thread and at any time, if there is one.
+    fn read(&self, then: Box<dyn FnOnce(String) + Send>);
+    fn write(&self, text: String);
+}
+
+pub(crate) static TEXT_CLIPBOARD: std::sync::OnceLock<Box<dyn TextClipboard>> =
+    std::sync::OnceLock::new();
+
+/// Veyvox: says who that is. Only the first one counts.
+pub fn set_text_clipboard(clipboard: Box<dyn TextClipboard>) {
+    let _ = TEXT_CLIPBOARD.set(clipboard);
+}
+
 /// Veyvox: a keyboard on the screen that has a copy of what somebody writes in.
 pub trait ScreenKeyboard: Send + Sync {
     /// Called with every picture. `None` if nobody writes.

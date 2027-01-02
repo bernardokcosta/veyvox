@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Połącz",
     "welcomeTitle": "Witaj w Veyvox",
     "welcomeSubtitle": "Połącz ze swoją instancją",
     "switchTitle": "Zmień instancję",
@@ -10,11 +9,9 @@
     "cancel": "Anuluj",
     "connecting": "Łączenie…",
     "errorEmpty": "Podaj adres instancji",
-    "errorTimeout": "Połączenie przekroczyło limit czasu. Sprawdź adres i spróbuj ponownie.",
     "errorUnreachable": "Nie udało się połączyć. Sprawdź adres i spróbuj ponownie.",
     "errorStatus": "Nie udało się połączyć. Serwer odpowiedział statusem {{status}}.",
     "errorNotVeyvox": "Ten adres to nie instancja Veyvox.",
-    "errorOther": "Nie udało się połączyć: {{message}}",
     "tooDifferentTitle": "Wersje tego serwera i tej aplikacji zbyt się różnią",
     "tooDifferent": "Zaktualizuj aplikację albo poproś administratora o aktualizację serwera.",
     "insecure": "Ten adres używa HTTP, więc inni po drodze mogą odczytać wszystko, także Twoje hasło. Używaj go tylko w zaufanej sieci.",
@@ -66,11 +63,7 @@
     "cut": "Wytnij",
     "copy": "Kopiuj",
     "paste": "Wklej",
-    "selectAll": "Zaznacz wszystko",
-    "addToDictionary": "Dodaj do słownika",
-    "noSuggestions": "Brak sugestii pisowni",
-    "copyLink": "Kopiuj link",
-    "copyImage": "Kopiuj obraz"
+    "selectAll": "Zaznacz wszystko"
   },
   "shortcut": {
     "toggleMute": "Przełącz mikrofon",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "O {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Źródło: {{url}}",
     "hideApp": "Ukryj {{name}}",
     "hideOthers": "Ukryj inne",
     "showAll": "Pokaż wszystkie",
@@ -112,8 +104,6 @@
     "notificationRestart": "Kliknij, aby uruchomić ponownie i zainstalować wersję {{version}}.",
     "notificationAvailable": "Dostępny Veyvox {{version}}",
     "notificationDownload": "Kliknij, aby otworzyć stronę pobierania.",
-    "unavailableBuild": "Aktualizator niedostępny w tej kompilacji.",
-    "restartFailed": "Aplikacja nie mogła uruchomić się ponownie, aby zainstalować aktualizację.",
     "check": "Sprawdź aktualizacje…",
     "checkAfterFailure": "Sprawdź aktualizacje… (ostatnia próba zawiodła)",
     "checking": "Sprawdzanie aktualizacji…",
@@ -121,8 +111,7 @@
     "ready": "Aktualizacja gotowa",
     "available": "Dostępna aktualizacja",
     "restartToInstall": "Uruchom ponownie, aby zainstalować aktualizację",
-    "downloadVersion": "Pobierz Veyvox {{version}}…",
-    "download": "Pobierz aktualizację…"
+    "downloadVersion": "Pobierz Veyvox {{version}}…"
   },
   "tray": {
     "show": "Pokaż Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Nieprzeczytane powiadomienia: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "Aplikacja {{name}} nadal działa. Zamknij ją całkowicie, także w zasobniku, i ponownie otwórz Veyvox. Wtedy Twoje konto i ustawienia zostaną przeniesione.",
-    "removeOldApp": "Veyvox przejął Twoje konto i ustawienia. Starą aplikację możesz przenieść do Kosza: {{path}}"
   },
   "emoji": {
     "search": "Szukaj",

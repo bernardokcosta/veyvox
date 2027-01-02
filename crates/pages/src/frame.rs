@@ -5,10 +5,8 @@ use crate::{
     fence::Fence,
 };
 
-/// Hands on what a game says and is told, plays its sounds, and connects its players
-/// directly. A page has it once and makes a `Bridge` for a game.
+/// Hands on what a game says and is told, and plays its sounds. A page has it once and makes a `Bridge` for a game.
 pub const SCRIPT: &str = concat!(
-    include_str!("page/links.js"),
     include_str!("page/sounds.js"),
     include_str!("page/bridge.js"),
 );

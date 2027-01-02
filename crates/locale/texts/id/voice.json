@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Akses mikrofon ditolak. Anda gabung sebagai pendengar — ketuk \"Izinkan mikrofon\" untuk memberi akses.",
-    "micRestoreFailed": "Mikrofon tidak dapat dipulihkan",
     "micPermissionRevoked": "Izin mikrofon dicabut",
     "micDisconnectedDefault": "Mikrofon terputus — dialihkan ke bawaan sistem",
     "micDisconnected": "Mikrofon terputus",
@@ -11,252 +9,6 @@
     "cameraDisconnected": "Kamera terputus",
     "joinedOtherSession": "Voice terputus — bergabung dari sesi lain",
     "outputDisconnectedDefault": "Speaker terputus — dialihkan ke bawaan sistem"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Pizza Gila",
-      "rules": "Bisa dimainkan di atas warna atau angka apa pun tanpa mengubah warna. Mengundi angka 1–5 dengan peluang sama untuk setiap tangan dan mengambil kartu sebanyak itu, atau lebih sedikit agar tersisa setidaknya satu. Setiap kartu diberikan secara acak kepada pemain lain dengan peluang sama; kamu bisa menerima lebih dari lima secara keseluruhan. Pertukaran berlangsung 5 detik; kartu yang dipindahkan tetap bertepung, bahkan saat dimainkan.",
-      "resolving": "Pizza Gila sedang mengacak kartu di tangan…",
-      "floured": "Bertepung"
-    },
-    "monarch": {
-      "title": "Monarki",
-      "rules": "Dapat dimainkan di atas warna atau angka apa pun tanpa mengubah warna aktif. Memaksa Anda memilih pemain lain untuk menukar seluruh kartu di tangan. Jika dimainkan sebagai kartu terakhir, Anda langsung menang tanpa menukar.",
-      "chooseTarget": "Dekrit Monarki",
-      "chooseSubtitle": "Pilih pemain untuk menukar seluruh tangan Anda",
-      "swapWith": "Tukar tangan dengan {{name}}",
-      "swapped": "{{actor}} menukar tangan dengan {{target}}!",
-      "banner": "Monarki Dimulai!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Dapat dimainkan di atas warna atau angka apa pun tanpa mengubah warna aktif. Menghapus semua kartu spesial dan aksi dari tangan pemain berikutnya (+2, Balik, Lewati, Wild, +4, dan kartu langka) lalu mengganti masing-masing dengan kartu angka acak dari tumpukan sambil menjaga jumlah kartu tetap sama. Dimainkan sebagai kartu terakhir langsung menang.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} kena Zika! 1 kartu spesial diganti dengan kartu biasa.",
-      "swapped": "{{target}} kena Zika! {{amount}} kartu spesial diganti dengan kartu biasa.",
-      "escaped": "{{target}} lolos dari Zika! Sudah hanya memegang kartu biasa.",
-      "showcaseTitle": "Tanganmu terkena Zika!",
-      "showcaseSubtitle": "Kartu spesial diganti dengan kartu angka acak"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Dapat dimainkan di atas warna atau angka apa pun tanpa mengubah warna aktif. Ayam terbang di atas tangan pemain berikutnya dan menutupi 1 hingga 4 kartu acak dengan telur. Kartu ini bisa dimainkan secara buta kapan saja: jika cocok, masuk ke meja dengan noda tipis; jika salah, terbuka dengan noda tipis di tangan dan ambil 2 kartu. Sebagai kartu terakhir langsung menang.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} kena telur! 1 kartu tertutup telur.",
-      "egged": "{{target}} kena telur! {{amount}} kartu tertutup telur.",
-      "escaped": "Semua kartu {{target}} sudah tertutup telur!",
-      "coveredCard": "Kartu tertutup telur",
-      "stainedCard": "bernoda telur",
-      "missBanner": "Telur Pecah!",
-      "miss": "{{name}} salah menebak secara buta dan mengambil {{amount}} kartu!"
-    },
-    "intoxicated": {
-      "title": "Teler",
-      "instruction": "Teler selama giliran ini: peluang 50% salah kartu atau warna joker.",
-      "affected": "{{name}} sedang teler.",
-      "miss": "{{name}} salah bermain dan mengambil {{amount}}. Kartu tetap di tangan.",
-      "colorChanged": "{{name}} memilih warna lain saat teler.",
-      "rules": "Satu kartu langka yang dapat dimainkan di atas warna atau simbol apa pun tanpa mengubah warna. Pemain berikutnya teler selama satu giliran: kartu biasa berpeluang 50% gagal, kedua kartu tetap di tangan, mengambil dua kartu lalu melewatkan giliran. Joker justru berpeluang 50% memilih salah satu dari tiga warna lain tanpa hukuman tambahan itu. Efek berakhir setelah giliran."
-    },
-    "guide": {
-      "subtitle": "Pelajari meja, baca kartu, lakukan langkahmu.",
-      "contents": "Isi panduan",
-      "sections": {
-        "start": "Mulai",
-        "turn": "Giliranmu",
-        "special": "Kartu aksi",
-        "juno": "Panggil JUNO",
-        "memory": "Kartu spesial",
-        "score": "Hasil dan XP",
-        "table": "Sekitar meja"
-      },
-      "start": {
-        "goal": "Jadi pertama yang tidak punya kartu tersisa.",
-        "deal": "Semua mulai dengan tujuh kartu. Ada empat warna; dek klasik punya 108 kartu. Kartu terbuka pertama adalah angka, dan main searah jarum jam.",
-        "setup": "Juno punya dua hingga enam kursi di kanal voice ruang. Host membuat meja dan memulai ronde setelah pemain bergabung."
-      },
-      "turn": {
-        "match": "Cocokkan warna aktif atau angka atau simbol kartu terakhir. Wild yang diizinkan adalah cara lain. Semua contoh ini cocok untuk 5 biru:",
-        "draw": "Anda boleh mengambil satu kartu, bukan terus mengambil hingga cocok. Jika kartu baru cocok, mainkan kartu itu atau lewati; setelah mengambil Anda tak boleh memainkan kartu lain dari tangan. Jika tak cocok, giliran Anda berakhir otomatis. Anda tak boleh sekadar lewat sebelum mengambil kartu yang dapat dimainkan.",
-        "clock": "Anda punya {{seconds}} detik untuk seluruh giliran, termasuk pilihan setelah mengambil. Saat waktu habis, ambil satu dan lewati; jika sudah mengambil, hanya lewati. Memanggil JUNO tidak memulai ulang jam. Kutukan memori punya penalti timeout berbeda."
-      },
-      "examples": {
-        "top": "Biru 5 · kartu terakhir",
-        "color": "Biru 9 · warna sama",
-        "number": "Merah 5 · angka sama",
-        "wild": "Wild · pilih warna"
-      },
-      "effects": {
-        "skip": "Pemain berikut kehilangan giliran. Dengan dua pemain, Anda main lagi.",
-        "reverse": "Balik arah main. Dengan dua pemain, ini melewati lawan, jadi Anda main lagi.",
-        "draw2": "Pemain berikut mengambil dua kartu dan kehilangan giliran. Ia tak dapat menjawab dengan kartu ambil lain.",
-        "wild": "Main di atas warna atau simbol apa pun dan pilih warna aktif berikut.",
-        "draw4": "Pilih warna; pemain berikut mengambil empat dan kehilangan giliran. Anda hanya boleh memainkan ini jika tak punya kartu warna aktif, meski angka atau simbol warna lain cocok.",
-        "limits": "Tanpa penumpukan dan tanpa tantangan +4. Jika kartu terakhir Anda +2 atau +4, penalti ambil tetap berlaku sebelum peringkat akhir dihitung."
-      },
-      "announce": "Dengan dua kartu, tekan logo JUNO sebelum turun ke satu. Ini tombol, bukan pengenalan suara. Panggilan terlambat tak memperbaiki pengumuman terlewat, dan mengambil kartu menghapus panggilan Anda sebelumnya.",
-      "reporting": {
-        "unknown": "Ini tergantung meja: host baru memakai laporan pemain, sedangkan lama memakai penalti otomatis di bawah. Aturan berlaku dikonfirmasi saat meja tersedia.",
-        "detail": "Laporan valid pertama membuat tertuduh mengambil dua tanpa mengubah giliran kini atau mengatur ulang jamnya. Anda dapat melaporkan di luar giliran sendiri, tetapi bukan diri. Penonton tak dapat melaporkan. Jendela menutup setelah sepuluh detik, saat tertuduh mengambil kartu atau pergi, atau saat ronde berakhir. Kemenangan tak pernah dibuka ulang oleh laporan."
-      },
-      "memory": {
-        "intro": "Dek perluasan menambah tepat satu kartu Alzheimer langka ke 108 klasik. Mainkan di atas kartu apa pun: ia mempertahankan warna aktif dan membuat pemain berikut dalam arah kini bermain buta. Hanya tangan pemain itu, kartu tengah, dan warna aktif disembunyikan.",
-        "play": "Pilih satu kartu tersembunyi Anda tanpa pratinjau. Kecocokan legal atau wild diizinkan menghapus kutukan dan menerapkan efek normal kartu itu. Wild buta mempertahankan warna warisan tanpa pemilih warna; batasan +4 tetap berlaku.",
-        "miss": "Pilihan salah membuat kartu percobaan tetap tersembunyi di tangan Anda, mengambil dua, menghapus kutukan, dan lewat sekali. Waktu habis juga mengambil dua, menghapus kutukan, dan lewat.",
-        "limits": "Anda tak dapat mengambil atau lewat untuk menghindari percobaan buta. Laporan tak menyembuhkan kutukan. Jika kartu memori adalah kartu terakhir Anda, Anda menang tanpa meninggalkan pemain lain terkutuk.",
-        "inactive": "Tak aktif di ronde ini: dek klasiknya tak berisi kartu memori langka.",
-        "lobby": "Kartu langka hanya nyala saat klien semua manusia mendukungnya. Meja versi campuran boleh memakai dek klasik; deknya terkunci untuk ronde itu."
-      },
-      "score": {
-        "ranking": "Tangan kosong pertama menang. Finisher lain dirangking berdasar sisa kartu, termasuk penalti ambil kartu terakhir.",
-        "award": "XP diberikan",
-        "ties": "Seri berbagi tempat dan XP sama: dua pemain seri kedua sama-sama dapat 80 XP dasar, dan tempat berikut keempat. Hanya ronde selesai tanpa bot dengan pemenang dihitung; hanya pemenang mendapat kemenangan. Pergi awal tak memberi tempat atau XP.",
-        "practice": "Ronde yang dimulai dengan bot tetap latihan, meski bot kemudian pergi: tanpa XP, kemenangan, atau ronde berperingkat. XP milik ruang ini dan menggabungkan kanal voicenya, bukan ruang lain.",
-        "pending": "Saat hasil disimpan, XP masih tertunda, belum diperoleh. Meja baru tersedia setelah hasil ini diproses."
-      },
-      "table": {
-        "seats": "Ronde berjalan dapat ditonton, tetapi pemain baru tak dapat duduk di tengah. Setelah hasil, host membuka lobi baru; semua orang eksplisit gabung meja baru itu.",
-        "leave": "Keluar game membebaskan kursi Anda dan mengembalikan kartu ke dek, tetapi tidak sendiri memutuskan Anda dari voice. Kembali ke mosaik hanya menyembunyikan meja: itu tidak keluar game. Dengan kurang dari dua pemain, ronde berakhir tanpa pemenang.",
-        "deck": "Saat dek ambil habis, buangan dikocok kembali kecuali teratas. Penalti hanya mengambil kartu tersedia jika jumlah penuh tak dapat dipasok. Jika siklus penuh tak ada ambil tersedia maupun main legal, ronde berakhir seri, tanpa XP.",
-        "connection": "Sambung ulang voice singkat mempertahankan kursi Anda hanya selama masa tenggang sambung ulang yang ada tetap valid. Meja live sementara: memulai ulang server mengakhirinya.",
-        "expiry": "Ronde juga kedaluwarsa setelah dua jam, tanpa pemenang atau XP. Ronde yang berakhir karena pemain pergi atau tanpa langkah juga tak memberi XP."
-      }
-    },
-    "settings": {
-      "title": "Pengaturan Juno",
-      "languageGroup": "Bahasa",
-      "language": "Bahasa game",
-      "automatic": "Otomatis (Veyvox)",
-      "automaticDubbing": "Otomatis (Veyvox)",
-      "dubbing": "Sulih suara dan teks kartu",
-      "brazilianPortuguese": "Portugis (Brasil)",
-      "audioGroup": "Audio",
-      "effects": "Efek suara",
-      "music": "Musik latar",
-      "autoplayBlocked": "Peramban menjeda musik. Tekan putar untuk mengaktifkannya.",
-      "musicFailed": "Musik tidak dapat diputar. Anda dapat mencoba lagi.",
-      "playMusic": "Putar musik"
-    },
-    "memory": {
-      "title": "Memori samar",
-      "hiddenCard": "Kartu tersembunyi {{number}}",
-      "hiddenPile": "Kartu terakhir tersembunyi",
-      "instruction": "Main buta. Luput mengambil dua dan lewat.",
-      "affected": "{{name}} di bawah kutukan memori.",
-      "miss": "{{name}} melakukan percobaan buta tidak valid dan mengambil {{amount}}.",
-      "rules": "Satu kartu Alzheimer langka mempertahankan warna kini dan menyembunyikan tangan dan warna pemain berikut. Mainkan satu kartu buta: warna benar atau wild legal menghapus kutukan; luput membuat kartu itu di tangan Anda, mengambil dua, dan lewat. Anda tak dapat mengambil atau lewat untuk lolos; waktu habis juga mengambil dua. Wild buta mempertahankan warna kini. Efek berakhir saat ronde atau partisipasi pemain terdampak berakhir."
-    },
-    "addBot": "Tambah pemain komputer",
-    "removeBot": "Hapus pemain komputer {{name}}",
-    "botName": "Bot Juno {{number}}",
-    "practice": "Latihan",
-    "practiceHint": "Ronde dengan pemain komputer adalah latihan: tanpa XP, kemenangan, atau ronde berperingkat.",
-    "nextTurn": "Pemain berikut",
-    "turnTime": "Waktu tersisa di giliran ini",
-    "announcedBy": "{{name}} memanggil JUNO!",
-    "report": "Laporkan",
-    "reportPlayer": "Laporkan {{name}} karena JUNO terlewat",
-    "reportTime": "tersisa {{seconds}} detik untuk melaporkan",
-    "reportConfirmed": "{{reporter}} melaporkan {{target}} karena JUNO terlewat: +{{amount}}.",
-    "legacyJunoRules": "Dengan dua kartu, tekan tombol JUNO sebelum turun ke satu; jika tidak ambil dua.",
-    "reportRules": "Dengan dua kartu, tekan JUNO sebelum turun ke satu. Jika lupa, pemain lain di meja boleh melaporkan Anda dalam 10 detik untuk dua kartu. Tanpa laporan berarti tanpa penalti. Main berlanjut; mengambil kartu, pergi, atau ronde berakhir menutup jendela. Komputer tak pernah otomatis melaporkan.",
-    "rankingTitle": "Peringkat ruang",
-    "spaceRanking": "Peringkat · {{space}}",
-    "roundResults": "Hasil ronde",
-    "victory": "Kemenangan!",
-    "xpEarned": "+{{xp}} XP diperoleh",
-    "totalXp": "Jumlah XP",
-    "rank": "Peringkat",
-    "noRank": "Belum berperingkat",
-    "yourStats": "Kemajuan Anda",
-    "winsLabel": "Kemenangan",
-    "roundsLabel": "Ronde",
-    "wins_one": "{{count}} kemenangan",
-    "wins_other": "{{count}} kemenangan",
-    "rounds_one": "{{count}} ronde",
-    "rounds_other": "{{count}} ronde",
-    "emptyRanking": "Belum ada ronde selesai. Mainkan ronde pertama untuk memulai peringkat ruang ini.",
-    "creditPending": "Menyimpan XP ronde ini. Tunggu sebelum membuka lobi baru.",
-    "abandoned": "Meninggalkan ronde",
-    "unranked": "Tanpa XP ronde ini",
-    "rankingUnavailable": "Server ruang ini belum mendukung peringkat Juno.",
-    "backToGame": "Kembali ke meja",
-    "previousPage": "Halaman sebelumnya",
-    "nextPage": "Halaman berikut",
-    "scoreHint": "XP Juno milik ruang ini, di semua kanal voicenya.",
-    "scoreRules": "1: 120 XP · 2: 80 XP · 3: 40 XP · 4: 20 XP · 5: 10 XP · 6: 5 XP dasar plus bonus kecil. Seri berbagi tempat dan XP. Hanya ronde selesai dengan pemenang dihitung; pergi awal tak memberi XP.",
-    "chooseGame": "Pilih game untuk dimainkan dengan orang di panggilan Anda.",
-    "name": "Juno",
-    "games": "Game",
-    "open": "Buka Juno",
-    "tagline": "Sedikit persaingan bersahabat",
-    "invitation": "Ronde berikut Anda mulai di sini",
-    "description": "Cocokkan warna, balik meja, dan jadi pertama mengosongkan tangan. Game kartu orisinal untuk 2–6 orang di kanal voice ini.",
-    "create": "Buat meja",
-    "lobbyTitle": "Duduklah",
-    "lobbyHint": "Semua di panggilan dapat gabung. Host memulai saat meja siap.",
-    "join": "Duduk di meja",
-    "leave": "Keluar game",
-    "leaveConfirm": "Keluar game ini? Kursi dan tangan Anda dibebaskan. Anda tetap di panggilan.",
-    "start": "Mulai ronde",
-    "rematch": "Buka lobi baru",
-    "waitingHost": "Menunggu host memulai…",
-    "seats": "{{occupied}} / {{max}} kursi",
-    "emptySeat": "Kursi kosong",
-    "full": "Meja penuh",
-    "host": "Host",
-    "ready": "Siap",
-    "you": "(Anda)",
-    "players": "Pemain",
-    "inProgress": "Ronde berjalan",
-    "mosaic": "Kembali ke mosaik",
-    "reconnecting": "Menyambung ulang ke panggilan. Kursi Anda dipertahankan selama masa tenggang sambung ulang voice.",
-    "yourTurn": "Giliran Anda",
-    "theirTurn": "Giliran {{name}}",
-    "yourHand": "Tangan Anda",
-    "playHint": "Pilih kartu disorot atau ambil satu",
-    "waitHint": "Rencanakan langkah berikut",
-    "drawnHint": "Mainkan kartu yang baru diambil atau lewati",
-    "draw": "Ambil satu",
-    "pass": "Lewati",
-    "drawPile": "Dek ambil",
-    "discardPile": "Kartu terakhir",
-    "playCard": "Mainkan {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Pilih warna berikut",
-    "sayJuno": "Katakan Juno sebelum bermain",
-    "missedJuno": "Tanpa panggilan Juno: penalti dua kartu.",
-    "lastPlay": "{{name}} memainkan {{card}}.",
-    "activeColor": "Warna: {{color}}",
-    "clockwise": "Searah jarum jam",
-    "counterclockwise": "Berlawanan arah jarum jam",
-    "spectating": "Anda menonton. Gabung lobi berikut untuk bermain.",
-    "winner": "{{name}} menang!",
-    "finished": "Ronde selesai",
-    "results": {
-      "playersLeft": "Pemain tak cukup untuk lanjut. Tanpa pemenang ronde ini.",
-      "stalemate": "Tidak ada kartu dapat diambil atau dimainkan. Ronde ini seri.",
-      "expired": "Meja ini mencapai batas dua jam. Buka lobi baru."
-    },
-    "cardCount_one": "{{count}} kartu",
-    "cardCount_other": "{{count}} kartu",
-    "colors": {
-      "coral": "Merah",
-      "amber": "Kuning",
-      "mint": "Hijau",
-      "sky": "Biru"
-    },
-    "faces": {
-      "skip": "Lewati",
-      "reverse": "Balik",
-      "draw2": "Ambil dua",
-      "wild": "Liar",
-      "draw4": "Wild +4",
-      "memory": "Alzheimer"
-    },
-    "rules": "Cara bermain",
-    "rulesText": "Tiap pemain dapat 7 kartu. Cocokkan warna atau simbol kartu terakhir, atau mainkan wild dan pilih warna. Kosongkan tangan untuk menang.\nLewati melewati pemain berikut; balik mengubah arah (dengan dua pemain, ia melewati). +2 dan +4 membuat pemain berikut langsung mengambil kartu dan melewati gilirannya. Tanpa penumpukan. +4 hanya bila Anda tak punya kartu warna aktif; tanpa tantangan.\nAmbil satu: mainkan hanya kartu baru itu jika cocok, atau lewati. Ambilan tak dapat dimainkan otomatis lewat.\nAnda punya 45 detik per giliran. Waktu habis mengambil satu dan lewat; setelah mengambil hanya lewat. Jika seseorang pergi, kartunya kembali ke dek; kurang dari dua pemain mengakhiri ronde tanpa pemenang. Sambung ulang voice singkat mempertahankan kursi. Memulai ulang server mengakhiri game.",
-    "comingSoon": "Segera hadir"
   },
   "soundboard": {
     "title": "Papan suara",
@@ -389,8 +141,7 @@
       "microphone": "Mikrofon",
       "camera": "Kamera",
       "screen": "Layar",
-      "screenAudio": "Audio Layar",
-      "unknown": "Tidak diketahui"
+      "screenAudio": "Audio Layar"
     },
     "remoteParticipant": "Jarak Jauh",
     "acceleration": {
@@ -413,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Izin berbagi tanpa bingkai tangkapan Windows ditolak. Berbagi diblokir.",
-      "deniedSystem": "Windows atau admin memblokir tangkapan tanpa bingkai. Izinkan akses sebelum mencoba lagi.",
-      "notDeclared": "Instalasi desktop ini tak dapat meminta tangkapan tanpa bingkai. Perbarui atau perbaiki app desktop.",
-      "unsupported": "App desktop atau versi Windows ini tak dapat menjamin tangkapan SDR tanpa bingkai. Perbarui sebelum berbagi dengan Paksa SDR.",
-      "cancelled": "Permintaan tangkapan tanpa bingkai dibatalkan. Tidak ada stream dimulai.",
-      "timeout": "Windows tak menyelesaikan permintaan izin tepat waktu. Tidak ada stream dimulai.",
-      "failed": "Izin tangkapan tanpa bingkai tak dapat dikonfirmasi. Berbagi tetap diblokir.",
-      "requestAgain": "Minta izin lagi"
-    },
     "title": "Bagikan Layar Anda",
     "tabs": {
       "screens": "Layar",
@@ -440,13 +181,10 @@
     "choose": "Pilih",
     "chooseAgain": "Pilih yang lain",
     "preview": "Pratinjau",
-    "audioNeedsRepick": "Pengaturan audio sistem berlaku setelah Anda memilih lagi.",
     "cancelled": "Tidak ada dipilih.",
     "unsupported": "Peramban ini tak dapat berbagi layar Anda.",
     "unsupportedAndroid": "Berbagi layar di Android memerlukan Android 10 atau lebih baru dan aplikasi Veyvox yang diperbarui melalui HTTPS.",
     "captureFailed": "Tangkapan tidak dapat dimulai.",
-    "startFailed": "Stream tidak dapat dimulai.",
-    "audioCaptureFailed": "Tangkapan dengan audio sistem tidak dapat dimulai. Matikan audio sistem jika sistem Anda tak mendukungnya.",
     "start": "Mulai stream",
     "subtitle": "Pilih yang ingin dibagikan, lalu mulai. Kualitasnya menyesuaikan sendiri.",
     "stageIdle": "Belum ada dipilih",
@@ -454,8 +192,7 @@
     "permissionHintMac": "macOS memblokir tangkapan layar hingga Veyvox punya izin Perekaman Layar. Beri di Pengaturan Sistem → Privasi & Keamanan → Perekaman Layar, lalu coba lagi.",
     "retrySources": "Coba lagi",
     "kind": {
-      "monitor": "Layar",
-      "window": "Jendela"
+      "monitor": "Layar"
     }
   },
   "streamSettings": {
@@ -509,7 +246,6 @@
     "softwareH264Fallback": "Enkoding H264 perangkat keras tak tersedia. OpenH264 perangkat lunak dipakai; VP9 mungkin lebih baik."
   },
   "stream": {
-    "sharingYourScreen": "Anda sedang membagikan layar",
     "quality": "Kualitas Stream",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Volume Stream",
@@ -532,18 +268,15 @@
     "publisherNetwork": "Jaringan streamer tak stabil",
     "publisherCpu": "Komputer streamer tak cukup cepat mengenkode video",
     "viewerNetwork": "Koneksi Anda tak stabil",
-    "reconnecting": "Koneksi hilang — menyambung ulang…",
-    "unknown": "Koneksi tak stabil; sisi terdampak tak dapat ditentukan"
+    "reconnecting": "Koneksi hilang — menyambung ulang…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Koneksi Anda tak stabil",
-    "participantNetwork": "{{name}} punya koneksi tak stabil",
     "reconnecting": "Koneksi ke server voice terputus — menyambung ulang…"
   },
   "channelDuration": "Kanal aktif selama {{duration}}",
   "controls": {
     "hideNonVideo": "Sembunyikan peserta tanpa video",
-    "showNonVideo": "Tampilkan peserta tanpa video",
     "spaceMutedSelfMuted": "Dibisukan di ruang (bisukan sendiri)",
     "unmuteShortcut": "Bunyikan (M)",
     "muteShortcut": "Bisukan (M)",
@@ -582,11 +315,6 @@
   "camera": {
     "front": "Depan",
     "rear": "Belakang",
-    "auto": "Otomatis",
-    "autoSystemDefault": "Otomatis (bawaan sistem)",
-    "selected": "Kamera Terpilih",
-    "fallbackName": "Kamera {{index}}",
-    "select": "Pilih kamera",
     "switch": "Ganti kamera",
     "turnOn": "Nyalakan kamera",
     "turnOff": "Matikan kamera"
@@ -595,14 +323,12 @@
     "peopleInVoice_one": "{{count}} Orang di voice",
     "peopleInVoice_other": "{{count}} Orang di voice",
     "switchNotice": "Anda keluar <current>{{current}}</current> dan gabung <target>{{target}}</target>",
-    "checkingCamera": "Memeriksa kamera…",
     "tapToPreview": "Ketuk untuk pratinjau kamera",
     "cameraDenied": "Izin kamera ditolak.",
     "stopPreview": "Hentikan pratinjau",
     "enablePreview": "Aktifkan pratinjau kamera",
     "previewError": {
       "inUse": "Kamera dipakai aplikasi lain.",
-      "unavailable": "Kamera terpilih tidak tersedia.",
       "notFound": "Tidak ada kamera terdeteksi.",
       "failed": "Tidak dapat memulai pratinjau kamera."
     },
@@ -635,8 +361,6 @@
     "notFound": "Tidak ada mikrofon terdeteksi. Anda gabung sebagai pendengar."
   },
   "micRetry": {
-    "stillDenied": "Akses mikrofon masih ditolak. Izinkan untuk situs ini di pengaturan peramban atau perangkat.",
-    "notFound": "Tidak ada mikrofon terdeteksi.",
     "failed": "Tidak dapat mengakses mikrofon."
   },
   "history": {
@@ -683,6 +407,7 @@
     "confirm": "Gabung"
   },
   "games": {
+    "outdated": "Game ini tidak dapat dibuka karena versi aplikasi dan server tidak sama. Perbarui Veyvox, lalu buka lagi.",
     "joinRoom": "Gabung ke ruang permainan",
     "returnToGame": "Kembali ke permainan"
   }

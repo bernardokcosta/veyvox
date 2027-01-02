@@ -28,6 +28,7 @@ use self::{
     shared::{Shared, SharedCodec},
 };
 use crate::engine::{Codec, Layer, Outgoing};
+use veyvox_protocol::media::Source;
 
 /// How each of several forms is layered in time. All have to be the same.
 const LAYERED_MODE: &str = "L1T3";
@@ -270,12 +271,17 @@ impl Receiving {
         }
     }
 
-    /// Something new comes from the server. Its mid, by which WebRTC tells its track.
+    /// Something new of this kind comes from the server. Its mid, by which WebRTC tells its track.
     ///
     /// # Errors
     ///
     /// If the server does not say what it is.
-    pub fn add(&mut self, id: &str, parameters: &Parameters) -> Result<String, NegotiationError> {
+    pub fn add(
+        &mut self,
+        id: &str,
+        source: Source,
+        parameters: &Parameters,
+    ) -> Result<String, NegotiationError> {
         let kind = parameters.kind().ok_or(NegotiationError::NothingShared)?;
         let mid = parameters
             .mid
@@ -283,7 +289,7 @@ impl Receiving {
             .ok_or(NegotiationError::Unreadable("mid"))?;
 
         let mut track = Track::new(&mid, kind, parameters);
-        track.origin = Some(origin(id, parameters));
+        track.origin = Some(origin(id, source, parameters));
         self.remote.set(self.remote.free_place(kind), track);
         Ok(mid)
     }
@@ -343,12 +349,22 @@ impl Receiving {
     }
 }
 
+/// What is played at the same time as what. WebRTC holds the pictures of a group to the first
+/// sound in it: with everything of a person in one, a shared screen followed the microphone and
+/// not what is heard on it.
+const fn together(source: Source) -> &'static str {
+    match source {
+        Source::Microphone | Source::Camera => "person",
+        Source::Screen | Source::ScreenAudio => "screen",
+    }
+}
+
 /// Whose a track is, and by which numbers it comes.
-fn origin(id: &str, parameters: &Parameters) -> String {
+fn origin(id: &str, source: Source, parameters: &Parameters) -> String {
     use std::fmt::Write as _;
 
     let name = parameters.rtcp.cname.as_deref().unwrap_or("-");
-    let mut text = format!("a=msid:{name} {id}\r\n");
+    let mut text = format!("a=msid:{name}-{} {id}\r\n", together(source));
     let encoding = parameters.encodings.first();
     let (first, again) = (
         encoding.and_then(|encoding| encoding.ssrc),

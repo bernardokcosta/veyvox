@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 // Run only with an installed, version-verified scanner. No provider credentials,
 // source-repository commits, operator config or network calls are involved.
 const { values } = parseArgs({ options: { binary: { type: 'string', default: 'gitleaks' } }, strict: true, allowPositionals: false });
-const base = process.env.RUNNER_TEMP ?? (process.platform === 'win32' ? path.join(tmpdir(), 'opencode') : tmpdir());
+const base = process.env.RUNNER_TEMP ?? tmpdir();
 fs.mkdirSync(base, { recursive: true });
 const repo = fs.mkdtempSync(path.join(base, 'gitleaks-policy-'));
 const isolatedConfig = path.join(repo, 'isolated.gitconfig');

@@ -68,7 +68,6 @@
     "editRoles": "Muokkaa rooleja",
     "viewFull": "Näytä koko profiili",
     "addFriend": "Lisää kaveri",
-    "playingNow": "Pelaa nyt",
     "status": {
       "change": "Vaihda tilaa",
       "changeFailed": "Tilan vaihtaminen epäonnistui: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "Pelaa peliä",
       "listening": "Kuuntelee musiikkia",
       "streaming": "Striimaa",
-      "watching": "Katsoo",
-      "custom": "Mukautettu tila"
+      "watching": "Katsoo"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

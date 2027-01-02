@@ -2,7 +2,7 @@ use rstest::rstest;
 
 use super::{read::is_audio_path, *};
 use crate::{
-    engine::{Audio, Player, Presentation, Refusal},
+    engine::{Audio, Player, Presentation, Refusal, Visibility},
     realtime::{People, Person},
 };
 
@@ -30,8 +30,6 @@ pub(crate) fn page() -> GamePage {
         },
         locale: "en".to_owned(),
         reduced_motion: false,
-        capabilities: serde_json::from_value(json!({ "ranking": true })).unwrap(),
-        features: serde_json::from_value(json!({ "realtime": 1 })).unwrap(),
         audio: Audio {
             is_deafened: false,
             sfx_volume: 1.0,
@@ -43,7 +41,7 @@ pub(crate) fn page() -> GamePage {
             ("1".to_owned(), person("Alice")),
             ("2".to_owned(), person("Bob")),
         ]),
-        stored: BTreeMap::new(),
+        stored: BTreeMap::from([("lives".to_owned(), "3".to_owned())]),
     }
 }
 
@@ -56,7 +54,7 @@ fn all(game: &mut Game) -> Vec<Act> {
 }
 
 fn say(game: &mut Game, message: &Value) -> Vec<Act> {
-    game.said(Speaker::Game, &message.to_string(), None, NOW);
+    game.said(&message.to_string(), None, NOW);
     all(game)
 }
 
@@ -73,12 +71,22 @@ fn sound(sound: Sound) -> Act {
     Act::Page(ToPage::Sound(sound))
 }
 
+fn ready() -> Value {
+    json!({ "type": "game:ready", "protocol": PAGE_PROTOCOL })
+}
+
+#[rstest]
+#[case(json!({ "type": "game:ready" }))]
+#[case(json!({ "type": "game:ready", "protocol": PAGE_PROTOCOL + 1 }))]
+fn a_page_of_another_version_is_not_played(#[case] ready: Value) {
+    assert_eq!(say(&mut game(), &ready), [Act::Wish(Wish::Outdated)]);
+}
+
 #[test]
 fn a_game_learns_where_it_is_when_it_is_ready() {
-    let todo = say(&mut game(), &json!({ "type": "game:ready" }));
+    let todo = say(&mut game(), &ready());
     let expected = json!({
         "type": "host:init",
-        "protocolVersion": 1,
         "gameId": "juno",
         "version": "1.0.0",
         "roomId": "r1",
@@ -88,19 +96,9 @@ fn a_game_learns_where_it_is_when_it_is_ready() {
         "locale": "en",
         "reducedMotion": false,
         "audio": { "deafened": false, "sfxVolume": 1.0 },
-        "focused": true,
-        "visible": true,
-        "capabilities": { "ranking": true },
-        "features": {
-            "realtime": 1,
-            "realtimeStats": 1,
-            "realtimePort": 1,
-            "visibility": 1,
-            "keyEvents": 1,
-            "presentation": 1,
-            "registeredSfx": 1,
-            "focusReason": 1,
-        },
+        "focusReason": null,
+        "visibilityReason": "shown",
+        "stored": { "lives": "3" },
     });
     assert_eq!(todo, [Act::Wish(Wish::Ready), tell(expected)]);
 }
@@ -160,36 +158,31 @@ fn a_question_about_anything_else_is_refused(#[case] endpoint: &str, #[case] met
 }
 
 #[test]
-fn a_game_keeps_things_and_finds_them_again() {
+fn a_game_keeps_things() {
     let mut game = game();
-    let set = |value: Value| json!({ "type": "game:storage_set", "requestId": "s", "key": "k", "value": value });
-    let answer = |value: Value| {
-        tell(
-            json!({ "type": "host:storage_response", "requestId": "s", "key": "k", "value": value }),
-        )
+    let set = |value: Value| json!({ "type": "game:storage_set", "key": "k", "value": value });
+    let kept = |value: Option<&str>| {
+        [Act::Wish(Wish::Keep(
+            "k".to_owned(),
+            value.map(str::to_owned),
+        ))]
     };
-    assert_eq!(
-        say(&mut game, &set("v".into())),
-        [
-            Act::Wish(Wish::Keep("k".to_owned(), Some("v".to_owned()))),
-            answer("v".into()),
-        ]
-    );
+
+    assert_eq!(say(&mut game, &set("v".into())), kept(Some("v")));
     // The same again needs no writing.
-    assert_eq!(say(&mut game, &set("v".into())), [answer("v".into())]);
-    assert_eq!(
-        say(&mut game, &set("x".repeat(MAX_STORED_VALUE + 1).into())),
-        [answer("v".into())]
-    );
-    let get = json!({ "type": "game:storage_get", "requestId": "s", "key": "k" });
-    assert_eq!(say(&mut game, &get), [answer("v".into())]);
-    assert_eq!(
-        say(&mut game, &set(Value::Null)),
-        [
-            Act::Wish(Wish::Keep("k".to_owned(), None)),
-            answer(Value::Null),
-        ]
-    );
+    assert_eq!(say(&mut game, &set("v".into())), []);
+    let long = "x".repeat(MAX_STORED_VALUE + 1);
+    assert_eq!(say(&mut game, &set(long.into())), []);
+    assert_eq!(say(&mut game, &set(json!(7))), []);
+    // A page that starts over finds it.
+    let todo = say(&mut game, &ready());
+    let Some(Act::Page(ToPage::Tell { message })) = todo.last() else {
+        panic!("{todo:?}");
+    };
+    assert_eq!(message["stored"]["k"], "v");
+
+    assert_eq!(say(&mut game, &set(Value::Null)), kept(None));
+    assert_eq!(say(&mut game, &set(Value::Null)), []);
 }
 
 #[test]
@@ -269,12 +262,12 @@ fn music_plays_only_while_the_game_has_whoever_plays() {
     assert_eq!(say(&mut game, &play), std::slice::from_ref(&music));
 
     let todo = learn(&mut game, Fact::Obstacle(Some(Obstacle::Covered)));
-    let covered = json!({ "type": "host:focus_changed", "focused": false, "reason": "covered" });
+    let covered = json!({ "type": "host:focus_changed", "reason": "covered" });
     assert_eq!(todo, [tell(covered), sound(Sound::MusicPause)]);
     assert_eq!(say(&mut game, &play), []);
 
     let todo = learn(&mut game, Fact::Obstacle(None));
-    let focused = json!({ "type": "host:focus_changed", "focused": true });
+    let focused = json!({ "type": "host:focus_changed", "reason": null });
     assert_eq!(todo, [tell(focused), music]);
 
     say(&mut game, &json!({ "type": "game:audio_music_pause" }));
@@ -292,8 +285,7 @@ fn a_game_hears_what_changes_and_only_that() {
             json!({ "type": "host:locale_changed", "locale": "pt-BR" })
         )]
     );
-    let minimized =
-        json!({ "type": "host:visibility_changed", "visible": false, "reason": "minimized" });
+    let minimized = json!({ "type": "host:visibility_changed", "reason": "minimized" });
     assert_eq!(
         learn(&mut game, Fact::Visibility(Visibility::Minimized)),
         [tell(minimized)]
@@ -302,12 +294,7 @@ fn a_game_hears_what_changes_and_only_that() {
         learn(&mut game, Fact::Visibility(Visibility::Navigated)),
         []
     );
-    let changed = json!({
-        "type": "host:ws_invalidated",
-        "channelId": "9",
-        "gameId": "juno",
-        "roomId": "r1",
-    });
+    let changed = json!({ "type": "host:changed" });
     assert_eq!(learn(&mut game, Fact::Changed), [tell(changed)]);
     let presentation = Presentation {
         keep_awake: true,
@@ -370,12 +357,12 @@ fn wishes_reach_the_app() {
 #[case(r#"{"type":"game:realtime_send","to":7,"channel":"fast","data":"x"}"#)]
 fn nonsense_is_left_out(#[case] message: &str) {
     let mut game = game();
-    game.said(Speaker::Game, message, None, NOW);
+    game.said(message, None, NOW);
     assert_eq!(all(&mut game), []);
 }
 
-fn open(is_with_port: bool) -> Value {
-    json!({ "type": "game:realtime_open", "requestId": "o", "port": is_with_port })
+fn open() -> Value {
+    json!({ "type": "game:realtime_open" })
 }
 
 fn admission() -> Admission {
@@ -384,15 +371,14 @@ fn admission() -> Admission {
         certificate: String::new(),
         relay: "/api/play".to_owned(),
         ticket: "t".to_owned(),
-        stun: Some("stun:example.com:3478".to_owned()),
     }
 }
 
 /// Connects a game, with Bob in the room.
 fn connect(game: &mut Game) {
-    say(game, &open(false));
+    say(game, &open());
     game.admitted(Ok(admission()), NOW);
-    game.connected(NOW);
+    game.connected();
     let roster = json!({
         "seat": 0,
         "players": [
@@ -401,61 +387,59 @@ fn connect(game: &mut Game) {
         ],
     });
     let roster = [&[2], roster.to_string().as_bytes()].concat();
-    game.receive(&roster, Way::Reliable, NOW);
+    game.receive(&roster, Way::Reliable);
     all(game);
 }
 
 #[test]
-fn a_connection_is_opened_with_or_without_a_port() {
-    for is_with_port in [false, true] {
-        let mut game = game();
-        let todo = say(&mut game, &open(is_with_port));
-        let answer = json!({
-            "type": "host:realtime_opened",
-            "requestId": "o",
-            "ok": true,
-            "selfId": "1",
-            "maxFastBytes": 1100,
-            "maxReliableBytes": 16_384,
-        });
-        let opened = ToPage::Open {
-            message: answer,
-            port: is_with_port,
-            direct: None,
-        };
-        assert_eq!(todo[0], Act::Page(opened));
-        assert_eq!(todo[1], Act::Wish(Wish::Connected(true)));
-        assert_eq!(todo.last(), Some(&Act::Wish(Wish::Admit)));
-    }
+fn a_connection_is_opened_with_a_port() {
+    let mut game = game();
+    let todo = say(&mut game, &open());
+    let message = json!({
+        "type": "host:realtime_opened",
+        "maxFastBytes": 1100,
+        "maxReliableBytes": 16_384,
+    });
+    assert_eq!(todo[0], Act::Page(ToPage::Open { message }));
+    assert_eq!(todo[1], Act::Wish(Wish::Connected(true)));
+    assert_eq!(todo.last(), Some(&Act::Wish(Wish::Admit)));
 }
 
 #[test]
-fn a_connection_is_refused_where_it_cannot_be() {
-    let code = |page| {
-        let todo = say(&mut Game::new(page, false), &open(false));
-        let [Act::Page(ToPage::Tell { message })] = todo.as_slice() else {
-            panic!("{todo:?}");
-        };
-        message["code"].clone()
-    };
-    let mut outside = page();
-    outside.is_in_call = false;
-    assert_eq!(code(outside), "closed");
-    let mut plain = page();
-    plain.features.is_realtime = false;
-    assert_eq!(code(plain), "not_permitted");
+fn nobody_outside_of_the_call_is_connected() {
+    let mut page = page();
+    page.is_in_call = false;
+    let refused = json!({ "type": "host:realtime_refused", "code": "closed" });
+    assert_eq!(say(&mut Game::new(page, false), &open()), [tell(refused)]);
 }
 
 #[test]
-fn who_asks_again_keeps_the_connection() {
+fn a_game_that_connects_again_starts_over() {
     let mut game = game();
     connect(&mut game);
-    let todo = say(&mut game, &open(false));
-    assert!(!todo.contains(&Act::HangUp), "{todo:?}");
-    // A port that is asked for is a new one, so everything starts over.
-    let todo = say(&mut game, &open(true));
+    let todo = say(&mut game, &open());
     assert_eq!(todo[0], Act::HangUp);
     assert_eq!(todo[1], Act::Page(ToPage::Shut));
+    assert!(todo.contains(&Act::Wish(Wish::Admit)));
+}
+
+#[test]
+fn a_page_learns_the_time_of_the_room() {
+    let mut game = game();
+    connect(&mut game);
+    let ask = json!({ "type": "game:realtime_ping", "mark": 12.5 });
+    let [Act::Send(question, Way::Fast)] = &say(&mut game, &ask)[..] else {
+        panic!("nobody is asked");
+    };
+    assert_eq!(question[1..], 12.5_f64.to_le_bytes());
+
+    let answer = [&[4], &question[1..], &1_234_500_u64.to_le_bytes()].concat();
+    game.receive(&answer, Way::Fast);
+    let message = Heard::Pong {
+        mark: 12.5,
+        time: 1234.5,
+    };
+    assert_eq!(all(&mut game), [Act::Page(ToPage::Pass { message })]);
 }
 
 #[test]
@@ -463,10 +447,10 @@ fn messages_go_both_ways_with_their_bytes() {
     let mut game = game();
     connect(&mut game);
     let send = json!({ "type": "game:realtime_send", "to": "all", "channel": "fast" });
-    game.said(Speaker::Game, &send.to_string(), Some(vec![5, 6]), NOW);
+    game.said(&send.to_string(), Some(vec![5, 6]), NOW);
     assert_eq!(all(&mut game), [Act::Send(vec![1, 255, 5, 6], Way::Fast)]);
 
-    game.receive(&[1, 1, 7], Way::Fast, NOW);
+    game.receive(&[1, 1, 7], Way::Fast);
     let Some(Act::Page(message)) = all(&mut game).pop() else {
         panic!("nothing arrives");
     };
@@ -486,44 +470,11 @@ fn messages_go_both_ways_with_their_bytes() {
 fn a_page_that_starts_over_has_no_connection_any_more() {
     let mut game = game();
     connect(&mut game);
-    let todo = say(&mut game, &json!({ "type": "game:ready" }));
+    let todo = say(&mut game, &ready());
     assert!(todo.contains(&Act::HangUp));
     assert!(todo.contains(&Act::Wish(Wish::Connected(false))));
     assert!(!game.needs_ticks());
 
     let send = json!({ "type": "game:realtime_send", "to": "all", "channel": "fast", "data": "x" });
-    let error = Heard::Error {
-        code: Trouble::Closed,
-    };
-    assert_eq!(
-        say(&mut game, &send),
-        [Act::Page(ToPage::Pass { message: error })]
-    );
-}
-
-#[test]
-fn players_are_connected_directly_only_where_that_is_allowed() {
-    let signal = json!({ "to": "2", "signal": { "type": "ready" } }).to_string();
-    let mut plain = game();
-    connect(&mut plain);
-    plain.receive(b"\x04\x01{}", Way::Reliable, NOW);
-    assert_eq!(all(&mut plain), []);
-
-    let mut page = page();
-    page.features.is_direct = true;
-    let mut direct = Game::new(page, false);
-    let todo = say(&mut direct, &open(false));
-    assert!(matches!(&todo[0], Act::Page(ToPage::Open { direct: Some(id), .. }) if id == "1"));
-    connect(&mut direct);
-    direct.said(Speaker::Page, &signal, None, NOW);
-    assert_eq!(
-        all(&mut direct),
-        [Act::Send(
-            b"\x04\x01{\"type\":\"ready\"}".to_vec(),
-            Way::Reliable
-        )]
-    );
-    // The game itself cannot say that.
-    direct.said(Speaker::Game, &signal, None, NOW);
-    assert_eq!(all(&mut direct), []);
+    assert_eq!(say(&mut game, &send), []);
 }

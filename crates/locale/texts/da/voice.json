@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Mikrofonadgang nægtet. Du kom med som lytter — tryk på \"Tillad mikrofon\" for at give adgang.",
-    "micRestoreFailed": "Mikrofonen kunne ikke gendannes",
     "micPermissionRevoked": "Mikrofontilladelse tilbagekaldt",
     "micDisconnectedDefault": "Mikrofon frakoblet — skiftet til systemstandard",
     "micDisconnected": "Mikrofon frakoblet",
@@ -11,252 +9,6 @@
     "cameraDisconnected": "Kamera frakoblet",
     "joinedOtherSession": "Stemme frakoblet — kom med fra en anden session",
     "outputDisconnectedDefault": "Højttaler frakoblet — skiftet til systemstandard"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Skør pizza",
-      "rules": "Kan spilles på enhver farve eller ethvert tal uden at ændre farven. Trækker et tal fra 1 til 5 med lige stor sandsynlighed for hver hånd og fjerner så mange kort, eller færre så mindst ét bliver tilbage. Hvert kort går tilfældigt til en anden spiller med lige stor sandsynlighed; du kan modtage mere end fem i alt. Byttet varer 5 sekunder; flyttede kort beholder melet, også når de spilles.",
-      "resolving": "Den skøre pizza blander hænderne…",
-      "floured": "Drysset med mel"
-    },
-    "monarch": {
-      "title": "Monark",
-      "rules": "Kan spilles på enhver farve eller værdi uden at ændre den aktive farve. Tvinger dig til at vælge en anden spiller og bytte hele din hånd med dem. Som sidste kort vinder du straks uden bytte.",
-      "chooseTarget": "Kongeligt dekret",
-      "chooseSubtitle": "Vælg en spiller at bytte hele din hånd med",
-      "swapWith": "Byt hånd med {{name}}",
-      "swapped": "{{actor}} byttede hånd med {{target}}!",
-      "banner": "Monarkiet er begyndt!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Kan spilles oven på enhver farve eller tal uden at ændre den aktive farve. Fjerner alle special- og handlingskort fra næste spillers hånd (+2, Vend, Spring over, Joker, +4 og sjældne kort) og erstatter hvert med et tilfældigt talkort fra bunken med samme antal kort. Som sidste kort vinder du straks.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} blev ramt af Zika! 1 specialkort byttet til et normalt kort.",
-      "swapped": "{{target}} blev ramt af Zika! {{amount}} specialkort byttet til normale kort.",
-      "escaped": "{{target}} slap for Zika! Havde kun normale kort.",
-      "showcaseTitle": "Din hånd blev ramt af Zika!",
-      "showcaseSubtitle": "Specialkort erstattet med tilfældige talkort"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Kan spilles på enhver farve eller ethvert tal uden at ændre farven. Hønen flyver hen over næste spillers hånd og dækker 1 til 4 tilfældige kort med æg. De kan spilles i blinde: passer kortet, lægges det med en let plet; ellers afsløres det med en let plet på hånden, og du trækker 2 kort. Som sidste kort vinder du straks.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} fik æg på hånden! 1 kort er dækket af æg.",
-      "egged": "{{target}} fik æg på hånden! {{amount}} kort er dækket af æg.",
-      "escaped": "{{target}} havde allerede alle kort dækket af æg!",
-      "coveredCard": "Kort dækket af æg",
-      "stainedCard": "plettet af æg",
-      "missBanner": "Knust æg!",
-      "miss": "{{name}} gættede forkert i blinde og trækker {{amount}} kort!"
-    },
-    "intoxicated": {
-      "title": "Omtåget",
-      "instruction": "Omtåget i denne tur: 50% risiko for forkert kort eller jokerfarve.",
-      "affected": "{{name}} er omtåget.",
-      "miss": "{{name}} spillede forkert og trak {{amount}}. Kortene bliver på hånden.",
-      "colorChanged": "{{name}} valgte en anden farve i omtåget tilstand.",
-      "rules": "Et sjældent kort, der kan spilles på enhver farve eller figur uden at ændre farven. Næste spiller er omtåget i én tur: et almindeligt kort har 50% risiko for fejl, begge kort bliver på hånden, spilleren trækker to og giver turen videre. En joker har i stedet 50% risiko for at vælge en af de tre andre farver uden denne ekstra straf. Effekten slutter efter turen."
-    },
-    "guide": {
-      "subtitle": "Lær bordet, læs kortene, gør dit træk.",
-      "contents": "Guidens indhold",
-      "sections": {
-        "start": "Kom i gang",
-        "turn": "Din tur",
-        "special": "Aktionskort",
-        "juno": "Råb JUNO",
-        "memory": "Specialkort",
-        "score": "Resultater og XP",
-        "table": "Rundt om bordet"
-      },
-      "start": {
-        "goal": "Bliv først uden kort på hånden.",
-        "deal": "Alle starter med syv kort. Der er fire farver; det klassiske sæt har 108 kort. Det første åbne kort er et tal, og spillet går med uret.",
-        "setup": "Juno har to til seks pladser i et rums stemmekanal. Værten opretter bordet og starter runden, når spillerne er med."
-      },
-      "turn": {
-        "match": "Match den aktive farve eller det sidste korts nummer eller symbol. En tilladt wild er en anden vej. Alle disse eksempler passer på en blå 5:",
-        "draw": "Du må trække ét kort, ikke blive ved med at trække, indtil noget passer. Passer det nye kort, så spil det kort eller pas; efter træk må du ikke spille et andet kort fra hånden. Passer det ikke, slutter din tur automatisk. Du kan ikke bare passe, før du har trukket et spilbart kort.",
-        "clock": "Du har {{seconds}} sekunder til hele turen, inklusive valget efter træk. Ved tidsudløb, træk ét og pas; har du allerede trukket, så pas kun. At råbe JUNO genstarter ikke uret. Hukommelsesforbandelsen har en anden timeoutstraf."
-      },
-      "examples": {
-        "top": "Blå 5 · sidste kort",
-        "color": "Blå 9 · samme farve",
-        "number": "Rød 5 · samme nummer",
-        "wild": "Wild · vælg en farve"
-      },
-      "effects": {
-        "skip": "Næste spiller mister sin tur. Med to spillere spiller du igen.",
-        "reverse": "Vend spilleretningen. Med to spillere springer dette din modstander over, så du spiller igen.",
-        "draw2": "Næste spiller trækker to kort og mister sin tur. Vedkommende kan ikke svare med et andet trækkort.",
-        "wild": "Spil over enhver farve eller symbol og vælg den næste aktive farve.",
-        "draw4": "Vælg en farve; næste spiller trækker fire og mister sin tur. Du må kun spille dette, hvis du ikke har kort i den aktive farve, selv hvis et nummer eller symbol i en anden farve ville passe.",
-        "limits": "Ingen stabling og ingen +4-udfordringer. Er dit sidste kort +2 eller +4, gælder trækstraffen stadig, før slutplaceringerne beregnes."
-      },
-      "announce": "Med to kort, tryk på JUNO-logoet, før du går ned til ét. Dette er en knap, ikke stemmegenkendelse. Et sent råb retter ikke en misset meddelelse, og at få kort rydder dit tidligere råb.",
-      "reporting": {
-        "unknown": "Dette afhænger af bordet: nyere værter bruger spillerrapporter, mens ældre bruger den automatiske straf nedenfor. Den gældende regel bekræftes, når et bord er tilgængeligt.",
-        "detail": "Den første gyldige rapport får den anklagede til at trække to uden at ændre den aktuelle tur eller nulstille dens ur. Du kan rapportere uden for din egen tur, men ikke dig selv. Tilskuere kan ikke rapportere. Vinduet lukker efter ti sekunder, når den anklagede får kort eller går, eller når runden slutter. En sejr åbnes aldrig igen af en rapport."
-      },
-      "memory": {
-        "intro": "Et udvidet sæt tilføjer præcis ét sjældent Alzheimer-kort til de klassiske 108. Spil det over ethvert kort: det beholder den aktive farve og får næste spiller i den aktuelle retning til at spille blindt. Kun den spillers hånd, midterkort og aktive farve er skjult.",
-        "play": "Vælg et af dine skjulte kort uden forhåndsvisning. Et lovligt match eller tilladt wild ophæver forbandelsen og anvender det korts normale effekt. En blind wild beholder den nedarvede farve uden farvevælger; +4-begrænsningen gælder stadig.",
-        "miss": "Et forkert valg holder det forsøgte kort skjult i din hånd, trækker to, ophæver forbandelsen og passer én gang. Tidsudløb trækker også to, ophæver forbandelsen og passer.",
-        "limits": "Du kan ikke trække eller passe for at undgå det blinde forsøg. Rapporter helbreder ikke forbandelsen. Er hukommelseskortet dit sidste kort, vinder du uden at efterlade en anden spiller forbandet.",
-        "inactive": "Ikke aktiv i denne runde: dens klassiske sæt indeholder ikke det sjældne hukommelseskort.",
-        "lobby": "Det sjældne kort er kun til, når alle menneskers klienter understøtter det. Et bord med blandede versioner bruger måske det klassiske sæt; dets sæt er låst for den runde."
-      },
-      "score": {
-        "ranking": "Den første tomme hånd vinder. Andre slutplaceringer rangeres efter resterende kort, inklusive eventuel trækstraf for sidste kort.",
-        "award": "XP tildelt",
-        "ties": "Delte deler samme plads og XP: to spillere delt nummer to får begge 80 XP som basis, og næste plads er fjerde. Kun afsluttede runder uden bots med vinder tæller; kun vinderen får en sejr. Tidlig afgang giver ingen plads eller XP.",
-        "practice": "En runde startet med en bot forbliver træning, selv hvis botten senere går: ingen XP, sejr eller rankede runder godskrives. XP hører til dette rum og forener dets stemmekanaler, ikke andre rum.",
-        "pending": "Mens resultater gemmes, er XP stadig afventende, ikke allerede optjent. Et nyt bord bliver tilgængeligt, når dette resultat er behandlet."
-      },
-      "table": {
-        "seats": "En igangværende runde kan ses, men nye spillere kan ikke tage plads halvvejs. Efter resultatet åbner værten en ny lobby; alle andre går eksplicit med i det nye bord.",
-        "leave": "At forlade spillet frigiver din plads og lægger kort tilbage i bunken, men kobler dig ikke selv fra stemme. At vende tilbage til mosaikken skjuler kun bordet: det forlader ikke spillet. Med færre end to spillere slutter runden uden vinder.",
-        "deck": "Når trækbunken er tom, blandes kasserede kort tilbage undtagen det øverste. En straf trækker kun tilgængelige kort, hvis hele mængden ikke kan gives. Hvis en hel cyklus hverken har tilgængelig trækning eller lovligt spil, slutter runden uafgjort, uden XP.",
-        "connection": "En kort stemmegenforbindelse holder din plads kun så længe den eksisterende genforbindelsesrespit gælder. Liveborde er midlertidige: genstart af serveren afslutter dem.",
-        "expiry": "En runde udløber også efter to timer, uden vinder eller XP. Runder, der slutter fordi spillere går eller ingen træk findes, giver heller ikke XP."
-      }
-    },
-    "settings": {
-      "title": "Juno-indstillinger",
-      "languageGroup": "Sprog",
-      "language": "Spilsprog",
-      "automatic": "Automatisk (Veyvox)",
-      "automaticDubbing": "Automatisk (Veyvox)",
-      "dubbing": "Dubbing og korttekst",
-      "brazilianPortuguese": "Portugisisk (Brasilien)",
-      "audioGroup": "Lyd",
-      "effects": "Lydeffekter",
-      "music": "Baggrundsmusik",
-      "autoplayBlocked": "Browseren satte musikken på pause. Tryk på afspil for at slå den til.",
-      "musicFailed": "Musikken kunne ikke afspilles. Du kan prøve igen.",
-      "playMusic": "Afspil musik"
-    },
-    "memory": {
-      "title": "Tåget hukommelse",
-      "hiddenCard": "Skjult kort {{number}}",
-      "hiddenPile": "Skjult sidste kort",
-      "instruction": "Spil blindt. En fejl trækker to og passer.",
-      "affected": "{{name}} er under hukommelsesforbandelsen.",
-      "miss": "{{name}} lavede et ugyldigt blindt forsøg og trak {{amount}}.",
-      "rules": "Ét sjældent Alzheimer-kort holder den aktuelle farve og skjuler næste spillers hånd og farve. Spil ét kort blindt: rigtig farve eller lovlig wild ophæver forbandelsen; en fejl holder kortet i din hånd, trækker to og passer. Du kan ikke trække eller passe for at undslippe; tidsudløb trækker også to. En blind wild holder den aktuelle farve. Effekten slutter, når runden eller den ramte spillers deltagelse slutter."
-    },
-    "addBot": "Tilføj computerspiller",
-    "removeBot": "Fjern computerspilleren {{name}}",
-    "botName": "Juno-bot {{number}}",
-    "practice": "Træning",
-    "practiceHint": "Runder med computerspillere er træning: ingen XP, sejr eller rankede runder godskrives.",
-    "nextTurn": "Næste spiller",
-    "turnTime": "Tid tilbage i denne tur",
-    "announcedBy": "{{name}} råbte JUNO!",
-    "report": "Rapportér",
-    "reportPlayer": "Rapportér {{name}} for misset JUNO",
-    "reportTime": "{{seconds}} sekunder tilbage at rapportere",
-    "reportConfirmed": "{{reporter}} rapporterede {{target}} for misset JUNO: +{{amount}}.",
-    "legacyJunoRules": "Med to kort, tryk på JUNO-knappen, før du går ned til ét; ellers trækker du to.",
-    "reportRules": "Med to kort, tryk på JUNO, før du går ned til ét. Glemmer du, kan en anden spiller ved bordet rapportere dig inden for 10 sekunder for to kort. Ingen rapport betyder ingen straf. Spillet fortsætter; at få kort, gå eller at runden slutter lukker vinduet. Computere rapporterer aldrig automatisk.",
-    "rankingTitle": "Rumranking",
-    "spaceRanking": "Rangliste · {{space}}",
-    "roundResults": "Runderesultater",
-    "victory": "Sejr!",
-    "xpEarned": "+{{xp}} XP optjent",
-    "totalXp": "XP i alt",
-    "rank": "Plads",
-    "noRank": "Ikke ranket endnu",
-    "yourStats": "Dine fremskridt",
-    "winsLabel": "Sejre",
-    "roundsLabel": "Runder",
-    "wins_one": "{{count}} sejr",
-    "wins_other": "{{count}} sejre",
-    "rounds_one": "{{count}} runde",
-    "rounds_other": "{{count}} runder",
-    "emptyRanking": "Ingen afsluttede runder endnu. Spil første runde for at starte dette rums ranking.",
-    "creditPending": "Gemmer XP for denne runde. Vent før du åbner en ny lobby.",
-    "abandoned": "Forlod runden",
-    "unranked": "Ingen XP denne runde",
-    "rankingUnavailable": "Dette rums server understøtter ikke Juno-ranking endnu.",
-    "backToGame": "Tilbage til bordet",
-    "previousPage": "Forrige side",
-    "nextPage": "Næste side",
-    "scoreHint": "Juno-XP hører til dette rum, på tværs af alle dets stemmekanaler.",
-    "scoreRules": "1.: 120 XP · 2.: 80 XP · 3.: 40 XP · 4.: 20 XP · 5.: 10 XP · 6.: 5 XP som basis plus små bonusser. Delte deler plads og XP. Kun afsluttede runder med vinder tæller; tidlig afgang giver ingen XP.",
-    "chooseGame": "Vælg et spil at spille med folkene i dit opkald.",
-    "name": "Juno",
-    "games": "Spil",
-    "open": "Åbn Juno",
-    "tagline": "Lidt venlig rivalisering",
-    "invitation": "Din næste runde starter her",
-    "description": "Match farver, vend bordene og bliv først uden kort på hånden. Et originalt kortspil for 2–6 personer i denne stemmekanal.",
-    "create": "Opret et bord",
-    "lobbyTitle": "Tag plads",
-    "lobbyHint": "Alle i opkaldet kan deltage. Værten starter, når bordet er klart.",
-    "join": "Sæt dig ved bordet",
-    "leave": "Forlad spillet",
-    "leaveConfirm": "Forlade dette spil? Din plads og hånd frigives. Du bliver i opkaldet.",
-    "start": "Start runde",
-    "rematch": "Åbn en ny lobby",
-    "waitingHost": "Venter på at værten starter…",
-    "seats": "{{occupied}} / {{max}} pladser",
-    "emptySeat": "Plads ledig",
-    "full": "Bordet fuldt",
-    "host": "Vært",
-    "ready": "Klar",
-    "you": "(dig)",
-    "players": "Spillere",
-    "inProgress": "Runde igang",
-    "mosaic": "Tilbage til mosaik",
-    "reconnecting": "Forbinder igen til opkaldet. Din plads holdes i stemmens genforbindelsesrespit.",
-    "yourTurn": "Din tur",
-    "theirTurn": "{{name}}s tur",
-    "yourHand": "Din hånd",
-    "playHint": "Vælg et markeret kort eller træk ét",
-    "waitHint": "Planlæg næste træk",
-    "drawnHint": "Spil kortet, du lige trak, eller pas",
-    "draw": "Træk ét",
-    "pass": "Pas",
-    "drawPile": "Trækbunke",
-    "discardPile": "Sidste kort",
-    "playCard": "Spil {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Vælg næste farve",
-    "sayJuno": "Sig Juno før du spiller",
-    "missedJuno": "Intet Juno-råb: straf på to kort.",
-    "lastPlay": "{{name}} spillede {{card}}.",
-    "activeColor": "Farve: {{color}}",
-    "clockwise": "Med uret",
-    "counterclockwise": "Mod uret",
-    "spectating": "Du ser med. Gå med i næste lobby for at spille.",
-    "winner": "{{name}} vinder!",
-    "finished": "Runde afsluttet",
-    "results": {
-      "playersLeft": "Ikke nok spillere til at fortsætte. Ingen vinder denne runde.",
-      "stalemate": "Ingen kort kan trækkes eller spilles. Denne runde er uafgjort.",
-      "expired": "Dette bord nåede totimersgrænsen. Åbn en ny lobby."
-    },
-    "cardCount_one": "{{count}} kort",
-    "cardCount_other": "{{count}} kort",
-    "colors": {
-      "coral": "Rød",
-      "amber": "Gul",
-      "mint": "Grøn",
-      "sky": "Blå"
-    },
-    "faces": {
-      "skip": "Spring over",
-      "reverse": "Vend",
-      "draw2": "Træk to",
-      "wild": "Vild",
-      "draw4": "Wild +4",
-      "memory": "Alzheimer"
-    },
-    "rules": "Sådan spiller man",
-    "rulesText": "Hver spiller får 7 kort. Match det sidste korts farve eller symbol, eller spil en wild og vælg en farve. Tøm hånden for at vinde.\nSpring over springer næste spiller over; vend skifter retning (med to spillere springer den over). +2 og +4 får næste spiller til straks at trække kort og springer vedkommendes tur over. Ingen stabling. +4 kun når du ikke har kort i den aktive farve; ingen udfordringer.\nTræk ét: spil kun det nye kort, hvis det passer, eller pas. Et uspilleligt træk passer automatisk.\nDu har 45 sekunder pr. tur. Tidsudløb trækker ét og passer; efter træk passer den kun. Går nogen, går vedkommendes kort tilbage til bunken; færre end to spillere afslutter runden uden vinder. En kort stemmegenforbindelse holder pladsen. Genstart af serveren afslutter spil.",
-    "comingSoon": "Kommer snart"
   },
   "soundboard": {
     "title": "Lydtavle",
@@ -389,8 +141,7 @@
       "microphone": "Mikrofon",
       "camera": "Kamera",
       "screen": "Skærm",
-      "screenAudio": "Skærmlyd",
-      "unknown": "Ukendt"
+      "screenAudio": "Skærmlyd"
     },
     "remoteParticipant": "Ekstern",
     "acceleration": {
@@ -413,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Tilladelse til at dele uden Windows-optageramme blev nægtet. Deling blokeret.",
-      "deniedSystem": "Windows eller en administrator blokerede rammeløs optagelse. Giv adgang før du prøver igen.",
-      "notDeclared": "Denne computerinstallation kan ikke anmode om rammeløs optagelse. Opdatér eller reparér computerappen.",
-      "unsupported": "Denne computerapp eller Windows-version kan ikke garantere rammeløs SDR-optagelse. Opdatér før deling med Tving SDR.",
-      "cancelled": "Anmodningen om rammeløs optagelse blev annulleret. Ingen strøm startet.",
-      "timeout": "Windows fuldførte ikke tilladelsesanmodningen i tide. Ingen strøm startet.",
-      "failed": "Rammeløs optagelsestilladelse kunne ikke bekræftes. Deling forbliver blokeret.",
-      "requestAgain": "Bed om tilladelse igen"
-    },
     "title": "Del din skærm",
     "tabs": {
       "screens": "Skærme",
@@ -440,13 +181,10 @@
     "choose": "Vælg",
     "chooseAgain": "Vælg noget andet",
     "preview": "Forhåndsvisning",
-    "audioNeedsRepick": "Systemlydindstillingen gælder, når du vælger igen.",
     "cancelled": "Intet valgt.",
     "unsupported": "Denne browser kan ikke dele din skærm.",
     "unsupportedAndroid": "Skærmdeling på Android kræver Android 10 eller nyere og en opdateret Veyvox-app over HTTPS.",
     "captureFailed": "Optagelsen kunne ikke startes.",
-    "startFailed": "Strømmen kunne ikke startes.",
-    "audioCaptureFailed": "Optagelsen med systemlyd kunne ikke startes. Slå systemlyd fra, hvis dit system ikke understøtter det.",
     "start": "Begynd stream",
     "subtitle": "Vælg, hvad du vil dele, og gå i gang. Kvaliteten tilpasser sig selv.",
     "stageIdle": "Intet valgt endnu",
@@ -454,8 +192,7 @@
     "permissionHintMac": "macOS blokerer skærmoptagelse, indtil Veyvox har skærmoptagelsestilladelse. Giv den i Systemindstillinger → Anonymitet og sikkerhed → Skærmoptagelse, og prøv derefter igen.",
     "retrySources": "Prøv igen",
     "kind": {
-      "monitor": "Skærm",
-      "window": "Vindue"
+      "monitor": "Skærm"
     }
   },
   "streamSettings": {
@@ -509,7 +246,6 @@
     "softwareH264Fallback": "Hardware-H264-kodning ikke tilgængelig. Software-OpenH264 er i brug; VP9 performer måske bedre."
   },
   "stream": {
-    "sharingYourScreen": "Du deler din skærm",
     "quality": "Streamkvalitet",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Streamlydstyrke",
@@ -534,18 +270,15 @@
     "publisherNetwork": "Streamerens netværk er ustabilt",
     "publisherCpu": "Streamerens computer kan ikke kode video hurtigt nok",
     "viewerNetwork": "Din forbindelse er ustabil",
-    "reconnecting": "Forbindelse mistet — forbinder igen…",
-    "unknown": "Forbindelsen er ustabil; den ramte side kunne ikke afgøres"
+    "reconnecting": "Forbindelse mistet — forbinder igen…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Din forbindelse er ustabil",
-    "participantNetwork": "{{name}} har en ustabil forbindelse",
     "reconnecting": "Forbindelsen til stemmeserveren afbrudt — forbinder igen…"
   },
   "channelDuration": "Kanal aktiv i {{duration}}",
   "controls": {
     "hideNonVideo": "Skjul deltagere uden video",
-    "showNonVideo": "Vis deltagere uden video",
     "spaceMutedSelfMuted": "Mutet i rummet (selv mutet)",
     "unmuteShortcut": "Ophæv mute (M)",
     "muteShortcut": "Dæmp (M)",
@@ -584,11 +317,6 @@
   "camera": {
     "front": "Frontkamera",
     "rear": "Bagkamera",
-    "auto": "Auto",
-    "autoSystemDefault": "Auto (systemstandard)",
-    "selected": "Valgt kamera",
-    "fallbackName": "Kamera {{index}}",
-    "select": "Vælg kamera",
     "switch": "Skift kamera",
     "turnOn": "Tænd kamera",
     "turnOff": "Sluk kamera"
@@ -597,14 +325,12 @@
     "peopleInVoice_one": "{{count}} person i voice",
     "peopleInVoice_other": "{{count}} personer i voice",
     "switchNotice": "Du forlader <current>{{current}}</current> og går med i <target>{{target}}</target>",
-    "checkingCamera": "Kontrollerer kamera…",
     "tapToPreview": "Tryk for at vise kamera",
     "cameraDenied": "Kameraadgang nægtet.",
     "stopPreview": "Stop forhåndsvisning",
     "enablePreview": "Aktivér kameraforhåndsvisning",
     "previewError": {
       "inUse": "Kameraet bruges af et andet program.",
-      "unavailable": "Det valgte kamera er ikke tilgængeligt.",
       "notFound": "Intet kamera registreret.",
       "failed": "Kunne ikke starte kameraforhåndsvisning."
     },
@@ -637,8 +363,6 @@
     "notFound": "Ingen mikrofon registreret. Du kom med som lytter."
   },
   "micRetry": {
-    "stillDenied": "Mikrofonadgang er stadig nægtet. Tillad den for dette websted i browser- eller enhedsindstillinger.",
-    "notFound": "Ingen mikrofon registreret.",
     "failed": "Kunne ikke få adgang til mikrofonen."
   },
   "history": {
@@ -685,6 +409,7 @@
     "confirm": "Deltag"
   },
   "games": {
+    "outdated": "Spillet kan ikke åbnes, fordi appen og serveren ikke har samme version. Opdater Veyvox, og åbn det igen.",
     "joinRoom": "Deltag i spilrummet",
     "returnToGame": "Tilbage til spillet"
   }

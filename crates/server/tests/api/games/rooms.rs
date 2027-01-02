@@ -16,11 +16,11 @@ async fn somebody_opens_a_room_and_the_others_see_it_and_play() {
     assert!(answer.headers.contains("cache-control: no-store"));
     assert_eq!(
         answer.ok(),
-        json!({ "roomId": "r1", "version": "1.0.0", "features": {}, "result": { "hello": "you" } })
+        json!({ "roomId": "r1", "version": "1.0.0", "result": { "hello": "you" } })
     );
     assert_eq!(
         table.rooms().await,
-        json!([{ "roomId": "r1", "phase": "lobby", "playerCount": 1, "features": {} }])
+        json!([{ "roomId": "r1", "phase": "lobby", "playerCount": 1 }])
     );
 
     let path = format!("{}?since=4&twice=1&twice=2", table.room_path());

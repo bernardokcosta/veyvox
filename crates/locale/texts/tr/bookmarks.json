@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Yer imle",
-    "remove": "Yer imini kaldır"
-  },
   "menu": {
     "add": "Mesajı yer imle",
     "remove": "Yer imini kaldır"

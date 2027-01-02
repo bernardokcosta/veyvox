@@ -127,10 +127,15 @@ async fn whoever_has_as_many_points_shares_a_place() {
         .await;
     let page = json!([table.space, carol.id, { "limit": 1, "offset": 0 }]);
     let seen = table.ask("progression.readRanking", page).await.ok();
+    let user = &seen["entries"][0]["user"];
     assert_eq!(
-        seen["entries"][0]["user"],
-        json!({ "id": alice, "username": "alice", "displayName": null, "avatar": null, "avatarColor": seen["entries"][0]["user"]["avatarColor"] })
+        *user,
+        json!({
+            "userId": alice, "username": "alice", "displayName": "alice", "nickname": null,
+            "avatarUrl": null, "avatarColor": user["avatarColor"],
+        })
     );
+    assert_eq!(whole["entries"][0]["user"], *user);
     assert_eq!(seen["me"]["rank"], 3);
 }
 

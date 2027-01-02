@@ -182,7 +182,6 @@
     "title": "Lagring",
     "description": "Følg diskbruk og rydd foreldreløse filer fra slettet innhold eller erstattede avatarer og bannere.",
     "loading": "Laster lagringsstatistikk…",
-    "loadFailed": "Kunne ikke laste lagringsstatistikk",
     "refresh": "Oppdater statistikk",
     "overview": {
       "label": "Lagringsoversikt",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} feil: {{first}}",
       "errors_other": "{{count}} feil: {{first}}",
       "cleanedToast_one": "Ryddet {{count}} fil ({{size}})",
-      "cleanedToast_other": "Ryddet {{count}} filer ({{size}})",
-      "failed": "Opprydding mislyktes"
+      "cleanedToast_other": "Ryddet {{count}} filer ({{size}})"
     },
     "stale": {
       "label": "Gamle opplastinger",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} sesjonsfil ({{size}})",
       "sessionFiles_other": "{{count}} sesjonsfiler ({{size}})",
       "cleanedToast_one": "Ryddet {{count}} gammel opplastingssesjon ({{size}})",
-      "cleanedToast_other": "Ryddet {{count}} gamle opplastingssesjoner ({{size}})",
-      "failed": "Opprydding av gamle opplastinger mislyktes"
+      "cleanedToast_other": "Ryddet {{count}} gamle opplastingssesjoner ({{size}})"
     },
     "media": {
       "label": "Medielagring",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} fil ({{size}})",
       "files_other": "{{count}} filer ({{size}})",
       "deletedToast_one": "Slettet {{count}} fil ({{size}})",
-      "deletedToast_other": "Slettet {{count}} filer ({{size}})",
-      "failed": "Medieopprydding mislyktes"
+      "deletedToast_other": "Slettet {{count}} filer ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatisk opprydding",
@@ -352,8 +348,6 @@
     },
     "description": "Hvilken versjon som kjører på denne instansen og hvordan du oppdaterer den.",
     "loading": "Laster oppdateringsstatus…",
-    "loadFailed": "Kunne ikke laste oppdateringsstatus.",
-    "copyFailed": "Kunne ikke kopiere. Marker kommandoen og kopier manuelt.",
     "running": {
       "label": "Kjører",
       "commit": "commit {{commit}} · ",
@@ -388,6 +382,9 @@
     "unreachable": {
       "title": "Kunne ikke kontrollere oppdateringer",
       "description": "GitHub kunne ikke nås, så dette sier ingenting om oppdatering finnes eller ikke. Instansen din er upåvirket."
+    },
+    "unparseable": {
+      "description": "GitHub svarte med noe som denne versjonen ikke forstår, så dette sier ingenting om det finnes en oppdatering. Se på releasesiden, eller kjør <code>./update.sh</code>."
     },
     "lastChecked": "Sist kontrollert: {{when}}",
     "noLookups": "Ingen oppslag kjøres",
@@ -511,12 +508,6 @@
     "pending": {
       "message": "Versjon {{version}} ber om mer tilgang:",
       "approve": "Godkjenn og oppdater"
-    },
-    "direct": {
-      "label": "Koble spillerne direkte sammen",
-      "hint": "Da ser spillerne hverandres IP-adresse. Når dette er av, går alt gjennom denne serveren.",
-      "undecided": "Spillet ber om det. Det forblir av til du slår det på.",
-      "aria": "Koble spillerne i {{name}} direkte sammen"
     }
   },
   "terms": {

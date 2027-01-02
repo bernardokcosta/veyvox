@@ -14,7 +14,7 @@ use veyvox_client::{
     time::{Instant, sleep_until},
 };
 use veyvox_pages::{
-    bridge::{Act, Game, Speaker, ToPage},
+    bridge::{Act, Game, ToPage},
     engine::{Answer, Fact, Wish},
     realtime::{NoAdmission, Route, TICK},
 };
@@ -27,7 +27,7 @@ use crate::line::{Line, Step};
 #[derive(Debug)]
 pub enum Told {
     /// Its page said something: JSON, and the bytes that belong to it.
-    Said(Speaker, String, Option<Vec<u8>>),
+    Said(String, Option<Vec<u8>>),
     /// Something changed.
     Learned(Fact),
     /// The server answered.
@@ -69,8 +69,8 @@ pub async fn play(
             step = next(&mut line) => {
                 let now = start.elapsed();
                 match step {
-                    Step::Connected => game.connected(now),
-                    Step::Received(message, way) => game.receive(&message, way, now),
+                    Step::Connected => game.connected(),
+                    Step::Received(message, way) => game.receive(&message, way),
                     Step::Ended => {
                         line = None;
                         game.lost(now);
@@ -105,7 +105,7 @@ pub async fn play(
 
 fn tell(game: &mut Game, told: Told, now: Duration) {
     match told {
-        Told::Said(speaker, json, bytes) => game.said(speaker, &json, bytes, now),
+        Told::Said(json, bytes) => game.said(&json, bytes, now),
         Told::Learned(fact) => game.learn(fact),
         Told::Answered(answer) => game.answered(answer),
         Told::Admitted(admission) => game.admitted(admission, now),

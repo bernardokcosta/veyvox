@@ -21,13 +21,16 @@ const PATIENCE: Duration = Duration::from_secs(10);
 pub const FAST: u8 = 0;
 pub const RELIABLE: u8 = 1;
 
+/// The question of the server how far away somebody is. It comes again and again, and
+/// tests hear it only if they want to.
+pub const PING: u8 = 0;
+
 /// The program as the server sees it.
 pub struct Play {
     orders: DuplexStream,
     news: DuplexStream,
     port: u16,
     relay_port: u16,
-    pub stun_port: u16,
     certificate: Sha256Digest,
     task: JoinHandle<()>,
 }
@@ -44,7 +47,6 @@ impl Play {
         let (mut news, ours) = duplex(64 * 1024);
         let config = Config {
             port: 0,
-            stun_port: 0,
             address: Some(Ipv4Addr::LOCALHOST.into()),
         };
         let task = tokio::spawn(async move {
@@ -54,7 +56,6 @@ impl Play {
         let Some(FromPlay::Started {
             port,
             relay_port,
-            stun_port: Some(stun_port),
             certificate,
         }) = veyvox_link::read(&mut news).await.unwrap()
         else {
@@ -66,7 +67,6 @@ impl Play {
             news,
             port,
             relay_port,
-            stun_port,
             certificate: Sha256Digest::new(certificate),
             task,
         }
@@ -193,8 +193,18 @@ impl Player {
         self.connection.send_datagram(message).unwrap();
     }
 
-    /// The next fast message.
+    /// The next fast message that is no question of the server.
     pub async fn receive(&self) -> Bytes {
+        loop {
+            let message = self.receive_any().await;
+            if message[0] != PING {
+                return message;
+            }
+        }
+    }
+
+    /// The next fast message.
+    pub async fn receive_any(&self) -> Bytes {
         timeout(PATIENCE, self.connection.receive_datagram())
             .await
             .expect("nothing comes")
@@ -204,9 +214,14 @@ impl Player {
 
     /// The next message, whichever way it comes.
     pub async fn hear(&mut self) -> Vec<u8> {
-        tokio::select! {
-            datagram = self.connection.receive_datagram() => datagram.unwrap().payload().to_vec(),
-            message = read_frame(&mut self.source) => message.unwrap(),
+        loop {
+            let message = tokio::select! {
+                datagram = self.connection.receive_datagram() => datagram.unwrap().payload().to_vec(),
+                message = read_frame(&mut self.source) => message.unwrap(),
+            };
+            if message[0] != PING {
+                return message;
+            }
         }
     }
 
@@ -226,8 +241,18 @@ impl Relayed {
         write_frame(&mut self.0, &[&[way], message].concat()).await;
     }
 
-    /// The next message, with its way in front.
+    /// The next message that is no question of the server, with its way in front.
     pub async fn receive(&mut self) -> Vec<u8> {
+        loop {
+            let message = self.receive_any().await;
+            if message[1] != PING {
+                return message;
+            }
+        }
+    }
+
+    /// The next message, with its way in front.
+    pub async fn receive_any(&mut self) -> Vec<u8> {
         read_frame(&mut self.0).await.expect("they are gone")
     }
 }

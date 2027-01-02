@@ -186,7 +186,6 @@
     "title": "Armazenamento",
     "description": "Monitore o uso do disco e limpe arquivos órfãos deixados por conteúdo excluído ou por avatares/banners substituídos.",
     "loading": "Carregando estatísticas de armazenamento…",
-    "loadFailed": "Falha ao carregar estatísticas de armazenamento",
     "refresh": "Atualizar estatísticas",
     "overview": {
       "label": "Visão geral do armazenamento",
@@ -230,8 +229,7 @@
       "errors_other": "{{count}} erros: {{first}}",
       "cleanedToast_one": "{{count}} arquivo limpo ({{size}})",
       "cleanedToast_many": "{{count}} arquivos limpos ({{size}})",
-      "cleanedToast_other": "{{count}} arquivos limpos ({{size}})",
-      "failed": "Falha na limpeza"
+      "cleanedToast_other": "{{count}} arquivos limpos ({{size}})"
     },
     "stale": {
       "label": "Uploads obsoletos",
@@ -242,8 +240,7 @@
       "sessionFiles_other": "{{count}} arquivos de sessão ({{size}})",
       "cleanedToast_one": "{{count}} sessão de upload obsoleta limpa ({{size}})",
       "cleanedToast_many": "{{count}} sessões de upload obsoletas limpas ({{size}})",
-      "cleanedToast_other": "{{count}} sessões de upload obsoletas limpas ({{size}})",
-      "failed": "Falha na limpeza de uploads obsoletos"
+      "cleanedToast_other": "{{count}} sessões de upload obsoletas limpas ({{size}})"
     },
     "media": {
       "label": "Retenção de mídia",
@@ -256,8 +253,7 @@
       "files_other": "{{count}} arquivos ({{size}})",
       "deletedToast_one": "{{count}} arquivo excluído ({{size}})",
       "deletedToast_many": "{{count}} arquivos excluídos ({{size}})",
-      "deletedToast_other": "{{count}} arquivos excluídos ({{size}})",
-      "failed": "Falha na limpeza de mídia"
+      "deletedToast_other": "{{count}} arquivos excluídos ({{size}})"
     },
     "diskCleanup": {
       "label": "Limpeza automática",
@@ -366,8 +362,6 @@
     },
     "description": "O que esta instância está executando e como atualizá-la.",
     "loading": "Carregando status da atualização…",
-    "loadFailed": "Não foi possível carregar o status da atualização.",
-    "copyFailed": "Não foi possível copiar. Selecione o comando e copie manualmente.",
     "running": {
       "label": "Em execução",
       "commit": "commit {{commit}} · ",
@@ -402,6 +396,9 @@
     "unreachable": {
       "title": "Não foi possível verificar se há atualizações",
       "description": "Não foi possível acessar o GitHub, então isso não indica se existe uma atualização. Sua instância não foi afetada."
+    },
+    "unparseable": {
+      "description": "O GitHub respondeu algo que esta versão não entende, então isso não indica se existe uma atualização. Veja a página de versões ou execute <code>./update.sh</code>."
     },
     "lastChecked": "Última verificação: {{when}}",
     "noLookups": "Nenhuma consulta é realizada",
@@ -503,7 +500,6 @@
       "heading": "Jogos instalados",
       "empty": "Nenhum jogo instalado ainda.",
       "emptyHint": "Cole acima a URL de um arquivo manifest.json para instalar seu primeiro plugin de jogo.",
-      "loadFailed": "Falha ao carregar os jogos instalados.",
       "byAuthor": "por {{author}}",
       "playersRange": "{{min}}–{{max}} jogadores"
     },
@@ -553,12 +549,6 @@
     "pending": {
       "message": "A versão {{version}} pede mais acesso:",
       "approve": "Aprovar e atualizar"
-    },
-    "direct": {
-      "label": "Ligar os jogadores diretamente",
-      "hint": "Assim, os jogadores veem o endereço IP uns dos outros. Com isto desligado, tudo passa por este servidor.",
-      "undecided": "Este jogo pede isso. Fica desligado até você ligar.",
-      "aria": "Ligar diretamente os jogadores de {{name}}"
     }
   },
   "mobile": {

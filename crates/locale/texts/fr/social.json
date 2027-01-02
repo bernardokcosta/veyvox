@@ -70,7 +70,6 @@
     "editRoles": "Modifier les rôles",
     "viewFull": "Voir le profil complet",
     "addFriend": "Ajouter un ami",
-    "playingNow": "Joue en ce moment",
     "status": {
       "change": "Changer de statut",
       "changeFailed": "Impossible de changer ton statut : {{reason}}"
@@ -81,8 +80,7 @@
       "playing": "Joue",
       "listening": "Écoute de la musique",
       "streaming": "Diffuse",
-      "watching": "Regarde",
-      "custom": "Statut personnalisé"
+      "watching": "Regarde"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

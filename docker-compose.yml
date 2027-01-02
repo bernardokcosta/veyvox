@@ -48,8 +48,6 @@ services:
       - "${MEDIA_PORT:-50000}-${MEDIA_PORT_LAST:-${MEDIA_PORT:-50000}}:${MEDIA_PORT:-50000}-${MEDIA_PORT_LAST:-${MEDIA_PORT:-50000}}/udp"
       - "${MEDIA_PORT:-50000}-${MEDIA_PORT_LAST:-${MEDIA_PORT:-50000}}:${MEDIA_PORT:-50000}-${MEDIA_PORT_LAST:-${MEDIA_PORT:-50000}}/tcp"
       - "${GAME_PORT:-7777}:${GAME_PORT:-7777}/udp"
-      # Tells players their own address, for games that may connect them directly.
-      - "${GAME_STUN_PORT:-7778}:${GAME_STUN_PORT:-7778}/udp"
     env_file:
       - .env
     environment:

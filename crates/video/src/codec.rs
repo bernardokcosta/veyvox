@@ -82,6 +82,12 @@ pub trait Encoder: Send {
     /// Whether the graphics card does the work.
     fn is_hardware(&self) -> bool;
 
+    /// Whether it leaves out pictures itself when it spent more bits than there are. WebRTC does
+    /// that for all others, and knows less about why there are too many.
+    fn holds_rate(&self) -> bool {
+        false
+    }
+
     /// Begins, or begins anew with something else.
     ///
     /// # Errors

@@ -185,7 +185,6 @@
       "terms": "Términos y privacidad"
     },
     "logOut": "Cerrar sesión",
-    "backToMenu": "Volver al menú de ajustes",
     "more": "Más"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Personalización del perfil",
       "avatar": {
         "label": "Avatar",
-        "alt": "Tu avatar",
         "change": "Cambiar avatar",
         "uploadFailed": "No se pudo subir el avatar",
         "cropTitle": "Recortar avatar"
@@ -249,7 +247,6 @@
       "tooShort": "La contraseña nueva debe tener al menos {{min}} caracteres",
       "mismatch": "Las contraseñas no coinciden",
       "changed": "Contraseña cambiada",
-      "changeFailed": "No se pudo cambiar la contraseña",
       "submit": "Cambiar contraseña",
       "submitting": "Cambiando…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Eliminar cuenta"
     },
     "save": {
-      "updated": "Perfil actualizado",
-      "failed": "No se pudo actualizar el perfil"
+      "updated": "Perfil actualizado"
     },
     "deletion": {
       "title": "Eliminar cuenta",
@@ -287,13 +283,7 @@
         "deleting": "Eliminando…"
       },
       "complete": {
-        "title": "Cuenta eliminada",
-        "redirecting": "Redirigiendo al inicio de sesión…"
-      },
-      "errors": {
-        "usernameMismatch": "El nombre de usuario no coincide",
-        "spacesFailed": "No se pudieron gestionar los espacios",
-        "deleteFailed": "No se pudo eliminar la cuenta"
+        "title": "Cuenta eliminada"
       }
     }
   },
@@ -345,11 +335,6 @@
         "manualNameLabel": "Nombre de {{name}}",
         "save": "Guardar"
       }
-    },
-    "direct": {
-      "sectionTitle": "Conexiones directas",
-      "label": "Permitir conexiones directas en los juegos (punto a punto)",
-      "description": "Algunos juegos pueden conectar tu dispositivo directamente con los demás jugadores, lo que los hace más rápidos. En ese caso, los demás jugadores pueden ver tu dirección IP. Si está desactivado, nadie se conecta nunca directamente contigo y los juegos pasan por el servidor. Se aplica a partir de la próxima sala de juego que abras."
     },
     "reports": {
       "sectionTitle": "Informes de errores",
@@ -441,7 +426,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Versión {{version}}",
       "checking": "Buscando actualizaciones…",
       "checkingShort": "Buscando…",
@@ -595,8 +579,7 @@
       "change": "Cambiar avatar",
       "remove": "Quitar avatar",
       "cropTitle": "Recortar avatar del bot",
-      "uploadFailed": "No se pudo subir el avatar",
-      "notImage": "Elige un archivo de imagen"
+      "uploadFailed": "No se pudo subir el avatar"
     },
     "spaces": {
       "title": "Añadir a un espacio",

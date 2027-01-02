@@ -1,21 +1,16 @@
 //! What our own page and the app say to each other, as `pages/port.js` writes it.
 
 use base64::{Engine as _, prelude::BASE64_STANDARD};
-use veyvox_pages::bridge::{Speaker, ToPage};
+use veyvox_pages::bridge::ToPage;
 
-/// Who said something, what as JSON, and the bytes of it. `None` if it is not from `port.js`.
-pub(crate) fn read(text: &str) -> Option<(Speaker, String, Option<Vec<u8>>)> {
-    let mut parts = text.splitn(3, '\n');
-    let speaker = match parts.next()? {
-        "game" => Speaker::Game,
-        "page" => Speaker::Page,
-        _ => return None,
-    };
-    let bytes = match parts.next()? {
+/// What was said as JSON, and the bytes of it. `None` if it is not from `port.js`.
+pub(crate) fn read(text: &str) -> Option<(String, Option<Vec<u8>>)> {
+    let (bytes, json) = text.split_once('\n')?;
+    let bytes = match bytes {
         "" => None,
         bytes => Some(BASE64_STANDARD.decode(bytes).ok()?),
     };
-    Some((speaker, parts.next()?.to_owned(), bytes))
+    Some((json.to_owned(), bytes))
 }
 
 pub(crate) fn write(message: ToPage) -> String {
@@ -32,17 +27,16 @@ mod tests {
 
     #[test]
     fn what_a_game_says_has_its_bytes_beside() {
-        let said = read("game\nAAH/\n{\"type\":\"a\\nb\"}").unwrap();
+        let said = read("AAH/\n{\"type\":\"a\\nb\"}").unwrap();
 
-        assert_eq!(said.0, Speaker::Game);
-        assert_eq!(said.1, "{\"type\":\"a\\nb\"}");
-        assert_eq!(said.2.as_deref(), Some(&[0, 1, 255][..]));
-        assert_eq!(read("page\n\n{}").unwrap().2, None);
+        assert_eq!(said.0, "{\"type\":\"a\\nb\"}");
+        assert_eq!(said.1.as_deref(), Some(&[0, 1, 255][..]));
+        assert_eq!(read("\n{}").unwrap().1, None);
     }
 
     #[test]
     fn anything_else_is_nothing() {
-        for text in ["", "game", "game\n", "app\n\n{}", "game\n?\n{}"] {
+        for text in ["", "{}", "?\n{}"] {
             assert_eq!(read(text), None, "{text:?}");
         }
     }

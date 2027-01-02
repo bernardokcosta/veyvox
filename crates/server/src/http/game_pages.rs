@@ -10,7 +10,7 @@ use axum::{
         HeaderMap, HeaderValue, StatusCode,
         header::{
             ACCESS_CONTROL_ALLOW_ORIGIN, CACHE_CONTROL, CONTENT_LENGTH, CONTENT_SECURITY_POLICY,
-            HOST, RANGE, X_FRAME_OPTIONS,
+            CONTENT_TYPE, HOST, RANGE, X_CONTENT_TYPE_OPTIONS, X_FRAME_OPTIONS,
         },
     },
     response::Response,
@@ -25,9 +25,11 @@ use crate::Server;
 
 const HTML: &str = "text/html; charset=utf-8";
 const SCRIPT: &str = "application/javascript; charset=utf-8";
-/// Stands before every script of a game. Connections between players are made by the
-/// client, if an admin allows them. A game could otherwise open its own and tell the
-/// address of a player to others: browsers have no policy against that which works.
+/// How a game talks to Veyvox. Every game finds it in its own folder, whatever it has there itself.
+const MODULE_NAME: &str = "veyvox.js";
+const MODULE: &str = include_str!("game_pages/veyvox.js");
+/// Stands before every script of a game, which could otherwise connect to whom it wants and tell
+/// the address of a player to others: browsers have no policy against that which works.
 ///
 /// It is enough, because nothing but these scripts can run in the page, and every frame
 /// it could make has another origin, which it cannot look into.
@@ -56,20 +58,25 @@ async fn asset(
         .app
         .game_asset(&game, &version, &path)
         .ok_or(ErrorCode::FileNotFound)?;
-    check_is_file(&file).await?;
     let host = host_of(&request).map(str::to_owned);
     let kind = content_type(&path);
-    let mut response = if kind == SCRIPT {
-        script(request, &file).await?
+    let is_ours = path == MODULE_NAME;
+    let mut response = if is_ours {
+        module()
     } else {
-        files::serve(request, &file, kind).await?
+        check_is_file(&file).await?;
+        if kind == SCRIPT {
+            script(request, &file).await?
+        } else {
+            files::serve(request, &file, kind).await?
+        }
     };
 
-    let scripts = format!("/api/games/{game}/v/{version}/assets/");
+    let folder = format!("/api/games/{game}/v/{version}/assets/");
     let policy = content_policy(
         host.as_deref(),
         &server.config.settings.public_origin,
-        &scripts,
+        &folder,
     );
     let headers = response.headers_mut();
     headers.insert(
@@ -78,11 +85,19 @@ async fn asset(
     );
     headers.insert(X_FRAME_OPTIONS, HeaderValue::from_static("SAMEORIGIN"));
     headers.insert(ACCESS_CONTROL_ALLOW_ORIGIN, HeaderValue::from_static("*"));
-    // The address of anything else has the version in it.
-    if kind == HTML {
+    // The address of anything else has the version in it, and ours changes with the server.
+    if kind == HTML || is_ours {
         ask_again(headers);
     }
     Ok(response)
+}
+
+fn module() -> Response {
+    let mut response = Response::new(Body::from(MODULE));
+    let headers = response.headers_mut();
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static(SCRIPT));
+    headers.insert(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    response
 }
 
 /// A script with [`NO_CONNECTIONS`] before it, in the same line, so that the lines of
@@ -200,30 +215,31 @@ fn host_of(request: &Request) -> Option<&str> {
     })
 }
 
-/// What a page of a game may load: its own files, and nothing from the network. Scripts
-/// only from `scripts`, where [`NO_CONNECTIONS`] stands before them.
+/// What a page of a game may load: its own files, below `folder`, and nothing from the network
+/// but pictures that this server has of people. In its folder [`NO_CONNECTIONS`] stands before
+/// every script.
 ///
 /// `'self'` means nothing in a frame without an origin, so the server is named: as it
 /// was asked for, whether or not there is a proxy with a certificate before it, and as
 /// its operator calls it, in case a proxy asks for it by another name.
-fn content_policy(host: Option<&str>, public_origin: &str, scripts: &str) -> String {
+fn content_policy(host: Option<&str>, public_origin: &str, folder: &str) -> String {
     let mut server: BTreeSet<_> = host
         .into_iter()
         .flat_map(|host| [format!("http://{host}"), format!("https://{host}")])
         .collect();
     server.insert(public_origin.to_owned());
     let server: Vec<_> = server.into_iter().collect();
-    let scripts: Vec<_> = server
+    let folder: Vec<_> = server
         .iter()
-        .map(|server| format!("{server}{scripts}"))
+        .map(|server| format!("{server}{folder}"))
         .collect();
-    let scripts = scripts.join(" ");
+    let folder = folder.join(" ");
     let server = server.join(" ");
 
     format!(
-        "default-src 'none'; script-src {scripts} 'wasm-unsafe-eval'; style-src {server} 'unsafe-inline'; \
+        "default-src 'none'; script-src {folder} 'wasm-unsafe-eval'; style-src {server} 'unsafe-inline'; \
          img-src {server} data: blob:; media-src {server} data: blob:; font-src {server} data:; \
-         connect-src 'none'; worker-src blob:; object-src 'none'; base-uri {server}; form-action 'none'; \
+         connect-src {folder}; worker-src blob:; object-src 'none'; base-uri {server}; form-action 'none'; \
          frame-ancestors 'self'"
     )
 }
@@ -263,6 +279,8 @@ fn content_type(path: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use veyvox_protocol::games::PAGE_PROTOCOL;
+
     use super::*;
 
     #[test]
@@ -279,7 +297,16 @@ mod tests {
              https://chat.example.com:8443/dice/ https://example.com/dice/ 'wasm-unsafe-eval'; "
         ));
         assert!(policy.contains("; font-src http://chat.example.com:8443 "));
-        assert!(policy.contains("; connect-src 'none'; "));
+        assert!(policy.contains(
+            "; connect-src http://chat.example.com:8443/dice/ \
+             https://chat.example.com:8443/dice/ https://example.com/dice/; "
+        ));
+    }
+
+    #[test]
+    fn a_game_and_the_app_speak_the_same_version() {
+        let version = format!("\nconst PROTOCOL = {PAGE_PROTOCOL};\n");
+        assert!(MODULE.contains(&version));
     }
 
     #[test]
