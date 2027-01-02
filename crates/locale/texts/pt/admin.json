@@ -403,6 +403,9 @@
       "title": "Não foi possível verificar se há atualizações",
       "description": "Não foi possível acessar o GitHub, então isso não indica se existe uma atualização. Sua instância não foi afetada."
     },
+    "unparseable": {
+      "description": "O GitHub respondeu algo que esta versão não entende, então isso não indica se existe uma atualização. Veja a página de versões ou execute <code>./update.sh</code>."
+    },
     "lastChecked": "Última verificação: {{when}}",
     "noLookups": "Nenhuma consulta é realizada",
     "checkAgain": "Verificar novamente",

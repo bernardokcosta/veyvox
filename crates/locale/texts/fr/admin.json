@@ -403,6 +403,9 @@
       "title": "Impossible de rechercher des mises à jour",
       "description": "GitHub est injoignable ; on ne peut donc pas déterminer si une mise à jour existe. Ton instance n’est pas affectée."
     },
+    "unparseable": {
+      "description": "GitHub a répondu quelque chose que cette version ne comprend pas ; on ne peut donc pas déterminer si une mise à jour existe. Consulte la page des versions ou lance <code>./update.sh</code>."
+    },
     "lastChecked": "Dernière vérification : {{when}}",
     "noLookups": "Consultations désactivées",
     "checkAgain": "Vérifier à nouveau",

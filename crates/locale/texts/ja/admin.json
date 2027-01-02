@@ -376,6 +376,9 @@
       "title": "更新を確認できません",
       "description": "GitHubに到達不可のため更新の有無を示しません。インスタンスに影響なし。"
     },
+    "unparseable": {
+      "description": "GitHubの応答をこのバージョンでは読み取れないため、更新の有無は分かりません。リリースページを確認するか、<code>./update.sh</code> を実行してください。"
+    },
     "lastChecked": "最終確認: {{when}}",
     "noLookups": "照会なし",
     "checkAgain": "再確認",

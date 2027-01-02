@@ -389,6 +389,9 @@
       "title": "Could not check for updates",
       "description": "GitHub could not be reached, so this says nothing about whether an update exists. Your instance is unaffected."
     },
+    "unparseable": {
+      "description": "GitHub answered with something this version does not understand, so this says nothing about whether an update exists. Check the releases page, or run <code>./update.sh</code>."
+    },
     "lastChecked": "Last checked {{when}}",
     "noLookups": "No lookups are made",
     "checkAgain": "Check again",

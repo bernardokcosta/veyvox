@@ -389,6 +389,9 @@
       "title": "Kunne ikke kontrollere opdateringer",
       "description": "GitHub kunne ikke nås, så dette siger intet om opdatering findes eller ej. Din instans er upåvirket."
     },
+    "unparseable": {
+      "description": "GitHub svarede med noget, som denne version ikke forstår, så dette siger intet om, hvorvidt der er en opdatering. Se på releasesiden, eller kør <code>./update.sh</code>."
+    },
     "lastChecked": "Sidst kontrolleret: {{when}}",
     "noLookups": "Ingen opslag køres",
     "checkAgain": "Kontrollér igen",

@@ -403,6 +403,9 @@
       "title": "No se pudieron buscar actualizaciones",
       "description": "No se pudo conectar con GitHub, así que no se sabe si hay una actualización. Tu instancia no se ve afectada."
     },
+    "unparseable": {
+      "description": "GitHub respondió algo que esta versión no entiende, así que no se sabe si hay una actualización. Mira la página de versiones o ejecuta <code>./update.sh</code>."
+    },
     "lastChecked": "Última comprobación: {{when}}",
     "noLookups": "No se realizan consultas",
     "checkAgain": "Volver a comprobar",

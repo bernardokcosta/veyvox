@@ -417,6 +417,9 @@
       "title": "Nie udało się sprawdzić aktualizacji",
       "description": "Nie udało się połączyć z GitHub, więc to nic nie mówi o tym, czy aktualizacja istnieje. Twoja instancja działa bez zmian."
     },
+    "unparseable": {
+      "description": "GitHub odpowiedział coś, czego ta wersja nie rozumie, więc to nic nie mówi o tym, czy aktualizacja istnieje. Sprawdź stronę wydań albo uruchom <code>./update.sh</code>."
+    },
     "lastChecked": "Ostatnio sprawdzono {{when}}",
     "noLookups": "Brak zapytań",
     "checkAgain": "Sprawdź ponownie",

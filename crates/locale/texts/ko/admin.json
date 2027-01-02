@@ -376,6 +376,9 @@
       "title": "업데이트를 확인할 수 없습니다",
       "description": "GitHub에 도달 불가하므로 업데이트 유무를 나타내지 않습니다. 인스턴스에 영향 없음."
     },
+    "unparseable": {
+      "description": "GitHub의 응답을 이 버전이 이해하지 못해 업데이트 유무를 알 수 없습니다. 릴리스 페이지를 보거나 <code>./update.sh</code> 를 실행하세요."
+    },
     "lastChecked": "마지막 확인: {{when}}",
     "noLookups": "조회 없음",
     "checkAgain": "다시 확인",

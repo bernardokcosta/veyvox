@@ -389,6 +389,9 @@
       "title": "Gagal memeriksa pembaruan",
       "description": "GitHub tak terjangkau, jadi ini bukan bukti ada atau tidaknya pembaruan. Instans Anda tidak terdampak."
     },
+    "unparseable": {
+      "description": "GitHub menjawab dengan sesuatu yang tidak dipahami versi ini, jadi ini bukan bukti ada atau tidaknya pembaruan. Lihat halaman rilis, atau jalankan <code>./update.sh</code>."
+    },
     "lastChecked": "Terakhir diperiksa: {{when}}",
     "noLookups": "Tidak ada lookup berjalan",
     "checkAgain": "Periksa lagi",

@@ -389,6 +389,9 @@
       "title": "Updates konnten nicht geprüft werden",
       "description": "GitHub war nicht erreichbar, das sagt also nichts darüber aus, ob ein Update existiert. Deine Instanz ist davon nicht betroffen."
     },
+    "unparseable": {
+      "description": "GitHub hat etwas geantwortet, das diese Version nicht versteht. Das sagt also nichts darüber aus, ob ein Update existiert. Sieh auf der Release-Seite nach oder führe <code>./update.sh</code> aus."
+    },
     "lastChecked": "Zuletzt geprüft {{when}}",
     "noLookups": "Es werden keine Abfragen gemacht",
     "checkAgain": "Erneut prüfen",
