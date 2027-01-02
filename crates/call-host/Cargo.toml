@@ -33,11 +33,14 @@ veyvox-client.workspace = true
 veyvox-domain.workspace = true
 veyvox-film.workspace = true
 veyvox-link.workspace = true
-veyvox-platform.workspace = true
 veyvox-protocol.workspace = true
 veyvox-rtc.workspace = true
 veyvox-video.workspace = true
 veyvox-voice.workspace = true
+
+# On phones the calls are in the app itself, which the system lets go first.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+veyvox-platform.workspace = true
 
 [build-dependencies]
 winresource.workspace = true

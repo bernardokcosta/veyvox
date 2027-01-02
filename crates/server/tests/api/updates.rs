@@ -338,6 +338,7 @@ async fn an_update_waits_until_nobody_is_in_a_call() {
     let mut bob = scene.bob.connect().await;
 
     join(&mut bob, &scene.channel).await;
+    bob.wait_for("voice_state_update").await;
     scene.server.app.update_by_itself().await.unwrap();
     assert!(!request.exists());
 
